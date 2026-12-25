@@ -3939,6 +3939,11 @@ class RecordApp(ImApp):
             curr_dye_idx = dye_keys.index(qc.dye) if qc.dye in dye_keys else 0
             im.set_next_item_width(160.0)
             ch_d, new_d = im.combo("##cal_dye_combo", curr_dye_idx, dye_lbls)
+            im.set_item_tooltip(
+                tr(
+                    "The reference dye; its diffusion coefficient at the temperature below sizes the focus."
+                )
+            )
             if ch_d:
                 qc.dye = dye_keys[new_d]
 
@@ -3970,8 +3975,13 @@ class RecordApp(ImApp):
             im.table_next_column()
             im.set_next_item_width(100.0)
             _, qc.diffusion_ms = im.input_text("##cal_tau_d", str(qc.diffusion_ms))
+            im.set_item_tooltip(
+                tr(
+                    "Diffusion time of the reference dye from its FCS fit; with D(T) it gives waist and volume."
+                )
+            )
             im.same_line()
-            im.text("ms")
+            im.text(tr("ms"))
 
             # Row 4: Structure parameter s (kappa)
             im.table_next_row()
@@ -4006,6 +4016,7 @@ class RecordApp(ImApp):
             im.table_next_column()
             im.set_next_item_width(100.0)
             _, qc.brightness_khz = im.input_text("##cal_cpm_bright", str(qc.brightness_khz))
+            im.set_item_tooltip(tr("Counts per molecule in the bright state, from the FCS fit."))
 
             im.table_next_row()
             im.table_next_column()
@@ -4013,6 +4024,9 @@ class RecordApp(ImApp):
             im.table_next_column()
             im.set_next_item_width(100.0)
             _, qc.cpm_total_khz = im.input_text("##cal_cpm_total", str(qc.cpm_total_khz))
+            im.set_item_tooltip(
+                tr("Counts per molecule averaged over all molecules, dark ones included.")
+            )
 
             # Row 8: Lifetime
             im.table_next_row()
@@ -4021,6 +4035,7 @@ class RecordApp(ImApp):
             im.table_next_column()
             im.set_next_item_width(100.0)
             _, qc.lifetime_ns = im.input_text("##cal_lifetime", str(qc.lifetime_ns))
+            im.set_item_tooltip(tr("Fluorescence lifetime of the reference dye; empty: 4 ns."))
 
             # Row 9: Laser & Power
             im.table_next_row()
@@ -4029,13 +4044,15 @@ class RecordApp(ImApp):
             im.table_next_column()
             im.set_next_item_width(60.0)
             _, qc.laser_nm = im.input_text("##cal_laser_nm", str(qc.laser_nm))
+            im.set_item_tooltip(tr("Excitation wavelength of this reference; empty: 488 nm."))
             im.same_line()
-            im.text("nm  Pwr:")
+            im.text(tr("nm  Pwr:"))
             im.same_line()
             im.set_next_item_width(60.0)
             _, qc.power_uw = im.input_text("##cal_pwr_uw", str(qc.power_uw))
+            im.set_item_tooltip(tr("Excitation power of this reference; empty: 5 µW."))
             im.same_line()
-            im.text("µW")
+            im.text(tr("µW"))
 
             # Row 10: Optics & Detector
             im.table_next_row()
@@ -4044,9 +4061,13 @@ class RecordApp(ImApp):
             im.table_next_column()
             im.set_next_item_width(70.0)
             _, qc.optics = im.input_text("##cal_optics", str(qc.optics))
+            im.set_item_tooltip(
+                tr("Name of the optical configuration, kept with the reference; empty: confocal.")
+            )
             im.same_line()
             im.set_next_item_width(70.0)
             _, qc.detector = im.input_text("##cal_det", str(qc.detector))
+            im.set_item_tooltip(tr("Name of the detector, kept with the reference; empty: det0."))
 
             im.end_table()
 
@@ -4425,10 +4446,10 @@ class RecordApp(ImApp):
                 im.same_line()
                 im.push_style_color(im.Col.TEXT, _style.TEXT_DANGER)
                 im.align_text_to_frame_padding()
-                im.text("⚠ >1 MHz/ch: Shutter closed")
+                im.text(tr("⚠ >1 MHz/ch: Shutter closed"))
                 im.pop_style_color()
                 im.same_line()
-                if im.button("Override##bar_overcount_override"):
+                if im.button(tr("Override") + "##bar_overcount_override"):
                     model.overcount_override = True
                     model.overcount_alert = False
                     model.set_shutter("Excitation", True)
@@ -4757,11 +4778,13 @@ class RecordApp(ImApp):
                 # cap widths explicitly: default combos consume the whole dock
                 im.set_next_item_width(max(65.0, min(105.0, width * 0.23)))
                 _, model.hist_scale = im.combo(
-                    tr("Intensity"), model.hist_scale, ("Linear", "Log counts")
+                    tr("Intensity"), model.hist_scale, (tr("Linear"), tr("Log counts"))
                 )
+                im.set_item_tooltip(tr("Colour the counts linearly or by their logarithm."))
                 im.same_line()
                 im.set_next_item_width(max(65.0, min(105.0, width * 0.23)))
                 _, model.hist_colormap = im.combo(tr("Map"), model.hist_colormap, maps)
+                im.set_item_tooltip(tr("Colours of the two-dimensional histogram."))
                 im.same_line()
                 im.set_next_item_width(max(65.0, min(90.0, width * 0.19)))
                 _, model.hist_count_cap = im.input_float(tr("Cap"), model.hist_count_cap)
@@ -5155,9 +5178,15 @@ class RecordApp(ImApp):
                 if val is not None:
                     model.pol_g_factor = val
                     model.status_detail = tr("G-factor calibrated: {g:.3f}").format(g=val)
+            im.set_item_tooltip(
+                tr(
+                    "G from the present VV and VH rates and the assumed anisotropy of the reference."
+                )
+                if can_calc
+                else tr("Acquire photons in the VV and VH channels to calculate G.")
+            )
             if not can_calc:
                 im.end_disabled()
-                im.set_item_tooltip(tr("Acquire photons in the VV and VH channels to calculate G."))
             im.same_line()
             _, model.pol_g_factor = im.input_float(
                 tr("Active G"), model.pol_g_factor, step=0.01, fmt="%.3f"
@@ -5404,6 +5433,7 @@ class RecordApp(ImApp):
             im.same_line()
             if im.small_button(tr("Clear") + "##align_clear"):
                 model.clear_rate_reference()
+            im.set_item_tooltip(tr("Remove the dashed lines of the pinned means."))
             im.same_line()
             now = model.rate_means_khz(1.0)
             parts = []

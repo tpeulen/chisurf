@@ -1,16 +1,12 @@
 """The code editor's settings (emtk app), ported from the retired Qt ``EditorSettingsDialog`` tests.
 
 The emtk editor draws its settings in the *Editor settings* dock and keeps them as its own
-preferences (``chisurf.emtk.state``); the global ``gui.editor`` section of the ChiSurf settings
-file is still written by :func:`chisurf.plugins.core.code_editor.settings.save_editor_settings`.
+preferences (``chisurf.emtk.state``).
 """
 
-import yaml
 from emtk.testing import Driver
 
-import chisurf as cs
 from chisurf.plugins.core.code_editor.gui.editor_app import make_editor_app
-from chisurf.plugins.core.code_editor.settings import save_editor_settings
 
 
 def _app(tmp_path):
@@ -100,41 +96,3 @@ class TestCodeEditorSettings:
             assert doc.editor.config.show_line_numbers is True
         finally:
             app.close()
-
-    def test_save_editor_settings_persists_to_yaml(self, tmp_path, monkeypatch):
-        """Editor settings are written to the ChiSurf settings YAML (``gui.editor``)."""
-        settings_file = tmp_path / "settings_chisurf.yaml"
-        settings_file.write_text(
-            "gui:\n  editor:\n    font_family: Courier New\n    font_size: 9\n",
-            encoding="utf-8",
-        )
-        monkeypatch.setattr(cs.core.settings, "chisurf_settings_file", settings_file)
-        monkeypatch.setattr(
-            cs.core.settings,
-            "cs_settings",
-            {"gui": {"editor": {"font_family": "Courier New", "font_size": 9}}},
-        )
-        monkeypatch.setattr(
-            cs.core.settings,
-            "gui",
-            {"editor": {"font_family": "Courier New", "font_size": 9}},
-        )
-
-        assert save_editor_settings(
-            {
-                "font_family": "Consolas",
-                "font_size": 11,
-                "line_numbers_visible": False,
-                "enable_lsp": False,
-            }
-        )
-
-        data = yaml.safe_load(settings_file.read_text(encoding="utf-8"))
-        assert data["gui"]["editor"]["font_family"] == "Consolas"
-        assert data["gui"]["editor"]["font_size"] == 11
-        assert data["gui"]["editor"]["line_numbers_visible"] is False
-        assert data["gui"]["editor"]["enable_lsp"] is False
-        assert cs.core.settings.gui["editor"]["font_family"] == "Consolas"
-        assert cs.core.settings.gui["editor"]["font_size"] == 11
-        assert cs.core.settings.gui["editor"]["line_numbers_visible"] is False
-        assert cs.core.settings.gui["editor"]["enable_lsp"] is False

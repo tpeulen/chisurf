@@ -437,6 +437,7 @@ def audit_tree(
         raise ValueError(f"Unknown UI contract: {contract}")
     sources = {}
     owners = {}
+    absent = []
 
     def repository(folder, prefix, ref):
         owners[prefix or "."] = subprocess.check_output(
@@ -452,7 +453,12 @@ def audit_tree(
             path = f"{prefix}/{name}" if prefix else name
             kind = _kind(path, contract)
             if mode == "160000" and path == "modules/ndxplorer":
-                repository(root / path, path, object_id)
+                # In a clone or worktree without the submodule git would answer for the
+                # enclosing repository, which does not have the commit.
+                if (root / path / ".git").exists():
+                    repository(root / path, path, object_id)
+                else:
+                    absent.append(path)
             elif mode == "120000" and path == "modules/chimol" and (root / path).exists():
                 repository(root / path, path, "HEAD")
             elif kind and mode in {"100644", "100755"}:
@@ -508,6 +514,8 @@ def audit_tree(
     return {
         "revision": revision or "working-tree",
         "owners": owners,
+        # submodules that are not checked out, and so were not measured
+        "absent": absent,
         "source_digest": digest.hexdigest(),
         "files": dict(Counter(kind for kind, _ in sources.values())),
         "counts": dict(Counter(finding.code for finding in findings)),

@@ -16,14 +16,13 @@ the container in place with every output format switched off.
 
 from __future__ import annotations
 
-import json
 import pathlib
 from dataclasses import dataclass, field
 from typing import Any
 
 import numpy as np
 
-from chisurf.plugins.burst.burst_selection.api.serialization import settings_from_dict
+from chisurf.plugins.burst.burst_selection.api.record import settings_from_record
 
 #: The burst-table columns that identify a burst: its photon interval.
 INTERVAL_COLUMNS = ("First Photon", "Last Photon")
@@ -117,7 +116,7 @@ def reproduce_burst_search(container: str | pathlib.Path, run: str = "") -> Repr
             raise ValueError(f"{table} records no usable burst-search settings")
         stored_first, stored_last = _intervals(measurement.get_store(table))
 
-    analysis = settings_from_dict(json.loads(json.dumps(settings)))
+    analysis = settings_from_record(settings, f"{path.name}/{table}")
     # Read, never write: the container is the evidence being checked.
     analysis.output_formats = []
     result = analyze_file(path, settings=analysis)

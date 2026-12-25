@@ -1888,6 +1888,7 @@ class CalibrationPanel(ImApp):
             idx = options.index(f"{int(current)} nm") if current in AVAILABLE_LASERS_NM else 0
             im.set_next_item_width(110)
             changed, idx = im.combo(f"slot {h.slot}##slotwl_{h.slot}", idx, options)
+            im.set_item_tooltip(tr("The wavelength of the laser head in this slot."))
             if changed:
                 model.slot_wavelengths[h.slot] = float(AVAILABLE_LASERS_NM[idx])
             im.same_line()

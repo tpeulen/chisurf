@@ -2,11 +2,8 @@ from __future__ import annotations
 
 from typing import Any
 
-import yaml
-
 import chisurf as cs
 import chisurf.core.settings
-from chisurf import logging
 
 EDITOR_DEFAULT_FONTS = [
     "Courier New",
@@ -57,9 +54,6 @@ EDITOR_SETTINGS_KEYS = [
     "font_family",
     "font_size",
     "language",
-    # Absent until 2026-08-06, which made the Run-endpoint dropdown inert:
-    # save_editor_settings filters by this list, so the chosen endpoint was
-    # dropped on the way to disk and run_macro always fell back to "process".
     "run_endpoint",
     "color_scheme",
     "paper_color",
@@ -174,64 +168,3 @@ def get_editor_settings() -> dict[str, Any]:
             settings[key] = value
     settings["language"] = normalize_editor_language(settings.get("language"))
     return settings
-
-
-def save_editor_settings(settings: dict) -> bool:
-    """Persist editor settings to the user ChiSurf settings file."""
-    editor_settings = {key: settings[key] for key in EDITOR_SETTINGS_KEYS if key in settings}
-    if not editor_settings:
-        return False
-
-    try:
-        settings_file = cs.core.settings.chisurf_settings_file
-        data = cs.core.settings.safe_open_file(
-            file_path=settings_file,
-            processor=yaml.safe_load,
-            default_value={},
-            error_message=f"Error opening settings file {settings_file}",
-        )
-        if not isinstance(data, dict):
-            data = {}
-
-        gui_cfg = data.setdefault("gui", {})
-        if not isinstance(gui_cfg, dict):
-            gui_cfg = {}
-            data["gui"] = gui_cfg
-
-        editor_cfg = gui_cfg.setdefault("editor", {})
-        if not isinstance(editor_cfg, dict):
-            editor_cfg = {}
-            gui_cfg["editor"] = editor_cfg
-
-        editor_cfg.update(editor_settings)
-
-        cs_settings = cs.core.settings.cs_settings
-        if not isinstance(cs_settings, dict):
-            cs.core.settings.cs_settings = {}
-            cs_settings = cs.core.settings.cs_settings
-        cs_gui = cs_settings.setdefault("gui", {})
-        if not isinstance(cs_gui, dict):
-            cs_gui = {}
-            cs_settings["gui"] = cs_gui
-        cs_editor = cs_gui.setdefault("editor", {})
-        if not isinstance(cs_editor, dict):
-            cs_editor = {}
-            cs_gui["editor"] = cs_editor
-        cs_editor.update(editor_settings)
-
-        gui = cs.core.settings.gui
-        if not isinstance(gui, dict):
-            cs.core.settings.gui = {}
-            gui = cs.core.settings.gui
-        gui_editor = gui.setdefault("editor", {})
-        if not isinstance(gui_editor, dict):
-            gui_editor = {}
-            gui["editor"] = gui_editor
-        gui_editor.update(editor_settings)
-
-        with open(settings_file, "w", encoding="utf-8") as file:
-            yaml.safe_dump(data, file, default_flow_style=False, sort_keys=False)
-        return True
-    except Exception as e:
-        logging.log(1, f"Error saving editor settings: {e}")
-        return False

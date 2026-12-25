@@ -20,6 +20,7 @@ import time
 from collections import deque
 
 from emtk import im, style
+from emtk.i18n import tr
 
 from chisurf.plugins.emtk_layout import action_button
 
@@ -875,15 +876,15 @@ class SensorPanel:
             lambda i: setattr(self, "target", i),
         )
         im.same_line()
-        if im.button("Scan##sensor_scan", (44, 0)):
+        if im.button(tr("Scan") + "##sensor_scan", (0, 0)):
             self.rescan()
         im.end_disabled()
         im.same_line()
         if not connected:
-            if im.button("Connect##sensor_connect", (80, 0)):
+            if im.button(tr("Connect") + "##sensor_connect", (0, 0)):
                 self.worker.auto_connect = self.targets[self.target] != SIMULATOR
                 self.connect(self.targets[self.target])
-        elif im.button("Disconnect##sensor_disconnect", (90, 0)):
+        elif im.button(tr("Disconnect") + "##sensor_disconnect", (0, 0)):
             worker.auto_connect = False  # an explicit disconnect stays disconnected
             worker.submit(worker.disconnect, "disconnect sensor")
         if connected:
@@ -898,7 +899,7 @@ class SensorPanel:
 
         # range
         changed = False
-        c, self.auto_range = im.checkbox("auto range (exposure x gain)", self.auto_range)
+        c, self.auto_range = im.checkbox(tr("auto range (exposure x gain)"), self.auto_range)
         changed |= c
         if not self.auto_range:
             c1, self.exposure = labelled_slider(
@@ -1020,10 +1021,10 @@ class SensorPanel:
                 self.cal.pixel_um(r.width),
             )
         )
-        if im.small_button("setup / calibration..."):
+        if im.small_button(tr("setup / calibration...")):
             self.show_calibration = True
         im.same_line()
-        if im.small_button("corrections..."):
+        if im.small_button(tr("corrections...")):
             self.show_corrections = True
 
     def draw_calibration(self, w, h):
@@ -1050,10 +1051,10 @@ class SensorPanel:
                 self.background = mode
                 self.push_background()
         im.same_line()
-        if im.small_button("take dark frame"):
+        if im.small_button(tr("take dark frame")):
             self.acquire_dark()
         c, self.spot_photometry = im.checkbox(
-            "spot photometry (local background around the spot)", self.spot_photometry
+            tr("spot photometry (local background around the spot)"), self.spot_photometry
         )
         im.separator()
         label("laser", col=90)
@@ -1063,13 +1064,13 @@ class SensorPanel:
                 self.cal_laser = k
         busy = bool(self.worker.busy)
         im.begin_disabled(busy)
-        if im.small_button("1 response"):
+        if im.small_button(tr("1 response")):
             self.calibrate_response()
         im.same_line()
-        if im.small_button("2 gain"):
+        if im.small_button(tr("2 gain")):
             self.calibrate_gain()
         im.same_line()
-        if im.small_button("laser pulse response"):
+        if im.small_button(tr("laser pulse response")):
             self.measure_pulses()
         im.same_line()
         if action_button("reset", id="cal_reset", tooltip="Forget the calibration of the sensor."):
@@ -1154,10 +1155,10 @@ class SensorPanel:
             )
             label(fmt_sig(value) if r else "-", last=i == len(chans) - 1)
         im.begin_disabled(busy)
-        if im.small_button("measure with the lasers off"):
+        if im.small_button(tr("measure with the lasers off")):
             self.measure_background()
         im.same_line()
-        if im.small_button("clear##bg"):
+        if im.small_button(tr("clear") + "##bg"):
             cal.background = {}
         im.end_disabled()
 
@@ -1178,10 +1179,10 @@ class SensorPanel:
                 if value != share:
                     cal.crosstalk.setdefault(name, {})[c] = value
         im.begin_disabled(busy)
-        if im.small_button("auto: measure with each laser"):
+        if im.small_button(tr("auto: measure with each laser")):
             self.measure_crosstalk()
         im.same_line()
-        if im.small_button("clear##ct"):
+        if im.small_button(tr("clear") + "##ct"):
             cal.crosstalk = {}
             self.num_reset()
         im.end_disabled()
@@ -1254,11 +1255,11 @@ class SensorPanel:
                 im.same_line()
             _, self.show[c] = im.checkbox("%s##show%s" % (c, c), self.show[c])
         im.same_line()
-        if im.button("Profile each laser"):
+        if im.button(tr("Profile each laser")):
             self.profile_each_laser()
         if self.profiles:
             im.same_line()
-            if im.small_button("clear##profiles"):
+            if im.small_button(tr("clear") + "##profiles"):
                 self.profiles = {}
         label("history", dim=True)
         for span in HISTORY_WINDOWS:

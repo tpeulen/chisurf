@@ -17,7 +17,8 @@ from ..api.contract import (
     contract_descriptor,
 )
 from ..api.features import extract_features, fit_gmm
-from ..api.models import AnalysisSettings, BurstFilterMode, TttrlibSearchSettings
+from ..api.models import AnalysisSettings, BurstFilterMode
+from ..api.record import select_search
 from ..api.selection import analyze_request
 from ..api.serialization import settings_from_dict
 
@@ -28,18 +29,6 @@ def load_json_file(path: str | None) -> dict[str, Any]:
         return {}
     with open(path, encoding="utf-8") as handle:
         return json.load(handle)
-
-
-#: Searches of ChiSurf itself, beside the ones tttrlib registers.
-_OWN_SEARCHES = (BurstFilterMode.COUNT_RATE.value, BurstFilterMode.LEE.value)
-
-
-def _search_name(settings: AnalysisSettings) -> str:
-    """The search of *settings* as ``--search`` names it."""
-    used = BurstFilterMode(settings.photon_filter.used_filter)
-    if used == BurstFilterMode.TTTRLIB:
-        return settings.photon_filter.tttrlib_search.algorithm
-    return used.value
 
 
 def create_settings(
@@ -59,16 +48,11 @@ def create_settings(
     count_rate = {k: v for k, v in count_rate.items() if v is not None}
     if search is None and count_rate:
         search = BurstFilterMode.COUNT_RATE.value
-    if search is not None and search != _search_name(settings):
-        registered = tttrlib_search.algorithms()
-        if search in registered:
-            photon_filter.used_filter = BurstFilterMode.TTTRLIB
-            photon_filter.tttrlib_search = TttrlibSearchSettings(algorithm=search)
-        elif search in _OWN_SEARCHES:
-            photon_filter.used_filter = BurstFilterMode(search)
-        else:
-            known = ", ".join([*registered, *_OWN_SEARCHES])
-            raise click.UsageError(f"Unknown search {search!r}. Known: {known}.")
+    if search is not None:
+        try:
+            select_search(photon_filter, search)
+        except ValueError as exc:
+            raise click.UsageError(str(exc)) from exc
     if count_rate and photon_filter.used_filter != BurstFilterMode.COUNT_RATE:
         raise click.UsageError("--n-ph-max and --count-rate-window need --search count_rate.")
     for name, value in count_rate.items():

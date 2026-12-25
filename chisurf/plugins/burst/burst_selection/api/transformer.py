@@ -9,19 +9,16 @@ nested ``AnalysisSettings`` (the inverse of ``extract_burst_parameters``).
 
 from __future__ import annotations
 
+import json
 from typing import Any
 
 from chisurf.core.transform import PortSpec, TransformInputs, TransformResult, register_transformer
 from chisurf.plugins.burst.burst_selection.api.models import (
     AnalysisRequest,
     AnalysisSettings,
-    BurstDetectionSettings,
     BurstFilterMode,
-    CountRateFilterSettings,
-    DeltaMacroTimeFilterSettings,
-    GMMSettings,
-    PhotonFilterSettings,
 )
+from chisurf.plugins.burst.burst_selection.api.record import select_search, settings_from_record
 from chisurf.plugins.burst.burst_selection.api.selection import analyze_request
 
 #: Vocabulary value shared with mmfdb_operation_parameter_def / register_operation.
@@ -52,48 +49,93 @@ def _channels_from_parameters(parameters: dict) -> list[int]:
     return plain
 
 
-def settings_from_parameters(parameters: dict) -> AnalysisSettings:
+#: Declared scalar parameter -> where it is in the settings.
+_SCALARS: dict[str, tuple[str, type]] = {
+    "min_photons": ("burst_detection.min_photons", int),
+    "photon_window": ("burst_detection.photon_window", int),
+    "time_window": ("burst_detection.time_window", float),
+    "filter_active": ("photon_filter.filter_active", bool),
+    "count_rate_n_ph_max": ("photon_filter.count_rate_filter.n_ph_max", int),
+    "count_rate_time_window": ("photon_filter.count_rate_filter.time_window", float),
+    "delta_macro_time_min": ("photon_filter.delta_macro_time_filter.dT_min", float),
+    "delta_macro_time_max": ("photon_filter.delta_macro_time_filter.dT_max", float),
+    "gmm_max_components": ("gmm.max_components", int),
+    "gmm_covariance_type": ("gmm.covariance_type", str),
+    "gmm_random_state": ("gmm.random_state", int),
+    "gmm_max_iter": ("gmm.max_iter", int),
+    "gmm_n_init": ("gmm.n_init", int),
+}
+
+#: Scalar parameter -> the names tttrlib's searches have for the same quantity.
+_SEARCH_PARAMETERS = {
+    "min_photons": ("L", "min_photons"),
+    "photon_window": ("m",),
+    "time_window": ("T",),
+}
+
+
+def _carry_into_search(settings: AnalysisSettings, name: str, old: Any, new: Any) -> None:
+    """Give a changed scalar to the tttrlib search that has a parameter for it as well.
+
+    The photon and time windows are the search's own. The minimum number of photons applies after
+    the search; the search's own is changed where it was the same number or would now hide bursts.
+    """
+    photon_filter = settings.photon_filter
+    if photon_filter.used_filter != BurstFilterMode.TTTRLIB:
+        return
+    parameters = photon_filter.tttrlib_search.parameters
+    for key in _SEARCH_PARAMETERS.get(name, ()):
+        if key not in parameters:
+            continue
+        if name != "min_photons" or parameters[key] == old or parameters[key] > new:
+            parameters[key] = new
+
+
+def settings_from_parameters(parameters: dict, source: str = "") -> AnalysisSettings:
     """Build nested ``AnalysisSettings`` from the flat declared parameters.
 
-    The inverse of ``api.mmfdb.extract_burst_parameters``; only the declared
-    operation-parameter names are consumed. The channel stream mask and the GMM
-    determinism fields are part of the reproducible compute spec, so they round-trip
-    here too (so a replay reproduces the same photon selection and clustering).
+    The inverse of ``api.mmfdb.extract_burst_parameters``. ``search_settings`` is the complete
+    record; the scalar parameters are laid over it, so a replay may override one of them.
+    Parameters that name no search are a record from before the search was recorded and are read
+    as the count-rate search of that time (:func:`.record.settings_from_record` logs it).
+
+    Parameters
+    ----------
+    parameters : dict
+        The parameters of a recorded operation, possibly with overrides.
+    source : str
+        Where they come from, for the log.
     """
     p = parameters or {}
-    gmm = GMMSettings(max_components=int(p.get("gmm_max_components", 10)))
-    if p.get("gmm_covariance_type"):
-        gmm.covariance_type = str(p["gmm_covariance_type"])
-    if p.get("gmm_random_state") is not None:
-        gmm.random_state = int(p["gmm_random_state"])
-    if p.get("gmm_max_iter") is not None:
-        gmm.max_iter = int(p["gmm_max_iter"])
-    if p.get("gmm_n_init") is not None:
-        gmm.n_init = int(p["gmm_n_init"])
-    return AnalysisSettings(
-        photon_filter=PhotonFilterSettings(
-            channels=_channels_from_parameters(p),
-            filter_active=bool(p.get("filter_active", True)),
-            # The recorded parameters are those of the count-rate filter.
-            used_filter=BurstFilterMode.COUNT_RATE,
-            count_rate_filter=CountRateFilterSettings(
-                n_ph_max=int(p.get("count_rate_n_ph_max", 60)),
-                time_window=float(p.get("count_rate_time_window", 1e-3)),
-            ),
-            delta_macro_time_filter=DeltaMacroTimeFilterSettings(
-                dT_min=float(p.get("delta_macro_time_min", 1e-4)),
-                dT_max=float(p.get("delta_macro_time_max", 0.15)),
-                dT_min_active=True,
-            ),
-            max_gap=4,
-        ),
-        burst_detection=BurstDetectionSettings(
-            min_photons=int(p.get("min_photons", 60)),
-            photon_window=int(p.get("photon_window", 10)),
-            time_window=float(p.get("time_window", 1e-3)),
-        ),
-        gmm=gmm,
-    )
+    search = str(p.get("search") or "")
+    record = json.loads(p.get("search_settings") or "{}")
+    if search and not record:
+        settings = AnalysisSettings()
+    else:
+        settings = settings_from_record(record, source or "the burst selection")
+    if search:
+        select_search(settings.photon_filter, search)
+    for name, (path, convert) in _SCALARS.items():
+        value = p.get(name)
+        if value is None or value == "":
+            continue
+        *groups, attribute = path.split(".")
+        target: Any = settings
+        for group in groups:
+            target = getattr(target, group)
+        old, new = getattr(target, attribute), convert(value)
+        if new != old:
+            setattr(target, attribute, new)
+            _carry_into_search(settings, name, old, new)
+    if p.get("channels") is not None:
+        settings.photon_filter.channels = _channels_from_parameters(p)
+    return settings
+
+
+def recorded_context(parameters: dict) -> dict[str, Any]:
+    """The file type, windows and detectors in ``search_settings``; those recorded there."""
+    record = json.loads((parameters or {}).get("search_settings") or "{}")
+    return {k: record[k] for k in ("filetype", "windows", "detectors") if record.get(k)}
 
 
 class BurstSelectionTransformer:
@@ -120,9 +162,11 @@ class BurstSelectionTransformer:
         request = AnalysisRequest(
             files=list(inputs.files),
             settings=settings_from_parameters(parameters),
-            filetype=parameters.get("filetype"),
             output_dir=parameters.get("output_dir"),
+            **recorded_context(parameters),
         )
+        if parameters.get("filetype"):
+            request.filetype = parameters["filetype"]
         result = analyze_request(request)
         outputs: dict[str, Any] = dict(getattr(result, "output_paths", {}) or {})
         warnings = list(getattr(result, "warnings", []) or [])

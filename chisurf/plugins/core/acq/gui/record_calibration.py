@@ -1026,6 +1026,7 @@ class ReferenceWizard:
             if not flow.get("ok"):
                 if im.button(tr("Measure again") + "##ref_flow_again", role="primary"):
                     self.model.ref_flow_again()
+                im.set_item_tooltip(tr("Back to the preparation of this reference measurement."))
                 self.form.rects["ref_flow_again"] = im.get_item_rect()
         for text, met in watch.lines() if watch else []:
             if met:

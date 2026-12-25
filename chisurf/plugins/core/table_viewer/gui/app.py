@@ -13,6 +13,7 @@ from emtk import im
 from emtk.app import ImApp
 from emtk.dialog_window import DialogWindow
 from emtk.file_dialog import FileDialog
+from emtk.i18n import tr
 from emtk.widgets.data_table import TableBinding, TableModel, draw_table
 
 from chisurf.core.datastore import column_names, column_values
@@ -413,7 +414,11 @@ class TableViewerApp(ImApp):
 
     @property
     def status(self):
-        return self.active_tab.status if self.active_tab else "Select a table or curve in Datasets."
+        return (
+            self.active_tab.status
+            if self.active_tab
+            else tr("Select a table or curve in Datasets.")
+        )
 
     @property
     def address(self):
@@ -484,11 +489,16 @@ class TableViewerApp(ImApp):
                         self.active_tab = tab
                         im.text_wrapped(tab.status)
                         self.item_rects["status"] = im.get_item_rect()
-                        if (
-                            not tab.read_only
-                            and tab.container_path is not None
-                            and im.button("Save in project")
-                        ):
+                        save_in_project = save_copy = False
+                        if not tab.read_only and tab.container_path is not None:
+                            save_in_project = im.button(tr("Save in project"))
+                            im.set_item_tooltip(
+                                tr(
+                                    "Store the edited table in the measurement's container, beside "
+                                    "the original."
+                                )
+                            )
+                        if save_in_project:
                             try:
                                 address = tab.save_in_project()
                             except Exception as exc:
@@ -507,7 +517,14 @@ class TableViewerApp(ImApp):
                                 except Exception as exc:
                                     self.message += f" Could not add it to Datasets: {exc}"
                             self.request_frame()
-                        if not tab.read_only and im.button("Save edited copy…"):
+                        if not tab.read_only:
+                            save_copy = im.button(tr("Save edited copy…"))
+                            im.set_item_tooltip(
+                                tr(
+                                    "Write the edited table to a CSV file; the original stays as it is."
+                                )
+                            )
+                        if save_copy:
                             self.dialog = FileDialog(
                                 "Save edited table",
                                 mode="save",

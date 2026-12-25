@@ -1,5 +1,6 @@
 """User-visible imperative literals are measured without importing plugin code."""
 
+import os
 from pathlib import Path
 
 import pytest
@@ -108,6 +109,7 @@ def test_shipped_literal_contract_has_no_new_or_stale_debt():
         if line.strip() and not line.startswith("#")
     }
     report = audit_tree(ROOT, revision="HEAD", contract="translation")
+    assert not (report["absent"] and os.environ.get("CI")), "check out the submodules"
     # The accepted measurement covered 1751 production Python sources; retiring the
     # Qt plugin tools left 1627. The floor only guards against the audit collapsing.
     assert report["files"].get("python", 0) >= 1600

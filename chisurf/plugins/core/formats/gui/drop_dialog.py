@@ -15,6 +15,8 @@ import pathlib
 from collections.abc import Callable
 from typing import Any
 
+from emtk.i18n import tr
+
 MEMORY_FILE = "formats_reader_memory.json"
 _VALUE_TYPES = {"value", "choice", "toggle", "slider", "combo", "radio", "spin"}
 
@@ -341,11 +343,15 @@ class DropSettings:
             im.text(self.status)
         im.separator()
         chosen = None
-        for key, label in (
-            ("load", "Load"),
-            ("skip", "Skip"),
-            ("skip_all", "Skip all"),
-            ("channels", "Setup channels…"),
+        for key, label, tip in (
+            ("load", tr("Load"), tr("Read the file with these settings (Enter).")),
+            ("skip", tr("Skip"), tr("Leave this file out and go to the next one.")),
+            ("skip_all", tr("Skip all"), tr("Leave out this file and all that are waiting.")),
+            (
+                "channels",
+                tr("Setup channels…"),
+                tr("Import the curves by the setup channel each was recorded on."),
+            ),
         ):
             if key == "channels" and not callable(self.map_channels):
                 continue
@@ -353,6 +359,7 @@ class DropSettings:
                 im.same_line()
             if im.button(f"{label}##drop.{key}", role="primary" if key == "load" else None):
                 chosen = key
+            im.set_item_tooltip(tip)
             self.rects[key] = im.get_item_rect()
         self.window.end()
         if im_core.get_io().key in (KEY_ENTER, KEY_RETURN) and chosen is None:

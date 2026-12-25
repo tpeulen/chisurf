@@ -298,7 +298,7 @@ Fit/model parameters, by registry key. This category holds the parameters a fitt
 | `_flr_fit_parameter.rho` | float | Rotational correlation time fitted by the fit23-family MLE, nanoseconds. |
 | `_flr_fit_parameter.rics_D` | float | Diffusion coefficient D in µm²/s. |
 | `_flr_fit_parameter.rics_aT` | float | Triplet/blinking fraction a_T (0–1). |
-| `_flr_fit_parameter.rics_frame_dur` | float | Frame time t_frame in ms. Converts a frame lag Delta into a lag time via tau = \|xi*t_pixel + psi*t_line + Delta*t_frame\|, so it scales every diffusion coefficient derived from frame lags (STICS/TICS/iMSD). |
+| `_flr_fit_parameter.rics_frame_dur` | float | Frame time t_frame in ms. Converts a frame lag Delta into a lag time via tau = \|xi*t_pixel + psi*t_line - Delta*t_frame\|, so it scales every diffusion coefficient derived from frame lags (STICS/TICS/iMSD). |
 | `_flr_fit_parameter.rics_line_dur` | float | Time between successive scanned lines in milliseconds. |
 | `_flr_fit_parameter.rics_n` | float | Average number of fluorescent molecules in the observation volume N. RICS/ICS amplitude G(0) is proportional to 1/N. |
 | `_flr_fit_parameter.rics_offset` | float | Additive offset of the correlation function. |
@@ -667,9 +667,12 @@ Data items describing a column in a burst-analysis artifact (.bur, .bg4, .br4, .
 | Item | Type | Description |
 |---|---|---|
 | `_mmfdb_burst_column.count_rate_khz` | float | Total burst count rate, N / Duration, in kHz. |
+| `_mmfdb_burst_column.count_rate_rr_khz` | float | Count rate of the acceptor detector under acceptor excitation (R\|R) within the burst: its photons over the span between its first and its last photon. |
 | `_mmfdb_burst_column.duration_green_ms` | float | Macro-time span of the green-detector photons within the burst. t_last(G\|G) - t_first(G\|G). Sentinel -1.0 when the burst has no green photons. This is the Tg in the ndx equation Tg-Tr(ms) = Duration(G\|G) - Duration(R\|G). It is a macro-time (burst) duration, NOT a TCSPC micro-time difference. |
 | `_mmfdb_burst_column.duration_ms` | float | Macro-time span of the entire burst, t_last - t_first, in milliseconds. |
 | `_mmfdb_burst_column.duration_red_ms` | float | Macro-time span of the red-detector photons within the burst. t_last(R\|G) - t_first(R\|G). Sentinel -1.0 when the burst has no red photons. This is the Tr in Tg-Tr(ms). |
+| `_mmfdb_burst_column.e` | float | FRET efficiency of the burst as stored by the program that wrote the table; which corrections it holds is that program's record. Read where the table has no photon numbers. |
+| `_mmfdb_burst_column.epr` | float | Proximity ratio of the burst, n_RG / (n_GG + n_RG), as stored by the program that wrote the table. Read where the table has no photon numbers. |
 | `_mmfdb_burst_column.f_aexc_aem` | int | Acceptor-excitation acceptor-emission integrated counts (ALEX). |
 | `_mmfdb_burst_column.f_aexc_dem` | int | Acceptor-excitation donor-emission integrated counts (ALEX). |
 | `_mmfdb_burst_column.f_dexc_aem` | int | Donor-excitation acceptor-emission integrated counts (ALEX). |
@@ -682,6 +685,9 @@ Data items describing a column in a burst-analysis artifact (.bur, .bg4, .br4, .
 | `_mmfdb_burst_column.mean_macro_time_green_ms` | float | Midpoint of green-detector photon macro-time span within burst. |
 | `_mmfdb_burst_column.mean_macro_time_ms` | float | Midpoint of the burst's first and last photon macro times, (t_first + t_last) / 2, in ms. Despite the name this is a midpoint, not a photon-weighted mean. |
 | `_mmfdb_burst_column.mean_macro_time_red_ms` | float | Midpoint of red-detector photon macro-time span within burst. |
+| `_mmfdb_burst_column.mean_macrotime_gg_ms` | float | Midpoint between the first and the last photon of the detector G\|G in the burst. The spelling burst tables are written with; the same quantity as Mean Macro Time (G\|G) (ms). |
+| `_mmfdb_burst_column.mean_macrotime_rg_ms` | float | Midpoint between the first and the last photon of the detector R\|G in the burst. The spelling burst tables are written with; the same quantity as Mean Macro Time (R\|G) (ms). |
+| `_mmfdb_burst_column.mean_macrotime_rr_ms` | float | Midpoint between the first and the last photon of the detector R\|R in the burst. |
 | `_mmfdb_burst_column.mean_microtime_green_ns` | float | Mean TCSPC micro-time of the green-detector photons, converted to nanoseconds via micro_time_resolution. Sentinel -1.0 when no green photons or unknown resolution. |
 | `_mmfdb_burst_column.mean_microtime_red_ns` | float | Mean TCSPC micro-time of the red-detector photons, in nanoseconds. Sentinel -1.0 when no red photons or unknown resolution. |
 | `_mmfdb_burst_column.mle_fitted_green` | int | 1 if the Fit2x MLE fit converged for this burst on the green channel, 0 if it was skipped or failed. Failed fits write NaN in every numeric result column; this flag distinguishes "not attempted" from "attempted and produced a number". |
@@ -713,6 +719,8 @@ Data items describing a column in a burst-analysis artifact (.bur, .bg4, .br4, .
 | `_mmfdb_burst_column.s_prompt_green_photons` | int | Photons of the G\|G detector in the prompt (donor-excitation) window of the burst. Input to ndx Fg(PIE). |
 | `_mmfdb_burst_column.s_prompt_red` | float | Red-detector rate in prompt micro-time window. Input to ndx Sr(PIE). |
 | `_mmfdb_burst_column.s_prompt_red_photons` | int | Photons of the R\|G detector in the prompt (donor-excitation) window of the burst. Input to ndx Fr(PIE). |
+| `_mmfdb_burst_column.s_stoichiometry` | float | Stoichiometry of the burst as stored by the program that wrote the table; which corrections it holds is that program's record. Read where the table has no photon numbers. Not the phasor coordinate s. |
+| `_mmfdb_burst_column.sraw` | float | Uncorrected stoichiometry of the burst, (n_GG + n_RG) / (n_GG + n_RG + n_RR), as stored by the program that wrote the table. Read where the table has no photon numbers. |
 | `_mmfdb_burst_column.tau` | float | Burst mean lifetime used as time base for ALEX rate equations. |
 | `_mmfdb_burst_column.tau_green` | float | Fluorescence-weighted donor (G\|G) lifetime from burst-wise Fit2x MLE. Primary lifetime input to ndx Var_tauD(A)), E_tau, and the FRET-line equations. |
 | `_mmfdb_burst_column.tau_red` | float | Fluorescence-weighted acceptor (R\|G) lifetime from burst-wise Fit2x MLE on the red detection channels: the red counterpart of Tau (G\|G). |
@@ -820,6 +828,7 @@ Output columns computed by the ndx equation engine from input columns and consta
 | Item | Type | Description |
 |---|---|---|
 | `_mmfdb_derived_column.d_um2_s` | float | 250 * omega_r^2 / tauD. Diffusion coefficient. |
+| `_mmfdb_derived_column.e_aa` | float | ratioA / r. FRET efficiency from the acceptor alone: its FRET-sensitized signal relative to its signal under acceptor excitation, scaled by r (1/beta). Holds for bursts with one donor and one acceptor. |
 | `_mmfdb_derived_column.e_aa_pie` | float | ratioA(PIE) / r. Acceptor-side FRET efficiency. |
 | `_mmfdb_derived_column.e_alex` | float | (1 + Fd/Fa(ALEX) * PhiA/PhiD)^(-1). |
 | `_mmfdb_derived_column.e_pie` | float | (1 + Fd/Fa(PIE) * PhiA/PhiD)^(-1). PIE FRET efficiency. |
@@ -829,16 +838,17 @@ Output columns computed by the ndx equation engine from input columns and consta
 | `_mmfdb_derived_column.fd_fa` | float | (Fg/Fr) / (gG/gR). Donor-to-acceptor intensity ratio. |
 | `_mmfdb_derived_column.fd_fa_alex` | float | (Fg/Fr(ALEX)) / (gG/gR). ALEX donor-to-acceptor ratio. |
 | `_mmfdb_derived_column.fd_fa_pie` | float | (Fg/Fr(PIE)) / (gG/gR). PIE donor-to-acceptor ratio. |
-| `_mmfdb_derived_column.fg` | float | Number of Photons (G\|G) - Bg_G\|G x Duration (ms). The donor photons of a burst with its background (rate x the burst duration) taken off. |
+| `_mmfdb_derived_column.fg` | float | Sg - Bg_G\|G. The donor signal of a burst with its background rate taken off; not cut at 0. |
 | `_mmfdb_derived_column.fg_alex` | float | F_Dexc_Dem - Bg_G\|G x Tau (s) x 1e3. |
 | `_mmfdb_derived_column.fg_fr` | float | Fg / Fr. |
 | `_mmfdb_derived_column.fg_fr_alex` | float | Fg(ALEX) / Fr(ALEX). |
 | `_mmfdb_derived_column.fg_fr_pie` | float | Fg(PIE) / Fr(PIE). |
 | `_mmfdb_derived_column.fg_pie` | float | S prompt G\|G (photons) - Bg_G\|G x Duration (ms). |
-| `_mmfdb_derived_column.fr` | float | Number of Photons (R\|G) - Bg_R\|G x Duration (ms) - alpha*Fg. The acceptor photons of a burst under donor excitation, background and donor leakage taken off. |
+| `_mmfdb_derived_column.fr` | float | Sr - Bg_R\|G - alpha*Fg - beta*Fy. The acceptor signal of a burst under donor excitation, with background, donor leakage and, where the table has acceptor excitation, direct excitation taken off; not cut at 0. |
 | `_mmfdb_derived_column.fr_alex` | float | F_Dexc_Aem - Bg_R\|G x Tau (s) x 1e3 - alpha*Fg(ALEX) - beta*Fy(ALEX). |
 | `_mmfdb_derived_column.fr_pie` | float | S prompt R\|G (photons) - Bg_R\|G x Duration (ms) - alpha*Fg(PIE) - beta*Fy(PIE). |
 | `_mmfdb_derived_column.fret_efficiency` | float | (1 + Fd/Fa * PhiA/PhiD)^(-1). Intensity-based FRET efficiency. |
+| `_mmfdb_derived_column.fy` | float | Sy - Bg_R\|R. The acceptor signal of a burst under acceptor excitation with its background rate taken off; not cut at 0. |
 | `_mmfdb_derived_column.fy_alex` | float | F_Aexc_Aem - Bg_R\|R x Tau (s) x 1e3. |
 | `_mmfdb_derived_column.fy_pie` | float | S delayed R\|R (photons) - Bg_R\|R x Duration (ms). |
 | `_mmfdb_derived_column.inv_sensitivity` | float | 1 / (1 - E * (1 - gG/gR * PhiD/PhiA)). |
@@ -855,30 +865,42 @@ Output columns computed by the ndx equation engine from input columns and consta
 | `_mmfdb_derived_column.pr_pie` | float | Sr(PIE) / (Sr(PIE) + Sg(PIE)). PIE proximity ratio. |
 | `_mmfdb_derived_column.proximity_ratio_derived` | float | Sr / (Sg + Sr). Corrected proximity ratio from ndx equations. |
 | `_mmfdb_derived_column.r_fret` | float | R0 * (1/E - 1)^(1/6). Distance from FRET efficiency. |
+| `_mmfdb_derived_column.r_fret_aa` | float | forster_radius x (1/E_AA - 1)^(1/6), with E_AA = FRET efficiency_AA. FRET-averaged donor-acceptor distance from the acceptor signals. |
 | `_mmfdb_derived_column.r_fret_aa_pie` | float | R0 * (1/E_AA(PIE) - 1)^(1/6). |
 | `_mmfdb_derived_column.r_fret_pie` | float | R0 * (1/E(PIE) - 1)^(1/6). PIE distance. |
 | `_mmfdb_derived_column.rapp` | float | (3/2) / kappa^2 * RDA. Apparent distance. |
 | `_mmfdb_derived_column.ratioA_pie` | float | Fr(PIE) / Fy(PIE). Acceptor ratio. |
+| `_mmfdb_derived_column.ratioa` | float | Fr / Fy. Acceptor signal under donor excitation (corrected for background, donor leakage and direct excitation) relative to the one under acceptor excitation. |
 | `_mmfdb_derived_column.rh_nm` | float | kB*T / (6*pi*eta*D). Hydrodynamic radius via Stokes-Einstein. |
+| `_mmfdb_derived_column.s_gg` | float | Number of Photons (G\|G) / Duration (ms), the same quantity as Sg. Donor signal under donor excitation, over the whole burst. The detector's own count rate where the table has no photon numbers. |
+| `_mmfdb_derived_column.s_gg_khz` | float | S_G\|G, with the unit in the name. |
+| `_mmfdb_derived_column.s_rg` | float | Number of Photons (R\|G) / Duration (ms), the same quantity as Sr. Acceptor signal under donor excitation, over the whole burst. The detector's own count rate where the table has no photon numbers. |
+| `_mmfdb_derived_column.s_rg_khz` | float | S_R\|G, with the unit in the name. |
+| `_mmfdb_derived_column.s_rr` | float | Number of Photons (R\|R) / Duration (ms), the same quantity as Sy. Acceptor signal under acceptor excitation, over the whole burst. The detector's own count rate where the table has no photon numbers. |
+| `_mmfdb_derived_column.s_rr_khz` | float | S_R\|R, with the unit in the name. |
 | `_mmfdb_derived_column.sapp_alex_f` | float | Flux-based apparent stoichiometry from ALEX channels. |
 | `_mmfdb_derived_column.sapp_alex_s` | float | Signal-based apparent stoichiometry from ALEX channels. |
+| `_mmfdb_derived_column.sapp_f` | float | (Fg + Fr) / (Fg + Fr + Fy). Apparent stoichiometry from the signals corrected for background, donor leakage and direct excitation, but not for detection efficiencies, quantum yields and excitation (gamma, r). |
 | `_mmfdb_derived_column.sapp_pie_f` | float | Flux-based apparent stoichiometry from PIE channels. |
 | `_mmfdb_derived_column.sapp_pie_s` | float | Signal-based apparent stoichiometry from PIE channels. |
-| `_mmfdb_derived_column.sg` | float | Alias for G\|G Count Rate (KHz). ndx equation. |
+| `_mmfdb_derived_column.sapp_s` | float | (S_G\|G + S_R\|G) / (S_G\|G + S_R\|G + S_R\|R). Apparent stoichiometry from the signals as measured: nothing corrected. |
+| `_mmfdb_derived_column.sg` | float | Number of Photons (G\|G) / Duration (ms). Donor signal under donor excitation, over the whole burst. The detector's own count rate where the table has no photon numbers. |
 | `_mmfdb_derived_column.sg_alex` | float | F_Dexc_Dem / Tau / 1e3. ALEX donor-excitation donor-emission rate. |
-| `_mmfdb_derived_column.sg_pie` | float | Alias for S prompt G\|G (kHz). PIE donor-excitation green signal. |
+| `_mmfdb_derived_column.sg_pie` | float | S prompt G\|G (photons) / Duration (ms). PIE: donor signal under donor excitation, over the whole burst. |
 | `_mmfdb_derived_column.sg_sr` | float | Sg / Sr. |
 | `_mmfdb_derived_column.sg_sr_alex` | float | Sg(ALEX) / Sr(ALEX). |
 | `_mmfdb_derived_column.sg_sr_pie` | float | Sg(PIE) / Sr(PIE). |
 | `_mmfdb_derived_column.sigma_e` | float | \|Var(E)\|^(1/2). Standard deviation of E. |
-| `_mmfdb_derived_column.sr` | float | Alias for R\|G Count Rate (KHz). ndx equation. |
+| `_mmfdb_derived_column.sr` | float | Number of Photons (R\|G) / Duration (ms). Acceptor signal under donor excitation, over the whole burst. The detector's own count rate where the table has no photon numbers. |
 | `_mmfdb_derived_column.sr_alex` | float | F_Dexc_Aem / Tau / 1e3. |
-| `_mmfdb_derived_column.sr_pie` | float | Alias for S prompt R\|G (kHz). PIE donor-excitation red signal. |
+| `_mmfdb_derived_column.sr_pie` | float | S prompt R\|G (photons) / Duration (ms). PIE: acceptor signal under donor excitation, over the whole burst. |
 | `_mmfdb_derived_column.stoich_alex` | float | Full ALEX stoichiometry from corrected fluxes. |
 | `_mmfdb_derived_column.stoich_pie` | float | Full PIE stoichiometry ratio from corrected PIE fluxes. |
+| `_mmfdb_derived_column.stoichiometry` | float | (Fr + G Fg) / (Fr + G Fg + r Fy) with G = (PhiA/PhiD) / (gG/gR). Share of the donor-excited signal in the signal of a burst: near 1 for donor-only, near 0 for acceptor-only, 0.5 for one donor and one acceptor when r (1/beta) balances the two excitations. Without the constants Sapp(F), without corrected signals Sapp(S), else the value stored in the table (Sraw, S). |
 | `_mmfdb_derived_column.sx_alex` | float | F_Aexc_Dem / Tau / 1e3. |
+| `_mmfdb_derived_column.sy` | float | S_R\|R. Acceptor signal under acceptor excitation, over the whole burst. The detector's own count rate where the table has no photon numbers. |
 | `_mmfdb_derived_column.sy_alex` | float | F_Aexc_Aem / Tau / 1e3. |
-| `_mmfdb_derived_column.sy_pie` | float | Alias for S delayed R\|R (kHz). PIE acceptor-excitation signal. |
+| `_mmfdb_derived_column.sy_pie` | float | S delayed R\|R (photons) / Duration (ms). PIE: acceptor signal under acceptor excitation, over the whole burst. |
 | `_mmfdb_derived_column.tauDA_x` | float | (1 - E) * tauD(0). Species-weighted donor lifetime. |
 | `_mmfdb_derived_column.tau_m` | float | sqrt(1/(g corr^2 + s corr^2) - 1) / omega. Apparent modulation lifetime. |
 | `_mmfdb_derived_column.tau_m_green` | float | sqrt(1/(g corr (G\|G)^2 + s corr (G\|G)^2) - 1) / omega. Apparent modulation lifetime. |
@@ -887,7 +909,9 @@ Output columns computed by the ndx equation engine from input columns and consta
 | `_mmfdb_derived_column.tau_phi_green` | float | s corr (G\|G) / (omega*g corr (G\|G)), omega = 2*pi*f_rep*harmonic. Apparent phase lifetime. |
 | `_mmfdb_derived_column.tau_phi_red` | float | s corr (R\|G) / (omega*g corr (R\|G)), omega = 2*pi*f_rep*harmonic. Apparent phase lifetime. |
 | `_mmfdb_derived_column.td_` | float | Alias for td_mean. |
+| `_mmfdb_derived_column.tg_tr_duration` | float | Duration (G\|G) (ms) - Duration (R\|G) (ms). Difference of the time spans the donor and the acceptor detector saw photons in, under donor excitation. |
 | `_mmfdb_derived_column.tg_tr_ms` | float | Duration(G\|G) - Duration(R\|G). Burst macro-time duration difference between green and red detectors. NOT a micro-time difference. |
+| `_mmfdb_derived_column.tgx_trr` | float | (n_GG T_GG + n_RG T_RG) / (n_GG + n_RG) - T_RR, with n = Number of Photons and T = Mean Macrotime of the detectors G\|G, R\|G and R\|R. Mean time of the donor-excited photons minus that of the acceptor-excited ones: away from 0 when a dye bleaches or a second molecule passes. |
 | `_mmfdb_derived_column.total_rate` | float | G\|G Count Rate + R\|G Count Rate. |
 | `_mmfdb_derived_column.total_rate_alex` | float | Sg(ALEX) + Sr(ALEX). |
 | `_mmfdb_derived_column.var_e` | float | Var_tauD(A)) / tauD0^2. FRET-efficiency variance. |

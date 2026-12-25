@@ -19,6 +19,7 @@ import time
 import traceback
 
 from emtk import im, style
+from emtk.i18n import tr
 
 from chisurf.plugins.emtk_layout import action_button
 
@@ -1065,10 +1066,10 @@ class LaserGui:
     def draw_toolbar(self, w, h):
         self.sync_sequence()  # the table is kept on the MCU without anyone pressing upload
         if self.show_on_button():
-            if im.button("ON##power", (90, 24), role="success"):
+            if im.button(tr("ON") + "##power", (90, 24), role="success"):
                 self.turn_on()
         else:
-            if im.button("OFF##power", (90, 24), role="danger"):
+            if im.button(tr("OFF") + "##power", (90, 24), role="danger"):
                 self.all_off()
         im.same_line()
         if self.src is not None:
@@ -1232,7 +1233,7 @@ class LaserGui:
         im.begin_disabled(connected)
         self.dropdown("device", labels[self.target], drop_w - 50, labels, self.target, select)
         im.same_line()
-        if im.button("Scan", (44, 0)):
+        if im.button(tr("Scan"), (0, 0)):
             self.rescan()
         im.same_line()
         if is_tcp:
@@ -1248,22 +1249,22 @@ class LaserGui:
         im.end_disabled()
         im.same_line()
         if not connected:
-            if im.button("Connect", (80, 0)):
+            if im.button(tr("Connect"), (0, 0)):
                 if is_tcp:
                     target = "tcp://%s:%d" % (self.tcp_host, self.tcp_port)
                 else:
                     target = self.targets[self.target]
                 self._connect(target)
         else:
-            if im.button("Disconnect", (80, 0)):
+            if im.button(tr("Disconnect"), (0, 0)):
                 self.worker.submit(self.worker._disconnect, "disconnect")
         row.__exit__(None, None, None)
         if connected:
             im.text(self.identity)
         elif self.worker.busy == "scan":
-            im.text_disabled("scanning serial ports for *IDN? ...")
+            im.text_disabled(tr("scanning serial ports for *IDN? ..."))
         else:
-            im.text_disabled("not connected")
+            im.text_disabled(tr("not connected"))
 
     def _lasers(self):
         self._adopt_device_emission()
@@ -1274,7 +1275,7 @@ class LaserGui:
             im.same_line()
             wl = ch.get("wavelength") or 0
             label(("%d %s" % (k + 1, ch["name"])) + (" %d nm" % wl if wl else ""), col=90)
-            changed, self.enabled[k] = im.checkbox("on", self.enabled[k])
+            changed, self.enabled[k] = im.checkbox(tr("on"), self.enabled[k])
             if changed:
                 self.push_enable(k)
             im.same_line()
@@ -1352,14 +1353,14 @@ class LaserGui:
         )
         im.same_line()
         im.begin_disabled(bool(self.worker.busy) or self.src is None)
-        if im.small_button("per laser"):
+        if im.small_button(tr("per laser")):
             self.measure_per_laser()
         im.same_line()
-        if im.small_button("test diode"):
+        if im.small_button(tr("test diode")):
             self.strobe_test()
         im.end_disabled()
         im.same_line()
-        if im.small_button("calibrate..."):
+        if im.small_button(tr("calibrate...")):
             self.diode_cal_open()
         if self.monitor_busy:
             im.same_line()
@@ -1592,11 +1593,11 @@ class LaserGui:
 
         if not running:
             im.begin_disabled(self.src is None or bool(w["busy"]))
-            if im.button("start##dcal"):
+            if im.button(tr("start") + "##dcal"):
                 self.diode_cal_start()
             im.end_disabled()
             im.same_line()
-            if cal and im.button("forget this laser##dcal"):
+            if cal and im.button(tr("forget this laser") + "##dcal"):
                 self.diode_cal.pop(str(w["laser"]), None)
             im.same_line()
             label(
@@ -1625,10 +1626,10 @@ class LaserGui:
                     if im.radio_button("%s##dcu%d" % (unit, i), w["unit"] == i):
                         w["unit"] = i
                 im.same_line()
-                if im.button("record##dcal"):
+                if im.button(tr("record") + "##dcal"):
                     self.diode_cal_record()
                 im.same_line()
-                if im.button("skip##dcal"):
+                if im.button(tr("skip") + "##dcal"):
                     self._dcal_goto(w["step"] + 1)
             im.same_line()
             if action_button("cancel", id="dcal_cancel"):
@@ -1795,7 +1796,7 @@ class LaserGui:
         self._step_editor(n, names)
         self._total_period_field(n)
         im.separator()
-        im.text("ALEX preset: each laser in turn, a dark gap after each")
+        im.text(tr("ALEX preset: each laser in turn, a dark gap after each"))
         c1, self.on_us = labelled_slider("on-window", "s_on", self.on_us, lo, hi, 200, col=110)
         im.same_line()
         c2, self.on_us = self.num("on", "us", self.on_us, lo, hi, 80)
@@ -1804,10 +1805,10 @@ class LaserGui:
         )
         im.same_line()
         c4, self.gap_us = self.num("gap", "us", self.gap_us, 0, hi, 80)
-        if im.button("ALEX to table") or c1 or c2 or c3 or c4:
+        if im.button(tr("ALEX to table")) or c1 or c2 or c3 or c4:
             self.apply_preset("alex")  # every change goes straight into the table
         im.separator()
-        im.text("gapless preset: lasers back to back, each its own window")
+        im.text(tr("gapless preset: lasers back to back, each its own window"))
         changed = False
         for k in range(n):
             im.color_button("##w%d" % k, hex_rgb(self.channels[k]["color"]), 0, (14, 14))
@@ -1818,7 +1819,7 @@ class LaserGui:
             im.same_line()
             c2, self.window_us[k] = self.num("win%d" % k, "us", self.window_us[k], lo, hi, 80)
             changed = changed or c1 or c2
-        if im.button("gapless to table") or changed:
+        if im.button(tr("gapless to table")) or changed:
             self.apply_preset("gapless")
 
     def _total_period_field(self, n):
@@ -1846,7 +1847,7 @@ class LaserGui:
         period = seqcore.period_us(self.steps())
         label("table: %d steps, %.3f ms" % (len(self.custom), period / 1000.0))
         im.same_line()
-        if im.button("open Sequence table"):
+        if im.button(tr("open Sequence table")):
             self.show_table = True
         label("as text", col=110)
         text_w = max(160.0, min(420.0, im.get_content_region_avail()[0] - 10.0))
@@ -1855,7 +1856,7 @@ class LaserGui:
             _, self.custom_text, entered = text_field(
                 "##seqtext", self.custom_text, "e.g. 1000 B+S; 100 -; 500 G+R; 2ms 1+3"
             )
-        if im.button("apply text") or entered:
+        if im.button(tr("apply text")) or entered:
             try:
                 steps = steps_text.parse(self.custom_text, names)
                 if len(steps) > seqcore.MAX_STEPS:
@@ -1865,7 +1866,7 @@ class LaserGui:
             except ValueError as e:
                 self.text_error = str(e)
         im.same_line()
-        if im.button("to text"):
+        if im.button(tr("to text")):
             self.custom_text = steps_text.format_steps(self.steps(), names)
             self.text_error = ""
         if self.text_error:
@@ -1874,35 +1875,35 @@ class LaserGui:
     def draw_table(self, w, h):
         """Sequence table window: toolbar; the spreadsheet itself is an overlay below it."""
         sheet = self.sheet
-        if im.small_button("insert row"):
+        if im.small_button(tr("insert row")):
             sheet.insert_row()
         im.same_line()
-        if im.small_button("delete row"):
+        if im.small_button(tr("delete row")):
             sheet.delete_row()
         im.same_line()
-        if im.small_button("duplicate"):
+        if im.small_button(tr("duplicate")):
             sheet.duplicate_row()
         im.same_line()
-        if im.small_button("up"):
+        if im.small_button(tr("up")):
             sheet.move_row(-1)
         im.same_line()
-        if im.small_button("down"):
+        if im.small_button(tr("down")):
             sheet.move_row(1)
         im.same_line()
         if action_button("copy", id="sheet_copy"):
             if sheet.clipboard_set:
                 sheet.clipboard_set(sheet.copy_text())
         im.same_line()
-        if im.small_button("paste"):
+        if im.small_button(tr("paste")):
             if sheet.clipboard_get:
                 try:
                     sheet.message = "pasted %d rows" % sheet.paste_text(sheet.clipboard_get() or "")
                 except ValueError as e:
                     sheet.message = "paste: %s" % e
-        if im.small_button("load CSV..."):
+        if im.small_button(tr("load CSV...")):
             self.open_steps_dialog("load")
         im.same_line()
-        if im.small_button("save CSV..."):
+        if im.small_button(tr("save CSV...")):
             self.open_steps_dialog("save")
         im.same_line()
         period = sum(int(d) for d, _ in self.custom)
@@ -2826,6 +2827,9 @@ def run(autoconnect=None, debug=False):
     from emtk import clipboard
     from emtk.native import NativeHost
 
+    from chisurf.emtk.i18n import install
+
+    install()
     panel = LaserGui(DeviceWorker(debug=debug), autoconnect=autoconnect)
     app_ctl = StandaloneApp(panel, state_path=os.path.join(SETTINGS_DIR, "cmc-light.ini"))
     panel.sheet.clipboard_get = clipboard.paste

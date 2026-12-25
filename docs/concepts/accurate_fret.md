@@ -274,8 +274,8 @@ a donor-only population is recognised by its lifetime $\tau_{D(0)}$ even
 without ALEX. When donor lifetimes ($\tau_D$), acceptor lifetimes ($\tau_A$)
 or anisotropies are available, the calibration can gate on all of them: the
 columns taking part are *declared* (`dimensions`: `S`, `E`, `tau_d`, `tau_a`,
-`r_d`, `r_a`), and a diagonal-covariance Gaussian mixture over the
-standardised columns replaces the one over $S$. A value a burst cannot have
+`r_d`, `r_a`), and HDBSCAN, or a diagonal-covariance Gaussian mixture over the
+standardised columns, replaces the mixture over $S$. A value a burst cannot have
 (the acceptor lifetime of a donor-only burst) is treated as missing and
 marginalised. The donor-only class then supplies $\tau_{D(0)}$ for the
 lifetime route, and the acceptor-only class $\tau_A$, a check on acceptor
@@ -375,7 +375,9 @@ calibration on the resulting photon stream puts numbers on the accuracy. At
 efficiencies to ≈0.01 (see the {doc}`guide </guides/41_accurate_fret>` for the
 table). Two lessons from that exercise generalize:
 
-* **The population finder matters more than the estimators.** A mixture fit that
+* **The population finder matters more than the estimators.** By default a
+  one-dimensional Gaussian mixture in S separates the classes; HDBSCAN is used with more
+  dimensions. A mixture fit that
   lets a small reference population be swallowed by a broad component puts the
   class boundary in the wrong place, and a few per cent of doubly labelled
   bursts leaking into the acceptor-only class inflates $\delta$ by tens of per

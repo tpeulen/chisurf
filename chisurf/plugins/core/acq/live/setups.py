@@ -85,15 +85,24 @@ class BurstParameters:
         return out
 
     def record(self) -> dict:
-        """What a run's provenance keeps of the search."""
+        """What a run's provenance keeps of the search: its name and every parameter of it."""
         if self.algorithm == SLIDING_WINDOW:
             return {
+                "algorithm": self.algorithm,
                 "min_photons": self.min_photons,
                 "window_photons": self.window_photons,
                 "window_time_s": self.window_time_s,
             }
+        from chisurf.core.fluorescence.burst import tttrlib_search
+
+        try:
+            defaults = tttrlib_search.defaults(self.algorithm)
+        except ValueError:  # a tttrlib without a registry
+            defaults = {}
         return {
+            "algorithm": self.algorithm,
             "min_photons": self.min_photons,
+            **defaults,
             **self.search_parameters(),
             "block_s": BURST_BLOCK_S[0],
             "context_s": BURST_BLOCK_S[1],

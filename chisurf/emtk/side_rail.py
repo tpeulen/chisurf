@@ -123,21 +123,29 @@ class SideRail:
         im.end()
 
     def item(
-        self, label: str, selected: bool, key: str, icon: str | None = None, height: float = 28.0
+        self,
+        label: str,
+        selected: bool,
+        key: str,
+        icon: str | None = None,
+        height: float = 28.0,
+        tooltip: str = "",
     ) -> bool:
-        """One row of the rail: the icon and *label*, or folded the icon alone (*label* its tooltip).
+        """One row of the rail: the icon and *label*, or folded the icon alone.
 
-        Returns whether it was clicked. The caller sets the tooltip of an unfolded row; a folded
-        row names itself.
+        Returns whether it was clicked. The row's tooltip is *tooltip*, by default the whole
+        *label*, which a narrow rail cuts off; a folded row names itself first.
         """
         if not self.folded:
-            return im.selectable(
+            clicked = im.selectable(
                 label + "##" + key, selected, size=(self._left - 8.0, height), icon=icon
             )
+            im.set_item_tooltip(tooltip or label)
+            return clicked
         clicked = im.selectable(
             "##" + key, selected, size=(self._left - 8.0, height), icon=icon or label.strip()[:2]
         )
-        im.set_item_tooltip(label)
+        im.set_item_tooltip(f"{label}\n{tooltip}" if tooltip else label)
         return clicked
 
     def export(self) -> float | None:

@@ -61189,7 +61189,7 @@ so a run started here can be finished anywhere.
         </message>
         <message>
             <source>Separate PTU file (default): the photons stay their own .ptu file on disk and the project links its path and checksum -- the recording survives a crashed project file and the archive picks it up. Embed: a copy is stored inside the project's .cs.ptu when the run stops. Written beside the project while measuring, so a crash leaves the photons on disk.</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>Set the dyes' D and S (fit parameters) for time-resolved κ²: entered, from residual anisotropy, or from r(t).</source>
@@ -76777,6 +76777,470 @@ Found beside {measurement} by its name and put into this row; move it to another
         </message>
         <message>
             <source>spatial frequency</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>1 response</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>2 gain</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>&lt; prev</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>A stored calibration could not be read; an earlier one is used</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>ALEX preset: each laser in turn, a dark gap after each</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>ALEX to table</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Back to the Record window (Esc).</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Back to the preparation of this reference measurement.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Calibrate</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Checked: pulsed. Unchecked: CW. Switching blocks emission; previous timing calibrations cannot be reused at a different pulse mode.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Click to override 1 MHz protection and reopen excitation shutter.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Colour the counts linearly or by their logarithm.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Colours of the two-dimensional histogram.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Connect a laser to see its heads.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Counts per molecule averaged over all molecules, dark ones included.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Counts per molecule in the bright state, from the FCS fit.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Diffusion time of the reference dye from its FCS fit; with D(T) it gives waist and volume.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Double-click to edit this point; right-click to edit or delete it.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Double-click to rename this laser.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Drag and release, or Ctrl-click and press Enter. Automatically turns other heads off and tunes this head using fresh diode readings. Changing power may change pulse shape and invalidate timing calibrations.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Enter keeps the name; empty takes the laser's own name again.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Excitation power of this reference; empty: 5 µW.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Excitation wavelength of this reference; empty: 488 nm.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Fluorescence lifetime of the reference dye; empty: 4 ns.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Forget the pinned means (C).</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Full pwr</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>G from the present VV and VH rates and the assumed anisotropy of the reference.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>How the files hold their curves.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Import the curves by the setup channel each was recorded on.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Leave out this file and all that are waiting.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Leave this file out and go to the next one.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Linear</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Load takes the settings from here: {address}</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Name of the detector, kept with the reference; empty: det0.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Name of the optical configuration, kept with the reference; empty: confocal.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>No valid µW calibration: raw drive percentage. Editing the drive does not enable emission. Calibrate this head to use measured µW.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>OFF</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>ON</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Open the manual average-power calibration panel for this laser.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Override protection</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Per-head optical switch. On uses this head’s entered calibrated target (uncalibrated: its drive); Off stops the head and keeps its power for the next On. Global Laser off remains available while recording.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Profile each laser</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Read the file with these settings (Enter).</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Remove the dashed lines of the pinned means.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>SCPI over USB serial (115200) or WiFi (TCP 5025, cmc-light.local)</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Save edited copy…</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Save in project</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Select a table or curve in Datasets.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Separate PTU file (default): the photons stay their own .ptu file on disk and the project links its path and checksum -- the recording survives a crashed project file and the archive picks it up. Embed: a copy is stored inside the project's .cs.pto when the run stops. Written beside the project while measuring, so a crash leaves the photons on disk.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Set laser to maximum power (1000 µW / 1 mW when calibrated, or 100% drive). Changing power may change pulse shape and invalidate timing calibrations.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Setup channels…</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Skip all</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Store the edited table in the measurement's container, beside the original.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>The alignment sound follows this detector's rate.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>The calibration points: the diode value and the power measured at the objective.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>The contents of the measurement could not be listed</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>The derived columns could not be computed; they still hold the earlier constants</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>The detector or the sum the rate is of</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>The detector setup the curves were recorded with: which channel is which detector.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>The five steps of the alignment: a tick is done, a cross failed, the arrow is running.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>The last messages of the procedure.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>The ndX window could not be updated</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>The open ndX windows could not be listed</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>The parameter table could not be read back</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>The reference dye; its diffusion coefficient at the temperature below sizes the focus.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>The signal while a knob is turned, in percent of the best seen, with the best marked.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>The stored calibration could not be read</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>The two detectors correlated</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>The wavelength of the laser head in this slot.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>The window cannot remember which parameters were restored</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Three TTL-modulated lasers driven by an ESP8266 running the cmc-light SCPI firmware. The computer either switches the lasers live, or uploads an excitation sequence (e.g. ALEX for smFRET) that the microcontroller plays with microsecond timing.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>What to do now.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Write the edited table to a CSV file; the original stays as it is.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>apply text</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>auto range (exposure x gain)</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>auto: measure with each laser</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>calibrate...</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>clear</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>cmc-light - ALEX laser source control</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>cmc-light folder</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>command reference: docs/SCPI.md</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>corrections...</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>delete row</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>down</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>duplicate</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>file name:</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>folder:</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>forget this laser</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>gapless preset: lasers back to back, each its own window</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>gapless to table</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>home</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>insert row</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>laser pulse response</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>load CSV...</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>measure with the lasers off</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>next &gt;</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>nm  Pwr:</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>not connected</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>open Sequence table</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>page down</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>page up</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>paste</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>per laser</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>record</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>save CSV...</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>scanning serial ports for *IDN? ...</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>setup / calibration...</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>spot photometry (local background around the spot)</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>start</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>take dark frame</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>test diode</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>to text</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>up</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>µW</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>⚠ &gt;1 MHz/ch: Shutter closed</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>⚠ COUNT RATE TOO HIGH (&gt; 1 MHz/ch) — Excitation shutter closed to protect detectors.</source>
             <translation type="unfinished" />
         </message>
     </context>

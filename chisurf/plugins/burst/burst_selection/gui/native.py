@@ -892,7 +892,7 @@ class BurstSelectionNativeApp(TourTarget, ImApp):
         picked = model.selected_detectors
         if picked is None and model.detector in model.detectors:
             picked = [model.detector]
-        changed, value = im.checkbox("All##search-detectors", picked is None)
+        changed, value = im.checkbox(tr("All") + "##search-detectors", picked is None)
         self.item_rects["detector.All"] = tuple(im.get_item_rect())
         im.set_item_tooltip(tr("Use all photons. For DCBS, use the default G|G and R|G pair."))
         if changed and value:
