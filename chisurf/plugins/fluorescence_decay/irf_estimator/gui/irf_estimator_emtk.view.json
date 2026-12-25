@@ -78,7 +78,7 @@
           "attr": "source",
           "label": "Source",
           "options_source": "source_choices",
-          "description": "What the loaded decay is, and so how the IRF is taken from it. Blind: a fluorescence decay; its tail is fitted with a truncated exponential and deconvolved (Richardson-Lucy). Reference dye: a dye of one known lifetime (Rh110, Alexa647); its polarised exponential is deconvolved, the lifetime fitted to its tail, the rotation read from VV and VH. Scatter: water or Ludox; the prompt is the IRF after the floor (and a buffer). Non-burst (the photons outside the bursts): a Gaussian fitted to the scatter prompt's rising edge, leaving the fluorescent tail behind. Burst MLE takes its IRF from the same extraction.",
+          "description": "What the loaded decay is, and so how the IRF is taken from it. Blind: a fluorescence decay; one to three lifetimes are fitted to its tail and taken out of its prompt (Richardson-Lucy). Reference dye: a dye of one known lifetime (Rh110, Alexa647); its polarised exponential is deconvolved, the lifetime fitted to its tail, the rotation read from VV and VH. Scatter: water or Ludox; the prompt is the IRF after the floor (and a buffer). Non-burst (the photons outside the bursts): a Gaussian fitted to the scatter prompt's rising edge, leaving the fluorescent tail behind. Burst MLE takes its IRF from the same extraction.",
           "width": 110
         },
         {
@@ -205,29 +205,14 @@
             },
             {
               "type": "value",
-              "attr": "window_length",
-              "label": "SG Window Length",
-              "kind": "int",
-              "style": "spin",
-              "minimum": 5,
-              "maximum": 500,
-              "step": 2,
-              "description": "Savitzky-Golay filter window length (channels) used to find the decay maximum; the estimator makes it odd.",
-              "hidden_when": {
-                "attr": "source",
-                "not_equals": "blind"
-              }
-            },
-            {
-              "type": "value",
-              "attr": "polyorder",
-              "label": "SG Poly Order",
+              "attr": "max_lifetimes",
+              "label": "Lifetimes (max.)",
               "kind": "int",
               "style": "spin",
               "minimum": 1,
-              "maximum": 10,
+              "maximum": 3,
               "step": 1,
-              "description": "Polynomial order of the Savitzky-Golay filter.",
+              "description": "The most lifetimes the tail is fitted with. A further one is taken only when the counts ask for it.",
               "hidden_when": {
                 "attr": "source",
                 "not_equals": "blind"
@@ -242,7 +227,7 @@
               "minimum": 5,
               "maximum": 2000,
               "step": 10,
-              "description": "Richardson-Lucy deconvolution iterations. More iterations sharpen the IRF and amplify noise: where you stop is the regularisation. Auto-update uses 50.",
+              "description": "The most Richardson-Lucy deconvolution iterations. It stops earlier when the rise is described at its noise: further steps would only sharpen noise. Auto-update uses 50.",
               "hidden_when": {
                 "attr": "source",
                 "not_equals": "blind"
@@ -257,7 +242,7 @@
               "minimum": 1,
               "maximum": 51,
               "step": 2,
-              "description": "Median filter size for regularization (1 = no regularization).",
+              "description": "Channels of a running median over the finished IRF (1: none). It also flattens an IRF only a few channels wide.",
               "hidden_when": {
                 "attr": "source",
                 "not_equals": "blind"
@@ -273,7 +258,7 @@
               "minimum": 0.0,
               "maximum": 100000.0,
               "step": 1.0,
-              "description": "Background counts per channel subtracted before the estimate (0 = auto-estimate). Loading a file sets it to the median of the last 10 % of channels.",
+              "description": "Background counts per channel, when you know them. 0: fitted, from the channels before the rise and the end of the tail.",
               "hidden_when": {
                 "attr": "source",
                 "not_equals": "blind"
@@ -356,7 +341,7 @@
             {
               "action": "request_estimate",
               "label": "🔮  Estimate IRF",
-              "description": "Fit the decay tail with a truncated exponential, then deconvolve it with Richardson-Lucy to obtain the IRF."
+              "description": "Fit the lifetimes of the decay's tail, then deconvolve the prompt with them (Richardson-Lucy) to obtain the IRF."
             }
           ]
         },

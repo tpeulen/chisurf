@@ -84278,6 +84278,58 @@ s (κ): structure parameter (z0 / w0)</source>
             <source>Yellow</source>
             <translation type="unfinished" />
         </message>
+        <message>
+            <source>Blind IRF estimation from a fluorescence decay: the lifetimes of its tail, then the IRF by Richardson-Lucy deconvolution.</source>
+            <translation>Blinde IRF-Schätzung aus einer Fluoreszenzabklingkurve: erst die Lebensdauern ihres Endes, dann die IRF durch Richardson-Lucy-Entfaltung.</translation>
+        </message>
+        <message>
+            <source>What the loaded decay is, and so how the IRF is taken from it. Blind: a fluorescence decay; one to three lifetimes are fitted to its tail and taken out of its prompt (Richardson-Lucy). Reference dye: a dye of one known lifetime (Rh110, Alexa647); its polarised exponential is deconvolved, the lifetime fitted to its tail, the rotation read from VV and VH. Scatter: water or Ludox; the prompt is the IRF after the floor (and a buffer). Non-burst (the photons outside the bursts): a Gaussian fitted to the scatter prompt's rising edge, leaving the fluorescent tail behind. Burst MLE takes its IRF from the same extraction.</source>
+            <translation>Was die geladene Abklingkurve ist und wie die IRF daraus gewonnen wird. Blind: eine Fluoreszenzabklingkurve; an ihr Ende werden eine bis drei Lebensdauern angepasst und aus ihrem Prompt herausgerechnet (Richardson-Lucy). Referenzfarbstoff: ein Farbstoff mit einer bekannten Lebensdauer (Rh110, Alexa647); seine polarisierte Exponentialfunktion wird entfaltet, die Lebensdauer aus dem Abklingende angepasst, die Rotation aus VV und VH gelesen. Streuung: Wasser oder Ludox; der Prompt über dem Untergrund (und einem Puffer) ist die IRF. Nicht-Burst (die Photonen außerhalb der Bursts): eine Gauß-Funktion, an die ansteigende Flanke des Streu-Prompts angepasst, lässt das Fluoreszenzende zurück. Burst MLE nimmt seine IRF aus derselben Extraktion.</translation>
+        </message>
+        <message>
+            <source>Fit the lifetimes of the decay's tail, then deconvolve the prompt with them (Richardson-Lucy) to obtain the IRF.</source>
+            <translation>Die Lebensdauern des Abklingendes anpassen und den Prompt damit entfalten (Richardson-Lucy): Das ergibt die IRF.</translation>
+        </message>
+        <message>
+            <source>Lifetimes (max.)</source>
+            <translation>Lebensdauern (max.)</translation>
+        </message>
+        <message>
+            <source>The most lifetimes the tail is fitted with. A further one is taken only when the counts ask for it.</source>
+            <translation>Höchstzahl der Lebensdauern, mit denen das Ende angepasst wird. Eine weitere wird nur genommen, wenn die Zählungen sie verlangen.</translation>
+        </message>
+        <message>
+            <source>The most Richardson-Lucy deconvolution iterations. It stops earlier when the rise is described at its noise: further steps would only sharpen noise. Auto-update uses 50.</source>
+            <translation>Höchstzahl der Iterationen der Richardson-Lucy-Entfaltung. Sie endet früher, sobald der Anstieg bis auf sein Rauschen beschrieben ist: Weitere Schritte würden nur Rauschen schärfen. Die automatische Aktualisierung verwendet 50.</translation>
+        </message>
+        <message>
+            <source>Channels of a running median over the finished IRF (1: none). It also flattens an IRF only a few channels wide.</source>
+            <translation>Kanäle eines gleitenden Medians über die fertige IRF (1: keiner). Er flacht auch eine IRF ab, die nur wenige Kanäle breit ist.</translation>
+        </message>
+        <message>
+            <source>Background counts per channel, when you know them. 0: fitted, from the channels before the rise and the end of the tail.</source>
+            <translation>Hintergrundzählungen pro Kanal, wenn Sie sie kennen. 0: angepasst, aus den Kanälen vor dem Anstieg und dem Ende des Abklingens.</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Load example&lt;/b&gt; loads a seeded VV/VH decay and estimates it. What it was made of is known: an IRF centred at 0.4 ns with a FWHM of 0.18 ns, and two lifetimes, 1.1 ns (70 %) and 3.9 ns (30 %). So you can see how close the blind estimate comes before you trust it on your own measurement.</source>
+            <translation>&lt;b&gt;Beispiel laden&lt;/b&gt; lädt eine VV/VH-Abklingkurve mit festem Startwert und schätzt sie. Woraus sie besteht, ist bekannt: eine IRF bei 0,4 ns mit einer Halbwertsbreite von 0,18 ns und zwei Lebensdauern, 1,1 ns (70 %) und 3,9 ns (30 %). So sehen Sie, wie nahe die blinde Schätzung kommt, bevor Sie ihr bei Ihrer eigenen Messung vertrauen.</translation>
+        </message>
+        <message>
+            <source>Leave the background to the fit, unless you know it</source>
+            <translation>Den Hintergrund der Anpassung überlassen, außer Sie kennen ihn</translation>
+        </message>
+        <message>
+            <source>At 0 the background is fitted together with the lifetimes, from the channels before the rise and the end of the tail. Type a value only when you &lt;b&gt;measured&lt;/b&gt; it (a buffer, the dark counts).&lt;br/&gt;&lt;br/&gt;The last channels alone do not tell it: in a window shorter than about five lifetimes they still hold fluorescence. Counted as background, that fluorescence shortens every lifetime, and the IRF makes up for the rest.&lt;br/&gt;&lt;br/&gt;Set the &lt;b&gt;channel width&lt;/b&gt; from the acquisition too: everything downstream is in those units, and a wrong Δt gives a plausible IRF of the wrong width.</source>
+            <translation>Bei 0 wird der Hintergrund zusammen mit den Lebensdauern angepasst, aus den Kanälen vor dem Anstieg und dem Ende des Abklingens. Tragen Sie nur dann einen Wert ein, wenn Sie ihn &lt;b&gt;gemessen&lt;/b&gt; haben (ein Puffer, die Dunkelzählungen).&lt;br/&gt;&lt;br/&gt;Die letzten Kanäle allein verraten ihn nicht: In einem Fenster, das kürzer ist als etwa fünf Lebensdauern, enthalten sie noch Fluoreszenz. Als Hintergrund gezählt, verkürzt diese Fluoreszenz jede Lebensdauer, und die IRF gleicht den Rest aus.&lt;br/&gt;&lt;br/&gt;Setzen Sie auch die &lt;b&gt;Kanalbreite&lt;/b&gt; aus der Aufnahme: Alles Weitere ist in diesen Einheiten, und ein falsches Δt ergibt eine plausible IRF mit der falschen Breite.</translation>
+        </message>
+        <message>
+            <source>Richardson–Lucy does not converge to a sensible answer and stop. Left running, &lt;b&gt;it converges to the noise&lt;/b&gt; — more iterations sharpen the estimate and amplify noise in the same motion, so &lt;i&gt;where you stop is the regularisation&lt;/i&gt;.&lt;br/&gt;&lt;br/&gt;Here it stops by itself when the rise of the decay is described at its counting noise; the number you set is only the most it may take. Lower it when the IRF comes out ragged. RL is used because it keeps the result non-negative — which an IRF must be — and because it degrades gracefully instead of exploding on noisy data.</source>
+            <translation>Richardson–Lucy konvergiert nicht von selbst zu einer sinnvollen Antwort und hört dann auf. Läuft es weiter, &lt;b&gt;konvergiert es gegen das Rauschen&lt;/b&gt;: Mehr Iterationen schärfen die Schätzung und verstärken das Rauschen in einem Zug, daher ist &lt;i&gt;der Punkt, an dem Sie aufhören, die Regularisierung&lt;/i&gt;.&lt;br/&gt;&lt;br/&gt;Hier endet es von selbst, sobald der Anstieg der Abklingkurve bis auf ihr Zählrauschen beschrieben ist; Ihre Zahl ist nur die Obergrenze. Verringern Sie sie, wenn die IRF zerklüftet herauskommt. RL wird verwendet, weil es das Ergebnis nichtnegativ hält, was eine IRF sein muss, und weil es bei verrauschten Daten sanft nachlässt, statt zu explodieren.</translation>
+        </message>
+        <message>
+            <source>The tail is fitted, the IRF deconvolved, and both are plotted; the lifetimes with their shares and the background stand under &lt;b&gt;Est Results&lt;/b&gt;.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;1. The circularity.&lt;/b&gt; An IRF estimated from a decay and then used to fit &lt;i&gt;that same decay&lt;/i&gt; gives an excellent fit no matter what, because the IRF absorbed whatever the model could not describe. &lt;b&gt;A good χ² here is not evidence.&lt;/b&gt; At minimum, fit a &lt;i&gt;different&lt;/i&gt; measurement with it.&lt;br/&gt;&lt;b&gt;2. The tail fit is an assumption.&lt;/b&gt; It is described with one to three lifetimes, as many as the counts support. What the tail cannot show — a component as short as the IRF itself, a decay that is no sum of exponentials — goes into the "IRF".&lt;br/&gt;&lt;b&gt;3. Does it look like an instrument response?&lt;/b&gt; One sharp peak, fast rise, short tail. Structure, a shoulder, or a width comparable to the lifetime you are measuring is a failed deconvolution — which will still convolve happily.&lt;br/&gt;&lt;br/&gt;And if every lifetime you care about is far longer than the pulse, fit the tail directly instead: a method that needs no IRF beats one that invents one. The &lt;b&gt;?&lt;/b&gt; button has the rest.</source>
+            <translation>Der Schwanz wird angepasst, das IRF entfaltet, und beides wird aufgetragen; die Lebensdauern mit ihren Anteilen und der Hintergrund stehen unter &lt;b&gt;Est Results&lt;/b&gt;.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;1. Die Zirkularität.&lt;/b&gt; Ein IRF, das aus einem Zerfall geschätzt und dann zur Anpassung &lt;i&gt;genau dieses Zerfalls&lt;/i&gt; verwendet wird, ergibt in jedem Fall eine ausgezeichnete Anpassung, denn das IRF hat alles aufgenommen, was das Modell nicht beschreiben konnte. &lt;b&gt;Ein guter χ²-Wert ist hier kein Beleg.&lt;/b&gt; Passen Sie mindestens eine &lt;i&gt;andere&lt;/i&gt; Messung damit an.&lt;br/&gt;&lt;b&gt;2. Die Schwanzanpassung ist eine Annahme.&lt;/b&gt; Der Schwanz wird mit einer bis drei Lebensdauern beschrieben, so vielen, wie die Zählungen tragen. Was er nicht zeigen kann (eine Komponente, so kurz wie das IRF selbst, oder ein Zerfall, der keine Summe von Exponentialfunktionen ist), geht in das „IRF“ ein.&lt;br/&gt;&lt;b&gt;3. Sieht es wie eine Instrumentantwort aus?&lt;/b&gt; Ein scharfer Peak, schneller Anstieg, kurzer Schwanz. Struktur, eine Schulter oder eine Breite, die der gemessenen Lebensdauer nahekommt, ist eine gescheiterte Entfaltung, die sich trotzdem bereitwillig faltet.&lt;br/&gt;&lt;br/&gt;Und wenn jede Lebensdauer, die Sie interessiert, weit länger als der Puls ist, passen Sie stattdessen den Schwanz direkt an: Ein Verfahren ohne IRF ist besser als eines, das ein IRF erfindet. Die Schaltfläche &lt;b&gt;?&lt;/b&gt; enthält den Rest.</translation>
+        </message>
     </context>
     <context>
         <name>SimulationSetup</name>

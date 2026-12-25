@@ -2,9 +2,9 @@
 
 ``make_demo`` writes ``irf_demo_vvvh.dat`` — a seeded bi-exponential decay
 (1.1 ns and 3.9 ns) with Poisson noise and a flat tail, in the VV/VH format the
-tool reads. The estimator infers the instrument response from the rising edge;
+tool reads. The estimator infers the instrument response from the rise and the tail;
 the demo's known start (a Gaussian IRF of 0.18 ns FWHM at 0.4 ns) is the truth
-the estimate is judged against.
+the estimate is judged against, and so are the two lifetimes.
 """
 
 from __future__ import annotations
@@ -39,7 +39,7 @@ def demo_folder() -> Path:
     return get_path("settings") / "demos" / "irf_estimator"
 
 
-def synthetic_decay() -> np.ndarray:
+def synthetic_decay(seed: int = SEED) -> np.ndarray:
     """A bi-exponential decay convolved with the demo's Gaussian IRF, Poisson-noised."""
     t = np.arange(N_BINS) * BIN_NS
     sigma = TRUE_IRF["fwhm_ns"] / (2.0 * np.sqrt(2.0 * np.log(2.0)))
@@ -47,7 +47,7 @@ def synthetic_decay() -> np.ndarray:
     decay = sum(w * np.exp(-t / tau) for w, tau in zip(WEIGHTS, LIFETIMES_NS))
     convolved = np.convolve(np.asarray(decay), np.asarray(irf), mode="full")[:N_BINS]
     convolved = convolved / convolved.max() * 1e4
-    rng = np.random.default_rng(SEED)
+    rng = np.random.default_rng(seed)
     return rng.poisson(np.maximum(convolved, 0.0) + 2.0).astype(float)
 
 

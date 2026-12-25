@@ -84416,6 +84416,58 @@ s (κ): structure parameter (z0 / w0)</source>
             <source>Yellow</source>
             <translation type="unfinished" />
         </message>
+        <message>
+            <source>Blind IRF estimation from a fluorescence decay: the lifetimes of its tail, then the IRF by Richardson-Lucy deconvolution.</source>
+            <translation>Estimation aveugle de l’IRF à partir d’un déclin de fluorescence : d’abord les durées de vie de sa queue, puis l’IRF par déconvolution de Richardson-Lucy.</translation>
+        </message>
+        <message>
+            <source>What the loaded decay is, and so how the IRF is taken from it. Blind: a fluorescence decay; one to three lifetimes are fitted to its tail and taken out of its prompt (Richardson-Lucy). Reference dye: a dye of one known lifetime (Rh110, Alexa647); its polarised exponential is deconvolved, the lifetime fitted to its tail, the rotation read from VV and VH. Scatter: water or Ludox; the prompt is the IRF after the floor (and a buffer). Non-burst (the photons outside the bursts): a Gaussian fitted to the scatter prompt's rising edge, leaving the fluorescent tail behind. Burst MLE takes its IRF from the same extraction.</source>
+            <translation>Ce qu'est le déclin chargé, et donc comment l'IRF en est tirée. Aveugle : un déclin de fluorescence ; une à trois durées de vie sont ajustées à sa queue et retirées de son prompt (Richardson-Lucy). Colorant de référence : un colorant à une durée de vie connue (Rh110, Alexa647) ; son exponentielle polarisée est déconvoluée, la durée de vie ajustée sur sa queue, la rotation lue dans VV et VH. Diffusion : eau ou Ludox ; le prompt au-dessus du fond (et d'un tampon) est l'IRF. Hors burst (les photons hors des bursts) : une gaussienne ajustée au front montant du prompt de diffusion laisse la queue de fluorescence de côté. Burst MLE prend son IRF de la même extraction.</translation>
+        </message>
+        <message>
+            <source>Fit the lifetimes of the decay's tail, then deconvolve the prompt with them (Richardson-Lucy) to obtain the IRF.</source>
+            <translation>Ajuster les durées de vie de la queue du déclin, puis déconvoluer le prompt avec elles (Richardson-Lucy) pour obtenir l’IRF.</translation>
+        </message>
+        <message>
+            <source>Lifetimes (max.)</source>
+            <translation>Durées de vie (max.)</translation>
+        </message>
+        <message>
+            <source>The most lifetimes the tail is fitted with. A further one is taken only when the counts ask for it.</source>
+            <translation>Nombre maximal de durées de vie ajustées à la queue. Une durée de plus n’est retenue que si les coups l’exigent.</translation>
+        </message>
+        <message>
+            <source>The most Richardson-Lucy deconvolution iterations. It stops earlier when the rise is described at its noise: further steps would only sharpen noise. Auto-update uses 50.</source>
+            <translation>Nombre maximal d’itérations de la déconvolution de Richardson-Lucy. Elle s’arrête plus tôt dès que la montée est décrite au bruit près : des pas de plus n’accentueraient que le bruit. La mise à jour automatique en utilise 50.</translation>
+        </message>
+        <message>
+            <source>Channels of a running median over the finished IRF (1: none). It also flattens an IRF only a few channels wide.</source>
+            <translation>Canaux d’une médiane glissante sur l’IRF obtenue (1 : aucune). Elle aplatit aussi une IRF large de quelques canaux seulement.</translation>
+        </message>
+        <message>
+            <source>Background counts per channel, when you know them. 0: fitted, from the channels before the rise and the end of the tail.</source>
+            <translation>Coups de fond par canal, si vous les connaissez. 0 : ajusté, d’après les canaux avant la montée et la fin de la queue.</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Load example&lt;/b&gt; loads a seeded VV/VH decay and estimates it. What it was made of is known: an IRF centred at 0.4 ns with a FWHM of 0.18 ns, and two lifetimes, 1.1 ns (70 %) and 3.9 ns (30 %). So you can see how close the blind estimate comes before you trust it on your own measurement.</source>
+            <translation>&lt;b&gt;Charger l’exemple&lt;/b&gt; charge un déclin VV/VH à graine fixe et l’estime. On sait de quoi il est fait : une IRF centrée à 0,4 ns, large de 0,18 ns à mi-hauteur, et deux durées de vie, 1,1 ns (70 %) et 3,9 ns (30 %). Vous voyez ainsi à quel point l’estimation aveugle s’en approche avant de lui faire confiance sur votre propre mesure.</translation>
+        </message>
+        <message>
+            <source>Leave the background to the fit, unless you know it</source>
+            <translation>Laisser le fond à l’ajustement, sauf si vous le connaissez</translation>
+        </message>
+        <message>
+            <source>At 0 the background is fitted together with the lifetimes, from the channels before the rise and the end of the tail. Type a value only when you &lt;b&gt;measured&lt;/b&gt; it (a buffer, the dark counts).&lt;br/&gt;&lt;br/&gt;The last channels alone do not tell it: in a window shorter than about five lifetimes they still hold fluorescence. Counted as background, that fluorescence shortens every lifetime, and the IRF makes up for the rest.&lt;br/&gt;&lt;br/&gt;Set the &lt;b&gt;channel width&lt;/b&gt; from the acquisition too: everything downstream is in those units, and a wrong Δt gives a plausible IRF of the wrong width.</source>
+            <translation>À 0, le fond est ajusté en même temps que les durées de vie, d’après les canaux avant la montée et la fin de la queue. N’entrez une valeur que si vous l’avez &lt;b&gt;mesurée&lt;/b&gt; (un tampon, les coups d’obscurité).&lt;br/&gt;&lt;br/&gt;Les derniers canaux seuls ne le donnent pas : dans une fenêtre plus courte qu’environ cinq durées de vie, ils contiennent encore de la fluorescence. Comptée comme fond, cette fluorescence raccourcit toutes les durées de vie, et l’IRF compense le reste.&lt;br/&gt;&lt;br/&gt;Réglez aussi la &lt;b&gt;largeur de canal&lt;/b&gt; d’après l’acquisition : tout ce qui suit est dans ces unités, et un Δt faux donne une IRF plausible de largeur fausse.</translation>
+        </message>
+        <message>
+            <source>Richardson–Lucy does not converge to a sensible answer and stop. Left running, &lt;b&gt;it converges to the noise&lt;/b&gt; — more iterations sharpen the estimate and amplify noise in the same motion, so &lt;i&gt;where you stop is the regularisation&lt;/i&gt;.&lt;br/&gt;&lt;br/&gt;Here it stops by itself when the rise of the decay is described at its counting noise; the number you set is only the most it may take. Lower it when the IRF comes out ragged. RL is used because it keeps the result non-negative — which an IRF must be — and because it degrades gracefully instead of exploding on noisy data.</source>
+            <translation>Richardson–Lucy ne converge pas vers une réponse sensée pour s’y arrêter. Laissé à lui-même, &lt;b&gt;il converge vers le bruit&lt;/b&gt; : davantage d’itérations affinent l’estimation et amplifient le bruit du même geste, si bien que &lt;i&gt;l’endroit où l’on s’arrête est la régularisation&lt;/i&gt;.&lt;br/&gt;&lt;br/&gt;Ici, il s’arrête de lui-même quand la montée du déclin est décrite à son bruit de comptage près ; votre nombre n’est que le maximum permis. Diminuez-le si l’IRF sort dentelée. RL est utilisé parce qu’il garde un résultat non négatif — ce qu’une IRF doit être — et parce qu’il se dégrade doucement au lieu d’exploser sur des données bruitées.</translation>
+        </message>
+        <message>
+            <source>The tail is fitted, the IRF deconvolved, and both are plotted; the lifetimes with their shares and the background stand under &lt;b&gt;Est Results&lt;/b&gt;.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;1. The circularity.&lt;/b&gt; An IRF estimated from a decay and then used to fit &lt;i&gt;that same decay&lt;/i&gt; gives an excellent fit no matter what, because the IRF absorbed whatever the model could not describe. &lt;b&gt;A good χ² here is not evidence.&lt;/b&gt; At minimum, fit a &lt;i&gt;different&lt;/i&gt; measurement with it.&lt;br/&gt;&lt;b&gt;2. The tail fit is an assumption.&lt;/b&gt; It is described with one to three lifetimes, as many as the counts support. What the tail cannot show — a component as short as the IRF itself, a decay that is no sum of exponentials — goes into the "IRF".&lt;br/&gt;&lt;b&gt;3. Does it look like an instrument response?&lt;/b&gt; One sharp peak, fast rise, short tail. Structure, a shoulder, or a width comparable to the lifetime you are measuring is a failed deconvolution — which will still convolve happily.&lt;br/&gt;&lt;br/&gt;And if every lifetime you care about is far longer than the pulse, fit the tail directly instead: a method that needs no IRF beats one that invents one. The &lt;b&gt;?&lt;/b&gt; button has the rest.</source>
+            <translation>La queue est ajustée, la FRI déconvoluée, et les deux sont tracées ; les durées de vie avec leurs parts et le fond figurent sous &lt;b&gt;Est Results&lt;/b&gt;.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;1. La circularité.&lt;/b&gt; Une FRI estimée à partir d'un déclin puis utilisée pour ajuster &lt;i&gt;ce même déclin&lt;/i&gt; donne un excellent ajustement quoi qu'il arrive, car la FRI a absorbé tout ce que le modèle ne pouvait pas décrire. &lt;b&gt;Un bon χ² ici n'est pas une preuve.&lt;/b&gt; À tout le moins, ajustez une &lt;i&gt;autre&lt;/i&gt; mesure avec elle.&lt;br/&gt;&lt;b&gt;2. L'ajustement de queue est une hypothèse.&lt;/b&gt; La queue est décrite par une à trois durées de vie, autant que les coups le permettent. Ce qu'elle ne peut pas montrer — une composante aussi brève que la FRI elle-même, un déclin qui n'est pas une somme d'exponentielles — passe dans la « FRI ».&lt;br/&gt;&lt;b&gt;3. Ressemble-t-elle à une réponse instrumentale ?&lt;/b&gt; Un pic net, une montée rapide, une queue courte. Une structure, un épaulement, ou une largeur comparable à la durée de vie que vous mesurez est une déconvolution ratée — qui se déconvoluera tout de même sans problème.&lt;br/&gt;&lt;br/&gt;Et si chaque durée de vie qui vous importe est bien plus longue que l'impulsion, ajustez plutôt la queue directement : une méthode qui n'a pas besoin de FRI vaut mieux qu'une qui en invente une. Le bouton &lt;b&gt;?&lt;/b&gt; donne le reste.</translation>
+        </message>
     </context>
     <context>
         <name>SimulationSetup</name>

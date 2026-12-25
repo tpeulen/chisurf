@@ -60,8 +60,7 @@ TOUR_KEYS = {
 }
 #: Fields whose change makes an existing IRF stale (auto-update re-estimates on them).
 ESTIMATION_INPUTS = {
-    "window_length",
-    "polyorder",
+    "max_lifetimes",
     "rl_iterations",
     "regularization",
     "manual_background",
@@ -258,8 +257,7 @@ class IRFEstimatorApp(ImApp):
         def load():
             if dataset is not None:
                 m.load_dataset(dataset)
-                values = m.decay_data_original
-                m.manual_background = float(np.median(values[int(0.9 * len(values)) :]))
+                m.manual_background = 0.0
             else:
                 m.load_file(str(address))
             return True

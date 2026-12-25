@@ -10,8 +10,7 @@ def settings_from_dict(data: dict[str, Any] | None) -> IRFEstimationSettings:
     if not data:
         return IRFEstimationSettings()
     return IRFEstimationSettings(
-        window_length=int(data.get("window_length", 11)),
-        polyorder=int(data.get("polyorder", 3)),
+        max_lifetimes=int(data.get("max_lifetimes", 3)),
         rl_iterations=int(data.get("rl_iterations", 500)),
         regularization=int(data.get("regularization", 3)),
         manual_background=float(data.get("manual_background", 0.0)),

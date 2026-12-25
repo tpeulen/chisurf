@@ -12,8 +12,9 @@ histograms here and takes the IRF back; none extracts one of its own. Where the 
 * **non-burst photons** of a single-molecule measurement (scatter between the molecules, on a
   slow fluorescent tail): a Gaussian (or skewed Gaussian) fitted to the prompt's rising edge --
   :func:`irf_from_prompt`;
-* **blind**, from a fluorescence decay alone (truncated exponential + Richardson-Lucy,
-  Gómez-Sánchez et al. 2024), the last resort -- :func:`irf_from_decay`.
+* **blind**, from a fluorescence decay alone (the lifetimes of its tail, then Richardson-Lucy
+  with them; the idea is that of Gómez-Sánchez et al. 2024), the last resort --
+  :func:`irf_from_decay`.
 
 :func:`best_irf` picks among several in :data:`AUTO_ORDER`: a reference dye first (measured in
 the same conditions as the sample), then a scatter, then the non-burst photons, then blind. Every function takes and returns plain NumPy histograms (one polarisation, or the two
@@ -371,7 +372,7 @@ def richardson_lucy(
     """Richardson-Lucy deconvolution of *data* by a known, causal *kernel* (periodic).
 
     The same multiplicative update as the blind estimate's deconvolution
-    (:class:`~chisurf.core.fluorescence.tcspc.irf_estimation.IRFEstimator`), with the kernel
+    (:func:`~chisurf.core.fluorescence.tcspc.blind_irf.blind_irf`), with the kernel
     given rather than fitted. Bins outside *mask* (a detector's gate) carry no data: they do not
     vote in the update. Positive throughout.
 
@@ -1078,30 +1079,32 @@ def irf_from_decay(
     *,
     window: tuple[int, int] | None = None,
     name: str = "the burst decay",
-    trim_shape: float | None = 1.5,
 ) -> IrfResult:
     """The IRF estimated from a fluorescence decay alone (blind), the last resort.
 
-    The blind estimate (truncated exponential fit + Richardson-Lucy, :func:`.estimation.blind_irf`
-    via the tool's compiled engine) of each polarisation in *window*. What a multi-exponential
-    sample leaves of its decay in that estimate is shed by fitting a skewed Gaussian of
-    skewness *trim_shape* to its prompt (``None``: kept as estimated).
+    :func:`chisurf.core.fluorescence.tcspc.blind_irf.blind_irf` of each polarisation in *window*:
+    the lifetimes of its tail, taken out of its prompt. Where the tail is too short or too weak
+    for a lifetime, a skewed Gaussian fitted to the prompt.
     """
-    from chisurf.core.fluorescence.tcspc import IRFEstimator
+    from chisurf.core.fluorescence.tcspc.blind_irf import blind_irf
 
-    out = []
+    out, tails = [], []
     for decay in parts:
         decay = np.asarray(decay, dtype=float)
         lo, hi = _window(decay.size, window)
         estimate = np.zeros(decay.size)
         if decay[lo:hi].sum() > 0:
-            run = IRFEstimator(decay[lo:hi].reshape(-1, 1), dt=1.0).run()[:, 0]
-            estimate[lo:hi] = np.clip(run, 0.0, None)
-            if trim_shape is not None and estimate.any():
-                estimate = gaussian_prompt(estimate, trim_shape)
+            try:
+                found = blind_irf(decay[lo:hi])
+                estimate[lo:hi] = found.irf
+                tails.append(found.lifetimes.tolist())
+            except ValueError:
+                estimate[lo:hi] = decay[lo:hi]
+                estimate = gaussian_prompt(estimate, 1.5)
+                tails.append(None)
         out.append(estimate)
-    shaped = "blind estimate, skewed Gaussian" if trim_shape is not None else "blind estimate"
-    return _result(out, "blind", f"{name} ({shaped})")
+    how = "blind estimate" if all(tails) else "blind estimate, skewed Gaussian"
+    return _result(out, "blind", f"{name} ({how})", {"lifetimes_bins": tails})
 
 
 # -- choice -------------------------------------------------------------------------------- #

@@ -30,8 +30,7 @@ PROMPT_MODELS = [("gaussian", "Gaussian"), ("skewed", "Skewed"), ("experimental"
 class IRFViewModel:
     def __init__(self):
         self.dt = 1.0
-        self.window_length = 11
-        self.polyorder = 3
+        self.max_lifetimes = 3
         self.rl_iterations = 500
         self.regularization = 3
         self.manual_background = 0.0
@@ -126,6 +125,7 @@ class IRFViewModel:
             ratio = value / self.result.dt
             self.result.lifetime_ns *= ratio
             self.result.decay_rate_ns /= ratio
+            self.result.lifetimes_ns = [tau * ratio for tau in self.result.lifetimes_ns]
             self.result.params["k_per_ns"] /= ratio
             self.result.dt = value
             self.result.time_axis = (np.arange(len(self.result.irf)) * value).tolist()
@@ -173,17 +173,23 @@ class IRFViewModel:
                     ("Time shift", f"VV {self.shift_vv:+.2f} | VH {self.shift_vh:+.2f} bins")
                 )
             return rows
+        from chisurf.core.fluorescence.tcspc.blind_irf import lifetime_text
+
+        taus = [] if r is None else (r.lifetimes_ns or [r.lifetime_ns])
+        rates = " + ".join(f"{1.0 / tau:.4f}" for tau in taus)
         return [
-            ("Lifetime (\u03c4)", "N/A" if r is None else f"{r.lifetime_ns:.4f} ns"),
-            ("Decay Rate (k)", "N/A" if r is None else f"{r.decay_rate_ns:.6f} ns\u207b\u00b9"),
+            (
+                "Lifetime (\u03c4)",
+                "N/A" if r is None else lifetime_text(taus, r.fractions or [1.0]),
+            ),
+            ("Decay Rate (k)", "N/A" if r is None else f"{rates} ns\u207b\u00b9"),
             ("Amplitude (A)", "N/A" if r is None else f"{r.amplitude:.2f}"),
             ("Offset (C)", "N/A" if r is None else f"{r.offset:.2f}"),
         ]
 
     def settings(self, quick=False):
         return IRFEstimationSettings(
-            window_length=int(self.window_length),
-            polyorder=int(self.polyorder),
+            max_lifetimes=int(self.max_lifetimes),
             rl_iterations=50 if quick else int(self.rl_iterations),
             regularization=int(self.regularization),
             manual_background=float(self.manual_background),
@@ -229,9 +235,7 @@ class IRFViewModel:
         self.load_data(values, dt=data["dt"], source=Path(path).name)
         self.current_file_path = str(path)
         self.source_text = str(path)
-        self.manual_background = float(
-            np.median(self.decay_data_original[int(0.9 * len(values)) :])
-        )
+        self.manual_background = 0.0
 
     def load_dataset(self, dataset: Any):
         if hasattr(dataset, "x") and hasattr(dataset, "y"):
@@ -308,13 +312,12 @@ class IRFViewModel:
     def compute(self, quick=False):
         """The IRF of the loaded data by :attr:`source` (thread-safe: reads, never writes, the model).
 
-        ``blind`` is the tool's original estimate (truncated exponential + Richardson-Lucy with
-        the parameters above); the others are :mod:`..core.extraction`, the IRF every consumer
-        takes. Returns an :class:`~..api.models.IRFEstimationResult` (the IRF, both halves when
+        ``blind`` is the estimate with the parameters above; the others are
+        :mod:`..core.extraction`, the IRF every consumer takes. Returns an :class:`~..api.models.IRFEstimationResult` (the IRF, both halves when
         the data has two) carrying the extraction as ``extraction``.
         """
         if self.source == "blind" and not self.vv_vh:
-            # The canonical core applies manual background once; pass the measured data.
+            # The counts as measured: the background is part of the estimate's model.
             return estimate_irf(
                 self.decay_data_original.copy(),
                 self.dt,
@@ -478,10 +481,7 @@ class IRFViewModel:
         if name is None:
             return None
         model = np.asarray(curves[name]["y"], dtype=float)
-        data = np.asarray(
-            self.decay_data if name.startswith("IRF \u2297") else self.decay_data_original,
-            dtype=float,
-        )
+        data = np.asarray(self.decay_data_original, dtype=float)
         if model.size != data.size:
             return None
         usable = np.isfinite(model) & (model > 0.0)
@@ -546,27 +546,12 @@ class IRFViewModel:
                         "y": np.where(scaled >= 1.0, scaled, np.nan),
                     }
                 )
-            from chisurf.core.fluorescence.tcspc.irf_estimation import (
-                generate_truncated_exponential,
-                partial_convolution_fft,
-            )
-
-            kernel = generate_truncated_exponential(
-                np.arange(len(irf)) * self.dt,
-                {"A": 1.0, "C": 0.0, "k": self.result.params["k_per_ns"], "t0": 0.0},
-            )
-            kernel = np.maximum(kernel, 0.0)
-            if kernel.sum() > 0:
-                kernel /= kernel.sum()
-                forward = (
-                    partial_convolution_fft(irf.reshape(-1, 1), kernel, axis=0)[:, 0]
-                    + self.result.params["C"]
-                )
+            if self.result.model:
                 result.append(
                     {
                         "name": "IRF \u2297 Exp (Forward Model)",
                         "x": self.channel_axis,
-                        "y": forward,
+                        "y": np.array(self.result.model, dtype=float),
                         "dashed": True,
                     }
                 )

@@ -11,91 +11,72 @@ def estimate_irf(
     settings: IRFEstimationSettings | None = None,
     channel_axis: np.ndarray | None = None,
 ) -> IRFEstimationResult:
-    """Run IRF estimation on intensity data.
+    """The instrument response of a fluorescence decay, blind, and the lifetimes of its tail.
+
+    :func:`chisurf.core.fluorescence.tcspc.blind_irf.blind_irf` on the selected channels.
 
     Parameters
     ----------
     intensity : np.ndarray
-        1D intensity values (counts per channel).
+        Counts per channel, as measured: a background is part of the model, never subtracted.
     dt : float
         Time per channel in nanoseconds.
     settings : IRFEstimationSettings, optional
-        Estimation parameters.
+        Estimation parameters. ``manual_background`` 0 fits the background.
     channel_axis : np.ndarray, optional
-        Time axis array (used for range selection masking).
+        The time axis; the estimate itself is done in channels and does not depend on it.
 
     Returns
     -------
     IRFEstimationResult
-        Estimation result with IRF, fitted params, and derived quantities.
+        The IRF, the lifetimes with their shares, the background and the forward model.
+        ``lifetime_ns`` is the lifetime, or the amplitude-weighted mean of several.
+
+    Raises
+    ------
+    ValueError
+        The decay is empty, or its tail is too short to read a lifetime from.
     """
-    if settings is None:
-        settings = IRFEstimationSettings()
+    from chisurf.core.fluorescence.tcspc.blind_irf import blind_irf
 
-    # Ensure odd values
-    window_length = settings.window_length
-    if window_length % 2 == 0:
-        window_length += 1
-    regularization = settings.regularization
-    if regularization > 1 and regularization % 2 == 0:
-        regularization += 1
-
-    # Prepare data
-    decay = intensity.copy()
-
-    # Apply background correction
-    if settings.manual_background > 0:
-        decay = np.maximum(decay - settings.manual_background, 0.0)
-
-    # Apply range selection masking
-    if settings.use_range_selection and channel_axis is not None:
-        min_ch, max_ch = settings.range_bounds
-        mask = (np.arange(len(decay)) >= min_ch) & (np.arange(len(decay)) <= max_ch)
-        decay[~mask] = 0.0
-
-    # Imported here: the estimator pulls in scipy.signal (~0.8 s), and this
-    # module is loaded by the RPC registration every server start-up runs.
-    from chisurf.core.fluorescence.tcspc import IRFEstimator as _IRFEstimator
-
-    estimator = _IRFEstimator(decay.reshape(-1, 1), dt=1.0)
-
-    estimator.find_t0_t1(
-        window_length=window_length,
-        polyorder=settings.polyorder,
-    )
-    estimator.fit_exponential()
-    estimator.generate_data_fit()
-    estimator.generate_kernel()
-    estimator.richardson_lucy_deconvolution(
+    settings = settings or IRFEstimationSettings()
+    counts = np.asarray(intensity, dtype=float)
+    first, stop = 0, counts.size
+    if settings.use_range_selection:
+        low, high = sorted(int(np.clip(b, 0, counts.size - 1)) for b in settings.range_bounds)
+        first, stop = low, high + 1
+    found = blind_irf(
+        counts[first:stop],
+        max_lifetimes=settings.max_lifetimes,
+        background=settings.manual_background if settings.manual_background > 0 else None,
         iterations=settings.rl_iterations,
-        regularization=regularization,
+        smooth=settings.regularization,
     )
-
-    irf = estimator.irf[:, 0]
-    params = estimator.params
-
-    k_per_channel = params["k"]
-    k_per_ns = k_per_channel / dt
-    tau_channels = 1.0 / k_per_channel if k_per_channel > 0 else float("inf")
-    tau_ns = tau_channels * dt
-
-    # ``k`` is per *channel* -- the estimator is deliberately run on a unit grid
-    # (``dt=1.0``) so the fit does not depend on the sampling. Every axis handed
-    # out below is in nanoseconds, so the per-ns rate travels beside it under a
-    # name that says which one it is; using ``k`` against a nanosecond axis
-    # stretches the exponential by a factor of ``dt``.
+    irf = np.zeros(counts.size)
+    irf[first:stop] = found.irf
+    model = [None] * first
+    model += [float(v) if np.isfinite(v) else None for v in found.model]
+    model += [None] * (counts.size - stop)
+    lifetimes = found.lifetimes * dt
+    mean = float(found.fractions @ lifetimes)
+    amplitude = float(np.sum(found.tail.amplitudes))
     return IRFEstimationResult(
         irf=irf.tolist(),
+        # ``k`` is per channel, ``k_per_ns`` per nanosecond, the axes' unit
         params={
-            "A": float(params["A"][0]),
-            "C": float(params["C"][0]),
-            "k": float(params["k"]),
-            "k_per_ns": float(k_per_ns),
+            "A": amplitude,
+            "C": float(found.background),
+            "k": dt / mean,
+            "k_per_ns": 1.0 / mean,
         },
-        time_axis=(np.arange(len(irf)) * dt).tolist(),
+        time_axis=(np.arange(counts.size) * dt).tolist(),
         dt=dt,
-        lifetime_ns=tau_ns,
-        decay_rate_ns=k_per_ns,
-        amplitude=float(params["A"][0]),
-        offset=float(params["C"][0]),
+        lifetime_ns=mean,
+        decay_rate_ns=1.0 / mean,
+        amplitude=amplitude,
+        offset=float(found.background),
+        lifetimes_ns=lifetimes.tolist(),
+        fractions=found.fractions.tolist(),
+        model=model,
+        chi2r=found.chi2r,
     )

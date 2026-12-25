@@ -2995,15 +2995,15 @@ class MleSession:
             "window": self._gate_window(det, half),
             "name": "the burst decay",
         }
-        return self.blind_irf(det), "the burst decay (blind estimate, skewed Gaussian)", inputs
+        return self.blind_irf(det), "the burst decay (blind estimate)", inputs
 
     def blind_irf(self, det: str) -> np.ndarray:
         """The IRF of *det* estimated from the burst decay alone, the last resort.
 
         The burst photons of the detector, VV and VH in its gate, go to the IRF Estimation tool's
         blind extraction (:func:`~chisurf.plugins.fluorescence_decay.irf_estimator.core.extraction.irf_from_decay`:
-        truncated exponential + Richardson-Lucy, trimmed by a skewed Gaussian). Each polarisation
-        sums to one; zeros when the decay is empty.
+        the lifetimes of its tail, taken out of its prompt). Each polarisation sums to one; zeros
+        when the decay is empty.
         """
         from chisurf.plugins.fluorescence_decay.irf_estimator.core.extraction import irf_from_decay
 
