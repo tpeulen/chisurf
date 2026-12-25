@@ -172,12 +172,14 @@ def _restore_api_globals():
 
 @pytest.fixture(scope="module", autouse=True)
 def _workspace_of_this_file():
-    """A test file leaves the workspace -- the session's datasets and fits -- as it found it.
+    """A test file leaves the workspace -- the session's datasets and fits, and the folder of its
+    analysis containers -- as it found it.
 
-    Both lists are process-wide. A dataset one file registers through a tool shifts the rows of
-    every Input table drawn after it and gives a second ``m000.spc`` a longer name, so a file
+    All three are process-wide. A dataset one file registers through a tool shifts the rows of
+    every Input table drawn after it and gives a second ``m000.spc`` a longer name; a burst search
+    of the same file finds the run of an earlier test and calls its own ``... (2)``. So a file
     passed or failed by which files ran before it, and a CI shard runs other files before it.
-    Per file, not per test: module-scoped fixtures fill these lists for their own tests.
+    Per file, not per test: module-scoped fixtures fill these for their own tests.
     """
     names = ("imported_datasets", "fits")
     chisurf = sys.modules.get("chisurf")
@@ -189,6 +191,9 @@ def _workspace_of_this_file():
         now = getattr(chisurf, name, None)
         if isinstance(now, list):
             now[:] = before[name]
+    analysis = sys.modules.get("chisurf.core.project.analysis")
+    if analysis is not None:
+        analysis._SESSION = None  # the next file's containers go into a folder of their own
 
 
 @pytest.fixture(autouse=True)
