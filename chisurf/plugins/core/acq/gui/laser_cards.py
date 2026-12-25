@@ -1,6 +1,6 @@
 """One visible control block per connected head; never a head selector."""
 
-from emtk import SliderFlags, im
+from emtk import SliderFlags, im, style
 
 from chisurf.plugins.core.acq.live.laser import laser_diode_threshold
 
@@ -84,7 +84,7 @@ def draw_laser_cards(app, model, state, width):
     laser_state = getattr(model, "_power_laser_state", None) or model.laser.state()
     busy = bool(model.power_servo is not None and model.power_servo.active)
     if getattr(model, "overcount_alert", False) and not getattr(model, "advanced", False):
-        im.push_style_color(im.Col.TEXT, (1.0, 0.25, 0.25, 1.0))
+        im.push_style_color(im.Col.TEXT, style.TEXT_DANGER)
         im.text(
             "⚠ COUNT RATE TOO HIGH (> 1 MHz/ch) — Excitation shutter closed to protect detectors."
         )

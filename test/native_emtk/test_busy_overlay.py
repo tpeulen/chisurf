@@ -86,10 +86,9 @@ def test_a_long_message_wraps_inside_the_card_and_the_bar_moves_down(tmp_path):
 def test_a_counted_progress_line_fills_the_bar_and_stop_is_a_centred_danger_button():
     """ "Fitting bursts ... 16011/16604" is a fraction (the bar fills instead of sliding), and
     Stop is drawn in the danger colours with its label centred (it was left-aligned grey)."""
+    from emtk import style
     from emtk.painter import ALIGN_CENTER
     from emtk.testing import RecordingPainter
-
-    from chisurf.emtk.busy_overlay import _STOP, _STOP_HOVER
 
     tool = SimpleNamespace(
         running=True,
@@ -99,7 +98,8 @@ def test_a_counted_progress_line_fills_the_bar_and_stop_is_a_centred_danger_butt
     assert busy_state(tool).fraction == 16011 / 16604
     overlay = BusyOverlay(delay_s=0.0)
     overlay.update(tool, now=1.0)
-    for pointer, colour in ((None, _STOP), ("inside", _STOP_HOVER)):
+    danger = style.button_role("danger", style.WINDOW_BG)
+    for pointer, colour in ((None, danger.fill), ("inside", danger.hovered)):
         painter = RecordingPainter()
         if pointer == "inside":
             sx, sy, sw, sh = overlay.stop_rect

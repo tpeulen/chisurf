@@ -592,7 +592,7 @@ def survey_tile_colour(state: str) -> tuple[int, int, int, int]:
 def draw_survey_map(model: Any, width: float, height: float) -> None:
     """The survey's overview: the area, its tiles coloured by state with the visiting path, and
     every measured molecule as a dot (hand-drawn: a spec has no canvas)."""
-    from emtk import im
+    from emtk import im, style
 
     tiles = model.survey_tiles
     x0, y0, w, h = model.survey_area()
@@ -605,7 +605,7 @@ def draw_survey_map(model: Any, width: float, height: float) -> None:
     def at(x, y):
         return ox + (x - x0) * scale, oy + (y - y0) * scale
 
-    draw.add_rect_filled((ox, oy), (ox + box_w, oy + box_h), (25, 25, 30, 255))
+    draw.add_rect_filled((ox, oy), (ox + box_w, oy + box_h), style.PLOT_BG)
     for t in tiles:
         a = at(t.x0_um, t.y0_um)
         b = at(t.x0_um + t.width_um, t.y0_um + t.height_um)
@@ -615,12 +615,14 @@ def draw_survey_map(model: Any, width: float, height: float) -> None:
     if len(tiles) > 1:
         centres = [at(t.x0_um + t.width_um / 2, t.y0_um + t.height_um / 2) for t in tiles]
         for p, q in zip(centres[:-1], centres[1:]):
-            draw.add_line(p, q, (240, 240, 240, 140), 1.0)
+            draw.add_line(p, q, style.PLOT_AXIS_LINE, 1.0)
         if tiles[0].width_um * scale > 16:
             for t, c in zip(tiles, centres):
-                draw.add_text((c[0] - 4.0, c[1] - 7.0), (255, 255, 255, 230), str(t.index + 1))
+                fill = survey_tile_colour(t.state)
+                ink = style.most_readable(fill, (13, 13, 13), (247, 247, 247))
+                draw.add_text((c[0] - 4.0, c[1] - 7.0), ink, str(t.index + 1))
     for row in model.survey_rows:
         m = row["molecule"]
-        draw.add_circle_filled(at(*m.point), 1.8, (120, 230, 255, 255))
-    draw.add_rect((ox, oy), (ox + box_w, oy + box_h), (180, 180, 190, 255))
+        draw.add_circle_filled(at(*m.point), 1.8, style.TEXT_NOTE)
+    draw.add_rect((ox, oy), (ox + box_w, oy + box_h), style.BORDER)
     im.dummy(width, box_h + 4.0)

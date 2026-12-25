@@ -2320,7 +2320,7 @@ class CodeEditorGui:
                     im.indent()
                     for skill in matching:
                         im.push_id(f"skill_{skill.name}")
-                        im.text_colored((220, 230, 245, 255), f"● {skill.name}")
+                        im.text_colored(_style.HEADING_4, f"● {skill.name}")
                         im.same_line()
 
                         if im.small_button(tr("Open in Editor") + f"##open_{skill.name}"):

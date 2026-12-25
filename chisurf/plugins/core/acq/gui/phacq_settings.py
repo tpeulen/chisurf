@@ -10,7 +10,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from emtk import im
+from emtk import im, style
 from emtk.i18n import tr
 
 from chisurf.emtk.typed_field import parse_number, typed_number_field
@@ -481,7 +481,7 @@ class SettingsPanel:
         avail_w = avail[0] if avail[0] > 0 else width
 
         # Header Title
-        im.push_style_color(im.Col.TEXT, (0.15, 0.75, 0.90, 1.0))
+        im.push_style_color(im.Col.TEXT, style.HEADING_1)
         im.text(f"⚡ {tr('Settings — Hardware, Camera, Simulation & Acquisition')}")
         im.pop_style_color()
         im.separator()
@@ -518,8 +518,6 @@ class SettingsPanel:
                 continue
             shown_count += 1
             is_active = self.category == key
-            if is_active:
-                im.push_style_color(im.Col.HEADER, (0.15, 0.55, 0.75, 1.0))
             if im.selectable(tr(label) + f"##grp_{key}", is_active, size=(0, 24)):
                 self.category = key
                 if key == "json":
@@ -529,8 +527,6 @@ class SettingsPanel:
                 else:
                     self.source_mode = False
             im.set_item_tooltip(tr(tip))
-            if is_active:
-                im.pop_style_color()
         if shown_count == 0:
             im.text_disabled(tr("No matching groups."))
         im.end_filtered_list()
@@ -713,15 +709,15 @@ class SettingsPanel:
         im.text(f"{tr('Sync')}:")
         im.same_line()
         if status == "ok":
-            im.push_style_color(im.Col.TEXT, (0.2, 0.9, 0.4, 1.0))
+            im.push_style_color(im.Col.TEXT, style.TEXT_TIP)
             im.text(f"● {rate_str} ({tr('Sync OK')})")
             im.pop_style_color()
         elif status == "warn":
-            im.push_style_color(im.Col.TEXT, (0.95, 0.75, 0.2, 1.0))
+            im.push_style_color(im.Col.TEXT, style.TEXT_WARNING)
             im.text(f"▲ {rate_str} ({tr('Low')})")
             im.pop_style_color()
         else:
-            im.push_style_color(im.Col.TEXT, (0.9, 0.3, 0.3, 1.0))
+            im.push_style_color(im.Col.TEXT, style.TEXT_DANGER)
             im.text(f"⚠ {rate_str}")
             im.pop_style_color()
 
@@ -729,7 +725,7 @@ class SettingsPanel:
         overloaded = [ch["name"] for ch in channels if ch.get("overload")]
         if overloaded:
             im.same_line()
-            im.push_style_color(im.Col.TEXT, (1.0, 0.25, 0.25, 1.0))
+            im.push_style_color(im.Col.TEXT, style.TEXT_DANGER)
             im.text(f"⚠ {', '.join(overloaded)} >1 MHz!")
             im.pop_style_color()
 
@@ -738,7 +734,7 @@ class SettingsPanel:
             v = self.app.video
             is_cam_conn = getattr(v, "_connected", False) or (v.frame is not None)
             if is_cam_conn:
-                im.push_style_color(im.Col.TEXT, (0.3, 0.9, 0.4, 1.0))
+                im.push_style_color(im.Col.TEXT, style.TEXT_TIP)
                 im.text(f"● {tr('Camera Connected')}")
                 im.pop_style_color()
             else:
@@ -970,9 +966,9 @@ class SettingsPanel:
 
         # Status Line
         if self._json_error:
-            im.text_colored((0.95, 0.25, 0.25, 1.0), self._json_error)
+            im.text_colored(style.TEXT_DANGER, self._json_error)
         elif self._status_msg:
-            im.text_colored((0.2, 0.85, 0.4, 1.0), self._status_msg)
+            im.text_colored(style.TEXT_TIP, self._status_msg)
 
     def _draw_laser_devices(self) -> None:
         """The laser chooser inside the Lasers group of the Settings dock: one row per laser
@@ -993,16 +989,16 @@ class SettingsPanel:
                 and (not entry["address"] or m.laser_address == entry["address"])
             )
             if connected:
-                im.text_colored((0.4, 0.9, 0.5, 1.0), "●")
+                im.text_colored(style.TEXT_TIP, "●")
             else:
-                im.text_colored((0.5, 0.5, 0.5, 0.6), "○")
+                im.text_colored(style.TEXT_DISABLED, "○")
             im.same_line()
             im.text_unformatted(str(entry["label"]))
             im.same_line()
             im.text_disabled(str(entry["detail"]))
             if connected:
                 im.same_line()
-                im.text_colored((0.4, 0.9, 0.5, 1.0), tr("in use"))
+                im.text_colored(style.TEXT_TIP, tr("in use"))
             im.same_line()
             if busy:
                 im.begin_disabled()
@@ -1028,25 +1024,19 @@ class SettingsPanel:
 
         im.same_line()
         if not getattr(v, "_connected", False):
-            im.push_style_color(im.Col.BUTTON, (0.15, 0.55, 0.35, 1.0))
-            if im.button(f"🔌 {tr('Connect')}##cam_conn"):
+            if im.button(f"🔌 {tr('Connect')}##cam_conn", role="success"):
                 v.connect()
-            im.pop_style_color()
         else:
-            im.push_style_color(im.Col.BUTTON, (0.65, 0.25, 0.25, 1.0))
-            if im.button(f"🛑 {tr('Disconnect')}##cam_disconn"):
+            if im.button(f"🛑 {tr('Disconnect')}##cam_disconn", role="danger"):
                 v.disconnect()
-            im.pop_style_color()
 
         im.same_line()
         if getattr(v, "_recorder", None) is None:
             if im.button(f"⏺ {tr('Record')}##cam_rec"):
                 v.record()
         else:
-            im.push_style_color(im.Col.BUTTON, (0.75, 0.25, 0.25, 1.0))
-            if im.button(f"⏹ {tr('Stop')}##cam_stop"):
+            if im.button(f"⏹ {tr('Stop')}##cam_stop", role="danger"):
                 v.stop_recording()
-            im.pop_style_color()
 
         if v.status:
             im.text_disabled(f"{tr('Status')}: {v.status}")
@@ -1143,11 +1133,11 @@ class SettingsPanel:
 
         # Status and Validation Readout
         if self._json_error:
-            im.push_style_color(im.Col.TEXT, (0.95, 0.25, 0.25, 1.0))
+            im.push_style_color(im.Col.TEXT, style.TEXT_DANGER)
             im.text(f"❌ {self._json_error}")
             im.pop_style_color()
         elif self._status_msg:
-            im.push_style_color(im.Col.TEXT, (0.2, 0.85, 0.4, 1.0))
+            im.push_style_color(im.Col.TEXT, style.TEXT_TIP)
             im.text(f"● {self._status_msg}")
             im.pop_style_color()
         else:

@@ -4412,7 +4412,7 @@ class RecordApp(ImApp):
                 im.end_popup()
             if getattr(model, "overcount_alert", False) and not getattr(model, "advanced", False):
                 im.same_line()
-                im.push_style_color(im.Col.TEXT, (1.0, 0.25, 0.25, 1.0))
+                im.push_style_color(im.Col.TEXT, _style.TEXT_DANGER)
                 im.align_text_to_frame_padding()
                 im.text("⚠ >1 MHz/ch: Shutter closed")
                 im.pop_style_color()
@@ -4686,13 +4686,15 @@ class RecordApp(ImApp):
         dl = im.get_window_draw_list()
         pos = im.get_cursor_screen_pos()
         box_w, box_h = avail[0], avail[1]
-        dl.add_rect((pos[0], pos[1]), (pos[0] + box_w, pos[1] + box_h), (50, 50, 56, 120))
+        dl.add_rect((pos[0], pos[1]), (pos[0] + box_w, pos[1] + box_h), _style.PLOT_AXIS_LINE)
         if axes[0]:
             dl.add_text(
-                (pos[0] + box_w * 0.5 - 20, pos[1] + box_h - 18), (120, 120, 120, 180), tr(axes[0])
+                (pos[0] + box_w * 0.5 - 20, pos[1] + box_h - 18),
+                _style.PLOT_LABEL_TEXT,
+                tr(axes[0]),
             )
         if axes[1]:
-            dl.add_text((pos[0] + 6, pos[1] + 6), (120, 120, 120, 180), tr(axes[1]))
+            dl.add_text((pos[0] + 6, pos[1] + 6), _style.PLOT_LABEL_TEXT, tr(axes[1]))
         im.dummy(box_w, box_h)
         bottom = im.get_cursor_screen_pos()
         state.rects[key] = (*top, width, max(28.0, bottom[1] - top[1]))

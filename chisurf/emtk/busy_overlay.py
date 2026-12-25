@@ -20,6 +20,8 @@ import time
 from dataclasses import dataclass
 from typing import Any, Callable
 
+from emtk import style
+
 #: Seconds a tool must be busy before the overlay shows.
 DELAY_S = 0.5
 
@@ -27,17 +29,6 @@ CARD_W, CARD_H = 380.0, 124.0
 #: The message wraps to the card's width, at most this many lines (the last one ends in "…").
 MAX_LINES = 6
 LINE_H = 18.0
-_CARD_BG = (36, 38, 46, 245)
-_CARD_BORDER = (90, 96, 110, 255)
-_BAR_BG = (58, 62, 74, 255)
-_BAR_FG = (96, 150, 230, 255)
-_TEXT = (230, 232, 238, 255)
-_MUTED = (170, 175, 186, 255)
-#: Stop is the card's one action and a destructive one: the danger role's colours, as every
-#: Stop/Cancel button of ChiSurf (:data:`emtk.style.BUTTON_ROLES`).
-_STOP = (156, 52, 52, 255)
-_STOP_HOVER = (196, 72, 72, 255)
-_STOP_BORDER = (236, 150, 150, 255)
 #: "16011/16604" or "3 of 12" in a progress line: the fraction when the tool reports none.
 _COUNT = re.compile(r"(\d+)\s*(?:/|of)\s*(\d+)")
 
@@ -197,8 +188,8 @@ class BusyOverlay:
         extra = LINE_H * (len(lines) - 1)
         ch = (CARD_H if can_stop else CARD_H - 30.0) + extra
         cx, cy = x + (w - cw) / 2.0, y + max(8.0, (h - ch) / 2.0)
-        painter.fill_rect(cx - 1, cy - 1, cw + 2, ch + 2, _CARD_BORDER)
-        painter.fill_rect(cx, cy, cw, ch, _CARD_BG)
+        painter.fill_rect(cx - 1, cy - 1, cw + 2, ch + 2, style.BORDER)
+        painter.fill_rect(cx, cy, cw, ch, style.CARD_BG)
         elapsed = max(0.0, now - (self.since or now))
         title = "Stopping…" if self.stopping else "Working…"
         painter.text(
@@ -208,7 +199,7 @@ class BusyOverlay:
             20,
             ALIGN_LEFT | ALIGN_VCENTER,
             f"{title}  {elapsed:.0f} s",
-            _TEXT,
+            style.TEXT,
             True,
         )
         for row, line in enumerate(lines):
@@ -219,13 +210,13 @@ class BusyOverlay:
                 LINE_H,
                 ALIGN_LEFT | ALIGN_VCENTER,
                 line,
-                _MUTED,
+                style.DIM,
             )
         cy, ch = cy + extra, ch - extra  # the bar and Stop sit under the text, as for one line
         bx, by, bw, bh = cx + 14, cy + 60, cw - 28, 12
-        painter.fill_rect(bx, by, bw, bh, _BAR_BG)
+        painter.fill_rect(bx, by, bw, bh, style.FRAME_BG)
         if self.state.fraction is not None:
-            painter.fill_rect(bx, by, bw * self.state.fraction, bh, _BAR_FG)
+            painter.fill_rect(bx, by, bw * self.state.fraction, bh, style.SLIDER_GRAB)
             painter.text(
                 bx,
                 by + bh + 2,
@@ -233,14 +224,14 @@ class BusyOverlay:
                 16,
                 ALIGN_RIGHT | ALIGN_VCENTER,
                 f"{100 * self.state.fraction:.0f} %",
-                _MUTED,
+                style.DIM,
             )
         else:  # unknown size: a segment sliding across
             seg = 0.25
             t = (elapsed * 0.6) % (1.0 + seg) - seg
             start, end = max(0.0, t), min(1.0, t + seg)
             if end > start:
-                painter.fill_rect(bx + bw * start, by, bw * (end - start), bh, _BAR_FG)
+                painter.fill_rect(bx + bw * start, by, bw * (end - start), bh, style.SLIDER_GRAB)
         self.stop_rect = None
         if can_stop:
             label = "■  Stop"
@@ -249,10 +240,12 @@ class BusyOverlay:
             px, py = pointer if pointer is not None else (-1.0, -1.0)
             hovered = sx <= px <= sx + sw and sy <= py <= sy + sh
             painter.fill_rect(
-                sx - 1, sy - 1, sw + 2, sh + 2, _STOP_BORDER if hovered else _CARD_BORDER
+                sx - 1, sy - 1, sw + 2, sh + 2, style.TEXT_DANGER if hovered else style.BORDER
             )
-            painter.fill_rect(sx, sy, sw, sh, _STOP_HOVER if hovered else _STOP)
-            painter.text(sx, sy, sw, sh, ALIGN_CENTER, label, _TEXT, True)
+            # the card's one action and a destructive one: the danger role, as every Stop button
+            role = style.button_role("danger", style.WINDOW_BG)
+            painter.fill_rect(sx, sy, sw, sh, role.hovered if hovered else role.fill)
+            painter.text(sx, sy, sw, sh, ALIGN_CENTER, label, role.text, True)
             self.stop_rect = (sx, sy, sw, sh)
 
     def press(self, x: float, y: float) -> bool:

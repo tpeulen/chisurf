@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import os
 
-from emtk import im
+from emtk import im, style
 
 SETTINGS_DIR = os.path.join(os.path.expanduser("~"), "Documents", "cmc-light")
 
@@ -34,11 +34,11 @@ def begin_dialog(title, box):
     im.begin(title, box, _dialog_flags())
     x, y, w, h = box
     dl = im.get_window_draw_list()
-    dl.add_rect_filled((x - 1, y - 1), (x + w + 1, y + h + 1), (0, 0, 0, 150), 6.0)
-    dl.add_rect_filled((x, y), (x + w, y + h), (40, 43, 52, 255), 5.0)
-    dl.add_rect_filled((x, y), (x + w, y + TITLE_H), (58, 78, 120, 255), 5.0)
-    dl.add_rect((x, y), (x + w, y + h), (95, 110, 150, 255), 5.0)
-    dl.add_text((x + 10, y + 5), (240, 240, 245, 255), title)
+    dl.add_rect_filled((x - 1, y - 1), (x + w + 1, y + h + 1), style.BORDER, 6.0)
+    dl.add_rect_filled((x, y), (x + w, y + h), style.CARD_BG, 5.0)
+    dl.add_rect_filled((x, y), (x + w, y + TITLE_H), style.TITLE_BG_ACTIVE, 5.0)
+    dl.add_rect((x, y), (x + w, y + h), style.BORDER, 5.0)
+    dl.add_text((x + 10, y + 5), style.TEXT, title)
     im.dummy(w - 20, TITLE_H - 4)
 
 
@@ -159,7 +159,7 @@ class FileDialog:
         if im.button("Cancel", (90, 0)):
             result = False
         if self.error:
-            im.text_colored((255, 110, 110, 255), self.error)
+            im.text_colored(style.TEXT_DANGER, self.error)
         return result
 
 

@@ -35,12 +35,6 @@ MIN_W, MIN_H = 120.0, 32.0  # chimol WINDOW_MIN_W / WINDOW_MIN_H
 MARGIN = 8.0  # chimol MARGIN
 GAP = 4.0  # default layout: windows apart, so each moves alone until snapped together
 
-WINDOW_BG = (26, 28, 34, 255)  # opaque: a covered window must not show through
-TITLE_BG = (10, 10, 10, 255)
-TITLE_ACTIVE_BG = (41, 74, 122, 255)
-BORDER = (110, 110, 128, 128)
-TITLE_FG = (255, 255, 255, 255)
-DIM_FG = (160, 160, 160, 255)
 GRIP_COL = (66, 150, 250, 128)
 SNAP_HINT = (66, 150, 250, 220)
 SNAP_HINT_BAND = 3.0
@@ -348,7 +342,7 @@ class WindowManager:
     # -- painting (chimol _paint_windows) --------------------------------------- #
     def paint(self, painter):
         import emtk
-        from emtk import im
+        from emtk import im, style
         from emtk.painter import ALIGN_CENTER, ALIGN_LEFT, ALIGN_VCENTER
 
         active = self.top_window()
@@ -363,10 +357,12 @@ class WindowManager:
                 continue
             x, y, w, h = win.frame()
             if not win.collapsed:
-                painter.fill_rect(x, y, w, h, WINDOW_BG)
-            painter.fill_rect(x, y, w, TITLE_H, TITLE_ACTIVE_BG if win is active else TITLE_BG)
+                painter.fill_rect(x, y, w, h, style.HOST_BG)
+            painter.fill_rect(
+                x, y, w, TITLE_H, style.TITLE_BG_ACTIVE if win is active else style.TITLE_BG
+            )
             painter.text(
-                x, y, TITLE_H, TITLE_H, ALIGN_CENTER, ">" if win.collapsed else "v", DIM_FG
+                x, y, TITLE_H, TITLE_H, ALIGN_CENTER, ">" if win.collapsed else "v", style.DIM
             )
             painter.text(
                 x + TITLE_H,
@@ -375,10 +371,10 @@ class WindowManager:
                 TITLE_H,
                 ALIGN_VCENTER | ALIGN_LEFT,
                 win.title or win.key,
-                TITLE_FG,
+                style.TEXT,
             )
             if win.closable:
-                painter.text(x + w - TITLE_H, y, TITLE_H, TITLE_H, ALIGN_CENTER, "x", TITLE_FG)
+                painter.text(x + w - TITLE_H, y, TITLE_H, TITLE_H, ALIGN_CENTER, "x", style.TEXT)
             if not win.collapsed:
                 bx, by, bw, bh = win.body()
                 with emtk.frame(painter, (bx, by, bw, bh), io=win.io, storage=win.storage):
@@ -409,7 +405,7 @@ class WindowManager:
                         )
             glued = win is drag_win and (self._snap_hint or self._snap_hint_keys)
             partner = drag_win is not None and win.key in self._snap_hint_keys
-            painter.stroke_rect(x, y, w, h, SNAP_HINT if (glued or partner) else BORDER)
+            painter.stroke_rect(x, y, w, h, SNAP_HINT if (glued or partner) else style.BORDER)
         self._paint_snap_hint(painter)
 
     @staticmethod
