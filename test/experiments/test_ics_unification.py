@@ -29,6 +29,32 @@ def test_lag_time_is_additive_over_the_three_axes():
     assert lag_time(2, 3, 4, signed=True, **kw) == pytest.approx(2 * 1e-5 + 3 * 3e-3 - 4 * 0.6)
 
 
+@pytest.mark.parametrize("n_frames", [1, 2, 3])
+def test_the_carpet_error_is_the_standard_error_over_the_frames(n_frames):
+    """The deviation is divided by n - 1; for two frames the error is half their difference.
+
+    Division by n made it 29 % too small for two frame pairs and 18 % for three.
+    """
+    stack = np.random.default_rng(3).poisson(5.0, (n_frames, 7, 8)).astype(float)
+    carpet = compute_ics_carpet(stack, IcsSettings(frame_lags=(0,)))
+    fluctuation = stack - stack.mean(axis=(1, 2), keepdims=True)
+    # G(xi, psi = 0) of every frame, written out
+    single = np.array(
+        [[np.mean(np.roll(f, -xi, axis=1) * f) for xi in range(-2, 3)] for f in fluctuation]
+    )
+    single /= stack.mean() ** 2
+    centre = slice(8 // 2 - 2, 8 // 2 + 3)
+    np.testing.assert_allclose(carpet.correlation[0, 7 // 2, centre], single.mean(axis=0))
+    if n_frames == 1:
+        expected = np.zeros(5)
+    elif n_frames == 2:
+        expected = np.abs(single[0] - single[1]) / 2
+    else:
+        deviation = single - single.mean(axis=0)
+        expected = np.sqrt((deviation**2).sum(axis=0) / (3 - 1) / 3)
+    np.testing.assert_allclose(carpet.error[0, 7 // 2, centre], expected, atol=1e-12)
+
+
 def test_a_carpet_element_pairs_the_displaced_pixel_with_the_later_frame():
     """Element (xi, psi, Delta) holds I_i(r + lag) I_{i+Delta}(r), written out on noise.
 

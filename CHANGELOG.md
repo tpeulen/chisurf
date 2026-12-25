@@ -89,6 +89,10 @@ Corrected calculations. A result computed before differs by the amount given.
   instead of 270 times the unsaturated one.
 - **κ² from anisotropies (`AnisotropyToKappaModel`)** takes the positive order parameter for a donor
   with r∞/r0 above 1/4. κ² came out negative there, or not at all (r∞ = 0.1 for both dyes).
+- **Image correlation and pair correlation: error bars.** The standard error over the frame pairs
+  (ICS) and over the time segments (pCF) divides by n − 1. Error bars grow by 41 % for two, 15 % for
+  four, 7 % for eight (the default number of pCF segments) and 1 % for fifty; χ²r falls by the
+  square of that.
 
 ### Added
 

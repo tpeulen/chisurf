@@ -680,3 +680,16 @@ def test_the_pair_correlation_flow_map_resolves_the_bands_too():
         if want == 0.0:
             continue
         assert np.median(np.sign(finite)) == want
+
+
+def test_the_error_of_two_segments_is_half_their_difference():
+    """Standard error with n - 1; division by n made it 29 % too small for two segments."""
+    record = np.random.default_rng(5).poisson(20.0, (128, 6)).astype(float)
+    timing = IcsTiming(line_duration_ms=1.0, pixel_size_nm=50.0)
+    options = dict(deltas=(0, 1), timing=timing, max_lag=8, n_linear=16)
+    both = pcf_from_kymograph(record, n_segments=2, **options)
+    first, second = (pcf_from_kymograph(r, n_segments=1, **options) for r in np.split(record, 2))
+    np.testing.assert_allclose(both.correlation, (first.correlation + second.correlation) / 2)
+    np.testing.assert_allclose(both.error, np.abs(first.correlation - second.correlation) / 2)
+    assert np.nanmax(both.error) > 0.0
+    assert np.nanmax(first.error) == 0.0  # one segment has no scatter
