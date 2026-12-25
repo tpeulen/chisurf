@@ -97,3 +97,27 @@ def test_readme_sidecar_says_raw_is_external():
     assert "No external references" not in sidecar
     assert "NOT embedded" in sidecar and "Full specification:" in sidecar
     assert sidecar.isascii()
+
+
+def test_the_export_leaves_the_measurements_own_container_alone(tmp_path):
+    """It began a container with the measurement's name in the folder of the export and renamed it:
+    the container of the measurement itself, analyses included, was gone."""
+    raw = tmp_path / "m000.ptu"
+    raw.write_bytes(b"photons")
+    own = tmp_path / "m000.pto"
+    own.write_bytes(b"the user's analyses")
+    table = {
+        "name": "bursts",
+        "table": {"n": [1, 2]},
+        "artifact_kind": "burst_table",
+        "operation_type": "burst_selection",
+        "row_grain": "burst",
+    }
+
+    out = api.tables_to_pto(tmp_path / "paper.mmfdb.pto", [table], raw=[raw])
+
+    assert own.read_bytes() == b"the user's analyses"
+    assert out.is_file() and sorted(f.name for f in tmp_path.glob("*.pto")) == [
+        "m000.pto",
+        "paper.mmfdb.pto",
+    ]

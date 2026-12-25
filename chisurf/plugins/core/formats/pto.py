@@ -646,6 +646,7 @@ class Measurement:
         raw_path: str | Path | Sequence[str | Path],
         *,
         out_dir: str | Path | None = None,
+        path: str | Path | None = None,
         title: str = "",
         artifact_kind: str = "tttr_photon_stream",
         raw_data: str = "embed",
@@ -677,6 +678,12 @@ class Measurement:
             Directory for the container. Defaults to beside the first
             (lexically) instrument file, which is wrong for read-only source
             media and right everywhere else.
+        path : str or Path, optional
+            The container itself, for one that is not named after its first
+            instrument file (an export, an import). Creating the default name
+            and renaming it would empty the container the measurement already
+            has in that folder. Used instead of *out_dir*. Whatever is there
+            is written over.
         title : str, optional
             Human title. Defaults to the first instrument file's stem.
         artifact_kind : str, optional
@@ -719,9 +726,12 @@ class Measurement:
                 raise PtoMfdbError(f"no such instrument file: {raw}")
 
         first = raw_paths[0]
-        target_dir = Path(out_dir) if out_dir is not None else first.parent
-        target_dir.mkdir(parents=True, exist_ok=True)
-        target = target_dir / (first.stem + SUFFIX)
+        if path is not None:
+            target = Path(path)
+        else:
+            target_dir = Path(out_dir) if out_dir is not None else first.parent
+            target = target_dir / (first.stem + SUFFIX)
+        target.parent.mkdir(parents=True, exist_ok=True)
 
         tttrlib = _tttrlib()
         handle = tttrlib.PtoFile()

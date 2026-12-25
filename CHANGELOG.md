@@ -156,6 +156,11 @@ Corrected calculations. A result computed before differs by the amount given.
 
 ### Fixed
 
+- **Analyses in a `.pto` file were lost in three cases.** Converting a recording a second time
+  emptied its container; now it is kept when the photons are the same, and otherwise moved aside as
+  `<name>.stale-<time>.pto`. Importing a folder of burst files, and exporting tables with their
+  measurement, removed the container `<first raw file>.pto` from the output folder if there was one.
+
 - Saving a detector or FCS setup waits while another ChiSurf process writes to the same database;
   the save was lost with "database is locked".
 

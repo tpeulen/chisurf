@@ -134,12 +134,16 @@ def test_convert_one_measurement_writes_container(tmp_path):
     raw = tmp_path / "Split_44_132_75murea_sm-0000.ptu"
     raw.write_bytes(raw_src.read_bytes())
 
+    own = raw.with_suffix(".pto")  # the measurement has a container of its own already
+    own.write_bytes(b"the user's analyses")
+
     def resolver(stem, mti):
         # only the first stem, to keep the test fast
         return raw if stem == "Split_44_132_75murea_sm-0000" else None
 
     report = convert_folder(SAMPLE, source_resolver=resolver, out_dir=tmp_path)
     assert len(report.containers) == 1
+    assert own.read_bytes() == b"the user's analyses", "the import took its name for a while"
     from chisurf.plugins.core.formats.pto import Measurement
 
     with Measurement.open(report.containers[0]) as m:

@@ -118,10 +118,9 @@ def tables_to_pto(
     if out.exists():
         out.unlink()
     if raw:
-        m = Measurement.create(raw, out_dir=out.parent, title=title or out.stem, raw_data=raw_data)
+        m = Measurement.create(raw, path=out, title=title or out.stem, raw_data=raw_data)
     else:
         m = Measurement.create_empty(out, title=title or out.stem)
-    written = Path(m.path)
     try:
         previous = getattr(m, "_instrument_uid", None)
         for t in tables:
@@ -147,6 +146,4 @@ def tables_to_pto(
         m.commit()
     finally:
         m.close()
-    if written != out:
-        written.replace(out)
     return out
