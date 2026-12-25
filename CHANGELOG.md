@@ -1,6 +1,60 @@
 # CHANGELOG
 
-## [Unreleased]
+## [26.1a1] - not yet released
+
+First alpha of the 26 line, for testing and not yet for analyses you publish. The summary comes
+first, the single entries follow.
+
+### Summary
+
+**The program**
+
+- The windows are drawn on the GPU by emtk; Qt is no longer used. Docks, ribbon and themes are the
+  same in every tool.
+- All data are in one workspace. A project is one `.cs.pto` file, with undo and automatic saving;
+  work that has no project yet is kept in a temporary one.
+- Analyses are written into the `.pto` container of the measurement. Burst folders of earlier
+  versions and of other programs are still read, and *File → Data → Legacy Export* writes them.
+- A part of the tools runs in the browser.
+- An AI agent (*Help → AI Agent*) works with a local or a remote model. The same functions are
+  open to scripts through `csc` and to other agents through an MCP server.
+- German and French translations; about one text in five is still English in both.
+- ChiSurf is under the MIT licence. IMP.bff, which the installers contain, is under the
+  LGPL-2.1-or-later; its notice and the way to its source are included.
+- scipy, pandas, matplotlib and IPython are no longer needed.
+
+**Analysis**
+
+- One naming in every tool and file: detectors `G|G`, `R|G`, `R|R`, backgrounds `Bg_<detector>` in
+  kHz, polarisations VV and VH, ranges `lo:hi`.
+- Burst Analysis leads from the photon file to the fitted lifetimes. New or rewritten: burst
+  searches (count rate, CUSUM/SPRT, Lee, dual colour), fusion, cleanup, 2CDE, variance analysis,
+  maximum-likelihood lifetimes, H2MM, ebFRET, PDA histograms with rate schemes.
+- Reference measurements give the G-factor, the background of the buffer, the confocal volume and
+  the shifts of the response, with a report.
+- Decays: joint VV/VH fits, linearisation, maximum entropy, and one estimate of the instrument
+  response used by every tool.
+- Correlation and imaging: 2D-FLCS, photon filters, number and brightness, Fourier ring
+  correlation, maximum-likelihood lifetimes per pixel.
+- Accessible volumes, docking and screening are computed by IMP.bff.
+- Record measures and analyses at the same time. A project can be deposited on Zenodo.
+
+**Numbers that differ from earlier versions**
+
+- See *Results that change* below: FCS error bars, P(R_DA), κ² models, image correlation with flow,
+  and others.
+- Polarised fits with G ≠ 1 and mixing (l1, l2 ≠ 0), and accessible volumes with the default link
+  search (*Fixed* and *Changed* below).
+
+**For scripts and clients of the server**
+
+- The JSON-RPC server answers a failed call with a code for its kind: `NOT_FOUND` -32004,
+  `INVALID_INPUT` -32005, `INVALID_STATE` -32006, `OPERATION_FAILED` -32007. The codes -32600 to
+  -32603 now mean an error of the protocol only.
+- `chisurf.core.fio` has moved to `chisurf.plugins.core.formats`.
+- tttrlib 0.27 is required, and the IMP.bff commit named in `pixi.toml`.
+
+**Known limits:** [okf/references/known-issues.md](okf/references/known-issues.md).
 
 ### Results that change
 
