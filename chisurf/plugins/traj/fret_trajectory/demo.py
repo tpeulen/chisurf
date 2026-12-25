@@ -20,6 +20,7 @@ def _ca_indices(pdb_path: Path) -> list[int]:
     from chisurf.core.structure import trajectory_data as md
 
     topology = md.load(str(pdb_path)).topology
+    assert topology is not None  # a structure file names its atoms
     return [int(i) for i in topology.select("name CA")][:4]
 
 

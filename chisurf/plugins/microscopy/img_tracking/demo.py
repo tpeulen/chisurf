@@ -10,6 +10,7 @@ measurement runs as its own step, exactly as for a chosen file.
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Any
 
 from chisurf.plugins.microscopy import demo_stack
 
@@ -17,7 +18,7 @@ STEM = "tracking_demo"
 #: The truth the fit must recover (px²/frame).
 DIFFUSION = 0.5
 #: The generator's parameters: the cached movie is this, seeded.
-DEMO = {"diffusion": DIFFUSION, "seed": 1}
+DEMO: dict[str, Any] = {"diffusion": DIFFUSION, "seed": 1}
 
 
 def demo_folder() -> Path:

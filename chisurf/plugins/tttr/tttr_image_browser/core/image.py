@@ -494,7 +494,7 @@ def load_image(
     tttr_obj = None
     if setup_gates(setup_settings) or (setup_settings or {}).get("windows"):
         tttr_obj = open_tttr(file_path, reading_routine)
-        applied_setup = setup_in_data(setup_settings, tttr_obj)
+        applied_setup: dict[str, Any] | None = setup_in_data(setup_settings, tttr_obj)
     else:
         applied_setup = setup_settings
 

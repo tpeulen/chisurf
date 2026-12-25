@@ -734,13 +734,13 @@ def analyse(
             )
         # The declared writer, so stdout carries exactly the file format.
         if entry["directory"]:
-            path = Path(entry["directory"]) / f"{name}.csv"
-            sys.stdout.write(path.read_text(encoding="utf-8"))
+            table_file = Path(entry["directory"]) / f"{name}.csv"
+            sys.stdout.write(table_file.read_text(encoding="utf-8"))
         else:
             with tempfile.TemporaryDirectory() as tmp:
-                path = Path(tmp) / f"{name}.csv"
-                _stages.write_csv(tables_out[name], path)
-                sys.stdout.write(path.read_text(encoding="utf-8"))
+                table_file = Path(tmp) / f"{name}.csv"
+                _stages.write_csv(tables_out[name], table_file)
+                sys.stdout.write(table_file.read_text(encoding="utf-8"))
     else:
         for stage in result.stages.values():
             click.echo(f"## {stage.title}\n")

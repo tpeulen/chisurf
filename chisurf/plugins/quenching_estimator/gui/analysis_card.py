@@ -271,7 +271,7 @@ class AnalysisModel:
         self.view_stage = ""
         self.view_block = ""
         # state
-        self.data = None
+        self.data: Any = None  # the loaded site lifetimes and titrations
         self.kq = None
         self.analysis = None
         self.site_models: dict[tuple, Any] = {}
@@ -1006,9 +1006,10 @@ class AnalysisCard(CardShell):
 
     def _plot_site_exposure(self, height: float) -> bool:
         e = self.model.selected_site_exposure()
-        if e is None or not len(e):
+        chosen = self.model.selected_site
+        if e is None or not len(e) or chosen is None:
             return False
-        dye, state, site = self.model.selected_site
+        dye, state, site = chosen
         self._title(
             tr("Exposure of {state} {site} ({dye}): {n} positions").format(
                 state=state, site=site, dye=dye, n=len(e)

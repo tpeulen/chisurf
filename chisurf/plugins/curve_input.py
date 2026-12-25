@@ -64,7 +64,10 @@ class CurveInput(WorkspaceInputMixin):
         for entry in manifest.get("accepts") or []:
             if entry.get("from_workspace") and (not name or entry.get("name") == name):
                 self.name = str(entry.get("name", ""))
-                section = input_section(parse(entry["from_workspace"]), title=title)
+                declared = parse(entry["from_workspace"])
+                if declared is None:
+                    continue
+                section = input_section(declared, title=title)
                 if height is not None:
                     for part in section.get("sections", []):
                         if (part.get("options") or {}).get("source") == "workspace_input_rows":
@@ -150,7 +153,7 @@ def add_curve(
     from chisurf.core.plugin.workspace_input import register_result
 
     try:
-        kwargs = {"ey": np.asarray(ey, float)} if ey is not None else {}
+        kwargs: dict[str, Any] = {"ey": np.asarray(ey, float)} if ey is not None else {}
         curve = DataCurve(
             x=np.asarray(x, float),
             y=np.asarray(y, float),
@@ -242,7 +245,7 @@ def vv_vh_files(addresses: list[str]) -> list[str]:
             files.append(source)
         else:
             loose.append(dataset)
-    named = {}
+    named: dict[str, Any] = {}
     for dataset in loose:
         low = str(getattr(dataset, "name", "")).lower()
         named.setdefault("vh" if "vh" in low or "perp" in low else "vv", dataset)

@@ -256,10 +256,11 @@ class ImagingToolApp(ImApp):
                 if isinstance(buttons, list):
                     gone = [b for b in buttons if b.get("action") in self.INPUT_ACTIONS]
                     names = [
-                        self.INPUT_ACTIONS[b["action"]]
+                        name
                         for b in gone
-                        if self.INPUT_ACTIONS[b["action"]] in self.inputs
-                        and self.INPUT_ACTIONS[b["action"]] not in placed
+                        if (name := self.INPUT_ACTIONS[b["action"]]) is not None
+                        and name in self.inputs
+                        and name not in placed
                     ]
                     for n in dict.fromkeys(names):
                         (to_data if self.DATA_TAB else out.append)(custom(n))

@@ -237,4 +237,4 @@ class MetadataEditorWidget:
         """Record the last item's rect for tours and tests."""
         rect = im.get_item_rect()
         if rect is not None:
-            self.item_rects[name] = tuple(rect)  # type: ignore[assignment]
+            self.item_rects[name] = tuple(rect)

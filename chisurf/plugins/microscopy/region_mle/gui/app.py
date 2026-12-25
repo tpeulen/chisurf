@@ -437,7 +437,7 @@ class RegionMleApp(ImApp):
                 "Weighted residuals of the fit; a systematic trend lines up with the channel below."
             ),
         )
-        rect = self._decay_view.rects.get("wres")
+        rect: Any = self._decay_view.rects.get("wres")
         self.item_rects["Decay"] = state.rects["current_region_curves"] = rect
 
     # ── file dialogs ───────────────────────────────────────────────────

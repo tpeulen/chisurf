@@ -409,7 +409,9 @@ class TrajToolApp(TourTarget, ImApp):
                 ]
                 from chisurf.plugins.curve_input import CurveInput
 
-                self.workspace_input = CurveInput(plugin, self, name="paths", title="", height=72.0)
+                self.workspace_input: Any = CurveInput(
+                    plugin, self, name="paths", title="", height=72.0
+                )
             except (OSError, KeyError, ValueError):
                 self.workspace_input = False
         if self.workspace_input:

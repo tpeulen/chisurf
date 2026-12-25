@@ -249,6 +249,7 @@ class TestSimulationIsResidueSpecific:
         assert trp_row["mean_quench_rate"] == 0.0
         # Removing the dominant quencher must raise the quantum yield.
         qy = "quantum_yield"
+        assert without_trp.ensemble_lifetimes and with_trp.ensemble_lifetimes
         assert without_trp.ensemble_lifetimes[qy] > with_trp.ensemble_lifetimes[qy] + 0.1
 
     def test_quenching_is_site_dependent(self) -> None:
@@ -279,5 +280,6 @@ class TestSimulationIsResidueSpecific:
         far_site = simulate_project(
             _project(attachment={"chain": "E", "residue": 55, "atom": "CB"}, ensemble="equilibrium")
         )
+        assert near_quenchers.ensemble_lifetimes and far_site.ensemble_lifetimes
         assert near_quenchers.ensemble_lifetimes["quantum_yield"] == pytest.approx(0.289, abs=2e-3)
         assert far_site.ensemble_lifetimes["quantum_yield"] == pytest.approx(0.935, abs=2e-3)

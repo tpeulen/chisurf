@@ -112,7 +112,7 @@ class FilesStepApp(ImApp):
         self.selected_file: dict | None = None
         self._rows: list[dict] = []
         self._rows_token: tuple | None = None
-        self._table = None
+        self._table: Any = None  # the TableBinding, made when first drawn
         super().__init__(gui=self.render, continuous=False)
 
     @property
@@ -518,6 +518,7 @@ class FilesStepApp(ImApp):
         if self.trace_file not in files:
             self.select_trace_file(files[0])
         path = self.trace_file
+        assert path is not None  # one of files
         im.same_line()
         im.text(Path(path).name)
         im.set_item_tooltip(tr("The file selected in the table above: {path}").format(path=path))
@@ -937,7 +938,7 @@ class CorrelatorStepApp(ImApp):
             self.tool_available is None or self.tool_available(FILTER_CALCULATOR)
         )
         im.begin_disabled(not can_open)
-        if im.button(tr("Filter Calc...")) and can_open:
+        if im.button(tr("Filter Calc...")) and can_open and self.open_tool is not None:
             self.open_tool(FILTER_CALCULATOR)
         im.end_disabled()
         im.set_item_tooltip(

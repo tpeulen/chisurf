@@ -205,7 +205,7 @@ class SaturationApp(TourTarget, ImApp):
         im.set_item_tooltip(
             tr("A saved scheme from the Datasets workspace (drop its .json on the ChiSurf window).")
         )
-        rects = {}
+        rects: dict = {}
         self.input.draw(rects, on_used=self.tour.notify_used)
         self.item_rects.update(rects)
         if "workspace_input_rows" in rects:
