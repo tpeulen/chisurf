@@ -31,6 +31,7 @@ if _NDX_MODULE.is_dir() and str(_NDX_MODULE) not in sys.path:
     sys.path.insert(0, str(_NDX_MODULE))
 
 pytest.importorskip("ndxplorer.core.data_source", reason="ndxplorer submodule not available")
+import ndxplorer  # noqa: E402
 
 from ndxplorer.core.data_source import DataSource, _load_equations_file  # noqa: E402
 
@@ -40,7 +41,8 @@ from chisurf.plugins.ndxplorer.calibration_bridge import (  # noqa: E402
     push_unmixed_columns_to_ndx,
 )
 
-_SETTINGS = _NDX_MODULE / "ndxplorer" / "settings"
+#: of the ndxplorer that is imported, which need not be the submodule's
+_SETTINGS = pathlib.Path(ndxplorer.__file__).parent / "settings"
 
 
 def _real_equations_and_constants():

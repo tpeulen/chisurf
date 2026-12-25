@@ -80,6 +80,11 @@
 
 ### Fixed
 
+- ndX calibration from ChiSurf: when the window cannot compute its columns or update its plots with
+  the new constants, or a stored calibration cannot be read, the log, the status line and the
+  calibration report say so; it was silent. The population finder is HDBSCAN by default, as in ndX.
+  (`plugins/ndxplorer/calibration_bridge.py`)
+
 - The buttons, messages and tooltips of the laser window, the laser cards, the live-acquisition
   calibration table, the drop dialog and the table viewer that were English in every language are
   translated (German, French), and every control has a tooltip. Labels the laser window draws
