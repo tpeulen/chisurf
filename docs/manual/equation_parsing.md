@@ -18,11 +18,10 @@ sample decay. In the **Equation** box, **Model** picks one of the predefined
 equations (here *2-Lifetimes*); they ship with ChiSurf in
 `chisurf/core/models/tcspc/parse/tcspc_model.yaml`, each with its initial
 values and a description, shown under the equation. **f(x)** holds the equation
-in Python syntax, with `x` the time: it is checked as it is typed (✓), committed
-when you leave the field, and drawn as a formula under it. Every free name
-becomes a parameter in the **Equation parameters** table (here `a1`, `tau1`,
-`a2`, `tau2`, fitted). The Convolution, Generic and Corrections boxes are the
-same as for the lifetime models ({doc}`nuisances`).
+in Python syntax, with `x` the time; it takes effect when you leave the field.
+Every free name becomes a parameter in the **Equation parameters** table (here
+`a1`, `tau1`, `a2`, `tau2`, fitted). The Convolution, Generic and Corrections
+boxes work as for the lifetime models ({doc}`nuisances`).
 ```
 
 1. Create a fit with *Parse-Model*.
