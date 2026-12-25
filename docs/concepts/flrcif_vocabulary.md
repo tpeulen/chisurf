@@ -24,14 +24,22 @@ Computed per-event observables of an analysis -- the feature vocabulary behind b
 
 | Item | Type | Description |
 |---|---|---|
+| `_flr_analysis_feature.alex_2cde` | float | ALEX-2CDE of the burst: kernel-density estimator of the anti-correlation of the donor- and acceptor-excitation photon streams (Tomov et al. 2012); large values flag acceptor photophysics. |
 | `_flr_analysis_feature.analysis_block` | text | Data set of a graph fit: the measured lifetimes of one dye in the listed solvents, e.g. 'Atto655 in D2O and H2O'. |
 | `_flr_analysis_feature.analysis_graph` | code | Name of the declared graph a quantity was fitted in: one joint solve of several data sets that share titration slopes (a quenching analysis' stage declaration). |
 | `_flr_analysis_feature.area` | int | Region area, pixels. |
+| `_flr_analysis_feature.ava_anisotropy_sd` | float | Anisotropy variance analysis (AVA): standard deviation of the slice anisotropy r = (n_par - G n_perp) / ((1 - 3 l2) n_par + (2 - 3 l1) G n_perp) of one detector (donor, FRET-sensitised acceptor or directly excited acceptor) over the burst's slices. The detector is part of the column name. NaN where the burst has fewer than two slices. |
+| `_flr_analysis_feature.ava_class` | int | Burst classifier from Anisotropy Variance Analysis of one detector: 1 = static burst (slice anisotropy SD within the burst's static bound, the quantile of binomial simulations with its own slice photon numbers and polarisation ratio), 0 = dynamic burst (SD above the bound), -1 = untested burst (fewer than two slices). |
 | `_flr_analysis_feature.bimolecular_quenching_constant` | float | Bimolecular (collisional) quenching constant kq = K_SV / tau0 of a dye-quencher pair, in 1e9/(M s) = 1/(M ns). Negative values are recorded as measured; they are not quenching. |
 | `_flr_analysis_feature.bimolecular_quenching_constant_sd` | float | Standard deviation of the bimolecular quenching constant kq, 1e9/(M s). |
+| `_flr_analysis_feature.bva_class` | int | Burst classifier from Burst Variance Analysis: 1 = static burst (slice proximity-ratio SD within the burst's static bound, the quantile of binomial simulations with its own slice photon numbers and proximity ratio), 0 = dynamic burst (SD above the bound), -1 = untested burst (fewer than two slices). |
+| `_flr_analysis_feature.bva_proximity_ratio_mean` | float | Burst variance analysis (BVA): mean of the slice proximity ratio n_A/(n_A+n_D) over the burst's slices (photon slices or time windows of donor-excitation photons); the x axis of the BVA plot. NaN where the burst has fewer than two slices. |
+| `_flr_analysis_feature.bva_proximity_ratio_sd` | float | Burst variance analysis (BVA): standard deviation of the slice proximity ratio over the burst's slices, compared with the shot-noise scatter of a static molecule. NaN where the burst has fewer than two slices. |
 | `_flr_analysis_feature.centroid_col` | float | Column coordinate of a region's centroid, pixels. |
 | `_flr_analysis_feature.centroid_row` | float | Row coordinate of a region's centroid, pixels. |
 | `_flr_analysis_feature.circularity` | float | 4*pi*area/perimeter^2 of a region; 1 for a disc. |
+| `_flr_analysis_feature.cleanup_keep` | int | 1 when the burst passes every cut of the burst cleanup (Tukey upper fences of photophysics and multi-molecule quantities measured inside the stoichiometry selection, and the SVA p-value threshold), 0 when a cut removes it. |
+| `_flr_analysis_feature.cleanup_selected` | int | 1 when the burst lies inside the stoichiometry window the burst-cleanup fences were measured on, 0 otherwise. |
 | `_flr_analysis_feature.confidence_sigma` | float | Significance of the event's photon excess over the locally measured background, in standard deviations (0 when the engine does not provide it). |
 | `_flr_analysis_feature.count_rate_khz` | float | Selected photons per duration, kilohertz (-1.0 for an empty selection). |
 | `_flr_analysis_feature.dark_fraction` | float | Fraction of a dye ensemble that is dark: quenched below the shortest measurable lifetime, or statically quenched, so it does not contribute to the measured lifetime. |
@@ -42,8 +50,10 @@ Computed per-event observables of an analysis -- the feature vocabulary behind b
 | `_flr_analysis_feature.duration_ms` | float | Time between the event's first and last selected photon, milliseconds (-1.0 for an empty selection). |
 | `_flr_analysis_feature.eccentricity` | float | Eccentricity of the ellipse with the region's second moments; 0 for a disc. |
 | `_flr_analysis_feature.estimate_note` | text | Note on a parameter estimate: not determined (the interval spans most of the range), at the edge of its range, other regions possible (another near-optimal search lies outside the interval), fixed, or derived from the residuals. |
+| `_flr_analysis_feature.excitation_macro_time_offset_ms` | float | \|T_GX - T_RR\| in milliseconds: the photon-weighted mean macro time of the donor-excitation photons (both detectors) minus the mean macro time of the acceptor-excitation photons of the burst. Large values flag acceptor bleaching or blinking (Kudryavtsev et al. 2012). NaN where a stream is empty. |
 | `_flr_analysis_feature.file_name` | line | Name of the measurement file the event's photons belong to. |
 | `_flr_analysis_feature.first_photon` | int | Index of the event's first photon in the measurement's photon stream (per detector: first photon of that detector within the event; -1 when the detector saw none). |
+| `_flr_analysis_feature.fret_2cde` | float | FRET-2CDE of the burst: kernel-density estimator of the donor/acceptor anti-correlation under donor excitation (Tomov et al. 2012); about 10 for a static molecule, larger under FRET dynamics. |
 | `_flr_analysis_feature.id` | int |  |
 | `_flr_analysis_feature.inlier_flag` | boolean | True when the measurement entered the joint fit, i.e. it was not flagged as an outlier by the robust search. |
 | `_flr_analysis_feature.intensity_max` | float | Maximum intensity of the region in the underlying intensity image, counts. |
@@ -87,6 +97,17 @@ Computed per-event observables of an analysis -- the feature vocabulary behind b
 | `_flr_analysis_feature.stern_volmer_constant` | float | Stern-Volmer constant K_SV of a dye-quencher pair, 1/M: the slope of tau0/tau - 1 (or F0/F - 1) against the quencher concentration. |
 | `_flr_analysis_feature.stern_volmer_constant_sd` | float | Standard deviation of the Stern-Volmer constant K_SV, 1/M (the regression error of one line, or the posterior standard deviation when several days are combined). |
 | `_flr_analysis_feature.stickiest_residue_group` | code | Residue group (aromatic, hydrophobic, basic, acidic, polar) with the smallest determined slow factor, i.e. the group a dye sticks to most. |
+| `_flr_analysis_feature.sva_chi2` | float | Stoichiometry variance analysis (SVA): binomial chi-square of the donor-excitation photon fraction n_G/N over the burst's fixed-time windows (whole alternation periods under microsecond ALEX), chi2 = sum (n_G,i - N_i p)^2 / (N_i p (1 - p)) with p = sum n_G / sum N. NaN where the burst was not tested. |
+| `_flr_analysis_feature.sva_class` | int | Burst classifier from Stoichiometry Variance Analysis: 1 = static burst (within bound), 0 = dynamic / flagged burst (window-S SD exceeds bound), -1 = untested burst (insufficient photons or windows). |
+| `_flr_analysis_feature.sva_dof` | int | Degrees of freedom of the SVA chi-square: the number of tested windows minus one (0 for a burst SVA could not test). |
+| `_flr_analysis_feature.sva_p_value` | float | p-value of the SVA chi-square against the quasi-binomial null: chi2 divided by the dispersion phi0 the selected population shares (median reduced chi-square relative to the binomial). Small values mean the stoichiometry changes inside the burst (two molecules, acceptor bleaching or slow blinking). NaN where untested. |
+| `_flr_analysis_feature.sva_p_value_binomial` | float | p-value of the SVA chi-square against the plain binomial, without the dispersion correction. Over-flags on real data (focus mismatch, background); recorded for comparison. NaN where untested. |
+| `_flr_analysis_feature.sva_static` | int | 1 when the burst's window-stoichiometry standard deviation lies inside its SVA static bound (or the burst could not be tested), 0 when the stoichiometry changed within the burst. |
+| `_flr_analysis_feature.sva_static_bound` | float | Stoichiometry variance analysis: the burst's static bound, the 99 % quantile of the window-stoichiometry standard deviation of binomial simulations of a static molecule with the burst's own window photon numbers and stoichiometry, scaled by the square root of the population's dispersion phi0. NaN where untested. |
+| `_flr_analysis_feature.sva_stoichiometry` | float | Raw (uncorrected) stoichiometry of the burst's tested SVA windows, sum n_G / sum N, with n_G the donor-excitation photons of both detectors and N adding the acceptor-excitation photons. |
+| `_flr_analysis_feature.sva_stoichiometry_sd` | float | Standard deviation of the window stoichiometry n_G/N over the burst's tested SVA windows; compared with the shot-noise expectation sqrt(S(1-S)/<N>) in the SVA plot. |
+| `_flr_analysis_feature.sva_window_count` | int | Number of SVA windows of the burst with at least the minimum photon number. |
+| `_flr_analysis_feature.sva_window_photons` | float | Mean photon number N of the burst's tested SVA windows. |
 | `_flr_analysis_feature.titration_day_count` | int | Number of independent titration days (separate samples and stock solutions) that contribute to a quenching constant. |
 | `_flr_analysis_feature.water_access` | float | Water access of a labelled site: (1/tau(H2O) - 1/tau(D2O)) divided by the free dye's water quenching rate. 1 means as exposed to water as the free dye, 0 fully shielded. |
 | `_flr_analysis_feature.water_access_model` | float | Water access of a labelled site from a model: (1/tau_H2O - 1/tau_D2O) of the predicted lifetimes divided by the free dye's water quenching rate; 1 means as accessible as the free dye. |
@@ -255,7 +276,7 @@ Fit/model parameters, by registry key. This category holds the parameters a fitt
 | `_flr_fit_parameter.n_rh` | float | Fit parameter n_rh. |
 | `_flr_fit_parameter.n_td` | float | Fit parameter n_td. |
 | `_flr_fit_parameter.offset` | float | Fit parameter offset. |
-| `_flr_fit_parameter.p2s_twoIstar` | int | fit23-family MLE setting: whether 2I* was computed on the parallel+2*perpendicular sum (1) or per channel (0); echoed per row in BIFL-style exports. |
+| `_flr_fit_parameter.p2s_twoIstar` | int | fit23-family MLE setting: whether 2I* was computed on the VV+2*VH sum (1) or per channel (0); echoed per row in BIFL-style exports. |
 | `_flr_fit_parameter.pinhole` | float | Confocal pinhole diameter, back-projected into the image plane (micrometres). |
 | `_flr_fit_parameter.pureA` | float | Model parameter pureA used in TCSPC decay models. Refer to the specific model documentation for the detailed physical meaning. |
 | `_flr_fit_parameter.pureB` | float | Model parameter pureB used in TCSPC decay models. Refer to the specific model documentation for the detailed physical meaning. |
@@ -265,7 +286,7 @@ Fit/model parameters, by registry key. This category holds the parameters a fitt
 | `_flr_fit_parameter.quench_decay_length` | float | Decay length of a distance-continuous dye-quencher rate kernel beyond the contact distance: a quencher u angstroms beyond contact quenches at kQ exp(-u / decay_length), angstroms. |
 | `_flr_fit_parameter.quench_scale` | float | Common scale factor on a dye's contact quenching rates kQ of all quenching residue types (dimensionless). |
 | `_flr_fit_parameter.r0` | float | Frster radius R0 of the donor-acceptor pair. |
-| `_flr_fit_parameter.r_experimental` | float | Uncorrected experimental steady-state anisotropy from the raw parallel/perpendicular counts (rE of the BIFL export). |
+| `_flr_fit_parameter.r_experimental` | float | Uncorrected experimental steady-state anisotropy from the raw VV/VH counts (rE of the BIFL export). |
 | `_flr_fit_parameter.r_scatter` | float | Scatter-corrected steady-state anisotropy derived from a polarised MLE (rS of the BIFL export). |
 | `_flr_fit_parameter.r_ss_i` | float | Intensity-domain steady-state anisotropy. For dual-channel data, ChiSurf background-corrects VV and VH (per-channel metadata when available), compensates objective mixing via l1/l2, and evaluates rS,I from channel sums using the ChiSurf convention r = (VV - VH) / (g*VV + 2*VH). For single-channel fallback, VM is reconstructed from the active anisotropy model before summation. |
 | `_flr_fit_parameter.r_ss_l` | float | Lifetime-domain steady-state anisotropy derived from the model lifetime spectrum and rotational spectrum. This value is model-predicted (spectrum/integral domain) and does not depend on direct VV/VH channel integration. |
@@ -395,6 +416,7 @@ ChiSurf schema bindings for the FLR_POLY_PROBE_POSITION category.
 | `_flr_poly_probe_position.id` | int |  |
 | `_flr_poly_probe_position.modification_flag` | ucode |  |
 | `_flr_poly_probe_position.mutation_flag` | ucode |  |
+| `_flr_poly_probe_position.pdbx_PDB_ins_code` | code | PDB insertion code of the labelled residue (column 27 of an ATOM record; _atom_site.pdbx_PDB_ins_code), e.g. A for residue 52A, which sits between 52 and 53. Absent when the residue has none. With asym_id and seq_id in author numbering this names the residue exactly; without it 52, 52A and 52B are one key. An mmfdb extension: flrCIF has no insertion code because its seq_id is a label_seq_id. |
 | `_flr_poly_probe_position.seq_id` |  |  |
 
 ## `_flr_probe_descriptor`
@@ -499,14 +521,14 @@ Dataset artifact representing a raw measurement or processed result. Ownership a
 | `_mmfdb_artifact.created_by_user_id` | code | User who created/registered this artifact. NULL for builtin/shared artifacts. Used for dataset-browser scoping (own vs public). |
 | `_mmfdb_artifact.data_blob` | text |  |
 | `_mmfdb_artifact.data_format` | code |  |
-| `_mmfdb_artifact.data_json` | code |  |
+| `_mmfdb_artifact.data_json` | text |  |
 | `_mmfdb_artifact.experiment_id` | code |  |
 | `_mmfdb_artifact.file_path` | line | Path to the artifact when it is held by reference rather than copied into the object store. A container object names its member here, in the "<container>\|<member>" form the reader understands. |
 | `_mmfdb_artifact.folder_path` | code |  |
 | `_mmfdb_artifact.is_public` | int | GUI visibility flag. 1 = visible to all users; 0 = visible only to the owning user (created_by_user_id) or admins. |
 | `_mmfdb_artifact.is_sidecar` | int | Whether this artifact is a file that only exists BESIDE another one and cannot be read alone. A Becker & Hickl `.spc` keeps half its header in a `.set` next to it: hand a reader the `.spc` on its own and it decodes with the wrong resolution and no error. The `.set` is therefore not a second measurement and not a derived result -- the two categories a container otherwise has -- and listing it as either misleads. It is a part of its primary, and the primary is named by _mmfdb_edge.source_node_id on the sidecar. A reader extracting the measurement must extract the sidecars with it; a reader enumerating what a container holds should not count them as measurements. 1 for a sidecar, 0 or absent otherwise. |
 | `_mmfdb_artifact.license` | line | An SPDX license identifier, WHERE ONE EXISTS -- "GPL-3.0-only", "MIT". Deliberately not mandatory and deliberately not the only way to state terms. A great deal of scientific data is released under conditions that have no SPDX identifier at all -- "free for academic use" is the common one -- and coining a LicenseRef for it would state something the upstream did not. Use _mmfdb_artifact.terms for those, and expect to see one or the other rather than both. A writer that has neither should say so out of band rather than guess: an artifact whose terms are unknown is a different thing from one that is unrestricted, and the difference matters to whoever redistributes it. |
-| `_mmfdb_artifact.metadata_json` | code |  |
+| `_mmfdb_artifact.metadata_json` | text |  |
 | `_mmfdb_artifact.mime_type` | line | RFC 6838 media type of the payload. |
 | `_mmfdb_artifact.object_uuid` | code |  |
 | `_mmfdb_artifact.redistributed_via` | text | The intermediary the data reached this package through, when it did not come straight from its author. This exists because the licences differ along that chain and recording only the immediate source loses it. The worked case: the Dunbrack 2010 backbone-dependent rotamer library reaches this stack through FASPR, which is MIT, while the library itself is not -- an artifact naming only FASPR would understate its obligations, and one naming only Dunbrack would lose where the bytes were actually obtained. |
@@ -606,6 +628,38 @@ A data file embedded in the deposit, base64-encoded, so the CIF is a single self
 | `_mmfdb_bundle_file.sha256` | line |  |
 | `_mmfdb_bundle_file.size_bytes` | int |  |
 
+## `_mmfdb_burst`
+
+One row per burst of a single-molecule burst analysis of one measurement: photon range, counts per channel, burst-wise fit results and derived quantities. The analysis settings are given by the provenance operation that produced the table (_mmfdb_provenance_operation).
+
+| Item | Type | Description |
+|---|---|---|
+| `_mmfdb_burst.duration_ms` | float | Duration of the burst (macro time of the last minus the first photon), in milliseconds. |
+| `_mmfdb_burst.file` | line | Name of the instrument file (split TTTR file) that holds the first photon of the burst. |
+| `_mmfdb_burst.first_photon` | int | Index of the first photon of the burst in its instrument file (_mmfdb_burst.file), counted from 0; see _mmfdb_burst_column.first_photon. |
+| `_mmfdb_burst.fret_efficiency` | float | FRET efficiency of the burst from the background-, crosstalk-, direct-excitation- and detection-corrected green and red photon counts; see _mmfdb_derived_column.fret_efficiency. |
+| `_mmfdb_burst.gamma_green` | float | Scatter/background fraction of the burst-wise fit of the green decay. |
+| `_mmfdb_burst.id` | int | Identifier of the burst, unique within the data block (1, 2, ... in order of the first photon). |
+| `_mmfdb_burst.last_file` | line | Name of the instrument file holding the last photon when a burst spans split TTTR files. If omitted, the last photon is in _mmfdb_burst.file. |
+| `_mmfdb_burst.last_photon` | int | Index of the last photon (inclusive) in _mmfdb_burst.last_file, or in _mmfdb_burst.file when last_file is omitted; see _mmfdb_burst_column.last_photon. |
+| `_mmfdb_burst.mean_macro_time_ms` | float | Midpoint of the macro times of the first and the last photon of the burst, in milliseconds from the start of its instrument file. |
+| `_mmfdb_burst.mle_fitted_green` | int | 1 when the burst-wise fit of the green decay returned a finite positive lifetime, else 0. |
+| `_mmfdb_burst.n_photons` | int | Number of photons in the burst, all detection channels. |
+| `_mmfdb_burst.n_photons_ch0` | int | Number of photons of the burst on routing channel 0 of the instrument file. |
+| `_mmfdb_burst.n_photons_ch1` | int | Number of photons of the burst on routing channel 1 of the instrument file. |
+| `_mmfdb_burst.n_photons_ch2` | int | Number of photons of the burst on routing channel 2 of the instrument file. |
+| `_mmfdb_burst.n_photons_ch3` | int | Number of photons of the burst on routing channel 3 of the instrument file. |
+| `_mmfdb_burst.n_photons_ch4` | int | Number of photons of the burst on routing channel 4 of the instrument file. |
+| `_mmfdb_burst.n_photons_ch5` | int | Number of photons of the burst on routing channel 5 of the instrument file. |
+| `_mmfdb_burst.n_photons_ch6` | int | Number of photons of the burst on routing channel 6 of the instrument file. |
+| `_mmfdb_burst.n_photons_ch7` | int | Number of photons of the burst on routing channel 7 of the instrument file. |
+| `_mmfdb_burst.n_photons_green` | int | Number of photons of the burst in the green (donor-emission) channels. |
+| `_mmfdb_burst.n_photons_red` | int | Number of photons of the burst in the red (acceptor-emission) channels. |
+| `_mmfdb_burst.r_experimental_green` | float | Experimental (uncorrected) steady-state anisotropy of the green photons of the burst. |
+| `_mmfdb_burst.r_scatter_green` | float | Scatter-corrected steady-state anisotropy of the green photons of the burst. |
+| `_mmfdb_burst.rho_green` | float | Rotational correlation time of the donor from the scatter-corrected anisotropy (Perrin equation). |
+| `_mmfdb_burst.tau_green` | float | Donor lifetime tau_D(A) from the burst-wise maximum-likelihood fit of the green decay; see _mmfdb_burst_column.tau_green. |
+
 ## `_mmfdb_burst_column`
 
 Data items describing a column in a burst-analysis artifact (.bur, .bg4, .br4, .bv4, .2c4, .td4). These are the input columns the ndx equation engine reads.
@@ -672,9 +726,12 @@ What one column of a serialised table is. A column carries a name and a dtype, w
 
 | Item | Type | Description |
 |---|---|---|
+| `_mmfdb_column.artifact_id` | code | The artifact containing this column, when the same data block describes more than one artifact. The value refers to an _mmfdb_artifact row. |
 | `_mmfdb_column.description` | text | Prose about the column, for a reader who has only the file. ############# ## CATEGORY: mmfdb_units ############# |
+| `_mmfdb_column.detector_channel_id` | int | The recorded detector-channel definition used to calculate this column, when it describes one detector channel. The referenced definition carries its routing channels, micro-time ranges and polarization corrections. |
 | `_mmfdb_column.item` | line | The mmCIF item this column corresponds to, when there is one, so a table can be projected onto the dictionary rather than matched by name. |
 | `_mmfdb_column.name` | line | The column's name, and the key it is looked up by. |
+| `_mmfdb_column.pie_window_id` | int | The recorded pulsed-excitation window used to calculate this column, when it describes one window. The referenced definition carries its bounds and micro-time resolution. |
 | `_mmfdb_column.units` | code | The physical unit of the column's values. Spellings follow mmCIF's ITEM_UNITS_LIST wherever it has the unit, so "seconds", "nanoseconds", "hertz" and "counts" are the community's words -- 15 of the 28 here are already its own. Its 78 codes have an odd gap: it carries nanoseconds and femtoseconds but neither milliseconds nor picoseconds, and no concentration, rate multiple or count-of-photons. Those 13 are added here rather than invented at each call site. "dimensionless" is for a ratio that genuinely has no unit -- an efficiency, an anisotropy -- and is not the same as saying nothing, which means the unit is unknown. |
 
 ## `_mmfdb_constant`
@@ -721,6 +778,40 @@ What a serialised container is, written into the container itself. A photon cont
 | `_mmfdb_container.profile` | line | Name of the profile the file conforms to, e.g. ``PTO.MFDB``. |
 | `_mmfdb_container.profile_read_version` | int | Minimum profile version required to read the file correctly. A reader implementing less than this must refuse it rather than misread it. |
 | `_mmfdb_container.profile_version` | code | Version of the profile that wrote the file. A reader accepts a higher one and skips what it does not know. |
+
+## `_mmfdb_correlation`
+
+One correlation curve (FCS, fFCS species, full FCS) of a measurement: what was correlated and how. Its values are the rows of mmfdb_correlation_point with this id. The settings of the computation are given by the provenance operation that produced it (_mmfdb_provenance_operation).
+
+| Item | Type | Description |
+|---|---|---|
+| `_mmfdb_correlation.averaging` | code | mean (unweighted mean of the segment curves) or photon_weighted. |
+| `_mmfdb_correlation.channels_a` | line | Routing channels of the first correlation channel, comma separated. |
+| `_mmfdb_correlation.channels_b` | line | Routing channels of the second correlation channel, comma separated. |
+| `_mmfdb_correlation.id` | int | Identifier of the curve, unique within the data block. |
+| `_mmfdb_correlation.kind` | code | auto (one channel set with itself), cross (two channel sets), species_auto or species_cross (filtered FCS: photons weighted with species filters). |
+| `_mmfdb_correlation.method` | code | Correlator algorithm (e.g. wahl: multi-tau with time coarsening; felekyan). |
+| `_mmfdb_correlation.n_bins` | int | Lags per cascade of the multi-tau correlator. |
+| `_mmfdb_correlation.n_casc` | int | Number of cascades of the multi-tau correlator. |
+| `_mmfdb_correlation.n_segments` | int | Number of segments averaged. |
+| `_mmfdb_correlation.name` | line | Name of the curve, e.g. 'SCCF(LF,HF)' or 'red parallel x red perpendicular'. |
+| `_mmfdb_correlation.segmentation` | code | file (each instrument file correlated on its own, curves averaged), stacked (all files as one photon stream) or time_window (fixed-duration blocks). |
+| `_mmfdb_correlation.species_a` | line | Filter species weighting the first channel (filtered FCS). |
+| `_mmfdb_correlation.species_b` | line | Filter species weighting the second channel (filtered FCS). |
+
+## `_mmfdb_correlation_point`
+
+One lag of a correlation curve: the normalized correlation G(tau) of one segment (segment 0: the average over the segments, with its standard error).
+
+| Item | Type | Description |
+|---|---|---|
+| `_mmfdb_correlation_point.correlation_id` | int | The curve (_mmfdb_correlation.id). |
+| `_mmfdb_correlation_point.g` | float | Normalized correlation G(tau) (1 for uncorrelated photons). |
+| `_mmfdb_correlation_point.g_sem` | float | Standard error of G(tau) over the segments (average rows only). |
+| `_mmfdb_correlation_point.id` | int | Identifier of the row, unique within the data block. |
+| `_mmfdb_correlation_point.lag` | float | Lag time tau. |
+| `_mmfdb_correlation_point.segment` | int | 0 for the average over the segments; k >= 1 for segment k (see segment_name). |
+| `_mmfdb_correlation_point.segment_name` | line | Instrument file (or block) of the segment; '.' for the average. |
 
 ## `_mmfdb_derived_column`
 
@@ -890,6 +981,7 @@ A per-position score of how suitable a site is for attaching a fluorescent label
 | `_mmfdb_label_score.comp_id` | ucode | Residue type at that position, carried so a table of scores is readable without the structure beside it. |
 | `_mmfdb_label_score.definition` | ucode | WHOSE definition of the score_type this value follows -- the program or published method that defines the number, not a code for it. Two programs may both report a "tryptophan proximity score" and not mean the same number: one may count tryptophans inside a radius and another weight them by distance, and the two are not comparable even though the score_type is. Recording the definition is what lets a reader pool the values that may be pooled and separate the ones that may not, without parsing settings whose keys differ per implementation. Read it with score_type, which already says what is being scored: the pair (`tryptophan_proximity`, `labelizer`) is "tryptophan proximity, as Labelizer defines it". The value here therefore names only the *source*, and does not repeat the quantity. A name here is a name, not an abbreviation. An implementation's internal tag for a score -- Labelizer calls its tryptophan-proximity parameter `tp` and its charge environment `ce` -- is private to that program and means nothing to a reader of this dictionary. If one program grows two incompatible definitions of the same score_type, add a second value that says so in words. Absent means the definition was not recorded -- never "the usual one". |
 | `_mmfdb_label_score.label_score_id` | code |  |
+| `_mmfdb_label_score.pdbx_PDB_ins_code` | code | PDB insertion code of the scored residue (_atom_site.pdbx_PDB_ins_code), e.g. A for residue 52A between 52 and 53. Absent when the residue has none. With asym_id and seq_id this names the residue exactly: without it 52, 52A and 52B share one key, and only one of them is kept. |
 | `_mmfdb_label_score.score_type` | ucode | WHAT is being scored. Deliberately coarse, because it is the join key: every tryptophan-proximity score is `tryptophan_proximity` whoever computed it and however, so they can be compared, pooled or plotted against each other without knowing the implementation. Which implementation produced a particular value is _mmfdb_label_score.definition, and the two answer different questions -- the same split as _mmfdb_operation.operation_type and .algorithm. |
 | `_mmfdb_label_score.seq_id` | int | Sequence position scored. With asym_id this locates the residue, and is what joins a score to _flr_poly_probe_position -- so "which sites did we score, and which did we label" is one query rather than two files. |
 | `_mmfdb_label_score.status` | ucode | Why a position has no value, when it has none. This exists so that "excluded on purpose" and "could not be computed" are different facts, which is exactly what an in-band sentinel destroys. |
@@ -1285,8 +1377,8 @@ Append-only calibration snapshot for a detector channel within a reading/process
 | `_mmfdb_setup_calibration.g_factor_calibration_id` | text | The MMFDB calibration artifact identifier for this G-factor. |
 | `_mmfdb_setup_calibration.g_factor_channels` | text | JSON array of channel indices used for G-factor calculation. |
 | `_mmfdb_setup_calibration.id` | int |  |
-| `_mmfdb_setup_calibration.l1` | float | Leakage parameter l1 (donor leakage into acceptor channel). |
-| `_mmfdb_setup_calibration.l2` | float | Leakage parameter l2 (acceptor leakage into donor channel). |
+| `_mmfdb_setup_calibration.l1` | float | Polarisation mixing l1 of the objective: the fraction of the VH-polarised emission detected on the VV detector of a detection colour (G\|G, R\|R ...). |
+| `_mmfdb_setup_calibration.l2` | float | Polarisation mixing l2 of the objective: the fraction of the VV-polarised emission detected on the VH detector of a detection colour (G\|G, R\|R ...). |
 | `_mmfdb_setup_calibration.method` | line | Method used to determine the calibration values (e.g. manual, migrated, jordi_g_factor). |
 | `_mmfdb_setup_calibration.setup_id` | code |  |
 
@@ -1301,8 +1393,8 @@ Detector channel definition within a reading/processing setup. Each row defines 
 | `_mmfdb_setup_detector_channel.g_factor_calibration_id` | text | The MMFDB calibration artifact identifier for this G-factor. |
 | `_mmfdb_setup_detector_channel.g_factor_channels` | text | JSON array of channel indices used for G-factor calculation. |
 | `_mmfdb_setup_detector_channel.id` | int |  |
-| `_mmfdb_setup_detector_channel.l1` | float | Leakage parameter l1 (donor leakage into acceptor channel). |
-| `_mmfdb_setup_detector_channel.l2` | float | Leakage parameter l2 (acceptor leakage into donor channel). |
+| `_mmfdb_setup_detector_channel.l1` | float | Polarisation mixing l1 of the objective: the fraction of the VH-polarised emission detected on the VV detector of a detection colour (G\|G, R\|R ...). |
+| `_mmfdb_setup_detector_channel.l2` | float | Polarisation mixing l2 of the objective: the fraction of the VV-polarised emission detected on the VH detector of a detection colour (G\|G, R\|R ...). |
 | `_mmfdb_setup_detector_channel.micro_time_ranges` | text | JSON array of [start, end] micro-time window pairs. |
 | `_mmfdb_setup_detector_channel.name` | line |  |
 | `_mmfdb_setup_detector_channel.setup_id` | code |  |

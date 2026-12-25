@@ -122,7 +122,8 @@ once it is complete; **Back** and **Next** (bottom right) walk them, **Guide** s
    The example's raw (faint) and corrected (solid) VV and VH IRFs with the background region 240–640.
    ```
 
-3. **Corrections.** *g-factor* scales the anisotropy as a whole; *l1* and *l2* correct the polarisation
+3. **Corrections.** *g-factor* corrects the different sensitivity of the two channels: a value 10 % too large lowers every
+   anisotropy by about 0.035, which looks like a wrong residual anisotropy; *l1* and *l2* correct the polarisation
    mixing of a high-aperture objective (zero on a low-NA setup).
 4. **Components.** The lifetime spectrum (amplitude, lifetime) and the rotation spectrum (amplitude,
    correlation time) are shared by the VV and VH fits. Double-click a cell to edit it, select a row and

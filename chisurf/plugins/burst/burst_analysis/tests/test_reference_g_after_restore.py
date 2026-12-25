@@ -12,7 +12,7 @@ from chisurf.plugins.burst.burst_analysis.gui.data_selection_app import BurstDat
 
 
 def _app(setup_g: dict, applied: dict, computed: dict):
-    written = {}
+    written: dict = {}
     calibration = {"colours": {"G": {"g_factor": {d: {"g": g} for d, g in computed.items()}}}}
     app = SimpleNamespace(
         source=SimpleNamespace(applied_g=dict(applied), calibration=calibration),

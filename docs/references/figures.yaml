@@ -796,21 +796,14 @@ manual/_images/image_rId101.png:
   kind: legacy screenshot
   origin: docs/_old_manual/manual.docx
   pages:
-  - docs/manual/speciesfiltered_fcs_to_recover_dynamics.md
-  recipe: Extracted from the historical Word manual by build_tools/docs/convert_manual.py. It shows an
-    older interface and should be replaced by a fresh screenshot of the current one.
-manual/_images/image_rId103.png:
-  kind: legacy screenshot
-  origin: docs/_old_manual/manual.docx
-  pages:
-  - docs/manual/speciesfiltered_fcs_to_recover_dynamics.md
+  - docs/manual/fcs_fret_dynamics.md
   recipe: Extracted from the historical Word manual by build_tools/docs/convert_manual.py. It shows an
     older interface and should be replaced by a fresh screenshot of the current one.
 manual/_images/image_rId104.png:
   kind: legacy screenshot
   origin: docs/_old_manual/manual.docx
   pages:
-  - docs/manual/determination_of_gfactor_and_depolarization_factors_using_chisurf.md
+  - docs/manual/anisotropy_g_factor.md
   recipe: Extracted from the historical Word manual by build_tools/docs/convert_manual.py. It shows an
     older interface and should be replaced by a fresh screenshot of the current one.
 manual/_images/image_rId12.png:
@@ -820,205 +813,45 @@ manual/_images/image_rId12.png:
   - docs/manual/overview.md
   recipe: Extracted from the historical Word manual by build_tools/docs/convert_manual.py. It shows an
     older interface and should be replaced by a fresh screenshot of the current one.
-manual/_images/image_rId127.png:
-  kind: screenshot
-  origin: docs/guides/screenshots/handmade_replacements.py::manual_anisotropy_rid
-  pages:
-  - docs/manual/loading_the_alexa488_data_into_the_anisotropy_plugin.md
-  recipe: python docs/guides/screenshots/handmade_replacements.py manual_anisotropy_rid (emtk shell, two Jordi recordings through the anisotropy wizard, joint Global fit; scratch settings).
-manual/_images/image_rId133.png:
-  kind: screenshot
-  origin: docs/guides/screenshots/handmade_replacements.py::manual_anisotropy_rid
-  pages:
-  - docs/manual/step_2_joint_analysis_to_determine_gfactor_ls_and_lp.md
-  recipe: python docs/guides/screenshots/handmade_replacements.py manual_anisotropy_rid (emtk shell, two Jordi recordings through the anisotropy wizard, joint Global fit; scratch settings).
-manual/_images/image_rId135.png:
-  kind: screenshot
-  origin: docs/guides/screenshots/handmade_replacements.py::manual_anisotropy_rid
-  pages:
-  - docs/manual/setting_up_the_joint_global_fit_of_a488__egfp.md
-  recipe: python docs/guides/screenshots/handmade_replacements.py manual_anisotropy_rid (emtk shell, two Jordi recordings through the anisotropy wizard, joint Global fit; scratch settings).
-manual/_images/image_rId136.png:
-  kind: screenshot
-  origin: docs/guides/screenshots/handmade_replacements.py::manual_anisotropy_rid
-  pages:
-  - docs/manual/setting_up_the_joint_global_fit_of_a488__egfp.md
-  recipe: python docs/guides/screenshots/handmade_replacements.py manual_anisotropy_rid (emtk shell, two Jordi recordings through the anisotropy wizard, joint Global fit; scratch settings).
-manual/_images/image_rId137.png:
-  kind: screenshot
-  origin: docs/guides/screenshots/handmade_replacements.py::manual_anisotropy_rid
-  pages:
-  - docs/manual/setting_up_the_joint_global_fit_of_a488__egfp.md
-  recipe: python docs/guides/screenshots/handmade_replacements.py manual_anisotropy_rid (emtk shell, two Jordi recordings through the anisotropy wizard, joint Global fit; scratch settings).
-manual/_images/image_rId138.png:
-  kind: screenshot
-  origin: docs/guides/screenshots/handmade_replacements.py::manual_anisotropy_rid
-  pages:
-  - docs/manual/setting_up_the_joint_global_fit_of_a488__egfp.md
-  recipe: python docs/guides/screenshots/handmade_replacements.py manual_anisotropy_rid (emtk shell, two Jordi recordings through the anisotropy wizard, joint Global fit; scratch settings).
 manual/_images/image_rId139.png:
   kind: screenshot
   origin: docs/guides/screenshots/handmade_replacements.py::manual_anisotropy_rid
   pages:
-  - docs/manual/setting_up_the_joint_global_fit_of_a488__egfp.md
+  - docs/manual/anisotropy_g_factor.md
   recipe: python docs/guides/screenshots/handmade_replacements.py manual_anisotropy_rid (emtk shell, two Jordi recordings through the anisotropy wizard, joint Global fit; scratch settings).
-manual/_images/image_rId140.png:
-  kind: screenshot
-  origin: docs/guides/screenshots/handmade_replacements.py::manual_anisotropy_rid
-  pages:
-  - docs/manual/setting_up_the_joint_global_fit_of_a488__egfp.md
-  recipe: python docs/guides/screenshots/handmade_replacements.py manual_anisotropy_rid (emtk shell, two Jordi recordings through the anisotropy wizard, joint Global fit; scratch settings).
-manual/_images/image_rId143.png:
-  kind: screenshot
-  origin: docs/guides/screenshots/handmade_replacements.py::manual_anisotropy_rid
-  pages:
-  - docs/manual/reusing_the_parameter_to_analyse_the_actual_samples.md
-  recipe: python docs/guides/screenshots/handmade_replacements.py manual_anisotropy_rid (emtk shell, two Jordi recordings through the anisotropy wizard, joint Global fit; scratch settings).
-manual/_images/image_rId72.png:
-  kind: legacy screenshot
-  origin: docs/_old_manual/manual.docx
-  pages:
-  - docs/manual/estimation_of_the_fluorophore_concentration.md
-  recipe: Extracted from the historical Word manual by build_tools/docs/convert_manual.py. It shows an
-    older interface and should be replaced by a fresh screenshot of the current one.
-manual/_images/image_rId73.png:
-  kind: legacy screenshot
-  origin: docs/_old_manual/manual.docx
-  pages:
-  - docs/manual/estimation_of_the_fluorophore_concentration.md
-  recipe: Extracted from the historical Word manual by build_tools/docs/convert_manual.py. It shows an
-    older interface and should be replaced by a fresh screenshot of the current one.
-manual/_images/image_rId74.png:
-  kind: legacy screenshot
-  origin: docs/_old_manual/manual.docx
-  pages:
-  - docs/manual/fit_of_fcs_curve.md
-  recipe: Extracted from the historical Word manual by build_tools/docs/convert_manual.py. It shows an
-    older interface and should be replaced by a fresh screenshot of the current one.
-manual/_images/image_rId75.png:
-  kind: legacy screenshot
-  origin: docs/_old_manual/manual.docx
-  pages:
-  - docs/manual/calculations.md
-  recipe: Extracted from the historical Word manual by build_tools/docs/convert_manual.py. It shows an
-    older interface and should be replaced by a fresh screenshot of the current one.
-manual/_images/image_rId76.png:
-  kind: legacy screenshot
-  origin: docs/_old_manual/manual.docx
-  pages:
-  - docs/manual/calculations.md
-  recipe: Extracted from the historical Word manual by build_tools/docs/convert_manual.py. It shows an
-    older interface and should be replaced by a fresh screenshot of the current one.
 manual/_images/image_rId77.png:
   kind: legacy screenshot
   origin: docs/_old_manual/manual.docx
   pages:
-  - docs/manual/correction_factors_for_spectral_crosstalk__direct_acceptor_excitation.md
-  recipe: Extracted from the historical Word manual by build_tools/docs/convert_manual.py. It shows an
-    older interface and should be replaced by a fresh screenshot of the current one.
-manual/_images/image_rId79.png:
-  kind: legacy screenshot
-  origin: docs/_old_manual/manual.docx
-  pages:
-  - docs/manual/determination_of_molecular_brightness.md
-  recipe: Extracted from the historical Word manual by build_tools/docs/convert_manual.py. It shows an
-    older interface and should be replaced by a fresh screenshot of the current one.
-manual/_images/image_rId80.png:
-  kind: legacy screenshot
-  origin: docs/_old_manual/manual.docx
-  pages:
-  - docs/manual/determination_of_molecular_brightness.md
-  recipe: Extracted from the historical Word manual by build_tools/docs/convert_manual.py. It shows an
-    older interface and should be replaced by a fresh screenshot of the current one.
-manual/_images/image_rId81.png:
-  kind: legacy screenshot
-  origin: docs/_old_manual/manual.docx
-  pages:
-  - docs/manual/global_fit_of_fcs_curves.md
-  recipe: Extracted from the historical Word manual by build_tools/docs/convert_manual.py. It shows an
-    older interface and should be replaced by a fresh screenshot of the current one.
-manual/_images/image_rId82.png:
-  kind: legacy screenshot
-  origin: docs/_old_manual/manual.docx
-  pages:
-  - docs/manual/calculations_2.md
-  recipe: Extracted from the historical Word manual by build_tools/docs/convert_manual.py. It shows an
-    older interface and should be replaced by a fresh screenshot of the current one.
-manual/_images/image_rId85.png:
-  kind: legacy screenshot
-  origin: docs/_old_manual/manual.docx
-  pages:
-  - docs/manual/fit_of_autocorrelation_curves.md
-  recipe: Extracted from the historical Word manual by build_tools/docs/convert_manual.py. It shows an
-    older interface and should be replaced by a fresh screenshot of the current one.
-manual/_images/image_rId86.png:
-  kind: legacy screenshot
-  origin: docs/_old_manual/manual.docx
-  pages:
-  - docs/manual/fit_of_autocorrelation_curves.md
+  - docs/manual/fcs_calibration.md
   recipe: Extracted from the historical Word manual by build_tools/docs/convert_manual.py. It shows an
     older interface and should be replaced by a fresh screenshot of the current one.
 manual/_images/image_rId87.png:
   kind: legacy screenshot
   origin: docs/_old_manual/manual.docx
   pages:
-  - docs/manual/crosstalkinduced_correlations.md
+  - docs/manual/fcs_live_cell.md
   recipe: Extracted from the historical Word manual by build_tools/docs/convert_manual.py. It shows an
     older interface and should be replaced by a fresh screenshot of the current one.
 manual/_images/image_rId89.png:
   kind: legacy screenshot
   origin: docs/_old_manual/manual.docx
   pages:
-  - docs/manual/crosstalkinduced_correlations.md
-  recipe: Extracted from the historical Word manual by build_tools/docs/convert_manual.py. It shows an
-    older interface and should be replaced by a fresh screenshot of the current one.
-manual/_images/image_rId91.png:
-  kind: legacy screenshot
-  origin: docs/_old_manual/manual.docx
-  pages:
-  - docs/manual/fit_of_auto_and_crosscorrelation_curves.md
-  recipe: Extracted from the historical Word manual by build_tools/docs/convert_manual.py. It shows an
-    older interface and should be replaced by a fresh screenshot of the current one.
-manual/_images/image_rId92.png:
-  kind: legacy screenshot
-  origin: docs/_old_manual/manual.docx
-  pages:
-  - docs/manual/calculation_of_codiffusing_molecules.md
-  recipe: Extracted from the historical Word manual by build_tools/docs/convert_manual.py. It shows an
-    older interface and should be replaced by a fresh screenshot of the current one.
-manual/_images/image_rId94.png:
-  kind: legacy screenshot
-  origin: docs/_old_manual/manual.docx
-  pages:
-  - docs/manual/global_fit_of_auto_and_crosscorrelation_curves.md
-  recipe: Extracted from the historical Word manual by build_tools/docs/convert_manual.py. It shows an
-    older interface and should be replaced by a fresh screenshot of the current one.
-manual/_images/image_rId95.png:
-  kind: legacy screenshot
-  origin: docs/_old_manual/manual.docx
-  pages:
-  - docs/manual/influence_of_fret_efficiency.md
-  recipe: Extracted from the historical Word manual by build_tools/docs/convert_manual.py. It shows an
-    older interface and should be replaced by a fresh screenshot of the current one.
-manual/_images/image_rId96.png:
-  kind: legacy screenshot
-  origin: docs/_old_manual/manual.docx
-  pages:
-  - docs/manual/influence_of_triplet_blinking.md
+  - docs/manual/fcs_live_cell.md
   recipe: Extracted from the historical Word manual by build_tools/docs/convert_manual.py. It shows an
     older interface and should be replaced by a fresh screenshot of the current one.
 manual/_images/image_rId97.png:
   kind: legacy screenshot
   origin: docs/_old_manual/manual.docx
   pages:
-  - docs/manual/speciesfiltered_fcs_to_recover_dynamics.md
+  - docs/manual/fcs_fret_dynamics.md
   recipe: Extracted from the historical Word manual by build_tools/docs/convert_manual.py. It shows an
     older interface and should be replaced by a fresh screenshot of the current one.
 manual/_images/image_rId99.png:
   kind: legacy screenshot
   origin: docs/_old_manual/manual.docx
   pages:
-  - docs/manual/speciesfiltered_fcs_to_recover_dynamics.md
+  - docs/manual/fcs_fret_dynamics.md
   recipe: Extracted from the historical Word manual by build_tools/docs/convert_manual.py. It shows an
     older interface and should be replaced by a fresh screenshot of the current one.
 guides/figures/jablonski.png:
@@ -1080,8 +913,8 @@ guides/figures/kappa2_models.png:
     (0.15, 0.20), with r_0 = 0.38 and seed 20260806. The cone model samples orientations, so the seed
     is what makes the figure reproducible.
 guides/figures/kappa2_tool.png:
-  caption: The kappa-squared calculator with a restricted dye pair -- mean kappa-squared still 0.66,
-    but a 15% systematic range on the distance.
+  caption: The kappa-squared calculator with a restricted dye pair -- mean kappa-squared still 0.67,
+    but a 16% systematic range on the distance.
   kind: screenshot
   origin: docs/guides/make_screenshots.py::_grab_kappa2_tool
   pages:
@@ -1557,16 +1390,6 @@ manual/figures/fcs_merger_step.png:
     python docs/guides/screenshots/manual_fcs.py grab_correlator_steps'
   pages:
   - docs/manual/correlation_merging.md
-manual/figures/anisotropy_wizard_data_empty.png:
-  caption: Data step of the Anisotropy wizard before files are chosen.
-  kind: screenshot
-  origin: docs/guides/screenshots/manual_anisotropy.py::wizard
-  recipe: 'python docs/guides/screenshots/manual_anisotropy.py wizard (offscreen, from the repo root). Data: bundled
-    stacked VV/VH recording test/data/tcspc/Jordi (H2O_8-0 ps_2048 ch.dat IRF, 02_18-577+7.5uM(577)UP_8ps.dat decay;
-    2048 channels x 8 ps per polarisation). State: emtk wizard (tr_anisotropy make_app) 1100x720, Data step, nothing
-    entered.'
-  pages:
-  - docs/manual/anisotropy_wizard.md
 manual/figures/anisotropy_wizard_two_files.png:
   caption: Data step with four two-column (time, counts) files and First column is time ticked.
   kind: screenshot
@@ -1576,7 +1399,7 @@ manual/figures/anisotropy_wizard_two_files.png:
     2048 channels x 8 ps per polarisation). State: the stacked recording written as four time/count files into /tmp/chisurf_anisotropy_example
     by split_into_two_column_files; stacked off, first column is time on, no header.'
   pages:
-  - docs/manual/two_single_files.md
+  - docs/manual/anisotropy_wizard.md
 manual/figures/anisotropy_wizard_stacked.png:
   caption: 'Data step with Two stacked VV/VH files: one IRF file, one data file, bin width 0.008 ns.'
   kind: screenshot
@@ -1585,8 +1408,7 @@ manual/figures/anisotropy_wizard_stacked.png:
     stacked VV/VH recording test/data/tcspc/Jordi (H2O_8-0 ps_2048 ch.dat IRF, 02_18-577+7.5uM(577)UP_8ps.dat decay;
     2048 channels x 8 ps per polarisation). State: stacked on, bin width 0.008 ns, no header.'
   pages:
-  - docs/manual/vv_vh_format.md
-  - docs/manual/loading_the_alexa488_data_into_the_anisotropy_plugin.md
+  - docs/manual/anisotropy_wizard.md
 manual/figures/anisotropy_wizard_normalize_irf.png:
   caption: 'Normalize IRF step after Load / reload data: raw and corrected VV/VH IRFs and the background region.'
   kind: screenshot
@@ -1596,7 +1418,6 @@ manual/figures/anisotropy_wizard_normalize_irf.png:
     2048 channels x 8 ps per polarisation). State: stacked files loaded, default background region.'
   pages:
   - docs/manual/anisotropy_wizard.md
-  - docs/manual/loading_the_alexa488_data_into_the_anisotropy_plugin.md
 manual/figures/anisotropy_wizard_corrections.png:
   caption: 'Corrections step: g-factor, l1, l2.'
   kind: screenshot
@@ -1606,7 +1427,6 @@ manual/figures/anisotropy_wizard_corrections.png:
     2048 channels x 8 ps per polarisation). State: stored corrections g 1.16, l1 0.12, l2 0.44 (scratch settings).'
   pages:
   - docs/manual/anisotropy_wizard.md
-  - docs/manual/loading_the_alexa488_data_into_the_anisotropy_plugin.md
 manual/figures/anisotropy_wizard_components.png:
   caption: 'Components step: lifetime and rotation spectra tables.'
   kind: screenshot
@@ -1617,25 +1437,6 @@ manual/figures/anisotropy_wizard_components.png:
     ns).'
   pages:
   - docs/manual/anisotropy_wizard.md
-  - docs/manual/loading_the_alexa488_data_into_the_anisotropy_plugin.md
-manual/figures/anisotropy_wizard_components_reuse.png:
-  caption: Components step with 0.7/2.6 ns, 0.3/1.6 ns and one rotation of 10 ns (0.38).
-  kind: screenshot
-  origin: docs/guides/screenshots/manual_anisotropy.py::wizard
-  recipe: 'python docs/guides/screenshots/manual_anisotropy.py wizard (offscreen, from the repo root). Data: bundled
-    stacked VV/VH recording test/data/tcspc/Jordi (H2O_8-0 ps_2048 ch.dat IRF, 02_18-577+7.5uM(577)UP_8ps.dat decay;
-    2048 channels x 8 ps per polarisation). State: spectra set to the manual''s re-use values; corrections 1.01/0.0437/0.349.'
-  pages:
-  - docs/manual/reusing_the_parameter_to_analyse_the_actual_samples.md
-manual/figures/anisotropy_ribbon_tools.png:
-  caption: The ribbon's Tools tab; Anisotropy Wizard is in the Wizards group.
-  kind: screenshot
-  origin: docs/guides/screenshots/manual_anisotropy.py::main_window
-  recipe: 'python docs/guides/screenshots/manual_anisotropy.py ribbon (or main; offscreen, from the repo root).
-    State: emtk shell (make_app, 1900x1100, private session driven with emtk.testing.Driver; run with pixi run -e
-    test python), ribbon Tools tab current.'
-  pages:
-  - docs/manual/loading_the_alexa488_data_into_the_anisotropy_plugin.md
 manual/figures/anisotropy_fit_windows.png:
   caption: VH, VV and global fit windows as Create fits builds them, tiled.
   kind: screenshot
@@ -1647,27 +1448,6 @@ manual/figures/anisotropy_fit_windows.png:
     a dock window per fit); Start page closed, Tile Windows (VV in the centre); not fitted.'
   pages:
   - docs/manual/anisotropy_wizard.md
-  - docs/manual/loading_the_alexa488_data_into_the_anisotropy_plugin.md
-manual/figures/anisotropy_analysis_vv.png:
-  caption: Analysis dock for the VV fit (Fit bar, Convolution table).
-  kind: screenshot
-  origin: docs/guides/screenshots/manual_anisotropy.py::main_window
-  recipe: 'python docs/guides/screenshots/manual_anisotropy.py main (offscreen, from the repo root). Data: bundled
-    stacked VV/VH recording test/data/tcspc/Jordi (H2O_8-0 ps_2048 ch.dat IRF, 02_18-577+7.5uM(577)UP_8ps.dat decay;
-    2048 channels x 8 ps per polarisation). State: as anisotropy_fit_windows, VV tiled in the centre (the Analysis dock follows it); the shell drawn
-    1900x2400, cropped to the Analysis dock region.'
-  pages:
-  - docs/manual/loading_the_alexa488_data_into_the_anisotropy_plugin.md
-manual/figures/anisotropy_analysis_vh.png:
-  caption: Analysis dock for the VH fit.
-  kind: screenshot
-  origin: docs/guides/screenshots/manual_anisotropy.py::main_window
-  recipe: 'python docs/guides/screenshots/manual_anisotropy.py main (offscreen, from the repo root). Data: bundled
-    stacked VV/VH recording test/data/tcspc/Jordi (H2O_8-0 ps_2048 ch.dat IRF, 02_18-577+7.5uM(577)UP_8ps.dat decay;
-    2048 channels x 8 ps per polarisation). State: as anisotropy_fit_windows, VH tiled in the centre (the Analysis dock follows it); the shell drawn
-    1900x2400, cropped to the Analysis dock region.'
-  pages:
-  - docs/manual/loading_the_alexa488_data_into_the_anisotropy_plugin.md
 manual/figures/anisotropy_step1_vv_fit.png:
   caption: 'VV and VH after their individual fits with the corrections fixed: VV chi2r 1.12, VH 4.22.'
   kind: screenshot
@@ -1676,7 +1456,7 @@ manual/figures/anisotropy_step1_vv_fit.png:
     stacked VV/VH recording test/data/tcspc/Jordi (H2O_8-0 ps_2048 ch.dat IRF, 02_18-577+7.5uM(577)UP_8ps.dat decay;
     2048 channels x 8 ps per polarisation). State: emtk shell; after Fit of the VH and of the VV fit (Analysis dock), VV tiled in the centre.'
   pages:
-  - docs/manual/step_1_approximating_gfactor_with_small_fluorophore.md
+  - docs/manual/anisotropy_g_factor.md
 manual/figures/anisotropy_step2_corrections_free.png:
   caption: VV fit editor with g, l1, l2 unfixed (Anisotropy section).
   kind: screenshot
@@ -1686,7 +1466,7 @@ manual/figures/anisotropy_step2_corrections_free.png:
     2048 channels x 8 ps per polarisation). State: emtk shell; g, l1, l2 Fixed off on the VV fit (edited through the shell
     parameter calls); the shell drawn 1900x2400, cropped to the Analysis dock region.'
   pages:
-  - docs/manual/step_2_joint_analysis_to_determine_gfactor_ls_and_lp.md
+  - docs/manual/anisotropy_g_factor.md
 manual/figures/anisotropy_step2_global_fit.png:
   caption: 'After the joint fit of VV and VH with free corrections: global chi2r 2.02 (VV 1.21, VH 2.82).'
   kind: screenshot
@@ -1696,18 +1476,7 @@ manual/figures/anisotropy_step2_global_fit.png:
     2048 channels x 8 ps per polarisation). State: emtk shell; global fit run with Global anisotropy tiled in the centre (chi2r ~4.6; the member
     fits are updated afterwards, their windows do not redraw by themselves); single-dye data, so g moves to ~1.5.'
   pages:
-  - docs/manual/step_2_joint_analysis_to_determine_gfactor_ls_and_lp.md
-manual/figures/anisotropy_two_samples.png:
-  caption: 'Six fit windows as tabs and the Datasets dock: the first sample fitted (its global fit in front), the second (bundled 9 ps recording,
-    standing in for eGFP) as created.'
-  kind: screenshot
-  origin: docs/guides/screenshots/manual_anisotropy.py::main_window
-  recipe: 'python docs/guides/screenshots/manual_anisotropy.py main (offscreen, from the repo root). Data: bundled
-    stacked VV/VH recording test/data/tcspc/Jordi (H2O_8-0 ps_2048 ch.dat IRF, 02_18-577+7.5uM(577)UP_8ps.dat decay;
-    2048 channels x 8 ps per polarisation). State: second wizard model with H2O_9-1 ps_2048 ch.dat / 02_18-577+7.5uM(577)UP_9ps.dat
-    at 0.009 ns, Create fits in the emtk shell; Start page closed, Tab Windows, Datasets dock raised.'
-  pages:
-  - docs/manual/loading_and_setting_up_the_egfp_data_set.md
+  - docs/manual/anisotropy_g_factor.md
 manual/figures/main_overview.png:
   caption: 'The main window: docks, two fitted IBH decays as tabs (donor-only with one lifetime, the FRET decay shown, with two), the console after a few commands.'
   kind: screenshot
@@ -1768,7 +1537,7 @@ manual/figures/main_read_data_vvvh.png:
   kind: screenshot
   origin: docs/guides/screenshots/manual_general.py::read_data_vvvh
   pages:
-  - docs/manual/data_input_and_file_format.md
+  - docs/manual/data_import.md
   recipe: pixi run -e test python docs/guides/screenshots/manual_general.py read_data_vvvh. emtk shell (private in-process
     session, scratch settings, 1500x950); IBH sample from test/data/tcspc/ibh_sample read through the Read data dock (TXT/CSV,
     dt 0.0141); Read data dock with Anisotropy (VV/VH) stacked ticked and pol. VV,VH.
@@ -2626,17 +2395,6 @@ guides/figures/alex_suite_alternation.png:
   pages:
   - docs/guides/66_alex_suite.md
 
-guides/figures/alex_suite_hub.png:
-  kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
-  recipe: >-
-    No script draws this image. Open the tool described in docs/guides/66_alex_suite.md,
-    drive it headlessly (QT_QPA_PLATFORM=offscreen, or the emtk renderer for
-    native windows) into the state the surrounding text describes, using the
-    data that page names, and save the grab as guides/figures/alex_suite_hub.png.
-  pages:
-  - docs/guides/66_alex_suite.md
-
 guides/figures/alex_suite_titration.png:
   kind: screenshot
   origin: docs/guides/make_screenshots.py::_grab_alex_suite_titration
@@ -2748,17 +2506,6 @@ guides/figures/burst_native_selection_verified.png:
     data that page names, and save the grab as guides/figures/burst_native_selection_verified.png.
   pages:
   - docs/guides/13_burst_identification.md
-
-guides/figures/bva_native_primary_window.png:
-  kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
-  recipe: >-
-    No script draws this image. Open the tool described in docs/guides/08_burst_variance_analysis.md,
-    drive it headlessly (QT_QPA_PLATFORM=offscreen, or the emtk renderer for
-    native windows) into the state the surrounding text describes, using the
-    data that page names, and save the grab as guides/figures/bva_native_primary_window.png.
-  pages:
-  - docs/guides/08_burst_variance_analysis.md
 
 guides/figures/channel_definition_json_editor.png:
   kind: screenshot
@@ -5052,3 +4799,11 @@ guides/figures/ndxplorer_background_parameters.png:
     No script was kept for this image. The caption on the page names the data, the settings and
     the state of the window; open the tool on them and capture it with
     docs/guides/screenshots/emtk_shot.py to retake it.
+
+manual/figures/fcs_fret_ccf_models.png:
+  caption: Green-red cross-correlation of a two-state FRET exchange, computed with the shipped FCS models, without and with triplet blinking.
+  kind: plot
+  origin: docs/manual/make_figures.py::fig_fret_ccf
+  pages:
+  - docs/manual/fcs_fret_dynamics.md
+  recipe: Run `python docs/manual/make_figures.py` from the repository root; it evaluates the equations of chisurf/core/models/fcs/models.yaml with the fitted values of the page.

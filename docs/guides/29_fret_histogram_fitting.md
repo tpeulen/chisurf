@@ -57,31 +57,37 @@ the FRET population at PR = 0.428 (σ = 0.063, weight 0.47); the third
 component (σ = 0.24, weight 0.19) absorbs the flat background between them.
 ```
 
-The same fit without the GUI, on the `.bur` files the search wrote, uses
-ChiSurf's own `GaussianMixture` (the class `fit_gmm` in
+The same fit without the GUI, on the runs the
+{ref}`command-line search <burst-search-command-line>` wrote into
+the `.pto` containers, uses ChiSurf's own `GaussianMixture` (the class `fit_gmm` in
 {src}`chisurf/plugins/burst/burst_selection/api/features.py` uses):
 
 ```python
-import glob
+from pathlib import Path
+
 import numpy as np
-from chisurf.core.datastore import numeric_column
-from chisurf.core.fluorescence.burst.photons import load_bur_dataframe
+
+from chisurf.core.datastore import concat_stores, numeric_column
 from chisurf.core.ml import GaussianMixture
 from chisurf.plugins.burst.burst_selection.api.features import proximity_ratio
+from chisurf.plugins.core.formats.fluorescence.burst import read_burst_analysis
 
-bursts = load_bur_dataframe(sorted(glob.glob("sliding_window_All 0.1500#60/bi4_bur/*.bur")))
+run = "sliding_window_All 0.1500#60"                  # the name the search gave its run
+bursts = concat_stores(
+    [read_burst_analysis(pto / run, "PTO")[0] for pto in sorted(Path(".").glob("m*.pto"))]
+)
 E = proximity_ratio(bursts)                           # red / (green + red), per burst
 E = E[np.isfinite(E) & (numeric_column(bursts, "Number of Photons") > 0)]
-gm = GaussianMixture(n_components=3, random_state=0).fit(E.reshape(-1, 1))
+gm = GaussianMixture(n_components=3, n_init=10, random_state=0).fit(E.reshape(-1, 1))
 centres   = gm.means_.ravel()
 widths    = np.sqrt(gm.covariances_.ravel())
 fractions = gm.weights_
 ```
 
-On the same ten files this returns the numbers in the figure (centres 0.031 /
-0.428 / 0.405, weights 0.349 / 0.466 / 0.185). The search folder name encodes
-the filter settings; a repeated search writes a new folder with a `_0`, `_1`, …
-suffix, so glob one folder, not all of them.
+On the same ten files this returns the numbers in the figure (centres 0.031 / 0.428 /
+0.405, weights 0.35 / 0.46 / 0.19). The name of the run encodes the
+filter settings; a repeated search adds a run with a `_0`, `_1`, … suffix, so read one run, not all
+of them.
 
 For a fully model-based description that also accounts for the shot-noise line
 shape (rather than Gaussians), fit the histogram with a

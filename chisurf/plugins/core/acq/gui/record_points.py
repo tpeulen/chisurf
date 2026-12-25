@@ -29,13 +29,15 @@ from typing import Any
 import numpy as np
 from emtk.i18n import tr
 
+from chisurf.plugins.core.acq.gui.record_host import RecordHost
+
 _log = logging.getLogger(__name__)
 
 #: The spot finder workflow auto-pick runs.
 AUTOPICK_WORKFLOW = "single_molecule"
 
 
-class ScanPointsMixin:
+class ScanPointsMixin(RecordHost):
     """Scanner connection, picked points and point measurements for the Record model."""
 
     def _init_scan_points(self) -> None:
@@ -139,6 +141,7 @@ class ScanPointsMixin:
         from chisurf.plugins.core.acq.live import devices
         from chisurf.plugins.core.acq.live.scanning import SCAN_PANEL_KEYS
 
+        assert self.scanner is not None  # called with a scanner connected
         dev = self.scanner.device
         self._scanner_sent = dict(dev.settings())
         self.scanner_form = devices.settings_form(
@@ -681,7 +684,7 @@ class ScanPointsMixin:
 
     def _points_by_image(self, points: list[dict]) -> dict:
         """Group only by each pick's own image, never the currently displayed image."""
-        groups = {}
+        groups: dict[tuple[str, str], list[dict]] = {}
         for point in points:
             uid = str(point.get("image_uid") or "")
             path = str(point.get("image_path") or "")

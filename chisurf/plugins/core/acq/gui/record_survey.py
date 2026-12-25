@@ -22,6 +22,8 @@ from typing import Any
 import numpy as np
 from emtk.i18n import tr
 
+from chisurf.plugins.core.acq.gui.record_host import RecordHost
+
 _log = logging.getLogger(__name__)
 
 
@@ -29,7 +31,7 @@ _log = logging.getLogger(__name__)
 LEARNING = {"every": 0, "first": 1, "recheck": 2}
 
 
-class SurveyMixin:
+class SurveyMixin(RecordHost):
     """Survey options, the tile loop (stepped from ``poll``) and its results."""
 
     def _init_survey(self) -> None:
@@ -268,6 +270,7 @@ class SurveyMixin:
         from chisurf.plugins.core.acq.live.survey import keep_picks
 
         sv = self._survey
+        assert sv is not None  # a survey runs
         scan = self.image_scan or self.scan_settings()
         pixel = max(scan.pixel_um)
         found, n = self.find_molecules()
@@ -317,6 +320,7 @@ class SurveyMixin:
     def _survey_collect(self, tile) -> None:
         """The tile's measured molecules into the survey's table (stored at once)."""
         sv = self._survey
+        assert sv is not None  # a survey runs
         measured = 0
         for p in self.points:
             m = self.molecules.get(p["index"])
@@ -334,6 +338,7 @@ class SurveyMixin:
 
     def _survey_next(self) -> None:
         sv = self._survey
+        assert sv is not None  # a survey runs
         elapsed = time.monotonic() - sv["t0"]
         done = sum(1 for t in self.survey_tiles if t.state in ("done", "empty", "failed"))
         reason = ""
@@ -372,6 +377,7 @@ class SurveyMixin:
         return self._survey_finish(tr("area done"))
 
     def _tile_info(self, tile) -> dict:
+        assert self._survey is not None  # a survey runs
         return {
             "survey_id": self._survey["id"],
             "tile": tile.index,
@@ -381,6 +387,8 @@ class SurveyMixin:
 
     def _learned(self) -> int | None:
         """How many times the scanner has learned a pattern (libphacq pi ``learned``)."""
+        if self.scanner is None:
+            return None
         try:
             return int(self.scanner.device.get_parameter("learned"))
         except Exception:  # noqa: BLE001 - no scanner, or a driver without the count
@@ -421,6 +429,7 @@ class SurveyMixin:
 
     def _survey_finish(self, reason: str) -> None:
         sv = self._survey
+        assert sv is not None  # a survey runs
         self._survey = None
         self._point_context, self._run_tags = {}, {}
         self._survey_sample = None

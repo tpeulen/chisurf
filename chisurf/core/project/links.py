@@ -489,7 +489,7 @@ def find_candidates(
     # FALLBACK (2026-10-26): the Python walk for a tttrlib without ptolib links; delete at the relock.
     recorded = int(link.get("size", -1))
     out: list[Candidate] = []
-    for directory, _dirs, files in os.walk(root, onerror=lambda _e: None):
+    for directory, _dirs, files in os.walk(os.fspath(root), onerror=lambda _e: None):
         if name in files:
             candidate = Path(directory) / name
             try:

@@ -71,7 +71,7 @@ def rising_edges(h: np.ndarray, frac: float = 0.15, sigmas: float = 5.0) -> list
     span = h.max() - np.percentile(h, 10)
     noise = np.sqrt(np.maximum(prev, 1.0) + np.maximum(level, 1.0))
     rise = (h - prev > frac * span) & (step > frac * span) & (step > sigmas * noise)
-    idx = list(np.flatnonzero(rise))
+    idx = [int(i) for i in np.flatnonzero(rise)]
     groups: list[list[int]] = []
     for i in idx:
         if groups and i - groups[-1][-1] <= 2:

@@ -59,7 +59,9 @@ environment; ChiSurf accepts the usual spellings, so `MISTRAL_API_KEY`,
 Any model with tool-calling support works; models without it fall back to a
 text protocol and are noticeably less reliable. The defaults are
 `LiquidAI/LFM3-1.7B-GGUF:Q4_K_M` on this computer, `mistral-large-latest`,
-`gpt-4o` and `glm-5.3-flash` (Z.ai).
+`gpt-4o` and `glm-5.3-flash` (Z.ai). OpenAI switches `gpt-4o` and `gpt-4o-mini` off on 14 January 2027 and names
+`gpt-6-luna` as the [replacement](https://developers.openai.com/api/docs/deprecations): with OpenAI or OpenRouter,
+enter a current model in **AI Settings**.
 
 **Running the local model yourself.** If something already answers at the
 base URL, ChiSurf uses it and starts nothing — so a server you run yourself
@@ -93,7 +95,7 @@ scenario is built and checked), against a real model when
 | *“What do I have open at the moment?”* | Summarises the datasets and fits in the session, with their indices and reduced chi-squares. |
 | *“I measured a fluorescence decay here. Fit it properly and tell me the lifetimes.”* | Loads the decay and its instrument response, attaches the IRF, adds lifetime components until the reduced chi-square stops improving, and reports the lifetimes with uncertainties. Reaches chi2r ~1.03 on the sample data. |
 | *“Fit the decay in this folder and make a plot I can look at.”* | As above, and writes a PNG of the data, the fitted curve and the weighted residuals — the picture a reader judges a fit by. |
-| *“These are donor-only and donor-acceptor measurements of a labelled sample, each with its own IRF. Work out the FRET efficiency and the distance.”* | Fits the donor-only reference, builds a FRET model on the quenched sample, ties the donor photophysics to the reference, and reports the efficiency, the inter-dye distance and the donor-only fraction with the assumed Foerster radius. Reaches E ~ 0.32 at R ~ 52 A on the sample data. |
+| *“These are donor-only and donor-acceptor measurements of a labelled sample, each with its own IRF. Work out the FRET efficiency and the distance.”* | Fits the donor-only reference, builds a FRET model on the quenched sample, ties the donor photophysics to the reference, and reports the efficiency, the inter-dye distance and the donor-only fraction with the assumed Foerster radius. Reaches E ~ 0.32 for the whole sample (R ~ 52 Å at R0 = 52 Å, about a third donor-only) on the sample data. |
 | *“Fit every decay in this folder with the same model and give me a csv of the results.”* | Creates one fit per measurement, runs them all, checks each one, and exports a table with every parameter and reduced chi-square. Reference measurements are not fitted as samples. |
 | *“Is this fit any good? What would you check?”* | Reports the reduced chi-square, the Durbin-Watson statistic and the parameter uncertainties, and names the most likely cause when something is off — a missing instrument response, too few components, a fit range that includes scattered light. |
 | *“Fit this FCS curve and tell me the diffusion time and how many molecules are in the volume.”* | Loads the correlation curve, fits a diffusion model, and reports the particle number and diffusion time — saying which parameters it fixed, because a correlation result is meaningless without that. |
@@ -270,7 +272,7 @@ panel. Add this block to the client's MCP config (Claude Desktop:
 
 Use the python of the environment where ChiSurf is installed (pixi/conda), so
 no `PYTHONPATH` is needed; from a source checkout add
-`"env": {"PYTHONPATH": "<repo>/modules/mmfdb/src:<repo>"}`.
+`"env": {"PYTHONPATH": "<repo>"}`.
 In Hermes: `hermes mcp add chisurf --command <env-python> --args -m
 chisurf.core.agent.mcp_server`. Then ask the client in plain words, e.g.
 *"use the chisurf tools: list the files in ./measurements, load the decay and
@@ -346,6 +348,17 @@ even sees it, so the right method is in play from the first turn.
 | `answer-from-docs` | "what is", "how do I", "which tool" — answered from the documentation, with the page cited |
 | `noob-first-analysis` | a new user's first result: list → ask → load → fit → report |
 | `connect-from-chat-client` | registering the MCP server in Claude Desktop or another agent |
+| `alex-burst-analysis` | ALEX or PIE bursts, accurate FRET factors, E–S plots in ndX |
+| `pda-analysis`, `pda-burstwise` | photon distribution analysis, shot noise against real width, exchange |
+| `tcspc-pol-resolved`, `time-resolved-anisotropy` | VV/VH decays, G factor, rotation times |
+| `phasor-analysis` | phasor plots of decays or FLIM images |
+| `flcs-analysis` | lifetime filters, species-resolved correlation |
+| `fcs-power-series` | FCS at several laser powers, saturation |
+| `simulate-and-fit-fcs` | simulated photon streams and their correlation |
+| `accessible-volume-simulation` | dye clouds on a structure, labelling sites |
+| `deer-analysis` | DEER/PELDOR traces, spin-label distances |
+| `acq-measure-points` | recording point scans or a power series on the microscope |
+| `grill-the-user` | the questions the assistant asks before an analysis, when that is switched on |
 
 `python -m chisurf.core.agent --list-skills` prints them with the phrases that
 trigger each one.
@@ -458,8 +471,9 @@ It also handles the multi-step analyses ChiSurf exists for. Asked only *"these
 are donor-only and donor-acceptor measurements, work out the FRET efficiency
 and the distance"*, it fits the donor reference, builds a Gaussian-distance
 FRET model on the acceptor sample, **links the donor lifetimes across the two
-fits**, and reports E = 0.32 ± 0.01 at R = 52 Å with the assumed Förster
-radius stated — reduced chi-square 1.09.
+fits**, and reports E = 0.32 ± 0.01 for the whole sample and R = 52 Å, with the assumed Förster
+radius (52 Å) stated — reduced chi-square 1.09. The two numbers fit together because about a third of the
+molecules carry no acceptor: the others have E = 0.5.
 
 Check its work as you would a student's:
 

@@ -45,9 +45,9 @@ Two consequences propagate everywhere:
   photons in a burst has variance $E(1-E)/N$ from counting statistics alone,
   before any real heterogeneity. A histogram of per-burst efficiencies always
   has non-zero width, and the question is never whether it is broad but whether
-  it is broader than this. Comparing the observed width against the shot-noise
-  width is the basis of burst variance analysis ({ref}`concept-bva`) and of the
-  photon-distribution methods ({ref}`concept-pda2c`).
+  it is broader than this. Photon distribution analysis ({ref}`concept-pda2c`)
+  makes this comparison for the histogram, burst variance analysis
+  ({ref}`concept-bva`) for the slices within each burst.
 
 ## Weighting, least squares, and maximum likelihood
 
@@ -74,8 +74,8 @@ photons. ChiSurf routes those through the $2I^*$ estimator
 ({ref}`concept-tcspc-lifetime`). The distinction is not a refinement: at burst
 photon counts, least squares is simply biased.
 
-Three related rules follow, and all three are enforced in ChiSurf's forward
-model:
+Three related rules follow. ChiSurf's decay models follow the first; the other two
+are up to you:
 
 - Corrections are applied to the **model**, never to the data. Pre-correcting
   counts — subtracting background, dividing out non-linearity — destroys the

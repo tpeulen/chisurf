@@ -54,6 +54,7 @@ from __future__ import annotations
 import dataclasses
 import pathlib
 from collections.abc import Mapping
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
@@ -176,6 +177,9 @@ class VarianceResult:
     slice_duration: np.ndarray | None = None
     #: ``"photons"`` or ``"time"``.
     mode: str = "photons"
+
+    if TYPE_CHECKING:  # no field: the tttrlib object it came from, set by burst_variance
+        _native: Any = dataclasses.field(init=False)
 
     @property
     def tested(self) -> np.ndarray:
@@ -318,7 +322,7 @@ def burst_variance(
         raise RuntimeError("the tttrlib BurstVariance engine (with this statistic) needs a TTTR")
     if not use_native and native is None and not capable:
         _warn_fallback()
-    stat = dict(kind=kind, g_factor=float(g_factor), l1=float(l1), l2=float(l2))
+    stat: dict[str, Any] = dict(kind=kind, g_factor=float(g_factor), l1=float(l1), l2=float(l2))
     if use_native:
         bv = engine(tttr)
         bv.set_masks(np.ascontiguousarray(mask_a, np.uint8), np.ascontiguousarray(mask_b, np.uint8))
@@ -576,7 +580,9 @@ def static_bound(
     starts = np.searchsorted(owner, np.arange(p.size), side="left")
     stops = np.searchsorted(owner, np.arange(p.size), side="right")
     scale = np.sqrt(max(float(dispersion), 0.0))
-    stat = dict(kind=result.kind, g_factor=result.g_factor, l1=result.l1, l2=result.l2)
+    stat: dict[str, Any] = dict(
+        kind=result.kind, g_factor=result.g_factor, l1=result.l1, l2=result.l2
+    )
     for b in np.flatnonzero((stops - starts > result.ddof) & np.isfinite(p)):
         windows = n[starts[b] : stops[b]]
         prob = p[b] if p_slice is None else p_slice[starts[b] : stops[b]]
@@ -926,7 +932,8 @@ def analyse(
         if isinstance(sides, str):
             continue
         det_spec = _detector(setup, det) if det else {}
-        stat = {"kind": kind}
+        assert det_spec is not None  # streams() found it
+        stat: dict[str, Any] = {"kind": kind}
         if kind == "anisotropy":
             stat.update(
                 g_factor=float(det_spec.get("g_factor", 1.0) or 1.0),
@@ -982,19 +989,20 @@ def analyse(
                 selected = np.isfinite(values) & (values >= lo) & (values <= hi)
             p, phi0 = quasi_binomial(arrays["chi2"], arrays["dof"], selected)
         for rows, res, axis_seconds in per_file:
-            background = None
+            background: tuple[float, float] | None = None
             rates = dict(background_khz or {})
             if rates:
                 if isinstance(spec["a"], str):  # unpolarised background, half in each channel
                     half = 0.5 * float(rates.get(det, 0.0)) * 1e3 * axis_seconds
                     background = (half, half)
                 else:
-                    background = tuple(
+                    side_a, side_b = (
                         sum(float(rates.get(d, 0.0)) for d in spec[k]["detectors"])
                         * 1e3
                         * axis_seconds
                         for k in ("a", "b")
                     )
+                    background = (side_a, side_b)
                 if not any(background):
                     background = None
             arrays["bound"][rows] = static_bound(

@@ -9,7 +9,12 @@ import pytest
 import yaml
 
 WORKFLOWS = Path(__file__).resolve().parents[1] / ".github" / "workflows"
-PRIVATE_MODULE_WORKFLOWS = ("test-coverage.yml", "pixi-ci.yml", "pixi-act-test.yml")
+PRIVATE_MODULE_WORKFLOWS = (
+    "test-coverage.yml",
+    "test-shards.yml",
+    "pixi-ci.yml",
+    "pixi-act-test.yml",
+)
 
 
 def _workflow(name):
@@ -34,6 +39,27 @@ def test_release_readiness_checks_run_on_pushes_and_pull_requests():
     assert "workflow_dispatch" in events
 
 
+def test_every_test_runs_on_every_system_unless_linux_alone_was_asked_for():
+    """Pushes, tags and pull requests run three systems; a start by hand may ask for Linux."""
+    workflow = _workflow("test-coverage.yml")
+    assert workflow["on"]["push"]["tags"] == ["v*"]
+    systems = workflow["on"]["workflow_dispatch"]["inputs"]["systems"]
+    assert systems["options"] == ["linux", "all"] and systems["default"] == "linux"
+    jobs = workflow["jobs"]
+    assert "if" not in jobs["linux"]
+    for name in ("macos", "windows"):
+        wanted = "github.event_name != 'workflow_dispatch' || inputs.systems == 'all'"
+        assert jobs[name]["if"] == wanted
+    for name in ("linux", "macos", "windows"):
+        given = jobs[name]["with"]
+        assert yaml.safe_load(given["list"]) == list(range(1, int(given["shards"]) + 1))
+    assert int(jobs["macos"]["with"]["parallel"]) == 2
+    assert set(jobs["tests-summary"]["needs"]) == {"linux", "macos", "windows"}
+    expected = jobs["tests-summary"]["steps"][-1]["run"]
+    for name, start in (("linux", "expect="), ("macos", "expect + "), ("windows", "expect + ")):
+        assert f"{start}{jobs[name]['with']['shards']}" in expected
+
+
 def test_e2e_renders_are_uploaded_even_when_a_plugin_fails():
     """A failed plugin still leaves screenshots and timing evidence in CI."""
     job = _workflow("test-coverage.yml")["jobs"]["e2e"]
@@ -56,8 +82,10 @@ def test_e2e_renders_are_uploaded_even_when_a_plugin_fails():
 
 def test_e2e_uses_the_same_module_sources_as_unit_tests():
     """Plugin tests must exercise the same source builds as ordinary tests."""
-    jobs = _workflow("test-coverage.yml")["jobs"]
-    regular, e2e = jobs["tests"]["steps"], jobs["e2e"]["steps"]
+    shards, calling = _workflow("test-shards.yml"), _workflow("test-coverage.yml")
+    regular, e2e = shards["jobs"]["tests"]["steps"], calling["jobs"]["e2e"]["steps"]
+    # the called workflow does not see the caller's env: the two lists must agree
+    assert shards["env"] == calling["env"]
     for module in ("mmfdb", "tttrlib", "chimol"):  # QuEst is a plugin now, no sibling checkout
         assert _checkout(e2e, module)["run"] == _checkout(regular, module)["run"]
     assert any("xvfb" in step.get("run", "") and "libgl1-mesa-dev" in step["run"] for step in e2e)

@@ -62,7 +62,7 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 | Parameter | Attribute | Type | Default | Range / options | Meaning |
 | --- | --- | --- | --- | --- | --- |
-| Max step [px] | `max_distance` | float |  | 0.1 … 1000.0 | Largest displacement that may be called the same particle between consecutive frames. This is the whole safety margin — set it from the physics (a Brownian particle moves about sqrt(4·D·dt) per frame), never from what makes the tracks look longest. |
+| Max step [px] | `max_distance` | float |  | 0.1 … 1000.0 | Largest displacement that may be called the same particle between consecutive frames. This is the whole safety margin — set it from the physics, never from what makes the tracks look longest. The rms step of a Brownian particle is sqrt(4·D·dt) per frame and 37 % of the steps are longer: use two to three times the rms step. |
 | Max gap [frames] | `max_frame_gap` | int |  | 0 … 100 | How many missing frames a track may bridge; 0 disables gap closing. Every closed gap asserts that nothing else could have been there, so keep it small and check what changing it does to the answer. |
 
 ### 3. Transport
@@ -71,7 +71,7 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 | --- | --- | --- | --- | --- | --- |
 | Pixel size [µm] | `pixel_size` | float |  | 1e-05 … 1000.0 | Physical pixel size. Leave at 1 to report D in pixels squared per frame. |
 | Frame interval [s] | `frame_interval` | float |  | 1e-06 … 10000.0 | Time between frames. Leave at 1 to report D per frame. |
-| Min track length | `min_track_length` | int |  | 3 … 10000 | Shortest track admitted to the fit. Short tracks are not merely noisy but biased: a particle is likelier to be found twice in a row if it happened to stay put, so the shortest tracks over-represent the slowest motion. |
+| Min track length | `min_track_length` | int |  | 3 … 10000 | Shortest track admitted to the fit. A higher value lowers the noise per track but removes fast particles preferentially, because they exceed the max step or leave the focal plane sooner: check that D does not change with it. |
 | Fit anomalous exponent | `fit_alpha` | bool |  |  | Fit α as well as D instead of holding it at 1. Do this only when the question actually is whether the motion is anomalous: α and D are nearly degenerate, and fitting both roughly quadruples the spread of D. |
 | Bootstrap resamples | `n_bootstrap` | int |  | 0 … 5000 | Resamples of the track set behind the error bars. The fit covariance cannot be used here — MSD lags share displacements and are strongly correlated, so its error bar covers the truth about one run in five. |
 | Tracks drawn | `max_drawn_tracks` | int |  | 1 … 2000 | Upper limit of trajectories drawn in the plot, longest first. The fit always uses all of them. |

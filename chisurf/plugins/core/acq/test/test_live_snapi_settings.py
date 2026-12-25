@@ -222,17 +222,14 @@ def test_the_last_settings_are_loaded_again_on_start(fake, monkeypatch, tmp_path
     api, driver = fake
     entry = devices.DeviceEntry("picoquant", "1032692", "PicoQuant", "HydraHarp 400")
     monkeypatch.setattr(devices, "attached_devices", lambda drivers=None: [entry])
-    monkeypatch.setattr(
-        devices,
-        "open_device",
-        lambda e, mode=None: (
-            lambda d: (
-                d.initialize(phacq.MeasurementMode.T3, phacq.ReferenceClock.Internal),
-                setattr(d, "phacq_driver", "picoquant"),
-                d,
-            )[-1]
-        )(driver.open(e.serial)),
-    )
+
+    def open_device(e, mode=None):
+        d = driver.open(e.serial)
+        d.initialize(phacq.MeasurementMode.T3, phacq.ReferenceClock.Internal)
+        d.phacq_driver = "picoquant"
+        return d
+
+    monkeypatch.setattr(devices, "open_device", open_device)
     monkeypatch.setattr(laser_mod, "sepia_available", lambda: (False, "none"))
 
     first = RecordApp(RecordModel(output_dir=tmp_path / "rec", realtime=False))

@@ -341,12 +341,11 @@ class SimScanner(ScannerBackend):
         }
 
     def status(self) -> dict[str, Any]:
-        running = self._t0 is not None
-        if running and time.monotonic() - self._t0 > self.scan.total_s:
-            self._t0 = None  # the raster is done
-            running = False
-        where = self.position_at(time.monotonic() - self._t0) if running else {}
-        return {"running": running, **where}
+        t0 = self._t0
+        if t0 is not None and time.monotonic() - t0 > self.scan.total_s:
+            self._t0 = t0 = None  # the raster is done
+        where = self.position_at(time.monotonic() - t0) if t0 is not None else {}
+        return {"running": t0 is not None, **where}
 
     # -- point measurements: the focus parked ------------------------------------------------------
     _at = (50.0, 50.0)

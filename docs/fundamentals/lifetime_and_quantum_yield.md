@@ -73,8 +73,8 @@ $E = 1 - \tau_{DA}/\tau_{D(0)}$ is a special case rather than a separate result.
 
 The same expression fixes the sensitivity window. A process is only measurable
 while $k_X$ is comparable to $1/\tau$: much slower and it never competes, much
-faster and it is already complete. This is why the usable FRET range is about
-$0.5\,R_0$ to $2\,R_0$, and why choosing a longer-lived donor genuinely extends
+faster and it is already complete. This is why FRET can be detected only from about
+$0.5\,R_0$ to $2\,R_0$ (reliable distances need about $0.6$ to $1.6\,R_0$), and why choosing a longer-lived donor genuinely extends
 the range over which slow quenching can be seen.
 
 ## Multi-exponential decays

@@ -18,6 +18,7 @@ import csv
 import io
 import json
 import pathlib
+from typing import Callable
 
 import numpy as np
 
@@ -68,7 +69,7 @@ class Session:
         self.job = None
         self.busy = False
         #: Job progress, 0-1, or ``None`` while not yet reported.
-        self.progress = None
+        self.progress: float | None = None
         self._worker_has = ""
         self.exp: Experiment | None = None
         self.bursts: Bursts | None = None
@@ -105,9 +106,9 @@ class Session:
         self.trace_bin_s = 1e-3
         self.trace_bursts = np.zeros((0, 2))
         #: Set by the app: ``download(name, bytes, mime)``, Help and Guide.
-        self.download = None
-        self.on_help = None
-        self.on_guide = None
+        self.download: Callable[[str, bytes, str], None] | None = None
+        self.on_help: Callable[[], None] | None = None
+        self.on_guide: Callable[[], None] | None = None
 
     # -- view.json sources -------------------------------------------------- #
     def file_info(self) -> str:
@@ -316,6 +317,7 @@ class Session:
 
     def _settings_from_experiment(self) -> None:
         e = self.exp
+        assert e is not None  # just detected
         self.excitation = e.excitation
         self.donor_channels = ", ".join(map(str, e.donor_channels))
         self.acceptor_channels = ", ".join(map(str, e.acceptor_channels))
@@ -329,6 +331,7 @@ class Session:
         """The experiment with the Channels window's edits applied."""
         import copy  # noqa: PLC0415
 
+        assert self.exp is not None  # edited settings follow a detection
         e = copy.deepcopy(self.exp)
         e.donor_channels = _ints(self.donor_channels)
         e.acceptor_channels = _ints(self.acceptor_channels)
@@ -367,6 +370,7 @@ class Session:
     # -- the burst table ---------------------------------------------------- #
     def table(self) -> dict:
         """Every per-burst column: the analysis, the corrected E/S, the QC flags."""
+        assert self.bursts is not None and self.qc is not None  # an analysis is in
         cols = self.bursts.columns()
         if self.corrected:
             cols["FRET Efficiency"] = self.corrected["E"]
@@ -384,6 +388,7 @@ class Session:
     def es(self) -> tuple[np.ndarray, np.ndarray | None]:
         """E and S to plot: corrected when available, QC-flagged dropped on request."""
         b = self.bursts
+        assert b is not None  # an analysis is in
         e, s = (self.corrected["E"], self.corrected["S"]) if self.corrected else (b.E, b.S)
         if self.drop_flagged and self.qc is not None:
             keep = self.qc.flags == 0
@@ -409,6 +414,7 @@ class Session:
         return buf.getvalue().encode()
 
     def report(self) -> dict:
+        assert self.exp is not None and self.qc is not None  # an analysis is in
         return {
             "file": pathlib.Path(self.path).name if self.path else None,
             "experiment": self.exp.as_dict(),
@@ -430,7 +436,8 @@ class Session:
             self.download(f"{self._stem()}.bursts.csv", self.burst_csv(), "text/csv")
 
     def export_report(self) -> None:
-        if self.qc is not None and self.download:
+        # while another file is analysed the last bursts stay, their experiment does not
+        if self.qc is not None and self.exp is not None and self.download:
             self.download(
                 f"{self._stem()}.qc.json",
                 json.dumps(self.report(), indent=1).encode(),

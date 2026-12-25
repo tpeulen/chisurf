@@ -46,8 +46,9 @@ result.dwell_time_arrays()            # per-state dwell durations, burst-edge dw
 index; `summary` is the JSON-serialisable result the CLI writes as
 `h2mm_result.json`. On the 2980 bursts (228 338 photons) of the double-labelled
 DNA fixture (`burst_selection/tests/data/bh_spc132_sm_dna/burstwise_All 0.1000#15`)
-this selects four states with E = 0.03, 0.22, 0.62 and 0.88 in about a minute.
-The same run from the shell is `h2mm compute <folder> --file-type SPC-130
+this returns four states with E = 0.03, 0.22, 0.62 and 0.88 in about a minute. BIC still falls at four, the
+end of the range, while ICL has its minimum at three: see [how many
+states](19_h2mm_hidden_markov.md#how-many-states). The same run from the shell is `csc h2mm compute <folder> --file-type SPC-130
 --donor-channels 0,8 --acceptor-channels 1,9 --max-states 4`. From the guided
 facade it is `bursts.h2mm(states=(1, 2, 3))`, which returns the same
 `H2mmAnalysis` as `.analysis`.
@@ -67,13 +68,14 @@ path** — and the *Rates and states* tables, beside the *H2MM settings* and
   the recovered state efficiencies (an E–S scatter when an Aex stream is present).
 - **Transition-density plot** — E *before* vs E *after* each transition, showing
   which states inter-convert.
-- **Model selection** — BIC/ICL vs number of states; the minimum is the selected
-  model.
+- **Model selection** — BIC/ICL vs number of states. A minimum inside the scanned range selects the
+  model; a curve still falling at its end has selected nothing.
 - **Per-state dwell-time distributions** — the residence times, giving the rates.
   **Burst-edge dwells are left out.** A dwell that touches its burst's first or
   last photon did not end — the burst did — so its duration is a lower bound set
-  by the photon selection rather than by the kinetics. Including them bends every
-  distribution toward the burst-duration distribution, and a state slower than a
+  by the photon selection rather than by the kinetics. The dwells that remain are still too short on
+  average, because only short ones fit into a burst: read the rates off *Rates and states*, not off these
+  plots. A state slower than a
   burst has *nothing else*: its "dwell times" would be burst lengths. When that
   happens the panel says so (*S1: no dwell ended within a burst*) instead of
   drawing a confident wrong answer — read it as "this state is slower than your
@@ -84,9 +86,10 @@ path** — and the *Rates and states* tables, beside the *H2MM settings* and
 The per-dwell table — one row per Viterbi dwell, with its state, photon count,
 duration, measured E/S, per-colour mean micro time and the `Is Edge` flag — is
 written to `h2mm_dwells.csv`, and **Dwells in ndX** opens exactly that table
-in ndX (**Export dwells** writes it as CSV). Gate on state and duration, drop the censored dwells with `Is Edge`, and
-plot any pair of columns against each other; it is the same builder the CSV
-comes from, so what you explore is what a later reader gets.
+in ndX (**Export dwells** writes it as CSV). Gate on state and duration and
+plot any pair of columns against each other. `Is Edge` marks dwells cut off by the end of the
+burst. Do not drop them to read off rates: the dwells that remain are too short on average
+({ref}`why <concept-h2mm>`). Take the rates from the transition matrix. The window and the CSV use the same table.
 
 ```{figure} figures/30_h2mm_results.png
 :name: fig-30-h2mm-results
@@ -114,10 +117,12 @@ measure it, so *Rates and states* shows `< 0.25` 1/s with a waiting time
 `> 3.96e+03` ms, and the *Dwell FRET* kinetic scheme draws no arrow for it. Most
 such rates sit at the numerical floor of the transition matrix (1e-12 per tick,
 7.4e-05 1/s on this sample's 13.5 ns clock). In the four-state fit above,
-S0 → S2/S3, S2 → S3 and S3 → S0/S1 are bounds; S1 → S0 = 1.1 1/s (about four
-events) is the slowest measured rate.
+S0 → S2/S3, S2 → S3 and S3 → S0/S1 are bounds; S1 → S0 = 1.1 1/s is the slowest
+listed rate. It rests on about one event: the expected number is the rate times the time spent in that
+state (occupancy 0.28 × 3.96 s = 1.1 s), not the whole time. Check such a rate with **Bootstrap**.
 
 ## See also
 
-- `chisurf/plugins/burst/burst_h2mm/` (`core/analysis.py`, `gui/native.py`); theory in {ref}`concept-h2mm`.
+- `chisurf/plugins/burst/burst_h2mm/` (`core/analysis.py`, `gui/native.py`); theory in
+  {ref}`concept-h2mm`.
 - Uncertainty & simulation validation: [tutorial 31](31_h2mm_simulation_validation.md).

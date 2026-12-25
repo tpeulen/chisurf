@@ -79,7 +79,7 @@ class BurstParameters:
         """The parameters of a block search, as tttrlib names them."""
         if self.algorithm == "cusum_sprt":
             return {"min_photons": int(self.min_photons)}
-        out = {"L": int(self.min_photons)}
+        out: dict[str, float] = {"L": int(self.min_photons)}
         if self.algorithm in SIGNIFICANCE_ALGORITHMS:
             out["min_significance"] = float(self.min_significance)
         return out

@@ -369,7 +369,7 @@ class BurstSelectionNativeApp(TourTarget, ImApp):
             if self.speculation is not None and not force
             else None
         )
-        if ahead is not None:
+        if ahead is not None and self.speculation is not None:
             if self.speculation.result_for(key) is None and not self.speculation.error_for(key):
                 self.speculation.want(key, self.model.files, ahead, delay_s=0.0)
                 self.speculation.tick()
@@ -412,7 +412,7 @@ class BurstSelectionNativeApp(TourTarget, ImApp):
             key = m.search_key() if request is not None else None
         except Exception:  # noqa: BLE001 - nothing to search ahead; Next searches itself
             return
-        if request is None or key == self._stored_key:
+        if request is None or key is None or key == self._stored_key:
             return
         if m.ahead is not None and key != self._shown_key:
             m.drop_ahead()  # the bursts on show are the old settings'
@@ -536,7 +536,7 @@ class BurstSelectionNativeApp(TourTarget, ImApp):
         from chisurf.core.api import dataset_objects
 
         uids = list(uids) + [""] * (len(paths) - len(uids))
-        by_address = {}
+        by_address: dict = {}
         try:
             datasets = list(dataset_objects())
         except Exception:  # noqa: BLE001 - no workspace (the tool alone): the uids handed over
@@ -702,7 +702,7 @@ class BurstSelectionNativeApp(TourTarget, ImApp):
         has_files = bool(m.files)
         has_result = m.has_processed
         shown = m.display_frame is not None
-        buttons = [
+        buttons: list[dict] = [
             {
                 "label": action_caption("example"),
                 "key": "load_example",
@@ -920,7 +920,7 @@ class BurstSelectionNativeApp(TourTarget, ImApp):
 
     def _split_search(self, params: list[dict]) -> tuple[list[dict], list[dict]]:
         """The search's parameters Simple shows, and the rest (Advanced, folded)."""
-        names = ESSENTIAL_SEARCH_PARAMETERS.get(str(self.model.algorithm))
+        names: tuple[Any, ...] | None = ESSENTIAL_SEARCH_PARAMETERS.get(str(self.model.algorithm))
         if names is None:
             names = tuple(p.get("attr") for p in params[:3])
         essential = sorted(

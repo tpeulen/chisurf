@@ -49,9 +49,8 @@ Three things follow, and they are the reason for the change:
 
 The vendor file still works everywhere a `.pto` does — nothing stops you opening
 a `.ptu` directly. And the legacy `…4` folders are still *read*. Burst Selection
-decides where its results go from what it was given: a `.pto` keeps its bursts
-inside, a vendor file gets a `bi4_bur/` folder beside it — the **Files** tab
-says which (*Results go to: …*).
+always writes its bursts into a container: into the `.pto` you gave it, or into a new `.pto` for a vendor file. The old
+`bi4_bur/` folder is written only when you ask for it ({doc}`34_exporting_burst_data`).
 
 ```python
 from chisurf.plugins.core.formats.staging import import_measurement, open_tttr
@@ -108,6 +107,7 @@ import numpy as np
 import tttrlib
 
 d = tttrlib.TTTR("measurement.ptu", "PTU")      # or "HT3", "SPC-130", "PHOTON-HDF5"
+assert len(d), "no photons: wrong path or type"  # a missing file gives an empty stream, no error
 macro = np.asarray(d.macro_times)               # experiment-clock ticks
 micro = np.asarray(d.micro_times)               # TCSPC channel per photon
 route = np.asarray(d.routing_channels)          # detector per photon
@@ -117,15 +117,20 @@ res_micro = d.header.micro_time_resolution       # seconds / channel
 
 # micro-time (TCSPC) histogram of one detector
 sel = d[np.where(route == 0)[0]]
-hist, edges = np.histogram(sel.micro_times, bins=d.number_of_micro_time_channels)
+n = d.header.number_of_micro_time_channels
+hist = np.bincount(sel.micro_times, minlength=n)[:n]      # one bin per TCSPC channel
+time_ns = np.arange(n) * res_micro * 1e9
 
 # export to the interoperable Photon-HDF5 format -- name the container type
 d.write("measurement.h5", "PHOTON-HDF5")
 ```
 
-The container type is what selects the format, not the extension:
-`d.write("measurement.photon-hdf5")` without it writes the input's own record
-format (SPC-130 events for an `.spc`) under that name, which no HDF5 reader
+Do not use `np.histogram(micro_times, bins=n)` for a decay: it divides the range from the first to the last
+photon into *n* bins, which are then narrower than a channel, and the decay gets regular empty bins.
+
+Name the container type when you write. Without it tttrlib goes by the extension (`.h5` and `.hdf5` give
+Photon-HDF5, `.ptu` a PTU file), and an extension it does not know keeps the input's format:
+`d.write("measurement.photon-hdf5")` writes SPC-130 events for an `.spc` under that name, which no HDF5 reader
 opens. With the type, `BH_SPC132.spc` round-trips through Photon-HDF5 with all
 183 657 photons.
 

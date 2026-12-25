@@ -17,14 +17,18 @@
 
 from __future__ import annotations
 
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from emtk.i18n import tr
 
+from chisurf.plugins.core.acq.gui.record_host import RecordHost
 from chisurf.plugins.core.acq.live.window_check import LiveWindowCheck
 
+if TYPE_CHECKING:
+    from chisurf.emtk.excitation_windows import WindowsReview
 
-class WindowCheckMixin:
+
+class WindowCheckMixin(RecordHost):
     """The live window check and the windows taken from a measurement."""
 
     def _init_window_check(self) -> None:
@@ -37,7 +41,7 @@ class WindowCheckMixin:
         #: µs-ALEX laser windows taken from the data (seconds of the cycle; ``None``: halves)
         self.alex_windows_override: dict | None = None
         #: the review dialog the view hosts for *From a measurement…* (the view draws it)
-        self.windows_review_requested = None
+        self.windows_review_requested: WindowsReview | None = None
 
     # -- during a run ---------------------------------------------------------------------------
     def window_check_reset(self) -> None:

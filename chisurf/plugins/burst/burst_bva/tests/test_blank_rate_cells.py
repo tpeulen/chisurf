@@ -43,3 +43,16 @@ def test_an_empty_rate_cell_is_missing_and_the_files_stack(tmp_path):
     rate = numeric_column(table, "G|G Count Rate (KHz)")
     np.testing.assert_array_equal(np.isnan(rate), [False, False, True, False])
     np.testing.assert_allclose(rate[[0, 1, 3]], [12.5, 12.5, 3.0])
+
+
+def test_a_table_without_the_classes_column_has_no_tested_bursts():
+    """Mean and SD without the classes (another writer's table) compared ``None`` with 0."""
+    from chisurf.core.fluorescence.burst import variance
+    from chisurf.plugins.burst.burst_bva.gui.view_model import BvaViewModel
+
+    table = {
+        variance.column("bva", source): np.array([0.3, 0.4], dtype=float)
+        for source in ("mean", "sd")
+    }
+    for picked in (BvaViewModel.valid_bursts(table), BvaViewModel.dynamic_bursts(table)):
+        assert [part.size for part in picked] == [0, 0]

@@ -13,7 +13,7 @@ from __future__ import annotations
 import json
 import logging
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 from emtk import im
@@ -235,7 +235,7 @@ class ChimolHostApp(ImApp):
     def _set_pixel_ratio(chimol, ratio: float) -> None:
         """Render the offscreen canvas at the host's physical-pixel density."""
         renderer = chimol.renderer
-        canvas = getattr(renderer, "_canvas", None)
+        canvas: Any = getattr(renderer, "_canvas", None)
         get_ratio = getattr(canvas, "get_pixel_ratio", None)
         set_ratio = getattr(canvas, "set_pixel_ratio", None)
         if not callable(get_ratio) or not callable(set_ratio):

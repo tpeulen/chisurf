@@ -712,7 +712,7 @@ def find_most_probable(block, seed, maxiter):
 # --------------------------------------------------------------------------------------------
 # running many independent evaluations (worker processes, cooperative cancel)
 
-_WORKER = {}
+_WORKER: dict = {}
 
 
 def _worker_init(payload):
@@ -1527,8 +1527,8 @@ class GraphResult:
     name: str
     graph: object = field(repr=False)
     views: list = field(default_factory=list)
-    k_table: np.ndarray = None
-    structure: dict = None
+    k_table: np.ndarray | None = None
+    structure: dict | None = None
 
     def view(self, label):
         """The view of one block.

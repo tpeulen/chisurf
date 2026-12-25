@@ -208,7 +208,7 @@ irf_estimation
 | [Polymer inter-dye distance distributions](03_polymer_distance_distributions.md) | `rdf.saw_nu`, `rdf.ising_chain` |
 | [FIDA — photon-counting histograms](04_fida_pch.md) | `core.models.pch.fida` |
 | [Enderlein MDF & two-focus FCS](05_enderlein_mdf_two_focus_fcs.md) | `core.fluorescence.fcs.enderlein` |
-| [ns-FCS second-order correlation](06_nsfcs_second_order.md) | `core.fluorescence.fcs.correlate.second_order_correlation` |
+| [Three-photon correlation g(3)](06_nsfcs_second_order.md) | `core.fluorescence.fcs.correlate.second_order_correlation` |
 | [RCM detection calibration](07_rcm_calibration.md) | `tttrlib.rcm_from_dye_solutions` |
 | [Burst Variance Analysis (BVA)](08_burst_variance_analysis.md) | `tttrlib.BurstVariance`, `burst_bva` plugin |
 | [Diffusion FCS](09_diffusion_fcs.md) | FCS models + `fcs_correlator` plugin |
@@ -300,13 +300,13 @@ irf_estimation
 | [Finding spots and objects in an image](84_spot_finder.md) | `spot_finder` (a step of Image Tools), `csc spot-finder`, `spot_finder.core.spots` |
 | [Checking a burst folder before an MFD fit](85_mfd_prepare.md) | `mfd_prepare` (File → Data → MFD Prepare; CLI/RPC), `core.fluorescence.mfd.prepare` |
 | [Browsing a folder of scan images](86_image_browser.md) | `tttr_image_browser` (Spectroscopy → Imaging → Image Tools → Browser), `csc tttr-image-browser`, `core.image` |
-| [Detector setup: channels, PIE windows, timing and LUTs](87_channel_definition.md) | `setup_channel_definition` (Setup → Settings → Channel Definition), the shared detector setup editor |
+| [Detector setup: channels, PIE windows, timing and LUTs](87_channel_definition.md) | `setup_channel_definition` (File → Setup → Settings → Channel Definition), the shared detector setup editor |
 | [FRET docking and pair selection](88_fret_docking.md) | `fret_docking` (Structure → FRET → Docking & Screening), `fret` CLI, `fret.dock` RPC |
 | [The PSF measured on beads](93_psf_determination.md) | `psf_determination` (Imaging), `psf-determination` CLI, `PsfViewModel`, `psf_determination.fit.run` RPC |
 | [States and rates from a binned trace](92_hmm_binned_traces.md) | `hmm` (Spectroscopy → Kinetics), `csc hmm`, `HmmViewModel`, `hmm.fit` RPC |
 | [The G-factor of a polarised setup](91_vv_vh_g_factor.md) | `vv_vh_g_factor` (Spectroscopy → Decay), `csc`/`vv-vh-g-factor`, `GFactorModel` |
-| [The Settings window: one list, every settings panel](97_settings_hub.md) | `setup` (Setup → Settings), the hub that hosts every settings panel |
-| [Updating ChiSurf](90_updater.md) | `updater` (Setup → Settings → Updates), version check, changelog, Update Now |
+| [The Settings window: one list, every settings panel](97_settings_hub.md) | `setup` (File → Setup → Settings), the hub that hosts every settings panel |
+| [Updating ChiSurf](90_updater.md) | `updater` (File → Setup → Settings → Updates), version check, changelog, Update Now |
 | [Aligning detectors in micro time](88_microtime_shifter.md) | `microtime_shifter` (Tools → Photon data), `csc microtime-shift`, `core.fio.tttr_shift` |
 | [The FRET calculator](107_fret_calculator.md) | `fret_calculator` (Tools → Calculators), `fret_calculator.*` RPC, `core.algorithms` |
 | [Sampling a protein under FRET distance restraints](106_protein_monte_carlo.md) | `proteinmc` (no menu entry; CLI), `csc proteinmc`, `ProteinMCRunner` |

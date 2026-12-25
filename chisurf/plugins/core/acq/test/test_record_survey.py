@@ -47,8 +47,10 @@ def _model(tmp_path, planted, *, area=(10.0, 10.0, 12.8, 12.8)) -> RecordModel:
             frames=2,
         )
     )
-    model.imaging_sample = lambda: ImagingSample(
-        positions=planted, bead_brightness=80.0, cell=False
+    setattr(
+        model,
+        "imaging_sample",
+        lambda: ImagingSample(positions=planted, bead_brightness=80.0, cell=False),
     )
     model.survey_area_kind = "custom"
     model.survey_x0_um, model.survey_y0_um, model.survey_w_um, model.survey_h_um = area

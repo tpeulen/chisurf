@@ -30,6 +30,8 @@ from emtk import im
 from emtk import style as _style
 from emtk.i18n import tr
 
+from chisurf.plugins.core.acq.gui.record_host import RecordHost
+
 HERE = Path(__file__).resolve().parent
 CALIBRATION_FILE = "instrument_calibration.json"
 HISTORY_FILE = "reference_history.jsonl"
@@ -168,10 +170,11 @@ def wavelength_rgb(nm: float | None, fwhm_nm: float = 40.0) -> tuple[float, floa
     rgb = np.clip(rgb, 0.0, None)
     rgb = rgb / rgb.max() if rgb.max() > 0 else rgb
     srgb = np.where(rgb <= 0.0031308, 12.92 * rgb, 1.055 * rgb ** (1 / 2.4) - 0.055)
-    return tuple(float(c) for c in np.clip(srgb, 0.0, 1.0))
+    red, green, blue = (float(c) for c in np.clip(srgb, 0.0, 1.0))
+    return red, green, blue
 
 
-class CalibrationMixin:
+class CalibrationMixin(RecordHost):
     """The Calibration dock's model (mixed into the Record tool's model)."""
 
     calibration_step = ""
@@ -424,8 +427,8 @@ class CalibrationMixin:
                 if self.shutters is not None
                 else -1.0
             )
-            if raw < 0 and hasattr(self.laser, "get_parameter"):
-                raw = float(self.laser.get_parameter("diode_raw", -1))
+            if raw < 0 and laser is not None and hasattr(laser, "get_parameter"):
+                raw = float(laser.get_parameter("diode_raw", -1))
             if raw < 0:
                 return None
             offset = self.calculate_diode_offset(exclude_slot=head.slot)
@@ -484,6 +487,7 @@ class CalibrationMixin:
                 message=self.status_detail or tr("The measurement could not start."),
             )
             return False
+        assert self.session is not None  # calibration_measure started it
         info = self.session.source.info
         colour = str(getattr(self.session.experiment, "donor", "") or "G").split("|", 1)[0] or "G"
         watch_power = self.reference_power_now(step)
@@ -630,7 +634,8 @@ class CalibrationMixin:
                     self.laser_emission_on()
             else:  # uncorrelated light, dark counts: no laser
                 self.laser_off()
-        self._calibrating = step  # before Start: it lets the reference run past the gate
+        # before Start: it lets the reference run past the gate
+        self._calibrating: dict | None = step
         self._run_temp_start = self.room_temperature()
         started = self.start()
         # the Run panel keeps the user's own name, Stop after and duration
@@ -659,7 +664,7 @@ class CalibrationMixin:
                 watch.expire()
             else:  # a fixed-time reference (buffer): complete
                 watch.state, watch.progress = "done", 1.0
-        if watch is not None and watch.state in ("abort", "timeout"):
+        if flow is not None and watch is not None and watch.state in ("abort", "timeout"):
             # the sample (or the quality) was not right: nothing stored, the user is told why
             self._append_history(
                 {

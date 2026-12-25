@@ -97,7 +97,7 @@ def _grab_13_burst_selection(work: pathlib.Path | None = None, grab: bool = True
         render(app, "13_burst_selection_filter.png", size=(1600, 1000), driver=driver)
         app.docks.focus("trace")
         render(app, "13_burst_selection_mcs.png", size=(1600, 1000), driver=driver)
-    folder = pathlib.Path(meta["output_folder"])
+    folder = pathlib.Path(app.model.result["output_paths"]["output_folder"])
     app.close()
     return folder
 
@@ -105,26 +105,38 @@ def _grab_13_burst_selection(work: pathlib.Path | None = None, grab: bool = True
 # ── guide 08: BVA ───────────────────────────────────────────────────────
 
 
-def _grab_08_bva_tool(folder: pathlib.Path | None = None) -> None:
-    """BVA (native app) on the burst folder Burst Selection wrote for the ten dsDNA files."""
+def _grab_08_bva_tool(work: pathlib.Path | None = None) -> None:
+    """BVA (native app) on a burst run of m000.pto, picked from the workspace as after a drop."""
     from emtk.testing import Driver
 
+    from chisurf.core.plugin.workspace_input import register_result
+    from chisurf.plugins.burst.burst_selection.api.io import write_container
+    from chisurf.plugins.core.formats.classify import container_entries
+    from chisurf.plugins.core.formats.fluorescence.burst import read_bur_file
     from emtk_shot import FIG, app_from, wait
 
     _bh_setup()
-    folder = folder or _grab_13_burst_selection(grab=False)
+    work = work or _sm_dna_copy()
+    # a relative path: the window prints the run's path, and a temporary folder says nothing
+    here = pathlib.Path.cwd()
+    os.chdir(work)
+    bursts = read_bur_file(sorted(pathlib.Path("burstwise_All 0.1000#15/bi4_bur").glob("m000*.bur"))[0])
+    container = write_container(pathlib.Path("m000.spc"), bursts, parameters={}, run="All 0.1000#15")
+    (_, photons), (_, run) = container_entries(container)
+    stream = register_result(photons, kind="photons")
+    register_result(run, kind="bursts", result_of=stream.unique_identifier)
     app = app_from("burst_bva")
-    driver = Driver(app, (1400, 900))
+    driver = Driver(app, (1300, 820))
     driver.frame(3)
-    app.controller.on_paths_dropped([folder])  # Auto update runs the analysis
+    app.controller.set_folder(str(run))
+    app.controller.run(force=True)
     wait(driver, lambda: not app.controller.running and "Done" in app.model.status_text, timeout=600)
-    driver.click("Channel Definitions")
-    driver.frame(3)
-    driver.hover((12.0, 880.0))
+    driver.hover((12.0, 800.0))
     driver.frame(2)
     driver.screenshot(FIG / "08_bva_tool.png")
     print("wrote 08_bva_tool.png:", app.model.status_text, flush=True)
     app.close()
+    os.chdir(here)
 
 
 # ── guide 02: RASP ──────────────────────────────────────────────────────
@@ -234,7 +246,7 @@ def main(names=()):
     work = _sm_dna_copy()
     grabs = {
         "13": lambda: _grab_13_burst_selection(work),
-        "08": lambda: _grab_08_bva_tool(_grab_13_burst_selection(work, grab=False)),
+        "08": lambda: _grab_08_bva_tool(work),
         "02": lambda: _grab_02_rasp_p_same(work),
         "04_pch": _grab_04_pch_tool,
         "12": _grab_12_tttr_to_pto,

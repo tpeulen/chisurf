@@ -1,25 +1,31 @@
 ---
 type: Manual Page
 title: Analysis dock
-description: The analysis dock gathers variables and parameters of the currently active fit window (see Fig.9).
+description: The controls and parameters of the current fit, and the special sections some models add.
 tags: [manual, fitting, analysis, dock]
 ---
 
 # Analysis dock
 
-The analysis dock gathers variables and parameters of the currently active fit window (see **Fig.9**). The Analysis dock changes its content depending on the currently active fit (the activated fit window).
+The **Analysis** dock holds the controls and parameters of the current fit window. Click another fit
+window and the dock follows.
 
-```{image} figures/main_analysis_dock.png
-:align: center
+```{figure} figures/main_analysis_dock.png
+:width: 60%
+
+The dock for the FRET decay of the IBH sample.
 ```
 
-**Fig.9 The Analysis dock.** Opened by the **Analysis** tab of the lower left dock (beside *Plot settings*), it shows the active fit window's analysis (here the FRET decay of the IBH sample, the second window). At the top, the **Fit** section: **▶ Fit** runs the optimizer on the fit, **MCTS** searches the structures the model declares (Monte Carlo tree search) and keeps the best scored, **Sample** samples the posterior of the free parameters, ⚙ holds the sampling and fitting settings, **auto** chooses the fit range from the data, **…** attaches a different dataset, and **Local first** optimizes each dataset on its own before a global fit. **Dataset** selects which fit of the window the controls act on, **Result** which stored result is shown, and **First** / **Last** are the first and last channel of the fit. Below are the model's sections (*Convolution*, *Generic*, ...): each parameter in a row with its value, **Fixed**, its lower and upper bounds (**Lo**, **Hi**, active while **Bounds** is ticked) and the fitted **Error**.
+At the top is the **Fit** section with the buttons to fit and to sample and with the fit range
+({doc}`fit_interface`). Below are the sections of the model, such as *Convolution* and *Generic*
+({doc}`nuisances`). Each parameter is a row with its value, *Fixed*, bounds and error
+({doc}`parameters`).
 
-The analysis dock contains the controls for optimizing the active fit, setting its fitting range, and sampling over the free model parameters (see **Fig.9**). For a fit over a dataset group, **Dataset** selects which member the controls act on.
+A dataset dragged from the **Datasets** list onto a fit window is attached to that fit.
 
-The ChiSurf window has the same dock: the **Fit** section, then the model's own sections, each parameter group a table whose names carry their units (`D [µm²/s]`, `w_r [nm]`). **Code** in a fit window's top-right corner turns the window over to the model's source and its `view.json`; **Plots** turns it back. A dataset dragged from the **Datasets** table onto a fit window is attached to that fit, as **…** does.
+## Special sections
 
-In the native window the model's special sections are drawn too:
+Depending on the model there are also:
 
 - **Curve pickers** (IRF, Background, Lin. table, a described model's measurements): **…** lists the session's datasets and the pick is copied into the model; **✕** unloads it. The IRF shows its FWHM.
 - **Component tables** pair a component's parameters on one row (`x_L | τ_L`).
@@ -28,5 +34,3 @@ In the native window the model's special sections are drawn too:
 - **Anisotropy**: *VV/VH diag* and *show r(t)* (data and model r(t), uncorrected and corrected, with g, l1, l2, the backgrounds and the VH–VV shift as live fields, *Reset* and *Save CSV*).
 - **L-curve**: the sweep window (*min*, *max*, *N*), *⟳ sweep*, *⌾ corner*, and a click on the curve picks that weight.
 - **Rate matrices**, **scalar tables**, a structure fit's **PDB ensemble** list, a mixture's **fits** (add, remove, fractions), a sampler's **start / stop** with its progress, and the global fit's **parameter table** (filter, column picker, *Link row*, export to CSV).
-
-Every change goes to the model through the server; a section accepts only what the model's `view.json` declares.

@@ -498,12 +498,14 @@ class SimLaser(LaserBackend):
         if trigger_index is not None:
             h.trigger_index = int(trigger_index)
         if enabled is not None and 0 <= h.output < SEQUENCER_OUTPUTS:
+            assert self._sim.oscillator is not None  # made in _open_device
             self._sim.oscillator.output_enabled[h.output] = bool(enabled)
 
     def _set_oscillator(
         self, base_hz, divider, burst_lengths, output_enabled, sync_enabled, sync_inverse, delays_ns
     ) -> None:
         o = self._sim.oscillator
+        assert o is not None  # made in _open_device
         if base_hz is not None:
             o.base_hz = float(base_hz)
         if divider is not None:
@@ -562,7 +564,7 @@ class SepiaBackend(LaserBackend):
     def __init__(self, serial: str = "") -> None:
         super().__init__()
         self._serial = str(serial)
-        self.device = None
+        self.device: Any = None  # a phacq device while open
         self._slots: list[int] = []
 
     @classmethod
@@ -999,7 +1001,7 @@ class CmcLightBackend(LaserBackend):
         self._tcp_port = int(tcp_port)
         self._simulated = bool(simulated or self._port in ("sim", "simulated"))
         self._allow_simulated = bool(allow_simulated)
-        self.source = None
+        self.source: Any = None  # a cmc_light LaserSource while open
         self._channel_map: dict[int, int] = {}  # slot -> 1-based channel index
         self._enabled_slots: set[int] = set()
         self._diode_marked: float | None = None
@@ -1381,6 +1383,7 @@ def propose_pie_windows(
     if len(names) != len(slots):
         raise ValueError(f"{len(names)} names for {len(slots)} excitation slots")
     osc = laser.oscillator if isinstance(laser, LaserState) else laser.get("oscillator")
+    assert osc is not None  # it has slots
     seq = (
         osc.sequence_period_s
         if isinstance(osc, OscillatorState)
@@ -1423,7 +1426,7 @@ def ptu_tags(backend: LaserBackend | None, program: dict | None = None) -> dict:
                     tags[f"UsrHeadName({i})"] = str(head["name"])
             return tags
         return {}
-    tags: dict = {}
+    tags = {}
     try:
         s = dict(dev.settings())
         info = dev.information()

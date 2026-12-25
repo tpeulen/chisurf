@@ -1000,7 +1000,7 @@ class BurstDataSelectionApp(TourTarget, ImApp):
         kind = kind_of(row)
         colour = row.partition(":")[2]
         calibration = getattr(self.source, "calibration", {}) or {}
-        cells = dict(_NO_NUMBERS)
+        cells: dict[str, Any] = dict(_NO_NUMBERS)
         label = row_label(row, self.setup())
         purpose = tr(ROW_PURPOSE.get(kind, ""))
         if not files:
@@ -1291,8 +1291,9 @@ class BurstDataSelectionApp(TourTarget, ImApp):
         if self.selected_index is None and self._paths():
             self.selected_index = 0
         self.message = "" if added or row else "Nothing new to add (already in the list)."
-        if callable(getattr(self.source, "on_change", None)) and by_group:
-            self.source.on_change()
+        on_change = getattr(self.source, "on_change", None)
+        if callable(on_change) and by_group:
+            on_change()
         return int(added or (len(paths) if row else 0))
 
     def _tag_workspace(self, paths) -> None:

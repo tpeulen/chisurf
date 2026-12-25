@@ -116,7 +116,7 @@ def export_legacy_cmd(container: str, out_dir: str) -> None:
     ``<ending>4/<stem>.<ending>`` companion per analysis, each with one row per
     burst (a burst the analysis skipped is a row of zeros, never a missing row).
     """
-    from ..core import export_legacy
+    from chisurf.plugins.core.formats.fluorescence.legacy_export import export_legacy
 
     try:
         written = export_legacy(container, out_dir)

@@ -115,7 +115,7 @@ ana = analyse(traces, min_states=2, max_states=4)
 ana.n_states, [s.mean for s in ana.states], ana.scan
 ```
 
-and `ebfret compute stacked.dat --min-states 2 --max-states 4` does it from the
+and `csc ebfret compute stacked.dat --min-states 2 --max-states 4` does it from the
 command line.
 
 The numerical core is a line-by-line port of ebFRET's MATLAB code, checked

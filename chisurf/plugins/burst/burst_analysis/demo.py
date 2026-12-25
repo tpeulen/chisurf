@@ -134,7 +134,7 @@ def _diffusing(
     t = truth or TRUTH
     from chisurf.core.fluorescence.simulation import build_engine, seeds
 
-    cfg = {
+    cfg: dict[str, Any] = {
         "settings": {
             "dt": 0.002,
             "n_ph_max": int(n_photons),

@@ -1,28 +1,30 @@
 ---
 type: Manual Page
 title: Parameter scan
-description: A Chi Square support plane analysis around the minimum (the fitted solution) can be performed in in fits/model that offer a "Parameter scan".
+description: Vary one parameter, refit the others, and read its uncertainty from the curve.
 tags: [manual, parameter, scan]
 ---
 
 # Parameter scan
 
-A Chi Square support plane analysis around the minimum (the fitted solution) can be performed in in fits/model that offer a "Parameter scan". In the parameter scan a free model parameter can be selected from a dropdown menu. The selected parameter is varied in a defined range. Other free model parameters are optimized.
+A scan shows how well the data determine one parameter. The parameter is held at a series of values, all
+others are fitted again at each of them, and χ²ᵣ is plotted against the value.
 
-```{image} figures/fit_window_parameter_scan.png
-:align: center
+```{figure} figures/fit_window_parameter_scan.png
+:width: 100%
+
+The scan of the lifetime `t0` of the IBH sample.
 ```
 
-**Fig.19 Parameter scan plots** are offered by fits of certain models. In the
-**Plot settings** dock (left) pick the *Parameter*, the *Scan range* (relative
-below and above the fitted value, and the number of steps) and press **scan**;
-the other free parameters are re-optimised at every step, and the $\chi^2_r$
-curve of the scanned parameter is drawn (right; the lifetime `t0` of the IBH
-sample fit). **Smart scan** walks out from the optimum until each *p value*
-threshold is crossed; *Bound range* keeps the scan inside the parameter's
-bounds. The $\chi^2_r$ curve can be used to estimate the uncertainty of the
-parameter.
+1. Fit first. The scan starts from the optimum.
+2. Choose the *Parameter scan* tab of the fit window.
+3. In the **Plot settings** dock pick the *Parameter* and the *Scan range*, given as fractions below and
+   above the fitted value, and the number of steps.
+4. Press **scan**. *Bound range* keeps the scan inside the parameter's bounds.
 
-This procedure (Support plane analysis) produces a $\chi^2_r$ curve of the scanned parameter that can be used to estimate uncertainties (**Fig.19**). Upper limits of $\chi^2_r$ at a chosen confidence level are computed with the {doc}`FRET/F-Calculator <fcalculator>`.
+**Smart scan** needs no range. It walks away from the optimum until the *p value* thresholds are crossed.
 
-Reduced Chi Square
+A narrow parabola means a well determined parameter, a flat curve means the data do not determine it. The
+error at a chosen confidence level is where the curve crosses the χ²ᵣ limit of the
+{doc}`F-test calculator <fcalculator>`. When parameters are correlated, {doc}`sampling <parameter_sampling>`
+says more.

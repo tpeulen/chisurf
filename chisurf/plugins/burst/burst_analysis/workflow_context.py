@@ -9,7 +9,7 @@ from __future__ import annotations
 import logging
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Mapping
+from typing import TYPE_CHECKING, Any, Mapping
 
 logger = logging.getLogger(__name__)
 
@@ -42,6 +42,9 @@ class BurstWorkflowContext:
     #: with hashes, dye and D source, fit parameters with uncertainties, G, buffer, IRF, what was
     #: estimated. Written into each measurement's container with the bursts.
     calibration_report: dict[str, Any] = field(default_factory=dict)
+
+    if TYPE_CHECKING:  # no field: set by the hub when a search or fusion wrote a legacy tree
+        legacy_burst_folder: Path | None = field(init=False)
 
     def rows(self) -> dict[str, str]:
         """``{path: row}`` as the current setup shows them (:func:`.samples.resolve_row`)."""
@@ -221,7 +224,7 @@ def materialize_handoff(
                         raw_path,
                         frame,
                         parameters=context.to_payload(),
-                        run=run_name or None,
+                        run=run_name or "",
                     )
                 )
             )

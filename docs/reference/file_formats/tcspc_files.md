@@ -11,7 +11,8 @@ The **TCSPC** experiment has four readers, chosen as the **File type** in the
 **Read data** dock. Each one's settings appear under *File parameters*; they
 change the reader directly and are saved with a project.
 
-## TXT/CSV {#tcspc-txtcsv}
+(tcspc-txtcsv)=
+## TXT/CSV
 
 The settings form has three groups: **CSV input**, **Timing** and
 **Anisotropy (VV/VH)**.
@@ -79,7 +80,8 @@ The lower-level `read_tcspc_csv` also takes explicit sets of matrix columns.
 
 ---
 
-## TTTR-file {#tcspc-tttr}
+(tcspc-tttr)=
+## TTTR-file
 
 Builds a decay from a time-tagged photon stream (PicoQuant PTU/HT3, Becker &
 Hickl SPC, …) with `tttrlib`, by histogramming the micro-times. Implemented by
@@ -117,7 +119,8 @@ Hickl SPC, …) with `tttrlib`, by histogramming the micro-times. Implemented by
 
 ---
 
-## Becker-SDT {#tcspc-sdt}
+(tcspc-sdt)=
+## Becker-SDT
 
 Reads a Becker & Hickl `.sdt` file (see {doc}`becker_hickl_files`). Choose the
 file under **File**; **File information** shows its identification, title,
@@ -145,7 +148,8 @@ original file; reading or previewing needs the file.
 
 ---
 
-## Simulator {#tcspc-simulator}
+(tcspc-simulator)=
+## Simulator
 
 Simulates decays instead of reading them. The form has three tabs —
 **Decay**, **Anisotropy** and **Preview** — and opens with the sample name

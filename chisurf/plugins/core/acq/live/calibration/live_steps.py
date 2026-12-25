@@ -234,7 +234,8 @@ def background(run: dict, params: dict) -> tuple[dict, str]:
 @analysis("dnl")
 def dnl(run: dict, params: dict) -> tuple[dict, str]:
     min_counts = float(params.get("min_counts_per_bin", 100))
-    out, parts = {}, []
+    out: dict[str, Any] = {}
+    parts: list[str] = []
     for ch, h in sorted(_channels(run).items()):
         used = h[h > 0]
         if used.size == 0:

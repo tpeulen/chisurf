@@ -375,7 +375,7 @@ def reference_tables_from_files(
     channels = sorted({int(c) for c in np.unique(route)}) if channels is None else list(channels)
     counts = {ch: _lut.histogram_micro(micro[route == ch], n_bins).astype(float) for ch in channels}
     if range_start is None or range_stop is None:
-        lo, hi = default_usable_range(sum(counts.values()))
+        lo, hi = default_usable_range(np.asarray(sum(counts.values())))
         range_start = lo if range_start is None else range_start
         range_stop = hi if range_stop is None else range_stop
     return build_reference_tables(

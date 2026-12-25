@@ -86,7 +86,7 @@ def iter_chunks(path: str, records: int | None = None):
             yield chunk, at, info.n_records
 
 
-def _tttr(macro, micro, routing, events, like):
+def _tttr(macro, micro, routing, events, *, like):
     import tttrlib  # noqa: PLC0415
 
     out = tttrlib.TTTR(
@@ -200,7 +200,7 @@ def analyse_chunked(
     split_bursts = 0
     for chunk, at, total_records in iter_chunks(path, records):
         n_total += len(chunk)
-        if detected is None:
+        if detected is None or exp is None:
             report(0.02, "detecting the experiment (first chunk)")
             detected = detect_experiment(chunk)
             exp = experiment or detected
@@ -265,6 +265,7 @@ def analyse_chunked(
         done_photons += cut
         del work, b, chunk
     duration = t_end
+    assert detected is not None and exp is not None  # a file has at least one chunk
     for e in {id(detected): detected, id(exp): exp}.values():
         e.duration_s = duration
         e.n_photons = n_total
@@ -288,10 +289,10 @@ def analyse_chunked(
         extra=rows["extra"],
     )
     rates = {k: v / bin_s * 1e-3 for k, v in acc.trace.items()}
-    micro = (
+    micro_hist = (
         {c: (micro_edges, h) for c, h in micro_counts.items()} if micro_edges is not None else {}
     )
-    return detected, exp, bursts, {"bin_s": bin_s, "rates": rates}, micro
+    return detected, exp, bursts, {"bin_s": bin_s, "rates": rates}, micro_hist
 
 
 def one_second_trace(trace: dict):

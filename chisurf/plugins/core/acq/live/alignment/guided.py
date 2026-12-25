@@ -200,7 +200,7 @@ class Meter:
 
     def __init__(self, inst: Instrument, channels, dwell=0.3):
         self.inst, self.channels, self.dwell = inst, tuple(channels), dwell
-        self.hist = []
+        self.hist: list = []
         self.best = 0.0
         self.passed_top = False
 

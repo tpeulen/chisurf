@@ -619,10 +619,6 @@ class ChatModel:
         self._agent_key = None
         return True
 
-    def use_example(self, prompt: str) -> None:
-        """Place *prompt* into the input box ready for the user to edit or send."""
-        self.chat_gui.use_example(prompt)
-
     def export_settings(self) -> dict:
         return {
             "provider": self.provider,
@@ -726,7 +722,7 @@ class ChatModel:
         """A message typed while a run is in progress, handled by :attr:`busy_mode`."""
         mode = self.busy_mode
         if mode == "steer":
-            session = self._agent_session
+            session: Any = self._agent_session
             if (
                 self.provider != "acp"
                 and callable(getattr(session, "steer", None))
@@ -1195,8 +1191,8 @@ class ChatApp(ImApp):
         #: Control rectangles by id: the tour's targets and the driver's click names.
         self.item_rects: dict[str, tuple[float, float, float, float]] = {}
         self.chat_gui.remember = self.remember
-        self.tour = None
-        self.help_window = None
+        self.tour: Any = None
+        self.help_window: Any = None
         super().__init__(gui=self._render, continuous=False)
 
     def attach_help(self, help_window: Any, tour: Any) -> None:

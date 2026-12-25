@@ -1460,7 +1460,7 @@ class MleSession:
                 first_window and gates and int(gates[0][0]) >= int(first_window[1]) - 1
             )
             by_place = default_model if index == 0 or later_window else TAIL_MODEL
-            out[name] = by_role.get(role(name), by_place)
+            out[name] = by_role.get(role(name) or "", by_place)
         return out
 
     def set_binning(self, binning: int) -> None:
@@ -1500,10 +1500,10 @@ class MleSession:
             if det in defaults:
                 self.settings_of(det).model = defaults[det]
         for det in [d for d in self.pending_shift_fixed if d in self.detectors]:
-            settings = self.settings_of(det)
+            own = self.settings_of(det)
             for key, value in self.pending_shift_fixed.pop(det).items():
-                if hasattr(settings, key):
-                    setattr(settings, key, bool(value))
+                if hasattr(own, key):
+                    setattr(own, key, bool(value))
 
     def definition_payload(self) -> dict:
         """Return the portable setup with the current authoritative detector and reader state."""
@@ -1810,14 +1810,14 @@ class MleSession:
             tttr = self.tttrs.get(identity)
             if tttr is None or identity in arrays:
                 continue
-            states, n_states = container_state_array(container, len(tttr))
-            if states is None:
+            photon_states, n_states = container_state_array(container, len(tttr))
+            if photon_states is None:
                 messages.append(f"Split by state: {Path(str(container)).name} has no H2MM run.")
                 continue
-            arrays[identity] = states
+            arrays[identity] = photon_states
             count = max(count, n_states)
             messages.append(
-                f"Split by state: {n_states} states, {int((states >= 0).sum()):,} photons "
+                f"Split by state: {n_states} states, {int((photon_states >= 0).sum()):,} photons "
                 f"labelled ({Path(str(container)).name})."
             )
         return arrays, count, "\n".join(messages)
@@ -1952,7 +1952,7 @@ class MleSession:
                 if enough
                 else (
                     np.asarray(outside, dtype=float),
-                    (times[1] - times[0]) if inside is not None else 1.0,
+                    (times[1] - times[0]) if times is not None and inside is not None else 1.0,
                 )
             )
             irf_raw = np.asarray(irf, dtype=float) if irf is not None else np.zeros_like(counts)
@@ -1981,7 +1981,10 @@ class MleSession:
                 "scatter": parts["scatter"],
                 "fluorescence_share": share,
                 "outside_khz": float(np.sum(outside))
-                / max((times[1] - times[0]) if inside is not None else 1.0, 1e-12)
+                / max(
+                    (times[1] - times[0]) if times is not None and inside is not None else 1.0,
+                    1e-12,
+                )
                 / 1e3,
                 "selection": dict(selection),
             }
@@ -2155,7 +2158,7 @@ class MleSession:
         if tttr is None or not chs or not self.burst_runs()[0].size:
             return None
         binning = self.settings.micro_time_binning
-        kwargs = dict(
+        kwargs: dict[str, Any] = dict(
             detector_ranges=self.detector.get("micro_time_ranges"),
             shift=self.settings.shift if self.polarization_resolved() else 0,
             normalize_counts=-1,
@@ -2184,7 +2187,7 @@ class MleSession:
             self._decay_all[1][self.decay.size // 2 :] = 0.0
         return self.decay
 
-    def decay_all(self, decay: np.ndarray) -> np.ndarray | None:
+    def decay_all(self, decay: np.ndarray | None) -> np.ndarray | None:
         """*decay* with every channel (:meth:`build_decay`), ``None`` when it was not built here."""
         pair = getattr(self, "_decay_all", None)
         return pair[1] if pair is not None and pair[0] is decay else None
@@ -2256,7 +2259,7 @@ class MleSession:
         again from the same source is a new array with the same numbers."""
         import hashlib
 
-        parts = [int(self.settings.micro_time_binning)]
+        parts: list[Any] = [int(self.settings.micro_time_binning)]
         for det in self.detectors:
             irf = np.ascontiguousarray(self.irf_np.get(det, []), dtype=float)
             judged = bool(irf.size and np.any(irf))
@@ -2525,7 +2528,9 @@ class MleSession:
             settings.shift = int(base["shift"])
             return None
         entry = dict(found or {"source": "", "dye": "", "single_molecule": False, "warning": ""})
-        calibrated = (entry.get("shift_vv"), entry.get("shift_vh")) if found else (None, None)
+        calibrated: tuple[Any, Any] = (
+            (entry.get("shift_vv"), entry.get("shift_vh")) if found else (None, None)
+        )
         entry["calibrated_vv"], entry["calibrated_vh"] = calibrated
         entry["calibrated_shift"] = int(base["shift"])
         vv = edits.get("shift_vv", calibrated[0] if calibrated[0] is not None else base["shift_sp"])
@@ -3133,7 +3138,8 @@ class MleSession:
         found = []
         sources: dict[str, dict] = {}
         if scatter:
-            vv = vh = 0.0
+            vv: Any = 0.0
+            vh: Any = 0.0
             seconds = 0.0
             for p in scatter:
                 a, b, t, dt = self._reference_counts(det, p)
@@ -3170,13 +3176,13 @@ class MleSession:
             if float(np.sum(vv[lo:hi]) + np.sum(vh[lo:hi])) <= 0:
                 continue  # a dye these detectors do not see (Alexa 647 on the green ones)
             names = ", ".join(p.name for p in group)
-            listed = reference_dye(group[0])["tau_ns"]
+            listed = (reference_dye(group[0]) or {})["tau_ns"]  # grouped by its dye above
             one = len(self.detectors[det].get("chs", [])) < 2  # one channel: no rotation to see
             # one lifetime for the IRF's deconvolution and the shift calibration: the database's
             # unless the dye's tail clearly says otherwise (then the tail's, and that is said)
             tau, tau_info = reference_lifetime(vv, None if one else vh, dt, listed, window=window)
             for p, (a, b, _t, _dt) in zip(group, counts):
-                dye_entry = reference_dye(p)
+                dye_entry = reference_dye(p) or {}
                 records.append(
                     {
                         "path": str(p),
@@ -3257,7 +3263,9 @@ class MleSession:
         names = ", ".join(Path(p).name for p in paths)
         return self.pattern_histogram(det, paths, 3), f"measured {names}"
 
-    def set_pattern_files(self, kind: str, det: str, paths: list[Path]) -> list[str]:
+    def set_pattern_files(
+        self, kind: str, det: str, paths: collections.abc.Sequence[str | Path]
+    ) -> list[str]:
         """Use the measurements *paths* as the IRF (``kind="irf"``) or background (``"bg"``); returns the detectors set.
 
         With "one for all" the same files serve every detector. Each detector's pattern is computed from the files'
@@ -3266,14 +3274,14 @@ class MleSession:
         detector to the estimate from the photons outside the bursts.
         """
         files, np_dict, _normalize, one = self._pattern_store(kind)
-        paths = [Path(p) for p in paths]
+        files_read = [Path(p) for p in paths]
         dets = list(self.detectors) if one else [det]
         done = []
         for d in dets:
-            got = self._pattern(kind, d, paths)
+            got = self._pattern(kind, d, files_read)
             if got is None:
                 continue
-            files[d] = list(paths)
+            files[d] = list(files_read)
             np_dict[d] = got[0]
             if kind == "irf":
                 self.irf_source[d] = got[1]
@@ -3776,8 +3784,16 @@ class MleSession:
                 if record.get("path"):
                     calibration_paths[str(record["path"])] = None
         native = importlib.import_module("tttrlib._tttrlib")
-        native_dir = Path(native.__file__).parent
+        native_file = native.__file__
+        assert native_file is not None  # an extension module
+        native_dir = Path(native_file).parent
         native_modules = list(native_dir.glob("*tttrlib_burst.*"))
+        sources: tuple[str | Path, ...] = (
+            __file__,
+            Path(__file__).parents[3] / "core/fluorescence/mle/decay_mle.py",
+            native_file,
+            *native_modules,
+        )
         provenance = {
             "schema": "chisurf.burst_mle.inputs/1",
             "algorithm": analysis_cache.algorithm_tag(
@@ -3791,16 +3807,7 @@ class MleSession:
                 "apply_lut": bool(apply_lut),
                 "dither_seed": LUT_DITHER_SEED,
             },
-            "implementation_files": [
-                file_entry(p)
-                for p in (
-                    __file__,
-                    Path(__file__).parents[3] / "core/fluorescence/mle/decay_mle.py",
-                    native.__file__,
-                    *native_modules,
-                )
-                if Path(p).exists()
-            ],
+            "implementation_files": [file_entry(p) for p in sources if Path(p).exists()],
             "calibration_files": [file_entry(p) for p in calibration_paths],
             "split_by_state": bool(self.split_by_state),
             "state_min_photons": int(self.state_min_photons),
@@ -4052,7 +4059,7 @@ class MleSession:
             # the fits become members of that run, not of whichever search is newest.
             from chisurf.plugins.core.formats.analysis_path import split_container_path
 
-            run_of = {}
+            run_of: dict[str, str] = {}
             for path in self.bur_files:
                 box, run = split_container_path(path)
                 if box is not None and run:
@@ -4107,7 +4114,7 @@ class MleSession:
                 "rate_vh_khz": info.get("detector_rate_vh_khz"),
                 "gate_bins": info.get("detector_gate_bins"),
                 "fit_window_rate_khz": float(info["rate_khz"]),
-                "source": names.get(info.get("source"), ""),
+                "source": names.get(info.get("source") or "", ""),
                 "seconds": seconds,
                 # gamma held at rate x duration (the background count prior) or free
                 "count_prior": bool(self.settings_of(det).background_prior)

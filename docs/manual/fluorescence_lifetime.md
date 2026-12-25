@@ -35,15 +35,17 @@ that the fractions are directly readable.
 ## Convolution modes
 
 The measured decay is the model convolved with the instrument response function
-(IRF), so the mode chosen in the {doc}`Convolve panel <nuisances>` decides both
-what is computed and how fast:
+(IRF). **Type** in the {doc}`Convolution box <nuisances>` says which laser pulses count:
 
-| Mode | Use it for |
+| Type | Use it for |
 | --- | --- |
-| Fast exponential | The default for lifetime models. Each exponential is convolved with the IRF analytically, which is exact for this model family and the fastest option. |
-| Fast periodic | The same, but accounting for **incomplete decay between laser pulses**: excitation is periodic, so what is measured in one time window still contains the tail of the previous pulse. Needed whenever the lifetime is not short compared with the pulse period; the laser repetition rate is taken from the panel. |
-| Curve convolution | A numerical convolution of the whole model curve with the IRF. Slower and the only option for a model that is not a sum of exponentials — in particular the {doc}`equation parser <equation_parsing>`. |
+| *per* | The default. Excitation is periodic: the measured window also contains the tail of the earlier pulses. Set the repetition rate *rep* to that of the laser. |
+| *exp* | One laser pulse. Use it when the decay has ended before the next pulse, or for a single-shot simulation. |
+| *full* | For lifetime models the same result as *exp*. |
 
-Switching the convolution off leaves the ideal (unconvolved) decay, which is
+With a repetition rate that is right, *per* is never wrong: if the decay ends within the period, it gives the same curve
+as *exp*.
+
+Switching **Convolve** off leaves the ideal (unconvolved) decay, which is
 useful for inspecting a model but is not what should be compared with data. The
 scatter contribution is added on top of the convolved decay in every mode.

@@ -27,6 +27,7 @@ import pathlib
 import time
 import zipfile
 from collections.abc import Iterable
+from typing import Any
 
 import numpy as np
 
@@ -455,7 +456,7 @@ def _write_container(
     try:
         # Into the given folder with the photons linked (a project's analysis container), or
         # beside the TTTR.
-        target = (
+        target: dict[str, Any] = (
             {"out_dir": container_dir, "raw_data": "sidecar"} if container_dir is not None else {}
         )
         with open_measurement(tttr_path, **target) as m:

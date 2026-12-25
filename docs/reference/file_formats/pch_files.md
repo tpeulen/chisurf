@@ -5,7 +5,8 @@ description: How the PCH experiment turns a TTTR photon stream into a photon cou
 tags: [reference, file-formats, tttr, photons]
 ---
 
-# PCH TTTR files {#pch-tttr}
+(pch-tttr)=
+# PCH TTTR files
 
 How the **PCH** experiment turns a TTTR photon stream into a photon counting
 histogram (PCH). Theory: {doc}`/concepts/pch_fida`; workflow:

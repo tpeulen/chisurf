@@ -335,7 +335,7 @@ def resolve_dataset(address: str) -> Any:
 
     # 1. Exact string match on address or filename
     for d in pool:
-        d_addr = str(getattr(d, "address", "") or "")
+        d_addr: Any = str(getattr(d, "address", "") or "")
         d_fn = str(getattr(d, "filename", "") or "")
         if d_addr == address or d_fn == address:
             return d
@@ -406,7 +406,7 @@ def spec_for(
 
 def plugins_accepting(catalog: dict[str, dict], rows: list[dict]) -> list[tuple[str, Any]]:
     """``[(plugin_id, handoff_spec), ...]`` of the plugins that take every row of *rows*."""
-    out = []
+    out: list[tuple[str, Any]] = []
     if not rows:
         return out
     from chisurf.core.plugin.handoff import specs_of
@@ -433,7 +433,7 @@ def input_section(spec: WorkspaceInput, *, title: str = "Input") -> dict:
     kinds = ", ".join(KINDS[k].plural.lower() for k in spec.kinds if k in KINDS) or ", ".join(
         spec.experiments
     )
-    table = {
+    table: dict[str, Any] = {
         "type": "custom",
         "key": "data_table",
         "description": (
@@ -581,7 +581,7 @@ class WorkspaceInputMixin:
     def workspace_input_expanded(self) -> set:
         """The groups unfolded in the Input table (folded at first)."""
         if not hasattr(self, "_workspace_input_expanded"):
-            self._workspace_input_expanded = set()
+            self._workspace_input_expanded: set = set()
         return self._workspace_input_expanded
 
     @workspace_input_expanded.setter
@@ -728,7 +728,7 @@ def register_result(
             return listed
     dataset = result
     if isinstance(result, (str, bytes)) or hasattr(result, "__fspath__"):
-        from chisurf.core.experiments.linked import reader_for_kind
+        from chisurf.core.experiments.linked import BurstRunReader, reader_for_kind
 
         if not kind:
             raise ValueError("an address needs its kind to enter the workspace")
@@ -738,7 +738,7 @@ def register_result(
             from chisurf.core.data import LinkedDataset
 
             dataset = LinkedDataset(address, data_kind=kind)
-        elif kind == "bursts":
+        elif isinstance(reader, BurstRunReader):
             dataset = reader.make_dataset(address, result_of=result_of)
         else:
             dataset = reader.make_dataset(address)

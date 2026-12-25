@@ -83,8 +83,8 @@ The **curve** is the thing to look at before believing the number:
 * A curve that starts *below* 1 means the two halves already disagree at coarse
   frequencies — usually a split that is not measuring the same object.
 * A curve that never falls through the threshold reports **no crossing**. That
-  is an answer, not an error: either the image is oversampled relative to its
-  resolution, or the halves are not independent (the same file twice, for
+  is an answer, not an error: either the pixels are too coarse for the resolution (the halves still
+  agree at the pixel limit; record with smaller pixels), or the halves are not independent (the same file twice, for
   instance).
 * A crossing in the first few rings means nothing was resolved — too few
   photons, or two channels showing different structures.

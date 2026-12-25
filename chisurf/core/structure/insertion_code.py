@@ -105,9 +105,11 @@ def with_insertion_codes(atoms: np.ndarray, codes) -> np.ndarray:
         return atoms
     if not np.any(codes != ""):
         return atoms
-    descr = [(name, atoms.dtype.fields[name][0]) for name in atoms.dtype.names]
+    names, fields = atoms.dtype.names, atoms.dtype.fields
+    assert names is not None and fields is not None  # a structured array
+    descr = [(name, fields[name][0]) for name in names]
     out = np.zeros(len(atoms), dtype=np.dtype(descr + [(FIELD, "U1")]))
-    for name in atoms.dtype.names:
+    for name in names:
         out[name] = atoms[name]
     out[FIELD] = codes
     return out

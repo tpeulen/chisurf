@@ -57,13 +57,13 @@ around a cycle.
 
 ## From a script
 
-At the object level, assign the master to the follower's `link`:
+At the object level, assign the master to the follower's `link`. Here the donor fit follows the FRET fit:
 
 ```python
 import chisurf
 
 donor, fret = chisurf.fits[0], chisurf.fits[1]
-donor.model.parameters_all_dict["tau1"].link = fret.model.parameters_all_dict["tau1"]
+donor.model.parameters_all_dict["t1"].link = fret.model.parameters_all_dict["t1"]
 ```
 
 Through the action layer, which records the operation in the
@@ -73,18 +73,19 @@ Through the action layer, which records the operation in the
 chisurf.core.actions.dispatch(
     name="parameter.link",
     payload={
-        "source_fit_index": 0,
-        "source_parameter": "tau1",
-        "target_fit_index": 1,
-        "target_parameter": "tau1",
+        "source_fit_index": 1,         # the master
+        "source_parameter": "t1",
+        "target_fit_index": 0,         # the follower
+        "target_parameter": "t1",
     },
 )
 ```
 
 Over the [JSON-RPC server](../development/architecture_client_server.md)
-(`python -m chisurf.server`), `parameter.link` accepts the
-same addressing plus `parameter_uid` / `target_parameter_uid`, which is what lets
-a parameter outside any fit — a plugin's working model — join the same link graph:
+(`python -m chisurf.server`), `parameter.link` takes `fit_index` and `parameter_name` for the **follower**, and
+`target_fit_index` and `target_parameter_name` for the **master**. Note that this is the
+opposite of the action above, where *target* is the follower. `parameter_uid` /
+`target_parameter_uid` address a parameter outside any fit, such as a plugin's working model:
 
 ```python
 client.call("parameter.link", {

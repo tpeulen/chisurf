@@ -1,23 +1,23 @@
 ---
 type: Manual Page
 title: Correlation merging
-description: Finally, the computed correlation curves can be merged (Fig.30).
+description: Look at the correlation curves of the pieces, drop the bad ones and average the rest.
 tags: [manual, correlation, merging]
 ---
 
 # Correlation merging
 
-Finally, the computed correlation curves can be merged (**Fig.30**). Before merging the correlation curves of the subsets into a joint correlation curve outliers (e.g. caused by aggregates) can be removed.
+Step **5. FCS Merger** averages the curves of the pieces into one curve with uncertainties. Look at them first and leave out those disturbed by an aggregate or by bleaching.
 
-```{image} figures/fcs_merger_step.png
-:align: center
-```
+```{figure} figures/fcs_merger_step.png
+:width: 100%
 
-**Fig.30 Selecting and merging correlation curves** (step *5. FCS Merger* of the
-FCS hub, on the six subsets of Fig.29). The table lists every subset's curve
+**Selecting and merging correlation curves** (step *5. FCS Merger* of the
+FCS hub, on the six subsets of the example). The table lists every subset's curve
 with the count rate of both correlation channels (**CR A**, **CR B**) and its
 **Duration**; **Use** decides whether it enters the merge. The curves are drawn
 top right, their merge (*Merge of 6*) below it.
+```
 
 Untick **Use** -- or double-click a row -- to leave a subset out (an aggregate,
 a bleaching event); **Delete** removes it from the list. The merge is written

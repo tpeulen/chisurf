@@ -8,7 +8,7 @@ import zlib
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from types import MappingProxyType
-from typing import Any, Union
+from typing import TYPE_CHECKING, Any, Union
 
 from .archive import ProjectArchive
 from .pto import PROJECT_SUFFIX, SESSION_FILENAME
@@ -221,6 +221,9 @@ class Project:
     source_dir: pathlib.Path | None = field(default=None, repr=False, compare=False)
     #: The ``.cs.pto`` this project was opened from or last saved to (embedded data lives there).
     source_path: pathlib.Path | None = field(default=None, repr=False, compare=False)
+
+    if TYPE_CHECKING:  # no field: set by a load of a file that carries the live graph
+        graph_session_bytes: bytes = field(init=False)
 
     def to_dict(self) -> dict[str, Any]:
         """Convert this project into a deterministic JSON-serializable dictionary."""

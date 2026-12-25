@@ -455,7 +455,7 @@ def write_result_tables(
             )
         )
 
-    containers = write_burst_states(
+    written = write_burst_states(
         getattr(bundle, "burst_df", None),
         getattr(meta, "burst_rows", None),
         bundle.data,
@@ -468,7 +468,7 @@ def write_result_tables(
         dwell_df=dwell_table,
         decays_of=decays_of,
     )
-    for target in containers:
+    for target in written:
         result.output_paths[f"container_{pathlib.Path(target).stem}"] = str(target)
 
 

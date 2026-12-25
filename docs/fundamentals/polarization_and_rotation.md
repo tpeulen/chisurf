@@ -49,7 +49,7 @@ at the excitation wavelength.
 
 Two things follow directly. A measured anisotropy above 0.4 is not a very rigid
 sample; it is scattered excitation light in the detection channel, which has
-$r \approx 1$. And an $r_0$ taken from the literature applies at the excitation
+$r \approx 1$, or a wrong G-factor. And an $r_0$ taken from the literature applies at the excitation
 wavelength it was measured at, so it is not transferable between setups without
 checking.
 

@@ -200,6 +200,7 @@ def read_runs(sources) -> tuple[OrderedDict, dict[str, str]]:
             raise FusionError(str(exc)) from exc
         container, _run = split_container_path(source)
         address = str(np.asarray(store[RUN_COLUMN])[0]) if row_count(store) else str(source)
+        assert container is not None  # its bursts were just read
         stem = container.stem
         if stem in frames:
             stem = f"{stem} ({_run_name(address)})"
@@ -516,6 +517,7 @@ def preflight_source(
                 from chisurf.plugins.core.formats.analysis_path import split_container_path
 
                 container, _run = split_container_path(address)
+                assert container is not None  # the address of a run
                 return {
                     "name": container.name,
                     "tttr": open_tttr(str(container)),
@@ -523,7 +525,7 @@ def preflight_source(
                     "windows": as_micro_time_windows(windows),
                 }
             source_name = str(np.asarray(frame["First File"])[0])
-            det, win, _resolution, container = _detector_definition(
+            det, win, _resolution, container_type = _detector_definition(
                 analysis, source_name, detectors, windows
             )
             data_dir = (
@@ -534,7 +536,7 @@ def preflight_source(
                 return None
             return {
                 "name": source_name,
-                "tttr": open_tttr(path, container or _file_type(analysis)),
+                "tttr": open_tttr(path, container_type or _file_type(analysis)),
                 "detectors": dict(det),
                 "windows": win,
             }
@@ -969,6 +971,7 @@ def write_fused_runs(
         if not address or row_count(frame) == 0:
             continue
         container, source_run = split_container_path(address)
+        assert container is not None  # the address of a run
         tttr = open_tttr(str(container))
         warning = window_warning(tttr, container.name, windows, detectors)
         if warning:

@@ -92,7 +92,7 @@ def mark(path: str | Path, *, has_content: bool) -> None:
 
 def remove(path: str | Path | None) -> None:
     """Delete a temporary project and its marker (never raises; refuses non-temporary paths)."""
-    if not is_temporary(path):
+    if path is None or not is_temporary(path):
         return
     for target in (Path(path), _marker(path)):
         try:

@@ -1229,7 +1229,7 @@ class MleViewModel(RunPickerMixin):
                 "strict": "strict background selection",
                 "model": "flat + scatter model",
             }
-            return str(tr(short.get(info.get("source"), "no background yet")))
+            return str(tr(short.get(info.get("source") or "", "no background yet")))
         if info.get("source") == "buffer":
             return str(tr("the buffer {files}: its shape and rate")).format(
                 files=info.get("files", "")
@@ -1712,8 +1712,8 @@ class MleViewModel(RunPickerMixin):
                     else {"irf": [], "dye": [], "bg": []}
                 )
                 # the buffer first: a scatter IRF is corrected with it
-                for kind, paths in (("bg", found["bg"]), ("irf", found["irf"] + found["dye"])):
-                    if not paths:
+                for kind, files in (("bg", found["bg"]), ("irf", found["irf"] + found["dye"])):
+                    if not files:
                         continue
                     for det in list(session.detectors):
                         if (
@@ -1723,7 +1723,7 @@ class MleViewModel(RunPickerMixin):
                         ):
                             continue  # "one for all" set it with an earlier detector
                         try:
-                            session.set_pattern_files(kind, det, list(paths))
+                            session.set_pattern_files(kind, det, list(files))
                         except Exception:  # noqa: BLE001 - a reference this detector cannot read
                             continue
             if session.current_tttr() is not None:
@@ -2027,5 +2027,5 @@ def _window_property(name: str, index: int):
     return property(getter, setter)
 
 
-MleViewModel.micro_time_start = _window_property("micro_time_start", 0)
-MleViewModel.micro_time_stop = _window_property("micro_time_stop", 1)
+setattr(MleViewModel, "micro_time_start", _window_property("micro_time_start", 0))
+setattr(MleViewModel, "micro_time_stop", _window_property("micro_time_stop", 1))

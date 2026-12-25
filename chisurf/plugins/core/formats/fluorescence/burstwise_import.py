@@ -130,7 +130,7 @@ def _deduplicate_legacy_header(header: list[str]) -> list[str]:
         return header
 
     result = list(header)
-    occurrence = Counter()
+    occurrence: Counter = Counter()
 
     for i, name in enumerate(header):
         occurrence[name] += 1

@@ -50,6 +50,7 @@ from __future__ import annotations
 import dataclasses
 import pathlib
 from collections.abc import Sequence
+from typing import Any
 
 import numpy as np
 
@@ -84,7 +85,7 @@ class PdaDataset:
     :func:`~chisurf.core.experiments.pda2c.burstwise.pda_curve` returns it.
     """
 
-    curve: object
+    curve: Any
     construct: str
     condition: str
     alpha: float = 0.0
@@ -397,8 +398,11 @@ def search(study: GlobalPda, *, simulations: int = 60, seed: int = 7, c_puct: fl
     )
     result = run_native_search(prepared.problem, settings)
     outcome, missing = search_outcome(result)
+    assert prepared.binding is not None  # supported
     if outcome != "selected":
-        prepared.binding.restore(prepared.problem)
+        restore = getattr(prepared.binding, "restore", None)
+        if callable(restore):
+            restore(prepared.problem)
         return {"outcome": outcome, "missing": list(missing)}
     best = result.get_best_state()
     prepared.binding.apply_state(prepared.problem, best)

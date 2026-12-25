@@ -74,7 +74,7 @@ class WebGuiHost:
         target = self._target
         if self._is_proxy:
             return target.call_sync("open_file", path, line)
-        payload = {"path": path}
+        payload: dict[str, Any] = {"path": path}
         if line:
             payload["line"] = int(line)
         target.hand_off("code_editor", "open_file", payload)

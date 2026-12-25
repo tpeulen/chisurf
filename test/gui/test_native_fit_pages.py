@@ -174,3 +174,22 @@ def test_a_selection_without_an_index_accessor_leaves_the_fit_range_alone():
     page._on_roi_changed()  # would raise on fit=None if it tried to set a range
     assert seen == []
     assert page._roi == pytest.approx([-0.5, -0.5, 2.5, 3.5]), "snapped to whole bins"
+
+
+def test_a_fill_colour_that_cannot_be_read_leaves_the_line_unfilled():
+    """``rgba`` answers ``None`` for such a colour; the draw took its alpha and raised."""
+    from chisurf.emtk.fit_pages.pages import native
+
+    trace = native.Trace("curve", colour="#ffa500", fill="not a colour")
+    trace.set_data([0.0, 1.0, 2.0], [1.0, 2.0, 1.0])
+    drawn = []
+
+    def render(size):
+        with native.plot("##fill", size) as shown:
+            if shown:
+                native.draw([trace])
+                drawn.append(True)
+
+    panel = native.Panel(render)
+    _draw(type("Page", (), {"emtk_draw": lambda self, box: panel.draw()})())
+    assert drawn

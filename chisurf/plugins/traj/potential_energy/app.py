@@ -351,6 +351,7 @@ def workspace_setup_rows() -> list[dict]:
     from chisurf.core.plugin.workspace_input import parse, workspace_rows
 
     try:
-        return workspace_rows(parse({"kinds": ["setup"]}))
+        declared = parse({"kinds": ["setup"]})
+        return workspace_rows(declared) if declared is not None else []
     except Exception:  # noqa: BLE001 - no workspace (a standalone window): nothing to pick
         return []

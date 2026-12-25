@@ -269,7 +269,7 @@ def run_auto(
     out.choices.append(("Background", f"strict selection around the bursts: {shown}"))
 
     say("4/6 Accurate FRET...")
-    factors = accurate_fret(out.run, forster_radius, ACCURATE["bootstrap"])
+    factors = accurate_fret(out.run, forster_radius, int(ACCURATE["bootstrap"]))
     out.numbers["factors"] = factors
     out.choices.append(
         (

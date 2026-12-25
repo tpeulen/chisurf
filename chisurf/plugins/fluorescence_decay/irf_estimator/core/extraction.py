@@ -184,9 +184,9 @@ def irf_from_scatter(
     *parts* are the polarisations (VV, VH) of the scatter's counts; *buffer* the buffer's counts
     on the same bins scaled to the scatter's time (``None``: the flat floor only).
     """
-    buffer = list(buffer) if buffer is not None else [None] * len(parts)
-    irfs = [scatter_irf(p, buffer=b, window=window) for p, b in zip(parts, buffer)]
-    corrected = "buffer-corrected" if buffer[0] is not None else "floor-corrected"
+    buffers: list[np.ndarray | None] = [None] * len(parts) if buffer is None else [*buffer]
+    irfs = [scatter_irf(p, buffer=b, window=window) for p, b in zip(parts, buffers)]
+    corrected = "buffer-corrected" if buffers[0] is not None else "floor-corrected"
     return _result(irfs, "scatter", f"scatter {name} ({corrected})", {"corrected": corrected})
 
 
@@ -507,7 +507,7 @@ def _reference_irfs(
 ) -> list[np.ndarray]:
     """:func:`reference_irf` of several decays (one length, one gate), deconvolved together
     (:func:`_richardson_lucy_rows`)."""
-    prepared = []  # (raw, y, floor, mask) of each row that shows a decay, else None
+    prepared: list[Any] = []  # (raw, y, floor, mask) of each row that shows a decay, else None
     for c in counts:
         raw = np.asarray(c, dtype=float)
         lo, hi = _window(raw.size, window)
@@ -616,7 +616,7 @@ def _reference_rotations(
     n = len(vv)
 
     def mismatches(points: Sequence[tuple[int, float]]) -> list[float]:
-        kernels = []
+        kernels: list = []
         for search, log_rho in points:
             kernels.extend(polarised_kernels(n, dt_ns, tau_ns, float(np.exp(log_rho)), r0s[search]))
         irfs = _reference_irfs([vv, vh] * len(points), kernels, window=window, iterations=100)
@@ -728,7 +728,7 @@ def irf_from_reference(
     references) gets the same IRF back without extracting it again. Concurrent calls with the
     same inputs extract once. Each caller gets its own copy.
     """
-    kwargs = dict(
+    kwargs: dict[str, Any] = dict(
         tau_ns=tau_ns,
         listed_tau_ns=listed_tau_ns,
         rho_ns=rho_ns,
@@ -839,7 +839,7 @@ def _irf_from_reference(
                 if rho_ is None
                 else [rho_] * len(r0s)
             )
-            kernels = []
+            kernels: list = []
             for r0_, rho_s in zip(r0s, rhos):
                 kernels.extend(polarised_kernels(vv.size, dt_ns, tau_ns, rho_s, r0_))
             irfs = _reference_irfs([vv, vh] * len(r0s), kernels, window=window)
@@ -1260,7 +1260,7 @@ def calibrate_shifts(
             total += d
         return out, total
 
-    if known:
+    if known and tau_ns is not None:
         tau = float(tau_ns)
     else:
         magic = parts[0] + 2.0 * parts[1] if two else parts[0]
@@ -1443,12 +1443,12 @@ def reference_fit(
     # The shifts come from the fit with G free: a G the setup has wrong must show as a bad fit,
     # not be absorbed into the IRF's timing.
     free = solve(True, float(g_factor or 1.0), at=held) if two else None
-    if g_factor is None and two:
-        x, g, model, res, chi2r = free
-    elif two:
-        x, g, model, res, chi2r = solve(False, float(g_factor), at=free[0][1 + k : 1 + 2 * k])
-    else:
+    if free is None:
         x, g, model, res, chi2r = solve(False, float(g_factor or 1.0), at=held)
+    elif g_factor is None:
+        x, g, model, res, chi2r = free
+    else:
+        x, g, model, res, chi2r = solve(False, float(g_factor), at=free[0][1 + k : 1 + 2 * k])
     g_fitted, chi2r_free = (free[1], free[4]) if free is not None else (g, chi2r)
     shift_vv = float(x[1 + k])
     shift_vh = float(x[1 + k + 1]) if two else shift_vv

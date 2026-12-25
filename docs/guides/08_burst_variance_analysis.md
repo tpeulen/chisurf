@@ -41,50 +41,50 @@ acceptor photons, without the trailing partial slice; time slices are a fixed gr
 the burst's first photon. The [Burst Variance](119_burst_variance.md) tool runs BVA, SVA
 and the anisotropy variance together; it is step **2.2 Burst variance** of
 **Spectroscopy → Single-Molecule → Burst Analysis**, and the one to use in a pipeline.
-This page describes the stand-alone BVA tool, which works on whole burst folders:
+This page describes the stand-alone BVA tool:
 `python -m chisurf.emtk --plugin burst_bva` opens it (it has no menu entry).
 
-Point the plugin at a burst-analysis folder either with the **Folder** toolbar button or
-by **dropping the folder anywhere on the BVA window**. BVA reads a whole folder,
-so dropping a single file is reported in the status line rather than accepted.
-With **Auto update** ticked the plot is recomputed as soon as a folder and a
-setup are known; **Run** runs it and writes the `bv4/` output.
+1. Drop the measurement container (`.pto`) with its burst run on the ChiSurf window, or run Burst Selection first. The
+   **Input** list of the BVA window shows the burst runs of the workspace. Click the run. *Open in…* on a row of the
+   Datasets view does the same.
+2. On the **Detectors** tab choose the detector setup of the measurement.
+3. Set **Photons per slice** and press **Run**. With **Auto update** ticked the plot follows every change.
+
+**Run** also stores the result with the run, so that ndX and the burst browser can use its columns. **Restart** computes an
+unchanged analysis again.
 
 ```{figure} figures/08_bva_tool.png
 :name: fig-bva-tool
 :width: 100%
 
-The BVA tool on the burst folder Burst Selection wrote for the ten bundled
-SPC-132 dsDNA measurements (1130 bursts, 1118 with enough photons for at least
-one slice; 10 photons per slice), with the *Channel Definitions* tab open
-(donor routing channels 0,8, acceptor 1,9). Blue: one point per burst; red: the
-static (shot-noise) line; cyan: the mean slice standard deviation per
-proximity-ratio column, with its error bars. The donor-only spot near 0 sits on
-the line; the FRET population around 0.3–0.7 lies above it. The blue box is a
-draggable E/σ region that can be dropped onto the other burst tools.
-```
-
-```{figure} figures/bva_native_primary_window.png
-:name: fig-bva-native-primary-window
-:width: 100%
-
-The *BVA Settings* tab on a measured 152-burst folder: 135 bursts have a
-positive slice standard deviation. The static line and the profile use the same
-channels and slicing as the burst points.
+The BVA tool on the burst run of one bundled SPC-132 dsDNA measurement (203 bursts, 118 with at least two slices of 10
+photons). Squares: number of bursts per bin; red dots: dynamic bursts, above their own 95 % bound; red line: the mean
+shot-noise scatter of static bursts; cyan: the mean slice standard deviation per column with its error bars. The
+donor-only bursts are near 0. The blue box is a movable region to read off the axes.
 ```
 
 | Control | Default | Meaning |
 |---|---|---|
-| **Min window length (s)** | 0.01 | Alternative slicing by a fixed time. |
-| **Photons per slice** | 10 | $n$ of the slices and of the static line. |
-| **Setup** (*Channel Definitions* tab) | Unsaved | Saved detector setup; its detectors fill the two pickers below. *Manual routing* shows the routing channels and micro-time ranges in use. The full shared detector editor is on the **Detectors** tab. |
-| **Donor detector** / **Acceptor detector** (*Channel Definitions* tab) | first two detectors | Which detectors form $p = n_A/(n_D+n_A)$. |
-| **Bins X** / **Bins Y** | 51 / 51 | Columns of the mean-σ profile (cyan) along E, and its σ resolution. |
-| **Show static line** / **Auto update** | on / on | Overlay the shot-noise line; recompute on every change. |
-| **Donor / Acceptor routing channels**, **microtime ranges**, **File type** (*Manual routing*) | 0,8 / 1,9, full range, SPC-130 | The routing actually used, editable when no saved setup applies. |
+| **Slice by photons** | on | On: slices of a fixed number of photons; a partial slice at the end of a burst is dropped. Off: windows of a fixed time. |
+| **Min window length** | 10 ms | Length of the windows when *Slice by photons* is off. Set it well below the burst duration: a burst with fewer than two windows is not tested. |
+| **Photons per slice** | 10 | $n$ of the slices when *Slice by photons* is on. |
+| **Static bound** | 0.95 | Quantile of the simulated static scatter of each burst; a burst above it is dynamic. |
+| **Fold ALEX alternation** | on | µs-ALEX data with time windows: the windows count only the time in which the donor laser was on. No effect on photon slices or PIE data. |
+| **Bins X** / **Bins Y** | 51 / 51 | Columns and rows of the histogram and of the mean profile. |
+| **Show static line** / **Auto update** | on / on | Draw the shot-noise line; recompute on every change. |
 
-The status line (*Done – 1118 bursts with Std > 0 on 1130 total*) says how many
-bursts had at least one full slice.
+About half of all static bursts lie above the line, because it is their *mean* scatter. Judge single bursts by the
+red dots, and a population by its profile.
+
+With *Advanced* on (the switch in Burst Analysis) there is a third tab, **Channel Definitions**: pick the **Donor detector**
+and the **Acceptor detector** of the setup, or type the routing channels, micro-time ranges and file type by hand.
+
+The static line belongs to the run that is shown: after you change a field it moves only with the next run. For slices
+of a fixed photon number it uses that number. Windows of a fixed time hold different photon numbers, and the line is
+drawn for their median.
+
+The status line (*Done – 118 of 203 bursts tested, 10 dynamic (8.5 %) at the 95 % static bound*) says how many bursts had
+at least two slices. By construction about 5 % of static bursts are above the 95 % bound.
 
 ### Headless
 
@@ -147,7 +147,3 @@ Burst Variance Analysis.
 - [Burst variance analysis](../concepts/burst_variance.md): the shared engine, the per-burst
   bound and the classes.
 - The kernel-density dynamics test: [FRET-2CDE](01_fret_2cde.md).
-
-## Known defects
-
-- *(none against the plot backend: the blank BVA plot an earlier emtk build gave — error-bar `set_data` ignoring `top`/`bottom` — is fixed, and pinned by `test_error_bars_can_be_updated_to_a_new_length`.)*

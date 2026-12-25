@@ -110,15 +110,19 @@ QuEst follows three steps {cite}`peulen2017`:
    grid with time step $\Delta t$ for a total time $t_\text{max}$. Near a
    residue the local diffusion coefficient is reduced by that residue's slow
    factor $s_i \le 1$. Overlapping factors multiply:
+
    $$
    D(\mathbf{r}) = D \prod_i s_i^{\,H(R_s - |\mathbf{r}-\mathbf{c}_i|)},
    $$
+
    with $H$ the step function, $\mathbf{c}_i$ the residue centre and $R_s$
    the slowing radius.
 3. **Photons.** Along the trajectory the excited-state decay rate is
+
    $$
    k(t) = \frac{1}{\tau_0} + \sum_i k_{Q,i}\,H\!\left(R_i - |\mathbf{r}(t)-\mathbf{q}_i|\right),
    $$
+
    so overlapping contact spheres add their rates. Photons are excited at
    random frames and decay in competition with $k(t)$. Those that are emitted
    form the decay histogram. The reported quantum yield is the emitted

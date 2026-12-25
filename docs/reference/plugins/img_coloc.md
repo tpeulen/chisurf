@@ -45,7 +45,7 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 | Parameter | Attribute | Type | Default | Range / options | Meaning |
 | --- | --- | --- | --- | --- | --- |
-| Auto background | `auto_background` | bool |  |  | Estimate each channel's background as a low intensity quantile of that channel and subtract it. Background offsets bias Pearson and, much more strongly, Manders' overlap coefficient, so subtracting them is not optional for comparable numbers. |
+| Auto background | `auto_background` | bool |  |  | Estimate each channel's background as a low intensity quantile of that channel and subtract it. A constant offset does not change Pearson over all pixels, but it changes Manders' overlap coefficient and, through the thresholds, M1 and M2: subtract it before comparing numbers. |
 | Quantile | `background_quantile` | float |  | 0.0 … 0.5 (step 0.01) | Quantile used by the automatic background estimate. 0.05 (the lower 5 %) is the conventional choice: low enough to sit in dark/out-of-cell pixels, high enough not to be a single outlier. |
 | Background A | `background_a` | float |  |  | Intensity subtracted from channel A before anything else. Filled in by the estimate; type your own value (e.g. a measured dark level) to override it. |
 | Background B | `background_b` | float |  |  | Intensity subtracted from channel B before anything else. |

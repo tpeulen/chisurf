@@ -4,6 +4,7 @@ import math
 import statistics
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any
 
 from chisurf.plugins.core.acq.live.reference_history import ReferenceHistory, ReferenceHistoryError
 
@@ -62,7 +63,7 @@ def compute_confocal_parameters(
 
 def _dotted(record: dict, path: str):
     """``a.b.c`` in nested dicts; None where a part is missing."""
-    value = record
+    value: Any = record
     for part in str(path).split("."):
         if not isinstance(value, dict):
             return None
@@ -72,7 +73,7 @@ def _dotted(record: dict, path: str):
 
 def spc_times(series: dict):
     """A series' run times as Unix seconds (None where a time is missing or unreadable)."""
-    out = []
+    out: list[float | None] = []
     for t in series.get("times") or []:
         try:
             dt = datetime.fromisoformat(str(t))
@@ -105,6 +106,10 @@ def _per(record: dict, metric: dict):
 
 
 class SetupQualityModel:
+    #: the control charts and their table as last computed (:meth:`spc_series`, :meth:`spc_rows`)
+    _spc_value: list[dict]
+    _spc_rows_value: list[dict]
+
     def __init__(self, model):
         self.model = model
         self.dye = "Rh110"

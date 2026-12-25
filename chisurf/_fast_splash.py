@@ -429,12 +429,11 @@ class _Tk:
         item = self.items.get(key)
         if item is None:
             font = ("Courier", -round(size * 1.33), "bold" if bold else "normal")
-            anchor = "n" if centred else "nw"
             item = self.canvas.create_text(
                 x + width / 2 if centred else x,
                 y_top,
                 text=text,
-                anchor=anchor,
+                anchor="n" if centred else "nw",
                 fill="#%02x%02x%02x" % TEXT,
                 font=font,
             )
@@ -463,7 +462,7 @@ class _Tk:
 #: ``label(key, x, y_top, width, size, text, bold, centred)`` (add or change a text),
 #: ``show()``, ``pump(seconds)`` (handle window events that long) and ``hide()``; its
 #: constructor raises when the path cannot work here (no AppKit, no Tk, no display).
-PATHS = {"cocoa": _Cocoa, "tk": _Tk}
+PATHS: dict[str, type[_Cocoa] | type[_Tk]] = {"cocoa": _Cocoa, "tk": _Tk}
 
 #: The paths each platform tries, fastest first: the first that opens is shown.
 ORDER = {"darwin": ("cocoa", "tk"), "win32": ("tk",), "linux": ("tk",)}

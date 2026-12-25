@@ -7,27 +7,59 @@ tags: [manual, data, import]
 
 # Data import
 
-```{image} figures/main_read_data_dock.png
-:align: center
+Read files with the **Read data** dock, or drop them on the window.
+
+## With the Read data dock
+
+```{figure} figures/main_read_data_dock.png
+:width: 60%
+
+The **Read data** dock with the settings for the IBH sample decays: ten header rows are skipped and the
+channel width *dt* is 0.0141 ns.
 ```
 
-Internally, all imported data is managed in a single list (**chisurf.imported_datasets**). Its elements are instances of **chisurf.data.ExperimentalData**. The user interface helps populating the dataset list (**Fig.4**).
+1. **Experiment**: the kind of data, here TCSPC.
+2. **File type**: the reader, here TXT/CSV. {doc}`/reference/file_formats/index` lists the formats.
+3. **File parameters**: check them before you read. For a decay these are the *Format* (header rows to
+   skip, columns of x, y and their errors), the *Timing* (time per channel, rebinning, repetition rate)
+   and *Anisotropy (VV/VH)*.
+4. **Browse…** picks a file, **+ Data** reads it. You can also drop files on the dock. **Load example**
+   loads the example that comes with the reader.
 
-**Fig.4 The Read data dock.** At the top, **Experiment** selects the experiment type (here TCSPC) and **File type** the reader for it (here TXT/CSV); **Browse…** picks a file, **Load example** loads the reader's bundled example, and **+ Data** reads the file. Below, under **File parameters**, the reader's settings: the *Format* (column detection, header rows to skip, which columns hold x, y and their errors), *Timing* (time per channel, rebinning, repetition rate) and *Anisotropy (VV/VH)*. Shown are the settings for the IBH sample decays: the header is skipped (*Skip rows*) and the channel width *dt* is 0.0141 ns. Files can also be dropped on the dock ("Drop files here").
+The files appear in the **Datasets** dock with their index, name and data type:
 
-To read data using the graphic user interface, first select the corresponding experiment type (**Fig.4**, 1). Afterwards select the file type of the experiment (**Fig.4**, 2). Before reading data, check the parameters that are passed to the data read (**Fig.4**, 3). Finally, you can load the dataset into ChiSurf, either by clicking on the "**+ Data**" button or using the key combination "**Ctrl+N**" (Windows, Linux) or "**⌘+N**" on macOS. Alternatively, multiple files of the same kind can be opened in a single step by selecting the respective files in a file explorer of your choice and dragging the selected files into the user interface to the dataset list (**Fig.5**).
+```{figure} figures/main_datasets_loaded.png
+:width: 60%
 
-A reader of measurements (FCS, PCH, TTTR, PDA) then asks which MMFDB sample the file is of. **New…** in that question defines a sample on the spot (name, entity and its sequence, donor and acceptor, buffer, UniProt / PDB references with **Fetch** and **Diff vs Reference**, and the mutations), creates it in MMFDB and selects it; **Skip** reads the file without one.
-
-Every action taken in the interface has an equivalent in the shell, and is echoed there as it happens — reading a file appends the same call to the session history:
-
-```{image} figures/main_datasets_loaded.png
-:align: center
+The four files of the IBH sample after reading.
 ```
 
-**Fig.5 The data list after an import.** The four files of the IBH sample read with the settings of Fig.4, each with its index, name and data type. Dropping files from a file browser onto this list reads them the same way, with the current reader.
+A reader of measurements (FCS, PCH, TTTR, PDA) then asks which MMFDB sample the file is of. **New…**
+defines a sample on the spot (name, entity and its sequence, donor and acceptor, buffer, UniProt / PDB
+references with **Fetch** and **Diff vs Reference**, mutations) and selects it. **Skip** reads the file
+without one.
 
-## One way in: dropping files
+(import-vv-vh)=
+### Parallel and perpendicular decays
+
+Two layouts are common. Two files with two columns each (time in ns, counts), one per polarisation. Or
+one **VV/VH file** with a single column of counts: the parallel (VV) decay first, then the
+perpendicular (VH) one, without a separator and without a time axis. The shipped file
+`test/data/tcspc/Jordi/02_18-577+7.5uM(577)UP_8ps.dat` is of the second kind: rows 1–2048 are VV, rows
+2049–4096 VH, 8 ps per channel. Such a file does not tell its channel width; write it down, or put it
+in the file name.
+
+```{figure} figures/main_read_data_vvvh.png
+:width: 60%
+
+Reading a VV/VH file: tick **stacked** and set **pol.** to **VV,VH**.
+```
+
+*g-factor* is the ratio of the detection efficiencies VV/VH, *l1* and *l2* are the mixing factors and
+*VH shift* shifts VH relative to VV. The **g-factor** button opens the tool that measures shift and
+g-factor with a reference dye ({doc}`/guides/91_vv_vh_g_factor`).
+
+## By dropping files on the window
 
 Files dropped on the ChiSurf window enter the **Datasets workspace** by what they hold, and every tool picks
 its data there (its **Input** section, *Open in…* on a row, or dragging a row onto the tool) — no tool asks
@@ -43,55 +75,41 @@ for an input file. The experiments of the workspace:
 What a tool writes goes back into the workspace the same way: a burst run, a BVA table, a fitted decay, a
 saved trace — each a child row of the dataset it was computed from.
 
-Alternatively, files can be opened programmatically using the shell:
+## Working with the list
 
-```
-chisurf.macros.add_dataset(filename='/Users/tpeulen/dev/chisurf/test/data/tcspc/ibh_sample/Decay_577D+577A+GTPgS.txt')
-```
+A right click on the list offers **Save** (the first selected dataset to a file), **Load** (a saved
+dataset back), **Remove**, **Group** (two or more datasets), **Ungroup** and **Refresh**. Ctrl- or
+Shift-click selects several.
 
-The called macro will add open a dataset for the currently selected setup and with the current parameters for reading files. Programmatically, the current setup and the reading routing can be changed from the shell by assigning values to the **cs.current_experiment** and the **cs.current_setup** variable. For instance:
+```{figure} figures/main_datasets_context_menu.png
+:width: 60%
 
-```
-cs.current_experiment = 'FCS'
-cs.current_setup = 'Seidel Kristine'
-```
-
-Interactions with the graphical user interface are reflecting as commands in the programming shell.
-
-The context menu of the data list can be used to save, load, remove, group and ungroup datasets (**Fig.6**). Dataset of equal data type can be group into groups. Grouping dataset can be useful when analyzing datasets of similar type, e.g., when analyzing titration data. Ctrl- or shift-click selects several datasets; the menu then acts on all of them.
-
-```{image} figures/main_datasets_context_menu.png
-:align: center
+The context menu with two datasets selected.
 ```
 
-**Fig.6 Dataset context menu.** A right click on the data list offers **Save** (the first selected dataset to a file), **Load** (a saved dataset back into the session), **Remove**, **Group** (two or more selected datasets), **Ungroup** (a selected group) and **Refresh** (read the lists from the session again). Here datasets 1 and 2 are selected, so **Group** is available and **Ungroup** is greyed.
+A group is one entry of the list; its triangle unfolds the members. Group datasets of one kind that
+belong together, such as a titration series: a fit added to the group fits every member.
 
-To group datasets, select the corresponding dataset in the data set list and select in the context menu (right click) the group option (**Fig.7**).
+```{figure} figures/main_datasets_grouped.png
+:width: 60%
 
-```{image} figures/main_datasets_grouped.png
-:align: center
+Two decays as one group, unfolded.
 ```
 
-**Fig.7 Grouped datasets.** The two decays grouped with **Group** of the context menu (`api.group_datasets([1, 2])`): in the data list the group is one entry, *Data-Group*, replacing its members; its triangle (or a double click, Right/Left on the keyboard) unfolds the members, numbered 3.1 and 3.2 under it. In the **Console**, `api.list_datasets()` lists the group as one element.
+## From the console
 
-In the shell datasets are grouped as follows:
+`api` in the {doc}`Console </guides/59_console>` does the same. A reader object carries the file
+parameters:
 
-```
-chisurf.macros.group_datasets([1, 2])
-```
+```python
+fcs = next(r for r in cs.experiment["FCS"].readers if r.name == "Seidel Kristine")
+api.load_dataset(experiment_reader=fcs, filename="curve_1.cor")
+api.load_dataset(experiment_reader=fcs, filename="curve_2.cor")
 
-Here, the numbers refer to the index of the dataset in the **chisurf.imported_datasets** list. The order of datasets in the list can be changed by editing the number of the dataset in the first column of the data list (**Fig.4**). The currently selected dataset can be accessed in the shell:
-
-```
-cs.current_dataset
-```
-
-Datasets that are curves be accessed by their attributes.
-
-```
-import pylab as plt
-cs.current_dataset
-plt.plot(cs.current_dataset.x, cs.current_dataset.y)
+[(d["index"], d["name"]) for d in api.list_datasets()]   # index 0 is the Global Dataset
+curve = api.get_dataset_curve_data(1)                    # lists x, y, ex, ey
+api.group_datasets([1, 2])                               # the indices of the list
 ```
 
-For details look at the Application Programming Interfaces, API, of ChiSurf.
+For a decay choose `cs.experiment["TCSPC"]` and the reader `TXT/CSV`, and set `skiprows` and `dt` on the
+reader before loading.

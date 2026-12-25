@@ -336,6 +336,9 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
 
     #: The run picker lists the runs of the container of the file on show.
     run_picker_attr = "run_container"
+    #: Set by the window (:class:`.native.BurstSelectionApp`); absent, everything is shown.
+    advanced: bool
+    files_from_pipeline: bool
 
     def __init__(self, client: Any = None) -> None:
         self._observers: list[Callable[[str], None]] = []
@@ -609,7 +612,7 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
         """Micro-time ranges the filter keeps (empty = all), as the wizard's window line."""
         names = self.selected_detectors if self.selected_detectors is not None else [self.detector]
         gates = [
-            tuple(map(int, r[:2]))
+            (int(r[0]), int(r[1]))
             for name in names
             for r in (self.detectors.get(name, {}) or {}).get("micro_time_ranges", [])
             if r is not None and len(r) >= 2 and int(r[1]) > int(r[0])
@@ -1070,7 +1073,7 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
         setup_id = setup_id_for_name(self.setup_name, session.user_id, "tttr_detector_setup")
         if db.get_setup(setup_id) is not None:
             return setup_id
-        reading = {"file_type": self.file_type}
+        reading: dict[str, Any] = {"file_type": self.file_type}
         if self.window_resolution_s:  # the windows' channel width is part of the setup
             reading["micro_time_resolution"] = self.window_resolution_s * 1e12
         data = {"windows": self.windows, "detectors": self.detectors, "tttr_reading": reading}
@@ -1456,7 +1459,7 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
         file all assign a new one, so a stale value cannot outlive its table.
         """
         frame = self.display_frame
-        memo = self.__dict__.get("_frame_memo")
+        memo: tuple[Any, dict] | None = self.__dict__.get("_frame_memo")
         if memo is None or memo[0] is not frame:
             memo = (frame, {})
             self._frame_memo = memo

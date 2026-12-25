@@ -44,7 +44,7 @@ import logging
 import time
 from dataclasses import dataclass, field
 from functools import partial
-from typing import Any, Callable, Sequence
+from typing import TYPE_CHECKING, Any, Callable, Sequence
 
 from emtk import accents, im, overlays
 from emtk import style as _style
@@ -56,6 +56,9 @@ from chisurf.emtk.agent_gui import drain_frame_calls
 from chisurf.emtk.background_build import BackgroundBuild, draw_opening
 from chisurf.emtk.shell_ribbon import ACTION_ICONS
 from chisurf.emtk.shell_session import MenuAction, ShellProject
+
+if TYPE_CHECKING:
+    from chisurf.plugins.core.formats.gui.drop_dialog import DropSettings
 
 #: Settings id of the shell's own layout and preferences (``<settings>/emtk/emtk_shell.*.json``).
 SHELL_ID = "emtk_shell"
@@ -671,7 +674,7 @@ class EmtkShellApp(ImApp):
         _watch_containers(self.data, self)
         self.project = ShellProject(self)
         #: The settings window of dropped files that cannot load on their own (formats plugin).
-        self._drop_settings = None
+        self._drop_settings: DropSettings | None = None
         from chisurf.emtk.post_show import PostShow
 
         #: The ``post_show`` startup stages (``None``: not run by this shell).
@@ -973,7 +976,8 @@ class EmtkShellApp(ImApp):
         manifest = self.catalog.get(plugin_id)
         kinds = {str(r.get("kind") or "") for r in rows}
         found = None
-        for kind in sorted(kinds - {"setup"}) or [None]:
+        wanted: list[str | None] = [*sorted(kinds - {"setup"})] or [None]
+        for kind in wanted:
             found = spec_for(manifest, kind=kind)
             if found is not None:
                 break
@@ -2172,6 +2176,7 @@ class EmtkShellApp(ImApp):
                     shown += 1
                     # a row scrolled out of the list is a gap of its height: drawing all ~90 tools
                     # every frame cost ~18 ms of each shell frame
+                    row_w = getattr(self, "_tool_row_w", 0.0)
                     row_h = getattr(self, "_tool_row_h", 0.0)
                     if row_h > 0 and not im.is_rect_visible((1.0, row_h)):
                         x, y = im.get_cursor_screen_pos()
@@ -2179,7 +2184,7 @@ class EmtkShellApp(ImApp):
                         self.item_rects["tools." + entry.plugin_id] = (
                             x,
                             y,
-                            self._tool_row_w,
+                            row_w,
                             row_h,
                         )
                         im.dummy(1.0, row_h)
@@ -2789,7 +2794,9 @@ class EmtkShellApp(ImApp):
             taken = self._map_dropped(sorter, mapped, setups, tool) or taken
         return taken
 
-    def _settings_for(self, paths: list[str], setups: list[str], sorter: str, tool: str) -> None:
+    def _settings_for(
+        self, paths: list[str], setups: list[str], sorter: str, tool: str | None
+    ) -> None:
         """Files whose format cannot be told: a modal settings window each (formats plugin)."""
         from chisurf.plugins.core.formats.gui.drop_dialog import DropSettings
 
@@ -2826,7 +2833,7 @@ class EmtkShellApp(ImApp):
         return self._drop_settings is not None and self._drop_settings.modal
 
     def _sort_drop(
-        self, paths: list[str], tool: str = ""
+        self, paths: list[str], tool: str | None = ""
     ) -> tuple[list[str], list[str], list[str], str]:
         """The drop as the plugin declaring a ``drop`` entrypoint (formats) sorts it: the paths
         ready to read, the curves that need mapping first -- a format that cannot be told, or a
@@ -2870,7 +2877,9 @@ class EmtkShellApp(ImApp):
     #: The paths of the last drop whose format could not be told.
     _unclear: set = set()
 
-    def _map_dropped(self, sorter: str, curves: list[str], setups: list[str], tool: str) -> bool:
+    def _map_dropped(
+        self, sorter: str, curves: list[str], setups: list[str], tool: str | None
+    ) -> bool:
         """Curves that need mapping open in the sorter's curve dock; the curve set written there
         enters the data list and goes to *tool*, as the drop would have."""
         from chisurf.core.plugin.handoff import HandoffError

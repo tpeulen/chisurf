@@ -245,8 +245,6 @@ detector_word       docs/guides/h2mm.md  1  # detector_word: not reworded in thi
 hdf5                docs/guides/h2mm.md  2  # documents an HDF5 file feature that still exists; strike when the feature goes
 hdf5                docs/guides/index.md  1  # documents an HDF5 file feature that still exists; strike when the feature goes
 hdf5                docs/guides/screenshots/guides_26_36.py  2  # documents an HDF5 file feature that still exists; strike when the feature goes
-polarisation        docs/manual/data_input_and_file_format.md  3  # legacy manual / literature record / process notes, not current UI
-polarisation        docs/manual/determination_of_gfactor_and_depolarization_factors_using_chisurf.md  1  # legacy manual / literature record / process notes, not current UI
 hdf5                docs/manual/parameter_sampling.md  1  # legacy manual / literature record / process notes, not current UI
 detector            docs/reference/figures.md  2  # a colour of something drawn or a current UI label; reword with the UI
 hdf5                docs/reference/ndxplorer_headless_cli.md  2  # documents an HDF5 file feature that still exists; strike when the feature goes

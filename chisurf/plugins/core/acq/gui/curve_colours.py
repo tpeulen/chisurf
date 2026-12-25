@@ -12,6 +12,8 @@ from __future__ import annotations
 
 from emtk.i18n import tr
 
+from chisurf.plugins.core.acq.gui.record_host import RecordHost
+
 #: name -> "#rrggbb": the FCS palette, then the channels' (detector, perpendicular, the
 #: directly excited acceptor's magenta)
 NAMED = {
@@ -41,7 +43,8 @@ NAMED = {
 
 def hex_rgba(colour: str) -> tuple[float, float, float, float]:
     c = colour.lstrip("#")
-    return tuple(int(c[i : i + 2], 16) / 255.0 for i in (0, 2, 4)) + (1.0,)
+    r, g, b = (int(c[i : i + 2], 16) / 255.0 for i in (0, 2, 4))
+    return r, g, b, 1.0
 
 
 def colour_choices() -> list[dict]:
@@ -54,7 +57,7 @@ def colour_backgrounds() -> dict[str, str]:
     return dict(NAMED)
 
 
-class CurveColoursMixin:
+class CurveColoursMixin(RecordHost):
     """The Record model's curve colours (mixed into it)."""
 
     #: curve name -> palette name (only the colours set by the user)

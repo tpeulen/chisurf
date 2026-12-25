@@ -336,4 +336,5 @@ class TestTheAcceptorDiffusesAndSticks:
             return float(np.sqrt((np.diff(xyz, axis=0) ** 2).sum(axis=1).mean()))
 
         assert acceptor_step(20.0) > 3.0 * acceptor_step(0.5)
-        assert simulate_project(self._project(), save_outputs=False).fret_efficiency > 0.0
+        efficiency = simulate_project(self._project(), save_outputs=False).fret_efficiency
+        assert efficiency is not None and efficiency > 0.0

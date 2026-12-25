@@ -265,6 +265,8 @@ def find_tools(context: AgentContext, query: str) -> dict[str, Any]:
     scored = []
     for name in full.names():
         spec = full.get(name)
+        if spec is None:
+            continue
         text = f"{name.replace('_', ' ')} {spec.description}".lower()
         score = sum(3 if word in name else 1 for word in words if word in text)
         if score:
@@ -277,8 +279,9 @@ def find_tools(context: AgentContext, query: str) -> dict[str, Any]:
     return {
         "ok": True,
         "enabled": [
-            {"name": name, "does": full.get(name).description.strip().splitlines()[0]}
+            {"name": name, "does": spec.description.strip().splitlines()[0]}
             for name in chosen
+            if (spec := full.get(name)) is not None
         ],
         "note": (
             "These tools are available from your next step."

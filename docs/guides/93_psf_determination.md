@@ -19,8 +19,9 @@ grid. The tool models each bead as a three-dimensional Gaussian
 $I = A\,e^{-\frac12\left[(x-x_0)^2/\sigma_x^2 + (y-y_0)^2/\sigma_y^2 + (z-z_0)^2/\sigma_z^2\right]} + b$,
 fitted by non-linear least squares in a region of interest around the bead. With the pixel size $p$ and the z step
 $\Delta z$ the physical widths are $\mathrm{FWHM} = 2\sqrt{2\ln 2}\,\sigma\,p$ (lateral) and
-$2\sqrt{2\ln 2}\,\sigma_z\,\Delta z$ (axial). The ratio $\sigma_z/\sigma_{xy}$ is a property of the objective and the
-medium; a value far from the expected 3 to 5 (high-NA oil) means a wrong z step or an index mismatch. The fitted
+$2\sqrt{2\ln 2}\,\sigma_z\,\Delta z$ (axial). The axial ratio $\mathrm{FWHM}_z/\mathrm{FWHM}_{xy}$ is a
+property of the objective and the medium: about 2.5 to 4 for a high-NA oil objective (2.4 for an ideal NA 1.4 focus,
+{doc}`72_psf_calculator`). A value far outside means a wrong z step or an index mismatch. The fitted
 width is the convolution of the PSF with the bead, so the bead must be much smaller than the focus.
 
 ## 1. Open the tool and load a stack

@@ -22,6 +22,7 @@ How each excitation is made with ``tttrlib.SimEngine``:
 from __future__ import annotations
 
 import dataclasses
+from typing import Any
 
 import numpy as np
 
@@ -103,7 +104,7 @@ def _species(sc: Scenario):
 def _config(sc: Scenario, species, alex=False, pie=False):
     n = sc.n_det * (2 if pie else 1)
     total = sum(s[0] for s in species)
-    cfg = {
+    cfg: dict[str, Any] = {
         "settings": {
             "dt": DT_MS,
             "n_channels": n,

@@ -58,7 +58,10 @@ class NamedWorkspaceInput(WorkspaceInputMixin):
         for entry in manifest.get("accepts") or []:
             if entry.get("name") == name and entry.get("from_workspace"):
                 self._raw = entry
-                section = input_section(parse(entry["from_workspace"]), title="")
+                declared = parse(entry["from_workspace"])
+                if declared is None:
+                    continue
+                section = input_section(declared, title="")
                 for part in section.get("sections", []):
                     if (part.get("options") or {}).get("source") == "workspace_input_rows":
                         if height is not None:
@@ -203,7 +206,7 @@ def register_container(path: str | Path, *, result_of: str = "") -> list[Any]:
     from chisurf.plugins.core.formats.classify import container_entries
 
     path = Path(path)
-    added = []
+    added: list = []
     try:
         entries = container_entries(path)
     except Exception:  # noqa: BLE001 - an unreadable container gives no rows

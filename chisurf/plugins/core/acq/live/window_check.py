@@ -91,7 +91,7 @@ class LiveWindowCheck:
         self.kept = False
         self._signature: tuple | None = None
         self._kept_signature: tuple | None = None
-        self._checked_at = 0
+        self._checked_at: float = 0
 
     def update(
         self,

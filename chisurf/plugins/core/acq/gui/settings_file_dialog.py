@@ -60,7 +60,7 @@ class SettingsFileDialog:
             self.model.settings_file_requested = False
             if self.dialog is None:  # a repeated request must not discard the open browse
                 self._open_dialog()
-        if self.dialog is None:
+        if self.dialog is None or self.window is None:  # opened and closed together
             return False
         pressed = self.window.begin(box)
         result = self.dialog.draw()

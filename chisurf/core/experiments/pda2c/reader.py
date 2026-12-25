@@ -98,7 +98,7 @@ class Pda2cReader(ExperimentReader):
     def __init__(
         self,
         channels: Sequence[Sequence[int]],
-        micro_time_ranges: typing.List[typing.Tuple[int, int]],
+        micro_time_ranges: Sequence[Sequence[int]],
         reading_routine: str = "PTU",
         maximum_number_of_photons: int = 500,
         minimum_number_of_photons: int = 5,
@@ -373,7 +373,7 @@ class Pda2cReader(ExperimentReader):
             for detector, chs in zip(COLOUR_DEFAULTS[3], list(self.channels)[:3])
             if chs
         }
-        reading = (
+        reading: dict = (
             {"micro_time_resolution": self.micro_time_resolution_ps}
             if self.micro_time_resolution_ps
             else {}

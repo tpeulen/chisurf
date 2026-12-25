@@ -775,6 +775,7 @@ def extract_mle_irf_background(
         if histograms is not None:
             hist = _period_histogram_of(histograms, channels, binning, period, tttr)
         else:
+            assert non_burst is not None  # taken when no histograms were given
             rout = np.asarray(non_burst.routing_channel)
             sel = channel_mask(rout, channels)
             sub = non_burst[np.where(sel)[0]]

@@ -161,7 +161,7 @@ class DropSettings:
                 else {"experiment": self.preset[0], "reader": self.preset[1]}
             )
         self._experiment = (
-            remembered.get("experiment") if remembered.get("experiment") in names else ""
+            str(remembered.get("experiment")) if remembered.get("experiment") in names else ""
         )
         if not self._experiment:
             from chisurf.plugins.core.formats.classify import curve_reader
@@ -172,7 +172,7 @@ class DropSettings:
             )
         readers = self.reader_names()
         self._reader_name = (
-            remembered.get("reader")
+            str(remembered.get("reader"))
             if remembered.get("reader") in readers
             else (readers[0] if readers else "")
         )

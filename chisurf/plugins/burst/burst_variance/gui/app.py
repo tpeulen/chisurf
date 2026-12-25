@@ -37,7 +37,7 @@ SERIES = (
 MAX_POINTS = 6000
 
 #: How a setting is shown: label, kind, spin limits, tooltip (generic: by setting, not analysis).
-CONTROLS = {
+CONTROLS: dict[str, dict[str, Any]] = {
     "photons": {
         "label": "Slice by photons",
         "kind": "toggle",
@@ -155,7 +155,7 @@ class VarianceModel(RunStepModel):
     def overrides(self, name: str) -> dict:
         """The :func:`variance.analyse` overrides of analysis *name* from the form."""
         declared = variance._settings(name, None)
-        out = {
+        out: dict[str, Any] = {
             "mode": "photons" if self.value(name, "photons") else "time",
             "photons_per_slice": int(self.value(name, "photons_per_slice")),
             "window_ms": float(self.value(name, "window_ms")) or None,
@@ -419,6 +419,7 @@ class VarianceApp(RunStepApp):
     PLUGIN = PLUGIN
     TITLE = "Burst variance analysis"
     PLOTS_TITLE = "Variance plots"
+    model: VarianceModel
 
     def __init__(self, model: VarianceModel | None = None) -> None:
         super().__init__(model if model is not None else VarianceModel())

@@ -974,9 +974,10 @@ def mount_link_cache(path: str = LINK_CACHE_DIR, fs: Any = None, links: Any = No
             return False
     if links is None:
         try:
-            from mmfdb import links  # noqa: PLC0415
+            from mmfdb import links as mmfdb_links  # noqa: PLC0415
         except ImportError:
             return False
+        links = mmfdb_links
     try:
         fs.mkdirTree(path)
     except Exception:  # noqa: BLE001 - already there

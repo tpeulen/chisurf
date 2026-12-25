@@ -77,7 +77,7 @@ The acquisition simulator's setup dialog
 AutoForm spec. **OK** merges the dialog over the host's current simulator
 parameters and validates the result by constructing the simulator engine; a set
 the engine rejects keeps the dialog open and says why on the status line.
-**Cancel** changes nothing. The scalar parameters are also on **Setup ▸ Settings ▸
+**Cancel** changes nothing. The scalar parameters are also on **File ▸ Setup ▸ Settings ▸
 Acquisition**, and **View JSON** shows the whole dictionary as raw JSON.
 
 ```{figure} figures/18_sim_setup.png

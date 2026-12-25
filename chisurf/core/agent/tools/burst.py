@@ -330,7 +330,10 @@ def run_burst_analysis(
     # reads — not a private cache format.
     n = bursts.n
     table = {**bursts.columns(), "First File": [resolved.name] * n}
-    parameters = {"min_photons": int(min_photons_burst), "T_s": float(window_ms) * 1e-3}
+    parameters: dict[str, Any] = {
+        "min_photons": int(min_photons_burst),
+        "T_s": float(window_ms) * 1e-3,
+    }
     if correct:
         parameters["factors"] = {k: float(v) for k, v in merged_factors.items()}
     container = write_container(resolved, table, parameters=parameters, run="burstwise")
@@ -1251,7 +1254,7 @@ def calibrate_accurate_fret(
                             return self._c
 
                     context.extras[_CACHE_KEY] = {
-                        "path": str(resolved or getattr(bridge, "path", "ndx")),
+                        "path": str(resolved or str(getattr(bridge, "path", "ndx"))),
                         "experiment": "ALEX",
                         "bursts": _CalibratedWrapper(cols),
                         "corrected": {

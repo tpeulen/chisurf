@@ -17,6 +17,7 @@ module drives no hardware: nothing here switches, opens or applies a laser.
 from __future__ import annotations
 
 import datetime as dt
+from typing import Any
 
 import pytest
 
@@ -237,7 +238,7 @@ def test_a_bad_calibration_date_is_a_problem() -> None:
 
 
 def test_an_unstated_repetition_rate_or_mode_is_a_problem() -> None:
-    common = dict(calibrated="2026-10-30", config=CONFIG)
+    common: dict[str, Any] = dict(calibrated="2026-10-30", config=CONFIG)
     dark = P.DarkOffset(raw=100.0, emission=ALLOFF)
     pt = _point(200.0, 1.0, emission=SOLO)
     cal = P.PowerCalibration("Red", 640.0, conditions=_conds(rep=None), **common)
@@ -523,9 +524,10 @@ def test_the_fit_reports_slope_and_residuals_over_the_measured_range() -> None:
     bent = _measured()
     bent.add_point(_point(600.0, 9.6, emission=SOLO))
     fit = bent.linear_fit()
+    assert fit is not None
     assert fit.slope == pytest.approx(5800.0 / 350000.0)
     assert fit.max_residual_uw == pytest.approx(1.9714286, abs=1e-4)
-    assert bent.linear_fit().n_points == 4
+    assert fit.n_points == 4
 
 
 def test_the_fit_needs_three_or_more_measured_anchors() -> None:
@@ -538,9 +540,10 @@ def test_conversions_report_the_fit_residual_as_their_uncertainty() -> None:
     bent = _measured()
     bent.add_point(_point(600.0, 9.6, emission=SOLO))
     c = _conv(bent, 300.0)
-    assert c.uncertainty_uw == pytest.approx(bent.linear_fit().max_residual_uw)
-    exact = _measured()
-    assert _conv(exact, 300.0).uncertainty_uw < 1e-9
+    fit = bent.linear_fit()
+    assert fit is not None and c.uncertainty_uw == pytest.approx(fit.max_residual_uw)
+    exact = _conv(_measured(), 300.0).uncertainty_uw
+    assert exact is not None and exact < 1e-9
 
 
 def test_raw_beyond_the_references_is_extrapolated_and_invalid() -> None:
@@ -583,7 +586,7 @@ def test_every_valid_conversion_stays_inside_the_measured_powers() -> None:
     for raw in (100, 120, 150, 199, 200, 250, 300, 350, 399, 400, 450, 499, 500):
         c = _conv(cal, float(raw))
         if c.valid:
-            assert lo - 1e-9 <= c.uw <= hi + 1e-9, raw
+            assert c.uw is not None and lo - 1e-9 <= c.uw <= hi + 1e-9, raw
 
 
 # -------------------------------------------------------------------------------------------

@@ -433,7 +433,7 @@ def _channel_for_detector(name: str) -> str:
     if found is None:
         named = _DETECTOR_IN_NAME.search(str(name).upper())
         found = role(named.group()) if named else None
-    return _CHANNEL_OF_ROLE.get(found, DONOR)
+    return _CHANNEL_OF_ROLE.get(found or "", DONOR)
 
 
 def fret_species_detector_patterns(

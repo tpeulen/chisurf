@@ -279,10 +279,12 @@ state 1 and state 2 may swap between runs, so match states by $E$, not by index.
 
 **Dwell times are truncated by the burst.** Any dwell longer than the remaining
 burst is cut short, which biases the dwell-time distribution toward short
-values and the exit rates upward. The first and last dwell of every burst are
-censored by construction; excluding them, or accounting for the censoring, is
-necessary before reading rate constants off dwell histograms rather than off
-$\mathbf{A}$.
+values and the exit rates upward. Leaving out the first and last dwell of each burst
+does not help: only dwells short enough to begin and end inside a burst remain, and
+the rates come out higher still. For a true dwell time of 1 ms in bursts of 1 ms the
+mean of all dwells is 0.50 ms, without the edge dwells 0.28 ms. Take the rates from
+$\mathbf{A}$, or divide the number of exits from a state by the total time spent in
+it, edge dwells included; that gives the 1 ms back.
 
 ## See also
 

@@ -112,7 +112,7 @@ def split_address_lexical(address) -> tuple[pathlib.Path | None, str]:
     """
     found, member = split_address(address)
     if found is not None:
-        return found, member
+        return found, member or ""
     parts = _parts(address)
     for index, part in enumerate(parts):
         if part.lower().endswith(CONTAINER_SUFFIXES):

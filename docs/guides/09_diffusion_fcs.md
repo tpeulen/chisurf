@@ -48,10 +48,16 @@ fold-outs add triplet/blinking and reaction dynamics.
 ```
 
 Each row of the parameter table in {numref}`fig-fcs-model-editor` maps onto the
-theory in {ref}`concept-fcs-correlation`: $N$ is the amplitude ($G(0)=1/N$),
+theory in {ref}`concept-fcs-correlation`: $N$ is the amplitude ($G(0)-b=1/N$),
 $D$/$w_r$/$w_z$ set the diffusion shoulder via $\tau_D=w_r^2/4D$, `BG` drives the
 $(1-B/I)^2$ background correction, and the Bunching/Anticorr terms are the
 photodynamic factor $P(\tau)$.
+
+```{note}
+A bunching term is written as $1 - a + a\,e^{-\tau/\tau_b}$, which is 1 at $\tau = 0$. $N$ therefore counts only
+the molecules that are not in the dark state. The total number, and with it the concentration, is $N/(1-a)$.
+Many papers write $1 + \frac{T}{1-T}e^{-\tau/\tau_T}$ instead; there $T = a$ and $N$ is the total number.
+```
 
 ### Steps
 

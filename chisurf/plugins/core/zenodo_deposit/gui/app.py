@@ -68,12 +68,12 @@ class ZenodoDepositApp(RestsWhenIdle, ImApp):
             fit_height=True,
         )
         self.file_window = DialogWindow("File", size=(900.0, 620.0), key="file-view")
-        self.file_editor = None  # TextEditor, rebuilt when the file changes
+        self.file_editor: Any = None  # TextEditor, rebuilt when the file changes
         self.file_editor_path = None
         self.tttr_window = DialogWindow(
             "TTTR Inspector", size=(1100.0, 760.0), key="tttr-inspector"
         )
-        self.inspector = None  # NativeHeaderEditor of the open TTTR file
+        self.inspector: Any = None  # NativeHeaderEditor of the open TTTR file
         self.inspector_path = None
         self.publish_window = DialogWindow(
             "Publish", size=(560.0, 190.0), key="zenodo-deposit-publish", fit_height=True

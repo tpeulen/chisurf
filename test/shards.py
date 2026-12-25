@@ -6,6 +6,15 @@ counts as the median), and takes each file in turn into the part with the least 
 need no agreement among the jobs, no file is in two of them, and none is left out: a test file the
 list does not know is run by every shard rather than by none. Markers select as before.
 
+A CI job runs its part in several pytest processes, one after another (the pixi task
+``test-shard``): the memory a test keeps is returned with its process, and a process that is
+killed takes only its own tests with it::
+
+    python test/shards.py run --shard K/N --groups G [--cov=chisurf] <pytest arguments>
+
+Each group writes ``junit/<number>.xml``. Until pytest has written it, that file holds one
+error, so a group that was killed, or never started, is a failure in the summary.
+
 Refresh the durations from the JUnit files that CI uploads::
 
     python test/shards.py junit-*/**/*.xml
@@ -15,9 +24,13 @@ from __future__ import annotations
 
 import functools
 import json
+import os
 import pathlib
+import shutil
 import statistics
+import subprocess
 import sys
+import time
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DURATIONS = ROOT / "test" / "test_durations.json"
@@ -111,18 +124,20 @@ def record(paths: list[str]) -> dict[str, float]:
 
 
 def summary(folder: pathlib.Path) -> tuple[str, int, int]:
-    """Markdown of all reports below *folder*, the number of reports, the number of failed tests."""
+    """Markdown of the reports below *folder* (one folder per part, one file per group), the
+    number of parts, the number of failed tests."""
     import xml.etree.ElementTree as ET
 
     lines = ["| part | tests | failed | skipped | minutes |", "|---|---|---|---|---|"]
     failures: list[str] = []
-    reports = sorted(folder.rglob("*.xml"))
-    for path in reports:
-        cases = list(ET.parse(path).getroot().iter("testcase"))
+    reports: dict[str, list] = {}
+    for path in sorted(folder.rglob("*.xml")):
+        part = path.relative_to(folder).parts[0].removeprefix("junit-")
+        reports.setdefault(part, []).extend(ET.parse(path).getroot().iter("testcase"))
+    for part, cases in reports.items():
         bad = [c for c in cases if c.find("failure") is not None or c.find("error") is not None]
         skipped = sum(c.find("skipped") is not None for c in cases)
         minutes = sum(float(c.get("time", 0.0)) for c in cases) / 60.0
-        part = path.parent.name.removeprefix("junit-")
         lines.append(f"| {part} | {len(cases)} | {len(bad)} | {skipped} | {minutes:.1f} |")
         for case in bad:
             found = case.find("failure")
@@ -134,10 +149,83 @@ def summary(folder: pathlib.Path) -> tuple[str, int, int]:
     return "\n".join(lines), len(reports), len(failures)
 
 
+def _no_report(path: pathlib.Path, part: str, why: str) -> None:
+    """Write *path* as the report of a group that has none: one error that says *why*."""
+    from xml.sax.saxutils import quoteattr
+
+    path.write_text(
+        f'<testsuites><testsuite name="pytest" tests="1" errors="1"><testcase classname="shard" '
+        f"name={quoteattr(part)}><error message={quoteattr(why)}/></testcase></testsuite></testsuites>\n",
+        encoding="utf-8",
+    )
+
+
+def _last_test(log: pathlib.Path) -> str:
+    """The last test ``test/resource_guard.py`` saw finish."""
+    import csv
+
+    if not log.is_file():
+        return "none"
+    with log.open(newline="", encoding="utf-8") as fh:
+        rows = list(csv.reader(fh))
+    return rows[-1][0] if len(rows) > 1 else "none"
+
+
+def run(argv: list[str], folder: pathlib.Path = pathlib.Path("junit")) -> int:
+    """Run part K of N in *groups* pytest processes; 1 when one of them failed.
+
+    The groups are parts of the N * G split, so every file still runs exactly once.
+    """
+    import argparse
+
+    parser = argparse.ArgumentParser(prog="shards.py run", allow_abbrev=False)
+    parser.add_argument("--shard", required=True, type=parse, metavar="K/N")
+    parser.add_argument("--groups", type=int, default=1)
+    parser.add_argument("--cov", default=None, help="package to measure the coverage of")
+    args, pytest_args = parser.parse_known_args(argv)
+    (k, n), groups = args.shard, args.groups
+    parts = [f"{(k - 1) * groups + i}/{n * groups}" for i in range(1, groups + 1)]
+    shutil.rmtree(folder, ignore_errors=True)
+    folder.mkdir()
+    reports = [folder / f"{i}.xml" for i in range(1, groups + 1)]
+    for part, report in zip(parts, reports):
+        _no_report(report, part, "the group was not run")
+    if args.cov:  # one data file, added to by every group
+        pytest_args += [f"--cov={args.cov}", "--cov-append", "--cov-report="]
+        subprocess.run([sys.executable, "-m", "coverage", "erase"], check=False)
+    lines = []
+    for i, (part, report) in enumerate(zip(parts, reports), start=1):
+        log = folder / f"{i}-resources.csv"
+        written = folder / f"{i}.part"
+        print(f"::group::pytest --shard {part} (group {i} of {groups})", flush=True)
+        start = time.monotonic()
+        code = subprocess.run(
+            [sys.executable, "-m", "pytest", *pytest_args]
+            + ["--shard", part, f"--junitxml={written}"],
+            env={**os.environ, "CHISURF_TEST_RESOURCE_LOG": str(log.resolve())},
+        ).returncode
+        print("::endgroup::", flush=True)
+        if written.is_file():
+            written.replace(report)
+        else:
+            why = f"pytest ended with {code} and left no report; last finished: {_last_test(log)}"
+            _no_report(report, part, why)
+        minutes = (time.monotonic() - start) / 60
+        # 5: no test selected, which is what a group of unselected files gives
+        lines.append((code not in (0, 5), f"group {i} ({part}): exit {code}, {minutes:.1f} min"))
+    if args.cov:
+        for how in ("xml", "report"):
+            subprocess.run([sys.executable, "-m", "coverage", how], check=False)
+    print("\n".join(("FAILED " if bad else "ok     ") + text for bad, text in lines), flush=True)
+    return int(any(bad for bad, _ in lines))
+
+
 def main(argv: list[str]) -> int:
     """Refresh the durations, or (``--summary``) write the table of a CI run."""
     import argparse
 
+    if argv[:1] == ["run"]:
+        return run(argv[1:])
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("reports", nargs="*", help="JUnit files to take the durations from")
     parser.add_argument("--summary", type=pathlib.Path, help="folder of the reports of a CI run")

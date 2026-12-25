@@ -31,17 +31,21 @@ Three of the four inputs come from ordinary time-resolved anisotropy fits
 | `r_AD∞` | The FRET-sensitized acceptor — the hard one |
 
 Leave **r_AD known** unchecked unless you actually measured $r_\infty^{AD}$.
-Without it the tool drops the $\delta$ angle and returns a wider bound, which is
-the honest answer rather than a falsely tight one.
+Without it the tool averages over all angles $\delta$ between the two dye axes.
 
 ## Step 1 — establish the worst case
 
 Set **Model** to **Isotropic** and press **Compute**. No anisotropy inputs are used.
 
 The mean comes back at $2/3$ — the value everyone assumes — but look at the
-plot: the distribution is broad and piles up near zero, and **SD R_app/R_DA** is
+plot: the distribution is broad and piles up near zero, and **SD R_DA/R_app** is
 about 0.24. That is a 24% systematic uncertainty on every distance, from
 orientation alone.
+
+:::{note}
+The tool computes $(\kappa^2/\kappa^2_\text{assumed})^{1/6}$. This is $R_{DA}/R_\text{app}$, the true distance over
+the one you reported. To correct a distance, **multiply** it by **Mean R_DA/R_app**: 0.89 here means that the true distances are on average 11% shorter.
+:::
 
 This is the reference, not a model of your sample. The point of running it first
 is to see that a correct mean says nothing about the spread.
@@ -56,8 +60,8 @@ Set **Model** to **WIC (Cone)** and enter your measured anisotropies.
 :align: center
 
 The calculator with a deliberately restricted pair ($r_{D\infty} = 0.15$,
-$r_{A\infty} = 0.20$). Mean $\kappa^2$ is still 0.66 — but **SD R_app/R_DA** in
-the **Orientation statistics** table is 0.15, so the distance carries a 15%
+$r_{A\infty} = 0.20$). Mean $\kappa^2$ is still 0.67 — but **SD R_DA/R_app** in
+the **Orientation statistics** table is 0.16, so the distance carries a 16%
 systematic range. The plot shows why: the distribution is broad, not the sharp
 spike a mobile pair gives.
 ```
@@ -69,11 +73,11 @@ numbers rather than taking it on trust.
 
 ## Step 3 — read the right number
 
-**SD R_app/R_DA** is the output. Everything else is diagnostic.
+**SD R_DA/R_app** is the output. Everything else is diagnostic.
 
 | Reading | What it means |
 |---|---|
-| SD R_app/R_DA < 0.05 | Orientation is not your dominant error. Report it and move on. |
+| SD R_DA/R_app < 0.05 | Orientation is not your dominant error. Report it and move on. |
 | 0.05 – 0.15 | Real, and worth quoting alongside the distance. |
 | > 0.15 | Orientation dominates. Change linkers, or measure $r_\infty^{AD}$ and use $\delta$. |
 | Mean κ² far from 2/3 | Check the inputs — a residual anisotropy above $r_0$ is not physical. |
@@ -81,16 +85,16 @@ numbers rather than taking it on trust.
 
 ## Step 4 — when the bound is too wide
 
-Two routes, in increasing cost:
+Two routes. Only the first one narrows the distribution:
 
-1. **Measure $r_\infty^{AD}$** and tick **r_AD known**. Fixing the angle
-   $\delta$ between the dyes tightens the bound substantially, because the first
-   two anisotropies constrain how much each dye moves but not how the two are
-   oriented relative to each other.
-2. **Change the labelling.** A longer or more flexible linker lowers both order
-   parameters at the source. The cost is a larger positional uncertainty, which
+1. **Change the labelling.** A longer or more flexible linker lowers both order
+   parameters, and these set the spread. The cost is a larger positional uncertainty, which
    the accessible-volume model then has to carry
    ({doc}`23_accessible_volume`).
+2. **Measure $r_\infty^{AD}$** and tick **r_AD known**. This fixes the angle $\delta$ between the dye axes and
+   removes a bias: the mean $\kappa^2$ moves away from 2/3. It hardly narrows the distribution. For the
+   anisotropies above the SD stays between 0.15 and 0.17 for $r_\infty^{AD}$ from −0.10 to 0.05, against 0.15
+   without it.
 
 If you suspect the dye is *sticking* rather than uniformly restricted, use
 **DWT (Diffusion)** instead — it models a trapped fraction rather than a cone.
