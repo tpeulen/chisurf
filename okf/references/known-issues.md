@@ -366,12 +366,16 @@ layout side.
 
 ## kappa2_dist's kappasq returns negative kappa-squared for reachable anisotropies (found 2026-10-25)
 
-status: open — found while porting the anisotropy-to-kappa script to a real test (the old script only printed).
-`chisurf/plugins/calculator/kappa2_dist/k2dfun.kappasq` with beta1 = beta2 = 0 returns negative kappa-squared
-(-0.67 at r_donor 0.10 / r_acceptor 0.15 / r_sensitized 0.02, r0 0.38; -1.62 at 0.25/0.10/0.05). The
-AnisotropyToKappaModel matches the closed form exactly, so this is the reference's domain, not a model bug.
-Question for the owner: are these inputs outside k2dfun's valid domain, or is the beta-zero branch of the
-closed form wrong? The ported test pins model == reference; the sign is not pinned.
+status: partly resolved 2026-12-25. The three negative values came from the donor's order parameter:
+the negative root was taken also for r_inf / r0 > 1/4, where S = (3 cos² - 1) / 2 has no value below -1/2.
+`order_parameters` (`chisurf/core/fluorescence/anisotropy/kappa2.py`) takes the positive root there, and
+the inputs give 2.54, 3.13 and 2.85 instead of -0.67, -1.28 and -1.62.
+
+Open: `AnisotropyToKappaModel` calls `kappasq` with beta1 = beta2 = 0 and the angle delta from the
+sensitized anisotropy. Both cone axes on the connecting line means delta = 0, so for any other delta the
+combination does not exist, and kappa-squared can still leave 0 to 4 (-2.5 to 9 over the whole range of
+S and delta). The kappa2 calculator averages over the beta angles and is not affected. Choices: average
+over beta at the given delta, as the calculator does, or drop the model, which no window uses.
 
 ---
 

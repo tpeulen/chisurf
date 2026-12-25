@@ -61,17 +61,19 @@ fitted brightness low by ≈2.5–3×.
   (numba, integrates over `x_vals` on `[0,5]` with the `x² · exp(-2 x²)` weight).
   The `p1[0] = 1 − Σ` closure absorbs the constant `4π w³ / V₀` prefactor, so ε is
   convention-free while the reported ⟨N⟩ is expressed in that reference volume.
-- The model widget `chisurf/gui/widgets/models/pch/widgets.py` carries a **second,
-  private copy** of the same kernel (`_compute_p1` … `_pch_mixture`); both are
-  pinned to `γ₂ = 2^{-3/2}` by the moment identity `Var/⟨k⟩ − 1 = ε·γ₂`.
+- The moment identity `Var/⟨k⟩ − 1 = ε·γ₂` pins `γ₂ = 2^{-3/2}` in the tests.
 
 Open-volume occupancy is Poisson(N), so the observed histogram is the
 Poisson-weighted stack of self-convolutions of `p1`:
 
     P(k) = Σ_n Poisson(n; N) · (p1)^{∗n}(k)
 
-- `pch_open_system` (Poisson.pmf weights × `convolve_pch_numba` repeated
-  self-convolution).
+This is a compound Poisson distribution, so the sum over all n follows exactly from
+
+    k P(k) = N Σ_{j=1..k} j p1(j) P(k − j),   P(0) = exp(−N (1 − p1(0)))
+
+- `chisurf/core/models/pch/pch.py::pch_open_system`. The sum over n in
+  `tttrlib.pch_mixture` ends at 30 molecules (1 % of the norm lost at N = 20, 45 % at 30).
 
 ## Multiple species — successive convolution
 
@@ -79,8 +81,7 @@ Independent species add counts, so histograms convolve:
 
     P = P1 ∗ P2 ∗ … ∗ P_S
 
-- `pch_mixture` (FFT convolution `scipy.signal.fftconvolve` of per-species
-  `pch_open_system`).
+- `pch_mixture`: the same recursion with `N p1(j)` summed over the species.
 
 ## FIDA — generating function (Kask, Palo, Ullmann & Gall 1999)
 
