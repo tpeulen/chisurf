@@ -64,6 +64,11 @@ VARIANTS = {
     # Loads the tool's example and presses what the sweep skips: run, fit, compute (compute_sweep.py).
     "compute": {"size": (1100, 720), "compute": True},
 }
+#: Seconds a worker may take where the usual 120 are too few on a slow machine; below pytest's 300.
+#: imaging_tools holds 17 tools with about 650 controls (105 s on a CI runner); the demo of img_flow
+#: is a simulation that runs twice (2 x 44 s on a busy server, a third of that on a runner).
+WORKER_SECONDS = {"imaging_tools": 280, "img_flow": 240}
+
 #: The variant this worker runs (``--variant``); ``{}`` is the base sweep.
 VARIANT: dict = {}
 
@@ -212,7 +217,7 @@ def _isolated(plugin_id, mode, variant=None):
     if env.get("PYTHONPATH"):
         sources.append(env["PYTHONPATH"])
     env["PYTHONPATH"] = os.pathsep.join(sources)
-    timeout = float(os.environ.get("CHISURF_E2E_TIMEOUT", "120"))
+    timeout = float(os.environ.get("CHISURF_E2E_TIMEOUT") or WORKER_SECONDS.get(plugin_id, 120))
     command = [
         sys.executable,
         str(Path(__file__).resolve()),
