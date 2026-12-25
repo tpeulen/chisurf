@@ -591,7 +591,7 @@ Read by `chisurf.plugins.core.formats.staging`; edited in **Settings ▸ Data lo
 Which file types and which models an experiment offers is not a setting: the list is part of the
 program ({src}`chisurf/core/registry/data_types.json`). To add a model of your own see
 {doc}`user_models`. A file `experiment_configs.yaml` left in the settings folder by an older version
-is ignored.
+is ignored; the log says so when the program starts.
 
 One experiment may cover data of more than one shape — `pda` reads two-colour
 S1S2 histograms and three-colour burst tables with the same reader — so a model

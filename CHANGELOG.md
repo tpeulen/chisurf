@@ -80,6 +80,10 @@
 
 ### Fixed
 
+- Global View saves networks as `.graphml` (it wrote GraphML into a `.gml` file, which other
+  programs take for another format) and opens both. An `experiment_configs.yaml` left in the
+  settings folder, which is not read any more, is named in the log at the start.
+
 - Settings no code read are gone from the shipped `settings_chisurf.yaml` and leave a user file when
   it is loaded: `gui.application_font_size`, `table`, `fit_models`, `dock_tab_colors`,
   `fit_progress_close_delay_ms`, `memory_widget_update_interval_ms`, `collapsible_box`, `ribbon`,

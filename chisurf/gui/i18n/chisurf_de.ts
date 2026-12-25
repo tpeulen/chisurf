@@ -78564,6 +78564,14 @@ Lebensdauer τ: Poisson-log-linearer Fit des Abklingendes ({detail})</translatio
             <source>Soft BIFL. With a background rate (Background from the rate) it is the background count prior of fit23; without one, fit23's historical term, which weighs a single photon. Not available with PhotonMLE: Background from the rate alone sets its prior. Off by default.</source>
             <translation>Weiches BIFL. Mit einer Untergrundrate (Untergrund aus der Rate) ist es der Prior auf die Untergrundphotonen von fit23; ohne sie der historische Term von fit23, der nur ein Photon wiegt. Nicht verfügbar mit PhotonMLE: dort setzt allein Untergrund aus der Rate den Prior. Standardmäßig aus.</translation>
         </message>
+        <message>
+            <source>Load a parameter network from a GraphML file (.graphml; .gml of earlier versions) and apply its values, fixed flags and links to the fits.</source>
+            <translation>Laden Sie ein Parameternetzwerk aus einer GraphML-Datei (.graphml; .gml aus früheren Versionen) und übernehmen Sie dessen Werte, Fixierungsmarker und Verknüpfungen in die Anpassungen.</translation>
+        </message>
+        <message>
+            <source>Save the current parameter network to a GraphML file (.graphml).</source>
+            <translation>Das aktuelle Parameternetzwerk in einer GraphML-Datei (.graphml) speichern.</translation>
+        </message>
     </context>
     <context>
         <name>SimulationSetup</name>

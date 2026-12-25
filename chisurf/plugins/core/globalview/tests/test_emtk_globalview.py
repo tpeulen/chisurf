@@ -76,7 +76,8 @@ def test_export_runs_through_the_in_app_file_dialog(tmp_path):
 def test_save_and_load_network_round_trip(tmp_path):
     app, fits, _mutator = _app()
     app.model.save_network()
-    target = tmp_path / "net.gml"
+    assert app.dialog.filename.endswith(".graphml"), "the extension names the format written"
+    target = tmp_path / "net.graphml"
     app.answer_file(str(target))
     assert target.is_file() and "Saved network" in app.model.status
     fits[1].model.parameters_all_dict["c"].value = 7.0

@@ -86,7 +86,7 @@ class GlobalViewApp(GlobalViewSurface):
         action, mode = FILE_ACTIONS.get(title, ("", "save"))
         if not action:
             return ""
-        name = {"export_parameters": "parameters.csv", "save_network": "network.gml"}.get(
+        name = {"export_parameters": "parameters.csv", "save_network": "network.graphml"}.get(
             action, ""
         )
         # not-input: the global fit's own saved network (tool state) and exports

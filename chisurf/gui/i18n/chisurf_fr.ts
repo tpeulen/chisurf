@@ -78702,6 +78702,14 @@ Durée de vie τ : ajustement log-linéaire de Poisson de la queue ({detail})</t
             <source>Soft BIFL. With a background rate (Background from the rate) it is the background count prior of fit23; without one, fit23's historical term, which weighs a single photon. Not available with PhotonMLE: Background from the rate alone sets its prior. Off by default.</source>
             <translation>BIFL doux. Avec un taux de fond (Fond à partir du taux), c'est l'a priori sur les photons de fond de fit23 ; sans taux, le terme historique de fit23, qui pèse un seul photon. Indisponible avec PhotonMLE : seul Fond à partir du taux y fixe l'a priori. Désactivé par défaut.</translation>
         </message>
+        <message>
+            <source>Load a parameter network from a GraphML file (.graphml; .gml of earlier versions) and apply its values, fixed flags and links to the fits.</source>
+            <translation>Charger un réseau de paramètres depuis un fichier GraphML (.graphml ; .gml des versions précédentes) et appliquer ses valeurs, drapeaux de fixation et liens aux ajustements.</translation>
+        </message>
+        <message>
+            <source>Save the current parameter network to a GraphML file (.graphml).</source>
+            <translation>Enregistrer le réseau de paramètres courant dans un fichier GraphML (.graphml).</translation>
+        </message>
     </context>
     <context>
         <name>SimulationSetup</name>
