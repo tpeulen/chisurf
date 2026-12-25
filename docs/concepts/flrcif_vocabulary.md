@@ -298,7 +298,7 @@ Fit/model parameters, by registry key. This category holds the parameters a fitt
 | `_flr_fit_parameter.rho` | float | Rotational correlation time fitted by the fit23-family MLE, nanoseconds. |
 | `_flr_fit_parameter.rics_D` | float | Diffusion coefficient D in µm²/s. |
 | `_flr_fit_parameter.rics_aT` | float | Triplet/blinking fraction a_T (0–1). |
-| `_flr_fit_parameter.rics_frame_dur` | float | Frame time t_frame in ms. Converts a frame lag Delta into a lag time via tau = \|xi*t_pixel + psi*t_line + Delta*t_frame\|, so it scales every diffusion coefficient derived from frame lags (STICS/TICS/iMSD). |
+| `_flr_fit_parameter.rics_frame_dur` | float | Frame time t_frame in ms. Converts a frame lag Delta into a lag time via tau = \|xi*t_pixel + psi*t_line - Delta*t_frame\|, so it scales every diffusion coefficient derived from frame lags (STICS/TICS/iMSD). |
 | `_flr_fit_parameter.rics_line_dur` | float | Time between successive scanned lines in milliseconds. |
 | `_flr_fit_parameter.rics_n` | float | Average number of fluorescent molecules in the observation volume N. RICS/ICS amplitude G(0) is proportional to 1/N. |
 | `_flr_fit_parameter.rics_offset` | float | Additive offset of the correlation function. |
