@@ -49,6 +49,10 @@ Corrected calculations. A result computed before differs by the amount given.
   Simulator): photons emitted after the laser period are counted in the next one. They were
   left out, so a periodic fit of the example gave 3.30 and 2.08 ns for 3.6 and 2.2 ns; it
   now gives 3.54 and 2.15 ns. The stored example files are written again.
+- **Iso-UNRES potential** (Monte Carlo of proteins, potential energy of trajectories): the
+  energy is converted from kcal/mol to kT by division by 0.593; it was multiplied. Energies
+  are 2.84 times larger. In a Monte Carlo run with the default weight 1 the term weighs
+  that much more against the other terms; a weight of 0.35 gives the former balance.
 
 ### Added
 

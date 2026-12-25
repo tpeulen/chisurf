@@ -617,7 +617,7 @@ class CEPotential:
     >>> s = chisurf.core.structure.Structure('./test/data/model/hgbp1/hGBP1_closed.pdb', verbose=True, make_coarse=True)
     >>> pce = chisurf.core.structure.potential.potentials.CEPotential(s, ca_cutoff=64.0)
     >>> pce.getEnergy()
-    -0.15896629131635745
+    -0.45205955744608245
     """
 
     name = "Iso-UNRES"
@@ -628,8 +628,9 @@ class CEPotential:
     ):
         """
         scaling_factor : factor to scale energies from kCal/mol to kT=1.0 at 298K
+        (kT = 0.593 kcal/mol)
         """
-        scaling_factor = 0.593
+        scaling_factor = 1.0 / 0.593
         self.structure = structure
         self.ca_cutoff = kwargs.get("ca_cutoff", 15.0)
         self._potential = None
