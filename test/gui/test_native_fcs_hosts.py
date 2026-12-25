@@ -90,10 +90,10 @@ def test_native_correlator_host_correlates_a_real_measurement(tmp_path):
 
         assert len(model._correlations) == 2
         tttr = tttrlib.TTTR(str(source))
-        size = len(tttr) // 2
+        size = len(tttr)  # odd: the last photon belongs to the second half
         settings = {"n_bins": 9, "n_casc": 20, "make_fine": False, "method": "laurence"}
         for index, measured in enumerate(model._correlations):
-            chunk = tttr[index * size : (index + 1) * size]
+            chunk = tttr[index * size // 2 : (index + 1) * size // 2]
             routing = np.asarray(chunk.routing_channels)
             for side, channels in (("channel_a", [0, 1]), ("channel_b", [8, 9])):
                 assert measured[side]["channels"] == channels
