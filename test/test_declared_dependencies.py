@@ -147,13 +147,13 @@ _BUILD_ONLY = {
 _NOT_SHIPPED = {
     "latexify-py": "conda-forge has no Python 3.12 build; the parse-model LaTeX "
     "view falls back to its in-tree converter",
+    "imp-bff": "on no conda channel; build_installer.install_pinned adds the wheel of the "
+    "commit in pixi.lock",
+    "emtk": "on no conda channel; build_installer.install_pinned adds the commit in pixi.lock",
 }
 
 #: In the released package but not the dev env, with the reason.
-_SHIPPED_ONLY = {
-    "emtk": "a sibling checkout installed editable in the dev environment, the "
-    "way tttrlib is; the shipped app gets the built package",
-}
+_SHIPPED_ONLY: dict[str, str] = {}
 
 #: Runtime packages a wheel cannot or need not declare, with the reason.
 _NOT_ON_PYPI = {
