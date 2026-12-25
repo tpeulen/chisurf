@@ -80,6 +80,12 @@
 
 ### Fixed
 
+- Saving a detector or FCS setup waits while another ChiSurf process writes to the same database;
+  the save was lost with "database is locked".
+
+- `sample_fit` called from Python without `method` uses the sampler of the settings (shipped
+  `blocked`), as the window and the server do; it used `ensemble`.
+
 - ALEX Suite: the button beside *Next* reads *Run remaining* as in Burst Analysis (it read `>>`),
   and a setup proposed from the first file is to be reviewed in *1. Setup* (the message said "step
   0").

@@ -2487,7 +2487,7 @@ CHAIN_FORMATS = {
 def sample_fit(
     fit: Fit,
     target_directory: str,
-    method: str = "ensemble",
+    method: str | None = None,
     global_posterior: bool = False,
     steps: int = 1000,
     thin: int = 1,
@@ -2510,8 +2510,9 @@ def sample_fit(
         Target directory for the sampling results. A timestamped
         subdirectory will be created within this directory.
     method : {"ensemble", "slice", "blocked", "de", "collapsed", "mcmc"}, optional
-        Sampling backend; ``emcee`` is accepted as the historical name of
-        ``ensemble``. ``de``
+        Sampling backend. Defaults to the ``optimization.sampling.method`` setting
+        (shipped ``blocked``), as in the window and over RPC; ``emcee`` is accepted as the
+        historical name of ``ensemble``. ``de``
         (:func:`chisurf.core.fitting.sample.sample_differential_evolution`)
         proposes from the differences between a population of chains, so it
         needs neither a gradient nor a covariance and cannot be misled by one
@@ -2582,6 +2583,10 @@ def sample_fit(
             "Generic sampling requires a curve-based model. "
             "Use the model-specific sampling workflow (e.g. ProteinMC's own sampling button)."
         )
+
+    if method is None:
+        sampling = cs.core.settings.cs_settings.get("optimization", {}).get("sampling", {})
+        method = str(sampling.get("method") or "blocked")
 
     # ``fit.model`` is the *selected member's* model for a group, so sampling a
     # FitGroup samples that one dataset unless the joint posterior is asked for
