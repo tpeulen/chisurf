@@ -1345,14 +1345,15 @@ class BurstSelectionNativeApp(TourTarget, ImApp):
 def register_runs(model, sources: dict) -> None:
     """Show the newest burst run of each measurement *model* searched in the workspace: a child of
     the photon dataset (*sources*: ``{resolved path: dataset uid}``), read from that dataset's
-    analysis container in the project (the run is not stored as a dataset; the container is its
-    record). Burst Analysis' *More samples* registers its runs the same way."""
+    analysis container in the project, or from the measurement itself when that is a ``.pto`` (the
+    run is not stored as a dataset; the container is its record). Burst Analysis' *More samples* registers its runs the same way."""
     from chisurf.core.plugin.workspace_input import register_result
     from chisurf.plugins.core.formats.classify import container_entries
+    from chisurf.plugins.core.formats.fluorescence.burst_container import container_for
 
     folders = model.container_dirs()
     for path in model.files:
-        container = Path(folders[str(path)]) / f"{Path(path).stem}.pto"
+        container = container_for(path, folders[str(path)])  # where the search wrote the run
         if not container.exists():
             continue
         try:
