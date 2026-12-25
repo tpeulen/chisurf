@@ -31,6 +31,7 @@ import copy
 import hashlib
 import json
 import logging
+import sys
 import threading
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -964,9 +965,9 @@ def physical_cores() -> int:
     """The physical cores this process may run on (not hyper-threads)."""
     import os
 
-    try:
-        allowed = len(os.sched_getaffinity(0))  # type: ignore[attr-defined]
-    except AttributeError:
+    if sys.platform == "linux":
+        allowed = len(os.sched_getaffinity(0))
+    else:
         allowed = getattr(os, "process_cpu_count", os.cpu_count)() or 1
     try:
         import psutil

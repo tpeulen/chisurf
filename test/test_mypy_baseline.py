@@ -33,7 +33,9 @@ _LINE = re.compile(r"^(?P<file>[^:\n]+\.pyi?):\d+(?::\d+)?: error: ")
 def count_mypy_errors() -> dict[str, int]:
     """Run mypy over ``chisurf/`` and return ``{file: error_count}``."""
     proc = subprocess.run(
-        [sys.executable, "-m", "mypy", "chisurf/", "--no-error-summary", "--no-color-output"],
+        # As Linux, which is what CI runs: the same count on every machine.
+        [sys.executable, "-m", "mypy", "chisurf/", "--platform", "linux"]
+        + ["--no-error-summary", "--no-color-output"],
         cwd=ROOT,
         capture_output=True,
         text=True,

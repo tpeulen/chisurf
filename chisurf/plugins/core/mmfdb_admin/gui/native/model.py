@@ -189,7 +189,7 @@ def open_location(location: str) -> None:
     """Open a file, folder or URL with the desktop's default handler."""
     if sys.platform == "darwin":
         subprocess.Popen(["open", location])  # noqa: S603,S607 - the user's own file
-    elif os.name == "nt":  # pragma: no cover - platform specific
+    elif sys.platform == "win32":  # pragma: no cover - platform specific
         os.startfile(location)  # noqa: S606
     else:  # pragma: no cover - platform specific
         subprocess.Popen(["xdg-open", location])  # noqa: S603,S607
