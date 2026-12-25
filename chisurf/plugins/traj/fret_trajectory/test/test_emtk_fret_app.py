@@ -317,7 +317,9 @@ def test_draws_empty_and_populated(size, tmp_path):
             2,
             2,
         ]  # both columns captioned
-        assert any(line.endswith("(116 frames)") for line in strings)  # the log is drawn
+        assert "(116frames)" in "".join(
+            "".join(strings).split()
+        )  # the log is drawn, wrapped or not
         for attr in ("donor", "acceptor"):
             x, y, w, h = app.item_rects[attr]
             assert x + w <= size[0] + 0.5

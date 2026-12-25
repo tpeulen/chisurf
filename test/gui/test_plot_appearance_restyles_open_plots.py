@@ -149,6 +149,8 @@ def test_a_dropped_plot_does_not_keep_the_subscriber_list_alive(model):
     from chisurf.emtk.fit_pages.pages.lineplot.lineplot import LinePlot
     from test.gui.tcspc_fixtures import _simulated_fit
 
+    gc.collect()
+    appearance.notify()  # plots of earlier tests are pruned here, not counted
     count = len(appearance._subscribers)
     plot = LinePlot(_simulated_fit())
     assert len(appearance._subscribers) == count + 1

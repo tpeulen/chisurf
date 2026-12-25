@@ -480,7 +480,8 @@ def test_export_is_greyed_before_a_fit_then_writes_the_csv_the_qt_tool_wrote(app
         and any(l.startswith("bic,") for l in lines)
     )
     assert app.controller.status == "Wrote mine.csv" or app.controller.status.endswith("mine.csv")
-    assert "mine.csv" in shown(app) and "Cancel" not in draw(app).strings
+    assert "mine.csv" in "".join(shown(app).split())  # a long path wraps inside the name
+    assert "Cancel" not in draw(app).strings
 
 
 def test_the_export_dialog_cancel_writes_nothing(app, tmp_path):

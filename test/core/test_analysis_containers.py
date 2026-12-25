@@ -152,7 +152,10 @@ def test_an_unchanged_file_is_hashed_once_and_a_changed_one_again(tmp_path, monk
     path.write_bytes(b"a" * 4096)
     first = links.file_digest(path)
     assert links.file_digest(path) == first and len(hashed) == 1  # remembered
+    before = path.stat()
     path.write_bytes(b"b" * 4096)  # same size, a new modification time
+    if path.stat().st_mtime_ns == before.st_mtime_ns:  # both within one tick of the file system
+        os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns + 10_000_000))
     changed = links.file_digest(path)
     assert changed != first and len(hashed) == 2
     # a change that keeps size and modification time (a tool restoring the mtime) is still caught
