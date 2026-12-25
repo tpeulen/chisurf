@@ -10,7 +10,7 @@
     "File",
     "Data"
   ],
-  "icon": "\ud83d\udccb",
+  "icon": "📁",
   "state_namespace": "mfd_prepare",
   "state_schema": {
     "folder": {

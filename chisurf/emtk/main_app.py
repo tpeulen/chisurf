@@ -794,6 +794,15 @@ class EmtkShellApp(ImApp):
             min_size=(240.0, 160.0),
             tooltip=mark(entry.description),
         )
+        size = (self.catalog.get(entry.plugin_id) or {}).get("default_float_size")
+        if not hosted.extra["placed"] and isinstance(size, (list, tuple)) and len(size) == 2:
+            bx, by, bw, bh = self.docks.box
+            if bw <= 0 or bh <= 0:
+                bx, by, bw, bh = 0.0, 0.0, 800.0, 600.0
+            width = min(max(240.0, float(size[0])), bw)
+            height = min(max(160.0, float(size[1])), bh)
+            self.docks.undock(hosted.key, (bx + (bw - width) / 2, by + (bh - height) / 2,
+                                           width, height))
         if focus:
             self.docks.focus(hosted.key)
             self._focus = hosted.key

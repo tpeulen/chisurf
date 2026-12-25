@@ -12,6 +12,7 @@
     "Correlation"
   ],
   "icon": "💨",
+  "default_float_size": [500, 480],
   "state_namespace": "fcs_calculator",
   "state_schema": {
     "$schema": "http://json-schema.org/draft-07/schema#",

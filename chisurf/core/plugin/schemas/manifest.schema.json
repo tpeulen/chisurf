@@ -181,6 +181,18 @@
         "null"
       ]
     },
+    "default_float_size": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "number",
+        "exclusiveMinimum": 0
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
     "deprecated": {
       "type": "boolean"
     },
@@ -189,6 +201,36 @@
     },
     "demo": {
       "type": "boolean"
+    },
+    "settings_panel": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "icon": {
+          "type": "string"
+        },
+        "filename": {
+          "type": "string"
+        },
+        "entry": {
+          "type": "string"
+        },
+        "order": {
+          "type": "integer"
+        }
+      },
+      "additionalProperties": false
     },
     "_comment": {
       "type": "string"

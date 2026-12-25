@@ -2,7 +2,7 @@
   "id": "burst_variance",
   "version": "1.0.0",
   "display_name": "Spectroscopy:Single-Molecule:Burst Variance",
-  "icon": "📏",
+  "icon": "🌙",
   "description": "Burst variance analysis: FRET (BVA), stoichiometry (SVA) and anisotropy (AVA: green, FRET-sensitised, red) variance of every burst on one slicing engine, with SD and an integer class (1 static, 0 dynamic, -1 untested) per analysis stored beside the bursts.",
   "authors": [
     "Thomas-Otavio Peulen"

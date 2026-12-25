@@ -12,6 +12,7 @@
     "Statistics"
   ],
   "icon": "📉",
+  "default_float_size": [420, 340],
   "state_namespace": "f_test",
   "statefulness": {
     "enabled": true,

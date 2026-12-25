@@ -2,7 +2,7 @@
   "id": "pda_histogram",
   "version": "1.0.0",
   "display_name": "Spectroscopy:Single-Molecule:PDA histograms",
-  "icon": "📊",
+  "icon": "🧾",
   "description": "Build PDA S1S2 histograms for fitting from photon streams of the workspace, with the burst runs and Burst IDs recorded for them: colours, detectors, segmentation (burst search or time bins), photon-number window and time windows are set here, each time window becomes a dataset of the PDA experiment.",
   "authors": [
     "Thomas-Otavio Peulen"

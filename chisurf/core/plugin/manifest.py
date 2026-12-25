@@ -193,6 +193,9 @@ class PluginManifest:
     #: open tool) or ``"right"`` (a region split off the right of the centre, the AI agent).
     dock_side: str | None = None
 
+    #: Initial floating window size; a user's remembered placement takes precedence.
+    default_float_size: list[float] | None = None
+
     #: Declared maturity flag from the plugin spec's "honest metadata" rule. Surfaced
     #: like ``experimental``: the meta-tool shell marks the navigation entry and tops
     #: the panel with a banner carrying ``deprecation_message``.
@@ -205,6 +208,9 @@ class PluginManifest:
     #: setting is on, so demos can ship without competing with analysis tools for
     #: menu space.
     demo: bool = False
+    #: The plugin's page in the global setup hub: ``key``, ``label``, ``description``, ``icon``,
+    #: ``order``, ``filename`` and ``entry`` ("module:callable").
+    settings_panel: dict[str, Any] | None = None
 
     @staticmethod
     def _parse_statefulness(data: dict[str, Any]) -> PluginStatefulness:
@@ -316,9 +322,11 @@ class PluginManifest:
             menu_hidden=data.get("menu_hidden", False),
             single_instance=data.get("single_instance", False),
             dock_side=data.get("dock_side"),
+            default_float_size=data.get("default_float_size"),
             deprecated=data.get("deprecated", False),
             deprecation_message=tr(data.get("deprecation_message", "")),
             demo=data.get("demo", False),
+            settings_panel=data.get("settings_panel") or None,
         )
 
     def to_dict(self) -> dict[str, Any]:
@@ -386,9 +394,11 @@ class PluginManifest:
             "menu_hidden": self.menu_hidden,
             "single_instance": self.single_instance,
             "dock_side": self.dock_side,
+            "default_float_size": self.default_float_size,
             "deprecated": self.deprecated,
             "deprecation_message": self.deprecation_message,
             "demo": self.demo,
+            "settings_panel": self.settings_panel,
         }
 
     def to_json(self, indent: int = 2) -> str:
@@ -609,6 +619,22 @@ def build_manifest_schema() -> dict:
             "required": ["id", "label", "classify"],
             "additionalProperties": False,
         },
+    }
+    top_props["default_float_size"] = {
+        "type": ["array", "null"],
+        "items": {"type": "number", "exclusiveMinimum": 0},
+        "minItems": 2,
+        "maxItems": 2,
+    }
+    # settings_panel: the plugin's page in the setup hub (plugins.core.setup.gui.model)
+    top_props["settings_panel"] = {
+        "type": ["object", "null"],
+        "properties": {
+            **{k: {"type": "string"}
+               for k in ("key", "label", "description", "icon", "filename", "entry")},
+            "order": {"type": "integer"},
+        },
+        "additionalProperties": False,
     }
     # statefulness: bool or object
     top_props["statefulness"] = {
@@ -1065,7 +1091,8 @@ def _parse_workspace_input(raw: Any) -> Any:
 
 def _validate_field_shapes(data: dict[str, Any]) -> list[str]:
     """Validate scalar and collection shapes consumed by ``from_dict``."""
-    nullable_fields = {"icon", "brand", "state_namespace", "state_schema", "dock_side"}
+    nullable_fields = {"icon", "brand", "state_namespace", "state_schema", "dock_side",
+                       "default_float_size", "settings_panel"}
     errors: list[str] = [
         f"field {key!r} must not be null"
         for key, value in data.items()
@@ -1098,6 +1125,14 @@ def _validate_field_shapes(data: dict[str, Any]) -> list[str]:
             not isinstance(value, list) or any(not isinstance(item, dict) for item in value)
         ):
             errors.append(f"field {key!r} must be an array of objects")
+    size = data.get("default_float_size")
+    if size is not None and (
+        not isinstance(size, list) or len(size) != 2
+        or any(isinstance(v, bool) or not isinstance(v, (int, float)) or v <= 0 for v in size)
+    ):
+        errors.append("field 'default_float_size' must be [width, height] or null")
+    if data.get("settings_panel") is not None and not isinstance(data["settings_panel"], dict):
+        errors.append("field 'settings_panel' must be an object or null")
     if data.get("state_schema") is not None and not isinstance(data["state_schema"], dict):
         errors.append("field 'state_schema' must be an object or null")
     for key in ("dependencies",):

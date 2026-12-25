@@ -24,6 +24,7 @@ from .model import (
     FILE_EDITOR,
     PANELS,
     SettingsDocument,
+    all_panels,
     resolve_factory,
     step_target,
     visible_panels,
@@ -472,7 +473,7 @@ class UnifiedSettingsApp(ImApp):
 
             settings_dir = get_path("settings")
         self.settings_dir = Path(settings_dir)
-        self.panels = list(PANELS if panels is None else panels)
+        self.panels = list(all_panels() if panels is None else panels)
         self.selected = (
             DEFAULT_PANEL
             if any(p.key == DEFAULT_PANEL for p in self.panels)

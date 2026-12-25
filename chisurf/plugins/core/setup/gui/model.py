@@ -182,6 +182,89 @@ FILE_EDITOR = "chisurf"
 DEFAULT_PANEL = "boarding"
 
 
+def discover_plugin_panels() -> list[Panel]:
+    """Discover settings panels registered dynamically by plugins.
+
+    Plugins can declare a settings panel in their ``manifest.json``:
+
+    .. code-block:: json
+
+        "settings_panel": {
+            "key": "ai",
+            "label": "AI Settings",
+            "description": "Configure AI providers, models and editor integration.",
+            "icon": "🤖",
+            "order": 50,
+            "filename": "settings_chisurf.yaml",
+            "entry": "chisurf.plugins.ai_settings.gui.app:make_ai_settings_app"
+        }
+
+    Returns
+    -------
+    list of Panel
+        Panels declared in discovered plugin manifests.
+    """
+    discovered: list[tuple[int, Panel]] = []
+    seen_keys: set[str] = set()
+
+    try:
+        from chisurf.emtk.plugins import manifests
+
+        all_manifests = manifests()
+    except Exception:
+        all_manifests = {}
+
+    for plugin_id, manifest in all_manifests.items():
+        panel_cfg = manifest.get("settings_panel")
+        if not panel_cfg or not isinstance(panel_cfg, dict):
+            continue
+        key = panel_cfg.get("key") or plugin_id.replace("/", "_")
+        if key in seen_keys:
+            continue
+        seen_keys.add(key)
+        label = panel_cfg.get("label") or manifest.get("display_name") or key
+        description = panel_cfg.get("description") or manifest.get("description") or ""
+        icon = panel_cfg.get("icon") or manifest.get("icon") or ""
+        order = int(panel_cfg.get("order", 100))
+        filename = panel_cfg.get("filename", "settings_chisurf.yaml")
+        entry = panel_cfg.get("entry") or manifest.get("entrypoints", {}).get("emtk")
+        discovered.append(
+            (
+                order,
+                Panel(
+                    key=key,
+                    label=label,
+                    plugin=plugin_id,
+                    filename=filename,
+                    description=description,
+                    entry=entry,
+                    icon=icon,
+                ),
+            )
+        )
+
+    discovered.sort(key=lambda item: item[0])
+    return [p for _, p in discovered]
+
+
+def all_panels(include_plugins: bool = True) -> list[Panel]:
+    """Return all settings panels: built-ins plus dynamically discovered plugin panels."""
+    if not include_plugins:
+        return list(PANELS)
+    plugin_panels = discover_plugin_panels()
+    if not plugin_panels:
+        return list(PANELS)
+    plugin_by_key = {p.key: p for p in plugin_panels}
+    merged: list[Panel] = []
+    for p in PANELS:
+        if p.key in plugin_by_key:
+            merged.append(plugin_by_key.pop(p.key))
+        else:
+            merged.append(p)
+    merged.extend(plugin_by_key.values())
+    return merged
+
+
 def resolve_factory(panel):
     """The ``make_app`` of a destination: its explicit ``entry``, else the plugin manifest's ``entrypoints.emtk``."""
     if panel.entry:
