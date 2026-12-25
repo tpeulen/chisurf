@@ -127,12 +127,13 @@ requirements:
     # terminal progress bars the tree needs.
     # qtpy / pyqt removed: the window is the emtk shell and nothing imports Qt.
     # WebGPU, which emtk draws with: wgpu is the graphics API, rendercanvas the
-    # per-platform surface, glfw the native window backend.
-    # conda-forge spells it wgpu-py; PyPI spells it wgpu, imported as `wgpu`
-    # either way.
+    # per-platform surface, pyglfw the native window backend.
+    # conda-forge spells them wgpu-py and pyglfw; PyPI spells them wgpu and glfw,
+    # imported as `wgpu` and `glfw` either way. conda-forge's own `glfw` is the C
+    # library without the Python binding: no window opens with it.
     - wgpu-py
     - rendercanvas
-    - glfw
+    - pyglfw
     # pyqtgraph and chiplot removed: every plot is drawn with emtk.implot.
     # matplotlib removed: emtk.colormaps / emtk.figure / emtk.tex replace it.
     # scikit-image was dropped: regionprops lives in chisurf.core.roi.props and

@@ -166,6 +166,7 @@ _PYPI_NAMES = {
     "pytables": "tables",
     "msgpack-python": "msgpack",
     "wgpu-py": "wgpu",
+    "pyglfw": "glfw",
 }
 
 

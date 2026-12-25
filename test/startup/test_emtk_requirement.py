@@ -82,5 +82,8 @@ def test_the_packaging_bounds_match_the_declared_minimum():
     minimum = requirement.EMTK_MIN_VERSION
     pyproject = (ROOT / "pyproject.toml").read_text()
     assert re.search(rf'"emtk>={re.escape(minimum)}"', pyproject), "pyproject.toml emtk bound"
+    # emtk is on no conda channel: the installer takes the commit of pixi.lock, which is the emtk
+    # test_the_installed_emtk_satisfies_the_tree judges. A recipe that names it again needs the bound.
     recipe = (ROOT / "rattler-recipe" / "recipe.yaml").read_text()
-    assert re.search(rf"- emtk >={re.escape(minimum)}\s*$", recipe, re.M), "recipe emtk bound"
+    for line in re.findall(r"^\s*- (emtk\b.*)$", recipe, re.M):
+        assert line.split("#")[0].strip() == f"emtk >={minimum}", "recipe emtk bound"

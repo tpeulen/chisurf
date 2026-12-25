@@ -99,8 +99,9 @@ rendercanvas = "*"
 # run falls back to the offscreen canvas and renders every frame into a buffer
 # nobody can see. Deliberately NOT `rendercanvas.auto`, whose last fallback
 # imports PyQt5 -- on a machine with Qt installed "automatic" means Qt, which
-# is the outcome the Qt-free host exists to avoid.
-glfw = "*"
+# is the outcome the Qt-free host exists to avoid. conda-forge spells the binding
+# `pyglfw` (PyPI: `glfw`); its `glfw` is the C library alone, `import glfw` fails with it.
+pyglfw = "*"
 python-docx = "*"
 # ihm (python-ihm; import ihm) reads and writes the IHM/mmCIF dictionaries: the MMFDB importer and
 # provenance graph (mmfdb.samples.importer, mmfdb.provenance.pto_graph), the fit-info CIF view

@@ -357,7 +357,9 @@ def make_runtime(prefix: Path, *, conda_extras: list[str], pip_nodeps: list[str]
             run([py, "-m", "pip", "install", mod, "--no-deps"], env=env)
     bundle_vcpkg_hdf5(prefix)
     # Fail here, with a traceback, rather than at the installed app's first start.
-    run([py, "-c", "import tttrlib, IMP.bff, emtk; print(tttrlib.__version__, emtk.__version__)"])
+    # glfw is the binding the windows open with; without it emtk draws offscreen, unseen.
+    run([py, "-c", "import tttrlib, IMP.bff, emtk, glfw; "
+         "print(tttrlib.__version__, emtk.__version__, glfw.__version__)"])
 
     # Slimming is optional for correctness — isolate it in a child process so a
     # crash (e.g. a native tool segfaulting) can't fail the installer build.
