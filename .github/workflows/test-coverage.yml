@@ -67,9 +67,11 @@ jobs:
       # Blocking ratchet: per-file mypy error counts may only go down
       # (test/mypy_baseline.json; refresh with
       # `python test/test_mypy_baseline.py --update` after fixing errors).
-      # Cold run ~65 s.
+      # Cold run ~65 s. --noconftest: the repository's conftest sets up the user database
+      # and needs the sibling packages (mmfdb), which this job does not have; mypy sees
+      # them as Any.
       - name: MyPy ratchet
-        run: pixi run --environment dev pytest test/test_mypy_baseline.py -m slow -q
+        run: pixi run --environment dev pytest --noconftest test/test_mypy_baseline.py -m slow -q
 
   # Each system in its own job (test-shards.yml splits it further), so that macOS can be held
   # to two runners at a time: the account gets about five, and other repositories need them.
