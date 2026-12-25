@@ -47,7 +47,12 @@ def _token_sections() -> list:
     return [
         sandbox,
         *panel["sections"],
-        {"type": "info", "source": "status_text", "wrap": True, "description": "What the last action did."},
+        {
+            "type": "info",
+            "source": "status_text",
+            "wrap": True,
+            "description": "What the last action did.",
+        },
     ]
 
 

@@ -268,7 +268,8 @@ def test_the_arrows_step_the_integer_and_the_float_fields(drv):
         drv.click_at(x + w / 2, y + h * 0.25)
         assert getattr(m(drv), attr) > before, attr
         drv.click_at(x + w / 2, y + h * 0.75)
-        assert getattr(m(drv), attr) == pytest.approx(before), attr
+        # a step rounds to the decimals the field shows (3 for a background)
+        assert getattr(m(drv), attr) == pytest.approx(before, abs=0.5e-3 + 1e-9), attr
 
 
 def test_the_detector_choice_lists_the_detector_and_a_click_selects_it(drv):
