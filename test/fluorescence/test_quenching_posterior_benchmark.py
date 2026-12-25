@@ -11,6 +11,7 @@ import numpy as np
 import pytest
 
 pytest.importorskip("IMP.bff")
+pytest.importorskip("IMP.atom")  # the benchmark reads its structure with it
 
 
 @pytest.fixture(scope="module")
