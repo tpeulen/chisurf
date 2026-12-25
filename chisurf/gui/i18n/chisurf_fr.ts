@@ -84872,6 +84872,10 @@ s (κ): structure parameter (z0 / w0)</source>
             <source>Separate PTU file (default): the photons stay their own .ptu file on disk and the project links its path and checksum -- the recording survives a crashed project file and the archive picks it up. Embed: a copy is stored inside the project's .cs.pto when the run stops. Written beside the project while measuring, so a crash leaves the photons on disk.</source>
             <translation>Fichier PTU séparé (par défaut) : les photons restent dans leur fichier .ptu et le projet en garde le chemin et la somme de contrôle -- l'enregistrement survit à un fichier de projet endommagé et l'archive le prend en charge. Intégrer : une copie est écrite dans le .cs.pto du projet à l'arrêt de la mesure. Pendant la mesure, l'écriture se fait à côté du projet ; un plantage laisse donc les photons sur le disque.</translation>
         </message>
+        <message>
+            <source>clear</source>
+            <translation>effacer</translation>
+        </message>
     </context>
     <context>
         <name>SimulationSetup</name>

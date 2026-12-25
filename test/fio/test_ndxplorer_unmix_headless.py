@@ -32,7 +32,6 @@ if _NDX_MODULE.is_dir() and str(_NDX_MODULE) not in sys.path:
 
 pytest.importorskip("ndxplorer.core.data_source", reason="ndxplorer submodule not available")
 import ndxplorer  # noqa: E402
-
 from ndxplorer.core.data_source import DataSource, _load_equations_file  # noqa: E402
 
 from chisurf.core.fluorescence.fret.calibration import CalibrationParameters  # noqa: E402
