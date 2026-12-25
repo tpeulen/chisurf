@@ -4,6 +4,24 @@ Measures single molecules and analyses every burst while the measurement runs: t
 the measurement type build up as you measure (E–S for PIE), a quality panel says whether to go on,
 and the run lands in the project with exactly the bursts you saw.
 
+PhotonMLE is the live burst lifetime method when the instrument setup contains
+measured calibration patterns. Until those patterns are supplied, the status
+shows that calibration is needed and no fitted lifetime is reported. In a
+setup JSON, `photon_mle` maps detector names to PhotonMLE configurations; each
+configuration supplies the measured `irf` and `background` arrays in VV/VH
+order and the laser `period` in ns. The detector's G, l1 and l2 and the
+device's micro-time resolution are used unless explicitly provided in that
+configuration. The setup editor's JSON tool can store this mapping with the
+detector setup. The IRF bin width must match the device's micro-time resolution
+times the configured binning; mismatches are rejected. A zero-background assumption must be supplied explicitly as a
+zero array. PhotonMLE fits run in the bounded analysis worker; if analysis
+cannot keep up, recording continues and the analysis gap is reported.
+
+The optional duration likelihood additionally needs an independently measured
+`background_rate_khz`. Its fixed-count Poisson assumption has not been
+validated for real burst-search selection; online detector gates are currently
+unsupported for this option. It is off unless explicitly configured.
+
 ## Windows
 
 The tool is a set of windows you arrange: **Acquisition** (settings files, source, simulated sample and

@@ -157,6 +157,7 @@ class RecordSession:
         header_tags: dict | None = None,
         trace_window_s: float = 1.0,
         trace_bin_s: float = 1e-3,
+        analyzer=None,
     ):
         self.source = source
         info = source.info
@@ -178,7 +179,7 @@ class RecordSession:
         self._dataset = None  # the photons dataset, built (hashed) in the background at stop
         import threading as _threading
         self._dataset_done = _threading.Event()
-        self.analyzer = self._make_analyzer()
+        self.analyzer = analyzer if analyzer is not None else self._make_analyzer()
         #: the running mirrored trace (last ``trace_window_s`` s in ``trace_bin_s`` bins)
         self.trace = self._make_trace(trace_window_s, trace_bin_s)
         #: total photons per whole second of the run (the checker's stability trace)

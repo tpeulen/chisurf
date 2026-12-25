@@ -99,13 +99,13 @@ def test_the_contract_columns_snapshot_and_histograms(pie_run):
         "First Photon", "Last Photon", "Duration (ms)", "Mean Macro Time (ms)",
         "Number of Photons", "Count Rate (KHz)",
     ]  # fmt: skip
-    assert "S prompt G|G (photons) | 0-2000" in names and names[-2:] == [
+    assert "S prompt G|G (photons) | 0:2000" in names and names[-2:] == [
         "Proximity Ratio",
         "Stoichiometry",
     ]
     assert (
         table["First Photon"].dtype == np.int64
-        and table["S prompt G|G (photons) | 0-2000"].dtype == np.int64
+        and table["S prompt G|G (photons) | 0:2000"].dtype == np.int64
     )
     snap = a.snapshot()
     for key in ("revision", "bursts", "photons", "elapsed_s", "burst_rate_hz", "background_cps",

@@ -20,9 +20,15 @@ import traceback
 
 from emtk import im
 
-from cmc_light import preview_edit, seqcore, steps_text
-from cmc_light.client import LaserSource
-from cmc_light.units import POWER_UNITS, fmt_power
+try:
+    from cmc_light import preview_edit, seqcore, steps_text
+    from cmc_light.client import LaserSource
+    from cmc_light.units import POWER_UNITS, fmt_power
+except ImportError:
+    preview_edit = seqcore = steps_text = None
+    LaserSource = None
+    POWER_UNITS = {}
+    fmt_power = None
 
 SIMULATOR = "Simulator"
 GUI_VERSION = "2.0"

@@ -21,7 +21,11 @@ from collections import deque
 
 from emtk import im
 
-from cmc_light.sense import CHANNELS, RANGE_STATES, Sensor, SenseError, find_sensors
+try:
+    from cmc_light.sense import CHANNELS, RANGE_STATES, Sensor, SenseError, find_sensors
+except ImportError:
+    CHANNELS = RANGE_STATES = ()
+    Sensor = SenseError = find_sensors = None
 
 SIMULATOR = "Simulator"
 CH_COLOURS = {"R": (255, 80, 70, 255), "G": (70, 220, 100, 255), "B": (90, 140, 255, 255),

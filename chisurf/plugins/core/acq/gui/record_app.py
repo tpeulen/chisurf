@@ -1410,11 +1410,15 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, CountRateSettings
             return False
         if self.busy:
             return False
+        prebuilt_analyzer = None
         try:
             if self.source_kind == "device" and self.device is not None:
                 self.apply_device_settings(self.device, self.make_experiment(1))
             source = self.make_source()
             experiment = self.make_experiment(source.info.n_micro, source.info.micro_res_s)
+            if experiment.setup.get("photon_mle"):
+                # Validate calibration before opening any shutter or starting acquisition.
+                prebuilt_analyzer = experiment.analyzer(source.info.macro_clock_s, source.info.micro_res_s, source.info.n_micro)
         except Exception as exc:  # noqa: BLE001 - the user picks something else
             self.status_text = tr("Cannot start")
             self.status_detail = str(exc)
@@ -1462,27 +1466,33 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, CountRateSettings
             self.saved_path = None
         else:
             self.saved_path = recording_dir(self.output_dir) / f"{name}.ptu"
-            self.recorded_paths.append(self.saved_path)
-        self._run_shutters(True)
         session_type=RecordSession
-        session_options={}
+        session_options={"analyzer": prebuilt_analyzer} if prebuilt_analyzer is not None else {}
         if self._guided_start_authorized:
             from chisurf.plugins.core.acq.live.guided_analysis import GuidedRecordSession
             session_type=GuidedRecordSession
-            session_options={'stage':self._guided_analysis_stage,'reference_limits':self._guided_analysis_limits}
-        self.session = session_type(
-            source,
-            experiment,
-            duration_s=self._run_duration(),
-            ptu_path=self.saved_path,
-            name=name,
-            embed=self.recording_store == "embed",
-            settings=self._run_settings(),
-            header_tags=self.run_header_tags(),
-            trace_window_s=float(self.trace_window_s),
-            trace_bin_s=float(self.trace_bin_ms) / 1e3,
-            **session_options,
-        )
+            session_options.update(stage=self._guided_analysis_stage, reference_limits=self._guided_analysis_limits)
+        try:
+            self.session = session_type(
+                source,
+                experiment,
+                duration_s=self._run_duration(),
+                ptu_path=self.saved_path,
+                name=name,
+                embed=self.recording_store == "embed",
+                settings=self._run_settings(),
+                header_tags=self.run_header_tags(),
+                trace_window_s=float(self.trace_window_s),
+                trace_bin_s=float(self.trace_bin_ms) / 1e3,
+                **session_options,
+            )
+        except (OSError, ValueError, TypeError, RuntimeError) as exc:
+            self.status_text = tr("Cannot start")
+            self.status_detail = str(exc)
+            self.session = None
+            self.saved_path = None
+            return False
+        self._run_shutters(True)
         self.session.correlation_settings = self.correlation_settings()
         self.session.rate_window_s = float(self.rate_window_s)
         streams = self.run_trace_streams()   # Settings: Count rates, Plot
@@ -1491,11 +1501,15 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, CountRateSettings
         self.session.burst_max_rate_hz = float(self.burst_max_rate_khz or 0.0) * 1e3 or None
         try:
             self.session.start()
-        except OSError as exc:
+        except (OSError, ValueError, TypeError, RuntimeError) as exc:
+            self._run_shutters(False)
             self.status_text = tr("Cannot start")
             self.status_detail = str(exc)
             self.session = None
+            self.saved_path = None
             return False
+        if self.saved_path is not None:
+            self.recorded_paths.append(self.saved_path)
         self._registered = False
         self.snapshot = None
         self.window_check_reset()
@@ -3943,6 +3957,22 @@ class RecordApp(ImApp):
     def _draw_run_status(self, section, model: RecordModel, state: FormState, width: float) -> None:
         top = im.get_cursor_screen_pos()
         _short_line(model.status_text, model.status_detail)
+        snap = model.snapshot or {}
+        if snap.get("photon_mle_status") == "awaiting_irf":
+            im.text_disabled(tr("PhotonMLE: waiting for IRF and background calibration"))
+        elif snap.get("photon_mle_status") == "active":
+            latest = snap.get("photon_mle_latest") or {}
+            lifetimes = [(k, v) for k, v in latest.items()
+                         if k.startswith("PhotonMLE tau (") and np.isfinite(v) and v > 0
+                         and latest.get(k.replace("PhotonMLE tau (", "PhotonMLE reason (").removesuffix(" (ns)")) == 0]
+            if lifetimes:
+                _short_line(" · ".join(f"{k}: {v:.2f}" for k, v in lifetimes),
+                            tr("Latest per-burst PhotonMLE lifetimes (ns)."))
+            elif latest:
+                im.text_disabled(tr("PhotonMLE: latest burst was not fitted"))
+                im.set_item_tooltip(tr("The burst may have too few photons, an invalid fit, or exceed the live analysis limit."))
+            else:
+                im.text_disabled(tr("PhotonMLE: waiting for a fitted burst"))
         if model.saved_path is not None and not model.test_mode:  # Test mode stores nothing
             _short_line(tr("Saved: {name}").format(name=model.saved_path.name), str(model.saved_path),
                         (0.7, 0.7, 0.7, 1.0))  # fmt: skip
