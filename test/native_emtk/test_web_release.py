@@ -49,13 +49,43 @@ def _config(site: Path) -> dict:
 # -- the wheels --------------------------------------------------------------- #
 
 
-def test_required_tttrlib_wheel_is_found():
+def _built_tttrlib_wheel():
+    """tttrlib's Pyodide wheel, or ``None`` where none was built (the test jobs build no
+    WebAssembly). The page's own build stops without it (:data:`chisurf.web.WHEELS`)."""
     from chisurf.web import find_wheel
 
-    wheel = find_wheel("tttrlib")
-    assert wheel is not None and wheel.is_file(), (
-        "no tttrlib Pyodide wheel; a page without it cannot open a single tttr file"
-    )
+    try:
+        return find_wheel("tttrlib")
+    except FileNotFoundError:
+        if os.environ.get("CHISURF_WEB_TTTRLIB_WHEEL"):
+            raise  # named, but not there
+        return None
+
+
+BUILT_WHEEL = _built_tttrlib_wheel()
+
+
+@pytest.fixture(autouse=True)
+def _a_wheel_to_pack(tmp_path_factory, monkeypatch):
+    """Without a built wheel the archive and the site are packed around an empty stand-in."""
+    if BUILT_WHEEL is None:
+        path = (
+            tmp_path_factory.mktemp("wheel") / "tttrlib-0.0.0-cp312-cp312-pyodide_2024_0_wasm32.whl"
+        )
+        with zipfile.ZipFile(path, "w") as archive:
+            archive.writestr("tttrlib/__init__.py", "")
+        monkeypatch.setenv("CHISURF_WEB_TTTRLIB_WHEEL", str(path))
+
+
+def test_a_page_is_not_built_without_the_tttrlib_wheel(monkeypatch):
+    """A page without it cannot open a single tttr file: the build says so and stops."""
+    from chisurf import web
+
+    monkeypatch.delenv("CHISURF_WEB_TTTRLIB_WHEEL", raising=False)
+    variable, _patterns, required = web.WHEELS["tttrlib"]
+    monkeypatch.setitem(web.WHEELS, "tttrlib", (variable, (), required))
+    with pytest.raises(FileNotFoundError, match="CHISURF_WEB_TTTRLIB_WHEEL"):
+        web.bundle()
 
 
 def test_the_tttrlib_wheel_covers_the_compat_modules_fast_paths(tmp_path):
@@ -71,6 +101,8 @@ def test_the_tttrlib_wheel_covers_the_compat_modules_fast_paths(tmp_path):
     """
     import io
 
+    if BUILT_WHEEL is None:
+        pytest.skip("no tttrlib Pyodide wheel built here; the page's build needs one")
     from emtk.web.serve import pack_zip
 
     from chisurf.web import TTTRLIB_PYTHON_MODULES, find_wheel

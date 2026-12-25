@@ -32,9 +32,10 @@ GUIDE_TITLE = "Diffusion FCS"
 
 
 def _bundle():
+    """The page's archive; the compiled wheels ride beside it and carry no documentation."""
     from chisurf.web import bundle
 
-    return bundle()
+    return bundle(tttrlib_wheel=False, impbff_wheel=False)
 
 
 def _front_matter_title(markdown: str) -> str:

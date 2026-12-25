@@ -111,6 +111,14 @@ jobs:
             --pattern 'tttrlib-*.whl' --pattern 'imp_bff-*.whl'
           ls -l
 
+      # The checks of the page against the wheels it ships (the test jobs have no wheels).
+      - name: Test the page with these wheels
+        run: |
+          pixi run --environment dev env \
+            CHISURF_WEB_TTTRLIB_WHEEL="$(echo "$PWD"/wheels/tttrlib-*.whl | awk '{print $1}')" \
+            CHISURF_WEB_IMPBFF_WHEEL="$(echo "$PWD"/wheels/imp_bff-*.whl | awk '{print $1}')" \
+            pytest test/native_emtk/test_web_release.py -q
+
       - name: Build the site
         run: |
           # the wheel env vars want a file, not a glob (find_wheel is_file's it)
