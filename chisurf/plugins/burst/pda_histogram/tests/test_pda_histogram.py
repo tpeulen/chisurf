@@ -6,8 +6,16 @@ import time
 from pathlib import Path
 
 import numpy as np
+import pytest
 
 from chisurf.plugins.burst.pda_histogram.gui import app as pda_app
+
+
+@pytest.fixture(autouse=True)
+def _no_saved_setup(monkeypatch):
+    """Start without saved detector setups: the reader takes the last one used, and the channels of
+    a setup that another test file saved hold no photons of the measurements made here."""
+    monkeypatch.setattr("chisurf.emtk.detector_cascade.detector_setups", dict)
 
 
 def _wait(app, seconds=60):
@@ -292,6 +300,26 @@ def _measurement(folder):
     with Measurement.open(container) as m:
         stream = f"{container}/{m.photon_member_names()[0]}"
     return container, str(run), stream
+
+
+def test_empty_histograms_are_said_to_be_empty(tmp_path, monkeypatch):
+    """With a setup whose channels hold no photons the tool says so, not only "added"."""
+    from chisurf.plugins.burst.burst_variance.tests.demo_run import demo_run
+
+    other = {
+        "G|G": {"chs": [2, 3], "micro_time_ranges": [[0, 2048]]},
+        "R|G": {"chs": [4, 5], "micro_time_ranges": [[0, 2048]]},
+    }
+    monkeypatch.setattr(
+        "chisurf.emtk.detector_cascade.detector_setups", lambda: {"Other": {"detectors": other}}
+    )
+    run_address, _setup = demo_run(tmp_path)
+    app = pda_app.create_app()
+    pda_app.receive_bursts(app, {"runs": [run_address]})
+    said = []
+    monkeypatch.setattr(app, "say", said.append)
+    assert sum(_counts(app, monkeypatch)) == 0
+    assert "empty" in said[-1]
 
 
 def test_photons_of_several_measurements_read_each_ones_newest_bursts(tmp_path, monkeypatch):

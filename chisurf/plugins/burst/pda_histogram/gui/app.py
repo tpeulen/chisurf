@@ -22,6 +22,7 @@ import queue
 import threading
 from typing import Any
 
+import numpy as np
 from emtk.i18n import tr
 
 from chisurf.emtk.reader_settings import ReaderSettingsApp
@@ -357,6 +358,12 @@ class PdaHistogramApp(ReaderSettingsApp):
             if self.selection_label:
                 curve.name = f"{curve.name} ({self.selection_label})"
             register_result(curve, kind="histogram", name=str(curve.name))
+        if not any(np.any(c.pda["s1s2"]) for c in curves if getattr(c, "pda", None)):
+            self.say(
+                "The histograms are empty: no photons in the channels and windows of the "
+                "detector rows. Check the setup under Advanced."
+            )
+            return
         self.say(f"{len(curves)} PDA histogram(s) added to the Datasets: fit them in Analysis.")
 
     # -- the frame --------------------------------------------------------------------------- #
