@@ -765,6 +765,7 @@ def package_linux(version: str, info: dict) -> Path:
                  pip_nodeps=[], pip_withdeps=["latexify-py"])
 
     appdir = Path(tempfile.mkdtemp(prefix="chisurf-appdir-"))
+    appdir.chmod(0o755)  # mkdtemp's 0700 goes into the image: only the user who built it could start it
     try:
         (appdir / "usr").mkdir(parents=True)
         run(["cp", "-a", prefix, appdir / "usr" / "runtime"])

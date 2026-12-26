@@ -147,3 +147,25 @@ def test_the_linux_runtime_is_tried_with_the_library_path_the_app_starts_with(
         build_installer.make_runtime(prefix, conda_extras=[], pip_nodeps=[], pip_withdeps=[])
     assert tried == [str(prefix / "lib")]
     assert 'LD_LIBRARY_PATH="$APPDIR/usr/runtime/lib' in build_installer._LINUX_APPRUN
+
+
+def test_every_user_can_read_the_folder_the_appimage_is_made_of(tmp_path, monkeypatch):
+    """A temporary folder belongs to its maker alone (0700); packed like that, the program
+    started for nobody else, and appimagetool refuses it."""
+    seen = []
+
+    def run(command, env=None, **_kwargs):
+        if "--appdir" in command:
+            appdir = Path(command[command.index("--appdir") + 1])
+            seen.append((appdir.stat().st_mode & 0o777, (appdir / "AppRun").stat().st_mode & 0o777))
+
+    (tmp_path / "linuxdeploy-x86_64.AppImage").touch()
+    for name, value in {
+        "DIST": tmp_path,
+        "run": run,
+        "make_runtime": lambda *_args, **_kwargs: None,
+        "relocate_scripts": lambda *_args: None,
+    }.items():
+        monkeypatch.setattr(build_installer, name, value)
+    build_installer.package_linux("26.1", {})
+    assert seen == [(0o755, 0o755)]
