@@ -177,7 +177,7 @@ namespaces = true
 
 [tool.setuptools.package-data]
 "*" = [
-    "*.json", "*.yaml",
+    "*.json", "*.yaml", "*.yml",
     # The games' audio: two archives of ADPCM clips beside the engine.
     "*.zip",
     "*.css", "*.qss",
@@ -193,13 +193,13 @@ namespaces = true
     "*.cpp", "*.h", "*.ino",
     # Agent skills ship as SKILL.md documents beside the code that uses them.
     "*.md",
-    # Example structures in mmCIF (QuEst's MalE analysis: 1OMP apo, 1ANF holo).
-    "*.cif"
+    # Example structures: mmCIF (QuEst's MalE analysis: 1OMP apo, 1ANF holo), PDB and a
+    # trajectory (the docking and the screening example).
+    "*.cif", "*.pdb", "*.dcd"
 ]
+# A folder with a dot in its name is no package, so the patterns above do not reach into it.
+"chisurf.startup" = ["services.d/*.json"]
 "chisurf.settings.constants" = ["*.json"]
-
-# QuEst's demo structure (T4 lysozyme, 148L): the guided tour runs on it.
-"chisurf.plugins.quenching_estimator" = ["examples/*.pdb"]
 
 [tool.setuptools.exclude-package-data]
 # include-package-data can otherwise reattach excluded descendants to a parent.

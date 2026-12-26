@@ -62,13 +62,10 @@ IGNORED_PARTS = {"__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache", "
 KNOWN_UNCOVERED = {
     # .c/.cpp/.h and .pml are covered now: the AV kernel's bundled C sources
     # went with the move to IMP.bff, and the viewer scripts are packaged.
-    ".dcd",
-    ".pdb",  # bundled molecular examples
     ".gnumeric",
     ".xlsx",
     ".xlsm",  # potential-energy databases
     ".pdf",  # reference document beside those databases
-    ".yml",  # device and plugin configuration
     ".bmp",  # one more icon the installed copy would lack
 }
 
@@ -297,6 +294,38 @@ def test_every_shipped_data_extension_has_a_package_data_pattern():
             for suffix, example in sorted(uncovered.items())
         )
     )
+
+
+#: Folders whose files are read from a source checkout only: the drawings the icon file was made
+#: of, and the template of a new plugin.
+CHECKOUT_ONLY = {"cs_logo.iconset", "cookiecutter-chisurf-plugin"}
+
+
+def test_every_shipped_data_file_is_installed(tmp_path, monkeypatch):
+    """The files setuptools really selects, not only a pattern that matches their name.
+
+    A pattern applies to the folder of a package. ``chisurf/startup/services.d`` cannot be one
+    (its name has a dot), so its ``.json`` files matched ``*.json`` and were left out: no installed
+    ChiSurf could start its session, on any system.
+    """
+    monkeypatch.chdir(ROOT)
+    command = _build_command()
+    command.distribution.include_package_data = False  # what MANIFEST.in adds depends on the build
+    command.build_lib = str(tmp_path / "build")
+    selected = {
+        pathlib.Path(directory) / name
+        for _, directory, _, names in command._get_data_files()
+        for name in names
+    }
+    assert pathlib.Path("chisurf/startup/services.d/10_mmfdb.json") in selected
+    missing = [
+        str(path)
+        for path in _shipped_data_files()
+        if path not in selected
+        and path.suffix not in KNOWN_UNCOVERED
+        and not CHECKOUT_ONLY.intersection(path.parts)
+    ]
+    assert not missing, "an installed ChiSurf would lack:\n  " + "\n  ".join(missing)
 
 
 def test_the_known_uncovered_list_does_not_rot():
