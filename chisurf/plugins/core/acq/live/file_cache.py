@@ -40,8 +40,15 @@ def _stamp(path: Path) -> tuple[int, int] | None:
 
 
 def forget(path) -> None:
-    """Take *path*'s stamp afresh at the next look (after writing it)."""
-    _STAMPS.pop(str(Path(path)), None)
+    """Read *path* again at the next look (after writing it).
+
+    The parsed content goes too, not only the stamp: two writes within one tick of the file
+    system's clock leave the same time, and with content of the same length the same stamp.
+    """
+    name = str(Path(path))
+    _STAMPS.pop(name, None)
+    for key in [k for k in _CACHE if k[0] == name]:
+        _CACHE.pop(key, None)
 
 
 def _cached(path, kind: str, parse: Callable[[str], Any], default: Any) -> Any:
