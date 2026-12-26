@@ -169,3 +169,12 @@ def test_every_user_can_read_the_folder_the_appimage_is_made_of(tmp_path, monkey
         monkeypatch.setattr(build_installer, name, value)
     build_installer.package_linux("26.1", {})
     assert seen == [(0o755, 0o755)]
+
+
+def test_the_mac_app_names_its_architecture():
+    """Its executable is a script: without this macOS starts it under Rosetta on Apple silicon,
+    and the arm64 Python in it stops at a symbol only Intel has."""
+    import plistlib
+
+    text = build_installer._MAC_PLIST.format(app="ChiSurf", version="1.0", arch="arm64")
+    assert plistlib.loads(text.encode())["LSArchitecturePriority"] == ["arm64"]

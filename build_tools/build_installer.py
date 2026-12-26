@@ -740,7 +740,9 @@ def package_macos(version: str, info: dict) -> Path:
     if icon.exists():
         shutil.copy2(icon, contents / "Resources" / "ChiSurf.icns")
     (contents / "PkgInfo").write_text("APPL????")
-    (contents / "Info.plist").write_text(_MAC_PLIST.format(app=APP_NAME, version=version))
+    (contents / "Info.plist").write_text(
+        _MAC_PLIST.format(app=APP_NAME, version=version, arch=platform.machine())
+    )
     launcher = contents / "MacOS" / APP_NAME
     launcher.write_text(_MAC_LAUNCHER)
     launcher.chmod(0o755)
@@ -844,6 +846,9 @@ def _find_iscc() -> str:
 # --------------------------------------------------------------------------- #
 # Static templates
 # --------------------------------------------------------------------------- #
+# The app starts through a script, which names no architecture. Without LSArchitecturePriority
+# macOS runs it under Rosetta on Apple silicon (or asks to install Rosetta); the arm64 Python it
+# starts then takes the processor for an Intel one, and no window opens.
 _MAC_PLIST = """<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
@@ -858,6 +863,7 @@ _MAC_PLIST = """<?xml version="1.0" encoding="UTF-8"?>
     <key>CFBundlePackageType</key><string>APPL</string>
     <key>CFBundleShortVersionString</key><string>{version}</string>
     <key>CFBundleVersion</key><string>{version}</string>
+    <key>LSArchitecturePriority</key><array><string>{arch}</string></array>
     <key>LSMinimumSystemVersion</key><string>11.0</string>
     <key>NSHighResolutionCapable</key><true/>
     <key>NSPrincipalClass</key><string>NSApplication</string>
