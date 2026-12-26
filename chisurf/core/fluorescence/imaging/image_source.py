@@ -22,7 +22,7 @@ import pathlib
 
 import numpy as np
 
-from .intensity import clsm_intensity_counts
+from .intensity import clsm_counts
 
 __all__ = [
     "ImageStack",
@@ -238,7 +238,7 @@ def _stack_from_tttr(path: str, channels, windows) -> tuple[np.ndarray, list[str
     names = []
     for name, chs, mtr in specs:
         clsm = build_clsm_windowed(tttr, chs, mtr)
-        intensity = clsm_intensity_counts(clsm).astype(np.float32, copy=False)
+        intensity = clsm_counts(clsm).astype(np.float32)
         if intensity.ndim == 2:
             intensity = intensity[np.newaxis]
         planes.append(intensity)

@@ -21,7 +21,7 @@ import numpy as np
 
 from chisurf.core.fluorescence.detector_names import ACCEPTOR, ACCEPTOR_DIRECT, DONOR
 
-from .intensity import clsm_intensity_counts
+from .intensity import clsm_counts, clsm_intensity_counts
 from .number_brightness import nb_pipeline
 
 
@@ -111,6 +111,8 @@ _CLSM_FILES = 2
 #: kept. A pixel takes 16 bytes (its photon list), so a scan of 93 frames of 512 x 512 px is
 #: 0.4 GB; it is built again in 0.4 s.
 _CLSM_PIXELS = 30_000_000
+#: Per-frame lifetimes and phasors are computed for this many pixels at a time.
+_BLOCK_PIXELS = 10_000_000
 
 
 def get_tttr(filename: str) -> Any:
@@ -168,6 +170,11 @@ def cached_clsm(
         if clsm is not None:
             _CLSM_CACHE.move_to_end(key)
             return clsm
+        # Make room before the new image is built, not after: it is as large as the others of its
+        # scan, and a long scan took the memory of two.
+        coming = max((_n_pixels(v) for k, v in _CLSM_CACHE.items() if k[0] == key[0]), default=0)
+        while _CLSM_CACHE and sum(map(_n_pixels, _CLSM_CACHE.values())) + coming > _CLSM_PIXELS:
+            _CLSM_CACHE.popitem(last=False)
     clsm = build_clsm_windowed(tttr, list(chs), list(mtr))
     with _CACHE_LOCK:
         _CLSM_CACHE[key] = clsm
@@ -315,8 +322,33 @@ def _movie_counts(stack: np.ndarray) -> np.ndarray:
 
 def _intensity_and_movie(clsm: Any) -> tuple[np.ndarray, np.ndarray]:
     """The summed intensity image and the per-frame counts of *clsm* (:func:`_movie_counts`)."""
-    stack = clsm_intensity_counts(clsm)
-    return stack.sum(axis=0), _movie_counts(stack)
+    stack = clsm_counts(clsm)
+    return stack.sum(axis=0).astype(np.float64), _movie_counts(stack)
+
+
+def _per_frame(images: list, build, compute) -> list[np.ndarray]:
+    """The arrays *compute* returns for every frame of an image, a block of frames at a time.
+
+    tttrlib holds 40 bytes per pixel of every frame while it computes per-frame lifetimes or
+    phasors: 1 GB for 93 frames of 512 x 512 px, beside the image. A block has an image of its
+    own, cropped to its frames; building it takes 0.5 s. *images* holds the first one, which is
+    used up, and *build* makes the others.
+    """
+    n_frames, n_lines, n_pixel = images[0].shape
+    step = max(1, _BLOCK_PIXELS // max(1, n_lines * n_pixel))
+    if step >= n_frames:
+        return [np.asarray(a) for a in compute(images.pop())]
+    whole: list[np.ndarray] = []
+    for first in range(0, n_frames, step):
+        last = min(first + step, n_frames)
+        clsm = images.pop() if images else build()
+        clsm.crop(first, last, 0, n_lines, 0, n_pixel)
+        block = compute(clsm)
+        del clsm
+        whole = whole or [np.empty((n_frames, *a.shape[1:]), dtype=a.dtype) for a in block]
+        for out, part in zip(whole, block):
+            out[first:last] = part
+    return whole
 
 
 def _window_worker(payload):
@@ -329,6 +361,11 @@ def _window_worker(payload):
     """
     filename, chs, ch_p, ch_s, mtr, kind, params, irf_files, bg, width = payload
     clsm = cached_clsm(filename, chs, mtr, width)
+
+    def rebuild():
+        source = get_tttr(filename)
+        return build_clsm_windowed(source, chs, ranges_for_data(mtr, width, source))
+
     if kind == "nb":
         stack = clsm_intensity_counts(clsm)
         nb = nb_pipeline(stack, params)
@@ -356,12 +393,18 @@ def _window_worker(payload):
         # stack_frames=True → a single (1, n_lines, n_pixel) frame.
         if mt.ndim == 3:
             mt = mt[0]
+
+        def per_frame(image):
+            maps = np.array(image.get_mean_micro_time(tttr, res_ns, n_ph, False), dtype=np.float32)
+            np.nan_to_num(maps, copy=False)
+            return (np.maximum(maps, 0.0, out=maps),)
+
         # Unstacked (per-frame) stack for the movie dock — computed here in the
         # worker so the movie never rebuilds a CLSM on the UI/pipeline thread.
-        mt_frames = np.array(clsm.get_mean_micro_time(tttr, res_ns, n_ph, False), dtype=np.float32)
-        np.nan_to_num(mt_frames, copy=False)
-        np.maximum(mt_frames, 0.0, out=mt_frames)
         _forget_clsm(clsm)
+        images = [clsm]
+        del clsm
+        (mt_frames,) = _per_frame(images, rebuild, per_frame)
         return {
             "intensity": intensity,
             # tttrlib uses -1 for below-threshold pixels; imaging tools have
@@ -379,33 +422,44 @@ def _window_worker(payload):
         freq = params.get("frequency", -1.0)
         n_ph = params.get("n_ph_min", 2)
         ph = phasor_maps(clsm, tttr, frequency=freq, tttr_irf=irf, n_ph_min=n_ph)
-        pf = phasor_frames(clsm, tttr, frequency=freq, tttr_irf=irf, n_ph_min=n_ph)
+
+        def per_frame(image):
+            maps = phasor_frames(image, tttr, frequency=freq, tttr_irf=irf, n_ph_min=n_ph)
+            return maps["g"], maps["s"]
+
         _forget_clsm(clsm)
+        images = [clsm]
+        del clsm
+        g_frames, s_frames = _per_frame(images, rebuild, per_frame)
         return {
             "intensity": intensity,
             "g": ph["g"],
             "s": ph["s"],
             "n_photons": ph["n_photons"],
             "frames": frames,
-            "g_frames": pf["g"],
-            "s_frames": pf["s"],
+            "g_frames": g_frames,
+            "s_frames": s_frames,
         }
     if kind == "intensity":
+        frames = _movie_counts(clsm_counts(clsm))
+        del clsm  # one image at a time: each is as large as the scan
         base_chs = ch_p or chs
         base = cached_clsm(filename, base_chs, mtr, width)
-        n_par = clsm_intensity_counts(base).sum(axis=0)
+        n_par = clsm_counts(base).sum(axis=0).astype(np.float64)
+        durations, n_pixel = total_line_durations(base)
+        del base
         if ch_s and ch_s != base_chs:
-            n_perp = clsm_intensity_counts(cached_clsm(filename, ch_s, mtr, width)).sum(axis=0)
+            perpendicular = cached_clsm(filename, ch_s, mtr, width)
+            n_perp = clsm_counts(perpendicular).sum(axis=0).astype(np.float64)
         else:
             n_perp = np.zeros_like(n_par)
-        durations, n_pixel = total_line_durations(base)
         return {
             "n_par": n_par,
             "n_perp": n_perp,
             "durations": durations,
             "n_pixel": n_pixel,
             "bg": float(bg),
-            "frames": _movie_counts(clsm_intensity_counts(clsm)),
+            "frames": frames,
         }
     raise ValueError(f"unknown window kind {kind!r}")
 

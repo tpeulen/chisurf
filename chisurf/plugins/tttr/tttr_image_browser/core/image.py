@@ -240,12 +240,11 @@ def compute_entry_stack_cached(
 
     params.update(scanner_params(file_path))
     clsm = tttrlib.CLSMImage(**params)
-    from chisurf.core.fluorescence.imaging import clsm_intensity_counts
+    from chisurf.core.fluorescence.imaging.intensity import clsm_counts
 
-    intensity = clsm_intensity_counts(clsm)
-    if not np.asarray(intensity).size:
+    img = clsm_counts(clsm).astype(np.float32)  # as sum_stacks_with_padding adds them
+    if not img.size:
         raise ValueError("No scanner image reconstructed; check marker/pixel-layout metadata.")
-    img = np.array(intensity)
     if img.ndim == 2:
         img3 = img[None, ...]
     elif img.ndim == 3:

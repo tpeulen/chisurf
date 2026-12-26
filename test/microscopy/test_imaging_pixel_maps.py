@@ -45,6 +45,8 @@ def test_mean_micro_time_replaces_below_threshold_sentinels(monkeypatch):
     from chisurf.core.fluorescence.imaging import pixel_maps
 
     class CLSM:
+        shape = (2, 1, 2)
+
         def get_intensity(self):
             return np.asarray([[[3, 1]]], dtype=np.uint16)
 
@@ -562,3 +564,66 @@ def test_a_long_scan_does_not_fill_the_memory():
         assert (scan, (0, 1), ((0, 4095),)) not in pixel_maps._CLSM_CACHE
     finally:
         pixel_maps.clear_imaging_cache()
+
+
+def test_the_images_of_a_scan_are_built_one_after_the_other(monkeypatch):
+    """Total, VV and VH of a window are three images; each of a long scan is 0.4 GB and more. The
+    one before is let go when the next is built, also when the cache made room only afterwards."""
+    import weakref
+
+    from chisurf.core.fluorescence.imaging import pixel_maps
+
+    alive = weakref.WeakSet()
+    counts = []
+
+    class Image:
+        n_frames, n_lines, n_pixel = shape = (30, 1000, 1000)  # a second one is over the limit
+
+        def __init__(self, channels):
+            counts.append(len(alive))
+            alive.add(self)
+            self.channels = channels
+
+        def get_intensity_u32(self):
+            return np.full((2, 3, 3), sum(self.channels), dtype=np.uint32)
+
+        def get_line_duration(self, _frame, _line):
+            return 1.0
+
+    monkeypatch.setattr(pixel_maps, "get_tttr", lambda _name: None)
+    monkeypatch.setattr(pixel_maps, "build_clsm_windowed", lambda _t, chs, _mtr: Image(chs))
+    pixel_maps.clear_imaging_cache()
+    try:
+        payload = ("scan", [1, 2], [1], [2], [], "intensity", {}, [], 0.0, None)
+        maps = pixel_maps._window_worker(payload)
+    finally:
+        pixel_maps.clear_imaging_cache()
+    assert counts == [0, 0, 0]
+    assert (maps["frames"][0, 0, 0], maps["n_par"][0, 0], maps["n_perp"][0, 0]) == (3, 2.0, 4.0)
+    assert maps["n_par"].dtype == np.float64
+
+
+@pytest.mark.parametrize("kind", ["mean_micro_time", "phasor"])
+def test_the_frames_of_a_long_scan_are_computed_in_blocks(kind, monkeypatch):
+    """The same numbers as in one go, whatever the size of the block; the image that other tools
+    share is not the one that is cropped."""
+    from pathlib import Path
+
+    from chisurf.core.fluorescence.imaging import pixel_maps
+
+    scan = str(Path(__file__).resolve().parents[1] / "data/clsm/Leica_SP8.ptu")
+    payload = (scan, [0, 1], [], [], [(0, 4095)], kind, {"n_ph_min": 2}, [], 0.0, None)
+    pixel_maps.clear_imaging_cache()
+    try:
+        monkeypatch.setattr(pixel_maps, "_BLOCK_PIXELS", 93 * 512 * 512)
+        whole = pixel_maps._window_worker(payload)
+        monkeypatch.setattr(pixel_maps, "_BLOCK_PIXELS", 40 * 512 * 512)  # 40, 40 and 13 frames
+        blocks = pixel_maps._window_worker(payload)
+        assert not pixel_maps._CLSM_CACHE
+    finally:
+        pixel_maps.clear_imaging_cache()
+    names = ["mt_frames"] if kind == "mean_micro_time" else ["g_frames", "s_frames"]
+    for name in names:
+        assert blocks[name].shape == (93, 512, 512) and blocks[name].dtype == np.float32
+        assert np.ptp(blocks[name][-1]) > 0, "the last, shorter block is filled"
+        assert np.array_equal(blocks[name], whole[name])
