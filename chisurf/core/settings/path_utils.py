@@ -8,7 +8,7 @@ from chisurf.core.user_folder import user_folder
 def get_path(path_type: str = "settings") -> pathlib.Path:
     """Get key chisurf paths.
 
-    - For path_type == 'settings': returns the user settings dir '~/.chisurf'.
+    - For path_type == 'settings': returns the user's folder (chisurf/core/user_folder.py).
       Ensures it exists and marks it hidden on Windows (only when newly created).
     - For path_type == 'chisurf': returns the installed chisurf package directory.
       Never modifies attributes of the installed package directory.

@@ -67,7 +67,7 @@ def test_every_user_folder_follows_the_variable(tmp_path):
 #: Places that may name the folder: the one that decides it, and what a module does when the
 #: settings cannot be imported at all.
 DECIDES = {
-    "chisurf/core/settings/path_utils.py",
+    "chisurf/core/user_folder.py",
     "chisurf/core/agent/user_okf.py",
     "chisurf/core/agent/local_model.py",
     "chisurf/core/console/history.py",
