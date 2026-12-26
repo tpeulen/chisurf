@@ -377,6 +377,20 @@ class SplashRun:
         self.step = "show"
         self.error: BaseException | None = None
 
+    def watch(self, call_later: Callable[[float, Callable[[], None]], Any]) -> None:
+        """Take the steps by the clock too: a window nobody can see draws no frames.
+
+        macOS draws nothing in a window that is covered or on another space. Someone who starts
+        ChiSurf and turns to another program would come back to a start that has not begun.
+        """
+
+        def tick() -> None:
+            if self.step != "done":
+                self.frame()
+                call_later(0.25, tick)
+
+        call_later(1.0, tick)
+
     def frame(self) -> None:
         """After each splash frame: take the next step once its condition holds."""
         if self.step == "show":
@@ -481,6 +495,7 @@ def run_with_splash(
         later=loop.call_soon,
     )
     app.on_frame = run.frame
+    run.watch(loop.call_later)
     splash.run()
     if run.main is not None:
         run.main.close()

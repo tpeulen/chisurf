@@ -70,6 +70,30 @@ def test_the_splash_is_drawn_before_anything_of_the_shell_is_built():
     assert events == ["build"]
 
 
+def test_a_start_behind_another_window_goes_on():
+    """macOS draws no frame of a covered window: the start waited for the first one for good."""
+    run, _state, events, settle, shells = _run()
+    timers: list = []
+
+    def tick():
+        timers.pop(0)[1]()
+        settle()
+
+    run.watch(lambda seconds, callback: timers.append((seconds, callback)))
+    tick()
+    assert events == ["build"]
+    shells[0].data.session_settled = True
+    tick()
+    assert events == ["build", "open"]
+    tick()
+    assert run.step == "opened"  # the splash stays until the main window has drawn
+    shells[0].frames_drawn = 1
+    tick()
+    assert events == ["build", "open", "close"]
+    timers.pop(0)[1]()
+    assert not timers, "nothing ticks once the start is over"
+
+
 def test_the_main_window_opens_only_once_the_session_has_settled():
     run, _state, events, settle, shells = _run()
     run.frame()
