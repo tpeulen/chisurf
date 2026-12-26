@@ -19,6 +19,8 @@ from typing import Any, Callable
 DELAY_MS = 5000
 #: Below the 180 s after which the pipeline ends the process itself, and nothing is said.
 LIMIT_S = 150.0
+#: How long the window may take to close (seconds).
+CLOSE_S = 10.0
 
 
 def requested() -> bool:
@@ -46,6 +48,7 @@ class SmokeCheck:
         from emtk.frame_errors import add_frame_error_handler
 
         self.shell = shell
+        self.later = later
         self.frame_errors: list[str] = []
         #: Why the start does not count; ``None`` until :meth:`finish`.
         self.problems: list[str] | None = None
@@ -79,6 +82,12 @@ class SmokeCheck:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text("ok\n", encoding="utf-8")
         self.shell.request_close()
+        self.later(CLOSE_S, self._still_open)
+
+    def _still_open(self) -> None:
+        """End the process: a window closes in a frame, so one that draws nothing stays."""
+        print("ChiSurf's window did not close", file=sys.stderr, flush=True)
+        os._exit(1)
 
     @property
     def exit_code(self) -> int:

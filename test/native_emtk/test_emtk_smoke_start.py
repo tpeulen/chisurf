@@ -31,6 +31,7 @@ def _check(shell):
     check = smoke.SmokeCheck(shell, lambda seconds, callback: timers.append((seconds, callback)))
     ((seconds, finish),) = timers
     assert seconds == 2.5
+    check.timers = timers
     return check, finish
 
 
@@ -63,3 +64,15 @@ def test_a_frame_error_a_blank_window_and_a_missing_session_fail_it(tmp_path, ca
     said = capsys.readouterr().err
     for reason in ("the ribbon could not draw", "drew nothing", "the server did not start"):
         assert reason in said
+
+
+def test_a_window_that_cannot_close_does_not_keep_the_process(monkeypatch):
+    """A window closes in a frame; a covered one on macOS draws none."""
+    ended = []
+    monkeypatch.setattr(smoke.os, "_exit", ended.append)
+    check, finish = _check(_shell(frames=0))
+    finish()
+    seconds, still_open = check.timers[-1]
+    assert seconds == smoke.CLOSE_S and not ended
+    still_open()
+    assert ended == [1]
