@@ -1,5 +1,6 @@
 """Parity checks for the Qt-free spectra tool's four workflows."""
 
+import functools
 import json
 import subprocess
 import sys
@@ -162,6 +163,7 @@ def test_persisted_selection_excludes_password(app):
     assert app.panel == "Browse"
 
 
+@functools.cache  # parsing one takes 0.1 s, and every string of the window is looked up
 def catalogue(locale):
     """ChiSurf's finished translations for *locale* (the one source of the window's strings)."""
     from chisurf.emtk.i18n import read_catalog
