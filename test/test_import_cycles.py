@@ -50,6 +50,8 @@ import functools
 import pathlib
 from collections import defaultdict
 
+import pytest
+
 _ROOT = pathlib.Path(__file__).resolve().parent.parent
 _PKG = _ROOT / "chisurf"
 
@@ -142,6 +144,13 @@ def _parse(path: pathlib.Path) -> ast.Module | None:
         return ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
     except (SyntaxError, UnicodeDecodeError):
         return None
+
+
+@pytest.fixture(scope="module", autouse=True)
+def _trees_are_dropped():
+    """The syntax trees of the whole program are 0.9 GB: not kept for the tests that follow."""
+    yield
+    _parse.cache_clear()
 
 
 def _resolve(module: str, is_pkg: bool, level: int, target: str | None) -> str:
