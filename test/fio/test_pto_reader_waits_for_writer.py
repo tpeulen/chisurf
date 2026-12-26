@@ -118,3 +118,28 @@ def test_a_writer_of_this_process_is_waited_for_another_is_refused(monkeypatch):
             pto.Measurement.open("x.pto", writable=True)
     finally:
         _Lock.held.clear()
+
+
+def test_a_queued_writer_also_waits_for_the_container_itself(tmp_path):
+    """The lock beside the container is a file its holder unlocks, then removes, so of three
+    writers two can hold one each for a moment; the container refuses the second of them. Burst
+    Analysis's background steps lost the burst variance that way."""
+    path = tmp_path / "m000.pto"
+    pto.Measurement.create_empty(path).close()
+    first = pto._tttrlib().PtoFile()
+    assert first.open(str(path), True), first.error()  # a writer, and the lock is free
+    try:
+        with pytest.raises(pto.PtoMfdbError, match="open for writing elsewhere"):
+            pto.Measurement.open(path, writable=True)  # not queued: refused at once
+        with pytest.raises(pto.PtoMfdbError, match="open for writing elsewhere"):
+            with pto.queue_writers(0.3):
+                pto.Measurement.open(path, writable=True)
+        closing = threading.Timer(0.3, first.close)
+        closing.start()
+        start = time.monotonic()
+        with pto.queue_writers(30.0), pto.Measurement.open(path, writable=True) as m:
+            assert time.monotonic() - start >= 0.25
+            assert m is not None
+        closing.join()
+    finally:
+        first.close()

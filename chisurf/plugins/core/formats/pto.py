@@ -45,6 +45,7 @@ import logging
 import os
 import re
 import threading
+import time
 import uuid
 import warnings
 from collections.abc import Iterator, Mapping, Sequence
@@ -586,6 +587,9 @@ def _own_pids() -> set[int]:
     return {os.getpid(), *(p.pid for p in multiprocessing.active_children() if p.pid is not None)}
 
 
+#: What tttrlib says of a container that another handle has open for writing.
+_BUSY = "open for writing elsewhere"
+
 #: Per thread: how long a writable open waits for another writer (:func:`queue_writers`).
 _WRITER_QUEUE = threading.local()
 
@@ -815,6 +819,7 @@ class Measurement:
             If the file is not a container, or cannot be opened.
         """
         lock = _tttrlib().PtoWriteLock(str(path)) if writable else None
+        wait = 0.0
         if lock is not None:
             wait = float(getattr(_WRITER_QUEUE, "timeout", 0.0) or 0.0)
             if wait > 0.0:
@@ -828,16 +833,25 @@ class Measurement:
                     # be a script that hung).
                     if _holder_pid(str(exc)) not in _own_pids():
                         raise PtoMfdbError(str(exc)) from None
-                    cls._acquire_waiting(lock, 120.0)
+                    wait = 120.0
+                    cls._acquire_waiting(lock, wait)
         handle = _tttrlib().PtoFile()
-        if not handle.open(str(path), writable):
+        deadline = time.monotonic() + wait
+        while not handle.open(str(path), writable):
             if lock is not None:
+                # The lock is a file beside the container that its holder unlocks and then
+                # removes: of three writers, two can hold one each for a moment. The container
+                # itself lets only one in, so the other one goes on waiting here.
+                if _BUSY in handle.error() and time.monotonic() < deadline:
+                    time.sleep(0.05)
+                    continue
                 lock.release()
                 raise PtoMfdbError(f"could not open {path}: {handle.error()}")
             # A reader takes no lock, so it can meet a writer of another thread or process half
             # way through a commit and read the file as damaged. Wait for that writer (its lock)
             # and read again; a file that still cannot be opened is what the error says it is.
             handle = cls.open_after_writer(path)
+            break
         self = cls(handle, Path(path), writable=writable)
         self._lock = lock
         self._instrument_uid = _primary_uid(handle)
@@ -855,8 +869,6 @@ class Measurement:
         PtoMfdbError
             If another writer still holds the container after *timeout* seconds.
         """
-        import time
-
         tt = _tttrlib()
         deadline = time.monotonic() + timeout
         while True:
@@ -877,8 +889,6 @@ class Measurement:
         PtoMfdbError
             If the file still cannot be opened, or a writer holds it past *timeout* seconds.
         """
-        import time
-
         tt = _tttrlib()
         deadline = time.monotonic() + timeout
         while True:
