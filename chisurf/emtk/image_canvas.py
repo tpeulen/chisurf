@@ -8,6 +8,7 @@ import numpy as np
 from emtk import Texture, im, implot
 from emtk.i18n import tr
 
+from chisurf.core.frame_stack import FrameStack
 from chisurf.plugins.calculator.inputs import bounded_float, bounded_int
 
 
@@ -48,10 +49,10 @@ class ImageCanvas:
         return True
 
     def texture(self, array):
-        source = np.asarray(array)
+        source = array if isinstance(array, FrameStack) else np.asarray(array)
         plane = source[self.z] if source.ndim == 3 else source
         key = (
-            source.__array_interface__["data"][0],
+            id(source) if isinstance(source, FrameStack) else source.__array_interface__["data"][0],
             source.shape,
             self.z,
             self.colormap,
@@ -131,7 +132,7 @@ class ImageCanvas:
         if array is None:
             im.text_unformatted("Load an image or run Preview to inspect pixels.")
             return
-        source = np.asarray(array)
+        source = array if isinstance(array, FrameStack) else np.asarray(array)
         if source.ndim not in (2, 3) or not all(source.shape):
             im.text_unformatted("Expected a non-empty image or stack.")
             return

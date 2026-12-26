@@ -567,8 +567,11 @@ def load_intensity(
         else:
             clsm = tttrlib.CLSMImage(tttr, channels=list(channels), fill=True)
         from chisurf.core.fluorescence.imaging.intensity import clsm_counts
+        from chisurf.core.runtime.heap import trim_heap
 
         data = clsm_counts(clsm)
+        del clsm
+        trim_heap()
 
     if not data.size:
         raise ValueError(

@@ -22,6 +22,8 @@ import pathlib
 
 import numpy as np
 
+from chisurf.core.runtime.heap import trim_heap
+
 from .intensity import clsm_counts
 
 __all__ = [
@@ -239,10 +241,12 @@ def _stack_from_tttr(path: str, channels, windows) -> tuple[np.ndarray, list[str
     for name, chs, mtr in specs:
         clsm = build_clsm_windowed(tttr, chs, mtr)
         intensity = clsm_counts(clsm).astype(np.float32)
+        del clsm  # before the next one is built: each is as large as the scan
         if intensity.ndim == 2:
             intensity = intensity[np.newaxis]
         planes.append(intensity)
         names.append(name)
+    trim_heap()
     n_frames = min(p.shape[0] for p in planes)
     stack = np.stack([p[:n_frames] for p in planes], axis=1)
     # ChiSurf-generated PTU demos carry their requested visible frame count in

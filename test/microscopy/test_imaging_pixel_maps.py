@@ -625,5 +625,26 @@ def test_the_frames_of_a_long_scan_are_computed_in_blocks(kind, monkeypatch):
     names = ["mt_frames"] if kind == "mean_micro_time" else ["g_frames", "s_frames"]
     for name in names:
         assert blocks[name].shape == (93, 512, 512) and blocks[name].dtype == np.float32
+        assert blocks[name].nbytes < 93 * 512 * 512, "a scan's empty pixels are not kept"
         assert np.ptp(blocks[name][-1]) > 0, "the last, shorter block is filled"
         assert np.array_equal(blocks[name], whole[name])
+
+
+def test_every_kind_of_map_holds_the_same_count_movie():
+    """Four imaging steps of one window: one array of frames, not four with the same numbers."""
+    from pathlib import Path
+
+    from chisurf.core.fluorescence.imaging import pixel_maps
+
+    scan = str(Path(__file__).resolve().parents[1] / "data/clsm/Leica_SP8.ptu")
+    windows = {"G": {"chs": [0]}, "R": {"chs": [1]}}
+    try:
+        kinds = [
+            pixel_maps.compute_windows(scan, windows, kind, {}, use_process=False)
+            for kind in ("intensity", "nb")
+        ]
+    finally:
+        pixel_maps.clear_imaging_cache()
+    for name in windows:
+        assert kinds[0][name]["frames"] is kinds[1][name]["frames"]
+    assert not np.array_equal(kinds[0]["G"]["frames"], kinds[0]["R"]["frames"])

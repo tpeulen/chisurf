@@ -16,10 +16,13 @@ the compiled extension is absent.
 from __future__ import annotations
 
 from typing import Any
+from weakref import WeakValueDictionary
 
 import numpy as np
 
 from chisurf.core.fluorescence.detector_names import ACCEPTOR, ACCEPTOR_DIRECT, DONOR
+from chisurf.core.frame_stack import FrameStack, compact, join
+from chisurf.core.runtime.heap import trim_heap
 
 from .intensity import clsm_counts, clsm_intensity_counts
 from .number_brightness import nb_pipeline
@@ -326,29 +329,49 @@ def _intensity_and_movie(clsm: Any) -> tuple[np.ndarray, np.ndarray]:
     return stack.sum(axis=0).astype(np.float64), _movie_counts(stack)
 
 
-def _per_frame(images: list, build, compute) -> list[np.ndarray]:
-    """The arrays *compute* returns for every frame of an image, a block of frames at a time.
+#: The count movies the program holds, by scan and photon selection.
+_MOVIES: WeakValueDictionary[tuple, np.ndarray] = WeakValueDictionary()
+
+
+def _share_movie(selection: tuple, maps: dict) -> None:
+    """Let every kind of map of one detection window hold the same count movie.
+
+    Intensity, N&B, micro time and phasor each bring the frames of the window back from the worker:
+    24 MB each for 93 frames of 512 x 512 px, four times the same numbers.
+    """
+    frames = maps.get("frames")
+    if not isinstance(frames, np.ndarray):
+        return
+    held = _MOVIES.get(selection)
+    if held is not None and held.dtype == frames.dtype and np.array_equal(held, frames):
+        maps["frames"] = held
+    else:
+        _MOVIES[selection] = frames
+
+
+def _per_frame(images: list, build, compute, empty: float = 0.0) -> list[np.ndarray | FrameStack]:
+    """The maps *compute* returns for every frame of an image, a block of frames at a time.
 
     tttrlib holds 40 bytes per pixel of every frame while it computes per-frame lifetimes or
     phasors: 1 GB for 93 frames of 512 x 512 px, beside the image. A block has an image of its
     own, cropped to its frames; building it takes 0.5 s. *images* holds the first one, which is
-    used up, and *build* makes the others.
+    used up, and *build* makes the others. *empty* is the value of a pixel with too few photons.
     """
     n_frames, n_lines, n_pixel = images[0].shape
     step = max(1, _BLOCK_PIXELS // max(1, n_lines * n_pixel))
     if step >= n_frames:
-        return [np.asarray(a) for a in compute(images.pop())]
-    whole: list[np.ndarray] = []
+        maps = [compact(a, empty) for a in compute(images.pop())]
+        trim_heap()
+        return maps
+    blocks = []
     for first in range(0, n_frames, step):
         last = min(first + step, n_frames)
         clsm = images.pop() if images else build()
         clsm.crop(first, last, 0, n_lines, 0, n_pixel)
-        block = compute(clsm)
+        blocks.append([compact(a, empty) for a in compute(clsm)])
         del clsm
-        whole = whole or [np.empty((n_frames, *a.shape[1:]), dtype=a.dtype) for a in block]
-        for out, part in zip(whole, block):
-            out[first:last] = part
-    return whole
+    trim_heap()
+    return [join(parts) for parts in zip(*blocks)]
 
 
 def _window_worker(payload):
@@ -430,7 +453,8 @@ def _window_worker(payload):
         _forget_clsm(clsm)
         images = [clsm]
         del clsm
-        g_frames, s_frames = _per_frame(images, rebuild, per_frame)
+        # tttrlib marks a pixel with fewer than n_ph_min photons with g = s = -1
+        g_frames, s_frames = _per_frame(images, rebuild, per_frame, empty=-1.0)
         return {
             "intensity": intensity,
             "g": ph["g"],
@@ -496,15 +520,18 @@ def compute_windows(filename, windows, kind, params=None, progress=None, use_pro
             float(det.get("bg") or 0.0),
             det.get("micro_time_resolution_ps"),
         )
+        selection = (str(filename), repr((payload[1], payload[4], payload[9])))
         if pool is not None:
             try:
                 results[name] = pool.submit(_window_worker, payload).result()
+                _share_movie(selection, results[name])
                 continue
             except Exception:
                 _logger.debug("window worker (process) failed; in-process fallback", exc_info=True)
                 shutdown_proc_pool()
                 pool = None
         results[name] = _window_worker(payload)
+        _share_movie(selection, results[name])
     if callable(progress):
         progress(1.0, "Done")
     return results

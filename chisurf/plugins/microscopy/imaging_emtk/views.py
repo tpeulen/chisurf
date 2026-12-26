@@ -14,6 +14,7 @@ from emtk import im, implot
 from emtk.i18n import tr
 from emtk.view_form import FormState, draw_sections
 
+from chisurf.core.frame_stack import FrameStack
 from chisurf.emtk.image_canvas import ImageCanvas
 
 #: The playback speed field: a spin box, 1 to 120 fps.
@@ -261,7 +262,7 @@ class ImagePanel:
             muted(empty or "No image yet.")
             im.set_item_tooltip(description)
             return
-        source = np.asarray(array)
+        source = array if isinstance(array, FrameStack) else np.asarray(array)
         stack = source.ndim == 3
         if colormap_attr:
             wanted = str(getattr(model, colormap_attr, self.canvas.colormap))
