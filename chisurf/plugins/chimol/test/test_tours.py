@@ -33,11 +33,28 @@ EMD-3061 with PDB 5A63 is one experiment (human gamma-secretase at 3.4 A), and
 from __future__ import annotations
 
 import json
+import re
 
 import pytest
 from chimol.ui.tours import TOUR_DIR, available_tours, load_tour
 
 TOURS = [name for name, _title in available_tours()]
+
+#: What ``fetch`` says when the server is down or refuses. An entry that does not exist (404) and
+#: a certificate that cannot be checked are errors of the program and are not in here.
+SERVER_AWAY = re.compile(
+    r"fetch: could not reach .+"
+    r"|fetch: .+ returned (?:429|5\d\d) for .+"
+    r"|fetch: could not get .+(?:timed out|reset by peer|IncompleteRead).*"
+)
+
+
+def skip_if_the_server_is_away(errors: str) -> None:
+    """Skip a tour whose structure or map could not be downloaded: PDB or EMDB refused."""
+    found = SERVER_AWAY.search(errors)
+    if found:
+        pytest.skip(found.group(0))
+
 
 #: The commands each tour drives, in order — what a user following the hints
 #: would type. Kept here rather than derived from ``expect`` so the test is a
@@ -173,6 +190,23 @@ def test_no_step_carries_unrendered_markup(name):
         assert "<" not in step.hint and ">" not in step.hint
 
 
+@pytest.mark.parametrize(
+    ("error", "away"),
+    [
+        ("fetch: could not reach EMDB for EMD-3061: [Errno 111] Connection refused", True),
+        ("fetch: EMDB returned 503 for EMD-3061", True),
+        ("fetch: could not get 1DG3 from RCSB PDB: The read operation timed out", True),
+        ("fetch: EMDB has no entry EMD-3061", False),
+        ("fetch: EMDB returned 403 for EMD-3061", False),
+        ("hide_dust: no map named dens", False),
+        ("none", False),
+    ],
+)
+def test_only_a_server_that_is_away_skips_a_tour(error, away):
+    """A misspelled entry or a failing command must stay a failure."""
+    assert bool(SERVER_AWAY.search(error)) is away
+
+
 def test_a_tour_advances_only_on_its_own_step():
     """Running a later step's command early must not skip ahead.
 
@@ -254,6 +288,7 @@ def test_the_tour_walks_to_the_end_through_real_commands(name):
     """)
 
     assert measured["started"] == "yes"
+    skip_if_the_server_is_away("\n".join(measured[f"errors:{command}"] for command in steps))
     for command in steps:
         assert measured[f"errors:{command}"] == "none", (
             f"{name}: '{command}' errored: {measured[f'errors:{command}']}"
@@ -323,6 +358,7 @@ def test_the_tour_walks_by_pressing_run(name):
     """)
 
     assert measured["started"] == "yes"
+    skip_if_the_server_is_away(measured["errors"])
     assert measured["errors"] == "none", measured["errors"]
     assert measured["missing"] == "none", f"these steps point at nothing: {measured['missing']}"
     assert measured["finished"] == "yes", f"the tour stopped after {measured['walked']} steps"
