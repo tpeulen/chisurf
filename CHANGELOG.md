@@ -263,6 +263,10 @@ Corrected calculations. A result computed before differs by the amount given.
 
 ### Fixed
 
+- **A tool closed while it was computing stayed in memory** with all its images: with one 93-frame scan in Imaging Tools, the program kept 1.7 GB. It is freed when the calculation ends, and 0.4 GB are left.
+- **Imaging Tools: memory.** The four pixel maps of a detection window share one count movie, and the movies of micro time and phasor keep only the pixels with photons. With a 93 x 512 x 512 scan open in the Browser, CLSM Draw and the Spot Finder, the program holds 0.4 GB of arrays instead of 1.1 GB; the numbers are the same. Memory of images no longer in use goes back to the system on Linux and macOS.
+- **Two results written at the same moment into one container**: the second could be refused and lost (burst variance beside 2CDE and the background).
+- **Record: a reference dye picked right after another one** could come back as the first when both names have the same length.
 - **Analyses in a `.pto` file were lost in three cases.** Converting a recording a second time
   emptied its container; now it is kept when the photons are the same, and otherwise moved aside as
   `<name>.stale-<time>.pto`. Importing a folder of burst files, and exporting tables with their
