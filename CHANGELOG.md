@@ -263,6 +263,8 @@ Corrected calculations. A result computed before differs by the amount given.
 
 ### Fixed
 
+- **Installers: the session starts.** The list of what ChiSurf starts (`chisurf/startup/services.d`) was not packed, because a folder with a dot in its name is no Python package, so an installed copy had no session on any system. The settings of LLTF, the structures of the docking and screening examples and the example trajectory were missing too.
+- **macOS: the app starts on Apple silicon when it is opened from the Finder.** Its executable is a script, which macOS ran under Rosetta; the arm64 Python in it then took the processor for an Intel one and stopped before the window opened. `Info.plist` names the architecture now.
 - **A tool closed while it was computing stayed in memory** with all its images: with one 93-frame scan in Imaging Tools, the program kept 1.7 GB. It is freed when the calculation ends, and 0.4 GB are left.
 - **Imaging Tools: memory.** The four pixel maps of a detection window share one count movie, and the movies of micro time and phasor keep only the pixels with photons. With a 93 x 512 x 512 scan open in the Browser, CLSM Draw and the Spot Finder, the program holds 0.4 GB of arrays instead of 1.1 GB; the numbers are the same. Memory of images no longer in use goes back to the system on Linux and macOS.
 - **Two results written at the same moment into one container**: the second could be refused and lost (burst variance beside 2CDE and the background).
