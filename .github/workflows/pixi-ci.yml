@@ -241,24 +241,32 @@ jobs:
           LOG="$PWD/dist/smoke.log"
           rm -f "$SENTINEL"
           export CHISURF_SMOKE_TEST=1 CHISURF_SMOKE_SENTINEL="$SENTINEL" CHISURF_SMOKE_DELAY_MS=5000
-          # Watchdog: kill a hung app so the job fails fast instead of timing out.
-          watched() {
-            ( sleep 180; pkill -f "$PWD/dist/.*python" || true ) >/dev/null 2>&1 &
-            local wd=$!
-            "$@" || echo "$1 ended with $?"
-            kill "$wd" 2>/dev/null || true
+          PROGRAM="$PWD/dist/.*python -m chisurf"
+          # At most 180 s for a program that runs; one that is gone has said what it had to say.
+          wait_for_start() {
+            local i
+            for i in $(seq 180); do
+              if [ -f "$SENTINEL" ]; then return 0; fi
+              if [ "$i" -gt 20 ] && ! pgrep -f "$PROGRAM" >/dev/null; then return 1; fi
+              sleep 1
+            done
+            return 1
           }
-          watched open -W --stdout "$LOG" --stderr "$LOG" "$APP"
+          # Not `open -W`: it came back while the program was still starting.
+          open --stdout "$LOG" --stderr "$LOG" "$APP" || echo "open ended with $?"
+          if wait_for_start; then cat "$LOG"; echo "macOS .app started OK"; exit 0; fi
           cat "$LOG" || true
-          if [ -f "$SENTINEL" ]; then echo "macOS .app started OK"; exit 0; fi
           echo "ERROR: ChiSurf.app did not reach startup"
+          if pkill -USR1 -f "$PROGRAM"; then echo "It still runs; its threads are in crash_*.log:"; sleep 2; fi
           tail -n 200 "$HOME"/.chisurf/crash_*.log "$HOME"/.chisurf/logs/*.log || true
+          pkill -f "$PROGRAM" || true
           REPORT=$(ls -t "$HOME"/Library/Logs/DiagnosticReports/* 2>/dev/null | head -n1 || true)
           if [ -n "$REPORT" ]; then echo "--- $REPORT"; head -c 20000 "$REPORT"; echo; fi
           # Without `open`: tells a refusal of LaunchServices from a program that does not start.
           echo "--- started directly"
-          watched "$APP/Contents/MacOS/${APP_NAME:-ChiSurf}"
-          if [ -f "$SENTINEL" ]; then echo "The program starts; only its start through open fails."; fi
+          "$APP/Contents/MacOS/${APP_NAME:-ChiSurf}" &
+          if wait_for_start; then echo "The program starts; only its start through open fails."; fi
+          pkill -f "$PROGRAM" || true
           exit 1
         env:
           APP_NAME: ChiSurf
@@ -276,8 +284,9 @@ jobs:
           timeout 180 xvfb-run -a "$APP"
           echo "Linux AppImage started OK"
 
+      # Also when the app did not start: the image is what one looks into then.
       - name: Upload macOS DMG
-        if: runner.os == 'macOS'
+        if: runner.os == 'macOS' && !cancelled()
         uses: actions/upload-artifact@v4
         with:
           name: installer-macos
