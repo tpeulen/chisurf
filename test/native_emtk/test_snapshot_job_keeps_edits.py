@@ -61,3 +61,24 @@ def test_only_the_jobs_own_model_and_only_while_it_runs_are_recorded():
     assert other.window_stop == 1 and model.window_stop == 70
     _commit(model, {"attr": "window_stop"}, 80, FormState())  # after: the listener is gone
     assert job.edits == []
+
+
+def test_a_window_closed_while_its_job_runs_is_freed():
+    """Nobody polls a closed window, so nothing takes the job's listener back from the form module:
+    it kept the job, the model and the whole Imaging Tools window with 1.7 GB of images."""
+    import gc
+    import weakref
+
+    from emtk import view_form
+
+    before = list(view_form.EDIT_LISTENERS)
+    model = Model()
+    job = SnapshotJob(model)
+    job.start("compute")
+    gate, thread, gone = model.gate, job.thread, weakref.ref(job)
+    del job, model  # the window is closed
+    gate.set()
+    thread.join(5)
+    gc.collect()
+    assert gone() is None
+    assert view_form.EDIT_LISTENERS == before

@@ -5,8 +5,18 @@ from __future__ import annotations
 import copy
 import queue
 import threading
+import weakref
 
 from chisurf.emtk import job_gate
+
+
+def _listen(listener, active: bool) -> None:
+    """Tell *listener* of every form edit from now on, or no longer."""
+    try:
+        from emtk.view_form import listen_to_edits
+    except ImportError:  # an emtk without the hook: nothing to replay
+        return
+    listen_to_edits(listener, active)
 
 
 class SnapshotJob:
@@ -28,6 +38,18 @@ class SnapshotJob:
         self.edits: list[tuple[str, object]] = []
         #: What :meth:`poll` calls once the running job has ended well (:meth:`then`).
         self._after: list = []
+        # The form module keeps its listeners for the life of the program. A window closed while
+        # its job runs is never polled again, so nothing takes the listener back: it must not
+        # keep the job, and with it the model, the window and their images.
+        me = weakref.ref(self)
+
+        def heard(model, attr, value) -> None:
+            job = me()
+            if job is not None:
+                job._record_edit(model, attr, value)
+
+        self._heard = heard
+        weakref.finalize(self, _listen, heard, False)
 
     def then(self, action) -> None:
         """Call *action* when the running job has ended without an error; now if none runs.
@@ -46,11 +68,7 @@ class SnapshotJob:
             self.edits.append((attr, value))
 
     def _listen(self, active: bool) -> None:
-        try:
-            from emtk.view_form import listen_to_edits
-        except ImportError:  # an emtk without the hook: nothing to replay
-            return
-        listen_to_edits(self._record_edit, active)
+        _listen(self._heard, active)
 
     def _replay_edits(self) -> None:
         """Write the edits made during the job again, over the merged copy (newest last)."""
