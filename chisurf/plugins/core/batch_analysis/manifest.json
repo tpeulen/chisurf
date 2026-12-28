@@ -1,6 +1,9 @@
 {
   "id": "batch_analysis",
   "version": "1.0.0",
+  "optional_requires": {
+    "formats": "*"
+  },
   "display_name": "Tools:Wizards:Batch Analysis",
   "description": "Apply one pre-optimised template fit to many datasets or files in one pass and export the consolidated results (CSV, DOCX report, per-run ZIP).",
   "authors": [
