@@ -248,7 +248,8 @@ def experiment_models(name: str) -> list[str]:
 
 def readers_for(kind: str) -> list[tuple[str, str]]:
     """``(experiment name, reader name)`` of every reader the register says takes workspace data
-    of *kind* (``photons``: the TTTR readers -- PDA, TCSPC, PCH, image correlation)."""
+    of *kind* (``photons``: the TTTR readers -- TCSPC, PCH, image correlation; PDA histograms
+    come from the ``pda_histogram`` plugin)."""
     declared = json.loads(_FILE.read_text(encoding="utf-8")).get("experiments") or {}
     return [
         (entry.get("name", key), str((r.get("params") or {}).get("name", "")))

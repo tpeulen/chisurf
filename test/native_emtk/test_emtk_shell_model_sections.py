@@ -158,8 +158,11 @@ def test_the_irf_and_background_pickers_load_and_unload_a_session_curve(shell, c
     prompt, decay = _tcspc(driver, shell)
     uid = _add_fit(driver, shell, decay, "FRET: Gaussian distances")
     _show(driver, shell, uid)
-    missing = "No instrument response"  # said beside the row until one is chosen
+    # said beside the row until one is chosen; what the model does meanwhile is checked below
+    missing = "No instrument response chosen: a synthetic one is used"
     assert any(missing in text for text in driver.painter.strings)
+    model = _model(shell, uid)
+    assert model.get_scalar("generated_response") == 1.0 and not model.missing
     _pick_curve(driver, shell, "convolve.irf", prompt)
     assert not any(missing in text for text in driver.painter.strings)
     model = _model(shell, uid)

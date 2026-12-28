@@ -1191,8 +1191,13 @@ class SectionViews:
             im.push_style_color(im.Col.TEXT, _style.TEXT_WARNING)
             im.text_wrapped(
                 tr(
-                    "No instrument response: the model assumes an infinitely short pulse. Add the "
-                    "measured IRF as a dataset, then choose it here."
+                    "No instrument response chosen: a synthetic one is used (IRF_w, IRF_k, IRF_pos "
+                    "below). Add the measured IRF as a dataset, then choose it here."
+                )
+                if d.get("synthetic")
+                else tr(
+                    "No instrument response chosen: the model cannot be computed without one. Add "
+                    "the measured IRF as a dataset, then choose it here."
                 )
             )
             im.pop_style_color(1)

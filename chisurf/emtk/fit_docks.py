@@ -637,8 +637,9 @@ class DatasetsModel:
 
     def read_as_items(self, record: Any = None) -> list:
         """The context menu's *Read as…* entries: every reader the register says takes the
-        selected rows' kind (PDA, TCSPC, PCH, image correlation of photon streams); picking one
-        opens the settings window over the selected files."""
+        selected rows' kind (TCSPC, PCH and image correlation of photon streams); picking one
+        opens the settings window over the selected files. PDA histograms are made of photon
+        streams by a tool, *Open in… PDA histograms*."""
         from chisurf.core.plugin.workspace_input import address_of, read_address
         from chisurf.core.registry.data_types import readers_for
 
