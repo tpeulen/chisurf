@@ -17,6 +17,7 @@ from chisurf.core.datastore import row_count, take_where
 from chisurf.plugins.burst.burst_mle_analysis import engine
 from chisurf.plugins.burst.burst_mle_analysis.gui.model import MleViewModel
 from chisurf.plugins.burst.burst_selection.api.io import write_container
+from chisurf.plugins.core.formats.address import join_address
 from chisurf.plugins.core.formats.fluorescence.burst import read_bur_file
 from chisurf.plugins.core.formats.pto import Measurement
 from chisurf.plugins.core.pto_inspector.core import with_run_picker
@@ -98,7 +99,7 @@ def test_the_picked_run_is_fitted_and_written_into_the_container(model, containe
     assert model.burst_results, model.status_text
     # Each batch row names the search it was fitted from, not just the container.
     assert {str(r["First File"]) for r in model.burst_results} == {
-        str(container.resolve() / picked)
+        join_address(container.resolve(), picked)
     }
 
     assert model.export_results() >= 1

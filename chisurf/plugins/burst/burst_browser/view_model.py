@@ -176,6 +176,7 @@ class BurstBrowserViewModel:
 
     def _load_container(self, path) -> None:
         """Load the burst table of a `.pto` run (or the file's first run)."""
+        from chisurf.plugins.core.formats.address import canonical_address
         from chisurf.plugins.core.formats.fluorescence.burst import read_burst_analysis
 
         try:
@@ -186,7 +187,7 @@ class BurstBrowserViewModel:
         if table is None or row_count(table) == 0:
             logger.info("No bursts in: %s", path)
             return
-        self.path_text = str(path)
+        self.path_text = canonical_address(path)
         self._prepare_table(table)
         self._load_setup_info(pathlib.Path(path).parent)
         self.refresh()
