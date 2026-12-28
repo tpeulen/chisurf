@@ -223,6 +223,13 @@
     "sha256": "01d7063d884bb3dfd0c62ce1d636d19e91e6b629a8fe22e0c67b3fd4836a54af",
     "status": "ai-reviewed"
   },
+  "121_deer_distance_distribution.md": {
+    "date": "2026-12-28",
+    "reviewer": "agent",
+    "reviewer_kind": "ai",
+    "sha256": "746d95d204a3d96e3601475978259dd16a6846edcdf6db62ca10b26297d48178",
+    "status": "ai-reviewed"
+  },
   "12_handling_tttr_files.md": {
     "date": "2026-12-25",
     "reviewer": "agent",
