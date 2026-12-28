@@ -46,9 +46,10 @@ payload; a model that cannot fit it hides itself from the model list.
 
 ## Typical workflow
 
-1. Set the detector rows, the micro-time windows and the time windows.
-2. Read the TTTR files, burst tables or folders of the sample.
-3. Inspect the S1S2 histogram and its projections.
+1. Open the tool on the data: in **Datasets**, right-click the photon stream, a burst run or its
+   Burst IDs and choose **Open in… → PDA histograms** ({doc}`/guides/120_pda_histograms`).
+2. Set the detector rows, the micro-time windows and the time windows.
+3. Press **Compute S1S2 histograms** and inspect the S1S2 histogram and its projections.
 4. Choose a PDA model, e.g. *simple* or *Gaussian distance*.
 5. Fit and inspect the residuals and parameters.
 

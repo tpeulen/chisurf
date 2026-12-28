@@ -79,7 +79,9 @@ Theory: {ref}`concept-pda2c`, {ref}`concept-pda3c` (three colours). Related:
 
 1. **Find and select the bursts** as described in {ref}`intro-bursts`.
 2. **Send the selection to PDA.** In *ndX*, gate the population and use
-   **Send selection to → PDA**.
+   **Send selection to → PDA**. Without ndX: in **Datasets**, right-click the
+   photon stream, the burst run or its Burst IDs and choose
+   **Open in… → PDA histograms**.
 3. **Build the histograms.** *Spectroscopy → Single-Molecule → PDA histograms*
    counts the photons of both colours per burst or per time window and adds the
    histograms to **Datasets** ({doc}`/guides/120_pda_histograms`).
