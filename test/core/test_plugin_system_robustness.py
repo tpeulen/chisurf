@@ -7,6 +7,7 @@ import importlib.util
 import json
 import os
 import sys
+import time
 
 import pytest
 
@@ -152,10 +153,17 @@ def test_fresh_discovery_refreshes_stale_package_finders(tmp_path, monkeypatch, 
     root.mkdir()
     assert PathFinder.find_spec("installed", [str(root)]) is None
     _plugin(root, "installed", "installed")
-    # The finder lists a folder again when its time stamp changed. Setting the old stamp back did
-    # not always hold on Windows, so the finder is told that it has listed the folder as it is.
-    sys.path_importer_cache[str(root)]._path_mtime = root.stat().st_mtime
-    assert PathFinder.find_spec("installed", [str(root)]) is None
+    # The finder lists a folder again when its time stamp changed. It is told that it has listed the
+    # folder as it is, before the package came. Windows may write the stamp a moment later: again then.
+    finder = sys.path_importer_cache[str(root)]
+    for _ in range(50):
+        finder._path_cache, finder._relaxed_path_cache = set(), set()
+        finder._path_mtime = root.stat().st_mtime
+        if PathFinder.find_spec("installed", [str(root)]) is None:
+            break
+        time.sleep(0.1)
+    else:
+        pytest.fail("the finder could not be made stale")
 
     if scanner == "registry":
         assert [manifest.id for manifest in PluginRegistry().discover([root])] == ["installed"]

@@ -1278,10 +1278,11 @@ class BurstAnalysisHubApp(ToolHubApp):
         if child.controller.running:
             # Not dropped: the hand-off happens once per arrival, and a busy step (reading its dye
             # catalogue) would otherwise lose the run for good. Taken up once it is idle (render).
-            self._pending_table = str(first)
+            self._pending_table = canonical_address(first)
             return
-        if self._changed("accurate_fret", "table", str(first)):
-            child.controller.load(str(first))
+        table = canonical_address(first)
+        if self._changed("accurate_fret", "table", table):
+            child.controller.load(table)
 
     def _take_pending_table(self) -> None:
         """Load the burst run Accurate FRET was handed while it was busy, once it is idle."""
