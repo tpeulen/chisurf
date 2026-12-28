@@ -78,7 +78,9 @@ def test_a_new_lut_is_computed_from_the_recorded_photons_whatever_setup_is_activ
     plain = api.compute.compute_lut_from_files([str(SPC)], n_bins=n)
     try:
         set_active_setup_lut({0: bent}, {0: 25}, apply_lut=True)
-        assert np.any(np.asarray(open_tttr(str(SPC)).micro_times) != recorded), "the setup is active"
+        assert np.any(np.asarray(open_tttr(str(SPC)).micro_times) != recorded), (
+            "the setup is active"
+        )
         micro, _routing = api.io.load_micro_and_routing([str(SPC)])
         np.testing.assert_array_equal(micro, recorded)
         np.testing.assert_array_equal(api.io.load_microtimes([str(SPC)]), recorded)
