@@ -14,7 +14,11 @@ from typing import Any
 
 import pytest
 
-from chisurf.plugins.quenching_estimator.core.scan import simulate_site, site_project
+from chisurf.plugins.quenching_estimator.core.scan import (
+    name_unused_fields,
+    simulate_site,
+    site_project,
+)
 from chisurf.plugins.quenching_estimator.rpc import (
     METHODS,
     InProcessClient,
@@ -186,6 +190,36 @@ class TestScanRecordShape:
         site = site_project({}, {**self.POSITION, "simulation_grid_resolution": 0.4})
         assert site["dg"] == 0.4
         assert "simulation_grid_resolution" not in site["av_parameter"]
+
+    def test_the_link_search_of_a_plan_reaches_the_volume(self) -> None:
+        site = site_project({}, {**self.POSITION, "link_search": "fps"})
+        assert site["av_parameter"]["link_search"] == "fps"
+
+    def test_a_scan_names_the_fields_it_does_not_use(self, caplog) -> None:
+        """Once per scan, and only what would change something."""
+        neutral = {
+            "contact_volume_thickness": 0.0,
+            "contact_volume_trapped_fraction": -1.0,
+            "chain_weighting": False,
+            "strip_mask": "",
+        }
+        assert name_unused_fields({"a": {**self.POSITION, **neutral}}) == []
+        assert not caplog.records
+        declared = {
+            **self.POSITION,
+            "contact_volume_thickness": 3.0,
+            "contact_volume_trapped_fraction": 0.4,
+            "strip_mask": "resid 12",
+            "linker_lenght": 20.0,
+        }
+        names = name_unused_fields({"a": declared, "b": declared})
+        assert names == [
+            "contact_volume_thickness",
+            "contact_volume_trapped_fraction",
+            "linker_lenght",
+            "strip_mask",
+        ]
+        assert len(caplog.records) == 1
 
 
 class TestManifest:

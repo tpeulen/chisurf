@@ -77,11 +77,11 @@ The result is a **weighted point cloud** — the
 allowed grid points $\mathbf{r}_i$ with weights $w_i$.
 
 Two rules keep the attachment atom from walling in its own dye, both FPS's and both on
-by default. The **attachment atom is not an obstacle**. IMP.bff, like FPS, drops the
-atom alone. ChiSurf removes more of the labelled residue before it calls IMP.bff:
-`BasicAV` keeps only the residue's backbone (N, CA, C, O) and the attachment atom, and
-the FRET tools remove the whole residue (the fps.json `strip_mask` removes more when a
-document asks for it). And inside the **allowed sphere** (`allowed_sphere_radius`) the
+by default. The **attachment atom is not an obstacle**, and neither is the rest of the
+labelled residue's side chain, which the dye replaces: the backbone (N, CA, C, O) stays.
+FPS drops the attachment atom alone and leaves the side chain to whoever prepares the
+structure file. A position's `strip_mask` in the fps.json replaces this default: it names
+all atoms that are left out, and `"none"` leaves out no atom. And inside the **allowed sphere** (`allowed_sphere_radius`) the
 linker ignores obstacles: FPS's `LinkerInitialSphere` of half a linker width, 2.25 Å at
 the default 4.5 Å width. A position that does not set it gets half its own linker width;
 the dye itself must still fit where it ends up.

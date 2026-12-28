@@ -1,22 +1,21 @@
-"""Headless tests for attachment-atom lookup (``core/av._find_attachment_point``).
+"""A labelling site is found by identity, or it is not found.
 
-A labelling site is three editable strings — chain, residue number, atom name —
-and nothing validates a loaded ``fps.json`` against the structure. The lookup
+A site is three editable strings -- chain, residue number, atom name -- and
+nothing validates a loaded ``fps.json`` against the structure. The lookup
 therefore has to say "no" when a site does not exist: resolving a miss to *the
 resseq-th atom of the file* attaches the dye to an unrelated atom and hands back
 a plausible, entirely wrong accessible volume (RF-379).
-
-Pure numpy plus the shipped T4 lysozyme structure — no IMP or AV backend.
 """
 
 from __future__ import annotations
 
+import logging
 import pathlib
 
 import numpy as np
 import pytest
 
-from ..core.av import _find_attachment_point, load_structure_with_vdw
+from ..core.av import compute_avs_for_structure
 
 _PDB_148L = (
     pathlib.Path(__file__).resolve().parents[5]
@@ -28,21 +27,26 @@ _PDB_148L = (
 )
 
 
-@pytest.fixture(scope="module")
-def atoms_148l():
-    """Load T4 lysozyme (sole chain ``E``, residues 1-162) as an (N, 4) array."""
+def _site(chain, resseq, atom_name):
+    """The volume at one site of T4 lysozyme (sole chain ``E``, residues 1-162)."""
     if not _PDB_148L.is_file():
         pytest.skip(f"missing test structure {_PDB_148L}")
-    return load_structure_with_vdw(str(_PDB_148L))
+    position = {"chain_identifier": chain, "residue_seq_number": resseq, "atom_name": atom_name}
+    return compute_avs_for_structure({"site": position}, str(_PDB_148L))["site"]
 
 
-def test_existing_atom_resolves_by_identity(atoms_148l):
-    """A site that exists comes back as its own coordinates, not an index guess."""
-    xyz = _find_attachment_point(atoms_148l, "E", 18, "CA", pdb_path=str(_PDB_148L))
-    assert xyz is not None
-    # The atom is in the structure, and it is not atoms[resseq - 1].
-    assert np.any(np.all(np.isclose(atoms_148l[:, :3], xyz), axis=1))
-    assert not np.allclose(xyz, atoms_148l[17, :3])
+def test_existing_atom_resolves_by_identity():
+    """A site that exists is placed on its own atom's coordinates."""
+    lines = [
+        line
+        for line in _PDB_148L.read_text(encoding="utf-8").splitlines()
+        if line.startswith("ATOM") and line[21:26] == "E  18" and line[12:16] == " CA "
+    ]
+    assert len(lines) == 1
+    xyz = [float(lines[0][30:38]), float(lines[0][38:46]), float(lines[0][46:54])]
+    av = _site("E", 18, "CA")
+    assert av.has_volume
+    np.testing.assert_allclose(av.attachment_point, xyz, atol=1e-4)
 
 
 @pytest.mark.parametrize(
@@ -55,17 +59,8 @@ def test_existing_atom_resolves_by_identity(atoms_148l):
         ("E", 500, "CA"),  # past the end of the atom array as well
     ],
 )
-def test_missing_site_returns_none(atoms_148l, chain, resseq, atom_name):
-    """An unresolvable site is a miss — never ``atoms[resseq - 1]``."""
-    assert (
-        _find_attachment_point(atoms_148l, chain, resseq, atom_name, pdb_path=str(_PDB_148L))
-        is None
-    )
-
-
-def test_without_pdb_path_the_index_proxy_still_applies(atoms_148l):
-    """With no file to resolve against, resseq stays a positional proxy."""
-    xyz = _find_attachment_point(atoms_148l, "E", 134, "CG")
-    assert xyz is not None
-    assert np.allclose(xyz, atoms_148l[133, :3])
-    assert _find_attachment_point(atoms_148l, "E", 5000, "CA") is None
+def test_missing_site_has_no_volume_and_is_named(caplog, chain, resseq, atom_name):
+    """An unresolvable site is a miss, and the log says which."""
+    with caplog.at_level(logging.WARNING):
+        assert not _site(chain, resseq, atom_name).has_volume
+    assert f"{chain}:{resseq}:{atom_name}" in caplog.text

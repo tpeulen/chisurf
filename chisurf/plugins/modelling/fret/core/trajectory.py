@@ -13,6 +13,9 @@ import chisurf.plugins.core.formats
 from chisurf.core.structure import trajectory_data as md
 from chisurf.core.support.insertion_code import site_residue
 
+from .av import compute_avs_for_structure
+from .distance import _sample_av_distance
+
 
 @dataclass(frozen=True)
 class ResidueSite:
@@ -224,7 +227,7 @@ def compute_efficiencies(
 # `imp` branch that imported `quest.lib.imp_av` — a module QuEst stopped
 # shipping in July 2026 when `quest/lib` became `quest/core` — so `HAS_IMP_BFF`
 # was always False and the `imp` branch was unreachable. There is now one
-# backend, `IMP.bff`, reached through `chisurf.core.structure.av.BasicAV`.
+# backend, `IMP.bff`, reached through `.av.compute_avs_for_structure`.
 
 
 def _downsample_points(points: np.ndarray, max_points: int) -> np.ndarray:
@@ -232,25 +235,6 @@ def _downsample_points(points: np.ndarray, max_points: int) -> np.ndarray:
         return points
     idx = np.random.choice(points.shape[0], size=int(max_points), replace=False)
     return points[idx]
-
-
-def _mean_efficiency_from_points(
-    points1: np.ndarray,
-    points2: np.ndarray,
-    r0_angstrom: float,
-    n_samples: int,
-) -> float:
-    n1 = int(points1.shape[0])
-    n2 = int(points2.shape[0])
-    if n1 == 0 or n2 == 0:
-        return float("nan")
-
-    i1 = np.random.randint(0, n1, size=int(n_samples))
-    i2 = np.random.randint(0, n2, size=int(n_samples))
-    d = points1[i1] - points2[i2]
-    r = np.sqrt((d * d).sum(axis=1))
-    x = r / float(r0_angstrom)
-    return float(np.mean(1.0 / (1.0 + x**6)))
 
 
 def compute_efficiencies_from_fps_av(
@@ -261,6 +245,28 @@ def compute_efficiencies_from_fps_av(
     n_samples: int = 5000,
     max_points_per_av: int = 20000,
 ) -> np.ndarray:
+    """The mean FRET efficiency of every pair in every frame, from accessible volumes.
+
+    Parameters
+    ----------
+    traj : Trajectory
+        The frames.
+    fps : dict
+        The labelling plan; its ``Positions`` are used as declared.
+    pair_position_names : sequence of (str, str)
+        The donor and acceptor position of each pair.
+    r0s_angstrom : numpy.ndarray
+        One Forster radius per pair, Angstrom.
+    n_samples : int
+        Donor-acceptor distances drawn per pair and frame.
+    max_points_per_av : int
+        A larger cloud is thinned to this many points, drawn at random.
+
+    Returns
+    -------
+    numpy.ndarray
+        ``(n_frames, n_pairs)``, NaN where a position has no accessible volume.
+    """
     pos_cfg = fps.get("Positions") or {}
     if not isinstance(pos_cfg, dict):
         raise ValueError("fps.json: 'Positions' must be a dict")
@@ -272,6 +278,14 @@ def compute_efficiencies_from_fps_av(
     for name in needed_positions:
         if name not in pos_cfg:
             raise ValueError(f"fps.json is missing position '{name}'")
+    positions = {name: pos_cfg[name] or {} for name in sorted(needed_positions)}
+    if fps.get("strip_mask"):
+        # the document's own mask counts for every position
+        import IMP.bff as bff
+
+        for name, position in positions.items():
+            mask = bff.position_strip_mask(json.dumps(position), str(fps["strip_mask"]))
+            positions[name] = {**position, "strip_mask": mask}
 
     fd, tmp_pdb = tempfile.mkstemp(suffix=".pdb")
     try:
@@ -280,48 +294,18 @@ def compute_efficiencies_from_fps_av(
         for frame_idx in range(traj.n_frames):
             traj[frame_idx].save_pdb(tmp_pdb)
 
-            av_points: dict[str, np.ndarray] = {}
-            import chisurf.core.structure
-            import chisurf.core.structure.av
-
-            structure = chisurf.core.structure.Structure(tmp_pdb)
-            for name in needed_positions:
-                cfg = pos_cfg[name] or {}
-
-                def given(key):
-                    # absent is None: BasicAV then takes IMP.bff's (FPS's) default
-                    value = cfg.get(key)
-                    return None if value is None else float(value)
-
-                av_obj = chisurf.core.structure.av.BasicAV(
-                    structure,
-                    simulation_grid_resolution=given("simulation_grid_resolution"),
-                    allowed_sphere_radius=given("allowed_sphere_radius"),
-                    radius1=given("radius1"),
-                    radius2=given("radius2"),
-                    radius3=given("radius3"),
-                    linker_width=given("linker_width"),
-                    linker_length=given("linker_length"),
-                    simulation_type=str(cfg.get("simulation_type", "AV1")),
-                    chain_identifier=str(cfg.get("chain_identifier") or "").strip() or None,
-                    residue_name=str(cfg.get("residue_name") or "").strip() or None,
-                    residue_seq_number=site_residue(cfg)[0],
-                    insertion_code=site_residue(cfg)[1],
-                    atom_name=str(cfg.get("atom_name") or "CA").strip() or "CA",
-                    position_name=str(name),
-                )
-                pts = np.asarray(av_obj.points[:, :3], dtype=np.float64)
-                pts = _downsample_points(pts, max_points_per_av)
-                av_points[name] = pts
-
+            clouds = {
+                name: _downsample_points(av.points, max_points_per_av)
+                for name, av in compute_avs_for_structure(positions, tmp_pdb).items()
+            }
             for pair_idx, (p1, p2) in enumerate(pair_position_names):
-                e = _mean_efficiency_from_points(
-                    av_points[p1],
-                    av_points[p2],
-                    float(r0s_angstrom[pair_idx]),
-                    int(n_samples),
-                )
-                effs[frame_idx, pair_idx] = np.float32(e)
+                if not (len(clouds[p1]) and len(clouds[p2])):
+                    effs[frame_idx, pair_idx] = np.nan
+                    continue
+                # pairs drawn by the points' weights, which a contact volume sets
+                r = _sample_av_distance(clouds[p1], clouds[p2], n_samples=int(n_samples))
+                r0 = float(r0s_angstrom[pair_idx])
+                effs[frame_idx, pair_idx] = np.mean(1.0 / (1.0 + (r / r0) ** 6))
 
         return effs
 

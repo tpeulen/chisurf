@@ -112,9 +112,7 @@ def evaluate_structure(
         Evaluated metrics.
     """
     atoms_xyzr = _av.load_structure_with_vdw(pdb_path)
-    avs = _av.compute_avs_for_structure(
-        atoms_xyzr, positions, pdb_path=pdb_path, disc_step=disc_step
-    )
+    avs = _av.compute_avs_for_structure(positions, pdb_path, disc_step=disc_step)
     bodies = make_bodies_for_structure(atoms_xyzr, positions)
 
     results = {}
@@ -231,16 +229,14 @@ def evaluate_trajectory(
         atoms_xyzr = np.column_stack([coords, vdw_radii])
         bodies = make_bodies_for_structure(atoms_xyzr, positions)
 
-        # Write frame to a temp PDB file for IMP.bff if needed, or if not LabelLib
+        # IMP.bff reads the plan's fields (chains, strip masks) against a structure file
         with tempfile.NamedTemporaryFile(
             encoding="utf-8", suffix=".pdb", delete=False, mode="w"
         ) as tmp_f:
             pdb_path = tmp_f.name
         try:
             t[f_idx].save_pdb(pdb_path)
-            avs = _av.compute_avs_for_structure(
-                atoms_xyzr, positions, pdb_path=pdb_path, disc_step=disc_step
-            )
+            avs = _av.compute_avs_for_structure(positions, pdb_path, disc_step=disc_step)
         finally:
             try:
                 os.unlink(pdb_path)
