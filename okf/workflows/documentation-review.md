@@ -395,6 +395,35 @@ names.
 - The plain test driver (`emtk.testing.Driver`) always draws at 100 %; a picture of the magnified
   window needs `emtk.testing_realistic.RealisticDriver(app, size, real_painter=True)`.
 
+### Pictures without a path or a name of the machine
+
+A window shows where its data lies: the line under the dataset list, an *Output* field, the
+*Records folder*. A picture made in a home folder or in a temporary folder of a session therefore
+carries a user name or the name of a tool. The text of all 493 pictures was read (tesseract) and
+searched for such paths on 28 Dec: 30 pictures showed one, three of them (guide 109) also real
+names, an ORCID and the author list of a manuscript.
+
+How the pictures are made now, on the test machine: the script runs in a private mount namespace
+(`bwrap`), where the tree is `/srv/chisurf` (read only, with a throwaway copy of `docs/` over it),
+the settings are `/srv/settings`, the data `/srv/data`, the scratch folder `/srv/scratch` and the
+photon files `/srv/tttr-data`. Every path a picture can show is one of these. The pictures land in
+the throwaway `docs/`; each is looked at there and only then copied into the branch. Three things
+to keep in mind when writing a picture script:
+
+- Build the tool as the launcher builds it (`emtk_shot.app_from("<plugin>")`), not with its
+  `create_app()`. Only the launcher's way sets the language. Without it the toolkit follows the
+  language of the machine and the tool's own texts stay English: a picture with *Hilfe* beside
+  *Records folder*.
+- Hand data over as a user does (through the workspace or the tool's own **Load example**), so
+  that the lists of the window show it. A file queued behind the window's back gives a computed
+  curve beside "No photons yet".
+- Before the grab, rest the pointer on a place without a control (the empty end of the title
+  line) and draw frames for a second: a tooltip of the last click otherwise stays in the picture.
+
+Made again this way: the 19 pictures of `manual_general.py`, `decay_gap_filter.png`, and the three
+of guide 109 by the new `docs/guides/screenshots/zenodo_deposit_shot.py`, which uses the record of
+**Load example** (two made-up files, "Example, Person; Example University").
+
 ### The 102 pictures without a script, sorted
 
 How they were sorted: every picture was looked at; its text was read with tesseract; the captions of
@@ -623,7 +652,9 @@ test machine):
 9843d7a6d, `okf/references/known-issues.md`). `_polarised` sent every photon to VV or VH; without
 the loss of the light polarised along the beam VV + 2G·VH is 3 f(t)/(2 + r(t)), and the window
 found 3.14 ns for 3.0 ns. Now a photon is kept with the probability (2 + r)/3. Guide 13 has the
-numbers of the repaired example (607 bursts, 2.97 ns for all bursts, median 2.97 ns per burst).
+numbers of the repaired example (607 bursts, 2.97 ns for all bursts, median 2.97 ns per burst);
+since 28 Dec they stand in one table (*Result of 3. Burst MLE*), so that a later repair of the
+example exchanges the cells only.
 Left to watch: the diffusion time of the reference dye is 154 ± 3 µs for a simulated 145 µs in this
 draw (147 ± 4 µs before the repair); the guide says so. `guides/21_lifetime_from_bursts.md` quotes
 the buffer rate of the example in a source line (1.39 kHz now).
