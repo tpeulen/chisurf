@@ -25,6 +25,7 @@ from typing import Any
 import numpy as np
 from emtk.i18n import tr
 
+from chisurf.core.support.messages import plain_message, short_address
 from chisurf.emtk.reader_settings import ReaderSettingsApp
 
 _log = logging.getLogger(__name__)
@@ -279,6 +280,7 @@ class PdaHistogramApp(ReaderSettingsApp):
         self._take_run_setup(self._runs_of(addresses))
         if choice["kind"] == "together":
             slices: dict = {}
+            left_out = []
             for address in choice["addresses"]:
                 entry = next(
                     (c for c in self.choices if c.get("address") == address),
@@ -289,8 +291,12 @@ class PdaHistogramApp(ReaderSettingsApp):
                         slices.setdefault(stream, []).extend(map(tuple, pairs))
                 except Exception as exc:  # noqa: BLE001 - one unreadable entry is named, the rest read
                     _log.warning("Bursts of %s are left out: %s", address, exc)
+                    left_out.append(f"{short_address(address)} ({plain_message(exc)})")
             slices = self._only_given_streams(slices)
             self.take_files(list(slices), slices, choice["label"])
+            if left_out:
+                n = sum(len(v) for v in slices.values())
+                self.say(f"{n} bursts ready. Left out, not readable: {'; '.join(left_out)}")
         elif choice["kind"] == "burst_ids":
             given = selection_payload([choice["address"]])
             slices = self._only_given_streams(given["burst_slices"])
