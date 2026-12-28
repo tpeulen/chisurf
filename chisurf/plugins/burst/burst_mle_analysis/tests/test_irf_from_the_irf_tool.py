@@ -328,7 +328,10 @@ def test_the_line_of_the_irf_says_what_was_taken_from_the_dye():
         assert "⚠" not in status, "unequal detectors hardly change a lifetime"
         assert "0.15 is used" in window.model.irf_status_tooltip()
         assert "respond with different widths" in window.model.irf_status_tooltip()
-        session.irf_inputs["G|G"] = dict(plain, fit_chi2r=21.0, width_at_limit=True)
+        session.irf_inputs["G|G"] = dict(plain, fit_chi2r=3.4, fit_deviance=1.1)
+        assert "⚠" not in window.model.irf_status(), "few photons are not a bad dye"
+        poor = dict(plain, fit_chi2r=21.0, fit_deviance=20.0, width_at_limit=True)
+        session.irf_inputs["G|G"] = poor
         assert "the dye does not fit, IRF uncertain ⚠" in window.model.irf_status()
         assert "(χ²ᵣ 21.0)" in window.model.irf_status_tooltip()
     finally:

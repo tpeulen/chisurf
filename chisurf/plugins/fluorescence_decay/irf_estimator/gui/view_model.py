@@ -32,7 +32,7 @@ def reference_dye_remarks(info: dict) -> list[str]:
     """What the user should know about a reference dye's response (*info* of
     :func:`..core.extraction.irf_from_reference`): an initial anisotropy taken from the data, and
     a dye that is not described, or detectors of unequal width. Shown here and by Burst MLE."""
-    from ..core.extraction import R0, REFERENCE_POOR_CHI2R
+    from ..core.extraction import R0, REFERENCE_POOR_DEVIANCE
 
     remarks = []
     if info.get("r0_from_data"):
@@ -44,8 +44,7 @@ def reference_dye_remarks(info: dict) -> list[str]:
                 )
             ).format(r0=float(info["r0"]), ideal=R0)
         )
-    chi2r = info.get("fit_chi2r")
-    if chi2r is not None and chi2r > REFERENCE_POOR_CHI2R:
+    if (info.get("fit_deviance") or 0.0) > REFERENCE_POOR_DEVIANCE:
         remarks.append(
             str(
                 tr(
@@ -53,7 +52,7 @@ def reference_dye_remarks(info: dict) -> list[str]:
                     "(χ²ᵣ {chi2r:.1f}), so the IRF and the lifetimes fitted with it are uncertain. "
                     "Check the G factor, or measure the IRF with a scatterer on the same setup."
                 )
-            ).format(chi2r=float(chi2r))
+            ).format(chi2r=float(info["fit_chi2r"]))
         )
     elif info.get("width_at_limit"):
         remarks.append(

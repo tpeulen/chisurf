@@ -100,10 +100,15 @@ Tried and reverted: trying the lower r0 only where the fitted difference in widt
 equal measurements 1 to 5 fell below that limit and gave a burst lifetime of 0.988 ns, the others 1.000 ns. With the
 steps always tried the largest such gap is 0.006 ns at 1e6 photons and 0.014 ns at 1e5.
 
+What the data cannot tell apart: a dye of 4 ns lifetime and 0.2 ns rotation with a low r0, behind detectors of unequal
+width. r0 0.38 is kept, the rotation comes out at 0.10 to 0.14 ns, and burst lifetimes are 5 to 13 ps too short (1 and
+3 ns, 1e6 photons).
+
 The measured dye in `test/data/tcspc/Jordi` proves nothing here. No single lifetime describes it (chi2r 22 to 76 with the
 water response of the same setup; about 6 % of its light comes as early as scatter), and its response gives burst
 lifetimes 10 % too long at 3 ns for every rotation, with the old program as well. For such a dye the windows now say
-that the IRF is uncertain and what helps.
+that the IRF is uncertain and what helps. They go by the Poisson deviance of the dye's own fit (limit 2 per degree of
+freedom; good dyes stayed below 1.6). chi2r reached 5.5 for good dyes with 1e4 photons.
 
 Tried and reverted: fitting the rotation without any deconvolution (the rotating part follows from the sum curve alone). It
 is exact without noise, but scatters two to four times more at 500 000 photons.

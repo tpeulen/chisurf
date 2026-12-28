@@ -586,8 +586,11 @@ def _reference_irfs(
 
 #: Rotations (ns) the fit of a reference dye starts from.
 ROTATION_STARTS_NS = (0.05, 0.3, 1.5)
-#: Above this chi2r of its own fit a reference dye is not described, and the user is told.
-REFERENCE_POOR_CHI2R = 2.0
+#: Above this Poisson deviance per degree of freedom of its own fit a reference dye is not
+#: described, and the user is told. Good dyes of 3e3 to 1e7 photons stayed below 1.6; 5 % of the
+#: light with a second lifetime gave 3 at 1e6 photons (at 1e5 it is lost in the noise). Not chi2r:
+#: one photon in a bin where the model expects almost none raises that to 5 for a good dye.
+REFERENCE_POOR_DEVIANCE = 2.0
 #: A lower initial anisotropy is taken from the data when it brings chi2r below this part of what the
 #: assumed one gives. Why a tenth: for a dye that has the assumed r0, a lower one lowers chi2r by
 #: less than 1 % by chance, but by up to 7 % when the given G is 5 % too high (simulated Rh110).
@@ -940,7 +943,7 @@ def _irf_from_reference(
         else:
             how = "from its tail"
     rotation = ""
-    fit_chi2r = None
+    fit_chi2r = fit_deviance = None
     width = 0.0
     assumed_r0 = r0
     if two:
@@ -965,10 +968,11 @@ def _irf_from_reference(
             irfs = _reference_irfs([vv, vh] * len(r0s), kernels, window=window, starts=starts)
             return [(rhos[t], irfs[2 * t : 2 * t + 2], widths[t]) for t in range(len(rhos))]
 
-        def quality(r0_: float, rho_: float, parts_) -> float:
+        def quality(r0_: float, rho_: float, parts_) -> tuple[float, float]:
+            """chi2r and deviance of the dye's own fit with these responses."""
             if not all(np.any(p) for p in parts_):
-                return np.inf
-            return reference_fit(
+                return np.inf, np.inf
+            fit = reference_fit(
                 [vv, vh],
                 [_normalised(p) for p in parts_],
                 dt_ns,
@@ -979,22 +983,23 @@ def _irf_from_reference(
                 l1=l1,
                 l2=l2,
                 window=window,
-            ).chi2r
+            )
+            return fit.chi2r, fit.deviance
 
         rho_ns, parts, width = deconvolved([r0], rho_ns)[0]
         if from_data and g_factor is not None:
-            fit_chi2r = quality(r0, rho_ns, parts)
+            fit_chi2r, fit_deviance = quality(r0, rho_ns, parts)
             # A too high r0 can look like detectors of unequal width and fit well. So the steps are
             # always tried: a limit that decides whether to try would make two almost equal
             # measurements give two responses.
-            trials = [(fit_chi2r, r0, rho_ns, parts, width)]
+            trials = [(fit_chi2r, fit_deviance, r0, rho_ns, parts, width)]
             steps = [step for step in R0_STEPS if step < r0]
             tried = deconvolved(steps, None) if steps else []
             for step, (rho_s, parts_s, width_s) in zip(steps, tried):
-                trials.append((quality(step, rho_s, parts_s), step, rho_s, parts_s, width_s))
+                trials.append((*quality(step, rho_s, parts_s), step, rho_s, parts_s, width_s))
             lowest = min(trials, key=lambda t: t[0])
             if lowest[0] < LOWER_R0_GAIN * fit_chi2r:
-                fit_chi2r, r0, rho_ns, parts, width = lowest
+                fit_chi2r, fit_deviance, r0, rho_ns, parts, width = lowest
         if from_data:
             rotation = (
                 f", rotation {rho_ns:.2f} ns"
@@ -1025,6 +1030,7 @@ def _irf_from_reference(
             "r0": float(r0),
             "dye": dye,
             "fit_chi2r": fit_chi2r,
+            "fit_deviance": fit_deviance,
             # for the user (gui.view_model.reference_dye_remarks): a lower r0 than assumed was
             # taken from the data; the detectors differ in width by as much as the fit allows
             "r0_from_data": bool(r0 != assumed_r0),
@@ -1456,7 +1462,8 @@ class ReferenceFit:
     the weighted residuals ``(data - model) / sqrt(model)``, NaN outside the window; ``chi2r``
     their reduced chi-square with the polarisation factors the caller gave (the setup's: what the
     bursts are fitted with). ``g_fitted`` / ``chi2r_g_free`` are the same fit with G free -- the
-    G the reference itself asks for.
+    G the reference itself asks for. ``deviance`` is the Poisson deviance per degree of freedom of
+    the fit ``chi2r`` stands for: about 1 for a good dye also where bins hold hardly a photon.
     """
 
     data: np.ndarray
@@ -1473,6 +1480,7 @@ class ReferenceFit:
     window: tuple[int, int]
     background: tuple[float, ...] = ()
     text: str = ""
+    deviance: float = float("nan")
 
 
 def _reference_model(params, irfs, dt_ns, tau, rho, r0, l1, l2, n, g):
@@ -1524,6 +1532,7 @@ def reference_fit(
     With *g_factor* ``None`` G is free; otherwise the fit is also repeated with G free
     (:attr:`ReferenceFit.g_fitted`), the G this reference asks for.
     """
+    from chisurf.core.fluorescence.tcspc.blind_irf import _deviance
     from chisurf.core.math.numerics import least_squares
 
     data = [np.asarray(p, dtype=float) for p in parts]
@@ -1609,4 +1618,6 @@ def reference_fit(
         (lo, hi),
         tuple(float(b) for b in x[1 : 1 + k]),
         text,
+        _deviance(np.hstack([d[lo:hi] for d in data]), np.hstack([m[lo:hi] for m in model]))
+        / max(k * (hi - lo) - (1 + 2 * k), 1),
     )

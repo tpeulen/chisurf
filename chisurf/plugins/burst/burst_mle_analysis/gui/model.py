@@ -938,12 +938,12 @@ class MleViewModel(RunPickerMixin):
                 text += " ⚠"
         if kind == "reference" and self.irf_from != "tuned":
             from chisurf.plugins.fluorescence_decay.irf_estimator.core.extraction import (
-                REFERENCE_POOR_CHI2R,
+                REFERENCE_POOR_DEVIANCE,
             )
 
             if inputs.get("r0_from_data"):
                 text += " · " + str(tr("r0 {value:.2f} from the dye")).format(value=inputs["r0"])
-            if (inputs.get("fit_chi2r") or 0.0) > REFERENCE_POOR_CHI2R:
+            if (inputs.get("fit_deviance") or 0.0) > REFERENCE_POOR_DEVIANCE:
                 text += " · " + str(tr("the dye does not fit, IRF uncertain")) + " ⚠"
         return text
 

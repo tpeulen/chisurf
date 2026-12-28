@@ -16,7 +16,7 @@ import pytest
 
 from chisurf.plugins.core.formats.reference_files import find_reference_measurements, reference_dye
 from chisurf.plugins.fluorescence_decay.irf_estimator.core.extraction import (
-    REFERENCE_POOR_CHI2R,
+    REFERENCE_POOR_DEVIANCE,
     best_irf,
     irf_from_reference,
     irf_from_scatter,
@@ -161,6 +161,14 @@ def test_the_rotation_with_detectors_of_unequal_width(narrower):
     assert reference_rotation(vv, vh, DT, 4.0) == pytest.approx(0.2, abs=0.03)
 
 
+@pytest.mark.parametrize("photons, flat", [(1e4, 0.2), (3e4, 5.0), (1e5, 2.0)])
+def test_a_weak_reference_dye_is_not_said_to_fit_badly(photons, flat):
+    for seed in range(4):
+        vv, vh = _polarised(4.0, 0.2, 1.15, photons=photons, flat=flat, seed=seed)
+        got = irf_from_reference(vv, vh, DT, tau_ns=4.0, g_factor=1.15)
+        assert not any("not described" in line for line in reference_dye_remarks(got.info))
+
+
 def test_a_measured_dye_that_does_not_fit_is_said_so():
     """Measured, 8 ps bins, the VH detector 0.1 ns later and narrower than VV. The sample has no
     single lifetime (a few per cent of its light come like scatter): no value of the rotation is
@@ -173,7 +181,7 @@ def test_a_measured_dye_that_does_not_fit_is_said_so():
     vv, vh = (np.roll(x, 200).reshape(-1, 4).sum(1) for x in (vv, vh))
     got = irf_from_reference(vv, vh, 0.032, listed_tau_ns=2.4, g_factor=1.28)
     assert 0.1 < got.info["rho_ns"] < 1.0
-    assert got.info["fit_chi2r"] > REFERENCE_POOR_CHI2R
+    assert got.info["fit_deviance"] > REFERENCE_POOR_DEVIANCE
     assert any("not described" in line for line in reference_dye_remarks(got.info))
 
 

@@ -41,8 +41,9 @@ over the weighted residuals, χ²ᵣ in the title, G and the shifts under **Resu
 one lifetime it must be about 1 (a little more for a bright bulk measurement); a wave at the rise is
 the IRF, VV and VH pulling apart is G or l1/l2, the first nanosecond the rotation.
 
-When χ²ᵣ stays above 2, a line under **Results** says that the dye is not described by one lifetime and
-one rotation. The IRF is then uncertain, and so are the lifetimes fitted with it. Check the G factor, and that
+When the fit misses the decay by clearly more than photon noise, a line under **Results** says that the
+dye is not described by one lifetime and one rotation. (χ²ᵣ alone does not show it: with few photons in
+the bins it reaches 2 to 3 for a good dye too.) The IRF is then uncertain, and so are the lifetimes fitted with it. Check the G factor, and that
 the dye is pure and free in solution; or measure the IRF with a scatterer on the same setup.
 
 The window opens **Simple** (the source and **Estimate IRF**); **Advanced** shows every setting. Opened from

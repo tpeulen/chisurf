@@ -3271,6 +3271,7 @@ class MleSession:
                 "r0_from_data": got.info.get("r0_from_data", False),
                 "width_at_limit": got.info.get("width_at_limit", False),
                 "fit_chi2r": got.info.get("fit_chi2r"),
+                "fit_deviance": got.info.get("fit_deviance"),
                 "l1": mixing[0],
                 "l2": mixing[1],
             }
