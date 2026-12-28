@@ -32,6 +32,7 @@ from emtk.i18n import mark, tr
 from emtk.view_form import FormState, draw_form
 
 from chisurf.core.fitting import prior_families
+from chisurf.core.support.help_topics import pages_for_message
 from chisurf.emtk.background_build import BackgroundBuild
 
 _log = logging.getLogger("chisurf.emtk.fit_docks")
@@ -984,8 +985,16 @@ class DataDocks:
         register_source("project_links", self)
         docks = shell.docks
         # core: they belong to the window, so closing a project keeps them.
+        #: The menu a ``?`` of these docks opened (:meth:`open_help`), ``None`` without one.
+        self.help_menu: Any = None
         docks.add_window(
-            READ_KEY, mark("Read data"), self._draw_read, dock="left", closable=False, core=True
+            READ_KEY,
+            mark("Read data"),
+            self._draw_read,
+            dock="left",
+            closable=False,
+            core=True,
+            title_buttons=self._help_button("read_data"),
         )
         docks.add_window(
             DATASETS_KEY,
@@ -994,6 +1003,7 @@ class DataDocks:
             dock="left",
             closable=False,
             core=True,
+            title_buttons=self._help_button("datasets"),
         )
         docks.add_window(
             ANALYSIS_KEY,
@@ -1002,10 +1012,82 @@ class DataDocks:
             dock="left",
             closable=False,
             core=True,
+            title_buttons=self._help_button("analysis"),
         )
         docks.add_window(
-            PLOT_KEY, mark("Plot settings"), self._draw_plot, dock="left", closable=False, core=True
+            PLOT_KEY,
+            mark("Plot settings"),
+            self._draw_plot,
+            dock="left",
+            closable=False,
+            core=True,
+            title_buttons=self._help_button("plot_settings"),
         )
+
+    # -- help ---------------------------------------------------------------- #
+    def _help_button(self, panel: str) -> list:
+        """The ``?`` in the title of a dock: the pages about what the dock shows now."""
+        return [("?", lambda: self.open_help(panel), lambda: self.help_topic(panel)[2])]
+
+    def help_topic(self, panel: str) -> tuple[str, list, str]:
+        """``(title, pages, tooltip)`` of the ``?`` of *panel*: the file type, the model or the plot
+        in view, then the pages about the panel itself."""
+        from chisurf.core.support.help_topics import pages_for
+        from chisurf.emtk.help_menu import fit_page_key, model_key
+
+        title, pages = "", []
+        if panel == "read_data":
+            reader = self.read.reader()
+            title = self.read.setup
+            pages = pages_for("readers", self.read.experiment, title)
+            if reader is not None and not pages:
+                pages = pages_for("readers", self.read.experiment, type(reader).__name__)
+        elif panel == "datasets":
+            title = self.datasets.model
+            experiment = self.datasets.selected_experiment()
+            classes = getattr(experiment, "model_classes", None) or ()
+            found = next((c for c in classes if str(getattr(c, "name", "")) == title), None)
+            pages = pages_for("models", model_key(found)) if title and found else []
+        elif panel == "analysis":
+            window = self.current_window()
+            model = getattr(getattr(window, "fit", None), "model", None)
+            title = str(getattr(model, "name", "") or "")
+            pages = pages_for("models", model_key(type(model))) if model is not None else []
+        elif panel == "plot_settings":
+            window = self.current_window()
+            page = window.current_page() if window is not None else None
+            title = str(getattr(page, "name", "") or "")
+            pages = pages_for("fit_pages", fit_page_key(page)) if page is not None else []
+        known = {page.path for page in pages}
+        pages = pages + [p for p in pages_for("panels", panel) if p.path not in known]
+        if len(known) == 0 or not title:
+            return tr("Help"), pages, tr("What this panel is for and how to use it.")
+        return title, pages, tr("Theory, guide and manual pages about {name}.").format(name=title)
+
+    def open_window_help(self, uid: str) -> None:
+        """The ``?`` of a fit window: the plot in view first, then the model it shows."""
+        from chisurf.core.support.help_topics import pages_for
+        from chisurf.emtk.help_menu import HelpMenu, fit_page_key, model_key
+
+        window = self.windows.get(uid)
+        if window is None:
+            return
+        page = window.current_page()
+        pages = pages_for("fit_pages", fit_page_key(page)) if page is not None else []
+        known = {p.path for p in pages}
+        model = pages_for("models", model_key(type(getattr(window.fit, "model", None))))
+        pages += [p for p in model if p.path not in known]
+        title = str(getattr(page, "name", "") or window.title)
+        self.help_menu = HelpMenu(title, pages, self.shell.io.mouse_pos)
+        self.request_frame()
+
+    def open_help(self, panel: str) -> None:
+        """Open the ``?`` menu of *panel* at the pointer."""
+        from chisurf.emtk.help_menu import HelpMenu
+
+        title, pages, _ = self.help_topic(panel)
+        self.help_menu = HelpMenu(title, pages, self.shell.io.mouse_pos)
+        self.request_frame()
 
     # -- plumbing ------------------------------------------------------------ #
     def request_frame(self) -> None:
@@ -2631,6 +2713,11 @@ class DataDocks:
             workspace=True,
             title_buttons=[
                 (
+                    "?",
+                    lambda u=uid: self.open_window_help(u),
+                    lambda: tr("What this plot shows, and the theory of the model."),
+                ),
+                (
                     lambda u=uid: (
                         tr("Plots")
                         if self.windows.get(u) and self.windows[u].code_shown()
@@ -2640,7 +2727,7 @@ class DataDocks:
                     lambda: tr(
                         "Show the model's source and view.json, editable; or the plots again."
                     ),
-                )
+                ),
             ],
         )
         self.shell.docks.show("workspace")
@@ -2909,6 +2996,7 @@ class DataDocks:
             or self.sample_dialog is not None
             or self.model_dialog is not None
             or self.editor.modal_open()
+            or (self.help_menu is not None and self.help_menu.open)
         )
 
     def draw_file_dialog(self, box) -> None:
@@ -2921,6 +3009,10 @@ class DataDocks:
         if self.sample_dialog is not None:
             self.sample_dialog.draw(box)
         self.editor.draw_dialogs(box)
+        if self.help_menu is not None:
+            self.help_menu.draw(box)
+            if not self.help_menu.open:
+                self.help_menu = None
         if self.model_dialog is not None:
             self.model_dialog.render(box)
             if not self.model_dialog.is_open:
@@ -2973,6 +3065,15 @@ class DataDocks:
             im.separator()
             im.text_disabled(self.status)
             self.shell.item_rects["data.status"] = im.get_item_rect()
+            pages = pages_for_message(self.status)
+            if pages:
+                im.same_line()
+                if im.small_button("?##status help"):
+                    from chisurf.emtk.doc_links import open_link
+
+                    open_link(pages[0].link)
+                self.shell.item_rects["data.status_help"] = im.get_item_rect()
+                im.set_item_tooltip(tr("What this message means and what to do about it."))
 
     def _draw_read(self, box) -> None:
         self._form("read_data", self.read, "read")
@@ -3029,7 +3130,8 @@ class DataDocks:
         docks = self.shell.workspace_docks
         win = docks.window(window.key)
         if win is not None and win.title_button_rects:
-            self.shell.item_rects[f"{window.key}.code"] = win.title_button_rects.get(0)
+            self.shell.item_rects[f"{window.key}.help"] = win.title_button_rects.get(0)
+            self.shell.item_rects[f"{window.key}.code"] = win.title_button_rects.get(1)
         window.box = (x, y, max(1.0, w), max(1.0, h))
         self.shell.host_child(window.key, window.key, window.app, window.box)
 

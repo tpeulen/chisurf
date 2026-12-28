@@ -731,11 +731,28 @@ class LinkMenu:
         menus: list = [Menu(tr("🔗 Link {name} to").format(name=name), fit_menus), unlink]
         if "prior" in record and not record.get("output"):
             menus.insert(1, self._prior_menu(record))
+        pages = self._help_pages()
+        if pages:
+            from chisurf.emtk.doc_links import open_link
+            from chisurf.emtk.help_menu import help_items
+
+            items, links = help_items(pages)
+            for item in items:
+                self.calls[id(item)] = functools.partial(open_link, links[id(item)])
+            menus.append(Menu(tr("Help"), items))
         self.panel = Popup(menus, title=name)
         if anchor is not None:
             self.panel.open_at(float(anchor[0]), float(anchor[1]))
         else:
             self.panel.open_at()
+
+    def _help_pages(self) -> list:
+        """The pages about the model this parameter belongs to, then about parameters in general."""
+        from chisurf.core.support.help_topics import Page
+
+        topic = getattr(self.views.docks, "help_topic", None)
+        pages = list(topic("analysis")[1]) if callable(topic) else []
+        return [*pages, Page.of("reference/parameters#reference-parameters")] if pages else []
 
     def _prior_menu(self, record: dict):
         """The *Prior* submenu: Box (the plain bounds) and the smooth families, the current one ticked."""

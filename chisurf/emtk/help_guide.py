@@ -165,7 +165,8 @@ class EmTkHelpWindow:
         """Open a link from the help text: a documentation page in the docs browser, a URL outside."""
         from chisurf.emtk.doc_links import open_link
 
-        open_link(url, base=self.base_dir)
+        if open_link(url, base=self.base_dir, origin=self.owner) and url.startswith("chisurf:"):
+            self.hide()  # what the link shows lies under this window
 
     def show(self) -> None:
         """Show the help window inside the EMTK canvas."""
@@ -385,6 +386,8 @@ class EmTkGuidedTour:
         self.card_rect: tuple[float, float, float, float] | None = None
         #: Folder relative links of the steps resolve against (the guide's own folder).
         self.base_dir: Path | None = None
+        #: One step is shown on its own, because a link pointed at its control (:meth:`point_at`).
+        self.pointing = False
         self.steps: list[dict[str, Any]] = []
 
         if isinstance(steps, (str, Path)):
@@ -407,11 +410,39 @@ class EmTkGuidedTour:
         if not self.steps:
             return
         self.active = True
+        self.pointing = False
         self._step_used = False
         self._missing_frames = 0
         self.step_idx = max(0, min(step, len(self.steps) - 1))
         self._notify_change()
         _safe_request_frame()
+
+    def point_at(self, name: str) -> bool:
+        """Show the step about the control *name* alone, with the control marked.
+
+        This is what a link of the documentation to a control does. ``False`` when no step of the
+        tour is about that control.
+        """
+        found = next(
+            (
+                index
+                for index, step in enumerate(self.steps)
+                if self._target_key(step.get("target")) == name
+            ),
+            None,
+        )
+        if found is None:
+            return False
+        self.start(found)
+        self.pointing = True
+        return True
+
+    def covers(self, x: float, y: float) -> bool:
+        """Whether the card is open and drawn at (x, y): a press there belongs to it."""
+        if not self.active or self.card_rect is None:
+            return False
+        cx, cy, w, h = self.card_rect
+        return cx <= x < cx + w and cy <= y < cy + h
 
     def stop(self) -> None:
         """Stop/close the guided tour."""
@@ -459,6 +490,7 @@ class EmTkGuidedTour:
         return bool(
             self.wait_for_controls
             and self.active
+            and not self.pointing
             and self.steps[self.step_idx].get("await")
             and not self._step_used
             and self._missing_frames < self.MISSING_FRAMES
@@ -486,7 +518,7 @@ class EmTkGuidedTour:
         target = link.get("doc") or link.get("url") or link.get("src")
         if not target and link.get("cite"):
             target = f"cite:{link['cite']}"
-        return open_link(str(target or ""), base=self.base_dir)
+        return open_link(str(target or ""), base=self.base_dir, origin=self.owner)
 
     def _dock_windows(self) -> list[tuple[Any, str, str]]:
         """Every dock window of the owner: ``(its manager, key, title)``."""
@@ -641,9 +673,15 @@ class EmTkGuidedTour:
             for link in step.get("links") or ()
             if isinstance(link, dict) and any(link.get(k) for k in ("url", "doc", "cite", "src"))
         ]
-        title_text = tr("Step {step} of {total}: {title}").format(
-            step=self.step_idx + 1, total=len(self.steps), title=tr(str(step.get("title", "")))
-        )
+        title_text = tr(str(step.get("title", "")))
+        if not self.pointing:
+            title_text = tr("Step {step} of {total}: {title}").format(
+                step=self.step_idx + 1, total=len(self.steps), title=title_text
+            )
+        elif not shown:
+            hint = tr("💡 {hint}").format(
+                hint=tr("This control appears once the tool has data: load the example first.")
+            )
         gap = im.get_style().item_spacing[1]
         blocks = [title_text, body, *([hint] if hint else [])]
         text_h = sum(im.calc_text_size(block, wrap_width=text_w)[1] for block in blocks)
@@ -727,10 +765,21 @@ class EmTkGuidedTour:
         # 5. Tour Controls at Bottom of Card
         btn_y = cy + card_h - 34.0
         im.set_cursor_screen_pos((cx + 14.0, btn_y))
-        if im.button(tr("Close Tour") + "##tour_close"):
+        close = tr("Close") if self.pointing else tr("Close Tour")
+        if im.button(close + "##tour_close"):
             self.stop()
         im.set_item_tooltip(tr("Close the guided tour and return to the tool."))
+        if not self.pointing:
+            self._draw_steps_buttons(cx, card_w, btn_y)
+        im.end()
 
+        # Escape closes tour
+        if ctx.io.key == KEY_ESCAPE:
+            ctx.io.key = 0
+            self.stop()
+
+    def _draw_steps_buttons(self, cx: float, card_w: float, btn_y: float) -> None:
+        """*Prev* and *Next* at the right of the card."""
         im.set_cursor_screen_pos((cx + card_w - 170.0, btn_y))
         if self.step_idx > 0:
             if im.button(tr("◄ Prev") + "##tour_prev"):
@@ -757,13 +806,6 @@ class EmTkGuidedTour:
             else (tr("Finish the guided tour.") if is_last else tr("Go to the next tour step."))
         )
         im.end_disabled()
-
-        im.end()
-
-        # Escape closes tour
-        if ctx.io.key == KEY_ESCAPE:
-            ctx.io.key = 0
-            self.stop()
 
 
 def tour_for(app: Any) -> Any:
