@@ -56,7 +56,12 @@ first, the single entries follow.
 - `chisurf.core.fio` has moved to `chisurf.plugins.core.formats`.
 - tttrlib 0.27 is required, and the IMP.bff commit named in `pixi.lock`.
 
-**Known limits:** [okf/references/known-issues.md](okf/references/known-issues.md).
+**Known limits**
+
+- *Docking & Screening* opens but cannot dock, refine, screen or score in the installed program: this needs an
+  IMP.bff that is built with IMP, and the installers contain the one without. **Run** says so. For the same reason
+  ProteinMC writes no RMF trajectory. How to see which one is there: guide 88, *FRET docking*.
+- All others: [okf/references/known-issues.md](okf/references/known-issues.md).
 
 ### Results that change
 
