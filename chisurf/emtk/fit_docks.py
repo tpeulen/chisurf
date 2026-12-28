@@ -1606,7 +1606,7 @@ class DataDocks:
         return self._start(tr("Setting the fit range…"), call)
 
     def edit_parameter(self, name: str, key: str, value: Any, record: dict) -> bool:
-        """Send one parameter-table edit to the server, then update the fit."""
+        """Send one parameter-table edit to the server; the fit is updated with it."""
         uid = self.current_uid
         if not uid or self.session is None:
             return False
@@ -1642,7 +1642,8 @@ class DataDocks:
 
         def call() -> Any:
             result = change()
-            if isinstance(result, dict) and result.get("ok") is False:
+            # A value brings its curve and the fits that follow it up to date by itself.
+            if key == "value" or (isinstance(result, dict) and result.get("ok") is False):
                 return result
             return api.fit_update(fit_uid=uid)
 

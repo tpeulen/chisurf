@@ -332,9 +332,14 @@ def set_parameter_value(
         )
     try:
         p.value = float(value)
-        _finalize_owner(owner)
-        if hasattr(owner, "model"):
+        if hasattr(owner, "model") and hasattr(owner, "update"):
+            # The fit's own update also outdates its results and tells the windows.
+            owner.update()
             refresh_link_followers(state.fits, owner)
+            if hasattr(owner.model, "finalize"):
+                owner.model.finalize()
+        else:
+            _finalize_owner(owner)
         return {"ok": True}
     except Exception as e:
         return service_error(str(e), error_code=OPERATION_FAILED, exception=e)
