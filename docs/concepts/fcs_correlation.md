@@ -308,18 +308,20 @@ into the volume of the first gives a concentration that is too low by
 $\sqrt 8 \approx 2.83$. This documentation writes $N$ for $N_\text{eff}$ unless
 it says otherwise.
 
-```{warning}
-The same 18 catalogue entries are written for a lag time in **seconds**, with
-`tau_D` and `tau_T` in microseconds, `D` in µm²/s and `w_r`, `w_z` in
-micrometres. The readers of the FCS experiment deliver the lag time in
-**milliseconds**. Fitted to a curve read by ChiSurf, these entries are therefore
-off by a factor of 1000 in every time, and their start values are far from the
-data: on the example curve of **Load example** on the Start page (truth $N = 2$,
-$\tau_D = 0.5$ ms) the entry `3D diffusion (tauD, triplet)` does not converge,
-while `3D Gauss` and the general model return $N = 2.00$ and
-$\tau_D = 0.517$ ms. Use the general model or the `3D Gauss…` entries for
-curves read by ChiSurf.
-```
+The lag time is in milliseconds for every model. The 18 entries of the second
+row keep the units of PAM for their own parameters: `tau_D`, `tau_T` and the
+other relaxation times in microseconds, `D` in µm²/s, `w_r`, `w_z` and `diam`
+in micrometres, `Counts` and `BG` in kHz. The entry
+`ns-FCS antibunching + bunching + triplet` has its times in nanoseconds and the
+amplitude $1/N$. The text under the field **f(x)** of the *Equation* box gives
+the units of the entry that is chosen.
+
+On the example curve of **Load example** on the Start page (truth
+$N_\text{eff} = 2$, $\tau_D = 0.5$ ms) `3D Gauss` returns `N` = 2.00 and
+`td` = 0.517 ms, and `3D diffusion (tauD, triplet)` returns `N` = 0.713 and
+`tau_D` = 536 µs, both with χ²ᵣ 0.87. The second `N` times $\sqrt 8$ is 2.02.
+The two diffusion times differ because the second entry also fits a triplet
+term and finds another axis ratio (`p` = 2.96 against `s` = 3.28).
 
 (concept-fcs-calibration)=
 ### A worked calibration
