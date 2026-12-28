@@ -1,13 +1,17 @@
-# FCS curve merger
+# FCS-Merger
 
-Averages several correlation curves into one, so a set of short acquisitions
-becomes a curve worth fitting.
+Average repeated FCS measurements into one curve with errors, and leave out those that were disturbed.
 
-The averaging itself is arithmetic. The work is deciding **which curves belong
-in it** — which is why this tool shows you every curve, its count rates and its
-duration, and makes inclusion a per-curve tick rather than an assumption.
+## What goes in
 
-Press **Guide** for the walk-through.
+Correlation curves of the same sample, measured under the same conditions, in a folder or from the step before. [Load example](chisurf:example/fcs_merger) brings a set with one disturbed curve.
+
+## Steps
+
+1. Choose the [folder](chisurf:tool/fcs_merger#lineEdit).
+2. Compare count rates and durations in the [table](chisurf:tool/fcs_merger#tableWidget) and the curves in the left plot.
+3. Untick the curves that do not belong.
+4. [Save](chisurf:tool/fcs_merger#toolButton_3) the mean, or press **Add to ChiSurf** to fit it.
 
 ## Why merge at all
 
@@ -41,10 +45,10 @@ merge, not after.
 
 ## Which curves to leave out
 
-**Aggregates are the main reason this tool has checkboxes.** One bright particle
+**Aggregates.** One bright particle
 crossing the focus produces a large, slow correlation contribution, and because
 G is normalised by the *square* of the mean intensity, a single such event can
-dominate a whole curve. On the plot it is unmistakable once you know it: an
+dominate a whole curve. In the plot it shows as an
 amplitude well above the others and a shoulder at long lag.
 
 Averaging that curve in does not dilute it — it moves the mean. Untick it.
@@ -60,7 +64,7 @@ Also exclude:
 The rule of thumb: if you would not have believed the curve on its own, it does
 not become believable by being averaged with better ones.
 
-## Reading the two plots
+## Results
 
 **Left** — every loaded curve, with the unticked ones dashed and grey. This is
 the screening view: look for one curve sitting above the family, or a shoulder
@@ -72,7 +76,7 @@ has, something in the set is dominating it.
 
 Adding the result to ChiSurf writes it as an FCS dataset, ready to fit.
 
-## Before believing the merged curve
+## Problems
 
 - **Do the ticked curves agree in amplitude?** If not, they are not the same
   concentration and the merged G(0) means nothing.
@@ -83,13 +87,11 @@ Adding the result to ChiSurf writes it as an FCS dataset, ready to fit.
 - **Would the conclusion change if you unticked the most extreme curve?** If it
   would, the answer rests on that curve and not on the merge.
 
-## Further reading
+## Learn more
 
-- [FCS correlation](docs/concepts/fcs_correlation.md) — what G(τ) is and why
-  G(0) = 1/N.
-- [Diffusion by FCS, step by step](docs/guides/09_diffusion_fcs.md)
-- [FCS toolbox: correlate, merge, convert](docs/guides/75_fcs_toolbox.md) — the
-  workflow this merger is step 5 of, and where its error bars come from.
-- [Combining repeats](docs/guides/35_combining_repeats.md)
-- [FCS confocal calculator](docs/concepts/fcs_correlation.md) — for turning the
-  merged τ into D, r_h and a concentration.
+- Introduction: [Introduction to fluorescence correlation spectroscopy](docs/getting_started/intro_fcs.md)
+- Theory: [FCS: the correlation curve and its models](docs/concepts/fcs_correlation.md)
+- Guide: [FCS toolbox: from photon stream to a curve worth fitting](docs/guides/75_fcs_toolbox.md)
+- Guide: [Combining measurements / technical repeats](docs/guides/35_combining_repeats.md)
+- Guide: [Diffusion FCS](docs/guides/09_diffusion_fcs.md)
+- Manual: [Correlation merging](docs/manual/correlation_merging.md)
