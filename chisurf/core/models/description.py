@@ -1526,9 +1526,40 @@ class DescriptionModel(ModelCurve):
         problem = self.problem
         if problem is None:
             raise RuntimeError(f"the model is incomplete: missing {', '.join(self.missing)}")
+        before = str(problem.get_active_structure())
         problem.select_structure(str(key))
+        if self._catalogue and str(key) != before:
+            self._start_equation(problem, before, str(key))
         factorgraph.bump_structure_version()
         self.update()
+
+    def _start_equation(self, problem, before: str, key: str) -> None:
+        """Set the parameters of the newly selected equation to its catalogue start values.
+
+        Entries share parameters by name, and BFF starts a shared name at the value of the first
+        entry that has it: an antibunching time given as 4 ns started at 0.1 ms. Values that both
+        the old and the new entry hold (a calibrated focus size, a measured rate) stay as entered,
+        as do linked parameters and what the data prescribe.
+        """
+        entry = self._catalogue.get(key) or {}
+        left = self._catalogue.get(before) or {}
+        meta = getattr(self.fit.data, "meta_data", None) or {}
+        keep = set(entry.get("fixed") or ()) & set(left.get("fixed") or ())
+        keep |= set(meta.get("parameter_defaults") or {})
+        keep |= {
+            parameter.canonical_id
+            for group in self._groups.values()
+            for parameter in group.parameters_all
+            if isinstance(parameter, DescriptionParameter) and parameter.link is not None
+        }
+        ids = set(problem.get_structure_parameter_ids(key))
+        for name, value in (entry.get("initial") or {}).items():
+            if name in ids and name not in keep:
+                port = problem.get_parameter(name)
+                held = port.fixed
+                port.fixed = False
+                port.value = float(value)
+                port.fixed = held
 
     def structure_parameter_ids(self) -> list[str]:
         problem = self.problem
@@ -2083,6 +2114,10 @@ class DescriptionModel(ModelCurve):
             }
             ids = list(problem.get_parameter_ids())
             state["structure"] = str(problem.get_active_structure())
+            if self._catalogue:
+                # The equation itself: a typed one exists nowhere else, and a shipped one may
+                # read differently in the next version.
+                state["equation"] = self.func
             state["values"] = {
                 i: float(np.atleast_1d(problem.get_parameter(i).value)[0]) for i in ids
             }
@@ -2099,6 +2134,10 @@ class DescriptionModel(ModelCurve):
         if any(not isinstance(name, str) for name in names):
             raise ValueError("invalid model input labels")
         self._source_names = list(names)
+        equation, key = state.get("equation"), state.get("structure")
+        if self._catalogue and key and isinstance(equation, str) and equation.strip():
+            if (self._catalogue.get(key) or {}).get("equation") != equation:
+                self.set_equation(equation, str(key))
         for name, value in state.get("scalars", {}).items():
             self.set_scalar(name, value)
         source_uids = state.get("source_value_port_uids")

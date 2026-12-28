@@ -37,14 +37,15 @@ $G(0)$ carries the inverse of the average number of particles in the focal volum
    Call `simulate_tttr_and_correlate(diffusion_coefficients=[50.0], lifetimes=[3.5], n_photons=50000)`.
    This uses `tttrlib.SimEngine` to generate 3D brownian diffusion of molecules through a Gaussian focus
    and `tttrlib.Correlator` to compute the multi-tau autocorrelation curve $G(\tau)$.
-   The dataset is saved and registered into ChiSurf automatically.
+   Diffusion coefficients are in $\mu\text{m}^2/\text{s}$, as in the FCS models.
+   The dataset is saved with its lag time in ms and registered into ChiSurf automatically.
 2. **Create the FCS fit**:
    Call `create_fit(model_name="fcs")`. The model `FCS (general: diffusion + bunching/anticorr)`
    will be created on the dataset, and its fit range is initialized automatically.
 3. **Calibrate observation volume parameters**:
    Call `get_fit()` to inspect the parameters.
    - `w_r` (lateral waist, in nm) is fixed to the calibrated focus size (default 250 nm).
-   - `w_z` (axial dimension, in nm) and `D` (diffusion coefficient, in $\mu\text{m}^2/\text{ms}$) are free.
+   - `w_z` (axial dimension, in nm) and `D` (diffusion coefficient, in $\mu\text{m}^2/\text{s}$) are free.
 4. **Run the fit**:
    Call `run_fit()` to optimize the parameters using Levenberg-Marquardt or simplex algorithms.
 5. **Inspect fit quality**:

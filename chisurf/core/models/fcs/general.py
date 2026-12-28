@@ -22,10 +22,11 @@ scanning FCS, FRET-FCCS, afterpulsing/bleaching correction terms).
 
 Normalization: ``G(0) = b + 1/N`` at zero two-focus separation, for both
 diffusion modes — matching :mod:`.mdf`; ``b`` defaults to 1 (the typical
-normalized-ACF baseline), not 0. This differs from the legacy parse
-catalogue's ``1/(N*sqrt(8))`` convention (a PAM-specific artifact of how those
-older models define ``N``); porting a catalogue ``N`` here requires dividing
-it by ``sqrt(8)``.
+normalized-ACF baseline), not 0. ``N`` is the mean number of bright molecules
+in the effective volume ``pi^(3/2) w_r^2 w_z``. The catalogue entries ported
+from PAM use ``1/(sqrt(8) N)``: their ``N`` counts the molecules, dark ones
+included, in the confocal volume ``(pi/2)^(3/2) w_r^2 w_z``. The ``N`` of this
+model is that ``N`` times ``sqrt(8)`` and the fraction not in a dark state.
 
 This model is purely operational (analytical diffusion + relaxation terms).
 The photokinetic *saturation* path — arbitrary N-state rate schemes and the

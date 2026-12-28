@@ -301,8 +301,15 @@ def _donor_reference_mode(model=None) -> plot_transforms.PlotReferenceMode:
 
 
 def _model_value(model, name: str, default: float) -> float:
-    """A model parameter's current value, or *default* when it has none."""
+    """A model parameter's current value, or *default* when it has none.
+
+    A catalogue model holds the parameters of all its entries; one the selected equation does not
+    read has no value here.
+    """
+    read = getattr(model, "structure_parameter_ids", None)
     try:
+        if callable(read) and name not in set(read()):
+            return default
         value = float(model.parameters_all_dict[name].value)
     except Exception:
         return default
@@ -322,37 +329,66 @@ def fcs_diffusion(
     """``(G - b) / Gdiff``: the curve with the baseline off, over the diffusion term alone."""
     from chisurf.core.fluorescence.fcs import fcs_diffusion_reference, normalize_fcs_curve
 
-    params = {
-        name: _fcs_value(context, name, default)
-        for name, default in (("N", 1.0), ("td", float("nan")), ("s", float("nan")))
-    }
+    amplitude, baseline = _fcs_convention(context.model)
+    td, s = _fcs_diffusion_time(context)
+    params: dict = {"N": _fcs_value(context, "N", 1.0) / amplitude, "td": td, "s": s}
     reference = fcs_diffusion_reference(context.x, params)
     if reference is None:
-        raise ValueError("FCS diffusion reference is unavailable")
+        raise ValueError("FCS diffusion reference is unavailable: not one plain diffusion time")
+    b = float(context.parameters.get("b", _model_value(context.model, baseline, 1.0)))
     return plot_transforms.PlotReferenceResult(
         x=context.x,
-        y=normalize_fcs_curve(context.y, reference, _fcs_value(context, "b", 1.0)),
+        y=normalize_fcs_curve(context.y, reference, b),
         y_label="(G - b) / Gdiff",
     )
+
+
+def _fcs_diffusion_time(
+    context: plot_transforms.PlotReferenceContext,
+) -> tuple[float, float | None]:
+    """``(td in ms, axis ratio or None for a membrane)`` of the model's one diffusing species."""
+    nan = float("nan")
+    value = {
+        name: _fcs_value(context, name, nan)
+        for name in ("td", "s", "tau_D", "p", "D", "w_r", "w_z", "alpha", "a")
+    }
+    have = {name for name, number in value.items() if np.isfinite(number)}
+    if have & {"alpha", "a"}:
+        return nan, None
+    if "td" in have:
+        return value["td"], value["s"] if "s" in have else None
+    if {"tau_D", "p"} <= have:
+        return value["tau_D"] * 1.0e-3, value["p"]
+    if {"D", "w_r", "w_z"} <= have:
+        return value["w_r"] ** 2 / (4.0 * value["D"]) * 1.0e3, value["w_z"] / value["w_r"]
+    return nan, None
 
 
 def fcs_molecules(
     context: plot_transforms.PlotReferenceContext,
 ) -> plot_transforms.PlotReferenceResult:
-    """``N * (G - b)``: the amplitude per molecule."""
-    n = _fcs_value(context, "N", 1.0)
-    b = _fcs_value(context, "b", 1.0)
+    """``N * (G - b)``: the amplitude per molecule, 1 at short lags without dark states."""
+    amplitude, baseline = _fcs_convention(context.model)
+    n = _fcs_value(context, "N", 1.0) / amplitude
+    b = float(context.parameters.get("b", _model_value(context.model, baseline, 1.0)))
     return plot_transforms.PlotReferenceResult(
         x=context.x, y=n * (np.asarray(context.y, dtype=float) - b), y_label="N * (G - b)"
     )
+
+
+def _fcs_convention(model) -> tuple[float, str]:
+    """``(amplitude, baseline)``: G - baseline is amplitude/N at lag zero in the model's equation."""
+    entry = (getattr(model, "catalogue", None) or {}).get(getattr(model, "model_name", "")) or {}
+    return float(entry.get("amplitude", 1.0)), str(entry.get("baseline", "b"))
 
 
 _FCS_OFFSET = "Correlation offset subtracted from G; starts at the model's value."
 
 
 def _fcs_parameter(model, key: str, **kw) -> plot_transforms.PlotReferenceParameter:
+    name = _fcs_convention(model)[1] if key == "b" else key
     return plot_transforms.PlotReferenceParameter(
-        key=key, label=key, kind="float", default=_model_value(model, key, 1.0), **kw
+        key=key, label=key, kind="float", default=_model_value(model, name, 1.0), **kw
     )
 
 
