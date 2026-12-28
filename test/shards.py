@@ -217,6 +217,9 @@ def run(argv: list[str], folder: pathlib.Path = pathlib.Path("junit")) -> int:
     if args.cov:  # one data file, added to by every group
         pytest_args += [f"--cov={args.cov}", "--cov-append", "--cov-report="]
         subprocess.run([sys.executable, "-m", "coverage", "erase"], check=False)
+        # The first measurement file a computer writes parses the mmCIF dictionaries: 3 s, but
+        # five times that and more under the coverage tracer, inside whichever test comes first.
+        subprocess.run([sys.executable, "-m", "chisurf.core.support.vocabulary"], check=False)
     lines = []
     for i, (part, report) in enumerate(zip(parts, reports), start=1):
         log = folder / f"{i}-resources.csv"
