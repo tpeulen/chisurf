@@ -74,6 +74,10 @@ class IdlePool:
 
     def submit(self, fn: Callable, /, *args: Any, **kwargs: Any) -> concurrent.futures.Future:
         """Run ``fn(*args, **kwargs)`` in a worker, starting the processes when they are down."""
+        from chisurf.core.runtime import foreground
+
+        if foreground.installed():  # the web page: no processes to start, none to stop
+            return foreground.submit(fn, *args, **kwargs)
         with self._lock:
             if self._pool is None:
                 import multiprocessing as mp

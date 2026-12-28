@@ -46,34 +46,40 @@ def microtime_shift_replay_executor(spec: ComputeSpec, db: Any) -> str:
         getattr(db, "session_context", None),
     )
 
-    work_dir = tempfile.mkdtemp(prefix="mmfdb_replay_shift_")
-    paths = [db.materialize_artifact_file(aid, into=work_dir) for aid in spec.source_artifact_ids]
-    out_dir = os.path.join(work_dir, "out")
-    os.makedirs(out_dir, exist_ok=True)
-    transform_params = dict(spec.parameters)
-    transform_params["output_dir"] = out_dir
+    # The outputs are copied into the database when they are registered. A reader may still hold a file
+    # on Windows; the replay does not fail for a folder that cannot be removed.
+    with tempfile.TemporaryDirectory(
+        prefix="mmfdb_replay_shift_", ignore_cleanup_errors=True
+    ) as work_dir:
+        paths = [
+            db.materialize_artifact_file(aid, into=work_dir) for aid in spec.source_artifact_ids
+        ]
+        out_dir = os.path.join(work_dir, "out")
+        os.makedirs(out_dir, exist_ok=True)
+        transform_params = dict(spec.parameters)
+        transform_params["output_dir"] = out_dir
 
-    result = MICROTIME_SHIFTER.transform(TransformInputs(files=tuple(paths)), transform_params)
-    shifted = result.outputs.get("shifted", {})
+        result = MICROTIME_SHIFTER.transform(TransformInputs(files=tuple(paths)), transform_params)
+        shifted = result.outputs.get("shifted", {})
 
-    new_ids: list[str] = []
-    for source_id, in_path in zip(spec.source_artifact_ids, paths):
-        out_path = shifted.get(in_path)
-        if not out_path:
-            continue
-        new_id = register_result(
-            kind="processed_data",
-            data=out_path,
-            parent_artifact_id=source_id,
-            operation_type=spec.operation_type,
-            parameters=spec.parameters,
-            metadata={"plugin": "microtime_shifter", "replay": True},
-            data_format=Path(out_path).suffix.lstrip(".") or "tttr",
-            db=db,
-            session=session,
-        )
-        if new_id:
-            new_ids.append(new_id)
+        new_ids: list[str] = []
+        for source_id, in_path in zip(spec.source_artifact_ids, paths):
+            out_path = shifted.get(in_path)
+            if not out_path:
+                continue
+            new_id = register_result(
+                kind="processed_data",
+                data=out_path,
+                parent_artifact_id=source_id,
+                operation_type=spec.operation_type,
+                parameters=spec.parameters,
+                metadata={"plugin": "microtime_shifter", "replay": True},
+                data_format=Path(out_path).suffix.lstrip(".") or "tttr",
+                db=db,
+                session=session,
+            )
+            if new_id:
+                new_ids.append(new_id)
 
     if not new_ids:
         raise RuntimeError("microtime_shift replay produced no output artifact")

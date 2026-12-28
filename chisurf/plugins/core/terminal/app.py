@@ -49,7 +49,9 @@ def _default_session_factory():
 
 
 def _no_shell() -> str:
-    """What stands in place of a shell pane on Windows."""
+    """What stands in place of a shell pane on Windows and in the browser version."""
+    if sys.platform == "emscripten":
+        return tr("The browser version has no system shell. Press Python for a Python console.")
     return tr("Shell panes work on macOS and Linux only. Press Python for a Python console.")
 
 
@@ -248,10 +250,12 @@ class TerminalApp(ImApp):
         im.set_item_tooltip(tr("Open a new pane") + " (Ctrl+T)")
         im.same_line()
         if self.default_kind == "python":
+            im.begin_disabled(not self.available)
             if im.small_button(tr("Terminal") + "##term_shell"):
                 self.new_pane("shell")
+            im.end_disabled()
             self.item_rects["shell"] = im.get_item_rect()
-            im.set_item_tooltip(tr("Open a terminal CLI pane"))
+            im.set_item_tooltip(tr("Open a terminal CLI pane") if self.available else _no_shell())
             im.same_line()
             if im.small_button(tr("Python") + "##term_python"):
                 self.new_pane("python")

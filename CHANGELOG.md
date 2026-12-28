@@ -555,6 +555,10 @@ Corrected calculations. A result computed before differs by the amount given.
   lifetimes, `a2` and `t2` stood in the table with their start values.
 - **Plugins you install yourself** with the Plugin Manager are in the menus after the next start and open.
   The window listed only the plugins shipped with ChiSurf. Plugin Check tests them too.
+- **Repeating a stored burst search or micro-time shift** from the database left a copy of the photon file in
+  the temporary folder each time (`mmfdb_replay_…`). The copies are removed now; old ones can be deleted.
+- **Data Selection:** the tooltip of a row names every number with its unit, also those whose column does not
+  fit into the table.
 - **Spectra Downloader** opens where the program folder is read-only. Its database `spectra.db` lies in the
   settings folder now, not in the program folder.
 - **H2MM:** a settings file carries the detector definition that its donor and acceptor name.

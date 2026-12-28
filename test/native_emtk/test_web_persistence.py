@@ -120,6 +120,90 @@ def test_store_roundtrips_and_a_fresh_store_reads_a_previous_page():
     assert storage.data == {}
 
 
+def test_a_first_visit_is_not_a_corrupt_payload(caplog):
+    """Pyodide hands JavaScript's ``null`` over as ``jsnull``, an object and not ``None``: the page
+    then said on every first visit that it drops corrupt settings."""
+
+    class JsNull:
+        def __bool__(self):
+            return False
+
+    class FirstVisit(FakeLocalStorage):
+        def getItem(self, key):
+            return self.data.get(str(key), JsNull())
+
+    from chisurf.web import WebSettingsStore
+
+    store = WebSettingsStore(FirstVisit())
+    with caplog.at_level(logging.WARNING, logger="chisurf.web"):
+        assert store.get() is None
+    assert not caplog.records
+    assert store.set(payload={"version": 1}) and store.get() == {"version": 1}
+
+
+def test_the_settings_files_survive_a_reload(tmp_path, monkeypatch):
+    """Theme, fonts and detector setups are files of the settings folder; the page lost them."""
+    from chisurf import web
+
+    first, second = tmp_path / "first", tmp_path / "second"
+    monkeypatch.setenv("CHISURF_SETTINGS_DIR", str(first))
+    shipped = Path(web.__file__).parents[1] / "core" / "settings" / "settings_colors.yaml"
+    files = {
+        "settings_chisurf.yaml": "gui:\n  fontsize: 15\n",
+        "setups/tttr.json": '{"mine": 1}',
+        "settings_colors.yaml": shipped.read_text(encoding="utf-8"),  # as shipped: not kept
+        "ai_api_settings.json": '{"api_key": "secret"}',
+        "logs/session.json": "{}",
+    }
+    for name, text in files.items():
+        (first / name).parent.mkdir(parents=True, exist_ok=True)
+        (first / name).write_text(text, encoding="utf-8")
+    store = web.WebSettingsStore(FakeLocalStorage())
+    kept = web.capture_settings_files()
+    assert sorted(kept) == ["settings_chisurf.yaml", "setups/tttr.json"]
+    store.set(web.FILES_KEY, {**kept, "../outside.json": "{}"})
+
+    monkeypatch.setenv("CHISURF_SETTINGS_DIR", str(second))
+    assert web.restore_settings_files(store) == 2
+    assert (second / "settings_chisurf.yaml").read_text(encoding="utf-8").endswith("15\n")
+    assert (second / "setups" / "tttr.json").is_file() and not (tmp_path / "outside.json").exists()
+
+
+def test_the_page_starts_in_the_stored_theme_and_font_size(tmp_path, monkeypatch):
+    """The settings came back after a reload, but nothing applied them: dark and 8 pt again."""
+    from emtk import fonts as emtk_fonts
+    from emtk import theme
+
+    from chisurf import web
+    from chisurf.core.settings import cs_settings
+
+    fonts = {"ui": {"size": 11.0}}
+    monkeypatch.setitem(cs_settings, "gui", {"theme": "light", "style_sheet": "", "fonts": fonts})
+    before = theme.current_theme()
+    try:
+        web.apply_look()
+        assert theme.is_light()
+        assert emtk_fonts.config().ui.size == 11.0
+    finally:
+        theme.apply_theme(before)
+        emtk_fonts.reset()
+
+
+def test_the_page_puts_photon_files_into_the_project_unless_told_otherwise(tmp_path, monkeypatch):
+    from chisurf import web
+    from chisurf.core.settings import cs_settings
+
+    monkeypatch.setenv("CHISURF_SETTINGS_DIR", str(tmp_path))
+    monkeypatch.setitem(cs_settings, "data_loading", {"project_photons": "link"})
+    web.embed_photon_files()
+    assert cs_settings["data_loading"]["project_photons"] == "embed"
+    chosen = "data_loading:\n  project_photons: link\n"
+    (tmp_path / "settings_chisurf.yaml").write_text(chosen, encoding="utf-8")
+    cs_settings["data_loading"]["project_photons"] = "link"
+    web.embed_photon_files()
+    assert cs_settings["data_loading"]["project_photons"] == "link"
+
+
 def test_store_drops_a_corrupt_payload_and_boots_fresh():
     from chisurf.web import SETTINGS_KEY, WebSettingsStore
 
@@ -394,3 +478,17 @@ def test_page_factory_restores_a_stored_payload_and_writes_back():
     assert out["written_version"] == 1
     assert out["written_open"] == []
     assert out["written_docks"] == ["shell", "workspace"]
+
+
+def test_detector_setups_are_kept_without_their_histograms(monkeypatch, tmp_path):
+    """With them one setup is larger than what is kept, and it was gone in the next session."""
+    from chisurf import web
+    from chisurf.core import user_folder
+
+    monkeypatch.setattr(user_folder, "user_folder", lambda: tmp_path)
+    counts = {"file_path": "a.ptu", "channels": {str(ch): [0.0] * 4096 for ch in range(40)}}
+    setup = {"detectors": {"G|G": {"chs": [0, 8]}}}
+    stored = {"setups": {"mine": {**setup, "_microtime_per_channel_decay": counts}}}
+    (tmp_path / "detector_setups.json").write_text(json.dumps(stored), encoding="utf-8")
+    kept = web.capture_settings_files()
+    assert json.loads(kept["detector_setups.json"]) == {"setups": {"mine": setup}}

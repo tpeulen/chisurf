@@ -452,9 +452,14 @@ _SHARED: dict = {}
 def publish_calibration(calibration: Calibration):
     """Put *calibration* into one shared-memory block for the pool's workers; returns the handle
     the tasks carry (``(key, block name, size)``) and the block (the caller closes and unlinks it
-    when the batch is done)."""
+    when the batch is done). Where there is no shared memory (a web page: no processes either) the
+    handle is the calibration itself and the block ``None``."""
     import pickle
-    from multiprocessing import shared_memory
+
+    try:
+        from multiprocessing import shared_memory
+    except ImportError:
+        return calibration, None
 
     blob = pickle.dumps(calibration, protocol=pickle.HIGHEST_PROTOCOL)
     block = shared_memory.SharedMemory(create=True, size=max(1, len(blob)))
@@ -1277,8 +1282,9 @@ class SampleQueue:
         try:
             self._schedule(recipe, targets, limit, memory, pool, budget, handle)
         finally:
-            block.close()
-            block.unlink()
+            if block is not None:
+                block.close()
+                block.unlink()
 
     def _schedule(self, recipe, targets, limit, memory, pool, budget, handle) -> None:
         """Admit the samples into flight (cores, memory) until every one is done or Stop."""

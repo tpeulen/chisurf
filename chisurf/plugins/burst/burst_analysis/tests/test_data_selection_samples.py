@@ -262,6 +262,16 @@ def test_the_role_table_shows_the_setup_quality_in_both_modes_and_g_is_applied(d
     assert ref["g"] == pytest.approx(demo.TRUTH["g_factor"], rel=0.02)
     assert "G may still be 2 to 3 % too large" in ref["tip"]
     assert ref["veff"] > 0 and ref["taud"] > 0 and ref["w0"] > 0 and ref["s"] > 0 and ref["cpm"] > 0
+    lines = ref["tip"].splitlines()[1:]  # every number with the name and unit of its column
+    assert [line.partition(":")[0] for line in lines] == [
+        "G",
+        "V_eff (fL)",
+        "τ_D (µs)",
+        "w0 (µm)",
+        "z0/w0",
+        "Brightness (kHz)",
+    ]
+    assert lines[1] == f"V_eff (fL): {ref['veff']:.2f}"
     assert ref["info"] == "measured"
     assert rows["row:buffer"]["bg"] == pytest.approx(sum(demo.TRUTH["background_khz"]), rel=0.03)
     fwhm = 2.3548 * demo.TRUTH["prompt_sigma_ns"] * 1e3

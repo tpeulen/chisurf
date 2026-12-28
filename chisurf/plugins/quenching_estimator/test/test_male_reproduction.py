@@ -236,7 +236,8 @@ def prototype_fit_overrides(golden):
 @pytest.mark.slow
 def test_the_stored_optimum_on_its_own_tables(golden):
     data = st.load_analysis_data(library=_prototype_library(golden))
-    a = st.Analysis(data, profile=False, fit_overrides=prototype_fit_overrides(golden))
+    overrides = prototype_fit_overrides(golden)
+    a = st.Analysis(data, profile=False, fit_overrides=overrides, workers=WORKERS)
     slopes = {(r["dye"], r["amino_acid"]): r["K_graph"] for r in golden["printed"]["k_graph"]}
     for name in ("joint", "heavy_water"):
         values = {}

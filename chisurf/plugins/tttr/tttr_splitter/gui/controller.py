@@ -11,6 +11,7 @@ from pathlib import Path
 from emtk import im
 from emtk.file_dialog import FileDialog
 
+from chisurf.core.plugin.handoff import HandoffRefused
 from chisurf.core.support.i18n import tr
 from chisurf.core.support.messages import plain_message, short_address
 from chisurf.emtk.idle import RestsWhenIdle
@@ -277,7 +278,7 @@ def receive_split(app, payload: dict) -> None:
     if not container_of(address).is_file():
         raise FileNotFoundError(f"{address} does not exist")
     if app.tool.job.running:
-        raise RuntimeError(tr("the tool is busy; try again when it has finished"))
+        raise HandoffRefused(tr("the tool is busy; try again when it has finished"))
     app.tool.load_input(address, source=str((payload.get("datasets") or [""])[0]))
 
 

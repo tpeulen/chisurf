@@ -105,6 +105,19 @@ def test_replay_with_override_applies_new_parameter(chain):
     assert db.get_artifact_ancestors(new_id) == [ids["raw"]]
 
 
+def test_a_replay_leaves_no_folder_and_its_result_is_in_the_database(chain, tmp_path, monkeypatch):
+    """Every replay left a copy of the photon file in the temporary folder."""
+    import tempfile
+
+    db, ids = chain
+    temporary, out = tmp_path / "temporary", tmp_path / "out"
+    temporary.mkdir(), out.mkdir()
+    monkeypatch.setattr(tempfile, "tempdir", str(temporary))
+    new_id = recompute(db, ids["shifted"])
+    assert not list(temporary.glob("mmfdb_replay_*"))
+    assert os.path.getsize(db.materialize_artifact_file(new_id, into=str(out))) > 0
+
+
 def test_executor_is_registered_for_operation_type(chain):
     from mmfdb.provenance.compute_spec import get_replay_executor
 

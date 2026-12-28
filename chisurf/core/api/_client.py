@@ -147,12 +147,21 @@ class ChisurfClient:
             ZmqClient,  # noqa: PLC0415 - pyzmq is optional (the page runs in-process)
         )
 
-        self._client = ZmqClient(
+        self._client: Any = ZmqClient(
             cmd_port=cmd_port,
             pub_port=pub_port,
             host=host,
             timeout_ms=timeout_ms,
         )
+
+    @classmethod
+    def in_process(cls, handler: Callable[[str, dict[str, Any]], Any]) -> ChisurfClient:
+        """A client whose calls *handler* (a server's dispatch) serves in this process, no socket."""
+        from chisurf.server.transport.in_process import InProcessTransport
+
+        client = cls.__new__(cls)
+        client._client = InProcessTransport(handler)
+        return client
 
     def connect(self) -> None:
         self._client.connect()

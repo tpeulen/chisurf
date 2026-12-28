@@ -31,6 +31,7 @@ _log = logging.getLogger(__name__)
 __all__ = [
     "HandoffError",
     "HandoffHost",
+    "HandoffRefused",
     "accepted",
     "available",
     "check_payload",
@@ -38,6 +39,7 @@ __all__ = [
     "hand_off",
     "host",
     "install_host",
+    "log_failure",
     "specs_of",
     "uninstall_host",
 ]
@@ -45,6 +47,22 @@ __all__ = [
 
 class HandoffError(LookupError):
     """A hand-off that cannot be made: no host, or the target does not take that payload."""
+
+
+class HandoffRefused(ValueError):
+    """The target does not take the payload now, for a reason its user can act on: it is busy, or
+    nothing was chosen. The text is the sentence the window shows."""
+
+
+def log_failure(log: logging.Logger, exc: Exception, kind: str, plugin_id: str) -> None:
+    """Log that *plugin_id* did not take a *kind* payload; the window says it, too.
+
+    A refusal (:class:`HandoffRefused`) is one line, anything else an error with its traceback.
+    """
+    if isinstance(exc, HandoffRefused):
+        log.info("%s did not take %s: %s", plugin_id, kind, exc)
+    else:
+        log.error("handing %s to %s failed", kind, plugin_id, exc_info=exc)
 
 
 class HandoffHost(Protocol):

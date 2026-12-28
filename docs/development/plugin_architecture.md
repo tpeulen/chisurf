@@ -489,7 +489,10 @@ the target **declares** in its manifest:
 `receive(app, payload)` gets the target's own app. A kind the target does not
 declare, or a payload without a `required` key, is refused (`HandoffError`)
 before anything opens; a hook that raises is said in the shell's status line. A
-tool that is already open keeps its dock and gets the payload at once. Without
+hook that cannot take the payload now (the tool is busy) raises
+`chisurf.core.plugin.handoff.HandoffRefused` with the sentence for the user: the
+log gets one line then, and a traceback for every other exception. A tool that
+is already open keeps its dock and gets the payload at once. Without
 the shell there is no host and `available()` is `False`. Declared today:
 Intensity Trace `tttr_trace`, TTTR Time Window `tttr_files`, ndX `open_path`
 and `table`; used by the Trace Browser (HMM/TW/NDX), H2MM (dwells → ndX), Burst

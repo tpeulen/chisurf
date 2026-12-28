@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import pathlib
+import sys
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -215,7 +216,9 @@ class PSFApp(TourTarget, ImApp):
             return
         if not self.volume_view.sync(self.model) or not self.volume_view.draw():
             im.text_wrapped(
-                tr("The 3-D view needs a WebGPU adapter: {error}").format(
+                self.volume_view.error
+                if sys.platform == "emscripten"
+                else tr("The 3-D view needs a WebGPU adapter: {error}").format(
                     error=self.volume_view.error
                 )
             )

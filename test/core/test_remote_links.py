@@ -210,3 +210,26 @@ def test_the_web_page_mounts_a_persistent_link_cache():
     assert web.persist_link_cache(fs=fs) and calls[-1] == ("sync", False)
     assert not web.mount_link_cache("/cache")  # not on a page: nothing to mount
     assert "links.py" in web.MMFDB_KEEP
+
+
+def test_the_link_cache_gives_the_browser_a_callback_that_lives_until_it_is_called(monkeypatch):
+    """IndexedDB answers after ``syncfs`` returned, when Pyodide has destroyed the proxy of a plain
+    function: the page then raised "This borrowed proxy was automatically destroyed"."""
+    import sys
+
+    from chisurf import web
+
+    kept = []
+
+    def create_once_callable(function):
+        kept.append(function)
+        return ("kept", function)
+
+    ffi = SimpleNamespace(create_once_callable=create_once_callable)
+    monkeypatch.setitem(sys.modules, "pyodide", SimpleNamespace(ffi=ffi))
+    monkeypatch.setitem(sys.modules, "pyodide.ffi", ffi)
+    given = []
+    fs = SimpleNamespace(syncfs=lambda populate, callback: given.append((populate, callback)))
+    assert web.persist_link_cache(fs=fs)
+    assert given == [(False, ("kept", kept[0]))]
+    kept[0](None)  # what IndexedDB calls when it is done

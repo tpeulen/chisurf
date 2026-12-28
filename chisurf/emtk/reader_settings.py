@@ -17,7 +17,7 @@ from emtk.view_form import SECTION_KEYS, FormState, draw_form
 
 from chisurf.core.dataspec import _SECTION_TYPES, ModelView, Section
 from chisurf.core.support.i18n import tr
-from chisurf.emtk.dataset_picker import DatasetPicker
+from chisurf.emtk.dataset_picker import DatasetPicker, no_database
 from chisurf.plugins.emtk_layout import action_item
 
 
@@ -92,6 +92,7 @@ class _DataSource:
                 {
                     "label": tr("Database"),
                     "action": "database",
+                    "tooltip_source": "mmfdb_tooltip",
                     "description": tr("Choose a dataset from the database."),
                 }
             )
@@ -129,7 +130,13 @@ class _DataSource:
 
     def enabled(self, name: str) -> bool:
         """Read-only source declarations disable all ways of changing the input."""
+        if name == "database" and self.mmfdb_tooltip():
+            return False
         return name == "path" or not self.options.get("read_only", False)
+
+    def mmfdb_tooltip(self) -> str:
+        """Spec hook: why *Database* is greyed, "" where it can be used."""
+        return no_database()
 
     def browse(self) -> None:
         """Open the existing native file/folder dialog for this declared input."""

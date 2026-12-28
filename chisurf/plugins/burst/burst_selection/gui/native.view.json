@@ -147,12 +147,14 @@
         {
           "type": "toggle",
           "attr": "mmfdb_output",
+          "tooltip_source": "mmfdb_tooltip",
           "label": "MMFDB",
           "description": "Also register the raw files and the burst selection in the MMFDB, linked to a sample."
         },
         {
           "type": "choice",
           "attr": "sample_id",
+          "tooltip_source": "mmfdb_tooltip",
           "label": "Sample",
           "options_source": "sample_options",
           "description": "The MMFDB sample the raw files belong to. From the raw files: use the sample they are already registered with."

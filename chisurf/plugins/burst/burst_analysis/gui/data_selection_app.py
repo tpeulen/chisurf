@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import base64
 import datetime
+import functools
 import json
 import logging
 import threading
@@ -31,6 +32,7 @@ from emtk.i18n import tr
 from emtk.view_form import FormState, draw_form, draw_sections
 from emtk.widgets.view_spec import load_view_spec
 
+from chisurf.emtk.dataset_picker import no_database
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
 from chisurf.emtk.plot_ink import ink
 from chisurf.plugins.burst.workspace_io import NamedWorkspaceInput
@@ -322,6 +324,8 @@ class BurstDataSelectionModel:
 
     def import_path(self, path: Path) -> dict[str, Any]:
         """Register *path* in MMFDB now (again, if it was before); the record is kept in :attr:`imports`."""
+        if self._client is None and no_database():
+            return {}  # the browser version: the file is used as it is, and nothing is said about it
         try:
             client = self.client()
         except Exception as exc:  # noqa: BLE001 - no database: the record says so
@@ -449,6 +453,8 @@ class BurstDataSelectionModel:
     def _changed(self, notify: bool = True) -> None:
         if not self._paths:
             self.status_text = "No TTTR files selected."
+        elif self._client is None and no_database():
+            self.status_text = f"{len(self._paths)} TTTR file(s) selected."
         elif any("skipped" in (self.imports.get(str(p)) or {}) for p in self._paths):
             self.status_text = f"{len(self._paths)} TTTR file(s) selected; not signed in to MMFDB, so they are not registered."
         else:
@@ -534,6 +540,23 @@ ROW_PURPOSE = {
 
 #: The number cells of a role table row that holds none.
 _NO_NUMBERS = {k: None for k in ("g", "veff", "taud", "w0", "s", "cpm", "bg", "fwhm")}
+
+
+@functools.cache
+def _number_columns() -> dict[str, tuple[str, str]]:
+    """``{cell: (title, format)}`` of the number cells, as ``data_selection.view.json`` declares their columns."""
+    found: dict[str, tuple[str, str]] = {}
+
+    def walk(node: Any) -> None:
+        if isinstance(node, dict) and node.get("key") in _NO_NUMBERS and "format" in node:
+            found[node["key"]] = (node["title"], node["format"])
+        for child in node.values() if isinstance(node, dict) else node:
+            if isinstance(child, (dict, list)):
+                walk(child)
+
+    walk(json.loads((HERE / "data_selection.view.json").read_text(encoding="utf-8")))
+    return found
+
 
 #: The colour of the step's warning line (missing calibration files).
 WARNING_COLOUR = (240, 190, 80, 255)
@@ -1060,13 +1083,14 @@ class BurstDataSelectionApp(TourTarget, ImApp):
                     s=float(volume["s"]),
                     cpm=float(volume.get("brightness_khz", float("nan"))),
                 )
+        # Columns that do not fit into the table are left out: every number is here, too.
         numbers = [
-            f"{k} {cells[k]:.3g}"
-            for k in ("g", "veff", "taud", "w0", "s", "cpm", "bg", "fwhm")
+            f"{tr(title)}: {fmt % cells[k]}"
+            for k, (title, fmt) in _number_columns().items()
             if isinstance(cells.get(k), float) and cells[k] == cells[k]
         ]
         if numbers:
-            cells["tip"] += " (" + ", ".join(numbers) + ")"
+            cells["tip"] += "\n" + "\n".join(numbers)
         if busy:
             cells["info"] = tr("computing …")
         elif (
@@ -1669,11 +1693,15 @@ class BurstDataSelectionApp(TourTarget, ImApp):
             if entry.get("raw_data_error"):
                 im.text_wrapped(f"Registration failed: {entry['raw_data_error']}")
         label = "Import again" if _registered(entry) else "Import now"
+        reason = no_database()
+        im.begin_disabled(bool(reason))
         if im.button(label + "##data_import"):
             self.track("import")
             self.source.import_path(path)
+        im.end_disabled()
         im.set_item_tooltip(
-            tr("Store this file in the MMFDB object store and register it as raw TTTR data.")
+            reason
+            or tr("Store this file in the MMFDB object store and register it as raw TTTR data.")
         )
         self.remember("import")
 
@@ -1685,7 +1713,8 @@ class BurstDataSelectionApp(TourTarget, ImApp):
         registered = sum(1 for p in paths if _registered(imports.get(str(p))))
         im.bullet_text(f"Files: {len(paths)} ({len(measured)} to search)")
         im.bullet_text(f"On disk: {_format_size(_total_size(paths))}")
-        im.bullet_text(f"In MMFDB: {registered} of {len(paths)}")
+        if not no_database():
+            im.bullet_text(f"In MMFDB: {registered} of {len(paths)}")
         im.separator()
         im.begin_disabled(not measured or not callable(self.on_proceed))
         if im.button(self.PROCEED_LABEL) and self.on_proceed is not None:
