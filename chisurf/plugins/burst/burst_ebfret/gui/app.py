@@ -609,6 +609,9 @@ class App:
         *File > Exit*.
     """
 
+    #: The fits are watched as they converge, and Stop stands beside Run: no overlay over them.
+    busy_overlay = False
+
     def __init__(self, gui: EbfretGui, on_exit: Callable[[], None] | None = None) -> None:
         self.gui = gui
         self.window_size = window_size(gui.spec, (1100, 720))
@@ -689,6 +692,15 @@ class App:
     def item_rects(self) -> dict[str, tuple]:
         """Return the real control rectangles shared with the guide."""
         return self.gui.item_rects
+
+    @property
+    def running(self) -> bool:
+        """Whether the analysis is running."""
+        return self.gui.running
+
+    def animating(self) -> bool:
+        """Ask the window for frames while the analysis runs: each shows the state it has reached."""
+        return self.running
 
     def load_example(self) -> None:
         """Load the known donor/acceptor input without starting an analysis."""
