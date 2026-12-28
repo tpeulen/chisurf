@@ -493,8 +493,11 @@ class AgentSession:
         self._focus.update(focus_for(question, skill_tools))
 
     def cancel(self) -> None:
-        """Ask the running loop to stop after the current tool call."""
+        """Ask the running loop to stop after the current tool call; running code is stopped."""
         self._cancelled = True
+        stop = self.context.stop_code
+        if stop is not None:
+            stop("cancelled by the user")
 
     @property
     def running(self) -> bool:
