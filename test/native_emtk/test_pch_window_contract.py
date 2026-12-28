@@ -68,8 +68,8 @@ def test_default_retains_plots_settings_and_primary_action_addresses(tmp_path, m
         drv = Driver(app, size=(1100, 720))
         drv.draw()
         assert all(app.docks.window(key) is not None for key in ("plots", "settings"))
-        assert {"load_example", "compute", "fit", "save"} <= app.form.rects.keys()
-        assert {"trace_plot", "region", "help", "guide"} <= app.item_rects.keys()
+        assert {"compute", "fit", "save"} <= app.form.rects.keys()
+        assert {"trace_plot", "region", "help", "guide", "load_example"} <= app.item_rects.keys()
         assert "filename" in app.form.rects
     finally:
         app.close()

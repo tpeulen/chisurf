@@ -336,8 +336,7 @@ def fitted():
     driver = _driver(shell)
     shell.docks.focus(READ_KEY)
     driver.frame(2)
-    driver.click("read.use_demo")
-    driver.click("read.load")
+    driver.click("read.use_demo")  # one press: the example is read
     _wait(
         driver,
         lambda: (
