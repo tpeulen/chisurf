@@ -235,7 +235,7 @@ $$
 which reduces to the sharp-state line when $m_2 = m_1^2$. Putting the
 linker-averaged lifetimes $m_1^{(i)}$ into the sharp-state formula instead is a
 common shortcut and is wrong. For states at 40 and 70 Å with $\sigma$ = 6 Å,
-it misplaces the line by up to 0.03 in $E$. ChiSurf's
+it misplaces the line by up to 0.035 in $E$. ChiSurf's
 {src}`chisurf/core/fluorescence/fret/lines.py` builds both lines from the
 mixed lifetime spectra and agrees with the moment formula to four decimals.
 
@@ -248,6 +248,18 @@ distance, a plain lifetime), or the fraction of one component of a mixture.
 Three exchanging states no longer give a line. They fill an area bounded by
 the three pairwise dynamic lines, and every population exchanging among them
 lies inside it {cite}`barth2022`.
+
+**Checked.** With $\tau_{D(0)}$ = 4 ns, $R_0$ = 52 Å and $\sigma$ = 6 Å the static
+line of the program passes through $E$ = 0.937, 0.829, 0.558, 0.267 and 0.129 at
+$\langle\tau\rangle_F$ = 0.5, 1, 2, 3 and 3.5 ns. A numpy evaluation of the moments
+on a fine grid gives the same within 0.0005. The dynamic line between 40 and 70 Å
+equals the mixture of the two lifetime spectra at 49 fractions, and the moment
+formula reproduces that mixture within $10^{-15}$. The FRET-line generator
+computes with the fit models on their distance axis, where a Gaussian has the
+weights $G(R)/R$
+({ref}`the weights on the distance axis <concept-distance-distributions-summary>`).
+Its static line lies 0.001 to 0.002 in $E$ above the one here for $\sigma$ = 6 Å
+and up to 0.014 for $\sigma$ = 12 Å.
 
 **Off the line is not the same as dynamic.** Excess width beyond shot noise
 can come from acceptor photophysics rather than conformational exchange
