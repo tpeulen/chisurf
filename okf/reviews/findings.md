@@ -8712,11 +8712,11 @@ construction, and the ProteinMC branch still looks up two label names that the
 retired `.ui` owned. Findings RF-745..RF-751.
 
 ### RF-745
-- **Status:** OPEN
+- **Status:** FIXED
 - **Severity:** S1 (a `.h5` chain opened as a file yields one chain in three, with no `chain`/`draw` columns and no error)
 - **Location:** `modules/ndxplorer/ndxplorer/__main__.py:56-57` and `modules/ndxplorer/ndxplorer/utils/working_path_helpers.py:63,81-85` (both route `.h5`/`.hdf5` to `onOpenMfdHdf5`), against `read_csv_sampling` / `_read_chain_frame` at `modules/ndxplorer/ndxplorer/io/reader.py:654-754`, which does understand the new chain
 - **Finding:** measured with three chisurf-format chains (a `results` table with columns `chi2r`, `lnprior`, `c`, `a`) of 100 draws each: `read_csv_sampling` returns **(300, 6)** with the `chain` and `draw` columns; `read_mfd_hdf5`, where every by-file `.h5` open lands, returns **(100, 4)**. It merges its inputs *column-wise* (`reader.py:996-1007`: a second file whose columns all duplicate the first is dropped to nothing), which is right for MFD tables and wrong for chains, which stack by rows — so two of the three chains contribute nothing at all. `chain`/`draw` are never added either, i.e. exactly the columns `read_csv_sampling`'s own docstring calls the difference between a posterior and "a bag of numbers". With chains of unequal length (a cancelled run) the same path additionally pops a modal *"Row Count Mismatch … Skipping"* per file (`reader.py:1000-1004`). The folder path is fine — `_sampling_chain_files` already accepts `.h5` — so what is broken is drag-and-drop and the command line, which is how a single chain is normally looked at. Detect a chisurf chain the way `read_mfd_hdf5` already detects an ensemble one (`is_ensemble_sampling_hdf5`, `reader.py:984`) — a `results` table carrying `chi2r` and `lnprior` — and hand it to `read_csv_sampling`.
-- **Fix note:** 2026-12-28: Carried over, in ndxplorer (d612593): three chain files written by ChiSurf as .h5 and opened as files give 100 rows (one chain) instead of 300, without the columns chain and draw and without a message; .er4 files and the folder are read correctly. Repair: ndxplorer/io/loading.py, reader_for: HDF5 tables with the columns chi2r and lnprior go to reader.read_csv_sampling, which reads them correctly already.
+- **Fix note:** 2026-12-28: Repaired in ndxplorer 19717d8: chains stored as .h5 and opened as files are recognised by the columns chi2r and lnprior and stacked with chain and draw (300 rows of three chains, before 100). Test: test_hdf5_chains_opened_as_files_are_stacked. Arrives with the next pin of modules/ndxplorer.
 
 ### RF-746
 - **Status:** WONTFIX
