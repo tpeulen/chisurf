@@ -55,8 +55,10 @@ $\rho \approx 8$ ns at 20 °C.
 ## Problems
 
 * An executable whose file name does not contain `hydropro` is treated as
-  HYDRO++, and then the form's settings are **not** used: a fixed input
-  (20 °C, 0.01 P) is written instead.
+  HYDRO++. Its input gets **T**, **ETA**, **RM**, **VBAR**, **RHO**, **NTRIALS**
+  and **Full diffusion tensor** from the form. **INDMODE**, **AER** and the
+  σ settings are not used, because HYDRO++ reads a bead model that is already
+  built; the scattering curve and the distance distribution are left out.
 * The calculation is for one rigid conformation. Flexible proteins are
   slower than predicted.
 * The tool does not interpret the structure or build a bead model itself: it

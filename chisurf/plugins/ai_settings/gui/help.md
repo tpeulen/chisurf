@@ -95,6 +95,10 @@ Collapsed by default because the defaults are sensible.
 
 ## Test connection, Save and Reset
 
+**Test connection** asks the endpoint for its model list. It checks that the
+URL is reachable and the key is accepted; it does not check that the model you
+selected can actually run.
+
 **Save** writes the current provider's settings (they are also saved as you
 edit). **Reset** puts the provider's fields back to their defaults without
 saving; press **Save** to keep them. The result of each action appears in the
@@ -102,10 +106,12 @@ line under the buttons.
 
 ## Problems
 
-Asks the endpoint for its model list. It checks that the URL is reachable and
-the key is accepted; it does not check that the model you selected can actually
-run. A failure names what went wrong — a bad host, a rejected key, or an
-endpoint that does not publish a model list.
+- *No base URL provided.*: **Base URL** is empty. The provider **Custom** has no default; enter the address of its endpoint.
+- *Connection failed: …*: the line names what went wrong: a host that does not
+  answer, a rejected key, or an endpoint that does not publish a model list.
+- The test succeeds but the assistant gives no answer: the test does not run
+  the model. Check the name in **Text model**, and lower **Max tokens**
+  if the provider refuses the request (HTTP 402).
 
 ## Learn more
 
