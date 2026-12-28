@@ -1,5 +1,11 @@
 # Update Log
 
+## 2026-12-28
+
+- **The development branch is `dev`** (default branch of tpeulen/chisurf); it was `mcts-native-baseline`, the name older pages use. CI runs on pushes to `dev`; the smfret website builds from it once smfret-web's `main` has that change (its `development` has it).
+- The work of 25 December on large recordings is merged with the release branch. Both had changed `pixel_maps.py`: computed on a thread of the same process (from `dev`), with one count movie for all kinds of maps, frames in blocks and the image cache bounded in pixels (from the release branch). Numbers: [TTTR plugins](plugins/tttr.md), "Large recordings".
+- The recorder's demo added the acquisition model to TCSPC itself; opened before anything else had read the register, that model was the first one offered for every decay.
+
 ## 2026-12-25
 
 - — Release preparation: ChiSurf no longer needs imp-tricks. The structural potentials call IMP.bff's kernels directly (`chisurf/core/structure/potential/kernels.py`, same numbers); `build-imp-tricks` could not work on a fresh checkout because `modules/imp-tricks` is not tracked.
