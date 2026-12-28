@@ -8,7 +8,8 @@ same things, fed by the same sources:
   persistent label *Ready*. Messages go through ``tr`` and are cut with an ellipsis, the whole
   text on the tooltip (the Qt bar cuts in the middle, ``TruncatingStatusBar``). A warning or an
   error is drawn in the warning colour, and routine log lines do not replace it for
-  :data:`WARNING_SECONDS`: many tools report a refusal in the log only;
+  :data:`WARNING_SECONDS`: many tools report a refusal in the log only. Routine lines of the
+  libraries (:data:`OWN_LOGGERS`) and whole paths stay in the Log dock;
 * on the right, the **operation under way**: its text, a bar (a sliding segment while its size is
   unknown) and, when it can be cancelled, ✕. Hosts the progress-host contract: :meth:`begin_task`
   returns a handle with ``setLabelText`` / ``setRange`` / ``setValue`` / ``wasCanceled`` /
@@ -31,6 +32,8 @@ from typing import Any, Callable
 from emtk import im, style
 from emtk.i18n import mark, tr
 
+from chisurf.core.support.messages import short_paths
+
 #: Height of the strip, in logical pixels.
 HEIGHT = 18.0
 #: The persistent label (the Qt bar's ``status_label``).
@@ -43,6 +46,9 @@ BAR_SIZE = (120.0, 10.0)
 BUSY_SPEED = 0.6
 #: How long a warning keeps its place against log lines of a lower level.
 WARNING_SECONDS = 10.0
+
+#: Whose routine (INFO) lines are news for the user; a library's are for the log. Warnings of all are shown.
+OWN_LOGGERS = frozenset({"chisurf", "ndxplorer", "root"})
 
 
 class StripTask:
@@ -126,12 +132,15 @@ class _StripLogHandler(logging.Handler):
         self.setFormatter(logging.Formatter("%(message)s"))
 
     def emit(self, record: logging.LogRecord) -> None:
+        warning = record.levelno >= logging.WARNING
+        if not warning and record.name.partition(".")[0] not in OWN_LOGGERS:
+            return
         try:
             text = self.format(record).splitlines()[0] if record.getMessage() else ""
         except Exception:  # noqa: BLE001 - a log handler never raises
             return
         if text:
-            self.strip.show_record(text, record.levelno >= logging.WARNING)
+            self.strip.show_record(short_paths(text), warning)
 
 
 class StatusStrip:

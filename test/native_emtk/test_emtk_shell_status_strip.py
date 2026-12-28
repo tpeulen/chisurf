@@ -131,6 +131,23 @@ def test_a_warning_stays_readable_when_routine_lines_follow():
     assert style.TEXT_WARNING
 
 
+def test_routine_lines_of_a_library_and_whole_paths_stay_in_the_log():
+    from chisurf.emtk import status_strip
+
+    strip = status_strip.StatusStrip()
+    handler = status_strip._StripLogHandler(strip)
+
+    def log(name, level, text):
+        handler.handle(logging.LogRecord(name, level, "", 0, text, (), None))
+
+    log("mmfdb.store", logging.INFO, "Migrated the seeded database at /a/b/m.sqlite from schema 51")
+    assert strip.message == "", "nobody but a programmer reads that line"
+    log("chisurf.fio", logging.INFO, "Wrote /data/day1/run/decay.csv")
+    assert strip.message == "Wrote decay.csv"
+    log("mmfdb.store", logging.WARNING, "The database is read-only")
+    assert strip.message == "The database is read-only" and strip.warning
+
+
 def test_an_operation_shows_text_bar_and_cancel_and_the_cancel_reaches_the_work(shell):
     driver = Driver(shell, size=(1440, 900))
     driver.frame()

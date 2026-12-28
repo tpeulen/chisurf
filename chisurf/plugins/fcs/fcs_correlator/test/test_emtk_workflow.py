@@ -553,6 +553,18 @@ def test_next_runs_the_step_and_fast_forward_walks_the_workflow():
     hub.app.close()
 
 
+def test_the_hint_of_the_empty_file_list_wraps_in_a_narrow_dock():
+    """Docked in the main window the step is narrow: the end of the line, the example, was cut."""
+    hub = _hub((560, 700))
+    lines = [
+        t
+        for t in hub.draw(2).texts
+        if "press Load example." in t[5] or t[5].startswith("None chosen")
+    ]
+    assert lines and all(t[0] + t[2] <= 560 for t in lines), lines
+    assert any(t[5].endswith("Load example.") for t in hub.last.texts)
+
+
 def test_running_the_workflow_without_files_says_what_is_missing():
     """It said "Fast-forward finished." after running nothing at all."""
     hub = _hub()

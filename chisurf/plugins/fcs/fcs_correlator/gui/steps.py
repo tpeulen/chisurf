@@ -387,12 +387,14 @@ class FilesStepApp(ImApp):
             list_h = max(80.0, im.get_content_region_avail()[1] - 90.0 - regions_h)
             if not self.paths:
                 im.begin_child("files_list", (im.get_content_region_avail()[0], list_h))
-                im.text_disabled(
+                im.push_style_color(im.Col.TEXT, im.get_style().color(im.Col.TEXT_DISABLED))
+                im.text_wrapped(
                     tr(
                         "None chosen yet: select photon files above and press Use selected, or "
                         "press Load example."
                     )
                 )
+                im.pop_style_color()
                 im.end_child()
             else:
                 from emtk.widgets.data_table import draw_table
