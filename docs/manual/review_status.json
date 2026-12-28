@@ -10,7 +10,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "6279a8c3afd751bd1212cee79bc9863b8a2465c1ffd834aaca80a541104719d5",
+    "sha256": "ac999f85307305c3dc7e0e21e6351635cf0e60e2761895a39a4a5f245abf14ef",
     "status": "ai-reviewed"
   },
   "anisotropy_wizard.md": {
@@ -38,7 +38,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "7ce5fd71f52a64e16a5acd95039308c87aa057f576a7132593c590e70b664a37",
+    "sha256": "08e8acf991b633efa6f3abae0ac631c1bd5d965723d3ce8901bc3d8eabf7309d",
     "status": "ai-reviewed"
   },
   "creating_fits.md": {
@@ -52,7 +52,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "34d687462e16552c980015932d63753e5b5a613cb61633c40e49b117812382c5",
+    "sha256": "13ececb233d3025eb8bded93fca79436f2be1690afdc2f346d3a7a0fc43b9083",
     "status": "ai-reviewed"
   },
   "discrete_fret_rate_constants.md": {
@@ -84,10 +84,10 @@
     "status": "ai-reviewed"
   },
   "fcs_fret_dynamics.md": {
-    "date": "2026-12-25",
+    "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "56bce63c277a8887696dd5bd46ca39fa457ba843b80d9e7890d5ad109cdab08e",
+    "sha256": "49eeb6ed60a515da692d0f0c9833aabe72be462f551a308ae233a27b3376a10b",
     "status": "ai-reviewed"
   },
   "fcs_live_cell.md": {
@@ -133,10 +133,10 @@
     "status": "ai-reviewed"
   },
   "fret_lines.md": {
-    "date": "2026-12-25",
+    "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "68a96cb61b1c59b7d99b35ae2bb8434f8b7bb0dc50703c82381226d9b96e3cdf",
+    "sha256": "42f125d12867ec441b86985dcbcb7d5411d8b155778032c74de7fe12cbd4ac00",
     "status": "ai-reviewed"
   },
   "index.md": {
@@ -147,10 +147,10 @@
     "status": "ai-reviewed"
   },
   "introduction.md": {
-    "date": "2026-12-25",
+    "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "d24811f859e812ef926d5c8f4253c24ec904cefc582c62bd86bad704af9f773c",
+    "sha256": "b6fdb38b73b9cdf3b8ab3eeb3690147f5f5ebb77ad8e04a6777c29afe975b679",
     "status": "ai-reviewed"
   },
   "linking_parameters.md": {
@@ -255,7 +255,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "196948b293ab48a529dc685d0c2226f5dda3458012e19b426390951b7e8da56b",
+    "sha256": "42d22d101f7bf2f0e00290d4cefd5783eea53893b49e1c57eaff8813f6aae940",
     "status": "ai-reviewed"
   },
   "reference_curves.md": {
