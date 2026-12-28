@@ -17,6 +17,7 @@ Three gates, mirroring how ndXplorer tests its page:
 
 from __future__ import annotations
 
+import ast
 import json
 import os
 import re
@@ -36,6 +37,20 @@ def _bundle():
     from chisurf.web import bundle
 
     return bundle()
+
+
+def _code(source: str) -> str:
+    """*source* without comments and docstrings, which name attributes in prose, one line per
+    statement (an import list in brackets too)."""
+    tree = ast.parse(source)
+    for node in ast.walk(tree):
+        if isinstance(body := getattr(node, "body", None), list):
+            node.body = [
+                s
+                for s in body
+                if not (isinstance(s, ast.Expr) and isinstance(s.value, ast.Constant))
+            ] or [ast.Pass()]
+    return ast.unparse(tree)
 
 
 def _config(site: Path) -> dict:
@@ -141,7 +156,7 @@ def test_the_tttrlib_wheel_covers_the_compat_modules_fast_paths(tmp_path):
     for src in sorted(
         n for n in archive.namelist() if n.startswith("chisurf/") and n.endswith(".py")
     ):
-        text = archive.read(src).decode("utf-8", "replace")
+        text = _code(archive.read(src).decode("utf-8", "replace"))
         for attr in sorted(set(re.findall(r"\btttrlib\.(\w+)", text))):
             if attr.startswith("_") or attr.endswith("_"):
                 continue  # dunders, and ellipses inside docstring patterns
@@ -157,6 +172,16 @@ def test_the_tttrlib_wheel_covers_the_compat_modules_fast_paths(tmp_path):
         f"compat modules call -- rebuild it (tttrlib tools/pyodide/build_wheel.sh): "
         f"{missing}"
     )
+
+
+def test_only_code_counts_as_a_use():
+    """A comment or a docstring that names an attribute does not ask the wheel for it."""
+    source = (
+        '"""Uses IMP.bff.prose."""\n#: IMP.bff.remark\nfrom IMP.bff import (\n    one,\n    two,\n)\n'
+        "def f():\n    'IMP.bff.prose'\n    return IMP.bff.used  # IMP.bff.remark\n"
+    )
+    assert re.findall(r"IMP\.bff\.(\w+)", _code(source)) == ["used"]
+    assert "from IMP.bff import one, two" in _code(source)
 
 
 def test_optional_impbff_wheel_is_found_or_the_page_degrades():
@@ -207,10 +232,7 @@ def test_the_impbff_wheel_covers_the_attributes_the_page_uses(tmp_path):
     for src in sorted(
         n for n in archive.namelist() if n.startswith("chisurf/") and n.endswith(".py")
     ):
-        text = archive.read(src).decode("utf-8", "replace")
-        # docstrings quote attribute paths in prose (``bff.distance_metrics``
-        # in quenching docs) -- strip them; code references survive
-        text = re.sub(r'"""(?:.|\n)*?"""|\'\'\'(?:.|\n)*?\'\'\'', "", text)
+        text = _code(archive.read(src).decode("utf-8", "replace"))
         for attr in sorted(set(re.findall(r"\bIMP\.bff\.(\w+)", text))):
             if attr.startswith("_") or attr.endswith("_") or attr in absent:
                 continue
@@ -605,7 +627,7 @@ result["strings"] = len(painter.strings)
 session = app.data.session
 if session is None:
     raise AssertionError("the session never started: " + str(app.data.error))
-result["api_mode"] = session.api.mode
+result["session_transport"] = type(session.client._client).__name__
 result["server"] = type(session.server).__name__
 result["experiments"] = len(app.data.experiments())
 
@@ -616,10 +638,51 @@ drained = session.events.drain()
 result["drained"] = drained
 result["dirty_grew"] = sorted(set(app.data._dirty) - before)
 
-qt = sorted(n for n in sys.modules
+qt = sorted(n for n in list(sys.modules)  # a copy: a worker may be importing
             if n.split(".")[0] in {"qtpy", "PyQt5", "PyQt6", "PySide2", "PySide6", "pyqtgraph"})
 result["qt_modules"] = qt
-result["project_degrades"] = "not available" in app.project.status
+
+# Projects, undo and the fits' files work without a socket.
+import pathlib, tempfile
+import numpy as np
+from chisurf.core.data import DataCurve
+
+def settle(condition, seconds=120):
+    end = time.monotonic() + seconds
+    while time.monotonic() < end:
+        app.draw(painter, 0, 0, 1200, 800)
+        if condition() and not app.project.busy and app.project._record_topic is None:
+            return True
+        time.sleep(0.01)
+    raise AssertionError("never settled: " + app.project.status)
+
+def names():
+    return [d["name"] for d in session.api.list_datasets() if d.get("experiment") != "Global"]
+
+project = app.project
+settle(lambda: project.history_ready and project.temporary)
+result["transport"] = type(project.channel.client._client).__name__
+result["dirty_when_empty"] = project.dirty
+curve = DataCurve(x=np.arange(8.0), y=np.arange(8.0) + 1.0, name="one curve")
+session.api.load_dataset(dataset=curve)
+settle(lambda: project.dirty)
+result["dirty_with_data"] = project.dirty
+result["undone"] = project.undo() and settle(lambda: not names()) and names()
+result["redone"] = project.redo() and settle(lambda: bool(names())) and names()
+folder = tempfile.TemporaryDirectory()
+target = pathlib.Path(folder.name) / "kept.cs.pto"
+project._save_file(target)
+settle(lambda: target.is_file())
+result["dirty_when_saved"] = project.dirty
+kept = next(d for d in chisurf.imported_datasets if d.name == "one curve")
+session.api.remove_datasets(dataset_uids=[kept.unique_identifier])
+settle(lambda: not names())
+project.open_path(target)
+settle(lambda: bool(names()))
+result["opened"] = names()
+opened = next(d for d in chisurf.imported_datasets if d.name == "one curve")
+result["values"] = [float(v) for v in opened.y]
+result["status"] = project.status
 print(json.dumps(result))
 """
 
@@ -639,13 +702,17 @@ def test_page_factory_boots_without_qt_or_sockets():
     out = json.loads(result.stdout.strip().splitlines()[-1])
     assert out["app"] == "EmtkShellApp"
     assert out["strings"] > 100, "the shell rendered no text"
-    assert out["api_mode"] == "local", "the web session must not go through sockets"
+    assert out["session_transport"] == "InProcessTransport", "no sockets on the page"
     assert out["server"] == "WebEventHost"
     assert out["experiments"] >= 5
     assert out["drained"] >= 1 and "datasets" in out["dirty_grew"], (
         "a bus event never reached the docks"
     )
-    assert out["project_degrades"], "the project actions should say they are off"
+    assert out["transport"] == "InProcessTransport", "the web session must not go through sockets"
+    assert not out["dirty_when_empty"] and out["dirty_with_data"] and not out["dirty_when_saved"]
+    assert out["undone"] == [] and out["redone"] == ["one curve"]
+    assert out["opened"] == ["one curve"], out["status"]
+    assert out["values"] == [float(v) for v in range(1, 9)]
     assert not out["qt_modules"], f"Qt loaded: {out['qt_modules']}"
 
 
@@ -717,7 +784,7 @@ def test_the_desktop_only_database_tools_are_not_packed(tmp_path):
     The 2026-10-23 browser plugin sweep opened every plugin the page offers:
     78 built, drew and closed; the four mmfdb tools died building -- their
     imports reach the database layer (``mmfdb.repository`` / ``schema`` /
-    ``client`` / ``provenance``) that :data:`MMFDB_KEEP` never ships, and the
+    ``client`` / ``provenance``) that :data:`MMFDB_KEEP` does not ship, and the
     RPC ones need loopback sockets a tab cannot bind. They are excluded from
     the page (:data:`PLUGIN_EXCLUDE`); this pins that they stay excluded and
     that the exclusion does not overmatch a working web plugin.
@@ -736,15 +803,87 @@ def test_the_desktop_only_database_tools_are_not_packed(tmp_path):
     for still_ships in (
         "chisurf/plugins/core/zenodo_deposit/manifest.json",
         "chisurf/plugins/tttr/tttr_time_windows/manifest.json",
+        "chisurf/plugins/burst/burst_selection/manifest.json",
     ):
         assert still_ships in names, f"{still_ships} must still pack"
+
+
+def test_the_burst_search_works_without_the_database(monkeypatch):
+    """The search is on the page; only its registration in the database is not, and says so."""
+    import importlib.util
+
+    from chisurf.plugins.burst.burst_selection.gui.model import BurstSelectionModel
+
+    model = BurstSelectionModel()
+    assert model.enabled("mmfdb_output") and model.mmfdb_tooltip() == ""
+
+    found = importlib.util.find_spec
+    monkeypatch.setattr(
+        importlib.util,
+        "find_spec",
+        lambda name, package=None: None if name == "mmfdb.provenance" else found(name, package),
+    )
+    model.mmfdb_output = True  # e.g. from settings that the desktop wrote
+    assert not model.enabled("mmfdb_output") and not model.enabled("sample_id")
+    assert "browser version has no measurement database" in model.mmfdb_tooltip()
+    assert model.mmfdb_context() is None  # the run goes on without the registration
+
+
+_STORE = r"""
+import json, shutil, sys, tempfile
+from pathlib import Path
+
+packed, photons = sys.argv[1:3]
+sys.path.insert(0, packed)
+import mmfdb
+
+assert Path(mmfdb.__file__).is_relative_to(packed), mmfdb.__file__
+from chisurf.plugins.burst.burst_selection.api.models import AnalysisRequest, AnalysisSettings
+from chisurf.plugins.burst.burst_selection.api.selection import analyze_request
+from mmfdb.schema.pdbx_metadata import extension_dictionary_hash, extension_dictionary_version
+
+with tempfile.TemporaryDirectory() as folder:
+    copy = shutil.copy(photons, folder)
+    settings = AnalysisSettings()
+    settings.output_formats = ["pto"]
+    result = analyze_request(AnalysisRequest(files=[copy], settings=settings, output_dir=folder))
+    container = result.output_paths["pto"]
+    out = {
+        "bytes": Path(container).stat().st_size,
+        "dictionary": bool(extension_dictionary_version() and extension_dictionary_hash()),
+    }
+print(json.dumps(out))
+"""
+
+
+def test_bursts_are_stored_with_the_part_of_mmfdb_the_page_ships(tmp_path):
+    """Next in the browser's burst search failed: a ``.pto`` container records the dictionary its
+    terms come from, and the page had no ``mmfdb.schema``."""
+    from emtk.web.serve import pack_zip
+
+    archive = zipfile.ZipFile(pack_zip(_bundle(), tmp_path / "store.zip"))
+    names = [n for n in archive.namelist() if n.startswith("mmfdb/")]
+    archive.extractall(tmp_path / "packed", names)
+    assert not [n for n in names if n.endswith((".db", "/schema.py", "/dao.py"))], names
+    photons = ROOT / ("chisurf/plugins/burst/burst_selection/tests/data/bh_spc132_sm_dna/m000.spc")
+    result = subprocess.run(
+        [sys.executable, "-c", _STORE, str(tmp_path / "packed"), str(photons)],
+        cwd=str(ROOT),
+        capture_output=True,
+        text=True,
+        errors="replace",
+        timeout=300,
+    )
+    assert result.returncode == 0, result.stderr[-3000:]
+    out = json.loads(result.stdout.strip().splitlines()[-1])
+    assert out["bytes"] > 0 and out["dictionary"]
 
 
 def test_the_packed_plugin_set_imports_without_the_database_layer(tmp_path):
     """Every packed plugin entrypoint imports with the database layer blocked.
 
-    The page ships mmfdb's config, deposit and security only. A packed plugin
-    whose import chain reaches any other mmfdb submodule builds into an error
+    The page ships mmfdb's config, deposit, security and mmCIF dictionaries only. A packed
+    plugin whose import chain reaches any other mmfdb submodule builds into an error
     panel when opened on the page (the sweep's four findings). Importing each
     packed entrypoint module -- which executes its package ``__init__`` too --
     with those submodules blocked must succeed: this is the page's import
@@ -767,7 +906,9 @@ def test_the_packed_plugin_set_imports_without_the_database_layer(tmp_path):
 
     database_layer = (
         "mmfdb.repository",
-        "mmfdb.schema",
+        "mmfdb.schema.schema",
+        "mmfdb.schema.dao",
+        "mmfdb.schema._sqlutil",
         "mmfdb.client",
         "mmfdb.provenance",
         "mmfdb.admin",
@@ -997,3 +1138,57 @@ def test_the_packed_page_imports_only_what_it_ships(tmp_path):
         "on the page would die with ModuleNotFoundError:\n  "
         + "\n  ".join(sorted(set(missing))[:25])
     )
+
+
+#: Modules of the standard library that Pyodide does not have.
+_NOT_IN_PYODIDE = (
+    "_winapi",
+    "curses",
+    "fcntl",
+    "grp",
+    "msvcrt",
+    "multiprocessing.shared_memory",
+    "pty",
+    "pwd",
+    "readline",
+    "resource",
+    "ssl",
+    "sqlite3",
+    "termios",
+    "tkinter",
+    "winreg",
+    "winsound",
+)
+
+
+def test_no_packed_module_needs_a_standard_module_the_browser_lacks(tmp_path):
+    """Burst MLE imported ``multiprocessing.shared_memory`` at its top: opened well, failed at Fit.
+
+    Imported inside the function that uses it, such a module only concerns that function."""
+    from emtk.web.serve import pack_zip
+
+    archive = zipfile.ZipFile(pack_zip(_bundle(), tmp_path / "std.zip"))
+    #: opened by nobody on the page: a window of the installed program, a device, a shell, a login
+    allowed = (
+        "chisurf/_fast_splash.py",
+        "emtk/tk_host.py",
+        "chisurf/plugins/core/terminal/session.py",
+        "chisurf/plugins/core/acq/",
+        "chisurf/plugins/emtk_hermetic.py",
+        "mmfdb/security/",
+    )
+    found = []
+    for name in archive.namelist():
+        if not name.endswith(".py") or name.startswith(allowed):
+            continue
+        for node in ast.parse(archive.read(name)).body:  # the module's top only
+            if isinstance(node, ast.Import):
+                imported = [alias.name for alias in node.names]
+            elif isinstance(node, ast.ImportFrom) and node.module and not node.level:
+                imported = [node.module, *(f"{node.module}.{a.name}" for a in node.names)]
+            else:
+                continue
+            hit = [m for m in imported if m in _NOT_IN_PYODIDE]
+            if hit:
+                found.append(f"{name}:{node.lineno}: {', '.join(hit)}")
+    assert not found, "not in the browser's Python:\n  " + "\n  ".join(found)
