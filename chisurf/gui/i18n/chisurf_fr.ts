@@ -90045,6 +90045,10 @@ s (κ): structure parameter (z0 / w0)</source>
             <source>Micro-time range(s) to keep, e.g. 0:2048;3000:4095.</source>
             <translation>Plage(s) de micro-temps à conserver, p. ex. 0:2048;3000:4095.</translation>
         </message>
+        <message>
+            <source>0:4095</source>
+            <translation>0:4095</translation>
+        </message>
     </context>
     <context>
         <name>SimulationSetup</name>
