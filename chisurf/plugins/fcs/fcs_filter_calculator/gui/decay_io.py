@@ -5,8 +5,48 @@ from typing import Any
 
 import numpy as np
 
-import chisurf as cs
 from chisurf.core.support.messages import plain_message
+
+
+def _listed(channels) -> str:
+    return ", ".join(str(int(c)) for c in channels)
+
+
+def routing_channels(
+    names: list[str], detector_settings: dict[str, Any] | None = None
+) -> list[int]:
+    """The routing channels of the detectors *names* (``routing_<n>`` is channel *n* itself).
+
+    A detector the setup does not know, or knows without channels, is refused: read as "every
+    channel" it gave the pattern of all detectors in place of one.
+    """
+    detectors = (detector_settings or {}).get("detectors") or {}
+    found: set[int] = set()
+    for name in names:
+        if name.startswith("routing_"):
+            found.add(int(name.split("_")[1]))
+            continue
+        if name not in detectors:
+            raise ValueError(
+                f"The detector setup has no detector {name}. Select one of: {', '.join(detectors)}."
+            )
+        entry = detectors[name] or {}
+        # A setup lists its channels as 'chs' or 'channels', or names one 'channel'.
+        channels = entry.get("chs") or entry.get("channels")
+        if not channels and entry.get("channel") is not None:
+            channels = [entry["channel"]]
+        if not channels:
+            raise ValueError(f"Detector {name} has no routing channel in the detector setup.")
+        found.update(int(c) for c in channels)
+    return sorted(found)
+
+
+def no_photons_message(names: list[str], channels, present) -> str:
+    """Why a photon file has no decay of the detectors *names*, and which channels it has."""
+    named = [n for n in names if not n.startswith("routing_")]
+    where = f"routing channel {_listed(channels)}"
+    who = f"detector {', '.join(named)} ({where})" if named else where
+    return f"no photon of {who}. The file has the routing channels {_listed(present)}."
 
 
 def load_vector(
@@ -32,42 +72,13 @@ def load_vector(
             microtimes = data.micro_times
             routing = data.routing_channels
 
-            # If chs (detector names) provided, we need to map them back to routing channels
-            if chs is not None and len(chs) > 0:
-                mask = np.zeros_like(routing, dtype=bool)
-                for ch_name in chs:
-                    if ch_name.startswith("routing_"):
-                        try:
-                            ch_idx = int(ch_name.split("_")[1])
-                            mask |= routing == ch_idx
-                        except Exception:
-                            pass
-                    elif detector_settings:
-                        # Map from detector name to routing channel index using settings
-                        try:
-                            det_config = detector_settings.get("detectors", {}).get(ch_name, {})
-                            # Check for 'chs' (from detector wizard), 'channels', or 'channel'
-                            det_chs = det_config.get("chs") or det_config.get("channels")
-                            if det_chs:
-                                for c in det_chs:
-                                    mask |= routing == int(c)
-                            else:
-                                det_ch = det_config.get("channel")
-                                if det_ch is not None:
-                                    mask |= routing == int(det_ch)
-                        except Exception:
-                            pass
-
-                # If no channels matched (mask is all False), use all photons as fallback
-                if not mask.any():
-                    cs.logging.warning(
-                        f"No detector channels matched for {path.name}, using all photons"
-                    )
-                    valid = (microtimes >= 0) & (microtimes < n_tac)
-                else:
-                    valid = (microtimes >= 0) & (microtimes < n_tac) & mask
-            else:
-                valid = (microtimes >= 0) & (microtimes < n_tac)
+            valid = (microtimes >= 0) & (microtimes < n_tac)
+            if chs:
+                channels = routing_channels(chs, detector_settings)
+                chosen = np.isin(routing, channels)
+                if not chosen.any():
+                    raise ValueError(no_photons_message(chs, channels, np.unique(routing)))
+                valid &= chosen
 
             np.add.at(hist, microtimes[valid], 1)
             return hist.ravel()

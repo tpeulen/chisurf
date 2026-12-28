@@ -332,6 +332,23 @@ def test_many_conditionals_cost_one_curvature_evaluation():
     assert calls[0] == after_build
 
 
+def test_a_conditional_follows_a_new_fit():
+    """The form of the first optimum was kept, and answered for the second."""
+    fit = _fit()
+    model = fit._model
+    engine = E.GaussianEngine(fit).add_all_targets().run()
+    name, other = list(model.parameter_names)[:2]
+    before = [m for m in engine.conditional({name: 1.0}) if m.name == other][0].value
+    for local in fit:
+        local.data.y = 2.0 * np.asarray(local.data.y)
+    fit.run()
+    fresh = E.GaussianEngine(fit).add_all_targets().run()
+    after = [m for m in engine.conditional({name: 1.0}) if m.name == other][0].value
+    expected = [m for m in fresh.conditional({name: 1.0}) if m.name == other][0].value
+    assert after == pytest.approx(expected)
+    assert after != pytest.approx(before, rel=1e-3)
+
+
 def test_a_conditioned_parameter_has_no_marginal():
     """It is held at a known value, so it carries no uncertainty."""
     fit = _fit()

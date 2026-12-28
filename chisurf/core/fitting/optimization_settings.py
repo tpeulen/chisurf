@@ -87,27 +87,38 @@ class OptimizationSettingsModel:
         return cs.core.fitting.sample.sampler_settings(self.method)
 
     def _apply_sampler_defaults(self) -> None:
-        """Give every advertised setting a value: configured, or its default."""
+        """Give every advertised setting a value: configured, or its default.
+
+        0 stands for a setting the sampler chooses itself
+        (:func:`chisurf.core.fitting.sample.given_settings`).
+        """
         configured = dict(self._per_sampler.get(self.method, {}))
+        self._shown_sampler = self.method
         for section in self._sampler_sections():
             attr = section["attr"]
             if attr in configured:
                 setattr(self, attr, configured[attr])
             elif attr in self._sampling:
                 setattr(self, attr, self._sampling[attr])
-            elif "default" in section:
-                setattr(self, attr, section["default"])
-            elif not hasattr(self, attr):
-                setattr(self, attr, 0)
+            else:
+                setattr(self, attr, section.get("default", 0))
 
     def _remember_sampler_settings(self) -> None:
-        """Keep what is on screen under the sampler it belongs to."""
+        """Keep what is on screen under the sampler it belongs to.
+
+        That is the sampler the values were shown for: after a change of the selector
+        :attr:`method` names the new one already.
+        """
+        import chisurf as cs
+
+        sample = cs.core.fitting.sample
+        name = self._shown_sampler
         values = {}
-        for section in self._sampler_sections():
+        for section in sample.sampler_settings(name):
             attr = section["attr"]
             if hasattr(self, attr):
                 values[attr] = getattr(self, attr)
-        self._per_sampler[self.method] = values
+        self._per_sampler[name] = sample.given_settings(name, values)
 
     def sampler_options(self):
         """Return the advertised samplers as ``(name, label)`` pairs."""
@@ -126,8 +137,7 @@ class OptimizationSettingsModel:
 
     def sampler_changed(self) -> None:
         """Rebuild the form so the new sampler's settings are the ones shown."""
-        for name in self._per_sampler:
-            pass
+        self._remember_sampler_settings()
         self._apply_sampler_defaults()
         if self._rebuild is not None:
             self._rebuild()

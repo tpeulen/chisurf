@@ -401,6 +401,12 @@ def test_a_value_space_mask_rasterises_onto_a_frame_that_shares_its_axes():
     assert mask[4:, 4:].all()
 
 
+def test_a_composite_bounds_itself_in_the_values_of_its_axes():
+    """It answered in pixel indices: ten times too far out on this axis."""
+    pair = RectangleROI(2, 2, 4, 4) | RectangleROI(6, 6, 8, 8)
+    np.testing.assert_allclose(pair.bounds((100, 200), extent=(0, 10, 0, 10)), (2, 2, 8, 8))
+
+
 def test_a_pixel_mask_still_means_pixels():
     """The default is unchanged: no extent, no axes, plain pixel indices."""
     m = MaskROI(np.array([[False, True], [False, True]]), offset=(3, 5))

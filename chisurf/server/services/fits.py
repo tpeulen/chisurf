@@ -1743,6 +1743,11 @@ def fit_sample_start(
             chisurf.core.settings.cs_settings.get("optimization", {}).get("sampling", {}).copy()
         )
         settings_kw.update(kw)
+        # What the caller names wins over the sampler's stored settings.
+        settings_kw["samplers"] = {
+            name: {k: v for k, v in (own or {}).items() if k not in kwargs}
+            for name, own in (settings_kw.get("samplers") or {}).items()
+        }
 
         from chisurf.core.fitting.fit import sample_fit
 
@@ -1933,15 +1938,19 @@ def fit_reweight_prior(
         )
 
     from chisurf.core.fitting import reweight as reweight_module
+    from chisurf.core.fitting.factorgraph import posterior_model
+
+    # The model the chain came from: the group's when its names carry the member's number.
+    model = getattr(fit, "model", None)
+    if any(":" in str(name) for name in chain.get("parameter_names") or ()):
+        model = posterior_model(fit)
 
     # Quantiles matching the requested coverage, so the interval means the same
     # thing it does for every other estimator.
     tail = 0.5 * (1.0 - float(p_value))
     quantiles = (tail, 0.5, 1.0 - tail)
     try:
-        out = reweight_module.reweight_prior(
-            chain, priors, model=getattr(fit, "model", None), quantiles=quantiles
-        )
+        out = reweight_module.reweight_prior(chain, priors, model=model, quantiles=quantiles)
     except KeyError as e:
         return service_error(str(e), error_code=INVALID_INPUT)
     except Exception as e:

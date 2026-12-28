@@ -357,6 +357,52 @@ def test_an_unknown_parameter_is_refused():
         rw.reweight_prior(chain, {"nope": NormalPrior(mu=0.0, sigma=1.0)}, model=fit.model)
 
 
+def _group_chain():
+    """A two-dataset group with ``c`` of its own each, and draws of ``c`` around 4 +- 0.1."""
+    from test.fitting.test_collapsed_sampler import _linked_group
+
+    from chisurf.core.fitting.factorgraph import posterior_model
+
+    fit = _linked_group(2)
+    model = posterior_model(fit)
+    names = [str(n) for n in model.parameter_names]
+    draws = np.random.default_rng(0).normal(4.0, 0.1, size=(4000, len(names)))
+    return fit, model, {"parameter_names": names, "parameter_values": draws}
+
+
+def test_a_short_name_of_several_parameters_is_refused():
+    """It meant the first dataset's parameter, and nothing said so."""
+    _, model, chain = _group_chain()
+    assert [n for n in chain["parameter_names"] if n.endswith(":c")] == ["1:c", "2:c"]
+    prior = NormalPrior(mu=4.0, sigma=0.1)
+    with pytest.raises(KeyError, match="several parameters"):
+        rw.reweight_prior(chain, {"c": prior}, model=model)
+    # 'a' is linked, so one column carries the name.
+    assert rw.reweight_prior(chain, {"a": prior}, model=model)["changed"] == ["1:a"]
+
+
+def test_a_prior_is_replaced_not_added_when_it_is_the_second_datasets():
+    """The first parameter of that name lent its (missing) prior, and the old one stayed in."""
+    _, model, chain = _group_chain()
+    column = chain["parameter_names"].index("2:c")
+    sd = chain["parameter_values"][:, column].std()
+    model.parameters[column].prior = NormalPrior(mu=4.0, sigma=0.1)
+    out = rw.reweight_prior(chain, {"2:c": NormalPrior(mu=4.0, sigma=0.1)}, model=model)
+    summary = {p["name"]: p for p in out["parameters"]}
+    assert summary["2:c"]["sd"] == pytest.approx(sd, rel=1e-3)
+
+
+def test_an_unknown_old_prior_is_told():
+    """Added on top of one the chain was drawn with, the new prior counts twice."""
+    fit, _, chain = _group_chain()
+    prior = NormalPrior(mu=4.0, sigma=0.1)
+    out = rw.reweight_prior(chain, {"2:c": prior})
+    assert any("not known for 2:c" in w for w in out["warnings"])
+    fit.model.parameters_all[0].name = "d"
+    with pytest.raises(KeyError, match="is not known"):
+        rw.reweight_prior(chain, {"2:c": prior}, model=fit.model)
+
+
 # -- reachability ---------------------------------------------------------
 
 

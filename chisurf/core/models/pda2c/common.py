@@ -1044,13 +1044,9 @@ class Pda2cModelMixin(_Host):
         looked up lazily, and refusing here would hide these models from a
         dataset that a user assembled by hand.
         """
-        if data is None:
-            return True
-        meta = getattr(data, "meta_data", None)
-        three_colour = getattr(data, "pda3c", None)
-        if three_colour is None and isinstance(meta, dict):
-            three_colour = meta.get("pda3c")
-        return three_colour is None
+        from chisurf.core.models.pda3c.pda3c import burst_payload
+
+        return burst_payload(data) is None
 
     #: Path to a light-path graph (or easy-mode config) JSON. Empty means the
     #: light-path plugin's last session, which is what makes this one click.
