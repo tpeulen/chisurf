@@ -19,9 +19,9 @@ and take the IRF back; none extracts one of its own, and the tool's window shows
 and tunes the same extraction (Burst MLE's **IRF tool** button).
 
 In order of preference (`AUTO_ORDER`, the one order every "Auto" follows): a
-reference dye first -- the owner's choice, because it is measured in the same
-conditions as the sample -- then a scatter, then the photons outside the bursts,
-then a blind estimate. A scatter stays selectable (Burst MLE's **IRF from**). The
+reference dye first, because it is measured in the same conditions as the
+sample, then a scatter, then the photons outside the bursts, then a blind
+estimate. A scatter stays selectable (Burst MLE's **IRF from**). The
 sections below are in the order the sources were introduced.
 
 ## A scatter (water, Ludox)
@@ -168,7 +168,7 @@ reference fit's χ²ᵣ at the shifts used (`used_fit_chi2r`).
 
 **One detection pair, one calibration.** Under PIE the red detectors are two
 detectors of the setup: `R|R` (red-excited) and `R|G` (the same channels, gated
-on the green pulse). The G factor is the detection side's -- the efficiencies of
+on the green pulse). The G-factor is the detection side's -- the efficiencies of
 the VV and VH detectors, whatever laser excited -- and so are the IRF's shape and
 the SPAD's timing. So both are calibrated once, on the reference dye of their
 colour (Alexa 647) in the window that sees it (`R|R`'s), with that detector's G,
@@ -176,8 +176,8 @@ l1 and l2: `R|G` gets `R|R`'s IRF placed at the green pulse by the setup's PIE
 windows (the offset of their gates, `R|G` start − `R|R` start; said in the
 tooltip and the report as `calibrated_on` / `offset_bins`), and `R|R`'s shifts
 and reference fit. Nothing is fitted in a window the dye barely reaches: on
-DNA13bp_3 that used to give `R|G` its own Alexa 647 fit (+0.86 / +0.73 bins,
-χ²ᵣ 10.9) beside `R|R`'s (+0.55 / +0.47, 242, both with G 1). A green dye never
+a measured FRET sample a fit of `R|G` on its own gave +0.86 / +0.73 bins
+(χ²ᵣ 10.9) beside `R|R`'s +0.55 / +0.47 (242, both with G 1). A green dye never
 calibrates the red pair, nor a red dye the green detector.
 
 On a simulated Rh110 with the IRF measured 1.25 or −2.5 bins away, the shift is
@@ -210,14 +210,14 @@ $G$ free gives the $G$ the reference asks for.
 
 On a simulated Rh110 (G 1.3) the IRF deconvolved from it gives $\chi^2_r < 1.2$
 and $G$ within 2 %; with $G$ 1.0 the fit is ten times worse and still finds
-1.3. On Rh110_thick_1 (bulk, 61 kHz, 80 ps bins): $\chi^2_r$ 309 with the
+1.3. On a measured Rh110 reference (bulk, 61 kHz, 80 ps bins): $\chi^2_r$ 309 with the
 setup's $G$ 1.000, 1.45 with Data Selection's 1.436 (free: 1.428, 1.40); with the
 lifetime free 1.10 at 4.02 ns.
 
 **One description of the dye.** The IRF deconvolved from a dye, the shift
 calibration and the reference fit must all use the same lifetime, rotation and
 initial anisotropy, or the fit measures their disagreement rather than the IRF:
-Alexa647_thick_1, deconvolved at its tail's 1.15 ns and fitted at the database's
+a measured Alexa 647 reference, deconvolved at its tail's 1.15 ns and fitted at the database's
 1.0 ns, gave $\chi^2_r$ 31. So:
 
 - *Lifetime* (`reference_lifetime`): the dye database's while the tail of
@@ -227,7 +227,7 @@ Alexa647_thick_1, deconvolved at its tail's 1.15 ns and fitted at the database's
   1.0 ns comes from the Molecular Probes handbook's table of the Alexa Fluor
   dyes in water (the database entry carries no URL); a cyanine's lifetime moves
   with temperature, viscosity and buffer (its cis--trans isomerisation), and the
-  owner's measurement says 1.15--1.16 ns in both polarisations.
+  measured reference gives 1.15--1.16 ns in both polarisations.
 - *Rotation and $r_0$* (`irf_from_reference(g_factor=)`): the rotation is read
   from the two polarisations (`reference_rotation`); given the detector pair's G
   from Data Selection, the dye is fitted at it, and when that fit is poor
@@ -239,7 +239,7 @@ Alexa647_thick_1, deconvolved at its tail's 1.15 ns and fitted at the database's
 - *Swapped channels* (`reference_anisotropy`): a free dye's anisotropy right
   after the pulse is positive. Below −0.05 the detector's VV and VH channels are
   swapped in the setup, and Data Selection (*VV/VH swapped?*) and Burst MLE (⚠)
-  say so: RVZMT150's red pair reads −0.10 as defined, +0.12 swapped. G and the
+  say so: the red pair of one setup read −0.10 as defined, +0.12 swapped. G and the
   rotation are wrong until the order is put right in step 0.
 
 ## What extraction is not

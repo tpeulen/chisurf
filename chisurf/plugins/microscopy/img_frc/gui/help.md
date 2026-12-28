@@ -1,8 +1,18 @@
-# FRC resolution
+# FRC Resolution
 
-**What it answers.** How fine a detail this image actually resolves — not what
-the pixel size or the objective would allow, but what the photons you collected
-support.
+Measure how fine a detail an image resolves, from the photons that were collected, not from the pixel size or the objective.
+
+## What goes in
+
+A stack of images (TIFF) or a photon file of a scan, or two images of the same field. [Load example](chisurf:example/img_frc) brings a stack with a known answer.
+
+## Steps
+
+1. Pick the [image](chisurf:tool/img_frc#filename) and enter the **Pixel size** in nm.
+2. Choose how it is [split into halves](chisurf:tool/img_frc#split).
+3. Choose the [Criterion](chisurf:tool/img_frc#criterion).
+4. Press [Measure](chisurf:tool/img_frc#computed).
+5. Read the resolution where the [curve](chisurf:tool/img_frc#FRC) falls below the line of the criterion.
 
 ## How it works
 
@@ -29,7 +39,7 @@ resolution at all; correlating it with a smoothed copy measures the smoothing.
   the field of view as the resolution.
 * **Two files** — two repeated acquisitions of the same field of view.
 
-## Reading the result
+## Results
 
 * The **criterion** belongs with the number. Fixed 1/7 (Nieuwenhuizen et al.
   2013) is the usual convention for fluorescence images. ½-bit (van Heel &
@@ -42,12 +52,16 @@ resolution at all; correlating it with a smoothed copy measures the smoothing.
   every frequency the sampling can show — the image is undersampled relative to
   its resolution, and finer pixels are needed to see the limit — or they agree
   nowhere, which means too few photons or a split whose halves were not independent.
+
+## Problems
+
+* The resolution is far too good, or there is no crossing with a correlation near 1: the halves are not independent. The same image was used twice, or it was smoothed before.
 * The resolution is a property of *this acquisition*, not of the microscope.
   More frames, a brighter label or a longer dwell all move it.
 
-## References
+## Learn more
 
-* R. P. J. Nieuwenhuizen et al., *Measuring image resolution in optical
-  nanoscopy*, Nature Methods **10** (2013) 557–562.
-* M. van Heel, M. Schatz, *Fourier shell correlation threshold criteria*,
-  J. Struct. Biol. **151** (2005) 250–262.
+- Introduction: [Introduction to imaging](docs/getting_started/intro_imaging.md)
+- Theory: [Image resolution: what the photons actually resolved](docs/concepts/frc_resolution.md)
+- Guide: [Image resolution: measuring it from the image itself](docs/guides/51_frc_resolution.md)
+- Literature: R. P. J. Nieuwenhuizen et al., *Measuring image resolution in optical nanoscopy*, Nature Methods **10** (2013) 557–562; M. van Heel, M. Schatz, *Fourier shell correlation threshold criteria*, J. Struct. Biol. **151** (2005) 250–262

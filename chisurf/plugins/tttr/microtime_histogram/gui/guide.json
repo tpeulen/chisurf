@@ -7,13 +7,13 @@
       "target": {}
     },
     {
-      "title": "Generate known demonstration photons",
-      "text": "Without your own data, generate a clearly synthetic PTU in the settings cache. It contains exactly 3000 VV and 1500 VH photons; the 32 ps header resolution gives a four-channel FWHM of 0.128 ns. The button replaces queued inputs and selects the demonstration setup. It does not start computation or change saved setups.",
+      "title": "An example with a known answer",
+      "text": "<b>Load example</b> writes a simulated recording with 3000 VV and 1500 VH photons, 32 ps per channel and a peak 0.128 ns wide. It takes the place of the streams in the list and brings its detector setup. Nothing is computed yet, and saved setups stay as they are.",
       "target": {
         "name": "load_example"
       },
       "await": {
-        "hint": "Press <b>Generate synthetic demo</b>."
+        "hint": "Press <b>Load example</b>."
       }
     },
     {

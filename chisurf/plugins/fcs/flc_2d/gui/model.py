@@ -415,7 +415,7 @@ class _FlcModel:
             return np.array([0.5, 0.5])
         return np.array([p_short, p_long]) / total
 
-    def run_lcurve(self, micro: np.ndarray, data: Any, method: str) -> None:
+    def run_lcurve(self, micro: np.ndarray, data: Any, method: str, gate=None) -> None:
         """Compute and store L-curve diagnostics through RPC."""
         payload = self.get_client().lifetime_lcurve(
             micro,
@@ -426,6 +426,7 @@ class _FlcModel:
             irf=self.irf,
             irf_time_ns=self.irf_time_ns,
             method=method,
+            gate=gate,
         )
         self._lcurve_data = LCurveData(
             reg=np.asarray(payload["reg"], dtype=float),
@@ -468,7 +469,15 @@ class _FlcModel:
         macro = macro.astype(np.int64, copy=False)
         resolution_ns = data.micro_time_resolution_ns or 1.0
         t_min = max(1, int(round(self.tmin_ns / resolution_ns)))
-        t_max = max(t_min + 1, int(round(self.tmax_ns / resolution_ns)))
+        t_max = min(int(round(self.tmax_ns / resolution_ns)), data.n_microtime_channels)
+        if t_max <= t_min:
+            raise ValueError(
+                tr("The micro-time gate from {start} to {stop} ns is empty.").format(
+                    start=f"{self.tmin_ns:g}", stop=f"{self.tmax_ns:g}"
+                )
+            )
+        # The gate of the correlation is the gate of the lifetimes; the full axis is no gate.
+        gate = None if t_min == 1 and t_max == data.n_microtime_channels else (t_min, t_max)
         lag_ticks = max(1, int(round(self.dT_ms * 1e-3 / data.macro_time_resolution_s)))
         window_ticks = max(1, int(round(self.ddT_ms * 1e-3 / data.macro_time_resolution_s)))
         reg = None if self.log10_reg == 0.0 else 10.0**self.log10_reg
@@ -502,8 +511,11 @@ class _FlcModel:
                 reg=reg,
                 max_bins=self.max_bins,
             )
+            spectrum = np.asarray(spec2d["spectrum"], dtype=float)
+            if not np.all(np.isfinite(spectrum)):
+                raise ValueError("the inversion has no finite result")
             self.spectrum2d = spec2d
-            self._spectrum_img = np.asarray(spec2d["spectrum"], dtype=float)
+            self._spectrum_img = spectrum
             residual = np.asarray(spec2d.get("residual", []), dtype=float)
             self._residual_img = residual if residual.size else None
         except Exception as exc:  # noqa: BLE001
@@ -529,6 +541,7 @@ class _FlcModel:
             irf_time_ns=self.irf_time_ns,
             method=method,
             reg=reg,
+            gate=gate,
         )
         self._lifetime = {
             "tau": np.asarray(spec["tau_grid"], dtype=float),
@@ -537,7 +550,7 @@ class _FlcModel:
         peaks = np.sort(np.asarray(spec.get("peak_lifetimes", []), dtype=float))
 
         try:
-            self.run_lcurve(micro, data, method)
+            self.run_lcurve(micro, data, method, gate)
         except Exception as exc:  # noqa: BLE001
             logger.warning("L-curve failed: %s", exc)
             self._lcurve_data = None

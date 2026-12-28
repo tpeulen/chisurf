@@ -46,7 +46,7 @@ from collections.abc import Callable
 from pathlib import Path
 from time import perf_counter
 
-from chisurf.plugins.core.formats.address import container_of, split_address
+from chisurf.plugins.core.formats.address import container_of, join_address, split_address
 from chisurf.plugins.core.formats.decimate import DEFAULT_MAX_POINTS as _DECIMATE_DEFAULT_MAX_POINTS
 
 __all__ = [
@@ -59,6 +59,7 @@ __all__ = [
     "format_rate",
     "import_measurement",
     "open_tttr",
+    "save_tttr",
     "stage_path_if_slow",
     "staged_source",
 ]
@@ -413,7 +414,7 @@ def _read_sidecar_link(local: Path) -> Path | None:
 def _tttrlib_source(local: Path, member: str) -> str:
     """The address ``tttrlib`` opens *member* of the container *local* under:
     ``<container>/<member>`` (:mod:`chisurf.plugins.core.formats.address`)."""
-    return f"{local}/{member}" if member else str(local)
+    return join_address(local, member)
 
 
 #: Default RNG seed for LUT dithering. tttrlib's ``apply_luts_and_shifts``
@@ -641,6 +642,42 @@ def _reading_lock(key):
                 _READING.pop(key, None)
 
 
+_BH_RECORD_SPC600_256 = 8  #: tttrlib's record type of the SPC files with 256 channels
+#: Micro-time channels of the formats that hold fewer than a 16-bit micro time can count.
+_MICRO_TIME_CHANNELS = {".spc": 4096, ".ptu": 32768, ".ht3": 32768}
+
+
+def save_tttr(tttr, path, container: str | None = None) -> None:
+    """Write the photons *tttr* to *path*, in the format of its suffix or *container*.
+
+    tttrlib answers a write that failed with ``False``, and stores a micro time that the format
+    cannot hold as its largest one: both are errors here.
+
+    Raises
+    ------
+    ValueError
+        If the format holds fewer micro-time channels than the photons use.
+    OSError
+        If the file could not be written.
+    """
+    import numpy as np
+
+    path = Path(path)
+    suffix = path.suffix.lower()
+    channels = _MICRO_TIME_CHANNELS.get(suffix)
+    if suffix == ".spc" and tttr.header.tttr_record_type == _BH_RECORD_SPC600_256:
+        channels = 256
+    micro = np.asarray(tttr.micro_times)
+    if channels is not None and micro.size and int(micro.max()) >= channels:
+        raise ValueError(
+            f"a {suffix} file holds {channels} micro-time channels, these photons use "
+            f"{int(micro.max()) + 1}"
+        )
+    written = tttr.write(str(path)) if container is None else tttr.write(str(path), container)
+    if written is False:
+        raise OSError(f"{path.name} could not be written completely")
+
+
 def open_tttr_joined(paths, routine=None, **kwargs):
     """The photon streams *paths*, one after the other, as one :class:`tttrlib.TTTR`.
 
@@ -705,8 +742,9 @@ _TTTR_CACHE: collections.OrderedDict[tuple, object] = collections.OrderedDict()
 _TTTR_CACHE_BYTES = 512 * 1024 * 1024
 
 
+_PHOTON_H5 = "PHOTON-HDF5"  # tttrlib's name of the container type
 #: First bytes of the formats that name themselves, and the container type they are.
-_SIGNATURES = ((b"PQTTTR", "PTU"), (b"\x89HDF\r\n\x1a\n", "PHOTON-HDF5"))
+_SIGNATURES = ((b"PQTTTR", "PTU"), (b"\x89HDF\r\n\x1a\n", _PHOTON_H5))
 
 
 def names_other_format(path, container) -> bool:
@@ -1007,7 +1045,7 @@ def supported_container_types() -> tuple:
     try:
         return tuple(tttrlib.TTTR.get_supported_container_names())
     except Exception:  # pragma: no cover - very old tttrlib
-        return ("PTU", "HT3", "SPC-130", "SPC-600_256", "SPC-600_4096", "PHOTON-HDF5")
+        return ("PTU", "HT3", "SPC-130", "SPC-600_256", "SPC-600_4096", _PHOTON_H5)
 
 
 def resolve_container_type(routine=None):

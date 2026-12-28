@@ -112,6 +112,8 @@ def model(tmp_path: Path, monkeypatch, fake: FakeZenodo) -> ZenodoDepositModel:
     m = ZenodoDepositModel(
         client_factory=lambda base: ZenodoClient(base=base, token="t", session=fake)
     )
+    m.build_command = "{python} build_record.py {config}"
+    m.scan_command = "{python} review_record.py {record}"
     return m
 
 

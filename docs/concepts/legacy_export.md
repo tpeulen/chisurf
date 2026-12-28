@@ -50,7 +50,7 @@ still be read.
 A reader merges the folder by concatenating the `.bur` files and adding each
 companion **column-wise, by position**. Nothing checks the alignment at read
 time: a companion one row short does not fail, it shifts every later burst. So
-the writer keeps the companion contract
+the writer keeps the rules for companion files
 ({src}`chisurf/plugins/core/formats/fluorescence/burst_companion.py`, `write_companion`):
 
 1. one file per measurement, named for the `.bur` stem;

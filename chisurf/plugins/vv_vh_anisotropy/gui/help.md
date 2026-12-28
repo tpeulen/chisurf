@@ -1,32 +1,34 @@
 # VV/VH Anisotropy Decay
 
-This tool is deprecated: use the VV/VH G-Factor plugin and the reader-integrated anisotropy
-workflow instead. It stays for existing data.
+Compute the anisotropy r(t) from a parallel (VV) and a perpendicular (VH) decay, and the value r∞ it ends at.
 
-It computes the fluorescence anisotropy decay r(t) = (VV - g VH) / (VV + 2 g VH) from a file that
-holds the VV decay followed by the VH decay, and the residual
-anisotropy r∞ as the mean of r(t) over a region.
+**Deprecated.** For new work determine G with the [VV/VH G-Factor Calculator](chisurf:tool/vv_vh_g_factor) and fit both decays together with a polarization model; the [Anisotropy Wizard](chisurf:tool/tr_anisotropy) sets this up. A fit of both decays includes the instrument response and the photon statistics; the curve r(t) computed here does not.
 
-## Settings
-G-factor (0 to 10) corrects the different sensitivity of the two channels. Apply
-backgrounds subtracts the constant BG VV and BG VH first. Flip VV↔VH swaps the
-channels of a file whose polarizations are reversed. Shift VH (channels) moves VH by a
-fractional number of channels (interpolated, -150 to 150); points outside the shifted range
-are left out. Points where VV + 2 g VH is not positive are left out of r(t).
+## What goes in
 
-## The r∞ region
-The two green lines of the anisotropy plot, or Region start and Region end, bound the
-channels whose r(t) is averaged. The y axis of the plot is fixed to 0 to 0.45.
+A text file with the VV decay followed by the VH decay, or two curves named VV and VH, from the **Input** section. [Load example](chisurf:example/vv_vh_anisotropy) brings one.
 
-## Files
-The Input section lists the decays of the Datasets workspace (drop a VV/VH file on the ChiSurf
-window to add it): picking a row reads its .dat/.txt file, and two curves named VV and VH are
-analysed as one pair. A file with no numbers is reported on the status line and the loaded data
-stays. Save outputs… writes
-<name>_shifted.dat (VV and the shifted VH), <name>_anisotropy.txt (channel, r(t), r(t) minus
-r∞) and <name>_rinf.csv (file, r∞, region, backgrounds, g).
+## Steps
 
-## Batch
-Batch files… opens the batch window with a snapshot of the current settings: queue files from
-its Input section (the workspace), press Run Batch, then Save CSV…. A file that cannot be
-read gets a row with its error and the others are still processed.
+1. Pick the decay in the [Input section](chisurf:tool/vv_vh_anisotropy#workspace_input_rows).
+2. Set the [G-factor](chisurf:tool/vv_vh_anisotropy#g_factor). **Flip VV↔VH** exchanges the channels of a file with the other order.
+3. Tick **Apply backgrounds** and enter [BG VV and BG VH](chisurf:tool/vv_vh_anisotropy#bg_vv) in counts per channel. **Shift VH (channels)** moves the VH decay.
+4. Drag the two green lines of the [anisotropy plot](chisurf:tool/vv_vh_anisotropy#anisotropy) to the range over which r∞ is averaged.
+5. [Save outputs…](chisurf:tool/vv_vh_anisotropy#request_save) writes the shifted decays, r(t) and r∞. [Batch files…](chisurf:tool/vv_vh_anisotropy#open_batch) does the same for many files with these settings.
+
+## Results
+
+r(t) = (VV − G·VH) / (VV + 2·G·VH). It starts below 0.4 for a dye whose absorption and emission are parallel, and falls to 0 for free rotation. A value **r∞** above 0 means that the rotation is restricted, or that G or the background is wrong.
+
+## Problems
+
+- r(t) rises at the end of the decay: too few photons, or a wrong background. End the range earlier.
+- r(t) is above 0.4: G is wrong, or scattered light contributes.
+- Points where VV + 2·G·VH is zero or negative are left out.
+
+## Learn more
+
+- Introduction: [Introduction to fluorescence decays](docs/getting_started/intro_decays.md)
+- Theory: [Time-resolved fluorescence anisotropy](docs/concepts/anisotropy.md)
+- Guide: [The decay tools, Lazy Lifetime Analysis and synthetic decays](docs/guides/76_decay_analysis_tools.md)
+- Guide: [Fluorescence lifetime and anisotropy decay fitting](docs/guides/10_lifetime_anisotropy_fitting.md)

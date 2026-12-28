@@ -1,12 +1,12 @@
-# ebFRET — hidden Markov analysis of binned smFRET traces
+# ebFRET
 
-This window is a port of the **ebFRET** GUI (van de Meent, Bronson, Wiggins &
-Gonzalez): the same panels, menus, dialogs and analysis. It learns the states
-of a set of donor/acceptor time series — how many there are, their FRET
-levels, their noise and their dwell times — with a hidden Markov model whose
-**prior is shared by every trace** and learned from all of them (empirical
-Bayes). New here? Press **Guide**; it loads a simulated four-state dataset and
-walks you through one analysis.
+Find the FRET states of many short traces of single molecules, their dwell times and the rates between them, from all traces together.
+
+The tool follows the program **ebFRET** (van de Meent, Bronson, Wiggins and Gonzalez) with the same panels and menus. A hidden Markov model describes each trace; what is common to all traces, the prior, is learned from all of them (empirical Bayes). This helps when a single trace is too short to show every state.
+
+## What goes in
+
+Traces of donor and acceptor counts of immobilized molecules in equal time steps. [Load example](chisurf:example/burst_ebfret) loads simulated traces with four states.
 
 ## The window
 
@@ -33,7 +33,7 @@ series. *View → Normalize by Occupancy* scales each state's curve by how much
 it is occupied; *View* also hides the Viterbi paths, the prior or the
 posterior.
 
-## Running an analysis
+## Steps
 
 1. **File → Load** — pick the file type in the dialog's filter list: a saved
    session (`.mat`), raw donor/acceptor `.dat` (stacked `[series donor
@@ -62,7 +62,7 @@ posterior.
 The run happens on the backend; the window keeps redrawing while it works and
 jumps to the series and state count being analysed.
 
-## Choosing the number of states
+## Results
 
 Compare the **lower bound** of the analyses (File → Export → Analysis Summary,
 *Lower_Bound*). It penalises superfluous states, so the model with the largest
@@ -81,11 +81,16 @@ bound is preferred — when two differ by less than the precision, run longer.
 - **Export → Single-molecule Dataset (SMD)** — the chosen model and traces as
   `.mat`, `.json` or `.json.gz`.
 
-## Further reading
+## Problems
 
-- Theory: [ebFRET — variational-Bayes HMM of binned traces](docs/concepts/ebfret.md)
-- Workflow: [Hidden Markov analysis of binned FRET traces](docs/guides/20_ebfret_binned_hmm.md)
-- van de Meent et al., *Biophys. J.* 2014 (ebFRET):
-  [10.1016/j.bpj.2013.12.055](https://doi.org/10.1016/j.bpj.2013.12.055)
-- Bronson et al., *Biophys. J.* 2009 (vbFRET):
-  [10.1016/j.bpj.2009.09.031](https://doi.org/10.1016/j.bpj.2009.09.031)
+- A state with almost no **Occupancy** is not needed: choose fewer states.
+- One more state appears at *E* near 0 in every trace: bleaching. Remove it with **Analysis → Remove Photo-bleaching**.
+- The result changes from run to run: use more **Restarts** and a smaller **Precision**.
+- Dwell times near the length of a frame, or of a trace, are not reliable.
+
+## Learn more
+
+- Introduction: [Introduction to single-molecule burst analysis](docs/getting_started/intro_bursts.md)
+- Theory: [ebFRET: variational-Bayes HMM of binned traces](docs/concepts/ebfret.md)
+- Guide: [Hidden Markov analysis of binned FRET traces (ebFRET)](docs/guides/20_ebfret_binned_hmm.md)
+- Literature: {cite}`vandemeent2014`; {cite}`bronson2009`

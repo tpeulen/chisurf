@@ -184,6 +184,24 @@ Corrected calculations. A result computed before differs by the amount given.
   A region of any shape gives the amplitude of the full image.
 - **Image correlation of dim or small images.** The map was normalised only when its values were
   large: images of 0.02 counts per pixel gave N = 1.3 for 2.0, images of 0.01 gave 6.0.
+- **Split and convert** to a format with fewer micro-time channels joins channels until they fit. All
+  photons beyond the last channel of the new format were put into that channel (27 % of the photons
+  from an HT3 file with 1 ps channels to SPC-130). The original is deleted, where asked for, only
+  after every written file was read back.
+- **Batch analysis** fits the files that were chosen. It fitted the last dataset of the session and
+  reported it under each file's name; batch results made before should be repeated.
+- **Image browser and "Open in ndX"**: a photon on the border of two time windows counts once
+  (183,657 photons in an example instead of 184,225), and the last window is no longer missing.
+- **Light-path simulator**: light that is split and meets again counts once. A detector with a
+  responsivity curve only is converted to quantum efficiency; one without any curve is named.
+- **Sampling with shared parameters** (collapsed sampler): the prior of a shared parameter counted once
+  per dataset, which made its error too small (0.000169 for a true 0.000227; now 0.000224), and
+  draws outside the bounds were dropped afterwards. A dataset without free parameters of its own was left
+  out of the sampling. The global fit itself was not affected.
+- **Burst FCS on Windows**: a population sent from ndXplorer is correlated alone. All bursts of the run
+  were correlated instead.
+- **Image correlation in membranes:** the model has a choice *Geometry*, 3D or membrane. The membrane
+  equation was there but could not be chosen in the window; the 3D one gives N too small by √2 there.
 - **Image correlation: shot noise.** The zero lag within a frame, where every photon meets itself, no
   longer counts in the fit. A sample without blinking got a dark fraction of 0.46; for one with 0.30
   and 30 µs the fit gave 0.54 and 11 µs, now 0.27 and 23 µs.
@@ -289,6 +307,18 @@ Corrected calculations. A result computed before differs by the amount given.
 
 ### Added
 
+- **Start page** in the workspace: add data, load an example or open a project, with one sentence for
+  each kind of analysis and the next step.
+- **Help, Guide and Load example** stand in the first row of every tool. New examples: the whole burst
+  workflow, intensity, micro-time and phasor images, the CLSM generator.
+- **Help and program are linked**: every help page opens its tool, its example and its tour, and every tool its
+  theory, guide and manual pages. The search finds a tool by the words of the task.
+- **Every help page has the same structure**, with an example whose answer is known.
+- **Every analysis has a model summary** in the documentation: assumptions, equations as computed, names in
+  the program, where it fails, and how it was checked (23 theory pages). Guides end with *Check your result*.
+- **Greyed buttons say what they need** in their tooltip; empty plots say what fills them.
+- **Stop for calculations** in the image tools, in the lifetime-FCS simulator and on the busy card.
+  *Run remaining* reports what ran and why a step could not.
 - **Tables scroll inside their own height**, with the header row staying in view, and an empty table says
   why it is empty. All header rows look the same.
 - **Plots of many points** draw 4 to 13 times faster, and dense areas show all samples.
@@ -390,12 +420,41 @@ Corrected calculations. A result computed before differs by the amount given.
 
 ### Fixed
 
+- **Imaging Tools read PTU images whatever the unsaved setup says.** Such an image was refused or read as
+  SPC-130.
+- **ALEX Suite**: the run of the automatic analysis is found by the later steps; the 2CDE map holds every burst.
+- **ebFRET** no longer needs a moving mouse to go on.
+- **Light theme**: measured curves that were white are visible.
+- **A measurement can be added** while the configured MMFDB database is absent.
+- **LUT tools**: the channel plot is drawn 40 times faster.
+- **The Tab key** reaches the fields and buttons of windows with docks; it went back and forth between
+  the dividers.
+- **Long dashed curves** no longer slow the program down (3.7 s per frame for 16,000 points, now 20 ms).
+- **Guided tours**: hints use the names shown in the window, and a tour waits while the tool calculates.
+  The tour of Region MLE includes the fit; that of MaxEnt Decay ends with the result table and its errors.
+- **Guides** go on past a control that is greyed.
+- **Pixel MLE of long scans** works at full time resolution: 1.6 GB of memory instead of 172 GB for a scan of
+  40 frames. New switch *Sum frames*.
+- **FCS filter calculator** refuses a detector without photons in the file; it took the photons of all
+  detectors instead.
+- **2CDE** without a single value is not stored over a good result.
+- **A fit that is being sampled or scanned** takes no second job that would move its parameters.
+- **Projects** are loaded from the path they were saved to, also with a dot in the name, and a damaged
+  node graph no longer keeps a whole project closed.
+- **Simulated SPC files** carry the clock of the simulation.
+- **Assistant**: burst tools no longer lose the last photon of each burst, and a tool call is taken from the text
+  only where the model makes one.
 - **Results of a fit whose data, range or model changed** are no longer shown as its current ones.
   Parameter scans fit the other parameters at every point and work for global fits.
 - **A `.pto` that is just being made is not read as an empty one.** A step that read it at that moment
   found no photons, or a part of them, and said nothing; two steps that made the same container at once
   lost the results of one. The container now appears complete, and one that is made again keeps its old
   state until then, also when the program is stopped in between.
+- **Formulas can be read**: I_DD, R_DA or E_PR have real subscripts in the help, in plots and in labels.
+  Some formulas of the help were wrong, for example 32 instead of 3/2.
+- **The explanation of a plot** shows over the whole plot, not only over its legend.
+- **Browser version:** a saved project, table or folder of results arrives in the browser's downloads;
+  before, it was lost with the page.
 - **`maxent-decay lifetime` and `maxent-decay fret`** work on the command line; both ended with an error.
 - **A `.pto` read while another step stores its results** could look like one without bursts or
   results, also seconds after they were stored; and a container made by another step in the moment
@@ -606,6 +665,10 @@ Corrected calculations. A result computed before differs by the amount given.
 
 ### Changed
 
+- **Units in round brackets** and written-out labels in all tools; fits are listed by the name of their
+  model; the detector setup has one name.
+- **Messages are sentences**; files are shown by name, with the path as the tooltip.
+- **The legend of a plot** takes the corner with the least data.
 - **Accessible volumes use IMP.bff's faster link search by default.** Volumes are
   about 4 to 11 % smaller than with the search of the FPS program and mean dye
   positions move by up to 0.4 A; quenching estimates of a site can change a lot.

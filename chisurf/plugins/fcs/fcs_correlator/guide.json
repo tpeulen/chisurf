@@ -14,14 +14,14 @@
       "await": {"hint": "Press <b>Load example</b> at the top left."}
     },
     {
-      "title": "Only the ticked files are correlated",
-      "text": "The files come from the Datasets workspace: drop TTTR files (or a container) on the ChiSurf window and pick their streams in the <b>Input</b> section above the list. Each file has a tick box. With several files, <b>Correlate files separately</b> correlates each on its own and the merger averages them; off, their photons are stacked into one stream first. The two step switches below decide whether the photon filter and the merger are part of the run; a switched-off step is grey in the rail and Back / Next skip it.",
+      "title": "Choose the files",
+      "text": "Pick photon streams in the <b>Input</b> section and tick the files to correlate.<br/>• <b>Correlate files separately</b> on: one curve per file, which the merger averages. Off: all photons in one stream.<br/>• The two switches below say whether the photon filter and the merger are used.",
       "target": {"name": "files"}
     },
     {
-      "title": "Draw which stretches are correlated",
+      "title": "Leave out bad stretches",
       "page": "files",
-      "text": "Select one file in the table to draw its count-rate trace below the steps; the <b>Regions</b> column counts each file's regions. With <b>✏ Draw</b> on, drag across the trace to add a region, drag a region's edge to move it and right-click it to remove it. Only photons inside a file's regions are filtered and correlated: cut away an aggregate spike, a bubble or the bleaching start. A file without regions is used whole; <b>To all files</b> gives the others the same regions.",
+      "text": "Select a file in the table to see its count-rate trace. With <b>✏ Draw</b> on, drag across the trace to add a region; drag an edge to move it, right-click to remove it.<br/><br/>Only photons inside the regions are used, so you can leave out an aggregate or the bleaching at the start. A file without regions is used whole.",
       "target": {"name": "draw_regions"},
       "await": {"hint": "Switch on <b>✏ Draw</b>."}
     },
@@ -38,9 +38,9 @@
       "await": {"hint": "Press <b>Correlate</b>."}
     },
     {
-      "title": "Lifetime filters come from the Filter Calculator",
+      "title": "Separate species by lifetime",
       "page": "correlator",
-      "text": "<b>Filter Calc...</b> opens the fFCS Filter Calculator in a window of its own and hands it these files, on the same micro-time binning, as its mixed decay. The filters it saves — dropped on the ChiSurf window and picked under <b>Lifetime filters</b> — switch to species-resolved correlation. The other FCS tools (2D-FLCS, the lifetime-FCS simulator, burst-wise FCS and the diffusion / volume calculator) are buttons of their own in the ribbon's <b>Spectroscopy › Correlation</b> group.",
+      "text": "<b>Filter Calc...</b> opens the filter calculator with these files. Save the filters there and pick them here under <b>Lifetime filters</b>: the correlator then gives one curve per species.<br/><br/>Without filters you get the usual correlation of all photons.",
       "target": {"name": "filter_calc"}
     },
     {

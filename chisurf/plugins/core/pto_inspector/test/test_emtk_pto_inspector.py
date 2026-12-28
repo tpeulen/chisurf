@@ -465,7 +465,7 @@ def test_the_help_documents_the_command_line_tool():
 def test_help_exists_its_links_are_live_and_it_draws(app):
     import re
 
-    text = (GUI / "help_emtk.md").read_text()
+    text = (GUI / "help.md").read_text()
     repo = next(p for p in HERE.parents if (p / "pyproject.toml").exists())
     links = re.findall(r"\]\((docs/[^)#]+)\)", text)
     assert links and all((repo / link).is_file() for link in links)

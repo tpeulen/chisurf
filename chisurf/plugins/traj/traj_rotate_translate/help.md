@@ -1,48 +1,29 @@
-# Rotate / translate trajectory
+# Rotate/Translate
 
-Applies one rigid-body transform to every frame, **x′ = R x + t**: rotate
-first, then translate (Å). The result is a new DCD; frame times are kept.
+Move every frame of a trajectory by the same rotation and shift, for example into the position of a reference structure.
 
-## Files
+## What goes in
 
-- **Trajectory** — the DCD to transform. Drop it on the window or press **…**.
-- **Topology** — the PDB that names the atoms; a DCD stores coordinates only.
+- **Trajectory**: a DCD file with the coordinates of all frames.
+- **Topology**: the PDB file that names the atoms. A DCD holds coordinates only, and the order of the atoms must be the same in both.
 
-## Settings
+## Steps
 
-- **Rotation matrix** — the 3×3 matrix R. A matrix that is not a rotation
-  (RᵀR ≠ 1, or det R = −1) shears, scales or mirrors the molecule; the window
-  says so under the matrix, but the save still runs.
-- **Translation [Ang.]** — the vector t added after the rotation.
-- **Stride** — read every Nth frame.
+1. Choose **Trajectory** and **Topology**, or press [Load example](chisurf:example/traj_rotate_translate).
+2. Enter the [Rotation matrix](chisurf:tool/traj_rotate_translate#rotation_matrix) R and [Translation (Å)](chisurf:tool/traj_rotate_translate#translation) t.
+3. Press **Save rotated/translated…** and choose the new file.
 
-## Save rotated/translated…
+## Results
 
-Asks for the output DCD, then transforms chunk by chunk. The log lists each
-step; a failure is shown under the button.
+Each atom moves from x to R·x + t: first the rotation, then the shift. Example: R = ((0, −1, 0), (1, 0, 0), (0, 0, 1)), a turn by 90° about z, with 10 Å along x moves (x, y, z) to (10 − y, x, z). The times of the frames are kept.
 
-## Example
+## Problems
 
-A 90° rotation about z, R = ((0, −1, 0), (1, 0, 0), (0, 0, 1)), plus 10 Å
-along x moves a point (x, y, z) to (10 − y, x, z).
+- *Not a rotation* below the matrix: the numbers would stretch, shear or mirror the molecule. The file is still written; check the matrix.
+- The result is in the wrong place: many programs give the rotation about the centre of the molecule. Here it is about the origin.
 
-## When to use it
+## Learn more
 
-To place a trajectory into the frame of a reference structure, for example
-with the rotation and translation from a superposition done elsewhere.
-
-## Example data and the other trajectory tools
-
-No trajectory of your own? Use the T4 lysozyme ensemble in
-`chisurf/plugins/modelling/fret/examples/olga_t4l/`: `3GUN_NMSim_cl-rep_894.dcd`
-(894 frames) with the topology `3GUN_NMSim_cl-rep-001.pdb`.
-
-This is one of the eight trajectory tools of **Structure › Trajectory**, each its
-own window. A trajectory is usually prepared in the order **Align** (superpose on
-frame 0), **Remove Clashed** (drop frames that cannot exist, on Cα below 3.8 Å),
-then **FRET** (R_DA, κ² and k_FRET per frame).
-
-## Further reading
-
-- [Trajectory tools guide](docs/guides/81_trajectory_tools.md)
-- [Structure trajectories](docs/concepts/structure_trajectories.md)
+- Introduction: [Introduction to structure and modelling](docs/getting_started/intro_structure.md)
+- Theory: [Structure trajectories: superposition, RMSD, clashes and FRET along a trajectory](docs/concepts/structure_trajectories.md)
+- Guide: [Trajectory tools: align, convert, filter, score and FRET a structure ensemble](docs/guides/81_trajectory_tools.md)

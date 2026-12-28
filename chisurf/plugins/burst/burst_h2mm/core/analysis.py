@@ -68,7 +68,8 @@ class Dwell:
     state : int
         Viterbi state of the dwell.
     dur : int
-        Dwell duration in base time units (``0`` for a single-photon dwell).
+        From the dwell's first photon to the first photon of the next dwell, in base time
+        units; the last dwell of a burst ends at its own last photon (:attr:`is_edge`).
     n_photons : int
         Photons in the dwell.
     e : float

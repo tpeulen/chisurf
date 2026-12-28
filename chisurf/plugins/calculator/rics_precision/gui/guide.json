@@ -17,8 +17,8 @@
       }
     },
     {
-      "title": "Why there is a minimum in the middle",
-      "text": "The dwell time trades two failures against each other:<br/><br/><b>Too fast</b> — the molecule has barely moved between neighbouring pixels, so the correlation carries almost no information about D, and few photons land in each pixel anyway.<br/><b>Too slow</b> — it has already decorrelated by the time the next pixel is read, so the correlation has decayed before you sample it.<br/><br/>Neither end is a small penalty. The curve is plotted on log axes precisely because a badly matched dwell is wrong by <i>orders of magnitude</i>, and on a linear axis the whole usable 2–10 % range flattens into a line.",
+      "title": "Why there is a best dwell time",
+      "text": "<b>Too fast</b>: the molecule hardly moves from one pixel to the next, and few photons arrive per pixel. <b>Too slow</b>: it has left before the next pixel is read.<br/><br/>Both make D uncertain by orders of magnitude, so the axes are logarithmic.",
       "target": {
         "attr": "pixel_time_us"
       }
@@ -41,8 +41,8 @@
       }
     },
     {
-      "title": "Read the trough as an order of magnitude, not a setting",
-      "text": "Your own dwell is marked on the curve, and the status line turns it into a sentence — how good it is, and how much better the best dwell would be.<br/><br/>Rough guide: <b>below 5 %</b> means differences between conditions will be measurable; <b>5–20 %</b> is usable for a large effect; above that the experiment is unlikely to answer the question.<br/><br/>Two honest limits. Each point is <b>itself a Monte-Carlo estimate</b> — about 10 % at the default repeat count — so the position of the minimum is an order of magnitude and not a value to dial in. And precision is quoted <b>per frame count, not per unit time</b>: a slower scan in this comparison is also a longer acquisition, so read the table's implied line and frame times before choosing.<br/><br/>The <b>?</b> button has the rest.",
+      "title": "Read the curve",
+      "text": "Your dwell time is marked, and the status line says how much better the best one would be.<br/><br/>An uncertainty of D <b>below 5 %</b> shows small differences between samples; <b>5 to 20 %</b> is enough for large ones.<br/><br/>The points are simulated and scatter by about 10 %: do not read the minimum too precisely. A longer dwell time also makes the measurement longer.",
       "target": {
         "action": "plot"
       }

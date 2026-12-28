@@ -58,6 +58,8 @@ class HmmViewModel:
         self._fit: HmmFit | None = None
         self._scan: StateScan | None = None
         self._status = "Load one or more traces, then fit."
+        #: Why the last file that could not be read was not.
+        self._unread = ""
 
     # -- observer ------------------------------------------------------------
 
@@ -120,7 +122,8 @@ class HmmViewModel:
 
     @time_step.setter
     def time_step(self, value) -> None:
-        self.settings.time_step = max(float(value), 1e-12)
+        if float(value) > 0:  # a dwell time in bins of no width means nothing
+            self.settings.time_step = float(value)
         self.notify()
 
     @property
@@ -192,19 +195,22 @@ class HmmViewModel:
         self._traces = [np.atleast_2d(np.asarray(t, dtype=float)) for t in traces]
         self._traces = [t.T if t.shape[0] == 1 and t.shape[1] > 1 else t for t in self._traces]
         self._labels = list(labels or [f"trace {i + 1}" for i in range(len(self._traces))])
+        self._unread = ""
         self._fit = self._scan = None
         self.notify()
 
     def load(self) -> None:
         """Read every selected file into memory (no fitting)."""
         traces, labels = [], []
+        self._unread = ""
         for path in self.files:
             try:
                 traces.append(load_trace(path))
                 labels.append(pathlib.Path(path).name)
             except Exception as exc:
                 logger.warning("HMM: cannot read %s: %s", path, exc)
-                self._status = f"Cannot read {pathlib.Path(path).name}: {exc}"
+                self._unread = f"Cannot read {pathlib.Path(path).name}: {exc}"
+                self._status = self._unread
         self._traces, self._labels = traces, labels
 
     @property
@@ -233,7 +239,7 @@ class HmmViewModel:
     def run(self) -> None:
         """Fit the HMM to the loaded traces (blocking; call off the UI thread)."""
         if not self.traces:
-            self._status = "No traces loaded."
+            self._status = self._unread or "No traces loaded."
             return
         try:
             self._fit = fit_traces(self.traces, self.settings)
@@ -242,6 +248,7 @@ class HmmViewModel:
                 f"{fit.n_states} states · log L = {fit.log_likelihood:,.1f} · "
                 f"BIC = {fit.bic:,.1f} · {fit.n_iterations} iterations"
                 + ("" if fit.converged else " · did not converge")
+                + (f" · {self._unread}" if self._unread else "")
             )
         except Exception as exc:
             logger.exception("HMM fit failed")
@@ -251,7 +258,7 @@ class HmmViewModel:
     def run_scan(self) -> None:
         """Score the state-count range (blocking; call off the UI thread)."""
         if not self.traces:
-            self._status = "No traces loaded."
+            self._status = self._unread or "No traces loaded."
             return
         try:
             self._scan = scan_state_counts(

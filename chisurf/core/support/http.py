@@ -123,12 +123,17 @@ class Response:
 
     @property
     def encoding(self) -> str:
-        """Character set from the ``Content-Type`` header, defaulting to UTF-8."""
+        """Character set from the ``Content-Type`` header; UTF-8 without one or with an unknown one."""
         content_type = self.headers.get("Content-Type", "")
         for part in content_type.split(";"):
             part = part.strip()
             if part.lower().startswith("charset="):
-                return part.split("=", 1)[1].strip('"') or "utf-8"
+                name = part.split("=", 1)[1].strip('"') or "utf-8"
+                try:
+                    b"a".decode(name, errors="replace")
+                except LookupError:  # no such encoding, or one that is not for text ("hex")
+                    return "utf-8"
+                return name
         return "utf-8"
 
     @property

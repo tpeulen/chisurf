@@ -170,7 +170,7 @@ the entropy-regularised programme is IMP.bff's Skilling–Bryan engine
 {cite}`skilling1984`, ported from tttrlib. Both
 carry the usual TCSPC nuisances — time shift, background, scatter, IRF
 background — and fit them alongside the distribution. The result of the solver carries a second $\chi^2$ (`chisq_pearson`,
-headless only), weighted by the model rather than by the data. It was never
+in a script only), weighted by the model rather than by the data. It was never
 optimised against and so can disagree: 1.053 against 1.047 for the simulated
 distribution of the model summary at $\nu$ = 0.1.
 

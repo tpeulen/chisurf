@@ -238,7 +238,8 @@ def test_main_action_end_to_end(workdir, tmp_path):
     assert not app.model.error_text
     # what the windows derived from the result
     view = app._view_of_results()
-    assert [e["badge"] for e in view["entries"]][0] == "τ=1.00 ns"
+    # simulated with 1.0 ns; the error of 60 000 photons is 0.5 %, the cut IRF adds 1 %
+    assert [e["badge"] for e in view["entries"]][0] == "τ=1.01 ns"
     assert len(list(view["found"])) == 4 and len(view["labels"]) == 4
     assert view["curves"] is not None and len(view["curves"].channels) == 256
     # select another region: the derived data follows
@@ -391,6 +392,16 @@ def test_guide_targets_are_reachable_and_tour_waits_for_outcomes(workdir):
     app.form.on_used("load_example")
     assert tour.awaiting
     app._job_method = "load_demo"
+    app._job_finished()
+    assert not tour.awaiting
+    # so does the step of the fit: a preview does not end it, a finished run does
+    app.model.molecule_entries = lambda: [object()]
+    tour.start(next(i for i, s in enumerate(steps) if tour._target_key(s.get("target")) == "Run"))
+    app.form.on_used("request_run")
+    app._job_method = "preview_regions"
+    app._job_finished()
+    assert tour.awaiting
+    app._job_method = "run"
     app._job_finished()
     assert not tour.awaiting
     # the step texts name controls of this app (no emoji labels)

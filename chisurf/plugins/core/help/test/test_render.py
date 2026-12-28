@@ -125,6 +125,19 @@ def test_a_fraction_in_a_sentence_is_slashed_not_stacked():
     assert html_math(r"\frac{a+b}{c}") == "(<i>a</i>+<i>b</i>)/<i>c</i>"
 
 
+@pytest.mark.parametrize(
+    "latex, shown",
+    [
+        (r"\lceil n/b\rceil", "⌈<i>n</i>/<i>b</i>⌉"),
+        (r"\lfloor n/b\rfloor", "⌊<i>n</i>/<i>b</i>⌋"),
+        (r"r\otimes I", "<i>r</i>&#8201;⊗&#8201;<i>I</i>"),
+        (r"t\bmod T", "<i>t</i>&#8201;mod&#8201;<i>T</i>"),
+    ],
+)
+def test_rounding_convolution_and_modulo_stay_text_in_a_sentence(latex, shown):
+    assert html_math(latex) == shown
+
+
 def test_an_inline_image_is_centred_on_the_line():
     """The few that remain must not hang below the baseline."""
     renderer = MathRenderer()
@@ -488,6 +501,38 @@ def test_a_heading_with_maths_keeps_a_usable_id():
     # ...and nothing of the attribute leaked into the words the reader sees.
     visible = re.sub(r"<[^>]+>", "", html.split("</h2>")[0])
     assert visible.strip() == "Where the reference D comes from"
+
+
+def test_a_comment_line_is_not_shown():
+    page = (
+        "% checked in December\n\nOne.\n\n% a note\n% of two lines\nTwo.\n\n```\n%run a.py\n```\n"
+    )
+    shown = render_body(page)
+    assert "checked" not in shown and "note" not in shown and "of two lines" not in shown
+    assert "One." in shown and "Two." in shown and "%run a.py" in shown
+    # a percent sign that only the line break put there is text
+    assert "% of the bursts" in render_body("It keeps 95\n% of the bursts.")
+
+
+def test_no_sentence_is_lost_as_a_comment():
+    """A line of a paragraph that starts with ``%`` is missing on the web page: MyST reads a comment."""
+    from chisurf.plugins.core.help.api.toc import docs_root, repository_root
+
+    lost = []
+    for root in (docs_root(), repository_root() / "chisurf" / "plugins"):
+        for page in root.rglob("*.md"):
+            if "_build" in page.parts:
+                continue
+            fence, before = "", ""
+            for number, line in enumerate(page.read_text(encoding="utf-8").splitlines(), 1):
+                mark = line.strip()[:3]
+                if mark in ("```", "~~~"):
+                    fence = "" if mark == fence else fence or mark
+                elif not fence and line.startswith("%") and before.strip():
+                    if not before.startswith("%"):
+                        lost.append(f"{page.relative_to(repository_root())}:{number}")
+                before = line
+    assert not lost, lost
 
 
 def test_no_page_writes_a_reference_by_hand():

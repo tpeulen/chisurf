@@ -5,6 +5,7 @@
     "formats": "*"
   },
   "display_name": "Spectroscopy:Imaging:PSF Determination",
+  "keywords": ["point spread function", "beads", "focus size", "w0", "z0", "bead scan"],
   "description": "3D Gaussian PSF fitting and bead detection for confocal microscopy.",
   "authors": [
     "Thomas-Otavio Peulen"

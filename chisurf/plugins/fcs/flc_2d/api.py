@@ -170,6 +170,18 @@ def _decay_histogram(micro_times: np.ndarray, n_bins: int) -> np.ndarray:
     return np.bincount(idx, minlength=n_bins)[:n_bins].astype(float)
 
 
+def _fit_window(decay: np.ndarray, gate: tuple[int, int] | None, *, has_irf: bool) -> slice:
+    """The channels of *decay* a fit uses: the gate, or all of them.
+
+    With an IRF the rising edge is modelled. Without one the fit starts at the maximum
+    inside the gate: an unmodelled rise drives NNLS to zero.
+    """
+    lo, hi = (0, decay.size) if gate is None else (max(int(gate[0]), 0), int(gate[1]))
+    if hi <= lo or not np.any(decay[lo:hi]):
+        raise ValueError(f"no photon in the micro-time gate (channels {lo} to {hi})")
+    return slice(lo if has_irf else lo + int(np.argmax(decay[lo:hi])), hi)
+
+
 def lifetime_spectrum(
     micro_times: np.ndarray,
     n_microtime_bins: int,
@@ -207,15 +219,7 @@ def lifetime_spectrum(
     """
     n_bins = int(n_microtime_bins)
     decay = _decay_histogram(micro_times, n_bins)
-    if gate is None:
-        # With an IRF the rising edge is modelled, so fit the whole gate. Without one we
-        # tail-fit from the decay maximum, otherwise the unmodelled rise drives NNLS to
-        # zero.
-        lo = int(np.argmax(decay)) if irf is None else 0
-        hi = n_bins
-    else:
-        lo, hi = gate
-    sl = slice(int(lo), int(hi))
+    sl = _fit_window(decay, gate, has_irf=irf is not None)
     decay = decay[sl]
     time_ns = (np.arange(n_bins) * micro_time_resolution_ns)[sl]
     tau = lifetime_grid(tau_range[0], tau_range[1], n_components)
@@ -233,6 +237,7 @@ def lifetime_lcurve(
     irf: np.ndarray | None = None,
     irf_time_ns: np.ndarray | None = None,
     method: str = "nnls",
+    gate: tuple[int, int] | None = None,
 ):
     """Sample the L-curve of the 1D lifetime inversion (for regularization diagnostics).
 
@@ -242,8 +247,7 @@ def lifetime_lcurve(
     """
     n_bins = int(n_microtime_bins)
     decay = _decay_histogram(micro_times, n_bins)
-    lo = int(np.argmax(decay)) if irf is None else 0
-    sl = slice(lo, n_bins)
+    sl = _fit_window(decay, gate, has_irf=irf is not None)
     decay = decay[sl]
     time_ns = (np.arange(n_bins) * micro_time_resolution_ns)[sl]
     tau = lifetime_grid(tau_range[0], tau_range[1], n_components)

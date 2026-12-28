@@ -31,7 +31,7 @@
     },
     {
       "title": "What a Python pane knows",
-      "text": "A Python pane is the main window's console: <code>cs</code> is the package, <code>api</code> the session (fits, datasets, parameters), <code>gui</code> the window. Tab completes against the live objects and <code>obj?</code> explains anything. The <b>?</b> lists the keys and the <code>%</code> commands.",
+      "text": "A Python pane is the main window's console: <code>cs</code> is the package, <code>api</code> the session (fits, datasets, parameters), <code>gui</code> the window. Tab completes against the live objects and <code>obj?</code> explains anything. <b>Help</b> lists the keys and the <code>%</code> commands.",
       "target": {"name": "help"}
     }
   ]

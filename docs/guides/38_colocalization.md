@@ -180,7 +180,7 @@ Under the hood the paint is the same kind of region as a mask drawn on an image
 ({ref}`concept-region-properties`) — so it can be combined with another region
 or stored with the analysis.
 
-## Headless / CLI
+## From the command line
 
 Everything the GUI does is available without it:
 
@@ -198,7 +198,7 @@ TIFF, pass channel indices: `-a 0 -b 1`.
 
 Two runnable examples ship with ChiSurf:
 
-* {src}`examples/scripts/colocalization.py` — headless script covering both regimes on
+* {src}`examples/scripts/colocalization.py` — a script covering both regimes on
   synthetic data whose answer is known by construction, with assertions (it runs
   as part of the test suite).
 * `examples/notebooks/Colocalization.ipynb` (plus its `.py` cell-script twin) — the
@@ -225,7 +225,7 @@ print(costes_significance(a, b, block=4, n_randomizations=200, seed=0)["p_value"
 print(van_steensel(a, b, max_shift=12)["peak_shift"])
 ```
 
-`load_image_stack` is the shared image seam: the same call returns the same
+`load_image_stack` is the one function that loads images: the same call returns the same
 `(frame, channel, y, x)` stack for a TIFF and for a photon stream, and takes
 `windows={...}` to build one channel per named detector window.
 

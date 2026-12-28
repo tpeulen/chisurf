@@ -340,7 +340,11 @@ def encode_records(engine, params: dict[str, Any]) -> np.ndarray:
             "index map (one hardware channel per simulated channel), not det/src pairs"
         )
     enc.ch_conversion = tttrlib.VectorUint16(conv)
-    enc.n_microtime_channels = int(params.get("N_tac_channels", 4096))
+    channels = int(params.get("N_tac_channels", 4096))
+    if channels > 4096:
+        # a later channel would come back at the start of the decay
+        raise ValueError(f"an SPC-132 record holds 4096 micro-time channels, not {channels}")
+    enc.n_microtime_channels = channels
     enc.microtime_resolution = float(params.get("tac_dt", 0.004069))
     enc.laser_period = float(params.get("laser_period", 13.596))
     # B&H reverse start-stop: the hardware writes `n_channels-1 - micro_time`

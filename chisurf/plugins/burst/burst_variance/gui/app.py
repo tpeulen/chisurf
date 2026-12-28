@@ -456,7 +456,9 @@ class VarianceApp(RunStepApp):
                     else variance.MAPS[key].get("label", key)
                 )
                 if im.begin_tab_item(tr(label)):
-                    model.tab = i
+                    if model.tab != i:
+                        model.tab = i
+                        self.tour.notify_used(f"tab_{i}")
                     im.end_tab_item()
                 im.set_item_tooltip(tr(f"Plot of {label}."))
                 self.remember(f"tab_{i}")
@@ -514,6 +516,8 @@ class VarianceApp(RunStepApp):
                 )
                 points = {k: v for k, v in points.items() if k == "dynamic"}
             self._scatter(points)
+            # inside the plot: after end_plot() the last item is the legend
+            self.remember(f"{name}_plot", (*implot.get_plot_pos(), *implot.get_plot_size()))
             for (label, (x, y)), colour, dash in zip(
                 model.curves(name).items(), (ORANGE, RED), (None, (6.0, 4.0))
             ):
@@ -528,7 +532,6 @@ class VarianceApp(RunStepApp):
                 "inside the burst. The orange line, where drawn, is the mean scatter of a static molecule."
             )
         )
-        self.remember(f"{name}_plot")
 
     def _map_plot(self, key: str, height: float) -> None:
         spec = variance.MAPS[key]
@@ -554,6 +557,8 @@ class VarianceApp(RunStepApp):
                     colour = BLUE if i == 0 else SERIES[i % len(SERIES)]
                     implot.set_next_marker_style(implot.MARKER_CIRCLE, 3.0, colour, 0.0, colour)
                     implot.plot_scatter(tr(label), x, y)
+            # inside the plot: after end_plot() the last item is the legend
+            self.remember(f"map_{key}_plot", (*implot.get_plot_pos(), *implot.get_plot_size()))
             implot.end_plot()
         im.set_item_tooltip(
             tr(
@@ -561,7 +566,6 @@ class VarianceApp(RunStepApp):
                 f"{spec['x'].upper()}, coloured by the two classes."
             )
         )
-        self.remember(f"map_{key}_plot")
 
 
 def create_app(**_kwargs) -> VarianceApp:

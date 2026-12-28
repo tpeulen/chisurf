@@ -175,6 +175,9 @@ class PchApp(RestsWhenIdle, ImApp):
             kf, pf = model.fit_curve()
             if len(kf):
                 implot.plot_line("fit", kf, pf)
+            # inside the plot: after end_plot() the last item is the legend
+            place = (*implot.get_plot_pos(), *implot.get_plot_size())
+            self.item_rects["region"] = place
             if model.result is not None:
                 low = implot.drag_line_x(_LINE_LOW, float(model.fit_low))
                 high = implot.drag_line_x(_LINE_HIGH, float(model.fit_high))
@@ -188,7 +191,6 @@ class PchApp(RestsWhenIdle, ImApp):
                 "the χ² of an existing fit is recomputed over it."
             )
         )
-        self.item_rects["region"] = im.get_item_rect()
 
     def _draw_input(self) -> None:
         named = self.workspace_input

@@ -79,6 +79,8 @@ class ColocViewModel:
         self._stack = None
         self._result: ColocalizationResult | None = None
         self._metrics: dict = {}
+        #: The channel pair of the result.
+        self._computed_pair: tuple[str, str] = ("", "")
         self.results_text: str = (
             "Pick a TIFF stack or photon-stream image in the Input section and press Run."
         )
@@ -246,7 +248,11 @@ class ColocViewModel:
         return is_photon_stream(self.filename)
 
     def refresh_display(self, value=None) -> None:
-        """Re-render after a channel pick (AutoForm calls bound methods as ``fn(value)``)."""
+        """Show the picked pair; a result of another pair is dropped, it would stand under its name."""
+        if self._result is not None and (self.channel_a, self.channel_b) != self._computed_pair:
+            self._result = None
+            self._metrics = {}
+            self.results_text = f"{self.channel_a} vs {self.channel_b}: press Run."
         self.notify("run")
 
     def _channel_axis(self):
@@ -432,6 +438,7 @@ class ColocViewModel:
         if self.auto_threshold:
             self.threshold_a = self._metrics.get("threshold_a", self.threshold_a)
             self.threshold_b = self._metrics.get("threshold_b", self.threshold_b)
+        self._computed_pair = (self.channel_a, self.channel_b)
         ny, nx = out["shape"]
         pcc = self._metrics.get("pearson", float("nan"))
         self.results_text = (

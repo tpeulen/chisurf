@@ -16,6 +16,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+from chisurf.plugins.core.formats.address import canonical_address
 from chisurf.plugins.emtk_test_input import Driver
 
 DATA = Path(__file__).parents[2] / "burst_selection" / "tests" / "data" / "bh_spc132_sm_dna"
@@ -234,13 +235,13 @@ def test_the_workflow_hands_every_step_its_input(hub, files):
     assert ctx.legacy_burst_folder is None
     run = analysis_path(ctx)  # the search's run, named as the search names it
     assert run.parent.name == "m000.pto" and run.name.startswith("sliding_window_All 0.1500#60")
-    assert c["variance"].model.run_path == str(run)
+    assert c["variance"].model.run_path == canonical_address(run)
     assert {
         d: v["chs"]
         for d, v in c["variance"].model.setup["detectors"].items()
         if d in ("G|G", "R|G")
     } == {"G|G": [0, 1], "R|G": [8, 9]}
-    assert c["two_cde"].model.folder == str(run)
+    assert c["two_cde"].model.folder == canonical_address(run)
     assert (c["two_cde"].model.donor_channels_text, c["two_cde"].model.file_type) == (
         "0,1",
         "SPC-130",
@@ -261,12 +262,12 @@ def test_the_workflow_hands_every_step_its_input(hub, files):
         "Number of Photons (R|G)",
     )
     # every file of the measurement, not only the first
-    assert c["burst_fcs"].controller.files == [str(p) for p in ctx.bur_files]
+    assert c["burst_fcs"].controller.files == [canonical_address(p) for p in ctx.bur_files]
     assert [p["pair_name"] for p in c["burst_fcs"].controller._pair_presets] == [
         "G|G_ACF",
         "R|G_ACF",
     ]
-    assert c["burst_gs"].model.bur_files == [str(run)]
+    assert c["burst_gs"].model.bur_files == [canonical_address(run)]
     assert (c["burst_gs"].model.donor_channels, c["burst_gs"].model.acceptor_channels) == (
         "0, 1",
         "8, 9",
@@ -293,7 +294,9 @@ def test_a_fused_run_redirects_the_later_steps(hub, files):
     fusion.model.folder_written(str(fused))  # what the step's Fuse button announces
     assert hub.context.burst_folder == fused and hub.context.legacy_burst_folder is None
     assert hub.context.bur_files == [fused]  # the MLE steps read the fused run too
-    assert hub.children["variance"].model.run_path == str(fused)  # an open step follows
+    assert hub.children["variance"].model.run_path == canonical_address(
+        fused
+    )  # an open step follows
     # a new search supersedes the fusion
     hub._selection_done(hub.children["selection"].model)
     assert hub.context.burst_folder.parent.name == "m000.pto" and hub.context.burst_folder != fused
@@ -314,6 +317,19 @@ def test_send_to_mle_reaches_the_mle_step(hub, files):
     np.testing.assert_array_equal(session.irf_np["G|G"], np.ones(n))
     np.testing.assert_array_equal(session.bg_np["G|G"], np.full(n, 0.5))
     assert hub.context.irf_background_patterns == patterns
+
+
+def test_the_irf_step_bins_like_the_fit_it_feeds(hub, files):
+    """At its own default of 1 the patterns had 8192 channels, the decays 256: nothing was fitted."""
+    drv = walk_to_bursts(hub, files)
+    hub.setup_model.data["tttr_reading"]["micro_time_binning"] = 32
+    hub.setup_model.changed()
+    drv.draw(2)
+    for role in ("mle", "irf_bg"):
+        hub.select(role)
+        drv.draw(2)
+    assert hub.children["mle"].model.session.template.micro_time_binning == 32
+    assert hub.children["irf_bg"].model.micro_time_binning == 32
 
 
 def test_guide_steps_point_at_real_controls(hub):

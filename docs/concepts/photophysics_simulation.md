@@ -145,7 +145,7 @@ recovers static, independent species.
 
 Running the engine interleaves all species and the background into one
 time-ordered event list and encodes it as a real TTTR container (PTU/HT3/SPC), or
-returns the native arrays directly:
+returns the arrays directly:
 
 - **macro-time** — the absolute arrival time (window index × step + within-window
   offset), the axis correlation and burst-search operate on;
@@ -191,7 +191,7 @@ they don't, the simulator has isolated the bias before it reaches real data.
 The map-based CLSM generator treats brightness as an emitter rate, not a
 fixed output photon count. Its scan rounds dwell to whole integration windows;
 expected counts depend on that effective exposure and on the excitation
-profile. Native default random seeds make unchanged inputs reproducible.
+profile. Default random seeds make unchanged inputs reproducible.
 [The generator workflow](../guides/98_clsm_generator.md) records the current
 window size, settings restoration and 10 ms exposure granularity. Restoring
 preferences does not restore a previously generated stream; Generate performs

@@ -2,6 +2,7 @@
   "id": "tttr_to_pto",
   "version": "1.0.0",
   "display_name": "File:Data:⇄ .pto",
+  "keywords": ["convert ptu", "container", "archive", "pto", "photon-hdf5"],
   "description": "Convert between a vendor photon file (.ptu, .spc, .ht3, ...) and ChiSurf's own .pto container, in either direction. Pick photon streams of the Datasets workspace: a vendor file is packed into a .pto beside it, a stream of a .pto unpacks the vendor file(s) it embeds back out. The source is kept and the result verified byte-for-byte before anything is ever deleted; what is written enters the workspace as children of what it came from. Packing is also offered as a one-time nag wherever a plugin loads a vendor file as the working measurement.",
   "authors": [
     "Thomas-Otavio Peulen"

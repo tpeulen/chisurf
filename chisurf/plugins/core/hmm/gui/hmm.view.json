@@ -24,7 +24,7 @@
             {"type": "choice", "attr": "covariance_type", "label": "Covariance",
              "options": ["full", "diag", "spherical", "tied"],
              "description": "Shape of the emission covariance: full = an unrestricted matrix per state; diag = one variance per channel; spherical = one variance per state; tied = one matrix shared by all states. Fewer parameters are more stable on short traces."},
-            {"type": "value", "attr": "time_step", "kind": "float", "label": "Bin width (s)", "decimals": 6, "minimum": 0.0, "maximum": 1000.0,
+            {"type": "value", "attr": "time_step", "kind": "float", "label": "Bin width (s)", "decimals": 9, "minimum": 0.0, "maximum": 1000.0,
              "description": "Duration of one time bin. Dwell times and transition rates are reported in these units; leave at 1 to report them in bins."},
             {"description": "Fit options: maximum iterations, convergence tolerance, acceleration, decoding and random seed.", "type": "panel", "title": "Fitting", "n_col": 2, "collapsed": true, "sections": [
               {"type": "value", "attr": "n_iter", "kind": "int", "label": "Max EM maps", "minimum": 1, "maximum": 100000,

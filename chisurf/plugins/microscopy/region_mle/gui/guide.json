@@ -2,8 +2,8 @@
   "_comment": "Guided tour for Region MLE. Steps point at real controls and wait for the user to press them — there is deliberately no 'do it for me' button, because someone who watched a button being pressed has not learned where it is. Read by chisurf.gui.widgets.tools.guided_tour.",
   "steps": [
     {
-      "title": "One lifetime per region, and none of them found here",
-      "text": "This tool fits a <b>single fluorescence lifetime per region</b> by Poisson maximum likelihood — the 2I* estimator, on the VV and VH decays together.<br/><br/>It does <b>not</b> segment. The regions come from the <b>Spot Finder</b>, or from a saved label image. That separation is deliberate: a fit that finds its own regions cannot be shown what it is about to fit, which is exactly how a tuned preview and the run that followed it stopped agreeing.<br/><br/>Seven steps, about two minutes.",
+      "title": "One lifetime per region",
+      "text": "The tool fits <b>one fluorescence lifetime for each region</b> of an image, from its VV and VH photons together.<br/><br/>The regions come from the <b>Spot Finder</b> or from a saved label image; this tool does not look for them itself.",
       "target": {}
     },
     {
@@ -24,8 +24,8 @@
       }
     },
     {
-      "title": "Which detection to fit",
-      "text": "A measurement can hold more than one detection — the same field segmented two ways, to be compared. <b>Detection</b> names which one this fit answers for, and the fit answers for exactly those regions and no others.<br/><br/><b>Min photons</b> is the honesty threshold: a region below it is not fitted, and keeps a row with NaN parameters rather than vanishing. A missing row would silently shift every result after it when tables are merged.",
+      "title": "Choose the regions",
+      "text": "A measurement can hold several sets of regions. Choose one under <b>Detection</b>.<br/><br/>Regions with fewer photons than <b>Min photons</b> are not fitted; their row stays in the table without values.",
       "target": {
         "title": "Regions"
       }
@@ -44,12 +44,22 @@
         "action": "Preview"
       },
       "await": {
-        "hint": "Press <b>Preview</b>, then press <b>Run</b> to fit."
+        "hint": "Press <b>Preview</b>."
       }
     },
     {
-      "title": "Read the decay, not only the number",
-      "text": "Open the <b>Decay</b> tab, after choosing a region in the <b>Regions</b> tab. You get the data, the fitted model, the IRF and the background on a log axis, with the <b>weighted residuals</b> above sharing the time axis — so a systematic deviation lines up with the channel that caused it. It is the same panel the burst-wise MLE draws, because a region and a burst are the same measurement under different membership rules.<br/><br/>Check the fitted τ against the demo's 1.0, 3.6, 2.2 and 0.6 ns; they agree within 3 %.",
+      "title": "Fit the regions",
+      "text": "<b>Run</b> fits the photons of each region with one lifetime. The window stays usable; the <b>Regions</b> tab shows the lifetimes when the fit has ended.",
+      "target": {
+        "action": "Run"
+      },
+      "await": {
+        "hint": "Press <b>Run</b>."
+      }
+    },
+    {
+      "title": "Check the fits",
+      "text": "Choose a region in the <b>Regions</b> tab, then open <b>Decay</b>: data and model, with the residuals above. In a good fit the residuals look like noise.<br/><br/>The fit finds the lifetimes of the example, 1.0, 3.6, 2.2 and 0.6 ns, within 3 %, and <b>2I*</b> of each region is near 1.",
       "target": {
         "title": "Decay"
       }

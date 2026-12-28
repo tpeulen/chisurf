@@ -114,6 +114,7 @@ class FlcClient:
         irf_time_ns: Any | None = None,
         method: str = "nnls",
         reg: float | None = None,
+        gate: tuple[int, int] | None = None,
     ) -> dict[str, Any]:
         """Resolve a 1D lifetime distribution via RPC."""
         return self._call(
@@ -130,6 +131,7 @@ class FlcClient:
                 else np.asarray(irf_time_ns, dtype=float).tolist(),
                 "method": str(method),
                 "reg": reg,
+                "gate": None if gate is None else [int(v) for v in gate],
             },
         )
 
@@ -143,6 +145,7 @@ class FlcClient:
         irf: Any | None = None,
         irf_time_ns: Any | None = None,
         method: str = "nnls",
+        gate: tuple[int, int] | None = None,
     ) -> dict[str, Any]:
         """Compute L-curve diagnostics via RPC."""
         return self._call(
@@ -158,6 +161,7 @@ class FlcClient:
                 if irf_time_ns is None
                 else np.asarray(irf_time_ns, dtype=float).tolist(),
                 "method": str(method),
+                "gate": None if gate is None else [int(v) for v in gate],
             },
         )
 

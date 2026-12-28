@@ -763,6 +763,7 @@ def _restore_linked(record: dict[str, Any], project_dir: Any, project_path: Any 
     from chisurf.core.data import ImageDataset, LinkedDataset, PhotonStreamDataset
     from chisurf.core.project.links import resolve
     from chisurf.core.project.remote_links import is_remote
+    from chisurf.plugins.core.formats.address import join_address
 
     link = record.get("link")
     if not isinstance(link, dict):
@@ -774,7 +775,7 @@ def _restore_linked(record: dict[str, Any], project_dir: Any, project_path: Any 
         # saved); reading goes through the cache (LinkedDataset.read_address).
         address = str(link["uri"])
     if resolution.ok and link.get("embedded") and link.get("member") and project_path is not None:
-        address = f"{address}/{link['member']}"  # a measurement container embedded whole
+        address = join_address(address, link["member"])  # a measurement container embedded whole
     common = {"link": link, "name": record.get("name", ""), "unique_identifier": record["uid"]}
     photons = record.get("photons")
     if record.get("data_kind") == "photons":

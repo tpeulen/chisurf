@@ -99,7 +99,7 @@ occur. This $G$ plateaus at **1**, the convention with $G_\infty = 1$ above.
   $T_\text{end}-\tau$, channel 2 after $T_0+\tau$), which removes the long-lag
   upturn a slowly decaying intensity produces with the global rates
   {cite}`schatzel1990`.
-- **Macro plus micro time.** Replacing each macro time by
+- **Macro plus micro time.** Replacing each macro-time by
   $t = t_\text{macro}\, n_\text{TAC} + \mu$ makes the clock one TAC channel
   wide, so one curve spans picoseconds (antibunching, rotation) to seconds
   {cite}`felekyan2005` (`felekyan`, and **Use the micro times** in the FCS **Correlator**). It
@@ -126,7 +126,7 @@ cross-correlation equals the true autocorrelation; this split-beam arrangement
 is that of {cite}`hanburybrown1956`. The price is half the photons per channel,
 not a smaller amplitude. Where only one detector is available, the afterpulse
 term can be measured and subtracted {cite}`zhao2003`, or filtered out using the
-micro time — afterpulses are flat in micro time, unlike fluorescence
+micro-time — afterpulses are flat in micro-time, unlike fluorescence
 {cite}`enderlein2005afterpulsing`.
 
 ### Error bars
@@ -689,7 +689,7 @@ amplitude, baseline) and {src}`chisurf/core/models/fcs/relaxation.py`
   aberrations bias $G(0)$ and which bias $\tau_D$.
 - {cite}`wahl2003`, {cite}`laurence2006`, {cite}`felekyan2005` — the three
   time-tag correlators tttrlib implements (multiple-tau, arbitrary bins, macro
-  plus micro time).
+  plus micro-time).
 - {cite}`sheppard1977` — the theoretical foundation of confocal image formation; the PSF that FCS measures in.
 - {cite}`koppel1974` — the variance of a measured curve from counting
   statistics; {cite}`wohland2001` — which way of estimating it to trust.
@@ -714,7 +714,7 @@ files and steps, photon/burst filter, correlator (multi-tau settings and **Split
 separately), and the merger. Splits give the merger repeats to average and reject; the mean and its standard error are
 saved as a `.cor` file. 2D-FLCS, the Lifetime-FCS Simulator, Burst-wise FCS, the diffusion/volume calculator and the
 fFCS filter calculator are tools of their own in the same ribbon group; **Filter Calc...** hands the workflow's files to
-the filter calculator. Settings, the `.cor` format and the headless equivalent:
+the filter calculator. Settings, the `.cor` format and the same from a script:
 [FCS toolbox](../guides/75_fcs_toolbox.md).
 
 Tools: FCS Definitions (`chisurf/plugins/fcs/fcs_channel_preset/`), FCS Converter (`chisurf/plugins/fcs/fcs_convert/`).

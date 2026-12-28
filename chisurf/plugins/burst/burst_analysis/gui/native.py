@@ -1086,7 +1086,7 @@ class BurstAnalysisHubApp(ToolHubApp):
             and (
                 # no bursts on show yet, and none on their way: a hand-over queued or running (the
                 # bursts prepared ahead, attached once that job ends) is not taken a second time --
-                # that read, prepared and fitted the same bursts again (~70 s on DNA13bp_3)
+                # that read, prepared and fitted the same bursts again (~70 s for 22 000 bursts)
                 (not child.model.session.bur_files and not getattr(child, "pending", False))
                 or self._changed(role, "bursts", bursts)
             )
@@ -1278,10 +1278,11 @@ class BurstAnalysisHubApp(ToolHubApp):
         if child.controller.running:
             # Not dropped: the hand-off happens once per arrival, and a busy step (reading its dye
             # catalogue) would otherwise lose the run for good. Taken up once it is idle (render).
-            self._pending_table = str(first)
+            self._pending_table = canonical_address(first)
             return
-        if self._changed("accurate_fret", "table", str(first)):
-            child.controller.load(str(first))
+        table = canonical_address(first)
+        if self._changed("accurate_fret", "table", table):
+            child.controller.load(table)
 
     def _take_pending_table(self) -> None:
         """Load the burst run Accurate FRET was handed while it was busy, once it is idle."""
@@ -1353,6 +1354,11 @@ class BurstAnalysisHubApp(ToolHubApp):
         if getattr(controller, "running", False):
             self._waiting.add("irf_bg")
             return
+        reading = (self.context.channel_settings or {}).get("tttr_reading") or {}
+        binning = max(1, int(reading.get("micro_time_binning") or 1))
+        if self._changed("irf_bg", "binning", binning):
+            # The MLE steps fit at the setup's binning: patterns of another one have another length.
+            child.model.micro_time_binning = binning
         if self._changed("irf_bg", "files", paths) or not child.model.files:
             if child.model.files:
                 child.model.clear()  # the patterns of the files before

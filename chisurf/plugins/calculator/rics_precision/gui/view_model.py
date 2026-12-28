@@ -237,8 +237,13 @@ class PrecisionViewModel:
         if s is None:
             return "No prediction."
         best_us = s.best_dwell * 1e6
+        beyond = (
+            f" The error still falls at the {s.open_end} dwell time tried: the best one lies beyond."
+            if s.open_end
+            else ""
+        )
         if s.current is None:
-            return f"Best around {best_us:.3g} µs, at {s.best_error * 100:.1f} % error."
+            return f"Best around {best_us:.3g} µs, at {s.best_error * 100:.1f} % error.{beyond}"
 
         here = s.current.relative_error
         verdict = (
@@ -256,7 +261,7 @@ class PrecisionViewModel:
             if gain < 1.3
             else f" — about {gain:.1f}x worse than the best dwell ({best_us:.3g} µs)."
         )
-        return f"At {self.pixel_time_us:.3g} µs: {here * 100:.1f} % error ({verdict}){tail}"
+        return f"At {self.pixel_time_us:.3g} µs: {here * 100:.1f} % error ({verdict}){tail}{beyond}"
 
     # ── view sources named by precision.view.json ──
     def sweep_series(self) -> list[dict]:

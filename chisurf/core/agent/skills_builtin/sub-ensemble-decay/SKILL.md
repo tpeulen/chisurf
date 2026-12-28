@@ -39,6 +39,7 @@ import numpy as np, tttrlib
 from pathlib import Path
 
 N_BINS, GREEN = 4096, [0, 8]  # verified in burst-search, not assumed
+# END (0 or 1) comes from burst-search: whether Last Photon belongs to the burst
 decays = {name: np.zeros(N_BINS, np.int64) for name in populations}
 for name in sorted(bursts["file"].unique()):
     stream = tttrlib.TTTR(str(Path(WORKDIR) / name), "SPC-130")
@@ -46,7 +47,7 @@ for name in sorted(bursts["file"].unique()):
     for label, mask in populations.items():
         part = bursts[mask & (bursts["file"] == name)]
         for a, b in zip(part["First Photon"].astype(int), part["Last Photon"].astype(int)):
-            photons = micro[a:b][np.isin(routing[a:b], GREEN)]
+            photons = micro[a : b + END][np.isin(routing[a : b + END], GREEN)]
             decays[label] += np.bincount(photons, minlength=N_BINS)[:N_BINS]
 ```
 

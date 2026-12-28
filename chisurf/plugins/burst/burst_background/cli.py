@@ -18,6 +18,7 @@ from chisurf.core.cli.support import DidYouMeanGroup
 # The Qt-free loader every setup picker reads (the CLI used to reach into the
 # Qt wizard package for it, with a JSON-only fallback when that failed).
 from chisurf.core.data_io.detector_setups import load_detector_setups
+from chisurf.core.fluorescence.burst.background import TAIL_FRACTION
 
 
 def estimate_background_for_files(
@@ -25,7 +26,7 @@ def estimate_background_for_files(
     detectors: dict[str, dict[str, Any]],
     *,
     binsize_ms: float = 0.1,
-    tail_fraction: float = 0.2,
+    tail_fraction: float = TAIL_FRACTION,
     min_counts: int = 1,
     verbose: bool = False,
     micro_time_resolution_ps: float | None = None,
@@ -143,7 +144,7 @@ def cli(ctx: click.Context, version: bool) -> None:
 @click.option(
     "--tail-fraction",
     type=float,
-    default=0.2,
+    default=TAIL_FRACTION,
     show_default=True,
     help=(
         "Fraction of the histogram range used for the tail fit. 0.2 corresponds to dt > max(dt)/5."

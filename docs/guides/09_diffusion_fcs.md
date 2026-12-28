@@ -94,7 +94,7 @@ Many papers write $1 + \frac{T}{1-T}e^{-\tau/\tau_T}$ instead; there $T = a$ and
    **Outputs (MDF mode)** panel with $V_\text{eff}$, the concentration and
    $\tau_D$; it is hidden in the other modes, which do not compute them.
 
-### Headless / scripting
+### From a script
 
 The same model computes without the GUI:
 

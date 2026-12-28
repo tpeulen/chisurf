@@ -90,7 +90,7 @@ likelihood for them regardless of the argument above.
 
 For **TCSPC decays** the statistics favour `poisson` and ChiSurf nonetheless
 ships `default`. The reason is the optimiser, not the estimator. On the
-repository's own convergence fixture — a two-exponential decay, $2\times10^6$
+program's own convergence test — a two-exponential decay, $2\times10^6$
 photons, started deliberately far from the answer at $\tau = 8.0$ against a true
 $4.0$ — the `poisson` fit stops at $\tau = 7.24$. The objective is not what is
 wrong: it scores $1.47$ at the true answer against $875$ at $7.24$, so it

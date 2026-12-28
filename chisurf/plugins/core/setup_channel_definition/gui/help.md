@@ -1,13 +1,21 @@
-# Setup: Channel Definition
+# Channel Definition
 
 Describe how the photons of an instrument are routed: which routing channels belong to which
 detector, which micro-time windows are the PIE excitation windows, how the TTTR files are read,
 which TAC linearization tables apply, and what the optical path looks like. A saved **setup**
 keeps all of it under one name, so the analysis tools only have to be told which setup to use.
 
+## Steps
+
+1. Read a measurement: [File Type](chisurf:tool/setup_channel_definition#section_detectors) *Auto*, then **Read**. This takes the time resolution from the file.
+2. Enter the detectors with their routing channels, for example donor `0, 8` and acceptor `1, 9`. With *Polarization resolved*, the first of a pair is parallel, the second perpendicular.
+3. For PIE or ALEX data, find the excitation windows with **Auto-detect**.
+4. Look at **Plot**: every detector must have counts, and each window must hold one excitation pulse.
+5. [Save](chisurf:tool/setup_channel_definition#save) the setup under a name.
+
 ## The Setup row
 
-| Control | Does |
+| Control | What it does |
 |---|---|
 | **Setup** | Choose a saved setup. Its detectors, PIE windows, reading routine, LUTs and optical setup replace the working definition. *Unsaved* is the working definition with no name. The setup used last is opened when the tool starts. |
 | **Save** | Asks for a name and stores the working definition. An existing name is overwritten. |
@@ -15,7 +23,6 @@ keeps all of it under one name, so the analysis tools only have to be told which
 | **Delete** | Deletes the selected saved setup after asking. The tables keep showing the definition. |
 | **Public** | Makes a saved setup visible to every user of the MMFDB when you press Save. Only the owner of a saved setup can change it. |
 | **Calibration** | Applies a stored calibration snapshot of the selected setup (G factor, l1, l2) to the detectors. *Latest* leaves the factors as they are. |
-| **?** (red) | Explains the page. |
 
 ## The page: one scroll, four sections
 
@@ -53,6 +60,15 @@ PIE windows (*Start*, *End*) and detector *Micro-time ranges* are in **raw micro
 the TTTR file, the same units as the plot. They are not divided by the micro-time binning. A range
 such as 0:256 on data that spans 0:4095 selects almost no photons.
 
-## Further reading
+## Problems
 
-* [TTTR micro-time LUT](docs/guides/37_tttr_microtime_lut.md)
+- A tool finds no photons: the routing channels of the setup are not those of the file. See which ones it has in the [Photon Table](chisurf:tool/photon_table).
+- *E* is above 0.5 for a donor-only sample: donor and acceptor are exchanged.
+- **Public** cannot be changed: the setup belongs to somebody else. Save it under a new name.
+
+## Learn more
+
+- Introduction: [Introduction to single-molecule burst analysis](docs/getting_started/intro_bursts.md)
+- Theory: [Detector setups: routing, windows, timing and calibration](docs/concepts/detector_setup.md)
+- Guide: [Detector setup: channels, PIE windows, timing and LUTs](docs/guides/87_channel_definition.md)
+- Guide: [TAC linearization: microtime LUTs](docs/guides/37_tttr_microtime_lut.md)

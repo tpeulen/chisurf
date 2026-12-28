@@ -68,6 +68,11 @@ def resolve_irf(
     -------
     numpy.ndarray
         Peak-normalised response of the same length as *time_axis*.
+
+    Raises
+    ------
+    ValueError
+        If a given *irf* has no signal on the time axis (a wrong channel width, for example).
     """
     t = np.asarray(time_axis, dtype=np.float64)
     if irf is not None:
@@ -81,8 +86,14 @@ def resolve_irf(
         else:
             response = np.zeros(0, dtype=np.float64)
         max_value = float(np.max(response)) if response.size else 0.0
-        if max_value > 0.0:
-            return response / max_value
+        if not max_value > 0.0:
+            if response.size and x_irf.size and np.any(y_irf > 0.0):
+                raise ValueError(
+                    f"the IRF ({x_irf.min():.4g} to {x_irf.max():.4g} ns) has no signal on the "
+                    f"time axis of the simulation ({t.min():.4g} to {t.max():.4g} ns)"
+                )
+            raise ValueError("the IRF has no signal or does not have the channels of the decay")
+        return response / max_value
     return gaussian_irf(t, mean=mean, sigma=sigma)
 
 

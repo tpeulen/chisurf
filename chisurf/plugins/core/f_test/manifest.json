@@ -2,6 +2,7 @@
   "id": "f_test",
   "version": "2.0.0",
   "display_name": "Tools:Calculators:F-Test",
+  "keywords": ["chi2", "significance", "compare models", "confidence", "p-value", "reduced chi square"],
   "description": "F-test calculator: compare two nested model fits (confidence <-> chi2 threshold) and compute the chi2-max upper limit of a single fit at a confidence level. Declarative AutoForm view; values load from open fits.",
   "authors": [
     "Thomas-Otavio Peulen"

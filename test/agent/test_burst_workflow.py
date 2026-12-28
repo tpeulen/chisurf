@@ -15,6 +15,7 @@ indices, channel roles, decay construction, IRF, fitting — is right.
 from __future__ import annotations
 
 import pathlib
+import re
 
 import numpy as np
 import pytest
@@ -29,6 +30,7 @@ DATA = (
     / "data"
     / "bh_spc132_sm_dna"
 )
+SKILLS = pathlib.Path(__file__).resolve().parents[2] / "chisurf/core/agent/skills_builtin"
 BUR_DIR = DATA / "burstwise_All 0.1000#15" / "bi4_bur"
 FILE_TYPE = "SPC-130"
 GREEN, RED = [0, 8], [1, 9]
@@ -73,12 +75,37 @@ def _stream(name):
     return np.asarray(data.routing_channels), np.asarray(data.micro_times)
 
 
-def test_the_burst_photon_indices_have_an_exclusive_end(bursts):
-    """The skill tells the assistant to slice ``photons[first:last]``.
+def _cross_check_of_the_skill() -> str:
+    """The Python block of the burst-search skill that compares the counts."""
+    skill = (SKILLS / "burst-search" / "SKILL.md").read_text(encoding="utf-8")
+    return next(
+        block for block in re.findall(r"```python\n(.*?)```", skill, re.S) if "END" in block
+    )
 
-    Off by one here silently changes every burst, so it is checked against the
-    per-colour counts the analysis itself recorded.
-    """
+
+@pytest.mark.parametrize("written", ["now", "by an older program"])
+def test_the_cross_check_of_the_skill_passes_on_a_right_table(written, bursts):
+    """It sliced ``photons[first:last]``: right for the old folder, one photon short in every
+    burst of a table the program writes now, so the assistant stopped at a correct analysis."""
+    pd = pytest.importorskip("pandas")
+    if written == "now":
+        from chisurf.plugins.burst.burst_selection.api.selection import analyze_file
+
+        detectors = {"green": {"chs": GREEN}, "red": {"chs": RED}}
+        result = analyze_file(DATA / FILES[0], filetype=FILE_TYPE, detectors=detectors)
+        table = pd.DataFrame(next(iter(result.dataframes.values())))
+        table = table[pd.to_numeric(table["Number of Photons"], errors="coerce") > 0].copy()
+        table["file"] = FILES[0]
+    else:
+        table = bursts.copy()
+    code = _cross_check_of_the_skill().replace("(G|G)", "(green)").replace("(R|G)", "(red)")
+    names = {"bursts": table, "WORKDIR": str(DATA), "Path": pathlib.Path}
+    exec(compile(code, "SKILL.md", "exec"), names)  # noqa: S102 - our own documentation
+    assert names["END"] == (written == "now")
+
+
+def test_the_photon_indices_of_the_old_folder_have_an_exclusive_end(bursts):
+    """The sample folder is one of those; the tests below slice it accordingly."""
     counted = {"green": 0, "red": 0}
     for name in FILES:
         routing, _ = _stream(name)

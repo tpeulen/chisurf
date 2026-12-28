@@ -1,29 +1,33 @@
-# TTTR Audifier
+# Audifier
 
-Pick a photon stream in the **Photon stream** tab (the TTTR files and container streams of the Datasets workspace; files enter ChiSurf by dropping them on the ChiSurf window, and *Open in…* on a dataset -- with a detector setup row selected beside it, if you like -- does the same), then define detectors and update channels. If no
-detectors are defined, routing channels receive separate default detectors.
-A Becker & Hickl .spc file needs its subtype chosen in the detector setup (File Type) first.
-Detector Show and colour (#rrggbb in the table) control the waterfall; channel enable, chord,
-pitch, gain and micro-time gates control audio. Micro-time gate endpoints are
-inclusive first bin and exclusive last bin.
+Listen to a photon stream and see it as a picture of time against micro time or lifetime. This is for teaching and for finding unusual events; it is not an analysis.
 
-Range start/end are elapsed macro-time seconds relative to the source's first
-event; zero end includes the remainder. Update recomputes a micro-time or
-regularized inverse Laplace lifetime waterfall in the background. Lifetime
-limits use nanoseconds and are converted to seconds before fitting.
+## What goes in
 
-Audio parameters control photon-count binning, compression, sample rate, gain,
-floor/scale and attack/release smoothing. Play renders current parameters;
-Pause freezes actual playback, Resume continues at that position, Stop returns
-to the beginning, and Revert restarts if playing. Save WAV uses the same synthesis
-parameters as playback, writing 16-bit mono PCM. Rendering remains available
-when no OS audio device/player is available.
+A photon stream (TTTR) from the **Photon stream** tab. [Load example](chisurf:example/tttr_audifier) brings one. A Becker & Hickl `.spc` file needs its type in the detector setup first.
 
-The waterfall has elapsed time horizontally and micro-time or lifetime vertically,
-increasing upward, on a plot with axes (the wheel zooms, a drag pans). Detector hue and normalized amplitude brightness encode
-the contributing stream. The white line follows playback position. Lifetime
-diagnostics use an ILT model and are not a substitute for calibrated fitting.
+## Steps
 
-## Further reading
+1. Pick the stream and press **Use selected**.
+2. Check the [detectors](chisurf:tool/tttr_audifier#detector_rows) and their colours, and the [notes](chisurf:tool/tttr_audifier#channel_rows) of the channels: chord, pitch, gain and micro-time range.
+3. Choose **Mode**: *Micro-time* or *Lifetime*. Enter the range of the lifetimes in ns.
+4. Press [Update](chisurf:tool/tttr_audifier#update).
+5. Press [Play](chisurf:tool/tttr_audifier#play). A white line follows the sound.
+6. [Save WAV](chisurf:tool/tttr_audifier#save_wav) writes the sound to a file.
 
-[Audifier guide](docs/guides/94_tttr_audifier.md) · [Detector setup](docs/guides/87_channel_definition.md)
+**Range start** and **Range end** are seconds from the start of the measurement; an end of 0 means the whole rest.
+
+## Results
+
+The picture has the time from left to right and the micro time or lifetime from bottom to top. The colour stands for the detector, the brightness for the number of photons. The loudness follows the count rate.
+
+## Problems
+
+- The lifetimes of the picture come from a smoothed inversion without the instrument response. Fit the decay to get a value.
+- There is no sound: this computer has no audio output. **Save WAV** still works.
+
+## Learn more
+
+- Theory: [The two clocks of a photon record](docs/concepts/tttr_stream_tools.md)
+- Guide: [Audifier: photon streams as sound and as a waterfall](docs/guides/94_tttr_audifier.md)
+- Guide: [Detector setup: channels, PIE windows, timing and LUTs](docs/guides/87_channel_definition.md)

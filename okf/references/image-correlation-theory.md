@@ -201,6 +201,9 @@ rather than collapsed to a single map.
   When unset, ChiSurf estimates it as `n_lines * t_line`, which is exact only
   for a scanner without inter-frame dead time — a real dead time biases every
   `D` fitted from frame lags. Set it explicitly when it matters.
+* **A membrane has no axial term.** Neither in the diffusion nor in the triple correlation of the
+  noise estimate; the planned relative error of D at 1 µm²/s and 8 µs is 0.486, with the axial term
+  it was 0.472.
 * **Immobile structures dominate long lags.** The static term is
   lag-independent, so at large `Delta` the carpet is mostly immobile signal;
   this is a feature (it separates the fractions) but it means `N_imm` should be

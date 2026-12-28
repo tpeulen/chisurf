@@ -50,3 +50,21 @@ def test_a_job_that_refuses_its_input_leaves_the_model_editable():
     assert "burst files" in job.error
     assert model.enabled("load_example")
     model.split_by_state = True
+
+
+def test_a_job_starts_after_a_tail_fit():
+    """The outcome of a tail fit holds a native result that refuses to be copied.
+
+    *Auto IRF/background* and *Fit bursts* stopped with an error after a multi-exponential fit.
+    """
+
+    class Native:
+        def __deepcopy__(self, memo):
+            raise TypeError("cannot pickle 'SwigPyObject' object")
+
+    model = MleViewModel()
+    model.session.outcome = outcome = Native()
+    job = SnapshotJob(model)
+    assert job.start("run_batch")
+    assert model.session.outcome is outcome
+    _finish(job)

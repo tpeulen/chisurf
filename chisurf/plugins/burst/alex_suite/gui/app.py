@@ -531,6 +531,8 @@ class AlexAlternationGui(TourTarget):
         if implot.begin_plot("##phase", (-1, -1)):
             implot.setup_axes("ALEX phase (macro-time units)", "Photons")
             implot.setup_legend()
+            # inside the plot: after end_plot() the last item is the legend
+            self.remember("phase_plot", (*implot.get_plot_pos(), *implot.get_plot_size()))
             centres = hist.get("centres")
             if centres is not None:
                 implot.set_next_line_style(DONOR_LINE, 1.5)
@@ -568,7 +570,6 @@ class AlexAlternationGui(TourTarget):
                 )
                 plot_hint(tr(hint))
             implot.end_plot()
-        self.remember("phase_plot")
 
 
 #: Stable drag-rect ids for the two gates (any per-frame id would churn).

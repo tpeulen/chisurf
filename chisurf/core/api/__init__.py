@@ -14,6 +14,7 @@ from chisurf.core.api.live_edit import (  # noqa: F401 -- the live-object write 
     restore_parameter_value,
     run_fit,
     set_current_fit,
+    set_fit_data,
     set_fit_range,
     set_parameter_array,
     update_fit,
@@ -145,6 +146,20 @@ def dataset_objects() -> list[Any]:
         A new list; editing it does not change the session.
     """
     return list(_global_datasets())
+
+
+def experiment_readers(experiment: str) -> list[Any]:
+    """Return the readers registered for the experiment named *experiment*.
+
+    They carry the settings of the setup panels: copy one before changing it.
+
+    Returns
+    -------
+    list
+        A new list, empty for an experiment that is not registered.
+    """
+    registered = (getattr(cs, "experiment", None) or {}).get(experiment)
+    return list(getattr(registered, "readers", None) or ())
 
 
 def dataset_container() -> Any:
@@ -1538,7 +1553,7 @@ class ChiSurfAPI:
         return {"ok": True, "status": "alive-local"}
 
     def session_describe(self) -> dict[str, Any]:
-        if self.client is not None:
+        if self.mode == "server" and self.client is not None:
             return self.client.session__describe()
         return {
             "ok": True,
@@ -1549,7 +1564,7 @@ class ChiSurfAPI:
         }
 
     def session_snapshot(self) -> dict[str, Any]:
-        if self.client is not None:
+        if self.mode == "server" and self.client is not None:
             return self.client.session__snapshot()
         return {
             "ok": True,

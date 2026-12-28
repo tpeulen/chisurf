@@ -6,6 +6,7 @@
     "ndxplorer": "*"
   },
   "display_name": "File:Data:Table Viewer",
+  "keywords": ["csv", "spreadsheet", "columns", "bur", "burst table", "export"],
   "description": "Inspect a dataset's numeric columns, a stored table, or an exported Burst IDs selection with its provenance.",
   "categories": [
     "File",

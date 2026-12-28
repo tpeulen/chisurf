@@ -62,8 +62,10 @@ are part of any result that follows.
 ## The two facts to verify before trusting anything
 
 **1. The photon indices.** `First Photon` and `Last Photon` index the raw
-photon stream of that file, and the end is **exclusive** — `photons[a:b]`,
-ordinary Python slicing.
+photon stream of that file, and the last photon **belongs to the burst**:
+`photons[a:b + 1]`. Folders written by older programs name the photon after
+the last one instead. `Number of Photons` tells which: it is `b - a + 1`, or
+`b - a` in the old ones. `END` below is that 1 or 0.
 
 **2. The detector roles.** Routing channels carry no colour; the mapping is
 the instrument's. On the bundled Becker & Hickl setup the donor is `[0, 8]`
@@ -77,18 +79,20 @@ reproduce the counts the analysis recorded:
 import numpy as np, tttrlib
 
 GREEN, RED = [0, 8], [1, 9]
+span = bursts["Last Photon"].astype(int) - bursts["First Photon"].astype(int)
+END = int((bursts["Number of Photons"].astype(int) > span).any())
 green = red = 0
 for name in sorted(bursts["file"].unique()):
     routing = np.asarray(tttrlib.TTTR(str(Path(WORKDIR) / name), "SPC-130").routing_channels)
     part = bursts[bursts["file"] == name]
     for a, b in zip(part["First Photon"].astype(int), part["Last Photon"].astype(int)):
-        green += int(np.isin(routing[a:b], GREEN).sum())
-        red += int(np.isin(routing[a:b], RED).sum())
+        green += int(np.isin(routing[a : b + END], GREEN).sum())
+        red += int(np.isin(routing[a : b + END], RED).sum())
 assert green == int(bursts["Number of Photons (G|G)"].sum())
 assert red == int(bursts["Number of Photons (R|G)"].sum())
 ```
 
-If it does not match, stop and say so. Do not adjust the slice until the
+If it does not match, stop and say so. Do not adjust the slice further until the
 numbers agree — that is fitting the bookkeeping to the answer. Something about
 the file layout is different from what you assumed, and every burst-wise
 quantity computed from it would be wrong in a way no later fit reveals.

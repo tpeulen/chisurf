@@ -605,7 +605,7 @@ position and then settle somewhere else; what changes is the triangle count and
 the shading.
 
 This is decided by **how fast frames are arriving**, not by a playback mode. A
-single frame change — one click of the frame spinner, a headless render, a
+single frame change — one click of the frame spinner, a render without a window, a
 script that sets one frame and grabs an image — is never drafted. There is no
 setting that can be left on and quietly give you a coarse picture.
 
@@ -1913,7 +1913,7 @@ does not draw, and reports rather than dropping in silence:
 * nothing at all, when nothing is shown — `ray` says so instead of falling back
   to the atoms and drawing a molecule the viewport was not showing.
 
-## Headless and scripted use
+## From a script
 
 The parts that compute do not need a window. The surface-area calculation is a
 plain function:

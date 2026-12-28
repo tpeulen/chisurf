@@ -1,12 +1,18 @@
 # MMFDB Admin
 
-Browse, edit, import and export the **Multiparametric Fluorescence Database**
-(MMFDB): samples and their chemistry, experiments and their data, provenance,
+Look after the records of the database (MMFDB, Multiparametric Fluorescence Database): samples and their chemistry, experiments and their data, provenance,
 users, curated spectra and the workflow records (studies, protocols, lifecycle,
 calibrations, reagent lots, pipelines). MMFDB Admin is a client: every change is
 made by the MMFDB server, which checks who you are and what you may do.
 
-Theory and the full walk-through: [MMFDB Admin guide](docs/guides/102_mmfdb_admin.md).
+You need the account of an administrator.
+
+## Steps
+
+1. Enter the [server](chisurf:tool/mmfdb_admin#host) and your account, and press **Login**. The [dot](chisurf:tool/mmfdb_admin#status_dot) turns green.
+2. Choose a panel on the left, for example [Samples](chisurf:tool/mmfdb_admin#nav.sample).
+3. Click a [row](chisurf:tool/mmfdb_admin#table_rows) and edit the [fields](chisurf:tool/mmfdb_admin#description). Each field is saved when you leave it.
+4. To see where data came from, open [Raw Data](chisurf:tool/mmfdb_admin#nav.raw_data) and choose [Use as provenance seed](chisurf:tool/mmfdb_admin#use_as_seed).
 
 ## Signing in
 
@@ -32,6 +38,16 @@ chemistry*, *Experiments & data*, *Provenance*, *Administration* and *Workflows 
 QC*. Type in **Search...** to find one. **Back** and **Next** in the status bar
 step through the rail. A panel loads when you first open it; **Refresh** reloads
 the open one.
+
+## Results
+
+A change is stored in the database at once and is seen by everybody who uses it. Before a large change, use **File > Backup database**.
+
+## Problems
+
+- The panels are empty: your account is not that of an administrator.
+- A record cannot be deleted: another one refers to it. Delete or change that one first.
+- The dot is red: the server cannot be reached. Check host and port.
 
 ## Entity panels
 
@@ -109,3 +125,9 @@ Some entities have their own actions:
 user database with the curated source; a backup is written first and the
 default administrator restored), Close. **Settings**: Reset window layout.
 **Help**: this help, the guided tour, About.
+
+## Learn more
+
+- Theory: [The measurement database: records, provenance and who may change them](docs/concepts/measurement_database.md)
+- Theory: [The flrCIF and MMFDB vocabulary](docs/concepts/flrcif_vocabulary.md)
+- Guide: [Administering the measurement database: MMFDB Admin](docs/guides/102_mmfdb_admin.md)

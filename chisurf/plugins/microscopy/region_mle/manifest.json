@@ -2,6 +2,7 @@
   "id": "region_mle",
   "version": "2.1.0",
   "display_name": "Spectroscopy:Imaging:Lifetime:Region MLE",
+  "keywords": ["FLIM", "segment", "ROI", "cells", "lifetime per region", "fit23", "watershed"],
   "description": "Region MLE lifetime analysis from TTTR imaging data (PTU).",
   "authors": [
     "Thomas-Otavio Peulen"
@@ -83,6 +84,7 @@
   },
   "optional_requires": {"formats": "*"},
   "menu_hidden": true,
+  "opened_from": "imaging_tools",
   "accepts": [
     {
       "name": "files",

@@ -54,7 +54,7 @@ whether the handoff was recorded — for the gate above, *Sent 59 bursts from 1
 file(s) to pda (not recorded: no database product attached)*. The menu uses the
 consumer's advertised `defaults`; it has no dialog for parameters, so detector
 groups other than `[[0], [1]]` (green 0/8 and red 1/9 on this file, say) need the
-headless call below. The file's container type is the one the burst analysis
+call from a script below. The file's container type is the one the burst analysis
 recorded, else what the file itself declares; no consumer assumes a vendor format.
 
 ## The menu is not a list ndX keeps
@@ -166,7 +166,7 @@ Provenance needs a database product to attribute the work to. Opened from a
 plain file rather than from MMFDB, ndX has nothing to link to, and the status
 line says `not recorded` rather than pretending.
 
-## Headless
+## From a script
 
 The same path without a GUI:
 

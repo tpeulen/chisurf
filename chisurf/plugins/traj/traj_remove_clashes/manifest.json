@@ -2,6 +2,7 @@
   "id": "traj_remove_clashes",
   "version": "1.0.0",
   "display_name": "Structure:Trajectory:Remove Clashed",
+  "keywords": ["overlap", "atoms", "filter frames", "molecular dynamics", "MD"],
   "icon": "💢",
   "description": "Remove frames containing steric clashes from trajectories.",
   "authors": [

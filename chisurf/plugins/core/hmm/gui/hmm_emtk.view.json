@@ -42,7 +42,7 @@
        "maximum": 1000.0,
        "step": 0.001,
        "description": "Duration of one time bin. Dwell times and transition rates are reported in these units; leave at 1 to report them in bins.",
-       "decimals": 6
+       "decimals": 9
       }
      ]
     }

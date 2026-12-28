@@ -32,7 +32,7 @@ from emtk.widgets.chat import ChatHistory, draw_chat_input_bar, draw_chat_transc
 from emtk.widgets.text_editor import TextEditor
 
 from chisurf.core.support.weak_registry import WeakOrderedRegistry
-from chisurf.emtk.help_guide import EmTkGuidedTour
+from chisurf.emtk.help_guide import EmTkGuidedTour, literal_asterisks
 from chisurf.plugins.core.help.api import io as help_io
 from chisurf.plugins.core.help.api import review as help_review
 from chisurf.plugins.core.help.api import search as help_search
@@ -114,7 +114,7 @@ def format_inline_math(latex: str) -> str:
     try:
         from emtk import latex_to_unicode
 
-        res = latex_to_unicode(latex.strip())
+        res = latex_to_unicode(latex.strip(), markup=True)  # I_{DD}: drawn as a subscript
         if res:
             return res
     except Exception:
@@ -912,10 +912,13 @@ class HelpModel:
 
     #: The Qt start page's "Start here" list (same pages, same descriptions).
     START_HERE = (
-        ("docs/getting_started/index", "Install, launch, and find your way around"),
-        ("docs/manual/data_import", "Import data and create your first fit"),
-        ("docs/manual/fit_interface", "The fitting interface, parameter by parameter"),
-        ("docs/guides/index", "Pick the workflow you want to run"),
+        ("docs/getting_started/what_chisurf_is", "What the program is for"),
+        ("docs/getting_started/first_hour", "From the installation to a first result"),
+        ("docs/getting_started/choosing_a_path", "From your question to the right tool"),
+        ("docs/getting_started/index", "Introductions to the methods, and the main window"),
+        ("docs/manual/data_import", "Read data and add the first fit"),
+        ("docs/guides/index", "One page for each workflow"),
+        ("docs/getting_started/glossary", "What a word of the program means"),
     )
 
     def _build_home_content(self) -> str:
@@ -924,11 +927,11 @@ class HelpModel:
         lines = [
             "# ChiSurf documentation",
             "",
-            "ChiSurf analyses time-resolved and single-molecule fluorescence data — TCSPC, FCS "
-            "and smFRET. The documentation is in four layers: the **theory** of each method, a "
-            "**guide** that runs it in this application, the **fitting interface** itself with "
-            "complete worked examples, and a **reference** for formats, settings and every "
-            "plugin parameter.",
+            "ChiSurf analyses time-resolved and single-molecule fluorescence data: decays (TCSPC), "
+            "correlation curves (FCS), single-molecule FRET and images. The documentation has an "
+            "**introduction** to each method, its **theory**, **guides** that lead from the data to "
+            "the result, a **manual** of the main window and a **reference** of every tool, file "
+            "format and parameter.",
             "",
             "## Start here",
             "",
@@ -964,10 +967,20 @@ class HelpModel:
         lines += [
             "---",
             "",
-            "Search every page from the box above the tree, or use the tree on the left. "
-            "Every plugin's **?** button opens its own help here.",
+            "Type into the box above the tree to search every page; the names of tools and the words "
+            "for what they do are found too. The line **In ChiSurf** above a page opens the tool, "
+            "the panel or the model the page is about. In a tool, **Help** explains that tool and "
+            "**Guide** walks through it; in the main window, the **?** of a panel or a fit window "
+            "opens the pages about the file type, the model or the plot in view.",
         ]
         return "\n".join(lines)
+
+    def ways_in(self) -> tuple:
+        """The program links of the open page (:func:`chisurf.core.support.help_topics.ways_in`)."""
+        from chisurf.core.support.help_topics import page_of_link, ways_in
+
+        page = page_of_link(str(self.current_path)) if self.current_path is not None else None
+        return ways_in(page.path) if page is not None else ()
 
     def breadcrumb(self) -> list[str]:
         """Titles of the sections above the open page, as the Qt help shows them."""
@@ -1186,18 +1199,17 @@ class HelpModel:
         if not text:
             return False
         base = self.current_path.parent if self.current_path else None
-        if text.startswith(("http://", "https://", "ftp://", "doi:", "mailto:")):
+        if text.startswith("chisurf:"):
+            from chisurf.emtk.program_links import follow
+
+            self.navigation_error = follow(text)
+            return not self.navigation_error
+        if text.startswith(("http://", "https://", "ftp://", "doi:", "mailto:", "cite:")):
             from chisurf.emtk.doc_links import open_link
 
-            return open_link(text, base)
-        if text.startswith("cite:"):
-            from chisurf.emtk.doc_links import open_link
-            from chisurf.plugins.core.help.api.bibliography import bibliography, entry_url
-
-            entry = bibliography().get(text[5:].strip())
-            if entry is not None:
-                return open_link(entry_url(entry), base)
-            self.navigation_error = f"Unknown citation: {text[5:]}"
+            if open_link(text, base):
+                return True
+            self.navigation_error = f"Unknown citation: {text[5:]}" if text[:5] == "cite:" else ""
             return False
         from chisurf.plugins.core.help.api.source_links import is_source_path
 
@@ -1295,7 +1307,10 @@ class HelpModel:
         try:
             # The Qt browser's ranking (help.api.search): words scored by title, headings,
             # file name and body over the table of contents, each hit with a prose excerpt.
-            self.search_results = help_search.rank(self.order, q, self._search_index)[:25]
+            found = help_search.rank(self.order, q, self._search_index)
+            tools = help_search.tool_hits(q, tr)
+            named = {hit["path"] for hit in tools}
+            self.search_results = (tools + [hit for hit in found if hit["path"] not in named])[:25]
         except Exception as e:
             _LOGGER.warning(f"Error during search: {e}")
             self.search_results.clear()
@@ -1573,6 +1588,8 @@ class HelpGui:
         """
         base_dir = self.model.current_path.parent if self.model.current_path else None
         links: list[tuple[str, str]] = []
+
+        text = literal_asterisks(text)
 
         # 1. Expand roles: {ref}`...`, {doc}`...`, {src}`...`, {cite}`...`
         def role_repl(m: re.Match) -> str:
@@ -2034,6 +2051,7 @@ class HelpGui:
         crumbs = self.model.breadcrumb()
         if crumbs:
             im.text_disabled(" › ".join(crumbs))
+        self._draw_ways_in()
         im.separator()
         # The scroll region starts clear of the toolbar's separator, so a row scrolled
         # half out of view reads as scrolled, not as cut off by the toolbar.
@@ -2086,6 +2104,46 @@ class HelpGui:
             # Formatted Reader view
             self._draw_markdown_reader(avail_w, avail_h)
 
+    def _draw_ways_in(self) -> None:
+        """*In ChiSurf:* one button for each place of the program the open page is about."""
+        from chisurf.core.support import program_links
+
+        ways = self.model.ways_in()
+        if not ways or self.model.edit_mode:
+            return
+        im.align_text_to_frame_padding()
+        im.text_disabled(tr("In ChiSurf:"))
+        pad = 2.0 * im.get_style().frame_padding[0]
+        gap = im.get_style().item_spacing[0]
+        more = im.calc_text_size("…")[0] + pad + gap
+
+        def follow(link) -> None:
+            self._handle_link_click(str(link))
+            self.tour.notify_used("ways_in")
+
+        for number, link in enumerate(ways):
+            label = tr(program_links.caption(link))
+            im.same_line()
+            last = number == len(ways) - 1
+            room = im.get_content_region_avail()[0] - (0.0 if last else more)
+            if number and im.calc_text_size(label)[0] + pad > room:
+                # What does not fit beside the others is in a menu, so the row stays one row.
+                if im.small_button("…##ways_in"):
+                    im.open_popup("ways_in")
+                im.set_item_tooltip(tr("More places in ChiSurf this page is about."))
+                if im.begin_popup("ways_in"):
+                    for rest in ways[number:]:
+                        if im.selectable(f"{tr(program_links.caption(rest))}##{rest}"):
+                            follow(rest)
+                            im.close_current_popup()
+                    im.end_popup()
+                break
+            if im.small_button(f"{label}##{link}"):
+                follow(link)
+            if number == 0:
+                self.item_rects["ways_in"] = im.get_item_rect()
+            im.set_item_tooltip(program_links.describe(link, tr))
+
     def _status_badge(self, status: str) -> tuple[tuple[int, int, int, int], str]:
         if status == help_review.STATUS_REVIEWED:
             return (130, 220, 140, 255), "[Reviewed]"
@@ -2100,13 +2158,12 @@ class HelpGui:
         if not target:
             return
 
-        if target.startswith(("http://", "https://", "ftp://", "mailto:")):
-            import webbrowser
-
-            try:
-                webbrowser.open_new(target)
-            except Exception:
-                pass
+        if target.startswith(
+            ("chisurf:", "cite:", "doi:", "http://", "https://", "ftp://", "mailto:")
+        ):
+            shown = self.model.address_text
+            self.model.navigate_address(target)
+            self.model.address_text = shown  # the page stays; the link opened elsewhere
             return
 
         from chisurf.plugins.core.help.api.source_links import is_source_path

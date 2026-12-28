@@ -28,7 +28,7 @@ The imaging tools are steps of **Spectroscopy → Imaging → Image Tools**; Dri
 | **CLSM Draw** | the full editor: paint, draw, name, combine, measure; the decay follows the combined region |
 | **Colocalization** | every gate on the intensity scatter in one list — a typed box, a painted cloud, a drawn shape — combined rather than overriding |
 | **5. Phasor-FLIM** | cursors on the $(g,s)$ plane; the *Selected* tab shows the pixels they pick out |
-| **Drift Correction** (headless `--roi`) | a structured patch gives a sharper correlation peak than a mostly-dark frame |
+| **Drift Correction** (command line `--roi`) | a structured patch gives a sharper correlation peak than a mostly-dark frame |
 | **ndX** | a gate on any two parameters selects the bursts inside it |
 
 They are the same object in all of them. A rectangle drawn on a confocal image and a
@@ -182,7 +182,7 @@ The **Analysis region** list accepts, and tells them apart by content:
 * a **label image**, including a Cellpose or watershed export — several regions
   in one file, which arrive as their union when a single region is wanted.
 
-## Headless
+## From the command line
 
 The GUI's **Analysis region** panel and `--roi` are the same setting; the
 editor's **Save regions** writes a file the CLI reads.
@@ -240,7 +240,7 @@ rois = labels_to_rois(label_image)            # one region per label
 ```
 
 The list the editor shows is a `RegionCollection`, and it is the same object
-headless:
+from a script:
 
 ```python
 regions = RegionCollection(combine="and", name="selection")
@@ -288,7 +288,7 @@ result.region_properties()                    # the shape table
 
 Settings cross an RPC boundary as plain data, so `roi=` (the analysis region)
 also accepts the serialised form a region takes in a project file — a region set in the GUI
-survives a save, a reload and a hop to a headless backend.
+survives a save, a reload and the transfer to a calculation that runs without a window.
 
 ## Region MLE: the demo's fit assumptions
 

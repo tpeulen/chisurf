@@ -25,6 +25,22 @@ over the emission probabilities of the states and the transition probabilities p
 number of states by BIC/ICL, and recovers the most-likely state path (Viterbi),
 per-state dwell times and the transition-density map.
 
+:::{admonition} At a glance
+:class: tip
+**Aim.** The number of FRET states of molecules that change state while they
+cross the focus, the efficiency of every state and the rates between them.
+
+**Data.** The bursts of a measurement with their photons: a burst run of
+**Burst Analysis**. Without a measurement of your own: a simulation with known
+states and rates, see [Check your result](#check-your-result).
+
+**Time.** About 20 minutes; a scan over the number of states with restarts runs
+for minutes.
+
+**Result.** For the simulation the numbers are given in
+[Check your result](#check-your-result).
+:::
+
 ## In ChiSurf
 
 The `burst_h2mm` plugin runs the compiled engine of tttrlib (`tttrlib.HMM`) and is part of the
@@ -41,7 +57,7 @@ result.dwells        # per-dwell measured E (and S with an acceptor-excitation s
 result.transitions   # Viterbi transitions
 ```
 
-Headless on a burst-analysis folder (donor 0,8 and acceptor 1,9 are the
+From the command line on a burst-analysis folder (donor 0,8 and acceptor 1,9 are the
 defaults):
 
 ```bash
@@ -92,7 +108,7 @@ it.
 The H2MM tool after a 2–3 state scan of the BH SPC-132 sample folder (donor
 *green* = routing channels 0/8, acceptor *red* = 1/9, the *Fast EM (float32)*
 engine, 1 restart, seed 0), followed by **Bootstrap** and **LL scan**: three
-states at E = 0.029, 0.422 and 0.866, as in the headless run above. The rate and
+states at E = 0.029, 0.422 and 0.866, as in the command-line run above. The rate and
 state tables are those of the fitted analysis; the *Dwell FRET* tab draws the
 per-dwell E of each state, its model E, the bootstrap interval (shaded) and the
 kinetic scheme as horizontal arrows above the histogram, line width scaled by
@@ -279,6 +295,25 @@ around them because a short dwell holds few photons.
 
 H2MM state path and dwell E histogram.
 ```
+
+## Check your result
+
+Run the first script of {doc}`31_h2mm_simulation_validation`. It simulates
+molecules with two states, E = 0.3 and 0.7, that exchange 200 times per second
+in each direction, selects the bursts and scans one to three states.
+
+| | Simulated | Returned |
+|---|---|---|
+| Number of states | 2 | 2 (lowest BIC) |
+| E of the states | 0.30, 0.70 | 0.30, 0.70 |
+| Rates (s⁻¹) | 200, 200 | 207, 204 |
+
+The second script of that page has unequal rates of 5000 and 10 000 s⁻¹ at
+E = 0.15 and 0.80. It returns two states at E = 0.151 and 0.799 with rates of
+4931 and 10 265 s⁻¹; the 95 % bootstrap intervals of E are [0.146, 0.156] and
+[0.794, 0.804]. In both, BIC has its minimum at two states. On a measurement it
+often has none inside the scanned range; then it has selected nothing
+([How many states](#how-many-states)).
 
 ## See also
 

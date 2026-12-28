@@ -1,7 +1,7 @@
 ---
 type: Guide
 title: More samples, processed the same way
-description: Burst Analysis step 4 — further measurements processed with exactly the pipeline tuned on the first one (setup, calibration, burst search, Burst MLE IRF, shifts and fit window, the optional steps), in the window and headless with BurstWorkflow.process_more.
+description: Burst Analysis step 4 — further measurements processed with exactly the pipeline tuned on the first one (setup, calibration, burst search, Burst MLE IRF, shifts and fit window, the optional steps), in the window and from a script with BurstWorkflow.process_more.
 tags: [guides, bursts, calibration, fitting, headless]
 ---
 
@@ -21,11 +21,11 @@ that pipeline, one short row per sample.
 
 What every sample goes through is one **recipe**, captured from the steps as they are set when
 you press **Run** (`Recipe.capture`, from what the steps already export — the workflow context,
-Burst Selection's settings, Burst MLE's settings payload):
+Burst Selection's settings, Burst MLE's settings):
 
 | Part | From | Applied to each sample |
 |---|---|---|
-| Setup | step 0 | the same detectors, windows and G factors |
+| Setup | step 0 | the same detectors, windows and G-factors |
 | Calibration | step 1 | the same buffer, IRF and reference-dye files, the calibration report |
 | Burst search | step 2 | the same algorithm, parameters and filter |
 | Burst MLE | step 3 | per detector the same model, start values, fixed parameters, **fit window**, IRF and calibrated time shifts |
@@ -89,7 +89,7 @@ at 20–30, so these are lower bounds), the benchmark is described in
 - **The calibration once.** Everything calibration-related is prepared once per batch
   (`prepare_calibration`): the setup and every detector's fit settings (window, shifts, model),
   the IRF, the shift calibration and the buffer's background histogram (its files read once),
-  the recipe's payload and ids. The workers get it from one shared-memory block, read once per
+  the recipe's content and ids. The workers get it from one shared-memory block, read once per
   worker process, never pickled into a task. Per sample only what depends on the sample is
   computed: its photons, the burst search, the photons outside its bursts and their strict
   background selection, BVA, 2CDE, H2MM and the lifetime fits. Taken out of the per-sample path
@@ -110,7 +110,7 @@ results as tables of that run, and beside them the calibration report (`burst_ca
 the recipe (`burst_recipe`, with `recipe_id` and `calibration_report_id`), so every number names
 what made it (`more_samples.read_recipe(container)`).
 
-## Headless
+## From a script
 
 ```python
 import json

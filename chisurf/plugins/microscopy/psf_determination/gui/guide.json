@@ -6,7 +6,7 @@
   },
   {
     "title": "Load a stack",
-    "text": "Load a 3-D TIFF of beads, or press <b>🧪 Load example</b> for a generated stack whose answer is known (five beads, true FWHM 424 nm laterally and 2120 nm axially).",
+    "text": "Load a 3-D TIFF of beads, or press <b>Load example</b> for a generated stack whose answer is known (five beads, true FWHM 424 nm laterally and 2120 nm axially).",
     "target": {
       "name": "load_example"
     },
@@ -23,7 +23,7 @@
   },
   {
     "title": "Find the beads",
-    "text": "<b>Detect</b> marks the bright regions that are large enough and far enough from each other to be single beads. If it finds none, lower <b>Px/frame</b> or <b>Min area</b>; if it finds hot pixels, raise <b>Min area</b>.",
+    "text": "<b>Detect</b> marks the bright regions that are large enough and far enough from each other to be single beads. If it finds none, raise <b>Bright pixels per slice</b> or lower <b>Min. area (px)</b>; if it finds hot pixels, raise <b>Min. area (px)</b>.",
     "target": {
       "name": "detect_beads"
     },

@@ -68,11 +68,11 @@ class SyntheticDecayApp(ImApp):
         self.spec["sections"][2]["sections"][0]["kind"] = "str"
         self.help_window = EmTkHelpWindow(
             title="Synthetic decay — Help",
-            resource=Path(__file__).with_name("help_emtk.md"),
+            resource=Path(__file__).with_name("help.md"),
             owner=self,
         )
         self.tour = EmTkGuidedTour(
-            steps=Path(__file__).with_name("guide_emtk.json"),
+            steps=Path(__file__).with_name("guide.json"),
             get_target_rect=self.target_rect,
             owner=self,
             wait_for_controls=True,

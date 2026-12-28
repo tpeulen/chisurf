@@ -120,7 +120,7 @@
                     "NNLS",
                     "MEM"
                   ],
-                  "description": "Inverse-Laplace solver: Tikhonov (closed-form, fastest), NNLS (strict non-negativity, default), or maximum-entropy (faithful, slower)."
+                  "description": "Inverse-Laplace solver: Tikhonov (closed-form, fastest), NNLS (strict non-negativity, default), or maximum-entropy (faithful, slower). The map is solved with maximum entropy or, for the two others, with Tikhonov cut at zero, on at most 32 trial lifetimes."
                 },
                 {
                   "type": "value",

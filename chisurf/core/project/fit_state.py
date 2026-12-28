@@ -66,11 +66,9 @@ def _model_to_state(model: Any) -> dict[str, Any]:
     param_states: dict[str, dict[str, Any]] = {}
     uid_to_obj: dict[str, Any] = {}
     for name, p in params.items():
-        # Bounds may be numpy arrays; normalize to a simple [lb, ub] list
+        # The stored pair: ``p.bounds`` is (None, None) while they are switched off.
         try:
-            bounds = p.bounds
-            lb = float(bounds[0])
-            ub = float(bounds[1])
+            lb, ub = float(p.lb), float(p.ub)
         except Exception:
             lb, ub = float("-inf"), float("inf")
 
@@ -412,8 +410,6 @@ def _apply_state_to_model(model: Any, state: dict[str, Any]) -> None:
 def apply_state_to_fit(
     fit: Fit,
     state: dict[str, Any],
-    dependency_edges: list[dict[str, Any]] | None = None,
-    fit_record_id: str = "",
 ) -> None:
     """Apply a previously captured state dictionary to a :class:`Fit`.
 
@@ -427,80 +423,8 @@ def apply_state_to_fit(
         The fit to apply the state to.
     state : Dict[str, Any]
         The state dictionary from :func:`fit_to_state` or similar.
-    dependency_edges : list[dict], optional
-        MMFDB-sourced dependency edges for parameter links. These are used
-        to re-establish parameter links in the correct order, handling
-        the case where the linked-to fit must exist before the linking fit.
-    fit_record_id : str, optional
-        The fit record ID from the archiver. Used to match against operation_id.
     """
     _apply_state_to_model(fit.model, state)
-
-    if dependency_edges:
-        _restore_parameter_links_from_edges(fit.model, dependency_edges, fit_record_id)
-
-
-def _restore_parameter_links_from_edges(
-    model: Any,
-    dependency_edges: list[dict[str, Any]],
-    fit_record_id: str = "",
-) -> None:
-    """Restore parameter links from MMFDB dependency edges.
-
-    This function filters dependency_edges to those belonging to the current
-    fit's operation and uses them to establish parameter links in the correct
-    order. This ensures that linked-to fits exist before the linking fit is
-    processed.
-
-    Parameters
-    ----------
-    model : Any
-        The model instance whose parameters should have links restored.
-    dependency_edges : list[dict]
-        List of dependency edges from MMFDB. Each edge should have:
-        - source_node_id: UID of the parameter being linked TO
-        - target_node_id: UID of the parameter that has the link
-        - operation_id: The operation ID for this fit
-    fit_record_id : str, optional
-        The fit record ID from the archiver. Used to match against operation_id.
-    """
-    # Filter edges to those belonging to this fit
-    # Operation IDs are in the format: fit_{version_id}:{fit_record_id}:{lf_id}
-    # The fit_record_id in the operation_id matches the archiver's fit record ID
-    edges_for_fit = []
-    for edge in dependency_edges:
-        op_id = edge.get("operation_id", "")
-        # Check if operation_id belongs to this version and fit
-        # The operation_id format is: fit_{version_id}:{fit_record_id}:{lf_id}
-        parts = op_id.split(":")
-        if len(parts) >= 3 and parts[0].startswith("fit_") and parts[1] == fit_record_id:
-            edges_for_fit.append(edge)
-
-    if not edges_for_fit:
-        return
-
-    # Build lookup dict by parameter UID
-    all_params = getattr(model, "parameters_all", []) or []
-    uid_to_param: dict[str, Any] = {str(getattr(p, "unique_identifier", "")): p for p in all_params}
-
-    # Restore links from dependency edges
-    # Edge structure: source_node_id (target_uid) -> target_node_id (uid)
-    # This means uid links TO target_uid
-    for edge in edges_for_fit:
-        source_uid = edge.get("source_node_id")
-        target_uid = edge.get("target_node_id")
-
-        if not source_uid or not target_uid:
-            continue
-
-        source_param = uid_to_param.get(source_uid)
-        target_param = uid_to_param.get(target_uid)
-
-        if source_param and target_param:
-            try:
-                target_param.link = source_param
-            except Exception:
-                pass
 
 
 def make_fit_record(
@@ -628,7 +552,7 @@ def sampling_entries(
     stub : dict or None
         ``{"chain", "diagnostics", "burn_in", "parameter_names"}`` -- the entry
         names (``None`` for a part that is absent) and what the table does not
-        say (``temp`` only where it is not 1); ``None`` when there is neither a chain nor a report.
+        say (``temp`` only where it is not 1, ``member`` for one of several data sets); ``None`` when there is neither a chain nor a report.
     entries : dict of str to bytes
         The chain as a tab-separated ``.er4`` table (one row per draw, with
         ``chain`` and ``draw`` index columns) and the report as strict JSON.
@@ -668,6 +592,8 @@ def sampling_entries(
         stub["parameter_names"] = names
         if float(chain.get("temp", 1.0)) != 1.0:
             stub["temp"] = float(chain["temp"])
+        if chain.get("member") is not None:
+            stub["member"] = int(chain["member"])
         entries[stub["chain"]] = text.encode("utf-8")
     if has_report:
         stub["diagnostics"] = f"{base}/diagnostics.json"
@@ -754,4 +680,6 @@ def sampling_from_entries(
             "burn_in": int(stub.get("burn_in", 0) or 0),
             "temp": float(stub.get("temp", 1.0)),
         }
+        if stub.get("member") is not None:
+            chain["member"] = int(stub["member"])
     return chain, diagnostics

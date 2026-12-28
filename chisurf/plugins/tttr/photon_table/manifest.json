@@ -2,6 +2,7 @@
   "id": "photon_table",
   "version": "1.0.0",
   "display_name": "Tools:Photon data:Photon Table",
+  "keywords": ["macro time", "micro time", "routing channel", "TTTR", "ptu", "records"],
   "description": "Inspect the photons of a photon stream of the Datasets workspace in a table: routing channel, micro-time and macro-time, one row per photon, with navigation and a channel filter.",
   "authors": [
     "Thomas-Otavio Peulen"

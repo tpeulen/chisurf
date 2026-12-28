@@ -129,7 +129,7 @@ class SplitterController:
         def publish(output):
             n = len(snapshot.last_written)
             files = "1 file" if n == 1 else f"{n} files"
-            self.message = f"Written {files} to {short_address(output)}."
+            self.message = f"Written {files} to {short_address(output)}. {snapshot.note}".strip()
             self.run_running = False
             self.run_progress = 100
             register_outputs(snapshot.last_written, result_of=self.source_uid)
@@ -174,7 +174,11 @@ class SplitterController:
             self.batch_progress = (index, total)
 
         def publish(count):
-            self.message = f"Processed {count} file(s)."
+            failed = "".join(
+                f" {Path(path).name} was not converted: {reason}"
+                for path, reason in snapshot.batch_failed.items()
+            )
+            self.message = f"Processed {count} file(s).{failed} {snapshot.note}".strip()
             self.batch_running = False
             for source, written in snapshot.batch_written.items():
                 register_outputs(written, result_of=self.batch_sources.get(source, ""))

@@ -250,7 +250,7 @@ def reference_lifetime(
     database's is said not to hold for this measurement (a buffer, a temperature or a
     conjugation the database's solvent value does not describe: Alexa 647 at 1.15 ns against
     1.0 ns). Deconvolving with one and fitting with the other is no calibration at all: on
-    Alexa647_thick_1 that gave a reference fit of chi2_r 31 where either alone gives ~1.2-1.9.
+    a measured Alexa 647 reference that gave a reference fit of chi2_r 31 where either alone gives ~1.2-1.9.
 
     Returns
     -------
@@ -802,7 +802,7 @@ def _irf_from_reference(
         model (:func:`reference_fit`) at that G; when that fit is poor (chi2_r > 2) the initial
         anisotropy is taken from the data too: the *r0* of :data:`R0_STEPS` (each with its own
         rotation and IRF) whose fit is best. A dye such as Alexa 647 starts below the ideal
-        0.38 -- on Alexa647_thick_1 r0 0.15, rho 0.99 ns give chi2_r 1.2 at the tail-ratio G,
+        0.38 -- on a measured Alexa 647 reference r0 0.15, rho 0.99 ns give chi2_r 1.2 at the tail-ratio G,
         0.38 gave 16 -- and the deconvolution would otherwise put the missing anisotropy into
         the IRF.
     window : tuple of int, optional

@@ -8,8 +8,10 @@ from chisurf.core.api import (
     add_dataset,
     dataset_objects,
     edit_parameter,
+    experiment_readers,
     move_dataset,
     restore_parameter_value,
+    set_fit_data,
     set_fit_range,
     set_parameter_array,
     update_fit,
@@ -64,6 +66,25 @@ def test_fit_update_and_range():
     assert fit.fit_range == (1, 2) and calls == ["u"]
     update_fit(fit)
     assert calls == ["u", "u"]
+
+
+def test_fit_data():
+    fit = types.SimpleNamespace(data=None)
+    curve = object()
+    set_fit_data(fit, curve)
+    assert fit.data is curve
+
+
+def test_experiment_readers():
+    import chisurf as cs
+    from chisurf.core.experiments.bootstrap import ensure_experiments_registered
+
+    ensure_experiments_registered()
+    readers = experiment_readers("TCSPC")
+    assert readers and readers == list(cs.experiment["TCSPC"].readers)
+    readers.clear()  # a copy
+    assert experiment_readers("TCSPC")
+    assert experiment_readers("no such experiment") == []
 
 
 def test_set_parameter_array():

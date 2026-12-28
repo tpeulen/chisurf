@@ -340,7 +340,7 @@ def _selection_label(selections) -> str:
 def open_burst_selection(app, target: str, selections, slices, artifact=None):
     """Create a new dataset in the group of the photons (with provenance tracking) for the selected bursts."""
     from chisurf.core.plugin import handoff
-    from chisurf.plugins.core.formats.address import container_of, join_address
+    from chisurf.plugins.core.formats.address import canonical_address, container_of, join_address
 
     destinations = {
         "tcspc": ("microtime_histogram", "bursts"),
@@ -367,7 +367,8 @@ def open_burst_selection(app, target: str, selections, slices, artifact=None):
     opened_container = str(Path(container_of(opened)).resolve()) if opened else ""
     source_runs = getattr(source, "source_runs", {}) or {}
     runs = [
-        source_runs.get(c) or (opened if opened_container == c else c) for c in sorted(containers)
+        canonical_address(source_runs.get(c) or (opened if opened_container == c else c))
+        for c in sorted(containers)
     ]
     if target == "pch" and len(runs) != 1:
         raise ValueError("PCH currently accepts a selection from one burst run at a time")
@@ -433,7 +434,7 @@ def open_send_result(app, target: str, reply: dict):
     a ``.pto`` container): ndX then reports the reply in its message box.
     """
     from chisurf.core.plugin import handoff
-    from chisurf.plugins.core.formats.address import container_of
+    from chisurf.plugins.core.formats.address import canonical_address, container_of
 
     result = reply.get("result") if isinstance(reply, dict) else None
     slices = reply.get("burst_slices") if isinstance(reply, dict) else None
@@ -446,7 +447,8 @@ def open_send_result(app, target: str, reply: dict):
         return None
     opened = str(getattr(app.model, "path", "") or "")
     bursts = [
-        opened if opened and str(container_of(opened)) == c else c for c in sorted(containers)
+        canonical_address(opened) if opened and str(container_of(opened)) == c else c
+        for c in sorted(containers)
     ]
     ranges: dict = {}
     for path, pairs in slices.items():

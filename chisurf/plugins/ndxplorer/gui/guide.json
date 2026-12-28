@@ -49,7 +49,7 @@
     },
     {
       "title": "Keep a selection",
-      "text": "Gates are listed under <b>Selection</b>: save them, load them again, or write the selected burst ids so another analysis can reuse exactly these bursts.",
+      "text": "Gates are listed under <b>Selection</b>. <b>Save…</b> and <b>Load…</b> keep them in a file; <b>Burst IDs…</b> writes the numbers of the selected bursts, so another analysis can use exactly these bursts.",
       "target": {
         "name": "Selection.fold"
       }

@@ -180,6 +180,10 @@ def cli(
     click.echo(
         f"\nbest around {sweep.best_dwell * 1e6:.3g} µs at {sweep.best_error * 100:.1f} % error"
     )
+    if sweep.open_end:
+        click.echo(
+            f"the error still falls at the {sweep.open_end} dwell time tried: the best one lies beyond"
+        )
     if sweep.current is not None:
         here = sweep.current.relative_error
         gain = here / sweep.best_error if sweep.best_error > 0 else float("nan")

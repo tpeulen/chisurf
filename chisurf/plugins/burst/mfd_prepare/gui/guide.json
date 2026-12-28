@@ -2,23 +2,23 @@
   "_comment": "Guided tour for MFD Prepare: point at Browse, then Prepare, then read the tables. The Browse and Prepare steps wait for the user to press the buttons.",
   "steps": [
     {
-      "title": "A check, not a copy",
-      "text": "An MFD fit reads a burst folder on trust: that every burst's photons can be found, that the photon indices are read with the right convention, and that each detector is defined by the right channels and micro-time window.<br/><br/>This tool reads the folder exactly as the fit will and reports each of those, <b>before</b> a fit depends on them. Nothing is moved or rewritten.",
+      "title": "Check a burst run before an MFD fit",
+      "text": "An MFD fit goes back to the photons of every burst. This tool checks that they can be found, that they are counted from the right start, and that each detector is defined by the right channels and micro-time window. Nothing is changed.",
       "target": {}
     },
     {
-      "title": "Pick the burst run",
-      "text": "The <b>Input</b> section lists the burst runs in the workspace — every burst search of your photon data, under its photon stream. Click the run to prepare (or use <i>Open in…</i> on it in the Datasets view). Nothing here opens a file: data enters ChiSurf by dropping it on the window.",
+      "title": "Pick a burst run",
+      "text": "<b>Input</b> lists the burst runs of the workspace, each under its photon data. <b>Load example</b> adds a simulated one.",
       "target": {
         "name": "workspace_input_rows"
       },
       "await": {
-        "hint": "Click a burst run in the <b>Input</b> section."
+        "hint": "Press <b>Load example</b>, or click a burst run of your own."
       }
     },
     {
-      "title": "Prepare it",
-      "text": "<b>Prepare</b> resolves the photon files, detects the photon-index convention, and recomputes every detector's counts from the photons. Reading the photons takes a few seconds; the window stays responsive. The button is greyed until a folder is chosen.",
+      "title": "Prepare",
+      "text": "Finds the photon files and counts the photons of every detector again. This takes a few seconds.",
       "target": {
         "action": "prepare"
       },
@@ -27,8 +27,8 @@
       }
     },
     {
-      "title": "Read the count agreement last",
-      "text": "The <b>Detectors</b> table gives each detector's <b>count agreement</b>: the fraction of bursts whose count, recomputed from the photons, equals the <code>.bur</code> column. <b>ok</b> needs 0.98.<br/><br/>An <b>UNVERIFIED</b> detector would put photons under the wrong colour; the MFD fit refuses it. Record the detectors in the analysis manifest, or pass them explicitly, and prepare again. The <b>Photon sources</b> and <b>Folder summary</b> tables and the report below say the rest.",
+      "title": "Read the count agreement",
+      "text": "The share of bursts whose recounted photons equal the number stored in the burst table. <b>ok</b> needs 0.98. An <b>UNVERIFIED</b> detector would give photons the wrong colour, and the MFD fit refuses it: correct the detector definition and prepare again.",
       "target": {
         "name": "detector_rows"
       }

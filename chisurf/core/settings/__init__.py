@@ -97,16 +97,6 @@ def is_dev_mode() -> bool:
     return bool(cs_settings.get("enable_experimental", False))
 
 
-# Load help mappings from the program's settings folder only. These are not
-# intended to be user-editable, so we always read them from the source folder
-# and do not look at (or copy into) the user settings directory.
-help_settings_file = chisurf_settings_path / "help_mappings.yaml"
-_help_settings = get_chisurf_settings(help_settings_file, use_source_folder=True)
-if isinstance(_help_settings, dict):
-    help = _help_settings.get("help", _help_settings)
-else:
-    help = {}
-
 # Open color settings file
 color_settings_file = chisurf_settings_path / "settings_colors.yaml"
 colors = get_chisurf_settings(color_settings_file)

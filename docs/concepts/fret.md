@@ -138,8 +138,8 @@ The three forms of $E$ map onto three experimental routes:
   correction, only the donor lifetime $\tau_D$ without acceptor, from a donor-only
   sample or from the donor-only population of the same measurement. Time-resolved donor
   decays additionally resolve a whole *distribution* of distances rather than a single
-  mean. ChiSurf's TCSPC FRET models and **FRET-lines** (which plot fluorescence-averaged
-  against species-averaged donor lifetime to diagnose dynamics and dye artefacts) live
+  mean. ChiSurf's TCSPC FRET models and **FRET-lines** (which plot fluorescence-weighted
+  against species-weighted donor lifetime to diagnose dynamics and dye artefacts) live
   in this route.
 - **(Anti)correlation.** Donor–acceptor anti-correlation in FCS, or filtered-FCS,
   reports the microsecond-to-millisecond exchange between FRET states rather than

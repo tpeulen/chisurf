@@ -17,7 +17,7 @@ single dataset can constrain, and it is what ChiSurf is built around.
 
 This page explains what linking does to the estimation problem and how to read
 the result. The [global-analysis guide](../guides/60_global_analysis.md) shows
-how to do it, in the GUI and headless.
+how to do it, in the window and from a script.
 
 ## The estimator
 
@@ -260,7 +260,7 @@ more than 1 (first lifetime) or 3 (second lifetime) away from the truth.
   means) · {ref}`concept-photon-by-photon-kinetics` (fitting the mechanism
   rather than the observables) · {ref}`concept-mfd-fitting`.
 - Guide: [global analysis](../guides/60_global_analysis.md) — the Global View,
-  the link table, and the headless equivalent.
+  the link table, and the same from a script.
 - Implementation: {src}`chisurf/core/models/global_model/globalfit.py#GlobalFitModel` ·
   {src}`chisurf/core/fitting/factorgraph.py`.
 - Literature: {cite}`knutson1983` the original global fit of a decay surface;

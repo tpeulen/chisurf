@@ -92,3 +92,18 @@ def test_bounds_off_in_state_leaves_the_value_untouched():
 
     assert p.bounds_on is False
     assert p.value == pytest.approx(50.0)
+
+
+def test_bounds_that_are_switched_off_are_kept():
+    """They came back as minus and plus infinity: a range was lost when it was not in use."""
+    from chisurf.core.project.fit_state import _model_to_state
+
+    p = FittingParameter(name="x", value=1.0, lb=0.5, ub=2.0, bounds_on=False)
+    copy = FittingParameter(name="y", value=1.0)
+    copy.set_state(p.get_state())
+    assert (copy.lb, copy.ub, copy.bounds_on) == (0.5, 2.0, False)
+
+    state = _model_to_state(_ParameterHolder(p))
+    p.bounds = (-5.0, 5.0)
+    _apply_state_to_model(_ParameterHolder(p), state)
+    assert (p.lb, p.ub, p.bounds_on) == (0.5, 2.0, False)

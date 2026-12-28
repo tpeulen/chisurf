@@ -19,7 +19,7 @@ this module is the thin layer between it and ChiSurf's settings and call sites:
 Each entry point returns ``None`` when the configuration is one the native pipeline does not cover
 (another search algorithm, a photon pre-filter, a split by state); the caller then runs the
 Python path. It is used when :func:`enabled`: on by default since its equivalence with the Python
-path was shown on DNA13bp_3 (2026-11-05); setting ``burst.fused_pipeline`` or environment
+path was shown on a measured DNA sample (2026-11-05); setting ``burst.fused_pipeline`` or environment
 ``CHISURF_FUSED_BURST_PIPELINE=0`` turns it off. The design and the measured equivalence are the
 OKF concept ``okf/architecture/fused-burst-pipeline.md``.
 """

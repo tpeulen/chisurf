@@ -2,6 +2,7 @@
   "id": "phasor_calculator",
   "version": "1.0.0",
   "display_name": "Tools:Calculators:Phasor Calculator",
+  "keywords": ["phasor", "lifetime", "universal circle", "FLIM", "g and s", "frequency"],
   "description": "Interactive phasor plot: universal semicircle with reference-lifetime grid/ticks, a FRET trajectory and a two-component mixing line.",
   "authors": [
     "Thomas-Otavio Peulen"

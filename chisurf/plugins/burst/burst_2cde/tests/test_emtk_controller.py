@@ -1,6 +1,7 @@
 """Native workflow orchestration exercises the real backend boundaries."""
 
 import threading
+from pathlib import Path
 
 import pandas as pd
 import pytest
@@ -76,7 +77,7 @@ def test_a_new_run_does_not_wait_for_the_old_computation(tmp_path, monkeypatch):
     started = threading.Event()
 
     def read(folder, *args, **kwargs):
-        name = str(folder).rsplit("/", 1)[-1]
+        name = Path(folder).name
         started.set()
         assert release[name].wait(5)
         return pd.DataFrame({"run": [name], core.COLUMN_FRET_2CDE: [12.0]}), {}

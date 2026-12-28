@@ -405,3 +405,30 @@ def test_recovers_three_distances_and_their_correlation():
     means_flat, rho_flat = fit(0.0, seed=12)
     assert np.allclose(means_flat, truth, atol=1.5), means_flat
     assert abs(rho_flat) < 0.15, rho_flat
+
+
+def test_the_plotted_distance_distribution_is_a_density():
+    """Two states of equal amount were drawn with areas of 0.35 and 0.65 (widths 2 and 10 Å),
+    and a state beyond 130 Å not at all."""
+    from types import SimpleNamespace
+
+    from chisurf.core.models.pda3c.pda3c import get_pda3c_distance_distributions
+
+    def state(amplitude, mean, sigma):
+        return SimpleNamespace(
+            amplitude=amplitude, means=np.full(3, mean), covariance=np.eye(3) * sigma**2
+        )
+
+    def curves(*states):
+        species = SimpleNamespace(as_species=lambda weight: list(states))
+        model = SimpleNamespace(species=species, _labeling_weight=lambda: 1.0)
+        return get_pda3c_distance_distributions(SimpleNamespace(model=model))
+
+    for p, r in curves(state(3.0, 40.0, 2.0), state(3.0, 90.0, 10.0)):
+        assert np.ptp(np.diff(r)) < 1e-9
+        assert np.trapezoid(p, r) == pytest.approx(1.0, abs=1e-3)
+        assert np.trapezoid(p[r < 52], r[r < 52]) == pytest.approx(0.5, abs=2e-3)
+    for p, r in curves(state(1.0, 150.0, 0.5)):
+        assert r[np.argmax(p)] == pytest.approx(150.0, abs=0.1)
+        assert p.max() == pytest.approx(1 / (0.5 * np.sqrt(2 * np.pi)), rel=0.02)
+    assert curves() == []

@@ -48,11 +48,11 @@ def persist_burst_selection(
     from ndxplorer.io.container import open_container, software
     from ndxplorer.io.session_io import _jsonable, table_identity
 
-    from chisurf.plugins.core.formats.address import join_address
+    from chisurf.plugins.core.formats.address import canonical_address, join_address
     from chisurf.plugins.core.formats.analysis_path import split_container_path
 
     model = app.model
-    source_address = str(
+    source_address = canonical_address(
         source_address if source_address is not None else getattr(model, "path", "") or ""
     )
     container, run = split_container_path(source_address)
@@ -216,6 +216,8 @@ def _read_burst_selection(container, name):
     import tttrlib
     from ndxplorer.io.container import open_container
 
+    from chisurf.plugins.core.formats.address import canonical_address
+
     with open_container(container) as handle:
         obj = next((entry for entry in handle.objects() if entry.name == name), None)
         if obj is None:
@@ -223,6 +225,8 @@ def _read_burst_selection(container, name):
         doc = json.loads(tttrlib.pto_read_blob(handle, int(obj.uid)))
     if doc.get("format") != "ndx.burst_selection" or doc.get("schema_version") != 1:
         raise ValueError("Unsupported burst selection format")
+    if doc.get("source"):  # stored on Windows it may have a backslash before the run
+        doc["source"] = canonical_address(doc["source"])
     return doc
 
 
@@ -432,6 +436,7 @@ def register_burst_selection(artifact, source_address, label=""):
     if not artifact:
         return None
     from chisurf.core.plugin.workspace_input import register_result, resolve_dataset
+    from chisurf.plugins.core.formats.address import join_address
 
     source = resolve_dataset(str(source_address))
     if source is None and not str(source_address).startswith("@"):
@@ -446,7 +451,7 @@ def register_burst_selection(artifact, source_address, label=""):
                 source = candidate
                 break
     parent = str(getattr(source, "unique_identifier", "") or "")
-    address = str(Path(artifact["container"]) / artifact["name"])
+    address = join_address(artifact["container"], artifact["name"])
     name = f"Burst IDs: {label}" if label else burst_selection_name(address)
     dataset = register_result(address, kind="burst_ids", result_of=parent, name=name)
     _file_in_burst_ids_folder(dataset, parent)

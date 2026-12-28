@@ -9,49 +9,65 @@
     {
       "title": "Start with a movie whose answer you know",
       "text": "<b>Load example</b> writes a movie of six particles diffusing with D = 0.5 px²/frame and tracks them, so the diffusion coefficient the tool reports can be checked against the truth.",
-      "target": {"name": "load_example"},
-      "await": {"hint": "Press <b>🧪 Load example</b>."}
+      "target": {
+        "name": "load_example"
+      },
+      "await": {
+        "hint": "Press <b>Load example</b>."
+      }
     },
     {
-      "title": "Start with a movie whose answer you know",
-      "text": "Another way to a known answer: the <b>Simulate instead</b> panel generates Brownian particles with a diffusion coefficient you choose, so the result can be checked against a number. Any TIFF stack or photon stream works the same way once dropped on the ChiSurf window and picked in the <b>Input</b> section.",
-      "target": {"name": "Simulate instead.fold"}
-    },
-    {
-      "title": "Switch to the simulation",
-      "text": "With <b>Simulate</b> ticked the tool ignores the file field and tracks a generated movie. The true D below is what the fit should give back.",
-      "target": {"attr": "use_simulation"}
+      "title": "Or choose the answer yourself",
+      "text": "<b>Simulate instead</b> generates particles with a diffusion coefficient you enter as <b>True D</b>. With <b>Simulate</b> ticked, the tool tracks this movie and ignores the loaded file.",
+      "target": {
+        "attr": "use_simulation"
+      },
+      "open": "Simulate instead"
     },
     {
       "title": "Detection: count them before you believe them",
       "text": "The report states the detections per frame: compare it with what you expect. Too many means you are tracking noise and the extras steal links; too few means the dim particles are missing. Min area and Min separation decide this.",
-      "target": {"attr": "method"}
+      "target": {
+        "attr": "method"
+      }
     },
     {
       "title": "Max step is the entire safety margin",
       "text": "Linking is a global assignment, not nearest neighbour. Set <b>Max step</b> from the physics, two to three times the rms step sqrt(4 D dt), never from what makes the tracks look longest: too large joins different particles, too small shatters every trajectory.",
-      "target": {"attr": "max_distance"}
+      "target": {
+        "attr": "max_distance"
+      }
     },
     {
       "title": "Track",
       "text": "Detection, linking and the MSD fit run in the background; the status line counts the frames.",
-      "target": {"name": "computed"},
-      "await": {"hint": "Press <b>Track</b> and wait for the status line to give D."}
+      "target": {
+        "name": "computed"
+      },
+      "await": {
+        "hint": "Press <b>Track</b> and wait for the status line to give D."
+      }
     },
     {
       "title": "Check the movie",
       "text": "Scrub the <b>Z slice</b> slider or press Play: markers that follow the particles mean detection works, markers that flicker mean the threshold is too high, markers on empty background mean it is too low.",
-      "target": {"title": "Movie"}
+      "target": {
+        "title": "Movie"
+      }
     },
     {
       "title": "Read the MSD",
       "text": "On log axes free diffusion is a straight line of slope 1. The model is MSD = 4 D t^alpha + 4 sigma^2: the offset is the localisation error and must not be dropped, and only short lags are fitted.",
-      "target": {"title": "MSD"}
+      "target": {
+        "title": "MSD"
+      }
     },
     {
       "title": "Fit alpha only when that is the question",
       "text": "alpha near 1 is normal diffusion, below 1 subdiffusive, above 1 directed. D and alpha are nearly degenerate: fitting both roughly quadruples the spread of D, and merged tracks from crowding fake directed motion. The Help button has the rest.",
-      "target": {"attr": "fit_alpha"}
+      "target": {
+        "attr": "fit_alpha"
+      }
     }
   ]
 }

@@ -194,6 +194,7 @@ class IRFEstimatorApp(ImApp):
             get_target_rect=lambda key: self.item_rects.get(key),
             owner=self,
             wait_for_controls=True,
+            on_step_change=self._tour_step,
         )
         self.docks = DockManager(
             Split(
@@ -212,6 +213,11 @@ class IRFEstimatorApp(ImApp):
         super().__init__(self.render, continuous=False)
 
     # -- actions -----------------------------------------------------------------------
+    def _tour_step(self, _index, step):
+        """Show the settings a step points at: the background and the iterations are Advanced."""
+        if self.tour._target_key(step.get("target")) in ("irf_background", "irf_rl_iterations"):
+            self.model.advanced = True
+
     def guard(self, action):
         """Run *action*; a failure becomes the red error line instead of an exception."""
         try:

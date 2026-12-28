@@ -133,11 +133,11 @@ class ExcitationWindowsApp(RestsWhenIdle, ImApp):
     def _draw_window(self, box: Any = None) -> None:
         self._draw_strip()
         if self.setup_input is not None:
+            im.begin_group()
             im.text(tr("Setup to check"))
             draw_form(self.setup_input.spec, self.setup_input.model, self.setup_input.form)
-            rect = self.setup_input.form.rects.get("workspace_input_rows")
-            if rect:
-                self.item_rects["setup_input"] = rect
+            im.end_group()  # the tour points at the list, also when no setup is saved yet
+            self.item_rects["setup_input"] = im.get_item_rect()
         im.text_wrapped(self.setup_text)
         self.review.draw()
         self.item_rects.update(self.review.form.rects)

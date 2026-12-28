@@ -10,7 +10,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "6279a8c3afd751bd1212cee79bc9863b8a2465c1ffd834aaca80a541104719d5",
+    "sha256": "ac999f85307305c3dc7e0e21e6351635cf0e60e2761895a39a4a5f245abf14ef",
     "status": "ai-reviewed"
   },
   "anisotropy_wizard.md": {
@@ -38,7 +38,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "7ce5fd71f52a64e16a5acd95039308c87aa057f576a7132593c590e70b664a37",
+    "sha256": "08e8acf991b633efa6f3abae0ac631c1bd5d965723d3ce8901bc3d8eabf7309d",
     "status": "ai-reviewed"
   },
   "creating_fits.md": {
@@ -52,7 +52,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "34d687462e16552c980015932d63753e5b5a613cb61633c40e49b117812382c5",
+    "sha256": "13ececb233d3025eb8bded93fca79436f2be1690afdc2f346d3a7a0fc43b9083",
     "status": "ai-reviewed"
   },
   "discrete_fret_rate_constants.md": {
@@ -84,10 +84,10 @@
     "status": "ai-reviewed"
   },
   "fcs_fret_dynamics.md": {
-    "date": "2026-12-25",
+    "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "56bce63c277a8887696dd5bd46ca39fa457ba843b80d9e7890d5ad109cdab08e",
+    "sha256": "49eeb6ed60a515da692d0f0c9833aabe72be462f551a308ae233a27b3376a10b",
     "status": "ai-reviewed"
   },
   "fcs_live_cell.md": {
@@ -101,14 +101,14 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "4d1dd1141fc5c0414542fa64732e2c5cd2d2234559227ba8dc5c9d4ac56ba813",
+    "sha256": "9674c4b4f936c9ed50d4774834751965f34d43867de463f2865d38d82801f17f",
     "status": "ai-reviewed"
   },
   "fit_models.md": {
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "39f16c1ed0636faac7f697d00a35d653f08fa60c76226bee0125792c51d0ba31",
+    "sha256": "feb9b43f6390f8b08629f931b9aa6b8524ca4f4ef6f363afc4d23a1989847df6",
     "status": "ai-reviewed"
   },
   "fit_of_a_fcs_curve.md": {
@@ -119,10 +119,10 @@
     "status": "ai-reviewed"
   },
   "fit_plots.md": {
-    "date": "2026-12-25",
+    "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "5bbc9fbb555535fe5e8e08f240296f24a98dc9819fd6a130875d25118a0e9c6c",
+    "sha256": "b707104402fd03b0c2ee190682c7b45816f5961a86178246cfbb229e9ccaf1ba",
     "status": "ai-reviewed"
   },
   "fluorescence_lifetime.md": {
@@ -133,10 +133,10 @@
     "status": "ai-reviewed"
   },
   "fret_lines.md": {
-    "date": "2026-12-25",
+    "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "68a96cb61b1c59b7d99b35ae2bb8434f8b7bb0dc50703c82381226d9b96e3cdf",
+    "sha256": "42f125d12867ec441b86985dcbcb7d5411d8b155778032c74de7fe12cbd4ac00",
     "status": "ai-reviewed"
   },
   "index.md": {
@@ -147,10 +147,10 @@
     "status": "ai-reviewed"
   },
   "introduction.md": {
-    "date": "2026-12-25",
+    "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "d24811f859e812ef926d5c8f4253c24ec904cefc582c62bd86bad704af9f773c",
+    "sha256": "b6fdb38b73b9cdf3b8ab3eeb3690147f5f5ebb77ad8e04a6777c29afe975b679",
     "status": "ai-reviewed"
   },
   "linking_parameters.md": {
@@ -178,7 +178,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "c9ec18a600cf81e5513ca8dd7d61dd61f8b633bfbb956336c1ba95c786758b0c",
+    "sha256": "5cb64feb6ea34b6cbef35eeb2bb7b60faa74578babd04e0f03c9e87902ca71bd",
     "status": "ai-reviewed"
   },
   "multiple_document_interface.md": {
@@ -196,10 +196,10 @@
     "status": "ai-reviewed"
   },
   "overview.md": {
-    "date": "2026-12-25",
+    "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "21de5b67070a1c9e76d1a811b7c52919070a707e84341f1d7381dbd14dbb95cc",
+    "sha256": "123ae57ece0bf0bdf1016b90b3b7796c7f75358670ad7f7abcf7e32f9fcd8da0",
     "status": "ai-reviewed"
   },
   "overview_2.md": {
@@ -245,17 +245,17 @@
     "status": "ai-reviewed"
   },
   "partial_donordonor_energy_migration.md": {
-    "date": "2026-09-28",
+    "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "ea9bb27ffaaafd642d50652a21c1e9d4cfb27ae05c9a95e7aa617cf5f1d385fa",
+    "sha256": "ea5f049dac337a28f9f80513c58cb13ce4b3c7563c2157b9e57ac31e34dc6bd1",
     "status": "ai-reviewed"
   },
   "photon_filter.md": {
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "196948b293ab48a529dc685d0c2226f5dda3458012e19b426390951b7e8da56b",
+    "sha256": "42d22d101f7bf2f0e00290d4cefd5783eea53893b49e1c57eaff8813f6aae940",
     "status": "ai-reviewed"
   },
   "reference_curves.md": {
@@ -283,7 +283,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "20e83f4b8d7320a59ff2f4628fa186f9fa223fb404001c551692bc67c76d8ec2",
+    "sha256": "c8f6fceb86bf820f94bdc9d97e8de3232c3ebc28f60def08e86239d257df8707",
     "status": "ai-reviewed"
   }
 }
