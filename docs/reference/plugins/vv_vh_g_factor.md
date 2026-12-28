@@ -69,50 +69,50 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 ### Channels
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Flip VV/VH | `flip` | bool |  |  | The file has VV and VH swapped: exchange the VV and VH channels consistently across the calculation and the plots. |
-| Background correction | `background` | bool |  |  | Subtract separate channel means of the background region before matching the tails. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Flip VV/VH | `flip` | bool |  | The file has VV and VH swapped: exchange the VV and VH channels consistently across the calculation and the plots. |
+| Background correction | `background` | bool |  | Subtract separate channel means of the background region before matching the tails. |
 
 ### Tail matching
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Tail start (bin) | `tail_start` | float |  | 0.0 … 1000000.0 (step 1.0) | First TAC bin of the tail region used to match the reference dye channels. |
-| Tail stop (bin) | `tail_stop` | float |  | 0.0 … 1000000.0 (step 1.0) | Last TAC bin of the tail region. |
-| Background start (bin) | `background_start` | float |  | 0.0 … 1000000.0 (step 1.0) | First TAC bin of the signal-free region used for each channel's background (needs Background correction). |
-| Background stop (bin) | `background_stop` | float |  | 0.0 … 1000000.0 (step 1.0) | Last TAC bin of the background region (needs Background correction). |
-| VH shift (bins) | `shift` | float |  | -1000.0 … 1000.0 (step 0.1) | Shift the VH time axis by this many TAC bins, fractional bins included. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Tail start (bin) | `tail_start` | float | 0.0 … 1000000.0 (step 1.0) | First TAC bin of the tail region used to match the reference dye channels. |
+| Tail stop (bin) | `tail_stop` | float | 0.0 … 1000000.0 (step 1.0) | Last TAC bin of the tail region. |
+| Background start (bin) | `background_start` | float | 0.0 … 1000000.0 (step 1.0) | First TAC bin of the signal-free region used for each channel's background (needs Background correction). |
+| Background stop (bin) | `background_stop` | float | 0.0 … 1000000.0 (step 1.0) | Last TAC bin of the background region (needs Background correction). |
+| VH shift (bins) | `shift` | float | -1000.0 … 1000.0 (step 0.1) | Shift the VH time axis by this many TAC bins, fractional bins included. |
 
 ### Polarization mixing
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Channel width (ns) | `fp_dt_ns` | float |  | 0.0001 … 1000.0 (step 0.01) | Nanoseconds per slow-reference bin. |
-| ρ (ns) | `fp_rho_ns` | float |  | 0.001 … 100000.0 (step 1.0) | Rotational correlation time used in the Perrin relation. |
-| r0 | `fp_r0` | float |  | -0.2 … 0.4 (step 0.01) | Limiting (fundamental) anisotropy of the reference fluorophore. |
-| Manual lifetime | `manual_tau` | bool |  |  | Override the intensity first-moment lifetime of the slow reference. |
-| τ (ns) | `tau_override` | float |  | 0.0 … 100000.0 (step 0.1) | Lifetime used in place of the estimate. |
-| Manual target rS | `manual_rs` | bool |  |  | Override the Perrin steady-state anisotropy target. |
-| Target rS | `rs_override` | float |  | -0.2 … 0.4 (step 0.01) | Steady-state anisotropy the slow reference should have. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Channel width (ns) | `fp_dt_ns` | float | 0.0001 … 1000.0 (step 0.01) | Nanoseconds per slow-reference bin. |
+| ρ (ns) | `fp_rho_ns` | float | 0.001 … 100000.0 (step 1.0) | Rotational correlation time used in the Perrin relation. |
+| r0 | `fp_r0` | float | -0.2 … 0.4 (step 0.01) | Limiting (fundamental) anisotropy of the reference fluorophore. |
+| Manual lifetime | `manual_tau` | bool |  | Override the intensity first-moment lifetime of the slow reference. |
+| τ (ns) | `tau_override` | float | 0.0 … 100000.0 (step 0.1) | Lifetime used in place of the estimate. |
+| Manual target rS | `manual_rs` | bool |  | Override the Perrin steady-state anisotropy target. |
+| Target rS | `rs_override` | float | -0.2 … 0.4 (step 0.01) | Steady-state anisotropy the slow reference should have. |
 
 ### General
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| VV/VH files | `batch_files` | path_list |  |  | VV/VH decays picked in the Input section; remove or clear them without deleting their files. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| VV/VH files | `batch_files` | path_list |  | VV/VH decays picked in the Input section; remove or clear them without deleting their files. |
 
 ### Sample decay
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| r-inf start (bin) | `sample_region_start` | float |  | 0.0 … 1000000.0 (step 1.0) | First bin of the region averaged to r-infinity. |
-| r-inf stop (bin) | `sample_region_stop` | float |  | 0.0 … 1000000.0 (step 1.0) | Last bin of the region averaged to r-infinity. |
-| r(SS) | `sample_r_ss_text` | str |  |  | Steady-state anisotropy r_SS calculated from integrated counts using calibrated G, l1, l2. |
-| r(inf) | `sample_r_infty_text` | str |  |  | Mean anisotropy over the r-infinity region (five decimals). |
-| Applied G | `applied_g_text` | str |  |  | Detector G-factor applied to sample anisotropy. |
-| Applied l1 | `applied_l1_text` | str |  |  | Polarization mixing factor l1 applied to sample anisotropy. |
-| Applied l2 | `applied_l2_text` | str |  |  | Polarization mixing factor l2 applied to sample anisotropy. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| r-inf start (bin) | `sample_region_start` | float | 0.0 … 1000000.0 (step 1.0) | First bin of the region averaged to r-infinity. |
+| r-inf stop (bin) | `sample_region_stop` | float | 0.0 … 1000000.0 (step 1.0) | Last bin of the region averaged to r-infinity. |
+| r(SS) | `sample_r_ss_text` | str |  | Steady-state anisotropy r_SS calculated from integrated counts using calibrated G, l1, l2. |
+| r(inf) | `sample_r_infty_text` | str |  | Mean anisotropy over the r-infinity region (five decimals). |
+| Applied G | `applied_g_text` | str |  | Detector G-factor applied to sample anisotropy. |
+| Applied l1 | `applied_l1_text` | str |  | Polarization mixing factor l1 applied to sample anisotropy. |
+| Applied l2 | `applied_l2_text` | str |  | Polarization mixing factor l2 applied to sample anisotropy. |
 
 ## JSON-RPC methods
 

@@ -129,10 +129,10 @@ Adding the result to ChiSurf writes it as an FCS dataset, ready to fit.
 
 Editable parameters exposed by the plugin's declarative (AutoForm) interface, grouped by panel.
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Folder | `folder` | str |  |  | The folder of the picked curves (the merged curve is written beside them by default). |
-| Target | `output` | str |  |  | The merged curve's file (Kristine .cor: lag, G, duration and count rate, standard error); the folder's name beside the folder by default. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Folder | `folder` | str |  | The folder of the picked curves (the merged curve is written beside them by default). |
+| Target | `output` | str |  | The merged curve's file (Kristine .cor: lag, G, duration and count rate, standard error); the folder's name beside the folder by default. |
 
 ## JSON-RPC methods
 

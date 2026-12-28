@@ -171,34 +171,34 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 ### Histogram
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Bins | `n_bins` | int |  | 2 … 65535 | Number of micro-time (TAC) bins in the decay histogram. |
-| Bin width Δt (ns) | `bin_width` | float |  | 0.0001 … 100.0 | Micro-time bin width in nanoseconds. |
-| Start | `start_bin` | int |  | 0 … 65535 | Bin index where the ideal decay begins (prompt offset). |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Bins | `n_bins` | int | 2 … 65535 | Number of micro-time (TAC) bins in the decay histogram. |
+| Bin width Δt (ns) | `bin_width` | float | 0.0001 … 100.0 | Micro-time bin width in nanoseconds. |
+| Start | `start_bin` | int | 0 … 65535 | Bin index where the ideal decay begins (prompt offset). |
 
 ### IRF & noise
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| IRF | `irf_path` | str |  |  | The instrument response the decay is convolved with, picked in the IRF input from the Datasets workspace. Empty = ideal decay; Clear IRF empties it. |
-| Noise | `shot_noise` | bool |  |  | Poisson-sample a finite-count observation (uses Photons + Seed). Off = normalized ideal pattern. |
-| Photons | `photon_count` | float |  | 1.0 … 1000000000.0 | Total photon count for the Poisson observation. |
-| Seed | `seed` | int |  | 0 … 2147483647 | Random seed for the shot-noise realization (reproducible). |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| IRF | `irf_path` | str |  | The instrument response the decay is convolved with, picked in the IRF input from the Datasets workspace. Empty = ideal decay; Clear IRF empties it. |
+| Noise | `shot_noise` | bool |  | Poisson-sample a finite-count observation (uses Photons + Seed). Off = normalized ideal pattern. |
+| Photons | `photon_count` | float | 1.0 … 1000000000.0 | Total photon count for the Poisson observation. |
+| Seed | `seed` | int | 0 … 2147483647 | Random seed for the shot-noise realization (reproducible). |
 
 ### Anisotropy
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Mode | `polarization` | choice |  | choices: vm, vv/vh | Detection mode. VM: magic angle — the decay carries no anisotropy. VV/VH: VV and VH channels generated with the rotation spectrum below; both share one photon budget when Noise is on. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Mode | `polarization` | choice | choices: vm, vv/vh | Detection mode. VM: magic angle — the decay carries no anisotropy. VV/VH: VV and VH channels generated with the rotation spectrum below; both share one photon budget when Noise is on. |
 
 ### VV/VH detection corrections
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| g | `g_factor` | float |  | 0.001 … 100.0 | G = S_VV/S_VH, the VV/VH detection sensitivity ratio. The VH channel records 1/G of what an equally sensitive one would. |
-| l1 | `l1` | float |  | -10.0 … 10.0 | Polarization mixing factor of the parallel (VV) channel. |
-| l2 | `l2` | float |  | -10.0 … 10.0 | Polarization mixing factor of the perpendicular (VH) channel. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| g | `g_factor` | float | 0.001 … 100.0 | G = S_VV/S_VH, the VV/VH detection sensitivity ratio. The VH channel records 1/G of what an equally sensitive one would. |
+| l1 | `l1` | float | -10.0 … 10.0 | Polarization mixing factor of the parallel (VV) channel. |
+| l2 | `l2` | float | -10.0 … 10.0 | Polarization mixing factor of the perpendicular (VH) channel. |
 
 ## JSON-RPC methods
 

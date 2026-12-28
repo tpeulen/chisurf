@@ -491,8 +491,10 @@ def _plugin_page(manifest: dict, plugin_dir: pathlib.Path, registry_params: dict
         for panel, cells_list in by_panel.items():
             if multi:
                 out += [f"### {panel}", ""]
-            out += ["| Parameter | Attribute | Type | Default | Range / options | Meaning |",
-                    "| --- | --- | --- | --- | --- | --- |"]
+            head = ["Parameter", "Attribute", "Type", "Default", "Range / options", "Meaning"]
+            if not any(c[3] for c in cells_list):  # few views store a default
+                head, cells_list = head[:3] + head[4:], [c[:3] + c[4:] for c in cells_list]
+            out += ["| " + " | ".join(head) + " |", "| " + " | ".join("---" for _ in head) + " |"]
             out += ["| " + " | ".join(c) + " |" for c in cells_list]
             out.append("")
     elif (manifest.get("entrypoints") or {}).get("action"):

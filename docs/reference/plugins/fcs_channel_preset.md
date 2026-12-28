@@ -58,10 +58,10 @@ The pairs appear as rows in the [FCS](chisurf:tool/fcs_correlator) workflow. **E
 
 Editable parameters exposed by the plugin's declarative (AutoForm) interface, grouped by panel.
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Detector setup | `current_setup` | choice |  | choices: `setup_names` | Detector setup whose logical channels are paired for correlation. Detector setups are managed in the channel-definition wizard. |
-| Public | `is_public` | bool |  |  | When checked, this setup is visible to all users in the MMFDB. Only the owner can change this setting. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Detector setup | `current_setup` | choice | choices: `setup_names` | Detector setup whose logical channels are paired for correlation. Detector setups are managed in the channel-definition wizard. |
+| Public | `is_public` | bool |  | When checked, this setup is visible to all users in the MMFDB. Only the owner can change this setting. |
 
 ## Source
 

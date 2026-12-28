@@ -169,25 +169,25 @@ one that invents one.
 
 Editable parameters exposed by the plugin's declarative (AutoForm) interface, grouped by panel.
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Source | `source` | choice |  | choices: `source_choices` | What the loaded decay is, and so how the IRF is taken from it. Blind: a fluorescence decay; one to three lifetimes are fitted to its tail and taken out of its prompt (Richardson-Lucy). Reference dye: a dye of one known lifetime (Rh110, Alexa647); its polarised exponential is deconvolved, the lifetime fitted to its tail, the rotation read from VV and VH. Scattered light: water or Ludox; the prompt is the IRF after the floor (and a buffer). Non-burst (the photons outside the bursts): a Gaussian fitted to the scatter prompt's rising edge, leaving the fluorescent tail behind. Burst MLE takes its IRF from the same extraction. |
-| Time/Channel (ns) | `dt` | float |  | 0.001 … 10.0 (step 0.01) | Time per channel in nanoseconds, set from the data. Correct it when the file carries none: the time axis, lifetime and rate are rescaled, the IRF per channel is unchanged. |
-| VV \| VH halves | `vv_vh` | bool |  |  | The data holds two halves, VV then VH, each extracted on its own; a reference dye's rotation is read from them. Off: one curve (deconvolved with the plain exponential). |
-| Lifetime (ns) | `reference_tau_ns` | float |  | 0.0 … 50.0 (step 0.01) | The reference dye's lifetime. 0: fitted to the tail of VV + 2 VH (the listed lifetime when that fails or is more than a factor two off). |
-| Listed (ns) | `listed_tau_ns` | float |  | 0.0 … 50.0 (step 0.1) | The dye's lifetime as listed (reference_dyes.yaml: Rh110 4.0 ns, Alexa647 1.0 ns): the check on the fitted one. |
-| ρ (ns) | `reference_rho_ns` | float |  | 0.0 … 20.0 (step 0.01) | The dye's rotational correlation time. 0: read from the data (the time at which the IRFs of VV and VH have one shape). Needs VV \| VH halves. |
-| IRF model | `irf_model` | choice |  | choices: `irf_model_choices` | The pulse fitted to the prompt of the photons outside the bursts. Gaussian or Skewed Gaussian leave the fluorescent tail behind; Measured keeps the floor-free prompt as measured. |
-| Shift VV (bins) | `shift_vv` | float |  | -20.0 … 20.0 (step 0.05) | The IRF's time shift in VV against the reference dye, as Burst MLE calibrated it (the dye's decay fitted with the IRF, its lifetime fixed). Changed here, it goes back with the IRF and replaces the calibrated one. |
-| Shift VH (bins) | `shift_vh` | float |  | -20.0 … 20.0 (step 0.05) | The IRF's time shift in VH against the reference dye, as Burst MLE calibrated it. Changed here, it goes back with the IRF. |
-| Lifetimes (max.) | `max_lifetimes` | int |  | 1 … 3 (step 1) | The most lifetimes the tail is fitted with. A further one is taken only when the counts ask for it. |
-| RL Iterations | `rl_iterations` | int |  | 5 … 2000 (step 10) | The most Richardson-Lucy deconvolution iterations. It stops earlier when the rise is described at its noise: further steps would only sharpen noise. Auto-update uses 50. |
-| Regularization | `regularization` | int |  | 1 … 51 (step 2) | Channels of a running median over the finished IRF (1: none). A narrower one is taken where this would flatten the IRF. |
-| Manual Background | `manual_background` | float |  | 0.0 … 100000.0 (step 1.0) | Background counts per channel, when you know them. 0: fitted, from the channels before the rise and the end of the tail. |
-| 📍  Use Range Selection | `use_range_selection` | bool |  |  | Use only a channel range for the estimate: drag the green region in the plot or type its first and last channel. |
-| 🔄  Auto-Update IRF | `auto_update_enabled` | bool |  |  | Re-estimate the IRF (50 RL iterations) when a parameter, the background or the range changes, once an IRF exists. |
-| First channel | `first_channel` | int |  | 0 … 100000 (step 1) | First channel of the estimation range (inclusive). |
-| Last channel | `last_channel` | int |  | 0 … 100000 (step 1) | Last channel of the estimation range (inclusive). |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Source | `source` | choice | choices: `source_choices` | What the loaded decay is, and so how the IRF is taken from it. Blind: a fluorescence decay; one to three lifetimes are fitted to its tail and taken out of its prompt (Richardson-Lucy). Reference dye: a dye of one known lifetime (Rh110, Alexa647); its polarised exponential is deconvolved, the lifetime fitted to its tail, the rotation read from VV and VH. Scattered light: water or Ludox; the prompt is the IRF after the floor (and a buffer). Non-burst (the photons outside the bursts): a Gaussian fitted to the scatter prompt's rising edge, leaving the fluorescent tail behind. Burst MLE takes its IRF from the same extraction. |
+| Time/Channel (ns) | `dt` | float | 0.001 … 10.0 (step 0.01) | Time per channel in nanoseconds, set from the data. Correct it when the file carries none: the time axis, lifetime and rate are rescaled, the IRF per channel is unchanged. |
+| VV \| VH halves | `vv_vh` | bool |  | The data holds two halves, VV then VH, each extracted on its own; a reference dye's rotation is read from them. Off: one curve (deconvolved with the plain exponential). |
+| Lifetime (ns) | `reference_tau_ns` | float | 0.0 … 50.0 (step 0.01) | The reference dye's lifetime. 0: fitted to the tail of VV + 2 VH (the listed lifetime when that fails or is more than a factor two off). |
+| Listed (ns) | `listed_tau_ns` | float | 0.0 … 50.0 (step 0.1) | The dye's lifetime as listed (reference_dyes.yaml: Rh110 4.0 ns, Alexa647 1.0 ns): the check on the fitted one. |
+| ρ (ns) | `reference_rho_ns` | float | 0.0 … 20.0 (step 0.01) | The dye's rotational correlation time. 0: read from the data (the time at which the IRFs of VV and VH have one shape). Needs VV \| VH halves. |
+| IRF model | `irf_model` | choice | choices: `irf_model_choices` | The pulse fitted to the prompt of the photons outside the bursts. Gaussian or Skewed Gaussian leave the fluorescent tail behind; Measured keeps the floor-free prompt as measured. |
+| Shift VV (bins) | `shift_vv` | float | -20.0 … 20.0 (step 0.05) | The IRF's time shift in VV against the reference dye, as Burst MLE calibrated it (the dye's decay fitted with the IRF, its lifetime fixed). Changed here, it goes back with the IRF and replaces the calibrated one. |
+| Shift VH (bins) | `shift_vh` | float | -20.0 … 20.0 (step 0.05) | The IRF's time shift in VH against the reference dye, as Burst MLE calibrated it. Changed here, it goes back with the IRF. |
+| Lifetimes (max.) | `max_lifetimes` | int | 1 … 3 (step 1) | The most lifetimes the tail is fitted with. A further one is taken only when the counts ask for it. |
+| RL Iterations | `rl_iterations` | int | 5 … 2000 (step 10) | The most Richardson-Lucy deconvolution iterations. It stops earlier when the rise is described at its noise: further steps would only sharpen noise. Auto-update uses 50. |
+| Regularization | `regularization` | int | 1 … 51 (step 2) | Channels of a running median over the finished IRF (1: none). A narrower one is taken where this would flatten the IRF. |
+| Manual Background | `manual_background` | float | 0.0 … 100000.0 (step 1.0) | Background counts per channel, when you know them. 0: fitted, from the channels before the rise and the end of the tail. |
+| 📍  Use Range Selection | `use_range_selection` | bool |  | Use only a channel range for the estimate: drag the green region in the plot or type its first and last channel. |
+| 🔄  Auto-Update IRF | `auto_update_enabled` | bool |  | Re-estimate the IRF (50 RL iterations) when a parameter, the background or the range changes, once an IRF exists. |
+| First channel | `first_channel` | int | 0 … 100000 (step 1) | First channel of the estimation range (inclusive). |
+| Last channel | `last_channel` | int | 0 … 100000 (step 1) | Last channel of the estimation range (inclusive). |
 
 ## JSON-RPC methods
 

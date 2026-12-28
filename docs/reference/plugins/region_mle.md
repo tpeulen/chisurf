@@ -106,41 +106,41 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 ### Analysis
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| CLSM imaging files | `sel_files` | path_list |  |  | Confocal (CLSM) TTTR image file(s) to analyse. Drag-drop to add. |
-| IRF file | `sel_irf_files` | path_list |  |  | IRF TTTR measurement (the first file is used). |
-| Analysis region | `regions` | region_list |  |  | Restricts which of the detected regions are fitted — one cell, one illuminated patch, a field with the bright edge cropped off. Draw one, or load a saved region, a mask or a segmentation; several combine by the rule below. Empty = the whole frame. |
-| Detector channels | `detector_chs_text` | str |  |  | Space-separated routing channels, VV and VH in turn (0 1: VV on channel 0, VH on channel 1). |
-| Fit start | `mtr_start` | int |  | 0 … 1000000 | Fit-window start on the binned micro-time axis. |
-| Fit stop | `mtr_stop` | int |  | 1 … 1000000 | Fit-window stop on the binned micro-time axis. |
-| Micro-time binning | `micro_time_binning` | int |  | 1 … 100000 | Integer down-binning of the micro-time axis before fitting. |
-| Open results | `results_tsv` | file |  |  | Reopen a saved molecule_data.tsv (or joint_output.tsv) from a previous analysis to browse its molecules. |
-| Detector | `detector` | choice |  | choices: `detector_names` | The detector of the setup whose photons are fitted. Selecting one takes over its channels, fit window, corrections and IRF. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| CLSM imaging files | `sel_files` | path_list |  | Confocal (CLSM) TTTR image file(s) to analyse. Drag-drop to add. |
+| IRF file | `sel_irf_files` | path_list |  | IRF TTTR measurement (the first file is used). |
+| Analysis region | `regions` | region_list |  | Restricts which of the detected regions are fitted — one cell, one illuminated patch, a field with the bright edge cropped off. Draw one, or load a saved region, a mask or a segmentation; several combine by the rule below. Empty = the whole frame. |
+| Detector channels | `detector_chs_text` | str |  | Space-separated routing channels, VV and VH in turn (0 1: VV on channel 0, VH on channel 1). |
+| Fit start | `mtr_start` | int | 0 … 1000000 | Fit-window start on the binned micro-time axis. |
+| Fit stop | `mtr_stop` | int | 1 … 1000000 | Fit-window stop on the binned micro-time axis. |
+| Micro-time binning | `micro_time_binning` | int | 1 … 100000 | Integer down-binning of the micro-time axis before fitting. |
+| Open results | `results_tsv` | file |  | Reopen a saved molecule_data.tsv (or joint_output.tsv) from a previous analysis to browse its molecules. |
+| Detector | `detector` | choice | choices: `detector_names` | The detector of the setup whose photons are fitted. Selecting one takes over its channels, fit window, corrections and IRF. |
 
 ### Regions
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Detection | `region_set` | str |  |  | Which detection in the measurement's container to fit, when it holds more than one. Regions are found by the Spot Finder; this tool fits the ones it is given. |
-| Min photons | `min_photons` | int |  | 1 … 10000000 | Regions with fewer photons in the fit window are not fitted; they keep a row, with NaN parameters. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Detection | `region_set` | str |  | Which detection in the measurement's container to fit, when it holds more than one. Regions are found by the Spot Finder; this tool fits the ones it is given. |
+| Min photons | `min_photons` | int | 1 … 10000000 | Regions with fewer photons in the fit window are not fitted; they keep a row, with NaN parameters. |
 
 ### Fit (Fit23)
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| τ (ns) | `tau` | float |  | 0.0 … 1000.0 | Initial fluorescence lifetime. |
-| fix τ | `fix_tau` | bool |  |  | Hold the lifetime fixed. |
-| γ | `gamma` | float |  | 0.0 … 1.0 | Initial scatter fraction. |
-| fix γ | `fix_gamma` | bool |  |  | Hold the scatter fraction fixed. |
-| r0 | `r0` | float |  | 0.0 … 0.4 | Fundamental anisotropy. |
-| fix r0 | `fix_r0` | bool |  |  | Hold the fundamental anisotropy fixed. |
-| ρ (ns) | `rho` | float |  | 0.0 … 1000.0 | Rotational correlation time. |
-| fix ρ | `fix_rho` | bool |  |  | Hold the rotational correlation time fixed. |
-| l1 | `l1` | float |  | 0.0 … 1.0 | Polarisation mixing correction l1. |
-| l2 | `l2` | float |  | 0.0 … 1.0 | Polarisation mixing correction l2. |
-| 2I* (P+2S) | `p2s_twoIstar` | bool |  |  | Optimise P+2S instead of P and S separately. |
-| BIFL scatter | `soft_bifl_scatter` | bool |  |  | Reduce Istar by the background contribution. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| τ (ns) | `tau` | float | 0.0 … 1000.0 | Initial fluorescence lifetime. |
+| fix τ | `fix_tau` | bool |  | Hold the lifetime fixed. |
+| γ | `gamma` | float | 0.0 … 1.0 | Initial scatter fraction. |
+| fix γ | `fix_gamma` | bool |  | Hold the scatter fraction fixed. |
+| r0 | `r0` | float | 0.0 … 0.4 | Fundamental anisotropy. |
+| fix r0 | `fix_r0` | bool |  | Hold the fundamental anisotropy fixed. |
+| ρ (ns) | `rho` | float | 0.0 … 1000.0 | Rotational correlation time. |
+| fix ρ | `fix_rho` | bool |  | Hold the rotational correlation time fixed. |
+| l1 | `l1` | float | 0.0 … 1.0 | Polarisation mixing correction l1. |
+| l2 | `l2` | float | 0.0 … 1.0 | Polarisation mixing correction l2. |
+| 2I* (P+2S) | `p2s_twoIstar` | bool |  | Optimise P+2S instead of P and S separately. |
+| BIFL scatter | `soft_bifl_scatter` | bool |  | Reduce Istar by the background contribution. |
 
 ## JSON-RPC methods
 

@@ -67,20 +67,20 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 ### Input
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Input is a folder of PDBs | `use_folder` | bool |  |  | When on, every *.pdb file in the chosen folder is processed instead of a single trajectory file. |
-| First frame | `first_frame` | int |  | 0 … 99999999 | First frame of the processed range. |
-| Last frame | `last_frame` | int |  | -1 … 9999999 | Last frame of the processed range (-1 = all frames). |
-| Stride | `stride` | int |  | 1 … 99999 | Write only every Nth frame to the output. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Input is a folder of PDBs | `use_folder` | bool |  | When on, every *.pdb file in the chosen folder is processed instead of a single trajectory file. |
+| First frame | `first_frame` | int | 0 … 99999999 | First frame of the processed range. |
+| Last frame | `last_frame` | int | -1 … 9999999 | Last frame of the processed range (-1 = all frames). |
+| Stride | `stride` | int | 1 … 99999 | Write only every Nth frame to the output. |
 
 ### Output
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Filename | `filename` | str |  |  | Output base name; the extension below is appended. |
-| Format | `ending` | choice |  | choices: `output_formats` | Output file extension / format. |
-| Split into one file per frame | `split` | bool |  |  | Write each frame to its own {filename}_%08d{ending} file instead of one combined file. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Filename | `filename` | str |  | Output base name; the extension below is appended. |
+| Format | `ending` | choice | choices: `output_formats` | Output file extension / format. |
+| Split into one file per frame | `split` | bool |  | Write each frame to its own {filename}_%08d{ending} file instead of one combined file. |
 
 ## Source
 

@@ -61,24 +61,24 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 ### Input / Output
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Input format | `input_format` | choice |  | choices: `input_format_options` | Force an input container type, or Auto to detect it from the file. |
-| Output format | `output_format` | choice |  | choices: `output_format_options` | Container format written to disk; differs from input ⇒ transcode. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Input format | `input_format` | choice | choices: `input_format_options` | Force an input container type, or Auto to detect it from the file. |
+| Output format | `output_format` | choice | choices: `output_format_options` | Container format written to disk; differs from input ⇒ transcode. |
 
 ### Split options
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Photons/file | `photons_per_file_k` | int |  | 100 … 999999999 (step 100) | Photons per output file (×1000) when 'Split into files' is on. |
-| µ-time binning | `microtime_binning` | choice |  | choices: 1, 2, 4, 8, 16 | How many micro-time channels are joined into one. More are joined if the output format holds fewer channels. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Photons/file | `photons_per_file_k` | int | 100 … 999999999 (step 100) | Photons per output file (×1000) when 'Split into files' is on. |
+| µ-time binning | `microtime_binning` | choice | choices: 1, 2, 4, 8, 16 | How many micro-time channels are joined into one. More are joined if the output format holds fewer channels. |
 
 ### Batch
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| batch_files | `batch_files` | path_list |  |  | Files queued for the batch run. |
-| Use file's parent as output folder | `batch_use_parent` | bool |  |  | Write each result next to its source file. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| batch_files | `batch_files` | path_list |  | Files queued for the batch run. |
+| Use file's parent as output folder | `batch_use_parent` | bool |  | Write each result next to its source file. |
 
 ## Source
 

@@ -65,24 +65,24 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 ### Inputs
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Intensity image | `sel_intensity` | file |  |  | Intensity image (TIFF or .npy/.npz); sets the per-pixel brightness. |
-| Lifetime map(s) | `sel_lifetime_files` | path_list |  |  | One fluorescence-lifetime map (ns) per detector channel, matching the intensity-image shape. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Intensity image | `sel_intensity` | file |  | Intensity image (TIFF or .npy/.npz); sets the per-pixel brightness. |
+| Lifetime map(s) | `sel_lifetime_files` | path_list |  | One fluorescence-lifetime map (ns) per detector channel, matching the intensity-image shape. |
 
 ### Simulation
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Pixel size (µm) | `pixel_size` | float |  | 0.001 … 100.0 | Physical pixel size. |
-| Dwell | `dwell` | float |  | 0.0001 … 100.0 | Per-pixel dwell time (simulator macro-time units). |
-| Micro-time channels | `n_micro` | int |  | 8 … 65536 | Number of micro-time (TAC) channels. |
-| Channel width (ns) | `dt` | float |  | 0.0001 … 10.0 | Micro-time channel width; the excitation period is n_micro × dt. |
-| Brightness | `brightness_scale` | float |  | 1.0 … 1000000.0 | Peak photon emission rate per detector at the brightest input pixel. Counts also depend on dwell time and the excitation profile. |
-| IRF centre | `irf_center` | float |  | 0.0 … 100000.0 | Gaussian IRF centre (micro-time channels). |
-| IRF σ | `irf_sigma` | float |  | 0.1 … 10000.0 | Gaussian IRF width (micro-time channels). |
-| τ levels | `n_lifetime_levels` | int |  | 1 … 256 | Quantisation levels for the lifetime axis (more = finer, slower). |
-| Intensity levels | `n_intensity_levels` | int |  | 1 … 256 | Quantisation levels for the intensity axis. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Pixel size (µm) | `pixel_size` | float | 0.001 … 100.0 | Physical pixel size. |
+| Dwell | `dwell` | float | 0.0001 … 100.0 | Per-pixel dwell time (simulator macro-time units). |
+| Micro-time channels | `n_micro` | int | 8 … 65536 | Number of micro-time (TAC) channels. |
+| Channel width (ns) | `dt` | float | 0.0001 … 10.0 | Micro-time channel width; the excitation period is n_micro × dt. |
+| Brightness | `brightness_scale` | float | 1.0 … 1000000.0 | Peak photon emission rate per detector at the brightest input pixel. Counts also depend on dwell time and the excitation profile. |
+| IRF centre | `irf_center` | float | 0.0 … 100000.0 | Gaussian IRF centre (micro-time channels). |
+| IRF σ | `irf_sigma` | float | 0.1 … 10000.0 | Gaussian IRF width (micro-time channels). |
+| τ levels | `n_lifetime_levels` | int | 1 … 256 | Quantisation levels for the lifetime axis (more = finer, slower). |
+| Intensity levels | `n_intensity_levels` | int | 1 … 256 | Quantisation levels for the intensity axis. |
 
 ## Source
 

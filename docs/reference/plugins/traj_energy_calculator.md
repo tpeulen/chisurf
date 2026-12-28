@@ -90,9 +90,9 @@ A trajectory is usually prepared in this order: [Align](chisurf:tool/traj_align)
 
 Editable parameters exposed by the plugin's declarative (AutoForm) interface, grouped by panel.
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Stride | `stride` | int |  | 1 … 9999 | Only every Nth frame is scored; also seeds the emitted frame numbers. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Stride | `stride` | int | 1 … 9999 | Only every Nth frame is scored; also seeds the emitted frame numbers. |
 
 ## Source
 
