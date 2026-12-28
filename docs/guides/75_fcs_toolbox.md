@@ -184,8 +184,8 @@ selected and removed photon intervals; the lower plot shows the count-rate
 traces. No photon-index truncation was used for this render.
 ```
 
-* **Channels / Micro-time range** — routing channels and micro-time windows to keep;
-  empty channels means all.
+* **Channels / Micro-time range** — routing channels and micro-time windows to keep
+  (`0:2048;3000:4095`; the end of a range is not in it); empty channels means all.
 * **Min dMT (ms) / Max dMT (ms)** with **Use min / Use max** — thresholds on the time between
   consecutive photons. *Max dMT* is also the time window of the burst and
   count-rate modes.
