@@ -45,10 +45,18 @@ def _datasets_dock(s, name: str, height: int = 460) -> None:
     s.crop_dock(DATASETS_KEY, name, (10, 125, 480, height))
 
 
+#: The dataset list's share of the height it has together with the fit list. Half each (the
+#: start) shows four rows of the list; with the grip between the two lists dragged down, as here,
+#: the four files and an unfolded group fit.
+LIST_SHARE = 0.68
+
+
 def _read_four(s) -> None:
     """Read the four IBH files through the Read data dock (text, 0.0141 ns per channel)."""
     for name in FILES:
         s.load_ibh(name)
+    s.data.datasets.split = LIST_SHARE
+    s.driver.frame(2)
 
 
 def _dataset_row_point(s, position: int) -> tuple[float, float]:
@@ -112,7 +120,7 @@ def run_shell_shots(names: list[str]) -> None:
             s.crop_dock(READ_KEY, "main_read_data_dock.png", (10, 125, 520, 640))
         elif name == "datasets_loaded":
             _read_four(s)
-            _datasets_dock(s, "main_datasets_loaded.png", 330)
+            _datasets_dock(s, "main_datasets_loaded.png", 380)
         elif name == "datasets_context_menu":
             _read_four(s)
             s.app.docks.focus(DATASETS_KEY)
@@ -120,7 +128,8 @@ def run_shell_shots(names: list[str]) -> None:
             _select_datasets(s, (1, 2))
             _pointer(s, _dataset_row_point(s, 2), "right")
             s.driver.frame(3)
-            s.save("main_datasets_context_menu.png", crop=s.below_ribbon(480, 470))
+            # down to the dock's status line, below the menu's last entry (Refresh)
+            s.save("main_datasets_context_menu.png", crop=s.below_ribbon(480, 515))
         elif name == "datasets_grouped":
             _read_four(s)
             s.app.docks.focus(DATASETS_KEY)
@@ -196,7 +205,7 @@ def run_shell_shots(names: list[str]) -> None:
             reader.filename = ""
             reader.is_vv_vh, reader.polarization = True, "vv/vh"
             s.driver.frame(4)
-            s.crop_dock(READ_KEY, "main_read_data_vvvh.png", (10, 125, 520, 760))
+            s.crop_dock(READ_KEY, "main_read_data_vvvh.png", (10, 125, 520, 640))
         s.close()
 
 

@@ -140,8 +140,9 @@ quiet grey.
 :alt: The main window with Lazy Lifetime Analysis, Hidden Markov model, Image Tools, Documentation and Batch Analysis open; Batch Analysis, a wizard, in front in orange.
 
 Batch Analysis, a wizard (orange), in front; behind it a decay tool (red), Hidden Markov model
-(olive), Image Tools (green) and Documentation (blue). Read data / Datasets /
-Analysis are teal (fitting), Log / Console indigo.
+(olive), Image Tools (green) and Documentation (blue). On the left, **Read data** is slate blue,
+**Datasets** sea green, **Analysis** teal (fitting) and **Plot settings** plum; **Log** and
+**Console** are indigo.
 ```
 
 | Colour | Kind of task | Where |
@@ -154,7 +155,10 @@ Analysis are teal (fitting), Log / Console indigo.
 | magenta | Single-molecule | *Spectroscopy → Single-Molecule* (ALEX, bursts, traces) |
 | olive | Kinetics | *Spectroscopy → Kinetics* (Hidden Markov model) |
 | brown | Structure | *Structure* (ChiMOL, FRET docking, QuEst, HydroPro, trajectory tools) |
-| teal | Fitting | Read data, Datasets, Analysis, Plot settings, fit windows |
+| teal | Fitting | Analysis, fit windows |
+| slate blue | Read data | the **Read data** dock |
+| sea green | Datasets | the **Datasets** dock |
+| plum | Plot settings | the **Plot settings** dock |
 | steel blue | Tools | *Tools* (photon data, calculators, views, system) |
 | warm grey | File and setup | *File* (Settings, File tools, projects) |
 | indigo | Log and console | Log, Console |

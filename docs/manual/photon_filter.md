@@ -8,7 +8,7 @@ tags: [manual, photons, photon, filter]
 # Photon filter
 
 Step **3. Photon / Burst Filter** of the **FCS** tool chooses the photons that are correlated. It is there
-only while *Count rate/burst filter* is ticked in step 2.
+only while **Photon / Burst Filter** is ticked in step 2.
 
 ```{figure} figures/fcs_hub_filter.png
 :width: 100%

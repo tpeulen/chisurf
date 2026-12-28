@@ -3,14 +3,14 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "10ae7220aa77d01437377d78a4961111ab4a3789825cb1051fad1168c7b34e58",
+    "sha256": "22bf7b44d71985550cc8c00ef42f60d329313548fa9d6237e2b0dcf187360716",
     "status": "ai-reviewed"
   },
   "figures.md": {
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "b784367f1764af742bc5ccbce19cd8e303fcbf158b6a430d2f158e6df6440120",
+    "sha256": "989b851d9fcdce38110c3255868e73fce81bae0d41862c1fc16ae3c7cd2530e5",
     "status": "ai-reviewed"
   },
   "file_formats/becker_hickl_files.md": {
@@ -381,7 +381,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "65b6cdfaa2d03c437c2ccf82e1501c033b0f9f000de1e476dcb475064a5cd7f8",
+    "sha256": "ffa85e096e3b5d0a9990fdbf0d8c3fc01a959de5af883ee79668471fd45cae5e",
     "status": "ai-reviewed"
   },
   "plugins/fcs_filter_calculator.md": {
@@ -416,7 +416,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "0cd832878ded68a3e8948233bde5e3d31df49e3f921aadb7ad619c476fa74b98",
+    "sha256": "79a770c0602a088b50709be7e4b1a9c130ddb71aa4678860f844e19743f8e35b",
     "status": "ai-reviewed"
   },
   "plugins/formats.md": {
@@ -633,7 +633,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "25484d2c2e688483c07d548825d6823e516a1561622cd1128c3e26659e9e3fe5",
+    "sha256": "6effbd75bb97361f686c2b87907f4b2a05418976ffc48026d850f3d3d54a70ef",
     "status": "ai-reviewed"
   },
   "plugins/menu_switch.md": {
@@ -1102,7 +1102,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "afde35fe7ed311a2ecfd1c6f6f999476e2326d9e4114f9a3aad7e182388d5fbd",
+    "sha256": "2c46f02727de13c872cd316781facb459326a754066bbed529231d1d663aaeef",
     "status": "ai-reviewed"
   },
   "user_models.md": {

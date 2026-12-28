@@ -90046,6 +90046,10 @@ s (κ): structure parameter (z0 / w0)</source>
             <translation>Pas de colorants de référence : la base MMFDB des réglages est introuvable.</translation>
         </message>
         <message>
+            <source>The ± of a single peak depends on ν: up to 2.7 times the scatter between repeated decays at ν = 0.01, down to 0.6 times at ν = 0.00001.</source>
+            <translation>Le ± d'un pic isolé dépend de ν : jusqu'à 2,7 fois la dispersion entre déclins répétés pour ν = 0,01, et seulement 0,6 fois pour ν = 0,00001.</translation>
+        </message>
+        <message>
             <source>Acquisition time of the stream that Load example simulates (s). A longer one has more photons and takes longer.</source>
             <translation>Temps d'acquisition du flux simulé par « Charger l’exemple » (s). Un flux plus long a plus de photons et prend plus de temps.</translation>
         </message>
@@ -90056,6 +90060,14 @@ s (κ): structure parameter (z0 / w0)</source>
         <message>
             <source>0:4095</source>
             <translation>0:4095</translation>
+        </message>
+        <message>
+            <source>e.g. 0:100;200:300</source>
+            <translation>p. ex. 0:100;200:300</translation>
+        </message>
+        <message>
+            <source>e.g. 50:150;250:350</source>
+            <translation>p. ex. 50:150;250:350</translation>
         </message>
     </context>
     <context>

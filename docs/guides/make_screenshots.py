@@ -4,7 +4,10 @@
 Draws the real emtk apps offscreen (``PilPainter``) so the tutorial shows the actual UI,
 not mockups. Run with the project on the path::
 
-    PYTHONPATH=. python docs/guides/make_screenshots.py
+    PYTHONPATH=. python docs/guides/make_screenshots.py [grab ...]
+
+Without a name every figure is made; with names only those (``decay_gap_filter`` runs
+``_grab_decay_gap_filter``).
 
 Requires the full GUI environment (the arm64 conda env), unlike
 ``make_figures.py`` which only needs matplotlib.
@@ -1158,17 +1161,19 @@ def _grab_decay_gap_filter():
     """Histogram-Microtime with the inter-photon filter on: the burst photons of a single-molecule file.
 
     BH SPC-132 single-molecule DNA measurement (detectors 0/8 = green parallel/perpendicular),
-    max gap 20000 ticks (0.27 ms at the 13.5 ns clock).
+    max gap 20000 ticks (0.27 ms at the 13.5 ns clock). The file enters as a user's does: it is
+    added to the Datasets workspace and handed to the tool, so *Photon streams* lists it.
     """
     import time
 
     from emtk.pil_painter import PilPainter
 
-    from chisurf.plugins.tttr.microtime_histogram.gui.app import create_app
+    from chisurf.plugins.tttr.microtime_histogram.gui.app import create_app, receive_photons
+    from chisurf.plugins.tttr.workspace_io import example_into_workspace
 
     spc = pathlib.Path("chisurf/plugins/burst/burst_selection/tests/data/bh_spc132_sm_dna/m000.spc")
     app = create_app()
-    app.add_files([spc])
+    example_into_workspace(spc.resolve(), receive_photons, app, key="files", many=True)
     model = app.model
     model.filetype, model.auto_save = "SPC-130", False
     model.polarized, model.parallel, model.perpendicular = True, [0], [8]
@@ -1178,6 +1183,11 @@ def _grab_decay_gap_filter():
     while (app.job.running or app.model.cumulative_parallel is None) and time.time() < end:
         app.draw(PilPainter(1200, 800), 0, 0, 1200, 800)  # the job publishes its model on a frame
         time.sleep(0.05)
+    # The output is named beside the file, with its whole folder; the figure shows the name only,
+    # not the folder of the machine it was made on. (The job published a new model: app.model.
+    # The channels were set on the model, not typed, so the name is made from them here.)
+    app.model.update_output_filename()
+    app.model.output = pathlib.Path(app.model.output).name
     _native_shot(app, "decay_gap_filter.png")
     app.close()
 
@@ -1661,8 +1671,10 @@ def _grab_fret_line_tool():
     app.close()
 
 
-def main():
-    """Generate all guide screenshots."""
+def main(only=()):
+    """Generate the guide screenshots: all of them, or the grabs named in *only*."""
+    wanted = {name if name.startswith("_grab_") else f"_grab_{name}" for name in only}
+    missing = set(wanted)
     for grab in (
         _grab_parameter_link_menu,
         _grab_burst_browser,
@@ -1702,10 +1714,17 @@ def main():
         _grab_traj_tools,
         _grab_fret_line_tool,
     ):
+        if wanted and grab.__name__ not in wanted:
+            continue
+        missing.discard(grab.__name__)
         try:
             grab()
         except Exception as exc:  # keep going; report which grab failed
             print(f"SKIP {grab.__name__}: {exc}")
+    if only:
+        if missing:
+            raise SystemExit(f"no such grab: {', '.join(sorted(missing))}")
+        return
 
     # ① Compute LUT — the native app with a real flat-light file loaded, so
     # the raw/after plots and the draggable region are shown.
@@ -1725,4 +1744,6 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+
+    main(sys.argv[1:])
