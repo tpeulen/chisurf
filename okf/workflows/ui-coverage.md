@@ -283,6 +283,7 @@ What the pictures showed that no test had noticed:
 | The fit windows laid their legend on the box with the fit statistics | 0bf57c5aa |
 | The 2CDE map ended at 0 and at the 99.5 % quantile while its axis went on: bursts were missing in it without a word | 8525fcf6c |
 | ALEX: after the automatic analysis Fusion, Accurate FRET and the browser said "No bursts yet", because the run was no dataset of the workspace | 8525fcf6c |
+| Light theme: the measured curve was white on white in the FCS filter calculator, the burst-wise FCS, the light path and the phasor calculator; yellow, cyan and light green curves and notes were hard to see in twelve more places | 0e1dc6245 |
 | The status line showed what a library writes for its programmers ("Migrated the seeded database at ...") | 698a83747 |
 
 # Left, with place

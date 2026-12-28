@@ -98,14 +98,15 @@ Input section first."). A message after a useless press is worse: the reader lea
   sentence ("This model has at most 2 rotations.").
 - Cancel and Stop are greyed while nothing runs.
 - A refusal that only reaches the log is a defect. The status strip of the main window keeps warnings
-  for ten seconds.
+  for ten seconds. Routine lines of libraries and whole paths stay in the Log dock.
 
 # A job that takes long
 
 The shell lays a card over a tool that is busy for half a second (`chisurf/emtk/busy_overlay.py`): what
-it does, the progress, and *Stop*. Both know that a tool works from its `running` or `busy` (its own, or that of its
-`job`, `model`, …); a window that draws itself without `ImApp` (ebFRET) also needs `animating()`, else it stands
-still until the mouse moves. A tool whose curves are watched while it works sets `busy_overlay = False`. The tool offers the Stop by `stop()`, `cancel()`, a `cancel_event` of its
+it does, the progress, and *Stop*. Both know that a tool works from its `running` or `busy` (its own, or
+that of its `job`, `model`, …); a window that draws itself without `ImApp` (ebFRET) also needs
+`animating()`, else it stands still until the mouse moves. A tool whose curves are watched while it works
+sets `busy_overlay = False`. The tool offers the Stop by `stop()`, `cancel()`, a `cancel_event` of its
 model, or by naming the methods of its `SnapshotJob` that may be ended:
 `SnapshotJob(model, stoppable=("compute_job", "load_job"))`. Such a job is dropped: the window is free at
 once and shows what it showed before, the thread ends at its next progress message (`notify`). Do not name a
@@ -131,6 +132,10 @@ seconds without a Stop (`no stop`).
   program draws a box of its own (the fit statistics of the fit plot and the distribution plot); say
   why beside it.
 - An empty plot says what it waits for.
+- Colours that both themes show. The neutral curve (the measured data beside coloured fits) takes
+  `ink()` of `chisurf/emtk/plot_ink.py`, any other fixed colour goes through `readable()`, a text through
+  `readable_text()`. `test/test_plot_colours.py` finds a fixed colour that is lost in one of the themes.
+  The measured decay of the FCS filter calculator was white on white in the light theme.
 
 See also: [UI vocabulary](ui-vocabulary.md), [AutoForm](gui-autoform.md),
 [Help buttons and guided tours](gui-help-and-guides.md), [UI coverage](../workflows/ui-coverage.md).

@@ -418,6 +418,8 @@ def compute(harness, plugin_id, result, png_path):
             )
             return False
         judge(where)
+        if "Load example" in where:
+            usability("example")
         # The same work done again shows the same result: that is an answer, not silence.
         if shown is not None and not ran and not _animating(driver) and drawn() == shown:
             result.setdefault("usability", []).append(f"{where}: silent: nothing changed on screen")
@@ -478,7 +480,10 @@ def compute(harness, plugin_id, result, png_path):
                 dismiss()
             if result.get("workspace") and (tour is None or "example_not_loaded" in result):
                 take_workspace_row()
-            shoot("example")
+            # Only a guide that waits for Load example has loaded it by now; a workflow's guide asks for
+            # something else first, and its example is judged when the button is pressed below.
+            loaded = result.get("tour_await_target") == "load_example"
+            shoot("example" if loaded else "guide")
             excluded = bool(EXCLUDED_TOOLS.search(plugin_id))
             if not excluded:
                 if work("start"):
