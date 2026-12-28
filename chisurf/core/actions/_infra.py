@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import threading
 import time
@@ -161,6 +162,16 @@ class ActionRegistry:
             return [self._specs[n].to_dict() for n in names]
 
 
+def _identity(value: typing.Any) -> str:
+    """The text that stands for a value JSON has no form for: an array by all its elements (its
+    own text leaves out the middle)."""
+    data = getattr(value, "tobytes", None)
+    if callable(data):
+        digest = hashlib.sha1(data(), usedforsecurity=False).hexdigest()
+        return f"{getattr(value, 'dtype', '')}{getattr(value, 'shape', '')}{digest}"
+    return str(value)
+
+
 class ActionDispatcher:
     def __init__(
         self,
@@ -174,6 +185,8 @@ class ActionDispatcher:
         self._lock = threading.RLock()
         self._recent_fingerprints: typing.Dict[str, float] = {}
         self._pending_timers: typing.Dict[str, threading.Timer] = {}
+        #: The deferred call behind each timer: the keywords of :meth:`execute`.
+        self._pending_calls: typing.Dict[str, typing.Dict[str, typing.Any]] = {}
 
     def set_scheduler(self, scheduler: typing.Optional[typing.Callable[..., typing.Any]]) -> None:
         self._scheduler = scheduler
@@ -181,7 +194,7 @@ class ActionDispatcher:
     @staticmethod
     def _safe_json(value: typing.Any) -> str:
         try:
-            return json.dumps(value, sort_keys=True, separators=(",", ":"), default=str)
+            return json.dumps(value, sort_keys=True, separators=(",", ":"), default=_identity)
         except Exception:
             return repr(value)
 
@@ -203,21 +216,28 @@ class ActionDispatcher:
             return False
         now_ms = time.monotonic() * 1000.0
         with self._lock:
-            old = self._recent_fingerprints.get(fingerprint)
+            old = self._recent_fingerprints.pop(fingerprint, None)
             self._recent_fingerprints[fingerprint] = now_ms
+            while len(self._recent_fingerprints) > 256:  # the oldest first
+                del self._recent_fingerprints[next(iter(self._recent_fingerprints))]
             if old is None:
                 return False
             result = (now_ms - old) <= debounce_ms
             return result
 
-    def _cancel_pending(self, fingerprint: str) -> None:
+    def _cancel_pending(self, fingerprint: str) -> typing.Optional[typing.Dict[str, typing.Any]]:
+        """Drop the deferred call of *fingerprint* and return it, ``None`` when there is none."""
         with self._lock:
             old_timer = self._pending_timers.pop(fingerprint, None)
             if old_timer:
-                try:
-                    old_timer.cancel()
-                except Exception:
-                    pass
+                old_timer.cancel()
+            return self._pending_calls.pop(fingerprint, None)
+
+    def _run_pending(self, fingerprint: str) -> None:
+        """Execute the deferred call of *fingerprint* now, unless it ran already."""
+        call = self._cancel_pending(fingerprint)
+        if call is not None:
+            self.execute(**call, _is_trailing_edge=True)
 
     def _schedule_trailing_edge(
         self,
@@ -229,31 +249,22 @@ class ActionDispatcher:
         target_uid: typing.Optional[str],
         fingerprint: str,
     ) -> None:
+        def run() -> None:
+            if self._scheduler is not None:
+                self._scheduler(self._run_pending, fingerprint=fingerprint)
+            else:
+                self._run_pending(fingerprint)
+
         with self._lock:
             self._cancel_pending(fingerprint)
-
-            def delayed_execute():
-                if self._scheduler is not None:
-                    self._scheduler(
-                        self.execute,
-                        name=name,
-                        payload=payload,
-                        summary=summary,
-                        source_uid=source_uid,
-                        target_uid=target_uid,
-                        _is_trailing_edge=True,
-                    )
-                    return
-                self.execute(
-                    name=name,
-                    payload=payload,
-                    summary=summary,
-                    source_uid=source_uid,
-                    target_uid=target_uid,
-                    _is_trailing_edge=True,
-                )
-
-            timer = threading.Timer(spec.debounce_ms / 1000.0, delayed_execute)
+            self._pending_calls[fingerprint] = {
+                "name": name,
+                "payload": payload,
+                "summary": summary,
+                "source_uid": source_uid,
+                "target_uid": target_uid,
+            }
+            timer = threading.Timer(spec.debounce_ms / 1000.0, run)
             self._pending_timers[fingerprint] = timer
             timer.start()
 
@@ -281,6 +292,11 @@ class ActionDispatcher:
         )
 
         if not _is_trailing_edge:
+            # Actions keep their order: one that was deferred runs before the next other one. A
+            # script sets a parameter, fits, sets it again and fits again, all within the window.
+            for other in list(self._pending_calls):
+                if other != fingerprint:
+                    self._run_pending(other)
             if self._is_within_debounce(fingerprint, spec.debounce_ms):
                 self._schedule_trailing_edge(
                     spec, name, normalized_payload, summary, source_uid, target_uid, fingerprint

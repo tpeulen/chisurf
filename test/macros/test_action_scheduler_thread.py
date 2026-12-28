@@ -69,6 +69,21 @@ class TestDebouncedTrailingEdge(unittest.TestCase):
         dispatcher.execute(name="test.debounced", payload={"target": "tau1", "value": 2.0})
         self.assertTrue(_wait(lambda: len(calls) == 2), "the trailing edge was dropped")
 
+    def test_a_queued_repeat_does_not_undo_a_newer_value(self):
+        """The scheduler queues the deferred call; meanwhile the user enters another value."""
+        calls, queue = [], []
+        dispatcher = self._dispatcher(
+            calls, lambda callback, **kwargs: queue.append((callback, kwargs))
+        )
+        for value in (1.0, 2.0):
+            dispatcher.execute(name="test.debounced", payload={"target": "tau1", "value": value})
+        self.assertTrue(_wait(lambda: queue))
+        time.sleep(0.06)  # past the window: the next value is set at once
+        dispatcher.execute(name="test.debounced", payload={"target": "tau1", "value": 3.0})
+        for callback, kwargs in queue:
+            callback(**kwargs)
+        self.assertEqual([1.0, 3.0], [call["value"] for call in calls])
+
     @staticmethod
     def _cancel_pending(dispatcher: ActionDispatcher) -> None:
         """Cancel the trailing-edge timers a debounced call leaves behind."""

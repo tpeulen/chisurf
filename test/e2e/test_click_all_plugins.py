@@ -1471,7 +1471,13 @@ def operate_awaited_tour_step(driver, tour, result, recorder, spec=None):
 
             driver.press(keys.KEY_DOWN)
             driver.press(keys.KEY_RETURN)
-        elif matches and matches[-1]["kind"] == "input_text" and value is not None:
+        elif (
+            matches
+            and matches[-1]["kind"] == "input_text"
+            and value is not None
+            # A greyed field takes no cursor: the keys would press the button focused before.
+            and not getattr(tour, "_refused", False)
+        ):
             from emtk import keys
             from emtk.events import CONTROL_MODIFIER
 
@@ -2525,6 +2531,7 @@ def _native(plugin_id, result, png_path):
                 for row in controls.values()
                 if not row["tooltip"]
             }
+            - {"button: Yes", "button: No"}  # answers: the question above them says what they do
         )
         result["controls_without_tooltip"] = missing
         if missing:

@@ -7,7 +7,7 @@ description: Open, resolved and withdrawn defects with their measurement, owner 
 ## Browser version: two writers of one container are not kept apart (found 2026-12-28)
 
 status: open — a limit of the browser. Two programs that write the same `.pto` file wait for each other
-through a file lock (`chisurf/core/fio/pto.py`). In a page such a lock has no effect: Emscripten answers
+through a file lock (`chisurf/plugins/core/formats/pto.py`). In a page such a lock has no effect: Emscripten answers
 "locked" without locking anything, and no lock file appears.
 
 Inside one page this does no harm, because the work runs one after the other. In a folder opened with
@@ -16,6 +16,14 @@ that write the same container at the same time can lose what one of them wrote. 
 browser version says to open a folder in one place at a time. Re-derive:
 `test_a_queued_writer_also_waits_for_the_container_itself` in `test/fio/` passes on the desktop and fails when
 run in Pyodide ([Browser version](../workflows/browser-version.md) says how).
+
+---
+
+## Doc render sweep: inline code spans overlap the text after them (found 2026-10-25, resolved 2026-12-28)
+
+status: resolved 2026-12-28 — with emtk 0.1.61 `chisurf/plugins/core/help/test/test_emtk_doc_render_sweep.py`
+passes completely (21 tests, all help pages at 800x600 and full size). It had reported 18 overlaps, each an
+inline code span against the text right after it.
 
 ---
 
@@ -467,12 +475,6 @@ molecules) `tttrlib.auto_calibrate` returns α = 0.0 while β (0.80) comes out p
 biased by the uncorrected leakage. Measure: run the scenario with `auto_calibrate=True` through
 `chisurf.plugins.burst.fret_check.jobs.analyse` and print `factors_used`; compare with the simulator's
 `Scenario` leakage. Blocks: trusting auto-calibrated α on PIE; explicit factors are unaffected.
-
-## Doc render sweep: inline code spans overlap the text after them (found 2026-10-25, resolved 2026-12-28)
-
-status: resolved 2026-12-28 — with emtk 0.1.61 `chisurf/plugins/core/help/test/test_emtk_doc_render_sweep.py`
-passes completely (21 tests, all help pages at 800x600 and full size). It had reported 18 overlaps, each an
-inline code span against the text right after it.
 
 ## Agent's distance-distribution fit is only validated on cw data: PIE window truncation unmeasured (found 2026-10-25)
 

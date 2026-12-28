@@ -279,6 +279,9 @@ def run_fit(
     fit, idx = _resolve_fit(state, fit_index, fit_uid)
     if fit is None:
         return service_error("fit not found", error_code=NOT_FOUND)
+    refused = _refuse_fit_in_use(fit)
+    if refused is not None:
+        return refused
     try:
         _refresh_results(fit)
         chi2_before = _safe_chi2(fit, compute=True)
@@ -1660,6 +1663,35 @@ def has_running_fit_job() -> bool:
     return any(not job.status.is_terminal for job in _JOBS.list_jobs())
 
 
+def fit_in_use(fit: Any) -> str:
+    """What a running job does with *fit*: ``"sampled"``, ``"scanned"`` or ``""``.
+
+    A job moves the parameters of the fit itself and of the fits it takes in, so a second one (or
+    a run) on any of them would read and restore values in the middle of the first.
+    """
+    uids = set(_job_fit_uids(fit))
+    for job in _JOBS.list_jobs():
+        if not job.status.is_terminal and uids.intersection(job.params.get("fit_uids", ())):
+            return "scanned" if job.action == PARAMETER_SCAN_ACTION else "sampled"
+    return ""
+
+
+def _job_fit_uids(fit: Any) -> list[str]:
+    """The identifiers of *fit* and of the fits whose parameters it moves."""
+    uid = str(getattr(fit, "unique_identifier", "") or "")
+    return [value for value in (uid, *_member_fit_uids(fit)) if value]
+
+
+def _refuse_fit_in_use(fit: Any) -> ServiceResult | None:
+    """The error for a call that needs *fit* for itself while a job holds it, else ``None``."""
+    use = fit_in_use(fit)
+    if not use:
+        return None
+    return service_error(
+        f"the fit is being {use}: wait for the end or cancel it", error_code=INVALID_STATE
+    )
+
+
 def _job_or_error(job_id: str, action: str):
     """Return the job with *job_id* if it belongs to *action*, else an error.
 
@@ -1710,10 +1742,14 @@ def fit_sample_start(
     fit, idx = _resolve_fit(state, fit_index, fit_uid)
     if fit is None:
         return service_error("fit not found", error_code=NOT_FOUND)
+    refused = _refuse_fit_in_use(fit)
+    if refused is not None:
+        return refused
     job = _JOBS.create_job(
         SAMPLE_ACTION,
         {
             "fit_uid": str(getattr(fit, "unique_identifier", "") or ""),
+            "fit_uids": _job_fit_uids(fit),
             "fit_index": idx,
         },
     )
@@ -1743,6 +1779,11 @@ def fit_sample_start(
             chisurf.core.settings.cs_settings.get("optimization", {}).get("sampling", {}).copy()
         )
         settings_kw.update(kw)
+        # What the caller names wins over the sampler's stored settings.
+        settings_kw["samplers"] = {
+            name: {k: v for k, v in (own or {}).items() if k not in kwargs}
+            for name, own in (settings_kw.get("samplers") or {}).items()
+        }
 
         from chisurf.core.fitting.fit import sample_fit
 
@@ -1933,15 +1974,19 @@ def fit_reweight_prior(
         )
 
     from chisurf.core.fitting import reweight as reweight_module
+    from chisurf.core.fitting.factorgraph import posterior_model
+
+    # The model the chain came from: the group's when its names carry the member's number.
+    model = getattr(fit, "model", None)
+    if any(":" in str(name) for name in chain.get("parameter_names") or ()):
+        model = posterior_model(fit)
 
     # Quantiles matching the requested coverage, so the interval means the same
     # thing it does for every other estimator.
     tail = 0.5 * (1.0 - float(p_value))
     quantiles = (tail, 0.5, 1.0 - tail)
     try:
-        out = reweight_module.reweight_prior(
-            chain, priors, model=getattr(fit, "model", None), quantiles=quantiles
-        )
+        out = reweight_module.reweight_prior(chain, priors, model=model, quantiles=quantiles)
     except KeyError as e:
         return service_error(str(e), error_code=INVALID_INPUT)
     except Exception as e:
@@ -2132,6 +2177,9 @@ def fit_parameter_scan_start(
         return service_error(f"parameter '{parameter_name}' not found", error_code=NOT_FOUND)
     if int(n_steps) < 2:
         return service_error("a scan needs at least 2 steps", error_code=INVALID_INPUT)
+    refused = _refuse_fit_in_use(fit)
+    if refused is not None:
+        return refused
     value = float(param.value)
     error = float(param.error_estimate)
     half_range = error * float(range_factor) if error > 0 else abs(value * 0.5)
@@ -2146,6 +2194,7 @@ def fit_parameter_scan_start(
         {
             "parameter_name": parameter_name,
             "fit_uid": str(getattr(fit, "unique_identifier", "") or ""),
+            "fit_uids": _job_fit_uids(fit),
             "fit_index": idx,
         },
     )

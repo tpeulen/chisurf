@@ -105,13 +105,9 @@ class BatchViewModel:
     def imported_datasets(self) -> list:
         """Return the process-global imported datasets (excluding the global one)."""
         from chisurf.core.api import dataset_objects
+        from chisurf.server.services.datasets import _is_global_fit_dataset
 
-        out = []
-        for ds in dataset_objects():
-            if getattr(ds, "name", None) == "Global Dataset":
-                continue
-            out.append(ds)
-        return out
+        return [ds for ds in dataset_objects() if not _is_global_fit_dataset(ds)]
 
     def selected_datasets(self) -> list:
         """Return the dataset objects chosen in the loaded-data step."""

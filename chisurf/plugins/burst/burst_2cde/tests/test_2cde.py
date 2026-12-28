@@ -225,6 +225,24 @@ def test_write_result_goes_into_the_container_not_a_companion(tmp_path):
         assert "2cde fret" in [o.name for o in m.artifacts()]
 
 
+@pytest.mark.parametrize("variant", ["fret", "alex"])
+def test_a_result_without_any_value_is_not_written_over_a_good_one(tmp_path, variant):
+    """Channels the file does not have gave NaN for every burst, stored as the newest result."""
+    tttrs, df, _, _ = _build([np.tile([0, 1], 40)] * 3)
+    column = core.column_for_variant(variant)
+    if variant == "fret":
+        good = core.compute_2cde(
+            df.copy(), tttrs, donor_channels=[0], acceptor_channels=[1], tau=10.0
+        )
+        assert np.isfinite(good[column]).all()
+        df = core.compute_2cde(df, tttrs, donor_channels=[0], acceptor_channels=[5], tau=10.0)
+    else:
+        df[column] = np.nan
+    with pytest.raises(ValueError, match=f"no burst has a {column} value"):
+        core.write_2cde_container(df, variant, analysis_folder=tmp_path)
+    assert list(tmp_path.iterdir()) == []
+
+
 def test_workflow_prepare_resolves_context(tmp_path):
     from chisurf.plugins.burst.burst_2cde.backend.services import prepare_workflow_handler
 

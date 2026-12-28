@@ -371,6 +371,7 @@ class PixelMleViewModel(MleObserverMixin):
     shift_sp = scalar("shift_sp", float, "Parallel IRF sub-bin shift.")
     shift_ss = scalar("shift_ss", float, "Perpendicular IRF sub-bin shift.")
     min_photons = scalar("min_photons", int, "Minimum photons per pixel to fit.")
+    stack_frames = scalar("stack_frames", bool, "Sum all frames before the fit.")
 
     @property
     def roi_path(self) -> str:
@@ -578,6 +579,7 @@ class PixelMleViewModel(MleObserverMixin):
                     l1=s.l1,
                     l2=s.l2,
                     min_photons=s.min_photons,
+                    stack_frames=bool(s.stack_frames),
                     roi=self.roi,
                     fit_model=self._fit_model,
                     initial_values=list(x0),

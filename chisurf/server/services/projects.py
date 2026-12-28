@@ -6,7 +6,11 @@ from collections.abc import Callable
 from typing import Any
 
 from chisurf.core.project import Project, capture_session
-from chisurf.core.project.project import ResourceContext
+from chisurf.core.project.project import (
+    ResourceContext,
+    project_file_name,
+    project_input_path,
+)
 from chisurf.core.project.pto import PROJECT_SUFFIX
 from chisurf.core.project.storage import load_file, save_file
 from chisurf.core.project.transition import (
@@ -83,7 +87,7 @@ def load_project(
 
     """
     try:
-        archive_path = _project_archive_input_path(project_path)
+        archive_path = project_input_path(project_path)
         if not archive_path.is_file():
             return service_error(
                 f"project archive not found at {archive_path}", error_code=NOT_FOUND
@@ -294,7 +298,7 @@ def finish_project_transition(
 def read_project_payload(project_path: str) -> ServiceResult:
     """Read detached science for a GUI transaction without replacing the owner."""
     try:
-        archive_path = _project_archive_input_path(project_path)
+        archive_path = project_input_path(project_path)
         project = load_file(archive_path)
         return {
             "ok": True,
@@ -478,15 +482,6 @@ def _public_transition(
 def _project_archive_path(target_path: str, project_name: str | None) -> tuple[pathlib.Path, str]:
     path = pathlib.Path(target_path)
     if str(path).lower().endswith(PROJECT_SUFFIX):
-        return path, path.stem or (project_name or "chisurf_project")
+        return path, project_file_name(path) or project_name or "chisurf_project"
     name = project_name or path.name or "chisurf_project"
     return path / f"{name}{PROJECT_SUFFIX}", name
-
-
-def _project_archive_input_path(project_path: str) -> pathlib.Path:
-    path = pathlib.Path(project_path)
-    if str(path).lower().endswith(PROJECT_SUFFIX):
-        return path
-    if path.is_dir():
-        return path / f"project{PROJECT_SUFFIX}"
-    return pathlib.Path(f"{path}{PROJECT_SUFFIX}")

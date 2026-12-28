@@ -743,9 +743,8 @@ class ModelView:
                     continue
                 seen.add(id(s))
                 result.append(s)
-                children = getattr(s, "sections", None)
-                if children:
-                    _walk(children)
+                # a wizard holds its pages as ``steps``, every other container ``sections``
+                _walk(getattr(s, "sections", None) or getattr(s, "steps", None) or ())
 
         _walk(self.sections)
         return result

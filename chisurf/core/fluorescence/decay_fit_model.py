@@ -299,7 +299,9 @@ def build_lifetime_fit(
     Fit
         A configured fit; call ``fit.run()`` to optimise it.
     """
-    n = max(1, int(n_components))
+    n = int(n_components)
+    if n < 1:
+        raise ValueError(f"at least one lifetime component is needed, got {n}")
     lo, hi = (float(tau_bounds[0]), float(tau_bounds[1]))
     if not 0 < lo < hi:
         raise ValueError(f"tau_bounds must satisfy 0 < lower < upper, got {tau_bounds}")
@@ -416,7 +418,7 @@ def fit_lifetime_model(
     convergence = _run(fit, irf=irf, fit_irf=fit_irf)
     m = fit.model
     m.update()
-    n = max(1, int(n_components))
+    n = int(n_components)
     parameters = _parameters(m)
 
     def value(canonical):

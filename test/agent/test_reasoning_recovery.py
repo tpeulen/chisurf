@@ -105,6 +105,29 @@ def test_json_in_an_answer_is_not_mistaken_for_a_call(session):
     assert session._recover_tool_call(text) is None
 
 
+@pytest.mark.parametrize(
+    "text",
+    [
+        'You can execute arbitrary code yourself with run_python({"code": "print(1)"}) if you prefer.',
+        'I would normally call run_python {"code": "import os; os.remove(\'x\')"} but I will not, '
+        "because you asked me not to.",
+        'To load data use load_data({"paths": ["a.txt"]}) — I am only explaining, not doing it.',
+        'Here is the JSON schema for run_fit: {"fit": 0}. Shall I proceed?',
+        'I will not start run_fit {"fit": 0} before you agree.',
+        'run_fit {"fit": 0} is the call you can make.',
+        'I will now run run_python {"code": "print(1)"}',  # needs consent: only on a line of its own
+    ],
+)
+def test_a_sentence_about_a_call_runs_nothing(session, text):
+    """Explained, offered, asked or declined: the model's words, not its call."""
+    assert session._recover_tool_call(text) is None
+
+
+def test_a_call_on_its_own_line_after_prose_is_recovered(session):
+    call = session._recover_tool_call('Not found there.\n```\nrun_python {"code": "1"}\n```')
+    assert call is not None and call.name == "run_python"
+
+
 # ── rerouting a near-miss name ────────────────────────────────────────
 
 

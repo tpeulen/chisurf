@@ -208,79 +208,72 @@ def triple_correlation(
     line_time: float,
     pixel_size: float,
 ) -> float:
-    r"""Return the three-point correlation entering the shot-noise variance.
+    r"""Return the four-detection correlation of one molecule, relative to zero lag.
 
-    The variance of a correlation estimate depends on the *third* moment of the
+    The variance of a correlation estimate depends on the higher moments of the
     intensity, not only the second — which is why a full noise model needs this
     and a naive "variance = signal" estimate is wrong.
 
     Parameters
     ----------
     rho1, rho2, rho3 : sequence of float
-        The three lag vectors, in pixels/lines.
+        The three lag vectors between consecutive detections, in pixels/lines:
+        the molecule is seen at 0, ``rho1``, ``rho1 + rho2`` and
+        ``rho1 + rho2 + rho3``.
     d, w, alpha, pixel_time, line_time, pixel_size
         As for :func:`correlation_grid`.
 
     Returns
     -------
     float
-        The three-point correlation value.
+        The correlation; 1 for zero lags.
 
     Notes
     -----
-    **This is the one place the port deliberately departs from the reference.**
-    The reference's ``g3.m`` opens by converting the lag vectors to microns in
-    place (``rho1 = rho1 .* S``) and then forms the time lag from the
-    *converted* vector, so every :math:`\tau` it uses carries a factor of the
-    pixel size in microns. Here the lag enters :math:`\tau` raw, and the scaled
-    vector is used only for the spatial norms, where it belongs.
+    Along one axis a molecule detected through :math:`e^{-2x^2/w^2}` at time
+    :math:`t_i` lies at the detector's position up to a normal deviate of variance
+    :math:`w^2/4`, and moves by one of variance :math:`2D\tau_i` until the next
+    detection. The distances between the detectors are therefore jointly normal
+    with the tridiagonal covariance
 
-    That is not a matter of taste. The reference's own two-point function --
-    built a few lines away in ``res_covariance.m`` -- forms :math:`\tau` from
-    the raw lag, so within the reference itself the two functions disagree
-    about what :math:`\tau` means. The consequence is visible in a limit:
-    shrink the pixel size while holding the line lag fixed and the reference's
-    three-point correlation tends to 1, i.e. two time points many diffusion
-    times apart correlate perfectly. No diffusing sample does that.
+    .. math::
 
-    Everything else in this module matches the reference to ~5e-13; see
-    ``test/experiments/test_ics_precision_vs_pam.py``, which pins both the
-    parity and this deviation. The practical effect is small -- ``g3`` enters
-    one of three additive terms on the covariance diagonal, moving the
-    predicted error by well under its own Monte-Carlo uncertainty and leaving
-    the recommended dwell time unchanged.
+        C_{ii} = \tfrac{w^2}{2} + 2 D \tau_i, \qquad C_{i,i\pm1} = -\tfrac{w^2}{4},
+
+    and the correlation is their density over that at :math:`\rho = 0,
+    \tau = 0`:
+
+    .. math::
+
+        g = \frac{\det C_0}{\det C}\sqrt{\frac{\det C_0^z}{\det C^z}}\;
+            e^{-\frac12 \sum_{x,y} \rho^\mathsf{T} C^{-1} \rho} .
+
+    The reference's ``g3.m`` has the same prefactor and differs in the exponent
+    in three ways: its time lags are formed from lag vectors already converted to
+    microns, its last factor carries a surplus variance (so the value depends on
+    the length unit), and the positions are taken as 0, :math:`\rho`, 0,
+    :math:`\rho` where the pairs counted beside it lie at 0, :math:`\rho`,
+    :math:`\rho`, :math:`2\rho`. ``test/experiments/test_ics_precision.py``
+    compares this function with a numerical integration of the diffusion;
+    ``test_ics_precision_vs_pam.py`` pins the parity of everything else.
     """
-    r1 = np.asarray(rho1, dtype=float) * pixel_size
-    r2 = np.asarray(rho2, dtype=float) * pixel_size
-    r3 = np.asarray(rho3, dtype=float) * pixel_size
+    rho = np.array([rho1, rho2, rho3], dtype=float)
+    tau = np.abs(rho @ np.array([pixel_time, line_time]))
+    neighbours = np.eye(3, k=1) + np.eye(3, k=-1)
 
-    t1 = abs(rho1[0] * pixel_time + rho1[1] * line_time)
-    t2 = abs(rho2[0] * pixel_time + rho2[1] * line_time)
-    t3 = abs(rho3[0] * pixel_time + rho3[1] * line_time)
+    def covariance(waist: float, times) -> np.ndarray:
+        """Covariance of the three detector distances along one axis."""
+        return np.diag(waist**2 / 2 + 2 * d * times) - waist**2 / 4 * neighbours
 
-    a1, a2, a3 = (1 + 4 * d * t / w**2 for t in (t1, t2, t3))
-    b1, b2, b3 = (1 + 4 * d * t / (alpha * w) ** 2 for t in (t1, t2, t3))
-
-    term7 = 8 * a1 * a2 * a3 - 8 * d * (t1 + t3) / w**2 - 4
-    term8 = 8 * b1 * b2 * b3 - 8 * d * (t1 + t3) / (alpha * w) ** 2 - 4
-
-    t9 = w**2 / 4 + 2 * d * t1
-    t10 = w**2 / 4 + 2 * d * t2
-    t11 = w**2 / 4 + 2 * d * t3
-    t12 = w**2 / 2 + 2 * d * t3
-
-    e1 = math.exp(-0.5 * float(np.dot(r2 - r3, r2 - r3)) / t12)
-
-    v13 = r1 * t12 - r3 * w**2 / 4 + r2 * t10
-    t14 = t12 * (t10 * t12 + w**2 / 4 * t11)
-    e2 = math.exp(-0.5 * float(np.dot(v13, v13)) / t14)
-
-    v15 = r1 * (w**2 / 4 * t11 + 2 * d * t2 * t12) + r3 * w**4 / 16 + r2 * t11
-    t16 = t9 * (t10 * t12 + w**2 / 4 * t11)
-    t17 = t16 * w**6 / 64 * term7
-    e3 = math.exp(-0.5 * float(np.dot(v15, v15)) / t17)
-
-    return 8.0 * e1 * e2 * e3 * term7**-1.0 * term8**-0.5
+    lateral, axial = covariance(w, tau), covariance(alpha * w, tau)
+    still = np.zeros(3)
+    lag = rho * pixel_size
+    return float(
+        np.linalg.det(covariance(w, still))
+        / np.linalg.det(lateral)
+        * math.sqrt(np.linalg.det(covariance(alpha * w, still)) / np.linalg.det(axial))
+        * math.exp(-0.5 * float(np.sum(lag * np.linalg.solve(lateral, lag))))
+    )
 
 
 def _pair_counts(n: int) -> np.ndarray:
