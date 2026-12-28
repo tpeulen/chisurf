@@ -62,6 +62,15 @@ process and a killed process takes only its own files with it (its report then h
 by hand, `test-coverage.yml` runs Linux only; `-f systems=all` adds macOS (two jobs at a time) and Windows.
 Tags, `main`, `development`, release branches (`26`) and pull requests run all three.
 
+The logs and reports of CI can be read by everyone, chimol's repository cannot. A traceback prints the
+functions it passes through, so one failed chimol test published up to 200 lines of chimol. Both test
+workflows therefore set `CHISURF_PRIVATE_SOURCES: chimol`, and `test/private_sources.py` (loaded by the root
+`conftest.py`, and by `test/shards.py` for what pytest prints itself) shows a frame in such a package by file,
+line and function, without the code. The message of the error stays whole, also in the JUnit files, and so do
+the frames in ChiSurf. To see the code, repeat the test on a computer with a chimol checkout, where the
+variable is not set. A trial workflow that starts pytest itself has to set it too, and must not print shader
+or source text in a step of its own.
+
 The four suites partition the whole tree by **marker**, never by path list or
 `-k` substring (a node id that merely contained "gui" once fell out of every
 suite, and `tests/` directories were on no list); precedence is slow, then e2e,
