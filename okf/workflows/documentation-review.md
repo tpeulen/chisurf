@@ -53,6 +53,7 @@ Rules for everybody who links into the documentation:
 | `getting_started/glossary.md` | `glossary` | one `term-<word>` per entry |
 | `fundamentals/conventions.md` (exists) | `fundamentals-conventions` | `symbols-and-units` (the one table), `units` |
 | `concepts/deer.md` | `concept-deer` | `concept-deer-summary` |
+| `guides/121_deer_distance_distribution.md` | none (linked by path) | the heading anchor `check-your-result` |
 
 Theory pages that had no label get one: `concept-excitation-windows`, `concept-fret-check`,
 `concept-live-streaming-analysis`, `concept-metadata-editor`, `concept-data-deposition`,
