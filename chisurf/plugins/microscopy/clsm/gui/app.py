@@ -117,7 +117,9 @@ SETTINGS_SCHEMA = "chisurf.tool/clsm/1"
 class ClsmApp(TourTarget, ImApp):
     def __init__(self, model=None):
         self.model = model or ClsmViewModel()
-        self.job = SnapshotJob(self.model)
+        self.job = SnapshotJob(
+            self.model, stoppable=("load_file", "add_clsm", "add_representation")
+        )
         self.canvas = ImageCanvas("clsm_pixels")
         self.regions = RegionControls(
             self.model,

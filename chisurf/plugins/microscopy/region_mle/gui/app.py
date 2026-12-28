@@ -69,7 +69,7 @@ class RegionMleApp(ImApp):
 
     def __init__(self, model: RegionMleModel | None = None) -> None:
         self.model = model or RegionMleModel()
-        self.job = SnapshotJob(self.model)
+        self.job = SnapshotJob(self.model, stoppable=("run", "preview_regions", "load_demo"))
         self.model.add_observer(self._on_event)
         self.spec = json.loads((HERE / "region_mle_emtk.view.json").read_text(encoding="utf-8"))
         self.window_size = window_size(self.spec, (1100, 720))

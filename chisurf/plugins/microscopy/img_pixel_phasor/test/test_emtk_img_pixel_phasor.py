@@ -287,7 +287,7 @@ def test_invert_and_the_enabled_box_change_the_selection_and_clear_all_selects_e
     drv.click_text("Invert")
     drv.click_text("Enabled")
     assert not m.cursors.get("Ellipse").enabled and int(m.cursor_mask().sum()) == 1024
-    drv.click_text("Clear all")
+    drv.click_text("Clear regions")
     assert len(m.cursors) == 0 and m.cursor_summary() == "1024 of 1024 px (100.0 %)"
 
 
@@ -339,7 +339,7 @@ def test_cursors_are_saved_and_loaded_as_json_through_the_dialogs(app, drv, flim
     assert dialog_open(drv) and app.dialog.title == "Save regions"
     C.save_in_dialog(drv, "cursors.json")
     assert (tmp_path / "cursors.json").exists() and m.status_line.startswith("Wrote")
-    drv.click_text("Clear all")
+    drv.click_text("Clear regions")
     assert len(m.cursors) == 0
     drv.click_text("Load regions")
     drv.click_text("cursors.json")

@@ -30,6 +30,7 @@ class PixelToolApp(DetectorEditorMixin, PlaneMixin, ImagingToolApp):
     #: the role the imaging hub knows this tool by
     ROLE = ""
     CANCELLABLE = True
+    STOPPABLE = ()  # its own Cancel ends the calculation at a checkpoint
     #: show the shared detector editor as a window (the tools compute one map set per detector window)
     DETECTOR_EDITOR = True
     DIALOGS = {

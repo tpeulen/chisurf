@@ -141,7 +141,7 @@ class ImagingToolApp(ImApp):
 
     def __init__(self, model: Any) -> None:
         self.model = model
-        self.job = SnapshotJob(model)
+        self.job = SnapshotJob(model, stoppable=self.STOPPABLE)
         model.runner = self.start_job
         model.add_observer(self._on_event)
         specification = json.loads((self.GUI_DIR / self.SPEC).read_text(encoding="utf-8"))
@@ -512,6 +512,8 @@ class ImagingToolApp(ImApp):
                 ):
                     setattr(self.model, section["attr"], round(value, int(decimals)))
 
+    #: The jobs that only compute: the Stop of a busy tool drops them (``SnapshotJob.stop``).
+    STOPPABLE: tuple[str, ...] = ("compute_job", "load_job", "load_and_measure", "demo_job")
     #: show a Cancel button (greyed while idle) that calls ``model.cancel()``
     CANCELLABLE = False
 

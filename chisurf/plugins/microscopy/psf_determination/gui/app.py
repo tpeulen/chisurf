@@ -64,7 +64,9 @@ class BeadNavigator:
 class PsfDeterminationApp(TourTarget, ImApp):
     def __init__(self, model=None):
         self.model = model or PsfViewModel()
-        self.job = SnapshotJob(self.model)
+        self.job = SnapshotJob(
+            self.model, stoppable=("load_stack", "detect_beads", "fit_selected", "fit_all")
+        )
         self.canvas = ImageCanvas("bead_stack")
         self.canvas.colormap = self.model.colormap
         self.profile_axis = "x"

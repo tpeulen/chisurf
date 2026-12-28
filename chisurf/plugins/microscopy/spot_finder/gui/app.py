@@ -201,7 +201,7 @@ SETTINGS_SCHEMA = "chisurf.tool/spot_finder/1"
 class SpotFinderApp(ImApp):
     def __init__(self, model=None):
         self.model = model or SpotFinderViewModel()
-        self.job = SnapshotJob(self.model)
+        self.job = SnapshotJob(self.model, stoppable=("load_demo", "preview", "run", "pick_spot"))
         self.canvas = ImageCanvas("spot_field")
         self.canvas.colormap = "inferno"
         self.regions = RegionControls(self.model, self.choose)

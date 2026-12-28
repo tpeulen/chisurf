@@ -24,7 +24,13 @@ from emtk.i18n import tr
 from emtk.view_form import FormState, draw_form
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
-from chisurf.plugins.emtk_layout import action_button, action_caption, tool_header, window_size
+from chisurf.plugins.emtk_layout import (
+    action_button,
+    action_caption,
+    path_line,
+    tool_header,
+    window_size,
+)
 
 from .view_model import CalibrationViewModel
 
@@ -229,8 +235,11 @@ class CalibrationApp(TourTarget, ImApp):
             "Bin the histograms again after correcting the source files.",
             key="refresh",
         )
-        im.text_wrapped(self.model.filename or label("Choose source photon data"))
-        im.set_item_tooltip(label("Open source photon data"))
+        path_line(
+            self.model.filename,
+            tr("Photon file: {name}"),
+            tr("Photon file: none picked (choose one in the Data tab)"),
+        )
         im.separator()
         if not self.model.window_names():
             im.text_wrapped(label("Configure detector windows in Imaging Tools"))

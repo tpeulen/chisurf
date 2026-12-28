@@ -342,7 +342,7 @@ def test_draws_empty_and_populated_without_clipped_or_overlapping_text(spc, size
     d = CalDriver(app, size)
     d.draw(3)
     empty = d.painter.strings
-    assert "Choose source photon data" in empty
+    assert any("Photon file: none picked" in text for text in empty)
     app.apply_setup_settings(SETUP)
     app.apply_pipeline_context({"source": spc})
     app.add_irfs([spc])

@@ -41,7 +41,7 @@ def test_shape_mismatch_is_reported(tmp_path):
     vm.sel_intensity = str(inten)
     vm.sel_lifetime_files = [str(life)]
     ok, reason = vm.can_generate()
-    assert not ok and "match" in reason.lower()
+    assert not ok and "as many pixels" in reason.lower()
 
 
 def test_view_spec_loads():

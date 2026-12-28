@@ -27,6 +27,7 @@ class ColocApp(DetectorEditorMixin, PlaneMixin, ImagingToolApp):
     HELP_TITLE = "Colocalization - Help"
     ROLE = "img_coloc"
     CANCELLABLE = False
+    STOPPABLE = ("compute_job",)
     LAYOUT = Split("h", 0.34, Region("settings"), Region("views"))
     DIALOGS = {
         "export": ("Export colocalization results", "save", "CSV (*.csv)", "write_export"),
