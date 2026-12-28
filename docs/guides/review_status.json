@@ -210,17 +210,17 @@
     "status": "ai-reviewed"
   },
   "11_pda2c.md": {
-    "date": "2026-12-25",
+    "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "8262f308524aaa4c661b74ccc8fab3c7677aad4e791adbe47706ec9ca5bf3a5f",
+    "sha256": "fe26330f52bed283ddbc6893a076c871667e39e8803f4d3761a479dff5304c4b",
     "status": "ai-reviewed"
   },
   "120_pda_histograms.md": {
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "66121d3d393da05c304f932f5b1d4afd962bac846737d7862be3008c1f00f9dd",
+    "sha256": "ad0ca49949b1aebf449520f7f94eab67cfaf1175a156d1e3681acf03ca9dd87f",
     "status": "ai-reviewed"
   },
   "121_deer_distance_distribution.md": {
@@ -262,14 +262,14 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "98d00deadfca2e6e598ea19ba0a1f2c21c4248b83e09b752293c1bccc44c792b",
+    "sha256": "9af44bd6d47ecbb701520992756f5448525b80cfca7be20dbaf10c39854230c7",
     "status": "ai-reviewed"
   },
   "17_filtered_fcs.md": {
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "b06e9973c6449154a3bb7a8f8c0f3ca6b2c5d8f1a69337599cb622344ddba635",
+    "sha256": "d63f7f5b0308001f2f4f9a077dd3b828c42f9413edf54b395cd7364cf1740a9c",
     "status": "ai-reviewed"
   },
   "18_tttr_simulation.md": {
@@ -437,7 +437,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "bf546e6704cc6adc8dfc1058478ba0ba39cfce1abf170f03024cd55258e180fd",
+    "sha256": "4266a8ec78801845195c2eff6e53a1feddee30bde8d48f816c508ed6003b7831",
     "status": "ai-reviewed"
   },
   "42_pda3c.md": {
@@ -584,7 +584,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "e82c350f4bf92ca4c4b0c406825d8e64c15e06f0e5b0078fd585da8fe991dc55",
+    "sha256": "c005041aa238dbab5a4c74164a7958e1474d55c1e9dac15cc9be4bac82524cf1",
     "status": "ai-reviewed"
   },
   "63_pto_inspector.md": {
@@ -640,7 +640,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "be173084b2f1c6594d64dc06628434816688964a57899c91cf590e9f4290b8a9",
+    "sha256": "f274a6824956288680abeaa6df652f1190397c405d703a730b0e8c87a183bd42",
     "status": "ai-reviewed"
   },
   "74_intensity_traces_and_file_tools.md": {
@@ -661,7 +661,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "0daa0785ecaf07bb96cbbeab42a388285b43346289cf6c7c6626d29a32acfc59",
+    "sha256": "d0151e5e5584844c560951e6d510c42faea3acc9b44332a1a519360b4ab4fb85",
     "status": "ai-reviewed"
   },
   "77_phasor_calculator.md": {
@@ -675,7 +675,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "af81d586e57348d56730670fe0bc6071fdb99d5a45a2b25c7aae864b2183a1e7",
+    "sha256": "214eb99c6ac74e15b91004976f742dfe11eaaa156510cae425dbf5ae46dd6722",
     "status": "ai-reviewed"
   },
   "79_hydropro.md": {
@@ -742,10 +742,10 @@
     "status": "ai-reviewed"
   },
   "88_fret_docking.md": {
-    "date": "2026-12-25",
+    "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "9f58d3275f3e53a528fda8db632dfba173e4252129941b4a4ee71fa99b4bf3e2",
+    "sha256": "a238b2b675b5283de8c50a5d3b60a872b830edf3db9e3d516470a5767a4117b7",
     "status": "ai-reviewed"
   },
   "88_microtime_shifter.md": {
@@ -784,10 +784,10 @@
     "status": "ai-reviewed"
   },
   "93_psf_determination.md": {
-    "date": "2026-12-25",
+    "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "2615d5b9b75c561bc43c3dfa2b90dadb643b69bb1e735b2b99b4f4efd94cd2cf",
+    "sha256": "4e48686a44439000cd29e0f67e2af2d08c69f73b12065c504fb37ecd93a4a87d",
     "status": "ai-reviewed"
   },
   "94_tttr_audifier.md": {
@@ -815,7 +815,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "fee921fd432ed8d2a419a81381a7c6f8c712d279acbbe4ccd3c2e8179433d925",
+    "sha256": "6f05142205cf1e4e92180e93896e516aaeef74bd1ff5335f0c8a202ef35403f0",
     "status": "ai-reviewed"
   },
   "98_clsm_generator.md": {
