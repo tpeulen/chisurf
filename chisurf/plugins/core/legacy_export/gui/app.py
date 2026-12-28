@@ -17,6 +17,7 @@ from emtk.dialog_window import DialogWindow
 from emtk.file_dialog import FileDialog
 from emtk.i18n import tr
 
+from chisurf.plugins.core.formats.address import join_address
 from chisurf.plugins.emtk_layout import action_button, captioned, path_line, tool_header
 
 from .. import core
@@ -111,7 +112,7 @@ class LegacyExportModel:
         )
         try:
             written = core.export_alex_csvs(
-                f"{self.filename}/{self.alex_run}",
+                join_address(self.filename, self.alex_run),
                 stem,
                 sample=self.sample,
                 buffer=self.buffer,

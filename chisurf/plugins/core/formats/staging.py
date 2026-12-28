@@ -46,7 +46,7 @@ from collections.abc import Callable
 from pathlib import Path
 from time import perf_counter
 
-from chisurf.plugins.core.formats.address import container_of, split_address
+from chisurf.plugins.core.formats.address import container_of, join_address, split_address
 from chisurf.plugins.core.formats.decimate import DEFAULT_MAX_POINTS as _DECIMATE_DEFAULT_MAX_POINTS
 
 __all__ = [
@@ -413,7 +413,7 @@ def _read_sidecar_link(local: Path) -> Path | None:
 def _tttrlib_source(local: Path, member: str) -> str:
     """The address ``tttrlib`` opens *member* of the container *local* under:
     ``<container>/<member>`` (:mod:`chisurf.plugins.core.formats.address`)."""
-    return f"{local}/{member}" if member else str(local)
+    return join_address(local, member)
 
 
 #: Default RNG seed for LUT dithering. tttrlib's ``apply_luts_and_shifts``

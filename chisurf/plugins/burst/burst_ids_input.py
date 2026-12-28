@@ -21,7 +21,7 @@ def selection_payload(ids: Any) -> dict:
     the label and the stored selection. The IDs may come from several containers.
     """
     from chisurf.core.plugin.workspace_input import read_address
-    from chisurf.plugins.core.formats.address import container_of
+    from chisurf.plugins.core.formats.address import container_of, split_address
     from chisurf.plugins.ndxplorer.selection_provenance import read_burst_selection
 
     addresses = [read_address(str(a)) for a in ([ids] if isinstance(ids, str) else list(ids))]
@@ -32,8 +32,8 @@ def selection_payload(ids: Any) -> dict:
     slices: dict[str, list] = {}
     artifacts = []
     for address in addresses:
-        container = str(container_of(address))
-        name = str(address)[len(container) :].lstrip("/\\")
+        found, member = split_address(address)
+        container, name = str(found or address), member or ""
         doc = read_burst_selection(container, name)
         run = str(doc.get("source") or container)
         if run not in runs:
@@ -70,7 +70,7 @@ def match_streams(slices: dict, containers) -> dict:
     re-keyed ``<container>/<member>``; a key that matches nothing is kept as stored.
     """
     from chisurf.core.experiments.pda2c.inputs import _member
-    from chisurf.plugins.core.formats.address import split_address
+    from chisurf.plugins.core.formats.address import join_address, split_address
     from chisurf.plugins.core.formats.pto import Measurement
 
     members = {}
@@ -87,11 +87,13 @@ def match_streams(slices: dict, containers) -> dict:
     for key, pairs in slices.items():
         key = str(key)
         container, member = split_address(key)
-        if container is None or not member:
+        if container is not None and member:
+            key = join_address(container, member)
+        else:
             for where, names in members.items():
                 found = _member(key, names)
                 if found is not None:
-                    key = f"{where}/{found}"
+                    key = join_address(where, found)
                     break
         out.setdefault(key, []).extend(pairs)
     return out
@@ -128,7 +130,7 @@ def associated_bursts(address: Any) -> list[dict]:
         ``{"kind": "burst_ids" | "run", "address", "label", "tooltip"}``; Burst IDs first, then burst
         runs, each newest first. Empty for a plain file, or a container with neither.
     """
-    from chisurf.plugins.core.formats.address import container_of
+    from chisurf.plugins.core.formats.address import container_of, join_address
     from chisurf.plugins.core.formats.fluorescence.burst_tree import list_runs
     from chisurf.plugins.core.formats.pto import Measurement
 
@@ -143,7 +145,7 @@ def associated_bursts(address: Any) -> list[dict]:
     except Exception:  # noqa: BLE001 - an unreadable container offers no processing
         return []
     for name in reversed([n for n in names if n.startswith(SELECTION_PREFIX)]):
-        choice = f"{container}/{name}"
+        choice = join_address(container, name)
         try:
             from chisurf.plugins.ndxplorer.selection_provenance import burst_selection_tooltip
 
@@ -162,7 +164,7 @@ def associated_bursts(address: Any) -> list[dict]:
         choices.append(
             {
                 "kind": "run",
-                "address": f"{container}/{run}",
+                "address": join_address(container, run),
                 "label": f"Burst run: {run}",
                 "tooltip": f"Every burst of the burst run {run} in {container.name}.",
             }

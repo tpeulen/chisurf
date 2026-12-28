@@ -18,6 +18,7 @@ from emtk.testing import RecordingPainter
 from chisurf.plugins.burst.burst_2cde.tests.demo_folder import build
 from chisurf.plugins.burst.burst_bva.core import computation as core
 from chisurf.plugins.burst.burst_bva.gui.app import create_app
+from chisurf.plugins.core.formats.address import canonical_address
 from chisurf.plugins.emtk_layout import help_close_caption
 
 from .test_emtk_bva_app import STATUS, _std, assert_planted_bva
@@ -328,7 +329,7 @@ def test_a_burst_run_picked_in_the_input_section_runs_and_its_result_goes_back(
     strings = draw(app).strings
     assert "runBursts#1" in strings and "m000.spc" not in strings  # bursts only, no photon stream
     click(app, text_rect(draw(app), "runBursts#1"))  # the row of the Input section
-    assert str(app.model.analysis_folder) == burst_run.address
+    assert canonical_address(app.model.analysis_folder) == burst_run.address
     assert app.source_uid == burst_run.unique_identifier
     assert "Using runBursts#1" in draw(app).strings
     press(app, "run")
@@ -361,7 +362,7 @@ def test_open_in_hands_the_run_over_as_the_input_section_does(app, burst_run):
     from chisurf.plugins.burst.burst_bva.gui.app import receive_bursts
 
     receive_bursts(app, build_payload(inputs, [row]))
-    assert str(app.model.analysis_folder) == burst_run.address
+    assert canonical_address(app.model.analysis_folder) == burst_run.address
 
 
 # -- save plot ---------------------------------------------------------------------------------------------------- #

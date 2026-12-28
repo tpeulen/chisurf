@@ -21,6 +21,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+from chisurf.plugins.core.formats.address import canonical_address
 from chisurf.plugins.emtk_test_input import Driver
 
 PLUGIN = Path(__file__).parents[1]
@@ -221,7 +222,7 @@ def test_next_alone_takes_the_demo_from_files_to_an_es_histogram(hub, settings):
     press_next(drv)  # -> 7. Burst cleanup, holding the run and the ALEX setup
     assert hub.selected == "cleanup"
     cleanup = hub.children["cleanup"]
-    assert cleanup.model.run_path == str(ctx.burst_folder)
+    assert cleanup.model.run_path == canonical_address(ctx.burst_folder)
     assert cleanup.model.setup.get("setup_name") == "ALEX Suite (auto)"
     press_next(
         drv
