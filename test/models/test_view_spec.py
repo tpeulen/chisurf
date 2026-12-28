@@ -323,3 +323,19 @@ def test_plot_section_axis_ranges_are_parsed():
     assert section.y_range == (-0.1, 1.1)
     # absent by default -> the renderer autoscales
     assert _section_from_dict({"type": "plot", "source": "s"}).x_range == ()
+
+
+def test_the_pages_of_a_wizard_are_walked():
+    """A wizard holds its pages as steps; the walk ended at the wizard."""
+    from chisurf.core.dataspec import WizardSection, WizardStepSection
+
+    spec = vs.ModelView(
+        sections=[
+            WizardSection(
+                steps=[
+                    WizardStepSection(title="Files", sections=[vs.CustomSection(target="files")])
+                ]
+            )
+        ]
+    )
+    assert spec.section_targets() == ["files"]

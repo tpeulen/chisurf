@@ -458,7 +458,7 @@ class Project:
         Project
             Loaded project instance.
         """
-        project_path = _project_input_path(target_path)
+        project_path = project_input_path(target_path)
         archive = ProjectArchive.open(project_path)
         data = json.loads(archive.read_text("project.json"))
         from .pto import _validate_project_payload
@@ -629,10 +629,29 @@ def _project_output_path(target_path: PathLike) -> pathlib.Path:
     return pathlib.Path(f"{path}{PROJECT_SUFFIX}")
 
 
-def _project_input_path(target_path: PathLike) -> pathlib.Path:
+def project_input_path(target_path: PathLike) -> pathlib.Path:
+    """The ``.cs.pto`` file that *target_path* names: the file, its name without the suffix, or
+    the folder it is in.
+
+    In a folder the project is ``project.cs.pto``, or else the only project there (a save into a
+    folder names the file after the project).
+    """
     path = pathlib.Path(target_path)
     if str(path).lower().endswith(PROJECT_SUFFIX):
         return path
-    if path.is_dir():
-        return path / f"project{PROJECT_SUFFIX}"
-    return pathlib.Path(f"{path}{PROJECT_SUFFIX}")
+    beside = pathlib.Path(f"{path}{PROJECT_SUFFIX}")
+    if not path.is_dir():
+        return beside
+    default = path / f"project{PROJECT_SUFFIX}"
+    if default.is_file():
+        return default
+    projects = sorted(path.glob(f"*{PROJECT_SUFFIX}"))
+    if len(projects) > 1:
+        names = ", ".join(p.name for p in projects)
+        raise ValueError(f"{path} holds {len(projects)} projects, name one: {names}")
+    return projects[0] if projects else beside if beside.is_file() else default
+
+
+def project_file_name(path: PathLike) -> str:
+    """The project's name in the file name *path*: all before ``.cs.pto``."""
+    return pathlib.Path(path).name[: -len(PROJECT_SUFFIX)]

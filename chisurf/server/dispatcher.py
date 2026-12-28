@@ -79,6 +79,11 @@ class ServiceDispatcher:
         self._event_bus = event_bus
         self._log_rpc_calls = log_rpc_calls
 
+    @property
+    def event_bus(self) -> Any | None:
+        """The bus the services publish their events on, ``None`` when there is none."""
+        return self._event_bus
+
     def register(self, name: str, handler: Callable[[dict[str, Any]], dict[str, Any]]) -> None:
         """Register a handler for an RPC method.
 

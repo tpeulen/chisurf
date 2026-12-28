@@ -155,6 +155,18 @@ def test_setup_filetype_restricts_extensions(filetype, expected):
     assert {".ptu", ".spc"} <= m.allowed_exts()
 
 
+def test_the_files_a_setup_leaves_out_are_counted(fake_dir):
+    """The default setup reads SPC-130: a folder of .ptu files looked empty without a reason."""
+    m = TraceBrowserModel()
+    m.setup_filetype = "SPC-130"
+    m.open_folder(fake_dir)
+    assert [r["name"] for r in m.rows] == ["c.spc"]
+    assert "3 not listed: the setup reads SPC-130 files" in m.status_text
+    m.setup_filetype = None
+    m.open_folder(fake_dir)
+    assert len(m.rows) == 4 and "not listed" not in m.status_text
+
+
 def test_apply_setup_selects_the_union_of_channels():
     m = TraceBrowserModel()
     m.apply_setup(SETUP)

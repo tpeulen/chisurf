@@ -2,6 +2,7 @@ import inspect
 import pathlib
 import unittest
 
+import numpy as np
 import utils
 
 TOPDIR = pathlib.Path(__file__).parent.parent
@@ -74,6 +75,45 @@ class TestDebounceIdentityIsFitScoped(unittest.TestCase):
                 # Same parameter, same fit → a genuine repeat, still debounced.
                 dispatcher.execute(name=real.name, payload=dict(payload, fit_index=1))
                 self.assertEqual(2, len(calls))
+
+    def test_a_script_runs_in_its_own_order(self):
+        """Set, fit, set, fit within the window: the second fit starts from the second value."""
+        calls = []
+        reg = ActionRegistry()
+        reg.register(
+            ActionSpec(
+                name="set",
+                schema={"which": str, "value": float},
+                debounce_ms=5000,
+                debounce_keys=("which",),
+                handler=lambda which, value: calls.append(value),
+            )
+        )
+        reg.register(ActionSpec(name="run", schema={}, handler=lambda: calls.append("run")))
+        dispatcher = ActionDispatcher(registry=reg, history_provider=lambda: None)
+        self.addCleanup(self._cancel_pending, dispatcher)
+        for value in (1.0, 2.0, 3.0):
+            dispatcher.execute("set", {"which": "tau", "value": value})
+            dispatcher.execute("run")
+        self.assertEqual([1.0, "run", 2.0, "run", 3.0, "run"], calls)
+        self.assertFalse(dispatcher._pending_calls or dispatcher._pending_timers)
+
+    def test_two_long_masks_are_not_repeats_of_each_other(self):
+        """The text of a long array leaves out its middle."""
+        first = np.zeros(5000, dtype=bool)
+        second = first.copy()
+        second[2500] = True
+        identity = ActionDispatcher._safe_json
+        self.assertNotEqual(identity({"mask": first}), identity({"mask": second}))
+        self.assertEqual(identity({"mask": first}), identity({"mask": first.copy()}))
+
+    def test_the_seen_calls_do_not_pile_up(self):
+        reg = ActionRegistry()
+        reg.register(ActionSpec(name="set", debounce_ms=60, handler=lambda **kw: None))
+        dispatcher = ActionDispatcher(registry=reg, history_provider=lambda: None)
+        for value in range(1000):
+            dispatcher.execute("set", {"value": value})
+        self.assertLess(len(dispatcher._recent_fingerprints), 300)
 
     @staticmethod
     def _cancel_pending(dispatcher: ActionDispatcher) -> None:

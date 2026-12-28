@@ -117,6 +117,22 @@ def test_full_load_fit_report_workflow(session):
     assert result.text.startswith("Fitted 2 decays")
 
 
+def test_a_recovered_call_is_answered_by_the_turn_that_made_it(session):
+    """A provider rejects a ``tool`` message whose id no assistant turn requested, and the
+    conversation is sent again with every later question."""
+    agent = session(['I will call list_plugins{"query": "kappa"} now.', "There is one.", "Yes."])
+    assert agent.ask("is there a kappa plugin?").tool_names() == ["list_plugins"]
+    agent.ask("sure?")
+
+    requested: set = set()
+    for message in agent.messages:
+        requested |= {entry["id"] for entry in message.get("tool_calls") or []}
+        if message["role"] == "tool":
+            assert message["tool_call_id"] in requested
+    answered = {m["tool_call_id"] for m in agent.messages if m["role"] == "tool"}
+    assert len(answered) == 1 and answered == requested
+
+
 def test_several_tool_calls_in_one_turn(session):
     agent = session(
         [
