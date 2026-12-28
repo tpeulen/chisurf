@@ -95,6 +95,8 @@ any transition at all. Use it to look at examples; never to count transitions.
 
 ## Problems
 
+* **“The detector setup has no acceptor (R|G) detector”.** The fit needs donor and acceptor photons.
+  Add the missing detector to the setup and search the bursts again.
 * **Efficiencies here are apparent**, not corrected for leakage, direct
   excitation or detection efficiency. Calibrate with the Accurate FRET tool and
   interpret the state efficiencies in the same frame.

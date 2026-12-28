@@ -112,6 +112,9 @@ rates, PDA for distributions, or a FRET-line analysis.
 
 ## Problems
 
+**“The detector setup has no acceptor (R|G) detector”.** 2CDE compares donor and acceptor photons.
+Add the missing detector to the setup and search the bursts again.
+
 **Other things raise it.** Acceptor blinking or bleaching mid-burst is a genuine
 brightness anticorrelation and lifts FRET-2CDE exactly like a conformational
 transition, as does a second molecule entering the volume.

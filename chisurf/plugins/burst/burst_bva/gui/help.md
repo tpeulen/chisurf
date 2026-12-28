@@ -74,6 +74,9 @@ Definitions* tab. Get them backwards and the analysis still completes.
 
 ## Problems
 
+*“The detector setup has no acceptor (R|G) detector”*: burst variance needs donor and acceptor
+photons. Add the missing detector to the setup and search the bursts again.
+
 "Above the static line" means *excess variance*. It does not mean *conformational
 dynamics*, and everything below produces it too:
 

@@ -60,6 +60,11 @@ between detectors — and N_cross = ⟨a⟩⟨b⟩/C.
 
 ## Settings
 
+* **Background**: counts per dwell time that come from no molecule, for example measured in a
+  buffer. They are taken off the mean, and their shot noise off the variance.
+* **Dead time** (ns): after a photon the detector is blind for this time. The mean and the variance
+  are corrected for the lost photons, so light that does not fluctuate has ε = 0. 0 switches the
+  correction off.
 * **Moment smoothing** smooths the mean and standard-deviation maps before the
   ratios are formed (box, disk or Gaussian of the given radius). It trades
   resolution for precision.

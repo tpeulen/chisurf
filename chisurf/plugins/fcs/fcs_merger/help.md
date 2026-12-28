@@ -26,7 +26,7 @@ repeats and throw away the ones that went wrong.
 
 ## What is averaged, and what that assumes
 
-The curves are averaged point-by-point in lag. That is the right operation only
+The curves are averaged point by point in lag, and every curve counts the same. That is the right operation only
 if every curve is a measurement of **the same thing**, because the mean of a set
 of correlation curves is not generally the correlation curve of their union:
 
@@ -73,6 +73,11 @@ the others do not have.
 **Right** — the merge of the ticked curves. It should look like the family it
 came from, with less scatter. If it has a feature none of the individual curves
 has, something in the set is dominating it.
+
+**Errors** — the error of a point is the scatter of the ticked curves at this lag, divided by the
+square root of their number (the standard error of the mean). A single curve has none. The
+ticked curves are kept with the result. From five curves on, a fit takes the error bars of its
+parameters from them, because neighbouring points of a correlation curve do not vary independently.
 
 Adding the result to ChiSurf writes it as an FCS dataset, ready to fit.
 

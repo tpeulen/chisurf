@@ -95,6 +95,9 @@ PTU -- are an explicit export: **Export tables** writes them into the folder you
 
 ## Problems
 
+**“The detector setup has no acceptor (R|G) detector”.** H2MM reads the states from donor and acceptor
+photons. Add the missing detector to the setup and search the bursts again.
+
 **The kinetic window is bounded at both ends, by photons and by bursts.** A
 transition is located to within about one inter-photon gap and can only be seen
 if it happens *during* a burst. At 50 kHz the mean gap is 20 µs and a 1 ms burst
