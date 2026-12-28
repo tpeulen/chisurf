@@ -85,6 +85,11 @@ Corrected calculations. A result computed before differs by the amount given.
 - **Parameters that the data do not determine** have no error bar. They had one without meaning.
 - **FCS: diffusion times of the correlator's curves** were 3.8 % too small. The lag time is the middle
   of its bin now, not the lower edge.
+- **FCS correlation with the method `laurence`** (the default of the FCS Correlator and of `csc fcs-correlate`): the
+  curve of light without correlation fell below 1 at long lags, and a fit read this as slower diffusion. The denser the
+  sample and the shorter the measurement, the more. Simulated photons, 50 µm²/s, 12 s in 6 parts: with 20 molecules in
+  the focus 28 before, 53 now, the same as with `wahl`; with 1 molecule 52 and 53. Development versions since July 2026
+  had this error; the formula of tttrlib 0.26 was further off at long lags. Correlate and fit dense samples again.
 - **FCS equations from PAM** (18 models) take the lag time in ms, like all others; they read it as
   seconds. Saved fits are converted.
 - **FCS: error bars of parameters from merged curves** come from the scatter of the pieces, about 2.7
