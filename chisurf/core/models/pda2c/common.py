@@ -1153,6 +1153,7 @@ class Pda2cModelMixin(_Host):
                 from chisurf.core.optical_configuration import build_easy_graph
 
                 payload = build_easy_graph(payload)
+            from chisurf.core.fluorescence.fret.calibration import two_colour_roles
             from chisurf.plugins.core.lightpath_simulator.core.workflow import (
                 simulate_lightpath,
             )
@@ -1163,7 +1164,6 @@ class Pda2cModelMixin(_Host):
             # excitation is laser x dye, emission is dye x detector.
             dyes = list(matrices["excitation"]["columns"])
             detectors = list(matrices["emission"]["columns"])
-            lasers = list(matrices["excitation"]["rows"])
         except Exception as error:  # noqa: BLE001 - reported
             self._lightpath_status = f"<b>Light-path simulation failed:</b> {error}"
             return {}
@@ -1178,19 +1178,14 @@ class Pda2cModelMixin(_Host):
             )
             return {}
 
-        apply_lightpath_to_nuisance(
-            self.nuisance,
-            result,
-            donor=dyes[0],
-            acceptor=dyes[1],
-            green_detector=detectors[0],
-            red_detector=detectors[1],
-            green_laser=lasers[0] if lasers else None,
-        )
+        roles = two_colour_roles(matrices)
+        laser = roles.pop("green_laser")
+        roles.pop("red_laser")
+        apply_lightpath_to_nuisance(self.nuisance, result, green_laser=laser, **roles)
         self._lightpath_status = (
-            f"Applied {path.name}: donor {dyes[0]} &rarr; {detectors[0]}, "
-            f"acceptor {dyes[1]} &rarr; {detectors[1]}"
-            + (f", excited at {lasers[0]}" if lasers else "")
+            f"Applied {path.name}: donor {roles['donor']} &rarr; {roles['green_detector']}, "
+            f"acceptor {roles['acceptor']} &rarr; {roles['red_detector']}"
+            + (f", excited at {laser}" if laser else "")
             + f".<br>&gamma; = {float(self.nuisance.gamma):.3f}, "
             f"&alpha; = {float(self.nuisance.alpha):.4f}, "
             f"&delta; = {float(self.nuisance.delta):.4f}."

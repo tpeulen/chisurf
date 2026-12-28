@@ -223,25 +223,25 @@ def lightpath_prior(
 ) -> dict:
     """Build the ``lightpath`` argument of ``auto_calibrate`` from a saved light path.
 
-    Reads the stored excitation/emission crosstalk matrices and resolves the dye
-    and detector labels, defaulting to the first two of each (donor before
-    acceptor, green detector before red) when they are not given explicitly.
+    Reads the stored excitation/emission crosstalk matrices and finds which dye, laser and
+    detector is the donor's and which the acceptor's
+    (:func:`~chisurf.core.fluorescence.fret.calibration.two_colour_roles`) where they are not
+    given.
 
     Parameters
     ----------
     operation_id : str
         Identifier of the saved light-path simulation.
     donor, acceptor : str, optional
-        Dye labels; default to the first two columns of the excitation matrix.
+        Dye labels.
     green_detector, red_detector : str, optional
-        Detector labels; default to the first two columns of the emission matrix.
+        Detector labels.
     green_laser : str, optional
-        Donor-excitation laser; defaults to the first excitation row.
+        Donor-excitation laser.
     red_laser : str, optional
-        Acceptor-excitation laser (``delta`` is referenced to it); defaults to
-        the second excitation row.
+        Acceptor-excitation laser (``delta`` is referenced to it).
     quantum_yields : dict, optional
-        ``{dye: QY}`` — the donor and acceptor quantum yields entering ``gamma``.
+        ``{dye: QY}`` that replace the quantum yields the light path was simulated with.
     detection_efficiencies : dict, optional
         ``{detector: g}`` — the detection efficiencies entering ``gamma``.
     db_path : str, optional
@@ -259,19 +259,18 @@ def lightpath_prior(
     ValueError
         If the light path holds no crosstalk matrices.
     """
+    from chisurf.core.fluorescence.fret.calibration import two_colour_roles
     from chisurf.plugins.core.lightpath_simulator.core.workflow import get_lightpath
 
     payload = get_lightpath(operation_id, db_path)
     matrices = payload.get("crosstalk_matrices")
     if not matrices:
         raise ValueError(f"light path {operation_id} carries no crosstalk matrices")
-    dyes = list((matrices.get("excitation") or {}).get("columns", []))
-    detectors = list((matrices.get("emission") or {}).get("columns", []))
-    lasers = list((matrices.get("excitation") or {}).get("rows", []))
-    donor = donor or (dyes[0] if dyes else None)
-    acceptor = acceptor or (dyes[1] if len(dyes) > 1 else None)
-    green_detector = green_detector or (detectors[0] if detectors else None)
-    red_detector = red_detector or (detectors[1] if len(detectors) > 1 else None)
+    roles = two_colour_roles(matrices)
+    donor = donor or roles["donor"]
+    acceptor = acceptor or roles["acceptor"]
+    green_detector = green_detector or roles["green_detector"]
+    red_detector = red_detector or roles["red_detector"]
     qy = quantum_yields or {}
     det = detection_efficiencies or {}
     return {
@@ -280,10 +279,10 @@ def lightpath_prior(
         "acceptor": acceptor,
         "green_detector": green_detector,
         "red_detector": red_detector,
-        "green_laser": green_laser or (lasers[0] if lasers else None),
-        "red_laser": red_laser or (lasers[1] if len(lasers) > 1 else None),
-        "qy_d": float(qy.get(donor, 1.0)),
-        "qy_a": float(qy.get(acceptor, 1.0)),
+        "green_laser": green_laser or roles["green_laser"],
+        "red_laser": red_laser or roles["red_laser"],
+        "qy_d": qy.get(donor),
+        "qy_a": qy.get(acceptor),
         "gG": float(det.get(green_detector, 1.0)),
         "gR": float(det.get(red_detector, 1.0)),
     }

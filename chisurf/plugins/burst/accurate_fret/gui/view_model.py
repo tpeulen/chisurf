@@ -452,8 +452,12 @@ class AccurateFretViewModel:
             logger.debug("light-path prior failed", exc_info=True)
             self.results_text = f"Light path could not be read: {exc}"
             return None
-        prior["qy_d"] = float(self.quantum_yield_donor)
-        prior["qy_a"] = float(self.quantum_yield_acceptor)
+        # The light path has the quantum yields of its dyes in it; 1 in the panel means "not set".
+        for key, value in (
+            ("qy_d", self.quantum_yield_donor),
+            ("qy_a", self.quantum_yield_acceptor),
+        ):
+            prior[key] = float(value) if value != 1.0 else None
         prior["gG"] = float(self.detection_green)
         prior["gR"] = float(self.detection_red)
         # The setup names the detectors; without it the light path's own order is used.
