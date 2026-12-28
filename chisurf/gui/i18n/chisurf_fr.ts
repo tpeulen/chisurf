@@ -85261,6 +85261,150 @@ s (κ): structure parameter (z0 / w0)</source>
             <source>{curve}: starts at {other:.4g}, the data at {start:.4g}. The first channels are taken as the same; the time shift contains the difference.</source>
             <translation>{curve} : commence à {other:.4g}, les données à {start:.4g}. Les premiers canaux sont considérés comme identiques ; le décalage temporel contient la différence.</translation>
         </message>
+        <message>
+            <source>Edit declared grids, nuisance controls and regularization preferences; live arrays are not persisted.</source>
+            <translation>Modifier les grilles déclarées, les paramètres de nuisance et les réglages de régularisation ; les tableaux en cours ne sont pas enregistrés.</translation>
+        </message>
+        <message>
+            <source>End of the range: the index after the last data point the fit uses; the point at this index is not used. On a 2-D grid: the first row.</source>
+            <translation>Fin de la plage : l'indice qui suit le dernier point utilisé par l'ajustement ; le point à cet indice n'est pas utilisé. Sur une grille 2D : la première ligne.</translation>
+        </message>
+        <message>
+            <source>How the Gaussian species is integrated. Gauss-Hermite nodes per distance axis. Eleven resolve a distance as finely as a burst of about 60 photons does; brighter bursts or wider distributions need more.</source>
+            <translation>Comment l'espèce gaussienne est intégrée. Nœuds de Gauss-Hermite par axe de distance. Onze résolvent une distance aussi finement qu'une salve d'environ 60 photons ; des salves plus brillantes ou des distributions plus larges en demandent davantage.</translation>
+        </message>
+        <message>
+            <source>L-curve span</source>
+            <translation>Étendue de la courbe en L</translation>
+        </message>
+        <message>
+            <source>Mean distance</source>
+            <translation>Distance moyenne</translation>
+        </message>
+        <message>
+            <source>Mean lifetime</source>
+            <translation>Durée de vie moyenne</translation>
+        </message>
+        <message>
+            <source>Mean lifetime, weighted by intensity</source>
+            <translation>Durée de vie moyenne, pondérée par l'intensité</translation>
+        </message>
+        <message>
+            <source>Mean, width and peaks of the distribution. Single points of it are strongly correlated: report these numbers, not single points.</source>
+            <translation>Moyenne, largeur et pics de la distribution. Ses points isolés sont fortement corrélés : indiquez ces nombres, pas des points isolés.</translation>
+        </message>
+        <message>
+            <source>One standard deviation of each point from the photon noise. Neighbouring points are strongly correlated: the table gives the errors of mean, width and peaks.</source>
+            <translation>Un écart-type de chaque point dû au bruit de photons. Les points voisins sont fortement corrélés : le tableau donne les erreurs de la moyenne, de la largeur et des pics.</translation>
+        </message>
+        <message>
+            <source>Peak {n}: mean</source>
+            <translation>Pic {n} : moyenne</translation>
+        </message>
+        <message>
+            <source>Peak {n}: share of the amplitude</source>
+            <translation>Pic {n} : part de l'amplitude</translation>
+        </message>
+        <message>
+            <source>Rate scheme k_ij (state i to j, Hz), one state per distance population. Every entry is a fitting parameter: zero the transitions the scheme does not have, free the ones it does, link rates that share a value. All zero means no scheme. Rates are absolute — T_window must match how the data was segmented. Fitted rates of three or more states are too fast by some tens of percent; those of two states are right within their errors.</source>
+            <translation>Schéma de taux k_ij (état i vers j, Hz), un état par population de distances. Chaque entrée est un paramètre d'ajustement : mettez à zéro les transitions absentes du schéma, libérez celles qui existent, liez les taux qui partagent une valeur. Tout à zéro signifie aucun schéma. Les taux sont absolus — T_window doit correspondre à la façon dont les données ont été segmentées. Les taux ajustés de trois états ou plus sont trop rapides de quelques dizaines de pour cent ; ceux de deux états sont justes dans leurs erreurs.</translation>
+        </message>
+        <message>
+            <source>Rates of the exchange between the states in Hz: row i, column j is the rate from state i to state j.</source>
+            <translation>Taux d'échange entre les états en Hz : la ligne i, colonne j est le taux de l'état i vers l'état j.</translation>
+        </message>
+        <message>
+            <source>The data hold {n} pulses, at {times} ns. The estimate describes the highest. For another one, limit the channels to it (Use Range Selection, or the microtime window of the detector).</source>
+            <translation>Les données contiennent {n} impulsions, à {times} ns. L'estimation décrit la plus haute. Pour une autre, limitez les canaux à celle-ci (sélection de plage, ou fenêtre de micro-temps du détecteur).</translation>
+        </message>
+        <message>
+            <source>The decades the L-curve sweep covers.</source>
+            <translation>Les décades couvertes par le balayage de la courbe en L.</translation>
+        </message>
+        <message>
+            <source>The rates of three or more exchanging states come out too fast by some tens of percent. Read them as the time scale of the exchange.</source>
+            <translation>Les taux de trois états ou plus en échange sont trop rapides de quelques dizaines de pour cent. Lisez-les comme l'échelle de temps de l'échange.</translation>
+        </message>
+        <message>
+            <source>The ± of a single peak is up to 2.5 times too large.</source>
+            <translation>Le ± d'un pic isolé est jusqu'à 2,5 fois trop grand.</translation>
+        </message>
+        <message>
+            <source>Treat the species as conformational states that interconvert during the burst, rather than a static mixture. With no rates entered, the first two species exchange at K_ex = (k12 + k21)·T, the observation window in units of the relaxation time: zero is the static limit, so the dynamic model nests the static one, and species three onward stay static. The states are the species you entered, not the mirror populations the swapped-label correction adds — a molecule keeps its labels, so the mirrors interconvert among themselves and the two labellings are mixed by F(labeling). Entering rates switches to the full scheme below, where any number of states is handled by sampling the occupation times — exact in distribution for any rate matrix. Rates of two states are right within their errors. With three or more states they come out too fast by some tens of percent, whatever the sampling: read those as an exchange timescale.</source>
+            <translation>Traiter les espèces comme des états conformationnels qui s'interconvertissent pendant la salve, plutôt que comme un mélange statique. Sans taux saisis, les deux premières espèces s'échangent à K_ex = (k12 + k21)·T, la fenêtre d'observation en unités du temps de relaxation : zéro est la limite statique, si bien que le modèle dynamique contient le modèle statique, et les espèces trois et suivantes restent statiques. Les états sont les espèces que vous avez saisies, pas les populations miroir qu'ajoute la correction des marquages permutés — une molécule garde ses marquages, les miroirs s'interconvertissent donc entre eux et les deux marquages sont mélangés par F(labeling). Saisir des taux bascule vers le schéma complet ci-dessous, où un nombre quelconque d'états est traité en échantillonnant les temps d'occupation — exact en distribution pour n'importe quelle matrice de taux. Les taux de deux états sont justes dans leurs erreurs. Avec trois états ou plus, ils sont trop rapides de quelques dizaines de pour cent, quel que soit l'échantillonnage : lisez ceux-ci comme une échelle de temps d'échange.</translation>
+        </message>
+        <message>
+            <source>Value and one standard deviation from the photon noise.</source>
+            <translation>Valeur et un écart-type dû au bruit de photons.</translation>
+        </message>
+        <message>
+            <source>Value ± error</source>
+            <translation>Valeur ± erreur</translation>
+        </message>
+        <message>
+            <source>What is read from the distribution. Peaks are listed when no distribution with one maximum fits the decay as well.</source>
+            <translation>Ce qui est lu dans la distribution. Les pics sont listés quand aucune distribution à un seul maximum ne décrit aussi bien le déclin.</translation>
+        </message>
+        <message>
+            <source>Width (standard deviation)</source>
+            <translation>Largeur (écart-type)</translation>
+        </message>
+        <message>
+            <source>± 1 σ</source>
+            <translation>± 1 σ</translation>
+        </message>
+        <message>
+            <source>± is one standard deviation from the photon noise. A change of ν shifts the values too; compare runs with other ν.</source>
+            <translation>± est un écart-type dû au bruit de photons. Un changement de ν décale aussi les valeurs ; comparez des calculs avec d'autres ν.</translation>
+        </message>
+        <message>
+            <source>χ²ᵣ = {chi2:.3g}: the fit does not describe the decay, so the errors do not hold. Check the IRF, its shift, the background and ν.</source>
+            <translation>χ²ᵣ = {chi2:.3g} : l'ajustement ne décrit pas le déclin, les erreurs ne sont donc pas valables. Vérifiez l'IRF, son décalage, le fond et ν.</translation>
+        </message>
+        <message>
+            <source>Channels of a running median over the finished IRF (1: none). A narrower one is taken where this would flatten the IRF.</source>
+            <translation>Canaux d'une médiane glissante sur l'IRF terminée (1 : aucune). Une plus étroite est prise là où celle-ci aplatirait l'IRF.</translation>
+        </message>
+        <message>
+            <source>Frame time in ms — the clock a STICS velocity is measured against. 0 measures it from the markers, or derives it from the line time.</source>
+            <translation>Durée d’une image en ms : l’horloge à laquelle une vitesse STICS est mesurée. 0 la mesure d’après les marqueurs, ou la déduit de la durée d’une ligne.</translation>
+        </message>
+        <message>
+            <source>Frame time; sets the lag time of a one-frame shift. Leave at 0 to measure it from the scanner's markers; an image file gets (lines per frame) x (line time).</source>
+            <translation>Durée d’une image ; fixe le retard d’un décalage d’une image. À 0, elle est mesurée d’après les marqueurs du scanner ; un fichier d’images reçoit (lignes par image) x (durée d’une ligne).</translation>
+        </message>
+        <message>
+            <source>Line time in ms, the way back included. 0 measures it from the markers, or derives it from the dwell.</source>
+            <translation>Durée d’une ligne en ms, retour compris. 0 la mesure d’après les marqueurs, ou la déduit du temps de séjour.</translation>
+        </message>
+        <message>
+            <source>Line time. From the start of a line to the start of the next, the way back included. Sets the lag time of a one-line shift along the slow scan axis. Leave at 0 to measure it from the scanner's markers in a photon file; an image file has none, so enter it.</source>
+            <translation>Durée d’une ligne. Du début d’une ligne au début de la suivante, retour compris. Fixe le retard d’un décalage d’une ligne selon l’axe lent du balayage. À 0, elle est mesurée d’après les marqueurs du scanner dans un fichier de photons ; un fichier d’images n’en a pas, saisissez-la.</translation>
+        </message>
+        <message>
+            <source>Mean image</source>
+            <translation>Image moyenne</translation>
+        </message>
+        <message>
+            <source>Mean of each frame</source>
+            <translation>Moyenne de chaque image</translation>
+        </message>
+        <message>
+            <source>Mean of the whole stack</source>
+            <translation>Moyenne de toute la pile</translation>
+        </message>
+        <message>
+            <source>Pixel dwell in microseconds. 0 measures the times of the scan from the markers of a photon file; an image file gets 20.</source>
+            <translation>Temps de séjour par pixel en microsecondes. 0 mesure les temps du balayage d’après les marqueurs d’un fichier de photons ; un fichier d’images reçoit 20.</translation>
+        </message>
+        <message>
+            <source>Pixel dwell time. Sets the lag time of a one-pixel shift along the fast scan axis. Leave at 0 to measure it from the scanner's markers in a photon file; an image file has none, so enter it.</source>
+            <translation>Temps de séjour par pixel. Fixe le retard d’un décalage d’un pixel selon l’axe rapide du balayage. À 0, il est mesuré d’après les marqueurs du scanner dans un fichier de photons ; un fichier d’images n’en a pas, saisissez-le.</translation>
+        </message>
+        <message>
+            <source>What the fluctuations are measured from. The mean of each frame removes slow changes of the brightness, the mean image also removes everything that does not move.</source>
+            <translation>Référence à partir de laquelle les fluctuations sont mesurées. La moyenne de chaque image retire les variations lentes de la luminosité, l’image moyenne retire aussi tout ce qui ne bouge pas.</translation>
+        </message>
     </context>
     <context>
         <name>SimulationSetup</name>
