@@ -260,6 +260,7 @@ def test_the_role_table_shows_the_setup_quality_in_both_modes_and_g_is_applied(d
     rows = {r["key"]: r for r in app.assignment_rows()}
     ref = rows["row:reference:G"]
     assert ref["g"] == pytest.approx(demo.TRUTH["g_factor"], rel=0.02)
+    assert "G may still be 2 to 3 % too large" in ref["tip"]
     assert ref["veff"] > 0 and ref["taud"] > 0 and ref["w0"] > 0 and ref["s"] > 0 and ref["cpm"] > 0
     assert ref["info"] == "measured"
     assert rows["row:buffer"]["bg"] == pytest.approx(sum(demo.TRUTH["background_khz"]), rel=0.03)

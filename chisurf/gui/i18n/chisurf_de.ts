@@ -89900,6 +89900,14 @@ s (κ): structure parameter (z0 / w0)</source>
             <translation>Beim Ausführen des 1D-MEM die Anstiegsposition der IRF abtasten und die Verteilungen um das Optimum mitteln; das verringert den systematischen Fehler aus der zeitlichen Lage der IRF.</translation>
         </message>
         <message>
+            <source>With a dye that rotates about as slowly as it emits (Alexa 647: 1 ns each), G may still be 2 to 3 % too large.</source>
+            <translation>Bei einem Farbstoff, der etwa so langsam rotiert, wie er emittiert (Alexa 647: je 1 ns), kann G noch 2 bis 3 % zu groß sein.</translation>
+        </message>
+        <message>
+            <source>No reference dyes: the MMFDB database in the settings was not found.</source>
+            <translation>Keine Referenzfarbstoffe: Die MMFDB-Datenbank der Einstellungen wurde nicht gefunden.</translation>
+        </message>
+        <message>
             <source>Acquisition time of the stream that Load example simulates (s). A longer one has more photons and takes longer.</source>
             <translation>Aufnahmezeit des Photonenstroms, den „Beispiel laden“ simuliert (s). Ein längerer hat mehr Photonen und dauert länger.</translation>
         </message>

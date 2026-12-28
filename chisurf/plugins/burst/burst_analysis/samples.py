@@ -611,7 +611,8 @@ def reference_g_factors(
 
     The dye depolarises long before it emits, so its VV / VH decays differ in the tail only by
     the detection efficiencies: ``G = VV / VH`` there (the convention of the VV/VH G-factor tool
-    and of the setup's G-Factor column). The tail starts *tail_offset_ns* after the peak and
+    and of the setup's G-Factor column). The tail starts *tail_offset_ns* after the peak, or
+    later when the dye is still polarised there (:func:`_after_the_rotation`), and
     ends where the decay fell to 2 % of the peak; a background level is taken from the bins
     before the rise when the gate has room for it. The arithmetic is
     :func:`chisurf.plugins.vv_vh_g_factor.core.calculations.calculate_g_factor_core`.
@@ -656,6 +657,35 @@ def reference_g_factors(
     return out
 
 
+def _after_the_rotation(vv, vh, region, background, dt_ns: float) -> list[float]:
+    """The tail *region*, started later while VV / VH still falls in it.
+
+    A dye that is still polarised at the start of the tail (Alexa 647: a rotation of 0.6 to 1 ns
+    beside a lifetime of 1.1 ns) has a larger VV / VH there, and G comes out too large. The
+    first 0.5 ns are left out as long as their ratio is above that of the rest by more than two
+    standard errors, so that a dye that has depolarised keeps its whole tail.
+    """
+
+    def ratio(part) -> tuple[float, float]:
+        a, b = (int(v) for v in part)
+        sums = [float(np.sum(c[a:b])) for c in (vv, vh)]
+        if background is not None:
+            c, d = (int(v) for v in background)
+            sums = [x - (b - a) * float(np.mean(y[c:d])) for x, y in zip(sums, (vv, vh))]
+        error = _g_poisson_error(vv, vh, part, background)
+        return (sums[0] / sums[1] if sums[1] > 0 else float("nan")), error
+
+    start, stop = (int(v) for v in region)
+    width = max(2, int(round(0.5 / max(dt_ns, 1e-9))))
+    while start + 3 * width <= stop:
+        first, first_error = ratio((start, start + width))
+        rest, rest_error = ratio((start + width, stop))
+        if not first - rest > 2.0 * math.hypot(first_error, rest_error):
+            break
+        start += width
+    return [float(start), float(stop)]
+
+
 def _g_poisson_error(vv, vh, region, background) -> float:
     """The standard error of the tail-ratio G from the photon counts.
 
@@ -689,6 +719,7 @@ def _g_of(vv, vh, dt_ns, info, setup, tail_offset_ns, calculate_g_factor_core) -
     if vv[gate[0] : gate[1]].sum() <= 0:
         return None
     region, background = _tail_region(vv, gate, dt_ns, tail_offset_ns, vh)
+    region = _after_the_rotation(vv, vh, region, background, dt_ns)
     result = calculate_g_factor_core(
         vv, vh, region, use_bg=background is not None, bg_region_bounds=background
     )

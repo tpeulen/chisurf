@@ -44,6 +44,35 @@ from channel 20), three seeds, without and with the last point:
 
 ---
 
+## G of a slowly rotating reference dye stays 2 to 3 % too large (found 2026-12-28)
+
+status: open — in ChiSurf (`burst_analysis/samples.py`: `_after_the_rotation`); the tooltip of the row and the help say it.
+
+The G factor of a reference dye is VV / VH in the tail of its decay. The tail starts 1.5 ns after the peak, or later in
+steps of 0.5 ns until the ratio no longer falls by more than two standard errors. A dye that rotates about as slowly as it
+emits still has some polarisation there, below the noise, and a later tail has too few photons. The uncertainty of G in the
+analysis report is that of the counts and does not contain this error.
+
+Error of G on simulated dyes (mean of 8 decays with 3 million photons, 64 ps channels, G 2.0). The last two columns are a fit
+of the rotation and G together (`_fit_rotation` in `irf_estimator/core/extraction.py`, commit b83c43200):
+
+| lifetime / rotation (ns), r0 | tail from 1.5 ns (before) | tail after the rotation | fit, right lifetime | fit, lifetime 10 % too long |
+|---|---|---|---|---|
+| 1.15 / 1.0, 0.25 | +6.9 % | +2.0 % | +0.2 % | -1.2 % |
+| 1.15 / 0.6, 0.30 | +2.0 % | +0.5 % | 0.0 % | -6.9 % |
+| 1.0 / 0.4, 0.38 | +0.6 % | +0.5 % | -0.2 % | -9.6 % |
+| 4.0 / 0.2, 0.38 | +0.1 % | +0.1 % | -0.4 % | -3.3 % |
+
+With 300 000 photons the first row is +7.0, +2.7, -0.5 and -1.4 %.
+
+What to do: take G from a dye that rotates fast, or edit G in the detector setup; an edited G is kept.
+
+**Where to pick this up.** Open: one function for the G of the setup and for the rotation of the IRF Estimation. The fit
+is better when the lifetime is right and worse when it is not, so first show it with the lifetime taken from the same
+data, with detectors of different response and with l1 and l2.
+
+---
+
 ## The rotation of a reference dye is found too long; its response comes out too wide (found 2026-12-28)
 
 status: open — in ChiSurf (`irf_estimator/core/extraction.py`: `reference_rotation`, `reference_fit`).
@@ -67,6 +96,15 @@ happened to be a low one (1.48).
 - Open: take one response from VV + 2 G VH, in which the rotation cancels (with l1 and l2 in the weights), then fit the
   rotation to VV and VH with Poisson weights. On the same ideal decays this gives 0.398 +- 0.004 ns for 0.40 ns.
 - Open: `polarised_kernels` does not know l1 and l2; the burst fit does.
+
+---
+
+## Red reference G from Alexa647 ~6 % high: the tail starts before the dye depolarised (found 2026-11-23)
+
+status: resolved 2026-12-28 — the tail starts after the dye has depolarised (commit 82b1337aa): 7 % became 2 to 3 %; see "G of a slowly rotating reference dye stays 2 to 3 % too large".
+
+The tail of the VV / VH ratio began a fixed 1.5 ns after the peak. A measured Alexa 647 still carried polarisation
+there: the ratio was 2.67, then 2.19, and 2.02 / 2.01 on the plateau, and the calibration took 2.14.
 
 ---
 
@@ -358,16 +396,6 @@ silently checked nothing since. Re-derive: `pytest test/gui/test_fit_window_page
 `test.project.scientific_catalogue_probe` still works), builds each plot spec's page and checks
 `emtk_page.page_body(page)` draws and lists `panel_items` -- no Qt main window needed now. Until
 then the per-page guards are `test/gui/test_native_fit_pages.py` and the page tests per model.
-
-## Red reference G from Alexa647 ~6 % high: the tail starts before the dye depolarised (found 2026-11-23)
-
-status: open — `burst_analysis.samples._tail_region` starts the tail a fixed 1.5 ns after the
-peak. Alexa647 (TP_20261120_HBDNA_AP, `Alexa647_2.ptu`, chs 2/1, gate 250:500) still carries
-polarisation there: background-subtracted VV/VH sums are 2.67 (bins 300:313), 2.19 (313:330),
-then a plateau 2.02 / 2.01 (330:358, 358:400); the calibration's region 313:358 gives 2.14.
-Re-derive: `samples._vv_vh` on that file, ratio of sums per window. Fix direction: start the tail
-where the per-window ratio stops falling (a plateau test), not at a fixed offset; Rh110
-is unaffected (flat 1.61 from 1 ns on).
 
 ## VV/VH G-factor batch test expects no "add" button on the batch list (found 2026-11-23)
 

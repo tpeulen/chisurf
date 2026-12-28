@@ -32,7 +32,6 @@ _IMPORT_NAMES = {
     "msgpack-python": "msgpack",
     "typing-extensions": "typing_extensions",
     "pillow": "PIL",
-    "latexify-py": "latexify",
     "pyzmq": "zmq",
     "ipython": "IPython",
     "beautifulsoup4": "bs4",
@@ -152,8 +151,6 @@ _CHIMOL_CODECS = dict.fromkeys(
 #: In the dev env but deliberately not in the released package, with the reason.
 _NOT_SHIPPED = {
     **_CHIMOL_CODECS,
-    "latexify-py": "conda-forge has no Python 3.12 build; the parse-model LaTeX "
-    "view falls back to its in-tree converter",
     "imp-bff": "on no conda channel; build_installer.install_pinned adds the wheel of the "
     "commit in pixi.lock",
     "emtk": "on no conda channel; build_installer.install_pinned adds the commit in pixi.lock",

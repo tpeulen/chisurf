@@ -11,6 +11,10 @@ import json
 import math
 from pathlib import Path
 
+from emtk.i18n import tr
+
+from chisurf.core.fluorescence.dyes import ReferenceSourceUnavailable
+
 from ..core import algorithms as physics
 
 SHAPES = ("Sphere", "Ellipsoid", "Cylinder")
@@ -59,6 +63,8 @@ class ConfocalModel:
         self.status = ""
         self.error = ""
         self.recompute()
+        if not names:
+            self.error = tr("No reference dyes: the MMFDB database in the settings was not found.")
 
     # -- the spec's hooks --------------------------------------------------------------
     def enabled(self, name):
@@ -70,12 +76,27 @@ class ConfocalModel:
         if name == "shape_aspect":
             return self.shape_type != "Sphere"
         if name == "apply_dye":
-            return physics.get_dye(self.dye) is not None
+            return self.known_dye(self.dye) is not None
         return True
 
     @staticmethod
     def dye_names():
-        return list(physics.dye_names())
+        """The reference dyes; none when the database of the settings is on a drive that is not there.
+
+        Their D is not taken from the shipped list then: the database may hold another value.
+        """
+        try:
+            return list(physics.dye_names())
+        except ReferenceSourceUnavailable:
+            return []
+
+    @staticmethod
+    def known_dye(name):
+        """The entry of a reference dye, or None: unknown, or no database."""
+        try:
+            return physics.get_dye(name)
+        except ReferenceSourceUnavailable:
+            return None
 
     # -- recomputation -----------------------------------------------------------------
     def recompute(self, _value=None):
@@ -121,7 +142,7 @@ class ConfocalModel:
     # -- actions -----------------------------------------------------------------------
     def apply_dye(self):
         """Set D from the reference dye (scaled to T and eta, or at 25 C) and switch to Fix D."""
-        info = physics.get_dye(self.dye)
+        info = self.known_dye(self.dye)
         value = float(info.get("d25_um2_s", float("nan"))) if info else float("nan")
         if not math.isfinite(value) or value <= 0.0:
             self.error = "The selected reference has no diffusion coefficient."
@@ -187,7 +208,7 @@ class ConfocalModel:
             self.constraint = data["fix_mode"]
         if data.get("dye"):
             # Sessions saved before the table moved into MMFDB may name a species by an alias.
-            entry = physics.get_dye(data["dye"])
+            entry = self.known_dye(data["dye"])
             name = entry["name"] if entry else data["dye"]
             if name in self.dye_names():
                 self.dye = name
