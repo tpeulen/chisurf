@@ -543,3 +543,10 @@ def test_fret_rejects_bad_calibration():
         build_fret_fit(y, bin_width=DT, forster_radius=0.0)
     with pytest.raises(ValueError):
         build_fret_fit(y, bin_width=DT, distance_bounds=(100.0, 10.0))
+
+
+@pytest.mark.parametrize("n_components", [0, -1])
+def test_a_fit_without_a_component_is_refused(n_components):
+    """It was fitted with one component and no word, whatever the user had asked for."""
+    with pytest.raises(ValueError, match="at least one lifetime component"):
+        fit_lifetime_model(np.ones(64), bin_width=0.05, n_components=n_components)
