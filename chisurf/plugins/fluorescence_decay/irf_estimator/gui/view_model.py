@@ -353,6 +353,8 @@ class IRFViewModel:
                 r0=float(self.reference_r0) or X.R0,
                 tau_how=self.reference_tau_how,
                 g_factor=None if self.reference_r0 else self.g_factor,
+                l1=float(self.l1),
+                l2=float(self.l2),
             )
         elif self.source == "scatter":
             found = X.irf_from_scatter(parts, buffer=self.buffer, window=self.gate, name=name)

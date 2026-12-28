@@ -905,8 +905,8 @@ class MleNativeApp(TourTarget, ImApp):
             reply=reply,
             # the reference fit there uses the polarisation factors the bursts are fitted with
             g_factor=float(info.get("g_factor", 1.0)),
-            l1=float(info.get("l1", 0.0)),
-            l2=float(info.get("l2", 0.0)),
+            l1=float(source.get("l1", info.get("l1", 0.0))),
+            l2=float(source.get("l2", info.get("l2", 0.0))),
         )
         shift = session.shift_calibration.get(det)
         if shift:

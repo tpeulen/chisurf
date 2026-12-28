@@ -18,6 +18,7 @@ from chisurf.plugins.fluorescence_decay.irf_estimator.core.extraction import (
     irf_from_reference,
     irf_from_scatter,
     polarised_kernels,
+    reference_fit,
     reference_irf,
     reference_rotation,
     reference_tail_lifetime,
@@ -105,6 +106,66 @@ def test_the_rotation_of_the_dye_is_not_taken_for_the_irf():
         assert _tv(half, irf) < 0.06
         t = np.arange(N) * DT
         assert abs(float((half * t).sum() - (irf * t).sum())) < 0.03  # centre within 30 ps
+
+
+def _polarised(tau, rho, g, l1=0.0, l2=0.0, *, photons=5e5, flat=9.0, late=0, seed=2):
+    """Counts of VV and VH of a dye behind an objective that mixes the polarisations (*l1*, *l2*);
+    the VH detector *late* sub-bins later."""
+    t = (np.arange(N * OS) + 0.5) * DT / OS
+    r = 0.38 * np.exp(-t / rho)
+    out = []
+    for pol, shift in ((1 + (2 - 3 * l1) * r, 0), ((1 - (1 - 3 * l2) * r) / g, late)):
+        fine = np.fft.fft(np.roll(_fine_irf(), shift)) * np.fft.fft(pol * np.exp(-t / tau))
+        out.append(np.real(np.fft.ifft(fine)).reshape(N, OS).sum(1))
+    total = sum(o.sum() for o in out)
+    rng = np.random.default_rng(seed)
+    return [rng.poisson(np.clip(o, 0, None) / total * photons + flat).astype(float) for o in out]
+
+
+@pytest.mark.parametrize(
+    "tau, rho, g, l1, l2, late",
+    [
+        (4.0, 0.2, 1.15, 0.0, 0.0, 0),
+        (1.0, 0.4, 0.92, 0.0, 0.0, 0),
+        (4.0, 1.0, 1.3, 0.0, 0.0, 24),
+        (2.0, 0.1, 0.8, 0.0, 0.0, 0),
+        (4.0, 0.2, 1.15, 0.0308, 0.0368, 24),
+        (1.0, 0.4, 0.92, 0.0308, 0.0368, 0),
+    ],
+)
+def test_the_rotation_of_a_reference_dye_is_the_simulated_one(tau, rho, g, l1, l2, late):
+    """Read from how alike the responses of VV and VH looked, it was too long: 0.27 for 0.20 ns,
+    0.53 for 0.40 ns, 1.26 for 1.0 ns. The dye then asked for a wrong G in the reference fit."""
+    vv, vh = _polarised(tau, rho, g, l1, l2, late=late)
+    assert reference_rotation(vv, vh, DT, tau, l1=l1, l2=l2) == pytest.approx(
+        rho, abs=max(0.02, 0.06 * rho)
+    )
+    got = irf_from_reference(vv, vh, DT, tau_ns=tau, g_factor=g, l1=l1, l2=l2)
+    fit = reference_fit(
+        [vv, vh], got.halves, DT, tau_ns=tau, rho_ns=got.info["rho_ns"], g_factor=g, l1=l1, l2=l2
+    )
+    assert fit.g_fitted == pytest.approx(g, rel=0.01)
+
+
+def test_a_rotation_much_faster_than_the_response_is_not_taken_for_a_slow_one():
+    vv, vh = _polarised(4.0, 0.03, 1.0)
+    assert reference_rotation(vv, vh, DT, 4.0) < 0.06
+
+
+def test_a_gate_without_a_decay_gives_no_rotation():
+    flat = np.random.default_rng(4).poisson(50.0, (2, N)).astype(float)
+    assert reference_rotation(flat[0], flat[1], DT, 4.0) == 0.02
+    assert not irf_from_reference(flat[0], flat[1], DT, tau_ns=4.0).irf.any()
+
+
+def test_the_kernels_mix_the_polarisations_as_the_burst_fit_does():
+    """With the weights of l1 and l2 the rotation cancels: what the rotation's fit rests on."""
+    l1, l2 = 0.0308, 0.0368
+    vv, vh = polarised_kernels(N, DT, 4.0, 0.3, 0.38, l1, l2)
+    plain = polarised_kernels(N, DT, 4.0, None)[0]
+    np.testing.assert_allclose(
+        (1 - 3 * l2) * vv + (2 - 3 * l1) * vh, 3 * (1 - l1 - l2) * plain, rtol=1e-12
+    )
 
 
 def test_one_channel_for_both_halves_takes_the_plain_exponential():

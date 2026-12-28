@@ -2618,7 +2618,7 @@ class MleSession:
             rho = group[0].get("rho_ns")
             if rho is None:
                 guess = tau or reference_tail_lifetime(vv + 2.0 * vh, dt, window=window) or 4.0
-                rho = reference_rotation(vv, vh, dt, guess, window=window, r0=r0)
+                rho = reference_rotation(vv, vh, dt, guess, window=window, r0=r0, l1=l1, l2=l2)
         import hashlib
 
         key = (
@@ -3228,6 +3228,7 @@ class MleSession:
             # the detector pair's G, once computed (Data Selection's tail ratio; 1 is "not yet"):
             # with it the dye's initial anisotropy is taken from the data when the ideal one fails
             g_pair = float(self.detectors[source].get("g_factor", 1.0) or 1.0)
+            mixing = [float(self.detectors[source].get(k, 0.0) or 0.0) for k in ("l1", "l2")]
             got = irf_from_reference(
                 vv,
                 None if one else vh,
@@ -3238,6 +3239,8 @@ class MleSession:
                 name=names,
                 dye=name,
                 g_factor=None if g_pair == 1.0 else g_pair,
+                l1=mixing[0],
+                l2=mixing[1],
                 tau_how=tau_info.get("how") or "given",
             )
             for record in records[-len(group) :]:  # the rotation the IRF was deconvolved with
@@ -3265,6 +3268,8 @@ class MleSession:
                 "tau_ns": tau,
                 "tau_how": tau_info.get("how"),
                 "r0": got.info.get("r0"),
+                "l1": mixing[0],
+                "l2": mixing[1],
             }
         self.reference_records[det] = records
         candidates = self.irf_candidates.setdefault(det, {})
