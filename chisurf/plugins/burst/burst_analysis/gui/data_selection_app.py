@@ -1565,7 +1565,9 @@ class BurstDataSelectionApp(TourTarget, ImApp):
         self.remember("filter")
         if self.message:
             im.text_wrapped(self.message)
-        im.text_disabled(tr("Drag data onto a role ↓"))
+        im.text_disabled(
+            tr("Drag a dataset from the table above onto the row that says what it is.")
+        )
         im.set_item_tooltip(
             tr(
                 "Drag workspace data onto a row below to say what it is: measurement, buffer, IRF or reference dye."

@@ -68,21 +68,22 @@ STEPS: list[dict[str, Any]] = [
         "icon": "⚙️",
         "role": "setup",
         "help": str(HERE / "setup_selection_help.md"),
-        "description": "Select detector setup, channel routing, and excitation windows.",
+        "description": "Which detector records which colour and polarisation, and when each laser fires.",
     },
     {
         "name": "1. Data Selection",
         "icon": "📂",
         "role": "data",
         "help": str(HERE / "data_selection_help.md"),
-        "description": "Select raw TTTR files used by all later steps.",
+        "description": "Choose the photon files all later steps read, and say what each one is: the measurement, "
+        "its buffer, the IRF or a reference dye.",
     },
     {
         "name": "2. Burst Selection",
         "icon": "🔍",
         "role": "selection",
         "plugin": "burst/burst_selection",
-        "description": "Define detector channels and find/filter bursts from TTTR data.",
+        "description": "Find the bursts in the measurements. The plots update as you change the search; Next keeps the bursts.",
     },
     {
         "name": "2.1 Burst Fusion (optional)",
@@ -102,9 +103,9 @@ STEPS: list[dict[str, Any]] = [
         "plugin": "burst/burst_variance",
         # Simple: not shown, run with its defaults once the bursts are there
         "background": True,
-        "description": "Burst-level feature: are FRET (BVA), the stoichiometry (SVA, PIE / ALEX) and the "
-        "anisotropies (AVA, polarisation-resolved detectors) constant inside each burst? Stores the SDs "
-        "and a class per analysis (1 static, 0 dynamic, -1 untested) beside the bursts.",
+        "description": "Is the FRET efficiency (BVA), the stoichiometry (SVA, PIE / ALEX data) or the anisotropy (AVA, "
+        "polarisation-resolved detectors) constant inside each burst? Every burst gets its standard "
+        "deviations and a class: 1 static, 0 dynamic, -1 untested.",
     },
     {
         "name": "2.3 Burst 2CDE",
@@ -112,15 +113,16 @@ STEPS: list[dict[str, Any]] = [
         "role": "two_cde",
         "plugin": "burst/burst_2cde",
         "background": True,
-        "description": "Burst-level feature: the FRET-2CDE / ALEX-2CDE burst-dynamics filter.",
+        "description": "FRET-2CDE and ALEX-2CDE of each burst: values that tell bursts with changing FRET or "
+        "stoichiometry from steady ones.",
     },
     {
         "name": "3. Burst MLE",
         "icon": "🎯",
         "role": "mle",
         "plugin": "burst/burst_mle_analysis",
-        "description": "Burst-level feature: one maximum-likelihood lifetime per burst (Advanced: also "
-        "per H2MM state of each burst, after step 3.1, H2MM).",
+        "description": "Fit one lifetime per burst by maximum likelihood (Advanced: also one per H2MM state of "
+        "each burst, after step 3.1).",
     },
     {
         "name": "3.1 Burst segmentation (H2MM)",
@@ -251,8 +253,6 @@ def _signature(value: Any) -> str:
 class BurstAnalysisHubApp(ToolHubApp):
     """The burst workflow on the shared native hub; the steps share one :class:`BurstWorkflowContext`."""
 
-    fast_forward_caption = "Run remaining"
-
     #: An unsaved setup (one proposed from a file) is not restored: the library's last used opens.
     library_setup_wins = True
 
@@ -260,6 +260,8 @@ class BurstAnalysisHubApp(ToolHubApp):
         self.context = BurstWorkflowContext()
         #: Makes a setup proposal from the first file (:meth:`_propose_setup_from_first_file`).
         self._proposal = BackgroundBuild()
+        #: Simulates the example session (:meth:`load_example`).
+        self._example = BackgroundBuild()
         #: Reads the files whose checksum the calibration report still lacks (:meth:`_update_report`).
         self._digests = BackgroundBuild()
         #: MLE steps whose hand-over was still running when the context changed again
@@ -319,6 +321,7 @@ class BurstAnalysisHubApp(ToolHubApp):
             on_changed=self._hub_setup_changed,
             on_proceed=lambda: self.select("data"),
         )
+        app.on_load_example = self.load_example
 
         def take_setup_photons(paths):
             # A file dropped on Setup must have a workspace identity before Data Selection
@@ -436,6 +439,72 @@ class BurstAnalysisHubApp(ToolHubApp):
             self.tour.notify_used(name)
 
         return notify
+
+    # -- the example ------------------------------------------------------------------------------------- #
+    @property
+    def example_busy(self) -> bool:
+        """Whether the example is being simulated."""
+        return self._example.busy
+
+    def load_example(self) -> None:
+        """Load example: a simulated session (sample, buffer, IRF, reference dye) and its detector
+        setup, ready for *Run remaining*. Files already in the workflow are replaced only after a
+        confirmation."""
+        self.tour.notify_used("load_example")
+        if not self.context.raw_files:
+            self._start_example()
+            return
+
+        def answered(yes):
+            if yes:
+                self._start_example()
+
+        self.dialogs.confirm(
+            tr("Load example"),
+            tr(
+                "Replace the files and the detector setup of this workflow by the example? "
+                "Your files and results stay in the project."
+            ),
+            on_answer=answered,
+        )
+
+    def _start_example(self) -> None:
+        from ..sample_session import make_demo
+
+        if self._example.start({"example": make_demo}, name="burst-example"):
+            self.status = tr(
+                "Simulating the example measurement (some seconds, the first time only)…"
+            )
+        self.wants_frame = True
+
+    def collect_example(self, wait: bool = False) -> None:
+        """Take the example once it is simulated (each frame asks): the setup, then the four files,
+        each on its own row, and show Data Selection."""
+        results = self._example.collect(wait=wait)
+        if results is None:
+            if self._example.busy:
+                self.wants_frame = True
+            return
+        ((_key, (paths, error)),) = results.items()
+        if error is not None:
+            self.status = tr("The example could not be made: {error}").format(error=error)
+            return
+        from chisurf.core.plugin.workspace_input import register_result
+
+        from ..sample_session import SETUP
+
+        self.ensure_child("setup").page.load_definition(copy.deepcopy(SETUP))
+        data = self.ensure_child("data")
+        if data.model.paths():
+            data.model.clear()
+        files = [str(path) for path in paths.values()]
+        datasets = [register_result(path, kind="photons") for path in files]
+        data.take_photons(files, [str(getattr(d, "unique_identifier", "")) for d in datasets])
+        self.select("data")
+        self.status = tr(
+            "Example loaded (simulated). Press Run remaining to find and fit its bursts."
+        )
+        self.wants_frame = True
 
     # -- context from the source steps ------------------------------------------------------------------- #
     def _hub_setup_changed(self, settings: dict) -> None:
@@ -1397,8 +1466,17 @@ class BurstAnalysisHubApp(ToolHubApp):
         """The status line: the setup, the files and the bursts the later steps read (shorter when narrow, so it
         stays clear of Back / Next)."""
         ctx = self.context
-        parts = [f"Setup: {ctx.setup_name or '(unsaved)' if ctx.channel_settings else 'none'}"]
-        parts.append(f"{len(ctx.raw_files)} TTTR file(s)")
+        defined = bool((ctx.channel_settings or {}).get("detectors"))
+        name = ctx.setup_name or (tr("not saved yet") if defined else tr("none"))
+        count = len(ctx.raw_files)
+        parts = [tr("Setup: {name}").format(name=name)]
+        parts.append(
+            tr("no measurement")
+            if not count
+            else tr("1 measurement")
+            if count == 1
+            else tr("{n} measurements").format(n=count)
+        )
         if ctx.burst_folder is not None:
             folder = Path(ctx.burst_folder)
             # a run of a container reads "m000.pto/<run>": which measurement, which analysis
@@ -1474,6 +1552,7 @@ class BurstAnalysisHubApp(ToolHubApp):
             self.status = f"mle ahead: {type(exc).__name__}: {exc}"
         self._take_pending_table()
         self.collect_proposal()
+        self.collect_example()
         if self._digests.busy:
             self.wants_frame = True
             if self._digests.collect() is not None:
