@@ -15,6 +15,9 @@ What the estimate rests on, and what follows from it:
   fluorescence; the bins before the rise tell it.
 * The response is zero once the tail starts. Without that bound every misfit of the tail would
   return as a long, low response.
+* One pulse is described. Where the counts hold several (pulsed interleaved excitation), it is the
+  highest: the bins from the end of the decay before it to the next rise. :attr:`BlindIrf.pulses`
+  names them all. What is left of the earlier decay runs on beneath it, as one exponential.
 * A response that itself has a slow part (a detector's diffusion tail) cannot be told from
   fluorescence. Only a measured one can.
 """
@@ -33,6 +36,7 @@ __all__ = [
     "DecayTail",
     "blind_irf",
     "exponential_kernel",
+    "find_pulses",
     "fit_tail",
     "lifetime_text",
     "tail_range",
@@ -54,7 +58,9 @@ class DecayTail:
     """The exponentials of a decay's tail.
 
     ``amplitudes`` are the counts per bin each has at ``start``. ``periodic`` says that the counts
-    before the rise are the end of the previous pulse's decay.
+    before the rise are the end of the previous pulse's decay. ``pulses`` are the bins of the
+    maxima of all pulses in the counts, the described one among them. ``carried`` is the decay of
+    an earlier pulse beneath this one: its counts per bin at ``first`` and its lifetime.
     """
 
     lifetimes: np.ndarray
@@ -66,6 +72,8 @@ class DecayTail:
     first: int = 0
     periodic: bool = False
     deviance: float = 0.0
+    pulses: tuple[int, ...] = ()
+    carried: tuple[float, float] = (0.0, 1.0)
 
 
 @dataclass
@@ -86,6 +94,12 @@ class BlindIrf:
     tail: DecayTail
     iterations: int = 0
     info: dict = field(default_factory=dict)
+
+    @property
+    def pulses(self) -> tuple[int, ...]:
+        """The bins of the maxima of all pulses in the counts; more than one: only the highest
+        is described."""
+        return self.tail.pulses
 
 
 def _smooth(y: np.ndarray, width: int) -> np.ndarray:
@@ -110,26 +124,69 @@ def _used_bins(y: np.ndarray, peak: int) -> tuple[int, int]:
     return first, stop
 
 
+def find_pulses(counts: np.ndarray) -> tuple[int, ...]:
+    """The bins of the maxima of the excitation pulses in *counts*, in their order.
+
+    A pulse is a climb by more than :data:`NEXT_PULSE` of the highest peak, and more than the
+    noise, from which the counts fall again by half. Humps closer than that belong to one response.
+    """
+    y = np.asarray(counts, dtype=float)
+    width = max(5, y.size // 100)
+    smooth = _smooth(y, width)
+    height = float(smooth.max() - smooth.min())
+    noise = SIGNIFICANT * np.sqrt(np.maximum(smooth, 1.0) / width)
+    pulses: list[int] = []
+    low, top, climbing = float(smooth[0]), 0, False
+    for i, value in enumerate(smooth.tolist()):
+        if climbing and value > smooth[top]:
+            top = i
+        elif climbing and value - low < 0.5 * (float(smooth[top]) - low):
+            pulses.append(top)
+            low, climbing = value, False
+        elif not climbing and value - low > NEXT_PULSE * height + noise[i]:
+            top, climbing = i, True
+        elif not climbing:
+            low = min(low, value)
+    if climbing:  # the highest one's decay goes on beyond the window; else the window's edge
+        if not pulses or smooth[top] >= smooth[pulses].max():
+            pulses.append(top)
+    fine = _smooth(y, 5)
+    reach = width // 2 + 1
+    return tuple(
+        max(p - reach, 0) + int(np.argmax(fine[max(p - reach, 0) : p + reach])) for p in pulses
+    )
+
+
 def tail_range(counts: np.ndarray) -> tuple[int, int, int, int]:
     """``(first, onset, start, stop)`` of a decay, in bins.
 
     ``onset`` is where the decay leaves the noise before the pulse. The tail, free of the pulse,
     runs from ``start`` -- as long after the peak as the rise took from :data:`RISE_LEVEL` to
     it -- to ``stop``: the last filled bin, or where the decay climbs again (the next pulse, the
-    edge of the time window).
+    edge of the time window). An earlier pulse is no level before this one: ``first`` is then
+    half-way from it to the lowest bin between the two, where its decay is seen to run out.
     """
     y = np.asarray(counts, dtype=float)
     smooth = _smooth(y, 5)
     peak = int(np.argmax(smooth))
     first, stop = _used_bins(y, peak)
-    before = y[first:peak]
+    trough = first
+    for pulse in find_pulses(y):
+        if pulse >= peak:
+            break
+        between = _smooth(y[pulse:peak], max(5, (peak - pulse) // 50))
+        if between.min() < 0.5 * smooth[pulse]:  # else a maximum of the same pulse
+            trough = pulse + int(np.argmin(between))
+            first = max(first, (pulse + trough) // 2)
+    lowest_before = max(first, trough)
+    before = y[lowest_before:peak]
     base = float(np.quantile(before, 0.1)) if before.size else 0.0
     height = float(smooth[peak]) - base
     noise = 3.0 * np.sqrt(max(base, 1.0) / 5.0)
     rise = onset = peak
-    while rise > first and smooth[rise - 1] > base + max(RISE_LEVEL * height, noise):
+    while rise > lowest_before and smooth[rise - 1] > base + max(RISE_LEVEL * height, noise):
         rise -= 1
-    while onset > first and smooth[onset - 1] > base + noise:
+    while onset > lowest_before and smooth[onset - 1] > base + noise:
         onset -= 1
     start = min(peak + max(peak - rise, 2), stop)
     width = max(5, y.size // 100)
@@ -185,9 +242,12 @@ def _nonnegative(a: np.ndarray, b: np.ndarray) -> tuple[np.ndarray, float]:
     return numerics.nnls(a, b, maxiter=100 * a.shape[1])
 
 
-def _start_lifetimes(design, y, weights, grid, kept) -> np.ndarray:
-    """The best lifetimes of *grid* to start a fit from: *kept* ones and one or two more."""
-    columns = np.column_stack([design(np.array([tau])) for tau in grid] + [np.ones(y.size)])
+def _start_lifetimes(design, y, weights, grid, kept, beneath) -> np.ndarray:
+    """The best lifetimes of *grid* to start a fit from: *kept* ones and one or two more.
+
+    *beneath* are the columns that belong to every set: the background, an earlier decay.
+    """
+    columns = np.column_stack([design(np.array([tau])) for tau in grid] + [beneath])
     q, r = np.linalg.qr(columns * weights[:, None])  # the same problem on a few rows
     rhs = q.T @ (y * weights)
     best, chosen = np.inf, None
@@ -200,7 +260,7 @@ def _start_lifetimes(design, y, weights, grid, kept) -> np.ndarray:
     for chosen_set in sets:
         if len(chosen_set) != len(kept) + 1:
             continue
-        misfit = _nonnegative(r[:, [*chosen_set, last]], rhs)[1]
+        misfit = _nonnegative(r[:, [*chosen_set, *range(last, columns.shape[1])]], rhs)[1]
         if misfit < best:
             best, chosen = misfit, chosen_set
     return grid[chosen]
@@ -248,15 +308,22 @@ def fit_tail(
     data = np.concatenate([y[early], y[late]])
     grid = np.geomspace(2.0, 3.0 * (stop - first), 28)
 
-    def fitted(periodic: bool) -> DecayTail:
+    def fitted(periodic: bool, carried: float | None = None) -> DecayTail:
+        """The tail; *carried*: the lifetime in bins an earlier pulse's decay is tried from."""
         times = np.concatenate([early + float(stop - first if periodic else 0), late]) - start
         shown = np.ones(times.size) if periodic else (times >= 0).astype(float)
+        delays = times * shown  # a bin far before the tail would overflow the exponential
+        since = np.concatenate([early, late]) - float(first)
+        extra = 0 if carried is None else 1
 
         def design(taus: np.ndarray) -> np.ndarray:
-            return np.exp(-times[:, None] / taus[None, :]) * shown[:, None]
+            return np.exp(-delays[:, None] / taus[None, :]) * shown[:, None]
 
-        def solve(taus: np.ndarray, weights: np.ndarray):
-            columns = design(taus)
+        def solve(all_taus: np.ndarray, weights: np.ndarray):
+            """The amplitudes (the earlier decay's last), the background and the counts."""
+            columns = design(all_taus[: all_taus.size - extra])
+            if extra:
+                columns = np.column_stack([columns, np.exp(-since / all_taus[-1])])
             if background is None:
                 columns = np.column_stack([columns, np.ones(data.size)])
                 x = _nonnegative(columns * weights[:, None], data * weights)[0]
@@ -282,8 +349,13 @@ def fit_tail(
         weights = 1.0 / np.sqrt(np.maximum(_smooth(data, 5), 1.0))
         best = None
         taus: np.ndarray = np.empty(0)
+        earlier = np.array([carried] if carried is not None else [], dtype=float)
         for n in range(1, max(int(max_lifetimes), 1) + 1):
-            trial = _start_lifetimes(design, data, weights, grid, taus)
+            beneath = np.column_stack(
+                [np.exp(-since / tau) for tau in earlier] + [np.ones_like(data)]
+            )
+            trial = _start_lifetimes(design, data, weights, grid, taus, beneath)
+            trial = np.concatenate([trial, earlier])
             for _ in range(3):  # the weights are the model's, not the counts'
                 trial = refined(trial, weights)
                 amplitudes, level, model = solve(trial, weights)
@@ -292,23 +364,36 @@ def fit_tail(
             cost = 2.0 * np.log(data.size)
             if best is not None and best.deviance - deviance < cost:
                 break
-            if np.count_nonzero(amplitudes > 0) < n:
+            if np.count_nonzero(amplitudes[:n] > 0) < n:
                 if best is None:
                     raise ValueError("The decay does not fall after its peak: no lifetime to read.")
                 break
-            order = np.argsort(trial)
-            taus = trial[order]
+            order = np.argsort(trial[:n])
+            taus, earlier = trial[:n][order], trial[n:]
             best = DecayTail(
-                taus, amplitudes[order], level, onset, start, stop, first, periodic, deviance
+                taus, amplitudes[:n][order], level, onset, start, stop, first, periodic, deviance
             )
+            if extra:
+                best.carried = float(amplitudes[-1]), float(trial[-1])
         assert best is not None
         return best
 
-    plain = fitted(False)
-    if early.size < 5:
-        return plain
-    wrapped = fitted(True)
-    return wrapped if wrapped.deviance < plain.deviance - 2.0 else plain
+    pulses = find_pulses(y)
+    best = fitted(False)
+    if early.size >= 5:
+        if not any(p < first for p in pulses):
+            wrapped = fitted(True)
+            if wrapped.deviance < best.deviance - 2.0:
+                best = wrapped
+        # an earlier pulse's decay falls through the bins before the rise
+        width = max(early.size // 4, 1)
+        begins, ends = (float(part.mean()) for part in (y[early[:width]], y[early[-width:]]))
+        if begins - ends > 3.0 * np.sqrt((begins + ends) / width):
+            beneath = fitted(False, carried=max(early.size / 3.0, 2.0))
+            if beneath.deviance < best.deviance - 2.0 * np.log(data.size):
+                best = beneath
+    best.pulses = pulses
+    return best
 
 
 def _median(x: np.ndarray, width: int) -> np.ndarray:
@@ -340,15 +425,16 @@ def blind_irf(
     iterations : int
         The most deconvolution steps.
     smooth : int
-        Width in bins of a running median over the result (odd; 1: none).
+        The widest running median over the result, in bins (odd; 1: none). It is made narrower
+        until the prompt is described as well as without; ``info["smooth"]`` is the width used.
     """
     y = np.clip(np.asarray(counts, dtype=float), 0.0, None)
     if y.ndim != 1 or y.size < 20 or not np.isfinite(y).all() or y.max() <= 0:
         raise ValueError("Expected one decay of at least 20 finite counts per bin, not all zero.")
     scale = 1.0 if y.max() >= COUNTS_FROM else 1e4 / float(y.max())
     y = y * scale
-    level = None if background is None else float(background) * scale
-    tail = fit_tail(y, limits=limits, max_lifetimes=max_lifetimes, background=level)
+    known = None if background is None else float(background) * scale
+    tail = fit_tail(y, limits=limits, max_lifetimes=max_lifetimes, background=known)
     first, stop = tail.first, tail.stop
     data = y[first:stop]
     n = data.size
@@ -357,6 +443,8 @@ def blind_irf(
     if tail.periodic:
         kernels /= -np.expm1(-n / tail.lifetimes)[:, None]
     rise, begin = max(tail.onset - first - 3, 0), tail.start - first
+    level = np.full(size, tail.background)
+    level[:n] += tail.carried[0] * np.exp(-np.arange(n) / tail.carried[1])
     support = np.zeros(size)
     support[rise:begin] = 1.0
     seen = np.zeros(size)
@@ -379,7 +467,7 @@ def blind_irf(
         norm = np.maximum(np.fft.irfft(np.fft.rfft(seen) * backward, size), 1e-12)
         misfits: list[float] = []
         for done in range(1, steps + 1):
-            model = np.fft.irfft(np.fft.rfft(x) * forward, size) + tail.background
+            model = np.fft.irfft(np.fft.rfft(x) * forward, size) + level
             model = np.maximum(model, 1e-9)
             if done % 10 == 0:
                 part = model[prompt]
@@ -389,9 +477,26 @@ def blind_irf(
                     break
             x = x * support * np.fft.irfft(np.fft.rfft(seen * padded / model) * backward, size)
             x = np.maximum(x / norm, 0.0)
-    if smooth > 1:
-        x[:n] = _median(x[:n], int(smooth) | 1) * support[:n]
-    model = np.fft.irfft(np.fft.rfft(x) * forward, size)[:n] + tail.background
+
+    def decay(response: np.ndarray) -> np.ndarray:
+        return np.fft.irfft(np.fft.rfft(response) * forward, size)[:n] + level[:n]
+
+    def misfit(model: np.ndarray) -> float:
+        part = model[prompt]
+        return float(np.mean((data[prompt] - part) ** 2 / np.maximum(part, 1.0)))
+
+    model = decay(x)
+    allowed = misfit(model) + 3.0 * np.sqrt(2.0 / data[prompt].size)
+    width = 1
+    for wide in range(int(smooth) | 1, 1, -2):  # a median erases what is narrower than half of it
+        smoothed = np.zeros(size)
+        smoothed[:n] = _median(x[:n], wide) * support[:n]
+        if smoothed.sum() <= 0.0:
+            continue
+        smoothed *= x.sum() / smoothed.sum()
+        if misfit(decay(smoothed)) <= allowed:
+            x, model, width = smoothed, decay(smoothed), wide
+            break
     chi2r = float(np.mean((data - model) ** 2 / np.maximum(model, 1.0)))
     irf = np.zeros(y.size)
     irf[first:stop] = x[:n]
@@ -406,6 +511,7 @@ def blind_irf(
         chi2r,
         tail,
         done,
+        {"smooth": width},
     )
 
 

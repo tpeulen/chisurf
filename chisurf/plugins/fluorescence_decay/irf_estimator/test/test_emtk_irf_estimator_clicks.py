@@ -295,6 +295,48 @@ def test_estimate_runs_on_the_worker_and_fills_results_plot_and_buttons(loaded):
     )
 
 
+def test_a_decay_of_several_pulses_says_which_one_is_described(ui):
+    """Pulsed interleaved excitation: the estimate stopped with "array must not contain infs"."""
+    dt = 0.0625
+    t = np.arange(1024) * dt
+    decay = np.full(t.size, 2.0)
+    for at, tau, height in ((5.0, 2.5, 3e3), (26.0, 3.8, 9e3), (47.0, 2.0, 3e3)):
+        decay += np.where(t >= at, height * np.exp(-np.maximum(t - at, 0.0) / tau), 0.0)
+    app = ui.app
+    app.model.load_data(np.random.default_rng(3).poisson(decay), time_axis=t, source="PIE")
+    ui.draw(2)
+    ui.click("request_estimate")
+    ui.settle()
+    assert app.error == "" and app.model.status == "IRF estimation completed"
+    assert app.model.result.lifetime_ns == pytest.approx(3.8, rel=0.02)
+    assert ui.shown("The data hold 3 pulses, at 5.")
+    assert app.model.residual_series()["chi2r"] < 10.0  # the sharp edge; it was 1400
+    app.model.use_range_selection = True
+    app.model.range_bounds = [40 / dt, 1023]
+    ui.draw(2)  # the channel fields move the button
+    ui.click("request_estimate")
+    ui.settle()
+    assert app.model.result.lifetime_ns == pytest.approx(2.0, rel=0.03)
+    assert not ui.shown("The data hold")
+
+
+def test_the_burst_extraction_names_the_pulses_too():
+    from chisurf.plugins.fluorescence_decay.irf_estimator.core.extraction import irf_from_decay
+
+    dt = 0.0625
+    t = np.arange(1024) * dt
+    decay = np.full(t.size, 2.0)
+    for at, tau, height in ((5.0, 2.5, 3e3), (37.0, 3.8, 9e3)):
+        decay += np.where(t >= at, height * np.exp(-np.maximum(t - at, 0.0) / tau), 0.0)
+    counts = np.random.default_rng(4).poisson(decay).astype(float)
+    found = irf_from_decay([counts, counts])
+    assert "skewed Gaussian" not in found.text
+    assert [len(p) for p in found.info["pulses_bins"]] == [2, 2]
+    one = irf_from_decay([counts, counts], window=(0, 512))
+    assert found.info["lifetimes_bins"][0][0] * dt == pytest.approx(3.8, rel=0.03)
+    assert one.info["lifetimes_bins"][0][0] * dt == pytest.approx(2.5, rel=0.03)
+
+
 def test_auto_update_re_estimates_when_a_parameter_changes(estimated):
     estimated.click("auto_update_enabled")
     assert estimated.app.model.auto_update_enabled

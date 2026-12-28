@@ -347,6 +347,7 @@ def _result(decay, design, amplitudes, prepared, window, value, port, nu_input, 
         "irf_background": value("instrument.response_background"),
         "lamp_scatter": lamp_scatter,
         "fit_additive": fit_additive,
+        "fit_curve": Fi @ np.asarray(amplitudes) * sigma + fit_additive,
         "H": (2.0 / M) * (Fi.T @ Fi),
         "g0": (2.0 / M) * (y_w @ Fi),
         "y": y,
@@ -354,6 +355,33 @@ def _result(decay, design, amplitudes, prepared, window, value, port, nu_input, 
         "Fi": Fi,
         "prior": prior_vec,
     }
+
+
+#: Step of each instrument value for the change of the fitted curve with it.
+_NUISANCE_STEPS = {"timeshift": 0.02, "background": 0.05, "irf_background": 0.05, "x_donly": 0.01}
+
+
+def _add_errors(result: dict[str, Any], solve, free: dict[str, bool]) -> None:
+    """Add the errors of the amplitudes and of the derived quantities to *result*.
+
+    ``solve(**values)`` gives a result at held instrument values. Those that are *free* widen the
+    errors by what they can take over from the distribution. One at zero is held there.
+    """
+    from .uncertainty import mem_uncertainty
+
+    def curve(name, value):
+        at = solve(**{name: value})
+        return at["Fi"] @ result["p"] + at["fit_additive"] / at["sigma"]
+
+    columns = []
+    for name, is_free in free.items():
+        value = float(result[name])
+        if not is_free or (name != "timeshift" and value <= 0.0):
+            continue
+        step = _NUISANCE_STEPS[name] * (max(1.0, value) if name.endswith("background") else 1.0)
+        low = value - step if name == "timeshift" else max(0.0, value - step)
+        columns.append((curve(name, value + step) - curve(name, low)) / (value + step - low))
+    result.update(mem_uncertainty(result, np.column_stack(columns) if columns else None))
 
 
 def solve_lifetime_mem(
@@ -380,6 +408,7 @@ def solve_lifetime_mem(
     nuisance_step_x_donly: float | None = None,
     nuisance_param_tol: float = 1e-3,
     prior: npt.ArrayLike | None = None,
+    errors: bool = True,
 ) -> dict[str, Any]:
     """MEM analysis of TCSPC lifetimes over an evenly spaced lifetime grid.
 
@@ -387,11 +416,17 @@ def solve_lifetime_mem(
     IRF shift in channels. With ``optimize_nuisance`` the timeshift, the
     background and the lamp background are fitted around the inversion.
     Returns the tool's result dictionary (``p``, ``tau``, ``Fi``, ``H``, ``g0``,
-    ``y``, ``sigma``, ``fitrange``, ``fit_additive``, the instrument values used).
+    ``y``, ``sigma``, ``fitrange``, ``fit_additive``, ``fit_curve``, the instrument values used)
+    and, with ``errors``, ``p_sd``, ``p_cov`` and ``derived`` (:mod:`.uncertainty`).
     """
     tau_arr = (
         np.arange(1.0, 4.0 + 1e-9, 0.01) if tau is None else np.asarray(tau, dtype=float).ravel()
     )
+    free = {
+        "timeshift": bool(optimize_nuisance and nuisance_step_timeshift != 0.0),
+        "background": bool(optimize_nuisance and nuisance_step_background != 0.0),
+        "irf_background": bool(optimize_nuisance and nuisance_step_irf_background != 0.0),
+    }
     problem, key, port, spectrum, basis, amplitudes, window, value = _solve(
         "tcspc_maxent_lifetime",
         decay,
@@ -411,10 +446,9 @@ def solve_lifetime_mem(
         optimize_nuisance,
         {},
         nuisance_free={
-            "instrument.timeshift": optimize_nuisance and nuisance_step_timeshift != 0.0,
-            "instrument.background": optimize_nuisance and nuisance_step_background != 0.0,
-            "instrument.response_background": optimize_nuisance
-            and nuisance_step_irf_background != 0.0,
+            "instrument.timeshift": free["timeshift"],
+            "instrument.background": free["background"],
+            "instrument.response_background": free["irf_background"],
         },
     )
     prepared = port("basis", "prepared_response")
@@ -428,6 +462,30 @@ def solve_lifetime_mem(
             "nuisance_optimized": bool(optimize_nuisance),
         }
     )
+    if errors:
+        held = {
+            "timeshift": result["timeshift"],
+            "background": result["background"],
+            "irf_background": result["irf_background"],
+        }
+
+        def solve(**changed):
+            return solve_lifetime_mem(
+                decay,
+                lamp,
+                dt,
+                tau=tau_arr,
+                lamp_scatter=lamp_scatter,
+                fitrange=result["fitrange"],
+                nu=nu,
+                max_iter=1,
+                period=period,
+                prior=prior,
+                errors=False,
+                **{**held, **changed},
+            )
+
+        _add_errors(result, solve, free)
     return result
 
 
@@ -459,12 +517,14 @@ def solve_fret_mem(
     nuisance_step_x_donly: float | None = None,
     nuisance_param_tol: float = 1e-3,
     prior: npt.ArrayLike | None = None,
+    errors: bool = True,
 ) -> dict[str, Any]:
     """Maximum-entropy inversion of a FRET decay to a distance distribution.
 
     Each grid distance quenches the donor (``donly`` pairs ``[c1, tau1, ...]``,
     default ``[1, tau0]``) at ``k = (1/tau0)(R0/R)^6``; ``x_donly`` of the sample
-    is donor only. The default grid is 18:0.5:120 Å, as in me_vin4_E.m.
+    is donor only. The default grid is 18:0.5:120 Å, as in me_vin4_E.m. The result has
+    the keys of :func:`solve_lifetime_mem`, with ``R`` in place of ``tau``.
     """
     R_arr = np.arange(18.0, 120.0 + 1e-9, 0.5) if R is None else np.asarray(R, dtype=float).ravel()
     donly_arr = (
@@ -479,6 +539,12 @@ def solve_fret_mem(
     for i in range(donly_arr.size // 2):
         extra[f"donor.amplitude.{i}"] = (float(donly_arr[2 * i]), False, 0.0, 1e12)
         extra[f"donor.tau.{i}"] = (float(donly_arr[2 * i + 1]), False, 1e-9, 1e9)
+    free = {
+        "timeshift": bool(optimize_nuisance and nuisance_step_timeshift != 0.0),
+        "background": bool(optimize_nuisance and nuisance_step_background != 0.0),
+        "irf_background": bool(optimize_nuisance and nuisance_step_irf_background != 0.0),
+        "x_donly": bool(optimize_nuisance and nuisance_step_x_donly != 0.0),
+    }
     problem, key, port, spectrum, basis, amplitudes, window, value = _solve(
         "tcspc_maxent_fret",
         decay,
@@ -499,11 +565,10 @@ def solve_fret_mem(
         extra,
         scalars={"donor_lifetimes": donly_arr.size // 2},
         nuisance_free={
-            "instrument.timeshift": optimize_nuisance and nuisance_step_timeshift != 0.0,
-            "instrument.background": optimize_nuisance and nuisance_step_background != 0.0,
-            "instrument.response_background": optimize_nuisance
-            and nuisance_step_irf_background != 0.0,
-            "fret.x_donly": optimize_nuisance and nuisance_step_x_donly != 0.0,
+            "instrument.timeshift": free["timeshift"],
+            "instrument.background": free["background"],
+            "instrument.response_background": free["irf_background"],
+            "fret.x_donly": free["x_donly"],
         },
     )
     # The design, per distance: the quenched donor species with their
@@ -532,6 +597,34 @@ def solve_fret_mem(
             "nuisance_optimized": bool(optimize_nuisance),
         }
     )
+    if errors:
+        held = {
+            "timeshift": result["timeshift"],
+            "background": result["background"],
+            "irf_background": result["irf_background"],
+            "x_donly": result["x_donly"],
+        }
+
+        def solve(**changed):
+            return solve_fret_mem(
+                decay,
+                lamp,
+                dt,
+                R=R_arr,
+                tau0=tau0,
+                R0=R0,
+                donly=donly_arr,
+                lamp_scatter=lamp_scatter,
+                fitrange=result["fitrange"],
+                nu=nu,
+                max_iter=1,
+                period=period,
+                prior=prior,
+                errors=False,
+                **{**held, **changed},
+            )
+
+        _add_errors(result, solve, free)
     return result
 
 

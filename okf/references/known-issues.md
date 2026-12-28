@@ -8245,6 +8245,13 @@ causes, both in the average over the distances:
 times, so their rates are fast by some tens of percent, and they do not nest the static model. The
 same points need quantiles of a law in two or more dimensions.
 
+**Open, found 2026-12-28: the last data point is in no fit.** The range is `[xmin, xmax)` everywhere,
+and the setter `Fit.xmax` clamps to `len - 1`, so the point with the last index is never used. The
+texts at *Last* say so since then. A change moves nearly every reference value a little (nine
+autoscale curves in `test/fitting` by 0.01 to 0.26 %), so it was left for the next round. Places:
+`chisurf/core/fitting/fit.py`, the setter and `initialise_fit_range`; the ranges the FCS reader
+proposes; `chisurf/server/services/fits.py`.
+
 **Found 2026-07-26 while adding typeset labels.** `pytest test/fitting` used to
 **abort the interpreter** part-way through (~47 %), so everything after it never
 ran. `chisurf/macros/core_data.py::add_dataset` popped a `MyMessageBox` on its

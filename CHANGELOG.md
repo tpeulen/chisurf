@@ -165,6 +165,12 @@ Corrected calculations. A result computed before differs by the amount given.
   were ten times too large, from a conversion of nanometres the program no longer uses.
   Every efficiency was practically zero and the chosen pairs arbitrary. Runs with an
   `fps.json` and accessible volumes took another path and did not have the error.
+- **MaxEnt Decay** gives the mean, the width and the peaks with their errors. The *Sample* button is
+  gone: its band did not depend on the number of photons.
+- **Blind IRF of decays with several pulses (PIE) or with a pulse late in the window** failed or gave
+  wrong lifetimes (2.8 and 33 ns for 3.8 ns). The highest pulse is described now and the others are
+  named with their times. The running median no longer erases a response that is a few channels wide.
+  Burst MLE and Burst IRF use the same estimate.
 - **Image correlation (RICS, STICS, TICS, iMSD): the scan times of a photon file** are measured from
   the scanner's markers. They were taken from the header, which many files leave empty or fill with a
   placeholder: 0.03 µs per pixel for a scan with 20 µs, or 11.1 µs and 3.33 ms without a word for a
@@ -390,6 +396,7 @@ Corrected calculations. A result computed before differs by the amount given.
   found no photons, or a part of them, and said nothing; two steps that made the same container at once
   lost the results of one. The container now appears complete, and one that is made again keeps its old
   state until then, also when the program is stopped in between.
+- **`maxent-decay lifetime` and `maxent-decay fret`** work on the command line; both ended with an error.
 - **A `.pto` read while another step stores its results** could look like one without bursts or
   results, also seconds after they were stored; and a container made by another step in the moment
   before was replaced by an empty one.

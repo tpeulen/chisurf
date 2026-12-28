@@ -138,6 +138,15 @@ class IRFViewModel:
         lo, hi = float(np.min(axis)), float(np.max(axis))
         return f"Time: {lo:.2f} to {hi:.2f} ns (\u0394 = {hi - lo:.2f} ns, dt = {self.dt:.4f} ns, {len(axis)} pts)"
 
+    def pulses_ns(self) -> list[float]:
+        """The times of the pulses a blind estimate met; it describes the highest of them."""
+        if self.result is None or self.source != "blind":
+            return []
+        if self.extraction is None:
+            return list(self.result.pulses_ns)
+        halves = self.extraction.info.get("pulses_bins") or [[]]
+        return [pulse * self.dt for pulse in max(halves, key=len)]
+
     def result_rows(self):
         """``(label, text)`` of the results panel, ``N/A`` before an estimate."""
         r = self.result
