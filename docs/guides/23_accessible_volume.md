@@ -83,8 +83,11 @@ $\langle R_{DA}\rangle_E = 52.6$ Å ($R_0 = 52$ Å).
 mean distance. With `same_size=False`, `r` holds the bin edges instead and `p` has one element less.
 
 Attach the dye to a residue at the surface. A buried one (residue 27 of this structure) leaves no room for a
-linker 4.5 Å wide: the cloud is empty and the distance call stops with *both point clouds must be
-non-empty*. Do not make the linker thinner to get a cloud; choose another site.
+linker 4.5 Å wide: the cloud is empty (`len(donor.points)` is 0) and no distance is defined. `dRmp`
+stops with *both point clouds must be non-empty to define R_mp* and `pRDA` with *cannot sample a
+distance: one or both labels have no states*. `dRDA` and `dRDAE` give no usable number for an empty
+cloud, so check the number of points first. Do not make the linker thinner to get a cloud; choose
+another site.
 
 ### The FPS JSON editor (ChiMOL's labelling window)
 
