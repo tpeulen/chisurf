@@ -414,3 +414,23 @@ def test_every_control_has_a_tooltip():
     assert all(s.get("description") for s in _sections()) and all(
         b.get("description") for b in buttons
     )
+
+
+def test_it_opens_without_the_database_of_the_settings(monkeypatch):
+    """A database on a drive that is not there: the dyes are missing, the rest works, and it says so."""
+    from chisurf.core.fluorescence import dyes
+
+    def absent():
+        raise dyes.ReferenceSourceUnavailable("configured MMFDB reference database is absent")
+
+    monkeypatch.setattr(dyes, "_CACHE", None)
+    monkeypatch.setattr(dyes, "_ALIASES", None)
+    monkeypatch.setattr(dyes, "_entries_from_database", absent)
+    model = ConfocalModel()
+    assert model.dye_names() == [] and not model.enabled("apply_dye")
+    assert "MMFDB" in model.error
+    model.tau_us = 100.0
+    model.recompute()
+    assert model.veff_fL == pytest.approx(math.pi**1.5 * (4 * 400.0 * 100.0e-6) ** 1.5 * model.S)
+    model.apply_settings({"dye": DYE, "S": 4.0})
+    assert model.S == 4.0
