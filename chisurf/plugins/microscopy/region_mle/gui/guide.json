@@ -59,7 +59,7 @@
     },
     {
       "title": "Check the fits",
-      "text": "Choose a region in the <b>Regions</b> tab, then open <b>Decay</b>: data and model, with the residuals above. In a good fit the residuals look like noise.<br/><br/>The fit finds the lifetimes of the example, 1.0, 3.6, 2.2 and 0.6 ns, within 3 %. Its residuals are large nevertheless: the simulated molecules do not rotate, so the light of a region is shared unevenly between the two detectors.",
+      "text": "Choose a region in the <b>Regions</b> tab, then open <b>Decay</b>: data and model, with the residuals above. In a good fit the residuals look like noise.<br/><br/>The fit finds the lifetimes of the example, 1.0, 3.6, 2.2 and 0.6 ns, within 3 %, and <b>2I*</b> of each region is near 1.",
       "target": {
         "title": "Decay"
       }

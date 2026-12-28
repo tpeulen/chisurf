@@ -425,8 +425,8 @@ class RegionMleViewModel(SetupDetectorMixin, MleObserverMixin):
         self.settings.regions = str(sample)
         self.settings.region_set = "spots"
         self.settings.min_photons = 100
-        self.settings.fix_r0 = True
-        self.settings.fix_rho = True
+        self.settings.r0, self.settings.fix_r0 = truth["r0"], True
+        self.settings.rho, self.settings.fix_rho = truth["rho"], True
         taus = ", ".join(f"{tau:g}" for *_xy, tau in truth["blobs"])
         self.status_text = (
             f"Demo ready: {len(truth['blobs'])} regions detected, true lifetimes "
