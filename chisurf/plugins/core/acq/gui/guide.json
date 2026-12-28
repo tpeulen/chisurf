@@ -6,7 +6,7 @@
     },
     {
       "title": "Load the example",
-      "text": "Point mode (the default) measures single molecules at one spot. The example: two populations with E 0.2 and 0.8, both at stoichiometry S 0.5, measured with the default PIE setup.",
+      "text": "Point mode (the default) measures single molecules at one spot. The example: two populations with FRET efficiencies of 0.25 and 0.75 at a stoichiometry of 0.5, and some molecules with only one dye, measured with PIE.",
       "target": {
         "name": "load_example",
         "action": "Load example"
@@ -31,7 +31,8 @@
         "attr": "preset"
       },
       "await": {
-        "hint": "Choose the <b>Measurement type</b> ('From the setup' is fine for the example)."
+        "hint": "Choose <b>PIE (pulsed interleaved excitation)</b> as the <b>Measurement type</b>.",
+        "value": "PIE (pulsed interleaved excitation)"
       }
     },
     {
@@ -47,7 +48,7 @@
     },
     {
       "title": "Watch the histogram",
-      "text": "Each finished burst lands in the type's histograms -- for the PIE example two clusters at E 0.2 and 0.8, both at S 0.5; <b>Histogram</b> picks which is shown.",
+      "text": "Each finished burst is added. After half a minute the example shows two groups at a stoichiometry of about 0.5, near a proximity ratio of 0.3 and 0.7, and a group at the top left: molecules without an active acceptor.<br/><br/>These numbers are not corrected yet. <b>Histogram</b> chooses what is shown.",
       "target": {
         "name": "live_view"
       }
@@ -107,7 +108,8 @@
         "attr": "mode"
       },
       "await": {
-        "hint": "Choose <b>Image (scan)</b> as the <b>Mode</b>."
+        "hint": "Choose <b>Image (scan)</b> as the <b>Mode</b>.",
+        "value": "Image (scan)"
       }
     },
     {
@@ -201,6 +203,17 @@
       "text": "Each tile in the order it is visited: orange now, green measured, dark empty, red failed; dots are measured molecules. Tile, molecules, elapsed time and the time left are on the line above; the log is the tooltip of the line under the map. One table of all molecules is stored with the first tile's image.",
       "target": {
         "name": "survey_map"
+      }
+    },
+    {
+      "title": "Stop the survey",
+      "text": "The survey goes on until the whole area is done. <b>Stop</b> ends it at any time and keeps everything measured so far.",
+      "target": {
+        "name": "stop",
+        "action": "Stop"
+      },
+      "await": {
+        "hint": "Press <b>Stop</b>."
       }
     },
     {
