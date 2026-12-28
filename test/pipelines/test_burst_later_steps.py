@@ -109,7 +109,7 @@ def test_the_pda_histograms_count_the_photons_of_the_burst_table(static, workspa
     assert len(got) == 3  # one per time window
     for curve in got:
         s1s2 = np.asarray(curve.pda["s1s2"], float)
-        acceptor, donor = np.indices(s1s2.shape)
+        donor, acceptor = np.indices(s1s2.shape)
         share = (s1s2 * acceptor).sum() / (s1s2 * (acceptor + donor)).sum()
         assert share == pytest.approx(da / (dd + da), abs=0.01)
 

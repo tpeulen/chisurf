@@ -917,26 +917,9 @@ class Pda2cReader(ExperimentReader):
                         minimum_time_window_length=tw_len_cfg,
                     )
 
-                # Align experimental S1S2 orientation with the theoretical model.
-                #
-                # The tttrlib.Pda model S1S2 matrix (from the probability spectrum)
-                # uses rows for channel 1 (G|G) and columns for channel 2 (R|G).
-                # The experimental histogram produced by compute_experimental_histograms
-                # is effectively stored with rows corresponding to channel 2 and
-                # columns to channel 1. For consistent comparison (2D residuals and
-                # 1D projections), we transpose the experimental matrix here so that
-                # both share the same (green,row; red,col) convention.
-                #
-                # The time-binned path builds the matrix itself and already uses
-                # the model orientation, so it must not be transposed again.
-                try:
-                    import numpy as _np
-
-                    s1s2_e = _np.asarray(s1s2_e)
-                    if s1s2_e.ndim == 2 and not time_binned:
-                        s1s2_e = s1s2_e.T
-                except Exception:
-                    pass
+                # Both paths count rows in channel 1 (green) and columns in channel 2 (red), as the
+                # model does: a transposed matrix fits as well, with 1 - E in place of E.
+                s1s2_e = np.asarray(s1s2_e)
 
                 # Attach PDA-specific metadata describing the 2D S1S2 grid and
                 # the 1D flattening used for fitting. We now use a standard
