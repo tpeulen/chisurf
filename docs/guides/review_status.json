@@ -241,7 +241,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "6ee665e9320e5ef0da49d5c5594f60ab86ce2b000ff3d341529417766cd3cb25",
+    "sha256": "283cb8bb59da6abbdcadec466b4979303beb3db64129b0ef6a80f13a0e3a1dad",
     "status": "ai-reviewed"
   },
   "14_multiparameter_es.md": {

@@ -399,8 +399,8 @@ and the simulation uses 430 µm²/s.
 *2. Burst Selection* reports *607 bursts in 1 file(s); 100891 of 436182
 photons selected.* *3. Burst MLE* reports *Fitted 607 bursts (1 lifetime
 series). Written into 1 container(s).* The decay of
-all bursts together gives a lifetime of 2.97 ns ($\chi^2_r$ = 1.09) and a
-rotational correlation time of 1.57 ns; the sample was simulated with 3.0 ns
+all bursts together gives a lifetime of 2.96 ns ($\chi^2_r$ = 0.99) and a
+rotational correlation time of 1.55 ns; the sample was simulated with 3.0 ns
 and 1.5 ns. The lifetimes of the single bursts have a median of 2.97 ns and a
 standard deviation of 0.36 ns; a burst has about 110 photons in the fit
 window.
