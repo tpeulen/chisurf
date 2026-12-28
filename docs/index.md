@@ -2,28 +2,35 @@
 okf_version: "0.2"
 type: Index
 title: ChiSurf documentation
-description: ChiSurf is an interactive global-analysis platform for time-resolved and single-molecule fluorescence data — time-correlated single-photon counting (TCSPC), fluorescence correlation spectroscopy (FCS), and single-molecule FRET (smFRET).
+description: ChiSurf analyses photon-counting fluorescence measurements — decays (TCSPC), correlation curves (FCS), single-molecule bursts (smFRET) and scanned images — by fitting models with physical parameters; this is the entry to its documentation.
 tags: [fitting, global-analysis, photons, tcspc, correlation, fcs, fret, smfret]
 ---
 
 # ChiSurf documentation
 
-**ChiSurf** is an interactive global-analysis platform for time-resolved and
-single-molecule fluorescence data — time-correlated single-photon counting
-(TCSPC), fluorescence correlation spectroscopy (FCS), and single-molecule FRET
-(smFRET). This documentation is organized in four layers:
+**ChiSurf** analyses fluorescence measurements in which single photons are
+counted: fluorescence decays (TCSPC), correlation curves (FCS), single-molecule
+bursts (smFRET), and scanned images. It fits models with physical parameters,
+to one data set or to several at once.
 
-* **Getting started** — install ChiSurf, launch it, and run a first analysis.
-* **Fundamentals** — the photophysics, instrumentation and counting statistics
-  the analyses assume, independent of any one method.
-* **Concepts** — the theory behind each technique (what the models mean and why),
-  self-contained and cited.
-* **Guides** — step-by-step, *how to do it in ChiSurf*, with real screenshots of
-  the actual user interface, cross-linked to the matching concept.
-* **Reference** — file formats, settings, the full plugin catalogue (every plugin
-  and every parameter), and the Python API.
-* **Literature** — every work the documentation cites, each linking through to
-  the publisher's page.
+The documentation is written to be read from the beginning:
+
+1. **Getting started** says what ChiSurf is for, which measurement answers
+   which question, takes you through a first hour with the program, and
+   introduces each method. Start with {ref}`intro-what-chisurf-is`.
+2. **Fundamentals** explains the photophysics, the instrument and the counting
+   statistics that every method assumes, and holds the table of
+   {ref}`symbols and units <symbols-and-units>`.
+3. **Concepts** gives the theory of each analysis: the model from its
+   assumptions to the fitted equation, with references.
+4. **Guides** show the work step by step in the program.
+5. **Fitting interface & worked examples** is the manual of the fit window:
+   data, models, parameters, fitting, uncertainties, saving.
+6. **Reference** lists file formats, settings, every tool with every
+   parameter, and the Python interface.
+7. **Literature** lists every cited work with its DOI.
+
+A word you do not know is in the {ref}`glossary`.
 
 Every page also carries a short machine-readable header naming what kind of
 page it is and what it is about, so the built-in assistant can find the right
@@ -35,7 +42,6 @@ page. See [Asking the documentation](guides/70_ask_the_documentation.md).
 :caption: Getting started
 
 getting_started/index
-getting_started/settings
 ```
 
 ```{toctree}

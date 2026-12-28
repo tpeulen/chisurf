@@ -60,7 +60,7 @@ def shot_corrections(s: ManualShell) -> None:
 
 
 def shot_fit_controller(s: ManualShell) -> None:
-    """Fig.11: the Fit box (dataset, scoring range, Fit / MCTS / Sample)."""
+    """Fig.11: the Fit box (dataset, scoring range, Fit / Search model / Sample…)."""
     from chisurf.emtk.fit_docks import ANALYSIS_KEY
 
     s.ibh_fit()

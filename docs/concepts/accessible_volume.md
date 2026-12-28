@@ -260,7 +260,7 @@ excluded-volume and other data). Combined with the analytic
 connects a measured efficiency to a structure or an ensemble.
 
 In ChiSurf the labeling/scoring configuration lives in an `fps.json` file edited in
-ChiMOL's labelling window (*ChiMOL ▸ Tools ▸ Labelling*); the AV grid
+ChiMOL's labelling window (*ChiMOL → Tools → Labelling*); the AV grid
 engine is the external Bayesian-fluorescence framework (`IMP.bff`, dye code `IMP.bff.cgdye`), and the FRET plugin
 hands the network to an AV-restraint scoring function for docking and refinement.
 
@@ -274,7 +274,7 @@ hands the network to an AV-restraint scoring function for docking and refinement
   {src}`chisurf/core/structure/av/__init__.py#DynamicAV`; FRET plugin
   {src}`chisurf/plugins/modelling/fret/core/av.py` and
   {src}`chisurf/plugins/modelling/fret/core/distance.py`; editor
-  `chimol.plugins.labelling` (ChiMOL **Tools ▸ Labelling**; headless `chimol-fps`).
+  `chimol.plugins.labelling` (ChiMOL **Tools → Labelling**; headless `chimol-fps`).
 - Key literature: {cite}`sindbert2011` establishes the accessible-volume model in the
   form used here and measures what the linker does to a distance (dye volumes were first
   used for FRET positioning by

@@ -17,24 +17,24 @@ The filter on the example. The plots show the time between photons and the count
 selected photons; the line below the settings counts the photons kept.
 ```
 
-**Channel selection.** *Channels* keeps the listed detector channels (empty: all). *µt range* keeps
+**Channel selection.** *Channels* keeps the listed detector channels (empty: all). *Micro-time range* keeps
 micro-time ranges, for example `0-2048;3000-4095`. This is how one excitation window of a pulsed interleaved
 measurement is cut out.
 
-**Macro time interval.** Keeps photons whose time since the previous photon (*dMT*) lies between *min dMT* and
-*max dMT*. Each limit works only while its box (**use min**, **use max**) is ticked. At the start only the upper limit is on,
+**Macro time interval.** Keeps photons whose time since the previous photon (*dMT*) lies between *Min dMT (ms)* and
+*Max dMT (ms)*. Each limit works only while its box (**Use min**, **Use max**) is ticked. At the start only the upper limit is on,
 at 1.5 ms.
 
-**Filter.** Works while **enable** is ticked.
+**Filter.** Works while **Apply the filter** is ticked.
 
 | Mode | What it keeps |
 | --- | --- |
-| *burst* (default) | Regions of **high** count rate: at least *Min photons* photons, with *Photon window* consecutive photons within *max dMT*. Use it for single molecules. |
-| *count_rate* | Regions of **low** count rate: at most *Min photons* photons within *max dMT*. Use it to remove aggregates from an FCS measurement. |
+| *burst* (default) | Regions of **high** count rate: at least *Min photons* photons, with *Photon window* consecutive photons within *Max dMT*. Use it for single molecules. |
+| *count_rate* | Regions of **low** count rate: at most *Min photons* photons within *Max dMT*. Use it to remove aggregates from an FCS measurement. |
 | *bocpd*, *kalman*, *cusum* | Regions found by a change-point search in the count rate. |
 
-**invert** keeps the photons the filter rejects instead. Channel, micro time and *dMT* still select: to get all
-photons between the bursts, untick **use max**, which otherwise drops those that arrive alone.
+**Keep the rejected photons** keeps the photons the filter rejects instead. Channel, micro time and *dMT* still select: to get all
+photons between the bursts, untick **Use max**, which otherwise drops those that arrive alone.
 
 ```{warning}
 The default mode is made for diluted molecules. In a normal FCS measurement with many molecules in the

@@ -125,8 +125,8 @@ on the order anything is visited in.
 It is what stops a particle that blinked out being linked to an unrelated one across the
 field. Set it from the physics and never from what makes the tracks look longest: the
 rms step of a Brownian particle between frames is $\sqrt{4 D \Delta t}$. A limit of one
-rms step cuts 37 % of the true steps and biases $D$ low; 2–3 times that keeps 98–99.99
-%.
+rms step cuts 37 % of the true steps and biases $D$ low; 2–3 times that keeps
+98–99.99 %.
 
 ### Crowding, not the algorithm, is the limit
 

@@ -18,8 +18,8 @@ Start ChiSurf. The first start can take a few seconds while the analysis
 plugins are discovered.
 
 The window has two halves. Left, the docks: **Read data** (experiment and file
-type, **+ Data**), **Datasets**, **Analysis**, **Plot settings** and **Logging**,
-with the Python **Console** below. Right, the working area: every analysis opens
+type, **Add data…**), **Datasets**, **Analysis** and **Plot settings**; below,
+the **Log** and the Python **Console**. Right, the working area: every analysis opens
 in its own fit window.
 
 ```{image} figures/fcs_main_window.png
@@ -28,7 +28,7 @@ in its own fit window.
 
 In **Read data**, set **Experiment** to **FCS** and **File type** to the format of
 your correlation files -- here **Seidel Kristine** (`.cor`). Load the files with
-**+ Data** or **File → Add dataset** (⌘N), or drop them on the dock. The pictures
+**Add data…** (also **File → Add data…**, Ctrl+N), or drop them on the window. The pictures
 in this chapter use three repeated measurements of free Alexa 488
 (`A488_ACF_1.cor` … `A488_ACF_3.cor`: the detector-1 autocorrelation of the three
 Zeiss Confocor3 A488 measurements bundled in `test/data/fcs/confocor3`).
@@ -38,7 +38,7 @@ Zeiss Confocor3 A488 measurements bundled in `test/data/fcs/confocor3`).
 ```
 
 The curves are listed in the **Datasets** dock. Select a curve, choose
-**Parse-Model** under **Model** and press **+ Analysis**; repeat for each curve:
+**Parse-Model** under **Model** and press **Add fit**; repeat for each curve:
 
 ```{image} figures/fcs_add_analysis.png
 :align: center
@@ -106,15 +106,15 @@ it does and does not say -- and what to do instead -- is
 {ref}`concept-parameter-uncertainty`.
 
 For a more reliable estimate, ChiSurf can (i) scan the χ² surface (the
-**Parameter scan** tab) or (ii) **Sample** the posterior, which also shows the
+**Parameter scan** tab) or (ii) sample the posterior with **Sample…**, which also shows the
 mutual dependencies between the parameters. That uncertainty analysis is beyond
 the scope of this calibration and is shown in {doc}`/guides/39_parameter_uncertainty`.
 
 Here, we take advantage of multiple measurements of the same sample and take these
 as additional restraints.
 
-First set the fit range: start at the second point (**First** 1) to leave out
-the afterpulsing, and end at ~100 ms (**Last**), where the curve has reached its
+First set the fit range: start at the second point (**First point** 1) to leave out
+the afterpulsing, and end at ~100 ms (**Last point**), where the curve has reached its
 baseline and only noise follows. Type the indices in the **Fit** section, or drag
 the edges of the shaded range in the plot:
 
@@ -178,7 +178,7 @@ after that fit:
 ```
 
 Then set up a global fit: in the **Datasets** dock select **Global Dataset**,
-choose **Global fit** under **Model** and press **+ Analysis**:
+choose **Global fit** under **Model** and press **Add fit**:
 
 ```{image} figures/fcs_add_global_fit.png
 :align: center
@@ -202,7 +202,7 @@ curve, at a global χ²ᵣ of 1.0:
 If you fit many and / or complicated models, a fit can take a while; a progress
 dialog shows how far it is.
 
-Finally, save the fits with **File → Current Fit** (Ctrl+Alt+S) or **All Fits** (section *Fits*):
+Finally, save the fits with **File → Save Current Fit…** (Ctrl+Alt+S) or **Save All Fits…** (section *Fits*):
 
 ```{image} figures/fcs_file_menu.png
 :align: center

@@ -39,7 +39,7 @@ FILES = ("Decay_577D.txt", "Decay_577D+577A+GTPgS.txt", "Prompt.txt", "whiteligh
 # -- the main window (emtk shell) -----------------------------------------------
 
 def _datasets_dock(s, name: str, height: int = 460) -> None:
-    """Float the Datasets dock into a box (both lists, Model, + Analysis) and write just that box."""
+    """Float the Datasets dock into a box (both lists, Model, Add fit) and write just that box."""
     from chisurf.emtk.fit_docks import DATASETS_KEY
 
     s.crop_dock(DATASETS_KEY, name, (10, 125, 480, height))

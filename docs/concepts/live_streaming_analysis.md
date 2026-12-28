@@ -3,8 +3,10 @@ type: Concept
 title: 'Streaming analysis: computing on photons that have not arrived yet'
 description: Why a live display must be incremental rather than a batch analysis re-run, what a streaming consumer keeps instead of the photons, and where the streaming and batch answers are identical.
 tags: [concepts, live, streaming, analysis]
+anchor: concept-live-streaming-analysis
 ---
 
+(concept-live-streaming-analysis)=
 # Streaming analysis: computing on photons that have not arrived yet
 
 An analysis of a finished measurement can read every photon as often as it
@@ -99,7 +101,7 @@ second one on, with nothing raising.
 
 ## The acquisition plugin
 
-**Tools › Views › Acquisition** (`chisurf/plugins/core/acq/`) applies this to a running
+**Tools → Views → Acquisition** (`chisurf/plugins/core/acq/`) applies this to a running
 measurement. One Qt-free `AcquisitionPipeline` decodes the device words with the photon
 library's record decoder (a carried decode state keeps macro times absolute across
 chunks) and feeds streaming consumers for the decay, correlation, count rate, MCS and

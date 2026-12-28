@@ -14,6 +14,21 @@ excess per-burst variance reveals sub-burst dynamics are explained in the concep
 page {ref}`concept-bva`.
 :::
 
+:::{admonition} At a glance
+:class: tip
+**Aim.** Decide whether the FRET efficiency of a molecule changes while it crosses the focus.
+
+**Data.** A burst run of a two-colour single-molecule measurement (a `.pto` container, or a burst
+folder with its `.bur` tables). Without one: the bundled measurement
+`chisurf/plugins/burst/burst_selection/tests/data/bh_spc132_sm_dna/m000.spc`.
+
+**Time.** About 10 minutes.
+
+**Result.** A plot of the slice standard deviation against the proximity ratio, and per burst the
+class static, dynamic or untested. The numbers for the bundled file are in
+[Check your result](#check-your-result).
+:::
+
 ## What it does
 
 **BVA** {cite}`torella2011` is a model-free test for sub-burst
@@ -73,10 +88,11 @@ donor-only bursts are near 0. The blue box is a movable region to read off the a
 | **Bins X** / **Bins Y** | 51 / 51 | Columns and rows of the histogram and of the mean profile. |
 | **Show static line** / **Auto update** | on / on | Draw the shot-noise line; recompute on every change. |
 
-About half of all static bursts lie above the line, because it is their *mean* scatter. Judge single bursts by the
+Many static bursts lie above the line too, because it is their *mean* scatter: 12 to 25 % of the bursts with three
+slices and about 40 % of those with thirty (see {doc}`../concepts/burst_variance`). Judge single bursts by the
 red dots, and a population by its profile.
 
-With *Advanced* on (the switch in Burst Analysis) there is a third tab, **Channel Definitions**: pick the setup's detector of the
+With *Advanced* on (the switch in Burst Analysis) there is a third tab, **Detector setup**: pick the setup's detector of the
 donor and of the acceptor, or type the routing channels, micro-time ranges and file type by hand.
 
 The static line belongs to the run that is shown: after you change a field it moves only with the next run. For slices
@@ -125,6 +141,24 @@ searched with `min_photons=20` (480 bursts), close to the 5 % a 95 % bound gives
 molecules; 31 % of the same bursts lie above the *mean* shot-noise line. `.plot()` returns a figure
 panel that needs no GUI: `bursts.bva(...).plot().figure.save("bva.png")` writes
 the PNG, and a notebook shows it inline.
+
+## Check your result
+
+Run the script of the section *Headless* on the bundled file
+`chisurf/plugins/burst/burst_selection/tests/data/bh_spc132_sm_dna/m000.spc` (static double-stranded
+DNA). It gives:
+
+| Quantity | Value |
+|---|---|
+| bursts | 223, all with at least two slices of 5 photons |
+| mean proximity ratio | 0.277 |
+| mean slice standard deviation | 0.147 |
+| dynamic bursts at the 95 % bound | 16 (7 %) |
+| bursts above the mean shot-noise line | 35 % |
+| shot-noise line at $p$ = 0.5, $n$ = 5 | 0.2236 |
+
+The sample is static: the share of dynamic bursts is close to the 5 % that the 95 % bound gives by
+construction. A sample with exchange during the burst shows a clearly larger share.
 
 ## Result
 

@@ -7,7 +7,7 @@ tags: [guides, bursts, metadata, editor]
 
 # Editing a metadata record
 
-**File › Data › Metadata Editor** ({src}`chisurf/plugins/core/metadata_editor/gui/app.py`). Theory:
+**File → Data → Metadata Editor** ({src}`chisurf/plugins/core/metadata_editor/gui/app.py`). Theory:
 {doc}`../concepts/metadata_editor`.
 
 The same editor sits inside every tool that has metadata; standalone it edits
@@ -26,7 +26,7 @@ The *flrCIF* schema over an opened `metadata.json`: the typed fields filled,
 
 1. **Schema.** *free-form* (no typed fields), *flrCIF* (the analysis metadata
    of a burst export) or *Zenodo* (a deposit). Switching keeps what has been
-   typed. **Guide** walks these steps on the real controls; **?** opens the
+   typed. **Guide** walks these steps on the real controls; **Help** opens the
    help.
 2. **Open…** a `.json` file. It must hold one JSON object; anything else is
    reported in red under *File:*. Its keys fill the schema's fields; every

@@ -23,20 +23,21 @@ For what the curve means and how its error bars are estimated, see
 five-step workflow this guide walks through:
 
 * **Correlator** —
-  *Channel Definitions → Files & Steps → Photon / Burst Filter → Correlator →
-  FCS Merger*. It opens on *Files & Steps* (**Load example** there adds a simulated
-  measurement whose curve falls near 0.5 ms). Its photon file and JSON
+  *Detector setup → Files & Steps → Photon / Burst Filter → Correlator →
+  FCS Merger*. It opens on *Files & Steps*. **Load example** at the top left of the
+  window adds a simulated measurement whose curve falls near 0.5 ms. Its photon file and JSON
   parameters live in `demos/fcs_correlator` under the ChiSurf settings folder;
   `make_demo()` from `chisurf.plugins.fcs.fcs_correlator.demo` returns the
   primary SPC path (`overwrite=True` regenerates it). The tour first reveals
-  this Files page and waits for your **Load example** click. **Next** runs the open step where
+  the Files page and waits for your **Load example** click. **Next** runs the open step where
   it has a run (the Correlator correlates) and then moves on, **Back** goes back,
-  and **>>** runs the remaining steps in order (press it again to stop). A step
+  and **Run remaining** runs the open step and those after it in order (press it
+  again, now **Stop**, to stop); the status line then says which steps ran and why one could not. A step
   switched off in *Files & Steps* is grey and skipped. **Help** and **Guide** at
   the top of the rail open a short help (linking back here) and a guided tour.
 
 The other FCS tools are buttons of their own in the same ribbon group, each in its
-own dock with its own **?** help and **Guide**: *2D-FLCS* and *FCS Filter
+own dock with its own **Help** and **Guide**: *2D-FLCS* and *FCS Filter
 Calculator* ({doc}`17_filtered_fcs`), *Lifetime-FCS Simulator*, *Burst-wise FCS*
 ({doc}`16_fret_fcs`) and the *Diffusion/Volume Calculator* (the
 $\tau_D \leftrightarrow D$, volume and concentration calculator,
@@ -59,7 +60,7 @@ launch needs a display; offscreen drawing (`emtk.testing.Driver`) is for capture
 not a substitute for the desktop renderer. The Python calculations
 below run without a window.
 
-## 1. Channel Definitions
+## 1. Detector setup
 
 A *detector setup* names groups of routing channels (and micro-time ranges) as
 logical detectors — *Green* = channels 0 and 8, *Red* = 1 and 9. This step pairs
@@ -89,7 +90,7 @@ selected pair is edited under the table.
   **Export JSON** move them between machines.
 
 The selected detector setup is handed to the Correlator's **A**/**B** selectors.
-Check the actual **Ch A**/**Ch B** routing channels and micro-time gates before
+Check the actual **Channels A**/**Channels B** routing channels and micro-time gates before
 running, especially when changing detector or PIE selections.
 
 ## 2. Files & Steps
@@ -149,7 +150,7 @@ A photon is kept when its macro time lies inside one of its file's regions
 (start inclusive, stop exclusive, seconds from macro time 0). A file without
 regions is used whole, so drawing nothing changes nothing. The regions cut the
 stream *before* the photon filter of step 3 and after it alike: neither
-**invert** nor gap filling there reaches outside them. Use them to drop what the
+**Keep the rejected photons** nor gap filling there reaches outside them. Use them to drop what the
 burst filter cannot judge: an aggregate crossing, a bubble, the first seconds
 of photobleaching, a stretch where the focus drifted.
 
@@ -169,16 +170,16 @@ selected and removed photon intervals; the lower plot shows the count-rate
 traces. No photon-index truncation was used for this render.
 ```
 
-* **Channels / µt range** — routing channels and micro-time windows to keep;
+* **Channels / Micro-time range** — routing channels and micro-time windows to keep;
   empty channels means all.
-* **min / max dMT** with **use min / use max** — thresholds on the time between
-  consecutive photons. *max dMT* is also the time window of the burst and
+* **Min dMT (ms) / Max dMT (ms)** with **Use min / Use max** — thresholds on the time between
+  consecutive photons. *Max dMT* is also the time window of the burst and
   count-rate modes.
 * **Mode**
   * *burst* — keep runs of at least **Min photons** whose local rate, over a
-    **Photon window** of photons, beats *max dMT*: FCS inside bursts.
+    **Photon window** of photons, beats *Max dMT*: FCS inside bursts.
   * *count_rate* — reject windows with more than **Min photons** photons in
-    *max dMT*: removes aggregates and bright spikes, the usual reason to filter a
+    *Max dMT*: removes aggregates and bright spikes, the usual reason to filter a
     solution measurement.
   * *bocpd*, *kalman*, *cusum* — change-point burst detection on a binned trace;
     their parameters appear when selected. CUSUM defaults: background 1000 photons/s
@@ -186,11 +187,12 @@ traces. No photon-index truncation was used for this render.
     from the data), alpha = beta = 0.05 (false-alarm and missed-detection
     probabilities). **Fill gaps** bridges short
     rejections.
-* **enable** switches the burst/count-rate part off while keeping the channel,
-  µt and dMT selections. **invert** keeps the photons this filter rejects;
-  the channel, µt and dMT selections still apply.
-* **Plot settings** — the count-rate trace bin (*MCS bin*) and the photon range
-  of the inter-photon-time plot.
+* **Apply the filter**, when unticked, switches the burst/count-rate part off while keeping the channel,
+  micro-time and dMT selections. **Keep the rejected photons** keeps the photons this filter rejects;
+  the channel, micro-time and dMT selections still apply.
+* **Plot settings** — *Bin of the count-rate trace (ms)*, and the photons the inter-photon-time plot
+  shows (*Plot from photon*, *Plot up to photon (0 = all)*, counted from 0). The two numbers limit
+  only the plot; the filter always uses every photon.
 
 With the filter on, step 4 correlates only the kept photons of every file.
 
@@ -200,28 +202,28 @@ With the filter on, step 4 correlates only the kept photons of every file.
 :name: fig-fcs-toolbox-correlator
 :width: 100%
 
-The BH SPC-132 test file correlated green × red (**Ch A** `0, 8`, **Ch B** `1, 9`),
+The BH SPC-132 test file correlated green × red (**Channels A** `0, 8`, **Channels B** `1, 9`),
 4 bins, 26 cascades, 10 splits, Laurence normalization: one curve per chunk.
 The lag axis is in ms; these are measured photons, not the **Load example** simulation.
 ```
 
-* **Ch A / Ch B** — routing channels of the two streams, comma- or
+* **Channels A / Channels B** — routing channels of the two streams, comma- or
   space-separated. Equal channels give an autocorrelation. Empty fields mean all
   channels.
-* **µt A / µt B** — micro-time windows per stream, `start-end;start-end`, in
+* **Micro times A / Micro times B** — micro-time windows per stream, `start-end;start-end`, in
   micro-time bins. This is how PIE/ALEX windows are selected, and how a
   cross-correlation between two halves of one detector's decay is set up.
-* **Bins** — lag channels per cascade; **Cascades** — number of multi-tau
+* **Bins per cascade** — lag channels per cascade; **Cascades** — number of multi-tau
   cascades (each doubles the lag spacing). The longest lag is about
-  $\text{Bins}\times 2^{\text{Cascades}}$ macro-time ticks; set it past the
+  $\text{Bins per cascade}\times 2^{\text{Cascades}}$ macro-time ticks; set it past the
   slowest process but not past a chunk.
 * **Splits** — cut the stream into this many equal-photon chunks and correlate
   each. This is what gives the merger repeats to average and to reject; one split
   means one curve and no error bars.
-* **Fine** / **µt bin** — correlate on the micro-time grid for ns-FCS
-  (antibunching, rotation; {ref}`concept-fcs-correlation`); **µt bin** coarsens the
+* **Use the micro times** / **Micro-time binning** — correlate on the micro-time grid for ns-FCS
+  (antibunching, rotation; {ref}`concept-fcs-correlation`); **Micro-time binning** coarsens the
   micro-time axis first.
-* **Load filters… / Unload / Filter Calc…** — switch to lifetime-filtered
+* **Load filters… / Unload filters / Filter Calc…** — switch to lifetime-filtered
   correlation: load a Filter-Calculator `.json` (or a `.npy`/`.npz`
   `(n_species, n_bins)` matrix) and **A**/**B** pick *species* instead of
   channels. Equal species give that species' autocorrelation, different ones
@@ -261,7 +263,9 @@ and the workflow's Correlator view label lag time in ms.
   count rate is duration-weighted (see {ref}`concept-fcs-error-bars`). The first
   lag point is dropped. With a single curve there is no spread and no
   uncertainty column is written; the fit then falls back to the photon-noise
-  model.
+  model. A fit of a curve merged from at least five pieces takes the errors of
+  its parameters from the scatter of the pieces
+  ({ref}`concept-fcs-parameter-errors`); merge five or more.
 * **Save** writes `<folder>.cor` next to the chunk folder (**Save as…** elsewhere) — for a
   correlated stream, `cr5.cor` beside the data file.
 * **Add to ChiSurf** saves (if needed) and loads that file as an FCS dataset,
@@ -280,6 +284,7 @@ curve again from the raw photon streams.
 | `correlator` | bins, cascades, splits, method, channels, micro-time ranges, lifetime filters (path and checksum) |
 | `combine` | `stacked` (one stream) or `per_file` (each file correlated on its own) |
 | `merge` | which correlated pieces (`chunks`) the mean averaged |
+| `repeats` | the averaged curves themselves, one row each; a fit takes the errors of its parameters from their scatter |
 | `output` | the `.cor` file name and its SHA-256 |
 
 The settings are those at **Correlate**: changing a field afterwards does not

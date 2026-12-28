@@ -18,14 +18,14 @@ The **Fit** section.
 | Control | What it does |
 | --- | --- |
 | **Fit** | Optimises the free parameters ({doc}`parameter_optimization`). |
-| **MCTS** | Searches the model structures the model declares, for example the number of lifetimes, and keeps the best one. |
-| **Sample** | Samples the distribution of the free parameters ({doc}`parameter_sampling`). |
-| **⚙** | Settings of the optimiser and the sampler. |
-| **auto** | Chooses the fit range from the data: from the rising edge to where the signal reaches the background. |
-| **…** | Attaches another dataset to this fit. |
+| **Search model** | Finds the structure the data supports, for example the number of lifetimes: every structure the model declares is fitted and scored by a Monte Carlo tree search, and the best one is applied. Shown only for models that declare structures. |
+| **Sample…** | Samples the distribution of the free parameters ({doc}`parameter_sampling`). |
+| **Settings…** | Settings of the optimiser and the sampler. |
+| **Auto range** | Chooses the fit range from the data: from the rising edge to where the signal reaches the background. |
+| **Change data…** | Attaches another dataset to this fit. |
 | **Remove fit** | Closes the fit. |
-| **Local first** | Optimises every dataset of a group on its own before the global fit. |
-| **Search fit settings** | MCTS also tries optimiser settings and keeps the best. |
+| **Fit each dataset first** | Optimises every dataset of a group on its own before the global fit. Shown for a fit of several datasets. |
+| **Search fit settings too** | **Search model** also tries optimiser settings and keeps the best. |
 | **Dataset** | The member of a group that is shown. |
 | **Result** | Which stored result is shown. |
-| **First**, **Last** | The first and last channel used for the score ({doc}`model_scoring_range`). |
+| **First point**, **Last point** | The first and last data point used for the score ({doc}`model_scoring_range`). |

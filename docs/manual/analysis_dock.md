@@ -27,7 +27,7 @@ A dataset dragged from the **Datasets** list onto a fit window is attached to th
 
 Depending on the model there are also:
 
-- **Curve pickers** (IRF, Background, Lin. table, a described model's measurements): **…** lists the session's datasets and the pick is copied into the model; **✕** unloads it. The IRF shows its FWHM.
+- **Curve pickers** (IRF, Background, Lin. table, a described model's measurements): **Choose…** lists the session's datasets and the pick is copied into the model; **✕** unloads it. The IRF shows its FWHM.
 - **Component tables** pair a component's parameters on one row (`x_L | τ_L`).
 - **Right-click** a parameter (or a rate cell) for the link menu: *Link … to* → a fit → its parameter, and *Unlink*. A rate cell's menu also toggles *Fixed*.
 - **κ² controls**: *dynamic κ²* / *static κ²*, *show κ²* (the κ² and R_app/R_DA distributions; *Fast* picks the loop-based convolution there), *compute κ²* (the κ² distribution calculator; *OK* uses its mean and distribution) and *calc R0* (the Förster radius calculator; *Apply* writes R₀).

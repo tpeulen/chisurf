@@ -3,8 +3,10 @@ type: Concept
 title: Games and generated round data
 description: How the native games use generated round state and fluorescence-themed displays without analysing experimental data.
 tags: [concepts, games]
+anchor: concept-games
 ---
 
+(concept-games)=
 # Games and generated round data
 
 The five native games are recreational tools with fluorescence-themed displays.
@@ -65,7 +67,7 @@ for the per-game actions.
 
 ## Where it lives
 
-Each game is a button of **Tools › Games** (`chisurf/plugins/misc/games/<game>/`; Number Quest, Minesweeper, Tetris,
+Each game is a button of **Tools → Games** (`chisurf/plugins/misc/games/<game>/`; Number Quest, Minesweeper, Tetris,
 Pong, Breakout) and opens as a tab beside the Workspace; the package `chisurf/plugins/misc/games/` only holds what they share
 (header row, audio, shortcut filter). A game keeps its state while another window is in front and mutes its sound
 whenever its window is not in front; the keys and the Help, Restart and Guide controls are in the

@@ -21,7 +21,9 @@ macro-times, routing channels and micro-times.
 ## Reader setup: PCH (TTTR)
 
 In the **Read data** dock choose **Experiment** `PCH` and **File type**
-`PCH (TTTR)`, drop the file on **File** (or **Browse…**) and press **+ Data**.
+`PCH (TTTR)`, then read the photon file with **Read**. A photon file that is already listed in
+**Datasets** is read from there: right-click its row and choose **Read as… → PCH · PCH (TTTR)**. A
+window opens with the settings of the reader.
 
 The reader (`chisurf.core.experiments.pch.PCHReader`):
 

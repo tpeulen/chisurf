@@ -23,7 +23,7 @@ multi-document editor, not a fitting tool; it measures nothing.
 - Caret navigation history (Back/Forward) that records jumps, not every keystroke.
 - A chat panel for the assistant ([AI assistant](../guides/40_ai_assistant.md)).
 
-Shortcuts call what the matching button or menu item calls; Ctrl is Command on a Mac. The table is in the tool's **?**
+Shortcuts call what the matching button or menu item calls; Ctrl is Command on a Mac. The table is in the tool's **Help**
 help.
 
 ## Where it fits

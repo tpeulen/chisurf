@@ -13,7 +13,9 @@ What an S1S2 histogram is, why it is shot-noise broadened and how a PDA model pr
 {ref}`concept-pda2c`. Fitting the histograms: {doc}`11_pda2c`.
 :::
 
-**Spectroscopy → Single-Molecule → PDA histograms** builds the data two-colour PDA fits. For
+**Spectroscopy → Single-Molecule → PDA histograms** (`chisurf/plugins/burst/pda_histogram/`)
+builds the data two-colour PDA fits. It also opens from the **Datasets** dock: right-click a photon
+stream, a burst run or a Burst IDs row, then *Open in… → PDA histograms*. For
 every observation — a burst, or a burst cut into windows of fixed length — it counts the green
 and red photons; the 2-D histogram of those counts (S1S2) is one dataset of the **PDA**
 experiment. You choose every setting before anything is computed; the fit happens afterwards in
@@ -78,7 +80,8 @@ the stored object's identity, then one row per burst. The *Filter* box narrows t
 example to `Lineage` or `Burst 1`.
 ```
 
-**Double-click** the row, or right-click → *Open in… → Table Viewer*, to open the full record
+**Double-click** the row, or right-click → *Open in… → Table Viewer*
+(`chisurf/plugins/core/table_viewer/`, also **File → Data → Table Viewer**), to open the full record
 as a read-only *Field / Value* table. Its rows are produced as they are shown, so a selection
 of a million bursts opens in under a second, and typing in the filter box narrows it within a
 few hundredths of a second after the first keystroke:
@@ -118,12 +121,15 @@ histograms** sits right under it, above the settings.
 - **Detector** — *Setup* takes the donor (G|G) and acceptor (R|G) detectors of a saved detector
   setup. *Channels* are each colour's routing channels, *Micro time* its photon-selection window:
   under PIE or µs-ALEX the donor-excitation gate, which keeps acceptor-excitation photons out of
-  the FRET signal.
+  the FRET signal. Opened on a burst run or on Burst IDs, the tool fills these rows with the
+  channels and gates of the setup that the burst search recorded. When the saved setup of that
+  name was changed after the search, the recorded one is listed under its name with *(burst run)* added. You can
+  still change the rows.
 - **Segmentation** — *Burst search*: observations of variable duration, the time window is a
   lower bound. *Fixed time bins*: abutting windows of exactly the time window, which a dynamic PDA
   model needs (see {doc}`11_pda2c`, *Measuring an exchange rate*).
-- **Acquisition** — *nPh min*/*nPh max* bound the photons per observation. *TW [ms]* and **+** add
-  a time window `nPh min @ TW`; each one becomes a dataset of its own.
+- **Acquisition** — *Min. photons*/*Max. photons* bound the photons per observation. *Time window (ms)* and **+** add
+  a time window (an entry such as `20 ph @ 1 ms`); each one becomes a dataset of its own.
 - **Bursts** — the Burst IDs or burst run (or the whole streams) the histograms are built from.
 - **Advanced** — shows the reader's file list as well: tick entries, or drop TTTR files, `.bur`
   tables or analysis folders onto it. Not needed when the tool was opened on data.
@@ -136,7 +142,7 @@ Press **Compute S1S2 histograms**. The line under it says how many datasets were
 ## 3. Fit
 
 Select the new datasets in the Datasets workspace (named after the measurement, the time window
-and the Burst IDs), choose a PDA model with **+ Analysis** and fit — see {doc}`11_pda2c` for the
+and the Burst IDs), choose a PDA model, press **Add fit** and fit — see {doc}`11_pda2c` for the
 models, the accurate-FRET corrections and global fits over several time windows.
 
 ## Headless and Python

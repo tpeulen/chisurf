@@ -131,7 +131,7 @@ def _fit(app, name: str) -> dict:
 
 
 def _add_fit(driver, wait, dataset: str, model: str) -> str:
-    """Select *dataset*, choose *model* and press **+ Analysis**; returns the new fit's uid."""
+    """Select *dataset*, choose *model* and press **Add fit**; returns the new fit's uid."""
     from chisurf.emtk.fit_docks import DATASETS_KEY
 
     app = driver.app

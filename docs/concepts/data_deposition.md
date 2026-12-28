@@ -3,8 +3,10 @@ type: Concept
 title: Depositing data — a reviewed path to Zenodo
 description: How a record goes from a folder to a published Zenodo entry, and why every step that leaves the machine needs a person's approval bound to the content it approves.
 tags: [concepts, data, deposition]
+anchor: concept-data-deposition
 ---
 
+(concept-data-deposition)=
 # Depositing data — a reviewed path to Zenodo
 
 A **record** is a folder that becomes one repository entry, uploaded as one

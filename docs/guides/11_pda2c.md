@@ -92,8 +92,8 @@ below them five panels — **Colours** (2 or 3) and:
   µs-ALEX that keeps the acceptor-excitation photons out of the FRET signal. The
   setup's file type becomes the *Routine*. Without a saved setup, type the channels.
 - **Segmentation**: burst search or fixed time bins (below).
-- **Acquisition**: *nPh min*/*nPh max*, and the time-window list. *TW [ms]* and
-  **+** add an entry `nPh min @ TW`; every entry is read as a dataset of its own.
+- **Acquisition**: *Min. photons*/*Max. photons*, and the time-window list. *Time window (ms)* and
+  **+** add an entry (for example `20 ph @ 1 ms`); every entry is read as a dataset of its own.
   Double-click or press Delete to remove one.
 - **Files**: drop TTTR files, `.bur` burst tables or burst-analysis folders onto
   the list; only ticked entries are read by **Compute S1S2 histograms**. With

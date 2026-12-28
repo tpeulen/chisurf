@@ -1,0 +1,678 @@
+---
+type: Playbook
+title: Documentation review for the release (the whole, not the pages)
+description: How docs/ reads from the first page to the last; the page names and anchors the program's help links to; what was found, changed and left open.
+tags: [documentation, review, release, help]
+timestamp: '2026-12-28T00:00:00Z'
+---
+
+# Where to pick this up
+
+The single pages of `docs/` were checked against the program and the literature in December
+([documentation browser](../subsystems/documentation-browser.md)). This page is about the whole:
+the reading order, the introductions, the theory with one set of symbols, the guides with an aim
+and a result, and the names the program's help links to.
+
+Order of work: (1) names and anchors, below, fixed first because the in-program help (`help.md`,
+`guide.json`) links to them; (2) reading notes; (3) introductions; (4) theory; (5) guides and
+manual; (6) the built site and the help viewer. The state of each is in "State" at the end.
+
+# Stable page names and anchors
+
+Rules for everybody who links into the documentation:
+
+1. **A page keeps its file name.** No existing page is renamed or moved in this round. The
+   program links by path (`docs/concepts/tcspc_lifetime.md`), so a rename breaks a `?` page.
+2. **A section is addressed by its label**, `(label)=` above the heading, written
+   `docs/<page>.md#<label>`. The reader also finds a heading by its slug, but a slug changes
+   with the wording; a label does not. Labels are lower case with hyphens.
+3. **Every theory page has its `concept-…` label** on the title and ends with a section
+   **Model summary** labelled `<concept-label>-summary` (assumptions, fitted equation, parameter
+   names as shown, objective, uncertainty, corrections and their order, limits, module,
+   references). Link there for "what does this tool fit".
+4. **Every guide** opens with the box **At a glance** (aim, what you need, time) and ends with
+   the section **Check your result**, slug `check-your-result`.
+5. **New pages go into `docs/getting_started/`**, not into a new folder: a new folder needs the
+   help tree's wording, the registers, the review registry, the front-matter types and the
+   packaging list changed with it.
+
+## New pages of this round
+
+| Page | Label | Fixed section labels |
+|---|---|---|
+| `getting_started/what_chisurf_is.md` | `intro-what-chisurf-is` | `intro-what-it-is-not` |
+| `getting_started/choosing_a_path.md` | `intro-choosing-a-path` | `intro-which-measurement`, `intro-data-to-path` |
+| `getting_started/first_hour.md` | `intro-first-hour` | `first-hour-install`, `first-hour-example`, `first-hour-first-fit`, `first-hour-first-bursts`, `first-hour-saving` |
+| `getting_started/intro_decays.md` | `intro-decays` | per area: `<label>-question`, `-principle`, `-measure`, `-path`, `-mistakes` |
+| `getting_started/intro_fcs.md` | `intro-fcs` | as above |
+| `getting_started/intro_bursts.md` | `intro-bursts` | as above |
+| `getting_started/intro_pda.md` | `intro-pda` | as above |
+| `getting_started/intro_imaging.md` | `intro-imaging` | as above |
+| `getting_started/intro_structure.md` | `intro-structure` | as above |
+| `getting_started/intro_simulation.md` | `intro-simulation` | as above |
+| `getting_started/glossary.md` | `glossary` | one `term-<word>` per entry |
+| `fundamentals/conventions.md` (exists) | `fundamentals-conventions` | `symbols-and-units` (the one table), `units` |
+| `concepts/deer.md` | `concept-deer` | `concept-deer-summary` |
+| `guides/121_deer_distance_distribution.md` | none (linked by path) | the heading anchor `check-your-result` |
+
+Theory pages that had no label get one: `concept-excitation-windows`, `concept-fret-check`,
+`concept-live-streaming-analysis`, `concept-metadata-editor`, `concept-data-deposition`,
+`concept-workflow-agent`, `concept-games`, `concept-application-identity`.
+
+## Tool → introduction, theory, guide, manual
+
+One row per tool of the catalogue (`docs/reference/plugins/`). Introduction pages are in
+`docs/getting_started/`, theory pages in `docs/concepts/`, guides in `docs/guides/`, manual pages
+in `docs/manual/`; the `.md` is left out. The theory column names the page that states the
+tool's model; its anchor is the page's `concept-…` label, the summary `…-summary`. "hub:" marks a
+tool that is opened from another window and has no menu entry of its own. An empty cell means
+there is no such page and none is planned (settings panels, file utilities, games).
+
+| Tool (plugin id) | Menu | Introduction | Theory | Guide | Manual |
+|---|---|---|---|---|---|
+| About ChiSurf (`about`) | Help → About ChiSurf |  | application_identity | 103_application_identity |  |
+| Accurate FRET (`accurate_fret`) | hub: Spectroscopy → FRET → Accurate FRET | intro_bursts | accurate_fret | 41_accurate_fret, fret_calibration, 14_multiparameter_es |  |
+| Acquisition (`acq`) | Tools → Views → Acquisition |  | live_streaming_analysis | 65_live_acquisition |  |
+| AI Agent (`agent`) | Help → AI Agent |  | workflow_agent | 40_ai_assistant |  |
+| AI Settings (`ai_settings`) | hub: Tools → AI Settings |  | application_shell | 97_settings_hub |  |
+| ALEX Suite (`alex_suite`) | Spectroscopy → Single-Molecule → ALEX Suite | intro_bursts | us_alex | 66_alex_suite |  |
+| Batch Analysis (`batch_analysis`) | Tools → Wizards → Batch Analysis |  | parameter_uncertainty | 78_model_comparison_and_batch | creating_fits |
+| BID→Analysis (`bid_to_analysis`) | File → Data → BID→Analysis | intro_bursts | smfret_bursts | 34_exporting_burst_data |  |
+| Boarding Wizard (`boarding`) | hub: Help → Boarding Wizard |  | application_shell | 97_settings_hub |  |
+| Breakout (`breakout`) | Tools → Games → Breakout |  | games | 95_games |  |
+| 2CDE (`burst_2cde`) | hub: Spectroscopy → Single-Molecule → 2CDE | intro_bursts | burst_2cde | 01_fret_2cde |  |
+| Burst Analysis (`burst_analysis`) | Spectroscopy → Single-Molecule → Burst Analysis | intro_bursts | smfret_bursts | 27_alex_smfret_workflow, 13_burst_identification, 116_more_samples |  |
+| Burst Background Estimation (`burst_background`) | hub: Spectroscopy → Single-Molecule → Burst Background Estimation | intro_bursts | smfret_bursts | 15_background_rates |  |
+| Burst Browser (`burst_browser`) | hub: Spectroscopy → Single-Molecule → Burst Browser | intro_bursts | smfret_bursts | 14_multiparameter_es |  |
+| BVA (`burst_bva`) | hub: Spectroscopy → Single-Molecule → BVA | intro_bursts | bva | 08_burst_variance_analysis |  |
+| Burst cleanup (`burst_cleanup`) | hub: Spectroscopy → Single-Molecule → Burst cleanup | intro_bursts | burst_cleanup | 117_burst_sva |  |
+| ebFRET (`burst_ebfret`) | Spectroscopy → Single-Molecule → ebFRET | intro_bursts | ebfret | 20_ebfret_binned_hmm |  |
+| Burst-wise FCS (`burst_fcs_correlator`) | Spectroscopy → Correlation → Burst-wise FCS | intro_fcs | fcs_correlation | 16_fret_fcs |  |
+| Burst Fusion (`burst_fusion`) | hub: Spectroscopy → Single-Molecule → Burst Fusion | intro_bursts | burst_fusion | 58_burst_fusion |  |
+| Photon-by-photon kinetics (`burst_gs`) | hub: Spectroscopy → Single-Molecule → Photon-by-photon kinetics | intro_bursts | photon_by_photon_kinetics | 49_photon_by_photon_kinetics |  |
+| H2MM (`burst_h2mm`) | hub: Spectroscopy → Single-Molecule → H2MM | intro_bursts | h2mm | 19_h2mm_hidden_markov, 30_h2mm_workflow_results, h2mm |  |
+| Burst IRF & Background (`burst_irf_bg`) | hub: Spectroscopy → Single-Molecule → Burst IRF & Background | intro_decays | irf_extraction | 15_background_rates, irf_estimation |  |
+| Burst MLE (`burst_mle_analysis`) | hub: Spectroscopy → Single-Molecule → Burst MLE | intro_decays | tcspc_lifetime | 21_lifetime_from_bursts |  |
+| Burst Selection (`burst_selection`) | hub: Spectroscopy → Single-Molecule → Burst Selection | intro_bursts | smfret_bursts | 13_burst_identification, 28_selecting_fret_populations |  |
+| Burst Variance (`burst_variance`) | Spectroscopy → Single-Molecule → Burst Variance | intro_bursts | burst_variance | 119_burst_variance, 08_burst_variance_analysis |  |
+| ChiMOL (`chimol`) | Structure → Modelling → ChiMOL | intro_structure | molecular_viewer | 44_molecular_viewer, 23_accessible_volume |  |
+| CLSM-Draw (`clsm`) | hub: Spectroscopy → Imaging → CLSM-Draw | intro_imaging | imaging_flim_phasor | 24_scan_images |  |
+| CLSM Simulator (`clsm_generator`) | Spectroscopy → Imaging → CLSM Simulator | intro_simulation | photophysics_simulation | 98_clsm_generator |  |
+| Code Editor (`code_editor`) | Tools → System → Code Editor |  | code_editor | 64_notebooks, 59_console |  |
+| Database Connector (`database_connector`) | hub: Core → Database Connector |  | measurement_database | 102_mmfdb_admin |  |
+| Excitation Windows (`excitation_windows`) | Setup → Excitation Windows | intro_bursts | excitation_windows | 115_excitation_windows |  |
+| F-Test (`f_test`) | Tools → Calculators → F-Test |  | parameter_uncertainty | 78_model_comparison_and_batch | model_scores |
+| Lifetime-FCS Simulator (`fcs-lfcs-sim`) | Spectroscopy → Correlation → Lifetime-FCS Simulator | intro_simulation | photophysics_simulation | 18_tttr_simulation |  |
+| Diffusion/Volume Calculator (`fcs_calculator`) | Spectroscopy → Correlation → Diffusion/Volume Calculator | intro_fcs | fcs_correlation | 75_fcs_toolbox | fcs_calibration |
+| FCS Definitions (`fcs_channel_preset`) | hub: Setup → FCS Definitions | intro_fcs | fcs_correlation | 75_fcs_toolbox, 97_settings_hub |  |
+| FCS Converter (`fcs_convert`) | hub: Spectroscopy → Correlation → FCS Converter | intro_fcs | fcs_correlation | 75_fcs_toolbox |  |
+| FCS (`fcs_correlator`) | Spectroscopy → Correlation → FCS | intro_fcs | fcs_correlation | 09_diffusion_fcs, 75_fcs_toolbox | correlator |
+| FCS Filter Calculator (`fcs_filter_calculator`) | Spectroscopy → Correlation → FCS Filter Calculator | intro_fcs | filtered_fcs | 17_filtered_fcs | fcs_fret_dynamics |
+| FCS-Merger (`fcs_merger`) | hub: Spectroscopy → Correlation → FCS-Merger | intro_fcs | fcs_correlation | 75_fcs_toolbox, 35_combining_repeats | correlation_merging |
+| FCS Saturation (`fcs_saturation`) | Tools → Calculators → FCS Saturation | intro_fcs | fcs_saturation | 56_fcs_saturation |  |
+| 2D-FLCS (`flc-2d`) | Spectroscopy → Correlation → 2D-FLCS | intro_fcs | filtered_fcs | 17_filtered_fcs |  |
+| Formats (`formats`) | File → Data → Formats |  | file_tools | 12_handling_tttr_files |  |
+| FRET Calculator (`fret_calculator`) | Tools → Calculators → FRET Calculator | intro_structure | fret | 107_fret_calculator |  |
+| FRET check (`fret_check`) | Spectroscopy → Single-Molecule → FRET check | intro_bursts | fret_check | 112_fret_check |  |
+| Docking & Screening (`fret_docking`) | Structure → FRET → Docking & Screening | intro_structure | accessible_volume | 88_fret_docking |  |
+| FRET Line Generator (`fret_line`) | Tools → Calculators → FRET Line Generator | intro_bursts | accurate_fret | 82_fret_lines | fret_lines |
+| Global View (`globalview`) | Tools → Views → Global View |  | global_analysis | 60_global_analysis | overview_3 |
+| Documentation (`help`) | Help → Documentation |  | application_shell | 70_ask_the_documentation |  |
+| Hidden Markov model (`hmm`) | Spectroscopy → Kinetics → Hidden Markov model | intro_bursts | hidden_markov_models | 54_hidden_markov_models, 92_hmm_binned_traces |  |
+| HydroPro (`hydropro`) | Structure → Computation → HydroPro | intro_structure | hydrodynamics | 79_hydropro |  |
+| Imaging Common (`imaging_common`) | hub: Uncategorized → Imaging Common |  | imaging_flim_phasor | 24_scan_images |  |
+| Image Tools (`imaging_tools`) | Spectroscopy → Imaging → Image Tools | intro_imaging | region_properties | 98_imaging_tools, 48_regions |  |
+| IRF & BG (`img_calibration`) | hub: Spectroscopy → Imaging → IRF & BG | intro_imaging | irf_extraction | 99_img_calibration |  |
+| Colocalization (`img_coloc`) | hub: Spectroscopy → Imaging → Colocalization | intro_imaging | colocalization | 38_colocalization |  |
+| Drift Correction (`img_drift`) | Spectroscopy → Imaging → Drift Correction | intro_imaging | drift_correction | 43_drift_correction |  |
+| Flow Maps (`img_flow`) | hub: Spectroscopy → Imaging → Flow Maps | intro_imaging | pair_correlation | 55_pair_correlation |  |
+| FRC Resolution (`img_frc`) | hub: Spectroscopy → Imaging → FRC Resolution | intro_imaging | frc_resolution | 51_frc_resolution |  |
+| Intensity (`img_pixel_intensity`) | hub: Spectroscopy → Imaging → Intensity | intro_imaging | imaging_flim_phasor | 24_scan_images |  |
+| Mean Micro-Time (`img_pixel_micro_time`) | hub: Spectroscopy → Imaging → Mean Micro-Time | intro_imaging | imaging_flim_phasor | 24_scan_images |  |
+| Pixel-wise MLE (`img_pixel_mle`) | hub: Spectroscopy → Imaging → Lifetime → Pixel-wise MLE | intro_imaging | imaging_flim_phasor | 24_scan_images |  |
+| Number & Brightness (`img_pixel_nb`) | hub: Spectroscopy → Imaging → Number & Brightness | intro_imaging | number_and_brightness | 67_number_and_brightness |  |
+| Phasor-FLIM (`img_pixel_phasor`) | hub: Spectroscopy → Imaging → Phasor-FLIM | intro_imaging | imaging_flim_phasor | 77_phasor_calculator, 24_scan_images |  |
+| Particle Tracking (`img_tracking`) | Spectroscopy → Imaging → Particle Tracking | intro_imaging | particle_tracking | 50_particle_tracking |  |
+| Intensity trace (`intensity_trace`) | Spectroscopy → Single-Molecule → Intensity trace | intro_bursts | intensity_traces | 74_intensity_traces_and_file_tools |  |
+| IRF Estimation (`irf_estimator`) | Spectroscopy → Decay → IRF Estimation | intro_decays | irf_extraction | irf_estimation |  |
+| Kappa2 Distribution (`kappa2_dist`) | Tools → Calculators → Kappa2 Distribution | intro_structure | kappa2_orientation | 61_kappa2_distribution |  |
+| Legacy Export (`legacy_export`) | File → Data → Legacy Export | intro_bursts | legacy_export | 34_exporting_burst_data |  |
+| Light Path Simulator (`lightpath_simulator`) | Tools → Calculators → Light Path Simulator | intro_simulation | accurate_fret | 104_lightpath_simulator |  |
+| Lazy Lifetime Analysis (`lltf`) | Spectroscopy → Decay → Lazy Lifetime Analysis | intro_decays | tcspc_lifetime | 76_decay_analysis_tools |  |
+| MaxEnt MEM (`maxent_decay`) | Spectroscopy → Decay → MaxEnt MEM | intro_decays | maximum_entropy | 62_maxent_decay |  |
+| Menu Switch (`menu_switch`) | Setup → Menu Switch |  | application_shell | 105_application_shell |  |
+| Metadata Editor (`metadata_editor`) | File → Data → Metadata Editor |  | metadata_editor | 113_metadata_editor |  |
+| MFD Prepare (`mfd_prepare`) | File → Data → MFD Prepare | intro_bursts | mfd_fitting | 85_mfd_prepare |  |
+| Histogram-Microtime (`microtime_histogram`) | Spectroscopy → Decay → Histogram-Microtime | intro_decays | microtime_histogram | 89_microtime_histogram, 73_tttr_decay_and_correlation |  |
+| Microtime Shifter (`microtime_shifter`) | Tools → Photon data → Microtime Shifter | intro_decays | microtime_shift | 88_microtime_shifter |  |
+| Minesweeper (`minesweeper`) | Tools → Games → Minesweeper |  | games | 95_games |  |
+| Mle Common (`mle_common`) | hub: Uncategorized → Mle Common |  | tcspc_lifetime | 24_scan_images |  |
+| MMFDB Admin (`mmfdb_admin`) | Tools → System → MMFDB Admin |  | measurement_database | 102_mmfdb_admin |  |
+| Models (`model_manager`) | hub: Setup → Models |  | application_shell | 97_settings_hub |  |
+| ndX (`ndxplorer`) | Tools → Views → ndX | intro_bursts | multidimensional_exploration | 46_ndxplorer, 47_ndxplorer_bridges |  |
+| Number Quest (`number_quest`) | Tools → Games → Number Quest |  | games | 95_games |  |
+| PCH (`pch`) | Spectroscopy → Correlation → PCH | intro_fcs | pch_fida | 04_fida_pch |  |
+| PDA histograms (`pda_histogram`) | Spectroscopy → Single-Molecule → PDA histograms | intro_pda | pda2c | 120_pda_histograms |  |
+| Phasor Calculator (`phasor_calculator`) | Tools → Calculators → Phasor Calculator | intro_imaging | imaging_flim_phasor | 77_phasor_calculator |  |
+| Photon Table (`photon_table`) | Tools → Photon data → Photon Table |  | photon_container | 108_photon_table |  |
+| Plots (`plot_settings`) | hub: Setup → Plots |  | application_shell | 97_settings_hub |  |
+| Plugin-Check (`plugin_check`) | hub: Tools → Miscellaneous → Plugin-Check |  | application_shell | 96_plugin_check |  |
+| Plugins (`plugin_manager`) | hub: Setup → Plugins |  | application_shell | 96_plugin_check, 97_settings_hub |  |
+| Pong (`pong`) | Tools → Games → Pong |  | games | 95_games |  |
+| Open Project (`project_browser`) | hub: Tools → Open Project |  | measurement_database | saving_projects | saving__exporting_the_results |
+| Project data (`project_data`) | File → Data → Project data |  | photon_container | 114_project_data |  |
+| Protein Monte Carlo (`proteinmc`) | hub: Structure → Computation → Protein Monte Carlo | intro_structure | protein_monte_carlo | 106_protein_monte_carlo |  |
+| PSF Calculator (`psf_calculator`) | Tools → Calculators → PSF Calculator | intro_imaging | point_spread_function | 72_psf_calculator |  |
+| PSF Determination (`psf_determination`) | Spectroscopy → Imaging → PSF Determination | intro_imaging | point_spread_function | 93_psf_determination |  |
+| PTO Inspector (`pto_inspector`) | File → Data → PTO Inspector |  | photon_container | 63_pto_inspector |  |
+| ALEX Creator (`ptu_alex_creator`) | Tools → Photon data → ALEX Creator | intro_bursts | us_alex | 100_alex_creator |  |
+| Python Terminal (`python_terminal`) | Tools → System → Python Terminal |  | terminal | 110_terminal |  |
+| QuEst (`quenching_estimator`) | Structure → Computation → QuEst | intro_structure | dye_quenching | 80_quenching_estimator, 111_quenching_analysis |  |
+| Region MLE (`region_mle`) | hub: Spectroscopy → Imaging → Lifetime → Region MLE | intro_imaging | region_properties | 48_regions |  |
+| RICS Precision (`rics_precision`) | Tools → Calculators → RICS Precision | intro_imaging | scan_precision | 45_scan_precision |  |
+| Settings (`setup`) | Setup → Settings |  | application_shell | 97_settings_hub |  |
+| Channel Definition (`setup_channel_definition`) | hub: Setup → Channel Definition | intro_bursts | detector_setup | 87_channel_definition |  |
+| Spectra Downloader (`spectra_downloader`) | Tools → Calculators → Spectra Downloader | intro_structure | fret | 83_spectra_and_r0 |  |
+| Spot Finder (`spot_finder`) | hub: Spectroscopy → Imaging → Spot Finder | intro_imaging | particle_tracking | 84_spot_finder |  |
+| Styles (`style_manager`) | hub: Setup → Styles |  | application_shell | 97_settings_hub |  |
+| Switch User (`switch_user`) | Setup → Switch User |  | application_shell | 105_application_shell |  |
+| Synthetic Decay Generator (`synthetic_decay`) | Spectroscopy → Decay → Synthetic Decay Generator | intro_decays | tcspc_lifetime | 76_decay_analysis_tools |  |
+| Table Viewer (`table_viewer`) | File → Data → Table Viewer |  |  | 34_exporting_burst_data |  |
+| Terminal (`terminal`) | Tools → System → Terminal |  | terminal | 110_terminal |  |
+| Tetris (`tetris`) | Tools → Games → Tetris |  | games | 95_games |  |
+| Anisotropy Wizard (`tr_anisotropy`) | Tools → Wizards → Anisotropy Wizard | intro_decays | anisotropy | 10_lifetime_anisotropy_fitting | anisotropy_wizard |
+| Trace Browser (`trace_browser`) | Spectroscopy → Single-Molecule → Trace Browser | intro_bursts | intensity_traces | 22_binned_photon_traces |  |
+| Align (`traj_align`) | Structure → Trajectory → Align | intro_structure | structure_trajectories | 81_trajectory_tools |  |
+| Convert (`traj_convert`) | Structure → Trajectory → Convert | intro_structure | structure_trajectories | 81_trajectory_tools |  |
+| Energy Calculator (`traj_energy_calculator`) | Structure → Trajectory → Energy Calculator | intro_structure | structure_trajectories | 81_trajectory_tools |  |
+| FRET (`traj_fret`) | Structure → Trajectory → FRET | intro_structure | structure_trajectories | 81_trajectory_tools |  |
+| Join (`traj_join`) | Structure → Trajectory → Join | intro_structure | structure_trajectories | 81_trajectory_tools |  |
+| Remove Clashed (`traj_remove_clashes`) | Structure → Trajectory → Remove Clashed | intro_structure | structure_trajectories | 81_trajectory_tools |  |
+| Rotate/Translate (`traj_rotate_translate`) | Structure → Trajectory → Rotate/Translate | intro_structure | structure_trajectories | 81_trajectory_tools |  |
+| Save Topol (`traj_save_topology`) | Structure → Trajectory → Save Topol | intro_structure | structure_trajectories | 81_trajectory_tools |  |
+| Audifier (`tttr_audifier`) | Tools → Photon data → Audifier |  | tttr_stream_tools | 94_tttr_audifier |  |
+| Count Rate Analysis (`tttr_count_rate_analysis`) | Tools → Photon data → Count Rate Analysis | intro_bursts | intensity_traces | 101_photon_data_tools |  |
+| TTTR Inspector (`tttr_header_edit`) | File → Data → TTTR Inspector |  | file_tools | 12_handling_tttr_files |  |
+| Image Browser (`tttr_image_browser`) | hub: Spectroscopy → Imaging → Tools → Image Browser | intro_imaging | imaging_flim_phasor | 86_image_browser |  |
+| LUT Tools (`tttr_lut_tools`) | hub: Tools → TTTR → LUT Tools | intro_decays | tac_linearization | 37_tttr_microtime_lut |  |
+| Split/Convert (`tttr_splitter`) | File → Data → Split/Convert |  | file_tools | 12_handling_tttr_files |  |
+| TTTR→Time-Window BIDs (`tttr_time_windows`) | File → Data → TTTR→Time-Window BIDs |  | file_tools | 12_handling_tttr_files |  |
+| ⇄ .pto (`tttr_to_pto`) | File → Data → ⇄ .pto |  | file_tools | 12_handling_tttr_files |  |
+| Updates & Packages (`updater`) | hub: Setup → Updates & Packages |  | application_shell | 90_updater |  |
+| User Editor (`user_editor`) | hub: Setup → User Editor |  | measurement_database | 97_settings_hub |  |
+| VV/VH Anisotropy Decay (`vv_vh_anisotropy`) | Spectroscopy → Decay → VV/VH Anisotropy Decay | intro_decays | anisotropy | 76_decay_analysis_tools, 10_lifetime_anisotropy_fitting |  |
+| VV/VH G-Factor Calculator (`vv_vh_g_factor`) | Spectroscopy → Decay → VV/VH G-Factor Calculator | intro_decays | anisotropy | 91_vv_vh_g_factor | anisotropy_g_factor |
+| Zenodo deposit (`zenodo_deposit`) | File → Data → Zenodo deposit |  | data_deposition | 109_zenodo_deposit |  |
+
+## Fit models → theory, manual
+
+The fit window's models (register: `chisurf/settings/` experiment configuration, read by
+`chisurf.core.experiments.packaged_experiment_config`).
+
+| Experiment | Models | Introduction | Theory | Manual / guide |
+|---|---|---|---|---|
+| TCSPC | lifetime (polarized), mixture, parsed decay, acquisition | intro_decays | tcspc_lifetime, anisotropy | manual/fluorescence_lifetime, guides/10_lifetime_anisotropy_fitting |
+| TCSPC | FRET: Gaussian, discrete, worm-like chain, SAW-ν, Ising chain, structure | intro_decays | distance_distributions, fret | manual/discrete_fret_rate_constants, manual/wormlike_chain, guides/03_polymer_distance_distributions |
+| TCSPC | PDDEM | intro_decays | energy_migration | manual/partial_donordonor_energy_migration |
+| TCSPC | acceptor density | intro_decays | acceptor_density | — |
+| TCSPC | MaxEnt lifetime, MaxEnt FRET | intro_decays | maximum_entropy | guides/62_maxent_decay |
+| FCS | general, parsed, dye shape, MDF, kinetics, MaxEnt (τ), MaxEnt (R_h) | intro_fcs | fcs_correlation, fcs_saturation | manual/fit_of_a_fcs_curve, manual/fcs_calibration, guides/09_diffusion_fcs |
+| PCF | parsed | intro_imaging | pair_correlation | guides/55_pair_correlation |
+| Image correlation | image correlation, 2-D Gaussian | intro_imaging | image_correlation | guides/45_scan_precision |
+| PCH | PCH multi-component, FIDA | intro_fcs | pch_fida | guides/04_fida_pch |
+| PDA | simple, Gaussian distance, SAW-ν, dynamic two-state, dynamic N-state, anisotropy | intro_pda | pda2c | guides/11_pda2c, guides/120_pda_histograms |
+| PDA | three-colour | intro_pda | pda3c | guides/42_pda3c |
+| MFD | 2-D histogram | intro_bursts | mfd_fitting | guides/57_mfd_fitting |
+| DEER | Gaussian, Rice, Tikhonov, MaxEnt | choosing_a_path, glossary | deer | guides/121_deer_distance_distribution |
+| Stopped flow (hidden) | parsed, reaction | — | — | — |
+| Modelling | protein Monte Carlo | intro_structure | protein_monte_carlo | guides/106_protein_monte_carlo |
+| Global | global fit, parameter transform | — | global_analysis | manual/creating_fits, guides/60_global_analysis |
+
+# Reading notes
+
+Written while reading the site in the order it offers. Kept short: place, what, what was done.
+"open" means nothing was changed yet.
+
+## The whole
+
+| Place | Finding | Done |
+|---|---|---|
+| `docs/index.md` | said "four layers" and listed six; the manual was not in the list | rewritten as a numbered reading order |
+| `getting_started/index.md` | began with the developer install (pixi); no installers, no scope, no map, no first result, no glossary | install moved to `first_hour.md` with the installers first; the page is now the entrance with three groups of pages; the description of the window stayed |
+| `getting_started/settings.md` | listed only in the root toctree beside `getting_started/index`; the help viewer takes sections from entries ending in `/index`, so the page was in no tree of the viewer | moved into the toctree of `getting_started/index.md` |
+| fit window | offers DEER (4 models); Stopped flow (2 models) is hidden; no theory page, no guide named them | `concepts/deer.md` written; no page for the hidden experiment |
+| `manual/fit_models.md` | "all models" links to the reference index; no page lists the models of each experiment with their theory | done: table experiment → model → theory → guide in `manual/fit_models.md` |
+| menu paths | three separators: `→` (141 bold paths on 82 pages), `›` (41 on 23), `▸` (41 on 19) | done: `→` on all pages (commit `136addeb1`) |
+| guide numbers | 88 and 98 are used twice (`88_fret_docking`, `88_microtime_shifter`; `98_clsm_generator`, `98_imaging_tools`); 68, 69, 71 do not exist | open; file names are stable (rule 1), the numbers carry no meaning for a reader |
+| jargon of the developers in pages for users | "native window" (8 pages), "handoff" (6), "emtk" (33), "Qt" (15), "headless" (50), "provenance" (29) | removed from `getting_started/index.md`; other pages open |
+| `review_status.json` | entries of 2026-10-26 carry the reviewer name of an AI assistant | open: for the main session (the brief forbids such names in files); new entries use `agent` |
+| manual | cites `test/data/...` as "shipped" or "bundled" files; an installed program has no `test/` folder | open |
+
+## Terms and symbols
+
+One table now holds them: `fundamentals/conventions.md#symbols-and-units`. Deviations found:
+
+| Place | Finding | Done |
+|---|---|---|
+| all | "micro time" / "micro-time" on 87 pages, "microtime" on 34; "macro time" 45 pages, "macrotime" 6; "G-factor" 37, "g-factor" 26, "G factor" 16 hits | new pages use Micro-time, Macro-time, G-factor (ui-glossary); old pages open |
+| `concepts/smfret_bursts.md` | `I_{dd}` lower case, `I_{DD}` elsewhere; `\Phi_D` for the quantum yield (`Q_D` elsewhere); "E_raw is the proximity ratio", then `E_PR` for α/δ-corrected values | open |
+| `concepts/accurate_fret.md` | signals `I_{11}`, `I_{12}`, `I_{22}` (general for several colours) | open: one sentence that maps them to `I_{DD}`, `I_{DA}`, `I_{AA}` |
+| `concepts/pda2c.md` | `F_D`, `F_A` for raw counts (elsewhere F is background corrected); `B_D` with `B_R`; `E_app` for the proximity ratio | open |
+| `concepts/tcspc_lifetime.md` | γ as background share of Fit23 (γ is the FRET detection factor); `b` both binning factor and background; `t_exp` (guide 10: `tMeas`); parameter names of the editor not on the page; no section on uncertainty | open |
+| `concepts/fcs_correlation.md` | γ as shape of the focus; the program shows `s` (and `p` in the PAM-derived models) | done: `s`; γ only as the FRET detection factor |
+| `concepts/pch_fida.md`, `number_and_brightness.md` | brightness `\epsilon` on one page, `\varepsilon` on the other | open: `\varepsilon` (the program shows ε[kHz]) |
+| `fundamentals`, `tcspc_lifetime.md` | `\langle\tau\rangle_f` (9) and `\langle\tau\rangle_F` (15) | conventions table fixed to F as the program shows `<tau>F`; two pages open |
+| `manual/fret_lines.md` | `\tau_0` for the donor lifetime without FRET (`\tau_{D(0)}` in the table) and `\tau_D` for the donor lifetime with FRET (τ_D is the diffusion time) | open |
+| `fundamentals/conventions.md` | FCS row said the program calls the diffusion time `tauD`, the shape γ | done: table of symbols, FCS rows with the names the program shows, DEER rows |
+
+## Program against text
+
+| Place | Finding | Done |
+|---|---|---|
+| `chisurf/core/models/fcs/models.yaml`, the 19 PAM-derived entries (from "3D diffusion (D, triplet)") | written for a lag time in **seconds**; every FCS reader delivers **milliseconds**. With the example curve of **Read data → Load example** (truth N = 2, τD = 0.5 ms) the model "3D diffusion (tauD, triplet)" does not converge from its start values (χ²ᵣ 3099, N = −1381, tau_D = −3471); "3D Gauss" gives N = 2.001, td = 0.517 ms, χ²ᵣ 0.870. The test `test/fitting/test_fcs_pam_ab.py` evaluates the equations on an axis in seconds and so does not see it | repaired on `r26-analysis`: the entries take the lag time in milliseconds and keep PAM's units for their own parameters. `concepts/fcs_correlation.md` describes the repaired state (N = 0.713, tau_D = 536 µs, χ²ᵣ 0.87 on the example); the numbers hold only after that branch is merged |
+| the same entries | amplitude `1/(sqrt(8) N)`; "3D Gauss…" and the general model use `1/N`. `c = N/(N_A V_eff)` with a PAM-family N is wrong by √8 = 2.83 unless V = (π/2)^{3/2} w_r² w_z is used. The docs never said so | derived on `concepts/fcs_correlation.md` (two rows, one concentration) and in `intro_fcs.md`; which convention the program should keep is the owner's decision |
+| `chisurf/core/models/fcs/general.py` docstring | calls the √8 convention that of "the legacy parse catalogue"; it is that of the PAM-derived entries, the legacy "3D Gauss" entries use 1/N | reported |
+| `concepts/fcs_correlation.md`, `fcs_factors.png` | draws the triplet as `1 + T/(1−T) e^{−τ/τ_T}`, the text names `(1 − T + T e^{…})` as ChiSurf's form; both exist in the catalogue | the page gives both forms and says which N each one fits |
+| `manual/data_import.md` | "**Browse…** picks a file"; the button of the dock is **Add data…** | corrected |
+| `manual/fit_of_a_fcs_curve.md` | dock "Logging"; the dock is **Log** | corrected |
+| generated plugin pages | wrong or missing "Theory and workflow" links: `burst_bva` → burst_2cde, `burst_analysis` → photophysics_simulation, `img_calibration` → detector_setup; none for `burst_cleanup`, `pda_histogram`, `table_viewer`, `excitation_windows`. The links come from pages that name `chisurf/plugins/<dir>` | open: name the package on the right concept and guide page, then `pixi run docs-plugins` (main session) |
+| 8 concept pages | no label (`excitation_windows`, `fret_check`, `live_streaming_analysis`, `metadata_editor`, `data_deposition`, `workflow_agent`, `games`, `application_identity`) | labels added as listed above |
+
+## Checked and right
+
+| Place | Check |
+|---|---|
+| `concepts/smfret_bursts.md`, E–S line | derived: 1/S_PR = 1 + βγ + β(1−γ)E_PR, so Ω = 1 + βγ, Σ = β(1−γ), β = Ω + Σ − 1, γ = (Ω − 1)/(Ω + Σ − 1): the page is right |
+| first-hour example fit | general FCS model on the example curve: N = 2.001, D = 30.2 µm²/s (w_r = 250 nm fixed), w_z = 819 nm, b = 1.001, χ²ᵣ = 0.870 (truth: 2, 31.25, 1000, 1) |
+| first-hour burst example | FRET check, example "PIE 2c": 65 671 photons, 170 bursts, grade warn, donor-only 22 %, acceptor-only 12 %, populations at proximity ratio 0.28 and 0.73, S 0.56 and 0.54; the same in two runs |
+| IRF time shift `ts` | in time channels (IMP.bff `fit/Convolution.h`) |
+| FRET rate | `k = 3/2 κ² (1/τ_0) (R_0/R)^6`, τ_0 the donor lifetime of the quantum yield used for R_0 (`chisurf/core/fluorescence/general.py`) |
+
+## Names of buttons after the interface round
+
+The interface round (branch `r26-ui`) renamed buttons. The documentation uses the new names since
+commit `0fd377985`; until that branch is merged the program of this branch still shows the old ones.
+
+| Where | Old | New |
+|---|---|---|
+| Read data | + Data | Read |
+| Read data, File menu | Browse…, Add dataset | Add data… |
+| Datasets | + Analysis; Model type | Add fit; Model |
+| File → Fits | Load Fit, Current Fit, All Fits, Close all fits | Load Fit…, Save Current Fit…, Save All Fits…, Close All Fits |
+| Analysis, Fit box | MCTS, Sample, ⚙, auto, …, First, Last, Local first, Search fit settings | Search model, Sample…, Settings…, Auto range, Change data…, First point, Last point, Fit each dataset first, Search fit settings too |
+| curve pickers (IRF, background, linearization) | … | Choose… |
+| decay models, Convolution | Type per / exp / full | Excitation Periodic / Single pulse / Full |
+| workflow hubs | >>, "Fast-forward n/m" | Run remaining, "Running step n of m"; Load example at the top left |
+| FCS Correlator | Ch A/B, µt A/B, Bins, Fine, µt bin, Unload | Channels A/B, Micro times A/B, Bins per cascade, Use the micro times, Micro-time binning, Unload filters |
+| Burst Analysis, Data Selection | s, cpm (kHz), B (kHz), IRF (ps); "What this workflow works on" | z0/w0, Brightness (kHz), Background (kHz), IRF width (ps); "Files of this workflow" |
+| main window | (text) | the Workspace opens on the **Start** page: Add data…, Load example, Open Project…, Curve Fitting, Burst Analysis, FCS, Image Tools, recent projects |
+| every tool | Help, Guide, Load example in different places; `?` | first row of the window: Help, Guide, Load example; in a workflow step: Step help, Step guide |
+| Image Tools | Next → Intensity, Next ▶; Resolution, Flow, Colocalization above the numbered steps | one Next at the bottom right; the three tools below the rule |
+| Trace browser | HMM, TW, NDX | Intensity trace, Time windows, Open in ndX |
+| Burst MLE | Opt, Refit, Opt iterations | Optimize settings, Fit this decay, Optimization iterations |
+| Intensity trace; Microtime histogram | HMM Components; Generate synthetic demo | Number of states; Load example |
+| decay models, Anisotropy | vm, vv, vh, vv/vh | VM (magic angle), VV (parallel), VH (perpendicular), VV/VH (both together) |
+| workflows (burst background, IRF & background, BVA, FCS, count rate) | Channel definition, Channel Definitions | Detector setup (the tool in the menu Setup keeps the name Channel Definition); its help button: Setup help |
+
+Found while writing them in:
+
+- The decay editor of `r26-ui` says, while no IRF is chosen, "the model assumes an infinitely short
+  pulse". The model convolves with a synthetic response (generalized normal, `IRF_w` = 0.1 ns at
+  `IRF_pos`): with one lifetime of 4 ns the model rises from 10 % to 50 % in 0.11 ns at 1.9 ns
+  (`chisurf/core/models/tcspc/classic_editor.py`, description `tcspc_lifetime`). The manual says it
+  right ("without one a synthetic IRF is computed").
+- `manual/loading__plotting_data.md` named buttons **Files…**, **Folder…**, **Database** that the
+  FCS tool does not have; its files come from the workspace (**Input**, **Use selected**). Rewritten.
+- A photon file is read by a curve reader (TCSPC · TTTR-file, PCH · PCH (TTTR), Image correlation)
+  through **Datasets → right-click → Read as…** (`chisurf.core.registry.data_types.readers_for`).
+  The reader pages said only "+ Data"; the route is now on `pch_files.md` and `ics_files.md`.
+  PDA is not in that list, although the docstring of `read_as_items` names it.
+
+## Pictures of windows: wait for the new look
+
+No picture of a window was put into the documentation in this round. `docs/references/figures.yaml`
+holds 387 screenshots. All of them show the old look; those of the main window also show old button
+names.
+
+- by script, to run again after the merge: `docs/guides/make_screenshots.py` (64),
+  `docs/guides/screenshots/manual_general.py` (20), `manual_fcs.py` (19), `manual_fitting.py` (13),
+  `manual_anisotropy.py` (9), `burst_workflow_shot.py` (9), `guides_*.py` (67) and 22 smaller
+  scripts. The scripts press buttons by their keys (`datasets.add_fit`, `read.load`), not by their
+  text, so the renaming does not break them.
+- **102 pictures have no script** (78 "hand-driven headless capture", 22 "headless capture without
+  a kept script", 2 "hand-made"). They cannot be made again by a command; each needs a script first.
+- New script `docs/guides/screenshots/first_pages.py` for the pages a reader meets first:
+  `start_page` and `first_fit` (new, `docs/getting_started/figures/`), `task_colors`, `theme_light`,
+  `fonts_zoom125` (`docs/images/`, three of the outdated pictures below). `CHISURF_SHOT_ROOT` names
+  another folder to write into. Tried on the test machine into a folder outside `docs/`; run it after
+  the merge and add the two new figures to `first_hour.md` and `getting_started/index.md`.
+- The plain test driver (`emtk.testing.Driver`) always draws at 100 %; a picture of the magnified
+  window needs `emtk.testing_realistic.RealisticDriver(app, size, real_painter=True)`.
+
+### The 102 pictures without a script, sorted
+
+How they were sorted: every picture was looked at; its text was read with tesseract; the captions of
+its tool at the commit that made the picture were compared with the captions of the tool on the
+branch of the interface round. A picture is **outdated** when a caption that the tool no longer has
+can be read in it. Where no such caption was found the picture **still shows today's captions**; the
+new look of emtk changes its colours and fonts all the same. Text too small for tesseract can hide a
+difference, so look again when a picture is made anew.
+
+**Outdated (45).**
+
+| Picture | Page | Captions in the picture that the tool does not have any more |
+|---|---|---|
+| `native_window_task_colors.png` | `getting_started/index.md` | Analysis dock: Local first, Search fit settings, ⚙, auto, … |
+| `settings_fonts_zoom125.png` | `getting_started/settings.md` | Analysis dock: ⚙, auto, …; Start tab |
+| `settings_theme_light.png` | `getting_started/settings.md` | + Analysis, Current Fit, All Fits, Close all fits, Local first, Model type |
+| `109_zenodo_deposit_create.png` | `guides/109_zenodo_deposit.md` | step names 0 · Create, 1 · Review, 2 · Upload, Step 1 · New record … |
+| `109_zenodo_deposit_review.png` | `guides/109_zenodo_deposit.md` | step names 1 · Review, 2 · Upload; (Open in ndX) |
+| `109_zenodo_deposit_upload.png` | `guides/109_zenodo_deposit.md` | step headings |
+| `115_excitation_windows_burst_selection.png` | `guides/115_excitation_windows.md` | MCS bin width, Burst bins, Decay coarsening, Pool all files, Window length |
+| `120_burst_ids_tooltip.png` | `guides/120_pda_histograms.md` | Start tab with the old text |
+| `13_data_selection_roles.png` | `guides/13_burst_identification.md` | columns s, cpm (kHz), B (kHz), IRF (ps); Drag data onto a role ↓ |
+| `13_data_selection_roles_simple.png` | `guides/13_burst_identification.md` | columns s, cpm (kHz), B (kHz), IRF (ps); Drag data onto a role ↓ |
+| `burst_native_selection_verified.png` | `guides/13_burst_identification.md` | Add Files, Add Folder, Save .bur, Export .bur, Export flrCIF, Load settings |
+| `21_burst_mle_decay_strip.png` | `guides/21_lifetime_from_bursts.md` | Back >> Next of the hub; plot title |
+| `21_burst_mle_excluded.png` | `guides/21_lifetime_from_bursts.md` | Back >> Next of the hub |
+| `21_burst_mle_irf_auto.png` | `guides/21_lifetime_from_bursts.md` | Back >> Next; plot title Decay histogram and fit |
+| `21_burst_mle_irf_difference.png` | `guides/21_lifetime_from_bursts.md` | Back >> Next; IRF start [bin], VH shift [bin], Use the estimate |
+| `21_burst_mle_irf_tuned.png` | `guides/21_lifetime_from_bursts.md` | Back >> Next; plot title |
+| `21_burst_mle_residuals.png` | `guides/21_lifetime_from_bursts.md` | Back >> Next; plot title |
+| `21_irf_tool_reference_fit.png` | `guides/21_lifetime_from_bursts.md` | plot title Weighted residuals, χ²ᵣ = |
+| `burst_irf_bg_native_primary_window.png` | `guides/21_lifetime_from_bursts.md` | Add TTTR folder |
+| `22_trace_browser_handoff.png` | `guides/22_binned_photon_traces.md` | Analysis dock: Local first, Search fit settings; Load TTTR |
+| `burst_browser_native_columns.png` | `guides/28_selecting_fret_populations.md` | Open File, MMFDB datasets |
+| `accurate_fret_native_identification.png` | `guides/41_accurate_fret.md` | Open burst table, MMFDB burst datasets |
+| `47_ndx_microtime_histogram.png` | `guides/47_ndxplorer_bridges.md` | Analysis dock: Local first, Search fit settings |
+| `burst_gs_native_primary_window.png` | `guides/49_photon_by_photon_kinetics.md` | Open BUR files, Add burst folder, Clear burst files, Remove |
+| `maxent_native_amplitudes.png` | `guides/62_maxent_decay.md` | Load decay, IRF file, Period [ns], IRF background [cts], timeshift [ch] |
+| `66_alex_advanced_rail.png` | `guides/66_alex_suite.md` | Back >> Next of the hub |
+| `66_alex_simple_results.png` | `guides/66_alex_suite.md` | Back >> Next of the hub |
+| `fcs_merger_primary_window.png` | `guides/75_fcs_toolbox.md` | columns CR A, CR B, Duration |
+| `fcs_native_bh132_filter.png` | `guides/75_fcs_toolbox.md` | µt range, enable, invert; Back >> Next; Tool help |
+| `fcs_native_bh132_merger.png` | `guides/75_fcs_toolbox.md` | columns CR A, CR B, Duration |
+| `fcs_toolbox_regions.png` | `guides/75_fcs_toolbox.md` | Files…, Folder…, Database; Count rate/burst filter; Back >> Next |
+| `synthetic_decay_native_window.png` | `guides/76_decay_analysis_tools.md` | Browse IRF |
+| `spot_finder_native_wide_counts.png` | `guides/84_spot_finder.md` | MMFDB datasets |
+| `mfd_prepare_native_primary_window.png` | `guides/85_mfd_prepare.md` | Browse... |
+| `88_microtime_shifter.png` | `guides/88_microtime_shifter.md` | Files…, Folder…, Database… |
+| `microtime_native_bh132.png` | `guides/89_microtime_histogram.md` | Burst selections (BID/BUR), Transfer to ChiSurf, Database… |
+| `microtime_native_unpolarized.png` | `guides/89_microtime_histogram.md` | Burst selections (BID/BUR), Transfer to ChiSurf, Database… |
+| `psf_determination.png` | `guides/93_psf_determination.md` | Load stack, MMFDB dataset |
+| `94_audifier_waterfall.png` | `guides/94_tttr_audifier.md` | Load TTTR |
+| `audifier_native_window.png` | `guides/94_tttr_audifier.md` | Load TTTR |
+| `plugin_check_failure.png` | `guides/96_plugin_check.md` | status line Testing complete |
+| `structure_reader_native.png` | `reference/file_formats/structure_files.md` | Browse (Read data has Add data… now) |
+| `tcspc_csv_native.png` | `reference/file_formats/tcspc_files.md` | Browse, Database |
+| `tcspc_sdt_native.png` | `reference/file_formats/tcspc_files.md` | Browse |
+| `tcspc_simulator_native.png` | `reference/file_formats/tcspc_files.md` | Browse |
+
+**Still showing today's captions (44).**
+
+- `getting_started/settings.md`: `settings_fonts.png`
+- `guides/01_fret_2cde.md`: `burst_2cde_native_primary_window.png`
+- `guides/102_mmfdb_admin.md`: `102_mmfdb_admin.png`
+- `guides/103_application_identity.md`: `about_application_details.png`
+- `guides/107_fret_calculator.md`: `107_fret_calculator.png`
+- `guides/10_lifetime_anisotropy_fitting.md`: `vv_vh_native_primary_window.png`
+- `guides/115_excitation_windows.md`: `115_excitation_windows_donor_only.png`, `115_excitation_windows_record_alex.png`
+- `guides/118_alternation_fold.md`: `118_h2mm_fold_setting.png`
+- `guides/120_pda_histograms.md`: `120_burst_ids_details.png`, `120_pda_histograms.png`
+- `guides/24_scan_images.md`: `24_intensity_tool.png`, `24_micro_time_tool.png`, `24_phasor_tool.png`
+- `guides/40_ai_assistant.md`: `40_agent_busy.png`
+- `guides/41_accurate_fret.md`: `41_fret_calibration_options.png`
+- `guides/63_pto_inspector.md`: `pto_inspector_native_curve.png`, `pto_inspector_readable_data.png`
+- `guides/64_notebooks.md`: `notebook_editor.png`
+- `guides/65_live_acquisition.md`: `65_points_done.png`, `65_points_picked.png`, `65_points_running.png`, `65_survey_done.png`, `65_survey_running.png`
+- `guides/72_psf_calculator.md`: `psf_calculator.png`
+- `guides/76_decay_analysis_tools.md`: `lltf_native_optimizer_warning.png`, `lltf_output.png`, `lltf_vvvh_results.png`, `lltf_vvvh_rt.png`
+- `guides/82_fret_lines.md`: `fret_pair_entry.png`
+- `guides/83_spectra_and_r0.md`: `spectra_native_primary_window.png`
+- `guides/87_channel_definition.md`: `channel_definition_json_editor.png`, `channel_definition_reference_calibration.png`, `channel_definition_reference_mixing.png`
+- `guides/89_microtime_histogram.md`: `microtime_native_detector.png`
+- `guides/90_updater.md`: `updater_checked.png`, `updater_pm_envs.png`, `updater_pm_installed.png`, `updater_pm_search_results.png`
+- `guides/95_games.md`: `games_number_quest_header.png`
+- `guides/98_clsm_generator.md`: `98_clsm_generator.png`
+- `guides/irf_estimation.md`: `irf_estimation_advanced_from_mle.png`, `irf_estimation_reference_from_mle.png`, `irf_estimator_wres.png`
+
+**Pictures of other programs (13), not compared here.**
+
+- other program (chimol): `chimol_molmap.png`, `chimol_native_host.png`, `chimol_npc_molecule.png`
+- other program (ndX): `82_fret_lines_in_ndx.png`, `ndxplorer_background_parameters.png`, `ndxplorer_chisurf_phasor.png`, `ndxplorer_curve_populations.png`, `ndxplorer_find_projections.png`, `ndxplorer_phasor_corrected.png`, `ndxplorer_phasor_reference_dialog.png`, `ndxplorer_phasor_uncorrected.png`, `ndxplorer_session_restored.png`, `ndxplorer_view_menu_rank.png`
+
+**Paths in pictures.** These pictures show a path of the machine they were made on, with a user
+name or an internal work number in it, and should be made again on neutral paths:
+`13_data_selection_roles.png`, `chimol_native_host.png`, `ndxplorer_phasor_reference_dialog.png`,
+`lltf_output.png`, `synthetic_decay_native_window.png`, `microtime_native_unpolarized.png`,
+`updater_pm_installed.png`, `plugin_check_failure.png`, `tcspc_simulator_native.png`,
+`tcspc_sdt_native.png`, `structure_reader_native.png` (user folder);
+`vv_vh_native_primary_window.png`, `accurate_fret_native_identification.png`,
+`burst_gs_native_primary_window.png`, `pto_inspector_native_curve.png`,
+`pto_inspector_readable_data.png`, `fcs_merger_primary_window.png`, `fcs_native_bh132_merger.png`,
+`spot_finder_native_wide_counts.png`, `mfd_prepare_native_primary_window.png`,
+`microtime_native_bh132.png` (work number in a temporary folder).
+
+## How to get the names the program shows
+
+`api.model_editor(fit_uid=…)` returns the sections and rows of a model editor with the labels of
+the Analysis dock (`n_0`, `sc`, `bg`, `ts`, `x_L,1`, `τ_L,1`, `R_DA,1`, `w_1`, `D[µm²/s]`,
+`w_r[nm]`, …). `fit.model.parameters_all` gives the internal names (`scatter`, `background`,
+`timeshift`), which a user never sees. Use the first for documentation.
+
+# Theory: what was derived and compared with the program
+
+Every number below was computed on the test machine with the release build of IMP.bff
+(0.15.0a2) unless a line says "analysis branch". Statements about calculations are not checked on
+the laptop: its IMP.bff is older and gives other numbers.
+
+| Page | What the Model summary rests on |
+|---|---|
+| `concepts/tcspc_lifetime.md` | `m_k = L_k{P_k[n_0(Δt·(r⊗I)_k + sc·r_k) + B_k] + bg}`; program = equation to 1e-12. Pile-up factor `P_k = S_k/⟨S⟩` over **all** channels, `S_k = y_k/(−ln(1 − y_k/(N_p − C_k)))`, `N_p = (tMeas − N_det·tDead)·rep` (IMP.bff `include/internal/DecayConvolution.h`, `add_pile_up_to_model_ad`); = formula to 8e-11 on the analysis branch. The measurement time comes from photon files, `.sdt` and `.thd`; else 1 s and a note under the fit result. Default weighting (Neyman) biases: background 3 fitted as 1.6, Poisson objective 2.7 |
+| `concepts/anisotropy.md` | `F_VV = F[1 + (2 − 3 l1) r]`, `F_VH = F[1 − (1 − 3 l2) r]/G`; needs IMP.bff ≥ 0.15. The choice VV/VH is the **sum** of both, although reader texts say "stacked". ρ and τ are bounded by the excitation period (owner's list). A third rotation is only a log warning |
+| `concepts/distance_distributions.md` | weights on a logarithmic axis are p(R)·R (so p is weighted by 1/R against the linear axis): E 0.580 against 0.560 for 50 Å/6 Å. **Linear distance axis** with `Rmin [Å]`, `Rmax [Å]`, `Points` is on the analysis branch |
+| `concepts/fcs_correlation.md` | general model = equation to 2e-16, also *Two-focus* and *Components* (`g_D = Σ f_i g_i`, `f_i = x_i/Σx`; analysis branch). The 18 entries taken over from PAM carry `1/(√8 N)`; units µs/µm after the repair on the analysis branch. Errors of the parameters of a merged curve come from the scatter of ≥ 5 pieces (sandwich covariance, `chisurf/core/fitting/repeats.py`, analysis branch): stated 0.60 against a scatter of 0.63 µm²/s, 2.7 times too small without the pieces |
+| `concepts/deer.md` | `V(t) = V0[(1−λ) + λ∫K P dr]·B(t − t0)`, `ω_dd = 2π·52.04 MHz nm³/r³`; Rice in three dimensions. Sources read online: Pannier 2000, Schiemann 2021, Fábregas Ibáñez 2020, Chiang 2005a/b |
+
+Open on these pages, each with what to do:
+
+- **DEER MaxEnt: done.** The entropy weight is chosen again at the solution, also for a fit made
+  with the Fit button (analysis branch, commit 7ed45b0a7; `_until_chosen` in
+  `chisurf/core/fitting/fit.py`). Checked on that branch through `fit_create` + `run_fit`:
+  χ²ᵣ 1.106, α 0.0228, mean 39.95 Å, width 3.93 Å for a true 3 Å; a second run changes nothing.
+  The page carries these numbers. Until the analysis branch is merged, the program of the
+  release state still gives 2.28 and 5.4 Å.
+- **Worm-like chain.** The equation on `concepts/distance_distributions.md` (label `concept-wlc`)
+  is eq. 77 of Supplementary Note 6 of Barth et al. (arXiv:2107.14770, read as PDF; published as
+  J. Chem. Phys. 156, 141501) with the coefficients of eq. 89 of Everaers, Becker, Rosa
+  (J. Chem. Phys. 154, 024903). IMP.bff 0.15.0a2 computes the same formula with `c_{−1,2}` =
+  **−23/64** and weights without the factor R². The page is written for the corrected formula
+  with R². What depends on R² is the paragraph with the label `concept-wlc-weights` and the note
+  under it, and nothing else; the manual page and the guides 03 and 82 only link to it. If the
+  factor is not taken into the program, change that paragraph and the note. Numbers
+  (`home_checks/check_wlc_change.py`; l 100 Å, R0 52 Å, l_p 12 / 20 / 30 Å): exact rms distance
+  46.0 / 56.6 / 65.3 Å; program before the repair 25.8 / 31.9 / 39.5 Å, E 0.938 / 0.872 / 0.768;
+  corrected with R² 45.7 / 55.6 / 64.5 Å, E 0.678 / 0.487 / 0.326; the old program reaches these
+  E at l_p 37 / 52 / 67 Å. They belong into the changelog (*Results that change*), not into the
+  theory text. After the repair is merged: compare the program with the formula once more.
+- **Stopped flow.** The experiment is hidden (`hidden: True`), so there is no user page. Facts for
+  one: the scheme is integrated from the time of mixing; `timeshift` is that time on the axis of
+  the data, negative when mixing came before zero; before mixing the scheme rests at its starting
+  concentrations; the readers give sqrt(y) errors, which is wrong for a voltage trace.
+- **Self-test.** `getting_started/index.md` (label `getting-started-self-test`) describes
+  `python -m chisurf --self-test`. The self-test came into `release-merge` on 28 Dec (merge
+  f2052dd25), after the last merge into this branch. The text was compared with
+  `chisurf/startup/self_test.py` of that state: the six kinds of checks, the words `ok` and
+  `FAILED`, the last line `ChiSurf works`, the exit code. Not run by me.
+- No Model summary yet: `fret`, `smfret_bursts`, `accurate_fret`, `pda2c`, `pda3c`, `bva`,
+  `burst_2cde`, `imaging_flim_phasor`, `number_and_brightness`, `image_correlation`, `pch_fida`,
+  `accessible_volume`, `h2mm`, `mfd_fitting`, `fret_lines`, `maximum_entropy`,
+  `energy_migration`, `acceptor_density`, `global_analysis`. `manual/fit_models.md` links every
+  model of the fit window to its theory page; where there is no summary the link goes to the page.
+
+# Guides
+
+Nine guides have the box **At a glance** and the section **Check your result**:
+`09_diffusion_fcs`, `10_lifetime_anisotropy_fitting`, `03_polymer_distance_distributions`,
+`112_fret_check`, `08_burst_variance_analysis`, `115_excitation_windows`, `66_alex_suite`,
+`117_burst_sva`, `121_deer_distance_distribution` (new; every concept page must point at a
+guide, `test_docs_crosslinks.py`); `119_burst_variance` has the box and points to guide 08.
+115 have not; 37 of
+them end with a section *Result* and 11 with *Read the result*, which often does the same job.
+The numbers of a "Check your result" must come from the example the tool loads itself and from
+a run on the test machine, or from a test of the tool.
+
+How the numbers of the burst guides were obtained without a window (scripts in the scratch
+folder `home_checks/`, each a few lines):
+
+| Guide | Example | Call |
+|---|---|---|
+| 66, 117, 119 | the ALEX Suite's **Load example** | `chisurf.plugins.burst.alex_suite.api.auto.run_auto([make_demo(folder)])`; its `choices` are the lines of the Results list |
+| 115 | the Excitation Windows tool's **Load example** | `chisurf.plugins.core.excitation_windows.demo.make_demo(folder)`, then `detect_windows` and `check_setup` |
+| 08 | `burst_selection/tests/data/bh_spc132_sm_dna/m000.spc` | the script of the guide's section *Headless* |
+| 121 | the script of the guide's step 1 | `home_checks/check_guide121_deer.py` runs that script as printed, then `fit_create` + `run_fit` for the four models |
+
+Three things found on the way, for whoever writes the next burst guide:
+
+- `demo_run` of `burst_variance/tests` searches the same example with a sliding window (462
+  bursts, not the 491 of the CUSUM search of the Simple mode). Bursts and flanks then cover
+  nearly the whole file: the strict background selection keeps 0.018 s and one photon, and
+  stores 0 / 0.64 / 0 kHz (simulated 0.65 each) with a warning that no reader shows. Reported
+  28 Dec; decided: a background that is not determined is no number, the program shows the
+  reason and subtracts nothing. `guides/15_background_rates.md` says so already; compare its
+  wording with the program when the repair is merged. With the CUSUM run of the Simple mode the
+  rates are 0.66 / 0.66 / 0.67 kHz.
+- **Cleanup keep** is 1 for every burst that passes the fences, also outside the S range (328
+  of 491 in the example; 327 of them in the S range). The cleaned population is keep and
+  selected together; `concepts/burst_cleanup.md` says so now.
+- Static bursts above the mean shot-noise line are not half of all: 12 to 25 % with three
+  slices, about 40 % with thirty (simulation), 35 % on `m000.spc`.
+
+# The built site and the help viewer
+
+State of 28 Dec (`sphinx -E -j 6 -b html`, 487 pages): no warning. 46 965 local links; 58
+targets missing, all in the generated source listings (57 back-links to
+`development/api.html#chisurf.server.<name>`, because the API page documents
+`chisurf.server.app.<name>`; and `_modules/builtins.html`). Search index: lifetime, anisotropy,
+FCS, pile-up, DEER, PELDOR, FRET, burst, PDA, glossary, symbol, install, startup, worm-like are
+found on the expected page, most by title. Navigation: 9 entries at the top, two levels.
+
+What the help viewer's own renderer cannot do, and how the pages avoid it:
+
+| Construct | In the viewer | Write instead |
+|---|---|---|
+| `\begin{cases}` | falls back to text | the cases as sentences and separate equations |
+| inline `\bmod` | becomes a picture | `\ \mathrm{mod}\ ` |
+| inline `\lceil … \rceil` | becomes a picture | "rounded up" in words |
+| inline `\otimes` | becomes a picture | the character ⊗ in the text |
+| `\ddagger` (in `fundamentals/quenching_mechanisms.md`) | falls back to text | open |
+| a MyST comment line (`% …`) | shown as text | no comments in pages |
+
+How a wrapped line changes its meaning (found in the built pages, 28 Dec; all repaired):
+
+| Line begins with | What happens | Where it was |
+|---|---|---|
+| `%` (a wrapped "… 0 % background") | Sphinx drops the line as a comment, the help viewer prints it | `guides/21_lifetime_from_bursts.md`, `concepts/particle_tracking.md`: half a sentence was missing on the site |
+| `+ ` (a wrapped caption **Simulate + Correlate**) | the rest of the paragraph becomes a list item | `guides/18_tttr_simulation.md` |
+| an asterisk inside bold (`**2I*: P+2S**`) | the bold ends early; write `2I\*` | `concepts/tcspc_lifetime.md`, `guides/21_lifetime_from_bursts.md` |
+
+Two scripts find them: `percent_lines.py docs` and `line_start_hazards.py docs` (source), and
+`raw_markup.py <site>` (asterisks, roles and links that reached the reader as text). Still
+open, because the cause is in the program's formatter and not in a page: the reference list
+wraps titles and notes in `*…*` without escaping (`chisurf/plugins/core/help/api/bibliography.py`
+line 196, `build_tools/docs/make_bibliography.py` line 129), so the entries Maus et al. (2001)
+(note "the 2I* statistic") and Kamlet et al. (1983) (title "… parameters pi*, …") show a stray
+asterisk and lose their italics.
+
+A test allows six inline formulas that become pictures (`test_render.py`); one is left
+(`guides/fret_calibration.md`).
+
+A `{src}` role warns at build time when the file does not exist. Text written against another
+branch names such a file as plain code (`chisurf/core/fitting/repeats.py`) until the branch is in.
+
+# The review registry
+
+`python -m chisurf.core.cli help review-check` is the release gate and still fails:
+393 pages signed, 33 stale, 6 unreviewed (432 tracked). A test demands in addition that no manual
+page is stale (`test_review_levels.py`); that holds now.
+
+How a sign-off was recorded in this round, in two ways:
+
+1. Read whole and checked: the new pages, the theory pages with a Model summary,
+   `fundamentals/conventions.md`, `manual/fit_models.md`, the bibliography, `concepts/burst_variance.md`,
+   `concepts/excitation_windows.md`, `guides/112_fret_check.md`, the DEER guide.
+2. By the difference: a page that was signed whole on 25 Dec and whose text at the start of this
+   branch (204280d08) still had the signed hash; every commit that touched it since is of this
+   branch; every changed line was read (`git diff -U0 204280d08 HEAD -- <page>`). 9 pages differ
+   only in the separator of menu paths (checked by a script), 89 in captions, links and checked
+   additions. One commit holds the 77 of them outside the manual (cbee99ae7), one the 22 manual
+   pages (0436d0df9); revert these two to take this kind of sign-off back.
+
+The 33 stale pages:
+
+| Kind | Pages | What a sign-off needs |
+|---|---|---|
+| changed by other branches after the December review | 27, among them `concepts/h2mm.md`, `pch_fida.md`, `parameter_uncertainty.md`, `irf_extraction.md`, `guides/21_lifetime_from_bursts.md`, `66_alex_suite.md`, `15_background_rates.md`, `concepts/terminal.md` | a reading of the whole page |
+| generated: the registers `reference/code.md`, `figures.md`, `tables.md`, `parameters.md`, and `reference/plugins/index.md`, `reference/plugins/irf_estimator.md` | 6 | regenerate after the last merge, then sign |
+
+Six entries of `docs/reference/review_status.json` name plugin pages that no longer exist
+(`burstwise_import`, `calculators`, `fcs_toolbox`, `games`, `traj_tools`, `wizards`), and the six
+generated pages `burst_cleanup`, `burst_variance`, `excitation_windows`, `formats`,
+`pda_histogram`, `table_viewer` are unreviewed. They are generated; findings on them: the column
+"Default" is empty in every parameter table; `formats.md` lists the panels of the staging
+settings as its parameters; four pages say "without declarative parameter sections" although two
+of them have a form. The registers (`reference/code.md`, `figures.md`, `tables.md`) are written
+by `build_tools/docs/make_registers.py` and are stale after every run.
+
+To see what changed on a stale page since its sign-off: the registry hash is the SHA-256 of the
+text with `\n` line ends and without trailing newlines (`content_hash` in
+`chisurf/plugins/core/help/api/review.py`); compare with the page at the commit the branch
+started from.
+
+# Found outside the pages, not changed here
+
+Each of these belongs to another area; the place is given so that it can be taken up there.
+
+| Place | Finding |
+|---|---|
+| `README.md` line 24 | the citation link ends in the stray text `:contentReference[oaicite:20]{index=20}` |
+| `README.md` lines 66 to 68 | installer names without the version; the build writes `ChiSurf-<version>-…` (as `getting_started/index.md` has them) |
+| `chisurf/plugins/core/help/api/bibliography.py` line 196, `build_tools/docs/make_bibliography.py` line 129 | title and note are wrapped in `*…*` without escaping an asterisk inside; two entries of the reference list lose their italics (see "The built site and the help viewer") |
+| `chisurf/plugins/burst/burst_cleanup/manifest.json` | `menu_hidden: true`: the tool has no entry of its own in the menu; `concepts/burst_cleanup.md` names it as the step **Burst cleanup** of Burst Analysis and of the ALEX Suite |
+| `chisurf/plugins/vv_vh_g_factor/gui/gfactor_emtk.view.json`, interface branch | the panel `mixing` (fields *Channel width (ns)*, *ρ (ns)*, *τ (ns)*, *Target rS*) is drawn by no call of `gui/app.py` (it draws `references`, `parameters`, `batch`, `sample`); the table of *Instrumental parameters* still has the row `dt`, the reference table the columns `rho (ns)`, `tau (ns)`. Read in the code, not seen in the window. `guides/91_vv_vh_g_factor.md` names the row `dt` |
+| `chisurf/plugins/core/setup/gui/app.py`, interface branch | the button is **Step through**, the status line counts `Fast-forward n/m`: two words for one thing |
+| `chisurf/core/experiments/tcspc/tcspc_sdt.view.json`, `chisurf/core/experiments/pda3c/simulator.view.json`, interface branch | units still in square brackets (`Channel width [ns]`, `R₀ BG [Å]`) |
+| `docs/reference/plugins/*.md` (generated) | the column *Default* is empty in the parameter tables of the 93 pages that have one |
+| `docs/development/prd_*.md` (5 pages) | planning documents inside the public documentation; whether they stay is the owner's decision. Their paths of one computer are removed |
+| emtk copy `emtk-release` of the test machine | has no `emtk/places.py`; two tests of the help browser fail there at import |
+
+# How the checks were run
+
+On the test machine, outside the repository (folder `out-chisurf-docs`; the check scripts stay
+in its folder `checks`, about 50 files of 0.5 MB, the rest is removed at the end):
+a wrapper that sets the software graphics and thread variables of `t.sh`, puts the docs branch
+(or the read-only copy of the analysis branch) first on `PYTHONPATH` and runs a script with the
+release environment. A check script builds its data in a temporary folder, creates the fit as the
+program does (`ensure_experiments_registered()`, `SessionState`, `fit_create(state,
+dataset_index=0, model_name=…)`, `state.fits[-1]`, `run_fit(state, fit_index=0)`) and prints
+program against formula. **A fit made this way is a `FitGroup`**, as in the program; a check that
+builds `Fit(...)` directly can pass while the Fit button does not (DEER MaxEnt above).
+
+The tests of the documentation and of the help viewer (`test/test_docs_*.py`,
+`chisurf/plugins/core/help/test`): 1310 passed on the test machine on 28 Dec, with the emtk copy
+that has `emtk/places.py`. With the copy `emtk-release` two tests of the help browser fail at
+import ("cannot import name 'places' from 'emtk'"); that is the copy, not the documentation.
+
+# State
+
+| Part | State |
+|---|---|
+| Names and anchors | fixed, above |
+| Reading notes | above; the guides were not read one by one |
+| Introductions | written: `getting_started/` (scope, map, first hour, seven methods, glossary), `fundamentals/conventions.md#symbols-and-units`; DEER is in the map, the glossary and the symbols |
+| Theory | Model summary on five pages (decays, anisotropy, distance distributions, FCS, DEER); the others listed above |
+| Guides and manual | nine guides with aim and result (four of them burst guides, checked against the merged burst branch; the DEER guide is new); `manual/fit_models.md` lists the models of every experiment with theory and guide; menu paths use one separator (→) on all pages |
+| Captions | blocks 1 to 7 of the interface round are written in (block 7: labels written out, units in round brackets, checked against the `view.json` files of `r26-ui`); the program of this branch still shows the old ones until `r26-ui` is merged. Old captions that stay because their tool was not renamed: `r_max[Å] (0=auto)` (DEER), *Min area (px)* (Regions), **Clear all** (FRET lines), **Output** (ALEX creator) |
+| Pictures of windows | none added; `docs/guides/screenshots/first_pages.py` is ready for after the merge |
+| Built site, help viewer | see "The built site and the help viewer" |
+| Review registry | see "The review registry"; the gate is closed |

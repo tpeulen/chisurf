@@ -106,6 +106,23 @@ ChiSurf's parameter report labels every interval with the method that produced
 it, and prefers `mcmc` over `profile` over `laplace` when more than one is
 available.
 
+(concept-undetermined-parameters)=
+**Parameters that the data do not determine.** `laplace` inverts
+$J^{\mathsf T}J$, where $J$ holds the derivatives of the weighted residuals
+with respect to the free parameters. There is no inverse when a parameter does
+not change the residuals, or when others compensate its change. An example is
+the tail of a decay behind the excitation pulse, $a\,e^{-(t-s)/\tau}$: the
+amplitude $a$ and the time shift $s$ change the curve in the same way. The
+program scales every row of $J$ to unit length and finds such combinations by
+their singular values (below $10^{-6}$ of the largest). The parameters in them
+get no error bar, and a note beside the result names them: *The data do not
+determine …: a change of one has no effect or is compensated by the others.
+They have no error bar; fix or link them.* A pseudo-inverse would give these
+parameters the smallest error bars of all. For a tail with 1000 counts in the
+first channel and $\tau$ = 4 ns it gives the amplitude ±0.00008, where ±5.1
+is right once the shift is fixed; $\tau$ keeps ±0.016 ns in both cases
+(`chisurf/core/fitting/curvature.py`).
+
 ### One way to ask
 
 All three sit behind a single engine interface, so a caller declares what it

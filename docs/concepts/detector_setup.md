@@ -85,9 +85,9 @@ cancelled or failed export. Controls and Python interfaces are in the
 - [Measurement and provenance](measurement_database.md).
 - Portable model: {src}`chisurf/core/setup_channel_definition.py`.
 - Reading/LUT adapter: {src}`chisurf/core/data_io/detector_setups.py`.
-- Tools: **Setup › Channel Definition**
+- Tools: **Setup → Channel Definition**
   (`chisurf/plugins/core/setup_channel_definition/`, guide:
   [channel definition](../guides/87_channel_definition.md)), **IRF & BG**
   (`chisurf/plugins/microscopy/img_calibration/`, guide:
-  [calibration](../guides/99_img_calibration.md)), **Tools › TTTR › LUT Tools**
+  [calibration](../guides/99_img_calibration.md)), **Tools → TTTR → LUT Tools**
   (`chisurf/plugins/tttr/tttr_lut_tools/`).

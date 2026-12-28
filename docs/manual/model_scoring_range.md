@@ -9,14 +9,14 @@ tags: [manual, model, scoring, range]
 
 Only the points inside the fit range count for the score. Set it in one of three ways:
 
-- **First** and **Last** (channels) in the **Fit** section of the **Analysis** dock,
+- **First point** and **Last point** (indices of the data points) in the **Fit** section of the **Analysis** dock,
 - drag the edges of the shaded region in the *Fit* plot,
-- **auto**, which picks the range from the data.
+- **Auto range**, which picks the range from the data.
 
 ```{figure} figures/manual_scoring_range.png
 :width: 100%
 
-**First** and **Last** (left) and the shaded region of the plot (right) follow each other. The box in the
+**First point** and **Last point** (left) and the shaded region of the plot (right) follow each other. The box in the
 plot reports the range and the resulting χ²ᵣ.
 ```
 

@@ -22,7 +22,7 @@ The settings form has three groups: **CSV input**, **Timing** and
 ### Source
 
 Type a filename, use **Browse**, or use **Database** to take a dataset from
-MMFDB. **+ Data** reads the selected source; with no source it opens the file
+MMFDB. **Read** reads the selected source; with no source it opens the file
 picker first.
 
 ### Format, columns and errors
@@ -46,15 +46,15 @@ the counting noise of the decay.
 
 ### Timing and polarization
 
-**dt [ns/ch]** is the channel width, **rebin x** / **rebin y** bin the decay
-(**scale dt** multiplies dt by the y-rebin factor; set automatically for
-stacked VV/VH files), and **rep. [MHz]** is the repetition rate. For the shipped IBH sample
+**Channel width (ns)** is the channel width, **Rebin time axis** / **Rebin counts** bin the decay
+(**Scale channel width** multiplies the channel width by the factor of **Rebin counts**; set automatically for
+stacked VV/VH files), and **Repetition rate (MHz)** is the repetition rate. For the shipped IBH sample
 (`test/data/tcspc/ibh_sample/Decay_577D.txt`) use 10 skipped rows and
 0.0141 ns per channel.
 
-**stacked** reads a file holding VV and VH one after the other; **pol.**
-selects VM, VV, VH or both (VV,VH). **g-factor**, the mixing fractions
-**l1**/**l2** and the integer **VH shift [ch]** are applied to the anisotropy
+**Stacked VV/VH** reads a file holding VV and VH one after the other; **Polarization**
+selects *VM (magic angle)*, *VV (parallel)*, *VH (perpendicular)* or *VV/VH (both together)*. **g-factor**, the mixing fractions
+**l1**/**l2** and the integer **VH shift (channels)** are applied to the anisotropy
 pair; **Link l1/l2** keeps l2 equal to l1. The **g-factor** button opens the
 G-factor calibration; closing it after a finished calculation applies the G
 factor, the rounded shift and any mixing estimates it found.
@@ -64,7 +64,7 @@ factor, the rounded shift and any mixing estimates it found.
 1. Choose the source.
 2. Check the format, the skipped and header rows and the columns.
 3. Set the timing and the polarization.
-4. Press **+ Data** and inspect the decay before fitting.
+4. Press **Read** and inspect the decay before fitting.
 
 Headless, with the same settings:
 
@@ -93,15 +93,15 @@ Hickl SPC, …) with `tttrlib`, by histogramming the micro-times. Implemented by
   detector setup, which sets the routing channels, the micro-time window and
   the setup's LUTs; or set **Routine** (the TTTR container type, e.g. `PTU`,
   `HT3`, `SPC-130`) and **Routing chs** by hand.
-- **Acquisition** — **coarsen**, the micro-time binning factor (neighbouring
-  bins are summed), and **shift [bins]**, an integer shift of the histogram.
-- **Anisotropy (VV/VH)** — **VH chs**, **pol.**, **g-factor** and
-  **VH shift [bins]**. With **VH chs** empty the routing channels give one
-  decay and the other three are not used. With **VH chs** set, the routing
-  channels are the parallel (VV) detectors and **pol.** selects the output:
+- **Acquisition** — **Micro-time binning**, the binning factor (neighbouring
+  bins are summed), and **Micro-time shift (bins)**, an integer shift of the histogram.
+- **Anisotropy (VV/VH)** — **VH channels**, **Polarization**, **g-factor** and
+  **VH shift (bins)**. With **VH channels** empty the routing channels give one
+  decay and the other three are not used. With **VH channels** set, the routing
+  channels are the parallel (VV) detectors and **Polarization** selects the output:
   **VV** or **VH** alone, **VV,VH** as two stacked curves (the structure an
   anisotropy fit takes by position, with the g-factor attached), or **VM** =
-  VV + 2 g VH with errors $\sqrt{VV + 4g^2 VH}$. **VH shift [bins]** moves the
+  VV + 2 g VH with errors $\sqrt{VV + 4g^2 VH}$. **VH shift (bins)** moves the
   VH histogram before any of these.
 
 ### What a read does
@@ -130,7 +130,7 @@ version, revision, date, time, author, company and contents.
 
 **Repetition rate [MHz]** and **Channel width [ns]** are read-only, taken from
 the measurement descriptor of the curve chosen in **Preview curve**; for an
-excitation period $T$ in ns the rate is $1000/T$ MHz. **+ Data** reads *every*
+excitation period $T$ in ns the rate is $1000/T$ MHz. **Read** reads *every*
 curve of the file in order, each with its own time axis — the preview does not
 filter. The shipped `test/data/tcspc/BH_SDT/140507p.sdt` holds three 1024-bin
 curves with 0.019537 ns channels and a 600 ns excitation period (1.667 MHz).
@@ -181,7 +181,7 @@ and **Gaussian sigma [ns]**. **Poisson noise** adds counting noise; an empty
 **Simulate** shows the reader's output on log counts — one decay for VM, both
 channels for VV/VH, with the scaled IRF overlaid for display only. **Add**
 adds exactly that simulation (the same noise realization) to the session
-without simulating again; **+ Data** in the Read data dock simulates afresh.
+without simulating again; **Read** in the Read data dock simulates afresh.
 
 ```python
 from chisurf.core.experiments.tcspc.simulator import TCSPCSimulatorSetup
