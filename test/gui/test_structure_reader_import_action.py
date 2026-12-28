@@ -45,7 +45,7 @@ def test_configured_reader_imports_the_actual_148l_structure_once(monkeypatch):
     monkeypatch.setattr(chisurf.core.structure, "Structure", actual_structure)
     imports = reader.get_data(filename=SOURCE.as_posix())
     assert len(loaded) == 1
-    assert loaded[0] == {"p_object": str(SOURCE), "make_coarse": True}
+    assert loaded[0] == {"p_object": SOURCE.as_posix(), "make_coarse": True}
     structure = imports[0]
     assert reader.n_atoms == structure.n_atoms == 1300
     assert reader.n_residues == structure.n_residues == 164

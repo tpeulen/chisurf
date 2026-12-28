@@ -53,7 +53,8 @@ def test_the_session_starts_with_a_blank_temporary_project(shell, _temp_dir):  #
     path = _started(driver, shell)
     assert path.parent == _temp_dir and path.is_file()
     assert path.name.startswith("untitled-") and path.name.endswith(".cs.pto")
-    assert oct(_temp_dir.stat().st_mode & 0o777) == "0o700"
+    if os.name != "nt":  # Windows has no mode bits: the folder is in the user's own profile
+        assert oct(_temp_dir.stat().st_mode & 0o777) == "0o700"
     title = shell.window_title
     assert title.startswith(path.name) and "temporary" in title and title.endswith("ChiSurf")
     driver.frame(2)

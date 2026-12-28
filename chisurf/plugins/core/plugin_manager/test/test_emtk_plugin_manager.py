@@ -46,9 +46,9 @@ def _snapshot(root: Path) -> dict:
             continue
         if path.is_file():
             stat = path.stat()
-            out[str(path.relative_to(root))] = (stat.st_size, stat.st_mtime_ns)
+            out[path.relative_to(root).as_posix()] = (stat.st_size, stat.st_mtime_ns)
         else:
-            out[str(path.relative_to(root)) + "/"] = (0, 0)
+            out[path.relative_to(root).as_posix() + "/"] = (0, 0)
     return out
 
 

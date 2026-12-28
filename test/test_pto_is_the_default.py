@@ -78,7 +78,7 @@ def _photon_filters(text: str) -> list[str]:
 
 def _sources() -> list[Path]:
     files = list(ROOT.rglob("*.py")) + list(ROOT.rglob("*.view.json"))
-    return [p for p in files if "/test" not in str(p) and "/legacy/" not in str(p)]
+    return [p for p in files if "/test" not in p.as_posix() and "/legacy/" not in p.as_posix()]
 
 
 def test_the_container_comes_first_in_the_reader_s_own_list():

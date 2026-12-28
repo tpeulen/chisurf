@@ -30,8 +30,8 @@ def repo(tmp_path, monkeypatch):
     _git(r, "config", "user.name", "Agent")
     _git(r, "config", "user.email", "agent@example.org")
     _git(r, "config", "commit.gpgsign", "false")
-    (r / "log.md").write_text("# Log\n\n- a\n")
-    (r / "code.py").write_text("x = 1\n")
+    (r / "log.md").write_text("# Log\n\n- a\n", newline="\n")
+    (r / "code.py").write_text("x = 1\n", newline="\n")
     (r / "data.bin").write_bytes(b"\x00\x01")
     _git(r, "add", "log.md", "code.py", "data.bin")
     _git(r, "commit", "-q", "-m", "init")
@@ -41,7 +41,7 @@ def repo(tmp_path, monkeypatch):
 
 
 def test_commit_basic_no_trailer_and_index_synced(repo):
-    (repo / "log.md").write_text("# Log\n\n- a\n- b\n")
+    (repo / "log.md").write_text("# Log\n\n- a\n- b\n", newline="\n")
     res = sc.commit(["Log: b", "Body line."], ["log.md"])
     assert _git(repo, "rev-parse", "HEAD").strip() == res.sha
     assert _git(repo, "log", "-1", "--format=%B").strip() == "Log: b\n\nBody line."
@@ -50,10 +50,10 @@ def test_commit_basic_no_trailer_and_index_synced(repo):
 
 def test_stale_blob_dropping_committed_line_is_refused(repo):
     # Agent A commits a bullet.
-    (repo / "log.md").write_text("# Log\n\n- a\n- b\n")
+    (repo / "log.md").write_text("# Log\n\n- a\n- b\n", newline="\n")
     sc.commit("A: b", ["log.md"])
     # Agent B writes the file back from its stale buffer, plus its own bullet.
-    (repo / "log.md").write_text("# Log\n\n- a\n- c\n")
+    (repo / "log.md").write_text("# Log\n\n- a\n- c\n", newline="\n")
     head = _git(repo, "rev-parse", "HEAD")
     with pytest.raises(sc.UnsafeCommitError, match=r"(?s)removes 1 line\(s\).*\| - b"):
         sc.commit("B: c", ["log.md"])
@@ -65,18 +65,18 @@ def test_stale_blob_dropping_committed_line_is_refused(repo):
 
 def test_base_allows_own_edits_of_older_lines(repo):
     base = _git(repo, "rev-parse", "HEAD").strip()
-    (repo / "code.py").write_text("x = 2\n")
+    (repo / "code.py").write_text("x = 2\n", newline="\n")
     sc.commit("edit x", ["code.py"], base=base)
     assert _show(repo, "HEAD", "code.py") == "x = 2\n"
 
 
 def test_concurrent_commit_triggers_retry_and_keeps_both(repo):
-    (repo / "log.md").write_text("# Log\n\n- a\n- mine\n")
+    (repo / "log.md").write_text("# Log\n\n- a\n- mine\n", newline="\n")
     other = repo / "other file.txt"
 
     def race(attempt):
         if attempt == 1:  # another agent lands a commit between build and update-ref
-            other.write_text("theirs\n")
+            other.write_text("theirs\n", newline="\n")
             sc.commit("Other agent", [str(other)])
 
     res = sc.commit("Mine", ["log.md"], _before_update_ref=race)
@@ -92,7 +92,7 @@ def test_unlisted_deletion_refused_and_remove_allows_it(repo):
         sc.commit("rm", ["data.bin"])
     # Unrelated deletions in the real index are never swept in.
     _git(repo, "rm", "-q", "--cached", "code.py")
-    (repo / "log.md").write_text("# Log\n\n- a\n- b\n")
+    (repo / "log.md").write_text("# Log\n\n- a\n- b\n", newline="\n")
     res = sc.commit("log only", ["log.md"])
     assert _git(repo, "show", "--name-only", "--format=", res.sha).split() == ["log.md"]
     res = sc.commit("rm data", removes=["data.bin"])
@@ -102,7 +102,7 @@ def test_unlisted_deletion_refused_and_remove_allows_it(repo):
 
 
 def test_allow_drop_permits_intended_removal(repo):
-    (repo / "log.md").write_text("# Log\n")
+    (repo / "log.md").write_text("# Log\n", newline="\n")
     with pytest.raises(sc.UnsafeCommitError):
         sc.commit("trim", ["log.md"])
     res = sc.commit("trim", ["log.md"], allow_drop=["log.md"])
@@ -111,8 +111,8 @@ def test_allow_drop_permits_intended_removal(repo):
 
 
 def test_reordered_lines_are_not_a_drop(repo):
-    (repo / "log.md").write_text("# Log\n\n- b\n- a\n")
-    (repo / "log.md").write_text("- a\n# Log\n\n- new\n")
+    (repo / "log.md").write_text("# Log\n\n- b\n- a\n", newline="\n")
+    (repo / "log.md").write_text("- a\n# Log\n\n- new\n", newline="\n")
     sc.commit("reorder", ["log.md"])
     assert _show(repo, "HEAD", "log.md") == "- a\n# Log\n\n- new\n"
 
@@ -136,8 +136,8 @@ def test_empty_and_missing_refused(repo):
 def test_cli_paths_with_spaces(repo, capsys):
     d = repo / "dir with space"
     d.mkdir()
-    (d / "a b.txt").write_text("1\n")
-    (d / "c.txt").write_text("2\n")
+    (d / "a b.txt").write_text("1\n", newline="\n")
+    (d / "c.txt").write_text("2\n", newline="\n")
     rc = se.main(
         [
             "commit",
@@ -157,23 +157,25 @@ def test_cli_paths_with_spaces(repo, capsys):
     sha = _git(repo, "rev-parse", "HEAD").strip()
     assert sha in capsys.readouterr().out
     # A refusal is a non-zero exit with a message, not a traceback.
-    (repo / "log.md").write_text("# Log\n")
+    (repo / "log.md").write_text("# Log\n", newline="\n")
     assert se.main(["commit", "-m", "bad", "--file", "log.md"]) == 1
     assert "refusing" in capsys.readouterr().err
 
 
 def test_patch_commits_own_hunk_and_leaves_the_other_agents_edit_uncommitted(repo, tmp_path):
     # code.py holds two agents' uncommitted edits; only one hunk is mine.
-    (repo / "code.py").write_text("x = 1\n" + "".join(f"k{i} = {i}\n" for i in range(12)))
+    (repo / "code.py").write_text(
+        "x = 1\n" + "".join(f"k{i} = {i}\n" for i in range(12)), newline="\n"
+    )
     sc.commit("more lines", ["code.py"])
     lines = (repo / "code.py").read_text().splitlines(keepends=True)
     lines[0] = "x = 2  # mine\n"
     lines[-1] = "k11 = 'theirs'\n"
-    (repo / "code.py").write_text("".join(lines))
+    (repo / "code.py").write_text("".join(lines), newline="\n")
     full = _git(repo, "diff", "-U1", "--", "code.py")
     head, first, _second = full.split("\n@@")[0], full.split("\n@@")[1], full.split("\n@@")[2]
     mine = tmp_path / "mine.diff"
-    mine.write_text(head + "\n@@" + first + "\n")
+    mine.write_text(head + "\n@@" + first + "\n", newline="\n")
     sc.commit("mine only", patches=[str(mine)])
     committed = _show(repo, "HEAD", "code.py")
     assert "x = 2  # mine" in committed and "theirs" not in committed

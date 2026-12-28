@@ -315,7 +315,7 @@ def test_no_module_imports_retired_package(module):
     exempt = _ALLOWED_PREFIXES.get(module, ())
     offenders = []
     for path in _python_sources():
-        rel = str(path.relative_to(REPO_ROOT))
+        rel = path.relative_to(REPO_ROOT).as_posix()
         if rel in _ALLOWED or rel.startswith(exempt):
             continue
         if module in _TEST_ORACLE and _is_test_file(path):

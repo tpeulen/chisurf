@@ -124,7 +124,7 @@ class TestTheSerializationBoundary:
         assert to_payload(np.arange(3)) == [0, 1, 2]
         assert to_payload({"a": np.float64(1.5)}) == {"a": 1.5}
         assert to_payload([np.int64(2)]) == [2]
-        assert to_payload(Path("/tmp/x")) == "/tmp/x"
+        assert to_payload(Path("/tmp/x")) == str(Path("/tmp/x"))
 
 
 class TestTheRoundTripValidatesAgainstTheManifest:

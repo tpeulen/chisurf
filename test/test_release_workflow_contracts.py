@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -92,6 +93,9 @@ def test_e2e_uses_the_same_module_sources_as_unit_tests():
     assert any("xvfb" in step.get("run", "") and "libgl1-mesa-dev" in step["run"] for step in e2e)
 
 
+@pytest.mark.skipif(
+    sys.platform == "win32", reason="runs a step's bash script; `bash` on Windows starts WSL"
+)
 @pytest.mark.parametrize("name", PRIVATE_MODULE_WORKFLOWS)
 def test_missing_private_module_key_fails_with_an_actionable_error(name, tmp_path):
     """A missing key is a failed prerequisite, never a silently skipped module."""

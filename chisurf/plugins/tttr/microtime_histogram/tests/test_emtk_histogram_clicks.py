@@ -299,7 +299,7 @@ def test_burst_runs_are_picked_from_the_workspace(ui, tmp_path):
     )
     receive_bursts(ui.app, {"bursts": [f"{container}/demo search"]})
     ui.settle()
-    assert ui.app.model.burst_files == [f"{container}/demo search"]
+    assert [Path(p) for p in ui.app.model.burst_files] == [Path(container) / "demo search"]
 
 
 # -- options ----------------------------------------------------------------------------------------------- #

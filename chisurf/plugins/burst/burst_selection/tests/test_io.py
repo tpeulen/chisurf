@@ -131,7 +131,7 @@ def test_zip_output_folder_roundtrip(tmp_path: Path) -> None:
         zf.extractall(str(extract_dir))
 
     extracted_files = sorted(
-        str(p.relative_to(extract_dir)) for p in extract_dir.rglob("*") if p.is_file()
+        p.relative_to(extract_dir).as_posix() for p in extract_dir.rglob("*") if p.is_file()
     )
     expected = sorted(["Info/params.json", "bi4_bur/test.bur"])
     assert extracted_files == expected

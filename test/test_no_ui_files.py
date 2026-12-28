@@ -49,7 +49,7 @@ def test_no_ui_loader_tokens():
     violations = []
     for top in ("chisurf", "test", "build_tools"):
         for path in sorted((ROOT / top).rglob("*.py")):
-            relative = str(path.relative_to(ROOT))
+            relative = path.relative_to(ROOT).as_posix()
             if relative == "test/test_no_ui_files.py":
                 continue
             try:
