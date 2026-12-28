@@ -321,6 +321,7 @@ $\tau_D = 0.517$ ms. Use the general model or the `3D Gauss…` entries for
 curves read by ChiSurf.
 ```
 
+(concept-fcs-calibration)=
 ### A worked calibration
 
 Take a reference dye of known diffusion coefficient — Rhodamine 6G, whose
@@ -499,6 +500,95 @@ Python API defaults to no bound, so set it explicitly when comparing the two.
 Every input burst keeps a row in the results, a NaN sentinel where no estimate
 was made, so a skipped burst cannot shift later diffusion times onto the wrong
 bursts.
+
+(concept-fcs-correlation-summary)=
+## Model summary
+
+This is what the model `FCS (general: diffusion + bunching/anticorr)` of the
+experiment FCS computes when **Type** is *Gauss* (the start value) or
+*Two-focus*. *MDF* replaces the diffusion factor by a numerically computed
+one: {doc}`/guides/05_enderlein_mdf_two_focus_fcs`. The models of the equation
+catalogue (`Parse-Model`) show their own equation in the editor; for their
+amplitude see {ref}`concept-fcs-correlation-amplitude`.
+
+**Assumptions.** One species diffuses freely in three dimensions. The
+detection volume is a three-dimensional Gaussian with the $1/e^2$ radii
+$w_{xy}$ and $w_z$. Blinking does not depend on the position of the molecule,
+so its factors multiply the diffusion factor. Background photons are not
+correlated.
+
+**Fitted equation.**
+
+$$
+G(\tau) = b + \frac{X_B}{N}\; g_D(\tau)\;
+          \prod_i \Big(1 - a_{b,i} + a_{b,i}\, e^{-\tau/\tau_{b,i}}\Big)\;
+          \prod_j \Big(1 - a_{ac,j}\, e^{-\tau/\tau_{ac,j}}\Big),
+$$
+
+$$
+g_D(\tau) = \Big(1 + \frac{4D\tau}{w_{xy}^2}\Big)^{-1}
+            \Big(1 + \frac{4D\tau}{w_z^2}\Big)^{-1/2}
+            \exp\!\Big[-\frac{d^2}{w_{xy}^2 + 4D\tau}\Big],
+\qquad
+X_B = \Big(\frac{\langle I\rangle - B}{\langle I\rangle}\Big)^{2}.
+$$
+
+The exponential with the distance $d$ of the two foci is there only with
+*Two-focus*; it follows from correlating two Gaussian volumes that are $d$
+apart. $\langle I\rangle$ is the mean count rate that the file of the curve
+carries. Without a count rate in the file, or with $B = 0$, $X_B = 1$.
+
+**Parameters as the program shows them.**
+
+| Box | Name | Symbol | Unit | Meaning |
+|---|---|---|---|---|
+| **3D Gaussian** | `N` | $N$ | 1 | mean number of molecules in $V_\text{eff} = \pi^{3/2} w_{xy}^2 w_z$ that are not dark |
+| | `D[µm²/s]` | $D$ | µm²/s | diffusion coefficient |
+| | `w_r[nm]` | $w_{xy}$ | nm | lateral $1/e^2$ radius; fixed at first, 250 nm |
+| | `w_z[nm]` | $w_z$ | nm | axial $1/e^2$ radius |
+| | `b` | $b$ | 1 | baseline; 1 for a normalised curve |
+| | `d_foci[nm]` | $d$ | nm | distance of the two foci; 0 with *Gauss* |
+| | `BG[kHz]` | $B$ | kHz | count rate of the background; fixed at first, 0 |
+| | `s` | $s$ | 1 | computed: $w_z / w_{xy}$ |
+| | `ε[kHz]` | | kHz | computed: brightness $(\langle I\rangle - B)/N$ |
+| **Bunching terms** | `a_b1`, `a_b2`, … | $a_{b,i}$ | 1 | dark fraction of term $i$ |
+| | `τ_b1[ms]`, … | $\tau_{b,i}$ | ms | its relaxation time |
+| **Anticorr terms** | `a_ac1`, … | $a_{ac,j}$ | 1 | depth of dip $j$ |
+| | `τ_ac1[ns]`, … | $\tau_{ac,j}$ | ns | its relaxation time |
+
+The lag time of the curve is in milliseconds. Only $D/w_{xy}^2$ and $D/w_z^2$
+are measured in one focus, so `D`, `w_r` and `w_z` cannot all be free: `w_r`
+comes from a calibration with a dye of known $D$
+({ref}`concept-fcs-calibration`). The diffusion time
+is $\tau_D = w_{xy}^2/(4D)$.
+
+**Objective.** Weighted least squares; the weights are the standard
+deviations that the curve carries ({ref}`concept-fcs-error-bars`,
+{ref}`concept-fitting-objectives`). **Uncertainty.** As for every fit:
+{ref}`concept-parameter-uncertainty`.
+
+**Order of the calculation.** (1) Diffusion factor. (2) Bunching factors.
+(3) Anticorrelation factors. (4) Amplitude $X_B/N$. (5) Baseline $b$.
+
+**Where the model fails.** See *Assumptions, and when they break* above. In
+short: the focus is not a Gaussian; $s$ is hardly determined by one curve;
+bleaching and saturation change the apparent $\tau_D$; a relaxation time close
+to $\tau_D$ cannot be separated from diffusion.
+
+**Checked.** Program against the equation computed separately, on the lag
+axis of the example (0.1 µs to 1 s, 160 points), with $N$ = 2, $D$ = 30 µm²/s,
+$w_{xy}$ = 250 nm, $w_z$ = 800 nm: diffusion alone, with one bunching term
+(0.2 at 3 µs), with an anticorrelation term added (0.5 at 5 ns), and
+*Two-focus* with $d$ = 400 nm agree within 2 × 10⁻¹⁶. With a count rate of
+20 kHz and `BG` = 1 kHz the amplitude is 0.9025 of the one without
+background, which is $(19/20)^2$, and `ε` is 9.5 kHz. The fit of the example
+(made with $N$ = 2, $\tau_D$ = 0.5 ms, $s$ = 4, that is $D$ = 31.25 µm²/s and
+$w_z$ = 1000 nm at $w_{xy}$ = 250 nm) returns $N$ = 2.0009,
+$D$ = 30.2 µm²/s, $w_z$ = 819 nm with χ²ᵣ = 0.870.
+
+**Module.** {src}`chisurf/core/models/fcs/general.py` (diffusion factor,
+amplitude, baseline) and {src}`chisurf/core/models/fcs/relaxation.py`
+(bunching and anticorrelation).
 
 ## References
 
