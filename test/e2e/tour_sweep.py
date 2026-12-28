@@ -45,11 +45,24 @@ PARTS = {
     "fret_check.page": "chisurf.plugins.burst.fret_check.app.frame:make_app",
     "fret_docking.docking": "chisurf.plugins.modelling.fret.gui.docking_card:make_app",
     "fret_docking.pair_selection": "chisurf.plugins.modelling.fret.gui.pair_selection_app:make_app",
-    "quenching_estimator.analysis": "chisurf.plugins.quenching_estimator.gui.analysis_card:make_card",
+    "quenching_estimator.analysis": "test.e2e.tour_sweep:short_quenching_analysis",
     "setup.acquisition": "chisurf.plugins.core.setup.gui.acq_app:make_app",
     "setup.fonts": "chisurf.plugins.core.setup.gui.fonts_app:make_app",
     "updater.packages": "chisurf.plugins.core.updater.gui.package_app:PackageApp",
 }
+
+
+def short_quenching_analysis():
+    """The Analysis page of the quenching tool with a run of seconds: the shipped measurements, a
+    stand-in for the site tables and few searches. The quick preset itself takes about 20 minutes."""
+    from chisurf.plugins.quenching_estimator.gui.analysis_card import AnalysisModel, make_card
+    from chisurf.plugins.quenching_estimator.test.test_emtk_analysis_card import FAST
+    from chisurf.plugins.quenching_estimator.test.test_inference_graph_fit import FakeLibrary
+
+    model = AnalysisModel(library=FakeLibrary(), fit_overrides=FAST)
+    model.workers = 1
+    return make_card(model)
+
 
 #: Tours of the steps only a workflow has: ``<workflow>.<step>`` -> (workflow, role of the step).
 #: They are walked inside the workflow, on its example.
