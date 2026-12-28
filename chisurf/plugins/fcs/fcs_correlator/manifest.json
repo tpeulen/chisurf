@@ -2,6 +2,7 @@
  "id": "fcs_correlator",
  "version": "1.0.0",
  "display_name": "Spectroscopy:Correlation:FCS",
+  "keywords": ["correlate", "correlation curve", "autocorrelation", "cross-correlation", "FCCS", "ptu", "TTTR", "diffusion", "photon filter"],
  "icon": "〰️",
  "description": "The FCS workflow: multi-tau correlation of TTTR photon streams in five steps -- channel definitions (detectors and PIE windows), files, optional photon/burst filter, correlation, and screening and merging of the curves. Filter Calc... hands the files to the fFCS Filter Calculator.",
  "authors": [
@@ -16,11 +17,13 @@
   "cli": "fcs-correlate=chisurf.plugins.fcs.fcs_correlator.cli:cli",
   "emtk": "chisurf.plugins.fcs.fcs_correlator.gui.app:make_app"
  },
+ "requires": {
+  "formats": "*"
+ },
  "optional_requires": {
   "fcs_channel_preset": "*",
   "fcs_filter_calculator": "*",
-  "fcs_merger": "*",
-  "formats": "*"
+  "fcs_merger": "*"
  },
  "accepts": [
   {

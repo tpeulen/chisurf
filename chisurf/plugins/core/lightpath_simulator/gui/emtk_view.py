@@ -41,6 +41,7 @@ from emtk.i18n import tr
 
 from chisurf.emtk.node_editor.control import NodeContentRenderer
 from chisurf.emtk.node_editor.document import GraphNode
+from chisurf.emtk.plot_ink import readable
 from chisurf.plugins.core.lightpath_simulator.backend.crosstalk import WAVELENGTHS
 
 __all__ = ["BeampathContent", "PROBE_CATEGORY"]
@@ -429,7 +430,7 @@ class BeampathContent(NodeContentRenderer):
                 implot.set_next_line_style(INPUT_COLOUR, 1.0 * scale)
                 implot.plot_line("in", axis, incoming)
             if outgoing is not None:
-                implot.set_next_line_style(OUTPUT_COLOUR, 2.0 * scale)
+                implot.set_next_line_style(readable(OUTPUT_COLOUR), 2.0 * scale)
                 implot.plot_line("out", axis, outgoing)
             self._draw_characteristic(axis, characteristic, scale)
         finally:
@@ -462,7 +463,7 @@ class BeampathContent(NodeContentRenderer):
             return
         curve = _normalised(np.asarray(characteristic, dtype=float))
         if curve is not None:
-            implot.set_next_line_style(CHARACTERISTIC_COLOUR, 1.5 * scale)
+            implot.set_next_line_style(readable(CHARACTERISTIC_COLOUR), 1.5 * scale)
             implot.plot_line("char", axis, curve)
 
 

@@ -229,6 +229,7 @@ def apply_drift(
     -----
     *shifts* are measured displacements, so each frame is moved by the
     **negative** of its entry to bring it back onto the reference.
+    A frame moves by whole pixels: a fraction of *shifts* is rounded, no photon is interpolated.
     """
     stack = np.asarray(images, dtype=float)
     sh = np.asarray(shifts, dtype=float)

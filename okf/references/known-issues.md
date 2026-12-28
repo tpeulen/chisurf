@@ -4,6 +4,161 @@ title: Known issues
 description: Open, resolved and withdrawn defects with their measurement, owner and status, newest first.
 ---
 
+## The rotation of a reference dye is found too long; its response comes out too wide (found 2026-12-28)
+
+status: open 2026-12-28 — in ChiSurf (`irf_estimator/core/extraction.py`: `reference_rotation`, `reference_fit`).
+
+Burst MLE and the IRF Estimation take the response from a reference dye with one lifetime. The rotation it needs is the one
+at which the responses of VV and VH look most alike after 100 steps of the deconvolution. After 100 steps neither is
+finished: on ideal decays without noise the search gives 0.61 ns for a rotation of 0.40 ns, and 0.27 ns for 0.20 ns. After
+10000 steps the smallest difference is at 0.40 ns.
+
+Consequences: the example of Burst Analysis gives 2.95 ns for 3.0 ns (3.00 ns with the scatter file as response), and the
+reference fit prefers G 0.88 where 0.92 is right. On ideal decays the lifetimes of a burst fit are 5 to 15 ps short,
+the rotations up to 7 % short.
+
+`reference_fit` also weights each bin by its measured counts. With 9 counts per bin of background it finds 7.7, and chi2r
+is 0.2 too high. Because of both, `test_r_g_takes_the_red_detectors_calibration_placed_at_the_green_window` fails (chi2r
+1.62, limit 1.6). The limit is right: before the example was repaired, 8 seeds gave 1.47 to 1.85, and the seed of the test
+happened to be a low one (1.48).
+
+**Where to pick this up.**
+
+- Open: take one response from VV + 2 G VH, in which the rotation cancels (with l1 and l2 in the weights), then fit the
+  rotation to VV and VH with Poisson weights. On the same ideal decays this gives 0.398 +- 0.004 ns for 0.40 ns.
+- Open: `polarised_kernels` does not know l1 and l2; the burst fit does.
+
+---
+
+## emtk: the tooltip of a plot showed only over its legend (found and resolved 2026-12-28)
+
+status: resolved 2026-12-28 — emtk 0.1.62 (commit 7d34c1b). After `implot.end_plot()` the last item is now
+the plot itself: `im.is_item_hovered()` in the middle of a 400 x 300 plot is `True` and `im.get_item_rect()` gives
+(0, 0, 400, 300). Before, the last item was the last entry of the legend, so `im.set_item_tooltip(...)`
+after `end_plot()`, which ChiSurf writes in 37 places, never showed over the plot, and a guided tour marked
+a scrap of about 70 x 11 pixels.
+
+The tools whose tour names a plot take its place inside the plot
+(`implot.get_plot_pos()`, `implot.get_plot_size()`); this stays right.
+
+---
+
+## Two writers of the program itself: the second was sometimes refused instead of waiting (found and resolved 2026-12-28)
+
+status: resolved 2026-12-28 — in ChiSurf; the lock of tttrlib still leaves out the number of the holder.
+
+In one of seven walks through Burst Analysis on a loaded server the Background step said "could not write the
+container ... is open for writing by another process", although only ChiSurf had the file open.
+`Measurement._writer_lock` (`chisurf/plugins/core/formats/pto.py`) let a writer wait only when the refusal named a
+process of its own. tttrlib does not always name one: four threads that take turns at one
+`PtoWriteLock` for 5 s were refused 9016 times, 4953 times without a pid (the holder has made the
+lock file but not yet written its number).
+
+Now a refused writer asks again (`Measurement._acquire_waiting`). It waits 120 s for a writer of this program,
+and 3 s (`FOREIGN_WRITER_S`) for a process that it does not know or that is not named; these 3 s begin again
+whenever the lock file is a new one, so a program that writes many small results is not taken for
+one that hangs. A program that keeps the container open is reported with its pid after 3 s, no longer at once.
+
+In tttrlib, `PtoWriteLock.acquire` (`ext/python/PtoMfdb.py`) could name the holder always: when the text of the
+lock file is empty, read it again for a few milliseconds before "another process" is said.
+
+---
+
+## The example of Burst Analysis gave 3.14 ns for a dye of 3.0 ns (found and resolved 2026-12-28)
+
+status: resolved 2026-12-28 — in ChiSurf (`chisurf/plugins/burst/burst_analysis/sample_session.py`).
+
+**Load example**, **Run remaining** fitted 3.135 ns to the decay of all bursts; the mean of the single bursts was
+3.110 +- 0.016 ns. The fit was right. `_polarised` sent every photon to VV or VH, with the odds
+(1 + 2 r) : (1 - r). A detector pair does not see the light polarised along the beam, so it sees only
+(2 + r) / 3 of the photons, more of the early ones. Without this loss VV + 2 G VH is
+3 f(t) / (2 + r(t)) and no longer the fluorescence decay f(t).
+
+Now a photon is kept with the probability (2 + r) / 3, and the emission rate is higher by the inverse of its
+mean, so that a burst has as many photons as before.
+
+A second fault of the same example, smaller: the simulation engine gives the channel of a delay, and the example took it for
+the delay itself, so every photon was half a channel (16 ps) early. The photons are now spread over their channel.
+
+Checked with 8 seeds of the repaired example, summed decay of all bursts, truth 3.0 ns: 3.000 +- 0.008 ns with the
+response of the simulation, 3.000 +- 0.008 ns with the response from the scatter file, but 2.949 +- 0.010 ns with the
+response that the window takes from the reference dye (20 seeds: 2.951 +- 0.006 ns). The rest is the open fault
+"The rotation of a reference dye is found too long".
+
+Checked for the same fault: `burst/simulate.py` (VV + 2 G VH within two standard errors of tau, r within 0.001, six
+settings), `test/pipelines/truth.py` (draws from the sum curve of both detectors), tttrlib's `SimEngine` with `r0` (photons
+along the beam are lost; right for many molecules), the curve examples (both curves have one scale). The
+pixel-wise MLE example had the fault in its code, without effect because its r0 is 0; it is corrected too.
+
+---
+
+## The example of Region MLE and Spot Finder had an impossible polarisation (found and resolved 2026-12-28)
+
+status: resolved 2026-12-28 — in ChiSurf (`simulate_molecule_mixture`).
+
+The fit of the example found the lifetimes within 3 %, but 2I\* was about 60 and the weighted residuals
+reached +-100. The counts of VV and VH in the four regions were 4180/53312, 10941/46249, 125084/4562
+and 127434/13052, ratios from 0.08 to 27; with r0 = 0.38 the ratio lies between 1 and 2.8.
+
+Cause: `simulate_molecule_mixture` (`chisurf/core/fluorescence/imaging/simulate.py`) handed `r0` and `D_rot` to
+`SimSpecies`. The simulator then gives each molecule one random direction, and each region was one molecule:
+its direction set the ratio and the brightness. This was also the "photon yield depends on the index" below.
+Measured with four equal molecules (brightness 20000, tau 2 ns, 48 x 48 pixels, photons VV + VH):
+
+| | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|
+| r0 = 0 | 129601 | 129877 | 129506 | 129375 |
+| r0 = 0.38, seed 7 | 659 | 32336 | 365707 | 228493 |
+| r0 = 0.38, seed 8 | 77746 | 33 | 42235 | 62276 |
+
+`rho > 0` was no way out: the emission then turns while the dye is excited, but the direction in which the
+molecule absorbs stays the same for the whole measurement. The mean over many molecules is right (2000
+molecules, r0 = 0.38, tau 4 ns, rho 1 ns: r = 0.073 to 0.078, expected 0.076); one molecule gives r from
+-0.11 to 0.19, depending on the seed. In tttrlib, `rot_step_` (`modules/simulation/src/SimEngine.cpp`)
+is computed for the rotation between two photons and never used.
+
+Now each place holds two species, one that emits only into VV and one only into VH, each with its own decay
+(1 + 2 r(t) and 1 - r(t), r(t) = r0 exp(-t/rho)), as in `chisurf/core/fluorescence/burst/simulate.py`;
+`r0` and `D_rot` of the species stay zero, and the compensation of the brightness is gone. Thirty
+simulated scans of 60 000 photons per region, fitted with r0 = 0.38 and rho = 1 ns:
+
+| true tau / ns | 1.0 | 3.6 | 2.2 | 0.6 |
+|---|---|---|---|---|
+| fitted tau, mean +- scatter | 1.008 +- 0.005 | 3.618 +- 0.030 | 2.206 +- 0.011 | 0.607 +- 0.003 |
+
+The anisotropies agree within 0.001 (12 scans, scatter 0.003 to 0.004) and 2I\* is 0.96, 1.03, 1.00 and 1.21.
+The 1 % on the two short lifetimes comes from `irf_threshold_fraction` = 0.08 of `build_irf_vv_vh`, which
+cuts the foot of the IRF; with 0.02 or 0 it is gone (0.601 and 0.599 ns for 0.6 ns).
+`test/core/test_mixture_dataset.py` holds the numbers.
+
+---
+
+## Pixel intensity: the count-rate map was 1000 times too small (found and resolved 2026-12-28)
+
+status: resolved 2026-12-28 — commit 7a434d792.
+
+`chisurf/plugins/microscopy/img_pixel_intensity/gui/view_model.py` had `rate = n_all / (dwell * 1000.0)`:
+`dwell` comes from tttrlib's line duration in ms, so `n_all / dwell` is already kHz. A pixel with 125
+photons in 20 µs has 6250 kHz; the map showed 6.25, and the background in kHz of the IRF & BG step was
+subtracted from the wrong number. The tool's own test computed the expected rate with the same
+factor and passed.
+
+---
+
+## Accurate FRET never got its check mark in Burst Analysis and the ALEX Suite (found and resolved 2026-12-28)
+
+status: resolved 2026-12-28 — commit f716ea73a. `step_done()` in
+`chisurf/plugins/burst/burst_analysis/gui/native.py` had no branch for `accurate_fret` and four
+other steps; a step now has its mark once its model holds a result.
+
+---
+
+## Doc render sweep: inline code spans overlap the text after them (found 2026-10-25, resolved 2026-12-28)
+
+status: resolved 2026-12-28 — with emtk 0.1.61 `chisurf/plugins/core/help/test/test_emtk_doc_render_sweep.py`
+passes completely (21 tests, all help pages at 800x600 and full size). It had reported 18 overlaps, each an
+inline code span against the text right after it.
+
 ## A parameter cannot store "undefined": IMP.bff's port turns NaN into 2.2e-308 (found 2026-12-25)
 
 status: open — with the owner; left as it is for IMP.bff 0.15.0a2. `GraphPort.cpp:48` replaces a written
@@ -452,12 +607,6 @@ molecules) `tttrlib.auto_calibrate` returns α = 0.0 while β (0.80) comes out p
 biased by the uncorrected leakage. Measure: run the scenario with `auto_calibrate=True` through
 `chisurf.plugins.burst.fret_check.jobs.analyse` and print `factors_used`; compare with the simulator's
 `Scenario` leakage. Blocks: trusting auto-calibrated α on PIE; explicit factors are unaffected.
-
-## Doc render sweep: inline code spans overlap the text after them (found 2026-10-25, resolved 2026-12-28)
-
-status: resolved 2026-12-28 — with emtk 0.1.61 `chisurf/plugins/core/help/test/test_emtk_doc_render_sweep.py`
-passes completely (21 tests, all help pages at 800x600 and full size). It had reported 18 overlaps, each an
-inline code span against the text right after it.
 
 ## Agent's distance-distribution fit is only validated on cw data: PIE window truncation unmeasured (found 2026-10-25)
 
@@ -2905,6 +3054,10 @@ species with four fluorophores equals one species each), `independent_molecules`
 (`True`/`False`/default identical), and the excitation PSF (widening it 2.3×
 scales every entry and leaves the ratios alone). The photons land *at* the
 molecule, so this is not misattribution to the wrong pixel.
+
+**Explained 2026-12-28.** The species of this test had r0 = 0.38, and the simulator gave each
+molecule one random direction; see "The example of Region MLE and Spot Finder" above. The
+compensation described next is gone.
 
 **Compensated, visibly, in one place.** `test/data/mixture/make_mixture.py`
 scales each blob's brightness by the measured per-index yield, which is linear
@@ -8244,6 +8397,13 @@ causes, both in the average over the distances:
 **Open: three states and more.** They still take the collapsed probabilities and sampled occupation
 times, so their rates are fast by some tens of percent, and they do not nest the static model. The
 same points need quantiles of a law in two or more dimensions.
+
+**Open, found 2026-12-28: the last data point is in no fit.** The range is `[xmin, xmax)` everywhere,
+and the setter `Fit.xmax` clamps to `len - 1`, so the point with the last index is never used. The
+texts at *Last* say so since then. A change moves nearly every reference value a little (nine
+autoscale curves in `test/fitting` by 0.01 to 0.26 %), so it was left for the next round. Places:
+`chisurf/core/fitting/fit.py`, the setter and `initialise_fit_range`; the ranges the FCS reader
+proposes; `chisurf/server/services/fits.py`.
 
 **Found 2026-07-26 while adding typeset labels.** `pytest test/fitting` used to
 **abort the interpreter** part-way through (~47 %), so everything after it never

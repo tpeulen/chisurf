@@ -57,6 +57,8 @@ class DriftResult:
         ``'image'`` for TIFF-like sources, ``'tttr'`` for photon streams.
     source : str
         The file the stack came from.
+    mode : str
+        How ``after`` was shifted: ``'wrap'`` or ``'constant'``.
     """
 
     shifts: np.ndarray
@@ -65,6 +67,7 @@ class DriftResult:
     channel_names: list[str]
     kind: str = "image"
     source: str = ""
+    mode: str = "wrap"
 
     @property
     def n_frames(self) -> int:
@@ -157,6 +160,7 @@ def measure_drift(
         channel_names=list(stack.channel_names),
         kind=stack.kind,
         source=str(filename),
+        mode=mode,
     )
 
 
@@ -250,14 +254,13 @@ def correct_photon_image(
     """
     import tttrlib
 
+    from chisurf.plugins.core.formats.staging import open_tttr
+
     if not is_photon_stream(filename):
         raise ValueError(f"{filename} is not a photon stream")
 
-    tttr = (
-        tttrlib.TTTR(str(filename), reading_routine)
-        if reading_routine
-        else tttrlib.TTTR(str(filename))
-    )
+    # A file that names its own format is read as that, whatever *reading_routine* says.
+    tttr = open_tttr(str(filename), reading_routine or None, apply_lut=False)
     clsm = tttrlib.CLSMImage(tttr_data=tttr, channels=list(channels or [0]), fill=True)
     shifts = correct_clsm_drift(
         clsm,

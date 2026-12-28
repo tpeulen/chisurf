@@ -6,6 +6,8 @@ actions, list items, colour stability) are covered by the click tests in
 ``test_emtk_filter_clicks.py`` and ``test_emtk_filter_panel.py``.
 """
 
+import re
+
 import numpy as np
 import pytest
 
@@ -698,3 +700,80 @@ def test_derived_fret_efficiencies_are_available_without_a_fret_fit():
     derived = [float(np.clip(1.0 - t / 4.0, 0.0, 0.999)) for t in taus]
     assert derived == pytest.approx([0.5, 0.0])
     assert hasattr(FilterModel, "_add_fret_autofit_species")
+
+
+@pytest.mark.parametrize(
+    ("name", "content", "told"),
+    [
+        ("broken.ptu", b"no photons in here" * 40, "broken.ptu: "),
+        ("notes.txt", b"a page of notes, no numbers", "notes.txt holds no decay histogram"),
+    ],
+)
+def test_a_file_without_a_decay_is_refused_by_name(tmp_path, name, content, told):
+    """Its bytes used to be read as numbers: a histogram of nonsense without a word."""
+    from chisurf.plugins.fcs.fcs_filter_calculator.gui.decay_io import load_vector
+
+    path = tmp_path / name
+    path.write_bytes(content)
+    with pytest.raises(ValueError, match=re.escape(told)):
+        load_vector(path)
+
+
+def test_counts_saved_as_raw_numbers_are_still_read(tmp_path):
+    from chisurf.plugins.fcs.fcs_filter_calculator.gui.decay_io import load_vector
+
+    counts = np.array([1000.0, 500.0, 250.5])
+    counts.tofile(tmp_path / "decay.bin")
+    np.testing.assert_allclose(load_vector(tmp_path / "decay.bin"), counts)
+
+
+def photon_file(folder, counts):
+    """An SPC file with ``counts[channel]`` photons on each routing channel."""
+    from chisurf.plugins.fcs.fcs_correlator.test.streams import write_spc
+
+    routing = np.concatenate([np.full(n, c, dtype=np.int8) for c, n in counts.items()])
+    macro = np.arange(1, routing.size + 1, dtype=np.uint64) * 100
+    micro = np.random.default_rng(0).integers(100, 2000, routing.size).astype(np.uint16)
+    return write_spc(folder, "photons.spc", macro, micro, routing)
+
+
+@pytest.mark.parametrize("entry", [{"chs": [1]}, {"channels": [1]}, {"channel": 1}])
+def test_a_detector_gets_its_own_photons_however_the_setup_names_its_channels(tmp_path, entry):
+    """'channels' and 'channel' were not read, and the pattern held the photons of all detectors."""
+    from chisurf.plugins.fcs.fcs_filter_calculator.gui.decay_io import load_vector
+
+    path = photon_file(tmp_path, {0: 300, 1: 200})
+    model = FilterModel(example=False)
+    model.set_setup({"detectors": {"Red": entry}})
+    model.set_total_paths([path])
+    assert model._total_decay(["Red"]).sum() == 200
+    assert load_vector(path, ["Red"], model._detector_settings).sum() == 200
+    assert model._total_decay(None).sum() == 500
+
+
+@pytest.mark.parametrize(
+    ("name", "entry", "told"),
+    [
+        (
+            "Red",
+            {"chs": [4, 5]},
+            "photons.spc: no photon of detector Red (routing channel 4, 5). "
+            "The file has the routing channels 0, 1.",
+        ),
+        ("Red", {}, "Detector Red has no routing channel in the detector setup."),
+        ("Blue", {"chs": [0]}, "The detector setup has no detector Blue. Select one of: Red."),
+        ("routing_7", {"chs": [0]}, "photons.spc: no photon of routing channel 7. "),
+    ],
+)
+def test_a_detector_without_photons_is_refused(tmp_path, name, entry, told):
+    """It got the photons of all detectors, or an empty decay, and the filters were 'computed'."""
+    from chisurf.plugins.fcs.fcs_filter_calculator.gui.decay_io import load_vector
+
+    path = photon_file(tmp_path, {0: 300, 1: 200})
+    model = FilterModel(example=False)
+    model._detector_settings = {"detectors": {"Red": entry}}
+    model._total_paths = [path]
+    with pytest.raises(ValueError, match=re.escape(told)):
+        model._total_decay([name])
+    with pytest.raises(ValueError, match=re.escape(told)):
+        load_vector(path, [name], model._detector_settings)

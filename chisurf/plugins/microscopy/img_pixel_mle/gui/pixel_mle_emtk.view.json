@@ -13,12 +13,6 @@
           "type": "button_row",
           "buttons": [
             {
-              "label": "Load example",
-              "icon": "🧪",
-              "action": "load_example",
-              "description": "Load a simulated two-lifetime image (1.5 ns left, 3.5 ns right) with its IRF and matching settings, so the lifetime map can be checked against a number."
-            },
-            {
               "label": "Run",
               "role": "primary",
               "icon": "▶️",
@@ -59,6 +53,15 @@
             "single": true,
             "add_tip": "Choose the IRF measurement (the first file is used)."
           }
+        },
+        {
+          "type": "choice",
+          "attr": "detector",
+          "label": "Detector",
+          "options_source": "detector_names",
+          "call": "select_detector",
+          "hidden_when": {"attr": "one_detector", "equals": true},
+          "description": "The detector of the setup whose photons are fitted. Selecting one takes over its channels, fit window, corrections and IRF."
         },
         {
           "type": "value",
@@ -113,6 +116,12 @@
           "maximum": 10000000,
           "description": "Pixels with fewer photons in the fit window are not fitted.",
           "style": "spin"
+        },
+        {
+          "type": "toggle",
+          "attr": "stack_frames",
+          "label": "Sum frames",
+          "description": "Add up all frames of the scan and fit one image. Off: every frame is fitted on its own and needs the minimum photons by itself."
         },
         {
           "type": "value",
@@ -545,7 +554,7 @@
                 "fast",
                 "loop"
               ],
-              "description": "Histogram extraction: fast = vectorised C++, loop = exact bincount, auto = fast with bincount fallback on saturation."
+              "description": "How the photons are sorted into pixels. auto and fast: all at once; loop: pixel by pixel, slow, for comparison. The result is the same."
             },
             {
               "type": "value",

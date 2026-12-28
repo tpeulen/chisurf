@@ -7,9 +7,14 @@
       "target": {}
     },
     {
-      "title": "Open it on your data",
-      "text": "This tool has no input list. Open it on the data: right-click photons, a burst run or Burst IDs in the <b>Datasets</b> and choose <b>Open in… → PDA histograms</b>, or in ndX use <b>Send selection to → PDA</b>. Photons bring what was done to them: the burst runs searched on them and the Burst IDs exported from ndX, recorded with their provenance.",
-      "target": {}
+      "title": "Start with an example, or open it on your data",
+      "text": "This tool has no input list: it is opened on the data. In the <b>Datasets</b>, right-click photons, a burst run or Burst IDs and choose <b>Open in… → PDA histograms</b>, or use <b>Send selection to → PDA</b> in ndX. Photons bring what was done to them: the burst runs searched on them and the Burst IDs exported from ndX.<br/><br/><b>Load example</b> takes 60 simulated bursts at two FRET levels, 15 % and 80 % acceptor photons.",
+      "target": {
+        "name": "load_example"
+      },
+      "await": {
+        "hint": "Press <b>Load example</b> (your own data needs no button: it is already here)."
+      }
     },
     {
       "title": "Which bursts",
@@ -34,14 +39,14 @@
     },
     {
       "title": "Photons per observation",
-      "text": "<b>nPh min</b> and <b>nPh max</b> bound the photons of an observation. Too few photons and shot noise dominates; too many and only the brightest bursts are kept.",
+      "text": "<b>Min. photons</b> and <b>Max. photons</b> bound the photons of an observation. Too few photons and shot noise dominates; too many and only the brightest bursts are kept.",
       "target": {
         "name": "minimum_number_of_photons"
       }
     },
     {
       "title": "Time windows",
-      "text": "Type a time window in <b>TW [ms]</b> and press <b>+</b>: every entry of the list becomes its own dataset. Several windows fitted together turn a dynamic model's exchange into an absolute rate.",
+      "text": "Type a duration in <b>Time window (ms)</b> and press <b>+</b>: every entry of the list becomes its own dataset. Several windows fitted together turn a dynamic model's exchange into an absolute rate.",
       "target": {
         "name": "add_tw"
       },

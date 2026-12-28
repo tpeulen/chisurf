@@ -2,6 +2,7 @@
   "id": "burst_cleanup",
   "version": "1.0.0",
   "display_name": "Spectroscopy:Single-Molecule:Burst cleanup",
+  "keywords": ["bleaching", "blinking", "purify", "filter bursts", "remove bursts", "SVA", "stoichiometry variance", "artefacts"],
   "icon": "🧹",
   "description": "Burst cleanup: Tukey fences on photophysics and multi-molecule quantities and the SVA flag, stored beside the bursts as a keep mask.",
   "authors": [
@@ -24,8 +25,16 @@
       "name": "bursts",
       "summary": "Clean up a burst run of a measurement container.",
       "receive": "chisurf.plugins.burst.burst_cleanup.gui.cleanup_app:receive_run",
-      "required": ["folder"],
-      "from_workspace": {"kinds": ["bursts"], "key": "folder"}
+      "required": [
+        "folder"
+      ],
+      "from_workspace": {
+        "kinds": [
+          "bursts"
+        ],
+        "key": "folder",
+        "example": "chisurf.plugins.burst.example_data:alex_run"
+      }
     }
   ],
   "entrypoints": {
@@ -35,5 +44,6 @@
   "operation_types": [
     "burst_filtering"
   ],
-  "menu_hidden": true
+  "menu_hidden": true,
+  "opened_from": "burst_analysis"
 }

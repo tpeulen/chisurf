@@ -14,6 +14,7 @@ noise-free curve with an error bar as large as its peak.
 import types
 
 import numpy as np
+import pytest
 
 import chisurf.core.data
 from chisurf.core.agent.tools.fitting import apply_auto_fit_range
@@ -300,3 +301,19 @@ def test_add_fit_over_vvvh_read_creates_polarized_group():
     finally:
         del cs.fits[n_fits_before]
         del cs.imported_datasets[n_datasets_before]
+
+
+def test_an_irf_outside_the_time_axis_is_refused():
+    """A prompt read with 1 ns per channel lies outside a 7 ns axis.
+
+    A Gaussian was taken in its place without a word.
+    """
+    from types import SimpleNamespace
+
+    t = np.arange(512) * 0.0141
+    irf = SimpleNamespace(x=np.arange(4096.0), y=np.zeros(4096))
+    irf.y[540:560] = 1000.0
+    with pytest.raises(ValueError, match="no signal on the time axis"):
+        resolve_irf(t, irf)
+    irf.x = irf.x * 0.0141 / 2.0
+    assert resolve_irf(t, irf).max() == pytest.approx(1.0)

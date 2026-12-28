@@ -1,1 +1,1 @@
-"""Core solver and sampling modules for MaxEnt TCSPC MEM."""
+"""Core solver and error calculation for MaxEnt TCSPC MEM."""

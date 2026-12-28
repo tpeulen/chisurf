@@ -2,6 +2,7 @@
   "id": "img_pixel_mle",
   "version": "2.0.0",
   "display_name": "Spectroscopy:Imaging:Lifetime:Pixel-wise MLE",
+  "keywords": ["FLIM", "lifetime image", "fluorescence lifetime", "maximum likelihood", "fit23"],
   "description": "Pixel-wise MLE lifetime analysis for TTTR imaging data.",
   "authors": [
     "Thomas-Otavio Peulen"
@@ -75,7 +76,9 @@
     "mle_common": "*"
   },
   "menu_hidden": true,
+  "opened_from": "imaging_tools",
   "optional_requires": {
+    "formats": "*",
     "img_pixel_nb": "*"
   },
   "accepts": [

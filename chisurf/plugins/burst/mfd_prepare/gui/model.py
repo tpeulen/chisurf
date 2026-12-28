@@ -11,6 +11,8 @@ import json
 from pathlib import Path
 from typing import Any
 
+from chisurf.core.support.messages import error_line
+
 #: A detector whose recomputed photon count agrees with the burst table in at least this fraction of bursts is ``ok``.
 AGREEMENT_REQUIRED = 0.98
 
@@ -40,12 +42,13 @@ class MfdPrepareModel:
         """Take *path* -- a burst run (``m000.pto/<run>``, from the workspace), or a legacy folder or
         ``.bur`` table -- as what to prepare; False if it is none of them."""
         from chisurf.plugins.burst.workspace_io import is_burst_source
+        from chisurf.plugins.core.formats.address import canonical_address
 
         p = Path(str(path))
         if not (is_burst_source(p) or p.is_file()):
             self.status_text = f"Error: not a burst run: {path}"
             return False
-        self.folder = str(p)
+        self.folder = canonical_address(p)
         self.status_text = f"Burst run: {p.name}. Press Prepare."
         return True
 
@@ -80,7 +83,7 @@ class MfdPrepareModel:
                 self.result = result
                 self.window_warnings = [str(w) for w in result.get("warnings") or []]
         except Exception as exc:  # noqa: BLE001 - shown in the report
-            self.report = f"Error: {exc}"
+            self.report = error_line(exc)
             self.error = str(exc)
             self.result = {}
         self.prepared_folder = self.folder if self.result else ""
@@ -113,10 +116,6 @@ class MfdPrepareModel:
         return not self.window_warnings
 
     # -- what the window shows ------------------------------------------------------------------------- #
-    @property
-    def folder_line(self) -> str:
-        return self.folder or "No burst run picked"
-
     def detector_names(self) -> list[str]:
         return [str(c) for c in self.result.get("channels", [])]
 

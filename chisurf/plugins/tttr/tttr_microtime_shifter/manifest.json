@@ -2,6 +2,7 @@
   "id": "microtime_shifter",
   "version": "2.0.0",
   "display_name": "Tools:Photon data:Microtime Shifter",
+  "keywords": ["channel delay", "time shift", "align detectors", "TAC", "offset"],
   "description": "Apply global and per-channel micro-time shifts to TTTR files.",
   "authors": [
     "Thomas-Otavio Peulen"

@@ -461,19 +461,17 @@ class Curve(NCurve):
     ) -> None:
         """Load curve data from disk.
 
-        For ``file_type == 'csv'`` the first two rows are interpreted
-        as ``x`` and ``y``.
+        For ``file_type == 'csv'`` the first two columns are ``x`` and ``y``.
         """
-        super().load(filename=filename, file_type=file_type, verbose=verbose)
-        if file_type == "csv":
-            csv = chisurf.plugins.core.formats.ascii.Csv()
-            csv.load(filename=filename, skiprows=skiprows, file_type=file_type, **kwargs)
-            try:
-                self.x = csv.data[0]
-                self.y = csv.data[1]
-            except IndexError:
-                self.x = csv.data[0]
-                self.y = csv.data[1]
+        if file_type != "csv":
+            super().load(filename=filename, file_type=file_type, verbose=verbose)
+            return
+        csv = chisurf.plugins.core.formats.ascii.Csv()
+        csv.load(filename=filename, skiprows=skiprows, file_type=file_type, **kwargs)
+        if len(csv.data) < 2:
+            raise ValueError(f"{filename}: a curve needs two columns, x and y.")
+        self.x = csv.data[0]
+        self.y = csv.data[1]
 
     def to_dict(
         self,

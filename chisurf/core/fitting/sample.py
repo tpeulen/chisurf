@@ -342,6 +342,9 @@ def walk_mcmc(
     lnprior = lnprior[:n_recorded]
     chi2 = chi2[:n_recorded]
     dof = float(model.n_points - model.n_free - 1.0)
+    # The last evaluation was a proposal; leave the model where it was found.
+    model.parameter_values = list(state_initial)
+    model.update()
 
     return {
         "chi2r": chi2 / dof,
@@ -1005,6 +1008,7 @@ def walk_mcmc_blocked(
         return graph_result
 
     state = np.asarray(model.parameter_values, dtype=np.float64)
+    state_initial = state.copy()
     thin = max(1, int(thin))
     n_samples = max(1, int(steps) // thin)
     bounds = model.parameter_bounds
@@ -1166,6 +1170,9 @@ def walk_mcmc_blocked(
     dof = float(model.n_points - model.n_free - 1.0)
     with np.errstate(divide="ignore", invalid="ignore"):
         per_block = np.where(proposed > 0, accepted / np.maximum(proposed, 1), np.nan)
+    # The last evaluation was a proposal; leave the model where it was found.
+    model.parameter_values = list(state_initial)
+    model.update()
 
     return {
         "chi2r": chi2 / dof,
@@ -1392,9 +1399,8 @@ def _shared_and_private(fit, model):
     position = {id(p): i for i, p in enumerate(joint_params)}
     groups = []
     for k, local in enumerate(local_fits):
+        # A dataset without private parameters stays: it still constrains the shared ones.
         joint_idx = sorted(private.get(k, []))
-        if not joint_idx:
-            continue
         local_params = list(local.model.parameters)
         local_pos, ordered_joint = [], []
         for i, p in enumerate(local_params):
@@ -1411,7 +1417,7 @@ def _shared_and_private(fit, model):
                 np.array(local_pos, dtype=int),
             )
         )
-    if not groups:
+    if not private:
         return None
     return np.array(sorted(shared), dtype=int), groups
 
@@ -1422,6 +1428,85 @@ def _restricted_wres(x, local_model, positions, include_priors=True):
     for pos, v in zip(positions, x):
         values[pos] = v
     return cs.core.fitting.fit.get_wres(values, local_model, include_priors)
+
+
+def _gaussian_in_box(center, chol, lower, upper, uniform):
+    r"""Points of a Gaussian inside a box, with the logarithm of their weights (GHK).
+
+    The coordinates are drawn one after the other, each from its conditional
+    normal cut at its own limits; the product of the probabilities the cuts
+    leave is the point's weight. The mean weight is the probability of the box,
+    and in one dimension every weight is that probability exactly.
+
+    Parameters
+    ----------
+    center : numpy.ndarray
+        Mean, shape ``(d,)``.
+    chol : numpy.ndarray
+        Lower Cholesky factor of the covariance, shape ``(d, d)``.
+    lower, upper : numpy.ndarray
+        The box, shape ``(d,)``; infinite where there is no limit.
+    uniform : numpy.ndarray
+        Uniform numbers in [0, 1), shape ``(n, d)``.
+
+    Returns
+    -------
+    tuple of numpy.ndarray or None
+        ``(points, log_weights)`` of shapes ``(n, d)`` and ``(n,)``; ``None``
+        when the box is so far out that its probability is zero in double precision.
+    """
+    from statistics import NormalDist
+
+    from chisurf.core.math.special import ndtr
+
+    inverse = NormalDist().inv_cdf
+    z = np.zeros_like(uniform)
+    log_weight = np.zeros(len(uniform))
+    for j in range(len(center)):
+        mean = center[j] + z[:, :j] @ chol[j, :j]
+        low, high = (lower[j] - mean) / chol[j, j], (upper[j] - mean) / chol[j, j]
+        # In the lower tail the distribution function keeps its digits.
+        mirrored = low > 0.0
+        low, high = np.where(mirrored, -high, low), np.where(mirrored, -low, high)
+        p_low = np.asarray(ndtr(low), dtype=float)
+        mass = np.asarray(ndtr(high), dtype=float) - p_low
+        if not np.all(mass > 0.0):
+            return None
+        p = np.clip(p_low + uniform[:, j] * mass, 1e-300, 1.0 - 1e-16)
+        drawn = np.clip([inverse(v) for v in p], low, high)
+        z[:, j] = np.where(mirrored, -drawn, drawn)
+        log_weight += np.log(mass)
+    return np.clip(center + z @ chol.T, lower, upper), log_weight
+
+
+def _draw_private(draws, rng, n_candidates: int = 64):
+    """One draw of every dataset's private parameters inside their bounds.
+
+    Parameters
+    ----------
+    draws : list
+        The per-dataset conditionals of :func:`_profile_locals`.
+    rng : numpy.random.Generator
+        Source of randomness.
+    n_candidates : int
+        Points of :func:`_gaussian_in_box` one is picked from, where bounds cut a
+        conditional of several parameters.
+
+    Yields
+    ------
+    tuple
+        ``(joint_indices, values)`` per dataset.
+    """
+    for indices, center, chol, lower, upper, bounded in draws:
+        if not bounded:
+            yield indices, center + chol @ rng.normal(size=center.size)
+            continue
+        n = 1 if center.size == 1 else n_candidates
+        points, log_weight = _gaussian_in_box(
+            center, chol, lower, upper, rng.random((n, center.size))
+        )
+        weight = np.exp(log_weight - log_weight.max())
+        yield indices, points[rng.choice(n, p=weight / weight.sum())]
 
 
 def _profile_locals(groups, model, include_priors: bool = True):
@@ -1443,18 +1528,44 @@ def _profile_locals(groups, model, include_priors: bool = True):
     the marginal covariance over everything the local model varies, including a
     shared parameter when the link master happens to live on that dataset).
 
+    Where a bound cuts the conditional Gaussian, only the part inside counts:
+    the integral is multiplied by the probability of the box
+    (:func:`_gaussian_in_box`). An optimum that sits *on* a bound is not the
+    Gaussian's centre; the centre and its value follow from the gradient there.
+
+    The prior of a shared parameter that lives on one of the local models (the
+    link master does) is part of that model's residuals, so it is in
+    ``ln_z_total`` already.
+
     Returns
     -------
     tuple or None
-        ``(ln_z_total, [(joint_indices, theta_hat, cholesky_of_sigma), ...])``,
-        or ``None`` when a dataset's curvature is unusable.
+        ``(ln_z_total, chi2_total, draws)`` with one ``(joint_indices, center,
+        cholesky_of_sigma, lower, upper, bounded)`` per dataset that has private
+        parameters, or ``None`` when a dataset's curvature is unusable.
+        ``chi2_total`` is the misfit at the optima, without the priors.
     """
-    total = 0.0
+    total, chi2_total = 0.0, 0.0
     draws = []
     for local, joint_idx, positions in groups:
         local_model = local.model
+        if len(positions) == 0:
+            residuals = np.asarray(
+                cs.core.fitting.fit.get_wres(
+                    list(local_model.parameter_values), local_model, include_priors
+                ),
+                dtype=np.float64,
+            )
+            chi2 = float((residuals**2).sum())
+            if not np.isfinite(chi2):
+                return None
+            total -= 0.5 * chi2
+            chi2_total += cs.core.fitting.fit.get_chi2([], local_model, reduced=False)
+            continue
         all_bounds = local_model.parameter_bounds
         bounds = [all_bounds[i] for i in positions]
+        lower = np.array([-np.inf if lo is None else float(lo) for lo, _ in bounds])
+        upper = np.array([np.inf if hi is None else float(hi) for _, hi in bounds])
         x0 = [local_model.parameter_values[i] for i in positions]
         try:
             # bff's optimiser, like every other fit in this package. The
@@ -1477,12 +1588,15 @@ def _profile_locals(groups, model, include_priors: bool = True):
         chi2 = float((residuals**2).sum())
         if not np.isfinite(chi2):
             return None
+        chi2_total += cs.core.fitting.fit.get_chi2([], local_model, reduced=False)
 
         # Conditional curvature: J^T J over the private parameters only.
         d = fitted.size
         jac = np.empty((residuals.size, d), dtype=np.float64)
         for j in range(d):
             step = FINITE_DIFF * max(abs(float(fitted[j])), 1.0)
+            if fitted[j] + step > upper[j]:
+                step = -step  # a parameter on its upper bound is moved inwards
             shifted = fitted.copy()
             shifted[j] += step
             r_shifted = np.asarray(
@@ -1509,8 +1623,25 @@ def _profile_locals(groups, model, include_priors: bool = True):
         total += -0.5 * chi2 + 0.5 * (d * math.log(2.0 * math.pi) - logdet_h)
 
         sigma = np.linalg.inv(hessian + 1e-12 * np.eye(d))
-        draws.append((joint_idx, fitted, _cholesky_or_diagonal(sigma)))
-    return total, draws
+        chol = _cholesky_or_diagonal(sigma)
+        reach = 8.0 * np.sqrt(np.diag(sigma))
+        center = fitted
+        on_bound = (fitted <= lower) | (fitted >= upper)
+        if on_bound.any():
+            gradient = jac.T @ residuals
+            shift = sigma @ gradient
+            center = fitted - shift
+            total += 0.5 * float(gradient @ shift)
+        bounded = bool(np.any((center - reach < lower) | (center + reach > upper)))
+        if bounded:
+            # The same points at every shared state: the target stays a function.
+            uniform = np.random.default_rng(0).random((1 if d == 1 else 256, d))
+            inside = _gaussian_in_box(center, chol, lower, upper, uniform)
+            if inside is None:
+                return None
+            total += float(np.logaddexp.reduce(inside[1]) - math.log(len(uniform)))
+        draws.append((joint_idx, center, chol, lower, upper, bounded))
+    return total, chi2_total, draws
 
 
 @cs.core.fitting.factorgraph.frozen("fit", "model")
@@ -1531,6 +1662,7 @@ def sample_marginal_shared(
     step_size: float = 0.1,
     temp: float = 1.0,
     thin: int = 1,
+    chi2max: float = np.inf,
     callback: typing.Callable | None = None,
     check_cancel: typing.Callable | None = None,
     n_adapt: int | None = None,
@@ -1582,6 +1714,9 @@ def sample_marginal_shared(
         Sampling temperature.
     thin : int, optional
         Record only every ``thin`` steps.
+    chi2max : float, optional
+        Hard cutoff on chi²: shared states whose best fit of the private
+        parameters lies above it are rejected.
     callback : callable, optional
         Called as ``callback(done, total)``.
     check_cancel : callable, optional
@@ -1613,6 +1748,7 @@ def sample_marginal_shared(
             step_size=step_size,
             temp=temp,
             thin=thin,
+            chi2max=chi2max,
             callback=callback,
             check_cancel=check_cancel,
             n_adapt=n_adapt,
@@ -1628,6 +1764,7 @@ def sample_marginal_shared(
     names = list(model.parameter_names)
     bounds = model.parameter_bounds
     k_shared = shared_idx.size
+    in_locals = {id(p) for local, _, _ in groups for p in local.model.parameters}
 
     def _target(shared_values):
         """Collapsed log-target at a shared-parameter vector."""
@@ -1644,16 +1781,20 @@ def sample_marginal_shared(
         profiled = _profile_locals(groups, model)
         if profiled is None:
             return None
-        ln_z, draws = profiled
+        ln_z, chi2, draws = profiled
+        if not chi2 < chi2max:
+            return None
         prior = cs.core.fitting.fit.lnprior(
             list(model.parameter_values), fit, bounds=bounds, model=model
         )
-        # ``lnprior`` covers every free parameter, but the private ones were
-        # already folded into ln_z by _profile_locals; only the shared prior
-        # belongs in the collapsed target.
+        # ``lnprior`` covers every free parameter, but those of the local models
+        # -- the private ones and a shared one whose master lives there -- are in
+        # ln_z already; only a shared prior no local model holds is added.
         shared_prior = 0.0
         params = list(model.parameters)
         for i in shared_idx:
+            if id(params[i]) in in_locals:
+                continue
             pr = cs.core.fitting.fit._smooth_prior(params[i])
             if pr is not None:
                 shared_prior += pr.lnpdf(float(params[i].value))
@@ -1675,6 +1816,7 @@ def sample_marginal_shared(
             step_size=step_size,
             temp=temp,
             thin=thin,
+            chi2max=chi2max,
             callback=callback,
             check_cancel=check_cancel,
             n_adapt=n_adapt,
@@ -1740,8 +1882,8 @@ def sample_marginal_shared(
             # locals carry no autocorrelation of their own.
             draw = np.asarray(model.parameter_values, dtype=np.float64)
             draw[shared_idx] = state
-            for indices, theta, chol in current[1]:
-                draw[indices] = theta + chol @ rng.normal(size=theta.size)
+            for indices, values in _draw_private(current[1], rng):
+                draw[indices] = values
             joint[n_recorded] = draw
             _, lp, c2 = cs.core.fitting.fit.lnprob_parts(
                 parameter_values=list(draw), fit=fit, bounds=bounds, model=model
@@ -1794,13 +1936,12 @@ def _component_blocks(fit: cs.core.fitting.fit.Fit, model: cs.core.models.Model)
         for component in components:
             found = [graph.index_of(k) for k in component]
             indices = sorted(i for i in found if i is not None)
-            named = [[graph.index_of(k) for k in b] for b in blocks_all if set(b) <= component]
+            # Parameters no dataset depends on share one block, whatever their component.
+            named = [[graph.index_of(k) for k in b if k in component] for b in blocks_all]
             blocks = [[i for i in b if i is not None] for b in named]
             blocks = [b for b in blocks if b]
             covered = sorted(i for b in blocks for i in b)
             if not indices or covered != indices:
-                # A block straddling components would break the independence
-                # argument the merge rests on; refuse rather than approximate.
                 return []
             out.append((np.array(indices, dtype=int), blocks))
         return out
@@ -1936,7 +2077,7 @@ def _ensemble_log_prob(parameter_values, fit, model=None, bounds=None, chi2max=n
 
 
 def _ensemble_walker_start(
-    model, nwalkers: int, std: float, random: np.random.Generator
+    model, nwalkers: int, std: float, random: np.random.Generator, sampler=None
 ) -> np.ndarray:
     """Spread walkers around the current parameter values, inside the bounds.
 
@@ -1957,6 +2098,9 @@ def _ensemble_walker_start(
         Relative spread used for parameters without finite bounds.
     random : numpy.random.Generator
         Random generator to draw the offsets from.
+    sampler : chisurf.core.fitting.ensemble.EnsembleSampler, optional
+        With it, walkers that a prior or the chi2 limit gives no probability are drawn
+        again, nearer to the current values: they would never leave their place.
 
     Returns
     -------
@@ -1984,7 +2128,18 @@ def _ensemble_walker_start(
     # coincide), so the relative scale is floored by the absolute one.
     spread = np.where(spread > 0.0, spread, std)
     start = p0[None, :] + spread[None, :] * random.standard_normal((nwalkers, ndim))
-    return np.clip(start, lower, upper)
+    start = np.clip(start, lower, upper)
+    if sampler is None:
+        return start
+    outside = np.arange(nwalkers)
+    for nearer in 0.5 ** np.arange(1, 9):
+        log_prob, _ = sampler.compute_log_prob(start[outside])
+        outside = outside[~np.isfinite(log_prob)]
+        if not outside.size:
+            break
+        offsets = spread[None, :] * random.standard_normal((outside.size, ndim))
+        start[outside] = np.clip(p0[None, :] + nearer * offsets, lower, upper)
+    return start
 
 
 def _sample_ensemble(
@@ -2210,7 +2365,7 @@ def sample_ensemble(
         stretch_scale=stretch_scale,
         seed=random,
     )
-    start = _ensemble_walker_start(model, int(nwalkers), std, random)
+    start = _ensemble_walker_start(model, int(nwalkers), std, random, sampler)
     return _sample_ensemble(
         sampler,
         start,
@@ -2310,7 +2465,7 @@ def sample_ensemble_slice(
         tune=tune,
         seed=random,
     )
-    start = _ensemble_walker_start(model, int(nwalkers), std, random)
+    start = _ensemble_walker_start(model, int(nwalkers), std, random, sampler)
     return _sample_ensemble(
         sampler,
         start,
@@ -2577,8 +2732,10 @@ _SETTING_LABELS = {
 _SETTING_KINDS = {
     int: "int",
     "int": "int",
+    "int | None": "int",
     float: "float",
     "float": "float",
+    "float | None": "float",
     bool: "toggle",
     "bool": "toggle",
     str: "str",
@@ -2699,11 +2856,14 @@ def sampler_settings(name: str) -> list:
         default = None if param.default is inspect.Parameter.empty else param.default
         if isinstance(default, float) and not math.isfinite(default):
             default = None
+        description = descriptions.get(param.name, "")
+        if default is None and kind in ("int", "float"):
+            description = f"{description} 0: {_unset_meaning(param)}.".strip()
         section = {
             "type": "toggle" if kind == "toggle" else "value",
             "attr": param.name,
             "label": setting_label(param.name),
-            "description": descriptions.get(param.name, ""),
+            "description": description,
         }
         if kind != "toggle":
             section["kind"] = kind
@@ -2713,6 +2873,47 @@ def sampler_settings(name: str) -> list:
             section["default"] = default
         sections.append(section)
     return sections
+
+
+def _unset_meaning(param: inspect.Parameter) -> str:
+    """What a sampler does when a setting without a finite default is not given."""
+    return "no limit" if param.default == math.inf else "chosen automatically"
+
+
+def given_settings(name: str, values: dict) -> dict:
+    """The settings of *values* that say something to the sampler *name*.
+
+    A setting without a finite default (``n_adapt=None``, ``chi2max=inf``) is one the
+    sampler chooses itself. A form has no other way to write that than 0, and to the
+    sampler 0 means the opposite: no warm-up, every state rejected. So a 0 there is
+    left out.
+
+    Parameters
+    ----------
+    name : str
+        Sampler name, alias-resolved by :func:`resolve_sampler`.
+    values : dict
+        Settings as a form or the settings file holds them.
+
+    Returns
+    -------
+    dict
+        *values* without the entries that mean "choose it yourself".
+    """
+    signature = inspect.signature(sampler_function(name)).parameters
+
+    def chosen_by_sampler(key: str) -> bool:
+        if key not in signature:
+            return False
+        default = signature[key].default
+        return default in (None, math.inf, inspect.Parameter.empty)
+
+    return {
+        key: value
+        for key, value in values.items()
+        if value is not None
+        and (isinstance(value, (bool, str)) or value != 0 or not chosen_by_sampler(key))
+    }
 
 
 def optimizer_settings() -> list:

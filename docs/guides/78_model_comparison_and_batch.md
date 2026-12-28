@@ -1,7 +1,7 @@
 ---
 type: Guide
 title: Model comparison and batch fits
-description: Comparing two nested fits with the F-Test tool (variance ratio, χ² threshold, χ²-max) against the extra-sum-of-squares F and AIC, and repeating one pre-optimised template fit over many datasets with the Batch-Analysis wizard, its CSV/DOCX/ZIP outputs and its headless runner.
+description: Comparing two nested fits with the F-Test tool (variance ratio, χ² threshold, χ²-max) against the extra-sum-of-squares F and AIC, and repeating one pre-optimised template fit over many datasets with the Batch-Analysis wizard, its CSV/DOCX/ZIP outputs and its command-line runner.
 tags: [guides, fitting, headless]
 ---
 
@@ -189,9 +189,9 @@ amplitude, and the jump in $\chi^2_r$ says the two-exponential template does
 not describe the donor–acceptor decay as well — the case where a batch
 comparison is worth pairing with an F-test on that sample.
 
-### Headless
+### From a script and the command line
 
-The numeric work is `chisurf.plugins.core.batch_analysis.core.runner`, Qt-free.
+The numeric work is in `chisurf.plugins.core.batch_analysis.core.runner` and needs no window.
 `run_batch` needs a fitting client — an object with `get_fit_objects()`,
 `set_parameter_value(parameter_name, value, fit_index)` and
 `set_parameter_fixed(parameter_name, fixed, fit_index)`. The GUI installs the
@@ -230,13 +230,13 @@ decays. From a running session the CLI does the same over files:
 ```bash
 csc batch-analysis run --list-fits
 csc batch-analysis run --file a.txt --file b.txt --fit-index 0 -o results.csv
-csc batch-analysis report results.csv --docx report.docx   # rebuild the report, headless
+csc batch-analysis report results.csv --docx report.docx   # rebuild the report without the window
 ```
 
 `run` needs the fitting client of a live ChiSurf session and stops with *No
 fitting client* otherwise; `report` needs only the CSV.
 
-The F-test numbers above, headlessly:
+The F-test numbers above, from a script:
 
 ```python
 import numpy as np
@@ -286,7 +286,8 @@ those fits in a local minimum with no warning. The DOCX screenshots exist so
 each fit can be eyeballed; a jump in **Chi2r** is the first thing to scan for.
 
 **Keep one experiment type per batch.** One template cannot fit TCSPC decays and
-FCS curves; nothing stops you from ticking both (see *Known defects*).
+FCS curves: data of another experiment than the template's are not fitted, and the
+results name them with the reason.
 
 ## Known defects
 
@@ -294,9 +295,6 @@ FCS curves; nothing stops you from ticking both (see *Known defects*).
   data it is conservative; on the example it gives 0.59 where the
   extra-sum-of-squares test gives $p = 0.003$. There is no readout of the
   extra-sum-of-squares $F$ or its $p$-value.
-* **Batch: mixed experiment types are not rejected.**
-  `runner.datasets_have_mixed_types` exists and says mixing is "rejected
-  upstream", but nothing calls it.
 * **Batch rows include placeholder parameters** — the unused third component
   slot (`a2`, `t2`, fixed) and derived averages appear in the table alongside
   the fitted values; filter on **Fixed = No** for the free ones.

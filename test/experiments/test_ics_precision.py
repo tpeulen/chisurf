@@ -77,6 +77,47 @@ def test_triple_correlation_is_finite_and_positive():
         assert np.isfinite(v) and v > 0
 
 
+def _detected_four_times(positions, times, d, w):
+    """One axis of four detections of one molecule, integrated on a grid.
+
+    The molecule is weighted with the detection profile at each position and spread by
+    the diffusion in between; nothing of the closed form is used.
+    """
+    x = np.linspace(-1.5, 1.5, 1201) * 4.0 * w + float(np.mean(positions))
+    step = x[1] - x[0]
+    seen = np.exp(-2.0 * (x - positions[0]) ** 2 / w**2)
+    for position, time in zip(positions[1:], times):
+        if time > 0:
+            variance = 2.0 * d * time
+            spread = np.exp(-((x[:, None] - x[None, :]) ** 2) / (2.0 * variance))
+            seen = spread @ seen * step / np.sqrt(2.0 * np.pi * variance)
+        seen = seen * np.exp(-2.0 * (x - position) ** 2 / w**2)
+    return seen.sum() * step
+
+
+@pytest.mark.parametrize("lag", [(1, 0), (3, 0), (0, 1), (3, 2)])
+def test_triple_correlation_is_the_diffusion_it_describes(lag):
+    """Against the integral itself: it was up to a factor of thousands too small.
+
+    Seen at 0, lag, lag and twice the lag -- the pixel pairs its weight counts.
+    """
+    d, w, alpha, pixel_time, line_time, pixel = 10.0, 0.25, 5.0, 1e-5, 1e-3, 0.05
+    time = lag[0] * pixel_time + lag[1] * line_time
+    times, still = (time, 0.0, time), (0.0, 0.0, 0.0)
+    expected = 1.0
+    for shift, waist in ((lag[0] * pixel, w), (lag[1] * pixel, w), (0.0, alpha * w)):
+        positions = (-shift, 0.0, 0.0, shift)
+        expected *= _detected_four_times(positions, times, d, waist)
+        expected /= _detected_four_times((0.0,) * 4, still, d, waist)
+    got = triple_correlation(lag, (0, 0), lag, d, w, alpha, pixel_time, line_time, pixel)
+    assert got == pytest.approx(expected, rel=1e-3)
+    # A correlation has no unit: lengths in nanometres give the same.
+    in_nm = triple_correlation(
+        lag, (0, 0), lag, d * 1e6, w * 1e3, alpha, pixel_time, line_time, pixel * 1e3
+    )
+    assert in_nm == pytest.approx(got, rel=1e-9)
+
+
 def test_nearest_spd_makes_a_matrix_usable_for_sampling():
     """A symmetric matrix with a negative eigenvalue becomes positive definite."""
     a = np.array([[1.0, 2.0], [2.0, 1.0]])  # eigenvalues 3 and -1
@@ -279,10 +320,47 @@ def test_a_focus_that_is_not_elongated_is_an_ordinary_acquisition():
     assert near == pytest.approx(errors[1], rel=1e-6)
 
 
-def test_two_d_geometry_runs():
-    """The membrane geometry uses different shape factors and still predicts."""
-    r = rics_precision(1.0, pixel_time=8e-6, line_time=1e-3, n_images=100, two_d=True, **FAST)
+def test_a_membrane_has_no_axial_term(monkeypatch):
+    """*Membrane (2-D)* changed the shape factors and kept the 3-D correlation.
+
+    At 0.5 ms dwell the axial term takes up to half of the correlation, on the slow half of the
+    curve a dwell time is chosen from. The 2-D curve of the RICS fit model is the reference.
+    """
+    from chisurf.core.experiments.ics import precision
+    from chisurf.core.models.ics.models import image_correlation
+
+    used = []
+    original = precision.correlation_grid
+    monkeypatch.setattr(
+        precision, "correlation_grid", lambda *a: used.append((a, original(*a))) or used[-1][1]
+    )
+    timing = dict(pixel_time=5e-4, line_time=1.2 * 32 * 5e-4, w_r=0.2, w_z=1.0, n_images=100)
+    r = rics_precision(10.0, two_d=True, **timing, **FAST)
     assert np.isfinite(r.relative_error) and r.relative_error > 0
+
+    (xi, psi, d, *_), shape = next(entry for entry in used if entry[0][0].shape == (4, 4))
+    reference = image_correlation(
+        xi,
+        psi,
+        diffusion_coefficient=d,
+        pixel_duration=timing["pixel_time"] * 1e6,
+        line_duration=timing["line_time"] * 1e3,
+        pixel_size=FAST["pixel_size"] * 1e3,
+        w_r=0.2,
+        two_d=True,
+    )
+    np.testing.assert_allclose(shape, reference / reference[0, 0], rtol=1e-9)
+    solid = original(xi, psi, d, 0.2, 5.0, timing["pixel_time"], timing["line_time"], 0.05)
+    assert solid[3, 3] < 0.6 * shape[3, 3]
+
+
+def test_the_triple_correlation_of_a_membrane_is_the_limit_of_a_long_focus():
+    lags = ((1, 0), (0, 0), (1, 2))
+    args = (10.0, 0.2)
+    timing = (5e-4, 2e-2, 0.05)
+    membrane = triple_correlation(*lags, *args, math.inf, *timing)
+    assert membrane == pytest.approx(triple_correlation(*lags, *args, 1e4, *timing), rel=1e-5)
+    assert membrane > 1.2 * triple_correlation(*lags, *args, 5.0, *timing)
 
 
 def test_result_reports_bias_separately_from_spread():

@@ -12,6 +12,8 @@ from dataclasses import asdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+#: Bases outside of the plugins that draw *Load example* for the plugins built on them.
+SHARED = ("chisurf/emtk/tool_hub.py",)
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
@@ -112,12 +114,40 @@ def _tour_target_class(tree, scope, registration_sources, seen=None):
     return False
 
 
+def _header_control(tree):
+    """Whether the window draws the shared header with its example: ``tool_header(self, example=…)``.
+
+    ``chisurf.plugins.emtk_layout.tool_header`` draws *Load example* beside Help and Guide,
+    remembers its rectangle as ``load_example`` and calls what it was given.
+    """
+    names = {
+        alias.asname or alias.name for node in tree.body
+        if isinstance(node, ast.ImportFrom)
+        and node.module == "chisurf.plugins.emtk_layout" and node.level == 0
+        for alias in node.names if alias.name == "tool_header"
+    }
+    return any(
+        isinstance(call, ast.Call) and isinstance(call.func, ast.Name) and call.func.id in names
+        and any(
+            keyword.arg == "example" and any(
+                isinstance(node, ast.Attribute)
+                and ("example" in node.attr or "demo" in node.attr)
+                for node in ast.walk(keyword.value)
+            )
+            for keyword in call.keywords
+        )
+        for call in ast.walk(tree)
+    )
+
+
 def _imperative_control(tree, registration_sources):
     """Prove direct buttons or tuple-driven button helpers register the real action.
 
     This deliberately recognizes a small set of authored draw patterns. Callback
     names and notifications alone do not establish that a user can press a control.
     """
+    if _header_control(tree):
+        return True
     for scope in ast.walk(tree):
         if not isinstance(scope, (ast.FunctionDef, ast.ClassDef)):
             continue
@@ -272,12 +302,13 @@ def _imperative_control(tree, registration_sources):
     return False
 
 
-def _shared_control(tree, registration_sources, name=""):
+def _shared_control(tree, registration_sources, name="", seen=()):
     """Whether a class this source imports from a shared module and uses draws the control.
 
     A tool family keeps its Load-example button in one base (the trajectory tools'
-    ``TrajToolApp``, the imaging tools' ``ImagingToolApp``): a plugin that constructs or
-    subclasses that class has the control the base proves with :func:`_imperative_control`.
+    ``TrajToolApp``, the imaging tools' ``ImagingToolApp``, the workflows' ``ToolHubApp``): a
+    plugin that constructs or subclasses that class has the control the base, or a base of
+    that base, proves with :func:`_imperative_control`.
     The class must be used here -- called or a base of a class here -- not merely imported.
     """
     imported = {}
@@ -302,15 +333,18 @@ def _shared_control(tree, registration_sources, name=""):
     for local, (module, cls) in imported.items():
         if local not in used:
             continue
-        source = registration_sources.get(module.replace(".", "/") + ".py")
-        if source is None:
+        origin = module.replace(".", "/") + ".py"
+        source = registration_sources.get(origin)
+        if source is None or origin in seen:
             continue
         try:
             shared = ast.parse(source)
         except SyntaxError:
             continue
-        if any(isinstance(node, ast.ClassDef) and node.name == cls for node in shared.body) and \
-                _imperative_control(shared, registration_sources):
+        if any(isinstance(node, ast.ClassDef) and node.name == cls for node in shared.body) and (
+            _imperative_control(shared, registration_sources)
+            or _shared_control(shared, registration_sources, origin, (*seen, origin))
+        ):
             return True
     return False
 
@@ -450,7 +484,7 @@ def audit_tree(root: Path = ROOT, *, revision: str | None = "HEAD") -> dict:
     """Read committed producer/resource bytes, keeping local prototypes diagnostic only."""
     sources = {}
     if revision is None:
-        for path in (root / "chisurf/plugins").rglob("*"):
+        for path in [*(root / "chisurf/plugins").rglob("*"), *(root / name for name in SHARED)]:
             relative = path.relative_to(root).as_posix()
             if path.is_file() and _included(relative) and path.suffix in {".py", ".json"}:
                 sources[relative] = path.read_text()
@@ -460,7 +494,7 @@ def audit_tree(root: Path = ROOT, *, revision: str | None = "HEAD") -> dict:
             ["git", "rev-parse", revision], cwd=root, text=True
         ).strip()
         entries = subprocess.check_output(
-            ["git", "ls-tree", "-rz", revision, "--", "chisurf/plugins"], cwd=root
+            ["git", "ls-tree", "-rz", revision, "--", "chisurf/plugins", *SHARED], cwd=root
         ).split(b"\0")
         blobs = []
         for entry in entries:

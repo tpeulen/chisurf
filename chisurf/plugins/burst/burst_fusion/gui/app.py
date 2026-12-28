@@ -23,6 +23,7 @@ import emtk
 import numpy as np
 from emtk import im, implot
 from emtk.app import ImApp
+from emtk.i18n import tr
 from emtk.im_core import get_current_context
 from emtk.view_form import FormState, draw_form, draw_sections, find_section
 from emtk.widgets.view_spec import load_view_spec
@@ -36,12 +37,13 @@ from chisurf.core.plugin.workspace_input import (
 from chisurf.plugins.emtk_layout import (
     LabelColumn,
     action_caption,
-    action_tooltip,
     button_row,
     cap_widths,
     group_by_width,
     icon_label,
     labelled,
+    plot_hint,
+    tool_header,
     window_size,
 )
 
@@ -144,7 +146,7 @@ class BurstFusionGui(TourTarget):
         self.help_window = EmTkHelpWindow(
             title="Burst Fusion — Help & Reference",
             resource=help_resource,
-            owner=self.model,
+            owner=self,
             on_start_guide=self.start_guide,
             size=(700.0, 520.0),
         )
@@ -153,7 +155,7 @@ class BurstFusionGui(TourTarget):
         self.tour = EmTkGuidedTour(
             steps=guide_resource,
             get_target_rect=lambda k: self.item_rects.get(k) or self.form_state.rects.get(k),
-            owner=self.model,
+            owner=self,
             wait_for_controls=True,
         )
         self.on_used = self.tour.notify_used
@@ -170,9 +172,15 @@ class BurstFusionGui(TourTarget):
 
     def _draw_controls(self, box):
         controller = self.controller
+        running = bool(controller and controller.running)
+        tool_header(
+            self,
+            example=self._load_example if callable(self.on_demo) else None,
+            example_tip=tr("Load a demo dataset to try the fusion analysis."),
+            enabled=not running,
+        )
         if controller:
             controller.draw_controls(remember=self.remember, draw_input=self._draw_input)
-        running = bool(controller and controller.running)
         target = self.model
         if running:
             # ``begin_disabled`` greys the spec's fields but they still take typing; an edit during a run was then
@@ -202,6 +210,11 @@ class BurstFusionGui(TourTarget):
         im.end_disabled()
         if "summary_rows" in self.form_state.rects:  # the guide names the table by its title
             self.item_rects["Summary"] = self.form_state.rects["summary_rows"]
+
+    def _load_example(self) -> None:
+        self.track("Load demo")
+        if self.on_demo is not None:
+            self.on_demo()
 
     def _draw_input(self) -> None:
         """The generated Input section: the workspace's burst runs, a pick fuses that run."""
@@ -255,7 +268,7 @@ class BurstFusionGui(TourTarget):
     def _draw_fusion_actions(
         self, section: dict | None, model: Any, state: FormState, width: float
     ) -> None:
-        """The actions in two wrapped rows: run (Run, Estimate, Demo, Stop), then files and help."""
+        """The actions in two wrapped rows: run (Run, Estimate, Stop), then the files."""
         controller = self.controller
         running = bool(controller and controller.running)
         im.spacing()
@@ -275,19 +288,6 @@ class BurstFusionGui(TourTarget):
                     "enabled": not running,
                     "tip": "Estimate the P(same) curve and thresholds from the loaded bursts without fusing.",
                 },
-                *(
-                    [
-                        {
-                            "label": action_caption("example"),
-                            "key": "load_example",
-                            "enabled": not running,
-                            "keys": ("Load demo",),
-                            "tip": "Load a demo dataset to try the fusion analysis.",
-                        }
-                    ]
-                    if self.on_demo is not None
-                    else []
-                ),
                 {
                     "label": "Stop fusion",
                     "key": "Stop",
@@ -299,19 +299,14 @@ class BurstFusionGui(TourTarget):
             ],
             remember=self.remember,
         )
-        if pressed in ("toolAction_run", "toolAction_refresh", "load_example"):
+        if pressed in ("toolAction_run", "toolAction_refresh"):
             self.track(pressed)
-            if pressed != "load_example":
-                self.track("fusion_actions")
-            else:
-                self.track("Load demo")
+            self.track("fusion_actions")
             try:
                 if pressed == "toolAction_run":
                     controller.run() if controller else self.model.fuse()
-                elif pressed == "toolAction_refresh":
+                else:
                     controller.estimate() if controller else self.model.analyze()
-                elif callable(self.on_demo):
-                    self.on_demo()
             except Exception:
                 pass
         elif pressed == "Stop" and controller is not None:
@@ -335,27 +330,6 @@ class BurstFusionGui(TourTarget):
         im.end_disabled()
         if files and controller is not None:
             controller.browse(files)
-        pressed = button_row(
-            [
-                {
-                    "label": action_caption("guide"),
-                    "key": "guide",
-                    "tip": action_tooltip("guide"),
-                },
-                {
-                    "label": action_caption("help"),
-                    "key": "help",
-                    "tip": action_tooltip("help"),
-                },
-            ],
-            remember=self.remember,
-        )
-        if pressed == "guide":
-            self.track("guide")
-            self.start_guide()
-        elif pressed == "help":
-            self.track("help")
-            self.show_help()
         if controller is not None:
             controller.draw_status()
 
@@ -386,6 +360,15 @@ class BurstFusionGui(TourTarget):
         im.same_line()
         self._plot_fragments(half_w, row_h)
 
+    def _hint(self, series: list) -> None:
+        """What an empty plot waits for; nothing once it holds *series*."""
+        if series:
+            return
+        if self.model.p_same_series():  # estimated already
+            plot_hint(tr("The burst table has no values for this plot."))
+        else:
+            plot_hint(tr("Press Estimate to see this plot."))
+
     def _plot_p_same(self, w: float, h: float) -> None:
         """Plot same-molecule probability curve."""
         origin = im.get_cursor_screen_pos()
@@ -401,6 +384,7 @@ class BurstFusionGui(TourTarget):
                 dash = (6.0, 4.0) if style == "dash" else ((2.0, 2.0) if style == "dot" else None)
                 implot.set_next_line_style(col, width, dash=dash)
                 implot.plot_line(s.get("name", f"Curve {idx}"), s["x"], s["y"])
+            self._hint(series_list)
             implot.end_plot()
         self.remember("Same-molecule probability", (origin[0], origin[1], w, h))
 
@@ -415,6 +399,7 @@ class BurstFusionGui(TourTarget):
                 col = _hex_to_rgba(s.get("color", ACCENT_BLUE))
                 implot.set_next_line_style(col, float(s.get("width", 2.0)))
                 implot.plot_line(s.get("name", f"PR {idx}"), s["x"], s["y"])
+            self._hint(series_list)
             implot.end_plot()
         self.remember("Proximity ratio", (origin[0], origin[1], w, h))
 
@@ -428,6 +413,7 @@ class BurstFusionGui(TourTarget):
                 col = _hex_to_rgba(s.get("color", ACCENT_BLUE))
                 implot.set_next_line_style(col, float(s.get("width", 2.0)))
                 implot.plot_line(s.get("name", f"Photons {idx}"), s["x"], s["y"])
+            self._hint(series_list)
             implot.end_plot()
         self.remember("Photons per burst", (origin[0], origin[1], w, h))
 
@@ -441,6 +427,7 @@ class BurstFusionGui(TourTarget):
                 col = _hex_to_rgba(s.get("color", ACCENT_BLUE))
                 implot.set_next_line_style(col, float(s.get("width", 2.0)))
                 implot.plot_line(s.get("name", f"Duration {idx}"), s["x"], s["y"])
+            self._hint(series_list)
             implot.end_plot()
         self.remember("Burst duration", (origin[0], origin[1], w, h))
 
@@ -475,6 +462,7 @@ class BurstFusionGui(TourTarget):
                 ys = s["y"]
                 if len(xs) > 0 and len(ys) > 0:
                     implot.plot_bars(s.get("name", "fragments"), xs, ys=ys, bar_size=0.6)
+            self._hint(series_list)
             implot.end_plot()
         self.remember("Fragments per fused burst", (origin[0], origin[1], w, h))
 

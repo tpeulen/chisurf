@@ -22,7 +22,7 @@ from emtk.view_form import FormState, draw_form
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
 from chisurf.emtk.idle import RestsWhenIdle
 from chisurf.emtk.jobs import SnapshotJob
-from chisurf.plugins.emtk_layout import action_button, window_size
+from chisurf.plugins.emtk_layout import action_button, tool_header, window_size
 
 from .model import PchModel
 
@@ -39,7 +39,9 @@ class PchApp(RestsWhenIdle, ImApp):
 
     def __init__(self, model: PchModel | None = None) -> None:
         self.model = model or PchModel()
-        self.job = SnapshotJob(self.model)
+        self.job = SnapshotJob(
+            self.model, stoppable=("load_example_now", "load_pending", "compute_now", "fit_now")
+        )
         self.model.runner = self.start_job
         self.spec = json.loads((HERE / "pch.view.json").read_text(encoding="utf-8"))
         self.window_size = window_size(self.spec, (1100, 720))
@@ -122,15 +124,15 @@ class PchApp(RestsWhenIdle, ImApp):
 
     # ── windows ────────────────────────────────────────────────────────
     def draw_settings(self, box: Any) -> None:
-        """The form window: Help/Guide, then the spec."""
-        if action_button("help"):
-            self.help_window.show()
-        self.item_rects["help"] = im.get_item_rect()
-        im.same_line()
-        if action_button("guide"):
-            self.tour.start()
-        self.item_rects["guide"] = im.get_item_rect()
-        im.separator()
+        """The form window: Help, Guide, Load example, then the spec."""
+        tool_header(
+            self,
+            example=self.model.load_example,
+            example_tip=tr(
+                "Load a simulated photon stream of one diffusing species with a known brightness "
+                "(3 photons per molecule per 20 µs bin), and set the channel and bin time to match."
+            ),
+        )
         draw_form(self.spec, self.model, self.form)
 
     def draw_plots(self, box: Any) -> None:
@@ -156,7 +158,7 @@ class PchApp(RestsWhenIdle, ImApp):
         model = self.model
         if implot.begin_plot("Photon counting histogram##hist", (-1.0, height)):
             implot.setup_axes("Photon Count k", "P(k)")
-            implot.setup_legend(implot.LOCATION_NORTH_EAST)
+            implot.setup_legend()
             implot.setup_axis_scale(implot.AXIS_Y1, implot.SCALE_LOG10)
             k, p = model.histogram_points()
             measured = np.asarray(p, dtype=float)
@@ -173,6 +175,9 @@ class PchApp(RestsWhenIdle, ImApp):
             kf, pf = model.fit_curve()
             if len(kf):
                 implot.plot_line("fit", kf, pf)
+            # inside the plot: after end_plot() the last item is the legend
+            place = (*implot.get_plot_pos(), *implot.get_plot_size())
+            self.item_rects["region"] = place
             if model.result is not None:
                 low = implot.drag_line_x(_LINE_LOW, float(model.fit_low))
                 high = implot.drag_line_x(_LINE_HIGH, float(model.fit_high))
@@ -186,7 +191,6 @@ class PchApp(RestsWhenIdle, ImApp):
                 "the χ² of an existing fit is recomputed over it."
             )
         )
-        self.item_rects["region"] = im.get_item_rect()
 
     def _draw_input(self) -> None:
         named = self.workspace_input

@@ -19,12 +19,12 @@
           "type": "choice",
           "target": "convolve",
           "attr": "mode",
-          "label": "Type",
+          "label": "Excitation",
           "options": [
             "per",
             "exp",
             "full"
-          ],
+          ], "labels": ["Periodic", "Single pulse", "Full"],
           "style": "radio",
           "description": "Excitation scheme for the IRF convolution.",
           "descriptions": ["Periodic excitation: the decay wraps around the repetition period (pulsed laser, tails overlap).", "Single excitation, truncated at the histogram window; no wrap-around.", "Full (numpy) convolution of one excitation with the model, without wrap-around."]
@@ -151,13 +151,13 @@
             "1-D (helix)"
           ],
           "style": "radio",
-          "description": "Geometry the acceptors occupy. Sets the stretch exponent d/6 of the decay, so the three cases are distinguishable in the fit.",
+          "description": "Geometry the acceptors occupy. Sets the exponent d/6 of the time in the decay law. Compare the three with the donor's lifetimes fixed.",
           "descriptions": ["3-D acceptor distribution (solution): stretch exponent d/6 = 1/2.", "2-D acceptor distribution (membrane): stretch exponent 1/3.", "1-D acceptor distribution (helix / filament): stretch exponent 1/6."]
         },
         {
           "type": "parameter_group_table",
           "collapsible": false,
-          "description": "C/C0 is the number of acceptors within R0 of a donor -- the fitted quantity. R0 and tauD0 are inputs: they define C0, so changing them rescales the density rather than improving the fit.",
+          "description": "C/C0 is the number of acceptors within R0 of a donor, the fitted quantity. R0 defines C0 and gives the density. τD(0) is the donor lifetime that belongs to R0; it is not tied to the lifetimes of the box Lifetimes.",
           "parameters_source": "_density_parameter_rows"
         },
         {

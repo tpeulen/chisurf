@@ -2,8 +2,8 @@
   "_comment": "Guided tour for the time-resolved anisotropy wizard. The UI is a declarative AutoForm *wizard* (anisotropy.view.json), so steps target the bound attributes of individual wizard steps; the tour follows the same order the wizard does. Read by chisurf.gui.widgets.tools.guided_tour.",
   "steps": [
     {
-      "title": "Two decays, one fit — not a ratio",
-      "text": "Excite vertically, detect through a polariser: <b>VV</b> (parallel) and <b>VH</b> (perpendicular). Right after the pulse the excited molecules are photoselected along the excitation axis, so VV exceeds VH; as they rotate the two converge, and that convergence is the rotational correlation time.<br/><br/>ChiSurf does <b>not</b> fit r(t). It fits VV and VH themselves, <i>linked</i>, sharing one lifetime spectrum and one rotational spectrum — because forming the ratio first destroys the Poisson statistics the weighting depends on.<br/><br/>Six steps, in the order the wizard runs.",
+      "title": "How fast does the molecule rotate?",
+      "text": "After a polarised pulse the decay recorded parallel to it (<b>VV</b>) is stronger than the one perpendicular to it (<b>VH</b>). They approach each other as the molecules rotate.<br/><br/>ChiSurf fits both decays <b>together</b>, with the same lifetimes and rotation times. This keeps the counting statistics, which the ratio r(t) would lose.",
       "target": {}
     },
     {
@@ -18,8 +18,8 @@
       }
     },
     {
-      "title": "Four files, and they must be the same measurement",
-      "text": "An IRF and a decay for each polarisation, picked in the <b>Input</b> section from the Datasets workspace (drop the files on the ChiSurf window to add them; names with IRF/prompt and VH/perp place them). All four are read on the same time axis, and the fit assumes they were taken under the same conditions.<br/><br/>The one to watch: <b>a timing shift between the VV and VH channels mimics a fast rotational component</b>, because the early part of the decay is exactly where photoselection shows. If the two detectors have different cable lengths or different IRF positions, that difference arrives as physics.",
+      "title": "The four curves",
+      "text": "Pick the decay and the IRF for VV and for VH in the <b>Input</b> section. Names with IRF or VH are sorted by themselves.<br/><br/>All four must be measured under the same conditions. <b>A time shift between VV and VH looks like a fast rotation</b>, so each needs its own IRF.",
       "target": {
         "name": "data_vv_path"
       }
@@ -35,8 +35,8 @@
       }
     },
     {
-      "title": "g shifts every anisotropy you will report",
-      "text": "<b>g = S_VV/S_VH</b> is the instrument's detection bias between the two polarisations — gratings and detectors are not polarisation-neutral. An error in g shifts r(t) by a nearly constant offset: a g that is 10 % too large lowers every anisotropy by about 0.035, which is 10 % of r₀ but most of a small r∞.<br/><br/>Measure it — tail-matching on a fast-rotating dye, or horizontal excitation — rather than leaving it at 1.0.<br/><br/><b>l1</b> and <b>l2</b> are the channel-mixing factors of a high-aperture objective: a large collection angle mixes the polarisations geometrically and <b>compresses</b> the measured anisotropy toward zero. Zero is the right value only on a low-NA setup; leaving them at zero on a high-NA one reports a smaller r₀ than the sample has.",
+      "title": "The g-factor",
+      "text": "<b>g</b> is the ratio of the sensitivities for VV and VH. A g that is 10 % too large lowers every anisotropy by about 0.035. Measure it with a fast rotating dye (tool <b>G-Factor</b>).<br/><br/><b>l1</b> and <b>l2</b> describe the mixing by an objective with a high aperture. At 0 on such an instrument, r₀ comes out too small.",
       "target": {
         "attr": "g_factor"
       },
@@ -45,8 +45,8 @@
       }
     },
     {
-      "title": "One lifetime spectrum, one rotation spectrum, shared",
-      "text": "This is what makes it a <i>global</i> fit: both decays are described by the same components, and only the polarisation algebra differs between them.<br/><br/>Keep in mind what the rotation times can mean. ρ = ηV/kT, so a 30 kDa protein in water at 20 °C rotates in roughly <b>10 ns</b> — and a rotation much slower than the fluorescence lifetime is <b>invisible</b>: the molecules have not turned appreciably before they stop emitting, and the fit returns it as a constant offset rather than a decay.<br/><br/>That is the honest limit of the method. The accessible window is set by the lifetime, and only a longer-lived probe widens it.",
+      "title": "Lifetimes and rotation times",
+      "text": "Both decays share the lifetimes and the rotation times in these tables.<br/><br/>A protein of 30 kDa in water rotates in about <b>10 ns</b>. A rotation much slower than the fluorescence lifetime cannot be measured: it appears as a constant rest. For slow rotations a dye with a longer lifetime is needed.",
       "target": {
         "name": "lifetime.add"
       },
@@ -55,8 +55,8 @@
       }
     },
     {
-      "title": "Create the fit, then check r₀ first",
-      "text": "This builds the linked VV/VH global fit and hands it to ChiSurf.<br/><br/>The first number to look at is <b>r₀</b>. It should be at or below the theoretical <b>0.4</b> for a collinear absorption and emission dipole. A fitted r₀ <i>well above</i> 0.4 is not a discovery — it is a g-factor or a background error, and everything else in the fit is then suspect.<br/><br/>Then: are l1/l2 right for the objective? Was the background region genuinely dark? Is the slow rotational component slower than the lifetime — in which case it is extrapolated rather than measured?<br/><br/>The Help button has the rest.",
+      "title": "Create the fit and check r₀",
+      "text": "<b>Create fits</b> makes one fit of both decays in ChiSurf.<br/><br/>Look at <b>r₀</b> first: it cannot be above <b>0.4</b>. If it is, the g-factor or the background is wrong, and the other results are wrong too. If a rotation time is much longer than the lifetime, report only a lower limit.",
       "target": {
         "name": "create_fits"
       },

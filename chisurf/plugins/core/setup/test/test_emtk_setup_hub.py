@@ -306,7 +306,7 @@ def test_the_help_button_opens_the_help_window_and_it_closes(hub):
     hub.click_name("help")
     assert hub.app.help.open
     painter = hub.draw(2)
-    assert any("Back, Next and fast-forward" in t[5] for t in painter.texts)
+    assert any("All settings of ChiSurf in one window" in t[5] for t in painter.texts)
     hub.escape()
     hub.app.help.hide()
     hub.draw(2)
@@ -327,8 +327,8 @@ def test_the_guide_walks_the_hub_and_waits_for_the_real_controls(hub):
     assert tour.step_idx == 2 and tour.awaiting
     hub.click(dest(hub, "plots"))
     assert not tour.awaiting
-    tour.next()  # step 4: wait for Next
-    assert tour.step_idx == 3 and tour.awaiting
+    tour.next()  # step 4: Next and Back, may be tried
+    assert tour.step_idx == 3 and not tour.awaiting
     hub.click_name("next")
     assert not tour.awaiting
     tour.next()
@@ -370,11 +370,21 @@ def test_the_tour_card_does_not_cover_the_control_it_points_at(hub):
 def test_pointer_events_reach_the_hosted_panel_in_its_own_coordinates(hub):
     hub.click(dest(hub, "plots"))
     child = hub.app.child
-    guide = child.item_rects["guide"]
+    child.item_rects.clear()  # what the page draws now, not what it drew before
+    hub.draw(1)
+    assert "guide" not in child.item_rects  # it stands beside the page's name
+    hub.click_name("tool_guide")
+    assert child.tour.active and not hub.app.tour.active
+    child.tour.stop()
+    hub.draw(1)
+    shown = child.model.show_legend
     x0, y0 = hub.app.child_box[:2]
+    x, y, w, h = child.form.rects["show_legend"]
     # a rect of the child is in the child's coordinates: shift it to the hub canvas
-    hub.click((guide[0] + x0, guide[1] + y0, guide[2], guide[3]))
-    assert child.tour.active
+    hub.click((x + x0, y + y0, min(w, h), h))
+    assert child.model.show_legend is not shown
+    hub.click((x + x0, y + y0, min(w, h), h))
+    assert child.model.show_legend is shown
 
 
 def test_a_hosted_panel_keeps_its_state_while_another_destination_is_shown(hub):

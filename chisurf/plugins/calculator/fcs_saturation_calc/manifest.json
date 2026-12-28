@@ -2,6 +2,7 @@
  "id": "fcs_saturation",
  "version": "1.0.0",
  "display_name": "Tools:Calculators:FCS Saturation",
+  "keywords": ["triplet", "laser power", "saturation", "brightness", "excitation intensity"],
  "description": "FCS Saturation Calculator for arbitrary multi-state kinetic schemes (including Cy5).",
  "authors": [
   "Thomas-Otavio Peulen"

@@ -55,11 +55,12 @@ def test_simulator_macro_ascending_and_counts(sim_stream):
 def test_simulator_state_lifetimes_and_populations(sim_stream):
     s = sim_stream
     assert np.allclose(s.equilibrium_populations, [0.25, 0.75], atol=1e-6)
-    # per-state mean micro-time matches the state lifetime (mono-exponential mean = tau)
+    # per-state mean micro time: that of an exponential which ends with the window
+    window = s.n_microtime_channels * s.micro_time_resolution_ns
     for st, tau in ((0, 1.0), (1, 3.0)):
         sel = s.states == st
         mean_ns = s.micro_times[sel].mean() * s.micro_time_resolution_ns
-        assert mean_ns == pytest.approx(tau, abs=0.15)
+        assert mean_ns == pytest.approx(tau - window / np.expm1(window / tau), rel=0.02)
 
 
 # ---------------------------------------------------------------------------- 1D-FDC
@@ -85,9 +86,7 @@ def test_one_d_fdc_nnls_recovers_lifetimes(sim_stream):
     out = api.one_d_fdc(s.macro_times, s.micro_times, tMin=0, tMax=3127, max_bins=400)
     decay = out["lin"].astype(float)
     t_ns = out["lin_t"].astype(float) * 0.004
-    # drop empty leading bins (the MATLAB FitStartI) and the last bin, where the
-    # simulator clips every photon later than its window (a ~9k-count spike here; it
-    # hid while the old slice dropped the last bin)
+    # drop empty leading bins (the MATLAB FitStartI) and the last bin, which is not full
     start = int(np.flatnonzero(decay > 0)[0])
     decay, t_ns = decay[start:-1], t_ns[start:-1]
     tau = lifetime_grid(0.3, 8.0, 40)

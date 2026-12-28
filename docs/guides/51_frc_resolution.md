@@ -95,7 +95,7 @@ images should show the same structure, each noisier than the summed image.
 ring holds — the quantity the ½-bit and 2σ thresholds depend on. **Export
 CSV** writes all of it for a methods section.
 
-## Headless
+## From the command line
 
 ```bash
 csc img-frc image.tif --pixel-size 65 --criterion fixed_1/7

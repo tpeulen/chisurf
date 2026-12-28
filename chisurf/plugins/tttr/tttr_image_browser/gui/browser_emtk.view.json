@@ -1,6 +1,6 @@
 {
   "window": {"width": 1200, "height": 800},
-  "_comment": "TTTR Image Browser, emtk version. The windows of gui/app.py: 'toolbar' (Clear, Caches, Export, TIFF, DOCX, Next, Subfolders, Help), 'files' (the left column: rating filter, file list with filter box, rating, info, annotation), 'display' (the image's display controls: colormap, levels) and 'check' (the detector gates held against the file shown, drawn under 'display' above the mosaic). The image, its level histogram and the annotation box are drawn by gui/app.py (a plot and a text editor cannot be a spec). Every attr / call / action is a method or attribute of gui/model.py.",
+  "_comment": "TTTR Image Browser, emtk version. The windows of gui/app.py: 'toolbar' (Clear, Caches, Export, TIFF, DOCX, Next, Subfolders; Help, Guide and Load example are drawn above it by the shared header), 'files' (the left column: rating filter, file list with filter box, rating, info, annotation), 'display' (the image's display controls: colormap, levels) and 'check' (the detector gates held against the file shown, drawn under 'display' above the mosaic). The image, its level histogram and the annotation box are drawn by gui/app.py (a plot and a text editor cannot be a spec). Every attr / call / action is a method or attribute of gui/model.py.",
   "title": "TTTR Image Browser",
   "sections": [
     {
@@ -8,7 +8,7 @@
       "title": "Toolbar",
       "window": "toolbar",
       "wrap_indent": false,
-      "description": "Clear the list, export the selected files or a report, hand the image on, get help (the images are picked in the Input section).",
+      "description": "Clear the list, export the selected files or a report, hand the image on (the images are picked in the Input section).",
       "sections": [
         {
           "type": "panel",
@@ -20,12 +20,6 @@
               "weight": 0,
               "description": "The toolbar actions.",
               "buttons": [
-                {
-                  "action": "load_example",
-                  "label": "Load example",
-                  "icon": "🧪",
-                  "description": "Simulate two small confocal scans into the settings folder, add them to the workspace and show them, so the browser can be tried without data of your own."
-                },
                 {
                   "action": "clear",
                   "label": "Clear",
@@ -52,23 +46,6 @@
                   "action": "export_docx",
                   "label": "DOCX",
                   "description": "Write a Word report of every listed file (name, rating, annotation and the mosaic) to the file you choose; it starts in the opened folder."
-                },
-                {
-                  "action": "next_step",
-                  "label": "Next → Intensity",
-                  "description": "Send the current image to the imaging pipeline and open its Intensity step. Only available when this browser runs inside Imaging Tools."
-                },
-                {
-                  "action": "show_help",
-                  "label": "Help",
-                  "icon": "❓",
-                  "description": "Open the help for this window."
-                },
-                {
-                  "action": "start_guide",
-                  "label": "Guide",
-                  "icon": "📖",
-                  "description": "Start a step-by-step tour that points at the real controls."
                 }
               ]
             },

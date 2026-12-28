@@ -97,7 +97,7 @@ the weights are those of $G(R)/R$ rather than $G(R)$, see
 [the weights on the distance axis](#the-weights-on-the-distance-axis).
 
 (concept-wlc)=
-**Worm-like chain** (`FRET: worm-like chain`). A chain with the contour length $l$ and the persistence length $l_p$, the standard model for a semi-flexible chain such as duplex DNA or an unfolded but stiff peptide. Two physical parameters instead of a free shape, so it is far better conditioned — when the model is right. An optional linker width broadens the result to account for the dye clouds.
+**Worm-like chain** (`FRET: worm-like chain`). A chain with the contour length $l$ and the persistence length $l_p$, the standard model for a semi-flexible chain such as duplex DNA or an unfolded but stiff peptide. Two physical parameters instead of a free shape, so it is far better conditioned — when the model is right. With **Use dye linker** the two linkers together add a Gaussian vector to the end-to-end vector, with the standard deviation `w` along each axis; the mean square distance grows by $3w^2$.
 
 The distribution of the end-to-end vector of a worm-like chain has no closed
 form. ChiSurf uses the interpolation formula of Becker, Rosa and Everaers
@@ -145,14 +145,24 @@ for $\kappa$ from 0.02 to 2 the formula gives between 96.5 % and 100 % of it.
 (concept-wlc-weights)=
 *Weights in the fit model.* The model `FRET: worm-like chain` weights each
 distance of its axis by this $p(R_{DA})$, that is by $q$ with the factor
-$R_{DA}^2$.
+$R_{DA}^2$. For $l$ = 100 Å and $l_p$ = 30 Å the mean distance is 62.5 Å and
+the root mean square distance 64.5 Å on a linear axis (exact: 65.3 Å; 60 000
+simulated chains: 63.4 and 65.3 Å). With $R_0$ = 52 Å the efficiency is 0.326
+(simulated chains: 0.310). On the logarithmic axis that the model has at first,
+the weights are those of $p(R_{DA})/R_{DA}$
+([the weights on the distance axis](#the-weights-on-the-distance-axis)): mean
+55.9 Å, efficiency 0.438. A persistence length that is to be compared with
+another method needs **Linear distance axis**.
 
 ```{note}
 Versions before release 26.1 used $c_{-1,2} = -23/64$ and weighted the
 distances by $q$ without the factor $R_{DA}^2$. Short distances weighed too
-much, and a fitted persistence length came out two to three times too long.
-Fit such data again. The numbers are in the changelog of release 26.1 under
-*Results that change*.
+much, and a fitted persistence length came out two to three times too long on
+a linear axis and up to nearly five times on the logarithmic axis. For
+$l$ = 100 Å and $R_0$ = 52 Å those versions reached $E$ = 0.678 at
+$l_p$ = 37 Å, where the chain has 12 Å. The factor depends on the chain, so an
+old value cannot be converted. Fit such data again. The numbers are in the
+changelog of release 26.1 under *Results that change*.
 ```
 
 **SAW-ν** (`FRET: self-avoiding chain (SAW-ν)`). A self-avoiding walk parameterized by the RMS
@@ -173,6 +183,16 @@ coupling for cooperativity — the helix–coil model of {cite}`zimm1959` with a
 Gaussian bond per residue state, solved by a transfer-matrix product. It gives a
 distance distribution that changes shape with the field rather than merely
 shifting.
+
+```{note}
+Versions before release 26.1 did not normalise the weights of the SAW-ν chain
+and of the Ising chain. With the start values of the models on the logarithmic
+axis the weights summed to 0.46 (SAW-ν) and 0.72 (Ising chain), so the molecules
+with acceptor counted less than those without. A fitted `x_D,0` of 0.30 stood
+for a real fraction of 0.48 (SAW-ν) and 0.37 (Ising chain); a real fraction of
+0.30 came out as 0.16 and 0.24. The sum depends on the parameters of the chain,
+so an old value cannot be converted. Fit such data again.
+```
 
 **Discrete distances** (`FRET: discrete distances`) is the degenerate case: a
 few donor–acceptor distances, each with an amplitude and no width. Useful when
@@ -195,8 +215,8 @@ p(R) \propto \frac{G(R)}{R} \quad\text{(logarithmic axis)}, \qquad
 p(R) \propto G(R) \quad\text{(linear axis)}.
 $$
 
-This holds for the Gaussian, SAW-ν and Ising models of TCSPC and for the Gaussian and SAW-ν models
-of PDA. It shifts the mean to about $\mu - \sigma^2/\mu$: a fitted centre of 50 Å with a width of
+This holds for the Gaussian, worm-like chain, SAW-ν and Ising models of TCSPC and for the Gaussian
+and SAW-ν models of PDA. It shifts the mean to about $\mu - \sigma^2/\mu$: a fitted centre of 50 Å with a width of
 6 Å stands for a distribution with a mean of 49.3 Å, with a width of 12 Å for one of 46.6 Å. The
 transfer efficiency and the mean lifetime change accordingly. With $R_0 = 52$ Å and
 $\tau_{D(0)} = 4$ ns:

@@ -142,5 +142,28 @@ def test_an_empty_histogram_is_an_error_not_an_empty_success():
     assert result["ok"] is False and "empty PDA histogram" in result["error"], result
 
 
+@pytest.mark.parametrize("extra", [{"n_colors": 3}, {}])
+def test_three_colours_are_refused(extra):
+    """The reader makes a burst table of them; the reply held an empty S1/S2 histogram."""
+    from chisurf.server.services.pda import from_bursts
+
+    reply = from_bursts(None, burst_slices={"a.ptu": [[0, 10]]}, channels=[[0], [1], [2]], **extra)
+    assert reply["ok"] is False and "two colours" in reply["error"]
+
+
 if __name__ == "__main__":  # pragma: no cover
     pytest.main([__file__, "-q"])
+
+
+def test_more_colours_than_channel_groups_are_refused_by_name():
+    """The answer was "PDA read failed: not enough values to unpack (expected 3, got 2)"."""
+    from chisurf.core.experiments.pda2c import Pda2cReader
+    from chisurf.server.services.pda import from_bursts
+
+    message = "3 colours need 3 groups of detection channels, got 2"
+    out = from_bursts(
+        SessionState(), burst_slices={"x.spc": [[0, 10]]}, channels=[[0], [1]], n_colors=3
+    )
+    assert out["ok"] is False and message in str(out)
+    with pytest.raises(ValueError, match=message):
+        Pda2cReader(channels=[[0], [1]], n_colors=3).detection_windows()

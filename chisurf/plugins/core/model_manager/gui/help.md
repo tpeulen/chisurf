@@ -1,7 +1,12 @@
 # Models
 
-Which fitting models the model drop-down offers, and how each one's parameter
-panel is described.
+Choose which fit models the list of models offers for each kind of data.
+
+## Steps
+
+1. Find the model in the [table](chisurf:tool/model_manager#model_rows); the box above it filters.
+2. Select it and tick or untick **Disabled**.
+3. Press [Save](chisurf:tool/model_manager#save). The change is used when you select the next dataset.
 
 ## The table
 
@@ -10,7 +15,7 @@ sort (again to reverse), type in the filter box above the rows to keep the rows
 that contain the text in any column, and right click the header to choose which
 columns are shown.
 
-| Column | Means |
+| Column | Meaning |
 |---|---|
 | **Model** | The name shown in the model drop-down. |
 | **Experiment** | Which experiment offers it — TCSPC, FCS, PDA and so on. |
@@ -25,32 +30,25 @@ that match no model. **Copy** puts the rows the table shows (with their headers)
 on the clipboard and **Export CSV** writes them to a file; both follow the filter,
 the sort and the chosen columns.
 
-## Disabling a model
+## Results
 
-**Disabled** keeps a model out of the drop-down offered for a dataset. Nothing
-is removed and no code changes; the model can still be built by a macro or
-restored from a project.
+A disabled model is not offered in the list of models. It is not deleted: projects and macros that use it still work.
 
 **Disabling matches on the display name.** That matters when the *Shared* column
 is not empty: `Parse-Model` exists under TCSPC, FCS and PCF, so switching one
 off switches off all three. The details pane says so for any model in that
 position.
 
-## Stale entries
+## Problems
 
-A disabled entry naming a model that no longer exists sits in your settings
-doing nothing, and there was previously no way to see it — the shipped defaults
-themselves carried two such names for years. The status line counts them and
-**Drop stale** removes them after asking. **Rescan** reads the experiment
+- *Disabled names that match no model*: your settings name a model that no longer exists. **Drop stale** removes these names.
+- A model is missing in the list for your data although it is enabled: it belongs to another kind of data, see the column **Experiment**. **Rescan** reads the experiment
 registry again.
 
-## Saving
+**Revert** drops changes that are not saved.
 
-Changes live in a working copy until **Save**, which writes
-`plugins.disabled_models` into *your* settings file. **Revert** discards them,
-after asking. The status line says *unsaved changes* until you save. The drop-down picks the change up
-the next time you select a dataset — no restart needed.
+## Learn more
 
-## Further reading
-
-- [Settings reference](docs/reference/settings.md)
+- Theory: [The application shell: settings, interface, account and help](docs/concepts/application_shell.md)
+- Guide: [The Settings window: one list, every settings panel](docs/guides/97_settings_hub.md)
+- Manual: [ChiSurf Global Settings](docs/reference/settings.md)

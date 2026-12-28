@@ -28,6 +28,23 @@ other searches — CUSUM/SPRT, a Kalman rate-change detector, Bayesian
 change-point detection (BOCPD), coincidence across detectors, a threshold-free
 max-tree and Bayesian Blocks — trade sensitivity against false positives.
 
+:::{admonition} At a glance
+:class: tip
+**Aim.** Find the bursts of single molecules in a photon file and write the
+burst list that every later burst analysis reads.
+
+**Data.** One photon file of a single-molecule measurement. A buffer, an IRF
+and a reference dye calibrate the detectors, but they are not needed. Without
+data of your own: **Load example** in the Burst Analysis window loads a
+simulated session of four files.
+
+**Time.** About five minutes. The example takes a few seconds.
+
+**Result.** The burst list of every measurement, the calibration of the
+detectors and one lifetime per burst; the numbers of the example are in
+[Check your result](#check-your-result).
+:::
+
 ## In ChiSurf
 
 ### What the workflow works on (1. Data Selection)
@@ -44,11 +61,11 @@ entry to another row, or right-click it → *Move to*, to change it; right-click
 pointer; *Use selected* and other hand-overs guess from the name (`buffer`, `H2O`/`irf`,
 `Rh110`/`A647`, …) and otherwise take Measurement.
 
-Only the Measurement row goes to Burst Selection. The others calibrate, off the UI thread:
+Only the Measurement row goes to Burst Selection. The others calibrate, in the background:
 
-- **Buffer**: the background rate of every detector, `B_<detector>` in kHz.
+- **Buffer**: the background rate of every detector, `Bg_<detector>` in kHz.
 - **IRF**: Burst MLE's measured IRF of that colour's detectors (corrected with the buffer).
-- **Reference dye**: the G factor of the colour's detectors (tail ratio VV/VH), written into the
+- **Reference dye**: the G-factor of the colour's detectors (tail ratio VV/VH), written into the
   setup as it is computed (a value you then edit by hand is kept), and the confocal volume from
   the dye's correlation and its diffusion coefficient. The **Dye** cell picks the dye from the
   dye database — found in the file's header or name, else the colour's usual dye; the Calibration
@@ -102,7 +119,7 @@ decay** use that visible time window; the orange trace shows photons in the sele
 Compare them with the blue trace before continuing. **Next** stores the accepted burst run in
 the measurement's `.pto`, together with its search settings and setup provenance.
 
-Python, headless:
+From a script:
 
 ```python
 from chisurf.plugins.burst.burst_analysis import samples
@@ -152,7 +169,7 @@ The **Filter settings** tab holds:
 |---|---|---|
 | **Search** | Sliding window | The search: Sliding window, Cumulative (CUSUM / SPRT), Kalman (rate change), Bayesian changepoint (BOCPD), Coincident (multi-detector), Max-tree (threshold-free), Bayesian Blocks (optimal segmentation). Its parameters appear below the choice. |
 | **Sliding window** → **Min photons (L)**, **Photons per window**, **Window duration (T)** | 20, 10, 0.0005 s | A burst is where `m` consecutive photons fall inside `T`, at least `L` photons long. |
-| **Cumulative (CUSUM / SPRT)** → **Min photons (L)**, **Signal/background ratio**; Advanced: **Background rate** | 20, 4; the Background tool's estimate | A sequential likelihood-ratio test between the background rate and a rate that many times higher. It reads the photons of the **detectors the bursts are selected on**: the detector picked in Channel selection, else all of the setup's, inside their micro-time gates. The Background rate is prefilled with those detectors' background as the Background tool estimates it: each of their routing channels gets an exponential fit to the tail of its interphoton times, in one shared fit window, and the channels are summed. On `DNA13bp_3.ptu` (channels 0:3) that is 1.230 + 0.499 + 0.392 + 1.196 = 3.317 kcps, the Background tool's numbers, however the setup groups the channels into detectors. The field follows the active file and the detectors until you type your own rate. Advanced mode shows the field and the per-detector values; Simple mode shows only Min photons and the ratio. |
+| **Cumulative (CUSUM / SPRT)** → **Min photons (L)**, **Signal/background ratio**; Advanced: **Background rate** | 20, 4; the Background tool's estimate | A sequential likelihood-ratio test between the background rate and a rate that many times higher. It reads the photons of the **detectors the bursts are selected on**: the detector picked in Channel selection, else all of the setup's, inside their micro-time gates. The Background rate is prefilled with those detectors' background as the Background tool estimates it: each of their routing channels gets an exponential fit to the tail of its interphoton times, in one shared fit window, and the channels are summed. On a measured FRET sample (channels 0:3) that is 1.230 + 0.499 + 0.392 + 1.196 = 3.317 kcps, the Background tool's numbers, however the setup groups the channels into detectors. The field follows the active file and the detectors until you type your own rate. Advanced mode shows the field and the per-detector values; Simple mode shows only Min photons and the ratio. |
 | **Save as setup default** | — | Stores the burst parameters as the selected detector setup's defaults. |
 | **Channel selection** → **Detector**, **Micro-time window** | All | Detector and PIE-window gate applied before the search. |
 | **Macro time interval** | upper bound 0.15 ms, merge gap 3 | Accepted inter-photon times dT (**Use min dT** / **Use max dT**); gaps of up to **Merge gap** photons are bridged (**Fill gaps**). |
@@ -164,7 +181,7 @@ The visible window is not a filter setting: **Start**, **Length** and the count-
 (default: a 10 s window, 1 ms bins). The count-rate trace is in kHz. The **histogram** shows
 the bursts of the visible window (its title gives their number); burst duration is one of its
 features, so there is no separate duration tab. A range set for another feature resets to the
-data. The decay is binned as the setup reads the micro times (its micro-time binning); the
+data. The decay is binned as the setup reads the micro-times (its micro-time binning); the
 histogram's **Bins** sit in the **Histogram** panel.
 
 The **Burst Selection** tab lists the inputs and says where results go. The window stores the
@@ -188,7 +205,7 @@ The **Count rate** tab: count rate in 0.25 ms bins over the same 10 s window, al
 photons (blue) and burst photons (orange).
 ```
 
-### Headless
+### From a script
 
 ```python
 import tttrlib
@@ -220,7 +237,7 @@ the printed `output_folder` gives the name. The ten files give 1130 bursts, as i
 and the size limit. All other settings go into a JSON file given with `--settings-file`; an
 option on the command line wins over the file.
 
-From the guided facade, bursts are selected on registered
+With `BurstWorkflow`, bursts are selected on registered
 datasets:
 
 ```python
@@ -353,6 +370,40 @@ minimum applied), not every fragment the search proposed. Zooming in redraws the
 of the range on screen, so at a few seconds you see each bin rather than the minimum
 and maximum of a block: two shaded spans are two bursts,
 and one shaded span with a ragged top is one burst whose bins fluctuate.
+
+## Check your result
+
+**Load example** in the Burst Analysis window loads four simulated files: the
+sample `sample_dsDNA.ptu`, `buffer.ptu`, `water_irf.ptu` and the reference dye
+`Rh110_ref.ptu`. **Run remaining** runs the steps with their settings as they
+are. The table **Files of this workflow** of step 1 then shows the calibration:
+
+| Row | Column | Shown | Simulated |
+| --- | --- | --- | --- |
+| Buffer | **Bg total (kHz)** | 1.39 | 0.8 + 0.6 = 1.4 |
+| IRF · green | **IRF width (ps)** | 194 | 188 |
+| Reference · green | **G** | 1.143 | 1.15 |
+| Reference · green | **w0 (µm)** | 0.52 | 0.50 |
+| Reference · green | **z0/w0** | 2.9 | 3.0 |
+| Reference · green | **V_eff (fL)** | 2.26 | 2.09 |
+| Reference · green | **τ_D (µs)** | 154 | 145 |
+
+The focus comes from one correlation curve of 13 s: the fit gives the
+diffusion time to ± 3 µs and the volume to ± 0.15 fL, and the result lies 6 %
+and 8 % above the simulated values, which is three and one of these errors.
+
+*2. Burst Selection* reports *607 bursts in 1 file(s); 100970 of 436269
+photons selected.* *3. Burst MLE* reports *Fitted 607 bursts.* The decay of
+all bursts together gives a lifetime of 2.97 ns ($\chi^2_r$ = 1.09) and a
+rotational correlation time of 1.57 ns; the sample was simulated with 3.0 ns
+and 1.5 ns. The lifetimes of the single bursts have a median of 2.97 ns and a
+standard deviation of 0.36 ns; a burst has about 110 photons in the fit
+window.
+
+Numbers that differ from these by more than the last digit point to changed
+settings of the search (**Min photons (L)** 20, **Photons per window** 10,
+**Window duration (T)** 0.500 ms, **Min photons per burst** 60) or to another
+detector setup.
 
 ## See also
 

@@ -24,13 +24,32 @@ that volume gives the dye's mean position and the inter-dye distance distributio
 $P(R_{DA})$ — which, combined with the [SAW-ν / WLC / Ising](03_polymer_distance_distributions.md)
 or Gaussian models, connects a measured efficiency to a structure.
 
+:::{admonition} At a glance
+:class: tip
+**Aim.** Get the mean position of a dye on its linker and the distribution
+of the distance between two dyes from a structure.
+
+**Data.** A structure file (PDB or mmCIF), the two labelling sites and the
+size of dye and linker. Without data of your own: the script below uses T4
+lysozyme (148L), which ships with the tests; the labelling window of ChiMOL
+has **Load example**.
+
+**Time.** About 10 minutes. The script runs in a few seconds.
+
+**Result.** $P(R_{DA})$, $\langle R_{DA}\rangle$,
+$\langle R_{DA}\rangle_E$ and $R_\text{mp}$ of a pair of sites; the numbers
+of the script are in [Check your result](#check-your-result).
+:::
+
 ## In ChiSurf
 
 `chisurf/core/structure/av/` wraps the grid-based AV of `IMP.bff`: a
 `BasicAV` samples the volume reachable by a dye of one (`AV1`) or three (`AV3`)
 radii on a linker of given length and width, attached to an atom of a loaded
 `Structure`; `ACV` adds an accessible-*contact* volume (surface-sticking
-fraction) and `DynamicAV` the diffusion-with-quenching variant. Given two AVs, the inter-dye distance
+fraction) and `DynamicAV` the diffusion-with-quenching variant. The contact
+volume of `ACV` is not the one of a labelling plan:
+{ref}`the two definitions <concept-accessible-volume-acv>`. Given two AVs, the inter-dye distance
 distribution and the FRET-averaged distance come straight off the object:
 
 ```python
@@ -64,8 +83,11 @@ $\langle R_{DA}\rangle_E = 52.6$ Å ($R_0 = 52$ Å).
 mean distance. With `same_size=False`, `r` holds the bin edges instead and `p` has one element less.
 
 Attach the dye to a residue at the surface. A buried one (residue 27 of this structure) leaves no room for a
-linker 4.5 Å wide: the cloud is empty and the distance call stops with *both point clouds must be
-non-empty*. Do not make the linker thinner to get a cloud; choose another site.
+linker 4.5 Å wide: the cloud is empty (`len(donor.points)` is 0) and no distance is defined. `dRmp`
+stops with *both point clouds must be non-empty to define R_mp* and `pRDA` with *cannot sample a
+distance: one or both labels have no states*. `dRDA` and `dRDAE` give no usable number for an empty
+cloud, so check the number of points first. Do not make the linker thinner to get a cloud; choose
+another site.
 
 ### The FPS JSON editor (ChiMOL's labelling window)
 
@@ -145,7 +167,24 @@ mean FRET efficiency follow directly.
 Accessible volumes and the inter-dye distance distribution.
 ```
 
+## Check your result
+
+The script of [In ChiSurf](#in-chisurf) on 148L, residues 44 and 150, atom
+CB, a linker 20 Å long and 4.5 Å wide and a dye radius of 3.5 Å, gives:
+
+| Quantity | In the script | Value |
+| --- | --- | --- |
+| number of bins of $P(R_{DA})$ | `len(p)` | 96 |
+| distance between the mean positions, $R_\text{mp}$ | `rmp` | 50.8 Å |
+| mean distance, $\langle R_{DA}\rangle$ | `rda` | 53.1 Å |
+| efficiency-averaged distance, $\langle R_{DA}\rangle_E$ ($R_0$ = 52 Å) | `rda_e` | 52.6 Å |
+
+The three distances differ because the dyes fill clouds and not points. The
+mean of the distances between two clouds is larger than the distance between
+their mean positions, here by 2.3 Å. The pairs of positions are drawn with a
+fixed seed, so every run gives the same numbers.
+
 ## See also
 
 - `chisurf/core/structure/av/` (`BasicAV`, `ACV`, `DynamicAV`, computed by `IMP.bff`); the labelling editor `chimol.plugins.labelling`; the structure-ensemble decay model `chisurf/core/models/tcspc/fret_structure.py`.
-- Tool: ChiMOL's labelling window (`chimol.plugins.labelling`, in ChiMOL **Tools → Labelling**). Headless: `chimol-fps validate | summarize | normalize | fetch-pdb` on a file, and the RPC methods `chimol.fps.validate`, `chimol.fps.summarize`, `chimol.fps.normalize`, `chimol.pdb.fetch`, `chimol.av.mrc.save` ({src}`chisurf/plugins/chimol/rpc.py`).
+- Tool: ChiMOL's labelling window (`chimol.plugins.labelling`, in ChiMOL **Tools → Labelling**). Command line: `chimol-fps validate | summarize | normalize | fetch-pdb` on a file, and the RPC methods `chimol.fps.validate`, `chimol.fps.summarize`, `chimol.fps.normalize`, `chimol.pdb.fetch`, `chimol.av.mrc.save` ({src}`chisurf/plugins/chimol/rpc.py`).

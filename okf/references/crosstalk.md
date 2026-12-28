@@ -52,13 +52,12 @@ dark element, not a broken one.
   over pixel/burst arrays like the rest; the engine's denominator guard is
   adopted (efficiency 0 where `Fc + γ·IDD ≤ 0`). `three_cube_fret_efficiency`
   stays the local elementwise helper (its `denom != 0` contract is its own).
-- Bug fix: `chisurf/core/fluorescence/intensity.py::nusiance` used the Python-2
-  `func_globals` attribute, so the whole scalar FRET-correction API
-  (`fret/__init__.py`: `fret_efficiency`, `fg_fr`, …) raised `AttributeError` at
-  call time. Now `__globals__`; the corrections (background, `crosstalk`
-  leakage, `gamma`) work again.
+- The scalar functions of `fret/__init__.py` and `anisotropy/__init__.py` take the
+  corrections (background, `crosstalk`, quantum yields, G, l1, l2) as keyword
+  arguments. The decorator that wrote them into the module is gone: a call changed
+  the corrections of the next one.
 - Tests: `test/fitting/test_crosstalk.py` (mixing round-trip, image-stack
-  broadcasting, NNLS, three-cube `E` recovery, decorator fix).
+  broadcasting, NNLS, three-cube `E` recovery).
 
 ## The consumers (why it is general)
 
@@ -102,8 +101,7 @@ dark element, not a broken one.
 
 ## Pointers
 
-- Core: `chisurf/core/fluorescence/crosstalk.py`; decorator
-  `chisurf/core/fluorescence/intensity.py`; scalar model
+- Core: `chisurf/core/fluorescence/crosstalk.py`; scalar model
   `chisurf/core/fluorescence/fret/__init__.py`.
 - Forward matrix: `chisurf/plugins/core/lightpath_simulator/backend/simulator.py`.
 - Phasor unmix: `chisurf/plugins/microscopy/img_pixel_phasor/analysis.py`.

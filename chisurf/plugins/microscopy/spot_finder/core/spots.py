@@ -68,8 +68,9 @@ class SpotFinderSettings:
     threshold : float, optional
         Fixed intensity threshold for ``watershed`` / ``threshold``; ``< 0``
         computes an Otsu level. For ``log`` / ``dog`` this is the minimum
-        scale-normalised response instead, which does **not** follow the image
-        units — read it off a run rather than guessing it.
+        scale-normalised response instead, which is in **image units**: an
+        image ten times brighter needs a threshold ten times higher. ``< 0``
+        is 0.2 (``log``) or 0.5 (``dog``), for an image scaled to one.
     peak_footprint_size : int, optional
         Side of the square footprint for the watershed's local-maxima seeds.
         Larger merges nearby seeds, which is how over-splitting is cured.

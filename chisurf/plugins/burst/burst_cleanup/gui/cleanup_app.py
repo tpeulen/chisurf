@@ -16,6 +16,7 @@ from emtk import im, implot
 from emtk.i18n import tr
 
 from chisurf.plugins.burst.run_step import RunStepApp, RunStepModel, receive_run
+from chisurf.plugins.emtk_layout import plot_hint
 
 PLUGIN = Path(__file__).resolve().parents[1]
 BLUE = (31, 119, 180, 200)
@@ -147,22 +148,17 @@ class CleanupApp(RunStepApp):
         if not hists:
             if implot.begin_plot("Cut quantities##cleanup", (-1.0, -1.0)):
                 implot.setup_axes(tr("value"), tr("Bursts"))
-                implot.plot_dummy(tr("clean up to see the fences"))
+                plot_hint(tr("Press Clean up to see the cuts."))
                 implot.end_plot()
-            self.remember("fences")
+            self.remember("fences", tuple(box))  # the last item of a plot is its legend
             return
         w = max(120.0, (avail_w - 8.0) / 2.0)
         h = max(100.0, (avail_h - 8.0) / 2.0)
-        top = None
         for i, hist in enumerate(hists[:4]):
             if i % 2:
                 im.same_line()
             self._histogram(hist, w, h)
-            rect = im.get_item_rect()
-            if top is None:
-                top = rect
-        if top is not None:
-            self._rects["fences"] = tuple(top)
+        self.remember("fences", tuple(box))
 
     def _histogram(self, hist: dict, w: float, h: float) -> None:
         values = hist["values"]

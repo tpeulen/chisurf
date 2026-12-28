@@ -23,6 +23,11 @@ class NBApp(PixelToolApp):
     HELP_TITLE = "Number & Brightness - Help"
     ROLE = "pixel_nb"
     LAYOUT = Split("h", 0.34, Region("settings"), Region("views"))
+    EXAMPLE_TIP = (
+        "Write and open a simulated scan whose answer is known: monomers on the left, "
+        "dimers at the same intensity on the right, and compute it. The first time it "
+        "simulates the scan."
+    )
     OUTCOMES = {**PixelToolApp.OUTCOMES, "demo": "load_example"}
 
     def __init__(

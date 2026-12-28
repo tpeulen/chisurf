@@ -187,7 +187,7 @@
                 {
                     "type": "value",
                     "description": "Excitation Gaussian 1/e² radii [w0 (lateral), z0 (axial)] in µm (default [0.3, 2.0]). Confocal: w0 ~0.2–0.4, aspect z0/w0 ~3–6. Field I ∝ exp(-2((x²+y²)/w0² + z²/z0²)).",
-                    "label": "Focus w0",
+                    "label": "Focus w0 (µm)",
                     "kind": "float",
                     "attr": "focus_w0",
                     "minimum": 0.001,
@@ -197,7 +197,7 @@
                 {
                     "type": "value",
                     "description": "Excitation Gaussian 1/e² radii [w0 (lateral), z0 (axial)] in µm (default [0.3, 2.0]). Confocal: w0 ~0.2–0.4, aspect z0/w0 ~3–6. Field I ∝ exp(-2((x²+y²)/w0² + z²/z0²)).",
-                    "label": "Focus z0",
+                    "label": "Focus z0 (µm)",
                     "kind": "float",
                     "attr": "focus_z0",
                     "minimum": 0.001,

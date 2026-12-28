@@ -21,6 +21,7 @@ PERSISTED = (
     "micro_time_stop",
     "micro_time_binning",
     "min_photons",
+    "stack_frames",
     "irf_threshold",
     "shift_sp",
     "shift_ss",
@@ -46,7 +47,6 @@ class PixelMleModel(EmtkModelMixin, PixelMleViewModel):
         PixelMleViewModel.__init__(self)
         self.cancel_event = threading.Event()
         self._busy_text = ""
-        self.has_host = False
 
     # the status line is the view model's ``status_text``
     @property
@@ -69,14 +69,14 @@ class PixelMleModel(EmtkModelMixin, PixelMleViewModel):
     def fit_model_choices(self) -> list[str]:
         return ["fit23", "fit24", "fit25"]
 
-    def enabled(self, name: str) -> bool:
-        if self.busy:
-            return False
+    def disabled_reason(self, name: str) -> str:
+        """Why the action *name* cannot be used yet ('' when it can)."""
         if name == "request_run":
-            return self.can_run()[0]
-        if name == "export_results":
-            return bool(self.results)
-        return True
+            ok, reason = self.can_run()
+            return "" if ok else reason
+        if name == "export_results" and not self.results:
+            return "Press Run first."
+        return ""
 
     # -- files ---------------------------------------------------------------------------- #
     def add_files(self, paths: list[str]) -> None:

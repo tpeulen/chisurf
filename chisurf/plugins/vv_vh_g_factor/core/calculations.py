@@ -170,6 +170,37 @@ def _ratio_of_sums(parallel: np.ndarray, perpendicular: np.ndarray) -> float | N
     return value if np.isfinite(value) and value > 0 else None
 
 
+def default_background_region(parallel, perpendicular) -> list[float]:
+    """The channels before the decay rises: where the background is read unless a region is given.
+
+    At most a tenth of the record, ending in front of the rise. A window at a fixed share of the
+    record lies inside the decay wherever the pulse comes early. Without channels before the
+    rise it is the twentieth of the record with the fewest counts.
+
+    Parameters
+    ----------
+    parallel, perpendicular : array-like
+        The two decays, channel by channel.
+
+    Returns
+    -------
+    list of float
+        First and last channel.
+    """
+    total = np.asarray(parallel, dtype=float) + np.asarray(perpendicular, dtype=float)
+    peak = int(np.argmax(total))
+    level = float(np.median(total[: max(1, peak // 2)]))
+    signal = level + 5.0 * np.sqrt(level + 1.0) + 1e-3 * (total[peak] - level)
+    before = np.flatnonzero(total[:peak] <= signal)
+    end = 0.95 * float(before[-1]) - 2.0 if before.size else 0.0
+    start = max(0.1 * end, end - total.size / 10.0)
+    if end - start < 5.0:
+        width = min(total.size, max(5, total.size // 20))
+        start = float(np.argmin(np.convolve(total, np.ones(width), mode="valid")))
+        end = start + width - 1.0
+    return [float(int(start)), float(int(end))]
+
+
 def calculate_g_factor_core(
     parallel_data: list[float] | np.ndarray,
     perpendicular_data: list[float] | np.ndarray,

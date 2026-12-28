@@ -111,13 +111,15 @@ def burst_search(pto: str | pathlib.Path, setup: dict, background_cps: float | N
             "legacy_output": False,
         }
     )
+    from chisurf.plugins.core.formats.analysis_path import run_path
+
     before = _runs(pto)
     analyze_request(request)
     new = {uid: name for uid, name in _runs(pto).items() if uid not in before}
     names = sorted(set(new.values())) or sorted(set(before.values()))
     if not names:
         raise RuntimeError("the burst search wrote no run")
-    return f"{pto}/{names[-1]}"
+    return run_path(pto, names[-1])
 
 
 def _runs(pto: pathlib.Path) -> dict[int, str]:
@@ -237,6 +239,8 @@ class AutoResult:
     #: ``{analysis: {detector: AnalysisResult}}`` of the burst variance analyses.
     variance: Any = None
     cleanup: Any = None
+    #: The accurate ``(E, S)`` of every burst, from the moment accurate FRET is done.
+    es: tuple | None = None
 
     def report(self) -> str:
         """The choices and their outcome, one line each (shown in the results view)."""
@@ -335,6 +339,10 @@ def run_auto(
             ),
         )
     )
+
+    stored = bw.accurate_calibration(out.run)
+    if "E" in stored and "S" in stored:
+        out.es = (np.asarray(stored["E"], float), np.asarray(stored["S"], float))
 
     say("5/6 Burst variance...")
     out.variance, notes = variance.analyse_run(out.run, setup)

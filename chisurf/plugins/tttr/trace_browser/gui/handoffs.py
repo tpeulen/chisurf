@@ -1,4 +1,4 @@
-"""The Trace Browser's hand-offs: its *HMM*, *TW* and *NDX* requests as plugin hand-offs.
+"""The Trace Browser's hand-offs: its *Intensity trace*, *Time windows* and *Open in ndX* requests as plugin hand-offs.
 
 The model records a request (``open_intensity_trace``, ``open_time_window``, ``open_ndxplorer``
 plus a payload); the app passes it to ``on_request(name, payload)``. This module is that

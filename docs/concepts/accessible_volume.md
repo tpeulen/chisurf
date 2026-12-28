@@ -118,6 +118,7 @@ $$
 It is the single effective point where the dye sits on average, and it anchors the
 fast rigid-body restraints (a docking move only retranslates the mean positions).
 
+(concept-accessible-volume-acv)=
 ## The accessible-contact volume (ACV)
 
 The plain AV assumes the dye samples its whole envelope uniformly. Real dyes with
@@ -125,12 +126,30 @@ conjugated $\pi$-systems often **stick** to the surface (base-stacking on DNA,
 hydrophobic patches on proteins), which shifts the mean position toward the
 surface and shows up as an anisotropy decay that levels off at $r_\infty > 0$.
 
-The **accessible-contact volume (ACV)** splits the AV into a thin **contact
-volume** shell of width $W_\text{CV}$ near the surface and the remaining **free
-volume**, then places a fraction $w_\text{CV}$ of the weight in the contact shell
-and $1 - w_\text{CV}$ in the free volume — so the point weights $w_i$ are no longer
-uniform. The contact weight can be estimated from the residual anisotropy
-$r_\infty$; setting $w_\text{CV}=0$ recovers the plain AV.
+The **accessible-contact volume (ACV)** keeps the cloud and changes its
+weights. The points close to the surface, the **contact volume**, together get
+the fraction $w_\text{CV}$ of the weight, and the other points share the rest —
+so the point weights $w_i$ are no longer uniform. The contact weight can be
+estimated from the residual anisotropy $r_\infty$.
+
+The program has two definitions of the contact volume, and they are not the
+same thing:
+
+- **In a labelling plan** a position has `contact_volume_thickness` and
+  `contact_volume_trapped_fraction`. A point of the cloud is in contact when an
+  obstacle lies within the thickness of it; the layer is counted in whole grid
+  steps. A thickness of 0 or a negative fraction (0 and −1 at first) gives the
+  plain AV. ChiMOL's labelling window and the FRET tools of ChiSurf (docking,
+  screening, FRET check) apply what the plan declares. On T4 lysozyme (148L,
+  CB of residues 44 and 150, $R_0$ = 52 Å) a thickness of 3 Å with a fraction
+  of 0.6 shortens $R_\text{mp}$ from 50.79 to 48.13 Å and
+  $\langle R_{DA}\rangle_E$ from 52.67 to 50.48 Å.
+- **The class `ACV`** of the Python interface counts as contact every point
+  within `slow_radius` (10 Å) of one of the `slow_centers` (the CB atoms), and
+  gives these points `contact_volume_trapped_fraction` of the weight (0.8 at
+  first). At residue 44 of 148L, 35.5 % of the points are in contact, so the
+  plain AV is the fraction 0.355, not 0. A fraction of 0 removes the contact
+  points from the cloud: 13 510 of 20 958 points remain.
 
 ## Three AV-to-distance measures
 
@@ -264,6 +283,83 @@ ChiMOL's labelling window (*ChiMOL → Tools → Labelling*); the AV grid
 engine is the external Bayesian-fluorescence framework (`IMP.bff`, dye code `IMP.bff.cgdye`), and the FRET plugin
 hands the network to an AV-restraint scoring function for docking and refinement.
 
+(concept-accessible-volume-summary)=
+## Model summary
+
+This is what `BasicAV` of the Python interface, ChiMOL's labelling window and
+the FRET tools compute. The cloud itself comes from IMP.bff.
+
+**Assumptions.** The biomolecule is rigid. The dye is a sphere (AV1) or a body
+with three radii (AV3) on a flexible linker. Every position that the linker can
+reach without a clash is equally likely, unless a contact volume is given. The
+dye moves through its cloud slowly compared with the transfer and fast compared
+with the measurement, so the efficiency is averaged over the positions. The
+dyes rotate freely: $\kappa^2 = 2/3$.
+
+**Equations as computed.** The cloud is a set of grid points $\mathbf{r}_i$
+with weights $w_i$ (sum 1). For a donor cloud and an acceptor cloud, with
+$R_{ij} = \lVert\mathbf{r}_i^D - \mathbf{r}_j^A\rVert$:
+
+$$
+R_\text{mp} = \Big\lVert \sum_i w_i^D\mathbf{r}_i^D - \sum_j w_j^A\mathbf{r}_j^A \Big\rVert, \qquad
+\langle R_{DA}\rangle = \sum_{i,j} w_i^D w_j^A R_{ij},
+$$
+
+$$
+\langle E\rangle = \sum_{i,j} \frac{w_i^D w_j^A}{1 + (R_{ij}/R_0)^6}, \qquad
+\langle R_{DA}\rangle_E = R_0\,\big(1/\langle E\rangle - 1\big)^{1/6}.
+$$
+
+$R_\text{mp}$ is computed from all points. The two sums over pairs are
+estimated from 50 000 random pairs. $P(R_{DA})$ is the histogram of the pair
+distances on the distance axis (96 points from 1 to 130 Å, logarithmic).
+
+**Names in the program** (Python interface and labelling plan; the labelling
+window shows the same quantities).
+
+| Name | Unit | At first | Meaning |
+|---|---|---|---|
+| `simulation_type` | | `AV1` | `AV1`: one dye radius; `AV3`: three |
+| `linker_length` | Å | 20 | longest path of the linker from the attachment atom to the dye centre |
+| `linker_width` | Å | 4.5 | diameter of the linker tube |
+| `radius1` (`radius2`, `radius3`) | Å | 3.5 (AV3: 5.0, 4.5, 1.5) | dye radius or radii |
+| `simulation_grid_resolution` | Å | 0.9 | spacing $\Delta$ of the grid |
+| `allowed_sphere_radius` | Å | half the linker width: 2.25 | sphere around the attachment atom in which the linker ignores obstacles |
+| `link_search` | | `fast` | how the linker is routed: `fast` or `fps` |
+| `radius_scale` | 1 | 0.84 | factor on the radii of the obstacle atoms |
+| `contact_volume_thickness`, `contact_volume_trapped_fraction` | Å, 1 | 0, −1 | the contact volume of a plan; off at first |
+| **Type** of a distance: `dRMP`, `dRDA`, `dRDAE`, `pRDA` | Å | | $R_\text{mp}$, $\langle R_{DA}\rangle$, $\langle R_{DA}\rangle_E$, $P(R_{DA})$; in Python `dRmp`, `dRDA`, `dRDAE`, `pRDA` |
+
+**Objective and uncertainty.** The AV has no fitted parameter. A structure is
+scored by the $\chi^2$ of
+[the section above](#from-av-distances-to-structural-restraints). A model
+distance carries three numerical errors. The 50 000 pairs give
+$\langle R_{DA}\rangle$ with a standard error of the width of $P(R_{DA})$
+divided by 224: 0.05 Å for a width of 12 Å. The cloud is built on the grid
+point nearest the attachment atom, so it is displaced by up to half a grid step
+along each axis. The two link searches differ by less than 0.1 Å in all three
+distances for the pair below. The error of the model itself is larger than
+these: see {cite}`sindbert2011` and {cite}`kalinin2012`.
+
+**Where it fails.** A dye that sticks to the surface: the plain AV puts its
+mean position too far out (use a contact volume, and check the anisotropy). A
+molecule that moves: one structure gives one cloud. A buried attachment atom:
+the cloud is empty. An orientation of the dyes that is not averaged.
+
+**Checked.** A dye on a single atom with nothing around it fills 0.973 of the
+sphere of radius `linker_length` with the `fps` search and 0.932 with `fast`
+(0.9 Å grid; 0.974 and 0.934 at 0.5 Å). All weights are equal and no point is
+farther than the linker length. Two such dyes on atoms 50.00 Å apart give
+$R_\text{mp}$ = 50.30 Å, the displacement by the grid. Their
+$\langle R_{DA}\rangle$ = 53.43 Å equals the sum over all pairs (53.43 Å) and
+the analytical value for two balls, $d + 2a^2/(5d)$ = 53.43 Å with $d$ = 50.30
+and $a$ = 19.82 Å; $\langle R_{DA}\rangle_E$ = 52.49 Å against 52.49 Å from all
+pairs. On T4 lysozyme (148L, CB of residues 44 and 150) the program gives
+$R_\text{mp}$ = 50.78, $\langle R_{DA}\rangle$ = 53.08 and
+$\langle R_{DA}\rangle_E$ = 52.62 Å; all pairs give 50.78, 53.11 and 52.65 Å.
+There the `fast` search finds volumes of 15 278 and 5 386 Å³, the `fps` search
+16 229 and 5 858 Å³.
+
 ## See also
 
 - Guides: {doc}`/guides/23_accessible_volume` (AV workflow and API) ·
@@ -274,7 +370,7 @@ hands the network to an AV-restraint scoring function for docking and refinement
   {src}`chisurf/core/structure/av/__init__.py#DynamicAV`; FRET plugin
   {src}`chisurf/plugins/modelling/fret/core/av.py` and
   {src}`chisurf/plugins/modelling/fret/core/distance.py`; editor
-  `chimol.plugins.labelling` (ChiMOL **Tools → Labelling**; headless `chimol-fps`).
+  `chimol.plugins.labelling` (ChiMOL **Tools → Labelling**; command line `chimol-fps`).
 - Key literature: {cite}`sindbert2011` establishes the accessible-volume model in the
   form used here and measures what the linker does to a distance (dye volumes were first
   used for FRET positioning by

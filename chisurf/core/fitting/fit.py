@@ -1699,11 +1699,27 @@ class Fit(cs.core.base.Base):
         from chisurf.core.support.i18n import tr
 
         repeats = repeats_of(data)
+        of_images = (getattr(data, "meta_data", None) or {}).get("ics")
+        if repeats is not None and of_images:
+            return tr(
+                "The error bars come from the scatter between {n} parts of the image series. Scans "
+                "and sampling take the points as independent: their intervals are too narrow."
+            ).format(n=len(repeats))
         if repeats is not None:
             return tr(
                 "The error bars come from the scatter of the {n} merged curves. Scans and sampling "
                 "take the points as independent: their intervals are too narrow."
             ).format(n=len(repeats))
+        if points_vary_together(data) and of_images and of_images.get("n_frames") == 1:
+            return tr(
+                "The correlation of a single image has no errors: every lag counts the same, and "
+                "chi2r and the error bars have no meaning. Read at least {n} frames."
+            ).format(n=MIN_REPEATS)
+        if points_vary_together(data) and of_images:
+            return tr(
+                "The error bars are too small: neighbouring points of an image correlation vary "
+                "together. At least {n} frames per frame lag are needed to get them from the scatter."
+            ).format(n=MIN_REPEATS)
         if points_vary_together(data):
             return tr(
                 "The error bars are too small: neighbouring points of a correlation curve vary "
@@ -3058,7 +3074,13 @@ def sample_fit(
     # sampler in silence (RF-782).
     method = cs.core.fitting.sample.resolve_sampler(method)
     if isinstance(sampler_settings, dict):
-        kwargs.update(sampler_settings.get(method, {}) or {})
+        own = cs.core.fitting.sample.given_settings(method, sampler_settings.get(method) or {})
+        # What the sampler's own settings say counts for the run's arguments too.
+        thin = int(own.pop("thin", thin))
+        chi2max = float(own.pop("chi2max", chi2max))
+        step_size = float(own.pop("step_size", step_size))
+        temp = float(own.pop("temp", temp))
+        kwargs.update(own)
     accepted = set(inspect.signature(cs.core.fitting.sample.sampler_function(method)).parameters)
     # Arguments this function supplies itself. A setting of the same name would
     # arrive twice at the call below ("got multiple values for keyword argument
@@ -3330,7 +3352,11 @@ def sample_fit(
             "parameter_values": kept.reshape(-1, kept.shape[2]),
             "chains": kept,
             "burn_in": burn_in,
+            "temp": float(temp),
         }
+        if isinstance(fit, FitGroup) and len(fit.grouped_fits) > 1:
+            # The data set that keeps the chain; a joint run names its parameters "k:tau".
+            sampling_chain["member"] = fit.selected_fit_index + 1
     fit.sampling_chain = sampling_chain
 
     # restore initial parameter values

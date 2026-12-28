@@ -58,6 +58,9 @@ extensions = [
     # `{src}`path#symbol`` -- the code editor in the app, the repository
     # browser on the website. Addressed by symbol, never by line number.
     'src_role',
+    # `[text](chisurf:tool/<id>)` -- opens the tool in the app; on the website it
+    # leads to the tool's page of the reference. Also the line "In ChiSurf".
+    'program_links',
     # Renders the `sources:` front-matter block as a visible Sources section.
     # The docs are CC BY-SA 4.0, so a page adapting outside material owes
     # attribution -- and attribution nobody can see discharges nothing.
@@ -127,7 +130,23 @@ templates_path = ['_templates']
 # List of patterns, relative to source directory, that match files and
 # directories to ignore when looking for source files.
 # This pattern also affects html_static_path and html_extra_path.
-exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store', '_old_manual', 'README.md']
+exclude_patterns = [
+    '_build',
+    'Thumbs.db',
+    '.DS_Store',
+    '_old_manual',
+    'README.md',
+    # Planning papers stay in the repository and are not part of the built site.
+    'development/prd_*.md',
+    'development/*_prd.md',
+    'development/*_plan.md',
+    'development/*_todo.md',
+    'development/review_*.md',
+    'development/client_server_next_steps.md',
+    'development/client_server_agent_entrypoint.md',
+    'development/zmq_migration_review_notes.md',
+    'development/measurement_data_analysis_database_scope.md',
+]
 
 
 # -- Options for HTML output -------------------------------------------------

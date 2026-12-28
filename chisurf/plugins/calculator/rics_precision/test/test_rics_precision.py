@@ -184,7 +184,7 @@ def test_view_model_drives_the_whole_flow():
 def test_the_frame_time_is_in_milliseconds_like_its_header():
     """The table's frame column carries the unit its label promises.
 
-    ``Frame [ms]`` is the only number in the panel that prices the
+    ``Frame (ms)`` is the only number in the panel that prices the
     precision/time trade-off, and it is a scan line repeated ``ny`` times --
     so it must be the line time (already in ms) times ``ny``, spelled the same
     way the CLI spells it (``line * ny * 1e3``). A frame column left in
@@ -413,7 +413,24 @@ def test_precision_is_not_a_panel_of_the_imaging_pipeline():
     The Back/Next walk carries a recorded dataset from panel to panel, and this
     tool takes none — it answers before the recording exists.
     """
-    from chisurf.plugins.microscopy.imaging_tools.gui.app import PANELS, ImagingToolsApp
+    from chisurf.plugins.microscopy.imaging_tools.gui.app import PANELS
 
     assert "precision" not in [row[0] for row in PANELS]
-    assert "precision" not in ImagingToolsApp.PIPELINE_ORDER
+
+
+def test_an_optimum_outside_the_sweep_is_not_reported_as_found():
+    """A slow membrane protein: 500 us, the last point tried, was "the best dwell"."""
+    dwell = core.default_dwell_range(9)
+
+    def sweep(error):
+        return core.PrecisionSweep(np.asarray(dwell), np.asarray(error, float), np.asarray(dwell))
+
+    assert sweep([9, 8, 7, 6, 5, 4, 3, 2, 1]).open_end == "longest"
+    assert sweep([1, 2, 3, 4, 5, 6, 7, 8, 9]).open_end == "shortest"
+    assert sweep([np.nan, 3, 2, 1, 2, 3, 4, 5, 6]).open_end == ""
+
+    from chisurf.plugins.calculator.rics_precision.gui.view_model import PrecisionViewModel
+
+    model = PrecisionViewModel()
+    model._sweep = sweep([9, 8, 7, 6, 5, 4, 3, 2, 1])
+    assert "still falls at the longest dwell time tried" in model._summary()

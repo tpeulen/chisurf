@@ -134,12 +134,28 @@ def _feed_parameters(digest, model: Any) -> None:
         _feed(digest, role)
 
 
+def _feed_sources(digest, model: Any, seen: frozenset[int] = frozenset()) -> None:
+    """Add what *model* reads from other models: their settings and the values of their parameters."""
+    seen = seen | {id(model)}
+    for source in getattr(model, "source_models", None) or ():
+        if isinstance(source, np.ndarray):
+            _feed(digest, source)
+        elif id(source) not in seen:
+            _feed(digest, [type(source).__name__, str(getattr(source, "structure", "") or "")])
+            _feed(digest, _model_settings(source))
+            for parameter in getattr(source, "parameters_all", None) or ():
+                if not getattr(parameter, "is_output", False):
+                    _feed(digest, [str(parameter.name), f"{float(parameter.value):.12g}"])
+            _feed_sources(digest, source, seen)
+
+
 def conditions_digest(fit: Any) -> str:
     """Name the conditions a result of *fit* rests on.
 
     Two calls agree exactly when the data, the range, the mask, the noise model,
     the curves and settings of the model and the role of every parameter agree.
-    The values of the free parameters are left out: they are the result.
+    The values of the free parameters are left out: they are the result. Those of the
+    models this one computes from are given from outside and are in.
     """
     digest = hashlib.blake2b(digest_size=16)
     _feed_curve(digest, getattr(fit, "data", None))
@@ -156,6 +172,7 @@ def conditions_digest(fit: Any) -> str:
         _feed_curve(digest, getattr(getattr(model, "convolve", None), "_irf", None))
         _feed_curve(digest, getattr(getattr(model, "generic", None), "background_curve", None))
         _feed_parameters(digest, model)
+        _feed_sources(digest, model)
     return digest.hexdigest()
 
 

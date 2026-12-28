@@ -132,6 +132,22 @@ def test_the_model_matches_the_data_it_was_generated_from():
     np.testing.assert_allclose(np.asarray(model.y), np.asarray(fit.data.y), rtol=1e-9, atol=1e-12)
 
 
+def test_the_geometry_can_be_chosen_in_the_editor():
+    """The membrane equation was there and nothing in the window chose it: N came out sqrt(2) small."""
+    from chisurf.server.services.model_svc import model_editor, model_state_set
+    from chisurf.server.session import SessionState
+
+    fit, state = _make_ics_fit(), SessionState()
+    state.fits.append(fit)
+    choice = model_editor(state, fit_index=0)["editor"]["sections"][0]
+    assert choice["type"] == "choice" and choice["value"] == "Image correlation (3D)"
+    membrane = {label: value for value, label in choice["options"]}["2D (membrane)"]
+    before = np.array(fit.model.y)
+    assert model_state_set(state, {"structure": membrane}, fit_index=0)["ok"]
+    assert fit.model.structure == "Image correlation (2D membrane)"
+    assert not np.allclose(before, np.asarray(fit.model.y))
+
+
 def test_the_fit_is_stable_for_every_equation():
     fit = _make_ics_fit()
     model = fit.model
@@ -218,3 +234,26 @@ def test_residual_2d_plot_draws_and_maps_the_roi():
     window = indices[0:2, 7:10]  # psi 0..1, xi -1..1
     assert seen[-1] == (int(window.min()), int(window.max()))
     assert (fit.xmin, fit.xmax) == seen[-1], "the fit range follows the selection"
+
+
+def test_dragging_one_edge_narrows_the_symmetric_selection():
+    """The far edge kept its place, so every drag sprang back to the whole map."""
+    from chisurf.emtk.fit_pages.pages.residual_image import Residual2DPlot
+    from chisurf.emtk.fit_pages.plots import model_plot_specs
+
+    fit = _make_ics_fit(n_lags=3)
+    fit.model.update()
+    options = next(o for c, o in model_plot_specs(fit.model) if c is Residual2DPlot)
+    plot = Residual2DPlot(fit=fit, **options)
+    plot.update()
+    assert plot._roi == pytest.approx([-8.5, -0.5, 8.5, 15.5])
+    plot._roi[2] = 5.0  # the right edge
+    plot._on_roi_changed()
+    assert plot._roi == pytest.approx([-5.5, -0.5, 5.5, 15.5])
+    plot._roi[0] = -2.0  # then the left one
+    plot._on_roi_changed()
+    assert plot._roi == pytest.approx([-2.5, -0.5, 2.5, 15.5])
+    plot._roi[3] = 3.0  # the upper one: line lags start at zero
+    plot._on_roi_changed()
+    assert plot._roi == pytest.approx([-2.5, -0.5, 2.5, 3.5])
+    assert (fit.xmin, fit.xmax) != (0, np.size(fit.data.y) - 1)

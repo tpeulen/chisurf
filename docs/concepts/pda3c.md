@@ -147,8 +147,22 @@ factor, so a fit cannot step outside the positive-definite cone — an invalid
 covariance is not a distribution, and an optimiser will find one within a step
 or two if allowed. And the species is integrated by **Gauss–Hermite
 quadrature** on the transformed coordinates rather than a uniform grid, because
-the species *is* Gaussian: a handful of nodes per axis matches what a uniform
-grid needs tens for.
+the species *is* Gaussian.
+
+**Nodes / axis** (panel **Quadrature**) is 11 at first, which makes 1331 points
+per species. A saved project keeps the number it was saved with; older projects
+have 5. Five nodes lie 1.4 widths apart. For narrow distributions that is
+enough: with widths of 3 Å and about 100 photons per burst, $\chi^2_r$ at the
+true values is the same to three digits for 5, 7, 11, 15 and 21 nodes. For
+widths of 6 Å it is 2.301 with 5 nodes, 2.276 with 7 and 2.271 from 11 on, and
+the width with the lowest $\chi^2_r$ is 5.4 Å with 5 nodes and 5.7 Å with 11.
+For widths of 8 Å and 250 photons per burst 11 nodes are not enough:
+$\chi^2_r$ at the true values still falls from 3.52 with 11 nodes to 3.41 with
+15 and 3.34 with 21, and the width with the lowest $\chi^2_r$ is 6.0 Å with 5
+nodes and 6.8 Å with 11. For bright bursts or wide distributions raise
+**Nodes / axis** until the result no longer changes.
+The price is time: a fit of 2000 bursts with six free parameters took about ten
+minutes on one processor core with 11 nodes.
 
 ## Corrections that change what a species contributes
 
@@ -168,9 +182,11 @@ is exact, since labelling and conformation are independent.
 **Brightness** follows from the optics. Energy transfer moves photons between channels
 whose detection efficiencies differ, so a high-FRET species can be genuinely dimmer and
 produce smaller bursts. Ignoring that over-weights it — it is credited the same
-amplitude while contributing fewer photons — so with **Species brightness** on (it is
-off by default) each species gets its own burst-size distribution, stretched by a
-brightness derived from its distances rather than fitted.
+amplitude while contributing fewer photons — so with **Correct for species
+brightness** on (it is off at first) each species gets its own burst-size
+distribution, stretched by a brightness derived from its distances rather than
+fitted. The correction for the mirror geometry above is the switch **Correct for
+swapped labels**, also off at first.
 
 ## Dynamics
 
@@ -208,19 +224,24 @@ nothing about: pairing the channels by quantile makes them perfectly correlated,
 they are physically *anti*-correlated — time spent in a high-FRET state raises one
 channel and lowers another. The two routes then agree on the mean vector to $10^{-4}$
 and disagree on the likelihood by 5%, which is the joint being wrong rather than the
-marginals. So the three-colour model always **samples** the occupation times, which is
-exact in distribution for any rate matrix.
+marginals.
 
-That sampling runs inside the photon simulator's kinetics rather than
-in ChiSurf: the simulator records a *state trajectory* — every transition, with
-the time it happened — from which the fraction of each observation window spent
-in each state follows exactly. An event log matters here rather than a
-periodic snapshot, because a snapshot cannot see a state that is entered and
-left between two samples, which is precisely the fast-exchange regime. Each
-observation window is one immobile, non-emitting molecule started from the
-equilibrium populations, so the windows are independent draws. The seed is
-fixed, so the fit objective stays deterministic and the optimiser is not
-chasing sampling scatter.
+**Two states** take the exact law of the occupation time. A molecule that never
+switches during the window (weight $\pi_i e^{-k_i T}$) is a static molecule of its
+state. One that switches spends the share $f$ of the window in state 1, and its
+photons follow $f\,p(R_1) + (1-f)\,p(R_2)$. This is averaged over the law of $f$
+and over the distances of both states, with 4096 points that each keep their
+distances and their quantile of $f$, so $\chi^2$ is smooth in the rates. With all
+rates at zero the result is the static mixture.
+
+**Three and more states** have no closed law. Their occupation times are sampled:
+600 windows from a continuous-time Markov chain that starts from the equilibrium
+populations, with a fixed seed so that the objective is deterministic. The time
+spent in each state is accumulated, not sampled at intervals, so a state that is
+entered and left within the window is counted. Before the mixing each state is
+reduced to its mean channel probabilities; the width of its distances is then
+missing in the switching bursts (see below). Above 500 transitions per window the
+equilibrium populations are used.
 
 ## Fitting a scheme, and what a fitted rate is worth
 
@@ -233,16 +254,19 @@ parameters, and leaving every rate at zero means "no scheme", which keeps the
 static mixture. Because the rates are absolute, $T_{\text{window}}$ must match
 how the data was segmented.
 
-**A fitted rate is an exchange timescale, not a rate measurement.** On bursts
-simulated from a known two-state scheme by an independent forward route, the
-profile likelihood along $k_{\text{tot}}$ peaks near 650–700 Hz for a truth of
-500 Hz. That offset is not sampling noise: it is unchanged from 600 to 8000
-sampled trajectories and across an eightfold range of occupancy resolution. It
-comes from the approximation made *outside* the sampling — each state is
-collapsed to its distance-averaged per-photon probability vector before the
-occupation-time mixing, so the intra-state distance spread contributes to the
-predicted width differently than it does to real bursts. Orders of magnitude and
-comparisons between conditions are sound; the absolute value is biased high.
+**Two exchanging states give rates within their error bars.** On bursts of 60 and
+50 photons simulated by an independent route (distances of every state drawn for
+each burst, occupation times sampled, photons split multinomially), rates of 200
+and 300 s⁻¹ in a window of 2 ms come back as 204 ± 11 and 304 ± 17 s⁻¹. Before
+version 26.1 the same data gave 285 and 380 s⁻¹.
+
+**With three or more states a fitted rate is an exchange timescale, not a rate
+measurement.** Each state is reduced to its distance-averaged probability vector
+before the occupation times mix them, so the spread of the distances within a
+state adds to the predicted width differently than it does in real bursts. The
+rates come out too fast by some tens of percent, whatever the number of sampled
+windows. Orders of magnitude and comparisons between conditions are sound; the
+absolute value is biased high.
 
 ## Reading a fit
 
@@ -253,12 +277,103 @@ that a dynamic fit prefers over a static mixture: interconversion, with the
 exchange rate readable from the fill-in between the peaks.
 
 Because the objective is a likelihood rather than a histogram $\chi^2$, the
-reported $\chi^2_r$ here is a **relative** measure. It settles near 2.4 for a
-good fit rather than at one — the saturated reference has three free cells per
-burst and the per-cell counts are far too small for the usual deviance
-asymptotics. Use it to compare fits of the same data, not to decide in absolute
-terms whether a model is adequate; for that, use the error surfaces or a
-parametric bootstrap.
+reported $\chi^2_r$ here is a **relative** measure. For the true parameters it is
+above one — the saturated reference has three free cells per burst and the
+per-cell counts are far too small for the usual deviance asymptotics — and it
+grows with the photons per burst and with the widths of the distances: 1.33, 1.60
+and 1.91 for 50, 105 and 210 photons per burst at widths of 3 Å, and 2.27 for 105
+photons at widths of 6 Å. It does not depend on the number of bursts. Use it to
+compare fits of the same data, not to decide in absolute terms whether a model is
+adequate; for that, use the error surfaces or a parametric bootstrap.
+
+(concept-pda3c-summary)=
+## Model summary
+
+The fit model **PDA3c (three-colour)** scores every burst by its five photon
+counts. It is computed by {src}`chisurf/core/models/pda3c/pda3c.py` with the
+functions of `chisurf/core/fluorescence/pda3c/`.
+
+**Assumptions.**
+
+1. A burst has $N_B = F_{BB}+F_{BG}+F_{BR}$ photons after blue excitation and
+   $N_G = F_{GG}+F_{GR}$ after green excitation. Both numbers are taken as
+   given; only the split over the channels is modelled.
+2. Every photon chooses its channel independently with probabilities that
+   depend on the three distances of the molecule during the burst.
+3. The distances of a species follow a trivariate normal distribution and do
+   not change during a burst, unless **Two exchanging states** or a rate scheme
+   is used.
+4. Each channel holds a Poisson distributed number of background photons with
+   one mean for all bursts (`BG(bb)`, ..., `BG(gr)`, photons per burst).
+
+**Equations as computed.** With $x_{ij} = (R_{0,ij}/R_{ij})^6$ and the
+efficiencies and emission probabilities of the first section, the transfer matrix
+$T(R)$ has the rows $(1-E_{BG}-E_{BR},\; E_{BG}(1-E_{GR}),\; E_{BR}+E_{BG}E_{GR})$,
+$(0,\; 1-E_{GR},\; E_{GR})$ and $(0, 0, 1)$. The channel probabilities after
+laser $\ell$ are the normalised row $X_\ell\,T(R)\,M$ with
+
+$$
+X = \begin{pmatrix} 1-de_{BG}-de_{BR} & de_{BG} & de_{BR} \\ 0 & 1-de_{GR} & de_{GR} \end{pmatrix},
+\qquad
+M = \begin{pmatrix} 1 & ct_{BG} & ct_{BR} \\ 0 & \gamma_{BG} & \gamma_{BG}\,ct_{GR} \\ 0 & 0 & \gamma_{BR} \end{pmatrix};
+$$
+
+after green excitation only the green and the red channel count. The likelihood
+of a burst is the background sum of the section *What a burst looks like* for
+both lasers, averaged over the distances of each species with **Nodes / axis**
+Gauss–Hermite nodes per distance, and summed over the species with their
+amplitudes.
+
+**Names in the program.**
+
+| Shown | Panel | Unit | Meaning |
+| --- | --- | --- | --- |
+| `A(1)` | **Distance populations** | 1 | amplitude of species 1 |
+| `RGR(1)`, `RBG(1)`, `RBR(1)` | **Distance populations** | Å | mean distances |
+| `sGR(1)`, `sBG(1)`, `sBR(1)` | **Distance populations** | Å | widths (standard deviations) |
+| `rhoGR-BG(1)`, `rhoGR-BR(1)`, `rhoBG-BR(1)` | **Distance correlations** | 1 | correlation coefficients, fixed at 0 at first |
+| `R0(BG)`, `R0(BR)`, `R0(GR)` | **Instrument / corrections** | Å | Förster radii |
+| `ct(BG)`, `ct(BR)`, `ct(GR)` | **Instrument / corrections** | 1 | crosstalk |
+| `gamma(BG)`, `gamma(BR)` | **Instrument / corrections** | 1 | detection efficiency times quantum yield, relative to blue |
+| `de(BG)`, `de(BR)`, `de(GR)` | **Instrument / corrections** | 1 | direct excitation |
+| `BG(bb)`, `BG(bg)`, `BG(br)`, `BG(gg)`, `BG(gr)` | **Instrument / corrections** | photons per burst | mean background |
+| `F(labeling)` | **Instrument / corrections** | 1 | share of molecules with the intended labelling |
+| `T(window)` | **Exchange (dynamic)** | s | duration of a burst, 0.002 at first |
+| `K(ex)` | **Exchange (dynamic)** | 1 | $(k_{12}+k_{21})\,T$ for **Two exchanging states** without a rate scheme |
+| `k1_2`, `k2_1`, ... | **Exchange (dynamic)** | s⁻¹ | rate from state 1 to state 2, and so on |
+| **Nodes / axis**, **Weight cutoff** | **Quadrature** | | nodes per distance (11); nodes of lower weight are left out (10⁻⁶) |
+
+**Objective and uncertainty.** The fit minimises the deviance $2\sum_b
+[\ln L_b^{\text{sat}} - \ln L_b]$, where $L_b^{\text{sat}}$ is the multinomial
+likelihood of burst $b$ with its own count ratios as probabilities. $\chi^2_r$
+is the deviance divided by three times the number of bursts minus the number of
+free parameters. Intervals come from the support-plane scan with the
+likelihood-ratio level ($\Delta$ = 6.63 for 99 %) or from sampling; see
+{doc}`parameter_uncertainty`.
+
+**Where it fails.**
+
+- One mean background per channel stands for all bursts. Bursts of very
+  different duration have different background; long bursts are then
+  under-corrected.
+- One window `T(window)` stands for all bursts in an exchange fit.
+- Three and more exchanging states: rates too fast by some tens of percent.
+- $R_{BR}$ is the least determined distance, because blue-to-red transfer is the
+  weakest pathway and the relay over green also feeds the red channel.
+- $\chi^2_r$ is not near one for a right model (see *Reading a fit*).
+
+**Checked.** With bursts simulated for this page from the equations above (60
+blue and 45 green photons on average, crosstalk, $\gamma$, direct excitation and
+background all different from their neutral values): the channel probabilities of
+the program equal $X\,T\,M$ within $10^{-16}$, and the likelihood of single
+bursts with background equals the sum over the background counts written out,
+within $10^{-13}$. For distances of 55, 45 and 60 Å
+with widths of 3 Å, 2000 bursts and 11 nodes the fit returns 55.01, 44.88 and
+59.90 Å and widths of 2.88, 2.83 and 2.59 Å. The same bursts fitted with all
+backgrounds set to 0, where the true means were 0.3 to 0.8 photons per burst,
+give 54.95, 44.95 and 60.33 Å. The worked run of the guide returns 51.99, 46.11
+and 67.24 Å for 52, 46 and 68 Å, a correlation of +0.793 for 0.8 and of +0.037
+for a sample without correlation.
 
 ## References
 

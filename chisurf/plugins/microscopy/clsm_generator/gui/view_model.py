@@ -100,18 +100,18 @@ class ClsmGeneratorViewModel:
     def sel_lifetime_files(self, value) -> None:
         self.lifetime_paths = [str(v) for v in (value or [])]
         self._lifetime_in = [
-            m for m in (self._load(p) for p in self.lifetime_paths) if m is not None
+            m for m in (self._load(p, np.mean) for p in self.lifetime_paths) if m is not None
         ]
         self.notify("loaded")
 
     @staticmethod
-    def _load(path: str) -> np.ndarray | None:
+    def _load(path: str, collapse=np.sum) -> np.ndarray | None:
         if not path:
             return None
         from chisurf.core.fluorescence.imaging.simulate import load_image_map
 
         try:
-            return load_image_map(path)
+            return load_image_map(path, collapse)
         except Exception:  # noqa: BLE001 - a bad path just leaves nothing loaded
             logger.debug("could not load %s", path, exc_info=True)
             return None
@@ -127,12 +127,12 @@ class ClsmGeneratorViewModel:
     def can_generate(self) -> tuple[bool, str]:
         """Return ``(ok, reason)`` describing whether generation is possible."""
         if self._intensity_in is None:
-            return False, "Load an intensity image."
+            return False, "Pick an intensity map in the Input section first."
         if not self._lifetime_in:
-            return False, "Load at least one lifetime map."
+            return False, "Pick a lifetime map in the Input section first."
         shape = self._intensity_in.shape
         if any(m.shape != shape for m in self._lifetime_in):
-            return False, "Lifetime map(s) must match the intensity-image shape."
+            return False, "The lifetime maps must have as many pixels as the intensity map."
         return True, ""
 
     def generate(self) -> None:
@@ -205,8 +205,12 @@ class ClsmGeneratorViewModel:
                 if callable(event_fn):
                     arrays["event_types"] = np.asarray(event_fn())
                 np.savez(p, **arrays)
+            elif p.suffix.lower() not in (".pto", ".ptu", ".ht3", ".spc"):
+                raise OSError(f"{p.name} was not written: use .pto, .ptu, .ht3, .spc or .npz")
             else:
-                tttr.write(str(p))
+                from chisurf.plugins.core.formats.staging import save_tttr
+
+                save_tttr(tttr, p)
             self._save_intensity_tif(sim, p)
             self._write_container(sim, p)
             self._write_scan_layout(sim, p)

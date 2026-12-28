@@ -101,7 +101,8 @@ class Ui:
         return self.draw(2)
 
     def shown(self, text):
-        return any(text in s for s in self.draw(1).strings)
+        strings = self.draw(1).strings
+        return any(text in s for s in strings) or text in " ".join(s.strip() for s in strings)
 
 
 @pytest.fixture
@@ -135,7 +136,7 @@ def test_the_trace_holds_every_photon_of_the_channel_and_the_hmm_writes_its_outp
     np.testing.assert_allclose(np.asarray(m.transmat).sum(axis=1), 1.0, atol=1e-9)
     base = m.export()
     assert base.name == "BH_SPC132_HMM#3_10ms"  # <stem>_HMM#<states>_<window>ms
-    written = sorted(str(p.relative_to(base)) for p in base.rglob("*") if p.is_file())
+    written = sorted(p.relative_to(base).as_posix() for p in base.rglob("*") if p.is_file())
     assert written == sorted(
         [f"bst/BH_SPC132_state_{i}.bst" for i in range(3)]
         + ["hist/BH_SPC132_hist_Ch0.csv", "hist/BH_SPC132_hist_sum.csv"]
@@ -251,10 +252,10 @@ def test_the_input_is_picked_from_the_workspace_and_the_traces_go_back(spc, tmp_
     _no_input_dialog(monkeypatch)
     ui = Ui(make_app())
     assert not hasattr(ui.app, "on_files_dropped") and "request_load" not in ui.app.item_rects
-    assert ui.shown("Nothing in the workspace yet")
+    assert ui.shown("No photons yet: drop the files on the ChiSurf window")
     photons = register_result(str(spc), kind="photons")  # what the shell's drop does
     ui.draw(2)
-    assert ui.shown("Pick what this tool works on.")
+    assert ui.shown("Click a row to work on it.")
     ui.press_text(spc.name)  # the row of the Input section
     ui.settle()
     assert ui.app.model.labels == ["Ch0", "Ch1", "Ch8", "Ch9"]
@@ -317,11 +318,11 @@ def test_edit_setups_opens_the_shared_detector_editor_and_a_change_rebins(spc):
 
 def test_help_and_the_tour_waits_for_the_user():
     ui = Ui(make_app())
-    ui.click("request_help")
+    ui.click("help")
     assert ui.app.help.open
     # emtk 9753aeb: the help window closes via its title-bar glyph (drawn last).
     ui.press_text("×", nth=-1)
-    ui.click("request_guide")
+    ui.click("guide")
     tour = ui.app.tour
     assert tour.active and len(tour.steps) >= 5
     ui.press_text("Next ►")

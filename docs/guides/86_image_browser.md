@@ -17,7 +17,7 @@ the good ones with a filter, and copy, export or report the selection. The
 browser measures nothing; it decides which files deserve the analysis tools.
 
 Theory: how a confocal photon stream becomes an image, and why gating by
-micro time and routing channel separates detectors and excitation windows, is
+micro-time and routing channel separates detectors and excitation windows, is
 in {ref}`concept-imaging-flim-phasor` ("Detector windows and the browse view")
 and {ref}`concept-photon-container`. The scan-image workflow that follows the
 browser is {doc}`24_scan_images`.

@@ -17,7 +17,7 @@ see {ref}`concept-scan-precision`.
 ## Open the tool
 
 It lives in **Tools → Calculators**, as the **🧭 RICS Precision** button
-(headless: `csc rics-precision`). It
+(command line: `csc rics-precision`). It
 sits with the calculators rather than in the imaging pipeline because it is one:
 it consumes no dataset, opens no file and produces no analysis — it turns the
 settings you type in into a predicted error, exactly like the FRET and FCS
@@ -44,7 +44,7 @@ protocol for.
   µm²/s, a labelled protein a few tens, a membrane protein below one.
 * **Molecules in view** — too few and the correlation is noisy; too many and its
   amplitude (which goes as $1/N$) sinks into the background.
-* **Brightness [kHz/molecule]** — photons per second (in kHz) from a single molecule at the focus
+* **Brightness (kHz/molecule)** — photons per second (in kHz) from a single molecule at the focus
   centre. After frame count this is the dominant lever, and a dim label cannot
   be rescued by scanning cleverly.
 
@@ -109,7 +109,7 @@ The **Numbers** tab lists the sweep as a table; **Export CSV** writes it out
 for a methods section or a lab-book entry. A dwell time the estimator cannot
 evaluate shows as `—` rather than taking the rest of the curve down with it.
 
-## Headless
+## From the command line
 
 The same prediction runs from the command line, which is the practical way to
 sweep $D$ rather than the dwell time:
@@ -125,7 +125,7 @@ It prints the swept table, the best dwell and where your own setting sits;
 `--json` emits the whole sweep for a script to consume. It needs no display.
 
 A dwell time the estimator cannot evaluate is a `null` in the JSON (and an empty
-field in the CSV) rather than a `NaN`, so the payload parses under a strict
+field in the CSV) rather than a `NaN`, so the file parses under a strict
 reader. If *no* dwell time is realisable — the usual cause is a waist or pixel
 size that cannot be right — the command exits non-zero in both modes, with
 `--json` reporting `{"error": …}` instead of a curve of nulls.

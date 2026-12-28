@@ -24,7 +24,13 @@ from emtk.i18n import tr
 from emtk.view_form import FormState, draw_form
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
-from chisurf.plugins.emtk_layout import action_button, action_caption, window_size
+from chisurf.plugins.emtk_layout import (
+    action_button,
+    action_caption,
+    path_line,
+    tool_header,
+    window_size,
+)
 
 from .view_model import CalibrationViewModel
 
@@ -51,6 +57,8 @@ class CalibrationApp(TourTarget, ImApp):
         self.coordinator = coordinator
         if coordinator is not None:
             self.model.publish = coordinator.set_calibration
+        #: The calibration the other steps have (``None``: none was entered yet).
+        self._published = None
         self.busy = False
         self.error = ""
         self.apply_error = ""
@@ -86,9 +94,10 @@ class CalibrationApp(TourTarget, ImApp):
             wait_for_controls=True,
         )
         self.form.on_used = self.tour.notify_used
-        self.inputs["source"].workspace_input_on_used = lambda _k: self.tour.notify_used(
-            "open_source"
-        )
+        for name, key in (("source", "open_source"), ("irf", "add_irf")):
+            self.inputs[name].workspace_input_on_used = lambda _k, key=key: self.tour.notify_used(
+                key
+            )
         self.docks = DockManager(Split("h", 0.32, Region("controls"), Region("plot")))
         self.docks.add_window(
             "controls", label("Calibration"), self.controls, dock="controls", closable=False
@@ -220,19 +229,18 @@ class CalibrationApp(TourTarget, ImApp):
 
     def controls(self, box):
         self.remember("controls", tuple(box))  # the dock's box: what must hold the toolbar
-        toolbar = (
-            (None, self.start_guide, None, "guide"),
-            (None, self.help.show, None, "help"),
-            (
-                "Refresh",
-                self.retry,
-                "Bin the histograms again after correcting the source files.",
-                "refresh",
-            ),
+        tool_header(self)
+        self.button(
+            "Refresh",
+            self.retry,
+            "Bin the histograms again after correcting the source files.",
+            key="refresh",
         )
-        self.button_row(toolbar)
-        im.text_wrapped(self.model.filename or label("Choose source photon data"))
-        im.set_item_tooltip(label("Open source photon data"))
+        path_line(
+            self.model.filename,
+            tr("Photon file: {name}"),
+            tr("Photon file: none picked (choose one in the Data tab)"),
+        )
         im.separator()
         if not self.model.window_names():
             im.text_wrapped(label("Configure detector windows in Imaging Tools"))
@@ -241,10 +249,6 @@ class CalibrationApp(TourTarget, ImApp):
         draw_form(self.spec, self.model, self.form)
         im.end_disabled()
         self.item_rects.update(self.form.rects)
-        if self.coordinator is not None:
-            self.button(
-                "Next ▶", self.next_step, "Apply and advance the imaging pipeline.", key="next"
-            )
         if self.busy:
             im.text_disabled(label("Binning histograms…"))
         for message in (self.error, self.apply_error):  # shown while binning too
@@ -284,9 +288,22 @@ class CalibrationApp(TourTarget, ImApp):
             self.model.sel_irf_files = files
             self.file_selection = -1
 
-    def next_step(self):
-        if self.apply():
-            self.coordinator.advance_from("calibration")
+    def leave_step(self, forward=False):
+        """The workflow goes to another step: publish the calibration when one was entered or changed."""
+        entered = any(
+            row.get("irf") or row.get("bg_vv") or row.get("bg_vh")
+            for row in self.model.calibration.values()
+        )
+        if (
+            self.coordinator is None
+            or self.model.calibration == self._published
+            or not (entered or self._published)
+        ):
+            return ""
+        if not self.apply():
+            return self.model.status_text
+        self._published = copy.deepcopy(self.model.calibration)
+        return ""
 
     def plot(self, box):
         data = self.model.decay_data()
@@ -294,6 +311,7 @@ class CalibrationApp(TourTarget, ImApp):
             im.text_wrapped(label("Load photon data and configure a detector to view decay"))
             self.remember("decay_conv")
             return
+        place = None
         if implot.begin_plot(label("Decay & IRF"), (-1, -1)):
             implot.setup_axes(label("Microtime channel"), label("Photon counts / normalized IRF"))
             implot.setup_axis_scale(implot.AXIS_Y1, implot.SCALE_LOG10)
@@ -334,9 +352,10 @@ class CalibrationApp(TourTarget, ImApp):
                     im.set_tooltip(label("Drag fit, IRF and background boundaries"))
             for value, (names, color) in tags.items():
                 implot.tag_x(value, color, " / ".join(names))
+            place = (*implot.get_plot_pos(), *implot.get_plot_size())
             implot.end_plot()
             im.set_item_tooltip(label("Drag fit, IRF and background boundaries"))
-        self.remember("decay_conv")
+        self.remember("decay_conv", place)  # the last item of a plot is its legend
 
     def export_settings(self):
         return {

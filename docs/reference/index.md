@@ -1,7 +1,7 @@
 ---
 type: Index
 title: Reference
-description: 'Reference material: supported file formats, global settings, the complete plugin catalogue (every plugin and every parameter), parameter linking, user-defined models, and the headless CLI.'
+description: 'Reference material: supported file formats, global settings, the complete plugin catalogue (every plugin and every parameter), parameter linking, user-defined models, and the command line of ndX.'
 tags: [reference, file-formats, fitting, global-analysis, settings, plugins, headless, cli]
 ---
 
@@ -9,7 +9,7 @@ tags: [reference, file-formats, fitting, global-analysis, settings, plugins, hea
 
 Reference material: supported file formats, global settings, the complete plugin
 catalogue (every plugin and every parameter), parameter linking, user-defined
-models, and the headless CLI.
+models, and the command line of ndX.
 
 It also holds the three **registers** of the documentation itself — every
 {doc}`figure <figures>` with its origin, every {doc}`table <tables>`, and every

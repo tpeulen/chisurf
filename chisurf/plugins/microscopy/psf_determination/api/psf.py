@@ -98,9 +98,9 @@ def extract_roi(
     z0, y0, x0:
         Centre position in stack coordinates.
     roi_xy:
-        Half-size of the ROI in x and y (total = ``2 * roi_xy + 1``).
+        Size of the ROI in x and y (pixels; an even size takes one more).
     roi_z:
-        Half-size of the ROI in z (total = ``2 * roi_z + 1``).
+        Size of the ROI in z (slices; an even size takes one more).
 
     Returns
     -------
@@ -201,13 +201,14 @@ def detect_beads(
     stack:
         3-D array ``(nz, ny, nx)``.
     roi_xy:
-        Half-size of the fitting ROI in x/y (used for boundary exclusion).
+        Size of the fitting ROI in x/y, pixels (used for boundary exclusion).
     roi_z:
-        Half-size of the fitting ROI in z (used for boundary exclusion and step).
+        Size of the fitting ROI in z, slices (used for boundary exclusion and step).
     pixels_per_frame:
         Expected number of bright pixels per frame (used to derive quantile).
     min_distance:
-        Minimum lateral distance (pixels) between accepted candidates.
+        Minimum lateral distance (pixels) between beads. A bead seen in several planes
+        (closer than *roi_z* slices) is one bead, in the plane where it is brightest.
     min_area:
         Smallest number of connected bright pixels that can be a bead. The
         default of 2 rejects single-pixel noise; set it to 1 to keep every
@@ -229,7 +230,7 @@ def detect_beads(
     q_level = max(0.0, min(1.0, 1.0 - pixels_per_frame / total_px)) if total_px > 0 else 0.99
     step_z = max(4, roi_z // 4)
 
-    beads: list[tuple[int, int, int]] = []
+    found: list[tuple[float, int, int, int]] = []  # intensity, z, y, x
     planar = is_planar(stack, roi_z)
     if planar:
         # one plane: its brightest slice (a z-scan needs a stack deeper than the z-ROI)
@@ -264,9 +265,16 @@ def detect_beads(
                 continue
             if not planar and (z < half_z or z >= nz - half_z):
                 continue
-            beads.append((z, row, col))
+            found.append((float(spot.intensity_max), z, row, col))
 
-    return beads
+    beads: list[tuple[int, int, int]] = []
+    for _, z, row, col in sorted(found, key=lambda spot: -spot[0]):
+        if not any(
+            abs(z - bz) < roi_z and (row - by) ** 2 + (col - bx) ** 2 < min_distance**2
+            for bz, by, bx in beads
+        ):
+            beads.append((z, row, col))
+    return sorted(beads, key=lambda bead: bead[0])
 
 
 def fit_all_beads(
@@ -286,7 +294,7 @@ def fit_all_beads(
     detected_beads:
         List of ``(z, y, x)`` positions from :func:`detect_beads`.
     roi_xy, roi_z:
-        ROI half-sizes in xy and z.
+        ROI size in xy (pixels) and z (slices).
     pixel_nm:
         Lateral pixel size in nm.
     z_step_nm:

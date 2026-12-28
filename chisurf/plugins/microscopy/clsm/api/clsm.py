@@ -52,9 +52,7 @@ def _resolve_setup(
 
     if auto_detect and (tttr is not None or filename):
         try:
-            import tttrlib
-
-            t = tttr if tttr is not None else tttrlib.TTTR(filename, setup.tttr_type)
+            t = tttr if tttr is not None else _open(str(filename), setup)
             detected = setups.read_clsm_markers(t)
             for key in (
                 "frame_marker",
@@ -85,11 +83,17 @@ def _resolve_setup(
     return setup
 
 
+def _open(filename: str, setup: ClsmSetup) -> Any:
+    """The photons of *filename*, for reading only: the handle is shared. A file that names its own
+    format is read as that, whatever the preset says."""
+    from chisurf.plugins.core.formats.staging import open_tttr
+
+    return open_tttr(filename, setup.tttr_type, apply_lut=False)
+
+
 def _load(filename: str, setup: ClsmSetup) -> tuple[Any, Any]:
     """Load a TTTR file and build the CLSM image for *setup*."""
-    import tttrlib
-
-    tttr = tttrlib.TTTR(filename, setup.tttr_type)
+    tttr = _open(filename, setup)
     clsm_image = imaging.build_clsm_image(tttr, setup)
     return tttr, clsm_image
 
@@ -130,7 +134,8 @@ def compute_representation(
     setup = _resolve_setup(filename, **setup_kwargs)
     tttr, clsm_image = _load(filename, setup)
     image = imaging.representation(clsm_image, tttr, image_type, n_ph_min)
-    current = imaging.reduce_frames(image, frame_mode, frame_idx)
+    together = imaging.all_frames(clsm_image, tttr, image_type, n_ph_min)
+    current = imaging.reduce_frames(image, frame_mode, frame_idx, together)
 
     saved = ""
     if output_path:
@@ -206,7 +211,8 @@ def _selection_region(
 
     if threshold is not None:
         image = imaging.representation(clsm_image, tttr, image_type, n_ph_min)
-        current = imaging.reduce_frames(image, frame_mode, frame_idx)
+        together = imaging.all_frames(clsm_image, tttr, image_type, n_ph_min)
+        current = imaging.reduce_frames(image, frame_mode, frame_idx, together)
         low = float(threshold) * float(current.max())
         # Strictly above, as before: a threshold of 0 must not select empty pixels.
         return ThresholdROI(low=np.nextafter(low, np.inf)), current

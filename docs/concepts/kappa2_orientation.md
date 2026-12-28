@@ -87,7 +87,7 @@ $$
 with $R_0$ defined at $\kappa^2 = 2/3$. In the TCSPC FRET models the static mode
 averages the distribution **compute κ²** left on the model (a histogram or
 weighted samples, any normalisation) and the isotropic one when none was
-computed; **show κ²** draws the one in use. The native kernel
+computed; **show κ²** draws the one in use. The compiled kernel
 ({src}`chisurf/core/models/tcspc/kappa2_controls.py#used_kappa2_pairs` holds the
 rule on the ChiSurf side) passes three checks: with no distribution the static
 line is bit-for-bit the earlier isotropic one; a static delta at $2/3$ is the

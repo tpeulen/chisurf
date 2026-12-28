@@ -4,8 +4,16 @@
     "text": "This tool turns plain curve files into a curve set: decays, IRFs or correlations that state what they are, which detector channel recorded them and which sample they belong to."
   },
   {
+    "title": "Start with an example",
+    "text": "<b>Load example</b> adds a simulated decay of one dye (lifetime 4 ns), recorded as VV and VH, and the setup that belongs to it. Your own files: drop them on the window or pick curves in the <b>Input</b> section.",
+    "target": "load_example",
+    "await": {
+      "hint": "Press <b>Load example</b>."
+    }
+  },
+  {
     "title": "The setup",
-    "text": "Choose the detector setup the curves were measured with. Its channels are offered in the table below, and they decide which curve is VV and which is VH.",
+    "text": "The detector setup the curves were measured with. Its channels are offered in the table below, and they decide which curve is VV and which is VH. The example brings its own.",
     "target": "setup_name"
   },
   {
@@ -15,29 +23,30 @@
   },
   {
     "title": "How the file is cut",
-    "text": "Drop the curve files on the window. <b>auto</b> reads columns and ChiSurf VV/VH files. A single column with VV and VH stacked cannot be recognised: choose <b>halves</b>, then press <b>Cut again with this layout</b>.",
+    "text": "The example is one column of numbers: first VV, then VH. The program cannot see that, so <b>Layout</b> is set to <b>halves</b>. <b>auto</b> reads files with columns and ChiSurf's VV/VH files. After a change press <b>Cut again with this layout</b>.",
     "target": "layout"
   },
   {
     "title": "Bin width",
-    "text": "Needed when the file has no time axis: the time per channel, in ns for a decay. If the file states one, leave this at 0.",
+    "text": "The time per channel, in ns for a decay (0.032 in the example). Needed when the file has no time axis; if the file states one, leave this at 0. A wrong value makes every lifetime wrong by the same factor.",
     "target": "dx"
   },
   {
     "title": "What each curve is",
-    "text": "One row per curve. Set <b>What it is</b>, <b>Channel</b>, <b>Role</b> and <b>Sample</b>. <b>Check</b> shows ok and the polarisation, or what is still missing. Untick <b>Use</b> to leave a curve out.",
+    "text": "One row per curve. Set <b>What it is</b>, <b>Channel</b>, <b>Role</b> and <b>Sample</b>. <b>Check</b> shows ok and the polarisation, or what is still missing; in the example <b>ok VV</b> and <b>ok VH</b>. Untick <b>Use</b> to leave a curve out.",
     "target": "rows"
   },
   {
     "title": "Write the curve set",
-    "text": "Writes one .curves.pto beside the first file (or where you say) and adds it to Datasets. An existing file is never replaced.",
+    "text": "Writes one .curves.pto to the file named in <b>Curve set</b> (without a name: beside the first file) and adds it to Datasets. An existing file is never replaced.",
     "target": "write",
     "await": {
       "hint": "Press <b>Write curve set</b>."
     }
   },
   {
-    "title": "Old burst-analysis folders",
-    "text": "The other tabs import a folder of an older burst-analysis program. Drop the folder on the ChiSurf window; that tab has its own Guide."
+    "title": "The result",
+    "text": "The line above the setup says where the file was written. In the Datasets it stands with its two curves, VV and VH of one sample, ready for a fit.<br/><br/>The other tabs import a folder of an older burst-analysis program; they have their own tour.",
+    "target": "output_path"
   }
 ]

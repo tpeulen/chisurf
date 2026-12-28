@@ -9,6 +9,8 @@ without an API key.
 from __future__ import annotations
 
 import json
+import threading
+import time
 
 import pytest
 
@@ -115,6 +117,22 @@ def test_full_load_fit_report_workflow(session):
     # Two samples and their two IRFs: the IRFs are references, not fitted.
     assert len(agent.context.fits) == 2
     assert result.text.startswith("Fitted 2 decays")
+
+
+def test_a_recovered_call_is_answered_by_the_turn_that_made_it(session):
+    """A provider rejects a ``tool`` message whose id no assistant turn requested, and the
+    conversation is sent again with every later question."""
+    agent = session(['I will call list_plugins{"query": "kappa"} now.', "There is one.", "Yes."])
+    assert agent.ask("is there a kappa plugin?").tool_names() == ["list_plugins"]
+    agent.ask("sure?")
+
+    requested: set = set()
+    for message in agent.messages:
+        requested |= {entry["id"] for entry in message.get("tool_calls") or []}
+        if message["role"] == "tool":
+            assert message["tool_call_id"] in requested
+    answered = {m["tool_call_id"] for m in agent.messages if m["role"] == "tool"}
+    assert len(answered) == 1 and answered == requested
 
 
 def test_several_tool_calls_in_one_turn(session):
@@ -415,3 +433,41 @@ def test_text_protocol_treats_prose_as_the_answer(context):
     )
     result = agent.ask("hi")
     assert result.text == "Just a plain sentence."
+
+
+LOOP = "count = 0\nwhile True:\n    try:\n        count += 1\n    except Exception:\n        pass\n"
+
+
+def test_cancel_stops_code_that_never_ends(session):
+    """Cancel waited for the end of the tool call, and this one has none."""
+    agent = session([("run_python", {"code": LOOP}), "never reached"])
+    timer = threading.Timer(0.3, agent.cancel)
+    timer.start()
+    started = time.perf_counter()
+    result = agent.ask("loop")
+    assert time.perf_counter() - started < 20
+    assert result.stop_reason == "cancelled"
+    assert result.invocations[0].result["error"] == "the code was cancelled by the user"
+    assert agent.context.stop_code is None
+
+
+def test_a_time_limit_stops_the_code_and_the_agent_goes_on(session, context):
+    context.code_timeout_s = 0.2
+    agent = session(
+        [("run_python", {"code": LOOP}), ("run_python", {"code": "result = 1"}), "done"]
+    )
+    result = agent.ask("loop")
+    assert result.text == "done"
+    first, second = result.invocations
+    assert first.result["error"] == "the code was stopped at the time limit of 0.2 s"
+    assert second.result["result"] == "1"
+
+
+def test_a_result_that_is_cut_says_so(session, context):
+    """The model took the first part of a list for the whole list."""
+    context.max_result_chars = 300
+    agent = session([("run_python", {"code": "result = 'x' * 900"}), "done"])
+    agent.ask("long")
+    content = next(m["content"] for m in agent.messages if m["role"] == "tool")
+    assert len(content) == 300
+    assert "[cut: 300 of " in content

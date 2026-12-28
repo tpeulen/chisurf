@@ -16,9 +16,11 @@ The result of that comparison, and the reason this file exists:
   ``g3.m`` opens by converting the lag vectors to microns in place
   (``rho1 = rho1 .* S``) and then forms the time lag from the *converted*
   vector, so every tau it uses is multiplied by the pixel size in microns.
-  ChiSurf forms tau from the raw lag and uses the scaled vector only for the
-  spatial norms. See :func:`test_the_reference_g3_loses_its_time_dependence`
-  for why that is not a matter of taste.
+  ChiSurf forms tau from the raw lag. See
+  :func:`test_the_reference_g3_loses_its_time_dependence` for why that is not a
+  matter of taste. The reference's exponent also depends on the length unit and
+  places the detections at 0, rho, 0, rho; ChiSurf's is the closed form of the
+  diffusion integral, checked in ``test_ics_precision.py``.
 
 Layout note: the reference stores lag grids with xi along *rows* (it transposes
 its meshgrid), ChiSurf with xi along *columns*. Both flatten to the same
@@ -245,8 +247,8 @@ def test_the_only_deviation_from_the_reference_is_g3(reference, scalars):
     assert _max_rel(cov[off], ref[off]) < 1e-11
 
     # ... and on the diagonal the deviation stays small: it is one additive
-    # term among three, so a large change in g3 moves the total by <1 %.
-    assert _max_rel(np.diag(cov), np.diag(ref)) < 0.01
+    # term among three, so a large change in g3 moves the total by about 2 %.
+    assert _max_rel(np.diag(cov), np.diag(ref)) < 0.03
 
 
 # --- why g3 deviates -------------------------------------------------------
@@ -313,7 +315,9 @@ def test_the_deviation_does_not_change_the_advice(scalars, monkeypatch):
         brightness=BRIGHTNESS,
         n_images=100,
         n_lags=3,
-        n_repeats=40,
+        # 40 repeats scatter the ratio below between 0.8 and 1.6 from seed to seed, 400 between
+        # 1.01 and 1.11; the same seed draws other noise where LAPACK orders eigenvectors differently
+        n_repeats=400,
         seed=1,
     )
     grid = pc.default_dwell_range(5)

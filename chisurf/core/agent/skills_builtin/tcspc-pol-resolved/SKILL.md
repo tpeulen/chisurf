@@ -187,7 +187,7 @@ r["lifetimes"], r["rotations"], r["r0"], r["reduced_chi_square"], r["model"]["vv
    swaps roles with the local rotation. Fit it globally: given the shared ρ,
    the remaining fits are independent, so the global optimum is the ρ that
    minimises the summed deviance of all points (scan, then
-   `scipy.optimize.minimize_scalar`). `fit_polarized` has no fixed-parameter
+   `chisurf.core.math.numerics.minimize_scalar` with `bounds`). `fit_polarized` has no fixed-parameter
    switch, so subclass `PolarizedDecay` and pin that ρ's bounds in `_optimize`
    (parameter order: fractions, lifetimes, b's, ρ's, shifts, backgrounds).
    Global GUI fits link the parameter across fits with `link_parameters` instead.

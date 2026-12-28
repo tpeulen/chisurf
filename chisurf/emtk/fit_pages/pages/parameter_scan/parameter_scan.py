@@ -16,6 +16,7 @@ import chisurf.core.support.decorators
 from chisurf import typing
 from chisurf.core.api.fitting_client import get_fitting_client
 from chisurf.core.plotting import appearance
+from chisurf.core.support.messages import plain_message
 from chisurf.emtk.fit_pages.pages import native, plotbase
 
 color_scheme = cs.core.settings.colors
@@ -180,10 +181,16 @@ class ParameterScanPlot(plotbase.Plot):
             return None
 
     def enabled(self, name: str) -> bool:
-        """Whether a settings action is usable (none while a scan job runs)."""
+        """Whether a settings action is usable (none while a job scans or samples this fit)."""
         if name in ("scan_parameter", "smart_scan_parameter"):
-            return self._job is None and self.parameter is not None
+            return self._job is None and self.parameter is not None and not self._in_use()
         return True
+
+    def _in_use(self) -> bool:
+        """Whether a job of the server moves this fit's parameters now."""
+        from chisurf.server.services.fits import fit_in_use
+
+        return bool(fit_in_use(self.fit))
 
     def get_settings_state(self) -> dict:
         """The settings, for the project file."""
@@ -218,7 +225,7 @@ class ParameterScanPlot(plotbase.Plot):
     def scan_parameter(self) -> None:
         """Scan the selected parameter over the scan range (a server job when one is available)."""
         p = self.parameter
-        if p is None or p.value is None:
+        if p is None or p.value is None or self._in_use():
             return
         n_steps = int(self.scan_steps)
         value = float(p.value)
@@ -250,7 +257,7 @@ class ParameterScanPlot(plotbase.Plot):
         try:
             self.fit.chi2_scan(parameter_name=p, scan_range=scan_range, n_steps=n_steps)
         except Exception as exc:
-            cs.logging.warning(f"ParameterScanPlot: scan failed for '{p.name}': {exc}")
+            cs.logging.warning(f"The scan of {p.name} failed: {plain_message(exc)}")
         self.update()
 
     def _poll_job(self) -> None:
@@ -287,7 +294,7 @@ class ParameterScanPlot(plotbase.Plot):
     def smart_scan_parameter(self) -> None:
         """Walk out from the optimum until each p-value threshold is crossed."""
         p = self.parameter
-        if p is None or p.value is None:
+        if p is None or p.value is None or self._in_use():
             return
         scan_range: tuple[float | None, float | None]
         if self.bound_range:
@@ -316,7 +323,7 @@ class ParameterScanPlot(plotbase.Plot):
             )
             self.fit.store_scan(p, result["parameter_values"], result["chi2r"], result)
         except Exception as exc:
-            cs.logging.warning(f"ParameterScanPlot: smart scan failed for '{p.name}': {exc}")
+            cs.logging.warning(f"The scan of {p.name} failed: {plain_message(exc)}")
         self.update()
 
     # -- drawing ------------------------------------------------------------

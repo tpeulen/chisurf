@@ -21,32 +21,14 @@
             },
             {
               "type": "button_row",
-              "description": "Simulate a stream, run the analysis, or open the help and the guided tour.",
+              "description": "Run the analysis.",
               "buttons": [
-                {
-                  "action": "load_example",
-                  "label": "Load example",
-                  "icon": "🧪",
-                  "description": "Generate a synthetic two-state exchange photon stream."
-                },
                 {
                   "action": "request_run",
                   "label": "Run",
                   "role": "primary",
                   "icon": "▶️",
                   "description": "Build 2D-FDC and resolve lifetimes."
-                },
-                {
-                  "action": "request_help",
-                  "label": "Help",
-                  "icon": "❓",
-                  "description": "Open the help for this window."
-                },
-                {
-                  "action": "request_guide",
-                  "label": "Guide",
-                  "icon": "📖",
-                  "description": "Start a step-by-step tour that points at the real controls."
                 }
               ]
             }
@@ -65,7 +47,7 @@
                 {
                   "type": "value",
                   "attr": "dT_ms",
-                  "label": "lag",
+                  "label": "Lag (ms)",
                   "kind": "float",
                   "decimals": 3,
                   "minimum": 0.0,
@@ -76,7 +58,7 @@
                 {
                   "type": "value",
                   "attr": "ddT_ms",
-                  "label": "win",
+                  "label": "Lag window (ms)",
                   "kind": "float",
                   "decimals": 3,
                   "minimum": 0.0,
@@ -87,7 +69,7 @@
                 {
                   "type": "value",
                   "attr": "tmin_ns",
-                  "label": "tmin",
+                  "label": "Micro time from (ns)",
                   "kind": "float",
                   "decimals": 3,
                   "minimum": 0.0,
@@ -97,7 +79,7 @@
                 {
                   "type": "value",
                   "attr": "tmax_ns",
-                  "label": "tmax",
+                  "label": "Micro time to (ns)",
                   "kind": "float",
                   "decimals": 3,
                   "minimum": 0.0,
@@ -107,7 +89,7 @@
                 {
                   "type": "value",
                   "attr": "max_bins",
-                  "label": "bins",
+                  "label": "Bins",
                   "kind": "int",
                   "minimum": 16,
                   "maximum": 256,
@@ -115,7 +97,7 @@
                 }
               ],
               "collapsible": true,
-              "n_col": 2,
+              "n_col": 1,
               "description": "Build settings of the 2D fluorescence-decay correlation: the macro-time lag and window, the micro-time gate and the rebinning."
             },
             {
@@ -126,7 +108,7 @@
                 {
                   "type": "choice",
                   "attr": "fit_mode",
-                  "label": "method",
+                  "label": "Method",
                   "style": "combo",
                   "options": [
                     "tikhonov",
@@ -138,12 +120,12 @@
                     "NNLS",
                     "MEM"
                   ],
-                  "description": "Inverse-Laplace solver: Tikhonov (closed-form, fastest), NNLS (strict non-negativity, default), or maximum-entropy (faithful, slower)."
+                  "description": "Inverse-Laplace solver: Tikhonov (closed-form, fastest), NNLS (strict non-negativity, default), or maximum-entropy (faithful, slower). The map is solved with maximum entropy or, for the two others, with Tikhonov cut at zero, on at most 32 trial lifetimes."
                 },
                 {
                   "type": "value",
                   "attr": "n_components",
-                  "label": "grid",
+                  "label": "Trial lifetimes",
                   "kind": "int",
                   "minimum": 4,
                   "maximum": 80,
@@ -152,7 +134,7 @@
                 {
                   "type": "value",
                   "attr": "tau_min_ns",
-                  "label": "τmin",
+                  "label": "τ from (ns)",
                   "kind": "float",
                   "decimals": 3,
                   "minimum": 0.01,
@@ -163,7 +145,7 @@
                 {
                   "type": "value",
                   "attr": "tau_max_ns",
-                  "label": "τmax",
+                  "label": "τ to (ns)",
                   "kind": "float",
                   "decimals": 3,
                   "minimum": 0.1,
@@ -174,7 +156,7 @@
                 {
                   "type": "value",
                   "attr": "log10_reg",
-                  "label": "log λ",
+                  "label": "log₁₀ λ (0: automatic)",
                   "kind": "float",
                   "decimals": 2,
                   "minimum": -12.0,
@@ -184,7 +166,7 @@
                 }
               ],
               "collapsible": true,
-              "n_col": 2,
+              "n_col": 1,
               "description": "How the lifetime distribution is resolved from the decays: solver, trial-lifetime grid and regularisation."
             },
             {
@@ -195,7 +177,7 @@
                 {
                   "type": "choice",
                   "attr": "irf_mode",
-                  "label": "source",
+                  "label": "Source",
                   "style": "combo",
                   "options": [
                     "synthetic",
@@ -214,7 +196,7 @@
                 {
                   "type": "value",
                   "attr": "irf_center_ns",
-                  "label": "center",
+                  "label": "Centre (ns)",
                   "kind": "float",
                   "decimals": 3,
                   "minimum": 0.0,
@@ -225,7 +207,7 @@
                 {
                   "type": "value",
                   "attr": "irf_fwhm_ns",
-                  "label": "FWHM",
+                  "label": "FWHM (ns)",
                   "kind": "float",
                   "decimals": 3,
                   "minimum": 0.001,
@@ -236,7 +218,7 @@
                 {
                   "type": "value",
                   "attr": "irf_shape",
-                  "label": "skew",
+                  "label": "Skew",
                   "kind": "float",
                   "decimals": 2,
                   "minimum": -2.0,
@@ -247,12 +229,12 @@
                 {
                   "type": "toggle",
                   "attr": "irf_rise_scan",
-                  "label": "rise",
+                  "label": "Scan the rise position",
                   "description": "When running the 1D-MEM, scan the IRF rise position and average the distributions around the optimum (port of TK_MyMain_Search_RiseIRF_1DMEM); reduces the IRF-timing systematic."
                 }
               ],
               "collapsible": true,
-              "n_col": 2,
+              "n_col": 1,
               "description": "The instrument response used to deconvolve the lifetimes: where it comes from and, for a synthetic one, its shape."
             },
             {
@@ -263,13 +245,13 @@
                 {
                   "type": "toggle",
                   "attr": "compute_dynamics",
-                  "label": "corr",
+                  "label": "Species correlation",
                   "description": "After resolving the lifetimes, compute the species-resolved (lifetime-filtered) correlation and fit the interconversion relaxation time + rate matrix."
                 },
                 {
                   "type": "value",
                   "attr": "n_casc",
-                  "label": "cascades",
+                  "label": "Cascades",
                   "kind": "int",
                   "minimum": 1,
                   "maximum": 40,
@@ -277,7 +259,7 @@
                 }
               ],
               "collapsible": true,
-              "n_col": 2,
+              "n_col": 1,
               "description": "Species-resolved (lifetime-filtered) correlation and the interconversion fit that follow the inversion."
             },
             {
@@ -288,13 +270,13 @@
                 {
                   "type": "toggle",
                   "attr": "run_global_mem",
-                  "label": "gMEM",
+                  "label": "Invert several lags together",
                   "description": "Build 2D-FDCs at several lags and jointly invert them with one shared lifetime distribution (global multi-lag 2D-MEM). Advanced; state separation is ill-conditioned for equal-brightness data."
                 },
                 {
                   "type": "value",
                   "attr": "n_lags",
-                  "label": "lags",
+                  "label": "Number of lags",
                   "kind": "int",
                   "minimum": 2,
                   "maximum": 24,
@@ -302,7 +284,7 @@
                 }
               ],
               "collapsible": true,
-              "n_col": 2,
+              "n_col": 1,
               "description": "Global multi-lag inversion for several macro-time lags at once (advanced)."
             },
             {
@@ -313,13 +295,13 @@
                 {
                   "type": "toggle",
                   "attr": "run_1d_mem",
-                  "label": "run",
+                  "label": "Fit the zero-lag decay",
                   "description": "Also build the 1D-FDC (zero-lag decay coincidence) and fit it with the explicit maximum-entropy method ported from the MATLAB toolbox, then decompose the distribution into Gaussian lifetime components."
                 },
                 {
                   "type": "value",
                   "attr": "mem_reg",
-                  "label": "λ",
+                  "label": "Start λ",
                   "kind": "float",
                   "decimals": 2,
                   "minimum": 0.1,
@@ -330,7 +312,7 @@
                 {
                   "type": "choice",
                   "attr": "mem_mi_type",
-                  "label": "prior",
+                  "label": "Prior",
                   "style": "combo",
                   "options": [
                     0,
@@ -349,7 +331,7 @@
                 {
                   "type": "value",
                   "attr": "gaussian_components",
-                  "label": "peaks",
+                  "label": "Gaussians",
                   "kind": "int",
                   "minimum": 1,
                   "maximum": 6,
@@ -357,7 +339,7 @@
                 }
               ],
               "collapsible": true,
-              "n_col": 2,
+              "n_col": 1,
               "description": "The explicit maximum-entropy fit of the zero-lag decay and its Gaussian decomposition."
             },
             {
@@ -368,7 +350,7 @@
                 {
                   "type": "value",
                   "attr": "sim_tau1_ns",
-                  "label": "τ₁",
+                  "label": "τ₁ (ns)",
                   "kind": "float",
                   "decimals": 3,
                   "minimum": 0.01,
@@ -379,7 +361,7 @@
                 {
                   "type": "value",
                   "attr": "sim_tau2_ns",
-                  "label": "τ₂",
+                  "label": "τ₂ (ns)",
                   "kind": "float",
                   "decimals": 3,
                   "minimum": 0.01,
@@ -390,7 +372,7 @@
                 {
                   "type": "value",
                   "attr": "sim_k12",
-                  "label": "k₁₂",
+                  "label": "k₁₂ (1/s)",
                   "kind": "float",
                   "decimals": 2,
                   "minimum": 0.0,
@@ -401,7 +383,7 @@
                 {
                   "type": "value",
                   "attr": "sim_k21",
-                  "label": "k₂₁",
+                  "label": "k₂₁ (1/s)",
                   "kind": "float",
                   "decimals": 2,
                   "minimum": 0.0,
@@ -412,7 +394,7 @@
                 {
                   "type": "value",
                   "attr": "sim_intensity_cps",
-                  "label": "cps",
+                  "label": "Brightness (counts/s)",
                   "kind": "float",
                   "decimals": 1,
                   "minimum": 1.0,
@@ -423,7 +405,7 @@
                 {
                   "type": "value",
                   "attr": "sim_time_s",
-                  "label": "time",
+                  "label": "Duration (s)",
                   "kind": "float",
                   "decimals": 2,
                   "minimum": 0.1,
@@ -433,7 +415,7 @@
                 }
               ],
               "collapsible": true,
-              "n_col": 2,
+              "n_col": 1,
               "description": "Parameters of the two-state exchange photon stream the Sim button generates; the answer is known, so it checks the analysis."
             }
           ],

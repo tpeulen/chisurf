@@ -20,6 +20,7 @@ from chisurf.plugins.core.formats.image import imwrite
 from chisurf.plugins.emtk_layout import help_close_caption
 from chisurf.plugins.microscopy.imaging_emtk.testing import (
     Driver,
+    assert_greyed,
     dialog_open,
     hermetic_env,
     numeric_ticks,
@@ -28,6 +29,7 @@ from chisurf.plugins.microscopy.imaging_emtk.testing import (
 )
 from chisurf.plugins.microscopy.img_flow import core, demo
 from chisurf.plugins.microscopy.img_flow.gui.app import ImgFlowApp, make_app
+from chisurf.plugins.microscopy.img_flow.gui.view_model import START_TIMES
 
 HERE = Path(__file__).parent
 PLUGIN = HERE.parent
@@ -360,10 +362,11 @@ def open_picker(app, drv, path):
 # ── 4. errors ──────────────────────────────────────────────────────────────────────────────────────────────── #
 
 
-def test_map_flow_with_nothing_loaded_says_so(app, drv):
-    drv.click("map_flow")
-    assert app.model.status_line == "Load an image first." and not app.job.busy
-    assert "Load an image first." in drv.strings()
+def test_map_flow_with_nothing_loaded_is_greyed_and_says_why(app, drv):
+    assert (
+        "Pick an image in the Input section first." in drv.draw().strings
+    )  # the empty window names the first step
+    assert_greyed(drv, "map_flow", "Pick an image in the Input section first.")
 
 
 def test_a_corrupt_file_reports_the_reasons(app, drv, tmp_path):
@@ -554,8 +557,7 @@ def test_changing_a_setting_does_not_re_map_by_itself(app, drv, flow_tif):
 
 
 def test_export_without_a_result_says_so(app, drv):
-    drv.click("request_export")
-    assert app.model.status_line == "Nothing to export yet" and not dialog_open(drv)
+    assert_greyed(drv, "request_export", "Press Map flow first.")
 
 
 def test_export_csv_writes_one_row_per_tile_with_the_planted_flow(app, drv, flow_tif, tmp_path):
@@ -1053,3 +1055,70 @@ def test_port_is_qt_free():
 
     result = qt_free("img_flow")
     assert result["ok"], result["output"]
+
+
+# ── the scan times and their source ────────────────────────────────────────────────────────────────────────── #
+def _times(m) -> tuple[float, float, float]:
+    return m.pixel_duration_us, m.line_duration_ms, m.frame_duration_ms
+
+
+def test_an_image_after_a_photon_file_does_not_take_its_scan_times(app, drv, with_demo, flow_tif):
+    """An image file holds no times. The map used those of the photon file opened before it and said nothing."""
+    m = app.model
+    drv.click("load_example")
+    drv.settle(120.0)
+    demo_name = Path(m.filename).name
+    assert min(_times(m)) > 0.0
+    shown = " ".join(drv.draw(2).strings)
+    assert shown.count(f"measured in {demo_name}") == 3 and "holds no scan times" not in shown
+
+    loaded(app, drv, flow_tif)
+    assert _times(m) == (20.0, 0.0, 0.0)
+    assert [m.time_source(key) for key in START_TIMES] == ["start", "derived", "derived"]
+    shown = " ".join(drv.draw(2).strings)
+    assert "measured in" not in shown
+    assert f"{flow_tif.name} holds no scan times." in shown and "Enter them:" in shown
+    ny = 48
+    line_ms = ny * 20e-3
+    assert m.scan_times() == [
+        "Pixel: 20 µs, start value, not measured",
+        f"Line: {line_ms:.4g} ms, derived from the pixel dwell",
+        f"Frame: {ny * line_ms:.4g} ms, derived from the line time",
+    ]
+
+
+def test_entered_scan_times_stay_and_the_report_names_them(app, drv, with_demo, flow_tif):
+    m = app.model
+    drv.click("load_example")
+    drv.settle(120.0)
+    corrected = round(2.0 * m.frame_duration_ms, 1)  # a correction of one of the three
+    drv.type_into("frame_duration_ms", str(corrected))
+    loaded(app, drv, flow_tif)
+    assert _times(m) == (20.0, 0.0, corrected)
+    for attr in START_TIMES:
+        drv.type_into(attr, str(TIMING[attr]))
+    shown = " ".join(drv.draw(2).strings)
+    assert "holds no scan times" in shown and "Enter them:" not in shown
+    use(app, **{key: BASE[key] for key in ("tile", "n_lags", "pixel_size_nm")})
+    mapped(app, drv)
+    assert f"Frame: {TIMING['frame_duration_ms']:.4g} ms, entered" in m.summary_text
+    # the report keeps the times of its map while the fields change
+    drv.type_into("frame_duration_ms", "999")
+    assert f"Frame: {TIMING['frame_duration_ms']:.4g} ms, entered" in m.summary_text
+
+
+def test_the_times_of_a_photon_file_are_not_saved_for_the_next_session(app, drv, with_demo):
+    drv.click("load_example")
+    drv.settle(120.0)
+    assert not set(START_TIMES) & set(app.export_settings())
+    drv.type_into("frame_duration_ms", "999")
+    assert app.export_settings()["frame_duration_ms"] == 999.0
+
+
+def test_the_times_of_the_detector_setup_are_named_and_kept_for_an_image(app, drv, flow_tif):
+    app.apply_setup_settings({"pixel_duration_us": 10.0, "frame_duration_ms": 30.0})
+    loaded(app, drv, flow_tif)
+    m = app.model
+    assert _times(m) == (10.0, 0.0, 30.0)
+    assert m.scan_times()[0] == "Pixel: 10 µs, from the detector setup"
+    assert m.scan_times()[2] == "Frame: 30 ms, from the detector setup"

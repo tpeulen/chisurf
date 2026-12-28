@@ -24,7 +24,8 @@ from emtk.view_form import FormState, draw_sections
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
 from chisurf.emtk.idle import RestsWhenIdle
 from chisurf.emtk.jobs import SnapshotJob
-from chisurf.plugins.emtk_layout import action_button, window_size
+from chisurf.emtk.plot_ink import readable
+from chisurf.plugins.emtk_layout import action_button, tool_header, window_size
 from chisurf.plugins.tttr.workspace_io import NamedWorkspaceInput
 
 from .controller import COLORS
@@ -86,11 +87,13 @@ class LutToolsApp(RestsWhenIdle, ImApp):
         self.help_window = EmTkHelpWindow(
             title=tr("LUT Tools — help"), resource=HERE / "help.md", owner=self
         )
+        #: The header's buttons; the fields are in ``form.rects``.
+        self.item_rects = {}
         self.tour = EmTkGuidedTour(
             steps=HERE / "guide.json",
             owner=self,
             wait_for_controls=True,
-            get_target_rect=lambda key: self.form.rects.get(key),
+            get_target_rect=lambda key: self.form.rects.get(key) or self.item_rects.get(key),
         )
         self.form.on_used = self.tour.notify_used
         #: The Input sections: photon streams, and setups (a LUT file, a settings.tttr.json).
@@ -129,12 +132,6 @@ class LutToolsApp(RestsWhenIdle, ImApp):
         if self.job.error and self.job.error != self._reported_error:
             self._reported_error = self.job.error
             model.message = self.job.error
-        if model.help_requested:
-            model.help_requested = False
-            self.help_window.show()
-        if model.guide_requested:
-            model.guide_requested = False
-            self.tour.start()
         request = model.dialog_request
         if request and self.dialog is None:
             # only outputs are asked for here: the inputs come from the workspace
@@ -155,6 +152,15 @@ class LutToolsApp(RestsWhenIdle, ImApp):
     def draw_controls(self, box):
         """The controls window: header, files, the shown tab, status."""
         self._sync_spec()
+        tool_header(
+            self,
+            example=self.model.load_example,
+            example_tip=tr(
+                "Make the example photon file (two detectors with different micro-time decays) in the "
+                "settings folder, add it to the workspace and read it."
+            ),
+            enabled=not self.model.busy,
+        )
         self.section("header")
         self.section("files")
         self._input(self.photon_input)
@@ -183,10 +189,12 @@ class LutToolsApp(RestsWhenIdle, ImApp):
             if log_y:
                 implot.setup_axis_scale(implot.AXIS_Y1, implot.SCALE_LOG10)
             for label, values, color in curves:
+                # Raw is pale, not dashed: a counting histogram jumps up and down in every channel,
+                # and thousands of dashes per jump took two seconds a frame.
+                raw = label.startswith(tr("Raw"))
                 implot.set_next_line_style(
-                    color,
-                    3 if label.endswith("*") else 1.5,
-                    dash=(5, 3) if label.startswith(tr("Raw")) else None,
+                    (*color[:3], 130) if raw else color,
+                    (1.5 if raw else 3) if label.endswith("*") else (1 if raw else 1.5),
                 )
                 implot.plot_line(tr(label), np.arange(len(values)), values)
             implot.end_plot()
@@ -203,7 +211,7 @@ class LutToolsApp(RestsWhenIdle, ImApp):
             if data is not None:
                 x, y, _ = data
                 top = max(float(np.max(y)) if y.size else 1.0, 1e-9)
-                implot.set_next_line_style((255, 204, 0), 1.5)
+                implot.set_next_line_style(readable((255, 204, 0)), 1.5)
                 implot.plot_line(tr("Raw TAC"), x, y)
             else:
                 implot.setup_axes_limits(
@@ -252,7 +260,7 @@ class LutToolsApp(RestsWhenIdle, ImApp):
                 implot.setup_axes_limits(0, 1, 0, 1)
             else:
                 implot.setup_axis_limits(implot.AXIS_X1, 0, ntac)
-                implot.set_next_line_style((80, 200, 255), 1.5)
+                implot.set_next_line_style(readable((80, 200, 255)), 1.5)
                 implot.plot_line(tr("Corrected"), after[0], after[1])
             implot.end_plot()
 

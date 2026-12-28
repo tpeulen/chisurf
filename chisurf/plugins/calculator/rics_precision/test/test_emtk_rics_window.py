@@ -66,10 +66,17 @@ def expected(model):
         f"{r['dwell']},{r['line']},{r['frame']},{r['error']}\n" for r in rows
     )
     here, best = sweep.current.relative_error, sweep.best_error
-    assert 0.05 < here <= 0.2 and here / best >= 1.3  # the default 8 µs: usable, off the optimum
-    status = (
-        f"At {model.pixel_time_us:.3g} µs: {here * 100:.1f} % error (usable) — about "
-        f"{here / best:.1f}x worse than the best dwell ({sweep.best_dwell * 1e6:.3g} µs)."
+    # The rule of the help page: good up to 5 %, usable up to 20 %, poor up to 50 %; near the
+    # optimum below 1.3 times its error. With ten repeats the default 8 µs can be on either side.
+    verdict = next(
+        word
+        for limit, word in ((0.05, "good"), (0.2, "usable"), (0.5, "poor"), (np.inf, "unusable"))
+        if here <= limit
+    )
+    status = f"At {model.pixel_time_us:.3g} µs: {here * 100:.1f} % error ({verdict})" + (
+        " — already near the optimum."
+        if here / best < 1.3
+        else f" — about {here / best:.1f}x worse than the best dwell ({sweep.best_dwell * 1e6:.3g} µs)."
     )
     return rows, status, csv
 
@@ -118,7 +125,7 @@ def test_predict_gives_the_engines_numbers(app, tmp_path):
         ROWS[0]["line"],
         ROWS[0]["error"],
         ROWS[-2]["frame"],
-        "Dwell [µs]",
+        "Dwell (µs)",
         STATUS,
     ):  # the table cells and the verdict
         assert text in painter.strings, text
@@ -315,7 +322,7 @@ def test_draws_empty_populated_and_failed(app, size):
     painter = _draw(app, size)
     assert "Predict" in painter.strings and "Export CSV" in painter.strings
     assert app.model.status in painter.strings  # the initial hint
-    assert "Dwell [µs]" in painter.strings  # the table header, no rows
+    assert "Dwell (µs)" in painter.strings  # the table header, no rows
     _small(app)
     rows, status, _csv = expected(app.model)
     app.predict()

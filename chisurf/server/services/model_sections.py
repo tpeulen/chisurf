@@ -157,6 +157,14 @@ def _held_curve(model: Any, section: Any) -> Any:
     return _read(group, name_attr) if group is not None else None
 
 
+def _generates_response(model: Any) -> bool:
+    """Whether *model* makes its own instrument response while none is chosen."""
+    names = getattr(model, "scalar_names", None)
+    if not callable(names) or "generated_response" not in names():
+        return False
+    return bool(model.get_scalar("generated_response"))
+
+
 def resolve_curve_input(section: Any, model: Any) -> dict[str, Any]:
     """A ``curve_input`` as data: the curve it holds now (its name; the IRF's FWHM)."""
     curve = _held_curve(model, section)
@@ -176,6 +184,9 @@ def resolve_curve_input(section: Any, model: Any) -> dict[str, Any]:
         "loaded": curve is not None,
         "fwhm": fwhm,
         "shows_fwhm": str(getattr(section, "name_attr", "") or "") == "irf",
+        # no measured response: the decay models convolve with a generated one (its width, shape
+        # and position are parameters), unless that was switched off
+        "synthetic": curve is None and _generates_response(model),
         "can_unload": bool(getattr(section, "unload_action", "")),
     }
 

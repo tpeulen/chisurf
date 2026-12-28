@@ -46,7 +46,7 @@ row (zero in the legacy numeric companion), so later bursts do not shift.
 ```{figure} figures/burst_2cde_native_primary_window.png
 :width: 90%
 
-Native measured-data FRET-2CDE view: 138 of 152 bursts have a finite score with
+The FRET-2CDE view on measured data: 138 of 152 bursts have a finite score with
 a 50 µs Laplace kernel and the displayed routing channels. The horizontal line
 at 10 (*Threshold*) is a reference, not an inferred kinetic rate or a universal
 cutoff; drag it to read off a different level.
@@ -59,7 +59,7 @@ service, and the guided-workflow one-liner `Bursts.two_cde(...)`.
 
 In the burst workflow (**Spectroscopy → Single-Molecule → Burst Analysis → 2.3 Burst 2CDE**),
 **the step computes as soon as you open it** — everything
-it needs was decided upstream. It runs off the GUI thread, so the window stays
+it needs was decided upstream. It runs in the background, so the window stays
 usable, and **Stop** in the toolbar interrupts it. Opening the step again does
 not recompute; see [53 — Reusing results](53_reusing_results.md).
 
@@ -90,7 +90,7 @@ constant $\tau$ and the routing channels of `G|G` and `R|G`:
 
 The FRET-2CDE tool on the plugin's demo folder (60 simulated bursts: static ones
 at a constant acceptor fraction of 0.15 or 0.8, every fourth burst switching
-half-way). The controls select the `fret` variant, the `laplace` KDE kernel,
+half-way). The controls select the variant **FRET-2CDE**, the kernel **Laplace**,
 $\tau=100\,\mu s$, and the donor/acceptor routing channels (0 / 1). The plot shows
 2CDE vs proximity ratio: the two **static** populations sit near the $\approx10$
 baseline at low/high FRET, while the **dynamic** bursts, averaging to E ≈ 0.45,

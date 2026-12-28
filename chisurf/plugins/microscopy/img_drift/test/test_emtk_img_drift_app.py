@@ -19,6 +19,7 @@ from chisurf.plugins.core.formats.image import imread, imwrite
 from chisurf.plugins.emtk_layout import action_caption, help_close_caption
 from chisurf.plugins.microscopy.imaging_emtk.testing import (
     Driver,
+    assert_greyed,
     dialog_open,
     hermetic_env,
     numeric_ticks,
@@ -269,11 +270,12 @@ def open_picker(app, drv, tiff):
 # ── 4. errors ──────────────────────────────────────────────────────────────────────────────────────────────── #
 
 
-def test_measure_with_nothing_loaded_says_so(app, drv):
-    drv.click("measure")
-    assert app.model.status_line == "No image loaded."
-    assert not app.job.busy and app.model.result is None
-    assert "No image loaded." in drv.strings()
+def test_measure_with_nothing_loaded_is_greyed_and_says_why(app, drv):
+    assert (
+        "Pick an image in the Input section first." in drv.draw().strings
+    )  # the empty window names the first step
+    assert_greyed(drv, "measure", "Pick an image in the Input section first.")
+    assert app.model.result is None
 
 
 def test_a_corrupt_file_reports_the_reason(app, drv, tmp_path):
@@ -442,10 +444,8 @@ def test_changing_a_setting_does_not_re_measure_by_itself(app, drv, tiff):
 
 
 def test_exports_without_a_result_say_so(app, drv):
-    drv.click("request_export_stack")
-    assert app.model.status_line == "Measure the drift first." and not dialog_open(drv)
-    drv.click("request_export_shifts")
-    assert app.model.status_line == "Measure the drift first." and not dialog_open(drv)
+    assert_greyed(drv, "request_export_stack", "Press Measure first.")
+    assert_greyed(drv, "request_export_shifts", "Press Measure first.")
 
 
 def test_export_shifts_writes_the_planted_drift_as_csv(app, drv, tiff, tmp_path):
@@ -488,6 +488,19 @@ def test_export_stack_writes_the_corrected_tiff(app, drv, tiff, tmp_path):
     assert (
         np.abs(corrected[5] - corrected[0]).mean() < 3.0 < np.abs(raw[5] - raw[0]).mean()
     )  # 3.0: the noise floor of two frames
+
+
+def test_the_exported_stack_is_the_one_on_screen(app, tiff, tmp_path):
+    """Switching *Apply by* after the measurement changed the file and not the picture."""
+    from chisurf.plugins.microscopy.img_drift.gui.view_model import DriftViewModel
+
+    model = DriftViewModel()
+    assert model.set_filename(str(tiff)) and model.compute()
+    model.mode = "constant"
+    written = model.export(stack_path=str(tmp_path / "shown.tif"))["stack"]
+    np.testing.assert_allclose(
+        np.asarray(imread(str(written)), dtype=float).sum(axis=0), model.after_image(), rtol=1e-5
+    )
 
 
 def test_export_dialog_cancel_writes_nothing(app, drv, tiff, tmp_path):

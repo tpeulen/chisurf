@@ -74,7 +74,7 @@ class LightPathParameters(FittingParameterGroup):
     name : str, optional
         Group name shown in the Global View.
     quantum_yields : dict, optional
-        ``{dye: QY}``; dyes not listed start at 1.
+        ``{dye: QY}``; dyes not listed start at the yield they were simulated with, or at 1.
     detection_efficiencies : dict, optional
         ``{detector: g}``; detectors not listed start at 1.
 
@@ -131,10 +131,18 @@ class LightPathParameters(FittingParameterGroup):
         matrices : dict
             ``{"excitation": payload, "emission": payload}`` from the simulator.
         quantum_yields : dict, optional
-            ``{dye: QY}``.
+            ``{dye: QY}``; a dye not listed keeps the yield it was simulated with. The
+            emission matrix of the simulator has the yields in it, so the emission
+            parameters are that matrix without them, and gamma has each yield once.
         detection_efficiencies : dict, optional
             ``{detector: g}``.
         """
+        from chisurf.core.fluorescence.fret.calibration import included_quantum_yields
+
+        included = included_quantum_yields(matrices)
+        if included is None:  # they are in the matrix, their values are not known
+            quantum_yields, included = None, {}
+        yields = {**{dye: qy for dye, qy in included.items() if qy > 0.0}, **(quantum_yields or {})}
         lasers, dyes, excitation = _payload_entries((matrices or {}).get("excitation"))
         emission_dyes, detectors, emission = _payload_entries((matrices or {}).get("emission"))
         self.lasers = lasers or self.lasers
@@ -144,21 +152,24 @@ class LightPathParameters(FittingParameterGroup):
         created = False
         for i, laser in enumerate(lasers):
             for j, dye in enumerate(dyes):
+                # laser power times absorption: relative numbers, in the 10 000s for real dyes
                 created |= self._set(
-                    ("ex", laser, dye), f"ex[{laser}→{dye}]", float(excitation[i, j]), (0.0, 1.0)
+                    ("ex", laser, dye),
+                    f"ex[{laser}→{dye}]",
+                    float(excitation[i, j]),
+                    (0.0, float("inf")),
                 )
         for i, dye in enumerate(emission_dyes):
+            inside = included.get(dye, 1.0) or 1.0
             for j, detector in enumerate(detectors):
                 created |= self._set(
                     ("em", dye, detector),
                     f"em[{dye}→{detector}]",
-                    float(emission[i, j]),
+                    float(emission[i, j]) / inside,
                     (0.0, 1.0),
                 )
         for dye in self.dyes:
-            created |= self._set(
-                ("qy", dye), f"QY[{dye}]", float((quantum_yields or {}).get(dye, 1.0)), (0.0, 1.0)
-            )
+            created |= self._set(("qy", dye), f"QY[{dye}]", float(yields.get(dye, 1.0)), (0.0, 1.0))
         for detector in self.detectors:
             created |= self._set(
                 ("g", detector),
@@ -249,6 +260,23 @@ class LightPathParameters(FittingParameterGroup):
             },
         }
 
+    def roles(self, **known: str | None) -> dict:
+        """Which dye, detector and laser is the donor's and which the acceptor's.
+
+        Parameters
+        ----------
+        **known : str, optional
+            Labels that are given (``donor``, ``green_detector``, ...).
+
+        Returns
+        -------
+        dict
+            See :func:`~chisurf.core.fluorescence.fret.calibration.lightpath_roles`.
+        """
+        from chisurf.core.fluorescence.fret.calibration import lightpath_roles
+
+        return lightpath_roles(self.as_matrices(), **{k: v or None for k, v in known.items()})
+
     def update_factors(
         self,
         *,
@@ -264,14 +292,14 @@ class LightPathParameters(FittingParameterGroup):
         Parameters
         ----------
         donor, acceptor : str, optional
-            Dye labels; default to the first two dyes.
+            Dye labels. Labels that are not given follow from the matrices
+            (:func:`~chisurf.core.fluorescence.fret.calibration.lightpath_roles`).
         green_detector, red_detector : str, optional
-            Detector labels; default to the first two detectors.
+            Detector labels.
         green_laser : str, optional
-            Donor-excitation laser; defaults to the first one.
+            Donor-excitation laser.
         red_laser : str, optional
-            Acceptor-excitation laser (``delta`` is referenced to it); defaults
-            to the second one.
+            Acceptor-excitation laser (``delta`` is referenced to it).
 
         Returns
         -------
@@ -280,20 +308,21 @@ class LightPathParameters(FittingParameterGroup):
         """
         from chisurf.core.fluorescence.fret.calibration import lightpath_correction_factors
 
-        donor = donor or (self.dyes[0] if self.dyes else None)
-        acceptor = acceptor or (self.dyes[1] if len(self.dyes) > 1 else None)
-        green_detector = green_detector or (self.detectors[0] if self.detectors else None)
-        red_detector = red_detector or (self.detectors[1] if len(self.detectors) > 1 else None)
+        roles = self.roles(
+            donor=donor,
+            acceptor=acceptor,
+            green_detector=green_detector,
+            red_detector=red_detector,
+            green_laser=green_laser,
+            red_laser=red_laser,
+        )
+        donor, acceptor = roles["donor"], roles["acceptor"]
+        green_detector, red_detector = roles["green_detector"], roles["red_detector"]
         if not (donor and acceptor and green_detector and red_detector):
             return {"gamma": self.gamma, "alpha": self.alpha, "delta": self.delta}
         factors = lightpath_correction_factors(
             self.as_matrices(),
-            donor,
-            acceptor,
-            green_detector,
-            red_detector,
-            green_laser=green_laser or (self.lasers[0] if self.lasers else None),
-            red_laser=red_laser or (self.lasers[1] if len(self.lasers) > 1 else None),
+            **roles,
             gG=self.value("g", green_detector, default=1.0),
             gR=self.value("g", red_detector, default=1.0),
             qy_d=self.value("qy", donor, default=1.0),
@@ -328,26 +357,15 @@ class LightPathParameters(FittingParameterGroup):
         dict
             Keyword arguments ready for ``auto_calibrate(..., lightpath=...)``.
         """
-        donor = overrides.pop("donor", None) or (self.dyes[0] if self.dyes else None)
-        acceptor = overrides.pop("acceptor", None) or (self.dyes[1] if len(self.dyes) > 1 else None)
-        green = overrides.pop("green_detector", None) or (
-            self.detectors[0] if self.detectors else None
-        )
-        red = overrides.pop("red_detector", None) or (
-            self.detectors[1] if len(self.detectors) > 1 else None
-        )
+        names = ("donor", "acceptor", "green_detector", "red_detector", "green_laser", "red_laser")
+        roles = self.roles(**{name: overrides.pop(name, None) for name in names})
         arguments = {
             "matrices": self.as_matrices(),
-            "donor": donor,
-            "acceptor": acceptor,
-            "green_detector": green,
-            "red_detector": red,
-            "green_laser": self.lasers[0] if self.lasers else None,
-            "red_laser": self.lasers[1] if len(self.lasers) > 1 else None,
-            "gG": self.value("g", green, default=1.0),
-            "gR": self.value("g", red, default=1.0),
-            "qy_d": self.value("qy", donor, default=1.0),
-            "qy_a": self.value("qy", acceptor, default=1.0),
+            **roles,
+            "gG": self.value("g", roles["green_detector"], default=1.0),
+            "gR": self.value("g", roles["red_detector"], default=1.0),
+            "qy_d": self.value("qy", roles["donor"], default=1.0),
+            "qy_a": self.value("qy", roles["acceptor"], default=1.0),
         }
         arguments.update(overrides)
         return arguments

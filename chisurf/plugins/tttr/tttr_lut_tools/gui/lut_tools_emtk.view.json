@@ -1,28 +1,22 @@
 {
-  "_comment": "TTTR LUT Tools, native emtk window. Drawn by emtk.view_form over LutToolModel (gui/model.py). Panels: 'header' (flow hint, Add all channels, Apply, Help, Guide, tab choice), 'files' (input files), 'compute' (tab 1: Compute LUT), 'assign' (tab 2: settings.tttr.json), 'status' (last message). The two plots are drawn by gui/app.py (a spec cannot draw a plot).",
+  "_comment": "TTTR LUT Tools, native emtk window. Drawn by emtk.view_form over LutToolModel (gui/model.py). Panels: 'header' (flow hint, Add all channels, Apply, tab choice), 'files' (input files), 'compute' (tab 1: Compute LUT), 'assign' (tab 2: settings.tttr.json), 'status' (last message). The two plots are drawn by gui/app.py (a spec cannot draw a plot).",
   "title": "TTTR LUT Tools",
   "window": {"width": 1100, "height": 720},
   "sections": [
     {
       "type": "panel", "name": "header", "title": "LUT flow",
-      "description": "What the two tabs are for, the one-click bridge to the detector setup, and Help.",
+      "description": "What the two tabs are for, and the one-click bridge to the detector setup.",
       "sections": [
-        {"type": "info", "source": "flow_hint",
+        {"type": "info", "source": "flow_hint", "wrap": true,
          "description": "The normal workflow: load a flat-light file, then Add all channels to setup. Saving a settings file is optional."},
         {"type": "button_row",
-         "description": "Add every channel's LUT to the setup, apply it, open the help or the guided tour.",
+         "description": "Add every channel's LUT to the setup, or apply it.",
          "buttons": [
            {"action": "add_all", "label": "Add all channels to setup",
             "description": "Compute a LUT for EVERY routing channel in the loaded file (one per channel: TAC non-linearity is per channel) and assign them all to your detector setup. This is the normal way to use LUTs. Saving a .npy LUT or a settings.tttr.json is optional."},
            {"action": "apply_setup", "label": "Apply to detector setup",
             "description": "Send the assigned LUTs and shifts to the detector setup that opened this tool.",
-            "hidden_when": {"attr": "has_apply", "equals": false}},
-           {"action": "show_help", "label": "Help",
-            "icon": "❓",
-            "description": "Open the help for this window."},
-           {"action": "start_guide", "label": "Guide",
-            "icon": "📖",
-            "description": "Start a step-by-step tour that points at the real controls."}
+            "hidden_when": {"attr": "has_apply", "equals": false}}
          ]},
         {"type": "choice", "attr": "stage_name", "label": "", "style": "radio_list",
          "options": ["Compute LUT", "settings.tttr.json (optional)"],
@@ -43,10 +37,8 @@
              {"key": "name", "title": "File", "width": 300, "tooltip": "File name; hover a row for the full path."}
            ]}},
         {"type": "button_row",
-         "description": "Load the example, or remove input files (they are picked in the Input section below).",
+         "description": "Remove input files (they are picked in the Input section below).",
          "buttons": [
-           {"action": "load_example", "label": "Load example", "icon": "🧪",
-            "description": "Generate the deterministic demonstration stream (two detectors with distinct micro-time decays) in the settings cache, add it to the workspace and read it."},
            {"action": "remove_file", "label": "Remove",
             "role": "danger",
             "description": "Unload the selected input file."},
@@ -71,19 +63,19 @@
          "hidden_when": {"attr": "is_reference", "equals": false},
          "description": "Settings of a LUT from a reference-dye decay; the linear start/stop below are the usable TAC range.",
          "sections": [
-           {"type": "value", "attr": "code_width_ns", "label": "Code width [ns]", "kind": "float", "minimum": 0.0, "maximum": 1.0, "decimals": 6, "call": "param_changed",
+           {"type": "value", "attr": "code_width_ns", "label": "Code width (ns)", "kind": "float", "minimum": 0.0, "maximum": 1.0, "decimals": 6, "call": "param_changed",
             "description": "Nominal width of one raw TAC code, from the file header (micro-time resolution)."},
-           {"type": "value", "attr": "period_ns", "label": "Laser period [ns]", "kind": "float", "minimum": 0.0, "maximum": 1000.0, "decimals": 4, "call": "param_changed",
+           {"type": "value", "attr": "period_ns", "label": "Laser period (ns)", "kind": "float", "minimum": 0.0, "maximum": 1000.0, "decimals": 4, "call": "param_changed",
             "description": "Time between laser pulses. Taken from the header's macro-time resolution, which is the sync period for PicoQuant T3 data; for Becker & Hickl SPC files enter it (1 / sync rate)."},
            {"type": "value", "attr": "inl_order", "label": "INL order", "kind": "int", "minimum": 0, "maximum": 3, "call": "param_changed",
             "description": "Order of the slow (integral) non-linearity. 0: code-to-code widths only. 1 (default): also an exponential-shaped trend along the TAC, separated from the lifetime through the pre-pulse block one laser period after the previous pulse. Higher orders are fitted from the order below; on real data order 1 was the stable choice."},
-           {"type": "value", "attr": "tail_delay_ns", "label": "Tail delay [ns]", "kind": "float", "minimum": 0.05, "maximum": 10.0, "decimals": 2, "call": "param_changed",
+           {"type": "value", "attr": "tail_delay_ns", "label": "Tail delay (ns)", "kind": "float", "minimum": 0.05, "maximum": 10.0, "decimals": 2, "call": "param_changed",
             "description": "Time after the peak where the fitted tail begins (default 1.5 ns). The instrument response must be over by then. The info line also gives the lifetime with the tail starting 0.5 and 1 ns later: if it still moves, the detector response has a slow tail -- start later."},
-           {"type": "value", "attr": "lifetime_ns", "label": "Known lifetime [ns]", "kind": "float", "minimum": 0.0, "maximum": 100.0, "decimals": 3, "call": "param_changed",
+           {"type": "value", "attr": "lifetime_ns", "label": "Known lifetime (ns)", "kind": "float", "minimum": 0.0, "maximum": 100.0, "decimals": 3, "call": "param_changed",
             "description": "The reference dye's lifetime when it is known (Rh110 in water: 4.0 ns), used as given; 0 fits it. A known lifetime is physics: it removes the trade-off between the lifetime and the slow trend that a short pre-pulse block leaves. On real SPC-130 data with a fitted lifetime the trend and the lifetime were not separable; with 4.0 ns given, held-out Rh110 fitted at 3.98-4.06 ns."},
-           {"type": "value", "attr": "free_start_ns", "label": "Free start [ns]", "kind": "float", "minimum": 0.0, "maximum": 10.0, "decimals": 2, "call": "param_changed",
+           {"type": "value", "attr": "free_start_ns", "label": "Free start (ns)", "kind": "float", "minimum": 0.0, "maximum": 10.0, "decimals": 2, "call": "param_changed",
             "description": "ns at the start of the range whose widths are fitted code by code (counts over the decay the rest predicts), outside the lifetime fit. 0: none."},
-           {"type": "value", "attr": "free_end_ns", "label": "Free end [ns]", "kind": "float", "minimum": 0.0, "maximum": 10.0, "decimals": 2, "call": "param_changed",
+           {"type": "value", "attr": "free_end_ns", "label": "Free end (ns)", "kind": "float", "minimum": 0.0, "maximum": 10.0, "decimals": 2, "call": "param_changed",
             "description": "ns at the end of the TAC whose widths are fitted code by code, outside the lifetime fit. The end of a TAC often widens steeply (the decay curves up without a LUT); 1.4 ns covers the ~350 codes of an SPC-130. Too short, and the widening pulls the lifetime and the trend."},
            {"type": "value", "attr": "split_repeats", "label": "Split repeats", "kind": "int", "minimum": 0, "maximum": 20, "call": "param_changed",
             "description": "Halve the photons this many times and fit each half: the scatter gives a statistical error of the lifetime (0: skip; each repeat fits twice)."}

@@ -5,6 +5,7 @@
     "formats": "*"
   },
   "display_name": "Tools:Calculators:PSF Calculator",
+  "keywords": ["point spread function", "resolution", "Airy", "numerical aperture", "confocal volume", "focus"],
   "description": "Compute and view a 3-D point-spread function: scalar, Airy or vectorial Richards-Wolf, with the input polarization at the objective pupil.",
   "authors": [
     "Thomas-Otavio Peulen"

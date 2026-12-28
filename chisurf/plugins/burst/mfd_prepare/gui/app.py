@@ -12,6 +12,7 @@ from pathlib import Path
 
 from emtk import im
 from emtk.app import ImApp
+from emtk.i18n import tr
 from emtk.view_form import FormState, draw_form
 
 from chisurf.core.plugin.workspace_input import (
@@ -23,10 +24,11 @@ from chisurf.core.plugin.workspace_input import (
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
 from chisurf.emtk.jobs import SnapshotJob
 from chisurf.plugins.emtk_layout import (
-    action_caption,
-    action_tooltip,
+    begin_with_margin,
     button_row,
     layout_spec,
+    path_line,
+    tool_header,
     window_size,
 )
 
@@ -71,10 +73,6 @@ class MfdPreparePanel:
         return self.app.model
 
     # fields
-    @property
-    def folder_line(self) -> str:
-        return ("Burst run:  " + self.m.folder) if self.m.folder else "No burst run picked"
-
     @property
     def status_line(self) -> str:
         if self.app.job.busy:
@@ -193,8 +191,6 @@ class MfdPreparePanel:
 
     # actions
     def enabled(self, name: str) -> bool:
-        if name in ("guide", "help"):
-            return True
         if self.app.job.busy:
             return False
         if name == "prepare":
@@ -203,12 +199,6 @@ class MfdPreparePanel:
 
     def prepare(self):
         self.app.start_prepare()
-
-    def guide(self):
-        self.app.tour.start()
-
-    def help(self):
-        self.app.help_window.show()
 
 
 class MfdPrepareApp(TourTarget, ImApp):
@@ -256,12 +246,13 @@ class MfdPrepareApp(TourTarget, ImApp):
     def draw_toolbar(self, width: float) -> None:
         """The Input section (the workspace's burst runs), the run picked, and one wrapping row of
         buttons (natural widths, greyed while they cannot act)."""
+        tool_header(self)
         self.input_form.rects.clear()
         im.begin_disabled(self.job.busy)
         draw_form(self.input_spec, self.input, self.input_form)
         im.end_disabled()
         self.item_rects.update(self.input_form.rects)
-        im.text_wrapped(self.panel.folder_line)
+        path_line(self.model.folder, tr("Burst run: {name}"), tr("Burst run: none picked"))
         busy = self.job.busy
         pressed = button_row(
             [
@@ -273,8 +264,6 @@ class MfdPrepareApp(TourTarget, ImApp):
                     "tip": "Read the folder the way the MFD fit does: resolve the photon files, detect the photon-index convention and "
                     "recompute each detector's counts. Nothing is moved or rewritten. Pick a burst run first.",
                 },
-                {"label": action_caption("guide"), "key": "guide", "tip": action_tooltip("guide")},
-                {"label": action_caption("help"), "key": "help", "tip": action_tooltip("help")},
             ],
             remember=self.remember,
         )
@@ -289,7 +278,8 @@ class MfdPrepareApp(TourTarget, ImApp):
         box_h = max(avail[1] - 4.0, 1.0)
         x, y = im.get_cursor_screen_pos()
         im.begin_child("##mfd_report", (0.0, box_h))
-        for line in (self.model.report or REPORT_HINT).splitlines():
+        hint = tr("Press Prepare to see the report.") if self.model.folder else REPORT_HINT
+        for line in (self.model.report or hint).splitlines():
             im.text_wrapped(line) if line else im.spacing()
         im.end_child()
         self.item_rects["report"] = (float(x), float(y), float(avail[0]), float(box_h))
@@ -301,7 +291,7 @@ class MfdPrepareApp(TourTarget, ImApp):
         im.set_next_window_pos((0.0, 0.0), im.Cond.ALWAYS)
         im.set_next_window_size((width, height), im.Cond.ALWAYS)
         flags = im.WindowFlags.NO_TITLE_BAR | im.WindowFlags.NO_RESIZE | im.WindowFlags.NO_MOVE
-        if im.begin("##mfd_prepare", (0.0, 0.0, width, height), flags):
+        if begin_with_margin("##mfd_prepare", (0.0, 0.0, width, height), flags):
             self.form_state.rects.clear()
             self.draw_toolbar(width)
             draw_form(self.spec, self.panel, self.form_state, titles=True)

@@ -642,6 +642,9 @@ class InfoSection(Section):
     #: Optional maximum height in pixels (0 = unbounded). Set it for a short live
     #: status line so it cannot expand into the panel's spare space.
     max_height: int = 0
+    #: Draw the whole text over as many lines as it needs. Without it the form shows the first
+    #: sentence on one line and the rest where the pointer rests.
+    wrap: bool = False
 
 
 @dataclasses.dataclass(frozen=True)
@@ -743,9 +746,8 @@ class ModelView:
                     continue
                 seen.add(id(s))
                 result.append(s)
-                children = getattr(s, "sections", None)
-                if children:
-                    _walk(children)
+                # a wizard holds its pages as ``steps``, every other container ``sections``
+                _walk(getattr(s, "sections", None) or getattr(s, "steps", None) or ())
 
         _walk(self.sections)
         return result

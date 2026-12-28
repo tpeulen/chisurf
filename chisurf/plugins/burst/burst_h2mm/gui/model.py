@@ -36,7 +36,7 @@ ENGINES = [
 ]
 DECODERS = [("Viterbi", "viterbi"), ("Jitter", "jitter"), ("FFBS", "ffbs")]
 CRITERIA = ["bic", "icl"]
-#: The "no third stream" entry of the acceptor-excitation choice.
+#: The entry of a detector choice that is left empty.
 NO_AEX = "(none)"
 
 #: Fields saved to and loaded from a settings file.
@@ -145,7 +145,7 @@ class H2mmViewModel(WindowsPreflightMixin, RunPickerMixin):
         self.result: Any = None  # H2mmResult summary
         self.bundle: Any = None  # H2mmAnalysisBundle (analysis, data, settings)
         self.uncertainty: Any = None
-        self.status_text: str = "Ready"
+        self.status_text: str = "Pick a burst run, then press Run."
         self.running: bool = False
         #: The excitation-window pre-flight of the last fit (the first measurement with a finding).
         self.windows_check = None
@@ -166,6 +166,11 @@ class H2mmViewModel(WindowsPreflightMixin, RunPickerMixin):
         """Names of the defined detectors (the donor and acceptor choices)."""
         return list(self.setup.get("detectors", {}))
 
+    def acceptor_options(self) -> list[str]:
+        """The acceptor choices; none is one of them while the setup has a donor only."""
+        names = self.detector_names()
+        return names if self.acceptor in names else [self.acceptor, *names]
+
     def aex_options(self) -> list[str]:
         """The acceptor-excitation choices: no third stream, or one of the detectors."""
         return [NO_AEX, *self.detector_names()]
@@ -182,8 +187,9 @@ class H2mmViewModel(WindowsPreflightMixin, RunPickerMixin):
         if self.donor not in names:
             self.donor = detector_of_role(names, "donor") or (names[0] if names else "")
         if self.acceptor not in names:
-            self.acceptor = detector_of_role(names, "acceptor") or (
-                names[1] if len(names) > 1 else (names[0] if names else "")
+            # one detector is no pair: never the donor a second time
+            self.acceptor = detector_of_role(names, "acceptor") or next(
+                (n for n in names if n != self.donor), NO_AEX
             )
         if self.aex not in names:
             self.aex = NO_AEX
@@ -392,6 +398,8 @@ class H2mmViewModel(WindowsPreflightMixin, RunPickerMixin):
             return "Pick a burst run in the Input section first."
         if not self._stream(self.donor).channels or not self._stream(self.acceptor).channels:
             return "Define the donor and the acceptor detector (routing channels) first."
+        if self.donor == self.acceptor:
+            return "Choose two different detectors for the donor and the acceptor."
         return ""
 
     # -- actions (run on a snapshot through SnapshotJob) ------------------------------------------------------ #
@@ -466,6 +474,8 @@ class H2mmViewModel(WindowsPreflightMixin, RunPickerMixin):
             self.status_text += " - occupancy " + ", ".join(
                 f"{x:.3f}" for x in result.posterior_populations
             )
+        if warning := result.convergence_warning():
+            self.status_text += f" - {warning}"
         if message:
             self.status_text += " - see the excitation-window check under Data"
         self.notify("result")
@@ -605,11 +615,18 @@ class H2mmViewModel(WindowsPreflightMixin, RunPickerMixin):
 
     def save_settings(self, path: str | pathlib.Path) -> None:
         # The schema makes the file a setup row the workspace hands back to this tool.
-        data = {"schema": "chisurf.tool/burst_h2mm/1", **self.settings_dict()}
+        # The donor and the acceptor are names of detectors: the file carries their definition.
+        data = {
+            "schema": "chisurf.tool/burst_h2mm/1",
+            **self.settings_dict(),
+            "channel_settings": self.setup,
+        }
         pathlib.Path(path).write_text(json.dumps(data, indent=2), encoding="utf-8")
 
     def load_settings(self, path: str | pathlib.Path) -> None:
         data = json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
+        if (data.get("channel_settings") or {}).get("detectors"):  # not in older files
+            self.set_setup(data["channel_settings"])
         for name in SETTING_FIELDS:
             if name in data:
                 setattr(self, name, type(getattr(self, name))(data[name]))

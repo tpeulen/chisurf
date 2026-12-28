@@ -166,3 +166,26 @@ class Tests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_a_curve_is_read_from_a_csv_file(tmp_path):
+    """``load`` handed every CSV file to the YAML reader first, which refuses it."""
+    import pytest
+
+    path = tmp_path / "curve.csv"
+    path.write_text("x,y\n" + "\n".join(f"{i / 2},{i * i}" for i in range(6)), encoding="utf-8")
+    curve = chisurf.core.curve.Curve()
+    curve.load(path)
+    np.testing.assert_array_equal(curve.x, np.arange(6) / 2)
+    np.testing.assert_array_equal(curve.y, np.arange(6) ** 2)
+
+    written = tmp_path / "written.csv"
+    curve.save(written, file_type="csv")
+    again = chisurf.core.curve.Curve()
+    again.load(written)
+    np.testing.assert_array_equal(again.y, curve.y)
+
+    single = tmp_path / "single.csv"
+    single.write_text("\n".join(str(i) for i in range(6)), encoding="utf-8")
+    with pytest.raises(ValueError, match="needs two columns"):
+        chisurf.core.curve.Curve().load(single)

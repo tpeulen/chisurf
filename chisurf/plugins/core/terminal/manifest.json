@@ -2,6 +2,7 @@
   "id": "terminal",
   "version": "1.0.0",
   "display_name": "Tools:System:Terminal",
+  "keywords": ["shell", "command line", "bash", "console"],
   "icon": "▮",
   "description": "Terminal panes like tmux: tabs, splits and floating windows of real PTY sessions.",
   "authors": [

@@ -20,9 +20,10 @@ from emtk.docking import DockManager, Region, Split
 from emtk.file_dialog import FileDialog
 from emtk.view_form import FormState, draw_sections
 
+from chisurf.core.support.messages import plain_message
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
 from chisurf.emtk.idle import RestsWhenIdle
-from chisurf.plugins.emtk_layout import action_button, window_size
+from chisurf.plugins.emtk_layout import plot_hint, tool_header, window_size
 
 from .model import AnisotropyModel
 from .strings import tr
@@ -125,7 +126,7 @@ class AnisotropyApp(RestsWhenIdle, ImApp):
             return True
         except Exception as exc:  # noqa: BLE001 - shown to the user
             if not self.model.message.startswith("Could not"):
-                self.model.message = f"{type(exc).__name__}: {exc}"
+                self.model.message = plain_message(exc)
             return False
 
     def load_file(self, path) -> bool:
@@ -143,21 +144,17 @@ class AnisotropyApp(RestsWhenIdle, ImApp):
 
     # -- windows ----------------------------------------------------------------
     def draw_controls(self, box: Any) -> None:
-        """The top window: the parameter form, then Help and Guide."""
-        im.text_colored(
-            style.TEXT_DANGER,
-            tr("[Deprecated] Use the unified VV/VH G-Factor and Anisotropy plugin instead."),
+        """The top window: the header, the input, then the parameter form."""
+        tool_header(
+            self,
+            example=lambda: self.action(self.model.load_example),
+            example_tip=tr(
+                "Make four reference decays with a known anisotropy decay, load the slow protein's "
+                "decay and queue all four for the batch."
+            ),
         )
-        im.separator()
         self.draw_input("file")
         draw_sections(self.panels["controls"]["sections"], self.model, self.form)
-        if action_button("guide"):
-            self.tour.start()
-        self.item_rects["guide"] = im.get_item_rect()
-        im.same_line()
-        if action_button("help"):
-            self.help_window.show()
-        self.item_rects["help"] = im.get_item_rect()
 
     def draw_decays(self, box: Any) -> None:
         model = self.model
@@ -183,7 +180,7 @@ class AnisotropyApp(RestsWhenIdle, ImApp):
                     np.where(vh > 0, vh, np.nan),
                 )
             else:
-                implot.plot_dummy(tr("Pick a VV/VH file"))
+                plot_hint(tr("Pick a VV/VH file"))
             implot.end_plot()
         im.set_item_tooltip(
             tr("Background-corrected VV and shifted VH on a logarithmic intensity scale.")
@@ -227,10 +224,10 @@ class AnisotropyApp(RestsWhenIdle, ImApp):
                     lx, ly = implot.plot_to_pixels(model.region_bounds[index], 0.5 * sum(R_LIMITS))
                     self.item_rects[f"region_line_{index}"] = (lx - 3.0, ly - 3.0, 6.0, 6.0)
             else:
-                implot.plot_dummy(tr("Pick a VV/VH file"))
+                plot_hint(tr("Pick a VV/VH file"))
             implot.end_plot()
         im.set_item_tooltip(tr("Drag the green lines to choose the r∞ region."))
-        self.item_rects["anisotropy"] = im.get_item_rect()
+        self.item_rects["anisotropy"] = tuple(box)  # the last item is the legend, not the plot
 
     # -- one frame --------------------------------------------------------------
     def render(self) -> None:
@@ -332,7 +329,7 @@ def _files(app: AnisotropyApp, addresses: list[str]) -> list[str]:
     try:
         return vv_vh_files(addresses)
     except Exception as exc:  # noqa: BLE001 - shown to the user
-        app.model.message = f"{type(exc).__name__}: {exc}"
+        app.model.message = plain_message(exc)
         return []
 
 

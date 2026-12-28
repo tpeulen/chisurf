@@ -308,6 +308,8 @@ def test_icons_are_the_canonical_glyphs():
         "help": Glyphs.HELP,
         "agent": Glyphs.ROBOT,
         "guide": Glyphs.BOOK,
+        "step_help": Glyphs.HELP,
+        "step_guide": Glyphs.BOOK,
         "sound": Glyphs.SOUND,
         "restart": Glyphs.RESTART,
         "close": Glyphs.CLOSE,
@@ -461,3 +463,25 @@ def test_hand_drawn_rows_take_no_private_colours():
         and "push_style_color(Col.BUTTON" in path.read_text(encoding="utf-8")
     ]
     assert not drift, drift
+
+
+def test_the_example_takes_the_used_line_from_every_input():
+    """The Input section said "Using m000.ptu" while the tool showed its example."""
+    from types import SimpleNamespace
+
+    from chisurf.plugins.emtk_layout import forget_workspace_input
+
+    def section():
+        return SimpleNamespace(
+            workspace_input_plugin="probe",
+            workspace_input_status="Using m000.ptu",
+            workspace_input_selection=[{"uid": 1}],
+        )
+
+    alone, named, of_model = section(), section(), section()
+    app = SimpleNamespace(
+        input=alone, inputs={"image": named}, model=SimpleNamespace(files=of_model), item_rects={}
+    )
+    forget_workspace_input(app)
+    for used in (alone, named, of_model):
+        assert (used.workspace_input_status, used.workspace_input_selection) == ("", [])

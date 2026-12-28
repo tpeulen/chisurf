@@ -33,7 +33,7 @@ at 1.5 ms.
 | *count_rate* | Regions of **low** count rate: at most *Min photons* photons within *Max dMT*. Use it to remove aggregates from an FCS measurement. |
 | *bocpd*, *kalman*, *cusum* | Regions found by a change-point search in the count rate. |
 
-**Keep the rejected photons** keeps the photons the filter rejects instead. Channel, micro time and *dMT* still select: to get all
+**Keep the rejected photons** keeps the photons the filter rejects instead. Channel, micro-time and *dMT* still select: to get all
 photons between the bursts, untick **Use max**, which otherwise drops those that arrive alone.
 
 ```{warning}

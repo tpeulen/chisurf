@@ -245,12 +245,10 @@ def copy_settings_to_user_folder():
     for file in package_path.iterdir():
         if not file.is_file():
             continue
-        # Help mappings are considered part of the application resources and are
-        # not meant to be edited per-user, so we do not copy help_mappings.yaml
-        # into the user settings directory. The main settings file is not copied
-        # either: it is read as defaults overlaid by the user's file, and a copy
-        # would pin every default of this release (see get_chisurf_settings).
-        if file.name in ("help_mappings.yaml", "settings_chisurf.yaml"):
+        # The main settings file is not copied: it is read as defaults overlaid by
+        # the user's file, and a copy would pin every default of this release (see
+        # get_chisurf_settings).
+        if file.name == "settings_chisurf.yaml":
             continue
         destination_file = user_settings_path / file.name
         if not destination_file.exists():  # Avoid overwriting existing files

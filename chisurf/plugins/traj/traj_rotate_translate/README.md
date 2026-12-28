@@ -20,7 +20,7 @@ and writes the result as a new DCD.
 
 1. Open *Structure > Trajectory > Rot Translate* (or the *Rot Translate* panel of Traj Tools).
 2. Choose the trajectory (**…** or drop a `.dcd`) and its topology (**…** or drop a `.pdb`).
-3. Enter R row by row in *Rotation matrix* and t in *Translation [Ang.]*.
+3. Enter R row by row in *Rotation matrix* and t in *Translation (Å)*.
 4. Set *Stride* to read every Nth frame.
 5. Press **💾 Save rotated/translated…** and pick the output `.dcd`; the log lists each step.
 

@@ -11,6 +11,8 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass, field
 
+from chisurf.emtk.plot_ink import readable
+
 #: Colours of the note kinds, as RGB.
 MUTED = (136, 136, 136)
 PLAIN = (225, 225, 225)
@@ -95,7 +97,7 @@ def draw(notes: list, key: str = "notes") -> None:
         if note.bold:
             im.push_font(bold_font)
         im.push_text_wrap_pos(0.0)
-        im.text_colored(note.colour, note.text)
+        im.text_colored(readable(note.colour, 3.0), note.text)
         im.pop_text_wrap_pos()
         if note.bold:
             im.pop_font()

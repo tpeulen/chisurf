@@ -43,6 +43,7 @@ def make_demo(folder: Path | None = None, *, overwrite: bool = False) -> Path:
 
 
 def load_into(app) -> Path:
-    """The model ships populated; recompute so the filters are fresh evidence."""
+    """Put the example in, also over components the user changed, and compute the filters."""
+    app.model.populate_example()
     app.model.compute()
     return make_demo()

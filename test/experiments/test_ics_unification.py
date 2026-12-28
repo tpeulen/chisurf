@@ -38,9 +38,12 @@ def test_the_carpet_error_is_the_standard_error_over_the_frames(n_frames):
     stack = np.random.default_rng(3).poisson(5.0, (n_frames, 7, 8)).astype(float)
     carpet = compute_ics_carpet(stack, IcsSettings(frame_lags=(0,)))
     fluctuation = stack - stack.mean(axis=(1, 2), keepdims=True)
-    # G(xi, psi = 0) of every frame, written out
+    # G(xi, psi = 0) of every frame over the pixels that have a partner, written out
     single = np.array(
-        [[np.mean(np.roll(f, -xi, axis=1) * f) for xi in range(-2, 3)] for f in fluctuation]
+        [
+            [np.mean(f[:, abs(xi) :] * f[:, : 8 - abs(xi)]) for xi in range(-2, 3)]
+            for f in fluctuation
+        ]
     )
     single /= stack.mean() ** 2
     centre = slice(8 // 2 - 2, 8 // 2 + 3)
@@ -68,11 +71,15 @@ def test_a_carpet_element_pairs_the_displaced_pixel_with_the_later_frame():
         for xi, psi, value in zip(
             carpet.pixel_shift.ravel(), carpet.line_shift.ravel(), carpet.correlation[k].ravel()
         ):
+            # the pixels r for which r + lag is a pixel of the image too
+            rows, cols = np.mgrid[0:7, 0:8]
+            inside = (0 <= rows + psi) & (rows + psi < 7) & (0 <= cols + xi) & (cols + xi < 8)
+            r = rows[inside], cols[inside]
+            moved = r[0] + int(psi), r[1] + int(xi)
             pairs = [
-                (np.roll(fluctuation[i], (-int(psi), -int(xi)), (0, 1)) * fluctuation[i + delta])
-                for i in range(len(stack) - delta)
+                fluctuation[i][moved] * fluctuation[i + delta][r] for i in range(len(stack) - delta)
             ]
-            assert value * stack.mean() ** 2 == pytest.approx(np.mean(pairs), abs=0.02)
+            assert value * stack.mean() ** 2 == pytest.approx(np.mean(pairs))
 
 
 def test_lag_time_spans_six_decades_within_one_frame():
@@ -402,6 +409,92 @@ def test_a_region_does_not_change_the_particle_number(stack):
         )
 
 
+@pytest.mark.parametrize("mean, size", [(0.01, 64), (0.02, 64), (0.05, 16), (3.0, 32)])
+@pytest.mark.parametrize("subtract_average", ["frame", "stack", ""])
+def test_the_amplitude_does_not_depend_on_the_brightness(mean, size, subtract_average):
+    """Counts without any structure: G is 1 / <counts> at the zero lag and 0 everywhere else.
+
+    The map was divided by <I>^2 only when its median exceeded 1. Dim or small images did not reach
+    that: 83 instead of 50 at 0.02 counts per pixel, 40 instead of 100 at 0.01.
+    """
+    n_frames = 400
+    counts = np.random.default_rng(1).poisson(mean, (n_frames, size, size)).astype(float)
+    carpet = compute_ics_carpet(counts, IcsSettings(subtract_average=subtract_average))
+    iy, ix = carpet.zero_lag_index()
+    assert carpet.correlation[0, iy, ix] == pytest.approx(1.0 / counts.mean(), rel=0.03)
+    others = np.delete(carpet.correlation[0].ravel(), iy * size + ix)
+    error = np.delete(carpet.error[0].ravel(), iy * size + ix)
+    assert abs(np.average(others, weights=error**-2)) < 0.01 / mean  # no pedestal
+    assert (others / error).std() == pytest.approx(1.0, abs=0.1)
+
+
+def test_no_pixel_is_paired_with_the_opposite_edge():
+    """A bright left and a bright right edge are far apart, not neighbours."""
+    rng = np.random.default_rng(2)
+    stack = np.ones((200, 32, 32))
+    edge = rng.poisson(5.0, (200, 32)).astype(float)
+    stack[:, :, 0] += edge
+    stack[:, :, -1] += edge  # the same fluctuation on both sides
+    options = IcsSettings(subtract_average="stack")
+    linear = compute_ics_carpet(stack, options)
+    periodic = compute_ics_carpet(stack, options, periodic=True)
+    row = linear.zero_lag_index()[0]
+    one = (np.abs(linear.pixel_shift[row]) == 1.0).nonzero()[0]
+    top = linear.correlation[0].max()
+    assert np.abs(linear.correlation[0, row, one]).max() < 0.02 * top
+    assert periodic.correlation[0, row, one].min() > 0.3 * periodic.correlation[0].max()
+
+
+def test_the_shape_of_a_region_does_not_change_the_map(stack):
+    """A disc gives the map of the full field: its pixels are paired with each other only.
+
+    The corners of the disc's box used to take part as pixels without light.
+    """
+    ny, nx = stack.shape[1:]
+    rows, cols = np.mgrid[0:ny, 0:nx]
+    disc = (rows - 15.5) ** 2 + (cols - 15.5) ** 2 < 12.0**2
+    many = np.concatenate([np.roll(stack, k, axis=2) for k in range(0, 32, 4)])
+    settings = IcsSettings(frame_lags=(0,))
+    full = compute_ics_carpet(many, settings)
+    part = compute_ics_carpet(many, settings, mask=disc)
+    for xi, psi in ((0, 0), (1, 0), (0, 1), (1, -1), (3, 2)):
+        a, b = (
+            float(c.correlation[0][(c.pixel_shift == xi) & (c.line_shift == psi)][0])
+            for c in (full, part)
+        )
+        assert b == pytest.approx(a, abs=0.05 * full.correlation[0].max()), (xi, psi)
+    # no two pixels of a diagonal line are neighbours in a row: no value there, and no weight
+    line = compute_ics_carpet(many, settings, mask=np.eye(32, dtype=bool))
+    beside = (line.pixel_shift == 1) & (line.line_shift == 0)
+    assert line.correlation[0][beside] == 0.0 and np.isinf(line.error[0][beside])
+
+
+def test_the_frame_time_of_a_region_is_that_of_the_whole_image(stack):
+    """The scanner reads all lines, however few of them the region holds."""
+    from chisurf.core.roi import RectangleROI
+
+    timing = IcsTiming(line_duration_ms=2.0)
+    region = RectangleROI(-0.5, -0.5, 31.5, 7.5)
+    for kw in ({"mask": region}, {}):
+        settings = IcsSettings(timing=timing, y_range=None if kw else (4, 12))
+        assert compute_ics_carpet(stack, settings, **kw).timing.frame_duration_ms == 32 * 2.0
+
+
+def test_the_reader_leaves_the_shot_noise_out_of_the_fit(stack, tmp_path):
+    """At the zero lag of one frame every photon meets itself: that point has no weight."""
+    from chisurf.core.experiments.ics import NO_WEIGHT, ICSReader
+
+    reader = ICSReader(reading_routine=None, max_frame_lag=2)
+    reader._load_images = lambda *args: stack
+    path = tmp_path / "stack.tif"
+    path.touch()
+    curve = reader.read(str(path))[0]
+    error = np.asarray(curve.ey).reshape(3, 32, 32)
+    assert error[0, 16, 16] == NO_WEIGHT
+    assert np.count_nonzero(error == NO_WEIGHT) == 1  # frame lags have no shot noise
+    assert error[error != NO_WEIGHT].max() < 1.0
+
+
 def test_a_rectangular_region_is_cropped_not_zeroed(stack):
     """A region shrinks the correlated field, rather than blanking part of it.
 
@@ -434,49 +527,75 @@ def test_an_empty_region_is_rejected(stack):
 _CLSM_HT3 = pathlib.Path(__file__).parents[1] / "data" / "clsm" / "PQ_Olympus_MFIS.ht3"
 
 
-def _seeded(**reader_kwargs):
-    """Return an ICS reader after seeding it from the shipped HT3 header."""
-    import tttrlib
-
+def _timing(**reader_kwargs):
+    """The scan times of the curve read from the shipped scan: µs, ms, ms; and its warnings."""
     from chisurf.core.experiments.ics import ICSReader
 
     reader = ICSReader(reading_routine="HT3", **reader_kwargs)
-    reader._seed_timing_from_header(tttrlib.TTTR(_CLSM_HT3.as_posix(), "HT3"))
-    return reader
+    for _ in range(2):  # the second read takes the images from the cache
+        meta = reader.read(str(_CLSM_HT3))[0].meta_data
+    ics = meta["ics"]
+    keys = ("pixel_duration_us", "line_duration_ms", "frame_duration_ms")
+    return tuple(ics[k] for k in keys), meta["warnings"]
 
 
 @pytest.mark.skipif(not _CLSM_HT3.exists(), reason="CLSM test file not available")
-def test_an_unset_dwell_time_is_taken_from_the_header():
-    """0 means auto-detect: the header supplies what the user left unset."""
-    reader = _seeded()
-    assert reader.pixel_duration is None and reader.line_duration is None
-    pixel_us, line_ms = reader._effective_timing()
-    # 0.03125 µs per pixel, 256 pixels to the 8 µs line, up to the clock.
-    assert pixel_us == pytest.approx(0.03125, rel=1e-5)
-    assert line_ms == pytest.approx(0.008, rel=1e-5)
+def test_unset_scan_times_are_measured_from_the_markers():
+    """20 µs per pixel, a line every 6.24 ms, a frame every 1.66 s: the times of the scanner.
 
-
-@pytest.mark.skipif(not _CLSM_HT3.exists(), reason="CLSM test file not available")
-def test_a_configured_dwell_time_survives_reading_the_header():
-    """A typed pixel/line time wins over the file, on this read and the next.
-
-    The fields are editable precisely so a wrong or missing header tag can be
-    corrected; seeding used to overwrite them on every read, so the corrected
-    value was gone before it was ever used.
+    The header of this file says one clock per pixel, 0.03 µs, which was taken for the dwell time.
     """
-    import tttrlib
-
-    reader = _seeded(pixel_duration=7.0, line_duration=2.0)
-    assert (reader.pixel_duration, reader.line_duration) == (7.0, 2.0)
-    assert reader._effective_timing() == (7.0, 2.0)
-
-    # Re-reading the same header does not erode the setting either.
-    reader._seed_timing_from_header(tttrlib.TTTR(_CLSM_HT3.as_posix(), "HT3"))
-    assert reader._effective_timing() == (7.0, 2.0)
+    times, warnings = _timing()
+    assert times == pytest.approx((20.0, 6.24, 1659.84), rel=1e-3)
+    assert not warnings
 
 
-def test_timing_falls_back_to_the_defaults_without_a_header():
-    """A TIFF stack has no timing tags, so the documented defaults apply."""
+@pytest.mark.skipif(not _CLSM_HT3.exists(), reason="CLSM test file not available")
+def test_a_configured_scan_time_wins_over_the_file():
+    """The fields correct the times, on this read and the next."""
+    assert _timing(pixel_duration=7.0)[0] == pytest.approx((7.0, 6.24, 1659.84), rel=1e-3)
+    # a frame lasts as long as its 256 lines
+    assert _timing(line_duration=2.0)[0] == pytest.approx((20.0, 2.0, 512.0), rel=1e-3)
+    assert _timing(frame_duration=900.0)[0] == pytest.approx((20.0, 6.24, 900.0), rel=1e-3)
+
+
+def test_an_image_without_scan_times_says_what_is_assumed(stack, tmp_path):
+    """A TIFF stack has no markers: the defaults apply, and the curve carries the warning."""
     from chisurf.core.experiments.ics import ICSReader
 
-    assert ICSReader()._effective_timing() == (11.1, 3.33)
+    assert ICSReader()._effective_timing() == (11.1, 3.33, 0.0)
+    path = tmp_path / "stack.tif"
+    path.touch()
+
+    def warnings(**settings):
+        reader = ICSReader(reading_routine=None, **settings)
+        reader._load_images = lambda *args: stack
+        return reader.read(str(path))[0].meta_data["warnings"]
+
+    (warning,) = warnings()
+    assert "11.1 µs per pixel and 3.33 ms per line assumed" in warning
+    assert "per pixel" not in warnings(pixel_duration=5.0)[0]
+    assert warnings(pixel_duration=5.0, line_duration=1.0) == []
+
+
+@pytest.mark.skipif(not _CLSM_HT3.exists(), reason="CLSM test file not available")
+def test_the_form_names_the_source_of_each_scan_time():
+    """Measured from the markers, entered, or the lines of a frame times the line time."""
+    from chisurf.core.experiments.ics import ICSReader
+
+    reader = ICSReader(reading_routine="HT3", pixel_size_nm=40.0)
+    assert reader.scan_times_quiet and reader.scan_times_text() == ""
+    reader.read(str(_CLSM_HT3))
+    assert not reader.scan_times_quiet
+    text = reader.scan_times_text()
+    assert text.startswith(
+        f"{_CLSM_HT3.name}: 20 µs per pixel (measured), 6.24 ms per line (measured), "
+        "1660 ms per frame (measured)."
+    )
+    assert "assumed" not in text and "no scan times" not in text
+    reader.line_duration_ms = 2.0
+    reader.read(str(_CLSM_HT3))
+    assert (
+        "2 ms per line (entered), 512 ms per frame (256 × line time)." in reader.scan_times_text()
+    )
+    assert "_scan_times_used" not in reader._reader_settings_dict()

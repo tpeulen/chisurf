@@ -32,6 +32,15 @@ def reference():
     return expected(model)
 
 
+def errors():
+    """The error of every dwell time of the reference (%), as the table writes it."""
+    return [row["error"] for row in reference()[0]]
+
+
+def largest_error():
+    return max(errors(), key=float)
+
+
 @pytest.fixture
 def ui():
     app = RicsPrecisionApp()
@@ -70,7 +79,7 @@ def unfold(ui, title):
 
 # -- Predict -------------------------------------------------------------------------------------
 def test_predict_button_runs_the_sweep_and_the_table_and_verdict_appear(ui):
-    assert ui.drawn(ui.app.model.status) and not ui.drawn("314.8")
+    assert ui.drawn(ui.app.model.status) and not ui.drawn(largest_error())
     ui.click("Predict")
     assert ui.app.job.busy or ui.app.model.sweep is not None  # started by the click
     finish(ui)
@@ -79,7 +88,7 @@ def test_predict_button_runs_the_sweep_and_the_table_and_verdict_appear(ui):
     for row in reference()[0]:  # every table cell
         for key in ("dwell", "line", "frame", "error"):
             assert ui.drawn(row[key]), (row, key)
-    assert not ui.drawn("press Predict to sweep the dwell time")  # the plot has its curve
+    assert not ui.drawn("Press Predict to sweep the dwell time.")  # the plot has its curve
 
 
 def test_predict_is_greyed_while_the_sweep_runs_and_inputs_cannot_be_typed(ui, monkeypatch):
@@ -124,9 +133,9 @@ def test_a_failing_prediction_shows_the_message_and_clears_the_curve(ui):
     finish(ui)
     assert ui.app.model.status == FAILURE
     assert any(FAILURE.split(":")[0] in s for s in ui.strings) and ui.drawn(
-        "press Predict to sweep the dwell time"
+        "Press Predict to sweep the dwell time."
     )
-    assert not ui.drawn("314.8")  # no stale table row
+    assert not ui.drawn(largest_error())  # no stale table row
     ui.click("Export CSV")  # nothing to export now
     assert ui.app.dialog is None and ui.drawn("Predict something first.")
 
@@ -273,9 +282,9 @@ def test_membrane_checkbox_switches_the_2d_geometry(ui):
 @pytest.mark.parametrize(
     ("title", "field", "open_at_first"),
     [
-        ("Sample", "D [µm²/s]", True),
-        ("Optics", "w_r [µm]", True),
-        ("Scan", "Pixel dwell [µs]", True),
+        ("Sample", "D (µm²/s)", True),
+        ("Optics", "w_r (µm)", True),
+        ("Scan", "Pixel dwell (µs)", True),
         ("Estimator", "Lags fitted", False),
     ],
 )
@@ -335,7 +344,7 @@ def test_the_plot_takes_the_wheel_and_a_drag_without_losing_the_curve(ui):
     ui.wheel((px + pw / 2, py + ph / 2), 3)  # zoom in
     ui.drag((px + pw * 0.5, py + ph * 0.5), (px + pw * 0.4, py + ph * 0.5))  # pan
     assert ui.app.model.sweep_rows() == reference()[0] and not ui.drawn(
-        "press Predict to sweep the dwell time"
+        "Press Predict to sweep the dwell time."
     )
 
 
@@ -344,12 +353,13 @@ def test_clicking_a_table_header_sorts_the_rows_by_that_column(ui):
     finish(ui)
     first = [t for t in ui.painter.texts if t[5] in ("0.5", "500")]
     assert first, "the dwell cells are drawn"
-    ui.click("Error [%]")  # ascending: the smallest first
-    assert ui.drawn("▴ Error [%]")
-    ys = {t[5]: t[1] for t in ui.painter.texts if t[5] in ("314.8", "4.5")}
-    assert ys["4.5"] < ys["314.8"]
-    ui.click("▴ Error [%]")  # again: descending
+    ui.click("Error (%)")  # ascending: the smallest first
+    assert ui.drawn("▴ Error (%)")
+    smallest, largest = min(errors(), key=float), largest_error()
+    ys = {t[5]: t[1] for t in ui.painter.texts if t[5] in (smallest, largest)}
+    assert ys[smallest] < ys[largest]
+    ui.click("▴ Error (%)")  # again: descending
     ui.frame(3)
-    assert ui.drawn("▾ Error [%]")
-    ys = {t[5]: t[1] for t in ui.painter.texts if t[5] in ("314.8", "4.5")}
-    assert ys["314.8"] < ys["4.5"]  # the largest error is the first row
+    assert ui.drawn("▾ Error (%)")
+    ys = {t[5]: t[1] for t in ui.painter.texts if t[5] in (smallest, largest)}
+    assert ys[largest] < ys[smallest]  # the largest error is the first row

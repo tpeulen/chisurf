@@ -33,8 +33,6 @@ class PSFPanel:
 
     def enabled(self, name: str) -> bool:
         model = self.app.model
-        if name in ("guide", "help"):
-            return True
         if name in ("export_npy", "export_tif"):
             return model.volume is not None
         vectorial = model.model == "vectorial"
@@ -57,9 +55,3 @@ class PSFPanel:
 
     def export_tif(self) -> None:
         self.app.begin_export(".tif")
-
-    def guide(self) -> None:
-        self.app.tour.start()
-
-    def help(self) -> None:
-        self.app.help_window.show()

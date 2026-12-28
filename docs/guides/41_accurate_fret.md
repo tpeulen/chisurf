@@ -35,11 +35,28 @@ Three things distinguish it from typing the factors in by hand:
 * the **donor lifetime plus the static FRET line** determine $\gamma$ even for a
   single-population sample, and without ALEX.
 
+:::{admonition} At a glance
+:class: tip
+**Aim.** The correction factors $\alpha$, $\delta$, $\gamma$ and $\beta$ of a
+single-molecule FRET measurement, and the corrected efficiency, stoichiometry
+and distance of every population with their uncertainties.
+
+**Data.** A table with one row per burst: the counts or count rates of the three ALEX
+or PIE streams, and the donor lifetime if $\gamma$ is to come from the FRET
+line. Without a table of your own: `csc accurate-fret --simulate` writes one
+with known factors.
+
+**Time.** About 15 minutes.
+
+**Result.** For the simulated table the numbers are given in
+[Trying it without data](#trying-it-without-data-and-checking-it-works).
+:::
+
 ```{figure} figures/accurate_fret_tool.png
 :alt: the accurate-FRET tool with a calibrated two-population dataset
 :width: 100%
 
-The native window after *Calibrate* on a simulated ALEX table with declared
+The window after *Calibrate* on a simulated ALEX table with
 α = 0.08, δ = 0.06, γ = 0.65, β = 1.40 (two FRET populations, donor- and
 acceptor-only): the channel mapping on the left, the **Report** (α 0.0800,
 δ 0.0589, γ 0.658, β 1.389) top right and the E–S populations below. The
@@ -51,7 +68,7 @@ acceptor-only): the channel mapping on the left, the **Report** (α 0.0800,
 :name: fig-accurate-fret-native-identification
 :width: 100%
 
-A measured table (`bi4_bur/m000.bur` of the BH SPC-132 sm-DNA fixture, no
+A measured table (`bi4_bur/m000.bur` of the BH SPC-132 sm-DNA test data, no
 donor- or acceptor-only population): the *Correction factors* tab reports α, γ
 and δ as **not identified; retained value** and β from the 1:1-labelling
 assumption, rather than inventing estimates. The unassigned burst stays in the
@@ -66,7 +83,7 @@ A legacy `.bur` file is read as logical bursts, using the same reader as Burst
 Browser. Its companion columns join by physical position before the format’s
 padding rows are removed. Genuine zero-valued or nonfinite burst records remain
 in their original order; they are not discarded to make calibration look
-cleaner. Generic CSV/NPZ and container-run inputs keep their own reader contracts.
+cleaner. CSV, NPZ and container inputs are read by their own readers.
 
 Removing format padding changes which observations enter calibration, so the
 factors and population thresholds are re-estimated. A corrected population
@@ -81,8 +98,8 @@ scatter legend names finite unassigned points explicitly, and the FRET
 histogram uses the nonnegative FRET classes. CSV and container exports retain
 the same row order and integer sentinels.
 
-The **Origin** column reports the backend’s declared identification and prior
-context: **data estimate**, **optics prior**, their combination, **not identified;
+The **Origin** column reports how each factor was identified and which prior
+was used: **data estimate**, **optics prior**, their combination, **not identified;
 retained value**, or **source not reported** when a source was not declared.
 A retained numeric value is not evidence that the measurement identified it.
 Use the identification flags and Origin table for that decision; a finite
@@ -163,7 +180,7 @@ named windows (green, red, yellow, …) say which channels the measurement has,
 which helps the channel columns map themselves when the table uses site-specific
 names, and names the detectors when the optical model supplies the prior.
 
-Head-less, the same lookup is:
+From a script, the same lookup is:
 
 ```python
 from chisurf.core.fluorescence.fret.dyes import fret_pair, apply_to_calibration
@@ -192,7 +209,7 @@ calibration is a pure data estimate.
 
 ### 6. Calibrate
 
-**Calibrate** runs the iteration in a worker thread. The **Report** tab (right,
+**Calibrate** runs the iteration in the background. The **Report** tab (right,
 beside *Correction factors* and *Populations*) names every route that contributed:
 
 ```text
@@ -273,7 +290,7 @@ the left panel.
   calibration = calibration_from_setup(setup)    # a ready CalibrationParameters group
   ```
 
-  A setup that has never been calibrated returns an empty payload and the
+  A setup that has never been calibrated returns an empty result and the
   defaults, so this is always safe to call.
 
   A tool that keeps plain scalar fields rather than a parameter group wants the
@@ -380,7 +397,7 @@ acceptor-excitation signal.
 A dialog reports what changed — every constant with its old and new value, the
 factors with their uncertainties, and the populations that were found.
 
-Head-less, the same call is:
+From a script, the same call is:
 
 ```python
 from chisurf.plugins.ndxplorer.calibration_bridge import optimize_calibration_from_ndx
@@ -452,7 +469,7 @@ calibration returns
 which is the accuracy to expect at that photon count: a few per cent on the
 factors, ≈0.01 on the efficiency. Brighter bursts tighten all of it.
 
-## Head-less
+## From the command line
 
 ```bash
 # what can be mapped, and which light paths can serve as the prior
@@ -466,7 +483,7 @@ csc accurate-fret bursts.csv \
     --bootstrap 100 -o bursts.accurate.csv
 ```
 
-Add `--as-json` for a machine-readable reply (the same payload the
+Add `--as-json` for a machine-readable reply (the same content the
 `accurate_fret.calibrate` RPC method returns).
 
 A container run is a burst table too:

@@ -66,7 +66,7 @@ class BurstBrowserViewModel:
         #: The burst table, as a ``tttrlib.DataStore``.
         self.table: Any = None
         self.mask: np.ndarray | None = None
-        self.path_text: str = "No data loaded"
+        self.path_text: str = ""
         self._col_E: str | None = None
         self._col_S: str | None = None
         self._col_size: str | None = None
@@ -176,6 +176,7 @@ class BurstBrowserViewModel:
 
     def _load_container(self, path) -> None:
         """Load the burst table of a `.pto` run (or the file's first run)."""
+        from chisurf.plugins.core.formats.address import canonical_address
         from chisurf.plugins.core.formats.fluorescence.burst import read_burst_analysis
 
         try:
@@ -186,7 +187,7 @@ class BurstBrowserViewModel:
         if table is None or row_count(table) == 0:
             logger.info("No bursts in: %s", path)
             return
-        self.path_text = str(path)
+        self.path_text = canonical_address(path)
         self._prepare_table(table)
         self._load_setup_info(pathlib.Path(path).parent)
         self.refresh()
@@ -230,7 +231,7 @@ class BurstBrowserViewModel:
             logger.info("No .bur files could be read.")
             return
         table = concat_stores(parts)
-        self.path_text = f"{folder} ({len(bur_files)} .bur)"
+        self.path_text = str(folder)
         self._prepare_table(table)
         self._load_setup_info(folder)
         self.refresh()

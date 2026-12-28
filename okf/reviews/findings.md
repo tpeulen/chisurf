@@ -6881,25 +6881,28 @@ right, the lag-time identity is right and the model matches its docstring; the
 geometry it reconstructs from a Leica file. Findings RF-580..RF-587.
 
 ### RF-580
-- **Status:** OPEN
+- **Status:** FIXED
 - **Severity:** S1 (every reported `G` is exactly half its true fluctuation amplitude, so every particle number and concentration read out of an ICS fit is 2× too large)
 - **Location:** `chisurf/core/experiments/ics/ics_core.py:288` (`raw = tttrlib.CLSMImage.compute_ics(**ics_kwargs)`), consumed unchecked by `:300` (`normalise_ics`) and `:303` (`mean`)
 - **Finding:** the correlation backend returns `⟨I⟩² + C(ξ)/2` per pixel — the DC term exact, the fluctuation term halved — and nothing in ChiSurf notices. Verified on a **noise-free** 64×64 image `I(x) = 100·(1 + 0.3·cos(2πx/16))`, whose circular autocorrelation is analytic: `np.fft` gives `corr[0,0]/(N⟨I⟩²) − 1 = 0.045000` = `a²/2` exactly, while `tttrlib.CLSMImage.compute_ics` on the same array gives **`0.022500`**, and the anti-phase point at `ξ = 8` comes back `−0.0225` against the exact `−0.045`. The same factor shows in the Poisson case, where the zero-lag excess must be exactly `1/⟨I⟩`: measured `0.515 ± 0.015` of it across `⟨I⟩ = 2, 5, 20` and 32²/64² frames, as a single-pixel delta (neighbours `< 1e-3`). Since `G(0) = γ/N`, a halved `G` is a doubled `N` — the particle number, the concentration derived from it, and `WaistCalibration.n_particles` (`calibration.py:255`) are all off by 2, while `w_r` is not, so the calibration's own sanity check ("a wildly implausible `N` means the fit found the wrong minimum", `calibration.py:66-68`) fires on a fit that converged correctly. The defect is upstream in `compute_ics`, so the root fix belongs in the companion tttrlib repo; what belongs here is the guardrail that would have caught it — an analytic test (sinusoid, or Poisson shot noise) asserting the absolute amplitude of `compute_ics_carpet`, of which the subsystem currently has none.
-- **Fix note:**
+- **Fix note:** tttrlib's half spectrum (0.27.0a1); a Poisson image gives G(0) = 1/<counts> within 3 % at any brightness
+  (`test_ics_unification.py::test_the_amplitude_does_not_depend_on_the_brightness`).
 
 ### RF-581
-- **Status:** OPEN
+- **Status:** FIXED
 - **Severity:** S1 (`normalise_ics` returns `⟨I·I⟩/⟨I⟩²`, not the fluctuation correlation — the documented formula is missing its `− 1`, so every `G` carries a baseline near 1 whose size depends on the frame count)
 - **Location:** `chisurf/core/experiments/ics/ics_core.py:100-101` (docstring: *"The reference normalisation is `G = corr / (<I>^2 * N)`"*) and `:161-164` (`norm = mean_intensity ** 2 * n_pixels` … `return ics_stack / norm`)
 - **Finding:** the fluctuation correlation is `G(ξ) = ⟨δI(r)δI(r+ξ)⟩/⟨I⟩² = corr/(N⟨I⟩²) − 1`; the module drops the `− 1`. Verified on the noise-free sinusoid of RF-580 with `subtract_average=''`: the returned map has a baseline of **exactly 1.0** where it must be 0. Under the default `subtract_average='frame'` the residual is not even a fixed 1 — the backend's subtraction scales the DC by `((k−1)/k)²`, so the baseline measured **0.7656** for an 8-frame stack and **0.8789** for a 16-frame one, i.e. it moves with the number of frames in the file. The fit hides this (`image_correlation`'s `offset` is a free parameter, `models/ics/models.py:240`), but nothing else does: the correlation preview (`gui/widgets/experiments/ics.py:809-818`), the TICS decay (`data.py:326-339`) and any exported carpet all show a `G` sitting on a spurious pedestal, and `calibrate_waist` starts `offset=0.0` (`calibration.py:136`) so a calibration that fails to converge is indistinguishable from one that had to walk the offset a whole unit. Subtract the 1 (and state which convention `normalise_ics` returns), or document the pedestal at the seam.
-- **Fix note:**
+- **Fix note:** `compute_ics_carpet` subtracts the average itself and returns the correlation of the fluctuations for all
+  three choices; `normalise_ics` is gone.
 
 ### RF-582
-- **Status:** OPEN
+- **Status:** FIXED
 - **Severity:** S1 (Leica SP5/SP8 files reconstruct as one malformed frame — wrong geometry, 87 % of the photons lost — because the CLSM reading routine is never passed to the image builder)
 - **Location:** `chisurf/core/experiments/ics/__init__.py:348-351` (`kwargs = dict(tttr_data=tttr_all, channels=list(channels), fill=True)` … `tttrlib.CLSMImage(**kwargs)` — no `reading_routine`) with `:334-337`, where `self.reading_routine` is spent as the *container* type of `_open_tttr`, and the unused helper at `tttr_loader.py:35-116` (`load_clsm_from_tttr`, which does thread `reading_routine=`) imported but never called (`__init__.py:23`)
 - **Finding:** `reading_routine` is overloaded to mean two different things and only the container one survives. The ICS GUI fills its "Routine" combo from `tttrlib.TTTR.get_supported_container_names()` (`gui/widgets/experiments/ics.py:44` → `['PTU', 'HT3', 'SPC-130', …]`), so `'SP5'`/`'SP8'` — the CLSM routines — cannot even be selected, and the reader would not forward them if they could. Measured on the shipped files: `test/data/clsm/Leica_SP5.ptu` builds as `(1, 7921, 256)` holding **443 139** photons with `WARNING: no complete frames; salvaging 1 frame(s) with 7921 line(s) as n_lines`, against `(230, 256, 256)` and **3 486 614** photons with `reading_routine='SP5'`; `Leica_SP8.ptu` gives `(1, 14, 512)` against `(93, 512, 512)`. A carpet computed from the salvaged frame is meaningless — one "frame" means no frame lags at all, the line count is 31× the true one, so `resolved()` (see RF-584) invents a frame time from it, and the reader reports no error. Pass the routine through (or route `_load_images` at `:348` via `load_clsm_from_tttr`, which already accepts it) and separate the two settings in the view spec: container type and CLSM routine are not the same field.
-- **Fix note:**
+- **Fix note:** tttrlib finds the routine of Leica files itself: (230, 256, 256) and (93, 512, 512) with the default
+  settings, checked 2026-12-28. Their scan times were still the defaults; they come from the markers now (`scan_times`).
 
 ### RF-583
 - **Status:** FIXED
@@ -6919,11 +6922,11 @@ geometry it reconstructs from a Leica file. Findings RF-580..RF-587.
   `G = 0.7036` at the true zero lag `[0, 0]`).
 
 ### RF-584
-- **Status:** OPEN
+- **Status:** FIXED
 - **Severity:** S2 (a region-restricted correlation estimates the frame time from the height of the *region*, not of the frame, so every frame-lag time — the whole STICS/TICS axis — is scaled by the crop)
 - **Location:** `chisurf/core/experiments/ics/ics_core.py:325` (`timing = settings.timing.resolved(n_lines=ny)`) with `ny` rebound to the cropped height at `:262` (`n_frames, ny, nx = stack.shape`, inside the mask branch at `:236-262`), against `data.py:123-148` (`IcsTiming.resolved`: *"An unset frame time is estimated as `n_lines * line_duration_ms`"*, i.e. lines **per frame**)
 - **Finding:** the frame time is a property of the scanner, not of the region a user happened to select, but the estimate is taken after the stack has been cropped to the region's bounding box. Verified on a 6×64×64 stack with a 16-row mask and the shipped default timing: the carpet comes back with `frame_duration_ms = 53.28` where the unmasked run gives the correct `213.12`, and the TICS lag time at `Δ = 1` is reported as **0.0533 s** instead of **0.2131 s** — a factor of 4, set purely by how tall the region is. Since the fit reads `D` off those lag times (`models/ics/models.py:200-212`), a masked STICS/iMSD fit returns a diffusion coefficient wrong by the same factor, silently and with no visible difference in the carpet. Capture the number of lines *before* cropping (the value of `ny` at `:233`) and pass that to `resolved`.
-- **Fix note:**
+- **Fix note:** the frame time is resolved with the lines of the whole image, before any region is cut out.
 
 ### RF-585
 - **Status:** OPEN
@@ -6933,11 +6936,11 @@ geometry it reconstructs from a Leica file. Findings RF-580..RF-587.
 - **Fix note:**
 
 ### RF-586
-- **Status:** OPEN
+- **Status:** FIXED
 - **Severity:** S2 (an out-of-range ROI produces an empty carpet and no error — the dataset loads with zero data points)
 - **Location:** `chisurf/core/experiments/ics/ics_core.py:264-265` (`x_range`/`y_range` taken from the settings verbatim) and `:280-300`, which pass them to the backend and normalise the result without ever checking them against `stack.shape`; `read` (`__init__.py:449-464`) then ravels whatever comes back
 - **Finding:** `compute_ics_carpet` validates the frame lags (`:312-315`) and the mask (`:244-245`) but not the spatial ranges. Verified on a 4×64×64 stack: `x_range=(0, 64), y_range=(0, 64)` — the arithmetically obvious spelling of "the whole 64-pixel field", and exactly what a project written by an older GUI or by hand contains — returns a carpet of shape **`(1, 0, 0)`** with no warning; `carpet.ravel()` is then empty, `ey` degenerates to `np.ones_like(y)` (`__init__.py:463`) and the reader hands back a `DataCurve` with zero points and a `grid` meta claiming `size: 0`. `autofitrange` reports `(0, 0)` and the fit opens on nothing. Raise (or clamp with a warning) when the resolved range is empty or exceeds the stack, the way the mask branch already does.
-- **Fix note:**
+- **Fix note:** ranges are clamped to the image, and an empty one raises.
 
 ### RF-587
 - **Status:** FIXED

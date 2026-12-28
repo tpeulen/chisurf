@@ -52,7 +52,7 @@ directly from TTTR data.
 
 ### Trace Browser
 
-**Spectroscopy → Single-Molecule → Trace Browser** opens an emtk window that
+**Spectroscopy → Single-Molecule → Trace Browser** opens a window that
 pages through a folder of point measurements. The first page is the detector
 definition (which channels make which trace, and the file type, which also
 decides the listed extensions); **Continue** opens the browser (a setup that
@@ -63,7 +63,7 @@ right window the trace of the selected file: one line per detector plus their
 sum, the count histogram beside it, and the **Annotation** box (the same text
 as the Notes cell; ratings and notes are stored in a metadata file in the
 folder). **Open…** (or a dropped folder) chooses the folder, **Include
-subfolders**, **Filter** (rating), **Bin window [ms]** (fractional values
+subfolders**, **Filter** (rating), **Bin window (ms)** (fractional values
 allowed) and **Y min / Y max** shape the list and the plot; **Precompute**
 caches the traces of all listed files in the background, **Clear** and
 **Clear caches** reset the list or the caches.

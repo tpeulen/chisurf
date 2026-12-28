@@ -187,10 +187,41 @@ def representation(
     )
 
 
+def all_frames(
+    clsm_image: Any,
+    tttr: Any,
+    image_type: str = "Intensity",
+    n_ph_min: int = 1,
+) -> np.ndarray | None:
+    """The image of all frames together, where it is not the sum of the frames.
+
+    Mean micro times of frames do not add up: the photons of all frames are averaged,
+    and *n_ph_min* applies to their total. Pixels below it are ``0.0``.
+
+    Parameters
+    ----------
+    clsm_image, tttr, image_type, n_ph_min
+        As for :func:`representation`.
+
+    Returns
+    -------
+    numpy.ndarray or None
+        The 2-D image; ``None`` for a quantity that may be added up frame by frame.
+    """
+    if image_type != "Mean micro time":
+        return None
+    data = np.asarray(
+        clsm_image.get_mean_micro_time(tttr, micro_time_resolution_ns(tttr), int(n_ph_min), True),
+        dtype=np.float64,
+    )
+    return np.where(data < 0.0, 0.0, data).reshape(data.shape[-2:])
+
+
 def reduce_frames(
     image: np.ndarray,
     mode: str = "sum",
     frame_idx: int = 0,
+    together: np.ndarray | None = None,
 ) -> np.ndarray:
     """Reduce a 3-D image stack to the 2-D image to display.
 
@@ -202,12 +233,16 @@ def reduce_frames(
         ``"sum"`` / ``"mean"`` collapse all frames; ``"frame"`` selects one.
     frame_idx : int
         Frame index used when *mode* is ``"frame"``.
+    together : numpy.ndarray, optional
+        The image of all frames (:func:`all_frames`), shown in place of their sum or mean.
 
     Returns
     -------
     numpy.ndarray
         The 2-D image.
     """
+    if together is not None and mode in ("sum", "mean"):
+        return together
     if mode == "sum":
         return image.sum(axis=0)
     if mode == "mean":

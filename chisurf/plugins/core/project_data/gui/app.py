@@ -22,7 +22,7 @@ from emtk.view_form import FormState, draw_sections
 from chisurf.core.project.link_repair import LinkRepairModel, ProjectFileSource
 from chisurf.emtk.background_build import BackgroundBuild
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
-from chisurf.plugins.emtk_layout import action_button, window_size
+from chisurf.plugins.emtk_layout import action_button, tool_header, window_size
 
 HERE = Path(__file__).resolve().parent
 
@@ -168,13 +168,14 @@ class ProjectDataApp(ImApp):
         vp = im.get_main_viewport()
         box = (*vp.pos, *vp.size)
         im.begin(tr("Project data"), box)
-        if action_button("guide"):
-            self.tour.start()
-        self.item_rects["guide"] = im.get_item_rect()
-        im.same_line()
-        if action_button("help"):
-            self.help_window.show()
-        self.item_rects["help"] = im.get_item_rect()
+        tool_header(
+            self,
+            example=self.load_example,
+            example_tip=tr(
+                "Open a demonstration project with three linked files, one of which was moved to a backup folder (and a different file of the same name left elsewhere)."
+            ),
+            separator=False,
+        )
         self.form.rects.clear()
         for panel in self.panels:
             im.separator_text(tr(panel["title"]))
@@ -194,12 +195,25 @@ class ProjectDataApp(ImApp):
             self._dialog_for = request
             title = tr("Search for the file in…") if request == "folder" else tr("Use this file")
             # not-input: repair -- finds the moved original of a linked dataset, adds no data
-            self.dialog = FileDialog(title, mode="folder" if request == "folder" else "open")
+            self.dialog = FileDialog(
+                title,
+                mode="folder" if request == "folder" else "open",
+                directory=self._near_the_lost_file(),
+            )
         job, self.model.job = self.model.job, ""
         if job == "check":
             self._start({"check": lambda: self.model.refresh(check_hash=True)})
         elif job == "self_contained":
             self._start({"self_contained": lambda: LinkRepairModel.make_self_contained(self.model)})
+
+    def _near_the_lost_file(self) -> str | None:
+        """Where a user looks first: beside the project's folder, or above the lost file's."""
+        lost = Path(str(self.model.selected.get("location", "")))
+        project = self.model.source.project_path() if self.model.source is not None else None
+        if project is not None and project.resolve().parent in lost.resolve().parents:
+            return str(project.resolve().parent.parent)
+        parents = [p for p in lost.parents if p.is_dir()] if lost.is_absolute() else []
+        return str(parents[min(1, len(parents) - 1)]) if parents else None
 
     def _start(self, jobs: dict) -> None:
         if self.worker.start(jobs, name="chisurf-project-data"):

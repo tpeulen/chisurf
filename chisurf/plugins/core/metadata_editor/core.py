@@ -149,8 +149,19 @@ def flrcif_schema(extra_keys: Iterable[str] = ()) -> Schema:
     """
     fields = [
         Field("pH", kind="float", placeholder="7.4", help="Sample pH."),
-        Field("temperature", kind="float", placeholder="298.15", help="Sample temperature [K]."),
-        Field("ionic_strength", kind="float", help="Ionic strength [mM]."),
+        Field(
+            "temperature",
+            label="Temperature (K)",
+            kind="float",
+            placeholder="298.15",
+            help="Sample temperature in kelvin.",
+        ),
+        Field(
+            "ionic_strength",
+            label="Ionic strength (mM)",
+            kind="float",
+            help="Ionic strength in millimolar.",
+        ),
         Field("buffer_composition", kind="str", help="Buffer composition."),
         Field("solvent_phase", kind="str", help="Solvent phase."),
         Field(
@@ -177,6 +188,7 @@ def zenodo_schema() -> Schema:
                 "upload_type",
                 kind="choice",
                 options=("publication", "dataset", "image", "software", "lesson"),
+                help="What the deposit is; Zenodo lists and cites it as such.",
             ),
             Field("publication_date", kind="date", help="Format: YYYY-MM-DD."),
             Field("description", kind="text", help="Deposit description (HTML allowed)."),
@@ -192,7 +204,11 @@ def zenodo_schema() -> Schema:
                 "license", kind="str", placeholder="MIT", help="License id (e.g. MIT, CC-BY-4.0)."
             ),
             Field(
-                "access_right", kind="choice", options=("open", "embargoed", "restricted", "closed")
+                "access_right",
+                kind="choice",
+                options=("open", "embargoed", "restricted", "closed"),
+                help="Who can download the files: everyone, everyone after the embargo date, "
+                "people you admit, or nobody. The metadata are always public.",
             ),
             Field("embargo_date", kind="date", help="Applies when access is 'embargoed'."),
             Field("version", kind="str", help="Deposit version."),

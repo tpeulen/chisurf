@@ -1044,13 +1044,9 @@ class Pda2cModelMixin(_Host):
         looked up lazily, and refusing here would hide these models from a
         dataset that a user assembled by hand.
         """
-        if data is None:
-            return True
-        meta = getattr(data, "meta_data", None)
-        three_colour = getattr(data, "pda3c", None)
-        if three_colour is None and isinstance(meta, dict):
-            three_colour = meta.get("pda3c")
-        return three_colour is None
+        from chisurf.core.models.pda3c.pda3c import burst_payload
+
+        return burst_payload(data) is None
 
     #: Path to a light-path graph (or easy-mode config) JSON. Empty means the
     #: light-path plugin's last session, which is what makes this one click.
@@ -1167,7 +1163,6 @@ class Pda2cModelMixin(_Host):
             # excitation is laser x dye, emission is dye x detector.
             dyes = list(matrices["excitation"]["columns"])
             detectors = list(matrices["emission"]["columns"])
-            lasers = list(matrices["excitation"]["rows"])
         except Exception as error:  # noqa: BLE001 - reported
             self._lightpath_status = f"<b>Light-path simulation failed:</b> {error}"
             return {}
@@ -1182,19 +1177,15 @@ class Pda2cModelMixin(_Host):
             )
             return {}
 
-        apply_lightpath_to_nuisance(
-            self.nuisance,
-            result,
-            donor=dyes[0],
-            acceptor=dyes[1],
-            green_detector=detectors[0],
-            red_detector=detectors[1],
-            green_laser=lasers[0] if lasers else None,
-        )
+        from chisurf.core.fluorescence.fret.calibration import lightpath_roles
+
+        roles = lightpath_roles(matrices)
+        roles.pop("red_laser")  # a two-colour PDA has the donor's laser only
+        apply_lightpath_to_nuisance(self.nuisance, result, **roles)
         self._lightpath_status = (
-            f"Applied {path.name}: donor {dyes[0]} &rarr; {detectors[0]}, "
-            f"acceptor {dyes[1]} &rarr; {detectors[1]}"
-            + (f", excited at {lasers[0]}" if lasers else "")
+            f"Applied {path.name}: donor {roles['donor']} &rarr; {roles['green_detector']}, "
+            f"acceptor {roles['acceptor']} &rarr; {roles['red_detector']}"
+            + (f", excited at {roles['green_laser']}" if roles["green_laser"] else "")
             + f".<br>&gamma; = {float(self.nuisance.gamma):.3f}, "
             f"&alpha; = {float(self.nuisance.alpha):.4f}, "
             f"&delta; = {float(self.nuisance.delta):.4f}."

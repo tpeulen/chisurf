@@ -355,9 +355,7 @@ def test_ticking_rows_picks_them_and_push_selected_asks_first(ui, monkeypatch):
             calls.append(probe_ids) or {"merged": len(probe_ids or []), "consolidated": 0}
         ),
     )
-    ui.click_name("push_selected")  # nothing ticked: a notice, no push
-    assert ui.app.dialog and "No components" in ui.app.dialog["text"]
-    ui.click_name("dialog.OK")
+    ui.click_name("push_selected")  # nothing ticked: greyed
     assert ui.app.dialog is None and calls == []
     px = ui.text_rect(ui.draw(2), "Push")
     for label in ("EGFP", "SPAD 650"):

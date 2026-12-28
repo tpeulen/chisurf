@@ -55,7 +55,7 @@
               "attr": "microtime_binning",
               "label": "µ-time binning",
               "options": ["1", "2", "4", "8", "16"],
-              "description": "Micro-time binning factor (clamped to ≥8 for SPC containers)."
+              "description": "How many micro-time channels are joined into one. More are joined if the output format holds fewer channels."
             },
             {
               "type": "toggle_row",

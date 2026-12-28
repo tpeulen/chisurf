@@ -1,7 +1,7 @@
 ---
 type: Concept
 title: Calibrating with a buffer, an IRF and a reference dye
-description: The G factor from a fast-rotating reference dye, the confocal volume from its correlation and known diffusion coefficient, and the background rate from the buffer.
+description: The G-factor from a fast-rotating reference dye, the confocal volume from its correlation and known diffusion coefficient, and the background rate from the buffer.
 tags: [concepts, calibration, correlation, diffusion, corrections]
 anchor: concept-reference-dye-calibration
 ---
@@ -38,7 +38,7 @@ cannot bias the fit. The buffer's rate is an independent check of that estimate.
 ## The G factor from a fast-rotating reference dye
 
 The two polarised detectors of a colour see the parallel ($VV$) and perpendicular ($VH$)
-emission with different efficiencies; their ratio is the G factor
+emission with different efficiencies; their ratio is the G-factor
 ({ref}`concept-anisotropy`). For a dye that depolarises long before it emits, the anisotropy
 $r(t) = r_0 e^{-t/\rho}$ has vanished in the tail of the decay ($t \gg \rho$, Rh110:
 $\rho \approx 0.2$ ns against $\tau \approx 4$ ns), where the emitted intensities are equal and
@@ -132,12 +132,12 @@ floor of the gate, at the full micro-time resolution.
 
 Everything else -- the files with their SHA-256, the dye with its database entry, temperature,
 D and its literature source, the correlation fit (N, τ_D, s, offset, w0, z0, V_eff, c,
-brightness) with standard errors from the fit's curvature scaled by χ²r, the fit range and χ²r,
+brightness) with standard errors from the fit's curvature scaled by χ²ᵣ, the fit range and χ²ᵣ,
 G per detector with its spread, tail and background regions, which G was written to the setup
 (or kept as edited by hand), the buffer rates per detector, the IRF files and width, and what was
 estimated for want of a file -- is the calibration report
 (`chisurf.plugins.burst.burst_analysis.calibration_report.build_report`). It is the workflow
-context's `calibration_report`, part of the workflow's payload, and once the bursts exist it is
+context's `calibration_report`, part of what the workflow hands on, and once the bursts exist it is
 written into each measurement's analysis container as the object `burst_calibration`
 (`calibration_data`, JSON, operation `calibration`, derived from the photon streams);
 `read_report(container)` reads it back.
@@ -146,7 +146,7 @@ written into each measurement's analysis container as the object `burst_calibrat
 
 None of the rows is required. Without a buffer the background is the photons outside the bursts;
 without an IRF measurement the IRF is estimated from the non-burst photons (a skewed Gaussian),
-or blindly from the burst decay; without a reference dye the G factor is the setup's and no
+or blindly from the burst decay; without a reference dye the G-factor is the setup's and no
 volume is computed. The step says so in one warning line, and the workflow records which values
 were estimated rather than measured (`BurstWorkflowContext.estimated`, written with the bursts'
 provenance).
@@ -156,6 +156,6 @@ provenance).
 - {cite}`gendron2008` — D of rhodamine 110, 6G and others from PFG-NMR and FCS.
 - {cite}`petrasek2008` — D of reference dyes from scanning FCS, without a calibrated volume.
 - {cite}`kapusta2010` — the compilation most reference values here come from.
-- {cite}`lakowicz2006` — chapter 10: the G factor.
+- {cite}`lakowicz2006` — chapter 10: the G-factor.
 - Related: {ref}`concept-anisotropy`, {ref}`concept-fcs-correlation`,
   {ref}`concept-smfret-bursts`.

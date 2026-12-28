@@ -268,8 +268,8 @@ def test_ndx_opens_over_the_maps_and_back_returns(app, drv, stream):
     C.ndx_is_greyed_without_a_result_opens_over_the_maps_and_back_returns(app, drv, stream)
 
 
-def test_next_is_greyed_outside_the_pipeline_and_advances_inside_it(app, drv, stream):
-    C.next_is_greyed_outside_the_pipeline_and_advances_inside_it(TOOL, drv, stream)
+def test_next_is_drawn_by_the_workflow_and_hands_on_the_file(app, drv, stream):
+    C.next_is_drawn_by_the_workflow_and_hands_on_the_file(TOOL, drv, stream)
 
 
 def test_closing_a_computed_session_flushes_the_hdf5_and_the_container(app, drv, stream):
@@ -313,14 +313,10 @@ def test_guide_button_starts_the_tour_and_close_tour_ends_it(app):
 
 
 def test_the_tour_is_walked_to_the_end_with_the_user_operating_each_highlighted_control(
-    app, drv, stream, tmp_path
+    app, drv, tmp_path
 ):
     out = tmp_path / "walk"
     out.mkdir()
-
-    def choose():
-        app.model.folder = str(stream.parent)
-        pick_from_workspace(app, stream)
 
     def hdf5():
         app.model.folder = str(out)
@@ -328,8 +324,10 @@ def test_the_tour_is_walked_to_the_end_with_the_user_operating_each_highlighted_
         C.save_in_dialog(drv, "walk.imaging.h5")
 
     C.tour_is_walked_to_the_end_with_the_user_operating_each_highlighted_control(
-        app, drv, stream, {"file": choose, "run": lambda: drv.click("run_maps"), "saved": hdf5}
+        app, drv, None, {"load_example": lambda: drv.click("load_example")}
     )
+    hdf5()  # the last step shows where the maps are saved; the user decides
+    drv.settle()
     assert (out / "walk.imaging.h5").exists() and app.model._columns
 
 
@@ -373,7 +371,6 @@ def test_the_spec_has_the_file_the_settings_the_actions_and_the_three_map_tabs()
         "Run",
         "Add mean micro-time to HDF5",
         "ndX",
-        "Next",
         "Detector window",
     } <= emtk
     assert [p["title"] for p in EMTK_SPEC["sections"][1:]] == [
@@ -448,7 +445,6 @@ def test_layout_empty_and_populated_has_no_clipped_or_overlapping_text(app, flim
         "request_hdf5",
         "save_container",
         "open_ndx",
-        "next_step",
         "filename",
         # open_file / open_database are gone: the data comes from the Input section.
         "display_window",
@@ -469,7 +465,7 @@ def test_the_image_gets_the_space_and_the_settings_stay_beside_it(app, drv, flim
     assert iw * ih >= 0.30 * size[0] * size[1] * (1.0 if size[0] >= 1200 else 0.6), (iw, ih)
     sx, sy, sw, sh = app.form.rects["run_maps"]
     assert sx + sw <= ix, "the settings window and the image do not overlap"
-    for name in ("run_maps", "request_hdf5", "save_container", "open_ndx", "next_step"):
+    for name in ("run_maps", "request_hdf5", "save_container", "open_ndx"):
         x, y, w, h = app.form.rects[name]
         assert x >= 0 and x + w <= ix and y + h <= size[1], name
 

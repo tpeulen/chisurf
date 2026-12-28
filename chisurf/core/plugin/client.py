@@ -96,8 +96,10 @@ class InProcessClient:
 
         """
         self._dispatcher = dispatcher
-        self._subscriptions: dict[str, list[tuple[str, Callable]]] = {}
-        self._pattern_subs: list[tuple[str, str, Callable]] = []
+        from chisurf.server.eventbus import InProcessEventBus
+
+        # The bus the services publish on; a dispatcher without one has no events to deliver.
+        self._events = getattr(dispatcher, "event_bus", None) or InProcessEventBus()
 
     def call(
         self,
@@ -129,28 +131,13 @@ class InProcessClient:
         topic: str,
         callback: Callable[[dict[str, Any]], None],
     ) -> str:
-        """Register a subscription.
-
-        Uses fnmatch-style pattern matching.
-        """
-        import uuid
-
-        token = str(uuid.uuid4())
-        if "*" in topic or "?" in topic:
-            self._pattern_subs.append((topic, token, callback))
-        else:
-            self._subscriptions.setdefault(topic, []).append((token, callback))
-        return token
+        """Call *callback* with every event the services publish on *topic* (``*`` and ``?``
+        match any part of it). Returns the token for :meth:`unsubscribe`."""
+        return self._events.subscribe(topic, callback)
 
     def unsubscribe(self, token: str) -> None:
         """Remove a subscription by token."""
-        for topic in list(self._subscriptions):
-            self._subscriptions[topic] = [
-                (t, h) for t, h in self._subscriptions[topic] if t != token
-            ]
-            if not self._subscriptions[topic]:
-                del self._subscriptions[topic]
-        self._pattern_subs = [(p, t, h) for p, t, h in self._pattern_subs if t != token]
+        self._events.unsubscribe(token)
 
     @property
     def is_connected(self) -> bool:

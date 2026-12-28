@@ -172,7 +172,9 @@ class MleViewModel(RunPickerMixin):
                 tttrs._cache = dict(value._cache)
                 tttrs.read_kwargs = copy.deepcopy(value.read_kwargs)
                 setattr(session, key, tttrs)
-            elif key in ("df_bursts", "burst_results"):
+            elif key in ("df_bursts", "burst_results", "outcome"):
+                # The outcome of a fit is replaced by the next one, never changed; that of a
+                # multi-exponential tail fit holds the native result, which cannot be copied.
                 # Shared, not copied: no job writes into the burst table or into a batch's rows (a
                 # new table or list replaces them, ``attach_run`` builds new rows). Copying the
                 # table cost 0.27 s and the 65 k fitted rows 1-16 s of the UI thread at every
@@ -1230,8 +1232,16 @@ class MleViewModel(RunPickerMixin):
         if self.fit_model == engine.TAIL_MODEL:
             return self.model_result_text()
         share = self.background_share()
-        bg = "" if share is None else f" · background {share:.1%}"
-        return f"τ {self.tau_result:.4g} ns · 2I* {outcome.two_istar:.4g}{bg}"
+        # Always two lines: one that wrapped with a digit more moved the parameter table below it
+        # while its cells were being clicked.
+        background = (
+            tr("Background: not determined.")
+            if share is None
+            else str(tr("Background: {share:.1%} of the photons in the window.")).format(
+                share=share
+            )
+        )
+        return f"τ {self.tau_result:.4g} ns · 2I* {outcome.two_istar:.4g}\n{background}"
 
     def background_text(self, det: str | None = None, detail: bool = True) -> str:
         """What the fit background of *det* (the current detector) is, in words; *detail*
@@ -1395,7 +1405,17 @@ class MleViewModel(RunPickerMixin):
             )
         if self.fit_model != engine.TAIL_MODEL:
             rows += self.shift_records()
+        for row in rows:
+            row["unit"] = self.parameter_unit(str(row["name"]))
         return rows
+
+    @classmethod
+    def parameter_unit(cls, name: str) -> str:
+        """The unit of a fit parameter: ns for lifetimes and rotational correlation times, bins for
+        positions on the micro-time axis, nothing for fractions and anisotropies."""
+        if name in cls.SHIFT_ROWS or name == "tail_start":
+            return "bins"
+        return "ns" if name.startswith(("tau", "rho")) else ""
 
     #: The Fit parameters table's names of the detector's time shifts -> their setting.
     SHIFT_ROWS = {label: key for key, label in engine.SHIFT_PARAMETERS}

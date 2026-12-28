@@ -2,6 +2,7 @@
   "id": "ndxplorer",
   "version": "1.0.0",
   "display_name": "Tools:Views:ndX",
+  "keywords": ["histogram", "E-S plot", "scatter", "gate", "2D plot", "bursts", "multidimensional", "ndXplorer", "filter bursts", "Margarita"],
   "description": "Multidimensional fluorescence data analysis and visualization tool. Supports burst analysis, multiparameter fluorescence detection (MFD), FRET calculations, and interactive selection/filtering of burst events for both single-molecule and image spectroscopy data.",
   "authors": [
     "Thomas-Otavio Peulen"

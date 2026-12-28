@@ -1,13 +1,18 @@
-# Time-resolved anisotropy
+# Anisotropy Wizard
 
-Sets up a **linked VV/VH global fit**: two polarisation-resolved decays, fitted
-together with one shared lifetime spectrum and one shared rotational spectrum.
+Set up a fit of two polarized decays (VV and VH) that gives the fluorescence lifetimes and the rotation times of the molecule together.
 
-The wizard exists because the corrections between "two measured decays" and "an
-anisotropy" are where the answer is usually lost — and none of them announces
-itself in the fit statistic.
+## What goes in
 
-Press **Guide** for the walk-through.
+Four curves of the same setup: the VV and the VH decay of the sample, and the instrument response (IRF) of both detectors. In addition the G factor, and l₁ and l₂ of the objective; determine them with the [VV/VH G-Factor Calculator](chisurf:tool/vv_vh_g_factor). [Load example](chisurf:example/tr_anisotropy) brings a set with known values.
+
+## Steps
+
+1. Choose the [files](chisurf:tool/tr_anisotropy#data_vv_path) and read them. Check time step and repetition rate.
+2. In **Normalize IRF**, set the [background](chisurf:tool/tr_anisotropy#load_data) to a range without signal.
+3. Enter the [G factor](chisurf:tool/tr_anisotropy#g_factor), l1 and l2.
+4. Enter start values for the [lifetimes](chisurf:tool/tr_anisotropy#lifetime.add) and rotation times. Begin with one of each.
+5. Press [Create fits](chisurf:tool/tr_anisotropy#create_fits) and fit in the main window.
 
 ## What is measured, and what is fitted
 
@@ -27,7 +32,7 @@ correctly, and destroys the Poisson statistics the fit relies on. The shared
 parameters are the lifetime spectrum and the rotational spectrum; the two decays
 differ only through the polarisation algebra.
 
-## The corrections, in the order they bite
+## The corrections
 
 **g = S_VV/S_VH** is the instrument's *detection* bias between the two
 polarisations — gratings and detectors are not polarisation-neutral. It
@@ -46,7 +51,7 @@ the sample has. The mixing model is that of Koshioka, Sasaki and Masuhara
 (1995); Schaffer et al. (1999) use it with the g convention above for
 single-molecule MFD, and Erdelyi et al. (2014) for TIRF anisotropy imaging.
 
-**Background matters more here than in a plain lifetime fit.** Background is
+**Background** matters more here than in a fit of the lifetime alone. It is
 unpolarised, so it enters VV and VH equally and pulls their *ratio* toward 1 —
 i.e. toward zero anisotropy — and it does so most severely in the tail, exactly
 where the slow rotation lives. The *Normalize IRF* step subtracts a background
@@ -59,11 +64,11 @@ IRF to the channels its pulse occupies (*IRF start* / *IRF stop* in the model
 editor); outside that window the model would clip the subtracted noise at zero
 and keep a positive pedestal that lifts the whole model decay.
 
-## Reading the result
+## Results
 
 **r₀** should come out near the theoretical 0.4 for a collinear absorption and
-emission dipole, and below it for a real dye. A fitted r₀ **well above 0.4** is
-not a discovery; it is a g-factor or a background error.
+emission dipole, and below it for a real dye. A fitted r₀ **well above 0.4** means
+that G or the background is wrong.
 
 **Rotational correlation times** relate to volume through the Stokes–Einstein–
 Debye relation ρ = ηV/kT. A protein of 30 kDa in water at 20 °C rotates in
@@ -71,10 +76,9 @@ roughly 10 ns, so a rotation much slower than the fluorescence lifetime is
 **invisible** — the molecules have not turned appreciably before they stop
 emitting, and the fit reports it as a constant offset rather than a decay.
 
-That is the honest limit of the method: the accessible rotation window is set by
-the lifetime. A long-lived probe buys slower rotations; nothing else does.
+The lifetime sets the range of rotation times that can be measured. Slower rotations need a dye with a longer lifetime.
 
-## Before believing the numbers
+## Problems
 
 - **Was g measured, or left at 1?** An error in g shifts the whole r(t).
 - **Are l1/l2 appropriate to the objective?** Zero is right only for a low-NA
@@ -87,20 +91,13 @@ the lifetime. A long-lived probe buys slower rotations; nothing else does.
 - **Do VV and VH share the same IRF timing?** A shift between the two channels
   mimics a fast rotational component.
 
-## Further reading
+## Learn more
 
-Original papers:
-
-- {cite}`koshioka1995` — the l1/l2 channel mixing of a high-NA objective.
-- {cite}`erdelyi2014` — the same corrections in TIRF anisotropy imaging.
-- {cite}`schaffer1999` — the g = S_VV/S_VH convention with the l1/l2 correction.
-
-In the ChiSurf documentation:
-
-- [Fluorescence anisotropy](docs/concepts/anisotropy.md) — theory, r₀, rotors.
-- [TCSPC and fluorescence lifetimes](docs/concepts/tcspc_lifetime.md)
-- [Lifetime and anisotropy fitting](docs/guides/10_lifetime_anisotropy_fitting.md)
-  — the step-by-step workflow.
-- [The VV/VH stacked decay format](okf/references/vv-vh-decay-format.md)
-- [Background rates](docs/guides/15_background_rates.md) — measuring the
-  background this step subtracts.
+- Introduction: [Introduction to fluorescence decays](docs/getting_started/intro_decays.md)
+- Theory: [Time-resolved fluorescence anisotropy](docs/concepts/anisotropy.md)
+- Theory: [TCSPC: fluorescence-lifetime fitting](docs/concepts/tcspc_lifetime.md)
+- Guide: [Fluorescence lifetime and anisotropy decay fitting](docs/guides/10_lifetime_anisotropy_fitting.md)
+- Guide: [Background rates](docs/guides/15_background_rates.md)
+- Manual: [Anisotropy Wizard](docs/manual/anisotropy_wizard.md)
+- Manual: [Files of decays, VV/VH pairs](docs/reference/file_formats/tcspc_files.md#txtcsv)
+- Literature: {cite}`koshioka1995`; {cite}`erdelyi2014`; {cite}`schaffer1999`

@@ -142,7 +142,8 @@ class TrackingResult:
             return "\n".join(lines)
 
         fit = self.fit
-        unit = "µm²/s" if self.info.get("calibrated") else "px²/frame"
+        length_unit, time_unit = self.info.get("units", ("px", "frame"))
+        unit = f"{length_unit}²/{time_unit}"
         lines.append("")
         lines.append(
             f"D = {fit.diffusion_coefficient:.4g} ± {fit.diffusion_coefficient_error:.2g} {unit}"
@@ -151,7 +152,6 @@ class TrackingResult:
             lines.append(f"alpha = {fit.alpha:.3g} (fixed)")
         else:
             lines.append(f"alpha = {fit.alpha:.3g} ± {fit.alpha_error:.2g}")
-        length_unit = "µm" if self.info.get("calibrated") else "px"
         lines.append(f"localisation error = {fit.localisation_error:.3g} {length_unit}")
         lines.append(f"from {fit.n_tracks} tracks over {fit.n_points} MSD points")
 
@@ -331,7 +331,10 @@ def analyse(
         progress=progress,
     )
     payload = dict(info or {})
-    payload["calibrated"] = float(pixel_size) != 1.0 or float(frame_interval) != 1.0
+    # each calibration stands for itself: a value left at 1 keeps its pixel or frame
+    has_length, has_time = float(pixel_size) != 1.0, float(frame_interval) != 1.0
+    payload["calibrated"] = has_length or has_time
+    payload["units"] = ("µm" if has_length else "px", "s" if has_time else "frame")
     payload.setdefault("n_frames", int(np.asarray(frames).shape[0]))
     result = TrackingResult(detections=detections, tracks=tracks, info=payload)
 

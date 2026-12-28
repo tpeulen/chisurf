@@ -1,4 +1,21 @@
-# 2D-FLCS — lifetime–lifetime correlation maps
+# 2D-FLCS
+
+Find out whether molecules switch between states with different fluorescence lifetimes, and how fast, from one photon stream and without knowing the lifetimes beforehand.
+
+## What goes in
+
+A photon stream (TTTR) with many photons and, if possible, a measured instrument response (IRF). [Load example](chisurf:example/flc-2d) simulates a stream with two states of 1 and 3 ns.
+
+## Steps
+
+1. Pick the stream in the tab **Data**, or load the example.
+2. Set the [lag](chisurf:tool/flc-2d#dT_ms) and its window (ms).
+3. Choose the [IRF](chisurf:tool/flc-2d#irf_mode).
+4. Choose the [method](chisurf:tool/flc-2d#fit_mode) of the inversion and leave **log₁₀ λ** at 0, which means automatic.
+5. Press [Run](chisurf:tool/flc-2d#Run).
+6. Read the [map](chisurf:tool/flc-2d#2D-FLCS%20map), check the residuals, and repeat with other lags.
+
+## The method
 
 Ordinary FCS correlates the *total* intensity, so two species that diffuse at the
 same rate are one curve. Filtered FCS separates them — but only if you already
@@ -14,11 +31,7 @@ and the micro-time of the second**, then inverts that 2-D decay-correlation
 matrix into a map over *pairs* of lifetimes. Nothing has to be known in advance,
 and no second detector, colour or polarisation is needed.
 
-Press **Guide** for the walk-through. It runs on a stream this tool simulates
-itself, so you can walk it with no data of your own — and check the answer,
-because you set it.
-
-## What the map says
+## Results
 
 - **Diagonal peaks** (τ₁ = τ₂) — a species that still had the same lifetime one
   lag later. Static heterogeneity.
@@ -29,21 +42,20 @@ The diagonal is essentially the ordinary lifetime distribution. The information
 that is *only* in this map is off the diagonal, and how it grows with the lag is
 the kinetics.
 
-## The lag is the question you are asking
+## The lag
 
-`lag` (dT) and `win` (ddT, the full width of the window around it) select which
+**Lag (ms)** and **Lag window (ms)** (the full width of the window around it) select which
 photon pairs are histogrammed: from lag − win/2 to lag + win/2, with the defaults
 (1 ms and 2 ms) from 0 to 2 ms. **A lag far below the exchange time shows no cross-peaks**, because
 almost nothing has interconverted yet; a lag far above it shows the cross-peaks
-saturated, since the pair has forgotten which state it started in. Neither is
-wrong — they are different questions — but a single lag is never an answer about
+saturated, since the pair has forgotten which state it started in. One lag alone says nothing about the
 kinetics. **Build the map at several lags and watch the cross-peaks grow.**
 
 A wider window buys photon pairs at the cost of lag resolution. On a real
 measurement that trade is usually worth taking; the map is starved of pairs long
 before it is starved of resolution.
 
-## The inversion is ill-posed, and that is the whole difficulty
+## The inversion
 
 Recovering a lifetime distribution from a decay is an inverse Laplace transform:
 many quite different distributions fit the data about equally well, and noise
@@ -55,7 +67,7 @@ non-negativity and is the default. *MEM* (maximum entropy) is the most faithful
 to what the data actually support — it will not sharpen a peak the data do not
 justify — and the slowest.
 
-**log λ** is the regularisation weight. Leave it at **0** to have it chosen
+**log₁₀ λ** is the regularisation weight. Leave it at **0** to have it chosen
 automatically from the **L-curve**: plot residual against solution norm on log-log
 axes and take the corner, the point past which buying a smaller residual costs a
 disproportionate amount of structure. Look at that panel. If there is no clear
@@ -75,12 +87,12 @@ wrong lifetime.
 *Synthetic* builds a Gaussian pulse from the centre, FWHM and skew you give it;
 *Detect* places one at the decay's own prompt rise; *File* uses a measured IRF
 (a photon stream of the instrument response, picked in the **IRF** Input section from the
-Datasets workspace); *None* tail-fits without one, which is honest only if every lifetime
-of interest is much longer than the pulse. The **rise** toggle scans the IRF
+Datasets workspace); *None* fits the tail without one, which is right only if every lifetime
+of interest is much longer than the pulse. **Scan the rise position** scans the IRF
 position during the 1D-MEM and averages around the optimum, which trades a little
 resolution for a much smaller timing systematic.
 
-## The demo, and its known answer
+## The example
 
 The *Simulator* panel generates a two-state exchanging stream: τ₁ and τ₂, the two
 rates, a brightness and an acquisition time. With the defaults —
@@ -92,18 +104,15 @@ press anything:
 
 So a map built at the default 1 ms lag *should* be almost pure diagonal — 1 ms is
 1/25 of the exchange time. Raise the lag toward 25 ms and the cross-peaks appear.
-That is the check worth doing once on data whose answer you know, before doing it
-on data whose answer you do not.
 
-## Before believing the result
+## Problems
 
 - **The residual map must be structureless noise.** Structure in it means the
   model did not describe the data, and every peak position in the map is then
   suspect.
 - **Equal-brightness states are ill-conditioned.** The inversion separates states
   by decay shape; two states of the same brightness and similar lifetime are close
-  to degenerate, and the *global multi-lag MEM* is explicitly marked advanced for
-  that reason.
+  to degenerate, and **Invert several lags together** is therefore an advanced option.
 - **A single lag says nothing about kinetics.** See above.
 - **The species correlation is the cross-check.** Once the lifetimes are
   resolved, the filtered species auto- and cross-correlations must show the
@@ -111,9 +120,9 @@ on data whose answer you do not.
   *anti*-correlated, both with the same relaxation rate k = k₁₂ + k₂₁. If they do
   not, the map's peaks are not two exchanging states.
 
-## Many molecules, error bars, and checking a fit (API and CLI)
+## Many molecules and errors
 
-Two steps of the original workflow are not panels here yet; they run headless.
+These steps are available on the command line and in scripts only.
 
 - **Per-molecule data with bootstrap errors.** With one file per molecule,
   `flc-2d bootstrap mol_*.ptu --dt … --ddt … --tmin … --tmax … -o out.npz` (or
@@ -132,11 +141,11 @@ Two steps of the original workflow are not panels here yet; they run headless.
   `api.search_irf_rise_2d`, `api.average_2d_mem`). A log-binned matrix needs the
   basis summed over each bin, `api.exp_curves`.
 
-## Further reading
+## Learn more
 
-- [Filtered FCS and 2D-FLCS](docs/concepts/filtered_fcs.md) — the derivation, in full.
-- [Filtered FCS, step by step](docs/guides/17_filtered_fcs.md)
-- [FCS correlation](docs/concepts/fcs_correlation.md) — what the lag axis means.
-- [TCSPC and fluorescence lifetimes](docs/concepts/tcspc_lifetime.md) — why the IRF matters.
-- {cite}`ishii2013`
-- {cite}`boehmer2002` — the lifetime filters.
+- Introduction: [Introduction to fluorescence correlation spectroscopy](docs/getting_started/intro_fcs.md)
+- Theory: [Filtered FCS (fFCS/FLCS) and 2D-FLCS](docs/concepts/filtered_fcs.md)
+- Theory: [FCS: the correlation curve and its models](docs/concepts/fcs_correlation.md)
+- Theory: [TCSPC: fluorescence-lifetime fitting](docs/concepts/tcspc_lifetime.md)
+- Guide: [Filtered FCS (fFCS / 2D-FLCS)](docs/guides/17_filtered_fcs.md)
+- Literature: {cite}`ishii2013`; {cite}`boehmer2002`

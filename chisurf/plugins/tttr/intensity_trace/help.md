@@ -1,7 +1,10 @@
 # Intensity trace
 
-A TTTR file binned into counts per time window, one trace per detector (from the detector setup) or per routing
-channel, with each trace's count histogram beside it, and their sum.
+Show the count rate of a photon file over time, find the states between which a molecule switches, and measure how long it stays in each.
+
+## What goes in
+
+A photon file (TTTR) or a stream of a container, usually of immobilized molecules. There is one trace for each detector of the setup or for each routing channel, with a histogram of its counts beside it, and their sum.
 
 ## Steps
 
@@ -10,7 +13,7 @@ channel, with each trace's count histogram beside it, and their sum.
    routing channel on its own. **Detector Selection** ticks the traces to bin.
 2. **Time Window**: the bin width. Short bins resolve fast switching but carry few photons (shot noise); long bins
    average short visits away. **Histogram Settings** (bins, min/max counts) shape the histograms only.
-3. **HMM** tab: **Compute HMM** fits a hidden Markov model with **HMM Components** states to the binned counts (the
+3. **HMM** tab: **Compute HMM** fits a hidden Markov model with the **Number of states** given to the binned counts (the
    states are numbered dimmest first) and writes, beside the file in `<file>_HMM#<n>_<ms>ms/`:
    `bst/` the burst IDs of each state (first/last photon of every visit), `traces/` the traces with the state, the state
    and FRET trajectories, `hist/` the count and FRET histograms. **BIC Elbow** fits 1 to 15 states: the number where the
@@ -21,10 +24,10 @@ channel, with each trace's count histogram beside it, and their sum.
 
 **Save Traces** writes the traces (and the state) as CSV.
 
-## Further reading
+## Problems
 
-- [Intensity traces and file tools](docs/guides/74_intensity_traces_and_file_tools.md)
-- [HMM of binned traces](docs/guides/92_hmm_binned_traces.md)
+- The molecule seems to have one broad state: the bins are too long for its switching, or too short for its number of photons. Try half and twice the bin width.
+- A state that appears once at the end of a trace is bleaching, not a conformation.
 
 ## Stopping a fit
 
@@ -35,5 +38,9 @@ and BIC curve remain available. A cancelled HMM fit does not export partial
 results. If one native numerical sweep is already running, cancellation takes
 effect when that sweep returns. Closing the tool also requests cancellation.
 
-[Intensity-trace theory](docs/concepts/intensity_traces.md) and
-[binned-trace workflow](docs/guides/22_binned_photon_traces.md).
+## Learn more
+
+- Introduction: [Introduction to single-molecule burst analysis](docs/getting_started/intro_bursts.md)
+- Theory: [Intensity traces: counting photons in time bins](docs/concepts/intensity_traces.md)
+- Guide: [Intensity traces and file tools](docs/guides/74_intensity_traces_and_file_tools.md)
+- Guide: [States and rates from a binned trace (Hidden Markov model)](docs/guides/92_hmm_binned_traces.md)

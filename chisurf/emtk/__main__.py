@@ -18,6 +18,7 @@ def main(argv=None) -> int:
     parser.add_argument("--size", help="WIDTHxHEIGHT; otherwise restore the saved size")
     parser.add_argument("--path", help="Initial document for help/code_editor")
     parser.add_argument("--anchor", help="Documentation anchor or source line")
+    parser.add_argument("--link", help="Program link to follow in the opened tool (chisurf:...)")
     args = parser.parse_args(argv)
     if args.list:
         for key, manifest in manifests().items():
@@ -31,7 +32,7 @@ def main(argv=None) -> int:
     except (KeyError, ValueError) as error:
         parser.error(str(error))
     install(args.language)
-    configure_launch(args.plugin, args.language, args.path, args.anchor)
+    configure_launch(args.plugin, args.language, args.path, args.anchor, args.link)
     from emtk.native import main as run_native
 
     native_args = ["--app", "chisurf.emtk.plugins:make_selected_app"]

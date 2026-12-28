@@ -7049,7 +7049,7 @@ Use **From fit ▾** in the toolbar to pull n_points, n_free and χ²r straight 
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3912" />
-            <source>G_c(t_c)</source>
+            <source>G_{c}(t_{c})</source>
             <translation type="unfinished" />
         </message>
         <message>
@@ -16076,7 +16076,7 @@ Saving a LUT file or a settings.tttr.json (tab ②) is optional — only for sha
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11656" />
-            <source>t_c (ms)</source>
+            <source>t_{c} (ms)</source>
             <translation type="unfinished" />
         </message>
         <message>
@@ -79854,6 +79854,14 @@ Found beside {measurement} by its name and put into this row; move it to another
         <message>
             <source>Overall scaling, an additive background and the time of mixing on the time axis of the data. The reaction starts there; a negative value means that mixing came before zero (dead time).</source>
             <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Absorption maximum (nm)</source>
+            <translation>Максимум поглощения (нм)</translation>
+        </message>
+        <message>
+            <source>Emission maximum (nm)</source>
+            <translation>Максимум испускания (нм)</translation>
         </message>
     </context>
     <context>

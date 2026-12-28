@@ -8,9 +8,11 @@ harness (tttrlib `Fit23`, the Maus-2001 ``2I*`` estimator).
 
 Two throughput optimisations over the naive per-pixel Python loop:
 
-* **Vectorised extraction** -- ``CLSMImage.get_fluorescence_decay`` builds the
-  whole per-pixel micro-time histogram stack in one C++ call, replacing the
-  per-pixel Python ``tttr_indices`` + ``np.bincount`` loop.
+* **Extraction by photon** -- every photon gets its pixel and its micro-time
+  bin, and histograms are built only for the pixels that are fitted, a block at
+  a time. The memory follows the photons. The dense stack of all pixels
+  (``CLSMImage.get_fluorescence_decay``) followed pixels x channels: 86 GB per
+  polarisation for 40 frames of 256 x 256 pixels at 32768 channels.
 * **Threaded batch fits** -- the per-pixel ``Fit23`` calls (the dominant cost)
   are run through tttrlib's batch entry point, which fits a whole chunk of
   pixels in one call with the GIL released, distributed across a thread pool
@@ -124,11 +126,9 @@ class PixelMleSettings:
     soft_bifl_scatter : bool, optional
         Reduce ``Istar`` by the background contribution.
     engine : {"auto", "fast", "loop"}, optional
-        Histogram-extraction engine.  ``"fast"`` uses the vectorised
-        ``get_fluorescence_decay`` C++ call; ``"loop"`` uses the exact
-        per-pixel ``np.bincount`` path (reference / used automatically as a
-        fallback when the fast uint8 histograms saturate).  ``"auto"`` picks
-        ``"fast"`` and falls back to ``"loop"`` on saturation.
+        Histogram-extraction engine.  ``"fast"`` (and ``"auto"``) sorts the
+        photons by pixel; ``"loop"`` asks every pixel for its photons, the slow
+        reference. Both count exactly and give the same histograms.
     n_workers : int, optional
         Number of worker processes for the per-pixel fits.  ``None``/``0`` →
         auto (``cpu_count - 1``); ``1`` → serial (no multiprocessing).
@@ -259,71 +259,77 @@ def _initial_and_fixed(s: PixelMleSettings) -> tuple[np.ndarray, np.ndarray]:
     return x0, fixed
 
 
-def _extract_vv_vh_fast(clsm_p, clsm_s, tttr, binning, start, stop):
-    """Per-pixel VV/VH histograms via the vectorised ``get_fluorescence_decay``.
+#: Matrix elements of one block of histograms handed to the fit (64 MB; the fit copies it a few times).
+_BLOCK_ELEMENTS = 8_000_000
 
-    Returns ``(vv_vh, n_frames, n_lines, n_pixel, saturated)`` where ``vv_vh``
-    is an ``(n_pixels, 2*window)`` int64 matrix in (frame, line, pixel) order.
+
+def _photons_by_pixel(clsm, micro, start, stop, n_out):
+    """Pixel and bin of every photon of an image inside the fit window.
+
+    ``clsm.tttr_indices`` lists the photons pixel after pixel, in the order of the
+    intensity image. Frames are stacked by the modulus with *n_out*, the number of
+    pixels of the result.
     """
-    dec_p = np.asarray(
-        clsm_p.get_fluorescence_decay(tttr, micro_time_coarsening=binning, stack_frames=False)
-    )
-    n_frames, n_lines, n_pixel, _ = dec_p.shape
-    hp = dec_p.reshape(-1, dec_p.shape[-1])[:, start:stop].astype(np.int64)
-    if clsm_s is None:
-        hs = np.zeros_like(hp)
-        saturated = bool(np.asarray(dec_p).size and dec_p.max() >= 255)
-    else:
-        dec_s = np.asarray(
-            clsm_s.get_fluorescence_decay(tttr, micro_time_coarsening=binning, stack_frames=False)
+    counts = np.asarray(clsm.get_intensity_u32()).ravel()
+    pixel = np.repeat(np.arange(counts.size, dtype=np.int32) % n_out, counts)
+    bins = micro[np.asarray(clsm.tttr_indices)].astype(np.int32)
+    if pixel.size != bins.size:
+        raise ValueError(
+            f"the image lists {bins.size} photons and counts {pixel.size} in its pixels"
         )
-        # get_fluorescence_decay returns uint8 counts; detect saturation before cast.
-        saturated = bool(dec_p.max() >= 255 or dec_s.max() >= 255)
-        hs = dec_s.reshape(-1, dec_s.shape[-1])[:, start:stop].astype(np.int64)
-    vv_vh = np.ascontiguousarray(np.concatenate([hp, hs], axis=1))
-    return vv_vh, n_frames, n_lines, n_pixel, saturated
+    inside = (bins >= start) & (bins < stop)
+    return pixel[inside], bins[inside] - start
 
 
-def _extract_vv_vh_loop(clsm_p, clsm_s, tttr, binning, start, stop, n_channels):
-    """Exact per-pixel VV/VH histograms via ``np.bincount`` (reference path)."""
-    micro = tttr.micro_times // binning
-    n_frames, n_lines, n_pixel = clsm_p.shape
-    window = stop - start
-    empty = np.zeros(window, dtype=np.int64)
-    rows = []
+def _photons_by_pixel_loop(clsm, micro, start, stop, n_out):
+    """:func:`_photons_by_pixel` by asking every pixel for its photons (reference path)."""
+    n_frames, n_lines, n_pixel = clsm.shape
+    pixels, bins = [], []
     for i in range(n_frames):
         for j in range(n_lines):
             for k in range(n_pixel):
-                idx_p = clsm_p[i][j][k].tttr_indices
-                idx_s = [] if clsm_s is None else clsm_s[i][j][k].tttr_indices
-                if len(idx_p) > 0 and start < n_channels:
-                    hp = np.bincount(micro[idx_p], minlength=n_channels)[start:stop]
-                else:
-                    hp = empty
-                if len(idx_s) > 0 and start < n_channels:
-                    hs = np.bincount(micro[idx_s], minlength=n_channels)[start:stop]
-                else:
-                    hs = empty
-                rows.append(np.concatenate([hp, hs]))
-    vv_vh = np.ascontiguousarray(np.asarray(rows, dtype=np.int64))
-    return vv_vh, n_frames, n_lines, n_pixel
+                found = micro[np.asarray(clsm[i][j][k].tttr_indices, dtype=np.int64)]
+                found = found[(found >= start) & (found < stop)].astype(np.int32)
+                pixels.append(np.full(found.size, ((i * n_lines + j) * n_pixel + k) % n_out))
+                bins.append(found - start)
+    return np.concatenate(pixels).astype(np.int32), np.concatenate(bins)
+
+
+def _histogram_blocks(pixel, bins, rows, width):
+    """Yield the histograms of the pixels *rows* in order, in blocks of bounded size."""
+    order = np.argsort(pixel, kind="stable")
+    pixel, bins = pixel[order], bins[order]
+    block = max(1, _BLOCK_ELEMENTS // width)
+    for first in range(0, len(rows), block):
+        chosen = rows[first : first + block]
+        lo = np.searchsorted(pixel, chosen[0], side="left")
+        hi = np.searchsorted(pixel, chosen[-1], side="right")
+        row = np.searchsorted(chosen, pixel[lo:hi])
+        fitted = chosen[row] == pixel[lo:hi]  # not a pixel in between
+        flat = np.bincount(row[fitted] * width + bins[lo:hi][fitted], minlength=len(chosen) * width)
+        yield flat.reshape(len(chosen), width)
 
 
 # --- per-pixel fitting: threaded batch ---------------------------------------
 
 
-def _fit_rows(vv_vh, rows, settings, dt, n_workers):
-    """Fit the selected pixel rows using the threaded batch MLE path."""
+def _fit_rows(pixel, bins, rows, width, settings, dt, n_workers):
+    """Fit the pixels *rows*, a block of histograms after the other, in threads."""
     x0, fixed = _initial_and_fixed(settings)
     fit_settings = DecayMLESettings(**_decay_mle_settings_kwargs(settings, dt))
-    return fit_matrix_threaded(
-        vv_vh,
-        rows,
-        fit_settings,
-        x0,
-        fixed,
-        n_workers,
-        model=DecayMLEModel(settings.fit_model),
+    return np.concatenate(
+        [
+            fit_matrix_threaded(
+                histograms,
+                np.arange(len(histograms)),
+                fit_settings,
+                x0,
+                fixed,
+                n_workers,
+                model=DecayMLEModel(settings.fit_model),
+            )
+            for histograms in _histogram_blocks(pixel, bins, rows, width)
+        ]
     )
 
 
@@ -382,31 +388,18 @@ def fit_pixel_lifetimes(
 
     clsm_p = tttrlib.CLSMImage(tttr, channels=ch_p, fill=True)
     clsm_s = tttrlib.CLSMImage(tttr, channels=ch_s, fill=True) if ch_s else None
+    n_frames, n_lines, n_pixel = clsm_p.shape
     if settings.stack_frames:
-        clsm_p.stack_frames()
-        if clsm_s is not None:
-            clsm_s.stack_frames()
-
+        n_frames = 1
+    n_out = n_frames * n_lines * n_pixel
     engine = (settings.engine or "auto").lower()
-    if engine in ("auto", "fast"):
-        vv_vh, n_frames, n_lines, n_pixel, saturated = _extract_vv_vh_fast(
-            clsm_p, clsm_s, tttr, binning, start, stop
-        )
-        if saturated and engine == "auto":
-            logger.warning(
-                "img_pixel_mle: micro-time histograms saturated the fast uint8 "
-                "extraction; falling back to the exact bincount engine. Increase "
-                "binning or set engine='loop' to silence."
-            )
-            vv_vh, n_frames, n_lines, n_pixel = _extract_vv_vh_loop(
-                clsm_p, clsm_s, tttr, binning, start, stop, n_channels
-            )
-    else:
-        vv_vh, n_frames, n_lines, n_pixel = _extract_vv_vh_loop(
-            clsm_p, clsm_s, tttr, binning, start, stop, n_channels
-        )
-
-    totals = vv_vh.sum(axis=1)
+    photons_of = _photons_by_pixel_loop if engine == "loop" else _photons_by_pixel
+    micro = tttr.micro_times // binning
+    pixel, bins = photons_of(clsm_p, micro, start, stop, n_out)
+    if clsm_s is not None:
+        pixel_s, bins_s = photons_of(clsm_s, micro, start, stop, n_out)
+        pixel, bins = np.concatenate([pixel, pixel_s]), np.concatenate([bins, bins_s + window])
+    totals = np.bincount(pixel, minlength=n_out)
     fit_rows = np.where(totals >= settings.min_photons)[0]
 
     roi = settings.analysis_roi()
@@ -426,7 +419,7 @@ def fit_pixel_lifetimes(
     if len(fit_rows) < _MIN_ROWS_FOR_THREADS:
         n_workers = 1  # threading overhead not worth it for a handful of pixels
     if len(fit_rows):
-        params = _fit_rows(vv_vh, fit_rows, settings, dt, n_workers)
+        params = _fit_rows(pixel, bins, fit_rows, 2 * window, settings, dt, n_workers)
     else:
         params = np.empty((0, len(names) + 1), dtype=np.float64)
 

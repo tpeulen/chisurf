@@ -32,6 +32,8 @@ payloads.
 
 from __future__ import annotations
 
+import logging
+
 import numpy as np
 import tttrlib
 
@@ -39,11 +41,15 @@ from chisurf.core.fitting.parameter import FittingParameter, FittingParameterGro
 from chisurf.core.fitting.priors import NormalPrior, TruncatedNormalPrior
 from chisurf.core.support.labels import to_rich
 
+logger = logging.getLogger(__name__)
+
 __all__ = [
     "CalibrationParameters",
+    "included_quantum_yields",
     "lightpath_correction_factors",
     "crosstalk_matrices_from_lightpath",
     "general_correction_from_lightpath",
+    "lightpath_roles",
     "set_priors_from_lightpath",
     "refine_calibration",
     "CalibrationFit",
@@ -232,13 +238,146 @@ class CalibrationParameters(FittingParameterGroup):
 
 
 def _cell(payload, row, column, default=0.0) -> float:
-    """Return a single labelled cell of a light-path matrix payload."""
+    """Return a single labelled cell of a light-path matrix payload (*default*: no payload).
+
+    A label the payload does not have is refused: as a dark element it would make a mistyped
+    detector the leakage of all donor photons (``alpha`` = 1) and ``gamma`` undefined.
+    """
     from chisurf.core.fluorescence.crosstalk import matrix_from_payload
 
     if not payload:
         return float(default)
+    for label, labels in ((row, payload["rows"]), (column, payload["columns"])):
+        if label not in labels:
+            raise KeyError(f"the light path has no {label!r}; it has {', '.join(map(str, labels))}")
     matrix, _, _ = matrix_from_payload(payload, rows=[row], columns=[column])
     return float(matrix[0, 0])
+
+
+#: How the light-path simulator labels its emission matrix: detected light per excitation, which has the
+#: quantum yields of the dyes and the efficiency curves of the detectors in it.
+YIELDS_INCLUDED = "relative_detection_per_excitation"
+
+
+def included_quantum_yields(matrices: dict) -> dict | None:
+    """The quantum yields that are already in the emission matrix of a light path.
+
+    Returns
+    -------
+    dict or None
+        ``{dye: QY}`` as the simulator recorded them. Empty for a matrix of spectral
+        probabilities, which has no yields in it. None for a light path saved before the
+        simulator recorded them: the yields are in the matrix and their values are not known.
+    """
+    emission = (matrices or {}).get("emission") or {}
+    yields = emission.get("quantum_yields")
+    if yields is not None:
+        return {str(dye): float(value) for dye, value in yields.items()}
+    return None if emission.get("value") == YIELDS_INCLUDED else {}
+
+
+def _yield_factor(matrices: dict, dye: str, quantum_yield: float | None) -> float:
+    """What the emission of *dye* is multiplied by so that *quantum_yield* is in it once."""
+    if quantum_yield is None:
+        return 1.0
+    included = included_quantum_yields(matrices)
+    if included is None:
+        logger.warning(
+            "The light path already has the quantum yield of %s in it and does not say which; "
+            "the given value %.3g is not used. Simulate the light path again to replace it.",
+            dye,
+            quantum_yield,
+        )
+        return 1.0
+    inside = included.get(dye, 1.0)
+    return float(quantum_yield) / inside if inside > 0.0 else 1.0
+
+
+def lightpath_roles(
+    matrices: dict,
+    *,
+    donor: str | None = None,
+    acceptor: str | None = None,
+    green_detector: str | None = None,
+    red_detector: str | None = None,
+    green_laser: str | None = None,
+    red_laser: str | None = None,
+) -> dict:
+    """Which dye, detector and laser of a light path is the donor's, which the acceptor's.
+
+    The labels of a light path are in alphabetical order (``ATTO 647N`` before ``Cy3``), so
+    their order says nothing. The matrices do: a dye absorbs far to the blue of its maximum and
+    emits far to the red of it. The donor therefore leaks into the acceptor's detector, the
+    acceptor hardly into the donor's; the donor's laser excites the acceptor, the acceptor's
+    laser hardly the donor.
+
+    Parameters
+    ----------
+    matrices : dict
+        ``{"excitation": laser x dye, "emission": dye x detector}`` payloads.
+    donor, acceptor, green_detector, red_detector, green_laser, red_laser : str, optional
+        Labels that are known; they are kept.
+
+    Returns
+    -------
+    dict
+        The six labels; one the light path does not have is None.
+    """
+    import itertools
+
+    exc = (matrices.get("excitation") if isinstance(matrices, dict) else None) or {}
+    emi = (matrices.get("emission") if isinstance(matrices, dict) else None) or {}
+    lasers = list(exc.get("rows") or [])
+    dyes = list(emi.get("rows") or exc.get("columns") or [])
+    detectors = list(emi.get("columns") or [])
+
+    def absorbed(laser, dye) -> float:
+        return _cell(exc, laser, dye) if laser in lasers and dye in exc["columns"] else 0.0
+
+    def detected(dye, detector) -> float:
+        return _cell(emi, dye, detector) if dye in dyes and detector in detectors else 0.0
+
+    def best_laser(dye, lasers):
+        return max(lasers, key=lambda laser: absorbed(laser, dye), default=None)
+
+    def pairs(first, second, labels):
+        free = [label for label in labels if label not in (first, second)] or [None]
+        firsts = free if first is None else [first]
+        seconds = free if second is None else [second]
+        found = [(x, y) for x, y in itertools.product(firsts, seconds) if x != y]
+        return found or [(firsts[0], None)]
+
+    def score(labels) -> tuple:
+        d, a, green, red = labels
+        # Both dyes are seen by their own detector; then the donor has the larger tail in the
+        # other detector (relative to its own signal, times the product of the two signals);
+        # then the donor's laser excites the acceptor.
+        laser_d, laser_a = best_laser(d, lasers), best_laser(a, lasers)
+        return (
+            detected(d, green) * detected(a, red),
+            detected(d, red) * detected(a, red) - detected(a, green) * detected(d, green),
+            absorbed(laser_d, a) * absorbed(laser_d, d)
+            - absorbed(laser_a, d) * absorbed(laser_a, a),
+        )
+
+    candidates = [
+        (*dye_pair, *detector_pair)
+        for dye_pair in pairs(donor, acceptor, dyes)
+        for detector_pair in pairs(green_detector, red_detector, detectors)
+    ]
+    donor, acceptor, green_detector, red_detector = max(candidates, key=score)
+    if green_laser is None:
+        green_laser = best_laser(donor, [row for row in lasers if row != red_laser])
+    if red_laser is None:
+        red_laser = best_laser(acceptor, [row for row in lasers if row != green_laser])
+    return {
+        "donor": donor,
+        "acceptor": acceptor,
+        "green_detector": green_detector,
+        "red_detector": red_detector,
+        "green_laser": green_laser,
+        "red_laser": red_laser,
+    }
 
 
 def lightpath_correction_factors(
@@ -252,8 +391,8 @@ def lightpath_correction_factors(
     red_laser: str | None = None,
     gG: float = 1.0,
     gR: float = 1.0,
-    qy_d: float = 1.0,
-    qy_a: float = 1.0,
+    qy_d: float | None = None,
+    qy_a: float | None = None,
 ) -> dict:
     """Compute gamma/alpha/delta from a light-path crosstalk payload.
 
@@ -272,14 +411,16 @@ def lightpath_correction_factors(
     green_detector, red_detector : str
         Detector labels for the donor (``G|G``) and acceptor (``R|G``) channels.
     green_laser : str, optional
-        Donor-excitation laser label. Defaults to the first excitation row.
+        Donor-excitation laser label. Defaults to the laser that excites the donor most.
     red_laser : str, optional
-        Acceptor-excitation (ALEX/PIE) laser label. Defaults to the first
-        excitation row that is not ``green_laser``.
+        Acceptor-excitation (ALEX/PIE) laser label. Defaults to the other laser that
+        excites the acceptor most.
     gG, gR : float, optional
         Green / red detection efficiencies.
     qy_d, qy_a : float, optional
-        Donor / acceptor quantum yields.
+        Donor / acceptor quantum yields. A simulated light path has those of its sample in
+        the emission matrix (:func:`included_quantum_yields`); a value given here replaces
+        them. Without one the matrix is taken as it is.
 
     Returns
     -------
@@ -299,10 +440,16 @@ def lightpath_correction_factors(
     """
     exc = matrices.get("excitation", {}) if isinstance(matrices, dict) else {}
     emi = matrices.get("emission", {}) if isinstance(matrices, dict) else {}
-    lasers = list(exc.get("rows", []) or [])
-    laser = green_laser if green_laser is not None else (lasers[0] if lasers else None)
-    if red_laser is None:
-        red_laser = next((row for row in lasers if row != laser), None)
+    roles = lightpath_roles(
+        matrices,
+        donor=donor,
+        acceptor=acceptor,
+        green_detector=green_detector,
+        red_detector=red_detector,
+        green_laser=green_laser,
+        red_laser=red_laser,
+    )
+    laser, red_laser = roles["green_laser"], roles["red_laser"]
 
     c_gd = _cell(emi, donor, green_detector, 1.0)
     c_rd = _cell(emi, donor, red_detector, 0.0)
@@ -311,7 +458,15 @@ def lightpath_correction_factors(
     ex_ar = _cell(exc, red_laser, acceptor, 0.0) if red_laser is not None else 0.0
     # the algebra is tttrlib's (lightpath_correction_factors); this reads the cells
     return tttrlib.lightpath_correction_factors(
-        c_gd, c_rd, c_ra, ex_ag, ex_ar, gG=gG, gR=gR, qy_d=qy_d, qy_a=qy_a
+        c_gd,
+        c_rd,
+        c_ra,
+        ex_ag,
+        ex_ar,
+        gG=gG,
+        gR=gR,
+        qy_d=_yield_factor(matrices, donor, qy_d),
+        qy_a=_yield_factor(matrices, acceptor, qy_a),
     )
 
 
@@ -346,7 +501,8 @@ def crosstalk_matrices_from_lightpath(
     detectors : list of str
         Detection-channel labels in order.
     quantum_yields : dict, optional
-        ``{chromophore: QY}``; missing entries default to ``1.0``.
+        ``{chromophore: QY}``; a value replaces the yield the emission matrix already has
+        (:func:`included_quantum_yields`), missing entries leave the matrix as it is.
     detection_efficiencies : dict, optional
         ``{detector: g}``; missing entries default to ``1.0``.
 
@@ -370,7 +526,7 @@ def crosstalk_matrices_from_lightpath(
 
     qy = quantum_yields or {}
     det = detection_efficiencies or {}
-    qy_vec = np.array([float(qy.get(c, 1.0)) for c in chromophores])
+    qy_vec = np.array([_yield_factor(matrices, c, qy.get(c)) for c in chromophores])
     det_vec = np.array([float(det.get(d, 1.0)) for d in detectors])
     # detected brightness = spectral overlap * QY (per chromophore) * g (per detector)
     emission = emission * qy_vec[:, None] * det_vec[None, :]
@@ -446,8 +602,8 @@ def set_priors_from_lightpath(
     red_laser: str | None = None,
     gG: float = 1.0,
     gR: float = 1.0,
-    qy_d: float = 1.0,
-    qy_a: float = 1.0,
+    qy_d: float | None = None,
+    qy_a: float | None = None,
     gamma_sigma: float = 0.1,
     alpha_sigma: float = 0.02,
     delta_sigma: float = 0.02,
@@ -939,16 +1095,24 @@ def calibrate_from_samples(
     -------
     dict
         The calibration values plus refinement diagnostics.
+
+    Raises
+    ------
+    ValueError
+        If a reference sample holds no photons to take its factor from.
     """
     if donor_only is not None:
-        calib.alpha = tttrlib.leakage_from_donor_only(
+        alpha = tttrlib.leakage_from_donor_only(
             *donor_only[:2], bg_dd=calib.bg_dd, bg_da=calib.bg_da
         )
+        if not np.isfinite(alpha):
+            raise ValueError("the donor-only sample gives no alpha: it has no donor photons")
+        calib.alpha = alpha
     if acceptor_only is not None:
         i_da_ao = acceptor_only[0]
         i_aa_ao = acceptor_only[1]
         i_dd_ao = acceptor_only[2] if len(acceptor_only) > 2 else None
-        calib.delta = tttrlib.direct_excitation_from_acceptor_only(
+        delta = tttrlib.direct_excitation_from_acceptor_only(
             i_da_ao,
             i_aa_ao,
             i_dd_ao,
@@ -957,6 +1121,9 @@ def calibrate_from_samples(
             bg_da=calib.bg_da,
             bg_aa=calib.bg_aa,
         )
+        if not np.isfinite(delta):
+            raise ValueError("the acceptor-only sample gives no delta: it has no acceptor photons")
+        calib.delta = delta
 
     i_dd, i_da, i_aa, labels = fret
     if refine:

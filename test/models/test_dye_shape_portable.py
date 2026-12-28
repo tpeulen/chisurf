@@ -129,6 +129,9 @@ def test_physically_absent_package_and_assets(tmp_path):
     """Run an isolated installed-style ChiSurf tree with no MMFDB on any path."""
     import site
 
+    import IMP
+    import tttrlib
+
     repo = Path(__file__).resolve().parents[2]
     isolated = tmp_path / "installation"
 
@@ -145,13 +148,15 @@ def test_physically_absent_package_and_assets(tmp_path):
         ]
 
     shutil.copytree(repo / "chisurf", isolated / "chisurf", ignore=ignore)
+    # the compiled libraries this run uses, wherever they are installed
+    libraries = [Path(p).resolve().parent for m in (tttrlib, IMP) for p in m.__path__]
     paths = [
         str(isolated),
+        *dict.fromkeys(str(p) for p in libraries),
         *site.getsitepackages(),
         str(repo / "modules/chinet"),
         str(repo / "modules/imp-tricks/src"),
         str(repo / "modules/chimol"),
-        "/Users/tpeulen/dev/imp/cmake-build-arm64/lib",
     ]
     prefix = f"""
 import sys, importlib.util

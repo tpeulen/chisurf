@@ -24,7 +24,7 @@ page whenever a setup is available (the last used saved one, or a remembered one
 
 The buttons under the folder row act on the table's selection (one row, or every row after
 *Select all*): *Export* copies the files, *CSV* writes their traces, *DOCX* writes a report,
-*Delete* moves them to ``.trash`` after a confirmation drawn here.  *HMM*, *TW* and *NDX* open
+*Delete* moves them to ``.trash`` after a confirmation drawn here.  *Intensity trace*, *Time windows* and *Open in ndX* open
 the selected trace in another ChiSurf tool: that needs the main window, so the model records a
 request (:attr:`~.model.TraceBrowserModel.requests`) and the app hands it to the ``on_request(name,
 payload)`` callback of its host (:func:`make_app` takes :func:`.handoffs.handle`, which hands the
@@ -62,7 +62,7 @@ from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
 from chisurf.emtk.idle import RestsWhenIdle
 from chisurf.emtk.jobs import SnapshotJob
 from chisurf.plugins.core.formats import setup_store as store
-from chisurf.plugins.emtk_layout import action_button, action_caption, action_tooltip, window_size
+from chisurf.plugins.emtk_layout import action_button, tool_header, window_size
 
 from .handoffs import default_request_handler
 from .model import TraceBrowserModel
@@ -271,7 +271,7 @@ class TraceBrowserApp(RestsWhenIdle, ImApp):
     on_request : callable, optional
         ``on_request(name, payload)`` of the host (the ChiSurf main window) that opens the other
         tool of a hand-off (``open_intensity_trace``, ``open_time_window``, ``open_ndxplorer``).
-        Called from the draw thread. Without it the HMM, TW and NDX buttons are greyed.
+        Called from the draw thread. Without it the three hand-off buttons are greyed.
     """
 
     def __init__(
@@ -550,14 +550,15 @@ class TraceBrowserApp(RestsWhenIdle, ImApp):
         self.tour.draw(float(width), float(height))
 
     def _draw_help_buttons(self) -> None:
-        """Help and Guide, at the top of both pages."""
-        if action_button("help"):
-            self.help_window.show()
-        self.item_rects["help"] = im.get_item_rect()
-        im.same_line()
-        if action_button("guide"):
-            self.tour.start()
-        self.item_rects["guide"] = im.get_item_rect()
+        """Help, Guide and the example, at the top of both pages."""
+        tool_header(
+            self,
+            example=self.load_example,
+            example_tip=tr(
+                "Simulate two small photon files, add them to the workspace and list them, to try the "
+                "browser without data of your own."
+            ),
+        )
 
     def _tour_outcomes(self) -> None:
         """Tell the tour what happened: the browser page is shown, files are listed, several are
@@ -567,8 +568,6 @@ class TraceBrowserApp(RestsWhenIdle, ImApp):
         a dialog), and by a state that already holds (a folder that is open already).
         """
         model = self.model
-        if "load_example" in self.form.rects:
-            self.item_rects["load_example"] = self.form.rects["load_example"]
         if "workspace_input_rows" in self.form.rects:
             self.item_rects["folder_opened"] = self.form.rects["workspace_input_rows"]
         if "select_all_files" in self.form.rects:
@@ -604,31 +603,18 @@ class TraceBrowserApp(RestsWhenIdle, ImApp):
                 self.model.error_text = f"The host could not open {request['name']}: {exc}"
 
     def draw_setup(self, box: Any) -> None:
-        """Page 0: *Continue*, then the shared setup editor."""
-        if im.button(tr("Continue")):
+        """Page 0: the header, *Continue*, then the shared setup editor."""
+        self._draw_help_buttons()
+        if im.button(tr("Continue"), role="primary"):
             self.continue_to_browser()
         im.set_item_tooltip(tr("Accept detector setup and open trace browser"))
         self.item_rects["continue"] = self.item_rects["setup_accepted"] = im.get_item_rect()
-        im.same_line()
-        if im.button(f"{action_caption('example')}###load_example"):
-            self.load_example()
-        im.set_item_tooltip(
-            action_tooltip(
-                "example",
-                tr(
-                    "Accept the detector setup and open two small simulated photon files, so the browser can be tried without data of your own."
-                ),
-            )
-        )
-        self.item_rects["load_example"] = im.get_item_rect()
-        im.same_line()
-        self._draw_help_buttons()
         im.separator()
         assert self.editor is not None
         self.editor.draw()
 
     def draw_browser(self, box: Any) -> None:
-        """Page 1: Help and Guide, then the form of the spec (controls and the file table)."""
+        """Page 1: the header, then the form of the spec (controls and the file table)."""
         self._draw_help_buttons()
         draw_form(self.spec, self.model, self.form)
         self._sync_table_selection()
@@ -733,12 +719,14 @@ class TraceBrowserApp(RestsWhenIdle, ImApp):
                 implot.setup_axis_limits(implot.AXIS_X1, 0.0, max(view.t_end, 1e-9), cond)
                 if fixed:
                     implot.setup_axis_limits(implot.AXIS_Y1, low, high, cond)
-                implot.setup_legend(implot.LOCATION_NORTH_EAST)
+                implot.setup_legend()
                 for entry in view.series:
                     implot.set_next_line_style(entry["colour"], 1.0)
                     implot.plot_line(entry["label"], entry["x"], entry["y"])
+                # inside the plot: after end_plot() the last item is the legend
+                place = (*implot.get_plot_pos(), *implot.get_plot_size())
+                self.item_rects["trace_plot"] = place
                 implot.end_plot()
-            self.item_rects["trace_plot"] = im.get_item_rect()
             if implot.begin_plot(
                 "Counts histogram##tb_hist",
                 (-1.0, -1.0),
@@ -935,7 +923,7 @@ def make_app(on_request: Callable[[str, dict], Any] | None = None) -> TraceBrows
     on_request : callable, optional
         The host's ``on_request(name, payload)``; it always wins.  Without it the plugin
         hand-off (:func:`.handoffs.default_request_handler`) is used when a ChiSurf window that
-        hosts the tools is open; with neither, the HMM, TW and NDX buttons are greyed.
+        hosts the tools is open; with neither, the three hand-off buttons are greyed.
     """
     if on_request is None:
         on_request = default_request_handler()

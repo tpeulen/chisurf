@@ -56,11 +56,18 @@ def parse_diffusion_coefficient(res_path: Path) -> float | None:
     return None
 
 
-def construct_input_file(struct_files: list[Path], input_path: Path) -> list[str]:
+def construct_input_file(
+    struct_files: list[Path], input_path: Path, settings: HydroProSettings | None = None
+) -> list[str]:
     """Write a HYDRO++ main input file (one block per structure).
+
+    Temperature, viscosity, mass, partial specific volume, density, NTRIALS and IDIF come from
+    *settings* (the defaults without them). The scattering curve and the distance distribution are
+    left out: HYDRO++ has no automatic range for them.
 
     Returns the list of output basenames (without extension) used per case.
     """
+    settings = settings or HydroProSettings()
     output_basenames: list[str] = []
     lines: list[str] = []
     for idx, struct_file in enumerate(struct_files, start=1):
@@ -73,17 +80,17 @@ def construct_input_file(struct_files: list[Path], input_path: Path) -> list[str
                 basename.ljust(30),
                 str(struct_file).ljust(30),
                 "12",  # ICASE (12 = recommended option for HYDRO++)
-                "20.0",  # Temperature (°C)
-                "0.010",  # Solvent viscosity (poise)
-                "100000.0",  # Molecular weight (Da)
-                "0.74",  # Partial specific volume (cm^3/g)
-                "1.0",  # Solution density (g/cm^3)
+                str(settings.t),  # Temperature (°C)
+                str(settings.eta),  # Solvent viscosity (poise)
+                str(settings.rm),  # Molecular weight (Da)
+                str(settings.vbar),  # Partial specific volume (cm^3/g)
+                str(settings.rho),  # Solution density (g/cm^3)
                 "0",  # NQ
                 "0.0",  # HMAX
                 "0",  # distance-distribution intervals
                 "0.0",  # RMAX
-                "0",  # NTRIALS
-                "1",  # IDIF
+                str(int(settings.ntrials)),  # NTRIALS
+                str(int(settings.idif)),  # IDIF
             ]
         )
     lines.append("*")
@@ -184,10 +191,13 @@ def run_hydro(
             expected_res = job_dir / f"{generic}-res.txt"
         else:
             input_file = job_dir / "hydro_input.dat"
-            basenames = construct_input_file([struct_file], input_file)
+            basenames = construct_input_file([struct_file], input_file, settings)
             basename = basenames[0] if basenames else "case001"
             input_to_feed = input_file.name
             expected_res = job_dir / f"{basename}-res.txt"
+
+        # The folder is used again by every run: a report left in it is not a result of this one.
+        expected_res.unlink(missing_ok=True)
 
         log(f"\n=== Job {idx}/{total}: {struct_file} ===")
         log(f"Working directory: {job_dir}")
@@ -211,6 +221,12 @@ def run_hydro(
         except FileNotFoundError:
             log("ERROR: Executable not found.")
             raise
+        except OSError as ex:
+            if str(exe_path) in str(ex):
+                raise
+            # Windows: "This version of %1 is not compatible ...", without a name
+            reason = (ex.strerror or str(ex)).replace("%1", exe_path.name)
+            raise OSError(f"{exe_path}: {reason}") from ex
         except subprocess.TimeoutExpired:
             process.kill()
             log(f"ERROR: Timeout running {struct_file.name}.")

@@ -78,6 +78,23 @@ def test_a_model_is_offered_only_for_the_data_it_can_fit():
     assert len(experiment.get_model_names()) == 2
 
 
+def test_the_model_list_looks_through_the_group_a_reader_returns():
+    """The dataset list holds the group, not the curve: its model list was the wrong one."""
+    from chisurf.core.data import ExperimentDataCurveGroup
+    from chisurf.core.experiments.core import Experiment
+    from chisurf.core.experiments.pda3c import Pda3cSimulatorReader
+    from chisurf.core.models.pda2c.simple import Pda2cSimpleModel
+    from chisurf.core.models.pda3c.pda3c import Pda3cModel
+
+    experiment = Experiment(name="PDA")
+    experiment.add_model_classes([Pda2cSimpleModel, Pda3cModel])
+
+    three = Pda3cSimulatorReader(n_bursts=200, seed=5).read()
+    assert experiment.get_model_names(three) == [Pda3cModel.name]
+    two = ExperimentDataCurveGroup([_two_colour_curve()])
+    assert experiment.get_model_names(two) == [Pda2cSimpleModel.name]
+
+
 def test_a_model_that_declares_nothing_stays_offered():
     """The filter may only remove models that would fail, never surprise ones."""
     from chisurf.core.experiments.core import Experiment

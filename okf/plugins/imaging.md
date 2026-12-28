@@ -9,6 +9,8 @@ timestamp: '2026-10-20T00:00:00Z'
 
 ## Where to pick this up
 
+* Open: pixel MLE takes the laser period from the first file only (`img_pixel_mle/backend/services.py`).
+
 0. Measure: **Image Tools is the pipeline only (done 2026-10-20)** (owner: "image tools (partly, keep
    pipeline)"). Rule, read from the code: a tool stays in the window iff it consumes the shared
    context — `apply_setup_settings` / `apply_pipeline_context` / `apply_calibration` that
@@ -38,6 +40,23 @@ timestamp: '2026-10-20T00:00:00Z'
 3. Open: guides not walked in the 2026-10-11 QA pass: 24, 43, 45, 48, 50, 61, 72, 77, 80, 81, 86, 99 (each tool was
    only opened and screenshotted, en/de/fr, 800×600 and 1920×1080). Method and every defect: known issue "QA walk of
    the imaging, microscopy and structure guides" (found 2026-10-11).
+
+4. Open: **the default range of an image correlation is the whole map**, and that costs precision: simulated scans with
+   D = 2 µm²/s give 1.96 ± 0.46, lags within twice the focus radius 1.98 ± 0.14, within ±4 pixels 1.98 ± 0.10. (With the
+   circular correlation of before 2026-12-28 the whole map was also biased, 1.65.) The range fields of the window (*First column* to *Last row*) work
+   since 2026-12-28 (before, an image correlation had none, and on PDA and MFD data one edited column left a single row
+   in the fit). Next: a proposal for the start range, which changes results and is the owner's decision.
+   Measure: `test/pipelines/test_image_correlation.py`, `test/server/test_grid_range.py`.
+5. Open: the pixel fits, the phasor and the filter calculator do not apply the lookup table (micro-time linearisation)
+   of the active detector setup; the TCSPC reader and the correlator do.
+
+6. Open: the error bars of an image correlation take consecutive parts of the series as independent. Molecules that stay
+   longer than a part (longest frame lag + 1 frames) join them: N of a slow sample is stated 0.014 for a scatter of 0.022
+   (0.05 µm²/s) and 0.009 to 0.011 for 0.019 (0.5 µm²/s). D is stated right. With independent points it was 0.001.
+   Next: the covariance between neighbouring parts (Newey-West) in `chisurf/core/fitting/repeats.py`; merged FCS curves
+   have no order in time, so it needs a flag. Measure: simulated D = 0.05 µm²/s, 100 frames, `max_frame_lag=8`.
+
+## Overview
 
 The imaging group reconstructs and analyses confocal (CLSM) TTTR images pixel-by-pixel:
 intensity, mean arrival time, phasor-FLIM, lifetime (MLE) and number-and-brightness
@@ -75,6 +94,24 @@ GIL; the longest standstill of the window was 0.14 s for a scan of 93 x 512 x 51
 imaging is a fitting experiment rather than a plugin: one spatiotemporal correlation
 carpet covers RICS, STICS, TICS and iMSD, described in
 [image-correlation theory](/references/image-correlation-theory.md).
+
+## Rules behind the numbers
+
+Corrected in the review of old findings, 2026-12-28; the tests hold them against simulated truth.
+
+* Pixel and Region MLE fit one detector of the setup (`mle_common/base.py SetupDetectorMixin`); the
+  photons of all detectors together are a mixture of the dyes. A setup and the IRF step give
+  micro-time ranges in the channels of the file, the fit window counts binned channels: the range is
+  kept and converted again when the binning changes.
+* FRC: each half is windowed (Tukey) and freed of its mean plane. The edge of a scan and a ramp in
+  brightness are the same in both halves and passed for resolution: a true 10 px read 3.6 px, with a
+  ramp 2.2 px; now 7.9 and 8.0 px.
+* Tracking: a gap of 1 bridges one missing frame. Before, 0 and 1 gave the same tracks.
+* CLSM: the mean arrival time of all frames is the mean over photons, not the sum over frames.
+* Image correlation plot: the symmetric range box follows the edge that was dragged.
+
+## Pointers
+
 Design context: [PRD-51](/prds/prd-51.md), [PRD-52](/prds/prd-52.md) and
 [PRD-67](/prds/prd-67.md) (colocalization + the shared image-source seam that lets
 imaging tools read camera image stacks, not only photon streams).

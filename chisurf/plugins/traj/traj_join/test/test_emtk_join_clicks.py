@@ -19,6 +19,7 @@ from chisurf.plugins.traj.traj_save_topology.test.real_input import (
     check_row_is_read_only,
     dead_tour_buttons,
     read_xyz,
+    waits_for,
     wheel_steps_a_number_field,
 )
 from chisurf.plugins.traj.traj_save_topology.test.workspace_pick import check_browse_row, drop
@@ -229,8 +230,7 @@ def test_one_trajectory_is_not_enough_and_the_dialog_does_not_open(small_traject
     ui = Ui(make_app())
     try:
         drop(ui, small_trajectory / "small.dcd")
-        ui.click("save")
-        assert not ui.dialog_open and ui.shown("Open two trajectories first.")
+        waits_for(ui, "save", "Open two trajectories first.")
     finally:
         ui.app.close()
 

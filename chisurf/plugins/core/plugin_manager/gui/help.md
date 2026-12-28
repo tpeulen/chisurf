@@ -1,6 +1,14 @@
 # Plugins
 
-What is installed, how it is wired together, and what you can safely switch off.
+See which tools are installed, switch off those you do not need, and install new ones.
+
+## Steps
+
+1. Find the tool in the [table](chisurf:tool/plugin_manager#plugin_rows) and select it.
+2. Tick or untick [Disabled](chisurf:tool/plugin_manager#selected_disabled), or [Show in main toolbar](chisurf:tool/plugin_manager#selected_in_toolbar).
+3. Press [Save](chisurf:tool/plugin_manager#save). Menus change at the next start of ChiSurf.
+
+[Install…](chisurf:tool/plugin_manager#ask_install) adds a tool from a `.zip` file or a folder.
 
 ## The table
 
@@ -10,7 +18,7 @@ starts with six columns visible; the header's right-click menu adds the rest —
 **Id**, **Source**, **Optional**, **Toolbar** and **Window state**. **Copy** puts the shown rows
 on the clipboard and **Export CSV** writes them to a file.
 
-| Column | Means |
+| Column | Meaning |
 |---|---|
 | **Plugin** | The name as it appears in the menus. |
 | **Status** | `enabled`, `disabled`, `library`, `cli only`, or a maturity flag (`experimental`, `deprecated`). |
@@ -34,10 +42,6 @@ arises:
   present, and it fixes load order: ChiSurf starts the dependency first.
 - **`optional_requires`** — reached only later, from a button press or a
   guarded import. Real coupling, but it constrains nothing.
-
-The split is what keeps the dependency graph solvable. Several plugins reference
-each other in opposite directions; because only one direction of each pair is a
-hard import, a load order always exists.
 
 The **Dependencies** table shows every edge touching the selected plugin in both
 directions, with the version bound (`any` unless the plugin asked for more) and
@@ -80,13 +84,20 @@ Whether a plugin's window reopens at the size and position you left it.
 declare its own default, which `Plugin default` respects. **GUI runtime** chooses
 whether plugins open in their emtk or their Qt interface, or whichever they prefer.
 
+## Problems
+
+- A plugin runs code on your computer with your rights. Install only plugins from people you trust.
+- A tool does not start: [Plugin-Check](chisurf:tool/plugin_check) says why.
+
 ## Saving
 
 Edits live in a working copy until **Save**. **Revert** discards them, and
 the status line says *unsaved changes* until you save. Menu and toolbar changes
 appear the next time ChiSurf starts.
 
-## Further reading
+## Learn more
 
-- [Plugin architecture](docs/development/plugin_architecture.md) — the manifest
-  format, including how to declare `requires` and `optional_requires`.
+- Theory: [The application shell: settings, interface, account and help](docs/concepts/application_shell.md)
+- Guide: [Checking that every plugin starts (Plugin Check)](docs/guides/96_plugin_check.md)
+- Guide: [The Settings window: one list, every settings panel](docs/guides/97_settings_hub.md)
+- Manual: [ChiSurf Plugin Architecture & Migration Plan](docs/development/plugin_architecture.md)

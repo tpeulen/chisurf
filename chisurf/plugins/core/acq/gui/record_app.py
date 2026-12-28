@@ -39,6 +39,7 @@ from emtk.i18n import tr
 from emtk.view_form import FormState, draw_sections
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
+from chisurf.emtk.plot_ink import ink, readable
 from chisurf.plugins.core.acq.gui.power_controls import AveragePowerMixin
 from chisurf.plugins.core.acq.gui.record_alignment import AlignmentMixin
 from chisurf.plugins.core.acq.gui.record_calibration import CalibrationMixin
@@ -2591,7 +2592,7 @@ def _plot_correlations(
                 implot.plot_line(f"{key}##corr", tau[keep], g[keep])
         if fit_tau is not None and fit_g is not None and len(fit_tau) > 0:
             # solid: a dashed line is drawn dash by dash (~5 ms a frame on the instrument PC)
-            implot.set_next_line_style((1.0, 1.0, 1.0, 0.85), 1.0)
+            implot.set_next_line_style(ink(217), 1.0)
             implot.plot_line(tr("fit (diffusion + bunching)"), fit_tau, fit_g)
         implot.end_plot()
 
@@ -3208,9 +3209,9 @@ def _plot_mirrored_trace(trace: dict, size, fill: bool = False) -> None:
             overlap = _trace_overlap(donor, acceptor)
             if (overlap > 0).any():
                 ts, ys = _to_pixels(t, overlap, size[0] / 2, "max")
-                implot.set_next_line_style((1.0, 1.0, 1.0, 1.0))
+                implot.set_next_line_style(ink())
                 if fill:
-                    implot.set_next_fill_style((1.0, 1.0, 1.0, 1.0), 1.0)
+                    implot.set_next_fill_style(ink(), 1.0)
                     implot.plot_shaded(tr("Coincident (not proof of FRET)"), ts, ys, yref=0.0)
                 else:  # lines alone: the coincidence as a white outline
                     implot.plot_stairs(tr("Coincident (not proof of FRET)"), ts, ys)
@@ -3324,10 +3325,10 @@ def _plot_point_trace(p: dict, size) -> None:
             total += y
             implot.set_next_line_style(_COLOURS[k % len(_COLOURS)])
             implot.plot_stairs(tr("detector {c}").format(c=ch), t, y / width / 1e3)
-        implot.set_next_line_style((0.85, 0.85, 0.85, 1.0))
+        implot.set_next_line_style(ink(217))
         implot.plot_stairs(tr("total"), t, total / width / 1e3)
         if p.get("threshold_kcps") is not None:
-            implot.set_next_line_style((1.0, 0.75, 0.2, 1.0), 1.5)
+            implot.set_next_line_style(readable((1.0, 0.75, 0.2, 1.0)), 1.5)
             implot.plot_inf_lines(
                 tr("bleach threshold"),
                 np.asarray([p["threshold_kcps"]]),
@@ -3383,7 +3384,7 @@ def _plot_molecule_trace(m, size) -> None:
         implot.set_next_line_style((0.6, 0.6, 0.6, 1.0))
         implot.plot_stairs(tr("total"), t, counts.sum(axis=1) / width / 1e3)
         if np.asarray(m.path_khz).size == t.size:
-            implot.set_next_line_style((1.0, 0.85, 0.15, 1.0), 3.0)
+            implot.set_next_line_style(readable((1.0, 0.85, 0.15, 1.0)), 3.0)
             implot.plot_stairs(tr("HMM path"), t, np.asarray(m.path_khz, float))
         if m.bleach_s is not None:
             implot.set_next_line_style((0.95, 0.3, 0.3, 1.0), 2.0)
@@ -4200,7 +4201,7 @@ class RecordApp(ImApp):
                 if head[:1].upper() in _CHANNEL_COLOURS
                 and name != "Sync"
                 and not name.startswith("Ch.")
-                else (0.92, 0.92, 0.92, 1.0)
+                else ink()
             )
             short = name.split(" (", 1)[0]  # "GVH (1)" -> "GVH"; the tooltip has both
             colour = self.model.curve_colour(short, colour)  # a colour set in the Settings
@@ -4288,7 +4289,7 @@ class RecordApp(ImApp):
                         else f"⏸ {tr('Pause')}"
                     )
                     if self.model.running
-                    else f"▶ {tr('Start')}",
+                    else tr("▶ Start"),
                     "warning" if self.model.running else "success",
                     tr(
                         "Start recording or mark an analysis pause. Raw photons continue; analysis remains incomplete until a new run."

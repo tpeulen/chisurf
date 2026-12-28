@@ -20,7 +20,7 @@ Pages cite a work by its **key** — the name each entry is anchored under below
 and the citation renders as a link to the paper. The source of truth is
 [`bibliography.yaml`](bibliography.yaml) — add a work there and it appears here.
 
-*402 works.*
+*405 works.*
 
 
 ## FRET: mechanism, accuracy and corrections
@@ -516,6 +516,11 @@ and the citation renders as a link to the paper. The source of truth is
 (hemmen2021)=
 
 **[Hemmen et al. (2021)](https://doi.org/10.3791/62954)** — K. Hemmen, S. Choudhury, M. Friedrich, J. Balkenhol, F. Knote, M. J. Lohse, K. G. Heinze. *Dual-Color Fluorescence Cross-Correlation Spectroscopy to Study Protein-Protein Interaction and Protein Dynamics in Live Cells*. Journal of Visualized Experiments **178**, e62954. (2021).
+
+(hendrix2016)=
+
+**[Hendrix et al. (2016)](https://doi.org/10.1016/j.bpj.2016.09.012)** — J. Hendrix, T. Dekens, W. Schrimpf, D. C. Lamb. *Arbitrary-Region Raster Image Correlation Spectroscopy*. Biophysical Journal **111**, 1785-1796. (2016).  
+*RICS in a region of any shape: every lag is divided by the number of pixel pairs the region holds at that lag, so the amplitude does not depend on the size or shape of the region.*
 
 (hess2002)=
 
@@ -1228,6 +1233,11 @@ and the citation renders as a link to the paper. The source of truth is
 **[Lee & Richards (1971)](https://doi.org/10.1016/0022-2836(71)90324-X)** — B. Lee, F. M. Richards. *The interpretation of protein structures: estimation of static accessibility*. Journal of Molecular Biology **55**, 379-400. (1971).  
 *The accessible surface and the rolling probe.*
 
+(liwo1997)=
+
+**[Liwo et al. (1997)](https://doi.org/10.1002/(SICI)1096-987X(199705)18:7<849::AID-JCC1>3.0.CO;2-R)** — A. Liwo, S. Ołdziej, M. R. Pincus, R. J. Wawak, S. Rackovsky, H. A. Scheraga. *A united-residue force field for off-lattice protein-structure simulations. I. Functional forms and parameters of long-range side-chain interaction potentials from protein crystal data*. Journal of Computational Chemistry **18**, 849-873. (1997).  
+*The side-chain pair energies (Gay-Berne-Vorobjev form) behind the Iso-UNRES term of ProteinMC.*
+
 (metropolis1953)=
 
 **[Metropolis et al. (1953)](https://doi.org/10.1063/1.1699114)** — N. Metropolis, A. W. Rosenbluth, M. N. Rosenbluth, A. H. Teller, E. Teller. *Equation of State Calculations by Fast Computing Machines*. The Journal of Chemical Physics **21**, 1087-1092. (1953).  
@@ -1392,7 +1402,7 @@ and the citation renders as a link to the paper. The source of truth is
 (maus2001)=
 
 **[Maus et al. (2001)](https://doi.org/10.1021/ac000877g)** — Michael Maus, Mircea Cotlet, Johan Hofkens, Thomas Gensch, Frans C. De Schryver, J. Schaffer, C. A. M. Seidel. *An Experimental Comparison of the Maximum Likelihood Estimation and Nonlinear Least-Squares Fluorescence Lifetime Analysis of Single Molecules*. Analytical Chemistry **73**, 2078-2086. (2001).  
-*Maximum likelihood against least squares for photon-limited decays — the 2I* statistic used for burst-wise lifetimes.*
+*Maximum likelihood against least squares for photon-limited decays — the 2I\* statistic used for burst-wise lifetimes.*
 
 (oconnor1984)=
 
@@ -1541,7 +1551,7 @@ and the citation renders as a link to the paper. The source of truth is
 
 (kamlet1983)=
 
-**[Kamlet et al. (1983)](https://doi.org/10.1021/jo00165a018)** — M. J. Kamlet, J.-L. M. Abboud, M. H. Abraham, R. W. Taft. *Linear solvation energy relationships. 23. A comprehensive collection of the solvatochromic parameters pi*, alpha and beta, and some methods for simplifying the generalized solvatochromic equation*. The Journal of Organic Chemistry **48**, 2877-2887. (1983).  
+**[Kamlet et al. (1983)](https://doi.org/10.1021/jo00165a018)** — M. J. Kamlet, J.-L. M. Abboud, M. H. Abraham, R. W. Taft. *Linear solvation energy relationships. 23. A comprehensive collection of the solvatochromic parameters pi\*, alpha and beta, and some methods for simplifying the generalized solvatochromic equation*. The Journal of Organic Chemistry **48**, 2877-2887. (1983).  
 *The three-parameter decomposition of solvent effects, and the tabulated values.*
 
 (kasha1950)=
@@ -2008,6 +2018,11 @@ and the citation renders as a link to the paper. The source of truth is
 
 **[Skilling & Bryan (1984)](https://doi.org/10.1093/mnras/211.1.111)** — J. Skilling, R. K. Bryan. *Maximum entropy image reconstruction: general algorithm*. Monthly Notices of the Royal Astronomical Society **211**, 111-124. (1984).  
 *The Skilling-Bryan MEM iteration that IMP.bff's MaxEntQp engine implements.*
+
+(skilling1989)=
+
+**[Skilling (1989)](https://doi.org/10.1007/978-94-015-7860-8_3)** — J. Skilling. *Classic Maximum Entropy*. Maximum Entropy and Bayesian Methods (ed. J. Skilling), Springer Netherlands, 45-52. (1989).  
+*The entropy as a prior with the measure that is flat in the square root of the amplitudes; the Gaussian approximation of the posterior that gives error bars of quantities read from a maximum-entropy distribution.*
 
 (stefan2013)=
 

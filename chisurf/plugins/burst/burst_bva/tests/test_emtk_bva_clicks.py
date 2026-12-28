@@ -18,6 +18,7 @@ from emtk.testing import RecordingPainter
 from chisurf.plugins.burst.burst_2cde.tests.demo_folder import build
 from chisurf.plugins.burst.burst_bva.core import computation as core
 from chisurf.plugins.burst.burst_bva.gui.app import create_app
+from chisurf.plugins.core.formats.address import canonical_address
 from chisurf.plugins.emtk_layout import help_close_caption
 
 from .test_emtk_bva_app import STATUS, _std, assert_planted_bva
@@ -235,8 +236,9 @@ def test_stop_click_cancels_the_running_computation_and_run_then_computes(
 def test_stop_does_nothing_when_idle_and_run_and_restart_do_nothing_while_running(
     app, measurement, monkeypatch
 ):
+    before = app.model.status_text
     press(app, "stop")  # idle: no computation to stop
-    assert app.model.status_text == "Ready" and not app.controller.running
+    assert app.model.status_text == before and not app.controller.running
     gate = threading.Event()
     original = core.compute_bva
     monkeypatch.setattr(core, "compute_bva", lambda *a, **k: (gate.wait(20), original(*a, **k))[1])
@@ -312,10 +314,10 @@ def test_there_is_no_folder_button_field_or_drop_hook(app):
     draw(app)
     assert not {"folder"} & set(app.item_rects) and not hasattr(app, "files_dropped")
     assert not hasattr(app.controller, "browse")
-    assert (
-        "Nothing in the workspace yet: drop files on the ChiSurf window to add data."
-        in " ".join(draw(app).strings)
-    )  # the hint wraps
+    # the hint wraps
+    assert "drop the files on the ChiSurf window, or use File, Add data…" in " ".join(
+        draw(app).strings
+    )
 
 
 def test_a_burst_run_picked_in_the_input_section_runs_and_its_result_goes_back(
@@ -327,7 +329,7 @@ def test_a_burst_run_picked_in_the_input_section_runs_and_its_result_goes_back(
     strings = draw(app).strings
     assert "runBursts#1" in strings and "m000.spc" not in strings  # bursts only, no photon stream
     click(app, text_rect(draw(app), "runBursts#1"))  # the row of the Input section
-    assert str(app.model.analysis_folder) == burst_run.address
+    assert canonical_address(app.model.analysis_folder) == burst_run.address
     assert app.source_uid == burst_run.unique_identifier
     assert "Using runBursts#1" in draw(app).strings
     press(app, "run")
@@ -360,7 +362,7 @@ def test_open_in_hands_the_run_over_as_the_input_section_does(app, burst_run):
     from chisurf.plugins.burst.burst_bva.gui.app import receive_bursts
 
     receive_bursts(app, build_payload(inputs, [row]))
-    assert str(app.model.analysis_folder) == burst_run.address
+    assert canonical_address(app.model.analysis_folder) == burst_run.address
 
 
 # -- save plot ---------------------------------------------------------------------------------------------------- #
@@ -515,10 +517,10 @@ def test_slices_of_a_fixed_time_are_reachable(app, measurement):
 def test_the_tabs_are_clickable_and_each_shows_its_own_controls(app):
     strings = draw(app).strings
     assert "Analysis Parameters" in strings and "Detector Routing" not in strings
-    tab(app, "Channel Definitions")
+    tab(app, "Detector setup")
     strings = draw(app).strings
     assert "Detector Routing" in strings and "Analysis Parameters" not in strings
-    assert app.bva_gui.selected_settings_tab == "Channel Definitions"
+    assert app.bva_gui.selected_settings_tab == "Detector setup"
     tab(app, "BVA Settings")
     assert (
         "Analysis Parameters" in draw(app).strings
@@ -527,7 +529,7 @@ def test_the_tabs_are_clickable_and_each_shows_its_own_controls(app):
 
 
 def test_donor_and_acceptor_channels_are_typed_and_reach_the_analysis_settings(app):
-    tab(app, "Channel Definitions")
+    tab(app, "Detector setup")
     type_into(app, "donor_channels", "0,8", enter=False)
     type_into(app, "acceptor_channels", "1, 9", enter=False)
     settings = app.model.bva_settings()
@@ -536,7 +538,7 @@ def test_donor_and_acceptor_channels_are_typed_and_reach_the_analysis_settings(a
 
 
 def test_microtime_gates_are_typed_and_a_bad_range_is_refused_with_a_message(app):
-    tab(app, "Channel Definitions")
+    tab(app, "Detector setup")
     type_into(app, "donor_microtime", "10:20, 30:40", enter=False)
     assert app.model.bva_settings()["donor_micro_time_ranges"] == [(10, 20), (30, 40)]
     assert "Invalid microtime range" not in " ".join(
@@ -551,7 +553,7 @@ def test_microtime_gates_are_typed_and_a_bad_range_is_refused_with_a_message(app
 def test_the_file_type_field_is_typed_and_drops_the_read_burst_table(app, measurement):
     run_and_wait(app, measurement)
     assert app.model.burst_df is not None
-    tab(app, "Channel Definitions")
+    tab(app, "Detector setup")
     type_into(app, "file_type", "PTU", enter=False)
     assert app.model.file_type == "PTU" and app.model.burst_df is None and app.model.df is None
 
@@ -561,7 +563,7 @@ def test_a_channel_edit_with_auto_update_recomputes(app, measurement):
     app.model.set_folder(measurement)
     settle(app)
     first = app.model.df
-    tab(app, "Channel Definitions")
+    tab(app, "Detector setup")
     type_into(app, "donor_microtime", "0:16384", enter=False)
     settle(app)
     assert app.model.df is not first
@@ -702,6 +704,7 @@ def test_help_click_opens_the_window_whose_buttons_and_escape_close_it(app):
 def test_the_flow_works_in_the_small_window_too(app, measurement):
     draw(app, SMALL)
     app.model.set_folder(measurement)
+    draw(app, SMALL)
     click(app, app.item_rects["run"], SMALL)
     settle(app, SMALL)
     assert app.model.df is not None and "Done – 60 of 60 bursts tested" in " ".join(
@@ -711,5 +714,5 @@ def test_the_flow_works_in_the_small_window_too(app, measurement):
     assert app.model.bins_x > 51
     click(app, app.item_rects["clear"], SMALL)
     assert app.model.df is None
-    tab(app, "Channel Definitions", SMALL)
+    tab(app, "Detector setup", SMALL)
     assert "Detector Routing" in draw(app, SMALL).strings

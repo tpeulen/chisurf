@@ -109,18 +109,7 @@ def _dye_entry(name: str) -> dict:
     refuse; the curated export ChiSurf ships then serves, the same set."""
     from chisurf.core.fluorescence import dyes
 
-    try:
-        entry = dyes.get_dye(name) or {}
-    except dyes.ReferenceSourceUnavailable:
-        key = dyes._normalized(name)
-        entry = next(
-            (
-                e
-                for e in dyes._entries_from_package()
-                if key in {dyes._normalized(n) for n in [e["name"], *(e.get("aliases") or [])]}
-            ),
-            {},
-        )
+    entry = dyes.known_dye(name) or {}
     own = next((d for d in load_reference_dyes() if d["name"] == name), {})
     return {**entry, **{k: v for k, v in own.items() if v is not None}}
 
@@ -957,7 +946,7 @@ class ReferenceWizard:
         step = flow["step"]
         phase = flow["phase"]
         nav = self.navigation
-        nav.next_label = f"▶ {tr('Start')}" if phase == "prepare" else tr("Next")
+        nav.next_label = tr("▶ Start") if phase == "prepare" else tr("Next")
         nav.cancel_label = {
             "prepare": tr("Cancel"),
             "running": f"⏹ {tr('Stop')}",

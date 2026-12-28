@@ -66,7 +66,8 @@ def from_bursts(
     minimum_number_of_photons, maximum_number_of_photons, minimum_time_window_length
         Burst-acceptance thresholds passed to the reader.
     n_colors
-        Optional colour count override (2 → S1/S2 histogram).
+        2, or left out. The S1/S2 histogram is one of two colours; three colours
+        are refused.
 
     Returns
     -------
@@ -88,6 +89,18 @@ def from_bursts(
         mtr = [tuple(int(v) for v in w) for w in (micro_time_ranges or [(0, 4096)])]
     except (TypeError, ValueError) as exc:
         return service_error(f"malformed burst_slices/channels: {exc}", error_code=INVALID_INPUT)
+
+    if n_colors is not None and len(ch) < int(n_colors):
+        return service_error(
+            f"{int(n_colors)} colours need {int(n_colors)} groups of detection channels, "
+            f"got {len(ch)}",
+            error_code=INVALID_INPUT,
+        )
+    if (int(n_colors) if n_colors is not None else len(ch)) > 2:
+        return service_error(
+            "the S1/S2 histogram is one of two colours: give two channel groups",
+            error_code=INVALID_INPUT,
+        )
 
     if reading_routine is None:
         reading_routine = _recorded_container(slices)

@@ -19,6 +19,7 @@ from emtk.i18n import tr
 
 from chisurf.core.fluorescence.burst import variance
 from chisurf.plugins.burst.run_step import RunStepApp, RunStepModel, receive_run
+from chisurf.plugins.emtk_layout import plot_hint
 
 PLUGIN = Path(__file__).resolve().parents[1]
 
@@ -212,16 +213,24 @@ class VarianceModel(RunStepModel):
             + "."
         )
 
+    def missing(self, name: str) -> bool:
+        """Whether the detector setup of the picked run cannot give analysis *name* its photons."""
+        return bool(self.run_path) and variance.runnable(name, self.setup or {}) is not None
+
     def can_run(self) -> str | None:
         """A run, and a setup at least one of the ticked analyses can work with."""
         if not self.run_path:
             return self.IDLE
-        reasons = [variance.runnable(n, self.setup or {}) for n in self.analyses()]
-        if not reasons or all(r is not None for r in reasons):
-            return "The detector setup allows none of the analyses ticked: " + " ".join(
-                r for r in reasons if r
-            )
-        return None
+        names = self.analyses()
+        if not names:
+            return "Tick at least one analysis (Run BVA, Run SVA or Run AVA)."
+        reasons = [variance.runnable(n, self.setup or {}) for n in names]
+        if any(r is None for r in reasons):
+            return None
+        return "\n".join(
+            ["The detector setup allows none of the ticked analyses."]
+            + [f"{variance.analysis(n).get('label', n)} {r}" for n, r in zip(names, reasons)]
+        )
 
     # -- the computation ----------------------------------------------------------------------- #
     def compute(self):
@@ -447,7 +456,9 @@ class VarianceApp(RunStepApp):
                     else variance.MAPS[key].get("label", key)
                 )
                 if im.begin_tab_item(tr(label)):
-                    model.tab = i
+                    if model.tab != i:
+                        model.tab = i
+                        self.tour.notify_used(f"tab_{i}")
                     im.end_tab_item()
                 im.set_item_tooltip(tr(f"Plot of {label}."))
                 self.remember(f"tab_{i}")
@@ -481,10 +492,14 @@ class VarianceApp(RunStepApp):
             )
             xr, yr = tuple(axis.get("x_range", (0.0, 1.0))), tuple(axis.get("y_range", (0.0, 0.5)))
             implot.setup_axes_limits(xr[0], xr[1], yr[0], yr[1], implot.COND_ALWAYS)
-            implot.setup_legend(implot.LOCATION_NORTH_EAST)
+            implot.setup_legend()
             points = model.points(name)
             if not points:
-                implot.plot_dummy(tr(f"needs {spec.get('needs', 'its detectors')}"))
+                plot_hint(
+                    tr("Needs {what}.").format(what=tr(spec.get("needs", "its detectors")))
+                    if model.missing(name)
+                    else tr("Pick a burst run, then press Run variance analysis.")
+                )
             x_all, y_all = model.all_points(name)
             if x_all.size > MAX_POINTS:
                 grid, rows, cols = _density(x_all, y_all, xr, yr)
@@ -501,6 +516,8 @@ class VarianceApp(RunStepApp):
                 )
                 points = {k: v for k, v in points.items() if k == "dynamic"}
             self._scatter(points)
+            # inside the plot: after end_plot() the last item is the legend
+            self.remember(f"{name}_plot", (*implot.get_plot_pos(), *implot.get_plot_size()))
             for (label, (x, y)), colour, dash in zip(
                 model.curves(name).items(), (ORANGE, RED), (None, (6.0, 4.0))
             ):
@@ -515,7 +532,6 @@ class VarianceApp(RunStepApp):
                 "inside the burst. The orange line, where drawn, is the mean scatter of a static molecule."
             )
         )
-        self.remember(f"{name}_plot")
 
     def _map_plot(self, key: str, height: float) -> None:
         spec = variance.MAPS[key]
@@ -530,15 +546,19 @@ class VarianceApp(RunStepApp):
                 *y_axis.get("y_range", (0.0, 0.5)),
                 implot.COND_ALWAYS,
             )
-            implot.setup_legend(implot.LOCATION_NORTH_EAST)
+            implot.setup_legend()
             points = self.model.map_points(key)
             if not points:
-                implot.plot_dummy(tr(f"needs both {spec['x'].upper()} and {spec['y'].upper()}"))
+                plot_hint(
+                    tr("Needs both {x} and {y}.").format(x=spec["x"].upper(), y=spec["y"].upper())
+                )
             for i, (label, (x, y)) in enumerate(points.items()):
                 if x.size:
                     colour = BLUE if i == 0 else SERIES[i % len(SERIES)]
                     implot.set_next_marker_style(implot.MARKER_CIRCLE, 3.0, colour, 0.0, colour)
                     implot.plot_scatter(tr(label), x, y)
+            # inside the plot: after end_plot() the last item is the legend
+            self.remember(f"map_{key}_plot", (*implot.get_plot_pos(), *implot.get_plot_size()))
             implot.end_plot()
         im.set_item_tooltip(
             tr(
@@ -546,7 +566,6 @@ class VarianceApp(RunStepApp):
                 f"{spec['x'].upper()}, coloured by the two classes."
             )
         )
-        self.remember(f"map_{key}_plot")
 
 
 def create_app(**_kwargs) -> VarianceApp:

@@ -24,7 +24,14 @@ from emtk.view_form import FormState, draw_form, draw_sections
 
 from chisurf.core.plugin.workspace_input import input_section, spec_for
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
-from chisurf.plugins.emtk_layout import action_button, action_caption, window_size
+from chisurf.emtk.plot_ink import readable, readable_text
+from chisurf.plugins.emtk_layout import (
+    action_button,
+    action_caption,
+    plot_hint,
+    tool_header,
+    window_size,
+)
 
 if TYPE_CHECKING:
     from .controller import TimeWindowController
@@ -161,26 +168,11 @@ class TimeWindowGui(TourTarget):
     # ── the file queue ────────────────────────────────────────────────────
 
     def _draw_files(self, box: tuple[float, float, float, float]) -> None:
-        if action_button("example", id="load_example"):
-            self.load_example()
-            self._used("load_example")
-        im.set_item_tooltip(
-            tr(
-                "Generate the deterministic demonstration stream in the settings cache and queue it."
-            )
+        tool_header(
+            self,
+            example=self.load_example,
+            example_tip=tr("Make the example photon stream in the settings folder and queue it."),
         )
-        self.remember("load_example")
-        im.same_line()
-        if im.button(tr("Clear"), role="danger"):
-            if callable(self.on_clear):
-                self.on_clear()
-        im.set_item_tooltip(tr("Empty the file queue and reset the preview and the log."))
-        self.remember("clear")
-        im.same_line()
-        if action_button("help", id="queue_help"):
-            self.show_help()
-        self.remember("help")
-        im.separator()
 
         # The input: photon streams of the workspace (files dropped on ChiSurf land there).
         draw_form(self.input_spec, self.tool, self.input_form)
@@ -189,10 +181,18 @@ class TimeWindowGui(TourTarget):
         im.separator()
         im.text(tr("Queued"))
         im.same_line()
+        paths = self.tool._file_paths
+        im.begin_disabled(not paths)
         if im.button(tr("− Remove")):
             self.tool._remove_preview_file()
         im.set_item_tooltip(tr("Remove the selected preview stream from the queue."))
-        paths = self.tool._file_paths
+        im.same_line()
+        if im.button(tr("Clear"), role="danger"):
+            if callable(self.on_clear):
+                self.on_clear()
+        im.end_disabled()
+        im.set_item_tooltip(tr("Empty the file queue and reset the preview and the log."))
+        self.remember("clear")
         if not paths:
             im.text_disabled(tr("Nothing queued: pick photon streams above (or Load example)."))
             return
@@ -207,10 +207,7 @@ class TimeWindowGui(TourTarget):
             self.remember(f"file{i}")
 
     def select_preview(self, index: int) -> None:
-        """Select a queued file for the preview and load its trace."""
-        job = getattr(self.tool, "job", None)
-        if job is not None and job.running:
-            return
+        """Select a queued file for the preview and load its trace (after a running job, if any)."""
         self.preview_index = index
         self.tool.load_preview_for_index(index)
 
@@ -230,17 +227,6 @@ class TimeWindowGui(TourTarget):
             )
         )
         self.remember("process")
-        im.same_line()
-        if action_button("guide"):
-            self.start_guide()
-        self.remember("guide")
-        if im.get_line_avail() < 140.0:
-            im.new_line()
-        else:
-            im.same_line()
-        if action_button("help"):
-            self.show_help()
-        self.remember("help")
         im.separator()
 
         # A typeable field (the view spec's ``value``): ``input_float`` is a drag field, which
@@ -281,8 +267,8 @@ class TimeWindowGui(TourTarget):
         if last is not None:
             metadata = getattr(last, "metadata", None) or {}
             im.text_colored(
-                f"{metadata.get('total_windows', '?')} windows total",
-                (0.4, 0.85, 0.5, 1.0),
+                f"{metadata.get('total_windows', '?')} windows",
+                readable_text((0.4, 0.85, 0.5, 1.0)),
             )
             im.text_disabled(
                 tr("Output: {}").format(
@@ -303,11 +289,13 @@ class TimeWindowGui(TourTarget):
         if implot.begin_plot("##tw_preview", (-1, -1)):
             implot.setup_axes("Time (s)", "Intensity (counts)")
             implot.setup_legend()
+            # inside the plot: after end_plot() the last item is the legend
+            self.remember("preview", (*implot.get_plot_pos(), *implot.get_plot_size()))
             data = preview or {}
             counts = np.asarray(data.get("counts", []), dtype=float)
             time_axis = np.asarray(data.get("time_axis", []), dtype=float)
             if len(counts) and len(counts) == len(time_axis):
-                implot.set_next_line_style((255, 220, 90, 255), 1.0)
+                implot.set_next_line_style(readable((255, 220, 90, 255)), 1.0)
                 implot.plot_line("intensity", time_axis, counts)
                 # One dashed vertical per time-window boundary.
                 tw_s = float(data.get("time_window_ms", 0.0)) / 1000.0
@@ -327,9 +315,8 @@ class TimeWindowGui(TourTarget):
                             ),
                         )
             else:
-                implot.plot_dummy("select a file to preview its trace")
+                plot_hint(tr("Select a file to see its trace."))
             implot.end_plot()
-        self.remember("preview")
 
     # ── the log ───────────────────────────────────────────────────────────
 

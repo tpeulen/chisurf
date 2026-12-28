@@ -113,6 +113,8 @@ class ClsmViewModel:
         self.clsm_images: dict[str, Any] = {}
         self.representations: dict[str, np.ndarray] = {}
         self.representation_sources: dict[str, str] = {}
+        #: the image of all frames, where it is not their sum (:func:`imaging.all_frames`)
+        self.representations_together: dict[str, np.ndarray | None] = {}
         self.current_clsm_name: str = ""
         self.current_representation_name: str = ""
         self.current_image: np.ndarray | None = None
@@ -206,13 +208,15 @@ class ClsmViewModel:
         """Load a TTTR file and auto-fill markers detected from its header."""
         import tttrlib
 
+        from chisurf.plugins.core.formats.staging import open_tttr
+
         self.filename = filename
         # A file that names its own container (PTU, HT3, ...) opens as what it
         # is; the preset's type is for the ones that do not.
-        if tttrlib.inferTTTRFileType(str(filename)) >= 0:
-            self.tttr_data = tttrlib.TTTR(filename)
-        else:
-            self.tttr_data = tttrlib.TTTR(filename, self.setup.tttr_type)
+        named = tttrlib.inferTTTRFileType(str(filename)) >= 0
+        self.tttr_data = open_tttr(
+            filename, None if named else self.setup.tttr_type, apply_lut=False
+        )
         detected = setups.read_clsm_markers(self.tttr_data)
         if detected:
             if detected.get("frame_marker"):
@@ -245,6 +249,7 @@ class ClsmViewModel:
         self.clsm_images = {}
         self.representations = {}
         self.representation_sources = {}
+        self.representations_together = {}
         self.current_clsm_name = self.current_representation_name = ""
         self.current_image = self.selection_mask = self.current_decay = None
         self.curves = []
@@ -285,6 +290,9 @@ class ClsmViewModel:
         name = f"{self.current_clsm_name}_{image_type}"
         self.representations[name] = data
         self.representation_sources[name] = self.current_clsm_name
+        self.representations_together[name] = imaging.all_frames(
+            clsm_image, self.tttr_data, image_type, int(self.decay.n_ph_min)
+        )
         self.select_representation(name)
         return name
 
@@ -292,6 +300,7 @@ class ClsmViewModel:
         """Remove an image representation by name; select another if available."""
         self.representations.pop(name, None)
         self.representation_sources.pop(name, None)
+        self.representations_together.pop(name, None)
         if self.current_representation_name == name:
             remaining = next(iter(self.representations), "")
             if remaining:
@@ -316,7 +325,12 @@ class ClsmViewModel:
         if name in self.representation_sources:
             self.current_clsm_name = self.representation_sources[name]
         self.current_decay = None
-        current = imaging.reduce_frames(image, self.decay.frame_mode, int(self.decay.frame_idx))
+        current = imaging.reduce_frames(
+            image,
+            self.decay.frame_mode,
+            int(self.decay.frame_idx),
+            self.representations_together.get(name),
+        )
         self.current_image = current
         self.selection_mask = np.zeros_like(current)
         self.notify("image")

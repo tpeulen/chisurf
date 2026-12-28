@@ -347,9 +347,8 @@ def check_action_flow(
     app = ui.app
     target = tmp_path / f"typed_name{Path(suggested).suffix or '.txt'}"
     try:
-        ui.click("save" if "save" in app.item_rects else app.action.key)
         key = app.action.key
-        assert not ui.dialog_open and ui.shown(precondition)
+        waits_for(ui, key, precondition)
         load(ui)
         ui.click(key)
         assert ui.dialog_open and ui.shown(title) and (not suggested or ui.shown(suggested))
@@ -434,6 +433,13 @@ def hover_tooltip(ui, key_or_rect, text, wait=0.15, frames=8):
         if ui.shown(text):
             return True
     return False
+
+
+def waits_for(ui, key, reason):
+    """The button *key* is greyed: a press does nothing, and its tooltip says what it waits for."""
+    ui.click(key)
+    assert not ui.dialog_open and not ui.app.running
+    assert hover_tooltip(ui, key, reason), f"{key} does not say: {reason}"
 
 
 def clear_field(ui, key, enter=False):

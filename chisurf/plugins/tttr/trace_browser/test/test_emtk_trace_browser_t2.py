@@ -197,7 +197,7 @@ def test_every_spec_key_exists_on_the_model():
             for call in ("selected_call", "edited_call"):
                 assert callable(getattr(model, options[call])), options[call]
             seen["table"] += 1
-    assert seen == {"attr": 9, "call": 3, "action": 15, "table": 1}, (  # Open… -> the Input
+    assert seen == {"attr": 9, "call": 3, "action": 14, "table": 1}, (  # Open… -> the Input
         seen
     )  # T3b: Precompute, Stop, the toggle; T4: eight export, delete and hand-off buttons; Load example;
     # the gate check: its info line and Use detected windows
@@ -218,7 +218,7 @@ def test_browser_page_draws_empty_and_populated(size, data_dir):
             "Open",
             "Clear caches",
             "Include subfolders",
-            "Bin window [ms]",
+            "Bin window (ms)",
             "Y min",
             "Y max",
             "No folder selected",

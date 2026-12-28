@@ -94,8 +94,13 @@ def register(cls):
             # to _instances (weakref.ref.__hash__ delegates to self.__hash__).
             super().__init__(*args, **kwargs)
             self._instances.add(weakref.ref(self))
-            self.__class__.__name__ = cls.__name__
 
+    # The wrapper stands in for the class it wraps. Renaming the class of each new
+    # instance instead gave every subclass the name of its base.
+    RegisteredClass.__name__ = cls.__name__
+    RegisteredClass.__qualname__ = cls.__qualname__
+    RegisteredClass.__module__ = cls.__module__
+    RegisteredClass.__doc__ = cls.__doc__
     return RegisteredClass
 
 

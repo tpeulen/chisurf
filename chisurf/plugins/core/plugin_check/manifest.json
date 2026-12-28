@@ -2,6 +2,7 @@
   "id": "plugin_check",
   "version": "2.1.0",
   "display_name": "Tools:Miscellaneous:Plugin-Check",
+  "keywords": ["diagnose", "broken tool", "test tools"],
   "description": "Tests all ChiSurf plugins for startup errors and reports successes, failures, and skipped checks.",
   "authors": [
     "Thomas-Otavio Peulen"
@@ -12,6 +13,7 @@
   ],
   "icon": "\ud83e\uddea",
   "menu_hidden": true,
+  "opened_from": "setup",
   "state_namespace": "plugin_check",
   "statefulness": {
     "enabled": true,

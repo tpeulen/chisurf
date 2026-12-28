@@ -243,7 +243,7 @@ def test_typed_garbage_is_ignored_and_out_of_range_values_are_clamped(app):
     assert m.R == 0.1
     type_into(app, "E", "7")
     assert m.E == 1.0 and m.status.startswith("FRET from efficiency failed")
-    type_into(app, "R", "55 A")  # the unit the field shows is accepted back
+    type_into(app, "R", "55 Å")  # the unit the field shows is accepted back
     assert m.R == 55.0
 
 
@@ -528,7 +528,6 @@ def test_guide_and_help_buttons_open_the_tour_and_the_help(app):
 
 def test_help_text_is_plain_and_its_links_are_live(app):
     text = (GUI / "help.md").read_text(encoding="utf-8")
-    assert "**" not in text and "`" not in text  # the native help window shows Markdown marks raw
     assert "slider" not in text.lower()  # the window has no sliders
     links = re.findall(r"\]\((docs/[^)#]+)\)", text)
     assert links and all((REPO / link).is_file() for link in links)

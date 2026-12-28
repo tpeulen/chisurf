@@ -119,16 +119,16 @@ def test_the_tour_is_walked_with_the_user_operating_each_awaited_control(drv, sp
         )
         if tour.awaiting:
             seen.append(step["title"])
-            if key == "open_source":
+            if key in ("open_source", "add_irf"):
                 from .conftest import pick
 
-                pick(drv.app, "source", m(drv).filename)
+                pick(drv.app, "source" if key == "open_source" else "irf", m(drv).filename)
             else:
                 drv.click(drv.rect(key))
             drv.draw(3)
             assert not tour.awaiting, f"{step['title']}: operating {key} did not release the step"
         tour.next()
-    assert not tour.active and len(seen) == 2
+    assert not tour.active and len(seen) == 3
 
 
 def test_every_guide_target_is_a_drawn_control_and_the_card_does_not_cover_it(drv):
@@ -274,31 +274,27 @@ def test_apply_refuses_an_empty_window_and_says_why_in_the_window(drv):
     assert published == [] and "Not applied" in " ".join(drv.draw(3).strings)
 
 
-def test_next_applies_and_advances_the_pipeline_and_is_not_drawn_without_a_coordinator(drv, spc):
-    assert "Next ▶" not in drv.draw(2).strings
+def test_leaving_the_step_publishes_the_calibration_once_and_only_when_one_was_entered(spc):
     from chisurf.plugins.microscopy.img_calibration.gui.app import make_app
 
+    published = []
+
     class Coordinator:
-        def __init__(self):
-            self.calls = []
-
         def set_calibration(self, calibration):
-            self.calls.append(("calibration", calibration))
+            published.append(calibration)
 
-        def advance_from(self, role):
-            self.calls.append(("advance", role))
-
-    coordinator = Coordinator()
-    app = make_app(coordinator=coordinator)
+    app = make_app(coordinator=Coordinator())
     app.apply_setup_settings(SETUP)
     app.apply_pipeline_context({"source": spc})
+    assert app.leave_step(forward=True) == "" and published == []  # nothing was entered
     app.add_irfs([spc])
     d = CalDriver(app, BIG)
     d.settle()
-    d.click(d.rect("next"))
-    assert [c[0] for c in coordinator.calls] == ["calibration", "advance"] and coordinator.calls[
-        1
-    ] == ("advance", "calibration")
+    assert app.leave_step() == "" and len(published) == 1
+    assert app.leave_step(forward=True) == "" and len(published) == 1  # unchanged since
+    app.model.check = lambda: "green: empty range"
+    app.model.calibration["green"]["bg_vv"] = -1.0
+    assert "empty range" in app.leave_step(forward=True) and len(published) == 1
     app.close()
 
 
@@ -346,7 +342,7 @@ def test_draws_empty_and_populated_without_clipped_or_overlapping_text(spc, size
     d = CalDriver(app, size)
     d.draw(3)
     empty = d.painter.strings
-    assert "Choose source photon data" in empty
+    assert any("Photon file: none picked" in text for text in empty)
     app.apply_setup_settings(SETUP)
     app.apply_pipeline_context({"source": spc})
     app.add_irfs([spc])

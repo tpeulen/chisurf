@@ -8,7 +8,7 @@
     },
     {
       "title": "Open pair selection",
-      "text": "Each row opens one tool. Pick <b>Pair Selection</b>: the right-hand area becomes that tool, which has its own Guide and Help buttons.",
+      "text": "Each row opens one tool. Pick <b>Pair Selection</b>: the right-hand area becomes that tool. <b>Step help</b> and <b>Step guide</b> beside its name explain it.",
       "target": {"name": "nav_Pair Selection"},
       "await": {"hint": "Select <b>Pair Selection</b> in the list."}
     },

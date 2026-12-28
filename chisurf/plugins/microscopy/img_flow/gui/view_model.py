@@ -9,11 +9,13 @@ here, so the whole thing is testable headlessly.
 from __future__ import annotations
 
 import logging
+import math
 import pathlib
 from collections.abc import Callable
 from typing import Any
 
 import numpy as np
+from emtk.i18n import tr
 
 from chisurf.core.fluorescence.imaging import load_image_stack
 
@@ -22,6 +24,9 @@ from .. import core as _core
 logger = logging.getLogger(__name__)
 
 _VIEW_JSON = pathlib.Path(__file__).parent / "flow.view.json"
+
+#: The scan times a file without times starts with: a time of 0 is derived from the one before.
+START_TIMES = {"pixel_duration_us": 20.0, "line_duration_ms": 0.0, "frame_duration_ms": 0.0}
 
 #: Labels shown for the estimators, in the order of ``core.METHODS``.
 METHOD_LABELS = (
@@ -57,13 +62,21 @@ class FlowViewModel:
         self.min_quality: float = 0.5
         self.arrow_scale: float = 1.0
 
-        self.pixel_duration_us: float = 20.0
-        self.line_duration_ms: float = 0.0
-        self.frame_duration_ms: float = 0.0
+        self.pixel_duration_us: float = START_TIMES["pixel_duration_us"]
+        self.line_duration_ms: float = START_TIMES["line_duration_ms"]
+        self.frame_duration_ms: float = START_TIMES["frame_duration_ms"]
+        #: The times that were not typed in: attribute -> (value, "file" or "setup").
+        self._given: dict[str, tuple[float, str]] = {}
+        #: The file that gave its times, and the lines and scan times of the open one.
+        self._times_file: str = ""
+        self._n_lines: int = 0
+        self._holds_times: bool = False
         self.pixel_size_nm: float = 100.0
 
         self._channel_names: list[str] = []
         self._result: _core.FlowAnalysis | None = None
+        #: The scan times of that result, with their sources.
+        self._times_used: list[str] = []
         self._status: str = "No image loaded."
         self._demo: dict[str, Any] | None = None
         #: Named detector windows from the shared Setup panel (photon streams).
@@ -105,6 +118,7 @@ class FlowViewModel:
         self.filename = str(path or "")
         self._result = None
         self._channel_names = []
+        self._n_lines, self._holds_times = 0, False
         if not self.filename:
             self._status = "No image loaded."
             self.notify()
@@ -113,6 +127,15 @@ class FlowViewModel:
             stack = load_image_stack(self.filename)
             self._channel_names = list(stack.channel_names)
             n_frames, _, ny, nx = stack.data.shape
+            self._n_lines = int(ny)
+            # A photon file knows the times of its scan; the fields show them and correct them.
+            times = stack.metadata.get("scan_times")
+            self._holds_times = bool(times)
+            if times:
+                self._times_file = pathlib.Path(self.filename).name
+                self._give_times(dict(zip(START_TIMES, times)), "file")
+            else:
+                self._forget_file_times()
             self._status = (
                 f"{pathlib.Path(self.filename).name}: {n_frames} frames of "
                 f"{ny}x{nx}, {len(self._channel_names)} channel(s). "
@@ -126,6 +149,77 @@ class FlowViewModel:
             logger.debug("could not read %s", self.filename, exc_info=True)
             self._status = f"Could not read the file: {exc}"
         self.notify()
+
+    # ── where the scan times come from ──
+    def _give_times(self, times: dict[str, float], source: str) -> None:
+        """Set scan times that *source* ("file" or "setup") knows."""
+        for key, value in times.items():
+            setattr(self, key, float(value))
+            self._given[key] = (float(value), source)
+
+    def _forget_file_times(self) -> None:
+        """Back to the start values where the times are those of another photon file."""
+        for key, start in START_TIMES.items():
+            if self.time_source(key) == "file":
+                setattr(self, key, start)
+        self._given = {k: v for k, v in self._given.items() if v[1] != "file"}
+
+    def time_source(self, key: str) -> str:
+        """Where the scan time *key* comes from: "file", "setup", "start", "derived" or "entered"."""
+        value = float(getattr(self, key))
+        if key in self._given:
+            given, source = self._given[key]
+            # the field shows a rounded value, which it writes back when it is only touched
+            if math.isclose(value, given, rel_tol=1e-3):
+                return source
+        if key != "pixel_duration_us" and value <= 0.0:
+            return "derived"
+        return "start" if value == START_TIMES[key] else "entered"
+
+    def scan_times(self) -> list[str]:
+        """The times that a map uses, each with its source."""
+        pixel, line, frame = (float(getattr(self, key)) for key in START_TIMES)
+        if self._n_lines and pixel > 0.0:
+            used = _core.scan_timing(
+                self._n_lines,
+                pixel_duration_us=pixel,
+                line_duration_ms=line,
+                frame_duration_ms=frame,
+            )
+            line, frame = used.line_duration_ms, used.frame_duration_ms
+        sources = {
+            "file": tr("measured in {file}").format(file=self._times_file),
+            "setup": tr("from the detector setup"),
+            "start": tr("start value, not measured"),
+            "entered": tr("entered"),
+        }
+        derived = {
+            "line_duration_ms": tr("derived from the pixel dwell"),
+            "frame_duration_ms": tr("derived from the line time"),
+        }
+        names = (tr("Pixel"), tr("Line"), tr("Frame"))
+        units = ("µs", "ms", "ms")
+        out = []
+        for key, name, value, unit in zip(START_TIMES, names, (pixel, line, frame), units):
+            source = self.time_source(key)
+            shown = f"{value:.4g} {unit}" if value > 0.0 else "?"
+            out.append(
+                f"{name}: {shown}, {derived.get(key) if source == 'derived' else sources[source]}"
+            )
+        return out
+
+    def scan_times_text(self) -> str:
+        """The scan times in use and their sources, for the Scanner section."""
+        if not self.filename:
+            return tr("No image loaded.")
+        rows = self.scan_times()
+        if self._n_lines and not self._holds_times:
+            assumed = {"start", "derived"} <= {self.time_source(key) for key in START_TIMES}
+            text = tr("{file} holds no scan times.").format(file=pathlib.Path(self.filename).name)
+            if assumed:
+                text += " " + tr("Enter them: every velocity depends on the frame time.")
+            rows.append(text)
+        return "\n".join(rows)
 
     def channel_names(self) -> list[str]:
         """Channel names of the loaded file, for the choice field."""
@@ -146,12 +240,10 @@ class FlowViewModel:
         self.notify()
         result = demo_info(make_demo(demo_folder(), progress=progress))
         self._demo = result
-        timing = result["timing"]
-        self.pixel_duration_us = float(timing["pixel_duration_us"])
-        self.line_duration_ms = float(timing["line_duration_ms"])
-        self.frame_duration_ms = float(timing["frame_duration_ms"])
-        self.pixel_size_nm = float(timing["pixel_size_nm"])
         self.set_filename(result["path"])
+        timing = result["timing"]
+        self._give_times({key: timing[key] for key in START_TIMES}, "file")
+        self.pixel_size_nm = float(timing["pixel_size_nm"])
         return result["path"]
 
     @property
@@ -217,6 +309,7 @@ class FlowViewModel:
         if progress:
             progress(1.0, "Done")
         self._result = analysis
+        self._times_used = self.scan_times()
         summary = analysis.summary(self.min_quality)
         kept, total = int(summary["n_kept"]), int(summary["n_tiles"])
         if kept:
@@ -382,6 +475,7 @@ class FlowViewModel:
                 "around and fits a confident <i>backwards</i> velocity. Use fewer "
                 "lags or a larger tile.</span>"
             )
+        rows += self._times_used
         truth = self.demo_truth
         if truth:
             rows.append(
@@ -405,10 +499,13 @@ class FlowViewModel:
         if not isinstance(payload, dict):
             return
         self.detectors = dict(payload.get("detectors") or {})
-        for key in ("pixel_duration_us", "line_duration_ms", "frame_duration_ms", "pixel_size_nm"):
-            value = payload.get(key)
-            if isinstance(value, (int, float)) and float(value) > 0:
-                setattr(self, key, float(value))
+        known = {
+            key: float(payload[key])
+            for key in (*START_TIMES, "pixel_size_nm")
+            if isinstance(payload.get(key), (int, float)) and float(payload[key]) > 0
+        }
+        self.pixel_size_nm = known.pop("pixel_size_nm", self.pixel_size_nm)
+        self._give_times(known, "setup")
         self.notify()
 
     def apply_pipeline_context(self, payload: dict) -> None:

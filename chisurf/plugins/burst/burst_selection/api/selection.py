@@ -25,6 +25,7 @@ from chisurf.core.fluorescence.burst import (
 from chisurf.core.fluorescence.burst.tttrlib_search import tttrlib_burst_filter
 from chisurf.core.math.signal import fill_small_gaps_in_array
 from chisurf.core.math.signal import find_bursts as signal_find_bursts
+from chisurf.plugins.core.formats.analysis_path import run_path
 from chisurf.plugins.core.formats.fluorescence.burst import (
     generate_burst_dataframe,
     write_mti_summary,
@@ -944,7 +945,7 @@ def _store_file(path, request: AnalysisRequest, table, alex_phase: dict) -> dict
     )
     # The path a downstream step is pointed at. It reads like a folder because that is
     # the point; `burst_tree` resolves it.
-    return {"pto": container, "output_folder": f"{container}/{run}" if run else container}
+    return {"pto": container, "output_folder": run_path(container, run) if run else container}
 
 
 def store_results(request: AnalysisRequest, result: dict[str, Any]) -> AnalysisResult:

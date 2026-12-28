@@ -2,6 +2,7 @@
   "id": "excitation_windows",
   "version": "1.0.0",
   "display_name": "Setup:Excitation Windows",
+  "keywords": ["PIE", "ALEX", "pulsed interleaved excitation", "prompt", "delay", "windows", "alternation period", "micro time gate"],
   "description": "Detect the PIE pulses (micro time) or µs-ALEX alternation (macro time) of a measurement, propose prompt/delayed windows, and check a setup's windows against the data.",
   "authors": [
     "Thomas-Otavio Peulen"

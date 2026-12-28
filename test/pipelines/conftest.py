@@ -8,6 +8,8 @@ import time
 import numpy as np
 import pytest
 
+from chisurf.plugins.core.formats.address import canonical_address
+
 from .truth import Truth, simulate
 
 
@@ -185,7 +187,7 @@ class Hub:
 
     @property
     def runs(self) -> list[str]:
-        return [str(p) for p in self.app.context.bur_files]
+        return [canonical_address(p) for p in self.app.context.bur_files]
 
 
 @pytest.fixture

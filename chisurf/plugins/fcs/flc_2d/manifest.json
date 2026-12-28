@@ -5,6 +5,7 @@
     "formats": "*"
   },
   "display_name": "Spectroscopy:Correlation:2D-FLCS",
+  "keywords": ["2D-FLC", "two-dimensional lifetime correlation", "lifetime exchange", "dynamics", "maximum entropy"],
   "description": "Two-dimensional fluorescence lifetime correlation spectroscopy (2D-FLCS): build 2D fluorescence-decay correlation maps from TTTR photon streams and resolve lifetime species and exchange dynamics.",
   "authors": [
     "Thomas-Otavio Peulen"

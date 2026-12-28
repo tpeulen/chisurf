@@ -128,7 +128,7 @@ population does not identify $\gamma$ this way at all.
 ### 3. The donor lifetime and the static FRET line
 
 This is where lifetime information earns its keep. Plot each burst's efficiency
-against its **fluorescence-averaged** donor lifetime in the presence of the
+against its **fluorescence-weighted** donor lifetime in the presence of the
 acceptor, $\langle\tau_{D(A)}\rangle_F$ — the lifetime a mono-exponential fit of
 the burst returns. A structurally homogeneous population cannot sit anywhere in
 that plane: it must lie on the **static FRET line**
@@ -145,8 +145,8 @@ line — the residual the lifetime route removes.
 ```
 
 Why the line is *not* the diagonal $E = 1 - \tau/\tau_{D(0)}$: the efficiency is
-an amplitude-weighted quantity and therefore follows the **species-averaged**
-lifetime, while the measured axis is the fluorescence-averaged one,
+weighted by the amplitudes and therefore follows the **species-weighted**
+lifetime, while the measured axis is the fluorescence-weighted one,
 
 $$
 \langle\tau\rangle_x = \frac{\sum_i a_i\tau_i}{\sum_i a_i},
@@ -180,7 +180,7 @@ right-hand panel above.
 
 If a molecule interconverts between two states faster than the burst lasts, the
 two lifetime spectra add as *species* while the plotted lifetime stays
-fluorescence-averaged. The population then leaves the static line and lands on
+fluorescence-weighted. The population then leaves the static line and lands on
 the **dynamic line** connecting the two limiting states, bowing towards longer
 lifetimes {cite}`barth2022`. This is the standard sub-burst-dynamics diagnostic,
 and it is also the reason the lifetime route to $\gamma$ must be run on a sample
@@ -209,7 +209,7 @@ $\tau_{D(0)}$ = 4 ns, $R_0$ = 52 Å and $\sigma$ = 6 Å, the line passes through
 $E = 0.558$ at $\langle\tau\rangle_F$ = 2.0 ns, where the diagonal gives 0.500.
 Because $m_1$ and $m_2$ come from the same sweep, the line is often reported
 as a polynomial $\langle\tau\rangle_x = f(\langle\tau\rangle_F)$, which turns
-a burst's fitted lifetime into its species-averaged lifetime. A
+a burst's fitted lifetime into its species-weighted lifetime. A
 multi-exponential donor is handled the same way, with each donor component
 averaged over $p(R)$ and then over its amplitudes.
 
@@ -235,19 +235,31 @@ $$
 which reduces to the sharp-state line when $m_2 = m_1^2$. Putting the
 linker-averaged lifetimes $m_1^{(i)}$ into the sharp-state formula instead is a
 common shortcut and is wrong. For states at 40 and 70 Å with $\sigma$ = 6 Å,
-it misplaces the line by up to 0.03 in $E$. ChiSurf's
+it misplaces the line by up to 0.035 in $E$. ChiSurf's
 {src}`chisurf/core/fluorescence/fret/lines.py` builds both lines from the
 mixed lifetime spectra and agrees with the moment formula to four decimals.
 
 **More than two states, or other shapes.** A mixture of any lifetime models
 gives the same construction: the spectra add as species and the plotted
-lifetime stays fluorescence-averaged. The FRET-line generator
+lifetime stays fluorescence-weighted. The FRET-line generator
 ({doc}`guide </guides/82_fret_lines>`) sweeps a parameter of any registered
 FRET model (a Gaussian or worm-like-chain distance distribution, a discrete
 distance, a plain lifetime), or the fraction of one component of a mixture.
 Three exchanging states no longer give a line. They fill an area bounded by
 the three pairwise dynamic lines, and every population exchanging among them
 lies inside it {cite}`barth2022`.
+
+**Checked.** With $\tau_{D(0)}$ = 4 ns, $R_0$ = 52 Å and $\sigma$ = 6 Å the static
+line of the program passes through $E$ = 0.937, 0.829, 0.558, 0.267 and 0.129 at
+$\langle\tau\rangle_F$ = 0.5, 1, 2, 3 and 3.5 ns. A numpy evaluation of the moments
+on a fine grid gives the same within 0.0005. The dynamic line between 40 and 70 Å
+equals the mixture of the two lifetime spectra at 49 fractions, and the moment
+formula reproduces that mixture within $10^{-15}$. The FRET-line generator
+computes with the fit models on their distance axis, where a Gaussian has the
+weights $G(R)/R$
+({ref}`the weights on the distance axis <concept-distance-distributions-summary>`).
+Its static line lies 0.001 to 0.002 in $E$ above the one here for $\sigma$ = 6 Å
+and up to 0.014 for $\sigma$ = 12 Å.
 
 **Off the line is not the same as dynamic.** Excess width beyond shot noise
 can come from acceptor photophysics rather than conformational exchange
@@ -297,7 +309,7 @@ model floor. Without lifetimes the species model has more unknowns than
 equations and is never selected. $\alpha$ and $\delta$ need a reference
 population of the species and stay pooled. Per burst, $E$ and $S$ are then
 corrected with the burst's population $\gamma$, weighted by its assignment
-probabilities; in ndXplorer the per-population values become vector constants
+probabilities; in ndX the per-population values become vector constants
 (`gamma[FRET 1]`, …) evaluated on the `Population` and `P(FRET n)` columns.
 
 The static-line caveat matters here: a *dynamic* population also lies off the
@@ -430,6 +442,77 @@ computed from spectra, read from a stored property, or absent. A quantity the
 database cannot supply is left as the user set it rather than defaulted — a
 calibration resting on a guessed quantum yield is worse than one that says it
 does not know.
+
+(concept-accurate-fret-summary)=
+## Model summary
+
+This is what **Accurate FRET** computes when **Calibrate** is pressed
+(`chisurf/plugins/burst/accurate_fret/core.py`, `calibrate`; the estimators are
+those of tttrlib).
+
+**Assumptions.** Each burst is one molecule with a donor, an acceptor or both.
+The four factors are the same for all bursts (or, with donor lifetimes, $\gamma$
+is one number per FRET population). A doubly labelled molecule has one donor and
+one acceptor. The further assumptions are listed under
+[Assumptions worth stating](#assumptions-worth-stating).
+
+**Equations as computed, in this order.**
+
+1. Background: $F_{11} = I_{11} - b_{11}T$, $F_{22} = I_{22} - b_{22}T$,
+   $I_{12} - b_{12}T$, with the rates $b$ in kHz and the duration $T$ of the
+   burst in ms.
+2. Leakage and direct excitation:
+   $F_{12} = (I_{12} - b_{12}T) - \alpha F_{11} - \delta F_{22}$.
+3. Detection: $E = F_{12}/(F_{12} + \gamma F_{11})$.
+4. Excitation: $S = (\gamma F_{11} + F_{12})/(\gamma F_{11} + F_{12} + F_{22}/\beta)$.
+
+$\alpha$ and $\delta$ are the ratios of the summed signals of the donor-only and
+of the acceptor-only bursts. $\gamma$ and $\beta$ follow from the straight line
+$1/S = \Omega + \Sigma E$ through the FRET populations, taken with $\gamma =
+\beta = 1$: $\Omega = 1 + \beta\gamma$ and $\Sigma = \beta(1-\gamma)$, hence
+$\gamma = (\Omega - 1)/(\Omega + \Sigma - 1)$ and $\beta = \Omega + \Sigma - 1$.
+With donor lifetimes $\gamma$ can instead be the value that puts the populations
+on the static FRET line. Classes and factors are computed in turn until the
+factors no longer change.
+
+**Names in the program.**
+
+| Box | Name | Symbol | Unit | Meaning |
+|---|---|---|---|---|
+| **Channels** | **I_DD (donor)**, **I_DA (FRET)**, **I_AA (acceptor)** | $I_{11}$, $I_{12}$, $I_{22}$ | photons | columns of the burst table |
+| | **Donor lifetime** | $\tau_{D(A)}$ | ns | column of the burst table, optional |
+| **Photophysics** | **τ_D(0) (ns)**, **R_0 (Å)**, **Linker width (Å)** | $\tau_{D(0)}$, $R_0$, $\sigma$ | ns, Å, Å | for the FRET lines and the distances |
+| **Background** | **Bg_G\|G (kHz)**, **Bg_R\|G (kHz)**, **Bg_R\|R (kHz)** | $b_{11}$, $b_{12}$, $b_{22}$ | kHz | rates of the three signals |
+| **Procedure** | **Gamma from** | | | `es`: the line $1/S$ against $E$; `lifetime`: the static FRET line; `combined`: the mean of both; `auto`: the program chooses |
+| | **Max FRET populations**, **Min bursts per population**, **Bootstrap resamples** | | 1 | 3, 20 and 50 at first |
+| table of factors | **Factor** α, β, γ, δ with **Value**, **±**, **Determined by** | $\alpha$, $\beta$, $\gamma$, $\delta$ | 1 | the result |
+
+**Objective.** The classes are a Gaussian mixture over $S$ (or over the declared
+columns). No likelihood of the photons is maximised; the factors are moments of
+the classes and a straight-line fit.
+
+**Uncertainty.** The column **±** is the standard deviation of the factor over
+the bootstrap resamples of the bursts. With an optics prior, value and
+uncertainty are the precision-weighted combination given under
+[From estimates to a posterior](#from-estimates-to-a-posterior). The error of
+$E$ follows from the derivatives under [Error bars](#error-bars).
+
+**Where it fails.** One FRET population does not determine $\gamma$ from the
+line. A class with fewer bursts than **Min bursts per population** gives no
+factor; the table then says *not identified; retained value*. $E$ has no
+meaning for a burst without donor signal ($F_{11} \le 0$ and $F_{12} \le 0$);
+the program writes 0 there.
+
+**Checked.** 1800 simulated bursts (two FRET populations with $E$ = 0.25 and
+0.75, 300 donor-only and 300 acceptor-only bursts, 80 to 300 photons each,
+Poisson noise) with $\alpha$ = 0.08, $\beta$ = 0.8, $\gamma$ = 1.3, $\delta$ =
+0.05. Mean of 12 simulations: $\alpha$ = 0.0800, $\beta$ = 0.802, $\gamma$ =
+1.294, $\delta$ = 0.0493. The scatter between the simulations (0.0010, 0.0053,
+0.0125, 0.0009) is what the column **±** states (0.0011, 0.0054, 0.0163,
+0.0009). $\delta$ is 1.4 % low, 2.6 standard errors of its mean: 6 to 12 of
+the 300 acceptor-only bursts are not assigned to their class. The populations
+come out at $E$ = 0.250 and 0.748 with $S$ = 0.500. Per burst, $E$ and $S$ of
+the program equal the equations above with the reported factors exactly.
 
 ## Assumptions worth stating
 

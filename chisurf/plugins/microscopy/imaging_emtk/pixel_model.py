@@ -78,17 +78,13 @@ class PixelModelMixin(WindowsPreflightMixin, EmtkModelMixin, _Host):
         return self.WINDOW_KIND or self.TOOL_NAME.lower().replace(" ", "_")
 
     # -- choices and enabling ---------------------------------------------- #
-    def enabled(self, name: str) -> bool:
-        """Actions are greyed while a worker runs (its result replaces the model's state)."""
-        if self.busy:
-            return False
-        if name == "next_step":
-            return bool(getattr(self, "has_host", False))
-        if name in ("request_hdf5", "save_container", "open_ndx"):
-            return bool(self._columns)
-        if name == "run_maps":
-            return bool(self.filename)
-        return True
+    def disabled_reason(self, name: str) -> str:
+        """Why the action *name* cannot be used yet ('' when it can)."""
+        if name in ("request_hdf5", "save_container", "open_ndx") and not self._columns:
+            return "Press Run first."
+        if name == "run_maps" and not self.filename:
+            return "Pick a photon stream in the Input section first."
+        return ""
 
     def colormap_choices(self) -> list[str]:
         return ["magma", "inferno", "viridis", "gray"]
@@ -290,12 +286,6 @@ class PixelModelMixin(WindowsPreflightMixin, EmtkModelMixin, _Host):
         self.notify("ndx")
 
     #: set by the app, which owns the coordinator
-    next_callback: Any = None
-
-    def next_step(self) -> None:
-        """Go on to the next analysis step (the app hands the file and the HDF5 to the coordinator)."""
-        if callable(self.next_callback):
-            self.next_callback()
 
     # -- the tab that is shown (a choice, because a row of ten tabs does not fit a window) -------------------- #
     view_tab: str = ""

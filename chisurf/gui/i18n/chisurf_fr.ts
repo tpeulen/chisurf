@@ -11757,7 +11757,7 @@ L'aperçu se met à jour en direct au fil de vos modifications.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="894" />
             <source>Apply the burst/count-rate filter (channel/µt/dMT selections always apply).</source>
-            <translation>Appliquer le filtre de salves / taux de comptage (les sélections voie/µt/dMT s'appliquent toujours).</translation>
+            <translation>Appliquer le filtre de bursts / taux de comptage (les sélections voie/µt/dMT s'appliquent toujours).</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="898" />
@@ -12107,32 +12107,32 @@ L'aperçu se met à jour en direct au fil de vos modifications.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1301" />
             <source>Burst IRF &amp; Background</source>
-            <translation>FRI et bruit de fond des salves</translation>
+            <translation>FRI et bruit de fond des bursts</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1304" />
             <source>Burst Variance Analysis for single-molecule FRET experiments.</source>
-            <translation>Analyse de variance des salves pour les expériences de FRET sur molécule unique.</translation>
+            <translation>Analyse de variance des bursts pour les expériences de FRET sur molécule unique.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1328" />
             <source>Burst selection and FRET analysis for single-molecule fluorescence data.</source>
-            <translation>Sélection de salves et analyse FRET pour les données de fluorescence sur molécule unique.</translation>
+            <translation>Sélection de bursts et analyse FRET pour les données de fluorescence sur molécule unique.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1338" />
             <source>Burst-detection threshold (Kalman).</source>
-            <translation>Seuil de détection de salves (Kalman).</translation>
+            <translation>Seuil de détection de bursts (Kalman).</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1339" />
             <source>Burst-search minimum photons. Photons NOT in a burst are treated as background/scatter.</source>
-            <translation>Nombre minimal de photons pour la recherche de salves. Les photons hors salve sont traités comme bruit de fond/diffusé.</translation>
+            <translation>Nombre minimal de photons pour la recherche de bursts. Les photons hors burst sont traités comme bruit de fond/diffusé.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1340" />
             <source>Burst-search time window (ms).</source>
-            <translation>Fenêtre temporelle de recherche de salves (ms).</translation>
+            <translation>Fenêtre temporelle de recherche de bursts (ms).</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1354" />
@@ -12567,7 +12567,7 @@ L'aperçu se met à jour en direct au fil de vos modifications.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1973" />
             <source>Compute fluorescence correlation functions on a per-burst basis from Burst-ID (.bst) / BUR files.</source>
-            <translation>Calculer les fonctions de corrélation de fluorescence par salve à partir de fichiers Burst-ID (.bst) / BUR.</translation>
+            <translation>Calculer les fonctions de corrélation de fluorescence par burst à partir de fichiers Burst-ID (.bst) / BUR.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1974" />
@@ -12582,7 +12582,7 @@ L'aperçu se met à jour en direct au fil de vos modifications.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1981" />
             <source>Compute the FRET-2CDE / ALEX-2CDE burst feature.</source>
-            <translation>Calculer la caractéristique de salve FRET-2CDE / ALEX-2CDE.</translation>
+            <translation>Calculer la caractéristique de burst FRET-2CDE / ALEX-2CDE.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="372" />
@@ -12747,7 +12747,7 @@ L'aperçu se met à jour en direct au fil de vos modifications.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2188" />
             <source>Correlate every burst x pair for one TTTR file.</source>
-            <translation>Corréler chaque paire salve × pour un fichier TTTR.</translation>
+            <translation>Corréler chaque paire burst × pour un fichier TTTR.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2193" />
@@ -13517,7 +13517,7 @@ L'aperçu se met à jour en direct au fil de vos modifications.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3096" />
             <source>Estimate detector background rates from TTTR burst data.</source>
-            <translation>Estimer les taux de bruit de fond des détecteurs à partir des données de salves TTTR.</translation>
+            <translation>Estimer les taux de bruit de fond des détecteurs à partir des données de bursts TTTR.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3114" />
@@ -13607,7 +13607,7 @@ L'aperçu se met à jour en direct au fil de vos modifications.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3332" />
             <source>Extract a per-detector IRF and background rate from the non-burst photons of a single-molecule measurement, and feed them to the burst MLE lifetime fit.</source>
-            <translation>Extraire une FRI et un taux de bruit de fond par détecteur à partir des photons hors salve d'une mesure sur molécule unique, et les fournir à l'ajustement de durée de vie MLE des salves.</translation>
+            <translation>Extraire une FRI et un taux de bruit de fond par détecteur à partir des photons hors burst d'une mesure sur molécule unique, et les fournir à l'ajustement de durée de vie MLE des bursts.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="717" />
@@ -13727,7 +13727,7 @@ L'aperçu se met à jour en direct au fil de vos modifications.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3411" />
             <source>FRET-2CDE / ALEX-2CDE per-burst dynamics feature (Tomov et al. 2012).</source>
-            <translation>Caractéristique de dynamique par salve FRET-2CDE / ALEX-2CDE (Tomov et al. 2012).</translation>
+            <translation>Caractéristique de dynamique par burst FRET-2CDE / ALEX-2CDE (Tomov et al. 2012).</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3414" />
@@ -13922,7 +13922,7 @@ L'aperçu se met à jour en direct au fil de vos modifications.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3613" />
             <source>Fit photon-by-photon HMM (H2MM) models over burst data.</source>
-            <translation>Ajuster des modèles HMM photon par photon (H2MM) sur les données de salves.</translation>
+            <translation>Ajuster des modèles HMM photon par photon (H2MM) sur les données de bursts.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3622" />
@@ -13967,7 +13967,7 @@ L'aperçu se met à jour en direct au fil de vos modifications.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3686" />
             <source>Fix / Initialize</source>
-            <translation>Fixer / Initialiser</translation>
+            <translation>Réparer / Initialiser</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3703" />
@@ -14062,7 +14062,7 @@ L'aperçu se met à jour en direct au fil de vos modifications.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3764" />
             <source>For burst-wise FCS and correlator tools, ChiSurf needs to know which detector channels (or channel pairs) belong to a correlation setup. Create at least one setup below and save it.</source>
-            <translation>Pour les outils FCS par salve et le corrélateur, ChiSurf doit savoir quelles voies de détecteur (ou paires de voies) appartiennent à un montage de corrélation. Créez au moins un montage ci-dessous et enregistrez-le.</translation>
+            <translation>Pour les outils FCS par burst et le corrélateur, ChiSurf doit savoir quelles voies de détecteur (ou paires de voies) appartiennent à un montage de corrélation. Créez au moins un montage ci-dessous et enregistrez-le.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3772" />
@@ -14241,8 +14241,8 @@ L'aperçu se met à jour en direct au fil de vos modifications.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3912" />
-            <source>G_c(t_c)</source>
-            <translation>G_c(t_c)</translation>
+            <source>G_{c}(t_{c})</source>
+            <translation>G_{c}(t_{c})</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3926" />
@@ -14482,7 +14482,7 @@ L'aperçu se met à jour en direct au fil de vos modifications.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4267" />
             <source>IRF (non-burst scatter)</source>
-            <translation>FRI (diffusé hors salve)</translation>
+            <translation>FRI (diffusé hors burst)</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4268" />
@@ -14662,7 +14662,7 @@ L'aperçu se met à jour en direct au fil de vos modifications.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4457" />
             <source>Inspect burstwise analysis tables and plots.</source>
-            <translation>Inspecter les tableaux et tracés d'analyse par salve.</translation>
+            <translation>Inspecter les tableaux et tracés d'analyse par burst.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4485" />
@@ -14687,7 +14687,7 @@ L'aperçu se met à jour en direct au fil de vos modifications.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4496" />
             <source>Integrated burst workflow with burst selection, BVA, burst MLE, burst browser, and background estimation.</source>
-            <translation>Flux de travail de salves intégré avec sélection de salves, BVA, MLE de salves, navigateur de salves et estimation du bruit de fond.</translation>
+            <translation>Flux de travail de bursts intégré avec sélection de bursts, BVA, MLE de bursts, navigateur de bursts et estimation du bruit de fond.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1018" />
@@ -15442,12 +15442,12 @@ L'aperçu se met à jour en direct au fil de vos modifications.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5286" />
             <source>Maximum gap between bursts to merge (Kalman).</source>
-            <translation>Écart maximal entre salves à fusionner (Kalman).</translation>
+            <translation>Écart maximal entre bursts à fusionner (Kalman).</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5289" />
             <source>Maximum likelihood lifetime analysis for single-molecule burst data.</source>
-            <translation>Analyse de durée de vie par maximum de vraisemblance pour les données de salves sur molécule unique.</translation>
+            <translation>Analyse de durée de vie par maximum de vraisemblance pour les données de bursts sur molécule unique.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5290" />
@@ -15607,7 +15607,7 @@ L'aperçu se met à jour en direct au fil de vos modifications.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5434" />
             <source>Micro-time coarsening for the MLE IRF/background patterns (match the burst-MLE binning).</source>
-            <translation>Élargissement de micro-temps pour les motifs FRI/bruit de fond MLE (à accorder avec le regroupement MLE des salves).</translation>
+            <translation>Élargissement de micro-temps pour les motifs FRI/bruit de fond MLE (à accorder avec le regroupement MLE des bursts).</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5437" />
@@ -15652,7 +15652,7 @@ L'aperçu se met à jour en direct au fil de vos modifications.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5479" />
             <source>Min photons/burst</source>
-            <translation>Photons/salve min</translation>
+            <translation>Photons/burst min</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5486" />
@@ -15667,7 +15667,7 @@ L'aperçu se met à jour en direct au fil de vos modifications.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5490" />
             <source>Minimum burst length in bins (Kalman).</source>
-            <translation>Longueur minimale de salve en casiers (Kalman).</translation>
+            <translation>Longueur minimale de burst en casiers (Kalman).</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5492" />
@@ -15682,7 +15682,7 @@ L'aperçu se met à jour en direct au fil de vos modifications.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5497" />
             <source>Minimum photons per burst (burst) / max photons in window (count-rate).</source>
-            <translation>Photons minimaux par salve (salve) / photons max dans la fenêtre (taux de comptage).</translation>
+            <translation>Photons minimaux par burst (burst) / photons max dans la fenêtre (taux de comptage).</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5499" />
@@ -15837,7 +15837,7 @@ L'aperçu se met à jour en direct au fil de vos modifications.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5596" />
             <source>Multidimensional fluorescence data analysis and visualization tool. Supports burst analysis, multiparameter fluorescence detection (MFD), FRET calculations, and interactive selection/filtering of burst events for both single-molecule and image spectroscopy data.</source>
-            <translation>Outil d'analyse et de visualisation de données de fluorescence multidimensionnelles. Prend en charge l'analyse de salves, la détection de fluorescence multiparamétrique (MFD), les calculs FRET et la sélection/le filtrage interactif d'événements de salve pour les données de spectroscopie sur molécule unique comme d'imagerie.</translation>
+            <translation>Outil d'analyse et de visualisation de données de fluorescence multidimensionnelles. Prend en charge l'analyse de bursts, la détection de fluorescence multiparamétrique (MFD), les calculs FRET et la sélection/le filtrage interactif d'événements de burst pour les données de spectroscopie sur molécule unique comme d'imagerie.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5605" />
@@ -16067,7 +16067,7 @@ L'aperçu se met à jour en direct au fil de vos modifications.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5915" />
             <source>Number of photons over which the local count rate is computed (burst mode).</source>
-            <translation>Nombre de photons sur lequel le taux de comptage local est calculé (mode salve).</translation>
+            <translation>Nombre de photons sur lequel le taux de comptage local est calculé (mode burst).</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5943" />
@@ -16352,12 +16352,12 @@ L'aperçu se met à jour en direct au fil de vos modifications.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6450" />
             <source>Parse a BUR file into TTTR path + burst ranges.</source>
-            <translation>Analyser un fichier BUR en chemin TTTR + plages de salves.</translation>
+            <translation>Analyser un fichier BUR en chemin TTTR + plages de bursts.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6451" />
             <source>Parse a Burst-ID .bst file into TTTR path + burst ranges.</source>
-            <translation>Analyser un fichier Burst-ID .bst en chemin TTTR + plages de salves.</translation>
+            <translation>Analyser un fichier Burst-ID .bst en chemin TTTR + plages de bursts.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6452" />
@@ -16442,7 +16442,7 @@ L'aperçu se met à jour en direct au fil de vos modifications.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6503" />
             <source>Per-burst correlation curve (points) and its fit (line).</source>
-            <translation>Courbe de corrélation par salve (points) et son ajustement (ligne).</translation>
+            <translation>Courbe de corrélation par burst (points) et son ajustement (ligne).</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6507" />
@@ -16457,7 +16457,7 @@ L'aperçu se met à jour en direct au fil de vos modifications.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6512" />
             <source>Per-detector scatter-derived IRF from the non-burst photons (log y).</source>
-            <translation>FRI dérivée du diffusé par détecteur à partir des photons hors salve (log y).</translation>
+            <translation>FRI dérivée du diffusé par détecteur à partir des photons hors burst (log y).</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6514" />
@@ -16612,7 +16612,7 @@ L'aperçu se met à jour en direct au fil de vos modifications.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6590" />
             <source>Photon time padding added around each burst before correlation.</source>
-            <translation>Marge temporelle de photons ajoutée autour de chaque salve avant la corrélation.</translation>
+            <translation>Marge temporelle de photons ajoutée autour de chaque burst avant la corrélation.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6591" />
@@ -16622,7 +16622,7 @@ L'aperçu se met à jour en direct au fil de vos modifications.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6592" />
             <source>Photon-by-photon Hidden Markov Model (H2MM) analysis of single-molecule FRET burst data, with BIC/ICL state selection and Viterbi dwell/transition analysis.</source>
-            <translation>Analyse par modèle de Markov caché photon par photon (H2MM) des données de salves FRET sur molécule unique, avec sélection d'états BIC/ICL et analyse des séjours/transitions de Viterbi.</translation>
+            <translation>Analyse par modèle de Markov caché photon par photon (H2MM) des données de bursts FRET sur molécule unique, avec sélection d'états BIC/ICL et analyse des séjours/transitions de Viterbi.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6595" />
@@ -16842,7 +16842,7 @@ L'aperçu se met à jour en direct au fil de vos modifications.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7103" />
             <source>Probability of a burst start in any bin (BOCPD).</source>
-            <translation>Probabilité de début de salve dans un casier quelconque (BOCPD).</translation>
+            <translation>Probabilité de début de burst dans un casier quelconque (BOCPD).</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7105" />
@@ -16957,7 +16957,7 @@ L'aperçu se met à jour en direct au fil de vos modifications.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7203" />
             <source>Quantile of the non-burst micro-time histogram taken as the flat dark-count floor, subtracted before normalising the IRF.</source>
-            <translation>Quantile de l'histogramme de micro-temps hors salve pris comme plancher plat de comptage sombre, soustrait avant la normalisation de la FRI.</translation>
+            <translation>Quantile de l'histogramme de micro-temps hors burst pris comme plancher plat de comptage sombre, soustrait avant la normalisation de la FRI.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7205" />
@@ -17352,7 +17352,7 @@ L'aperçu se met à jour en direct au fil de vos modifications.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7814" />
             <source>Resolve 2CDE settings and folders from a burst workflow context.</source>
-            <translation>Résoudre les réglages et dossiers 2CDE depuis un contexte de flux de travail de salves.</translation>
+            <translation>Résoudre les réglages et dossiers 2CDE depuis un contexte de flux de travail de bursts.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7815" />
@@ -17362,12 +17362,12 @@ L'aperçu se met à jour en direct au fil de vos modifications.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7816" />
             <source>Resolve H2MM settings and folders from a burst workflow context.</source>
-            <translation>Résoudre les réglages et dossiers H2MM depuis un contexte de flux de travail de salves.</translation>
+            <translation>Résoudre les réglages et dossiers H2MM depuis un contexte de flux de travail de bursts.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7817" />
             <source>Resolve MLE burst files and channel definitions from workflow context.</source>
-            <translation>Résoudre les fichiers de salves MLE et les définitions de voies depuis le contexte de flux de travail.</translation>
+            <translation>Résoudre les fichiers de bursts MLE et les définitions de voies depuis le contexte de flux de travail.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7818" />
@@ -17442,12 +17442,12 @@ L'aperçu se met à jour en direct au fil de vos modifications.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7890" />
             <source>Return the Burst MLE workflow contract.</source>
-            <translation>Renvoyer le contrat de flux de travail MLE de salves.</translation>
+            <translation>Renvoyer le contrat de flux de travail MLE de bursts.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7891" />
             <source>Return the Burst Selection workflow contract.</source>
-            <translation>Renvoyer le contrat de flux de travail de sélection de salves.</translation>
+            <translation>Renvoyer le contrat de flux de travail de sélection de bursts.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7892" />
@@ -17592,7 +17592,7 @@ L'aperçu se met à jour en direct au fil de vos modifications.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8026" />
             <source>Run Burst Variance Analysis over burst data.</source>
-            <translation>Exécuter l'analyse de variance des salves sur les données de salves.</translation>
+            <translation>Exécuter l'analyse de variance des bursts sur les données de bursts.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8029" />
@@ -17632,7 +17632,7 @@ L'aperçu se met à jour en direct au fil de vos modifications.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8046" />
             <source>Run burst selection analysis over TTTR files.</source>
-            <translation>Exécuter l'analyse de sélection de salves sur les fichiers TTTR.</translation>
+            <translation>Exécuter l'analyse de sélection de bursts sur les fichiers TTTR.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8056" />
@@ -17642,7 +17642,7 @@ L'aperçu se met à jour en direct au fil de vos modifications.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8059" />
             <source>Run photon filtering and burst finding for diagnostic plots.</source>
-            <translation>Exécuter le filtrage des photons et la recherche de salves pour les tracés de diagnostic.</translation>
+            <translation>Exécuter le filtrage des photons et la recherche de bursts pour les tracés de diagnostic.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8060" />
@@ -17977,7 +17977,7 @@ L'aperçu se met à jour en direct au fil de vos modifications.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8812" />
             <source>Sliding photon window used by the burst search to estimate the local count rate.</source>
-            <translation>Fenêtre glissante de photons utilisée par la recherche de salves pour estimer le taux de comptage local.</translation>
+            <translation>Fenêtre glissante de photons utilisée par la recherche de bursts pour estimer le taux de comptage local.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8828" />
@@ -18217,7 +18217,7 @@ L'aperçu se met à jour en direct au fil de vos modifications.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9020" />
             <source>State patch events for burst selection plugin</source>
-            <translation>Événements de correctif d'état pour l'extension de sélection de salves</translation>
+            <translation>Événements de correctif d'état pour l'extension de sélection de bursts</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9021" />
@@ -18745,7 +18745,7 @@ Enregistrer un fichier LUT ou un settings.tttr.json (onglet ②) est optionnel �
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10543" />
             <source>Upper inter-photon-time threshold; also the burst/count-rate time window.</source>
-            <translation>Seuil supérieur du temps inter-photon ; également la fenêtre temporelle de salve/taux de comptage.</translation>
+            <translation>Seuil supérieur du temps inter-photon ; également la fenêtre temporelle de burst/taux de comptage.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10547" />
@@ -19110,7 +19110,7 @@ Enregistrer un fichier LUT ou un settings.tttr.json (onglet ②) est optionnel �
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11260" />
             <source>burst / count-rate thresholding, or change-point burst detection (BOCPD / Kalman / CUSUM).</source>
-            <translation>seuillage par salve / taux de comptage, ou détection de salves par point de rupture (BOCPD / Kalman / CUSUM).</translation>
+            <translation>seuillage par burst / taux de comptage, ou détection de bursts par point de rupture (BOCPD / Kalman / CUSUM).</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11267" />
@@ -19619,8 +19619,8 @@ Enregistrer un fichier LUT ou un settings.tttr.json (onglet ②) est optionnel �
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11659" />
-            <source>t_c (ms)</source>
-            <translation>t_c (ms)</translation>
+            <source>t_{c} (ms)</source>
+            <translation>t_{c} (ms)</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11661" />
@@ -19840,7 +19840,7 @@ Enregistrer un fichier LUT ou un settings.tttr.json (onglet ②) est optionnel �
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11837" />
             <source>σ (Å)</source>
-            <translation type="obsolete">σ (Å)</translation>
+            <translation>σ (Å)</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11839" />
@@ -20100,12 +20100,12 @@ Enregistrer un fichier LUT ou un settings.tttr.json (onglet ②) est optionnel �
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1299" />
             <source>Burst Browser</source>
-            <translation>Navigateur de salves</translation>
+            <translation>Navigateur de bursts</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1343" />
             <source>Bursts</source>
-            <translation>Salves</translation>
+            <translation>Bursts</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1099" />
@@ -20115,7 +20115,7 @@ Enregistrer un fichier LUT ou un settings.tttr.json (onglet ②) est optionnel �
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1297" />
             <source>Burst Background</source>
-            <translation>Bruit de fond des salves</translation>
+            <translation>Bruit de fond des bursts</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4525" />
@@ -21211,7 +21211,7 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="109" />
             <source>3 — PDA3c (burst table)</source>
-            <translation>3 — PDA3c (table des salves)</translation>
+            <translation>3 — PDA3c (table des bursts)</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="54" />
@@ -21231,7 +21231,7 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="424" />
             <source>A population with fewer bursts is ignored rather than used for a factor. Raise it for noisy data so a handful of outliers cannot define a correction factor.</source>
-            <translation>Une population comptant moins de salves est ignorée plutôt qu'utilisée pour un facteur. Augmentez cette valeur pour des données bruitées, afin qu'une poignée de valeurs aberrantes ne puisse pas définir un facteur de correction.</translation>
+            <translation>Une population comptant moins de bursts est ignorée plutôt qu'utilisée pour un facteur. Augmentez cette valeur pour des données bruitées, afin qu'une poignée de valeurs aberrantes ne puisse pas définir un facteur de correction.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="446" />
@@ -21276,7 +21276,7 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="560" />
             <source>Accurate FRET (Hellenkamp): automatic alpha/beta/gamma/delta from the burst populations, the optics prior of a saved light path and the static FRET line, with E-S and E-lifetime views.</source>
-            <translation>FRET exact (Hellenkamp) : alpha/bêta/gamma/delta automatiques à partir des populations de salves, de l'a priori optique d'un chemin optique enregistré et de la ligne FRET statique, avec des vues E-S et E-durée de vie.</translation>
+            <translation>FRET exact (Hellenkamp) : alpha/bêta/gamma/delta automatiques à partir des populations de bursts, de l'a priori optique d'un chemin optique enregistré et de la ligne FRET statique, avec des vues E-S et E-durée de vie.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="723" />
@@ -21291,7 +21291,7 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="765" />
             <source>Also draw the dynamic FRET line between the two extreme populations found. Populations lying on it (rather than on the static line) exchange between two states faster than the burst duration.</source>
-            <translation>Tracer également la ligne FRET dynamique entre les deux populations extrêmes trouvées. Les populations situées dessus (plutôt que sur la ligne statique) échangent entre deux états plus vite que la durée de la salve.</translation>
+            <translation>Tracer également la ligne FRET dynamique entre les deux populations extrêmes trouvées. Les populations situées dessus (plutôt que sur la ligne statique) échangent entre deux états plus vite que la durée du burst.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="876" />
@@ -21391,12 +21391,12 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1327" />
             <source>Burst search (variable duration)</source>
-            <translation>Recherche de salves (durée variable)</translation>
+            <translation>Recherche de bursts (durée variable)</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1332" />
             <source>Burst table</source>
-            <translation>Table des salves</translation>
+            <translation>Table des bursts</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1362" />
@@ -21446,7 +21446,7 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2180" />
             <source>Corrected efficiency against corrected stoichiometry, coloured by the class each burst was automatically assigned to. Donor-only sits near S = 1, acceptor-only near S = 0, and the doubly labelled populations near S = 0.5 once beta is right.</source>
-            <translation>Efficacité corrigée en fonction de la stœchiométrie corrigée, colorée selon la classe attribuée automatiquement à chaque salve. Le donneur seul se situe près de S = 1, l'accepteur seul près de S = 0, et les populations doublement marquées près de S = 0,5 une fois bêta correct.</translation>
+            <translation>Efficacité corrigée en fonction de la stœchiométrie corrigée, colorée selon la classe attribuée automatiquement à chaque burst. Le donneur seul se situe près de S = 1, l'accepteur seul près de S = 0, et les populations doublement marquées près de S = 0,5 une fois bêta correct.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2182" />
@@ -21721,12 +21721,12 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3978" />
             <source>Gives each species its own burst-size distribution, stretched by a brightness derived from its distances (not a fitted parameter). Changes the likelihood normalisation, so chi2r is not comparable across the switch.</source>
-            <translation>Donne à chaque espèce sa propre distribution de tailles de salves, étirée par une brillance déduite de ses distances (et non un paramètre ajusté). Modifie la normalisation de la vraisemblance : chi2r n'est donc pas comparable de part et d'autre de ce basculement.</translation>
+            <translation>Donne à chaque espèce sa propre distribution de tailles de bursts, étirée par une brillance déduite de ses distances (et non un paramètre ajusté). Modifie la normalisation de la vraisemblance : chi2r n'est donc pas comparable de part et d'autre de ce basculement.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4109" />
             <source>Histogram of the accurate efficiency over the doubly labelled bursts.</source>
-            <translation>Histogramme de l'efficacité exacte sur les salves doublement marquées.</translation>
+            <translation>Histogramme de l'efficacité exacte sur les bursts doublement marqués.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4208" />
@@ -21741,7 +21741,7 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4241" />
             <source>How the photon stream is cut into observations. A burst search finds windows where the flux is high enough, so their durations vary and the time-window setting is only a lower bound. Fixed bins cut the whole stream into abutting windows of exactly that length — the segmentation classic PDA assumes, and the one a dynamic model needs, because exchange is measured in transitions per observation and that requires a known observation time. Read the same file at several bin widths to fit them together for an absolute rate.</source>
-            <translation>Comment le flux de photons est découpé en observations. Une recherche de salves trouve les fenêtres où le flux est suffisamment élevé : leurs durées varient donc et le réglage de fenêtre temporelle n'est qu'une borne inférieure. Les casiers fixes découpent tout le flux en fenêtres jointives d'exactement cette longueur — la segmentation que suppose la PDA classique, et celle dont un modèle dynamique a besoin, car l'échange se mesure en transitions par observation, ce qui exige un temps d'observation connu. Lisez le même fichier à plusieurs largeurs de casier et ajustez-les ensemble pour obtenir un taux absolu.</translation>
+            <translation>Comment le flux de photons est découpé en observations. Une recherche de bursts trouve les fenêtres où le flux est suffisamment élevé : leurs durées varient donc et le réglage de fenêtre temporelle n'est qu'une borne inférieure. Les casiers fixes découpent tout le flux en fenêtres jointives d'exactement cette longueur — la segmentation que suppose la PDA classique, et celle dont un modèle dynamique a besoin, car l'échange se mesure en transitions par observation, ce qui exige un temps d'observation connu. Lisez le même fichier à plusieurs largeurs de casier et ajustez-les ensemble pour obtenir un taux absolu.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4298" />
@@ -21926,7 +21926,7 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5468" />
             <source>Min bursts per population</source>
-            <translation>Salves min par population</translation>
+            <translation>Bursts min par population</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5481" />
@@ -21956,7 +21956,7 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5861" />
             <source>Number of bursts.</source>
-            <translation>Nombre de salves.</translation>
+            <translation>Nombre de bursts.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5873" />
@@ -22046,7 +22046,7 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6505" />
             <source>Per-burst table to calibrate: any delimited text file (.csv/.tsv/.txt/.bur) or an .npz archive, with one row per burst and one column per signal. Files can also be dropped on the window. Use the toolbar's ndX button instead to calibrate exactly the bursts currently open there.</source>
-            <translation>Table par salve à calibrer : n'importe quel fichier texte délimité (.csv/.tsv/.txt/.bur) ou une archive .npz, avec une ligne par salve et une colonne par signal. Les fichiers peuvent aussi être déposés sur la fenêtre. Utilisez plutôt le bouton ndX de la barre d'outils pour calibrer exactement les salves qui y sont ouvertes.</translation>
+            <translation>Table par burst à calibrer : n'importe quel fichier texte délimité (.csv/.tsv/.txt/.bur) ou une archive .npz, avec une ligne par burst et une colonne par signal. Les fichiers peuvent aussi être déposés sur la fenêtre. Utilisez plutôt le bouton ndX de la barre d'outils pour calibrer exactement les bursts qui y sont ouverts.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6566" />
@@ -22096,7 +22096,7 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6748" />
             <source>Plotted bursts</source>
-            <translation>Salves tracées</translation>
+            <translation>Bursts tracés</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6806" />
@@ -22346,7 +22346,7 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8942" />
             <source>Standard uncertainty: bootstrapped from the bursts, and narrowed by the optics prior when one is used.</source>
-            <translation>Incertitude type : obtenue par bootstrap sur les salves, et resserrée par l'a priori optique lorsqu'il en est utilisé un.</translation>
+            <translation>Incertitude type : obtenue par bootstrap sur les bursts, et resserrée par l'a priori optique lorsqu'il en est utilisé un.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9126" />
@@ -22376,7 +22376,7 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9768" />
             <source>The multiparameter plot the calibration is judged on: each burst's efficiency against its donor lifetime, with the static FRET line (white) and, optionally, the dynamic line (red dashed). A correctly calibrated static sample lies on the static line; a population bowing towards the dynamic line exchanges within the burst.</source>
-            <translation>Le graphe multiparamétrique sur lequel la calibration est jugée : l'efficacité de chaque salve en fonction de sa durée de vie du donneur, avec la ligne FRET statique (blanche) et, en option, la ligne dynamique (rouge pointillée). Un échantillon statique correctement calibré se situe sur la ligne statique ; une population s'infléchissant vers la ligne dynamique échange au sein de la salve.</translation>
+            <translation>Le graphe multiparamétrique sur lequel la calibration est jugée : l'efficacité de chaque burst en fonction de sa durée de vie du donneur, avec la ligne FRET statique (blanche) et, en option, la ligne dynamique (rouge pointillée). Un échantillon statique correctement calibré se situe sur la ligne statique ; une population s'infléchissant vers la ligne dynamique échange au sein du burst.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9976" />
@@ -22431,7 +22431,7 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10399" />
             <source>Two effects that change what a species contributes without changing its distances. Swapped labels: when the two labelling sites are chemically equivalent, green and red land on either one, so each population has a mirror with R(BG) and R(BR) exchanged. Brightness: energy transfer moves photons between channels of different detection efficiency, so a species can be genuinely dimmer and produce smaller bursts.</source>
-            <translation>Deux effets qui modifient la contribution d'une espèce sans changer ses distances. Marquages permutés : lorsque les deux sites de marquage sont chimiquement équivalents, le vert et le rouge se placent indifféremment sur l'un ou l'autre, si bien que chaque population a une image miroir avec R(BG) et R(BR) échangés. Brillance : le transfert d'énergie déplace des photons entre des voies d'efficacité de détection différente, une espèce peut donc être réellement moins lumineuse et produire des salves plus petites.</translation>
+            <translation>Deux effets qui modifient la contribution d'une espèce sans changer ses distances. Marquages permutés : lorsque les deux sites de marquage sont chimiquement équivalents, le vert et le rouge se placent indifféremment sur l'un ou l'autre, si bien que chaque population a une image miroir avec R(BG) et R(BR) échangés. Brillance : le transfert d'énergie déplace des photons entre des voies d'efficacité de détection différente, une espèce peut donc être réellement moins lumineuse et produire des bursts plus petits.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10400" />
@@ -22461,7 +22461,7 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10546" />
             <source>Upper limit of bursts drawn in the scatter plots (the calibration always uses all of them).</source>
-            <translation>Limite supérieure du nombre de salves tracées dans les nuages de points (la calibration les utilise toujours toutes).</translation>
+            <translation>Limite supérieure du nombre de bursts tracés dans les nuages de points (la calibration les utilise toujours tous).</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10594" />
@@ -22476,7 +22476,7 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10720" />
             <source>Vertical distance from the static FRET line. Near zero means a static, structurally homogeneous population; a clearly positive value means sub-burst dynamics.</source>
-            <translation>Distance verticale à la ligne FRET statique. Proche de zéro, la population est statique et structurellement homogène ; une valeur nettement positive indique une dynamique au sein de la salve.</translation>
+            <translation>Distance verticale à la ligne FRET statique. Proche de zéro, la population est statique et structurellement homogène ; une valeur nettement positive indique une dynamique au sein du burst.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10729" />
@@ -22756,7 +22756,7 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1349" />
             <source>Bursts with fewer photons are dropped. A burst too short to show a spread of interphoton gaps contributes nothing to the kinetics and only costs time.</source>
-            <translation>Les salves comptant moins de photons sont écartées. Une salve trop courte pour montrer une dispersion des intervalles entre photons n'apporte rien à la cinétique et ne fait que coûter du temps.</translation>
+            <translation>Les bursts comptant moins de photons sont écartés. Un burst trop court pour montrer une dispersion des intervalles entre photons n'apporte rien à la cinétique et ne fait que coûter du temps.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1345" />
@@ -22861,7 +22861,7 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2500" />
             <source>Detected photons per second within a burst. This sets the fastest exchange that can be resolved at all: nothing faster than the interphoton time is visible.</source>
-            <translation>Photons détectés par seconde au sein d'une salve. Cela fixe l'échange le plus rapide qui puisse être résolu : rien de plus rapide que le temps entre photons n'est visible.</translation>
+            <translation>Photons détectés par seconde au sein d'un burst. Cela fixe l'échange le plus rapide qui puisse être résolu : rien de plus rapide que le temps entre photons n'est visible.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2503" />
@@ -23141,7 +23141,7 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4616" />
             <source>Keep at most this many bursts; 0 uses all of them. Lower it for a quick first look.</source>
-            <translation>Conserver au plus ce nombre de salves ; 0 les utilise toutes. À réduire pour un premier aperçu rapide.</translation>
+            <translation>Conserver au plus ce nombre de bursts ; 0 les utilise tous. À réduire pour un premier aperçu rapide.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4703" />
@@ -23196,7 +23196,7 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5253" />
             <source>Max bursts</source>
-            <translation>Salves max.</translation>
+            <translation>Bursts max.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5258" />
@@ -23291,7 +23291,7 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5922" />
             <source>Number of simulated bursts.</source>
-            <translation>Nombre de salves simulées.</translation>
+            <translation>Nombre de bursts simulés.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5923" />
@@ -23361,12 +23361,12 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6608" />
             <source>Photons in each simulated burst.</source>
-            <translation>Photons dans chaque salve simulée.</translation>
+            <translation>Photons dans chaque burst simulé.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6617" />
             <source>Photons/burst</source>
-            <translation>Photons/salve</translation>
+            <translation>Photons/burst</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6627" />
@@ -23906,7 +23906,7 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10940" />
             <source>Where the fitted states sit on the efficiency axis and how much of the population each holds. Two states closer together than the shot-noise width of a burst cannot be separated no matter how the fit converges, so check this against the burst-wise E histogram before believing a narrow pair.</source>
-            <translation>Où se situent les états ajustés sur l'axe d'efficacité et quelle part de la population chacun détient. Deux états plus proches que la largeur due au bruit de grenaille d'une salve ne peuvent être séparés, quelle que soit la convergence de l'ajustement : vérifiez donc ceci face à l'histogramme d'E par salve avant de croire à un couple resserré.</translation>
+            <translation>Où se situent les états ajustés sur l'axe d'efficacité et quelle part de la population chacun détient. Deux états plus proches que la largeur due au bruit de grenaille d'un burst ne peuvent être séparés, quelle que soit la convergence de l'ajustement : vérifiez donc ceci face à l'histogramme d'E par burst avant de croire à un couple resserré.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10980" />
@@ -24576,7 +24576,7 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10393" />
             <source>Two colours build the S1S2 histogram two-colour PDA fits; three build the per-burst photon table three-colour PDA fits. Three colours is a setting of the one PDA experiment, not an experiment of its own — the same reader reads the same files either way, and the loaded dataset decides which models are offered. The micro-time ranges are photon-selection windows for two colours and the blue/green excitation periods for three.</source>
-            <translation>Deux couleurs construisent l'histogramme S1S2 qu'ajuste la PDA à deux couleurs ; trois construisent la table de photons par salve qu'ajuste la PDA à trois couleurs. Trois couleurs est un réglage de l'unique expérience PDA, pas une expérience à part — le même lecteur lit les mêmes fichiers dans les deux cas, et le jeu de données chargé décide des modèles proposés. Les plages de micro-temps sont des fenêtres de sélection de photons à deux couleurs et les périodes d'excitation bleue/verte à trois.</translation>
+            <translation>Deux couleurs construisent l'histogramme S1S2 qu'ajuste la PDA à deux couleurs ; trois construisent la table de photons par burst qu'ajuste la PDA à trois couleurs. Trois couleurs est un réglage de l'unique expérience PDA, pas une expérience à part — le même lecteur lit les mêmes fichiers dans les deux cas, et le jeu de données chargé décide des modèles proposés. Les plages de micro-temps sont des fenêtres de sélection de photons à deux couleurs et les périodes d'excitation bleue/verte à trois.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10524" />
@@ -24811,7 +24811,7 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="69" />
             <source>1. &lt;b&gt;Does the burst count survive a factor of two&lt;/b&gt; on the threshold? A real population does; an artefact does not.&lt;br/&gt;2. &lt;b&gt;Is donor-only at E ≈ 0&lt;/b&gt; after correction?&lt;br/&gt;3. &lt;b&gt;Does S separate the species?&lt;/b&gt; Singly-labelled molecules must leave before anything is read as a distance.&lt;br/&gt;4. &lt;b&gt;Do dim and bright bursts agree?&lt;/b&gt; If E drifts with burst size, suspect the background before the biophysics.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Help&lt;/b&gt; beside Guide has the long version and the reading list.</source>
-            <translation>1. &lt;b&gt;Le nombre de salves survit-il à un facteur deux&lt;/b&gt; sur le seuil ? Une vraie population le fait ; un artefact non.&lt;br/&gt;2. &lt;b&gt;Le donneur seul est-il à E ≈ 0&lt;/b&gt; après correction ?&lt;br/&gt;3. &lt;b&gt;S sépare-t-il les espèces ?&lt;/b&gt; Les molécules marquées une seule fois doivent disparaître avant que quoi que ce soit ne soit lu comme une distance.&lt;br/&gt;4. &lt;b&gt;Les salves faibles et brillantes concordent-elles ?&lt;/b&gt; Si E dérive avec la taille de la salve, soupçonnez le bruit de fond avant la biophysique.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Aide&lt;/b&gt; à côté de Guide donne la version longue et la liste de lecture.</translation>
+            <translation>1. &lt;b&gt;Le nombre de bursts survit-il à un facteur deux&lt;/b&gt; sur le seuil ? Une vraie population le fait ; un artefact non.&lt;br/&gt;2. &lt;b&gt;Le donneur seul est-il à E ≈ 0&lt;/b&gt; après correction ?&lt;br/&gt;3. &lt;b&gt;S sépare-t-il les espèces ?&lt;/b&gt; Les molécules marquées une seule fois doivent disparaître avant que quoi que ce soit ne soit lu comme une distance.&lt;br/&gt;4. &lt;b&gt;Les bursts faibles et brillants concordent-ils ?&lt;/b&gt; Si E dérive avec la taille du burst, soupçonnez le bruit de fond avant la biophysique.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Aide&lt;/b&gt; à côté de Guide donne la version longue et la liste de lecture.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="70" />
@@ -24876,7 +24876,7 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="91" />
             <source>2 — the step that decides what a burst is</source>
-            <translation>2 — l'étape qui décide ce qu'est une salve</translation>
+            <translation>2 — l'étape qui décide ce qu'est un burst</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="92" />
@@ -24926,7 +24926,7 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="120" />
             <source>4 — the burst search</source>
-            <translation>4 — la recherche de salves</translation>
+            <translation>4 — la recherche de bursts</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="121" />
@@ -25231,7 +25231,7 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="184" />
             <source>&lt;b&gt;Export gated bursts&lt;/b&gt; writes every burst that passes the gates as CSV; &lt;b&gt;Export selected bursts&lt;/b&gt; only the selected rows that also pass them.</source>
-            <translation>&lt;b&gt;Exporter les salves filtrées&lt;/b&gt; écrit en CSV chaque salve passant les portes ; &lt;b&gt;Exporter les salves sélectionnées&lt;/b&gt; seulement les lignes sélectionnées qui passent aussi les portes.</translation>
+            <translation>&lt;b&gt;Exporter les bursts filtrés&lt;/b&gt; écrit en CSV chaque burst passant les portes ; &lt;b&gt;Exporter les bursts sélectionnés&lt;/b&gt; seulement les lignes sélectionnées qui passent aussi les portes.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="185" />
@@ -25246,7 +25246,7 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="187" />
             <source>&lt;b&gt;FRET-2CDE&lt;/b&gt; asks whether donor and acceptor brightness rise and fall &lt;i&gt;together&lt;/i&gt;. In a static burst they do — both track the same molecule crossing the beam — and the score sits near a baseline of ≈ 10 &lt;b&gt;whatever the efficiency is&lt;/b&gt;. Switch state mid-burst and the two colours anticorrelate in time; the score climbs into 30–100 for clear millisecond dynamics.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;ALEX-2CDE&lt;/b&gt; runs the same estimator on the two &lt;i&gt;excitation&lt;/i&gt; streams and scores brightness &lt;i&gt;heterogeneity&lt;/i&gt;: donor-only and acceptor-only species, an acceptor that blinks mid-burst, two molecules coinciding. It needs ALEX or PIE data.&lt;br/&gt;&lt;br/&gt;One run computes one of them, not both. With ALEX data, screen with ALEX-2CDE &lt;i&gt;first&lt;/i&gt; — several of the things that raise FRET-2CDE are impurities, not conformation.</source>
-            <translation>&lt;b&gt;FRET-2CDE&lt;/b&gt; demande si les brillances donneur et accepteur montent et descendent &lt;i&gt;ensemble&lt;/i&gt;. Dans une salve statique c'est le cas — les deux suivent la même molécule traversant le faisceau — et le score se situe autour d'une base de ≈ 10 &lt;b&gt;quelle que soit l'efficacité&lt;/b&gt;. Si l'état change au milieu de la salve, les deux couleurs s'anticorrèlent dans le temps ; le score grimpe à 30–100 pour une dynamique milliseconde nette.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;ALEX-2CDE&lt;/b&gt; applique le même estimateur aux deux flux d'&lt;i&gt;excitation&lt;/i&gt; et score l'&lt;i&gt;hétérogénéité&lt;/i&gt; de brillance : espèces donneur seul et accepteur seul, accepteur qui clignote au milieu de la salve, deux molécules qui coïncident. Il nécessite des données ALEX ou PIE.&lt;br/&gt;&lt;br/&gt;Une exécution ne calcule que l'un des deux. Avec des données ALEX, criblez d'abord avec ALEX-2CDE &lt;i&gt;d'abord&lt;/i&gt; — plusieurs des causes qui élèvent FRET-2CDE sont des impuretés, pas une conformation.</translation>
+            <translation>&lt;b&gt;FRET-2CDE&lt;/b&gt; demande si les brillances donneur et accepteur montent et descendent &lt;i&gt;ensemble&lt;/i&gt;. Dans un burst statique c'est le cas — les deux suivent la même molécule traversant le faisceau — et le score se situe autour d'une base de ≈ 10 &lt;b&gt;quelle que soit l'efficacité&lt;/b&gt;. Si l'état change au milieu du burst, les deux couleurs s'anticorrèlent dans le temps ; le score grimpe à 30–100 pour une dynamique milliseconde nette.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;ALEX-2CDE&lt;/b&gt; applique le même estimateur aux deux flux d'&lt;i&gt;excitation&lt;/i&gt; et score l'&lt;i&gt;hétérogénéité&lt;/i&gt; de brillance : espèces donneur seul et accepteur seul, accepteur qui clignote au milieu du burst, deux molécules qui coïncident. Il nécessite des données ALEX ou PIE.&lt;br/&gt;&lt;br/&gt;Une exécution ne calcule que l'un des deux. Avec des données ALEX, criblez d'abord avec ALEX-2CDE &lt;i&gt;d'abord&lt;/i&gt; — plusieurs des causes qui élèvent FRET-2CDE sont des impuretés, pas une conformation.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="188" />
@@ -25366,12 +25366,12 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="230" />
             <source>&lt;b&gt;Max dT&lt;/b&gt; keeps photons that follow the previous one within this time: the burst photons. Drag its line in the &lt;b&gt;Inter-photon time&lt;/b&gt; plot or type a value.</source>
-            <translation>&lt;b&gt;dT max&lt;/b&gt; conserve les photons qui suivent le précédent dans ce délai : les photons de la salve. Faites glisser sa ligne dans le tracé &lt;b&gt;Temps inter-photon&lt;/b&gt; ou saisissez une valeur.</translation>
+            <translation>&lt;b&gt;dT max&lt;/b&gt; conserve les photons qui suivent le précédent dans ce délai : les photons du burst. Faites glisser sa ligne dans le tracé &lt;b&gt;Temps inter-photon&lt;/b&gt; ou saisissez une valeur.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="232" />
             <source>&lt;b&gt;Min photons&lt;/b&gt; drops short bursts after the search, whatever the search is. A size cut applied inside the search interacts with the threshold and removes dim molecules preferentially.</source>
-            <translation>&lt;b&gt;Photons min&lt;/b&gt; écarte les salves courtes après la recherche, quelle qu'elle soit. Une coupure de taille appliquée dans la recherche interagit avec le seuil et élimine de préférence les molécules peu brillantes.</translation>
+            <translation>&lt;b&gt;Photons min&lt;/b&gt; écarte les bursts courts après la recherche, quelle qu'elle soit. Une coupure de taille appliquée dans la recherche interagit avec le seuil et élimine de préférence les molécules peu brillantes.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="233" />
@@ -25626,7 +25626,7 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="290" />
             <source>&lt;b&gt;Save&lt;/b&gt; stores the definition; the burst search and the later steps select it by that name.</source>
-            <translation>&lt;b&gt;Enregistrer&lt;/b&gt; stocke la définition ; la recherche de salves et les étapes suivantes la sélectionnent par ce nom.</translation>
+            <translation>&lt;b&gt;Enregistrer&lt;/b&gt; stocke la définition ; la recherche de bursts et les étapes suivantes la sélectionnent par ce nom.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="291" />
@@ -25661,7 +25661,7 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="297" />
             <source>&lt;b&gt;Share in session&lt;/b&gt; publishes the calibration so any fit can link its correction parameters to it — one calibration, many datasets. &lt;b&gt;Export CSV&lt;/b&gt; writes the per-burst values with the calibration in the header, so the numbers stay traceable to how they were produced.&lt;br/&gt;&lt;br/&gt;It all runs headless too: &lt;code&gt;csc accurate-fret --help&lt;/code&gt;. The &lt;b&gt;?&lt;/b&gt; button has the formulas and the citation.</source>
-            <translation>&lt;b&gt;Partager dans la session&lt;/b&gt; publie l'étalonnage afin que tout ajustement puisse lier ses paramètres de correction à lui — un étalonnage, plusieurs jeux de données. &lt;b&gt;Exporter CSV&lt;/b&gt; écrit les valeurs par salve avec l'étalonnage dans l'en-tête, pour que les nombres restent traçables à leur mode de production.&lt;br/&gt;&lt;br/&gt;Tout fonctionne aussi sans interface : &lt;code&gt;csc accurate-fret --help&lt;/code&gt;. Le bouton &lt;b&gt;?&lt;/b&gt; donne les formules et la référence.</translation>
+            <translation>&lt;b&gt;Partager dans la session&lt;/b&gt; publie l'étalonnage afin que tout ajustement puisse lier ses paramètres de correction à lui — un étalonnage, plusieurs jeux de données. &lt;b&gt;Exporter CSV&lt;/b&gt; écrit les valeurs par burst avec l'étalonnage dans l'en-tête, pour que les nombres restent traçables à leur mode de production.&lt;br/&gt;&lt;br/&gt;Tout fonctionne aussi sans interface : &lt;code&gt;csc accurate-fret --help&lt;/code&gt;. Le bouton &lt;b&gt;?&lt;/b&gt; donne les formules et la référence.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="298" />
@@ -25901,7 +25901,7 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="361" />
             <source>A baseline-subtracted non-burst histogram is &lt;b&gt;not an IRF&lt;/b&gt;. The non-burst periods still hold dim and passing molecules, so the prompt rides on a slow fluorescent tail, and a flat subtraction removes the dark counts while leaving that decay behind.&lt;br/&gt;&lt;br/&gt;Convolving a lifetime model with such an "IRF" biases the result roughly &lt;b&gt;two-fold short&lt;/b&gt; — a genuine 2.2 ns decay came back at ~1.1 ns on real data.&lt;br/&gt;&lt;br/&gt;So the prompt is fitted with a &lt;b&gt;Gaussian&lt;/b&gt;, precisely &lt;i&gt;because&lt;/i&gt; a Gaussian cannot represent a slow tail: least squares locks onto the sharp scatter peak and leaves the artefact behind. The width comes from the &lt;b&gt;rising edge only&lt;/b&gt; — the falling side is the decay, not the instrument.</source>
-            <translation>Un histogramme hors salves après soustraction du bruit de fond n'est &lt;b&gt;pas une FRI&lt;/b&gt;. Les périodes hors salves contiennent encore des molécules faibles et de passage, donc l'impulsion de référence repose sur une lente queue fluorescente, et une soustraction uniforme retire les coups d'obscurité tout en laissant ce déclin derrière.&lt;br/&gt;&lt;br/&gt;Convoluer un modèle de durée de vie avec une telle « FRI » biaise le résultat d'environ &lt;b&gt;un facteur deux vers le bas&lt;/b&gt; — un déclin réel de 2,2 ns est revenu à environ 1,1 ns sur des données réelles.&lt;br/&gt;&lt;br/&gt;Donc l'impulsion de référence est ajustée par une &lt;b&gt;gaussienne&lt;/b&gt;, précisément &lt;i&gt;parce qu'&lt;/i&gt;une gaussienne ne peut pas représenter une lente queue : les moindres carrés se calent sur le pic net de diffusion et laissent l'artefact derrière. La largeur provient du &lt;b&gt;seul front montant&lt;/b&gt; — le côté descendant est le déclin, pas l'instrument.</translation>
+            <translation>Un histogramme hors bursts après soustraction du bruit de fond n'est &lt;b&gt;pas une FRI&lt;/b&gt;. Les périodes hors bursts contiennent encore des molécules faibles et de passage, donc l'impulsion de référence repose sur une lente queue fluorescente, et une soustraction uniforme retire les coups d'obscurité tout en laissant ce déclin derrière.&lt;br/&gt;&lt;br/&gt;Convoluer un modèle de durée de vie avec une telle « FRI » biaise le résultat d'environ &lt;b&gt;un facteur deux vers le bas&lt;/b&gt; — un déclin réel de 2,2 ns est revenu à environ 1,1 ns sur des données réelles.&lt;br/&gt;&lt;br/&gt;Donc l'impulsion de référence est ajustée par une &lt;b&gt;gaussienne&lt;/b&gt;, précisément &lt;i&gt;parce qu'&lt;/i&gt;une gaussienne ne peut pas représenter une lente queue : les moindres carrés se calent sur le pic net de diffusion et laissent l'artefact derrière. La largeur provient du &lt;b&gt;seul front montant&lt;/b&gt; — le côté descendant est le déclin, pas l'instrument.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="362" />
@@ -25911,32 +25911,32 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="363" />
             <source>A burst holds a few hundred photons, so its decay is sparse. This tool fits &lt;b&gt;one lifetime per burst and detector&lt;/b&gt; by Poisson maximum likelihood, with the IRF and background held fixed.&lt;br/&gt;&lt;br/&gt;Every window shows what the engine computed; with no fit they say so and draw nothing.</source>
-            <translation>Une salve contient quelques centaines de photons, donc son déclin est épars. Cet outil ajuste &lt;b&gt;une durée de vie par salve et par détecteur&lt;/b&gt; par maximum de vraisemblance de Poisson, avec la FRI et le bruit de fond fixés.&lt;br/&gt;&lt;br/&gt;Chaque fenêtre montre ce que le moteur a calculé ; sans ajustement, elles le disent et ne tracent rien.</translation>
+            <translation>Un burst contient quelques centaines de photons, donc son déclin est épars. Cet outil ajuste &lt;b&gt;une durée de vie par burst et par détecteur&lt;/b&gt; par maximum de vraisemblance de Poisson, avec la FRI et le bruit de fond fixés.&lt;br/&gt;&lt;br/&gt;Chaque fenêtre montre ce que le moteur a calculé ; sans ajustement, elles le disent et ne tracent rien.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="364" />
             <source>A burst with fewer photons in the fit window is not fitted (its lifetime is left empty).</source>
-            <translation>Une salve avec moins de photons dans la fenêtre d'ajustement n'est pas ajustée (sa durée de vie reste vide).</translation>
+            <translation>Un burst avec moins de photons dans la fenêtre d'ajustement n'est pas ajusté (sa durée de vie reste vide).</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="365" />
             <source>A burst with fewer photons is dropped after the search (every search). It names the output folder.</source>
-            <translation>Une salve avec moins de photons est écartée après la recherche (à chaque recherche). Elle nomme le dossier de sortie.</translation>
+            <translation>Un burst avec moins de photons est écarté après la recherche (à chaque recherche). Elle nomme le dossier de sortie.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="366" />
             <source>A burst's mean FRET efficiency says &lt;b&gt;where&lt;/b&gt; the molecule sat. It does not say whether it &lt;b&gt;stayed&lt;/b&gt; there — a molecule that switches state while crossing the focus lands at some intermediate &lt;i&gt;E&lt;/i&gt;, and on the histogram that is indistinguishable from a genuinely static intermediate.&lt;br/&gt;&lt;br/&gt;2CDE separates the two from the photon arrival times alone: one number per burst, no kinetic model, no binning.&lt;br/&gt;&lt;br/&gt;Seven steps.</source>
-            <translation>L'efficacité FRET moyenne d'une salve indique &lt;b&gt;où&lt;/b&gt; se trouvait la molécule. Elle ne dit pas si elle y &lt;b&gt;est restée&lt;/b&gt; — une molécule qui change d'état en traversant le foyer tombe à une &lt;i&gt;E&lt;/i&gt; intermédiaire, et sur l'histogramme c'est indiscernable d'un intermédiaire réellement statique.&lt;br/&gt;&lt;br/&gt;2CDE sépare les deux à partir des seuls temps d'arrivée des photons : un nombre par salve, aucun modèle cinétique, aucune mise en cases.&lt;br/&gt;&lt;br/&gt;Sept étapes.</translation>
+            <translation>L'efficacité FRET moyenne d'un burst indique &lt;b&gt;où&lt;/b&gt; se trouvait la molécule. Elle ne dit pas si elle y &lt;b&gt;est restée&lt;/b&gt; — une molécule qui change d'état en traversant le foyer tombe à une &lt;i&gt;E&lt;/i&gt; intermédiaire, et sur l'histogramme c'est indiscernable d'un intermédiaire réellement statique.&lt;br/&gt;&lt;br/&gt;2CDE sépare les deux à partir des seuls temps d'arrivée des photons : un nombre par burst, aucun modèle cinétique, aucune mise en cases.&lt;br/&gt;&lt;br/&gt;Sept étapes.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="367" />
             <source>A burst's state with fewer photons in the window is not fitted (its columns stay empty).</source>
-            <translation>L'état d'une salve qui a moins de photons dans la fenêtre n'est pas ajusté (ses colonnes restent vides).</translation>
+            <translation>L'état d'un burst qui a moins de photons dans la fenêtre n'est pas ajusté (ses colonnes restent vides).</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="368" />
             <source>A burst-wise FRET histogram shows a fast-switching molecule as one broadened peak. It cannot say how fast. This method can — but whether it can &lt;i&gt;on your data&lt;/i&gt; depends on photon numbers, and no amount of staring at a fit will tell you that.&lt;br/&gt;&lt;br/&gt;So switch on the simulator: photons generated from a molecule with rates you set yourself.</source>
-            <translation>Un histogramme FRET par salve montre une molécule qui commute rapidement comme un pic élargi unique. Il ne peut pas dire à quelle vitesse. Cette méthode le peut — mais que ce soit possible &lt;i&gt;sur vos données&lt;/i&gt; dépend du nombre de photons, et aucune observation prolongée d'un ajustement ne vous le dira.&lt;br/&gt;&lt;br/&gt;Activez donc le simulateur : des photons générés à partir d'une molécule dont vous réglez vous-même les taux.</translation>
+            <translation>Un histogramme FRET par burst montre une molécule qui commute rapidement comme un pic élargi unique. Il ne peut pas dire à quelle vitesse. Cette méthode le peut — mais que ce soit possible &lt;i&gt;sur vos données&lt;/i&gt; dépend du nombre de photons, et aucune observation prolongée d'un ajustement ne vous le dira.&lt;br/&gt;&lt;br/&gt;Activez donc le simulateur : des photons générés à partir d'une molécule dont vous réglez vous-même les taux.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="370" />
@@ -26186,7 +26186,7 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="428" />
             <source>A raw per-photon plot (a time trace, a delta-time diagnostic) is thinned to this many points, keeping each bin's minimum and maximum so bursts and dips survive. The budget is for the whole plot and is split across the curves in it, so drawing an all-photon and a selected-photon layer does not spend it twice. An already-aggregated plot (a histogram, a correlation curve) is never touched.</source>
-            <translation>Un tracé brut photon par photon (une trace temporelle, un diagnostic de temps inter-photon) est réduit à ce nombre de points, en conservant le minimum et le maximum de chaque case pour que les salves et les creux survivent. Le budget vaut pour tout le tracé et est réparti entre les courbes qu'il contient, donc tracer une couche de tous les photons et une couche de photons sélectionnés ne le dépense pas deux fois. Un tracé déjà agrégé (un histogramme, une courbe de corrélation) n'est jamais touché.</translation>
+            <translation>Un tracé brut photon par photon (une trace temporelle, un diagnostic de temps inter-photon) est réduit à ce nombre de points, en conservant le minimum et le maximum de chaque case pour que les bursts et les creux survivent. Le budget vaut pour tout le tracé et est réparti entre les courbes qu'il contient, donc tracer une couche de tous les photons et une couche de photons sélectionnés ne le dépense pas deux fois. Un tracé déjà agrégé (un histogramme, une courbe de corrélation) n'est jamais touché.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="429" />
@@ -27131,7 +27131,7 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="771" />
             <source>Also register the raw files and the burst selection in the MMFDB, linked to a sample.</source>
-            <translation>Enregistrer aussi les fichiers bruts et la sélection de salves dans la MMFDB, liés à un échantillon.</translation>
+            <translation>Enregistrer aussi les fichiers bruts et la sélection de bursts dans la MMFDB, liés à un échantillon.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="772" />
@@ -27176,7 +27176,7 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="789" />
             <source>An MFD fit reads a burst folder on trust: that every burst's photons can be found, that the photon indices are read with the right convention, and that each detector is defined by the right channels and micro-time window.&lt;br/&gt;&lt;br/&gt;This tool reads the folder exactly as the fit will and reports each of those, &lt;b&gt;before&lt;/b&gt; a fit depends on them. Nothing is moved or rewritten.</source>
-            <translation>Un ajustement MFD lit un dossier de salves en faisant confiance : que les photons de chaque salve peuvent être retrouvés, que les indices de photons sont lus avec la bonne convention, et que chaque détecteur est défini par les bonnes voies et la bonne fenêtre de micro-temps.&lt;br/&gt;&lt;br/&gt;Cet outil lit le dossier exactement comme le fera l'ajustement et signale chacun de ces points, &lt;b&gt;avant&lt;/b&gt; qu'un ajustement n'en dépende. Rien n'est déplacé ni réécrit.</translation>
+            <translation>Un ajustement MFD lit un dossier de bursts en faisant confiance : que les photons de chaque burst peuvent être retrouvés, que les indices de photons sont lus avec la bonne convention, et que chaque détecteur est défini par les bonnes voies et la bonne fenêtre de micro-temps.&lt;br/&gt;&lt;br/&gt;Cet outil lit le dossier exactement comme le fera l'ajustement et signale chacun de ces points, &lt;b&gt;avant&lt;/b&gt; qu'un ajustement n'en dépende. Rien n'est déplacé ni réécrit.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="790" />
@@ -27892,12 +27892,12 @@ Elle peut aussi être appelée par programme via convert_bid_file(pathlike).</tr
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1053" />
             <source>BVA and 2CDE say a burst changed. H2MM says into &lt;b&gt;how many states&lt;/b&gt;, at &lt;b&gt;what efficiencies&lt;/b&gt;, and with &lt;b&gt;what rate constants&lt;/b&gt; — fitted to the raw photon record.&lt;br/&gt;&lt;br/&gt;There is no bin anywhere. The &lt;i&gt;inter-photon time&lt;/i&gt; is the timing observable: across a gap of Δt ticks the hidden chain takes Δt unobserved steps, so the propagator is the matrix power &lt;b&gt;A&lt;sup&gt;Δt&lt;/sup&gt;&lt;/b&gt;. Every photon contributes its colour and its gap; nothing is discarded and no arbitrary timescale is imposed.&lt;br/&gt;&lt;br/&gt;Eight steps.</source>
-            <translation>BVA et 2CDE indiquent qu'une salve a changé. H2MM indique &lt;b&gt;en combien d'états&lt;/b&gt;, &lt;b&gt;à quelles efficacités&lt;/b&gt; et &lt;b&gt;avec quelles constantes de taux&lt;/b&gt; — ajustés sur l'enregistrement brut des photons.&lt;br/&gt;&lt;br/&gt;Il n'y a aucune case nulle part. Le &lt;i&gt;temps inter-photon&lt;/i&gt; est l'observable temporelle : à travers un intervalle de Δt pas, la chaîne cachée effectue Δt pas non observés, donc le propagateur est la puissance matricielle &lt;b&gt;A&lt;sup&gt;Δt&lt;/sup&gt;&lt;/b&gt;. Chaque photon apporte sa couleur et son intervalle ; rien n'est écarté et aucune échelle de temps arbitraire n'est imposée.&lt;br/&gt;&lt;br/&gt;Huit étapes.</translation>
+            <translation>BVA et 2CDE indiquent qu'un burst a changé. H2MM indique &lt;b&gt;en combien d'états&lt;/b&gt;, &lt;b&gt;à quelles efficacités&lt;/b&gt; et &lt;b&gt;avec quelles constantes de taux&lt;/b&gt; — ajustés sur l'enregistrement brut des photons.&lt;br/&gt;&lt;br/&gt;Il n'y a aucune case nulle part. Le &lt;i&gt;temps inter-photon&lt;/i&gt; est l'observable temporelle : à travers un intervalle de Δt pas, la chaîne cachée effectue Δt pas non observés, donc le propagateur est la puissance matricielle &lt;b&gt;A&lt;sup&gt;Δt&lt;/sup&gt;&lt;/b&gt;. Chaque photon apporte sa couleur et son intervalle ; rien n'est écarté et aucune échelle de temps arbitraire n'est imposée.&lt;br/&gt;&lt;br/&gt;Huit étapes.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1054" />
             <source>BVA asks whether a burst's FRET efficiency was &lt;b&gt;constant&lt;/b&gt; while the molecule crossed the focus.&lt;br/&gt;&lt;br/&gt;A static molecule still varies, because a finite number of photons splits randomly into donor and acceptor. So the question is not "does it vary" but "does it vary &lt;b&gt;more than shot noise alone would make it&lt;/b&gt;".&lt;br/&gt;&lt;br/&gt;The numbers are bigger than intuition suggests: at 5 photons per slice, a &lt;i&gt;perfectly static&lt;/i&gt; molecule at E = 0.5 still scatters by &lt;b&gt;0.224&lt;/b&gt;. Six steps.</source>
-            <translation>BVA demande si l'efficacité FRET d'une salve est restée &lt;b&gt;constante&lt;/b&gt; pendant que la molécule traversait le foyer.&lt;br/&gt;&lt;br/&gt;Une molécule statique varie encore, car un nombre fini de photons se répartit au hasard entre donneur et accepteur. La question n'est donc pas « varie-t-elle ? » mais « varie-t-elle &lt;b&gt;davantage que ne le ferait le seul bruit de comptage&lt;/b&gt; ? ».&lt;br/&gt;&lt;br/&gt;Les chiffres sont plus grands que l'intuition ne le laisse penser : à 5 photons par tranche, une molécule &lt;i&gt;parfaitement statique&lt;/i&gt; à E = 0,5 se disperse encore de &lt;b&gt;0,224&lt;/b&gt;. Six étapes.</translation>
+            <translation>BVA demande si l'efficacité FRET d'un burst est restée &lt;b&gt;constante&lt;/b&gt; pendant que la molécule traversait le foyer.&lt;br/&gt;&lt;br/&gt;Une molécule statique varie encore, car un nombre fini de photons se répartit au hasard entre donneur et accepteur. La question n'est donc pas « varie-t-elle ? » mais « varie-t-elle &lt;b&gt;davantage que ne le ferait le seul bruit de comptage&lt;/b&gt; ? ».&lt;br/&gt;&lt;br/&gt;Les chiffres sont plus grands que l'intuition ne le laisse penser : à 5 photons par tranche, une molécule &lt;i&gt;parfaitement statique&lt;/i&gt; à E = 0,5 se disperse encore de &lt;b&gt;0,224&lt;/b&gt;. Six étapes.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1055" />
@@ -27967,7 +27967,7 @@ Elle peut aussi être appelée par programme via convert_bid_file(pathlike).</tr
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1075" />
             <source>Background (kHz)</source>
-            <translation type="obsolete">Bruit de fond (kHz)</translation>
+            <translation>Fond (kHz)</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1082" />
@@ -28222,12 +28222,12 @@ Elle peut aussi être appelée par programme via convert_bid_file(pathlike).</tr
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1191" />
             <source>Bins per channel of the observation-span distribution. The spans set each burst's expected background, so they are resolved separately from the signal.</source>
-            <translation>Cases par voie pour la distribution des durées d'observation. Les durées fixent le bruit de fond attendu de chaque salve, elles sont donc résolues séparément du signal.</translation>
+            <translation>Cases par voie pour la distribution des durées d'observation. Les durées fixent le bruit de fond attendu de chaque burst, elles sont donc résolues séparément du signal.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1192" />
             <source>Bins the measured burst-signal distribution is compressed onto. This compression is what makes a model evaluation independent of the number of bursts; it was checked to cost no width against the fully unbinned evaluation.</source>
-            <translation>Cases sur lesquelles la distribution du signal de salve mesuré est compressée. Cette compression rend l'évaluation du modèle indépendante du nombre de salves ; on a vérifié qu'elle ne coûte aucune largeur par rapport à l'évaluation complète non regroupée.</translation>
+            <translation>Cases sur lesquelles la distribution du signal de burst mesuré est compressée. Cette compression rend l'évaluation du modèle indépendante du nombre de bursts ; on a vérifié qu'elle ne coûte aucune largeur par rapport à l'évaluation complète non regroupée.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1195" />
@@ -28447,12 +28447,12 @@ Elle peut aussi être appelée par programme via convert_bid_file(pathlike).</tr
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1295" />
             <source>Burst</source>
-            <translation>Salve</translation>
+            <translation>Burst</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1300" />
             <source>Burst Fusion</source>
-            <translation>Fusion de salves</translation>
+            <translation>Fusion de bursts</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1306" />
@@ -28462,57 +28462,57 @@ Elle peut aussi être appelée par programme via convert_bid_file(pathlike).</tr
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1307" />
             <source>Burst duration</source>
-            <translation>Durée de salve</translation>
+            <translation>Durée de burst</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1308" />
             <source>Burst features</source>
-            <translation>Caractéristiques de salves</translation>
+            <translation>Caractéristiques de bursts</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1309" />
             <source>Burst file</source>
-            <translation>Fichier de salves</translation>
+            <translation>Fichier de bursts</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1311" />
             <source>Burst files</source>
-            <translation>Fichiers de salves</translation>
+            <translation>Fichiers de bursts</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1313" />
             <source>Burst filters</source>
-            <translation>Filtres de salves</translation>
+            <translation>Filtres de bursts</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1314" />
             <source>Burst folder</source>
-            <translation>Dossier de salves</translation>
+            <translation>Dossier de bursts</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1321" />
             <source>Burst lifetimes</source>
-            <translation>Durées de vie des salves</translation>
+            <translation>Durées de vie des bursts</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1322" />
             <source>Burst pairs a lag bin needs before it may end the fusion window. Stops a hole in sparse statistics reading as a confident 'different molecule'.</source>
-            <translation>Nombre de paires de salves qu'une case de retard doit réunir avant de pouvoir mettre fin à la fenêtre de fusion. Empêche un trou dans des statistiques clairsemées d'être lu comme une « molécule différente » assurée.</translation>
+            <translation>Nombre de paires de bursts qu'une case de retard doit réunir avant de pouvoir mettre fin à la fenêtre de fusion. Empêche un trou dans des statistiques clairsemées d'être lu comme une « molécule différente » assurée.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1323" />
             <source>Burst proximity ratio before and after fusion. Before the folder is written this is the fragments' own photons; afterwards it is the emitted bursts, which also contain the photons between fragments.</source>
-            <translation>Rapport de proximité des salves avant et après fusion. Avant l'écriture du dossier, ce sont les photons propres des fragments ; après, ce sont les salves émises, qui contiennent aussi les photons situés entre les fragments.</translation>
+            <translation>Rapport de proximité des bursts avant et après fusion. Avant l'écriture du dossier, ce sont les photons propres des fragments ; après, ce sont les bursts émis, qui contiennent aussi les photons situés entre les fragments.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1326" />
             <source>Burst search</source>
-            <translation>Recherche de salves</translation>
+            <translation>Recherche de bursts</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1335" />
             <source>Burst tables carry photon counts per detector group. Pick the group the columns refer to; &lt;b&gt;All&lt;/b&gt; uses the whole-burst columns.</source>
-            <translation>Les tables de salves portent les comptages de photons par groupe de détecteurs. Choisissez le groupe auquel se rapportent les colonnes ; &lt;b&gt;Tous&lt;/b&gt; utilise les colonnes de la salve entière.</translation>
+            <translation>Les tables de bursts portent les comptages de photons par groupe de détecteurs. Choisissez le groupe auquel se rapportent les colonnes ; &lt;b&gt;Tous&lt;/b&gt; utilise les colonnes du burst entier.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1336" />
@@ -28527,32 +28527,32 @@ Elle peut aussi être appelée par programme via convert_bid_file(pathlike).</tr
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1344" />
             <source>Bursts (offset)</source>
-            <translation>Salves (décalage)</translation>
+            <translation>Bursts (décalage)</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1345" />
             <source>Bursts found in this file by the last Run (empty before a run).</source>
-            <translation>Salves trouvées dans ce fichier par la dernière exécution (vide avant une exécution).</translation>
+            <translation>Bursts trouvés dans ce fichier par la dernière exécution (vide avant une exécution).</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1347" />
             <source>Bursts with a fitted lifetime.</source>
-            <translation>Salves avec une durée de vie ajustée.</translation>
+            <translation>Bursts avec une durée de vie ajustée.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1348" />
             <source>Bursts with fewer donor photons are excluded: the Gaussian kernel the model uses for the mean micro time is not valid below about twenty. The model applies the identical cut, and the excluded fraction is reported on the dataset. Note the cut is not neutral between populations — a high-FRET burst has fewer donor photons and is removed preferentially.</source>
-            <translation>Les salves avec moins de photons donneur sont exclues : le noyau gaussien que le modèle utilise pour le micro-temps moyen n'est pas valide en dessous d'une vingtaine. Le modèle applique exactement la même coupure, et la fraction exclue est rapportée sur le jeu de données. Notez que la coupure n'est pas neutre entre populations — une salve à FRET élevé a moins de photons donneur et est donc retirée de préférence.</translation>
+            <translation>Les bursts avec moins de photons donneur sont exclus : le noyau gaussien que le modèle utilise pour le micro-temps moyen n'est pas valide en dessous d'une vingtaine. Le modèle applique exactement la même coupure, et la fraction exclue est rapportée sur le jeu de données. Notez que la coupure n'est pas neutre entre populations — un burst à FRET élevé a moins de photons donneur et est donc retiré de préférence.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1350" />
             <source>Bursts with fewer photons than this are dropped, in every condition alike.</source>
-            <translation>Les salves avec moins de photons que cela sont écartées, dans toutes les conditions de la même façon.</translation>
+            <translation>Les bursts avec moins de photons que cela sont écartés, dans toutes les conditions de la même façon.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1351" />
             <source>Bursts with fewer stream photons are left out.</source>
-            <translation>Les salves avec moins de photons de flux sont exclues.</translation>
+            <translation>Les bursts avec moins de photons de flux sont exclus.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1358" />
@@ -28657,7 +28657,7 @@ Elle peut aussi être appelée par programme via convert_bid_file(pathlike).</tr
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1415" />
             <source>Cancel between burst files; the previous results are kept.</source>
-            <translation>Annuler entre les fichiers de salves ; les résultats précédents sont conservés.</translation>
+            <translation>Annuler entre les fichiers de bursts ; les résultats précédents sont conservés.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1426" />
@@ -28672,7 +28672,7 @@ Elle peut aussi être appelée par programme via convert_bid_file(pathlike).</tr
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1438" />
             <source>Ceiling on the gap fusion may bridge, whatever the probability says (0 removes it). A fused burst is one interval on disk, so bridging a gap puts its background photons inside the burst.</source>
-            <translation>Plafond que la fusion par intervalles peut franchir, quelle que soit la probabilité (0 le supprime). Une salve fusionnée est un seul intervalle sur le disque, donc franchir un intervalle place ses photons de bruit de fond à l'intérieur de la salve.</translation>
+            <translation>Plafond que la fusion par intervalles peut franchir, quelle que soit la probabilité (0 le supprime). Un burst fusionné est un seul intervalle sur le disque, donc franchir un intervalle place ses photons de bruit de fond à l'intérieur du burst.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1439" />
@@ -29898,7 +29898,7 @@ Fonctionnalités :
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1914" />
             <source>Compare the fitted rates with what you typed in. This is the step that has no equivalent on real data, and it is the reason to run the simulator first.&lt;br/&gt;&lt;br/&gt;Read &lt;code&gt;1/k&lt;/code&gt; rather than &lt;code&gt;k&lt;/code&gt; — a waiting time compares directly against the burst duration. If &lt;code&gt;1/k&lt;/code&gt; is much longer than a burst, most bursts contain no transition at all and the rate is poorly determined &lt;i&gt;however confident the fit looks&lt;/i&gt;.</source>
-            <translation>Comparez les taux ajustés à ceux que vous avez saisis. C'est l'étape qui n'a pas d'équivalent sur les données réelles, et la raison de lancer d'abord le simulateur.&lt;br/&gt;&lt;br/&gt;Lisez &lt;code&gt;1/k&lt;/code&gt; plutôt que &lt;code&gt;k&lt;/code&gt; — un temps d'attente se compare directement à la durée de la salve. Si &lt;code&gt;1/k&lt;/code&gt; est bien plus long qu'une salve, la plupart des salves ne contiennent aucune transition et le taux est mal déterminé, &lt;i&gt;quelle que soit la confiance que l'ajustement affiche&lt;/i&gt;.</translation>
+            <translation>Comparez les taux ajustés à ceux que vous avez saisis. C'est l'étape qui n'a pas d'équivalent sur les données réelles, et la raison de lancer d'abord le simulateur.&lt;br/&gt;&lt;br/&gt;Lisez &lt;code&gt;1/k&lt;/code&gt; plutôt que &lt;code&gt;k&lt;/code&gt; — un temps d'attente se compare directement à la durée du burst. Si &lt;code&gt;1/k&lt;/code&gt; est bien plus long qu'un burst, la plupart des bursts ne contiennent aucune transition et le taux est mal déterminé, &lt;i&gt;quelle que soit la confiance que l'ajustement affiche&lt;/i&gt;.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1915" />
@@ -30533,7 +30533,7 @@ Fonctionnalités :
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2189" />
             <source>Correlate every ticked burst file with every ticked channel pair and fit each curve.</source>
-            <translation>Corréler chaque fichier de salves coché avec chaque paire de voies cochée et ajuster chaque courbe.</translation>
+            <translation>Corréler chaque fichier de bursts coché avec chaque paire de voies cochée et ajuster chaque courbe.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2192" />
@@ -30883,7 +30883,7 @@ Fonctionnalités :
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2356" />
             <source>Cut the first selected file into windows of the current bin window, write the burst table beside the data and open it in ndX. Needs the ChiSurf main window: greyed when this app runs on its own.</source>
-            <translation>Découper le premier fichier sélectionné en fenêtres de la fenêtre de case courante, écrire la table de salves à côté des données et l'ouvrir dans ndX. Nécessite la fenêtre principale de ChiSurf : grisé lorsque cette application tourne seule.</translation>
+            <translation>Découper le premier fichier sélectionné en fenêtres de la fenêtre de case courante, écrire la table de bursts à côté des données et l'ouvrir dans ndX. Nécessite la fenêtre principale de ChiSurf : grisé lorsque cette application tourne seule.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2361" />
@@ -31313,7 +31313,7 @@ Fonctionnalités :
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2538" />
             <source>Detector definition used to regenerate the burst columns (defaults to the source folder's reading manifest).</source>
-            <translation>Définition du détecteur utilisée pour régénérer les colonnes de salves (par défaut, le manifeste de lecture du dossier source).</translation>
+            <translation>Définition du détecteur utilisée pour régénérer les colonnes de bursts (par défaut, le manifeste de lecture du dossier source).</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2540" />
@@ -31353,7 +31353,7 @@ Fonctionnalités :
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2550" />
             <source>Detector settings are locked while Burst MLE is running.</source>
-            <translation>Les réglages du détecteur sont verrouillés pendant l'exécution du MLE de salves.</translation>
+            <translation>Les réglages du détecteur sont verrouillés pendant l'exécution du MLE de bursts.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2556" />
@@ -32023,7 +32023,7 @@ Fonctionnalités :
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2895" />
             <source>Dynamic bursts only</source>
-            <translation>Salves dynamiques uniquement</translation>
+            <translation>Bursts dynamiques uniquement</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2904" />
@@ -32128,7 +32128,7 @@ Fonctionnalités :
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2932" />
             <source>Each row is a burst that passes the gates. Click rows to select them; &lt;b&gt;Use table selection for hist&lt;/b&gt; histograms only the selected ones.</source>
-            <translation>Chaque ligne est une salve qui passe les portes. Cliquez sur des lignes pour les sélectionner ; &lt;b&gt;Utiliser la sélection du tableau pour l'histogramme&lt;/b&gt; ne trace que celles qui sont sélectionnées.</translation>
+            <translation>Chaque ligne est un burst qui passe les portes. Cliquez sur des lignes pour les sélectionner ; &lt;b&gt;Utiliser la sélection du tableau pour l'histogramme&lt;/b&gt; ne trace que celles qui sont sélectionnées.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2933" />
@@ -32488,7 +32488,7 @@ Fonctionnalités :
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3098" />
             <source>Estimate one curve from every measurement of the folder (lags always stay inside a measurement). A single short file rarely has enough burst pairs on its own.</source>
-            <translation>Estimer une courbe à partir de chaque mesure du dossier (les retards restent toujours à l'intérieur d'une mesure). Un seul petit fichier a rarement assez de paires de salves à lui seul.</translation>
+            <translation>Estimer une courbe à partir de chaque mesure du dossier (les retards restent toujours à l'intérieur d'une mesure). Un seul petit fichier a rarement assez de paires de bursts à lui seul.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3102" />
@@ -32553,22 +32553,22 @@ Fonctionnalités :
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3124" />
             <source>Every burst analysis needs to know which hardware channels map to donor and acceptor detectors, and how excitation pulses (PIE/ALEX) are gated. Configuring it here establishes the setup used across all downstream steps.</source>
-            <translation>Chaque analyse de salves doit savoir quelles voies matérielles correspondent aux détecteurs donneur et accepteur, et comment les impulsions d'excitation (PIE/ALEX) sont ouvertes. La configurer ici établit la configuration utilisée par toutes les étapes en aval.</translation>
+            <translation>Chaque analyse de bursts doit savoir quelles voies matérielles correspondent aux détecteurs donneur et accepteur, et comment les impulsions d'excitation (PIE/ALEX) sont ouvertes. La configurer ici établit la configuration utilisée par toutes les étapes en aval.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3125" />
             <source>Every burst identifier fusion changes, before and after. It sits beside the threshold on purpose — this is the answer the threshold is chosen against.</source>
-            <translation>Chaque identifiant de salve que la fusion modifie, avant et après. Il se trouve délibérément à côté du seuil — c'est la réponse à laquelle le seuil est choisi.</translation>
+            <translation>Chaque identifiant de burst que la fusion modifie, avant et après. Il se trouve délibérément à côté du seuil — c'est la réponse à laquelle le seuil est choisi.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3126" />
             <source>Every burst is read, sliced and scored off the GUI thread; &lt;b&gt;⏹&lt;/b&gt; stops it. The result is written as a &lt;code&gt;bv4/&lt;/code&gt; companion beside the burst tables, one row per burst, so the browser and ndX can gate on it.&lt;br/&gt;&lt;br/&gt;&lt;i&gt;Auto update&lt;/i&gt; re-runs whenever a setting changes. On a large folder, turn it off while you set things up.</source>
-            <translation>Chaque salve est lue, découpée et notée hors du thread de l'interface ; &lt;b&gt;⏹&lt;/b&gt; l'arrête. Le résultat est écrit sous forme d'un compagnon &lt;code&gt;bv4/&lt;/code&gt; à côté des tables de salves, une ligne par salve, pour que le navigateur et ndX puissent filtrer dessus.&lt;br/&gt;&lt;br/&gt;&lt;i&gt;Mise à jour automatique&lt;/i&gt; relance le calcul à chaque changement de réglage. Sur un gros dossier, désactivez-la pendant la mise au point.</translation>
+            <translation>Chaque burst est lu, découpé et noté hors du thread de l'interface ; &lt;b&gt;⏹&lt;/b&gt; l'arrête. Le résultat est écrit sous forme d'un compagnon &lt;code&gt;bv4/&lt;/code&gt; à côté des tables de bursts, une ligne par burst, pour que le navigateur et ndX puissent filtrer dessus.&lt;br/&gt;&lt;br/&gt;&lt;i&gt;Mise à jour automatique&lt;/i&gt; relance le calcul à chaque changement de réglage. Sur un gros dossier, désactivez-la pendant la mise au point.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3127" />
             <source>Every burst search comes from tttrlib's registry; its parameters are generated below the choice. The &lt;b&gt;sliding window&lt;/b&gt; opens a burst where &lt;i&gt;m&lt;/i&gt; consecutive photons fall inside a time &lt;i&gt;T&lt;/i&gt;.</source>
-            <translation>Chaque recherche de salves provient du registre de tttrlib ; ses paramètres sont générés sous le choix. La &lt;b&gt;fenêtre glissante&lt;/b&gt; ouvre une salve là où &lt;i&gt;m&lt;/i&gt; photons consécutifs tombent dans un temps &lt;i&gt;T&lt;/i&gt;.</translation>
+            <translation>Chaque recherche de bursts provient du registre de tttrlib ; ses paramètres sont générés sous le choix. La &lt;b&gt;fenêtre glissante&lt;/b&gt; ouvre un burst là où &lt;i&gt;m&lt;/i&gt; photons consécutifs tombent dans un temps &lt;i&gt;T&lt;/i&gt;.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3128" />
@@ -32593,7 +32593,7 @@ Fonctionnalités :
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3133" />
             <source>Every corrected count is &lt;code&gt;I − Bg&lt;/code&gt;, so the background enters &lt;i&gt;before&lt;/i&gt; the factors do. An error here shifts the dim bursts and leaves the bright ones alone — indistinguishable, by eye, from a second population.</source>
-            <translation>Chaque comptage corrigé vaut &lt;code&gt;I − Bg&lt;/code&gt;, donc le fond entre &lt;i&gt;avant&lt;/i&gt; que les facteurs n'agissent. Une erreur ici décale les salves faibles et laisse les brillantes intactes — indiscernable à l'œil d'une seconde population.</translation>
+            <translation>Chaque comptage corrigé vaut &lt;code&gt;I − Bg&lt;/code&gt;, donc le fond entre &lt;i&gt;avant&lt;/i&gt; que les facteurs n'agissent. Une erreur ici décale les bursts faibles et laisse les brillants intacts — indiscernable à l'œil d'une seconde population.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3134" />
@@ -32603,7 +32603,7 @@ Fonctionnalités :
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3135" />
             <source>Every corrected single-molecule quantity is a count &lt;b&gt;minus a background&lt;/b&gt; — the FRET efficiency, the stoichiometry, the burst size you cut on. They are all differences, and this window estimates the thing being subtracted.&lt;br/&gt;&lt;br/&gt;Six steps.</source>
-            <translation>Chaque grandeur corrigée de molécule unique est un comptage &lt;b&gt;moins un fond&lt;/b&gt; — l'efficacité FRET, la stœchiométrie, la taille de salve sur laquelle on coupe. Ce sont toutes des différences, et cette fenêtre estime ce qui est soustrait.&lt;br/&gt;&lt;br/&gt;Six étapes.</translation>
+            <translation>Chaque grandeur corrigée de molécule unique est un comptage &lt;b&gt;moins un fond&lt;/b&gt; — l'efficacité FRET, la stœchiométrie, la taille de burst sur laquelle on coupe. Ce sont toutes des différences, et cette fenêtre estime ce qui est soustrait.&lt;br/&gt;&lt;br/&gt;Six étapes.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3136" />
@@ -32868,7 +32868,7 @@ Fonctionnalités :
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3198" />
             <source>Exchange rates between states, in inverse seconds. **Leave every rate at zero for a static analysis** — an empty scheme is exactly the static mixture, so one model covers both and you do not have to choose before the data has told you which it is. A rate far below one transition per burst is indistinguishable from static; far above it, the states merge into one averaged population; between the two, bursts caught mid-exchange fill the space between the states and pull the cloud off the static line, which is the signal being fitted.</source>
-            <translation>Taux d'échange entre états, en secondes inverses. **Laissez tous les taux à zéro pour une analyse statique** — un schéma vide correspond exactement au mélange statique, si bien qu'un seul modèle couvre les deux cas et qu'il n'est pas nécessaire de choisir avant que les données ne vous aient dit lequel s'applique. Un taux bien inférieur à une transition par salve est indiscernable d'un cas statique ; bien supérieur, les états se fondent en une seule population moyennée ; entre les deux, les salves surprises en plein échange remplissent l'espace entre les états et tirent le nuage hors de la droite statique — c'est le signal qu'on ajuste.</translation>
+            <translation>Taux d'échange entre états, en secondes inverses. **Laissez tous les taux à zéro pour une analyse statique** — un schéma vide correspond exactement au mélange statique, si bien qu'un seul modèle couvre les deux cas et qu'il n'est pas nécessaire de choisir avant que les données ne vous aient dit lequel s'applique. Un taux bien inférieur à une transition par burst est indiscernable d'un cas statique ; bien supérieur, les états se fondent en une seule population moyennée ; entre les deux, les bursts surpris en plein échange remplissent l'espace entre les états et tirent le nuage hors de la droite statique — c'est le signal qu'on ajuste.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3199" />
@@ -33709,7 +33709,7 @@ pris en charge directement depuis la CLI de ChiSurf.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3582" />
             <source>Fit a hidden Markov model of the chosen number of states to the trace, then write burst IDs, traces and histograms beside the file (&lt;file&gt;_HMM#&lt;n&gt;_&lt;ms&gt;ms).</source>
-            <translation>Ajuster un modèle de Markov caché au nombre d'états choisi sur la trace, puis écrire les identifiants de salves, les traces et les histogrammes à côté du fichier (&lt;file&gt;_HMM#&lt;n&gt;_&lt;ms&gt;ms).</translation>
+            <translation>Ajuster un modèle de Markov caché au nombre d'états choisi sur la trace, puis écrire les identifiants de bursts, les traces et les histogrammes à côté du fichier (&lt;file&gt;_HMM#&lt;n&gt;_&lt;ms&gt;ms).</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3585" />
@@ -33804,7 +33804,7 @@ pris en charge directement depuis la CLI de ChiSurf.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3624" />
             <source>Fit the bursts</source>
-            <translation>Ajuster les salves</translation>
+            <translation>Ajuster les bursts</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3625" />
@@ -33889,7 +33889,7 @@ pris en charge directement depuis la CLI de ChiSurf.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3652" />
             <source>Fits every burst of every file and detector in worker processes. The histogram then shows the lifetimes of all bursts and the table their medians.</source>
-            <translation>Ajuste chaque salve de chaque fichier et de chaque détecteur dans des processus de travail. L'histogramme affiche alors les durées de vie de toutes les salves et le tableau leurs médianes.</translation>
+            <translation>Ajuste chaque burst de chaque fichier et de chaque détecteur dans des processus de travail. L'histogramme affiche alors les durées de vie de tous les bursts et le tableau leurs médianes.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3653" />
@@ -34129,7 +34129,7 @@ pris en charge directement depuis la CLI de ChiSurf.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3765" />
             <source>For burst-wise FCS, pick the detector setup, add a channel pair and press &lt;b&gt;Save&lt;/b&gt;.</source>
-            <translation>Pour le FCS par salve, choisissez la configuration des détecteurs, ajoutez une paire de voies et appuyez sur &lt;b&gt;Enregistrer&lt;/b&gt;.</translation>
+            <translation>Pour le FCS par burst, choisissez la configuration des détecteurs, ajoutez une paire de voies et appuyez sur &lt;b&gt;Enregistrer&lt;/b&gt;.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3766" />
@@ -34139,7 +34139,7 @@ pris en charge directement depuis la CLI de ChiSurf.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3767" />
             <source>For each detector: fit the interphoton-time tail for the background rate, histogram the non-burst micro-times, subtract the flat dark-count floor, and fit the prompt.</source>
-            <translation>Pour chaque détecteur : ajuster la queue des temps inter-photons pour obtenir le taux de bruit de fond, histogrammer les micro-temps hors salves, soustraire le plancher plat de coups d'obscurité, et ajuster l'impulsion de référence.</translation>
+            <translation>Pour chaque détecteur : ajuster la queue des temps inter-photons pour obtenir le taux de bruit de fond, histogrammer les micro-temps hors bursts, soustraire le plancher plat de coups d'obscurité, et ajuster l'impulsion de référence.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3768" />
@@ -34269,7 +34269,7 @@ pris en charge directement depuis la CLI de ChiSurf.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3811" />
             <source>Fragments per fused burst</source>
-            <translation>Fragments par salve fusionnée</translation>
+            <translation>Fragments par burst fusionné</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3813" />
@@ -34419,7 +34419,7 @@ pris en charge directement depuis la CLI de ChiSurf.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3876" />
             <source>Fusion moves weight out of the short-burst tail: the fragments of one passage become one brighter burst.</source>
-            <translation>La fusion déplace du poids hors de la queue des salves courtes : les fragments d'un même passage deviennent une seule salve plus brillante.</translation>
+            <translation>La fusion déplace du poids hors de la queue des bursts courts : les fragments d'un même passage deviennent un seul burst plus brillant.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3877" />
@@ -34575,7 +34575,7 @@ Voies du facteur G : {range_text}
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3946" />
             <source>Generate 16 synthetic bursts of 1000 photons each. The input lifetime is 2 ns; fitted estimates fluctuate. This replaces current working inputs. Fitting is still your next action.</source>
-            <translation>Générer 16 salves synthétiques de 1000 photons chacune. La durée de vie d'entrée est de 2 ns ; les estimations ajustées fluctuent. Cela remplace les entrées de travail actuelles. L'ajustement reste votre action suivante.</translation>
+            <translation>Générer 16 bursts synthétiques de 1000 photons chacun. La durée de vie d'entrée est de 2 ns ; les estimations ajustées fluctuent. Cela remplace les entrées de travail actuelles. L'ajustement reste votre action suivante.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3950" />
@@ -34590,7 +34590,7 @@ Voies du facteur G : {range_text}
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3952" />
             <source>Generate a small deterministic demonstration data set (photon stream and burst table) and add it.</source>
-            <translation>Générer un petit jeu de données de démonstration déterministe (flux de photons et table de salves) et l'ajouter.</translation>
+            <translation>Générer un petit jeu de données de démonstration déterministe (flux de photons et table de bursts) et l'ajouter.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3954" />
@@ -34931,7 +34931,7 @@ Téléchargez l'archive ZIP officielle et sélectionnez l'exécutable
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4065" />
             <source>Hand the bursts on</source>
-            <translation>Transmettre les salves</translation>
+            <translation>Transmettre les bursts</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4066" />
@@ -35006,7 +35006,7 @@ Téléchargez l'archive ZIP officielle et sélectionnez l'exécutable
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4101" />
             <source>Histogram any column of the burst table (the proximity ratio is computed from the green and red photons) and fit it with a Gaussian mixture.</source>
-            <translation>Histogrammer n'importe quelle colonne du tableau des salves (le rapport de proximité est calculé à partir des photons verts et rouges) et l'ajuster par un mélange gaussien.</translation>
+            <translation>Histogrammer n'importe quelle colonne du tableau des bursts (le rapport de proximité est calculé à partir des photons verts et rouges) et l'ajuster par un mélange gaussien.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4111" />
@@ -35191,12 +35191,12 @@ Téléchargez l'archive ZIP officielle et sélectionnez l'exécutable
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4171" />
             <source>How many burst files are done.</source>
-            <translation>Combien de fichiers de salves sont terminés.</translation>
+            <translation>Combien de fichiers de bursts sont terminés.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4173" />
             <source>How many bursts were merged into each fused burst. A long tail means chains are forming — cap them with the fragment limit.</source>
-            <translation>Combien de salves ont été fusionnées dans chaque salve fusionnée. Une longue queue signifie que des chaînes se forment — limitez-les avec la limite de fragments.</translation>
+            <translation>Combien de bursts ont été fusionnés dans chaque burst fusionné. Une longue queue signifie que des chaînes se forment — limitez-les avec la limite de fragments.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4174" />
@@ -35261,7 +35261,7 @@ Téléchargez l'archive ZIP officielle et sélectionnez l'exécutable
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4189" />
             <source>How many objects this was derived from. More than one is normal: a lifetime fit uses the bursts and the background.</source>
-            <translation>À partir de combien d'objets celui-ci a été dérivé. Plus d'un est normal : un ajustement de durée de vie utilise les salves et le bruit de fond.</translation>
+            <translation>À partir de combien d'objets celui-ci a été dérivé. Plus d'un est normal : un ajustement de durée de vie utilise les bursts et le bruit de fond.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4190" />
@@ -35316,7 +35316,7 @@ Téléchargez l'archive ZIP officielle et sélectionnez l'exécutable
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4203" />
             <source>How many states</source>
-            <translation>Combien d'états</translation>
+            <translation>Combien d’états</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4204" />
@@ -35806,17 +35806,17 @@ Téléchargez l'archive ZIP officielle et sélectionnez l'exécutable
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4398" />
             <source>Index into the bursts listed for the state-path plot (all bursts, or only those with a decoded transition).</source>
-            <translation>Indice dans les salves listées pour le tracé de trajet des états (toutes les salves, ou seulement celles avec une transition décodée).</translation>
+            <translation>Indice dans les bursts listés pour le tracé de trajet des états (tous les bursts, ou seulement ceux avec une transition décodée).</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4400" />
             <source>Index of the burst file whose decay is shown (0 is the first).</source>
-            <translation>Indice du fichier de salves dont le déclin est affiché (0 pour le premier).</translation>
+            <translation>Indice du fichier de bursts dont le déclin est affiché (0 pour le premier).</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4401" />
             <source>Index of the burst shown in the inspected-burst plot (all bursts of all loaded files).</source>
-            <translation>Indice de la salve affichée dans le tracé de salve inspectée (toutes les salves de tous les fichiers chargés).</translation>
+            <translation>Indice du burst affiché dans le tracé de burst inspecté (tous les bursts de tous les fichiers chargés).</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4403" />
@@ -36184,7 +36184,7 @@ aux distributions qui se chevauchent.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4558" />
             <source>It fits a mixture to the stoichiometry and labels every burst donor-only, acceptor-only or doubly labelled — &lt;b&gt;no hand-drawn gates&lt;/b&gt;, so nobody has to defend where a box was put. α comes from the donor-only bursts, δ from the acceptor-only ones, γ and β from the doubly labelled.&lt;br/&gt;&lt;br/&gt;Then it repeats, because the classification depends on the factors it is looking for. Two or three passes is normal.</source>
-            <translation>Il ajuste un mélange à la stœchiométrie et étiquette chaque salve comme donneur seul, accepteur seul ou doublement marquée — &lt;b&gt;sans portes tracées à la main&lt;/b&gt;, donc personne n'a à défendre l'emplacement d'une boîte. α provient des salves donneur seul, δ des salves accepteur seul, γ et β des salves doublement marquées.&lt;br/&gt;&lt;br/&gt;Il recommence ensuite, car la classification dépend des facteurs qu'il cherche. Deux ou trois passages sont normaux.</translation>
+            <translation>Il ajuste un mélange à la stœchiométrie et étiquette chaque burst comme donneur seul, accepteur seul ou doublement marqué — &lt;b&gt;sans portes tracées à la main&lt;/b&gt;, donc personne n'a à défendre l'emplacement d'une boîte. α provient des bursts donneur seul, δ des bursts accepteur seul, γ et β des bursts doublement marqués.&lt;br/&gt;&lt;br/&gt;Il recommence ensuite, car la classification dépend des facteurs qu'il cherche. Deux ou trois passages sont normaux.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4559" />
@@ -36379,12 +36379,12 @@ aux distributions qui se chevauchent.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4622" />
             <source>Keep only photons that follow the previous one within the maximum: the burst photons.</source>
-            <translation>Ne conserver que les photons qui suivent le précédent dans le maximum : les photons des salves.</translation>
+            <translation>Ne conserver que les photons qui suivent le précédent dans le maximum : les photons des bursts.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4623" />
             <source>Keep only photons whose next selected photon follows within the gap below: the photons of bursts. With Invert, keep the isolated photons between them instead: a background decay from the same measurement.</source>
-            <translation>Ne conserver que les photons dont le photon sélectionné suivant arrive dans l'intervalle ci-dessous : les photons des salves. Avec Inverser, conserver à la place les photons isolés entre elles : un déclin de fond issu de la même mesure.</translation>
+            <translation>Ne conserver que les photons dont le photon sélectionné suivant arrive dans l'intervalle ci-dessous : les photons des bursts. Avec Inverser, conserver à la place les photons isolés entre les bursts : un déclin de fond issu de la même mesure.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4624" />
@@ -36429,7 +36429,7 @@ aux distributions qui se chevauchent.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4639" />
             <source>Keep the photons whose next selected photon is at least the gap away: the background between bursts.</source>
-            <translation>Conserver les photons dont le photon sélectionné suivant est au moins à l'écart : le fond entre les salves.</translation>
+            <translation>Conserver les photons dont le photon sélectionné suivant est au moins à l'écart : le fond entre les bursts.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4640" />
@@ -36594,7 +36594,7 @@ aux distributions qui se chevauchent.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4688" />
             <source>Lag between bursts (ms)</source>
-            <translation>Délai entre salves (ms)</translation>
+            <translation>Délai entre bursts (ms)</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4689" />
@@ -36659,7 +36659,7 @@ aux distributions qui se chevauchent.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4711" />
             <source>Largest number of original bursts one fused burst may contain (0 = no limit). Caps runaway chains in dense data.</source>
-            <translation>Plus grand nombre de salves d'origine qu'une salve fusionnée peut contenir (0 = sans limite). Limite les chaînes incontrôlées dans les données denses.</translation>
+            <translation>Plus grand nombre de bursts d'origine qu'un burst fusionné peut contenir (0 = sans limite). Limite les chaînes incontrôlées dans les données denses.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4714" />
@@ -37080,7 +37080,7 @@ aux distributions qui se chevauchent.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4891" />
             <source>List only bursts with at least one decoded transition.</source>
-            <translation>Ne lister que les salves avec au moins une transition décodée.</translation>
+            <translation>Ne lister que les bursts avec au moins une transition décodée.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4892" />
@@ -37565,7 +37565,7 @@ aux distributions qui se chevauchent.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5101" />
             <source>Look at one burst</source>
-            <translation>Regarder une salve</translation>
+            <translation>Regarder un burst</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5102" />
@@ -37670,12 +37670,12 @@ aux distributions qui se chevauchent.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5131" />
             <source>Lower edge of the background tail fit, in milliseconds. This is the judgement call in a background estimate: too small and bursts are fitted as background, so the rate comes out too high. Drag the shaded band in the Inter-photon time plot instead if you prefer — it is the same setting.</source>
-            <translation>Bord inférieur de l'ajustement de la queue de fond, en millisecondes. C'est le point de jugement d'une estimation du fond : trop petit, et les salves sont ajustées comme du fond, donc le taux sort trop élevé. Faites plutôt glisser la bande ombrée dans le tracé des temps inter-photons — c'est le même réglage.</translation>
+            <translation>Bord inférieur de l'ajustement de la queue de fond, en millisecondes. C'est le point de jugement d'une estimation du fond : trop petit, et les bursts sont ajustés comme du fond, donc le taux sort trop élevé. Faites plutôt glisser la bande ombrée dans le tracé des temps inter-photons — c'est le même réglage.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5133" />
             <source>Lower edge of the mean-micro-time axis, in nanoseconds. Bursts outside the axis are excluded and counted.</source>
-            <translation>Bord inférieur de l'axe du micro-temps moyen, en nanosecondes. Les salves hors de l'axe sont exclues et comptées.</translation>
+            <translation>Bord inférieur de l'axe du micro-temps moyen, en nanosecondes. Les bursts hors de l'axe sont exclus et comptés.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5135" />
@@ -38255,7 +38255,7 @@ aux distributions qui se chevauchent.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5439" />
             <source>Micro-time of the IRF's rising edge, from the pooled non-burst photons.</source>
-            <translation>Micro-temps du front montant de la FRI, à partir des photons hors salves réunis.</translation>
+            <translation>Micro-temps du front montant de la FRI, à partir des photons hors bursts réunis.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5452" />
@@ -38315,7 +38315,7 @@ aux distributions qui se chevauchent.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5478" />
             <source>Min photons / burst</source>
-            <translation>Photons min / salve</translation>
+            <translation>Photons min / burst</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5564" />
@@ -38510,7 +38510,7 @@ aux distributions qui se chevauchent.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5572" />
             <source>Most of a confocal acquisition contains &lt;b&gt;no molecule in the focus&lt;/b&gt;. Those non-burst periods are usually discarded — but they are a scatter and background measurement sitting in the file you already have.&lt;br/&gt;&lt;br/&gt;One pass over them gives, per detector, both a background rate and an &lt;b&gt;IRF&lt;/b&gt;. No scatter cuvette, no buffer-only run, and no chance the IRF was measured under different conditions than the data. Seven steps.</source>
-            <translation>La plus grande partie d'une acquisition confocale ne contient &lt;b&gt;aucune molécule dans le foyer&lt;/b&gt;. Ces périodes hors salves sont en général écartées — mais ce sont des mesures de diffusion et de fond qui se trouvent déjà dans le fichier que vous avez.&lt;br/&gt;&lt;br/&gt;Un passage sur elles donne, par détecteur, à la fois un taux de fond et une &lt;b&gt;FRI&lt;/b&gt;. Pas de cuvette de diffusion, pas de mesure du seul tampon, et aucun risque que la FRI ait été mesurée dans des conditions différentes de celles des données. Sept étapes.</translation>
+            <translation>La plus grande partie d'une acquisition confocale ne contient &lt;b&gt;aucune molécule dans le foyer&lt;/b&gt;. Ces périodes hors bursts sont en général écartées — mais ce sont des mesures de diffusion et de fond qui se trouvent déjà dans le fichier que vous avez.&lt;br/&gt;&lt;br/&gt;Un passage sur elles donne, par détecteur, à la fois un taux de fond et une &lt;b&gt;FRI&lt;/b&gt;. Pas de cuvette de diffusion, pas de mesure du seul tampon, et aucun risque que la FRI ait été mesurée dans des conditions différentes de celles des données. Sept étapes.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5573" />
@@ -38930,12 +38930,12 @@ aux distributions qui se chevauchent.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5796" />
             <source>Non-burst</source>
-            <translation>Hors salves</translation>
+            <translation>Hors bursts</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5797" />
             <source>Non-burst photons the IRF and the background were taken from.</source>
-            <translation>Photons hors salves à partir desquels la FRI et le fond ont été prélevés.</translation>
+            <translation>Photons hors bursts à partir desquels la FRI et le fond ont été prélevés.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5807" />
@@ -38985,7 +38985,7 @@ aux distributions qui se chevauchent.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5829" />
             <source>Now look at where the dotted line sits. On a dilute sample the curve stays above any sensible threshold out to &lt;i&gt;tens of milliseconds&lt;/i&gt; — the molecule really is the same one, because there is hardly anyone else in the sample.&lt;br/&gt;&lt;br/&gt;Fusing on that would be right about the molecule and ruinous for the burst. A burst on disk is one &lt;code&gt;(first photon, last photon)&lt;/code&gt; interval, so bridging a 70 ms gap puts 70 ms of &lt;b&gt;background&lt;/b&gt; inside the burst.&lt;br/&gt;&lt;br/&gt;This box stops that. The probability answers &lt;i&gt;“same molecule?”&lt;/i&gt;; this answers &lt;i&gt;“at what cost?”&lt;/i&gt;. Leave it at 10 ms unless you know why not — on the demo the gaps are under 3 ms, so it never binds.</source>
-            <translation>Regardez maintenant où se place la ligne pointillée. Sur un échantillon dilué, la courbe reste au-dessus de tout seuil raisonnable jusqu'à &lt;i&gt;des dizaines de millisecondes&lt;/i&gt; — la molécule est bien la même, car il y a presque personne d'autre dans l'échantillon.&lt;br/&gt;&lt;br/&gt;Fusionner sur cette base serait juste pour la molécule et ruineux pour la salve. Une salve sur le disque est un intervalle &lt;code&gt;(premier photon, dernier photon)&lt;/code&gt;, donc franchir un intervalle de 70 ms place 70 ms de &lt;b&gt;fond&lt;/b&gt; à l'intérieur de la salve.&lt;br/&gt;&lt;br/&gt;Cette case l'empêche. La probabilité répond à &lt;i&gt;“même molécule ?”&lt;/i&gt; ; ceci répond à &lt;i&gt;“à quel prix ?”&lt;/i&gt;. Laissez-la à 10 ms sauf si vous savez pourquoi non — sur la démo les intervalles sont inférieurs à 3 ms, donc elle ne joue jamais.</translation>
+            <translation>Regardez maintenant où se place la ligne pointillée. Sur un échantillon dilué, la courbe reste au-dessus de tout seuil raisonnable jusqu'à &lt;i&gt;des dizaines de millisecondes&lt;/i&gt; — la molécule est bien la même, car il y a presque personne d'autre dans l'échantillon.&lt;br/&gt;&lt;br/&gt;Fusionner sur cette base serait juste pour la molécule et ruineux pour le burst. Un burst sur le disque est un intervalle &lt;code&gt;(premier photon, dernier photon)&lt;/code&gt;, donc franchir un intervalle de 70 ms place 70 ms de &lt;b&gt;fond&lt;/b&gt; à l'intérieur du burst.&lt;br/&gt;&lt;br/&gt;Cette case l'empêche. La probabilité répond à &lt;i&gt;“même molécule ?”&lt;/i&gt; ; ceci répond à &lt;i&gt;“à quel prix ?”&lt;/i&gt;. Laissez-la à 10 ms sauf si vous savez pourquoi non — sur la démo les intervalles sont inférieurs à 3 ms, donc elle ne joue jamais.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5830" />
@@ -39315,7 +39315,7 @@ aux distributions qui se chevauchent.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5982" />
             <source>One burst file per ligand concentration. All of them are histogrammed and fitted **together**, with the populations held at one shared position and width — only their amounts are free. That is what makes the amounts comparable between concentrations.</source>
-            <translation>Un fichier de salves par concentration de ligand. Toutes sont histogrammées et ajustées **ensemble**, avec les populations maintenues à une position et une largeur communes — seules leurs quantités sont libres. C'est ce qui rend les quantités comparables d'une concentration à l'autre.</translation>
+            <translation>Un fichier de bursts par concentration de ligand. Toutes sont histogrammées et ajustées **ensemble**, avec les populations maintenues à une position et une largeur communes — seules leurs quantités sont libres. C'est ce qui rend les quantités comparables d'une concentration à l'autre.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5983" />
@@ -39385,7 +39385,7 @@ aux distributions qui se chevauchent.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5997" />
             <source>One lifetime per burst</source>
-            <translation>Une durée de vie par salve</translation>
+            <translation>Une durée de vie par burst</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5998" />
@@ -39480,7 +39480,7 @@ aux distributions qui se chevauchent.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6015" />
             <source>One row per detector: its channel definition, the bursts without photons and the count agreement against the burst table.</source>
-            <translation>Une ligne par détecteur : sa définition de voie, les salves sans photon et l'accord des comptages avec la table des salves.</translation>
+            <translation>Une ligne par détecteur : sa définition de voie, les bursts sans photon et l'accord des comptages avec la table des bursts.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6016" />
@@ -39725,7 +39725,7 @@ aux distributions qui se chevauchent.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6069" />
             <source>Only bursts inside this stoichiometry band enter the E histogram — the gate that removes donor-only and acceptor-only species.</source>
-            <translation>Seules les salves dans cette bande de stœchiométrie entrent dans l'histogramme E — la porte qui retire les espèces donneur seul et accepteur seul.</translation>
+            <translation>Seuls les bursts dans cette bande de stœchiométrie entrent dans l'histogramme E — la porte qui retire les espèces donneur seul et accepteur seul.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6071" />
@@ -39975,7 +39975,7 @@ aux distributions qui se chevauchent.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6150" />
             <source>Open the &lt;b&gt;HMM&lt;/b&gt; tab, then &lt;b&gt;Compute HMM&lt;/b&gt;: the model assigns every bin to a state (dimmest first) and writes burst IDs, traces and histograms beside the file.</source>
-            <translation>Ouvrez l'onglet &lt;b&gt;HMM&lt;/b&gt;, puis &lt;b&gt;Calculer HMM&lt;/b&gt; : le modèle attribue chaque case à un état (le plus faible en premier) et écrit les identifiants de salves, les traces et les histogrammes à côté du fichier.</translation>
+            <translation>Ouvrez l'onglet &lt;b&gt;HMM&lt;/b&gt;, puis &lt;b&gt;Calculer HMM&lt;/b&gt; : le modèle attribue chaque case à un état (le plus faible en premier) et écrit les identifiants de bursts, les traces et les histogrammes à côté du fichier.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6151" />
@@ -40460,7 +40460,7 @@ aux distributions qui se chevauchent.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6367" />
             <source>PIE/micro-time windows used to regenerate the burst columns.</source>
-            <translation>Fenêtres PIE/micro-temps utilisées pour régénérer les colonnes de salves.</translation>
+            <translation>Fenêtres PIE/micro-temps utilisées pour régénérer les colonnes de bursts.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6374" />
@@ -40490,7 +40490,7 @@ aux distributions qui se chevauchent.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6389" />
             <source>P_same(tau) = 1 - 1/G(tau) from the burst arrival times. The dashed line is the threshold, the dotted line the gap actually fused up to.</source>
-            <translation>P_même(tau) = 1 - 1/G(tau) à partir des temps d'arrivée des salves. La ligne en pointillés est le seuil, la ligne pointillée fine le retard jusqu'auquel on a réellement fusionné.</translation>
+            <translation>P_même(tau) = 1 - 1/G(tau) à partir des temps d'arrivée des bursts. La ligne en pointillés est le seuil, la ligne pointillée fine le retard jusqu'auquel on a réellement fusionné.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6390" />
@@ -40795,7 +40795,7 @@ aux distributions qui se chevauchent.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6504" />
             <source>Per-burst fluorescence-averaged donor lifetime in presence of the acceptor (ns). Optional, and powerful: it puts every burst on the E-tau plot, lets the static FRET line determine gamma from a single population, and turns the off-line offset into a dynamics test. Type to filter the list.</source>
-            <translation>Durée de vie moyenne du donneur, moyennée en fluorescence par salve en présence de l'accepteur (ns). Facultatif, et puissant : il place chaque salve sur le tracé E-τ, permet à la ligne FRET statique de déterminer gamma à partir d'une seule population, et transforme le décalage hors ligne en test de dynamique. Saisissez pour filtrer la liste.</translation>
+            <translation>Durée de vie moyenne du donneur, moyennée en fluorescence par burst en présence de l'accepteur (ns). Facultatif, et puissant : il place chaque burst sur le tracé E-τ, permet à la ligne FRET statique de déterminer gamma à partir d'une seule population, et transforme le décalage hors ligne en test de dynamique. Saisissez pour filtrer la liste.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6508" />
@@ -40915,7 +40915,7 @@ aux distributions qui se chevauchent.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6589" />
             <source>Photon time added before and after each burst before correlation.</source>
-            <translation>Temps de photon ajouté avant et après chaque salve avant la corrélation.</translation>
+            <translation>Temps de photon ajouté avant et après chaque burst avant la corrélation.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6597" />
@@ -40935,7 +40935,7 @@ aux distributions qui se chevauchent.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6607" />
             <source>Photons in bursts, excluded from the estimate.</source>
-            <translation>Photons dans les salves, exclus de l'estimation.</translation>
+            <translation>Photons dans les bursts, exclus de l'estimation.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6609" />
@@ -40945,12 +40945,12 @@ aux distributions qui se chevauchent.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6610" />
             <source>Photons per burst</source>
-            <translation>Photons par salve</translation>
+            <translation>Photons par burst</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6611" />
             <source>Photons per burst and number of bursts decide everything about whether the rates come back. Two limits you cannot argue with:&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Too fast&lt;/b&gt; — exchange quicker than the interphoton time is invisible. At 50 kHz detected, that is about 20 µs.&lt;br/&gt;&lt;b&gt;Too slow&lt;/b&gt; — exchange slower than a burst leaves no transition &lt;i&gt;inside&lt;/i&gt; a burst to see, and a static mixture will fit better.&lt;br/&gt;&lt;br/&gt;Set these to what your real measurement gives you.</source>
-            <translation>Le nombre de photons par salve et le nombre de salves déterminent tout quant à la récupération des taux. Deux limites qu'on ne peut pas contester :&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Trop rapide&lt;/b&gt; — un échange plus rapide que le temps inter-photon est invisible. À 50 kHz détectés, cela représente environ 20 µs.&lt;br/&gt;&lt;b&gt;Trop lent&lt;/b&gt; — un échange plus lent qu'une salve ne laisse aucune transition &lt;i&gt;à l'intérieur&lt;/i&gt; d'une salve à voir, et un mélange statique s'ajustera mieux.&lt;br/&gt;&lt;br/&gt;Réglez-les sur ce que donne votre mesure réelle.</translation>
+            <translation>Le nombre de photons par burst et le nombre de bursts déterminent tout quant à la récupération des taux. Deux limites qu'on ne peut pas contester :&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Trop rapide&lt;/b&gt; — un échange plus rapide que le temps inter-photon est invisible. À 50 kHz détectés, cela représente environ 20 µs.&lt;br/&gt;&lt;b&gt;Trop lent&lt;/b&gt; — un échange plus lent qu'un burst ne laisse aucune transition &lt;i&gt;à l'intérieur&lt;/i&gt; d'un burst à voir, et un mélange statique s'ajustera mieux.&lt;br/&gt;&lt;br/&gt;Réglez-les sur ce que donne votre mesure réelle.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6616" />
@@ -41365,7 +41365,7 @@ aux distributions qui se chevauchent.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6762" />
             <source>Point it at bursts</source>
-            <translation>Indiquez-lui les salves</translation>
+            <translation>Indiquez-lui les bursts</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6590" />
@@ -41520,12 +41520,12 @@ aux distributions qui se chevauchent.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6847" />
             <source>Prepare a burst folder for MFD analysis.</source>
-            <translation>Préparer un dossier de salves pour l'analyse MFD.</translation>
+            <translation>Préparer un dossier de bursts pour l'analyse MFD.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6848" />
             <source>Prepare a burst folder for multiparameter-fluorescence (MFD) analysis: resolve photon sources, verify channel counts, compute mean micro times, and inspect the preparation report.</source>
-            <translation>Préparer un dossier de salves pour l'analyse de fluorescence multiparamétrique (MFD) : résoudre les sources de photons, vérifier les comptages par voie, calculer les micro-temps moyens et inspecter le rapport de préparation.</translation>
+            <translation>Préparer un dossier de bursts pour l'analyse de fluorescence multiparamétrique (MFD) : résoudre les sources de photons, vérifier les comptages par voie, calculer les micro-temps moyens et inspecter le rapport de préparation.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6849" />
@@ -41755,7 +41755,7 @@ aux distributions qui se chevauchent.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6900" />
             <source>Press &lt;b&gt;Fit bursts&lt;/b&gt;.</source>
-            <translation>Appuyez sur &lt;b&gt;Ajuster les salves&lt;/b&gt;.</translation>
+            <translation>Appuyez sur &lt;b&gt;Ajuster les bursts&lt;/b&gt;.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6901" />
@@ -41850,7 +41850,7 @@ aux distributions qui se chevauchent.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6923" />
             <source>Press &lt;b&gt;Next&lt;/b&gt; to open 4. Burst search.</source>
-            <translation>Appuyez sur &lt;b&gt;Suivant&lt;/b&gt; pour ouvrir 4. Recherche de salves.</translation>
+            <translation>Appuyez sur &lt;b&gt;Suivant&lt;/b&gt; pour ouvrir 4. Recherche de bursts.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6924" />
@@ -41980,7 +41980,7 @@ aux distributions qui se chevauchent.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6945" />
             <source>Press &lt;b&gt;Run FCS&lt;/b&gt;. Every ticked burst is correlated for every ticked pair (8 bursts x 3 pairs = 24 curves) with the multi-tau settings of the &lt;b&gt;Settings&lt;/b&gt; tab.</source>
-            <translation>Appuyez sur &lt;b&gt;Lancer FCS&lt;/b&gt;. Chaque salve cochée est corrélée pour chaque paire cochée (8 salves x 3 paires = 24 courbes) avec les réglages multi-tau de l'onglet &lt;b&gt;Réglages&lt;/b&gt;.</translation>
+            <translation>Appuyez sur &lt;b&gt;Lancer FCS&lt;/b&gt;. Chaque burst coché est corrélé pour chaque paire cochée (8 bursts x 3 paires = 24 courbes) avec les réglages multi-tau de l'onglet &lt;b&gt;Réglages&lt;/b&gt;.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6946" />
@@ -43174,7 +43174,7 @@ Expose l'outil de ligne de commande ProteinMC via la CLI unifiée de ChiSurf.</t
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7404" />
             <source>Read starting values off this measurement: the crosstalk from where the donor-only population sits, the donor lifetime from its mean micro time, the donor-only fraction from its share of the bursts, and one distance per state spread over the FRET population. Use it when a fit has settled somewhere that plainly does not describe the data — six free parameters over a multi-modal objective end up where their start point's basin takes them. Parameters you have fixed are left alone.</source>
-            <translation>Lire les valeurs de départ à partir de cette mesure : la diaphonie à partir de la position de la population donneur seul, la durée de vie du donneur à partir de son micro-temps moyen, la fraction donneur seul à partir de sa part des salves, et une distance par état répartie sur la population FRET. À utiliser lorsqu'un ajustement s'est arrêté quelque part qui ne décrit manifestement pas les données — six paramètres libres sur une fonction multimodale finissent là où les mène le bassin de leur point de départ. Les paramètres que vous avez fixés sont laissés intacts.</translation>
+            <translation>Lire les valeurs de départ à partir de cette mesure : la diaphonie à partir de la position de la population donneur seul, la durée de vie du donneur à partir de son micro-temps moyen, la fraction donneur seul à partir de sa part des bursts, et une distance par état répartie sur la population FRET. À utiliser lorsqu'un ajustement s'est arrêté quelque part qui ne décrit manifestement pas les données — six paramètres libres sur une fonction multimodale finissent là où les mène le bassin de leur point de départ. Les paramètres que vous avez fixés sont laissés intacts.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7405" />
@@ -43269,7 +43269,7 @@ Expose l'outil de ligne de commande ProteinMC via la CLI unifiée de ChiSurf.</t
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7430" />
             <source>Read the selected photons and burst gates in a background worker.</source>
-            <translation>Lire les photons sélectionnés et les portes de salves dans un processus de travail en arrière-plan.</translation>
+            <translation>Lire les photons sélectionnés et les portes de bursts dans un processus de travail en arrière-plan.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7431" />
@@ -44036,7 +44036,7 @@ Détecteur : {name}. Utilisez la queue enregistrée sans interface, ou inspectez
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7757" />
             <source>Replace working inputs with a reproducible real PTU/BUR demo in the settings cache: 16 bursts of 1000 photons, generated lifetime2ns and32ps clock. Press Auto IRF/background separately; saved measurement files are unchanged.</source>
-            <translation>Remplacer les entrées de travail par une démo PTU/BUR reproductible dans le cache des réglages : 16 salves de 1000 photons, durée de vie générée de 2 ns et horloge de 32 ps. Appuyez séparément sur FRI/fond automatiques ; les fichiers de mesure enregistrés ne sont pas modifiés.</translation>
+            <translation>Remplacer les entrées de travail par une démo PTU/BUR reproductible dans le cache des réglages : 16 bursts de 1000 photons, durée de vie générée de 2 ns et horloge de 32 ps. Appuyez séparément sur FRI/fond automatiques ; les fichiers de mesure enregistrés ne sont pas modifiés.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7758" />
@@ -44211,7 +44211,7 @@ Détecteur : {name}. Utilisez la queue enregistrée sans interface, ou inspectez
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7821" />
             <source>Resolve the burst folder and detector definition from a burst workflow context.</source>
-            <translation>Résoudre le dossier de salves et la définition du détecteur depuis le contexte de flux de travail de salves.</translation>
+            <translation>Résoudre le dossier de bursts et la définition du détecteur depuis le contexte de flux de travail de bursts.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7825" />
@@ -44346,7 +44346,7 @@ Détecteur : {name}. Utilisez la queue enregistrée sans interface, ou inspectez
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7904" />
             <source>Return the burst-fusion workflow contract (methods, payloads, side effects).</source>
-            <translation>Renvoie le contrat du flux de travail de fusion de salves (méthodes, charges utiles, effets de bord).</translation>
+            <translation>Renvoie le contrat du flux de travail de fusion de bursts (méthodes, charges utiles, effets de bord).</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7910" />
@@ -45241,7 +45241,7 @@ Détecteur : {name}. Utilisez la queue enregistrée sans interface, ou inspectez
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8319" />
             <source>Scatter</source>
-            <translation>Diffusion</translation>
+            <translation>Nuage de points</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8323" />
@@ -45466,7 +45466,7 @@ Détecteur : {name}. Utilisez la queue enregistrée sans interface, ou inspectez
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8396" />
             <source>Select &lt;b&gt;2. Burst Selection&lt;/b&gt;.</source>
-            <translation>Sélectionnez &lt;b&gt;2. Sélection des salves&lt;/b&gt;.</translation>
+            <translation>Sélectionnez &lt;b&gt;2. Sélection des bursts&lt;/b&gt;.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8397" />
@@ -46111,7 +46111,7 @@ Détecteur : {name}. Utilisez la queue enregistrée sans interface, ou inspectez
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8618" />
             <source>Shortest inter-burst lag the correlation is evaluated at.</source>
-            <translation>Plus petit retard inter-salves auquel la corrélation est évaluée.</translation>
+            <translation>Plus petit retard inter-bursts auquel la corrélation est évaluée.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8619" />
@@ -46836,7 +46836,7 @@ Détecteur : {name}. Utilisez la queue enregistrée sans interface, ou inspectez
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8905" />
             <source>Split the fit by the per-photon states of an H2MM run of the same burst folder.</source>
-            <translation>Découper l'ajustement selon les états par photon d'une exécution H2MM du même dossier de salves.</translation>
+            <translation>Découper l'ajustement selon les états par photon d'une exécution H2MM du même dossier de bursts.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8907" />
@@ -47451,7 +47451,7 @@ Détecteur : {name}. Utilisez la queue enregistrée sans interface, ou inspectez
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9177" />
             <source>Synthetic demo: 16 bursts, 1000 photons each; input lifetime 2 ns. Press Auto IRF/background to fit.</source>
-            <translation>Démo synthétique : 16 salves, 1000 photons chacune ; durée de vie d'entrée 2 ns. Appuyez sur FRI/fond automatiques pour ajuster.</translation>
+            <translation>Démo synthétique : 16 bursts, 1000 photons chacun ; durée de vie d'entrée 2 ns. Appuyez sur FRI/fond automatiques pour ajuster.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9182" />
@@ -47767,7 +47767,7 @@ ou d'imagerie de longue durée, qu'il rend plus faciles à analyser ensuite.</tr
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9296" />
             <source>The 1D histogram of one burst feature.</source>
-            <translation>L'histogramme 1-D d'une caractéristique de salve.</translation>
+            <translation>L'histogramme 1-D d'une caractéristique de burst.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9297" />
@@ -47792,7 +47792,7 @@ ou d'imagerie de longue durée, qu'il rend plus faciles à analyser ensuite.</tr
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9303" />
             <source>The &lt;b&gt;Curves&lt;/b&gt; list shows every curve with its fitted diffusion time. &lt;b&gt;Click a row&lt;/b&gt; to show that burst: the white line is the correlation, the red line its single-component diffusion fit. The filter box above the list narrows it by file or pair name.</source>
-            <translation>La liste &lt;b&gt;Courbes&lt;/b&gt; montre chaque courbe avec son temps de diffusion ajusté. &lt;b&gt;Cliquez sur une ligne&lt;/b&gt; pour afficher cette salve : la ligne blanche est la corrélation, la ligne rouge son ajustement de diffusion à une composante. La zone de filtre au-dessus de la liste la restreint par nom de fichier ou de paire.</translation>
+            <translation>La liste &lt;b&gt;Courbes&lt;/b&gt; montre chaque courbe avec son temps de diffusion ajusté. &lt;b&gt;Cliquez sur une ligne&lt;/b&gt; pour afficher ce burst : la ligne blanche est la corrélation, la ligne rouge son ajustement de diffusion à une composante. La zone de filtre au-dessus de la liste la restreint par nom de fichier ou de paire.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9304" />
@@ -47802,7 +47802,7 @@ ou d'imagerie de longue durée, qu'il rend plus faciles à analyser ensuite.</tr
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9305" />
             <source>The &lt;b&gt;Detectors&lt;/b&gt; table gives each detector's &lt;b&gt;count agreement&lt;/b&gt;: the fraction of bursts whose count, recomputed from the photons, equals the &lt;code&gt;.bur&lt;/code&gt; column. &lt;b&gt;ok&lt;/b&gt; needs 0.98.&lt;br/&gt;&lt;br/&gt;An &lt;b&gt;UNVERIFIED&lt;/b&gt; detector would put photons under the wrong colour; the MFD fit refuses it. Record the detectors in the analysis manifest, or pass them explicitly, and prepare again. The &lt;b&gt;Photon sources&lt;/b&gt; and &lt;b&gt;Folder summary&lt;/b&gt; tables and the report below say the rest.</source>
-            <translation>Le tableau &lt;b&gt;Détecteurs&lt;/b&gt; donne à chaque détecteur son &lt;b&gt;accord de comptage&lt;/b&gt; : la fraction des salves dont le comptage, recalculé à partir des photons, est égal à la colonne &lt;code&gt;.bur&lt;/code&gt;. &lt;b&gt;ok&lt;/b&gt; exige 0,98.&lt;br/&gt;&lt;br/&gt;Un détecteur &lt;b&gt;NON VÉRIFIÉ&lt;/b&gt; placerait des photons sous la mauvaise couleur ; l'ajustement MFD le refuse. Enregistrez les détecteurs dans le manifeste d'analyse, ou passez-les explicitement, puis préparez à nouveau. Les tableaux &lt;b&gt;Sources de photons&lt;/b&gt; et &lt;b&gt;Résumé du dossier&lt;/b&gt; et le rapport ci-dessous disent le reste.</translation>
+            <translation>Le tableau &lt;b&gt;Détecteurs&lt;/b&gt; donne à chaque détecteur son &lt;b&gt;accord de comptage&lt;/b&gt; : la fraction des bursts dont le comptage, recalculé à partir des photons, est égal à la colonne &lt;code&gt;.bur&lt;/code&gt;. &lt;b&gt;ok&lt;/b&gt; exige 0,98.&lt;br/&gt;&lt;br/&gt;Un détecteur &lt;b&gt;NON VÉRIFIÉ&lt;/b&gt; placerait des photons sous la mauvaise couleur ; l'ajustement MFD le refuse. Enregistrez les détecteurs dans le manifeste d'analyse, ou passez-les explicitement, puis préparez à nouveau. Les tableaux &lt;b&gt;Sources de photons&lt;/b&gt; et &lt;b&gt;Résumé du dossier&lt;/b&gt; et le rapport ci-dessous disent le reste.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9306" />
@@ -48112,7 +48112,7 @@ ou d'imagerie de longue durée, qu'il rend plus faciles à analyser ensuite.</tr
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9376" />
             <source>The TTTR files searched by Run, in order. Click a row to show that file in the plots and the bursts table; Delete removes it. Drop files or folders on the window to add them.</source>
-            <translation>Les fichiers TTTR parcourus par Exécuter, dans l'ordre. Cliquez sur une ligne pour afficher ce fichier dans les tracés et la table des salves ; Supprimer le retire. Déposez des fichiers ou des dossiers sur la fenêtre pour en ajouter.</translation>
+            <translation>Les fichiers TTTR parcourus par Exécuter, dans l'ordre. Cliquez sur une ligne pour afficher ce fichier dans les tracés et la table des bursts ; Supprimer le retire. Déposez des fichiers ou des dossiers sur la fenêtre pour en ajouter.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9377" />
@@ -48332,12 +48332,12 @@ ou d'imagerie de longue durée, qu'il rend plus faciles à analyser ensuite.</tr
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9433" />
             <source>The burst search already has the converted file and the setup. One habit worth changing: &lt;b&gt;search permissively and cut on burst size afterwards&lt;/b&gt;; a size cut inside the search biases which molecules you ever see.</source>
-            <translation>La recherche de salves dispose déjà du fichier converti et de la configuration. Une habitude à changer : &lt;b&gt;chercher de façon permissive et couper ensuite sur la taille des salves&lt;/b&gt; ; une coupure de taille à l'intérieur de la recherche biaise les molécules que vous voyez.</translation>
+            <translation>La recherche de bursts dispose déjà du fichier converti et de la configuration. Une habitude à changer : &lt;b&gt;chercher de façon permissive et couper ensuite sur la taille des bursts&lt;/b&gt; ; une coupure de taille à l'intérieur de la recherche biaise les molécules que vous voyez.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9434" />
             <source>The burst search, from tttrlib's registry. Changing it starts the parameters from that search's defaults.</source>
-            <translation>La recherche de salves, issue du registre de tttrlib. La modifier fait démarrer les paramètres sur les valeurs par défaut de cette recherche.</translation>
+            <translation>La recherche de bursts, issue du registre de tttrlib. La modifier fait démarrer les paramètres sur les valeurs par défaut de cette recherche.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9435" />
@@ -48347,7 +48347,7 @@ ou d'imagerie de longue durée, qu'il rend plus faciles à analyser ensuite.</tr
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9436" />
             <source>The burst table's file name; hover a row for the full path.</source>
-            <translation>Le nom de fichier de la table de salves ; survolez une ligne pour le chemin complet.</translation>
+            <translation>Le nom de fichier de la table de bursts ; survolez une ligne pour le chemin complet.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9438" />
@@ -48357,17 +48357,17 @@ ou d'imagerie de longue durée, qu'il rend plus faciles à analyser ensuite.</tr
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9439" />
             <source>The burst-table column histogrammed (the proximity ratio is computed from the green and red photons).</source>
-            <translation>La colonne de la table de salves dont on trace l'histogramme (le rapport de proximité est calculé à partir des photons verts et rouges).</translation>
+            <translation>La colonne de la table de bursts dont on trace l'histogramme (le rapport de proximité est calculé à partir des photons verts et rouges).</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9440" />
             <source>The bursts of the active file (or of the visible window before a run), without the zero separator rows. Click a header to sort.</source>
-            <translation>Les salves du fichier actif (ou de la fenêtre visible avant une exécution), sans les lignes séparatrices à zéro. Cliquez sur un en-tête pour trier.</translation>
+            <translation>Les bursts du fichier actif (ou de la fenêtre visible avant une exécution), sans les lignes séparatrices à zéro. Cliquez sur un en-tête pour trier.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9441" />
             <source>The bursts that pass</source>
-            <translation>Les salves qui passent</translation>
+            <translation>Les bursts qui passent</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9443" />
@@ -48517,7 +48517,7 @@ ou d'imagerie de longue durée, qu'il rend plus faciles à analyser ensuite.</tr
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9485" />
             <source>The correlation curves of every burst and pair. Filter by file or pair name; select one to show it in the plots.</source>
-            <translation>Les courbes de corrélation de chaque salve et paire. Filtrez par nom de fichier ou de paire ; sélectionnez-en une pour l'afficher dans les tracés.</translation>
+            <translation>Les courbes de corrélation de chaque burst et paire. Filtrez par nom de fichier ou de paire ; sélectionnez-en une pour l'afficher dans les tracés.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9487" />
@@ -48567,7 +48567,7 @@ ou d'imagerie de longue durée, qu'il rend plus faciles à analyser ensuite.</tr
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9497" />
             <source>The dashed line is this number; the dotted line is the longest lag that still meets it — the gap that will actually be fused.&lt;br/&gt;&lt;br/&gt;Walk it. Type &lt;b&gt;0.9&lt;/b&gt; and Estimate again: about &lt;b&gt;340&lt;/b&gt; bursts — conservative, some splits left unrepaired. Then &lt;b&gt;0.7&lt;/b&gt;: about &lt;b&gt;300&lt;/b&gt;, which is the truth. Then &lt;b&gt;0.5&lt;/b&gt;: about &lt;b&gt;283&lt;/b&gt;, now &lt;i&gt;below&lt;/i&gt; the truth, because at this burst rate some genuinely different molecules also land within the window.&lt;br/&gt;&lt;br/&gt;That is the whole trade-off, and it is why the curve is on screen rather than a number. On your own data you will not have the 300 — you will have the summary table, which is the next step.</source>
-            <translation>La ligne en pointillés est ce nombre ; la ligne pointillée fine est le plus long retard qui le respecte encore — l'intervalle qui sera effectivement fusionné.&lt;br/&gt;&lt;br/&gt;Parcourez-la. Saisissez &lt;b&gt;0,9&lt;/b&gt; et Estimer à nouveau : environ &lt;b&gt;340&lt;/b&gt; salves — prudent, quelques scissions restent non réparées. Puis &lt;b&gt;0,7&lt;/b&gt; : environ &lt;b&gt;300&lt;/b&gt;, qui est la vérité. Puis &lt;b&gt;0,5&lt;/b&gt; : environ &lt;b&gt;283&lt;/b&gt;, maintenant &lt;i&gt;en dessous&lt;/i&gt; de la vérité, car à ce taux de salves quelques molécules réellement différentes tombent aussi dans la fenêtre.&lt;br/&gt;&lt;br/&gt;C'est tout le compromis, et c'est pourquoi la courbe est affichée plutôt qu'un nombre. Sur vos propres données, vous n'aurez pas les 300 — vous aurez la table récapitulative, qui est l'étape suivante.</translation>
+            <translation>La ligne en pointillés est ce nombre ; la ligne pointillée fine est le plus long retard qui le respecte encore — l'intervalle qui sera effectivement fusionné.&lt;br/&gt;&lt;br/&gt;Parcourez-la. Saisissez &lt;b&gt;0,9&lt;/b&gt; et Estimer à nouveau : environ &lt;b&gt;340&lt;/b&gt; bursts — prudent, quelques scissions restent non réparées. Puis &lt;b&gt;0,7&lt;/b&gt; : environ &lt;b&gt;300&lt;/b&gt;, qui est la vérité. Puis &lt;b&gt;0,5&lt;/b&gt; : environ &lt;b&gt;283&lt;/b&gt;, maintenant &lt;i&gt;en dessous&lt;/i&gt; de la vérité, car à ce taux de bursts quelques molécules réellement différentes tombent aussi dans la fenêtre.&lt;br/&gt;&lt;br/&gt;C'est tout le compromis, et c'est pourquoi la courbe est affichée plutôt qu'un nombre. Sur vos propres données, vous n'aurez pas les 300 — vous aurez la table récapitulative, qui est l'étape suivante.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9499" />
@@ -48887,7 +48887,7 @@ ou d'imagerie de longue durée, qu'il rend plus faciles à analyser ensuite.</tr
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9580" />
             <source>The facts of the whole folder: bursts, photon-index convention, where the mean micro time comes from.</source>
-            <translation>Les faits de tout le dossier : salves, convention des indices de photons, et d'où provient le micro-temps moyen.</translation>
+            <translation>Les faits de tout le dossier : bursts, convention des indices de photons, et d'où provient le micro-temps moyen.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9581" />
@@ -49012,7 +49012,7 @@ ou d'imagerie de longue durée, qu'il rend plus faciles à analyser ensuite.</tr
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9610" />
             <source>The fit needs an IRF and a background. &lt;b&gt;Auto IRF/background&lt;/b&gt; picks the binning and the fit window, estimates a Gaussian IRF and the background from the photons outside the bursts, and fits. A measured IRF and background give better lifetimes.</source>
-            <translation>L'ajustement a besoin d'une FRI et d'un fond. &lt;b&gt;FRI/fond automatiques&lt;/b&gt; choisit le regroupement et la fenêtre d'ajustement, estime une FRI gaussienne et le fond à partir des photons hors salves, puis ajuste. Une FRI et un fond mesurés donnent de meilleures durées de vie.</translation>
+            <translation>L'ajustement a besoin d'une FRI et d'un fond. &lt;b&gt;FRI/fond automatiques&lt;/b&gt; choisit le regroupement et la fenêtre d'ajustement, estime une FRI gaussienne et le fond à partir des photons hors bursts, puis ajuste. Une FRI et un fond mesurés donnent de meilleures durées de vie.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9611" />
@@ -49172,7 +49172,7 @@ ou d'imagerie de longue durée, qu'il rend plus faciles à analyser ensuite.</tr
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9646" />
             <source>The gates keep the bursts inside an E, S and size range; the table, the histogram and the status line follow at once. Lower the S maximum to drop the donor-only bursts.</source>
-            <translation>Les portes retiennent les salves dans une plage d'E, de S et de taille ; le tableau, l'histogramme et la ligne d'état suivent aussitôt. Abaissez le maximum de S pour écarter les salves donneur seul.</translation>
+            <translation>Les portes retiennent les bursts dans une plage d'E, de S et de taille ; le tableau, l'histogramme et la ligne d'état suivent aussitôt. Abaissez le maximum de S pour écarter les bursts donneur seul.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9647" />
@@ -49222,7 +49222,7 @@ ou d'imagerie de longue durée, qu'il rend plus faciles à analyser ensuite.</tr
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9659" />
             <source>The histogram shows one column of the table. &lt;b&gt;E&lt;/b&gt; shows the FRET populations; &lt;b&gt;S&lt;/b&gt; separates donor-only bursts (S near 1) from doubly labelled ones.</source>
-            <translation>L'histogramme montre une colonne du tableau. &lt;b&gt;E&lt;/b&gt; montre les populations FRET ; &lt;b&gt;S&lt;/b&gt; sépare les salves donneur seul (S proche de 1) des salves doublement marquées.</translation>
+            <translation>L'histogramme montre une colonne du tableau. &lt;b&gt;E&lt;/b&gt; montre les populations FRET ; &lt;b&gt;S&lt;/b&gt; sépare les bursts donneur seul (S proche de 1) des bursts doublement marqués.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9660" />
@@ -49367,7 +49367,7 @@ ou d'imagerie de longue durée, qu'il rend plus faciles à analyser ensuite.</tr
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9688" />
             <source>The kernel density runs over the whole photon stream and is sliced per burst afterwards — deliberately, because restricting it to the burst would put an artificial cliff at each boundary and inflate the score for short bursts.&lt;br/&gt;&lt;br/&gt;It takes minutes on a real folder, off the GUI thread, and &lt;b&gt;⏹&lt;/b&gt; stops it. The result is written to a &lt;code&gt;2c4/&lt;/code&gt; companion beside the burst tables, one row per burst, so the browser and ndX can gate on the column.</source>
-            <translation>La densité à noyau porte sur tout le flux de photons et est découpée par salve ensuite — délibérément, car la restreindre à la salve placerait une falaise artificielle à chaque frontière et gonflerait le score des salves courtes.&lt;br/&gt;&lt;br/&gt;Cela prend des minutes sur un vrai dossier, hors du fil de l'interface, et &lt;b&gt;⏹&lt;/b&gt; l'arrête. Le résultat est écrit dans un compagnon &lt;code&gt;2c4/&lt;/code&gt; à côté des tables de salves, une ligne par salve, pour que le navigateur et ndX puissent filtrer sur la colonne.</translation>
+            <translation>La densité à noyau porte sur tout le flux de photons et est découpée par burst ensuite — délibérément, car la restreindre au burst placerait une falaise artificielle à chaque frontière et gonflerait le score des bursts courts.&lt;br/&gt;&lt;br/&gt;Cela prend des minutes sur un vrai dossier, hors du fil de l'interface, et &lt;b&gt;⏹&lt;/b&gt; l'arrête. Le résultat est écrit dans un compagnon &lt;code&gt;2c4/&lt;/code&gt; à côté des tables de bursts, une ligne par burst, pour que le navigateur et ndX puissent filtrer sur la colonne.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9689" />
@@ -49692,7 +49692,7 @@ ou d'imagerie de longue durée, qu'il rend plus faciles à analyser ensuite.</tr
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9767" />
             <source>The multi-tau correlator and the photon window of each burst.</source>
-            <translation>Le corrélateur multi-tau et la fenêtre de photons de chaque salve.</translation>
+            <translation>Le corrélateur multi-tau et la fenêtre de photons de chaque burst.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9769" />
@@ -49762,7 +49762,7 @@ ou d'imagerie de longue durée, qu'il rend plus faciles à analyser ensuite.</tr
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9786" />
             <source>The next step is where the old &lt;i&gt;Burst Search Settings → Microscope&lt;/i&gt; dialog went: the ALEX period, the phase shift, four laser edges and the channel flip. All seven are in the data.</source>
-            <translation>L'étape suivante est là où a abouti l'ancienne boîte &lt;i&gt;Réglages de recherche de salves → Microscope&lt;/i&gt; : la période ALEX, le décalage de phase, les quatre bords laser et l'inversion des voies. Les sept sont dans les données.</translation>
+            <translation>L'étape suivante est là où a abouti l'ancienne boîte &lt;i&gt;Réglages de recherche de bursts → Microscope&lt;/i&gt; : la période ALEX, le décalage de phase, les quatre bords laser et l'inversion des voies. Les sept sont dans les données.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9787" />
@@ -50112,7 +50112,7 @@ ou d'imagerie de longue durée, qu'il rend plus faciles à analyser ensuite.</tr
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9863" />
             <source>The photon files the bursts point into and where each was found.</source>
-            <translation>Les fichiers de photons vers lesquels pointent les salves, et où chacun a été trouvé.</translation>
+            <translation>Les fichiers de photons vers lesquels pointent les bursts, et où chacun a été trouvé.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9864" />
@@ -50122,7 +50122,7 @@ ou d'imagerie de longue durée, qu'il rend plus faciles à analyser ensuite.</tr
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9865" />
             <source>The photon filter switches and the burst-level size cut.</source>
-            <translation>Les commutateurs de filtre de photons et la coupure de taille au niveau de la salve.</translation>
+            <translation>Les commutateurs de filtre de photons et la coupure de taille au niveau du burst.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9866" />
@@ -50192,12 +50192,12 @@ ou d'imagerie de longue durée, qu'il rend plus faciles à analyser ensuite.</tr
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9879" />
             <source>The plot is 2CDE against the burst's proximity ratio. The static population is the horizontal band near &lt;b&gt;10&lt;/b&gt;; dynamic bursts sit above it.&lt;br/&gt;&lt;br/&gt;Three things before you believe a dynamic fraction:&lt;br/&gt;&lt;b&gt;1. The baseline is a statistic, not a constant.&lt;/b&gt; Dim bursts scatter around it far more widely, so a fixed cutoff flags proportionally more of them purely by shot noise. Cut on photon count first.&lt;br/&gt;&lt;b&gt;2. NaN rows are not zeros.&lt;/b&gt; A burst with an empty donor or acceptor stream has no ratio at all; the status line says how many of the bursts were valid.&lt;br/&gt;&lt;b&gt;3. It is a flag, not a rate.&lt;/b&gt; 2CDE says a burst changed — not how fast, how many states, or which way. Select on it, then fit the selection with H2MM or PDA.&lt;br/&gt;&lt;br/&gt;The &lt;b&gt;?&lt;/b&gt; button has the rest.</source>
-            <translation>Le tracé est 2CDE contre le rapport de proximité de la salve. La population statique est la bande horizontale voisine de &lt;b&gt;10&lt;/b&gt; ; les salves dynamiques se situent au-dessus.&lt;br/&gt;&lt;br/&gt;Trois points avant de croire une fraction dynamique :&lt;br/&gt;&lt;b&gt;1. La ligne de base est une statistique, non une constante.&lt;/b&gt; Les salves faibles s'en écartent bien plus largement, donc un seuil fixe signale proportionnellement plus d'entre elles par le seul bruit de grenaille. Coupez d'abord sur le nombre de photons.&lt;br/&gt;&lt;b&gt;2. Les lignes NaN ne sont pas des zéros.&lt;/b&gt; Une salve dont le flux donneur ou accepteur est vide n'a aucun rapport ; la ligne d'état indique combien de salves étaient valides.&lt;br/&gt;&lt;b&gt;3. C'est un indicateur, non un taux.&lt;/b&gt; 2CDE dit qu'une salve a changé — pas à quelle vitesse, combien d'états, ni dans quel sens. Sélectionnez à partir de lui, puis ajustez la sélection avec H2MM ou PDA.&lt;br/&gt;&lt;br/&gt;Le bouton &lt;b&gt;?&lt;/b&gt; donne le reste.</translation>
+            <translation>Le tracé est 2CDE contre le rapport de proximité du burst. La population statique est la bande horizontale voisine de &lt;b&gt;10&lt;/b&gt; ; les bursts dynamiques se situent au-dessus.&lt;br/&gt;&lt;br/&gt;Trois points avant de croire une fraction dynamique :&lt;br/&gt;&lt;b&gt;1. La ligne de base est une statistique, non une constante.&lt;/b&gt; Les bursts faibles s'en écartent bien plus largement, donc un seuil fixe signale proportionnellement plus d'entre eux par le seul bruit de grenaille. Coupez d'abord sur le nombre de photons.&lt;br/&gt;&lt;b&gt;2. Les lignes NaN ne sont pas des zéros.&lt;/b&gt; Un burst dont le flux donneur ou accepteur est vide n'a aucun rapport ; la ligne d'état indique combien de bursts étaient valides.&lt;br/&gt;&lt;b&gt;3. C'est un indicateur, non un taux.&lt;/b&gt; 2CDE dit qu'un burst a changé — pas à quelle vitesse, combien d'états, ni dans quel sens. Sélectionnez à partir de lui, puis ajustez la sélection avec H2MM ou PDA.&lt;br/&gt;&lt;br/&gt;Le bouton &lt;b&gt;?&lt;/b&gt; donne le reste.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9881" />
             <source>The plots show a preview of the visible window. &lt;b&gt;Run&lt;/b&gt; searches every photon of every file and writes the burst tables beside the files (or into a .pto).</source>
-            <translation>Le tracé montre un aperçu de la fenêtre visible. &lt;b&gt;Exécuter&lt;/b&gt; recherche chaque photon de chaque fichier et écrit les tables de salves à côté des fichiers (ou dans un .pto).</translation>
+            <translation>Le tracé montre un aperçu de la fenêtre visible. &lt;b&gt;Exécuter&lt;/b&gt; recherche chaque photon de chaque fichier et écrit les tables de bursts à côté des fichiers (ou dans un .pto).</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9882" />
@@ -50217,7 +50217,7 @@ ou d'imagerie de longue durée, qu'il rend plus faciles à analyser ensuite.</tr
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9886" />
             <source>The pooled lifetime of each state and detector from the last Fit bursts (also written to Info/state_lifetimes.csv).</source>
-            <translation>La durée de vie mise en commun de chaque état et détecteur, issue du dernier Ajuster les salves (également écrite dans Info/state_lifetimes.csv).</translation>
+            <translation>La durée de vie mise en commun de chaque état et détecteur, issue du dernier Ajuster les bursts (également écrite dans Info/state_lifetimes.csv).</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9889" />
@@ -50607,7 +50607,7 @@ ou d'imagerie de longue durée, qu'il rend plus faciles à analyser ensuite.</tr
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9974" />
             <source>The same files the bursts came from</source>
-            <translation>Les mêmes fichiers que ceux dont proviennent les salves</translation>
+            <translation>Les mêmes fichiers que ceux dont proviennent les bursts</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9975" />
@@ -51007,7 +51007,7 @@ ou d'imagerie de longue durée, qu'il rend plus faciles à analyser ensuite.</tr
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10077" />
             <source>The table of &lt;b&gt;burst files&lt;/b&gt; now lists the burst table of the demonstration data, ticked. Below it are the &lt;b&gt;channel pairs&lt;/b&gt;: one auto-correlation per detector (ACF_0, ACF_1) and their cross-correlation (cross_01). A pair is two lists of routing channels, optionally gated in micro time; double-click a cell to edit it.</source>
-            <translation>La table des &lt;b&gt;fichiers de salves&lt;/b&gt; liste maintenant la table de salves des données de démonstration, cochée. En dessous se trouvent les &lt;b&gt;paires de voies&lt;/b&gt; : une auto-corrélation par détecteur (ACF_0, ACF_1) et leur corrélation croisée (cross_01). Une paire est deux listes de voies d'acheminement, éventuellement filtrées en micro-temps ; double-cliquez sur une cellule pour la modifier.</translation>
+            <translation>La table des &lt;b&gt;fichiers de bursts&lt;/b&gt; liste maintenant la table de bursts des données de démonstration, cochée. En dessous se trouvent les &lt;b&gt;paires de voies&lt;/b&gt; : une auto-corrélation par détecteur (ACF_0, ACF_1) et leur corrélation croisée (cross_01). Une paire est deux listes de voies d'acheminement, éventuellement filtrées en micro-temps ; double-cliquez sur une cellule pour la modifier.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10078" />
@@ -51132,7 +51132,7 @@ ou d'imagerie de longue durée, qu'il rend plus faciles à analyser ensuite.</tr
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10111" />
             <source>The two blue vertical lines on the correlation plot are the window the fit uses (&lt;b&gt;t_min&lt;/b&gt; and &lt;b&gt;t_max&lt;/b&gt; on the Settings tab). Short lags of a single burst are shot noise: drag the left line to the right to leave them out, then run again.</source>
-            <translation>Les deux lignes verticales bleues du tracé de corrélation délimitent la fenêtre utilisée par l'ajustement (&lt;b&gt;t_min&lt;/b&gt; et &lt;b&gt;t_max&lt;/b&gt; dans l'onglet Réglages). Les courts retards d'une salve unique sont du bruit de grenaille : faites glisser la ligne de gauche vers la droite pour les exclure, puis relancez.</translation>
+            <translation>Les deux lignes verticales bleues du tracé de corrélation délimitent la fenêtre utilisée par l'ajustement (&lt;b&gt;t_min&lt;/b&gt; et &lt;b&gt;t_max&lt;/b&gt; dans l'onglet Réglages). Les courts retards d'un burst unique sont du bruit de grenaille : faites glisser la ligne de gauche vers la droite pour les exclure, puis relancez.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10112" />
@@ -51157,7 +51157,7 @@ ou d'imagerie de longue durée, qu'il rend plus faciles à analyser ensuite.</tr
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10117" />
             <source>The uncertainties are not decoration. They propagate into every efficiency and every distance you report:&lt;br/&gt;&lt;br/&gt;&lt;code&gt;∂E/∂γ = −E(1−E)/γ&lt;/code&gt;, and &lt;code&gt;σ_R/R&lt;/code&gt; grows as &lt;code&gt;1/(6·E·(1−E))&lt;/code&gt;.&lt;br/&gt;&lt;br/&gt;That last one is why a distance near &lt;b&gt;R ≈ R₀&lt;/b&gt; is solid and one at either end of the dynamic range is soft, however many bursts you collected.</source>
-            <translation>Les incertitudes ne sont pas décoratives. Elles se propagent à chaque efficacité et à chaque distance que vous rapportez :&lt;br/&gt;&lt;br/&gt;&lt;code&gt;∂E/∂γ = −E(1−E)/γ&lt;/code&gt;, et &lt;code&gt;σ_R/R&lt;/code&gt; croît comme &lt;code&gt;1/(6·E·(1−E))&lt;/code&gt;.&lt;br/&gt;&lt;br/&gt;C'est cette dernière qui explique pourquoi une distance proche de &lt;b&gt;R ≈ R₀&lt;/b&gt; est solide et une distance à l'une des extrémités de la plage dynamique est molle, quel que soit le nombre de salves collectées.</translation>
+            <translation>Les incertitudes ne sont pas décoratives. Elles se propagent à chaque efficacité et à chaque distance que vous rapportez :&lt;br/&gt;&lt;br/&gt;&lt;code&gt;∂E/∂γ = −E(1−E)/γ&lt;/code&gt;, et &lt;code&gt;σ_R/R&lt;/code&gt; croît comme &lt;code&gt;1/(6·E·(1−E))&lt;/code&gt;.&lt;br/&gt;&lt;br/&gt;C'est cette dernière qui explique pourquoi une distance proche de &lt;b&gt;R ≈ R₀&lt;/b&gt; est solide et une distance à l'une des extrémités de la plage dynamique est molle, quel que soit le nombre de bursts collectés.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10119" />
@@ -51312,7 +51312,7 @@ ou d'imagerie de longue durée, qu'il rend plus faciles à analyser ensuite.</tr
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10160" />
             <source>These settings define the mask that is inverted. Being &lt;i&gt;generous&lt;/i&gt; here is the safe direction: a burst photon wrongly left in the non-burst stream adds fluorescence to what is supposed to be pure scatter, and that is the failure the next step is about.&lt;br/&gt;&lt;br/&gt;Excluding a little too much costs only statistics.</source>
-            <translation>Ces réglages définissent le masque qui est inversé. Être &lt;i&gt;généreux&lt;/i&gt; ici est la bonne direction : un photon de salve laissé par erreur dans le flux hors salves ajoute de la fluorescence à ce qui doit être une diffusion pure, et c'est la défaillance dont traite l'étape suivante.&lt;br/&gt;&lt;br/&gt;Exclure un peu trop ne coûte que de la statistique.</translation>
+            <translation>Ces réglages définissent le masque qui est inversé. Être &lt;i&gt;généreux&lt;/i&gt; ici est la bonne direction : un photon de burst laissé par erreur dans le flux hors bursts ajoute de la fluorescence à ce qui doit être une diffusion pure, et c'est la défaillance dont traite l'étape suivante.&lt;br/&gt;&lt;br/&gt;Exclure un peu trop ne coûte que de la statistique.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10161" />
@@ -51367,7 +51367,7 @@ ou d'imagerie de longue durée, qu'il rend plus faciles à analyser ensuite.</tr
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10173" />
             <source>This is the histogram of gaps between consecutive photons. Background arrives as a Poisson process, so its gaps are exponential, &lt;code&gt;A·exp(−rate·t)&lt;/code&gt;. A molecule crossing the focus emits a tight cluster, so it piles up at &lt;b&gt;short&lt;/b&gt; gaps only.&lt;br/&gt;&lt;br/&gt;So the long-gap tail is &lt;i&gt;pure background&lt;/i&gt; — a bright burst simply cannot produce a long gap. The fitted rate constant of that tail &lt;b&gt;is&lt;/b&gt; the count rate.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Where the tail starts is the one setting that matters.&lt;/b&gt; Too early and burst photons inflate the rate, which then subtracts real signal and drags dim bursts to the wrong efficiency. Too late and you are fitting noise. Check the fitted line lies on the data across the whole region it covers.</source>
-            <translation>C'est l'histogramme des intervalles entre photons consécutifs. Le fond arrive comme un processus de Poisson, donc ses intervalles sont exponentiels, &lt;code&gt;A·exp(−taux·t)&lt;/code&gt;. Une molécule qui traverse le foyer émet un amas serré, donc elle s'accumule aux intervalles &lt;b&gt;courts&lt;/b&gt; uniquement.&lt;br/&gt;&lt;br/&gt;La queue des longs intervalles est donc du &lt;i&gt;fond pur&lt;/i&gt; — une salve brillante ne peut tout simplement pas produire un long intervalle. La constante de taux ajustée de cette queue &lt;b&gt;est&lt;/b&gt; le taux de comptage.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;L'endroit où commence la queue est le seul réglage qui compte.&lt;/b&gt; Trop tôt, et les photons de salve gonflent le taux, qui retranche alors du signal réel et entraîne les salves faibles vers une mauvaise efficacité. Trop tard, et vous ajustez du bruit. Vérifiez que la droite ajustée passe sur les données sur toute la région qu'elle couvre.</translation>
+            <translation>C'est l'histogramme des intervalles entre photons consécutifs. Le fond arrive comme un processus de Poisson, donc ses intervalles sont exponentiels, &lt;code&gt;A·exp(−taux·t)&lt;/code&gt;. Une molécule qui traverse le foyer émet un amas serré, donc elle s'accumule aux intervalles &lt;b&gt;courts&lt;/b&gt; uniquement.&lt;br/&gt;&lt;br/&gt;La queue des longs intervalles est donc du &lt;i&gt;fond pur&lt;/i&gt; — un burst brillant ne peut tout simplement pas produire un long intervalle. La constante de taux ajustée de cette queue &lt;b&gt;est&lt;/b&gt; le taux de comptage.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;L'endroit où commence la queue est le seul réglage qui compte.&lt;/b&gt; Trop tôt, et les photons de burst gonflent le taux, qui retranche alors du signal réel et entraîne les bursts faibles vers une mauvaise efficacité. Trop tard, et vous ajustez du bruit. Vérifiez que la droite ajustée passe sur les données sur toute la région qu'elle couvre.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10175" />
@@ -51447,7 +51447,7 @@ ou d'imagerie de longue durée, qu'il rend plus faciles à analyser ensuite.</tr
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10196" />
             <source>This window decides &lt;b&gt;what a burst is&lt;/b&gt;. BVA, 2CDE, MLE, H2MM and every FRET histogram downstream are one row per burst found here: change a setting on this page and every later number changes with it.</source>
-            <translation>Cette fenêtre décide de &lt;b&gt;ce qu'est une salve&lt;/b&gt;. BVA, 2CDE, MLE, H2MM et chaque histogramme FRET en aval comptent une ligne par salve trouvée ici : modifiez un réglage sur cette page et chaque nombre suivant change avec lui.</translation>
+            <translation>Cette fenêtre décide de &lt;b&gt;ce qu'est un burst&lt;/b&gt;. BVA, 2CDE, MLE, H2MM et chaque histogramme FRET en aval comptent une ligne par burst trouvé ici : modifiez un réglage sur cette page et chaque nombre suivant change avec lui.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10198" />
@@ -51852,7 +51852,7 @@ ou d'imagerie de longue durée, qu'il rend plus faciles à analyser ensuite.</tr
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10388" />
             <source>Two burst features against each other.</source>
-            <translation>Deux caractéristiques de salve l'une contre l'autre.</translation>
+            <translation>Deux caractéristiques de burst l'une contre l'autre.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10390" />
@@ -51877,7 +51877,7 @@ ou d'imagerie de longue durée, qu'il rend plus faciles à analyser ensuite.</tr
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10396" />
             <source>Two consecutive bursts are fused while the probability that they are the same molecule is at least this. 1 fuses nothing; low values eventually merge different molecules.</source>
-            <translation>Deux salves consécutives sont fusionnées tant que la probabilité qu'il s'agisse de la même molécule est au moins égale à cette valeur. 1 ne fusionne rien ; des valeurs basses finissent par fusionner des molécules différentes.</translation>
+            <translation>Deux bursts consécutifs sont fusionnés tant que la probabilité qu'il s'agisse de la même molécule est au moins égale à cette valeur. 1 ne fusionne rien ; des valeurs basses finissent par fusionner des molécules différentes.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10397" />
@@ -52591,7 +52591,7 @@ de corrélation) dans un seul outil à navigation latérale. Construit sur l'env
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10671" />
             <source>VV/VH decay of the selected region with the fitted Fit23 model, the IRF and the background overlaid, and the weighted residuals above sharing the time axis — the same panel the burst-wise MLE draws.</source>
-            <translation>Déclin VV/VH de la région sélectionnée avec le modèle Fit23 ajusté, la FRI et le fond superposés, et les résidus pondérés au-dessus partageant l'axe des temps — le même panneau que trace le MLE par salve.</translation>
+            <translation>Déclin VV/VH de la région sélectionnée avec le modèle Fit23 ajusté, la FRI et le fond superposés, et les résidus pondérés au-dessus partageant l'axe des temps — le même panneau que trace le MLE par burst.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10672" />
@@ -52781,7 +52781,7 @@ de corrélation) dans un seul outil à navigation latérale. Construit sur l'env
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10744" />
             <source>Wait for the running Burst MLE job before changing its inputs.</source>
-            <translation>Attendez la fin de la tâche MLE de salves en cours avant de modifier ses entrées.</translation>
+            <translation>Attendez la fin de la tâche MLE de bursts en cours avant de modifier ses entrées.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10745" />
@@ -52941,7 +52941,7 @@ de corrélation) dans un seul outil à navigation latérale. Construit sur l'env
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10791" />
             <source>What counts as a burst to be excluded</source>
-            <translation>Ce qui compte comme une salve à exclure</translation>
+            <translation>Ce qui compte comme un burst à exclure</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10792" />
@@ -53031,7 +53031,7 @@ de corrélation) dans un seul outil à navigation latérale. Construit sur l'env
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10809" />
             <source>What one row is. This is what lets a dwell table and a burst table live in one file: they are finer and coarser than each other, and nothing is joined by position.</source>
-            <translation>Ce qu'est une ligne. C'est ce qui permet à une table de temps de séjour et une table de salves de vivre dans un même fichier : elles sont plus fines et plus grossières l'une que l'autre, et rien n'est relié par position.</translation>
+            <translation>Ce qu'est une ligne. C'est ce qui permet à une table de temps de séjour et une table de bursts de vivre dans un même fichier : elles sont plus fines et plus grossières l'une que l'autre, et rien n'est relié par position.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10811" />
@@ -53511,7 +53511,7 @@ de corrélation) dans un seul outil à navigation latérale. Construit sur l'env
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10918" />
             <source>Where a run writes the bursts.</source>
-            <translation>Où une exécution écrit les salves.</translation>
+            <translation>Où une exécution écrit les bursts.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10921" />
@@ -53626,7 +53626,7 @@ de corrélation) dans un seul outil à navigation latérale. Construit sur l'env
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10947" />
             <source>Where the results go is decided by the input: a .pto keeps its bursts inside itself; a vendor file gets the bi4_bur/ companion folder beside it.</source>
-            <translation>Où vont les résultats est décidé par l'entrée : un .pto garde ses salves en son sein ; un fichier constructeur reçoit le dossier compagnon bi4_bur/ à côté de lui.</translation>
+            <translation>Où vont les résultats est décidé par l'entrée : un .pto garde ses bursts en son sein ; un fichier constructeur reçoit le dossier compagnon bi4_bur/ à côté de lui.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10949" />
@@ -53741,7 +53741,7 @@ de corrélation) dans un seul outil à navigation latérale. Construit sur l'env
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10979" />
             <source>Which burst search runs; its parameters follow.</source>
-            <translation>Quelle recherche de salves s'exécute ; ses paramètres suivent.</translation>
+            <translation>Quelle recherche de bursts s'exécute ; ses paramètres suivent.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10981" />
@@ -54156,7 +54156,7 @@ de corrélation) dans un seul outil à navigation latérale. Construit sur l'env
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11111" />
             <source>Write an fg4 companion beside the original bursts giving each one its fused-burst number, so the grouping can be inspected or gated on there.</source>
-            <translation>Écrire un compagnon fg4 à côté des salves d'origine, donnant à chacune son numéro de salve fusionnée, pour que le regroupement puisse y être inspecté ou filtré.</translation>
+            <translation>Écrire un compagnon fg4 à côté des bursts d'origine, donnant à chacun son numéro de burst fusionné, pour que le regroupement puisse y être inspecté ou filtré.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11112" />
@@ -54291,7 +54291,7 @@ de corrélation) dans un seul outil à navigation latérale. Construit sur l'env
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11151" />
             <source>Write the fused bursts as a new burst-analysis folder.</source>
-            <translation>Écrire les salves fusionnées comme nouveau dossier d'analyse de salves.</translation>
+            <translation>Écrire les bursts fusionnés comme nouveau dossier d'analyse de bursts.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11153" />
@@ -54666,7 +54666,7 @@ de corrélation) dans un seul outil à navigation latérale. Construit sur l'env
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11259" />
             <source>burst</source>
-            <translation>salve</translation>
+            <translation>burst</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11261" />
@@ -55021,7 +55021,7 @@ de corrélation) dans un seul outil à navigation latérale. Construit sur l'env
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11391" />
             <source>fused bursts</source>
-            <translation>salves fusionnées</translation>
+            <translation>bursts fusionnés</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11392" />
@@ -55206,7 +55206,7 @@ de corrélation) dans un seul outil à navigation latérale. Construit sur l'env
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11470" />
             <source>log10 photons per burst</source>
-            <translation>log10 photons par salve</translation>
+            <translation>log10 photons par burst</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11471" />
@@ -55371,7 +55371,7 @@ de corrélation) dans un seul outil à navigation latérale. Construit sur l'env
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11537" />
             <source>original bursts in one fused burst</source>
-            <translation>salves d'origine dans une même salve fusionnée</translation>
+            <translation>bursts d'origine dans un même burst fusionné</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11541" />
@@ -55976,7 +55976,7 @@ de corrélation) dans un seul outil à navigation latérale. Construit sur l'env
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11815" />
             <source>γ, α and δ are not free parameters: they follow from the excitation and emission probabilities of your light path. Select a saved one and those become &lt;b&gt;Gaussian priors&lt;/b&gt;.&lt;br/&gt;&lt;br/&gt;The value of that is what happens when the data is uninformative — a file with no donor-only bursts cannot identify α. With a prior it keeps the optical value &lt;i&gt;and the optical uncertainty&lt;/i&gt;, instead of a fitted number that looks equally confident and is an illusion.</source>
-            <translation>γ, α et δ ne sont pas des paramètres libres : ils découlent des probabilités d'excitation et d'émission de votre trajet optique. Sélectionnez-en un enregistré et elles deviennent des &lt;b&gt;a priori gaussiens&lt;/b&gt;.&lt;br/&gt;&lt;br/&gt;L'intérêt apparaît lorsque les données ne sont pas informatives — un fichier sans salve donneur seul ne peut pas identifier α. Avec un a priori, il conserve la valeur optique &lt;i&gt;et l'incertitude optique&lt;/i&gt;, au lieu d'un nombre ajusté qui paraît tout aussi sûr et qui est une illusion.</translation>
+            <translation>γ, α et δ ne sont pas des paramètres libres : ils découlent des probabilités d'excitation et d'émission de votre trajet optique. Sélectionnez-en un enregistré et elles deviennent des &lt;b&gt;a priori gaussiens&lt;/b&gt;.&lt;br/&gt;&lt;br/&gt;L'intérêt apparaît lorsque les données ne sont pas informatives — un fichier sans burst donneur seul ne peut pas identifier α. Avec un a priori, il conserve la valeur optique &lt;i&gt;et l'incertitude optique&lt;/i&gt;, au lieu d'un nombre ajusté qui paraît tout aussi sûr et qui est une illusion.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11818" />
@@ -56021,7 +56021,7 @@ de corrélation) dans un seul outil à navigation latérale. Construit sur l'env
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11849" />
             <source>τ sets the timescale over which brightness is averaged — short enough to resolve a change within a burst, long enough to collect several photons per kernel. 40–100 µs sits between the microsecond photon spacing and the millisecond transit.&lt;br/&gt;&lt;br/&gt;It is also the &lt;b&gt;limit of what you can see&lt;/b&gt;. Exchange much faster than τ is averaged away inside the kernel; exchange much slower than the ~1 ms transit never happens while you are watching. Both look static.&lt;br/&gt;&lt;br/&gt;So a baseline score means "no dynamics &lt;i&gt;in this window&lt;/i&gt;", never "no dynamics". Change τ and run again before concluding anything.</source>
-            <translation>τ fixe l'échelle de temps sur laquelle la brillance est moyennée — assez courte pour résoudre un changement à l'intérieur d'une salve, assez longue pour collecter plusieurs photons par noyau. 40–100 µs se situe entre l'espacement microseconde des photons et le transit milliseconde.&lt;br/&gt;&lt;br/&gt;C'est aussi la &lt;b&gt;limite de ce que vous pouvez voir&lt;/b&gt;. Un échange bien plus rapide que τ est moyenné à l'intérieur du noyau ; un échange bien plus lent que le transit d'environ 1 ms ne se produit jamais pendant que vous observez. Les deux paraissent statiques.&lt;br/&gt;&lt;br/&gt;Donc un score de référence signifie « pas de dynamique &lt;i&gt;dans cette fenêtre&lt;/i&gt; », jamais « pas de dynamique ». Changez τ et relancez avant de conclure quoi que ce soit.</translation>
+            <translation>τ fixe l'échelle de temps sur laquelle la brillance est moyennée — assez courte pour résoudre un changement à l'intérieur d'un burst, assez longue pour collecter plusieurs photons par noyau. 40–100 µs se situe entre l'espacement microseconde des photons et le transit milliseconde.&lt;br/&gt;&lt;br/&gt;C'est aussi la &lt;b&gt;limite de ce que vous pouvez voir&lt;/b&gt;. Un échange bien plus rapide que τ est moyenné à l'intérieur du noyau ; un échange bien plus lent que le transit d'environ 1 ms ne se produit jamais pendant que vous observez. Les deux paraissent statiques.&lt;br/&gt;&lt;br/&gt;Donc un score de référence signifie « pas de dynamique &lt;i&gt;dans cette fenêtre&lt;/i&gt; », jamais « pas de dynamique ». Changez τ et relancez avant de conclure quoi que ce soit.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11850" />
@@ -57356,12 +57356,12 @@ de corrélation) dans un seul outil à navigation latérale. Construit sur l'env
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1341" />
             <source>Burst-wise FCS</source>
-            <translation>FCS par salve</translation>
+            <translation>FCS par burst</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2190" />
             <source>Correlate photons inside each burst, then compare and fit their curves. This tour points at the real controls and waits for your actions.</source>
-            <translation>Corrélez les photons à l'intérieur de chaque salve, puis comparez et ajustez leurs courbes. Cette visite pointe les vrais contrôles et attend vos actions.</translation>
+            <translation>Corrélez les photons à l'intérieur de chaque burst, puis comparez et ajustez leurs courbes. Cette visite pointe les vrais contrôles et attend vos actions.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2387" />
@@ -57431,7 +57431,7 @@ de corrélation) dans un seul outil à navigation latérale. Construit sur l'env
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11424" />
             <source>judge it from the table, not the burst count</source>
-            <translation>jugez-le à partir du tableau, non du nombre de salves</translation>
+            <translation>jugez-le à partir du tableau, non du nombre de bursts</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11580" />
@@ -57531,22 +57531,22 @@ de corrélation) dans un seul outil à navigation latérale. Construit sur l'env
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5119" />
             <source>Lower FRET-efficiency gate; bursts below it are hidden.</source>
-            <translation>Porte d'efficacité FRET inférieure ; les salves en dessous sont masquées.</translation>
+            <translation>Porte d'efficacité FRET inférieure ; les bursts en dessous sont masqués.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5147" />
             <source>Lower stoichiometry gate; bursts below it are hidden.</source>
-            <translation>Porte de stœchiométrie inférieure ; les salves en dessous sont masquées.</translation>
+            <translation>Porte de stœchiométrie inférieure ; les bursts en dessous sont masqués.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5358" />
             <source>Measured burst records on the current gated page. Select rows for the histogram; scroll to inspect every column.</source>
-            <translation>Enregistrements de salves mesurés sur la page filtrée courante. Sélectionnez des lignes pour l'histogramme ; faites défiler pour inspecter chaque colonne.</translation>
+            <translation>Enregistrements de bursts mesurés sur la page filtrée courante. Sélectionnez des lignes pour l'histogramme ; faites défiler pour inspecter chaque colonne.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7491" />
             <source>Recorded {column} value for this burst.</source>
-            <translation>Valeur enregistrée de {column} pour cette salve.</translation>
+            <translation>Valeur enregistrée de {column} pour ce burst.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8102" />
@@ -57556,12 +57556,12 @@ de corrélation) dans un seul outil à navigation latérale. Construit sur l'env
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10523" />
             <source>Upper FRET-efficiency gate; bursts above it are hidden.</source>
-            <translation>Porte d'efficacité FRET supérieure ; les salves au-dessus sont masquées.</translation>
+            <translation>Porte d'efficacité FRET supérieure ; les bursts au-dessus sont masqués.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10555" />
             <source>Upper stoichiometry gate; bursts above it are hidden.</source>
-            <translation>Porte de stœchiométrie supérieure ; les salves au-dessus sont masquées.</translation>
+            <translation>Porte de stœchiométrie supérieure ; les bursts au-dessus sont masqués.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4666" />
@@ -57601,12 +57601,12 @@ de corrélation) dans un seul outil à navigation latérale. Construit sur l'env
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4277" />
             <source>IRF and background loaded for {detector}; {count} burst file(s)</source>
-            <translation>FRI et fond chargés pour {detector} ; {count} fichier(s) de salves</translation>
+            <translation>FRI et fond chargés pour {detector} ; {count} fichier(s) de bursts</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5695" />
             <source>No IRF and background for {detector} yet; {count} burst file(s)</source>
-            <translation>Pas encore de FRI ni de fond pour {detector} ; {count} fichier(s) de salves</translation>
+            <translation>Pas encore de FRI ni de fond pour {detector} ; {count} fichier(s) de bursts</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11679" />
@@ -59701,7 +59701,7 @@ de corrélation) dans un seul outil à navigation latérale. Construit sur l'env
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6914" />
             <source>Press &lt;b&gt;Load example&lt;/b&gt;.</source>
-            <translation>Appuyez sur &lt;b&gt;Charger l'exemple&lt;/b&gt;.</translation>
+            <translation>Appuyez sur &lt;b&gt;Charger l’exemple&lt;/b&gt;.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6920" />
@@ -60562,7 +60562,7 @@ Le workflow du corrélateur n’est plus une entrée de menu autonome : il est h
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4100" />
             <source>Index of the first data point the fit uses.</source>
-            <translation type="obsolete">Indice du premier point de données utilisé par l'ajustement.</translation>
+            <translation>Indice du premier point de données utilisé par l'ajustement.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4102" />
@@ -61952,7 +61952,7 @@ Le workflow du corrélateur n’est plus une entrée de menu autonome : il est h
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="360" />
             <source>A TTTR file, a .bur burst table, or a burst-analysis folder.</source>
-            <translation>Un fichier TTTR, une table de salves .bur, ou un dossier d'analyse de salves.</translation>
+            <translation>Un fichier TTTR, une table de bursts .bur, ou un dossier d'analyse de bursts.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="442" />
@@ -62072,7 +62072,7 @@ Le workflow du corrélateur n’est plus une entrée de menu autonome : il est h
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2794" />
             <source>Drag and drop TTTR files, BID/BUR/BST files, or burst analysis folders (bi4_bur). Checked files are used.</source>
-            <translation>Glissez-déposez des fichiers TTTR, des fichiers BID/BUR/BST, ou des dossiers d'analyse de salves (bi4_bur). Les fichiers cochés sont utilisés.</translation>
+            <translation>Glissez-déposez des fichiers TTTR, des fichiers BID/BUR/BST, ou des dossiers d'analyse de bursts (bi4_bur). Les fichiers cochés sont utilisés.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2856" />
@@ -62539,12 +62539,12 @@ avec g / l1 / l2 / fonds / décalage VH-VV comme commandes en direct</translatio
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9603" />
             <source>The files a read takes. Drop TTTR files, .bur burst tables or burst-analysis folders onto the list; a table reads the bursts it names, a TTTR file with a bi4_bur folder beside it is read burst-wise from that folder.</source>
-            <translation>Les fichiers qu'une lecture prend. Déposez des fichiers TTTR, des tables .bur ou des dossiers d'analyse de salves sur la liste ; une table lit les salves qu'elle nomme, un fichier TTTR accompagné d'un dossier bi4_bur à côté est lu salve par salve depuis ce dossier.</translation>
+            <translation>Les fichiers qu'une lecture prend. Déposez des fichiers TTTR, des tables .bur ou des dossiers d'analyse de bursts sur la liste ; une table lit les bursts qu'elle nomme, un fichier TTTR accompagné d'un dossier bi4_bur à côté est lu burst par burst depuis ce dossier.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9604" />
             <source>The files a read takes: a .bur table reads the bursts it names, a folder its tables, a TTTR file with a bi4_bur folder beside it is read burst-wise.</source>
-            <translation>Les fichiers qu'une lecture prend : une table .bur lit les salves qu'elle nomme, un dossier ses tables, un fichier TTTR accompagné d'un dossier bi4_bur à côté est lu salve par salve.</translation>
+            <translation>Les fichiers qu'une lecture prend : une table .bur lit les bursts qu'elle nomme, un dossier ses tables, un fichier TTTR accompagné d'un dossier bi4_bur à côté est lu burst par burst.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10023" />
@@ -62584,7 +62584,7 @@ avec g / l1 / l2 / fonds / décalage VH-VV comme commandes en direct</translatio
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10275" />
             <source>Time window of an added entry, in ms: the shortest burst (burst search) or the bin width (fixed time bins).</source>
-            <translation>Fenêtre temporelle d'une entrée ajoutée, en ms : la salve la plus courte (recherche de salves) ou la largeur de case (cases temporelles fixes).</translation>
+            <translation>Fenêtre temporelle d'une entrée ajoutée, en ms : le burst le plus court (recherche de bursts) ou la largeur de case (cases temporelles fixes).</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10278" />
@@ -63030,7 +63030,7 @@ Désactiver pour le produit externe exact.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4172" />
             <source>How many bursts are simulated and how bright they are.</source>
-            <translation>Nombre de salves simulées et leur brillance.</translation>
+            <translation>Nombre de bursts simulés et leur brillance.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4904" />
@@ -63275,22 +63275,22 @@ Désactiver pour le produit externe exact.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1296" />
             <source>Burst Analysis</source>
-            <translation>Analyse de salves</translation>
+            <translation>Analyse de bursts</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1298" />
             <source>Burst Background Estimation</source>
-            <translation>Estimation du fond des salves</translation>
+            <translation>Estimation du fond des bursts</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1302" />
             <source>Burst MLE</source>
-            <translation>MLE de salves</translation>
+            <translation>MLE de bursts</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1303" />
             <source>Burst Selection</source>
-            <translation>Sélection de salves</translation>
+            <translation>Sélection de bursts</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1367" />
@@ -67322,23 +67322,23 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>&lt;b&gt;Folder&lt;/b&gt; picks the folder the &lt;b&gt;Project&lt;/b&gt; dock lists; click a file there to open it. The &lt;b&gt;View&lt;/b&gt; menu shows or hides each dock (Project, Symbols, Diagnostics, Output, Kernel, Agent).</source>
-            <translation type="unfinished" />
+            <translation>&lt;b&gt;Dossier&lt;/b&gt; choisit le dossier qu’affiche le panneau &lt;b&gt;Projet&lt;/b&gt; ; cliquez sur un fichier pour l’ouvrir. Le menu &lt;b&gt;Affichage&lt;/b&gt; montre ou cache chaque panneau (Projet, Symboles, Diagnostics, Sortie, Noyau, Agent).</translation>
         </message>
         <message>
             <source>&lt;b&gt;Lint&lt;/b&gt; reports Ruff diagnostics for the unsaved buffer in the Diagnostics tab; &lt;b&gt;Fix&lt;/b&gt; applies Ruff's safe fixes to the buffer, which you then save explicitly. Both need the optional Ruff executable.</source>
-            <translation type="unfinished" />
+            <translation>&lt;b&gt;Lint&lt;/b&gt; affiche les diagnostics de Ruff pour le texte non enregistré dans l’onglet Diagnostics ; &lt;b&gt;Corriger&lt;/b&gt; y applique les corrections sûres de Ruff, que vous enregistrez ensuite vous-même. Les deux exigent le programme facultatif Ruff.</translation>
         </message>
         <message>
             <source>&lt;b&gt;Load example&lt;/b&gt; simulates a VV/VH pair with the example IRF: lifetimes 1 and 4 ns (fractions 0.3, 0.7), one rotation ρ = 1.5 ns with r0 = 0.35, and G = 1.2 in the file's footer. It switches the panel to VV/VH and selects the files.</source>
-            <translation type="unfinished" />
+            <translation>&lt;b&gt;Charger l’exemple&lt;/b&gt; simule une paire VV/VH avec l’IRF de l’exemple : durées de vie 1 et 4 ns (fractions 0,3 et 0,7), une rotation ρ = 1,5 ns avec r0 = 0,35, et G = 1,2 dans le pied du fichier. Il met le panneau sur VV/VH et sélectionne les fichiers.</translation>
         </message>
         <message>
             <source>&lt;b&gt;Rotations&lt;/b&gt; sets how many correlation times r(t) has; &lt;b&gt;Residual anisotropy r∞&lt;/b&gt; adds one that does not decay.&lt;br/&gt;&lt;br/&gt;G, l1 and l2 come from the data when it carries them (a vv_vh footer, the TTTR reader's anisotropy panel), else from the configuration. &lt;b&gt;Override calibration&lt;/b&gt; uses the three fields instead. A wrong G biases r0 and ρ; measure it with the VV/VH G-Factor Calculator.</source>
-            <translation type="unfinished" />
+            <translation>&lt;b&gt;Rotations&lt;/b&gt; fixe le nombre de temps de corrélation de r(t) ; &lt;b&gt;Anisotropie résiduelle r∞&lt;/b&gt; en ajoute un qui ne décroît pas.&lt;br/&gt;&lt;br/&gt;G, l1 et l2 viennent des données si elles les contiennent (pied d’un fichier vv_vh, panneau d’anisotropie du lecteur TTTR), sinon de la configuration. &lt;b&gt;Remplacer l’étalonnage&lt;/b&gt; utilise les trois champs à la place. Un G faux fausse r0 et ρ ; mesurez-le avec le VV/VH G-Factor Calculator.</translation>
         </message>
         <message>
             <source>&lt;b&gt;r(t)&lt;/b&gt; shows the Schaffer-corrected anisotropy of the data and of the fit, both reconvolved with the IRF, so they are comparable channel by channel. The data's r(t) is noisy where counts are low; the fit is made on the two decays, not on this curve.&lt;br/&gt;&lt;br/&gt;On the example: about 4.0 / 1.0 ns, ρ ≈ 1.5 ns and r0 ≈ 0.35.</source>
-            <translation type="unfinished" />
+            <translation>&lt;b&gt;r(t)&lt;/b&gt; montre l’anisotropie des données et de l’ajustement, corrigées selon Schaffer et convoluées avec l’IRF, donc comparables canal par canal. Le r(t) des données est bruité là où il y a peu de photons ; ce sont les deux déclins qui sont ajustés, pas cette courbe.&lt;br/&gt;&lt;br/&gt;Pour l’exemple : environ 4,0 / 1,0 ns, ρ ≈ 1,5 ns et r0 ≈ 0,35.</translation>
         </message>
         <message>
             <source>A long task running: how far it got, and Cancel.</source>
@@ -67350,7 +67350,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>A polarized pair: VV/VH</source>
-            <translation type="unfinished" />
+            <translation>Une paire polarisée : VV/VH</translation>
         </message>
         <message>
             <source>ADC Resolution</source>
@@ -67538,11 +67538,11 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Choose how κ² is averaged</source>
-            <translation type="unfinished" />
+            <translation>Choisir comment κ² est moyenné</translation>
         </message>
         <message>
             <source>Choose the project folder</source>
-            <translation type="unfinished" />
+            <translation>Choisir le dossier du projet</translation>
         </message>
         <message>
             <source>Classes, functions, methods and sections of the active Python document, read from the unsaved text. Click a row to jump to it.</source>
@@ -67946,7 +67946,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Fit both channels</source>
-            <translation type="unfinished" />
+            <translation>Ajuster les deux voies</translation>
         </message>
         <message>
             <source>Fitted rotational correlation times of a VV/VH fit, with r∞ when fitted.</source>
@@ -67958,7 +67958,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Fix</source>
-            <translation type="unfinished" />
+            <translation>Corriger</translation>
         </message>
         <message>
             <source>Fluorescence lifetime (ns). Click to edit.</source>
@@ -68314,7 +68314,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Load a pair whose answer is known</source>
-            <translation type="unfinished" />
+            <translation>Charger une paire dont la réponse est connue</translation>
         </message>
         <message>
             <source>Load a registered burst product into ndxplorer data structures.</source>
@@ -68442,7 +68442,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Override calibration</source>
-            <translation type="unfinished" />
+            <translation>Remplacer l’étalonnage</translation>
         </message>
         <message>
             <source>Package a full ZIP archive containing DB snapshot, graph, manifest and optionally data.</source>
@@ -68494,7 +68494,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Press static κ² yourself.</source>
-            <translation type="unfinished" />
+            <translation>Appuyez vous-même sur « κ² statique ».</translation>
         </message>
         <message>
             <source>Probability a further component must reach to be kept: the F distribution's CDF of the extra-sum-of-squares F statistic of the χ² drop against the added parameters.</source>
@@ -68670,7 +68670,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Residual anisotropy r∞</source>
-            <translation type="unfinished" />
+            <translation>Anisotropie résiduelle r∞</translation>
         </message>
         <message>
             <source>Restore a chinet session artifact from MMFDB.</source>
@@ -68906,11 +68906,11 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Rotations</source>
-            <translation type="unfinished" />
+            <translation>Rotations</translation>
         </message>
         <message>
             <source>Rotations and calibration</source>
-            <translation type="unfinished" />
+            <translation>Rotations et étalonnage</translation>
         </message>
         <message>
             <source>Routing Mode</source>
@@ -69118,7 +69118,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Start with a fixed number. &lt;b&gt;Find Optimal Number of Lifetimes&lt;/b&gt; fits 1 … Max components and keeps a further one while an F test of the χ² drop (extra-sum-of-squares, nested pair) passes the threshold. A component on a parameter boundary makes that probability approximate, and a tiny extra component can pass it.&lt;br/&gt;&lt;br/&gt;Use it to &lt;i&gt;see&lt;/i&gt; the sequence of χ², not to decide.</source>
-            <translation type="unfinished" />
+            <translation>Commencez par un nombre fixe. &lt;b&gt;Trouver le nombre optimal de durées de vie&lt;/b&gt; ajuste 1 … Max composantes et en garde une de plus tant qu’un test F de la baisse du χ² (extra sum of squares, modèles emboîtés) dépasse le seuil. Si une composante est au bord de son domaine, cette probabilité n’est qu’approchée et une composante minuscule peut passer le test.&lt;br/&gt;&lt;br/&gt;Servez-vous-en pour &lt;i&gt;voir&lt;/i&gt; la suite des χ², pas pour décider.</translation>
         </message>
         <message>
             <source>Steady-state anisotropy r_SS calculated from integrated counts using calibrated G, l1, l2.</source>
@@ -69302,7 +69302,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>The fit runs as &lt;code&gt;lltf fit-vvvh&lt;/code&gt;. Results lists the lifetimes and the rotations (b, ρ), r0, the reduced χ² of each channel and of the joint fit, and the G, l1, l2 used with their source.</source>
-            <translation type="unfinished" />
+            <translation>L’ajustement s’exécute avec &lt;code&gt;lltf fit-vvvh&lt;/code&gt;. Les résultats donnent les durées de vie et les rotations (b, ρ), r0, le χ² réduit de chaque voie et de l’ajustement commun, ainsi que les G, l1, l2 utilisés et leur origine.</translation>
         </message>
         <message>
             <source>The instrumental parameters of the calibration and their fitted values; edit a value to apply it.</source>
@@ -69498,7 +69498,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>r(t): data against fit</source>
-            <translation type="unfinished" />
+            <translation>r(t) : données et ajustement</translation>
         </message>
         <message>
             <source>r-inf start (bin)</source>
@@ -69546,7 +69546,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>&lt;b&gt;Close&lt;/b&gt; ends the active pane's session and removes the pane. Ctrl+W does the same. A pane whose process already exited stays visible until you close it.</source>
-            <translation type="unfinished" />
+            <translation>&lt;b&gt;Fermer&lt;/b&gt; termine la session du volet actif et retire le volet. Ctrl+W fait de même. Un volet dont le processus est déjà terminé reste visible jusqu’à ce que vous le fermiez.</translation>
         </message>
         <message>
             <source>&lt;b&gt;Filter Calc...&lt;/b&gt; opens the fFCS Filter Calculator in a window of its own and hands it these files, on the same micro-time binning, as its mixed decay. The filters it saves are what &lt;b&gt;Load filters...&lt;/b&gt; reads for species-resolved correlation. The other FCS tools (2D-FLCS, the lifetime-FCS simulator, burst-wise FCS and the diffusion / volume calculator) are buttons of their own in the ribbon's &lt;b&gt;Spectroscopy › Correlation&lt;/b&gt; group.</source>
@@ -69554,19 +69554,19 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>&lt;b&gt;New&lt;/b&gt; opens another pane of the same kind as the one you are in. Ctrl+T does the same.</source>
-            <translation type="unfinished" />
+            <translation>&lt;b&gt;Nouveau&lt;/b&gt; ouvre un autre volet du même type que l’actif. Ctrl+T fait de même.</translation>
         </message>
         <message>
             <source>&lt;b&gt;Python&lt;/b&gt; opens the built-in Python console, which already knows the open datasets and fits. The shell pane runs your own shell on a pseudo-terminal.</source>
-            <translation type="unfinished" />
+            <translation>&lt;b&gt;Python&lt;/b&gt; ouvre la console Python intégrée, qui connaît déjà les jeux de données et les ajustements ouverts. Le volet shell exécute votre propre shell dans un pseudo-terminal.</translation>
         </message>
         <message>
             <source>&lt;b&gt;Reset styles&lt;/b&gt; restores the shipped files. And if a style leaves the window unreadable, delete that &lt;code&gt;.css&lt;/code&gt; from your settings directory and restart — ChiSurf falls back to the default appearance.</source>
-            <translation type="unfinished" />
+            <translation>&lt;b&gt;Réinitialiser les styles&lt;/b&gt; rétablit les fichiers fournis. Si un style rend la fenêtre illisible, supprimez ce fichier &lt;code&gt;.css&lt;/code&gt; de votre dossier de réglages et redémarrez — ChiSurf reprend l’apparence par défaut.</translation>
         </message>
         <message>
             <source>&lt;b&gt;Split&lt;/b&gt; divides the active pane so two sessions are visible side by side. The stacked variant sits next to it.</source>
-            <translation type="unfinished" />
+            <translation>&lt;b&gt;Diviser&lt;/b&gt; partage le volet actif pour voir deux sessions côte à côte. La variante l’une sous l’autre est juste à côté.</translation>
         </message>
         <message>
             <source>&lt;b&gt;Upload draft&lt;/b&gt; stays grey until every item is approved and the package matches what you approved. It uploads into a Zenodo &lt;i&gt;draft&lt;/i&gt; and checks the md5 there; nothing is published.</source>
@@ -69574,7 +69574,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>A Python pane is the main window's console: &lt;code&gt;cs&lt;/code&gt; is the package, &lt;code&gt;api&lt;/code&gt; the session (fits, datasets, parameters), &lt;code&gt;gui&lt;/code&gt; the window. Tab completes against the live objects and &lt;code&gt;obj?&lt;/code&gt; explains anything. The &lt;b&gt;?&lt;/b&gt; lists the keys and the &lt;code&gt;%&lt;/code&gt; commands.</source>
-            <translation type="unfinished" />
+            <translation>Un volet Python est la console de la fenêtre principale : &lt;code&gt;cs&lt;/code&gt; est le paquet, &lt;code&gt;api&lt;/code&gt; la session (ajustements, jeux de données, paramètres), &lt;code&gt;gui&lt;/code&gt; la fenêtre. Tab complète d’après les objets présents et &lt;code&gt;obj?&lt;/code&gt; explique chacun d’eux. &lt;b&gt;?&lt;/b&gt; énumère les touches et les commandes &lt;code&gt;%&lt;/code&gt;.</translation>
         </message>
         <message>
             <source>A measurement (sample data) or a calibration (IRF/scatter, buffer, dyes, DNA references).</source>
@@ -69618,7 +69618,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>An emtk style sheet is a small CSS dialect. A rule names a control (&lt;code&gt;button&lt;/code&gt;), a state (&lt;code&gt;:hover&lt;/code&gt;) or a part (&lt;code&gt;menu::item&lt;/code&gt;) and sets its colours; &lt;code&gt;padding&lt;/code&gt; and &lt;code&gt;border-radius&lt;/code&gt; set the spacing of every control.</source>
-            <translation type="unfinished" />
+            <translation>Une feuille de style emtk est un petit dialecte CSS. Une règle nomme un élément (&lt;code&gt;button&lt;/code&gt;), un état (&lt;code&gt;:hover&lt;/code&gt;) ou une partie (&lt;code&gt;menu::item&lt;/code&gt;) et fixe ses couleurs ; &lt;code&gt;padding&lt;/code&gt; et &lt;code&gt;border-radius&lt;/code&gt; règlent l’espacement de tous les éléments.</translation>
         </message>
         <message>
             <source>Answer yes. The third yes publishes the record, which cannot be undone.</source>
@@ -69626,7 +69626,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Approve all</source>
-            <translation type="unfinished" />
+            <translation>Tout approuver</translation>
         </message>
         <message>
             <source>Approve every item not decided yet (not rejected ones, not ones failing the check).</source>
@@ -69674,11 +69674,11 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Build package</source>
-            <translation type="unfinished" />
+            <translation>Construire le paquet</translation>
         </message>
         <message>
             <source>Build record</source>
-            <translation type="unfinished" />
+            <translation>Créer l’enregistrement</translation>
         </message>
         <message>
             <source>Build the archive and upload it into a Zenodo draft. Locked until every item is approved.</source>
@@ -69702,7 +69702,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Burstwise → PTO Import</source>
-            <translation type="unfinished" />
+            <translation>Dossier de bursts → PTO</translation>
         </message>
         <message>
             <source>Burstwise → PTO help</source>
@@ -69722,7 +69722,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Check</source>
-            <translation type="unfinished" />
+            <translation>Vérification</translation>
         </message>
         <message>
             <source>Check Zenodo</source>
@@ -69766,7 +69766,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Choose how raw TTTR files are located: by re-mapping original paths from .mti or by checking for files with matching stems beside the folder.</source>
-            <translation type="unfinished" />
+            <translation>Choisissez comment chercher les fichiers TTTR : en réassociant les chemins d’origine de .mti, ou par des fichiers de même nom à côté du dossier.</translation>
         </message>
         <message>
             <source>Choose one or more files to add as this item.</source>
@@ -69774,7 +69774,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Choose the kind of pane</source>
-            <translation type="unfinished" />
+            <translation>Choisir le type de volet</translation>
         </message>
         <message>
             <source>Clear all log messages.</source>
@@ -69794,7 +69794,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Click Scan to discover measurement stems, companion tables, Info settings, and folder-name parameters.</source>
-            <translation type="unfinished" />
+            <translation>« Parcourir » trouve les mesures, leurs tableaux annexes, les réglages de Info et les paramètres contenus dans le nom du dossier.</translation>
         </message>
         <message>
             <source>Click a record.</source>
@@ -69806,7 +69806,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Close a pane</source>
-            <translation type="unfinished" />
+            <translation>Fermer un volet</translation>
         </message>
         <message>
             <source>Close the active pane</source>
@@ -69854,7 +69854,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Convert to PTO</source>
-            <translation type="unfinished" />
+            <translation>Convertir en PTO</translation>
         </message>
         <message>
             <source>Converting...</source>
@@ -70191,7 +70191,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Open a pane</source>
-            <translation type="unfinished" />
+            <translation>Ouvrir un volet</translation>
         </message>
         <message>
             <source>Open a terminal CLI pane</source>
@@ -70219,7 +70219,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Panes, like tmux</source>
-            <translation type="unfinished" />
+            <translation>Des volets, comme dans tmux</translation>
         </message>
         <message>
             <source>Paste the token and press Save. The field is cleared once it is stored; the token goes to the system keychain, never into a file or ChiSurf's settings.</source>
@@ -70235,23 +70235,23 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Press &lt;b&gt;Close&lt;/b&gt;.</source>
-            <translation type="unfinished" />
+            <translation>Appuyez sur &lt;b&gt;Fermer&lt;/b&gt;.</translation>
         </message>
         <message>
             <source>Press &lt;b&gt;New&lt;/b&gt;.</source>
-            <translation type="unfinished" />
+            <translation>Appuyez sur &lt;b&gt;Nouveau&lt;/b&gt;.</translation>
         </message>
         <message>
             <source>Press Run.</source>
-            <translation type="unfinished" />
+            <translation>Appuyez sur « Exécuter ».</translation>
         </message>
         <message>
             <source>Press Scan.</source>
-            <translation type="unfinished" />
+            <translation>Appuyez sur « Parcourir ».</translation>
         </message>
         <message>
             <source>Press the side-by-side &lt;b&gt;Split&lt;/b&gt; button.</source>
-            <translation type="unfinished" />
+            <translation>Appuyez sur le bouton &lt;b&gt;Diviser&lt;/b&gt; côte à côte.</translation>
         </message>
         <message>
             <source>Preview sample: shows how this control looks in the theme; it does nothing</source>
@@ -70359,7 +70359,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Review results</source>
-            <translation type="unfinished" />
+            <translation>Examiner le résultat</translation>
         </message>
         <message>
             <source>Rich text; &lt;b&gt; and &lt;i&gt; are honoured by the tour card.</source>
@@ -70395,7 +70395,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Scan folder contents</source>
-            <translation type="unfinished" />
+            <translation>Parcourir le contenu du dossier</translation>
         </message>
         <message>
             <source>Scan folder for measurement tables, Info, MTI, and parameters.</source>
@@ -70415,7 +70415,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Select analysis folder</source>
-            <translation type="unfinished" />
+            <translation>Choisir le dossier de l’analyse</translation>
         </message>
         <message>
             <source>Select burstwise analysis folder.</source>
@@ -70451,11 +70451,11 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Source resolution</source>
-            <translation type="unfinished" />
+            <translation>Trouver les fichiers de photons</translation>
         </message>
         <message>
             <source>Split the active pane</source>
-            <translation type="unfinished" />
+            <translation>Diviser le volet actif</translation>
         </message>
         <message>
             <source>Split the active pane side by side</source>
@@ -70523,7 +70523,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Switch on &lt;b&gt;✏ Draw&lt;/b&gt;.</source>
-            <translation type="unfinished" />
+            <translation>Activez &lt;b&gt;✏ Tracer&lt;/b&gt;.</translation>
         </message>
         <message>
             <source>Switch on Draw to add regions; only the photons inside them are correlated.</source>
@@ -70579,7 +70579,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>The drop-down lists the &lt;code&gt;.css&lt;/code&gt; style sheets in your ChiSurf settings directory. The shipped styles are copied there on first run, so editing one never touches the installation.</source>
-            <translation type="unfinished" />
+            <translation>La liste montre les feuilles de style &lt;code&gt;.css&lt;/code&gt; de votre dossier de réglages. Les styles fournis y sont copiés au premier démarrage : les modifier ne touche donc jamais l’installation.</translation>
         </message>
         <message>
             <source>The file whose regions are drawn: every file passed to the correlator.</source>
@@ -70643,7 +70643,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>The results pane lists written .mmfdb.pto containers and flags any columns that could not be mapped to the dictionary.</source>
-            <translation type="unfinished" />
+            <translation>Le panneau des résultats énumère les conteneurs .mmfdb.pto écrits et signale les colonnes sans correspondance dans le dictionnaire.</translation>
         </message>
         <message>
             <source>The selected JSON file, read-only.</source>
@@ -70695,7 +70695,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>This tool shows sessions as &lt;b&gt;panes&lt;/b&gt;: tabs, side-by-side splits and floating windows. Each pane is either a real shell or ChiSurf's Python console. The toolbar above controls them.</source>
-            <translation type="unfinished" />
+            <translation>Cet outil montre les sessions sous forme de &lt;b&gt;volets&lt;/b&gt; : onglets, volets côte à côte et fenêtres flottantes. Chaque volet est un vrai shell ou la console Python de ChiSurf. La barre du haut les commande.</translation>
         </message>
         <message>
             <source>Tick a file to draw its regions.</source>
@@ -70707,7 +70707,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Token</source>
-            <translation type="unfinished" />
+            <translation>Token</translation>
         </message>
         <message>
             <source>Trial run on the Zenodo sandbox</source>
@@ -70731,7 +70731,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Upload draft</source>
-            <translation type="unfinished" />
+            <translation>Envoyer le brouillon</translation>
         </message>
         <message>
             <source>Upload the package into a Zenodo DRAFT and check its md5 there: a new draft, an update of the draft (its package replaced), or -- once published -- a new version. Nothing is published. Grey until every item is approved, the package matches, a token is set, and the draft does not already hold this package.</source>
@@ -70751,7 +70751,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>What a Python pane knows</source>
-            <translation type="unfinished" />
+            <translation>Ce que connaît un volet Python</translation>
         </message>
         <message>
             <source>What is still missing, or that the metadata is complete.</source>
@@ -70831,7 +70831,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Zenodo deposit</source>
-            <translation type="unfinished" />
+            <translation>Dépôt Zenodo</translation>
         </message>
         <message>
             <source>Zenodo token</source>
@@ -71003,7 +71003,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>The &lt;b&gt;FCS Merger&lt;/b&gt; receives the pieces. Untick the ones that do not belong, look at the merged curve, then save it or add it to ChiSurf for fitting. Beside the &lt;i&gt;.cor&lt;/i&gt; goes &lt;i&gt;.cor.json&lt;/i&gt;: the raw files, their regions and every setting, enough to compute the curve again from the photons.</source>
-            <translation type="unfinished" />
+            <translation>Le &lt;b&gt;FCS Merger&lt;/b&gt; reçoit les morceaux. Décochez ceux qui n’en font pas partie, regardez la courbe fusionnée, puis enregistrez-la ou ajoutez-la à ChiSurf pour l’ajuster. À côté du &lt;i&gt;.cor&lt;/i&gt; se trouve un &lt;i&gt;.cor.json&lt;/i&gt; : les fichiers bruts, leurs régions et tous les réglages, de quoi recalculer la courbe à partir des photons.</translation>
         </message>
         <message>
             <source>The added files and folders: select one to draw its count-rate trace, tick Use to correlate it.</source>
@@ -71123,7 +71123,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Write ALEX-Suite CSVs</source>
-            <translation type="unfinished" />
+            <translation>Écrire les CSV ALEX-Suite</translation>
         </message>
         <message>
             <source>Write the ALEX-Suite CSV tables of the selected run.</source>
@@ -71155,23 +71155,23 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>&lt;b&gt;?&lt;/b&gt; opens the help: what the export keeps, what it leaves out, and why the .pto stays the record.</source>
-            <translation type="unfinished" />
+            <translation>&lt;b&gt;?&lt;/b&gt; ouvre l’aide : ce que l’export garde, ce qu’il laisse de côté et pourquoi le .pto reste l’original.</translation>
         </message>
         <message>
             <source>&lt;b&gt;Save as…&lt;/b&gt; writes the entries to a new file and makes it the open one.</source>
-            <translation type="unfinished" />
+            <translation>&lt;b&gt;Enregistrer sous…&lt;/b&gt; écrit les entrées dans un nouveau fichier, qui devient le fichier ouvert.</translation>
         </message>
         <message>
             <source>&lt;b&gt;Try it without a file&lt;/b&gt; simulates a measurement with a known answer: pick an example and press &lt;b&gt;Simulate&lt;/b&gt;, so every panel that follows can be judged against what should be there.</source>
-            <translation type="unfinished" />
+            <translation>&lt;b&gt;Essayer sans fichier&lt;/b&gt; simule une mesure dont la réponse est connue : choisissez un exemple et appuyez sur &lt;b&gt;Simuler&lt;/b&gt; ; chaque panneau suivant peut alors être comparé à ce qui doit s’y trouver.</translation>
         </message>
         <message>
             <source>&lt;b&gt;free-form&lt;/b&gt; has no typed fields, &lt;b&gt;flrCIF&lt;/b&gt; the experiment keys of a burst export (pH, temperature, ionic strength, labelling fractions), &lt;b&gt;Zenodo&lt;/b&gt; a deposit's fields. Switching keeps what has been typed.</source>
-            <translation type="unfinished" />
+            <translation>&lt;b&gt;free-form&lt;/b&gt; n’a pas de champs fixes, &lt;b&gt;flrCIF&lt;/b&gt; ceux de l’expérience d’un export de bursts (pH, température, force ionique, taux de marquage), &lt;b&gt;Zenodo&lt;/b&gt; ceux d’un dépôt. Changer de schéma garde ce qui a été saisi.</translation>
         </message>
         <message>
             <source>&lt;b&gt;meta&lt;/b&gt; carries sample and buffer, &lt;b&gt;hist_E&lt;/b&gt;, &lt;b&gt;hist_S&lt;/b&gt; and &lt;b&gt;hist_2D&lt;/b&gt; the histograms, &lt;b&gt;original_bursts&lt;/b&gt; the burst table itself. The thresholds are the defaults and the corrections neutral; the files carry no fit curves.</source>
-            <translation type="unfinished" />
+            <translation>&lt;b&gt;meta&lt;/b&gt; contient l’échantillon et le tampon, &lt;b&gt;hist_E&lt;/b&gt;, &lt;b&gt;hist_S&lt;/b&gt; et &lt;b&gt;hist_2D&lt;/b&gt; les histogrammes, &lt;b&gt;original_bursts&lt;/b&gt; le tableau des bursts lui-même. Les seuils sont ceux par défaut et les corrections neutres ; les fichiers ne contiennent pas de courbes ajustées.</translation>
         </message>
         <message>
             <source>&lt;b&gt;💡 Things to ask&lt;/b&gt; lists prompts that ship with ChiSurf. Picking one puts it in the input box for you to edit.</source>
@@ -71179,15 +71179,15 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>A metadata record as a JSON file: typed fields from a &lt;b&gt;schema&lt;/b&gt; plus free-form key/value entries. The same editor sits inside Burst Selection (the flrCIF metadata of an export) and the Zenodo deposit (a record's metadata); here it edits a file on its own.</source>
-            <translation type="unfinished" />
+            <translation>Des métadonnées dans un fichier JSON : les champs d’un &lt;b&gt;schéma&lt;/b&gt; et des entrées libres clé/valeur. Le même éditeur se trouve dans Burst Selection (métadonnées flrCIF d’un export) et dans le dépôt Zenodo (métadonnées d’un enregistrement) ; ici, il modifie un fichier à part.</translation>
         </message>
         <message>
             <source>ALEX-Suite CSVs: pick the burst search</source>
-            <translation type="unfinished" />
+            <translation>CSV de l’ALEX-Suite : choisir la recherche de bursts</translation>
         </message>
         <message>
             <source>Add an entry beyond the schema</source>
-            <translation type="unfinished" />
+            <translation>Ajouter une entrée hors schéma</translation>
         </message>
         <message>
             <source>Agent — Help</source>
@@ -71195,19 +71195,19 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Apply writes the file</source>
-            <translation type="unfinished" />
+            <translation>Appliquer écrit le fichier</translation>
         </message>
         <message>
             <source>Ask for an analysis the way you would ask a colleague. The agent runs ChiSurf's tools on the loaded data and shows every step it takes.</source>
-            <translation type="unfinished" />
+            <translation>Demandez une analyse comme vous le feriez à une ou un collègue. L’agent exécute les outils de ChiSurf sur les données chargées et montre chaque étape.</translation>
         </message>
         <message>
             <source>ChiSurf in plain words</source>
-            <translation type="unfinished" />
+            <translation>ChiSurf en langage courant</translation>
         </message>
         <message>
             <source>Choose a provider</source>
-            <translation type="unfinished" />
+            <translation>Choisir un fournisseur</translation>
         </message>
         <message>
             <source>Edit the request if you like, then press &lt;b&gt;Send&lt;/b&gt;. If a choice is open, the agent asks first; answer in the same box.</source>
@@ -71219,47 +71219,47 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Every companion is merged by &lt;b&gt;position&lt;/b&gt;, one row per burst, so a skipped burst is a zero row, not a missing one. The files written are listed under the status line.</source>
-            <translation type="unfinished" />
+            <translation>Chaque annexe est associée par &lt;b&gt;position&lt;/b&gt;, une ligne par burst ; un burst omis est donc une ligne de zéros, pas une ligne manquante. Les fichiers écrits sont énumérés sous la ligne d’état.</translation>
         </message>
         <message>
             <source>Every problem is listed in red above the buttons (a number that is not a number, a date that is not YYYY-MM-DD, a required field left empty); &lt;b&gt;Apply&lt;/b&gt; stays grey until the list is empty. Apply writes the open file and the editor stays on it; &lt;b&gt;Cancel&lt;/b&gt; reverts to what is on disk.</source>
-            <translation type="unfinished" />
+            <translation>Chaque problème est affiché en rouge au-dessus des boutons (un nombre qui n’en est pas un, une date qui n’est pas AAAA-MM-JJ, un champ obligatoire vide) ; &lt;b&gt;Appliquer&lt;/b&gt; reste gris tant que la liste n’est pas vide. Il écrit le fichier ouvert et l’éditeur y reste ; &lt;b&gt;Annuler&lt;/b&gt; revient à ce qui est sur le disque.</translation>
         </message>
         <message>
             <source>Every tool call is a badge here: &lt;b&gt;[ok]&lt;/b&gt; done, &lt;b&gt;[x]&lt;/b&gt; failed. Click a badge to see its input and result; the last message states the numbers and the assumptions behind them.</source>
-            <translation type="unfinished" />
+            <translation>Chaque appel d’outil est ici une étiquette : &lt;b&gt;[ok]&lt;/b&gt; fait, &lt;b&gt;[x]&lt;/b&gt; échoué. Cliquez dessus pour voir son entrée et son résultat ; le dernier message donne les nombres et les hypothèses qui les sous-tendent.</translation>
         </message>
         <message>
             <source>Fix what is listed, then press &lt;b&gt;Apply&lt;/b&gt;.</source>
-            <translation type="unfinished" />
+            <translation>Corrigez ce qui est signalé, puis appuyez sur &lt;b&gt;Appliquer&lt;/b&gt;.</translation>
         </message>
         <message>
             <source>Further reading</source>
-            <translation type="unfinished" />
+            <translation>Pour en savoir plus</translation>
         </message>
         <message>
             <source>One row per analysis in the container: its run, the table inside it, the operation that wrote it, and the companion ending it becomes. The burst search becomes &lt;b&gt;bi4_bur/bs_demo.bur&lt;/b&gt;, the BVA the companion &lt;b&gt;bv4/bs_demo.bv4&lt;/b&gt;. A dash means no registered companion: that analysis is skipped, never guessed.</source>
-            <translation type="unfinished" />
+            <translation>Une ligne par analyse du conteneur : sa série, le tableau qu’elle contient, l’opération qui l’a écrite et l’extension du fichier annexe. La recherche de bursts devient &lt;b&gt;bi4_bur/bs_demo.bur&lt;/b&gt;, la BVA l’annexe &lt;b&gt;bv4/bs_demo.bv4&lt;/b&gt;. Un tiret signifie : pas d’annexe connue ; cette analyse est omise, jamais devinée.</translation>
         </message>
         <message>
             <source>Open a &lt;b&gt;.json&lt;/b&gt; object. Keys of the schema fill its fields; every other key becomes a free-form entry, nothing is dropped.</source>
-            <translation type="unfinished" />
+            <translation>Ouvrez un objet &lt;b&gt;.json&lt;/b&gt;. Les clés du schéma remplissent ses champs ; toute autre clé devient une entrée libre, rien n’est perdu.</translation>
         </message>
         <message>
             <source>Open a file</source>
-            <translation type="unfinished" />
+            <translation>Ouvrir un fichier</translation>
         </message>
         <message>
             <source>Or write a new file</source>
-            <translation type="unfinished" />
+            <translation>Ou écrire un nouveau fichier</translation>
         </message>
         <message>
             <source>Pick a schema from the list.</source>
-            <translation type="unfinished" />
+            <translation>Choisissez un schéma dans la liste.</translation>
         </message>
         <message>
             <source>Pick an example and press &lt;b&gt;Simulate&lt;/b&gt;.</source>
-            <translation type="unfinished" />
+            <translation>Choisissez un exemple et appuyez sur &lt;b&gt;Simuler&lt;/b&gt;.</translation>
         </message>
         <message>
             <source>Pick an example from &lt;b&gt;💡 Things to ask&lt;/b&gt;.</source>
@@ -71267,23 +71267,23 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Pick the schema</source>
-            <translation type="unfinished" />
+            <translation>Choisir le schéma</translation>
         </message>
         <message>
             <source>Press &lt;b&gt;Export burst folder&lt;/b&gt;.</source>
-            <translation type="unfinished" />
+            <translation>Appuyez sur &lt;b&gt;Exporter le dossier de bursts&lt;/b&gt;.</translation>
         </message>
         <message>
             <source>Press &lt;b&gt;Open…&lt;/b&gt; and pick a metadata file.</source>
-            <translation type="unfinished" />
+            <translation>Appuyez sur &lt;b&gt;Ouvrir…&lt;/b&gt; et choisissez un fichier de métadonnées.</translation>
         </message>
         <message>
             <source>Press &lt;b&gt;Send&lt;/b&gt;.</source>
-            <translation type="unfinished" />
+            <translation>Appuyez sur &lt;b&gt;Envoyer&lt;/b&gt;.</translation>
         </message>
         <message>
             <source>Press &lt;b&gt;Write ALEX-Suite CSVs&lt;/b&gt;.</source>
-            <translation type="unfinished" />
+            <translation>Appuyez sur &lt;b&gt;Écrire les CSV ALEX-Suite&lt;/b&gt;.</translation>
         </message>
         <message>
             <source>Provider settings</source>
@@ -71291,15 +71291,15 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Read what it did</source>
-            <translation type="unfinished" />
+            <translation>Lire ce qui a été fait</translation>
         </message>
         <message>
             <source>Send the request</source>
-            <translation type="unfinished" />
+            <translation>Envoyer la demande</translation>
         </message>
         <message>
             <source>Start with a container whose contents are known</source>
-            <translation type="unfinished" />
+            <translation>Commencer par un conteneur au contenu connu</translation>
         </message>
         <message>
             <source>Subtract background</source>
@@ -71311,23 +71311,23 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>The &lt;b&gt;mode&lt;/b&gt; limits the tools: reading only, running analyses, or also executing code it writes.</source>
-            <translation type="unfinished" />
+            <translation>Le &lt;b&gt;mode&lt;/b&gt; limite les outils : lire seulement, exécuter des analyses, ou aussi exécuter du code qu’il écrit.</translation>
         </message>
         <message>
             <source>The CSVs are E/S histograms over the bursts of one burst-search run. Only runs that hold a burst table are offered.</source>
-            <translation type="unfinished" />
+            <translation>Les CSV sont des histogrammes E/S sur les bursts d’une recherche. Seules les séries qui contiennent un tableau de bursts sont proposées.</translation>
         </message>
         <message>
             <source>The burst folder is written below this folder, one subfolder per burst-search run. It defaults to the container's folder.</source>
-            <translation type="unfinished" />
+            <translation>Le dossier de bursts est écrit sous ce dossier, un sous-dossier par recherche de bursts. Par défaut, celui du conteneur.</translation>
         </message>
         <message>
             <source>The example is the Burst Selection demo stream (12 planted bursts) with two runs: a burst search, &lt;b&gt;burstwise&lt;/b&gt;, and a burst variance analysis, &lt;b&gt;bva&lt;/b&gt;. Your own container goes in through &lt;b&gt;Open…&lt;/b&gt; or by dropping it on the window.</source>
-            <translation type="unfinished" />
+            <translation>L’exemple est le flux de démonstration de Burst Selection (12 bursts insérés) avec deux séries : une recherche de bursts, &lt;b&gt;burstwise&lt;/b&gt;, et une analyse de variance, &lt;b&gt;bva&lt;/b&gt;. Votre propre conteneur s’ouvre avec &lt;b&gt;Ouvrir…&lt;/b&gt; ou en le déposant sur la fenêtre.</translation>
         </message>
         <message>
             <source>The files are written beside the container's name with the suffix &lt;b&gt;_alex&lt;/b&gt; in the output folder.</source>
-            <translation type="unfinished" />
+            <translation>Les fichiers portent le nom du conteneur avec le suffixe &lt;b&gt;_alex&lt;/b&gt;, dans le dossier de sortie.</translation>
         </message>
         <message>
             <source>The model that answers. The dot beside it is green when the provider is configured; hover it to see what is missing.</source>
@@ -71335,43 +71335,43 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>The plan: what each run becomes</source>
-            <translation type="unfinished" />
+            <translation>Le plan : ce que devient chaque série</translation>
         </message>
         <message>
             <source>The workflow tools read and write &lt;b&gt;.pto&lt;/b&gt; containers only. This window writes the layouts older tools still read: the Seidel/Margarita burst folder (&lt;b&gt;bi4_bur/*.bur&lt;/b&gt; plus one companion folder per analysis) and the five ALEX-Suite CSV files. The container stays the record; the export is a view of it.</source>
-            <translation type="unfinished" />
+            <translation>Les outils ne lisent et n’écrivent que des conteneurs &lt;b&gt;.pto&lt;/b&gt;. Cette fenêtre écrit les formats que d’anciens programmes lisent encore : le dossier de bursts Seidel/Margarita (&lt;b&gt;bi4_bur/*.bur&lt;/b&gt; et un dossier annexe par analyse) et les cinq CSV de l’ALEX-Suite. Le conteneur reste l’original ; l’export n’en est qu’une vue.</translation>
         </message>
         <message>
             <source>Type a key and a value, then &lt;b&gt;Add entry&lt;/b&gt;. An existing key is replaced; a schema key edits that field. Select a row in the table below and press Delete to remove it.</source>
-            <translation type="unfinished" />
+            <translation>Saisissez une clé et une valeur, puis &lt;b&gt;Ajouter une entrée&lt;/b&gt;. Une clé existante est remplacée ; une clé du schéma modifie son champ. Choisissez une ligne du tableau et appuyez sur Suppr pour la retirer.</translation>
         </message>
         <message>
             <source>Type a key and a value, then press &lt;b&gt;Add entry&lt;/b&gt;.</source>
-            <translation type="unfinished" />
+            <translation>Saisissez une clé et une valeur, puis appuyez sur &lt;b&gt;Ajouter une entrée&lt;/b&gt;.</translation>
         </message>
         <message>
             <source>What the agent may do</source>
-            <translation type="unfinished" />
+            <translation>Ce que l’agent peut faire</translation>
         </message>
         <message>
             <source>What this edits</source>
-            <translation type="unfinished" />
+            <translation>Ce que l’on modifie ici</translation>
         </message>
         <message>
             <source>Where to write</source>
-            <translation type="unfinished" />
+            <translation>Où écrire</translation>
         </message>
         <message>
             <source>Which tables</source>
-            <translation type="unfinished" />
+            <translation>Quels tableaux</translation>
         </message>
         <message>
             <source>Write the CSVs</source>
-            <translation type="unfinished" />
+            <translation>Écrire les CSV</translation>
         </message>
         <message>
             <source>Write the burst folder</source>
-            <translation type="unfinished" />
+            <translation>Écrire le dossier de bursts</translation>
         </message>
         <message>
             <source>Written to {}</source>
@@ -71387,7 +71387,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Decays</source>
-            <translation type="unfinished" />
+            <translation>Déclins</translation>
         </message>
         <message>
             <source>Histograms</source>
@@ -72163,11 +72163,11 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>1 · Create</source>
-            <translation type="unfinished" />
+            <translation>1 · Créer</translation>
         </message>
         <message>
             <source>2 · Review</source>
-            <translation type="unfinished" />
+            <translation>2 · Revue</translation>
         </message>
         <message>
             <source>2CDE reads a finished &lt;b&gt;burst run&lt;/b&gt; — the bursts are already defined, and this adds a column to them. It re-opens the photons the run was cut from to get the photon times, so both have to be reachable.&lt;br/&gt;&lt;br/&gt;The &lt;b&gt;Input&lt;/b&gt; section lists the burst runs in the workspace: a run of a measurement container shows under its photon stream in the Datasets view. Files dropped on the ChiSurf window are added there; &lt;i&gt;Open in…&lt;/i&gt; on a Datasets row, or dragging the row onto this tool, does the same as picking it here.</source>
@@ -72179,7 +72179,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>3 · Upload</source>
-            <translation type="unfinished" />
+            <translation>3 · Envoi</translation>
         </message>
         <message>
             <source>64 searches and the full joint fit, as the stored analysis: hours on a desktop (the stored run took 24 minutes on 44 cores).</source>
@@ -72199,31 +72199,31 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>&lt;b&gt;Bursts (.csv)&lt;/b&gt; downloads the burst table (ChiSurf names; ndX and ChiSurf open it). &lt;b&gt;QC report (.json)&lt;/b&gt; downloads the verdict. &lt;b&gt;Help&lt;/b&gt; explains every check and setting.</source>
-            <translation type="unfinished" />
+            <translation>&lt;b&gt;Bursts (.csv)&lt;/b&gt; télécharge le tableau des bursts (noms de ChiSurf ; ndX et ChiSurf l’ouvrent). &lt;b&gt;Rapport de qualité (.json)&lt;/b&gt; télécharge le verdict. &lt;b&gt;Aide&lt;/b&gt; explique chaque vérification et chaque réglage.</translation>
         </message>
         <message>
             <source>&lt;b&gt;Channels&lt;/b&gt; shows the micro-time histogram of every detector with the excitation windows marked. A wrong window guess breaks everything downstream — fix it here and press &lt;b&gt;Apply&lt;/b&gt;.</source>
-            <translation type="unfinished" />
+            <translation>&lt;b&gt;Voies&lt;/b&gt; montre l’histogramme des micro-temps de chaque détecteur avec les fenêtres d’excitation. Une fenêtre mal devinée fausse toute la suite — corrigez-la ici et appuyez sur &lt;b&gt;Appliquer&lt;/b&gt;.</translation>
         </message>
         <message>
             <source>&lt;b&gt;Channels&lt;/b&gt; shows the micro-time histogram of every detector, with the excitation windows marked. Fix a wrong guess here and press &lt;b&gt;Apply&lt;/b&gt;.</source>
-            <translation type="unfinished" />
+            <translation>&lt;b&gt;Voies&lt;/b&gt; montre l’histogramme des micro-temps de chaque détecteur, avec les fenêtres d’excitation. Corrigez ici une supposition fausse et appuyez sur &lt;b&gt;Appliquer&lt;/b&gt;.</translation>
         </message>
         <message>
             <source>&lt;b&gt;Data&lt;/b&gt; shows the Stern–Volmer titrations with their posterior slopes, the day-to-day error that all titrations share, and the lifetime of every site with its error. All of this is computed as the folder is read.</source>
-            <translation type="unfinished" />
+            <translation>&lt;b&gt;Données&lt;/b&gt; montre les titrages de Stern-Volmer avec les pentes a posteriori, l’erreur d’un jour à l’autre commune à tous les titrages, et la durée de vie de chaque site avec son erreur. Tout cela est calculé à la lecture du dossier.</translation>
         </message>
         <message>
             <source>&lt;b&gt;E / S&lt;/b&gt; shows the proximity ratio against the stoichiometry. With cw excitation only E is shown, because S needs alternating lasers.</source>
-            <translation type="unfinished" />
+            <translation>&lt;b&gt;E / S&lt;/b&gt; montre le rapport de proximité en fonction de la stœchiométrie. En excitation cw, seul E est affiché, car S exige des lasers alternés.</translation>
         </message>
         <message>
             <source>&lt;b&gt;E/S&lt;/b&gt; is the joint burst histogram. &lt;b&gt;ndX&lt;/b&gt; holds the full burst table — lifetimes, anisotropies, TGX−TRR, 2CDE, QC flags — choose any two columns and gate populations through the other dimensions.</source>
-            <translation type="unfinished" />
+            <translation>&lt;b&gt;E/S&lt;/b&gt; est l’histogramme conjoint des bursts. &lt;b&gt;ndX&lt;/b&gt; contient tout le tableau des bursts — durées de vie, anisotropies, TGX−TRR, 2CDE, indicateurs de qualité — : choisissez deux colonnes quelconques et sélectionnez des populations dans les autres dimensions.</translation>
         </message>
         <message>
             <source>&lt;b&gt;Edit...&lt;/b&gt; opens the configuration file: fit range (&lt;code&gt;start_fraction&lt;/code&gt;, &lt;code&gt;area&lt;/code&gt;), background window, IRF-shift grid, starting lifetimes, pile-up. Everything not on this panel lives there.</source>
-            <translation type="unfinished" />
+            <translation>&lt;b&gt;Modifier...&lt;/b&gt; ouvre le fichier de configuration : domaine d’ajustement (&lt;code&gt;start_fraction&lt;/code&gt;, &lt;code&gt;area&lt;/code&gt;), fenêtre du fond, grille de décalage de l’IRF, durées de vie de départ, empilement. Tout ce qui n’est pas dans ce panneau s’y trouve.</translation>
         </message>
         <message>
             <source>&lt;b&gt;Export flrCIF&lt;/b&gt; writes the displayed table with its metadata, and &lt;b&gt;Open in ndX&lt;/b&gt; explores the run's burst folder. Legacy .bur tables come from the &lt;b&gt;Legacy Export&lt;/b&gt; plugin.</source>
@@ -72231,7 +72231,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>&lt;b&gt;Fit&lt;/b&gt; shows one stage and data set: the result in words, the estimates with their 68 % intervals, and the checks.</source>
-            <translation type="unfinished" />
+            <translation>&lt;b&gt;Ajustement&lt;/b&gt; montre une étape et un jeu de données : le résultat en mots, les estimations avec leurs intervalles à 68 % et les vérifications.</translation>
         </message>
         <message>
             <source>&lt;b&gt;Load example&lt;/b&gt; adds a simulated photon stream with exactly &lt;b&gt;12 planted bursts&lt;/b&gt; of about 200 photons, 60 % of them on the red detector, and selects the matching detectors. Your own measurements are dropped on the ChiSurf window and appear in the &lt;b&gt;Input&lt;/b&gt; section (pick them and press &lt;b&gt;Use selected&lt;/b&gt;, or use &lt;i&gt;Open in…&lt;/i&gt; on a Datasets row); the runs a search finds come back as their children in the Datasets view.</source>
@@ -72239,19 +72239,19 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>&lt;b&gt;Load example&lt;/b&gt; attaches a small session — three datasets and two template fits whose parameters move by known amounts — and stages the batch, so you can walk the wizard to a result before you pick your own datasets.</source>
-            <translation type="unfinished" />
+            <translation>&lt;b&gt;Charger l’exemple&lt;/b&gt; ajoute une petite session — trois jeux de données et deux ajustements modèles dont les paramètres varient de quantités connues — et prépare le lot ; vous parcourez ainsi l’assistant jusqu’à un résultat avant de choisir vos propres jeux de données.</translation>
         </message>
         <message>
             <source>&lt;b&gt;Load example&lt;/b&gt; computes the distribution for the inputs the tool ships with and exports it as CSV beside the settings — a known result to come back to while you change one input at a time.</source>
-            <translation type="unfinished" />
+            <translation>&lt;b&gt;Charger l’exemple&lt;/b&gt; calcule la distribution pour les valeurs fournies avec l’outil et l’exporte en CSV à côté des réglages — un résultat connu auquel revenir pendant que vous changez une valeur à la fois.</translation>
         </message>
         <message>
             <source>&lt;b&gt;Load example&lt;/b&gt; fills the rows with the trajectory this tool ships with (894 frames of T4 lysozyme from an NMSim run) and runs the tool on it, so you see a result before you pick your own files.</source>
-            <translation type="unfinished" />
+            <translation>&lt;b&gt;Charger l’exemple&lt;/b&gt; remplit les lignes avec la trajectoire fournie (894 images du lysozyme T4 issues d’un calcul NMSim) et exécute l’outil ; vous voyez ainsi un résultat avant de choisir vos propres fichiers.</translation>
         </message>
         <message>
             <source>&lt;b&gt;Load example&lt;/b&gt; generates a deterministic demonstration stream (two detectors, plenty of photons) in the settings cache and selects it as the input.</source>
-            <translation type="unfinished" />
+            <translation>&lt;b&gt;Charger l’exemple&lt;/b&gt; génère un flux de démonstration toujours identique (deux détecteurs, beaucoup de photons) dans le cache des réglages et le choisit comme entrée.</translation>
         </message>
         <message>
             <source>&lt;b&gt;Load example&lt;/b&gt; generates a deterministic demonstration stream — a µs-ALEX measurement whose excitation alternation is still in the macro time — in the settings cache and loads it: the folded ALEX phase appears as a histogram. A real TTTR file (a .sm, .ptu, .ht3 ...) is picked in the &lt;b&gt;Input&lt;/b&gt; table below: the workspace's photon streams, where files dropped on the ChiSurf window land. Loading detects measured phase candidates automatically at the configured Period and Shift; review them before assigning laser identities.</source>
@@ -72263,7 +72263,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>&lt;b&gt;Load example&lt;/b&gt; generates a physical photon measurement and runs the ordinary burst search. It declares 300 molecule crossings and puts it into the workspace: the photons a dataset, the search a burst run of it in the project. Loading picks that run; press Estimate separately to inspect recurrence before fusing.</source>
-            <translation type="unfinished" />
+            <translation>&lt;b&gt;Charger l’exemple&lt;/b&gt; génère une mesure de photons simulée physiquement et lance la recherche de bursts ordinaire. Elle contient 300 passages de molécules et entre dans l’espace de travail : les photons comme jeu de données, la recherche comme série de bursts dans le projet. Cette série est alors choisie ; appuyez ensuite sur Estimer pour examiner la récurrence avant la fusion.</translation>
         </message>
         <message>
             <source>&lt;b&gt;Load example&lt;/b&gt; loads a seeded VV/VH decay built on an IRF centred at 0.4 ns with a FWHM of 0.18 ns and estimates it, so you can see how close the blind estimate comes before you trust it on your own measurement.</source>
@@ -72275,7 +72275,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>&lt;b&gt;Load example&lt;/b&gt; loads a simulated molecule that switches between two FRET states (visits of 20 and 80 ms) on two detectors. Two levels must be visible, anti-correlated between the detectors.</source>
-            <translation type="unfinished" />
+            <translation>&lt;b&gt;Charger l’exemple&lt;/b&gt; charge une molécule simulée qui passe d’un état FRET à l’autre (séjours de 20 et 80 ms), sur deux détecteurs. Deux niveaux doivent être visibles, en sens opposé dans les deux détecteurs.</translation>
         </message>
         <message>
             <source>&lt;b&gt;Load example&lt;/b&gt; loads the MalE data set that ships with ChiSurf: nine sites, the dyes AF488, Cy3B and Atto655, apo and holo, in normal and heavy water. It also chooses the quick preset. With your own data, use &lt;b&gt;Data folder…&lt;/b&gt; on a folder with the same three tables.</source>
@@ -72283,39 +72283,39 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>&lt;b&gt;Load example&lt;/b&gt; points the importer at the legacy burstwise folder that ships with the plugin and scans it, so the inventory, the source resolution and the conversion below all have something to show.</source>
-            <translation type="unfinished" />
+            <translation>&lt;b&gt;Charger l’exemple&lt;/b&gt; ouvre l’ancien dossier de bursts fourni avec l’outil et le parcourt ; l’inventaire, la recherche des sources et la conversion en dessous ont ainsi quelque chose à montrer.</translation>
         </message>
         <message>
             <source>&lt;b&gt;Load example&lt;/b&gt; restores the synthetic mixture — two lifetime components, 1.2 ns and 4.0 ns, seen through per-detector IRFs — and computes its filters, so you can see what a clean separation looks like before you load your own decays.</source>
-            <translation type="unfinished" />
+            <translation>&lt;b&gt;Charger l’exemple&lt;/b&gt; rétablit le mélange synthétique — deux durées de vie, 1,2 ns et 4,0 ns, vues à travers l’IRF de chaque détecteur — et calcule ses filtres. Vous voyez ainsi une séparation nette avant de charger vos propres déclins.</translation>
         </message>
         <message>
             <source>&lt;b&gt;Load example&lt;/b&gt; simulates two small confocal scans into the settings folder, adds them to the workspace and lists them, so every step below has files to list.</source>
-            <translation type="unfinished" />
+            <translation>&lt;b&gt;Charger l’exemple&lt;/b&gt; simule deux petits balayages confocaux dans le dossier de réglages, les ajoute à l’espace de travail et les énumère ; chaque étape suivante a ainsi des fichiers.</translation>
         </message>
         <message>
             <source>&lt;b&gt;Load example&lt;/b&gt; writes a bead stack that drifts by exactly (2, −1) px per frame and measures it, so you can check the tool against the truth before you trust it on your own data.</source>
-            <translation type="unfinished" />
+            <translation>&lt;b&gt;Charger l’exemple&lt;/b&gt; écrit une pile de billes qui dérive d’exactement (2, −1) px par image et la mesure ; vous pouvez ainsi comparer l’outil à la vérité avant de lui confier vos données.</translation>
         </message>
         <message>
             <source>&lt;b&gt;Load example&lt;/b&gt; writes a deterministic demonstration PTU in the settings cache and reads its header, so every control below has something to act on.</source>
-            <translation type="unfinished" />
+            <translation>&lt;b&gt;Charger l’exemple&lt;/b&gt; écrit un PTU de démonstration toujours identique dans le cache des réglages et lit son en-tête ; chaque commande ci-dessous a ainsi de quoi agir.</translation>
         </message>
         <message>
             <source>&lt;b&gt;Load example&lt;/b&gt; writes a deterministic demonstration measurement (a µs-ALEX stream with bursts on two detectors) into the settings cache and shows its photons — no file of your own needed. &lt;b&gt;Open TTTR...&lt;/b&gt; chooses a real .ptu, .ht3, .phu, .pt3 or other TTTR file instead; you can also drop one on the window.</source>
-            <translation type="unfinished" />
+            <translation>&lt;b&gt;Charger l’exemple&lt;/b&gt; écrit une mesure de démonstration toujours identique (un flux µs-ALEX avec des bursts sur deux détecteurs) dans le cache des réglages et montre ses photons — sans fichier à vous. &lt;b&gt;Ouvrir TTTR...&lt;/b&gt; choisit un vrai fichier .ptu, .ht3, .phu, .pt3 ou autre TTTR ; vous pouvez aussi le déposer sur la fenêtre.</translation>
         </message>
         <message>
             <source>&lt;b&gt;Load example&lt;/b&gt; writes a movie of six particles diffusing with D = 0.5 px²/frame and tracks them, so the diffusion coefficient the tool reports can be checked against the truth.</source>
-            <translation type="unfinished" />
+            <translation>&lt;b&gt;Charger l’exemple&lt;/b&gt; écrit un film de six particules diffusant avec D = 0,5 px²/image et les suit ; le coefficient de diffusion annoncé peut ainsi être comparé à la vérité.</translation>
         </message>
         <message>
             <source>&lt;b&gt;Load example&lt;/b&gt; writes a simulated measurement: molecules crossing the focus in about 0.25 ms on a weak background, split over two detectors. Its curve must decay near half a millisecond. If it does not, the settings are wrong, not the sample.</source>
-            <translation type="unfinished" />
+            <translation>&lt;b&gt;Charger l’exemple&lt;/b&gt; écrit une mesure simulée : des molécules traversant le foyer en 0,25 ms environ sur un fond faible, réparties sur deux détecteurs. Sa courbe doit décroître vers une demi-milliseconde. Sinon, ce sont les réglages qui sont faux, pas l’échantillon.</translation>
         </message>
         <message>
             <source>&lt;b&gt;Load example&lt;/b&gt; writes an object band-limited to 0.15 cycles/px under independent noise and measures it, so the resolution the tool reports can be checked against the band limit.</source>
-            <translation type="unfinished" />
+            <translation>&lt;b&gt;Charger l’exemple&lt;/b&gt; écrit un objet limité à 0,15 cycle/px avec un bruit indépendant et le mesure ; la résolution annoncée peut ainsi être comparée à cette limite.</translation>
         </message>
         <message>
             <source>&lt;b&gt;Load example&lt;/b&gt; writes the shared demonstration SPC stream and queues it: the list shows the .pto the importer writes beside it, so you see a conversion before you drop your own files.</source>
@@ -72323,35 +72323,35 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>&lt;b&gt;Quality&lt;/b&gt; rates the measurement. The basic checks need no ALEX: burst density, the share of bursts with more than one molecule, stability, background. Hover a check for what it means.</source>
-            <translation type="unfinished" />
+            <translation>&lt;b&gt;Qualité&lt;/b&gt; évalue la mesure. Les vérifications de base n’exigent pas d’ALEX : densité des bursts, part des bursts à plus d’une molécule, stabilité, bruit de fond. Survolez une vérification pour savoir ce qu’elle signifie.</translation>
         </message>
         <message>
             <source>&lt;b&gt;Run&lt;/b&gt; first builds the site table of every measured site (accessible volume, neighbouring residues, quencher contacts, water exposure). The tables are cached, so only the first run pays for them. Then it fits the stages in the background, and the bar shows how far it has got. You can keep reading the Data tab meanwhile.</source>
-            <translation type="unfinished" />
+            <translation>&lt;b&gt;Exécuter&lt;/b&gt; construit d’abord le tableau de chaque site mesuré (volume accessible, résidus voisins, contacts avec les extincteurs, exposition à l’eau). Les tableaux sont conservés : seule la première exécution en paie le prix. Les étapes sont ensuite ajustées en arrière-plan et la barre montre l’avancement. Vous pouvez continuer à lire l’onglet Données.</translation>
         </message>
         <message>
             <source>&lt;b&gt;Summary&lt;/b&gt; gives one line per dye: its quench scale and the residue group it sticks to most, on log axes. &lt;b&gt;Write results…&lt;/b&gt; saves every table as CSV for your own plots. Press &lt;b&gt;Help&lt;/b&gt; for every control.</source>
-            <translation type="unfinished" />
+            <translation>&lt;b&gt;Résumé&lt;/b&gt; donne une ligne par fluorophore : son facteur d’extinction et le groupe de résidus auquel il adhère le plus, sur des axes logarithmiques. &lt;b&gt;Écrire les résultats…&lt;/b&gt; enregistre chaque tableau en CSV pour vos propres graphiques. &lt;b&gt;Aide&lt;/b&gt; explique chaque commande.</translation>
         </message>
         <message>
             <source>&lt;b&gt;Time trace&lt;/b&gt; shows the count rate of each stream in 1 ms bins with the bursts shaded. Judge the burst search here: a good run shows clean bursts over a flat background.</source>
-            <translation type="unfinished" />
+            <translation>&lt;b&gt;Trace temporelle&lt;/b&gt; montre le taux de comptage de chaque flux par pas de 1 ms, les bursts étant ombrés. Jugez ici la recherche de bursts : une bonne mesure montre des bursts nets sur un fond plat.</translation>
         </message>
         <message>
             <source>&lt;b&gt;Time trace&lt;/b&gt; shows the count rate of each stream in 1 ms bins, with the bursts shaded. Use it to judge the burst search.</source>
-            <translation type="unfinished" />
+            <translation>&lt;b&gt;Trace temporelle&lt;/b&gt; montre le taux de comptage de chaque flux par pas de 1 ms, les bursts étant ombrés. Servez-vous-en pour juger la recherche de bursts.</translation>
         </message>
         <message>
             <source>&lt;b&gt;Water&lt;/b&gt; belongs to stage C. Atto655 is quenched by water as well, so the difference between normal and heavy water measures how exposed the dye is at each site. The model predicts that exposure from the structure, without a new parameter.</source>
-            <translation type="unfinished" />
+            <translation>&lt;b&gt;Eau&lt;/b&gt; appartient à l’étape C. Atto655 est aussi éteint par l’eau ; la différence entre eau normale et eau lourde mesure donc l’exposition du fluorophore à chaque site. Le modèle prédit cette exposition à partir de la structure, sans nouveau paramètre.</translation>
         </message>
         <message>
             <source>&lt;b&gt;ndX&lt;/b&gt; holds the full burst table: lifetimes, anisotropies, TGX−TRR, 2CDE, the QC flags. Choose any two columns, gate populations and follow them through the other dimensions.</source>
-            <translation type="unfinished" />
+            <translation>&lt;b&gt;ndX&lt;/b&gt; contient tout le tableau des bursts : durées de vie, anisotropies, TGX−TRR, 2CDE, indicateurs de qualité. Choisissez deux colonnes quelconques, sélectionnez des populations et suivez-les dans les autres dimensions.</translation>
         </message>
         <message>
             <source>&lt;i&gt;Quick&lt;/i&gt; runs a few searches (about 20 minutes on a desktop), which is enough to see the shape of the answer. &lt;i&gt;Full&lt;/i&gt; is the stored analysis and takes hours. Leave it on Quick for the tour.</source>
-            <translation type="unfinished" />
+            <translation>&lt;i&gt;Quick&lt;/i&gt; fait quelques recherches (environ 20 minutes sur un ordinateur de bureau), assez pour voir la forme de la réponse. &lt;i&gt;Full&lt;/i&gt; est l’analyse enregistrée et prend des heures. Laissez Quick pour la visite.</translation>
         </message>
         <message>
             <source>?app={name}</source>
@@ -72359,7 +72359,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>A &lt;b&gt;measured&lt;/b&gt; IRF (scatter or a short-lifetime reference) and a sample-free background are better than the estimate. Open the &lt;b&gt;IRF/BG files&lt;/b&gt; tab: the &lt;b&gt;Measured IRF&lt;/b&gt; and &lt;b&gt;Measured background&lt;/b&gt; sections list the photon streams in the workspace — select the measurement and press &lt;b&gt;Use selected&lt;/b&gt;. With &lt;b&gt;one for all&lt;/b&gt; the files serve every detector. &lt;b&gt;IRF model&lt;/b&gt; chooses the shape Auto IRF/background estimates.</source>
-            <translation type="unfinished" />
+            <translation>Une IRF &lt;b&gt;mesurée&lt;/b&gt; (diffusion ou référence à courte durée de vie) et un fond sans échantillon valent mieux que l’estimation. Ouvrez l’onglet &lt;b&gt;Fichiers IRF/BG&lt;/b&gt; : les sections &lt;b&gt;IRF mesurée&lt;/b&gt; et &lt;b&gt;Fond mesuré&lt;/b&gt; énumèrent les flux de photons de l’espace de travail — choisissez la mesure et appuyez sur &lt;b&gt;Utiliser la sélection&lt;/b&gt;. Avec &lt;b&gt;une pour tous&lt;/b&gt;, les fichiers servent à tous les détecteurs. &lt;b&gt;Modèle de FRI&lt;/b&gt; choisit la forme estimée par Auto IRF/fond.</translation>
         </message>
         <message>
             <source>A burst needs at least this many photons (L).</source>
@@ -72419,7 +72419,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Advanced mode</source>
-            <translation type="unfinished" />
+            <translation>Mode avancé</translation>
         </message>
         <message>
             <source>Aex window</source>
@@ -72543,7 +72543,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Burst runs</source>
-            <translation type="unfinished" />
+            <translation>Séries de bursts</translation>
         </message>
         <message>
             <source>Burst selection: channels, macro-time tick, minimum photons and burst count. The burst run itself is picked in the Input section, from the Datasets workspace.</source>
@@ -72583,7 +72583,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Channels and windows</source>
-            <translation type="unfinished" />
+            <translation>Voies et fenêtres</translation>
         </message>
         <message>
             <source>Check an fps.json payload's sections and references; errors, warnings and a summary.</source>
@@ -72599,7 +72599,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Choose &lt;b&gt;Advanced&lt;/b&gt;.</source>
-            <translation type="unfinished" />
+            <translation>Choisissez &lt;b&gt;Avancé&lt;/b&gt;.</translation>
         </message>
         <message>
             <source>Choose a measurement folder</source>
@@ -72623,7 +72623,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Click Run to convert the detected measurements into measurement containers of the project; their burst runs appear in the Datasets workspace under their photon streams.</source>
-            <translation type="unfinished" />
+            <translation>« Exécuter » convertit les mesures trouvées en conteneurs de mesure du projet ; leurs séries de bursts apparaissent dans les jeux de données sous leurs flux de photons.</translation>
         </message>
         <message>
             <source>Click a burst run in the &lt;b&gt;Input&lt;/b&gt; section.</source>
@@ -72643,7 +72643,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Compute already holds the histogram; &lt;b&gt;Save&lt;/b&gt; with Output &lt;b&gt;PTO&lt;/b&gt; writes it into the measurement's .pto, where ChiSurf and the provenance view find it. Right-click a photon stream in the PTO Inspector to send it here.</source>
-            <translation type="unfinished" />
+            <translation>L’histogramme est déjà calculé ; &lt;b&gt;Enregistrer&lt;/b&gt; avec la sortie &lt;b&gt;PTO&lt;/b&gt; l’écrit dans le .pto de la mesure, où ChiSurf et la vue de provenance le trouvent. Un clic droit sur un flux de photons dans le PTO Inspector l’envoie ici.</translation>
         </message>
         <message>
             <source>Compute the declared quench-scale profile likelihoods (about one joint fit of the block per point).</source>
@@ -72675,7 +72675,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Convert or split a TTTR file</source>
-            <translation type="unfinished" />
+            <translation>Convertir ou diviser un fichier TTTR</translation>
         </message>
         <message>
             <source>Convert the example, or forget the finished entries.</source>
@@ -72687,7 +72687,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Correlate files separately</source>
-            <translation type="unfinished" />
+            <translation>Corréler les fichiers séparément</translation>
         </message>
         <message>
             <source>Correlate the photons of burst runs of measurement containers.</source>
@@ -72775,7 +72775,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Does the model reproduce the measurements?</source>
-            <translation type="unfinished" />
+            <translation>Le modèle reproduit-il les mesures ?</translation>
         </message>
         <message>
             <source>Done in {s:.0f} s: stages {stages}.</source>
@@ -72823,7 +72823,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Drop a file, or press &lt;b&gt;Simulate&lt;/b&gt; under &lt;b&gt;Try it without a file&lt;/b&gt;.</source>
-            <translation type="unfinished" />
+            <translation>Déposez un fichier, ou appuyez sur &lt;b&gt;Simuler&lt;/b&gt; sous &lt;b&gt;Essayer sans fichier&lt;/b&gt;.</translation>
         </message>
         <message>
             <source>Duration (s)</source>
@@ -72835,11 +72835,11 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>E and S</source>
-            <translation type="unfinished" />
+            <translation>E et S</translation>
         </message>
         <message>
             <source>E/S and the burst table</source>
-            <translation type="unfinished" />
+            <translation>E/S et le tableau des bursts</translation>
         </message>
         <message>
             <source>Each file has a tick box. A folder adds every TTTR file in it. With several files, &lt;b&gt;Correlate files separately&lt;/b&gt; correlates each on its own and the merger averages them; off, their photons are stacked into one stream first. The two step switches below decide whether the photon filter and the merger are part of the run; a switched-off step is grey in the rail and Back / Next skip it.</source>
@@ -72851,15 +72851,15 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Each point is a site: measured lifetime across, predicted lifetime up, with both errors. Ringed points are outliers. The dashed lines are the free dye's lifetime: a site above it is brighter than the free dye.</source>
-            <translation type="unfinished" />
+            <translation>Chaque point est un site : durée de vie mesurée en abscisse, prédite en ordonnée, avec les deux erreurs. Les points cerclés sont aberrants. Les tirets marquent la durée de vie du fluorophore libre : un site au-dessus est plus brillant que le fluorophore libre.</translation>
         </message>
         <message>
             <source>Each queued photon stream is cut into consecutive windows of equal duration. The &lt;b&gt;Input&lt;/b&gt; table lists the photon streams of the workspace -- files dropped on the ChiSurf window land there; select them and press &lt;b&gt;Use selected&lt;/b&gt; to queue them. &lt;b&gt;Load example&lt;/b&gt; generates a deterministic demonstration measurement (a µs-ALEX stream with bursts), adds it to the workspace and queues it.</source>
-            <translation type="unfinished" />
+            <translation>Chaque flux de photons en file est découpé en fenêtres successives de même durée. Le tableau &lt;b&gt;Entrée&lt;/b&gt; énumère les flux de l’espace de travail -- les fichiers déposés sur la fenêtre de ChiSurf y arrivent ; choisissez-les et appuyez sur &lt;b&gt;Utiliser la sélection&lt;/b&gt;. &lt;b&gt;Charger l’exemple&lt;/b&gt; génère une mesure toujours identique (un flux µs-ALEX avec des bursts), l’ajoute à l’espace de travail et la met en file.</translation>
         </message>
         <message>
             <source>Each site is left out in turn and predicted from the others. A bar above the dashed line at 3 is a site that the rest of the data cannot explain.</source>
-            <translation type="unfinished" />
+            <translation>Chaque site est retiré à tour de rôle et prédit à partir des autres. Une barre au-dessus de la ligne en tirets à 3 est un site que le reste des données n’explique pas.</translation>
         </message>
         <message>
             <source>Effective observation volume, for the concentration estimate only (from FCS or a dye standard).</source>
@@ -72919,7 +72919,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Explore the bursts in ndX</source>
-            <translation type="unfinished" />
+            <translation>Explorer les bursts dans ndX</translation>
         </message>
         <message>
             <source>Exposure</source>
@@ -72935,7 +72935,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>FRET check walks a single-molecule FRET measurement in one pass: the experiment is detected, the bursts are found, and a QC verdict says what is wrong in plain words. Everything runs locally.</source>
-            <translation type="unfinished" />
+            <translation>FRET check parcourt une mesure FRET de molécules uniques en une fois : l’expérience est reconnue, les bursts sont trouvés et un verdict dit en mots simples ce qui ne va pas. Tout s’exécute localement.</translation>
         </message>
         <message>
             <source>FRET efficiency of the first simulated population. Each molecule carries donor and acceptor; its photons are split into donor and acceptor channel by this E.</source>
@@ -72999,7 +72999,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>For many files, select them in the batch's &lt;b&gt;Input&lt;/b&gt; table and press &lt;b&gt;Use selected&lt;/b&gt;: they fill the queue below. The period, shift and formats above apply to every file in it; select a row and press &lt;b&gt;Remove&lt;/b&gt; (or Delete) to drop one.</source>
-            <translation type="unfinished" />
+            <translation>Pour de nombreux fichiers, choisissez-les dans le tableau &lt;b&gt;Entrée&lt;/b&gt; du lot et appuyez sur &lt;b&gt;Utiliser la sélection&lt;/b&gt; : ils remplissent la file en dessous. La période, le décalage et les formats ci-dessus valent pour tous ; choisissez une ligne et appuyez sur &lt;b&gt;Retirer&lt;/b&gt; (ou Suppr) pour en ôter un.</translation>
         </message>
         <message>
             <source>Forget the edits and detect channels and excitation again from the photons.</source>
@@ -73031,7 +73031,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Generate an example</source>
-            <translation type="unfinished" />
+            <translation>Générer un exemple</translation>
         </message>
         <message>
             <source>Generate the deterministic demonstration stream (a µs-ALEX measurement with bursts on two detectors) in the settings cache, add it to the workspace and show its photons.</source>
@@ -73095,7 +73095,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>How thoroughly</source>
-            <translation type="unfinished" />
+            <translation>Avec quelle minutie</translation>
         </message>
         <message>
             <source>How thoroughly the inverse fit searches. Changing it discards the solved graphs.</source>
@@ -73223,7 +73223,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Load a 3-D TIFF of beads, or press &lt;b&gt;🧪 Load example&lt;/b&gt; for a generated stack whose answer is known (five beads, true FWHM 424 nm laterally and 2120 nm axially).</source>
-            <translation type="unfinished" />
+            <translation>Chargez un TIFF 3D de billes, ou appuyez sur &lt;b&gt;🧪 Charger l’exemple&lt;/b&gt; pour une pile générée dont la réponse est connue (cinq billes, largeur à mi-hauteur vraie de 424 nm latéralement et 2120 nm axialement).</translation>
         </message>
         <message>
             <source>Load a TTTR file to convert and preview its folded ALEX phase.</source>
@@ -73251,11 +73251,11 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Load an example</source>
-            <translation type="unfinished" />
+            <translation>Charger un exemple</translation>
         </message>
         <message>
             <source>Load an example measurement</source>
-            <translation type="unfinished" />
+            <translation>Charger une mesure d’exemple</translation>
         </message>
         <message>
             <source>Load the example session, or re-scan the datasets loaded in ChiSurf.</source>
@@ -73303,7 +73303,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Measure and watch the bursts build up</source>
-            <translation type="unfinished" />
+            <translation>Mesurer et voir les bursts s’accumuler</translation>
         </message>
         <message>
             <source>Measured</source>
@@ -73319,7 +73319,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Measurement type</source>
-            <translation type="unfinished" />
+            <translation>Type de mesure</translation>
         </message>
         <message>
             <source>Metadata Editor</source>
@@ -73339,7 +73339,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Multi-molecule events</source>
-            <translation type="unfinished" />
+            <translation>Événements à plusieurs molécules</translation>
         </message>
         <message>
             <source>Needs two or more ticked files.</source>
@@ -73351,7 +73351,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>New record</source>
-            <translation type="unfinished" />
+            <translation>Nouvel enregistrement</translation>
         </message>
         <message>
             <source>No H2MM fit yet. Pick a burst run in the Input section, define the detectors and press Run H2MM.</source>
@@ -73411,7 +73411,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>One data set at a time</source>
-            <translation type="unfinished" />
+            <translation>Un jeu de données à la fois</translation>
         </message>
         <message>
             <source>One line per dye, written from the numbers.</source>
@@ -73459,15 +73459,15 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Open the &lt;b&gt;Fit&lt;/b&gt; tab (after the run has finished).</source>
-            <translation type="unfinished" />
+            <translation>Ouvrez l’onglet &lt;b&gt;Ajustement&lt;/b&gt; (une fois l’exécution terminée).</translation>
         </message>
         <message>
             <source>Open the &lt;b&gt;Summary&lt;/b&gt; tab.</source>
-            <translation type="unfinished" />
+            <translation>Ouvrez l’onglet &lt;b&gt;Résumé&lt;/b&gt;.</translation>
         </message>
         <message>
             <source>Open the &lt;b&gt;Water&lt;/b&gt; tab.</source>
-            <translation type="unfinished" />
+            <translation>Ouvrez l’onglet &lt;b&gt;Eau&lt;/b&gt;.</translation>
         </message>
         <message>
             <source>Open the container of a photon stream or burst run, or offer vendor photon files for packing into one.</source>
@@ -73475,11 +73475,11 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Or pick your own container</source>
-            <translation type="unfinished" />
+            <translation>Ou choisir votre propre conteneur</translation>
         </message>
         <message>
             <source>Or pick your own scans</source>
-            <translation type="unfinished" />
+            <translation>Ou choisir vos propres balayages</translation>
         </message>
         <message>
             <source>Output file; .mrc is appended unless present.</source>
@@ -73507,11 +73507,11 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Photon stream</source>
-            <translation type="unfinished" />
+            <translation>Flux de photons</translation>
         </message>
         <message>
             <source>Photons are analysed as they arrive and written to the recording at the same time.</source>
-            <translation type="unfinished" />
+            <translation>Les photons sont analysés à leur arrivée et écrits en même temps dans l’enregistrement.</translation>
         </message>
         <message>
             <source>Pick a burst run in the &lt;b&gt;Input&lt;/b&gt; section.</source>
@@ -73523,19 +73523,19 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Pick a measurement</source>
-            <translation type="unfinished" />
+            <translation>Choisir une mesure</translation>
         </message>
         <message>
             <source>Pick a photon stream</source>
-            <translation type="unfinished" />
+            <translation>Choisir un flux de photons</translation>
         </message>
         <message>
             <source>Pick a photon stream in the &lt;b&gt;Input&lt;/b&gt; section of the Measurement window (TTTR files -- PTU, HT3, SPC, SM, PTO, ... -- dropped on the ChiSurf window are listed there). No file at hand? Open &lt;b&gt;Try it without a file&lt;/b&gt;, choose an example and press &lt;b&gt;Simulate&lt;/b&gt;.</source>
-            <translation type="unfinished" />
+            <translation>Choisissez un flux de photons dans la section &lt;b&gt;Entrée&lt;/b&gt; de la fenêtre Mesure (les fichiers TTTR -- PTU, HT3, SPC, SM, PTO, ... -- déposés sur la fenêtre de ChiSurf y figurent). Pas de fichier ? Ouvrez &lt;b&gt;Essayer sans fichier&lt;/b&gt;, choisissez un exemple et appuyez sur &lt;b&gt;Simuler&lt;/b&gt;.</translation>
         </message>
         <message>
             <source>Pick a photon stream in the &lt;b&gt;Input&lt;/b&gt; table to read its header -- the workspace's TTTR files (PTU / HT3 / SPC / HDF5) and the streams of .pto containers; files dropped on the ChiSurf window land there. &lt;b&gt;Load example&lt;/b&gt; already added a deterministic demonstration PTU. The guide waits for your click; it does not choose or load a file for you.</source>
-            <translation type="unfinished" />
+            <translation>Choisissez un flux de photons dans le tableau &lt;b&gt;Entrée&lt;/b&gt; pour lire son en-tête -- les fichiers TTTR de l’espace de travail (PTU / HT3 / SPC / HDF5) et les flux des conteneurs .pto ; les fichiers déposés sur la fenêtre de ChiSurf y arrivent. &lt;b&gt;Charger l’exemple&lt;/b&gt; a déjà ajouté un fichier de démonstration. La visite attend votre clic ; elle ne choisit ni ne charge de fichier à votre place.</translation>
         </message>
         <message>
             <source>Pick a photon stream in the Input section to inspect its photons.</source>
@@ -73543,11 +73543,11 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Pick a photon stream in the Input table.</source>
-            <translation type="unfinished" />
+            <translation>Choisissez un flux de photons dans le tableau Entrée.</translation>
         </message>
         <message>
             <source>Pick a photon stream or a burst run in the &lt;b&gt;Input&lt;/b&gt; section: one of a .pto opens that container. Files dropped on the ChiSurf window land in the workspace. A vendor photon file picked here is offered for packing into a new container first.</source>
-            <translation type="unfinished" />
+            <translation>Choisissez un flux de photons ou une série de bursts dans la section &lt;b&gt;Entrée&lt;/b&gt; : s’il appartient à un .pto, ce conteneur s’ouvre. Les fichiers déposés sur la fenêtre de ChiSurf arrivent dans l’espace de travail. Pour un fichier de photons d’un fabricant, il est d’abord proposé de l’emballer dans un nouveau conteneur.</translation>
         </message>
         <message>
             <source>Pick photon streams in the &lt;b&gt;Input&lt;/b&gt; table -- the workspace's TTTR files; files dropped on the ChiSurf window land there -- and press &lt;b&gt;Use selected&lt;/b&gt;. They are listed in the table (from their folder, which keeps ratings and notes) and the first one is plotted.</source>
@@ -73563,7 +73563,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Pick the bursts</source>
-            <translation type="unfinished" />
+            <translation>Choisir les bursts</translation>
         </message>
         <message>
             <source>Pick the decay and its IRF</source>
@@ -73579,15 +73579,15 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Pick the measurement type</source>
-            <translation type="unfinished" />
+            <translation>Choisir le type de mesure</translation>
         </message>
         <message>
             <source>Pick the photon stream to split in the &lt;b&gt;Input&lt;/b&gt; table -- the workspace's TTTR files and the streams of .pto containers; files dropped on the ChiSurf window land there. &lt;b&gt;Load example&lt;/b&gt; already added a deterministic demonstration measurement.</source>
-            <translation type="unfinished" />
+            <translation>Choisissez le flux de photons à diviser dans le tableau &lt;b&gt;Entrée&lt;/b&gt; -- les fichiers TTTR de l’espace de travail et les flux des conteneurs .pto ; les fichiers déposés sur la fenêtre de ChiSurf y arrivent. &lt;b&gt;Charger l’exemple&lt;/b&gt; a déjà ajouté une mesure de démonstration.</translation>
         </message>
         <message>
             <source>Pick your burst runs in the &lt;b&gt;Input&lt;/b&gt; section and press &lt;b&gt;Use selected&lt;/b&gt;: it lists the runs of the measurement containers in the workspace, each under its photon stream in the Datasets view (&lt;i&gt;Open in…&lt;/i&gt; or dragging rows onto this tool does the same). On the &lt;b&gt;Detector setup&lt;/b&gt; tab the shared detector editor defines the channels; &lt;b&gt;Use setup for pairs&lt;/b&gt; turns a setup into channel pairs. &lt;b&gt;Export curves...&lt;/b&gt; saves the curves and fits as JSON.</source>
-            <translation type="unfinished" />
+            <translation>Choisissez vos séries de bursts dans la section &lt;b&gt;Entrée&lt;/b&gt; et appuyez sur &lt;b&gt;Utiliser la sélection&lt;/b&gt; : elle énumère les séries des conteneurs de mesure de l’espace de travail, chacune sous son flux de photons dans les jeux de données (&lt;i&gt;Ouvrir dans…&lt;/i&gt; ou glisser des lignes sur cet outil revient au même). Dans l’onglet &lt;b&gt;Montage de détecteur&lt;/b&gt;, l’éditeur commun définit les voies ; &lt;b&gt;Utiliser la configuration pour les paires&lt;/b&gt; en fait des paires de voies. &lt;b&gt;Exporter les courbes...&lt;/b&gt; enregistre courbes et ajustements en JSON.</translation>
         </message>
         <message>
             <source>Pick your measurements in the &lt;b&gt;Input&lt;/b&gt; section: the photon streams of the Datasets workspace (data enters ChiSurf by dropping it on the ChiSurf window). &lt;b&gt;&lt;code&gt;.sm&lt;/code&gt; files work directly&lt;/b&gt;, no conversion, no cache files beside them.&lt;br/&gt;&lt;br/&gt;No measurement at hand: &lt;b&gt;Load example&lt;/b&gt; writes a simulated µs-ALEX stream (100 µs alternation, donor on channel 0, acceptor on channel 1; low-FRET, high-FRET, donor-only and acceptor-only molecules) into a plugin’s generated-data folder and adds it.</source>
@@ -73675,7 +73675,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Press &lt;b&gt;Load example&lt;/b&gt; to generate a deterministic demonstration measurement (two detectors with distinct micro-time decays) in the settings cache and read it — no file of your own needed. Your own flat-light measurement is picked in the &lt;b&gt;Input&lt;/b&gt; table below -- the workspace's photon streams, where files dropped on the ChiSurf window land. The raw TAC histogram appears in the upper plot.</source>
-            <translation type="unfinished" />
+            <translation>Appuyez sur &lt;b&gt;Charger l’exemple&lt;/b&gt; pour générer et lire une mesure de démonstration toujours identique (deux détecteurs aux déclins en micro-temps différents) — sans fichier à vous. Votre propre mesure en lumière uniforme se choisit dans le tableau &lt;b&gt;Entrée&lt;/b&gt; ci-dessous -- les flux de photons de l’espace de travail ; les fichiers déposés sur la fenêtre de ChiSurf y arrivent. L’histogramme TAC brut apparaît dans le graphique du haut.</translation>
         </message>
         <message>
             <source>Press &lt;b&gt;Load example&lt;/b&gt; to generate a deterministic demonstration stream — two detectors whose decays begin 500 micro-time bins apart — in the settings cache and read it, then let the tool align them. Real data is picked in the &lt;b&gt;Input&lt;/b&gt; table: the workspace's TTTR files, where files dropped on the ChiSurf window land. All files must have the same number of micro-time bins; the preview sums them by routing channel.</source>
@@ -73683,15 +73683,15 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Press &lt;b&gt;Run&lt;/b&gt;. The bar fills while it works.</source>
-            <translation type="unfinished" />
+            <translation>Appuyez sur &lt;b&gt;Exécuter&lt;/b&gt;. La barre se remplit pendant le calcul.</translation>
         </message>
         <message>
             <source>Press &lt;b&gt;Start&lt;/b&gt;.</source>
-            <translation type="unfinished" />
+            <translation>Appuyez sur &lt;b&gt;Début&lt;/b&gt;.</translation>
         </message>
         <message>
             <source>Press &lt;b&gt;Stop&lt;/b&gt; (or wait for the duration to pass).</source>
-            <translation type="unfinished" />
+            <translation>Appuyez sur &lt;b&gt;Arrêter&lt;/b&gt; (ou attendez la fin de la durée).</translation>
         </message>
         <message>
             <source>Press &lt;b&gt;🚀 Run (Fuse)&lt;/b&gt; (the green button) — on this step, running &lt;i&gt;is&lt;/i&gt; fusing.&lt;br/&gt;&lt;br/&gt;This is the slow half: the photon streams are reopened and every column is re-derived over the real span, so the result is an ordinary burst run, written beside its source in the same container — BVA, 2CDE, the MLE, H2MM and the browser read it with no idea that fusion happened.&lt;br/&gt;&lt;br/&gt;The plots then switch from the preview to &lt;b&gt;what was actually written&lt;/b&gt; (the legend says which). The two differ by the photons the bridged gaps brought in, and the run's &lt;b&gt;assembly&lt;/b&gt; table records that number for every burst — worth a look before you build on the run. In the Datasets workspace the fused run appears under the same photon stream.</source>
@@ -73699,15 +73699,15 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Press &lt;b&gt;🧪 Load example&lt;/b&gt; to generate the demo stream.</source>
-            <translation type="unfinished" />
+            <translation>Appuyez sur &lt;b&gt;🧪 Charger l’exemple&lt;/b&gt; pour générer le flux de démonstration.</translation>
         </message>
         <message>
             <source>Press &lt;b&gt;🧪 Load example&lt;/b&gt;.</source>
-            <translation type="unfinished" />
+            <translation>Appuyez sur &lt;b&gt;🧪 Charger l’exemple&lt;/b&gt;.</translation>
         </message>
         <message>
             <source>Press Load example to add the simulated burst files.</source>
-            <translation type="unfinished" />
+            <translation>Appuyez sur « Charger l’exemple » pour ajouter les fichiers de bursts simulés.</translation>
         </message>
         <message>
             <source>Press Load example, or pick a data folder.</source>
@@ -73715,11 +73715,11 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Press Load example. It writes a simulated photon stream with six known bursts and its BID selection, adds the stream to the Datasets workspace and queues it. Your own measurements come from the workspace: pick their photon streams in the Input section -- the BID selection with the same stem beside each one is queued with it.</source>
-            <translation type="unfinished" />
+            <translation>Appuyez sur « Charger l’exemple ». Il écrit un flux de photons simulé avec six bursts connus et sa sélection BID, ajoute le flux aux jeux de données et le met dans la liste. Vos propres mesures viennent de l’espace de travail : choisissez leurs flux de photons dans la section Entrée -- la sélection BID de même nom placée à côté est ajoutée avec chacun.</translation>
         </message>
         <message>
             <source>Press the &lt;b&gt;Estimate Background&lt;/b&gt; button.</source>
-            <translation type="unfinished" />
+            <translation>Appuyez sur &lt;b&gt;Estimer le fond&lt;/b&gt;.</translation>
         </message>
         <message>
             <source>Press 🧪 Load example (or Add files... for your own traces).</source>
@@ -73731,7 +73731,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Process imports every selection into its measurement's container in the project: the original BID file and the burst table derived from it, with provenance. The detector setup on the left decides the per-detector columns.</source>
-            <translation type="unfinished" />
+            <translation>Traiter importe chaque sélection dans le conteneur de sa mesure dans le projet : le fichier BID d’origine et le tableau de bursts qui en est tiré, avec la provenance. Le montage de détecteur à gauche décide des colonnes par détecteur.</translation>
         </message>
         <message>
             <source>Profile likelihood</source>
@@ -73795,7 +73795,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Queue photon streams</source>
-            <translation type="unfinished" />
+            <translation>Mettre des flux de photons en file</translation>
         </message>
         <message>
             <source>Queue photon streams (TTTR files or a container's streams) and, chosen with them, a detector setup row.</source>
@@ -73823,7 +73823,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Read and edit a TTTR header</source>
-            <translation type="unfinished" />
+            <translation>Lire et modifier un en-tête TTTR</translation>
         </message>
         <message>
             <source>Read and edit the header of a photon stream (a TTTR file or a container stream).</source>
@@ -73835,11 +73835,11 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Read the QC verdict, then press &lt;b&gt;Report&lt;/b&gt; for the PDF.</source>
-            <translation type="unfinished" />
+            <translation>Lisez le verdict, puis appuyez sur &lt;b&gt;Rapport&lt;/b&gt; pour le PDF.</translation>
         </message>
         <message>
             <source>Read the traffic lights</source>
-            <translation type="unfinished" />
+            <translation>Lire les feux</translation>
         </message>
         <message>
             <source>Reading the measured files ...</source>
@@ -73959,7 +73959,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Save into the container</source>
-            <translation type="unfinished" />
+            <translation>Enregistrer dans le conteneur</translation>
         </message>
         <message>
             <source>Save metadata as</source>
@@ -74083,11 +74083,11 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Start from an example</source>
-            <translation type="unfinished" />
+            <translation>Commencer par un exemple</translation>
         </message>
         <message>
             <source>Start from the shipped inputs</source>
-            <translation type="unfinished" />
+            <translation>Commencer avec les valeurs fournies</translation>
         </message>
         <message>
             <source>Start measuring: photons are analysed live and written to the recording as they arrive.</source>
@@ -74103,23 +74103,23 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Start with a decay whose IRF is known</source>
-            <translation type="unfinished" />
+            <translation>Commencer par un déclin dont l’IRF est connue</translation>
         </message>
         <message>
             <source>Start with a decay whose answer you know</source>
-            <translation type="unfinished" />
+            <translation>Commencer par un déclin dont vous connaissez la réponse</translation>
         </message>
         <message>
             <source>Start with a demonstration file</source>
-            <translation type="unfinished" />
+            <translation>Commencer par un fichier de démonstration</translation>
         </message>
         <message>
             <source>Start with a demonstration stream</source>
-            <translation type="unfinished" />
+            <translation>Commencer par un flux de démonstration</translation>
         </message>
         <message>
             <source>Start with a stack whose answer you know</source>
-            <translation type="unfinished" />
+            <translation>Commencer par une pile dont vous connaissez la réponse</translation>
         </message>
         <message>
             <source>Start with a stream whose shape you know</source>
@@ -74127,27 +74127,27 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Start with an example session</source>
-            <translation type="unfinished" />
+            <translation>Commencer par une session d’exemple</translation>
         </message>
         <message>
             <source>Start with an example whose answer you know</source>
-            <translation type="unfinished" />
+            <translation>Commencer par un exemple dont vous connaissez la réponse</translation>
         </message>
         <message>
             <source>Start with reference decays whose r(t) is known: &lt;b&gt;Load example&lt;/b&gt; generates them in the settings cache, loads the slow protein's and queues all four for the batch.</source>
-            <translation type="unfinished" />
+            <translation>Commencez par des déclins de référence dont r(t) est connu : &lt;b&gt;Charger l’exemple&lt;/b&gt; les génère dans le cache des réglages, charge celui de la protéine lente et met les quatre en file pour le lot.</translation>
         </message>
         <message>
             <source>Start with the example</source>
-            <translation type="unfinished" />
+            <translation>Commencer par l’exemple</translation>
         </message>
         <message>
             <source>Start with the example: the demonstration stream is generated and queued, so every step below has data to act on.</source>
-            <translation type="unfinished" />
+            <translation>Commencez par l’exemple : le flux de démonstration est généré et mis en file, si bien que chaque étape suivante a des données.</translation>
         </message>
         <message>
             <source>Start with the sample folder</source>
-            <translation type="unfinished" />
+            <translation>Commencer par le dossier d’exemple</translation>
         </message>
         <message>
             <source>Stern-Volmer plot: tau0/tau - 1 of the free dye against the amino-acid concentration, every titration point, with the posterior slope K_SV of each amino acid as a line.</source>
@@ -74195,7 +74195,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Stopping closes the open burst and the recording. The recording enters the Datasets workspace as a photons dataset, its bursts as a run below it — ready for Burst Selection, ndXplorer and the other burst tools, with exactly the bursts you saw.</source>
-            <translation type="unfinished" />
+            <translation>L’arrêt clôt le burst en cours et l’enregistrement. Celui-ci entre dans les jeux de données comme flux de photons, ses bursts comme série en dessous — prêts pour Burst Selection, ndXplorer et les autres outils de bursts, avec exactement les bursts que vous avez vus.</translation>
         </message>
         <message>
             <source>Store a canonical node-graph session payload in MMFDB.</source>
@@ -74239,7 +74239,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Switch &lt;b&gt;Mode&lt;/b&gt; to &lt;b&gt;Advanced&lt;/b&gt; to check and edit the channels, the burst search and the corrections.</source>
-            <translation type="unfinished" />
+            <translation>Passez &lt;b&gt;Mode&lt;/b&gt; à &lt;b&gt;Avancé&lt;/b&gt; pour vérifier et modifier les voies, la recherche de bursts et les corrections.</translation>
         </message>
         <message>
             <source>Sync divider</source>
@@ -74275,7 +74275,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Take it with you</source>
-            <translation type="unfinished" />
+            <translation>Emporter le résultat</translation>
         </message>
         <message>
             <source>Take the FCS channel pairs from a detector setup or channel-pairs file.</source>
@@ -74291,23 +74291,23 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>The &lt;b&gt;Input&lt;/b&gt; section lists the burst runs in the workspace — every burst search of your photon data, under its photon stream. Clicking one picks it; the demo's run is already picked.&lt;br/&gt;&lt;br/&gt;Nothing here opens a file: data enters ChiSurf once, by dropping it on the window, and every tool takes it from the workspace.</source>
-            <translation type="unfinished" />
+            <translation>La section &lt;b&gt;Entrée&lt;/b&gt; énumère les séries de bursts de l’espace de travail — chaque recherche de bursts de vos photons, sous son flux de photons. Un clic en choisit une ; celle de l’exemple est déjà choisie.&lt;br/&gt;&lt;br/&gt;Rien ici n’ouvre de fichier : les données entrent une fois dans ChiSurf, déposées sur la fenêtre, et chaque outil les prend dans l’espace de travail.</translation>
         </message>
         <message>
             <source>The &lt;b&gt;Input&lt;/b&gt; section lists the burst runs in the workspace: a run of a measurement container shows under its photon stream in the Datasets view, with the per-burst results written beside it. Files dropped on the ChiSurf window are added there; &lt;i&gt;Open in…&lt;/i&gt; on a Datasets row, or dragging the row onto this tool, does the same as picking it here.</source>
-            <translation type="unfinished" />
+            <translation>La section &lt;b&gt;Entrée&lt;/b&gt; énumère les séries de bursts de l’espace de travail : la série d’un conteneur de mesure figure sous son flux de photons dans les jeux de données, avec les résultats par burst à côté. Les fichiers déposés sur la fenêtre de ChiSurf y sont ajoutés ; &lt;i&gt;Ouvrir dans…&lt;/i&gt; sur une ligne des jeux de données, ou glisser la ligne sur cet outil, revient à la choisir ici.</translation>
         </message>
         <message>
             <source>The &lt;b&gt;Input&lt;/b&gt; section lists the burst runs in the workspace: the runs of the measurement containers, each under its photon stream in the Datasets view. Select one or more and press &lt;b&gt;Use selected&lt;/b&gt;; &lt;i&gt;Open in…&lt;/i&gt; on a Datasets row, or dragging rows onto this tool, does the same. Files dropped on the ChiSurf window are added to the workspace.</source>
-            <translation type="unfinished" />
+            <translation>La section &lt;b&gt;Entrée&lt;/b&gt; énumère les séries de bursts de l’espace de travail : celles des conteneurs de mesure, chacune sous son flux de photons dans les jeux de données. Choisissez-en une ou plusieurs et appuyez sur &lt;b&gt;Utiliser la sélection&lt;/b&gt; ; &lt;i&gt;Ouvrir dans…&lt;/i&gt; sur une ligne des jeux de données, ou glisser des lignes sur cet outil, revient au même. Les fichiers déposés sur la fenêtre de ChiSurf sont ajoutés à l’espace de travail.</translation>
         </message>
         <message>
             <source>The &lt;b&gt;Input&lt;/b&gt; table lists the photon streams of the workspace (files dropped on the ChiSurf window land there); pick one to show its records. Under it, the summary gives the file name, the number of photons (and of marker records besides them), the measurement time and the number of micro-time channels the header declares, then the records of each kind and the routing channels that occur in the data.</source>
-            <translation type="unfinished" />
+            <translation>Le tableau &lt;b&gt;Entrée&lt;/b&gt; énumère les flux de photons de l’espace de travail (les fichiers déposés sur la fenêtre de ChiSurf y arrivent) ; choisissez-en un pour voir ses enregistrements. En dessous figurent le nom du fichier, le nombre de photons (et de marques), le temps de mesure et le nombre de canaux de micro-temps selon l’en-tête, puis les enregistrements de chaque sorte et les voies de routage présentes dans les données.</translation>
         </message>
         <message>
             <source>The &lt;b&gt;Measurement type&lt;/b&gt; decides what is computed and shown: PIE and ALEX give proximity ratio and stoichiometry (the E–S histogram), two colour the proximity ratio, MFD anisotropy, single colour burst size and duration. 'From the setup' takes the type the Instrument setup describes.</source>
-            <translation type="unfinished" />
+            <translation>Le &lt;b&gt;type de mesure&lt;/b&gt; décide de ce qui est calculé et affiché : PIE et ALEX donnent le rapport de proximité et la stœchiométrie (l’histogramme E–S), deux couleurs le rapport de proximité, MFD l’anisotropie, une couleur la taille et la durée des bursts. « D’après le montage » prend le type que décrit le montage de l’instrument.</translation>
         </message>
         <message>
             <source>The ALEX Creator (Tools → Photon data) is the converter; this step runs it on arrival and publishes the detector setup.</source>
@@ -74315,7 +74315,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>The ALEX Creator folds a µs-ALEX measurement — its excitation alternation still in the macro time — into the micro time, so the PIE tools can read it like any other measurement. Start with a stream whose answer is known, then your own.</source>
-            <translation type="unfinished" />
+            <translation>L’ALEX Creator replie l’alternance d’excitation d’une mesure µs-ALEX, contenue dans le macro-temps, dans le micro-temps ; les outils PIE la lisent alors comme toute autre mesure. Commencez par un flux dont la réponse est connue, puis prenez le vôtre.</translation>
         </message>
         <message>
             <source>The ALEX measurements: photon streams of the Datasets workspace (the Files step); the burst runs found become their children.</source>
@@ -74327,7 +74327,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>The FRET quality checker judges the bursts so far, every two seconds: the overall light is the worst check. &lt;b&gt;Green&lt;/b&gt;: continue. &lt;b&gt;Amber&lt;/b&gt;: usable, read the note. &lt;b&gt;Red&lt;/b&gt;: act now — the note says what to do (dilute when the occupancy is too high, check background, focus or laser power). The lights stay grey until there are enough bursts for a verdict. The verdict at stop is stored with the run.</source>
-            <translation type="unfinished" />
+            <translation>Le contrôle de qualité FRET juge toutes les deux secondes les bursts obtenus : le feu global est la plus mauvaise vérification. &lt;b&gt;Vert&lt;/b&gt; : continuez. &lt;b&gt;Orange&lt;/b&gt; : utilisable, lisez la note. &lt;b&gt;Rouge&lt;/b&gt; : agissez — la note dit quoi faire (diluer si l’occupation est trop élevée ; vérifier le fond, le foyer ou la puissance du laser). Les feux restent gris tant qu’il n’y a pas assez de bursts. Le verdict à l’arrêt est enregistré avec la série.</translation>
         </message>
         <message>
             <source>The K_SV posterior of every titration and the bimolecular quenching constant kq = K_SV / tau0.</source>
@@ -74359,7 +74359,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>The burst run</source>
-            <translation type="unfinished" />
+            <translation>La série de bursts</translation>
         </message>
         <message>
             <source>The burst run being fused, as picked in the Input section above (a run of the photon dataset's analysis container). Nothing in it is modified; the fused bursts are written as a new run of the same container, named after the source run and the threshold.</source>
@@ -74387,7 +74387,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>The checks table flags occupancy, stoichiometry, background and burst density; &lt;b&gt;Issues&lt;/b&gt; names the cause and the fix for every red. &lt;b&gt;Report&lt;/b&gt; writes the A4 PDF.</source>
-            <translation type="unfinished" />
+            <translation>Le tableau des vérifications signale l’occupation, la stœchiométrie, le bruit de fond et la densité des bursts ; &lt;b&gt;Problèmes&lt;/b&gt; nomme pour chaque rouge la cause et le remède. &lt;b&gt;Rapport&lt;/b&gt; écrit le PDF au format A4.</translation>
         </message>
         <message>
             <source>The classic ALEX-Suite workflow, as a linear ChiSurf pipeline: files, µs-ALEX alternation, burst search, background, accurate FRET, E-S. Plus the titration/stack-plot analysis; the old ALEX-Suite CSV export is the converter command (csc alex-suite export-legacy), not a pipeline step. Writes the same .pto container and burst companions as the PIE burst workflow.</source>
@@ -74403,7 +74403,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>The demonstration stream is already queued, with its detector setup. For your own measurements, pick photon streams in this &lt;b&gt;Input&lt;/b&gt; table -- files dropped on the ChiSurf window land in the workspace -- select a detector setup row with them if you have one, and press &lt;b&gt;Use selected&lt;/b&gt;. Untick a queued stream to leave it out; &lt;b&gt;Burst selections&lt;/b&gt; restrict the photons to the bursts of burst runs.</source>
-            <translation type="unfinished" />
+            <translation>Le flux de démonstration est déjà en file, avec son montage de détecteur. Pour vos mesures, choisissez des flux de photons dans ce tableau &lt;b&gt;Entrée&lt;/b&gt; -- les fichiers déposés sur la fenêtre de ChiSurf y arrivent --, avec une ligne de montage de détecteur si vous en avez une, et appuyez sur &lt;b&gt;Utiliser la sélection&lt;/b&gt;. Décochez un flux pour l’écarter ; &lt;b&gt;Sélections de bursts&lt;/b&gt; limite les photons aux bursts des séries choisies.</translation>
         </message>
         <message>
             <source>The detector assignment the workflow's Setup Selection step hands over.</source>
@@ -74431,7 +74431,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>The example switched &lt;b&gt;Data&lt;/b&gt; to &lt;b&gt;VV/VH&lt;/b&gt;, which fits a parallel (VV) and a perpendicular (VH) decay &lt;i&gt;jointly&lt;/i&gt;: both share the lifetimes of the population decay F(t), and their difference is the anisotropy r(t) = Σ b&lt;sub&gt;j&lt;/sub&gt; exp(−t/ρ&lt;sub&gt;j&lt;/sub&gt;):&lt;br/&gt;&lt;br/&gt;VV = F (1 + (2 − 3 l1) r), VH = F (1 − (1 − 3 l2) r) / G.&lt;br/&gt;&lt;br/&gt;Fitting both channels, not the noisy ratio, keeps the Poisson statistics and resolves ρ shorter than the IRF.</source>
-            <translation type="unfinished" />
+            <translation>L’exemple a mis &lt;b&gt;Données&lt;/b&gt; sur &lt;b&gt;VV/VH&lt;/b&gt; : un déclin parallèle (VV) et un déclin perpendiculaire (VH) sont ajustés &lt;i&gt;ensemble&lt;/i&gt;. Ils partagent les durées de vie du déclin de population F(t), et leur différence est l’anisotropie r(t) = Σ b&lt;sub&gt;j&lt;/sub&gt; exp(−t/ρ&lt;sub&gt;j&lt;/sub&gt;) :&lt;br/&gt;&lt;br/&gt;VV = F (1 + (2 − 3 l1) r), VH = F (1 − (1 − 3 l2) r) / G.&lt;br/&gt;&lt;br/&gt;Ajuster les deux voies, et non leur rapport bruité, conserve la statistique de Poisson et résout des ρ plus courts que l’IRF.</translation>
         </message>
         <message>
             <source>The file of the planned operation: the package zip, one of its sidecar metadata files (README.md and metadata.cif; with the metadata-separate build also origins.json and manifest_sha256.csv), or a remote file.</source>
@@ -74439,15 +74439,15 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>The folder to import. Drop a legacy burstwise folder on the ChiSurf window: the drop hands it to this tool, which scans it.</source>
-            <translation type="unfinished" />
+            <translation>Le dossier à importer. Déposez un ancien dossier de bursts sur la fenêtre de ChiSurf : il est remis à cet outil, qui le parcourt.</translation>
         </message>
         <message>
             <source>The forward model predicts the lifetime of one dye at one site. This page goes the other way. From lifetimes measured on many labelled sites, and from the free dye titrated against amino acids, it fits how strongly each dye is quenched on the protein and near which residues it lingers.&lt;br/&gt;&lt;br/&gt;You press the buttons; the tour only points at them.</source>
-            <translation type="unfinished" />
+            <translation>Le modèle direct prédit la durée de vie d’un fluorophore en un site. Cette page fait l’inverse : à partir des durées de vie mesurées sur de nombreux sites marqués et des titrages du fluorophore libre par des acides aminés, elle ajuste la force d’extinction de chaque fluorophore sur la protéine et les résidus près desquels il s’attarde.&lt;br/&gt;&lt;br/&gt;C’est vous qui appuyez sur les boutons ; la visite les montre seulement.</translation>
         </message>
         <message>
             <source>The gap histogram (right) shows how bursts follow each other. Random arrivals give the orange curve. A big excess of short gaps means fragmented bursts or molecules coming back. If &lt;b&gt;multi-molecule events&lt;/b&gt; is above about 5 %, dilute by the factor under &lt;b&gt;dilution&lt;/b&gt;.</source>
-            <translation type="unfinished" />
+            <translation>L’histogramme des écarts (à droite) montre comment les bursts se suivent. Des arrivées au hasard donnent la courbe orange. Un fort excès d’écarts courts signale des bursts fragmentés ou des molécules qui reviennent. Si les &lt;b&gt;événements à plusieurs molécules&lt;/b&gt; dépassent environ 5 %, diluez du facteur indiqué sous &lt;b&gt;dilution&lt;/b&gt;.</translation>
         </message>
         <message>
             <source>The issue list: what is wrong, in plain words, each with its fix.</source>
@@ -74471,7 +74471,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>The measurements, before any fit</source>
-            <translation type="unfinished" />
+            <translation>Les mesures, avant tout ajustement</translation>
         </message>
         <message>
             <source>The measurements, their statistics and the fit results, one subject per tab.</source>
@@ -74495,7 +74495,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>The page has read the photons: the excitation (cw, PIE or µsALEX), which detectors are donor and acceptor, and polarization. Lines starting with &lt;b&gt;!&lt;/b&gt; are guesses the data could not settle; check them.</source>
-            <translation type="unfinished" />
+            <translation>La page a lu les photons : l’excitation (cw, PIE ou µsALEX), quels détecteurs sont donneur et accepteur, et la polarisation. Les lignes qui commencent par &lt;b&gt;!&lt;/b&gt; sont des suppositions que les données n’ont pas pu trancher ; vérifiez-les.</translation>
         </message>
         <message>
             <source>The per-position features of every labelled site: accessible volume, residue neighbours, quencher contacts and water exposure.</source>
@@ -74535,7 +74535,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>The settings file</source>
-            <translation type="unfinished" />
+            <translation>Le fichier de réglages</translation>
         </message>
         <message>
             <source>The setup cannot be used: {e}</source>
@@ -74559,7 +74559,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>The status line counts converted files and the imported bursts appear under the photon stream in the Datasets workspace. The example gives six bursts, each with last minus first plus one photons from its BID row.</source>
-            <translation type="unfinished" />
+            <translation>La ligne d’état compte les fichiers convertis et les bursts importés apparaissent sous le flux de photons dans les jeux de données. L’exemple donne six bursts, chacun avec dernier moins premier plus un photons d’après sa ligne BID.</translation>
         </message>
         <message>
             <source>The summary appears once the summary stage has run (Stages: all).</source>
@@ -74567,7 +74567,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>The time trace</source>
-            <translation type="unfinished" />
+            <translation>La trace temporelle</translation>
         </message>
         <message>
             <source>The titration slopes the graph reads, measured and after the fit.</source>
@@ -74587,7 +74587,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>The verdict</source>
-            <translation type="unfinished" />
+            <translation>Le verdict</translation>
         </message>
         <message>
             <source>The workflow's measurements: photon streams of the Datasets workspace; the burst runs found become their children.</source>
@@ -74611,23 +74611,23 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>This page checks a confocal smFRET measurement and finds its bursts. All processing happens in your browser: the file is analysed on this computer and no data ends up on any server. The tour takes about two minutes.</source>
-            <translation type="unfinished" />
+            <translation>Cette page vérifie une mesure smFRET confocale et trouve ses bursts. Tout se passe dans votre navigateur : le fichier est analysé sur cet ordinateur et aucune donnée ne part vers un serveur. La visite dure environ deux minutes.</translation>
         </message>
         <message>
             <source>This tool converts a TTTR file to another format, or splits it into parts by time or by photon count. Start with a demonstration stream, then your own.</source>
-            <translation type="unfinished" />
+            <translation>Cet outil convertit un fichier TTTR dans un autre format, ou le divise selon le temps ou le nombre de photons. Commencez par un flux de démonstration, puis prenez le vôtre.</translation>
         </message>
         <message>
             <source>This tool correlates the photons inside each single-molecule burst separately, so the curves are not diluted by the empty time between bursts.&lt;br/&gt;&lt;br/&gt;The tour works on a small data set the tool writes itself: eight bursts on two detectors, drawn from a seeded generator (nothing here is a measurement). Press &lt;b&gt;Load example&lt;/b&gt; to add it.</source>
-            <translation type="unfinished" />
+            <translation>Cet outil corrèle les photons de chaque burst de molécule unique séparément : le temps vide entre les bursts ne dilue pas les courbes.&lt;br/&gt;&lt;br/&gt;La visite utilise un petit jeu de données écrit par l’outil lui-même : huit bursts sur deux détecteurs, tirés d’un générateur à graine fixe (rien n’est mesuré). Appuyez sur &lt;b&gt;Charger l’exemple&lt;/b&gt; pour l’ajouter.</translation>
         </message>
         <message>
             <source>This tool packages legacy burst analysis folders (bi4_bur, bg4, br4, Info, .mti) into the project: each measurement's burst runs become children of its photon stream in the Datasets workspace.</source>
-            <translation type="unfinished" />
+            <translation>Cet outil importe d’anciens dossiers d’analyse de bursts (bi4_bur, bg4, br4, Info, .mti) dans le projet : les séries de bursts de chaque mesure figurent ensuite sous son flux de photons dans les jeux de données.</translation>
         </message>
         <message>
             <source>This tool reads the header of a TTTR file, lets you add or change its tags and saves a copy — the original file is never overwritten. Start with a demonstration file, then your own.</source>
-            <translation type="unfinished" />
+            <translation>Cet outil lit l’en-tête d’un fichier TTTR, permet d’ajouter ou de modifier ses entrées et enregistre une copie — le fichier d’origine n’est jamais écrasé. Commencez par un fichier de démonstration, puis prenez le vôtre.</translation>
         </message>
         <message>
             <source>Tick, untick and remove inputs (they are added from the Datasets workspace above).</source>
@@ -74675,7 +74675,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Turn a µs-ALEX stream into PIE</source>
-            <translation type="unfinished" />
+            <translation>Transformer un flux µs-ALEX en PIE</translation>
         </message>
         <message>
             <source>Two colour (green laser only)</source>
@@ -74715,7 +74715,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>VV and VH in one file</source>
-            <translation type="unfinished" />
+            <translation>VV et VH dans un même fichier</translation>
         </message>
         <message>
             <source>V_eff</source>
@@ -74727,11 +74727,11 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Watch the histogram</source>
-            <translation type="unfinished" />
+            <translation>Observer l’histogramme</translation>
         </message>
         <message>
             <source>Water</source>
-            <translation type="unfinished" />
+            <translation>Eau</translation>
         </message>
         <message>
             <source>Water access per site, model against measured (1 = as exposed as the free dye), with both errors.</source>
@@ -74759,7 +74759,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>What each dye tells</source>
-            <translation type="unfinished" />
+            <translation>Ce que dit chaque fluorophore</translation>
         </message>
         <message>
             <source>What each dye tells, across the stages.</source>
@@ -74767,7 +74767,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>What the analysis fits</source>
-            <translation type="unfinished" />
+            <translation>Ce que l’analyse ajuste</translation>
         </message>
         <message>
             <source>What the tool does: what you pick decides the direction, and nothing is changed or deleted. Files enter ChiSurf by dropping them on the ChiSurf window.</source>
@@ -74775,7 +74775,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>What this checks</source>
-            <translation type="unfinished" />
+            <translation>Ce qui est vérifié</translation>
         </message>
         <message>
             <source>What to analyse: the shipped example, your own file, or a fresh simulation.</source>
@@ -74783,7 +74783,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>What was detected</source>
-            <translation type="unfinished" />
+            <translation>Ce qui a été détecté</translation>
         </message>
         <message>
             <source>What you pick decides the direction</source>
@@ -74831,7 +74831,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Which sites the fit hangs on</source>
-            <translation type="unfinished" />
+            <translation>De quels sites dépend l’ajustement</translation>
         </message>
         <message>
             <source>Which stages to run: all of them in the declared order, or one stage and whatever it needs (stage A solves the joint graph, so C after A costs nothing more).</source>
@@ -74871,7 +74871,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Write results…</source>
-            <translation type="unfinished" />
+            <translation>Écrire les résultats…</translation>
         </message>
         <message>
             <source>Write the declared tables (&lt;stage&gt;.&lt;table&gt;.csv), summary.json, report.md and run.json here. Omitted: the run directory &lt;runs&gt;/&lt;job_id&gt;.</source>
@@ -74903,7 +74903,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Writes the windows into each measurement's own &lt;b&gt;.pto&lt;/b&gt; container as a &lt;b&gt;time_window&lt;/b&gt; run -- the inclusive first and last photon of every window, where every burst reader finds them. The processing log lists the windows per file.</source>
-            <translation type="unfinished" />
+            <translation>Écrit les fenêtres dans le conteneur &lt;b&gt;.pto&lt;/b&gt; de chaque mesure sous forme d’une série &lt;b&gt;time_window&lt;/b&gt; -- le premier et le dernier photon de chaque fenêtre, inclus, là où tout outil de bursts les trouve. Le journal indique les fenêtres par fichier.</translation>
         </message>
         <message>
             <source>Wrote {n} files into {folder}</source>
@@ -74927,7 +74927,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Your own scans are picked in the &lt;b&gt;Input&lt;/b&gt; table: the photon images of the Datasets workspace (PTU, HT3, PT3, SPC ... confocal scans; files dropped on the ChiSurf window land there). Select them and press &lt;b&gt;Use selected&lt;/b&gt;: the browser opens their folder and lists them.</source>
-            <translation type="unfinished" />
+            <translation>Vos propres balayages se choisissent dans le tableau &lt;b&gt;Entrée&lt;/b&gt; : les images de photons de l’espace de travail (balayages confocaux PTU, HT3, PT3, SPC ... ; les fichiers déposés sur la fenêtre de ChiSurf y arrivent). Choisissez-les et appuyez sur &lt;b&gt;Utiliser la sélection&lt;/b&gt; : le navigateur ouvre leur dossier et les énumère.</translation>
         </message>
         <message>
             <source>Zenodo metadata</source>
@@ -75051,7 +75051,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>where the bursts come from</source>
-            <translation type="unfinished" />
+            <translation>d’où viennent les bursts</translation>
         </message>
         <message>
             <source>whole number</source>
@@ -75103,11 +75103,11 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>A PTU or HT3 file with line and frame markers. Your own data: drop it on the ChiSurf window, then pick it in the &lt;b&gt;Input&lt;/b&gt; section (the Datasets workspace).</source>
-            <translation type="unfinished" />
+            <translation>Un fichier PTU ou HT3 avec des marques de ligne et d’image. Vos données : déposez-les sur la fenêtre de ChiSurf, puis choisissez-les dans la section &lt;b&gt;Entrée&lt;/b&gt;.</translation>
         </message>
         <message>
             <source>A PTU or HT3 file with line and frame markers: the scanner geometry is read from its header. Your own data: drop it on the ChiSurf window, then pick it in the &lt;b&gt;Input&lt;/b&gt; section (the Datasets workspace).</source>
-            <translation type="unfinished" />
+            <translation>Un fichier PTU ou HT3 avec des marques de ligne et d’image : la géométrie du balayage est lue dans son en-tête. Vos données : déposez-les sur la fenêtre de ChiSurf, puis choisissez-les dans la section &lt;b&gt;Entrée&lt;/b&gt;.</translation>
         </message>
         <message>
             <source>A photon stream or image for the tool that is open (the Browser, a pixel map, Resolution, Flow, Colocalization, …).</source>
@@ -75123,7 +75123,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Drop correlation files (.cor) on the ChiSurf window, then pick them in the &lt;b&gt;Input&lt;/b&gt; section above. Every curve picked is loaded, plotted and listed; the folder field shows where they are.</source>
-            <translation type="unfinished" />
+            <translation>Déposez des fichiers de corrélation (.cor) sur la fenêtre de ChiSurf, puis choisissez-les dans la section &lt;b&gt;Entrée&lt;/b&gt; ci-dessus. Chaque courbe choisie est chargée, tracée et ajoutée à la liste ; le champ du dossier indique où elles se trouvent.</translation>
         </message>
         <message>
             <source>Example, clear, guided tour and help.</source>
@@ -75227,19 +75227,19 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>With your own data drop a PTU, HT3, T2R, T3R, PTO or SPC file on the ChiSurf window and pick its stream in the &lt;b&gt;Input&lt;/b&gt; section.</source>
-            <translation type="unfinished" />
+            <translation>Pour vos propres données, déposez un fichier PTU, HT3, T2R, T3R, PTO ou SPC sur la fenêtre de ChiSurf et choisissez son flux dans la section &lt;b&gt;Entrée&lt;/b&gt;.</translation>
         </message>
         <message>
             <source>With your own data, drop the confocal TTTR files (PTU/HT3/...) on the ChiSurf window and pick them in the &lt;b&gt;Input&lt;/b&gt; sections above the lists (several at once). The &lt;b&gt;IRF&lt;/b&gt; is the instrument response measurement, the first file is used; without it the decay cannot be deconvolved.</source>
-            <translation type="unfinished" />
+            <translation>Pour vos propres données, déposez les fichiers TTTR confocaux (PTU/HT3/...) sur la fenêtre de ChiSurf et choisissez-les dans les sections &lt;b&gt;Entrée&lt;/b&gt; au-dessus des listes (plusieurs à la fois). La &lt;b&gt;FRI&lt;/b&gt; est la mesure de la réponse instrumentale ; le premier fichier est utilisé. Sans elle, le déclin ne peut pas être déconvolué.</translation>
         </message>
         <message>
             <source>Your own data goes here: a frame stack or a photon stream (drop it on the ChiSurf window, then pick it in the &lt;b&gt;Input&lt;/b&gt; section (the Datasets workspace)). It needs enough structure to correlate: a nearly empty field of view has no peak to find. Picking a file measures it at once.</source>
-            <translation type="unfinished" />
+            <translation>Vos données vont ici : une pile d’images ou un flux de photons (à déposer sur la fenêtre de ChiSurf, puis à choisir dans la section &lt;b&gt;Entrée&lt;/b&gt;). Il faut assez de structure à corréler : un champ presque vide n’a pas de pic. Choisir un fichier le mesure aussitôt.</translation>
         </message>
         <message>
             <source>Your own data goes here: a frame stack, or a photon stream that will be binned into one (drop it on the ChiSurf window, then pick it in the &lt;b&gt;Input&lt;/b&gt; section (the Datasets workspace)). FRC needs many frames: the split must leave enough photons in each half to form an image. Picking a file reads its channels; it does not measure.</source>
-            <translation type="unfinished" />
+            <translation>Vos données vont ici : une pile d’images, ou un flux de photons qui en deviendra une (à déposer sur la fenêtre de ChiSurf, puis à choisir dans la section &lt;b&gt;Entrée&lt;/b&gt;). La FRC demande beaucoup d’images : chaque moitié doit garder assez de photons pour former une image. Choisir un fichier lit ses voies ; il ne mesure pas.</translation>
         </message>
         <message>
             <source>A settings file (⚙) or a measurement (⏱) of the workspace. Settings files enter ChiSurf through the drop, like every input.</source>
@@ -75463,7 +75463,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Laser off</source>
-            <translation type="unfinished" />
+            <translation>Laser éteint</translation>
         </message>
         <message>
             <source>Molecule-to-molecule brightness spread (coefficient of variation): broadens burst sizes and the clusters.</source>
@@ -77672,7 +77672,7 @@ Background (kHz): {bg}</source>
         </message>
         <message>
             <source>Where the IRF comes from</source>
-            <translation>D'où vient l'IRF</translation>
+            <translation>D’où vient l’IRF</translation>
         </message>
         <message>
             <source>The &lt;b&gt;IRF&lt;/b&gt; tab has one choice, &lt;b&gt;IRF from&lt;/b&gt;. Leave it on &lt;b&gt;Auto&lt;/b&gt;: it takes the reference dye of Data Selection, else the IRF measurement, else the photons outside the bursts, else an estimate from the data. A source that was not measured is greyed.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;IRF tool&lt;/b&gt; opens the IRF in the IRF Estimation tool; what you estimate there comes back here and is fitted.</source>
@@ -78528,7 +78528,7 @@ Durée de vie τ : ajustement log-linéaire de Poisson de la queue ({detail})</t
         </message>
         <message>
             <source>Treat the species as conformational states that interconvert during the burst, rather than a static mixture. With no rates entered, the first two species exchange at K_ex = (k12 + k21)·T, the observation window in units of the relaxation time: zero is the static limit, so the dynamic model nests the static one, and species three onward stay static. The states are the species you entered, not the mirror populations the swapped-label correction adds — a molecule keeps its labels, so the mirrors interconvert among themselves and the two labellings are mixed by F(labeling). Entering rates switches to the full scheme below, where any number of states is handled by sampling the occupation times — exact in distribution for any rate matrix. Fitted rates carry a systematic offset of some tens of percent that more sampling does not remove; read them as an exchange timescale rather than a rate measurement, and see the concept page.</source>
-            <translation>Traiter les espèces comme des états conformationnels qui s'interconvertissent pendant la salve, plutôt que comme un mélange statique. Sans taux saisis, les deux premières espèces s'échangent à K_ex = (k12 + k21)·T, la fenêtre d'observation en unités du temps de relaxation : zéro est la limite statique, si bien que le modèle dynamique contient le modèle statique, et les espèces trois et suivantes restent statiques. Les états sont les espèces que vous avez saisies, pas les populations miroir qu'ajoute la correction des marquages permutés — une molécule garde ses marquages, les miroirs s'interconvertissent donc entre eux et les deux marquages sont mélangés par F(labeling). Saisir des taux bascule vers le schéma complet ci-dessous, où un nombre quelconque d'états est traité en échantillonnant les temps d'occupation — exact en distribution pour n'importe quelle matrice de taux. Les taux ajustés portent un décalage systématique de quelques dizaines de pour cent qu'un échantillonnage accru ne supprime pas ; lisez-les comme une échelle de temps d'échange plutôt que comme une mesure de taux, et voyez la page de concept.</translation>
+            <translation>Traiter les espèces comme des états conformationnels qui s'interconvertissent pendant le burst, plutôt que comme un mélange statique. Sans taux saisis, les deux premières espèces s'échangent à K_ex = (k12 + k21)·T, la fenêtre d'observation en unités du temps de relaxation : zéro est la limite statique, si bien que le modèle dynamique contient le modèle statique, et les espèces trois et suivantes restent statiques. Les états sont les espèces que vous avez saisies, pas les populations miroir qu'ajoute la correction des marquages permutés — une molécule garde ses marquages, les miroirs s'interconvertissent donc entre eux et les deux marquages sont mélangés par F(labeling). Saisir des taux bascule vers le schéma complet ci-dessous, où un nombre quelconque d'états est traité en échantillonnant les temps d'occupation — exact en distribution pour n'importe quelle matrice de taux. Les taux ajustés portent un décalage systématique de quelques dizaines de pour cent qu'un échantillonnage accru ne supprime pas ; lisez-les comme une échelle de temps d'échange plutôt que comme une mesure de taux, et voyez la page de concept.</translation>
         </message>
         <message>
             <source>Förster radius of the dye pair. It converts the efficiency into a distance and shapes the FRET lines. It enters the efficiency only when gamma is taken from the lifetime, through the static line.</source>
@@ -78540,7 +78540,7 @@ Durée de vie τ : ajustement log-linéaire de Poisson de la queue ({detail})</t
         </message>
         <message>
             <source>Measured IRF files replace the estimate from the non-burst photons for the detectors they are set for. Buffer files correct a scatter IRF and give the background of the fit; without them it comes from the photons outside the bursts.</source>
-            <translation>Les fichiers IRF mesurés remplacent, pour les détecteurs auxquels ils sont attribués, l'estimation à partir des photons hors des salves. Les fichiers de tampon corrigent une IRF de diffusion et donnent le bruit de fond de l'ajustement ; sans eux, il provient des photons hors des salves.</translation>
+            <translation>Les fichiers IRF mesurés remplacent, pour les détecteurs auxquels ils sont attribués, l'estimation à partir des photons hors des bursts. Les fichiers de tampon corrigent une IRF de diffusion et donnent le bruit de fond de l'ajustement ; sans eux, il provient des photons hors des bursts.</translation>
         </message>
         <message>
             <source>Full width of the macro-time lag window (ddT): pairs from lag - win/2 to lag + win/2 count. Wider = more photon pairs but coarser lag resolution.</source>
@@ -78584,11 +78584,11 @@ Durée de vie τ : ajustement log-linéaire de Poisson de la queue ({detail})</t
         </message>
         <message>
             <source>&lt;b&gt;Model selection&lt;/b&gt; first — if the criterion has not turned, the state count is not settled and nothing else on the dashboard is worth reading.&lt;br/&gt;&lt;b&gt;Dwell FRET&lt;/b&gt; / &lt;b&gt;Transition density&lt;/b&gt;: where the states are and which ones exchange.&lt;br/&gt;&lt;b&gt;Dwell times&lt;/b&gt;: only the dwells that begin and end inside a burst. They are &lt;b&gt;shorter than the true dwell times&lt;/b&gt;, because a long dwell does not fit into a burst: check the shape, but do not read rates off this plot.&lt;br/&gt;&lt;b&gt;Transition rates&lt;/b&gt;: the kinetic scheme itself, and the number to quote.&lt;br/&gt;&lt;br/&gt;Then bootstrap and the likelihood scan put confidence intervals on each state. A &lt;i&gt;flat&lt;/i&gt; profile or a window-wide interval means the data do not determine that state — no amount of refitting will fix it.&lt;br/&gt;&lt;br/&gt;One last thing: the per-state E is an &lt;b&gt;apparent&lt;/b&gt; proximity ratio. No leakage, no direct excitation, no γ. Correct it before comparing with anything.&lt;br/&gt;&lt;br/&gt;The &lt;b&gt;?&lt;/b&gt; button has the rest.</source>
-            <translation>&lt;b&gt;Sélection du modèle&lt;/b&gt; d'abord — si le critère n'a pas tourné, le nombre d'états n'est pas réglé et rien d'autre du tableau de bord ne mérite d'être lu.&lt;br/&gt;&lt;b&gt;FRET par séjour&lt;/b&gt; / &lt;b&gt;Densité de transition&lt;/b&gt; : où sont les états et lesquels échangent.&lt;br/&gt;&lt;b&gt;Temps de séjour&lt;/b&gt; : seulement les séjours qui commencent et finissent à l'intérieur d'une salve. Ils sont &lt;b&gt;plus courts que les vrais temps de séjour&lt;/b&gt;, car un long séjour ne tient pas dans une salve : vérifiez la forme, mais ne lisez pas de taux sur ce tracé.&lt;br/&gt;&lt;b&gt;Taux de transition&lt;/b&gt; : le schéma cinétique lui-même, et le nombre à citer.&lt;br/&gt;&lt;br/&gt;Ensuite, le bootstrap et le balayage de vraisemblance donnent des intervalles de confiance pour chaque état. Un profil &lt;i&gt;plat&lt;/i&gt; ou un intervalle de toute la fenêtre signifie que les données ne déterminent pas cet état — aucun ajustement supplémentaire ne le corrigera.&lt;br/&gt;&lt;br/&gt;Une dernière chose : le E par état est un rapport de proximité &lt;b&gt;apparent&lt;/b&gt;. Ni fuite, ni excitation directe, ni γ. Corrigez-le avant de le comparer à quoi que ce soit.&lt;br/&gt;&lt;br/&gt;Le bouton &lt;b&gt;?&lt;/b&gt; donne le reste.</translation>
+            <translation>&lt;b&gt;Sélection du modèle&lt;/b&gt; d'abord — si le critère n'a pas tourné, le nombre d'états n'est pas réglé et rien d'autre du tableau de bord ne mérite d'être lu.&lt;br/&gt;&lt;b&gt;FRET par séjour&lt;/b&gt; / &lt;b&gt;Densité de transition&lt;/b&gt; : où sont les états et lesquels échangent.&lt;br/&gt;&lt;b&gt;Temps de séjour&lt;/b&gt; : seulement les séjours qui commencent et finissent à l'intérieur d'un burst. Ils sont &lt;b&gt;plus courts que les vrais temps de séjour&lt;/b&gt;, car un long séjour ne tient pas dans un burst : vérifiez la forme, mais ne lisez pas de taux sur ce tracé.&lt;br/&gt;&lt;b&gt;Taux de transition&lt;/b&gt; : le schéma cinétique lui-même, et le nombre à citer.&lt;br/&gt;&lt;br/&gt;Ensuite, le bootstrap et le balayage de vraisemblance donnent des intervalles de confiance pour chaque état. Un profil &lt;i&gt;plat&lt;/i&gt; ou un intervalle de toute la fenêtre signifie que les données ne déterminent pas cet état — aucun ajustement supplémentaire ne le corrigera.&lt;br/&gt;&lt;br/&gt;Une dernière chose : le E par état est un rapport de proximité &lt;b&gt;apparent&lt;/b&gt;. Ni fuite, ni excitation directe, ni γ. Corrigez-le avant de le comparer à quoi que ce soit.&lt;br/&gt;&lt;br/&gt;Le bouton &lt;b&gt;?&lt;/b&gt; donne le reste.</translation>
         </message>
         <message>
             <source>&lt;b&gt;Photons per slice&lt;/b&gt; is the trade. Small values give many slices per burst and sensitivity to fast exchange — at the price of a noisier per-burst σ and a &lt;i&gt;taller&lt;/i&gt; static line. Large values smooth σ and lower the line, but go blind to the fastest dynamics. 5–10 is the usual range.&lt;br/&gt;&lt;br/&gt;The static line must be drawn for the &lt;b&gt;same&lt;/b&gt; slice size as the data, or the comparison means nothing; it is drawn for the current value, so run again after changing it when &lt;i&gt;Auto update&lt;/i&gt; is off.&lt;br/&gt;&lt;br/&gt;To slice by a fixed time instead (better when the count rate varies strongly across a burst) use the &lt;b&gt;Burst Variance&lt;/b&gt; tool with &lt;i&gt;Slice by photons&lt;/i&gt; off.</source>
-            <translation>&lt;b&gt;Photons par tranche&lt;/b&gt; est le compromis. Des valeurs faibles donnent de nombreuses tranches par salve et de la sensibilité aux échanges rapides — au prix d'un σ par salve plus bruité et d'une ligne statique plus &lt;i&gt;haute&lt;/i&gt;. Des valeurs grandes lissent σ et abaissent la ligne, mais deviennent aveugles à la dynamique la plus rapide. 5–10 est la plage habituelle.&lt;br/&gt;&lt;br/&gt;La ligne statique doit être tracée pour la &lt;b&gt;même&lt;/b&gt; taille de tranche que les données, sinon la comparaison n'a pas de sens ; elle est tracée pour la valeur actuelle : relancez donc après l'avoir changée quand &lt;i&gt;Mise à jour automatique&lt;/i&gt; est désactivée.&lt;br/&gt;&lt;br/&gt;Pour découper plutôt par temps fixe (préférable lorsque le taux de comptage varie fortement au cours d'une salve), utilisez l'outil &lt;b&gt;Burst Variance&lt;/b&gt; avec &lt;i&gt;Slice by photons&lt;/i&gt; désactivé.</translation>
+            <translation>&lt;b&gt;Photons par tranche&lt;/b&gt; est le compromis. Des valeurs faibles donnent de nombreuses tranches par burst et de la sensibilité aux échanges rapides — au prix d'un σ par burst plus bruité et d'une ligne statique plus &lt;i&gt;haute&lt;/i&gt;. Des valeurs grandes lissent σ et abaissent la ligne, mais deviennent aveugles à la dynamique la plus rapide. 5–10 est la plage habituelle.&lt;br/&gt;&lt;br/&gt;La ligne statique doit être tracée pour la &lt;b&gt;même&lt;/b&gt; taille de tranche que les données, sinon la comparaison n'a pas de sens ; elle est tracée pour la valeur actuelle : relancez donc après l'avoir changée quand &lt;i&gt;Mise à jour automatique&lt;/i&gt; est désactivée.&lt;br/&gt;&lt;br/&gt;Pour découper plutôt par temps fixe (préférable lorsque le taux de comptage varie fortement au cours d'un burst), utilisez l'outil &lt;b&gt;Burst Variance&lt;/b&gt; avec &lt;i&gt;Slice by photons&lt;/i&gt; désactivé.</translation>
         </message>
         <message>
             <source>&lt;b&gt;Results&lt;/b&gt; shows species fractions (they sum to 1 — not intensity fractions), lifetimes, χ² and the fit range, above the fit and its weighted residuals.&lt;br/&gt;&lt;br/&gt;Structure in the residuals means the model is wrong in a way χ² hides. Then change &lt;code&gt;start_fraction&lt;/code&gt; or &lt;code&gt;area&lt;/code&gt; and fit again: on the example decay the short lifetime moves from 0.78 to 1.27 ns between two reasonable ranges. A lifetime that moves with the window is not determined by the data.</source>
@@ -78616,7 +78616,7 @@ Durée de vie τ : ajustement log-linéaire de Poisson de la queue ({detail})</t
         </message>
         <message>
             <source>Every corrected quantity is a count &lt;i&gt;minus a background&lt;/i&gt;. Get it wrong and &lt;i&gt;E&lt;/i&gt; moves for the dim bursts while the bright ones stay put — which looks exactly like a real sub-population, and is the most common way a burst histogram lies.&lt;br/&gt;&lt;br/&gt;With a &lt;b&gt;Buffer&lt;/b&gt; in step 1 the workflow takes it from there; without one it is estimated from the photons outside the bursts.&lt;br/&gt;&lt;br/&gt;The &lt;b&gt;Background&lt;/b&gt; tool is a side tool: tick &lt;b&gt;Advanced&lt;/b&gt; to see it in the rail.</source>
-            <translation>Chaque grandeur corrigée est un comptage &lt;i&gt;moins un bruit de fond&lt;/i&gt;. S'il est faux, &lt;i&gt;E&lt;/i&gt; se déplace pour les salves faibles alors que les salves brillantes restent en place — ce qui ressemble exactement à une vraie sous-population, et c'est la façon la plus courante dont un histogramme de salves trompe.&lt;br/&gt;&lt;br/&gt;Avec un &lt;b&gt;Tampon&lt;/b&gt; à l'étape 1, le flux de travail le prend là ; sans tampon, il est estimé à partir des photons hors des salves.&lt;br/&gt;&lt;br/&gt;L'outil &lt;b&gt;Bruit de fond&lt;/b&gt; est un outil annexe : cochez &lt;b&gt;Avancé&lt;/b&gt; pour le voir dans la barre.</translation>
+            <translation>Chaque grandeur corrigée est un comptage &lt;i&gt;moins un bruit de fond&lt;/i&gt;. S'il est faux, &lt;i&gt;E&lt;/i&gt; se déplace pour les bursts faibles alors que les bursts brillants restent en place — ce qui ressemble exactement à une vraie sous-population, et c'est la façon la plus courante dont un histogramme de bursts trompe.&lt;br/&gt;&lt;br/&gt;Avec un &lt;b&gt;Tampon&lt;/b&gt; à l'étape 1, le flux de travail le prend là ; sans tampon, il est estimé à partir des photons hors des bursts.&lt;br/&gt;&lt;br/&gt;L'outil &lt;b&gt;Bruit de fond&lt;/b&gt; est un outil annexe : cochez &lt;b&gt;Avancé&lt;/b&gt; pour le voir dans la barre.</translation>
         </message>
         <message>
             <source>Everything above was three arrays, and none of them assumes a triplet:&lt;br/&gt;• &lt;b&gt;K&lt;sub&gt;dark&lt;/sub&gt;&lt;/b&gt; (row = from, column = to) — here k₂₁ = 250 /µs (a 4 ns lifetime), k₂₃ = 2.5 /µs (1 % ISC yield), k₃₁ = 0.5 /µs (a 2 µs triplet).&lt;br/&gt;• &lt;b&gt;K&lt;sub&gt;exc&lt;/sub&gt;&lt;/b&gt; — σ₁₂ = 1.&lt;br/&gt;• &lt;b&gt;Q&lt;/b&gt; — only S1 emits.&lt;br/&gt;&lt;br/&gt;Raise &lt;b&gt;Number of states&lt;/b&gt; to add a photo-isomer or a bleached state and double-click a rate cell in these tables to edit it; &lt;b&gt;Save scheme&lt;/b&gt; writes the scheme as JSON so your dye's photophysics is reusable. Try the &lt;b&gt;Cyanine 5&lt;/b&gt; preset for a scheme with two dark states. Its isomer returns only thermally, in about 1 ms. In a real cyanine the excitation light also drives the return, so the isomer relaxes within microseconds; type a rate from P to S0 in &lt;b&gt;K&lt;sub&gt;exc&lt;/sub&gt;&lt;/b&gt; to add this.</source>
@@ -78640,7 +78640,7 @@ Durée de vie τ : ajustement log-linéaire de Poisson de la queue ({detail})</t
         </message>
         <message>
             <source>Open the &lt;b&gt;Decay&lt;/b&gt; tab, after choosing a region in the &lt;b&gt;Regions&lt;/b&gt; tab. You get the data, the fitted model, the IRF and the background on a log axis, with the &lt;b&gt;weighted residuals&lt;/b&gt; above sharing the time axis — so a systematic deviation lines up with the channel that caused it. It is the same panel the burst-wise MLE draws, because a region and a burst are the same measurement under different membership rules.&lt;br/&gt;&lt;br/&gt;Check the fitted τ against the demo's 1.0, 3.6, 2.2 and 0.6 ns; they agree within 3 %.</source>
-            <translation>Ouvrez l'onglet &lt;b&gt;Déclin&lt;/b&gt;, après avoir choisi une région dans l'onglet &lt;b&gt;Régions&lt;/b&gt;. Vous obtenez les données, le modèle ajusté, la FRI et le fond sur un axe logarithmique, avec les &lt;b&gt;résidus pondérés&lt;/b&gt; au-dessus partageant l'axe des temps — ainsi un écart systématique s'aligne sur la voie qui l'a causé. C'est le même panneau que trace le MLE par salve, car une région et une salve sont la même mesure sous des règles d'appartenance différentes.&lt;br/&gt;&lt;br/&gt;Comparez le τ ajusté aux 1,0, 3,6, 2,2 et 0,6 ns de la démo ; ils concordent à 3 % près.</translation>
+            <translation>Ouvrez l'onglet &lt;b&gt;Déclin&lt;/b&gt;, après avoir choisi une région dans l'onglet &lt;b&gt;Régions&lt;/b&gt;. Vous obtenez les données, le modèle ajusté, la FRI et le fond sur un axe logarithmique, avec les &lt;b&gt;résidus pondérés&lt;/b&gt; au-dessus partageant l'axe des temps — ainsi un écart systématique s'aligne sur la voie qui l'a causé. C'est le même panneau que trace le MLE par burst, car une région et un burst sont la même mesure sous des règles d'appartenance différentes.&lt;br/&gt;&lt;br/&gt;Comparez le τ ajusté aux 1,0, 3,6, 2,2 et 0,6 ns de la démo ; ils concordent à 3 % près.</translation>
         </message>
         <message>
             <source>Open the &lt;b&gt;Volume(P)&lt;/b&gt; tab: V&lt;sub&gt;eff&lt;/sub&gt;/V₀ against power, with your current power marked in red. For this dye and this waist the volume is 1 % too large at 5 µW, 5 % at 20 µW and 20 % at 100 µW: no power that gives a useful signal is entirely free of the effect.&lt;br/&gt;&lt;br/&gt;So the defensible protocol is a &lt;b&gt;power series extrapolated to zero&lt;/b&gt;, not a correction factor. Use this plot to choose the powers to measure at, and use V&lt;sub&gt;eff&lt;/sub&gt;/V₀ to know how much you are correcting. Click the &lt;b&gt;Volume(P)&lt;/b&gt; tab to look.</source>
@@ -78648,7 +78648,7 @@ Durée de vie τ : ajustement log-linéaire de Poisson de la queue ({detail})</t
         </message>
         <message>
             <source>Pick, in the Input section, the photon streams of the Datasets workspace you ran the burst search on.&lt;br/&gt;&lt;br/&gt;The estimate follows drifts of the laser power and includes the dim out-of-focus molecules that also lie under the bursts. A &lt;b&gt;buffer&lt;/b&gt; measurement gives the background without any molecules; Burst Analysis uses it when step 1 has one. Compare the two when you have both.</source>
-            <translation>Choisissez, dans la section Entrée, les flux de photons de l'espace de travail Datasets sur lesquels vous avez lancé la recherche de salves.&lt;br/&gt;&lt;br/&gt;L'estimation suit les dérives de la puissance laser et inclut les molécules faibles hors foyer qui se trouvent aussi sous les salves. Une mesure de &lt;b&gt;tampon&lt;/b&gt; donne le bruit de fond sans aucune molécule ; l'analyse de salves l'utilise quand l'étape 1 en a une. Comparez les deux quand vous avez les deux.</translation>
+            <translation>Choisissez, dans la section Entrée, les flux de photons de l'espace de travail Datasets sur lesquels vous avez lancé la recherche de bursts.&lt;br/&gt;&lt;br/&gt;L'estimation suit les dérives de la puissance laser et inclut les molécules faibles hors foyer qui se trouvent aussi sous les bursts. Une mesure de &lt;b&gt;tampon&lt;/b&gt; donne le bruit de fond sans aucune molécule ; l'analyse de bursts l'utilise quand l'étape 1 en a une. Comparez les deux quand vous avez les deux.</translation>
         </message>
         <message>
             <source>Rhodamine 6G absorbs maximally near 530 nm with ε ≈ 116 000 M⁻¹cm⁻¹, but we are exciting at 488 nm, where it is only about &lt;b&gt;27 000 M⁻¹cm⁻¹&lt;/b&gt;, a quarter of the peak.&lt;br/&gt;&lt;br/&gt;If your dye is in the repository, pick it in the &lt;b&gt;Dye (MMFDB)&lt;/b&gt; list on the left and ε(488 nm) is read straight off its stored absorption spectrum. If it is not listed, leave the list empty and enter the value yourself: double-click the &lt;b&gt;Value&lt;/b&gt; cell of the &lt;b&gt;ε&lt;/b&gt; row in this &lt;i&gt;Optics and measurement&lt;/i&gt; table, type it and press Enter. For this example the row already holds &lt;b&gt;27000&lt;/b&gt;.&lt;br/&gt;&lt;br/&gt;Using the catalogued &lt;i&gt;peak&lt;/i&gt; ε instead is the most common way to get an excitation rate badly wrong — for a dye excited well off its maximum it can be a factor of hundreds.</source>
@@ -78668,11 +78668,11 @@ Durée de vie τ : ajustement log-linéaire de Poisson de la queue ({detail})</t
         </message>
         <message>
             <source>The red curve is the static line — the scatter shot noise alone produces.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;On it:&lt;/b&gt; static on the burst timescale.&lt;br/&gt;&lt;b&gt;Clearly above it:&lt;/b&gt; excess variance — at least two FRET states visited &lt;i&gt;within&lt;/i&gt; one burst.&lt;br/&gt;&lt;b&gt;An arch bridging two spots:&lt;/b&gt; two-state exchange. Two &lt;i&gt;non&lt;/i&gt;-interconverting species give two separate spots &lt;b&gt;on&lt;/b&gt; the line and no arch — that distinction is the whole point of the plot.&lt;br/&gt;&lt;br/&gt;Then the part that decides whether the result is real. Above the line means &lt;i&gt;excess variance&lt;/i&gt;, not &lt;i&gt;conformational dynamics&lt;/i&gt;. &lt;b&gt;Acceptor blinking or bleaching is the most common false positive&lt;/b&gt; — a dye going dark mid-burst is exactly the two-level signal BVA detects. Crosstalk, direct excitation and background mainly move a static population &lt;i&gt;along&lt;/i&gt; the line, not off it. And short bursts scatter widely in both directions, so cut on photon count and read the density, not the points.&lt;br/&gt;&lt;br/&gt;The &lt;b&gt;?&lt;/b&gt; button has the rest.</source>
-            <translation>La courbe rouge est la ligne statique — que produit à elle seule le bruit de grenaille du balayage.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Sur elle :&lt;/b&gt; statique à l'échelle de temps de la salve.&lt;br/&gt;&lt;b&gt;Nettement au-dessus :&lt;/b&gt; variance en excès — au moins deux états FRET visités &lt;i&gt;à l'intérieur&lt;/i&gt; d'une même salve.&lt;br/&gt;&lt;b&gt;Une arche reliant deux taches :&lt;/b&gt; échange à deux états. Deux espèces &lt;i&gt;qui ne s'interconvertissent pas&lt;/i&gt; donnent deux taches distinctes &lt;b&gt;sur&lt;/b&gt; la ligne et aucune arche — cette distinction est tout l'intérêt du tracé.&lt;br/&gt;&lt;br/&gt;Puis la partie qui décide si le résultat est réel. Au-dessus de la ligne signifie &lt;i&gt;variance en excès&lt;/i&gt;, non &lt;i&gt;dynamique conformationnelle&lt;/i&gt;. &lt;b&gt;Le clignotement ou le photoblanchiment de l'accepteur est le faux positif le plus courant&lt;/b&gt; — un colorant qui s'éteint au milieu d'une salve est exactement le signal à deux niveaux que détecte BVA. La diaphonie, l'excitation directe et le fond déplacent surtout une population statique &lt;i&gt;le long&lt;/i&gt; de la ligne, pas hors d'elle. Et les salves courtes se dispersent largement dans les deux sens, donc coupez sur le nombre de photons et lisez la densité, non les points.&lt;br/&gt;&lt;br/&gt;Le bouton &lt;b&gt;?&lt;/b&gt; donne le reste.</translation>
+            <translation>La courbe rouge est la ligne statique — que produit à elle seule le bruit de grenaille du balayage.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Sur elle :&lt;/b&gt; statique à l'échelle de temps du burst.&lt;br/&gt;&lt;b&gt;Nettement au-dessus :&lt;/b&gt; variance en excès — au moins deux états FRET visités &lt;i&gt;à l'intérieur&lt;/i&gt; d'un même burst.&lt;br/&gt;&lt;b&gt;Une arche reliant deux taches :&lt;/b&gt; échange à deux états. Deux espèces &lt;i&gt;qui ne s'interconvertissent pas&lt;/i&gt; donnent deux taches distinctes &lt;b&gt;sur&lt;/b&gt; la ligne et aucune arche — cette distinction est tout l'intérêt du tracé.&lt;br/&gt;&lt;br/&gt;Puis la partie qui décide si le résultat est réel. Au-dessus de la ligne signifie &lt;i&gt;variance en excès&lt;/i&gt;, non &lt;i&gt;dynamique conformationnelle&lt;/i&gt;. &lt;b&gt;Le clignotement ou le photoblanchiment de l'accepteur est le faux positif le plus courant&lt;/b&gt; — un colorant qui s'éteint au milieu d'un burst est exactement le signal à deux niveaux que détecte BVA. La diaphonie, l'excitation directe et le fond déplacent surtout une population statique &lt;i&gt;le long&lt;/i&gt; de la ligne, pas hors d'elle. Et les bursts courts se dispersent largement dans les deux sens, donc coupez sur le nombre de photons et lisez la densité, non les points.&lt;br/&gt;&lt;br/&gt;Le bouton &lt;b&gt;?&lt;/b&gt; donne le reste.</translation>
         </message>
         <message>
             <source>The search slides a window of &lt;i&gt;m&lt;/i&gt; photons along the stream and opens a burst where they fall inside a time &lt;i&gt;T&lt;/i&gt;. That is &lt;b&gt;one fixed rate threshold&lt;/b&gt;, &lt;i&gt;m&lt;/i&gt;/&lt;i&gt;T&lt;/i&gt;, for the whole measurement: set it several times above the background rate, and check it when the laser power drifts.&lt;br/&gt;&lt;br/&gt;Search &lt;b&gt;permissively&lt;/b&gt; and cut on size afterwards. A size cut applied inside the search biases which molecules you ever see.</source>
-            <translation>La recherche fait glisser une fenêtre de &lt;i&gt;m&lt;/i&gt; photons le long du flux et ouvre une salve là où ils tiennent dans un temps &lt;i&gt;T&lt;/i&gt;. C'est &lt;b&gt;un seul seuil de taux fixe&lt;/b&gt;, &lt;i&gt;m&lt;/i&gt;/&lt;i&gt;T&lt;/i&gt;, pour toute la mesure : réglez-le plusieurs fois au-dessus du taux de fond, et vérifiez-le quand la puissance laser dérive.&lt;br/&gt;&lt;br/&gt;Cherchez &lt;b&gt;de façon permissive&lt;/b&gt; et coupez sur la taille ensuite. Une coupure de taille appliquée dans la recherche biaise les molécules que vous voyez.</translation>
+            <translation>La recherche fait glisser une fenêtre de &lt;i&gt;m&lt;/i&gt; photons le long du flux et ouvre un burst là où ils tiennent dans un temps &lt;i&gt;T&lt;/i&gt;. C'est &lt;b&gt;un seul seuil de taux fixe&lt;/b&gt;, &lt;i&gt;m&lt;/i&gt;/&lt;i&gt;T&lt;/i&gt;, pour toute la mesure : réglez-le plusieurs fois au-dessus du taux de fond, et vérifiez-le quand la puissance laser dérive.&lt;br/&gt;&lt;br/&gt;Cherchez &lt;b&gt;de façon permissive&lt;/b&gt; et coupez sur la taille ensuite. Une coupure de taille appliquée dans la recherche biaise les molécules que vous voyez.</translation>
         </message>
         <message>
             <source>Two exchanging Gaussian-distance states (R, s). x1 is the occupancy of state 1, k_ex = k1+k2 in Hz. One dataset fixes only k_ex×T, the time bin in units of the relaxation time 1/k_ex: fit several bin widths together to pin the rate.</source>
@@ -78736,15 +78736,15 @@ Durée de vie τ : ajustement log-linéaire de Poisson de la queue ({detail})</t
         </message>
         <message>
             <source>&lt;b&gt;Advanced&lt;/b&gt; shows every step and every setting: Burst Fusion (merging the bursts of one molecule that left and came back), burst variance (BVA, SVA, anisotropy) and 2CDE with their plots, H2MM (a state for every photon) and the split of the MLE by H2MM state, and each tool's detector setup and tables.</source>
-            <translation type="unfinished" />
+            <translation>&lt;b&gt;Avancé&lt;/b&gt; montre toutes les étapes et tous les réglages : Burst Fusion (réunit les bursts d’une molécule sortie du foyer puis revenue), variance des bursts (BVA, SVA, anisotropie) et 2CDE avec leurs graphiques, H2MM (un état pour chaque photon) et la répartition de la MLE par état H2MM, ainsi que le montage de détecteur et les tableaux de chaque outil.</translation>
         </message>
         <message>
             <source>&lt;b&gt;Auto-pick&lt;/b&gt; runs the spot finder's single-molecule workflow on the intensity image and adds the molecules it finds as points, brightest first (&lt;b&gt;Max molecules&lt;/b&gt;, &lt;b&gt;Min&lt;/b&gt;/&lt;b&gt;Max photons&lt;/b&gt; limit it). Each point gets a numbered ring on the image and a row in the table.</source>
-            <translation type="unfinished" />
+            <translation>&lt;b&gt;Choix automatique&lt;/b&gt; applique la recherche de molécules uniques du détecteur de taches à l’image d’intensité et ajoute les molécules trouvées comme points, les plus brillantes d’abord (&lt;b&gt;Max. de molécules&lt;/b&gt;, &lt;b&gt;Min&lt;/b&gt;/&lt;b&gt;Max photons&lt;/b&gt; les limitent). Chaque point reçoit un anneau numéroté sur l’image et une ligne dans le tableau.</translation>
         </message>
         <message>
             <source>&lt;b&gt;Bursts&lt;/b&gt; lists that processing, newest first, and takes the newest Burst IDs (else the newest burst run). Pick another entry, or &lt;b&gt;Whole photon streams&lt;/b&gt; to ignore the bursts. Hover it for the selection's gates and source run.</source>
-            <translation type="unfinished" />
+            <translation>&lt;b&gt;Bursts&lt;/b&gt; énumère ces traitements, le plus récent d’abord, et prend les identifiants de bursts les plus récents (sinon la série la plus récente). Choisissez une autre entrée, ou &lt;b&gt;Flux de photons entiers&lt;/b&gt; pour ignorer les bursts. Survolez l’entrée pour voir ses critères de sélection et sa série d’origine.</translation>
         </message>
         <message>
             <source>A reference dye's decay, for data without a flat measurement.</source>
@@ -78772,7 +78772,7 @@ Durée de vie τ : ajustement log-linéaire de Poisson de la queue ({detail})</t
         </message>
         <message>
             <source>After each point its trace is segmented into states (the intensity-trace tool's binning and the shared HMM): bleaching steps, bleach time, photons, E before any bleaching and a fast lifetime fill its row. Select a row: its trace and HMM path appear in &lt;b&gt;Trace&lt;/b&gt; and its ring is highlighted. The table is stored with the image.</source>
-            <translation type="unfinished" />
+            <translation>Après chaque point, sa trace est découpée en états (intervalles de l’outil Intensity Trace, HMM commun) : étapes et temps de blanchiment, photons, E avant tout blanchiment et une durée de vie rapide remplissent sa ligne. Choisissez une ligne : sa trace et son chemin HMM apparaissent dans &lt;b&gt;Trace&lt;/b&gt; et son anneau est mis en évidence. Le tableau est enregistré avec l’image.</translation>
         </message>
         <message>
             <source>An integrated run (not Instrument setup) writes its correlation functions -- every curve computed -- beside the recording: &lt;recording&gt;.correlations.json (also when the photons go into the project's .cs.pto).</source>
@@ -78796,11 +78796,11 @@ Durée de vie τ : ajustement log-linéaire de Poisson de la queue ({detail})</t
         </message>
         <message>
             <source>Burst MLE fits one fluorescence lifetime per burst and detector, with the detectors of step 0 — no setup to repeat here. It is the last required step: once its lifetimes are there, &lt;b&gt;Finish&lt;/b&gt; appears beside Next.&lt;br/&gt;&lt;br/&gt;BVA and 2CDE — does a burst's FRET efficiency stay steady while it crosses? — run on their own with their defaults as soon as the bursts are there.</source>
-            <translation type="unfinished" />
+            <translation>Burst MLE ajuste une durée de vie de fluorescence par burst et par détecteur, avec les détecteurs de l’étape 0 — aucun montage à répéter ici. C’est la dernière étape nécessaire : dès que les durées de vie sont là, &lt;b&gt;Terminer&lt;/b&gt; apparaît à côté de Suivant.&lt;br/&gt;&lt;br/&gt;BVA et 2CDE — l’efficacité FRET d’un burst reste-t-elle constante pendant son passage ? — s’exécutent seuls avec leurs valeurs par défaut dès que les bursts sont là.</translation>
         </message>
         <message>
             <source>Bursts fitted, median and mean lifetime of each detector. Each burst's lifetime goes into the burst table: plot its distribution in ndX, where it can be gated. A single burst's lifetime is noisy: read the distribution, not one value.</source>
-            <translation type="unfinished" />
+            <translation>Nombre de bursts ajustés, médiane et moyenne de la durée de vie pour chaque détecteur. La durée de vie de chaque burst va dans le tableau des bursts : tracez sa distribution dans ndX, où l’on peut aussi la sélectionner. La durée de vie d’un seul burst est bruitée : lisez la distribution, pas une valeur.</translation>
         </message>
         <message>
             <source>Bursts whose fit is not a lifetime: too few photons, not converged, not finite, a lifetime at or below half a bin or longer than the fit window, or every photon given to the background. Written as the skipped sentinel, never averaged in; the row's tooltip says why.</source>
@@ -78832,7 +78832,7 @@ Durée de vie τ : ajustement log-linéaire de Poisson de la queue ({detail})</t
         </message>
         <message>
             <source>Drag a window's title to float it or dock it elsewhere (several in one place become tabs), resize it from any edge, double-click a title to fold it. &lt;b&gt;❓ → Reset layout&lt;/b&gt; puts everything back.</source>
-            <translation type="unfinished" />
+            <translation>Faites glisser le titre d’une fenêtre pour la détacher ou l’ancrer ailleurs (plusieurs au même endroit deviennent des onglets), redimensionnez-la par n’importe quel bord, repliez-la d’un double-clic sur le titre. &lt;b&gt;❓ → Réinitialiser la disposition&lt;/b&gt; remet tout en place.</translation>
         </message>
         <message>
             <source>Drag the green lines to set the fit window (in either half); the decay is fitted again when a line is let go. Orange: where the IRF is. Background (fit): what the model adds as background (gamma of the window's photons) -- flat at the burst decay's own floor before the prompt (dark counts, afterpulsing, uncorrelated light), plus the scatter.</source>
@@ -78848,15 +78848,15 @@ Durée de vie τ : ajustement log-linéaire de Poisson de la queue ({detail})</t
         </message>
         <message>
             <source>Each molecule's results</source>
-            <translation type="unfinished" />
+            <translation>Les résultats de chaque molécule</translation>
         </message>
         <message>
             <source>Each point is a burst: the scatter of its slice proximity ratio against its mean. Orange is the scatter a static molecule shows on average. Red: above the burst's &lt;b&gt;own&lt;/b&gt; 95 % static bound, which takes its slice count into account. Those bursts changed their FRET efficiency inside the burst.</source>
-            <translation type="unfinished" />
+            <translation>Chaque point est un burst : la dispersion du rapport de proximité de ses tranches en fonction de sa moyenne. En orange, la dispersion moyenne d’une molécule statique. En rouge : au-dessus de la limite statique à 95 % &lt;b&gt;propre&lt;/b&gt; au burst, qui tient compte de son nombre de tranches. Ces bursts ont changé d’efficacité FRET pendant le burst.</translation>
         </message>
         <message>
             <source>Each tile in the order it is visited: orange now, green measured, dark empty, red failed; dots are measured molecules. Tile, molecules, elapsed time and the time left are on the line above; the log is the tooltip of the line under the map. One table of all molecules is stored with the first tile's image.</source>
-            <translation type="unfinished" />
+            <translation>Chaque tuile dans l’ordre de visite : orange en cours, vert mesurée, sombre vide, rouge échouée ; les points sont les molécules mesurées. Tuile, molécules, temps écoulé et restant sont sur la ligne au-dessus ; le journal est l’infobulle de la ligne sous la carte. Un tableau de toutes les molécules est enregistré avec l’image de la première tuile.</translation>
         </message>
         <message>
             <source>Edit the settings' JSON source; Apply to Hardware commits it.</source>
@@ -78932,7 +78932,7 @@ Durée de vie τ : ajustement log-linéaire de Poisson de la queue ({detail})</t
         </message>
         <message>
             <source>If you have no flat-light measurement, &lt;b&gt;LUT from&lt;/b&gt; switches to a reference-dye decay (Rh110, fluorescein, same TAC settings). The region then covers the whole TAC, and the info line reports the dye's lifetime at INL order 1 and 0 — check it against the known value.</source>
-            <translation type="unfinished" />
+            <translation>Sans mesure en lumière uniforme, &lt;b&gt;LUT à partir de&lt;/b&gt; passe au déclin d’un fluorophore de référence (Rh110, fluorescéine, mêmes réglages TAC). La région couvre alors tout le TAC, et la ligne d’information donne la durée de vie du fluorophore aux ordres d’INL 1 et 0 — comparez-la à la valeur connue.</translation>
         </message>
         <message>
             <source>Image a large area tile by tile and measure its molecules automatically: each tile is imaged with the Scan panel's raster (the tile is Width × Height), auto-picked and its molecules measured, then the stage moves on -- outward from where you focused, until Stop, a stop condition or the whole area is done. A tile without molecules is passed.</source>
@@ -78984,11 +78984,11 @@ Durée de vie τ : ajustement log-linéaire de Poisson de la queue ({detail})</t
         </message>
         <message>
             <source>On the burst search, Next runs it, waits until every file is searched, and moves on. The bursts are kept inside the measurement's &lt;code&gt;.pto&lt;/code&gt;, and every later step reads them from there.&lt;br/&gt;&lt;br/&gt;Once they are in, the &lt;b&gt;background&lt;/b&gt; is estimated by itself (the &lt;code&gt;bkg_DD&lt;/code&gt; / &lt;code&gt;bkg_DA&lt;/code&gt; / &lt;code&gt;bkg_AA&lt;/code&gt; fields you used to type), and BVA, 2CDE and &lt;b&gt;SVA&lt;/b&gt; run with their defaults: their results go beside the bursts.</source>
-            <translation type="unfinished" />
+            <translation>À l’étape de recherche des bursts, Suivant lance la recherche, attend que tous les fichiers soient parcourus et passe à la suite. Les bursts restent dans le fichier &lt;code&gt;.pto&lt;/code&gt; de la mesure ; chaque étape suivante les y lit.&lt;br/&gt;&lt;br/&gt;Dès qu’ils sont là, le &lt;b&gt;bruit de fond&lt;/b&gt; est estimé automatiquement (les champs &lt;code&gt;bkg_DD&lt;/code&gt; / &lt;code&gt;bkg_DA&lt;/code&gt; / &lt;code&gt;bkg_AA&lt;/code&gt; que l’on saisissait autrefois), et BVA, 2CDE et &lt;b&gt;SVA&lt;/b&gt; s’exécutent avec leurs valeurs par défaut : leurs résultats sont rangés à côté des bursts.</translation>
         </message>
         <message>
             <source>Open &lt;b&gt;Survey&lt;/b&gt; in the Points window: it does all of the above by itself, tile after tile -- image a tile (the Scan panel's raster; the tile is Width × Height), Auto-pick, Measure points, move on -- until Stop, a stop condition or the whole area (by default the scanner's whole range) is done. Tiles without molecules are passed.</source>
-            <translation type="unfinished" />
+            <translation>Ouvrez &lt;b&gt;Relevé&lt;/b&gt; dans la fenêtre Points : il fait tout cela seul, tuile après tuile -- imager une tuile (la trame du panneau Balayage ; la tuile est Largeur × Hauteur), choisir automatiquement, mesurer les points, avancer -- jusqu’à Arrêter, une condition d’arrêt ou la fin de toute la surface (par défaut toute la course du scanner). Les tuiles sans molécule sont passées.</translation>
         </message>
         <message>
             <source>Opens the Settings on its Detector setup page, the setup the run reads: which routing channels are which detector (G, R, polarisation pairs) and the PIE windows (prompt, delayed), giving the GG, GR, RG and RR channels. Edits apply to the next run and go into Save as…; the editor's Save keeps the setup in the library (listed under Experiment setup).</source>
@@ -79076,7 +79076,7 @@ Durée de vie τ : ajustement log-linéaire de Poisson de la queue ({detail})</t
         </message>
         <message>
             <source>Switch &lt;b&gt;Mode&lt;/b&gt; to &lt;b&gt;Image (scan)&lt;/b&gt;. With a TCSPC device and the scanner of the settings file (the MT200's PI E-725) the device records the scanner's line markers while it rasters; without hardware the simulator scans a sample.</source>
-            <translation type="unfinished" />
+            <translation>Passez &lt;b&gt;Mode&lt;/b&gt; à &lt;b&gt;Image (balayage)&lt;/b&gt;. Avec un appareil TCSPC et le scanner du fichier de réglages (le PI E-725 du MT200), l’appareil enregistre les marques de ligne du scanner pendant le balayage ; sans matériel, le simulateur balaie un échantillon.</translation>
         </message>
         <message>
             <source>Switch the fitted histogram between the raw channel fraction or ratio and the polarization / anisotropy axes. Changing the axis resets the range to that axis' defaults.</source>
@@ -79260,7 +79260,7 @@ Durée de vie τ : ajustement log-linéaire de Poisson de la queue ({detail})</t
         </message>
         <message>
             <source>The molecule's trace</source>
-            <translation type="unfinished" />
+            <translation>La trace de la molécule</translation>
         </message>
         <message>
             <source>The offer of the detected gates, shown when a stream detector's gates do not match the data.</source>
@@ -79376,7 +79376,7 @@ Durée de vie τ : ajustement log-linéaire de Poisson de la queue ({detail})</t
         </message>
         <message>
             <source>The table lists each window: the current one (from the setup, converted to the data's channel width), the detected one in channels and nanoseconds, and which excitation it holds. &lt;i&gt;prompt&lt;/i&gt; is the donor's pulse, &lt;i&gt;delayed&lt;/i&gt; the acceptor's.</source>
-            <translation type="unfinished" />
+            <translation>Le tableau énumère chaque fenêtre : l’actuelle (du montage, convertie à la largeur de canal des données), la détectée en canaux et en nanosecondes, et l’excitation qu’elle contient. &lt;i&gt;prompt&lt;/i&gt; est l’impulsion du donneur, &lt;i&gt;delayed&lt;/i&gt; celle de l’accepteur.</translation>
         </message>
         <message>
             <source>The trace's y axis: logarithmic or linear (L).</source>
@@ -79522,7 +79522,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>&lt;b&gt;Export burst CIF&lt;/b&gt; writes the displayed table and provenance as MMFDB dictionary-based mmCIF or BinaryCIF. &lt;b&gt;Open in ndX&lt;/b&gt; explores the burst run.</source>
-            <translation type="unfinished" />
+            <translation>&lt;b&gt;Exporter le CIF des bursts&lt;/b&gt; écrit le tableau affiché et sa provenance en mmCIF ou BinaryCIF selon le dictionnaire MMFDB. &lt;b&gt;Ouvrir dans ndX&lt;/b&gt; explore la série de bursts.</translation>
         </message>
         <message>
             <source>&lt;b&gt;Load example&lt;/b&gt; writes a simulated two-colour PIE measurement (32 ps channels, donor pulse at 2 ns, acceptor pulse at 52 ns) into the workspace and detects its windows. Your own measurements come from the workspace list above it.</source>
@@ -79530,7 +79530,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>&lt;b&gt;Mode&lt;/b&gt; chooses a single-molecule measurement at one spot (Point: bursts, E–S, the running trace) or a scan (Image: the image builds up line by line, molecules are picked on it and measured one by one). Keep &lt;b&gt;Point&lt;/b&gt; for now; the tour comes back to Image at the end.</source>
-            <translation type="unfinished" />
+            <translation>&lt;b&gt;Mode&lt;/b&gt; choisit une mesure de molécules uniques en un endroit (Point : bursts, E–S, la trace en cours) ou un balayage (Image : l’image se construit ligne par ligne, on y choisit des molécules, mesurées une à une). Gardez &lt;b&gt;Point&lt;/b&gt; pour l’instant ; la visite revient à Image à la fin.</translation>
         </message>
         <message>
             <source>&lt;b&gt;Next&lt;/b&gt; runs the open step where it has a run (Burst Selection searches) and moves on once it has finished. &lt;b&gt;Run remaining&lt;/b&gt; walks every remaining pipeline step in order, waiting for each; pressed again it stops after the current one. Fusion (Advanced) is never run by walking past it. Once the last required step is done, &lt;b&gt;Finish&lt;/b&gt; closes the workflow; an active job still asks for confirmation.&lt;br/&gt;&lt;br/&gt;The line beside them says which setup, how many files and which burst folder the later steps read.</source>
@@ -79538,7 +79538,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>&lt;b&gt;Use detected windows&lt;/b&gt; saves the setup with the detected windows into the workspace; nothing changes before. A donor-only measurement shows one pulse only: windows cannot be placed from it, and the button stays off.</source>
-            <translation type="unfinished" />
+            <translation>&lt;b&gt;Utiliser les fenêtres détectées&lt;/b&gt; enregistre le montage avec les fenêtres détectées dans l’espace de travail ; rien ne change avant. Une mesure à donneur seul ne montre qu’une impulsion : on ne peut pas en tirer de fenêtres et le bouton reste inactif.</translation>
         </message>
         <message>
             <source>&lt;b&gt;nPh min&lt;/b&gt; and &lt;b&gt;nPh max&lt;/b&gt; bound the photons of an observation. Too few photons and shot noise dominates; too many and only the brightest bursts are kept.</source>
@@ -79558,7 +79558,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>A burst search gives observations of variable duration. A dynamic PDA model needs a known observation time: choose &lt;b&gt;Fixed time bins&lt;/b&gt;.</source>
-            <translation type="unfinished" />
+            <translation>Une recherche de bursts donne des observations de durées variables. Un modèle PDA dynamique exige un temps d’observation connu : choisissez &lt;b&gt;Intervalles de temps fixes&lt;/b&gt;.</translation>
         </message>
         <message>
             <source>A click on the image (not a drag, which pans it) adds a point there; its position is the stage coordinate under the pointer.</source>
@@ -79566,7 +79566,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>A click on the image (not a drag, which pans) adds a point at that stage position; ✕ in a row or Delete removes one.</source>
-            <translation type="unfinished" />
+            <translation>Un clic sur l’image (sans glisser, ce qui la déplace) ajoute un point à cette position de la platine ; ✕ dans une ligne ou Suppr en retire un.</translation>
         </message>
         <message>
             <source>A detector setup whose windows are checked against the measurement.</source>
@@ -79594,7 +79594,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>A setup from an info file</source>
-            <translation type="unfinished" />
+            <translation>Un montage à partir d’un fichier info</translation>
         </message>
         <message>
             <source>A simulated scan of single molecules (a few spots hold two) with lifetimes of 1.0 and 3.5 ns, 64 × 64 pixels of 100 nm, 4 frames. Press Start, then Auto-pick and Measure points.</source>
@@ -79654,7 +79654,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>Above the shot-noise line</source>
-            <translation type="unfinished" />
+            <translation>Au-dessus de la ligne du bruit de grenaille</translation>
         </message>
         <message>
             <source>Above this detected count rate (all detectors) the sample is too bright for single molecules: the live burst selection pauses -- the costliest part of the analysis, so the window stays responsive -- and only the trace (coarser bins), FCS, decays and count rates go on; it resumes below 80 %. The recording keeps every photon. 0: never pause.</source>
@@ -79762,7 +79762,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>Agent Behavior</source>
-            <translation type="unfinished" />
+            <translation>Comportement de l’agent</translation>
         </message>
         <message>
             <source>Agent skills provide domain procedures and recipes for the AI assistant.</source>
@@ -79802,7 +79802,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>Anisotropy inside a burst</source>
-            <translation type="unfinished" />
+            <translation>Anisotropie à l’intérieur du burst</translation>
         </message>
         <message>
             <source>Anisotropy r (G, l1, l2-corrected)</source>
@@ -79890,7 +79890,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>Auto-detect</source>
-            <translation type="unfinished" />
+            <translation>Détection auto</translation>
         </message>
         <message>
             <source>Auto-pick ({flow}): {n} molecule(s) added of {found} found.</source>
@@ -79902,11 +79902,11 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>Auto-pick the molecules</source>
-            <translation type="unfinished" />
+            <translation>Choisir les molécules automatiquement</translation>
         </message>
         <message>
             <source>Auto-pick</source>
-            <translation type="unfinished" />
+            <translation>Choix automatique</translation>
         </message>
         <message>
             <source>Automatic (Hz, kHz or MHz)</source>
@@ -79926,11 +79926,11 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>BVA cuts each burst into slices of a few photons and computes the proximity ratio of every slice. Five photons per slice is a common choice: more photons, less shot noise, fewer slices.</source>
-            <translation type="unfinished" />
+            <translation>BVA coupe chaque burst en tranches de quelques photons et calcule le rapport de proximité de chaque tranche. Cinq photons par tranche est un choix courant : plus de photons, moins de bruit de grenaille, moins de tranches.</translation>
         </message>
         <message>
             <source>BVA slices</source>
-            <translation type="unfinished" />
+            <translation>Tranches BVA</translation>
         </message>
         <message>
             <source>Background from burst duration</source>
@@ -79974,7 +79974,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>Before the population is analysed (send it to the PDA histograms tool from ndX), the cleanup removes the bursts above a Tukey fence of |T_GX − T_RR| and ALEX-2CDE (acceptor photophysics), of photons and duration (several molecules at once), and the bursts &lt;b&gt;SVA&lt;/b&gt; flags because their stoichiometry changes inside the burst. Next cleans up and stores the mask beside the bursts.</source>
-            <translation type="unfinished" />
+            <translation>Avant l’analyse de la population (envoyez-la de ndX à l’outil d’histogrammes PDA), le nettoyage retire les bursts au-dessus d’une limite de Tukey de |T_GX − T_RR| et d’ALEX-2CDE (photophysique de l’accepteur), du nombre de photons et de la durée (plusieurs molécules à la fois), ainsi que ceux que &lt;b&gt;SVA&lt;/b&gt; signale parce que leur stœchiométrie change pendant le burst. Suivant nettoie et enregistre le masque à côté des bursts.</translation>
         </message>
         <message>
             <source>Below the Setup row the page has four folding sections. &lt;b&gt;TTTR Reading routine&lt;/b&gt; takes timing from a measurement; &lt;b&gt;Detectors&lt;/b&gt; and &lt;b&gt;PIE Windows&lt;/b&gt; hold the routing channels and the micro-time ranges; &lt;b&gt;LUT handling&lt;/b&gt; the linearization tables. Click a header to fold it; nothing changes until you edit a cell (double-click, type, Enter). Under &lt;b&gt;PIE Windows&lt;/b&gt;, &lt;b&gt;Auto-detect&lt;/b&gt; finds the windows from the excitation pulses of a measurement you read, shows them against the current ones, and changes nothing until you take them.</source>
@@ -79982,7 +79982,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>Below the line: &lt;b&gt;Burst properties&lt;/b&gt;, &lt;b&gt;Background&lt;/b&gt; and &lt;b&gt;Titration&lt;/b&gt; (a concentration series fitted together, seeded with your bursts and γ / β). The old five-CSV export is &lt;b&gt;csc alex-suite export-legacy&lt;/b&gt;.</source>
-            <translation type="unfinished" />
+            <translation>Sous la ligne : &lt;b&gt;Propriétés des bursts&lt;/b&gt;, &lt;b&gt;Bruit de fond&lt;/b&gt; et &lt;b&gt;Titrage&lt;/b&gt; (une série de concentrations ajustée ensemble, initialisée avec vos bursts et γ / β). L’ancien export en cinq CSV est &lt;b&gt;csc alex-suite export-legacy&lt;/b&gt;.</translation>
         </message>
         <message>
             <source>Bg_G|G (kHz)</source>
@@ -80090,7 +80090,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>Bursts or fixed time bins</source>
-            <translation type="unfinished" />
+            <translation>Bursts ou intervalles de temps fixes</translation>
         </message>
         <message>
             <source>CMC Light (not available)</source>
@@ -80218,7 +80218,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>Check a setup</source>
-            <translation type="unfinished" />
+            <translation>Vérifier un montage</translation>
         </message>
         <message>
             <source>Check every used row against the setup and write the curve set.</source>
@@ -80226,7 +80226,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>Choose &lt;b&gt;Image (scan)&lt;/b&gt; as the &lt;b&gt;Mode&lt;/b&gt;.</source>
-            <translation type="unfinished" />
+            <translation>Choisissez &lt;b&gt;Image (balayage)&lt;/b&gt; comme &lt;b&gt;Mode&lt;/b&gt;.</translation>
         </message>
         <message>
             <source>Choose Load to apply these settings to connected hardware.</source>
@@ -80238,7 +80238,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>Choose the detector setup the curves were measured with. Its channels are offered in the table below, and they decide which curve is VV and which is VH.</source>
-            <translation type="unfinished" />
+            <translation>Choisissez le montage de détecteur avec lequel les courbes ont été mesurées. Ses voies sont proposées dans le tableau ci-dessous et décident quelle courbe est VV et laquelle est VH.</translation>
         </message>
         <message>
             <source>Choose the folder with the TTTR files; it is searched by the file names the .mti recorded and by the measurement names, and remembered.</source>
@@ -80250,7 +80250,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>Clean the population before fitting it</source>
-            <translation type="unfinished" />
+            <translation>Nettoyer la population avant de l’ajuster</translation>
         </message>
         <message>
             <source>Clean up a burst run of a measurement container.</source>
@@ -80258,7 +80258,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>Clean up</source>
-            <translation type="unfinished" />
+            <translation>Nettoyer</translation>
         </message>
         <message>
             <source>Clear all channel offsets and sync delay to 0 ps.</source>
@@ -80442,11 +80442,11 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>Curve import</source>
-            <translation type="unfinished" />
+            <translation>Importer des courbes</translation>
         </message>
         <message>
             <source>Curve set</source>
-            <translation type="unfinished" />
+            <translation>Jeu de courbes</translation>
         </message>
         <message>
             <source>Custom area</source>
@@ -80462,7 +80462,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>Cut again with this layout</source>
-            <translation type="unfinished" />
+            <translation>Redécouper avec cette disposition</translation>
         </message>
         <message>
             <source>Cut the checked inputs (photon streams, Burst IDs, burst tables) into S1S2 histograms with the settings above: one dataset of the PDA experiment per time window.</source>
@@ -80514,7 +80514,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>Detected and current windows</source>
-            <translation type="unfinished" />
+            <translation>Fenêtres détectées et actuelles</translation>
         </message>
         <message>
             <source>Detected: </source>
@@ -80614,7 +80614,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>Does a burst change while it is observed?</source>
-            <translation type="unfinished" />
+            <translation>Un burst change-t-il pendant qu’on l’observe ?</translation>
         </message>
         <message>
             <source>Donor D (1/ns)</source>
@@ -80630,7 +80630,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>Donor and acceptor</source>
-            <translation type="unfinished" />
+            <translation>Donneur et accepteur</translation>
         </message>
         <message>
             <source>Donor anisotropy amplitudes, e.g. 0.28, 0.10</source>
@@ -80678,7 +80678,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>Double click a cell to change it. Only the copy in this window changes; the line above the table then says &lt;b&gt;edited locally; not saved&lt;/b&gt;.</source>
-            <translation type="unfinished" />
+            <translation>Double-cliquez sur une cellule pour la modifier. Seule la copie de cette fenêtre change ; la ligne au-dessus du tableau indique alors &lt;b&gt;modifié localement ; non enregistré&lt;/b&gt;.</translation>
         </message>
         <message>
             <source>Drag to resize the list; narrow, it folds to its icons. Double click: default width.</source>
@@ -80702,7 +80702,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>Drop the curve files on the window. &lt;b&gt;auto&lt;/b&gt; reads columns and ChiSurf VV/VH files. A single column with VV and VH stacked cannot be recognised: choose &lt;b&gt;halves&lt;/b&gt;, then press &lt;b&gt;Cut again with this layout&lt;/b&gt;.</source>
-            <translation type="unfinished" />
+            <translation>Déposez les fichiers de courbes sur la fenêtre. &lt;b&gt;auto&lt;/b&gt; lit les colonnes et les fichiers VV/VH de ChiSurf. Une colonne unique où VV et VH se suivent ne peut pas être reconnue : choisissez &lt;b&gt;halves&lt;/b&gt;, puis appuyez sur &lt;b&gt;Redécouper avec cette disposition&lt;/b&gt;.</translation>
         </message>
         <message>
             <source>Dropped files</source>
@@ -80754,7 +80754,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>Editing</source>
-            <translation type="unfinished" />
+            <translation>Modifier</translation>
         </message>
         <message>
             <source>Emission states (transcribed readback)</source>
@@ -80798,7 +80798,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>Estimate</source>
-            <translation type="unfinished" />
+            <translation>Estimer</translation>
         </message>
         <message>
             <source>Estimating…</source>
@@ -80822,7 +80822,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>Every quantity is computed (2CDE and SVA when the run has none), fenced, and the keep mask stored beside the bursts (&lt;code&gt;&amp;lt;run&amp;gt;/cleanup&lt;/code&gt;) with the thresholds. The PDA step reads it.</source>
-            <translation type="unfinished" />
+            <translation>Toutes les grandeurs sont calculées (2CDE et SVA si la série n’en a pas), les limites déterminées, et le masque des bursts gardés est enregistré avec les seuils à côté des bursts (&lt;code&gt;&amp;lt;run&amp;gt;/cleanup&lt;/code&gt;). L’étape PDA le lit.</translation>
         </message>
         <message>
             <source>Every split: detectors, inputs and the PIE channels</source>
@@ -80990,7 +80990,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>Follow it on the map</source>
-            <translation type="unfinished" />
+            <translation>Suivre sur la carte</translation>
         </message>
         <message>
             <source>Forget the buffer files; a scatter IRF is then corrected by its flat floor only.</source>
@@ -81030,7 +81030,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>From bursts to S1S2 histograms</source>
-            <translation type="unfinished" />
+            <translation>Des bursts aux histogrammes S1S2</translation>
         </message>
         <message>
             <source>From##phacq_from</source>
@@ -81146,7 +81146,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>How it takes your messages</source>
-            <translation type="unfinished" />
+            <translation>Comment vos messages sont traités</translation>
         </message>
         <message>
             <source>How long each point is recorded, and whether it ends once its molecule has bleached.</source>
@@ -81162,7 +81162,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>How the file is cut</source>
-            <translation type="unfinished" />
+            <translation>Comment le fichier est découpé</translation>
         </message>
         <message>
             <source>How the pairs are chosen (IMP.bff design_probe_network; needs an FPS JSON and the AV backend, else Olga is used). Network (default): resolution plus the terms set under Options (labelling, confidence, benefit, kinetics). Olga: the pair that most lowers the expected RMSD, one at a time (Dimura et al.). Sites: labelling sites one at a time, every pair the chosen sites imply measured (homo-oligomers).</source>
@@ -81190,7 +81190,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>Image: scan a sample</source>
-            <translation type="unfinished" />
+            <translation>Image : balayer un échantillon</translation>
         </message>
         <message>
             <source>Import a legacy burstwise analysis folder dropped on the ChiSurf window: its TTTR files (found through the .mti) and its burst runs become one container; the runs appear as children of their photon streams.</source>
@@ -81198,7 +81198,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>In &lt;b&gt;AI Settings&lt;/b&gt;, box &lt;b&gt;Agent Behavior&lt;/b&gt;: what Enter does while the agent works (interrupt, queue or steer), whether it interviews you before an analysis (&lt;b&gt;Grill first&lt;/b&gt;), and whether it uses the shared memory.</source>
-            <translation type="unfinished" />
+            <translation>Dans &lt;b&gt;Réglages IA&lt;/b&gt;, zone &lt;b&gt;Comportement de l’agent&lt;/b&gt; : ce que fait Entrée pendant que l’agent travaille (interrompre, mettre en file ou orienter), s’il vous interroge avant une analyse (&lt;b&gt;D’abord questionner&lt;/b&gt;) et s’il utilise la mémoire partagée.</translation>
         </message>
         <message>
             <source>In spec</source>
@@ -81254,7 +81254,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>Keep the changes</source>
-            <translation type="unfinished" />
+            <translation>Garder les modifications</translation>
         </message>
         <message>
             <source>Keep the correlations with the recording</source>
@@ -81282,7 +81282,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>LUT from</source>
-            <translation type="unfinished" />
+            <translation>LUT à partir de</translation>
         </message>
         <message>
             <source>Lags per cascade</source>
@@ -81310,7 +81310,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>Laser on</source>
-            <translation type="unfinished" />
+            <translation>Laser allumé</translation>
         </message>
         <message>
             <source>Laser period [ns]</source>
@@ -81330,7 +81330,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>Length</source>
-            <translation type="unfinished" />
+            <translation>Longueur</translation>
         </message>
         <message>
             <source>Limit</source>
@@ -81394,7 +81394,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>Load the image example</source>
-            <translation type="unfinished" />
+            <translation>Charger l’exemple d’image</translation>
         </message>
         <message>
             <source>Load the selected acquisition settings document onto hardware.</source>
@@ -81454,11 +81454,11 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>Max molecules</source>
-            <translation type="unfinished" />
+            <translation>Max. de molécules</translation>
         </message>
         <message>
             <source>Max photons</source>
-            <translation type="unfinished" />
+            <translation>Max photons</translation>
         </message>
         <message>
             <source>Mean fitted lifetime of the bursts not excluded.</source>
@@ -81490,11 +81490,11 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>Measure points</source>
-            <translation type="unfinished" />
+            <translation>Mesurer les points</translation>
         </message>
         <message>
             <source>Measure the points</source>
-            <translation type="unfinished" />
+            <translation>Mesurer les points</translation>
         </message>
         <message>
             <source>Measure the references first</source>
@@ -81574,7 +81574,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>Min photons per burst</source>
-            <translation type="unfinished" />
+            <translation>Photons min. par burst</translation>
         </message>
         <message>
             <source>Minimum significance (σ)</source>
@@ -81614,7 +81614,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>Needed when the file has no time axis: the time per channel, in ns for a decay. If the file states one, leave this at 0.</source>
-            <translation type="unfinished" />
+            <translation>Nécessaire si le fichier n’a pas d’axe des temps : le temps par canal, en ns pour un déclin. Si le fichier en indique un, laissez 0.</translation>
         </message>
         <message>
             <source>Needs maintenance — call service: {what}</source>
@@ -81634,7 +81634,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>Next runs the step, Run remaining runs the rest</source>
-            <translation type="unfinished" />
+            <translation>Suivant exécute l’étape, « Exécuter le reste » toutes les suivantes</translation>
         </message>
         <message>
             <source>Next: the bursts are written when the search is done.</source>
@@ -81690,7 +81690,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>No flat light? Use a reference dye</source>
-            <translation type="unfinished" />
+            <translation>Pas de lumière uniforme ? Utiliser un fluorophore de référence</translation>
         </message>
         <message>
             <source>No head verified installed yet: read the hardware configuration, then record the verification (evidence = the readback). Available models {nm} -- available is NOT installed.</source>
@@ -81738,7 +81738,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>No setup stored yet? Pick a Paris/Margarita info.txt above and press this button: its channels, g-factors and bin width become a setup.</source>
-            <translation type="unfinished" />
+            <translation>Aucun montage enregistré ? Choisissez ci-dessus un info.txt de Paris/Margarita et appuyez sur ce bouton : ses voies, facteurs g et largeur de canal deviennent un montage.</translation>
         </message>
         <message>
             <source>No setup: the windows are only detected (pick a setup to check it).</source>
@@ -81838,7 +81838,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>Old burst-analysis folders</source>
-            <translation type="unfinished" />
+            <translation>Anciens dossiers de bursts</translation>
         </message>
         <message>
             <source>Olga: greedy over pairs</source>
@@ -81854,7 +81854,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>One button for the laser: red &lt;b&gt;Laser off&lt;/b&gt; while it emits blocks all emission at once (always there, never fails); green &lt;b&gt;Laser on&lt;/b&gt; switches emission on once a program is applied. The end of a run closes the excitation shutter; the laser itself is not touched.</source>
-            <translation type="unfinished" />
+            <translation>Un seul bouton pour le laser : le rouge &lt;b&gt;Laser éteint&lt;/b&gt;, pendant l’émission, bloque aussitôt toute émission (toujours là, n’échoue jamais) ; le vert &lt;b&gt;Laser allumé&lt;/b&gt; active l’émission dès qu’un programme est appliqué. La fin d’une mesure ferme l’obturateur d’excitation ; le laser lui-même n’est pas touché.</translation>
         </message>
         <message>
             <source>One excitation pulse seen — donor-only or not PIE; windows not checked.</source>
@@ -81866,11 +81866,11 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>One histogram per cut, inside the S selection; the red line is the fence. Check that it cuts a tail, not the middle of the population.</source>
-            <translation type="unfinished" />
+            <translation>Un histogramme par coupure, dans la sélection selon S ; la ligne rouge est la limite. Vérifiez qu’elle coupe une traîne et non le milieu de la population.</translation>
         </message>
         <message>
             <source>One row per curve. Set &lt;b&gt;What it is&lt;/b&gt;, &lt;b&gt;Channel&lt;/b&gt;, &lt;b&gt;Role&lt;/b&gt; and &lt;b&gt;Sample&lt;/b&gt;. &lt;b&gt;Check&lt;/b&gt; shows ok and the polarisation, or what is still missing. Untick &lt;b&gt;Use&lt;/b&gt; to leave a curve out.</source>
-            <translation type="unfinished" />
+            <translation>Une ligne par courbe. Réglez &lt;b&gt;Nature&lt;/b&gt;, &lt;b&gt;Voie&lt;/b&gt;, &lt;b&gt;Rôle&lt;/b&gt; et &lt;b&gt;Échantillon&lt;/b&gt;. &lt;b&gt;Vérification&lt;/b&gt; affiche ok et la polarisation, ou ce qui manque encore. Décochez &lt;b&gt;Utiliser&lt;/b&gt; pour écarter une courbe.</translation>
         </message>
         <message>
             <source>One row per curve: what it is, the setup channel(s) it was recorded on, its role and sample. Untick Use to leave it out. The check column says what would be written or why not.</source>
@@ -81878,7 +81878,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>Open &lt;b&gt;Survey&lt;/b&gt;.</source>
-            <translation type="unfinished" />
+            <translation>Ouvrez &lt;b&gt;Relevé&lt;/b&gt;.</translation>
         </message>
         <message>
             <source>Open and edit this SKILL.md in the editor</source>
@@ -81898,7 +81898,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>Open the &lt;b&gt;Combined map&lt;/b&gt; tab.</source>
-            <translation type="unfinished" />
+            <translation>Ouvrez l’onglet &lt;b&gt;Carte combinée&lt;/b&gt;.</translation>
         </message>
         <message>
             <source>Open the camera at the address above.</source>
@@ -81946,7 +81946,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>Or pick by hand</source>
-            <translation type="unfinished" />
+            <translation>Ou choisir à la main</translation>
         </message>
         <message>
             <source>Order of the slow (integral) non-linearity. 0: code-to-code widths only. 1 (default): also an exponential-shaped trend along the TAC, separated from the lifetime through the pre-pulse block one laser period after the previous pulse. Higher orders are fitted from the order below; on real data order 1 was the stable choice.</source>
@@ -81990,7 +81990,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>Paste a key and it is saved and tested immediately (press Enter, or click elsewhere). It is drawn as stars; the &lt;b&gt;Show key&lt;/b&gt; check box shows it in clear text for this session only. It goes into &lt;code&gt;ai_api_settings.json&lt;/code&gt; in your settings directory, written so only your account can read it.&lt;br&gt;&lt;br&gt;If you already export &lt;code&gt;MISTRAL_API_KEY&lt;/code&gt; or &lt;code&gt;OPENAI_API_KEY&lt;/code&gt; in your shell, you can leave this empty — ChiSurf finds it.</source>
-            <translation type="unfinished" />
+            <translation>Collez une clé : elle est enregistrée et testée aussitôt (appuyez sur Entrée ou cliquez ailleurs). Elle s’affiche sous forme d’étoiles ; la case &lt;b&gt;Afficher la clé&lt;/b&gt; la montre en clair pour cette session seulement. Elle est écrite dans &lt;code&gt;ai_api_settings.json&lt;/code&gt; dans votre dossier de réglages, lisible par votre seul compte.&lt;br&gt;&lt;br&gt;Si vous exportez déjà &lt;code&gt;MISTRAL_API_KEY&lt;/code&gt; ou &lt;code&gt;OPENAI_API_KEY&lt;/code&gt; dans votre shell, laissez ce champ vide — ChiSurf trouve la clé.</translation>
         </message>
         <message>
             <source>Per dye, the amplitudes b_i and correlation times ρ_i (ns) of a fitted r(t), comma separated. The slowest component is the global rotation. r0 = 0 takes the sum of the amplitudes.</source>
@@ -82030,7 +82030,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>Photons per observation</source>
-            <translation type="unfinished" />
+            <translation>Photons par observation</translation>
         </message>
         <message>
             <source>Photons recorded at the point, in thousands.</source>
@@ -82038,11 +82038,11 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>Photophysics apart from FRET dynamics</source>
-            <translation type="unfinished" />
+            <translation>Distinguer la photophysique de la dynamique FRET</translation>
         </message>
         <message>
             <source>Pick a detector setup to hold its windows against the data. A setup made for another TCSPC (another channel width or range) is converted and flagged; a window that misses a pulse, cuts one or mixes two is reported.</source>
-            <translation type="unfinished" />
+            <translation>Choisissez un montage de détecteur pour comparer ses fenêtres aux données. Un montage fait pour un autre TCSPC (autre largeur de canal ou autre plage) est converti et signalé ; une fenêtre qui manque une impulsion, en coupe une ou en mélange deux est signalée.</translation>
         </message>
         <message>
             <source>Pick a measurement, then press Detect.</source>
@@ -82114,63 +82114,63 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>Press &lt;b&gt;+&lt;/b&gt; to add a time window.</source>
-            <translation type="unfinished" />
+            <translation>Appuyez sur &lt;b&gt;+&lt;/b&gt; pour ajouter une fenêtre de temps.</translation>
         </message>
         <message>
             <source>Press &lt;b&gt;Auto-pick&lt;/b&gt;.</source>
-            <translation type="unfinished" />
+            <translation>Appuyez sur &lt;b&gt;Choix automatique&lt;/b&gt;.</translation>
         </message>
         <message>
             <source>Press &lt;b&gt;Clean up&lt;/b&gt;.</source>
-            <translation type="unfinished" />
+            <translation>Appuyez sur &lt;b&gt;Nettoyer&lt;/b&gt;.</translation>
         </message>
         <message>
             <source>Press &lt;b&gt;Compute S1S2 histograms&lt;/b&gt;. The line under it says how many datasets were added; open &lt;b&gt;Analysis&lt;/b&gt; and choose a PDA model to fit them.</source>
-            <translation type="unfinished" />
+            <translation>Appuyez sur &lt;b&gt;Calculer les histogrammes S1S2&lt;/b&gt;. La ligne en dessous indique combien de jeux de données ont été ajoutés ; ouvrez &lt;b&gt;Analyse&lt;/b&gt; et choisissez un modèle PDA pour les ajuster.</translation>
         </message>
         <message>
             <source>Press &lt;b&gt;Compute S1S2 histograms&lt;/b&gt;.</source>
-            <translation type="unfinished" />
+            <translation>Appuyez sur &lt;b&gt;Calculer les histogrammes S1S2&lt;/b&gt;.</translation>
         </message>
         <message>
             <source>Press &lt;b&gt;Measure points&lt;/b&gt;.</source>
-            <translation type="unfinished" />
+            <translation>Appuyez sur &lt;b&gt;Mesurer les points&lt;/b&gt;.</translation>
         </message>
         <message>
             <source>Press &lt;b&gt;Next&lt;/b&gt; to open 7. Burst cleanup.</source>
-            <translation type="unfinished" />
+            <translation>Appuyez sur &lt;b&gt;Suivant&lt;/b&gt; pour ouvrir 7. Nettoyage des bursts.</translation>
         </message>
         <message>
             <source>Press &lt;b&gt;Next&lt;/b&gt;: the calibration runs, then 6. E–S histogram opens.</source>
-            <translation type="unfinished" />
+            <translation>Appuyez sur &lt;b&gt;Suivant&lt;/b&gt; : l’étalonnage s’exécute, puis 6. Histogramme E–S s’ouvre.</translation>
         </message>
         <message>
             <source>Press &lt;b&gt;Next&lt;/b&gt;: the cleanup runs and its mask is stored.</source>
-            <translation type="unfinished" />
+            <translation>Appuyez sur &lt;b&gt;Suivant&lt;/b&gt; : le nettoyage s’exécute et son masque est enregistré.</translation>
         </message>
         <message>
             <source>Press &lt;b&gt;Next&lt;/b&gt;: the search runs, then 5. Accurate FRET opens.</source>
-            <translation type="unfinished" />
+            <translation>Appuyez sur &lt;b&gt;Suivant&lt;/b&gt; : la recherche s’exécute, puis 5. Accurate FRET s’ouvre.</translation>
         </message>
         <message>
             <source>Press &lt;b&gt;Run variance analysis&lt;/b&gt;.</source>
-            <translation type="unfinished" />
+            <translation>Appuyez sur &lt;b&gt;Lancer l’analyse de variance&lt;/b&gt;.</translation>
         </message>
         <message>
             <source>Press &lt;b&gt;Save edited copy…&lt;/b&gt;; you can cancel the file window.</source>
-            <translation type="unfinished" />
+            <translation>Appuyez sur &lt;b&gt;Enregistrer la copie modifiée…&lt;/b&gt; ; vous pouvez annuler la fenêtre de fichier.</translation>
         </message>
         <message>
             <source>Press &lt;b&gt;Start survey&lt;/b&gt;.</source>
-            <translation type="unfinished" />
+            <translation>Appuyez sur &lt;b&gt;Lancer le relevé&lt;/b&gt;.</translation>
         </message>
         <message>
             <source>Press &lt;b&gt;Start&lt;/b&gt; and wait for the four frames.</source>
-            <translation type="unfinished" />
+            <translation>Appuyez sur &lt;b&gt;Début&lt;/b&gt; et attendez les quatre images.</translation>
         </message>
         <message>
             <source>Press &lt;b&gt;Write curve set&lt;/b&gt;.</source>
-            <translation type="unfinished" />
+            <translation>Appuyez sur &lt;b&gt;Écrire le jeu de courbes&lt;/b&gt;.</translation>
         </message>
         <message>
             <source>Press Load example, then Start: anisotropy and lifetime build up.</source>
@@ -82182,7 +82182,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>Press Use detected windows, or skip.</source>
-            <translation type="unfinished" />
+            <translation>Appuyez sur « Utiliser les fenêtres détectées », ou passez.</translation>
         </message>
         <message>
             <source>Preview and record a selected camera, capture card, video file or stream independently of photon acquisition. The Camera dock is available in every mode, including the simulator.</source>
@@ -82190,7 +82190,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>Preview gain</source>
-            <translation type="unfinished" />
+            <translation>Gain de l’aperçu</translation>
         </message>
         <message>
             <source>Probe raw</source>
@@ -82382,7 +82382,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>Right of the red line</source>
-            <translation type="unfinished" />
+            <translation>À droite de la ligne rouge</translation>
         </message>
         <message>
             <source>Rmp</source>
@@ -82454,7 +82454,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>SVA flag</source>
-            <translation type="unfinished" />
+            <translation>Indicateur SVA</translation>
         </message>
         <message>
             <source>Save Profile As…</source>
@@ -82638,7 +82638,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>Side tools</source>
-            <translation type="unfinished" />
+            <translation>Outils annexes</translation>
         </message>
         <message>
             <source>Simple: only the essential steps and inputs (the setup of step 0 covers the detectors; checks run with their defaults in the background). Advanced: every step, every setting.</source>
@@ -82662,7 +82662,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>Single molecules on a coverslip (a few spots hold two), 64 × 64 pixels of 100 nm, four frames.</source>
-            <translation type="unfinished" />
+            <translation>Molécules uniques sur une lamelle (deux à quelques endroits), 64 × 64 pixels de 100 nm, quatre images.</translation>
         </message>
         <message>
             <source>Single-molecule polarization, anisotropy decay r(t), lifetime, and G-factor helper.</source>
@@ -82746,11 +82746,11 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>Start survey</source>
-            <translation type="unfinished" />
+            <translation>Lancer le relevé</translation>
         </message>
         <message>
             <source>Start the survey</source>
-            <translation type="unfinished" />
+            <translation>Lancer le relevé</translation>
         </message>
         <message>
             <source>Start the survey: the shutters open once, tiles are imaged, picked and measured until Stop, a stop condition or the end of the area. Stop keeps everything measured so far.</source>
@@ -82758,7 +82758,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>Start with an example</source>
-            <translation type="unfinished" />
+            <translation>Commencer par un exemple</translation>
         </message>
         <message>
             <source>Steady-state anisotropy of the directly excited acceptor.</source>
@@ -82842,7 +82842,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>Survey a larger area</source>
-            <translation type="unfinished" />
+            <translation>Relever une plus grande surface</translation>
         </message>
         <message>
             <source>Survey of {n} tile(s) started.</source>
@@ -82858,7 +82858,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>Survey</source>
-            <translation type="unfinished" />
+            <translation>Relevé</translation>
         </message>
         <message>
             <source>Survey: image the area tile by tile, pick and measure each.</source>
@@ -82902,7 +82902,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>Table Viewer</source>
-            <translation type="unfinished" />
+            <translation>Afficheur de tableaux</translation>
         </message>
         <message>
             <source>Tail delay [ns]</source>
@@ -82986,7 +82986,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>The &lt;b&gt;Combined map&lt;/b&gt; tab plots SD(Sapp) against SD(Proximity Ratio). Bursts dynamic in E only are conformational dynamics. Bursts dynamic in S are bleaching, blinking or two molecules, which a FRET analysis should leave out.</source>
-            <translation type="unfinished" />
+            <translation>L’onglet &lt;b&gt;Carte combinée&lt;/b&gt; trace SD(Sapp) en fonction de SD(Proximity Ratio). Les bursts dynamiques en E seulement montrent une dynamique conformationnelle. Ceux dynamiques en S montrent un blanchiment, un clignotement ou deux molécules ; une analyse FRET doit les écarter.</translation>
         </message>
         <message>
             <source>The Excitation Windows tool: a setup to check (optional) above the shared windows-review panel (chisurf/emtk/excitation_windows.view.json).</source>
@@ -83010,7 +83010,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>The S selection</source>
-            <translation type="unfinished" />
+            <translation>La sélection selon S</translation>
         </message>
         <message>
             <source>The TCSPC devices connected (PicoQuant MultiHarp, PicoHarp 330, HydraHarp 500 over USB; Becker &amp; Hickl SPC cards over PCI), driven natively by libphacq. Connect opens and initialises it (PicoQuant: T3 mode, B&amp;H: FIFO mode).</source>
@@ -83018,11 +83018,11 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>The analyses read a finished burst run and add one row per burst beside it. Inside Burst Analysis or the ALEX Suite the run comes from the burst search; on its own, pick it in the &lt;b&gt;Input&lt;/b&gt; section.</source>
-            <translation type="unfinished" />
+            <translation>Les analyses lisent une série de bursts terminée et ajoutent à côté une ligne par burst. Dans Burst Analysis ou l’ALEX Suite, la série vient de la recherche de bursts ; ouvert seul, choisissez-la dans la section &lt;b&gt;Entrée&lt;/b&gt;.</translation>
         </message>
         <message>
             <source>The analyses run and are stored beside the bursts: &lt;b&gt;SD(Proximity Ratio)&lt;/b&gt;, &lt;b&gt;BVA Class&lt;/b&gt;, &lt;b&gt;SD(Sapp)&lt;/b&gt;, &lt;b&gt;SVA Class&lt;/b&gt; and per detector &lt;b&gt;SD(r G|G)&lt;/b&gt;, &lt;b&gt;AVA Class G|G&lt;/b&gt; (1 static, 0 dynamic, -1 untested). ndX can then cut on the classes.</source>
-            <translation type="unfinished" />
+            <translation>Les analyses s’exécutent et sont enregistrées à côté des bursts : &lt;b&gt;SD(Proximity Ratio)&lt;/b&gt;, &lt;b&gt;BVA Class&lt;/b&gt;, &lt;b&gt;SD(Sapp)&lt;/b&gt;, &lt;b&gt;SVA Class&lt;/b&gt; et, par détecteur, &lt;b&gt;SD(r G|G)&lt;/b&gt;, &lt;b&gt;AVA Class G|G&lt;/b&gt; (1 statique, 0 dynamique, -1 non testé). ndX peut ensuite sélectionner selon les classes.</translation>
         </message>
         <message>
             <source>The buffer files serve every detector; each detector reads its own channels from them. Off: files are set for the selected detector only.</source>
@@ -83050,7 +83050,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>The burst table is loaded. Next &lt;b&gt;calibrates&lt;/b&gt; (once the background estimate is in): the step classifies donor-only, acceptor-only and FRET bursts, takes α and δ from the single-labelled ones and γ and β from the FRET populations, stores them in the measurement, and opens the E–S histogram, which picks them up.&lt;br/&gt;&lt;br/&gt;The check that catches most errors: &lt;b&gt;donor-only must land at E ≈ 0&lt;/b&gt;.</source>
-            <translation type="unfinished" />
+            <translation>Le tableau des bursts est chargé. Suivant &lt;b&gt;étalonne&lt;/b&gt; (dès que le bruit de fond est estimé) : l’étape classe les bursts en donneur seul, accepteur seul et FRET, tire α et δ des molécules à un seul marquage et γ et β des populations FRET, les enregistre dans la mesure et ouvre l’histogramme E–S, qui les reprend.&lt;br/&gt;&lt;br/&gt;La vérification qui révèle la plupart des erreurs : &lt;b&gt;les bursts à donneur seul doivent se trouver à E ≈ 0&lt;/b&gt;.</translation>
         </message>
         <message>
             <source>The bursts of step 2; run another search there to fit other bursts.</source>
@@ -83062,7 +83062,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>The camera</source>
-            <translation type="unfinished" />
+            <translation>La caméra</translation>
         </message>
         <message>
             <source>The check: what the quality checker measures.</source>
@@ -83090,7 +83090,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>The count-rate trace of the visible window: all photons, and the photons the search kept. Move the window with &lt;b&gt;Start&lt;/b&gt; and &lt;b&gt;Length&lt;/b&gt; above the plot.</source>
-            <translation type="unfinished" />
+            <translation>La trace du taux de comptage de la fenêtre visible : tous les photons, et ceux que la recherche a gardés. Déplacez la fenêtre avec &lt;b&gt;Début&lt;/b&gt; et &lt;b&gt;Longueur&lt;/b&gt; au-dessus du graphique.</translation>
         </message>
         <message>
             <source>The curve draws the measured anchors: capture the dark offset and two or more references.</source>
@@ -83118,19 +83118,19 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>The fences are measured on the doubly labelled population: the bursts inside this stoichiometry window (accurate S when the Accurate FRET step stored one).</source>
-            <translation type="unfinished" />
+            <translation>Les limites sont mesurées sur la population doublement marquée : les bursts dans cette fenêtre de stœchiométrie (S corrigé si l’étape Accurate FRET en a enregistré un).</translation>
         </message>
         <message>
             <source>The focus parks on each point in turn and the device records it -- for &lt;b&gt;Time per point&lt;/b&gt;, or less with &lt;b&gt;Until bleached&lt;/b&gt;: a point ends once its count rate has stepped down to the background. Each point is a recording of its own in Datasets.</source>
-            <translation type="unfinished" />
+            <translation>Le foyer se place sur chaque point à tour de rôle et l’appareil enregistre -- pendant le &lt;b&gt;temps par point&lt;/b&gt;, ou moins avec &lt;b&gt;Jusqu’au blanchiment&lt;/b&gt; : un point se termine dès que son taux de comptage est retombé au fond. Chaque point est un enregistrement à part dans les jeux de données.</translation>
         </message>
         <message>
             <source>The image builds up line by line in the &lt;b&gt;Image&lt;/b&gt; window, from the line markers in the photon stream.</source>
-            <translation type="unfinished" />
+            <translation>L’image se construit ligne par ligne dans la fenêtre &lt;b&gt;Image&lt;/b&gt;, d’après les marques de ligne du flux de photons.</translation>
         </message>
         <message>
             <source>The laser button</source>
-            <translation type="unfinished" />
+            <translation>Le bouton du laser</translation>
         </message>
         <message>
             <source>The laser head on this output.</source>
@@ -83150,7 +83150,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>The lifetimes</source>
-            <translation type="unfinished" />
+            <translation>Les durées de vie</translation>
         </message>
         <message>
             <source>The live analysis restarted on the new burst search with the next photons. The recording is complete; analyse it again for the whole run.</source>
@@ -83194,7 +83194,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>The micro-time decays of each detector over the micro-time channels, with the excitation windows marked. During the run Record finds the excitation pulses in these decays: when the windows do not hold them, the detected edges are drawn in orange and the Experiment setup panel offers &lt;b&gt;Update windows&lt;/b&gt; or &lt;b&gt;Keep&lt;/b&gt; -- you decide; the run goes on.</source>
-            <translation type="unfinished" />
+            <translation>Les déclins de chaque détecteur en fonction des canaux de micro-temps, avec les fenêtres d’excitation. Pendant la mesure, Record y cherche les impulsions d’excitation : si les fenêtres ne les contiennent pas, les bords trouvés sont tracés en orange et le panneau du montage propose &lt;b&gt;Mettre à jour les fenêtres&lt;/b&gt; ou &lt;b&gt;Garder&lt;/b&gt; -- à vous de décider ; la mesure continue.</translation>
         </message>
         <message>
             <source>The micro-time decays per detector, with the excitation windows marked.</source>
@@ -83202,7 +83202,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>The model that answers. The dot beside it is green when the provider is configured; hover it to see what is missing. Address, key and model are set in &lt;b&gt;File → Setup → Settings → AI Settings&lt;/b&gt;.</source>
-            <translation type="unfinished" />
+            <translation>Le modèle qui répond. Le point à côté est vert quand le fournisseur est configuré ; survolez-le pour voir ce qui manque. L’adresse, la clé et le modèle se règlent dans &lt;b&gt;Fichier → Configuration → Paramètres → Réglages IA&lt;/b&gt;.</translation>
         </message>
         <message>
             <source>The offer of the detected gates, shown when the donor or acceptor ranges do not match the data.</source>
@@ -83210,7 +83210,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>The other tabs import a folder of an older burst-analysis program. Drop the folder on the ChiSurf window; that tab has its own Guide.</source>
-            <translation type="unfinished" />
+            <translation>Les autres onglets importent un dossier d’un ancien programme d’analyse de bursts. Déposez le dossier sur la fenêtre de ChiSurf ; cet onglet a sa propre visite.</translation>
         </message>
         <message>
             <source>The path the .mti recorded when it exists here, else that path with the prefix below replaced, else its file name searched near the folder, else &lt;stem&gt;.&lt;ext&gt; beside the folder.</source>
@@ -83222,7 +83222,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>The plot shows the micro-time decay of every detector. Each excitation pulse is a rising edge; the detected window edges are drawn in orange, the current ones in grey.</source>
-            <translation type="unfinished" />
+            <translation>Le graphique montre le déclin en micro-temps de chaque détecteur. Chaque impulsion d’excitation est un front montant ; les bords de fenêtre détectés sont en orange, les actuels en gris.</translation>
         </message>
         <message>
             <source>The rates picked here</source>
@@ -83258,7 +83258,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>The setup</source>
-            <translation type="unfinished" />
+            <translation>Le montage</translation>
         </message>
         <message>
             <source>The simulated instrument is disconnected. Select the simulator again while idle.</source>
@@ -83286,7 +83286,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>The tiles spiral outward from where you focused (a coverslip is rarely flat: the nearest tiles are the best focused). The shutters open once and close when the survey ends; Stop keeps everything measured so far.</source>
-            <translation type="unfinished" />
+            <translation>Les tuiles s’éloignent en spirale de l’endroit où vous avez fait la mise au point (une lamelle est rarement plane : les tuiles proches sont les plus nettes). Les obturateurs s’ouvrent une fois et se ferment à la fin ; Arrêter garde tout ce qui a déjà été mesuré.</translation>
         </message>
         <message>
             <source>The time window the plots show, above the plots in every mode.</source>
@@ -83339,7 +83339,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>This tool counts the green and red photons of every observation and builds the S1S2 histograms PDA fits. Each time window becomes one dataset of the PDA experiment in the Datasets workspace; you fit it in &lt;b&gt;Analysis&lt;/b&gt;. Nothing is computed until you press &lt;b&gt;Compute S1S2 histograms&lt;/b&gt;.</source>
-            <translation type="unfinished" />
+            <translation>Cet outil compte les photons verts et rouges de chaque observation et construit les histogrammes S1S2 que PDA ajuste. Chaque fenêtre de temps devient un jeu de données de l’expérience PDA ; vous l’ajustez dans &lt;b&gt;Analyse&lt;/b&gt;. Rien n’est calculé avant d’appuyer sur &lt;b&gt;Calculer les histogrammes S1S2&lt;/b&gt;.</translation>
         </message>
         <message>
             <source>This tool has no input list. Open it on the data: right-click photons, a burst run or Burst IDs in the &lt;b&gt;Datasets&lt;/b&gt; and choose &lt;b&gt;Open in… → PDA histograms&lt;/b&gt;, or in ndX use &lt;b&gt;Send selection to → PDA&lt;/b&gt;. Photons bring what was done to them: the burst runs searched on them and the Burst IDs exported from ndX, recorded with their provenance.</source>
@@ -83347,7 +83347,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>This tool turns plain curve files into a curve set: decays, IRFs or correlations that state what they are, which detector channel recorded them and which sample they belong to.</source>
-            <translation type="unfinished" />
+            <translation>Cet outil transforme de simples fichiers de courbes en un jeu de courbes : déclins, IRF ou corrélations qui disent ce qu’elles sont, quelle voie les a enregistrées et à quel échantillon elles appartiennent.</translation>
         </message>
         <message>
             <source>Three colours: the excitation-window check of the measurement just added. The two micro-time windows (the blue and the green excitation period of the PIE cycle) do not hold its excitation pulses, so photons would be counted under the wrong excitation; the windows detected in the data are named.</source>
@@ -83427,7 +83427,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>Type a request in plain words, then press &lt;b&gt;Enter&lt;/b&gt; or &lt;b&gt;Send&lt;/b&gt; (Shift+Enter starts a new line; ↑ and ↓ bring back earlier requests). Before an analysis the agent asks about the open choices first; answer in the same box.</source>
-            <translation type="unfinished" />
+            <translation>Écrivez une demande en mots simples, puis appuyez sur &lt;b&gt;Entrée&lt;/b&gt; ou &lt;b&gt;Envoyer&lt;/b&gt; (Maj+Entrée commence une nouvelle ligne ; ↑ et ↓ rappellent les demandes précédentes). Avant une analyse, l’agent demande d’abord les choix encore ouverts ; répondez dans la même zone.</translation>
         </message>
         <message>
             <source>Type in the filter box to see only matching rows, click a column title to sort, right click it to choose the columns to show.</source>
@@ -83439,7 +83439,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>Until bleached</source>
-            <translation type="unfinished" />
+            <translation>Jusqu’au blanchiment</translation>
         </message>
         <message>
             <source>Unverify</source>
@@ -83447,7 +83447,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>Update windows</source>
-            <translation type="unfinished" />
+            <translation>Mettre à jour les fenêtres</translation>
         </message>
         <message>
             <source>Upper edge of the S selection.</source>
@@ -83459,7 +83459,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>Use detected windows</source>
-            <translation type="unfinished" />
+            <translation>Utiliser les fenêtres détectées</translation>
         </message>
         <message>
             <source>Use this motion and switch the model to time-resolved κ².</source>
@@ -83531,7 +83531,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>What each curve is</source>
-            <translation type="unfinished" />
+            <translation>Ce qu’est chaque courbe</translation>
         </message>
         <message>
             <source>What every window and control does.</source>
@@ -83551,7 +83551,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>What the data shows</source>
-            <translation type="unfinished" />
+            <translation>Ce que montrent les données</translation>
         </message>
         <message>
             <source>What the data shows, how the current windows compare, and the proposal.</source>
@@ -83575,11 +83575,11 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>Which bursts</source>
-            <translation type="unfinished" />
+            <translation>Quels bursts</translation>
         </message>
         <message>
             <source>Which cuts</source>
-            <translation type="unfinished" />
+            <translation>Quelles coupures</translation>
         </message>
         <message>
             <source>Which excitation the window holds and which detectors see light in it.</source>
@@ -83595,7 +83595,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>While a point records, &lt;b&gt;Trace&lt;/b&gt; shows its count rate per detector with the bleach threshold (dashed) and the moment the rule called it bleached, and under it the FRET efficiency and the mean arrival time per bin.</source>
-            <translation type="unfinished" />
+            <translation>Pendant l’enregistrement d’un point, &lt;b&gt;Trace&lt;/b&gt; montre son taux de comptage par détecteur avec le seuil de blanchiment (tirets) et l’instant où il a été jugé blanchi, et en dessous l’efficacité FRET et le temps d’arrivée moyen par intervalle.</translation>
         </message>
         <message>
             <source>While working</source>
@@ -83631,7 +83631,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>With polarisation-resolved detectors the &lt;b&gt;Anisotropy variance&lt;/b&gt; tab does the same for the anisotropy of each detector: G|G (donor), R|G (FRET-sensitised acceptor) and R|R (acceptor). A dye that sticks to the protein for part of a burst scatters above its bound.</source>
-            <translation type="unfinished" />
+            <translation>Avec des détecteurs résolus en polarisation, l’onglet &lt;b&gt;Variance d’anisotropie&lt;/b&gt; fait de même pour l’anisotropie de chaque détecteur : G|G (donneur), R|G (accepteur sensibilisé par FRET) et R|R (accepteur). Un fluorophore qui colle à la protéine pendant une partie du burst se disperse au-dessus de sa limite.</translation>
         </message>
         <message>
             <source>Write a simulated two-colour PIE measurement (32 ps channels, pulses at 2 and 52 ns) into the workspace and detect its windows.</source>
@@ -83639,7 +83639,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>Write curve set</source>
-            <translation type="unfinished" />
+            <translation>Écrire le jeu de courbes</translation>
         </message>
         <message>
             <source>Write the N&amp;B table as an nb artifact into the container beside the photon file.</source>
@@ -83647,7 +83647,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>Write the curve set</source>
-            <translation type="unfinished" />
+            <translation>Écrire le jeu de courbes</translation>
         </message>
         <message>
             <source>Write the excitation periods detected in this measurement into the two micro-time windows, earliest first. The saved setup is not changed.</source>
@@ -83671,11 +83671,11 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>Writes a new CSV and, beside it, a record of every change. The original data stay as they are. For a table of a measurement file, &lt;b&gt;Save in project&lt;/b&gt; adds the edited table to the project instead.</source>
-            <translation type="unfinished" />
+            <translation>Écrit un nouveau CSV et, à côté, la liste de toutes les modifications. Les données d’origine restent inchangées. Pour un tableau d’un fichier de mesure, &lt;b&gt;Enregistrer dans le projet&lt;/b&gt; ajoute plutôt le tableau modifié au projet.</translation>
         </message>
         <message>
             <source>Writes one .curves.pto beside the first file (or where you say) and adds it to Datasets. An existing file is never replaced.</source>
-            <translation type="unfinished" />
+            <translation>Écrit un .curves.pto à côté du premier fichier (ou à l’endroit indiqué) et l’ajoute aux jeux de données. Un fichier existant n’est jamais remplacé.</translation>
         </message>
         <message>
             <source>X start (µm)</source>
@@ -83687,7 +83687,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>You decide</source>
-            <translation type="unfinished" />
+            <translation>À vous de décider</translation>
         </message>
         <message>
             <source>You turned the knob until the meter said STOP.</source>
@@ -83888,7 +83888,7 @@ excitation (absorption) {ex:g} nm, emission {em:g} nm</source>
         </message>
         <message>
             <source>ndX shows FRET efficiency against stoichiometry for your bursts: the demo has a low-FRET and a high-FRET population at S ≈ 0.5, and the few donor-only (S ≈ 1) and acceptor-only (S ≈ 0) bursts. Any burst property can go on either axis — &lt;b&gt;SVA p&lt;/b&gt; and &lt;b&gt;ALEX-2CDE&lt;/b&gt; too — and a region drawn here selects those bursts.</source>
-            <translation type="unfinished" />
+            <translation>ndX montre l’efficacité FRET en fonction de la stœchiométrie de vos bursts : l’exemple a une population à FRET faible et une à FRET élevé vers S ≈ 0,5, et quelques bursts à donneur seul (S ≈ 1) ou accepteur seul (S ≈ 0). Toute grandeur de burst peut aller sur un axe — &lt;b&gt;SVA p&lt;/b&gt; et &lt;b&gt;ALEX-2CDE&lt;/b&gt; aussi — et une région tracée ici sélectionne ces bursts.</translation>
         </message>
         <message>
             <source>no verdict</source>
@@ -84004,7 +84004,7 @@ excitation (absorption) {ex:g} nm, emission {em:g} nm</source>
         </message>
         <message>
             <source>smFRET (point)</source>
-            <translation type="unfinished" />
+            <translation>smFRET (point)</translation>
         </message>
         <message>
             <source>smFRET limit (kHz)</source>
@@ -84190,7 +84190,7 @@ s (κ): structure parameter (z0 / w0)</source>
         </message>
         <message>
             <source>|T_GX − T_RR| and ALEX-2CDE catch acceptor photophysics, photons and duration the multi-molecule tail, the &lt;b&gt;SVA flag&lt;/b&gt; bursts whose stoichiometry changes inside the burst. FRET-2CDE is stored, never cut.</source>
-            <translation type="unfinished" />
+            <translation>|T_GX − T_RR| et ALEX-2CDE détectent la photophysique de l’accepteur, le nombre de photons et la durée la traîne à plusieurs molécules, l’&lt;b&gt;indicateur SVA&lt;/b&gt; les bursts dont la stœchiométrie change pendant le burst. FRET-2CDE est enregistré, jamais utilisé pour couper.</translation>
         </message>
         <message>
             <source>|T_GX − T_RR|</source>
@@ -84286,7 +84286,7 @@ s (κ): structure parameter (z0 / w0)</source>
         </message>
         <message>
             <source>&lt;b&gt;Load example&lt;/b&gt; writes a simulated two-colour PIE measurement (32 ps channels, donor pulse at 2 ns, acceptor pulse at 52 ns) into the workspace and detects its windows. Your own measurements come from the workspace list below it.</source>
-            <translation type="unfinished" />
+            <translation>&lt;b&gt;Charger l’exemple&lt;/b&gt; place dans l’espace de travail une mesure PIE à deux couleurs simulée (canaux de 32 ps, impulsion du donneur à 2 ns, de l’accepteur à 52 ns) et en détecte les fenêtres. Vos propres mesures viennent de la liste en dessous.</translation>
         </message>
         <message>
             <source>Active margin (µm)</source>
@@ -84394,7 +84394,7 @@ s (κ): structure parameter (z0 / w0)</source>
         </message>
         <message>
             <source>PIE and µs-ALEX measurements excite the donor and the acceptor in turn. Every analysis that separates the two needs the windows in which each excitation arrives. This tool finds them in the data and holds the windows of a setup against them.</source>
-            <translation type="unfinished" />
+            <translation>Les mesures PIE et µs-ALEX excitent tour à tour le donneur et l’accepteur. Toute analyse qui les sépare a besoin des fenêtres de temps de chaque excitation. Cet outil les trouve dans les données et leur compare les fenêtres d’un montage.</translation>
         </message>
         <message>
             <source>Per-species molecules, diffusion and brightness; the last row is the background.</source>
@@ -84446,7 +84446,7 @@ s (κ): structure parameter (z0 / w0)</source>
         </message>
         <message>
             <source>Where the laser pulses are</source>
-            <translation type="unfinished" />
+            <translation>Où se trouvent les impulsions laser</translation>
         </message>
         <message>
             <source>Which species' decay is being edited. Switching keeps each species' edits; OK writes them all back.</source>
@@ -85260,6 +85260,4730 @@ s (κ): structure parameter (z0 / w0)</source>
         <message>
             <source>{curve}: starts at {other:.4g}, the data at {start:.4g}. The first channels are taken as the same; the time shift contains the difference.</source>
             <translation>{curve} : commence à {other:.4g}, les données à {start:.4g}. Les premiers canaux sont considérés comme identiques ; le décalage temporel contient la différence.</translation>
+        </message>
+        <message>
+            <source>Edit declared grids, nuisance controls and regularization preferences; live arrays are not persisted.</source>
+            <translation>Modifier les grilles déclarées, les paramètres de nuisance et les réglages de régularisation ; les tableaux en cours ne sont pas enregistrés.</translation>
+        </message>
+        <message>
+            <source>End of the range: the index after the last data point the fit uses; the point at this index is not used. On a 2-D grid: the first row.</source>
+            <translation>Fin de la plage : l'indice qui suit le dernier point utilisé par l'ajustement ; le point à cet indice n'est pas utilisé. Sur une grille 2D : la première ligne.</translation>
+        </message>
+        <message>
+            <source>How the Gaussian species is integrated. Gauss-Hermite nodes per distance axis. Eleven resolve a distance as finely as a burst of about 60 photons does; brighter bursts or wider distributions need more.</source>
+            <translation>Comment l'espèce gaussienne est intégrée. Nœuds de Gauss-Hermite par axe de distance. Onze résolvent une distance aussi finement qu'un burst d'environ 60 photons ; des bursts plus brillants ou des distributions plus larges en demandent davantage.</translation>
+        </message>
+        <message>
+            <source>L-curve span</source>
+            <translation>Étendue de la courbe en L</translation>
+        </message>
+        <message>
+            <source>Mean distance</source>
+            <translation>Distance moyenne</translation>
+        </message>
+        <message>
+            <source>Mean lifetime</source>
+            <translation>Durée de vie moyenne</translation>
+        </message>
+        <message>
+            <source>Mean lifetime, weighted by intensity</source>
+            <translation>Durée de vie moyenne, pondérée par l'intensité</translation>
+        </message>
+        <message>
+            <source>Mean, width and peaks of the distribution. Single points of it are strongly correlated: report these numbers, not single points.</source>
+            <translation>Moyenne, largeur et pics de la distribution. Ses points isolés sont fortement corrélés : indiquez ces nombres, pas des points isolés.</translation>
+        </message>
+        <message>
+            <source>One standard deviation of each point from the photon noise. Neighbouring points are strongly correlated: the table gives the errors of mean, width and peaks.</source>
+            <translation>Un écart-type de chaque point dû au bruit de photons. Les points voisins sont fortement corrélés : le tableau donne les erreurs de la moyenne, de la largeur et des pics.</translation>
+        </message>
+        <message>
+            <source>Peak {n}: mean</source>
+            <translation>Pic {n} : moyenne</translation>
+        </message>
+        <message>
+            <source>Peak {n}: share of the amplitude</source>
+            <translation>Pic {n} : part de l'amplitude</translation>
+        </message>
+        <message>
+            <source>Rate scheme k_ij (state i to j, Hz), one state per distance population. Every entry is a fitting parameter: zero the transitions the scheme does not have, free the ones it does, link rates that share a value. All zero means no scheme. Rates are absolute — T_window must match how the data was segmented. Fitted rates of three or more states are too fast by some tens of percent; those of two states are right within their errors.</source>
+            <translation>Schéma de taux k_ij (état i vers j, Hz), un état par population de distances. Chaque entrée est un paramètre d'ajustement : mettez à zéro les transitions absentes du schéma, libérez celles qui existent, liez les taux qui partagent une valeur. Tout à zéro signifie aucun schéma. Les taux sont absolus — T_window doit correspondre à la façon dont les données ont été segmentées. Les taux ajustés de trois états ou plus sont trop rapides de quelques dizaines de pour cent ; ceux de deux états sont justes dans leurs erreurs.</translation>
+        </message>
+        <message>
+            <source>Rates of the exchange between the states in Hz: row i, column j is the rate from state i to state j.</source>
+            <translation>Taux d'échange entre les états en Hz : la ligne i, colonne j est le taux de l'état i vers l'état j.</translation>
+        </message>
+        <message>
+            <source>The data hold {n} pulses, at {times} ns. The estimate describes the highest. For another one, limit the channels to it (Use Range Selection, or the microtime window of the detector).</source>
+            <translation>Les données contiennent {n} impulsions, à {times} ns. L'estimation décrit la plus haute. Pour une autre, limitez les canaux à celle-ci (sélection de plage, ou fenêtre de micro-temps du détecteur).</translation>
+        </message>
+        <message>
+            <source>The decades the L-curve sweep covers.</source>
+            <translation>Les décades couvertes par le balayage de la courbe en L.</translation>
+        </message>
+        <message>
+            <source>The rates of three or more exchanging states come out too fast by some tens of percent. Read them as the time scale of the exchange.</source>
+            <translation>Les taux de trois états ou plus en échange sont trop rapides de quelques dizaines de pour cent. Lisez-les comme l'échelle de temps de l'échange.</translation>
+        </message>
+        <message>
+            <source>The ± of a single peak is up to 2.5 times too large.</source>
+            <translation>Le ± d'un pic isolé est jusqu'à 2,5 fois trop grand.</translation>
+        </message>
+        <message>
+            <source>Treat the species as conformational states that interconvert during the burst, rather than a static mixture. With no rates entered, the first two species exchange at K_ex = (k12 + k21)·T, the observation window in units of the relaxation time: zero is the static limit, so the dynamic model nests the static one, and species three onward stay static. The states are the species you entered, not the mirror populations the swapped-label correction adds — a molecule keeps its labels, so the mirrors interconvert among themselves and the two labellings are mixed by F(labeling). Entering rates switches to the full scheme below, where any number of states is handled by sampling the occupation times — exact in distribution for any rate matrix. Rates of two states are right within their errors. With three or more states they come out too fast by some tens of percent, whatever the sampling: read those as an exchange timescale.</source>
+            <translation>Traiter les espèces comme des états conformationnels qui s'interconvertissent pendant le burst, plutôt que comme un mélange statique. Sans taux saisis, les deux premières espèces s'échangent à K_ex = (k12 + k21)·T, la fenêtre d'observation en unités du temps de relaxation : zéro est la limite statique, si bien que le modèle dynamique contient le modèle statique, et les espèces trois et suivantes restent statiques. Les états sont les espèces que vous avez saisies, pas les populations miroir qu'ajoute la correction des marquages permutés — une molécule garde ses marquages, les miroirs s'interconvertissent donc entre eux et les deux marquages sont mélangés par F(labeling). Saisir des taux bascule vers le schéma complet ci-dessous, où un nombre quelconque d'états est traité en échantillonnant les temps d'occupation — exact en distribution pour n'importe quelle matrice de taux. Les taux de deux états sont justes dans leurs erreurs. Avec trois états ou plus, ils sont trop rapides de quelques dizaines de pour cent, quel que soit l'échantillonnage : lisez ceux-ci comme une échelle de temps d'échange.</translation>
+        </message>
+        <message>
+            <source>Value and one standard deviation from the photon noise.</source>
+            <translation>Valeur et un écart-type dû au bruit de photons.</translation>
+        </message>
+        <message>
+            <source>Value ± error</source>
+            <translation>Valeur ± erreur</translation>
+        </message>
+        <message>
+            <source>What is read from the distribution. Peaks are listed when no distribution with one maximum fits the decay as well.</source>
+            <translation>Ce qui est lu dans la distribution. Les pics sont listés quand aucune distribution à un seul maximum ne décrit aussi bien le déclin.</translation>
+        </message>
+        <message>
+            <source>Width (standard deviation)</source>
+            <translation>Largeur (écart-type)</translation>
+        </message>
+        <message>
+            <source>± 1 σ</source>
+            <translation>± 1 σ</translation>
+        </message>
+        <message>
+            <source>± is one standard deviation from the photon noise. A change of ν shifts the values too; compare runs with other ν.</source>
+            <translation>± est un écart-type dû au bruit de photons. Un changement de ν décale aussi les valeurs ; comparez des calculs avec d'autres ν.</translation>
+        </message>
+        <message>
+            <source>χ²ᵣ = {chi2:.3g}: the fit does not describe the decay, so the errors do not hold. Check the IRF, its shift, the background and ν.</source>
+            <translation>χ²ᵣ = {chi2:.3g} : l'ajustement ne décrit pas le déclin, les erreurs ne sont donc pas valables. Vérifiez l'IRF, son décalage, le fond et ν.</translation>
+        </message>
+        <message>
+            <source>Channels of a running median over the finished IRF (1: none). A narrower one is taken where this would flatten the IRF.</source>
+            <translation>Canaux d'une médiane glissante sur l'IRF terminée (1 : aucune). Une plus étroite est prise là où celle-ci aplatirait l'IRF.</translation>
+        </message>
+        <message>
+            <source>Frame time in ms — the clock a STICS velocity is measured against. 0 measures it from the markers, or derives it from the line time.</source>
+            <translation>Durée d’une image en ms : l’horloge à laquelle une vitesse STICS est mesurée. 0 la mesure d’après les marqueurs, ou la déduit de la durée d’une ligne.</translation>
+        </message>
+        <message>
+            <source>Frame time; sets the lag time of a one-frame shift. Leave at 0 to measure it from the scanner's markers; an image file gets (lines per frame) x (line time).</source>
+            <translation>Durée d’une image ; fixe le retard d’un décalage d’une image. À 0, elle est mesurée d’après les marqueurs du scanner ; un fichier d’images reçoit (lignes par image) x (durée d’une ligne).</translation>
+        </message>
+        <message>
+            <source>Line time in ms, the way back included. 0 measures it from the markers, or derives it from the dwell.</source>
+            <translation>Durée d’une ligne en ms, retour compris. 0 la mesure d’après les marqueurs, ou la déduit du temps de séjour.</translation>
+        </message>
+        <message>
+            <source>Line time. From the start of a line to the start of the next, the way back included. Sets the lag time of a one-line shift along the slow scan axis. Leave at 0 to measure it from the scanner's markers in a photon file; an image file has none, so enter it.</source>
+            <translation>Durée d’une ligne. Du début d’une ligne au début de la suivante, retour compris. Fixe le retard d’un décalage d’une ligne selon l’axe lent du balayage. À 0, elle est mesurée d’après les marqueurs du scanner dans un fichier de photons ; un fichier d’images n’en a pas, saisissez-la.</translation>
+        </message>
+        <message>
+            <source>Mean image</source>
+            <translation>Image moyenne</translation>
+        </message>
+        <message>
+            <source>Mean of each frame</source>
+            <translation>Moyenne de chaque image</translation>
+        </message>
+        <message>
+            <source>Mean of the whole stack</source>
+            <translation>Moyenne de toute la pile</translation>
+        </message>
+        <message>
+            <source>Pixel dwell in microseconds. 0 measures the times of the scan from the markers of a photon file; an image file gets 20.</source>
+            <translation>Temps de séjour par pixel en microsecondes. 0 mesure les temps du balayage d’après les marqueurs d’un fichier de photons ; un fichier d’images reçoit 20.</translation>
+        </message>
+        <message>
+            <source>Pixel dwell time. Sets the lag time of a one-pixel shift along the fast scan axis. Leave at 0 to measure it from the scanner's markers in a photon file; an image file has none, so enter it.</source>
+            <translation>Temps de séjour par pixel. Fixe le retard d’un décalage d’un pixel selon l’axe rapide du balayage. À 0, il est mesuré d’après les marqueurs du scanner dans un fichier de photons ; un fichier d’images n’en a pas, saisissez-le.</translation>
+        </message>
+        <message>
+            <source>What the fluctuations are measured from. The mean of each frame removes slow changes of the brightness, the mean image also removes everything that does not move.</source>
+            <translation>Référence à partir de laquelle les fluctuations sont mesurées. La moyenne de chaque image retire les variations lentes de la luminosité, l’image moyenne retire aussi tout ce qui ne bouge pas.</translation>
+        </message>
+        <message>
+            <source> 1/ns</source>
+            <translation> 1/ns</translation>
+        </message>
+        <message>
+            <source>(not saved yet: File, Save Project)</source>
+            <translation>(pas encore enregistré : Fichier, Enregistrer le projet)</translation>
+        </message>
+        <message>
+            <source>1 measurement</source>
+            <translation>1 mesure</translation>
+        </message>
+        <message>
+            <source>1 saved setup.</source>
+            <translation>1 configuration enregistrée.</translation>
+        </message>
+        <message>
+            <source>1/k (ms)</source>
+            <translation>1/k (ms)</translation>
+        </message>
+        <message>
+            <source>1/k (µs)</source>
+            <translation>1/k (µs)</translation>
+        </message>
+        <message>
+            <source>2D spectrum failed, the map shows the measured data: {error}</source>
+            <translation>Échec du spectre 2D, la carte montre les données mesurées : {error}</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Next&lt;/b&gt; goes to the next imaging step and reuses the current source; the numbered per-pixel steps compute on arrival when a source is known. &lt;b&gt;Back&lt;/b&gt; goes back, &lt;b&gt;Run remaining&lt;/b&gt; walks the rest of the numbered steps by itself. Each tool keeps its settings, drawn regions and results while you move between them.</source>
+            <translation>&lt;b&gt;Suivant&lt;/b&gt; passe à l’étape d’imagerie suivante et réutilise la source actuelle ; les étapes numérotées, pixel par pixel, calculent dès leur ouverture lorsqu’une source est connue. &lt;b&gt;Retour&lt;/b&gt; revient en arrière, &lt;b&gt;Exécuter le reste&lt;/b&gt; parcourt seul les étapes numérotées restantes. Chaque outil garde ses réglages, ses régions tracées et ses résultats quand vous passez de l’un à l’autre.</translation>
+        </message>
+        <message>
+            <source>Absorption maximum (nm)</source>
+            <translation>Maximum d’absorption (nm)</translation>
+        </message>
+        <message>
+            <source>Acceptor excitation</source>
+            <translation>Excitation de l'accepteur</translation>
+        </message>
+        <message>
+            <source>Add Min. photons at this time window to the list; each entry is read as a dataset of its own.</source>
+            <translation>Ajouter Photons min. avec cette fenêtre temporelle à la liste ; chaque entrée est lue comme un jeu de données à part.</translation>
+        </message>
+        <message>
+            <source>Add a simulated correlation curve whose answer is known (one diffusing species, N = 2, τD = 0.5 ms), to try a fit.</source>
+            <translation>Ajouter une courbe de corrélation simulée dont la réponse est connue (une espèce diffusante, N = 2, τD = 0,5 ms) pour essayer un ajustement.</translation>
+        </message>
+        <message>
+            <source>Add a simulated photon stream with 12 known bursts and select its detectors.</source>
+            <translation>Ajouter un flux de photons simulé avec 12 bursts connus et sélectionner ses détecteurs.</translation>
+        </message>
+        <message>
+            <source>Add every channel's LUT to the setup, or apply it.</source>
+            <translation>Ajouter la LUT de chaque voie à la configuration, ou l’appliquer.</translation>
+        </message>
+        <message>
+            <source>Add fit</source>
+            <translation>Ajouter un ajustement</translation>
+        </message>
+        <message>
+            <source>Add or remove files in the workflow's files step; this step searches all of them.</source>
+            <translation>Ajouter ou retirer des fichiers à l'étape des fichiers ; cette étape les parcourt tous.</translation>
+        </message>
+        <message>
+            <source>Add photon files in 2. Files &amp; Steps first.</source>
+            <translation>Ajoutez d’abord des fichiers de photons dans 2. Fichiers et étapes.</translation>
+        </message>
+        <message>
+            <source>Add the fit of a .fit.cs.pto file (written by Save Current Fit) to the session.</source>
+            <translation>Ajouter à la session l’ajustement d’un fichier .fit.cs.pto (écrit par Enregistrer l’ajustement actuel).</translation>
+        </message>
+        <message>
+            <source>Add the measurements in {step} first.</source>
+            <translation>Ajouter d'abord les mesures dans {step}.</translation>
+        </message>
+        <message>
+            <source>Added to ChiSurf.</source>
+            <translation>Ajouté à ChiSurf.</translation>
+        </message>
+        <message>
+            <source>Advanced shows the complete setup editor on this step.</source>
+            <translation>Avancé affiche l’éditeur complet de la configuration dans cette étape.</translation>
+        </message>
+        <message>
+            <source>Analysed with the measured setup “{name}”. Advanced shows each step.</source>
+            <translation>Analysé avec la configuration mesurée « {name} ». Avancé montre chaque étape.</translation>
+        </message>
+        <message>
+            <source>Apply the filter</source>
+            <translation>Appliquer le filtre</translation>
+        </message>
+        <message>
+            <source>Apply your physical pair explicitly.</source>
+            <translation>Appliquer explicitement votre paire physique.</translation>
+        </message>
+        <message>
+            <source>Auto range</source>
+            <translation>Plage automatique</translation>
+        </message>
+        <message>
+            <source>BOCPD change probability</source>
+            <translation>BOCPD : probabilité de changement</translation>
+        </message>
+        <message>
+            <source>BOCPD prior duration</source>
+            <translation>BOCPD : durée a priori</translation>
+        </message>
+        <message>
+            <source>Background (counts)</source>
+            <translation>Bruit de fond (coups)</translation>
+        </message>
+        <message>
+            <source>Background: not determined.</source>
+            <translation>Bruit de fond : non déterminé.</translation>
+        </message>
+        <message>
+            <source>Background: {share:.1%} of the photons in the window.</source>
+            <translation>Bruit de fond : {share:.1%} des photons de la fenêtre.</translation>
+        </message>
+        <message>
+            <source>Beta, the ratio of the excitation fluxes (acceptor to donor), used by the fit.</source>
+            <translation>Bêta, le rapport des flux d'excitation (accepteur sur donneur), utilisé par l'ajustement.</translation>
+        </message>
+        <message>
+            <source>Bin of the binned trace (ms)</source>
+            <translation>Classe de la trace (ms)</translation>
+        </message>
+        <message>
+            <source>Bin of the count-rate trace (ms)</source>
+            <translation>Classe de la trace de taux de comptage (ms)</translation>
+        </message>
+        <message>
+            <source>Bin time (µs)</source>
+            <translation>Durée de casier (µs)</translation>
+        </message>
+        <message>
+            <source>Bin width Δt (ns)</source>
+            <translation>Largeur de canal Δt (ns)</translation>
+        </message>
+        <message>
+            <source>Bin window (ms)</source>
+            <translation>Fenêtre de case (ms)</translation>
+        </message>
+        <message>
+            <source>Bins per cascade</source>
+            <translation>Classes par cascade</translation>
+        </message>
+        <message>
+            <source>Box XY (µm)</source>
+            <translation>Boîte XY (µm)</translation>
+        </message>
+        <message>
+            <source>Box Z (µm)</source>
+            <translation>Boîte Z (µm)</translation>
+        </message>
+        <message>
+            <source>Bright pixels per slice</source>
+            <translation>Pixels brillants par coupe</translation>
+        </message>
+        <message>
+            <source>Brightness (counts/s)</source>
+            <translation>Brillance (coups/s)</translation>
+        </message>
+        <message>
+            <source>Brightness (kHz/molecule)</source>
+            <translation>Brillance (kHz/molécule)</translation>
+        </message>
+        <message>
+            <source>Bring the dock forward that the next step is in: Read data while there is no curve, then Datasets.</source>
+            <translation>Amener au premier plan le panneau de l’étape suivante : Lire les données tant qu’il n’y a pas de courbe, puis Jeux de données.</translation>
+        </message>
+        <message>
+            <source>Brush size (px)</source>
+            <translation>Taille du pinceau (px)</translation>
+        </message>
+        <message>
+            <source>Brush width (px)</source>
+            <translation>Largeur du pinceau (px)</translation>
+        </message>
+        <message>
+            <source>Burst run: none picked</source>
+            <translation>Série de bursts : aucune choisie</translation>
+        </message>
+        <message>
+            <source>Burst run: {name}</source>
+            <translation>Série de bursts : {name}</translation>
+        </message>
+        <message>
+            <source>CUSUM background (Hz)</source>
+            <translation>CUSUM : bruit de fond (Hz)</translation>
+        </message>
+        <message>
+            <source>CUSUM signal/background</source>
+            <translation>CUSUM : signal/bruit de fond</translation>
+        </message>
+        <message>
+            <source>Cancel between input files and retain the previous table.</source>
+            <translation>Annuler entre deux fichiers d’entrée et garder le tableau précédent.</translation>
+        </message>
+        <message>
+            <source>Centre (ns)</source>
+            <translation>Centre (ns)</translation>
+        </message>
+        <message>
+            <source>Change data…</source>
+            <translation>Changer les données…</translation>
+        </message>
+        <message>
+            <source>Channels A</source>
+            <translation>Voies A</translation>
+        </message>
+        <message>
+            <source>Channels B</source>
+            <translation>Voies B</translation>
+        </message>
+        <message>
+            <source>ChiSurf analyses fluorescence measurements: decays, correlation curves, single-molecule photon streams and images.</source>
+            <translation>ChiSurf analyse des mesures de fluorescence : déclins, courbes de corrélation, flux de photons de molécules uniques et images.</translation>
+        </message>
+        <message>
+            <source>Choose a detector setup: its channels can then be paired.</source>
+            <translation>Choisissez une configuration de détecteurs : ses voies peuvent alors être appariées.</translation>
+        </message>
+        <message>
+            <source>Choose files to add to the workspace. Dropping them on the window does the same.</source>
+            <translation>Choisir les fichiers à ajouter à l’espace de travail. Les déposer sur la fenêtre a le même effet.</translation>
+        </message>
+        <message>
+            <source>Choose files to add: photon files, containers, curves, images, structures or setups. Dropping them on the window does the same.</source>
+            <translation>Choisir les fichiers à ajouter : fichiers de photons, conteneurs, courbes, images, structures ou configurations. Les déposer sur la fenêtre a le même effet.</translation>
+        </message>
+        <message>
+            <source>Choose photon files</source>
+            <translation>Choisir des fichiers de photons</translation>
+        </message>
+        <message>
+            <source>Choose the HYDRO program; the structures come from the workspace below.</source>
+            <translation>Choisissez le programme HYDRO ; les structures viennent de l’espace de travail ci-dessous.</translation>
+        </message>
+        <message>
+            <source>Choose the {label} among the datasets.</source>
+            <translation>Choisir {label} parmi les jeux de données.</translation>
+        </message>
+        <message>
+            <source>Choose your photon files next: a setup is then proposed from the first file, and you can check it here. Without data at hand, load the example.</source>
+            <translation>Choisissez ensuite vos fichiers de photons : une configuration est alors proposée d’après le premier fichier, et vous pouvez la vérifier ici. Sans données, chargez l’exemple.</translation>
+        </message>
+        <message>
+            <source>Clash weight</source>
+            <translation>Poids des recouvrements</translation>
+        </message>
+        <message>
+            <source>Clear the list, export the selected files or a report, hand the image on (the images are picked in the Input section).</source>
+            <translation>Vider la liste, exporter les fichiers sélectionnés ou un rapport, transmettre l’image (les images se choisissent dans la section Entrée).</translation>
+        </message>
+        <message>
+            <source>Close All Fits</source>
+            <translation>Fermer tous les ajustements</translation>
+        </message>
+        <message>
+            <source>Code width (ns)</source>
+            <translation>Largeur de code (ns)</translation>
+        </message>
+        <message>
+            <source>Comma-separated structural files (PDB or bead coordinate files). Picked in the Input table below.</source>
+            <translation>Fichiers de structure séparés par des virgules (PDB ou coordonnées de billes). Choisis dans le tableau Entrée ci-dessous.</translation>
+        </message>
+        <message>
+            <source>Compute and fit the histogram, and export the results.</source>
+            <translation>Calculer et ajuster l’histogramme, et exporter les résultats.</translation>
+        </message>
+        <message>
+            <source>Confidence level</source>
+            <translation>Niveau de confiance</translation>
+        </message>
+        <message>
+            <source>Confocal images and stacks: intensity, lifetime, phasor, colocalization and image correlation.</source>
+            <translation>Images et piles confocales : intensité, durée de vie, phaseur, colocalisation et corrélation d’images.</translation>
+        </message>
+        <message>
+            <source>Container: none opened</source>
+            <translation>Conteneur : aucun ouvert</translation>
+        </message>
+        <message>
+            <source>Container: {name}</source>
+            <translation>Conteneur : {name}</translation>
+        </message>
+        <message>
+            <source>Continue with a saved project (.cs.pto): its data, fits and results.</source>
+            <translation>Reprendre un projet enregistré (.cs.pto) : ses données, ajustements et résultats.</translation>
+        </message>
+        <message>
+            <source>Curve Fitting</source>
+            <translation>Ajuster des courbes</translation>
+        </message>
+        <message>
+            <source>Decades above ν</source>
+            <translation>Décades au-dessus de ν</translation>
+        </message>
+        <message>
+            <source>Decades below ν</source>
+            <translation>Décades sous ν</translation>
+        </message>
+        <message>
+            <source>Decays, correlation curves and histograms: add the files, choose a model in Datasets, press Add fit.</source>
+            <translation>Déclins, courbes de corrélation et histogrammes : ajoutez les fichiers, choisissez un modèle dans Jeux de données, appuyez sur Ajouter un ajustement.</translation>
+        </message>
+        <message>
+            <source>Delete preset</source>
+            <translation>Supprimer le préréglage</translation>
+        </message>
+        <message>
+            <source>Distance width σ_DA</source>
+            <translation>Largeur de distance σ_DA</translation>
+        </message>
+        <message>
+            <source>Done: {steps}.</source>
+            <translation>Terminé : {steps}.</translation>
+        </message>
+        <message>
+            <source>Donor excitation</source>
+            <translation>Excitation du donneur</translation>
+        </message>
+        <message>
+            <source>Donor-only fraction</source>
+            <translation>Fraction donneur seul</translation>
+        </message>
+        <message>
+            <source>Drag a dataset from the table above onto the row that says what it is.</source>
+            <translation>Faites glisser un jeu de données du tableau ci-dessus sur la ligne qui indique ce qu’il est.</translation>
+        </message>
+        <message>
+            <source>Drag further measurements from the table above into the table below.</source>
+            <translation>Faites glisser d’autres mesures du tableau ci-dessus dans le tableau ci-dessous.</translation>
+        </message>
+        <message>
+            <source>Draw or load a region first.</source>
+            <translation>Dessinez ou chargez d’abord une région.</translation>
+        </message>
+        <message>
+            <source>Drop the running simulation; the curves shown stay.</source>
+            <translation>Abandonner la simulation en cours ; les courbes affichées restent.</translation>
+        </message>
+        <message>
+            <source>Dwell (µs)</source>
+            <translation>Temps de séjour (µs)</translation>
+        </message>
+        <message>
+            <source>Emission maximum (nm)</source>
+            <translation>Maximum d’émission (nm)</translation>
+        </message>
+        <message>
+            <source>End of the gate {name}.</source>
+            <translation>Fin de la fenêtre {name}.</translation>
+        </message>
+        <message>
+            <source>Entropy weight ν</source>
+            <translation>Poids de l’entropie ν</translation>
+        </message>
+        <message>
+            <source>Error (%)</source>
+            <translation>Erreur (%)</translation>
+        </message>
+        <message>
+            <source>Example loaded (simulated). Press Run remaining to find and fit its bursts.</source>
+            <translation>Exemple chargé (simulé). Appuyez sur Exécuter le reste pour trouver et ajuster ses bursts.</translation>
+        </message>
+        <message>
+            <source>Example loaded. Press Run remaining to correlate it.</source>
+            <translation>Exemple chargé. Appuyez sur Exécuter le reste pour le corréler.</translation>
+        </message>
+        <message>
+            <source>Example loaded: a simulated µs-ALEX measurement (100 µs alternation) of low FRET, high FRET, donor-only and acceptor-only molecules.</source>
+            <translation>Exemple chargé : une mesure µs-ALEX simulée (alternance de 100 µs) de molécules à FRET faible, à FRET élevé, donneur seul et accepteur seul.</translation>
+        </message>
+        <message>
+            <source>Export results…</source>
+            <translation>Exporter les résultats…</translation>
+        </message>
+        <message>
+            <source>FCS Merger</source>
+            <translation>Fusion de courbes FCS</translation>
+        </message>
+        <message>
+            <source>FWHM (ns)</source>
+            <translation>Largeur à mi-hauteur (ns)</translation>
+        </message>
+        <message>
+            <source>FWHM {value} ns</source>
+            <translation>Largeur à mi-hauteur {value} ns</translation>
+        </message>
+        <message>
+            <source>Felekyan</source>
+            <translation>Felekyan</translation>
+        </message>
+        <message>
+            <source>Field (px)</source>
+            <translation>Champ (px)</translation>
+        </message>
+        <message>
+            <source>File: none</source>
+            <translation>Fichier : aucun</translation>
+        </message>
+        <message>
+            <source>File: {name}</source>
+            <translation>Fichier : {name}</translation>
+        </message>
+        <message>
+            <source>Files can also be dropped on this step.</source>
+            <translation>Les fichiers peuvent aussi être déposés sur cette étape.</translation>
+        </message>
+        <message>
+            <source>Files of this workflow</source>
+            <translation>Fichiers de ce flux de travail</translation>
+        </message>
+        <message>
+            <source>Files to correlate</source>
+            <translation>Fichiers à corréler</translation>
+        </message>
+        <message>
+            <source>Files: all {n} of the workflow</source>
+            <translation>Fichiers : les {n} du flux de travail</translation>
+        </message>
+        <message>
+            <source>Find the model structure the data supports (how many components, which terms): every structure the model declares is fitted and scored by a Monte Carlo tree search (MCTS), and the best one is applied to this fit. Shown only for models that can be searched.</source>
+            <translation>Trouver la structure de modèle que les données justifient (nombre de composantes, termes présents) : chaque structure déclarée par le modèle est ajustée et notée par une recherche arborescente Monte-Carlo (MCTS), et la meilleure est appliquée à cet ajustement. Visible seulement pour les modèles qui s’y prêtent.</translation>
+        </message>
+        <message>
+            <source>First (2nd axis)</source>
+            <translation>Premier (2e axe)</translation>
+        </message>
+        <message>
+            <source>First point</source>
+            <translation>Premier point</translation>
+        </message>
+        <message>
+            <source>Fit Summary &amp; Console:</source>
+            <translation>Résumé et sortie de l'ajustement :</translation>
+        </message>
+        <message>
+            <source>Fit each dataset first</source>
+            <translation>Ajuster d’abord chaque jeu de données</translation>
+        </message>
+        <message>
+            <source>Fit the hidden Markov model, look for the number of states, or stop.</source>
+            <translation>Ajuster le modèle de Markov caché, chercher le nombre d’états ou arrêter.</translation>
+        </message>
+        <message>
+            <source>Fit the selected data with the selected model: adds one fit for each selected dataset and opens its window.</source>
+            <translation>Ajuster les données sélectionnées avec le modèle choisi : ajoute un ajustement par jeu de données sélectionné et ouvre sa fenêtre.</translation>
+        </message>
+        <message>
+            <source>Fit the series to see the stack.</source>
+            <translation>Ajustez la série pour voir l’empilement.</translation>
+        </message>
+        <message>
+            <source>Fit the zero-lag decay</source>
+            <translation>Ajuster le déclin à retard nul</translation>
+        </message>
+        <message>
+            <source>Fit this decay</source>
+            <translation>Ajuster ce déclin</translation>
+        </message>
+        <message>
+            <source>Fit time shift and backgrounds</source>
+            <translation>Ajuster le décalage temporel et les bruits de fond</translation>
+        </message>
+        <message>
+            <source>Fix IRF background</source>
+            <translation>Fixer le bruit de fond de l’IRF</translation>
+        </message>
+        <message>
+            <source>Fix background</source>
+            <translation>Fixer le bruit de fond</translation>
+        </message>
+        <message>
+            <source>Fix donor-only fraction</source>
+            <translation>Fixer la fraction donneur seul</translation>
+        </message>
+        <message>
+            <source>Fix time shift</source>
+            <translation>Fixer le décalage temporel</translation>
+        </message>
+        <message>
+            <source>Fluctuations: correlate photon files, merge the curves and send them to a fit.</source>
+            <translation>Fluctuations : corréler les fichiers de photons, fusionner les courbes et les envoyer à un ajustement.</translation>
+        </message>
+        <message>
+            <source>Focus w0 (µm)</source>
+            <translation>Foyer w0 (µm)</translation>
+        </message>
+        <message>
+            <source>Focus z0 (µm)</source>
+            <translation>Foyer z0 (µm)</translation>
+        </message>
+        <message>
+            <source>Foerster radius of the donor-acceptor dye pair, in ångström.</source>
+            <translation>Rayon de Förster de la paire de fluorophores donneur-accepteur, en ångströms.</translation>
+        </message>
+        <message>
+            <source>Forget the finished entries.</source>
+            <translation>Oublier les entrées terminées.</translation>
+        </message>
+        <message>
+            <source>Frame (ms)</source>
+            <translation>Image (ms)</translation>
+        </message>
+        <message>
+            <source>Frame dur (ms)</source>
+            <translation>Durée d'image (ms)</translation>
+        </message>
+        <message>
+            <source>Frame interval (s)</source>
+            <translation>Intervalle entre images (s)</translation>
+        </message>
+        <message>
+            <source>Frame time (ms)</source>
+            <translation>Durée d'image (ms)</translation>
+        </message>
+        <message>
+            <source>Free end (ns)</source>
+            <translation>Fin libre (ns)</translation>
+        </message>
+        <message>
+            <source>Free start (ns)</source>
+            <translation>Début libre (ns)</translation>
+        </message>
+        <message>
+            <source>Gamma from</source>
+            <translation>Gamma d’après</translation>
+        </message>
+        <message>
+            <source>Gates in macro-time units, from the start of a period:</source>
+            <translation>Fenêtres en unités de macro-temps, depuis le début d'une période :</translation>
+        </message>
+        <message>
+            <source>Gaussian mean (ns)</source>
+            <translation>Moyenne gaussienne (ns)</translation>
+        </message>
+        <message>
+            <source>Gaussian sigma (ns)</source>
+            <translation>Sigma gaussien (ns)</translation>
+        </message>
+        <message>
+            <source>Gaussians</source>
+            <translation>Gaussiennes</translation>
+        </message>
+        <message>
+            <source>Generate the deterministic demonstration stream (a µs-ALEX measurement with bursts on two detectors) and load it.</source>
+            <translation>Générer le flux de démonstration, toujours identique (une mesure µs-ALEX avec des bursts sur deux détecteurs), et le charger.</translation>
+        </message>
+        <message>
+            <source>Go back to the detector setup, or clear what the browser holds (the files are picked in the Input section).</source>
+            <translation>Revenir à la configuration des détecteurs, ou vider le navigateur (les fichiers se choisissent dans la section Entrée).</translation>
+        </message>
+        <message>
+            <source>Go to the next step and add the measurements there.</source>
+            <translation>Passer à l’étape suivante et y ajouter les mesures.</translation>
+        </message>
+        <message>
+            <source>Hill fits the cooperativity too; One site holds the Hill coefficient at 1.</source>
+            <translation>Hill ajuste aussi la coopérativité ; « Un site » maintient le coefficient de Hill à 1.</translation>
+        </message>
+        <message>
+            <source>IRF background (counts)</source>
+            <translation>Bruit de fond de l’IRF (coups)</translation>
+        </message>
+        <message>
+            <source>IRF width (ps)</source>
+            <translation>Largeur de l’IRF (ps)</translation>
+        </message>
+        <message>
+            <source>Initial rate (1/s)</source>
+            <translation>Taux initial (1/s)</translation>
+        </message>
+        <message>
+            <source>Intensity map: none picked</source>
+            <translation>Carte d’intensité : aucune choisie</translation>
+        </message>
+        <message>
+            <source>Intensity map: {name}</source>
+            <translation>Carte d’intensité : {name}</translation>
+        </message>
+        <message>
+            <source>Invert several lags together</source>
+            <translation>Inverser plusieurs retards ensemble</translation>
+        </message>
+        <message>
+            <source>Kalman minimum length (bins)</source>
+            <translation>Kalman : longueur minimale (classes)</translation>
+        </message>
+        <message>
+            <source>Kalman z threshold</source>
+            <translation>Kalman : seuil z</translation>
+        </message>
+        <message>
+            <source>Keep the rejected photons</source>
+            <translation>Garder les photons rejetés</translation>
+        </message>
+        <message>
+            <source>Known lifetime (ns)</source>
+            <translation>Durée de vie connue (ns)</translation>
+        </message>
+        <message>
+            <source>Labelling file (fps.json)</source>
+            <translation>Fichier de marquage (fps.json)</translation>
+        </message>
+        <message>
+            <source>Lag (ms)</source>
+            <translation>Retard (ms)</translation>
+        </message>
+        <message>
+            <source>Lag window (ms)</source>
+            <translation>Largeur du retard (ms)</translation>
+        </message>
+        <message>
+            <source>Lamp scatter</source>
+            <translation>Diffusion de la lampe</translation>
+        </message>
+        <message>
+            <source>Largest σ (px)</source>
+            <translation>Plus grand σ (px)</translation>
+        </message>
+        <message>
+            <source>Last (2nd axis)</source>
+            <translation>Dernier (2e axe)</translation>
+        </message>
+        <message>
+            <source>Last point</source>
+            <translation>Dernier point</translation>
+        </message>
+        <message>
+            <source>Laurence</source>
+            <translation>Laurence</translation>
+        </message>
+        <message>
+            <source>Let Search model also try other ways of fitting each candidate structure: looser and tighter tolerances, the first declared start only, the parent's values as the start, a smaller first step. Each is scored like a structure, so one only wins by fitting better. Slower; use it when a structure fails to converge from its declared start. Saved to your settings.</source>
+            <translation>Chercher le modèle essaie aussi d’autres façons d’ajuster chaque structure : tolérances plus larges ou plus strictes, premier départ déclaré seulement, valeurs de la structure parente comme départ, premier pas plus petit. Chacune est notée comme une structure et ne l’emporte que si elle ajuste mieux. Plus lent ; utile quand une structure ne converge pas depuis son départ déclaré. Enregistré dans vos réglages.</translation>
+        </message>
+        <message>
+            <source>Lifetime of the first photon (ns)</source>
+            <translation>Durée de vie du premier photon (ns)</translation>
+        </message>
+        <message>
+            <source>Lifetime of the second photon (ns)</source>
+            <translation>Durée de vie du second photon (ns)</translation>
+        </message>
+        <message>
+            <source>Line (ms)</source>
+            <translation>Ligne (ms)</translation>
+        </message>
+        <message>
+            <source>Line dur (ms)</source>
+            <translation>Durée de ligne (ms)</translation>
+        </message>
+        <message>
+            <source>Line time (ms)</source>
+            <translation>Durée de ligne (ms)</translation>
+        </message>
+        <message>
+            <source>Load 40 simulated donor/acceptor traces with four known FRET states. The analysis starts when you press Run.</source>
+            <translation>Charger 40 traces donneur/accepteur simulées avec quatre états FRET connus. L’analyse démarre quand vous appuyez sur Exécuter.</translation>
+        </message>
+        <message>
+            <source>Load Fit…</source>
+            <translation>Charger un ajustement…</translation>
+        </message>
+        <message>
+            <source>Load a demo dataset to try the fusion analysis.</source>
+            <translation>Charger un jeu de données d’exemple pour essayer la fusion.</translation>
+        </message>
+        <message>
+            <source>Load a simulated measurement together with its detector setup.</source>
+            <translation>Charger une mesure simulée avec sa configuration de détecteurs.</translation>
+        </message>
+        <message>
+            <source>Load a simulated molecule that switches between two FRET states (20 and 80 ms, two detectors), to try the tool on data whose answer is known.</source>
+            <translation>Charger une molécule simulée qui passe d’un état FRET à l’autre (20 et 80 ms, deux détecteurs), pour essayer l’outil sur des données dont la réponse est connue.</translation>
+        </message>
+        <message>
+            <source>Load a small brightness map and a lifetime map with two lifetimes (3.5 and 1.5 ns).</source>
+            <translation>Charger une petite carte de brillance et une carte de durée de vie à deux valeurs (3,5 et 1,5 ns).</translation>
+        </message>
+        <message>
+            <source>Load the data (step Normalize IRF) and define both spectra first.</source>
+            <translation>Charger d'abord les données (étape Normalize IRF) et définir les deux spectres.</translation>
+        </message>
+        <message>
+            <source>Loaded: {name}</source>
+            <translation>Chargé : {name}</translation>
+        </message>
+        <message>
+            <source>Macro time (ms)</source>
+            <translation>Macro-temps (ms)</translation>
+        </message>
+        <message>
+            <source>Macro-time tick (ns)</source>
+            <translation>Pas de macro-temps (ns)</translation>
+        </message>
+        <message>
+            <source>Make an example photon file in the settings folder, add it to the workspace and convert it to a .pto container.</source>
+            <translation>Créer un fichier de photons d’exemple dans le dossier des réglages, l’ajouter à l’espace de travail et le convertir en conteneur .pto.</translation>
+        </message>
+        <message>
+            <source>Make four reference decays with a known anisotropy decay, load the slow protein's decay and queue all four for the batch.</source>
+            <translation>Créer quatre déclins de référence d’anisotropie connue, charger celui de la protéine lente et mettre les quatre en file pour le traitement par lots.</translation>
+        </message>
+        <message>
+            <source>Make the example photon file (two detectors with different micro-time decays) in the settings folder, add it to the workspace and read it.</source>
+            <translation>Créer le fichier de photons d’exemple (deux détecteurs aux déclins de microtemps différents) dans le dossier des réglages, l’ajouter à l’espace de travail et le lire.</translation>
+        </message>
+        <message>
+            <source>Make the example photon stream in the settings folder and queue it.</source>
+            <translation>Créer le flux de photons d’exemple dans le dossier des réglages et le mettre en file d’attente.</translation>
+        </message>
+        <message>
+            <source>Max dMT (ms)</source>
+            <translation>dMT max. (ms)</translation>
+        </message>
+        <message>
+            <source>Max gap (frames)</source>
+            <translation>Écart max. (images)</translation>
+        </message>
+        <message>
+            <source>Max gap (ticks)</source>
+            <translation>Intervalle max (tics)</translation>
+        </message>
+        <message>
+            <source>Max step (px)</source>
+            <translation>Pas max. (px)</translation>
+        </message>
+        <message>
+            <source>Max. photons</source>
+            <translation>Photons max.</translation>
+        </message>
+        <message>
+            <source>MaxEnt mode only</source>
+            <translation>Mode MaxEnt seulement</translation>
+        </message>
+        <message>
+            <source>Mean tau (ns)</source>
+            <translation>Tau moyen (ns)</translation>
+        </message>
+        <message>
+            <source>Median tau (ns)</source>
+            <translation>Tau médian (ns)</translation>
+        </message>
+        <message>
+            <source>Micro time from (ns)</source>
+            <translation>Microtemps de (ns)</translation>
+        </message>
+        <message>
+            <source>Micro time to (ns)</source>
+            <translation>Microtemps à (ns)</translation>
+        </message>
+        <message>
+            <source>Micro times A</source>
+            <translation>Microtemps A</translation>
+        </message>
+        <message>
+            <source>Micro times B</source>
+            <translation>Microtemps B</translation>
+        </message>
+        <message>
+            <source>Micro-time bin of the first photon</source>
+            <translation>Canal de microtemps du premier photon</translation>
+        </message>
+        <message>
+            <source>Micro-time bin of the second photon</source>
+            <translation>Canal de microtemps du second photon</translation>
+        </message>
+        <message>
+            <source>Micro-time range</source>
+            <translation>Plage de microtemps</translation>
+        </message>
+        <message>
+            <source>Micro-time ranges of channel A in micro-time bins, separated by semicolons: start-end;start-end. Empty: all.</source>
+            <translation>Plages de microtemps de la voie A en canaux de microtemps, séparées par des points-virgules : début-fin;début-fin. Vide : toutes.</translation>
+        </message>
+        <message>
+            <source>Micro-time ranges of channel B in micro-time bins, separated by semicolons: start-end;start-end. Empty: all.</source>
+            <translation>Plages de microtemps de la voie B en canaux de microtemps, séparées par des points-virgules : début-fin;début-fin. Vide : toutes.</translation>
+        </message>
+        <message>
+            <source>Micro-time shift (bins)</source>
+            <translation>Décalage du microtemps (canaux)</translation>
+        </message>
+        <message>
+            <source>Min dMT (ms)</source>
+            <translation>dMT min. (ms)</translation>
+        </message>
+        <message>
+            <source>Min separation (px)</source>
+            <translation>Séparation min. (px)</translation>
+        </message>
+        <message>
+            <source>Min. area (px)</source>
+            <translation>Aire min. (px)</translation>
+        </message>
+        <message>
+            <source>Min. distance (px)</source>
+            <translation>Distance min. (px)</translation>
+        </message>
+        <message>
+            <source>Min. distance (Å)</source>
+            <translation>Distance min. (Å)</translation>
+        </message>
+        <message>
+            <source>Needs both {x} and {y}.</source>
+            <translation>Nécessite {x} et {y}.</translation>
+        </message>
+        <message>
+            <source>Needs bursts with a FRET efficiency column.</source>
+            <translation>Nécessite des bursts avec une colonne d’efficacité FRET.</translation>
+        </message>
+        <message>
+            <source>Needs photon files: select them in the Input section and press Use selected.</source>
+            <translation>Nécessite des fichiers de photons : sélectionnez-les dans la section Entrée et appuyez sur Utiliser la sélection.</translation>
+        </message>
+        <message>
+            <source>Needs {what}.</source>
+            <translation>Nécessite {what}.</translation>
+        </message>
+        <message>
+            <source>Net (px)</source>
+            <translation>Net (px)</translation>
+        </message>
+        <message>
+            <source>Next: drop files anywhere on this window, or press Add data… to choose them. They are listed in the Datasets dock on the left.</source>
+            <translation>Étape suivante : déposez des fichiers n’importe où sur cette fenêtre ou appuyez sur Ajouter des données… pour les choisir. Ils figurent dans le panneau Jeux de données à gauche.</translation>
+        </message>
+        <message>
+            <source>Next: open the tool for your measurement below. It offers the loaded files under Input.</source>
+            <translation>Étape suivante : ouvrez ci-dessous l’outil adapté à votre mesure. Il propose les fichiers chargés sous Entrée.</translation>
+        </message>
+        <message>
+            <source>Next: press Fit in the Analysis dock. The parameters are listed there, the curves are in the fit's window.</source>
+            <translation>Étape suivante : appuyez sur Ajuster dans le panneau Analyse. Les paramètres y figurent, les courbes sont dans la fenêtre de l’ajustement.</translation>
+        </message>
+        <message>
+            <source>Next: select the data in the Datasets dock, choose a model there and press Add fit.</source>
+            <translation>Étape suivante : sélectionnez les données dans le panneau Jeux de données, choisissez-y un modèle et appuyez sur Ajouter un ajustement.</translation>
+        </message>
+        <message>
+            <source>No L-curve yet.</source>
+            <translation>Pas encore de courbe en L.</translation>
+        </message>
+        <message>
+            <source>No anisotropy decay yet.</source>
+            <translation>Pas encore de déclin d’anisotropie.</translation>
+        </message>
+        <message>
+            <source>No burst table loaded.</source>
+            <translation>Aucun tableau de bursts chargé.</translation>
+        </message>
+        <message>
+            <source>No bursts yet. Pick a burst run in the Input section.</source>
+            <translation>Pas encore de bursts. Choisissez une série de bursts dans la section Entrée.</translation>
+        </message>
+        <message>
+            <source>No detector setup is saved yet. Define one in Channel Definition, then press Reload.</source>
+            <translation>Aucune configuration de détecteurs enregistrée. Définissez-en une dans Définition des voies, puis appuyez sur Recharger.</translation>
+        </message>
+        <message>
+            <source>No detector setup yet. The setup says which detector records which colour and polarisation, and when each laser fires.</source>
+            <translation>Pas encore de configuration des détecteurs. Elle indique quel détecteur enregistre quelle couleur et quelle polarisation, et quand chaque laser émet.</translation>
+        </message>
+        <message>
+            <source>No fit yet. Add data first: drop files on the window, or press Add data… in the Read data dock.</source>
+            <translation>Pas encore d’ajustement. Ajoutez d’abord des données : déposez des fichiers sur la fenêtre ou appuyez sur Ajouter des données… dans le panneau Lire les données.</translation>
+        </message>
+        <message>
+            <source>No fit yet. Select the data in the Datasets dock, choose a model there and press Add fit.</source>
+            <translation>Pas encore d’ajustement. Sélectionnez les données dans le panneau Jeux de données, choisissez-y un modèle et appuyez sur Ajouter un ajustement.</translation>
+        </message>
+        <message>
+            <source>No fitted diffusion times</source>
+            <translation>Aucun temps de diffusion ajusté</translation>
+        </message>
+        <message>
+            <source>No image yet: pick one in the list on the left, or press Load example.</source>
+            <translation>Pas encore d’image : choisissez-en une dans la liste à gauche ou appuyez sur Charger l’exemple.</translation>
+        </message>
+        <message>
+            <source>No instrument response chosen: a synthetic one is used (IRF_w, IRF_k, IRF_pos below). Add the measured IRF as a dataset, then choose it here.</source>
+            <translation>Aucune réponse instrumentale choisie : une réponse synthétique est utilisée (IRF_w, IRF_k, IRF_pos ci-dessous). Ajoutez l’IRF mesurée comme jeu de données, puis choisissez-la ici.</translation>
+        </message>
+        <message>
+            <source>No instrument response chosen: the model cannot be computed without one. Add the measured IRF as a dataset, then choose it here.</source>
+            <translation>Aucune réponse instrumentale choisie : le modèle ne peut pas être calculé sans elle. Ajoutez l’IRF mesurée comme jeu de données, puis choisissez-la ici.</translation>
+        </message>
+        <message>
+            <source>No instrument response is picked.</source>
+            <translation>Aucune réponse instrumentale choisie.</translation>
+        </message>
+        <message>
+            <source>No result yet. Pick photon streams on the left, then press Estimate Background.</source>
+            <translation>Pas encore de résultat. Choisissez des flux de photons à gauche, puis appuyez sur Estimer le bruit de fond.</translation>
+        </message>
+        <message>
+            <source>No result yet. Pick photon streams, check the detectors, then press Compute.</source>
+            <translation>Pas encore de résultat. Choisissez des flux de photons, vérifiez les détecteurs, puis appuyez sur Calculer.</translation>
+        </message>
+        <message>
+            <source>No saved setups yet.</source>
+            <translation>Aucune configuration enregistrée.</translation>
+        </message>
+        <message>
+            <source>No style selected</source>
+            <translation>Aucun style sélectionné</translation>
+        </message>
+        <message>
+            <source>Node size (px)</source>
+            <translation>Taille des nœuds (px)</translation>
+        </message>
+        <message>
+            <source>None chosen yet: select photon files above and press Use selected, or press Load example.</source>
+            <translation>Aucun choisi : sélectionnez des fichiers de photons ci-dessus et appuyez sur Utiliser la sélection, ou appuyez sur Charger l’exemple.</translation>
+        </message>
+        <message>
+            <source>Not run: {step}. {reason}</source>
+            <translation>Non exécuté : {step}. {reason}</translation>
+        </message>
+        <message>
+            <source>Nothing is loading; a load in progress can be stopped here.</source>
+            <translation>Aucun chargement ; un chargement en cours peut être arrêté ici.</translation>
+        </message>
+        <message>
+            <source>Nothing is running; a computation in progress can be stopped here.</source>
+            <translation>Rien n’est en cours ; un calcul en cours peut être arrêté ici.</translation>
+        </message>
+        <message>
+            <source>Nothing is running; a conversion in progress can be stopped here.</source>
+            <translation>Rien n’est en cours ; une conversion en cours peut être arrêtée ici.</translation>
+        </message>
+        <message>
+            <source>Nothing is running; a running analysis can be stopped here.</source>
+            <translation>Rien n’est en cours ; une analyse en cours peut être arrêtée ici.</translation>
+        </message>
+        <message>
+            <source>Number of hidden states of the HMM, and a scan that suggests it.</source>
+            <translation>Nombre d’états cachés du HMM, et un balayage qui le propose.</translation>
+        </message>
+        <message>
+            <source>Number of hidden states of the model. BIC Elbow suggests one.</source>
+            <translation>Nombre d’états cachés du modèle. BIC Elbow en propose un.</translation>
+        </message>
+        <message>
+            <source>Number of lags</source>
+            <translation>Nombre de retards</translation>
+        </message>
+        <message>
+            <source>Open every remaining page one after the other. Press again to stop.</source>
+            <translation>Ouvrir toutes les pages restantes l’une après l’autre. Appuyez de nouveau pour arrêter.</translation>
+        </message>
+        <message>
+            <source>Open the correlation workflow: from photon files to correlation curves.</source>
+            <translation>Ouvrir le flux de travail de corrélation : des fichiers de photons aux courbes de corrélation.</translation>
+        </message>
+        <message>
+            <source>Open the imaging workflow: intensity, lifetime, phasor, correlation and more, per pixel.</source>
+            <translation>Ouvrir le flux de travail d’imagerie : intensité, durée de vie, phaseur, corrélation et plus, par pixel.</translation>
+        </message>
+        <message>
+            <source>Open the single-molecule workflow: from photon files to bursts, FRET and lifetimes.</source>
+            <translation>Ouvrir le flux de travail pour molécules uniques : des fichiers de photons aux bursts, au FRET et aux durées de vie.</translation>
+        </message>
+        <message>
+            <source>Optimise the VH shift, the sub-bin shifts, the IRF window and the IRF thresholds (their number is set in the IRF tab) for the lowest 2I*, then refit. The result is never worse than the current settings.</source>
+            <translation>Optimiser le décalage VH, les décalages inférieurs au canal, la fenêtre et les seuils de l’IRF (leur nombre est réglé dans l’onglet IRF) pour le plus petit 2I*, puis réajuster. Le résultat n’est jamais moins bon que les réglages actuels.</translation>
+        </message>
+        <message>
+            <source>Optimization iterations</source>
+            <translation>Itérations d’optimisation</translation>
+        </message>
+        <message>
+            <source>Optimize settings</source>
+            <translation>Optimiser les réglages</translation>
+        </message>
+        <message>
+            <source>Output: the measurement's container in the project: the original BID and its burst table, with provenance; it appears under its photon stream in the Datasets workspace. Legacy formats are exported from it by the legacy export plugin.</source>
+            <translation>Sortie : le conteneur de la mesure dans le projet, avec les BID d’origine, leur tableau de bursts et la provenance ; il apparaît sous son flux de photons dans Jeux de données. Les anciens formats en sont exportés par l’outil Legacy Export.</translation>
+        </message>
+        <message>
+            <source>Padding (±ms)</source>
+            <translation>Marge (±ms)</translation>
+        </message>
+        <message>
+            <source>Pair distance (px)</source>
+            <translation>Distance de paire (px)</translation>
+        </message>
+        <message>
+            <source>Periodic</source>
+            <translation>Périodique</translation>
+        </message>
+        <message>
+            <source>Photon / Burst Filter</source>
+            <translation>Filtre photons / bursts</translation>
+        </message>
+        <message>
+            <source>Photon file: none picked (choose one in the Data tab)</source>
+            <translation>Fichier de photons : aucun choisi (choisissez-en un dans l’onglet Données)</translation>
+        </message>
+        <message>
+            <source>Photon file: {name}</source>
+            <translation>Fichier de photons : {name}</translation>
+        </message>
+        <message>
+            <source>Photon files (or folders of them) to correlate; only the ticked ones are used.</source>
+            <translation>Fichiers de photons (ou dossiers) à corréler ; seuls ceux qui sont cochés sont utilisés.</translation>
+        </message>
+        <message>
+            <source>Photon rate (kHz)</source>
+            <translation>Taux de photons (kHz)</translation>
+        </message>
+        <message>
+            <source>Pick &lt;b&gt;Browser&lt;/b&gt; to choose a photon image. What you choose there becomes the &lt;b&gt;Image&lt;/b&gt; of every later step.</source>
+            <translation>Ouvrez &lt;b&gt;Navigateur&lt;/b&gt; pour choisir une image de photons. Ce que vous y choisissez devient l’&lt;b&gt;Image&lt;/b&gt; de toutes les étapes suivantes.</translation>
+        </message>
+        <message>
+            <source>Pick a burst run, then press Run variance analysis.</source>
+            <translation>Choisissez une série de bursts, puis appuyez sur Lancer l’analyse de variance.</translation>
+        </message>
+        <message>
+            <source>Pick photon streams in the Input section first.</source>
+            <translation>Choisissez d’abord des flux de photons dans la section Entrée.</translation>
+        </message>
+        <message>
+            <source>Pick structures in the Input table below</source>
+            <translation>Choisissez des structures dans le tableau Entrée ci-dessous</translation>
+        </message>
+        <message>
+            <source>Pick the decay from the workspace, save or transfer the estimated IRF.</source>
+            <translation>Choisir le déclin dans l’espace de travail, enregistrer ou transférer l’IRF estimée.</translation>
+        </message>
+        <message>
+            <source>Pixel dur (µs)</source>
+            <translation>Durée de pixel (µs)</translation>
+        </message>
+        <message>
+            <source>Pixel size (nm)</source>
+            <translation>Taille de pixel (nm)</translation>
+        </message>
+        <message>
+            <source>Plot from photon</source>
+            <translation>Tracer à partir du photon</translation>
+        </message>
+        <message>
+            <source>Plot up to photon (0 = all)</source>
+            <translation>Tracer jusqu’au photon (0 = tous)</translation>
+        </message>
+        <message>
+            <source>Polarized (VV, VH)</source>
+            <translation>Polarisé (VV, VH)</translation>
+        </message>
+        <message>
+            <source>Press &lt;b&gt;Load example&lt;/b&gt; at the top left.</source>
+            <translation>Appuyez sur &lt;b&gt;Charger l’exemple&lt;/b&gt; en haut à gauche.</translation>
+        </message>
+        <message>
+            <source>Press Calculate to draw the count rates.</source>
+            <translation>Appuyez sur Calculer pour tracer les taux de comptage.</translation>
+        </message>
+        <message>
+            <source>Press Clean up to see the cuts.</source>
+            <translation>Appuyez sur Nettoyer pour voir les coupures.</translation>
+        </message>
+        <message>
+            <source>Press Compute first.</source>
+            <translation>Appuyez d’abord sur Calculer.</translation>
+        </message>
+        <message>
+            <source>Press Compute to draw the distribution.</source>
+            <translation>Appuyez sur Calculer pour tracer la distribution.</translation>
+        </message>
+        <message>
+            <source>Press Correlate to see the curves.</source>
+            <translation>Appuyez sur Corréler pour voir les courbes.</translation>
+        </message>
+        <message>
+            <source>Press Estimate to see this plot.</source>
+            <translation>Appuyez sur Estimer pour voir ce graphique.</translation>
+        </message>
+        <message>
+            <source>Press Predict to sweep the dwell time.</source>
+            <translation>Appuyez sur Prédire pour balayer le temps de séjour.</translation>
+        </message>
+        <message>
+            <source>Press Prepare to see the report.</source>
+            <translation>Appuyez sur Prepare pour voir le rapport.</translation>
+        </message>
+        <message>
+            <source>Press Read with an empty File field to read the checked files.</source>
+            <translation>Appuyez sur Lire avec un champ Fichier vide pour lire les fichiers cochés.</translation>
+        </message>
+        <message>
+            <source>Project: {name}</source>
+            <translation>Projet : {name}</translation>
+        </message>
+        <message>
+            <source>Projects and export.</source>
+            <translation>Projets et export.</translation>
+        </message>
+        <message>
+            <source>R BG (Å)</source>
+            <translation>R BG (Å)</translation>
+        </message>
+        <message>
+            <source>R BR (Å)</source>
+            <translation>R BR (Å)</translation>
+        </message>
+        <message>
+            <source>R GR (Å)</source>
+            <translation>R GR (Å)</translation>
+        </message>
+        <message>
+            <source>ROI z (slices)</source>
+            <translation>ROI z (coupes)</translation>
+        </message>
+        <message>
+            <source>Rate A (kHz)</source>
+            <translation>Taux A (kHz)</translation>
+        </message>
+        <message>
+            <source>Rate B (kHz)</source>
+            <translation>Taux B (kHz)</translation>
+        </message>
+        <message>
+            <source>Read the file above with the file type and settings chosen here and add it to Datasets. A simulated experiment needs no file.</source>
+            <translation>Lire le fichier ci-dessus avec le type et les réglages choisis ici et l’ajouter aux Jeux de données. Une expérience simulée n’a pas besoin de fichier.</translation>
+        </message>
+        <message>
+            <source>Rebin counts</source>
+            <translation>Regrouper les comptages</translation>
+        </message>
+        <message>
+            <source>Rebin time axis</source>
+            <translation>Regrouper l’axe du temps</translation>
+        </message>
+        <message>
+            <source>Recent project</source>
+            <translation>Projet récent</translation>
+        </message>
+        <message>
+            <source>Recent projects</source>
+            <translation>Projets récents</translation>
+        </message>
+        <message>
+            <source>Refinement cycles</source>
+            <translation>Cycles d’affinement</translation>
+        </message>
+        <message>
+            <source>Reject afterpulsing and dark counts</source>
+            <translation>Rejeter les post-impulsions et les coups d’obscurité</translation>
+        </message>
+        <message>
+            <source>Reject scattered light (IRF)</source>
+            <translation>Rejeter la lumière diffusée (IRF)</translation>
+        </message>
+        <message>
+            <source>Remove every time window: one dataset is read, at Min. photons and the time window above.</source>
+            <translation>Retirer toutes les fenêtres temporelles : un seul jeu de données est lu, avec Photons min. et la fenêtre temporelle ci-dessus.</translation>
+        </message>
+        <message>
+            <source>Remove input files (they are picked in the Input section below).</source>
+            <translation>Retirer des fichiers d’entrée (ils se choisissent dans la section Entrée ci-dessous).</translation>
+        </message>
+        <message>
+            <source>Remove the current table, histogram and row selection.</source>
+            <translation>Retirer le tableau, l’histogramme et la sélection de lignes actuels.</translation>
+        </message>
+        <message>
+            <source>Remove the curves.</source>
+            <translation>Retirer les courbes.</translation>
+        </message>
+        <message>
+            <source>Remove {name} from the analysis.</source>
+            <translation>Retirer {name} de l’analyse.</translation>
+        </message>
+        <message>
+            <source>Replace the bursts by a simulated example: 16 bursts of 1000 photons with a lifetime of 2 ns. Saved measurement files are not changed.</source>
+            <translation>Remplacer les bursts par un exemple simulé : 16 bursts de 1000 photons avec une durée de vie de 2 ns. Les fichiers de mesure enregistrés ne sont pas modifiés.</translation>
+        </message>
+        <message>
+            <source>Replace the files and the detector setup of this workflow by the example? Your files and results stay in the project.</source>
+            <translation>Remplacer les fichiers et la configuration des détecteurs de ce flux de travail par l’exemple ? Vos fichiers et résultats restent dans le projet.</translation>
+        </message>
+        <message>
+            <source>Replace the stack by a generated one with five beads of known size (a demo, not data).</source>
+            <translation>Remplacer la pile par une pile générée de cinq billes de taille connue (une démonstration, pas une mesure).</translation>
+        </message>
+        <message>
+            <source>Replace the traces by a generated three-state trace with known means and dwell times (a demo, not data).</source>
+            <translation>Remplacer les traces par une trace générée à trois états, de moyennes et temps de séjour connus (une démonstration, pas une mesure).</translation>
+        </message>
+        <message>
+            <source>Ring width (cyc/px)</source>
+            <translation>Largeur d'anneau (cyc/px)</translation>
+        </message>
+        <message>
+            <source>Rotation b, rho (ns)</source>
+            <translation>Rotation b, rho (ns)</translation>
+        </message>
+        <message>
+            <source>Routing channels of signal A, separated by commas or spaces. Empty: all detectors.</source>
+            <translation>Voies de routage du signal A, séparées par des virgules ou des espaces. Vide : tous les détecteurs.</translation>
+        </message>
+        <message>
+            <source>Routing channels of signal B, separated by commas or spaces. Empty: all detectors.</source>
+            <translation>Voies de routage du signal B, séparées par des virgules ou des espaces. Vide : tous les détecteurs.</translation>
+        </message>
+        <message>
+            <source>Run FCS, then select a curve</source>
+            <translation>Lancez FCS, puis sélectionnez une courbe</translation>
+        </message>
+        <message>
+            <source>Run or stop the correlation.</source>
+            <translation>Lancer ou arrêter la corrélation.</translation>
+        </message>
+        <message>
+            <source>Run the analysis.</source>
+            <translation>Lancer l’analyse.</translation>
+        </message>
+        <message>
+            <source>Run this step and every step after it in order, waiting for each to finish. Press again to stop.</source>
+            <translation>Exécuter cette étape et toutes les suivantes dans l’ordre, en attendant la fin de chacune. Appuyez de nouveau pour arrêter.</translation>
+        </message>
+        <message>
+            <source>Run {step} first: more samples are processed as the first data was.</source>
+            <translation>Lancer d'abord {step} : les échantillons suivants sont traités comme les premières données.</translation>
+        </message>
+        <message>
+            <source>Run {step} first: this step reads its bursts.</source>
+            <translation>Lancer d'abord {step} : cette étape lit ses bursts.</translation>
+        </message>
+        <message>
+            <source>Running step {n} of {total}: {step}</source>
+            <translation>Étape {n} sur {total} en cours : {step}</translation>
+        </message>
+        <message>
+            <source>R₀ BG (Å)</source>
+            <translation>R₀ BG (Å)</translation>
+        </message>
+        <message>
+            <source>R₀ BR (Å)</source>
+            <translation>R₀ BR (Å)</translation>
+        </message>
+        <message>
+            <source>R₀ GR (Å)</source>
+            <translation>R₀ GR (Å)</translation>
+        </message>
+        <message>
+            <source>Sample rate (Hz)</source>
+            <translation>Fréquence d’échantillonnage (Hz)</translation>
+        </message>
+        <message>
+            <source>Sample…</source>
+            <translation>Échantillonner…</translation>
+        </message>
+        <message>
+            <source>Save All Fits…</source>
+            <translation>Enregistrer tous les ajustements…</translation>
+        </message>
+        <message>
+            <source>Save Current Fit…</source>
+            <translation>Enregistrer l’ajustement actuel…</translation>
+        </message>
+        <message>
+            <source>Save P(R_DA)</source>
+            <translation>Enregistrer P(R_DA)</translation>
+        </message>
+        <message>
+            <source>Save every burst passing the current gates as CSV.</source>
+            <translation>Enregistrer en CSV chaque burst qui satisfait les sélections actuelles.</translation>
+        </message>
+        <message>
+            <source>Save movie</source>
+            <translation>Enregistrer le film</translation>
+        </message>
+        <message>
+            <source>Save or transfer the estimated IRF.</source>
+            <translation>Enregistrer ou transférer l’IRF estimée.</translation>
+        </message>
+        <message>
+            <source>Save project…</source>
+            <translation>Enregistrer le projet…</translation>
+        </message>
+        <message>
+            <source>Save selected table rows that also pass the current gates.</source>
+            <translation>Enregistrer les lignes sélectionnées qui satisfont aussi les sélections actuelles.</translation>
+        </message>
+        <message>
+            <source>Save the results, or process many files with the same settings.</source>
+            <translation>Enregistrer les résultats, ou traiter de nombreux fichiers avec les mêmes réglages.</translation>
+        </message>
+        <message>
+            <source>Saved the merge of {n} curves to {file}.</source>
+            <translation>Fusion de {n} courbes enregistrée dans {file}.</translation>
+        </message>
+        <message>
+            <source>Scale channel width</source>
+            <translation>Mettre à l’échelle la largeur de canal</translation>
+        </message>
+        <message>
+            <source>Scan the rise position</source>
+            <translation>Balayer la position de la montée</translation>
+        </message>
+        <message>
+            <source>Search fit settings too</source>
+            <translation>Explorer aussi les réglages d’ajustement</translation>
+        </message>
+        <message>
+            <source>Search model</source>
+            <translation>Chercher le modèle</translation>
+        </message>
+        <message>
+            <source>Select a file to see its trace.</source>
+            <translation>Sélectionnez un fichier pour voir sa trace.</translation>
+        </message>
+        <message>
+            <source>Select rows in the bursts table first.</source>
+            <translation>Sélectionnez d’abord des lignes dans le tableau des bursts.</translation>
+        </message>
+        <message>
+            <source>Settings…</source>
+            <translation>Réglages…</translation>
+        </message>
+        <message>
+            <source>Setup help</source>
+            <translation>Aide sur la configuration</translation>
+        </message>
+        <message>
+            <source>Setup, files or search settings changed: run {step} again</source>
+            <translation>Setup, fichiers ou réglages de recherche modifiés : relancez {step}</translation>
+        </message>
+        <message>
+            <source>Simple fitted diffusion time: one estimate point. MaxEnt mode shows the diffusion-time distribution P(τ_D).</source>
+            <translation>Temps de diffusion ajusté simplement : une seule valeur estimée. Le mode MaxEnt montre la distribution des temps de diffusion P(τ_D).</translation>
+        </message>
+        <message>
+            <source>Simple or Advanced.</source>
+            <translation>Simple ou avancé.</translation>
+        </message>
+        <message>
+            <source>Simulate an image whose objects have known lifetimes and load it, to compare a detection with the known answer.</source>
+            <translation>Simuler une image dont les objets ont des durées de vie connues et la charger, pour comparer une détection à la réponse connue.</translation>
+        </message>
+        <message>
+            <source>Simulate an image whose regions have known lifetimes and detect them, to compare a fitted lifetime with the known answer.</source>
+            <translation>Simuler une image dont les régions ont des durées de vie connues et les détecter, pour comparer une durée de vie ajustée à la valeur connue.</translation>
+        </message>
+        <message>
+            <source>Simulate two small confocal scans, add them to the workspace and show them, so the browser can be tried without data of your own.</source>
+            <translation>Simuler deux petits balayages confocaux, les ajouter à l’espace de travail et les afficher, pour essayer le navigateur sans données personnelles.</translation>
+        </message>
+        <message>
+            <source>Simulate two small photon files, add them to the workspace and list them, to try the browser without data of your own.</source>
+            <translation>Simuler deux petits fichiers de photons, les ajouter à l’espace de travail et les lister, pour essayer le navigateur sans données personnelles.</translation>
+        </message>
+        <message>
+            <source>Simulated annealing</source>
+            <translation>Recuit simulé</translation>
+        </message>
+        <message>
+            <source>Simulating the example measurement (some seconds, the first time only)…</source>
+            <translation>Simulation de la mesure d’exemple (quelques secondes, la première fois seulement)…</translation>
+        </message>
+        <message>
+            <source>Single molecules: find bursts in photon files, then FRET, lifetimes and kinetics, step by step.</source>
+            <translation>Molécules uniques : trouver les bursts dans les fichiers de photons, puis FRET, durées de vie et cinétique, étape par étape.</translation>
+        </message>
+        <message>
+            <source>Single pulse</source>
+            <translation>Impulsion unique</translation>
+        </message>
+        <message>
+            <source>Smallest σ (px)</source>
+            <translation>Plus petit σ (px)</translation>
+        </message>
+        <message>
+            <source>Smoothing (rings)</source>
+            <translation>Lissage (anneaux)</translation>
+        </message>
+        <message>
+            <source>Stacked VV/VH</source>
+            <translation>VV/VH mis bout à bout</translation>
+        </message>
+        <message>
+            <source>Start from last poses</source>
+            <translation>Partir des dernières poses</translation>
+        </message>
+        <message>
+            <source>Start of the gate {name}.</source>
+            <translation>Début de la fenêtre {name}.</translation>
+        </message>
+        <message>
+            <source>Start λ</source>
+            <translation>λ de départ</translation>
+        </message>
+        <message>
+            <source>Step (ms)</source>
+            <translation>Pas (ms)</translation>
+        </message>
+        <message>
+            <source>Step through</source>
+            <translation>Parcourir pas à pas</translation>
+        </message>
+        <message>
+            <source>Stop at the current page.</source>
+            <translation>Arrêter à la page actuelle.</translation>
+        </message>
+        <message>
+            <source>Stop before the next file; the current conversion finishes.</source>
+            <translation>Arrêter avant le fichier suivant ; la conversion en cours se termine.</translation>
+        </message>
+        <message>
+            <source>Stopped.</source>
+            <translation>Arrêté.</translation>
+        </message>
+        <message>
+            <source>Stopped. The curves are those of the run before.</source>
+            <translation>Arrêté. Les courbes sont celles du calcul précédent.</translation>
+        </message>
+        <message>
+            <source>Style file</source>
+            <translation>Fichier de style</translation>
+        </message>
+        <message>
+            <source>TAC channel width (ns)</source>
+            <translation>Largeur de canal TAC (ns)</translation>
+        </message>
+        <message>
+            <source>Tail delay (ns)</source>
+            <translation>Début après le maximum (ns)</translation>
+        </message>
+        <message>
+            <source>The E–S map appears when accurate FRET is done.</source>
+            <translation>La carte E–S apparaît quand le FRET corrigé est calculé.</translation>
+        </message>
+        <message>
+            <source>The burst search and every later step read the detectors and excitation windows of this setup.</source>
+            <translation>La recherche de bursts et toutes les étapes suivantes lisent les détecteurs et les fenêtres d’excitation de cette configuration.</translation>
+        </message>
+        <message>
+            <source>The burst table has no values for this plot.</source>
+            <translation>Le tableau des bursts n'a pas de valeurs pour ce graphique.</translation>
+        </message>
+        <message>
+            <source>The chosen correlation curves appear here.</source>
+            <translation>Les courbes de corrélation choisies apparaissent ici.</translation>
+        </message>
+        <message>
+            <source>The dT plot ends before this photon (counted from 0; 0 = all). It changes the plot only: the filter always uses every photon.</source>
+            <translation>Le graphique dT s’arrête avant ce photon (compté à partir de 0 ; 0 = tous). Cela ne change que le graphique : le filtre utilise toujours tous les photons.</translation>
+        </message>
+        <message>
+            <source>The dT plot starts at this photon (counted from 0). It changes the plot only: the filter always uses every photon.</source>
+            <translation>Le graphique dT commence à ce photon (compté à partir de 0). Cela ne change que le graphique : le filtre utilise toujours tous les photons.</translation>
+        </message>
+        <message>
+            <source>The example could not be made: {error}</source>
+            <translation>L’exemple n’a pas pu être créé : {error}</translation>
+        </message>
+        <message>
+            <source>The files come from the Datasets workspace: drop TTTR files (or a container) on the ChiSurf window and pick their streams in the &lt;b&gt;Input&lt;/b&gt; section above the list. Each file has a tick box. With several files, &lt;b&gt;Correlate files separately&lt;/b&gt; correlates each on its own and the merger averages them; off, their photons are stacked into one stream first. The two step switches below decide whether the photon filter and the merger are part of the run; a switched-off step is grey in the rail and Back / Next skip it.</source>
+            <translation>Les fichiers viennent de l’espace de travail Jeux de données : déposez des fichiers TTTR (ou un conteneur) sur la fenêtre de ChiSurf et choisissez leurs flux dans la section &lt;b&gt;Entrée&lt;/b&gt; au-dessus de la liste. Chaque fichier a une case à cocher. Avec plusieurs fichiers, &lt;b&gt;Corréler les fichiers séparément&lt;/b&gt; corrèle chacun à part et la fusion en fait la moyenne ; désactivé, leurs photons sont d’abord réunis en un seul flux. Les deux interrupteurs ci-dessous décident si le filtre de photons et la fusion font partie du calcul ; une étape désactivée est grise dans la barre et Retour / Suivant la sautent.</translation>
+        </message>
+        <message>
+            <source>The format of the file. Its settings (columns, header rows, time per channel) are below; check them before you read.</source>
+            <translation>Le format du fichier. Ses réglages (colonnes, lignes d’en-tête, temps par canal) sont en dessous ; vérifiez-les avant la lecture.</translation>
+        </message>
+        <message>
+            <source>The highlighted control takes no click now. Its tooltip says what it needs; you can also go on without it.</source>
+            <translation>L'élément mis en évidence n'accepte pas de clic pour le moment. Son infobulle indique ce qu'il lui faut ; vous pouvez aussi continuer sans lui.</translation>
+        </message>
+        <message>
+            <source>The isotherm appears after the fit.</source>
+            <translation>L’isotherme apparaît après l’ajustement.</translation>
+        </message>
+        <message>
+            <source>The kind of measurement: decays (TCSPC), correlation curves (FCS), histograms and so on. It decides which file types can be read and which models can be fitted.</source>
+            <translation>Le type de mesure : déclins (TCSPC), courbes de corrélation (FCS), histogrammes, etc. Il détermine les types de fichiers lisibles et les modèles ajustables.</translation>
+        </message>
+        <message>
+            <source>The last curve file read. Files enter ChiSurf by a drop on the window or with Add data…; Read reads this one again with the file type and settings chosen here.</source>
+            <translation>Le dernier fichier de courbe lu. Les fichiers entrent dans ChiSurf en les déposant sur la fenêtre ou avec Ajouter des données… ; Lire relit celui-ci avec le type de fichier et les réglages choisis ici.</translation>
+        </message>
+        <message>
+            <source>The line under the tool's name shows the &lt;b&gt;Image&lt;/b&gt; the Browser picked and the file with the &lt;b&gt;Maps (HDF5)&lt;/b&gt; the Intensity step created; Number and Brightness, Mean Micro-Time, Phasor and MLE enrich that same file.</source>
+            <translation>La ligne sous le nom de l’outil montre l’&lt;b&gt;Image&lt;/b&gt; choisie dans le navigateur et le fichier des &lt;b&gt;Cartes (HDF5)&lt;/b&gt; créé par l’étape Intensité ; Number and Brightness, micro-temps moyen, Phaseur et MLE complètent ce même fichier.</translation>
+        </message>
+        <message>
+            <source>The mean of the ticked curves appears here.</source>
+            <translation>La moyenne des courbes cochées apparaît ici.</translation>
+        </message>
+        <message>
+            <source>The model a new fit of the selected data uses. Only models that can describe the selected data are listed.</source>
+            <translation>Le modèle d’un nouvel ajustement des données sélectionnées. Seuls les modèles capables de décrire ces données sont proposés.</translation>
+        </message>
+        <message>
+            <source>The project's file name; double-click to open it.</source>
+            <translation>Nom de fichier du projet ; double-cliquez pour l’ouvrir.</translation>
+        </message>
+        <message>
+            <source>The projects opened last. Double-click one to open it.</source>
+            <translation>Les derniers projets ouverts. Double-cliquez sur l’un d’eux pour l’ouvrir.</translation>
+        </message>
+        <message>
+            <source>The ways to analyse data: curves, single-molecule bursts and images.</source>
+            <translation>Les façons d’analyser les données : courbes, bursts de molécules uniques et images.</translation>
+        </message>
+        <message>
+            <source>There was nothing to run from this step on.</source>
+            <translation>Il n’y avait rien à exécuter à partir de cette étape.</translation>
+        </message>
+        <message>
+            <source>This detector setup has no logical channels. Add detectors and excitation windows to it in Channel Definition, then press Reload.</source>
+            <translation>Cette configuration n’a pas de voies logiques. Ajoutez-y des détecteurs et des fenêtres d’excitation dans Définition des voies, puis appuyez sur Recharger.</translation>
+        </message>
+        <message>
+            <source>This tool is kept for old projects. For new work use VV/VH G-Factor and read the decays with their polarization.</source>
+            <translation>Cet outil est conservé pour les anciens projets. Pour un nouveau travail, utilisez VV/VH G-Factor et lisez les déclins avec leur polarisation.</translation>
+        </message>
+        <message>
+            <source>Threshold (σ)</source>
+            <translation>Seuil (σ)</translation>
+        </message>
+        <message>
+            <source>Tile (px)</source>
+            <translation>Mosaïque (px)</translation>
+        </message>
+        <message>
+            <source>Tile step (px)</source>
+            <translation>Pas de mosaïque (px)</translation>
+        </message>
+        <message>
+            <source>Time shift (channels)</source>
+            <translation>Décalage temporel (canaux)</translation>
+        </message>
+        <message>
+            <source>To define, import or save a setup yourself, tick Advanced at the top left.</source>
+            <translation>Pour définir, importer ou enregistrer vous-même une configuration, cochez Avancé en haut à gauche.</translation>
+        </message>
+        <message>
+            <source>Translation (Å)</source>
+            <translation>Translation (Å)</translation>
+        </message>
+        <message>
+            <source>Trial lifetimes</source>
+            <translation>Durées de vie d’essai</translation>
+        </message>
+        <message>
+            <source>True D (px²/frame)</source>
+            <translation>D vrai (px²/image)</translation>
+        </message>
+        <message>
+            <source>True κ²</source>
+            <translation>κ² vrai</translation>
+        </message>
+        <message>
+            <source>Unit of the start value and the result; empty for a number without a unit.</source>
+            <translation>Unité de la valeur de départ et du résultat ; vide pour un nombre sans unité.</translation>
+        </message>
+        <message>
+            <source>Unload filters</source>
+            <translation>Décharger les filtres</translation>
+        </message>
+        <message>
+            <source>Use max</source>
+            <translation>Utiliser le max.</translation>
+        </message>
+        <message>
+            <source>Use min</source>
+            <translation>Utiliser le min.</translation>
+        </message>
+        <message>
+            <source>Use the micro times</source>
+            <translation>Utiliser les microtemps</translation>
+        </message>
+        <message>
+            <source>VH (perpendicular)</source>
+            <translation>VH (perpendiculaire)</translation>
+        </message>
+        <message>
+            <source>VV (parallel)</source>
+            <translation>VV (parallèle)</translation>
+        </message>
+        <message>
+            <source>VV/VH (both together)</source>
+            <translation>VV/VH (les deux ensemble)</translation>
+        </message>
+        <message>
+            <source>Wahl</source>
+            <translation>Wahl</translation>
+        </message>
+        <message>
+            <source>Weight of a photon by its distance in time: Laplace falls off exponentially.</source>
+            <translation>Poids d'un photon selon sa distance dans le temps : Laplace décroît exponentiellement.</translation>
+        </message>
+        <message>
+            <source>What the two tabs are for, and the one-click bridge to the detector setup.</source>
+            <translation>À quoi servent les deux onglets, et le lien direct vers la configuration des détecteurs.</translation>
+        </message>
+        <message>
+            <source>Where the project file lies.</source>
+            <translation>Emplacement du fichier de projet.</translation>
+        </message>
+        <message>
+            <source>Window start (bin)</source>
+            <translation>Début de fenêtre (case)</translation>
+        </message>
+        <message>
+            <source>Window stop (bin)</source>
+            <translation>Fin de fenêtre (case)</translation>
+        </message>
+        <message>
+            <source>Write the bursts of a .pto container for other programs: as a burst folder (bi4_bur) or as ALEX-Suite CSV files.</source>
+            <translation>Écrire les bursts d’un conteneur .pto pour d’autres programmes : en dossier de bursts (bi4_bur) ou en fichiers CSV ALEX-Suite.</translation>
+        </message>
+        <message>
+            <source>k (1/s)</source>
+            <translation>k (1/s)</translation>
+        </message>
+        <message>
+            <source>k(1→2) (1/s)</source>
+            <translation>k(1→2) (1/s)</translation>
+        </message>
+        <message>
+            <source>k(2→1) (1/s)</source>
+            <translation>k(2→1) (1/s)</translation>
+        </message>
+        <message>
+            <source>k₁₂ (1/s)</source>
+            <translation>k₁₂ (1/s)</translation>
+        </message>
+        <message>
+            <source>k₂₁ (1/s)</source>
+            <translation>k₂₁ (1/s)</translation>
+        </message>
+        <message>
+            <source>log₁₀ λ (0: automatic)</source>
+            <translation>log₁₀ λ (0 : automatique)</translation>
+        </message>
+        <message>
+            <source>no measurement</source>
+            <translation>aucune mesure</translation>
+        </message>
+        <message>
+            <source>none chosen</source>
+            <translation>aucun choix</translation>
+        </message>
+        <message>
+            <source>the kinetics could not be resolved: {error}</source>
+            <translation>la cinétique n’a pas pu être résolue : {error}</translation>
+        </message>
+        <message>
+            <source>the process ended with code {n}</source>
+            <translation>le processus s’est terminé avec le code {n}</translation>
+        </message>
+        <message>
+            <source>vx (µm/s)</source>
+            <translation>vx (µm/s)</translation>
+        </message>
+        <message>
+            <source>vy (µm/s)</source>
+            <translation>vy (µm/s)</translation>
+        </message>
+        <message>
+            <source>w_r (µm)</source>
+            <translation>w_r (µm)</translation>
+        </message>
+        <message>
+            <source>w_z (µm)</source>
+            <translation>w_z (µm)</translation>
+        </message>
+        <message>
+            <source>x (nm)</source>
+            <translation>x (nm)</translation>
+        </message>
+        <message>
+            <source>x (µm)</source>
+            <translation>x (µm)</translation>
+        </message>
+        <message>
+            <source>y (nm)</source>
+            <translation>y (nm)</translation>
+        </message>
+        <message>
+            <source>z (nm)</source>
+            <translation>z (nm)</translation>
+        </message>
+        <message>
+            <source>z0/w0</source>
+            <translation>z0/w0</translation>
+        </message>
+        <message>
+            <source>{name} was read. It is listed in Datasets.</source>
+            <translation>{name} a été lu. Il figure dans Jeux de données.</translation>
+        </message>
+        <message>
+            <source>{n} curves. Untick those that do not belong, then press Add to ChiSurf.</source>
+            <translation>{n} courbes. Décochez celles qui ne conviennent pas, puis appuyez sur Ajouter à ChiSurf.</translation>
+        </message>
+        <message>
+            <source>{n} curves: choose one under Decay to see its names.</source>
+            <translation>{n} courbes : choisissez-en une sous Déclin pour voir ses noms.</translation>
+        </message>
+        <message>
+            <source>{n} measurements</source>
+            <translation>{n} mesures</translation>
+        </message>
+        <message>
+            <source>{n} photons</source>
+            <translation>{n} photons</translation>
+        </message>
+        <message>
+            <source>{n} saved setups.</source>
+            <translation>{n} configurations enregistrées.</translation>
+        </message>
+        <message>
+            <source>{step} cancelled. Previous results kept.</source>
+            <translation>{step} annulé. Les résultats précédents sont conservés.</translation>
+        </message>
+        <message>
+            <source>{step} failed: {reason}</source>
+            <translation>Échec de {step} : {reason}</translation>
+        </message>
+        <message>
+            <source>{step}: {message}</source>
+            <translation>{step} : {message}</translation>
+        </message>
+        <message>
+            <source>τ from (ns)</source>
+            <translation>τ de (ns)</translation>
+        </message>
+        <message>
+            <source>τ max (ns)</source>
+            <translation>τ max. (ns)</translation>
+        </message>
+        <message>
+            <source>τ min (ns)</source>
+            <translation>τ min. (ns)</translation>
+        </message>
+        <message>
+            <source>τ points</source>
+            <translation>Points τ</translation>
+        </message>
+        <message>
+            <source>τ to (ns)</source>
+            <translation>τ à (ns)</translation>
+        </message>
+        <message>
+            <source>τ0 (ns)</source>
+            <translation>τ0 (ns)</translation>
+        </message>
+        <message>
+            <source>τ_D max (ms)</source>
+            <translation>τ_D max. (ms)</translation>
+        </message>
+        <message>
+            <source>τ_D min (ms)</source>
+            <translation>τ_D min. (ms)</translation>
+        </message>
+        <message>
+            <source>τ_D(0) (ns)</source>
+            <translation>τ_D(0) (ns)</translation>
+        </message>
+        <message>
+            <source>τ_D(A) (ns)</source>
+            <translation>τ_D(A) (ns)</translation>
+        </message>
+        <message>
+            <source>χ²ᵣ = {chi2r}  ·  {n} data points  ·  {free} free parameters</source>
+            <translation>χ²ᵣ = {chi2r}  ·  {n} points de données  ·  {free} paramètres libres</translation>
+        </message>
+        <message>
+            <source>⟨t⟩ max (ns)</source>
+            <translation>⟨t⟩ max (ns)</translation>
+        </message>
+        <message>
+            <source>⟨t⟩ min (ns)</source>
+            <translation>⟨t⟩ min (ns)</translation>
+        </message>
+        <message>
+            <source>3D (solution)</source>
+            <translation>3D (solution)</translation>
+        </message>
+        <message>
+            <source>2D (membrane)</source>
+            <translation>2D (membrane)</translation>
+        </message>
+        <message>
+            <source>Where the particles move: in solution, through the whole depth of the focus, or in a membrane in the focal plane. The number N depends on it by a factor of the square root of 2.</source>
+            <translation>Où les particules se déplacent : en solution, sur toute la profondeur du foyer, ou dans une membrane située dans le plan focal. Le nombre N en dépend d’un facteur racine de 2.</translation>
+        </message>
+        <message>
+            <source>Geometry the acceptors occupy. Sets the exponent d/6 of the time in the decay law. Compare the three with the donor's lifetimes fixed.</source>
+            <translation>Géométrie dans laquelle les accepteurs sont répartis. Fixe l’exposant d/6 du temps dans la loi de déclin. Comparer les trois cas avec les durées de vie du donneur fixées.</translation>
+        </message>
+        <message>
+            <source>C/C0 is the number of acceptors within R0 of a donor, the fitted quantity. R0 defines C0 and gives the density. τD(0) is the donor lifetime that belongs to R0; it is not tied to the lifetimes of the box Lifetimes.</source>
+            <translation>C/C0 est le nombre d’accepteurs à moins de R0 d’un donneur, la grandeur ajustée. R0 définit C0 et donne la densité. τD(0) est la durée de vie du donneur qui correspond à R0 ; elle n’est pas liée aux durées de vie du cadre « Durées de vie ».</translation>
+        </message>
+        <message>
+            <source>Add up all frames of the scan and fit one image. Off: every frame is fitted on its own and needs the minimum photons by itself.</source>
+            <translation>Additionner toutes les images du balayage et ajuster une seule image. Désactivé : chaque image est ajustée séparément et doit atteindre à elle seule le nombre minimal de photons.</translation>
+        </message>
+        <message>
+            <source>How the photons are sorted into pixels. auto and fast: all at once; loop: pixel by pixel, slow, for comparison. The result is the same.</source>
+            <translation>Façon de répartir les photons entre les pixels. auto et fast : tous à la fois ; loop : pixel par pixel, lent, pour comparaison. Le résultat est le même.</translation>
+        </message>
+        <message>
+            <source>Sum frames</source>
+            <translation>Additionner les images</translation>
+        </message>
+        <message>
+            <source>How many micro-time channels are joined into one. More are joined if the output format holds fewer channels.</source>
+            <translation>Nombre de canaux de micro-temps regroupés en un seul. Davantage de canaux sont regroupés si le format de sortie en contient moins.</translation>
+        </message>
+        <message>
+            <source>Choose photon files in step 2 to see the folded phase.</source>
+            <translation>Choisissez des fichiers de photons à l’étape 2 pour voir la phase repliée.</translation>
+        </message>
+        <message>
+            <source>Press Fit first.</source>
+            <translation>Appuyer d’abord sur « Ajustement ».</translation>
+        </message>
+        <message>
+            <source>No file is picked.</source>
+            <translation>Aucun fichier n’est choisi.</translation>
+        </message>
+        <message>
+            <source>Pick a trace in the Input section first, or press Load example.</source>
+            <translation>Choisir d’abord une trace dans la section Entrée, ou charger l’exemple.</translation>
+        </message>
+        <message>
+            <source>Nothing is running.</source>
+            <translation>Aucun calcul en cours.</translation>
+        </message>
+        <message>
+            <source>Press Calculate Emission Intensity first.</source>
+            <translation>Calculer d’abord l’intensité d’émission.</translation>
+        </message>
+        <message>
+            <source>Select an element in the graph first.</source>
+            <translation>Sélectionner d’abord un élément dans le graphe.</translation>
+        </message>
+        <message>
+            <source>Select an element in the list first.</source>
+            <translation>Sélectionner d’abord un élément dans la liste.</translation>
+        </message>
+        <message>
+            <source>Select a link in the list first.</source>
+            <translation>Sélectionner d’abord un lien dans la liste.</translation>
+        </message>
+        <message>
+            <source>No filters are calculated yet.</source>
+            <translation>Aucun filtre n’est encore calculé.</translation>
+        </message>
+        <message>
+            <source>This parameter is not linked.</source>
+            <translation>Ce paramètre n’est pas lié.</translation>
+        </message>
+        <message>
+            <source>Select a component in the table first.</source>
+            <translation>Sélectionner d’abord une composante dans le tableau.</translation>
+        </message>
+        <message>
+            <source>Select a parameter in the table first.</source>
+            <translation>Sélectionner d’abord un paramètre dans le tableau.</translation>
+        </message>
+        <message>
+            <source>Press Run first.</source>
+            <translation>Appuyer d’abord sur « Exécuter ».</translation>
+        </message>
+        <message>
+            <source>Pick a photon stream in the Input section first.</source>
+            <translation>Choisir d’abord un flux de photons dans la section Entrée.</translation>
+        </message>
+        <message>
+            <source>Pick an image in the Input section first.</source>
+            <translation>Choisir d’abord une image dans la section Entrée.</translation>
+        </message>
+        <message>
+            <source>Press Measure first.</source>
+            <translation>Appuyer d’abord sur « Mesurer ».</translation>
+        </message>
+        <message>
+            <source>Press Map flow first.</source>
+            <translation>Appuyer d’abord sur « Carte d’écoulement ».</translation>
+        </message>
+        <message>
+            <source>There is no gate yet: draw one on the parameter plane.</source>
+            <translation>Il n’y a pas encore de fenêtre de sélection : en tracer une dans le plan des paramètres.</translation>
+        </message>
+        <message>
+            <source>Press Track first.</source>
+            <translation>Appuyer d’abord sur « Suivre ».</translation>
+        </message>
+        <message>
+            <source>Temperature (K)</source>
+            <translation>Température (K)</translation>
+        </message>
+        <message>
+            <source>Ionic strength (mM)</source>
+            <translation>Force ionique (mM)</translation>
+        </message>
+        <message>
+            <source>Sample temperature in kelvin.</source>
+            <translation>Température de l’échantillon en kelvins.</translation>
+        </message>
+        <message>
+            <source>Ionic strength in millimolar.</source>
+            <translation>Force ionique en millimolaires.</translation>
+        </message>
+        <message>
+            <source>Index</source>
+            <translation>Indice</translation>
+        </message>
+        <message>
+            <source>No flat region found. Drag the orange region over the flat part of the histogram, or use a file recorded with constant light and more photons.</source>
+            <translation>Aucune zone plate trouvée. Faites glisser la zone orange sur la partie plate de l’histogramme, ou utilisez un fichier enregistré avec une lumière constante et davantage de photons.</translation>
+        </message>
+        <message>
+            <source>Now pick the topology: this trajectory does not name its atoms.</source>
+            <translation>Choisissez maintenant la topologie : cette trajectoire ne nomme pas ses atomes.</translation>
+        </message>
+        <message>
+            <source>One site</source>
+            <translation>Un site</translation>
+        </message>
+        <message>
+            <source>Bg total (kHz)</source>
+            <translation>Bg total (kHz)</translation>
+        </message>
+        <message>
+            <source>x (px)</source>
+            <translation>x (px)</translation>
+        </message>
+        <message>
+            <source>y (px)</source>
+            <translation>y (px)</translation>
+        </message>
+        <message>
+            <source>Micro-time channel (bin)</source>
+            <translation>Canal de micro-temps (bin)</translation>
+        </message>
+        <message>
+            <source>x (Å)</source>
+            <translation>x (Å)</translation>
+        </message>
+        <message>
+            <source>y (Å)</source>
+            <translation>y (Å)</translation>
+        </message>
+        <message>
+            <source>z (Å)</source>
+            <translation>z (Å)</translation>
+        </message>
+        <message>
+            <source>Did the molecule change its state?</source>
+            <translation>La molécule a-t-elle changé d’état ?</translation>
+        </message>
+        <message>
+            <source>The mean FRET efficiency of a burst does not tell a static molecule from one that switched on its way through the focus: both can give the same value.&lt;br/&gt;&lt;br/&gt;2CDE tells them apart from the arrival times of the photons. It gives one number per burst, without a kinetic model and without bins.</source>
+            <translation>L’efficacité FRET moyenne d’un burst ne distingue pas une molécule statique d’une molécule qui a basculé pendant la traversée du foyer : les deux peuvent donner la même valeur.&lt;br/&gt;&lt;br/&gt;2CDE les sépare d’après les temps d’arrivée des photons. Il donne un nombre par burst, sans modèle cinétique ni intervalles.</translation>
+        </message>
+        <message>
+            <source>Choose the burst run</source>
+            <translation>Choisir la série de bursts</translation>
+        </message>
+        <message>
+            <source>An existing burst run is needed: this tool adds a column to it and reads its photons again.&lt;br/&gt;&lt;br/&gt;Press &lt;b&gt;Load example&lt;/b&gt;, or pick a burst run in the &lt;b&gt;Input&lt;/b&gt; section. It lists the runs of the Datasets; a file dropped on the ChiSurf window appears there.</source>
+            <translation>Il faut une série de bursts existante : l’outil lui ajoute une colonne et relit ses photons.&lt;br/&gt;&lt;br/&gt;Appuyez sur &lt;b&gt;Charger l’exemple&lt;/b&gt; ou choisissez une série dans la section &lt;b&gt;Entrée&lt;/b&gt;. Elle liste les séries des jeux de données ; un fichier déposé sur la fenêtre de ChiSurf y apparaît.</translation>
+        </message>
+        <message>
+            <source>FRET-2CDE or ALEX-2CDE</source>
+            <translation>FRET-2CDE ou ALEX-2CDE</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;FRET-2CDE&lt;/b&gt;: do donor and acceptor brightness change against each other? About 10 for a static burst, whatever its efficiency; 30 to 100 for clear changes within milliseconds.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;ALEX-2CDE&lt;/b&gt;: does the brightness after donor and after acceptor excitation differ, as with blinking or a missing dye? It needs ALEX or PIE data. Run it first: blinking also raises FRET-2CDE.</source>
+            <translation>&lt;b&gt;FRET-2CDE&lt;/b&gt; : les brillances du donneur et de l’accepteur varient-elles en sens contraire ? Environ 10 pour un burst statique, quelle que soit l’efficacité ; 30 à 100 pour des changements nets en quelques millisecondes.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;ALEX-2CDE&lt;/b&gt; : la brillance diffère-t-elle après excitation du donneur et de l’accepteur, par clignotement ou marqueur manquant ? Il faut des données ALEX ou PIE. À lancer en premier : le clignotement augmente aussi FRET-2CDE.</translation>
+        </message>
+        <message>
+            <source>τ sets which changes are visible</source>
+            <translation>τ fixe les changements visibles</translation>
+        </message>
+        <message>
+            <source>τ is the time over which the count rate is averaged. 40 to 100 µs is a good start: long enough for several photons, shorter than a burst.&lt;br/&gt;&lt;br/&gt;Changes much faster than τ are averaged away; changes much slower than a burst do not happen while you look. So a low score means “no change on this time scale”. Repeat with another τ before you conclude.</source>
+            <translation>τ est la durée sur laquelle le taux de comptage est moyenné. 40 à 100 µs est un bon début : assez long pour plusieurs photons, plus court qu’un burst.&lt;br/&gt;&lt;br/&gt;Les changements bien plus rapides disparaissent dans la moyenne, les bien plus lents n’ont pas lieu pendant l’observation. Un score bas signifie donc « pas de changement à cette échelle de temps ». Répétez avec un autre τ avant de conclure.</translation>
+        </message>
+        <message>
+            <source>Kernel and channels</source>
+            <translation>Noyau et canaux</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Laplace&lt;/b&gt; with τ = 45 µs (FRET-2CDE) or 75 µs (ALEX-2CDE) is what the original paper used: take it to compare with the literature. &lt;b&gt;Gaussian&lt;/b&gt; estimates the rate more accurately.&lt;br/&gt;&lt;br/&gt;Check the donor and acceptor &lt;b&gt;channels&lt;/b&gt; below: if they are exchanged, the result still looks plausible.</source>
+            <translation>&lt;b&gt;Laplace&lt;/b&gt; avec τ = 45 µs (FRET-2CDE) ou 75 µs (ALEX-2CDE) est le choix de l’article d’origine : à prendre pour comparer à la littérature. &lt;b&gt;Gaussien&lt;/b&gt; estime mieux le taux.&lt;br/&gt;&lt;br/&gt;Vérifiez en dessous les &lt;b&gt;canaux&lt;/b&gt; du donneur et de l’accepteur : même échangés, le résultat paraît plausible.</translation>
+        </message>
+        <message>
+            <source>A real measurement takes minutes; the window stays usable and &lt;b&gt;⏹&lt;/b&gt; stops the calculation.&lt;br/&gt;&lt;br/&gt;The result is a column beside the burst table, one value per burst. The Burst Browser and ndX can select bursts by it.</source>
+            <translation>Une vraie mesure prend quelques minutes ; la fenêtre reste utilisable et &lt;b&gt;⏹&lt;/b&gt; arrête le calcul.&lt;br/&gt;&lt;br/&gt;Le résultat est une colonne à côté de la table des bursts, une valeur par burst. Le navigateur de bursts et ndX peuvent sélectionner des bursts d’après elle.</translation>
+        </message>
+        <message>
+            <source>Static bursts form the horizontal band near &lt;b&gt;10&lt;/b&gt;; bursts with changes lie above it.&lt;br/&gt;&lt;br/&gt;• Bursts with few photons scatter widely: select by photon number first.&lt;br/&gt;• A burst without donor or acceptor photons has no value; the status line says how many were valid.&lt;br/&gt;• The score says that a burst changed, not how fast. For rates continue with H2MM or PDA.</source>
+            <translation>Les bursts statiques forment la bande horizontale près de &lt;b&gt;10&lt;/b&gt; ; ceux qui changent sont au-dessus.&lt;br/&gt;&lt;br/&gt;• Les bursts pauvres en photons sont très dispersés : sélectionnez d’abord selon le nombre de photons.&lt;br/&gt;• Un burst sans photons donneur ou accepteur n’a pas de valeur ; la ligne d’état indique combien sont valides.&lt;br/&gt;• Le score dit qu’un burst a changé, pas à quelle vitesse. Pour les taux, continuez avec H2MM ou PDA.</translation>
+        </message>
+        <message>
+            <source>A burst starts where &lt;i&gt;m&lt;/i&gt; photons arrive within a time &lt;i&gt;T&lt;/i&gt;. This is &lt;b&gt;one fixed threshold&lt;/b&gt;, &lt;i&gt;m&lt;/i&gt;/&lt;i&gt;T&lt;/i&gt;, for the whole measurement: set it to several times the background rate, and check it when the laser power drifts.&lt;br/&gt;&lt;br/&gt;Keep the search &lt;b&gt;permissive&lt;/b&gt; and select by photon number afterwards. A size limit inside the search changes which molecules you see.</source>
+            <translation>Un burst commence là où &lt;i&gt;m&lt;/i&gt; photons arrivent pendant une durée &lt;i&gt;T&lt;/i&gt;. C’est &lt;b&gt;un seul seuil&lt;/b&gt;, &lt;i&gt;m&lt;/i&gt;/&lt;i&gt;T&lt;/i&gt;, pour toute la mesure : fixez-le à plusieurs fois le taux du fond et vérifiez-le si la puissance du laser dérive.&lt;br/&gt;&lt;br/&gt;Cherchez &lt;b&gt;largement&lt;/b&gt;, puis sélectionnez selon le nombre de photons. Une limite de taille dans la recherche change les molécules que vous voyez.</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Next&lt;/b&gt; runs the open step if it has something to compute and moves on when it is done. &lt;b&gt;Run remaining&lt;/b&gt; goes through all steps that are left; press it again to stop after the current one. Burst fusion is never run by this. &lt;b&gt;Finish&lt;/b&gt; closes the workflow.&lt;br/&gt;&lt;br/&gt;The line beside the buttons names the setup, the files and the burst run that the later steps read.</source>
+            <translation>&lt;b&gt;Suivant&lt;/b&gt; exécute l’étape ouverte si elle a quelque chose à calculer, puis avance. &lt;b&gt;Exécuter le reste&lt;/b&gt; parcourt toutes les étapes restantes ; un second appui arrête après l’étape en cours. La fusion de bursts n’est jamais lancée ainsi. &lt;b&gt;Terminer&lt;/b&gt; ferme le flux.&lt;br/&gt;&lt;br/&gt;La ligne à côté des boutons nomme la configuration, les fichiers et la série de bursts lus par les étapes suivantes.</translation>
+        </message>
+        <message>
+            <source>Every corrected number is a count &lt;i&gt;minus the background&lt;/i&gt;. A wrong background shifts &lt;i&gt;E&lt;/i&gt; of the dim bursts only, which looks like a population of its own.&lt;br/&gt;&lt;br/&gt;With a &lt;b&gt;Buffer&lt;/b&gt; file in step 1 the background is taken from it, otherwise it is estimated from the photons between the bursts. Tick &lt;b&gt;Advanced&lt;/b&gt; to see the &lt;b&gt;Background&lt;/b&gt; tool in the list.</source>
+            <translation>Tout nombre corrigé est un comptage &lt;i&gt;moins le fond&lt;/i&gt;. Un fond faux ne déplace &lt;i&gt;E&lt;/i&gt; que pour les bursts faibles, ce qui ressemble à une population à part.&lt;br/&gt;&lt;br/&gt;Avec un fichier &lt;b&gt;Tampon&lt;/b&gt; à l’étape 1, le fond en est tiré ; sinon il est estimé avec les photons entre les bursts. Cochez &lt;b&gt;Avancé&lt;/b&gt; pour voir l’outil &lt;b&gt;Bruit de fond&lt;/b&gt; dans la liste.</translation>
+        </message>
+        <message>
+            <source>Corrected FRET efficiencies</source>
+            <translation>Efficacités FRET corrigées</translation>
+        </message>
+        <message>
+            <source>The factors α, β, γ and δ remove the influence of filters, detectors and dyes. Only then can an efficiency be compared with other instruments or turned into a distance.&lt;br/&gt;&lt;br/&gt;The best check: molecules with a &lt;b&gt;donor only must lie at E ≈ 0&lt;/b&gt;. Tick &lt;b&gt;Advanced&lt;/b&gt; to see &lt;b&gt;Accurate FRET&lt;/b&gt; in the list.</source>
+            <translation>Les facteurs α, β, γ et δ retirent l’influence des filtres, des détecteurs et des fluorophores. Ce n’est qu’ensuite qu’une efficacité se compare à d’autres instruments ou se convertit en distance.&lt;br/&gt;&lt;br/&gt;La meilleure vérification : les molécules &lt;b&gt;avec donneur seul doivent être à E ≈ 0&lt;/b&gt;. Cochez &lt;b&gt;Avancé&lt;/b&gt; pour voir &lt;b&gt;FRET exact&lt;/b&gt; dans la liste.</translation>
+        </message>
+        <message>
+            <source>Four checks of the histogram</source>
+            <translation>Quatre vérifications de l’histogramme</translation>
+        </message>
+        <message>
+            <source>1. Does a population stay when you halve or double the threshold?&lt;br/&gt;2. Do molecules with a donor only lie at E ≈ 0 after the correction?&lt;br/&gt;3. Did you remove molecules with one dye by their stoichiometry S?&lt;br/&gt;4. Do dim and bright bursts agree? If E changes with the number of photons, check the background first.&lt;br/&gt;&lt;br/&gt;More under &lt;b&gt;Help&lt;/b&gt;.</source>
+            <translation>1. Une population subsiste-t-elle si vous divisez ou doublez le seuil ?&lt;br/&gt;2. Les molécules avec donneur seul sont-elles à E ≈ 0 après correction ?&lt;br/&gt;3. Avez-vous retiré les molécules à un seul marqueur d’après la stœchiométrie S ?&lt;br/&gt;4. Bursts faibles et brillants concordent-ils ? Si E varie avec le nombre de photons, vérifiez d’abord le fond.&lt;br/&gt;&lt;br/&gt;Plus de détails dans &lt;b&gt;Aide&lt;/b&gt;.</translation>
+        </message>
+        <message>
+            <source>Is E constant during a burst?</source>
+            <translation>E est-il constant pendant un burst ?</translation>
+        </message>
+        <message>
+            <source>BVA cuts each burst into slices and asks whether their FRET efficiency scatters &lt;b&gt;more than counting statistics allow&lt;/b&gt;.&lt;br/&gt;&lt;br/&gt;Some scatter is always there: with 5 photons per slice a static molecule at E = 0.5 has a standard deviation of &lt;b&gt;0.224&lt;/b&gt;.</source>
+            <translation>BVA découpe chaque burst en tranches et demande si leur efficacité FRET se disperse &lt;b&gt;plus que ne le permet la statistique de comptage&lt;/b&gt;.&lt;br/&gt;&lt;br/&gt;Il y a toujours une dispersion : avec 5 photons par tranche, une molécule statique à E = 0,5 a un écart-type de &lt;b&gt;0,224&lt;/b&gt;.</translation>
+        </message>
+        <message>
+            <source>Photons per slice</source>
+            <translation>Photons par tranche</translation>
+        </message>
+        <message>
+            <source>Few photons per slice show faster changes, but the values scatter more and the static line lies higher. Many photons smooth the values and hide fast changes. 5 to 10 is usual.&lt;br/&gt;&lt;br/&gt;The static line is drawn for the current value: press &lt;b&gt;Run&lt;/b&gt; again after a change when &lt;i&gt;Auto update&lt;/i&gt; is off.</source>
+            <translation>Peu de photons par tranche montrent des changements plus rapides, mais les valeurs sont plus dispersées et la ligne statique est plus haute. Beaucoup de photons lissent les valeurs et cachent les changements rapides. 5 à 10 est courant.&lt;br/&gt;&lt;br/&gt;La ligne statique vaut pour la valeur actuelle : appuyez de nouveau sur &lt;b&gt;Exécuter&lt;/b&gt; après un changement si &lt;i&gt;Mise à jour automatique&lt;/i&gt; est désactivée.</translation>
+        </message>
+        <message>
+            <source>Read the plot</source>
+            <translation>Lire le graphique</translation>
+        </message>
+        <message>
+            <source>The red line is what counting statistics alone give.&lt;br/&gt;• &lt;b&gt;On the line&lt;/b&gt;: static during the burst.&lt;br/&gt;• &lt;b&gt;Above it&lt;/b&gt;: E changed during the burst. An arch between two spots on the line means exchange between two states.&lt;br/&gt;&lt;br/&gt;An acceptor that blinks or bleaches also lies above the line: check it with ALEX-2CDE. Select bursts with enough photons first.</source>
+            <translation>La ligne rouge est ce que donne la statistique de comptage seule.&lt;br/&gt;• &lt;b&gt;Sur la ligne&lt;/b&gt; : statique pendant le burst.&lt;br/&gt;• &lt;b&gt;Au-dessus&lt;/b&gt; : E a changé pendant le burst. Un arc entre deux taches sur la ligne signifie un échange entre deux états.&lt;br/&gt;&lt;br/&gt;Un accepteur qui clignote ou blanchit est aussi au-dessus : vérifiez avec ALEX-2CDE. Sélectionnez d’abord les bursts ayant assez de photons.</translation>
+        </message>
+        <message>
+            <source>A static molecule keeps its values while it crosses the focus. The tool tests this for every burst:&lt;br/&gt;• &lt;b&gt;BVA&lt;/b&gt;: the proximity ratio (changes of the FRET efficiency),&lt;br/&gt;• &lt;b&gt;SVA&lt;/b&gt;: the stoichiometry (bleaching, blinking, two molecules),&lt;br/&gt;• &lt;b&gt;AVA&lt;/b&gt;: the anisotropy (a dye that sticks or comes loose).&lt;br/&gt;&lt;br/&gt;The question is always whether the value scatters more than counting statistics allow.</source>
+            <translation>Une molécule statique garde ses valeurs pendant la traversée du foyer. L’outil le teste pour chaque burst :&lt;br/&gt;• &lt;b&gt;BVA&lt;/b&gt; : le rapport de proximité (changements de l’efficacité FRET),&lt;br/&gt;• &lt;b&gt;SVA&lt;/b&gt; : la stœchiométrie (blanchiment, clignotement, deux molécules),&lt;br/&gt;• &lt;b&gt;AVA&lt;/b&gt; : l’anisotropie (un fluorophore qui adhère ou se détache).&lt;br/&gt;&lt;br/&gt;La question est toujours de savoir si la valeur se disperse plus que ne le permet la statistique de comptage.</translation>
+        </message>
+        <message>
+            <source>Join bursts that belong together</source>
+            <translation>Réunir les bursts d’une même molécule</translation>
+        </message>
+        <message>
+            <source>A molecule can leave two bursts when it dims for less than a millisecond, for example at the edge of the focus. Each piece then counts as a molecule.&lt;br/&gt;&lt;br/&gt;This tool joins the pieces and writes a &lt;b&gt;new&lt;/b&gt; burst run; the original stays as it is.&lt;br/&gt;&lt;br/&gt;The example has &lt;b&gt;300 molecules&lt;/b&gt;, about 60 % of them interrupted, so you can check the result.</source>
+            <translation>Une molécule peut laisser deux bursts si elle faiblit moins d’une milliseconde, par exemple au bord du foyer. Chaque morceau compte alors pour une molécule.&lt;br/&gt;&lt;br/&gt;Cet outil réunit les morceaux et écrit une &lt;b&gt;nouvelle&lt;/b&gt; série de bursts ; l’originale reste intacte.&lt;br/&gt;&lt;br/&gt;L’exemple contient &lt;b&gt;300 molécules&lt;/b&gt;, dont environ 60 % interrompues : le résultat est donc vérifiable.</translation>
+        </message>
+        <message>
+            <source>Too many bursts</source>
+            <translation>Trop de bursts</translation>
+        </message>
+        <message>
+            <source>The status shows &lt;b&gt;300 molecules → 419 bursts&lt;/b&gt;. The 119 extra bursts are pieces of interrupted ones, each with fewer photons than the whole burst.&lt;br/&gt;&lt;br/&gt;With your own data you do not know the true number. The next steps show how to decide without it.</source>
+            <translation>L’état affiche &lt;b&gt;300 molécules → 419 bursts&lt;/b&gt;. Les 119 en trop sont des morceaux de bursts interrompus, chacun avec moins de photons que le burst entier.&lt;br/&gt;&lt;br/&gt;Avec vos données, vous ne connaissez pas le vrai nombre. Les étapes suivantes montrent comment décider sans lui.</translation>
+        </message>
+        <message>
+            <source>Was it the same molecule?</source>
+            <translation>Était-ce la même molécule ?</translation>
+        </message>
+        <message>
+            <source>Press &lt;b&gt;🔄 Estimate&lt;/b&gt;. Nothing is written. The plot shows the probability that two bursts come from the &lt;b&gt;same molecule&lt;/b&gt;, against the time between them.&lt;br/&gt;&lt;br/&gt;In the example it reaches about 0.9 near 1.5 ms and falls below 0.3 at 3 ms: these are the interrupted bursts.</source>
+            <translation>Appuyez sur &lt;b&gt;🔄 Estimer&lt;/b&gt;. Rien n’est écrit. Le graphique montre la probabilité que deux bursts viennent de la &lt;b&gt;même molécule&lt;/b&gt;, selon le temps qui les sépare.&lt;br/&gt;&lt;br/&gt;Dans l’exemple, elle atteint environ 0,9 vers 1,5 ms et passe sous 0,3 à 3 ms : ce sont les bursts interrompus.</translation>
+        </message>
+        <message>
+            <source>Choose the threshold</source>
+            <translation>Choisir le seuil</translation>
+        </message>
+        <message>
+            <source>The dashed line is this threshold. Bursts closer together than the dotted line are joined.&lt;br/&gt;&lt;br/&gt;Try three values and press Estimate after each: &lt;b&gt;0.9&lt;/b&gt; gives about 340 bursts (some pieces left), &lt;b&gt;0.7&lt;/b&gt; about 300 (correct), &lt;b&gt;0.5&lt;/b&gt; about 283 (different molecules joined).</source>
+            <translation>La ligne tiretée est ce seuil. Les bursts plus proches que la ligne pointillée sont réunis.&lt;br/&gt;&lt;br/&gt;Essayez trois valeurs et appuyez à chaque fois sur Estimer : &lt;b&gt;0.9&lt;/b&gt; donne environ 340 bursts (des morceaux restent), &lt;b&gt;0.7&lt;/b&gt; environ 300 (correct), &lt;b&gt;0.5&lt;/b&gt; environ 283 (molécules différentes réunies).</translation>
+        </message>
+        <message>
+            <source>The longest gap</source>
+            <translation>L’intervalle maximal</translation>
+        </message>
+        <message>
+            <source>In a dilute sample two bursts tens of milliseconds apart can still come from the same molecule. Joining them would put all the background of the gap into the burst.&lt;br/&gt;&lt;br/&gt;This limit prevents it. Leave it at 10 ms; in the example the gaps are below 3 ms.</source>
+            <translation>Dans un échantillon dilué, deux bursts séparés de dizaines de millisecondes peuvent encore venir de la même molécule. Les réunir ferait entrer tout le fond de l’intervalle dans le burst.&lt;br/&gt;&lt;br/&gt;Cette limite l’empêche. Laissez-la à 10 ms ; dans l’exemple, les intervalles durent moins de 3 ms.</translation>
+        </message>
+        <message>
+            <source>Judge the result by the table</source>
+            <translation>Juger le résultat dans le tableau</translation>
+        </message>
+        <message>
+            <source>Set the threshold back to &lt;b&gt;0.7&lt;/b&gt;, press Estimate and compare before and after:&lt;br/&gt;• &lt;b&gt;PR width (std)&lt;/b&gt; falls (here 0.042 → 0.033): longer bursts have less counting noise.&lt;br/&gt;• &lt;b&gt;PR mean&lt;/b&gt; hardly changes. If it does, you join different populations.&lt;br/&gt;• &lt;b&gt;Photons&lt;/b&gt; and &lt;b&gt;Duration&lt;/b&gt; rise a little. If the duration rises many times, lower the longest gap.</source>
+            <translation>Remettez le seuil à &lt;b&gt;0.7&lt;/b&gt;, appuyez sur Estimer et comparez avant et après :&lt;br/&gt;• &lt;b&gt;PR width (std)&lt;/b&gt; baisse (ici 0,042 → 0,033) : des bursts plus longs ont moins de bruit de comptage.&lt;br/&gt;• &lt;b&gt;PR mean&lt;/b&gt; change à peine. Sinon, vous réunissez des populations différentes.&lt;br/&gt;• &lt;b&gt;Photons&lt;/b&gt; et &lt;b&gt;Durée&lt;/b&gt; augmentent un peu. Si la durée est multipliée, réduisez l’intervalle maximal.</translation>
+        </message>
+        <message>
+            <source>Write the joined run</source>
+            <translation>Écrire la série réunie</translation>
+        </message>
+        <message>
+            <source>Press &lt;b&gt;🚀 Run (Fuse)&lt;/b&gt;. All values of the joined bursts are computed again from the photons, so this takes longer than the estimate.&lt;br/&gt;&lt;br/&gt;The new run lies beside its source in the Datasets, and every later tool can read it. The plots now show what was written; the &lt;b&gt;assembly&lt;/b&gt; table lists the photons each gap added.</source>
+            <translation>Appuyez sur &lt;b&gt;🚀 Exécuter (fusionner)&lt;/b&gt;. Toutes les valeurs des bursts réunis sont recalculées à partir des photons ; c’est plus long que l’estimation.&lt;br/&gt;&lt;br/&gt;La nouvelle série est à côté de sa source dans les jeux de données, et tout outil ultérieur peut la lire. Les graphiques montrent maintenant ce qui a été écrit ; la table &lt;b&gt;assembly&lt;/b&gt; donne les photons ajoutés par chaque intervalle.</translation>
+        </message>
+        <message>
+            <source>Go on with the joined run</source>
+            <translation>Continuer avec la série réunie</translation>
+        </message>
+        <message>
+            <source>In Burst Analysis the later steps now use the joined run. A new burst search goes back to the original.&lt;br/&gt;&lt;br/&gt;Results you computed before (BVA, 2CDE, lifetimes) belong to the original bursts: compute them again.&lt;br/&gt;&lt;br/&gt;The method is recurrence analysis (Hoffmann et al., &lt;i&gt;PCCP&lt;/i&gt; &lt;b&gt;13&lt;/b&gt;, 1857, 2011); more under &lt;b&gt;Help&lt;/b&gt;.</source>
+            <translation>Dans l’analyse de bursts, les étapes suivantes utilisent maintenant la série réunie. Une nouvelle recherche revient à l’originale.&lt;br/&gt;&lt;br/&gt;Les résultats calculés avant (BVA, 2CDE, durées de vie) appartiennent aux bursts d’origine : recalculez-les.&lt;br/&gt;&lt;br/&gt;La méthode est l’analyse de récurrence (Hoffmann et al., &lt;i&gt;PCCP&lt;/i&gt; &lt;b&gt;13&lt;/b&gt;, 1857, 2011) ; plus dans &lt;b&gt;Aide&lt;/b&gt;.</translation>
+        </message>
+        <message>
+            <source>States and rates from single photons</source>
+            <translation>États et taux à partir des photons</translation>
+        </message>
+        <message>
+            <source>H2MM finds the &lt;b&gt;number of states&lt;/b&gt;, their &lt;b&gt;FRET efficiencies&lt;/b&gt; and the &lt;b&gt;rates&lt;/b&gt; of the changes between them.&lt;br/&gt;&lt;br/&gt;It uses the colour of every photon and the time since the photon before, without bins. So it can see changes that are faster than a burst.</source>
+            <translation>H2MM trouve le &lt;b&gt;nombre d’états&lt;/b&gt;, leurs &lt;b&gt;efficacités FRET&lt;/b&gt; et les &lt;b&gt;taux&lt;/b&gt; de passage de l’un à l’autre.&lt;br/&gt;&lt;br/&gt;Il utilise la couleur de chaque photon et le temps écoulé depuis le précédent, sans intervalles. Il voit ainsi des changements plus rapides qu’un burst.</translation>
+        </message>
+        <message>
+            <source>More states always fit better, so the number is chosen by a criterion that charges for parameters: take the &lt;b&gt;minimum&lt;/b&gt;. &lt;b&gt;ICL&lt;/b&gt; also charges for states that overlap; where it disagrees with &lt;b&gt;BIC&lt;/b&gt;, ICL is the more careful choice.&lt;br/&gt;&lt;br/&gt;If the curve keeps falling, the sample is probably not uniform (blinking, bleaching, aggregates). Do not add states for that.</source>
+            <translation>Plus d’états s’ajustent toujours mieux ; le nombre est donc choisi par un critère qui pénalise les paramètres : prenez le &lt;b&gt;minimum&lt;/b&gt;. &lt;b&gt;ICL&lt;/b&gt; pénalise aussi les états qui se recouvrent ; s’il diffère de &lt;b&gt;BIC&lt;/b&gt;, ICL est le choix prudent.&lt;br/&gt;&lt;br/&gt;Si la courbe baisse toujours, l’échantillon n’est sans doute pas homogène (clignotement, blanchiment, agrégats). N’ajoutez pas d’états pour cela.</translation>
+        </message>
+        <message>
+            <source>Restarts and seed</source>
+            <translation>Redémarrages et graine</translation>
+        </message>
+        <message>
+            <source>The fit can stop at a solution that is only the best nearby. &lt;b&gt;Restarts&lt;/b&gt; begin from several points and keep the best.&lt;br/&gt;&lt;br/&gt;The same &lt;b&gt;seed&lt;/b&gt; gives the same result again. Fit once more with another seed: only if both agree, trust the result. The order of the states may differ; compare them by E.</source>
+            <translation>L’ajustement peut s’arrêter à une solution qui n’est la meilleure que localement. Les &lt;b&gt;redémarrages&lt;/b&gt; partent de plusieurs points et gardent la meilleure.&lt;br/&gt;&lt;br/&gt;La même &lt;b&gt;graine&lt;/b&gt; redonne le même résultat. Ajustez encore avec une autre graine : ne vous fiez au résultat que si les deux concordent. L’ordre des états peut changer ; comparez-les d’après E.</translation>
+        </message>
+        <message>
+            <source>Assign photons to states</source>
+            <translation>Attribuer les photons aux états</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Viterbi&lt;/b&gt; gives the most likely sequence of states: right for looking at one burst, but it exaggerates clear states when you count photons. &lt;b&gt;ffbs&lt;/b&gt; draws a sequence with the correct shares: take it for decays or FCS of one state.&lt;br/&gt;&lt;br/&gt;With &lt;b&gt;write&lt;/b&gt; ticked, the assignment is saved as a photon file in which every state has its own channels.</source>
+            <translation>&lt;b&gt;Viterbi&lt;/b&gt; donne la suite d’états la plus probable : juste pour regarder un burst, mais elle exagère les états nets quand on compte les photons. &lt;b&gt;ffbs&lt;/b&gt; tire une suite avec les bonnes proportions : à prendre pour le déclin ou la FCS d’un état.&lt;br/&gt;&lt;br/&gt;Avec &lt;b&gt;write&lt;/b&gt;, l’attribution est enregistrée dans un fichier de photons où chaque état a ses propres canaux.</translation>
+        </message>
+        <message>
+            <source>1. &lt;b&gt;Model selection&lt;/b&gt;: is there a minimum? If not, stop here.&lt;br/&gt;2. &lt;b&gt;Transition rates&lt;/b&gt;: the rates to report. &lt;b&gt;Dwell times&lt;/b&gt; show only stays that begin and end within a burst and are too short on average.&lt;br/&gt;3. Compute the confidence intervals: a very wide one means that the data do not determine this state.&lt;br/&gt;&lt;br/&gt;E of a state is not corrected for crosstalk and γ.</source>
+            <translation>1. &lt;b&gt;Choix du modèle&lt;/b&gt; : y a-t-il un minimum ? Sinon, arrêtez-vous ici.&lt;br/&gt;2. &lt;b&gt;Taux de transition&lt;/b&gt; : les taux à publier. Les &lt;b&gt;temps de séjour&lt;/b&gt; ne montrent que les séjours commencés et finis dans un burst et sont trop courts en moyenne.&lt;br/&gt;3. Calculez les intervalles de confiance : un intervalle très large signifie que les données ne déterminent pas cet état.&lt;br/&gt;&lt;br/&gt;E d’un état n’est pas corrigé de la diaphonie ni de γ.</translation>
+        </message>
+        <message>
+            <source>IRF and background from the sample itself</source>
+            <translation>IRF et fond à partir de l’échantillon</translation>
+        </message>
+        <message>
+            <source>Most of the time there is no molecule in the focus. The photons of these pauses are background and scattered laser light.&lt;br/&gt;&lt;br/&gt;This tool uses them to give, for each detector, the &lt;b&gt;background rate&lt;/b&gt; and the &lt;b&gt;instrument response (IRF)&lt;/b&gt;. No extra measurement is needed.</source>
+            <translation>La plupart du temps, il n’y a pas de molécule dans le foyer. Les photons de ces pauses sont du fond et de la lumière laser diffusée.&lt;br/&gt;&lt;br/&gt;Cet outil en tire, pour chaque détecteur, le &lt;b&gt;taux du fond&lt;/b&gt; et la &lt;b&gt;réponse de l’instrument (IRF)&lt;/b&gt;. Aucune mesure supplémentaire n’est nécessaire.</translation>
+        </message>
+        <message>
+            <source>How the two are told apart</source>
+            <translation>Comment les distinguer</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Dark counts&lt;/b&gt; do not depend on the laser pulse: they are a flat floor. &lt;b&gt;Scattered light&lt;/b&gt; arrives with the pulse: it is a sharp peak with the shape of the IRF.&lt;br/&gt;&lt;br/&gt;Define the detectors first. Each has its own IRF; one IRF for all would shift the lifetimes differently in each channel.</source>
+            <translation>Les &lt;b&gt;coups d’obscurité&lt;/b&gt; ne dépendent pas de l’impulsion laser : ils forment un plancher plat. La &lt;b&gt;lumière diffusée&lt;/b&gt; arrive avec l’impulsion : c’est un pic étroit qui a la forme de l’IRF.&lt;br/&gt;&lt;br/&gt;Définissez d’abord les détecteurs. Chacun a sa propre IRF ; une IRF commune décalerait les durées de vie différemment dans chaque canal.</translation>
+        </message>
+        <message>
+            <source>Why a Gaussian is fitted</source>
+            <translation>Pourquoi une gaussienne est ajustée</translation>
+        </message>
+        <message>
+            <source>Dim molecules remain in the pauses, so a slow decay lies under the peak. Used as it is, such a histogram makes lifetimes much too short: 1.1 ns instead of 2.2 ns in one measurement.&lt;br/&gt;&lt;br/&gt;A Gaussian cannot follow the slow decay and takes only the peak. Its width comes from the &lt;b&gt;rising edge&lt;/b&gt;.</source>
+            <translation>Des molécules faibles restent dans les pauses ; un déclin lent se trouve donc sous le pic. Utilisé tel quel, un tel histogramme donne des durées de vie bien trop courtes : 1,1 ns au lieu de 2,2 ns dans une mesure.&lt;br/&gt;&lt;br/&gt;Une gaussienne ne peut pas suivre le déclin lent et ne prend que le pic. Sa largeur vient du &lt;b&gt;front montant&lt;/b&gt;.</translation>
+        </message>
+        <message>
+            <source>Check the result</source>
+            <translation>Vérifier le résultat</translation>
+        </message>
+        <message>
+            <source>In the example the peak lies at &lt;b&gt;2.0 ns&lt;/b&gt; and the background is &lt;b&gt;2.5 kHz&lt;/b&gt;. With your own data:&lt;br/&gt;1. Is the peak single and sharp? A shoulder is fluorescence: exclude more of the bursts.&lt;br/&gt;2. Does the Gaussian lie on the rising edge?&lt;br/&gt;3. Is the background a few kHz at most? More is stray light.&lt;br/&gt;4. Does a dye you know give its known lifetime?</source>
+            <translation>Dans l’exemple, le pic est à &lt;b&gt;2.0 ns&lt;/b&gt; et le fond vaut &lt;b&gt;2.5 kHz&lt;/b&gt;. Avec vos données :&lt;br/&gt;1. Le pic est-il unique et étroit ? Un épaulement est de la fluorescence : excluez davantage les bursts.&lt;br/&gt;2. La gaussienne est-elle sur le front montant ?&lt;br/&gt;3. Le fond est-il de quelques kHz au plus ? Au-delà, c’est de la lumière parasite.&lt;br/&gt;4. Un fluorophore connu donne-t-il sa durée de vie connue ?</translation>
+        </message>
+        <message>
+            <source>Press &lt;b&gt;Load example&lt;/b&gt;: a simulated measurement with a background of 2 kHz (G|G) and 1 kHz (R|G). Or pick the photon streams of your burst search in the &lt;b&gt;Input&lt;/b&gt; section.&lt;br/&gt;&lt;br/&gt;A measurement of the &lt;b&gt;buffer&lt;/b&gt; alone is the other way to get the background. If you have one, compare the two: this estimate also contains dim molecules outside the focus.</source>
+            <translation>Appuyez sur &lt;b&gt;Charger l’exemple&lt;/b&gt; : une mesure simulée avec un fond de 2 kHz (G|G) et 1 kHz (R|G). Ou choisissez dans la section &lt;b&gt;Entrée&lt;/b&gt; les flux de photons de votre recherche de bursts.&lt;br/&gt;&lt;br/&gt;Une mesure du &lt;b&gt;tampon&lt;/b&gt; seul est l’autre moyen d’obtenir le fond. Si vous en avez une, comparez : cette estimation contient aussi des molécules faibles hors du foyer.</translation>
+        </message>
+        <message>
+            <source>Where the background is read</source>
+            <translation>Où le fond est lu</translation>
+        </message>
+        <message>
+            <source>The histogram shows the times between consecutive photons. Bursts give short times only. The long times are background and fall on a straight line in this plot; its slope is the rate.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;The start of the fitted range matters.&lt;/b&gt; Too early, photons of bursts make the rate too high; too late, few counts are left. The line must follow the data over the whole range.</source>
+            <translation>L’histogramme montre les temps entre photons consécutifs. Les bursts ne donnent que des temps courts. Les temps longs sont du fond et suivent une droite dans ce graphique ; sa pente est le taux.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Le début du domaine ajusté compte.&lt;/b&gt; Trop tôt, les photons des bursts augmentent le taux ; trop tard, il reste peu de coups. La droite doit suivre les données sur tout le domaine.</translation>
+        </message>
+        <message>
+            <source>Check the rates</source>
+            <translation>Vérifier les taux</translation>
+        </message>
+        <message>
+            <source>The example must give &lt;b&gt;2 kHz&lt;/b&gt; (G|G) and &lt;b&gt;1 kHz&lt;/b&gt; (R|G). With your own data:&lt;br/&gt;1. A few hundred Hz to a few kHz per detector is usual. Tens of kHz are stray light: better to remove it at the microscope.&lt;br/&gt;2. Files of one session should agree. A drifting rate means that the sample or the laser changed; do not average it away.</source>
+            <translation>L’exemple doit donner &lt;b&gt;2 kHz&lt;/b&gt; (G|G) et &lt;b&gt;1 kHz&lt;/b&gt; (R|G). Avec vos données :&lt;br/&gt;1. Quelques centaines de Hz à quelques kHz par détecteur est habituel. Des dizaines de kHz sont de la lumière parasite : mieux vaut l’éliminer au microscope.&lt;br/&gt;2. Les fichiers d’une même séance doivent concorder. Un taux qui dérive signale un changement de l’échantillon ou du laser ; ne le moyennez pas.</translation>
+        </message>
+        <message>
+            <source>How much data</source>
+            <translation>Combien de données</translation>
+        </message>
+        <message>
+            <source>Photons per burst and number of bursts decide whether the rates can be found. There are two limits:&lt;br/&gt;• changes faster than the time between photons (about 20 µs at 50 kHz) are invisible,&lt;br/&gt;• changes slower than a burst leave none inside a burst.&lt;br/&gt;&lt;br/&gt;Enter the values of your real measurement.</source>
+            <translation>Le nombre de photons par burst et le nombre de bursts décident si les taux peuvent être trouvés. Deux limites :&lt;br/&gt;• les changements plus rapides que le temps entre photons (environ 20 µs à 50 kHz) sont invisibles,&lt;br/&gt;• les changements plus lents qu’un burst n’apparaissent dans aucun burst.&lt;br/&gt;&lt;br/&gt;Entrez les valeurs de votre vraie mesure.</translation>
+        </message>
+        <message>
+            <source>Compare with the true rates</source>
+            <translation>Comparer aux vrais taux</translation>
+        </message>
+        <message>
+            <source>Compare the fitted rates with the ones you entered. Only a simulation allows this check.&lt;br/&gt;&lt;br/&gt;Look at &lt;code&gt;1/k&lt;/code&gt;, the mean time in a state. If it is much longer than a burst, most bursts contain no change, and the rate is uncertain even if the fit looks good.</source>
+            <translation>Comparez les taux ajustés à ceux que vous avez entrés. Seule une simulation permet cette vérification.&lt;br/&gt;&lt;br/&gt;Regardez &lt;code&gt;1/k&lt;/code&gt;, le temps moyen dans un état. S’il est bien plus long qu’un burst, la plupart des bursts ne contiennent aucun changement et le taux est incertain, même si l’ajustement paraît bon.</translation>
+        </message>
+        <message>
+            <source>Use your own photons</source>
+            <translation>Utiliser vos propres photons</translation>
+        </message>
+        <message>
+            <source>The correction factors come from bursts you already have. Pick a burst run in the &lt;b&gt;Input&lt;/b&gt; section, or give a table (CSV, TSV, NPZ) with the photon counts of every burst in the field &lt;b&gt;Burst table&lt;/b&gt; below.</source>
+            <translation>Les facteurs de correction viennent de bursts que vous avez déjà. Choisissez une série de bursts dans la section &lt;b&gt;Entrée&lt;/b&gt;, ou indiquez dans le champ &lt;b&gt;Burst table&lt;/b&gt; en dessous un tableau (CSV, TSV, NPZ) avec les nombres de photons de chaque burst.</translation>
+        </message>
+        <message>
+            <source>Use what is known of the optics</source>
+            <translation>Utiliser ce qu’on sait de l’optique</translation>
+        </message>
+        <message>
+            <source>Filters, detectors and spectra already give expected values of γ, α and δ. Choose the light path of your instrument, and the fit starts from these values and their uncertainty.&lt;br/&gt;&lt;br/&gt;This matters where the data say nothing: without molecules with a donor only, α cannot be fitted and keeps the value of the optics.</source>
+            <translation>Les filtres, détecteurs et spectres donnent déjà des valeurs attendues de γ, α et δ. Choisissez le trajet optique de votre instrument : l’ajustement part de ces valeurs et de leur incertitude.&lt;br/&gt;&lt;br/&gt;C’est utile là où les données ne disent rien : sans molécules avec donneur seul, α ne peut pas être ajusté et garde la valeur de l’optique.</translation>
+        </message>
+        <message>
+            <source>From µs-ALEX files to corrected FRET</source>
+            <translation>Des fichiers µs-ALEX au FRET corrigé</translation>
+        </message>
+        <message>
+            <source>The list on the left shows the steps: files, alternation, burst search, corrections, E against S, cleanup. &lt;b&gt;Next&lt;/b&gt; passes the result of one step to the next.&lt;br/&gt;&lt;br/&gt;In &lt;b&gt;Simple&lt;/b&gt; mode everything runs by itself after you chose the files. This tour uses &lt;b&gt;Advanced&lt;/b&gt;, where every step can be adjusted. It takes about three minutes.</source>
+            <translation>La liste à gauche montre les étapes : fichiers, alternance, recherche de bursts, corrections, E contre S, nettoyage. &lt;b&gt;Suivant&lt;/b&gt; transmet le résultat d’une étape à la suivante.&lt;br/&gt;&lt;br/&gt;En mode &lt;b&gt;Simple&lt;/b&gt;, tout se fait seul après le choix des fichiers. Cette visite utilise &lt;b&gt;Avancé&lt;/b&gt;, où chaque étape est réglable. Elle dure environ trois minutes.</translation>
+        </message>
+        <message>
+            <source>Press &lt;b&gt;Load example&lt;/b&gt;: a simulated µs-ALEX measurement with an alternation of 100 µs, molecules of low and of high FRET, and molecules with one dye only.&lt;br/&gt;&lt;br/&gt;Your own files (&lt;code&gt;.sm&lt;/code&gt; and all other photon formats) are dropped on the ChiSurf window and picked in the &lt;b&gt;Input&lt;/b&gt; section.</source>
+            <translation>Appuyez sur &lt;b&gt;Charger l’exemple&lt;/b&gt; : une mesure µs-ALEX simulée avec une alternance de 100 µs, des molécules à FRET faible et élevé et des molécules à un seul marqueur.&lt;br/&gt;&lt;br/&gt;Vos fichiers (&lt;code&gt;.sm&lt;/code&gt; et tous les autres formats de photons) se déposent sur la fenêtre de ChiSurf et se choisissent dans la section &lt;b&gt;Entrée&lt;/b&gt;.</translation>
+        </message>
+        <message>
+            <source>3. Alternation</source>
+            <translation>3. Alternance</translation>
+        </message>
+        <message>
+            <source>The step has found the period, the time gates of the two lasers and the donor detector. Data that were measured with PIE stay as they are.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Check the plot&lt;/b&gt;: there must be two plateaus, G|G higher in one, R|G in the other. If a gate cuts into an edge, drag its band in the plot.</source>
+            <translation>L’étape a trouvé la période, les fenêtres temporelles des deux lasers et le détecteur du donneur. Les données mesurées en PIE restent telles quelles.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Vérifiez le graphique&lt;/b&gt; : il doit y avoir deux plateaux, G|G plus haut dans l’un, R|G dans l’autre. Si une fenêtre coupe un front, faites glisser sa bande dans le graphique.</translation>
+        </message>
+        <message>
+            <source>Four checks of the result</source>
+            <translation>Quatre vérifications du résultat</translation>
+        </message>
+        <message>
+            <source>1. Step 3: donor and acceptor change over between the two gates.&lt;br/&gt;2. Step 5: molecules with a donor only lie at E ≈ 0.&lt;br/&gt;3. Step 6: E of a population does not change with the number of photons.&lt;br/&gt;4. SVA: few bursts lie outside the static region.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Help&lt;/b&gt; lists where to find the functions of the older program.</source>
+            <translation>1. Étape 3 : donneur et accepteur alternent entre les deux fenêtres.&lt;br/&gt;2. Étape 5 : les molécules avec donneur seul sont à E ≈ 0.&lt;br/&gt;3. Étape 6 : E d’une population ne varie pas avec le nombre de photons.&lt;br/&gt;4. SVA : peu de bursts sont hors de la zone statique.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Aide&lt;/b&gt; indique où trouver les fonctions de l’ancien programme.</translation>
+        </message>
+        <message>
+            <source>Example: Rhodamine 6G in water</source>
+            <translation>Exemple : la rhodamine 6G dans l’eau</translation>
+        </message>
+        <message>
+            <source>A strong laser saturates the dye in the centre of the focus. The focus then looks larger, and FCS reports too many molecules.&lt;br/&gt;&lt;br/&gt;This tour finds out by how much, for Rhodamine 6G in water with a 488 nm laser. The &lt;b&gt;Scheme&lt;/b&gt; list must show &lt;b&gt;Rhodamine 6G (3-state, triplet)&lt;/b&gt;.</source>
+            <translation>Un laser intense sature le fluorophore au centre du foyer. Le foyer paraît alors plus grand et la FCS indique trop de molécules.&lt;br/&gt;&lt;br/&gt;Cette visite détermine de combien, pour la rhodamine 6G dans l’eau avec un laser à 488 nm. La liste &lt;b&gt;Schéma&lt;/b&gt; doit afficher &lt;b&gt;Rhodamine 6G (3-state, triplet)&lt;/b&gt;.</translation>
+        </message>
+        <message>
+            <source>ε at the laser wavelength</source>
+            <translation>ε à la longueur d’onde du laser</translation>
+        </message>
+        <message>
+            <source>Enter ε at &lt;b&gt;488 nm&lt;/b&gt;, not at the maximum: Rhodamine 6G has 27 000 M⁻¹cm⁻¹ there, a quarter of its peak value. The row already holds &lt;b&gt;27000&lt;/b&gt;.&lt;br/&gt;&lt;br/&gt;For a dye of the repository choose it in &lt;b&gt;Dye (MMFDB)&lt;/b&gt;: ε is then read from its spectrum. Otherwise double-click the &lt;b&gt;Value&lt;/b&gt; of &lt;b&gt;ε&lt;/b&gt;, type the number and press Enter.</source>
+            <translation>Entrez ε à &lt;b&gt;488 nm&lt;/b&gt;, pas au maximum : la rhodamine 6G y vaut 27 000 M⁻¹cm⁻¹, un quart de sa valeur maximale. La ligne contient déjà &lt;b&gt;27000&lt;/b&gt;.&lt;br/&gt;&lt;br/&gt;Pour un fluorophore de la collection, choisissez-le dans &lt;b&gt;Colorant (MMFDB)&lt;/b&gt; : ε est alors lu dans son spectre. Sinon, double-cliquez sur la &lt;b&gt;Valeur&lt;/b&gt; de &lt;b&gt;ε&lt;/b&gt;, tapez le nombre et appuyez sur Entrée.</translation>
+        </message>
+        <message>
+            <source>At 50 µW</source>
+            <translation>À 50 µW</translation>
+        </message>
+        <message>
+            <source>Type &lt;b&gt;0.05&lt;/b&gt; mW. The summary now shows:&lt;br/&gt;• &lt;b&gt;V&lt;sub&gt;eff&lt;/sub&gt;/V₀ ≈ 1.11&lt;/b&gt;: a fit reports &lt;b&gt;11 % too many molecules&lt;/b&gt;,&lt;br/&gt;• τ&lt;sub&gt;D&lt;/sub&gt; ≈ 43.5 µs instead of 39 µs.&lt;br/&gt;&lt;br/&gt;In the centre of the focus the dye is excited or in its triplet state for a quarter of the time and cannot absorb then.</source>
+            <translation>Tapez &lt;b&gt;0.05&lt;/b&gt; mW. Le résumé indique maintenant :&lt;br/&gt;• &lt;b&gt;V&lt;sub&gt;eff&lt;/sub&gt;/V₀ ≈ 1.11&lt;/b&gt; : un ajustement donne &lt;b&gt;11 % de molécules en trop&lt;/b&gt;,&lt;br/&gt;• τ&lt;sub&gt;D&lt;/sub&gt; ≈ 43,5 µs au lieu de 39 µs.&lt;br/&gt;&lt;br/&gt;Au centre du foyer, le fluorophore est excité ou dans l’état triplet un quart du temps et ne peut alors pas absorber.</translation>
+        </message>
+        <message>
+            <source>At 2 mW</source>
+            <translation>À 2 mW</translation>
+        </message>
+        <message>
+            <source>Type &lt;b&gt;2&lt;/b&gt; mW:&lt;br/&gt;• &lt;b&gt;V&lt;sub&gt;eff&lt;/sub&gt;/V₀ ≈ 2.4&lt;/b&gt;: the concentration is 2.4 times too high,&lt;br/&gt;• τ&lt;sub&gt;D&lt;/sub&gt; ≈ 75 µs, almost twice the true value: D is half as large as it should be.&lt;br/&gt;&lt;br/&gt;The curve still looks normal and can be fitted well. Untick &lt;b&gt;Bunching dynamics&lt;/b&gt; to see how much the diffusion part has fallen.</source>
+            <translation>Tapez &lt;b&gt;2&lt;/b&gt; mW :&lt;br/&gt;• &lt;b&gt;V&lt;sub&gt;eff&lt;/sub&gt;/V₀ ≈ 2.4&lt;/b&gt; : la concentration est 2,4 fois trop élevée,&lt;br/&gt;• τ&lt;sub&gt;D&lt;/sub&gt; ≈ 75 µs, presque le double de la vraie valeur : D est deux fois trop petit.&lt;br/&gt;&lt;br/&gt;La courbe paraît toujours normale et s’ajuste bien. Décochez &lt;b&gt;Dynamique de regroupement&lt;/b&gt; pour voir de combien la part de diffusion a baissé.</translation>
+        </message>
+        <message>
+            <source>Where the saturation happens</source>
+            <translation>Où la saturation a lieu</translation>
+        </message>
+        <message>
+            <source>Open the &lt;b&gt;Volume profile&lt;/b&gt; tab and click &lt;b&gt;State populations&lt;/b&gt;.&lt;br/&gt;&lt;br/&gt;The excitation (cyan) is still a Gaussian, but the emission (yellow) has a flat top: in the centre the dye is already excited (green) or in the triplet (purple). The flat top makes the observed volume larger.</source>
+            <translation>Ouvrez l’onglet &lt;b&gt;Volume profile&lt;/b&gt; et cliquez sur &lt;b&gt;Populations des états&lt;/b&gt;.&lt;br/&gt;&lt;br/&gt;L’excitation (cyan) est toujours une gaussienne, mais l’émission (jaune) a un sommet plat : au centre, le fluorophore est déjà excité (vert) ou dans le triplet (violet). Ce sommet plat agrandit le volume observé.</translation>
+        </message>
+        <message>
+            <source>Choose a laser power</source>
+            <translation>Choisir une puissance laser</translation>
+        </message>
+        <message>
+            <source>Open the &lt;b&gt;Volume(P)&lt;/b&gt; tab: the apparent volume against the power, yours in red. For this dye it is 1 % too large at 5 µW, 5 % at 20 µW and 20 % at 100 µW.&lt;br/&gt;&lt;br/&gt;No useful power is free of the effect. So measure at several powers and extrapolate to zero; this plot shows which powers to take.</source>
+            <translation>Ouvrez l’onglet &lt;b&gt;Volume(P)&lt;/b&gt; : le volume apparent selon la puissance, la vôtre en rouge. Pour ce fluorophore, il est trop grand de 1 % à 5 µW, de 5 % à 20 µW et de 20 % à 100 µW.&lt;br/&gt;&lt;br/&gt;Aucune puissance utile n’échappe à l’effet. Mesurez donc à plusieurs puissances et extrapolez à zéro ; ce graphique montre lesquelles prendre.</translation>
+        </message>
+        <message>
+            <source>Use your own dye</source>
+            <translation>Utiliser votre fluorophore</translation>
+        </message>
+        <message>
+            <source>Three tables describe a dye; double-click a cell to edit it:&lt;br/&gt;• &lt;b&gt;K&lt;sub&gt;dark&lt;/sub&gt;&lt;/b&gt;: rates without light, from the state of the row to the state of the column, in µs⁻¹,&lt;br/&gt;• &lt;b&gt;K&lt;sub&gt;exc&lt;/sub&gt;&lt;/b&gt;: which transitions the laser drives,&lt;br/&gt;• &lt;b&gt;Q&lt;/b&gt;: which states emit.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Number of states&lt;/b&gt; adds a dark state; &lt;b&gt;Cyanine 5&lt;/b&gt; is an example. &lt;b&gt;Save scheme&lt;/b&gt; keeps your dye.</source>
+            <translation>Trois tableaux décrivent un fluorophore ; double-cliquez sur une cellule pour la modifier :&lt;br/&gt;• &lt;b&gt;K&lt;sub&gt;dark&lt;/sub&gt;&lt;/b&gt; : taux sans lumière, de l’état de la ligne à celui de la colonne, en µs⁻¹,&lt;br/&gt;• &lt;b&gt;K&lt;sub&gt;exc&lt;/sub&gt;&lt;/b&gt; : transitions causées par le laser,&lt;br/&gt;• &lt;b&gt;Q&lt;/b&gt; : états qui émettent.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Nombre d’états&lt;/b&gt; ajoute un état sombre ; &lt;b&gt;Cyanine 5&lt;/b&gt; en est un exemple. &lt;b&gt;Enregistrer le schéma&lt;/b&gt; conserve votre fluorophore.</translation>
+        </message>
+        <message>
+            <source>The uncertainty to report</source>
+            <translation>L’incertitude à publier</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;SD R_DA/R_app&lt;/b&gt; is the relative uncertainty of a FRET distance that comes from κ². With long flexible linkers it is usually below 0.10.&lt;br/&gt;&lt;br/&gt;If you also measured the anisotropy of the FRET-excited acceptor, tick &lt;b&gt;r_AD known&lt;/b&gt; and enter &lt;b&gt;r_AD∞&lt;/b&gt;: the range gets smaller. Without a measurement leave it off.</source>
+            <translation>&lt;b&gt;SD R_DA/R_app&lt;/b&gt; est l’incertitude relative d’une distance FRET due à κ². Avec des bras longs et flexibles, elle est en général sous 0,10.&lt;br/&gt;&lt;br/&gt;Si vous avez aussi mesuré l’anisotropie de l’accepteur excité par FRET, cochez &lt;b&gt;r_AD connu&lt;/b&gt; et entrez &lt;b&gt;r_AD∞&lt;/b&gt; : l’intervalle se resserre. Sans mesure, laissez décoché.</translation>
+        </message>
+        <message>
+            <source>Save the volume</source>
+            <translation>Enregistrer le volume</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Export .npy&lt;/b&gt; writes the volume with full precision, for a deconvolution or simulation. &lt;b&gt;Export .tif&lt;/b&gt; writes a stack with the voxel size, which ImageJ and Fiji open in micrometres.&lt;br/&gt;&lt;br/&gt;The file holds what is computed now: set &lt;b&gt;Quality&lt;/b&gt; to &lt;b&gt;Full&lt;/b&gt; first.</source>
+            <translation>&lt;b&gt;Exporter le .npy&lt;/b&gt; écrit le volume en pleine précision, pour une déconvolution ou une simulation. &lt;b&gt;Exporter le .tif&lt;/b&gt; écrit une pile avec la taille des voxels, qu’ImageJ et Fiji ouvrent en micromètres.&lt;br/&gt;&lt;br/&gt;Le fichier contient ce qui est calculé en ce moment : réglez d’abord &lt;b&gt;Qualité&lt;/b&gt; sur &lt;b&gt;Complet&lt;/b&gt;.</translation>
+        </message>
+        <message>
+            <source>Why there is a best dwell time</source>
+            <translation>Pourquoi il existe un temps de séjour optimal</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Too fast&lt;/b&gt;: the molecule hardly moves from one pixel to the next, and few photons arrive per pixel. &lt;b&gt;Too slow&lt;/b&gt;: it has left before the next pixel is read.&lt;br/&gt;&lt;br/&gt;Both make D uncertain by orders of magnitude, so the axes are logarithmic.</source>
+            <translation>&lt;b&gt;Trop rapide&lt;/b&gt; : la molécule bouge à peine d’un pixel au suivant et peu de photons arrivent par pixel. &lt;b&gt;Trop lent&lt;/b&gt; : elle est partie avant la lecture du pixel suivant.&lt;br/&gt;&lt;br/&gt;Les deux rendent D incertain de plusieurs ordres de grandeur ; les axes sont donc logarithmiques.</translation>
+        </message>
+        <message>
+            <source>Read the curve</source>
+            <translation>Lire la courbe</translation>
+        </message>
+        <message>
+            <source>Your dwell time is marked, and the status line says how much better the best one would be.&lt;br/&gt;&lt;br/&gt;An uncertainty of D &lt;b&gt;below 5 %&lt;/b&gt; shows small differences between samples; &lt;b&gt;5 to 20 %&lt;/b&gt; is enough for large ones.&lt;br/&gt;&lt;br/&gt;The points are simulated and scatter by about 10 %: do not read the minimum too precisely. A longer dwell time also makes the measurement longer.</source>
+            <translation>Votre temps de séjour est marqué, et la ligne d’état indique de combien le meilleur serait préférable.&lt;br/&gt;&lt;br/&gt;Une incertitude sur D &lt;b&gt;sous 5 %&lt;/b&gt; montre de petites différences entre échantillons ; &lt;b&gt;5 à 20 %&lt;/b&gt; suffit pour les grandes.&lt;br/&gt;&lt;br/&gt;Les points sont simulés et varient d’environ 10 % : ne lisez pas le minimum trop précisément. Un temps plus long allonge aussi la mesure.</translation>
+        </message>
+        <message>
+            <source>The &lt;b&gt;Camera&lt;/b&gt; dock shows a camera beside the plots, for example to judge the distance of the coverslip from the reflected light.&lt;br/&gt;&lt;br/&gt;Enter the number of the camera, &lt;code&gt;mv:0&lt;/code&gt; for a Matrix Vision device, or a file, and press &lt;b&gt;Connect&lt;/b&gt;. &lt;b&gt;Preview gain&lt;/b&gt; brightens the picture only on the screen. Record to a name ending in .tif to keep every frame.</source>
+            <translation>Le panneau &lt;b&gt;Caméra&lt;/b&gt; montre une caméra à côté des graphiques, par exemple pour juger de la distance de la lamelle d’après la lumière réfléchie.&lt;br/&gt;&lt;br/&gt;Entrez le numéro de la caméra, &lt;code&gt;mv:0&lt;/code&gt; pour un appareil Matrix Vision, ou un fichier, puis appuyez sur &lt;b&gt;Connecter&lt;/b&gt;. &lt;b&gt;Gain de l’aperçu&lt;/b&gt; n’éclaircit que l’affichage. Un nom finissant par .tif conserve chaque image.</translation>
+        </message>
+        <message>
+            <source>States and rates of an intensity trace</source>
+            <translation>États et taux d’une trace d’intensité</translation>
+        </message>
+        <message>
+            <source>The model describes a trace by a few states: how bright each is, how long it lasts, and how often it changes into each other one.&lt;br/&gt;&lt;br/&gt;It is made for traces with a fixed time step, for example from a camera. For single photons of a confocal measurement use &lt;b&gt;H2MM&lt;/b&gt;, which needs no bins.</source>
+            <translation>Le modèle décrit une trace par quelques états : la brillance de chacun, sa durée et la fréquence des passages vers chaque autre.&lt;br/&gt;&lt;br/&gt;Il est fait pour des traces à pas de temps fixe, par exemple d’une caméra. Pour les photons d’une mesure confocale, prenez &lt;b&gt;H2MM&lt;/b&gt;, qui n’a pas besoin d’intervalles.</translation>
+        </message>
+        <message>
+            <source>Load traces and set the time step</source>
+            <translation>Charger les traces et fixer le pas de temps</translation>
+        </message>
+        <message>
+            <source>Press &lt;b&gt;Load example&lt;/b&gt;: a trace with three states whose brightness and duration are known. Your own traces are picked in the &lt;b&gt;Input&lt;/b&gt; section.&lt;br/&gt;&lt;br/&gt;Set the &lt;b&gt;time step&lt;/b&gt; to that of the measurement: all rates are computed with it, and a wrong value gives no warning.</source>
+            <translation>Appuyez sur &lt;b&gt;Charger l’exemple&lt;/b&gt; : une trace à trois états dont la brillance et la durée sont connues. Vos traces se choisissent dans la section &lt;b&gt;Entrée&lt;/b&gt;.&lt;br/&gt;&lt;br/&gt;Fixez le &lt;b&gt;pas de temps&lt;/b&gt; de la mesure : tous les taux en dépendent, et une valeur fausse ne déclenche aucun avertissement.</translation>
+        </message>
+        <message>
+            <source>A model with more states always fits better. Press &lt;b&gt;Scan states&lt;/b&gt; and take the number at the &lt;b&gt;minimum&lt;/b&gt; of the BIC, which charges for every parameter.&lt;br/&gt;&lt;br/&gt;If the BIC falls up to the end of the range, look at the trace: bleaching or drift is a more likely reason than many states.</source>
+            <translation>Un modèle avec plus d’états s’ajuste toujours mieux. Appuyez sur &lt;b&gt;Balayer les états&lt;/b&gt; et prenez le nombre au &lt;b&gt;minimum&lt;/b&gt; du BIC, qui pénalise chaque paramètre.&lt;br/&gt;&lt;br/&gt;Si le BIC baisse jusqu’au bout, regardez la trace : un blanchiment ou une dérive est plus probable que de nombreux états.</translation>
+        </message>
+        <message>
+            <source>Noise, decoding and seed</source>
+            <translation>Bruit, décodage et graine</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Covariance type&lt;/b&gt;: one noise width for all states, or one for each. Take one for all unless the detector gives a reason for more.&lt;br/&gt;&lt;b&gt;Decode&lt;/b&gt;: how each bin is given a state. The most likely path suits one trace; for the share of time in a state use the probabilities.&lt;br/&gt;&lt;b&gt;Seed&lt;/b&gt;: fit again with another value. Only a result that stays the same is reliable.</source>
+            <translation>&lt;b&gt;Type de covariance&lt;/b&gt; : une largeur de bruit pour tous les états ou une pour chacun. Prenez-en une pour tous, sauf si le détecteur justifie davantage.&lt;br/&gt;&lt;b&gt;Décoder&lt;/b&gt; : comment un état est attribué à chaque intervalle. Le chemin le plus probable convient à une trace ; pour la part de temps d’un état, prenez les probabilités.&lt;br/&gt;&lt;b&gt;Graine&lt;/b&gt; : ajustez de nouveau avec une autre valeur. Seul un résultat inchangé est fiable.</translation>
+        </message>
+        <message>
+            <source>Check the fit</source>
+            <translation>Vérifier l’ajustement</translation>
+        </message>
+        <message>
+            <source>Look at three things:&lt;br/&gt;• &lt;b&gt;Intensity histogram&lt;/b&gt;: if the curves of two states overlap strongly, single bins cannot be assigned with certainty.&lt;br/&gt;• &lt;b&gt;Dwell times&lt;/b&gt;: each must be a straight line on the logarithmic axis. A bend means that a state consists of two.&lt;br/&gt;• &lt;b&gt;Occupancy&lt;/b&gt;: a state that is hardly used, or lasts one bin, is noise. Fit with fewer.</source>
+            <translation>Regardez trois choses :&lt;br/&gt;• &lt;b&gt;Histogramme d’intensité&lt;/b&gt; : si les courbes de deux états se recouvrent fortement, les intervalles isolés ne s’attribuent pas avec certitude.&lt;br/&gt;• &lt;b&gt;Temps de séjour&lt;/b&gt; : chacun doit être une droite sur l’axe logarithmique. Une courbure signifie qu’un état en contient deux.&lt;br/&gt;• &lt;b&gt;Occupation&lt;/b&gt; : un état à peine utilisé, ou d’un seul intervalle, est du bruit. Ajustez avec moins d’états.</translation>
+        </message>
+        <message>
+            <source>The four sections</source>
+            <translation>Les quatre sections</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;TTTR Reading routine&lt;/b&gt; takes the timing from a measurement. &lt;b&gt;Detectors&lt;/b&gt; and &lt;b&gt;PIE Windows&lt;/b&gt; hold the channels and the micro-time ranges. &lt;b&gt;LUT handling&lt;/b&gt; holds the linearization tables. Click a title to fold a section.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Auto-detect&lt;/b&gt; under PIE Windows proposes windows from the pulses of a measurement; nothing changes until you accept them.</source>
+            <translation>&lt;b&gt;Routine de lecture TTTR&lt;/b&gt; prend la synchronisation dans une mesure. &lt;b&gt;Détecteurs&lt;/b&gt; et &lt;b&gt;Fenêtres PIE&lt;/b&gt; contiennent les canaux et les plages de microtemps. &lt;b&gt;Gestion des LUT&lt;/b&gt; contient les tables de linéarisation. Cliquez sur un titre pour replier une section.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Détection auto&lt;/b&gt; sous Fenêtres PIE propose des fenêtres d’après les impulsions d’une mesure ; rien ne change avant que vous les acceptiez.</translation>
+        </message>
+        <message>
+            <source>Calibrate the focus</source>
+            <translation>Étalonner le foyer</translation>
+        </message>
+        <message>
+            <source>FCS measures a &lt;b&gt;time&lt;/b&gt;. To get D and a concentration you need the size of the focus, w_xy, from a dye with a &lt;b&gt;known D&lt;/b&gt;. Enter it here; the tool converts it to your temperature.&lt;br/&gt;&lt;br/&gt;Errors grow: a w_xy that is 10 % too large makes D 21 % and V_eff 33 % too large, and the concentration 25 % too low.</source>
+            <translation>La FCS mesure un &lt;b&gt;temps&lt;/b&gt;. Pour obtenir D et une concentration, il faut la taille du foyer, w_xy, d’un fluorophore de &lt;b&gt;D connu&lt;/b&gt;. Entrez-le ici ; l’outil le convertit à votre température.&lt;br/&gt;&lt;br/&gt;Les erreurs s’amplifient : un w_xy trop grand de 10 % rend D trop grand de 21 %, V_eff de 33 %, et la concentration trop faible de 25 %.</translation>
+        </message>
+        <message>
+            <source>The shape factor S</source>
+            <translation>Le facteur de forme S</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;S = w_z/w_xy&lt;/b&gt; says how much longer than wide the focus is, usually 3 to 6. FCS curves hardly determine it.&lt;br/&gt;&lt;br/&gt;V_eff is proportional to S: 5 instead of 3 makes the volume 67 % too large and the concentration 40 % too small. Take S from the calibration, and state its value with the result.</source>
+            <translation>&lt;b&gt;S = w_z/w_xy&lt;/b&gt; indique combien le foyer est plus long que large, en général 3 à 6. Les courbes FCS le déterminent mal.&lt;br/&gt;&lt;br/&gt;V_eff est proportionnel à S : 5 au lieu de 3 rend le volume trop grand de 67 % et la concentration trop faible de 40 %. Prenez S de l’étalonnage et indiquez sa valeur avec le résultat.</translation>
+        </message>
+        <message>
+            <source>Size and concentration</source>
+            <translation>Taille et concentration</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;rₕ&lt;/b&gt; is the radius of the sphere that diffuses as fast as your molecule. For a long molecule it lies between the radius of a sphere of the same volume and half the length. The shape panel assumes a shape; it does not measure one.&lt;br/&gt;&lt;br/&gt;The &lt;b&gt;concentration&lt;/b&gt; is N/V_eff and as good as the calibration. &lt;b&gt;Export&lt;/b&gt; the numbers together with their assumptions.</source>
+            <translation>&lt;b&gt;rₕ&lt;/b&gt; est le rayon de la sphère qui diffuse aussi vite que votre molécule. Pour une molécule longue, il se situe entre le rayon d’une sphère de même volume et la moitié de la longueur. Le panneau de forme suppose une forme ; il n’en mesure pas.&lt;br/&gt;&lt;br/&gt;La &lt;b&gt;concentration&lt;/b&gt; est N/V_eff et vaut ce que vaut l’étalonnage. &lt;b&gt;Exporter&lt;/b&gt; garde les nombres avec leurs hypothèses.</translation>
+        </message>
+        <message>
+            <source>Separate species by their decay</source>
+            <translation>Séparer les espèces par leur déclin</translation>
+        </message>
+        <message>
+            <source>Two species that diffuse equally fast give one FCS curve. If their fluorescence decays differ, the arrival time of each photon still tells something about its species.&lt;br/&gt;&lt;br/&gt;This tool turns the decays into a &lt;b&gt;weight for every photon&lt;/b&gt;. Correlating with these weights gives one curve per species.</source>
+            <translation>Deux espèces qui diffusent à la même vitesse donnent une seule courbe FCS. Si leurs déclins de fluorescence diffèrent, le temps d’arrivée de chaque photon renseigne quand même sur son espèce.&lt;br/&gt;&lt;br/&gt;Cet outil tire des déclins un &lt;b&gt;poids pour chaque photon&lt;/b&gt;. La corrélation avec ces poids donne une courbe par espèce.</translation>
+        </message>
+        <message>
+            <source>Get the decay of each species</source>
+            <translation>Obtenir le déclin de chaque espèce</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Auto-fit&lt;/b&gt; splits the decay of the mixture into lifetimes and takes each as a species.&lt;br/&gt;&lt;br/&gt;This is a start only: with too few components each one is a blend, and the fit does not show it. Decays of the &lt;b&gt;pure species&lt;/b&gt;, measured in the same way, are better.</source>
+            <translation>&lt;b&gt;Ajustement automatique&lt;/b&gt; décompose le déclin du mélange en durées de vie et prend chacune pour une espèce.&lt;br/&gt;&lt;br/&gt;Ce n’est qu’un début : avec trop peu de composantes, chacune est un mélange et l’ajustement ne le montre pas. Les déclins des &lt;b&gt;espèces pures&lt;/b&gt;, mesurés de la même façon, sont meilleurs.</translation>
+        </message>
+        <message>
+            <source>Similar lifetimes</source>
+            <translation>Durées de vie proches</translation>
+        </message>
+        <message>
+            <source>Lifetimes that differ by less than about &lt;b&gt;20 %&lt;/b&gt; are hard to separate: the weights reach ±25 to ±30 and the noise of the curves grows 30 to 50 times.&lt;br/&gt;&lt;br/&gt;More photons help against the noise, but not against a wrong decay pattern or a shifted IRF.</source>
+            <translation>Des durées de vie qui diffèrent de moins d’environ &lt;b&gt;20 %&lt;/b&gt; sont difficiles à séparer : les poids atteignent ±25 à ±30 et le bruit des courbes augmente de 30 à 50 fois.&lt;br/&gt;&lt;br/&gt;Plus de photons aident contre le bruit, mais pas contre un mauvais motif de déclin ni une IRF décalée.</translation>
+        </message>
+        <message>
+            <source>Negative weights</source>
+            <translation>Poids négatifs</translation>
+        </message>
+        <message>
+            <source>A weight is not a probability. Negative weights subtract the part of the decay that another species shares; this is how the separation works.&lt;br/&gt;&lt;br/&gt;Look at the &lt;b&gt;size&lt;/b&gt;: weights of tens or hundreds mean that the species can hardly be separated.</source>
+            <translation>Un poids n’est pas une probabilité. Les poids négatifs soustraient la partie du déclin partagée avec une autre espèce ; c’est ainsi que la séparation fonctionne.&lt;br/&gt;&lt;br/&gt;Regardez leur &lt;b&gt;grandeur&lt;/b&gt; : des poids de plusieurs dizaines ou centaines signifient que les espèces se séparent à peine.</translation>
+        </message>
+        <message>
+            <source>Check the filters</source>
+            <translation>Vérifier les filtres</translation>
+        </message>
+        <message>
+            <source>1. Do the components add up to the measured decay?&lt;br/&gt;2. Are the cross-correlations of species that do not exchange flat?&lt;br/&gt;3. Do the curves stay when you change the number of components?&lt;br/&gt;&lt;br/&gt;Give &lt;b&gt;scattered light&lt;/b&gt; a component of its own: its pattern is the IRF. Without it, the scatter goes into the other species.</source>
+            <translation>1. La somme des composantes redonne-t-elle le déclin mesuré ?&lt;br/&gt;2. Les corrélations croisées d’espèces sans échange sont-elles plates ?&lt;br/&gt;3. Les courbes restent-elles les mêmes si vous changez le nombre de composantes ?&lt;br/&gt;&lt;br/&gt;Donnez à la &lt;b&gt;lumière diffusée&lt;/b&gt; sa propre composante : son motif est l’IRF. Sans elle, la diffusion passe dans les autres espèces.</translation>
+        </message>
+        <message>
+            <source>Choose the files</source>
+            <translation>Choisir les fichiers</translation>
+        </message>
+        <message>
+            <source>Pick photon streams in the &lt;b&gt;Input&lt;/b&gt; section and tick the files to correlate.&lt;br/&gt;• &lt;b&gt;Correlate files separately&lt;/b&gt; on: one curve per file, which the merger averages. Off: all photons in one stream.&lt;br/&gt;• The two switches below say whether the photon filter and the merger are used.</source>
+            <translation>Choisissez des flux de photons dans la section &lt;b&gt;Entrée&lt;/b&gt; et cochez les fichiers à corréler.&lt;br/&gt;• &lt;b&gt;Corréler les fichiers séparément&lt;/b&gt; coché : une courbe par fichier, moyennées ensuite. Décoché : tous les photons dans un seul flux.&lt;br/&gt;• Les deux commutateurs en dessous indiquent si le filtre de photons et le moyennage sont utilisés.</translation>
+        </message>
+        <message>
+            <source>Leave out bad stretches</source>
+            <translation>Écarter les mauvais passages</translation>
+        </message>
+        <message>
+            <source>Select a file in the table to see its count-rate trace. With &lt;b&gt;✏ Draw&lt;/b&gt; on, drag across the trace to add a region; drag an edge to move it, right-click to remove it.&lt;br/&gt;&lt;br/&gt;Only photons inside the regions are used, so you can leave out an aggregate or the bleaching at the start. A file without regions is used whole.</source>
+            <translation>Sélectionnez un fichier dans le tableau pour voir sa trace de taux de comptage. Avec &lt;b&gt;✏ Dessiner&lt;/b&gt; activé, faites glisser sur la trace pour ajouter une région ; un bord se déplace, un clic droit la supprime.&lt;br/&gt;&lt;br/&gt;Seuls les photons des régions sont utilisés : vous pouvez ainsi écarter un agrégat ou le blanchiment du début. Un fichier sans région est utilisé en entier.</translation>
+        </message>
+        <message>
+            <source>Separate species by lifetime</source>
+            <translation>Séparer les espèces par durée de vie</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Filter Calc...&lt;/b&gt; opens the filter calculator with these files. Save the filters there and pick them here under &lt;b&gt;Lifetime filters&lt;/b&gt;: the correlator then gives one curve per species.&lt;br/&gt;&lt;br/&gt;Without filters you get the usual correlation of all photons.</source>
+            <translation>&lt;b&gt;Calcul du filtre...&lt;/b&gt; ouvre le calculateur de filtres avec ces fichiers. Enregistrez-y les filtres, puis choisissez-les ici sous &lt;b&gt;Filtres de durée de vie&lt;/b&gt; : le corrélateur donne alors une courbe par espèce.&lt;br/&gt;&lt;br/&gt;Sans filtre, vous obtenez la corrélation habituelle de tous les photons.</translation>
+        </message>
+        <message>
+            <source>Try filtered FCS on simulated data</source>
+            <translation>Essayer la FCS filtrée sur des données simulées</translation>
+        </message>
+        <message>
+            <source>Filtered FCS uses the arrival time of each photon after the laser pulse to give one correlation curve per species, even if both diffuse equally fast.&lt;br/&gt;&lt;br/&gt;Here you set the species yourself, so you can compare the curves with the truth before you use the method on a sample.</source>
+            <translation>La FCS filtrée utilise le temps d’arrivée de chaque photon après l’impulsion laser pour donner une courbe de corrélation par espèce, même si les deux diffusent à la même vitesse.&lt;br/&gt;&lt;br/&gt;Ici, vous fixez vous-même les espèces et pouvez comparer les courbes à la vérité avant d’appliquer la méthode à un échantillon.</translation>
+        </message>
+        <message>
+            <source>The two lifetimes</source>
+            <translation>Les deux durées de vie</translation>
+        </message>
+        <message>
+            <source>The more the lifetimes differ, the better the species can be separated. The start values, 1 ns and 4 ns, are easy.&lt;br/&gt;&lt;br/&gt;Try it later: bring τ₂ close to τ₁ and run again. The &lt;b&gt;condition number&lt;/b&gt; in the status line rises and the curves get noisy.</source>
+            <translation>Plus les durées de vie diffèrent, mieux les espèces se séparent. Les valeurs de départ, 1 ns et 4 ns, sont faciles.&lt;br/&gt;&lt;br/&gt;Essayez plus tard : rapprochez τ₂ de τ₁ et recalculez. Le &lt;b&gt;conditionnement&lt;/b&gt; dans la ligne d’état augmente et les courbes deviennent bruitées.</translation>
+        </message>
+        <message>
+            <source>The diffusion time is &lt;b&gt;τ_D = w₀²/(4·D)&lt;/b&gt; with w₀ = 0.3 µm. The start values give &lt;b&gt;2.8 µs&lt;/b&gt; (D = 8 µm²/ms) and &lt;b&gt;45 µs&lt;/b&gt; (D = 0.5 µm²/ms): two decays that are easy to tell apart.&lt;br/&gt;&lt;br/&gt;Real species often differ much less. Then only the lifetime separates them.</source>
+            <translation>Le temps de diffusion est &lt;b&gt;τ_D = w₀²/(4·D)&lt;/b&gt; avec w₀ = 0,3 µm. Les valeurs de départ donnent &lt;b&gt;2.8 µs&lt;/b&gt; (D = 8 µm²/ms) et &lt;b&gt;45 µs&lt;/b&gt; (D = 0,5 µm²/ms) : deux décroissances faciles à distinguer.&lt;br/&gt;&lt;br/&gt;Les espèces réelles diffèrent souvent bien moins. Seule la durée de vie les sépare alors.</translation>
+        </message>
+        <message>
+            <source>Exchange between the species</source>
+            <translation>Échange entre les espèces</translation>
+        </message>
+        <message>
+            <source>With &lt;b&gt;k = 0&lt;/b&gt; a molecule stays what it is. With &lt;b&gt;k &gt; 0&lt;/b&gt; it can change on its way through the focus: the &lt;b&gt;cross-correlation&lt;/b&gt; then starts low and rises at the time of the exchange.&lt;br/&gt;&lt;br/&gt;To see only this effect, give both species the same diffusion coefficient.</source>
+            <translation>Avec &lt;b&gt;k = 0&lt;/b&gt;, une molécule reste ce qu’elle est. Avec &lt;b&gt;k &gt; 0&lt;/b&gt;, elle peut changer pendant la traversée du foyer : la &lt;b&gt;corrélation croisée&lt;/b&gt; commence alors bas et monte au temps de l’échange.&lt;br/&gt;&lt;br/&gt;Pour ne voir que cet effet, donnez le même coefficient de diffusion aux deux espèces.</translation>
+        </message>
+        <message>
+            <source>First the &lt;b&gt;condition number&lt;/b&gt; in the status line: a few is good; if it is large, the curves are amplified noise.&lt;br/&gt;&lt;br/&gt;Then the plot: each species has its own diffusion time, and the cross-correlation shows exchange. With real data a wrong decay or a shifted IRF also gives a cross-correlation; it then has the &lt;b&gt;shape of the autocorrelation&lt;/b&gt;.</source>
+            <translation>D’abord le &lt;b&gt;conditionnement&lt;/b&gt; dans la ligne d’état : quelques unités, c’est bon ; s’il est grand, les courbes sont du bruit amplifié.&lt;br/&gt;&lt;br/&gt;Puis le graphique : chaque espèce a son temps de diffusion, et la corrélation croisée montre l’échange. Avec de vraies données, un mauvais déclin ou une IRF décalée donne aussi une corrélation croisée ; elle a alors la &lt;b&gt;forme de l’autocorrélation&lt;/b&gt;.</translation>
+        </message>
+        <message>
+            <source>Average several short measurements</source>
+            <translation>Moyenner plusieurs mesures courtes</translation>
+        </message>
+        <message>
+            <source>One short FCS measurement is noisy, above all at short lag times. Several short ones, averaged, are better than one long one: you can &lt;b&gt;leave out&lt;/b&gt; those with an aggregate, bleaching or drift.</source>
+            <translation>Une mesure FCS courte est bruitée, surtout aux temps de retard courts. Plusieurs mesures courtes moyennées valent mieux qu’une longue : vous pouvez &lt;b&gt;écarter&lt;/b&gt; celles qui ont un agrégat, un blanchiment ou une dérive.</translation>
+        </message>
+        <message>
+            <source>Compare the measurements</source>
+            <translation>Comparer les mesures</translation>
+        </message>
+        <message>
+            <source>The table shows the two &lt;b&gt;count rates&lt;/b&gt; and the &lt;b&gt;duration&lt;/b&gt; of every measurement. Average only measurements of the same sample in the same state: another concentration changes G(0), a moved focus changes the diffusion time.&lt;br/&gt;&lt;br/&gt;Untick a row to leave it out.</source>
+            <translation>Le tableau montre les deux &lt;b&gt;taux de comptage&lt;/b&gt; et la &lt;b&gt;durée&lt;/b&gt; de chaque mesure. Ne moyennez que des mesures du même échantillon dans le même état : une autre concentration change G(0), un foyer déplacé change le temps de diffusion.&lt;br/&gt;&lt;br/&gt;Décochez une ligne pour l’écarter.</translation>
+        </message>
+        <message>
+            <source>Leave out bad curves</source>
+            <translation>Écarter les mauvaises courbes</translation>
+        </message>
+        <message>
+            <source>One bright aggregate can dominate a whole curve: in the left plot it lies above the others and has a shoulder at long lag times. &lt;b&gt;Untick&lt;/b&gt; it; it stays visible as a dashed grey line.&lt;br/&gt;&lt;br/&gt;Leave out curves with a different &lt;b&gt;shape&lt;/b&gt;. Curves that are only noisier may stay.</source>
+            <translation>Un seul agrégat brillant peut dominer toute une courbe : dans le graphique de gauche, elle est au-dessus des autres et a un épaulement aux longs temps de retard. &lt;b&gt;Décochez-la&lt;/b&gt; ; elle reste visible en gris tireté.&lt;br/&gt;&lt;br/&gt;Écartez les courbes de &lt;b&gt;forme&lt;/b&gt; différente. Celles qui sont seulement plus bruitées peuvent rester.</translation>
+        </message>
+        <message>
+            <source>Save the average</source>
+            <translation>Enregistrer la moyenne</translation>
+        </message>
+        <message>
+            <source>The right plot shows the average of the ticked curves. Save it, and add it to ChiSurf to fit it.&lt;br/&gt;&lt;br/&gt;Before you use it:&lt;br/&gt;1. Do the ticked curves have the same amplitude and shape?&lt;br/&gt;2. How many are left? The noise falls with the square root of their number.&lt;br/&gt;3. Does the result stay when you untick the most extreme one?</source>
+            <translation>Le graphique de droite montre la moyenne des courbes cochées. Enregistrez-la et ajoutez-la à ChiSurf pour l’ajuster.&lt;br/&gt;&lt;br/&gt;Avant de l’utiliser :&lt;br/&gt;1. Les courbes cochées ont-elles la même amplitude et la même forme ?&lt;br/&gt;2. Combien en reste-t-il ? Le bruit baisse avec la racine de leur nombre.&lt;br/&gt;3. Le résultat tient-il si vous décochez la plus extrême ?</translation>
+        </message>
+        <message>
+            <source>Which lifetimes change into each other?</source>
+            <translation>Quelles durées de vie s’échangent ?</translation>
+        </message>
+        <message>
+            <source>The tool takes pairs of photons that are a chosen time apart, the &lt;b&gt;lag&lt;/b&gt;, and shows the lifetime at the first photon against the lifetime at the second.&lt;br/&gt;&lt;br/&gt;A molecule that changed in between appears away from the diagonal. Neither the lifetimes nor a second colour need to be known.</source>
+            <translation>L’outil prend des paires de photons séparées par un temps choisi, le &lt;b&gt;retard&lt;/b&gt;, et montre la durée de vie au premier photon selon celle au second.&lt;br/&gt;&lt;br/&gt;Une molécule qui a changé entre-temps apparaît hors de la diagonale. Il n’est nécessaire de connaître ni les durées de vie ni une seconde couleur.</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Load example&lt;/b&gt; simulates a photon stream from the values in the &lt;b&gt;Data&lt;/b&gt; tab. The status line shows the number of photons.&lt;br/&gt;&lt;br/&gt;Your own measurement is picked in the &lt;b&gt;Input&lt;/b&gt; section.</source>
+            <translation>&lt;b&gt;Charger l’exemple&lt;/b&gt; simule un flux de photons d’après les valeurs de l’onglet &lt;b&gt;Données&lt;/b&gt;. La ligne d’état indique le nombre de photons.&lt;br/&gt;&lt;br/&gt;Votre propre mesure se choisit dans la section &lt;b&gt;Entrée&lt;/b&gt;.</translation>
+        </message>
+        <message>
+            <source>What the example contains</source>
+            <translation>Ce que contient l’exemple</translation>
+        </message>
+        <message>
+            <source>Two states with &lt;b&gt;τ₁ = 1 ns&lt;/b&gt; and &lt;b&gt;τ₂ = 3 ns&lt;/b&gt; that change into each other with k₁₂ = 30 s⁻¹ and k₂₁ = 10 s⁻¹. From this follow:&lt;br/&gt;• the shares &lt;b&gt;0.25 and 0.75&lt;/b&gt;,&lt;br/&gt;• the exchange time &lt;b&gt;1/(k₁₂+k₂₁) = 25 ms&lt;/b&gt;.&lt;br/&gt;&lt;br/&gt;The result must show these numbers.</source>
+            <translation>Deux états avec &lt;b&gt;τ₁ = 1 ns&lt;/b&gt; et &lt;b&gt;τ₂ = 3 ns&lt;/b&gt; qui s’échangent avec k₁₂ = 30 s⁻¹ et k₂₁ = 10 s⁻¹. Il en résulte :&lt;br/&gt;• les proportions &lt;b&gt;0.25 et 0.75&lt;/b&gt;,&lt;br/&gt;• le temps d’échange &lt;b&gt;1/(k₁₂+k₂₁) = 25 ms&lt;/b&gt;.&lt;br/&gt;&lt;br/&gt;Le résultat doit montrer ces nombres.</translation>
+        </message>
+        <message>
+            <source>Choose the lag</source>
+            <translation>Choisir le retard</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Lag (ms)&lt;/b&gt; is the time between the two photons, &lt;b&gt;Lag window (ms)&lt;/b&gt; the width of the range around it. A wider window gives more pairs.&lt;br/&gt;&lt;br/&gt;At 1 ms hardly any molecule of the example has changed (exchange time 25 ms), so all peaks lie on the diagonal. At 25 ms peaks appear beside it. To see kinetics, compare several lags.</source>
+            <translation>&lt;b&gt;Retard (ms)&lt;/b&gt; est le temps entre les deux photons, &lt;b&gt;Fenêtre de retard (ms)&lt;/b&gt; la largeur de la plage autour. Une fenêtre plus large donne plus de paires.&lt;br/&gt;&lt;br/&gt;À 1 ms, presque aucune molécule de l’exemple n’a changé (temps d’échange 25 ms) : tous les pics sont sur la diagonale. À 25 ms, des pics apparaissent à côté. Pour la cinétique, comparez plusieurs retards.</translation>
+        </message>
+        <message>
+            <source>From decays to lifetimes</source>
+            <translation>Des déclins aux durées de vie</translation>
+        </message>
+        <message>
+            <source>Many lifetime distributions fit a decay equally well; the regularisation picks a smooth one. &lt;b&gt;NNLS&lt;/b&gt; is a good start, &lt;b&gt;MEM&lt;/b&gt; is slower and more careful.&lt;br/&gt;&lt;br/&gt;With &lt;b&gt;log₁₀ λ&lt;/b&gt; = 0 the strength is taken from the corner of the &lt;b&gt;L-curve&lt;/b&gt;. If there is no corner, the data do not decide. Peak &lt;b&gt;widths&lt;/b&gt; depend on λ: read positions and areas only.</source>
+            <translation>Beaucoup de distributions de durées de vie s’ajustent aussi bien à un déclin ; la régularisation en choisit une lisse. &lt;b&gt;NNLS&lt;/b&gt; est un bon début, &lt;b&gt;MEM&lt;/b&gt; est plus lent et plus prudent.&lt;br/&gt;&lt;br/&gt;Avec &lt;b&gt;log₁₀ λ&lt;/b&gt; = 0, la force est prise au coin de la &lt;b&gt;courbe en L&lt;/b&gt;. Sans coin, les données ne décident pas. La &lt;b&gt;largeur&lt;/b&gt; des pics dépend de λ : ne lisez que positions et aires.</translation>
+        </message>
+        <message>
+            <source>The instrument response</source>
+            <translation>La réponse de l’instrument</translation>
+        </message>
+        <message>
+            <source>A wrong IRF gives a good fit with wrong short lifetimes. &lt;i&gt;Synthetic&lt;/i&gt; is a Gaussian pulse from the values below, &lt;i&gt;Detect&lt;/i&gt; puts it at the rise of the decay, &lt;i&gt;File&lt;/i&gt; uses a measured one, &lt;i&gt;None&lt;/i&gt; uses the tail only (all lifetimes must be much longer than the pulse).&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Scan the rise position&lt;/b&gt; averages over its uncertainty.</source>
+            <translation>Une IRF fausse donne un bon ajustement avec de fausses durées courtes. &lt;i&gt;Synthétique&lt;/i&gt; est une impulsion gaussienne d’après les valeurs en dessous, &lt;i&gt;Détecter&lt;/i&gt; la place à la montée du déclin, &lt;i&gt;Fichier&lt;/i&gt; prend une IRF mesurée, &lt;i&gt;Aucune&lt;/i&gt; n’utilise que la queue (toutes les durées doivent être bien plus longues que l’impulsion).&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Balayer la position de montée&lt;/b&gt; moyenne sur son incertitude.</translation>
+        </message>
+        <message>
+            <source>Compute the map</source>
+            <translation>Calculer la carte</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Run&lt;/b&gt; counts the photon pairs at the chosen lag and turns them into the map of the two lifetimes. With &lt;b&gt;Species correlation&lt;/b&gt; on, the correlation curves of the species and the exchange rates follow.</source>
+            <translation>&lt;b&gt;Exécuter&lt;/b&gt; compte les paires de photons au retard choisi et en tire la carte des deux durées de vie. Si &lt;b&gt;Corrélation des espèces&lt;/b&gt; est activé, les courbes de corrélation des espèces et les taux d’échange suivent.</translation>
+        </message>
+        <message>
+            <source>Read the map</source>
+            <translation>Lire la carte</translation>
+        </message>
+        <message>
+            <source>Peaks &lt;b&gt;on the diagonal&lt;/b&gt; (here 1 and 3 ns): molecules that did not change during the lag. Peaks &lt;b&gt;beside it&lt;/b&gt;: molecules that did.&lt;br/&gt;&lt;br/&gt;Check:&lt;br/&gt;1. The residuals must look like noise.&lt;br/&gt;2. The species correlation must show falling autocorrelations and a rising cross-correlation with the same rate.&lt;br/&gt;3. States of similar lifetime can hardly be separated.</source>
+            <translation>Pics &lt;b&gt;sur la diagonale&lt;/b&gt; (ici 1 et 3 ns) : molécules inchangées pendant le retard. Pics &lt;b&gt;à côté&lt;/b&gt; : molécules qui ont changé.&lt;br/&gt;&lt;br/&gt;Vérifiez :&lt;br/&gt;1. Les résidus doivent ressembler à du bruit.&lt;br/&gt;2. La corrélation des espèces doit montrer des autocorrélations décroissantes et une corrélation croisée croissante, au même taux.&lt;br/&gt;3. Des états de durées de vie proches se séparent à peine.</translation>
+        </message>
+        <message>
+            <source>An IRF without measuring it</source>
+            <translation>Une IRF sans la mesurer</translation>
+        </message>
+        <message>
+            <source>A measured decay is the true decay smeared by the instrument response (IRF). Its tail is free of the IRF: fitted there, it gives the true decay, and from both the IRF can be computed.&lt;br/&gt;&lt;br/&gt;This helps when no IRF was measured. A measured one is better.</source>
+            <translation>Un déclin mesuré est le vrai déclin étalé par la réponse de l’instrument (IRF). Sa queue est libre de l’IRF : ajustée là, elle donne le vrai déclin, et des deux on calcule l’IRF.&lt;br/&gt;&lt;br/&gt;C’est utile si aucune IRF n’a été mesurée. Une IRF mesurée est préférable.</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Source&lt;/b&gt; has four choices:&lt;br/&gt;• &lt;b&gt;Blind&lt;/b&gt;: from the decay of the sample itself (this tour),&lt;br/&gt;• &lt;b&gt;Reference dye&lt;/b&gt;: from a dye with one known lifetime,&lt;br/&gt;• &lt;b&gt;Scatter&lt;/b&gt;: water or Ludox, which is the IRF directly,&lt;br/&gt;• &lt;b&gt;Non-burst&lt;/b&gt;: scattered light between the molecules of a single-molecule measurement.&lt;br/&gt;&lt;br/&gt;Any of the last three is better than &lt;b&gt;Blind&lt;/b&gt;.</source>
+            <translation>&lt;b&gt;Source&lt;/b&gt; offre quatre choix :&lt;br/&gt;• &lt;b&gt;Aveugle&lt;/b&gt; : à partir du déclin de l’échantillon lui-même (cette visite),&lt;br/&gt;• &lt;b&gt;Colorant de référence&lt;/b&gt; : à partir d’un fluorophore de durée de vie unique connue,&lt;br/&gt;• &lt;b&gt;Diffusion&lt;/b&gt; : eau ou Ludox, directement l’IRF,&lt;br/&gt;• &lt;b&gt;Hors bursts&lt;/b&gt; : lumière diffusée entre les molécules d’une mesure de molécules uniques.&lt;br/&gt;&lt;br/&gt;Chacun des trois derniers vaut mieux que &lt;b&gt;Aveugle&lt;/b&gt;.</translation>
+        </message>
+        <message>
+            <source>Background and channel width</source>
+            <translation>Fond et largeur de canal</translation>
+        </message>
+        <message>
+            <source>Leave the background at 0: it is then fitted together with the lifetimes. Enter a number only if you &lt;b&gt;measured&lt;/b&gt; it. The last channels are no measure of it: they often still hold fluorescence.&lt;br/&gt;&lt;br/&gt;The &lt;b&gt;channel width&lt;/b&gt; must be that of the measurement, or the IRF gets the wrong width.</source>
+            <translation>Laissez le fond à 0 : il est alors ajusté avec les durées de vie. N’entrez un nombre que si vous l’avez &lt;b&gt;mesuré&lt;/b&gt;. Les derniers canaux n’en donnent pas la mesure : ils contiennent souvent encore de la fluorescence.&lt;br/&gt;&lt;br/&gt;La &lt;b&gt;largeur de canal&lt;/b&gt; doit être celle de la mesure, sinon l’IRF aura une fausse largeur.</translation>
+        </message>
+        <message>
+            <source>The number of iterations</source>
+            <translation>Le nombre d’itérations</translation>
+        </message>
+        <message>
+            <source>Every iteration makes the IRF sharper and noisier. The calculation stops by itself when the rise of the decay is described; this number is the upper limit.&lt;br/&gt;&lt;br/&gt;Lower it if the IRF looks ragged.</source>
+            <translation>Chaque itération rend l’IRF plus fine et plus bruitée. Le calcul s’arrête de lui-même quand la montée du déclin est décrite ; ce nombre est la limite supérieure.&lt;br/&gt;&lt;br/&gt;Réduisez-le si l’IRF paraît hachée.</translation>
+        </message>
+        <message>
+            <source>Estimate and check</source>
+            <translation>Estimer et vérifier</translation>
+        </message>
+        <message>
+            <source>The IRF, the lifetimes and the background appear. Check:&lt;br/&gt;• The IRF must be &lt;b&gt;one sharp peak&lt;/b&gt;. A shoulder, or a width like the lifetime, means that it failed.&lt;br/&gt;• A good fit of &lt;b&gt;this same decay&lt;/b&gt; with this IRF proves nothing. Test it with another measurement.&lt;br/&gt;• Lifetimes as short as the IRF cannot be separated from it.</source>
+            <translation>L’IRF, les durées de vie et le fond apparaissent. Vérifiez :&lt;br/&gt;• L’IRF doit être &lt;b&gt;un seul pic étroit&lt;/b&gt;. Un épaulement, ou une largeur comme la durée de vie, signale un échec.&lt;br/&gt;• Un bon ajustement de &lt;b&gt;ce même déclin&lt;/b&gt; avec cette IRF ne prouve rien. Testez-la sur une autre mesure.&lt;br/&gt;• Des durées de vie aussi courtes que l’IRF ne peuvent pas en être séparées.</translation>
+        </message>
+        <message>
+            <source>Fit a decay with few settings</source>
+            <translation>Ajuster un déclin avec peu de réglages</translation>
+        </message>
+        <message>
+            <source>The tool fits a decay with some lifetimes and a measured IRF. It chooses the range, the background, the shift of the IRF and, if you wish, the number of lifetimes by fixed rules.&lt;br/&gt;&lt;br/&gt;First you fit a VV/VH pair whose answer is known, then a decay of your own. The rules can be wrong for your data, so the last step shows the check.</source>
+            <translation>L’outil ajuste un déclin avec quelques durées de vie et une IRF mesurée. Il choisit selon des règles fixes le domaine, le fond, le décalage de l’IRF et, si vous le voulez, le nombre de durées de vie.&lt;br/&gt;&lt;br/&gt;Vous ajustez d’abord une paire VV/VH de réponse connue, puis votre propre déclin. Les règles peuvent être fausses pour vos données ; la dernière étape montre la vérification.</translation>
+        </message>
+        <message>
+            <source>Your own decay and its IRF</source>
+            <translation>Votre déclin et son IRF</translation>
+        </message>
+        <message>
+            <source>Set &lt;b&gt;Data&lt;/b&gt; back to &lt;b&gt;Magic angle&lt;/b&gt; for a single decay. In the &lt;b&gt;Input&lt;/b&gt; section select the decay and its IRF and press &lt;b&gt;Use selected&lt;/b&gt;. A curve with IRF in its name is the IRF, otherwise the second one; VH in the name marks the VH decay.&lt;br/&gt;&lt;br/&gt;Text files need a column with the time in ns and one with the counts.</source>
+            <translation>Remettez &lt;b&gt;Données&lt;/b&gt; sur &lt;b&gt;Angle magique&lt;/b&gt; pour un seul déclin. Dans la section &lt;b&gt;Entrée&lt;/b&gt;, sélectionnez le déclin et son IRF, puis appuyez sur &lt;b&gt;Utiliser la sélection&lt;/b&gt;. Une courbe dont le nom contient IRF est l’IRF, sinon la seconde ; VH dans le nom désigne le déclin VH.&lt;br/&gt;&lt;br/&gt;Les fichiers texte ont une colonne de temps en ns et une de coups.</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Results&lt;/b&gt; shows the shares of the molecules (sum 1), the lifetimes, χ² and the range.&lt;br/&gt;&lt;br/&gt;The residuals must look like noise. Then change &lt;code&gt;start_fraction&lt;/code&gt; or &lt;code&gt;area&lt;/code&gt; and fit again: a lifetime that moves with the range is not determined by the data. In the example the short one goes from 0.78 to 1.27 ns.</source>
+            <translation>&lt;b&gt;Résultats&lt;/b&gt; montre les proportions des molécules (somme 1), les durées de vie, χ² et le domaine.&lt;br/&gt;&lt;br/&gt;Les résidus doivent ressembler à du bruit. Changez ensuite &lt;code&gt;start_fraction&lt;/code&gt; ou &lt;code&gt;area&lt;/code&gt; et ajustez de nouveau : une durée de vie qui bouge avec le domaine n’est pas déterminée par les données. Dans l’exemple, la courte passe de 0,78 à 1,27 ns.</translation>
+        </message>
+        <message>
+            <source>Amplitudes and lifetimes</source>
+            <translation>Amplitudes et durées de vie</translation>
+        </message>
+        <message>
+            <source>The time range</source>
+            <translation>La plage de temps</translation>
+        </message>
+        <message>
+            <source>The range is &lt;b&gt;Bins × Δt&lt;/b&gt;, here 256 × 0.032 ns = &lt;b&gt;8.2 ns&lt;/b&gt;. Make it 3 to 5 times the longest lifetime; otherwise a fit finds a long lifetime that is too short.&lt;br/&gt;&lt;br/&gt;Δt must be much smaller than the shortest lifetime. &lt;b&gt;Start&lt;/b&gt; moves the beginning of the decay.</source>
+            <translation>La plage est &lt;b&gt;Bins × Δt&lt;/b&gt;, ici 256 × 0,032 ns = &lt;b&gt;8.2 ns&lt;/b&gt;. Prenez 3 à 5 fois la plus longue durée de vie ; sinon un ajustement trouve une longue durée de vie trop courte.&lt;br/&gt;&lt;br/&gt;Δt doit être bien plus petit que la plus courte durée de vie. &lt;b&gt;Début&lt;/b&gt; décale le début du déclin.</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Photons&lt;/b&gt; sets the number of photons: each channel then scatters by the square root of its counts. The more photons, the closer two lifetimes can be and still be separated.&lt;br/&gt;&lt;br/&gt;The same &lt;b&gt;Seed&lt;/b&gt; gives the same noise again; another one shows how much a result depends on chance.&lt;br/&gt;&lt;br/&gt;Without noise you get the exact curve. χ² and errors have no meaning then.</source>
+            <translation>&lt;b&gt;Photons&lt;/b&gt; fixe le nombre de photons : chaque canal varie alors de la racine de ses coups. Plus il y a de photons, plus deux durées de vie peuvent être proches et rester séparables.&lt;br/&gt;&lt;br/&gt;La même &lt;b&gt;Graine&lt;/b&gt; redonne le même bruit ; une autre montre combien un résultat dépend du hasard.&lt;br/&gt;&lt;br/&gt;Sans bruit, vous obtenez la courbe exacte. χ² et erreurs n’ont alors pas de sens.</translation>
+        </message>
+        <message>
+            <source>Add an IRF</source>
+            <translation>Ajouter une IRF</translation>
+        </message>
+        <message>
+            <source>Pick an instrument response in the &lt;b&gt;IRF&lt;/b&gt; input. Without one the decay starts at once, which no instrument does.&lt;br/&gt;&lt;br/&gt;With an IRF the rise is smeared, and lifetimes shorter than its width can hardly be found again. To test a fit that uses an IRF, the data must contain one.</source>
+            <translation>Choisissez une réponse de l’instrument dans l’entrée &lt;b&gt;FRI&lt;/b&gt;. Sans elle, le déclin commence d’un coup, ce qu’aucun instrument ne fait.&lt;br/&gt;&lt;br/&gt;Avec une IRF, la montée est étalée et les durées de vie plus courtes que sa largeur se retrouvent à peine. Pour tester un ajustement avec IRF, les données doivent en contenir une.</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Mode&lt;/b&gt; VM gives a decay without anisotropy. &lt;b&gt;VV/VH&lt;/b&gt; gives the parallel and the perpendicular decay; the rotation table below sets r(t) = Σ bᵢ exp(−t/ρᵢ).&lt;br/&gt;&lt;br/&gt;&lt;b&gt;g&lt;/b&gt; is the ratio of the detection efficiencies, &lt;b&gt;l₁&lt;/b&gt; and &lt;b&gt;l₂&lt;/b&gt; the mixing by the objective.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Fit group&lt;/b&gt; sends the pair with these factors to a fit.</source>
+            <translation>&lt;b&gt;Mode&lt;/b&gt; VM donne un déclin sans anisotropie. &lt;b&gt;VV/VH&lt;/b&gt; donne les déclins parallèle et perpendiculaire ; la table de rotation en dessous fixe r(t) = Σ bᵢ exp(−t/ρᵢ).&lt;br/&gt;&lt;br/&gt;&lt;b&gt;g&lt;/b&gt; est le rapport des efficacités de détection, &lt;b&gt;l₁&lt;/b&gt; et &lt;b&gt;l₂&lt;/b&gt; le mélange par l’objectif.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Groupe d’ajustement&lt;/b&gt; envoie la paire avec ces facteurs vers un ajustement.</translation>
+        </message>
+        <message>
+            <source>How fast does the molecule rotate?</source>
+            <translation>À quelle vitesse la molécule tourne-t-elle ?</translation>
+        </message>
+        <message>
+            <source>After a polarised pulse the parallel decay (&lt;b&gt;VV&lt;/b&gt;) is stronger than the perpendicular one (&lt;b&gt;VH&lt;/b&gt;). They approach each other as the molecules rotate.&lt;br/&gt;&lt;br/&gt;ChiSurf fits both decays &lt;b&gt;together&lt;/b&gt;, with the same lifetimes and rotation times. This keeps the counting statistics, which the ratio r(t) would lose.</source>
+            <translation>Après une impulsion polarisée, le déclin parallèle (&lt;b&gt;VV&lt;/b&gt;) est plus fort que le perpendiculaire (&lt;b&gt;VH&lt;/b&gt;). Ils se rapprochent quand les molécules tournent.&lt;br/&gt;&lt;br/&gt;ChiSurf ajuste les deux déclins &lt;b&gt;ensemble&lt;/b&gt;, avec les mêmes durées de vie et temps de rotation. La statistique de comptage est ainsi conservée, ce que le rapport r(t) perdrait.</translation>
+        </message>
+        <message>
+            <source>The four curves</source>
+            <translation>Les quatre courbes</translation>
+        </message>
+        <message>
+            <source>Pick the decay and the IRF for VV and for VH in the &lt;b&gt;Input&lt;/b&gt; section. Names with IRF or VH are sorted by themselves.&lt;br/&gt;&lt;br/&gt;All four must be measured under the same conditions. &lt;b&gt;A time shift between VV and VH looks like a fast rotation&lt;/b&gt;, so each needs its own IRF.</source>
+            <translation>Choisissez dans la section &lt;b&gt;Entrée&lt;/b&gt; le déclin et l’IRF pour VV et pour VH. Les noms contenant IRF ou VH sont classés d’eux-mêmes.&lt;br/&gt;&lt;br/&gt;Les quatre doivent être mesurés dans les mêmes conditions. &lt;b&gt;Un décalage temporel entre VV et VH ressemble à une rotation rapide&lt;/b&gt; ; chacun a donc besoin de sa propre IRF.</translation>
+        </message>
+        <message>
+            <source>The g-factor</source>
+            <translation>Le facteur g</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;g&lt;/b&gt; is the ratio of the sensitivities for VV and VH. A g that is 10 % too large lowers every anisotropy by about 0.035. Measure it with a fast rotating dye (tool &lt;b&gt;G-Factor&lt;/b&gt;).&lt;br/&gt;&lt;br/&gt;&lt;b&gt;l1&lt;/b&gt; and &lt;b&gt;l2&lt;/b&gt; describe the mixing by an objective with a high aperture. At 0 on such an instrument, r₀ comes out too small.</source>
+            <translation>&lt;b&gt;g&lt;/b&gt; est le rapport des sensibilités pour VV et VH. Un g trop grand de 10 % abaisse toute anisotropie d’environ 0,035. Mesurez-le avec un fluorophore à rotation rapide (outil &lt;b&gt;Facteur G&lt;/b&gt;).&lt;br/&gt;&lt;br/&gt;&lt;b&gt;l1&lt;/b&gt; et &lt;b&gt;l2&lt;/b&gt; décrivent le mélange par un objectif de grande ouverture. À 0 sur un tel instrument, r₀ est trop petit.</translation>
+        </message>
+        <message>
+            <source>Lifetimes and rotation times</source>
+            <translation>Durées de vie et temps de rotation</translation>
+        </message>
+        <message>
+            <source>Both decays share the lifetimes and the rotation times in these tables.&lt;br/&gt;&lt;br/&gt;A protein of 30 kDa in water rotates in about &lt;b&gt;10 ns&lt;/b&gt;. A rotation much slower than the fluorescence lifetime cannot be measured: it appears as a constant rest. For slow rotations a dye with a longer lifetime is needed.</source>
+            <translation>Les deux déclins partagent les durées de vie et les temps de rotation de ces tables.&lt;br/&gt;&lt;br/&gt;Une protéine de 30 kDa tourne dans l’eau en environ &lt;b&gt;10 ns&lt;/b&gt;. Une rotation bien plus lente que la durée de vie de fluorescence ne se mesure pas : elle apparaît comme un reste constant. Pour les rotations lentes, il faut un fluorophore de plus longue durée de vie.</translation>
+        </message>
+        <message>
+            <source>Create the fit and check r₀</source>
+            <translation>Créer l’ajustement et vérifier r₀</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Create fits&lt;/b&gt; makes one fit of both decays in ChiSurf.&lt;br/&gt;&lt;br/&gt;Look at &lt;b&gt;r₀&lt;/b&gt; first: it cannot be above &lt;b&gt;0.4&lt;/b&gt;. If it is, the g-factor or the background is wrong, and the other results are wrong too. If a rotation time is much longer than the lifetime, report only a lower limit.</source>
+            <translation>&lt;b&gt;Créer des ajustements&lt;/b&gt; fait dans ChiSurf un ajustement des deux déclins.&lt;br/&gt;&lt;br/&gt;Regardez d’abord &lt;b&gt;r₀&lt;/b&gt; : il ne peut pas dépasser &lt;b&gt;0.4&lt;/b&gt;. Sinon, le facteur g ou le fond est faux, et les autres résultats aussi. Si un temps de rotation est bien plus long que la durée de vie, ne donnez qu’une limite inférieure.</translation>
+        </message>
+        <message>
+            <source>The detector setup says which channels and micro-time ranges make up each trace. The example brought its own.&lt;br/&gt;&lt;br/&gt;For your own files choose the setup first: &lt;b&gt;← Select setup&lt;/b&gt; leads back to that page, &lt;b&gt;Continue&lt;/b&gt; there brings you here again.</source>
+            <translation>La configuration des détecteurs fixe quels canaux et plages de microtemps forment chaque trace. L’exemple a apporté la sienne.&lt;br/&gt;&lt;br/&gt;Pour vos fichiers, choisissez d’abord la configuration : &lt;b&gt;← Sélectionner la configuration&lt;/b&gt; ramène à cette page, &lt;b&gt;Continuer&lt;/b&gt; y revient ici.</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Export&lt;/b&gt; copies the selected files into a folder you choose. &lt;b&gt;CSV&lt;/b&gt; writes the traces with the current bin window. &lt;b&gt;DOCX&lt;/b&gt; writes a report for Word into the opened folder.</source>
+            <translation>&lt;b&gt;Exporter&lt;/b&gt; copie les fichiers sélectionnés dans un dossier de votre choix. &lt;b&gt;CSV&lt;/b&gt; écrit les traces avec la largeur d’intervalle actuelle. &lt;b&gt;DOCX&lt;/b&gt; écrit un rapport pour Word dans le dossier ouvert.</translation>
+        </message>
+        <message>
+            <source>Three buttons open the first selected file in another tool: &lt;b&gt;Intensity trace&lt;/b&gt; for states and their durations, &lt;b&gt;Time windows&lt;/b&gt; to cut the measurement into pieces, &lt;b&gt;Open in ndX&lt;/b&gt; for histograms. They are grey when the Trace Browser runs without ChiSurf.</source>
+            <translation>Trois boutons ouvrent le premier fichier sélectionné dans un autre outil : &lt;b&gt;Trace d’intensité&lt;/b&gt; pour les états et leur durée, &lt;b&gt;Fenêtres temporelles&lt;/b&gt; pour découper la mesure, &lt;b&gt;Ouvrir dans ndX&lt;/b&gt; pour les histogrammes. Ils sont gris quand le Trace Browser tourne sans ChiSurf.</translation>
+        </message>
+        <message>
+            <source>Set &lt;b&gt;Number of states&lt;/b&gt; to 2 for the example and press &lt;b&gt;Compute HMM&lt;/b&gt;. The states and the FRET trace appear with the traces. &lt;b&gt;Cancel&lt;/b&gt; beside it stops a long fit and keeps the last complete result.</source>
+            <translation>Mettez &lt;b&gt;Nombre d’états&lt;/b&gt; à 2 pour l’exemple et appuyez sur &lt;b&gt;Calculer le HMM&lt;/b&gt;. Les états et la trace FRET apparaissent avec les traces. &lt;b&gt;Annuler&lt;/b&gt; à côté arrête un long ajustement et garde le dernier résultat complet.</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;BIC Elbow&lt;/b&gt; fits 1 to 15 states. The number at which the curve stops falling is what the data support. This takes longer than one fit; &lt;b&gt;Cancel&lt;/b&gt; stops it and keeps the previous curve.</source>
+            <translation>&lt;b&gt;Coude BIC&lt;/b&gt; ajuste de 1 à 15 états. Le nombre à partir duquel la courbe ne baisse plus est celui que les données soutiennent. C’est plus long qu’un ajustement ; &lt;b&gt;Annuler&lt;/b&gt; l’arrête et garde la courbe précédente.</translation>
+        </message>
+        <message>
+            <source>A burst has only a few hundred photons. This tool fits &lt;b&gt;one lifetime per burst and detector&lt;/b&gt; with the statistics that suit so few counts. The IRF and the background are taken as known.</source>
+            <translation>Un burst n’a que quelques centaines de photons. Cet outil ajuste &lt;b&gt;une durée de vie par burst et par détecteur&lt;/b&gt; avec la statistique adaptée à si peu de coups. L’IRF et le fond sont supposés connus.</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Load example&lt;/b&gt; simulates 16 bursts of 1000 photons with a lifetime of &lt;b&gt;2 ns&lt;/b&gt;. It replaces the files that are loaded now.</source>
+            <translation>&lt;b&gt;Charger l’exemple&lt;/b&gt; simule 16 bursts de 1000 photons avec une durée de vie de &lt;b&gt;2 ns&lt;/b&gt;. Il remplace les fichiers chargés.</translation>
+        </message>
+        <message>
+            <source>Optimize the settings</source>
+            <translation>Optimiser les réglages</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Optimize settings&lt;/b&gt; looks for the shifts and the IRF range that give the lowest 2I* for this decay. The number of trials is &lt;b&gt;Optimization iterations&lt;/b&gt; in the IRF tab; the result is never worse than before. &lt;b&gt;Save fit&lt;/b&gt; stores the settings with the detector setup.</source>
+            <translation>&lt;b&gt;Optimiser les réglages&lt;/b&gt; cherche les décalages et la plage de l’IRF qui donnent le plus petit 2I* pour ce déclin. Le nombre d’essais est &lt;b&gt;Itérations d’optimisation&lt;/b&gt; dans l’onglet IRF ; le résultat n’est jamais pire qu’avant. &lt;b&gt;Enregistrer l’ajustement&lt;/b&gt; conserve les réglages avec la configuration des détecteurs.</translation>
+        </message>
+        <message>
+            <source>One window for all image tools</source>
+            <translation>Une fenêtre pour tous les outils d’image</translation>
+        </message>
+        <message>
+            <source>The list holds the steps in order: the detector setup, the browser and the numbered steps that compute a map for every pixel. Below the line are tools you open when you need them.&lt;br/&gt;&lt;br/&gt;The steps share the setup, the image, the maps (HDF5) and the calibration, so you choose each only once.</source>
+            <translation>La liste contient les étapes dans l’ordre : la configuration des détecteurs, le navigateur et les étapes numérotées qui calculent une carte pour chaque pixel. Sous la ligne se trouvent des outils à ouvrir au besoin.&lt;br/&gt;&lt;br/&gt;Les étapes partagent la configuration, l’image, les cartes (HDF5) et l’étalonnage : vous ne choisissez chacun qu’une fois.</translation>
+        </message>
+        <message>
+            <source>Do two signals lie in the same place?</source>
+            <translation>Deux signaux sont-ils au même endroit ?</translation>
+        </message>
+        <message>
+            <source>There are two questions:&lt;br/&gt;• &lt;b&gt;Pearson&lt;/b&gt;: do the intensities rise and fall together?&lt;br/&gt;• &lt;b&gt;Manders M1 and M2&lt;/b&gt;: which part of the signal of one channel lies where the other is?&lt;br/&gt;&lt;br/&gt;M1 and M2 can differ much: all of A may lie on B although most of B is elsewhere. So report both.</source>
+            <translation>Il y a deux questions :&lt;br/&gt;• &lt;b&gt;Pearson&lt;/b&gt; : les intensités montent-elles et descendent-elles ensemble ?&lt;br/&gt;• &lt;b&gt;Manders M1 et M2&lt;/b&gt; : quelle part du signal d’un canal se trouve là où est l’autre ?&lt;br/&gt;&lt;br/&gt;M1 et M2 peuvent beaucoup différer : tout A peut être sur B alors que l’essentiel de B est ailleurs. Donnez donc les deux.</translation>
+        </message>
+        <message>
+            <source>Your own image</source>
+            <translation>Votre propre image</translation>
+        </message>
+        <message>
+            <source>Pick a TIFF stack or a photon file with two channels of the same field in the &lt;b&gt;Input&lt;/b&gt; section. It is loaded and computed at once.&lt;br/&gt;&lt;br/&gt;Note which channel is A and which is B: M1 and M2 depend on it.</source>
+            <translation>Choisissez dans la section &lt;b&gt;Entrée&lt;/b&gt; une pile TIFF ou un fichier de photons à deux canaux du même champ. Il est chargé et calculé aussitôt.&lt;br/&gt;&lt;br/&gt;Notez quel canal est A et lequel est B : M1 et M2 en dépendent.</translation>
+        </message>
+        <message>
+            <source>Are the channels aligned?</source>
+            <translation>Les canaux sont-ils alignés ?</translation>
+        </message>
+        <message>
+            <source>The &lt;b&gt;van Steensel CCF&lt;/b&gt; shifts channel B sideways and computes Pearson at every shift:&lt;br/&gt;• highest at &lt;b&gt;0&lt;/b&gt;: the channels are aligned,&lt;br/&gt;• highest &lt;b&gt;elsewhere&lt;/b&gt;: they are shifted. Correct this first; all other numbers are wrong until then,&lt;br/&gt;• &lt;b&gt;flat&lt;/b&gt;: the two signals have nothing to do with each other.</source>
+            <translation>La &lt;b&gt;CCF de van Steensel&lt;/b&gt; déplace le canal B latéralement et calcule Pearson à chaque décalage :&lt;br/&gt;• maximum à &lt;b&gt;0&lt;/b&gt; : les canaux sont alignés,&lt;br/&gt;• maximum &lt;b&gt;ailleurs&lt;/b&gt; : ils sont décalés. Corrigez d’abord ; tous les autres nombres sont faux d’ici là,&lt;br/&gt;• &lt;b&gt;plat&lt;/b&gt; : les deux signaux n’ont aucun lien.</translation>
+        </message>
+        <message>
+            <source>Set the thresholds</source>
+            <translation>Fixer les seuils</translation>
+        </message>
+        <message>
+            <source>M1 and M2 count only intensity above a threshold, so they change with it. The automatic threshold is a good start.&lt;br/&gt;&lt;br/&gt;Use the same rule for both channels and all images, and report it with the numbers. Subtract the background first: otherwise it counts as signal everywhere.</source>
+            <translation>M1 et M2 ne comptent que l’intensité au-dessus d’un seuil et changent donc avec lui. Le seuil automatique est un bon début.&lt;br/&gt;&lt;br/&gt;Utilisez la même règle pour les deux canaux et toutes les images, et indiquez-la avec les nombres. Soustrayez d’abord le fond : sinon il compte partout comme signal.</translation>
+        </message>
+        <message>
+            <source>Compare with chance</source>
+            <translation>Comparer au hasard</translation>
+        </message>
+        <message>
+            <source>In a densely labelled image two unrelated signals also overlap. The randomisation test mixes the blocks of one channel many times and computes the coefficient again.&lt;br/&gt;&lt;br/&gt;Yours means something only if it lies outside the values found this way. Report both.</source>
+            <translation>Dans une image très marquée, deux signaux sans lien se recouvrent aussi. Le test de randomisation mélange de nombreuses fois les blocs d’un canal et recalcule le coefficient.&lt;br/&gt;&lt;br/&gt;Le vôtre n’a de sens que s’il est hors des valeurs ainsi trouvées. Donnez les deux.</translation>
+        </message>
+        <message>
+            <source>Small spots</source>
+            <translation>Petits points</translation>
+        </message>
+        <message>
+            <source>Two sets of small spots can lie side by side, one pixel apart, and still give a coefficient near zero. For spots count &lt;b&gt;objects&lt;/b&gt; and their overlap instead.&lt;br/&gt;&lt;br/&gt;Limit the analysis to the cell with a region: empty background says nothing about the sample.</source>
+            <translation>Deux ensembles de petits points peuvent être côte à côte, à un pixel, et donner pourtant un coefficient proche de zéro. Pour des points, comptez plutôt les &lt;b&gt;objets&lt;/b&gt; et leur recouvrement.&lt;br/&gt;&lt;br/&gt;Limitez l’analyse à la cellule par une région : le fond vide ne dit rien de l’échantillon.</translation>
+        </message>
+        <message>
+            <source>Number and brightness of molecules</source>
+            <translation>Nombre et brillance des molécules</translation>
+        </message>
+        <message>
+            <source>Few bright molecules and many dim ones can give the same intensity, but the few fluctuate more from frame to frame.&lt;br/&gt;&lt;br/&gt;For every pixel the tool gives the brightness &lt;b&gt;ε = σ²/⟨k⟩ − 1&lt;/b&gt; in photons per molecule and dwell time, and the number &lt;b&gt;n = ⟨k⟩/ε&lt;/b&gt;. A dimer is twice as bright as a monomer.</source>
+            <translation>Peu de molécules brillantes et beaucoup de faibles peuvent donner la même intensité, mais les premières fluctuent davantage d’une image à l’autre.&lt;br/&gt;&lt;br/&gt;Pour chaque pixel, l’outil donne la brillance &lt;b&gt;ε = σ²/⟨k⟩ − 1&lt;/b&gt; en photons par molécule et temps de séjour, et le nombre &lt;b&gt;n = ⟨k⟩/ε&lt;/b&gt;. Un dimère est deux fois plus brillant qu’un monomère.</translation>
+        </message>
+        <message>
+            <source>One lifetime per region</source>
+            <translation>Une durée de vie par région</translation>
+        </message>
+        <message>
+            <source>The tool fits &lt;b&gt;one fluorescence lifetime for each region&lt;/b&gt; of an image, from its VV and VH photons together.&lt;br/&gt;&lt;br/&gt;The regions come from the &lt;b&gt;Spot Finder&lt;/b&gt; or from a saved label image; this tool does not look for them itself.</source>
+            <translation>L’outil ajuste &lt;b&gt;une durée de vie de fluorescence pour chaque région&lt;/b&gt; d’une image, à partir de ses photons VV et VH ensemble.&lt;br/&gt;&lt;br/&gt;Les régions viennent du &lt;b&gt;Chercheur de spots&lt;/b&gt; ou d’une image d’étiquettes enregistrée ; cet outil ne les cherche pas lui-même.</translation>
+        </message>
+        <message>
+            <source>Choose the regions</source>
+            <translation>Choisir les régions</translation>
+        </message>
+        <message>
+            <source>A measurement can hold several sets of regions. Choose one under &lt;b&gt;Detection&lt;/b&gt;.&lt;br/&gt;&lt;br/&gt;Regions with fewer photons than &lt;b&gt;Min photons&lt;/b&gt; are not fitted; their row stays in the table without values.</source>
+            <translation>Une mesure peut contenir plusieurs jeux de régions. Choisissez-en un sous &lt;b&gt;Détection&lt;/b&gt;.&lt;br/&gt;&lt;br/&gt;Les régions ayant moins de photons que &lt;b&gt;Photons min&lt;/b&gt; ne sont pas ajustées ; leur ligne reste dans le tableau sans valeurs.</translation>
+        </message>
+        <message>
+            <source>Check the fits</source>
+            <translation>Vérifier les ajustements</translation>
+        </message>
+        <message>
+            <source>Choose a region in the &lt;b&gt;Regions&lt;/b&gt; tab, then open &lt;b&gt;Decay&lt;/b&gt;: data, model, IRF and background, with the residuals above. The residuals must look like noise.&lt;br/&gt;&lt;br/&gt;The lifetimes of the example are 1.0, 3.6, 2.2 and 0.6 ns; the fit finds them within 3 %.</source>
+            <translation>Choisissez une région dans l’onglet &lt;b&gt;Régions&lt;/b&gt;, puis ouvrez &lt;b&gt;Déclin&lt;/b&gt; : données, modèle, IRF et fond, avec les résidus au-dessus. Les résidus doivent ressembler à du bruit.&lt;br/&gt;&lt;br/&gt;Les durées de vie de l’exemple sont 1,0, 3,6, 2,2 et 0,6 ns ; l’ajustement les trouve à 3 % près.</translation>
+        </message>
+        <message>
+            <source>Find objects in an image</source>
+            <translation>Trouver des objets dans une image</translation>
+        </message>
+        <message>
+            <source>The Spot Finder marks molecules, beads or cells in an image and saves their pixels in the file of the measurement.&lt;br/&gt;&lt;br/&gt;The lifetimes of these regions are fitted afterwards in &lt;b&gt;Region MLE&lt;/b&gt;. So you can look at the regions and correct them before the fit.</source>
+            <translation>Le Spot Finder marque les molécules, billes ou cellules d’une image et enregistre leurs pixels dans le fichier de la mesure.&lt;br/&gt;&lt;br/&gt;Les durées de vie de ces régions sont ajustées ensuite dans &lt;b&gt;MLE de région&lt;/b&gt;. Vous pouvez ainsi regarder et corriger les régions avant l’ajustement.</translation>
+        </message>
+        <message>
+            <source>Choose a recipe</source>
+            <translation>Choisir une recette</translation>
+        </message>
+        <message>
+            <source>A &lt;b&gt;workflow&lt;/b&gt; sets all fields below at once:&lt;br/&gt;• &lt;b&gt;single_molecule&lt;/b&gt;: smooths, finds a threshold and splits spots that touch (right for the example),&lt;br/&gt;• &lt;b&gt;camera_spots&lt;/b&gt;: also measures the width of each spot,&lt;br/&gt;• &lt;b&gt;objects&lt;/b&gt;: does not split, for cells.&lt;br/&gt;&lt;br/&gt;Then change single fields if needed.</source>
+            <translation>Un &lt;b&gt;flux&lt;/b&gt; règle d’un coup tous les champs en dessous :&lt;br/&gt;• &lt;b&gt;single_molecule&lt;/b&gt; : lisse, trouve un seuil et sépare les points qui se touchent (convient à l’exemple),&lt;br/&gt;• &lt;b&gt;camera_spots&lt;/b&gt; : mesure aussi la largeur de chaque point,&lt;br/&gt;• &lt;b&gt;objects&lt;/b&gt; : ne sépare pas, pour les cellules.&lt;br/&gt;&lt;br/&gt;Modifiez ensuite des champs isolés si besoin.</translation>
+        </message>
+        <message>
+            <source>Find and save the regions</source>
+            <translation>Trouver et enregistrer les régions</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Detect&lt;/b&gt; works through all selected files and saves the regions in the file of each measurement: a label image and a table.&lt;br/&gt;&lt;br/&gt;With the same name a new run replaces the old one. Give another &lt;b&gt;name&lt;/b&gt; to keep both and compare them.</source>
+            <translation>&lt;b&gt;Détecter&lt;/b&gt; traite tous les fichiers sélectionnés et enregistre les régions dans le fichier de chaque mesure : une image d’étiquettes et un tableau.&lt;br/&gt;&lt;br/&gt;Sous le même nom, une nouvelle exécution remplace l’ancienne. Donnez un autre &lt;b&gt;nom&lt;/b&gt; pour garder les deux et les comparer.</translation>
+        </message>
+        <message>
+            <source>Check the list of files</source>
+            <translation>Vérifier la liste des fichiers</translation>
+        </message>
+        <message>
+            <source>The &lt;b&gt;Run&lt;/b&gt; tab has a row for every file: &lt;i&gt;ok&lt;/i&gt;, &lt;i&gt;empty&lt;/i&gt;, &lt;i&gt;failed&lt;/i&gt; or &lt;i&gt;skipped&lt;/i&gt;, with the reason.&lt;br/&gt;&lt;br/&gt;Go on with &lt;b&gt;Region MLE&lt;/b&gt;: it fits the regions you just saved. In the example the lifetimes are 1.0, 3.6, 2.2 and 0.6 ns.</source>
+            <translation>L’onglet &lt;b&gt;Exécuter&lt;/b&gt; a une ligne par fichier : &lt;i&gt;ok&lt;/i&gt;, &lt;i&gt;empty&lt;/i&gt;, &lt;i&gt;failed&lt;/i&gt; ou &lt;i&gt;skipped&lt;/i&gt;, avec la raison.&lt;br/&gt;&lt;br/&gt;Continuez avec &lt;b&gt;MLE de région&lt;/b&gt; : il ajuste les régions que vous venez d’enregistrer. Dans l’exemple, les durées de vie sont 1,0, 3,6, 2,2 et 0,6 ns.</translation>
+        </message>
+        <message>
+            <source>Fit structures to FRET distances</source>
+            <translation>Ajuster des structures aux distances FRET</translation>
+        </message>
+        <message>
+            <source>The tool moves two or more rigid structures until the distances between their dyes agree with the measured ones. The score says how well they agree.&lt;br/&gt;&lt;br/&gt;You need the structures and a file &lt;b&gt;fps.json&lt;/b&gt; with the labelling positions and the measured distances. The example has both.</source>
+            <translation>L’outil déplace deux structures rigides ou plus jusqu’à ce que les distances entre leurs fluorophores concordent avec les distances mesurées. Le score indique la qualité de l’accord.&lt;br/&gt;&lt;br/&gt;Il faut les structures et un fichier &lt;b&gt;fps.json&lt;/b&gt; avec les positions de marquage et les distances mesurées. L’exemple contient les deux.</translation>
+        </message>
+        <message>
+            <source>Which pairs to label</source>
+            <translation>Quelles paires marquer</translation>
+        </message>
+        <message>
+            <source>A molecule has several conformations. Which pairs of labelling sites tell them apart best?&lt;br/&gt;&lt;br/&gt;The tool computes the FRET efficiency of every possible pair for every frame of a trajectory. It adds pairs one after the other, always the one that removes most of the remaining uncertainty (RMSD in Å).</source>
+            <translation>Une molécule a plusieurs conformations. Quelles paires de sites de marquage les distinguent le mieux ?&lt;br/&gt;&lt;br/&gt;L’outil calcule l’efficacité FRET de chaque paire possible pour chaque image d’une trajectoire. Il ajoute les paires une à une, toujours celle qui réduit le plus l’incertitude restante (RMSD en Å).</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Load example&lt;/b&gt; opens a simulated µs-ALEX measurement with bursts on two detectors.&lt;br/&gt;&lt;br/&gt;Your own measurement is picked in the &lt;b&gt;Photon stream&lt;/b&gt; tab. For a &lt;i&gt;.spc&lt;/i&gt; file choose its type first in the detector setup.</source>
+            <translation>&lt;b&gt;Charger l’exemple&lt;/b&gt; ouvre une mesure µs-ALEX simulée avec des bursts sur deux détecteurs.&lt;br/&gt;&lt;br/&gt;Votre mesure se choisit dans l’onglet &lt;b&gt;Flux de photons&lt;/b&gt;. Pour un fichier &lt;i&gt;.spc&lt;/i&gt;, choisissez d’abord son type dans la configuration des détecteurs.</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Load example&lt;/b&gt; opens a simulated µs-ALEX measurement: the photons are folded over the alternation of the lasers and shown as a histogram.&lt;br/&gt;&lt;br/&gt;Your own file (.sm, .ptu, .ht3 …) is picked in the &lt;b&gt;Input&lt;/b&gt; table. The regions of the two lasers are proposed by themselves; check them.</source>
+            <translation>&lt;b&gt;Charger l’exemple&lt;/b&gt; ouvre une mesure µs-ALEX simulée : les photons sont repliés sur l’alternance des lasers et affichés en histogramme.&lt;br/&gt;&lt;br/&gt;Votre fichier (.sm, .ptu, .ht3 …) se choisit dans la table &lt;b&gt;Entrée&lt;/b&gt;. Les zones des deux lasers sont proposées automatiquement ; vérifiez-les.</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Period&lt;/b&gt; is the period of the alternation in macro-time units, &lt;b&gt;Shift&lt;/b&gt; moves its beginning. The histogram follows at once.&lt;br/&gt;&lt;br/&gt;With the right period the two plateaus have sharp edges. Set the shift so that no plateau is cut at the border. Then check the start and end of each region.</source>
+            <translation>&lt;b&gt;Période&lt;/b&gt; est la période de l’alternance en unités de macrotemps, &lt;b&gt;Décalage&lt;/b&gt; en déplace le début. L’histogramme suit aussitôt.&lt;br/&gt;&lt;br/&gt;Avec la bonne période, les deux plateaux ont des bords nets. Réglez le décalage pour qu’aucun plateau ne soit coupé au bord. Vérifiez ensuite le début et la fin de chaque zone.</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Load example&lt;/b&gt; opens a simulated measurement with two detectors whose decays start 500 micro-time bins apart. The tool will align them.&lt;br/&gt;&lt;br/&gt;Your own files are picked in the &lt;b&gt;Input&lt;/b&gt; table. All must have the same number of micro-time bins.</source>
+            <translation>&lt;b&gt;Charger l’exemple&lt;/b&gt; ouvre une mesure simulée avec deux détecteurs dont les déclins commencent à 500 intervalles de microtemps d’écart. L’outil les alignera.&lt;br/&gt;&lt;br/&gt;Vos fichiers se choisissent dans la table &lt;b&gt;Entrée&lt;/b&gt;. Tous doivent avoir le même nombre d’intervalles de microtemps.</translation>
+        </message>
+        <message>
+            <source>What the G-factor is</source>
+            <translation>Ce qu’est le facteur G</translation>
+        </message>
+        <message>
+            <source>G is the ratio of the detection efficiencies of the two polarisation channels. It is measured with a dye that rotates very fast: in the tail its anisotropy is zero, and the ratio of the channels is G.&lt;br/&gt;&lt;br/&gt;The example is loaded already. Your own decay of such a dye is picked under &lt;b&gt;Reference standard&lt;/b&gt;.</source>
+            <translation>G est le rapport des efficacités de détection des deux canaux de polarisation. On le mesure avec un fluorophore qui tourne très vite : dans la queue, son anisotropie est nulle et le rapport des canaux est G.&lt;br/&gt;&lt;br/&gt;L’exemple est déjà chargé. Votre propre déclin d’un tel fluorophore se choisit sous &lt;b&gt;Standard de référence&lt;/b&gt;.</translation>
+        </message>
+        <message>
+            <source>Choose the tail</source>
+            <translation>Choisir la queue</translation>
+        </message>
+        <message>
+            <source>G is computed between the two yellow lines. Drag them, or type &lt;b&gt;Tail start&lt;/b&gt; and &lt;b&gt;Tail stop&lt;/b&gt; (in TAC bins). Choose a range where both decays run parallel and lie well above the background.&lt;br/&gt;&lt;br/&gt;The example gives &lt;b&gt;G = 1.20&lt;/b&gt;. Tick &lt;b&gt;BG sub&lt;/b&gt; if the counts before the pulse are not negligible.</source>
+            <translation>G est calculé entre les deux lignes jaunes. Faites-les glisser ou tapez &lt;b&gt;Début de queue&lt;/b&gt; et &lt;b&gt;Fin de queue&lt;/b&gt; (en canaux TAC). Choisissez une zone où les deux déclins sont parallèles et bien au-dessus du fond.&lt;br/&gt;&lt;br/&gt;L’exemple donne &lt;b&gt;G = 1.20&lt;/b&gt;. Cochez &lt;b&gt;BG sub&lt;/b&gt; si les coups avant l’impulsion ne sont pas négligeables.</translation>
+        </message>
+        <message>
+            <source>2. Files</source>
+            <translation>2. Fichiers</translation>
+        </message>
+        <message>
+            <source>1. Setup: the detectors</source>
+            <translation>1. Configuration : les détecteurs</translation>
+        </message>
+        <message>
+            <source>4. Burst search</source>
+            <translation>4. Recherche de bursts</translation>
+        </message>
+        <message>
+            <source>5. α, δ, γ and β from your own bursts</source>
+            <translation>5. α, δ, γ et β à partir de vos bursts</translation>
+        </message>
+        <message>
+            <source>6. E against S, in ndX</source>
+            <translation>6. E contre S, dans ndX</translation>
+        </message>
+        <message>
+            <source>7. Clean the FRET population</source>
+            <translation>7. Nettoyer la population FRET</translation>
+        </message>
+        <message>
+            <source>Press &lt;b&gt;Load example&lt;/b&gt;, or pick your own burst run in the &lt;b&gt;Input&lt;/b&gt; section.</source>
+            <translation>Appuyez sur &lt;b&gt;Charger l’exemple&lt;/b&gt; ou choisissez votre série de bursts dans la section &lt;b&gt;Entrée&lt;/b&gt;.</translation>
+        </message>
+        <message>
+            <source>A confocal measurement is a long timestamp stream that is mostly background, with occasional bright &lt;b&gt;bursts&lt;/b&gt; — one molecule crossing the focus. Everything you want from it is a number computed &lt;i&gt;per burst&lt;/i&gt;.&lt;br/&gt;&lt;br/&gt;The left list is that pipeline, in the order it has to happen. You press the controls; the tour only points at them.</source>
+            <translation>Une mesure confocale est une longue suite d’horodatages, surtout du fond, avec parfois un &lt;b&gt;burst&lt;/b&gt; brillant : une molécule qui traverse le foyer. Tout ce que vous voulez savoir se calcule &lt;i&gt;par burst&lt;/i&gt;.&lt;br/&gt;&lt;br/&gt;La liste de gauche montre les étapes dans l’ordre nécessaire. Vous actionnez les commandes ; la visite ne fait que les montrer.</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Load example&lt;/b&gt; simulates a session: a sample with single molecules, a buffer, an instrument response and a reference dye, with the detector setup they were recorded with. The first time takes some seconds.&lt;br/&gt;&lt;br/&gt;With your own data, drop the photon files on the ChiSurf window instead and pick them in &lt;b&gt;1. Data Selection&lt;/b&gt;.</source>
+            <translation>&lt;b&gt;Charger l’exemple&lt;/b&gt; simule une séance : un échantillon de molécules uniques, un tampon, une réponse de l’instrument et un fluorophore de référence, avec la configuration des détecteurs. La première fois, cela prend quelques secondes.&lt;br/&gt;&lt;br/&gt;Vos fichiers de photons se déposent sur la fenêtre de ChiSurf et se choisissent dans &lt;b&gt;1. Sélection des données&lt;/b&gt;.</translation>
+        </message>
+        <message>
+            <source>Setup Selection: detectors and channels first</source>
+            <translation>Choix de la configuration : d’abord les détecteurs et les canaux</translation>
+        </message>
+        <message>
+            <source>Data Selection: the photon files, once</source>
+            <translation>Sélection des données : les fichiers de photons, une fois</translation>
+        </message>
+        <message>
+            <source>Burst Selection: the step that decides what a burst is</source>
+            <translation>Sélection des bursts : l’étape qui décide ce qu’est un burst</translation>
+        </message>
+        <message>
+            <source>Search, then go on</source>
+            <translation>Chercher, puis continuer</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Next&lt;/b&gt; runs the open step and opens the following one when it has finished: here it searches the bursts, then opens &lt;b&gt;3. Burst MLE&lt;/b&gt; and fits.</source>
+            <translation>&lt;b&gt;Suivant&lt;/b&gt; exécute l’étape ouverte et ouvre la suivante quand elle est finie : ici, il cherche les bursts, puis ouvre &lt;b&gt;3. MLE des bursts&lt;/b&gt; et ajuste.</translation>
+        </message>
+        <message>
+            <source>Press &lt;b&gt;Next&lt;/b&gt; (bottom right).</source>
+            <translation>Appuyez sur &lt;b&gt;Suivant&lt;/b&gt; (en bas à droite).</translation>
+        </message>
+        <message>
+            <source>Burst MLE: one lifetime per burst</source>
+            <translation>MLE des bursts : une durée de vie par burst</translation>
+        </message>
+        <message>
+            <source>More samples: the next ones, the same way</source>
+            <translation>Autres échantillons : les suivants, de la même façon</translation>
+        </message>
+        <message>
+            <source>Press &lt;b&gt;Load example&lt;/b&gt;, or pick your own photon streams in the &lt;b&gt;Input&lt;/b&gt; section.</source>
+            <translation>Appuyez sur &lt;b&gt;Charger l’exemple&lt;/b&gt; ou choisissez vos flux de photons dans la section &lt;b&gt;Entrée&lt;/b&gt;.</translation>
+        </message>
+        <message>
+            <source>For each detector the tool builds the inter-photon-time histogram and fits the tail.</source>
+            <translation>Pour chaque détecteur, l’outil établit l’histogramme des temps entre photons et ajuste la queue.</translation>
+        </message>
+        <message>
+            <source>A burst inside the FRET stoichiometry window can still be an acceptor that bleached, two molecules at once, or an aggregate. Each cut removes the bursts above the &lt;b&gt;Tukey upper fence&lt;/b&gt; (Q3 + 1.5 IQR) of its quantity, measured inside the S selection. Five steps.</source>
+            <translation>Même dans la zone FRET de la stœchiométrie, un burst peut être un accepteur blanchi, deux molécules à la fois ou un agrégat. Chaque coupure retire les bursts au-dessus de la &lt;b&gt;borne supérieure de Tukey&lt;/b&gt; (Q3 + 1,5 IQR) de sa grandeur, mesurée dans la sélection S. Cinq étapes.</translation>
+        </message>
+        <message>
+            <source>The cuts are measured on a finished burst run. Inside Burst Analysis the run comes from the burst search; on its own, pick it in the &lt;b&gt;Input&lt;/b&gt; section. &lt;b&gt;Load example&lt;/b&gt; takes a simulated µs-ALEX measurement with donor-only, acceptor-only and doubly labelled molecules.</source>
+            <translation>Les bornes se mesurent sur une série de bursts terminée. Dans l’analyse de bursts, elle vient de la recherche ; seul, choisissez-la dans la section &lt;b&gt;Entrée&lt;/b&gt;. &lt;b&gt;Charger l’exemple&lt;/b&gt; prend une mesure µs-ALEX simulée avec des molécules à donneur seul, à accepteur seul et à double marquage.</translation>
+        </message>
+        <message>
+            <source>Click &lt;b&gt;MaxEnt&lt;/b&gt;.</source>
+            <translation>Cliquez sur &lt;b&gt;MaxEnt&lt;/b&gt;.</translation>
+        </message>
+        <message>
+            <source>Drag the left blue line a little to the right.</source>
+            <translation>Faites glisser la ligne bleue de gauche un peu vers la droite.</translation>
+        </message>
+        <message>
+            <source>Pick the photon streams the burst search ran on. &lt;b&gt;Load example&lt;/b&gt; takes a simulated measurement whose scattered light peaks at 2.0 ns, with 2.5 kHz of background per detector.&lt;br/&gt;&lt;br/&gt;The non-burst photons are, by definition, everything the burst search did &lt;b&gt;not&lt;/b&gt; select. So this reads the same raw files and inverts the burst mask rather than searching again.</source>
+            <translation>Choisissez les flux de photons de la recherche de bursts. &lt;b&gt;Charger l’exemple&lt;/b&gt; prend une mesure simulée dont la lumière diffusée culmine à 2,0 ns, avec 2,5 kHz de fond par détecteur.&lt;br/&gt;&lt;br/&gt;Tous les photons que la recherche n’a &lt;b&gt;pas&lt;/b&gt; sélectionnés sont utilisés. Il n’y a pas de nouvelle recherche.</translation>
+        </message>
+        <message>
+            <source>Check a burst run before an MFD fit</source>
+            <translation>Vérifier une série de bursts avant un ajustement MFD</translation>
+        </message>
+        <message>
+            <source>An MFD fit goes back to the photons of every burst. This tool checks that they can be found, that they are counted from the right start, and that each detector is defined by the right channels and micro-time window. Nothing is changed.</source>
+            <translation>Un ajustement MFD revient aux photons de chaque burst. Cet outil vérifie qu’on les trouve, qu’ils sont comptés à partir du bon début et que chaque détecteur a les bons canaux et la bonne fenêtre de microtemps. Rien n’est modifié.</translation>
+        </message>
+        <message>
+            <source>Pick a burst run</source>
+            <translation>Choisir une série de bursts</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Input&lt;/b&gt; lists the burst runs of the workspace, each under its photon data. &lt;b&gt;Load example&lt;/b&gt; adds a simulated one.</source>
+            <translation>&lt;b&gt;Entrée&lt;/b&gt; liste les séries de bursts de l’espace de travail, chacune sous ses photons. &lt;b&gt;Charger l’exemple&lt;/b&gt; en ajoute une simulée.</translation>
+        </message>
+        <message>
+            <source>Press &lt;b&gt;Load example&lt;/b&gt;, or click a burst run of your own.</source>
+            <translation>Appuyez sur &lt;b&gt;Charger l’exemple&lt;/b&gt; ou cliquez sur votre série de bursts.</translation>
+        </message>
+        <message>
+            <source>Prepare</source>
+            <translation>Préparer</translation>
+        </message>
+        <message>
+            <source>Finds the photon files and counts the photons of every detector again. This takes a few seconds.</source>
+            <translation>Cherche les fichiers de photons et recompte les photons de chaque détecteur. Cela prend quelques secondes.</translation>
+        </message>
+        <message>
+            <source>Read the count agreement</source>
+            <translation>Lire la concordance des comptages</translation>
+        </message>
+        <message>
+            <source>The share of bursts whose recounted photons equal the number stored in the burst table. &lt;b&gt;ok&lt;/b&gt; needs 0.98. An &lt;b&gt;UNVERIFIED&lt;/b&gt; detector would give photons the wrong colour, and the MFD fit refuses it: correct the detector definition and prepare again.</source>
+            <translation>La part des bursts dont le nouveau comptage égale le nombre de la table des bursts. &lt;b&gt;ok&lt;/b&gt; exige 0,98. Un détecteur &lt;b&gt;UNVERIFIED&lt;/b&gt; donnerait une mauvaise couleur aux photons, et l’ajustement MFD le refuse : corrigez la définition du détecteur et préparez de nouveau.</translation>
+        </message>
+        <message>
+            <source>Start with an example, or open it on your data</source>
+            <translation>Commencer par l’exemple ou ouvrir vos données</translation>
+        </message>
+        <message>
+            <source>This tool has no input list: it is opened on the data. In the &lt;b&gt;Datasets&lt;/b&gt;, right-click photons, a burst run or Burst IDs and choose &lt;b&gt;Open in… → PDA histograms&lt;/b&gt;, or use &lt;b&gt;Send selection to → PDA&lt;/b&gt; in ndX. Photons bring what was done to them: the burst runs searched on them and the Burst IDs exported from ndX.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Load example&lt;/b&gt; takes 60 simulated bursts at two FRET levels, 15 % and 80 % acceptor photons.</source>
+            <translation>Cet outil n’a pas de liste d’entrée : on l’ouvre depuis les données. Dans les &lt;b&gt;Jeux de données&lt;/b&gt;, clic droit sur des photons, une série de bursts ou des identifiants de bursts, puis &lt;b&gt;Ouvrir dans… → Histogrammes PDA&lt;/b&gt;, ou dans ndX &lt;b&gt;Envoyer la sélection vers → PDA&lt;/b&gt;. Les photons apportent leurs séries de bursts et les identifiants venus de ndX.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Charger l’exemple&lt;/b&gt; prend 60 bursts simulés à 15 % et 80 % de photons accepteurs.</translation>
+        </message>
+        <message>
+            <source>Press &lt;b&gt;Load example&lt;/b&gt; (your own data needs no button: it is already here).</source>
+            <translation>Appuyez sur &lt;b&gt;Charger l’exemple&lt;/b&gt; (vos propres données n’ont pas besoin de bouton : elles sont déjà là).</translation>
+        </message>
+        <message>
+            <source>The laser line: type 488</source>
+            <translation>La raie laser : tapez 488</translation>
+        </message>
+        <message>
+            <source>The optics: w_r = 250, w_z = 1000, D = 400</source>
+            <translation>L’optique : w_r = 250, w_z = 1000, D = 400</translation>
+        </message>
+        <message>
+            <source>Set the power to 0 and see the baseline</source>
+            <translation>Mettre la puissance à 0 : la valeur de départ</translation>
+        </message>
+        <message>
+            <source>Compare the shapes</source>
+            <translation>Comparer les formes</translation>
+        </message>
+        <message>
+            <source>Before reading a phasor plot of real data you need to know where the things you expect would land: a donor at its unquenched lifetime, the same donor under FRET, a mixture of two species. This tool draws that geometry. It needs no data.&lt;br/&gt;&lt;br/&gt;Seven steps. You change the values; the tour only points at them.</source>
+            <translation>Avant de lire un diagramme de phaseurs de vraies données, il faut savoir où se trouve ce qu’on attend : un donneur non éteint, le même donneur avec FRET, un mélange de deux espèces. Cet outil le dessine. Il n’a pas besoin de données.&lt;br/&gt;&lt;br/&gt;Sept étapes. Vous changez les valeurs ; la visite ne fait que les montrer.</translation>
+        </message>
+        <message>
+            <source>Type &lt;b&gt;0.5, 2, 4&lt;/b&gt; (lifetimes in ns) and press Enter.</source>
+            <translation>Tapez &lt;b&gt;0.5, 2, 4&lt;/b&gt; (durées de vie en ns) et appuyez sur Entrée.</translation>
+        </message>
+        <message>
+            <source>The numerical aperture</source>
+            <translation>L’ouverture numérique</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;NA&lt;/b&gt; is the numerical aperture engraved on your objective. This tour keeps 1.40, a common oil objective. Below about 1.0 the simple formula is good; above it the electric field tilts at the focus and the spot becomes larger than the formula says.</source>
+            <translation>&lt;b&gt;NA&lt;/b&gt; est l’ouverture numérique gravée sur l’objectif. Cette visite garde 1.40, un objectif à huile courant. Sous 1.0 environ, la formule simple est bonne ; au-delà, le champ électrique s’incline au foyer et la tache devient plus grande que ne le dit la formule.</translation>
+        </message>
+        <message>
+            <source>The immersion medium</source>
+            <translation>Le milieu d’immersion</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;n (immersion)&lt;/b&gt; is the refractive index between objective and sample: 1.518 for oil, 1.33 for water, 1.0 for air. NA can never be larger than n.</source>
+            <translation>&lt;b&gt;n (immersion)&lt;/b&gt; est l’indice de réfraction entre l’objectif et l’échantillon : 1.518 pour l’huile, 1.33 pour l’eau, 1.0 pour l’air. NA ne peut jamais dépasser n.</translation>
+        </message>
+        <message>
+            <source>Pick the scalar model first, deliberately</source>
+            <translation>D’abord le modèle scalaire</translation>
+        </message>
+        <message>
+            <source>Choose &lt;b&gt;Airy (scalar)&lt;/b&gt;.</source>
+            <translation>Choisissez &lt;b&gt;Airy (scalar)&lt;/b&gt;.</translation>
+        </message>
+        <message>
+            <source>Now switch to vectorial</source>
+            <translation>Maintenant le modèle vectoriel</translation>
+        </message>
+        <message>
+            <source>Change the optical model to &lt;b&gt;Vectorial (Richards-Wolf)&lt;/b&gt;.&lt;br/&gt;&lt;br/&gt;The summary's lateral width grows. At NA 1.4 and 520 nm the true circular-polarization width is about &lt;b&gt;210 nm&lt;/b&gt; where the scalar formula says 189 nm — the textbook number is optimistic by roughly 11%, before anything else goes wrong.</source>
+            <translation>Réglez le modèle optique sur &lt;b&gt;Vectoriel (Richards-Wolf)&lt;/b&gt;.&lt;br/&gt;&lt;br/&gt;La largeur latérale du résumé augmente. À NA 1.4 et 520 nm, elle vaut environ &lt;b&gt;210 nm&lt;/b&gt; en polarisation circulaire, alors que la formule scalaire donne 189 nm : environ 11 % de moins.</translation>
+        </message>
+        <message>
+            <source>Choose &lt;b&gt;Vectorial (Richards-Wolf)&lt;/b&gt;.</source>
+            <translation>Choisissez &lt;b&gt;Vectoriel (Richards-Wolf)&lt;/b&gt;.</translation>
+        </message>
+        <message>
+            <source>The part the formula cannot express</source>
+            <translation>Ce que la formule ne décrit pas</translation>
+        </message>
+        <message>
+            <source>Choose &lt;b&gt;Linear x&lt;/b&gt;.</source>
+            <translation>Choisissez &lt;b&gt;Linéaire x&lt;/b&gt;.</translation>
+        </message>
+        <message>
+            <source>Make the state visible</source>
+            <translation>Rendre la polarisation visible</translation>
+        </message>
+        <message>
+            <source>Tick &lt;b&gt;Polarization vectors&lt;/b&gt;.</source>
+            <translation>Cochez &lt;b&gt;Vecteurs de polarisation&lt;/b&gt;.</translation>
+        </message>
+        <message>
+            <source>Turn the focus around</source>
+            <translation>Tourner le foyer</translation>
+        </message>
+        <message>
+            <source>Drag in the &lt;b&gt;3-D PSF&lt;/b&gt; window.</source>
+            <translation>Faites glisser dans la fenêtre &lt;b&gt;3-D PSF&lt;/b&gt;.</translation>
+        </message>
+        <message>
+            <source>Set &lt;b&gt;Quality&lt;/b&gt; to &lt;b&gt;Full&lt;/b&gt;.</source>
+            <translation>Réglez &lt;b&gt;Qualité&lt;/b&gt; sur &lt;b&gt;Complet&lt;/b&gt;.</translation>
+        </message>
+        <message>
+            <source>Type &lt;b&gt;show sticks&lt;/b&gt; at the prompt and press Return.</source>
+            <translation>Tapez &lt;b&gt;show sticks&lt;/b&gt; à l’invite et appuyez sur Entrée.</translation>
+        </message>
+        <message>
+            <source>This is the step &lt;b&gt;Fix / Initialize&lt;/b&gt;, needed only if &lt;b&gt;Settings&lt;/b&gt; lists a file as MISSING. &lt;b&gt;Create missing files&lt;/b&gt; writes only the files that do not exist yet; &lt;b&gt;Restore defaults&lt;/b&gt; replaces your settings and asks first.</source>
+            <translation>C’est l’étape &lt;b&gt;Réparer / Initialiser&lt;/b&gt;, nécessaire seulement si &lt;b&gt;Paramètres&lt;/b&gt; indique un fichier MISSING. &lt;b&gt;Créer les fichiers manquants&lt;/b&gt; n’écrit que ce qui n’existe pas encore ; &lt;b&gt;Restaurer les valeurs par défaut&lt;/b&gt; remplace vos réglages et demande d’abord.</translation>
+        </message>
+        <message>
+            <source>Press &lt;b&gt;Create missing files&lt;/b&gt;; files you have are kept.</source>
+            <translation>Appuyez sur &lt;b&gt;Créer les fichiers manquants&lt;/b&gt; ; les fichiers existants sont conservés.</translation>
+        </message>
+        <message>
+            <source>Press &lt;b&gt;Finish&lt;/b&gt;.</source>
+            <translation>Appuyez sur &lt;b&gt;Terminer&lt;/b&gt;.</translation>
+        </message>
+        <message>
+            <source>The documentation</source>
+            <translation>La documentation</translation>
+        </message>
+        <message>
+            <source>The tree on the left holds the whole manual: introductions, the theory of each method, step-by-step guides and a page for every tool. A click opens the page on the right.</source>
+            <translation>L’arbre de gauche contient tout le manuel : introductions, théorie de chaque méthode, guides pas à pas et une page pour chaque outil. Un clic ouvre la page à droite.</translation>
+        </message>
+        <message>
+            <source>Type what you look for in your own words, for example &lt;b&gt;lifetime&lt;/b&gt;, and press Enter. The address of a page, a citation key or a web address works too.</source>
+            <translation>Tapez avec vos mots ce que vous cherchez, par exemple &lt;b&gt;durée de vie&lt;/b&gt;, et appuyez sur Entrée. L’adresse d’une page, une clé de citation ou une adresse web conviennent aussi.</translation>
+        </message>
+        <message>
+            <source>Type &lt;b&gt;lifetime&lt;/b&gt; and press Enter.</source>
+            <translation>Tapez &lt;b&gt;lifetime&lt;/b&gt; et appuyez sur Entrée.</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Go&lt;/b&gt; does the same as Enter: it opens the page, or lists the pages that contain your words.</source>
+            <translation>&lt;b&gt;Aller&lt;/b&gt; fait la même chose qu’Entrée : ouvrir la page, ou lister les pages contenant vos mots.</translation>
+        </message>
+        <message>
+            <source>Type &lt;b&gt;#22cc44&lt;/b&gt; beside &lt;b&gt;Model&lt;/b&gt; and press Enter.</source>
+            <translation>Tapez &lt;b&gt;#22cc44&lt;/b&gt; à côté de &lt;b&gt;Modèle&lt;/b&gt; et appuyez sur Entrée.</translation>
+        </message>
+        <message>
+            <source>Selecting a &lt;b&gt;project&lt;/b&gt; row means its newest version; &lt;b&gt;+&lt;/b&gt; expands it to the stored versions, each with its notes. Select one. With an empty list, save the current session first: the last step says how.</source>
+            <translation>Une ligne &lt;b&gt;projet&lt;/b&gt; désigne sa version la plus récente ; &lt;b&gt;+&lt;/b&gt; montre les versions enregistrées avec leurs notes. Choisissez-en une. Si la liste est vide, enregistrez d’abord la session actuelle : la dernière étape dit comment.</translation>
+        </message>
+        <message>
+            <source>Press &lt;b&gt;Search in folder…&lt;/b&gt;, select &lt;b&gt;backup&lt;/b&gt; and accept it.</source>
+            <translation>Appuyez sur &lt;b&gt;Chercher dans un dossier…&lt;/b&gt;, choisissez &lt;b&gt;backup&lt;/b&gt; et validez.</translation>
+        </message>
+        <message>
+            <source>Type &lt;b&gt;plug&lt;/b&gt; into the search box.</source>
+            <translation>Tapez &lt;b&gt;plug&lt;/b&gt; dans le champ de recherche.</translation>
+        </message>
+        <message>
+            <source>One after the other</source>
+            <translation>L’une après l’autre</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Next&lt;/b&gt; and &lt;b&gt;Back&lt;/b&gt; go through the list in order; the button between them visits all that remain. With a search text, only the pages it finds are visited.</source>
+            <translation>&lt;b&gt;Suivant&lt;/b&gt; et &lt;b&gt;Retour&lt;/b&gt; parcourent la liste dans l’ordre ; le bouton entre eux visite toutes les pages restantes. Avec un texte de recherche, seules les pages trouvées sont visitées.</translation>
+        </message>
+        <message>
+            <source>Type an account name into &lt;b&gt;User&lt;/b&gt; and press Enter.</source>
+            <translation>Tapez un nom de compte dans &lt;b&gt;Utilisateur&lt;/b&gt; et appuyez sur Entrée.</translation>
+        </message>
+        <message>
+            <source>Shows the numbers behind a table or a curve of &lt;b&gt;Datasets&lt;/b&gt;. Open one there with a right click, &lt;b&gt;Open in…&lt;/b&gt;, &lt;b&gt;Table Viewer&lt;/b&gt;. Each gets its own tab.</source>
+            <translation>Montre les nombres derrière une table ou une courbe des &lt;b&gt;Jeux de données&lt;/b&gt;. Ouvrez-en une par clic droit, &lt;b&gt;Ouvrir dans…&lt;/b&gt;, &lt;b&gt;Visionneuse de tables&lt;/b&gt;. Chacune a son onglet.</translation>
+        </message>
+        <message>
+            <source>Opens a table of 60 made-up bursts with their duration, photon counts and proximity ratio.</source>
+            <translation>Ouvre une table de 60 bursts fictifs avec leur durée, leurs nombres de photons et leur rapport de proximité.</translation>
+        </message>
+        <message>
+            <source>Type &lt;b&gt;0.8&lt;/b&gt; into the filter to see only rows that contain it. Click a column title to sort; right click it to choose the columns.</source>
+            <translation>Tapez &lt;b&gt;0.8&lt;/b&gt; dans le filtre pour ne voir que les lignes qui le contiennent. Un clic sur un titre de colonne trie ; un clic droit choisit les colonnes.</translation>
+        </message>
+        <message>
+            <source>Pack and unpack recordings</source>
+            <translation>Empaqueter et extraire des enregistrements</translation>
+        </message>
+        <message>
+            <source>Packs the photon files of an instrument (.ptu, .spc, .ht3) into one &lt;b&gt;.pto&lt;/b&gt; container, and takes a container apart again. The original file is always kept.</source>
+            <translation>Empaquette les fichiers de photons d’un instrument (.ptu, .spc, .ht3) dans un conteneur &lt;b&gt;.pto&lt;/b&gt;, et l’extrait à nouveau. Le fichier d’origine est toujours conservé.</translation>
+        </message>
+        <message>
+            <source>Pick a recording</source>
+            <translation>Choisir un enregistrement</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Input&lt;/b&gt; lists the photon data of the workspace. &lt;b&gt;Load example&lt;/b&gt; adds a small recording. An instrument file is packed; a stream from a .pto is unpacked.</source>
+            <translation>&lt;b&gt;Entrée&lt;/b&gt; liste les photons de l’espace de travail. &lt;b&gt;Charger l’exemple&lt;/b&gt; ajoute un petit enregistrement. Un fichier d’instrument est empaqueté ; un flux d’un .pto est extrait.</translation>
+        </message>
+        <message>
+            <source>Press &lt;b&gt;Load example&lt;/b&gt;, or select a recording of your own and press &lt;b&gt;Use selected&lt;/b&gt;.</source>
+            <translation>Appuyez sur &lt;b&gt;Charger l’exemple&lt;/b&gt;, ou choisissez votre enregistrement et appuyez sur &lt;b&gt;Utiliser la sélection&lt;/b&gt;.</translation>
+        </message>
+        <message>
+            <source>The result</source>
+            <translation>Le résultat</translation>
+        </message>
+        <message>
+            <source>Each conversion is one row: what went in, what was written and whether the checksums agree. A .pto lies beside the file it was made from.</source>
+            <translation>Chaque conversion est une ligne : ce qui est entré, ce qui a été écrit et si les sommes de contrôle concordent. Un .pto se trouve à côté du fichier dont il provient.</translation>
+        </message>
+        <message>
+            <source>Several files, one measurement</source>
+            <translation>Plusieurs fichiers, une mesure</translation>
+        </message>
+        <message>
+            <source>Files used together (&lt;b&gt;m000.spc&lt;/b&gt;, &lt;b&gt;m001.spc&lt;/b&gt;, …) are packed into &lt;b&gt;one&lt;/b&gt; .pto in the order of their names. A Becker &amp;amp; Hickl &lt;b&gt;.set&lt;/b&gt; file goes along with its .spc file; alone it is refused, because it holds no photons.</source>
+            <translation>Les fichiers utilisés ensemble (&lt;b&gt;m000.spc&lt;/b&gt;, &lt;b&gt;m001.spc&lt;/b&gt;, …) sont empaquetés dans &lt;b&gt;un seul&lt;/b&gt; .pto dans l’ordre de leurs noms. Un fichier &lt;b&gt;.set&lt;/b&gt; de Becker &amp;amp; Hickl accompagne son fichier .spc ; seul, il est refusé, car il ne contient pas de photons.</translation>
+        </message>
+        <message>
+            <source>Clear the list</source>
+            <translation>Vider la liste</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Clear history&lt;/b&gt; empties this list. It deletes no file.</source>
+            <translation>&lt;b&gt;Effacer l’historique&lt;/b&gt; vide cette liste. Aucun fichier n’est supprimé.</translation>
+        </message>
+        <message>
+            <source>Prepares measured data for Zenodo: you put files into a &lt;b&gt;record&lt;/b&gt;, check every part of it, and upload it as a draft. Nothing leaves this computer before you have approved every part.</source>
+            <translation>Prépare des données de mesure pour Zenodo : vous mettez des fichiers dans un &lt;b&gt;enregistrement&lt;/b&gt;, vérifiez chaque partie et l’envoyez comme brouillon. Rien ne quitte cet ordinateur avant que vous ayez approuvé chaque partie.</translation>
+        </message>
+        <message>
+            <source>A small record with made-up files. Your own records folder is remembered; &lt;b&gt;My records&lt;/b&gt; brings it back.</source>
+            <translation>Un petit enregistrement avec des fichiers fictifs. Votre dossier reste mémorisé ; &lt;b&gt;Mes enregistrements&lt;/b&gt; y revient.</translation>
+        </message>
+        <message>
+            <source>Open a record</source>
+            <translation>Ouvrir un enregistrement</translation>
+        </message>
+        <message>
+            <source>Each row is one future Zenodo entry. &lt;b&gt;Review&lt;/b&gt; tells how many of its parts are decided.</source>
+            <translation>Chaque ligne est une future entrée Zenodo. &lt;b&gt;Revue&lt;/b&gt; indique combien de ses parties sont décidées.</translation>
+        </message>
+        <message>
+            <source>Click &lt;b&gt;example-record&lt;/b&gt;.</source>
+            <translation>Cliquez sur &lt;b&gt;example-record&lt;/b&gt;.</translation>
+        </message>
+        <message>
+            <source>Go to the review</source>
+            <translation>Aller à la revue</translation>
+        </message>
+        <message>
+            <source>The second tab lists the parts of the record: each measurement, each calibration, and the metadata.</source>
+            <translation>Le deuxième onglet liste les parties de l’enregistrement : chaque mesure, chaque étalonnage et les métadonnées.</translation>
+        </message>
+        <message>
+            <source>Open the tab &lt;b&gt;2 · Review&lt;/b&gt;.</source>
+            <translation>Ouvrez l’onglet &lt;b&gt;2 · Revue&lt;/b&gt;.</translation>
+        </message>
+        <message>
+            <source>Look at the parts</source>
+            <translation>Regarder les parties</translation>
+        </message>
+        <message>
+            <source>Double click a file to read it. &lt;b&gt;⚠&lt;/b&gt; marks a part the tool could not judge alone; hover the row for the reason. &lt;b&gt;Approve&lt;/b&gt; in a row accepts that part, a right click offers &lt;b&gt;Reject&lt;/b&gt;.</source>
+            <translation>Un double-clic sur un fichier permet de le lire. &lt;b&gt;⚠&lt;/b&gt; marque une partie que l’outil n’a pas pu juger seul ; la raison apparaît en survolant la ligne. &lt;b&gt;Approuver&lt;/b&gt; dans une ligne accepte la partie, un clic droit propose &lt;b&gt;Rejeter&lt;/b&gt;.</translation>
+        </message>
+        <message>
+            <source>An approval belongs to the content: if a file changes later, its part is open again. Read the parts first with your own data; here you may accept all at once.</source>
+            <translation>Une approbation porte sur le contenu : si un fichier change ensuite, sa partie est de nouveau ouverte. Avec vos données, lisez d’abord les parties ; ici, vous pouvez tout accepter d’un coup.</translation>
+        </message>
+        <message>
+            <source>Press &lt;b&gt;Approve all&lt;/b&gt;.</source>
+            <translation>Appuyez sur &lt;b&gt;Tout approuver&lt;/b&gt;.</translation>
+        </message>
+        <message>
+            <source>Go to the upload</source>
+            <translation>Aller à l’envoi</translation>
+        </message>
+        <message>
+            <source>The third tab builds the archive and sends it.</source>
+            <translation>Le troisième onglet construit l’archive et l’envoie.</translation>
+        </message>
+        <message>
+            <source>Open the tab &lt;b&gt;3 · Upload&lt;/b&gt;.</source>
+            <translation>Ouvrez l’onglet &lt;b&gt;3 · Envoi&lt;/b&gt;.</translation>
+        </message>
+        <message>
+            <source>Build the package</source>
+            <translation>Construire le paquet</translation>
+        </message>
+        <message>
+            <source>Writes the archive that would be uploaded, beside the records folder. The table above then lists every file that Zenodo would receive.</source>
+            <translation>Écrit l’archive qui serait envoyée, à côté du dossier des enregistrements. La table au-dessus liste ensuite chaque fichier que Zenodo recevrait.</translation>
+        </message>
+        <message>
+            <source>Press &lt;b&gt;Build package&lt;/b&gt;.</source>
+            <translation>Appuyez sur &lt;b&gt;Construire le paquet&lt;/b&gt;.</translation>
+        </message>
+        <message>
+            <source>Upload and publish</source>
+            <translation>Envoyer et publier</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Upload draft&lt;/b&gt; needs a Zenodo token (tab &lt;b&gt;Token&lt;/b&gt;). A draft can be changed or deleted. &lt;b&gt;Publish&lt;/b&gt;, under &lt;b&gt;DOI &amp;amp; publish&lt;/b&gt;, cannot be undone and asks three times. Do not upload the example.</source>
+            <translation>&lt;b&gt;Envoyer le brouillon&lt;/b&gt; nécessite un jeton Zenodo (onglet &lt;b&gt;Token&lt;/b&gt;). Un brouillon peut être modifié ou supprimé. &lt;b&gt;Publier&lt;/b&gt;, sous &lt;b&gt;DOI &amp;amp; publication&lt;/b&gt;, est irréversible et demande trois confirmations. N’envoyez pas l’exemple.</translation>
+        </message>
+        <message>
+            <source>Your own record</source>
+            <translation>Votre enregistrement</translation>
+        </message>
+        <message>
+            <source>Press &lt;b&gt;My records&lt;/b&gt;, open &lt;b&gt;New record&lt;/b&gt; in the tab &lt;b&gt;1 · Create&lt;/b&gt;, give it a name and add your files. The line at the top always says what to do next.</source>
+            <translation>Appuyez sur &lt;b&gt;Mes enregistrements&lt;/b&gt;, ouvrez &lt;b&gt;Nouvel enregistrement&lt;/b&gt; dans l’onglet &lt;b&gt;1 · Créer&lt;/b&gt;, donnez-lui un nom et ajoutez vos fichiers. La ligne du haut dit toujours quoi faire ensuite.</translation>
+        </message>
+        <message>
+            <source>A fit with two or three lifetimes assumes that there are two or three. This tool makes no such assumption: it finds the &lt;b&gt;distribution&lt;/b&gt; of lifetimes behind a decay, by the maximum-entropy method (MEM).</source>
+            <translation>Un ajustement à deux ou trois durées de vie suppose qu’il y en a deux ou trois. Cet outil ne le suppose pas : il trouve la &lt;b&gt;distribution&lt;/b&gt; des durées de vie d’un déclin par la méthode du maximum d’entropie (MEM).</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Load example&lt;/b&gt; reads a simulated decay with two lifetimes, 1.0 ns (60 %) and 4.5 ns (40 %), and its instrument response, and computes the distribution. It shows two peaks near these two values. The peaks have a width although the lifetimes are exact: that is the noise of the decay, not a property of the sample.</source>
+            <translation>&lt;b&gt;Charger l’exemple&lt;/b&gt; lit un déclin simulé à deux durées de vie, 1,0 ns (60 %) et 4,5 ns (40 %), avec sa réponse de l’instrument, et calcule la distribution. Elle montre deux pics près de ces valeurs. Les pics sont larges bien que les durées soient exactes : cela vient du bruit du déclin, pas de l’échantillon.</translation>
+        </message>
+        <message>
+            <source>The &lt;b&gt;Input&lt;/b&gt; section lists the decays of the Datasets. Pick a decay and its instrument response (IRF) and press &lt;b&gt;Use selected&lt;/b&gt;. The curve with IRF or prompt in its name is taken as the response, else the second one.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Refresh&lt;/b&gt; lists the open fits; &lt;b&gt;Fit&lt;/b&gt; then takes data, range and IRF from one of them. Always give the IRF: without it, or with one from another day, false peaks appear.</source>
+            <translation>La section &lt;b&gt;Entrée&lt;/b&gt; liste les déclins des jeux de données. Choisissez un déclin et sa réponse de l’instrument (IRF), puis appuyez sur &lt;b&gt;Utiliser la sélection&lt;/b&gt;. La courbe dont le nom contient IRF ou prompt est prise comme réponse, sinon la seconde.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Actualiser&lt;/b&gt; liste les ajustements ouverts ; &lt;b&gt;Ajustement&lt;/b&gt; reprend alors les données, le domaine et l’IRF de l’un d’eux. Donnez toujours l’IRF : sans elle, ou avec celle d’un autre jour, de faux pics apparaissent.</translation>
+        </message>
+        <message>
+            <source>Press &lt;b&gt;Run MEM&lt;/b&gt;.</source>
+            <translation>Appuyez sur &lt;b&gt;Lancer MEM&lt;/b&gt;.</translation>
+        </message>
+        <message>
+            <source>Choose nu with the L-curve</source>
+            <translation>Choisir nu avec la courbe en L</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;L-curve&lt;/b&gt; repeats the computation for a series of nu and plots how much structure each result has (Solution norm) against how well it fits (Chi-square). The corner of the curve is the usual choice: a good fit with little structure.</source>
+            <translation>&lt;b&gt;Courbe en L&lt;/b&gt; répète le calcul pour une série de nu et trace la quantité de structure de chaque résultat (norme de la solution) selon la qualité de l’ajustement (chi carré). On prend d’ordinaire le coin de la courbe : un bon ajustement avec peu de structure.</translation>
+        </message>
+        <message>
+            <source>Press &lt;b&gt;L-curve&lt;/b&gt; and see where the corner lies.</source>
+            <translation>Appuyez sur &lt;b&gt;Courbe en L&lt;/b&gt; et regardez où est le coin.</translation>
+        </message>
+        <message>
+            <source>Which peaks are real</source>
+            <translation>Quels pics sont réels</translation>
+        </message>
+        <message>
+            <source>Set nu to half and to twice the value of the corner and run again. A peak that stays is supported by the data. A peak that moves, splits or vanishes is not, however good chi-square is. A peak at an end of the lifetime grid means that the grid is too narrow or that scattered light is present.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Sample&lt;/b&gt; estimates how far the result can vary; &lt;b&gt;Save&lt;/b&gt; writes the distribution, the fit and the residuals to a folder.</source>
+            <translation>Mettez nu à la moitié puis au double de la valeur du coin et recalculez. Un pic qui reste est soutenu par les données. Un pic qui bouge, se divise ou disparaît ne l’est pas, même si le chi carré est bon. Un pic au bord de la grille des durées signifie que la grille est trop étroite ou qu’il y a de la lumière diffusée.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Échantillonner&lt;/b&gt; estime combien le résultat peut varier ; &lt;b&gt;Enregistrer&lt;/b&gt; écrit la distribution, l’ajustement et les résidus dans un dossier.</translation>
+        </message>
+        <message>
+            <source>Press &lt;b&gt;Load example&lt;/b&gt; under &lt;b&gt;Intensity map&lt;/b&gt;, or pick your own map there.</source>
+            <translation>Appuyez sur &lt;b&gt;Charger l’exemple&lt;/b&gt; sous &lt;b&gt;Carte d’intensité&lt;/b&gt;, ou choisissez-y votre carte.</translation>
+        </message>
+        <message>
+            <source>Press &lt;b&gt;Load example&lt;/b&gt; under &lt;b&gt;Lifetime maps&lt;/b&gt;, or select your own maps and press &lt;b&gt;Use selected&lt;/b&gt;.</source>
+            <translation>Appuyez sur &lt;b&gt;Charger l’exemple&lt;/b&gt; sous &lt;b&gt;Cartes de durée de vie&lt;/b&gt;, ou choisissez vos cartes et appuyez sur &lt;b&gt;Utiliser la sélection&lt;/b&gt;.</translation>
+        </message>
+        <message>
+            <source>Choose an output format and press &lt;b&gt;Save photon stream&lt;/b&gt;. PTO embeds the reconstructed intensity; NPZ saves the photon arrays. The tool also writes an intensity TIFF.</source>
+            <translation>Choisissez un format de sortie et appuyez sur &lt;b&gt;Enregistrer le flux de photons&lt;/b&gt;. PTO contient aussi l’intensité reconstruite ; NPZ contient les tableaux de photons. L’outil écrit en plus un TIFF de l’intensité.</translation>
+        </message>
+        <message>
+            <source>On the &lt;b&gt;Data&lt;/b&gt; tab press &lt;b&gt;Load example&lt;/b&gt; under &lt;b&gt;Open source photon data&lt;/b&gt;, or pick your own measurement.</source>
+            <translation>Dans l’onglet &lt;b&gt;Données&lt;/b&gt;, appuyez sur &lt;b&gt;Charger l’exemple&lt;/b&gt; sous &lt;b&gt;Ouvrir les données de photons source&lt;/b&gt;, ou choisissez votre mesure.</translation>
+        </message>
+        <message>
+            <source>A scatter or reflection measurement for this detector. Several files are summed. Without a file the raw data are used and the fit has no instrument response.</source>
+            <translation>Une mesure de diffusion ou de réflexion pour ce détecteur. Plusieurs fichiers sont additionnés. Sans fichier, les données brutes sont utilisées et l’ajustement n’a pas de réponse de l’instrument.</translation>
+        </message>
+        <message>
+            <source>On the &lt;b&gt;Data&lt;/b&gt; tab press &lt;b&gt;Load example&lt;/b&gt; under &lt;b&gt;IRF files&lt;/b&gt;, or pick your own IRF.</source>
+            <translation>Dans l’onglet &lt;b&gt;Données&lt;/b&gt;, appuyez sur &lt;b&gt;Charger l’exemple&lt;/b&gt; sous &lt;b&gt;Fichiers FRI&lt;/b&gt;, ou choisissez votre IRF.</translation>
+        </message>
+        <message>
+            <source>Press &lt;b&gt;Load example&lt;/b&gt;, or pick your own photon file in the &lt;b&gt;Input&lt;/b&gt; section. Nothing is computed until you press Run.</source>
+            <translation>Appuyez sur &lt;b&gt;Charger l’exemple&lt;/b&gt; ou choisissez votre fichier de photons dans la section &lt;b&gt;Entrée&lt;/b&gt;. Rien n’est calculé avant que vous appuyiez sur Exécuter.</translation>
+        </message>
+        <message>
+            <source>Or choose the answer yourself</source>
+            <translation>Ou choisir vous-même la réponse</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Simulate instead&lt;/b&gt; generates particles with a diffusion coefficient you enter as &lt;b&gt;True D&lt;/b&gt;. With &lt;b&gt;Simulate&lt;/b&gt; ticked, the tool tracks this movie and ignores the loaded file.</source>
+            <translation>&lt;b&gt;Simuler à la place&lt;/b&gt; crée des particules avec le coefficient de diffusion entré sous &lt;b&gt;D vrai&lt;/b&gt;. Si &lt;b&gt;Simuler&lt;/b&gt; est coché, l’outil suit ce film et ignore le fichier chargé.</translation>
+        </message>
+        <message>
+            <source>Change &lt;b&gt;Shift&lt;/b&gt; and watch the histogram.</source>
+            <translation>Changez &lt;b&gt;Décalage&lt;/b&gt; et observez l’histogramme.</translation>
+        </message>
+        <message>
+            <source>Lists the photon files of a folder, draws the intensity trace of the one you select, and keeps a rating and a note for every file.</source>
+            <translation>Liste les fichiers de photons d’un dossier, trace l’intensité de celui que vous choisissez et garde une note et une remarque pour chacun.</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Load example&lt;/b&gt; opens two small simulated photon files, so that every step below has something to show.</source>
+            <translation>&lt;b&gt;Charger l’exemple&lt;/b&gt; ouvre deux petits fichiers de photons simulés, pour que chaque étape ait quelque chose à montrer.</translation>
+        </message>
+        <message>
+            <source>The detector setup</source>
+            <translation>La configuration des détecteurs</translation>
+        </message>
+        <message>
+            <source>Your own files</source>
+            <translation>Vos fichiers</translation>
+        </message>
+        <message>
+            <source>For your own data, select photon streams in &lt;b&gt;Input&lt;/b&gt; and press &lt;b&gt;Use selected&lt;/b&gt;: the tool lists all files of their folder. The example files are listed already.</source>
+            <translation>Pour vos données, choisissez des flux de photons dans &lt;b&gt;Entrée&lt;/b&gt; et appuyez sur &lt;b&gt;Utiliser la sélection&lt;/b&gt; : l’outil liste tous les fichiers de leur dossier. Les fichiers d’exemple y sont déjà.</translation>
+        </message>
+        <message>
+            <source>One line per detector of the setup plus their sum; the histogram on the right counts how many bins hold each count. Scroll to zoom, drag to pan, double click to fit. An empty trace usually means that the setup does not match the file.</source>
+            <translation>Une ligne par détecteur de la configuration et leur somme ; l’histogramme à droite compte combien d’intervalles ont chaque nombre de photons. La molette zoome, glisser déplace, un double-clic ajuste la vue. Une trace vide signifie en général que la configuration ne convient pas au fichier.</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Load example&lt;/b&gt; makes a short simulated measurement (two detectors, µs-ALEX), puts it on the list and brings its detector setup. For your own files, pick them in the &lt;b&gt;Input&lt;/b&gt; table and press &lt;b&gt;Use selected&lt;/b&gt;.</source>
+            <translation>&lt;b&gt;Charger l’exemple&lt;/b&gt; crée une courte mesure simulée (deux détecteurs, µs-ALEX), la met dans la liste et apporte sa configuration. Vos fichiers se choisissent dans la table &lt;b&gt;Entrée&lt;/b&gt;, puis &lt;b&gt;Utiliser la sélection&lt;/b&gt;.</translation>
+        </message>
+        <message>
+            <source>Untick &lt;b&gt;Simulate&lt;/b&gt;, pick a &lt;b&gt;burst run&lt;/b&gt; in the &lt;b&gt;Input&lt;/b&gt; section and check the channels and gates of G|G and R|G.&lt;br/&gt;&lt;br/&gt;Before you trust the result:&lt;br/&gt;1. Does the BIC clearly fall when you add a state? If not, do not add it.&lt;br/&gt;2. Does the comparison with H2MM agree? It shows that the fit has converged, not that the model is right.</source>
+            <translation>Décochez &lt;b&gt;Simuler&lt;/b&gt;, choisissez une &lt;b&gt;série de bursts&lt;/b&gt; dans la section &lt;b&gt;Entrée&lt;/b&gt; et vérifiez les canaux et les fenêtres temporelles de G|G et R|G.&lt;br/&gt;&lt;br/&gt;Avant de vous fier au résultat :&lt;br/&gt;1. Le BIC baisse-t-il nettement quand vous ajoutez un état ? Sinon, ne l’ajoutez pas.&lt;br/&gt;2. La comparaison avec H2MM concorde-t-elle ? Elle montre que l’ajustement a convergé, pas que le modèle est juste.</translation>
+        </message>
+        <message>
+            <source>Point mode (the default) measures single molecules at one spot. The example: two populations with FRET efficiencies of 0.25 and 0.75 at a stoichiometry of 0.5, and some molecules with only one dye, measured with PIE.</source>
+            <translation>Le mode point (par défaut) mesure des molécules uniques en un seul endroit. L’exemple : deux populations d’efficacités FRET 0,25 et 0,75 pour une stœchiométrie de 0,5, et quelques molécules portant un seul fluorophore, mesurées en PIE.</translation>
+        </message>
+        <message>
+            <source>Choose &lt;b&gt;PIE (pulsed interleaved excitation)&lt;/b&gt; as the &lt;b&gt;Measurement type&lt;/b&gt;.</source>
+            <translation>Choisissez &lt;b&gt;PIE (pulsed interleaved excitation)&lt;/b&gt; comme &lt;b&gt;type de mesure&lt;/b&gt;.</translation>
+        </message>
+        <message>
+            <source>Each finished burst is added. After half a minute the example shows two groups at a stoichiometry of about 0.5, near a proximity ratio of 0.3 and 0.7, and a group at the top left: molecules without an active acceptor.&lt;br/&gt;&lt;br/&gt;These numbers are not corrected yet. &lt;b&gt;Histogram&lt;/b&gt; chooses what is shown.</source>
+            <translation>Chaque burst terminé s’ajoute. Après une demi-minute, l’exemple montre deux groupes à une stœchiométrie d’environ 0,5, vers un rapport de proximité de 0,3 et de 0,7, et un groupe en haut à gauche : des molécules sans accepteur actif.&lt;br/&gt;&lt;br/&gt;Ces nombres ne sont pas encore corrigés. &lt;b&gt;Histogramme&lt;/b&gt; choisit ce qui est affiché.</translation>
+        </message>
+        <message>
+            <source>Stop the survey</source>
+            <translation>Arrêter le relevé</translation>
+        </message>
+        <message>
+            <source>The survey goes on until the whole area is done. &lt;b&gt;Stop&lt;/b&gt; ends it at any time and keeps everything measured so far.</source>
+            <translation>Le relevé continue jusqu’à ce que toute la surface soit faite. &lt;b&gt;Arrêter&lt;/b&gt; y met fin à tout moment et garde tout ce qui a déjà été mesuré.</translation>
+        </message>
+        <message>
+            <source>Press &lt;b&gt;Stop&lt;/b&gt;.</source>
+            <translation>Appuyez sur &lt;b&gt;Arrêter&lt;/b&gt;.</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Min. photons&lt;/b&gt; and &lt;b&gt;Max. photons&lt;/b&gt; bound the photons of an observation. Too few photons and shot noise dominates; too many and only the brightest bursts are kept.</source>
+            <translation>&lt;b&gt;Photons min.&lt;/b&gt; et &lt;b&gt;Photons max.&lt;/b&gt; bornent le nombre de photons d’une observation. Avec trop peu de photons, le bruit de grenaille domine ; avec une borne trop haute, seuls les bursts les plus brillants restent.</translation>
+        </message>
+        <message>
+            <source>Type a duration in &lt;b&gt;Time window (ms)&lt;/b&gt; and press &lt;b&gt;+&lt;/b&gt;: every entry of the list becomes its own dataset. Several windows fitted together turn a dynamic model's exchange into an absolute rate.</source>
+            <translation>Saisissez une durée dans &lt;b&gt;Fenêtre temporelle (ms)&lt;/b&gt; et appuyez sur &lt;b&gt;+&lt;/b&gt; : chaque entrée de la liste devient un jeu de données. Plusieurs fenêtres ajustées ensemble transforment l’échange d’un modèle dynamique en une constante de vitesse absolue.</translation>
+        </message>
+        <message>
+            <source>Read the confidence level</source>
+            <translation>Lire le niveau de confiance</translation>
+        </message>
+        <message>
+            <source>Type a confidence level here and the tool solves for the χ²r₂ the complex model must reach. It overwrites &lt;b&gt;χ²(2)&lt;/b&gt;.</source>
+            <translation>Saisissez ici un niveau de confiance ; l’outil calcule le χ²r₂ que le modèle plus complexe doit atteindre. Il écrase &lt;b&gt;χ²(2)&lt;/b&gt;.</translation>
+        </message>
+        <message>
+            <source>χ²max is the χ²r below which a parameter set is still inside the confidence region. Set &lt;b&gt;Parameters&lt;/b&gt; to 1 for the interval of a single parameter.</source>
+            <translation>χ²max est le χ²r au-dessous duquel un jeu de paramètres reste dans la région de confiance. Mettez &lt;b&gt;Paramètres&lt;/b&gt; à 1 pour l’intervalle d’un seul paramètre.</translation>
+        </message>
+        <message>
+            <source>Set &lt;b&gt;Parameters&lt;/b&gt; to 1 and press Enter; watch &lt;b&gt;χ² max&lt;/b&gt; drop.</source>
+            <translation>Mettez &lt;b&gt;Paramètres&lt;/b&gt; à 1 et appuyez sur Entrée ; &lt;b&gt;χ² max&lt;/b&gt; diminue.</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Run MEM&lt;/b&gt; computes the distribution with the settings shown. How much structure you see depends on &lt;b&gt;Entropy weight ν&lt;/b&gt;: a small value lets noise appear as peaks, a large value merges real peaks. The next step finds a good value.</source>
+            <translation>&lt;b&gt;Lancer MEM&lt;/b&gt; calcule la distribution avec les réglages affichés. La quantité de structure dépend du &lt;b&gt;Poids de l’entropie ν&lt;/b&gt; : une petite valeur fait apparaître le bruit comme des pics, une grande fusionne de vrais pics. L’étape suivante trouve une bonne valeur.</translation>
+        </message>
+        <message>
+            <source>Each row is a species with an &lt;b&gt;Amplitude&lt;/b&gt; a (share of the molecules) and a lifetime &lt;b&gt;τ (ns)&lt;/b&gt;. Its share of the photons is &lt;b&gt;fᵢ = aᵢτᵢ&lt;br/&gt;Σ aⱼτⱼ&lt;/b&gt;: a long lifetime gives more light.&lt;br/&gt;&lt;br/&gt;Equal amplitudes at 1.2 ns and 4.0 ns therefore give &lt;b&gt;23 % and 77 %&lt;/b&gt; of the photons.</source>
+            <translation>Chaque ligne est une espèce avec une &lt;b&gt;Amplitude&lt;/b&gt; a (part des molécules) et une durée de vie &lt;b&gt;τ (ns)&lt;/b&gt;. Sa part des photons est &lt;b&gt;fᵢ = aᵢτᵢ&lt;br/&gt;Σ aⱼτⱼ&lt;/b&gt; : une longue durée de vie donne plus de lumière.&lt;br/&gt;&lt;br/&gt;Des amplitudes égales à 1,2 ns et 4,0 ns donnent donc &lt;b&gt;23 % et 77 %&lt;/b&gt; des photons.</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Detect&lt;/b&gt; marks the bright regions that are large enough and far enough from each other to be single beads. If it finds none, raise &lt;b&gt;Bright pixels per slice&lt;/b&gt; or lower &lt;b&gt;Min. area (px)&lt;/b&gt;; if it finds hot pixels, raise &lt;b&gt;Min. area (px)&lt;/b&gt;.</source>
+            <translation>&lt;b&gt;Détecter&lt;/b&gt; marque les zones brillantes assez grandes et assez éloignées les unes des autres pour être des billes isolées. S’il n’en trouve aucune, augmentez &lt;b&gt;Pixels brillants par coupe&lt;/b&gt; ou diminuez &lt;b&gt;Aire min. (px)&lt;/b&gt; ; s’il trouve des pixels chauds, augmentez &lt;b&gt;Aire min. (px)&lt;/b&gt;.</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Operation&lt;/b&gt; selects &lt;i&gt;dock&lt;/i&gt; (rigid-body docking), &lt;i&gt;refine&lt;/i&gt;, &lt;i&gt;screen&lt;/i&gt; (rank a library of structures) or &lt;i&gt;score&lt;/i&gt; (one structure). &lt;b&gt;Runs&lt;/b&gt; above 1 repeats the docking from random starts to estimate how well the distances determine the result.</source>
+            <translation>&lt;b&gt;Opération&lt;/b&gt; choisit &lt;i&gt;dock&lt;/i&gt; (amarrage de corps rigides), &lt;i&gt;refine&lt;/i&gt;, &lt;i&gt;screen&lt;/i&gt; (classer une collection de structures) ou &lt;i&gt;score&lt;/i&gt; (évaluer une structure). &lt;b&gt;Exécutions&lt;/b&gt; supérieur à 1 répète l’amarrage à partir de positions aléatoires et montre à quel point les distances déterminent le résultat.</translation>
+        </message>
+        <message>
+            <source>A raw FRET histogram is a fact about &lt;b&gt;your microscope&lt;/b&gt;. Four factors — α, δ, γ, β — remove what the optics and the dyes put into the counts, and only then is an efficiency a fact about your &lt;i&gt;molecule&lt;/i&gt;, comparable with a value measured somewhere else.&lt;br/&gt;&lt;br/&gt;A multi-laboratory benchmark showed these systematics, not counting statistics, are what makes FRET values disagree between labs.</source>
+            <translation>Un histogramme FRET brut est un fait sur &lt;b&gt;votre microscope&lt;/b&gt;. Quatre facteurs — α, δ, γ, β — retirent ce que l'optique et les colorants ajoutent aux comptages, et ce n'est qu'alors qu'une efficacité devient un fait sur votre &lt;i&gt;molécule&lt;/i&gt;, comparable à une valeur mesurée ailleurs.&lt;br/&gt;&lt;br/&gt;Un test de référence multi-laboratoires a montré que ce sont ces biais systématiques, et non la statistique de comptage, qui font diverger les valeurs FRET d'un laboratoire à l'autre.</translation>
+        </message>
+        <message>
+            <source>The correction factors come from bursts you already have. Press &lt;b&gt;Load example&lt;/b&gt; for a simulated µs-ALEX measurement with molecules that carry both dyes or only one. Your own: pick a burst run in the &lt;b&gt;Input&lt;/b&gt; section, or a table (CSV, TSV, NPZ) with the photon counts of every burst.</source>
+            <translation>Les facteurs de correction viennent de bursts que vous avez déjà. Appuyez sur &lt;b&gt;Charger l’exemple&lt;/b&gt; pour une mesure µs-ALEX simulée, avec des molécules portant les deux fluorophores ou un seul. Les vôtres : choisissez une série de bursts dans la section &lt;b&gt;Entrée&lt;/b&gt;, ou un tableau (CSV, TSV, NPZ) avec les nombres de photons de chaque burst.</translation>
+        </message>
+        <message>
+            <source>Every corrected count is &lt;code&gt;I − Bg&lt;/code&gt;, so the background enters &lt;i&gt;before&lt;/i&gt; the factors do. An error here shifts the dim bursts and leaves the bright ones alone — indistinguishable, by eye, from a second population.&lt;br/&gt;&lt;br/&gt;In the example each of the three rates is 0.75 kHz; without them α comes out as 0.009 instead of 0.</source>
+            <translation>Chaque comptage corrigé vaut &lt;code&gt;I − Bg&lt;/code&gt; : le fond entre donc &lt;i&gt;avant&lt;/i&gt; les facteurs. Une erreur ici décale les bursts faibles et laisse les brillants intacts — à l’œil, impossible à distinguer d’une seconde population.&lt;br/&gt;&lt;br/&gt;Dans l’exemple, chacun des trois taux vaut 0,75 kHz ; sans eux, on obtient α = 0,009 au lieu de 0.</translation>
+        </message>
+        <message>
+            <source>Look at the &lt;b&gt;E–S plot&lt;/b&gt; and find the donor-only population (S ≈ 1). It is the one answer you knew before you started, and after correction it must sit at &lt;b&gt;E ≈ 0&lt;/b&gt;.&lt;br/&gt;&lt;br/&gt;If it does not, the factors are wrong — not the sample. Nothing else in this window will tell you that.&lt;br/&gt;&lt;br/&gt;In the example the two FRET populations lie near E = 0.23 and 0.74; the simulation used 0.25 and 0.75.</source>
+            <translation>Regardez le &lt;b&gt;graphique E–S&lt;/b&gt; et repérez la population à donneur seul (S ≈ 1). C’est la seule réponse que vous connaissiez d’avance ; après correction, elle doit se trouver à &lt;b&gt;E ≈ 0&lt;/b&gt;.&lt;br/&gt;&lt;br/&gt;Sinon, ce sont les facteurs qui sont faux — pas l’échantillon. Rien d’autre dans cette fenêtre ne vous le dira.&lt;br/&gt;&lt;br/&gt;Dans l’exemple, les deux populations FRET se trouvent vers E = 0,23 et 0,74 ; la simulation utilisait 0,25 et 0,75.</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Share in session&lt;/b&gt; publishes the calibration so any fit can link its correction parameters to it — one calibration, many datasets. &lt;b&gt;Export per-burst CSV&lt;/b&gt; writes the values of every burst with the calibration in the header, so the numbers stay traceable to how they were produced.&lt;br/&gt;&lt;br/&gt;It all runs headless too: &lt;code&gt;csc accurate-fret --help&lt;/code&gt;. &lt;b&gt;Help&lt;/b&gt; has the formulas and the citation.</source>
+            <translation>&lt;b&gt;Partager dans la session&lt;/b&gt; publie l'étalonnage afin que tout ajustement puisse lier ses paramètres de correction à lui — un étalonnage, plusieurs jeux de données. &lt;b&gt;Exporter le CSV par burst&lt;/b&gt; écrit les valeurs de chaque burst avec l'étalonnage dans l'en-tête, pour que les nombres restent traçables à leur mode de production.&lt;br/&gt;&lt;br/&gt;Tout fonctionne aussi sans interface : &lt;code&gt;csc accurate-fret --help&lt;/code&gt;. &lt;b&gt;Aide&lt;/b&gt; donne les formules et la référence.</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Help&lt;/b&gt; lists every shortcut (save, find, go to definition, back/forward through jumps).</source>
+            <translation>&lt;b&gt;Aide&lt;/b&gt; énumère tous les raccourcis (enregistrer, rechercher, aller à la définition, retour et avance entre les sauts).</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Load example&lt;/b&gt; adds a simulated decay of one dye (lifetime 4 ns), measured with a parallel and a perpendicular detector, and the setup that belongs to it. Your own files: drop them on the window or pick curves in the &lt;b&gt;Input&lt;/b&gt; section.</source>
+            <translation>&lt;b&gt;Charger l’exemple&lt;/b&gt; ajoute le déclin simulé d’un fluorophore (durée de vie 4 ns), mesuré avec un détecteur parallèle et un détecteur perpendiculaire, et le montage correspondant. Vos fichiers : déposez-les sur la fenêtre ou choisissez des courbes dans la section &lt;b&gt;Entrée&lt;/b&gt;.</translation>
+        </message>
+        <message>
+            <source>The detector setup the curves were measured with. Its channels are offered in the table below, and they decide which curve is VV and which is VH. The example brings its own.</source>
+            <translation>Le montage de détecteur avec lequel les courbes ont été mesurées. Ses voies sont proposées dans le tableau ci-dessous et décident quelle courbe est VV et laquelle est VH. L’exemple apporte le sien.</translation>
+        </message>
+        <message>
+            <source>The example is one column of numbers: first VV, then VH. The program cannot see that, so &lt;b&gt;Layout&lt;/b&gt; is set to &lt;b&gt;halves&lt;/b&gt;. &lt;b&gt;auto&lt;/b&gt; reads files with columns and ChiSurf's VV/VH files. After a change press &lt;b&gt;Cut again with this layout&lt;/b&gt;.</source>
+            <translation>L’exemple est une seule colonne de nombres : d’abord VV, puis VH. Le programme ne peut pas le voir, &lt;b&gt;Disposition&lt;/b&gt; est donc sur &lt;b&gt;halves&lt;/b&gt;. &lt;b&gt;auto&lt;/b&gt; lit les fichiers à colonnes et les fichiers VV/VH de ChiSurf. Après un changement, appuyez sur &lt;b&gt;Redécouper avec cette disposition&lt;/b&gt;.</translation>
+        </message>
+        <message>
+            <source>The time per channel, in ns for a decay (0.032 in the example). Needed when the file has no time axis; if the file states one, leave this at 0. A wrong value makes every lifetime wrong by the same factor.</source>
+            <translation>Le temps par canal, en ns pour un déclin (0,032 dans l’exemple). Nécessaire si le fichier n’a pas d’axe des temps ; s’il en indique un, laissez 0. Une valeur fausse fausse chaque durée de vie du même facteur.</translation>
+        </message>
+        <message>
+            <source>One row per curve. Set &lt;b&gt;What it is&lt;/b&gt;, &lt;b&gt;Channel&lt;/b&gt;, &lt;b&gt;Role&lt;/b&gt; and &lt;b&gt;Sample&lt;/b&gt;. &lt;b&gt;Check&lt;/b&gt; shows ok and the polarisation, or what is still missing; in the example &lt;b&gt;ok VV&lt;/b&gt; and &lt;b&gt;ok VH&lt;/b&gt;. Untick &lt;b&gt;Use&lt;/b&gt; to leave a curve out.</source>
+            <translation>Une ligne par courbe. Réglez &lt;b&gt;Nature&lt;/b&gt;, &lt;b&gt;Voie&lt;/b&gt;, &lt;b&gt;Rôle&lt;/b&gt; et &lt;b&gt;Échantillon&lt;/b&gt;. &lt;b&gt;Vérification&lt;/b&gt; affiche ok et la polarisation, ou ce qui manque encore ; dans l’exemple &lt;b&gt;ok VV&lt;/b&gt; et &lt;b&gt;ok VH&lt;/b&gt;. Décochez &lt;b&gt;Utiliser&lt;/b&gt; pour écarter une courbe.</translation>
+        </message>
+        <message>
+            <source>Writes one .curves.pto to the file named in &lt;b&gt;Curve set&lt;/b&gt; (without a name: beside the first file) and adds it to Datasets. An existing file is never replaced.</source>
+            <translation>Écrit un .curves.pto dans le fichier nommé sous &lt;b&gt;Jeu de courbes&lt;/b&gt; (sans nom : à côté du premier fichier) et l’ajoute aux jeux de données. Un fichier existant n’est jamais remplacé.</translation>
+        </message>
+        <message>
+            <source>The line above the setup says where the file was written. In the Datasets it stands with its two curves, VV and VH of one sample, ready for a fit.&lt;br/&gt;&lt;br/&gt;The other tabs import a folder of an older burst-analysis program; they have their own tour.</source>
+            <translation>La ligne au-dessus du montage dit où le fichier a été écrit. Dans les jeux de données, il figure avec ses deux courbes, VV et VH d’un même échantillon, prêtes à être ajustées.&lt;br/&gt;&lt;br/&gt;Les autres onglets importent un dossier d’un ancien programme d’analyse de bursts ; ils ont leur propre visite.</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Help&lt;/b&gt; says what the export keeps, what it leaves out, and why the .pto stays the record.</source>
+            <translation>&lt;b&gt;Aide&lt;/b&gt; dit ce que l’export garde, ce qu’il laisse de côté et pourquoi le .pto reste l’original.</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Help&lt;/b&gt; explains the window itself; &lt;b&gt;Guide&lt;/b&gt; starts this tour again.</source>
+            <translation>&lt;b&gt;Aide&lt;/b&gt; explique la fenêtre elle-même ; &lt;b&gt;Visite&lt;/b&gt; relance cette visite.</translation>
+        </message>
+        <message>
+            <source>A Python pane is the main window's console: &lt;code&gt;cs&lt;/code&gt; is the package, &lt;code&gt;api&lt;/code&gt; the session (fits, datasets, parameters), &lt;code&gt;gui&lt;/code&gt; the window. Tab completes against the live objects and &lt;code&gt;obj?&lt;/code&gt; explains anything. &lt;b&gt;Help&lt;/b&gt; lists the keys and the &lt;code&gt;%&lt;/code&gt; commands.</source>
+            <translation>Un volet Python est la console de la fenêtre principale : &lt;code&gt;cs&lt;/code&gt; est le paquet, &lt;code&gt;api&lt;/code&gt; la session (ajustements, jeux de données, paramètres), &lt;code&gt;gui&lt;/code&gt; la fenêtre. Tab complète d’après les objets présents et &lt;code&gt;obj?&lt;/code&gt; explique chacun d’eux. &lt;b&gt;Aide&lt;/b&gt; énumère les touches et les commandes &lt;code&gt;%&lt;/code&gt;.</translation>
+        </message>
+        <message>
+            <source>With a database configured, the shifted files go into the object store with their inputs and shifts as provenance, under the sample you choose.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Help&lt;/b&gt; has the details.</source>
+            <translation>Avec une base de données configurée, les fichiers décalés entrent dans le dépôt d'objets avec leurs entrées et leurs décalages comme provenance, sous l'échantillon que vous choisissez.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Aide&lt;/b&gt; donne les détails.</translation>
+        </message>
+        <message>
+            <source>The log lists the files and how many frames each gave — or why it stopped.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Help&lt;/b&gt; has the details.</source>
+            <translation>Le journal liste les fichiers et le nombre d'images que chacun a donné — ou la raison de l'arrêt.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Aide&lt;/b&gt; donne les détails.</translation>
+        </message>
+        <message>
+            <source>The log lists the files, the stride and where the aligned trajectory went — or why it stopped.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Help&lt;/b&gt; has the details.</source>
+            <translation>Le journal liste les fichiers, le pas et l'endroit où la trajectoire alignée est allée — ou la raison de l'arrêt.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Aide&lt;/b&gt; donne les détails.</translation>
+        </message>
+        <message>
+            <source>Every step lands in the log, with the frame count — or why it stopped.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Help&lt;/b&gt; has the details.</source>
+            <translation>Chaque étape est consignée dans le journal, avec le nombre d'images — ou la raison de son arrêt.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Aide&lt;/b&gt; donne les détails.</translation>
+        </message>
+        <message>
+            <source>The log lists the mode, both inputs and what was written — or why the join stopped.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Help&lt;/b&gt; has the details.</source>
+            <translation>Le journal indique le mode, les deux entrées et ce qui a été écrit — ou la raison pour laquelle la jonction s'est arrêtée.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Aide&lt;/b&gt; donne les détails.</translation>
+        </message>
+        <message>
+            <source>The log says &lt;b&gt;Kept N of M frames&lt;/b&gt;. If most of the ensemble went, lower the threshold or thin the selection.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Help&lt;/b&gt; has the details.</source>
+            <translation>Le journal indique &lt;b&gt;Conservé N images sur M&lt;/b&gt;. Si la plus grande partie de l'ensemble a disparu, abaissez le seuil ou allégez la sélection.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Aide&lt;/b&gt; donne les détails.</translation>
+        </message>
+        <message>
+            <source>The log lists the files, the atom count and where the result went — or why it stopped.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Help&lt;/b&gt; has the details.</source>
+            <translation>Le journal liste les fichiers, le nombre d'atomes et l'endroit où le résultat est allé — ou la raison de l'arrêt.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Aide&lt;/b&gt; donne les détails.</translation>
+        </message>
+        <message>
+            <source>Every step lands in the log: the files chosen, the frame read, where it was written — or why it failed.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Help&lt;/b&gt; has the details.</source>
+            <translation>Chaque étape est consignée dans le journal : les fichiers choisis, l'image lue, l'endroit où elle a été écrite — ou la raison de l'échec.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Aide&lt;/b&gt; donne les détails.</translation>
+        </message>
+        <message>
+            <source>Pairs belong to a detector setup: its detectors and excitation windows are the channels that can be paired. Is the list empty? Define a setup in &lt;b&gt;Channel Definition&lt;/b&gt;, then press &lt;b&gt;Reload&lt;/b&gt;.</source>
+            <translation>Les paires appartiennent à un montage de détecteur : ses détecteurs et ses fenêtres d’excitation sont les voies que l’on peut apparier. La liste est vide ? Définissez un montage dans &lt;b&gt;Définition des voies&lt;/b&gt;, puis appuyez sur &lt;b&gt;Recharger&lt;/b&gt;.</translation>
+        </message>
+        <message>
+            <source>Choose channel A and channel B. The same channel twice gives an autocorrelation, two channels give a cross-correlation. Every name may occur once: the curves are stored under it.</source>
+            <translation>Choisissez la voie A et la voie B. Deux fois la même voie donne une autocorrélation, deux voies une corrélation croisée. Chaque nom ne peut servir qu’une fois : les courbes sont enregistrées sous ce nom.</translation>
+        </message>
+        <message>
+            <source>Settings of one pair</source>
+            <translation>Réglages d’une paire</translation>
+        </message>
+        <message>
+            <source>Select the row of a pair to give it its own &lt;b&gt;Bins&lt;/b&gt;, &lt;b&gt;Cascades&lt;/b&gt; and &lt;b&gt;Fine&lt;/b&gt;. An empty field takes the general setting of the correlator.</source>
+            <translation>Choisissez la ligne d’une paire pour lui donner ses propres &lt;b&gt;Classes&lt;/b&gt;, &lt;b&gt;Cascades&lt;/b&gt; et &lt;b&gt;Fin&lt;/b&gt;. Un champ vide reprend le réglage général du corrélateur.</translation>
+        </message>
+        <message>
+            <source>Save the pairs</source>
+            <translation>Enregistrer les paires</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Save&lt;/b&gt; stores the pairs with the detector setup; without a setup there is nothing to save. &lt;b&gt;Apply&lt;/b&gt; also makes them the active ones, so an open correlator uses them at once. They appear as rows in the FCS workflow.</source>
+            <translation>&lt;b&gt;Enregistrer&lt;/b&gt; range les paires avec le montage de détecteur ; sans montage, il n’y a rien à enregistrer. &lt;b&gt;Appliquer&lt;/b&gt; en fait aussi les paires actives, qu’un corrélateur ouvert utilise aussitôt. Elles apparaissent comme lignes dans le parcours FCS.</translation>
+        </message>
+        <message>
+            <source>From the files to the alternation</source>
+            <translation>Des fichiers à l’alternance</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Next&lt;/b&gt; opens the alternation step. It measures the ALEX period, the phase shift, the four laser edges and the order of the channels in the data. The older program asked for them under &lt;i&gt;Burst Search Settings → Microscope&lt;/i&gt;.</source>
+            <translation>&lt;b&gt;Suivant&lt;/b&gt; ouvre l’étape d’alternance. Elle mesure dans les données la période ALEX, le déphasage, les quatre fronts des lasers et l’ordre des voies. L’ancien programme les demandait sous &lt;i&gt;Burst Search Settings → Microscope&lt;/i&gt;.</translation>
+        </message>
+        <message>
+            <source>Go on to the burst search</source>
+            <translation>Passer à la recherche de bursts</translation>
+        </message>
+        <message>
+            <source>The gates and the channels are stored as the setup &lt;i&gt;ALEX Suite (auto)&lt;/i&gt;. The burst search gets this setup and the converted file.</source>
+            <translation>Les fenêtres et les voies sont enregistrées dans la configuration &lt;i&gt;ALEX Suite (auto)&lt;/i&gt;. La recherche de bursts reçoit cette configuration et le fichier converti.</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Search permissively and cut on burst size afterwards&lt;/b&gt;: a size cut inside the search changes which molecules you see.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Next&lt;/b&gt; runs the search and waits until every file is searched. The bursts are kept in the measurement's &lt;code&gt;.pto&lt;/code&gt;. The &lt;b&gt;background&lt;/b&gt; is then estimated by itself.</source>
+            <translation>&lt;b&gt;Cherchez largement et triez ensuite selon la taille des bursts&lt;/b&gt; : une limite de taille dans la recherche change les molécules que vous voyez.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Suivant&lt;/b&gt; lance la recherche et attend que tous les fichiers soient parcourus. Les bursts restent dans le fichier &lt;code&gt;.pto&lt;/code&gt; de la mesure. Le &lt;b&gt;bruit de fond&lt;/b&gt; est ensuite estimé tout seul.</translation>
+        </message>
+        <message>
+            <source>Press &lt;b&gt;Next&lt;/b&gt;: the search runs, then 4.1 Burst Fusion opens.</source>
+            <translation>Appuyez sur &lt;b&gt;Suivant&lt;/b&gt; : la recherche s’exécute, puis 4.1 Fusion de bursts s’ouvre.</translation>
+        </message>
+        <message>
+            <source>4.1 Burst Fusion</source>
+            <translation>4.1 Fusion de bursts</translation>
+        </message>
+        <message>
+            <source>Optional: it joins bursts that one molecule made when it came back into the focus. &lt;b&gt;Next&lt;/b&gt; does not run optional steps, it only goes on.</source>
+            <translation>Facultatif : cette étape réunit les bursts qu’une molécule a produits en revenant dans le foyer. &lt;b&gt;Suivant&lt;/b&gt; n’exécute pas les étapes facultatives, il passe seulement à la suite.</translation>
+        </message>
+        <message>
+            <source>Press &lt;b&gt;Next&lt;/b&gt; to open 4.2 Burst variance.</source>
+            <translation>Appuyez sur &lt;b&gt;Suivant&lt;/b&gt; pour ouvrir 4.2 Variance des bursts.</translation>
+        </message>
+        <message>
+            <source>4.2 Burst variance</source>
+            <translation>4.2 Variance des bursts</translation>
+        </message>
+        <message>
+            <source>Does E stay the same during a burst? Every burst is a point; the curve is the scatter that the photon statistics alone give. In bursts far above it (red) E changes during the burst.&lt;br/&gt;&lt;br/&gt;The results are kept beside the bursts; the cleanup in step 7 uses them.</source>
+            <translation>E reste-t-il le même pendant un burst ? Chaque burst est un point ; la courbe est la dispersion due à la seule statistique des photons. Dans les bursts situés bien au-dessus (en rouge), E change pendant le burst.&lt;br/&gt;&lt;br/&gt;Les résultats sont conservés avec les bursts ; le nettoyage de l’étape 7 les utilise.</translation>
+        </message>
+        <message>
+            <source>Press &lt;b&gt;Next&lt;/b&gt; to open 4.3 Burst 2CDE.</source>
+            <translation>Appuyez sur &lt;b&gt;Suivant&lt;/b&gt; pour ouvrir 4.3 2CDE des bursts.</translation>
+        </message>
+        <message>
+            <source>4.3 Burst 2CDE</source>
+            <translation>4.3 2CDE des bursts</translation>
+        </message>
+        <message>
+            <source>A second test for changes inside a burst, from the times between the photons. &lt;b&gt;ALEX-2CDE&lt;/b&gt; finds bursts in which one dye bleaches or blinks.</source>
+            <translation>Un second test des changements pendant un burst, à partir des temps entre les photons. &lt;b&gt;ALEX-2CDE&lt;/b&gt; trouve les bursts dans lesquels un colorant blanchit ou clignote.</translation>
+        </message>
+        <message>
+            <source>Press &lt;b&gt;Next&lt;/b&gt; to open 5. Accurate FRET.</source>
+            <translation>Appuyez sur &lt;b&gt;Suivant&lt;/b&gt; pour ouvrir 5. Accurate FRET.</translation>
+        </message>
+        <message>
+            <source>The burst table is loaded. &lt;b&gt;Next&lt;/b&gt; calibrates once the background is known: α and δ come from the bursts with one dye only, γ and β from the FRET populations. The factors are stored in the measurement.&lt;br/&gt;&lt;br/&gt;The check that catches most errors: &lt;b&gt;donor-only must land at E ≈ 0&lt;/b&gt;.</source>
+            <translation>Le tableau des bursts est chargé. &lt;b&gt;Suivant&lt;/b&gt; étalonne dès que le bruit de fond est connu : α et δ viennent des bursts à un seul colorant, γ et β des populations FRET. Les facteurs sont enregistrés dans la mesure.&lt;br/&gt;&lt;br/&gt;La vérification qui révèle le plus d’erreurs : &lt;b&gt;les molécules à donneur seul doivent se trouver à E ≈ 0&lt;/b&gt;.</translation>
+        </message>
+        <message>
+            <source>Every later step reads the files of this step. Each has a role: bursts are searched in the measurements; the buffer, an IRF and a reference dye per colour calibrate.</source>
+            <translation>Chaque étape suivante lit les fichiers de cette étape. Chacun a un rôle : les bursts sont cherchés dans les mesures ; le tampon, une FRI et un colorant de référence par couleur servent à l’étalonnage.</translation>
+        </message>
+        <message>
+            <source>One row for each role</source>
+            <translation>Une ligne pour chaque rôle</translation>
+        </message>
+        <message>
+            <source>The rows follow from the detector setup: Measurement, Buffer, and per colour an IRF and a Reference dye. Drag a dataset from the table above onto its role; the row under the pointer lights up. Or right-click the dataset and choose &lt;b&gt;Add to&lt;/b&gt;. A file on the wrong row is moved with right-click, &lt;b&gt;Move to&lt;/b&gt;.</source>
+            <translation>Les lignes découlent de la configuration des détecteurs : mesure, tampon et, par couleur, une FRI et un colorant de référence. Faites glisser un jeu de données du tableau du haut sur son rôle ; la ligne sous le pointeur s’allume. Ou faites un clic droit sur le jeu de données et choisissez &lt;b&gt;Ajouter à&lt;/b&gt;. Un fichier dans la mauvaise ligne se déplace par un clic droit, &lt;b&gt;Déplacer vers&lt;/b&gt;.</translation>
+        </message>
+        <message>
+            <source>Its &lt;b&gt;Dye&lt;/b&gt; cell names the dye, found in the header or the name of the file, else the usual dye of the colour. The row shows G, the effective volume V_eff, the diffusion time τ_D and the brightness per molecule. They show at a glance how good the setup is.</source>
+            <translation>La cellule &lt;b&gt;Colorant&lt;/b&gt; indique le colorant trouvé dans l’en-tête ou le nom du fichier, sinon le colorant habituel de la couleur. La ligne montre G, le volume effectif V_eff, le temps de diffusion τ_D et la brillance par molécule. On y voit d’un coup d’œil la qualité du montage.</translation>
+        </message>
+        <message>
+            <source>Only the row Measurement is needed. This line says what is missing: background and IRF are then estimated from the measurement, and G is taken from the setup.</source>
+            <translation>Seule la ligne Mesure est nécessaire. Cette ligne dit ce qui manque : le bruit de fond et la FRI sont alors estimés à partir de la mesure, et G est pris dans la configuration.</translation>
+        </message>
+        <message>
+            <source>Under &lt;b&gt;Advanced&lt;/b&gt;: the temperature the diffusion coefficient D of the dye is corrected to (or your own D), and the fitted correlation of the reference dye. G is written into the setup as soon as it is computed.</source>
+            <translation>Sous &lt;b&gt;Avancé&lt;/b&gt; : la température à laquelle le coefficient de diffusion D du colorant est corrigé (ou votre propre D), et la corrélation ajustée du colorant de référence. G est écrit dans la configuration dès qu’il est calculé.</translation>
+        </message>
+        <message>
+            <source>Press &lt;b&gt;Next&lt;/b&gt; at the bottom right. &lt;b&gt;Burst Selection&lt;/b&gt; gets the measurements and the detector setup, &lt;b&gt;Burst MLE&lt;/b&gt; gets the IRF and the buffer.</source>
+            <translation>Appuyez sur &lt;b&gt;Suivant&lt;/b&gt; en bas à droite. La &lt;b&gt;Sélection de bursts&lt;/b&gt; reçoit les mesures et la configuration des détecteurs, le &lt;b&gt;MLE de bursts&lt;/b&gt; reçoit la FRI et le tampon.</translation>
+        </message>
+        <message>
+            <source>You set up the analysis on the first measurement. Every measurement you add here goes through &lt;b&gt;exactly&lt;/b&gt; the same steps: the same setup, calibration and burst search, the same fit window and IRF in Burst MLE, and the optional steps that ran.</source>
+            <translation>Vous avez réglé l’analyse sur la première mesure. Chaque mesure ajoutée ici passe par &lt;b&gt;exactement&lt;/b&gt; les mêmes étapes : la même configuration, le même étalonnage et la même recherche de bursts, la même fenêtre d’ajustement et la même FRI dans le MLE de bursts, et les étapes facultatives exécutées.</translation>
+        </message>
+        <message>
+            <source>Add the samples</source>
+            <translation>Ajouter les échantillons</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Run&lt;/b&gt; works through every sample in the table. While it works the button reads &lt;b&gt;Stop&lt;/b&gt; and stops after the step each sample is in. A sample that fails is marked &lt;i&gt;failed&lt;/i&gt; and the others go on; hover over a row for the reason.</source>
+            <translation>&lt;b&gt;Exécuter&lt;/b&gt; traite chaque échantillon du tableau. Pendant ce temps, le bouton s’appelle &lt;b&gt;Arrêter&lt;/b&gt; et arrête après l’étape en cours de chaque échantillon. Un échantillon qui échoue est marqué &lt;i&gt;échec&lt;/i&gt; et les autres continuent ; passez le pointeur sur une ligne pour en voir la raison.</translation>
+        </message>
+        <message>
+            <source>The detector setup says which routing channel records the donor and which the acceptor, which excitation window belongs to each, and how the file is read. Every later step of the workflow takes it from here.&lt;br/&gt;&lt;br/&gt;With donor and acceptor swapped the analysis still runs to the end, with &lt;i&gt;E&lt;/i&gt; mirrored about one half; nothing later reports it.</source>
+            <translation>La configuration des détecteurs dit quelle voie de routage enregistre le donneur et laquelle l’accepteur, quelle fenêtre d’excitation appartient à chacun et comment le fichier est lu. Chaque étape suivante la reprend d’ici.&lt;br/&gt;&lt;br/&gt;Si le donneur et l’accepteur sont échangés, l’analyse va quand même jusqu’au bout, avec un &lt;i&gt;E&lt;/i&gt; symétrique par rapport à un demi ; rien ne le signale ensuite.</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Setup&lt;/b&gt; lists the saved detector setups; the last one used opens by itself. Is the list empty? Choose the photon files first: a setup is then proposed from the first file, and you check it here.</source>
+            <translation>&lt;b&gt;Configuration&lt;/b&gt; liste les configurations de détecteurs enregistrées ; la dernière utilisée s’ouvre toute seule. La liste est vide ? Choisissez d’abord les fichiers de photons : une configuration est alors proposée d’après le premier fichier, et vous la vérifiez ici.</translation>
+        </message>
+        <message>
+            <source>A setup you changed is used at once, but only in this workflow. To keep it for other tools, tick &lt;b&gt;Advanced&lt;/b&gt; at the top left; &lt;b&gt;Save&lt;/b&gt; then stores it under a name.</source>
+            <translation>Une configuration modifiée s’applique aussitôt, mais seulement dans ce flux de travail. Pour la garder pour d’autres outils, cochez &lt;b&gt;Avancé&lt;/b&gt; en haut à gauche ; &lt;b&gt;Enregistrer&lt;/b&gt; la conserve alors sous un nom.</translation>
+        </message>
+        <message>
+            <source>With the setup chosen, press &lt;b&gt;Next&lt;/b&gt; at the bottom right and choose the photon files in &lt;b&gt;Data Selection&lt;/b&gt;.</source>
+            <translation>Une fois la configuration choisie, appuyez sur &lt;b&gt;Suivant&lt;/b&gt; en bas à droite et choisissez les fichiers de photons dans &lt;b&gt;Sélection des données&lt;/b&gt;.</translation>
+        </message>
+        <message>
+            <source>Click a destination. Its panel fills the area on the right and shows its own &lt;b&gt;Step help&lt;/b&gt; and &lt;b&gt;Step guide&lt;/b&gt; beside its name.</source>
+            <translation>Cliquez sur une destination. Son panneau remplit la zone de droite et montre à côté de son nom &lt;b&gt;Aide de l’étape&lt;/b&gt; et &lt;b&gt;Visite de l’étape&lt;/b&gt;.</translation>
+        </message>
+        <message>
+            <source>The hosted panel gets all the remaining space. &lt;b&gt;Step help&lt;/b&gt; and &lt;b&gt;Step guide&lt;/b&gt; beside its name explain that page.</source>
+            <translation>Le panneau affiché reçoit toute la place restante. &lt;b&gt;Aide de l’étape&lt;/b&gt; et &lt;b&gt;Visite de l’étape&lt;/b&gt;, à côté de son nom, expliquent cette page.</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Help&lt;/b&gt; and &lt;b&gt;Guide&lt;/b&gt; above the list explain the window itself; &lt;b&gt;Guide&lt;/b&gt; starts this tour again.</source>
+            <translation>&lt;b&gt;Aide&lt;/b&gt; et &lt;b&gt;Visite&lt;/b&gt; au-dessus de la liste expliquent la fenêtre elle-même ; &lt;b&gt;Visite&lt;/b&gt; relance cette visite.</translation>
+        </message>
+        <message>
+            <source>Pairs belong to a detector setup: its detectors and excitation windows are the channels that can be paired. A setup is defined in &lt;b&gt;Channel Definition&lt;/b&gt;.</source>
+            <translation>Les paires appartiennent à une configuration de détecteurs : ses détecteurs et ses fenêtres d’excitation sont les voies que l’on peut apparier. Une configuration se définit dans &lt;b&gt;Définition des voies&lt;/b&gt;.</translation>
+        </message>
+        <message>
+            <source>Read the saved setups again</source>
+            <translation>Relire les configurations enregistrées</translation>
+        </message>
+        <message>
+            <source>The list of setups is read when this window opens. A setup saved afterwards is listed once you press &lt;b&gt;Reload&lt;/b&gt;, which also drops pairs you have not saved.</source>
+            <translation>La liste des configurations est lue à l’ouverture de cette fenêtre. Une configuration enregistrée ensuite apparaît quand vous appuyez sur &lt;b&gt;Recharger&lt;/b&gt; ; les paires non enregistrées sont alors perdues.</translation>
+        </message>
+        <message>
+            <source>Press &lt;b&gt;Reload&lt;/b&gt;.</source>
+            <translation>Appuyez sur &lt;b&gt;Recharger&lt;/b&gt;.</translation>
+        </message>
+        <message>
+            <source>What this tool makes</source>
+            <translation>Ce que produit cet outil</translation>
+        </message>
+        <message>
+            <source>It simulates the photons a confocal microscope would record while it scans a sample you define: one map of the brightness and one map of the lifetime for each detector. The result is a photon file with line and frame markers. An analysis of it can be checked against the maps you put in.</source>
+            <translation>Il simule les photons qu’un microscope confocal enregistrerait en balayant un échantillon que vous définissez : une carte de la brillance et une carte de la durée de vie pour chaque détecteur. Le résultat est un fichier de photons avec marqueurs de ligne et d’image. On peut vérifier une analyse de ce fichier avec les cartes données au départ.</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Load example&lt;/b&gt; takes a brightness map and a lifetime map in ns: a disc of 3.5 ns with a brighter spot of 1.5 ns.</source>
+            <translation>&lt;b&gt;Charger l’exemple&lt;/b&gt; prend une carte de brillance et une carte de durée de vie en ns : un disque de 3,5 ns avec une tache plus brillante de 1,5 ns.</translation>
+        </message>
+        <message>
+            <source>The brightness map</source>
+            <translation>La carte de brillance</translation>
+        </message>
+        <message>
+            <source>A TIFF, NPY or NPZ image. The value of a pixel is its brightness relative to the others. For your own map, drop it on the ChiSurf window, then pick it here.</source>
+            <translation>Une image TIFF, NPY ou NPZ. La valeur d’un pixel est sa brillance par rapport aux autres. Pour votre propre carte, déposez-la sur la fenêtre de ChiSurf, puis choisissez-la ici.</translation>
+        </message>
+        <message>
+            <source>The lifetime maps</source>
+            <translation>Les cartes de durée de vie</translation>
+        </message>
+        <message>
+            <source>One map in ns for each detector, with as many pixels as the brightness map. The order in the list below gives the number of the detector.</source>
+            <translation>Une carte en ns pour chaque détecteur, avec autant de pixels que la carte de brillance. L’ordre dans la liste ci-dessous donne le numéro du détecteur.</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Help&lt;/b&gt; explains how the setup, the calibration and the shared HDF5 are propagated. &lt;b&gt;Step help&lt;/b&gt; and &lt;b&gt;Step guide&lt;/b&gt; beside the name of a tool explain that tool.</source>
+            <translation>&lt;b&gt;Aide&lt;/b&gt; explique comment la configuration, l’étalonnage et le fichier HDF5 commun sont transmis. &lt;b&gt;Aide de l’étape&lt;/b&gt; et &lt;b&gt;Visite de l’étape&lt;/b&gt;, à côté du nom d’un outil, expliquent cet outil.</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Load example&lt;/b&gt; writes a small simulated scan (a photon file with line and frame markers), selects it and computes its maps. The left half of the image decays with 1.5 ns, the right half with 3.5 ns; both halves are equally bright, so the intensity shows only photon noise.</source>
+            <translation>&lt;b&gt;Charger l’exemple&lt;/b&gt; écrit un petit balayage simulé (un fichier de photons avec marqueurs de ligne et d’image), le sélectionne et calcule ses cartes. La moitié gauche de l’image décroît avec 1,5 ns, la droite avec 3,5 ns ; les deux sont aussi brillantes, l’intensité ne montre donc que le bruit de photons.</translation>
+        </message>
+        <message>
+            <source>Your own photon file</source>
+            <translation>Votre propre fichier de photons</translation>
+        </message>
+        <message>
+            <source>A PTU or HT3 file with line and frame markers: the size of the image is read from its header. Drop it on the ChiSurf window, then click its row here.</source>
+            <translation>Un fichier PTU ou HT3 avec marqueurs de ligne et d’image : la taille de l’image est lue dans son en-tête. Déposez-le sur la fenêtre de ChiSurf, puis cliquez ici sur sa ligne.</translation>
+        </message>
+        <message>
+            <source>The example ran by itself. For your own file, or after a change of the settings, press &lt;b&gt;Run&lt;/b&gt;: it reads the photons in the background and computes one set of maps for each detector window. The windows are defined in the &lt;b&gt;Detectors&lt;/b&gt; tab.</source>
+            <translation>L’exemple a été calculé tout seul. Pour votre propre fichier, ou après un changement de réglage, appuyez sur &lt;b&gt;Exécuter&lt;/b&gt; : les photons sont lus en arrière-plan et un jeu de cartes est calculé pour chaque fenêtre de détecteur. Les fenêtres se définissent dans l’onglet &lt;b&gt;Détecteurs&lt;/b&gt;.</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Load example&lt;/b&gt; writes a small simulated scan (a photon file with line and frame markers), selects it and computes its maps. The left half of the image decays with 1.5 ns, the right half with 3.5 ns.</source>
+            <translation>&lt;b&gt;Charger l’exemple&lt;/b&gt; écrit un petit balayage simulé (un fichier de photons avec marqueurs de ligne et d’image), le sélectionne et calcule ses cartes. La moitié gauche de l’image décroît avec 1,5 ns, la droite avec 3,5 ns.</translation>
+        </message>
+        <message>
+            <source>Short mean times (dark) are fast decays, long ones slow decays. In the example the left half is at 3.0 ns and the right half at 4.5 ns: lifetime plus the 1.5 ns at which the pulse arrives, and a little less where the end of the decay is cut off.&lt;br/&gt;&lt;br/&gt;The intensity is equal in both halves. A dim pixel can have the same lifetime as a bright one.</source>
+            <translation>Les temps moyens courts (sombres) correspondent à des déclins rapides, les longs à des déclins lents. Dans l’exemple, la moitié gauche est à 3,0 ns et la droite à 4,5 ns : la durée de vie plus les 1,5 ns de l’arrivée de l’impulsion, et un peu moins là où la fin du déclin est coupée.&lt;br/&gt;&lt;br/&gt;L’intensité est égale dans les deux moitiés. Un pixel sombre peut avoir la même durée de vie qu’un pixel brillant.</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Load example&lt;/b&gt; writes a small simulated scan (a photon file with line and frame markers), selects it and computes its maps. The left half of the image decays with 1.5 ns, the right half with 3.5 ns. Its instrument response is set too.</source>
+            <translation>&lt;b&gt;Charger l’exemple&lt;/b&gt; écrit un petit balayage simulé (un fichier de photons avec marqueurs de ligne et d’image), le sélectionne et calcule ses cartes. La moitié gauche de l’image décroît avec 1,5 ns, la droite avec 3,5 ns. Sa réponse instrumentale est réglée aussi.</translation>
+        </message>
+        <message>
+            <source>Every pixel is a point; the colour says how many fall together. Decays with one lifetime lie on the semicircle. The example gives two spots on it: at g = 0.65, s = 0.48 (1.5 ns) and at g = 0.25, s = 0.43 (3.5 ns).&lt;br/&gt;&lt;br/&gt;Open &lt;b&gt;Analysis regions&lt;/b&gt; below the settings, add an ellipse or a polygon (a cursor) and drag its handles round one spot.</source>
+            <translation>Chaque pixel est un point ; la couleur dit combien se superposent. Les déclins à une seule durée de vie se trouvent sur le demi-cercle. L’exemple y donne deux taches : à g = 0,65, s = 0,48 (1,5 ns) et à g = 0,25, s = 0,43 (3,5 ns).&lt;br/&gt;&lt;br/&gt;Ouvrez &lt;b&gt;Régions d’analyse&lt;/b&gt; sous les réglages, ajoutez une ellipse ou un polygone (un curseur) et tirez ses poignées autour d’une tache.</translation>
+        </message>
+        <message>
+            <source>The &lt;b&gt;Selected&lt;/b&gt; tab shows the intensity of the pixels inside the cursors. With the cursor round one spot of the example, one half of the image stays. &lt;b&gt;Invert&lt;/b&gt; selects everything outside a cursor.</source>
+            <translation>L’onglet &lt;b&gt;Sélection&lt;/b&gt; montre l’intensité des pixels à l’intérieur des curseurs. Avec le curseur autour d’une tache de l’exemple, il reste une moitié de l’image. &lt;b&gt;Inverser&lt;/b&gt; sélectionne tout ce qui est hors d’un curseur.</translation>
+        </message>
+        <message>
+            <source>Each row opens one tool. Pick &lt;b&gt;Pair Selection&lt;/b&gt;: the right-hand area becomes that tool. &lt;b&gt;Step help&lt;/b&gt; and &lt;b&gt;Step guide&lt;/b&gt; beside its name explain it.</source>
+            <translation>Chaque ligne ouvre un outil. Choisissez &lt;b&gt;Sélection de paires&lt;/b&gt; : la zone de droite devient cet outil. &lt;b&gt;Aide de l’étape&lt;/b&gt; et &lt;b&gt;Visite de l’étape&lt;/b&gt;, à côté de son nom, l’expliquent.</translation>
+        </message>
+        <message>
+            <source>The example has filled this in. For your own molecule, drop the labelling and distance file (fps.json) on the ChiSurf window, then pick it under &lt;b&gt;Project or FPS plan&lt;/b&gt;. A saved docking project picked here loads the structures, the plan and the parameters. Build a plan in ChiMOL's labelling editor (&lt;b&gt;Tools › Labelling&lt;/b&gt;).</source>
+            <translation>L’exemple a rempli ce champ. Pour votre propre molécule, déposez le fichier des marquages et des distances (fps.json) sur la fenêtre de ChiSurf, puis choisissez-le sous &lt;b&gt;Projet ou plan FPS&lt;/b&gt;. Un projet d’amarrage enregistré, choisi ici, charge les structures, le plan et les paramètres. Un plan se construit dans l’éditeur de marquage de ChiMOL (&lt;b&gt;Outils › Marquage&lt;/b&gt;).</translation>
+        </message>
+        <message>
+            <source>Load the example, or a trajectory</source>
+            <translation>Charger l’exemple ou une trajectoire</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Load example&lt;/b&gt; brings a simulated motion of T4 lysozyme and nine residues as candidate sites: 36 possible pairs.&lt;br/&gt;&lt;br/&gt;For your own molecule, drop a trajectory (DCD, XTC or similar) on the ChiSurf window and pick it under &lt;b&gt;Input&lt;/b&gt;. A DCD also needs the PDB that names its atoms (the topology).</source>
+            <translation>&lt;b&gt;Charger l’exemple&lt;/b&gt; apporte un mouvement simulé du lysozyme T4 et neuf résidus comme positions possibles : 36 paires possibles.&lt;br/&gt;&lt;br/&gt;Pour votre propre molécule, déposez une trajectoire (DCD, XTC ou similaire) sur la fenêtre de ChiSurf et choisissez-la sous &lt;b&gt;Entrée&lt;/b&gt;. Une DCD demande aussi le PDB qui nomme ses atomes (la topologie).</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Max pairs&lt;/b&gt; says how many pairs to choose and &lt;b&gt;Expected E error&lt;/b&gt; how precisely you can measure an efficiency. Press &lt;b&gt;Run selection&lt;/b&gt;. The example takes a few seconds.</source>
+            <translation>&lt;b&gt;Paires max.&lt;/b&gt; dit combien de paires choisir et &lt;b&gt;Erreur attendue sur E&lt;/b&gt; avec quelle précision vous pouvez mesurer une efficacité. Appuyez sur &lt;b&gt;Lancer la sélection&lt;/b&gt;. L’exemple prend quelques secondes.</translation>
+        </message>
+        <message>
+            <source>How many pairs are enough</source>
+            <translation>Combien de paires suffisent</translation>
+        </message>
+        <message>
+            <source>The table lists the pairs in the order they were added. The plot shows the mean RMSD between conformations that these pairs cannot tell apart.&lt;br/&gt;&lt;br/&gt;In the example it falls from 4.3 Å with one pair to 3.7 Å with three, and then stays: more than three pairs add nothing. &lt;b&gt;Export&lt;/b&gt; writes the table to a text file.</source>
+            <translation>Le tableau liste les paires dans l’ordre où elles ont été ajoutées. Le graphique montre le RMSD moyen entre les conformations que ces paires ne distinguent pas.&lt;br/&gt;&lt;br/&gt;Dans l’exemple il passe de 4,3 Å avec une paire à 3,7 Å avec trois, puis ne change plus : plus de trois paires n’apportent rien. &lt;b&gt;Exporter&lt;/b&gt; écrit le tableau dans un fichier texte.</translation>
+        </message>
+        <message>
+            <source>Gates are listed under &lt;b&gt;Selection&lt;/b&gt;. &lt;b&gt;Save…&lt;/b&gt; and &lt;b&gt;Load…&lt;/b&gt; keep them in a file; &lt;b&gt;Burst IDs…&lt;/b&gt; writes the numbers of the selected bursts, so another analysis can use exactly these bursts.</source>
+            <translation>Les sélections sont listées sous &lt;b&gt;Sélection&lt;/b&gt;. &lt;b&gt;Enregistrer…&lt;/b&gt; et &lt;b&gt;Charger…&lt;/b&gt; les conservent dans un fichier ; &lt;b&gt;ID des bursts…&lt;/b&gt; écrit les numéros des bursts sélectionnés, pour qu’une autre analyse utilise exactement ces bursts.</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Bin window (ms)&lt;/b&gt; is the width of a time bin; changing it loads the trace of the selected file again. &lt;b&gt;Y min&lt;/b&gt; and &lt;b&gt;Y max&lt;/b&gt; set the y axis of the trace plot; equal values fit the data.</source>
+            <translation>&lt;b&gt;Fenêtre de case (ms)&lt;/b&gt; est la largeur d’une case de temps ; la changer recharge la trace du fichier sélectionné. &lt;b&gt;Y min&lt;/b&gt; et &lt;b&gt;Y max&lt;/b&gt; règlent l’axe y du graphique ; des valeurs égales l’adaptent aux données.</translation>
+        </message>
+        <message>
+            <source>Pack an example</source>
+            <translation>Empaqueter un exemple</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Load example&lt;/b&gt; adds a small simulated recording and packs it into a .pto beside it.</source>
+            <translation>&lt;b&gt;Charger l’exemple&lt;/b&gt; ajoute un petit enregistrement simulé et l’empaquette dans un .pto placé à côté.</translation>
+        </message>
+        <message>
+            <source>Your own recording</source>
+            <translation>Votre propre enregistrement</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Input&lt;/b&gt; lists the photon data of the workspace. Select a recording and press &lt;b&gt;Use selected&lt;/b&gt;. An instrument file is packed; a stream from a .pto is unpacked.</source>
+            <translation>&lt;b&gt;Entrée&lt;/b&gt; liste les données de photons de l’espace de travail. Sélectionnez un enregistrement et appuyez sur &lt;b&gt;Utiliser la sélection&lt;/b&gt;. Un fichier d’instrument est empaqueté ; un flux d’un .pto est extrait.</translation>
+        </message>
+        <message>
+            <source>An example with a known answer</source>
+            <translation>Un exemple dont la réponse est connue</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Load example&lt;/b&gt; writes a simulated recording with 3000 VV and 1500 VH photons, 32 ps per channel and a peak 0.128 ns wide. It takes the place of the streams in the list and brings its detector setup. Nothing is computed yet, and saved setups stay as they are.</source>
+            <translation>&lt;b&gt;Charger l’exemple&lt;/b&gt; écrit un enregistrement simulé de 3000 photons VV et 1500 photons VH, avec 32 ps par canal et un pic large de 0,128 ns. Il remplace les flux de la liste et apporte sa configuration des détecteurs. Rien n’est encore calculé, et les configurations enregistrées restent inchangées.</translation>
+        </message>
+        <message>
+            <source>Theory, guide and manual pages about {name}.</source>
+            <translation>Pages sur {name} : théorie, guide et manuel.</translation>
+        </message>
+        <message>
+            <source>What this message means and what to do about it.</source>
+            <translation>Ce que ce message signifie et ce qu’il faut faire.</translation>
+        </message>
+        <message>
+            <source>What this panel is for and how to use it.</source>
+            <translation>À quoi sert ce panneau et comment l’utiliser.</translation>
+        </message>
+        <message>
+            <source>What this plot shows, and the theory of the model.</source>
+            <translation>Ce que montre ce graphique, et la théorie du modèle.</translation>
+        </message>
+        <message>
+            <source>Open this page of the documentation.</source>
+            <translation>Ouvrir cette page de la documentation.</translation>
+        </message>
+        <message>
+            <source>This control appears once the tool has data: load the example first.</source>
+            <translation>Cet élément apparaît dès que l’outil a des données : chargez d’abord l’exemple.</translation>
+        </message>
+        <message>
+            <source>⏳ Still calculating: the result appears here when it is ready.</source>
+            <translation>⏳ Calcul en cours : le résultat apparaît ici dès qu’il est prêt.</translation>
+        </message>
+        <message>
+            <source>{kind}: {title}</source>
+            <translation>{kind} : {title}</translation>
+        </message>
+        <message>
+            <source>Steps and pages of other tools</source>
+            <translation>Étapes et pages d’autres outils</translation>
+        </message>
+        <message>
+            <source>Add {experiment} data first, then choose the model {model}.</source>
+            <translation>Ajoutez d’abord des données {experiment}, puis choisissez le modèle {model}.</translation>
+        </message>
+        <message>
+            <source>ChiSurf is still starting; try the link again in a moment.</source>
+            <translation>ChiSurf est en cours de démarrage ; réessayez le lien dans un instant.</translation>
+        </message>
+        <message>
+            <source>The control this link points at is not shown here.</source>
+            <translation>L’élément visé par ce lien n’est pas affiché ici.</translation>
+        </message>
+        <message>
+            <source>This link leads nowhere in this version of ChiSurf.</source>
+            <translation>Ce lien ne mène nulle part dans cette version de ChiSurf.</translation>
+        </message>
+        <message>
+            <source>This link works in the main window of ChiSurf: Help, Documentation.</source>
+            <translation>Ce lien fonctionne dans la fenêtre principale de ChiSurf : Aide, Documentation.</translation>
+        </message>
+        <message>
+            <source>This tool has no example.</source>
+            <translation>Cet outil n’a pas d’exemple.</translation>
+        </message>
+        <message>
+            <source>This tool is not part of this window.</source>
+            <translation>Cet outil ne fait pas partie de cette fenêtre.</translation>
+        </message>
+        <message>
+            <source>In ChiSurf:</source>
+            <translation>Dans ChiSurf :</translation>
+        </message>
+        <message>
+            <source>More places in ChiSurf this page is about.</source>
+            <translation>Autres endroits de ChiSurf dont traite cette page.</translation>
+        </message>
+        <message>
+            <source>Could not write the example</source>
+            <translation>Impossible d’écrire l’exemple</translation>
+        </message>
+        <message>
+            <source>Open a small table of made-up bursts, to try the viewer on.</source>
+            <translation>Ouvrir un petit tableau de bursts fictifs pour essayer l’afficheur.</translation>
+        </message>
+        <message>
+            <source>Build command</source>
+            <translation>Commande de création</translation>
+        </message>
+        <message>
+            <source>Check command</source>
+            <translation>Commande de vérification</translation>
+        </message>
+        <message>
+            <source>My records</source>
+            <translation>Mes enregistrements</translation>
+        </message>
+        <message>
+            <source>Records folder</source>
+            <translation>Dossier des enregistrements</translation>
+        </message>
+        <message>
+            <source>Open a small record of made-up files, to try the review without data of your own.</source>
+            <translation>Ouvrir un petit enregistrement de fichiers fictifs, pour essayer la vérification sans données personnelles.</translation>
+        </message>
+        <message>
+            <source>Runs after the build, on the finished record, e.g. {python} review_record.py {record}. May stay empty.</source>
+            <translation>S’exécute après la création, sur l’enregistrement terminé, p. ex. {python} review_record.py {record}. Peut rester vide.</translation>
+        </message>
+        <message>
+            <source>Show your own records folder again. Active while the example is shown.</source>
+            <translation>Afficher de nouveau votre dossier d’enregistrements. Actif tant que l’exemple est affiché.</translation>
+        </message>
+        <message>
+            <source>The folder that holds your records, one subfolder for each. Type another one and press Enter.</source>
+            <translation>Le dossier qui contient vos enregistrements, un sous-dossier pour chacun. Saisissez-en un autre et appuyez sur Entrée.</translation>
+        </message>
+        <message>
+            <source>The program of your project that makes a record from a config. {python}, {config} and {record} are filled in, e.g. {python} build_record.py {config}. Without it, Build record stays grey.</source>
+            <translation>Le programme de votre projet qui crée un enregistrement à partir d’une configuration. {python}, {config} et {record} sont remplacés, p. ex. {python} build_record.py {config}. Sans lui, « Créer l’enregistrement » reste grisé.</translation>
+        </message>
+        <message>
+            <source>Export per-burst CSV</source>
+            <translation>Exporter le CSV par burst</translation>
+        </message>
+        <message>
+            <source>IRF files</source>
+            <translation>Fichiers FRI</translation>
+        </message>
+        <message>
+            <source>Open source photon data</source>
+            <translation>Ouvrir les données de photons source</translation>
+        </message>
+        <message>
+            <source>Example: one file with two decays (VV, then VH) of a simulated dye.</source>
+            <translation>Exemple : un fichier avec deux déclins (VV, puis VH) d’un fluorophore simulé.</translation>
+        </message>
+        <message>
+            <source>One table. Right-click closes the tabs beside it.</source>
+            <translation>Un tableau. Un clic droit ferme les onglets voisins.</translation>
+        </message>
+        <message>
+            <source>A simulated motion of T4 lysozyme and nine sites to choose from.</source>
+            <translation>Un mouvement simulé du lysozyme T4 et neuf positions au choix.</translation>
+        </message>
+        <message>
+            <source>Example loaded: T4 lysozyme, 9 candidate sites. Press Run selection.</source>
+            <translation>Exemple chargé : lysozyme T4, 9 positions possibles. Appuyez sur Lancer la sélection.</translation>
+        </message>
+        <message>
+            <source>What the deposit is; Zenodo lists and cites it as such.</source>
+            <translation>La nature du dépôt ; Zenodo le classe et le cite ainsi.</translation>
+        </message>
+        <message>
+            <source>Who can download the files: everyone, everyone after the embargo date, people you admit, or nobody. The metadata are always public.</source>
+            <translation>Qui peut télécharger les fichiers : tout le monde, tout le monde après la date d’embargo, les personnes que vous admettez, ou personne. Les métadonnées sont toujours publiques.</translation>
+        </message>
+        <message>
+            <source>Step help</source>
+            <translation>Aide de l’étape</translation>
+        </message>
+        <message>
+            <source>Step guide</source>
+            <translation>Visite de l’étape</translation>
+        </message>
+        <message>
+            <source>Run selection</source>
+            <translation>Lancer la sélection</translation>
+        </message>
+        <message>
+            <source>Analysis regions</source>
+            <translation>Régions d’analyse</translation>
+        </message>
+        <message>
+            <source>Save…</source>
+            <translation>Enregistrer…</translation>
+        </message>
+        <message>
+            <source>Burst IDs…</source>
+            <translation>ID des bursts…</translation>
+        </message>
+        <message>
+            <source>Project or FPS plan</source>
+            <translation>Projet ou plan FPS</translation>
+        </message>
+        <message>
+            <source>Data Selection</source>
+            <translation>Sélection des données</translation>
+        </message>
+        <message>
+            <source>A real measurement takes minutes; the window stays usable and &lt;b&gt;Stop&lt;/b&gt; ends the calculation.&lt;br/&gt;&lt;br/&gt;The result is a column beside the burst table, one value per burst. The Burst Browser and ndX can select bursts by it.</source>
+            <translation>Une vraie mesure prend quelques minutes ; la fenêtre reste utilisable et &lt;b&gt;Arrêter&lt;/b&gt; met fin au calcul.&lt;br/&gt;&lt;br/&gt;Le résultat est une colonne à côté de la table des bursts, une valeur par burst. Le navigateur de bursts et ndX peuvent sélectionner des bursts d’après elle.</translation>
+        </message>
+        <message>
+            <source>Press one of the &lt;b&gt;Draggable Region Presets&lt;/b&gt;.</source>
+            <translation>Appuyez sur l’un des boutons sous &lt;b&gt;Préréglages de région à glisser&lt;/b&gt;.</translation>
+        </message>
+        <message>
+            <source>Every burst is read, sliced and scored off the GUI thread; &lt;b&gt;Stop&lt;/b&gt; ends it. The result is written as a &lt;code&gt;bv4/&lt;/code&gt; companion beside the burst tables, one row per burst, so the browser and ndX can gate on it.&lt;br/&gt;&lt;br/&gt;&lt;i&gt;Auto update&lt;/i&gt; re-runs whenever a setting changes. On a large folder, turn it off while you set things up.</source>
+            <translation>Chaque burst est lu, découpé et noté hors du thread de l’interface ; &lt;b&gt;Arrêter&lt;/b&gt; y met fin. Le résultat est écrit dans un dossier &lt;code&gt;bv4/&lt;/code&gt; à côté des tables de bursts, une ligne par burst, pour que le navigateur et ndX puissent filtrer dessus.&lt;br/&gt;&lt;br/&gt;&lt;i&gt;Mise à jour automatique&lt;/i&gt; relance le calcul à chaque changement de réglage. Sur un gros dossier, désactivez-la pendant la mise au point.</translation>
+        </message>
+        <message>
+            <source>Tick &lt;b&gt;Use Simulation Mode&lt;/b&gt;.</source>
+            <translation>Cochez &lt;b&gt;Utiliser le mode simulation&lt;/b&gt;.</translation>
+        </message>
+        <message>
+            <source>Press &lt;b&gt;Fit Kinetics&lt;/b&gt;.</source>
+            <translation>Appuyez sur &lt;b&gt;Ajuster la cinétique&lt;/b&gt;.</translation>
+        </message>
+        <message>
+            <source>Press &lt;b&gt;Compute&lt;/b&gt;.</source>
+            <translation>Appuyez sur &lt;b&gt;Calculer&lt;/b&gt;.</translation>
+        </message>
+        <message>
+            <source>Fits every burst of every file and detector in worker processes. The table &lt;b&gt;Lifetime table&lt;/b&gt; then lists the number of bursts and their median and mean lifetime.</source>
+            <translation>Ajuste chaque burst de chaque fichier et de chaque détecteur dans des processus de travail. Le tableau &lt;b&gt;Tableau des durées de vie&lt;/b&gt; donne ensuite le nombre de bursts, la médiane et la moyenne de leur durée de vie.</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Min photons per burst&lt;/b&gt; drops short bursts after the search, whatever the search is. A size cut applied inside the search interacts with the threshold and removes dim molecules preferentially.</source>
+            <translation>&lt;b&gt;Photons min. par burst&lt;/b&gt; écarte les bursts courts après la recherche, quelle qu’elle soit. Une coupure de taille appliquée dans la recherche interagit avec le seuil et élimine de préférence les molécules peu brillantes.</translation>
+        </message>
+        <message>
+            <source>The list in the bar on top chooses a single-molecule measurement at one spot (Point: bursts, E–S, the running trace) or a scan (Image: the image builds up line by line, molecules are picked on it and measured one by one). Keep &lt;b&gt;smFRET (point)&lt;/b&gt; for now; the tour comes back to Image at the end.</source>
+            <translation>La liste dans la barre du haut choisit une mesure de molécules uniques en un endroit (Point : bursts, E–S, la trace en cours) ou un balayage (Image : l’image se construit ligne par ligne, on y choisit des molécules, mesurées une à une). Gardez &lt;b&gt;smFRET (point)&lt;/b&gt; pour l’instant ; la visite revient à Image à la fin.</translation>
+        </message>
+        <message>
+            <source>Switch the list in the bar on top to &lt;b&gt;Image (scan)&lt;/b&gt;. With a TCSPC device and the scanner of the settings file (the MT200's PI E-725) the device records the scanner's line markers while it rasters; without hardware the simulator scans a sample.</source>
+            <translation>Passez la liste dans la barre du haut à &lt;b&gt;Image (balayage)&lt;/b&gt;. Avec un appareil TCSPC et le scanner du fichier de réglages (le PI E-725 du MT200), l’appareil enregistre les marques de ligne du scanner pendant le balayage ; sans matériel, le simulateur balaie un échantillon.</translation>
+        </message>
+        <message>
+            <source>Change &lt;b&gt;smFRET (point)&lt;/b&gt; to &lt;b&gt;Image (scan)&lt;/b&gt;.</source>
+            <translation>Remplacez &lt;b&gt;smFRET (point)&lt;/b&gt; par &lt;b&gt;Image (balayage)&lt;/b&gt;.</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Covariance&lt;/b&gt;: one noise width for all states, or one for each. Take one for all unless the detector gives a reason for more.&lt;br/&gt;&lt;b&gt;Decode&lt;/b&gt;: how each bin is given a state. The most likely path suits one trace; for the share of time in a state use the probabilities.&lt;br/&gt;&lt;b&gt;Seed&lt;/b&gt;: fit again with another value. Only a result that stays the same is reliable.</source>
+            <translation>&lt;b&gt;Covariance&lt;/b&gt; : une largeur de bruit pour tous les états ou une pour chacun. Prenez-en une pour tous, sauf si le détecteur justifie davantage.&lt;br/&gt;&lt;b&gt;Décoder&lt;/b&gt; : comment un état est attribué à chaque intervalle. Le chemin le plus probable convient à une trace ; pour la part de temps d’un état, prenez les probabilités.&lt;br/&gt;&lt;b&gt;Graine&lt;/b&gt; : ajustez de nouveau avec une autre valeur. Seul un résultat inchangé est fiable.</translation>
+        </message>
+        <message>
+            <source>Press &lt;b&gt;Save&lt;/b&gt; to write the merged curve.</source>
+            <translation>Appuyez sur &lt;b&gt;Enregistrer&lt;/b&gt; pour écrire la courbe fusionnée.</translation>
+        </message>
+        <message>
+            <source>Press &lt;b&gt;Load example&lt;/b&gt; to generate the demo stream.</source>
+            <translation>Appuyez sur &lt;b&gt;Charger l’exemple&lt;/b&gt; pour générer le flux de démonstration.</translation>
+        </message>
+        <message>
+            <source>Start with a fixed number. &lt;b&gt;Find Optimal&lt;/b&gt; fits one component, then two, up to &lt;b&gt;Max Lifetimes to Try&lt;/b&gt;, and keeps a further one while an F test of the χ² drop (extra-sum-of-squares, nested pair) passes the threshold. A component on a parameter boundary makes that probability approximate, and a tiny extra component can pass it.&lt;br/&gt;&lt;br/&gt;Use it to &lt;i&gt;see&lt;/i&gt; the sequence of χ², not to decide.</source>
+            <translation>Commencez par un nombre fixe. &lt;b&gt;Trouver l'optimum&lt;/b&gt; ajuste une composante, puis deux, jusqu’à &lt;b&gt;Nombre maximal de durées de vie à essayer&lt;/b&gt;, et en garde une de plus tant qu’un test F de la baisse du χ² (extra sum of squares, modèles emboîtés) dépasse le seuil. Si une composante est au bord de son domaine, cette probabilité n’est qu’approchée et une composante minuscule peut passer le test.&lt;br/&gt;&lt;br/&gt;Servez-vous-en pour &lt;i&gt;voir&lt;/i&gt; la suite des χ², pas pour décider.</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;L-curve&lt;/b&gt; repeats the computation for a series of ν and plots how much structure each result has (Solution norm) against how well it fits (Chi-square). The corner of the curve is the usual choice: a good fit with little structure.</source>
+            <translation>&lt;b&gt;Courbe en L&lt;/b&gt; répète le calcul pour une série de ν et trace la quantité de structure de chaque résultat (norme de la solution) selon la qualité de l’ajustement (chi carré). On prend d’ordinaire le coin de la courbe : un bon ajustement avec peu de structure.</translation>
+        </message>
+        <message>
+            <source>Set ν to half and to twice the value of the corner and run again. A peak that stays is supported by the data. A peak that moves, splits or vanishes is not, however good chi-square is. A peak at an end of the lifetime grid means that the grid is too narrow or that scattered light is present.</source>
+            <translation>Mettez ν à la moitié puis au double de la valeur du coin et recalculez. Un pic qui reste est soutenu par les données. Un pic qui bouge, se divise ou disparaît ne l’est pas, même si le chi carré est bon. Un pic au bord de la grille des durées signifie que la grille est trop étroite ou qu’il y a de la lumière diffusée.</translation>
+        </message>
+        <message>
+            <source>The numbers and their errors</source>
+            <translation>Les valeurs et leurs erreurs</translation>
+        </message>
+        <message>
+            <source>The table &lt;b&gt;Result&lt;/b&gt; lists mean, width and peaks of the distribution. The ± is one standard deviation from the photon noise; another ν shifts the values too. Report these numbers, not single points of the curve.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Save&lt;/b&gt; writes the distribution, the fit and the residuals to a folder.</source>
+            <translation>Le tableau &lt;b&gt;Résultat&lt;/b&gt; donne la moyenne, la largeur et les pics de la distribution. Le ± est un écart-type dû au bruit de photons ; un autre ν déplace aussi les valeurs. Citez ces valeurs, pas des points isolés de la courbe.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Enregistrer&lt;/b&gt; écrit la distribution, l’ajustement et les résidus dans un dossier.</translation>
+        </message>
+        <message>
+            <source>A velocity is a distance over a time. The pixel size gives the distance: enter it. The &lt;b&gt;frame time&lt;/b&gt; is the clock. A photon file fills in the times of its scan, measured from the scanner's markers; an image file has none, so enter them. An error scales every arrow by the same factor with nothing looking wrong.</source>
+            <translation>Une vitesse est une distance divisée par un temps. La taille de pixel donne la distance : saisissez-la. Le &lt;b&gt;temps d’image&lt;/b&gt; est l’horloge. Un fichier de photons fournit les temps de son balayage, mesurés d’après les marques du scanner ; un fichier d’image n’en contient pas, saisissez-les alors. Une erreur change toutes les flèches du même facteur sans que rien paraisse faux.</translation>
+        </message>
+        <message>
+            <source>Load a 3-D TIFF of beads, or press &lt;b&gt;Load example&lt;/b&gt; for a generated stack whose answer is known (five beads, true FWHM 424 nm laterally and 2120 nm axially).</source>
+            <translation>Chargez un TIFF 3D de billes, ou appuyez sur &lt;b&gt;Charger l’exemple&lt;/b&gt; pour une pile générée dont la réponse est connue (cinq billes, largeur à mi-hauteur vraie de 424 nm latéralement et 2120 nm axialement).</translation>
+        </message>
+        <message>
+            <source>Press &lt;b&gt;Preview&lt;/b&gt;.</source>
+            <translation>Appuyez sur &lt;b&gt;Aperçu&lt;/b&gt;.</translation>
+        </message>
+        <message>
+            <source>Fit the regions</source>
+            <translation>Ajuster les régions</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Run&lt;/b&gt; fits the photons of each region with one lifetime. The window stays usable; the &lt;b&gt;Regions&lt;/b&gt; tab shows the lifetimes when the fit has ended.</source>
+            <translation>&lt;b&gt;Exécuter&lt;/b&gt; ajuste les photons de chaque région avec une seule durée de vie. La fenêtre reste utilisable ; l’onglet &lt;b&gt;Régions&lt;/b&gt; affiche les durées de vie à la fin de l’ajustement.</translation>
+        </message>
+        <message>
+            <source>Choose a region in the &lt;b&gt;Regions&lt;/b&gt; tab, then open &lt;b&gt;Decay&lt;/b&gt;: data and model, with the residuals above. In a good fit the residuals look like noise.&lt;br/&gt;&lt;br/&gt;The fit finds the lifetimes of the example, 1.0, 3.6, 2.2 and 0.6 ns, within 3 %. Its residuals are large nevertheless: the simulated molecules do not rotate, so the light of a region is shared unevenly between the two detectors.</source>
+            <translation>Choisissez une région dans l’onglet &lt;b&gt;Régions&lt;/b&gt;, puis ouvrez &lt;b&gt;Déclin&lt;/b&gt; : données et modèle, avec les résidus au-dessus. Pour un bon ajustement, les résidus ressemblent à du bruit.&lt;br/&gt;&lt;br/&gt;L’ajustement retrouve les durées de vie de l’exemple, 1,0, 3,6, 2,2 et 0,6 ns, à 3 % près. Ses résidus sont pourtant grands : les molécules simulées ne tournent pas, la lumière d’une région se partage donc inégalement entre les deux détecteurs.</translation>
+        </message>
+        <message>
+            <source>The acquisition to map: a TIFF stack, or a photon stream (PTU/HT3/…) reconstructed into a confocal scan. It needs at least three frames — a flow map measures what moved *between* frames, so a single image carries no velocity at all. If you have never run one, press Load example: it simulates a scan whose flow profile is known, so the arrows can be checked against a number.</source>
+            <translation>L’acquisition à cartographier : une pile TIFF, ou un flux de photons (PTU/HT3/…) reconstruit en balayage confocal. Il faut au moins trois images — une carte d’écoulement mesure ce qui a bougé *entre* les images, si bien qu’une image unique ne porte aucune vitesse. Si vous n’en avez jamais calculé, appuyez sur Charger l’exemple : il simule un balayage dont le profil d’écoulement est connu, afin que les flèches puissent être vérifiées par rapport à un nombre.</translation>
+        </message>
+        <message>
+            <source>Time the beam spends on each pixel. A photon file fills it in from the scanner's markers; an image file has none, so enter it. Line and frame times left at zero are derived from it, without the way back of the beam.</source>
+            <translation>Temps que le faisceau passe sur chaque pixel. Un fichier de photons le fournit d’après les marques du scanner ; un fichier d’image n’en contient pas, saisissez-le alors. Les temps de ligne et d’image laissés à zéro en sont déduits, sans le retour du faisceau.</translation>
+        </message>
+        <message>
+            <source>Time from the start of one line to the start of the next, the way back included; the clock the pair-correlation lags are measured against. A photon file fills it in from the scanner's markers. Zero derives it from the dwell, without the way back.</source>
+            <translation>Temps du début d’une ligne au début de la suivante, retour compris ; l’horloge à laquelle les retards de la corrélation de paires sont mesurés. Un fichier de photons le fournit d’après les marques du scanner. Zéro le déduit du temps de séjour, sans le retour.</translation>
+        </message>
+        <message>
+            <source>Time from the start of one frame to the start of the next. This is the clock a STICS velocity is measured against: an error scales every arrow. A photon file fills it in from the scanner's markers. Zero derives it from the line time, without the way back of the beam.</source>
+            <translation>Temps du début d’une image au début de la suivante. C’est l’horloge à laquelle une vitesse STICS est mesurée : une erreur met à l’échelle chaque flèche. Un fichier de photons le fournit d’après les marques du scanner. Zéro le déduit du temps de ligne, sans le retour du faisceau.</translation>
+        </message>
+        <message>
+            <source>Pick a burst run in the Input section, or tick Use Simulation Mode.</source>
+            <translation>Choisissez une série de bursts dans la section Entrée, ou cochez Utiliser le mode simulation.</translation>
+        </message>
+        <message>
+            <source>In ChiSurf: opens {where}.</source>
+            <translation>Dans ChiSurf : ouvre {where}.</translation>
+        </message>
+        <message>
+            <source>In ChiSurf: opens {where} and loads its example.</source>
+            <translation>Dans ChiSurf : ouvre {where} et charge son exemple.</translation>
+        </message>
+        <message>
+            <source>In ChiSurf: opens {where} and starts its guided tour.</source>
+            <translation>Dans ChiSurf : ouvre {where} et lance sa visite guidée.</translation>
+        </message>
+        <message>
+            <source>In ChiSurf: opens the page {where} of the settings.</source>
+            <translation>Dans ChiSurf : ouvre la page {where} des réglages.</translation>
+        </message>
+        <message>
+            <source>In ChiSurf: shows the panel {where}.</source>
+            <translation>Dans ChiSurf : affiche le panneau {where}.</translation>
+        </message>
+        <message>
+            <source>In ChiSurf: chooses this model for {where} data.</source>
+            <translation>Dans ChiSurf : choisit ce modèle pour les données {where}.</translation>
+        </message>
+        <message>
+            <source>Choose this model</source>
+            <translation>Choisir ce modèle</translation>
+        </message>
+        <message>
+            <source>Add example data with a known answer to the workspace and use it here.</source>
+            <translation>Ajouter à l’espace de travail des données d’exemple dont la réponse est connue et les utiliser ici.</translation>
+        </message>
+        <message>
+            <source>▶ Fit Kinetics</source>
+            <translation>▶ Ajuster la cinétique</translation>
+        </message>
+        <message>
+            <source>Draggable Region Presets</source>
+            <translation>Préréglages de région à glisser</translation>
+        </message>
+        <message>
+            <source>Lifetime table</source>
+            <translation>Tableau des durées de vie</translation>
+        </message>
+        <message>
+            <source>Decay and fit</source>
+            <translation>Déclin et ajustement</translation>
+        </message>
+        <message>
+            <source>Inspected burst</source>
+            <translation>Burst examiné</translation>
+        </message>
+        <message>
+            <source>The title of the folded section the control lies in. It is opened when the step is shown.</source>
+            <translation>Titre de la section repliée où se trouve la commande. Elle est ouverte quand l’étape s’affiche.</translation>
+        </message>
+        <message>
+            <source>Wait for the user to use the highlighted control. true auto-detects the signal; an object names it, the hint and the value to enter.</source>
+            <translation>Attendre que la commande mise en évidence soit utilisée. true reconnaît le signal de lui-même ; un objet le nomme, ainsi que l’indication et la valeur à saisir.</translation>
+        </message>
+        <message>
+            <source>What the step asks the user to enter, as they would type it. The test that walks the tour types it.</source>
+            <translation>Ce que l’étape demande de saisir, tel qu’on le taperait. Le test qui parcourt la visite le saisit.</translation>
+        </message>
+        <message>
+            <source>Efficiencies</source>
+            <translation>Efficacités</translation>
+        </message>
+        <message>
+            <source>FRET efficiency of every state, comma separated (0.25, 0.75): where the fit starts, or the values it holds with Fix efficiencies. Empty: the start is taken from the bursts.</source>
+            <translation>Efficacité FRET de chaque état, séparées par des virgules (0.25, 0.75) : le point de départ de l’ajustement ou, avec « Fixer les efficacités », les valeurs conservées. Vide : le départ est tiré des bursts.</translation>
+        </message>
+        <message>
+            <source>Hold the efficiencies given above and fit only the rates. Worth doing when the efficiencies are known from a static measurement: rates and efficiencies are the most strongly correlated pair in this problem.</source>
+            <translation>Garder les efficacités indiquées ci-dessus et n’ajuster que les vitesses. Utile quand les efficacités sont connues par une mesure statique : vitesses et efficacités sont ici les grandeurs les plus corrélées.</translation>
+        </message>
+        <message>
+            <source>Inverse-Laplace solver: Tikhonov (closed-form, fastest), NNLS (strict non-negativity, default), or maximum-entropy (faithful, slower). The map is solved with maximum entropy or, for the two others, with Tikhonov cut at zero, on at most 32 trial lifetimes.</source>
+            <translation>Méthode de transformée de Laplace inverse : Tikhonov (solution explicite, la plus rapide), NNLS (strictement non négative, par défaut) ou entropie maximale (plus fidèle, plus lente). La carte est calculée par entropie maximale ou, pour les deux autres, par Tikhonov coupé à zéro, sur 32 durées de vie d’essai au plus.</translation>
+        </message>
+        <message>
+            <source>Space-separated routing channels, VV and VH in turn (0 1: VV on channel 0, VH on channel 1).</source>
+            <translation>Voies de routage séparées par des espaces, VV et VH en alternance (0 1 : VV sur la voie 0, VH sur la voie 1).</translation>
+        </message>
+        <message>
+            <source>The detector of the setup whose photons are fitted. Selecting one takes over its channels, fit window, corrections and IRF.</source>
+            <translation>Le détecteur de la configuration dont les photons sont ajustés. Le choisir reprend ses voies, sa fenêtre d’ajustement, ses corrections et sa FRI.</translation>
+        </message>
+        <message>
+            <source>The micro-time gate from {start} to {stop} ns is empty.</source>
+            <translation>La fenêtre de micro-temps de {start} à {stop} ns est vide.</translation>
+        </message>
+        <message>
+            <source>Photophysical bunching terms (triplet, blinking): amplitude and relaxation time (ms) each. N then counts the molecules that are not in the dark state; the total number is N / (1 - amplitude).</source>
+            <translation>Termes de regroupement photophysiques (triplet, scintillement) : amplitude et temps de relaxation (ms) pour chacun. N compte alors les molécules qui ne sont pas dans l'état sombre ; le nombre total est N / (1 - amplitude).</translation>
+        </message>
+        <message>
+            <source>Per-fluorophore quantities: each row is one quantity, the columns are fluorophore A and B. 'transfer' multiplies the FRET rate of the distances for A-&gt;B and B-&gt;A, 'alpha' is the share of a fluorophore in the detected emission.</source>
+            <translation>Grandeurs par fluorophore : chaque ligne est une grandeur, les colonnes sont les fluorophores A et B. 'transfer' multiplie le taux de FRET des distances pour A-&gt;B et B-&gt;A, 'alpha' est la part d'un fluorophore dans l'émission détectée.</translation>
+        </message>
+        <message>
+            <source>The error bars come from the scatter between {n} parts of the image series. Scans and sampling take the points as independent: their intervals are too narrow.</source>
+            <translation>Les barres d'erreur viennent de la dispersion entre {n} parties de la série d'images. Les balayages et l'échantillonnage supposent les points indépendants : leurs intervalles sont trop étroits.</translation>
+        </message>
+        <message>
+            <source>The error bars are too small: neighbouring points of an image correlation vary together. At least {n} frames per frame lag are needed to get them from the scatter.</source>
+            <translation>Les barres d'erreur sont trop petites : les points voisins d'une corrélation d'images varient ensemble. Il faut au moins {n} images par décalage d'images pour les tirer de la dispersion.</translation>
+        </message>
+        <message>
+            <source>First column</source>
+            <translation>Première colonne</translation>
+        </message>
+        <message>
+            <source>Last column</source>
+            <translation>Dernière colonne</translation>
+        </message>
+        <message>
+            <source>First row</source>
+            <translation>Première ligne</translation>
+        </message>
+        <message>
+            <source>Last row</source>
+            <translation>Dernière ligne</translation>
+        </message>
+        <message>
+            <source>End of the range: the index after the last data point the fit uses; the point at this index is not used.</source>
+            <translation>Fin de la plage : l'indice après le dernier point de données utilisé par l'ajustement ; le point à cet indice n'est pas utilisé.</translation>
+        </message>
+        <message>
+            <source>First column of the grid that the fit uses, counted from 0.</source>
+            <translation>Première colonne de la grille utilisée par l'ajustement, comptée à partir de 0.</translation>
+        </message>
+        <message>
+            <source>Last column of the grid that the fit uses; it is included.</source>
+            <translation>Dernière colonne de la grille utilisée par l'ajustement ; elle est incluse.</translation>
+        </message>
+        <message>
+            <source>First row of the grid that the fit uses, counted from 0.</source>
+            <translation>Première ligne de la grille utilisée par l'ajustement, comptée à partir de 0.</translation>
+        </message>
+        <message>
+            <source>Last row of the grid that the fit uses; it is included.</source>
+            <translation>Dernière ligne de la grille utilisée par l'ajustement ; elle est incluse.</translation>
+        </message>
+        <message>
+            <source>The correlation of a single image has no errors: every lag counts the same, and chi2r and the error bars have no meaning. Read at least {n} frames.</source>
+            <translation>La corrélation d'une seule image n'a pas d'erreurs : chaque décalage compte autant, et chi2r et les barres d'erreur n'ont pas de sens. Lisez au moins {n} images.</translation>
+        </message>
+        <message>
+            <source>No response is loaded: a pulse in the first channel is assumed. Pick the measured response together with the decay.</source>
+            <translation>Aucune réponse instrumentale n'est chargée : une impulsion dans le premier canal est supposée. Choisissez la réponse mesurée avec le déclin.</translation>
+        </message>
+        <message>
+            <source>Choose a region in the &lt;b&gt;Regions&lt;/b&gt; tab, then open &lt;b&gt;Decay&lt;/b&gt;: data and model, with the residuals above. In a good fit the residuals look like noise.&lt;br/&gt;&lt;br/&gt;The fit finds the lifetimes of the example, 1.0, 3.6, 2.2 and 0.6 ns, within 3 %, and &lt;b&gt;2I*&lt;/b&gt; of each region is near 1.</source>
+            <translation>Choisissez une région dans l'onglet &lt;b&gt;Régions&lt;/b&gt;, puis ouvrez &lt;b&gt;Déclin&lt;/b&gt; : les données et le modèle, avec les résidus au-dessus. Pour un bon ajustement, les résidus ressemblent à du bruit.&lt;br/&gt;&lt;br/&gt;L'ajustement retrouve les durées de vie de l'exemple, 1.0, 3.6, 2.2 et 0.6 ns, à 3 % près, et &lt;b&gt;2I*&lt;/b&gt; de chaque région est proche de 1.</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Source&lt;/b&gt; has four choices:&lt;br/&gt;• &lt;b&gt;Blind&lt;/b&gt;: from the decay of the sample itself (this tour),&lt;br/&gt;• &lt;b&gt;Reference dye&lt;/b&gt;: from a dye with one known lifetime,&lt;br/&gt;• &lt;b&gt;Scattered light&lt;/b&gt;: from water or Ludox, which is the IRF directly,&lt;br/&gt;• &lt;b&gt;Non-burst&lt;/b&gt;: scattered light between the molecules of a single-molecule measurement.&lt;br/&gt;&lt;br/&gt;Any of the last three is better than &lt;b&gt;Blind&lt;/b&gt;.</source>
+            <translation>&lt;b&gt;Source&lt;/b&gt; offre quatre choix :&lt;br/&gt;• &lt;b&gt;Aveugle&lt;/b&gt; : à partir du déclin de l’échantillon lui-même (cette visite),&lt;br/&gt;• &lt;b&gt;Colorant de référence&lt;/b&gt; : à partir d’un fluorophore de durée de vie unique connue,&lt;br/&gt;• &lt;b&gt;Lumière diffusée&lt;/b&gt; : par de l’eau ou du Ludox, directement l’IRF,&lt;br/&gt;• &lt;b&gt;Hors bursts&lt;/b&gt; : lumière diffusée entre les molécules d’une mesure de molécules uniques.&lt;br/&gt;&lt;br/&gt;Chacun des trois derniers vaut mieux que &lt;b&gt;Aveugle&lt;/b&gt;.</translation>
+        </message>
+        <message>
+            <source>What the loaded decay is, and so how the IRF is taken from it. Blind: a fluorescence decay; one to three lifetimes are fitted to its tail and taken out of its prompt (Richardson-Lucy). Reference dye: a dye of one known lifetime (Rh110, Alexa647); its polarised exponential is deconvolved, the lifetime fitted to its tail, the rotation read from VV and VH. Scattered light: water or Ludox; the prompt is the IRF after the floor (and a buffer). Non-burst (the photons outside the bursts): a Gaussian fitted to the scatter prompt's rising edge, leaving the fluorescent tail behind. Burst MLE takes its IRF from the same extraction.</source>
+            <translation>Ce qu'est le déclin chargé, et donc comment l'IRF en est tirée. Aveugle : un déclin de fluorescence ; une à trois durées de vie sont ajustées à sa queue et retirées de son prompt (Richardson-Lucy). Colorant de référence : un colorant à une durée de vie connue (Rh110, Alexa647) ; son exponentielle polarisée est déconvoluée, la durée de vie ajustée sur sa queue, la rotation lue dans VV et VH. Lumière diffusée : eau ou Ludox ; le prompt au-dessus du fond (et d'un tampon) est l'IRF. Hors burst (les photons hors des bursts) : une gaussienne ajustée au front montant du prompt de diffusion laisse la queue de fluorescence de côté. Burst MLE prend son IRF de la même extraction.</translation>
+        </message>
+        <message>
+            <source>By hand: crop where a smoothed channel first falls below its threshold. Auto: detect the bleaching step in donor and acceptor.</source>
+            <translation>À la main : recadrer là où une voie lissée passe pour la première fois sous son seuil. Auto : détecter la marche de photoblanchiment dans le donneur et l'accepteur.</translation>
+        </message>
+        <message>
+            <source>By hand</source>
+            <translation>À la main</translation>
+        </message>
+        <message>
+            <source>▶ Start</source>
+            <translation>▶ Démarrer</translation>
+        </message>
+        <message>
+            <source>Pixel</source>
+            <translation>Pixel</translation>
+        </message>
+        <message>
+            <source>A velocity is a distance over a time. The pixel size gives the distance: enter it. The &lt;b&gt;frame time&lt;/b&gt; is the clock. A photon file fills in the times of its scan, measured from the scanner's markers; an image file has none, so enter them. The top of &lt;b&gt;Scanner&lt;/b&gt; says where each time comes from. An error scales every arrow by the same factor.</source>
+            <translation>Une vitesse est une distance divisée par un temps. La taille de pixel donne la distance : saisissez-la. Le &lt;b&gt;temps d’image&lt;/b&gt; est l’horloge. Un fichier de photons fournit les temps de son balayage, mesurés d’après les marques du scanner ; un fichier d’image n’en contient pas, saisissez-les alors. Le haut de &lt;b&gt;Scanner&lt;/b&gt; indique d’où vient chaque temps. Une erreur change toutes les flèches du même facteur.</translation>
+        </message>
+        <message>
+            <source>Decades above the current ν scanned by the L-curve.</source>
+            <translation>Décades au-dessus du ν courant balayées par la courbe en L.</translation>
+        </message>
+        <message>
+            <source>Decades below the current ν scanned by the L-curve.</source>
+            <translation>Décades en dessous du ν courant balayées par la courbe en L.</translation>
+        </message>
+        <message>
+            <source>Span of the 16-point regularization sweep around ν, in decades.</source>
+            <translation>Étendue du balayage de régularisation à 16 points autour de ν, en décades.</translation>
+        </message>
+        <message>
+            <source>Enter them: every velocity depends on the frame time.</source>
+            <translation>Saisissez-les : chaque vitesse dépend du temps d’image.</translation>
+        </message>
+        <message>
+            <source>Line time. From the start of a line to the start of the next, the way back included. Sets the lag time of a one-line shift along the slow scan axis. Leave at 0 to measure it from the scanner's markers in a photon file. An image file has none: enter it, else 3.33 ms is assumed.</source>
+            <translation>Temps de ligne. Du début d’une ligne au début de la suivante, retour compris. Définit le temps de retard d’un décalage d’une ligne le long de l’axe de balayage lent. Laisser à 0 pour le mesurer d’après les marques du scanner dans un fichier de photons. Un fichier d’image n’en contient pas : saisissez-le, sinon 3.33 ms sont supposées.</translation>
+        </message>
+        <message>
+            <source>Pixel dwell time. Sets the lag time of a one-pixel shift along the fast scan axis. Leave at 0 to measure it from the scanner's markers in a photon file. An image file has none: enter it, else 11.1 µs is assumed.</source>
+            <translation>Temps de séjour par pixel. Définit le temps de retard d’un décalage d’un pixel le long de l’axe de balayage rapide. Laisser à 0 pour le mesurer d’après les marques du scanner dans un fichier de photons. Un fichier d’image n’en contient pas : saisissez-le, sinon 11.1 µs sont supposées.</translation>
+        </message>
+        <message>
+            <source>No image loaded.</source>
+            <translation>Aucune image chargée.</translation>
+        </message>
+        <message>
+            <source>Predicted relative error on D against pixel dwell time, with your own setting marked. Both axes are logarithmic: a badly-matched dwell is wrong by orders of magnitude, and on a linear axis one such point flattens the whole usable range into a line. The curve rises at both ends: too fast and the molecule has not moved between pixels, too slow and it has already decorrelated. The slow end may flatten or fall again: the number of frames is fixed, so a slower scan is also a longer one. Read the minimum as an order of magnitude — the estimate is itself a Monte-Carlo quantity.</source>
+            <translation>Erreur relative prédite sur D en fonction du temps de séjour par pixel, avec votre propre réglage indiqué. Les deux axes sont logarithmiques : un temps de séjour mal adapté se trompe de plusieurs ordres de grandeur, et sur un axe linéaire un seul point de ce genre aplatit toute la plage utile en une ligne. La courbe remonte aux deux extrémités : trop rapide, la molécule n'a pas bougé entre les pixels ; trop lente, elle a déjà décorrélé. L’extrémité lente peut s’aplatir ou redescendre : le nombre d’images est fixe, un balayage plus lent dure donc aussi plus longtemps. Lisez le minimum comme un ordre de grandeur — l'estimation est elle-même une grandeur de Monte-Carlo.</translation>
+        </message>
+        <message>
+            <source>Predicted relative error on D against pixel dwell time (log axes), with your own setting marked. Both ends rise: too fast and the molecule has not moved between pixels, too slow and it has already decorrelated. The slow end may flatten or fall again: the number of frames is fixed, so a slower scan is also a longer one.</source>
+            <translation>Erreur relative prévue sur D en fonction du temps de séjour par pixel (axes logarithmiques), avec votre propre réglage marqué. Les deux extrémités remontent : trop rapide, la molécule n'a pas bougé entre les pixels ; trop lent, elle s'est déjà décorrélée. L’extrémité lente peut s’aplatir ou redescendre : le nombre d’images est fixe, un balayage plus lent dure donc aussi plus longtemps.</translation>
+        </message>
+        <message>
+            <source>The file has no scan times. Enter them: D and the flow depend on them.</source>
+            <translation>Le fichier ne contient pas de temps de balayage. Saisissez-les : D et le flux en dépendent.</translation>
+        </message>
+        <message>
+            <source>The file names a pixel size of {file} nm, {used} nm is set.</source>
+            <translation>Le fichier indique une taille de pixel de {file} nm, {used} nm est réglé.</translation>
+        </message>
+        <message>
+            <source>The pixel, line and frame time of the last file read, and where each comes from: entered below, measured from the scanner's markers, or assumed because the file has none. The diffusion coefficient and the velocities depend on them.</source>
+            <translation>Le temps de pixel, de ligne et d’image du dernier fichier lu, et l’origine de chacun : saisi ci-dessous, mesuré d’après les marques du scanner, ou supposé parce que le fichier n’en contient pas. Le coefficient de diffusion et les vitesses en dépendent.</translation>
+        </message>
+        <message>
+            <source>The scan times that a map uses and where each comes from: measured from the scanner's markers of a photon file, given by the detector setup, entered, or derived. A start value stands for a time that nobody has given yet.</source>
+            <translation>Les temps de balayage utilisés par une carte et l’origine de chacun : mesuré d’après les marques du scanner d’un fichier de photons, donné par la configuration des détecteurs, saisi ou dérivé. Une valeur de départ remplace un temps que personne n’a encore indiqué.</translation>
+        </message>
+        <message>
+            <source>assumed</source>
+            <translation>supposé</translation>
+        </message>
+        <message>
+            <source>derived from the line time</source>
+            <translation>dérivé du temps de ligne</translation>
+        </message>
+        <message>
+            <source>derived from the pixel dwell</source>
+            <translation>dérivé du temps de séjour par pixel</translation>
+        </message>
+        <message>
+            <source>entered</source>
+            <translation>saisi</translation>
+        </message>
+        <message>
+            <source>from the detector setup</source>
+            <translation>de la configuration des détecteurs</translation>
+        </message>
+        <message>
+            <source>measured in {file}</source>
+            <translation>mesuré dans {file}</translation>
+        </message>
+        <message>
+            <source>start value, not measured</source>
+            <translation>valeur de départ, non mesurée</translation>
+        </message>
+        <message>
+            <source>{file} holds no scan times.</source>
+            <translation>{file} ne contient pas de temps de balayage.</translation>
+        </message>
+        <message>
+            <source>{lines} × line time</source>
+            <translation>{lines} × temps de ligne</translation>
+        </message>
+        <message>
+            <source>{time} ms per frame ({source})</source>
+            <translation>{time} ms par image ({source})</translation>
+        </message>
+        <message>
+            <source>{time} ms per line ({source})</source>
+            <translation>{time} ms par ligne ({source})</translation>
+        </message>
+        <message>
+            <source>{time} µs per pixel ({source})</source>
+            <translation>{time} µs par pixel ({source})</translation>
+        </message>
+        <message>
+            <source>Acceptor fluorescence quantum yield. 1: the yield the light path was simulated with; another value takes its place.</source>
+            <translation>Rendement quantique de fluorescence de l'accepteur. 1 : le rendement avec lequel le trajet optique a été simulé ; une autre valeur le remplace.</translation>
+        </message>
+        <message>
+            <source>Donor fluorescence quantum yield, for the predicted gamma = (g_R·Phi_A)/(g_G·Phi_D). 1: the yield the light path was simulated with; another value takes its place.</source>
+            <translation>Rendement quantique de fluorescence du donneur, pour le gamma prédit = (g_R·Phi_A)/(g_G·Phi_D). 1 : le rendement avec lequel le trajet optique a été simulé ; une autre valeur le remplace.</translation>
+        </message>
+        <message>
+            <source>Intensity level; below 0 computes an Otsu level. For log/dog it is the smallest response of a spot, in image units: an image ten times brighter needs a threshold ten times higher. Below 0 is then 0.2 (log) or 0.5 (dog), for an image scaled to one.</source>
+            <translation>Seuil d'intensité ; au-dessous de 0, un seuil d'Otsu est calculé. Pour log/dog, c'est la plus petite réponse d'une tache, en unités de l'image : une image dix fois plus claire demande un seuil dix fois plus haut. Au-dessous de 0, il vaut alors 0.2 (log) ou 0.5 (dog), pour une image ramenée à un.</translation>
+        </message>
+        <message>
+            <source>The step has found the period, the time gates of the two lasers and which detector sees the donor. Data that were measured with PIE stay as they are.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Check the plot&lt;/b&gt;: there must be two plateaus, G|G higher in one, R|G in the other. If a gate cuts into an edge, drag its band in the plot.</source>
+            <translation>L’étape a trouvé la période, les fenêtres temporelles des deux lasers et le détecteur du donneur. Les données mesurées en PIE restent telles quelles.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Vérifiez le graphique&lt;/b&gt; : il doit y avoir deux plateaux, G|G plus haut dans l’un, R|G dans l’autre. Si une fenêtre coupe un front, faites glisser sa bande dans le graphique.</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Load example&lt;/b&gt; adds a simulated decay of one dye (lifetime 4 ns), recorded as VV and VH, and the setup that belongs to it. Your own files: drop them on the window or pick curves in the &lt;b&gt;Input&lt;/b&gt; section.</source>
+            <translation>&lt;b&gt;Charger l’exemple&lt;/b&gt; ajoute le déclin simulé d’un fluorophore (durée de vie 4 ns), enregistré en VV et VH, et le montage correspondant. Vos fichiers : déposez-les sur la fenêtre ou choisissez des courbes dans la section &lt;b&gt;Entrée&lt;/b&gt;.</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Mode&lt;/b&gt; VM gives a decay without anisotropy. &lt;b&gt;VV/VH&lt;/b&gt; gives two decays, one for each polarisation; the rotation table below sets r(t) = Σ bᵢ exp(−t/ρᵢ).&lt;br/&gt;&lt;br/&gt;&lt;b&gt;g&lt;/b&gt; is the ratio of the detection efficiencies, &lt;b&gt;l₁&lt;/b&gt; and &lt;b&gt;l₂&lt;/b&gt; the mixing by the objective.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Fit group&lt;/b&gt; sends the pair with these factors to a fit.</source>
+            <translation>&lt;b&gt;Mode&lt;/b&gt; VM donne un déclin sans anisotropie. &lt;b&gt;VV/VH&lt;/b&gt; donne deux déclins, un par polarisation ; la table de rotation en dessous fixe r(t) = Σ bᵢ exp(−t/ρᵢ).&lt;br/&gt;&lt;br/&gt;&lt;b&gt;g&lt;/b&gt; est le rapport des efficacités de détection, &lt;b&gt;l₁&lt;/b&gt; et &lt;b&gt;l₂&lt;/b&gt; le mélange par l’objectif.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Groupe d’ajustement&lt;/b&gt; envoie la paire avec ces facteurs vers un ajustement.</translation>
+        </message>
+        <message>
+            <source>After a polarised pulse the decay recorded parallel to it (&lt;b&gt;VV&lt;/b&gt;) is stronger than the one perpendicular to it (&lt;b&gt;VH&lt;/b&gt;). They approach each other as the molecules rotate.&lt;br/&gt;&lt;br/&gt;ChiSurf fits both decays &lt;b&gt;together&lt;/b&gt;, with the same lifetimes and rotation times. This keeps the counting statistics, which the ratio r(t) would lose.</source>
+            <translation>Après une impulsion polarisée, le déclin mesuré parallèlement (&lt;b&gt;VV&lt;/b&gt;) est plus fort que celui mesuré perpendiculairement (&lt;b&gt;VH&lt;/b&gt;). Ils se rapprochent quand les molécules tournent.&lt;br/&gt;&lt;br/&gt;ChiSurf ajuste les deux déclins &lt;b&gt;ensemble&lt;/b&gt;, avec les mêmes durées de vie et temps de rotation. La statistique de comptage est ainsi conservée, ce que le rapport r(t) perdrait.</translation>
+        </message>
+        <message>
+            <source>This button appends the columns to the pipeline's imaging file (or asks for one); &lt;b&gt;Save container&lt;/b&gt;, &lt;b&gt;ndX&lt;/b&gt; and &lt;b&gt;Next&lt;/b&gt; work as in the other per-pixel tools.</source>
+            <translation>Ce bouton ajoute les colonnes au fichier d’imagerie du pipeline (ou en demande un) ; &lt;b&gt;Enregistrer le conteneur&lt;/b&gt;, &lt;b&gt;ndX&lt;/b&gt; et &lt;b&gt;Suivant&lt;/b&gt; fonctionnent comme dans les autres outils par pixel.</translation>
+        </message>
+        <message>
+            <source>This button appends the g and s columns to the pipeline's imaging file (or asks for one); &lt;b&gt;Save container&lt;/b&gt;, &lt;b&gt;ndX&lt;/b&gt; and &lt;b&gt;Next&lt;/b&gt; work as in the other per-pixel tools.</source>
+            <translation>Ce bouton ajoute les colonnes g et s au fichier d’imagerie du pipeline (ou en demande un) ; &lt;b&gt;Enregistrer le conteneur&lt;/b&gt;, &lt;b&gt;ndX&lt;/b&gt; et &lt;b&gt;Suivant&lt;/b&gt; fonctionnent comme dans les autres outils par pixel.</translation>
         </message>
     </context>
     <context>

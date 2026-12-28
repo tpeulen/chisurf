@@ -362,12 +362,9 @@ def test_a_workspace_structure_becomes_the_topology(inputs):
 
 def test_failures_are_reported_in_a_message_and_the_status_line(inputs):
     ui = Ui(make_app(), (1200, 800))
-    ui.click("run")  # no trajectory
-    assert ui.app.session.wait(60)
-    ui.draw(3)
-    assert ui.app.modal is not None and ui.shown("Trajectory file does not exist")
-    ui.press_text("OK")
-    assert ui.app.modal is None and ui.shown("FRET pair selection failed")
+    ui.click("run")  # no trajectory: greyed, the window says what comes first
+    assert not ui.app.session.running and ui.app.modal is None
+    assert ui.shown("Pick a trajectory in the Input section first.")
     ui2 = ready(inputs, residues="1")  # one residue is no pair
     run_and_wait(ui2)
     assert ui2.shown("Need at least 2 valid residues")
@@ -432,15 +429,11 @@ def test_the_tour_is_walked_by_the_user(inputs):
     steps = len(app.tour.steps)
     assert steps == 6 and app.tour.active and ui.shown(f"Step 1 of {steps}")
     ui.press_text("Next ►")
-    assert app.tour.step_idx == 1  # the trajectory step awaits a pick in the Input section
+    assert app.tour.step_idx == 1  # the data step awaits Load example
     for step in app.tour.steps:
         key = step.get("target", {}).get("key")
-        assert not key or key in app.item_rects or key in ("run", "export"), key
-    # Use the awaited control: a pick in the Input section hands the file over and reports it.
-    from chisurf.plugins.modelling.fret.gui.app import receive_pair_inputs
-
-    receive_pair_inputs(app, {"files": [str(inputs / "small.dcd")]})
-    app.used("pair_inputs")
+        assert not key or key in app.item_rects or key in ("run", "decay_plot"), key
+    ui.click("load_example")
     ui.draw(3)
     assert app.tour._step_used, "the await step did not complete when the awaited control was used"
     ui.press_text("Next ►")
@@ -448,11 +441,15 @@ def test_the_tour_is_walked_by_the_user(inputs):
     app.tour.start(4)
     ui.draw(3)
     s = app.session
-    s.topology, s.max_pairs = str(inputs / "topol.pdb"), 3
     ui.click("run")
     assert s.wait(120)
     ui.draw(3)
+    assert app.tour.step_idx == 4  # the user reads the step and goes on
+    ui.press_text("Next ►")
     assert app.tour.step_idx == 5
+    # What the last step says of the example: three pairs are enough.
+    decay = [row["rmsd"] for row in s.rows]
+    assert [round(value, 1) for value in decay] == [4.3, 3.8, 3.7, 3.7, 3.7, 3.7]
     ui.press_text("◄ Prev")
     assert app.tour.step_idx == 4
     ui.press_text("Close Tour")
@@ -463,7 +460,7 @@ def test_the_tour_is_walked_by_the_user(inputs):
 def test_help_opens_and_closes(inputs):
     ui = Ui(make_app(), (1200, 800))
     ui.click("help")
-    assert ui.app.help_window.open and ui.shown("Optimal FRET pair selection")
+    assert ui.app.help_window.open and ui.shown("What goes in")
     ui.press_text(help_close_caption(), nth=-1)
     assert not ui.app.help_window.open
     ui.app.close()

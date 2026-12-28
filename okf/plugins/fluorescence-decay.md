@@ -9,6 +9,16 @@ timestamp: '2026-07-05T00:00:00Z'
 
 ## Where to pick this up
 
+**Blind IRF of a decay with several pulses (2026-12-28).** `core/fluorescence/tcspc/blind_irf.py`: `find_pulses` lists the
+pulses, judged by the depth of the trough between them against its noise; the highest one is described, the others are
+named. The window begins half-way between the earlier pulse and the trough; what the earlier pulse still adds is taken
+as one exponential beneath. The median filter is narrowed until the misfit of the prompt lies within 3·√(2/n): a
+median of 3 channels had erased responses narrower than a channel. Before, a decay of pulsed interleaved excitation gave
+2.8 and 33 ns with χ²ᵣ 700; now 3.80 ns. Measure: `test/tcspc/test_blind_irf.py`.
+
+**Errors of MaxEnt Decay (2026-12-28).** From the curvature of χ²/2 - αS at the solution, no sampler any more. Coverage and
+the two cases where the stated error does not contain the shift: [pipelines](/workflows/pipelines-analysis.md).
+
 **Burst MLE's IRF "for dummies" and the tuned IRF coming back (2026-11-04).** Owner: "by default
 use the irf extraction tool. when click irf tool, computed irf must be feed back. rm ctrl from
 IRF in MLE, just leave selector" and "extract irf from ref dyes by default". Burst MLE's IRF tab is

@@ -3,7 +3,7 @@
 An immediate-mode emtk application (:class:`BurstBvaApp`) over
 :class:`~.view_model.BvaViewModel`:
 - Left pane: the Input section (the workspace's burst runs), actions (Run, Restart, Stop), tabbed settings
-  (BVA Settings and Channel Definitions), and status.
+  (BVA Settings and Detector setup), and status.
 - Right pane: BVA 2D plot with static line, scatter bursts, and profile mean ± std error.
 
 Runs toolkit-free in a desktop window (:mod:`emtk.native`), or in a WebGPU browser page (:mod:`emtk.web`).
@@ -31,11 +31,13 @@ from chisurf.core.plugin.workspace_input import (
 from chisurf.emtk.advanced import advanced_mode
 from chisurf.emtk.display_units import ScaledParameters
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
+from chisurf.emtk.plot_ink import readable
 from chisurf.plugins.emtk_layout import (
     action_caption,
-    action_tooltip,
     button_row,
     icon_label,
+    path_line,
+    tool_header,
     window_size,
 )
 
@@ -205,14 +207,14 @@ class BurstBvaGui:
         self.help_window = EmTkHelpWindow(
             title="Burst Variance Analysis (BVA) — Help & Reference",
             resource=help_resource,
-            owner=self.model,
+            owner=self,
             on_start_guide=self.start_guide,
             size=(700.0, 520.0),
         )
         self.tour = EmTkGuidedTour(
             steps=guide_resource,
             get_target_rect=lambda k: self.item_rects.get(k),
-            owner=self.model,
+            owner=self,
             wait_for_controls=True,
         )
         self.on_used = self.tour.notify_used  # the Folder and Run steps wait for their control
@@ -374,11 +376,13 @@ class BurstBvaGui:
         im.set_next_window_pos((4.0, 4.0), im.Cond.ALWAYS)
         im.set_next_window_size((left_w, height - 8.0), im.Cond.ALWAYS)
         if im.begin("BVA Controls"):
-            self._draw_action_buttons()
-            im.spacing()
+            tool_header(self)
             self._draw_input()
             im.spacing()
             self._draw_windows_check()
+            im.spacing()
+            self._draw_action_buttons()
+            im.spacing()
 
             # The settings tabs scroll inside the pane: an emtk window has no scrollbar, and the channel
             # and detector editors are taller than the window.
@@ -420,15 +424,15 @@ class BurstBvaGui:
                     else:
                         self.remember("Detectors")
                 if advanced_mode():
-                    opened = im.begin_tab_item("Channel Definitions")
+                    opened = im.begin_tab_item("Detector setup")
                     im.set_item_tooltip(tr("Set detector routing and microtime gates."))
                     if opened:
-                        self.selected_settings_tab = "Channel Definitions"
-                        self.remember("Channel Definitions")
+                        self.selected_settings_tab = "Detector setup"
+                        self.remember("Detector setup")
                         self._draw_channel_definitions()
                         im.end_tab_item()
                     else:
-                        self.remember("Channel Definitions")
+                        self.remember("Detector setup")
                 im.end_tab_bar()
 
             im.spacing()
@@ -470,7 +474,7 @@ class BurstBvaGui:
             self.tour.draw(width, height)
 
     def _draw_action_buttons(self) -> None:
-        """The actions in three wrapped rows: the run controls, the saves, then guide and help."""
+        """The actions in two wrapped rows: the run controls, then the saves."""
         running = bool(self.model.is_running)
         attention = bool(
             getattr(self.model, "restart_attention", False)
@@ -555,27 +559,6 @@ class BurstBvaGui:
         action = actions.get(pressed) if pressed else None
         if callable(action):
             action()
-        pressed = button_row(
-            [
-                {
-                    "label": action_caption("guide"),
-                    "key": "guide",
-                    "tip": action_tooltip("guide"),
-                },
-                {
-                    "label": action_caption("help"),
-                    "key": "help",
-                    "tip": action_tooltip("help"),
-                },
-            ],
-            remember=self.remember,
-        )
-        if pressed == "guide":
-            self.track("guide")
-            self.start_guide()
-        elif pressed == "help":
-            self.track("help")
-            self.show_help()
 
     def _draw_input(self) -> None:
         """The generated Input section (the workspace's burst runs), then the run BVA reads."""
@@ -589,7 +572,7 @@ class BurstBvaGui:
         for name, rect in self.input_form.rects.items():
             self.item_rects[name] = tuple(rect)
         folder = str(self.model.analysis_folder or "")
-        im.text_wrapped(tr("Burst run: {run}").format(run=folder or tr("none picked")))
+        path_line(folder, tr("Burst run: {name}"), tr("Burst run: none picked"))
         self.remember("folder_path")
 
     def _draw_bva_parameters(self) -> None:
@@ -736,9 +719,7 @@ class BurstBvaGui:
                     self.model.status_text = self.INVALID_RANGES
                 else:
                     if self.model.status_text == self.INVALID_RANGES:
-                        self.model.status_text = (
-                            "Ready"  # the message was about the half-typed value
-                        )
+                        self.model.status_text = ""  # the message was about the half-typed value
                     setattr(self.model, f"{name}_micro_time_ranges", parsed)
                     self.model.notify("channel")
 
@@ -835,12 +816,13 @@ class BurstBvaGui:
                 prof_y = plot_data.get("profile_mean")
                 prof_sd = plot_data.get("profile_sd")
                 if prof_x is not None and len(prof_x) > 0:
-                    implot.set_next_line_style((0, 255, 255, 255), 2.0)
-                    implot.set_next_marker_style(implot.MARKER_CIRCLE, 4.0, fill=(0, 255, 255, 220))
+                    cyan = readable((0, 255, 255, 255))
+                    implot.set_next_line_style(cyan, 2.0)
+                    implot.set_next_marker_style(implot.MARKER_CIRCLE, 4.0, fill=(*cyan[:3], 220))
                     implot.plot_line("Profile mean", prof_x, prof_y)
 
                     if prof_sd is not None and len(prof_sd) > 0:
-                        implot.set_next_error_bar_style((0, 255, 255, 160))
+                        implot.set_next_error_bar_style((*cyan[:3], 160))
                         implot.plot_error_bars("##profile_err", prof_x, prof_y, prof_sd)
 
             # Interactive draggable region

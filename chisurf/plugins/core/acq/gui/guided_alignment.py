@@ -29,6 +29,7 @@ from emtk.app import ImApp
 from emtk.i18n import tr
 from emtk.view_form import FormState, draw_sections
 
+from chisurf.emtk.plot_ink import ink
 from chisurf.plugins.core.acq.live.alignment.guided import KnobTask, Operator
 
 HERE = Path(__file__).resolve().parent
@@ -253,9 +254,7 @@ class GuidedAlignmentPanel(ImApp):
             im.text_colored(colour, f"{mark} {tr(STEP_LABELS[s])}")
 
     def _draw_instruction(self, section, model, state, width) -> None:
-        colour = {"do": (0.95, 0.95, 0.97, 1.0), "ok": _GREEN, "fail": _RED, "warn": _AMBER}.get(
-            model.instruction_kind, (0.9, 0.9, 0.9, 1.0)
-        )
+        colour = {"ok": _GREEN, "fail": _RED, "warn": _AMBER}.get(model.instruction_kind) or ink()
         im.set_window_font_scale(1.6)
         im.push_style_color(im.Col.TEXT, colour)
         im.text_wrapped(model.instruction)

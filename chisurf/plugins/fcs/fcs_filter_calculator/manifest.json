@@ -2,6 +2,7 @@
   "id": "fcs_filter_calculator",
   "version": "1.0.0",
   "display_name": "Spectroscopy:Correlation:FCS Filter Calculator",
+  "keywords": ["FLCS", "lifetime filter", "species filter", "fFCS", "afterpulsing", "statistical filter"],
   "description": "Compute filtered-FCS (fFCS) lifetime filters from microtime decay patterns.",
   "authors": [
     "Thomas-Otavio Peulen"
@@ -151,5 +152,8 @@
   "deprecated": false,
   "requires": {
     "tttr_splitter": "*"
+  },
+  "optional_requires": {
+    "formats": "*"
   }
 }

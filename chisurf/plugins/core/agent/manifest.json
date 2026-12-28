@@ -2,6 +2,7 @@
   "id": "agent",
   "version": "1.0.0",
   "display_name": "Help:AI Agent",
+  "keywords": ["assistant", "chat", "LLM", "ask", "language model"],
   "single_instance": true,
   "dock_side": "right",
   "description": "Drive ChiSurf in plain words: the agent runs the analysis tools of the loaded session, asks when a request is ambiguous, and scripts pipelines over the plugin and core APIs.",

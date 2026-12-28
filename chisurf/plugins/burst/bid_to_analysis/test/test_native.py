@@ -219,8 +219,14 @@ def test_tour_waits_for_real_example_and_process(tmp_path, monkeypatch):
         assert app.tour.awaiting and app.tour.step_idx == 1
         app.tour.next()
         assert app.tour.step_idx == 1, "Next must not skip an awaited step"
+        _click(app, "process")  # greyed: nothing is queued
+        assert app.future is None and app.status != "Done"
         _click(app, "load_example")
         assert [row["status"] for row in app.rows] == ["Ready"]
+        painter = RecordingPainter()
+        app.draw(painter, 0, 0, 1200, 800)
+        shown = [str(entry[5]) for entry in painter.texts]
+        assert not any(str(tmp_path) in text for text in shown), "names, not whole paths"
         assert not app.tour.awaiting
         app.tour.next()
         app.tour.next()

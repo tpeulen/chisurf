@@ -34,7 +34,7 @@ from chisurf.core.datastore import column_names, column_values, is_missing
 from chisurf.core.plugin.workspace_input import WorkspaceInputMixin, read_address
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
 from chisurf.emtk.typed_field import typed_number_field
-from chisurf.plugins.emtk_layout import action_button, window_size
+from chisurf.plugins.emtk_layout import path_line, tool_header, window_size
 
 from ..view_model import BurstBrowserViewModel
 
@@ -97,14 +97,14 @@ class BurstBrowserGui:
         self.help_window = EmTkHelpWindow(
             title="Burst Browser — Help & Reference",
             resource=help_resource,
-            owner=self.model,
+            owner=self,
             on_start_guide=self.start_guide,
             size=(700.0, 520.0),
         )
         self.tour = EmTkGuidedTour(
             steps=guide_resource,
             get_target_rect=lambda k: self.item_rects.get(k),
-            owner=self.model,
+            owner=self,
             wait_for_controls=True,
         )
         self.on_used = self.tour.notify_used  # an action step waits for its control
@@ -170,9 +170,7 @@ class BurstBrowserGui:
             self.tour.draw(float(w), float(h))
 
     def _draw_source_controls(self) -> None:
-        avail_w = im.get_content_region_avail()[0]
-        im.text_colored(ACCENT_BLUE, "Data Source")
-        btn_w = max(60.0, (avail_w - 6.0) * 0.5)
+        tool_header(self)
         from emtk.view_form import draw_form
 
         self.input.workspace_input_on_used = self.track
@@ -182,21 +180,7 @@ class BurstBrowserGui:
         for name, rect in self.input_form.rects.items():
             self.item_rects[name] = tuple(rect)
 
-        if action_button("guide", size=(btn_w, 24.0)):
-            self.track("guide")
-            self.start_guide()
-        self.remember("guide")
-
-        im.same_line()
-        if action_button("help", size=(btn_w, 24.0)):
-            self.track("help")
-            self.show_help()
-        self.remember("help")
-
-        path = self.model.path_text
-        if len(path) > 36:
-            path = "…" + path[-34:]
-        im.text_colored(ACCENT_GRAY, f"Path: {path}")
+        path_line(self.model.path_text, tr("Burst run: {name}"), tr("Burst run: none picked"))
 
     def _draw_column_selectors(self) -> None:
         avail_w = im.get_content_region_avail()[0]
@@ -338,12 +322,17 @@ class BurstBrowserGui:
             ("High FRET", 0.65, 0.95),
             ("Full Range", 0.0, 1.0),
         ]
+        im.begin_disabled(not self.model.have_E)
         for i, (name, r_min, r_max) in enumerate(presets):
             if im.button(f"Region: {name} [{r_min:.2f}:{r_max:.2f}]", (avail_w, 22.0)):
                 self.track("region_presets")
                 self.model.e_min, self.model.e_max = r_min, r_max
                 self.model.refresh()
-            im.set_item_tooltip(f"Apply the {name} FRET gate, or drag this button onto a plot.")
+            im.set_item_tooltip(
+                f"Apply the {name} FRET gate, or drag this button onto a plot."
+                if self.model.have_E
+                else tr("Needs bursts with a FRET efficiency column.")
+            )
             if i == 0:
                 self.remember("region_presets")
             # Enable dragging region payload from button
@@ -352,6 +341,7 @@ class BurstBrowserGui:
                 im.set_drag_drop_payload("BURST_REGION", payload.encode("utf-8"))
                 im.text(f"Drag region {name}: [{r_min:.2f}, {r_max:.2f}]")
                 im.end_drag_drop_source()
+        im.end_disabled()
 
         im.spacing()
         im.separator()
@@ -361,7 +351,7 @@ class BurstBrowserGui:
     def _draw_table_view(self) -> None:
         avail_w, avail_h = im.get_content_region_avail()
         if self.model.table is None:
-            im.text_disabled(tr("No bursts loaded. Open a .bur folder or file."))
+            im.text_disabled(tr("No bursts yet. Pick a burst run in the Input section."))
             return
 
         names = column_names(self.model.table)

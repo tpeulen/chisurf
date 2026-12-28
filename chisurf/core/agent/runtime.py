@@ -207,21 +207,8 @@ class ToolInvocation:
     error: str | None = None
 
 
-def _leading_json_object(text: str) -> dict[str, Any] | None:
-    """Return the JSON object *text* starts with, ignoring whatever follows.
-
-    A recovered call is followed by the rest of the model's sentence, so the
-    object has to be found by matching braces rather than parsing the lot.
-
-    Parameters
-    ----------
-    text : str
-        Text beginning with ``{``.
-
-    Returns
-    -------
-    dict or None
-    """
+def _object_length(text: str) -> int:
+    """The length of the ``{…}`` that *text* starts with, by matching braces; 0 when it never closes."""
     depth = 0
     in_string = False
     escaped = False
@@ -241,15 +228,74 @@ def _leading_json_object(text: str) -> dict[str, Any] | None:
         elif character == "}":
             depth -= 1
             if depth == 0:
-                candidate = text[: index + 1]
-                for loads in (json.loads, _loads_pythonish):
-                    try:
-                        value = loads(candidate)
-                    except Exception:
-                        continue
-                    return value if isinstance(value, dict) else None
-                return None
+                return index + 1
+    return 0
+
+
+def _leading_json_object(text: str) -> dict[str, Any] | None:
+    """Return the JSON object *text* starts with, ignoring whatever follows.
+
+    A recovered call is followed by the rest of the model's sentence, so the
+    object has to be found by matching braces rather than parsing the lot.
+
+    Parameters
+    ----------
+    text : str
+        Text beginning with ``{``.
+
+    Returns
+    -------
+    dict or None
+    """
+    candidate = text[: _object_length(text)]
+    for loads in (json.loads, _loads_pythonish):
+        try:
+            value = loads(candidate)
+        except Exception:
+            continue
+        return value if isinstance(value, dict) else None
     return None
+
+
+#: Words of a sentence about a call that is not made: explained, offered, asked or declined.
+_NOT_A_CALL = re.compile(
+    r"\?|n't\b|n’t\b|\b(?:not|never|no|cannot|without|instead|would|could|should|shall|may|might|can|you|"
+    r"if|unless|example|e\.g|schema|explain\w*)\b",
+    flags=re.IGNORECASE,
+)
+#: The model says that it acts now.
+_INTENTION = re.compile(
+    r"\bI(?:['’]ll|\s+will|['’]m\s+going\s+to|\s+am\s+going\s+to)\b|\blet\s+me\b|\bcalling\b",
+    flags=re.IGNORECASE,
+)
+
+
+def _is_made_call(text: str, name_at: int, object_at: int, *, narrated: bool) -> bool:
+    """Whether the tool name at *name_at* of *text* is a call, not a sentence about one.
+
+    A call starts its line (behind quoting or list marks at most), or it stands in a sentence
+    that says the model acts now (``I will check the plugins now list_plugins{…}``). In both
+    cases the sentence before it and the line after its arguments neither ask, explain, offer
+    nor decline.
+
+    Parameters
+    ----------
+    text : str
+        The assistant's message.
+    name_at, object_at : int
+        Where the tool name and its argument object begin.
+    narrated : bool
+        Whether the second form counts. A tool that needs the user's consent is
+        taken only from a line of its own.
+    """
+    before = re.split(r"[.!?:;]\s|\n", text[:name_at])[-1]
+    leading = re.fullmatch(
+        r"[\s>*`'\"({\[-]*(?:(?:tool|action|call)\s*:?\s*)?", before, re.IGNORECASE
+    )
+    if not leading and not (narrated and _INTENTION.search(before)):
+        return False
+    after = text[object_at + _object_length(text[object_at:]) :].split("\n", 1)[0]
+    return not (_NOT_A_CALL.search(before) or _NOT_A_CALL.search(after))
 
 
 def _loads_pythonish(text: str) -> Any:
@@ -447,8 +493,11 @@ class AgentSession:
         self._focus.update(focus_for(question, skill_tools))
 
     def cancel(self) -> None:
-        """Ask the running loop to stop after the current tool call."""
+        """Ask the running loop to stop after the current tool call; running code is stopped."""
         self._cancelled = True
+        stop = self.context.stop_code
+        if stop is not None:
+            stop("cancelled by the user")
 
     @property
     def running(self) -> bool:
@@ -758,8 +807,10 @@ class AgentSession:
         what it plainly meant costs one regex; refusing costs a turn, and
         after a few of them the run gives up with nothing to show.
 
-        Only a **known** tool name is accepted, so prose that merely mentions
-        JSON is still just prose.
+        Only a **known** tool name is accepted, and only where the model makes
+        the call (:func:`_is_made_call`): a sentence that explains, offers or
+        declines a call is an answer, and running it would do what the user was
+        asked about or what the model said it would not do.
 
         Parameters
         ----------
@@ -789,6 +840,10 @@ class AgentSession:
                 continue
             arguments = _leading_json_object(match.group(1))
             if arguments is None:
+                continue
+            spec = self.registry.get(name)
+            dangerous = spec is not None and spec.safety == SAFETY_DANGEROUS
+            if not _is_made_call(text, match.start(), match.start(1), narrated=not dangerous):
                 continue
             if len(arguments) == 1 and name in arguments and isinstance(arguments[name], dict):
                 arguments = arguments[name]
@@ -842,9 +897,29 @@ class AgentSession:
         return portable
 
     def _append_assistant(self, response: LLMResponse, calls: Sequence[ToolCall]) -> None:
-        """Append the assistant turn that requested *calls*."""
-        if self.native_tools and response.raw_message:
-            self.messages.append(self._portable_assistant_message(response.raw_message))
+        """Append the assistant turn that requested *calls*.
+
+        A provider accepts a ``tool`` message only as the answer to a ``tool_calls`` entry of
+        the turn before it, so a call recovered from the text gets such an entry here.
+        """
+        if self.native_tools:
+            message = self._portable_assistant_message(
+                response.raw_message or {"role": "assistant", "content": response.text}
+            )
+            requested = {str(entry.get("id")) for entry in message.get("tool_calls") or []}
+            if requested != {call.id for call in calls}:
+                message["tool_calls"] = [
+                    {
+                        "id": call.id,
+                        "type": "function",
+                        "function": {
+                            "name": call.name,
+                            "arguments": call.raw_arguments or json.dumps(call.arguments),
+                        },
+                    }
+                    for call in calls
+                ]
+            self.messages.append(message)
             return
         self.messages.append(
             {
@@ -856,7 +931,12 @@ class AgentSession:
 
     def _append_tool_result(self, call: ToolCall, invocation: ToolInvocation) -> None:
         """Append the result of *call* in the protocol the model understands."""
-        payload = json.dumps(invocation.result, default=str)[: self.context.max_result_chars]
+        payload = json.dumps(invocation.result, default=str)
+        limit = self.context.max_result_chars
+        if len(payload) > limit:
+            # Said, not silent: a list that ends in the middle reads like a whole one.
+            cut = f" ... [cut: {limit} of {len(payload)} characters; ask for less]"
+            payload = payload[: max(limit - len(cut), 0)] + cut
         if self.native_tools:
             self.messages.append(
                 {

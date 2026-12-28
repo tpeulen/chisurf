@@ -39,9 +39,11 @@ import re
 from dataclasses import dataclass
 from typing import Any, Callable, Iterator, Sequence
 
-from emtk import im
+from emtk import im, implot
 from emtk.i18n import tr
 from emtk.view_form import icon_caption
+
+from chisurf.core.support.messages import short_address
 
 #: Widest a number field / a choice / a free-text field is drawn (pixels): a stride is a few digits, not a window wide.
 NUMBER_WIDTH = 110.0
@@ -132,6 +134,14 @@ ACTIONS: dict[str, Action] = {
         "📖",
         "Guide",
         "Start a step-by-step tour that points at the real controls.",
+        fixed_tooltip=True,
+    ),
+    # The same two for the open step of a workflow, whose rail has Help and Guide of its own.
+    "step_help": Action("❓", "Step help", "Open the help for this step.", fixed_tooltip=True),
+    "step_guide": Action(
+        "📖",
+        "Step guide",
+        "Start a step-by-step tour of this step.",
         fixed_tooltip=True,
     ),
     "sound": Action(
@@ -502,6 +512,47 @@ class LabelColumn:
         )
 
 
+def path_line(path: Any, template: str = "{name}", empty: str = "") -> None:
+    """Draw which file is used: its name, the whole path as tooltip; *empty* without a path.
+
+    ``path_line(model.folder, tr("Burst run: {name}"), tr("Burst run: none picked"))``. A whole
+    folder path wraps over several lines and hides the one part that tells two files apart.
+    """
+    if not path:
+        if empty:
+            im.text_wrapped(empty)
+        return
+    im.text_wrapped(template.format(name=short_address(path)))
+    im.set_item_tooltip(str(path))
+
+
+#: Caption column of hand-drawn fields: ``group -> (frame, widest this frame, widest last frame)``.
+_CAPTION_COLUMNS: dict[str, tuple[int, float, float]] = {}
+
+
+def captioned(draw: Callable[..., Any], label: str, *args: Any, group: str = "", **kwargs: Any):
+    """Draw a hand-written field with its caption on the left, as the form specs do.
+
+    ``captioned(im.combo, "Input format", index, options, group="splitter")`` instead of
+    ``im.combo("Input format", index, options)``, which puts the caption on the right. The fields
+    of one *group* start at the same x (the widest caption of the frame before). Tooltips set after
+    the call belong to the field.
+    """
+    text = tr(label.split("##", 1)[0])
+    frame = im.get_frame_count()
+    seen, widest, column = _CAPTION_COLUMNS.get(group, (frame, 0.0, 0.0))
+    if seen != frame:
+        widest, column = 0.0, widest
+    own = im.calc_text_size(text)[0]
+    widest = max(widest, own)
+    _CAPTION_COLUMNS[group] = (frame, widest, column)
+    im.align_text_to_frame_padding()
+    im.text_unformatted(text)
+    im.same_line(0.0, max(column - own, 0.0) + im.get_style().item_spacing[0])
+    im.set_next_item_width(max(60.0, im.get_content_region_avail()[0]))
+    return draw(f"##{label}", *args, **kwargs)
+
+
 def _shown(caption: str) -> str:
     """A field caption as the form draws it: its words translated, its padding kept."""
     text = str(caption)
@@ -530,6 +581,175 @@ def same_line_or_wrap(label: str) -> None:
     im.same_line()
     if im.get_content_region_avail()[0] < button_width(label):
         im.new_line()
+
+
+#: The margin a dock keeps around its content; :func:`begin_with_margin` gives it to a plain window.
+WINDOW_MARGIN = (6.0, 4.0)
+
+
+def begin_with_margin(
+    title: str, box: Any = None, flags: int = 0, margin: tuple[float, float] = WINDOW_MARGIN
+) -> bool:
+    """``im.begin`` for a window that is no dock: its content keeps *margin* from the frame.
+
+    A window has none of its own, so a heading or a button touches the frame, beside docks whose
+    content does not. Close it with ``im.end()`` as usual.
+    """
+    im.push_style_var("window_padding", margin)
+    try:
+        return (
+            im.begin(title, box, flags=flags) if box is not None else im.begin(title, flags=flags)
+        )
+    finally:
+        im.pop_style_var()
+
+
+def tool_header(
+    app: Any,
+    *,
+    example: Callable[[], object] | None = None,
+    example_tip: str | None = None,
+    enabled: bool = True,
+    separator: bool = True,
+) -> None:
+    """The first row of a tool's window: Help, Guide and, with *example*, Load example.
+
+    Every tool has them at the same place, before its input. A tool shown as a step of a workflow
+    (``app.workflow_step``, set by the hub) draws nothing here: the workflow's header offers the
+    step's help and guide, its rail the example.
+
+    Parameters
+    ----------
+    app
+        The tool's window. ``show_help()`` and ``start_guide()`` are called (else
+        ``help_window.show()`` and ``tour.start()``), ``remember(name)`` gets the rectangles (else
+        ``item_rects``) and ``track(name)`` the presses (else ``_used``,
+        ``used`` or ``tour.notify_used``).
+    example : callable, optional
+        Loads the built-in example.
+    example_tip : str, optional
+        What the example is (already translated).
+    enabled : bool
+        Whether the example can be loaded now (not while a computation runs).
+    separator : bool
+        Draw the line that ends the header.
+    """
+    if getattr(app, "workflow_step", False):
+        return
+    remember = getattr(app, "remember", None)
+    tour = getattr(app, "tour", None)
+    track = (
+        getattr(app, "track", None)
+        or getattr(app, "_used", None)
+        or getattr(app, "used", None)
+        or getattr(tour, "notify_used", None)
+    )
+    show_help = (
+        getattr(app, "show_help", None) or (getattr(app, "help_window", None) or app.help).show
+    )
+    start_guide = getattr(app, "start_guide", None) or getattr(tour, "start", None)
+
+    def entry(
+        key: str, name: str, call: Callable[[], object], tip: str | None = None, usable: bool = True
+    ) -> None:
+        pressed = action_button(key, id=name, tooltip=tip, enabled=usable)
+        if callable(remember):
+            remember(name)
+        else:
+            app.item_rects[name] = im.get_item_rect()
+        if pressed:
+            if callable(track):
+                track(name)
+            call()
+
+    entry("help", "help", show_help)
+    if callable(start_guide):
+        same_line_or_wrap(action_caption("guide"))
+        entry("guide", "guide", start_guide)
+    if example is not None:
+        same_line_or_wrap(action_caption("example"))
+
+        def load() -> None:
+            forget_workspace_input(app)
+            example()
+
+        entry("example", "load_example", load, example_tip, enabled)
+    if separator:
+        im.separator()
+
+
+def plot_hint(text: str) -> None:
+    """Write *text* (already translated) into the middle of the current plot: what an empty plot is for.
+
+    Call it between ``implot.begin_plot`` and ``implot.end_plot``, after the axes are set up. A hint
+    is not a data series: a legend entry has a colour mark and is cut at the plot's width.
+    """
+    x, y = implot.get_plot_pos()
+    width, height = implot.get_plot_size()
+    lines = [""]
+    for word in str(text).split():
+        longer = f"{lines[-1]} {word}".strip()
+        if lines[-1] and im.calc_text_size(longer)[0] > max(width - 24.0, 60.0):
+            lines.append(word)
+        else:
+            lines[-1] = longer
+    step = im.get_text_line_height_with_spacing()
+    top = y + (height - step * len(lines)) / 2.0
+    colour = implot.get_style_color_u32(implot.COL_INLAY_TEXT)
+    draw = implot.get_plot_draw_list()
+    for index, line in enumerate(lines):
+        left = x + (width - im.calc_text_size(line)[0]) / 2.0
+        draw.add_text((left, top + index * step), colour, line)
+
+
+def forget_workspace_input(app: Any) -> None:
+    """The Input section no longer names a dataset as used: the tool works on something else now."""
+    sections: list[Any] = []
+    for owner in (app, getattr(app, "model", None)):
+        if not hasattr(owner, "__dict__"):
+            continue
+        sections.append(owner)
+        for value in vars(owner).values():  # a tool with several inputs keeps them by name
+            sections.extend(value.values() if isinstance(value, dict) else [value])
+    for section in sections:
+        if section is None:
+            continue
+        if getattr(section, "workspace_input_plugin", "") and section.workspace_input_status:
+            section.workspace_input_status = ""
+            section.workspace_input_selection = []
+
+
+def explain_greyed(spec: dict, model: Any) -> str:
+    """Give each greyed button of *spec* its reason as tooltip; returns the first button's reason.
+
+    ``model.disabled_reason(action)`` says what an action still needs, as an instruction ("Press Run
+    first."), or ``""`` when it can be used. Call it before the form is drawn, every frame.
+
+    Parameters
+    ----------
+    spec : dict
+        A section, panel or form of a view spec; the ``description`` of its buttons is replaced
+        while they are greyed.
+    model : object
+        The form's model, with ``disabled_reason(name) -> str``.
+
+    Returns
+    -------
+    str
+        The translated reason of the first button (a tool's main action), for the status line of an
+        empty window; ``""`` when it can be pressed.
+    """
+    first = None
+    stack = [spec]
+    while stack:
+        section = stack.pop()
+        stack.extend(reversed(section.get("sections") or []))
+        for button in section.get("buttons") or []:
+            reason = model.disabled_reason(str(button.get("action", "")))
+            usual = button.setdefault("usual_description", button.get("description", ""))
+            button["description"] = tr(reason) if reason else usual
+            first = reason if first is None else first
+    return tr(first) if first else ""
 
 
 def row_roles(buttons: Sequence[dict]) -> list[str | None]:
@@ -586,7 +806,9 @@ def button_row(
         enabled = button.get("enabled", True)
         if not enabled:  # (begin_disabled(False) would re-enable inside a disabled parent)
             im.begin_disabled(True)
-        if im.button(label, role=roles[i]) and enabled:
+        # a declared "default" is said to emtk: without a role the verb's colour would come back
+        role = "default" if button.get("role") == "default" else roles[i]
+        if im.button(label, role=role) and enabled:
             pressed = key
         if not enabled:
             im.end_disabled()
@@ -599,6 +821,7 @@ def button_row(
 
 
 __all__ = [
+    "explain_greyed",
     "ACTIONS",
     "Action",
     "DANGER_VERBS",
@@ -625,4 +848,5 @@ __all__ = [
     "labelled",
     "layout_spec",
     "sound_toggle",
+    "tool_header",
 ]

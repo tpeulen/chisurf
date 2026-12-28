@@ -90,7 +90,12 @@ STEPS: tuple[Step, ...] = (
         mark("Choose where to save results, then run the batch."),
         "has_results",
     ),
-    Step("results", mark("Results"), mark("Per-parameter results of the last run.")),
+    Step(
+        "results",
+        mark("Results"),
+        mark("Per-parameter results of the last run."),
+        "has_results",
+    ),
 )
 
 _WELCOME_PIECES = (
@@ -180,7 +185,9 @@ class BatchModel(Stepper, BatchViewModel):
 
     def imported_datasets(self) -> list:
         """The loaded datasets (the global one excluded), of the injected session or the process."""
-        return [d for d in self._all_datasets() if getattr(d, "name", None) != "Global Dataset"]
+        from chisurf.server.services.datasets import _is_global_fit_dataset
+
+        return [d for d in self._all_datasets() if not _is_global_fit_dataset(d)]
 
     def _dispatch(self):
         if self.session is not None:
@@ -477,7 +484,7 @@ class BatchModel(Stepper, BatchViewModel):
                 items,
                 fit_client=self._fit_client(),
                 dispatch=self._dispatch(),
-                imported_datasets=self._all_datasets(),
+                imported_datasets=self._all_datasets,
                 on_progress=on_progress,
                 on_run_complete=on_complete,
                 fit_export_dir=exports_dir,
@@ -495,12 +502,18 @@ class BatchModel(Stepper, BatchViewModel):
             zip_out = runner.zip_directory(
                 exports_dir, os.path.splitext(save_path)[0] + "_fit_results"
             )
-            lines = [f"CSV: {save_path}"]
+            # the names: the folder is the one of the save path, which the window shows
+            name = os.path.basename
+            lines = [f"CSV: {name(save_path)}"]
             lines.append(
-                f"DOCX: {docx_path}" if docx_ok else "DOCX report not written: " + str(docx_note)
+                f"DOCX: {name(docx_path)}"
+                if docx_ok
+                else "DOCX report not written: " + str(docx_note)
             )
+            for item, reason in results.failed.items():
+                lines.append(f"Not fitted: {name(item)}: {reason}")
             if zip_out:
-                lines.append(f"Per-run exports (ZIP): {zip_out}")
+                lines.append(f"Per-run exports (ZIP): {name(zip_out)}")
             self._events.put(("done", results, lines))
         except Exception as exc:  # noqa: BLE001 - reported as "Batch failed: <text>"
             logger.warning("batch run failed", exc_info=True)

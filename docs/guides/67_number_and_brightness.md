@@ -22,6 +22,21 @@ of a confocal photon stream with many frames. The maps go to the imaging HDF5
 beside the other per-pixel results; a parameter plane with gate regions picks
 out a brightness population and shows where it sits in the image.
 
+:::{admonition} At a glance
+:class: tip
+**Aim.** The brightness $\varepsilon$ of a molecule and the number $n$ of
+molecules in every pixel of a scan with many frames.
+
+**Data.** A photon file of a scanning microscope with many frames of the
+same field. Without a file of your own: **Load example** writes a simulated
+scan and analyses it.
+
+**Time.** About 10 minutes.
+
+**Result.** For the example the numbers are given in
+[Check your result](#check-your-result).
+:::
+
 ## Try it on data whose answer is known
 
 Press **Load example**. It writes a simulated scan as an ordinary PTU file —
@@ -59,11 +74,24 @@ The parameter plane with a gate over the brighter population: 491 of 1024 pixels
    pixel per segment, the mean put back, the lost degrees of freedom accounted
    for). *Subtract* / *Add back* remove immobile structure and slow drifts —
    subtract the pixel mean or a moving average, then add the total or pixel mean
-   back, because $B$ divides by it.
-2. **Detector.** For bright samples set the *dead time* and the *pixel dwell*.
+   back, because $B$ divides by it. A moving average over few frames also
+   removes brightness: in a simulated image 39 % of it with *Box (frames)* 3,
+   12 % with 10 and 4 % with 20. Set 20 or more when $\varepsilon$ is the
+   result. *Background* is
+   the count per pixel dwell of a region without sample; it is taken off the
+   mean and its shot noise off the variance, so light that does not fluctuate
+   stays at $\varepsilon$ = 0.
+2. **Detector.** For bright samples set *Dead time (ns)* and *Pixel dwell
+   (µs)*; both must be set, 0 in either switches the correction off. The
+   correction acts on mean and variance and assumes a detector that is dead
+   for a fixed time after each count. In simulations $\varepsilon$ came out within
+   4 % while the mean count times dead time over dwell stayed below 0.24;
+   above that, lower the laser power. The values differ from those of PAM, which corrects
+   the single counts ({ref}`why <concept-number-and-brightness>`).
    For an analog detector load a static-gradient calibration file, **Run**, press
    **Calibrate analog** (it fills *Gain S* and *Offset*), then load the
-   measurement. *Read variance* comes from a dark measurement.
+   measurement. *Read variance* comes from a dark measurement. Give
+   *Background* in the units of the detector then.
 3. **Estimator.** *Shape factor γ* is 1 for the values as Digman et al. define
    them and 0.3536 for the γ-corrected values other packages report. *Moment
    smoothing* (average, disk or Gaussian of *Radius*) trades resolution for a
@@ -75,7 +103,7 @@ The parameter plane with a gate over the brighter population: 491 of 1024 pixels
 **➕ Add N&B to HDF5** writes `N`, `B`, `epsilon`, `n`, `mean` and `variance`
 per window; **🧭 ndX** explores them together with the other per-pixel columns.
 
-## Headless
+## From a script and the command line
 
 ```bash
 csc img-pixel-nb scan.ptu -c 0 --detrend 5 --gamma 0.3536 --smoothing average --radius 3 -o scan.imaging.h5
@@ -104,5 +132,21 @@ n median=1.405` for the whole image — γ-corrected values, not comparable with
 `pixel_dwell`) and estimator (`gamma`, `smoothing`, `radius`, `median`, `ddof`)
 settings directly; `ccnb_maps(stack_a, stack_b)` is cross N&B;
 `analog_calibration(mean, variance)` fits the gain and offset.
+
+## Check your result
+
+**Load example** simulates 32 × 32 pixels and 300 frames with 3 counts per
+pixel dwell everywhere. With the settings as they come the status box reads
+*ch0: median ε = 0.732, n = 4.16, ⟨k⟩ = 3.01*: the median over both halves.
+The two halves by themselves:
+
+| Half | Simulated $\varepsilon$, $n$ | Median $\varepsilon$ | Median $n$ | Median $B$ |
+|---|---|---|---|---|
+| left (monomers) | 0.5, 6 | 0.50 | 5.99 | 1.50 |
+| right (dimers) | 1.0, 3 | 0.98 | 3.03 | 1.98 |
+
+A gate round the upper cloud of the parameter plane must give a median
+$\varepsilon$ near 1.0 and $n$ near 3. The same intensity in both halves with
+twice the brightness in one of them is what the method is for.
 
 Tool: Number & Brightness (`chisurf/plugins/microscopy/img_pixel_nb/`).

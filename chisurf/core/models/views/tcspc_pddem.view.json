@@ -19,12 +19,12 @@
           "type": "choice",
           "target": "convolve",
           "attr": "mode",
-          "label": "Type",
+          "label": "Excitation",
           "options": [
             "per",
             "exp",
             "full"
-          ],
+          ], "labels": ["Periodic", "Single pulse", "Full"],
           "style": "radio",
           "description": "Excitation scheme for the IRF convolution.",
           "descriptions": ["Periodic excitation: the decay wraps around the repetition period (pulsed laser, tails overlap).", "Single excitation, truncated at the histogram window; no wrap-around.", "Full (numpy) convolution of one excitation with the model, without wrap-around."]
@@ -179,7 +179,7 @@
             "emission",
             "\u03b1"
           ],
-          "description": "Per-fluorophore quantities: each row is one quantity, the columns are fluorophore A and B. 'transfer' are the A->B / B->A rates, 'alpha' the resulting transfer efficiencies."
+          "description": "Per-fluorophore quantities: each row is one quantity, the columns are fluorophore A and B. 'transfer' multiplies the FRET rate of the distances for A->B and B->A, 'alpha' is the share of a fluorophore in the detected emission."
         }
       ]
     },
@@ -257,6 +257,7 @@
             "vh",
             "vv/vh"
           ],
+          "labels": ["VM (magic angle)", "VV (parallel)", "VH (perpendicular)", "VV/VH (both together)"],
           "description": "Measured polarization: vm = magic angle, vv / vh = parallel / perpendicular detection, vv/vh = both fitted together."
         },
         {

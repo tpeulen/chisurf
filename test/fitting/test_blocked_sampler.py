@@ -7,6 +7,7 @@ correctness of the sampler, and the mixing improvement that justifies it.
 """
 
 import numpy as np
+import pytest
 
 import chisurf.core.data
 import chisurf.core.fitting.fit
@@ -239,6 +240,61 @@ def test_sample_fit_accepts_the_blocked_method(tmp_path, monkeypatch):
     assert {e["name"] for e in report["parameters"]} == set(fit.model.parameter_names)
 
 
+def test_a_run_uses_the_settings_stored_for_its_sampler(tmp_path, monkeypatch):
+    """Step size, temperature, thinning and cutoff were stored by the form and dropped here."""
+    import functools
+
+    import chisurf.macros.core_fit
+    from chisurf.core.fitting import reweight, sample
+    from chisurf.core.fitting.priors import NormalPrior
+
+    monkeypatch.setattr(chisurf.macros.core_fit, "save_project", lambda *a, **k: None)
+    original = sample.sample_independent_components
+    given = {}
+
+    @functools.wraps(original)
+    def spy(**kwargs):
+        given.update(kwargs)
+        return original(**kwargs)
+
+    monkeypatch.setattr(sample, "sample_independent_components", spy)
+    np.random.seed(5)
+    fit = _collinear_fit()
+    stored = {"step_size": 0.42, "temp": 2.5, "thin": 7, "chi2max": 5e5, "n_adapt": 0}
+    chisurf.core.fitting.fit.sample_fit(
+        fit=fit,
+        target_directory=str(tmp_path),
+        method="blocked",
+        steps=700,
+        chi2max=1e9,
+        n_runs=1,
+        samplers={"blocked": stored, "slice": {"thin": 99}},
+    )
+    assert {k: given[k] for k in ("step_size", "temp", "thin", "chi2max")} == {
+        "step_size": 0.42,
+        "temp": 2.5,
+        "thin": 7,
+        "chi2max": 5e5,
+    }
+    # 0 is how a form writes "chosen automatically"; the sampler reads "no warm-up".
+    assert "n_adapt" not in given
+    # Draws of a tempered posterior cannot be reweighted by a ratio of priors.
+    assert fit.sampling_chain["temp"] == 2.5
+    with pytest.raises(ValueError, match="temperature"):
+        reweight.reweight_prior(fit.sampling_chain, {"a": NormalPrior(1.0, 1.0)}, model=fit.model)
+
+
+@pytest.mark.parametrize("walk", ["walk_mcmc", "walk_mcmc_blocked"])
+def test_a_walk_leaves_the_model_where_it_found_it(walk, monkeypatch):
+    """The next independent run started from the last one's final proposal."""
+    # The Python loop, which a fit without a C++ graph takes.
+    monkeypatch.setattr(chisurf.core.fitting.minimizer, "graph_objective", lambda *a, **k: None)
+    fit = _collinear_fit()
+    before = list(fit.model.parameter_values)
+    getattr(chisurf.core.fitting.sample, walk)(fit=fit, steps=60, step_size=0.05, n_adapt=0)
+    assert list(fit.model.parameter_values) == pytest.approx(before, abs=0)
+
+
 def test_a_singular_block_covariance_does_not_crash():
     """A parameter the model ignores makes the covariance singular."""
     np.random.seed(6)
@@ -407,3 +463,22 @@ def test_the_adaptation_windows_grow_and_stay_inside_the_warm_up():
         assert init >= 0 and term >= 0
     # Too short to estimate a covariance from at all: scale adaptation only.
     assert chisurf.core.fitting.sample._adaptation_windows(10)[2] == []
+
+
+def test_a_parameter_no_dataset_uses_does_not_stop_component_sampling():
+    """Two global parameters not linked yet share one block, and the fit was sampled as one."""
+    from chisurf.core.fitting.parameter import FittingParameter
+
+    fit = _global_fit(3)
+    for local in list(fit)[1:]:
+        for parameter in local.model.parameters_all:
+            parameter.link = None
+    for name in ("u1", "u2"):
+        fit._model.append_global_parameter(FittingParameter(name=name, value=1.0, fixed=False))
+    fit._model.find_parameters()
+    graph = build_factor_graph(fit, model=fit._model)
+    assert len(graph.connected_components()) == 5
+    components = chisurf.core.fitting.sample._component_blocks(fit, fit._model)
+    assert len(components) == 5
+    covered = sorted(int(i) for indices, _ in components for i in indices)
+    assert covered == list(range(len(graph.variables)))

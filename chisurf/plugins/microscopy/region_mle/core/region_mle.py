@@ -971,6 +971,12 @@ def fit_regions_from_files(
             shift_ss=shift_ss,
             irf_threshold_fraction=irf_threshold_fraction,
         )
+        if not np.any(raw_irf):
+            start, stop = settings.micro_time_range
+            raise ValueError(
+                f"The IRF has no photon in the fit window {start} to {stop} (micro-time binning "
+                f"{settings.micro_time_binning}, channels {', '.join(map(str, settings.detector_chs))})."
+            )
         settings.irf = irf_full
         settings.background = raw_irf
         # Estimate the G-factor from the IRF tail only when the caller has not

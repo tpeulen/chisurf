@@ -43,3 +43,29 @@ def test_explicit_page_reveals_real_target_without_pressing():
         assert child.loads == other.loads == 0
     finally:
         hub.close()
+
+
+def test_a_step_that_waits_for_next_goes_on_when_it_is_pressed():
+    """Burst Analysis' tour stood still at its sixth card: the button did not tell the tour."""
+    hub = ToolHubApp(
+        "Example",
+        [
+            {"name": "Files", "role": "files", "factory": ExampleApp},
+            {"name": "Compute", "role": "compute", "factory": ExampleApp},
+        ],
+    )
+    try:
+        hub.select("files")
+        hub.tour.steps = [
+            {"title": "Go on", "text": "t", "target": {"name": "next"}, "await": True}
+        ]
+        driver = Driver(hub, size=(1100, 720))
+        hub.tour.start()
+        driver.frame(3)
+        assert hub.tour.awaiting
+        driver.click(hub.item_rects["next"])
+        driver.frame(3)
+        assert not hub.tour.awaiting
+        assert hub.selected == "compute"
+    finally:
+        hub.close()

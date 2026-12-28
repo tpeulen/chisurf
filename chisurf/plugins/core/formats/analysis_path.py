@@ -504,7 +504,7 @@ def export_tree(container, out_dir=None) -> list[pathlib.Path]:
     written: list[pathlib.Path] = []
     for run in list_runs(path):
         try:
-            tables = read_tables(f"{path}/{run}" if run else path)
+            tables = read_tables(run_path(path, run))
         except FileNotFoundError:
             continue
         folder = target / (valid_file_name(run) if run else path.stem)

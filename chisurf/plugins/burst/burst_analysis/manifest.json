@@ -5,6 +5,7 @@
     "formats": "*"
   },
   "display_name": "Spectroscopy:Single-Molecule:Burst Analysis",
+  "keywords": ["smFRET", "single molecule FRET", "bursts", "workflow", "pipeline", "burst search", "E-S histogram", "MFD"],
   "icon": "💥",
   "description": "Integrated burst workflow with burst selection, BVA, burst MLE, burst browser, and background estimation.",
   "authors": [

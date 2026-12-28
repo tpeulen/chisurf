@@ -18,20 +18,20 @@
       "target": {"action": "From fit"}
     },
     {
-      "title": "Read the confidence",
+      "title": "Read the confidence level",
       "text": "F.cdf(χ²r₁/χ²r₂; n₁, n₂). Near 1: the extra parameters are justified. 0.5: no preference. This variance-ratio form is conservative for two fits of the same data — see the guide for the sharper extra-sum-of-squares test.",
       "target": {"attr": "conf_level"}
     },
     {
       "title": "Or ask what χ² you need",
-      "text": "Type a confidence here and the tool solves for the χ²r₂ the complex model must reach. It overwrites <b>χ²(2)</b>.",
+      "text": "Type a confidence level here and the tool solves for the χ²r₂ the complex model must reach. It overwrites <b>χ²(2)</b>.",
       "target": {"attr": "chi2_2"}
     },
     {
       "title": "The threshold of one fit",
-      "text": "χ²max is the χ²r below which a parameter set is still inside the confidence region. Set <b>params</b> to 1 for the interval of a single parameter.",
+      "text": "χ²max is the χ²r below which a parameter set is still inside the confidence region. Set <b>Parameters</b> to 1 for the interval of a single parameter.",
       "target": {"attr": "npars"},
-      "await": {"hint": "Set <b>params</b> to 1 and press Enter; watch <b>χ² max</b> drop."}
+      "await": {"hint": "Set <b>Parameters</b> to 1 and press Enter; watch <b>χ² max</b> drop."}
     },
     {
       "title": "Where the threshold comes out",

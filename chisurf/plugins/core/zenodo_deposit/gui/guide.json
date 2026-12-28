@@ -1,87 +1,85 @@
-{
- "_comment": "Guided tour of the Zenodo deposit tool. 'name' is the emtk control (a spec action, or a table).",
- "steps": [
+[
   {
-   "title": "Name the record",
-   "text": "In <b>1 · Create</b>, type the record's name: lower case, no spaces. It becomes the folder and the archive name. (Already have one? Pick it in the list at the top instead.)",
-   "target": {
-    "name": "new_name"
-   },
-   "await": {
-    "hint": "Type a name for the record."
-   }
+    "title": "Zenodo deposit",
+    "text": "Prepares measured data for Zenodo: you put files into a <b>record</b>, check every part of it, and upload it as a draft. Nothing leaves this computer before you have approved every part."
   },
   {
-   "title": "Make the record",
-   "text": "Give it a title, then press <b>Create record</b>; it stays grey until the name is valid. (A record a project script builds is under <i>Advanced</i>.)",
-   "target": {
-    "name": "create_record"
-   },
-   "await": {
-    "hint": "Create a record, or pick one in the list."
-   }
+    "title": "Load the example",
+    "text": "A small record with made-up files. Your own records folder is remembered; <b>My records</b> brings it back.",
+    "target": {
+      "name": "load_example"
+    },
+    "await": {
+      "hint": "Press <b>Load example</b>."
+    }
   },
   {
-   "title": "Put its data in",
-   "text": "Choose <b>Measurement</b> or <b>Calibration</b>, name the item, then <b>Add files…</b> or <b>Add folder…</b>. Files are hard-linked, never overwritten.",
-   "target": {
-    "name": "add_files"
-   }
+    "title": "Open a record",
+    "text": "Each row is one future Zenodo entry. <b>Review</b> tells how many of its parts are decided.",
+    "target": {
+      "name": "records"
+    },
+    "await": {
+      "hint": "Click <b>example-record</b>.",
+      "value": "example-record"
+    }
   },
   {
-   "title": "What Zenodo shows",
-   "text": "Fill in step 3: title, creators as <code>Family, Given</code>, description, keywords. What is missing is listed under the form. Then <b>Scan for review</b>.",
-   "target": {
-    "name": "scan_for_review"
-   }
+    "title": "Go to the review",
+    "text": "The second tab lists the parts of the record: each measurement, each calibration, and the metadata.",
+    "target": {
+      "name": "page.review"
+    },
+    "await": {
+      "hint": "Open the tab <b>2 · Review</b>."
+    }
   },
   {
-   "title": "Pick a record",
-   "text": "Each row is one future Zenodo entry. Its review lives beside the folder, never inside the upload. Click the record you want to check.",
-   "target": {
-    "name": "records_table"
-   },
-   "await": {
-    "hint": "Click a record."
-   }
+    "title": "Look at the parts",
+    "text": "Double click a file to read it. <b>⚠</b> marks a part the tool could not judge alone; hover the row for the reason. <b>Approve</b> in a row accepts that part, a right click offers <b>Reject</b>.",
+    "target": {
+      "name": "items"
+    }
   },
   {
-   "title": "Flagged items first",
-   "text": "Every measurement folder, calibration folder and metadata file is one row. A <b>⚠</b> means the builder could not decide alone: data was added, or a role was inferred. Hover a row for the reason, click it for the details.",
-   "target": {
-    "name": "items_table"
-   },
-   "await": {
-    "hint": "Click an item."
-   }
+    "title": "Approve",
+    "text": "An approval belongs to the content: if a file changes later, its part is open again. Read the parts first with your own data; here you may accept all at once.",
+    "target": {
+      "name": "approve_all"
+    },
+    "await": {
+      "hint": "Press <b>Approve all</b>."
+    }
   },
   {
-   "title": "Decide",
-   "text": "A row's <b>Approve</b> button binds your decision to the item's content: if it changes later, it is pending again. Right-click a row to <b>Reject</b> it (the record is blocked until it is fixed), undo a decision, or open it in ndX.",
-   "target": {
-    "name": "items_table"
-   }
+    "title": "Go to the upload",
+    "text": "The third tab builds the archive and sends it.",
+    "target": {
+      "name": "page.upload"
+    },
+    "await": {
+      "hint": "Open the tab <b>3 · Upload</b>."
+    }
   },
   {
-   "title": "Projects carry their data",
-   "text": "A ChiSurf project in the record that only <b>links</b> its data files would arrive on Zenodo with links that point nowhere: the upload stays locked until <b>Make projects self-contained</b> stores the data inside them -- or you tick the box below it and confirm, which writes the omission into the deposit's notes.",
-   "target": {
-    "name": "make_projects_self_contained"
-   }
+    "title": "Build the package",
+    "text": "Writes the archive that would be uploaded, beside the records folder. The table above then lists every file that Zenodo would receive.",
+    "target": {
+      "name": "build_package"
+    },
+    "await": {
+      "hint": "Press <b>Build package</b>."
+    }
   },
   {
-   "title": "Upload a draft",
-   "text": "<b>Before upload</b> lists the plan: every file that would be sent, replaced, kept or deleted, before anything leaves the machine. <b>Upload draft</b> stays grey until every item is approved and the package matches what you approved. It uploads into a Zenodo <i>draft</i> and checks the md5 there; nothing is published.",
-   "target": {
-    "name": "upload_draft"
-   }
+    "title": "Upload and publish",
+    "text": "<b>Upload draft</b> needs a Zenodo token (tab <b>Token</b>). A draft can be changed or deleted. <b>Publish</b>, under <b>DOI &amp; publish</b>, cannot be undone and asks three times. Do not upload the example.",
+    "target": {
+      "name": "upload_draft"
+    }
   },
   {
-   "title": "Publishing is separate",
-   "text": "<b>Approve publish</b> approves exactly this package; <b>Publish</b> is grey until the draft matches it. Publishing is irreversible.",
-   "target": {
-    "name": "publish_record"
-   }
+    "title": "Your own record",
+    "text": "Press <b>My records</b>, open <b>New record</b> in the tab <b>1 · Create</b>, give it a name and add your files. The line at the top always says what to do next."
   }
- ]
-}
+]

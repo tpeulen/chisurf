@@ -3,6 +3,7 @@
 import pathlib
 
 import numpy as np
+import pytest
 
 from chisurf.core.structure.trajectory_data import Trajectory
 
@@ -181,3 +182,22 @@ def test_command_line_atom_selection_maps_chain_letters_to_numbers():
 
     assert mdtraj_selection_string("B", 10, "CB").startswith("(chainid == 2) and (resid == 9)")
     assert mdtraj_selection_string("0", 1, "CA").startswith("(chainid == 0)")
+
+
+@pytest.mark.parametrize("name", ["broken.dcd", "broken.h5", "broken.pdb"])
+def test_an_unreadable_file_leaves_the_trajectory_on_screen(tmp_path, name):
+    """The window kept the old atoms while the next run would have read the broken file."""
+    from chisurf.plugins.traj.fret_trajectory.view_model import FretTrajectoryViewModel
+
+    source = tmp_path / "traj.dcd"
+    topology = _fret_trajectory(source, n_frames=4)
+    broken = tmp_path / name
+    broken.write_text("not a trajectory", encoding="utf-8")
+
+    model = FretTrajectoryViewModel()
+    model.set_topology(topology)
+    model.set_trajectory(str(source))
+    model.set_trajectory(str(broken))
+    assert model.filenames == [str(source)] and model.trajectory_file == str(source)
+    assert len(model.pdb) == 4
+    assert f"{broken} could not be read as a trajectory" in "\n".join(model.log_text())

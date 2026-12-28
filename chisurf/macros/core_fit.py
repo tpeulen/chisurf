@@ -23,6 +23,7 @@ from chisurf.core.project import ProjectArchive, capture_session
 from chisurf.core.project import fit_state as project_fit_state
 from chisurf.core.project import load_project as project_load_json
 from chisurf.core.project.archive import DATA_DIR, PROJECT_ARCHIVE_SUFFIX, PROJECT_JSON
+from chisurf.core.project.project import project_file_name, project_input_path
 from chisurf.core.project.storage import load_file, save_file
 from chisurf.emtk.datasets import (
     _BULK_PDA_KEYS as _BULK_PDA_KEYS,
@@ -179,19 +180,8 @@ def _project_archive_path(target_path: str, project_name: str) -> tuple[pathlib.
     """Return the ``.cs.pto`` save path and canonical project name."""
     path = pathlib.Path(target_path)
     if str(path).lower().endswith(PROJECT_ARCHIVE_SUFFIX):
-        return path, path.stem or project_name
+        return path, project_file_name(path) or project_name
     return path / f"{project_name}{PROJECT_ARCHIVE_SUFFIX}", project_name
-
-
-def _project_archive_input_path(project_path: str) -> pathlib.Path:
-    """Return a ``.cs.pto`` project path from a user-selected path."""
-    path = pathlib.Path(project_path)
-    if str(path).lower().endswith(PROJECT_ARCHIVE_SUFFIX):
-        return path
-    if path.is_dir():
-        return path / f"project{PROJECT_ARCHIVE_SUFFIX}"
-    # If no suffix, treat the path as a stem and append .cs.pto.
-    return pathlib.Path(f"{path}{PROJECT_ARCHIVE_SUFFIX}")
 
 
 def _current_project_root() -> pathlib.Path | None:
@@ -1613,12 +1603,12 @@ def load_fit_project(project_path: str):
     from chisurf.core.fitting.fit_export import import_fit
 
     datasets, fits = cs.local_session_lists()
-    return import_fit(_project_archive_input_path(project_path), datasets, fits)
+    return import_fit(project_input_path(project_path), datasets, fits)
 
 
 def _load_project_archive(project_path: str) -> CSProject:
     """Load a full project from a ``.cs.pto`` container."""
-    return load_file(_project_archive_input_path(project_path))
+    return load_file(project_input_path(project_path))
 
 
 def load_project_data(project_path: str) -> list:
@@ -1942,7 +1932,7 @@ def load_project(project_path: str):
     """Replace science and its synchronous presentation through one owner transaction."""
     from chisurf.server.services.projects import _public_transition
 
-    archive_path = _project_archive_input_path(project_path)
+    archive_path = project_input_path(project_path)
     from chisurf.core.api._proxies import ProxyDatasetList, ProxyFitList
     from chisurf.core.project import storage
 

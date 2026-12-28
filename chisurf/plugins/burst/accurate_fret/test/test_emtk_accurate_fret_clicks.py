@@ -211,13 +211,12 @@ def test_each_channel_list_opens_and_a_click_on_a_column_maps_it(app, bursts, na
 def test_calibrate_click_is_refused_with_the_reason_until_a_table_is_loaded_then_runs(app, bursts):
     draw(app, frames=3)
     click(app, rect_of(app, "Calibrate"))
-    assert (
-        app.controller.status == "The donor channel (I_DD) column is not mapped."
-        and app.model.result is None
-    )
+    assert app.model.result is None and not app.controller.running  # greyed
+    assert "Pick a burst table in the Input section first." in draw(app).strings
     load_by_clicks(app, bursts)
     painter = calibrate_by_click(app)
-    assert app.controller.status == "Accurate FRET calibrated." and app.model.result is not None
+    assert app.model.result is not None
+    assert app.controller.status.startswith("Accurate FRET calibrated.")
     factors = {row["factor"]: row["value"] for row in app.model.factor_rows()}
     # the factors planted in the simulated bursts
     assert float(factors["α"]) == pytest.approx(ALPHA, abs=0.01)
@@ -482,7 +481,9 @@ def test_guide_button_starts_the_tour_and_the_awaited_calibrate_step_waits_for_t
     assert tour.active
     load_by_clicks(app, bursts)
     # jump to the Calibrate step (the Next button is exercised in test_the_tour_next_and_prev_buttons_can_be_clicked)
-    index = next(i for i, step in enumerate(tour.steps) if step.get("await"))
+    index = next(
+        i for i, step in enumerate(tour.steps) if step["target"].get("action") == "Calibrate"
+    )
     tour.start(index)
     draw(app)
     assert tour.awaiting

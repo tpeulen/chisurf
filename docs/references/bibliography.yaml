@@ -696,6 +696,17 @@ digman2005b:
   note: "RICS: the raster scan's own pixel and line dwell times encode a range of lag times, so a normal image stack yields diffusion."
   topics: [imaging, fcs]
 
+hendrix2016:
+  authors: J. Hendrix, T. Dekens, W. Schrimpf, D. C. Lamb
+  title: Arbitrary-Region Raster Image Correlation Spectroscopy
+  journal: Biophysical Journal
+  year: 2016
+  volume: 111
+  pages: 1785-1796
+  doi: 10.1016/j.bpj.2016.09.012
+  note: "RICS in a region of any shape: every lag is divided by the number of pixel pairs the region holds at that lag, so the amplitude does not depend on the size or shape of the region."
+  topics: [imaging, fcs]
+
 kolin2006:
   authors: D. L. Kolin, D. Ronis, P. W. Wiseman
   title: "k-Space Image Correlation Spectroscopy: A Method for Accurate Transport Measurements Independent of Fluorophore Photophysics"
@@ -3653,6 +3664,16 @@ skilling1984:
   note: The Skilling-Bryan MEM iteration that IMP.bff's MaxEntQp engine implements.
   topics: [fitting, maxent]
 
+skilling1989:
+  authors: J. Skilling
+  title: Classic Maximum Entropy
+  journal: "Maximum Entropy and Bayesian Methods (ed. J. Skilling), Springer Netherlands"
+  year: 1989
+  pages: 45-52
+  doi: 10.1007/978-94-015-7860-8_3
+  note: "The entropy as a prior with the measure that is flat in the square root of the amplitudes; the Gaussian approximation of the posterior that gives error bars of quantities read from a maximum-entropy distribution."
+  topics: [fitting, maxent]
+
 gull1984:
   authors: S. F. Gull, J. Skilling
   title: Maximum entropy method in image processing
@@ -4367,6 +4388,17 @@ miyazawa1996:
   pages: 623-644
   doi: 10.1006/jmbi.1996.0114
   note: The contact potential behind the Miyazawa-Jernigan term of ProteinMC.
+  topics: [structure]
+
+liwo1997:
+  authors: A. Liwo, S. Ołdziej, M. R. Pincus, R. J. Wawak, S. Rackovsky, H. A. Scheraga
+  title: A united-residue force field for off-lattice protein-structure simulations. I. Functional forms and parameters of long-range side-chain interaction potentials from protein crystal data
+  journal: Journal of Computational Chemistry
+  year: 1997
+  volume: 18
+  pages: 849-873
+  doi: 10.1002/(SICI)1096-987X(199705)18:7<849::AID-JCC1>3.0.CO;2-R
+  note: The side-chain pair energies (Gay-Berne-Vorobjev form) behind the Iso-UNRES term of ProteinMC.
   topics: [structure]
 
 # ── DEER / pulsed EPR distances ─────────────────────────────────────

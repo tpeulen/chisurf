@@ -208,6 +208,21 @@ def test_reaction_model_autoscale_matches_the_data_integral():
     )
 
 
+def test_the_point_behind_the_range_does_not_scale_the_reaction():
+    """The range excludes its end, as in the fit; the sum took one point more."""
+    fit = _make_fit()
+    model = fit.model
+    model.autoscale = True
+    fit.fit_range = (0, 40)
+    model.update()
+    before = np.array(model.y)
+    y = np.array(fit.data.y)
+    y[40] += 1e6
+    fit.data.y = y
+    model.update()
+    np.testing.assert_allclose(model.y, before)
+
+
 def test_the_reaction_starts_at_the_time_of_mixing():
     """A <=> B has a closed solution; the first point need not be the moment of mixing."""
     fit = _make_fit()

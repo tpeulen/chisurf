@@ -240,9 +240,13 @@ def _two_cde(run: str, setup: Mapping, table: Mapping, tau: float) -> dict[str, 
             )
         result = compute_2cde(dict(frame), tttrs, **kw)
         out[column] = np.asarray(result[column], dtype=float)
-        write_2cde_container(
-            result, variant, parameters={"tau": tau, "variant": variant}, analysis_folder=str(run)
-        )
+        if np.isfinite(out[column]).any():  # else there is nothing to store
+            write_2cde_container(
+                result,
+                variant,
+                parameters={"tau": tau, "variant": variant},
+                analysis_folder=str(run),
+            )
     return out
 
 

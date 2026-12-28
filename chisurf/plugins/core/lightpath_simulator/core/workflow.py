@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
@@ -16,6 +17,8 @@ from chisurf.plugins.core.lightpath_simulator.backend.simulator import (
 
 if TYPE_CHECKING:
     from mmfdb.repository import MFDatabase
+
+logger = logging.getLogger(__name__)
 
 
 def _database_type():
@@ -53,6 +56,32 @@ def has_absorption(spectrum_types) -> bool:
         ``True`` when any of :data:`ABSORPTION_SPECTRUM_TYPES` is present.
     """
     return any(name in spectrum_types for name in ABSORPTION_SPECTRUM_TYPES)
+
+
+#: Spectrum types that say how well a detector counts photons, the quantum efficiency first.
+DETECTION_SPECTRUM_TYPES = ("quantum_efficiency", "responsivity")
+
+#: Photon energy times wavelength over the elementary charge, h·c/e (V·nm).
+HC_OVER_E = 1239.84198
+
+
+def _efficiency_from_responsivity(wavelengths, responsivity) -> np.ndarray:
+    """Quantum efficiency of a responsivity curve (A/W): ``R·h·c/(e·λ)``.
+
+    A detector with internal gain, or a curve in relative units, gives more than one electron per
+    photon. The gain is not part of the record, so such a curve is scaled to a peak of one: it
+    keeps its shape, and signals of this detector compare with each other but not with those of
+    another detector.
+    """
+    wavelengths = np.asarray(wavelengths, dtype=np.float64)
+    efficiency = np.asarray(responsivity, dtype=np.float64) * HC_OVER_E / wavelengths
+    if efficiency.size and np.nanmax(efficiency) > 1.0:
+        logger.warning(
+            "A responsivity of up to %.3g A/W includes a gain; the curve is used relative to its peak.",
+            float(np.nanmax(responsivity)),
+        )
+        return _peak_normalised(efficiency)
+    return efficiency
 
 
 def _peak_normalised(values: np.ndarray) -> np.ndarray:
@@ -101,20 +130,27 @@ class MFDatabaseAdapter:
         """Return one MMFDB probe spectrum as ``(wavelengths, values)`` arrays.
 
         A request for ``"absorption"`` falls back to the probe's excitation
-        scan (see :data:`ABSORPTION_SPECTRUM_TYPES`), peak-normalised onto the
-        convention the stored absorption curves follow — the simulator scales
-        an absorption spectrum by the extinction coefficient, so it has to
-        arrive with a peak of one, which excitation records do not guarantee.
+        scan (see :data:`ABSORPTION_SPECTRUM_TYPES`). Either is scaled to a peak
+        of one, because the simulator multiplies it by the extinction
+        coefficient and not every stored curve has that peak. A request for
+        ``"quantum_efficiency"`` falls back to the detector's responsivity
+        (:func:`_efficiency_from_responsivity`).
         """
+        absorption = spectrum_type == ABSORPTION_SPECTRUM_TYPES[0]
         rec = self.db.get_spectrum_record(probe_id, spectrum_type)
+        if rec is None and absorption:
+            for fallback in ABSORPTION_SPECTRUM_TYPES[1:]:
+                rec = rec or self.db.get_spectrum_record(probe_id, fallback)
         if rec is not None:
-            return (rec["wavelengths"], rec["intensity_values"])
-        if spectrum_type != ABSORPTION_SPECTRUM_TYPES[0]:
-            return None
-        for fallback in ABSORPTION_SPECTRUM_TYPES[1:]:
-            rec = self.db.get_spectrum_record(probe_id, fallback)
+            values = rec["intensity_values"]
+            return (rec["wavelengths"], _peak_normalised(values) if absorption else values)
+        if spectrum_type == DETECTION_SPECTRUM_TYPES[0]:
+            rec = self.db.get_spectrum_record(probe_id, DETECTION_SPECTRUM_TYPES[1])
             if rec is not None:
-                return (rec["wavelengths"], _peak_normalised(rec["intensity_values"]))
+                wavelengths = rec["wavelengths"]
+                return wavelengths, _efficiency_from_responsivity(
+                    wavelengths, rec["intensity_values"]
+                )
         return None
 
     def get_standardized_optical_properties(self, probe_id: int) -> dict[str, Any]:
@@ -218,6 +254,7 @@ def _simulate_with_db(graph: dict[str, Any], db: MFDatabase) -> dict[str, Any]:
         "detector_signals": serialize_numpy(sim.get_detector_signals()),
         "crosstalk_matrices": serialize_numpy(sim.get_crosstalk_matrices()),
         "instrument_setting": setting.to_dict() if setting else None,
+        "warnings": list(sim.warnings),
     }
 
 
@@ -444,7 +481,7 @@ def get_probes_info(db_path: str | None = None) -> dict[str, Any]:
                     "has_abs": has_absorption(types),
                     "has_em": "emission" in types,
                     "has_trans": "transmission" in types,
-                    "has_qe": "quantum_efficiency" in types,
+                    "has_qe": any(name in types for name in DETECTION_SPECTRUM_TYPES),
                     "qy": qy,
                     "ec": ec,
                 }

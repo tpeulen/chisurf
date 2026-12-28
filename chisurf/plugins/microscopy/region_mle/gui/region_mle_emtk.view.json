@@ -22,8 +22,11 @@
              "description": "IRF TTTR measurement (the first file is used), picked from the Datasets workspace."},
             {"type": "custom", "key": "region_list", "target": "regions", "title": "Analysis region",
              "description": "Restricts which of the detected regions are fitted — one cell, one illuminated patch, a field with the bright edge cropped off. Draw one, or load a saved region, a mask or a segmentation; several combine by the rule below. Empty = the whole frame."},
+            {"type": "choice", "attr": "detector", "label": "Detector", "options_source": "detector_names", "call": "select_detector",
+             "hidden_when": {"attr": "one_detector", "equals": true},
+             "description": "The detector of the setup whose photons are fitted. Selecting one takes over its channels, fit window, corrections and IRF."},
             {"type": "value", "attr": "detector_chs_text", "kind": "str", "label": "Detector channels",
-             "description": "Space-separated routing channels; even = VV, odd = VH."},
+             "description": "Space-separated routing channels, VV and VH in turn (0 1: VV on channel 0, VH on channel 1)."},
             {"type": "value", "attr": "mtr_start", "kind": "int", "label": "Fit start", "minimum": 0, "maximum": 1000000,
              "description": "Fit-window start on the binned micro-time axis."},
             {"type": "value", "attr": "mtr_stop", "kind": "int", "label": "Fit stop", "minimum": 1, "maximum": 1000000,
@@ -61,7 +64,6 @@
               {"type": "toggle", "attr": "soft_bifl_scatter", "label": "BIFL scatter", "description": "Reduce Istar by the background contribution."}
             ]},
             {"type": "button_row", "description": "Load the demo, preview the regions, run the fit or export the table.", "buttons": [
-              {"label": "Load example", "icon": "🧪", "action": "load_example", "description": "Simulate a field whose regions have known lifetimes, detect them with the standard workflow, and fill this panel in — so a fitted lifetime can be checked against an answer."},
               {"label": "Preview", "action": "request_preview", "description": "Measure the regions about to be fitted, without fitting them — the same regions the run uses."},
               {"label": "Run", "role": "primary", "icon": "▶️", "action": "request_run", "description": "Fit every detected region in every selected file; writes molecule_data.tsv + joint_output.tsv."},
               {"label": "Export…", "icon": "📤", "action": "request_export", "description": "Export the combined per-molecule table (all files) to a TSV/CSV."}

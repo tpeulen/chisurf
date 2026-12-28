@@ -142,7 +142,7 @@ def start_two_cde(controller) -> bool:
     from chisurf.plugins.burst.workspace_io import is_burst_source
 
     model = controller.model
-    if model.is_running or not model.folder:
+    if model.is_running or model.can_run():
         return False
     folder = Path(model.folder).expanduser()
     if not is_burst_source(folder):

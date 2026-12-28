@@ -119,6 +119,10 @@ Moved here unchanged: notes that are history, done work or standing rules rather
   `leakage_from_donor_only`. It is *not* the legacy MFD fraction-of-all-donor-photons
   `R_D0/(G_D0 + R_D0)` (= `alpha/(1+alpha)`), which `pda/nusiance.py` keeps on purpose
   for the PDA models. Mixing the two biases every corrected `E`.
+  The light path is asked by role (donor, acceptor; donor laser, acceptor laser), never by
+  position. With names that did not match, the prior of Cy3B/ATTO 647N was gamma nan, alpha 0,
+  delta 26.7 instead of 1.25, 0.075, 0.0375 and nothing said so (`lightpath_simulator/core/parameters.py`,
+  `core/fluorescence/fret/calibration.py`; `test/fitting/test_fret_calibration.py`).
 - **Per-burst E-S core** — `chisurf/core/fluorescence/burst/es.py`:
   `apparent_es` (raw proximity ratio + raw stoichiometry) and `corrected_es`
   (three-cube corrected `E` and `S`, reusing `crosstalk.correct_three_cube`).

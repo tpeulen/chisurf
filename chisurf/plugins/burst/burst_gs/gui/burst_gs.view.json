@@ -60,7 +60,7 @@
                 {
                   "type": "value",
                   "attr": "macro_time_resolution_ns",
-                  "label": "Macro-time tick [ns]",
+                  "label": "Macro-time tick (ns)",
                   "kind": "float",
                   "decimals": 4,
                   "minimum": 0.0,
@@ -102,7 +102,7 @@
                 {
                   "type": "value",
                   "attr": "sim_k_forward",
-                  "label": "k(1→2) [1/s]",
+                  "label": "k(1→2) (1/s)",
                   "kind": "float",
                   "decimals": 1,
                   "minimum": 0.1,
@@ -112,7 +112,7 @@
                 {
                   "type": "value",
                   "attr": "sim_k_backward",
-                  "label": "k(2→1) [1/s]",
+                  "label": "k(2→1) (1/s)",
                   "kind": "float",
                   "decimals": 1,
                   "minimum": 0.1,
@@ -142,7 +142,7 @@
                 {
                   "type": "value",
                   "attr": "sim_photon_rate_khz",
-                  "label": "Photon rate [kHz]",
+                  "label": "Photon rate (kHz)",
                   "kind": "float",
                   "decimals": 1,
                   "minimum": 0.1,
@@ -196,7 +196,7 @@
                 {
                   "type": "value",
                   "attr": "initial_rate",
-                  "label": "Initial rate [1/s]",
+                  "label": "Initial rate (1/s)",
                   "kind": "float",
                   "decimals": 1,
                   "minimum": 0.1,
@@ -204,10 +204,17 @@
                   "description": "Starting value for every rate. Rates are optimised in log space, so this only needs to be the right order of magnitude."
                 },
                 {
+                  "type": "value",
+                  "attr": "efficiencies",
+                  "label": "Efficiencies",
+                  "kind": "str",
+                  "description": "FRET efficiency of every state, comma separated (0.25, 0.75): where the fit starts, or the values it holds with Fix efficiencies. Empty: the start is taken from the bursts."
+                },
+                {
                   "type": "toggle",
                   "attr": "fix_efficiencies",
                   "label": "Fix efficiencies",
-                  "description": "Hold the per-state efficiencies at their starting values and fit only the rates. Worth doing when the efficiencies are known from a static measurement: rates and efficiencies are the most strongly correlated pair in this problem."
+                  "description": "Hold the efficiencies given above and fit only the rates. Worth doing when the efficiencies are known from a static measurement: rates and efficiencies are the most strongly correlated pair in this problem."
                 },
                 {
                   "type": "choice",
@@ -307,13 +314,13 @@
                     },
                     {
                       "key": "rate",
-                      "label": "k [1/s]",
+                      "label": "k (1/s)",
                       "width": 120,
                       "description": "Fitted rate constant."
                     },
                     {
                       "key": "time",
-                      "label": "1/k [µs]",
+                      "label": "1/k (µs)",
                       "width": 120,
                       "description": "Mean waiting time for that transition — usually the more intuitive number."
                     }

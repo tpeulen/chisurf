@@ -9,7 +9,7 @@ import pathlib
 from typing import Any
 
 import numpy as np
-from tttrlib import setup_channel_map, setup_gates
+from tttrlib import ranges_to_inclusive, setup_definition, setup_gates
 
 from chisurf.core.fluorescence.excitation import (
     remembered_gate_check,
@@ -26,7 +26,7 @@ except Exception:
 _log = logging.getLogger(__name__)
 
 CACHE_DIR_NAME = ".tttr_image_cache"
-CACHE_VERSION = "3"
+CACHE_VERSION = "4"
 
 
 def scanner_params(file_path):
@@ -96,9 +96,12 @@ def channels_signature(channels_map: dict[str, list[dict]]) -> list[dict]:
 
 
 def mosaic_hash(
-    file_path: pathlib.Path, channels_map: dict[str, list[dict]], reading_routine: str | None
+    file_path: pathlib.Path,
+    channels_map: dict[str, list[dict]],
+    reading_routine: str | None,
+    max_side: int = 512,
 ) -> str:
-    """Return a stable cache signature for a mosaic image load."""
+    """Return a stable cache signature for a mosaic image load of at most *max_side* pixels."""
     try:
         st = file_path.stat()
         payload = {
@@ -108,21 +111,26 @@ def mosaic_hash(
             "mtime_ns": getattr(st, "st_mtime_ns", int(st.st_mtime * 1e9)),
             "reading": str(reading_routine) if reading_routine is not None else "Auto",
             "channels": channels_signature(channels_map),
+            "max_side": int(max_side),
         }
         s = json.dumps(payload, sort_keys=True)
         return hashlib.sha1(s.encode("utf-8")).hexdigest()[:16]
     except Exception:
         fallback_str = (
-            f"{file_path}_{reading_routine}_{json.dumps(channels_signature(channels_map))}"
+            f"{file_path}_{reading_routine}_{max_side}_"
+            f"{json.dumps(channels_signature(channels_map))}"
         )
         return hashlib.sha1(fallback_str.encode("utf-8")).hexdigest()[:16]
 
 
 def mosaic_cache_file(
-    file_path: pathlib.Path, channels_map: dict[str, list[dict]], reading_routine: str | None
+    file_path: pathlib.Path,
+    channels_map: dict[str, list[dict]],
+    reading_routine: str | None,
+    max_side: int = 512,
 ) -> pathlib.Path:
     """Return the on-disk cache file path for a mosaic."""
-    key = mosaic_hash(file_path, channels_map, reading_routine)
+    key = mosaic_hash(file_path, channels_map, reading_routine, max_side)
     return cache_dir_for(file_path) / f"{file_path.stem}_mosaic_{key}.npz"
 
 
@@ -136,10 +144,11 @@ def save_mosaic_cache(
     rows: int,
     tile_w: int,
     tile_h: int,
+    max_side: int = 512,
 ) -> None:
     """Save a computed mosaic to disk cache."""
     try:
-        cache_path = mosaic_cache_file(file_path, channels_map, reading_routine)
+        cache_path = mosaic_cache_file(file_path, channels_map, reading_routine, max_side)
         lab_arr = np.array(labels, dtype=object)
         np.savez_compressed(
             str(cache_path),
@@ -155,11 +164,14 @@ def save_mosaic_cache(
 
 
 def load_mosaic_cache(
-    file_path: pathlib.Path, channels_map: dict[str, list[dict]], reading_routine: str | None
+    file_path: pathlib.Path,
+    channels_map: dict[str, list[dict]],
+    reading_routine: str | None,
+    max_side: int = 512,
 ) -> tuple[np.ndarray, list[str], int, int, int, int] | None:
     """Load a cached mosaic if present."""
     try:
-        cache_path = mosaic_cache_file(file_path, channels_map, reading_routine)
+        cache_path = mosaic_cache_file(file_path, channels_map, reading_routine, max_side)
         if not cache_path.exists():
             return None
         with np.load(str(cache_path), allow_pickle=True) as z:
@@ -233,8 +245,8 @@ def compute_entry_stack_cached(
         params["channels"] = list(det_chs)
     if mtr is not None and isinstance(mtr, (list, tuple)) and len(mtr) == 2:
         try:
-            a, b = int(mtr[0]), int(mtr[1])
-            params["micro_time_ranges"] = [(a, b)]
+            # the setup's gates end before their second value, the image's include it
+            params["micro_time_ranges"] = ranges_to_inclusive([(int(mtr[0]), int(mtr[1]))])
         except Exception:
             pass
 
@@ -295,8 +307,10 @@ def get_combo_stack(
         try:
             st = compute_entry_stack_cached(tttr_obj, file_path, det_chs, mtr, reading_routine)
             stacks.append(st)
-        except Exception:
-            continue
+        except Exception as exc:
+            _log.warning(
+                "%s: no image of channels %s, gate %s: %s", file_path.name, det_chs, mtr, exc
+            )
     return sum_stacks_with_padding(stacks)
 
 
@@ -324,22 +338,23 @@ def get_magma_lut(n: int = 256) -> np.ndarray | None:
         return None
 
 
-def group_channels_by_detector(channels_map: dict[str, list[dict]]) -> dict[str, list[dict]]:
-    """Collapse window_detector combos into detector-only combos."""
-    grouped: dict[str, list[dict]] = {}
-    try:
-        for key, entries in (channels_map or {}).items():
-            if not isinstance(key, str):
-                det_name = str(key)
-            else:
-                parts = key.split("_", 1)
-                det_name = parts[1] if len(parts) > 1 else parts[0]
-            lst = grouped.setdefault(det_name, [])
-            if isinstance(entries, list):
-                lst.extend(entries)
-    except Exception:
-        return channels_map
-    return grouped
+def detector_entries(setup: dict[str, Any] | None) -> dict[str, list[dict]]:
+    """What is summed into the image of each detector of *setup*: one entry per micro-time gate.
+
+    A detector without a gate takes every micro time. The excitation windows of the setup are not
+    part of an image: they say when a laser fires, and the gates already select its photons.
+    Without detectors there is one image of all photons.
+    """
+    gates = setup_gates(setup)
+    detectors = setup_definition(setup).get("detectors") or {}
+    entries = {
+        str(name): [
+            {"detector_chs": list(detector.get("chs") or []), "micro_time_range": gate}
+            for gate in gates.get(name) or [None]
+        ]
+        for name, detector in detectors.items()
+    }
+    return entries or {"Image": [{"detector_chs": [], "micro_time_range": None}]}
 
 
 def resize_nn(a: np.ndarray, shape: tuple[int, int]) -> np.ndarray:
@@ -497,29 +512,10 @@ def load_image(
     else:
         applied_setup = setup_settings
 
-    # The windows × detectors map, falling back to a single default image when it is empty.
-    try:
-        channels_map = setup_channel_map(applied_setup)
-        if not channels_map:
-            channels_map = {
-                "Image": [
-                    {
-                        "window_range": (None, None),
-                        "detector_chs": [],
-                        "micro_time_range": (None, None),
-                    }
-                ]
-            }
-        channels_map = group_channels_by_detector(channels_map)
-    except Exception:
-        channels_map = {
-            "Image": [
-                {"window_range": (None, None), "detector_chs": [], "micro_time_range": (None, None)}
-            ]
-        }
+    channels_map = detector_entries(applied_setup)
 
     # Try cache first
-    cached = load_mosaic_cache(file_path, channels_map, reading_routine)
+    cached = load_mosaic_cache(file_path, channels_map, reading_routine, max_side)
     if cached is not None:
         mosaic, labels, cols, rows, tile_w, tile_h = cached
     else:
@@ -536,7 +532,16 @@ def load_image(
             return None
         mosaic, labels, cols, rows, tile_w, tile_h = rendered
         save_mosaic_cache(
-            file_path, channels_map, reading_routine, mosaic, labels, cols, rows, tile_w, tile_h
+            file_path,
+            channels_map,
+            reading_routine,
+            mosaic,
+            labels,
+            cols,
+            rows,
+            tile_w,
+            tile_h,
+            max_side,
         )
 
     line = windows_message(
@@ -570,18 +575,7 @@ def save_tiff_stacks(
         p = pathlib.Path(path_str)
         try:
             tttr_obj = open_tttr(p, reading_routine)
-            channels_map = setup_channel_map(setup_in_data(setup_settings, tttr_obj))
-            if not channels_map:
-                channels_map = {
-                    "Image": [
-                        {
-                            "window_range": (None, None),
-                            "detector_chs": [],
-                            "micro_time_range": (None, None),
-                        }
-                    ]
-                }
-            channels_map = group_channels_by_detector(channels_map)
+            channels_map = detector_entries(setup_in_data(setup_settings, tttr_obj))
             for combo_name, entries in channels_map.items():
                 stack = get_combo_stack(tttr_obj, p, entries, reading_routine)
                 if stack is None:

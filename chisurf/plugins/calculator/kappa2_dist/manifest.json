@@ -2,6 +2,7 @@
   "id": "kappa2_dist",
   "version": "1.1.0",
   "display_name": "Tools:Calculators:Kappa2 Distribution",
+  "keywords": ["orientation factor", "kappa squared", "κ²", "anisotropy", "cone", "dye orientation", "R0 error"],
   "description": "Calculate and visualise the k² orientation-factor distribution for FRET using WIC, DWT, or isotropic models.",
   "authors": [
     "Thomas-Otavio Peulen"

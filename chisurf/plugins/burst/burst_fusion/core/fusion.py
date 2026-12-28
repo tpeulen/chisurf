@@ -1000,7 +1000,7 @@ def write_fused_runs(
             macro_time_resolution=None,
         )
         run = fused_run_name(source_run, analysis.settings)
-        source_table = f"{container}/{source_run}" if source_run else str(container)
+        source_table = run_path(container, source_run)
         # The fused bursts are a burst selection -- new burst boundaries, found by fusing a
         # search -- so they are stored as one: every reader (ndX, the burst tools, the workspace)
         # takes them as a run. The algorithm, the fusion settings and the parent edge to the

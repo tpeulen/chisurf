@@ -1,6 +1,12 @@
 # ChiSurf Settings
 
-This destination edits settings_chisurf.yaml, the file every ChiSurf tool reads its defaults from.
+Change the settings that every tool of ChiSurf starts from (the file `settings_chisurf.yaml`).
+
+## Steps
+
+1. Type a word into the search box, for example `language` or `cpu`.
+2. Change the value.
+3. Press **Save**. **Reload** brings the stored values back.
 
 ## Language
 

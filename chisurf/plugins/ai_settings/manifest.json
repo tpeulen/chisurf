@@ -2,6 +2,7 @@
   "id": "ai_settings",
   "version": "1.0.0",
   "display_name": "Tools:AI Settings",
+  "keywords": ["API key", "language model", "LLM", "provider", "assistant"],
   "description": "AI Settings plugin for configuring API providers and backends.",
   "authors": [
     "Thomas-Otavio Peulen"
@@ -12,6 +13,7 @@
   ],
   "icon": "🤖",
   "menu_hidden": true,
+  "opened_from": "setup",
   "settings_panel": {
     "key": "ai",
     "label": "AI Settings",

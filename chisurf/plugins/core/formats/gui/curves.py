@@ -167,6 +167,22 @@ class CurvesModel:
         )
         return added > 0
 
+    def load_example(self) -> None:
+        """A simulated decay with VV and VH in one column, cut and assigned, ready to be written."""
+        from chisurf.core.settings import get_path
+        from chisurf.plugins.core.formats import example
+
+        curve, info = example.write_example(get_path("settings") / "demos" / "curve_import")
+        self.clear()
+        self.read_info_file(str(info))
+        self.layout, self.dx = "halves", example.CHANNEL_WIDTH
+        self.output_path = str(example.free_name(curve.parent))
+        self.add_paths([curve])
+        for row, channel in zip(self.rows, (example.PARALLEL, example.PERPENDICULAR)):
+            row["channel"], row["sample"] = f"{example.DETECTOR}/{channel}", "example dye"
+        self._check_rows()
+        self.status_text = "Example: one file with two decays (VV, then VH) of a simulated dye."
+
     def recut(self) -> None:
         """Cut the files again under the chosen layout (the rows are reset)."""
         files = list(dict.fromkeys(s.file for s in self.slices))
@@ -251,6 +267,14 @@ class CurvesModel:
             samples,
             dx=self.dx or None,
         )
+
+    def enabled(self, name: str) -> bool:
+        """The buttons that work on the listed curves wait for one."""
+        if name in ("write", "recut", "clear"):
+            return bool(self.slices)
+        if name == "read_info_file":
+            return bool(str(self.info_path).strip())
+        return True
 
     def write(self) -> pathlib.Path | None:
         if not self.output_path:

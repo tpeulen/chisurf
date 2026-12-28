@@ -112,13 +112,10 @@ def test_the_completion_marks_follow_the_view_model_conditions(monkeypatch):
     def marks(m):
         return [m.step_complete(i) for i in range(5)] if hasattr(m, "step_complete") else None  # noqa: E731
 
-    assert marks(native) == [
-        True,
-        True,
-        True,
-        False,
-        True,
-    ]  # a fit exists (Files & fit), no results yet (Run)
+    # Welcome is open, a fit exists (Files & fit); the data were not looked at, nothing ran
+    assert marks(native) == [True, False, True, False, False]
+    native.go_to(1)
+    assert marks(native) == [True, True, True, False, False]
     assert base.fit_selected and native.fit_selected
     native.selected_fit_name = base.selected_fit_name = "nope"
     native.refresh_completion()
@@ -293,18 +290,19 @@ def test_a_batch_writes_the_planted_rows_to_csv_zip_and_docx(tmp_path):
         "fit.set_dataset",
         "fit.run",
     ] * 2
-    # the template keeps the last run's fitted tau and its own fixed flags
+    # the template has its own values and fixed flags again
     assert [[p.name, p.value, p.fixed] for p in session.fits[0].model.parameters_all] == [
-        ["tau", 1.0 + 0.5 * 3, False],
+        ["tau", 4.0, False],
         ["amplitude", 0.5, False],
         ["offset", 0.0, True],
     ]
     assert progress == ["1/4: Sample A", "2/4: Sample C", "3/4: run_01.sm", "4/4: run_02.sm"]
     assert native.outputs == [
-        f"CSV: {out / 'results.csv'}",
-        f"DOCX: {out / 'results.docx'}",
-        f"Per-run exports (ZIP): {out / 'results_fit_results.zip'}",
+        "CSV: results.csv",
+        "DOCX: results.docx",
+        "Per-run exports (ZIP): results_fit_results.zip",
     ]
+    assert all((out / line.split(": ")[1]).is_file() for line in native.outputs)
 
 
 def test_no_data_no_fit_and_a_missing_csv_are_lines_and_a_chooser():
@@ -384,7 +382,7 @@ def test_a_failing_fit_is_reported_in_the_window(tmp_path):
     native.run()
     native.wait()
     assert (
-        native.message == "Batch failed: fit server is gone"
+        native.message == "Batch failed: no item was fitted. run_01.sm: fit server is gone"
         and not native.message_ok
         and not native.running
     )

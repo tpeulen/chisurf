@@ -294,9 +294,8 @@ bad = sorted(m for m in sys.modules if m == 'chisurf.gui' or m.startswith('chisu
 assert not bad, 'chisurf.gui imported: ' + ', '.join(bad[:5])
 print('QT-FREE OK')
 """
-    # The caller's path too: the tool must draw with the emtk under test, not with an installed one.
-    path = os.pathsep.join(p for p in (str(REPO), os.environ.get("PYTHONPATH")) if p)
-    env = dict(os.environ, PYTHONPATH=path)
+    # the packages this test runs with (a checkout of emtk), not the ones installed
+    env = dict(os.environ, PYTHONPATH=os.pathsep.join([str(REPO), *filter(None, sys.path)]))
     done = subprocess.run(
         [sys.executable, "-c", script], cwd=REPO, env=env, capture_output=True, text=True
     )

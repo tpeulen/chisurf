@@ -25,9 +25,10 @@ from typing import Any
 from emtk.i18n import tr
 
 from chisurf.core.setup_channel_definition import ChannelDefinition
+from chisurf.core.support.messages import plain_message, short_address
 from chisurf.emtk.background_build import BackgroundBuild
 from chisurf.emtk.jobs import SnapshotJob
-from chisurf.emtk.tool_hub import ToolHubApp
+from chisurf.emtk.tool_hub import ToolHubApp, step_windows
 from chisurf.plugins.core.formats.address import canonical_address
 
 from ..workflow_context import (
@@ -77,21 +78,22 @@ STEPS: list[dict[str, Any]] = [
         "icon": "⚙️",
         "role": "setup",
         "help": str(HERE / "setup_selection_help.md"),
-        "description": "Select detector setup, channel routing, and excitation windows.",
+        "description": "Which detector records which colour and polarisation, and when each laser fires.",
     },
     {
         "name": "1. Data Selection",
         "icon": "📂",
         "role": "data",
         "help": str(HERE / "data_selection_help.md"),
-        "description": "Select raw TTTR files used by all later steps.",
+        "description": "Choose the photon files all later steps read, and say what each one is: the measurement, "
+        "its buffer, the IRF or a reference dye.",
     },
     {
         "name": "2. Burst Selection",
         "icon": "🔍",
         "role": "selection",
         "plugin": "burst/burst_selection",
-        "description": "Define detector channels and find/filter bursts from TTTR data.",
+        "description": "Find the bursts in the measurements. The plots update as you change the search; Next keeps the bursts.",
     },
     {
         "name": "2.1 Burst Fusion (optional)",
@@ -111,9 +113,9 @@ STEPS: list[dict[str, Any]] = [
         "plugin": "burst/burst_variance",
         # Simple: not shown, run with its defaults once the bursts are there
         "background": True,
-        "description": "Burst-level feature: are FRET (BVA), the stoichiometry (SVA, PIE / ALEX) and the "
-        "anisotropies (AVA, polarisation-resolved detectors) constant inside each burst? Stores the SDs "
-        "and a class per analysis (1 static, 0 dynamic, -1 untested) beside the bursts.",
+        "description": "Is the FRET efficiency (BVA), the stoichiometry (SVA, PIE / ALEX data) or the anisotropy (AVA, "
+        "polarisation-resolved detectors) constant inside each burst? Every burst gets its standard "
+        "deviations and a class: 1 static, 0 dynamic, -1 untested.",
     },
     {
         "name": "2.3 Burst 2CDE",
@@ -121,15 +123,16 @@ STEPS: list[dict[str, Any]] = [
         "role": "two_cde",
         "plugin": "burst/burst_2cde",
         "background": True,
-        "description": "Burst-level feature: the FRET-2CDE / ALEX-2CDE burst-dynamics filter.",
+        "description": "FRET-2CDE and ALEX-2CDE of each burst: values that tell bursts with changing FRET or "
+        "stoichiometry from steady ones.",
     },
     {
         "name": "3. Burst MLE",
         "icon": "🎯",
         "role": "mle",
         "plugin": "burst/burst_mle_analysis",
-        "description": "Burst-level feature: one maximum-likelihood lifetime per burst (Advanced: also "
-        "per H2MM state of each burst, after step 3.1, H2MM).",
+        "description": "Fit one lifetime per burst by maximum likelihood (Advanced: also one per H2MM state of "
+        "each burst, after step 3.1).",
     },
     {
         "name": "3.1 Burst segmentation (H2MM)",
@@ -262,8 +265,6 @@ def _signature(value: Any) -> str:
 class BurstAnalysisHubApp(ToolHubApp):
     """The burst workflow on the shared native hub; the steps share one :class:`BurstWorkflowContext`."""
 
-    fast_forward_caption = "Run remaining"
-
     #: An unsaved setup (one proposed from a file) is not restored: the library's last used opens.
     library_setup_wins = True
 
@@ -271,6 +272,8 @@ class BurstAnalysisHubApp(ToolHubApp):
         self.context = BurstWorkflowContext()
         #: Makes a setup proposal from the first file (:meth:`_propose_setup_from_first_file`).
         self._proposal = BackgroundBuild()
+        #: Simulates the example session (:meth:`load_example`).
+        self._example = BackgroundBuild()
         #: Reads the files whose checksum the calibration report still lacks (:meth:`_update_report`).
         self._digests = BackgroundBuild()
         #: MLE steps whose hand-over was still running when the context changed again
@@ -341,6 +344,7 @@ class BurstAnalysisHubApp(ToolHubApp):
             on_changed=self._hub_setup_changed,
             on_proceed=lambda: self.select("data"),
         )
+        app.on_load_example = self.load_example
 
         def take_setup_photons(paths):
             # A file dropped on Setup must have a workspace identity before Data Selection
@@ -458,6 +462,79 @@ class BurstAnalysisHubApp(ToolHubApp):
             self.tour.notify_used(name)
 
         return notify
+
+    # -- the example ------------------------------------------------------------------------------------- #
+    @property
+    def example_busy(self) -> bool:
+        """Whether the example is being simulated."""
+        return self._example.busy
+
+    def _failure(self, role: str, exc: BaseException, sample: str = "") -> str:
+        """What went wrong, with the step (and the measurement) it happened in."""
+        step = self._step_name(role)
+        return tr("{step}: {message}").format(
+            step=f"{step} ({sample})" if sample else step, message=plain_message(exc)
+        )
+
+    def load_example(self) -> None:
+        """Load example: a simulated session (sample, buffer, IRF, reference dye) and its detector
+        setup, ready for *Run remaining*. Files already in the workflow are replaced only after a
+        confirmation."""
+        self.tour.notify_used("load_example")
+        if not self.context.raw_files:
+            self._start_example()
+            return
+
+        def answered(yes):
+            if yes:
+                self._start_example()
+
+        self.dialogs.confirm(
+            tr("Load example"),
+            tr(
+                "Replace the files and the detector setup of this workflow by the example? "
+                "Your files and results stay in the project."
+            ),
+            on_answer=answered,
+        )
+
+    def _start_example(self) -> None:
+        from ..sample_session import make_demo
+
+        if self._example.start({"example": make_demo}, name="burst-example"):
+            self.status = tr(
+                "Simulating the example measurement (some seconds, the first time only)…"
+            )
+        self.wants_frame = True
+
+    def collect_example(self, wait: bool = False) -> None:
+        """Take the example once it is simulated (each frame asks): the setup, then the four files,
+        each on its own row, and show Data Selection."""
+        results = self._example.collect(wait=wait)
+        if results is None:
+            if self._example.busy:
+                self.wants_frame = True
+            return
+        ((_key, (paths, error)),) = results.items()
+        if error is not None:
+            self.status = tr("The example could not be made: {error}").format(error=error)
+            return
+        from chisurf.core.plugin.workspace_input import register_result
+
+        from ..sample_session import SETUP
+
+        self.ensure_child("setup").page.load_definition(copy.deepcopy(SETUP))
+        data = self.ensure_child("data")
+        if data.model.paths():
+            data.model.clear()
+        files = [str(path) for path in paths.values()]
+        datasets = [register_result(path, kind="photons") for path in files]
+        data.take_photons(files, [str(getattr(d, "unique_identifier", "")) for d in datasets])
+        self.select("data")
+        self.status = tr(
+            "Example loaded (simulated). Press Run remaining to find and fit its bursts."
+        )
+        self.wants_frame = True
 
     # -- context from the source steps ------------------------------------------------------------------- #
     def _hub_setup_changed(self, settings: dict) -> None:
@@ -593,10 +670,11 @@ class BurstAnalysisHubApp(ToolHubApp):
         self.context.channel_settings = model.get_settings()
         self.context.setup_name = model.current_name
         self._apply_downstream(skip=("setup", "data"))
-        self.status = (
-            f"Setup proposed from {name}: detectors {', '.join(names)}; "
-            f"review it in {self._base_names['setup']} and save it to the library."
-        )
+        self.status = f"Setup proposed from {name}: detectors {', '.join(names)}"
+        if "setup" in self.shown_roles():
+            self.status += f"; review it in {self._base_names['setup']} and save it to the library."
+        else:  # a Simple mode without the setup's page
+            self.status += "; Advanced shows it."
         self.wants_frame = True
 
     def _selection_done(self, model) -> None:
@@ -638,7 +716,7 @@ class BurstAnalysisHubApp(ToolHubApp):
             self.context.legacy_burst_folder = legacy_folder
             folder = legacy_folder
         if folder is not None:
-            self.status = f"Bursts for the later steps: {folder}"
+            self.status = f"Bursts for the later steps: {short_address(folder)}"
             # the calibration's record goes beside the bursts it belongs to
             self._update_report(write=True)
         self._apply_downstream(skip=("data", "selection"))
@@ -672,7 +750,7 @@ class BurstAnalysisHubApp(ToolHubApp):
         # A legacy folder is what the folder-reading steps read; a run is read as a run.
         self.context.legacy_burst_folder = None if run else path
         self._apply_downstream(skip=("data", "selection", "fusion"))
-        self.status = f"Fused bursts adopted by the later steps: {path}"
+        self.status = f"Fused bursts adopted by the later steps: {short_address(path)}"
         self.wants_frame = True
 
     def apply_irf_background_to_mle(self, patterns: dict[str, Any]) -> int:
@@ -865,18 +943,17 @@ class BurstAnalysisHubApp(ToolHubApp):
             try:
                 self.on_select(role, child)
             except Exception as exc:  # noqa: BLE001 - one step's hand-off must not stop the others'
-                self.status = f"{role}: {type(exc).__name__}: {exc}"
+                self.status = self._failure(role, exc)
 
     def _adopt(self, role, child, route, error):
         super()._adopt(role, child, route, error)
         # every step of the pipeline takes its input from the step before: no Input of its own
         made = self.children.get(role)
-        for target in (made, *(getattr(made, a, None) for a in ("bva_gui", "two_cde_gui", "gui"))):
-            if target is not None:
-                try:
-                    target.pipeline = True
-                except Exception:  # noqa: BLE001 - a tool without attributes stays as it is
-                    pass
+        for target in step_windows(made) if made is not None else ():
+            try:
+                target.pipeline = True
+            except Exception:  # noqa: BLE001 - a tool without attributes stays as it is
+                pass
 
     def on_select(self, role: str, child) -> None:
         handler = getattr(self, f"_to_{role}", None)
@@ -1009,7 +1086,7 @@ class BurstAnalysisHubApp(ToolHubApp):
             and (
                 # no bursts on show yet, and none on their way: a hand-over queued or running (the
                 # bursts prepared ahead, attached once that job ends) is not taken a second time --
-                # that read, prepared and fitted the same bursts again (~70 s on DNA13bp_3)
+                # that read, prepared and fitted the same bursts again (~70 s for 22 000 bursts)
                 (not child.model.session.bur_files and not getattr(child, "pending", False))
                 or self._changed(role, "bursts", bursts)
             )
@@ -1201,10 +1278,11 @@ class BurstAnalysisHubApp(ToolHubApp):
         if child.controller.running:
             # Not dropped: the hand-off happens once per arrival, and a busy step (reading its dye
             # catalogue) would otherwise lose the run for good. Taken up once it is idle (render).
-            self._pending_table = str(first)
+            self._pending_table = canonical_address(first)
             return
-        if self._changed("accurate_fret", "table", str(first)):
-            child.controller.load(str(first))
+        table = canonical_address(first)
+        if self._changed("accurate_fret", "table", table):
+            child.controller.load(table)
 
     def _take_pending_table(self) -> None:
         """Load the burst run Accurate FRET was handed while it was busy, once it is idle."""
@@ -1228,7 +1306,7 @@ class BurstAnalysisHubApp(ToolHubApp):
             try:
                 self.on_select(role, child)
             except Exception as exc:  # noqa: BLE001 - shown in the status line
-                self.status = f"{role}: {type(exc).__name__}: {exc}"
+                self.status = self._failure(role, exc)
 
     def _to_background(self, child) -> None:
         controller = child.controller
@@ -1276,6 +1354,11 @@ class BurstAnalysisHubApp(ToolHubApp):
         if getattr(controller, "running", False):
             self._waiting.add("irf_bg")
             return
+        reading = (self.context.channel_settings or {}).get("tttr_reading") or {}
+        binning = max(1, int(reading.get("micro_time_binning") or 1))
+        if self._changed("irf_bg", "binning", binning):
+            # The MLE steps fit at the setup's binning: patterns of another one have another length.
+            child.model.micro_time_binning = binning
         if self._changed("irf_bg", "files", paths) or not child.model.files:
             if child.model.files:
                 child.model.clear()  # the patterns of the files before
@@ -1295,11 +1378,15 @@ class BurstAnalysisHubApp(ToolHubApp):
 
     def disabled_reason(self, role: str) -> str:
         if role in NEEDS_BURSTS:
-            return tr("Run 2. Burst Selection first: this step reads its bursts.")
+            return tr("Run {step} first: this step reads its bursts.").format(
+                step=self._step_name("selection")
+            )
         if role in NEEDS_FILES:
-            return tr("Add the measurements in 1. Data Selection first.")
+            return tr("Add the measurements in {step} first.").format(step=self._step_name("data"))
         if role == "more":
-            return tr("Run 3. Burst MLE first: more samples are processed as the first data was.")
+            return tr("Run {step} first: more samples are processed as the first data was.").format(
+                step=self._step_name("mle")
+            )
         return super().disabled_reason(role)
 
     def step_done(self, role: str) -> bool:
@@ -1317,14 +1404,18 @@ class BurstAnalysisHubApp(ToolHubApp):
             return self._fused_folder is not None
         if role == "two_cde":
             return getattr(model, "df", None) is not None
-        if role in RUN_STEPS:
+        if role in RUN_STEPS or role in ("h2mm", "accurate_fret"):
             return getattr(model, "result", None) is not None
+        if role in ("background", "irf_bg"):
+            return bool(getattr(model, "has_results", lambda: False)())
+        if role == "burst_gs":
+            return getattr(model, "analysis", None) is not None
+        if role == "burst_fcs":
+            return bool(getattr(getattr(child, "controller", None), "has_curves", False))
         if role == "mle":
             return bool(
                 getattr(model, "burst_results", None) and getattr(model, "results_written", False)
             )
-        if role == "h2mm":
-            return getattr(model, "result", None) is not None
         if role == "more":
             return bool(getattr(child, "done_count", lambda: 0)())
         return False
@@ -1434,10 +1525,10 @@ class BurstAnalysisHubApp(ToolHubApp):
                 if child is None or self.step_done(role):
                     continue
                 self.on_select(role, child)  # the variance computes on arrival
-                if role == "two_cde" and not child.controller.running:
+                if role == "two_cde" and not child.controller.running and not child.model.can_run():
                     self._start_two_cde(child.controller)
             except Exception as exc:  # noqa: BLE001 - a background check must not stop the pipeline
-                self.status = f"{role}: {type(exc).__name__}: {exc}"
+                self.status = self._failure(role, exc)
 
     @staticmethod
     def _start_two_cde(controller) -> None:
@@ -1520,7 +1611,7 @@ class BurstAnalysisHubApp(ToolHubApp):
                 container_changed(run)
             except Exception as exc:  # noqa: BLE001 - one measurement must not stop the rest
                 logging.getLogger(__name__).warning("%s failed for %s: %s", role, run, exc)
-                self._follow_errors.append(f"{role}: {run.parent.name}: {exc}")
+                self._follow_errors.append(self._failure(role, exc, run.parent.name))
 
     def _estimate_background(self) -> None:
         """Run the Background step on the files (it computes on arrival and writes the rates into
@@ -1531,14 +1622,23 @@ class BurstAnalysisHubApp(ToolHubApp):
                 self.on_select("background", child)
         except Exception as exc:  # noqa: BLE001 - a missing estimate must not stop the pipeline
             logging.getLogger(__name__).exception("background estimate")
-            self.status = f"background: {type(exc).__name__}: {exc}"
+            self.status = self._failure("background", exc)
 
     def summary(self, width: float = 1200.0) -> str:
         """The status line: the setup, the files and the bursts the later steps read (shorter when narrow, so it
         stays clear of Back / Next)."""
         ctx = self.context
-        parts = [f"Setup: {ctx.setup_name or '(unsaved)' if ctx.channel_settings else 'none'}"]
-        parts.append(f"{len(ctx.raw_files)} TTTR file(s)")
+        defined = bool((ctx.channel_settings or {}).get("detectors"))
+        name = ctx.setup_name or (tr("not saved yet") if defined else tr("none"))
+        count = len(ctx.raw_files)
+        parts = [tr("Setup: {name}").format(name=name)]
+        parts.append(
+            tr("no measurement")
+            if not count
+            else tr("1 measurement")
+            if count == 1
+            else tr("{n} measurements").format(n=count)
+        )
         if ctx.burst_folder is not None:
             folder = Path(ctx.burst_folder)
             # a run of a container reads "m000.pto/<run>": which measurement, which analysis
@@ -1554,7 +1654,9 @@ class BurstAnalysisHubApp(ToolHubApp):
             if self._no_bursts:
                 return tr("No bursts found: lower the threshold or the minimum photons per burst")
             if self.search_outdated():
-                return tr("Setup, files or search settings changed: run 2. Burst Selection again")
+                return tr("Setup, files or search settings changed: run {step} again").format(
+                    step=self._step_name("selection")
+                )
             if self._without_bursts and self.selected in NEEDS_BURSTS:
                 files = ", ".join(self._without_bursts)
                 parts.append(tr("left out, no bursts: {files}").format(files=files))
@@ -1628,11 +1730,12 @@ class BurstAnalysisHubApp(ToolHubApp):
         try:
             self._mle_ahead()
         except Exception as exc:  # noqa: BLE001 - the step prepares at Next as before
-            self.status = f"mle ahead: {type(exc).__name__}: {exc}"
+            self.status = self._failure("mle", exc)
         self._take_pending_table()
         self._hand_to_waiting()
         self._follow_runs()
         self.collect_proposal()
+        self.collect_example()
         if self._digests.busy:
             self.wants_frame = True
             if self._digests.collect() is not None:
@@ -1653,7 +1756,7 @@ class BurstAnalysisHubApp(ToolHubApp):
                 try:
                     self._to_mle(child)
                 except Exception as exc:  # noqa: BLE001 - shown in the status line
-                    self.status = f"{role}: {type(exc).__name__}: {exc}"
+                    self.status = self._failure(role, exc)
         # A step that runs without being shown (BVA, 2CDE in Simple) is never drawn, so its own
         # frame never collects its result: the hub polls it until it is done.
         for role, child in list(self.children.items()):
@@ -1664,7 +1767,7 @@ class BurstAnalysisHubApp(ToolHubApp):
                 try:
                     child.poll()
                 except Exception as exc:  # noqa: BLE001 - shown in the status line
-                    self.status = f"more: {type(exc).__name__}: {exc}"
+                    self.status = self._failure("more", exc)
                 if child.running:
                     self.wants_frame = True
                 continue
@@ -1675,7 +1778,7 @@ class BurstAnalysisHubApp(ToolHubApp):
                     try:
                         poll()
                     except Exception as exc:  # noqa: BLE001 - shown in the status line
-                        self.status = f"data: {type(exc).__name__}: {exc}"
+                        self.status = self._failure("data", exc)
                 continue
             controller = getattr(child, "controller", None)
             if controller is not None and getattr(controller, "running", False):
@@ -1684,7 +1787,7 @@ class BurstAnalysisHubApp(ToolHubApp):
                     try:
                         poll()
                     except Exception as exc:  # noqa: BLE001 - shown in the status line
-                        self.status = f"{role}: {type(exc).__name__}: {exc}"
+                        self.status = self._failure(role, exc)
                 self.wants_frame = True
             # A search or a fit (H2MM) can end while another step is on screen: collected here, else
             # it stays busy until its step is opened again, and Finish waits for it for ever.
@@ -1710,7 +1813,7 @@ class BurstAnalysisHubApp(ToolHubApp):
                         self._resync.discard(role)
                         self._to_mle(child)
                 except Exception as exc:  # noqa: BLE001 - shown in the status line
-                    self.status = f"{role}: {type(exc).__name__}: {exc}"
+                    self.status = self._failure(role, exc)
                 self.wants_frame = True
         for panel in self.tools:
             base = self._base_names.get(panel["role"], panel["name"])

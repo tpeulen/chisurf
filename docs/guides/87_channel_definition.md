@@ -41,11 +41,11 @@ One page, four folding sections (click a header to fold it; which are open is re
 | | **Calibration** | Apply a stored G/l1/l2 snapshot of the selected setup to the detectors; *Latest* leaves them. |
 | | **Setup help** | Explains the page. |
 | TTTR Reading routine | **File Type** | *Auto* or a container (PTU, HT3, SPC-130, SPC-600, PHOTON-HDF5, CZ-RAW, SM, PHOTONS, SPC-QC, BRIGHTEYES-TTR, FLIMLABS, PTO). |
-| | **Read** | Take the macro and micro time from a measurement and the decay of every routing channel. |
+| | **Read** | Take the macro and micro-time from a measurement and the decay of every routing channel. |
 | | **Macrotime res. (ns)**, **Microtime res. (ps)**, **Microtime binning**, **Eff. microtime (ps)** | Type numbers; the effective tick is read-only. |
 | | **Plot** | The decay of each routing channel with the PIE windows and detector gates; drag a line to move a range. |
 | PIE Windows | table, **Add** | Window name, start, end; **Delete** removes a row. |
-| Detectors | table, **Add detector ...**, **Polarization resolved** | **Add detector ...** is a list: pick an unused default name (`G\|G`, `R\|G`, `R\|R`, ...) or **Custom name** (see [Detector names](#detector-names)). Table: name, routing channels, micro-time ranges, G factor, l1, l2, G-factor channels; **Calc G** opens calibration from an independent TTTR reference, **Delete** removes the detector. |
+| Detectors | table, **Add detector ...**, **Polarization resolved** | **Add detector ...** is a list: pick an unused default name (`G\|G`, `R\|G`, `R\|R`, ...) or **Custom name** (see [Detector names](#detector-names)). Table: name, routing channels, micro-time ranges, G-factor, l1, l2, G-factor channels; **Calc G** opens calibration from an independent TTTR reference, **Delete** removes the detector. |
 | bottom actions | **Preview G** | Estimate G from the already loaded preview for the selected detector (the first detector if none is selected). This updates the working G without archival and clears its old calibration identifiers. |
 | LUT handling | **Apply TAC linearization (LUT) when reading** | Switch the linearization on for every read (adding a LUT switches it on). |
 | | table, **Assign LUT...**, **Configure LUTs...**, **Adjust shifts...** | A LUT file and a micro-time shift per routing channel. |
@@ -79,7 +79,7 @@ is read; burst tables written with the old names are not translated.
 
 Double-click a cell, type, and press **Enter** (or click elsewhere) to commit it; Escape cancels. Ranges are `start:end`
 (`0:4095`), several separated by `,` or `;` (`0:10;20:30`); a reversed range (`20:10`) is swapped and a single number
-`5` is the range `5:5`. Channels are integers separated by commas. An empty G factor is 1.0; text that is not a number
+`5` is the range `5:5`. Channels are integers separated by commas. An empty G-factor is 1.0; text that is not a number
 keeps the old value and says so in the status line.
 
 ```{figure} figures/channel_definition_plot.png
@@ -134,7 +134,7 @@ former by 0.001 once for ns. See the
 
 ## 5. Edit the complete working definition
 
-**Edit JSON...** opens the complete detector definition in the native editor.
+**Edit JSON...** opens the complete detector definition in an editor.
 The draft includes windows, detectors, timing, LUTs, optical settings and
 additional metadata. **Apply** validates it before replacing the working
 definition and refreshing the page. An invalid draft shows its error and
@@ -150,8 +150,8 @@ or remove them in the complete draft.
 :name: fig-channel-definition-json
 :width: 100%
 
-The native complete-definition editor after reading the BH SPC-132 fixture.
-Apply and Cancel act on the draft; saving the named setup remains separate.
+The editor of the complete definition after reading the BH SPC-132 test file.
+Apply and Cancel act on the draft; saving the named setup is a separate step.
 ```
 
 
@@ -164,7 +164,7 @@ on a private copy of the setup: the working definition's loaded measurement,
 preview and timing stay in place. The setup's routing-channel order alternates
 VV and VH channels; the reference combines entries 1, 3, …
 into VV and entries 2, 4, … into VH, with the configured LUTs, shifts and
-micro-time binning. The native [VV/VH calculator](91_vv_vh_g_factor.md) then
+micro-time binning. The [VV/VH calculator](91_vv_vh_g_factor.md) then
 provides tail, background, fractional VH shift, channel flip, manual G,
 slow-reference mixing and uncertainty controls.
 
@@ -190,10 +190,10 @@ file/export/archive controls remain available for its standalone decay workflow.
 :name: fig-channel-definition-reference
 :width: 100%
 
-The native calculator embedded in the detector editor, driven with the measured
-BH SPC-132 photon fixture, binning 2 and the fixture's channel-0 shift of 2. The
-shown tail 425:925 maps to raw channels 850:1850; its G 1.32776 and SD 0.456709
-are workflow results for these inputs, not measured calibration ground truth.
+The calculator inside the detector editor, with the measured BH SPC-132 test
+file, binning 2 and the shift of 2 of its channel 0. The tail 425:925 shown
+corresponds to the raw channels 850:1850. G = 1.32776 and SD = 0.456709 are the
+results for these inputs, not the calibration of an instrument.
 The active setup's timing remains separate from the independent reference clock.
 ```
 

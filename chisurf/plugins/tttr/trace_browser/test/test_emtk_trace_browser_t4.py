@@ -42,7 +42,16 @@ from chisurf.plugins.tttr.trace_browser.test.test_emtk_trace_browser_t3b import 
 )
 
 REPO = next(p for p in pathlib.Path(__file__).parents if (p / "pyproject.toml").exists())
-BUTTONS = ["Select all", action_caption("export"), "CSV", "DOCX", "Delete", "HMM", "TW", "NDX"]
+BUTTONS = [
+    "Select all",
+    action_caption("export"),
+    "CSV",
+    "DOCX",
+    "Delete",
+    "Intensity trace",
+    "Time windows",
+    "Open in ndX",
+]
 
 
 # ---- helpers ---------------------------------------------------------------------------------
@@ -246,7 +255,7 @@ def test_the_new_buttons_are_in_the_spec_in_order():
         for s in all_sections(spec)
         for b in s.get("buttons", [])
     ]
-    assert labels[4:12] == BUTTONS  # after the first row of four (with Load example; Open… went)
+    assert labels[3:11] == BUTTONS  # after the first row of three (Load example is in the header)
     from chisurf.plugins.tttr.trace_browser.gui.model import TraceBrowserModel
 
     model = TraceBrowserModel()
@@ -336,7 +345,11 @@ def test_the_buttons_are_greyed_without_a_selection_or_a_host(work):
             and states["CSV"] is False
         )
         assert states["Delete"] is False
-        assert states["HMM"] is True and states["TW"] is True and states["NDX"] is True  # no host
+        assert (
+            states["Intensity trace"] is True
+            and states["Time windows"] is True
+            and states["Open in ndX"] is True
+        )  # no host
         app.model.set_selection([])
         app.model.multi_selection = []
         states = button_states(app)
@@ -645,11 +658,15 @@ def test_each_hand_off_reaches_the_host_with_its_payload(work, monkeypatch):
         open_folder(app, work)
         select(app, "m001.spc")
         states = button_states(app)
-        assert states["HMM"] is False and states["TW"] is False and states["NDX"] is False
+        assert (
+            states["Intensity trace"] is False
+            and states["Time windows"] is False
+            and states["Open in ndX"] is False
+        )
         assert app.model.host_connected is True
 
-        press(app, monkeypatch, "HMM")
-        press(app, monkeypatch, "TW")
+        press(app, monkeypatch, "Intensity trace")
+        press(app, monkeypatch, "Time windows")
         assert [n for n, _ in received] == ["open_intensity_trace", "open_time_window"]
         hmm, tw = (p for _, p in received)
         assert hmm == {
@@ -665,7 +682,7 @@ def test_each_hand_off_reaches_the_host_with_its_payload(work, monkeypatch):
         ]
         assert app.model.requests[0]["payload"] == hmm
 
-        press(app, monkeypatch, "NDX", n=1)
+        press(app, monkeypatch, "Open in ndX", n=1)
         settle_all(app)
         frames(app, n=3)
         name, payload = received[-1]
@@ -690,7 +707,7 @@ def test_the_hand_offs_work_on_the_first_file_of_a_multi_selection(work, monkeyp
     try:
         open_folder(app, work)
         press(app, monkeypatch, "Select all")
-        press(app, monkeypatch, "TW")
+        press(app, monkeypatch, "Time windows")
         assert received == [
             ("open_time_window", {"files": [str(work / "m000.spc")], "window_ms": 10.0})
         ]
@@ -709,13 +726,17 @@ def test_without_a_host_the_hand_off_buttons_are_greyed_and_record_nothing(work,
         app.model.accept_setup(json.loads(json.dumps(ALEX)))
         open_folder(app, work)
         states = button_states(app)
-        assert states["HMM"] is True and states["TW"] is True and states["NDX"] is True
+        assert (
+            states["Intensity trace"] is True
+            and states["Time windows"] is True
+            and states["Open in ndX"] is True
+        )
         for action in ("open_intensity_trace", "open_time_window", "open_ndxplorer"):
             assert app.model.enabled(action) is False
         spec = json.loads(SPEC.read_text(encoding="utf-8"))
         for section in all_sections(spec):
             for button in section.get("buttons", []):
-                if button["label"] in ("HMM", "TW", "NDX"):
+                if button["label"] in ("Intensity trace", "Time windows", "Open in ndX"):
                     assert "needs the chisurf main window" in button["description"].lower()
         assert app.model.requests == []
     finally:
@@ -753,6 +774,30 @@ def test_ndx_needs_the_ndx_components_and_a_readable_file(work, tmp_path):
     bad.write_bytes(b"not a photon stream")
     assert model.prepare_ndx(bad) is None and "One-click workflow failed" in model.error_text
     assert model.requests == []
+
+
+def test_every_photon_is_in_one_time_window_of_the_burst_table(work):
+    """A window's end index was taken for its last photon: border photons counted twice, and the
+    last window, which ends behind the last photon, was missing."""
+    import tttrlib
+
+    from chisurf.plugins.tttr.trace_browser.gui.model import TraceBrowserModel
+
+    model = TraceBrowserModel()
+    model.window_ms = 100.0
+    model.ndx_available = lambda: True
+    folder = model.prepare_ndx(work / "m000.spc")
+    assert folder is not None, model.error_text
+    lines = (folder / "bi4_bur" / "m000.bur").read_text(encoding="utf-8").splitlines()
+    names = lines[0].split("\t")
+    rows = [line.split("\t") for line in lines[2::2]]  # a row of zeros stands before each window
+    first, last, number = (
+        [int(float(row[names.index(name)])) for row in rows]
+        for name in ("First Photon", "Last Photon", "Number of Photons")
+    )
+    photons = len(tttrlib.TTTR(str(work / "m000.spc")))
+    assert sum(number) == photons and last[-1] == photons - 1
+    assert first[1:] == [index + 1 for index in last[:-1]]
 
 
 # ---- Help and Guide ----------------------------------------------------------------------------------
@@ -819,44 +864,29 @@ def test_the_awaiting_steps_are_released_by_their_outcome(work, tmp_path, monkey
     names = {i: steps[i]["target"]["name"] for i in awaiting}
     assert set(names.values()) == {
         "load_example",
-        "setup_accepted",
-        "folder_opened",
         "several_selected",
-        "exported",
     }
     app = make_app()
     try:
-        # setup_accepted: pressing Continue on the setup page releases it
         app.model.back_to_setup()
         frames(app, n=3)
-        app.tour.start(awaiting[1])
-        frames(app, n=2)
-        assert app.tour.awaiting
         with pressing(monkeypatch, "Continue"):
             frames(app, n=1)
         frames(app, n=2)
-        assert app.model.page == "browser" and not app.tour.awaiting
-        # folder_opened: waits until files are listed
-        app.tour.start(awaiting[2])
-        frames(app, n=2)
-        assert app.tour.awaiting
+        assert app.model.page == "browser"
         open_folder(app, work)
         frames(app, n=2)
-        assert not app.tour.awaiting
         # several_selected: waits for more than one selected file
-        app.tour.start(awaiting[3])
+        app.tour.start(awaiting[1])
         frames(app, n=2)
         assert app.tour.awaiting
         press(app, monkeypatch, "Select all")
         assert not app.tour.awaiting
-        # exported: waits until an export finished
-        app.tour.start(awaiting[4])
+        # the step about the export does not wait, and the tour exports nothing itself
+        app.tour.start(next(i for i, s in enumerate(steps) if s["title"].startswith("Export")))
         frames(app, n=2)
-        assert app.tour.awaiting
+        assert not app.tour.awaiting and not (tmp_path / "out").exists()
         app.model.export_files(tmp_path / "out")
-        frames(app, n=2)
-        assert not app.tour.awaiting
-        # nothing was exported by the tour itself: the copies are the ones this test asked for
         assert sorted(p.name for p in (tmp_path / "out").iterdir()) == ["m000.spc", "m001.spc"]
     finally:
         app.close()

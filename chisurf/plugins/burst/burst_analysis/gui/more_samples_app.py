@@ -382,7 +382,7 @@ class BurstMoreSamplesApp(TourTarget, ImApp):
         im.separator()
         if self.message:
             im.text_wrapped(self.message)
-        im.text_disabled(tr("Drag measurements here ↓"))
+        im.text_disabled(tr("Drag further measurements from the table above into the table below."))
         im.set_item_tooltip(
             tr(
                 "Drag workspace data into the table below, or drop files on the window while this step "
@@ -391,8 +391,8 @@ class BurstMoreSamplesApp(TourTarget, ImApp):
         )
         self.remember("drag_hint")
         draw_sections(self.spec["sections"][:1], self, self.form)
-        if "data_table" in self.form.rects:
-            self.item_rects["samples"] = tuple(self.form.rects["data_table"])
+        if "sample_rows" in self.form.rects:  # named by the table's source
+            self.item_rects["samples"] = tuple(self.form.rects["sample_rows"])
         self._draw_actions()
         if self.advanced:
             im.separator()

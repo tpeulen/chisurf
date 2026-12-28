@@ -293,3 +293,22 @@ def test_a_missing_catalogue_is_created_with_unfinished_entries(tmp_path):
     path = tmp_path / "chisurf_pt.ts"
     assert extractor.merge_catalogue(path, {"Open"}, "pt")["added"] == 1
     assert 'language="pt"' in path.read_text(encoding="utf-8")
+
+
+def test_a_word_with_two_meanings_has_a_caption_for_each():
+    """One English caption has one translation, so two meanings need two captions.
+
+    "Manual" is the handbook, "Start" the first value of a range and "Scatter" a plot. The button
+    that starts a run, the choice opposite to Auto and the light scattered by water have captions
+    of their own.
+    """
+    from chisurf.plugins.fluorescence_decay.irf_estimator.gui.view_model import SOURCES
+
+    assert dict(SOURCES)["scatter"] == "Scattered light"
+    plugins = extractor.REPO / "chisurf" / "plugins"
+    form = plugins / "burst" / "burst_ebfret" / "gui" / "remove_bleaching.view.json"
+    found = set()
+    extractor._collect_from_json(json.loads(form.read_text(encoding="utf-8")), found)
+    assert "By hand" in found
+    assert "Manual" not in found
+    assert "▶ Start" in extractor.collect_strings()

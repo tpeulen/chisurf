@@ -7,17 +7,31 @@ tags: [guides, fitting, bursts, fret, tcspc, lifetime]
 
 # Fitting an MFD burst histogram
 
-**What you get:** a burst-analysis folder loaded as a fittable dataset, and a
-kinetic model fitted to its FRET-efficiency-against-lifetime histogram — instead of
-a static line drawn on top and eyeballed.
+A burst-analysis folder is loaded as a dataset, and a kinetic model is fitted
+to its histogram of FRET efficiency against lifetime, in place of a static
+line that is drawn on top and judged by eye. The theory is in
+[Fitting the 2D MFD histogram](../concepts/mfd_fitting.md); this page is the
+workflow.
 
-**What you need:** a burst-analysis folder (a `bi4_bur` directory of `.bur` tables)
-and the TTTR measurements it points back into. No IRF file and no separately
-measured correction factors: both the instrument response and the background rate
-are taken from the measurement's own non-burst photons.
+:::{admonition} At a glance
+:class: tip
+**Aim.** Fit the exchange rate between two FRET states to the MFD histogram
+of a burst measurement.
 
-The theory is in [Fitting the 2D MFD histogram](../concepts/mfd_fitting.md); this
-page is the workflow.
+**Data.** A burst-analysis folder (a `bi4_bur` directory of `.bur` tables) and
+the photon files it points to. No IRF file and no separately measured
+correction factors are needed: the instrument response and the background
+rate are taken from the photons outside the bursts. Without data of your own:
+the simulator of [section 6](#6-try-it-on-data-whose-answer-you-know) writes
+such a folder.
+
+**Time.** About 15 minutes with a folder at hand. The example script takes
+about 6 minutes.
+
+**Result.** The exchange rate and the share of bursts between the two states;
+what the simulated folders give is in
+[Check your result](#check-your-result).
+:::
 
 ## 1. Load the folder
 
@@ -90,7 +104,7 @@ The plot tabs are **MFD map** (one heat map with a channel selector: measured,
 model, residual, difference), **MFD marginals** (the proximity-ratio and `⟨t⟩`
 marginals of both), **State Scheme**, **Info**, **Residuals 2D** and
 **Parameter scan**, followed by the sampling tabs every fit has (**Posterior
-graph**, **Chain diagnostics**, **What-if**). Both axes are *raw* — proximity ratio and mean micro time —
+graph**, **Chain diagnostics**, **What-if**). Both axes are *raw* — proximity ratio and mean micro-time —
 and every correction lives in the model, so the measured histogram never moves
 while a correction factor is fitted. On **Residuals 2D**, dragging the yellow
 selection and letting go sets the fit range to the bins under it (in the
@@ -127,7 +141,7 @@ The three regimes are worth recognising in the plot:
 * **Intermediate** — bursts caught mid-exchange fill the space *between* the states
   and pull the cloud off the static line. That displacement is the signal.
 
-## 5. Headless
+## 5. From a script
 
 Everything above runs without the GUI:
 
@@ -189,13 +203,33 @@ whatever you are testing from the contamination of the estimated one.
 
 {src}`examples/mfd_dynamics_timescales.py` runs all four regimes and fits each one back.
 Bear in mind what it proves: the simulator shares its physics with the model, so it
-is a **code** test. It shows the machinery is wired correctly, not that the physics
+is a **code** test. It shows that the parts of the program work together, not that the physics
 is right.
 
 On the §6 folder `data.report()` lists the four detectors with a count agreement
 of 1.0000 each and a background of 0.001 kHz — the simulator adds no dark counts
 (`true_responses()` declares 0), so the estimate should be near zero; one static model evaluation
 (`model.score`) takes 0.3 s and the two-state kinetic one 1.5 s.
+
+## Check your result
+
+{src}`examples/mfd_dynamics_timescales.py` simulates two states with FRET
+efficiencies of 0.786 and 0.152 and bursts of 2 ms on average, in four
+regimes, and fits the exchange rate of each:
+
+| Regime | True rate (s⁻¹) | Fitted rate (s⁻¹) | Bursts between the states |
+| --- | --- | --- | --- |
+| static | 0 | 37 | 1.9 % |
+| slow | 50 | 80 | 3.4 % |
+| intermediate | 1500 | 1474 | 29.1 % |
+| fast | 60 000 | 62 960 | 75.3 % |
+
+The rate is the sum of the two rate constants. It is found to 2 % at 1.5
+transitions per burst (intermediate) and to 5 % at 60 transitions per burst
+(fast). Where almost no burst changes its state (0.05 transitions per burst
+in the slow regime) the fit gives a small rate that is not zero: 37 s⁻¹ for
+the static sample and 80 s⁻¹ for 50 s⁻¹. A rate far below one transition per
+burst is an upper limit, not a value.
 
 ## Two things not to misread
 

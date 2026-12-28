@@ -69,7 +69,7 @@ coordinates) to 3.86 Å (after superposition). In the aligned file, the plain
 RMSD equals the minimal RMSD to within 2×10⁻⁶ Å. The run takes 0.2 s.
 
 To get atom indices from a selection expression, use Python:
-`md.load(pdb).top.select("name CA")` (see [Headless](#headless)).
+`md.load(pdb).top.select("name CA")` (see [From a script](#from-a-script)).
 
 ## Convert
 
@@ -94,9 +94,8 @@ that selects nothing stops with "The frame range selects no frames."
 *Input is a folder of PDBs* turns the Trajectory row into a folder row and
 reads every `*.pdb` in it, in name order, as consecutive frames. The target
 folder must exist: a missing one is refused rather than written into the
-working directory. A multi-frame `.pdb` holds one MODEL per frame; ChiSurf's
-own reader takes a PDB as a single frame (see
-[Known defects](#known-defects)), so write a DCD for anything ChiSurf reads back.
+working directory. A multi-frame `.pdb` holds one MODEL per frame, and ChiSurf
+reads it back as a trajectory; a DCD is smaller and faster to read.
 
 ## Join
 
@@ -246,7 +245,7 @@ dipoles enabled; the figure uses τ0 = 4 ns. A second example is
 `test/data/atomic_coordinates/trajectory/hgbp1/`. The distance, orientation and
 rate are checked directly from coordinates.
 
-Open the same panel as a standalone native window:
+Open the same panel as a window of its own:
 
 ```bash
 csg_traj_fret_analysis --size 1200x800
@@ -254,8 +253,8 @@ python -m chisurf.emtk --plugin traj_fret --size 1200x800
 ```
 
 Closing the FRET window closes its panel once and cancels queued FRET work.
-Headless calculation uses `FretTrajectoryViewModel`, as shown
-[below](#headless).
+A calculation from a script uses `FretTrajectoryViewModel`, as shown
+[below](#from-a-script).
 
 The output columns are `Frame`, `time[ns]`, `RDA[Ang]`, `kappa`, `kappa2` and
 `FRETrate[1/ns]`, with $k = \tfrac32\,\kappa^2\,(R_0/R)^6/\tau_0$. On the
@@ -278,10 +277,9 @@ accessible volume ({doc}`23_accessible_volume`).
   fitted to a donor decay ({ref}`concept-distance-distributions`).
 * The energy table ranks or filters frames before ensemble averaging.
 
-(headless)=
-## Headless
+## From a script
 
-Every panel is backed by a UI-free view model in
+Every panel has a class that does the work without a window, in
 `chisurf/plugins/traj/<tool>/view_model.py`. The panel only sets its fields and
 calls its action. The geometry is in `chisurf.core.structure.trajectory_data`.
 This script ran on the example data:
@@ -323,7 +321,7 @@ table = fret.calc("t4l_36_132.csv")   # frame, time, RDA, kappa, kappa2, kFRET
 ```
 
 On the example, `np.median(rmsd)` is 3.86 Å, 762 frames are kept and ⟨κ²⟩ of `t4l_36_132.csv` is 0.574. The other
-view models follow the same pattern: `MDConverterViewModel.convert()`,
+classes follow the same pattern: `MDConverterViewModel.convert()`,
 `JoinTrajectoriesViewModel.save_joined(path)`,
 `RotateTranslateViewModel.save_rotated_translated(path)`,
 `SaveTopologyViewModel.save_topology(path)` and
@@ -363,18 +361,8 @@ index.
 (known-defects)=
 ## Known defects
 
-Measured on the example data. File references are to the current tree.
-
-* **A multi-model PDB reads back as its first model.**
-  `trajectory_data.load` takes a structure file as a single frame, so a
-  multi-frame `.pdb` written by Convert opens in ChiSurf with one frame.
-* **Stale units in `trajectory_data`.** The module, `Trajectory` and `rmsd`
-  docstrings say nanometres. The coordinates, distances and RMSD are in
-  ångström (the T4L coordinates span −29…34, and `compute_distances` itself
-  says Å). As a result, `compute_efficiencies` in
-  `chisurf/plugins/modelling/fret/core/trajectory.py` still multiplies by 10
-  as a "nm → Å" step. That gives E ≈ 5×10⁻⁵ where 0.98 is correct for a 27 Å
-  pair at R0 = 52 Å, and `rmsd_matrix` there is 10× too large.
+* **An mmCIF with several models opens as its first model.** Convert it to a
+  multi-model PDB or a DCD first.
 
 ## See also
 

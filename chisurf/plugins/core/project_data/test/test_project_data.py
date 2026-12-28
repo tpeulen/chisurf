@@ -24,7 +24,7 @@ SHOTS = Path(os.environ.get("CHISURF_NATIVE_SCREENSHOTS", "/private/tmp/chisurf-
 
 def _click(driver: Driver, app: ProjectDataApp, name: str) -> None:
     driver.frame(2)
-    x, y, w, h = app.form.rects[name]
+    x, y, w, h = {**app.form.rects, **app.item_rects}[name]
     driver.click((x + w / 2, y + h / 2))
     driver.frame(2)
 
@@ -111,3 +111,26 @@ def test_a_hand_off_opens_on_the_mode_it_asks_for(monkeypatch):
     driver = Driver(app, (980, 700))
     _settle(driver, app)
     assert app.model.self_contained
+
+
+def test_the_search_for_a_lost_file_starts_beside_the_project(tmp_path):
+    """Also when the project was opened through a link to its folder (as /tmp is on macOS)."""
+    from types import SimpleNamespace
+
+    import pytest
+
+    from chisurf.plugins.core.project_data.gui.app import ProjectDataApp
+
+    study = tmp_path / "disk" / "study"
+    study.mkdir(parents=True)
+    link = tmp_path / "link"
+    try:
+        link.symlink_to(tmp_path / "disk", target_is_directory=True)
+    except OSError:
+        pytest.skip("this account may not make links")
+    model = SimpleNamespace(
+        selected={"location": str(study / "data" / "lost.txt")},
+        source=SimpleNamespace(project_path=lambda: link / "study" / "demo.cs.pto"),
+    )
+    start = ProjectDataApp._near_the_lost_file(SimpleNamespace(model=model))
+    assert start == str((tmp_path / "disk").resolve())

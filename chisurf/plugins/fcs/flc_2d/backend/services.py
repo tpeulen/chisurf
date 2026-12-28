@@ -172,6 +172,7 @@ def lifetime_spectrum_handler(
     irf_time_ns: list[float] | None = None,
     method: str = "nnls",
     reg: float | None = None,
+    gate: list[int] | None = None,
 ) -> dict[str, Any]:
     """Handle ``flc2d.lifetime_spectrum``."""
     try:
@@ -185,6 +186,7 @@ def lifetime_spectrum_handler(
             irf_time_ns=_array_or_none(irf_time_ns),
             method=method,
             reg=reg,
+            gate=None if gate is None else (int(gate[0]), int(gate[1])),
         )
         return _ok(
             {
@@ -210,6 +212,7 @@ def lifetime_lcurve_handler(
     irf: list[float] | None = None,
     irf_time_ns: list[float] | None = None,
     method: str = "nnls",
+    gate: list[int] | None = None,
 ) -> dict[str, Any]:
     """Handle ``flc2d.lifetime_lcurve``."""
     try:
@@ -222,6 +225,7 @@ def lifetime_lcurve_handler(
             irf=_array_or_none(irf),
             irf_time_ns=_array_or_none(irf_time_ns),
             method=method,
+            gate=None if gate is None else (int(gate[0]), int(gate[1])),
         )
         return _ok(
             {

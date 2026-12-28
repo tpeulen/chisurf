@@ -68,14 +68,16 @@ makes the shot-noise width quantitative rather than a free parameter.
 above assumes every photon is a signal photon and every acceptor photon comes
 from FRET. Real detectors see more:
 
-- **Background** adds uncorrelated counts in each channel at rates $B_D$, $B_R$.
-  Per burst these are (near-)Poisson, so the signal binomial is **convolved**
-  with a background distribution channel by channel,
+- **Background** adds uncorrelated counts in each channel. Their means per
+  observation, $\bar b_D$ and $\bar b_A$, are the background count rates
+  $B_{DD}$, $B_{DA}$ times the duration of the observation. Per burst the
+  counts are (near-)Poisson, so the signal binomial is **convolved** with a
+  background distribution channel by channel,
 
   $$
   P(F_D, F_A) = \sum_{s_D + b_D = F_D}\ \sum_{s_A + b_A = F_A}
-      P_\text{signal}(s_D, s_A)\; \mathrm{Pois}(b_D \mid B_D)\;
-      \mathrm{Pois}(b_A \mid B_R).
+      P_\text{signal}(s_D, s_A)\; \mathrm{Pois}(b_D \mid \bar b_D)\;
+      \mathrm{Pois}(b_A \mid \bar b_A).
   $$
 
 - **Crosstalk / spectral leakage** ($\alpha$): a fraction of donor photons is
@@ -224,7 +226,7 @@ Real width adds in quadrature, $\sigma_\text{obs}^2 = \sigma_\text{shot}^2 +
 to the floor. With $N = 50$ bursts, a genuine $\sigma_\text{het} = 0.05$ widens
 the peak from 0.071 to 0.087 — a 23 % change that is easy to miss if the
 background or $\gamma$ is even slightly off. The same heterogeneity at $N = 200$
-widens 0.035 to 0.061, a 74 % change that is unmistakable. **Photon budget, not
+widens 0.035 to 0.061, a 73 % change that is unmistakable. **Photon budget, not
 fit quality, sets what PDA can resolve.** Resolving several states at once, and
 deciding how many the data actually support, is the subject of
 {cite}`kalinin2008`.
@@ -269,7 +271,7 @@ Determine them independently ({ref}`concept-smfret-bursts`) rather than fitting
 them alongside the model.
 
 **Background rates must be measured, not assumed.** The background convolution uses
-$B_D$, $B_R$ as fixed Poisson rates; underestimating them makes the predicted peak
+$\bar b_D$, $\bar b_A$ as fixed Poisson means; underestimating them makes the predicted peak
 narrower than the measured one, and the fit makes up the difference with extra width or
 an extra state. Overestimating them hides real heterogeneity.
 
@@ -301,6 +303,114 @@ the kept observations, and a dynamic model needs a constant $T$. ChiSurf therefo
 histograms in one place, the **PDA histograms** tool, from photon streams or from the exported
 **Burst IDs** of a gated population, one dataset per time window
 ({doc}`/guides/120_pda_histograms`).
+
+(concept-pda2c-summary)=
+## Model summary
+
+This is what the fit models **PDA2c-discrete**, **PDA2c-Gaussian-distance**,
+**PDA2c-SAW-ν-distance**, **PDA2c-dynamic-2-state** and
+**PDA2c-dynamic-N-state** compute (`chisurf/core/models/pda2c/`; the count
+matrix is that of `tttrlib.Pda`).
+
+**Assumptions.** An observation (a burst or a time window) holds one molecule.
+Every signal photon is green with the probability $p_G$ of the molecule,
+independently of the others. The background of each channel is Poisson with a
+constant mean per observation. In the dynamic models the states are equally
+bright and the exchange is a Markov process.
+
+**Fitted equation.** For species $i$ with amplitudes $a_i$,
+
+$$
+P(S_G, S_R) = \sum_{F} P(F) \sum_i a_i \sum_{F_G = 0}^{F}
+\mathrm{Bin}(F_G \mid F, p_{G,i})\;
+\mathrm{Pois}(S_G - F_G \mid \bar b_G)\;
+\mathrm{Pois}(S_R - F + F_G \mid \bar b_R),
+$$
+
+$$
+p_G = \frac{G}{G + R},
+$$
+
+$$
+\begin{aligned}
+G &= g_G\,[\,c_{GD}\,Q_D\,\mathrm{Ex}_{DG}(1-E) + c_{GA}\,Q_A(\mathrm{Ex}_{DG}E + \mathrm{Ex}_{AG})\,],\\
+R &= g_R\,[\,c_{RD}\,Q_D\,\mathrm{Ex}_{DG}(1-E) + c_{RA}\,Q_A(\mathrm{Ex}_{DG}E + \mathrm{Ex}_{AG})\,],
+\end{aligned}
+$$
+
+with $E = 1/(1 + (R_{DA}/R_0)^6)$. The fit compares a histogram of one ratio
+of $S_G$ and $S_R$, taken over the observations with
+$N_\min \le S_G + S_R \le N_\max$. A dynamic model averages $P(S_G, S_R)$ over
+the fraction $f$ of the window spent in state 1, with
+$p_G(f) = f\,p_{G,1} + (1-f)\,p_{G,2}$.
+
+**Parameters as the program shows them** (PDA2c-Gaussian-distance).
+
+| Name | Symbol | Unit | Meaning |
+|---|---|---|---|
+| `R(P,1)`, `s(P,1)`, `x(P,1)` | $\bar R$, $\sigma$, $a$ | Å, Å, 1 | mean, width and amplitude of a distance component |
+| `xDOnly` | | 1 | share of molecules without acceptor |
+| `R0` | $R_0$ | Å | Förster radius |
+| `BG`, `BR` | $\bar b_G$, $\bar b_R$ | photons | mean background per observation, green and red (count rate times duration); 0 at first |
+| `QYD`, `QYA` | $Q_D$, $Q_A$ | 1 | quantum yields; 0.8 and 0.3 at first |
+| `gG`, `gR` | $g_G$, $g_R$ | 1 | detection efficiencies; 1 at first |
+| `ExDG`, `ExAG` | $\mathrm{Ex}_{DG}$, $\mathrm{Ex}_{AG}$ | 1 | excitation of donor and acceptor by the green laser; 1 and 0 at first |
+| `cGD`, `cGA`, `cRD`, `cRA` | $c_{GD}$ … | 1 | share of donor (D) and acceptor (A) emission in the green (G) and red (R) channel; 1, 0, 0.02, 1 at first |
+| `alpha`, `alpha_A`, `gamma`, `delta` | | 1 | computed, not fitted: $g_Rc_{RD}/(g_Gc_{GD} + g_Rc_{RD})$, $g_Gc_{GA}/(g_Rc_{RA} + g_Gc_{GA})$, $g_Rc_{RA}Q_A/(g_Gc_{GD}Q_D)$, $\mathrm{Ex}_{AG}/\mathrm{Ex}_{DG}$ |
+| **Axis** | | | the fitted ratio: *Proximity ratio S1/(S0+S1)* (at first), *FRET efficiency E (γ-corrected)*, *Intensity ratio S0/S1 (log)* or *Distance R [Å]* |
+| **Bins**, **N<sub>min</sub> photons**, **N<sub>max</sub> photons (0: all)** | | | 81 bins; 10 photons; all |
+| **Statistic** | | | *Poisson deviance (MLE)* (at first), *Neyman χ² (data-weighted)* or *Pearson χ² (model-weighted)* |
+
+**The four axes.** $S_G$ and $S_R$ are the green and the red photons of an
+observation ($S_0$ and $S_1$ in the names of the axes).
+
+| **Axis** | Value |
+|---|---|
+| *Proximity ratio S1/(S0+S1)* | $PR = S_R/(S_G + S_R)$ |
+| *Intensity ratio S0/S1 (log)* | $S_G/S_R$; $S_G$ where $S_R = 0$ |
+| *FRET efficiency E (γ-corrected)* | $PR/[PR + \gamma\,(1 - PR)]$ with `gamma` |
+| *Distance R [Å]* | $R_0\,(1/E - 1)^{1/6}$ of that $E$ |
+
+The last two axes correct for `gamma` only. Background, leakage and direct
+excitation stay in the counts, so a species stands at its efficiency and its
+distance only where these are zero. Data and model are drawn on the same axis,
+so the fit does not depend on the choice beyond the binning.
+
+`alpha` is a share of the donor photons, $R/(G+R)$. The leakage $\alpha$ of
+{ref}`accurate FRET <concept-accurate-fret-summary>` is the ratio $R/G$, which
+is `alpha`/(1 − `alpha`). With $c_{GA} = 0$ the two descriptions agree:
+$R/G = \alpha/(1-\alpha) + \gamma\,(E + \delta)/(1 - E)$.
+
+**Objective.** The model histogram is scaled to the number of observations.
+The fit minimises the Poisson deviance
+$2\sum_k [\,m_k - d_k + d_k\ln(d_k/m_k)\,]$ over the bins $k$ with data $d_k$
+and model $m_k$.
+
+**Uncertainty.** As for every fit: from the curvature of the objective at the
+minimum, from a scan of one parameter or from sampling
+({ref}`concept-parameter-uncertainty`). **🎲 Consistency check** draws
+histograms from the fitted model and says how often they fit worse than the
+data.
+
+**Where it fails.** $P(F)$ is the measured distribution of $S_G + S_R$; the
+background is added to it and not first taken out of it, so with a mean
+background of $b$ photons per observation the model observations hold $b$
+photons more than the measured ones. One histogram fixes $K = (k_1 + k_2)T$
+and not the rates. Windows of a burst search have no common $T$.
+
+**Checked.** The count matrix of the program equals the first equation,
+computed with numpy for two species with background, within $3 \times
+10^{-18}$. $p_G$ of the program equals $G/(G+R)$, and the identity for $R/G$
+holds within $3 \times 10^{-15}$. The two-state law of the program agrees with
+the closed form with Bessel functions (sum of absolute differences over 20
+bins: 0.0004 to 0.0065 for $K$ = 0.2 to 40) and with 400 000 simulated
+windows; its boundary masses are $x_1e^{-k_1T}$ and $x_2e^{-k_2T}$, the mean
+of $f$ is $x_1$ and a window holds $2x_1x_2K$ transitions. The sum of the
+squared residuals is the deviance. A simulated photon file with one species
+($E$ = 0.2, 313 441 photons, 80.1 % of them green) was read in time bins of
+1 ms and as bursts. The deviance with the model at the true distance of 65.5 Å
+is 112 and 111; at 41.3 Å, the distance of $E$ = 0.8, it is 154 057 and
+173 092.
 
 ## See also
 

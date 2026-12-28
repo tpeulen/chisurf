@@ -17,7 +17,7 @@ from emtk.type_scale import math_args, text_style
 from emtk.view_form import FormState, draw_sections
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
-from chisurf.plugins.emtk_layout import action_button, window_size
+from chisurf.plugins.emtk_layout import action_button, tool_header, window_size
 
 from .fonts_model import FontSettingsModel
 
@@ -59,13 +59,7 @@ class FontSettingsApp(ImApp):
         im.set_next_window_pos((0, 0), im.Cond.ALWAYS)
         im.set_next_window_size(vp.size, im.Cond.ALWAYS)
         if im.begin("Fonts##fonts_settings", flags=im.WindowFlags.NO_RESIZE):
-            if action_button("help"):
-                self.help_window.show()
-            self.item_rects["help"] = im.get_item_rect()
-            im.same_line()
-            if action_button("guide"):
-                self.tour.start()
-            self.item_rects["guide"] = im.get_item_rect()
+            tool_header(self, separator=False)
             # A window does not scroll in emtk, a child does: the form scrolls in a short dock.
             avail_w, avail_h = im.get_content_region_avail()
             im.begin_child("##fonts_body", (float(avail_w), max(60.0, float(avail_h))))

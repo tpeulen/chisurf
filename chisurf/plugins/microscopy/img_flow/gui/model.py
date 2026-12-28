@@ -12,7 +12,7 @@ import numpy as np
 
 from ...imaging_emtk.model_base import EmtkModelMixin
 from .. import core as _core
-from .view_model import FlowViewModel
+from .view_model import START_TIMES, FlowViewModel
 
 #: Files the Browse dialog lists.
 IMAGE_FILE_FILTER = (
@@ -43,6 +43,14 @@ class FlowModel(EmtkModelMixin, FlowViewModel):
         self.status_line = ""
         self._pending_path = ""
 
+    def export_settings(self) -> dict:
+        """The parameters without the scan times of a photon file: they belong to that file."""
+        state = super().export_settings()
+        for key in START_TIMES:
+            if self.time_source(key) == "file":
+                del state[key]
+        return state
+
     # -- choices --------------------------------------------------------------- #
     def method_choices(self) -> list[str]:
         return list(_core.METHODS)
@@ -50,9 +58,13 @@ class FlowModel(EmtkModelMixin, FlowViewModel):
     def subtract_choices(self) -> list[str]:
         return ["frame", "stack"]
 
-    def enabled(self, name: str) -> bool:
-        """Actions are greyed while a worker runs (its result replaces the model's state)."""
-        return not self.busy
+    def disabled_reason(self, name: str) -> str:
+        """Why the action *name* cannot be used yet ('' when it can)."""
+        if name == "map_flow" and not self.filename:
+            return "Pick an image in the Input section first."
+        if name == "request_export" and self.result is None:
+            return "Press Map flow first."
+        return ""
 
     # -- the file ----------------------------------------------------------------- #
     def open_file(self) -> None:

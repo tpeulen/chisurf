@@ -1,7 +1,7 @@
 ---
 type: Guide
 title: 'FRET lines: static, dynamic and model lines for the E–lifetime plot'
-description: Building FRET lines with the FRET Line Generator — a static line with a linker width, the no-linker diagonal, a dynamic line between two states, worm-like-chain and mixture lines — overlaying several, saving them and sending them to ndX, plus the closed-form and headless routes.
+description: Building FRET lines with the FRET Line Generator — a static line with a linker width, the no-linker diagonal, a dynamic line between two states, worm-like-chain and mixture lines — overlaying several, saving them and sending them to ndX, plus the closed form and the use from a script.
 tags: [guides, fret, tcspc, lifetime, headless]
 ---
 
@@ -46,7 +46,7 @@ fold reveals the expert tabs **Components**, **Sweep**, **FRET lines** and the
 **Live model editor** of the selected component (a tab appears once it was
 opened). The middle holds two plots: **FRET line** ($E$ against
 $\langle\tau\rangle_F$) and **τ_X(τ_F)** (species- against
-fluorescence-averaged lifetime, with the grey diagonal $\tau_X = \tau_F$); the
+fluorescence-weighted lifetime, with the grey diagonal $\tau_X = \tau_F$); the
 wheel zooms and a drag pans them. The **Actions** bar at the bottom (**Add FRET
 line**, **Save CSV**, **Push to ndX**, **Help**, **Guide**) stays visible
 whatever tab is open. **Guide** walks through a static and a dynamic line. The
@@ -151,7 +151,7 @@ convolved.
 5. **Min**, **Max**, **log** (logarithmic spacing, both limits > 0) and
    **Points**.
 6. **τ_D0 (ns)**: the reference for $E = 1 - \langle\tau\rangle_x/\tau_{D(0)}$.
-   Set it to the species-averaged donor-only lifetime measured on your sample.
+   Set it to the species-weighted donor-only lifetime measured on your sample.
    **0** takes it from the donor of the first FRET component. A line built
    only from *Lifetime* components has no donor to take it from, so it needs
    an explicit τ_D0 or it comes out as NaN.
@@ -192,8 +192,8 @@ bows out to longer lifetimes in between. At a 50:50 mixture it is at τ_F = 2.96
 found in that gap exchanges within the burst duration.
 
 The **τ_X(τ_F)** plot shows the same information as a conversion curve. Its
-distance from the dashed diagonal is how much the fluorescence-averaged
-lifetime from a burst fit overstates the species-averaged lifetime that
+distance from the dashed diagonal is how much the fluorescence-weighted
+lifetime from a burst fit overstates the species-weighted lifetime that
 determines $E$.
 
 The **FRET lines** tab lists every computed line with its colour. Untick **Show** to
@@ -230,7 +230,7 @@ The FRET lines tab with the two lines above (the *Colour* column names each line
 Two lines pushed into ndX (donor lifetimes 4 ns and 3 ns) over bursts scattered about the first: each is a data curve of the Overlays tab, with its colour and a Delete button; Fit is greyed (a data line has no parameters).
 ```
 
-## Headless
+## From a script and the command line
 
 The CLI takes the arguments of `compute_fret_line` as JSON. Parameters are
 addressed by canonical id (`distance.mean.0`, `distance.sigma.0`,
@@ -311,10 +311,6 @@ closed form (see below). The curve $E(\tau_F)$ is the same either way.
 
 ## Known defects
 
-* **The CLI docstring example is wrong.** It addresses parameters as `R(G,1)`
-  and `s(G,1)`. That returns `'FRET: Gaussian distances' has no parameter
-  'R(G,1)'`. Use the canonical ids shown above
-  (`chisurf/plugins/fret_line/__main__.py`, module docstring).
 * **The Gaussian model's mean is shifted by about 1 Å** on the default logarithmic distance axis,
   where the weights are G(R)/R
   ([details](../concepts/distance_distributions.md#the-weights-on-the-distance-axis)). At
@@ -326,7 +322,7 @@ closed form (see below). The curve $E(\tau_F)$ is the same either way.
 * **A σ below about 1 Å in *FD (Gaussian)* is a single distance.** The points of the
   distance axis are 5 % apart (2.6 Å at 50 Å). A narrower Gaussian is shared between
   the two points around its mean, and E is that of the single distance to within
-  0.0012 (21 to 100 Å), also at σ = 0. Older versions used the nearest point
+  0.002 (21 to 100 Å), also at σ = 0. Older versions used the nearest point
   (E = 0.585 instead of 0.559 at 50 Å) or gave NaN. *FD (Discrete)* has no axis and
   no such error.
 

@@ -108,7 +108,7 @@
                 {
                   "type": "value",
                   "attr": "kappa2",
-                  "label": "kappa^2",
+                  "label": "κ²",
                   "kind": "float",
                   "minimum": 0.0,
                   "maximum": 4.0,
@@ -141,7 +141,7 @@
                 {
                   "type": "value",
                   "attr": "donor_lifetime",
-                  "label": "tau_D(0) (ns)",
+                  "label": "τ_D(0) (ns)",
                   "kind": "float",
                   "minimum": 0.01,
                   "maximum": 100.0,
@@ -242,7 +242,7 @@
                   "maximum": 1.0,
                   "step": 0.01,
                   "decimals": 3,
-                  "description": "Donor fluorescence quantum yield. Enters the predicted gamma = (g_R·Phi_A)/(g_G·Phi_D)."
+                  "description": "Donor fluorescence quantum yield, for the predicted gamma = (g_R·Phi_A)/(g_G·Phi_D). 1: the yield the light path was simulated with; another value takes its place."
                 },
                 {
                   "type": "value",
@@ -253,7 +253,7 @@
                   "maximum": 1.0,
                   "step": 0.01,
                   "decimals": 3,
-                  "description": "Acceptor fluorescence quantum yield."
+                  "description": "Acceptor fluorescence quantum yield. 1: the yield the light path was simulated with; another value takes its place."
                 },
                 {
                   "type": "value",
@@ -289,7 +289,7 @@
                 {
                   "type": "choice",
                   "attr": "gamma_source",
-                  "label": "gamma from",
+                  "label": "Gamma from",
                   "options": [
                     "auto",
                     "es",
@@ -416,7 +416,7 @@
                 },
                 {
                   "key": "tau_f",
-                  "label": "tau_D(A) (ns)",
+                  "label": "τ_D(A) (ns)",
                   "width": 110,
                   "description": "Mean fluorescence-averaged donor lifetime of the population."
                 },

@@ -65,4 +65,8 @@ def test_one_channel_is_not_polarisation_resolved(mfd_folder):
     results, notes = variance.analyse_run(
         folder, one, {"ava": {"detectors": ["G|G"]}}, store_results=False, use_background=False
     )
-    assert "ava" not in results and any("not polarisation resolved" in n for n in notes)
+    assert "ava" not in results
+    # one sentence, not the same reason for each detector
+    assert [n.split("skipped: ")[1] for n in notes if "skipped" in n] == [
+        "it needs a detector with separate VV and VH channels, which this setup does not have."
+    ]

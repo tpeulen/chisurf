@@ -21,6 +21,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+from chisurf.plugins.core.formats.address import canonical_address
 from chisurf.plugins.emtk_test_input import Driver
 
 PLUGIN = Path(__file__).parents[1]
@@ -221,7 +222,7 @@ def test_next_alone_takes_the_demo_from_files_to_an_es_histogram(hub, settings):
     press_next(drv)  # -> 7. Burst cleanup, holding the run and the ALEX setup
     assert hub.selected == "cleanup"
     cleanup = hub.children["cleanup"]
-    assert cleanup.model.run_path == str(ctx.burst_folder)
+    assert cleanup.model.run_path == canonical_address(ctx.burst_folder)
     assert cleanup.model.setup.get("setup_name") == "ALEX Suite (auto)"
     press_next(
         drv
@@ -452,13 +453,17 @@ def test_manifest_opens_the_native_hub():
     assert manifest["entrypoints"]["emtk"] == "chisurf.plugins.burst.alex_suite.gui.native:make_app"
 
 
-def test_the_setup_steps_proceed_button_names_the_alex_rails_next_step(hub):
-    """The shared setup step said "Proceed to Data Selection", a step the ALEX rail does not have."""
+def test_the_setup_step_has_no_second_help_guide_or_way_on(hub):
+    """The shared setup step drew Guide, Help and *Proceed to …* below the workflow's own; the way
+    on is the workflow's *Next*."""
     drv = Driver(hub, (1200, 800))
-    hub.set_advanced(True)  # Simple has the hub's Next only
+    hub.set_advanced(True)
     hub.select("setup")
     strings = drv.draw(3).strings
-    assert "Proceed to 2. Files" in strings and "Proceed to Data Selection" not in strings
+    assert not [s for s in strings if s.startswith("Proceed to")]
+    assert sum(s.endswith("  Help") for s in strings) == 1
+    assert sum(s.endswith("  Guide") for s in strings) == 1
+    assert "Next" in strings
 
 
 def test_the_tour_names_the_example_button_by_its_caption(hub):

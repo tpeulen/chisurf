@@ -2,6 +2,7 @@
   "id": "metadata_editor",
   "version": "1.0.0",
   "display_name": "File:Data:Metadata Editor",
+  "keywords": ["sample", "buffer", "annotate", "mmCIF", "description", "pto", "notes"],
   "description": "The one metadata editor: a schema of typed fields plus free-form extras, validated, shared by every plugin that has metadata (burst selection's flrCIF metadata, the Zenodo deposit, ...). Standalone it edits a JSON metadata file.",
   "authors": [
     "Thomas-Otavio Peulen"

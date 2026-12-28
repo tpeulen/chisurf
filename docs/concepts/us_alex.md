@@ -61,7 +61,7 @@ sits differs.
 
 ## Folding: why µs-ALEX and PIE are one thing
 
-Take a µs-ALEX stream and replace each photon's micro time by its **phase within
+Take a µs-ALEX stream and replace each photon's micro-time by its **phase within
 the alternation period**,
 
 $$

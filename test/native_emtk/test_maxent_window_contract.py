@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import pytest
+from emtk import keys
+from emtk.events import CONTROL_MODIFIER
 from emtk.testing import Driver
 
 from chisurf.emtk.state import attach_native_state
@@ -57,7 +59,7 @@ def test_native_reopen_restores_geometry_preferences_and_docks_without_data(app)
     attach_native_state("maxent-decay", app)
     app.model.settings.tau_bins = 24
     app.model.settings.background = 5.0
-    app.model.sample_steps = 20
+    app.model.lcurve_right = 1.5
     app.last_dir = "measurement-workflow"
     settings = app.export_settings()
     Driver(app, (1100, 720)).draw(3)
@@ -83,7 +85,7 @@ def test_clamped_fret_toggle_keeps_entire_caption_and_changes_real_preference(ap
     dock = app.docks.region_boxes["controls"]
     for _ in range(20):  # below the Input section: scrolled to, as a user does
         painter = driver.draw(3)
-        shown = [r for r in painter.texts if r[5] == "fix donor-only fraction"]
+        shown = [r for r in painter.texts if r[5] == "Fix donor-only fraction"]
         if shown and shown[0][1] + shown[0][3] <= dock[1] + dock[3]:
             break
         driver.wheel(-1, at=(120, 420))
@@ -101,27 +103,33 @@ def test_distribution_caption_describes_actual_basis_coefficients(app):
     assert "Probability" not in painter.strings
 
 
-def test_clamped_sampling_toggle_is_readable_and_reachable_after_real_fold_scroll(app):
-    """The final sampling preference can be read and pressed after opening its real fold."""
+def test_last_setting_is_readable_and_reachable_after_opening_its_fold(app):
+    """The last field of the settings can be scrolled to, read and changed in a small window."""
     app.model.settings.mode = "fret"
     driver = Driver(app, (736, 552))
     driver.draw(3)
-    for _ in range(12):
-        driver.wheel(-2, at=(120, 420))
-    painter = driver.draw(3)
-    fold = next(record[:4] for record in painter.texts if "L-curve span and sampling" in record[5])
-    assert 0 <= fold[1] < fold[1] + fold[3] <= 552
-    driver.click(fold)
-    for _ in range(18):
-        driver.wheel(-2, at=(120, 420))
-    painter = driver.draw(3)
-    caption = next(record for record in painter.texts if record[5] == "Vectorized sampling")
-    x, y, _, height, _, label, *_ = caption
     dock = app.docks.region_boxes["controls"]
-    assert x + painter.text_width(label) <= dock[0] + dock[2]
-    assert 0 <= y < y + height <= 552
-    driver.click((x + 6, y + height / 2))
-    assert app.model.sample_vectorized
+
+    def scrolled_to(caption):
+        for _ in range(40):
+            painter = driver.draw(3)
+            for x, y, width, height, _, text, *_ in painter.texts:
+                if caption in text and dock[1] <= y < y + height <= dock[1] + dock[3]:
+                    assert x + painter.text_width(text) <= dock[0] + dock[2]
+                    return x, y, width, height
+            driver.wheel(-1, at=(120, 420))
+        raise AssertionError(f"{caption} cannot be scrolled to")
+
+    driver.click(scrolled_to("L-curve span"))
+    scrolled_to("Decades above ν")
+    x, y, width, height = app.forms["lcurve"].rects["lcurve_right"]
+    assert dock[0] <= x < x + width <= dock[0] + dock[2]
+    driver.click((x + width / 3, y + height / 2))
+    driver.click((x + width / 3, y + height / 2))  # the second press opens the number for typing
+    driver.press(ord("A"), CONTROL_MODIFIER)
+    driver.type("3")
+    driver.press(keys.KEY_RETURN)
+    assert app.model.lcurve_right == pytest.approx(3.0)
 
 
 @pytest.mark.parametrize("mode", ["lifetime", "fret"])
@@ -158,7 +166,7 @@ def test_actual_measured_worker_result_and_objective_survive_resize(app, mode):
         time.sleep(0.02)
         driver.draw(1)
     assert app.jobs.process is None
-    assert model.status.startswith("MEM done: chi2 = "), (model.status, app.jobs.output)
+    assert model.status.startswith("MEM done: χ² = "), (model.status, app.jobs.output)
     result = model.result
     expected = solve_snapshot(model.result_snapshot)
     for name in ("p", "Fi", "H", "g0", "sigma", "y", "fit_additive"):

@@ -1,10 +1,18 @@
-# IRF and background from the photons you already have
+# Burst IRF & Background
 
-Most of a confocal single-molecule acquisition contains **no molecule in the
-focus**. Those non-burst periods are usually thrown away. They are not waste:
-they are a scatter and background measurement you already paid for.
+Get the instrument response (IRF) and the background count rate of each detector from the photons between the bursts, without a measurement of a scatterer or of buffer.
 
-Press **Guide** for the walk-through.
+## What goes in
+
+The photon files in which the bursts were searched, and the detector setup.
+
+## Steps
+
+1. Check the [detectors](chisurf:tool/burst_irf_bg#irf_bg_channels).
+2. Pick the [photon files](chisurf:tool/burst_irf_bg#workspace_input_rows) and press **Use selected**.
+3. Set what counts as a [burst](chisurf:tool/burst_irf_bg#min_photons) and is left out.
+4. Press [Compute](chisurf:tool/burst_irf_bg#irf_bg_run).
+5. Check the [response](chisurf:tool/burst_irf_bg#IRF%20%28non-burst%20scatter%29) and the [rates](chisurf:tool/burst_irf_bg#irf_bg_results).
 
 ## What is in the non-burst stream
 
@@ -22,9 +30,9 @@ rate and an IRF — with no scatter cuvette, no buffer-only acquisition, and no
 possibility of the IRF having been measured under different conditions than the
 data, because it came from the same file.
 
-## The trap this tool exists to avoid
+## Why a Gaussian is fitted
 
-**A baseline-subtracted non-burst histogram is not an IRF.**
+A non-burst histogram minus a constant background is not an IRF.
 
 The non-burst periods still contain dim and passing molecules, so the prompt
 rides on a slow fluorescent tail. Subtracting a flat baseline removes the dark
@@ -41,7 +49,7 @@ slow tail, and that is exactly why it is the right shape: least squares locks
 onto the sharp scatter prompt and leaves the fluorescent artefact behind, while
 still following the measured position and width.
 
-Two details that matter, both learned the hard way:
+Two details:
 
 - The width is taken from the **rising edge only**, mirrored. The falling side is
   the fluorescence decay, not the instrument; reading a two-sided half-max opens
@@ -61,7 +69,7 @@ distinct detector responses, and the resulting error is a *systematic* lifetime
 shift that differs between channels — indistinguishable from a real difference
 between the dyes.
 
-## Before you feed these into a fit
+## Results
 
 1. **Does the prompt look like a prompt?** One sharp peak. If it has structure or
    a shoulder, the burst mask is letting fluorescence through.
@@ -69,12 +77,19 @@ between the dyes.
    is; if the fit sits late, the tail has captured it.
 3. **Is the background rate plausible?** A few hundred Hz to a few kHz per
    detector. Much more is stray light, not dark counts.
-4. **Does a known sample give its known lifetime?** The only end-to-end check
-   that matters — and the one that caught the two-fold bias above.
+4. **Does a known sample give its known lifetime?** Only this tests everything together.
 
-## Further reading
+## Problems
 
-- [TCSPC and fluorescence lifetimes](docs/concepts/tcspc_lifetime.md)
-- [Background rates, step by step](docs/guides/15_background_rates.md)
-- [Lifetimes from bursts](docs/guides/21_lifetime_from_bursts.md)
-- [Single-molecule FRET bursts](docs/concepts/smfret_bursts.md)
+- No sharp peak: there is hardly any scattered light in the files. Measure an IRF and pick it in the fit.
+- The peak is much wider than the response of the detector (0.05 to 0.7 ns, depending on its type): fluorescence contributes. Exclude dimmer events as well.
+
+## Learn more
+
+- Introduction: [Introduction to fluorescence decays](docs/getting_started/intro_decays.md)
+- Theory: [Extracting the instrument response](docs/concepts/irf_extraction.md)
+- Theory: [TCSPC: fluorescence-lifetime fitting](docs/concepts/tcspc_lifetime.md)
+- Theory: [Single-molecule FRET: burst analysis (E, S, corrections)](docs/concepts/smfret_bursts.md)
+- Guide: [Background rates](docs/guides/15_background_rates.md)
+- Guide: [IRF estimation](docs/guides/irf_estimation.md)
+- Guide: [Fluorescence lifetime from photon bursts](docs/guides/21_lifetime_from_bursts.md)

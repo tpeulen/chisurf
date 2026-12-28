@@ -62,6 +62,7 @@ class BurstGsViewModel:
         # ── model ──
         self.n_states: int = 2
         self.initial_rate: float = 1000.0
+        self.efficiencies: str = ""
         self.fix_efficiencies: bool = False
         self.method: str = "nelder-mead"
         self.max_iterations: int = 2000
@@ -78,7 +79,7 @@ class BurstGsViewModel:
         self._info: dict[str, Any] = {}
         self._analysis: _core.GsAnalysis | None = None
         self.results_text: str = (
-            "Pick a burst run in the Input section (or tick Simulate) and press Fit.\n\n"
+            "Pick a burst run in the Input section (or tick Use Simulation Mode) and press Fit Kinetics.\n\n"
             "This fits kinetic rates directly to the arrival time and colour of "
             "every photon, so it resolves exchange faster than any bin."
         )
@@ -123,14 +124,13 @@ class BurstGsViewModel:
         from chisurf.emtk.channel_definition import format_ranges
 
         found = fret_detectors(settings)
-        for role in ("donor", "acceptor"):
-            if role in found:
-                setattr(
-                    self, f"{role}_channels", ", ".join(str(c) for c in found[role].get("chs", []))
-                )
-                setattr(
-                    self, f"{role}_gates", format_ranges(found[role].get("micro_time_ranges") or [])
-                )
+        if found:  # a setup with one of the two has no other: not the channels of this tool's form
+            for role in ("donor", "acceptor"):
+                detector = found.get(role, {})
+                chs = ", ".join(str(c) for c in detector.get("chs", []))
+                setattr(self, f"{role}_channels", chs)
+                gates = format_ranges(detector.get("micro_time_ranges") or [])
+                setattr(self, f"{role}_gates", gates)
         width = setup_micro_time_resolution(settings or {})
         self.micro_time_resolution_ps = width * 1e12 if width else None
         file_type = ((settings or {}).get("tttr_reading") or {}).get("file_type")
@@ -149,7 +149,13 @@ class BurstGsViewModel:
         if self.use_simulation:
             return ""
         if not self.bur_files:
-            return "Pick a burst run in the Input section, or tick Simulate."
+            return "Pick a burst run in the Input section, or tick Use Simulation Mode."
+        if not self._parse_channels(self.donor_channels) or not self._parse_channels(
+            self.acceptor_channels
+        ):
+            return (
+                "The kinetics are read from donor and acceptor photons: give the channels of both."
+            )
         if int(self.n_states) < 2:
             return "A kinetic fit needs at least two states."
         return ""
@@ -204,7 +210,7 @@ class BurstGsViewModel:
                 ("acceptor", self.acceptor_channels, self.acceptor_gates),
             )
         ]
-        data_dir = self.data_dir or str(pathlib.Path(self.bur_files[0]).parent)
+        data_dir = self.data_dir or str(_core.raw_folder(self.bur_files[0]))
         resolution = float(self.macro_time_resolution_ns) * 1e-9
         self._bursts, self._info = _core.load_photons(
             self.bur_files,
@@ -244,7 +250,7 @@ class BurstGsViewModel:
                 self._bursts,
                 n_states=n,
                 initial_rates=np.full(n * (n - 1), float(self.initial_rate)),
-                initial_efficiencies=None,  # from the bursts, or the even spread
+                initial_efficiencies=self._starting_efficiencies(n),
                 fix_efficiencies=bool(self.fix_efficiencies),
                 method=str(self.method),
                 max_iterations=int(self.max_iterations),
@@ -274,6 +280,18 @@ class BurstGsViewModel:
         self.notify("computed")
         return True
 
+    def _starting_efficiencies(self, n_states: int) -> np.ndarray | None:
+        """Return the efficiencies typed in, or None to take the start from the bursts."""
+        text = str(self.efficiencies).replace(";", ",").strip(" ,")
+        if not text:
+            if self.fix_efficiencies:
+                raise ValueError("Fix efficiencies needs the efficiency of every state.")
+            return None
+        values = np.array([float(v) for v in text.split(",") if v.strip()])
+        if values.size != n_states or np.any((values < 0.0) | (values > 1.0)):
+            raise ValueError(f"{n_states} efficiencies between 0 and 1 are needed, got: {text}")
+        return values
+
     def _write_container(self) -> None:
         """Record the fit beside the photons it was fitted to.
 
@@ -302,6 +320,7 @@ class BurstGsViewModel:
                     "n_states": int(self.n_states),
                     "initial_rate": float(self.initial_rate),
                     "fix_efficiencies": bool(self.fix_efficiencies),
+                    "efficiencies": str(self.efficiencies),
                     "method": str(self.method),
                     "max_iterations": int(self.max_iterations),
                     "min_photons": int(self.min_photons),

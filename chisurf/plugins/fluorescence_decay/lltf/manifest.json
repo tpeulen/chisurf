@@ -5,6 +5,7 @@
     "formats": "*"
   },
   "display_name": "Spectroscopy:Decay:Lazy Lifetime Analysis",
+  "keywords": ["lifetime", "TCSPC", "decay fit", "exponential", "fluorescence lifetime", "command line"],
   "icon": "⏳",
   "description": "Lazy Lifetime Analysis for TCSPC fluorescence decay data.",
   "authors": [

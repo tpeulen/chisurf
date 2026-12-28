@@ -186,6 +186,29 @@ def test_every_setting_reaches_the_fit_and_the_engines_agree(app, drv, files, ch
         assert same if changes.get("engine") == "loop" else not same
 
 
+def test_the_frame_sum_switch_reaches_the_fit_and_is_kept(app, drv, files, monkeypatch):
+    """Without it a scan of several frames was only ever fitted frame by frame."""
+    from chisurf.plugins.microscopy.img_pixel_mle import core as core_pkg
+
+    seen = []
+    original = core_pkg.PixelMleSettings
+
+    def recording(*args, **kwargs):
+        seen.append(kwargs.get("stack_frames"))
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(core_pkg, "PixelMleSettings", recording)
+    m = ready(app, files)
+    assert m.stack_frames is False
+    drv.click("stack_frames")
+    assert m.stack_frames is True
+    drv.click("request_run")
+    drv.settle(timeout=300)
+    assert not app.job.error, app.job.error
+    assert seen == [True]
+    assert m.export_settings()["stack_frames"] is True
+
+
 def test_a_failing_run_names_the_file_and_the_reason(app, drv, files, tmp_path):
     bad = tmp_path / "bad.ptu"
     bad.write_bytes(b"not photons")
@@ -198,11 +221,14 @@ def test_a_failing_run_names_the_file_and_the_reason(app, drv, files, tmp_path):
 
 def test_run_is_greyed_and_says_why_until_everything_is_given(app, drv, files):
     m = app.model
-    assert not m.enabled("request_run") and m.can_run() == (False, "No imaging files selected.")
+    assert not m.enabled("request_run") and m.can_run() == (
+        False,
+        "Pick the imaging files in the Input section first.",
+    )
     drv.click("request_run")
     assert not app.job.busy
     m.add_files([str(files[0])])
-    assert m.can_run() == (False, "No IRF file selected.")
+    assert m.can_run() == (False, "Pick the measured instrument response (IRF) first.")
     m.add_irf([str(files[1])])
     m.micro_time_start, m.micro_time_stop = 100, 50
     assert m.can_run()[1] == "Empty micro-time fit window."
@@ -432,7 +458,7 @@ def test_the_lifetime_map_tab_is_empty_with_a_message_then_a_picture_with_axes(a
     fitted(app, drv, files)
     app.docks.focus("Lifetime map")
     strings = drv.draw(3).strings
-    assert "x [px]" in strings and "y [px]" in strings
+    assert "x (px)" in strings and "y (px)" in strings
     x, y, w, h = app.item_rects["Lifetime map"]
     assert w > 300 and h > 300
 

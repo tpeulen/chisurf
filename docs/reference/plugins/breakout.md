@@ -11,7 +11,30 @@ generator: build_tools/docs/generate_plugin_docs.py
 (plugin-breakout)=
 # Breakout
 
-Classic Breakout game with progressive difficulty, multiple brick types, mouse/keyboard control, and particle effects.
+**In ChiSurf:** [Tools → Games → Breakout](chisurf:tool/breakout) · [guided tour](chisurf:guide/breakout)
+
+Clear the coloured bricks with a ball that you keep in play with a paddle. The game is a pastime: its colours and lifetimes are rules of the game, not measurements.
+
+## Steps
+
+- Left and Right move the paddle while you hold them; you can also drag it with the mouse.
+- Space or Enter starts the ball that lies on the paddle.
+- P pauses and continues.
+- [Restart](chisurf:tool/breakout#restart_game), or the key R, starts a new round. A running round is lost.
+
+## Results
+
+Score, level and lives are shown above the field. A lost ball costs one life. The round waits while you look at another game.
+
+## Problems
+
+- The keys do nothing: click into the game first.
+- There is no sound: the games in ChiSurf have no sound output.
+
+## Learn more
+
+- Theory: [Games and generated round data](/concepts/games.md)
+- Guide: [Games: a break between fits](/guides/95_games.md)
 
 ## Identity
 
@@ -27,11 +50,6 @@ Classic Breakout game with progressive difficulty, multiple brick types, mouse/k
 ## Parameters
 
 This plugin's window is an EMTK app without declarative parameter sections: its controls are described in the plugin's guide. Any fit/model parameter it edits is defined in the [parameter glossary](../parameters.md).
-
-## Theory and workflow
-
-- **Theory** — [Games and generated round data](/concepts/games.md)
-- **Workflow** — [Games: a break between fits](/guides/95_games.md)
 
 ## Source
 

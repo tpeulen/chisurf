@@ -110,9 +110,7 @@ def status(drv):
 def test_actions_that_need_a_selection_are_greyed_and_a_click_on_them_does_nothing(drv):
     panel = drv.app.panel
     assert [panel.enabled(a) for a in ("open", "export", "delete", "inspect")] == [False] * 4
-    assert [panel.enabled(a) for a in ("save", "import_project", "refresh", "guide", "help")] == [
-        True
-    ] * 5
+    assert [panel.enabled(a) for a in ("save", "import_project", "refresh")] == [True] * 3
     for action in ("open", "export", "delete", "inspect"):
         drv.click(action)
     assert drv.app.modal == "" and drv.app.dialog is None and drv.app.jobs.future is None
@@ -552,14 +550,11 @@ def test_guide_waits_for_the_real_controls_and_the_awaited_steps_complete_on_use
     assert not tour.awaiting
     tour.next()  # (the card's Next button lies over the table here: see the xfail below)
     tour.next()
-    assert tour.step_idx == 3 and tour.awaiting  # a row
+    assert tour.step_idx == 3 and not tour.awaiting  # a row: an empty list has none to wait for
     select(drv, "decay study")
-    assert not tour.awaiting
     tour.next()
-    assert tour.step_idx == 4 and tour.awaiting  # Inspect
-    drv.click("inspect")
-    drv.settle()
-    assert not tour.awaiting
+    drv.draw(2)  # a place counts once it is drawn in this step
+    assert tour.step_idx == 4 and tour.target_rect() is not None  # Inspect
 
 
 def test_the_tour_next_button_works_where_the_card_lies_over_the_table(drv):

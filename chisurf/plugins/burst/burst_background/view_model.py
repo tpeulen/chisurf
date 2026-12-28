@@ -20,6 +20,8 @@ from typing import Any
 
 import numpy as np
 
+from chisurf.core.fluorescence.burst.background import TAIL_FRACTION
+
 logger = logging.getLogger(__name__)
 
 _VIEW_JSON = pathlib.Path(__file__).parent / "gui" / "background.view.json"
@@ -69,7 +71,7 @@ class BackgroundViewModel:
         #: inter-photon time. This is *the* judgement call in a background
         #: estimate — too small and bursts are fitted as background, too large
         #: and there is nothing left to fit — and it was a hidden default.
-        self.tail_fraction: float = 0.8
+        self.tail_fraction: float = TAIL_FRACTION
         #: The fit window in **milliseconds**, which is what the fit actually
         #: uses once a measurement has been read. :attr:`tail_fraction` only
         #: seeds it (``fit_from = fraction × longest inter-photon time``); after
@@ -107,7 +109,9 @@ class BackgroundViewModel:
         #: ``{path: (photons, detectors)}`` until the results are written: the strict background
         #: selection around the bursts of each measurement's newest burst run, ``<run>/background``.
         self._strict: dict[str, tuple] = {}
-        self.status: str = "Load files, define detectors, then estimate."
+        self.status: str = (
+            "Pick photon streams, check the detectors, then press Estimate Background."
+        )
 
         self._observers: list[Callable[[str], None]] = []
 
@@ -118,7 +122,7 @@ class BackgroundViewModel:
         spec = load_view_spec(_VIEW_JSON)
         hidden = set()
         if not self.show_channel_definition:
-            hidden.add("Channel Definition")  # the shell supplies the channels
+            hidden.add("Detector setup")  # the shell supplies the channels
         if not self.show_files:
             hidden.add("Files")  # the shell supplies the files
         if not hidden:

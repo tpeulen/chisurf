@@ -1,16 +1,16 @@
 ---
 type: Guide
 title: Decays and correlation curves straight from a photon file
-description: Histogramming the micro times of a TTTR file into a fluorescence decay (Histogram-Microtime, with the inter-photon filter for burst or background photons) and correlating its macro times into an FCS curve (the FCS correlator, with its algorithm choice and splits), how to read the result, and the tttrlib calls underneath.
+description: Histogramming the micro-times of a TTTR file into a fluorescence decay (Histogram-Microtime, with the inter-photon filter for burst or background photons) and correlating its macro-times into an FCS curve (the FCS correlator, with its algorithm choice and splits), how to read the result, and the tttrlib calls underneath.
 tags: [guides, tttr, photons, tcspc, decay, correlation, file-formats, bursts]
 ---
 
 # Decays and correlation curves straight from a photon file
 
-A time-tagged file holds every photon's micro time, macro time and detector.
+A time-tagged file holds every photon's micro-time, macro-time and detector.
 Two tools turn it into the two curves most analyses start from: a
 **fluorescence decay** (a micro-time histogram) and a **correlation curve** (a
-correlation of macro times). Both read the file directly, with no burst search
+correlation of macro-times). Both read the file directly, with no burst search
 and no staging step, and both hand their curve to ChiSurf's dataset list.
 
 For the theory, see {ref}`concept-tcspc-histogramming` (binning, channel
@@ -51,11 +51,11 @@ only the photons of bursts went into the decays.
    decay of all listed channels.
 3. **Excitation window** — a micro-time gate from the detector setup (PIE), or
    all windows.
-4. **Binning** — micro times are integer-divided by $b$, so the histogram has
+4. **Binning** — micro-times are integer-divided by $b$, so the histogram has
    $n_\text{TAC}/b$ channels of width $b\,\Delta t$; **Channel width (ns)** shows the
    result. Bin until the channels are still several times narrower than the
    IRF ({ref}`concept-tcspc-histogramming`).
-5. **Inter-photon filter** with **Max gap [ticks]** — keep a photon only when
+5. **Inter-photon filter** with **Max gap (ticks)** — keep a photon only when
    the next selected photon follows within the gap: the photons of bright
    stretches such as single-molecule bursts. **Invert (isolated photons)**
    keeps the opposite, the photons between bursts, which gives a background
@@ -97,7 +97,7 @@ steps; in **4. Correlator**:
    * `wahl` — multiple-tau on the time tags {cite}`wahl2003`;
    * `felekyan` — the variant of {cite}`felekyan2005`, with its own lag axis.
 5. **Use the micro times** and **Micro-time binning** — correlate on the combined macro/micro clock, the
-   micro times first divided by **Micro-time binning**; the lag step becomes one TAC
+   micro-times first divided by **Micro-time binning**; the lag step becomes one TAC
    channel. Use it only when the macro clock is the laser period.
 6. **Correlate**; **Next** correlates and goes on to **5. FCS Merger**, which
    averages the splits (errors: standard deviation of the splits over √n, or the Suren noise
@@ -143,7 +143,7 @@ A decay is fitted with a lifetime model ({doc}`10_lifetime_anisotropy_fitting`)
 after **Transfer to ChiSurf**; a merged correlation curve with an FCS model
 ({doc}`09_diffusion_fcs`).
 
-## Headless
+## From a script
 
 Both tools sit on tttrlib. The same curves:
 

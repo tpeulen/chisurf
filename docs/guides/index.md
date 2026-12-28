@@ -12,7 +12,7 @@ Step-by-step guides for the fluorescence analyses in ChiSurf. Each guide shows
 matching {doc}`concept </concepts/index>` page for the underlying theory. Figures
 are real output — matplotlib plots produced by [`make_figures.py`](make_figures.py)
 from synthetic data using the very functions the guide describes, and
-screenshots of the real tools rendered headlessly (see
+screenshots of the real tools drawn without a display (see
 [Regenerating the figures](#regenerating-the-figures)).
 
 The guides are grouped by what you are trying to measure. If you are starting
@@ -235,7 +235,7 @@ irf_estimation
 | [Confocal scan images (CLSM)](24_scan_images.md) | `tttrlib.CLSMImage`, `plugins/microscopy` |
 | [RCM from FRET-labelled samples (PIE/ALEX)](25_rcm_from_fret_samples.md) | `fret/calibration.py`, `tttrlib.corrected_es` |
 | [2-D peak fitting](26_2d_peak_fitting.md) | `burst_selection` GMM features |
-| [Complete µs-ALEX smFRET workflow](27_alex_smfret_workflow.md) | `BurstWorkflow` facade |
+| [Complete µs-ALEX smFRET workflow](27_alex_smfret_workflow.md) | `BurstWorkflow` |
 | [Selecting & comparing FRET populations](28_selecting_fret_populations.md) | `Bursts.table`, `burst_selection` |
 | [FRET-efficiency histogram fitting](29_fret_histogram_fitting.md) | Gaussian mixture on `E` |
 | [H2MM: complete workflow & results](30_h2mm_workflow_results.md) | `burst_h2mm.core.analysis` |
@@ -245,7 +245,7 @@ irf_estimation
 | [Exporting burst data](34_exporting_burst_data.md) | burst tables, `burst_h2mm` export, `bid_to_analysis` |
 | [Combining measurements / repeats](35_combining_repeats.md) | `BurstWorkflow.register_all` |
 | [Multispot (8-spot) smFRET](36_multispot.md) | per-channel burst analysis |
-| [TAC linearization: microtime LUTs](37_tttr_microtime_lut.md) | `tttr_lut_tools` plugin, `staging.open_tttr` |
+| [TAC linearization: micro-time LUTs](37_tttr_microtime_lut.md) | `tttr_lut_tools` plugin, `staging.open_tttr` |
 | [Two-channel colocalization](38_colocalization.md) | `img_coloc` plugin, `imaging.colocalization` |
 | [Number & Brightness](67_number_and_brightness.md) | `img_pixel_nb` plugin, `imaging.number_brightness` |
 | [Parameter uncertainty: priors, sampling, convergence](39_parameter_uncertainty.md) | `fitting.priors`, `fitting.sample`, `fitting.diagnostics`, `fitting.reweight`, `fitting.graphview` |
@@ -267,7 +267,7 @@ irf_estimation
 | [Sending a gated burst population to FCS, TCSPC, PDA or PCH](52_send_bursts_to_analysis.md) | ndX bridge, `*.from_bursts` services |
 | [Reusing results: when a step recomputes](53_reusing_results.md) | `chisurf.core.runtime.analysis_cache`, burst workflow steps |
 | [Inspecting a container: what is in a .pto](63_pto_inspector.md) | `pto_inspector` plugin, `core.fio.pto`, `core.plugin.operations`, `csg_pto_inspect` |
-| [Administering the measurement database: MMFDB Admin](102_mmfdb_admin.md) | `mmfdb_admin` plugin (native emtk app), MMFDB RPC services, `python -m chisurf.emtk --plugin mmfdb_admin` |
+| [Administering the measurement database: MMFDB Admin](102_mmfdb_admin.md) | `mmfdb_admin` plugin, MMFDB RPC services, `python -m chisurf.emtk --plugin mmfdb_admin` |
 | [Hidden Markov models of binned traces](54_hidden_markov_models.md) | `hmm` plugin, `chisurf.core.math.hmm`, `csc hmm` |
 | [Pair correlation and flow maps: where molecules go](55_pair_correlation.md) | `experiments.ics.pair_correlation`, `experiments.ics.flow_map` |
 | [FCS saturation and focal-volume expansion](56_fcs_saturation.md) | `fcs_saturation` calculator, `FCS (kinetics)` model, `chisurf.core.fluorescence.fcs.saturation` |
@@ -308,7 +308,7 @@ irf_estimation
 | [The G-factor of a polarised setup](91_vv_vh_g_factor.md) | `vv_vh_g_factor` (Spectroscopy → Decay), `csc`/`vv-vh-g-factor`, `GFactorModel` |
 | [The Settings window: one list, every settings panel](97_settings_hub.md) | `setup` (File → Setup → Settings), the hub that hosts every settings panel |
 | [Updating ChiSurf](90_updater.md) | `updater` (File → Setup → Settings → Updates), version check, changelog, Update Now |
-| [Aligning detectors in micro time](88_microtime_shifter.md) | `microtime_shifter` (Tools → Photon data), `csc microtime-shift`, `core.fio.tttr_shift` |
+| [Aligning detectors in micro-time](88_microtime_shifter.md) | `microtime_shifter` (Tools → Photon data), `csc microtime-shift`, `core.fio.tttr_shift` |
 | [The FRET calculator](107_fret_calculator.md) | `fret_calculator` (Tools → Calculators), `fret_calculator.*` RPC, `core.algorithms` |
 | [Sampling a protein under FRET distance restraints](106_protein_monte_carlo.md) | `proteinmc` (no menu entry; CLI), `csc proteinmc`, `ProteinMCRunner` |
 | [Reading the photons of a TTTR file](108_photon_table.md) | `photon_table` (Tools → Photon data), `PhotonTableModel` |
@@ -333,8 +333,8 @@ offscreen (needs the full GUI environment):
 PYTHONPATH=. python docs/guides/make_screenshots.py
 ```
 
-The calculators and generators that are native emtk apps (PSF, RICS precision, phasor, FCS
-saturation, lifetime-FCS simulator, IRF estimator, synthetic decay, H2MM) are rendered headlessly
+The calculators and generators (PSF, RICS precision, phasor, FCS
+saturation, lifetime-FCS simulator, IRF estimator, synthetic decay, H2MM) are drawn without a display
 by `emtk.testing.Driver` (`docs/guides/screenshots/emtk_shot.py`); the PSF figure comes
 from `docs/guides/make_screenshot_psf.py`.
 

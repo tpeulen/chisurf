@@ -1,7 +1,22 @@
 # Code Editor
 
-Edit Python files and notebooks, run them, lint them with Ruff and ask the
-assistant. Ctrl is Command on a Mac.
+Write and run Python scripts and notebooks that use ChiSurf.
+
+## Steps
+
+1. Press [New](chisurf:tool/code_editor#new), open a file, or choose **File > Open Notebook…** for an example.
+2. Write in the [text area](chisurf:tool/code_editor#editor_text).
+3. Press [Run](chisurf:tool/code_editor#run). [Where it runs](chisurf:tool/code_editor#run_endpoint) is chosen beside it: in the running ChiSurf, with your data and fits, or in a program of its own.
+4. Read the text it prints in the dock **Output**.
+
+[Lint](chisurf:tool/code_editor#check) looks for errors without running the script.
+
+## Problems
+
+- A script that runs in ChiSurf can change your data and fits. Save the project first.
+- *Def* and *Hint* do nothing: switch **Enable Python LSP** on under **Settings**.
+
+Ctrl is Command on a Mac.
 
 ## Keyboard shortcuts
 
@@ -50,3 +65,9 @@ shell, with **Restart**; it says so when no notebook is open.
 
 The **Agent** dock holds the AI assistant: choose the provider and what it may do, type a request,
 press Enter. Its settings are in *File → Setup → Settings → AI Settings*.
+
+## Learn more
+
+- Theory: [Code Editor: scripts and notebooks inside the analysis session](docs/concepts/code_editor.md)
+- Guide: [Notebooks that run inside ChiSurf](docs/guides/64_notebooks.md)
+- Guide: [Driving ChiSurf from its console](docs/guides/59_console.md)

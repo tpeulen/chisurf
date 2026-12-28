@@ -122,7 +122,8 @@ def test_real_leica_histograms_match_photon_arrays():
     channels = np.asarray(tttr.routing_channels)
     microtimes = np.asarray(tttr.micro_times)
     for name, selected in (("data", [0, 1]), ("data_vv", [0]), ("data_vh", [1])):
-        chosen = microtimes[np.isin(channels, selected)]
+        # line and frame markers share the channel numbers of the detectors: photons only
+        chosen = microtimes[np.isin(channels, selected) & (np.asarray(tttr.event_types) == 0)]
         expected = np.bincount(chosen[chosen < hist["n"]], minlength=hist["n"])
         np.testing.assert_array_equal(hist[name], expected)
     np.testing.assert_array_equal(hist["irf_vv_raw"], hist["data_vv"])
@@ -164,13 +165,9 @@ def test_coordinator_next_transfers_exact_calibration():
     class Coordinator:
         def __init__(self):
             self.calibration = None
-            self.role = None
 
         def set_calibration(self, payload):
             self.calibration = payload
-
-        def advance_from(self, role):
-            self.role = role
 
     source = populated()
     source.model.set_conv_range(1, 7)
@@ -178,8 +175,7 @@ def test_coordinator_next_transfers_exact_calibration():
     source.model.set_bg_range(0, 2)
     coordinator = Coordinator()
     app = make_app(model=source.model, coordinator=coordinator)
-    app.next_step()
+    app.leave_step(forward=True)
     assert coordinator.calibration == app.model.calibration
-    assert coordinator.role == "calibration"
     app.model.calibration["green"]["irf"].append("later.ptu")
     assert coordinator.calibration["green"]["irf"] == ["irf.ptu"]

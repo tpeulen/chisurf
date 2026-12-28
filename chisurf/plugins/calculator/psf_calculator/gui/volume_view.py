@@ -14,6 +14,7 @@ import logging
 
 import numpy as np
 
+from chisurf.core.support.messages import plain_message
 from chisurf.emtk.chimol_view import ChimolView
 
 logger = logging.getLogger(__name__)
@@ -112,7 +113,7 @@ class PSFVolumeView:
                 self._recolour(model)
                 self._look_key = look_key
         except Exception as exc:  # noqa: BLE001 - shown in place of the view
-            self.view.error = f"{type(exc).__name__}: {exc}"
+            self.view.error = plain_message(exc)
             logger.warning("PSF 3-D view failed: %s", self.view.error, exc_info=True)
             return False
         return True

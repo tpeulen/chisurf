@@ -57,8 +57,8 @@ _REAL_BEFORE = snapshot()
 
 
 def written_rate(counts):
-    """The count-rate map the stream was built to give: photons over the summed pixel dwell of all frames (in µs)."""
-    return counts / (data.FRAMES * data.DWELL * 1e6)
+    """The count-rate map the stream was built to give, in kHz: photons over the milliseconds spent on a pixel."""
+    return counts / (data.FRAMES * data.DWELL * 1e3)
 
 
 @pytest.fixture(autouse=True)
@@ -143,13 +143,13 @@ def test_two_detector_windows_give_two_map_sets_and_a_polarised_window_splits_pa
 
 def test_the_detector_background_is_subtracted_from_the_rate_and_clipped_at_zero(app, drv, flim):
     app.model.detectors = {
-        "ch0": {"chs": [0], "ch_p": [], "ch_s": [], "micro_time_ranges": [], "bg": 0.1}
+        "ch0": {"chs": [0], "ch_p": [], "ch_s": [], "micro_time_ranges": [], "bg": 100.0}
     }
     m = C.computed(app, drv, flim)
     plain = written_rate(data.counts(1)[0].sum(axis=0))
     rate = m.count_rate_map()
     assert rate.min() >= 0 and rate.max() <= plain.max()
-    np.testing.assert_allclose(rate, np.clip(plain - 0.1, 0, None))
+    np.testing.assert_allclose(rate, np.clip(plain - 100.0, 0, None), atol=1e-9)
 
 
 def test_the_real_leica_scan_counts_what_an_independent_reader_counts(app, drv, tmp_path):
@@ -266,8 +266,8 @@ def test_ndx_opens_over_the_maps_and_back_returns(app, drv, stream):
     C.ndx_is_greyed_without_a_result_opens_over_the_maps_and_back_returns(app, drv, stream)
 
 
-def test_next_is_greyed_outside_the_pipeline_and_advances_inside_it(app, drv, stream):
-    C.next_is_greyed_outside_the_pipeline_and_advances_inside_it(TOOL, drv, stream)
+def test_next_is_drawn_by_the_workflow_and_hands_on_the_file(app, drv, stream):
+    C.next_is_drawn_by_the_workflow_and_hands_on_the_file(TOOL, drv, stream)
 
 
 def test_closing_a_computed_session_flushes_the_hdf5_and_the_container(app, drv, stream):
@@ -321,14 +321,10 @@ def test_guide_button_starts_the_tour_and_close_tour_ends_it(app):
 
 
 def test_the_tour_is_walked_to_the_end_with_the_user_operating_each_highlighted_control(
-    app, drv, stream, tmp_path
+    app, drv, tmp_path
 ):
     out = tmp_path / "walk"
     out.mkdir()
-
-    def choose():
-        app.model.folder = str(stream.parent)
-        pick_from_workspace(app, stream)
 
     def hdf5():
         app.model.folder = str(out)
@@ -336,8 +332,10 @@ def test_the_tour_is_walked_to_the_end_with_the_user_operating_each_highlighted_
         C.save_in_dialog(drv, "walk.imaging.h5")
 
     C.tour_is_walked_to_the_end_with_the_user_operating_each_highlighted_control(
-        app, drv, stream, {"file": choose, "run": lambda: drv.click("run_maps"), "saved": hdf5}
+        app, drv, None, {"load_example": lambda: drv.click("load_example")}
     )
+    hdf5()  # the last step shows where the maps are saved; the user decides
+    drv.settle()
     assert (out / "walk.imaging.h5").exists() and app.model._columns
 
 
@@ -368,11 +366,11 @@ def test_the_hub_starts_the_run_through_start(app, drv, flim):
 
 def test_the_hub_calibration_background_reaches_the_rate(app, drv, flim):
     app.model.detectors = {"ch0": {"chs": [0], "ch_p": [], "ch_s": [], "micro_time_ranges": []}}
-    app.apply_calibration({"ch0": {"bg_vv": 0.05, "bg_vh": 0.0}})
-    assert app.model.detectors["ch0"]["bg"] == pytest.approx(0.05)
+    app.apply_calibration({"ch0": {"bg_vv": 50.0, "bg_vh": 0.0}})
+    assert app.model.detectors["ch0"]["bg"] == pytest.approx(50.0)
     m = C.computed(app, drv, flim)
     plain = written_rate(data.counts(1)[0].sum(axis=0))
-    np.testing.assert_allclose(m.count_rate_map(), np.clip(plain - 0.05, 0, None))
+    np.testing.assert_allclose(m.count_rate_map(), np.clip(plain - 50.0, 0, None), atol=1e-9)
 
 
 # ── 8. static: spec, Qt-free, tooltips, layout ──────────────────────────────────────────────────── #
@@ -382,7 +380,7 @@ def test_the_spec_has_the_file_the_actions_the_window_and_the_three_map_tabs():
     emtk = {s.get("label") for s in walk(EMTK_SPEC["sections"]) if s.get("label")} | {
         b["label"] for s in walk(EMTK_SPEC["sections"]) for b in s.get("buttons", [])
     }
-    assert {"TTTR file", "Run", "Create imaging HDF5", "ndX", "Next", "Detector window"} <= emtk
+    assert {"TTTR file", "Run", "Create imaging HDF5", "ndX", "Detector window"} <= emtk
     assert [p["title"] for p in EMTK_SPEC["sections"][1:]] == [
         "Intensity",
         "Count rate (kHz)",
@@ -455,7 +453,6 @@ def test_layout_empty_and_populated_has_no_clipped_or_overlapping_text(app, flim
         "request_hdf5",
         "save_container",
         "open_ndx",
-        "next_step",
         "filename",
         # open_file / open_database are gone: the data comes from the Input section.
         "display_window",
@@ -476,7 +473,7 @@ def test_the_image_gets_the_space_and_the_settings_stay_beside_it(app, drv, flim
     assert iw * ih >= 0.30 * size[0] * size[1] * (1.0 if size[0] >= 1200 else 0.6), (iw, ih)
     sx, sy, sw, sh = app.form.rects["run_maps"]
     assert sx + sw <= ix, "the settings window and the image do not overlap"
-    for name in ("run_maps", "request_hdf5", "save_container", "open_ndx", "next_step"):
+    for name in ("run_maps", "request_hdf5", "save_container", "open_ndx"):
         x, y, w, h = app.form.rects[name]
         assert x >= 0 and x + w <= ix and y + h <= size[1], name
 

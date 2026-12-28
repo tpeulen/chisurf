@@ -86,8 +86,8 @@ on its own it is `python -m chisurf.emtk --plugin burst_fcs_correlator`.
   `burst fcs` object, one row per burst keyed by `Burst Index`; no `td4` folder
   is made (**Export legacy...** in the PTO inspector writes one on request);
 - **Settings** — **Correlator**: **FCS bins (B)** (linear bins per cascade, 3),
-  **Cascades** (20), **Fine grid** (micro-time-resolved lags), **Padding ±
-  (ms)** (100); **Fitting**: **Mode** *None* / *Simple* (one diffusion component)
+  **Cascades** (20), **Fine grid** (micro-time-resolved lags), **Padding
+  (±ms)** (100); **Fitting**: **Mode** *None* / *Simple* (one diffusion component)
   / *MaxEnt* (a diffusion-time distribution, regularised by **MaxEnt reg
   (log10)** over **τ_D min/max (ms)**, GUI presets **0.001 / 20 ms**, with 0
   explicitly requesting a data-dependent automatic bound) and the fit window **t_min /
@@ -149,7 +149,7 @@ The **Settings** tab of the same run, at its defaults: 3 bins, 20 cascades,
 the MaxEnt grid **τ_D min/max (ms)** 0.001 / 20 ms is greyed until *MaxEnt* is chosen.
 ```
 
-For a headless calculation, supply the same photon-index ranges explicitly.
+For a calculation from a script, supply the same photon-index ranges explicitly.
 The core `BurstFcsSettings` defaults to `tmin_fit=None` and `tmax_fit=None`
 (unbounded), so set 0.002 ms explicitly to reproduce the GUI fit window.
 

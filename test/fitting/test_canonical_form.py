@@ -332,6 +332,60 @@ def test_many_conditionals_cost_one_curvature_evaluation():
     assert calls[0] == after_build
 
 
+def test_a_conditional_follows_a_new_fit():
+    """The form of the first optimum was kept, and answered for the second."""
+    fit = _fit()
+    model = fit._model
+    engine = E.GaussianEngine(fit).add_all_targets().run()
+    name, other = list(model.parameter_names)[:2]
+    before = [m for m in engine.conditional({name: 1.0}) if m.name == other][0].value
+    for local in fit:
+        local.data.y = 2.0 * np.asarray(local.data.y)
+    fit.run()
+    fresh = E.GaussianEngine(fit).add_all_targets().run()
+    after = [m for m in engine.conditional({name: 1.0}) if m.name == other][0].value
+    expected = [m for m in fresh.conditional({name: 1.0}) if m.name == other][0].value
+    assert after == pytest.approx(expected)
+    assert after != pytest.approx(before, rel=1e-3)
+
+
+def test_a_held_parameter_is_held_in_every_answer():
+    """``run`` respected :meth:`condition`; the sweeps and ``conditional`` left it free."""
+    fit = _fit()
+    engine = E.GaussianEngine(fit).add_all_targets().run()
+    form = engine.form()
+    names = list(form.get_names())
+    held, swept, rest = names[0], names[1], names[2:]
+    k, sd = (
+        names.index(held),
+        np.sqrt(np.diag(np.reshape(form.get_covariance(), (len(names),) * 2))),
+    )
+    value = float(form.get_mean()[k]) + 2.0 * float(sd[k])
+    engine.condition(held, value).run()
+
+    # The answer for a Gaussian, from the full covariance: mean + C_yx C_xx^-1 (x - mean_x).
+    mean = np.asarray(form.get_mean())
+    covariance = np.reshape(form.get_covariance(), (len(names),) * 2)
+    shifted = mean + covariance[:, k] / covariance[k, k] * (value - mean[k])
+
+    given = {m.name: m for m in engine.conditional({})}
+    assert held not in given
+    scan = engine.conditional_scan(swept, points=5, span=1.0)
+    targets = {t["name"]: t for t in scan["targets"]}
+    assert held not in targets
+    assert scan["centre"] == pytest.approx(shifted[names.index(swept)])
+    for name in rest:
+        assert given[name].value == pytest.approx(shifted[names.index(name)])
+        assert targets[name]["marginal"] == pytest.approx(shifted[names.index(name)])
+
+    before = [(p.name, p.value, p.fixed) for p in fit._model.parameters_all]
+    exact = engine.exact_conditional_scan(swept, points=3, span=1.0)
+    assert held not in {t["name"] for t in exact["targets"]}
+    after = [(p.name, p.value, p.fixed) for p in fit._model.parameters_all]
+    assert [(n, f) for n, _, f in after] == [(n, f) for n, _, f in before]
+    np.testing.assert_allclose([v for _, v, _ in after], [v for _, v, _ in before])
+
+
 def test_a_conditioned_parameter_has_no_marginal():
     """It is held at a known value, so it carries no uncertainty."""
     fit = _fit()
@@ -561,6 +615,21 @@ def test_a_weak_component_is_caught_as_not_gaussian():
     assert verdict["worst"] > 1.0, verdict
     assert verdict["valid_to"] < 3.0, verdict
     assert "not" in verdict["verdict"] or "breaks down" in verdict["verdict"]
+
+
+@pytest.mark.parametrize("answered, valid_to", [(0, 0.0), (5, 1.5)])
+def test_a_failed_refit_is_not_agreement(answered, valid_to):
+    """With every re-fit failed the check said "holds everywhere tested"."""
+    held = np.linspace(-3.0, 3.0, 13)
+    curve = np.where(
+        np.argsort(np.argsort(np.abs(held), kind="stable")) < answered, 0.5 * held, np.nan
+    )
+    approximate = {"targets": [{"name": "a", "correlation": 0.5}]}
+    exact = {"held_z": held, "targets": [{"name": "a", "z": curve}]}
+    verdict = E.gaussian_validity(approximate, exact)
+    assert verdict["valid_to"] == pytest.approx(valid_to)
+    assert verdict["verdict"].startswith(f"not tested beyond {valid_to:.1f}σ")
+    assert f"at {13 - answered} of 13 points" in verdict["verdict"]
 
 
 def test_the_grids_need_not_match():

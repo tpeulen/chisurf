@@ -348,10 +348,6 @@ def test_guide_and_help_buttons_and_the_tour_is_walked():
     ui.app.close()
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="emtk gap: the wheel does not reach an implot inside a DockManager window (repro in the report)",
-)
 def test_the_waterfall_plot_zooms_with_the_wheel():
     ui, _ = loaded()
     ui.click("update")

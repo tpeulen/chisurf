@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import os
-import shutil
 import sys
 import uuid
 from pathlib import Path
@@ -14,14 +13,14 @@ import tttrlib
 
 
 def _load_tttr(path: str, filetype: str | None = None) -> tttrlib.TTTR:
-    """Load a TTTR file.
+    """Load a TTTR file: an object of the caller's own, which the shift rewrites in place.
 
     Parameters
     ----------
     path : str
         File path.
     filetype : str, optional
-        Explicit file type for tttrlib.
+        Explicit file type for tttrlib; a file that names its own format is read as that.
 
     Returns
     -------
@@ -29,7 +28,9 @@ def _load_tttr(path: str, filetype: str | None = None) -> tttrlib.TTTR:
         Loaded TTTR object.
 
     """
-    return tttrlib.TTTR(path, filetype=filetype)
+    from chisurf.plugins.core.formats.staging import open_tttr
+
+    return open_tttr(path, filetype, cache=False, apply_lut=False)
 
 
 # The pure shift logic now lives in the core module so that both this plugin and
@@ -74,6 +75,8 @@ def shift_file(
         Output file path and the ``{channel: effective_shift}`` mapping.
 
     """
+    from chisurf.plugins.core.formats.staging import save_tttr
+
     channel_shifts = channel_shifts or {}
     tt = _load_tttr(path, filetype=filetype)
     applied = _apply_shifts(tt, global_shift, channel_shifts)
@@ -86,10 +89,11 @@ def shift_file(
     out_path = str(out_dir / f"{stem}_shifted{ext}")
 
     temp_out = str(out_dir / f"save_{uuid.uuid4().hex}{ext}")
-    tt.write(temp_out)
-    if os.path.exists(out_path):
-        os.remove(out_path)
-    shutil.move(temp_out, out_path)
+    try:
+        save_tttr(tt, temp_out)
+        os.replace(temp_out, out_path)  # an earlier result stays until the new one is complete
+    finally:
+        Path(temp_out).unlink(missing_ok=True)
 
     return out_path, applied
 

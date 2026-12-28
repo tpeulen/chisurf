@@ -935,9 +935,8 @@ def test_the_tour_waits_for_the_real_controls(ui, files, tmp_path):
     ui.settle()
     assert not tour.awaiting and ui.app.model.fast is not None and ui.app.model.slow is not None
     ui.click_text("Next ►")
-    assert tour.step_idx == 2 and tour.awaiting
+    assert tour.step_idx == 2 and not tour.awaiting  # the example's tail is right already
     type_value(ui, "tail_start", "320")
-    assert not tour.awaiting
     ui.click_text("Next ►")
     assert tour.step_idx == 3 and tour.get_target_rect("slow.workspace_input_rows")
     ui.click_text("Next ►")
@@ -1036,6 +1035,23 @@ def test_batch_mode_only_plots_selected_decays(ui, files):
     batch_series2 = ui.app.series()
     assert len(batch_series2) == 1
     assert batch_series2[0][0] == f"Sample {Path(m.batch_files[1]).name}"
+
+
+def test_a_legend_that_would_cover_the_curves_is_left_out(ui):
+    from emtk import implot
+
+    decay = ("d", {"vv": 1})
+    assert type(ui.app)._legend_flags([decay] * 2, 4) == 0  # 8 curves: named in the legend
+    drawn = []
+    import chisurf.plugins.vv_vh_g_factor.gui.app as module
+
+    original = module.im.text_disabled
+    module.im.text_disabled = drawn.append
+    try:
+        assert type(ui.app)._legend_flags([decay] * 4, 4) == implot.FLAGS_NO_LEGEND
+    finally:
+        module.im.text_disabled = original
+    assert drawn == ["16 curves: choose one under Decay to see its names."]
 
 
 def test_every_spec_field_exists_on_the_model_and_is_described():

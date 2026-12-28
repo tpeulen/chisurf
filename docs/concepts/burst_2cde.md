@@ -23,18 +23,17 @@ photon arrival times, with no kinetic model and no binning.
 For the step-by-step workflow in ChiSurf, see the guide
 {doc}`/guides/01_fret_2cde`.
 
-The native window’s geometry is separate from the photon-level definition.
-Macro-time calibration, inclusive burst boundaries, routing selections,
-optional micro-time gates, kernel and its time constant determine the score.
-The current native form declares routing channels, variant and kernel; it has
-no editable micro-time-gate control. A separately gated core/API calculation
-is not evidence that the native window exposes those gates.
+The score depends on the macro-times of the photons, the first and last
+photon of every burst, the routing channels and micro-time gates of the two
+streams, the kernel and its time constant. The window has fields for the
+variant, the kernel, the time constant and the routing channels. It has no
+field for micro-time gates: they are those of the detector setup.
 
 ## The two-channel kernel-density estimate
 
 2CDE works on the raw photon stream. For each detection channel the local photon
 **rate** around a given photon is estimated by a kernel density estimate (KDE):
-a kernel is centred on the photon's macro time and the contributions of nearby
+a kernel is centred on the photon's macro-time and the contributions of nearby
 photons — measured in *time*, not in *photon index* — are summed. Following
 Tomov's notation {cite}`tomov2012`, the KDE at the $i$-th photon of channel $X$,
 evaluated over the photons of channel $Y$, is
@@ -139,8 +138,11 @@ $$
 For a burst whose two excitation streams keep a fixed brightness ratio, each
 $BR \to 1$. Tomov sums them (eq. 12),
 $\mathrm{ALEX\text{-}2CDE} = 100 - 50\,(BR_{D_{ex}} + BR_{A_{ex}})$, so a pure
-burst scores $\approx 0$ and a heterogeneous one rises above it {cite}`tomov2012`.
-ChiSurf computes exactly this (`tttrlib.TwoCDE`).
+burst scores $\approx 0$ in the limit of many photons and a heterogeneous one
+rises above it {cite}`tomov2012`. With the photon numbers of real bursts the
+pure bursts lie some units above 0: the static doubly labelled bursts of the
+simulated measurement of the {ref}`summary <concept-burst-2cde-summary>` have a
+median of 8. ChiSurf computes exactly this (`tttrlib.TwoCDE`).
 
 :::{note}
 tttrlib builds before 2026-09-24 took the *difference*
@@ -206,6 +208,68 @@ with ALEX-2CDE first where ALEX/PIE data are available {cite}`tomov2012`. Finall
 acceptor-only bursts have no meaningful two-colour ratio at all — ChiSurf returns
 `NaN` when either stream is empty in a burst, so those rows must be dropped, not
 read as zeros.
+
+(concept-burst-2cde-summary)=
+## Model summary
+
+This is what the tool **FRET-2CDE** computes
+({src}`chisurf/plugins/burst/burst_2cde/core/computation.py`, which calls
+`tttrlib.TwoCDE`).
+
+**Assumptions.** Under the hypothesis that is tested, the rates of the two
+streams keep a fixed ratio during the burst. The kernel holds several photons
+of each stream.
+
+**Equations as computed.** $K(\Delta t) = e^{-|\Delta t|/\tau}$ (Laplace, cut
+at $5\tau$) or $e^{-\Delta t^2/2\tau^2}$ (Gaussian, cut at $3\tau$). The sums
+run over the photons of the whole measurement; $N_D$, $N_A$ and the averages
+are those of the burst.
+
+1. $\mathrm{KDE}_{X_i}^{Y} = \sum_j K(t_{X_i} - t_{Y_j})$.
+2. Laplace kernel only: in the density of a photon's own stream the photon
+   itself is left out and the sum is multiplied by $1 + 2/N_X$.
+3. $(E)_D = \frac{1}{N_D}\sum_{i \in D} \mathrm{KDE}_{D_i}^{A} / (\mathrm{KDE}_{D_i}^{A} + \mathrm{KDE}_{D_i}^{D})$,
+   and $(1-E)_A$ with $D$ and $A$ exchanged. A photon with no photon of either
+   stream inside the cut adds 0 to the sum and counts in $N$.
+4. FRET-2CDE $= 110 - 100\,[(E)_D + (1-E)_A]$.
+5. ALEX-2CDE $= 100 - 50\,(BR_{D_{ex}} + BR_{A_{ex}})$ with the two ratios as
+   given above; here the photon itself is counted in the density of its own
+   stream, for both kernels.
+
+**Names in the program.**
+
+| Name | Symbol | Unit | Meaning |
+|---|---|---|---|
+| **Variant:** | | | **FRET-2CDE**: steps 3 and 4 on donor and acceptor photons under donor excitation; **ALEX-2CDE**: step 5 on the photons under donor and under acceptor excitation |
+| **Kernel:** | $K$ | | **Laplace** (at first) or **Gaussian** |
+| **τ (window):** | $\tau$ | µs | time constant of the kernel; 100 µs at first |
+| **Donor routing channels:**, **Acceptor routing channels:** | | | channels of the two streams |
+| `FRET-2CDE`, `ALEX-2CDE` | | 1 | columns of the burst table |
+| `dynamic_fraction(threshold=12.0)` | | 1 | share of the bursts with FRET-2CDE above the threshold |
+
+**Objective and uncertainty.** Nothing is fitted and the score has no error
+bar. Its scatter between static bursts is the measure: in the simulated
+measurement below the standard deviation is 8 to 12.
+
+**Where it fails.** Exchange faster than $\tau$ or slower than the burst is not
+seen. With a threshold of 12 a third of static bursts of 150 photons count as
+dynamic, so the dynamic fraction compares measurements and is not an absolute
+number. A burst without photons in one stream has no score (`NaN`); a
+donor-only burst with a few background photons in the acceptor stream has one,
+which says nothing.
+With a detector setup that has no donor detector or no FRET acceptor detector
+(`R|G`), **Run** is grey and its tooltip gives the reason; a setup with only `G|G`
+and `R|R` is not enough.
+
+**Checked.** A simulated ALEX measurement (20 s, 462 bursts; two static FRET
+species, donor-only and acceptor-only molecules). The program equals the
+equations above for all 426 bursts with photons in both streams: FRET-2CDE
+within 0.004 for both kernels at $\tau$ = 100 µs and 45 µs, ALEX-2CDE within
+0.002. The 350 doubly labelled bursts have a median FRET-2CDE of 10.8; 33 % are
+above 12. Their median ALEX-2CDE is 8.1; 14 % are above 10. Donor-only bursts
+have a median ALEX-2CDE of 49, acceptor-only bursts of 22. The equations, the
+time constants (45 µs, 75 µs) and the thresholds (11 and 15; 4, 8 and 10) were
+read again in {cite}`tomov2012`.
 
 ## See also
 

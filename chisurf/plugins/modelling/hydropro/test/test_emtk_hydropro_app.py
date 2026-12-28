@@ -126,6 +126,31 @@ def test_the_hydropp_flavour_writes_its_input_and_reads_the_planted_answers(worl
     assert lines[-1] == "*"
 
 
+def test_the_hydropp_input_takes_the_solvent_and_the_mass_of_the_form(world):
+    form = {"t": 25.0, "eta": 0.0089, "rm": 14300.0, "vbar": 0.72, "rho": 1.002, "ntrials": 10}
+    model = native(world, exe=world["hpp"], struct_files=files(world, "148l"), idif=False, **form)
+    model.run()
+    drain(model)
+    lines = [line.strip() for line in job_input(world["home"], "hydro_input.dat").splitlines()]
+    assert lines[4:9] == ["25.0", "0.0089", "14300.0", "0.72", "1.002"]
+    assert lines[13:15] == ["10", "0"]
+
+
+@pytest.mark.parametrize("program", ["exe", "hpp"])
+def test_a_failed_run_does_not_give_the_result_of_an_earlier_one(world, program):
+    """Every run uses the folders again; HYDRO++ reports even have the same name for every structure."""
+    from chisurf.plugins.modelling.hydropro.core import run_hydro
+
+    work, settings = world["home"] / "work", HydroProSettings()
+    first = run_hydro([world["files"]["148l"]], settings, world[program], work)
+    assert first[0].diffusion_coefficient == EXPECTED["148l"]
+    (work / "job_001" / "fails-res.txt").write_text(
+        " Translational diffusion coefficient: 1.047E-06 cm2/s\n", encoding="utf-8"
+    )
+    second = run_hydro([world["files"]["fails"]], settings, world[program], work)
+    assert second[0].diffusion_coefficient is None
+
+
 #: Parameter sets that cover every INDMODE, automatic NSIG, Q/S curves with NTRIALS, and a custom sigma range.
 PARAMETER_SETS = [
     {},
@@ -436,8 +461,8 @@ def test_the_window_draws_empty_and_populated_without_clipping_or_overlap(world,
             "Clear log",
             "Save Log…",
             "✕  Cancel",
-            "Help",
-            "Guide",
+            "❓  Help",
+            "📖  Guide",
         ):
             if size[0] >= 800:
                 assert text in painter.strings, text

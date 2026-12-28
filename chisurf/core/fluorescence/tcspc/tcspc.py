@@ -21,11 +21,7 @@ def bin_lifetime_spectrum(
     amplitudes, lifetimes = chisurf.core.math.datatools.interleaved_to_two_columns(
         lifetime_spectrum, sort=False
     )
-    print(lifetimes)
-    print(amplitudes)
-    # histogram1D has *inverted* sentinel limits (tth_max < tth_min) that skip
-    # every value, so the range has to be passed explicitly. A spectrum with a
-    # single distinct lifetime has nothing to bin (and would divide by zero).
+    # A spectrum with a single distinct lifetime has nothing to bin.
     if lifetimes.size and lifetimes.min() < lifetimes.max():
         lt, am = chisurf.core.math.datatools.histogram1D(
             values=lifetimes,

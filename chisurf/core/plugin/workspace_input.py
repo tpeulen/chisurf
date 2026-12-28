@@ -30,6 +30,7 @@ from __future__ import annotations
 
 import copy
 import logging
+import re
 from dataclasses import dataclass, field
 from typing import Any, Iterable
 
@@ -41,6 +42,7 @@ __all__ = [
     "WorkspaceInputMixin",
     "address_of",
     "build_payload",
+    "described",
     "input_section",
     "matches",
     "parse",
@@ -58,7 +60,16 @@ __all__ = [
 #: names the same dataset once the project is saved).
 SESSION_PREFIX = "@"
 
-_KEYS = {"kinds", "experiments", "representations", "many", "key", "with_setup", "defaults"}
+_KEYS = {
+    "kinds",
+    "experiments",
+    "representations",
+    "many",
+    "key",
+    "with_setup",
+    "defaults",
+    "example",
+}
 
 
 @dataclass
@@ -80,6 +91,9 @@ class WorkspaceInput:
     with_setup: bool = False
     #: Payload values filled in when the workspace does not provide them (a bin width, a window).
     defaults: dict = field(default_factory=dict)
+    #: ``module:function`` that adds example data to the workspace and returns ``{"datasets": [uid],
+    #: "note": what it holds}``; the Input section then has a *Load example* button.
+    example: str = ""
 
 
 def validate(raw: Any, prefix: str = "from_workspace") -> list[str]:
@@ -106,6 +120,8 @@ def validate(raw: Any, prefix: str = "from_workspace") -> list[str]:
             errors.append(f"{prefix}.{name} must be true or false")
     if "key" in raw and (not isinstance(raw["key"], str) or not raw["key"]):
         errors.append(f"{prefix}.key must be a non-empty string")
+    if "example" in raw and not re.fullmatch(r"chisurf(\.\w+)+:\w+", str(raw["example"])):
+        errors.append(f"{prefix}.example must be 'chisurf.<module>:<function>'")
     if "defaults" in raw and not isinstance(raw["defaults"], dict):
         errors.append(f"{prefix}.defaults must be an object")
     return errors
@@ -123,6 +139,7 @@ def parse(raw: Any) -> WorkspaceInput | None:
         key=str(raw.get("key") or "address"),
         with_setup=bool(raw.get("with_setup", False)),
         defaults=dict(raw.get("defaults") or {}),
+        example=str(raw.get("example") or ""),
     )
 
 
@@ -424,20 +441,32 @@ def plugins_accepting(catalog: dict[str, dict], rows: list[dict]) -> list[tuple[
     return out
 
 
+def described(spec: WorkspaceInput, last: str = ", ") -> str:
+    """What *spec* takes, in words: ``"photon streams, burst runs"`` (else its experiments).
+
+    *last* stands before the last one: ``" or "`` in "No trajectories or structures yet".
+    """
+    from chisurf.core.data_kinds import KINDS
+
+    kinds = [KINDS[k].plural.lower() for k in spec.kinds if k in KINDS] or list(spec.experiments)
+    return last.join([", ".join(kinds[:-1]), kinds[-1]]) if len(kinds) > 1 else "".join(kinds)
+
+
 # -- the generated Input section --------------------------------------------------------- #
 def input_section(spec: WorkspaceInput, *, title: str = "Input") -> dict:
     """The AutoForm section a plugin's form shows for *spec*: the workspace rows it takes.
 
     One dataset: picking a row hands it over. Several: rows are selected, then *Use selected*.
     """
-    from chisurf.core.data_kinds import KINDS
-
-    kinds = ", ".join(KINDS[k].plural.lower() for k in spec.kinds if k in KINDS) or ", ".join(
-        spec.experiments
-    )
+    kinds = described(spec)
+    # Saved settings are an extra: without any in the workspace one line stands for the empty list.
+    listed: dict[str, Any] = {}
+    if tuple(spec.kinds) == ("setup",):
+        listed = {"hidden_when": {"attr": "workspace_input_none", "equals": True}}
     table: dict[str, Any] = {
         "type": "custom",
         "key": "data_table",
+        **listed,
         "description": (
             f"The {kinds} in the workspace this tool takes. Data enters ChiSurf by dropping files "
             "on the window; pick here what this tool works on, drag rows down into the tool, or "
@@ -447,6 +476,8 @@ def input_section(spec: WorkspaceInput, *, title: str = "Input") -> dict:
             "source": "workspace_input_rows",
             "row_key": "uid",
             "tooltip_key": "address",
+            # The row's tooltip and the line below ("Using …") name the file: no path under the rows.
+            "selection_note": False,
             # a group of files dropped together is one folded row, its files under it
             "tree_key": "parent",
             "expanded_attr": "workspace_input_expanded",
@@ -483,47 +514,76 @@ def input_section(spec: WorkspaceInput, *, title: str = "Input") -> dict:
             ],
         },
     }
+    hint: dict[str, Any] = {
+        "type": "info",
+        "key": "workspace_input_hint",
+        "source": "workspace_input_hint",
+        "wrap": True,
+        "description": "What is chosen, or how to add data.",
+    }
     if spec.many:
         table["options"]["selection_attr"] = "workspace_input_selection"
-        return {
+        section = {
             "type": "panel",
             "title": title,
             "sections": [
                 table,
                 {
-                    "type": "info",
-                    "key": "workspace_input_hint",
-                    "source": "workspace_input_hint",
-                    "wrap": True,
-                    "description": "What is chosen, or how to add data.",
-                },
-                {
-                    "type": "button_row",
-                    "buttons": [
+                    # one row: the button as wide as its caption, what to do beside it
+                    "type": "panel",
+                    "title": "",
+                    "n_col": 2,
+                    "sections": [
                         {
-                            "action": "workspace_input_use",
-                            "label": "Use selected",
-                            "description": "Hand the selected workspace data to this tool.",
-                        }
+                            "type": "button_row",
+                            **listed,
+                            "weight": 0,
+                            "buttons": [
+                                {
+                                    "action": "workspace_input_use",
+                                    "label": "Use selected",
+                                    "description": "Hand the selected workspace data to this tool.",
+                                }
+                            ],
+                        },
+                        hint,
                     ],
                 },
             ],
         }
+        return _with_example(spec, section)
     table["options"]["selected_call"] = "workspace_input_selected"
-    return {
+    section = {
         "type": "panel",
         "title": title,
         "sections": [
             table,
-            {
-                "type": "info",
-                "key": "workspace_input_hint",
-                "source": "workspace_input_hint",
-                "wrap": True,
-                "description": "What is chosen, or how to add data.",
-            },
+            hint,
         ],
     }
+    return _with_example(spec, section)
+
+
+def _with_example(spec: WorkspaceInput, section: dict) -> dict:
+    """*section* with a *Load example* button when the plugin has an example for this input."""
+    if spec.example:
+        from chisurf.plugins.emtk_layout import ACTIONS
+
+        section["sections"].append(
+            {
+                "type": "button_row",
+                "buttons": [
+                    {
+                        "action": "workspace_input_example",
+                        "label": ACTIONS["example"].label,
+                        "icon": ACTIONS["example"].icon,
+                        "description": "Add example data with a known answer to the workspace "
+                        "and use it here.",
+                    }
+                ],
+            }
+        )
+    return section
 
 
 def with_workspace_input(spec: dict, inputs: WorkspaceInput, *, title: str = "Input") -> dict:
@@ -559,6 +619,24 @@ class WorkspaceInputMixin:
     workspace_input_kind: str | None = None
     workspace_input_app: Any = None
     workspace_input_status: str = ""
+
+    def __init_subclass__(cls, **kwargs: Any) -> None:
+        """*Use selected* is grey until something is selected, in every tool: the form asks the
+        model's ``enabled(name)``, which most tools define for their own buttons only."""
+        super().__init_subclass__(**kwargs)
+        own = getattr(cls, "enabled", None)
+        if getattr(own, "_knows_workspace_input", False):
+            return
+
+        def enabled(self, name: str) -> bool:
+            if name == "workspace_input_use":
+                return bool(self.workspace_input_selection)
+            return bool(own(self, name)) if callable(own) else True
+
+        enabled.__doc__ = getattr(own, "__doc__", None)
+        enabled._knows_workspace_input = True  # type: ignore[attr-defined]
+        cls.enabled = enabled  # type: ignore[attr-defined]
+
     #: Called with ``"workspace_input_rows"`` after a pick was handed over (a guided tour awaits it).
     workspace_input_on_used: Any = None
 
@@ -609,13 +687,24 @@ class WorkspaceInputMixin:
     def workspace_input_selection(self, value: list) -> None:
         self._workspace_input_selection = list(value or [])
 
+    @property
+    def workspace_input_none(self) -> bool:
+        """The workspace holds nothing this section takes, and nothing was handed over."""
+        return not self.workspace_input_status and not self.workspace_input_rows()
+
     def workspace_input_hint(self) -> str:
-        """What is chosen, or -- an empty workspace -- how data gets in."""
+        """What is chosen, else what to do: pick a row, or -- none there -- add data first."""
         if self.workspace_input_status:
             return self.workspace_input_status
+        found = self._workspace_input()
         if not self.workspace_input_rows():
-            return "Nothing in the workspace yet: drop files on the ChiSurf window to add data."
-        return "Pick what this tool works on."
+            if found and tuple(found[1].kinds) == ("setup",):
+                return "None saved. A settings file dropped on the ChiSurf window is listed here."
+            what = described(found[1], " or ") if found else "data"
+            return f"No {what} yet: drop the files on the ChiSurf window, or use File, Add data…"
+        if found and found[1].many:
+            return "Select the rows to work on, then press Use selected."
+        return "Click a row to work on it."
 
     def workspace_input_selected(self, row: Any) -> None:
         """A row picked in a one-dataset Input section: hand it over."""
@@ -654,6 +743,29 @@ class WorkspaceInputMixin:
         rows = self._workspace_input_data(rows)
         if rows:
             self._workspace_input_deliver(rows)
+
+    def workspace_input_example(self) -> None:
+        """*Load example*: the example enters the workspace, then this tool, as picked data does."""
+        import importlib
+
+        found = self._workspace_input()
+        if found is None or not found[1].example:
+            return
+        module, function = found[1].example.split(":", 1)
+        try:
+            example = getattr(importlib.import_module(module), function)()
+        except Exception as exc:  # noqa: BLE001 - said in the section, never raised into the frame
+            _log.exception("the example of %s could not be made", self.workspace_input_plugin)
+            self.workspace_input_status = f"The example could not be made: {exc}"
+            return
+        wanted = [str(uid) for uid in example.get("datasets") or ()]
+        rows = [r for r in workspace_rows(found[1]) if str(r.get("uid")) in wanted]
+        if rows:
+            self._workspace_input_deliver(rows)
+        if example.get("note") and not self.workspace_input_status.startswith("Could not"):
+            self.workspace_input_status = str(example["note"])
+        if callable(self.workspace_input_on_used):
+            self.workspace_input_on_used("workspace_input_example")
 
     def _workspace_input_deliver(self, rows: list[dict]) -> None:
         found = self._workspace_input()
@@ -737,7 +849,6 @@ def register_result(
         if not kind:
             raise ValueError("an address needs its kind to enter the workspace")
         reader = reader_for_kind(kind)
-        address = str(result)
         if reader is None:
             from chisurf.core.data import LinkedDataset
 

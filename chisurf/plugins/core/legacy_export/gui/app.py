@@ -17,13 +17,11 @@ from emtk.dialog_window import DialogWindow
 from emtk.file_dialog import FileDialog
 from emtk.i18n import tr
 
-from chisurf.plugins.emtk_layout import action_button
+from chisurf.plugins.emtk_layout import action_button, captioned, path_line, tool_header
 
 from .. import core
 
 _FILTERS = [("Photon containers", ["*.pto"]), ("All files", ["*"])]
-#: Room kept right of a text field or combo for its label.
-_LABEL_ROOM = 130.0
 _PARTS = ("meta", "hist_E", "hist_S", "hist_2D", "original_bursts")
 
 
@@ -108,12 +106,14 @@ class LegacyExportModel:
         if not self.filename or not self.alex_run:
             self.status = tr("Open a container with a burst-search run first.")
             return self.status
+        from chisurf.plugins.core.formats.address import join_address
+
         stem = pathlib.Path(self.out_folder or pathlib.Path(self.filename).parent) / (
             pathlib.Path(self.filename).stem + "_alex"
         )
         try:
             written = core.export_alex_csvs(
-                f"{self.filename}/{self.alex_run}",
+                join_address(self.filename, self.alex_run),
                 stem,
                 sample=self.sample,
                 buffer=self.buffer,
@@ -125,11 +125,6 @@ class LegacyExportModel:
         self.written = [str(p) for p in written]
         self.status = tr("Wrote {} ALEX-Suite CSV(s) beside {}.").format(len(written), stem.name)
         return self.status
-
-
-def _labelled_width() -> None:
-    """Size the next field so its label, drawn to its right, stays inside the window."""
-    im.set_next_item_width(max(160.0, im.get_content_region_avail()[0] - _LABEL_ROOM))
 
 
 class LegacyExportApp(ImApp):
@@ -182,31 +177,23 @@ class LegacyExportApp(ImApp):
     # -- drawing ------------------------------------------------------------------ #
     def _render(self) -> None:
         m = self.model
+        tool_header(
+            self,
+            example=self.load_example,
+            example_tip=tr(
+                "Open a demo container: 12 planted bursts, a burst search and a BVA run."
+            ),
+        )
         im.text_wrapped(
             tr(
-                "The dedicated way out: workflows read and write .pto only; the legacy "
-                "burst folder and the ALEX-Suite CSVs are written from here."
+                "Write the bursts of a .pto container for other programs: as a burst folder "
+                "(bi4_bur) or as ALEX-Suite CSV files."
             )
         )
-        if action_button("guide"):
-            self.tour.start()
-        self.remember("guide")
-        im.same_line()
-        if action_button("help"):
-            self.help_window.show()
-        self.remember("help")
-        im.separator()
-        im.text(m.filename or tr("no container"))
+        path_line(m.filename, tr("Container: {name}"), tr("Container: none opened"))
         if action_button("open", tooltip=tr("Choose a .pto container to export from.")):
             self.choose_file()
         self.remember("open")
-        im.same_line()
-        if action_button(
-            "example",
-            tooltip=tr("Open a demo container: 12 planted bursts, a burst search and a BVA run."),
-        ):
-            self.load_example()
-        self.item_rects["load_example"] = im.get_item_rect()
         im.same_line()
         pressed = im.button(tr("Refresh") + "###refresh")
         im.set_item_tooltip(tr("Re-read the container from disk."))
@@ -254,9 +241,8 @@ class LegacyExportApp(ImApp):
             )
             im.spacing()
 
-        _labelled_width()
-        _, m.out_folder = im.input_text_with_hint(
-            tr("Output folder"), m.out_folder, str(pathlib.Path.home())
+        _, m.out_folder = captioned(
+            im.input_text_with_hint, tr("Output folder"), m.out_folder, str(pathlib.Path.home())
         )
         im.set_item_tooltip(tr("Where the burst folder and the CSVs are written."))
         self.remember("out_folder")
@@ -275,18 +261,21 @@ class LegacyExportApp(ImApp):
         runs = m.alex_runs()
         if runs:
             current = m.alex_run if m.alex_run in runs else runs[0]
-            _labelled_width()
-            changed, value = im.combo(tr("Run") + "###alex_run", runs.index(current), runs)
+            changed, value = captioned(
+                im.combo, tr("Run") + "###alex_run", runs.index(current), runs, group="alex"
+            )
             im.set_item_tooltip(tr("The burst-search run whose bursts the CSVs histogram."))
             if changed:
                 m.alex_run = runs[int(value)]
             self.remember("alex_run")
-            _labelled_width()
-            _, m.sample = im.input_text_with_hint(tr("Sample"), m.sample, tr("free text"))
+            _, m.sample = captioned(
+                im.input_text_with_hint, tr("Sample"), m.sample, tr("free text"), group="alex"
+            )
             im.set_item_tooltip(tr("Sample description written into the _meta file."))
             self.remember("sample")
-            _labelled_width()
-            _, m.buffer = im.input_text_with_hint(tr("Buffer"), m.buffer, tr("free text"))
+            _, m.buffer = captioned(
+                im.input_text_with_hint, tr("Buffer"), m.buffer, tr("free text"), group="alex"
+            )
             im.set_item_tooltip(tr("Buffer description written into the _meta file."))
             self.remember("buffer")
             for part in _PARTS:

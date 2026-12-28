@@ -371,13 +371,10 @@ class CardShell(TourTarget, ImApp):
             ],
             remember=self.remember,
         )
-        return None if pressed is None else str(pressed)[len("tab_") :]
-
-    def help_buttons(self) -> list[dict]:
-        return [
-            {"label": action_caption("guide"), "key": "guide", "tip": action_tooltip("guide")},
-            {"label": action_caption("help"), "key": "help", "tip": action_tooltip("help")},
-        ]
+        if pressed is None:
+            return None
+        self.used(str(pressed))
+        return str(pressed)[len("tab_") :]
 
     def status_line(self) -> None:
         """The status line under the card's content: red when it reports a failure."""

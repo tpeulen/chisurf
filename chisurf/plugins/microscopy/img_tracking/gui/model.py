@@ -51,9 +51,13 @@ class TrackingModel(EmtkModelMixin, ImgTrackingViewModel):
         self.status_line = ""
 
     # -- the buttons --------------------------------------------------------- #
-    def enabled(self, name: str) -> bool:
-        """Actions are greyed while a run is in flight (a second run is not queued)."""
-        return not self.busy
+    def disabled_reason(self, name: str) -> str:
+        """Why the action *name* cannot be used yet ('' when it can)."""
+        if name == "track":
+            return self.can_run()
+        if name == "request_export" and self.result is None:
+            return "Press Track first."
+        return ""
 
     def track(self) -> None:
         """Detect, link and fit: say why when it cannot run."""

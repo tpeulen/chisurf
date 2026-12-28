@@ -1,18 +1,35 @@
-# FRET
+# Docking & Screening
 
-One window for the two FRET modelling tools.
+Connect measured FRET distances with structures: dock molecules so that they agree with the distances, find the structures of a library that agree best, or choose the dye positions to measure next.
 
-## The tools
+## What goes in
 
-| Tool | Use it to |
-|---|---|
-| Docking & Screening | FRET-restrained rigid-body docking, refinement and structure-library screening (IMP + IMP.bff). |
-| Pair Selection | Choose the most informative FRET pairs to tell the conformations of a trajectory apart. |
+- Structures (PDB or mmCIF) or a trajectory.
+- The attachment positions and the sizes of dyes and linkers (a file `*.fps.json`).
+- For docking and screening the measured distances in Å with their errors.
 
-## Moving around
+[Load example](chisurf:example/fret_docking) brings a small set.
 
-Select a tool in the list. Each tool keeps its settings and results while the other is shown, and has its own **Guide** and **Help** buttons.
+## Steps
 
-## Further reading
+1. Select a tool in the list on the left:
+   - **Docking & Screening** moves rigid bodies until the distances agree with the measured ones, refines the result, or scores the structures of a library.
+   - [Pair Selection](chisurf:tool/fret_docking#nav_Pair%20Selection) finds the few dye pairs that best tell the structures of an ensemble apart.
+2. Follow **Help** and **Guide** inside the [page of the tool](chisurf:tool/fret_docking#tool_area).
 
-- [Accessible volumes](docs/concepts/accessible_volume.md)
+Each tool keeps its settings and results while you look at the other one.
+
+## Results
+
+Structures with their score. The score is χ²: the squared differences between computed and measured distances, each divided by its error. Divide it by the number of distances: a value near 1 means agreement within the errors.
+
+## Problems
+
+- Many different structures agree equally well: there are too few distances, or they all constrain the same movement. **Pair Selection** proposes better ones.
+- No structure agrees: a distance may be wrong (dye sticks, wrong κ² or R₀), or the bodies are not rigid. Look at the distance with the largest difference.
+
+## Learn more
+
+- Introduction: [Introduction to structure and modelling](docs/getting_started/intro_structure.md)
+- Theory: [Accessible-volume (AV) dye modeling](docs/concepts/accessible_volume.md)
+- Guide: [FRET docking and pair selection](docs/guides/88_fret_docking.md)

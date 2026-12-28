@@ -469,7 +469,11 @@ class ShellProject:
                 if str(path) not in self.recent:
                     self.recent = [str(path), *self.recent]
             if kept:
-                _log.info("unsaved projects of earlier sessions kept for recovery: %s", kept)
+                _log.info(
+                    "Unsaved projects of earlier sessions are kept; open them under Recent projects "
+                    "on the Start page: %s",
+                    ", ".join(path.name for path in kept),
+                )
             self.shell.request_frame()
 
         return self._run(tr("Preparing the project…"), call, after, quiet=True)

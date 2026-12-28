@@ -38,6 +38,11 @@ CRITERION_LABELS = ("Fixed 1/7", "½-bit", "2σ")
 _LABEL_OF = dict(zip(CRITERIA, CRITERION_LABELS, strict=True))
 
 
+def criterion_name(key: str) -> str:
+    """The criterion *key* as the menu, the legend and the result call it."""
+    return _LABEL_OF.get(key, key)
+
+
 class FrcViewModel:
     """Settings and results for one resolution measurement."""
 
@@ -252,7 +257,7 @@ class FrcViewModel:
         if not result.crossed:
             self._status = _core.NO_CROSSING_TEXT[_core.no_crossing_reason(result)]
         else:
-            self._status = f"Resolution {result.resolution:.4g} {result.unit} ({result.criterion})."
+            self._status = f"Resolution {result.resolution:.4g} {result.unit} ({criterion_name(result.criterion)})."
         return True
 
     def export_csv(self, path: str) -> str:
@@ -345,12 +350,7 @@ class FrcViewModel:
                 "into two independent halves, and press <b>Measure</b>.</p>"
             )
         if not result.crossed:
-            return (
-                "<p><b>No crossing.</b> The correlation never falls through the "
-                f"{result.criterion} threshold. Either the two halves agree "
-                "everywhere — the image is resolved beyond what this sampling can "
-                "show — or the split did not produce independent halves.</p>"
-            )
+            return f"<p>{_core.NO_CROSSING_TEXT[_core.no_crossing_reason(result)]}</p>"
         unit = result.unit
         period = 1.0 / result.crossing if result.crossing else float("inf")
         pixel_note = (
@@ -358,7 +358,7 @@ class FrcViewModel:
         )
         return (
             f"<h3>{result.resolution:.4g} {unit}</h3>"
-            f"<p>Criterion <b>{result.criterion}</b>, crossing at "
+            f"<p>Criterion <b>{criterion_name(result.criterion)}</b>, crossing at "
             f"{result.crossing:.5g} 1/{unit} (period {period:.4g} {unit}).</p>"
             f"<p>{result.n_frames} frames, {result.kind} source, "
             f"{len(result.frequency)} rings.</p>"

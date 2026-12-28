@@ -41,6 +41,36 @@ def session_files(tmp_path_factory):
     return paths
 
 
+@pytest.mark.parametrize("truth", [demo.TRUTH, demo.TRUTH_RED], ids=["green", "red"])
+@pytest.mark.parametrize("tau, rho", [(3.0, 1.5), (4.0, 0.2), (1.0, 5.0)])
+def test_the_rotation_does_not_change_the_simulated_lifetime(truth, tau, rho):
+    """VV + 2 G VH of the example is the fluorescence decay, and its anisotropy that of the dye.
+
+    A third of the light is polarised along the beam and reaches no detector. When every photon went to
+    VV or VH, a sample of 3.0 ns had a mean delay of 3.12 ns."""
+    n = 1_000_000
+    rng = np.random.default_rng(3)
+    micro, channel, detected = demo._polarised(rng, rng.exponential(tau, n), rho, truth=truth)
+    delay = micro * demo.MICRO_S * 1e9 - truth["prompt_ns"]
+    g = truth["g_factor"]
+    weight = np.where(channel == 0, 1.0, 2.0 * g)
+    error = np.sqrt(np.sum((weight * (delay - tau)) ** 2)) / weight.sum()
+    assert np.average(delay, weights=weight) == pytest.approx(tau, abs=4 * error)
+    vv, vh = np.count_nonzero(channel == 0), g * np.count_nonzero(channel == 1)
+    r = truth["r0"] / (1 + tau / rho)
+    assert (vv - vh) / (vv + 2 * vh) == pytest.approx(r, abs=0.006)
+    efficiency = min(1.0, g) * (1 + 2 * r) / 3 + min(1.0, 1 / g) * (1 - r) / 3
+    assert detected.mean() == pytest.approx(efficiency, abs=0.003)
+
+
+def test_the_delays_of_the_simulated_photons_have_the_lifetime_as_mean():
+    """The engine gives the channel of a delay. Taken for the delay itself, each photon was half a
+    channel (16 ps) early: 0.984 ns for a dye of 1 ns."""
+    seconds, delay = demo._diffusing(5, tau_ns=1.0, n_photons=200_000, population=20.0, q=400.0)
+    assert seconds.size == delay.size > 150_000
+    assert delay.mean() == pytest.approx(1.0, abs=4 * delay.std() / np.sqrt(delay.size))
+
+
 # -- names ---------------------------------------------------------------------------------------- #
 @pytest.mark.parametrize(
     "name, kind",
@@ -78,6 +108,21 @@ def test_the_type_is_guessed_from_the_name(name, kind):
 )
 def test_a_dye_is_found_in_a_name_through_the_dye_database(name, dye):
     assert samples.dye_in_name(name) == dye
+
+
+def test_a_file_can_be_added_while_the_configured_database_is_absent(monkeypatch):
+    """A database on a drive that is not there kept every measurement out of the workflow."""
+    from chisurf.core.fluorescence import dyes
+
+    def absent():
+        raise dyes.ReferenceSourceUnavailable("configured MMFDB reference database is absent")
+
+    monkeypatch.setattr(dyes, "_entries_from_database", absent)
+    monkeypatch.setattr(dyes, "_CACHE", None)
+    with pytest.raises(dyes.ReferenceSourceUnavailable):
+        dyes.get_dye("Rh110")
+    assert samples.dye_in_name("Rh110_ref") == "Rhodamine 110"
+    assert samples.guess_sample_type("alex_demo.spc") == "measurement"
 
 
 def test_the_colour_row_breaks_a_tie():
@@ -202,6 +247,8 @@ def test_each_colour_of_a_pie_setup_gets_its_own_g_and_volume(session_files):
     assert redc["g_factor"]["R|R"]["from"] == "R|R"
     assert redc["g_factor"]["R|R"]["g"] == pytest.approx(red["g_factor"], rel=0.02)
     assert redc["volume"]["detector"] == "R|R"
-    truth_v = math.pi**1.5 * red["w0_um"] ** 2 * red["z0_um"]
-    assert redc["volume"]["veff_fl"] == pytest.approx(truth_v, rel=0.2)
     assert redc["volume"]["w0_um"] == pytest.approx(red["w0_um"], rel=0.08)
+    # Six seconds of this dim dye fix the width of its focus, not the depth: six seeds give
+    # 3.2 to 5.7 fL (simulated 3.6; the green focus has 2.1).
+    truth_v = math.pi**1.5 * red["w0_um"] ** 2 * red["z0_um"]
+    assert 0.6 < redc["volume"]["veff_fl"] / truth_v < 2.0

@@ -7,18 +7,12 @@
   "sections": [
     {
       "type": "panel",
-      "description": "Pick the decay from the workspace, save or transfer the estimated IRF, and open the help or the guided tour.",
+      "description": "Pick the decay from the workspace, save or transfer the estimated IRF.",
       "sections": [
         {
           "type": "button_row",
-          "description": "Save or transfer the estimated IRF, or load the example.",
+          "description": "Save or transfer the estimated IRF.",
           "buttons": [
-            {
-              "action": "load_example",
-              "label": "Load example",
-              "icon": "🧪",
-              "description": "Load a seeded VV/VH decay whose IRF is known (centre 0.4 ns, FWHM 0.18 ns) and estimate it, so the estimate can be checked against the truth."
-            },
             {
               "action": "request_save",
               "label": "💾  Save IRF",
@@ -33,7 +27,7 @@
         },
         {
           "type": "button_row",
-          "description": "Simple or Advanced, help and guided tour.",
+          "description": "Simple or Advanced.",
           "buttons": [
             {
               "action": "toggle_advanced",
@@ -41,18 +35,6 @@
               "label_source": "advanced_label",
               "role_source": "advanced_role",
               "description": "Show every setting of the extraction: the time per channel, the halves, the dye's lifetime and rotation, the pulse model, the blind estimate's filter, iterations, background and range. Simple: the source and the estimate are enough for a typical run."
-            },
-            {
-              "action": "request_guide",
-              "label": "Guide",
-              "icon": "📖",
-              "description": "Start a step-by-step tour that points at the real controls."
-            },
-            {
-              "action": "request_help",
-              "label": "Help",
-              "icon": "❓",
-              "description": "Open the help for this window."
             }
           ]
         },
@@ -78,7 +60,7 @@
           "attr": "source",
           "label": "Source",
           "options_source": "source_choices",
-          "description": "What the loaded decay is, and so how the IRF is taken from it. Blind: a fluorescence decay; one to three lifetimes are fitted to its tail and taken out of its prompt (Richardson-Lucy). Reference dye: a dye of one known lifetime (Rh110, Alexa647); its polarised exponential is deconvolved, the lifetime fitted to its tail, the rotation read from VV and VH. Scatter: water or Ludox; the prompt is the IRF after the floor (and a buffer). Non-burst (the photons outside the bursts): a Gaussian fitted to the scatter prompt's rising edge, leaving the fluorescent tail behind. Burst MLE takes its IRF from the same extraction.",
+          "description": "What the loaded decay is, and so how the IRF is taken from it. Blind: a fluorescence decay; one to three lifetimes are fitted to its tail and taken out of its prompt (Richardson-Lucy). Reference dye: a dye of one known lifetime (Rh110, Alexa647); its polarised exponential is deconvolved, the lifetime fitted to its tail, the rotation read from VV and VH. Scattered light: water or Ludox; the prompt is the IRF after the floor (and a buffer). Non-burst (the photons outside the bursts): a Gaussian fitted to the scatter prompt's rising edge, leaving the fluorescent tail behind. Burst MLE takes its IRF from the same extraction.",
           "width": 110
         },
         {
@@ -242,7 +224,7 @@
               "minimum": 1,
               "maximum": 51,
               "step": 2,
-              "description": "Channels of a running median over the finished IRF (1: none). It also flattens an IRF only a few channels wide.",
+              "description": "Channels of a running median over the finished IRF (1: none). A narrower one is taken where this would flatten the IRF.",
               "hidden_when": {
                 "attr": "source",
                 "not_equals": "blind"

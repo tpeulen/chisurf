@@ -106,8 +106,11 @@ def test_native_correlator_host_correlates_a_real_measurement(tmp_path):
             reference = tttrlib.Correlator(
                 channels=([0, 1], [8, 9]), tttr=chunk, n_bins=9, n_casc=20, method="laurence"
             )
-            x = np.asarray(reference.x_axis) * 1000.0  # given the TTTR, tttrlib's lags are in s
-            y = np.asarray(reference.correlation, dtype=float)
+            # given the TTTR, tttrlib's lags are in s. laurence counts the photon pairs between two
+            # lags, so a value belongs to the middle of its bin and the last lag opens none
+            edges = np.asarray(reference.x_axis) * 1000.0
+            x = 0.5 * (edges[:-1] + edges[1:] - dt)
+            y = np.asarray(reference.correlation, dtype=float)[:-1]
             y[x > duration] = 1.0  # lags past the chunk's span are flattened to G = 1
             np.testing.assert_allclose(measured["x"], x)
             # Weights on the whole stream vs. the channels selected by tttrlib: the two paths

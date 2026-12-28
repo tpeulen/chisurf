@@ -35,7 +35,7 @@ from emtk import im, implot
 from emtk import style as _style
 from emtk.i18n import tr
 
-from chisurf.plugins.emtk_layout import action_button
+from chisurf.plugins.emtk_layout import action_button, button_width, plot_hint
 
 #: Columns of a ``scalar_table`` (the Qt section's Name / Value).
 SCALAR_COLUMNS = [
@@ -276,7 +276,7 @@ class RtWindow(_Window):
         if implot.begin_plot("##rt-plot", (w, max(120.0, h - 40.0))):
             implot.setup_axes(tr("Time"), tr("r(t)"))
             implot.setup_axis_limits(implot.AXIS_Y1, 0.0, 0.5, implot.COND_ONCE)
-            implot.setup_legend(implot.LOCATION_NORTH_EAST)
+            implot.setup_legend()
             drawn = False
             for name, key, axis, colour in _RT_CURVES:
                 x, y = self.data.get(axis), self.data.get(key)
@@ -289,7 +289,7 @@ class RtWindow(_Window):
                     )
                     drawn = True
             if not drawn:
-                implot.plot_dummy(tr("no anisotropy decay yet"))
+                plot_hint(tr("No anisotropy decay yet."))
             implot.end_plot()
         self.rect("plot")
         if im.button(tr("Save CSV") + "##rt-save"):
@@ -353,7 +353,7 @@ class Kappa2ShowWindow(_Window):
         w = im.get_content_region_avail()[0]
         if implot.begin_plot(ident, (w, height)):
             implot.setup_axes(x_label, y_label)
-            implot.setup_legend(implot.LOCATION_NORTH_EAST)
+            implot.setup_legend()
             for name, x, y, colour, vertical in curves:
                 if vertical is not None:
                     implot.set_next_line_style(colour, 2.0)
@@ -510,7 +510,7 @@ class Kappa2ComputeDialog(_Window):
             for s in series:
                 implot.plot_line(tr("p(κ²)"), s["x"], s["y"])
             if not series:
-                implot.plot_dummy(tr("press Compute to draw the distribution"))
+                plot_hint(tr("Press Compute to draw the distribution."))
             implot.end_plot()
         self.rect("plot")
         if im.button(tr("OK") + "##k2c-ok"):
@@ -731,11 +731,28 @@ class LinkMenu:
         menus: list = [Menu(tr("🔗 Link {name} to").format(name=name), fit_menus), unlink]
         if "prior" in record and not record.get("output"):
             menus.insert(1, self._prior_menu(record))
+        pages = self._help_pages()
+        if pages:
+            from chisurf.emtk.doc_links import open_link
+            from chisurf.emtk.help_menu import help_items
+
+            items, links = help_items(pages)
+            for item in items:
+                self.calls[id(item)] = functools.partial(open_link, links[id(item)])
+            menus.append(Menu(tr("Help"), items))
         self.panel = Popup(menus, title=name)
         if anchor is not None:
             self.panel.open_at(float(anchor[0]), float(anchor[1]))
         else:
             self.panel.open_at()
+
+    def _help_pages(self) -> list:
+        """The pages about the model this parameter belongs to, then about parameters in general."""
+        from chisurf.core.support.help_topics import Page
+
+        topic = getattr(self.views.docks, "help_topic", None)
+        pages = list(topic("analysis")[1]) if callable(topic) else []
+        return [*pages, Page.of("reference/parameters#reference-parameters")] if pages else []
 
     def _prior_menu(self, record: dict):
         """The *Prior* submenu: Box (the plain bounds) and the smooth families, the current one ticked."""
@@ -1150,13 +1167,19 @@ class SectionViews:
         im.align_text_to_frame_padding()
         im.text(tr(label))
         im.same_line()
-        buttons = 2 * (im.get_frame_height() + 6.0)
-        fwhm_w = (im.calc_text_size(tr("FWHM"))[0] + 80.0) if d.get("shows_fwhm") else 0.0
+        choose = tr("Choose…")
+        buttons = button_width(choose) + 12.0
+        if d.get("can_unload"):
+            buttons += im.get_frame_height() + 6.0
+        # the width belongs to a chosen response; without one there is nothing to say
+        number = _number(d.get("fwhm")) if d.get("shows_fwhm") and d.get("loaded") else None
+        fwhm = "" if number is None else tr("FWHM {value} ns").format(value=f"{number:.3f}")
+        fwhm_w = im.calc_text_size(fwhm)[0] + 12.0 if fwhm else 0.0
         im.set_next_item_width(max(60.0, im.get_content_region_avail()[0] - buttons - fwhm_w))
         im.input_text(
             f"##curve-{key}",
             str(d.get("curve_name") or ""),
-            tr("load {label} →").format(label=tr(label)),
+            tr("none chosen"),
             im.InputTextFlags.READ_ONLY,
             elide_start=True,
         )
@@ -1164,10 +1187,10 @@ class SectionViews:
         im.set_item_tooltip(str(d.get("curve_name") or "") or tr("No curve loaded."))
         im.same_line()
         im.begin_disabled(busy)
-        if im.button(f"…##curve-pick-{key}"):
+        if im.button(f"{choose}##curve-pick-{key}"):
             self.docks.pick_curve(key, im.get_item_rect())
         self._rect(state, f"curve.{key}.pick")
-        im.set_item_tooltip(tr("Select {label}").format(label=tr(label)))
+        im.set_item_tooltip(tr("Choose the {label} among the datasets.").format(label=tr(label)))
         if d.get("can_unload"):
             im.same_line()
             im.begin_disabled(not d.get("loaded"))
@@ -1177,13 +1200,25 @@ class SectionViews:
             im.set_item_tooltip(tr("Unload {label}").format(label=tr(label)))
             im.end_disabled()
         im.end_disabled()
-        if d.get("shows_fwhm"):
+        if fwhm:
             im.same_line()
-            im.text(tr("FWHM"))
-            im.same_line()
-            fwhm = _number(d.get("fwhm"))
-            im.text("" if fwhm is None else f"{fwhm:.3f}")
+            im.text(fwhm)
             self._rect(state, f"curve.{key}.fwhm")
+        if d.get("shows_fwhm") and not d.get("loaded"):
+            im.push_style_color(im.Col.TEXT, _style.TEXT_WARNING)
+            im.text_wrapped(
+                tr(
+                    "No instrument response chosen: a synthetic one is used (IRF_w, IRF_k, IRF_pos "
+                    "below). Add the measured IRF as a dataset, then choose it here."
+                )
+                if d.get("synthetic")
+                else tr(
+                    "No instrument response chosen: the model cannot be computed without one. Add "
+                    "the measured IRF as a dataset, then choose it here."
+                )
+            )
+            im.pop_style_color(1)
+            self._rect(state, f"curve.{key}.missing")
 
     def _draw_kappa2(self, section, model, state, width) -> None:
         d = self._section(section)
@@ -1339,7 +1374,7 @@ class SectionViews:
             )
             implot.setup_axis_scale(implot.AXIS_X1, implot.SCALE_LOG10)
             implot.setup_axis_scale(implot.AXIS_Y1, implot.SCALE_LOG10)
-            implot.setup_legend(implot.LOCATION_NORTH_EAST)
+            implot.setup_legend()
             if rho and len(rho) == len(eta):
                 implot.set_next_line_style((0, 200, 200), 2.0)
                 implot.plot_line(tr("L-curve"), rho, eta)
@@ -1358,7 +1393,7 @@ class SectionViews:
                     if index is not None:
                         self.call(ident, "select", {"index": index}, tr("Picking the weight…"))
             else:
-                implot.plot_dummy(tr("no L-curve yet"))
+                plot_hint(tr("No L-curve yet."))
             implot.end_plot()
         self._rect(state, f"lcurve.{ident}.plot")
         if not (options.get("compute_action") or options.get("select_action")):
@@ -1489,7 +1524,7 @@ class SectionViews:
         if running:
             self.docks.poll_model_job(int(options.get("interval_ms", 500)))
         im.begin_disabled(self.docks.busy or running)
-        if im.button(tr(options.get("start_label", "Start")) + f"##run-start-{ident}"):
+        if im.button(tr(options.get("start_label", "▶ Start")) + f"##run-start-{ident}"):
             self.call(ident, "start", {}, tr("Starting…"))
         self._rect(state, f"run.{ident}.start")
         im.set_item_tooltip(tr(options.get("start_description", "Start the job.")))
@@ -1684,7 +1719,7 @@ class SectionViews:
         for d in self.data.values():
             key = d.get("key", "")
             if d.get("type") == "curve_input":
-                found |= {str(d.get("label", "")), "…", "✕"} | (
+                found |= {str(d.get("label", "")), "Choose…", "✕"} | (
                     {"FWHM"} if d.get("shows_fwhm") else set()
                 )
                 continue

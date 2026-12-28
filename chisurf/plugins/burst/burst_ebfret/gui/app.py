@@ -33,7 +33,8 @@ from emtk.view_form import FormState, draw_form, draw_sections, find_section
 from emtk.widgets.menus import Menu, MenuBar, MenuItem
 from emtk.widgets.view_spec import load_view_spec
 
-from chisurf.plugins.emtk_layout import window_size
+from chisurf.core.support.messages import plain_message
+from chisurf.plugins.emtk_layout import tool_header, window_size
 
 from ..core.session import RAW, SESSION, SF_TRACER, SMD_JSON, SMD_JSON_GZ, SMD_MAT
 from . import dialogs as dlg
@@ -184,9 +185,9 @@ class EbfretGui(TourTarget):
                     self.view = view
                     self.revision = view.get("revision", self.status.get("revision"))
         except Exception as exc:  # the window must keep drawing; say what failed
-            self.error = f"{type(exc).__name__}: {exc}"
+            self.error = plain_message(exc)
         if self.status.get("error"):
-            self.error = self.status["error"].strip().splitlines()[-1]
+            self.error = plain_message(self.status["error"].strip().splitlines()[-1])
 
     def act(self, fn: Callable[[], Any], title: str = "ebFRET") -> Any:
         """Call the backend, show an error dialog when it raises, then refresh.
@@ -568,7 +569,7 @@ class EbfretGui(TourTarget):
         """``update_priors.m``'s question."""
 
         def answer(choice: str) -> None:
-            if choice == "Manual":
+            if choice == "By hand":
                 self.init_priors()
             else:
                 self.act(lambda: self.client.update_priors(choice))
@@ -577,7 +578,7 @@ class EbfretGui(TourTarget):
             dlg.Question(
                 "Update Priors",
                 "Update prior distributions ?",
-                ["Auto", "Manual", "Keep Current"],
+                ["Auto", "By hand", "Keep Current"],
                 answer,
             )
         )
@@ -608,13 +609,15 @@ class App:
         *File > Exit*.
     """
 
+    #: The fits are watched as they converge, and Stop stands beside Run: no overlay over them.
+    busy_overlay = False
+
     def __init__(self, gui: EbfretGui, on_exit: Callable[[], None] | None = None) -> None:
         self.gui = gui
         self.window_size = window_size(gui.spec, (1100, 720))
         self.on_exit = on_exit
         #: Set by *File > Exit*; the host then closes the window or dock (and calls :meth:`close`).
         self.close_requested = False
-        self.actions_spec = load_view_spec(SPECS / "example_actions.view.json")
         self.tour = EmTkGuidedTour(
             steps=SPECS / "guide.json",
             owner=gui,
@@ -627,8 +630,7 @@ class App:
             owner=gui,
             on_start_guide=self.start_guide,
         )
-        self.actions_state = FormState(on_used=self.tour.notify_used)
-        gui.on_used = self.tour.notify_used
+        gui.on_used = self._used
         self.io = emtk.IO()
         self.storage: dict[Any, Any] = {}
         #: The dialog is its own frame, drawn after the panels have flushed, so
@@ -686,14 +688,26 @@ class App:
         self.box = (0.0, 0.0, 0.0, 0.0)
         self.panels: dict[str, tuple] = {}
 
+    def _used(self, control: str) -> None:
+        """A control was used: the tour hears it under the control's name and the tour's own."""
+        self.tour.notify_used(control)
+        for target, name in TOUR_TARGETS.items():
+            if name.split(".")[0] == control:
+                self.tour.notify_used(target)
+
     @property
     def item_rects(self) -> dict[str, tuple]:
         """Return the real control rectangles shared with the guide."""
         return self.gui.item_rects
 
-    def enabled(self, name: str) -> bool:
-        """Keep replacing the sample disabled during a running backend analysis."""
-        return name != "load_example" or not self.gui.status.get("running", False)
+    @property
+    def running(self) -> bool:
+        """Whether the analysis is running."""
+        return self.gui.running
+
+    def animating(self) -> bool:
+        """Ask the window for frames while the analysis runs: each shows the state it has reached."""
+        return self.running
 
     def load_example(self) -> None:
         """Load the known donor/acceptor input without starting an analysis."""
@@ -780,15 +794,22 @@ class App:
 
         modal = self.modal()
         with emtk.frame(painter, (x, y, w, h), io=self.io, storage=self.storage):
-            self.actions_state.rects.clear()
             im.begin(
                 "##example-actions",
                 (x + 6, y + MENU_H, w - 12, ACTIONS_H),
                 im.WindowFlags.NO_TITLE_BAR,
             )
-            draw_form(self.actions_spec, self, self.actions_state, titles=False)
+            tool_header(
+                self,
+                example=self.load_example,
+                example_tip=tr(
+                    "Load 40 simulated donor/acceptor traces with four known FRET states. "
+                    "The analysis starts when you press Run."
+                ),
+                enabled=not g.status.get("running", False),
+                separator=False,
+            )
             im.end()
-            g.item_rects.update(self.actions_state.rects)
             bodies = {
                 "Time Series": g.draw_time_series,
                 "Select Series": g.draw_select_series,

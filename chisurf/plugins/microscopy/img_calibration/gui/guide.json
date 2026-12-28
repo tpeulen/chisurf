@@ -13,7 +13,7 @@
         "name": "open_source"
       },
       "await": {
-        "hint": "Open the <b>Data</b> tab and pick the measurement in <b>Open source photon data</b>."
+        "hint": "On the <b>Data</b> tab press <b>Load example</b> under <b>Open source photon data</b>, or pick your own measurement."
       }
     },
     {
@@ -25,9 +25,12 @@
     },
     {
       "title": "Its IRF",
-      "text": "A scatter or reflection measurement for this detector. Several files are summed. No file: the raw data are used. Pick them in the <b>Data</b> tab.",
+      "text": "A scatter or reflection measurement for this detector. Several files are summed. Without a file the raw data are used and the fit has no instrument response.",
       "target": {
-        "key": "path_list"
+        "name": "add_irf"
+      },
+      "await": {
+        "hint": "On the <b>Data</b> tab press <b>Load example</b> under <b>IRF files</b>, or pick your own IRF."
       }
     },
     {

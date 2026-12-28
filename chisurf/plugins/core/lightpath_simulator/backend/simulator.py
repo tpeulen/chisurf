@@ -40,6 +40,8 @@ class OpticalPathSimulator:
         self.db = db
         self._states: dict[str, NodeState] = {}
         self._graph: GraphDef | None = None
+        #: What the last :meth:`propagate` could not take into account, one sentence each.
+        self.warnings: list[str] = []
 
     def load_from_dict(self, scene_dict: dict) -> None:
         """Load from a plain graph dict (graph-schema v1, as the editor saves it)."""
@@ -50,7 +52,13 @@ class OpticalPathSimulator:
         }
 
     def propagate(self) -> dict[str, NodeState]:
-        """Run multi-pass propagation. Returns dict of NodeState by node_id."""
+        """Follow the light from the sources through the graph. Returns NodeState by node id.
+
+        A node is computed once, after everything upstream of it, so light that reaches it on
+        paths of different lengths is counted once. A path that returns to a node it has passed
+        has no such order and raises ``ValueError``.
+        """
+        self.warnings = []
         if not self._graph:
             return {}
 
@@ -90,34 +98,21 @@ class OpticalPathSimulator:
             ns.node_char = None
             ns.config["_last_signals"] = {}
 
-        # 2. Multi-pass propagation
-        to_process = [n_id for n_id, ns in self._states.items() if ns.node_type == "light_source"]
-        if not to_process:
-            to_process = list(self._states.keys())
-
-        # Limit iterations to prevent infinite loops in cyclic graphs
-        max_iters = len(self._states) * 2
-        iters = 0
-
-        while to_process and iters < max_iters:
-            n_id = to_process.pop(0)
-            if n_id not in self._states:
-                continue
+        # 2. Propagation
+        starts = [n_id for n_id, ns in self._states.items() if ns.node_type == "light_source"]
+        for n_id in self._light_order(starts or list(self._states), out_adj):
             ns = self._states[n_id]
-
             out_specs, node_char = propagate_node(
                 ns.node_type, ns.config, ns.input_spectra, self.db
             )
             ns.node_char = node_char
             ns.output_spectra = out_specs
+            if ns.node_type == "detector":
+                self._check_detector(ns)
 
             for p_name, port_dict in out_specs.items():
-                for tgt_id, tgt_p_name in out_adj.get(n_id, {}).get(p_name, []):
-                    if tgt_id not in self._states:
-                        continue
-                    tgt_ns = self._states[tgt_id]
-                    tgt_inputs = tgt_ns.input_spectra
-                    tgt_in = tgt_inputs.setdefault(tgt_p_name, {})
+                for tgt_id, tgt_p_name in out_adj[n_id].get(p_name, []):
+                    tgt_in = self._states[tgt_id].input_spectra.setdefault(tgt_p_name, {})
 
                     for src_id, spec in port_dict.items():
                         if isinstance(spec, np.ndarray):
@@ -130,11 +125,54 @@ class OpticalPathSimulator:
                             else:
                                 tgt_in[src_id] = spec
 
-                    if tgt_id not in to_process:
-                        to_process.append(tgt_id)
-            iters += 1
-
         return self._states
+
+    def _light_order(self, starts: list[str], out_adj: dict[str, dict[str, Any]]) -> list[str]:
+        """The nodes the light of *starts* reaches, each after all that send light to it."""
+        targets = {
+            n_id: [t for ends in ports.values() for t, _ in ends] for n_id, ports in out_adj.items()
+        }
+        reached: set[str] = set()
+        pending = list(starts)
+        while pending:
+            n_id = pending.pop()
+            if n_id not in reached:
+                reached.add(n_id)
+                pending.extend(targets[n_id])
+        waiting = {n_id: 0 for n_id in self._states if n_id in reached}
+        for n_id in waiting:
+            for target in targets[n_id]:
+                waiting[target] += 1
+        order = [n_id for n_id, count in waiting.items() if count == 0]
+        for n_id in order:  # grows while it is walked
+            for target in targets[n_id]:
+                waiting[target] -= 1
+                if waiting[target] == 0:
+                    order.append(target)
+        if len(order) < len(waiting):
+            nodes = self._graph.nodes if self._graph else []
+            titles = {n.id: n.title or n.id for n in nodes}
+            circle = ", ".join(titles[n_id] for n_id in waiting if n_id not in set(order))
+            raise ValueError(
+                f"The light path runs in a circle ({circle}). Use a node of its own for every "
+                "pass, for example a second splitter for the light that returns through a dichroic."
+            )
+        return order
+
+    def _check_detector(self, ns: NodeState) -> None:
+        """Say why a detector reports no signal when its efficiency curve is the reason."""
+        name = ns.config.get("detector_name", f"Detector {ns.id}")
+        if ns.node_char is None:
+            message = f"{name}: no detector curve is chosen, so it reports no signal."
+        elif not np.any(ns.node_char > 0):
+            message = (
+                f"{name}: the chosen detector has no quantum efficiency between "
+                f"{WAVELENGTHS[0]:.0f} and {WAVELENGTHS[-1]:.0f} nm, so it reports no signal."
+            )
+        else:
+            return
+        self.warnings.append(message)
+        logger.warning(message)
 
     def get_detector_signals(self) -> list[dict]:
         """Return [{laser, detector, dye, intensity}] rows."""
@@ -206,6 +244,16 @@ class OpticalPathSimulator:
             for (laser, dye), value in sorted(by_key.items())
         ]
 
+    def get_quantum_yields(self) -> dict[str, float]:
+        """The quantum yield each dye was simulated with, by dye."""
+        yields: dict[str, float] = {}
+        for ns in self._states.values():
+            if ns.node_type == "sample":
+                dyes = (ns.output_spectra.get("Dye Data") or {}).get("Dyes") or {}
+                for dye, properties in dyes.items():
+                    yields.setdefault(str(dye), float(properties["qy"]))
+        return dict(sorted(yields.items()))
+
     def get_crosstalk_matrices(self) -> dict[str, Any]:
         """Return excitation, emission, and detected-intensity matrices."""
         excitation_records = self.get_excitation_rows()
@@ -241,6 +289,15 @@ class OpticalPathSimulator:
             for (dye, detector), values in sorted(emission_accumulator.items())
         ]
 
+        emission = self._matrix_from_records(
+            emission_records,
+            "dye",
+            "detector",
+            "probability",
+            "relative_detection_per_excitation",
+        )
+        # The matrix has them in it: who multiplies by a quantum yield has to know.
+        emission["quantum_yields"] = self.get_quantum_yields()
         return {
             "excitation": self._matrix_from_records(
                 excitation_records,
@@ -249,13 +306,7 @@ class OpticalPathSimulator:
                 "excitation",
                 "relative_excitation",
             ),
-            "emission": self._matrix_from_records(
-                emission_records,
-                "dye",
-                "detector",
-                "probability",
-                "relative_detection_per_excitation",
-            ),
+            "emission": emission,
             "detected": self._matrix_from_records(
                 detected_records,
                 "source",

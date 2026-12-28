@@ -1,4 +1,16 @@
-# Global View — the parameter network
+# Global View
+
+See how the parameters of all open fits depend on each other, and link them to make a global fit.
+
+## Steps
+
+1. Open at least two fits, then this window. The [network](chisurf:tool/globalview#Network) shows fits and parameters.
+2. Drag from one parameter onto another: the first now takes the value of the second. [Link](chisurf:tool/globalview#link_selected) does the same for two selected ones.
+3. Check in the [factor graph](chisurf:tool/globalview#representation) which parameters are shared.
+4. Run the fit in the main window: linked fits are fitted together.
+5. [Save](chisurf:tool/globalview#save_network) the links to use them for other datasets.
+
+## The network
 
 Global View draws every open fit, every parameter in it, and every **link**
 between parameters. A link makes one parameter *follow* another: the follower is
@@ -6,7 +18,7 @@ no longer estimated, it takes the master's value. That is what makes a fit
 global — two datasets sharing one lifetime are two fits whose `tau` parameters
 are linked.
 
-## Reading the network
+## Results
 
 | Node | Meaning |
 | --- | --- |
@@ -44,9 +56,9 @@ fixed**, is *evidence* on the square that reads it.
 The status line counts the likelihoods, the variables, the shared ones by name,
 and the **independent blocks**. Two blocks mean two groups of datasets with no
 variable in common: however many links were drawn, they are two separate fits
-that happen to share a window.
+in one window.
 
-## Doing things
+## Links and values
 
 - **Link two parameters** — drag from one parameter onto another. The one you
   dragged from becomes the follower, and the arrow you drew is the arrow that
@@ -95,12 +107,20 @@ crowded to read — pan and zoom to explore it.
 
 ## Saving
 
-**Save…** writes the network as GraphML (`.graphml`; earlier versions named it `.gml`) — node values, fixed flags and links.
+**Save** writes the network as GraphML (`.graphml`; earlier versions named it `.gml`) — node values, fixed flags and links.
 **Load…** applies all three back onto the current fits, which is how a linking
 scheme is reused on a new set of datasets.
 
-## Further reading
+## Problems
 
-- [Global analysis — what linking does to the estimate](docs/concepts/global_analysis.md)
-- [Global analysis: linking parameters across fits](docs/guides/60_global_analysis.md)
-- [Parameter uncertainty](docs/concepts/parameter_uncertainty.md)
+- The picture does not show the current fits: press **Refresh**.
+- Two datasets still give different values: the link is missing, or it was drawn the other way round. The arrow points at the parameter that keeps its value.
+- Link only what is physically the same: the lifetime of the same dye in the same buffer, not the background of two detectors.
+
+## Learn more
+
+- Theory: [Global analysis: one value fitted against all the data](docs/concepts/global_analysis.md)
+- Theory: [Factor graphs: the structure ChiSurf fits through](docs/concepts/factor_graphs.md)
+- Theory: [Parameter uncertainty: priors, posteriors and sampling](docs/concepts/parameter_uncertainty.md)
+- Guide: [Global analysis: linking parameters across fits](docs/guides/60_global_analysis.md)
+- Manual: [Global view: overview](docs/manual/overview_3.md)

@@ -25,7 +25,7 @@
     },
     {
       "title": "How to tell whether to believe it",
-      "text": "Close on the checks, in the order that catches the most. If the tool can generate its own demo with a known answer, this is where to say so — checking against a known answer is the only thing that turns a plausible result into a trusted one.<br/><br/>The <b>?</b> button has the long version.",
+      "text": "Close on the checks, in the order that catches the most. If the tool can generate its own demo with a known answer, this is where to say so — checking against a known answer is the only thing that turns a plausible result into a trusted one.<br/><br/><b>Help</b> has the long version.",
       "target": {}
     }
   ]

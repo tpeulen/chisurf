@@ -10,6 +10,49 @@ from tttrlib import micro_time_mask
 
 from chisurf.core.fluorescence.excitation import gate_check, gate_setup, windows_preflight
 
+#: A mean rate (1/s) that no measurement has: with a dead time of 20 to 80 ns a photon detector is
+#: saturated there. It comes from a file read as another type, or from a wrong clock.
+HIGHEST_RATE = 1e7
+
+
+def reading_of(setup: dict[str, Any] | None) -> tuple[dict[str, Any], float | None]:
+    """How *setup* wants its files read: the keywords of ``open_tttr`` (file type, linearisation,
+    shifts) and the macro-time clock in s that replaces the file's, or ``None``."""
+    from chisurf.core.data_io.detector_setups import setup_lut_open_kwargs
+
+    if not setup:
+        return {}, None
+    timing = setup.get("tttr_reading") or {}
+    routine = timing.get("file_type")
+    clock = None
+    if timing.get("override_timing") and float(timing.get("macro_time_resolution", 0) or 0) > 0:
+        clock = float(timing["macro_time_resolution"]) * 1e-9
+    routine = None if routine in (None, "", "auto", "Auto") else routine
+    return {"routine": routine, **setup_lut_open_kwargs(setup)}, clock
+
+
+def measurement_time(tttr: Any, clock: float | None = None) -> float:
+    """The time in s from the first to the last photon.
+
+    Not from zero: a part of a longer measurement keeps the times of the whole.
+    """
+    macro = tttr.macro_times
+    if not len(macro):
+        return 0.0
+    resolution = tttr.header.macro_time_resolution if clock is None else clock
+    return float((int(macro[-1]) - int(macro[0])) * resolution)
+
+
+def rate_message(rates: dict[str, float]) -> str:
+    """A line on count rates that no detector reaches, or ``""``."""
+    too_high = [name for name, rate in rates.items() if rate > HIGHEST_RATE]
+    if not too_high:
+        return ""
+    return (
+        f"More than {HIGHEST_RATE / 1e6:.0f} MHz in {', '.join(too_high)}: "
+        "check the file type of the setup."
+    )
+
 
 def count_photons(micro: np.ndarray, info: dict[str, Any]) -> int:
     """Photons of a channel entry: micro times inside its gate and its window (both half-open

@@ -3,6 +3,7 @@ from __future__ import annotations
 import copy
 
 import numpy as np
+from emtk import implot
 
 import chisurf.core.fitting
 import chisurf.core.fluorescence
@@ -12,6 +13,10 @@ from chisurf.core.support.i18n import tr
 from chisurf.emtk.fit_pages.pages import native, plotbase
 
 color_scheme = chisurf.core.settings.colors
+
+#: The legend's corner. Not the automatic place: that keeps clear of the data only and would lie on
+#: the fit-quality box, which starts at the top right.
+LEGEND_PLACE = implot.LOCATION_NORTH_WEST
 
 """
 For plotting
@@ -360,6 +365,7 @@ class DistributionPlot(plotbase.Plot):
                 x_label=self.axis_label,
                 log_x=log_x,
                 log_y=log_y,
+                legend=LEGEND_PLACE,
             )
             panel.box = pair.rects.get("data")
             return
@@ -375,6 +381,7 @@ class DistributionPlot(plotbase.Plot):
             else implot.FLAGS_NO_LEGEND,
         ) as shown:
             if shown:
+                implot.setup_legend(LEGEND_PLACE)
                 self._draw_items()
 
     # -- settings -----------------------------------------------------------

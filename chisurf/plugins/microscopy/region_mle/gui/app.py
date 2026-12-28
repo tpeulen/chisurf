@@ -34,7 +34,7 @@ from chisurf.emtk.image_canvas import ImageCanvas
 from chisurf.emtk.jobs import SnapshotJob
 from chisurf.emtk.regions import RegionControls
 from chisurf.emtk.residual_plot import ResidualPlot, Residuals
-from chisurf.plugins.emtk_layout import action_button, window_size
+from chisurf.plugins.emtk_layout import tool_header, window_size
 
 from .model import RegionMleModel
 
@@ -69,7 +69,7 @@ class RegionMleApp(ImApp):
 
     def __init__(self, model: RegionMleModel | None = None) -> None:
         self.model = model or RegionMleModel()
-        self.job = SnapshotJob(self.model)
+        self.job = SnapshotJob(self.model, stoppable=("run", "preview_regions", "load_demo"))
         self.model.add_observer(self._on_event)
         self.spec = json.loads((HERE / "region_mle_emtk.view.json").read_text(encoding="utf-8"))
         self.window_size = window_size(self.spec, (1100, 720))
@@ -196,7 +196,9 @@ class RegionMleApp(ImApp):
         if self._job_method == "load_demo":
             self.tour.notify_used("load_example")
         elif self._job_method in ("preview_regions", "run") and self.model.molecule_entries():
-            self.tour.notify_used("Preview")
+            self.tour.notify_used("Preview")  # a run shows the regions, too
+            if self._job_method == "run":
+                self.tour.notify_used("Run")
 
     def _used(self, name: str) -> None:
         # The example step waits for the loaded field (released in _job_finished), not
@@ -209,8 +211,8 @@ class RegionMleApp(ImApp):
         """Name the controls by the labels the guide points at."""
         rects = self.form.rects
         for key, name in (
-            ("load_example", "load_example"),
             ("Preview", "request_preview"),
+            ("Run", "request_run"),
             ("Regions", "Regions.fold"),
             ("Fit (Fit23)", "Fit (Fit23).fold"),
         ):
@@ -218,14 +220,15 @@ class RegionMleApp(ImApp):
                 self.item_rects[key] = rects[name]
 
     def _draw_analysis(self, box: Any) -> None:
-        if action_button("help"):
-            self.help_window.show()
-        self.item_rects["help"] = im.get_item_rect()
-        im.same_line()
-        if action_button("guide"):
-            self.tour.start()
-        self.item_rects["guide"] = im.get_item_rect()
-        im.separator()
+        tool_header(
+            self,
+            example=self.load_example,
+            example_tip=tr(
+                "Simulate an image whose regions have known lifetimes and detect them, to compare a "
+                "fitted lifetime with the known answer."
+            ),
+            enabled=not self.job.busy,
+        )
         # The analysis form: the panel of the first window, drawn in place.
         panel = self.windows[0]
         draw_sections(panel.get("sections") or [], self.model, self.form, 1, True)
@@ -429,7 +432,6 @@ class RegionMleApp(ImApp):
             y_label="Intensity",
             wres_label="w.res.",
             log_y=True,
-            legend=implot.LOCATION_NORTH_EAST,
             percentile=99.0,
             minimum=5.0,
             fit_y=False,

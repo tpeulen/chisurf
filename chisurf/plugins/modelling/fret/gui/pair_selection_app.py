@@ -27,9 +27,10 @@ from chisurf.plugins.emtk_layout import (
     action_tooltip,
     labelled,
     layout_spec,
+    tool_header,
 )
 
-from ..core.pair_run import PairParams, PairResult, run_pair_selection
+from ..core.pair_run import PairParams, PairResult, missing_trajectory, run_pair_selection
 
 HERE = Path(__file__).resolve().parent
 RES = HERE / "resources" / "pair_selection"
@@ -75,6 +76,17 @@ PATH_ROWS = (
     ),
 )
 
+#: The example's settings: every fifth of the 894 frames, so that a run takes seconds.
+EXAMPLE = {
+    "chain": "A",
+    "residues": "8,36,44,60,69,86,119,132,150",
+    "atom": "CB",
+    "r0": 52.0,
+    "err": 0.06,
+    "max_pairs": 6,
+    "stride": 5,
+}
+
 RESULT_TABLE = {
     "sections": [
         {
@@ -99,7 +111,7 @@ RESULT_TABLE = {
                     },
                     {
                         "key": "rmsd",
-                        "title": "<<RMSD>> (A)",
+                        "title": "<<RMSD>> (Å)",
                         "width": 120,
                         "format": "%.2f",
                         "description": "Mean RMSD between the conformations the pairs chosen so far cannot distinguish.",
@@ -272,13 +284,25 @@ class PairSelectionCard(CardShell):
             self.tour.card_offset = (-520.0, 320.0)
         self.session.say("")
 
+    def load_example(self) -> bool:
+        """The shipped trajectory of T4 lysozyme with nine candidate sites (:data:`EXAMPLE`)."""
+        from chisurf.plugins.traj.demo_data import example_paths
+
+        try:
+            trajectory, topology = example_paths()
+        except FileNotFoundError as exc:
+            self.session.say(str(exc), True)
+            return False
+        self.session.restore_settings(
+            {"trajectory": str(trajectory), "topology": str(topology), "fps_json": "", **EXAMPLE}
+        )
+        self.session.say(tr("Example loaded: T4 lysozyme, 9 candidate sites. Press Run selection."))
+        self.used("load_example")
+        return True
+
     def run(self) -> None:
         if self.session.start():
             self.used("run")
-            # Starting the calculation completes the guide's only remaining
-            # action step.  The result step can be read while the worker runs.
-            if self.tour.active and self.tour.step_idx == 4:
-                self.tour.next()
 
     def export(self) -> None:
         if self.session.result is None:
@@ -336,13 +360,21 @@ class PairSelectionCard(CardShell):
 
     def _draw_inputs(self, box) -> None:
         s = self.session
+        tool_header(
+            self,
+            example=self.load_example,
+            example_tip=tr("A simulated motion of T4 lysozyme and nine sites to choose from."),
+            enabled=not s.running,
+        )
+        missing = missing_trajectory(s.params())
         pressed = self.toolbar(
             [
                 {
                     "label": "Run selection",
                     "key": "run",
-                    "enabled": not s.running,
-                    "tip": "Compute the efficiencies and choose the most informative pairs.",
+                    "enabled": not s.running and not missing,
+                    "tip": missing
+                    or "Compute the efficiencies and choose the most informative pairs.",
                 },
                 {
                     "label": action_caption("export"),
@@ -350,21 +382,22 @@ class PairSelectionCard(CardShell):
                     "enabled": s.result is not None and not s.running,
                     "tip": action_tooltip(
                         "export", "Write the chosen pairs and their <<RMSD>> to a text file."
-                    ),
+                    )
+                    if s.result is not None
+                    else "Press Run selection first.",
                 },
-                *self.help_buttons(),
             ]
         )
         {
             None: lambda: None,
             "run": self.run,
             "export": self.export,
-            "guide": self.start_guide,
-            "help": self.show_help,
         }[pressed]()
         if s.running:
             im.text_disabled(tr("Working..."))
             self.remember("working")
+        elif missing:
+            im.text_wrapped(tr(missing))
         self.status_line()
         im.separator()
         # The Input section is a form of its own: drawn before (not inside) the main form.
@@ -397,17 +430,18 @@ class PairSelectionCard(CardShell):
         draw_form(RESULT_TABLE, self.view, self.result_form)
         self.item_rects.update(self.result_form.rects)
         if s.result is not None and implot.begin_plot("##pairdecay", (-1, -1)):
-            implot.setup_axes("Pairs added", "<<RMSD>> (A)")
+            implot.setup_axes("Pairs added", "<<RMSD>> (Å)")
             decay = np.asarray(s.result.decay, dtype=float)
             implot.set_next_line_style((31, 119, 180, 255), 2.0)
             implot.plot_line("<<RMSD>>", np.arange(1, len(decay) + 1, dtype=float), decay)
+            # inside the plot: after end_plot() the last item is the legend
+            self.remember("decay_plot", (*implot.get_plot_pos(), *implot.get_plot_size()))
             implot.end_plot()
             im.set_item_tooltip(
                 tr(
                     "The mean RMSD against the number of pairs chosen: how fast the conformations become distinguishable."
                 )
             )
-            self.remember("decay_plot")
 
     def export_settings(self) -> dict:
         return self.session.export_settings()

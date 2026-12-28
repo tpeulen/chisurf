@@ -41,7 +41,7 @@ def test_shape_mismatch_is_reported(tmp_path):
     vm.sel_intensity = str(inten)
     vm.sel_lifetime_files = [str(life)]
     ok, reason = vm.can_generate()
-    assert not ok and "match" in reason.lower()
+    assert not ok and "as many pixels" in reason.lower()
 
 
 def test_view_spec_loads():
@@ -110,3 +110,19 @@ def test_a_saved_scan_opens_in_the_imaging_steps_as_it_is(tmp_path, suffix):
     np.testing.assert_array_equal(image, np.asarray(vm._sim.intensity))
     layout = json.loads(out.with_suffix(".json").read_text())["scan_layout"]
     assert layout == {"kind": "chisurf-simulated-raster", "n_pixel_per_line": 16}
+
+
+def test_a_stream_that_was_not_written_is_not_reported_as_saved(tmp_path):
+    """tttrlib answers an unknown extension with False: "Saved" was shown without a file."""
+    from chisurf.plugins.microscopy.clsm_generator.gui.view_model import ClsmGeneratorViewModel
+
+    np.save(tmp_path / "i.npy", np.ones((8, 8)))
+    np.save(tmp_path / "l.npy", np.full((8, 8), 2.0))
+    vm = ClsmGeneratorViewModel()
+    vm.n_lifetime_levels = vm.n_intensity_levels = 2
+    vm.sel_intensity = str(tmp_path / "i.npy")
+    vm.sel_lifetime_files = [str(tmp_path / "l.npy")]
+    vm.generate()
+    assert vm.save(str(tmp_path / "scan.xyz")) == ""
+    assert "was not written" in vm.status_text
+    assert not list(tmp_path.glob("scan*"))

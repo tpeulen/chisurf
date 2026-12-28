@@ -2,6 +2,7 @@
   "id": "burst_irf_bg",
   "version": "1.0.0",
   "display_name": "Spectroscopy:Single-Molecule:Burst IRF & Background",
+  "keywords": ["instrument response", "scatter", "prompt", "buffer", "background decay"],
   "icon": "📉",
   "description": "Extract a per-detector IRF and background rate from the non-burst photons of a single-molecule measurement, and feed them to the burst MLE lifetime fit.",
   "authors": [
@@ -29,6 +30,7 @@
     "formats": "*"
   },
   "menu_hidden": true,
+  "opened_from": "burst_analysis",
   "accepts": [
     {
       "name": "photons",
@@ -42,7 +44,8 @@
           "photons"
         ],
         "many": true,
-        "key": "files"
+        "key": "files",
+        "example": "chisurf.plugins.burst.burst_irf_bg.example_data:example"
       }
     }
   ]

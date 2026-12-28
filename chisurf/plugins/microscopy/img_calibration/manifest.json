@@ -2,6 +2,7 @@
   "id": "img_calibration",
   "version": "1.0.0",
   "display_name": "Spectroscopy:Imaging:IRF & BG",
+  "keywords": ["instrument response", "background", "prompt", "scatter", "FLIM"],
   "description": "Per-detector IRF file and background (kHz) calibration; transferred to phasor and pixel-wise MLE. Optional (skippable) pipeline step.",
   "authors": [
     "Thomas-Otavio Peulen"
@@ -23,6 +24,7 @@
     "emtk": "chisurf.plugins.microscopy.img_calibration.gui.app:make_app"
   },
   "menu_hidden": true,
+  "opened_from": "imaging_tools",
   "accepts": [
     {
       "name": "source",
@@ -40,7 +42,8 @@
           "photons"
         ],
         "many": false,
-        "key": "source"
+        "key": "source",
+        "example": "chisurf.plugins.microscopy.example_data:lifetime_scan"
       }
     },
     {
@@ -55,7 +58,8 @@
           "photons"
         ],
         "many": true,
-        "key": "irf"
+        "key": "irf",
+        "example": "chisurf.plugins.microscopy.example_data:instrument_response"
       }
     }
   ]

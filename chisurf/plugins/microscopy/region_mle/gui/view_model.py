@@ -28,7 +28,7 @@ from chisurf.core.datastore import (
     write_csv_table,
 )
 from chisurf.core.roi import RegionCollection
-from chisurf.plugins.microscopy.mle_common.base import MleObserverMixin, scalar
+from chisurf.plugins.microscopy.mle_common.base import MleObserverMixin, SetupDetectorMixin, scalar
 
 from ..core.region_mle import (
     RegionMleResult,
@@ -41,7 +41,7 @@ logger = logging.getLogger(__name__)
 _VIEW_JSON = pathlib.Path(__file__).parent / "region_mle.view.json"
 
 
-class RegionMleViewModel(MleObserverMixin):
+class RegionMleViewModel(SetupDetectorMixin, MleObserverMixin):
     """State + logic for the molecule-wise MLE tool (no Qt)."""
 
     def __init__(self) -> None:
@@ -67,22 +67,23 @@ class RegionMleViewModel(MleObserverMixin):
     # ── observer hook ──
 
     # ── shared-setup hook (Imaging Tools aggregator) ──
-    def apply_setup_settings(self, payload: dict) -> None:
-        """Adopt detector channels, micro-time range and polarisation corrections.
+    @property
+    def _fit_window(self) -> tuple[int, int]:
+        start, stop = self.settings.micro_time_range
+        return start, stop
 
-        Channels, fit window **and** the G-factor / l1 / l2 mixing corrections
-        come from the shared detector definition; previously the corrections
-        were dropped here and the fit silently ran at ``g=1, l1=l2=0``.
-        """
-        from chisurf.core.fluorescence.mle import parse_detector_setup
+    @_fit_window.setter
+    def _fit_window(self, window: tuple[int, int]) -> None:
+        self.settings.micro_time_range = window
 
-        setup = parse_detector_setup(payload)
-        if not payload:
-            return
-        if setup.channels:
+    def _use_detector(self, setup) -> None:
+        """The channels of the selected detector and its G-factor / l1 / l2 corrections."""
+        parallel, perpendicular = setup.channels_parallel, setup.channels_perpendicular
+        if len(parallel) == len(perpendicular) > 0:
+            # One list, VV and VH in turn, whatever the order in the setup.
+            self.settings.detector_chs = [c for pair in zip(parallel, perpendicular) for c in pair]
+        elif setup.channels:
             self.settings.detector_chs = setup.channels
-        if setup.micro_range is not None:
-            self.settings.micro_time_range = setup.micro_range
         if setup.g_factor is not None:
             self.settings.g_factor = setup.g_factor
             # The setup value is authoritative; do not overwrite it with the
@@ -92,7 +93,6 @@ class RegionMleViewModel(MleObserverMixin):
             self.settings.l1 = setup.l1
         if setup.l2 is not None:
             self.settings.l2 = setup.l2
-        self.notify("setup")
 
     def apply_pipeline_context(self, payload: dict) -> None:
         """Adopt the imaging pipeline's source TTTR as the file to analyse."""
@@ -101,25 +101,10 @@ class RegionMleViewModel(MleObserverMixin):
             self.files.append(str(source))
             self.notify("pipeline")
 
-    def apply_calibration(self, calibration: dict) -> None:
-        """Adopt IRF file + convolution window from the shared IRF & BG step.
-
-        Uses the first calibrated detector's IRF file(s) as the tool's IRF and its
-        convolution range as the micro-time fit window, so the calibration carries
-        on instead of being re-entered here.
-        """
-        entry = next((v for v in (calibration or {}).values() if v), None)
-        if not entry:
-            return
-        irf_files = entry.get("irf") or []
-        if isinstance(irf_files, str):
-            irf_files = [irf_files]
-        if irf_files:
-            self.irf_files = [str(f) for f in irf_files]
-        start, stop = int(entry.get("conv_start") or 0), int(entry.get("conv_stop") or 0)
-        if stop > start:
-            self.settings.micro_time_range = (start, stop)
-        self.notify("calibration")
+    def _use_calibration(self, values) -> None:
+        """The IRF file(s) of the IRF & BG step."""
+        irf = values.get("irf")
+        self.irf_files = [str(f) for f in (irf if isinstance(irf, (list, tuple)) else [irf])]
 
     # ── path-list bindings ──
     @property
@@ -181,7 +166,7 @@ class RegionMleViewModel(MleObserverMixin):
     # ── scalar settings bindings (AutoForm value/choice/toggle sections) ──
     @property
     def detector_chs_text(self) -> str:
-        """Detector channels as a space-separated string (even=VV, odd=VH)."""
+        """Detector channels as a space-separated string (VV and VH in turn)."""
         return " ".join(str(c) for c in self.settings.detector_chs)
 
     @detector_chs_text.setter
@@ -209,7 +194,6 @@ class RegionMleViewModel(MleObserverMixin):
     def mtr_stop(self, value) -> None:
         self.settings.micro_time_range = (self.settings.micro_time_range[0], int(value))
 
-    micro_time_binning = scalar("micro_time_binning", int, "Micro-time down-binning factor.")
     min_photons = scalar("min_photons", int, "Minimum photons per region to fit.")
     region_set = scalar("region_set", str, "Which detection in the container to fit.")
     tau = scalar("tau", float, "Initial lifetime (ns).")
@@ -441,8 +425,8 @@ class RegionMleViewModel(MleObserverMixin):
         self.settings.regions = str(sample)
         self.settings.region_set = "spots"
         self.settings.min_photons = 100
-        self.settings.fix_r0 = True
-        self.settings.fix_rho = True
+        self.settings.r0, self.settings.fix_r0 = truth["r0"], True
+        self.settings.rho, self.settings.fix_rho = truth["rho"], True
         taus = ", ".join(f"{tau:g}" for *_xy, tau in truth["blobs"])
         self.status_text = (
             f"Demo ready: {len(truth['blobs'])} regions detected, true lifetimes "
@@ -484,9 +468,9 @@ class RegionMleViewModel(MleObserverMixin):
     def can_run(self) -> tuple[bool, str]:
         """Return ``(ok, reason)`` describing whether a run is possible."""
         if not self.files:
-            return False, "No imaging files selected."
+            return False, "Pick the imaging files in the Input section first."
         if not self.irf_files:
-            return False, "No IRF file selected."
+            return False, "Pick the measured instrument response (IRF) first."
         return True, ""
 
     def preview_regions(self) -> None:
@@ -505,7 +489,7 @@ class RegionMleViewModel(MleObserverMixin):
         from ..core.region_mle import region_preview
 
         if not self.files:
-            self.status_text = "No imaging files selected."
+            self.status_text = "Pick the imaging files in the Input section first."
             self.notify("done")
             return
 

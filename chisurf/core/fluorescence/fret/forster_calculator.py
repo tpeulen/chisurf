@@ -358,7 +358,13 @@ class ForsterCalculatorModel:
             return False
         try:
             donors = query_probes_with_spectrum(db, "emission")
-            acceptors = query_probes_with_spectrum(db, "absorption")
+            # Many catalogue dyes carry an excitation spectrum only; it has the shape of the absorption.
+            by_id = {
+                p["probe_id"]: p
+                for kind in ("absorption", "excitation")
+                for p in query_probes_with_spectrum(db, kind)
+            }
+            acceptors = sorted(by_id.values(), key=lambda p: str(p["chromophore_name"]))
             for p in donors + acceptors:
                 self.probe_names[p["probe_id"]] = p["chromophore_name"]
             for pid in self.probe_names:
@@ -377,7 +383,7 @@ class ForsterCalculatorModel:
             self.acceptors = [
                 p["probe_id"]
                 for p in acceptors
-                if "absorption" in self.probe_spectra.get(p["probe_id"], {})
+                if self._spectrum(p["probe_id"], "absorption") is not None
             ]
         finally:
             db.close()
@@ -398,12 +404,19 @@ class ForsterCalculatorModel:
         return [("", "")] + [(pid, self.probe_names[pid]) for pid in self.donors]
 
     def acceptor_options(self) -> list[tuple[Any, str]]:
-        """``(probe_id, name)`` of every acceptor with an absorption spectrum, after the empty entry."""
+        """``(probe_id, name)`` of every acceptor with an absorption (or excitation) spectrum, after the empty entry."""
         return [("", "")] + [(pid, self.probe_names[pid]) for pid in self.acceptors]
 
     def _spectrum(self, pid: int | None, kind: str) -> dict[str, np.ndarray] | None:
-        """The stored *kind* spectrum of probe *pid*; ``None`` when there is none."""
-        return None if pid is None else self.probe_spectra.get(pid, {}).get(kind)
+        """The stored *kind* spectrum of probe *pid*; ``None`` when there is none.
+
+        A probe without an absorption spectrum gives its excitation spectrum for it: the two have
+        the same shape, as in :func:`chisurf.core.fluorescence.fret.dyes.fret_pair`.
+        """
+        spectra = {} if pid is None else self.probe_spectra.get(pid, {})
+        if kind == "absorption" and kind not in spectra:
+            kind = "excitation"
+        return spectra.get(kind)
 
     def _property(self, pid: int | None, key: str) -> float | None:
         """The stored optical property *key* of probe *pid*; ``None`` when there is none."""
@@ -417,6 +430,8 @@ class ForsterCalculatorModel:
             ("Acceptor", self.acceptor, "absorption"),
         ):
             spectrum = self._spectrum(pid, kind)
+            if kind == "absorption" and kind not in self.probe_spectra.get(pid or -1, {}):
+                kind = "excitation"
             if spectrum is not None:
                 lines.append(f"{tr(label)}: {spectrum_summary(kind, spectrum)}")
         return "\n".join(lines)
@@ -447,8 +462,8 @@ class ForsterCalculatorModel:
         self.compute()
 
     def changed(self, _value: Any = None) -> None:
-        """An input changed: recompute R0."""
-        self.compute()
+        """A number was typed: compute R0 from the spectra, a tabulated value does not know the number."""
+        self.compute(tabulated=False)
 
     # ---- computation ----------------------------------------------------
 
@@ -471,8 +486,14 @@ class ForsterCalculatorModel:
         finally:
             db.close()
 
-    def compute(self) -> float | None:
+    def compute(self, tabulated: bool = True) -> float | None:
         """R0 of the chosen pair, in Å: tabulated in MMFDB if it is, else from the spectra.
+
+        Parameters
+        ----------
+        tabulated : bool
+            Whether a value tabulated for the pair may be the answer. It holds for the quantum
+            yield, ε_max and n it was tabulated with, so not after one of them was typed.
 
         Returns
         -------
@@ -488,7 +509,7 @@ class ForsterCalculatorModel:
             return None
 
         curves = overlap_curves(donor_em, acceptor_abs, float(self.acceptor_emax))
-        cached = self._cached_r0()
+        cached = self._cached_r0() if tabulated else None
         if cached is not None and cached > 0:
             self._clear(
                 tr("R₀ = {r0:.1f} Å  (cached)").format(r0=cached),

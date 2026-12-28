@@ -24,8 +24,10 @@ from emtk.app import ImApp
 from emtk.docking import DockManager, Region, Split
 from emtk.view_form import FormState, draw_form
 
+from chisurf.core.support.messages import plain_message
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
-from chisurf.plugins.emtk_layout import action_button
+from chisurf.plugins.core.formats.address import canonical_address
+from chisurf.plugins.emtk_layout import action_button, tool_header
 
 __all__ = ["RunStepApp", "RunStepModel", "receive_run"]
 
@@ -62,7 +64,7 @@ class RunStepModel:
 
     def set_run(self, run: str | Path, setup: dict | None = None) -> bool:
         """Take a container run (and the setup it was searched with); whether it changed."""
-        run = str(run or "")
+        run = canonical_address(run) if run else ""
         changed = run != self.run_path or (setup is not None and setup != self.setup)
         self.run_path = run
         if setup is not None:
@@ -151,7 +153,7 @@ class RunStepModel:
                 outcome["done"] = done
             except Exception as exc:  # noqa: BLE001 - shown in the status line
                 _log.exception("%s failed", type(self).__name__)
-                outcome["done"] = (None, f"Failed: {type(exc).__name__}: {exc}")
+                outcome["done"] = (None, f"Failed: {plain_message(exc)}")
 
         self._thread = threading.Thread(target=work, name=type(self).__name__, daemon=True)
         self._thread.start()
@@ -191,7 +193,7 @@ class RunStepModel:
             from chisurf.plugins.core.formats.pto import queue_writers
 
             model = copy.copy(computed_by)
-            model.run_path = str(run)
+            model.run_path = canonical_address(run)
             with queue_writers(120.0):
                 model.compute()
 
@@ -299,8 +301,8 @@ class RunStepApp(ImApp):
     def show_help(self) -> None:
         self.help_window.show()
 
-    def remember(self, name: str) -> None:
-        rect = im.get_item_rect()
+    def remember(self, name: str, rect: Any = None) -> None:
+        rect = im.get_item_rect() if rect is None else rect
         if rect is not None:
             self._rects[name] = tuple(rect)
 
@@ -315,14 +317,7 @@ class RunStepApp(ImApp):
         self.tour.draw(*vp.size)
 
     def draw_settings(self, box: Any) -> None:
-        if action_button("help"):
-            self.show_help()
-        self.remember("help")
-        im.same_line()
-        if action_button("guide"):
-            self.start_guide()
-        self.remember("guide")
-        im.separator()
+        tool_header(self)
         if not self.pipeline:
             self.input_form.rects.clear()
             draw_form(self.input_spec, self.input, self.input_form)

@@ -168,10 +168,14 @@ def burst_payload(data) -> dict | None:
     ``meta_data['pda3c']`` and, mirroring the two-colour reader, onto the curve
     as a plain attribute — so this is the one place that knows where to look.
 
+    A group is looked through to its first member that has a table: a reader
+    returns a group, and the group is what the model list is filtered by.
+
     Parameters
     ----------
     data : object
-        A dataset, typically a :class:`chisurf.core.data.DataCurve`.
+        A :class:`chisurf.core.data.DataCurve` or a
+        :class:`chisurf.core.data.DataGroup`.
 
     Returns
     -------
@@ -183,7 +187,13 @@ def burst_payload(data) -> dict | None:
     payload = meta.get("pda3c") if isinstance(meta, dict) else None
     if payload is None:
         payload = getattr(data, "pda3c", None)
-    return payload if isinstance(payload, dict) else None
+    if isinstance(payload, dict):
+        return payload
+    from chisurf.core.data import DataGroup
+
+    if isinstance(data, DataGroup):
+        return next((p for p in map(burst_payload, data) if p is not None), None)
+    return None
 
 
 class Pda3cSpecies(FittingParameterGroup):
@@ -719,6 +729,20 @@ class Pda3cModel(ModelCurve):
         """Row/column labels of the rate-matrix grid."""
         self._sync_scheme_size()
         return self.kinetics.state_names
+
+    @property
+    def notes(self) -> list[str]:
+        """That the rates of three and more states are biased; empty for two (see the module)."""
+        from chisurf.core.support.i18n import tr
+
+        if not getattr(self, "dynamic", False) or len(self.species) < 3 or self.rate_matrix is None:
+            return []
+        return [
+            tr(
+                "The rates of three or more exchanging states come out too fast by some tens of "
+                "percent. Read them as the time scale of the exchange."
+            )
+        ]
 
     @property
     def rate_values(self) -> list:
@@ -1449,21 +1473,30 @@ def get_pda3c_distance_distributions(fit) -> list:
     Returns
     -------
     list
-        One ``[p, r]`` curve per dye pair (GR, BG, BR).
+        One ``[p, r]`` curve per dye pair (GR, BG, BR): the probability density in 1/Å, on
+        an even axis that covers every species.
     """
     model = getattr(fit, "model", None)
     if model is None or not hasattr(model, "species"):
         return []
-    r = cs.core.fluorescence.rda_axis
+    species = model.species.as_species(model._labeling_weight())
+    if not species:
+        return []
+    amplitudes = np.array([component.amplitude for component in species], dtype=float)
+    total = amplitudes.sum()
+    fractions = amplitudes / total if total > 0 else np.zeros_like(amplitudes)
     curves = []
     for axis in range(3):
-        density = np.zeros_like(r, dtype=float)
-        for component in model.species.as_species(model._labeling_weight()):
-            mu = float(component.means[axis])
-            sigma = float(np.sqrt(max(component.covariance[axis, axis], 1e-12)))
-            density += component.amplitude * np.exp(-0.5 * ((r - mu) / sigma) ** 2)
-        total = density.sum()
-        curves.append([density / total if total > 0 else density, r])
+        means = np.array([component.means[axis] for component in species], dtype=float)
+        variances = np.array([component.covariance[axis, axis] for component in species])
+        sigmas = np.maximum(np.sqrt(np.maximum(variances, 0.0)), 0.1)
+        lower = max(0.0, float(np.min(means - 5.0 * sigmas)))
+        upper = float(np.max(means + 5.0 * sigmas))
+        points = int(np.clip(np.ceil(6.0 * (upper - lower) / sigmas.min()), 200, 5000))
+        r = np.linspace(lower, upper, points)
+        z = (r[:, None] - means) / sigmas
+        normals = np.exp(-0.5 * z**2) / (sigmas * np.sqrt(2.0 * np.pi))
+        curves.append([normals @ fractions, r])
     return curves
 
 

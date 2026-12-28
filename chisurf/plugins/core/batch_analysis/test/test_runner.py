@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import csv
 
+import pytest
+
 from chisurf.plugins.core.batch_analysis.core import runner
 
 
@@ -82,20 +84,6 @@ def test_build_queue_orders_datasets_then_files():
     assert items[1].name == "/tmp/x.sm"
 
 
-def test_datasets_have_mixed_types():
-    class ExpA:
-        pass
-
-    class ExpB:
-        pass
-
-    assert not runner.datasets_have_mixed_types([FakeDataset("a", ExpA())])
-    assert not runner.datasets_have_mixed_types(
-        [FakeDataset("a", ExpA()), FakeDataset("b", ExpA())]
-    )
-    assert runner.datasets_have_mixed_types([FakeDataset("a", ExpA()), FakeDataset("b", ExpB())])
-
-
 def test_snapshot_and_restore_roundtrip():
     fit = FakeFit([FakeParam("tau", 4.0, False), FakeParam("x", 0.5, True)])
     snap = runner.snapshot_parameters(fit)
@@ -158,9 +146,12 @@ def test_run_batch_restores_between_runs_and_collects(tmp_path):
     fit = FakeFit([FakeParam("tau", 4.0, False)])
     client = FakeClient(fit)
     dispatched = []
+    loaded = []
 
     def dispatch(name, payload):
         dispatched.append((name, payload))
+        if name == "dataset.add":
+            loaded.append(FakeDataset(payload["filename"]))
 
     items = runner.build_queue([], ["/tmp/a.sm", "/tmp/b.sm"])
     progress = []
@@ -169,7 +160,7 @@ def test_run_batch_restores_between_runs_and_collects(tmp_path):
         items,
         fit_client=client,
         dispatch=dispatch,
-        imported_datasets=[],
+        imported_datasets=loaded,
         on_progress=lambda i, n, name: progress.append((i, n)),
         fit_export_dir=str(tmp_path),
     )
@@ -177,8 +168,9 @@ def test_run_batch_restores_between_runs_and_collects(tmp_path):
     assert len(results.rows) == 2
     assert results.file_order == ["/tmp/a.sm", "/tmp/b.sm"]
     assert progress == [(1, 2), (2, 2)]
-    # parameters restored before each run → 2 restore calls
-    assert client.set_values.count(("tau", 4.0)) == 2
+    # parameters restored before each run and at the end
+    assert client.set_values.count(("tau", 4.0)) == 3
+    assert [p["dataset_index"] for n, p in dispatched if n == "fit.set_dataset"] == [0, 1]
     # file items dispatch dataset.add + set_dataset + run
     names = [n for n, _ in dispatched]
     assert names.count("dataset.add") == 2
@@ -207,13 +199,13 @@ def test_run_batch_dataset_items_use_index(tmp_path):
 def test_run_batch_screenshot_callback_recorded():
     fit = FakeFit([FakeParam("tau", 4.0)])
     client = FakeClient(fit)
-    items = runner.build_queue([], ["/tmp/a.sm"])
+    ds = FakeDataset("a")
     results = runner.run_batch(
         0,
-        items,
+        runner.build_queue([ds], []),
         fit_client=client,
-        dispatch=lambda **k: None if False else None,
-        imported_datasets=[],
+        dispatch=lambda **k: None,
+        imported_datasets=[ds],
         on_run_complete=lambda item, i, key: f"/shots/{i}.png",
     )
     assert list(results.screenshot_map.values()) == ["/shots/1.png"]
@@ -233,3 +225,31 @@ def test_run_batch_bad_index_raises():
     except IndexError:
         return
     raise AssertionError("expected IndexError")
+
+
+def test_a_file_that_adds_no_dataset_is_named_and_the_others_go_on():
+    """The last dataset of the session was fitted under the file's name instead."""
+    fit = FakeFit([FakeParam("tau", 4.0)])
+    loaded = [FakeDataset("another sample")]
+
+    def dispatch(name, payload):
+        if name == "dataset.add" and "good" in payload["filename"]:
+            loaded.append(FakeDataset("good"))
+
+    results = runner.run_batch(
+        0,
+        runner.build_queue([], ["/data/bad.dat", "/data/good.dat"]),
+        fit_client=FakeClient(fit),
+        dispatch=dispatch,
+        imported_datasets=loaded,
+    )
+    assert [row["Filename"] for row in results.rows] == ["/data/good.dat"]
+    assert list(results.failed) == ["/data/bad.dat"]
+    with pytest.raises(RuntimeError, match=r"bad\.dat: the file could not be read"):
+        runner.run_batch(
+            0,
+            runner.build_queue([], ["/data/bad.dat"]),
+            fit_client=FakeClient(fit),
+            dispatch=dispatch,
+            imported_datasets=loaded,
+        )

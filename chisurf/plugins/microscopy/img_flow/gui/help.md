@@ -1,13 +1,18 @@
-# Flow maps — where the sample is moving
+# Flow Maps
 
-This tool produces **one velocity vector per place in the image**. There is no
-model and no fit: the velocity is read off *where a correlation peak is*, not
-off a parameter released in a transport model. That is what makes it a
-measurement of transport rather than an interpretation of one.
+Measure in which direction and how fast the content of an image moves, for each area of the image. The tool finds the movement from the shift of a correlation peak between frames and needs no model of the movement.
 
-If you have never run one, press **Guide** at the top of the settings window. The guided tour
-simulates a scan whose flow profile is known and walks you through checking the
-answer against it.
+## What goes in
+
+An image series: a photon file (TTTR) of a scan with many frames, or a TIFF stack. [Load example](chisurf:example/img_flow) simulates a scan with a known flow.
+
+## Steps
+
+1. Pick the [image series](chisurf:tool/img_flow#filename).
+2. Enter the pixel size and check the times of the scan under [Scanner](chisurf:tool/img_flow#Scanner.fold).
+3. Set the [tile size](chisurf:tool/img_flow#tile) (pixels) and the number of [frame lags](chisurf:tool/img_flow#n_lags).
+4. Press [Map flow](chisurf:tool/img_flow#computed).
+5. Read the [arrows](chisurf:tool/img_flow#Flow%20field), then raise [Min. quality](chisurf:tool/img_flow#min_quality) until areas without movement have none.
 
 ## The two estimators
 
@@ -25,9 +30,9 @@ transport** rather than slow transport, which is what a barrier looks like.
 
 They share no kernel. Agreement between them is real evidence.
 
-## The three settings that decide the answer
+## Settings
 
-**Tile size** is the spatial resolution of the map. Smaller localizes the flow
+**Tile (px)** is the spatial resolution of the map. Smaller localizes the flow
 but holds fewer molecules and leaves the peak less room to travel; larger
 averages distinct flows into one arrow. Several focus waists across is the usual
 compromise.
@@ -42,13 +47,24 @@ R² of 0.7. Tiles where that happened are refused and counted; the summary says
 how many.
 
 **The scanner clock is the measurement.** The frame time and the pixel size are
-what turn a peak displacement into µm/s. An inter-frame dead time that is not
-accounted for, or a pixel size taken from the wrong objective, scales every
-arrow by the same factor with nothing looking wrong.
+what turn a peak displacement into µm/s. A wrong one scales every arrow by the
+same factor with nothing looking wrong.
 
-## What the numbers mean
+* A photon file fills in **Pixel dwell (µs)**, **Line time (ms)** and **Frame time (ms)**. They are
+  measured from the scanner's markers, so the way back of the beam is included.
+* An image file has no times: enter them. Times that you entered, or that the detector setup gave,
+  stay when the next file is opened; the times of a photon file do not, because they belong to that
+  file. A line or frame time of 0 is derived from the dwell, without the way back of the beam. For a
+  scan of 256 × 256 pixels of 20 µs with a frame time of 1.66 s this makes every velocity 27 % too
+  high.
+* The lines at the top of **Scanner** say which three times are used and where each comes from. If
+  the image has no times and nobody gave any, a line below them says so. The report of a map names the times
+  it was made with.
+* The pixel size is never filled in from the file. Take it from the acquisition software.
 
-| number | reading |
+## Results
+
+| Number | Meaning |
 | --- | --- |
 | mean speed | over the tiles that passed the quality threshold |
 | coherence | 1 = one direction everywhere, 0 = arrows at random |
@@ -59,7 +75,7 @@ A **low coherence with a high mean speed** is a structured flow — a channel
 profile, counter-rotating cells — not a failed measurement. Both low together
 means there is no flow.
 
-## What a flow map does not tell you accurately
+## Accuracy
 
 **Where the flow shears inside a tile, the magnitude reads low.** Measured on a
 simulated cellular flow: direction correct to ±3°, correlation r = 0.996, and
@@ -75,7 +91,7 @@ simulated channel has a peak speed of 2 µm/s and the tool reports about 1.5.
 of mass over a window narrower than the peak locks to whole pixels and
 overstated the velocity by 19 % at 0.2 pixels per frame.
 
-## Before you believe a real map
+## Problems
 
 1. **Did any tile escape?** The summary says so. Shorten the lag range.
 2. **Does a region you know is static go blank** when you raise the quality
@@ -86,7 +102,7 @@ overstated the velocity by 19 % at 0.2 pixels per frame.
    mirrored axis, and a mirrored axis inverts the physics while every number
    stays plausible.
 
-## Headless
+## Scripts
 
 ```bash
 img-flow demo                       # simulate a scan with a known flow profile
@@ -94,17 +110,11 @@ img-flow map scan.ptu --tile 24 --lags 5 --pixel-size 100 --json
 img-flow methods                    # what each estimator can and cannot see
 ```
 
-The GUI, the CLI and the RPC service (`img_flow.map.compute`) all take the same
-path through `chisurf.plugins.microscopy.img_flow.core`.
+## Learn more
 
-## Further reading
-
-Documentation links open in the ChiSurf documentation browser; the references
-open in your web browser.
-
-* [Pair correlation and flow maps — the theory](docs/concepts/pair_correlation.md)
-* [Image correlation: RICS, STICS, TICS and iMSD](docs/concepts/image_correlation.md)
-* [Pair correlation and flow maps — the workflow](docs/guides/55_pair_correlation.md)
-* [Planning a scan: which dwell time measures D best?](docs/guides/45_scan_precision.md)
-* {cite}`hebert2005`
-* {cite}`digman2009`
+- Introduction: [Introduction to imaging](docs/getting_started/intro_imaging.md)
+- Theory: [Pair correlation and flow maps: where molecules go](docs/concepts/pair_correlation.md)
+- Theory: [Image correlation: one correlation array, four methods](docs/concepts/image_correlation.md)
+- Guide: [Pair correlation and flow maps: measuring where molecules go](docs/guides/55_pair_correlation.md)
+- Guide: [Planning a scan: which dwell time measures D best?](docs/guides/45_scan_precision.md)
+- Literature: {cite}`hebert2005`; {cite}`digman2009`

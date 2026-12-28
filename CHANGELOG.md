@@ -43,7 +43,7 @@ first, the single entries follow.
 
 **Numbers that differ from earlier versions**
 
-- See *Results that change* below: FCS error bars, P(R_DA), κ² models, image correlation with flow,
+- See *Results that change* below: FCS error bars, P(R_DA), κ² models, image correlation,
   and others.
 - Polarised fits with G ≠ 1 and mixing (l1, l2 ≠ 0), and accessible volumes with the default link
   search (*Fixed* and *Changed* below).
@@ -146,6 +146,7 @@ Corrected calculations. A result computed before differs by the amount given.
   now reads the photons as recorded. Compute such tables again.
 - **Reaction-System (stopped flow).** The scheme is integrated from the time of mixing. It began
   at the first point of the data whatever its time, and `timeshift` had no effect.
+- **Reaction-System (stopped flow): scaling.** The scaling of a trace uses the points of the fit range only.
 - **Accessible volumes: P(R_DA).** `pRDA` pairs each probability with the centre of its
   bin. The default axis gave the lower edge, 2.6 % too short; the decay model *FRET:
   Structure fit* used the upper edge, 2.6 % too long (transfer rates 14 % too low).
@@ -165,12 +166,78 @@ Corrected calculations. A result computed before differs by the amount given.
   were ten times too large, from a conversion of nanometres the program no longer uses.
   Every efficiency was practically zero and the chosen pairs arbitrary. Runs with an
   `fps.json` and accessible volumes took another path and did not have the error.
+- **MaxEnt Decay** gives the mean, the width and the peaks with their errors. The *Sample* button is
+  gone: its band did not depend on the number of photons.
+- **MaxEnt Decay: peaks in the result table.** Noise at the shortest lifetimes could move or hide a peak: 2.4 ns
+  for a peak at 4.5 ns, in 10 to 25 % of the draws.
+- **Blind IRF of decays with several pulses (PIE) or with a pulse late in the window** failed or gave
+  wrong lifetimes (2.8 and 33 ns for 3.8 ns). The highest pulse is described now and the others are
+  named with their times. The running median no longer erases a response that is a few channels wide.
+  Burst MLE and Burst IRF use the same estimate.
+- **Image correlation (RICS, STICS, TICS, iMSD): the scan times of a photon file** are measured from
+  the scanner's markers. They were taken from the header, which many files leave empty or fill with a
+  placeholder: 0.03 µs per pixel for a scan with 20 µs, or 11.1 µs and 3.33 ms without a word for a
+  Leica file. D and the flow are proportional to these times. A TIFF stack has none; the program now
+  says what it assumes. The same holds for *Flow Maps*, where lines were taken to follow each other
+  without the way back (velocities 27 % too high in the example file).
+- **Image correlation: the map.** Every lag is averaged over the pixels that have a partner in the
+  image. Before, pixels were paired with the opposite edge, which made D too small and N too large
+  when the whole map was fitted: 0.84 of D and 1.12 of N for D = 5 µm²/s in images of 64 x 64 pixels,
+  half of D for 0.5 µm²/s; now 0.99 and 1.00, and 1.0 ± 0.5. In images of 512 pixels the error was 2 %.
+  A region of any shape gives the amplitude of the full image.
+- **Image correlation of dim or small images.** The map was normalised only when its values were
+  large: images of 0.02 counts per pixel gave N = 1.3 for 2.0, images of 0.01 gave 6.0.
+- **Split and convert** to a format with fewer micro-time channels joins channels until they fit. All
+  photons beyond the last channel of the new format were put into that channel (27 % of the photons
+  from an HT3 file with 1 ps channels to SPC-130). The original is deleted, where asked for, only
+  after every written file was read back.
+- **Split and convert: scans written as Photon-HDF5.** The format has no markers; those of a scan (line and frame)
+  were written as photons, and with *keep original* off the scan was then deleted. Markers are left out with a
+  message now, and the original stays. Look at files made this way before you use their count rates.
+- **Split and convert: `.sm` files.** tttrlib up to 0.26.2 reads the event types of these files at random. Photons
+  were left out of SPC-600 files and written as markers into PTU, HT3 and SPC-130. Every event of an `.sm` file is
+  a photon now, also in a container converted earlier. Convert again from the original. Selection, burst search and
+  correlation of the `.sm` file itself were not affected.
+- **Batch analysis** fits the files that were chosen. It fitted the last dataset of the session and
+  reported it under each file's name; batch results made before should be repeated.
+- **Linearisation tables of a scan** are computed from its photons. The line and frame markers were counted as photons
+  of the detectors 1, 2 and 4.
+- **Count rates:** the time runs from the first to the last photon, not from zero. The command line follows the file type
+  and the clock of the detector setup.
+- **Simulated decays with more than 4096 channels.** Late photons wrapped to the start of the decay (18 % of them at
+  8192 channels). The simulated card has at most 4096 channels, as its record holds.
+- **Image browser and "Open in ndX"**: a photon on the border of two time windows counts once
+  (183,657 photons in an example instead of 184,225), and the last window is no longer missing.
+- **Light-path simulator**: light that is split and meets again counts once. A detector with a
+  responsivity curve only is converted to quantum efficiency; one without any curve is named.
+- **Sampling with shared parameters** (collapsed sampler): the prior of a shared parameter counted once
+  per dataset, which made its error too small (0.000169 for a true 0.000227; now 0.000224), and
+  draws outside the bounds were dropped afterwards. A dataset without free parameters of its own was left
+  out of the sampling. The global fit itself was not affected.
+- **Burst FCS on Windows**: a population sent from ndXplorer is correlated alone. All bursts of the run
+  were correlated instead.
+- **Image correlation in membranes:** the model has a choice *Geometry*, 3D or membrane. The membrane
+  equation was there but could not be chosen in the window; the 3D one gives N too small by √2 there.
+- **Image correlation: shot noise.** The zero lag within a frame, where every photon meets itself, no
+  longer counts in the fit. A sample without blinking got a dark fraction of 0.46; for one with 0.30
+  and 30 µs the fit gave 0.54 and 11 µs, now 0.27 and 23 µs.
+- **Image correlation: "Stack" and "None"** as average gave G + 1. All choices now give the
+  correlation of the fluctuations. With a region selected, the estimated frame time was that of the
+  region's lines instead of the image's.
+- **Pixel intensity maps: the count rate** was 1000 times too small, and a background in kHz was
+  therefore subtracted 1000 times too strongly.
 - **Image correlation, flow `v_x`, `v_y`.** The fitted velocity is that of the sample, with
   the same sign as in Flow Maps; on carpets with frame lags it had the opposite sign. In
   RICS maps (frame lag 0) a flow fit now works; before, the term fitted only half of the
   map and returned no flow. The lag time is |ξ·t_pixel + ψ·t_line − Δ·t_frame|: the frame
   term had the wrong sign, which moved lag times beside the peak by up to 2·ψ·t_line.
   Fits of RICS maps without flow do not change.
+- **Image correlation (RICS, STICS, TICS, iMSD): the errors of the parameters** come from the scatter
+  between parts of the series. They were 2 to 13 times too small, because neighbouring lags vary together.
+  Below five frames per frame lag they stay too small, and the fit says so; the correlation of a single
+  image has no errors.
+- **Range of PDA and MFD histograms.** Changing one of the four range fields left a single row in the fit
+  (27 of 600 points in the test case), without a message. Repeat fits whose range was changed there.
 - **FRET calculator, Gaussian distances.** The average runs over ±3.5σ instead of ±1.5σ,
   which had a real width of 0.74σ. Far from R₀ the efficiency changes: 70 Å with σ = 12 Å
   and R₀ = 52 Å gives E = 0.197 instead of 0.176; near R₀ it stays within 0.005.
@@ -245,6 +312,46 @@ Corrected calculations. A result computed before differs by the amount given.
   populations γ comes from the intensities and does not change. Without burst lifetimes, or with
   fewer than 20 donor-only bursts, the intensities alone are used. What the calibration could not
   determine is listed too.
+- **Reported intervals.** A 95 % interval made from stored errors was ±1 standard deviation, 1.96 times too narrow;
+  the standard deviation taken from a 95 % scan was 1.96 times too large.
+- **Dynamic two-state PDA.** The spread of the time fraction was wrong by up to 114 % (10 % of the time in state 1,
+  20 exchanges). 20 000 bursts with x1 = 0.10 and K = 10 were fitted as 0.0957 and 9.74, now as simulated.
+- **Pixel and region MLE** added up the photons of all detectors of the setup, so the lifetime was a mixture of the
+  dyes. One detector is selected now.
+- **Burst background from scripts:** 0.28, 0.25, 0.04, 0.04 and 4.19 kHz for true 2.0, 1.0, 0.5, 0.2 and 5.0 kHz, now
+  within 1 %.
+- **Accurate FRET: starting values from the light path.** The dyes were not found: Cy3B and ATTO 647N gave no gamma,
+  alpha = 0 and delta = 26.7 instead of 1.25, 0.075 and 0.0375.
+- **Image resolution (FRC).** The edge of the image and uneven brightness passed for resolution: 3.6 and 2.2 px for
+  a true 10 px, now 7.9 and 8.0 px.
+- **CLSM-Draw: mean arrival time** of a scan was the sum over the frames, 65 ns instead of 3.82 ns for 40 frames.
+- **G-factor with a background.** The default window lay inside the decay when the pulse comes early: 0.900 instead
+  of 1.241 and 0.919 instead of 1.098 on shipped files, or no value.
+- **Two-focus FCS.** The effective volume was 4.3 % too small and the concentration 4.5 % too high (waists 0.25 µm).
+- **Burst recurrence.** 100 molecules that return within 50 ms had a median recurrence time of 0.38 s, now 0.045 s.
+- **Reweighting a chain** kept the old prior beside the new one: standard deviation 0.0704 instead of 0.0993 for an
+  unchanged prior.
+- **Prompt of a response** was 0.03 to 0.13 ns too early (FWHM 0.05 to 0.30 ns).
+- **H2MM: dwell times** cut off by the start or end of a burst are left out of the histogram and the mean. A fit that
+  did not converge says so.
+- **Burst-wise FCS.** Lags longer than the burst entered the fit as a baseline of zero. A curve that does not fall
+  has no diffusion time now.
+- **Particle tracking.** A gap of 1 bridged nothing; it bridges one missing frame now, so there are fewer and longer
+  tracks (143 instead of 193 in the test). The command line gave D = 0.115 instead of 0.5 µm²/s.
+- **PSF determination.** A bead seen in several planes was counted in each of them (7 beads as 21).
+- **Three-colour PDA from photons.** The choice of fixed time bins had no effect. In the plot, equal states of width
+  2 and 10 Å had areas of 0.35 and 0.65, and states beyond 130 Å were missing.
+- **Distance distributions near contact.** Mean 10 Å and width 6 Å had 21.8 % instead of 6.6 % of the weight at the
+  lower limit.
+- **ALV-7004 files.** Count rate and duration of the first curve stood for all curves (dual channel: 152.07 instead of
+  85.07 kHz).
+- **CLSM simulator.** A stack of 100 frames of 64 × 64 px was read as one image of 100 × 64 px.
+- **2D lifetime correlation.** The micro-time gate applied to one of four steps; the simulator put 1.4 % of the photons
+  into the last channel (χ²ᵣ 6.48 instead of 1.08).
+- **RICS precision for membranes:** relative error of D 0.472 instead of 0.486 (1 µm²/s, 8 µs). A best dwell time at
+  the end of the range is named as such.
+- **PCH: χ² without the number of time bins** was a wrong number and is "unknown" now.
+- **F-test.** A comparison that cannot be computed showed a confidence of 1.00000.
 - **Undefined results are NaN with a message, no longer a number that looks valid:**
   - the log evidence of a fit with a singular covariance or failed residuals (was 0, better than
     any model with residuals);
@@ -262,9 +369,29 @@ Corrected calculations. A result computed before differs by the amount given.
 
 ### Added
 
+- **Start page** in the workspace: add data, load an example or open a project, with one sentence for
+  each kind of analysis and the next step.
+- **Help, Guide and Load example** stand in the first row of every tool. New examples: the whole burst
+  workflow, intensity, micro-time and phasor images, the CLSM generator.
+- **Help and program are linked**: every help page opens its tool, its example and its tour, and every tool its
+  theory, guide and manual pages. The search finds a tool by the words of the task.
+- **Every help page has the same structure**, with an example whose answer is known.
+- **Every analysis has a model summary** in the documentation: assumptions, equations as computed, names in
+  the program, where it fails, and how it was checked (23 theory pages).
+- **Guides say first what they give and at the end how to check it.** 21 guides open with *At a glance* (aim,
+  data, time, result); 18 of them end with *Check your result*: the numbers of the tool's own example beside
+  the simulated truth, for FCS, PCH, scan images, N&B, burst identification, H2MM, accessible volumes, MFD
+  and MaxEnt among others.
+- **Image correlation theory** says which lags are fitted, where the errors of the parameters come from and
+  where they are still too small.
+- **Greyed buttons say what they need** in their tooltip; empty plots say what fills them.
+- **Stop for calculations** in the image tools, in the lifetime-FCS simulator and on the busy card.
+  *Run remaining* reports what ran and why a step could not.
 - **Tables scroll inside their own height**, with the header row staying in view, and an empty table says
   why it is empty. All header rows look the same.
 - **Plots of many points** draw 4 to 13 times faster, and dense areas show all samples.
+- **Image correlation fits have a range:** *First column*, *Last column*, *First row* and *Last row* in the Analysis
+  panel.
 - **A running fit can be stopped.** The parameters are those of its last step.
 - **Notes beside the result of a fit**: a parameter at a bound, parameters the data do not determine, a
   fit that stopped early, a pile-up correction that lacks the measurement time or is not possible, and
@@ -363,12 +490,68 @@ Corrected calculations. A result computed before differs by the amount given.
 
 ### Fixed
 
+- A lifetime mixture follows the fits it is made of; it kept an outdated chi2r.
+- The example of MaxEnt Decay has an instrument response and gives back its lifetimes, 1.02 and 4.54 ns for 1.0 and
+  4.5 ns. The window says when no response is loaded.
+- Dynamic two-state PDA and the errors of MaxEnt Decay work in the installed program; they needed scipy, which it does
+  not contain.
+- **Imaging Tools read PTU images whatever the unsaved setup says.** Such an image was refused or read as
+  SPC-130.
+- **ALEX Suite**: the run of the automatic analysis is found by the later steps; the 2CDE map holds every burst.
+- **ebFRET** no longer needs a moving mouse to go on.
+- **Light theme**: measured curves that were white are visible.
+- **A measurement can be added** while the configured MMFDB database is absent.
+- **LUT tools**: the channel plot is drawn 40 times faster.
+- **The Tab key** reaches the fields and buttons of windows with docks; it went back and forth between
+  the dividers.
+- **Long dashed curves** no longer slow the program down (3.7 s per frame for 16,000 points, now 20 ms).
+- **Guided tours**: hints use the names shown in the window, and a tour waits while the tool calculates.
+  The tour of Region MLE includes the fit; that of MaxEnt Decay ends with the result table and its errors.
+- **Guides** go on past a control that is greyed.
+- **Pixel MLE of long scans** works at full time resolution: 1.6 GB of memory instead of 172 GB for a scan of
+  40 frames. New switch *Sum frames*.
+- **FCS filter calculator** refuses a detector without photons in the file; it took the photons of all
+  detectors instead.
+- **2CDE** without a single value is not stored over a good result.
+- **Screening a structure library** ended every time with an error and left a file named "None".
+- **Photon-by-photon kinetics** finds the raw files of its default folder. Without acceptor photons it reported a rate
+  of 1 000 000 per second; *Fix efficiencies* held 0.2 and 0.8 for every sample and has a field *Efficiencies* now.
+- **Burst Analysis: the IRF step** gave 8192 channels to decays of 256, and no lifetime was fitted.
+- **A group of three-colour data** offers the three-colour models.
+- **FCS merger** reads the `.cor` files that ChiSurf writes and curves without photon numbers, and keeps the errors of
+  a single file.
+- **FRET trajectory:** a file that cannot be read is named, and the previous trajectory stays.
+- **Samplers:** the warm-up is in the form again; a stored 0 switched it off.
+- **CLSM simulator** no longer says "Saved" without a file when the name has no known ending.
+- **A fit that is being sampled or scanned** takes no second job that would move its parameters.
+- **Photon files are written completely or not at all.** A file cut off by a full disk was reported as written, and
+  micro times too large for the format were clipped. Both are an error now.
+- **Pipelines** take the inputs in the order of the ports, name a missing input, and keep description and owner when they
+  are saved again.
+- **PDA service: three colours** gave an empty histogram.
+- **Hidden Markov model** reads the traces of the trace browser and shows the reason of a failure.
+- **Time Window tool:** a second file handed over while the first one was loading was not shown.
+- **AI agent:** *Cancel* and the time limit stop running code.
+- **Projects** are loaded from the path they were saved to, also with a dot in the name, and a damaged
+  node graph no longer keeps a whole project closed.
+- **Simulated SPC files** carry the clock of the simulation.
+- **Assistant**: burst tools no longer lose the last photon of each burst, and a tool call is taken from the text
+  only where the model makes one.
 - **Results of a fit whose data, range or model changed** are no longer shown as its current ones.
   Parameter scans fit the other parameters at every point and work for global fits.
 - **A `.pto` that is just being made is not read as an empty one.** A step that read it at that moment
   found no photons, or a part of them, and said nothing; two steps that made the same container at once
   lost the results of one. The container now appears complete, and one that is made again keeps its old
   state until then, also when the program is stopped in between.
+- **Formulas can be read**: I_DD, R_DA or E_PR have real subscripts in the help, in plots and in labels.
+  Some formulas of the help were wrong, for example 32 instead of 3/2.
+- **The explanation of a plot** shows over the whole plot, not only over its legend.
+- **Browser version:** a saved project, table or folder of results arrives in the browser's downloads;
+  before, it was lost with the page.
+- **`maxent-decay lifetime` and `maxent-decay fret`** work on the command line; both ended with an error.
+- **A `.pto` read while another step stores its results** could look like one without bursts or
+  results, also seconds after they were stored; and a container made by another step in the moment
+  before was replaced by an empty one.
 - **Data in use by a fit are not removed.** Projects that name the pulse train or the distance points as
   earlier versions did can be loaded.
 - **FRET and other described models fit about four times faster**; the 2D correlation without the linear
@@ -390,6 +573,8 @@ Corrected calculations. A result computed before differs by the amount given.
   measurement, or nothing, takes its place; the same in ndXplorer. Records written before with such
   a warning are treated alike.
 - Documentation: three sentences that lost text on the built pages are whole again.
+- Documentation: one word for one thing (micro-time, macro-time, G-factor, ndX) and no words of the developers
+  on user pages; the PCH guide names the right menu; the background in the PDA theory is a mean count.
 - **What is set for one dropped file no longer applies to the next one.** The settings window of a
   file whose format cannot be told changed the reader the whole program uses: after a file read as
   VV/VH halves, also after *Skip*, every further decay was cut into halves without a word. With
@@ -575,6 +760,10 @@ Corrected calculations. A result computed before differs by the amount given.
 
 ### Changed
 
+- **Units in round brackets** and written-out labels in all tools; fits are listed by the name of their
+  model; the detector setup has one name.
+- **Messages are sentences**; files are shown by name, with the path as the tooltip.
+- **The legend of a plot** takes the corner with the least data.
 - **Accessible volumes use IMP.bff's faster link search by default.** Volumes are
   about 4 to 11 % smaller than with the search of the FPS program and mean dye
   positions move by up to 0.4 A; quenching estimates of a site can change a lot.

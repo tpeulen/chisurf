@@ -595,6 +595,21 @@ def _own_pids() -> set[int]:
 #: What tttrlib says of a container that another handle has open for writing.
 _BUSY = "open for writing elsewhere"
 
+#: How long a writable open waits for a writer of this program (another thread, a worker process),
+#: and how long one other program may hold the container without a break before it is reported.
+OWN_WRITER_S = 120.0
+FOREIGN_WRITER_S = 3.0
+
+
+def _holding(path: str | Path) -> tuple[int, int] | None:
+    """What tells one hold of the writer lock of *path* from the next: its lock file is a new one."""
+    try:
+        info = os.stat(f"{path}{_tttrlib().PtoWriteLock.SUFFIX}")
+    except (OSError, AttributeError):
+        return None
+    return info.st_ino, info.st_mtime_ns
+
+
 #: Per thread: how long a writable open waits for another writer (:func:`queue_writers`).
 _WRITER_QUEUE = threading.local()
 
@@ -786,8 +801,9 @@ class Measurement:
         photons, or with a part of them, and nothing said so.
         """
         target.parent.mkdir(parents=True, exist_ok=True)
-        lock, wait, waited = cls._writer_lock(target)
-        if or_open and waited and is_measurement(target):
+        lock, wait, _ = cls._writer_lock(target)
+        # Asked under the lock: another writer may have made it since the caller looked, and be done.
+        if or_open and is_measurement(target):
             return cls._open_writable(target, lock, wait)
         real = Path(os.path.realpath(target))  # beside the file itself where *target* is a link
         draft = real.with_name(f".{real.name}.new")
@@ -865,12 +881,8 @@ class Measurement:
         elif handle.n_objects() and not len(handle.tags()):
             # A commit takes the old tags away before it writes the new ones. A reader that
             # opens the file in between finds the objects and nothing about them: no burst
-            # table, no results beside the bursts. Read again after that writer. A container
-            # that has no tags at all, or whose writer goes on, is read as it is.
-            with contextlib.suppress(PtoMfdbError):
-                again = cls.open_after_writer(path, timeout=5.0)
-                handle.close()
-                handle = again
+            # table, no results beside the bursts. Read again after that commit.
+            handle = cls._after_commit(path, handle)
         self = cls(handle, Path(path), writable=False)
         self._instrument_uid = _primary_uid(handle)
         return self
@@ -882,22 +894,20 @@ class Measurement:
         Raises
         ------
         PtoMfdbError
-            If a writer of another program holds the container.
+            If another program goes on writing the container.
         """
         lock = _tttrlib().PtoWriteLock(str(path))
         wait = float(getattr(_WRITER_QUEUE, "timeout", 0.0) or 0.0)
         try:
             lock.acquire()
             return lock, wait, False
-        except _tttrlib().PtoLockedError as exc:
-            # This application is writing (another thread, or a worker process of its
-            # own): take turns. A writer of any other process is refused at once (it may
-            # be a script that hung).
-            if wait <= 0.0:
-                if _holder_pid(str(exc)) not in _own_pids():
-                    raise PtoMfdbError(str(exc)) from None
-                wait = 120.0
-        cls._acquire_waiting(lock, wait)
+        except _tttrlib().PtoLockedError:
+            pass
+        # This program is writing (another thread, or a worker process of its own): take turns.
+        # Another program that keeps the container open is reported soon (a script that hung).
+        foreign = None if wait > 0.0 else FOREIGN_WRITER_S
+        wait = wait if wait > 0.0 else OWN_WRITER_S
+        cls._acquire_waiting(lock, path, wait, foreign=foreign)
         return lock, wait, True
 
     @staticmethod
@@ -930,25 +940,45 @@ class Measurement:
         return self
 
     @staticmethod
-    def _acquire_waiting(lock, timeout: float = 60.0) -> None:
-        """Take a container's writer lock, waiting for a writer of another thread or process.
+    def _acquire_waiting(
+        lock: Any, path: str | Path, timeout: float, *, foreign: float | None = None
+    ) -> None:
+        """Take the writer *lock* of *path*, waiting for the writer that holds it.
 
-        Only inside :func:`queue_writers`: everywhere else a second writer is refused at once (a
-        writer that waits looks like one that hung).
+        Parameters
+        ----------
+        lock : tttrlib.PtoWriteLock
+        path : str or Path
+            The container.
+        timeout : float
+            Seconds after which no writer is waited for any longer.
+        foreign : float, optional
+            Seconds one hold of a process that is not known to be this program may last. The time
+            begins again with each new hold: a program that writes many small results is not a
+            program that hangs. A refusal can also name no process at all, as long as the holder
+            has not written its number into the lock file yet.
 
         Raises
         ------
         PtoMfdbError
-            If another writer still holds the container after *timeout* seconds.
+            If the container is still held then. The message names the holder.
         """
         tt = _tttrlib()
-        deadline = time.monotonic() + timeout
+        start = since = time.monotonic()
+        held = _holding(path)
         while True:
             try:
                 lock.acquire()
                 return
             except tt.PtoLockedError as exc:
-                if time.monotonic() > deadline:
+                now = time.monotonic()
+                if (holding := _holding(path)) != held:
+                    held, since = holding, now
+                if now - start > timeout or (
+                    foreign is not None
+                    and now - since > foreign
+                    and _holder_pid(str(exc)) not in _own_pids()
+                ):
                     raise PtoMfdbError(str(exc)) from None
                 time.sleep(0.05)
 
@@ -981,6 +1011,28 @@ class Measurement:
             finally:
                 lock.release()
             raise PtoMfdbError(f"could not open {path}: {handle.error()}")
+
+    @classmethod
+    def _after_commit(cls, path: str | Path, handle: Any, timeout: float = 10.0) -> Any:
+        """The container at *path* once it has tags; *handle* was opened when it had none.
+
+        A writer can go on for minutes after the commit, so its lock alone does not say when the
+        tags are back. A container that nobody writes, or that stays without tags for *timeout*
+        seconds, is read as it is.
+        """
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            again = None
+            with contextlib.suppress(PtoMfdbError):
+                again = cls.open_after_writer(path, timeout=0.0)
+            if again is None:  # the writer goes on
+                between = _tttrlib().PtoFile()
+                if between.open(str(path), False) and len(between.tags()):
+                    again = between
+            if again is not None:
+                handle.close()
+                return again
+        return handle
 
     def __enter__(self) -> Measurement:
         return self

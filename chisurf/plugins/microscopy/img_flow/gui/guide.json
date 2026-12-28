@@ -9,7 +9,7 @@
     {
       "title": "Start with data whose answer you know",
       "text": "The hard part of a flow map is knowing whether to believe it: arrows appear over a picture and there is nothing to compare them with. So start with a <b>simulated</b> scan whose flow is known: laminar flow through a channel, fastest in the middle, zero at the walls. It is a real photon stream, written as an ordinary PTU.",
-      "target": {"name": "load_example", "action": "Load demo"},
+      "target": {"name": "load_example"},
       "await": {"hint": "Press <b>Load example</b> and wait for the scan to finish."}
     },
     {
@@ -19,7 +19,7 @@
     },
     {
       "title": "The scanner clock is the measurement",
-      "text": "A velocity is a distance over a time, and both come from here, not from the image. The frame time is the clock a STICS velocity is measured against, the pixel size converts pixels into um. An error in either scales every arrow by the same factor with nothing looking wrong. For a real file take them from the acquisition software.",
+      "text": "A velocity is a distance over a time. The pixel size gives the distance: enter it. The <b>frame time</b> is the clock. A photon file fills in the times of its scan, measured from the scanner's markers; an image file has none, so enter them. The top of <b>Scanner</b> says where each time comes from. An error scales every arrow by the same factor.",
       "target": {"name": "Scanner.fold"}
     },
     {

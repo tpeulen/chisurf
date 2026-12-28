@@ -29,13 +29,14 @@ from chisurf.core.plugin.workspace_input import (
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
 from chisurf.plugins.emtk_layout import (
     LabelColumn,
-    action_caption,
-    action_tooltip,
     button_row,
     cap_widths,
     group_by_width,
     icon_label,
     labelled,
+    path_line,
+    plot_hint,
+    tool_header,
     window_size,
 )
 
@@ -90,7 +91,7 @@ class BurstGsGui:
         self.help_window = EmTkHelpWindow(
             title="Photon-by-Photon Kinetics — Help & Reference",
             resource=help_resource,
-            owner=self.model,
+            owner=self,
             on_start_guide=self.start_guide,
             size=(700.0, 520.0),
         )
@@ -112,7 +113,7 @@ class BurstGsGui:
         self.tour = EmTkGuidedTour(
             steps=guide_resource,
             get_target_rect=lambda k: self.item_rects.get(k) or self.form_state.rects.get(k),
-            owner=self.model,
+            owner=self,
             wait_for_controls=True,
         )
         self.on_used = self.tour.notify_used  # the Simulate and Fit steps wait for their control
@@ -193,13 +194,14 @@ class BurstGsGui:
     def _render_controls_window(self, box=None) -> None:
 
         controller = getattr(self, "controller", None)
+        tool_header(self)
         self.input_form.rects.clear()
         draw_form(self.input_spec, self.input, self.input_form)
         for name, rect in self.input_form.rects.items():
             self.item_rects[name] = tuple(rect)
         im.spacing()
 
-        # One wrapped row of actions: Fit, Stop (live only while a fit runs), Export, Guide, Help.
+        # One wrapped row of actions: Fit, Stop (live only while a fit runs), Export.
         can_run_msg = self.model.can_run()
         running = bool(controller and controller.running)
         pressed = button_row(
@@ -232,16 +234,6 @@ class BurstGsGui:
                     if self.model.analysis is not None
                     else "Run a fit first; the results are then exported as CSV.",
                 },
-                {
-                    "label": action_caption("guide"),
-                    "key": "guide",
-                    "tip": action_tooltip("guide"),
-                },
-                {
-                    "label": action_caption("help"),
-                    "key": "help",
-                    "tip": action_tooltip("help"),
-                },
             ],
             remember=self.remember,
         )
@@ -255,12 +247,6 @@ class BurstGsGui:
             controller.stop()
         elif pressed == "Export" and self.on_export:
             self.on_export()
-        elif pressed == "guide":
-            self.track("guide")
-            self.start_guide()
-        elif pressed == "help":
-            self.track("help")
-            self.show_help()
         if can_run_msg:
             im.text_wrapped(
                 can_run_msg
@@ -312,7 +298,7 @@ class BurstGsGui:
                 )
         elif self._section("Data Input & Channels", im.TreeNodeFlags.DEFAULT_OPEN):
             run = self.model.bur_files[0] if self.model.bur_files else ""
-            im.text_wrapped(tr("Burst run: {run}").format(run=run or tr("none picked")))
+            path_line(run, tr("Burst run: {name}"), tr("Burst run: none picked"))
             draw_sections(
                 self._group(
                     "file_type",
@@ -330,7 +316,12 @@ class BurstGsGui:
         if self._section("Kinetic Model Settings", im.TreeNodeFlags.DEFAULT_OPEN):
             draw_sections(
                 self._group(
-                    "n_states", "initial_rate", "fix_efficiencies", "method", "max_iterations"
+                    "n_states",
+                    "initial_rate",
+                    "efficiencies",
+                    "fix_efficiencies",
+                    "method",
+                    "max_iterations",
                 ),
                 target,
                 form,
@@ -361,7 +352,7 @@ class BurstGsGui:
             )
             im.separator()
 
-        im.text_colored("Fit Summary & Console:", (0.8, 0.8, 0.8, 1.0))
+        im.text(tr("Fit Summary & Console:"))
         # The results dock scrolls the complete report together with its tables.
         im.text_wrapped(self.model.results_text)
         self.remember("report")
@@ -424,7 +415,7 @@ class BurstGsGui:
             if labels:
                 xs = np.arange(len(labels), dtype=float) + 1.0
                 implot.setup_axis_ticks(implot.AXIS_X1, xs, labels=labels)
-                implot.setup_legend(implot.LOCATION_NORTH_EAST)
+                implot.setup_legend()
                 # Room above the taller of fitted and simulated, so neither sits on the edge;
                 # applied when the rates change (a first ONCE request on a drawn plot is ignored).
                 top = float(max(np.max(rates), np.max(truth) if truth is not None else 0.0)) * 1.15
@@ -440,6 +431,8 @@ class BurstGsGui:
                         implot.MARKER_DIAMOND, 7.0, fill=(240, 140, 30, 255)
                     )
                     implot.plot_scatter("simulated", xs, truth)
+            else:
+                plot_hint(tr(self.model.can_run() or "Press Fit Kinetics to see the rates."))
             implot.end_plot()
 
     def _render_efficiency_window(self, box=None):

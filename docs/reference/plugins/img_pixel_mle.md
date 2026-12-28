@@ -11,7 +11,44 @@ generator: build_tools/docs/generate_plugin_docs.py
 (plugin-img_pixel_mle)=
 # Pixel-wise MLE
 
-Pixel-wise MLE lifetime analysis for TTTR imaging data.
+**In ChiSurf:** [Open the tool](chisurf:tool/img_pixel_mle) · [load the example](chisurf:example/img_pixel_mle) · [guided tour](chisurf:guide/img_pixel_mle)
+
+Fit a fluorescence decay in every pixel of a scan and show the lifetime as a map. The fit is a maximum likelihood fit for counted photons, which works with few photons.
+
+## What goes in
+
+- Photon files (TTTR) of scans, with VV and VH detectors.
+- A measurement of the instrument response (IRF).
+- Optional: regions from [CLSM Draw](chisurf:tool/clsm), a label image or a mask, to fit only a part of the image.
+
+[Load example](chisurf:example/img_pixel_mle) brings a scan with known lifetimes. Inside [Image Tools](chisurf:tool/imaging_tools), channels, G factor, IRF and background come from the steps **Setup** and **IRF & BG**.
+
+## Steps
+
+1. Add the [scans](chisurf:tool/img_pixel_mle#files) and the **IRF file**.
+2. Enter the [VV and VH channels](chisurf:tool/img_pixel_mle#channels_parallel_text) and the range **Fit start** to **Fit stop**, in channels after the binning.
+3. Set [Min photons](chisurf:tool/img_pixel_mle#min_photons). Pixels with fewer photons are not fitted. A scan of several frames is fitted frame by frame; tick **Sum frames** to add the frames up and fit one image.
+4. Choose the [Fit model](chisurf:tool/img_pixel_mle#fit_model): **fit23** has one lifetime and the anisotropy, **fit24** two lifetimes, **fit25** picks the best of four given lifetimes.
+5. Press [Run](chisurf:tool/img_pixel_mle#run). **Cancel** stops after the current file and keeps the finished ones.
+
+## Results
+
+The [Lifetime map](chisurf:tool/img_pixel_mle#Lifetime%20map) shows τ in ns. A table `<name>_pixel_mle.csv` beside each scan holds all parameters and the quality **2I\*** of each pixel. 2I\* near 1 means that the model describes the pixel.
+
+The error of a lifetime from N photons is about τ/√N at best: 100 photons give 10 %, 1000 give 3 %.
+
+## Problems
+
+- Noise like salt and pepper: too few photons. Tick **Sum frames** if the sample did not move, raise **Min photons**, use a coarser **Micro-time binning**, or sum neighbouring pixels.
+- All lifetimes are too short or lie at a limit: the IRF is shifted against the data. Use **IRF preparation**, **Shift VV** and **Shift VH**.
+- Dark areas have a long lifetime: the background is missing in the fit.
+- To fit whole cells or spots with all their photons, use [Region MLE](chisurf:tool/region_mle).
+
+## Learn more
+
+- Introduction: [Introduction to imaging](/getting_started/intro_imaging.md)
+- Theory: [FLIM and the phasor approach](/concepts/imaging_flim_phasor.md)
+- Guide: [Confocal scan images (CLSM)](/guides/24_scan_images.md)
 
 ## Identity
 
@@ -69,19 +106,21 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 | Parameter | Attribute | Type | Default | Range / options | Meaning |
 | --- | --- | --- | --- | --- | --- |
-| Engine | `engine` | choice |  | choices: auto, fast, loop | Histogram extraction: fast = vectorised C++, loop = exact bincount, auto = fast with bincount fallback on saturation. |
+| Engine | `engine` | choice |  | choices: auto, fast, loop | How the photons are sorted into pixels. auto and fast: all at once; loop: pixel by pixel, slow, for comparison. The result is the same. |
 | Threads | `n_workers` | int |  | 0 … 256 | Fit worker threads. 0 = auto (cpu − 1); 1 = serial. |
 
 ### Settings
 
 | Parameter | Attribute | Type | Default | Range / options | Meaning |
 | --- | --- | --- | --- | --- | --- |
+| Detector | `detector` | choice |  | choices: `detector_names` | The detector of the setup whose photons are fitted. Selecting one takes over its channels, fit window, corrections and IRF. |
 | VV channels | `channels_parallel_text` | str |  |  | Space-separated routing channels forming the VV detection. |
 | VH channels | `channels_perpendicular_text` | str |  |  | Space-separated routing channels forming the VH detection. |
 | Fit start | `micro_time_start` | int |  | 0 … 1000000 | Fit-window start on the binned micro-time axis. |
 | Fit stop | `micro_time_stop` | int |  | 1 … 1000000 | Fit-window stop on the binned micro-time axis. |
 | Micro-time binning | `micro_time_binning` | int |  | 1 … 100000 | Integer down-binning of the micro-time axis before fitting. |
 | Min photons | `min_photons` | int |  | 1 … 10000000 | Pixels with fewer photons in the fit window are not fitted. |
+| Sum frames | `stack_frames` | bool |  |  | Add up all frames of the scan and fit one image. Off: every frame is fitted on its own and needs the minimum photons by itself. |
 | Region | `roi_path` | str |  |  | Optional region confining the fit to part of the frame — regions saved in CLSM Draw (.json), a Cellpose segmentation (_seg.npy), a label image or a binary mask. Leave empty to fit the whole frame. |
 | Fit model | `fit_model` | choice |  | choices: fit23, fit24, fit25 | Per-pixel MLE decay model. fit23 = one lifetime + anisotropy; fit24 = bi-exponential; fit25 = pick the best of four fixed lifetimes. The tau map is x[0] for every model. |
 
@@ -140,11 +179,6 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 | --- | --- | --- |
 | `img_pixel_mle.analyze.run` | yes | Run pixel-wise MLE on TTTR imaging data. |
 | `img_pixel_mle.contract.describe` | no | Return the RPC contract. |
-
-## Theory and workflow
-
-- **Theory** — [FLIM and the phasor approach](/concepts/imaging_flim_phasor.md)
-- **Workflow** — [Confocal scan images (CLSM)](/guides/24_scan_images.md)
 
 ## Source
 

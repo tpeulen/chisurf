@@ -115,7 +115,9 @@ emission and 426-point excitation curves of the seed (handbook value: 60 Å).
 ```
 
 1. **Donor emission** and **Acceptor absorption**: searchable lists of the
-   MMFDB components that carry an emission and an **absorption** spectrum.
+   MMFDB components that carry an emission and an **absorption** spectrum. A dye
+   with an **excitation** spectrum only is listed as well: the two have the same
+   shape, and the line under the lists says which one is used.
 2. **Donor QY**, **Acceptor ε_max**: filled from the component's stored
    `qy`/`q_fluor` and `ext_coeff`/`molar_extinction` when it has them. When it
    has not, the field keeps its previous value, so check it after every change
@@ -130,7 +132,7 @@ value into the model's Förster radius.
 The calculator is a dialog over the fit window. R₀ stands in a read-only field
 and $J$ on the line under it; the spectra used (points and wavelength range)
 are listed under the two dye lists. **Apply R₀ to model** closes the dialog;
-**✕ Close** closes it without changing the model. Headless, the calculator is
+**✕ Close** closes it without changing the model. From a script, the calculator is
 `ForsterCalculatorModel` in
 `chisurf.core.fluorescence.fret.forster_calculator`:
 
@@ -149,12 +151,13 @@ How the calculator builds $J$: both spectra are interpolated onto 1000 points
 spanning the range the two spectra share, the peak-normalised absorption is
 scaled so that its maximum equals ε_max, the emission is area-normalised, and
 `forster_radius_from_spectra` integrates. If the MMFDB holds a tabulated
-$R_0$ for the pair (`flr_fret_forster_radius`), that value is shown
-**instead**, marked *(cached)*, whatever QY, ε and n are set to.
+$R_0$ for the pair (`flr_fret_forster_radius`), choosing the dyes shows that value
+**instead**, marked *(cached)*. Typing a QY, ε or n computes from the spectra;
+choosing a dye again brings the tabulated value back.
 
 ## 5. Check it against published values
 
-Measured with the staging spectra and the headless code below ($\kappa^2 = 2/3$,
+Measured with the staging spectra and the code below ($\kappa^2 = 2/3$,
 $n = 1.33$), against the [Molecular Probes Handbook table of R₀ for Alexa Fluor
 pairs](https://www.thermofisher.com/us/en/home/references/molecular-probes-the-handbook/tables/r0-values-for-some-alexa-fluor-dyes.html):
 
@@ -181,7 +184,7 @@ in the inputs, not in the integral:
   root is forgiving, but only of *random* error; a wrong ε_max is a bias in
   every distance.
 
-## 6. Headless
+## 6. From a script
 
 The same computation without a window, reading the staging database read-only:
 
@@ -277,6 +280,6 @@ session.
 :width: 100%
 
 Browse at the default and a narrow width, scrolled to the spectrum. The
-component and its Gaussian emission curve are a test fixture, not measured
-data.
+component and its Gaussian emission curve are made up for the picture, not
+measured data.
 ```

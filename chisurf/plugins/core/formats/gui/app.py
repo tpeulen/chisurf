@@ -15,7 +15,7 @@ from emtk.view_form import FormState, draw_sections
 from chisurf.core.plugin.workspace_input import spec_for, with_workspace_input
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
 from chisurf.emtk.idle import RestsWhenIdle
-from chisurf.plugins.emtk_layout import action_button, window_size
+from chisurf.plugins.emtk_layout import action_button, tool_header, window_size
 
 from .curves import CurvesModel
 
@@ -33,6 +33,7 @@ class FormatsApp(RestsWhenIdle, ImApp):
             spec = with_workspace_input(spec, found[1])
         self.curve_sections = spec["sections"]
         self.form = FormState()
+        self.item_rects: dict[str, tuple] = {}
         self.curves.workspace_input_app = self
         from chisurf.plugins.core.formats.burst_folders.gui.app import (
             create_app as burst_folders_app,
@@ -58,7 +59,7 @@ class FormatsApp(RestsWhenIdle, ImApp):
             steps=HERE / "guide.json",
             owner=self,
             wait_for_controls=True,
-            get_target_rect=self.form.rects.get,
+            get_target_rect=lambda name: self.item_rects.get(name) or self.form.rects.get(name),
         )
         self.form.on_used = self.tour.notify_used
         super().__init__(self.render)
@@ -80,13 +81,12 @@ class FormatsApp(RestsWhenIdle, ImApp):
             tool.tour.draw(*vp.size)
 
     def draw_curves(self, box) -> None:
-        if action_button("guide"):
-            self.tour.start()
-        im.same_line()
-        if action_button("help"):
-            self.help_window.show()
-        im.separator()
+        tool_header(self, example=self.load_example)
         draw_sections(self.curve_sections, self.curves, self.form, titles=True)
+
+    def load_example(self) -> None:
+        self.curves.load_example()
+        self.tour.notify_used("load_example")
 
     def add_paths(self, paths) -> bool:
         return self.curves.add_paths([str(p) for p in paths or ()])

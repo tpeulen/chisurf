@@ -17,7 +17,7 @@ covers the administration tool.
 Open **Tools → System → MMFDB Admin**, or run it on its own with
 `python -m chisurf.emtk --plugin mmfdb_admin`.
 
-For headless fluorophore curation, the same plugin declares the owning MMFDB
+For fluorophore curation from a script, the same plugin declares the owning MMFDB
 Click command under `csc fluorophore`. Its commands operate on the configured
 local MMFDB, independently of the GUI server connection:
 
@@ -120,7 +120,7 @@ user database with the curated source.
 ## 7. Demo data
 
 **Import / Export → Demo data…** fills the database with the packaged synthetic
-smFRET burst tables, after asking; declining starts nothing. The backend reads
+smFRET burst tables, after asking; declining starts nothing. The program reads
 120 rows from three packaged CSVs, stores the 63-row selection with hashes and
 lineage, and shows the summary in the panel. These are metadata examples: no
 photons are acquired and no test files are needed.
@@ -134,11 +134,11 @@ MMFDB Admin after **Demo data…** on a seeded temporary database: the summary
 *Import / Export* panel; the status bar reports 3 raw files.
 ```
 
-For a headless example, call `mmfdb.admin.seed_example.seed_example` on an explicitly
+For an example from a script, call `mmfdb.admin.seed_example.seed_example` on an explicitly
 selected demo database; its sources and the produced table become managed
 objects in that database's object store.
 
-## Headless and Python
+## From a script
 
 Every action of the tool is an MMFDB RPC method that the server runs. The same
 calls are available without a window through the client:
@@ -153,7 +153,7 @@ graph = client._call("provenance.dependencies.upstream",
                      {"node_type": "processed_data", "node_id": "prod_gui"})
 ```
 
-The view model behind the window, `gui/native/model.py::AdminModel`, is Qt-free.
+The class behind the window, `gui/native/model.py::AdminModel`, works without a window.
 The plugin's tests drive it against a seeded temporary database
 (`test/seeded_admin.py`).
 
