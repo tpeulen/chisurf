@@ -20,6 +20,7 @@ import IMP.bff as bff
 
 from chisurf.core.project.archive import SESSION_FILENAME, ProjectArchive
 from chisurf.core.project.project import Project
+from chisurf.core.project.pto import write_project
 
 
 class TestBffSession(unittest.TestCase):
@@ -110,6 +111,17 @@ class TestBffSession(unittest.TestCase):
                 loaded = storage.load_file(path)
                 self.assertEqual(len(bff.get_session().nodes), 2, label)
                 self.assertTrue(bytes(loaded.graph_session_bytes).startswith(b"{"), label)
+
+    def test_a_damaged_graph_does_not_keep_the_project_closed(self):
+        """The datasets and fits are intact, and nothing in them depends on the graph."""
+        path = os.path.join(self.test_dir, "damaged.cs.pto")
+        write_project(path, Project(name="Intact").to_dict(), session_bytes=b"{not json at all")
+        self._build_graph()
+        with self.assertLogs("chisurf.core.project.project", "WARNING"):
+            loaded = Project.load(path)
+        self.assertEqual(loaded.name, "Intact")
+        self.assertFalse(hasattr(loaded, "graph_session_bytes"))
+        self.assertEqual(len(bff.get_session().nodes), 2)  # the open graph stays
 
     def test_empty_session_writes_no_entry(self):
         """Without live nodes the project stays exactly the scientific snapshot."""
