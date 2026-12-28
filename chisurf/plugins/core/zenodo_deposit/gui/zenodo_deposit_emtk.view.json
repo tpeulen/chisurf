@@ -280,7 +280,7 @@
                                         },
                                         {
                                             "action": "show_folder",
-                                            "label": "Show in Finder",
+                                            "label": "Show folder",
                                             "description": "Open the record folder. Files you put there yourself are picked up by Scan for review."
                                         }
                                     ]

@@ -80,3 +80,44 @@ def test_a_sparse_reference_keeps_its_background_before_the_peak_and_reports_its
     # the reported error grows with the sparser data and covers the scatter of the estimates
     assert np.median(errors) > 5 * full
     assert np.nanstd(values) < 3 * np.median(errors)
+
+
+def _rotating_reference(rng, tau, rho, r0, photons, g=2.0, dt=0.064, n=250):
+    """Poisson VV / VH decays of a dye whose anisotropy falls from *r0* with *rho*."""
+    fine = 8
+    t = (np.arange(n * fine) + 0.5) * dt / fine
+    irf = np.exp(-0.5 * ((t - 2.5) / 0.15) ** 2)
+    decay, r = np.exp(-t / tau), r0 * np.exp(-t / rho)
+    parts = [
+        np.convolve(irf, decay * k)[: n * fine].reshape(n, fine).sum(axis=1)
+        for k in (1 + 2 * r, (1 - r) / g)
+    ]
+    scale = photons / (parts[0].sum() + parts[1].sum())
+    return [rng.poisson(p * scale + 3).astype(float) for p in parts]
+
+
+def _g_values(tau, rho, r0, photons):
+    """G of 20 simulated references, and how many bins later than 1.5 ns after the peak it starts."""
+    rng = np.random.default_rng(3)
+    info, setup = {"chs": [0, 1], "micro_time_ranges": [[0, 250]]}, {}
+    values, later = [], []
+    for _ in range(20):
+        vv, vh = _rotating_reference(rng, tau, rho, r0, photons)
+        result = samples._g_of(vv, vh, 0.064, info, setup, 1.5, calculate_g_factor_core)
+        values.append(result["g"])
+        fixed, _background = samples._tail_region(vv, (0, 250), 0.064, 1.5, vh)
+        later.append(result["region"][0] - fixed[0])
+    return np.array(values), np.array(later)
+
+
+def test_the_tail_starts_when_the_dye_has_depolarised():
+    """Alexa 647, rotation 1 ns: from 1.5 ns after the peak on, G came out 7 % too large."""
+    g, later = _g_values(1.15, 1.0, 0.25, 3e6)
+    assert abs(np.mean(g) / 2.0 - 1) < 0.03, np.mean(g)
+    assert np.all(later > 0)
+
+
+def test_a_dye_that_has_depolarised_keeps_its_tail():
+    g, later = _g_values(4.0, 0.2, 0.38, 3e5)
+    assert abs(np.mean(g) / 2.0 - 1) < 0.004
+    assert np.count_nonzero(later) <= 3  # two standard errors are passed by chance now and then

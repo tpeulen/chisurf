@@ -734,7 +734,8 @@ class ZenodoDepositModel:
         for i in self.record.items:
             if i.id == METADATA_ITEM:
                 continue
-            lines.append(f"{i.id:<60} {i.files:>5} files {_size(i.bytes):>10}")
+            noun = "file " if i.files == 1 else "files"
+            lines.append(f"{i.id:<60} {i.files:>5} {noun} {_size(i.bytes):>10}")
         return "\n".join(lines) or "(empty -- add a measurement and its calibrations)"
 
     # ── step 3: the Zenodo metadata ──────────────────────────────────────
@@ -1242,7 +1243,7 @@ class ZenodoDepositModel:
             "key": f"{parent}|{rel}",
             "parent": parent,
             "id": item_id,
-            "item": "\u2003" + shown,
+            "item": shown,
             "status": "",
             "flags": "",
             "role": kind,

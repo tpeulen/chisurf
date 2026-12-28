@@ -22,8 +22,8 @@ import sqlite3
 import numpy as np
 
 from chisurf.plugins.spectra_downloader.mmfdb_adapter import (
-    DEFAULT_DATABASE_PATH,
     FluorophoreDatabase,
+    default_database_path,
 )
 
 
@@ -149,7 +149,7 @@ def main() -> None:
         description="Recover probes from an archived spectra.db via register_component",
     )
     parser.add_argument("--archive", required=True, help="Archived spectra.db path")
-    parser.add_argument("--db", default=str(DEFAULT_DATABASE_PATH), help="Target spectra.db")
+    parser.add_argument("--db", default=str(default_database_path()), help="Target spectra.db")
     parser.add_argument("--name-like", default=None, help="Name LIKE pattern, e.g. 'ATTO%%'")
     parser.add_argument(
         "--type-like", default=None, help="Probe-type LIKE pattern, e.g. 'photochemcad%%'"

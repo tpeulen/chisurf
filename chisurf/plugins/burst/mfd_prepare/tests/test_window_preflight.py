@@ -64,6 +64,34 @@ def test_gates_of_another_instrument_are_reported(demo, tmp_path):
     assert "1613" in warnings[0]  # the detected windows are named
 
 
+def test_ten_files_with_the_same_wrong_gate_give_one_line(demo, tmp_path):
+    """The four-line warning came once per file."""
+    streams = [StreamDef("G|G", [0], [(2048, 4094)]), StreamDef("R|G", [1], [(0, 2047)])]
+    prep = _prep(demo, streams, tmp_path)
+    one = window_warnings(prep)
+    data = prep.summary["_tttrs"]["demo"]
+    prep.summary["_tttrs"] = {f"m{i:03d}.ptu": data for i in range(10)}
+    prep.file_key = np.array(list(prep.summary["_tttrs"]), dtype=object)
+    lines = window_warnings(prep)
+    assert len(one) == len(lines) == 1
+    assert lines[0].startswith(one[0]) and "10 of 10 files" in lines[0] and "m000.ptu" in lines[0]
+
+
+def test_lines_differ_when_the_problems_do():
+    from chisurf.core.fluorescence.burst.streams import one_line_per_problem
+
+    messages = {
+        "a.ptu": "Gate at 12.5 is empty.",
+        "b.ptu": "Gate at 13 is empty.",
+        "c.ptu": "Other.",
+    }
+    assert one_line_per_problem(messages, 4) == [
+        "Gate at 12.5 is empty. (2 of 4 files; the numbers are those of a.ptu.)",
+        "c.ptu: Other.",
+    ]
+    assert one_line_per_problem({"a.ptu": "Other."}, 1) == ["Other."]
+
+
 def test_gates_that_hold_the_pulses_say_nothing(demo, tmp_path):
     _manifest(tmp_path, PROMPT_DELAYED)
     streams = [StreamDef("G|G", [0], [(0, 1612)]), StreamDef("R|G", [1], [])]

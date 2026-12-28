@@ -64,6 +64,12 @@ mode) and the GUI's no-transport fallback — **not** inside `Fit.update`, which
 fit run, scan or sampler calls thousands of times without any edit a follower
 must see. Guard: `test/fitting/test_link_propagation.py`.
 
+**A follower's `fixed` is not its port's.** IMP.bff holds the port of every follower when it applies a
+topology, and any lock or release in the model applies it again. `DescriptionParameter` therefore keeps
+the user's flag beside the port (`_fixed_alone`) while the link lasts and gives it back to the port on
+unlinking. Read `parameter.fixed`, never `parameter._port.fixed`, to learn what the user chose. Before,
+an unlinked parameter stayed held and the next run kept the old master's value.
+
 # Out-of-fit parameters and the Global View
 
 Every `Base` instance (so every parameter, group, model and fit) self-registers in

@@ -89900,6 +89900,14 @@ s (κ): structure parameter (z0 / w0)</source>
             <translation>Beim Ausführen des 1D-MEM die Anstiegsposition der IRF abtasten und die Verteilungen um das Optimum mitteln; das verringert den systematischen Fehler aus der zeitlichen Lage der IRF.</translation>
         </message>
         <message>
+            <source>With a dye that rotates about as slowly as it emits (Alexa 647: 1 ns each), G may still be 2 to 3 % too large.</source>
+            <translation>Bei einem Farbstoff, der etwa so langsam rotiert, wie er emittiert (Alexa 647: je 1 ns), kann G noch 2 bis 3 % zu groß sein.</translation>
+        </message>
+        <message>
+            <source>No reference dyes: the MMFDB database in the settings was not found.</source>
+            <translation>Keine Referenzfarbstoffe: Die MMFDB-Datenbank der Einstellungen wurde nicht gefunden.</translation>
+        </message>
+        <message>
             <source>The ± of a single peak depends on ν: up to 2.7 times the scatter between repeated decays at ν = 0.01, down to 0.6 times at ν = 0.00001.</source>
             <translation>Das ± eines einzelnen Maximums hängt von ν ab: bei ν = 0,01 bis zum 2,7-Fachen der Streuung zwischen wiederholten Zerfällen, bei ν = 0,00001 bis hinab zum 0,6-Fachen.</translation>
         </message>
@@ -89916,12 +89924,52 @@ s (κ): structure parameter (z0 / w0)</source>
             <translation>0:4095</translation>
         </message>
         <message>
+            <source>Show folder</source>
+            <translation>Ordner zeigen</translation>
+        </message>
+        <message>
             <source>e.g. 0:100;200:300</source>
             <translation>z. B. 0:100;200:300</translation>
         </message>
         <message>
             <source>e.g. 50:150;250:350</source>
             <translation>z. B. 50:150;250:350</translation>
+        </message>
+        <message>
+            <source>emission</source>
+            <translation>Emission</translation>
+        </message>
+        <message>
+            <source>absorption</source>
+            <translation>Absorption</translation>
+        </message>
+        <message>
+            <source>excitation</source>
+            <translation>Anregung</translation>
+        </message>
+        <message>
+            <source>The dye is described clearly better with an initial anisotropy r0 of {r0:.2f} than with {ideal:.2f}; {r0:.2f} is used.</source>
+            <translation>Der Farbstoff wird mit einer Anfangsanisotropie r0 von {r0:.2f} deutlich besser beschrieben als mit {ideal:.2f}; {r0:.2f} wird verwendet.</translation>
+        </message>
+        <message>
+            <source>The reference dye is not described by one lifetime and one rotation (χ²ᵣ {chi2r:.1f}), so the IRF and the lifetimes fitted with it are uncertain. Check the G factor, or measure the IRF with a scatterer on the same setup.</source>
+            <translation>Eine Lebensdauer und eine Rotation beschreiben den Referenzfarbstoff nicht (χ²ᵣ {chi2r:.1f}). Die IRF und die damit angepassten Lebensdauern sind deshalb unsicher. Prüfen Sie den G-Faktor, oder messen Sie die IRF mit einem Streuer am selben Aufbau.</translation>
+        </message>
+        <message>
+            <source>r0 {value:.2f} from the dye</source>
+            <translation>r0 {value:.2f} aus dem Farbstoff</translation>
+        </message>
+        <message>
+            <source>the dye does not fit, IRF uncertain</source>
+            <translation>der Farbstoff passt nicht, IRF unsicher</translation>
+        </message>
+        <message>
+            <source>Number of fits **Optimize settings** may spend searching the VH shift, sub-bin shifts, IRF window and IRF thresholds for the lowest 2I*.</source>
+            <translation>Anzahl der Fits, die **Einstellungen optimieren** für die Suche nach der VH-Verschiebung, den Sub-Bin-Verschiebungen, dem IRF-Fenster und den IRF-Schwellen mit dem kleinsten 2I* aufwenden darf.</translation>
+        </message>
+        <message>
+            <source>The VV and VH detectors respond with different widths. The rotation of the dye is less certain then; the lifetimes hardly change.</source>
+            <translation>Die Detektoren für VV und VH antworten unterschiedlich breit. Die Rotation des Farbstoffs ist dann weniger sicher; die Lebensdauern ändern sich kaum.</translation>
         </message>
     </context>
     <context>

@@ -66,6 +66,25 @@ def test_a_global_fit_reports_every_local_fit_separately():
     assert {f"{i}:N" for i in (1, 2, 3)} <= set(_names(str(group)))
 
 
+def test_the_word_report_of_a_global_fit_has_every_local_fit(tmp_path):
+    """Twelve curves had one row ``N`` with the value of the last one."""
+    docx = pytest.importorskip("docx")
+    from chisurf.core.fitting.fit_export import write_report
+
+    data = chisurf.core.data.DataCurve(x=np.arange(2.0), y=np.zeros(2))
+    group = F.Fit(model_class=GlobalFitModel, data=data)
+    for i in range(1, 13):
+        member = _fcs_fit(f"curve {i}")
+        member.model.parameters_all_dict["N"].value = 3.0 + i
+        group.model.append_fit(member)
+    path = write_report(group, tmp_path / "global.docx")
+    rows = [[cell.text for cell in row.cells] for row in docx.Document(str(path)).tables[0].rows]
+    assert [row for row in rows if row[0].endswith(":N")] == [
+        [f"{i}:N", f"{3.0 + i:.3f}"] for i in range(1, 13)
+    ]
+    assert {row[0].split(":", 1)[-1] for row in rows if ":" in row[0]} == LIVE
+
+
 def test_a_global_run_refreshes_the_chi2_its_local_fits_list():
     """A local fit listed the chi2r of its own last run after a global fit had moved it (0.677 beside 0.709)."""
     members = [_fcs_fit("fast", 0.02), _fcs_fit("slow", 0.06)]

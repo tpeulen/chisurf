@@ -710,7 +710,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "2f204e4ee6242b990b29ef10f998a56ba60dc178744d839489ef41238dc8b729",
+    "sha256": "3fe50f8b53c3835b578950d80262df7ed073c6c72bcd2e2bc3b95b98f0018263",
     "status": "ai-reviewed"
   },
   "84_spot_finder.md": {

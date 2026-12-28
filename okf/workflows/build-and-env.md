@@ -18,7 +18,7 @@ Python is pinned to 3.12.
 
 There is no separate `environment.yml` — the former `chisurf-env.yaml` was
 removed; `pixi.toml` is the one source of truth (PyPI-only deps such as
-`latexify-py` live under `[pypi-dependencies]`). Three dependency lists remain,
+`emtk` live under `[pypi-dependencies]`). Three dependency lists remain,
 each for a distinct consumer and kept in sync by cross-referencing comments:
 `pixi.toml [dependencies]` (dev env), `pyproject.toml [project.dependencies]`
 (installable-wheel metadata, PyPI names), and `rattler-recipe/recipe.yaml` `run:`
@@ -141,10 +141,7 @@ lists must agree with each other: what the dev env declares the conda package
 ships, and what the conda runtime has the wheel declares too (as a requirement,
 or as an extra when the code detects it and works without it). Every deliberate
 difference is named in the test with its reason — `micromamba` ships but is not
-a wheel dependency, `latexify-py` is dev-env-only (no conda-forge Python 3.12
-build; `pdb2pqr` used to be the other dev-env-only entry here, until the tool
-it was declared for — structure preparation for ProteinMC — turned out to need
-only a geometrically-determined backbone atom, built in-tree instead). An import
+a wheel dependency. An import
 inside a `try`, a function or an `if` is an optional feature the code is expected
 to survive without, and is deliberately not policed. So a package that is genuinely
 optional gets one of two homes: a guarded import (`psutil` for the system

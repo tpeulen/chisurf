@@ -82,7 +82,7 @@ def window_warnings(prep) -> list[str]:
     inferred from the photons) split each burst's photons into colours; the PIE windows the burst
     search recorded beside them are checked too. The gates are those the bursts were selected with,
     so they are reported, not replaced: taking other gates here would no longer reproduce the burst
-    table. One line per measurement whose gates do not hold its excitation pulses; empty when every
+    table. One line per problem, with the number of measurements that have it; empty when every
     measurement fits, when no detector is gated, or when the photons cannot be opened.
 
     Parameters
@@ -96,6 +96,7 @@ def window_warnings(prep) -> list[str]:
     """
     from chisurf.core.fluorescence.burst.streams import (
         gates_record,
+        one_line_per_problem,
         stream_detectors,
         window_warnings,
     )
@@ -117,7 +118,7 @@ def window_warnings(prep) -> list[str]:
     )
 
     manifest = read_analysis_manifest(Path(str(prep.folder))) or {}
-    warnings: list[str] = []
+    messages: dict[str, str] = {}
     for name, tttr in tttrs.items():
         source = reading_settings_for(name, manifest)
         settings = (
@@ -131,10 +132,9 @@ def window_warnings(prep) -> list[str]:
             detectors, record.get("micro_time_resolution_ps"), record.get("windows")
         )
         lines = window_warnings({name: tttr}, record, detectors)
-        warnings.extend(
-            f"{Path(str(name)).name}: {line}" if len(tttrs) > 1 else line for line in lines
-        )
-    return warnings
+        if lines:
+            messages[name] = lines[0]
+    return one_line_per_problem(messages, len(tttrs))
 
 
 def _photon_streams(prep) -> dict:

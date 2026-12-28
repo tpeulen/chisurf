@@ -10,6 +10,8 @@ env:
   MMFDB_REF: release-prep
   # The same for chimol: its release branch has what the pinned IMP.bff needs.
   CHIMOL_REF: release-prep
+  # tttrlib 0.27.0a1; its dev branch gets it with the release, because a push there publishes.
+  TTTRLIB_REF: release-prep
   # See test-coverage.yml: pixi.toml's per-task env didn't reach the pytest
   # subprocess on real CI; setting it at the workflow level is unambiguous.
   PYTHONUNBUFFERED: "1"

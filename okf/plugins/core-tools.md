@@ -342,6 +342,11 @@ when the picture is stale.
 
 ### Traps this area has already sprung
 
+- **A saved network without direction.** The GraphML file was written from the undirected graph of the
+  layouts, so Load took the first end of an edge for the follower: masters came back as followers. The
+  file is written with `to_graph(directed=True)` (follower to master, edge attribute `kind`, node
+  attribute `local.idx` for the members of a fit group). `apply_graph` breaks foreign links first, then
+  sets values and fixed flags, then links; an undirected file never changes a link.
 - **A link edge resolved by name** matched every same-named parameter in the
   session, so three fits with a `tau1` turned one link into three arrows. The
   master is resolved by UUID, the name only for a master that has none.

@@ -449,6 +449,8 @@ class IRFEstimatorApp(ImApp):
             im.text(f"{label}:")
             im.same_line(150.0)
             im.text(text)
+        for remark in self.model.reference_remarks():
+            im.text_wrapped(remark)
         if self.pointer_text:
             im.text_disabled(self.pointer_text)
 

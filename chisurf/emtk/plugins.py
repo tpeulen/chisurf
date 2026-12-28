@@ -5,36 +5,73 @@ from __future__ import annotations
 import copy
 import importlib
 import json
+import logging
 from pathlib import Path
 
 _launch_options: dict = {}
 
+_log = logging.getLogger(__name__)
 
 #: The shipped plugin tree's manifests, read once per process: walking ``chisurf/plugins`` costs ~100 ms, and a hub
-#: resolves a tool through :func:`load_plugin` on its first frame. User plugins live outside this tree.
+#: resolves a tool through :func:`load_plugin` on its first frame.
 _shipped: dict[str, dict] | None = None
+
+#: The manifests of the user's own plugins as :func:`manifests` read them last.
+_users: dict[str, dict] = {}
 
 
 def manifests(root: str | Path | None = None) -> dict[str, dict]:
-    """Every plugin manifest under *root* (default: the shipped ``chisurf/plugins``), by id; a fresh copy."""
-    global _shipped
+    """Every plugin manifest under *root*, by id; a fresh copy.
+
+    Without *root*: the shipped plugins and the ones the user installed. The user's folder is read
+    on every call, so a plugin that was just installed is there.
+    """
+    global _shipped, _users
     if root is None:
         if _shipped is None:
             _shipped = _read_manifests(Path(__file__).resolve().parents[1] / "plugins")
-        return copy.deepcopy(_shipped)
+        _users = _read_user_manifests(_shipped)
+        return copy.deepcopy({**_shipped, **_users})
     return _read_manifests(Path(root))
 
 
 def manifest(plugin_id: str) -> dict | None:
-    """One shipped plugin's manifest (a fresh copy), without copying every other manifest.
+    """One plugin's manifest (a fresh copy), without copying every other manifest.
 
     :func:`manifests` deep-copies the whole catalogue (~50 ms): fine once, not from a frame.
     """
-    global _shipped
-    if _shipped is None:
+    if _shipped is None or (plugin_id not in _shipped and plugin_id not in _users):
         manifests()
-    entry = _shipped.get(plugin_id) if _shipped is not None else None
+    entry = (_shipped or {}).get(plugin_id) or _users.get(plugin_id)
     return copy.deepcopy(entry) if entry is not None else None
+
+
+def _read_user_manifests(shipped: dict[str, dict]) -> dict[str, dict]:
+    """The manifests in the user's plugin folder, where the Plugin Manager installs.
+
+    A plugin that cannot be read is named in the log and left out, and so is one with the id of a
+    shipped plugin: a file of the user must not keep the program from starting.
+    """
+    from chisurf.core.user_folder import user_folder
+
+    found: dict[str, dict] = {}
+    root = user_folder() / "plugins"
+    for path in _manifest_paths(root) if root.is_dir() else ():
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            _log.warning("plugin %s is left out, its manifest cannot be read: %s", path.parent, exc)
+            continue
+        key = data.get("id") if isinstance(data, dict) else None
+        if not key or not data.get("version"):
+            _log.warning("plugin %s is left out, its manifest has no id or version", path.parent)
+        elif key in shipped or key in found:
+            _log.warning(
+                "plugin %s is left out, there is another one with the id %s", path.parent, key
+            )
+        else:
+            found[key] = data
+    return found
 
 
 #: Folders that hold no plugin manifest: walking them (test data, caches) was most of the cost of

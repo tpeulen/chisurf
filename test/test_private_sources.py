@@ -1,5 +1,7 @@
 """The public logs of CI show where a private package failed, not its code (``test/private_sources.py``)."""
 
+import importlib.util
+import json
 import os
 import pathlib
 import subprocess
@@ -137,7 +139,77 @@ def test_the_output_of_a_group_is_filtered_too():
     assert "public()" in shown
 
 
+def test_a_web_page_shows_where_it_failed_and_not_the_code(monkeypatch):
+    """The packages of a page are files in the browser, and it quotes the shader it refuses."""
+    monkeypatch.setenv("CHISURF_PRIVATE_SOURCES", "chimol")
+    spec = importlib.util.spec_from_file_location("filter", ROOT / "test" / "private_sources.py")
+    private_sources = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(private_sources)
+    shown = private_sources.without_source(
+        textwrap.dedent("""\
+        E   pageerror: Traceback (most recent call last):
+        E     File "/emtk_app/emtk/web/page.py", line 286, in draw
+        E       public()
+        E     File "/emtk_app/chimol/viewport/canvas.py", line 816, in frame
+        E       SECRET()
+        E       ~~~~~~^^
+        E   RuntimeError: no buffer
+        E   GPUValidationError: :12:9 error: unresolved value 'x'
+        E       let SECRET = x;
+        E                    ^
+        E   the message goes on
+        """)
+    )
+    assert "SECRET" not in shown
+    for wanted in ("public()", "canvas.py", "no buffer", "unresolved value", "goes on"):
+        assert wanted in shown, wanted
+
+
 @pytest.mark.parametrize("name", ["test-coverage.yml", "test-shards.yml"])
 def test_the_public_workflows_ask_for_it(name):
     text = (ROOT / ".github" / "workflows" / name).read_text(encoding="utf-8")
     assert "  CHISURF_PRIVATE_SOURCES: chimol\n" in text.split("\njobs:")[0]
+
+
+def test_a_folder_of_logs_is_cleaned_before_it_is_published(tmp_path):
+    """The windows of the click test write their tracebacks into files, which CI attaches."""
+    package = tmp_path / "secretpkg"
+    package.mkdir()
+    (package / "__init__.py").write_text("")
+    logs = tmp_path / "renders" / "deep"
+    logs.mkdir(parents=True)
+    trace = (
+        "Traceback (most recent call last):\n"
+        f'  File "{pathlib.Path(os.__file__).as_posix()}", line 1, in run\n    public()\n'
+        f'  File "{(package / "view.py").as_posix()}", line 3, in draw\n'
+        "    SECRET(\n    ~~~~~~^\n"
+        "IndexError: list index out of range\n"
+    )
+    (logs / "tool.log").write_text(trace, encoding="utf-8")
+    (logs / "tool.json").write_text(json.dumps({"tool": ["clicked", {"error": trace}]}))
+    (logs / "cut.json").write_text(json.dumps({"error": trace})[:-1])
+    (logs / "tool.png").write_bytes(b"\x89PNG\xff\x00")
+    env = {**os.environ, "CHISURF_PRIVATE_SOURCES": "secretpkg", "PYTHONPATH": str(tmp_path)}
+    command = [sys.executable, str(ROOT / "test" / "private_sources.py"), str(tmp_path / "renders")]
+    done = subprocess.run(command, env=env, capture_output=True, text=True)
+    assert done.returncode == 0, done.stderr
+    assert done.stdout.count("taken out") == 3
+    for name in ("tool.log", "tool.json", "cut.json"):
+        said = (logs / name).read_text(encoding="utf-8")
+        assert "SECRET" not in said, name
+        for wanted in ("view.py", "line 3, in draw", "list index out of range"):
+            assert wanted in said, (name, wanted)
+        if name != "cut.json":  # a text with its line ends written as \\n loses all code
+            assert "public()" in said, name
+    assert json.loads((logs / "tool.json").read_text())["tool"][0] == "clicked"
+    assert (logs / "tool.png").read_bytes() == b"\x89PNG\xff\x00"
+    env["CHISURF_PRIVATE_SOURCES"] = "not_installed_here"  # nothing would be recognised: no upload
+    done = subprocess.run(command, env=env, capture_output=True, text=True)
+    assert done.returncode != 0 and "not_installed_here" in done.stderr
+
+
+def test_ci_attaches_the_logs_only_when_they_are_clean():
+    text = (ROOT / ".github" / "workflows" / "test-coverage.yml").read_text(encoding="utf-8")
+    assert "python test/private_sources.py renders/e2e" in text
+    upload = text.split("Upload plugin screenshots and measurements")[1].split("uses:")[0]
+    assert "steps.clean.outcome == 'success'" in upload

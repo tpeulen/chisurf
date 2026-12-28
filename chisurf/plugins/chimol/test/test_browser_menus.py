@@ -26,12 +26,9 @@ drawn), never from a pristine gesture.
 from __future__ import annotations
 
 import pathlib
-import subprocess
-import sys
-import time
 
 import pytest
-from test_browser_render import CHROMIUM_FLAGS, _free_port
+from page_server import CHROMIUM_FLAGS, cannot
 
 pytestmark = pytest.mark.slow
 
@@ -90,35 +87,7 @@ _ROW_NAME = """(rowName) => {
 
 
 @pytest.fixture(scope="module")
-def server():
-    """Serve the browser build for the duration of the module."""
-    pytest.importorskip("playwright.sync_api", reason="needs Playwright")
-    port = _free_port()
-    process = subprocess.Popen(
-        [sys.executable, "-m", "chimol.hosts.web.serve", "--port", str(port), "--no-open"],
-        cwd=str(_ROOT),
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
-    )
-    import socket
-
-    url = f"http://127.0.0.1:{port}/"
-    for _ in range(100):
-        try:
-            with socket.create_connection(("127.0.0.1", port), timeout=0.2):
-                break
-        except OSError:
-            time.sleep(0.1)
-    else:
-        process.kill()
-        pytest.skip("the dev server did not start")
-    yield url
-    process.kill()
-    process.wait(timeout=10)
-
-
-@pytest.fixture(scope="module")
-def page(server):
+def page(page_url):
     """One drawn page for the module -- Pyodide costs a minute to start."""
     from playwright.sync_api import sync_playwright
 
@@ -127,10 +96,10 @@ def page(server):
         pg = browser.new_page(viewport={"width": 1280, "height": 800})
         errors: list[str] = []
         pg.on("pageerror", lambda e: errors.append(str(e)))
-        pg.goto(server, wait_until="domcontentloaded")
+        pg.goto(page_url, wait_until="domcontentloaded")
         if not pg.evaluate("() => !!navigator.gpu"):
             browser.close()
-            pytest.skip("this Chromium has no WebGPU even with --enable-unsafe-webgpu")
+            cannot("this Chromium has no WebGPU even with --enable-unsafe-webgpu")
         pg.wait_for_function(
             "() => { const s = document.getElementById('status');"
             " return s && (s.textContent.includes('drawn')"

@@ -19,6 +19,8 @@ the last test refuses to let a fourth copy appear.
 from __future__ import annotations
 
 import pathlib
+import subprocess
+import sys
 
 import pytest
 
@@ -111,21 +113,27 @@ def test_a_syntax_error_is_not_incomplete():
 def test_no_prompt_reimplements_the_rule():
     """The drift is the defect, so it is what is guarded.
 
-    Each prompt is allowed to *use* ``dispatch``; none of them is allowed to
-    decide command-or-Python by compiling the line itself, which is how all
-    three copies started.
+    ChiSurf's own consoles read Python only. The prompt that takes both languages is chimol's: it
+    is allowed to *use* the rule, and in an installation with ChiSurf it must use this one. A
+    process of its own, because another test may have detached the rule in this one.
     """
-    repo = pathlib.Path(__file__).resolve().parents[2]
-    prompts = [
-        repo / "chisurf" / "gui" / "chinsole" / "widget.py",
-        repo / "chisurf" / "plugins" / "chimol" / "chimol" / "app" / "cli.py",
-    ]
-    for path in prompts:
-        if not path.is_file():
-            pytest.skip(f"missing {path}")
-        source = path.read_text()
-        assert "dispatch.is_command" in source, f"{path.name} does not use the shared rule"
-        assert "compile(" not in source, (
-            f"{path.name} compiles the line itself -- that is the rule being "
-            f"written out a fourth time; call chisurf.core.console.dispatch"
-        )
+    cli = pytest.importorskip("chimol.cli")
+    source = pathlib.Path(cli.__file__).read_text(encoding="utf-8")
+    assert ".is_command(" in source, "chimol's prompt does not ask the shared rule"
+    assert "compile(" not in source, (
+        "chimol's prompt compiles the line itself: that is the rule being written out once more, "
+        "call its router"
+    )
+    asked = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "import chimol.cli, chimol.repl\n"
+            "from chisurf.core.console import dispatch\n"
+            "print('router', chimol.repl.router() is dispatch)",
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert "router True" in asked.stdout, asked.stdout + asked.stderr

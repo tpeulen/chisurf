@@ -7,20 +7,26 @@ passes through chimol would publish the functions it passes through. With
 
 (names of packages, separated by commas) a frame in such a package is shown by its file, line and
 function, without the code, and the message of the error stays whole. That holds for the
-tracebacks of pytest, for those a test caught from a log or from a program it started, for
-warnings, and for the lines of a shader in a message of the graphics library.
+tracebacks of pytest, for those a test caught from a log, from a program it started or from a web
+page, for warnings, and for the lines of a shader in a message of a graphics library.
 
 Not set, as on a developer's computer, nothing is changed. The root ``conftest.py`` registers this
 file as a plugin; ``test/shards.py`` sends the output of pytest through :func:`without_source`,
-for the stacks that are printed when a test takes too long.
+for the stacks that are printed when a test takes too long. A folder of logs that CI attaches to its
+run is cleaned before, and is attached only if that worked:
+
+    python test/private_sources.py renders/e2e
 """
 
 from __future__ import annotations
 
 import functools
 import importlib.util
+import json
 import os
 import re
+import sys
+from pathlib import Path
 
 import pytest
 
@@ -33,6 +39,13 @@ _FRAME = re.compile(
 #: A line of a shader in a message of the graphics library.
 _SHADER = re.compile(r"^(?:E(?= ))?[>\s]*\d*\s*[│┌]")
 
+#: Such a message of a browser: the place, and below it the line of the shader and a row of ``^``.
+_BROWSER_SHADER = re.compile(r":\d+:\d+ (?:error|warning|note): ")
+_MARKS = re.compile(r"^(?:E(?= ))?[>\s]*\^+\s*$")
+
+#: Where a web page keeps the packages it is made of (``emtk/web/boot.js``).
+_PAGE = "/emtk_app/"
+
 #: Code in a traceback that is itself shown as the ``repr`` of a text, with ``\\n`` for its line ends,
 #: and the end of a line that such a ``repr`` was shortened in.
 _INLINE = re.compile(r'(", line \d+, in (?:[^\\]|\\(?!n))*)(?:\\n {4,}(?:[^\\]|\\(?!n))*)+')
@@ -42,11 +55,15 @@ _SHORTENED = re.compile(r"\.\.\.(?:[^\\]|\\(?!n))*(?=\\n)")
 _start = os.getcwd()
 
 
+def _names() -> list[str]:
+    return os.environ.get(ENV, "").replace(",", " ").split()
+
+
 @functools.cache
 def folders() -> tuple[str, ...]:
     """The folders of the packages named in ``CHISURF_PRIVATE_SOURCES``."""
     found = []
-    for name in os.environ.get(ENV, "").replace(",", " ").split():
+    for name in _names():
         spec = importlib.util.find_spec(name)
         for folder in (spec.submodule_search_locations or ()) if spec is not None else ():
             found.append(os.path.normcase(os.path.realpath(folder)) + os.sep)
@@ -56,6 +73,8 @@ def folders() -> tuple[str, ...]:
 @functools.cache
 def is_private(path: str) -> bool:
     """Whether the file *path* belongs to one of the private packages."""
+    if path.startswith(_PAGE):
+        return path[len(_PAGE) :].split("/")[0] in _names()
     full = os.path.normcase(os.path.realpath(os.path.join(_start, path)))
     return full.startswith(folders()) if folders() else False
 
@@ -65,6 +84,7 @@ class Filter:
 
     def __init__(self) -> None:
         self._below: tuple[bool, int] | None = None
+        self._shader = 0
 
     @staticmethod
     def _place(line: str) -> tuple[bool, int]:
@@ -80,8 +100,13 @@ class Filter:
             if line.strip() and marked == self._below[0] and column > self._below[1]:
                 return False
             self._below = None
+        if self._shader:  # the line of the shader, then its marks
+            self._shader = 0 if _MARKS.match(line) else self._shader - 1
+            return False
         if _SHADER.match(line):
             return False
+        if _BROWSER_SHADER.search(line):
+            self._shader = 2
         frame = _FRAME.match(line)
         if frame is not None and is_private(frame["python"] or frame["pytest"]):
             self._below = self._place(line)
@@ -138,3 +163,56 @@ def pytest_warning_recorded(warning_message):
     """A warning is shown with the line that caused it."""
     if is_private(warning_message.filename):
         warning_message.line = ""
+
+
+def _cleaned(value):
+    """*value* of a JSON file, every text in it without private code."""
+    if isinstance(value, str):
+        return without_source(value)
+    if isinstance(value, list):
+        return [_cleaned(item) for item in value]
+    if isinstance(value, dict):
+        return {key: _cleaned(item) for key, item in value.items()}
+    return value
+
+
+def clean_folder(folder: Path) -> list[Path]:
+    """Take the private code out of every text file below *folder*; the files that had some.
+
+    Raises
+    ------
+    RuntimeError
+        When a private package is not found: then nothing would be recognised as private.
+    """
+    missing = [name for name in _names() if importlib.util.find_spec(name) is None]
+    if missing:
+        raise RuntimeError(f"private packages not found: {', '.join(missing)}")
+    changed = []
+    for path in sorted(p for p in Path(folder).rglob("*") if p.is_file()):
+        try:
+            text = path.read_text(encoding="utf-8")
+        except UnicodeDecodeError:  # a picture; a log in another encoding must not pass for one
+            if path.suffix in {".log", ".txt", ".json", ".csv", ".xml"}:
+                text = path.read_text(encoding="utf-8", errors="replace")
+            else:
+                continue
+        clean = None
+        if path.suffix == ".json":
+            try:
+                value = json.loads(text)
+            except ValueError:  # cut off when its program ended
+                pass
+            else:
+                clean = json.dumps(_cleaned(value), indent=2) if _cleaned(value) != value else text
+        if clean is None:
+            clean = without_source(text)
+        if clean != text:
+            path.write_text(clean, encoding="utf-8")
+            changed.append(path)
+    return changed
+
+
+if __name__ == "__main__":
+    for name in sys.argv[1:]:
+        for file in clean_folder(Path(name)):
+            print(f"private code taken out of {file}")

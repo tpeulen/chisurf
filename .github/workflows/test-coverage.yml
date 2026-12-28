@@ -42,6 +42,8 @@ env:
   MMFDB_REF: release-prep
   # The same for chimol: a closed window gives its GPU device back.
   CHIMOL_REF: release-prep
+  # tttrlib 0.27.0a1; its dev branch gets it with the release, because a push there publishes.
+  TTTRLIB_REF: release-prep
   # These logs and reports are public, chimol's repository is not: tracebacks show the place in
   # chimol and the message, not the code (test/private_sources.py).
   CHISURF_PRIVATE_SOURCES: chimol
@@ -217,8 +219,14 @@ jobs:
       - name: Click every plugin (headless)
         run: xvfb-run -a pixi run --environment test test-e2e
 
-      - name: Upload plugin screenshots and measurements
+      # The logs of the windows are public: a traceback in them quotes chimol's private code.
+      - name: Take private code out of the logs
+        id: clean
         if: always()
+        run: pixi run --environment test python test/private_sources.py renders/e2e
+
+      - name: Upload plugin screenshots and measurements
+        if: always() && steps.clean.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: e2e-renders

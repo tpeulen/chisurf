@@ -14,6 +14,8 @@ from typing import Any
 
 import numpy as np
 
+from chisurf.core.support.i18n import tr
+
 from ..api.models import IRFEstimationResult, IRFEstimationSettings
 from ..core.estimation import estimate_irf
 
@@ -24,6 +26,46 @@ SOURCES = [
     ("scatter", "Scattered light"),
     ("non_burst", "Non-burst"),
 ]
+
+
+def reference_dye_remarks(info: dict) -> list[str]:
+    """What the user should know about a reference dye's response (*info* of
+    :func:`..core.extraction.irf_from_reference`): an initial anisotropy taken from the data, and
+    a dye that is not described, or detectors of unequal width. Shown here and by Burst MLE."""
+    from ..core.extraction import R0, REFERENCE_POOR_DEVIANCE
+
+    remarks = []
+    if info.get("r0_from_data"):
+        remarks.append(
+            str(
+                tr(
+                    "The dye is described clearly better with an initial anisotropy r0 of {r0:.2f} "
+                    "than with {ideal:.2f}; {r0:.2f} is used."
+                )
+            ).format(r0=float(info["r0"]), ideal=R0)
+        )
+    if (info.get("fit_deviance") or 0.0) > REFERENCE_POOR_DEVIANCE:
+        remarks.append(
+            str(
+                tr(
+                    "The reference dye is not described by one lifetime and one rotation "
+                    "(χ²ᵣ {chi2r:.1f}), so the IRF and the lifetimes fitted with it are uncertain. "
+                    "Check the G factor, or measure the IRF with a scatterer on the same setup."
+                )
+            ).format(chi2r=float(info["fit_chi2r"]))
+        )
+    elif info.get("width_at_limit"):
+        remarks.append(
+            str(
+                tr(
+                    "The VV and VH detectors respond with different widths. The rotation of the dye "
+                    "is less certain then; the lifetimes hardly change."
+                )
+            )
+        )
+    return remarks
+
+
 PROMPT_MODELS = [("gaussian", "Gaussian"), ("skewed", "Skewed"), ("experimental", "Measured")]
 
 
@@ -171,7 +213,9 @@ class IRFViewModel:
                 rows.append(
                     (
                         "Rotation (ρ)",
-                        "N/A" if x is None else ("none" if rho is None else f"{rho:.3f} ns"),
+                        "N/A"
+                        if x is None
+                        else ("none" if rho is None else f"{rho:.3f} ns (r0 {info['r0']:.2f})"),
                     )
                 )
             rows.append(
@@ -353,6 +397,8 @@ class IRFViewModel:
                 r0=float(self.reference_r0) or X.R0,
                 tau_how=self.reference_tau_how,
                 g_factor=None if self.reference_r0 else self.g_factor,
+                l1=float(self.l1),
+                l2=float(self.l2),
             )
         elif self.source == "scatter":
             found = X.irf_from_scatter(parts, buffer=self.buffer, window=self.gate, name=name)
@@ -411,6 +457,12 @@ class IRFViewModel:
             rows.append(("G", g))
         rows.append(("Shift (fit)", f"VV {fit.shift_vv:+.2f} | VH {fit.shift_vh:+.2f} bins"))
         return rows
+
+    def reference_remarks(self) -> list[str]:
+        """Remarks on the reference dye under the results (:func:`reference_dye_remarks`)."""
+        if self.source != "reference" or self.extraction is None:
+            return []
+        return reference_dye_remarks(self.extraction.info)
 
     def receive_source(self, payload: dict) -> None:
         """Take what another tool extracted its IRF from (Burst MLE's ``irf_inputs``): the same

@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import os
 import queue
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -103,6 +104,22 @@ def discover() -> tuple[dict[str, dict], Any]:
     except Exception:
         report = None
     return catalog, report
+
+
+def _copy_user_package(factory: str, folder: Path) -> None:
+    """Copy the package of a plugin the user installed into *folder*, where the checked process looks for them.
+
+    *factory* is ``chisurf.plugins.<package>.<module>:<function>``. Shipped plugins need no copy.
+    """
+    import chisurf.plugins as plugins
+
+    parts = factory.split(":", 1)[0].split(".")
+    if parts[:2] != ["chisurf", "plugins"] or len(parts) < 3:
+        return
+    source = plugins.user_plugins_dir / parts[2]
+    shipped = Path(plugins.__file__).parent / parts[2]
+    if source.is_dir() and not shipped.is_dir():
+        shutil.copytree(source, folder / parts[2])
 
 
 class PluginCheckModel:
@@ -350,6 +367,7 @@ class PluginCheckModel:
                 NDXPLORER_SETTINGS_DIR=str(Path(directory) / "ndxplorer"),
                 PYTHONIOENCODING="utf-8",
             )
+            _copy_user_package(factory, Path(directory) / "plugins")
             process = subprocess.Popen(
                 [sys.executable, "-m", "chisurf.emtk.validation", "--factory", factory],
                 stdout=subprocess.PIPE,
