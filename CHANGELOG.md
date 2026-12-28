@@ -306,6 +306,46 @@ Corrected calculations. A result computed before differs by the amount given.
   populations γ comes from the intensities and does not change. Without burst lifetimes, or with
   fewer than 20 donor-only bursts, the intensities alone are used. What the calibration could not
   determine is listed too.
+- **Reported intervals.** A 95 % interval made from stored errors was ±1 standard deviation, 1.96 times too narrow;
+  the standard deviation taken from a 95 % scan was 1.96 times too large.
+- **Dynamic two-state PDA.** The spread of the time fraction was wrong by up to 114 % (10 % of the time in state 1,
+  20 exchanges). 20 000 bursts with x1 = 0.10 and K = 10 were fitted as 0.0957 and 9.74, now as simulated.
+- **Pixel and region MLE** added up the photons of all detectors of the setup, so the lifetime was a mixture of the
+  dyes. One detector is selected now.
+- **Burst background from scripts:** 0.28, 0.25, 0.04, 0.04 and 4.19 kHz for true 2.0, 1.0, 0.5, 0.2 and 5.0 kHz, now
+  within 1 %.
+- **Accurate FRET: starting values from the light path.** The dyes were not found: Cy3B and ATTO 647N gave no gamma,
+  alpha = 0 and delta = 26.7 instead of 1.25, 0.075 and 0.0375.
+- **Image resolution (FRC).** The edge of the image and uneven brightness passed for resolution: 3.6 and 2.2 px for
+  a true 10 px, now 7.9 and 8.0 px.
+- **CLSM-Draw: mean arrival time** of a scan was the sum over the frames, 65 ns instead of 3.82 ns for 40 frames.
+- **G-factor with a background.** The default window lay inside the decay when the pulse comes early: 0.900 instead
+  of 1.241 and 0.919 instead of 1.098 on shipped files, or no value.
+- **Two-focus FCS.** The effective volume was 4.3 % too small and the concentration 4.5 % too high (waists 0.25 µm).
+- **Burst recurrence.** 100 molecules that return within 50 ms had a median recurrence time of 0.38 s, now 0.045 s.
+- **Reweighting a chain** kept the old prior beside the new one: standard deviation 0.0704 instead of 0.0993 for an
+  unchanged prior.
+- **Prompt of a response** was 0.03 to 0.13 ns too early (FWHM 0.05 to 0.30 ns).
+- **H2MM: dwell times** cut off by the start or end of a burst are left out of the histogram and the mean. A fit that
+  did not converge says so.
+- **Burst-wise FCS.** Lags longer than the burst entered the fit as a baseline of zero. A curve that does not fall
+  has no diffusion time now.
+- **Particle tracking.** A gap of 1 bridged nothing; it bridges one missing frame now, so there are fewer and longer
+  tracks (143 instead of 193 in the test). The command line gave D = 0.115 instead of 0.5 µm²/s.
+- **PSF determination.** A bead seen in several planes was counted in each of them (7 beads as 21).
+- **Three-colour PDA from photons.** The choice of fixed time bins had no effect. In the plot, equal states of width
+  2 and 10 Å had areas of 0.35 and 0.65, and states beyond 130 Å were missing.
+- **Distance distributions near contact.** Mean 10 Å and width 6 Å had 21.8 % instead of 6.6 % of the weight at the
+  lower limit.
+- **ALV-7004 files.** Count rate and duration of the first curve stood for all curves (dual channel: 152.07 instead of
+  85.07 kHz).
+- **CLSM simulator.** A stack of 100 frames of 64 × 64 px was read as one image of 100 × 64 px.
+- **2D lifetime correlation.** The micro-time gate applied to one of four steps; the simulator put 1.4 % of the photons
+  into the last channel (χ²ᵣ 6.48 instead of 1.08).
+- **RICS precision for membranes:** relative error of D 0.472 instead of 0.486 (1 µm²/s, 8 µs). A best dwell time at
+  the end of the range is named as such.
+- **PCH: χ² without the number of time bins** was a wrong number and is "unknown" now.
+- **F-test.** A comparison that cannot be computed showed a confidence of 1.00000.
 - **Undefined results are NaN with a message, no longer a number that looks valid:**
   - the log evidence of a fit with a singular covariance or failed residuals (was 0, better than
     any model with residuals);
@@ -467,6 +507,16 @@ Corrected calculations. A result computed before differs by the amount given.
 - **FCS filter calculator** refuses a detector without photons in the file; it took the photons of all
   detectors instead.
 - **2CDE** without a single value is not stored over a good result.
+- **Screening a structure library** ended every time with an error and left a file named "None".
+- **Photon-by-photon kinetics** finds the raw files of its default folder. Without acceptor photons it reported a rate
+  of 1 000 000 per second; *Fix efficiencies* held 0.2 and 0.8 for every sample and has a field *Efficiencies* now.
+- **Burst Analysis: the IRF step** gave 8192 channels to decays of 256, and no lifetime was fitted.
+- **A group of three-colour data** offers the three-colour models.
+- **FCS merger** reads the `.cor` files that ChiSurf writes and curves without photon numbers, and keeps the errors of
+  a single file.
+- **FRET trajectory:** a file that cannot be read is named, and the previous trajectory stays.
+- **Samplers:** the warm-up is in the form again; a stored 0 switched it off.
+- **CLSM simulator** no longer says "Saved" without a file when the name has no known ending.
 - **A fit that is being sampled or scanned** takes no second job that would move its parameters.
 - **Projects** are loaded from the path they were saved to, also with a dot in the name, and a damaged
   node graph no longer keeps a whole project closed.
