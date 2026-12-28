@@ -20,7 +20,7 @@ from .. import core as _core
     type=click.Path(exists=True),
     default=None,
     help="Folder the TTTR files named in the burst table resolve against "
-    "(defaults to the burst table's own folder).",
+    "(default: the folder of the table or one of the two above it, whichever holds them).",
 )
 @click.option("--file-type", default="auto", help="TTTR container type, or 'auto'.")
 @click.option(
@@ -53,7 +53,7 @@ from .. import core as _core
 @click.option(
     "--fix-efficiencies",
     is_flag=True,
-    help="Fit only the rates, holding the efficiencies at their start values.",
+    help="Fit only the rates, holding the efficiencies given with --efficiencies.",
 )
 @click.option(
     "--efficiencies",
@@ -156,9 +156,9 @@ def cli(
     else:
         if not bur_files:
             raise click.UsageError("give at least one .bur file, or use --simulate")
-        folder = data_dir or str(pathlib.Path(bur_files[0]).parent)
         given = explicit_options()
         try:
+            folder = data_dir or str(_core.raw_folder(bur_files[0]))
             recorded = _core.recorded_streams(bur_files[0])
             chosen = {
                 role: channels(text)
@@ -191,6 +191,8 @@ def cli(
             raise SystemExit(1) from exc
 
     start = np.array(numbers(efficiencies)) if efficiencies else None
+    if fix_efficiencies and start is None:
+        raise click.UsageError("--fix-efficiencies needs --efficiencies")
     if start is not None and start.size != states:
         raise click.UsageError(f"--efficiencies needs {states} values for {states} states")
 

@@ -102,3 +102,27 @@ def test_a_window_far_out_in_the_tail_recovers_the_rate():
         model = diag.amplitude * np.exp(-diag.rate_khz * diag.centers[window])
         assert np.allclose(model, diag.model[window])  # amplitude still means A·exp(-λ·dt)
         assert abs(model.sum() - diag.counts[window].sum()) / diag.counts[window].sum() < 0.05
+
+
+def test_every_entry_point_has_the_default_that_finds_the_rate():
+    """Two functions of the module started the fit at 80 % of the longest interval, where only
+    single counts are left: 0.28 kHz for a background of 2 kHz. The command line used 20 %."""
+    from types import SimpleNamespace
+
+    rng = np.random.default_rng(3)
+    ticks_per_ms = 1e5
+    background = rng.uniform(0.0, 3e5, rng.poisson(2.0 * 3e5))
+    bursts = [t + rng.normal(0.0, 0.5, 40) for t in rng.uniform(0.0, 3e5, 600)]
+    times = np.sort(np.abs(np.concatenate([background, *bursts])))
+    photons = SimpleNamespace(
+        macro_times=(times * ticks_per_ms).astype(np.int64),
+        micro_times=np.zeros(times.size, dtype=np.uint16),
+        routing_channel=np.zeros(times.size, dtype=np.int8),
+        routing_channels=np.zeros(times.size, dtype=np.int8),
+        header=SimpleNamespace(macro_time_resolution=1e-3 / ticks_per_ms),
+    )
+    detectors = {"green": {"chs": [0]}}
+    rate = bg.estimate_background_from_bursts(photons, detectors)["green"]
+    assert abs(rate - 2.0) < 0.05
+    diagnostics = bg.background_diagnostics_from_bursts(photons, detectors)["green"]
+    assert diagnostics.rate_khz == rate

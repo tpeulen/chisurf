@@ -224,3 +224,81 @@ def test_run_settings_carry_the_selected_model(monkeypatch):
     assert s.fit_model == "fit24"
     assert list(s.initial_values)[0] == 3.14
     assert len(s.initial_values) == 5 and len(s.fixed_flags) == 5
+
+
+#: A two-colour setup; the red detector lists its perpendicular channel first.
+TWO_COLOURS = {
+    "detectors": {
+        "green": {"chs": [0, 1], "micro_time_ranges": [[1500, 20000]], "g_factor": 1.1},
+        "red": {
+            "chs": [5, 4],
+            "ch_p": [4],
+            "ch_s": [5],
+            "micro_time_ranges": [[0, 31250]],
+            "g_factor": 0.8,
+        },
+    }
+}
+IRFS = {
+    "green": {"irf": ["green.ptu"], "bg_vv": 1.0, "conv_start": 1500, "conv_stop": 20000},
+    "red": {"irf": ["red.ptu"], "bg_vv": 3.0, "conv_start": 200, "conv_stop": 30001},
+}
+
+
+@pytest.mark.parametrize("tool", ["img_pixel_mle", "region_mle"])
+def test_one_detector_of_the_setup_is_fitted(tool):
+    """The channels of all detectors went into one fit: green and red photons, one lifetime."""
+    import importlib
+
+    module = importlib.import_module(f"chisurf.plugins.microscopy.{tool}.gui.view_model")
+    vm = (module.PixelMleViewModel if tool == "img_pixel_mle" else module.RegionMleViewModel)()
+
+    def channels():
+        if tool == "region_mle":
+            return vm.settings.detector_chs[0::2], vm.settings.detector_chs[1::2]
+        return vm.settings.detector_chs_p, vm.settings.detector_chs_s
+
+    assert vm.one_detector and vm.detector_names() == []
+    vm.apply_setup_settings(TWO_COLOURS)
+    vm.apply_calibration(IRFS)
+    assert vm.detector_names() == ["green", "red"] and not vm.one_detector
+    assert (vm.detector, *channels()) == ("green", [0], [1])
+    assert vm.settings.g_factor == 1.1 and vm.irf_files == ["green.ptu"]
+    assert vm._fit_window == (1500, 20000)
+
+    vm.select_detector("red")
+    assert channels() == ([4], [5])
+    assert vm.settings.g_factor == 0.8 and vm.irf_files == ["red.ptu"]
+    assert vm._fit_window == (200, 30001)
+
+    # A setup that no longer has the detector: the first one of it.
+    vm.apply_setup_settings({"detectors": {"blue": {"chs": [2, 3]}}})
+    assert (vm.detector, *channels()) == ("blue", [2], [3]) and vm.one_detector
+
+
+@pytest.mark.parametrize("tool", ["img_pixel_mle", "region_mle"])
+def test_a_window_of_the_setup_is_converted_to_binned_channels(tool):
+    """1500 to 20000 is a range in channels of the file; the fit counts bins of 128."""
+    import importlib
+
+    module = importlib.import_module(f"chisurf.plugins.microscopy.{tool}.gui.view_model")
+    vm = (module.PixelMleViewModel if tool == "img_pixel_mle" else module.RegionMleViewModel)()
+    vm.micro_time_binning = 128
+    vm.apply_setup_settings(TWO_COLOURS)
+    assert vm._fit_window == (1500 // 128, 157)  # 20000 / 128 = 156.25
+    vm.micro_time_binning = 1
+    assert vm._fit_window == (1500, 20000)
+    vm.micro_time_binning = 10
+    assert vm._fit_window == (150, 2000)
+    # A window typed since then is the user's.
+    vm._fit_window = (20, 500)
+    vm.micro_time_binning = 20
+    assert vm._fit_window == (20, 500)
+
+
+def test_a_window_outside_the_binned_axis_is_named():
+    from chisurf.plugins.microscopy.mle_common.base import check_fit_window
+
+    with pytest.raises(ValueError, match="32768 channels in bins of 128 are 256 channels"):
+        check_fit_window(1500, 20000, 128, 32768)
+    check_fit_window(0, 20000, 128, 32768)

@@ -317,8 +317,8 @@ class AccurateFretViewModel:
             return f"No detector setup named {self.setup_name!r} to store the calibration on."
         return f"Calibration stored on setup {self.setup_name!r}; other tools read it from there."
 
-    def _window_hints(self) -> dict:
-        """Column-name fragments per channel role, from the setup's windows.
+    def _channel_windows(self) -> dict:
+        """Detector names of the setup per channel role.
 
         The detector names carry the role: ``G|G`` is the donor channel, ``R|G`` the
         FRET channel and ``R|R`` the acceptor-excitation channel; a custom name is
@@ -332,7 +332,7 @@ class AccurateFretViewModel:
             "i_da": ("acceptor", "fret"),
             "i_aa": ("delayed",),
         }
-        hints: dict[str, list[str]] = {}
+        names: dict[str, list[str]] = {}
         for window in self.detectors:
             low = str(window).strip().lower()
             channel = by_role.get(detector_role(str(window)) or "")
@@ -341,10 +341,23 @@ class AccurateFretViewModel:
                     (c for c, words in keywords.items() if any(w in low for w in words)), None
                 )
             if channel is not None:
-                # The photon count of that detector first: the bare name also matches
-                # "First Photon (G|G)", the burst's first photon index, which is no intensity.
-                hints.setdefault(channel, []).extend([f"number of photons ({low})", low])
-        return hints
+                names.setdefault(channel, []).append(str(window).strip())
+        return names
+
+    def _window_hints(self) -> dict:
+        """Column-name fragments per channel role, from the setup's windows.
+
+        The photon count of a detector comes first: its bare name also matches
+        "First Photon (G|G)", the burst's first photon index, which is no intensity.
+        """
+        return {
+            channel: [
+                hint
+                for name in map(str.lower, names)
+                for hint in (f"number of photons ({name})", name)
+            ]
+            for channel, names in self._channel_windows().items()
+        }
 
     def _map_columns(self) -> None:
         """Fill the four channel combos from the loaded columns."""
@@ -446,8 +459,14 @@ class AccurateFretViewModel:
         )
         if entry is None:
             return None
+        windows = self._channel_windows()
         try:
-            prior = _core.lightpath_prior(entry["operation_id"], db_path=self.database_path)
+            prior = _core.lightpath_prior(
+                entry["operation_id"],
+                green_detector=next(iter(windows.get("i_dd", [])), None),
+                red_detector=next(iter(windows.get("i_da", [])), None),
+                db_path=self.database_path,
+            )
         except Exception as exc:
             logger.debug("light-path prior failed", exc_info=True)
             self.results_text = f"Light path could not be read: {exc}"
@@ -456,12 +475,6 @@ class AccurateFretViewModel:
         prior["qy_a"] = float(self.quantum_yield_acceptor)
         prior["gG"] = float(self.detection_green)
         prior["gR"] = float(self.detection_red)
-        # The setup names the detectors; without it the light path's own order is used.
-        windows = self._window_hints()
-        if windows.get("i_dd"):
-            prior["green_detector"] = windows["i_dd"][0]
-        if windows.get("i_da"):
-            prior["red_detector"] = windows["i_da"][0]
         return prior
 
     def can_run(self) -> str | None:

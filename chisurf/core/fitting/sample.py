@@ -1936,13 +1936,12 @@ def _component_blocks(fit: cs.core.fitting.fit.Fit, model: cs.core.models.Model)
         for component in components:
             found = [graph.index_of(k) for k in component]
             indices = sorted(i for i in found if i is not None)
-            named = [[graph.index_of(k) for k in b] for b in blocks_all if set(b) <= component]
+            # Parameters no dataset depends on share one block, whatever their component.
+            named = [[graph.index_of(k) for k in b if k in component] for b in blocks_all]
             blocks = [[i for i in b if i is not None] for b in named]
             blocks = [b for b in blocks if b]
             covered = sorted(i for b in blocks for i in b)
             if not indices or covered != indices:
-                # A block straddling components would break the independence
-                # argument the merge rests on; refuse rather than approximate.
                 return []
             out.append((np.array(indices, dtype=int), blocks))
         return out
@@ -2078,7 +2077,7 @@ def _ensemble_log_prob(parameter_values, fit, model=None, bounds=None, chi2max=n
 
 
 def _ensemble_walker_start(
-    model, nwalkers: int, std: float, random: np.random.Generator
+    model, nwalkers: int, std: float, random: np.random.Generator, sampler=None
 ) -> np.ndarray:
     """Spread walkers around the current parameter values, inside the bounds.
 
@@ -2099,6 +2098,9 @@ def _ensemble_walker_start(
         Relative spread used for parameters without finite bounds.
     random : numpy.random.Generator
         Random generator to draw the offsets from.
+    sampler : chisurf.core.fitting.ensemble.EnsembleSampler, optional
+        With it, walkers that a prior or the chi2 limit gives no probability are drawn
+        again, nearer to the current values: they would never leave their place.
 
     Returns
     -------
@@ -2126,7 +2128,18 @@ def _ensemble_walker_start(
     # coincide), so the relative scale is floored by the absolute one.
     spread = np.where(spread > 0.0, spread, std)
     start = p0[None, :] + spread[None, :] * random.standard_normal((nwalkers, ndim))
-    return np.clip(start, lower, upper)
+    start = np.clip(start, lower, upper)
+    if sampler is None:
+        return start
+    outside = np.arange(nwalkers)
+    for nearer in 0.5 ** np.arange(1, 9):
+        log_prob, _ = sampler.compute_log_prob(start[outside])
+        outside = outside[~np.isfinite(log_prob)]
+        if not outside.size:
+            break
+        offsets = spread[None, :] * random.standard_normal((outside.size, ndim))
+        start[outside] = np.clip(p0[None, :] + nearer * offsets, lower, upper)
+    return start
 
 
 def _sample_ensemble(
@@ -2352,7 +2365,7 @@ def sample_ensemble(
         stretch_scale=stretch_scale,
         seed=random,
     )
-    start = _ensemble_walker_start(model, int(nwalkers), std, random)
+    start = _ensemble_walker_start(model, int(nwalkers), std, random, sampler)
     return _sample_ensemble(
         sampler,
         start,
@@ -2452,7 +2465,7 @@ def sample_ensemble_slice(
         tune=tune,
         seed=random,
     )
-    start = _ensemble_walker_start(model, int(nwalkers), std, random)
+    start = _ensemble_walker_start(model, int(nwalkers), std, random, sampler)
     return _sample_ensemble(
         sampler,
         start,

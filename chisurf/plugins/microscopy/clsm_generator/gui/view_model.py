@@ -100,18 +100,18 @@ class ClsmGeneratorViewModel:
     def sel_lifetime_files(self, value) -> None:
         self.lifetime_paths = [str(v) for v in (value or [])]
         self._lifetime_in = [
-            m for m in (self._load(p) for p in self.lifetime_paths) if m is not None
+            m for m in (self._load(p, np.mean) for p in self.lifetime_paths) if m is not None
         ]
         self.notify("loaded")
 
     @staticmethod
-    def _load(path: str) -> np.ndarray | None:
+    def _load(path: str, collapse=np.sum) -> np.ndarray | None:
         if not path:
             return None
         from chisurf.core.fluorescence.imaging.simulate import load_image_map
 
         try:
-            return load_image_map(path)
+            return load_image_map(path, collapse)
         except Exception:  # noqa: BLE001 - a bad path just leaves nothing loaded
             logger.debug("could not load %s", path, exc_info=True)
             return None
@@ -205,8 +205,8 @@ class ClsmGeneratorViewModel:
                 if callable(event_fn):
                     arrays["event_types"] = np.asarray(event_fn())
                 np.savez(p, **arrays)
-            else:
-                tttr.write(str(p))
+            elif not tttr.write(str(p)):
+                raise OSError(f"{p.name} was not written: use .pto, .ptu, .ht3, .spc or .npz")
             self._save_intensity_tif(sim, p)
             self._write_container(sim, p)
             self._write_scan_layout(sim, p)

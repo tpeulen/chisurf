@@ -175,13 +175,15 @@ def archive_g_factor_handler(
                 t = np.arange(n, dtype=float)
 
                 bg_vv, bg_vh = 0.0, 0.0
-                bg_region = parameters.get("bg_region_bounds") or [
-                    t[int(n * 0.05)],
-                    t[int(n * 0.15)],
-                ]
                 if use_bg:
-                    from ..core.calculations import compute_background_levels
+                    from ..core.calculations import (
+                        compute_background_levels,
+                        default_background_region,
+                    )
 
+                    bg_region = parameters.get("bg_region_bounds") or default_background_region(
+                        vv, vh
+                    )
                     bg_vv, bg_vh = compute_background_levels(vv, vh, t, t + decay_shift, bg_region)
 
                 vv_corr = np.maximum(vv - bg_vv, 0.0)

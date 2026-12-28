@@ -3338,6 +3338,9 @@ def sample_fit(
             "burn_in": burn_in,
             "temp": float(temp),
         }
+        if isinstance(fit, FitGroup) and len(fit.grouped_fits) > 1:
+            # The data set that keeps the chain; a joint run names its parameters "k:tau".
+            sampling_chain["member"] = fit.selected_fit_index + 1
     fit.sampling_chain = sampling_chain
 
     # restore initial parameter values

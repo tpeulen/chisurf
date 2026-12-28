@@ -79,6 +79,8 @@ def test_single_burst_coarse_equals_weighted():
     ref_lags, ref_g = _weighted_reference(
         times, (routing == 0) & in_gate, (routing == 1) & in_gate, 8, 22
     )
+    measured = ref_lags <= np.ptp(times)  # no photon pair has a longer lag
+    ref_lags, ref_g = ref_lags[measured], ref_g[measured]
     np.testing.assert_array_equal(g, ref_g)
     np.testing.assert_array_equal(
         tau, np.asarray(ref_lags * tttr.header.macro_time_resolution * 1000.0, dtype=float)

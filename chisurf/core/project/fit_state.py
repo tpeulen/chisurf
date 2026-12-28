@@ -626,7 +626,7 @@ def sampling_entries(
     stub : dict or None
         ``{"chain", "diagnostics", "burn_in", "parameter_names"}`` -- the entry
         names (``None`` for a part that is absent) and what the table does not
-        say (``temp`` only where it is not 1); ``None`` when there is neither a chain nor a report.
+        say (``temp`` only where it is not 1, ``member`` for one of several data sets); ``None`` when there is neither a chain nor a report.
     entries : dict of str to bytes
         The chain as a tab-separated ``.er4`` table (one row per draw, with
         ``chain`` and ``draw`` index columns) and the report as strict JSON.
@@ -666,6 +666,8 @@ def sampling_entries(
         stub["parameter_names"] = names
         if float(chain.get("temp", 1.0)) != 1.0:
             stub["temp"] = float(chain["temp"])
+        if chain.get("member") is not None:
+            stub["member"] = int(chain["member"])
         entries[stub["chain"]] = text.encode("utf-8")
     if has_report:
         stub["diagnostics"] = f"{base}/diagnostics.json"
@@ -752,4 +754,6 @@ def sampling_from_entries(
             "burn_in": int(stub.get("burn_in", 0) or 0),
             "temp": float(stub.get("temp", 1.0)),
         }
+        if stub.get("member") is not None:
+            chain["member"] = int(stub["member"])
     return chain, diagnostics

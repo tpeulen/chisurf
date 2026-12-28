@@ -474,6 +474,8 @@ class H2mmViewModel(WindowsPreflightMixin, RunPickerMixin):
             self.status_text += " - occupancy " + ", ".join(
                 f"{x:.3f}" for x in result.posterior_populations
             )
+        if warning := result.convergence_warning():
+            self.status_text += f" - {warning}"
         if message:
             self.status_text += " - see the excitation-window check under Data"
         self.notify("result")

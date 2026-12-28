@@ -191,3 +191,23 @@ def test_cli_lists_columns(burst_table):
     result = CliRunner().invoke(cli, [str(burst_table), "--list-columns"])
     assert result.exit_code == 0
     assert "Tau (G|G)" in result.output
+
+
+def test_the_light_path_is_asked_for_the_detectors_of_the_setup(monkeypatch):
+    """It was asked for "number of photons (g|g)", which no light path has: gamma nan, alpha 0."""
+    from chisurf.plugins.burst.accurate_fret import core
+    from chisurf.plugins.burst.accurate_fret.gui.view_model import AccurateFretViewModel
+
+    asked = {}
+
+    def prior(operation_id, **kwargs):
+        asked.update(kwargs)
+        return {}
+
+    monkeypatch.setattr(core, "lightpath_prior", prior)
+    model = AccurateFretViewModel()
+    model.detectors = {"R|R": {}, "R|G": {}, "G|G": {}}
+    model._lightpaths = [{"name": "bench", "operation_id": "op"}]
+    model.lightpath_name = "bench"
+    assert model._lightpath_argument() is not None, model.results_text
+    assert (asked["green_detector"], asked["red_detector"]) == ("G|G", "R|G")

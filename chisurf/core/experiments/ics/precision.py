@@ -178,7 +178,8 @@ def correlation_grid(
     w : float
         Lateral waist.
     alpha : float
-        Aspect ratio :math:`w_z/w_r`.
+        Aspect ratio :math:`w_z/w_r`; infinite for a membrane, where nothing leaves along
+        the axis.
     pixel_time, line_time : float
         Scan timing, in seconds.
     pixel_size : float
@@ -265,13 +266,17 @@ def triple_correlation(
         """Covariance of the three detector distances along one axis."""
         return np.diag(waist**2 / 2 + 2 * d * times) - waist**2 / 4 * neighbours
 
-    lateral, axial = covariance(w, tau), covariance(alpha * w, tau)
+    lateral = covariance(w, tau)
     still = np.zeros(3)
+    along_axis = 1.0
+    if math.isfinite(alpha):  # a membrane has no motion along the axis
+        axial = np.linalg.det(covariance(alpha * w, tau))
+        along_axis = math.sqrt(np.linalg.det(covariance(alpha * w, still)) / axial)
     lag = rho * pixel_size
     return float(
         np.linalg.det(covariance(w, still))
         / np.linalg.det(lateral)
-        * math.sqrt(np.linalg.det(covariance(alpha * w, still)) / np.linalg.det(axial))
+        * along_axis
         * math.exp(-0.5 * float(np.sum(lag * np.linalg.solve(lateral, lag))))
     )
 
@@ -606,7 +611,8 @@ def rics_precision(
         )
 
     gamma = gamma_factors(two_d)
-    alpha = float(w_z) / float(w_r)
+    # A membrane has no axial term, in the shape factors and in the correlation alike.
+    alpha = math.inf if two_d else float(w_z) / float(w_r)
     d = float(diffusion_coefficient)
 
     if two_d:

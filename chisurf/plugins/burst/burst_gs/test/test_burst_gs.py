@@ -226,6 +226,40 @@ def test_a_real_bur_table_loads_despite_its_sentinel_rows():
     assert bursts.times[-1] > 0.0
 
 
+def _fixture_tables():
+    data_dir = (
+        pathlib.Path(__file__).resolve().parents[2] / "burst_selection/tests/data/bh_spc132_sm_dna"
+    )
+    tables = data_dir / "burstwise_All 0.1000#15" / "bi4_bur"
+    if not (tables / "m000.bur").exists():
+        pytest.skip("burst fixture not available")
+    return data_dir, tables
+
+
+def test_the_raw_files_are_found_above_the_analysis_folder():
+    """A selection writes ``<raw folder>/<analysis>/bi4_bur``; the raw files are not beside the table."""
+    data_dir, tables = _fixture_tables()
+    assert core.raw_folder(tables / "m000.bur").resolve() == data_dir.resolve()
+
+
+def test_a_colour_without_photons_is_refused():
+    """Donor photons alone gave two states with rates at the bounds, reported as a fit."""
+    data_dir, tables = _fixture_tables()
+    streams = [{"name": "donor", "channels": [0, 8]}, {"name": "acceptor", "channels": [5]}]
+    with pytest.raises(ValueError, match="no photon of the acceptor"):
+        core.load_photons([tables / "m000.bur"], data_dir, streams=streams)
+
+
+def test_an_older_analysis_folder_is_taken_table_by_table():
+    from chisurf.plugins.burst.burst_gs.gui.controller import BurstGsController
+    from chisurf.plugins.burst.burst_gs.gui.view_model import BurstGsViewModel
+
+    _data_dir, tables = _fixture_tables()
+    controller = BurstGsController(BurstGsViewModel())
+    assert controller.set_run(tables.parent)
+    assert controller.model.bur_files == [str(p) for p in sorted(tables.glob("*.bur"))]
+
+
 # ──────────────────────────────────────────────────────────────────────────────
 # RPC
 # ──────────────────────────────────────────────────────────────────────────────
@@ -402,6 +436,25 @@ def test_the_view_model_produces_rows_and_series():
         )
         assert callable(getattr(model, source)), f"'{source}' is not callable"
         assert getattr(model, source)(), f"'{source}' rendered nothing after a run"
+
+
+def test_fixed_efficiencies_are_the_ones_typed_in():
+    """Fixing them held 0.2 and 0.8, whatever the sample was."""
+    from chisurf.plugins.burst.burst_gs.gui.view_model import BurstGsViewModel
+
+    model = BurstGsViewModel()
+    model.use_simulation = True
+    model.sim_n_bursts, model.sim_photons_per_burst = 40, 80
+    model.max_iterations = 60
+    model.fix_efficiencies = True
+    assert not model.compute()
+    assert "needs the efficiency of every state" in model.results_text
+    model.efficiencies = "0.25, 0.75"
+    assert model.compute()
+    assert model.analysis.fit.efficiencies == pytest.approx([0.25, 0.75])
+    assert "FRET efficiencies (held, not fitted):" in model.results_text
+    model.efficiencies = "0.25"
+    assert not model.compute()
 
 
 def test_a_failed_load_is_reported_not_raised():

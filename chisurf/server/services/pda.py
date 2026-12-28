@@ -89,6 +89,12 @@ def from_bursts(
     except (TypeError, ValueError) as exc:
         return service_error(f"malformed burst_slices/channels: {exc}", error_code=INVALID_INPUT)
 
+    if n_colors is not None and len(ch) < int(n_colors):
+        return service_error(
+            f"{int(n_colors)} colours need {int(n_colors)} groups of detection channels, "
+            f"got {len(ch)}",
+            error_code=INVALID_INPUT,
+        )
     if reading_routine is None:
         reading_routine = _recorded_container(slices)
     try:
