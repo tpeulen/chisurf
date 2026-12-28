@@ -164,6 +164,7 @@ class AccurateFretController:
                         "background_da",
                         "background_aa",
                         "_stored_rates",
+                        "_stored_note",
                     ):
                         setattr(self.model, field, getattr(value, field))
                     self.model._result = None
@@ -173,9 +174,15 @@ class AccurateFretController:
                     self.model._publish_parameters()
                 self.model.results_text = value.results_text
                 self.model.notify("file" if self._action == "load" else "result")
-                self.status = (
-                    "Burst table loaded." if self._action == "load" else "Accurate FRET calibrated."
-                )
+                self.status = "Burst table loaded."
+                if self._action == "calibrate":
+                    # what the data did not determine belongs beside "calibrated", not only in
+                    # the report: a factor left at 0 shifts every efficiency
+                    notes = value.result.calibration.messages
+                    self.status = "Accurate FRET calibrated."
+                    if notes:
+                        self.status += f" {'; '.join(notes)}."
+                    self.status += value.background_note()
             elif self._action == "dyes":
                 self.model._dyes = value
                 self.dyes_loaded = True

@@ -450,7 +450,6 @@ def strict_background(
             "photon_window": int(photon_window),
             "false_alarm": float(false_alarm),
             "iterations": int(iterations),
-            "rate_khz": float(rate_khz or 0.0),
         }
     )
     first = np.ascontiguousarray(first, dtype=np.int64)
@@ -462,9 +461,25 @@ def strict_background(
         h = r.histogram
         return {c: h[k] for k, c in enumerate(r.histogram_channels())}
 
-    r = sb.select()
+    # The iteration of StrictBackground.select(), from the rate of the gaps between neighbouring
+    # photons outside the widened bursts: select() starts from gaps that also step over every burst
+    # cut out, and with a burst per hundred background photons it then keeps nothing.
+    r = sb.keep_at(float("inf"))
     calls += 1
-    seconds, threshold, rate, done = r.seconds, r.threshold_khz, r.rate_khz, r.iterations
+    seconds = r.seconds
+    counted = r.selected_photons / seconds / 1e3 if seconds > 0 else 0.0
+    rate = float(rate_khz) if rate_khz else sb.gap_rate(counted)
+    done, threshold = 0, sb.factor() * rate
+    for done in range(1, max(1, int(iterations)) + 1):
+        if rate <= 0.0:  # not one photon outside the bursts: a background of zero
+            break
+        threshold = sb.factor() * rate
+        r = sb.keep_at(threshold)
+        calls += 1
+        seconds, before = r.seconds, rate
+        rate = sb.gap_rate(before)
+        if abs(rate - before) <= 0.01 * max(before, 1e-12):
+            break
     accepted = True
     if accept_hist is not None:
         accepted = r.photons > 0 and bool(accept_hist(hists(r)))
