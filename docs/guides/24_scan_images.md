@@ -23,6 +23,21 @@ pixel-wise observables: intensity, **fluorescence lifetime** (FLIM), FRET,
 phasors, and — for immobilised single molecules — per-pixel maximum-likelihood
 lifetime fits. This is the imaging counterpart of the burst analyses.
 
+:::{admonition} At a glance
+:class: tip
+**Aim.** Images from the photon file of a scanning microscope: the photon count,
+the mean micro-time, the phasor and the fitted lifetime of every pixel.
+
+**Data.** A photon file with the frame, line and pixel markers of the scanner;
+for a fitted lifetime also an instrument response. Without a file of your own:
+**Load example** in **6. Pixel-wise MLE** simulates a small scan.
+
+**Time.** About 15 minutes.
+
+**Result.** For the example the numbers are given in
+[Check your result](#check-your-result).
+:::
+
 ## In ChiSurf
 
 The engine is `tttrlib.CLSMImage`; the `microscopy/` plugin group provides the
@@ -188,6 +203,23 @@ The phasor plot of the same scan (40 MHz) with an ellipse cursor round the 1 ns 
 
 Pixel-wise MLE after **Load example** and **Run**: the simulated image decays in 1.5 ns on the left and 3.5 ns on the right, and the fitted map recovers both halves (medians 1.50 and 3.53 ns).
 ```
+
+## Check your result
+
+In **6. Pixel-wise MLE** press **Load example**, then **Run**. The example is a
+scan of 24 × 24 pixels and 6 frames with 250 photons per pixel and frame. The
+left half decays with 1.5 ns, the right half with 3.5 ns. Every pixel of every
+frame is fitted by itself, 3456 fits in all:
+
+| Half | Simulated $\tau$ (ns) | Median of the fits (ns) | Standard deviation of the fits (ns) |
+|---|---|---|---|
+| left | 1.5 | 1.50 | 0.10 |
+| right | 3.5 | 3.53 | 0.30 |
+
+The scatter is that of 250 photons per fit: it cannot be smaller than about
+$\tau/\sqrt{250}$, 0.09 and 0.22 ns. A map that shows two halves with these
+medians means that the channels, the instrument response and the fit window
+are read as intended.
 
 ## See also
 
