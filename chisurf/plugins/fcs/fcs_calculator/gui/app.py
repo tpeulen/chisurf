@@ -18,7 +18,7 @@ from emtk.i18n import tr
 from emtk.view_form import FormState, draw_form
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
-from chisurf.plugins.emtk_layout import action_button, action_caption, window_size
+from chisurf.plugins.emtk_layout import action_button, action_caption, tool_header, window_size
 
 from .model import ConfocalModel
 
@@ -153,20 +153,6 @@ class ConfocalApp(ImApp):
         if rect is not None:
             state.rects["import_json"] = tuple(rect)
 
-    def toolbar(self, width):
-        actions = (("guide", self.start_guide), ("help", self.help_window.show))
-        widths = [
-            im.calc_text_size(action_caption(key))[0] + 2 * im.get_style().frame_padding[0]
-            for key, _ in actions
-        ]
-        spacing = im.get_style().item_spacing[0]
-        im.dummy(max(1.0, width - sum(widths) - 2 * spacing), 1.0)  # right-aligned
-        for key, action in actions:
-            im.same_line()
-            if action_button(key):
-                action()
-            self.item_rects[key] = tuple(im.get_item_rect())
-
     def render(self):
         viewport = im.get_main_viewport()
         box = (*viewport.pos, *viewport.size)
@@ -177,7 +163,7 @@ class ConfocalApp(ImApp):
             tr("FCS confocal calculator") + "##confocal",
             flags=im.WindowFlags.NO_TITLE_BAR | im.WindowFlags.NO_RESIZE | im.WindowFlags.NO_MOVE,
         ):
-            self.toolbar(im.get_content_region_avail()[0])
+            tool_header(self)
             if im.begin_child("confocal_form", (0.0, 0.0)):
                 self.form.rects.clear()
                 draw_form(self.spec, self.model, self.form)

@@ -259,7 +259,7 @@ def test_the_merger_as_a_step_offers_its_result_and_not_a_second_example():
     assert not any("No curves yet" in text for text in texts)
     assert hub.child.model.status.startswith(f"{len(hub.child.model.correlations)} curves.")
     assert {"request_clear", "request_add", "request_save"} <= set(hub.child.item_rects)
-    assert not {"load_example", "request_guide", "request_help"} & set(hub.child.item_rects)
+    assert not {"load_example", "guide", "help"} & set(hub.child.item_rects)
     hub.app.close()
 
 

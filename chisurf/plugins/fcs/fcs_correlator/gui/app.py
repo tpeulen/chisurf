@@ -50,7 +50,7 @@ class FcsHubApp(ToolHubApp):
         steps: list[dict[str, Any]] = [
             {"name": "Correlator", "separator": True},
             {
-                "name": "1. Channel Definitions",
+                "name": "1. Detector setup",
                 "icon": "🎚️",
                 "role": "channel_def",
                 "plugin": "fcs/fcs_channel_preset",
@@ -229,7 +229,6 @@ class FcsHubApp(ToolHubApp):
             if self.correlator_model._tttr is not None:
                 child.status = f"{len(self.correlator_model._tttr):,} photons loaded."
         elif role == "merger":
-            child.as_workflow_step()
             correlations, folder = self.workflow.merger_input(self.correlator_model)
             if correlations:
                 child.set_correlations(

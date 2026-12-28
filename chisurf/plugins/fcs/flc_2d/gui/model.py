@@ -233,14 +233,6 @@ class _FlcModel:
         """Button action: announce that the analysis should run."""
         self.notify("start_run")
 
-    def request_help(self) -> None:
-        """Button action: ask the window to show the help."""
-        self.notify("show_help")
-
-    def request_guide(self) -> None:
-        """Button action: ask the window to start the guided tour."""
-        self.notify("start_tour")
-
     def export_settings(self) -> dict:
         """Return the settings to keep between sessions."""
         state = {name: getattr(self, name) for name in PERSISTED_SCALARS}

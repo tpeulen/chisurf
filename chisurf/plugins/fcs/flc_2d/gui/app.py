@@ -27,7 +27,7 @@ from emtk.view_form import FormState, draw_form, draw_sections
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
 from chisurf.emtk.image_canvas import ImageCanvas
 from chisurf.emtk.jobs import SnapshotJob
-from chisurf.plugins.emtk_layout import window_size
+from chisurf.plugins.emtk_layout import tool_header, window_size
 
 from .model import FlcModel
 
@@ -140,11 +140,7 @@ class FlcApp(ImApp):
 
     def _on_event(self, event: str) -> None:
         """Turn the buttons' ``start_*`` announcements into work (draw thread only)."""
-        if event == "show_help":
-            self.help_window.show()
-        elif event == "start_tour":
-            self.tour.start()
-        elif event == "start_run":
+        if event == "start_run":
             self.start_job("run")
         elif event == "start_simulate":
             self.start_job("simulate")
@@ -202,16 +198,21 @@ class FlcApp(ImApp):
         for key, name in (
             ("Open", "workspace_input_stream"),
             ("IRF", "workspace_input_irf"),
-            ("load_example", "load_example"),
             ("Run", "request_run"),
-            ("help", "request_help"),
-            ("guide", "request_guide"),
         ):
             if name in rects:
                 self.item_rects[key] = rects[name]
 
     def _draw_window(self, section: dict) -> None:
         """Draw one window's section; the toolbar also names the buttons the guide points at."""
+        if section.get("title") == "Toolbar":
+            tool_header(
+                self,
+                example=self.load_example,
+                example_tip=tr("Generate a synthetic two-state exchange photon stream."),
+                enabled=not self.job.busy,
+                separator=False,
+            )
         # A panel's title is its tab's; a custom section draws its own caption.
         if section.get("type") == "panel":
             draw_sections(section.get("sections") or [], self.model, self.form, 1, True)

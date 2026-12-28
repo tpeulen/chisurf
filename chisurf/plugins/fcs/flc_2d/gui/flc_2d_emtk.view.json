@@ -21,32 +21,14 @@
             },
             {
               "type": "button_row",
-              "description": "Simulate a stream, run the analysis, or open the help and the guided tour.",
+              "description": "Run the analysis.",
               "buttons": [
-                {
-                  "action": "load_example",
-                  "label": "Load example",
-                  "icon": "🧪",
-                  "description": "Generate a synthetic two-state exchange photon stream."
-                },
                 {
                   "action": "request_run",
                   "label": "Run",
                   "role": "primary",
                   "icon": "▶️",
                   "description": "Build 2D-FDC and resolve lifetimes."
-                },
-                {
-                  "action": "request_help",
-                  "label": "Help",
-                  "icon": "❓",
-                  "description": "Open the help for this window."
-                },
-                {
-                  "action": "request_guide",
-                  "label": "Guide",
-                  "icon": "📖",
-                  "description": "Start a step-by-step tour that points at the real controls."
                 }
               ]
             }

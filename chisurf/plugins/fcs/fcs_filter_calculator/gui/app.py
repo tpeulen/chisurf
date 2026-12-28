@@ -20,7 +20,7 @@ from chisurf.emtk.channel_definition import ChannelDefinitionWidget
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
 from chisurf.emtk.idle import RestsWhenIdle
 from chisurf.emtk.residual_plot import ResidualPlot, Residuals
-from chisurf.plugins.emtk_layout import window_size
+from chisurf.plugins.emtk_layout import explain_greyed, tool_header, window_size
 from chisurf.plugins.tttr.tttr_splitter.gui.jobs import BackgroundJob
 
 from .model import FilterModel
@@ -420,7 +420,9 @@ class FilterApp(RestsWhenIdle, TourTarget, ImApp):
     def form(self, name, spec=None, panel=None):
         state = self.forms.setdefault(name, FormState(on_used=self._used))
         state.rects.clear()
-        draw_form((spec or SPEC[name]), panel or self.panel, state, titles=False)
+        spec, panel = spec or SPEC[name], panel or self.panel
+        explain_greyed(spec, panel)
+        draw_form(spec, panel, state, titles=False)
         self.item_rects.update(state.rects)
         for source, alias in ALIASES.items():
             if source in state.rects:
@@ -475,6 +477,12 @@ class FilterApp(RestsWhenIdle, TourTarget, ImApp):
         self.remember("data", tuple(box))
 
     def draw_sources(self, box):
+        tool_header(
+            self,
+            example=self.load_example,
+            example_tip=tr("Restore the detector-convolved synthetic 70/30 example."),
+            enabled=not self.job.running,
+        )
         self.form("toolbar")
         if self.job.running:
             im.text_disabled(tr("Computing ..."))

@@ -21,7 +21,7 @@ from emtk.i18n import tr
 from emtk.view_form import FormState, draw_form
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
-from chisurf.plugins.emtk_layout import window_size, without_actions
+from chisurf.plugins.emtk_layout import tool_header, window_size
 from chisurf.plugins.tttr.tttr_splitter.gui.jobs import BackgroundJob
 
 from .model import MergerModel, read_files, read_folder
@@ -63,7 +63,7 @@ class _Form:
 
     def enabled(self, name):
         app, m = self._app, self._app.model
-        if name in ("request_stop", "request_guide", "request_help"):
+        if name == "request_stop":
             return True
         if app.job.running:
             return False
@@ -90,12 +90,6 @@ class _Form:
 
     def request_stop(self):
         self._app.job.stop()
-
-    def request_help(self):
-        self._app.help.show()
-
-    def request_guide(self):
-        self._app.tour.start()
 
 
 class MergerApp(ImApp):
@@ -144,10 +138,6 @@ class MergerApp(ImApp):
         self.docks.add_window("mean", "FCS Merged", self.draw_mean, dock="mean", closable=False)
         self.native_layouts = {"main": self.docks}
         super().__init__(gui=self.render, continuous=False)
-
-    def as_workflow_step(self):
-        """Shown as a step of the FCS workflow, which has its own example, guide and help."""
-        self.spec = without_actions(self.spec, ("load_example", "request_guide", "request_help"))
 
     # -- the stream's API, kept for its tests and the host ------------------------------
     @property
@@ -380,6 +370,14 @@ class MergerApp(ImApp):
 
     def draw_files(self, box):
         self.item_rects["files"] = tuple(box)
+        tool_header(
+            self,
+            example=self.load_example,
+            example_tip=tr(
+                "Write four simulated single-diffusion curves into the settings folder and load them, so the merger can be tried without data of your own."
+            ),
+            enabled=not self.job.running,
+        )
         self.form.rects.clear()
         draw_form(self.spec, self.form_model, self.form)
         self.item_rects.update(self.form.rects)

@@ -461,12 +461,26 @@ def test_help_window_shows_from_the_button():
     from chisurf.plugins.fcs.flc_2d.gui.app import make_app
 
     app = make_app()
-    app.model.request_help()
-    for _ in range(3):
-        painter = RecordingPainter()
-        app.draw(painter, 0, 0, 1200, 800)
-    assert any("2D-FLCS" in s for s in painter.strings)
-    app.model.request_guide()
+
+    def draw():
+        for _ in range(3):
+            painter = RecordingPainter()
+            app.draw(painter, 0, 0, 1200, 800)
+        return painter
+
+    def press(name):
+        draw()
+        x, y, w, h = app.item_rects[name]
+        app.press(x + w / 2, y + h / 2)
+        draw()
+        app.release()
+        return draw()
+
+    press("help")
+    assert app.help_window.open
+    assert any("2D-FLCS" in s for s in draw().strings)
+    app.help_window.close()
+    press("guide")
     assert app.tour.active
 
 
