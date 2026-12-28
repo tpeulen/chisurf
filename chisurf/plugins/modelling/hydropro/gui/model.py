@@ -20,7 +20,7 @@ from typing import Callable
 
 from ..core import HydroProSettings, HydroResult, run_hydro
 
-DOWNLOAD_URL = "https://leonardo.inf.um.es/macromol/programs/hydro%2B%2B/hydro%2B%2B.htm"
+DOWNLOAD_URL = "https://leonardo.inf.um.es/macromol/programs/hydropro/hydropro.htm"
 #: The file dialogs' filters.
 STRUCT_FILTER = "Structural files (*.pdb *.txt *.bea *.*)"
 EXE_FILTER = "Executables (*.exe *.cmd *.bat);;All files (*.*)"
