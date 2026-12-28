@@ -68,12 +68,14 @@ def test_undo_and_redo_give_the_result_back_with_its_errors():
     assert program.run(fit)["chi2r"] == pytest.approx(done, rel=1e-6)
 
 
-def test_a_chain_stopped_half_way_leaves_the_fit_as_it_was():
+def test_a_chain_stopped_half_way_leaves_the_fit_as_it_was(tmp_path):
     program = Program()
     fit = lifetime_fit(program, decay(1e6, 0, (1.0, 4.0), background=5.0))
     program.run(fit)
     before = _shown(program, fit)
-    job = fit_services.fit_sample_start(program.state, fit_uid=fit, n_steps=100_000, n_runs=1)
+    job = fit_services.fit_sample_start(
+        program.state, fit_uid=fit, n_steps=100_000, n_runs=1, target_directory=str(tmp_path)
+    )
     assert job["ok"], job
 
     def status():

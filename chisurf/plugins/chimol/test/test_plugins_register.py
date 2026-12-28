@@ -15,6 +15,7 @@ nothing else; the in-tree plugins are ordinary plugins. What is pinned:
 
 from __future__ import annotations
 
+import os
 import zipfile
 
 import chimol
@@ -256,12 +257,30 @@ def test_compose_builds_a_smaller_cmd():
     assert cmd._registry.resolve("ray") is None
 
 
-@pytest.mark.slow
-def test_the_browser_zip_ships_the_builtin_plugins_and_no_qt(tmp_path):
+@pytest.fixture(scope="module")
+def browser_zip(tmp_path_factory):
+    """The archive of the web page.
+
+    The packer refuses to build it while the data of a shipped demo is missing or altered, so no
+    page goes out without them. A computer that never fetched that data has no archive to look at
+    and skips with the packer's words (which file, how to get it); CI fetches it, so there the
+    refusal is a failure.
+    """
     from chimol.hosts.web import serve
 
-    archive = serve.pack(tmp_path / "chimol.zip")
-    names = zipfile.ZipFile(archive).namelist()
+    try:
+        archive = serve.pack(tmp_path_factory.mktemp("page") / "chimol.zip")
+    except serve.MissingDemoData as missing:
+        if os.environ.get("CI"):
+            raise
+        pytest.skip(str(missing))
+    with zipfile.ZipFile(archive) as opened:
+        yield opened
+
+
+@pytest.mark.slow
+def test_the_browser_zip_ships_the_builtin_plugins_and_no_qt(browser_zip):
+    names = browser_zip.namelist()
     for ref in BUILTIN:
         pkg = ref.partition(":")[0].replace(".", "/")
         assert f"{pkg}/__init__.py" in names, f"{pkg} is not in the zip"
@@ -270,7 +289,7 @@ def test_the_browser_zip_ships_the_builtin_plugins_and_no_qt(tmp_path):
     assert "chimol/plugins/api.py" in names
 
 
-def test_the_browser_zip_ships_its_dependencies_data_and_not_only_their_code(tmp_path):
+def test_the_browser_zip_ships_its_dependencies_data_and_not_only_their_code(browser_zip):
     """A dependency is not only its modules.
 
     emtk is packed from wherever it is installed, and for a while that meant
@@ -279,26 +298,28 @@ def test_the_browser_zip_ships_its_dependencies_data_and_not_only_their_code(tmp
     glyph atlas had been left behind. Every string in the chrome is measured
     with that file; a zip without it is a zip that cannot draw.
     """
-    from chimol.hosts.web import serve
-
-    names = zipfile.ZipFile(serve.pack(tmp_path / "chimol.zip")).namelist()
+    names = browser_zip.namelist()
     assert "emtk/im.py" in names, "the toolkit itself is missing"
     assert "emtk/atlas/chrome.json" in names, "the glyph metrics are missing"
     assert "emtk/atlas/chrome.png" in names, "the glyph image is missing"
 
 
-def test_the_zip_knows_which_build_it_is(tmp_path):
+def test_the_zip_ships_the_demo_data_the_repository_does_not_carry(browser_zip):
+    from chimol.plugins.demos.fetch import registry
+
+    bulk = {f"chimol/data/{key}" for key in registry()}
+    assert bulk and bulk <= set(browser_zip.namelist())
+
+
+def test_the_zip_knows_which_build_it_is(browser_zip):
     """A page has no installed metadata to ask, so the packer writes it down.
 
     `diagnose` in the browser answered "chimol (source checkout)" for every
     build ever served -- and "which build is this?" is the first question asked
     of a bug reported from a web page.
     """
-    from chimol.hosts.web import serve
-
-    archive = zipfile.ZipFile(serve.pack(tmp_path / "chimol.zip"))
-    assert "chimol/_version.py" in archive.namelist()
-    baked = archive.read("chimol/_version.py").decode()
+    assert "chimol/_version.py" in browser_zip.namelist()
+    baked = browser_zip.read("chimol/_version.py").decode()
     assert repr(chimol.__version__) in baked, baked
 
 
