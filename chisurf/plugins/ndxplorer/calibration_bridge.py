@@ -232,14 +232,18 @@ def background_from_container(source) -> dict:
     """The per-detector background **rates** stored in a measurement, as ndX constants.
 
     ``{"Bg_G|G": kHz, "Bg_R|G": kHz, "Bg_R|R": kHz}`` for the detectors the measurement has
-    an estimate for; empty when it carries none. *source* is the container or a
-    run path inside one. ndX reads it (with tttrlib alone): see
+    an estimate for; empty when it carries none. *source* is the container (its newest
+    run's rates) or a run path inside one (that run's own). ndX reads it (with tttrlib alone): see
     :func:`ndxplorer.analysis.fret_background.stored_background_constants`.
     """
     from ndxplorer.analysis.fret_background import stored_background_constants
 
+    from chisurf.plugins.core.formats.address import split_address
+
     path = _container_of(source)
-    return stored_background_constants(str(path)) if path is not None else {}
+    if path is None:
+        return {}
+    return stored_background_constants(str(path), str(split_address(source)[1] or "").strip("/"))
 
 
 #: Artifact the Accurate FRET step writes into a measurement. Its rows are the

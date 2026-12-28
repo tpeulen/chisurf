@@ -21,10 +21,14 @@ _log = logging.getLogger(__name__)
 __all__ = [
     "NamedWorkspaceInput",
     "input_spec",
+    "estimate_run_background",
     "is_burst_source",
     "photon_file",
+    "plain_errors",
     "register_container",
+    "run_fret_streams",
     "run_of",
+    "run_setup",
 ]
 
 
@@ -34,6 +38,26 @@ def is_burst_source(address) -> bool:
 
     path = Path(str(address))
     return path.is_dir() or burst_tree.is_container_path(path)
+
+
+def plain_errors(*errors: type[Exception]):
+    """Decorator of a burst command: a run that is not there or holds no bursts (and any of
+    *errors*) is an error line of the command, not a traceback."""
+    import functools
+
+    import click
+
+    def decorate(command):
+        @functools.wraps(command)
+        def wrapped(*args, **kwargs):
+            try:
+                return command(*args, **kwargs)
+            except (FileNotFoundError, *errors) as exc:
+                raise click.ClickException(str(exc)) from exc
+
+        return wrapped
+
+    return decorate
 
 
 def run_of(address) -> str:
@@ -68,6 +92,62 @@ def recorded_setup_for_runs(addresses: Iterable[str]) -> dict:
             "Some selected burst runs have no recorded detector setup; select one run at a time."
         )
     return setup
+
+
+def run_setup(address) -> dict:
+    """The detector setup of one burst run: the one its search recorded, else the one stored with
+    the container's background estimate (:func:`.alternation_model.container_setup`); ``{}``: none.
+
+    Every step that is given only a run reads its setup here, so the hub, the command line and
+    Python apply the same detectors and gates.
+    """
+    from chisurf.plugins.burst.alex_suite.gui.alternation_model import container_setup
+    from chisurf.plugins.core.formats.address import split_address
+
+    recorded = recorded_setup_for_runs([address])
+    if recorded:
+        return recorded
+    container, _member = split_address(str(address))
+    return container_setup(container) if container is not None else {}
+
+
+def run_fret_streams(address) -> dict:
+    """The donor and FRET-acceptor streams of a burst run's own setup, as engine settings:
+    ``donor_channels``, ``donor_micro_time_ranges`` (inclusive), ``acceptor_*``,
+    ``micro_time_resolution_ps`` and, where recorded, ``file_type``. ``{}``: the run records no
+    detectors, and the caller's own channels apply.
+
+    Without the gates a PIE or ALEX run counts the directly excited acceptor photons as FRET.
+    """
+    from chisurf.core.fluorescence.burst.streams import fret_pair_from_workflow
+
+    setup = run_setup(address)
+    if not setup.get("detectors"):
+        return {}
+    pair = fret_pair_from_workflow({"channel_settings": setup})
+    return {**pair["settings"], "micro_time_resolution_ps": pair["micro_time_resolution_ps"]}
+
+
+def estimate_run_background(address) -> dict[str, float]:
+    """Estimate the background of one burst run from the photons around its bursts (the strict
+    selection the hub and the ALEX Suite use), store it as ``<run>/background`` and return the
+    rates (kHz) per detector; ``{}``: the run records no detectors, or too few photons were kept."""
+    from chisurf.core.fluorescence.burst.background import _applied_detectors
+    from chisurf.plugins.core.formats.analysis_path import split_container_path
+    from chisurf.plugins.core.formats.fluorescence.run_background import write_strict_background
+    from chisurf.plugins.core.formats.pto import Measurement, queue_writers
+    from chisurf.plugins.core.formats.staging import open_tttr
+
+    container, run = split_container_path(address)
+    streams = run_fret_streams(address)
+    if container is None or not streams:
+        return {}
+    tttr = open_tttr(str(container))
+    detectors = _applied_detectors(
+        tttr, run_setup(address)["detectors"], streams["micro_time_resolution_ps"]
+    )
+    with queue_writers(60.0), Measurement.open(container, writable=True) as measurement:
+        return write_strict_background(measurement, tttr, detectors, run=run)
 
 
 class NamedWorkspaceInput(WorkspaceInputMixin):

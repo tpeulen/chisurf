@@ -49,8 +49,8 @@ def test_background_counts_are_rate_times_duration(bursts):
 
 
 def test_subtracting_the_background_recovers_the_true_efficiency(bursts):
-    on, _ = jobs.corrections(bursts, FACTORS, False, subtract_background=True)
-    off, _ = jobs.corrections(bursts, FACTORS, False, subtract_background=False)
+    on, _, _ = jobs.corrections(bursts, FACTORS, False, subtract_background=True)
+    off, _, _ = jobs.corrections(bursts, FACTORS, False, subtract_background=False)
     e_on = float(np.median(jobs.unpack(on["E"])))
     e_off = float(np.median(jobs.unpack(off["E"])))
     assert abs(e_on - TRUE_E) < 0.01, e_on
@@ -59,7 +59,7 @@ def test_subtracting_the_background_recovers_the_true_efficiency(bursts):
 
 
 def test_the_factors_reported_stay_the_four_scalars(bursts):
-    _, used = jobs.corrections(bursts, FACTORS, False)
+    _, used, _ = jobs.corrections(bursts, FACTORS, False)
     assert used == FACTORS
 
 

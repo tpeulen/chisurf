@@ -17,6 +17,7 @@ import copy
 import json
 import logging
 import threading
+import time
 from functools import partial
 from pathlib import Path
 from typing import Any
@@ -25,12 +26,14 @@ from emtk.i18n import tr
 
 from chisurf.core.setup_channel_definition import ChannelDefinition
 from chisurf.emtk.background_build import BackgroundBuild
+from chisurf.emtk.jobs import SnapshotJob
 from chisurf.emtk.tool_hub import ToolHubApp
 
 from ..workflow_context import (
     BurstWorkflowContext,
     analysis_path,
     burst_sources,
+    files_without_bursts,
     folder_from_result,
     materialize_handoff,
     searched_runs,
@@ -57,6 +60,11 @@ NEEDS_BURSTS = frozenset(
 )
 #: Steps that read a burst run of a measurement container (``m.pto/<run>``) and store beside it.
 RUN_STEPS = ("variance", "cleanup")
+#: Steps that compute one result per burst run, by their own model: once the first measurement has its
+#: result, the others get the same settings (:meth:`BurstAnalysisHubApp._follow_runs`).
+FOLLOWED_STEPS = ("variance", "two_cde", "cleanup")
+#: Steps that work on one burst run: with several measurements they read the first, and say so.
+ONE_RUN_STEPS = frozenset({"h2mm", "browser", "accurate_fret", "burst_gs"})
 #: Steps that read the measurements: they open once Data Selection has files.
 NEEDS_FILES = frozenset({"selection", "background", "irf_bg"})
 
@@ -209,6 +217,8 @@ MLE_ROLES = ("mle", "segment_mle")
 #: Seconds the second stage of the warm-up waits: its imports hold the interpreter in long stretches,
 #: and the window's first frames need it for themselves.
 WARM_LATER_S = 1.0
+#: How long closing waits for the workers that write into the containers, seconds.
+CLOSE_WAIT_S = 10.0
 
 
 def _warm_steps() -> None:
@@ -269,6 +279,17 @@ class BurstAnalysisHubApp(ToolHubApp):
         threading.Thread(target=_warm_steps, name="burst-warm", daemon=True).start()
         self._fusion_source: Path | None = None
         self._fused_folder: Path | None = None
+        #: Steps that were busy when their input changed: handed over once they are idle (render).
+        self._waiting: set[str] = set()
+        #: ``{role: the result the other measurements were last brought up to}``.
+        self._followed: dict[str, Any] = {}
+        self._no_bursts = False  # the last burst search found none in any file
+        self._without_bursts: list[str] = []  # ... or none in these: later steps leave them out
+        self._background_threads: list[threading.Thread] = []
+        #: What a background computation of another measurement could not do (shown once).
+        self._follow_errors: list[str] = []
+        #: When and what :meth:`search_outdated` last found.
+        self._outdated: tuple[float, bool] = (0.0, False)
         #: A burst run Accurate FRET was handed while busy (taken up by :meth:`_take_pending_table`).
         self._pending_table = ""
         #: ``{(role, what): signature}`` of what each step was last handed, so an unchanged hand-off is not
@@ -589,7 +610,13 @@ class BurstAnalysisHubApp(ToolHubApp):
         # The run the search wrote (into the project's analysis container) is what the later
         # steps read -- by its address, ``<container>/<run>``, so a new search is a new input
         # for them. Only a search that wrote no container gets one written here.
-        sources = searched_runs(result, model.files) or materialize_handoff(
+        # A file without bursts is left out; when no file has any, the later steps still get the
+        # new, empty runs: what they show of the search before must go.
+        empty = files_without_bursts(model.files, model.frames_by_file)
+        self._no_bursts = not model.n_bursts
+        self._without_bursts = [f.name for f in empty] if model.n_bursts else []
+        holding = [f for f in model.files if f not in empty] if model.n_bursts else []
+        sources = searched_runs(result, holding or model.files) or materialize_handoff(
             self.context,
             model.frames_by_file,
             run_name=legacy_folder.name if legacy_folder is not None else _search_run(model),
@@ -618,6 +645,9 @@ class BurstAnalysisHubApp(ToolHubApp):
             # at once, each in a process of its own (background_tasks): while the user sets up Burst
             # MLE, without taking the interpreter from it or from the window
             self._run_in_background()
+        if self._no_bursts:  # Next and the fast-forward stay here: there is nothing to go on with
+            self._ff_queue, self._pending_next = [], False
+            self.status = self.summary()
         self.wants_frame = True
 
     def _on_fused_folder(self, folder: str) -> None:
@@ -632,6 +662,12 @@ class BurstAnalysisHubApp(ToolHubApp):
         self._fusion_source = self.context.burst_folder
         self._fused_folder = path
         self.context.set_burst_folder(path)
+        if run:
+            # one fused run per measurement: the later steps read them all, not only the first
+            fusion = getattr(self.children.get("fusion"), "model", None)
+            written = [Path(p) for p in getattr(fusion, "written_runs", ())]
+            if path in written:
+                self.context.bur_files = written
         # A legacy folder is what the folder-reading steps read; a run is read as a run.
         self.context.legacy_burst_folder = None if run else path
         self._apply_downstream(skip=("data", "selection", "fusion"))
@@ -736,7 +772,17 @@ class BurstAnalysisHubApp(ToolHubApp):
                 except Exception:  # noqa: BLE001 - the report stays in the context
                     logging.getLogger(__name__).exception("writing the calibration report")
 
-        threading.Thread(target=work, name="burst-calibration-report", daemon=True).start()
+        thread = threading.Thread(target=work, name="burst-calibration-report", daemon=True)
+        self._background_threads = [t for t in self._background_threads if t.is_alive()]
+        self._background_threads.append(thread)
+        thread.start()
+
+    def close(self) -> None:
+        """Close the steps, after a short wait for what is still being written into the containers."""
+        end = time.monotonic() + CLOSE_WAIT_S
+        for thread in self._background_threads:
+            thread.join(max(0.0, end - time.monotonic()))
+        super().close()
 
     def apply_reference_g(self, values: dict) -> int:
         """Write the reference dye's G factors into the setup's G-Factor column (step 0); returns
@@ -767,6 +813,42 @@ class BurstAnalysisHubApp(ToolHubApp):
             return False
         self._handed[(role, what)] = sig
         return True
+
+    def _runs(self) -> list[Path]:
+        """What the later steps read, one burst run per measurement; the first is what a step that
+        takes one run gets (:func:`..workflow_context.analysis_path`)."""
+        from chisurf.plugins.core.formats.analysis_path import is_container_path
+
+        first = analysis_path(self.context)
+        if first is None:
+            return []
+        if not is_container_path(first):
+            return [first]
+        rest = [Path(p) for p in burst_sources(self.context)]
+        return [first, *(p for p in rest if p != first and is_container_path(p))]
+
+    def search_outdated(self) -> bool:
+        """Whether the setup, the files or the search settings changed since the bursts the later
+        steps read were searched (looked up a few times a second at most: it is asked every frame)."""
+        if not (self.context.burst_folder or self.context.bur_files):
+            return False
+        now = time.monotonic()
+        if now - self._outdated[0] < 0.3:
+            return self._outdated[1]
+        selection = self.children.get("selection")
+        stored = getattr(selection, "stored_key", None)
+        outdated = False
+        if (
+            selection is not None
+            and stored is not None
+            and not getattr(selection, "running", False)
+        ):
+            try:
+                outdated = selection.model.search_key() != stored
+            except Exception:  # noqa: BLE001 - settings that make no search: nothing to compare
+                outdated = True
+        self._outdated = (now, outdated)
+        return outdated
 
     def _setup_payload(self) -> dict[str, Any]:
         settings = dict(self.context.channel_settings or {})
@@ -834,8 +916,9 @@ class BurstAnalysisHubApp(ToolHubApp):
             child.model.folder_written = self._on_fused_folder
         folder = self.context.burst_folder
         if folder is not None and str(folder) != str(child.output_folder or ""):
-            if self._changed("fusion", "folder", str(folder)):
-                child.set_folder(str(folder))
+            runs = [str(r) for r in self._runs()] if folder == analysis_path(self.context) else []
+            if self._changed("fusion", "folder", [str(folder), runs]):
+                child.set_folder(str(folder), runs[1:])
 
     def _to_two_cde(self, child) -> None:
         settings = self.context.channel_settings
@@ -843,6 +926,7 @@ class BurstAnalysisHubApp(ToolHubApp):
             child.model.apply_channel_settings(settings)
         folder = analysis_path(self.context)
         if folder is not None and child.model.folder != str(folder):
+            child.controller.release()  # a computation of the run before is not this run's
             child.model.set_folder(str(folder))
 
     def _to_run_step(self, role: str, child) -> None:
@@ -1049,22 +1133,39 @@ class BurstAnalysisHubApp(ToolHubApp):
         context = {}
         if folder is not None:
             context["burst_folder"] = str(folder)
+        if _working(child):
+            # A finished fit brings the state it started with back: it is stopped, and the step
+            # takes the new bursts once it is.
+            if self._handed.get(("h2mm", "context")) != _signature(context):
+                child.model.stop()
+                self._waiting.add("h2mm")
+            return
         if self._changed("h2mm", "context", context):
             child.model.apply_workflow_context(context)
 
     def _to_browser(self, child) -> None:
         folder = analysis_path(self.context)
-        if folder is None or child.model.table is not None:
+        if folder is None:
             return
         if child.controller is not None and child.controller.running:
+            self._waiting.add("browser")
             return
         if self._changed("browser", "folder", str(folder)):
             child.load_folder(folder)
 
     def _to_burst_fcs(self, child) -> None:
         folder = self.context.burst_folder
-        if folder is not None and not child.controller.checked_files():
-            child.controller.add_files([str(folder)])
+        if folder is None:
+            return
+        if child.controller.running:
+            self._waiting.add("burst_fcs")
+            return
+        runs = [str(r) for r in self._runs()] if folder == analysis_path(self.context) else []
+        if self._changed("burst_fcs", "runs", runs or [str(folder)]):
+            # new bursts are new inputs: the previous ones and their curves go
+            if child.controller.files:
+                child.controller.clear()
+            child.controller.add_files(runs or [str(folder)])
 
     def _to_burst_gs(self, child) -> None:
         settings = self.context.channel_settings
@@ -1072,7 +1173,11 @@ class BurstAnalysisHubApp(ToolHubApp):
             child.model.apply_channel_settings(settings)
         # The run the later steps read (a fused run after Fusion), as the workspace hands it.
         run = analysis_path(self.context)
-        if run is not None and child.controller is not None and not child.model.bur_files:
+        if (
+            run is not None
+            and child.controller is not None
+            and self._changed("burst_gs", "run", str(run))
+        ):
             child.controller.set_run(str(run))
 
     def _to_accurate_fret(self, child) -> None:
@@ -1101,24 +1206,48 @@ class BurstAnalysisHubApp(ToolHubApp):
         if self._changed("accurate_fret", "table", table):
             child.controller.load(table)
 
+    def _hand_to_waiting(self) -> None:
+        """Hand the context to the steps that were busy when it changed and are idle now."""
+        for role in list(self._waiting):
+            child = self.children.get(role)
+            if _working(child):
+                self.wants_frame = True
+                continue
+            self._waiting.discard(role)
+            if child is None:
+                continue
+            try:
+                self.on_select(role, child)
+            except Exception as exc:  # noqa: BLE001 - shown in the status line
+                self.status = f"{role}: {type(exc).__name__}: {exc}"
+
     def _to_background(self, child) -> None:
         controller = child.controller
         if controller is None:
             return
-        if self.context.raw_files and not child.model.files:
+        if controller.running:
+            self._waiting.add("background")
+            return
+        paths = [str(p) for p in self.context.raw_files]
+        if paths and (self._changed("background", "files", paths) or not child.model.files):
             # each file's rates go into its workspace dataset's analysis container, where ndX
             # reads them (Bg_G|G, Bg_R|G, Bg_R|R), never beside the photons
             data = self.children.get("data")
             sources = getattr(getattr(data, "model", None), "sources", None) or {}
-            paths = [str(p) for p in self.context.raw_files]
+            for path in [p for p in child.model.files if p not in paths]:
+                controller.remove_file(path)
             controller.take_photons(paths, [sources.get(p, "") for p in paths])
         # Compute on arrival: nothing is asked that the data cannot answer.
         reason = getattr(child.model, "can_estimate", lambda: None)()
-        if (
-            not getattr(child.model, "diagnostics", None)
-            and reason is None
-            and not controller.running
-        ):
+        channels = {
+            name: [(info or {}).get("chs"), (info or {}).get("micro_time_ranges")]
+            for name, info in getattr(child.model, "_channels", dict)().items()
+        }
+        # Rates of other files or detectors are not this measurement's, and each burst run has its
+        # own (the photons around its bursts): a new search or a fusion is estimated again.
+        runs = [str(r) for r in self.context.bur_files]
+        new = self._changed("background", "input", [list(child.model.files), channels, runs])
+        if (new or not getattr(child.model, "diagnostics", None)) and reason is None:
             controller.run()
         elif reason is not None:
             # A refusal is a state the user has to be able to act on: dropping it
@@ -1132,8 +1261,16 @@ class BurstAnalysisHubApp(ToolHubApp):
         controller = child.controller
         if controller is None:
             return
-        if self.context.raw_files and not child.model.files:
-            controller.add_files([str(p) for p in self.context.raw_files])
+        paths = [str(p) for p in self.context.raw_files]
+        if not paths:
+            return
+        if getattr(controller, "running", False):
+            self._waiting.add("irf_bg")
+            return
+        if self._changed("irf_bg", "files", paths) or not child.model.files:
+            if child.model.files:
+                child.model.clear()  # the patterns of the files before
+            controller.add_files(paths)
 
     # -- the rail ------------------------------------------------------------------------------------------ #
     def panel_enabled(self, role: str) -> bool:
@@ -1144,7 +1281,7 @@ class BurstAnalysisHubApp(ToolHubApp):
         if role in NEEDS_FILES:
             return bool(self.context.raw_files)
         if role == "more":
-            return self.step_done("mle")
+            return self.step_done("selection") and self.step_done("mle")
         return True
 
     def disabled_reason(self, role: str) -> str:
@@ -1166,7 +1303,7 @@ class BurstAnalysisHubApp(ToolHubApp):
         if role == "data":
             return bool(ctx.raw_files)
         if role == "selection":
-            return ctx.burst_folder is not None or bool(ctx.bur_files)
+            return (ctx.burst_folder is not None or bool(ctx.bur_files)) and not self._no_bursts
         if role == "fusion":
             return self._fused_folder is not None
         if role == "two_cde":
@@ -1191,6 +1328,8 @@ class BurstAnalysisHubApp(ToolHubApp):
             return f"✓ ({len(ctx.raw_files)})"
         if role == "more" and self.step_done("more"):
             return f"✓ ({self.children['more'].done_count()})"
+        if role == "selection" and self.search_outdated():
+            return "•"  # its bursts are those of the setup, files or settings before
         if self.step_done(role):
             return "✓"
         if role in ("variance", "two_cde", "mle", "h2mm") and ctx.burst_folder:
@@ -1215,8 +1354,8 @@ class BurstAnalysisHubApp(ToolHubApp):
             self._pending_next
             or self.fast_forwarding
             or bool(self._resync)
-            or any(not f.done() for f in getattr(self, "_background_futures", ()))
-            or any(t.is_alive() for t in getattr(self, "_background_threads", ()))
+            or bool(self._waiting)
+            or any(t.is_alive() for t in self._background_threads)
             or any(
                 getattr(target, attr, False) is True
                 for child in self.children.values()
@@ -1278,117 +1417,109 @@ class BurstAnalysisHubApp(ToolHubApp):
         Bg_G|G / Bg_R|G / Bg_R|R; in Simple mode the steps not shown (BVA, 2CDE) run with their
         defaults too, so their results exist for the browser and the export."""
         self._estimate_background()
-        if self.advanced:
+        if self.advanced or self._no_bursts or not self._runs():
             return
-        runs = [Path(p) for p in (self.context.bur_files or ())]
-        if not runs and self.context.burst_folder is not None:
-            runs = [Path(self.context.burst_folder)]
-        if not runs:
-            return
-        self._run_variance_in_background(runs)
-        role = "two_cde"
-        if self.step_done(role):
-            return
-        try:
-            child = self.ensure_child(role)
-            if child is None:
-                return
-            self.on_select(role, child)
-            controller = getattr(child, "controller", None)
-            if controller is None or getattr(controller, "running", False):
-                return
-            from ..more_samples import _stamp_args
-            from . import background_tasks
-
+        for role in ("variance", "two_cde"):
             try:
-                started = background_tasks.start_two_cde(controller)
-            except Exception:  # noqa: BLE001 - computed by the step itself instead
-                logging.getLogger(__name__).exception("%s: no background task", role)
-                started = False
-            if not started:
-                controller.run(force=True, explicit=False)
-            if len(runs) > 1:
-                settings = dict(child.model.settings())
-                futures = list(getattr(self, "_background_futures", []))
-                for other_run in runs[1:]:
-                    try:
-                        fp, inps, par = _stamp_args(role, other_run, settings)
-                        fut = background_tasks.pool().submit(
-                            background_tasks.two_cde_task, str(other_run), settings, fp, inps, par
-                        )
+                child = self.ensure_child(role)
+                if child is None or self.step_done(role):
+                    continue
+                self.on_select(role, child)  # the variance computes on arrival
+                if role == "two_cde" and not child.controller.running:
+                    self._start_two_cde(child.controller)
+            except Exception as exc:  # noqa: BLE001 - a background check must not stop the pipeline
+                self.status = f"{role}: {type(exc).__name__}: {exc}"
 
-                        def _on_done(f, r=other_run):
-                            from chisurf.core.project.analysis import container_changed
+    @staticmethod
+    def _start_two_cde(controller) -> None:
+        """2CDE in a task process of its own, else as the step itself computes it."""
+        from . import background_tasks
 
-                            try:
-                                f.result()
-                                container_changed(r)
-                            except Exception as exc:  # noqa: BLE001 - one sample must not stop the rest
-                                logging.getLogger(__name__).warning(
-                                    "Batch %s failed for %s: %s", role, r, exc
-                                )
-
-                        fut.add_done_callback(_on_done)
-                        futures.append(fut)
-                    except Exception as exc:  # noqa: BLE001
-                        logging.getLogger(__name__).warning(
-                            "%s background batch task failed for %s: %s", role, other_run, exc
-                        )
-                self._background_futures = futures
-        except Exception as exc:  # noqa: BLE001 - a background check must not stop the pipeline
-            self.status = f"{role}: {type(exc).__name__}: {exc}"
-
-    def _run_variance_in_background(self, runs: list[Path] | None = None) -> None:
-        """BVA and SVA with their defaults (Simple mode): the step's own model computes the first run
-        in its thread and stores beside the bursts; further runs get the same settings in threads."""
         try:
-            child = self.ensure_child("variance")
-            if child is None or self.step_done("variance") or child.model.running:
+            if background_tasks.start_two_cde(controller):
                 return
-            self.on_select("variance", child)
-            if child.model.can_run() is not None:
+        except Exception:  # noqa: BLE001 - computed by the step itself instead
+            logging.getLogger(__name__).exception("two_cde: no background task")
+        controller.run(force=True, explicit=False)
+
+    def _follow_runs(self) -> None:
+        """The steps that store a result beside each burst run work on the first measurement. Once
+        it has a new result there, the other measurements get the same analysis with the settings
+        that result was computed with, in the background: a data set of several files is analysed
+        whole, however the step was run."""
+        for role in FOLLOWED_STEPS:
+            model = getattr(self.children.get(role), "model", None)
+            result = getattr(model, "df" if role == "two_cde" else "result", None)
+            if result is None or self._followed.get(role) is result:
+                continue
+            runs = self._runs()
+            read = getattr(model, "folder" if role == "two_cde" else "run_path", "")
+            if not runs or str(runs[0]) != str(read):
+                continue  # a result of other bursts: theirs comes
+            self._followed[role] = result
+            others = runs[1:]
+            compute = self._follower(role, model) if others else None
+            if compute is None:
+                continue
+            thread = threading.Thread(
+                target=self._follow, args=(role, result, others, compute), daemon=True
+            )
+            thread.name = f"{role}-other-measurements"
+            self._background_threads = [t for t in self._background_threads if t.is_alive()]
+            self._background_threads.append(thread)
+            thread.start()
+        if self._follow_errors:
+            self.status = self._follow_errors.pop(0)
+        if any(t.is_alive() for t in self._background_threads):
+            self.wants_frame = True
+
+    @staticmethod
+    def _follower(role: str, model):
+        """``compute(run)``: *role*'s analysis of another run, as its present result was computed."""
+        if role == "two_cde":
+            settings = getattr(model, "computed_settings", None)
+            if settings is None:
+                return None
+
+            def two_cde(run: Path) -> None:
+                from ..more_samples import _stamp_args
+                from . import background_tasks
+
+                task = background_tasks.pool().submit(
+                    background_tasks.two_cde_task,
+                    str(run),
+                    settings,
+                    *_stamp_args(role, run, settings),
+                )
+                note = task.result()[2]
+                if note:
+                    raise RuntimeError(note.strip(" ()"))
+
+            return two_cde
+        return getattr(model, "compute_other", None)
+
+    def _follow(self, role: str, result: Any, runs: list[Path], compute) -> None:
+        """:meth:`_follow_runs`'s thread: *runs* one after the other, until a newer result
+        replaces the one they follow."""
+        from chisurf.core.project.analysis import container_changed
+
+        for run in runs:
+            if self._followed.get(role) is not result:
                 return
-            child.model.run()
-            if runs and len(runs) > 1:
-                recipe = dict(child.model.recipe_settings())
-                setup = dict(self.context.channel_settings or {})
-                threads = list(getattr(self, "_background_threads", []))
-                for other_run in runs[1:]:
-
-                    def _work(r=other_run, s=setup, opts=recipe):
-                        from chisurf.core.fluorescence.burst import variance
-                        from chisurf.core.project.analysis import container_changed
-
-                        try:
-                            variance.analyse_run(
-                                str(r),
-                                s or None,
-                                opts["analyses"],
-                                use_background=opts["use_background"],
-                            )
-                            container_changed(r)
-                        except Exception as exc:  # noqa: BLE001 - one sample must not stop the rest
-                            logging.getLogger(__name__).warning(
-                                "Burst variance failed for %s: %s", r, exc
-                            )
-
-                    t = threading.Thread(
-                        target=_work, name=f"variance-{other_run.name}", daemon=True
-                    )
-                    t.start()
-                    threads.append(t)
-                self._background_threads = threads
-        except Exception as exc:  # noqa: BLE001 - a background check must not stop the pipeline
-            self.status = f"variance: {type(exc).__name__}: {exc}"
+            try:
+                compute(run)
+                container_changed(run)
+            except Exception as exc:  # noqa: BLE001 - one measurement must not stop the rest
+                logging.getLogger(__name__).warning("%s failed for %s: %s", role, run, exc)
+                self._follow_errors.append(f"{role}: {run.parent.name}: {exc}")
 
     def _estimate_background(self) -> None:
         """Run the Background step on the files (it computes on arrival and writes the rates into
         the containers), unless it already has a result."""
         try:
             child = self.ensure_child("background")
-            if child is None or getattr(getattr(child, "model", None), "diagnostics", None):
-                return
-            self.on_select("background", child)
+            if child is not None:
+                self.on_select("background", child)
         except Exception as exc:  # noqa: BLE001 - a missing estimate must not stop the pipeline
             logging.getLogger(__name__).exception("background estimate")
             self.status = f"background: {type(exc).__name__}: {exc}"
@@ -1408,6 +1539,22 @@ class BurstAnalysisHubApp(ToolHubApp):
                 else folder.name
             )
             parts.append(f"bursts: {shown}" if width >= 1000 else "bursts ready")
+            count = len(ctx.bur_files)
+            if self._no_bursts:
+                parts[-1] = tr(
+                    "No bursts found: lower the threshold or the smallest number of photons in "
+                    "2. Burst Selection"
+                )
+            elif self.search_outdated():
+                parts[-1] = tr(
+                    "The bursts are from before the last change of the setup, files or search "
+                    "settings: run 2. Burst Selection again"
+                )
+            elif self._without_bursts and self.selected in NEEDS_BURSTS:
+                files = ", ".join(self._without_bursts)
+                parts.append(tr("left out, no bursts: {files}").format(files=files))
+            elif count > 1 and self.selected in ONE_RUN_STEPS:
+                parts.append(tr("this step reads the first of {n} measurements").format(n=count))
         return " · ".join(parts)
 
     def export_settings(self):
@@ -1418,6 +1565,8 @@ class BurstAnalysisHubApp(ToolHubApp):
         state["workflow"] = json.loads(json.dumps(payload, default=lambda value: value.tolist()))
         state["fusion_source"] = str(self._fusion_source) if self._fusion_source else None
         state["fused_folder"] = str(self._fused_folder) if self._fused_folder else None
+        state["no_bursts"] = self._no_bursts
+        state["without_bursts"] = list(self._without_bursts)
         return state
 
     def restore_settings(self, state):
@@ -1450,6 +1599,9 @@ class BurstAnalysisHubApp(ToolHubApp):
             )
         self._fusion_source = Path(state["fusion_source"]) if state.get("fusion_source") else None
         self._fused_folder = Path(state["fused_folder"]) if state.get("fused_folder") else None
+        with_files = bool(self.context.raw_files)
+        self._no_bursts = with_files and bool(state.get("no_bursts"))
+        self._without_bursts = list(state.get("without_bursts") or []) if with_files else []
         super().restore_settings(state)
         if self.context.raw_files:
             # files restored, an unsaved setup not: the library's last used one (else a proposal)
@@ -1473,6 +1625,8 @@ class BurstAnalysisHubApp(ToolHubApp):
         except Exception as exc:  # noqa: BLE001 - the step prepares at Next as before
             self.status = f"mle ahead: {type(exc).__name__}: {exc}"
         self._take_pending_table()
+        self._hand_to_waiting()
+        self._follow_runs()
         self.collect_proposal()
         if self._digests.busy:
             self.wants_frame = True
@@ -1527,6 +1681,17 @@ class BurstAnalysisHubApp(ToolHubApp):
                     except Exception as exc:  # noqa: BLE001 - shown in the status line
                         self.status = f"{role}: {type(exc).__name__}: {exc}"
                 self.wants_frame = True
+            # A search or a fit (H2MM) can end while another step is on screen: collected here, else
+            # it stays busy until its step is opened again, and Finish waits for it for ever.
+            if role == "selection":
+                if getattr(child, "running", False):
+                    child.collect()
+                    self.wants_frame = True
+                continue
+            job = getattr(child, "job", None)
+            if role not in MLE_ROLES and isinstance(job, SnapshotJob) and job.busy:
+                job.poll()
+                self.wants_frame = True
             # MLE prepares the new bursts (references, IRF / background) as soon as they come,
             # also while another step is on screen; its job's poll is all its frame does with it.
             job = getattr(child, "job", None) if role in MLE_ROLES else None
@@ -1561,6 +1726,14 @@ def _search_run(model) -> str | None:
         return legacy_output_folder_name(model.analysis_settings())
     except Exception:  # noqa: BLE001 - a model without settings hands an unnamed run on
         return None
+
+
+def _working(child) -> bool:
+    """Whether a step's controller or job is computing."""
+    return bool(
+        getattr(getattr(child, "controller", None), "running", False)
+        or getattr(getattr(child, "job", None), "busy", False)
+    )
 
 
 def child_role(hub: BurstAnalysisHubApp, child) -> str:

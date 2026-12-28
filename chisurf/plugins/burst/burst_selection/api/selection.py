@@ -869,22 +869,11 @@ def _search_workers(request: AnalysisRequest, legacy_output_folder: Path | None)
     return max(1, min(len(files), limit, (os.cpu_count() or 2) - 1))
 
 
-def _first_resolution(request: AnalysisRequest) -> float | None:
-    """The first file's macro-time resolution, which a batch reports every duration in."""
-    try:
-        return float(
-            load_tttr(request.files[0], filetype=request.filetype).header.macro_time_resolution
-        )
-    except Exception:  # noqa: BLE001 - each file then reports in its own
-        return None
-
-
 def _search_file(
     path,
     request: AnalysisRequest,
     bur_output_dir,
     legacy_output_folder: Path | None,
-    macro_time_resolution: float | None,
     keep_table: bool = False,
 ) -> tuple[AnalysisResult, dict[str, str]]:
     """Search one file of *request* and store its bursts; the result and where they went.
@@ -907,7 +896,6 @@ def _search_file(
             detectors=request.detectors,
             output_dir=bur_output_dir,
             mti_output_dir=legacy_output_folder if legacy_output_folder is not None else None,
-            macro_time_resolution=macro_time_resolution,
             rows=not keep_table,
         )
     finally:
@@ -1035,7 +1023,7 @@ def _prepare_container(path, out_dir, raw_data: str):
     return thread
 
 
-def _search_in_parallel(request, workers, bur_output_dir, resolution, progress_callback):
+def _search_in_parallel(request, workers, bur_output_dir, progress_callback):
     """``{path: (result, stored)}`` of every file, searched in *workers* processes.
 
     Spawned, not forked: the GUI process holds threads and a GL context a fork would copy
@@ -1048,7 +1036,7 @@ def _search_in_parallel(request, workers, bur_output_dir, resolution, progress_c
     context = multiprocessing.get_context("spawn")
     with ProcessPoolExecutor(max_workers=workers, mp_context=context) as pool:
         futures = {
-            pool.submit(_search_file, path, request, bur_output_dir, None, resolution): str(path)
+            pool.submit(_search_file, path, request, bur_output_dir, None): str(path)
             for path in request.files
         }
         for future in as_completed(futures):
@@ -1130,7 +1118,6 @@ def analyze_request(
         if legacy_output_folder is not None and "bur" in request.settings.output_formats
         else request.output_dir
     )
-    batch_macro_time_resolution: float | None = None
     total_files = len(request.files)
     warnings: list[str] = []
 
@@ -1153,10 +1140,7 @@ def analyze_request(
     if workers > 1:
         # Every file is searched and stored on its own: one process per file, the
         # results merged in file order so the outcome is the sequential one.
-        batch_macro_time_resolution = _first_resolution(request)
-        done = _search_in_parallel(
-            request, workers, bur_output_dir, batch_macro_time_resolution, progress_callback
-        )
+        done = _search_in_parallel(request, workers, bur_output_dir, progress_callback)
         for path in request.files:
             merge(path, *done[str(path)])
     else:
@@ -1166,11 +1150,8 @@ def analyze_request(
                 request,
                 bur_output_dir,
                 legacy_output_folder,
-                batch_macro_time_resolution,
                 keep_table=keep_tables,
             )
-            if batch_macro_time_resolution is None and "macro_time_resolution" in result.metadata:
-                batch_macro_time_resolution = float(result.metadata["macro_time_resolution"])
             merge(path, result, stored)
             if progress_callback is not None:
                 progress_callback(file_index + 1, total_files, str(path))

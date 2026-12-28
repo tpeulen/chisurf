@@ -984,11 +984,17 @@ def receive_bursts(app: BurstBvaApp, payload: dict) -> None:
 
     ``folder`` is an address -- a run of a measurement container (``m000.pto/<run>``) or a legacy
     burst folder -- as the Input section, *Open in…* or a drag from the Datasets view hands it
-    (``datasets``: its uid).
+    (``datasets``: its uid). The donor and acceptor streams become the ones the run was searched
+    with, where it records them.
     """
+    from chisurf.plugins.burst.workspace_io import run_setup
+
     if app.controller is None:
         raise RuntimeError("this BVA window has no controller to run the analysis")
     address = read_address(str(payload["folder"]))
+    setup = run_setup(address)
+    if setup.get("detectors"):
+        app.model.apply_channel_settings(setup)  # first: a new folder is computed on arrival
     if not app.controller.set_folder(address):
         raise ValueError(f"{address} is not a burst run")
     app.source_uid = str((payload.get("datasets") or [""])[0])

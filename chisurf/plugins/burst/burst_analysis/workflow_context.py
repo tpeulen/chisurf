@@ -233,6 +233,13 @@ def materialize_handoff(
     return written or None
 
 
+def files_without_bursts(files, tables: Mapping[str, Any]) -> list[Path]:
+    """The *files* a burst search found nothing in, by its burst *tables* ``{file: table}``."""
+    from chisurf.core.datastore import row_count
+
+    return [Path(f) for f in files if not row_count(tables.get(str(f)))]
+
+
 def searched_runs(result: Any, files) -> list[Path]:
     """The container runs (``m.pto/<run>``) a burst search wrote, in the order of *files*."""
     from chisurf.plugins.core.formats.analysis_path import is_container_path
@@ -332,6 +339,7 @@ __all__ = [
     "BurstWorkflowContext",
     "analysis_path",
     "burst_sources",
+    "files_without_bursts",
     "folder_from_result",
     "materialize_handoff",
     "searched_runs",

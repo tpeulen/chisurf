@@ -12,6 +12,7 @@ plots to the tool. Both pipelines (Burst Analysis and the ALEX Suite) host the s
 
 from __future__ import annotations
 
+import copy
 import json
 import logging
 import threading
@@ -44,7 +45,11 @@ class RunStepModel:
         self.status_text = self.IDLE
         self.error = ""
         self._thread: threading.Thread | None = None
-        self._outcome: tuple[Any, str] | None = None
+        #: The model as it was when :attr:`result` was computed (:meth:`compute_other`).
+        self._computed_by: RunStepModel | None = None
+        #: What the computation of the current run left (a dict of its own per start: one that was
+        #: started for a run since replaced has nowhere to leave its result here).
+        self._outcome: dict[str, Any] = {}
 
     # -- input --------------------------------------------------------------------------------- #
     @property
@@ -65,7 +70,10 @@ class RunStepModel:
         elif changed and run:
             self.setup = self._stored_setup(run)
         if changed:
-            self.result = None
+            # A computation still running is the previous run's: it stores beside that run, and
+            # is not waited for or shown here.
+            self._thread, self._outcome = None, {}
+            self.result = self._computed_by = None
             self.error = ""
             self.status_text = self.ready_text() if run else self.IDLE
             self.on_run_changed()
@@ -73,15 +81,9 @@ class RunStepModel:
 
     @staticmethod
     def _stored_setup(run: str) -> dict:
-        from chisurf.plugins.burst.alex_suite.gui.alternation_model import container_setup
-        from chisurf.plugins.burst.workspace_io import recorded_setup_for_runs
-        from chisurf.plugins.core.formats.address import split_address
+        from chisurf.plugins.burst.workspace_io import run_setup
 
-        recorded = recorded_setup_for_runs([run])
-        if recorded:
-            return recorded
-        container, _member = split_address(run)
-        return container_setup(container) if container is not None else {}
+        return run_setup(run)
 
     def on_run_changed(self) -> None:
         """A new run arrived (subclasses read what it already stores)."""
@@ -92,8 +94,12 @@ class RunStepModel:
 
     # -- the computation ----------------------------------------------------------------------- #
     def compute(self) -> tuple[Any, str]:
-        """Do the work on :attr:`run_path`; return ``(result, status)``. Runs in a thread."""
+        """Do the work on :attr:`run_path`; return ``(result, status)``. Runs in a thread, on a
+        copy of the model as it was when it started (:meth:`run`)."""
         raise NotImplementedError
+
+    #: Attributes :meth:`compute` sets beside what it returns (taken over from the copy it ran on).
+    COMPUTED: tuple[str, ...] = ()
 
     #: Detectors of the setup the computation needs (``chisurf.core.fluorescence.detector_names``).
     NEEDS_DETECTORS: tuple[str, ...] = ()
@@ -131,14 +137,21 @@ class RunStepModel:
             return False
         self.error = ""
         self.status_text = "Running..."
-        self._outcome = None
+        outcome = self._outcome = {}
+        snapshot = copy.copy(self)  # a run or a setting changed meanwhile must not reach this one
 
         def work() -> None:
+            from chisurf.plugins.core.formats.pto import queue_writers
+
             try:
-                self._outcome = self.compute()
+                with queue_writers(120.0):  # another analysis may be writing the same container
+                    done = snapshot.compute()
+                outcome["computed"] = {name: getattr(snapshot, name) for name in self.COMPUTED}
+                outcome["by"] = snapshot
+                outcome["done"] = done
             except Exception as exc:  # noqa: BLE001 - shown in the status line
                 _log.exception("%s failed", type(self).__name__)
-                self._outcome = (None, f"Failed: {type(exc).__name__}: {exc}")
+                outcome["done"] = (None, f"Failed: {type(exc).__name__}: {exc}")
 
         self._thread = threading.Thread(target=work, name=type(self).__name__, daemon=True)
         self._thread.start()
@@ -152,17 +165,37 @@ class RunStepModel:
 
     def poll(self) -> bool:
         """Collect a finished computation; whether one was collected."""
-        if self._outcome is None or self.running:
+        if "done" not in self._outcome or self.running:
             return False
-        result, status = self._outcome
-        self._outcome = None
+        result, status = self._outcome.pop("done")
+        for name, value in self._outcome.pop("computed", {}).items():
+            setattr(self, name, value)
         if result is None:
             self.error = status
         else:
             self.result = result
+            self._computed_by = self._outcome.pop("by", None)
             self.on_result(result)
         self.status_text = status
         return True
+
+    @property
+    def compute_other(self):
+        """``compute(run)``: the analysis of another run with the setup and the settings
+        :attr:`result` was computed with, stored beside that run (``None`` without a result)."""
+        computed_by = self._computed_by
+        if computed_by is None:
+            return None
+
+        def compute(run: str | Path) -> None:
+            from chisurf.plugins.core.formats.pto import queue_writers
+
+            model = copy.copy(computed_by)
+            model.run_path = str(run)
+            with queue_writers(120.0):
+                model.compute()
+
+        return compute
 
     def on_result(self, result: Any) -> None:
         """A computation finished with *result* (subclasses prepare their plots)."""

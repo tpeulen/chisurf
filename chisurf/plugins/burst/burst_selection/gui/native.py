@@ -1281,9 +1281,9 @@ class BurstSelectionNativeApp(TourTarget, ImApp):
         thread = getattr(self, "_diag_thread", None)
         return thread is not None and thread.is_alive()
 
-    def _render(self) -> None:
-        self.editor.poll()
-        ctx = get_current_context()
+    def collect(self) -> None:
+        """Take what the background has finished: the search Next waits for, the bursts written.
+        Every frame of this step; the pipeline calls it while another step is on screen."""
         if self.job.poll():
             self.model.remember()
             self._diag_due = time.monotonic()
@@ -1292,8 +1292,13 @@ class BurstSelectionNativeApp(TourTarget, ImApp):
                 self._register_runs()
             if self.on_run_done is not None and not self.job.error:
                 self.on_run_done(self.model)
+        self._commit()
+
+    def _render(self) -> None:
+        self.editor.poll()
+        ctx = get_current_context()
+        self.collect()
         if self.speculation is not None:
-            self._commit()
             if time.monotonic() - self._speculated_at >= SPECULATE_EVERY:
                 self._speculated_at = time.monotonic()
                 self._speculate()

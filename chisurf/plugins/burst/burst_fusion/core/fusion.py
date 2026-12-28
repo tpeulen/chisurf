@@ -201,9 +201,13 @@ def read_runs(sources) -> tuple[OrderedDict, dict[str, str]]:
         container, _run = split_container_path(source)
         address = str(np.asarray(store[RUN_COLUMN])[0]) if row_count(store) else str(source)
         assert container is not None  # its bursts were just read
-        stem = container.stem
+        # measurements of several folders can share a file name: every one keeps its own entry
+        stem, count = container.stem, 1
         if stem in frames:
-            stem = f"{stem} ({_run_name(address)})"
+            stem = f"{container.stem} ({_run_name(address)})"
+        while stem in frames:
+            count += 1
+            stem = f"{container.stem} ({_run_name(address)}) {count}"
         frames[stem] = data_rows(store)
         addresses[stem] = address
     return frames, addresses
@@ -944,6 +948,9 @@ def write_fused_runs(
     as tables of that run. The source run gains a per-burst ``fusion groups`` companion. Nothing is
     written outside the container: it is the photon dataset's analysis container in a project.
 
+    The detectors and windows are the ones given, else the setup each source run was searched with;
+    the fused run records them, so the later steps find its setup as they find a search's.
+
     Returns
     -------
     dict
@@ -958,11 +965,6 @@ def write_fused_runs(
     from chisurf.plugins.core.formats.fluorescence.burst_tree import TABLE
     from chisurf.plugins.core.formats.staging import open_tttr
 
-    if not detectors:
-        raise FusionError(
-            "no detector definition: the fused bursts are regenerated from the photons, so the "
-            "detector setup must be given (the workflow's channel definition supplies it)."
-        )
     parameters = analysis.settings.to_dict()
     runs: list[str] = []
     per_measurement: dict[str, dict[str, int]] = {}
@@ -974,8 +976,11 @@ def write_fused_runs(
             continue
         container, source_run = split_container_path(address)
         assert container is not None  # the address of a run
+        run_detectors, run_windows = detectors, windows
+        if not run_detectors:
+            run_detectors, run_windows = _run_definition(address)
         tttr = open_tttr(str(container))
-        warning = window_warning(tttr, container.name, windows, detectors)
+        warning = window_warning(tttr, container.name, run_windows, run_detectors)
         if warning:
             warnings.append(warning)
         intervals, kept = _merged_intervals(frame, measurement.labels, len(tttr))
@@ -984,7 +989,7 @@ def write_fused_runs(
             if "First File" in _column_names(frame)
             else container.name
         )
-        applied = applied_windows(windows, detectors, tttr)
+        applied = applied_windows(run_windows, run_detectors, tttr)
         fused = generate_burst_dataframe(
             intervals,
             first_file,
@@ -1008,7 +1013,12 @@ def write_fused_runs(
             operation_type="burst_selection",
             row_grain="burst",
             algorithm="recurrence_probability",
-            parameters={"burst_fusion": parameters, "fused_from": source_run},
+            parameters={
+                "burst_fusion": parameters,
+                "fused_from": source_run,
+                "detectors": run_detectors,
+                "micro_time_windows": run_windows,
+            },
             derived_from="bursts",
             deinterleave=True,
         )
@@ -1057,6 +1067,21 @@ def write_fused_runs(
         "resolved": bool(analysis.window.resolved),
         "warnings": warnings,
     }
+
+
+def _run_definition(address) -> tuple[dict[str, Any], dict[str, Any]]:
+    """The detectors and the windows record the burst run *address* was searched with."""
+    from tttrlib import setup_micro_time_windows
+
+    from chisurf.plugins.burst.workspace_io import run_setup
+
+    setup = run_setup(address)
+    if not setup.get("detectors"):
+        raise FusionError(
+            f"{address} records no detector definition, and the fused bursts are regenerated from "
+            "the photons: give the detector setup (the workflow's channel definition supplies it)."
+        )
+    return setup["detectors"], setup_micro_time_windows(setup)
 
 
 def _write_run_assembly(fused_address, run: str, frame, kept, fused, parameters) -> None:

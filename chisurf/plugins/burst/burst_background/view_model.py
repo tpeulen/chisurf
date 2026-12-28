@@ -104,8 +104,8 @@ class BackgroundViewModel:
         # Results.
         self.backgrounds: dict[str, dict[str, float]] = {}
         self.diagnostics: dict[str, dict] = {}
-        #: ``{path: (run, {detector: kHz}, info)}``: the strict background selection around the
-        #: bursts of each measurement's newest burst run, written as ``<run>/background``.
+        #: ``{path: (photons, detectors)}`` until the results are written: the strict background
+        #: selection around the bursts of each measurement's newest burst run, ``<run>/background``.
         self._strict: dict[str, tuple] = {}
         self.status: str = "Load files, define detectors, then estimate."
 
@@ -230,7 +230,7 @@ class BackgroundViewModel:
                 name: _burst.background._detector_interphoton_times(tttr, info, scale)
                 for name, info in applied.items()
             }
-            self._strict_selection(path, tttr, applied)
+            self._strict[path] = (tttr, applied)
         if callable(cancel_check):
             cancel_check()
         if not self._interphoton:
@@ -424,38 +424,6 @@ class BackgroundViewModel:
         in_project = uid or getattr(self, "in_project", False)
         return {"out_dir": container_dir(uid), "raw_data": "sidecar"} if in_project else {}
 
-    def _strict_selection(self, path, tttr, applied) -> None:
-        """The strict background selection around the bursts of *path*'s newest burst run (its
-        container's), per detector -- the background the run's bursts are corrected with; nothing
-        before a burst search."""
-        from chisurf.plugins.core.formats.analysis_path import split_artifact_name
-        from chisurf.plugins.core.formats.fluorescence.burst_container import (
-            burst_table_name,
-            container_for,
-        )
-        from chisurf.plugins.core.formats.fluorescence.run_background import (
-            _burst_mask,
-            strict_selection_rates,
-        )
-        from chisurf.plugins.core.formats.pto import Measurement, is_measurement
-
-        self._strict.pop(path, None)
-        target = container_for(path, self._container_target(path).get("out_dir"))
-        try:
-            if not is_measurement(target):
-                return
-            with Measurement.open(target) as m:
-                table = burst_table_name(m)
-                if not table:
-                    return
-                mask = _burst_mask(m, table, len(tttr))
-            rates, info = strict_selection_rates(tttr, mask, applied)
-        except Exception:  # noqa: BLE001 - the inter-photon estimate stands without it
-            logger.debug("no strict background selection for %s", path, exc_info=True)
-            return
-        if rates:
-            self._strict[path] = (split_artifact_name(table)[0], rates, info)
-
     def _write_containers(self) -> None:
         """Record each file's background rates in its measurement container.
 
@@ -476,29 +444,18 @@ class BackgroundViewModel:
             open_measurement,
             units_for,
         )
+        from chisurf.plugins.core.formats.fluorescence.run_background import write_strict_background
 
         if self._result_settings is None:
             return
         parameters = copy.deepcopy(self._result_settings)
-
-        from chisurf.core.project.analysis import container_dir
-
-        sources = getattr(self, "sources", None) or {}
+        failed: list[str] = []
         for path, diags in self.diagnostics.items():
             if not diags:
                 continue
             names = list(diags)
-            uid = sources.get(str(path), "")
-            # A workspace dataset's results go into its analysis container in the project (the
-            # photons linked, not copied), and so does every file the window was given
-            # (``in_project``: never a container beside the user's photons); only a file named
-            # through the API keeps its own container.
-            in_project = uid or getattr(self, "in_project", False)
-            target: dict[str, Any] = (
-                {"out_dir": container_dir(uid), "raw_data": "sidecar"} if in_project else {}
-            )
             try:
-                with open_measurement(path, **target) as measurement:
+                with open_measurement(path, **self._container_target(path)) as measurement:
                     rates = store_from_arrays(
                         {
                             "Detector": np.array(names, dtype=object),
@@ -548,22 +505,22 @@ class BackgroundViewModel:
                             ),
                         )
                     if path in self._strict:
-                        # the run's own background: the strict selection around its bursts
-                        from chisurf.plugins.core.formats.fluorescence.run_background import (
-                            write_run_background,
-                        )
-
-                        run, strict_rates, info = self._strict[path]
-                        write_run_background(
-                            measurement,
-                            run,
-                            strict_rates,
-                            "strict selection",
-                            seconds=info["seconds"],
-                            parameters={**parameters, "warning": info["warning"]},
-                        )
-            except Exception:
-                logger.debug("could not write the container for %s", path, exc_info=True)
+                        # the run's own background: the strict selection around its bursts (nothing
+                        # before a burst search). Made here, under the writer's lock: a container
+                        # read while another analysis stores its result can look empty.
+                        tttr, applied = self._strict[path]
+                        try:
+                            write_strict_background(
+                                measurement, tttr, applied, parameters=parameters
+                            )
+                        except Exception:  # noqa: BLE001 - the inter-photon estimate stands alone
+                            logger.warning("no strict background for %s", path, exc_info=True)
+            except Exception as exc:  # noqa: BLE001 - the estimate on screen stays
+                logger.warning("could not write the container for %s", path, exc_info=True)
+                failed.append(f"{os.path.basename(path)} ({exc})")
+        self._strict = {}
+        if failed:
+            self.status += " Not stored: " + ", ".join(failed) + "."
 
     def has_results(self) -> bool:
         """Whether an estimate has produced results."""
