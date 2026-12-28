@@ -442,9 +442,17 @@ class ReactionModel(ReactionSystem, ModelCurve):
             self.y = np.zeros_like(t)
             return
 
-        self.times = t - float(self._timeshift.value)
+        # The concentrations of the scheme are those at mixing, t = 0, so the integration
+        # starts there and not at the first point, which comes after the dead time. The scheme
+        # rests before mixing.
+        since_mixing = t - float(self._timeshift.value)
+        self.times, position = np.unique(
+            np.concatenate(([0.0], np.maximum(since_mixing, 0.0))), return_inverse=True
+        )
+        if self.times.size == 1:  # nothing after mixing: the integrator needs an interval
+            self.times = np.array([0.0, 1.0])
         self.calc()
-        y = np.asarray(self.signal_intensity, dtype=float).ravel()
+        y = np.asarray(self.signal_intensity, dtype=float).ravel()[np.ravel(position)[1:]]
         if y.size != t.size:
             self.x = t
             self.y = np.zeros_like(t)

@@ -220,7 +220,7 @@ def test_the_output_directory_dialog_chooses_a_folder(ui):
     assert ui.dialog_open and ui.shown("Output directory")
     ui.app.dialog.directory = str(ui.out.parent)
     ui.draw(3)
-    ui.press_text(f"[{ui.out.name}]")
+    ui.press_text(ui.out.name)
     ui.press_text("Choose")
     assert ui.app.model.output_dir == str(ui.out)
 

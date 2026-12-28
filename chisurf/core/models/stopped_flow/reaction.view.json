@@ -108,7 +108,7 @@
           "type": "parameter_group_table",
           "parameters_source": "_signal_parameter_rows",
           "collapsible": false,
-          "description": "Overall scaling, an additive background and a shift of the time axis (mixing dead time)."
+          "description": "Overall scaling, an additive background and the time of mixing on the time axis of the data. The reaction starts there; a negative value means that mixing came before zero (dead time)."
         }
       ],
       "description": "Observed signal as a linear combination of species concentrations: autoscale switch, offset and per-species signal coefficients."

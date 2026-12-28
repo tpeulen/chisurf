@@ -448,7 +448,7 @@ def test_the_output_folder_is_typed_and_browsed(ui, tmp_path):
     assert ui.dialog_open
     ui.app.dialog.enter(str(tmp_path))
     ui.draw(2)
-    ui.click_text("[chosen]")
+    ui.click_text("chosen")
     ui.click_text("Choose")
     assert ui.app.model.batch_output_folder == str(tmp_path / "chosen")
     ui.click_name("choose_output")

@@ -53,7 +53,7 @@
           "collapsible": false
         }
       ],
-      "description": "Intermolecular background decay (exp, stretched exp or homogeneous 3-D) divided out of the DEER signal; its decay rate/dimension is fitted."
+      "description": "Intermolecular background decay (exp, stretched exp or homogeneous 3-D) that multiplies the DEER signal of the pair; its decay rate/dimension is fitted."
     },
     {
       "type": "panel",
@@ -67,7 +67,7 @@
           "collapsible": false
         }
       ],
-      "description": "Distance axis r (nm) on which P(r) is evaluated: range and number of points."
+      "description": "Distance axis r (Å) on which P(r) is evaluated: range and number of points."
     }
   ],
   "plots": [

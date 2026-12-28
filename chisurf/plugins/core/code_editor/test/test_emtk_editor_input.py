@@ -421,7 +421,7 @@ def test_save_over_an_existing_file_asks_before_replacing(ed, project):
     ed.draw(1)
     ed.type("notes.txt")
     ed.click_text("Save")
-    assert ed.drawn("Replace the existing file?")
+    assert ed.drawn("Replace existing file")
     ed.click_text("Choose another name")
     assert (project / "notes.txt").read_text() == "plain notes\n"
     ed.click_text("Save")
