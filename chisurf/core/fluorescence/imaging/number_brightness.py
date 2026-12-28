@@ -8,8 +8,9 @@ molecule number n.
 
 Everything a stack needs on the way there lives here too:
 
-- :func:`dead_time_correct` — the per-pixel dead-time correction applied to the
-  counts before the moments are taken;
+- :func:`dead_time_factor` — what a detector's dead time does to mean, variance and
+  covariance, and :func:`dead_time_correct` for the counts themselves (images,
+  histograms);
 - :func:`correct_stack` — the stack corrections of the image-correlation tools
   (subtract a frame / pixel mean or a sliding box average, add a mean back,
   subtract a constant background);
@@ -92,11 +93,42 @@ def dead_time_correct(stack: Any, dead_time: float, pixel_dwell: float) -> np.nd
     -------
     numpy.ndarray
         The corrected counts (float); without a correction *stack* itself, not a copy.
+
+    Notes
+    -----
+    This restores the mean, not the variance: a dead time makes the counts narrower than
+    Poisson, and stretching each count over-corrects that. Light that does not fluctuate
+    would get a brightness of ``+⟨k⟩τ/T``. :func:`nb_maps` therefore corrects the moments
+    (:func:`dead_time_factor`).
     """
     counts = np.asarray(stack, dtype=float)
     if dead_time is None or pixel_dwell is None or dead_time <= 0.0 or pixel_dwell <= 0.0:
         return counts
     return counts / (1.0 - counts * (float(dead_time) / float(pixel_dwell)))
+
+
+def dead_time_factor(mean: Any, dead_time: float, pixel_dwell: float) -> Any:
+    """How much a dead time has lowered a mean count: ``c = 1 / (1 − ⟨k⟩τ/T)``.
+
+    For a non-paralysable detector and a true mean ``m`` per dwell, with ``c = 1 + mτ/T``, the
+    recorded counts have the mean ``m/c`` and, for light that does not fluctuate, the variance
+    ``m/c³``. A slow change of ``m`` shows up in them scaled by ``1/c²``. So::
+
+        ⟨k⟩_true = c ⟨k⟩        cov_true = c_a² c_b² cov
+        σ²_true  = c⁴ σ² − (c − 1) c ⟨k⟩
+
+    where ``σ²_true`` is the variance without a dead time, shot noise included.
+
+    Parameters
+    ----------
+    mean : array_like
+        Mean recorded counts per dwell, everything the detector counted.
+    dead_time, pixel_dwell : float
+        Dead time and pixel dwell time in the same unit; ``1`` comes back without them.
+    """
+    if dead_time is None or pixel_dwell is None or dead_time <= 0.0 or pixel_dwell <= 0.0:
+        return 1.0
+    return 1.0 / (1.0 - np.asarray(mean, dtype=float) * (float(dead_time) / float(pixel_dwell)))
 
 
 def _matlab_origin(size: int) -> int:
@@ -484,6 +516,7 @@ def nb_maps(
     gain: float = 1.0,
     offset: float = 0.0,
     read_variance: float = 0.0,
+    subtracted: float = 0.0,
 ) -> dict[str, np.ndarray]:
     """Per-pixel Number & Brightness maps of an image stack.
 
@@ -512,8 +545,8 @@ def nb_maps(
     reports ε and n as Digman et al. define them; :data:`GAMMA_3D_GAUSSIAN`
     (``1/√8``) gives the γ-corrected values the reference N&B reports.
 
-    Before the ratios are formed the counts can be dead-time corrected and the
-    **mean and standard-deviation** maps smoothed (``smoothing``/``radius``,
+    Before the ratios are formed the moments can be corrected for the dead time
+    (:func:`dead_time_factor`) and the **mean and standard-deviation** maps smoothed (``smoothing``/``radius``,
     :func:`smooth_map`) — the reference smooths σ, not σ², and so does this.
     ``median`` finally passes ε and n through a 3×3 median filter.
 
@@ -529,13 +562,17 @@ def nb_maps(
     gamma : float
         Observation-volume shape factor.
     dead_time, pixel_dwell : float
-        Dead-time correction (:func:`dead_time_correct`), same time unit.
+        Dead-time correction of mean and variance (:func:`dead_time_factor`), same time unit.
     smoothing, radius
         Moment smoothing (:func:`smoothing_kernel`).
     median : bool
         3×3 median filter on ε and n.
     gain, offset, read_variance : float
         Analog detector calibration ``S``, ``k₀``, ``σ₀²``.
+    subtracted : float
+        A constant background that is no longer in *intensity_stack*. Its counts are gone from
+        the mean but their shot noise ``S·b`` is still in the variance; it is taken off there.
+        Without that a pixel of constant light would get ``ε = b/I``.
 
     Returns
     -------
@@ -545,12 +582,17 @@ def nb_maps(
         ``N``, ``epsilon`` and ``n`` so the maps stay finite for display and
         storage; use ``mean > 0`` to mask them.
     """
-    data = dead_time_correct(as_stack(intensity_stack), dead_time, pixel_dwell)
-    mean, variance = _moments(data, ddof)
+    S = float(gain) if gain else 1.0
+    mean, variance = _moments(as_stack(intensity_stack), ddof)
+    background = float(subtracted)
+    counted = mean + background
+    c = dead_time_factor(counted, dead_time, pixel_dwell)
+    mean = c * counted - background
+    # the variance without a dead time, then without the shot noise of what was subtracted
+    variance = c**4 * variance - (c - 1.0) * c * counted - S * background
     if smoothing != "none":
         mean = smooth_map(mean, smoothing, radius)
         variance = smooth_map(np.sqrt(np.maximum(variance, 0.0)), smoothing, radius) ** 2
-    S = float(gain) if gain else 1.0
     intensity = mean - float(offset)
     excess_variance = variance - float(read_variance)
     with np.errstate(divide="ignore", invalid="ignore"):
@@ -581,6 +623,7 @@ def ccnb_maps(
     pixel_dwell: float = 0.0,
     smoothing: str = "none",
     radius: float = 3.0,
+    subtracted: float = 0.0,
 ) -> dict[str, np.ndarray]:
     """Cross Number & Brightness (ccN&B) of two channels of the same stack.
 
@@ -602,9 +645,12 @@ def ccnb_maps(
     ddof : int
         Delta degrees of freedom of the covariance (``1`` unbiased).
     dead_time, pixel_dwell : float
-        Dead-time correction applied to both channels.
+        Dead-time correction of the means and the covariance (:func:`dead_time_factor`).
     smoothing, radius
         Smoothing of ``M`` and ``C`` (:func:`smooth_map`).
+    subtracted : float
+        A constant background that is no longer in the stacks; the dead time depends on all
+        counts. The covariance holds no shot noise, so nothing else changes.
 
     Returns
     -------
@@ -612,8 +658,8 @@ def ccnb_maps(
         ``mean`` (= M), ``mean_a``, ``mean_b``, ``covariance``, ``B_cross``,
         ``N_cross``; undefined ratios carry ``0``.
     """
-    a = dead_time_correct(as_stack(stack_a), dead_time, pixel_dwell)
-    b = dead_time_correct(as_stack(stack_b), dead_time, pixel_dwell)
+    a = as_stack(stack_a)
+    b = as_stack(stack_b)
     if a.shape != b.shape:
         raise ValueError(f"channel stacks differ in shape: {a.shape} vs {b.shape}")
     k = a.shape[0]
@@ -623,6 +669,12 @@ def ccnb_maps(
         cov = np.zeros_like(mean_a)
     else:
         cov = ((a - mean_a) * (b - mean_b)).sum(axis=0) / (k - ddof)
+    background = float(subtracted)
+    c_a = dead_time_factor(mean_a + background, dead_time, pixel_dwell)
+    c_b = dead_time_factor(mean_b + background, dead_time, pixel_dwell)
+    mean_a = c_a * (mean_a + background) - background
+    mean_b = c_b * (mean_b + background) - background
+    cov = c_a**2 * c_b**2 * cov
     geo = np.sqrt(np.maximum(mean_a * mean_b, 0.0))
     if smoothing != "none":
         geo = smooth_map(geo, smoothing, radius)
@@ -901,6 +953,18 @@ def prepare_stack(stack: Any, params: Mapping[str, Any] | None = None) -> np.nda
     return data
 
 
+def _pipeline_ddof(p: Mapping[str, Any], n_frames: int) -> int:
+    """Degrees of freedom the settings *p* take out of a stack of *n_frames*.
+
+    Every detrending segment's line takes two out of the residuals; dividing by K − 1 would
+    bias σ² (and B) low by (K − 2·segments)/(K − 1).
+    """
+    segments = int(p["detrend_segments"])
+    if segments <= 0:
+        return int(p["ddof"])
+    return max(int(p["ddof"]), 2 * detrend_segment_count(n_frames, segments))
+
+
 def nb_pipeline(stack: Any, params: Mapping[str, Any] | None = None) -> dict[str, np.ndarray]:
     """Prepare a stack (:func:`prepare_stack`) and compute :func:`nb_maps` on it.
 
@@ -916,14 +980,9 @@ def nb_pipeline(stack: Any, params: Mapping[str, Any] | None = None) -> dict[str
     """
     p = {**NB_PIPELINE_DEFAULTS, **dict(params or {})}
     data = prepare_stack(stack, p)
-    ddof = int(p["ddof"])
-    if int(p["detrend_segments"]) > 0:
-        # every segment's line takes two degrees of freedom out of the residuals;
-        # dividing by K − 1 would bias σ² (and B) low by (K − 2·segments)/(K − 1)
-        ddof = max(ddof, 2 * detrend_segment_count(data.shape[0], int(p["detrend_segments"])))
     return nb_maps(
         data,
-        ddof=ddof,
+        ddof=_pipeline_ddof(p, data.shape[0]),
         gamma=float(p["gamma"]),
         dead_time=float(p["dead_time"]),
         pixel_dwell=float(p["pixel_dwell"]),
@@ -933,6 +992,28 @@ def nb_pipeline(stack: Any, params: Mapping[str, Any] | None = None) -> dict[str
         gain=float(p["gain"]),
         offset=float(p["offset"]),
         read_variance=float(p["read_variance"]),
+        subtracted=float(p["background"]),
+    )
+
+
+def ccnb_pipeline(
+    stack_a: Any, stack_b: Any, params: Mapping[str, Any] | None = None
+) -> dict[str, np.ndarray]:
+    """Prepare two stacks as :func:`nb_pipeline` does and compute :func:`ccnb_maps` on them.
+
+    Dead time, background and the degrees of freedom of the detrending count as in one channel.
+    """
+    p = {**NB_PIPELINE_DEFAULTS, **dict(params or {})}
+    a, b = prepare_stack(stack_a, p), prepare_stack(stack_b, p)
+    return ccnb_maps(
+        a,
+        b,
+        ddof=_pipeline_ddof(p, a.shape[0]),
+        dead_time=float(p["dead_time"]),
+        pixel_dwell=float(p["pixel_dwell"]),
+        smoothing=str(p["smoothing"]),
+        radius=float(p["radius"]),
+        subtracted=float(p["background"]),
     )
 
 
@@ -943,8 +1024,10 @@ __all__ = [
     "analog_calibration",
     "as_stack",
     "ccnb_maps",
+    "ccnb_pipeline",
     "correct_stack",
     "dead_time_correct",
+    "dead_time_factor",
     "detrend_segment_count",
     "detrend_segmented",
     "gaussian_filter_nan",

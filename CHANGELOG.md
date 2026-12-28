@@ -76,6 +76,14 @@ Corrected calculations. A result computed before differs by the amount given.
 - **Files with different clocks in one batch** keep their own times, and a fusion of bursts covers
   every file of the measurement.
 - **Burst FCS** no longer rounds diffusion times to a grid with steps of 30 %.
+- **Number & Brightness with a background.** The background was taken off the mean, but its shot noise
+  stayed in the variance: constant light of 4 counts with a background of 2 had ε = 1.0 instead of 0,
+  and molecules of 0.5 had 1.5. Results with *Background* = 0 do not change.
+- **Number & Brightness with a dead time.** The correction restored the mean but over-corrected the
+  variance, so light that does not fluctuate got ε = ⟨k⟩τ/T (0.11 at 20 counts and τ/T = 0.005). Mean,
+  variance and covariance are corrected now; this differs from PAM, which corrects each count.
+- **Cross N&B with detrending** divides by the degrees of freedom the lines leave, as one channel does;
+  the cross brightness was too low, by 19 % for segments of ten frames.
 - **FIDA: histograms with 16, 32, 64 or 128 bins** (highest count per bin 15, 31, 63 or 127). The
   model and `fida.fit_fida` computed a wrong curve, P(0) = 0.81 instead of 0.40 in the test case,
   and the fit ended at a χ²r of about 10⁵. Other lengths were right. Fit such histograms again.

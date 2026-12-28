@@ -6,7 +6,8 @@ Two kinds of evidence:
   arithmetic extracted verbatim from the reference file and frozen in
   ``test/data/nb/pam_nb_reference.npz``; ``gen_pam_nb_reference.py`` beside it
   names the upstream revision and regenerates it. Covers the dead-time
-  correction, the PCH, the γ-corrected ε and n, the three moment filters, the
+  correction of the counts (PAM's; the moments are corrected otherwise here, see
+  the simulations), the PCH, the γ-corrected ε and n, the three moment filters, the
   median filter, cross N&B and the starting histogram ranges.
 * **Known answers on simulated stacks**: brightness and number recovered for a
   photon-counting and an analog detector, the cross brightness without its
@@ -37,11 +38,9 @@ def _auto_case(ref, name, stack_key, index):
     nb_type, avg, radius, median, dead, pixel = ref[f"{name}__settings"]
     stack = ref[stack_key].astype(float)
     maps = nbm.nb_maps(
-        stack,
+        nbm.dead_time_correct(stack, dead, pixel * 1000.0),  # PAM's order; ns and µs -> ns
         ddof=1,
         gamma=nbm.GAMMA_3D_GAUSSIAN,
-        dead_time=dead,
-        pixel_dwell=pixel * 1000.0,  # ns and µs -> ns
         smoothing=SMOOTHING[int(avg)],
         radius=radius,
         median=bool(median),
@@ -142,6 +141,66 @@ def test_recovers_known_brightness_and_number():
     # a Poisson-only (immobile) pixel has B = 1 and ε = 0
     flat = rng.poisson(5.0, size=(400, 48, 48)).astype(float)
     assert np.median(nbm.nb_maps(flat)["epsilon"]) == pytest.approx(0.0, abs=0.01)
+
+
+def _detect(rng, mean, dead, frames):
+    """Counts of a non-paralysable detector per dwell of length 1, photon by photon."""
+    rate = np.broadcast_to(mean, (frames, 40, 50)) + 1e-9
+    left, counts, live = np.ones(rate.shape), np.zeros(rate.shape), np.ones(rate.shape, dtype=bool)
+    while live.any():
+        left = left - rng.exponential(1.0, rate.shape) / rate
+        live &= left > 0
+        counts += live
+        left = left - dead
+        live &= left > 0
+    return counts
+
+
+@pytest.mark.parametrize("mean, dead", [(2.0, 0.005), (20.0, 0.005), (20.0, 0.02)])
+def test_constant_light_has_no_brightness_with_a_dead_time(mean, dead):
+    """Correcting count by count restores the mean and leaves ε = ⟨k⟩τ/T: 0.46 in the last case."""
+    stack = _detect(np.random.default_rng(6), mean, dead, 300)
+    maps = nbm.nb_maps(stack, dead_time=dead, pixel_dwell=1.0)
+    assert maps["mean"].mean() == pytest.approx(mean, rel=0.01)
+    assert maps["epsilon"].mean() == pytest.approx(0.0, abs=0.02)
+    assert nbm.nb_maps(stack)["epsilon"].mean() < -0.8 * mean * dead  # what is corrected
+
+
+def test_brightness_and_cross_brightness_with_a_dead_time():
+    rng = np.random.default_rng(7)
+    molecules = rng.poisson(5.0, size=(400, 40, 50))
+    a, b = (_detect(rng, e * molecules, 0.01, 400) for e in (2.0, 1.0))
+    settings = dict(dead_time=0.01, pixel_dwell=1.0)
+    assert nbm.nb_maps(a, **settings)["epsilon"].mean() == pytest.approx(2.0, rel=0.05)
+    cross = nbm.ccnb_maps(a, b, **settings)["B_cross"].mean()
+    assert cross == pytest.approx(np.sqrt(2.0 * 1.0), rel=0.05)
+
+
+def test_the_shot_noise_of_a_subtracted_background_is_no_brightness():
+    """A background taken off the mean alone gave ε = b/I: 1.0 for this constant light."""
+    rng = np.random.default_rng(8)
+    flat = rng.poisson(4.0, size=(400, 40, 50)).astype(float)
+    assert nbm.nb_pipeline(flat, {"background": 2.0})["epsilon"].mean() == pytest.approx(
+        0, abs=0.02
+    )
+    molecules = rng.poisson(4.0, size=(400, 40, 50))
+    stack = rng.poisson(0.5 * molecules + 2.0).astype(float)
+    maps = nbm.nb_pipeline(stack, {"background": 2.0})
+    assert maps["epsilon"].mean() == pytest.approx(0.5, abs=0.02)
+    assert np.median(maps["n"]) == pytest.approx(4.0, rel=0.1)
+    # with a dead time, which depends on all counts, background included
+    counted = _detect(rng, 0.5 * molecules + 2.0, 0.02, 400)
+    maps = nbm.nb_pipeline(counted, {"background": 2.0, "dead_time": 0.02, "pixel_dwell": 1.0})
+    assert maps["mean"].mean() == pytest.approx(2.0, abs=0.03)
+    assert maps["epsilon"].mean() == pytest.approx(0.5, abs=0.04)
+
+
+def test_two_channels_lose_the_same_degrees_of_freedom_to_detrending():
+    rng = np.random.default_rng(9)
+    molecules = rng.poisson(5.0, size=(60, 60, 60))
+    a, b = (rng.poisson(1.0 * molecules).astype(float) for _ in range(2))
+    cross = nbm.ccnb_pipeline(a, b, {"detrend_segments": 6})["B_cross"].mean()
+    assert cross == pytest.approx(1.0, rel=0.03)  # 0.81 with K - 1
 
 
 def test_unbiased_variance_is_the_default():
