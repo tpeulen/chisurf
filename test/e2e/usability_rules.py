@@ -7,7 +7,8 @@ step: they need no knowledge of the tool, only the drawn texts and the recorded 
 listed in the result (``usability``) for a person to look at.
 
 ==================  ==============================================================================
-``stop at rest``    a Stop or Cancel that can be pressed while nothing runs
+``stop at rest``    a Stop or Cancel that can be pressed while nothing runs (a Cancel beside Save, OK
+                    or their like leaves a form and is no Stop)
 ``path``            a whole folder path where the name says it (the path belongs in the tooltip)
 ``exception``       the name of a Python exception in a message
 ``no next step``    a tool that opens with nothing to press but Help
@@ -15,8 +16,11 @@ listed in the result (``usability``) for a person to look at.
 ``header``          Help, Guide or Load example away from the top of the tool
 ``twice``           two buttons with the same caption for the whole tool (Help, Guide, Load example)
 ``stretched``       a button drawn several times wider than its caption
-``silent``          a button after which the window looks as before: it could not act, and neither a
-                    greyed state nor a message says so (found by the sweep, which presses it)
+``silent``          a button after which the window looks as before although nothing ran: it could
+                    not act, and neither a greyed state nor a message says so (found by the sweep,
+                    which presses it)
+``no stop``         a job without a Stop: neither the tool nor the shell's busy card can end it
+                    (found by the sweep, which starts it)
 ==================  ==============================================================================
 """
 
@@ -28,7 +32,9 @@ import re
 STRICT = frozenset({"stop at rest", "exception"})
 
 #: Buttons whose second press rightly changes nothing: the result or the view is already there.
-REPEATABLE = re.compile(r"(reset|refresh|reload|redraw|recalc|auto|fit view|update|rescan)", re.I)
+REPEATABLE = re.compile(
+    r"(reset|refresh|reload|redraw|recalc|auto|fit view|update|rescan|load example|restart)", re.I
+)
 
 BUTTONS = frozenset({"button", "small_button"})
 HEADER = ("Help", "Guide", "Load example")
@@ -38,6 +44,8 @@ HEADER_HEIGHT = 110.0
 CHARACTER = 7.5
 
 _STOP = re.compile(r"^\W*(stop|abort|cancel)\b", re.I)
+#: The other way out of a form: beside it, Cancel stops nothing.
+_ACCEPT = re.compile(r"^(save|ok|apply|switch|use|accept|create|add|close|sign in|log ?in)\b", re.I)
 _PATH = re.compile(r"((?<![\w.~])/(?:home|Users|tmp|var|private|mnt|data)/\S+|\b[A-Z]:\\\S+)")
 _EXCEPTION = re.compile(r"\b[A-Z][A-Za-z]*(?:Error|Exception|Warning)\b:?")
 _COMPUTE = re.compile(
@@ -72,6 +80,16 @@ def visible_part(row: dict, size) -> tuple | None:
     return left, top, right - left, bottom - top
 
 
+def _leaves_a_form(row: dict, buttons) -> bool:
+    """Whether *row* is the Cancel of a form: a Save, OK or their like stands in the same line."""
+    if not caption(row).lower().startswith("cancel"):
+        return False
+    return any(
+        part and _ACCEPT.search(caption(other)) and abs(other["rect"][1] - row["rect"][1]) < 4.0
+        for other, part in buttons
+    )
+
+
 def usability_findings(texts, rows, size, *, state: str = "", at_rest: bool = True):
     """``(rule, what)`` pairs of one frame.
 
@@ -100,7 +118,10 @@ def usability_findings(texts, rows, size, *, state: str = "", at_rest: bool = Tr
         found += [
             ("stop at rest", caption(row))
             for row, part in buttons
-            if part and row.get("enabled", True) and _STOP.search(str(row.get("label")))
+            if part
+            and row.get("enabled", True)
+            and _STOP.search(str(row.get("label")))
+            and not _leaves_a_form(row, buttons)
         ]
 
     for entry in texts:

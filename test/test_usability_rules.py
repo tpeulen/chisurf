@@ -24,6 +24,9 @@ def test_a_stop_is_pressable_only_while_something_runs():
     assert _rules(rows=[stop]) == [("stop at rest", "Stop")]
     assert _rules(rows=[stop], at_rest=False) == []
     assert _rules(rows=[dict(stop, enabled=False)]) == []
+    cancel = _button("Cancel", x=200)
+    assert _rules(rows=[cancel]) == [("stop at rest", "Cancel")]
+    assert _rules(rows=[cancel, _button("💾 Save", x=100)]) == []  # the way out of a form
 
 
 def test_a_folder_path_belongs_in_a_field_or_a_tooltip():

@@ -227,6 +227,7 @@ def compute(harness, plugin_id, result, png_path):
     from emtk.testing import Driver
 
     from chisurf.emtk import job_gate
+    from chisurf.emtk.busy_overlay import busy_state
     from chisurf.emtk.plugins import load_plugin
 
     watch = _Watch()
@@ -336,12 +337,17 @@ def compute(harness, plugin_id, result, png_path):
         size = harness._layout_size(driver)
         if where == "opened":
             result["header"] = header_captions(recorder.rows, size)
+        at_rest = not _animating(driver) and not harness.dialog_open(app)
+        if at_rest:
+            # The work may have ended after the last frame was drawn: judge a frame drawn at rest.
+            driver.frame(1)
+            at_rest = not _animating(driver)
         for rule, what in usability_findings(
             driver.painter.texts,
             recorder.rows,
             size,
             state=where,
-            at_rest=not _animating(driver) and not harness.dialog_open(app),
+            at_rest=at_rest,
         ):
             if (rule, what) in seen_usability:
                 continue
@@ -383,13 +389,18 @@ def compute(harness, plugin_id, result, png_path):
         before = _animating(driver)
         shown = None if before or REPEATABLE.search(where) else drawn()
         driver.click(row["rect"])
+        ran = bool(job_gate.active() or _animating(driver))
+        work_shown = busy_state(app)
+        if work_shown is not None and work_shown.stop is None:
+            result.setdefault("usability", []).append(f"{where}: no stop: the job cannot be ended")
         if not _wait(driver, JOB_TIMEOUT, before):
             result["errors"].append(
                 f"{where}: still running after {JOB_TIMEOUT:g} s ({_busy_with(driver)})"
             )
             return False
         judge(where)
-        if shown is not None and not _animating(driver) and drawn() == shown:
+        # The same work done again shows the same result: that is an answer, not silence.
+        if shown is not None and not ran and not _animating(driver) and drawn() == shown:
             result.setdefault("usability", []).append(f"{where}: silent: nothing changed on screen")
         dismiss()
         return True
