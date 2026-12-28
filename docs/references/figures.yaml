@@ -2922,12 +2922,12 @@ guides/figures/lltf_vvvh_rt.png:
 
 guides/figures/lltf_output.png:
   kind: screenshot
-  origin: picture of the tool the guide describes, taken by hand (no generating script)
+  origin: docs/guides/make_screenshots.py::_grab_lltf
   recipe: >-
-    No script draws this image. Open the tool described in docs/guides/76_decay_analysis_tools.md,
-    drive it headlessly (QT_QPA_PLATFORM=offscreen, or the emtk renderer for
-    native windows) into the state the surrounding text describes, using the
-    data that page names, and save the grab as guides/figures/lltf_output.png.
+    python docs/guides/make_screenshots.py lltf (writes lltf_settings.png, lltf_output.png and
+    lltf_results.png). Run it a second time on new settings: the first fit of a new settings
+    folder compiles the modules of its child process, and a warning of the compiler then
+    stands in the first line of Analysis Output.
   pages:
   - docs/guides/76_decay_analysis_tools.md
 
