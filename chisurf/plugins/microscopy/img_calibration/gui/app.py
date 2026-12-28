@@ -295,6 +295,7 @@ class CalibrationApp(TourTarget, ImApp):
             im.text_wrapped(label("Load photon data and configure a detector to view decay"))
             self.remember("decay_conv")
             return
+        place = None
         if implot.begin_plot(label("Decay & IRF"), (-1, -1)):
             implot.setup_axes(label("Microtime channel"), label("Photon counts / normalized IRF"))
             implot.setup_axis_scale(implot.AXIS_Y1, implot.SCALE_LOG10)
@@ -335,9 +336,10 @@ class CalibrationApp(TourTarget, ImApp):
                     im.set_tooltip(label("Drag fit, IRF and background boundaries"))
             for value, (names, color) in tags.items():
                 implot.tag_x(value, color, " / ".join(names))
+            place = (*implot.get_plot_pos(), *implot.get_plot_size())
             implot.end_plot()
             im.set_item_tooltip(label("Drag fit, IRF and background boundaries"))
-        self.remember("decay_conv")
+        self.remember("decay_conv", place)  # the last item of a plot is its legend
 
     def export_settings(self):
         return {

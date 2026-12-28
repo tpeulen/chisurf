@@ -408,7 +408,7 @@ class CountRateGui(TourTarget):
                 implot.plot_dummy("press Calculate to draw the count rates")
             implot.end_plot()
         im.set_item_tooltip(tr("Count rate per channel (kHz), one series per detector."))
-        self.remember("plot")
+        self.remember("plot", tuple(box))  # the last item of a plot is its legend
 
     # ── results ───────────────────────────────────────────────────────────
 

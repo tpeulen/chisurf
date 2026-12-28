@@ -859,6 +859,7 @@ class AnalysisCard(CardShell):
         draw = getattr(self, f"_plot_{target}", None)
         height = PLOT_HEIGHTS.get(target, PLOT_HEIGHT)
         drawn = False
+        im.begin_group()  # the last item of a plot is its legend: tooltip and tour take the whole
         if draw is not None:
             try:
                 drawn = bool(draw(height))
@@ -867,6 +868,7 @@ class AnalysisCard(CardShell):
                 drawn = True
         if not drawn:
             im.text_disabled(tr(EMPTY_TEXT.get(target, "Nothing to plot yet: press Run.")))
+        im.end_group()
         if section.get("description"):
             im.set_item_tooltip(tr(str(section["description"])))
         self.remember(target)
