@@ -59,6 +59,15 @@ def error_line(error: BaseException | str) -> str:
     return text if text.startswith("Unexpected error") else f"Error: {text}"
 
 
+_WHOLE_PATH = re.compile(r"(?<![\w.~/\\:])(?:~|[A-Za-z]:)?[\\/](?:[^\s\\/'\"]+[\\/])+[^\s\\/'\"]+")
+
+
+def short_paths(text: str) -> str:
+    """*text* with every whole path shortened to its name (:func:`short_address`), for a log or a
+    status line; a folder name with a space ends the match, so such a path stays longer."""
+    return _WHOLE_PATH.sub(lambda found: short_address(found.group(0)), str(text))
+
+
 def short_address(path: Any) -> str:
     """The name of a file, or of a container member with its container (``m000.pto/runBursts#1``)."""
     parts = [part for part in re.split(r"[\\/]+", str(path)) if part]

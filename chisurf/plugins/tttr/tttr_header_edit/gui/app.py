@@ -202,10 +202,10 @@ class HeaderEditorGui(TourTarget):
         rows = self._rows
         table_h = max(float(box[3]) - 92.0, 120.0)
         if im.begin_table("header_tags", 5, _TABLE_FLAGS, (0, table_h)):
-            im.table_setup_column("Name", im.TableColumnFlags.WIDTH_FIXED, 170.0)
-            im.table_setup_column("Type", im.TableColumnFlags.WIDTH_FIXED, 120.0)
-            im.table_setup_column("Value", im.TableColumnFlags.WIDTH_STRETCH)
-            im.table_setup_column("Idx", im.TableColumnFlags.WIDTH_FIXED, 60.0)
+            im.table_setup_column("Name", im.TableColumnFlags.WIDTH_STRETCH, 1.0)
+            im.table_setup_column("Type", im.TableColumnFlags.WIDTH_FIXED, 110.0)
+            im.table_setup_column("Value", im.TableColumnFlags.WIDTH_STRETCH, 1.0)
+            im.table_setup_column("Index", im.TableColumnFlags.WIDTH_FIXED, 46.0)
             im.table_setup_column("", im.TableColumnFlags.WIDTH_FIXED, 30.0)
             im.table_headers_row()
             for i, row in enumerate(rows):

@@ -17,6 +17,7 @@ of the workspace so the displayed state is never mutated from the worker.
 from __future__ import annotations
 
 import copy
+import logging
 from pathlib import Path
 
 import numpy as np
@@ -462,7 +463,11 @@ class LutToolModel:
                 compute.counts
             )
         except Exception as error:  # noqa: BLE001 - reported in the status line, not raised
-            self.message = f"Auto-detect failed: {error}"
+            logging.getLogger(__name__).info("auto-detect: %s", error)
+            self.message = (
+                "No flat region found. Drag the orange region over the flat part of the histogram, "
+                "or use a file recorded with constant light and more photons."
+            )
             return
         compute.compute()
         self.message = f"Auto-detected region [{compute.linear_start}, {compute.linear_stop})."

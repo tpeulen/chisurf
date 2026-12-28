@@ -6,7 +6,7 @@ from urllib.error import URLError
 
 import pytest
 
-from chisurf.core.support.messages import plain_message
+from chisurf.core.support.messages import plain_message, short_paths
 
 
 @pytest.mark.parametrize(
@@ -66,3 +66,18 @@ def test_the_readers_advice_to_programmers_is_not_shown():
     for error in (raw, RuntimeError(raw), f"RuntimeError: {raw}"):
         assert "no photon file ChiSurf can read" in plain_message(error)
         assert "TTTR" not in plain_message(error)
+
+
+@pytest.mark.parametrize(
+    "line, shown",
+    [
+        ("Aligning /home/a/b/run_1.dcd (stride=1)", "Aligning run_1.dcd (stride=1)"),
+        ("Rotated/translated: /a/b/c.dcd", "Rotated/translated: c.dcd"),
+        (r"Topology: C:\data\x\y.pdb", "Topology: y.pdb"),
+        ("Using /a/b/m000.pto/runBursts#1", "Using m000.pto/runBursts#1"),
+        ("See https://docs.example.org/a/b.html", "See https://docs.example.org/a/b.html"),
+        ("k = 3 1/s, VV/VH/x", "k = 3 1/s, VV/VH/x"),
+    ],
+)
+def test_a_log_line_names_files_without_their_folders(line, shown):
+    assert short_paths(line) == shown

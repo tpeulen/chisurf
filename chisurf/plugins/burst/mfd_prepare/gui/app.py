@@ -278,7 +278,8 @@ class MfdPrepareApp(TourTarget, ImApp):
         box_h = max(avail[1] - 4.0, 1.0)
         x, y = im.get_cursor_screen_pos()
         im.begin_child("##mfd_report", (0.0, box_h))
-        for line in (self.model.report or REPORT_HINT).splitlines():
+        hint = tr("Press Prepare to see the report.") if self.model.folder else REPORT_HINT
+        for line in (self.model.report or hint).splitlines():
             im.text_wrapped(line) if line else im.spacing()
         im.end_child()
         self.item_rects["report"] = (float(x), float(y), float(avail[0]), float(box_h))

@@ -31,6 +31,7 @@ from emtk.file_dialog import FileDialog
 from emtk.i18n import tr
 from emtk.view_form import FormState, draw_form
 
+from chisurf.core.support.messages import short_paths
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
 from chisurf.plugins.emtk_layout import (
     NUMBER_WIDTH,
@@ -563,7 +564,10 @@ class TrajToolApp(TourTarget, ImApp):
         im.begin_child("##log", box[2:])
         lines = self.model.log_text()
         for line in lines:
-            im.text_wrapped(line)  # paths are long: wrap them
+            shown = short_paths(line)
+            im.text_wrapped(shown)
+            if shown != line:
+                im.set_item_tooltip(line)  # the whole path
         if len(lines) != self._log_seen:  # follow new lines
             self._log_seen = len(lines)
             im.set_scroll_here_y(1.0)

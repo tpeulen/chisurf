@@ -262,7 +262,7 @@ def test_autodetect_finds_a_plateau_where_there_is_one_and_reports_failure(env, 
     model.linear_start, model.linear_stop = 1200, 1900
     click(app, "autodetect")
     assert (model.linear_start, model.linear_stop) == (1200, 1900)
-    assert model.message.startswith("Auto-detect failed")
+    assert model.message.startswith("No flat region found. Drag the orange region")
     # Channel 8 has one: the plateau of its own photons' histogram.
     model.channel = "8"
     model.channel_changed()

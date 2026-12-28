@@ -425,13 +425,15 @@ def plugins_accepting(catalog: dict[str, dict], rows: list[dict]) -> list[tuple[
     return out
 
 
-def described(spec: WorkspaceInput) -> str:
-    """What *spec* takes, in words: ``"photon streams, burst runs"`` (else its experiments)."""
+def described(spec: WorkspaceInput, last: str = ", ") -> str:
+    """What *spec* takes, in words: ``"photon streams, burst runs"`` (else its experiments).
+
+    *last* stands before the last one: ``" or "`` in "No trajectories or structures yet".
+    """
     from chisurf.core.data_kinds import KINDS
 
-    return ", ".join(KINDS[k].plural.lower() for k in spec.kinds if k in KINDS) or ", ".join(
-        spec.experiments
-    )
+    kinds = [KINDS[k].plural.lower() for k in spec.kinds if k in KINDS] or list(spec.experiments)
+    return last.join([", ".join(kinds[:-1]), kinds[-1]]) if len(kinds) > 1 else "".join(kinds)
 
 
 # -- the generated Input section --------------------------------------------------------- #
@@ -658,7 +660,7 @@ class WorkspaceInputMixin:
         if not self.workspace_input_rows():
             if found and tuple(found[1].kinds) == ("setup",):
                 return "None saved. A settings file dropped on the ChiSurf window is listed here."
-            what = described(found[1]) if found else "data"
+            what = described(found[1], " or ") if found else "data"
             return f"No {what} yet: drop the files on the ChiSurf window, or use File, Add data…"
         if found and found[1].many:
             return "Select the rows to work on, then press Use selected."

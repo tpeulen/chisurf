@@ -11,7 +11,7 @@ from scipy.stats import f
 from chisurf.plugins.core.f_test.gui.model import FTestModel
 
 
-@pytest.mark.parametrize("Confidence level", [0.5, 0.68, 0.95, 0.99])
+@pytest.mark.parametrize("confidence", [0.5, 0.68, 0.95, 0.99])
 def test_native_confidence_threshold_round_trip(confidence):
     model = FTestModel()
     model.edit_field("conf_level", confidence)
