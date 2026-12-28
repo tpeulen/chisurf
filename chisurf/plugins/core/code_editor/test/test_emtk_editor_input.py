@@ -8,8 +8,6 @@ key events with their modifier bits, and the file dialog's own buttons.
 
 from __future__ import annotations
 
-import os
-import pwd
 from pathlib import Path
 
 import pytest
@@ -17,37 +15,23 @@ from emtk import clipboard, keys
 from emtk.events import ALT_MODIFIER, CONTROL_MODIFIER, SHIFT_MODIFIER
 
 from chisurf.plugins.core.code_editor.gui.editor_app import make_editor_app
+from chisurf.plugins.emtk_hermetic import assert_untouched, snapshot
 from chisurf.plugins.emtk_layout import action_caption
 from chisurf.plugins.emtk_test_input import Driver
 
-REAL_HOME = Path(pwd.getpwuid(os.getuid()).pw_dir)
 SHIFT, CTRL = SHIFT_MODIFIER, CONTROL_MODIFIER
 START = "# Welcome to ChiSurf EMTK Code Editor\nprint('Hello from ChiSurf!')\n"
 
 
-def _tree(root: Path) -> dict:
-    out = {}
-    for path in sorted(root.rglob("*")) if root.is_dir() else []:
-        rel = path.relative_to(root)
-        if rel.parts[:1] in (("logs",), ("cache",)) or not any(
-            t in str(rel).lower() for t in ("code_editor", "editor")
-        ):
-            continue
-        try:
-            st = path.stat()
-        except OSError:
-            continue
-        out[str(rel)] = (st.st_size, st.st_mtime_ns)
-    return out
+#: The editor's own files: other tools save theirs in the same folder during the test.
+OWN = ("editor",)
 
 
 @pytest.fixture(scope="module", autouse=True)
 def real_chisurf_untouched():
-    before = _tree(REAL_HOME / ".chisurf")
+    before = snapshot(words=OWN)
     yield
-    assert _tree(REAL_HOME / ".chisurf") == before, (
-        "a test wrote editor files into the real ~/.chisurf"
-    )
+    assert_untouched(before, words=OWN)
 
 
 @pytest.fixture(autouse=True)
@@ -437,7 +421,7 @@ def test_save_over_an_existing_file_asks_before_replacing(ed, project):
     ed.draw(1)
     ed.type("notes.txt")
     ed.click_text("Save")
-    assert ed.drawn("Replace the existing file?")
+    assert ed.drawn("Replace existing file")
     ed.click_text("Choose another name")
     assert (project / "notes.txt").read_text() == "plain notes\n"
     ed.click_text("Save")

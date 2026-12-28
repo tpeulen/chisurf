@@ -379,7 +379,7 @@ class PsfViewModel:
         if not results:
             return
         keys = list(results[0].keys())
-        with open(path, "w", newline="") as fh:
+        with open(path, "w", encoding="utf-8", newline="") as fh:
             writer = csv.DictWriter(fh, fieldnames=keys)
             writer.writeheader()
             writer.writerows(results)

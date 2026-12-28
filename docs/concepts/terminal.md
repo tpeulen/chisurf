@@ -22,7 +22,7 @@ tool measures anything; they are where a command is typed.
 
 | Pane | What runs | Needs |
 | --- | --- | --- |
-| shell `▮` | the user's shell (`$SHELL -i`, or `CHISURF_TERMINAL_SHELL`) as a child process on a pseudo-terminal | a POSIX `pty` (not Windows) |
+| shell `▮` | the user's shell (`$SHELL -i`, or `CHISURF_TERMINAL_SHELL`) as a child process on a pseudo-terminal | macOS or Linux; on Windows the tool says that there are no shell panes |
 | Python `🐍` | ChiSurf's console engine (`chisurf/core/console/`), in the ChiSurf process | nothing |
 
 A **shell pane** is a real terminal: the child sees `isatty()`, job control and a window size, and gets

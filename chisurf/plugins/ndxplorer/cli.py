@@ -29,6 +29,7 @@ def _get_ndxplorer_env() -> dict[str, str]:
     if str(ndx_path) not in entries:
         entries.insert(0, str(ndx_path))
     env["PYTHONPATH"] = os.path.pathsep.join(entries)
+    env["PYTHONIOENCODING"] = "utf-8"  # what ndX writes, and _execute_ndxplorer reads
     return env
 
 
@@ -104,7 +105,8 @@ def _execute_ndxplorer(
     completed = subprocess_runner(
         args,
         capture_output=True,
-        text=True,
+        encoding="utf-8",
+        errors="replace",
         env=_get_ndxplorer_env(),
         check=False,
     )

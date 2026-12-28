@@ -16,7 +16,7 @@ import pytest
 
 pytest.importorskip("mmfdb.deposit")
 
-from mmfdb.deposit import ZenodoClient  # noqa: E402
+from mmfdb.deposit import ZenodoClient, credentials  # noqa: E402
 
 from chisurf.plugins.core.zenodo_deposit.gui.model import ZenodoDepositModel  # noqa: E402
 
@@ -103,6 +103,12 @@ def model(tmp_path: Path, monkeypatch, fake: FakeZenodo) -> ZenodoDepositModel:
         (rec / rel).parent.mkdir(parents=True, exist_ok=True)
         (rec / rel).write_bytes(data)
     monkeypatch.setenv("MMFDB_DEPOSIT_ROOT", str(root))
+    # What the process knows of the token is one for all its windows: a test before this one that
+    # opened the token window had it read, and "there is none" greyed the upload here.
+    monkeypatch.setattr(credentials, "_KNOWN", {})
+    monkeypatch.setattr(credentials._store, "load_session_token", lambda *account: "t")
+    for name in (credentials.ENV, credentials.ENV_SANDBOX):  # the developer's own
+        monkeypatch.delenv(name, raising=False)
     m = ZenodoDepositModel(
         client_factory=lambda base: ZenodoClient(base=base, token="t", session=fake)
     )
@@ -571,10 +577,7 @@ def test_an_approval_takes_the_warning_off_its_row(model):
 
 def test_drawing_the_window_never_reads_the_keychain(model, monkeypatch):
     """Every frame asks where the token comes from; only a press may launch the keychain."""
-    from mmfdb.deposit import credentials
-
     reads = []
-    monkeypatch.setattr(credentials, "_KNOWN", {})
     monkeypatch.setattr(
         credentials._store, "load_session_token", lambda h, p, u: reads.append(h) or "kept"
     )

@@ -262,7 +262,7 @@ class FilterResult:
 
     def to_json(self, path: str | pathlib.Path, **kwargs) -> None:
         """Save result to JSON file."""
-        with open(path, "w") as f:
+        with open(path, "w", encoding="utf-8") as f:
             json.dump(self.to_dict(), f, **kwargs)
 
     @classmethod
@@ -288,7 +288,7 @@ class FilterResult:
     @classmethod
     def from_json(cls, path: str | pathlib.Path) -> FilterResult:
         """Load from JSON file."""
-        with open(path) as f:
+        with open(path, encoding="utf-8") as f:
             data = json.load(f)
         return cls.from_dict(data)
 
@@ -355,7 +355,7 @@ class FilterResultMFD:
         }
 
     def to_json(self, path: str | pathlib.Path, **kwargs) -> None:
-        with open(path, "w") as f:
+        with open(path, "w", encoding="utf-8") as f:
             json.dump(self.to_dict(), f, **kwargs)
 
     @classmethod
@@ -378,7 +378,7 @@ class FilterResultMFD:
 
     @classmethod
     def from_json(cls, path: str | pathlib.Path) -> FilterResultMFD:
-        with open(path) as f:
+        with open(path, encoding="utf-8") as f:
             data = json.load(f)
         return cls.from_dict(data)
 

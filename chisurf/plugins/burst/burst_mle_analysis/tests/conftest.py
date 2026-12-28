@@ -9,41 +9,11 @@
 
 from __future__ import annotations
 
-import os
-import pwd
 from pathlib import Path
 
 import pytest
 
-REAL_CHISURF = Path(pwd.getpwuid(os.getuid()).pw_dir) / ".chisurf"
-
-
-def _listing() -> dict[str, tuple[int, int]]:
-    found: dict[str, tuple[int, int]] = {}
-    if not REAL_CHISURF.is_dir():
-        return found
-    for path in REAL_CHISURF.rglob("*"):
-        rel = path.relative_to(REAL_CHISURF)
-        # logs: every ChiSurf process appends there; cache: the interpreter's bytecode cache is redirected there
-        if (rel.parts and rel.parts[0] in ("logs", "cache")) or "__pycache__" in rel.parts:
-            continue
-        try:
-            if not path.is_file():  # a directory's mtime moves when a lock file comes and goes
-                continue
-            stat = path.stat()
-        except OSError:
-            continue
-        found[str(rel)] = (stat.st_size, stat.st_mtime_ns)
-    return found
-
-
-@pytest.fixture(scope="module", autouse=True)
-def real_chisurf_untouched():
-    before = _listing()
-    yield
-    after = _listing()
-    changed = sorted(k for k in set(before) | set(after) if before.get(k) != after.get(k))
-    assert not changed, f"the tests touched the real ~/.chisurf: {changed[:10]}"
+from chisurf.plugins.emtk_hermetic import real_chisurf_untouched  # noqa: F401  (autouse fixture)
 
 
 @pytest.fixture(autouse=True)

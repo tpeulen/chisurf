@@ -71,7 +71,7 @@ def _write_table(path: pathlib.Path, columns: list[str], rows: list[list]) -> No
         lines.append("\t".join(zero) + "\t")
         lines.append("\t".join(_fmt(v) for v in row) + "\t")
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("\n".join(lines) + "\n")
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def write_sample(root: str | pathlib.Path) -> pathlib.Path:
@@ -127,9 +127,11 @@ def write_sample(root: str | pathlib.Path) -> pathlib.Path:
         _write_table(sample / "bg4" / f"{stem}_0.bg4", BG4_COLUMNS, bg4)
         _write_table(sample / "br4" / f"{stem}_0.br4", BR4_COLUMNS, br4)
         (sample / "BIDs").mkdir(parents=True, exist_ok=True)
-        (sample / "BIDs" / f"{stem}_0.ht3.bst").write_text("\n".join(bst) + "\n")
+        (sample / "BIDs" / f"{stem}_0.ht3.bst").write_text("\n".join(bst) + "\n", encoding="utf-8")
         mti_lines.append(f"N:\\Singlem\\exp\\{raw}\t{rng.uniform(20, 40):.4f}")
-    (sample / "Split_44_132_75murea_sm.mti").write_text("\n".join(mti_lines) + "\n")
+    (sample / "Split_44_132_75murea_sm.mti").write_text(
+        "\n".join(mti_lines) + "\n", encoding="utf-8"
+    )
     info = [
         "Burst search\tThreshold:\t0.1066",
         "Burst search\tMinimum photons:\t60",
@@ -139,5 +141,5 @@ def write_sample(root: str | pathlib.Path) -> pathlib.Path:
         "TAC\tTAC range (ns):\t50",
     ]
     (sample / "Info").mkdir(parents=True, exist_ok=True)
-    (sample / "Info" / "Paris_info.txt").write_text("\n".join(info) + "\n")
+    (sample / "Info" / "Paris_info.txt").write_text("\n".join(info) + "\n", encoding="utf-8")
     return sample

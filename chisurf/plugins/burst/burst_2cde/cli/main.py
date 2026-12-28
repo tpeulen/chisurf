@@ -212,7 +212,7 @@ def compute(
 
         out = out_root / "2cde"
         out.mkdir(parents=True, exist_ok=True)
-        with open(out / "2cde_settings.json", "w") as f:
+        with open(out / "2cde_settings.json", "w", encoding="utf-8") as f:
             json.dump(to_jsonable(settings), f, indent=4)
         click.echo(f"Settings saved to {out / '2cde_settings.json'}")
 

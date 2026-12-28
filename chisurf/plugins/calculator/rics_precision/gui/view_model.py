@@ -191,7 +191,7 @@ class PrecisionViewModel:
     def export_csv(self, path) -> None:
         """Write :meth:`csv_text` to *path*."""
         text = self.csv_text()
-        with open(path, "w") as fh:
+        with open(path, "w", encoding="utf-8") as fh:
             fh.write(text)
 
     #: the inputs a session remembers

@@ -33,7 +33,8 @@ def _ensure_bundle(root: Path) -> None:
     log = root / LOG_FILENAME
     if not log.exists():
         log.write_text(
-            "# Changelog\n\nDated bullets, newest first — one per completed agent task.\n"
+            "# Changelog\n\nDated bullets, newest first — one per completed agent task.\n",
+            encoding="utf-8",
         )
     index = root / INDEX_FILENAME
     if not index.exists():
@@ -41,7 +42,8 @@ def _ensure_bundle(root: Path) -> None:
             "---\ntitle: ChiSurf Agent Knowledge\nstatus: living\ntype: index\n---\n\n"
             "# ChiSurf Agent Knowledge\n\n"
             "Written by the agent as you work. `log.md` is the changelog; "
-            "`concepts/` collects one page per recurring topic.\n"
+            "`concepts/` collects one page per recurring topic.\n",
+            encoding="utf-8",
         )
 
 
@@ -57,9 +59,9 @@ def record_task(summary: str, *, root: Path | None = None, now: datetime | None 
     stamp = (now or datetime.now()).strftime("%Y-%m-%d %H:%M")
     line = f"- {stamp} {summary.strip()}\n"
     log = bundle / LOG_FILENAME
-    text = log.read_text()
+    text = log.read_text(encoding="utf-8")
     head, _, rest = text.partition("\n\n")
-    log.write_text(f"{head}\n\n{line}{rest}" if rest else f"{head}\n\n{line}")
+    log.write_text(f"{head}\n\n{line}{rest}" if rest else f"{head}\n\n{line}", encoding="utf-8")
     return log
 
 
@@ -76,7 +78,8 @@ def write_concept(title: str, body: str, *, root: Path | None = None) -> Path:
     path = concept_path(title, root=bundle)
     stamp = datetime.now().strftime("%Y-%m-%d")
     path.write_text(
-        f"---\ntitle: {title}\nstatus: living\ntype: concept\nupdated: {stamp}\n---\n\n{body.strip()}\n"
+        f"---\ntitle: {title}\nstatus: living\ntype: concept\nupdated: {stamp}\n---\n\n{body.strip()}\n",
+        encoding="utf-8",
     )
     return path
 
@@ -86,7 +89,9 @@ def read_log(root: Path | None = None, limit: int = 20) -> list[str]:
     log = (root or okf_root()) / LOG_FILENAME
     if not log.exists():
         return []
-    bullets = [ln.rstrip() for ln in log.read_text().splitlines() if ln.startswith("- ")]
+    bullets = [
+        ln.rstrip() for ln in log.read_text(encoding="utf-8").splitlines() if ln.startswith("- ")
+    ]
     return bullets[:limit]
 
 
@@ -120,7 +125,7 @@ def save_skill(title: str, body: str, triggers: str = "", *, directory=None) -> 
         frontmatter += (
             f"triggers: [{', '.join(t.strip() for t in triggers.split(',') if t.strip())}]\n"
         )
-    target.write_text(f"---\n{frontmatter}---\n\n{body.strip()}\n")
+    target.write_text(f"---\n{frontmatter}---\n\n{body.strip()}\n", encoding="utf-8")
     return target
 
 

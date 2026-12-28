@@ -45,13 +45,13 @@ def spk_json_path() -> pathlib.Path:
         if default.exists():
             shutil.copyfile(default, path)
         else:
-            path.write_text(json.dumps(DEFAULT_SPECTRA))
+            path.write_text(json.dumps(DEFAULT_SPECTRA), encoding="utf-8")
     return path
 
 
 def load_spectra(path: str | pathlib.Path) -> dict[str, list]:
     """Load ``{lifetime_spectrum, rotation_spectrum}`` from a ``*.spk.json`` file."""
-    with open(path) as fp:
+    with open(path, encoding="utf-8") as fp:
         data = json.load(fp)
     return {
         "lifetime_spectrum": data.get("lifetime_spectrum", []),
@@ -85,7 +85,7 @@ def save_spectra(
     }
     if not path.parent.is_dir():
         return
-    with open(path, "w+") as fp:
+    with open(path, "w+", encoding="utf-8") as fp:
         json.dump(payload, fp)
 
     if mirror_to_default:

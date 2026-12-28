@@ -130,7 +130,9 @@ class SDTReader(TCSPCReader):
 
     def view_spec(self):
         """Return the dedicated SDT source, information and calibration form."""
-        spec = json.loads(Path(__file__).with_name("tcspc_sdt.view.json").read_text())
+        spec = json.loads(
+            Path(__file__).with_name("tcspc_sdt.view.json").read_text(encoding="utf-8")
+        )
         spec["title"] = tr(spec["title"])
         for section in spec["sections"]:
             for declaration in (section, section.get("options", {})):

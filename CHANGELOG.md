@@ -13,6 +13,8 @@ first, the single entries follow.
   same in every tool.
 - All data are in one workspace. A project is one `.cs.pto` file, with undo and automatic saving;
   work that has no project yet is kept in a temporary one.
+- File dialogs list name, size and date, sort and search, and keep favourite and recent folders;
+  the working folder is one click away.
 - Analyses are written into the `.pto` container of the measurement. Burst folders of earlier
   versions and of other programs are still read, and *File → Data → Legacy Export* writes them.
 - A part of the tools runs in the browser.

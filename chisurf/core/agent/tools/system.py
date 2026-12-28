@@ -141,6 +141,7 @@ def run_command(
             cwd=str(directory),
             capture_output=True,
             text=True,
+            errors="replace",
             timeout=max(1.0, float(timeout_s)),
             env=os.environ.copy(),
         )

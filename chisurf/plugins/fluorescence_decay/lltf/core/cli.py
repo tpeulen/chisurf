@@ -124,7 +124,7 @@ def fit(
     config_dict = {}
     if config:
         try:
-            with open(config) as f:
+            with open(config, encoding="utf-8") as f:
                 config_dict = yaml.safe_load(f)
         except Exception as e:
             click.echo(f"Error loading configuration file: {e}", err=True)
@@ -341,7 +341,7 @@ def fit_vvvh(
 
     config_dict = {}
     if config:
-        with open(config) as f:
+        with open(config, encoding="utf-8") as f:
             config_dict = yaml.safe_load(f) or {}
     fit_parameters = config_dict.setdefault("lifetime_fit_parameter", {})
     pol = config_dict.setdefault("polarization_parameter", {})

@@ -342,7 +342,7 @@ class NativeAnisotropyModel(AnisotropyViewModel):
             # Read old preferences without seeding directories or modifying defaults.
             path = self._corrections_path()
             if path.is_file():
-                self._corrections.update(json.loads(path.read_text()))
+                self._corrections.update(json.loads(path.read_text(encoding="utf-8")))
             from chisurf.core.settings import chisurf_settings_path
 
             path = chisurf_settings_path / "plugins" / "tr_anisotropy" / "wizard.spk.json"

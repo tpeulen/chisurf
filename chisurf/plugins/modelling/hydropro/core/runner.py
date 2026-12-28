@@ -87,7 +87,7 @@ def construct_input_file(struct_files: list[Path], input_path: Path) -> list[str
             ]
         )
     lines.append("*")
-    input_path.write_text("\n".join(lines))
+    input_path.write_text("\n".join(lines), encoding="utf-8")
     return output_basenames
 
 
@@ -130,7 +130,7 @@ def write_hydropro_input(
     lines.append("*                                    !End of file")
 
     input_path = job_dir / "hydropro.dat"
-    input_path.write_text("\n".join(lines))
+    input_path.write_text("\n".join(lines), encoding="utf-8")
     return generic, input_path
 
 

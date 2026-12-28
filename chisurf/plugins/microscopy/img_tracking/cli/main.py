@@ -158,7 +158,7 @@ def cli(
         result.write_csv(tracks_csv)
     payload = result.to_dict()
     if output:
-        pathlib.Path(output).write_text(json.dumps(payload, indent=2) + "\n")
+        pathlib.Path(output).write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
     if as_json:
         click.echo(json.dumps(payload, indent=2))
     else:

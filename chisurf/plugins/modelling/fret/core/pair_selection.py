@@ -203,7 +203,7 @@ def write_pair_selection_report(
     lines.append(f"0\t--\t{initial_rmsd:.4f}")
     for idx, pname in enumerate(selected_pair_names):
         lines.append(f"{idx + 1}\t{pname}\t{precision_decay[idx]:.4f}")
-    with open(output_path, "w") as f:
+    with open(output_path, "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
 
 

@@ -276,7 +276,9 @@ class AudifierApp(TourTarget, ImApp):
             lambda box: self.draw_mixer(box, detectors=False),
             dock="mixer",
         )
-        spec = json.loads(Path(__file__).with_name("audifier.view.json").read_text())
+        spec = json.loads(
+            Path(__file__).with_name("audifier.view.json").read_text(encoding="utf-8")
+        )
         self.window_size = window_size(spec, (1100, 720))
         panels = spec["sections"][0]["sections"]
         self.parameter_specs = panels

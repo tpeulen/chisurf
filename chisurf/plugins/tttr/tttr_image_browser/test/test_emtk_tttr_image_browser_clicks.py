@@ -167,7 +167,7 @@ def choose_in_dialog(drv, app, parent, name, button):
     app.dialog.directory = str(parent)
     drv.draw(2)
     if name:
-        drv.click_text(f"[{name}]")
+        drv.click_text(name)
     drv.click_text(button, last=True)
     drv.draw(2)
 

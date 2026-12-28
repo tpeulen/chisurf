@@ -306,7 +306,7 @@ class CalculateTransfer:
             print("-------------------------")
 
         # Write header (text mode, consistent with the appended rows below)
-        with open(output_file, "w") as f_handle:
+        with open(output_file, "w", encoding="utf-8") as f_handle:
             f_handle.write("Frame\ttime[ns]\tRDA[Ang]\tkappa\tkappa2\tFRETrate[1/ns]\n")
         n = 0
         results = []
@@ -346,7 +346,7 @@ class CalculateTransfer:
                     ),
                 ]  # FRET-rate constant
             ).T
-            with open(output_file, "a") as f_handle:
+            with open(output_file, "a", encoding="utf-8") as f_handle:
                 np.savetxt(
                     f_handle, r, delimiter="\t", fmt=["%d", "%.3f", "%.2f", "%.4e", "%.4e", "%.4e"]
                 )

@@ -128,6 +128,7 @@ def gpu_device_name() -> str | None:
                 ["ioreg", "-r", "-d", "1", "-w", "0", "-c", "IOAccelerator"],
                 capture_output=True,
                 text=True,
+                errors="replace",
                 timeout=0.3,
                 check=False,
             )
@@ -144,6 +145,7 @@ def gpu_device_name() -> str | None:
                     ["nvidia-smi", "--query-gpu=name", "--format=csv,noheader"],
                     capture_output=True,
                     text=True,
+                    errors="replace",
                     timeout=0.3,
                     check=False,
                 )
@@ -169,6 +171,7 @@ def gpu_usage() -> float | None:
                 ["ioreg", "-r", "-d", "1", "-w", "0", "-c", "IOAccelerator"],
                 capture_output=True,
                 text=True,
+                errors="replace",
                 timeout=0.3,
                 check=False,
             )
@@ -185,6 +188,7 @@ def gpu_usage() -> float | None:
                     ["nvidia-smi", "--query-gpu=utilization.gpu", "--format=csv,noheader,nounits"],
                     capture_output=True,
                     text=True,
+                    errors="replace",
                     timeout=0.3,
                     check=False,
                 )

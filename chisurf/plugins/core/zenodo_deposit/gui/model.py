@@ -1297,7 +1297,7 @@ class ZenodoDepositModel:
                 f"{f.relative_to(p).as_posix():<{width}}  {_size(f.stat().st_size):>10}"
                 for f in files
             )
-        text = p.read_text(errors="replace")
+        text = p.read_text(errors="replace", encoding="utf-8")
         return text if len(text) < 2_000_000 else text[:2_000_000] + "\n… (truncated)"
 
     # ── ndX ──────────────────────────────────────────────────────────────
@@ -2291,6 +2291,7 @@ class ZenodoDepositModel:
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             text=True,
+            errors="replace",
             env=env,
             bufsize=1,
         )

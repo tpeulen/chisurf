@@ -42,7 +42,7 @@ class HmmApp(TourTarget, ImApp):
     def __init__(self, model=None):
         self.model = model or HmmViewModel()
         self.job = SnapshotJob(self.model)
-        spec = json.loads((HERE / "hmm_emtk.view.json").read_text())
+        spec = json.loads((HERE / "hmm_emtk.view.json").read_text(encoding="utf-8"))
         self.window_size = window_size(spec, (1200, 800))
         panels = spec["panels"]
         self.panels = {n: layout_spec(copy.deepcopy(p)) for n, p in panels.items()}

@@ -418,7 +418,9 @@ class TCSPCSimulatorSetup(TCSPCReader):
 
     def view_spec(self) -> dict:
         """Return the declared native simulator settings without importing a GUI."""
-        spec = json.loads(Path(__file__).with_name("tcspc_simulator.view.json").read_text())
+        spec = json.loads(
+            Path(__file__).with_name("tcspc_simulator.view.json").read_text(encoding="utf-8")
+        )
 
         def translate(value):
             """Translate declared display strings while retaining bindings and values."""

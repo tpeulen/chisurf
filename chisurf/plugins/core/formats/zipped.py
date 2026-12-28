@@ -42,6 +42,9 @@ def open_maybe_zipped(filename: str | pathlib.Path, mode: str = "r", force_overw
     """Open a file in name (not binary) reading_routine, transparently handling
     .gz or .bz2 compression, with utf-8 encoding.
 
+    A byte that is not UTF-8 is read as "\N{REPLACEMENT CHARACTER}": instruments write "µs" into
+    the header of a table in an encoding of their own, and the numbers below it are still good.
+
     Parameters
     ----------
     filename : str
@@ -62,15 +65,17 @@ def open_maybe_zipped(filename: str | pathlib.Path, mode: str = "r", force_overw
     if mode == "r":
         if extension == ".gz":
             with gzip.GzipFile(filename, "r") as gz_f:
-                return io.StringIO(gz_f.read().decode("utf-8"))
+                return io.StringIO(gz_f.read().decode("utf-8", errors="replace"))
         elif extension == ".bz2":
             with bz2.BZ2File(filename, "r") as bz2_f:
-                return io.StringIO(bz2_f.read().decode("utf-8"))
+                return io.StringIO(bz2_f.read().decode("utf-8", errors="replace"))
         elif extension == ".zip":
             with zipfile.ZipFile(filename, "r") as zip_f:
-                return io.StringIO(zip_f.read(zip_f.namelist()[0]).decode("utf-8"))
+                return io.StringIO(
+                    zip_f.read(zip_f.namelist()[0]).decode("utf-8", errors="replace")
+                )
         else:
-            return open(filename)
+            return open(filename, encoding="utf-8", errors="replace")
     elif mode == "w":
         if os.path.exists(filename) and not force_overwrite:
             raise OSError(f'"{filename}" already exists')
@@ -81,7 +86,7 @@ def open_maybe_zipped(filename: str | pathlib.Path, mode: str = "r", force_overw
         elif extension == ".zip":
             return _ZipMemberWriter(filename)
         else:
-            return open(filename, "w")
+            return open(filename, "w", encoding="utf-8")
     elif mode in ("a", "a+"):
         # Appending models to a multi-frame PDB. gzip and bz2 streams may be
         # concatenated, so appending is valid for them; a zip archive is not.
@@ -92,7 +97,7 @@ def open_maybe_zipped(filename: str | pathlib.Path, mode: str = "r", force_overw
         elif extension == ".zip":
             raise ValueError("Cannot append to a .zip archive")
         else:
-            return open(filename, "a")
+            return open(filename, "a", encoding="utf-8")
     elif mode == "wb":
         if os.path.exists(filename) and not force_overwrite:
             raise OSError(f'"{filename}" already exists')

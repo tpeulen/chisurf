@@ -127,10 +127,12 @@ class BackgroundController:
             return False
 
     def load_setup(self, path):
-        return self.apply_detectors(Path(path).read_text())
+        return self.apply_detectors(Path(path).read_text(encoding="utf-8"))
 
     def save_setup(self, path):
-        Path(path).write_text(json.dumps({"detectors": self.model._channels()}, indent=2))
+        Path(path).write_text(
+            json.dumps({"detectors": self.model._channels()}, indent=2), encoding="utf-8"
+        )
         self.status = "Detector setup saved."
 
     #: Per action: the dialog's title and file filters. Only outputs: the input comes from the

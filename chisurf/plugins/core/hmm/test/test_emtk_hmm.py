@@ -10,7 +10,6 @@ from __future__ import annotations
 
 import json
 import os
-import pwd
 import re
 import time
 from pathlib import Path
@@ -20,24 +19,14 @@ import pytest
 
 from chisurf.plugins.core.hmm.gui.app import make_app
 from chisurf.plugins.core.hmm.gui.view_model import HmmViewModel
+from chisurf.plugins.emtk_hermetic import assert_untouched, snapshot
 from chisurf.plugins.emtk_layout import help_close_caption
 from chisurf.plugins.emtk_test_input import CTRL, SIZE, SMALL, Driver
 
 PLUGIN = Path(__file__).parent.parent
-REAL_CHISURF = Path(pwd.getpwuid(os.getuid()).pw_dir) / ".chisurf"
 
 
-def snapshot_real():
-    if not REAL_CHISURF.is_dir():
-        return {}
-    return {
-        str(p): p.stat().st_mtime_ns
-        for p in REAL_CHISURF.rglob("*")
-        if p.is_file() and not {"cache", "logs"} & set(p.parts)
-    }
-
-
-REAL_BEFORE = snapshot_real()
+REAL_BEFORE = snapshot()
 
 
 def make_trace(n=1500, seed=11):
@@ -646,6 +635,4 @@ def test_the_port_is_qt_free():
 
 
 def test_zzz_the_real_chisurf_folder_was_not_touched():
-    now = snapshot_real()
-    changed = sorted(k for k in now.keys() | REAL_BEFORE.keys() if now.get(k) != REAL_BEFORE.get(k))
-    assert not changed, f"the real ~/.chisurf was touched: {changed}"
+    assert_untouched(REAL_BEFORE)

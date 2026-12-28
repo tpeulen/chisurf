@@ -42,6 +42,11 @@ def _open_maybe_zipped(filename: str, mode: str = "r"):
     return opener(filename=filename, mode=mode)
 
 
+#: Encoding for reading the numbers of a table: every byte is a character in it, so a header or a
+#: remark in whatever encoding cannot stop the reading, on no system.
+_NUMBERS = "latin-1"
+
+
 def _decode(line) -> str:
     """Decode bytes to string using multiple encoding attempts.
 
@@ -393,7 +398,9 @@ def load_xy(
         logging.debug(
             f"load_xy params: usecols={usecols}, skiprows={skiprows}, delimiter={repr(delimiter)}"
         )
-    data = np.loadtxt(filename, skiprows=skiprows, usecols=usecols, delimiter=delimiter)
+    data = np.loadtxt(
+        filename, skiprows=skiprows, usecols=usecols, delimiter=delimiter, encoding=_NUMBERS
+    )
     logging.debug(
         f"load_xy loaded array shape={getattr(data, 'shape', None)} dtype={getattr(data, 'dtype', None)}"
     )
@@ -611,6 +618,7 @@ class Csv:
                     usecols=columns,
                     autostrip=True,
                     invalid_raise=True,
+                    encoding=_NUMBERS,
                     **kwargs,
                 )
             )
@@ -691,6 +699,7 @@ class Csv:
                     comments=None,
                     invalid_raise=False,
                     filling_values=np.nan,
+                    encoding=_NUMBERS,
                 )
                 if dec_comma and delimiter != ",":
                     max_cols = ncols_auto if ncols_auto > 0 else 256
@@ -767,7 +776,7 @@ class Csv:
             except Exception:
                 pass
         if file_type == "txt":
-            np.savetxt(filename, data.T, delimiter=delimiter, header=header)
+            np.savetxt(filename, data.T, delimiter=delimiter, header=header, encoding="utf-8")
         if file_type == "npy":
             np.save(filename, data.T)
 

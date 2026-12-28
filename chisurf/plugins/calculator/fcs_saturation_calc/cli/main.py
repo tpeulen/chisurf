@@ -147,7 +147,7 @@ def cli(
     if out_csv:
         lines = ["tau_ms,g_unperturbed,g_saturated"]
         lines += [f"{t:.6g},{gu:.6g},{gs:.6g}" for t, gu, gs in zip(tau_ms, g_unpert, g_sat)]
-        with open(out_csv, "w") as handle:
+        with open(out_csv, "w", encoding="utf-8") as handle:
             handle.write("\n".join(lines) + "\n")
         click.echo(f"Wrote {out_csv}")
 

@@ -780,7 +780,7 @@ class LaserGui:
         folder = os.path.dirname(path)
         if folder:
             os.makedirs(folder, exist_ok=True)
-        with open(path, "w") as f:
+        with open(path, "w", encoding="utf-8") as f:
             json.dump(self.settings(), f, indent=2)
         self.settings_path = path
 
@@ -788,7 +788,7 @@ class LaserGui:
         """Apply a settings file. Lasers are switched off, never on."""
         import json
 
-        with open(path) as f:
+        with open(path, encoding="utf-8") as f:
             d = json.load(f)
         if "cmc_light_settings" not in d:
             raise ValueError("%s is not a cmc-light settings file" % os.path.basename(path))
@@ -1183,12 +1183,12 @@ class LaserGui:
         folder = os.path.dirname(path)
         if folder:
             os.makedirs(folder, exist_ok=True)
-        with open(path, "w", newline="") as f:
+        with open(path, "w", encoding="utf-8", newline="") as f:
             f.write(text)
         self.steps_path = path
 
     def load_steps_csv(self, path):
-        with open(path, newline="") as f:
+        with open(path, encoding="utf-8", newline="") as f:
             steps = steps_text.parse_csv(f.read(), self.lane_names())
         if len(steps) > seqcore.MAX_STEPS:
             raise ValueError(

@@ -291,7 +291,14 @@ def _grep_rg(
         cmd += ["--glob", glob]
     cmd += ["--", pattern, "."]
     try:
-        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=60, cwd=str(root))
+        proc = subprocess.run(
+            cmd,
+            capture_output=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=60,
+            cwd=str(root),
+        )
     except subprocess.TimeoutExpired:
         raise ToolError("grep timed out after 60 s — narrow the directory or the pattern") from None
     matches: list[dict[str, Any]] = []

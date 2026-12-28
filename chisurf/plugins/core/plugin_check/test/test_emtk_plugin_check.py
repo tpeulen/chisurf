@@ -34,6 +34,12 @@ from chisurf.plugins.core.project_browser.test.driving import (
     draw_clip,
     layout_problems,
 )
+from chisurf.plugins.emtk_hermetic import (  # noqa: F401  (autouse fixtures)
+    assert_untouched,
+    hermetic,
+    real_chisurf_untouched,
+    snapshot,
+)
 from chisurf.plugins.emtk_layout import action_caption
 
 HERE = Path(__file__).parent
@@ -41,39 +47,6 @@ PLUGIN = HERE.parent
 SPEC = PLUGIN / "gui/plugin_check_emtk.view.json"
 BIG = (1200, 800)
 SMALL = (800, 600)
-REAL_CHISURF = Path(os.path.expanduser("~")) / ".chisurf"
-
-
-def _snapshot(root: Path) -> dict:
-    """``{path: (size, mtime_ns)}`` under *root*, ignoring ``logs`` (written by every ChiSurf process)."""
-    out: dict[str, tuple[int, int]] = {}
-    if not root.exists():
-        return out
-    for path in sorted(root.rglob("*")):
-        rel = path.relative_to(root)
-        if rel.parts and rel.parts[0] == "logs" or "__pycache__" in rel.parts:
-            continue
-        stat = path.stat()
-        out[str(rel)] = (stat.st_size, stat.st_mtime_ns)
-    return out
-
-
-@pytest.fixture(scope="module", autouse=True)
-def real_chisurf_untouched():
-    """Nothing in the real ``~/.chisurf`` (apart from ``logs``) changes while this module runs."""
-    before = _snapshot(REAL_CHISURF)
-    yield
-    assert _snapshot(REAL_CHISURF) == before
-
-
-@pytest.fixture(autouse=True)
-def hermetic(tmp_path, monkeypatch):
-    for name in ("settings", "mmfdb", "home"):
-        (tmp_path / name).mkdir()
-    monkeypatch.setenv("CHISURF_SETTINGS_DIR", str(tmp_path / "settings"))
-    monkeypatch.setenv("MMFDB_SETTINGS_DIR", str(tmp_path / "mmfdb"))
-    monkeypatch.setenv("MMFDB_DATABASE_PATH", str(tmp_path / "mmfdb.sqlite"))
-    monkeypatch.setenv("HOME", str(tmp_path / "home"))
 
 
 def draw(app, size=BIG, frames=3):
@@ -337,7 +310,7 @@ def test_the_empty_catalog_says_so(monkeypatch):
 
 
 def test_the_real_child_check_passes_the_about_plugin_and_uses_a_temporary_home(tmp_path):
-    home_before = _snapshot(REAL_CHISURF)
+    home_before = snapshot()
     model = PluginCheckModel(
         {
             "about": {
@@ -355,7 +328,7 @@ def test_the_real_child_check_passes_the_about_plugin_and_uses_a_temporary_home(
         time.sleep(0.02)
     model.poll()
     assert model.results["about"]["status"] == "pass", model.results
-    assert _snapshot(REAL_CHISURF) == home_before
+    assert_untouched(home_before)
 
 
 def test_a_failing_native_factory_is_reported_with_its_error(tmp_path, monkeypatch):

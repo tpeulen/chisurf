@@ -16,7 +16,7 @@ def _measurement_setup(folder: Path) -> str | None:
     if not parameters.is_file():
         return None
     try:
-        payload = json.loads(parameters.read_text())
+        payload = json.loads(parameters.read_text(encoding="utf-8"))
     except (OSError, ValueError) as error:
         print(f"Error reading photon_selection_parameters.json: {error}")
         return None

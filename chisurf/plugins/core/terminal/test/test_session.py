@@ -29,7 +29,7 @@ def drain(session: PtySession, want: str, timeout: float = 10.0) -> str:
 
 
 def test_spawn_runs_the_command_and_produces_output():
-    session = spawn([sys.executable, "-c", "print('hello-terminal')"])
+    session = spawn([sys.executable, "-u", "-c", "print('hello-terminal'); input()"])
     try:
         assert drain(session, "hello-terminal")
         assert session.alive
