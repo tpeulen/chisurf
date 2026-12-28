@@ -49,7 +49,6 @@ _EXTRA_ALLOWED = {
     "numpy",
     "matplotlib",
     "mpl_toolkits",
-    "contourpy",
     "jupyter_client",
     "ipykernel",
     "traitlets",

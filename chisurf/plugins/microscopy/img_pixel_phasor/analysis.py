@@ -781,18 +781,16 @@ def density_contours(
 ) -> list[dict]:
     """Iso-density contour lines of a 2-D phasor histogram as polylines.
 
-    Ported from phasorpy's ``PhasorPlot.contour``. Uses ``contourpy`` (a matplotlib
-    dependency, already present) to extract the contour geometry without any GUI, so
-    the result is a plain LineSet drawable by the calculator, ndX or the RPC
-    layer. ``density`` is indexed ``[g_bin, s_bin]`` (axis 0 = g), matching the
-    phasor density image; ``g_range`` / ``s_range`` give the physical extent.
+    After phasorpy's ``PhasorPlot.contour``. The result is a plain LineSet drawable by the
+    calculator, ndX or the RPC layer. ``density`` is indexed ``[g_bin, s_bin]`` (axis 0 = g),
+    matching the phasor density image; ``g_range`` / ``s_range`` give the physical extent.
 
     Returns
     -------
     list of dict
         One ``{"name", "kind": "curve", "x", "y", "level"}`` per contour segment.
     """
-    from contourpy import contour_generator
+    from chisurf.core.roi.segmentation import find_contours
 
     arr = np.asarray(density, dtype=float)
     if arr.ndim != 2:
@@ -800,9 +798,6 @@ def density_contours(
     ng, ns = arr.shape
     g = np.linspace(float(g_range[0]), float(g_range[1]), ng)
     s = np.linspace(float(s_range[0]), float(s_range[1]), ns)
-    # contourpy expects z[row, col] over (x=cols, y=rows); density is [g, s] so g
-    # indexes columns (x) and s indexes rows (y) once transposed.
-    gen = contour_generator(x=g, y=s, z=arr.T)
     finite = arr[np.isfinite(arr)]
     if finite.size == 0:
         return []
@@ -813,16 +808,15 @@ def density_contours(
         level_values = np.asarray(levels, dtype=float)
     out: list[dict] = []
     for lv in level_values:
-        for seg in gen.lines(float(lv)):
-            seg = np.asarray(seg, dtype=float)
-            if seg.shape[0] < 2:
+        for seg in find_contours(arr, float(lv)):
+            if len(seg) < 2:
                 continue
             out.append(
                 {
                     "name": f"contour {lv:g}",
                     "kind": "curve",
-                    "x": seg[:, 0].tolist(),
-                    "y": seg[:, 1].tolist(),
+                    "x": np.interp(seg[:, 0], np.arange(ng), g).tolist(),
+                    "y": np.interp(seg[:, 1], np.arange(ns), s).tolist(),
                     "level": float(lv),
                     "style": {"color": "#39ff14", "width": 1},
                 }
