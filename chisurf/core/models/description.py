@@ -687,7 +687,8 @@ class DescriptionModel(ModelCurve):
         curve = self._sources[slot]
         coordinates, y = _coordinates_of(curve), np.asarray(curve.y, dtype=float)
         data = getattr(self.fit, "data", None)
-        size = np.size(getattr(data, "y", None)) if getattr(data, "y", None) is not None else 0
+        measured = getattr(data, "y", None)
+        size = 0 if measured is None else np.size(measured)
         if slot in _CHANNEL_SLOTS and y.ndim == 1 and size and y.size != size:
             y = np.pad(y[:size], (0, max(0, size - y.size)), constant_values=_CHANNEL_SLOTS[slot])
             coordinates = _coordinates_of(data)
@@ -695,14 +696,16 @@ class DescriptionModel(ModelCurve):
 
     def channel_notes(self) -> list[str]:
         """How the channels of the bound curves differ from those of the measurement."""
-        notes = []
+        notes: list[str] = []
         x = getattr(getattr(self.fit, "data", None), "x", None)
+        if x is None or not np.size(x):
+            return notes
         width = _channel_width(x)
         for slot in _CHANNEL_SLOTS:
             curve = self._sources.get(slot)
             if curve is None or getattr(curve, "_from_reader", False) or not width > 0:
                 continue
-            other_x = getattr(curve, "x", None)
+            other_x = np.asarray(curve.x)
             other = _channel_width(other_x)
             if not other > 0:
                 continue
