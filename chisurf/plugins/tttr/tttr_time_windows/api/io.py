@@ -101,8 +101,8 @@ def compute_and_save(
     time_window_s : float
         Time window duration in seconds.
     output_dir : str or Path, optional
-        Unused for the container (it belongs beside the measurement); kept for
-        call compatibility.
+        Folder for the container of a file that has none yet. ``None``: beside
+        the file.
 
     Returns
     -------

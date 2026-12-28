@@ -190,7 +190,7 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 | Parameter | Attribute | Type | Range / options | Meaning |
 | --- | --- | --- | --- | --- |
-| Mode | `polarization` | choice | choices: vm, vv/vh | Detection mode. VM: magic angle — the decay carries no anisotropy. VV/VH: VV and VH channels generated with the rotation spectrum below; both share one photon budget when Noise is on. |
+| Mode | `polarization` | choice | choices: VM (magic angle) (`vm`), VV/VH (polarized) (`vv/vh`) | Detection mode. VM: magic angle — the decay carries no anisotropy. VV/VH: VV and VH channels generated with the rotation spectrum below; both share one photon budget when Noise is on. |
 
 ### VV/VH detection corrections
 

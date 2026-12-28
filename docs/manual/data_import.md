@@ -14,27 +14,32 @@ Read files with the **Read data** dock, or drop them on the window.
 ```{figure} figures/main_read_data_dock.png
 :width: 60%
 
-The **Read data** dock with the settings for the IBH sample decays: ten header rows are skipped and the
-channel width *dt* is 0.0141 ns.
+The **Read data** dock with the settings for the IBH sample decays: *Skip rows* is 8 (the lines above
+the column names), **Header** is ticked (the line with the column names) and *Channel width (ns)* is
+0.0141.
 ```
 
 1. **Experiment**: the kind of data, here TCSPC.
 2. **File type**: the reader, here TXT/CSV. {doc}`/reference/file_formats/index` lists the formats.
-3. **File parameters**: check them before you read. For a decay these are the *Format* (header rows to
-   skip, columns of x, y and their errors), the *Timing* (time per channel, rebinning, repetition rate)
+3. **File parameters**: check them before you read. For a decay these are *CSV input* (format, rows to
+   skip, columns of x, y and their errors), *Timing* (channel width, rebinning, repetition rate)
    and *Anisotropy (VV/VH)*.
 4. **Add data…** chooses the files; a drop on the window does the same. They are listed in **Datasets**.
    **File** shows the curve file read last, and **Read** reads it again with the file type and the
    parameters set here, for instance after a wrong channel width. **Load example** adds a simulated
    correlation curve whose answer is known ({ref}`first-hour-example`).
 
-The files appear in the **Datasets** dock with their index, name and data type:
+The files appear in the **Datasets** dock with their number, name, kind, experiment and source:
 
 ```{figure} figures/main_datasets_loaded.png
 :width: 60%
 
-The four files of the IBH sample after reading.
+The four files of the IBH sample after reading. The line below the list is the path of the selected file.
 ```
+
+**Show** and the filter field above the list narrow it: to one kind of data, or to the rows that
+contain the typed text. The list shares its height with the list of fits below it: drag the grip between the two
+to give one of them more room. For the figures of this page it was dragged down.
 
 A reader of measurements (FCS, PCH, TTTR, PDA) then asks which MMFDB sample the file is of. **New…**
 defines a sample on the spot (name, entity and its sequence, donor and acceptor, buffer, UniProt / PDB
@@ -54,11 +59,13 @@ in the file name.
 ```{figure} figures/main_read_data_vvvh.png
 :width: 60%
 
-Reading a VV/VH file: tick **Stacked VV/VH** and set **Polarization** to *VV/VH (both together)*.
+Reading a VV/VH file: tick **Stacked VV/VH** and set **Polarization** to *VV,VH*. The tick takes
+**Header** off (such a file has no line with column names) and sets **Scale channel width**. *Skip rows*
+is not used for a stacked file: all its rows are read.
 ```
 
 *g-factor* is the ratio of the detection efficiencies VV/VH, *l1* and *l2* are the mixing factors and
-*VH shift* shifts VH relative to VV. The **g-factor** button opens the tool that measures shift and
+*VH shift (channels)* shifts VH relative to VV. The **g-factor** button opens the tool that measures shift and
 G-factor with a reference dye ({doc}`/guides/91_vv_vh_g_factor`).
 
 ## By dropping files on the window
@@ -79,9 +86,20 @@ saved trace — each a child row of the dataset it was computed from.
 
 ## Working with the list
 
-A right click on the list offers **Save** (the first selected dataset to a file), **Load** (a saved
-dataset back), **Remove**, **Group** (two or more datasets), **Ungroup** and **Refresh**. Ctrl- or
-Shift-click selects several.
+A right click on the list opens its menu; an entry that does not apply to the selection is dimmed.
+Ctrl- or Shift-click selects several rows.
+
+| Entry | What it does |
+|---|---|
+| **Open in…** | gives the selected data to a tool that takes it |
+| **Read as…** | reads the selected data with another reader; its settings window opens |
+| **Save**, **Load** | write the selected dataset to a file, and read such a file back into the session |
+| **Remove** | removes the selected datasets |
+| **Embed in project**, **Link to file** | store a linked file inside the project file at the next save, or write an embedded one back to where it was linked from |
+| **Sign in to MMFDB…**, **Fetch again** | for data linked from an MMFDB database: sign in to its server, and fetch the data into the local cache again |
+| **Group**, **Ungroup** | join two or more datasets into one group, and split a group again |
+| **Refresh** | reads the lists of datasets and fits from the session again |
+
 A dataset that a fit uses is not removed: the status line names the fits (*dataset '…' is used by
 fit(s): …. Remove fits first.*). Remove these fits, then the dataset.
 

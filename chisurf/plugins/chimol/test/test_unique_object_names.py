@@ -32,19 +32,16 @@ What this pins
 
 from __future__ import annotations
 
-import pathlib
-
 import pytest
+from own_structures import fetched, write_a_map
 from toolkit_free import probe
-
-_MAP = pathlib.Path.home() / ".chisurf/structures/chimol/chimol_emdb_EMD-3061.map.gz"
 
 
 @pytest.fixture(scope="module")
-def measured():
-    if not _MAP.exists():
-        pytest.skip("no cached map to load twice")
-    return probe(f"""
+def measured(tmp_path_factory):
+    folder = tmp_path_factory.mktemp("maps")
+    a_map = write_a_map(folder / "map.mrc")
+    script = f"""
         app = open_app(size=(700, 500))
         viewer = app.viewer
         errors, messages = [], []
@@ -64,8 +61,8 @@ def measured():
         run("first", "fetch 148L")
         run("second", "fetch 148L")
         run("third", "fetch 148L")
-        run("map1", "load_map {_MAP.as_posix()}, twin")
-        run("map2", "load_map {_MAP.as_posix()}, twin")
+        run("map1", "load_map {a_map.as_posix()}, twin")
+        run("map2", "load_map {a_map.as_posix()}, twin")
         run("create1", "create sub, 148l and resi 1-10")
         run("create2", "create sub, 148l and resi 1-10")
         emit("names", names())
@@ -86,7 +83,10 @@ def measured():
         app.cmd.do("set auto_rename_duplicate_objects, off")
         app.cmd.do("fetch 148L")
         emit("with_setting_off", names())
-    """)
+    """
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setenv("CHISURF_SETTINGS_DIR", str(fetched(folder / "settings")))
+        return probe(script)
 
 
 def test_duplicates_get_pymols_suffix(measured):

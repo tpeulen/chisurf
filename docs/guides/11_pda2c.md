@@ -87,7 +87,7 @@ below them five panels — **Colours** (2 or 3) and:
 
 - **Detector**: *Setup* picks a saved detector setup; each colour row then takes
   the setup's detector of that colour, its routing *Channels* and, with two
-  colours, its *Micro time* ranges (`start-end;start-end`). Each colour counts
+  colours, its *Micro time* ranges (`start:end;start:end`). Each colour counts
   only the photons of its channels inside its micro-time range — under PIE or
   µs-ALEX that keeps the acceptor-excitation photons out of the FRET signal. The
   setup's file type becomes the *Routine*. Without a saved setup, type the channels.

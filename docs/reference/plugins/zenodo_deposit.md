@@ -38,7 +38,7 @@ The files of the measurements and calibrations, and the description of the recor
 
 The metadata is reviewed like any folder: approve the item *Zenodo metadata*. Any later edit voids that approval -- the upload carries only metadata you approved.
 
-**Advanced · Build from a project script** is for projects whose records a script generates from a config (T4L): pick the config, *Build record*; it links the raw data, writes the burst-analysis containers, generates and validates `metadata.cif` and scans the record. A record built this way takes its Zenodo metadata from the config -- edit it there, not in the form.
+**Advanced · Build from a project script** is for projects whose records a script generates from a config: pick the config, *Build record*; it links the raw data, writes the burst-analysis containers, generates and validates `metadata.cif` and scans the record. A record built this way takes its Zenodo metadata from the config -- edit it there, not in the form.
 
 ## Records
 
@@ -128,7 +128,7 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 | Parameter | Attribute | Type | Range / options | Meaning |
 | --- | --- | --- | --- | --- |
-| Add as | `add_role` | choice | choices: measurement, calibration | A measurement (sample data) or a calibration (IRF/scatter, buffer, dyes, DNA references). |
+| Add as | `add_role` | choice | choices: Measurement (`measurement`), Calibration (`calibration`) | A measurement (sample data) or a calibration (IRF/scatter, buffer, dyes, DNA references). |
 | Item | `add_name` | str |  | The item's folder name, e.g. 2014-08-12_0M-urea or h2o-scatter. |
 | Group | `add_group` | str |  | The calibration group: the setup and day it calibrates, e.g. 2014-08-12_pq-hydraharp. |
 | record_tree | `record_tree` | code_editor |  | What the record holds now: every item with its file count and size. |

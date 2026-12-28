@@ -14,11 +14,9 @@ from pathlib import Path
 from chisurf.plugins.fcs.flc_2d.gui.model import FlcModel
 
 STEM = "flc_2d_demo"
-#: The demo simulates a short stream so the 2D correlation stays interactive.
-SIM_TIME_S = 10.0
-#: What the demo sets; the rest are the simulator's defaults, recorded in the sidecar
-#: (_sim_parameters) so a changed default shows up there.
-DEMO = {"sim_time_s": SIM_TIME_S}
+#: The duration the *Simulator* panel shows when the tool opens; the sidecar states it with the other
+#: defaults (_sim_parameters). A typed duration is simulated as typed.
+DEMO = {"sim_time_s": 10.0}
 
 
 def demo_folder() -> Path:
@@ -37,7 +35,7 @@ def _sim_parameters() -> dict:
         "irf_center_ns": float(model.irf_center_ns),
         "irf_fwhm_ns": float(model.irf_fwhm_ns),
         "irf_shape": float(model.irf_shape),
-        "sim_time_s": SIM_TIME_S,
+        "sim_time_s": float(model.sim_time_s),
     }
 
 
@@ -57,9 +55,8 @@ def make_demo(folder: Path | None = None, *, overwrite: bool = False) -> Path:
 
 
 def load_into(app) -> Path:
-    """Simulate the example stream, then run the analysis (both on the tool's worker)."""
+    """Simulate the stream the *Simulator* panel describes, then run the analysis (both on the tool's worker)."""
     path = make_demo()
-    app.model.sim_time_s = SIM_TIME_S
     app.start_job("simulate")
     app.job.then(app.run_simulated)
     return path

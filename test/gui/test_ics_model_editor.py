@@ -199,7 +199,7 @@ def test_ics_compute_is_finite_for_adversarial_params():
 
 
 def test_residual_2d_plot_draws_and_maps_the_roi():
-    """A selection on the lag map becomes the fit range of exactly the bins under it.
+    """Exactly the bins under a selection on the lag map are fitted.
 
     The model's declared plot carries the index accessor (each pixel's position in the
     fitted vector) and snaps the selection symmetric about zero lag.
@@ -220,7 +220,7 @@ def test_residual_2d_plot_draws_and_maps_the_roi():
     plot.vmax = 3.0
     assert plot.levels() == pytest.approx((-2.0, 3.0))
     seen = []
-    plot.regionChanged.connect(lambda lo, hi: seen.append((lo, hi)))
+    plot.regionChanged.connect(lambda *box: seen.append(box))
     ny, nx = plot._image.shape
     # The axes are the lags the data recorded: pixel lag xi -8..8 along x, line lag psi 0..15.
     assert plot._x[0] == -8.0 and plot._x[-1] == 8.0 and plot._y[0] == 0.0
@@ -230,10 +230,10 @@ def test_residual_2d_plot_draws_and_maps_the_roi():
     plot._on_roi_changed()
     assert seen, "the ROI did not map to regionChanged"
     assert plot._roi == pytest.approx([-1.5, -0.5, 1.5, 1.5])
-    indices = np.arange(np.size(fit.data.y)).reshape(-1, ny, nx)[0]
-    window = indices[0:2, 7:10]  # psi 0..1, xi -1..1
-    assert seen[-1] == (int(window.min()), int(window.max()))
-    assert (fit.xmin, fit.xmax) == seen[-1], "the fit range follows the selection"
+    assert seen[-1] == (7, 9, 0, 1)  # columns xi -1..1, rows psi 0..1
+    expected = np.zeros((3, ny, nx))
+    expected[:, 0:2, 7:10] = 1.0
+    np.testing.assert_array_equal(np.reshape(fit.mask, expected.shape), expected)
 
 
 def test_dragging_one_edge_narrows_the_symmetric_selection():
@@ -256,4 +256,4 @@ def test_dragging_one_edge_narrows_the_symmetric_selection():
     plot._roi[3] = 3.0  # the upper one: line lags start at zero
     plot._on_roi_changed()
     assert plot._roi == pytest.approx([-2.5, -0.5, 2.5, 3.5])
-    assert (fit.xmin, fit.xmax) != (0, np.size(fit.data.y) - 1)
+    assert np.count_nonzero(fit.mask) == 3 * 4 * 5  # frame lags, psi 0..3, xi -2..2

@@ -75,8 +75,11 @@ the curve: neighbouring points depend on each other. The band **± 1 σ** in the
 each point alone.
 
 The errors do not hold the choice of ν: another ν shifts the values too, so compare. They do not hold at
-all when χ²ᵣ is well above 1; a line below the table then says so. The error of a single peak is
-listed too large, by up to a factor of 2.5.
+all when χ²ᵣ is well above 1; a line below the table then says so.
+
+The error of a single peak depends on ν. In simulated decays with two peaks (10⁵ and 1.5·10⁶ photons)
+it was 1.4 to 2.7 times the scatter between the decays at ν = 0.01, 0.9 to 1.7 times at ν = 0.001 and
+0.6 to 1.4 times at ν = 0.00001: too large with a large ν, too small with a small one.
 
 Before you believe a peak:
 
@@ -132,7 +135,7 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 | Parameter | Attribute | Type | Range / options | Meaning |
 | --- | --- | --- | --- | --- |
-| Mode | `mode` | choice | choices: lifetime, fret | Invert a lifetime spectrum or a FRET-distance distribution (the FRET mode needs a donor-only spectrum). |
+| Mode | `mode` | choice | choices: Lifetime (`lifetime`), FRET (`fret`) | Invert a lifetime spectrum or a FRET-distance distribution (the FRET mode needs a donor-only spectrum). |
 | Entropy weight ν | `nu` | float | 1e-08 … 1.0 (step 0.001) | Entropy regularization weight: small values fit the noise, large ones smooth the distribution. |
 | MEM iterations | `max_iter` | int | 1 … 100000 (step 10) | Maximum iterations of the compiled MEM solver. |
 

@@ -387,10 +387,14 @@ class FcsWorkflow:
         if self.context.use_photon_filter:
             # The photons the filter keeps of the files chosen now, also when its step was not opened (again).
             # Keeping none is an answer: the raw photons in their place would pass for filtered ones.
+            # An error leaves the correlator empty, not with the photons of the choice before.
+            model._tttr = model._tttr_files = None
             if filter_model is None:
                 raise ValueError(
                     "The photon filter is switched on, but there is no filter to apply"
                 )
+            if error := filter_model.input_error():
+                raise ValueError(error)
             self.load_files_into_filter(filter_model)
             pieces = self.filtered_pieces(filter_model, self.burst_ranges)
             if not pieces and self.burst_ranges and getattr(filter_model, "_tttr_objects", None):

@@ -121,9 +121,9 @@ program.
 | rate constants A⇌B | 1.5 and 0.5 /s | 1.500 ± 0.004, 0.500 ± 0.001 (stated 0.004, 0.001) | stopped flow, 40 runs |
 | ... A + B → C | 1.7 | 1.701 ± 0.006 (stated 0.006) | |
 | image correlation: amplitude, focus | 2.546, 250 nm | 2.538 ± 0.111, 250.9 ± 5.6 nm (stated 0.112, 8.2) | 40 series of 40 frames |
-| RICS: D | 2 µm²/s | 1.98 ± 0.10 (stated 0.09) | lags up to ±4 pixels of 50 nm, 16 scans |
-| ... | | 1.98 ± 0.14 (stated 0.13) | up to ±10 pixels, twice the focus radius |
-| ... | | 1.96 ± 0.46 (stated 0.44) | the whole map, as a new fit does |
+| RICS: D | 2 µm²/s | 2.00 ± 0.09 (stated 0.09) | lags up to ±4 pixels of 50 nm, 16 scans (seeds 21 to 36, run again on 28 Dec) |
+| ... | | 2.00 ± 0.14 (stated 0.13) | up to ±10 pixels, twice the focus radius |
+| ... | | 1.99 ± 0.46 (stated 0.44) | the whole map, as a new fit does |
 | ... slow sample | 0.5 µm²/s | 0.497 ± 0.064 (stated 0.099) | lags up to ±8 pixels, 100 frames, 12 scans |
 | ... | | 0.38 ± 0.23 (stated 0.17) | the whole map |
 | STICS: D | 0.5 µm²/s | 0.486 ± 0.019 (stated 0.023) | frame lags 0 to 3 of 82 ms, ±8 pixels, 12 scans |
@@ -148,7 +148,7 @@ depend on the photons and is gone.
 | mean distance | 62 to 85 % |
 | intensity-weighted mean lifetime | 37 to 50 %; 30 to 40 % at 10⁵ photons |
 | mean of two sharp lifetimes, ν = 0.1 | 27 % |
-| mean and share of one peak | errors 1.2 to 2.4 times too large |
+| mean and share of one peak | errors 1.2 to 2.4 times too large at ν = 0.01; 0.9 to 1.7 times the scatter at ν = 0.001, 0.6 to 1.4 times at ν = 10⁻⁵ ([measured again](documentation-review.md)) |
 
 The two poor lines are shifts, not noise: the weights taken from the counts shorten lifetimes, and a
 large ν broadens sharp peaks. No error from the noise contains them. Two maxima are listed as two

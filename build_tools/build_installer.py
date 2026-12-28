@@ -15,7 +15,7 @@ The conda recipe (`pip install .`) produces a package containing only chisurf
 itself, so the installer assembles a full runtime env on top of
 it: chisurf (conda) + runtime libs + emtk and imp-bff at the versions of
 ``pixi.lock`` (no conda channel carries them, see :func:`install_pinned`) +
-latexify-py + the local ``modules/*`` (tttrlib/ndxplorer/chimol/mmfdb). It then
+the local ``modules/*`` (tttrlib/ndxplorer/chimol/mmfdb). It then
 slims the env aggressively (strip debug symbols, build tools, test
 suites) before wrapping it.
 
@@ -719,7 +719,7 @@ def package_macos(version: str, info: dict) -> Path:
     make_runtime(prefix,
                  conda_extras=["hdf5", "zstd", "libarchive", "libffi",
                                "openblas", "libgfortran5", "llvm-openmp"],
-                 pip_nodeps=[], pip_withdeps=["latexify-py"])
+                 pip_nodeps=[], pip_withdeps=[])
 
     app = DIST / f"{APP_NAME}.app"
     rmtree(app)
@@ -765,7 +765,7 @@ def package_linux(version: str, info: dict) -> Path:
     prefix = DIST / "linux" / "runtime"
     make_runtime(prefix,
                  conda_extras=["hdf5", "zstd", "libarchive", "openblas"],
-                 pip_nodeps=[], pip_withdeps=["latexify-py"])
+                 pip_nodeps=[], pip_withdeps=[])
 
     appdir = Path(tempfile.mkdtemp(prefix="chisurf-appdir-"))
     appdir.chmod(0o755)  # mkdtemp's 0700 goes into the image: only the user who built it could start it
@@ -804,7 +804,7 @@ def package_windows(version: str, info: dict) -> Path:
     make_runtime(prefix,
                  conda_extras=["vs2022_win-64", "hdf5", "zstd", "libarchive", "openblas"],
                  pip_nodeps=[],
-                 pip_withdeps=["latexify-py"])
+                 pip_withdeps=[])
 
     icon = REPO_ROOT / "chisurf" / str(info["setup_icon"]).lstrip("/")
     params = {

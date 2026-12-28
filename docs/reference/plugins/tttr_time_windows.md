@@ -26,7 +26,7 @@ Photon files or streams of a container from the [Input table](chisurf:tool/tttr_
 3. Check the [preview](chisurf:tool/tttr_time_windows#preview). Dashed lines mark the borders; more than 300 of them are not drawn.
 4. Press [Process](chisurf:tool/tttr_time_windows#process).
 
-An **output folder** is needed only for a file that has no container yet; without one the container is made beside the file.
+**Container folder** is needed only for a file that has no container yet; left empty, the container is made beside the file.
 
 ## Results
 

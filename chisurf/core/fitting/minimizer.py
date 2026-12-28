@@ -480,6 +480,23 @@ def _masked(fit) -> bool:
     return values.size > 0 and not np.all(values == 1.0)
 
 
+def _excludes_points(fit, model) -> bool:
+    """Whether a mask leaves out points inside the range of *fit*, or of a fit it is made of."""
+    parts = [
+        fit,
+        *(getattr(model, "fits", None) or ()),
+        *(getattr(fit, "grouped_fits", None) or ()),
+    ]
+    for part in parts:
+        mask = getattr(part, "mask", None)
+        if mask is None:
+            continue
+        inside = np.asarray(mask, dtype=float).ravel()[int(part.xmin) : int(part.xmax)]
+        if np.any(inside == 0.0):
+            return True
+    return False
+
+
 def graph_objective(fit, model, allow_priors: bool = False):
     """Build the whole objective in C++ for *model*, or return ``None``.
 
@@ -1528,7 +1545,11 @@ def minimize(
         fit._cpp_covariance = _covariance_at_the_solution(m, free, x, options) if free else None
         try:
             fit._last_chi2 = float(m.get_chi2())
-            fit._last_chi2r = float(m.get_chi2r())
+            # The engine divides by the length of the residual, where a point the user excluded
+            # is a zero: a box of 60 of 815 points read 0.43 for 6.26. Without a value here
+            # ``Fit._record_achieved_chi2`` counts the points that are used.
+            if not _excludes_points(fit, model):
+                fit._last_chi2r = float(m.get_chi2r())
         except Exception:
             pass
 

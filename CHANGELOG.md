@@ -85,6 +85,14 @@ Corrected calculations. A result computed before differs by the amount given.
 - **Parameters that the data do not determine** have no error bar. They had one without meaning.
 - **FCS: diffusion times of the correlator's curves** were 3.8 % too small. The lag time is the middle
   of its bin now, not the lower edge.
+- **G factor of a reference dye that rotates slowly.** The tail began while the dye was still polarised. For a dye like
+  Alexa 647 (lifetime 1.15 ns, rotation 1 ns) G came out 7 % too large; it is now 2 to 3 % too large. With a rotation of
+  0.6 ns, 2 % became about 1 %. Dyes that have depolarised by then keep their G.
+- **FCS correlation with the method `laurence`** (the default of the FCS Correlator and of `csc fcs-correlate`): the
+  curve of light without correlation fell below 1 at long lags, and a fit read this as slower diffusion. The denser the
+  sample and the shorter the measurement, the more. Simulated photons, 50 µm²/s, 12 s in 6 parts: with 20 molecules in
+  the focus 28 before, 53 now, the same as with `wahl`; with 1 molecule 52 and 53. Development versions since July 2026
+  had this error; the formula of tttrlib 0.26 was further off at long lags. Correlate and fit dense samples again.
 - **FCS equations from PAM** (18 models) take the lag time in ms, like all others; they read it as
   seconds. Saved fits are converted.
 - **FCS: error bars of parameters from merged curves** come from the scatter of the pieces, about 2.7
@@ -301,6 +309,17 @@ Corrected calculations. A result computed before differs by the amount given.
 - **FRET calculator, plots.** p(R), p(k) and p(τ) are probability densities. The curves showed the
   weight of each sampled distance, so the maximum of p(k) was at the rate of the mean distance
   (0.32 1/ns in the example; the density has it at 0.19 1/ns). The numbers in the fields are unchanged.
+- **Residuals 2D of image correlations and MFD histograms: the box you drag.** The fit used every
+  point between the first and the last bin of the box in the unrolled map, and only the frame lag
+  shown: for a box of 5 × 4 lags and 3 frame lags 55 points, 36 of them outside the box, instead of
+  the 60 inside. Now it uses the bins in the box, in every frame lag. The rectangle typed into *First
+  column* to *Last row* was right. The box shows what is fitted, also in a project opened again.
+- **Reduced χ² of a fit with excluded points** (a rectangle of a map, points unticked in the data
+  table) was divided by all points of the range after a run: 0.43 instead of 6.26 for 60 of 815
+  points. The fitted values and their errors were right; fits without excluded points keep their χ².
+- **FCS with the photon filter.** A micro-time range typed as `0:2048`, or a detector name such as `G|G` in the field
+  for channel numbers, was skipped without a message, and all photons were correlated. Both forms of a range,
+  `0:2048` and `0-2048`, are read now; other text is named and nothing is correlated.
 - **Image correlation and pair correlation: error bars.** The standard error over the frame pairs
   (ICS) and over the time segments (pCF) divides by n − 1. Error bars grow by 41 % for two, 15 % for
   four, 7 % for eight (the default number of pCF segments) and 1 % for fifty; χ²r falls by the
@@ -522,6 +541,9 @@ Corrected calculations. A result computed before differs by the amount given.
   a single file.
 - **FRET trajectory:** a file that cannot be read is named, and the previous trajectory stays.
 - **Samplers:** the warm-up is in the form again; a stored 0 switched it off.
+- **2D-FLCS:** *Duration (s)* of the simulator has an effect; *Load example* always simulated 10 s.
+- **`csc img-coloc`** names a channel that the image does not have, and the channels it has, instead of a traceback.
+- **Zenodo Deposit:** the example record has placeholders for the creators, the server and the notes.
 - **CLSM simulator** no longer says "Saved" without a file when the name has no known ending.
 - **A fit that is being sampled or scanned** takes no second job that would move its parameters.
 - **Photon files are written completely or not at all.** A file cut off by a full disk was reported as written, and

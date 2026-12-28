@@ -168,10 +168,11 @@ class Site:
     """
 
     def __init__(self, table, settings_=None):
+        # The model keeps the distinct rows, not the table: an analysis holds dozens of sites, and
+        # their tables are the larger part (1.3 GB of the MalE analysis).
         s = settings_ or _site_table.settings()
         if isinstance(table, (str, Path)):
             table = _site_table.load_site_table(table)
-        self.table = table
         self.groups = list(s["groups"])
         self.radius_offsets = [float(v) for v in s["radius_offsets"]]
         self.tau_min = float(s["tau_min"])

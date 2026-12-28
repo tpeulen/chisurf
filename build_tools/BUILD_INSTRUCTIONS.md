@@ -45,8 +45,8 @@ pipeline on every platform; only the final wrap differs:
 1. Build (or, with `--no-build`, locate) the `chisurf-*.conda` in `conda-bld/`.
 2. `make_runtime()` — `micromamba create` a self-contained env *from that
    package*, then pip-install the extras the recipe does not bundle:
-   `latexify-py`, the local `modules/*` (chinet/ndxplorer/
-   quest), and `tttrlib` (conda on mac/linux, pip on Windows).
+   emtk and imp-bff at the versions of `pixi.lock`, and the local `modules/*`
+   (ndxplorer, chimol, mmfdb, and `tttrlib`, which is compiled here).
 3. `strip_bloat()` — slim the env: drop unused Qt5 modules, remove build tools,
    dependency test suites, headers, `pip`/`wheel`, `__pycache__`; trim ChiSurf's
    own test data, bundled examples and structural-potential source artifacts; and

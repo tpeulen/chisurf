@@ -1036,6 +1036,10 @@ class BurstDataSelectionApp(TourTarget, ImApp):
             volume = entry.get("volume") or {}
             if g:
                 cells["g"] = float(next(iter(g.values()))["g"])
+                cells["tip"] += " " + tr(
+                    "With a dye that rotates about as slowly as it emits (Alexa 647: 1 ns each), "
+                    "G may still be 2 to 3 % too large."
+                )
                 swapped = [d for d, v in g.items() if float(v.get("r_peak", 0.0)) < SWAPPED_BELOW]
                 if swapped:
                     r = float(g[swapped[0]]["r_peak"])

@@ -1,7 +1,7 @@
 # PDA histograms
 
-Make the histograms of green and red photon counts that a photon distribution analysis (PDA) fits: for every observation (a burst, or a burst cut into
-windows of a fixed length) the green and red photons are counted, and the 2-D histogram of the counts
+Make the histograms of donor (G|G) and acceptor (R|G) photon counts that a photon distribution analysis (PDA) fits: for every observation (a burst, or a burst cut into
+windows of a fixed length) the photons of both are counted, and the 2-D histogram of the counts
 (**S1S2 histogram**) becomes one dataset of the **PDA** experiment in the Datasets workspace. Fit it in *Analysis* with a PDA
 model (discrete distances, Gaussian distance distributions, dynamic models).
 
@@ -50,7 +50,7 @@ or burst-analysis folders onto it.
 
 ## Results
 
-One dataset for each time window, with the green counts on one axis and the red ones on the other. A population lies on a straight line through the origin; its slope is the ratio of the signals.
+One dataset for each time window, with the donor counts (G|G) on one axis and the acceptor counts (R|G) on the other. A population lies on a straight line through the origin; its slope is the ratio of the signals.
 
 ## Problems
 

@@ -184,8 +184,8 @@ selected and removed photon intervals; the lower plot shows the count-rate
 traces. No photon-index truncation was used for this render.
 ```
 
-* **Channels / Micro-time range** — routing channels and micro-time windows to keep;
-  empty channels means all.
+* **Channels / Micro-time range** — routing channels and micro-time windows to keep
+  (`0:2048;3000:4095`; the end of a range is not in it); empty channels means all.
 * **Min dMT (ms) / Max dMT (ms)** with **Use min / Use max** — thresholds on the time between
   consecutive photons. *Max dMT* is also the time window of the burst and
   count-rate modes.
@@ -224,8 +224,8 @@ The lag axis is in ms; these are measured photons, not the **Load example** simu
 * **Channels A / Channels B** — routing channels of the two streams, comma- or
   space-separated. Equal channels give an autocorrelation. Empty fields mean all
   channels.
-* **Micro times A / Micro times B** — micro-time windows per stream, `start-end;start-end`, in
-  micro-time bins. This is how PIE/ALEX windows are selected, and how a
+* **Micro times A / Micro times B** — micro-time windows per stream, `start:end;start:end`, in
+  micro-time bins; the end of a range is not in it. This is how PIE/ALEX windows are selected, and how a
   cross-correlation between two halves of one detector's decay is set up.
 * **Bins per cascade** — lag channels per cascade; **Cascades** — number of multi-tau
   cascades (each doubles the lag spacing). The longest lag is about

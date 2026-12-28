@@ -48,7 +48,9 @@ class TimeWindowClient:
         time_window_ms : float
             Time window duration in milliseconds.
         output_dir : str or Path, optional
-            Output directory for ``.bst`` files.
+            Folder for the container (``.pto``) of a file that has none yet.
+            ``None``: beside the file. The windows are a burst run in that
+            container; no ``.bst`` file is written.
 
         Returns
         -------

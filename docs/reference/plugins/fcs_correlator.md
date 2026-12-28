@@ -94,8 +94,8 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 | --- | --- | --- | --- | --- |
 | Channels A | `channel_a` | str |  | Routing channels of signal A, separated by commas or spaces. Empty: all detectors. |
 | Channels B | `channel_b` | str |  | Routing channels of signal B, separated by commas or spaces. Empty: all detectors. |
-| Micro times A | `microtime_range_a` | str |  | Micro-time ranges of channel A in micro-time bins, separated by semicolons: start-end;start-end. Empty: all. |
-| Micro times B | `microtime_range_b` | str |  | Micro-time ranges of channel B in micro-time bins, separated by semicolons: start-end;start-end. Empty: all. |
+| Micro times A | `microtime_range_a` | str |  | Micro-time ranges of channel A in micro-time bins, separated by semicolons: start:end;start:end. Empty: all. |
+| Micro times B | `microtime_range_b` | str |  | Micro-time ranges of channel B in micro-time bins, separated by semicolons: start:end;start:end. Empty: all. |
 
 ### Correlation Settings
 
@@ -104,7 +104,7 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 | Bins per cascade | `n_bins` | int | 1 … 65535 | Number of linear correlation bins per cascade. |
 | Cascades | `n_casc` | int | 1 … 64 | Number of multi-tau cascades. |
 | Splits | `n_splits` | int | 1 … 128 | Number of chunks to split data into for block averaging. |
-| Method | `method` | choice | choices: laurence, wahl, felekyan | Correlation algorithm (tttrlib). laurence: pair counting with symmetric normalization, no long-lag upturn when the intensity drifts (the default). wahl: multiple-tau on the time tags. felekyan: the Felekyan variant with its own lag axis. |
+| Method | `method` | choice | choices: Laurence (`laurence`), Wahl (`wahl`), Felekyan (`felekyan`) | Correlation algorithm (tttrlib). laurence: pair counting with symmetric normalization, no long-lag upturn when the intensity drifts (the default). wahl: multiple-tau on the time tags. felekyan: the Felekyan variant with its own lag axis. |
 | Use the micro times | `make_fine` | bool |  | Use the micro-time-resolved correlation grid. |
 | Micro-time binning | `microtime_binning` | choice | choices: 1, 2, 4, 8, 16 | Micro-time binning factor for fine correlation. |
 
@@ -113,7 +113,7 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 | Parameter | Attribute | Type | Range / options | Meaning |
 | --- | --- | --- | --- | --- |
 | Channels | `channel_numbers` | str |  | Detector routing channels to keep (comma/space separated; empty = all). |
-| Micro-time range | `microtime_range` | str |  | Micro-time range(s) to keep, e.g. 0-2048;2048-4095. |
+| Micro-time range | `microtime_range` | str |  | Micro-time range(s) to keep, e.g. 0:2048;3000:4095. |
 
 ### Macro time interval
 

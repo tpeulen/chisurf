@@ -182,6 +182,23 @@ def _iter_view_params(section, panel: str = ""):
             yield from _iter_view_params(item, panel)
 
 
+def _choice_names(sec: dict) -> list:
+    """The entries of a choice as the program's list shows them.
+
+    A choice stores ``options`` and shows ``labels`` when it has them. The page names what the
+    reader sees; the stored value follows in code where it is another word, because a script
+    sets that one.
+    """
+    options = [str(o) for o in sec["options"]]
+    labels = sec.get("labels")
+    if not isinstance(labels, list) or len(labels) != len(options):
+        return options
+    names = []
+    for option, label in zip(options, (str(x) for x in labels)):
+        names.append(label if option in ("", label) else f"{label} (`{option}`)")
+    return names
+
+
 def _param_row(sec: dict) -> tuple:
     """Build a (label, attr, kind, default, range, desc) row for a view section."""
     attr = sec.get("attr", "")
@@ -197,7 +214,7 @@ def _param_row(sec: dict) -> tuple:
     elif sec.get("options_source"):
         rng = f"choices: `{sec['options_source']}`"
     elif isinstance(sec.get("options"), list):
-        rng = "choices: " + ", ".join(str(o) for o in sec["options"])
+        rng = "choices: " + ", ".join(_choice_names(sec))
     return (_md(label), f"`{attr}`", _md(kind), _md(sec.get("default", "")),
             _md(rng), _md(sec.get("description", "")))
 

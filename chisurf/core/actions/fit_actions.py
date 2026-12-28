@@ -193,6 +193,27 @@ def change_fit_range(fit, xmin: int, xmax: int) -> None:
     )
 
 
+def change_fit_grid_range(fit, x0: int, x1: int, y0: int, y1: int) -> bool:
+    """Fit only the columns *x0..x1* and rows *y0..y1* of a fit on gridded data, and update it.
+
+    ``False`` when its data is not a grid. The box is the fit's mask; for a fit of the session it
+    is noted in the history as one.
+    """
+    from chisurf.core.models.grid_images import set_grid_range
+
+    if not set_grid_range(fit, x0, x1, y0, y1):
+        return False
+    fit.update()
+    if getattr(fit, "fit_idx", None) is not None:
+        cs.core.actions.record_action(
+            action_type="fit.mask_set",
+            summary=f"fit columns {x0}:{x1} and rows {y0}:{y1} of '{getattr(fit, 'name', '')}'",
+            payload={"columns": [int(x0), int(x1)], "rows": [int(y0), int(y1)]},
+            source_uid=str(getattr(fit, "unique_identifier", "")),
+        )
+    return True
+
+
 @action("fit.set_dataset", schema={"fit_index": int, "dataset_index": int})
 def set_fit_dataset(fit_index: int, dataset_index: int = -1):
     """Assign a dataset to a fit."""

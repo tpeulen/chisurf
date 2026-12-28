@@ -80,7 +80,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "9798857a4975d0885eeab8e59dddcd30f09057eac0be1856bc8b738875dacc8a",
+    "sha256": "9ebabf02bcf884e30a2df87bc973380a27d6e0d25ec9b4ae71c527e77d18228b",
     "status": "ai-reviewed"
   },
   "bva.md": {
@@ -297,7 +297,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "022f34a1af0011668f266a568abe63bad5f6025250ace09e6f08a1acdc80ce55",
+    "sha256": "6d0af54c11fedca209e1f40b7c1680743ebb30b911eacecafde642bcfeb94b53",
     "status": "ai-reviewed"
   },
   "imaging_flim_phasor.md": {
@@ -353,7 +353,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "38e5bf734d9bfb2974db52aa42d0e07f25f4c509ad83e0c967c5c0c2727e3df7",
+    "sha256": "6bbbda4d60efed747eb76031226946ca4213148dc7b1bec28987c5d7788d0806",
     "status": "ai-reviewed"
   },
   "measurement_database.md": {
@@ -381,7 +381,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "5a4dfe669651a9f6ed628c7994827743c25558ff00537a6dbc5ec1a715b5b05a",
+    "sha256": "e68099f8a0b2728439b34765a7c26191ab4f547e210b2d687494d1837274a5eb",
     "status": "ai-reviewed"
   },
   "microtime_shift.md": {
