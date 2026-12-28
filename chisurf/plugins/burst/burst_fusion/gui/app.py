@@ -212,7 +212,8 @@ class BurstFusionGui(TourTarget):
 
     def _load_example(self) -> None:
         self.track("Load demo")
-        self.on_demo()
+        if self.on_demo is not None:
+            self.on_demo()
 
     def _draw_input(self) -> None:
         """The generated Input section: the workspace's burst runs, a pick fuses that run."""

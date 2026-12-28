@@ -279,7 +279,7 @@ class BurstBackgroundGui:
                     self.model.estimate()
                 except Exception as exc:
                     self.model.status = error_line(exc)
-        elif pressed == "Stop":
+        elif pressed == "Stop" and self.controller is not None:
             self.controller.stop()
 
         im.spacing()

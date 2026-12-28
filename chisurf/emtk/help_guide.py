@@ -359,7 +359,7 @@ class EmTkGuidedTour:
         #: Where the user dragged the card to, relative to the automatic placement.
         self.card_offset = (0.0, 0.0)
         #: Where the card was drawn last ``(x, y, w, h)``; what lies under it takes no input.
-        self.card_rect = None
+        self.card_rect: tuple[float, float, float, float] | None = None
         self._card_drag = False
         self.steps: list[dict[str, Any]] = []
 

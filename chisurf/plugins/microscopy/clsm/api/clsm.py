@@ -52,7 +52,7 @@ def _resolve_setup(
 
     if auto_detect and (tttr is not None or filename):
         try:
-            t = tttr if tttr is not None else _open(filename, setup)
+            t = tttr if tttr is not None else _open(str(filename), setup)
             detected = setups.read_clsm_markers(t)
             for key in (
                 "frame_marker",

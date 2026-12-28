@@ -704,7 +704,7 @@ def plot_hint(text: str) -> None:
 
 def forget_workspace_input(app: Any) -> None:
     """The Input section no longer names a dataset as used: the tool works on something else now."""
-    sections = []
+    sections: list[Any] = []
     for owner in (app, getattr(app, "model", None)):
         if not hasattr(owner, "__dict__"):
             continue
@@ -712,6 +712,8 @@ def forget_workspace_input(app: Any) -> None:
         for value in vars(owner).values():  # a tool with several inputs keeps them by name
             sections.extend(value.values() if isinstance(value, dict) else [value])
     for section in sections:
+        if section is None:
+            continue
         if getattr(section, "workspace_input_plugin", "") and section.workspace_input_status:
             section.workspace_input_status = ""
             section.workspace_input_selection = []

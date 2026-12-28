@@ -165,7 +165,7 @@ def draw_step_help(child, item_rects: dict, example: bool = False) -> None:
     """Step help and Step guide beside the name of the step a collection shows (:func:`mark_step`:
     the step draws none); with *example* also its Load example, where the collection has none."""
     help_window = getattr(child, "help_window", None) or getattr(child, "help", None)
-    if hasattr(help_window, "show"):
+    if help_window is not None and hasattr(help_window, "show"):
         im.same_line()
         if action_button("step_help", id="tool_help"):
             help_window.show()
@@ -734,11 +734,12 @@ class ToolHubApp(ImApp):
 
     def child_has_guide(self) -> bool:
         """Whether the open step has a guided tour of its own."""
-        return callable(getattr(self.children.get(self.selected), "start_guide", None))
+        child = self.children.get(self.selected or "")
+        return callable(getattr(child, "start_guide", None))
 
     def start_child_guide(self) -> None:
         """Start the open step's own tour."""
-        child = self.children.get(self.selected)
+        child = self.children.get(self.selected or "")
         if child is not None:
             start_step_guide(child)
 

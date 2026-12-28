@@ -81,7 +81,7 @@ def _stopper(obj: Any) -> Callable[[], Any] | None:
             if callable(method):
                 return method
     job = getattr(obj, "job", None)
-    if getattr(job, "can_stop", False) is True:
+    if job is not None and getattr(job, "can_stop", False) is True:
         return job.stop
     for owner in (getattr(obj, "model", None), getattr(obj, "controller", None)):
         event = getattr(owner, "cancel_event", None) if owner is not None else None

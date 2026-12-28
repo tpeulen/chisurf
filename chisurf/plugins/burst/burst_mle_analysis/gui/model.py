@@ -1404,7 +1404,7 @@ class MleViewModel(RunPickerMixin):
         if self.fit_model != engine.TAIL_MODEL:
             rows += self.shift_records()
         for row in rows:
-            row["unit"] = self.parameter_unit(row["name"])
+            row["unit"] = self.parameter_unit(str(row["name"]))
         return rows
 
     @classmethod
