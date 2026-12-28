@@ -278,20 +278,20 @@
         {
           "type": "value",
           "attr": "range_lo",
-          "label": "First photon",
+          "label": "Plot from photon",
           "kind": "int",
           "minimum": 0,
           "maximum": 1000000000,
-          "description": "First photon index shown in the dT plot."
+          "description": "The dT plot starts at this photon (counted from 0). It changes the plot only: the filter always uses every photon."
         },
         {
           "type": "value",
           "attr": "range_hi",
-          "label": "Last photon (0 = all)",
+          "label": "Plot up to photon (0 = all)",
           "kind": "int",
           "minimum": 0,
           "maximum": 1000000000,
-          "description": "Last photon index shown in the dT plot (0 = all)."
+          "description": "The dT plot ends before this photon (counted from 0; 0 = all). It changes the plot only: the filter always uses every photon."
         }
       ]
     },
