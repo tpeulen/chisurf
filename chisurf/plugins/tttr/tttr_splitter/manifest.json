@@ -1,7 +1,7 @@
 {
   "id": "tttr_splitter",
   "version": "1.0.0",
-  "optional_requires": {
+  "requires": {
     "formats": "*"
   },
   "display_name": "File:Data:Split/Convert",
