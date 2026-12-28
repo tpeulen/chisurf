@@ -32,7 +32,7 @@ from emtk.widgets.chat import ChatHistory, draw_chat_input_bar, draw_chat_transc
 from emtk.widgets.text_editor import TextEditor
 
 from chisurf.core.support.weak_registry import WeakOrderedRegistry
-from chisurf.emtk.help_guide import EmTkGuidedTour
+from chisurf.emtk.help_guide import EmTkGuidedTour, literal_asterisks
 from chisurf.plugins.core.help.api import io as help_io
 from chisurf.plugins.core.help.api import review as help_review
 from chisurf.plugins.core.help.api import search as help_search
@@ -1587,6 +1587,8 @@ class HelpGui:
         """
         base_dir = self.model.current_path.parent if self.model.current_path else None
         links: list[tuple[str, str]] = []
+
+        text = literal_asterisks(text)
 
         # 1. Expand roles: {ref}`...`, {doc}`...`, {src}`...`, {cite}`...`
         def role_repl(m: re.Match) -> str:

@@ -189,11 +189,21 @@ def short_citation(entry: Entry) -> str:
     return f"{who}{year}".strip()
 
 
+def emphasised(text: str) -> str:
+    """Return *text* in italics; an asterisk of its own (``2I*``, ``pi*``) stays an asterisk.
+
+    Code and formulas inside are left as they are.
+    """
+    parts = re.split(r"(`[^`]*`|\$[^$]*\$)", text)
+    parts[::2] = [part.replace("*", r"\*") for part in parts[::2]]
+    return f"*{''.join(parts)}*"
+
+
 def format_entry(entry: Entry) -> str:
     """Return the full reference as one line of Markdown, without the link."""
     pieces = [entry.authors.rstrip(".") + "." if entry.authors else ""]
     if entry.title:
-        pieces.append(f"*{entry.title.rstrip('.')}*.")
+        pieces.append(emphasised(entry.title.rstrip(".")) + ".")
     journal = entry.journal
     if journal:
         detail = journal

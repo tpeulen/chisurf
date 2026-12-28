@@ -38,6 +38,17 @@ def _clean_html_text(text: str) -> str:
     return html.unescape(s).strip()
 
 
+def literal_asterisks(text: str) -> str:
+    r"""Return a Markdown line with ``\*`` as the sign it stands for (``2I\*``), outside code.
+
+    The reader of emtk knows no backslash escapes: it showed the backslash, and inside italics the
+    asterisk ended them. The sign put in is the asterisk operator, which is no markup.
+    """
+    parts = re.split(r"(`[^`]*`)", text)
+    parts[::2] = [part.replace(r"\*", "\u2217") for part in parts[::2]]
+    return "".join(parts)
+
+
 #: The tour's spotlight rims (a step's target, an awaited one) and the card's grip strip:
 #: accents, readable on either theme. Text and the card itself come from emtk.style.
 BORDER_BLUE = (70, 140, 240, 255)
@@ -154,7 +165,7 @@ class EmTkHelpWindow:
                 curr_lines = []
                 curr_heading = stripped.lstrip("#").strip()
             else:
-                curr_lines.append(line)
+                curr_lines.append(line if fence else literal_asterisks(line))
 
         if curr_lines or not parsed:
             parsed.append((curr_heading, curr_lines))
