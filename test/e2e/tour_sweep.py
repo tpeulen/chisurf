@@ -38,7 +38,7 @@ STEP_TIMEOUT = max(150.0, 0.75 * float(os.environ.get("CHISURF_E2E_TIMEOUT") or 
 #: Seconds a tool that runs until the user stops it is watched after its start, and at each later step.
 WATCH_AFTER_START, WATCH_LATER = 25.0, 3.0
 #: What stands around the name on a button, a tab or a page: a pictogram, a number, a tick.
-CAPTION_SIGN = re.compile(r"^(?:\d+\.\s+|[^\w\s(]+\s+)+|(?:\s*[…:.✓✔]|\s+\(\d+\))+$")
+CAPTION_SIGN = re.compile(r"^(?:\d+\.\s+|[^\w\s(]+\s+)+|(?:\s*[…:.]|\s+[^\w\s)]+|\s+\(\d+\))+$")
 #: Frames drawn before a step's target must be there (a page opens, a picture is uploaded).
 SETTLE_FRAMES = 14
 
