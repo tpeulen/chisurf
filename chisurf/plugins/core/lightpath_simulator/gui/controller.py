@@ -60,6 +60,13 @@ def deserialize(value):
     return value
 
 
+#: The path has all it needs and still no detector sees a dye.
+NO_LIGHT = (
+    "No signal: no light reaches a detector. Check the links of the graph, the laser lines "
+    "and the filters."
+)
+
+
 class LightPathController:
     def __init__(self, db_path=None, client=None, state_path=None, owner_id="lightpath"):
         build_optical_registry()
@@ -423,10 +430,7 @@ class LightPathController:
             if not self.probes:
                 return f"No signal: the sample holds no fluorophore. {spectra_line(0)}"
             return "No signal: choose a fluorophore in the Sample node."
-        return (
-            "No signal: no light reaches a detector. Check the links of the graph, the laser lines "
-            "and the filters."
-        )
+        return NO_LIGHT
 
     def adopt_result(self, result):
         self.result = result
@@ -450,11 +454,13 @@ class LightPathController:
         if callable(self.on_result):
             self.on_result(result)
         signals = len(result.get("detector_signals", []))
-        self.status = (
+        summary = (
             f"Simulation produced {signals} detector/dye signals." if signals else self.no_signal()
         )
-        for warning in result.get("warnings") or []:
-            self.status += f"\n{warning}"
+        warnings = [str(warning) for warning in result.get("warnings") or []]
+        # What a detector lacks says more than the general hint.
+        lines = warnings if warnings and summary == NO_LIGHT else [summary, *warnings]
+        self.status = "\n".join(lines)
 
     def poll(self):
         if self._future is not None and self._future.done():

@@ -116,10 +116,15 @@ def test_a_stored_absorption_curve_has_a_peak_of_one():
 
 
 def test_the_window_shows_what_the_simulation_left_out():
-    from chisurf.plugins.core.lightpath_simulator.gui.controller import LightPathController
+    from chisurf.plugins.core.lightpath_simulator.gui.controller import (
+        NO_LIGHT,
+        LightPathController,
+    )
 
-    controller = SimpleNamespace(document=SimpleNamespace(nodes=[]), on_result=None)
+    controller = SimpleNamespace(
+        document=SimpleNamespace(nodes=[]), on_result=None, no_signal=lambda: NO_LIGHT
+    )
     LightPathController.adopt_result(
         controller, {"detector_signals": [], "warnings": ["APD: no detector curve is chosen."]}
     )
-    assert "APD: no detector curve is chosen." in controller.status
+    assert controller.status == "APD: no detector curve is chosen."
