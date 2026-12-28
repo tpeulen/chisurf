@@ -135,10 +135,10 @@ def test_the_executable_button_chooses_one_program(drv, world):
     assert [label for label, _p in drv.app.dialog.filters] == ["Executables", "All files"]
     drv.app.dialog.enter("bin")
     drv.draw(2)
-    pick(drv, "hydropro10.exe")
+    pick(drv, world["exe"].name)
     assert drv.app.model.exe_path == str(world["exe"])
     shown = drv.draw(2).strings
-    assert any("hydropro10.exe" in s for s in shown)
+    assert any(world["exe"].name in s for s in shown)
 
 
 def test_download_page_opens_the_web_page(drv, opened):
@@ -355,7 +355,7 @@ def test_the_prompt_select_executable_continues_the_run_with_the_chosen_program(
     assert dialog_open(drv)
     drv.app.dialog.enter("bin")
     drv.draw(2)
-    pick(drv, "hydropro10.exe")
+    pick(drv, world["exe"].name)
     assert drv.app.model.prompt_path == world["exe"]
     drv.click("prompt_close")
     finish(drv)

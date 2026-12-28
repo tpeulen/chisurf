@@ -11,6 +11,7 @@ fails the run when the owner's real HydroPRO plist or ``~/.chisurf`` changed.
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 
 import pytest
@@ -185,7 +186,9 @@ def test_a_failing_run_reports_the_error(world):
     model = native(world, exe=world["noexec"], struct_files=files(world, "148l"))
     model.run()
     drain(model)
-    assert model.status.startswith("Error: ") and "Permission denied" in model.status
+    assert model.status.startswith("Error: ")
+    if sys.platform != "win32":  # Windows says that it is no program
+        assert "Permission denied" in model.status
     assert str(world["noexec"]) in model.status
     assert model.log_text.endswith(f"ERROR: {model.status[len('Error: ') :]}")
     assert model.output_status == "Failed."

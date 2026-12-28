@@ -4,7 +4,8 @@ HYDROPRO is a separate download, so the tour cannot assume it is installed. ``ma
 writes two files side by side:
 
 * ``sphere_r17.pdb`` -- a cubic lattice of atoms cut to a sphere of radius :data:`DEMO` ``radius_A``;
-* ``hydropro_demo`` -- a small stand-in program that follows the HYDROPRO protocol (reads the
+* ``hydropro_demo`` (on Windows ``.cmd`` and ``.py``) -- a small stand-in program that follows the
+  HYDROPRO protocol (reads the
   main input file named on stdin, writes ``<name>-res.txt``) but computes **nothing but the
   Stokes-Einstein law** for the sphere that has the volume of the structure's atoms.
 
@@ -20,13 +21,16 @@ import json
 import math
 import os
 import stat
+import sys
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 
 STEM = "sphere_r17"
-EXE_NAME = "hydropro_demo"
+SCRIPT_NAME = "hydropro_demo.py"
+#: Windows starts no script by its first line: there a command file starts the script beside it.
+EXE_NAME = "hydropro_demo.cmd" if os.name == "nt" else "hydropro_demo"
 DEMO: dict[str, Any] = {"version": 1, "radius_A": 17.0, "spacing_A": 2.0}
 KB_ERG_PER_K = 1.380649e-16
 
@@ -84,11 +88,24 @@ def _pdb_text() -> str:
     return "\n".join(rows + ["END", ""])
 
 
+def _standin() -> dict[str, str]:
+    """The files of the stand-in program, by name."""
+    script = STANDIN % {"spacing": DEMO["spacing_A"], "kb": KB_ERG_PER_K}
+    if os.name != "nt":
+        return {EXE_NAME: script}
+    python = sys.executable.replace("%", "%%")
+    start = f'@chcp 65001 >nul\n@"{python}" "%~dp0{SCRIPT_NAME}"\n'
+    return {SCRIPT_NAME: script, EXE_NAME: start}
+
+
 def _digest(folder: Path) -> str:
-    """Return a checksum over both generated files."""
-    h = hashlib.sha256()
-    for name in (f"{STEM}.pdb", EXE_NAME):
-        h.update((folder / name).read_bytes())
+    """Return a checksum over the generated files."""
+    h = hashlib.sha256((folder / f"{STEM}.pdb").read_bytes())
+    for name, text in _standin().items():
+        # As it would be written now: the command file names this Python.
+        if (folder / name).read_text(encoding="utf-8") != text:
+            raise ValueError(f"{name} is not the stand-in of this ChiSurf")
+        h.update(text.encode())
     return h.hexdigest()
 
 
@@ -130,7 +147,8 @@ def make_demo(folder: Path | None = None, *, overwrite: bool = False) -> Path:
     folder.mkdir(parents=True, exist_ok=True)
     pdb.write_text(_pdb_text(), encoding="ascii")
     exe = folder / EXE_NAME
-    exe.write_text(STANDIN % {"spacing": DEMO["spacing_A"], "kb": KB_ERG_PER_K}, encoding="utf-8")
+    for name, text in _standin().items():
+        (folder / name).write_text(text, encoding="utf-8")
     exe.chmod(exe.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
     (folder / f"{STEM}.json").write_text(
         json.dumps({"demo": DEMO, "sha256": _digest(folder)}, sort_keys=True), encoding="utf-8"
