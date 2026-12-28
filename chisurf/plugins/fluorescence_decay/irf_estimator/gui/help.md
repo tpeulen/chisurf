@@ -1,8 +1,20 @@
-# IRF extraction
+# IRF Estimation
 
-The one place ChiSurf extracts an instrument response: from a fluorescence decay
-(blind), a reference dye of known lifetime, a scatter, or the photons outside the
-bursts. Burst MLE and Burst IRF & Background take their IRF from the same code;
+Get the instrument response function (IRF) when you have no measurement of it that you can use directly: from a reference dye, from scattered light, from the photons between bursts, or from the fluorescence decay itself.
+
+## What goes in
+
+A decay from the [Input section](chisurf:tool/irf_estimator#Load%20Decay). [Load example](chisurf:example/irf_estimator) brings one with a known IRF.
+
+## Steps
+
+1. Choose the [Source](chisurf:tool/irf_estimator#source): what the decay is.
+2. Check the time per channel (ns).
+3. Press [Estimate IRF](chisurf:tool/irf_estimator#Estimate%20IRF).
+4. Check the shape: one sharp peak. Look at the residuals.
+5. **Save IRF**, or **Transfer to ChiSurf** to use it in a fit.
+
+A measured IRF is always better. In the order of their quality: scatterer or reference dye measured on the same day, photons between bursts, estimate from the decay (*Blind*). Burst MLE and Burst IRF & Background take their IRF from the same code;
 Burst MLE's **IRF tool** button opens this window with what its IRF came from.
 
 ## Source
@@ -31,11 +43,6 @@ The window opens **Simple** (the source and **Estimate IRF**); **Advanced** show
 Burst MLE's **IRF tool**, each estimate you make goes back to Burst MLE and is fitted there.
 
 The rest of this help is about the blind estimate.
-
-**It is a fallback, not a substitute for measuring the IRF.** Read the limits
-section before a number from here goes anywhere near a result.
-
-Press **Guide** for the walk-through.
 
 The decay comes from the **Input** section, which lists the decays of the Datasets workspace: drop a
 file on the ChiSurf window to add one, then pick it. **Load example** adds a seeded decay with a
@@ -85,7 +92,7 @@ IRF only a few channels wide.
 **Range Selection** cuts the record: leave out a reflection or a scatter peak
 that is not part of the decay. Keep some channels before the rise.
 
-## Before believing the result
+## Results
 
 **The circularity is the thing to watch.** An IRF estimated from a decay and then
 used to fit *that same decay* will produce an excellent fit no matter what,
@@ -109,21 +116,22 @@ from the same instrument tells you whether the width and position are in the
 right region. A blind estimate that disagrees with the instrument's known
 response by a factor of two is telling you about your tail fit.
 
+## Problems
+
+- The estimated IRF is ragged: lower **RL Iterations** or raise **Regularization**.
+- It has a second peak: a reflection, or a second laser pulse. Cut it off with **Range Selection**.
+
 If your lifetimes are all far longer than the pulse, consider fitting the tail
 directly and skipping deconvolution altogether — a method that needs no IRF beats
 one that invents one.
 
-## Further reading
+## Learn more
 
-- [Extracting the instrument response](docs/concepts/irf_extraction.md) — every
-  source, the reference-dye deconvolution and its measured error.
-- {cite}`gomezsanchez2024` — blind IRF identification: the IRF recovered from the
-  measured decays, without a scatter measurement, shown there for one lifetime.
-- [TCSPC and fluorescence lifetimes](docs/concepts/tcspc_lifetime.md) — the
-  convolution this inverts.
-- [Lifetime and anisotropy fitting](docs/guides/10_lifetime_anisotropy_fitting.md)
-- [Background rates](docs/guides/15_background_rates.md) — measuring the offset
-  that must come off first.
-- [IRF and background from the photons you already have](docs/concepts/smfret_bursts.md)
-  — for confocal data, the non-burst periods give a *measured* IRF instead of an
-  estimated one, which is always the better answer.
+- Introduction: [Introduction to fluorescence decays](docs/getting_started/intro_decays.md)
+- Theory: [Extracting the instrument response](docs/concepts/irf_extraction.md)
+- Theory: [TCSPC: fluorescence-lifetime fitting](docs/concepts/tcspc_lifetime.md)
+- Theory: [Single-molecule FRET: burst analysis (E, S, corrections)](docs/concepts/smfret_bursts.md)
+- Guide: [IRF estimation](docs/guides/irf_estimation.md)
+- Guide: [Fluorescence lifetime and anisotropy decay fitting](docs/guides/10_lifetime_anisotropy_fitting.md)
+- Guide: [Background rates](docs/guides/15_background_rates.md)
+- Literature: {cite}`gomezsanchez2024`

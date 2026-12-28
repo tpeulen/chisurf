@@ -1,13 +1,15 @@
-# Synthetic decay generator
+# Synthetic Decay Generator
 
-Builds a TCSPC decay histogram from a lifetime spectrum you specify — optionally
-convolved with an IRF and given Poisson shot noise.
+Make a fluorescence decay from lifetimes that you choose, with instrument response and photon noise, to test a fit or to plan a measurement.
 
-Its use is that you know the answer. A fitting routine, a starting-value
-strategy or a model comparison can be checked against data whose parameters you
-set, which is the only place a recovered lifetime can be called right or wrong.
+## Steps
 
-Press Guide for the walk-through.
+1. Enter amplitudes and lifetimes (ns) in the [Lifetime spectrum](chisurf:tool/synthetic_decay#Lifetime%20spectrum).
+2. Set the number of [channels](chisurf:tool/synthetic_decay#n_bins) and their width (ns). The window must be 3 to 5 times the longest lifetime.
+3. Set the number of [photons](chisurf:tool/synthetic_decay#photon_count).
+4. Choose an [IRF](chisurf:tool/synthetic_decay#irf_path) if the test shall include one.
+5. For polarized decays, set [Mode](chisurf:tool/synthetic_decay#Anisotropy) to VV/VH.
+6. Press [Generate](chisurf:tool/synthetic_decay#Generate), then **Fit group** to fit it, or **Save**.
 
 ## What is generated
 
@@ -21,7 +23,7 @@ photon budget.
 
 ## The aᵢ are amplitudes, not brightnesses
 
-This trips people up constantly, so it is worth being explicit. The a column
+The a column
 holds pre-exponential amplitudes: they are proportional to the *number of
 molecules* in each state, not to the light each contributes.
 
@@ -32,8 +34,7 @@ fᵢ = aᵢτᵢ / Σⱼ aⱼτⱼ
 
 so an amplitude-equal mixture of 1 ns and 4 ns components is 20 % / 80 % in
 photons. The species-averaged lifetime ⟨τ⟩ = Σaᵢτᵢ/Σaᵢ and the
-intensity-averaged ⟨τ⟩_f = Σaᵢτᵢ²/Σaᵢτᵢ differ for the same reason, and mixing
-them up is one of the more common ways a published lifetime is wrong.
+intensity-averaged ⟨τ⟩_f = Σaᵢτᵢ²/Σaᵢτᵢ differ for the same reason.
 
 ## The window is Bins × Δt, and it must fit the decay
 
@@ -62,7 +63,7 @@ lives — it is far worse.
 Turning shot noise off gives an exact model curve. That is the right setting
 for checking that an implementation reproduces a known function, and the wrong
 one for anything about uncertainty: a fit to noiseless data has a χ² with no
-meaning, and error estimates derived from it are fiction.
+meaning, and error estimates derived from it have no meaning.
 
 Seed makes a noisy dataset reproducible. Change it to draw an independent
 realisation — which is how you find out whether a result depends on one lucky
@@ -80,9 +81,7 @@ instrument's response, and components shorter than the IRF width stop being
 recoverable: below roughly a nanosecond most of the shape is the IRF, not the
 sample.
 
-If the point of the exercise is to test a fitting routine that deconvolves, it
-must be given data that were convolved. Testing a deconvolving fit on
-IRF-free data proves it can do the easy case.
+To test a fit that takes the IRF into account, generate the decay with an IRF.
 
 ## Anisotropy: VM vs VV/VH
 
@@ -118,7 +117,11 @@ model exactly as a VV/VH data load does — VV and VH become group members with
 vv/vh polarisations, g/l₁/l₂ are carried into the model parameters, and the
 bin width comes in through the time axis.
 
-## Before trusting a conclusion drawn here
+## Results
+
+The curve in the plot, and with **Fit group** a dataset with a lifetime fit. The fit must return your values within its errors: for a peak of 10 000 counts, a single lifetime to better than 1 %, two lifetimes that differ by a factor of four to a few percent.
+
+## Problems
 
 - Does the window hold the decay? See above; a truncated tail biases every
   long lifetime downward.
@@ -129,14 +132,11 @@ bin width comes in through the time axis.
   fails at 10⁴ has not been shown to work on your data.
 - Was the IRF part of the test, or only of the generation?
 
-## Further reading
+## Learn more
 
-- [The decay tools, Lazy Lifetime Analysis and synthetic decays](docs/guides/76_decay_analysis_tools.md)
-  — every control, the CLI, and a ground-truth test of the automatic lifetime fit.
-- [TCSPC and fluorescence lifetimes](docs/concepts/tcspc_lifetime.md) — the model,
-  the convolution and the averaged lifetimes.
-- [Lifetime and anisotropy fitting](docs/guides/10_lifetime_anisotropy_fitting.md)
-- [Simulating TTTR data](docs/guides/18_tttr_simulation.md) — the photon-level
-  simulator, when a histogram is not enough.
-- [Parameter uncertainty](docs/guides/39_parameter_uncertainty.md) — what to do
-  with the several realisations the seed lets you draw.
+- Introduction: [Introduction to fluorescence decays](docs/getting_started/intro_decays.md)
+- Theory: [TCSPC: fluorescence-lifetime fitting](docs/concepts/tcspc_lifetime.md)
+- Guide: [The decay tools, Lazy Lifetime Analysis and synthetic decays](docs/guides/76_decay_analysis_tools.md)
+- Guide: [Fluorescence lifetime and anisotropy decay fitting](docs/guides/10_lifetime_anisotropy_fitting.md)
+- Guide: [TTTR simulation of diffusing particles](docs/guides/18_tttr_simulation.md)
+- Guide: [Parameter uncertainty: priors, sampling and convergence](docs/guides/39_parameter_uncertainty.md)

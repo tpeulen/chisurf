@@ -1,10 +1,16 @@
-# Maximum-entropy decay analysis — what this tool is for
+# MaxEnt MEM
 
-A multi-exponential fit asks "which two or three lifetimes?" — which presupposes
-that there are two or three. This tool asks instead **what distribution of decay
-times is consistent with the data**, without assuming a shape.
+Find the distribution of lifetimes, or of donor-acceptor distances, that agrees with a decay, without deciding beforehand how many components there are (maximum entropy method, MEM).
 
-If you have not run it before, press **Guide** for the guided tour.
+## Steps
+
+1. Pick the [decay and its IRF](chisurf:tool/maxent_decay#workspace_input_rows), or press [Load example](chisurf:example/maxent_decay).
+2. Set the range of lifetimes (**tau min**, **tau max**) wider than what you expect.
+3. Press [Run](chisurf:tool/maxent_decay#maxentBtnRun).
+4. Press [L-curve](chisurf:tool/maxent_decay#maxentBtnLcurve) to choose ν, and run again.
+5. Repeat with half and twice this ν and see which peaks stay.
+
+## What goes in
 
 The data comes from the Datasets workspace, in the **Input** sections: the decay and its IRF (the
 curve named IRF or prompt is the response, else the second one picked), an optional prior, and in
@@ -30,32 +36,29 @@ with `m` the prior. Two consequences worth knowing: the solution can never go
 negative (the logarithm forbids it), and every peak costs entropy — so a feature
 appears only when the data insist on it.
 
-## The one setting that matters: ν
+## The setting ν
 
-**ν** is not a nuisance parameter. It is your choice about how much structure to
-believe.
+**ν** decides how much structure the distribution may show.
 
 * Too small — the distribution oscillates and the peaks are noise.
 * Too large — everything comes back as one broad hump on top of the prior.
 
-Press **L-curve** rather than guessing. It sweeps ν and plots residual norm
+**L-curve** sweeps ν and plots residual norm
 against solution norm; the corner is the standard compromise, and the tool marks
-it. Then do the thing the corner does not do for you: **re-run at a factor of two
-either side and check your features survive.** A peak that only exists in a
+it. Then **run again with half and twice this ν and see whether the peaks stay.** A peak that only exists in a
 narrow window of ν is a regularization artefact, not a state.
 
-## Before you trust a result
+## Results
 
 | Check | Why |
 |---|---|
-| Vary **ν** around the corner | Features that move, split or vanish are not features |
+| Vary **ν** around the corner | A peak that moves, splits or vanishes is not real |
 | Change the **grid** range and spacing | A peak at the grid edge is mass the data cannot constrain |
 | Change the **prior** | Structure following the prior is the prior showing through |
 | Compare with a discrete fit | If two exponentials fit and MEM gives two narrow peaks at the same lifetimes, the discrete reading is safe |
 | Count your photons | Two lifetimes closer than about a factor of two will merge at any ν — the information is not in the data |
 
-The last row is the honest limit. Regularization cannot add information; it only
-decides which of the many fitting answers you are shown.
+Regularization cannot add information; it only decides which of the many answers that fit is shown.
 
 ## Lifetime mode and FRET mode
 
@@ -66,19 +69,19 @@ donor-only reference, which is what the **Donor-only spectrum** input (a workspa
 curve with lifetimes on x and amplitudes on y) and **Donor from fit** are for; getting that reference wrong puts the donor's own heterogeneity into your
 distance distribution.
 
-## What it does not give you
+## Problems
 
-A posterior. The result is one distribution at one ν, with no error bars on the
-bins, and the bins are strongly correlated. For uncertainty on a derived
+- A peak near the shortest lifetime: scattered light, or an IRF that is shifted against the decay. Let **timeshift** be fitted.
+- χ²ᵣ stays far above 1: background or period is wrong.
+
+The result has no errors: it is one distribution at one ν, and neighbouring bins depend on each other. For uncertainty on a derived
 quantity, use **Sample**, or fit a parametric model and sample that instead.
 
-## Further reading
+## Learn more
 
-* [Lifetime distributions and maximum entropy](docs/concepts/maximum_entropy.md)
-  — the entropy functional, the L-curve, and how to read a result.
-* [Guide: maximum-entropy decay analysis](docs/guides/62_maxent_decay.md)
-* [TCSPC: fluorescence-lifetime fitting](docs/concepts/tcspc_lifetime.md) — the
-  forward model, the nuisance terms and the statistics this sits on.
-* [Distance distributions from the donor decay](docs/concepts/distance_distributions.md)
-  — the parametric alternative for FRET mode.
-* [Photon statistics and goodness of fit](docs/fundamentals/photon_statistics.md)
+- Introduction: [Introduction to fluorescence decays](docs/getting_started/intro_decays.md)
+- Theory: [Lifetime distributions and maximum entropy](docs/concepts/maximum_entropy.md)
+- Theory: [TCSPC: fluorescence-lifetime fitting](docs/concepts/tcspc_lifetime.md)
+- Theory: [Distance distributions from the donor decay](docs/concepts/distance_distributions.md)
+- Theory: [Photon statistics and goodness of fit](docs/fundamentals/photon_statistics.md)
+- Guide: [Maximum-entropy decay analysis](docs/guides/62_maxent_decay.md)
