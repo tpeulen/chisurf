@@ -97,6 +97,8 @@ class FilterSettingsModel:
 
         self._tttr = None
         self._tttr_path: str | None = None
+        #: Container type and corrections the files were read with (set by the workflow).
+        self._read_as: tuple | None = None
         self._tttr_objects: dict = {}
         self._files: list[str] = []
         #: Per-file time regions (:class:`.regions.TimeRegions`); photons outside a file's regions are never kept.

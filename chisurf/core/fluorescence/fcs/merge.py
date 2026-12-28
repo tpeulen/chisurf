@@ -15,13 +15,12 @@ import numpy as np
 
 
 def compute_average_correlations(correlations: list[dict]) -> dict:
-    """Weighted-average a list of correlation dicts into a single curve.
+    """Average a list of correlation dicts into a single curve, every curve counting the same.
 
-    Mirrors the legacy ``WizardFcsMerger.compute_average_correlations``: the
-    per-curve Suren weights are used only when more than one curve is merged,
-    the acquisition time is summed, and the count rate is duration-weighted.
+    The acquisition time is summed, and the count rate is weighted by duration.
     The uncertainty ``ey`` is the standard error of the mean, from the sample
-    standard deviation (n - 1) of the curves.
+    standard deviation (n - 1) of the curves; it is zero (unknown) for one curve.
+    Points without a positive lag (the zero-lag bin of a correlator) are left out.
     """
     taus: list[np.ndarray] = []
     cors: list[np.ndarray] = []
@@ -48,10 +47,12 @@ def compute_average_correlations(correlations: list[dict]) -> dict:
     else:
         ey = np.std(ys, axis=0, ddof=1) / np.sqrt(n_curves)
 
+    x = np.array(taus).mean(axis=0)
+    lag = x > 0.0
     return {
-        "x": np.array(taus).mean(axis=0)[1:],
-        "y": ys.mean(axis=0)[1:],
-        "ey": ey[1:],
+        "x": x[lag],
+        "y": ys.mean(axis=0)[lag],
+        "ey": ey[lag],
         "duration": acquisition_time,
         "count_rate": avg_count_rate,
     }

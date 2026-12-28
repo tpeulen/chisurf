@@ -59,6 +59,13 @@ def setup_context(setup_name: str, setups: dict) -> tuple[dict, dict]:
     }, channels
 
 
+#: Why a photon file is missing from a result when nothing could be read from it.
+NOT_READ = (
+    "no photons read; if its format is not recognised, choose the container type "
+    "in the channel definition"
+)
+
+
 def expand_paths(paths) -> list[str]:
     """*paths* with each folder replaced by the TTTR files in it (sorted), all resolved.
 
@@ -119,6 +126,8 @@ class FcsWorkflow:
         self.selection_artifact: dict | None = None
         self.selection_label = ""
         self._selected_tick_windows: dict[str, list[tuple[int, int]]] = {}
+        #: Files that gave no photons at the last hand-over, with the reason.
+        self.left_out: dict[str, str] = {}
 
     def set_burst_selection(self, ranges, artifact=None, label="") -> None:
         """Keep source photon bounds, preserving timestamps and file identity."""
@@ -256,14 +265,13 @@ class FcsWorkflow:
         return self.stack(self.raw_pieces(expanded))
 
     def raw_pieces(self, expanded: list[str]) -> list:
-        """``(path, tttr)`` of each raw TTTR file, cut to its time regions; unreadable or empty files left out."""
+        """``(path, tttr)`` of each raw TTTR file, cut to its time regions; :attr:`left_out` names the others."""
         lut_kwargs = self.lut_open_kwargs()
         pieces = []
         self._selected_tick_windows = {}
+        self.left_out = {}
         for fn in expanded:
-            if not pathlib.Path(fn).exists():
-                continue
-            tt = self.read_tttr(pathlib.Path(fn).as_posix(), self.file_type, lut_kwargs)
+            tt = self._read_or_note(fn, lut_kwargs)
             if tt is None:
                 continue
             mask = self._burst_mask(fn, len(tt))
@@ -274,28 +282,49 @@ class FcsWorkflow:
             if mask is not None:
                 idx = np.flatnonzero(mask)
                 if idx.size == 0:
+                    self.left_out[fn] = "no photon in its regions or bursts"
                     continue
                 tt = tt[idx]
             pieces.append((fn, tt))
         return pieces
 
+    def _read_or_note(self, path: str, lut_kwargs: dict):
+        """The photons of *path*; ``None`` with the reason in :attr:`left_out`."""
+        if not pathlib.Path(path).exists():
+            self.left_out[path] = "not found"
+            return None
+        tt = self.read_tttr(pathlib.Path(path).as_posix(), self.file_type, lut_kwargs)
+        if tt is None or len(tt) == 0:
+            self.left_out[path] = NOT_READ
+            return None
+        return tt
+
+    def left_out_note(self) -> str:
+        """One line naming the files whose photons are missing from the result, empty when none is."""
+        if not self.left_out:
+            return ""
+        names = "; ".join(f"{pathlib.Path(p).name}: {why}" for p, why in self.left_out.items())
+        return f"Left out {len(self.left_out)} file(s) - {names}."
+
     # ── hand-over to the steps ────────────────────────────────────────────
 
     def load_files_into_filter(self, model) -> None:
-        """The checked files into the filter model; unchanged files are not re-read (the user's tweaks stay)."""
+        """The checked files into the filter model; files already read the same way are not read again."""
         model.set_time_regions(self.regions)
         expanded = self.expanded_files()
-        if not expanded or (model._files == expanded and model._tttr is not None):
-            return
         lut_kwargs = self.lut_open_kwargs()
+        read_as = (self.file_type, repr(sorted(lut_kwargs.items())))
+        if not expanded or (
+            model._files == expanded and model._tttr is not None and model._read_as == read_as
+        ):
+            return
+        model._read_as = read_as
         objs: dict = {}
+        self.left_out = {}
         for fn in expanded:
-            p = pathlib.Path(fn)
-            if not p.exists():
-                continue
-            tt = self.read_tttr(p.as_posix(), self.file_type, lut_kwargs)
+            tt = self._read_or_note(fn, lut_kwargs)
             if tt is not None:
-                objs[str(p.resolve())] = tt
+                objs[str(pathlib.Path(fn).resolve())] = tt
         model.set_tttr_objects(objs, expanded)
 
     @classmethod
@@ -352,32 +381,43 @@ class FcsWorkflow:
         from .provenance import photon_record
 
         if self.context.use_photon_filter:
-            # Correlate the photons the filter kept; fall back to the raw files when the filter step has no
-            # selection yet, so the correlator is never left empty.
+            # The photons the filter keeps of the files chosen now, also when its step was not opened (again).
+            # Keeping none is an answer: the raw photons in their place would pass for filtered ones.
+            if filter_model is None:
+                raise ValueError(
+                    "The photon filter is switched on, but there is no filter to apply"
+                )
+            self.load_files_into_filter(filter_model)
             pieces = self.filtered_pieces(filter_model, self.burst_ranges)
             if not pieces and self.burst_ranges and getattr(filter_model, "_tttr_objects", None):
                 raise ValueError("The photon filter and selected bursts have no photons in common")
-            used_filter = filter_model if pieces else None
-            files = list(filter_model._files) if pieces else expanded
-            pieces = pieces or self.raw_pieces(expanded)
+            used_filter = filter_model
+            kept = {path for path, _ in pieces}
+            read = filter_model._tttr_objects or {}
+            self.left_out = {
+                path: "the photon filter keeps no photon of it" if path in read else NOT_READ
+                for path in expanded
+                if path not in kept
+            }
             if used_filter is not None and self.burst_ranges:
                 # The filter hands over a sliced stream. Exposure still belongs
                 # to the bursts' original macro-time windows.
                 self._selected_tick_windows = {}
                 objects = filter_model._tttr_objects
-                for path in files:
+                for path in expanded:
                     full = objects.get(str(pathlib.Path(path).resolve()))
                     if full is None or not self._remember_burst_windows(path, full):
                         self._selected_tick_windows = {}
                         break
         elif expanded:
-            pieces, used_filter, files = self.raw_pieces(expanded), None, expanded
+            pieces, used_filter = self.raw_pieces(expanded), None
         else:
             return
         model._tttr = self.stack(pieces)
         #: With per_file the correlator correlates each file on its own; ``None`` correlates the stacked stream.
         model._tttr_files = pieces if self.context.per_file and len(pieces) > 1 else None
-        model._photon_record = photon_record(self, files, used_filter)
+        model._photon_record = photon_record(self, [path for path, _ in pieces], used_filter)
+        model._load_note = self.left_out_note()
         if self.burst_ranges and self._selected_tick_windows:
             if len(pieces) == 1 and len(self._selected_tick_windows) == 1:
                 model._selected_tick_windows = next(iter(self._selected_tick_windows.values()))

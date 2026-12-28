@@ -1,4 +1,4 @@
-"""Higher-order intensity correlation.
+"""Lag axis of tttrlib's correlators, and the higher-order intensity correlation.
 
 The multi-tau photon correlator that used to live here -- a numba
 implementation of Schaetzel's cascade, plus its normalization, count-rate
@@ -10,6 +10,32 @@ the same question, only one of which was exercised.
 from __future__ import annotations
 
 import numpy as np
+
+
+def lag_ticks(x_axis, method: str) -> np.ndarray:
+    """The lag each value of a ``tttrlib.Correlator`` curve belongs to, in the ticks of its axis.
+
+    ``wahl`` and ``felekyan`` count photon pairs symmetrically around ``x_axis[k]``. ``laurence``
+    counts the pairs with ``x_axis[k] <= lag < x_axis[k + 1]`` (Laurence et al., Opt. Lett. 31, 829,
+    2006): the mean lag of that bin is its middle, and the last edge opens no bin. Taken at the lower
+    edge, a curve with nine bins per octave is about 4 % too early, and so is every time fitted to it.
+
+    Parameters
+    ----------
+    x_axis : array_like
+        ``Correlator.x_axis`` in ticks.
+    method : str
+        ``Correlator.method`` the curve was computed with.
+
+    Returns
+    -------
+    numpy.ndarray
+        Lags in ticks; for ``laurence`` one fewer than ``x_axis`` (the curve's last value is no bin).
+    """
+    x = np.asarray(x_axis, dtype=np.float64)
+    if method != "laurence":
+        return x
+    return 0.5 * (x[:-1] + x[1:] - 1.0)
 
 
 def second_order_correlation(
