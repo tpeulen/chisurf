@@ -457,15 +457,11 @@ class TCSPCTTTRReader(TCSPCReader):
             )
             data_set.filename = filename
             data_sets.append(data_set)
-        data_group: chisurf.core.data.DataGroup[chisurf.core.data.DataCurve]
-        if len(data_sets) > 1:
-            # Stacked VV, VH: the structure the VV/VH CSV reader and the
-            # simulator produce, so a fit over it takes vv/vh by position.
-            data_group = chisurf.core.data.DataCurveGroup(
-                data_sets, experiment=self.experiment, data_reader=self
-            )
-        else:
-            data_group = chisurf.core.data.DataGroup(data_sets)
+        # One decay, or VV and VH stacked: the structure the text readers and the simulator produce
+        # (a fit over a pair takes VV and VH by position).
+        data_group = chisurf.core.data.DataCurveGroup(
+            data_sets, experiment=self.experiment, data_reader=self
+        )
         if vh_chs:
             self._annotate_anisotropy_calibration(data_group)
         data_group.data_reader = self

@@ -1051,7 +1051,7 @@ class ClassicTCSPCEditor(_Host):
     @property
     def notes(self) -> list[str]:
         note = self.pile_up_note()
-        return [note] if note else []
+        return [*([note] if note else []), *super().notes]  # type: ignore[misc]
 
     def _component_key(self, *candidates: str) -> str:
         keys = [g.key for g in self.__dict__.get("_groups", {}).values()]

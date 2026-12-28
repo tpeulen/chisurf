@@ -27,6 +27,7 @@ from chisurf import types
 from chisurf.core.fitting import factorgraph
 from chisurf.core.fitting.parameter import FittingParameter, FittingParameterGroup
 from chisurf.core.models.model import ModelCurve
+from chisurf.core.support.i18n import tr
 
 try:  # pragma: no cover - exercised wherever BFF is installed
     import IMP.bff as _bff
@@ -433,6 +434,21 @@ class _ReaderTable:
         self.x, self.y = x, y
 
 
+#: Curves that belong to the channels of the measured decay, and what a channel beyond their end holds.
+_CHANNEL_SLOTS = {
+    "response": 0.0,
+    "background_pattern": 0.0,
+    "linearization": 1.0,
+    "linearization_curve": 1.0,
+}
+
+
+def _channel_width(x) -> float:
+    """The width of the channels of an axis, NaN when it has none."""
+    x = np.asarray(x if x is not None else (), dtype=float).ravel()
+    return float((x[-1] - x[0]) / (x.size - 1)) if x.size > 1 else float("nan")
+
+
 def _coordinates_of(curve) -> typing.Optional[dict]:
     coordinates = getattr(curve, "coordinates", None)
     if isinstance(coordinates, dict) and coordinates:
@@ -656,9 +672,56 @@ class DescriptionModel(ModelCurve):
         if slot not in self.dataset_slots():
             raise KeyError(f"{self.family!r} has no measurement {slot!r}")
         self._sources[slot] = curve
-        self._spec.set_dataset(slot, _measurement(_coordinates_of(curve), curve.y))
+        self._bind_curve(slot)
         self._forget_discovery()
         self._follow_recorded_scalars()
+
+    def _bind_curve(self, slot: str) -> None:
+        """Hand a bound curve to the engine, on as many channels as the measurement has.
+
+        Two files of one instrument rarely end at the same channel, because the readers leave out
+        the empty channels at the end. The curve is compared channel by channel from the first one;
+        channels it does not reach are empty (a linearization is one there), channels the
+        measurement does not reach are left out.
+        """
+        curve = self._sources[slot]
+        coordinates, y = _coordinates_of(curve), np.asarray(curve.y, dtype=float)
+        data = getattr(self.fit, "data", None)
+        size = np.size(getattr(data, "y", None)) if getattr(data, "y", None) is not None else 0
+        if slot in _CHANNEL_SLOTS and y.ndim == 1 and size and y.size != size:
+            y = np.pad(y[:size], (0, max(0, size - y.size)), constant_values=_CHANNEL_SLOTS[slot])
+            coordinates = _coordinates_of(data)
+        self._spec.set_dataset(slot, _measurement(coordinates, y))
+
+    def channel_notes(self) -> list[str]:
+        """How the channels of the bound curves differ from those of the measurement."""
+        notes = []
+        x = getattr(getattr(self.fit, "data", None), "x", None)
+        width = _channel_width(x)
+        for slot in _CHANNEL_SLOTS:
+            curve = self._sources.get(slot)
+            if curve is None or getattr(curve, "_from_reader", False) or not width > 0:
+                continue
+            other_x = getattr(curve, "x", None)
+            other = _channel_width(other_x)
+            if not other > 0:
+                continue
+            label = self.presentation.get("datasets", {}).get(slot, {}).get("label", slot)
+            if abs(other - width) > 1e-3 * width:
+                notes.append(
+                    tr(
+                        "{curve}: channels of {other:.4g}, the data have {width:.4g}. "
+                        "Read both with the same channel width."
+                    ).format(curve=label, other=other, width=width)
+                )
+            elif slot == "response" and abs(other_x[0] - x[0]) > 0.5 * width:
+                notes.append(
+                    tr(
+                        "{curve}: starts at {other:.4g}, the data at {start:.4g}. The first channels "
+                        "are taken as the same; the time shift contains the difference."
+                    ).format(curve=label, other=float(other_x[0]), start=float(x[0]))
+                )
+        return notes
 
     def _bind_reader_linearization(self, data) -> None:
         """Bind the linearization table the reader attached to the data, if the model takes one.
@@ -763,6 +826,9 @@ class DescriptionModel(ModelCurve):
             return
         self._spec.set_dataset(self.primary_dataset, _measurement(x, y, ey, window))
         self.__dict__["_bound_primary"] = key
+        for slot in self._sources:
+            if slot in _CHANNEL_SLOTS:
+                self._bind_curve(slot)
         self._forget_discovery()
         self._bind_reader_linearization(data)
         # A description that scales or normalises over the fit window names
@@ -856,7 +922,7 @@ class DescriptionModel(ModelCurve):
     @property
     def notes(self) -> list[str]:
         """What a reader of this fit must know and no number shows; empty when there is nothing."""
-        return []
+        return self.channel_notes()
 
     @property
     def problem(self):
