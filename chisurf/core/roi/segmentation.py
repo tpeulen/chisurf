@@ -1148,8 +1148,8 @@ def blob_dog(
     sigma_ratio : float
         Spacing of the scale ladder. Must exceed 1.
     threshold : float
-        Minimum response. Scale-normalised, so it does not follow the image
-        units — read it off a run rather than guessing.
+        Minimum response, in image units: an image ten times brighter needs a
+        threshold ten times higher.
     overlap : float
         Two spots overlapping by more than this fraction are merged, keeping
         the larger.

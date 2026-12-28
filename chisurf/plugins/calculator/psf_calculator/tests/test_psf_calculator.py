@@ -182,3 +182,56 @@ def test_help_is_shipped_and_links_resolve():
         if target.startswith(("http://", "https://", "#", "chisurf:")):
             continue
         assert (repo_root / target).exists(), f"help.md links to a missing {target}"
+
+
+def _radial_focus_fwhm(na: float, n: float, wavelength_nm: float) -> float:
+    """Lateral FWHM of a radially polarized focus, summed over the plane waves of the pupil.
+
+    Each ray of an aplanatic lens carries sqrt(cos θ) of the pupil's field, turned into its own
+    plane of incidence: radial light gives cos θ along ρ and -sin θ along z.
+    """
+    theta = np.linspace(0.0, np.arcsin(na / n), 241)
+    phi = np.linspace(0.0, 2.0 * np.pi, 180, endpoint=False)
+    t, p = np.meshgrid(theta, phi, indexing="ij")
+    weight = np.sqrt(np.cos(t)) * np.sin(t)
+    x = np.linspace(0.0, 300.0, 301)
+    k = 2.0 * np.pi * n / wavelength_nm
+    intensity = np.zeros_like(x)
+    for i, xi in enumerate(x):
+        wave = weight * np.exp(1j * k * xi * np.sin(t) * np.cos(p))
+        for part in (np.cos(t) * np.cos(p), np.cos(t) * np.sin(p), -np.sin(t)):
+            intensity[i] += abs(np.sum(wave * part)) ** 2
+    half = intensity.max() / 2.0
+    assert intensity[0] == intensity.max()
+    beyond = int(np.argmax(intensity < half))
+    return 2.0 * float(
+        np.interp(-half, -intensity[beyond - 1 : beyond + 1], x[beyond - 1 : beyond + 1])
+    )
+
+
+def test_the_summary_warns_of_the_optics_that_are_wrong_and_of_no_others():
+    """When tttrlib computes the radial focus and the Gaussian's length right, this fails: the
+    lines of ``known_error`` (and the warnings in help.md and the concept page) can go then."""
+    model = PSFModel()
+    model.na, model.n_immersion, model.wavelength_nm = 1.4, 1.518, 520.0
+    model.nxy, model.nz, model.pixel_size_nm, model.z_step_nm = 61, 41, 15.0, 30.0
+    model.polarization = "radial"
+    model.compute()
+    volume = model.volume
+    radial = model._fwhm(volume[model.nz // 2][model.nxy // 2], model.pixel_size_nm)
+    truth = _radial_focus_fwhm(1.4, 1.518, 520.0)
+    assert truth == pytest.approx(241.0, abs=3.0)
+    assert radial < 0.8 * truth
+    assert "too narrow" in model.summary_text()
+
+    model.model = "gaussian"
+    model.compute()
+    volume, middle = model.volume, model.nxy // 2
+    axial = model._fwhm(volume[:, middle, middle], model.z_step_nm)
+    waist = 2.0 * (0.5 * 520.0 / 1.4) / 2.35482  # the 1/e² radius of the intensity is 2 σ
+    assert axial < 0.3 * 2.0 * np.pi * waist**2 * 1.518 / 520.0
+    assert "too short along z" in model.summary_text()
+
+    for name, polarization in (("vectorial", "circular"), ("vectorial", "x"), ("airy", "radial")):
+        model.model, model.polarization = name, polarization
+        assert model.known_error() == ""

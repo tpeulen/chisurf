@@ -48,6 +48,7 @@ from time import perf_counter
 
 from chisurf.plugins.core.formats.address import container_of, join_address, split_address
 from chisurf.plugins.core.formats.decimate import DEFAULT_MAX_POINTS as _DECIMATE_DEFAULT_MAX_POINTS
+from chisurf.plugins.core.formats.micro_time import correct_alternation_header
 
 __all__ = [
     "CancelCallback",
@@ -607,6 +608,7 @@ def open_tttr(
                 f"{path} keeps its photons in one group per spot ({', '.join(groups)}); only a "
                 "single /photon_data group can be read. Write each spot to a file of its own."
             )
+        correct_alternation_header(tttr, path.name)
         apply_setup_lut(
             tttr, channel_luts, channel_shifts, apply_lut=bool(apply_lut), lut_seed=lut_seed
         )

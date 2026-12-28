@@ -79,7 +79,7 @@ def test_the_volume_is_a_normalised_centred_peak_and_the_summary_reports_it(app,
         f"volume {nz} x {ny} x {nx} ({m.pixel_size_nm:.0f} nm px, {m.z_step_nm:.0f} nm z)",
         f"lateral FWHM {lateral:.0f} nm",
         f"axial FWHM {axial:.0f} nm",
-        f"scalar 0.51 λ/NA = {scalar:.0f} nm ({lateral / scalar:.2f} x lateral)",
+        f"scalar 0.51 λ/NA = {scalar:.0f} nm (lateral / scalar = {lateral / scalar:.2f})",
     ]
     if model == "airy":
         assert lateral == pytest.approx(scalar, rel=0.05)  # the Airy disc is the scalar limit

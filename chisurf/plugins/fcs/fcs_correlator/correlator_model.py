@@ -631,14 +631,15 @@ class CorrelatorSettingsModel:
             self.channel_b = ",".join(map(str, chs_b))
         mta = da.get("micro_time_ranges", []) or []
         mtb = db.get("micro_time_ranges", []) or []
-        if mta:
-            self.microtime_range_a = ";".join(f"{a}:{b}" for a, b in mta)
-        if mtb:
-            self.microtime_range_b = ";".join(f"{a}:{b}" for a, b in mtb)
+        # A channel without a window means all micro times: the window of the preset before goes.
+        self.microtime_range_a = ";".join(f"{a}:{b}" for a, b in mta)
+        self.microtime_range_b = ";".join(f"{a}:{b}" for a, b in mtb)
         corr = dict(self._fcs_preset_corr)
         pc = pair.get("correlator")
         if isinstance(pc, dict):
             corr.update(pc)
+        # The preset editor writes a pair's own settings next to its channels.
+        corr.update({k: pair[k] for k in PAIR_CORRELATOR_KEYS if pair.get(k) not in (None, "")})
         if "n_bins" in corr:
             self.n_bins = int(corr["n_bins"])
         if "n_casc" in corr:
@@ -650,6 +651,10 @@ class CorrelatorSettingsModel:
         if corr.get("method") in METHODS:
             self.method = str(corr["method"])
         return True
+
+
+#: Correlator settings a channel pair of a setup carries itself (``None``: the setup's).
+PAIR_CORRELATOR_KEYS = ("n_bins", "n_casc", "make_fine")
 
 
 def preset_names(model: CorrelatorSettingsModel) -> list[str]:

@@ -799,6 +799,15 @@ class ProteinCentroid(Structure):
         ######       TAKE ONLY INTERNAL ATOMS         ######
         ####################################################
         all_atoms = np.copy(self.atoms)
+        unknown = sorted(
+            {str(name) for name in all_atoms["res_name"]} - residue_atoms_internal.keys()
+        )
+        if unknown:
+            raise ValueError(
+                "The residue-level model (backbone and one side-chain centroid) knows the 20 amino "
+                f"acids only; this structure also holds {', '.join(unknown)}. Remove these residues, "
+                "or give protonation variants their standard name (HIE, HID, HSD: HIS)."
+            )
         tmp = list()
         n_atoms = 0
         for atom in all_atoms:

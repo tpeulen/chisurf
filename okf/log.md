@@ -22,6 +22,7 @@
 - **Help, tours and links**: form of a help page, link grammar, tour rules and the tour test, which refuses hints with names the window does not show; 137 tours finish ([UI coverage](workflows/ui-coverage.md)).
 - **Guides with a check**: *At a glance* on 21 guides, *Check your result* on 18 of them, every number from a run on the test machine; image correlation and MaxEnt pages describe the state after the decay and FCS branch; review registry 424 of 432 signed, the rest are generated plugin pages ([documentation review](workflows/documentation-review.md)).
 - **Decay, FCS and imaging pipelines**: matrix, accuracy and gaps in [pipelines for decays, FCS and images](workflows/pipelines-analysis.md); fits are read through `test/pipelines/program.py`; error bars from repeats for merged FCS curves and image series.
+- **Old review findings, part A**: 185 checked, 99 repaired now and 55 earlier, 3 open; the rules behind the numbers are in [burst](plugins/burst.md) and [imaging](plugins/imaging.md); the weight 1/R of the logarithmic distance axis is described in [PDA theory](references/pda-theory.md) and waits for the owner. A chain sampled over several data sets carries the number of the one that keeps it ([fitting](subsystems/fitting.md)).
 
 ## 2026-12-25
 

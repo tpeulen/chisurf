@@ -241,11 +241,19 @@ def read_pycorrfit(filename: str, verbose: bool = False) -> typing.List[FCSDatas
         meta_data: typing.Dict[str, typing.Any] = {"header": header}
         correlation_time = correlation[:, 0]
         correlation_amplitude = correlation[:, 1]
-        if d["Trace"][i] is not None:
-            meta_data["intensity_trace_time_ch1"] = (d["Trace"][i][0][:, 0] / 1000.0).tolist()
-            meta_data["intensity_trace_ch1"] = (d["Trace"][i][0][:, 1]).tolist()
+        trace = d["Trace"][i]
+        if trace is not None:
+            # An autocorrelation has one trace, a cross-correlation a list of two.
+            trace = trace[0] if isinstance(trace, list) else trace
+            meta_data["intensity_trace_time_ch1"] = (trace[:, 0] / 1000.0).tolist()
+            meta_data["intensity_trace_ch1"] = (trace[:, 1]).tolist()
         aquisition_time = d["Duration"]
-        mean_count_rate = np.mean(d["Count rates"][i])
+        # One rate per detector: "avg. signal A" and, in a cross-correlation, "avg. signal B".
+        rates = d["Count rates"]
+        mean_count_rate = float(np.mean(rates)) if rates else 1.0
+        if rates:
+            meta_data["mean_count_rate_semantics"] = "per_detector_mean"
+            meta_data["detector_count"] = len(rates)
         w = 1.0 / chisurf.core.fluorescence.fcs.noise(
             times=correlation_time,
             correlation=correlation_amplitude,

@@ -38,11 +38,13 @@ def expand_globs(patterns: list[str]) -> list[str]:
 
 
 def _open_raw(filename: str, routine: str | None = None):
-    """The photons as recorded. A LUT is computed from them, so the LUT of the active detector
-    setup, which every other reader applies, must not have been applied before."""
+    """The photons as recorded, without the markers of a scan. A LUT is computed from them, so the
+    LUT of the active detector setup, which every other reader applies, must not have been applied
+    before."""
+    from chisurf.plugins.core.formats.photon_views import photons_only
     from chisurf.plugins.core.formats.staging import open_tttr
 
-    return open_tttr(filename, routine, apply_lut=False)
+    return photons_only(open_tttr(filename, routine, apply_lut=False))
 
 
 def load_microtimes(

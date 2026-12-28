@@ -11,8 +11,10 @@ Compute from a JSON spec file (compute_fret_line() kwargs)::
     # spec.json:
     # {
     #   "components": [
-    #     {"model_name": "FRET: FD (Gaussian)", "params": {"R(G,1)": 35, "s(G,1)": 4}},
-    #     {"model_name": "FRET: FD (Worm-like chain)", "params": {"l": 80, "lp": 60}}
+    #     {"model_name": "FRET: FD (Gaussian)",
+    #      "params": {"distance.mean.0": 35, "distance.sigma.0": 4}},
+    #     {"model_name": "FRET: FD (Worm-like chain)",
+    #      "params": {"chain.contour_length": 80, "chain.persistence_length": 60}}
     #   ],
     #   "sweep": {"kind": "fraction", "component": 1},
     #   "param_min": 0.0, "param_max": 1.0, "n_points": 100,

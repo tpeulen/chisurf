@@ -548,6 +548,84 @@ _PDB_COLUMNS = {
 }
 
 
+def _pdb_model_lines(filename: str) -> list[list[bytes]]:
+    """The atom records of a PDB file, one list per ``MODEL`` (one list for a file without)."""
+    with io.zipped.open_maybe_zipped(filename=filename, mode="r") as handle:
+        raw = handle.read()
+    if isinstance(raw, str):
+        raw = raw.encode("utf-8", errors="replace")
+    models: list[list[bytes]] = [[]]
+    for line in raw.split(b"\n"):
+        if line.startswith((b"ATOM  ", b"HETATM")):
+            models[-1].append(line)
+        elif line.startswith(b"MODEL ") and models[-1]:
+            models.append([])
+    return models
+
+
+def _atom_key(line: bytes) -> tuple[bytes, bytes, bytes, bytes]:
+    """Chain, residue number, insertion code and atom name of a PDB atom record."""
+    return line[21:22].strip(), line[22:26].strip(), line[26:27].strip(), line[12:16].strip()
+
+
+def read_pdb_models(filename: str, atoms: np.ndarray) -> np.ndarray:
+    """The coordinates of *atoms* in every ``MODEL`` of a PDB file.
+
+    Parameters
+    ----------
+    filename : str
+        Path to a ``.pdb``/``.ent`` file, optionally compressed.
+    atoms : numpy.ndarray
+        The atoms of the first model as :func:`read_coordinates` gives them; its choice of
+        residues holds for every model.
+
+    Returns
+    -------
+    numpy.ndarray
+        ``(n_models, n_atoms, 3)`` in ångströms.
+
+    Raises
+    ------
+    ValueError
+        When a model does not have one of the atoms.
+    """
+    models = _pdb_model_lines(filename)
+    if len(models) == 1:
+        return atoms["xyz"][np.newaxis]
+    codes = atoms["insertion_code"] if "insertion_code" in (atoms.dtype.names or ()) else None
+    keys = [
+        (
+            str(atom["chain"]).strip().encode(),
+            str(atom["res_id"]).encode(),
+            (str(codes[row]).strip() if codes is not None else "").encode(),
+            str(atom["atom_name"]).strip().encode(),
+        )
+        for row, atom in enumerate(atoms)
+    ]
+    out = np.empty((len(models), len(atoms), 3))
+    previous: list[tuple] = []
+    rows: list[int] = []
+    for number, lines in enumerate(models):
+        found = [_atom_key(line) for line in lines]
+        if found != previous:  # the models of a file normally list the same atoms
+            first: dict[tuple, int] = {}
+            for row, key in enumerate(found):
+                first.setdefault(key, row)  # the first alternate location
+            missing = next((key for key in keys if key not in first), None)
+            if missing is not None:
+                chain, residue, code, name = (part.decode() for part in missing)
+                raise ValueError(
+                    f"model {number + 1} of {filename} has no atom {name} in residue "
+                    f"{chain}:{residue}{code}; the models of a trajectory need the same atoms"
+                )
+            rows = [first[key] for key in keys]
+            previous = found
+        out[number] = [
+            (float(lines[r][30:38]), float(lines[r][38:46]), float(lines[r][46:54])) for r in rows
+        ]
+    return out
+
+
 def parse_pdb_native(
     filename: str,
     *,
@@ -588,16 +666,9 @@ def parse_pdb_native(
     quantity, so the modelling code that wants CHARMM radii must keep asking for
     the IMP path. That is why this is not silently the default everywhere.
     """
-    with io.zipped.open_maybe_zipped(filename=filename, mode="r") as handle:
-        raw = handle.read()
-    if isinstance(raw, str):
-        raw = raw.encode("utf-8", errors="replace")
-
-    lines = [
-        line
-        for line in raw.split(b"\n")
-        if line.startswith(b"ATOM  ") or line.startswith(b"HETATM")
-    ]
+    # The first model only, as IMP's reader and PyMOL's first state: the models of an ensemble
+    # are the same atoms again, not more atoms.
+    lines = _pdb_model_lines(filename)[0]
     if not lines:
         return np.zeros(0, dtype=atom_dtype)
 

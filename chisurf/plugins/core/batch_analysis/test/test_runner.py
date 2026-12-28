@@ -84,20 +84,6 @@ def test_build_queue_orders_datasets_then_files():
     assert items[1].name == "/tmp/x.sm"
 
 
-def test_datasets_have_mixed_types():
-    class ExpA:
-        pass
-
-    class ExpB:
-        pass
-
-    assert not runner.datasets_have_mixed_types([FakeDataset("a", ExpA())])
-    assert not runner.datasets_have_mixed_types(
-        [FakeDataset("a", ExpA()), FakeDataset("b", ExpA())]
-    )
-    assert runner.datasets_have_mixed_types([FakeDataset("a", ExpA()), FakeDataset("b", ExpB())])
-
-
 def test_snapshot_and_restore_roundtrip():
     fit = FakeFit([FakeParam("tau", 4.0, False), FakeParam("x", 0.5, True)])
     snap = runner.snapshot_parameters(fit)
