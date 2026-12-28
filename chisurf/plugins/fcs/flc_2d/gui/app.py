@@ -27,6 +27,7 @@ from emtk.view_form import FormState, draw_form, draw_sections
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
 from chisurf.emtk.image_canvas import ImageCanvas
 from chisurf.emtk.jobs import SnapshotJob
+from chisurf.emtk.plot_ink import readable
 from chisurf.plugins.emtk_layout import tool_header, window_size
 
 from .model import FlcModel
@@ -289,7 +290,7 @@ class FlcApp(ImApp):
                 if not keep.any():
                     continue
                 implot.set_next_line_style(
-                    COLOURS.get(item.get("color", "y"), COLOURS["y"]),
+                    readable(COLOURS.get(item.get("color", "y"), COLOURS["y"])),
                     float(item.get("width", 1)) + 0.5,
                 )
                 implot.plot_line(str(item.get("name", "")), x[keep], y[keep])

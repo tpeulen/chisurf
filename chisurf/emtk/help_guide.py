@@ -22,6 +22,8 @@ from emtk.im_core import Col
 from emtk.keys import KEY_ESCAPE
 from emtk.type_scale import text_style
 
+from chisurf.emtk.plot_ink import readable_text
+
 logger = logging.getLogger(__name__)
 
 
@@ -257,7 +259,7 @@ class EmTkHelpWindow:
 
             im.spacing()
             with text_style("h2"):
-                im.text_colored(heading, (0.4, 0.8, 1.0, 1.0))
+                im.text_colored(heading, readable_text((0.4, 0.8, 1.0, 1.0)))
             im.separator()
 
             # The section body is Markdown: emphasis, inline code, lists and links are rendered,
@@ -572,7 +574,9 @@ class EmTkGuidedTour:
         if hint:
             im.spacing()
             clean_hint = _clean_html_text(str(hint))
-            im.text_colored(tr("💡 {hint}").format(hint=clean_hint), (0.5, 0.9, 0.5, 1.0))
+            im.text_colored(
+                tr("💡 {hint}").format(hint=clean_hint), readable_text((0.5, 0.9, 0.5, 1.0))
+            )
         im.end_child()
 
         # 5. Tour Controls at Bottom of Card

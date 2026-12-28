@@ -24,6 +24,7 @@ from emtk.view_form import FormState, draw_sections
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
 from chisurf.emtk.idle import RestsWhenIdle
 from chisurf.emtk.jobs import SnapshotJob
+from chisurf.emtk.plot_ink import readable
 from chisurf.plugins.emtk_layout import action_button, tool_header, window_size
 from chisurf.plugins.tttr.workspace_io import NamedWorkspaceInput
 
@@ -208,7 +209,7 @@ class LutToolsApp(RestsWhenIdle, ImApp):
             if data is not None:
                 x, y, _ = data
                 top = max(float(np.max(y)) if y.size else 1.0, 1e-9)
-                implot.set_next_line_style((255, 204, 0), 1.5)
+                implot.set_next_line_style(readable((255, 204, 0)), 1.5)
                 implot.plot_line(tr("Raw TAC"), x, y)
             else:
                 implot.setup_axes_limits(
@@ -257,7 +258,7 @@ class LutToolsApp(RestsWhenIdle, ImApp):
                 implot.setup_axes_limits(0, 1, 0, 1)
             else:
                 implot.setup_axis_limits(implot.AXIS_X1, 0, ntac)
-                implot.set_next_line_style((80, 200, 255), 1.5)
+                implot.set_next_line_style(readable((80, 200, 255)), 1.5)
                 implot.plot_line(tr("Corrected"), after[0], after[1])
             implot.end_plot()
 

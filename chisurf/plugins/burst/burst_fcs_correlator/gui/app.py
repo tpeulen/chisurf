@@ -19,6 +19,7 @@ from chisurf.core.support.messages import error_line
 from chisurf.emtk.channel_definition import ChannelDefinitionWidget
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
 from chisurf.emtk.idle import RestsWhenIdle
+from chisurf.emtk.plot_ink import ink, readable
 from chisurf.plugins.emtk_layout import plot_hint, tool_header, window_size
 
 from .controller import BurstFcsController
@@ -28,7 +29,7 @@ HERE = Path(__file__).parent
 SPEC = json.loads((HERE / "burst_fcs_emtk.view.json").read_text(encoding="utf-8"))
 #: The guide's and the tests' names for the tables (a form records a table under its source).
 ALIASES = {"file_rows": "files", "pair_rows": "pairs", "curve_rows": "curves"}
-WHITE, RED, YELLOW = (255, 255, 255, 255), (230, 40, 40, 255), (250, 204, 21, 255)
+RED, YELLOW = (230, 40, 40, 255), (250, 204, 21, 255)
 #: Width the controls get at least in a narrow window.
 MIN_CONTROLS = 430.0
 DIALOGS = {
@@ -354,7 +355,7 @@ class BurstFcsApp(RestsWhenIdle, TourTarget, ImApp):
                     sx, sy = np.asarray(s["x"], dtype=float), np.asarray(s["y"], dtype=float)
                     ok = np.isfinite(sx) & np.isfinite(sy) & (sx > 0)
                     implot.set_next_line_style(
-                        WHITE if s["name"] == "data" else RED, float(s.get("width", 1.5))
+                        ink() if s["name"] == "data" else RED, float(s.get("width", 1.5))
                     )
                     implot.plot_line(s["name"], sx[ok], sy[ok])
                 lo = m.tmin_fit if m.tmin_fit > 0 else float(np.nanmin(x[x > 0]))
@@ -397,9 +398,10 @@ class BurstFcsApp(RestsWhenIdle, TourTarget, ImApp):
                 for s in series:
                     sx, sy = np.asarray(s["x"], dtype=float), np.asarray(s["y"], dtype=float)
                     self._frame("dist", sx, sy)
-                    implot.set_next_line_style(YELLOW, 2.0)
+                    yellow = readable(YELLOW)
+                    implot.set_next_line_style(yellow, 2.0)
                     if s.get("marker"):
-                        implot.set_next_marker_style(implot.MARKER_CIRCLE, 4.0, YELLOW, 0.0, YELLOW)
+                        implot.set_next_marker_style(implot.MARKER_CIRCLE, 4.0, yellow, 0.0, yellow)
                         implot.plot_scatter(tr(s["name"]), sx[sx > 0], sy[sx > 0])
                     else:
                         implot.plot_line(s["name"], sx[sx > 0], sy[sx > 0])

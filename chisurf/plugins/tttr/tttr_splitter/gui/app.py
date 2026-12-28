@@ -21,6 +21,7 @@ from emtk.i18n import tr
 from emtk.view_form import draw_form
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
+from chisurf.emtk.plot_ink import readable_text
 from chisurf.plugins.emtk_layout import captioned, path_line, tool_header
 
 if TYPE_CHECKING:
@@ -168,7 +169,7 @@ class SplitterGui(TourTarget):
             im.text_disabled(tr("{n} photons").format(n=f"{len(m.tttr):,}"))
         reason = m.can_split()
         if reason is not None and m.tttr is not None:
-            im.text_colored(reason, (0.9, 0.6, 0.3, 1.0))
+            im.text_colored(reason, readable_text((0.9, 0.6, 0.3, 1.0)))
         im.begin_disabled(reason is not None or tool.run_running)
         if im.button(tr("✂ Convert / Split"), role="primary") and reason is None:
             if callable(self.on_run):

@@ -23,6 +23,7 @@ from emtk.i18n import tr
 from emtk.view_form import FormState, draw_form
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
+from chisurf.emtk.plot_ink import readable
 from chisurf.plugins.emtk_layout import tool_header
 from chisurf.plugins.emtk_layout import window_size as shared_window_size
 
@@ -66,7 +67,7 @@ def _rgba(col) -> tuple[int, int, int, int]:
     """One overlay colour: a single-letter colour code, a hex string or an RGB tuple."""
     if isinstance(col, str):
         if col in _LETTER_COLOURS:
-            return _LETTER_COLOURS[col]
+            return readable(_LETTER_COLOURS[col])
         col = col.lstrip("#")
         return (int(col[0:2], 16), int(col[2:4], 16), int(col[4:6], 16), 255)
     if len(col) == 3:

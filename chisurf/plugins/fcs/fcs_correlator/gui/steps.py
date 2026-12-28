@@ -21,6 +21,7 @@ from emtk.i18n import tr
 from emtk.view_form import FormState, draw_form
 
 from chisurf.emtk import job_gate
+from chisurf.emtk.plot_ink import ink, readable
 from chisurf.plugins.emtk_layout import action_caption, begin_with_margin, plot_hint
 
 from ..correlator_model import CorrelatorSettingsModel, apply_channel_key, preset_names
@@ -44,7 +45,7 @@ CURVES = [
 ]
 SELECTED, REMOVED = (0, 220, 220, 255), (230, 200, 0, 255)
 #: Time regions on the Files step's count-rate trace: fill, edge and the region being drawn.
-REGION_FILL, REGION_EDGE, REGION_DRAFT = (0, 220, 220, 48), (0, 220, 220, 255), (255, 255, 255, 40)
+REGION_FILL, REGION_EDGE = (0, 220, 220, 48), (0, 220, 220, 255)
 #: Height of the Files step's regions panel (its toolbar and trace).
 REGIONS_HEIGHT = 290.0
 
@@ -588,7 +589,7 @@ class FilesStepApp(ImApp):
                 implot.setup_axes_limits(*self._view, implot.COND_ALWAYS)
             elif drawing:
                 implot.setup_axes_limits(*self._view, implot.COND_ALWAYS)
-            implot.set_next_line_style(REMOVED, 1.0)
+            implot.set_next_line_style(readable(REMOVED), 1.0)
             implot.plot_line("count rate", np.asarray(x, float), np.asarray(y, float))
             pos, size = implot.get_plot_pos(), implot.get_plot_size()
             top, bottom = pos[1], pos[1] + size[1]
@@ -604,8 +605,8 @@ class FilesStepApp(ImApp):
             if drawing:
                 moved, edges = False, []
                 for i, (a, b) in enumerate(regions):
-                    ra = implot.drag_line_x(2 * i + 1, a, REGION_EDGE, 1.0)
-                    rb = implot.drag_line_x(2 * i + 2, b, REGION_EDGE, 1.0)
+                    ra = implot.drag_line_x(2 * i + 1, a, readable(REGION_EDGE), 1.0)
+                    rb = implot.drag_line_x(2 * i + 2, b, readable(REGION_EDGE), 1.0)
                     on_edge = on_edge or ra.hovered or rb.hovered or ra.held or rb.held
                     moved = moved or ra.modified or rb.modified
                     clamp = lambda v: min(max(float(v), 0.0), duration)  # noqa: E731
@@ -625,7 +626,7 @@ class FilesStepApp(ImApp):
                 draw.add_rect_filled(
                     (implot.plot_to_pixels(min(self._drag_start, at), 0.0)[0], top),
                     (implot.plot_to_pixels(max(self._drag_start, at), 0.0)[0], bottom),
-                    REGION_DRAFT,
+                    ink(40),
                 )
                 if not im.is_mouse_down(0):
                     start, self._drag_start = self._drag_start, None
@@ -688,7 +689,7 @@ class FilterStepApp(ImApp):
             implot.setup_axes("Photon index", "dT (ms)")
             implot.setup_axis_scale(implot.AXIS_Y1, implot.SCALE_LOG10)
             for s in series:
-                colour = SELECTED if s["name"] == "selected" else REMOVED
+                colour = readable(SELECTED if s["name"] == "selected" else REMOVED)
                 implot.set_next_marker_style(implot.MARKER_CIRCLE, 1.5, colour, 0.0, colour)
                 x, y = np.asarray(s["x"], float), np.asarray(s["y"], float)
                 keep = y > 0
@@ -717,7 +718,9 @@ class FilterStepApp(ImApp):
         if implot.begin_plot("Count rate##fcscr", (-1, 200)):
             implot.setup_axes("Time (s)", "Intensity (kHz)")
             for s in series:
-                implot.set_next_line_style(SELECTED if s["name"] == "selected" else REMOVED, 1.0)
+                implot.set_next_line_style(
+                    readable(SELECTED if s["name"] == "selected" else REMOVED), 1.0
+                )
                 implot.plot_line(s["name"], np.asarray(s["x"], float), np.asarray(s["y"], float))
             implot.end_plot()
         im.set_item_tooltip(tr("Count rate of all photons and of the photons the filter keeps."))

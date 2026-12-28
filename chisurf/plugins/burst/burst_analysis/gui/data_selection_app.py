@@ -32,6 +32,7 @@ from emtk.view_form import FormState, draw_form, draw_sections
 from emtk.widgets.view_spec import load_view_spec
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
+from chisurf.emtk.plot_ink import ink
 from chisurf.plugins.burst.workspace_io import NamedWorkspaceInput
 from chisurf.plugins.core.formats.staging import TTTR_EXTENSIONS
 from chisurf.plugins.emtk_layout import action_caption, action_tooltip, button_row
@@ -1791,7 +1792,7 @@ class BurstDataSelectionApp(TourTarget, ImApp):
         if implot.begin_plot(f"##fcs{colour}", (-1, h)):
             implot.setup_axes("τ (ms)", "G(τ)")
             implot.setup_axis_scale(implot.AXIS_X1, implot.SCALE_LOG10)
-            implot.set_next_line_style((200, 205, 220, 255), 1.5)
+            implot.set_next_line_style(ink(200), 1.5)
             implot.plot_line(tr("data"), tau[keep], g[keep])
             implot.set_next_line_style((240, 160, 60, 255), 2.0)
             implot.plot_line(tr("3-D diffusion"), tau[keep], model[keep])

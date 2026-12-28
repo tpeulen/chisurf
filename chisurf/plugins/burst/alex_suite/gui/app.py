@@ -23,6 +23,7 @@ from emtk.i18n import tr
 from emtk.im_core import Col
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
+from chisurf.emtk.plot_ink import readable_text
 from chisurf.emtk.typed_field import typed_number_field
 from chisurf.plugins.emtk_layout import (
     action_button,
@@ -296,7 +297,7 @@ class TitrationGui(TourTarget):
 
         im.spacing()
         im.separator()
-        im.text_colored("Result", (0.35, 0.75, 1.0, 1.0))
+        im.text_colored("Result", readable_text((0.35, 0.75, 1.0, 1.0)))
         _draw_summary(model.summary or "")
 
     # ── the two plots ─────────────────────────────────────────────────────
@@ -483,7 +484,7 @@ class AlexAlternationGui(TourTarget):
         im.separator()
         if panel.detail_text:
             for line in panel.detail_text.splitlines():
-                im.text_colored(line, (0.75, 0.85, 1.0, 1.0))
+                im.text_colored(line, readable_text((0.75, 0.85, 1.0, 1.0)))
         if panel.detail_note:
             im.text_wrapped(panel.detail_note)
 
@@ -735,7 +736,7 @@ class AlexSuiteGui(TourTarget):
             | im.WindowFlags.NO_SCROLLBAR
         )
         if im.begin("##alex_suite_tabs", (0.0, 0.0, width, bar_h), flags):
-            im.text_colored("ALEX Suite", (0.35, 0.75, 1.0, 1.0))
+            im.text_colored("ALEX Suite", readable_text((0.35, 0.75, 1.0, 1.0)))
             im.same_line()
             im.separator()
             im.same_line()

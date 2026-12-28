@@ -24,6 +24,7 @@ from emtk.view_form import FormState, draw_form, draw_sections
 
 from chisurf.core.plugin.workspace_input import input_section, spec_for
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
+from chisurf.emtk.plot_ink import readable, readable_text
 from chisurf.plugins.emtk_layout import (
     action_button,
     action_caption,
@@ -270,7 +271,7 @@ class TimeWindowGui(TourTarget):
             metadata = getattr(last, "metadata", None) or {}
             im.text_colored(
                 f"{metadata.get('total_windows', '?')} windows",
-                (0.4, 0.85, 0.5, 1.0),
+                readable_text((0.4, 0.85, 0.5, 1.0)),
             )
             im.text_disabled(
                 tr("Output: {}").format(
@@ -295,7 +296,7 @@ class TimeWindowGui(TourTarget):
             counts = np.asarray(data.get("counts", []), dtype=float)
             time_axis = np.asarray(data.get("time_axis", []), dtype=float)
             if len(counts) and len(counts) == len(time_axis):
-                implot.set_next_line_style((255, 220, 90, 255), 1.0)
+                implot.set_next_line_style(readable((255, 220, 90, 255)), 1.0)
                 implot.plot_line("intensity", time_axis, counts)
                 # One dashed vertical per time-window boundary.
                 tw_s = float(data.get("time_window_ms", 0.0)) / 1000.0

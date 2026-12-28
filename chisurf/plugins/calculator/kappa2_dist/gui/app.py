@@ -24,6 +24,7 @@ from emtk.view_form import FormState, draw_form
 
 from chisurf.emtk import job_gate
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
+from chisurf.emtk.plot_ink import readable
 from chisurf.plugins.emtk_layout import action_button, plot_hint, tool_header, window_size
 
 from .model import _Kappa2DistModel
@@ -284,7 +285,7 @@ class Kappa2Gui(TourTarget):
                 implot.plot_line(tr("p(κ²)"), x, y)
                 # The assumed value the distribution should reproduce, as a line in the
                 # legend (an axis tag printed over the x tick labels).
-                implot.set_next_line_style(TRUE_K2_COLOUR, 1.0)
+                implot.set_next_line_style(readable(TRUE_K2_COLOUR), 1.0)
                 implot.plot_inf_lines(
                     tr("true κ² = {value}").format(value=f"{m.kappa2_true:.3g}"),
                     [float(m.kappa2_true)],

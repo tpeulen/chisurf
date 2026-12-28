@@ -24,6 +24,7 @@ from emtk.i18n import tr
 from emtk.view_form import FormState, draw_form, draw_sections
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
+from chisurf.emtk.plot_ink import readable_text
 from chisurf.plugins.emtk_layout import (
     action_button,
     action_caption,
@@ -341,7 +342,7 @@ class CountRateGui(TourTarget):
 
         channels = tool.channels()
         im.spacing()
-        im.text_colored(f"{len(channels)} channels defined", (0.4, 0.85, 0.5, 1.0))
+        im.text_colored(f"{len(channels)} channels defined", readable_text((0.4, 0.85, 0.5, 1.0)))
         im.set_item_tooltip(tr("The channel names the results table and plot will report."))
         for cname in channels:
             det = channels[cname]

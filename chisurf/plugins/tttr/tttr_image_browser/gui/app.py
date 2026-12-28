@@ -38,6 +38,7 @@ from chisurf.emtk.channel_definition import ChannelDefinitionWidget
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
 from chisurf.emtk.image_canvas import ImageCanvas
 from chisurf.emtk.jobs import SnapshotJob
+from chisurf.emtk.plot_ink import readable
 from chisurf.plugins.emtk_layout import cap_widths, group_by_width, tool_header, window_size
 
 from .model import ImageBrowserModel, MosaicLoader
@@ -663,7 +664,7 @@ class TTTRImageBrowserApp(ImApp):
                 0.0, float(max(1.0, xs.max())) * 1.05, -1.0, 256.0, implot.COND_ALWAYS
             )
             implot.plot_line("Pixels", xs, ys)
-            lo = implot.drag_line_y(1, float(low), (255, 210, 60, 255), 2.0)
+            lo = implot.drag_line_y(1, float(low), readable((255, 210, 60, 255)), 2.0)
             hi = implot.drag_line_y(2, float(high), (255, 120, 60, 255), 2.0)
             if lo.modified or hi.modified:
                 a, b = sorted((float(lo.value), float(hi.value)))

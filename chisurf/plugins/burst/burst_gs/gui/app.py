@@ -347,7 +347,7 @@ class BurstGsGui:
             )
             im.separator()
 
-        im.text_colored("Fit Summary & Console:", (0.8, 0.8, 0.8, 1.0))
+        im.text(tr("Fit Summary & Console:"))
         # The results dock scrolls the complete report together with its tables.
         im.text_wrapped(self.model.results_text)
         self.remember("report")

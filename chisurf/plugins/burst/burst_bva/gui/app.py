@@ -31,6 +31,7 @@ from chisurf.core.plugin.workspace_input import (
 from chisurf.emtk.advanced import advanced_mode
 from chisurf.emtk.display_units import ScaledParameters
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
+from chisurf.emtk.plot_ink import readable
 from chisurf.plugins.emtk_layout import (
     action_caption,
     button_row,
@@ -815,12 +816,13 @@ class BurstBvaGui:
                 prof_y = plot_data.get("profile_mean")
                 prof_sd = plot_data.get("profile_sd")
                 if prof_x is not None and len(prof_x) > 0:
-                    implot.set_next_line_style((0, 255, 255, 255), 2.0)
-                    implot.set_next_marker_style(implot.MARKER_CIRCLE, 4.0, fill=(0, 255, 255, 220))
+                    cyan = readable((0, 255, 255, 255))
+                    implot.set_next_line_style(cyan, 2.0)
+                    implot.set_next_marker_style(implot.MARKER_CIRCLE, 4.0, fill=(*cyan[:3], 220))
                     implot.plot_line("Profile mean", prof_x, prof_y)
 
                     if prof_sd is not None and len(prof_sd) > 0:
-                        implot.set_next_error_bar_style((0, 255, 255, 160))
+                        implot.set_next_error_bar_style((*cyan[:3], 160))
                         implot.plot_error_bars("##profile_err", prof_x, prof_y, prof_sd)
 
             # Interactive draggable region

@@ -19,6 +19,7 @@ from emtk.view_form import FormState, draw_form
 from chisurf.emtk.channel_definition import ChannelDefinitionWidget
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
 from chisurf.emtk.idle import RestsWhenIdle
+from chisurf.emtk.plot_ink import ink
 from chisurf.emtk.residual_plot import ResidualPlot, Residuals
 from chisurf.plugins.emtk_layout import explain_greyed, tool_header, window_size
 from chisurf.plugins.tttr.tttr_splitter.gui.jobs import BackgroundJob
@@ -693,7 +694,7 @@ class FilterApp(RestsWhenIdle, TourTarget, ImApp):
                         continue
                     x = np.arange(len(total))
                     names = functools.partial(self.curve_names, entry["detector"], role)
-                    implot.set_next_line_style((255, 255, 255, 255), 1.5)
+                    implot.set_next_line_style(ink(), 1.5)
                     self.plot_line(names("measured"), x, np.clip(total, FLOOR, None))
                     implot.set_next_line_style((230, 40, 40, 255), 1.5)
                     self.plot_line(names("reconstruction"), x, np.clip(recon, FLOOR, None))
