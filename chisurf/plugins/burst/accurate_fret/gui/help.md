@@ -109,7 +109,8 @@ offset.
   by about 10 % at τ = 2 ns and 23 % at 1 ns (τ_D(0) = 4 ns, 6 Å linker width).
 * **Background** — `Bg_G|G`, `Bg_R|G`, `Bg_R|R`: the rate (kHz) of each detector, taken off
   every burst as rate × its duration *T*. Burst Analysis fills them with the background it
-  estimated for the measurement. Uncorrected background biases the low-efficiency
+  estimated for the measurement. If the measurement is too short for an estimate, nothing is
+  subtracted. Uncorrected background biases the low-efficiency
   populations most.
 * **Bootstrap resamples** — they produce the factor uncertainties, which are
   used twice: to weigh the data against the optics prior, and to propagate into

@@ -277,7 +277,7 @@ def test_help_opens_the_help_window_and_escape_or_close_hides_it(drv):
     assert drv.app.help_window.open
     assert drv.drawn("MFD Prepare") or drv.draw(2).texts
     texts = " ".join(t[5] for t in drv.draw(3).texts)
-    assert "Reads a burst-analysis folder" in texts or "How to use it" in texts
+    assert "Check whether a burst analysis can be used" in texts
     drv.app.help_window.hide()
     drv.draw(2)
     assert not drv.app.help_window.open
@@ -314,7 +314,7 @@ def test_the_tour_is_walked_with_the_user_pressing_each_awaited_control(drv, wor
             assert tour._step_used
         drv.click_text("Next ►") if tour.step_idx < len(tour.steps) - 1 else tour.next_step()
     assert len(seen) == len(tour.steps) if not tour.active else True
-    assert "Pick the burst run" in seen and "Prepare it" in seen
+    assert "Pick a burst run" in seen and "Prepare" in seen
 
 
 def test_every_target_of_the_guide_is_a_drawn_control(prepared):

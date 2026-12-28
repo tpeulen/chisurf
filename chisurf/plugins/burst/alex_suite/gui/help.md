@@ -33,7 +33,8 @@ and its outcome, and shows the E–S map. The batch on the command line makes th
    folded into one `.pto` container and the setup **ALEX Suite (auto)** is
    written and handed on. PIE data is left alone.
 4. **Burst search** — **Next** runs the search and waits for it; the background is then
-   estimated by itself (side tool **Background**). Sub-steps, as in Burst Analysis: 4.1 Fusion
+   estimated by itself (side tool **Background**). A measurement that is too short for an
+   estimate is analysed without subtracting a background. Sub-steps, as in Burst Analysis: 4.1 Fusion
    (optional), 4.2 **Burst variance** (BVA, SVA: bursts whose E or S changes inside the burst;
    anisotropy), 4.3 2CDE.
 5. **Accurate FRET** — **Next** calibrates α, β, γ, δ from your bursts and
