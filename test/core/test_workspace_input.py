@@ -322,7 +322,7 @@ def test_the_hint_says_what_to_add_and_how_to_pick(monkeypatch):
 
     model = Model()
     hint = model.workspace_input_hint()
-    assert hint.startswith("No photons yet") and "Add data…" in hint
+    assert hint.startswith("The workspace has no photons yet") and "Add data…" in hint
     rows.append({"uid": "a", "name": "m.ptu", "kind": "photons", "address": "m.ptu"})
     assert model.workspace_input_hint() == "Click a row to work on it."
     model.many = True
