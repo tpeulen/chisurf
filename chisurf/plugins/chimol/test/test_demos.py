@@ -86,6 +86,7 @@ def test_the_structures_the_demos_name_can_be_found():
     generated path produces a file. Where the simulator is not installed it is
     skipped rather than failed: that is an environment, not a broken demo.
     """
+    from chimol.plugins.demos import fetch
     from chimol.plugins.demos.material import DemoDataUnavailable
 
     for key, _t, _d in DEMOS:
@@ -101,6 +102,10 @@ def test_the_structures_the_demos_name_can_be_found():
             )
             if verb and "," not in stripped:
                 name = stripped[len(verb) :].strip().split()[0]
+                if name.startswith(fetch.KEYS):
+                    # A published whole-cell model of up to half a gigabyte: downloaded on first use.
+                    assert fetch.url_for(name), f"{key}: no address for {name}"
+                    continue
                 try:
                     resolved = resolve_structure(name)
                 except DemoDataUnavailable as exc:

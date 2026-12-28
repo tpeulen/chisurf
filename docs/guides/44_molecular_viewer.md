@@ -62,7 +62,7 @@ viewer, and nothing has to be opened first.
 The movie transport and its scrubber appear only when there is something to
 play — a trajectory, or a timeline you set with `mset`. The **Hierarchy**,
 **RMF** and **Map** panels start closed and open themselves when a file gives
-them something to show; **Display** and **Tools ▸ Panels** open them by hand.
+them something to show; **Display** and **Tools → Panels** open them by hand.
 
 ```{figure} figures/chimol_native_host.png
 :name: fig-chimol-window
@@ -88,7 +88,7 @@ locale.
 
 ## Loading and looking
 
-Open a structure with **File ▸ Open**, or from the command line inside the
+Open a structure with **File → Open**, or from the command line inside the
 viewer:
 
 ```text
@@ -122,7 +122,7 @@ document's own `pdb_path` fields is loaded when the scene is empty, every
 position's dye **accessible volume** is computed and added as its own object
 (see [accessible-volume calculations](23_accessible_volume.md)), and the
 document's FRET distances are drawn between the AV mean positions. The plan
-opens in the **Labelling network** window (**Tools ▸ Labelling**), the fps.json
+opens in the **Labelling network** window (**Tools → Labelling**), the fps.json
 editor, ChiMOL's own (the labelling plan is a ChiMOL plugin).
 
 Objects appear in the **Object List**, one row each. Every row carries the same
@@ -283,7 +283,7 @@ never re-centres.
 :name: fig-chimol-biofilm
 :width: 620px
 
-A simulated biofilm at the end of its run, from **Demo ▸ Biofilm growth**. Each
+A simulated biofilm at the end of its run, from **Demo → Biofilm growth**. Each
 bead is one cell; the colour is its modelled oxygen state, taken from how deep it
 sits below the local top of the film. A cell never moves once it is born, so
 every colour change in the movie is a cell being **buried** by the ones that grew
@@ -411,7 +411,7 @@ systematically under denser voxels.
 
 ### The Map panel
 
-The **Density** panel (**Tools ▸ Map ▸ Density Controls**, or `density_panel`) shows the map's value distribution with each contour as a marker
+The **Density** panel (**Tools → Map → Density Controls**, or `density_panel`) shows the map's value distribution with each contour as a marker
 on it, so a level is chosen by *looking* rather than by typing a number and
 re-rendering:
 
@@ -488,19 +488,19 @@ embedded or kiosk view wants. The status line (object, atom and residue
 counts, and transient messages) is drawn by the chrome in the bottom-right
 rather than by a toolkit status bar, so it exists in the browser too and
 switches off like everything else. Menu actions that write files — Save
-Molecule As…, Save Image As…, and everything under File ▸ Export — ask with
+Molecule As…, Save Image As…, and everything under File → Export — ask with
 a real file dialog; the command line keeps taking paths as text.
 
-**Editing lives in Tools ▸ Build.** Bond/unbond (with bond orders), remove,
+**Editing lives in Tools → Build.** Bond/unbond (with bond orders), remove,
 alter, pseudoatom, add hydrogens and the mutagenesis wizard — all
-long-existing commands — plus Edit ▸ Undo/Redo, which are PyMOL's scope
+long-existing commands — plus Edit → Undo/Redo, which are PyMOL's scope
 exactly: sixteen coordinate snapshots per object; colours, representations
 and deletions are outside it.
 
 **The chrome is windows now, and it remembers itself.** The PyMOL-style
 object column became the **Object List** window and the mouse-mode block the
 **Mouse** window — draggable by their title bars, foldable, and closable (every
-in-viewport window carries an `x`; reopen from Display or Tools ▸ Panels, or
+in-viewport window carries an `x`; reopen from Display or Tools → Panels, or
 with `object_panel` / `mouse_panel`). Windows **snap** to the viewport's edges
 while dragged — overshooting the edge counts as hitting it — and **anchor**
 where they land: a corner pins the window to that corner, a side pins it to
@@ -520,7 +520,7 @@ settings). The density panel's header additionally carries two per-map
 buttons: the eye (`o`) shows or hides the map object, the `x` unloads it —
 closing the *window* keeps the map; this closes the map.
 
-**Map tools live under Tools ▸ Map.** The **Tools** menu groups the working
+**Map tools live under Tools → Map.** The **Tools** menu groups the working
 tools into submenus (Build, Wizard, Map, Measure, Panels), every entry a command
 you can also type. Two tools ported from the reference viewer:
 
@@ -724,7 +724,7 @@ computed: the simulation runs on first use and is cached, so the demo shows a
 result rather than a picture of one. Where the simulator is not installed the
 menu entry says so instead of failing to open a file.
 
-**Demo ▸ Edit a demo script…** opens it in a script editor — ChiSurf's code
+**Demo → Edit a demo script…** opens it in a script editor — ChiSurf's code
 editor when ChiSurf is present, and a small built-in one when ChiMOL is running
 standalone — so a demo is a starting point to modify rather than a fixed recital.
 **New script…** opens an empty one; `@file.cml` runs a script of your own.
@@ -1108,7 +1108,7 @@ ungroup lig                  # take one back out
 Two groups in the Object List. `ligands` is open, so its members are drawn
 indented beneath it; `parts` is collapsed. A group row carries the same five
 menus an object row does, and a menu choice made there is applied to every
-member — so **H ▸ everything** on `ligands` hides both molecules.
+member — so **H → everything** on `ligands` hides both molecules.
 ```
 
 Collapsing a group only hides its rows. Nothing is unloaded, and every command
@@ -1307,7 +1307,7 @@ rms polymer, other_object and polymer
 
 Naming two atoms in a selection expression means already knowing which two they
 are, which is the opposite of what you want when measuring something you are
-looking at. **Tools ▸ Wizard ▸ Measurement** — or `wizard measurement` — hands the mouse
+looking at. **Tools → Wizard → Measurement** — or `wizard measurement` — hands the mouse
 to a wizard instead: click atoms in the viewport and every two of them become a
 distance, drawn and labelled in Ångström.
 
@@ -1363,7 +1363,7 @@ distance com, chain A, chain B, mode=4 # one line, centroid to centroid
 | 9 | halogen bonds |
 | 10 | salt bridges |
 
-The **A ▸ find ▸ polar contacts** submenu is the same command, pre-written for
+The **A → find → polar contacts** submenu is the same command, pre-written for
 the usual questions (within the selection, side chains only, to solvent, across
 to everything else), and `preset technical`, `preset ligands` and
 `preset ligand_sites` all draw them as part of the recipe.
@@ -1431,7 +1431,7 @@ network, so this is not something a PyMOL script can be compared against.
 
 `interchain_distances` runs a distance search over **every pair of chains** and
 collects the lot under one name — PyMOL's `util.interchain_distances`, and what
-its **A ▸ find ▸ any contacts ▸ between chains** entries call:
+its **A → find → any contacts → between chains** entries call:
 
 ```text
 interchain_distances ic, all, 4.0        # any contact within 4 A, across chains
@@ -1447,7 +1447,7 @@ than drawing an empty measurement.
 
 Three more finders, each with its own criteria rather than a variation on the
 polar-contact test, reached the way PyMOL reaches them — a `distance` mode, and
-an entry in **A ▸ find**:
+an entry in **A → find**:
 
 ```text
 distance sb, all, all, mode=10       # salt bridges
@@ -1587,7 +1587,7 @@ because nothing yet asks to be phi/psi-aware.
 ### The mutagenesis wizard
 
 Choosing a rotamer means *looking* at each one, so mutation is the one place a
-command is the wrong surface. **Tools ▸ Wizard ▸ Mutagenesis** opens PyMOL's simplest
+command is the wrong surface. **Tools → Wizard → Mutagenesis** opens PyMOL's simplest
 GUI: a small panel under the object list, and a line in the top-left of the
 view saying what it is waiting for.
 
@@ -1870,16 +1870,16 @@ discard the work.
 ### Exporting the scene as a 3-D model
 
 ```text
-save figure.glb              # binary glTF — PowerPoint: Insert ▸ 3D Models
+save figure.glb              # binary glTF — PowerPoint: Insert → 3D Models
 save figure.stl              # triangles for printing/CAD (STL has no colour)
 save figure.wrl              # VRML 2.0, with per-vertex colours
 ```
 
-Also under **File ▸ Export**. What is written is the scene **as drawn** —
+Also under **File → Export**. What is written is the scene **as drawn** —
 contours as their triangles, spheres and sticks (analytic impostors on
 screen) tessellated back into real triangles, per-vertex colours carried in
 glTF and WRL. The `.glb` is the one for **PowerPoint**: drop it on a slide
-via Insert ▸ 3D Models and the audience can rotate the molecule during the
+via Insert → 3D Models and the audience can rotate the molecule during the
 talk. Lines, labels and the translucent `solid` map fog are skipped — the
 first two have no surface, and the fog is a trick of this renderer rather
 than a model another program can light (contour the map instead).

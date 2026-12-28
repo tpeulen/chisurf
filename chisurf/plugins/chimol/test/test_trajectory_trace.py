@@ -47,11 +47,11 @@ def loaded():
         pytest.skip("the hgbp1 trajectory fixture is not present")
     return probe(f"""
         app = open_app(size=(640, 480))
-        app.cmd.do("load {TOPOLOGY}")
+        app.cmd.do("load {TOPOLOGY.as_posix()}")
         emit("residues", len(app.viewer._residue_ids))
         emit("atoms", len(app.viewer._atoms))
         emit("trace_before", app.viewer._coords.shape[0])
-        app.cmd.do("load_traj {FRAMES}")
+        app.cmd.do("load_traj {FRAMES.as_posix()}")
         emit("trace_after", app.viewer._coords.shape[0])
     """)
 
@@ -79,8 +79,8 @@ def played():
         pytest.skip("the hgbp1 trajectory fixture is not present")
     return probe(f"""
         app = open_app(size=(640, 480))
-        app.cmd.do("load {TOPOLOGY}")
-        app.cmd.do("load_traj {FRAMES}")
+        app.cmd.do("load {TOPOLOGY.as_posix()}")
+        app.cmd.do("load_traj {FRAMES.as_posix()}")
         app.cmd.do("hide everything")
         app.cmd.do("show cartoon, polymer")
         viewer = app.viewer

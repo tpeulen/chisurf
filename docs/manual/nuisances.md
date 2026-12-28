@@ -19,14 +19,14 @@ the IRF before it compares it with the data.
 
 **The Convolution box** of a lifetime fit (Analysis dock), here with the
 measured prompt of the IBH sample loaded as IRF. **IRF**: the measured
-instrument response (**…** loads one, **×** unloads it; without one a synthetic
+instrument response (**Choose…** takes one of the datasets, **✕** unloads it; without one a synthetic
 IRF is computed), with its full width at half maximum (**FWHM**, ns) beside it.
-**Type**: *per* periodic excitation (the tail of earlier laser pulses is
-included; the default), *exp* and *full* one laser pulse. **Convolve** switches the
-convolution on or off. A {doc}`parsed equation <equation_parsing>` starts with *exp*; it and the MaxEnt models
-are always convolved and have no **Convolve**. The table holds the convolution parameters, each with
+**Excitation**: *Periodic* (the tail of earlier laser pulses is
+included; the default), *Single pulse* and *Full* (one laser pulse). **Convolve** switches the
+convolution on or off. A {doc}`parsed equation <equation_parsing>` starts with *Single pulse*; it, the acceptor-density model and the MaxEnt models
+are always convolved and have no **Convolve**. The MaxEnt models have no **Excitation** either: they take the laser as a pulse train. The table holds the convolution parameters, each with
 *Fixed*, the bounds *Lo*/*Hi* and *Bounds*, and the fitted *Error*: *n₀* the
-number of photons (the scale of the model), *dt* the bin width, *rep* the
+scale of the model (photons per nanosecond at time zero; *n₀* times the mean lifetime ⟨τ⟩ₓ is the number of fluorescence photons), *dt* the bin width, *rep* the
 repetition rate (MHz) for periodic convolution, *stop* the end of the
 convolution, *IRF_start*/*IRF_stop* the part of the IRF used, *lb* the IRF
 background, *ts* the IRF time shift, and *IRF_w*, *IRF_k*, *IRF_pos* the width,
@@ -34,7 +34,7 @@ skewness and position of the synthetic IRF.
 ```
 
 Load the IRF first. Normally only the time shift *ts* is fitted; fix it again once it is found. Set *rep* to
-the repetition rate and use *per* when the decay does not end before the next pulse. Without a measured IRF
+the repetition rate and use *Periodic* when the decay does not end before the next pulse. Without a measured IRF
 fit the width and skewness of the synthetic one, but expect less precise short lifetimes.
 
 ## Background
@@ -43,7 +43,7 @@ fit the width and skewness of the synthetic one, but expect less precise short l
 :width: 100%
 
 **The Generic box: background.** **Background**: a measured background
-pattern (**…** loads one, **×** unloads it). *sc* the scatter pre-factor (the
+pattern (**Choose…** takes one of the datasets, **✕** unloads it). *sc* the scatter pre-factor (the
 IRF added as scattered light), *bg* a constant background offset, *tBg* and
 *tMeas* the acquisition times of the background and of the measurement, and
 *#Ph_B*, *#Ph_F* the numbers of background and fluorescence photons they give.
@@ -68,11 +68,20 @@ Two artefacts of the electronics distort a decay. **Pile-up**:
 
 **The Corrections box: pile-up and differential non-linearity.**
 **Lin. table**: the linearisation (white-light) table for the DNL correction
-(**…** loads one, **×** unloads it). **Smoothing**: the window function used to
+(**Choose…** takes one of the datasets, **✕** unloads it). **Smoothing**: the window function used to
 smooth the table, over *win-size* channels. **Pile-up**, **DNL** and
 **Reverse** switch the pile-up correction, the DNL correction and reversing the
-table. *tDead* is the instrument dead time used by the pile-up correction.
+table. *tDead* is the instrument dead time (ns) used by the pile-up correction.
 ```
 
 ChiSurf applies both to the model, not to the data. The data keep their counting
 statistics and the error estimates stay valid.
+
+The pile-up correction needs the measurement time *tMeas* (box **Generic**), the
+repetition rate *rep* (box **Convolution**) and *tDead*. Photon files, Becker &
+Hickl `.sdt` files and TimeHarp `.thd` files record the measurement time and the
+laser period; the fit takes both from the file. A text file records neither. For
+such a decay type *tMeas*, otherwise the correction is computed for 1 s. A note
+under the fit result in the **Analysis** dock says when the measurement time is
+missing, and when it allows fewer pulses than the decay has photons; in the
+second case the decay is not corrected ({ref}`concept-tcspc-lifetime-summary`).

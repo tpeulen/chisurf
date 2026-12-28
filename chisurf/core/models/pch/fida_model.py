@@ -18,22 +18,19 @@ import numpy as np
 
 import chisurf.core.fitting
 import chisurf.logging
-from chisurf import typing
 from chisurf.core.fitting.parameter import FittingParameter
-from chisurf.core.models.model import ModelCurve
 from chisurf.core.models.pch import fida
 from chisurf.core.models.pch.pch import _k_max as _validate_k_axis
+from chisurf.core.models.pch.species import SpeciesModel
 
 
-class FidaModel(ModelCurve):
+class FidaModel(SpeciesModel):
     """FIDA photon-counting-histogram model (up to three species plus background)."""
 
     name = "FIDA"
     view_spec_file = "fida.view.json"
 
-    #: Species whose brightness and occupancy are fitted. Three is what the model
-    #: has always offered; a species is switched off by leaving ``q`` or ``N`` at 0.
-    N_SPECIES = 3
+    DEFAULT_OCCUPANCY = 2.0
 
     def __init__(self, fit: chisurf.core.fitting.fit.Fit, *args, **kwargs) -> None:
         """Create the FIDA model.
@@ -45,30 +42,16 @@ class FidaModel(ModelCurve):
         """
         super().__init__(fit, *args, **kwargs)
 
-        def _p(name, value, label, fixed=False, lb=0.0, ub=1.0e6):
-            return FittingParameter(
-                name=name,
-                label_text=label,
-                value=value,
-                lb=lb,
-                ub=ub,
-                # On: a brightness, an occupancy or a background is never
-                # negative, and unbounded the fit ran both N negative, which
-                # switched the species off and left a pure background (χ²ᵣ 407).
-                bounds_on=True,
-                fixed=fixed,
-                registry_id=f"fida.{name}",
-            )
-
-        self._q = [
-            _p(f"q{i}", 2.0 if i == 1 else 0.0, f"q<sub>{i}</sub>")
-            for i in range(1, self.N_SPECIES + 1)
-        ]
-        self._n = [
-            _p(f"N{i}", 2.0 if i == 1 else 0.0, f"N<sub>{i}</sub>")
-            for i in range(1, self.N_SPECIES + 1)
-        ]
-        self._bg = _p("bg", 0.0, "bg")
+        self._species_parameters("q", "q", "fida")
+        self._bg = FittingParameter(
+            name="bg",
+            label_text="bg",
+            value=0.0,
+            lb=0.0,
+            ub=1.0e6,
+            bounds_on=True,
+            registry_id="fida.bg",
+        )
         #: Total mean count per bin; computed, so it is an output.
         self._mean = FittingParameter(
             name="mean",
@@ -79,38 +62,9 @@ class FidaModel(ModelCurve):
         )
         self.find_parameters()
 
-    def _species_parameter_rows(self) -> list:
-        """Return the species parameters as one (q, N) pair per row.
-
-        Consumed by a `parameter_group_table` with ``row_width: 2``: a species is
-        a brightness *and* an occupancy, and a flat list of six hides which q goes
-        with which N.
-
-        Returns
-        -------
-        list
-            Six parameters, as three q/N pairs.
-        """
-        rows: list[FittingParameter] = []
-        for q, n in zip(self._q, self._n):
-            rows.extend((q, n))
-        return rows
-
     def _scalar_parameter_rows(self) -> list:
         """Return the non-species parameters (background, and the computed mean)."""
         return [self._bg, self._mean]
-
-    @property
-    def species(self) -> typing.List[typing.Tuple[float, float]]:
-        """The (brightness, occupancy) pairs that are switched on.
-
-        A species with a zero or negative ``q`` or ``N`` contributes nothing and is
-        dropped, which is how the editor switches one off without a separate flag.
-        """
-        q = np.array([p.value for p in self._q], dtype=float)
-        n = np.array([p.value for p in self._n], dtype=float)
-        mask = (q > 0.0) & (n > 0.0)
-        return list(zip(q[mask], n[mask]))
 
     def _update_model(self, **kwargs) -> None:
         """Compute the photon-counting histogram on the data's k grid.

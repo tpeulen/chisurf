@@ -21,14 +21,14 @@ uncertainty is — and, unlike the curvature at the optimum, it shows the
 correlations between parameters and survives a posterior that is not a
 paraboloid.
 
-Sampling is started with the **Sample** button beside **▶ Fit** in the Fit box
-of the Analysis dock; **⚙** beside it holds the sampler, the chain
+Sampling is started with the **Sample…** button beside **▶ Fit** in the Fit box
+of the Analysis dock; **Settings…** beside it holds the sampler, the chain
 length and format.
 
 ```{figure} figures/manual_sampling.png
 :width: 100%
 
-**A sampled lifetime fit.** **Sample** (Fit box, left) samples the free
+**A sampled lifetime fit.** **Sample…** (Fit box, left) samples the free
 parameters and writes the chains to an output folder. The fit window then shows
 them: here the *Chain diagnostics* page, whose rank plot of the lifetime `t0`
 compares the four runs (flat = converged) and says whether the chains cover the

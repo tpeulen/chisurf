@@ -4,96 +4,73 @@
 
 # ChiSurf
 
-📐 [Architecture Documentation](docs/architecture.md) · ⏱️ [Benchmarks](docs/development/benchmarks.md)
+ChiSurf analyses fluorescence measurements in which single photons are counted: decays, correlation
+curves, single-molecule bursts and scanned images. It fits models with physical parameters
+(lifetimes, rotation times, FRET efficiencies and distances, numbers of molecules, diffusion
+coefficients, rate constants) and reports how well each parameter is determined. Several data sets
+can be fitted together, with shared parameters.
 
-ChiSurf is a software package for the global analysis of fluorescence data. It enables users to interlink, optimize, and jointly sample variables of models for time-resolved single-molecule and ensemble fluorescence experiments. By introducing dependencies across models, ChiSurf allows for the construction of complex descriptions across multiple datasets.
-For a detailed explanation of the methods and implementation, please refer to the [ChiSurf Manuscript](https://doi.org/10.3390/spectroscj3020016).
+[Start here](docs/getting_started/index.md) · [First hour](docs/getting_started/first_hour.md) ·
+[Guides](docs/guides/index.md) · [Theory](docs/concepts/index.md) ·
+[Architecture](docs/development/architecture.md) · [Changes](CHANGELOG.md)
 
 <p align="center">
-  <img src="docs/images/ChiSurf_Overview.png" alt="ChiSurf GUI" width="50%">
-  <img src="docs/images/ChiSurf_ParameterGraph.png" alt="ChiSurf Parameter Network" width="40%">
+  <img src="docs/images/ChiSurf_Overview.png" alt="The main window of ChiSurf with a global fit" width="50%">
+  <img src="docs/images/ChiSurf_ParameterGraph.png" alt="Parameters linked across several fits, drawn as a graph" width="40%">
 </p>
 
+## Citation
 
----
+If you use ChiSurf in your research, please cite:
 
-## 📖 Citation
+> Peulen, T.-O. (2025). Exploring Time-Resolved Fluorescence Data: A Software Solution for Model
+> Generation and Analysis. *Spectroscopy Journal*, 3(2), 16.
+> <https://doi.org/10.3390/spectroscj3020016>
 
-If you use ChiSurf in your research, please cite the following publication:
+## What it does
 
-> Peulen, T.-O. (2025). Exploring Time-Resolved Fluorescence Data: A Software Solution for Model Generation and Analysis. *Spectroscopy Journal*, 3(2), 16. [https://doi.org/10.3390/spectroscj3020016\:contentReference\[oaicite:20\]{index=20}](https://doi.org/10.3390/spectroscj3020016:contentReference[oaicite:20]{index=20})
-
-This paper provides an in-depth overview of ChiSurf's capabilities, including its support for multiple fluorescence techniques such as time-correlated single-photon counting (TCSPC), fluorescence correlation spectroscopy (FCS), and single-molecule Förster resonance energy transfer (smFRET). It also discusses the software's approach to global analysis, model generation, data visualization, and parameter sampling ([MDPI][2]).
-
----
-
-## Features
-
-### General Features
-
-* **Scripting Interface & Open API:** Flexible integration into existing workflows.
-* **Interactive Analysis:** Simultaneously analyze multiple datasets.
-* **Combined Analysis:** Joint analysis of different experimental techniques.
-
-### Global Analysis
-
-* Analysis of multiple datasets with user-defined joint model functions.
-* Freely definable models for fluorescence correlation spectroscopy (FCS) and fluorescence decay analysis.
-* Global analysis of multiple fluorescence decays.
-* Generation of fluorescence decay histograms based on TTTR data.
-* Analysis of time-resolved anisotropy decays.
-* FRET-quenched fluorescence decay analysis using physical model functions.
-
-### Fluorescence Correlation Spectroscopy (FCS)
-
-* Analysis of FCS curves.
-* Efficient correlation algorithms for TTTR data.
-
-### Simulation of Fluorescence Observables
-
-* Simulation of kappa² distributions based on residual anisotropies.
-* Simulation of fluorescence quenching in proteins by aromatic amino acids.
-* Simulation of FRET rate constant distributions based on accessible volumes.
-
----
+- **Fluorescence decays (TCSPC).** Lifetimes, anisotropy, FRET with distance distributions, maximum
+  entropy; the instrument response, scatter, background and pile-up are part of the model.
+- **Correlation spectroscopy.** Correlation of photon streams, filtered and gated FCS, 2D-FLCS, a
+  catalogue of model functions, and your own equations.
+- **Single-molecule bursts.** From the photon file to accurate FRET efficiencies: burst search,
+  background, E–S, lifetimes of single bursts, variance analysis, hidden Markov models and photon
+  distribution analysis.
+- **Images.** Confocal images from photon streams, lifetime and phasor maps, image correlation,
+  number and brightness, tracking.
+- **Structures.** Accessible volumes of dyes, docking and screening with FRET distances.
+- **Simulation** of photon streams, decays and images with known truth, to test an analysis.
+- **Global analysis.** One model for several measurements, uncertainties from error estimates,
+  parameter scans and sampling.
+- **Scripts.** The functions of the windows are available from Python, on the command line (`csc`)
+  and from a server.
 
 ## Download
 
-Download the latest release for your platform from [GitHub Releases](https://github.com/Fluorescence-Tools/chisurf/releases):
+The installers are on [GitHub Releases](https://github.com/Fluorescence-Tools/chisurf/releases):
 
-| Platform | Artifact |
-|----------|----------|
-| Windows  | `ChiSurf-windows-setup_*.exe` |
-| macOS    | `ChiSurf-Installer.dmg` |
-| Linux    | `ChiSurf-x86_64.AppImage` |
+| Platform | File |
+|----------|------|
+| Windows  | `ChiSurf-Windows-Setup-<version>.exe` |
+| macOS    | `ChiSurf-<version>.dmg` |
+| Linux    | `ChiSurf-<version>-x86_64.AppImage` |
 
-Previous versions are available at [peulen.xyz/downloads/](https://www.peulen.xyz/downloads/).
+Earlier versions are at [peulen.xyz/downloads](https://www.peulen.xyz/downloads/).
 
-By downloading and using ChiSurf, you agree to the following terms:
+- **Windows:** run the installer.
+- **macOS:** open the disk image and drag `ChiSurf.app` into `Applications`.
+- **Linux:** make the file executable and start it:
 
-> ChiSurf is provided "as is" without warranty of any kind, express or implied. The authors of ChiSurf shall not be held liable for any claim, damages, or other liability arising from its use. Redistribution of the code is not permitted, and it is provided free of charge for both academic and commercial users.
+  ```bash
+  chmod +x ChiSurf-*-x86_64.AppImage
+  ./ChiSurf-*-x86_64.AppImage
+  ```
 
-### Installation Instructions
+ChiSurf comes without warranty of any kind; see [LICENSE](LICENSE).
 
-#### Windows
+## From source
 
-Run the downloaded `.exe` installer. To build the installer locally, run `pixi run -e build build-installer` (requires the Inno Setup compiler, `ISCC.exe`, on PATH — `choco install innosetup`).
-
-#### macOS
-
-Open the downloaded `.dmg` and drag `ChiSurf.app` into your `Applications` folder.
-
-#### Linux
-
-Download the `.AppImage`, make it executable, and run:
-```bash
-chmod +x ChiSurf-x86_64.AppImage
-./ChiSurf-x86_64.AppImage
-```
-
-### Developer Install (pixi)
-
-The recommended way to install and develop `chisurf` is using [pixi](https://pixi.sh/):
+ChiSurf is installed and developed with [pixi](https://pixi.sh/):
 
 ```bash
 git clone https://github.com/Fluorescence-Tools/chisurf.git
@@ -101,9 +78,10 @@ cd chisurf
 pixi run chisurf
 ```
 
-#### Docker (Linux)
+`pixi run -e build build-installer` builds the installer of the system it runs on (Windows: with the
+Inno Setup compiler `ISCC.exe` on the path).
 
-For Linux users, ChiSurf can be built and run using Docker. This ensures all system dependencies and C++ extensions are correctly configured.
+### Docker (Linux)
 
 1. **Build the Docker image**:
    ```bash
@@ -122,7 +100,7 @@ For Linux users, ChiSurf can be built and run using Docker. This ensures all sys
 
 ## Local CI & Smoke Tests
 
-- Follow `docs/ci-act.md` to reproduce the Pixi-based GitHub Actions Linux job locally with [`act`](https://github.com/nektos/act).
+- Follow [docs/development/ci-act.md](docs/development/ci-act.md) to reproduce the Pixi-based GitHub Actions Linux job locally with [`act`](https://github.com/nektos/act).
 - Performance of the compute cores ChiSurf owns (Gaussian HMM, ensemble samplers) is
   tracked in [docs/development/benchmarks.md](docs/development/benchmarks.md); the scripts
   behind every table live in `test/benchmarks/` and are re-run whenever the component changes.
@@ -131,13 +109,10 @@ For Linux users, ChiSurf can be built and run using Docker. This ensures all sys
 
 ## Tutorials
 
-Learn how to use ChiSurf through the following video tutorials:
+These videos show an earlier version; the windows look different today.
 
 ### General Introduction  
 [![General Introduction](https://img.youtube.com/vi/qa4UQnhO-8M/0.jpg)](https://www.youtube.com/watch?v=qa4UQnhO-8M)
-
-### Fluorescence Decay Analysis  
-[![Fluorescence Decay Analysis](https://img.youtube.com/vi/rtllur-jUag/0.jpg)](https://www.youtube.com/watch?v=rtllur-jUag)
 
 ### Fluorescence Decay Analysis  
 [![Fluorescence Decay Analysis](https://img.youtube.com/vi/rtllur-jUag/0.jpg)](https://www.youtube.com/watch?v=rtllur-jUag)
@@ -180,14 +155,3 @@ adaptations under CC BY-SA 4.0. See `docs/licensing.md` for what may be brought
 4. Kalinin S, Peulen T, Sindbert S, et al. A toolkit and benchmark study for FRET-restrained high-precision structural modeling. *Nat Methods*. 2012;9(12):1218-1225.
 
 5. Dimura M, Peulen T-O, Sanabria H, Rodnin D, Hemmen K, Hanke CA, Seidel CAM, Gohlke H. Automated and optimally FRET-assisted structural modeling. *Nat Commun*. 2020;11:5394. https://doi.org/10.1038/s41467-020-19023-1
-
----
-
-For more detailed information on ChiSurf's capabilities and applications, please refer to the full publication:
-
-Peulen, T.-O. (2025). Exploring Time-Resolved Fluorescence Data: A Software Solution for Model Generation and Analysis. *Spectroscopy Journal*, 3(2), 16. [https://doi.org/10.3390/spectroscj3020016](https://doi.org/10.3390/spectroscj3020016)([MDPI][3])
-
----
-
-[1]: https://www.researchgate.net/figure/a-Schematic-diagram-of-the-high-throughput-single-particle-fluorescence-analysis-by_fig10_346408604 "a) Schematic diagram of the high‐throughput single‐particle ..."
-[2]: https://www.mdpi.com/2813-446X/3/2/16 "Exploring Time-Resolved Fluorescence Data: A Software Solution ..."

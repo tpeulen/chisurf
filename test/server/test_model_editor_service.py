@@ -65,7 +65,12 @@ def test_the_editor_is_the_view_json_resolved_against_the_model(session):
     assert editor["state"] == {"diffusion_mode": "gauss"}
     choice = sections["Diffusion"]["sections"][0]
     assert choice["type"] == "choice" and choice["key"] == "diffusion_mode"
-    assert [label for _value, label in choice["options"]] == ["MDF", "Gauss", "Two-focus"]
+    assert [label for _value, label in choice["options"]] == [
+        "MDF",
+        "Gauss",
+        "Components",
+        "Two-focus",
+    ]
     assert "G(&tau;)" in sections["Equation"]["sections"][0]["text"]
     gauss = sections["3D Gaussian (single-focus)"]
     assert not gauss["hidden"] and sections["MDF (Gauss-Lorentz)"]["hidden"]

@@ -219,7 +219,7 @@ declared γ = 0.65, α = 0.08, β = 1.40, δ = 0.06, E = 0.30 / 0.75; see
 
 The two independent $\gamma$ estimates (E–S fit 0.636, FRET line 0.663, declared
 0.65) agreeing within their few-per-cent uncertainty is the consistency check worth
-doing on every new sample; set **gamma from** to `combined` in the
+doing on every new sample; set **Gamma from** to `combined` in the
 **Procedure** panel for the plain mean of the two routes, not weighted by precision, or to
 `lifetime`/`es` to force one route.
 
@@ -321,12 +321,12 @@ which does the whole thing in one click on the loaded measurement:
 
 Before it runs, an options dialog asks three things. **Determine** chooses which
 factors (α, δ, γ, β, R₀) the calibration may write; the others keep the
-window's values. **Background ▸ Take from** chooses where the rates `Bg_G|G`,
+window's values. **Background → Take from** chooses where the rates `Bg_G|G`,
 `Bg_R|G` and `Bg_R|R` (kHz, subtracted as rate × the burst's `Duration (ms)`)
 come from: *Run (Bg_G|G …)*, the run's own background record (the default when
 the run has one), *Buffer*, *Fixed (ndX parameters)*, *Fit (reference
 populations)* or *None*; sources the measurement does not store are greyed.
-**Populations ▸ Gating dimensions** chooses what the populations are told apart
+**Populations → Gating dimensions** chooses what the populations are told apart
 by: S, E and the lifetime and anisotropy dimensions, labelled after the
 detector column they read — *τ (G|G)*, *τ (R|R)*, *r (G|G)*, *r (R|R)* — and
 disabled when the table has no such column. **Population finder** (*HDBSCAN*, the
@@ -479,7 +479,11 @@ reads the run and the background rates stored beside it and, like the window,
 **stores** the corrected per-burst values (`accurate fret`) and the factors
 (`accurate fret calibration`) in the container, linked to the run — ndX shows
 `E`, `S`, `Population` and `R_DA` beside the burst columns and reloads the
-calibration. `--no-store` leaves the container untouched.
+calibration. `--no-store` leaves the container untouched. The background belongs to the
+run: each run is corrected with the rates stored beside it. `--estimate-background` estimates
+them from the photons around the bursts of the run, stores them beside the run and subtracts
+them; `--background Bg_G|G Bg_R|G Bg_R|R` (kHz) gives them by hand instead. With `--as-json`
+the command prints the JSON and nothing else.
 
 ## From Python
 

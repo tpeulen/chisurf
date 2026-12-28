@@ -410,6 +410,7 @@ def read_tcspc_csv(
                     x=x, y=yi, ex=ex, ey=eyi, experiment=experiment, name=name, **kwargs
                 )
                 data.filename = filename
+                data.meta_data["polarization"] = polarization_names[i].lower()
                 _describe(data)
                 data_curves.append(data)
         else:
@@ -419,6 +420,7 @@ def read_tcspc_csv(
                 x=x, y=y_rebin[0], ex=ex, ey=ey[0], experiment=experiment, name=name, **kwargs
             )
             data.filename = filename
+            data.meta_data["polarization"] = "vv"
             _describe(data)
             data_curves.append(data)
     elif is_vv_vh and polarization in ["vv", "vh", "vm"]:
@@ -432,6 +434,7 @@ def read_tcspc_csv(
                     x=x, y=yi, ex=ex, ey=eyi, experiment=experiment, name=name, **kwargs
                 )
                 data.filename = filename
+                data.meta_data["polarization"] = polarization
                 _describe(data)
                 data_curves.append(data)
         else:
@@ -440,6 +443,7 @@ def read_tcspc_csv(
                 x=x, y=y_rebin[0], ex=ex, ey=ey[0], experiment=experiment, name=name, **kwargs
             )
             data.filename = filename
+            data.meta_data["polarization"] = polarization
             _describe(data)
             data_curves.append(data)
     else:

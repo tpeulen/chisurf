@@ -105,13 +105,13 @@ That distinction produces two averages that are not interchangeable:
 
 $$
 \langle\tau\rangle_x = \frac{\sum_i a_i\tau_i}{\sum_i a_i}, \qquad
-\langle\tau\rangle_f = \frac{\sum_i a_i\tau_i^{2}}{\sum_i a_i\tau_i}
+\langle\tau\rangle_F = \frac{\sum_i a_i\tau_i^{2}}{\sum_i a_i\tau_i}
 \;\ge\; \langle\tau\rangle_x .
 $$
 
 Use $\langle\tau\rangle_x$ wherever the quantity is proportional to the number of
 molecules or to steady-state intensity, which includes every efficiency computed
-as $1 - \tau_{DA}/\tau_{D(0)}$. Use $\langle\tau\rangle_f$ where the measurement
+as $1 - \tau_{DA}/\tau_{D(0)}$. Use $\langle\tau\rangle_F$ where the measurement
 is photon-weighted, which is what a phasor or a mean arrival time returns
 directly. They coincide only for a single exponential, and substituting one for
 the other biases a FRET distance. Both are computed explicitly

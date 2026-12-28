@@ -29,11 +29,11 @@ identifies the measurement and its detector setup; its per-burst rows are not
 what is fitted. The fitted rate is the background, not the mean rate of a
 measurement that contains bright bursts.
 
-The tool is **Background** in the burst workflow (**Spectroscopy ▸ Single-Molecule ▸
+The tool is **Background** in the burst workflow (**Spectroscopy → Single-Molecule →
 Burst Analysis**, below the numbered steps); it is not on the menu on its own. Inside
 the workflow the measurements and the detector definition come from *1. Data
 Selection*. The window has three docks: **Fit parameters** (the file list, *Fit
-Settings* and the green **Estimate Background** button, with *Channel definition*
+Settings* and the green **Estimate Background** button, with *Detector setup*
 on a tab behind it), **Inter-photon time**, and **Rates & results** (per-detector
 bars beside a table of one row per file and detector, in kHz).
 Each file's rates are also recorded beside its photons. A detector setup with
@@ -149,6 +149,13 @@ quantity takes off rate × the burst's duration (kHz × ms = photons). On
 DNA13bp_3 (RVZMT150, no buffer) the inter-photon tail of all photons gives
 1.79 / 0.69 / 0.43 kHz, the strict selection around the bursts 1.95 / 0.67 /
 0.39 kHz.
+
+The strict selection needs time at the background level. In a short or dense
+measurement the widened bursts cover nearly the whole file, and the selection
+says *only … s (… % of the measurement) are at the background level: too
+little for a background*. Such a background is not determined: the program
+shows the reason, stores no rates for the run and subtracts nothing. Measure
+longer, or take the rates of a buffer measurement.
 
 ## See also
 

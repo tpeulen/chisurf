@@ -4,10 +4,19 @@ title: Burst analysis
 description: A suite of single-molecule FRET burst-analysis plugins that select photon bursts from TTTR streams and derive per-burst FRET, variance, lifetime and correlation observables.
 resource: chisurf/plugins/burst/
 tags: [plugins, smfret]
-timestamp: '2026-07-05T00:00:00Z'
+timestamp: '2026-12-28T00:00:00Z'
 ---
 
 ## Where to pick this up
+
+**What passes between the steps (2026-12-28).** Rules in
+[Between the steps](#between-the-steps), the matrix of what is tested in
+[Single-molecule FRET pipelines](../workflows/pipelines-burst.md).
+
+* Open: H2MM, photon-by-photon kinetics, Accurate FRET and the browser read the first of several
+  measurements (the window says so; pooling is the owner's decision). `BurstWorkflow.select_bursts`
+  has other search defaults than the window, and FRET pairs there default to the first two detectors.
+  `accurate-fret` starts from tau_D0 = 4.0 ns, the ALEX Suite from the donor-only bursts.
 
 **Burst variance: declared analyses on one engine (2026-11-22, done).** The analyses are data:
 `core/fluorescence/burst/variance_analyses.yaml` declares each one (streams, statistic, slicing,
@@ -1135,6 +1144,36 @@ CPU-only and low-latency, backed by broad edge-case unit tests (targeting a ~20%
 accuracy improvement on public datasets).
 
 See also: [plugin system](/architecture/plugin-system.md), [Plugins target](/specs/plugins.md), [GUI & AutoForm](/subsystems/gui-autoform.md). The `.bst`/BUR/SL5 formats interoperate with an established multiparameter-fluorescence suite; a companion photon-data exploration tool can feed and receive burst selections.
+
+## Between the steps
+
+`test/pipelines/` holds the way from raw photons to the last export against simulated photons. What
+came out of it (2026-12-28):
+
+* A run is read with **its own** setup, gates and background: `workspace_io.run_setup(address)`,
+  `run_fret_streams(address)`, `background_from_container("m.pto/<run>")`. The FRET pair is found by
+  detector name. A tool with fixed default channels is wrong for the first PIE file it meets.
+* The photons of a container run are the container's. Never build a path from `First File`: the
+  original file need not exist.
+* When the bursts change, each step drops what it shows (`BurstAnalysisHubApp._to_<step>`). A
+  background job that raises merges nothing, so a step whose *reading* fails has to clear itself.
+* A search without bursts writes an empty run. It is handed on, so that old bursts leave; the
+  workflow stays at Burst Selection (`_no_bursts`). Files without bursts are left out
+  (`_without_bursts`).
+* Writers of a container wait for each other inside the program; a write that fails is shown
+  ("Not stored: ..."), never only logged.
+* A background that was not determined is no number. The strict selection then stores the detectors
+  and gates with rates of NaN and the reason (`run_background.write_strict_background`);
+  `run_background.stored_rates` is the one reader of ChiSurf's steps and gives no rates and a
+  `reason`. Only a buffer measurement takes its place: the tail over all photons is 2 to 11 times
+  too high there, because molecules are nearly always in the focus. The background step, burst
+  variance, Accurate FRET (window and command) and the ALEX Suite say it. Burst MLE stores the
+  flat + scatter model its fits used (source `model`); it is used, and named as a model.
+* A reader takes no lock. tttrlib's commit gives the old tags up before it writes the new ones, so a
+  reader in between sees every object and no tags: "holds no burst table", or bursts without their
+  lifetimes. `Measurement.open` reads such a container again after the writer; ndXplorer's
+  `open_container`, which reads the burst tables, needs the same lines until tttrlib publishes the new
+  tags first.
 
 ## The background step: three ways for it to show nothing
 

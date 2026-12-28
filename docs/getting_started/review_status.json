@@ -1,9 +1,79 @@
 {
-  "index.md": {
-    "date": "2026-12-25",
+  "choosing_a_path.md": {
+    "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "dc8732157b8ee7f0b5578b471a556099bc389b5ee6593b86db92e966551f8f29",
+    "sha256": "136b80ac7b86402cb278c9a7d17f1aef0d20babe9d5601b5e56aa0962508eef2",
+    "status": "ai-reviewed"
+  },
+  "first_hour.md": {
+    "date": "2026-12-28",
+    "reviewer": "agent",
+    "reviewer_kind": "ai",
+    "sha256": "c87590db29d0ebc3d3596f6ed88a26a050bf2f1bcbcc1abc7d817bb49b3b8967",
+    "status": "ai-reviewed"
+  },
+  "glossary.md": {
+    "date": "2026-12-28",
+    "reviewer": "agent",
+    "reviewer_kind": "ai",
+    "sha256": "1824e2132f9e8dde1881ac4331e611d9ff74f85d3fe1eceac3c26cfddf08a6da",
+    "status": "ai-reviewed"
+  },
+  "index.md": {
+    "date": "2026-12-28",
+    "reviewer": "agent",
+    "reviewer_kind": "ai",
+    "sha256": "f994a31e75456d7f7ef912da168138ea9a325192531ea04bdcbce07332ddf18f",
+    "status": "ai-reviewed"
+  },
+  "intro_bursts.md": {
+    "date": "2026-12-28",
+    "reviewer": "agent",
+    "reviewer_kind": "ai",
+    "sha256": "0002ec6d05570db63e06f5af4be63152adb71e252bab81e80ebe35e6f126b9e8",
+    "status": "ai-reviewed"
+  },
+  "intro_decays.md": {
+    "date": "2026-12-28",
+    "reviewer": "agent",
+    "reviewer_kind": "ai",
+    "sha256": "e5010822f12bcb2fe729fb6e58182a8b68f53c68b9281f413e05ecb426456535",
+    "status": "ai-reviewed"
+  },
+  "intro_fcs.md": {
+    "date": "2026-12-28",
+    "reviewer": "agent",
+    "reviewer_kind": "ai",
+    "sha256": "a49aa129bce8d5d4e3d48c8e494d5869947a5443760c2bfe3c949e830af50b53",
+    "status": "ai-reviewed"
+  },
+  "intro_imaging.md": {
+    "date": "2026-12-28",
+    "reviewer": "agent",
+    "reviewer_kind": "ai",
+    "sha256": "5195c7c576455402fd82354b092b97544bd35156ec6493880fc9587814e8e9df",
+    "status": "ai-reviewed"
+  },
+  "intro_pda.md": {
+    "date": "2026-12-28",
+    "reviewer": "agent",
+    "reviewer_kind": "ai",
+    "sha256": "f867d37db1b5701721c17c3a5a3d992c81617820f930d97360191c78da024d9c",
+    "status": "ai-reviewed"
+  },
+  "intro_simulation.md": {
+    "date": "2026-12-28",
+    "reviewer": "agent",
+    "reviewer_kind": "ai",
+    "sha256": "2ce06a9dbbc52bf33ad391cf7e920681157d02d5efdf52eb4b5a012091e351f6",
+    "status": "ai-reviewed"
+  },
+  "intro_structure.md": {
+    "date": "2026-12-28",
+    "reviewer": "agent",
+    "reviewer_kind": "ai",
+    "sha256": "d7233e239c1d013152d8e507cd26f262e4eba5b7a18bc95ce327973b23223e73",
     "status": "ai-reviewed"
   },
   "settings.md": {
@@ -11,6 +81,13 @@
     "reviewer": "agent",
     "reviewer_kind": "ai",
     "sha256": "c6c7219f4ab459efc172621ef6a0adef091247feaf153c50215366e1e1694e4c",
+    "status": "ai-reviewed"
+  },
+  "what_chisurf_is.md": {
+    "date": "2026-12-28",
+    "reviewer": "agent",
+    "reviewer_kind": "ai",
+    "sha256": "149f1ce9f9bca3ea0b10ab5fe4a5a966b5ade83505e5411ccc1d998e1f0fb4e1",
     "status": "ai-reviewed"
   }
 }

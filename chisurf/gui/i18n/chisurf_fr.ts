@@ -2008,6 +2008,10 @@ p, li { white-space: pre-wrap; }
             <translation>Premier enregistrement</translation>
         </message>
         <message>
+            <source>G|G gates</source>
+            <translation>Fenêtres G|G</translation>
+        </message>
+        <message>
             <source>How many photons the file holds (and how many marker records besides them), how long the measurement lasted (the last macro-time times the header's resolution) and how many micro-time channels the header declares.</source>
             <translation>Combien de photons le fichier contient (et combien d'enregistrements marqueurs en plus), combien de temps la mesure a duré (le dernier macro-temps fois la résolution de l'en-tête) et combien de canaux de micro-temps l'en-tête déclare.</translation>
         </message>
@@ -2032,12 +2036,24 @@ p, li { white-space: pre-wrap; }
             <translation>Marqueurs</translation>
         </message>
         <message>
+            <source>Micro-time gates of G|G in channels, start:stop with stop excluded, comma separated. Empty: every photon of the G|G channels.</source>
+            <translation>Fenêtres de micro-temps de G|G en canaux, début:fin sans le canal de fin, séparées par des virgules. Vide : tous les photons des voies G|G.</translation>
+        </message>
+        <message>
+            <source>Micro-time gates of R|G in channels, start:stop with stop excluded, comma separated. With PIE or ALEX the donor-excitation window; without it the directly excited acceptor counts as FRET. Empty: every photon of the R|G channels.</source>
+            <translation>Fenêtres de micro-temps de R|G en canaux, début:fin sans le canal de fin, séparées par des virgules. En PIE ou ALEX, la fenêtre d’excitation du donneur ; sans elle, l’accepteur excité directement compte comme FRET. Vide : tous les photons des voies R|G.</translation>
+        </message>
+        <message>
             <source>Move through the records</source>
             <translation>Parcourir les enregistrements</translation>
         </message>
         <message>
             <source>Move through the records of the filtered selection a page at a time.</source>
             <translation>Parcourir les enregistrements de la sélection filtrée page par page.</translation>
+        </message>
+        <message>
+            <source>No bursts found: lower the threshold or the smallest number of photons in 2. Burst Selection</source>
+            <translation>Aucun burst trouvé : abaissez le seuil ou le nombre minimal de photons dans 2. Sélection des bursts</translation>
         </message>
         <message>
             <source>One row per record of the page, photons and markers. Record is the index among the filtered records, File idx the index in the file, Kind what the record is (marker kinds are coloured). Click a header to sort the page, click again to reverse; right click a header to choose columns.</source>
@@ -2060,6 +2076,14 @@ p, li { white-space: pre-wrap; }
             <translation>Enregistrements</translation>
         </message>
         <message>
+            <source>Routing channels of R|G, counted as acceptor photons, comma separated. This is colour 1. Photons in neither stream are dropped.</source>
+            <translation>Canaux de routage de R|G, comptés comme photons de l’accepteur, séparés par des virgules. C’est la couleur 1. Les photons qui ne sont dans aucun des deux flux sont écartés.</translation>
+        </message>
+        <message>
+            <source>R|G gates</source>
+            <translation>Fenêtres R|G</translation>
+        </message>
+        <message>
             <source>Shell panes work on macOS and Linux only. Press Python for a Python console.</source>
             <translation>Les volets shell n'existent que sous macOS et Linux. « Python » ouvre une console Python.</translation>
         </message>
@@ -2070,6 +2094,10 @@ p, li { white-space: pre-wrap; }
         <message>
             <source>Show only the records of one routing channel. 'All channels' keeps the file's order. Choosing a channel goes back to its first record.</source>
             <translation>N'afficher que les enregistrements d'un canal de routage. 'Tous les canaux' garde l'ordre du fichier. Choisir un canal revient à son premier enregistrement.</translation>
+        </message>
+        <message>
+            <source>The bursts are from before the last change of the setup, files or search settings: run 2. Burst Selection again</source>
+            <translation>Les bursts datent d’avant la dernière modification de la configuration, des fichiers ou des réglages de recherche : relancez 2. Sélection des bursts</translation>
         </message>
         <message>
             <source>The file name, the number of photons (and of marker records besides them), the measurement time and the number of micro-time channels the header declares, then the records of each kind and the routing channels that occur in the data.</source>
@@ -2102,6 +2130,10 @@ p, li { white-space: pre-wrap; }
         <message>
             <source>Which records of the filtered selection the table shows now.</source>
             <translation>Quels enregistrements de la sélection filtrée le tableau affiche maintenant.</translation>
+        </message>
+        <message>
+            <source>left out, no bursts: {files}</source>
+            <translation>omis, aucun burst : {files}</translation>
         </message>
         <message>
             <source>line start</source>
@@ -2226,6 +2258,10 @@ p, li { white-space: pre-wrap; }
         <message>
             <source>Bring the next fit window to the front (Ctrl+Tab).</source>
             <translation>Amener la fenêtre d’ajustement suivante au premier plan (Ctrl+Tab).</translation>
+        </message>
+        <message>
+            <source>this step reads the first of {n} measurements</source>
+            <translation>cette étape lit la première de {n} mesures</translation>
         </message>
         <message>
             <source>{title} (minimized)</source>
@@ -85116,6 +85152,114 @@ s (κ): structure parameter (z0 / w0)</source>
         <message>
             <source>Overall scaling, an additive background and the time of mixing on the time axis of the data. The reaction starts there; a negative value means that mixing came before zero (dead time).</source>
             <translation>Mise à l'échelle globale, un fond additif et l'instant du mélange sur l'axe des temps des données. La réaction y commence ; une valeur négative signifie que le mélange a précédé le zéro (temps mort).</translation>
+        </message>
+        <message>
+            <source>No bursts found: lower the threshold or the minimum photons per burst</source>
+            <translation>Aucun burst trouvé : abaissez le seuil ou le nombre minimal de photons par burst</translation>
+        </message>
+        <message>
+            <source>Setup, files or search settings changed: run 2. Burst Selection again</source>
+            <translation>Setup, fichiers ou réglages de recherche modifiés : relancez 2. Sélection des bursts</translation>
+        </message>
+        <message>
+            <source>Detector dead time. The mean and the variance are corrected for the photons it lost, so light that does not fluctuate has ε = 0; it needs the pixel dwell T below. 0 switches the correction off.</source>
+            <translation>Temps mort du détecteur. La moyenne et la variance sont corrigées des photons perdus : une lumière qui ne fluctue pas a alors ε = 0. Il faut le temps de séjour T par pixel ci-dessous. 0 désactive la correction.</translation>
+        </message>
+        <message>
+            <source>Counts per pixel dwell that come from no molecule (dark counts, scattered light). They are taken off the mean, and their shot noise off the variance.</source>
+            <translation>Coups par temps de séjour qui ne viennent d’aucune molécule (coups d’obscurité, lumière diffusée). Ils sont retirés de la moyenne, et leur bruit de grenaille de la variance.</translation>
+        </message>
+        <message>
+            <source>Amplitude x_i and diffusion coefficient D_i per component; the amplitudes are normalised. The components share the focus (w_r, w_z).</source>
+            <translation>Amplitude x_i et coefficient de diffusion D_i par composante ; les amplitudes sont normalisées. Les composantes partagent le même foyer (w_r, w_z).</translation>
+        </message>
+        <message>
+            <source>At a bound: {names}. The best value may lie beyond it. The other error bars hold for this value.</source>
+            <translation>Sur une limite : {names}. La meilleure valeur peut se trouver au-delà. Les autres barres d'erreur valent pour cette valeur.</translation>
+        </message>
+        <message>
+            <source>Convolution of the model decay with the instrument response function (IRF): IRF curve and IRF time shift. The laser is taken as a pulse train.</source>
+            <translation>Convolution du déclin modélisé avec la réponse instrumentale (IRF) : courbe IRF et décalage temporel. Le laser est traité comme un train d'impulsions.</translation>
+        </message>
+        <message>
+            <source>Diffusion components</source>
+            <translation>Composantes de diffusion</translation>
+        </message>
+        <message>
+            <source>Fit stopped; the parameters are those of its last step.</source>
+            <translation>Ajustement arrêté ; les paramètres sont ceux de la dernière étape.</translation>
+        </message>
+        <message>
+            <source>Linear distance axis</source>
+            <translation>Axe de distance linéaire</translation>
+        </message>
+        <message>
+            <source>MDF = Enderlein Gauss-Lorentz molecule-detection function (accurate absolute Veff/concentration). Gauss = classic single-focus 3D-Gaussian PSF approximation (the default). Components = the sum of two or more Gauss terms with different D in one focus. Two-focus = classic Dertinger dual-focus technique (same 3D-Gaussian term, known inter-focus distance yields an absolute D).</source>
+            <translation>MDF = fonction de détection de molécule de Gauss-Lorentz d'Enderlein (Veff/concentration absolus précis). Gauss = approximation classique de PSF gaussienne 3D à foyer unique (le défaut). Composantes = somme de deux termes gaussiens ou plus, de D différents, dans un même foyer. Double foyer = technique classique à double foyer de Dertinger (même terme gaussien 3D, la distance inter-foyer connue donne un D absolu).</translation>
+        </message>
+        <message>
+            <source>Molecular brightness q and mean number N per species; a zero in either switches that species off. The parameters of a species that is off are fixed.</source>
+            <translation>Brillance moléculaire q et nombre moyen N par espèce ; un zéro dans l'un des deux désactive cette espèce. Les paramètres d'une espèce désactivée sont fixés.</translation>
+        </message>
+        <message>
+            <source>Molecular brightness ε and mean occupancy N per species; a zero in either switches that species off. The parameters of a species that is off are fixed.</source>
+            <translation>Brillance moléculaire ε et occupation moyenne N par espèce ; un zéro dans l'un des deux désactive cette espèce. Les paramètres d'une espèce désactivée sont fixés.</translation>
+        </message>
+        <message>
+            <source>Off: the distances are spaced evenly in log R, which weights the distribution by 1/R and favours short distances. On: they are spaced evenly in R, and the distribution enters as its formula says.</source>
+            <translation>Désactivé : les distances sont réparties uniformément en log R, ce qui pondère la distribution par 1/R et favorise les courtes distances. Activé : elles sont réparties uniformément en R, et la distribution entre telle que l'indique sa formule.</translation>
+        </message>
+        <message>
+            <source>Pile-up is corrected for a measurement time of {seconds:g} s. The data do not name one: enter tMeas under Generic.</source>
+            <translation>L'empilement est corrigé pour une durée de mesure de {seconds:g} s. Les données n'en indiquent aucune : saisir tMeas sous Generic.</translation>
+        </message>
+        <message>
+            <source>Pile-up is not corrected: {photons:.3g} photons need more than the {pulses:.3g} pulses of {seconds:g} s. Check tMeas, tDead and the repetition rate.</source>
+            <translation>L'empilement n'est pas corrigé : {photons:.3g} photons exigent plus que les {pulses:.3g} impulsions de {seconds:g} s. Vérifier tMeas, tDead et la fréquence de répétition.</translation>
+        </message>
+        <message>
+            <source>Sum of diffusion components in one 3-D Gaussian focus: free dye beside a labelled molecule, or a saturated focus.</source>
+            <translation>Somme de composantes de diffusion dans un foyer gaussien 3D : colorant libre à côté d'une molécule marquée, ou foyer saturé.</translation>
+        </message>
+        <message>
+            <source>Sum of diffusion components in one focus: number of molecules N, the waists w_r and w_z (nm), and per component the amplitude x (only the ratios count, so x of the first is held), D (µm²/s) and its share f of the amplitude.</source>
+            <translation>Somme de composantes de diffusion dans un foyer : nombre de molécules N, rayons w_r et w_z (nm) et, par composante, l'amplitude x (seuls les rapports comptent, x de la première est donc fixé), D (µm²/s) et sa part f de l'amplitude.</translation>
+        </message>
+        <message>
+            <source>Switch on the next species with default brightness and number.</source>
+            <translation>Activer l'espèce suivante avec la brillance et le nombre par défaut.</translation>
+        </message>
+        <message>
+            <source>The data do not determine {names}: a change of one has no effect or is compensated by the others. They have no error bar; fix or link them.</source>
+            <translation>Les données ne déterminent pas {names} : une modification est sans effet ou compensée par les autres. Pas de barre d'erreur ; les fixer ou les lier.</translation>
+        </message>
+        <message>
+            <source>The error bars are too small: neighbouring points of a correlation curve vary together. Merge at least {n} pieces with the FCS Merger to get them from the scatter.</source>
+            <translation>Les barres d'erreur sont trop petites : les points voisins d'une courbe de corrélation varient ensemble. Fusionner au moins {n} segments avec le FCS Merger pour les obtenir à partir de la dispersion.</translation>
+        </message>
+        <message>
+            <source>The error bars come from the scatter of the {n} merged curves. Scans and sampling take the points as independent: their intervals are too narrow.</source>
+            <translation>Les barres d'erreur proviennent de la dispersion des {n} courbes fusionnées. Le balayage et l'échantillonnage supposent les points indépendants : leurs intervalles sont trop étroits.</translation>
+        </message>
+        <message>
+            <source>The last run stopped before it converged ({reason}). Run the fit again.</source>
+            <translation>Le dernier calcul s'est arrêté avant de converger ({reason}). Relancer l'ajustement.</translation>
+        </message>
+        <message>
+            <source>What the pile-up correction lacks.</source>
+            <translation>Ce qui manque à la correction d'empilement.</translation>
+        </message>
+        <message>
+            <source>What to know about this fit beside its numbers: a correction that lacks a value, or a run that stopped before it converged.</source>
+            <translation>Ce qu'il faut savoir de cet ajustement en plus des chiffres : une correction à laquelle il manque une valeur, ou un calcul arrêté avant la convergence.</translation>
+        </message>
+        <message>
+            <source>{curve}: channels of {other:.4g}, the data have {width:.4g}. Read both with the same channel width.</source>
+            <translation>{curve} : canaux de {other:.4g}, les données ont {width:.4g}. Lire les deux avec la même largeur de canal.</translation>
+        </message>
+        <message>
+            <source>{curve}: starts at {other:.4g}, the data at {start:.4g}. The first channels are taken as the same; the time shift contains the difference.</source>
+            <translation>{curve} : commence à {other:.4g}, les données à {start:.4g}. Les premiers canaux sont considérés comme identiques ; le décalage temporel contient la différence.</translation>
         </message>
     </context>
     <context>

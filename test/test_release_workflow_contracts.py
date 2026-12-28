@@ -196,6 +196,40 @@ def test_the_imp_bff_sdist_is_released_beside_every_installer():
     assert gh["with"]["fail_on_unmatched_files"] == "true"
 
 
+def test_installers_are_kept_only_for_a_tag_or_when_asked():
+    """The installers hold private code and everyone can download an artifact: a trial builds,
+    tests and starts them without keeping them, a tag keeps them for its release."""
+    workflow = _workflow("pixi-ci.yml")
+    asked = workflow["on"]["workflow_dispatch"]["inputs"]["upload_installers"]
+    assert asked["type"] == "boolean" and asked["default"] == "false"
+    build = workflow["jobs"]["build"]
+    assert build["env"]["KEEP_INSTALLERS"] == (
+        "${{ startsWith(github.ref, 'refs/tags/') || inputs.upload_installers == true }}"
+    )
+
+    keep = "env.KEEP_INSTALLERS == 'true' && "
+    kept, always = {}, {}
+    for step in build["steps"]:
+        if step.get("uses", "").startswith("actions/upload-artifact@"):
+            chosen = kept if step.get("if", "").startswith(keep) else always
+            chosen[step["with"]["name"]] = step["with"]["path"]
+    assert set(kept) == {"installer-windows", "installer-macos", "appimage-linux"}
+    for name, path in always.items():
+        assert all(line.endswith((".conda", ".tar.gz")) for line in path.split("\n") if line), name
+    # Building, testing and starting them does not depend on keeping them.
+    others = [step for step in build["steps"] if "upload-artifact" not in step.get("uses", "")]
+    assert not [step for step in others if "KEEP_INSTALLERS" in str(step)]
+
+    release = workflow["jobs"]["release"]
+    assert release["if"] == "startsWith(github.ref, 'refs/tags/')"
+    fetched = {
+        step["with"].get("name")
+        for step in release["steps"]
+        if step.get("uses", "").startswith("actions/download-artifact@")
+    }
+    assert set(kept) <= fetched
+
+
 def test_the_installer_builds_the_sdist_and_names_it_in_the_notice():
     """make_runtime builds the sdist and hands its file name to NOTICE.txt."""
     import inspect

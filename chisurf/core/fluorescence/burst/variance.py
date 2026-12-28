@@ -58,6 +58,9 @@ from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
+if TYPE_CHECKING:
+    from chisurf.plugins.core.formats.fluorescence.run_background import RunRates
+
 try:
     from chisurf import logging
 except ImportError:  # pragma: no cover - standalone use
@@ -1117,24 +1120,23 @@ def stored_run(name: str, run) -> tuple[dict[str, np.ndarray], dict]:
         return columns_from_data(measurement.get_store(found[-1])), dict(settings)
 
 
-def stored_background_khz(run) -> dict[str, float]:
-    """The background the pipeline stored for *run* (``{detector: kHz}``; ``{}``: none or a folder)
-    -- the rates ndX reads (:func:`ndxplorer.analysis.fret_background.stored_rates`)."""
+def stored_background_khz(run) -> RunRates:
+    """The background the pipeline stored for *run* (``{detector: kHz}``, empty: none or a folder;
+    its ``reason``: why none was determined)
+    (:func:`~chisurf.plugins.core.formats.fluorescence.run_background.stored_rates`)."""
     from chisurf.plugins.core.formats.address import split_address
+    from chisurf.plugins.core.formats.fluorescence.run_background import RunRates, stored_rates
 
     container, member = split_address(str(run))
     if container is None:
-        return {}
+        return RunRates()
     try:
-        from ndxplorer.analysis.fret_background import stored_rates
-
-        return {
-            str(k): float(v)
-            for k, v in stored_rates(str(container), member or "").items()
-            if np.isfinite(v) and v > 0
-        }
+        rates = stored_rates(container, str(member or "").strip("/"))
     except Exception:  # noqa: BLE001 - no stored background: the plain binomial bound
-        return {}
+        return RunRates()
+    return RunRates(
+        {k: v for k, v in rates.items() if v > 0}, rates.reason, modelled=rates.modelled
+    )
 
 
 def analyse_run(
@@ -1174,10 +1176,12 @@ def analyse_run(
     setup = dict(setup or {})
     file_type = file_type or (setup.get("tttr_reading") or {}).get("file_type") or "PTO"
     table, tttrs = read_burst_analysis(Path(str(run)), file_type, pattern="bi4_bur")
-    background = stored_background_khz(run) if use_background else {}
+    background = stored_background_khz(run) if use_background else None
     notes = []
-    if use_background and not background:
-        notes.append("No stored background: the static bounds are shot noise only.")
+    if background is not None:
+        said = background.note("The static bounds are shot noise only")
+        if said or not background:
+            notes.append(said or "No stored background: the static bounds are shot noise only.")
     results: dict[str, dict[str, AnalysisResult]] = {}
     wanted = dict(analyses) if analyses is not None else {k: None for k in ANALYSES}
     # the results go into containers other background analyses write too: wait for them

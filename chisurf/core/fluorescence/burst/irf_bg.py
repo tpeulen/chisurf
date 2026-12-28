@@ -281,10 +281,10 @@ def strict_background_mask(
        threshold is dropped. The threshold is the rate a Poisson background exceeds in a window
        of that many photons only with probability *false_alarm* (the Erlang distribution of the
        window's duration): about 2.5 times the background rate for ten photons;
-    3. the background rate starts as the exponential tail of the inter-photon times outside
-       the widened bursts (the Poisson part, :func:`_poisson_tail_rate`; *rate_khz* when given)
-       and is re-estimated from the stretches kept -- the exponential tail of their gaps -- and the
-       selection repeated, *iterations* times at most or until it holds still.
+    3. the background rate starts as the exponential tail of the gaps between neighbouring photons
+       outside the widened bursts (the Poisson part, :func:`_poisson_tail_rate`; *rate_khz* when
+       given) and is re-estimated from the stretches kept -- the exponential tail of their gaps --
+       and the selection repeated, *iterations* times at most or until it holds still.
 
     4. *accept* (``accept(mask) -> bool``), when given, judges the kept photons -- Burst MLE asks
        whether their histogram is a background's (flat + scatter) or still holds fluorescence.
@@ -320,14 +320,11 @@ def strict_background_mask(
         flanks = (t[starts] - pad, t[ends] + pad)
     else:
         flanks = (np.zeros(0), np.zeros(0))
-    outside_flanks = ~_inside(t, *_merged(*flanks), t_sorted=ordered)
 
     # 2./3. the local rate at the background's level
     times = t[sel]
     m = max(2, int(photon_window))
     span = times[m - 1 :] - times[: times.size - m + 1] if times.size >= m else np.zeros(0)
-    gaps = np.diff(times[outside_flanks[sel]])
-    rate = float(rate_khz) if rate_khz else _poisson_tail_rate(gaps) / 1e3  # kHz
     factor = (m - 1) / _gamma_quantile(m - 1, false_alarm)
     # the local rate of every window [kHz], once: each threshold tried only compares against it
     positive = span > 0.0
@@ -351,8 +348,16 @@ def strict_background_mask(
         inner = np.diff(times)[k_sel[1:] & k_sel[:-1]]
         return _poisson_tail_rate(inner) / 1e3 if inner.size >= 20 else fallback
 
-    kept, seconds, done, threshold = outside_flanks, 0.0, 0, factor * rate
+    # everything outside the widened bursts; its rate from the gaps between neighbouring photons. The
+    # step over a burst cut out is no gap: with a burst per hundred background photons those steps
+    # were the tail, the rate far too low, and the background itself was dropped as too fast.
+    kept, seconds = keep_slow(np.inf)
+    counted = float(np.sum(kept & sel)) / seconds / 1e3 if seconds > 0 else 0.0
+    rate = float(rate_khz) if rate_khz else gap_rate(kept, counted)  # kHz
+    done, threshold = 0, factor * rate
     for done in range(1, max(1, int(iterations)) + 1):
+        if rate <= 0.0:  # not one photon outside the bursts: a background of zero
+            break
         threshold = factor * rate  # kHz
         kept, seconds = keep_slow(threshold)
         new = gap_rate(kept, rate)

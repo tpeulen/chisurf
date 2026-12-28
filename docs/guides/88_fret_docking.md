@@ -31,8 +31,8 @@ against 20 distances. The tool list is on the left, the inputs in the middle, th
 2. **Add Files** (or pick structures of the Datasets workspace with *Open in…*, or **Database** for structures
    in the MMFDB): one structure per rigid body;
    the row number is the body id.
-3. **fps.json** chooses the restraints; **Output** the folder (default `dock_out` next to the fps.json).
-4. **Op** (dock, refine, screen, score), **Method** (minimize, mc), **Runs** above 1 repeats from random starts.
+3. **Labelling file (fps.json)** chooses the restraints; **Output folder** the folder (default `dock_out` next to the fps.json).
+4. **Operation** (dock, refine, screen, score), **Method** (minimize, mc), **Runs** above 1 repeats from random starts.
 5. **Run**; the bar shows progress and the best score, **Stop** ends it. Results are rows of the sortable **Results**
    table; the **Score** tab plots the trace per trial, the **Structure** tab the selected result in the ChiMOL viewer,
    as cartoon (**Previous** / **Next** step through several models).

@@ -250,16 +250,9 @@ class NBViewModel(ImagingMapViewModel):
         sig = (self.filename, self.display_window, self.cross_window, tuple(sorted(params.items())))
 
         def build():
-            from chisurf.core.fluorescence.imaging import ccnb_maps, prepare_stack
+            from chisurf.core.fluorescence.imaging import ccnb_pipeline
 
-            return ccnb_maps(
-                prepare_stack(a, params),
-                prepare_stack(b, params),
-                dead_time=params["dead_time"],
-                pixel_dwell=params["pixel_dwell"],
-                smoothing=params["smoothing"],
-                radius=params["radius"],
-            )
+            return ccnb_pipeline(a, b, params)
 
         return self._cached_stack("cross_nb", sig, build)
 

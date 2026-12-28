@@ -79,7 +79,7 @@ amplitudes 0.3 and 0.7, and one rotation of 15 ns. Six fit windows are now open.
 1. In the VV fit of the protein, link *g*, *l1* and *l2* to the VV fit of the dye: right-click the
    parameter, **🔗 Link … to**. The VH fits already follow their VV fits.
 2. In the **Datasets** dock select **Global Dataset**, choose the model **Global fit** and press
-   **+ Analysis**.
+   **Add fit**.
 3. In the **Analysis** dock of the new fit, **Add** the four polarised fits. Do not add the two *Global
    anisotropy* fits.
 

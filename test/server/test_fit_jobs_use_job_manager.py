@@ -12,47 +12,33 @@ from __future__ import annotations
 
 import time
 
+import numpy as np
 import pytest
 
 from chisurf.server.services import fits as fit_service
 
 
-class _Parameter:
-    """A free parameter with a value the scan may move."""
+def _fit():
+    """A straight line ``c+a*x`` with a = 2, fitted: ``a`` and ``c`` are correlated."""
+    import chisurf.core.data
+    import chisurf.core.models.parse
+    from chisurf.core.fitting.fit import FitGroup
 
-    def __init__(self, value: float):
-        """Start at *value* with no error estimate, so the scan picks a range."""
-        self.value = value
-        self.error_estimate = None
-
-
-class _Model:
-    """A one-parameter parabola whose chi2 the owning fit reads back."""
-
-    def __init__(self, fit, step_delay: float = 0.0):
-        """Bind to *fit*; ``step_delay`` slows each update so a cancel can land."""
-        self._fit = fit
-        self._step_delay = step_delay
-        self.parameters_all_dict = {"a": _Parameter(2.0)}
-
-    def update(self) -> None:
-        """Recompute the fit's chi2 from the current parameter value."""
-        if self._step_delay:
-            time.sleep(self._step_delay)
-        residual = self.parameters_all_dict["a"].value - 2.0
-        self._fit.chi2 = residual**2
-        self._fit.chi2r = residual**2 / 2.0
+    x = np.linspace(1.0, 3.0, 40)
+    y = 1.0 + 2.0 * x + 0.05 * np.sin(np.arange(x.size) * 1.7)
+    data = chisurf.core.data.DataCurve(x=x, y=y, ey=np.full(x.size, 0.05))
+    fit = FitGroup(
+        data=chisurf.core.data.DataGroup([data]), model_class=chisurf.core.models.parse.ParseModel
+    )
+    fit.fit_range = 0, x.size
+    fit.model.func = "c+a*x"
+    fit.model.find_parameters()
+    fit.run()
+    return fit
 
 
-class _Fit:
-    """Minimal stand-in for a fit the scan service can drive."""
-
-    def __init__(self, step_delay: float = 0.0):
-        """Create a fit whose model is a parabola in its single parameter."""
-        self.unique_identifier = "fit-uid"
-        self.chi2 = 0.0
-        self.chi2r = 0.0
-        self.model = _Model(self, step_delay=step_delay)
+def _value(fit) -> float:
+    return fit.model.parameters_all_dict["a"].value
 
 
 class _State:
@@ -76,7 +62,8 @@ def _wait_for(job_id: str, timeout: float = 30.0) -> dict:
 
 def test_a_parameter_scan_is_a_job_in_the_shared_manager():
     """The scan must be registered, complete, and hand back its curve."""
-    fit = _Fit()
+    fit = _fit()
+    start = _value(fit)
     started = fit_service.fit_parameter_scan_start(
         _State([fit]),
         parameter_name="a",
@@ -96,13 +83,24 @@ def test_a_parameter_scan_is_a_job_in_the_shared_manager():
     assert result["progress"] == 100
     assert len(result["values"]) == 11
     assert len(result["chi2"]) == 11
+    # The other parameter is re-optimised at every point: the curve rises by one per
+    # standard deviation squared. A cut with ``c`` held rises 26 times as fast here.
+    a = fit.model.parameters_all_dict["a"]
+    rise = np.asarray(result["chi2"]) - fit.chi2
+    expected = ((np.asarray(result["values"]) - start) / a.error_estimate) ** 2
+    np.testing.assert_allclose(rise, expected, atol=1e-3)
+    # Two standard deviations either side, and the curve is on the fit's own scale.
+    assert expected[0] == pytest.approx(4.0) and rise[5] == pytest.approx(0.0, abs=1e-6)
     # The scan walks the live model, so it owes the starting value back.
-    assert fit.model.parameters_all_dict["a"].value == pytest.approx(2.0)
+    assert _value(fit) == start
 
 
-def test_cancelling_a_scan_stops_it_and_restores_the_parameter():
+def test_cancelling_a_scan_stops_it_and_restores_the_parameter(monkeypatch):
     """Cancellation is cooperative: the worker must notice and put things back."""
-    fit = _Fit(step_delay=0.01)
+    fit = _fit()
+    start = _value(fit)
+    real_run = fit.run
+    monkeypatch.setattr(fit, "run", lambda **kw: (time.sleep(0.01), real_run(**kw)))
     started = fit_service.fit_parameter_scan_start(
         _State([fit]),
         parameter_name="a",
@@ -119,17 +117,18 @@ def test_cancelling_a_scan_stops_it_and_restores_the_parameter():
     result = _wait_for(job_id)
     assert result["status"] == "cancelled"
     assert result["values"] == []
-    assert fit.model.parameters_all_dict["a"].value == pytest.approx(2.0)
+    assert _value(fit) == start
 
 
-def test_a_failing_scan_is_reported_as_failed():
+def test_a_failing_scan_is_reported_as_failed(monkeypatch):
     """An exception in the worker must surface as a failed job, not a hang."""
-    fit = _Fit()
+    fit = _fit()
+    start = _value(fit)
 
-    def _boom() -> None:
+    def _boom(**_kw) -> None:
         raise RuntimeError("model blew up")
 
-    fit.model.update = _boom
+    monkeypatch.setattr(fit, "run", _boom)
     started = fit_service.fit_parameter_scan_start(
         _State([fit]),
         parameter_name="a",
@@ -141,28 +140,29 @@ def test_a_failing_scan_is_reported_as_failed():
     assert "model blew up" in (result["error"] or "")
     # Even a scan that never took a single successful step must not leave the
     # fit holding a probe value.
-    assert fit.model.parameters_all_dict["a"].value == pytest.approx(2.0)
+    assert _value(fit) == start
 
 
-def test_a_failing_scan_still_restores_the_parameter():
+def test_a_failing_scan_still_restores_the_parameter(monkeypatch):
     """A probe value outside the model's domain is the normal way a scan fails.
 
     Walking towards the edge of a model's domain is what a scan is for, so
     ``update_model`` raising mid-scan is expected -- and the borrowed parameter
     must come back regardless, not keep whichever probe value blew up.
     """
-    fit = _Fit()
-    real_update = fit.model.update
+    fit = _fit()
+    start = _value(fit)
+    real_run = fit.run
     calls = {"n": 0}
 
-    def _boom_on_the_fourth_step() -> None:
+    def _boom_on_the_fourth_step(**kw) -> None:
         """Behave normally, then raise once the scan is genuinely under way."""
         calls["n"] += 1
         if calls["n"] == 4:
             raise RuntimeError("model blew up")
-        real_update()
+        real_run(**kw)
 
-    fit.model.update = _boom_on_the_fourth_step
+    monkeypatch.setattr(fit, "run", _boom_on_the_fourth_step)
     started = fit_service.fit_parameter_scan_start(
         _State([fit]),
         parameter_name="a",
@@ -172,12 +172,13 @@ def test_a_failing_scan_still_restores_the_parameter():
     result = _wait_for(started["job_id"])
     assert result["status"] == "failed"
     assert "model blew up" in (result["error"] or "")
-    assert fit.model.parameters_all_dict["a"].value == pytest.approx(2.0)
+    assert _value(fit) == start
 
 
 def test_the_two_job_families_do_not_share_an_id_space():
     """A scan id must not be pollable through the sampling endpoints."""
-    fit = _Fit()
+    fit = _fit()
+    _value(fit)
     started = fit_service.fit_parameter_scan_start(
         _State([fit]),
         parameter_name="a",

@@ -198,7 +198,8 @@ def _session_curve(state: SessionState, dataset_uid: str, member_uid: str | None
     if dataset is None:
         return None
     curve, _member = _resolve_dataset_member(dataset, member_uid)
-    return curve
+    # A plain group (a photon file read to one decay) has no curve of its own.
+    return curve if hasattr(curve, "y") else getattr(curve, "current_dataset", curve)
 
 
 def _publish(event_bus: Any, fit: Any, **payload: Any) -> None:

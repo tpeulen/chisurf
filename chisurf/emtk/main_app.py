@@ -3032,8 +3032,8 @@ class EmtkShellApp(ImApp):
 
         The message follows the shell's, the data docks' and the project's status lines (newest
         change wins; log records arrive by themselves). The operations: the session's startup
-        stages, an API call on the data docks' worker (size unknown) and a sampling job on the
-        server (its percentage, ✕ asks the server to stop).
+        stages, an API call on the data docks' worker (size unknown; ✕ ends a fit) and a sampling
+        job on the server (its percentage, ✕ asks the server to stop).
         """
         strip = self.status_strip
         strip.follow("shell", self.status)
@@ -3064,7 +3064,10 @@ class EmtkShellApp(ImApp):
             if held is None or held[0] != identity:
                 if held is not None:
                     held[1].close()
-                cancel = self._cancel_sampling if kind == "sampling" else None
+                cancel = {
+                    "sampling": self._cancel_sampling,
+                    "call": getattr(job, "stop", None),
+                }.get(kind)
                 held = (identity, strip.begin_task(text, maximum, cancel=cancel))
                 self._strip_tasks[kind] = held
             task = held[1]

@@ -63196,8 +63196,36 @@ so a run started here can be finished anywhere.
             <translation type="unfinished" />
         </message>
         <message>
+            <source>G|G gates</source>
+            <translation>Окна G|G</translation>
+        </message>
+        <message>
+            <source>Micro-time gates of G|G in channels, start:stop with stop excluded, comma separated. Empty: every photon of the G|G channels.</source>
+            <translation>Окна микровремени G|G в каналах, начало:конец без конечного канала, через запятую. Пусто: все фотоны каналов G|G.</translation>
+        </message>
+        <message>
+            <source>Micro-time gates of R|G in channels, start:stop with stop excluded, comma separated. With PIE or ALEX the donor-excitation window; without it the directly excited acceptor counts as FRET. Empty: every photon of the R|G channels.</source>
+            <translation>Окна микровремени R|G в каналах, начало:конец без конечного канала, через запятую. При PIE или ALEX — окно возбуждения донора; без него напрямую возбуждённый акцептор считается FRET. Пусто: все фотоны каналов R|G.</translation>
+        </message>
+        <message>
+            <source>No bursts found: lower the threshold or the smallest number of photons in 2. Burst Selection</source>
+            <translation>Вспышки не найдены: уменьшите порог или наименьшее число фотонов в 2. Burst Selection</translation>
+        </message>
+        <message>
+            <source>Routing channels of R|G, counted as acceptor photons, comma separated. This is colour 1. Photons in neither stream are dropped.</source>
+            <translation>Каналы маршрутизации R|G, считаемые фотонами акцептора, через запятую. Это цвет 1. Фотоны, не попавшие ни в один поток, отбрасываются.</translation>
+        </message>
+        <message>
+            <source>R|G gates</source>
+            <translation>Окна R|G</translation>
+        </message>
+        <message>
             <source>Shell panes work on macOS and Linux only. Press Python for a Python console.</source>
             <translation type="unfinished" />
+        </message>
+        <message>
+            <source>The bursts are from before the last change of the setup, files or search settings: run 2. Burst Selection again</source>
+            <translation>Вспышки получены до последнего изменения установки, файлов или настроек поиска: выполните 2. Burst Selection ещё раз</translation>
         </message>
         <message>
             <source>Update Available</source>
@@ -63234,6 +63262,14 @@ so a run started here can be finished anywhere.
         <message>
             <source>Give the selected data to {tool}.</source>
             <translation>Передать выбранные данные в {tool}.</translation>
+        </message>
+        <message>
+            <source>left out, no bursts: {files}</source>
+            <translation>пропущены, нет вспышек: {files}</translation>
+        </message>
+        <message>
+            <source>this step reads the first of {n} measurements</source>
+            <translation>этот шаг читает первое из {n} измерений</translation>
         </message>
         <message>
             <source>{tool} does not take this data.</source>

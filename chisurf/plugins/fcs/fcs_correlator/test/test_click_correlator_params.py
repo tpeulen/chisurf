@@ -33,7 +33,10 @@ def _curve(hub):
 
 
 def _amplitude(x, y):
-    return float(np.interp(0.02, x, y) - 1.0)
+    """G - 1 before the decay, the mean over 5-50 us: 3.6 % scatter between streams of this length,
+    against 5 % at one lag."""
+    x, y = np.asarray(x), np.asarray(y)
+    return float(np.mean(y[(x > 0.005) & (x < 0.05)]) - 1.0)
 
 
 @pytest.fixture(scope="module")
@@ -121,11 +124,10 @@ def test_method_choice_reaches_the_curve(streams):
     assert hub.child.model.method == "wahl"
     x, y, result = _curve(hub)
     assert result["correlation_settings"]["method"] == "wahl"
-    assert len(x) == len(base_x) and not np.allclose(y, base_y)  # same lags, other normalisation
-    assert (
-        _amplitude(x, y) > 0.5
-    )  # still correlated; Wahl's normalisation just reads a higher amplitude
-    assert _amplitude(base_x, base_y) == pytest.approx(expected_amplitude(1000.0), rel=0.1)
+    # laurence counts the pairs between two edges, wahl around a lag: other values at other lags, one answer
+    assert len(x) == len(base_x) + 1 and not np.allclose(y[:-1], base_y)
+    assert _amplitude(x, y) == pytest.approx(expected_amplitude(1000.0), rel=0.15)
+    assert _amplitude(base_x, base_y) == pytest.approx(expected_amplitude(1000.0), rel=0.15)
     hub.app.close()
 
 

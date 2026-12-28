@@ -220,17 +220,14 @@ def _local_dataset(
     return _resolve_indexed(_local_datasets(), dataset_index, dataset_uid)
 
 
-def _local_fit(fit_index: int | None = None, fit_uid: str | None = None) -> tuple[Any, int]:
-    return _resolve_indexed(_local_fits(), fit_index, fit_uid)
-
-
 def _local_parameter(
     parameter_name: str,
     fit_index: int = 0,
     fit_uid: str | None = None,
     require_parameters: bool = False,
+    fits: list[Any] | None = None,
 ) -> tuple[Any, Any, dict[str, Any] | None]:
-    fit, _ = _local_fit(fit_index, fit_uid)
+    fit, _ = _resolve_indexed(_local_fits() if fits is None else fits, fit_index, fit_uid)
     if fit is None:
         return None, None, {"ok": False, "error": "fit not found"}
     try:
@@ -276,6 +273,9 @@ class ChiSurfAPI:
     ):
         self.client = client
         self.mode = mode
+        #: Whether the caller gave the session. Then the in-process calls answer from it;
+        #: otherwise from the process-global one, read anew each time.
+        self._own_session = state is not None
         if state is not None:
             self._state = state
         else:
@@ -285,6 +285,10 @@ class ChiSurfAPI:
             )
             self._state.project_resources = getattr(cs, "project_resources", None)
             self._state.history = getattr(cs, "history", None)
+
+    def _session_fits(self) -> list[Any]:
+        """The fits of the session this facade works on (a snapshot of the list)."""
+        return list(self._state.fits) if self._own_session else _local_fits()
 
     # ── datasets ─────────────────────────────────────────────────
 
@@ -454,6 +458,10 @@ class ChiSurfAPI:
             return self.client.dataset__remove(
                 dataset_indices=dataset_indices, dataset_uids=dataset_uids
             )
+        if self._state.datasets is not _global_datasets():
+            from chisurf.server.services.datasets import remove_datasets
+
+            return remove_datasets(self._state, dataset_indices, dataset_uids)
         from chisurf.macros import core_data
 
         indices = list(dataset_indices or [])
@@ -523,142 +531,18 @@ class ChiSurfAPI:
         """
         if self.mode == "server" and self.client is not None:
             return self.client.fit__list(statistics=True) if statistics else self.client.fit__list()
-        result: list[dict[str, Any]] = []
-        fits = list(self._state.fits)
-        for idx, f in enumerate(fits):
-            # the same row the server lists: what the last run reached, nothing evaluated
-            chi2 = _safe_chi2(f)
-            data_name = ""
-            try:
-                data_name = str(getattr(getattr(f, "data", None), "name", "") or "")
-            except Exception:
-                pass
-            param_count = 0
-            try:
-                param_count = len(
-                    getattr(getattr(f, "model", None), "parameters_all_dict", {}) or {}
-                )
-            except Exception:
-                pass
-            result.append(
-                {
-                    "index": idx,
-                    "uid": str(getattr(f, "unique_identifier", "") or ""),
-                    "name": str(getattr(f, "name", "") or ""),
-                    "type": type(f).__name__,
-                    "chi2": chi2,
-                    "chi2r": _safe_chi2r(f),
-                    "n_points": _safe_n_points(f),
-                    "n_free": _safe_n_free(f),
-                    "dataset_uid": str(
-                        getattr(getattr(f, "data", None), "unique_identifier", "") or ""
-                    ),
-                    "dataset_name": data_name,
-                    "model_name": model_label(getattr(f, "model", None)),
-                    "parameter_count": param_count,
-                    "data": {
-                        "name": str(getattr(getattr(f, "data", None), "name", "") or ""),
-                        "uid": str(
-                            getattr(getattr(f, "data", None), "unique_identifier", "") or ""
-                        ),
-                        "filename": str(getattr(getattr(f, "data", None), "filename", "") or ""),
-                        "experiment": str(
-                            getattr(getattr(f, "data", None), "experiment", "")
-                            or getattr(
-                                getattr(getattr(f, "data", None), "experiment", None), "name", ""
-                            )
-                            or ""
-                        ),
-                    }
-                    if hasattr(f, "data") and f.data is not None
-                    else {},
-                    "model": {
-                        "name": model_label(getattr(f, "model", None)),
-                        "n_points": _safe_n_points(f),
-                        "n_free": _safe_n_free(f),
-                        "chi2r": _safe_chi2r(f),
-                        "parameters_all": _collect_param_list(
-                            f, fit_uid=str(getattr(f, "unique_identifier", "") or "")
-                        ),
-                    }
-                    if hasattr(f, "model") and f.model is not None
-                    else {},
-                }
-            )
-            if statistics:
-                result[-1]["chi2r_current"] = _safe_chi2r_current(f)
-        return result
+        from chisurf.server.services.fits import list_fits
+
+        return list_fits(self._state, statistics=statistics)["fits"]
 
     def get_fit_info(
         self, fit_index: int | None = None, fit_uid: str | None = None
     ) -> dict[str, Any]:
         if self.mode == "server" and self.client is not None:
             return self.client.fit__get(fit_index=fit_index, fit_uid=fit_uid)
-        fit, idx = _local_fit(fit_index, fit_uid)
-        if fit is None:
-            return {"ok": False, "error": "fit not found"}
-        params = {}
-        try:
-            pdict = getattr(fit.model, "parameters_all_dict", {}) if hasattr(fit, "model") else {}
-            for name, p in pdict.items():
-                params[name] = {
-                    "value": getattr(p, "value", None),
-                    "fixed": bool(getattr(p, "fixed", False)),
-                    "bounds": getattr(p, "bounds", None),
-                    "bounds_on": bool(getattr(p, "bounds_on", False)),
-                    "linked_to": str(getattr(getattr(p, "link", None), "name", "") or ""),
-                    "error_estimate": getattr(p, "error_estimate", None),
-                }
-        except Exception:
-            pass
-        return {
-            "ok": True,
-            "fit": {
-                "index": idx,
-                "uid": str(getattr(fit, "unique_identifier", "") or ""),
-                "name": str(getattr(fit, "name", "") or ""),
-                "type": type(fit).__name__,
-                "chi2": _safe_chi2(fit),
-                "chi2r": _safe_chi2r(fit),
-                "n_points": _safe_n_points(fit),
-                "n_free": _safe_n_free(fit),
-                "fit_range": _safe_fit_range(fit),
-                "chi2r_current": _safe_chi2r_current(fit),
-                "dataset_uid": str(
-                    getattr(getattr(fit, "data", None), "unique_identifier", "") or ""
-                ),
-                "dataset_name": str(getattr(getattr(fit, "data", None), "name", "") or ""),
-                "model_name": model_label(getattr(fit, "model", None)),
-                "parameter_count": len(params),
-                "parameters": params,
-                "members": _collect_member_list(fit),
-                "data": {
-                    "name": str(getattr(getattr(fit, "data", None), "name", "") or ""),
-                    "uid": str(getattr(getattr(fit, "data", None), "unique_identifier", "") or ""),
-                    "filename": str(getattr(getattr(fit, "data", None), "filename", "") or ""),
-                    "experiment": str(
-                        getattr(getattr(fit, "data", None), "experiment", "")
-                        or getattr(
-                            getattr(getattr(fit, "data", None), "experiment", None), "name", ""
-                        )
-                        or ""
-                    ),
-                }
-                if hasattr(fit, "data") and fit.data is not None
-                else {},
-                "model": {
-                    "name": model_label(getattr(fit, "model", None)),
-                    "n_points": _safe_n_points(fit),
-                    "n_free": _safe_n_free(fit),
-                    "chi2r": _safe_chi2r(fit),
-                    "parameters_all": _collect_param_list(
-                        fit, fit_uid=str(getattr(fit, "unique_identifier", "") or "")
-                    ),
-                }
-                if hasattr(fit, "model") and fit.model is not None
-                else {},
-            },
-        }
+        from chisurf.server.services.fits import get_fit_info
+
+        return get_fit_info(SessionState(fits=self._session_fits()), fit_index, fit_uid)
 
     def posterior(
         self,
@@ -728,7 +612,7 @@ class ChiSurfAPI:
         from chisurf.server.services import fits as _fits
 
         return _fits.fit_posterior(
-            SessionState(fits=_local_fits()),
+            SessionState(fits=self._session_fits()),
             fit_index=fit_index,
             fit_uid=fit_uid,
             engine=engine,
@@ -796,7 +680,7 @@ class ChiSurfAPI:
         from chisurf.server.services import fits as _fits
 
         return _fits.fit_reweight_prior(
-            SessionState(fits=_local_fits()),
+            SessionState(fits=self._session_fits()),
             priors=priors,
             fit_index=fit_index,
             fit_uid=fit_uid,
@@ -860,7 +744,7 @@ class ChiSurfAPI:
         from chisurf.server.services import fits as _fits
 
         return _fits.fit_derived(
-            SessionState(fits=_local_fits()),
+            SessionState(fits=self._session_fits()),
             fit_index=fit_index,
             fit_uid=fit_uid,
             names=names,
@@ -878,25 +762,12 @@ class ChiSurfAPI:
         if self.mode == "server" and self.client is not None:
             extra = {} if local_first is None else {"local_first": bool(local_first)}
             return self.client.fit__run(fit_index=fit_index, fit_uid=fit_uid, **extra)
-        fit, idx = _local_fit(fit_index, fit_uid)
-        if fit is None:
-            return {"ok": False, "error": "fit not found"}
-        try:
-            chi2_before = _safe_chi2(fit)
-            if local_first is not None and getattr(fit, "grouped_fits", None) is not None:
-                fit.run(local_first=bool(local_first))
-            else:
-                fit.run()
-            chi2_after = _safe_chi2(fit)
-            return {
-                "ok": True,
-                "fit_index": idx,
-                "fit_uid": str(getattr(fit, "unique_identifier", "") or ""),
-                "chi2_before": chi2_before,
-                "chi2_after": chi2_after,
-            }
-        except Exception as e:
-            return {"ok": False, "error": str(e)}
+        from chisurf.server.services import fits as fit_services
+        from chisurf.server.session import SessionState
+
+        return fit_services.run_fit(
+            SessionState(fits=self._session_fits()), fit_index, fit_uid, local_first=local_first
+        )
 
     def add_fit(
         self,
@@ -927,19 +798,10 @@ class ChiSurfAPI:
     ) -> dict[str, Any]:
         if self.mode == "server" and self.client is not None:
             return self.client.fit__remove(fit_indices=fit_indices, fit_uids=fit_uids)
-        fits = list(self._state.fits)
-        to_remove: set = set()
-        if fit_uids:
-            for i, f in enumerate(fits):
-                if str(getattr(f, "unique_identifier", "")) in fit_uids:
-                    to_remove.add(i)
-        if fit_indices:
-            to_remove.update(int(i) for i in fit_indices if 0 <= int(i) < len(fits))
-        if not to_remove:
-            return {"ok": False, "error": "no fits specified"}
-        kept = [f for i, f in enumerate(fits) if i not in to_remove]
-        self._state.fits[:] = kept
-        return {"ok": True, "removed_count": len(to_remove)}
+        # The service also takes the fits out of the global fits that hold them and ends the links.
+        from chisurf.server.services.fits import remove_fits
+
+        return remove_fits(self._state, fit_indices, fit_uids)
 
     def clear_fits(self) -> dict[str, Any]:
         if self.mode == "server" and self.client is not None:
@@ -954,14 +816,18 @@ class ChiSurfAPI:
             return self.client.fit__create(
                 dataset_index=dataset_index, model_name=model_name, fit_name=fit_name
             )
-        return {"ok": False, "error": "fit.create requires server mode for server-side creation"}
+        from chisurf.server.services.fits import fit_create
+
+        return fit_create(
+            self._state, dataset_index=dataset_index, model_name=model_name, fit_name=fit_name
+        )
 
     def fit_update(
         self, fit_index: int | None = None, fit_uid: str | None = None
     ) -> dict[str, Any]:
         if self.mode == "server" and self.client is not None:
             return self.client.fit__update(fit_index=fit_index, fit_uid=fit_uid)
-        fit, _ = _local_fit(fit_index, fit_uid)
+        fit, _ = _resolve_indexed(self._session_fits(), fit_index, fit_uid)
         if fit is None:
             return {"ok": False, "error": "fit not found"}
         try:
@@ -969,7 +835,7 @@ class ChiSurfAPI:
                 from chisurf.core.fitting.link_propagation import refresh_link_followers
 
                 fit.update()
-                refresh_link_followers(_local_fits(), fit)
+                refresh_link_followers(self._session_fits(), fit)
                 return {"ok": True}
             return {"ok": False, "error": "fit has no update method"}
         except Exception as e:
@@ -1139,7 +1005,9 @@ class ChiSurfAPI:
             return self.client.parameter__get(
                 parameter_name=parameter_name, fit_index=fit_index, fit_uid=fit_uid
             )
-        _, p, error = _local_parameter(parameter_name, fit_index, fit_uid)
+        _, p, error = _local_parameter(
+            parameter_name, fit_index, fit_uid, fits=self._session_fits()
+        )
         if error is not None:
             return error
         return {
@@ -1163,17 +1031,17 @@ class ChiSurfAPI:
                 parameter_name=parameter_name, value=value, fit_index=fit_index, fit_uid=fit_uid
             )
         fit, p, error = _local_parameter(
-            parameter_name, fit_index, fit_uid, require_parameters=True
+            parameter_name, fit_index, fit_uid, require_parameters=True, fits=self._session_fits()
         )
         if error is not None:
             return error
         try:
             p.value = float(value)
-            if hasattr(fit.model, "update_model"):
+            if hasattr(fit.model, "update"):
                 from chisurf.core.fitting.link_propagation import refresh_link_followers
 
                 fit.model.update()
-                refresh_link_followers(_local_fits(), fit)
+                refresh_link_followers(self._session_fits(), fit)
             if hasattr(fit.model, "finalize"):
                 fit.model.finalize()
             return {"ok": True}
@@ -1188,7 +1056,7 @@ class ChiSurfAPI:
                 parameter_name=parameter_name, fixed=fixed, fit_index=fit_index, fit_uid=fit_uid
             )
         fit, p, error = _local_parameter(
-            parameter_name, fit_index, fit_uid, require_parameters=True
+            parameter_name, fit_index, fit_uid, require_parameters=True, fits=self._session_fits()
         )
         if error is not None:
             return error
@@ -1212,7 +1080,7 @@ class ChiSurfAPI:
                 fit_uid=fit_uid,
             )
         fit, p, error = _local_parameter(
-            parameter_name, fit_index, fit_uid, require_parameters=True
+            parameter_name, fit_index, fit_uid, require_parameters=True, fits=self._session_fits()
         )
         if error is not None:
             return error
@@ -1229,7 +1097,7 @@ class ChiSurfAPI:
     def model_finalize(self, fit_index: int = 0, fit_uid: str | None = None) -> dict[str, Any]:
         if self.mode == "server" and self.client is not None:
             return self.client.model__finalize(fit_index=fit_index, fit_uid=fit_uid)
-        fit, _ = _local_fit(fit_index, fit_uid)
+        fit, _ = _resolve_indexed(self._session_fits(), fit_index, fit_uid)
         if fit is None:
             return {"ok": False, "error": "fit not found"}
         try:
@@ -1250,7 +1118,7 @@ class ChiSurfAPI:
             return self.client.model__set_parse_function(
                 parse_function=parse_function, fit_index=fit_index, fit_uid=fit_uid
             )
-        fit, _ = _local_fit(fit_index, fit_uid)
+        fit, _ = _resolve_indexed(self._session_fits(), fit_index, fit_uid)
         if fit is None:
             return {"ok": False, "error": "fit not found"}
         try:
@@ -1272,7 +1140,9 @@ class ChiSurfAPI:
                 fit_index=fit_index,
                 fit_uid=fit_uid,
             )
-        _, p, error = _local_parameter(parameter_name, fit_index, fit_uid, require_parameters=True)
+        _, p, error = _local_parameter(
+            parameter_name, fit_index, fit_uid, require_parameters=True, fits=self._session_fits()
+        )
         if error is not None:
             return error
         try:
@@ -1744,6 +1614,7 @@ class ChiSurfAPI:
             if not isinstance(attached, dict) or attached.get("ok") is not True:
                 raise RuntimeError("Remote owner did not accept GUI presentation ownership")
         install_proxies(self.client)
+        self._own_session = False
         self._state = SessionState(
             datasets=getattr(cs, "imported_datasets", []),
             fits=getattr(cs, "fits", []),

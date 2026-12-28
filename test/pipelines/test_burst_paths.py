@@ -124,6 +124,61 @@ def test_windows_without_their_channel_width_are_refused_in_words(pie, workspace
     assert "need the channel width they are in" in done.output
 
 
+def test_a_run_without_an_acceptor_detector_has_no_acceptor(pie, workspace):
+    """One colour (G|G alone): no tool takes channels 1 and 9, or the donor again, for the acceptor."""
+    from chisurf.plugins.burst.burst_2cde.backend import services as two_cde
+    from chisurf.plugins.burst.burst_bva.backend import services as bva
+    from chisurf.plugins.burst.burst_gs.core import load_photons
+    from chisurf.plugins.burst.burst_h2mm.backend import services as h2mm
+
+    setup = pie.truth.setup("one colour")
+    setup["detectors"] = {"G|G": setup["detectors"]["G|G"]}
+    (one,) = search([pie.write(workspace / "data" / "one.ptu")], setup)
+    before = results(one)
+    said = "the detector setup has no acceptor (R|G) detector"
+    for compute in (two_cde.compute_2cde_handler, bva.compute_bva_handler, h2mm.compute_handler):
+        answer = compute(analysis_folder=one)
+        assert not answer["ok"] and said in str(answer), (compute, answer)
+    with pytest.raises(ValueError, match="no acceptor"):
+        load_photons([one], workspace)
+    for module, *args in (
+        ("burst_2cde", "compute"),
+        ("burst_bva", "compute"),
+        ("burst_h2mm", "compute"),
+        ("burst_gs",),
+    ):
+        result = command(module, *args, one, code=1)
+        assert said in result.output and "Traceback" not in result.output, (module, result.output)
+    assert results(one) == before
+    # channels given by hand are the person's own word
+    command("burst_2cde", "compute", one, "--acceptor-channels", "1")
+    assert "2cde fret" in results(one)
+
+
+@pytest.mark.parametrize(
+    "names, pair",
+    [
+        (["G|G", "R|R"], ("G|G", "acceptor")),
+        (["G|G", "B|B", "G|B"], ("G|G", "acceptor")),
+        (["donor p", "donor s"], ("donor p", "acceptor")),
+        (["B|B", "G|B"], ("B|B", "G|B")),
+        (["G|G", "Y|G"], ("G|G", "Y|G")),
+        (["left", "right"], ("left", "right")),
+        (["R|G"], ("donor", "R|G")),
+    ],
+)
+def test_a_detector_that_cannot_be_the_acceptor_is_not_taken_for_it(names, pair):
+    from chisurf.core.fluorescence.burst.streams import fret_pair_from_workflow
+
+    detectors = {name: {"chs": [i]} for i, name in enumerate(names)}
+    found = fret_pair_from_workflow({"channel_settings": {"detectors": detectors}})
+    assert found["names"] == pair
+    for part, name in zip(("donor", "acceptor"), pair):
+        assert found["settings"][f"{part}_channels"] == (
+            [names.index(name)] if name in names else []
+        )
+
+
 def test_a_service_given_only_the_run_reads_its_channels(run):
     """The donor and acceptor of the run, not the defaults (0,8 and 1,9, ungated)."""
     from chisurf.plugins.burst.burst_bva.backend import services as bva
@@ -154,6 +209,80 @@ def test_the_factors_need_the_background_and_say_so(run, pie):
         assert abs(result["factors"][name] - truth) < abs(without[name] - truth)
     assert "background" in results(run)
     assert calibrated(run)["factors"] == result["factors"]  # from now on it is the run's own
+
+
+def test_the_window_calibrates_like_the_command(hub, pie, workspace):
+    """Accurate FRET in the Burst Analysis window: its background is there, nothing is typed."""
+    window = hub(pie.truth, advanced=True)
+    (run,) = window.search(split(pie, workspace / "data", 1))
+    step = window.open("accurate_fret")
+    step.controller.run()
+    window.settle()
+    assert step.model.result is not None, step.controller.status
+    found = step.model.result.calibration.calibration
+    factors = {n: float(getattr(found, n)) for n in FACTORS}
+    assert_near(factors, pie.truth)
+    command_line = calibrated(run)["factors"]
+    assert [factors[n] for n in FACTORS] == pytest.approx(
+        [command_line[n] for n in FACTORS], abs=0.01
+    )
+
+
+def test_an_undetermined_factor_is_said_beside_the_result(hub, workspace):
+    """Without donor-only molecules alpha stays at 0 and moves every efficiency: the status line and
+    the command say so, not only the report."""
+    photons = simulate(Truth(excitation="pie", seconds=30.0, donor_only=0.0, seed=3))
+    window = hub(photons.truth, advanced=True)
+    (run,) = window.search([photons.write(workspace / "data" / "m.ptu")])
+    step = window.open("accurate_fret")
+    step.controller.run()
+    window.settle()
+    assert "alpha was neither identified" in step.controller.status
+    done = command("accurate_fret", run, "--as-json", "--bootstrap", "0", "--no-store")
+    assert "alpha was neither identified" in done.stderr and json.loads(done.stdout)
+
+
+@pytest.fixture(scope="module")
+def crowded():
+    """Forty molecules in the box: some are always in the focus and no stretch shows the background.
+    The tail over all photons is 5 to 11 times too high there, so it does not take its place."""
+    return simulate(Truth(excitation="pie", seconds=4.0, molecules=40.0, seed=1))
+
+
+def test_a_background_that_is_not_determined_is_said_and_not_subtracted(crowded, workspace):
+    from chisurf.core.fluorescence.burst.variance import analyse_run
+    from chisurf.plugins.burst.workspace_io import estimate_run_background
+
+    (run,) = search([crowded.write(workspace / "crowded.ptu")], crowded.truth.setup("probe"))
+    said = "Background not determined: only"
+    rates = estimate_run_background(run)
+    assert rates == {} and "background level" in rates.reason
+    done = command(
+        "accurate_fret", run, "--as-json", "--bootstrap", "2", "--no-store", "--estimate-background"
+    )
+    assert said in done.stderr and "Nothing is subtracted" in done.stderr
+    json.loads(done.stdout)
+    _results, notes = analyse_run(run, analyses={"sva": None}, store_results=False)
+    assert any(said in n and "bounds are shot noise only" in n for n in notes), notes
+
+
+def test_the_window_says_which_background_it_has(hub, crowded, workspace):
+    """The background step says that the photons around the bursts gave none. Burst MLE, which runs
+    ahead, models it from its decays; Accurate FRET takes that and names it."""
+    window = hub(crowded.truth, advanced=True)
+    window.search([crowded.write(workspace / "crowded.ptu")])
+    estimate = window.open("background").model
+    window.settle()
+    assert "Background not determined: only" in estimate.status, estimate.status
+    assert "not subtracted from the bursts" in estimate.status
+    accurate = window.open("accurate_fret")
+    accurate.controller.run()
+    window.settle()
+    shown, model = accurate.controller.status, accurate.model
+    assert "model of Burst MLE" in shown and "model of Burst MLE" in model.results_text, shown
+    assert ". Background from the" in shown, shown  # a sentence of its own after the notes
+    used = [model.background_dd, model.background_da, model.background_aa]
+    assert used == pytest.approx([0.85] * 3, rel=0.7)  # simulated: 0.85 kHz per detector and gate
 
 
 def test_the_fret_check_agrees_with_the_search(run, pie, workspace):

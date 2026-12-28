@@ -37,8 +37,8 @@ detection channels, both after a polarizer, record this:
 The subscripts name the two states of the excitation/emission polarizers, hence
 the **VV / VH** convention ChiSurf uses for the two stacked polarized decays. A
 third, **magic-angle (VM)** configuration sets the emission polarizer to
-$54.7^\circ$, where $I_\parallel$ and $2I_\perp$ contribute equally so the
-recorded decay is *free of anisotropy* and gives the pure intensity decay
+$54.7^\circ$. There the detector sees $I_\parallel/3 + 2I_\perp/3$, so the
+recorded decay is *free of anisotropy* and proportional to the total intensity
 $I(t)=I_\parallel + 2I_\perp$.
 
 ## The anisotropy function and the G-factor
@@ -83,27 +83,13 @@ therefore gives G = 2 and r = 0. Applying that same ratio to VV instead creates
 spurious anisotropy. Background subtraction can leave bins with a zero total
 signal; their anisotropy is undefined, rather than a measured zero.
 
-The [native G-factor workflow](../guides/91_vv_vh_g_factor.md) reports both
-the tail-matched ratio and its standard deviation, with separate channel
-backgrounds when correction is enabled. A slow reference can estimate a
-single linked mixing value, but an absent or invalid estimate does not justify
-erasing a detector's stored mixing. The calibration helper preserves those
-values until a valid estimate or an explicit manual override is supplied;
-manual zero is an intentional override. Closing a completed calibration
-publishes its valid result once, with uncertainty and timing/provenance,
-while busy or failed calculations leave the stored calibration unchanged.
-Synthetic demonstrations and noisy bundled test decays exercise the
-calculation; their fitted ratios are not measured calibration ground truth.
-
-The detector editor's independent TTTR reference has its own reading context.
-Its effective binned time step initializes the slow-reference calculation;
-raw detector tail endpoints are divided by the binning for the calculator
-and multiplied back on application. Reading that reference keeps the active
-measurement and its timing/preview in place. A timing-only SET header has no
-reference photons and is rejected. A changed input or selected definition
-requires a fresh reference handoff to establish the correct provenance.
-The separate loaded-preview G estimate is unarchived and does not establish
-a new reference calibration. See the [detector workflow](../guides/87_channel_definition.md#6-independent-reference-calibration).
+The tool **VV/VH G-Factor** measures $G$ by tail matching and reports its
+standard deviation; it subtracts a background per channel when that correction
+is switched on ({doc}`/guides/91_vv_vh_g_factor`). A slowly rotating reference
+can in addition give one common value for $l_1$ and $l_2$. The detector setup
+stores $G$, $l_1$ and $l_2$ for each detector; a calibration that fails leaves
+the stored values as they are
+([detector setup, reference calibration](../guides/87_channel_definition.md#6-independent-reference-calibration)).
 
 ## The fundamental anisotropy $r_0$
 
@@ -238,21 +224,21 @@ shape, which is the honest thing to do: the decay constrains the correlation
 times, and mapping those onto an axial ratio needs a model the data cannot
 supply on its own.
 
-The direct VV/VH host reports an average over its selected finite channel
-region as r-infinity. Record the region and channel-time calibration when
-comparing that readout with a physical long-time anisotropy. Its native window
-geometry affects the display, while file reload and settings restore recompute
-the same channel arrays.
+The tool **VV/VH Anisotropy Decay** reports as $r_\infty$ the mean of $r(t)$
+over the channel range you select. It is a property of that range, not a fitted
+long-time limit: note the range and the channel width with the number.
 
 ## Practical notes and pitfalls
 
 **Calibration first.** The $G$ factor is not optional. It corrects the unequal
 transmission/detection of the two polarizations, and an uncorrected $G$ biases $r(t)$ at *every*
 time point — including $r_0$ and $r_\infty$, the two numbers usually of interest. ChiSurf's decay
-models start at $G = 1$, $l_1 = 0.0308$ and $l_2 = 0.0368$, the mixing factors of a high-NA
-water-immersion objective (Lazy Lifetime Analysis starts at $l_1 = l_2 = 0$). These are placeholders
-to be replaced with values measured on your instrument, not safe defaults; for a cuvette instrument
-with low-aperture collection set $l_1 = l_2 = 0$. $l_1, l_2$ describe polarization mixing from the
+models take the start values of $G$, $l_1$ and $l_2$ from the dataset: the reader writes there what
+its form says (**g-factor**, **l1**, **l2**; 1, 0 and 0 unless you change them). Lazy Lifetime
+Analysis starts at $G = 1$ and $l_1 = l_2 = 0$. Replace them with the values
+measured on your instrument. $l_1 = l_2 = 0$ is right for a cuvette instrument with low-aperture
+collection; a high-NA water-immersion objective has values near $l_1 = 0.031$ and $l_2 = 0.037$
+(the values the simulated acquisition uses). $l_1, l_2$ describe polarization mixing from the
 high-aperture objective and matter most in confocal geometries.
 
 **$r_0$ is a ceiling, and fitted values above it signal a problem.** The
@@ -275,19 +261,10 @@ true constant offset, so the split between "slow tumbling" and "hindered" is a
 modelling choice as much as a measurement, and depends on how many lifetimes of
 decay you actually recorded.
 
-:::{note}
-Multi-component rotation spectra $[\beta_1, \rho_1, \beta_2, \rho_2, \dots]$ are
-honoured in full — the amplitudes sum to $r(0) = r_0$. (A long-standing indexing
-bug made the time-domain simulation helper `vm_rt_to_vv_vh` use only the first
-$(\beta,\rho)$ pair; it is fixed, and the fitting path was never affected.)
-:::
-
-The native wizard configures shared lifetime, rotational and correction
-parameters for its VV, VH and global fit groups. Separate normalized IRFs remain
-associated with their polarization channels. Creating a linked group does not
-establish convergence or agreement with the data; those require fitting and
-residual inspection. Host dimensions change component layout, not the spectra
-or normalization.
+The **Anisotropy Wizard** creates a fit of the VV decay, a fit of the VH decay
+and a global fit in which both share the lifetimes, the rotation and the
+correction parameters. Each channel keeps its own IRF. Linking the parameters
+does not make the fit good: run it and look at the residuals of both channels.
 
 ## Coupling to the intensity decay (VV/VH combined fit)
 
@@ -309,10 +286,7 @@ depolarization term. That placement is the one the corrected estimator at the
 top of this page inverts —
 $r = (f_\parallel - G\,f_\perp)/\big((1-3l_2) f_\parallel + (2-3l_1)\,G\,f_\perp\big)$
 returns exactly the $r(t)$ the pair was built from, for any $G$, $l_1$, $l_2$
-{cite}`schaffer1999`. The time-domain kernel and the spectrum-domain kernel the
-fitting models call build the same pair (until 2026-10-14 the spectrum kernel
-mixed $l_1, l_2$ as a 2×2 matrix of two ideal channels, which this correction
-does not invert).
+{cite}`schaffer1999`.
 
 Both channels are then reconvolved with the IRF and compared to the measured
 VV and VH histograms in **one combined fit**, with the lifetimes shared (linked)
@@ -320,8 +294,9 @@ across the two channels and the calibration parameters $G$, $l_1$, $l_2$ held
 in common. Fitting the two polarizations jointly — rather than forming the noisy
 ratio $r(t)$ and fitting that — keeps the Poisson statistics correct and lets
 short $\rho_i$ shorter than the IRF width be recovered from the *shape*
-difference between the channels. ChiSurf supports both a single stacked
-`vv/vh` dataset and a linked two-fit group (`vv` + `vh`).
+difference between the channels. A file that holds the VV decay followed by the
+VH decay is read as two datasets, *VV* and *VH*; each gets its own fit, and a
+global fit links them.
 
 ### The joint fit in Lazy Lifetime Analysis
 
@@ -349,8 +324,94 @@ $G$ = 1.2 fitted at $G$ = 1.0, $\chi^2_r$ rises to 1.40 and $\rho$ moves from 1.
 to 2.6 ns. Measured recoveries and the comparison with ChiSurf's linked global
 fit are in {doc}`/guides/76_decay_analysis_tools`.
 
+(concept-anisotropy-summary)=
+## Model summary
+
+This is what the decay models of the experiment TCSPC compute when
+**Polarization** in the box **Anisotropy** is *VV (parallel)*, *VH (perpendicular)* or
+*VV/VH (both together)*. With *VM (magic angle)* the box has no effect and the model is the one of
+{ref}`concept-tcspc-lifetime-summary`. A fit starts with the polarization
+that the reader recorded for its curve (VV, VH or magic angle). Curves without
+such a record start as *VM (magic angle)* when one is fitted alone, and as
+*VV (parallel)* and *VH (perpendicular)* in turn when two are fitted together.
+
+**Assumptions.** All species share one anisotropy decay $r(t)$ (no associated
+anisotropy). $r(t)$ is a sum of exponentials. $G$, $l_1$ and $l_2$ are known
+from a calibration.
+
+**Fitted equation.** With the intensity decay
+$F(t) = \sum_i x_i e^{-t/\tau_i}$:
+
+$$
+r(t) = r_0 \sum_j b_j\, e^{-t/\rho_j}, \qquad \sum_j b_j = 1,
+$$
+
+$$
+F_\mathrm{VV}(t) = F(t)\,\big[1 + (2-3l_1)\,r(t)\big], \qquad
+F_\mathrm{VH}(t) = \frac{F(t)\,\big[1 - (1-3l_2)\,r(t)\big]}{G}.
+$$
+
+Each channel then replaces $I(t)$ in the equation of
+{ref}`concept-tcspc-lifetime-summary`: convolution with the IRF, scatter,
+background, pile-up, linearization. The choice *VV/VH (both together)* models the sum
+$F_\mathrm{VV} + F_\mathrm{VH}$ on one time axis, for a detector that records
+both polarizations together. The amplitudes $\beta_j$ used further up on this
+page are $\beta_j = r_0 b_j$.
+
+**Parameters as the program shows them** (box **Anisotropy**).
+
+| Name | Symbol | Unit | Meaning |
+|---|---|---|---|
+| **Polarization** | | | which channel the dataset is: *VM (magic angle)*, *VV (parallel)*, *VH (perpendicular)* or *VV/VH (both together)*, the sum of both |
+| `r0` | $r_0$ | 1 | fundamental anisotropy; starts at 0.38, bounded to 0…0.4 |
+| `g` | $G$ | 1 | ratio of the sensitivities, VV over VH; divides the VH channel; starts at **g-factor** of the reader's form (1) |
+| `l1`, `l2` | $l_1$, $l_2$ | 1 | mixing of the polarizations by the objective; start at **l1**, **l2** of the reader's form (0) |
+| `b_j` | $b_j$ | 1 | fraction of rotation $j$, between 0 and 1; the program normalises the sum to 1 |
+| `ρ_j` | $\rho_j$ | ns | rotational correlation time of rotation $j$; the upper bound starts at the excitation period 1/`rep` |
+
+One or two rotations can be added. A rotation slower than the excitation
+period (a large protein with an 80 MHz laser) needs a higher upper bound: type
+it into the column *Hi* of the row. A residual anisotropy $r_\infty$ is a
+rotation with a fixed, very long $\rho$ (for example 10⁶ ns, after raising
+*Hi*); then $r_\infty = r_0 b_j$.
+
+**Objective and uncertainty.** As for every decay fit:
+{ref}`concept-tcspc-lifetime-summary`, {ref}`concept-fitting-objectives`,
+{ref}`concept-parameter-uncertainty`. In a global fit of VV and VH the sum
+runs over both decays.
+
+**Corrections and their order.** (1) $r(t)$ and $F(t)$ give the two ideal
+channels. (2) $l_1$, $l_2$. (3) $G$. (4) Everything of the lifetime model, for
+each channel with its own IRF.
+
+**Where the model fails.** A wrong $G$ is not absorbed by another parameter; it
+biases $r_0$ and $\rho$. Scattered light is fully polarized and raises the
+apparent $r_0$ in VV. A $\rho$ much longer than the lifetime cannot be told
+from $r_\infty$. If species with different lifetimes rotate differently, one
+$r(t)$ for all of them is wrong.
+
+**Checked.** VV and VH of the model `Lifetime` (4 ns; $r_0$ = 0.38; rotations
+0.7 × 0.5 ns and 0.3 × 12 ns) against the equations computed separately, for
+$G$ = 1.3 with $l_1$ = 0.03 and $l_2$ = 0.04, and for $G$ = 2 and $G$ = 0.5 with
+$l_1 = l_2 = 0.1$: the largest deviation is 0.7 % in VV and 0.3 % in VH (at the
+rising edge, from the integration rule of the convolution). Amplitudes 0.35 and
+0.15 give the same curves as 0.7 and 0.3. With $b$ = 0.6 at 1.5 ns and 0.4 at
+10⁶ ns the curves hold $r$ = 0.1642 and 0.1526 at 4.4 ns and 10.8 ns after the
+pulse (expected 0.1641 and 0.1522). The choice *VV/VH (both together)* agrees with the sum of
+the two equations within 0.5 %. This needs IMP.bff 0.15 or later; earlier
+builds applied $l_1$, $l_2$ after the division by $G$.
+
+**Module.** The polarized channels are built by the node
+`PhotophysicsAnisotropySpectrumNode` of IMP.bff; ChiSurf's side is
+{src}`chisurf/core/models/tcspc/classic_editor.py#Anisotropy`. The same
+equations outside a fit:
+{src}`chisurf/core/fluorescence/anisotropy/decay.py#vm_rt_to_vv_vh`.
+
+**References.** {cite}`schaffer1999`, {cite}`koshioka1995`, {cite}`lakowicz2006`.
+
 ## See also
 
+- Introduction: {ref}`intro-decays`. Symbols: {ref}`symbols-and-units`.
 - Fundamentals: {ref}`fundamentals-polarization` (photoselection, the 0.4
   ceiling, what depolarizes besides rotation).
 - Guide: {doc}`/guides/10_lifetime_anisotropy_fitting`; the joint VV/VH fit of

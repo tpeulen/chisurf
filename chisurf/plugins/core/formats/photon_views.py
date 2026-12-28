@@ -91,3 +91,38 @@ def photon_column(tttr: Any, name: str) -> np.ndarray:
         if hasattr(tttr, attribute):
             return np.asarray(getattr(tttr, attribute))
     raise AttributeError(f"{type(tttr).__name__} has no {name}")
+
+
+#: What tttrlib writes into ``event_types`` for a marker (a photon is 0).
+MARKER = 1
+
+
+def photon_mask(tttr: Any) -> np.ndarray:
+    """Which events of *tttr* are photons: all but the markers of a scanner.
+
+    A scan's line and frame markers are events with a routing channel of their own numbering (1, 2,
+    4), which detectors use as well. Selecting detector 1 then gives its photons and every line
+    start: a peak in the first channel of a decay, a period of one line in a correlation. An image
+    needs the markers; whatever counts, bins or correlates photons does not.
+
+    Some files have no event types at all (a ``.sm`` file is read with arbitrary values in that
+    column), so the column is used only while it holds nothing but photons and markers.
+    """
+    try:
+        kinds = photon_column(tttr, "event_types")
+    except AttributeError:
+        kinds = np.empty(0, dtype=np.int8)
+    if kinds.size == 0:
+        return np.ones(photon_column(tttr, "micro_times").size, dtype=bool)
+    if kinds.max() != MARKER or kinds.min() < 0:
+        return np.ones(kinds.size, dtype=bool)
+    return kinds != MARKER
+
+
+def photons_only(tttr: Any) -> Any:
+    """*tttr* without its markers (:func:`photon_mask`); the same object when it has none.
+
+    Photon indices (a burst table) count the events of the whole stream: apply them before.
+    """
+    mask = photon_mask(tttr)
+    return tttr if mask.all() else tttr[np.flatnonzero(mask)]

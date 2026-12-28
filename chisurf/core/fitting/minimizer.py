@@ -140,6 +140,8 @@ from typing import TYPE_CHECKING
 import numpy as np
 
 import chisurf.logging
+from chisurf.core.fitting.curvature import covariance_from_jacobian, is_well_conditioned
+from chisurf.core.fitting.result_mark import conditions_digest
 from chisurf.core.math.optimization import OptimizationCancelled
 
 try:
@@ -1190,19 +1192,12 @@ def _graph_cache_key(fit, model):
     nothing), the model and data objects, the arrays the node copied, and the
     fit window that decides which slice of them it copied.
 
-    **The data arrays are deliberately not in the key.** ``DataCurve.x`` and
-    ``.y`` build a fresh array on every access, so ``id()`` of them is the
-    address of a temporary that CPython immediately reuses -- two consecutive
-    reads compare *equal* while two reads either side of a call compare
-    *unequal*, which is the worst of both. Measured while writing this: the
-    key never matched and the cache never hit.
-
-    So what is keyed is the structure and the window, and the cache is
-    additionally dropped at the top of every :meth:`Fit.run`. **What that
-    leaves uncovered**, said plainly: mutating a data buffer in place between
-    two analyses of the same finished fit. Fingerprinting the contents would
-    mean reading the whole array on every call, which is the transport this
-    exists to remove.
+    The contents -- data arrays, instrument response, settings, the values of
+    the fixed parameters -- are keyed by their digest
+    (:func:`~chisurf.core.fitting.result_mark.conditions_digest`), not by
+    ``id()``: ``DataCurve.x`` and ``.y`` build a fresh array on every access.
+    Without them another response loaded after the fit left the graph of the
+    old one in place, and the interval of a derived quantity was the old one's.
     """
     try:
         free = getattr(model, "parameters", [])
@@ -1218,6 +1213,9 @@ def _graph_cache_key(fit, model):
             tuple(id(p) for p in free),
             getattr(fit, "xmin", None),
             getattr(fit, "xmax", None),
+            tuple(
+                conditions_digest(member) for member in getattr(fit, "grouped_fits", None) or [fit]
+            ),
         )
     except Exception:
         return None
@@ -1280,8 +1278,8 @@ def curvature_over_the_graph(fit, model, epsilon=None, what="covariance"):
     epsilon : float, optional
         Relative step; ``None`` means chisurf's ``FINITE_DIFFERENCE_STEP``.
     what : {"covariance", "jacobian"}
-        The pseudo-inverse of ``J J'`` over the parameters that move the
-        objective, or the raw ``(p, m)`` Jacobian with every row kept.
+        The inverse of ``J J'`` over the parameters that the data determine,
+        or the raw ``(p, m)`` Jacobian with every row kept.
 
     Returns
     -------
@@ -1301,13 +1299,10 @@ def curvature_over_the_graph(fit, model, epsilon=None, what="covariance"):
     try:
         if what == "jacobian":
             return m.jacobian(x, step, 0.0)
-        cov, used = m.finite_difference_covariance_at(x, step, 0.0)
+        return covariance_from_jacobian(m.jacobian(x, step, 0.0))
     except Exception as e:
         chisurf.logging.warning(f"curvature: the graph would not evaluate ({e})")
         return None
-    if cov.size == 0:
-        return None
-    return cov, used
 
 
 def _covariance_at_the_solution(m, free, x, options):
@@ -1325,7 +1320,7 @@ def _covariance_at_the_solution(m, free, x, options):
     refuses every real TCSPC fit, whose free vector runs from a scatter
     fraction of 1e-5 to a lifetime of 3.15.
 
-    **The finite-difference covariance** (`Minimizer.compute_covariance`)
+    **The finite-difference covariance** (`Minimizer.jacobian`)
     costs ``p + 1`` evaluations, but of the *graph* -- in C++, with the data
     already in the node -- rather than ``p + 1`` trips through
     `Model.update()`. It uses :func:`approx_grad`'s step rule,
@@ -1336,8 +1331,11 @@ def _covariance_at_the_solution(m, free, x, options):
     deviations across the parse, TCSPC, VV and FRET fixtures, including the
     FRET fit dropping the same `E_FRET` column.
 
-    So: the free one when it is trustworthy, and the C++ one beneath it. The
-    numpy path is no longer reached for anything that built a graph.
+    So: the free one when it is trustworthy, and beneath it the derivatives the
+    graph takes in C++, inverted by
+    :func:`~chisurf.core.fitting.curvature.covariance_from_jacobian`, which
+    leaves out what the data do not determine. The numpy model is no longer
+    differenced for anything that built a graph.
 
     Returns
     -------
@@ -1351,16 +1349,27 @@ def _covariance_at_the_solution(m, free, x, options):
     ids = tuple(id(p) for p in free)
     if ier_is_success(m.status) and _forward_differences_resolved(x, options.get("epsfcn")):
         cov = m.covariance
-        if cov.shape == (len(free), len(free)) and np.all(np.diag(cov) > 0.0):
+        if cov.shape == (len(free), len(free)) and is_well_conditioned(cov):
             return cov, list(range(len(free))), ids
     try:
-        cov, used = m.finite_difference_covariance()
+        jacobian = np.array(m.jacobian([float(v) for v in m.x], 0.0, 0.0))
+        # A parameter held by its bound has no error bar, and the others are those beside it.
+        jacobian[on_bounds(m.x, [p.bounds if p.bounds_on else None for p in free])] = 0.0
+        cov, used = covariance_from_jacobian(jacobian)
     except Exception as e:  # a graph that will not evaluate
         chisurf.logging.warning(f"minimize: no covariance: {e}")
         return None
-    if cov.size == 0:
-        return None
     return cov, used, ids
+
+
+def on_bounds(values, bounds) -> list[int]:
+    """The positions of the *values* that are on one of their *bounds* (pairs, or ``None``)."""
+    found = []
+    for i, (value, pair) in enumerate(zip(values, bounds)):
+        limits = [float(b) for b in pair or () if b is not None and np.isfinite(b)]
+        if any(abs(float(value) - b) <= 1e-6 * max(abs(b), 1e-3) for b in limits):
+            found.append(i)
+    return found
 
 
 def ier_is_success(ier) -> bool:
@@ -1368,6 +1377,8 @@ def ier_is_success(ier) -> bool:
     return ier in _SUCCESS
 
 
+#: BFF's status of a run that stopped while its linear model still promised an improvement.
+STALLED = 9
 #: How many times a run that stopped on ``xtol`` is resumed from where it stopped.
 XTOL_RESTARTS = 4
 #: The relative chi2 drop a resumed run has to reach for another resume to be worth it.
@@ -1375,7 +1386,7 @@ XTOL_RESTART_GAIN = 1e-3
 
 
 def _run_restarting_on_xtol(m, observer=None) -> int:
-    """Run *m* (a bff minimiser), resuming it while an ``xtol`` stop was premature; MINPACK's ``info``.
+    """Run *m* (a bff minimiser), resuming it while its stop was premature; MINPACK's ``info``.
 
     ``info == 2`` means the trust region shrank below ``xtol`` relative to the parameters. On
     a coupled fit (a VV/VH global fit whose members were first fitted alone) lmdif gets there
@@ -1383,11 +1394,11 @@ def _run_restarting_on_xtol(m, observer=None) -> int:
     and the run reports success at chi2r 21.7 where pressing **Fit** once more reaches 1.4
     (bundled 8 ps recording). A resume starts with a fresh Jacobian and step bound. It is
     repeated only while it pays -- a run that has really converged stops after one resume
-    that gains nothing.
+    that gains nothing. ``STALLED`` is BFF's own word for the same: stopped, not at an optimum.
     """
     ier = m.run()
     for _ in range(XTOL_RESTARTS):
-        if ier != 2 or (observer is not None and observer.cancelled):
+        if ier not in (2, STALLED) or (observer is not None and observer.cancelled):
             break
         try:
             before = float(m.get_chi2())
@@ -1542,6 +1553,9 @@ def minimize(
         if fit is not None:
             fit._model_holds_the_fit = True
 
-    if ier not in _SUCCESS and ier != -1:
+    stopped = ier not in _SUCCESS and ier != -1
+    if fit is not None:
+        fit._run_message = str(m.message) if stopped else ""
+    if stopped:
         chisurf.logging.warning(f"minimize: {m.message}")
     return x, ier

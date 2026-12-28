@@ -34,7 +34,7 @@
                 {"type": "value", "attr": "box_frames", "label": "Box (frames)", "kind": "int", "minimum": 1, "maximum": 10000,
                  "description": "Temporal length of the moving-average box. It must be long compared with the number fluctuations you want to keep, or the subtraction removes the signal N&B measures."},
                 {"type": "value", "attr": "background", "label": "Background", "kind": "float", "decimals": 4,
-                 "description": "Constant counts per pixel dwell subtracted at the end (dark counts, scattered light)."},
+                 "description": "Counts per pixel dwell that come from no molecule (dark counts, scattered light). They are taken off the mean, and their shot noise off the variance."},
                 {"type": "value", "attr": "detrend_segments", "label": "Detrend segments", "kind": "int", "minimum": 0, "maximum": 1000,
                  "description": "Bleaching correction: fit a straight line to every pixel within each of this many time segments, subtract it and add the pixel mean back. 0 switches it off. A bleaching decay inflates σ² and therefore B; several short lines follow the decay where one cannot."}
               ]
@@ -47,7 +47,7 @@
               "n_col": 1,
               "sections": [
                 {"type": "value", "attr": "dead_time_ns", "label": "Dead time (ns)", "kind": "float", "minimum": 0.0, "maximum": 1000000.0, "decimals": 3,
-                 "description": "Detector dead time. Counts are corrected as k/(1 − k·τ/T) before the moments; it needs the pixel dwell T below. 0 switches the correction off."},
+                 "description": "Detector dead time. The mean and the variance are corrected for the photons it lost, so light that does not fluctuate has ε = 0; it needs the pixel dwell T below. 0 switches the correction off."},
                 {"type": "value", "attr": "pixel_dwell_us", "label": "Pixel dwell (µs)", "kind": "float", "minimum": 0.0, "maximum": 1000000.0, "decimals": 4,
                  "description": "Time the beam spends on one pixel; only used by the dead-time correction."},
                 {"type": "value", "attr": "gain", "label": "Gain S", "kind": "float", "minimum": 0.0, "decimals": 5,

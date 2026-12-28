@@ -201,7 +201,7 @@ become the fractions used here via $f_i = a_i\tau_i / \sum_j a_j\tau_j$.
 
 - Concept: {ref}`concept-imaging-flim-phasor`.
 - Guide: {doc}`24_scan_images` for phasor maps of real CLSM data.
-- Tool: `chisurf/plugins/calculator/phasor_calculator/` (Tools › Calculators);
+- Tool: `chisurf/plugins/calculator/phasor_calculator/` (Tools → Calculators);
   the geometry lives in
   `chisurf/plugins/microscopy/img_pixel_phasor/analysis.py`.
 

@@ -147,6 +147,7 @@
           ],
           "description": "Switches for the amplitude normalisation of the species."
         },
+        {"type": "info", "source": "pile_up_note", "description": "What the pile-up correction lacks."},
         {
           "type": "parameter_group_table",
           "target": "corrections",

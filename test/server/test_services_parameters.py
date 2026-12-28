@@ -67,7 +67,8 @@ class TestParametersService:
         result = set_parameter_value(state, parameter_name="tau", value=2.5, fit_index=0)
         assert result["ok"]
         assert p.value == 2.5
-        model.update.assert_called_once()
+        fit.update.assert_called_once()  # computes the curve once and outdates the results
+        model.update.assert_not_called()
 
     def test_set_parameter_fixed(self):
         p = MagicMock()

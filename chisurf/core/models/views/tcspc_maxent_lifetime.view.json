@@ -16,26 +16,12 @@
           "name_attr": "irf"
         },
         {
-          "type": "choice",
-          "target": "convolve",
-          "attr": "mode",
-          "label": "Excitation",
-          "options": [
-            "per",
-            "exp",
-            "full"
-          ], "labels": ["Periodic", "Single pulse", "Full"],
-          "style": "radio",
-          "description": "Excitation scheme for the IRF convolution.",
-          "descriptions": ["Periodic excitation: the decay wraps around the repetition period (pulsed laser, tails overlap).", "Single excitation, truncated at the histogram window; no wrap-around.", "Full (numpy) convolution of one excitation with the model, without wrap-around."]
-        },
-        {
           "type": "parameter_group_table",
           "target": "convolve",
           "collapsible": false
         }
       ],
-      "description": "Convolution of the model decay with the instrument response function (IRF): IRF curve, excitation mode and IRF time shift."
+      "description": "Convolution of the model decay with the instrument response function (IRF): IRF curve and IRF time shift. The laser is taken as a pulse train."
     },
     {
       "type": "panel",

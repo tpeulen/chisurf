@@ -1422,7 +1422,7 @@ class BurstAnalysisHubApp(ToolHubApp):
             return "•"  # its bursts are those of the setup, files or settings before
         if self.step_done(role):
             return "✓"
-        if role in ("variance", "two_cde", "mle", "h2mm") and ctx.burst_folder:
+        if role in ("variance", "two_cde", "mle", "h2mm") and self.step_done("selection"):
             return "•"
         return ""
 
@@ -1639,17 +1639,15 @@ class BurstAnalysisHubApp(ToolHubApp):
             )
             parts.append(f"bursts: {shown}" if width >= 1000 else "bursts ready")
             count = len(ctx.bur_files)
+            # these two stand alone: behind the setup and the files their end, which says what to
+            # do, is cut off in a window of usual width
             if self._no_bursts:
-                parts[-1] = tr(
-                    "No bursts found: lower the threshold or the smallest number of photons in "
-                    "{step}"
-                ).format(step=self._step_name("selection"))
-            elif self.search_outdated():
-                parts[-1] = tr(
-                    "The bursts are from before the last change of the setup, files or search "
-                    "settings: run {step} again"
-                ).format(step=self._step_name("selection"))
-            elif self._without_bursts and self.selected in NEEDS_BURSTS:
+                return tr("No bursts found: lower the threshold or the minimum photons per burst")
+            if self.search_outdated():
+                return tr("Setup, files or search settings changed: run {step} again").format(
+                    step=self._step_name("selection")
+                )
+            if self._without_bursts and self.selected in NEEDS_BURSTS:
                 files = ", ".join(self._without_bursts)
                 parts.append(tr("left out, no bursts: {files}").format(files=files))
             elif count > 1 and self.selected in ONE_RUN_STEPS:

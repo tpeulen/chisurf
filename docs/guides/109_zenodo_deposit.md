@@ -7,7 +7,7 @@ tags: [guides, zenodo, deposit]
 
 # Uploading a record to Zenodo
 
-**File › Data › Zenodo deposit** ({src}`chisurf/plugins/core/zenodo_deposit/gui/app.py`). Theory:
+**File → Data → Zenodo deposit** ({src}`chisurf/plugins/core/zenodo_deposit/gui/app.py`). Theory:
 {doc}`../concepts/data_deposition`.
 
 The banner at the top always names the **one next step**; follow it and

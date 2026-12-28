@@ -71,3 +71,26 @@ def test_cli_without_frequency_skips_derived_maps(tmp_path, monkeypatch) -> None
     assert res.exit_code == 0, res.output
     assert "tau_phi" not in res.output
     assert "--frequency" in res.output
+
+
+def test_a_pixel_with_too_few_photons_has_no_phasor_and_no_lifetime() -> None:
+    """tttrlib marks it with g = s = -1, which read as a phase lifetime of 1/omega (1.989 ns)."""
+    from chisurf.core.fluorescence.imaging import phasor_frames, phasor_maps
+
+    class Image:
+        intensity = np.array([[[2, 400]]])
+
+        def get_phasor(self, tttr, irf, frequency, minimum, stack_frames):
+            return np.array([[[[-1.0, -1.0], [0.44, 0.495]]]])
+
+        def get_intensity(self):
+            return self.intensity
+
+    maps = phasor_maps(Image(), None, 80.0, n_ph_min=2)
+    assert np.isnan(maps["g"][0, 0]) and np.isnan(maps["s"][0, 0])
+    assert maps["n_photons"].tolist() == [[2, 400]]
+    derived = core.derived_phasor_maps(maps, 80.0)
+    assert np.isnan(derived["tau_phi"][0, 0]) and np.isnan(derived["tau_m"][0, 0])
+    assert np.nanmean(derived["tau_phi"]) == derived["tau_phi"][0, 1]
+    frames = phasor_frames(Image(), None, 80.0, n_ph_min=2)
+    assert np.isnan(frames["g"][0, 0, 0]) and frames["s"][0, 0, 1] == np.float32(0.495)

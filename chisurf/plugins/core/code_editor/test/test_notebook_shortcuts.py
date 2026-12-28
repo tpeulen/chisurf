@@ -72,3 +72,42 @@ def test_visible_run_button_executes_the_cell(monkeypatch, tmp_path):
     assert not notebook.is_running
     assert any("button executed" in output.get("text", "") for output in notebook.cells[0].outputs)
     notebook.close()
+
+
+def test_the_caret_chooses_the_cell_and_a_new_cell_stays_chosen(monkeypatch):
+    """A click into an editor selects its cell; a cell added afterwards is not deselected by the caret."""
+    from chisurf.plugins.core.code_editor.gui import notebook_app
+
+    notebook = NativeNotebook.new()
+    notebook.add_cell("code", index=1)
+    notebook.active_index = 0
+    io, storage, boxes = im.IO(), {}, {}
+    text_editor = notebook_app.im.text_editor
+
+    def noted(label, editor, *args, **kwargs):
+        result = text_editor(label, editor, *args, **kwargs)
+        boxes[id(editor)] = im.get_item_rect()
+        return result
+
+    monkeypatch.setattr(notebook_app.im, "text_editor", noted)
+
+    def frame():
+        with im.frame(RecordingPainter(), (0, 0, 1200, 900), io=io, storage=storage):
+            notebook.draw(1100, 820)
+
+    frame()
+    frame()
+    x, y, w, h = boxes[id(notebook.cells[1].editor)]
+    io.mouse_pos = (x + w / 2, y + h / 2)
+    io.mouse_down[0] = io.mouse_clicked[0] = True
+    frame()
+    io.mouse_down[0] = io.mouse_clicked[0] = False
+    io.mouse_released[0] = True
+    frame()
+    io.mouse_released[0] = False
+    assert notebook.active_index == 1
+    new = notebook.add_cell("code", index=0)
+    frame()
+    frame()
+    assert notebook.active_cell is new
+    notebook.close()

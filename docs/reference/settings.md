@@ -376,7 +376,7 @@ Sub‑sections:
   Used by the fit controls' error estimate and
   `chisurf.core.fitting.fit.sample_fit`:
   - **`method`** – sampling backend (shipped `blocked`). The list is not maintained here: the samplers advertise themselves in `chisurf.core.fitting.sample.SAMPLERS`, and the settings dialog is populated from it (`emcee` is accepted as the old name of `ensemble`)
-  - **`chain_format`** – how the chains are stored: `er4` (tab-separated text) or `hdf5` (compressed table, ~4x smaller). Both open in nDXplorer. Editable from the fit controls (⚙), which writes it back here
+  - **`chain_format`** – how the chains are stored: `er4` (tab-separated text) or `hdf5` (compressed table, ~4x smaller). Both open in nDXplorer. Editable from the fit controls (**Settings…**), which writes it back here
   - **`steps`** – number of steps per walker / chain
   - **`substeps`** – sampler steps between two recorded steps
   - **`n_runs`** – number of independent chains or restarts
@@ -546,7 +546,7 @@ once the window passes — nothing has to be reset.
 
 ### 1.13 `data_loading` (staging of slow files, plot budget)
 
-Read by `chisurf.plugins.core.formats.staging`; edited in **Settings ▸ Data loading…**.
+Read by `chisurf.plugins.core.formats.staging`; edited in **Settings → Data loading…**.
 
 - **`enabled`**  
   Copy a file to a local cache before reading it when its source is slow.
@@ -631,7 +631,7 @@ cycled for multiple data sets or used as theme colors by different plot types.
 
 ## 4. Resetting local settings
 
-**Settings ▸ Reset local settings** deletes the settings files of the settings
+**Settings → Reset local settings** deletes the settings files of the settings
 folder (`~/.chisurf`), so the shipped values apply at the next start.
 
 Resetting affects settings only. The settings folder also holds user data —

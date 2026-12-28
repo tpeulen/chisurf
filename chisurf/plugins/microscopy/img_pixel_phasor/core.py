@@ -48,9 +48,11 @@ def compute_phasor(
     """
     import tttrlib
 
+    from chisurf.plugins.core.formats.photon_views import photons_only
+
     tttr = tttrlib.TTTR(filename)
     clsm = build_clsm(tttr, channels=tuple(channels))
-    irf = tttrlib.TTTR(irf_filename) if irf_filename else None
+    irf = photons_only(tttrlib.TTTR(irf_filename)) if irf_filename else None
     maps = phasor_maps(clsm, tttr, frequency=frequency, tttr_irf=irf, n_ph_min=n_ph_min)
     intensity = clsm_intensity_counts(clsm)
     maps["intensity"] = intensity.sum(axis=0) if intensity.ndim == 3 else intensity

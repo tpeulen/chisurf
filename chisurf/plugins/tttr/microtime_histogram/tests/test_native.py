@@ -198,9 +198,13 @@ def test_native_real_ptu_polarized_histogram_matches_installed_reader(tmp_path):
     model.compute()
     stream = open_tttr(source, apply_lut=False, channel_shifts={})
     n = int(stream.header.get_effective_number_of_micro_time_channels())
+    photons = np.asarray(stream.event_types) == 0  # the line starts of this scan are "detector 1"
+    assert np.count_nonzero(~photons) > 0
     expected = [
         np.bincount(
-            np.asarray(stream.micro_times)[np.asarray(stream.routing_channels) == channel],
+            np.asarray(stream.micro_times)[
+                photons & (np.asarray(stream.routing_channels) == channel)
+            ],
             minlength=n,
         )
         for channel in [0, 1]

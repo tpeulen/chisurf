@@ -438,15 +438,18 @@ class PosteriorEngine(abc.ABC):
                 return p
         return None
 
-    def _owner(self, parameter) -> typing.Tuple[typing.Any, str]:
-        """Return the fit that owns a parameter and the name it knows it by.
+    def _owner(self, parameter) -> typing.Tuple[typing.Any, typing.Any]:
+        """Return the fit that owns a parameter and what to call the parameter there.
 
         A group's parameter names are prefixed (``3:tau``) because they have to
-        be unique across members, but a member only knows its own (``tau``) and
-        a per-fit operation such as a chi² scan looks the name up in that
-        member's model. Resolving the owner is therefore not cosmetic: scanning
-        the group would simply fail to find the parameter.
+        be unique across members, but a member only knows its own (``tau``).
+
+        A fit of several data sets owns all of its parameters: its members were
+        optimised together, and an interval found by re-fitting one of them alone
+        is that of one data set, not of the fit.
         """
+        if self.fit._error_model() is self.model:
+            return self.fit, parameter
         for local in list(getattr(self.model, "fits", []) or []):
             local_model = getattr(local, "model", None)
             if local_model is None:
@@ -586,6 +589,7 @@ def _curvature_form(engine, **options):
     values = np.asarray(engine.model.parameter_values, dtype=np.float64)
     try:
         cov, used = cs.core.fitting.fit.covariance_matrix(engine.fit, model=engine.model, **options)
+        cov = np.asarray(cov, dtype=np.float64) * cs.core.fitting.fit._error_scale(engine.fit) ** 2
     except Exception as e:
         cs.logging.warning(f"{engine.method} engine: no covariance ({e})")
         return None
@@ -688,6 +692,7 @@ class LaplaceEngine(PosteriorEngine):
                 # ``fit.model``, which for a group is one member.
                 cov, used = cs.core.fitting.fit.covariance_matrix(self.fit, model=self.model)
                 cov = np.atleast_2d(np.asarray(cov, dtype=np.float64))
+                cov = cov * cs.core.fitting.fit._error_scale(self.fit) ** 2
                 index = {n: i for i, n in enumerate(names)}
                 position = {int(u): k for k, u in enumerate(list(used))}
 
@@ -1832,7 +1837,8 @@ class StoredEngine(PosteriorEngine):
                 if np.isfinite(low) or np.isfinite(high):
                     self._marginals[name] = Marginal(
                         name=name,
-                        value=value,
+                        # The optimum the interval lies about, not a value typed since.
+                        value=float(scan.get("v0", value)),
                         method="profile",
                         low=low,
                         high=high,

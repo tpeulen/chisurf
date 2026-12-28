@@ -452,6 +452,7 @@ class BackgroundViewModel:
             return
         parameters = copy.deepcopy(self._result_settings)
         failed: list[str] = []
+        notes: dict[str, str] = {}
         for path, diags in self.diagnostics.items():
             if not diags:
                 continue
@@ -512,8 +513,12 @@ class BackgroundViewModel:
                         # read while another analysis stores its result can look empty.
                         tttr, applied = self._strict[path]
                         try:
-                            write_strict_background(
+                            around = write_strict_background(
                                 measurement, tttr, applied, parameters=parameters
+                            )
+                            notes[os.path.basename(path)] = around.note(
+                                "The rates shown are of all photons and are not subtracted from "
+                                "the bursts"
                             )
                         except Exception:  # noqa: BLE001 - the inter-photon estimate stands alone
                             logger.warning("no strict background for %s", path, exc_info=True)
@@ -521,6 +526,9 @@ class BackgroundViewModel:
                 logger.warning("could not write the container for %s", path, exc_info=True)
                 failed.append(f"{os.path.basename(path)} ({exc})")
         self._strict = {}
+        for name, note in notes.items():
+            if note:
+                self.status += f" \u26a0 {name}: {note}" if len(notes) > 1 else f" \u26a0 {note}"
         if failed:
             self.status += " Not stored: " + ", ".join(failed) + "."
 

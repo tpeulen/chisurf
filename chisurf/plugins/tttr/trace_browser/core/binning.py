@@ -38,12 +38,14 @@ def _empty() -> Trace:
 
 
 def _open(tttr: Any) -> Any:
-    """Return a TTTR object for a path (or pass an object through)."""
+    """The photons of a path or a TTTR object, without the markers of a scan."""
+    from chisurf.plugins.core.formats.photon_views import photons_only
+
     if isinstance(tttr, (str, pathlib.Path)):
         if tttrlib is None:
             raise ImportError("tttrlib is required to read TTTR files")
-        return tttrlib.TTTR(str(tttr))
-    return tttr
+        tttr = tttrlib.TTTR(str(tttr))
+    return photons_only(tttr)
 
 
 def _bin_macro_times(macro: np.ndarray, clocks_per_bin: int) -> np.ndarray:

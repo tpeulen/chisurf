@@ -168,6 +168,16 @@
       "wrap": true
     },
     {
+      "type": "info",
+      "source": "fit_notes",
+      "wrap": true,
+      "hidden_when": {
+        "attr": "no_notes",
+        "equals": "true"
+      },
+      "description": "What to know about this fit beside its numbers: a correction that lacks a value, or a run that stopped before it converged."
+    },
+    {
       "type": "table",
       "source": "parameter_rows",
       "row_key": "uid",

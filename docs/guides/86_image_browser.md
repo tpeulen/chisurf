@@ -24,10 +24,10 @@ browser is {doc}`24_scan_images`.
 
 ## 1. Open the tool
 
-It is the **Browser** step of **Spectroscopy → Imaging → Image Tools**, and **Next → Intensity** hands the picked
+It is the **Browser** step of **Spectroscopy → Imaging → Image Tools**, and **Next** at the bottom right hands the picked
 image to the Intensity step; Image Tools is its only ribbon entry (standalone:
-`python -m chisurf.emtk --plugin tttr_image_browser`). The window has two tabs: **Image browser** (the page it
-opens on) and **Detector setup**.
+`python -m chisurf.emtk --plugin tttr_image_browser`). Opened alone, the window has two tabs: **Image browser** (the page it
+opens on) and **Detector setup**. Inside Image Tools it has no **Detector setup** tab; the step **Setup** is that page.
 
 ```{figure} figures/image_browser_mosaic.png
 :name: fig-image-browser-mosaic

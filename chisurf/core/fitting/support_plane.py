@@ -28,6 +28,7 @@ def holds_perturbation_lock(function):
 
 if TYPE_CHECKING:
     from chisurf.core.fitting.fit import Fit
+    from chisurf.core.fitting.parameter import FittingParameter
 
 EPS = 1e-15
 
@@ -58,22 +59,95 @@ def _default_scan_window(parameter_value: float, rel_range: float) -> typing.Tup
     return parameter_value - span, parameter_value + span
 
 
+class _Scan:
+    """A fit whose chi2 is asked for with one parameter held.
+
+    Every point starts from the optimum, holds the parameter, re-optimises the
+    others and is reported on the scale of the fit itself: chi2 over the degrees
+    of freedom of the fit with the parameter *free*. ``fit.chi2r`` at a scan
+    point divides by one more, because the held parameter no longer counts. That
+    lowered the whole curve by ``chi2r / nu`` against the minimum, which is as
+    much as the rise that marks one standard deviation: 68 % intervals came out
+    1.4 times too wide, 95 % intervals 1.1 times.
+
+    A group is optimised as a whole, so its chi2 is that of all members.
+    """
+
+    def __init__(self, fit: Fit, parameter_name: str | FittingParameter) -> None:
+        self.fit = fit
+        #: The model whose residuals and free parameters the runs optimise.
+        self.model = fit._error_model()
+        parameter: typing.Any = fit.parameter_named(parameter_name)
+        # Holding a follower of a link holds nothing: its master is what varies.
+        while parameter.is_linked and parameter.link is not None:
+            parameter = parameter.link
+        self.parameter = parameter
+        self.is_fixed = bool(parameter.fixed)
+        self.start = list(self.model.parameter_values)
+        self.optimum = float(parameter.value)
+        n_free = int(self.model.n_free) + (1 if self.is_fixed else 0)
+        #: Degrees of freedom with the parameter free, as ``chi2r`` counts them.
+        self.nu = int(self.model.n_points) - n_free - 1
+
+    def chi2r(self) -> float:
+        """The chi2 of the present parameters over the fit's own degrees of freedom."""
+        from chisurf.core.fitting.fit import get_chi2
+
+        chi2 = float(get_chi2([], self.model, reduced=False))
+        return chi2 / float(self.nu) if self.nu > 0 else float("nan")
+
+    def at(self, value: float) -> float:
+        """Hold the parameter at *value*, re-optimise the rest, return the chi2r."""
+        self._to_start()
+        self.parameter.fixed = True
+        self.parameter.value = value
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", RuntimeWarning)
+            # Not a result: no stored result, no error bars, no announcement per point. A
+            # group starts from its joint optimum, not from the optimum of each member.
+            self.fit.run(
+                record_result=False,
+                estimate_errors=False,
+                finalize=False,
+                notify=False,
+                local_first=False,
+            )
+        return self.chi2r()
+
+    def _to_start(self) -> None:
+        self.parameter.fixed = self.is_fixed
+        self.model.parameter_values = self.start
+        self.parameter.value = self.optimum
+
+    def __enter__(self) -> _Scan:
+        self._trial = self.fit.trial_runs()
+        self._trial.__enter__()
+        return self
+
+    def __exit__(self, *exc) -> None:
+        # Also when a point raised: the parameter must not stay held at it.
+        self._to_start()
+        self.fit.update()
+        self._trial.__exit__(*exc)
+
+
 @holds_perturbation_lock
 def scan_parameter(
     fit: Fit,
-    parameter_name: str,
+    parameter_name: str | FittingParameter,
     scan_range=(None, None),
     rel_range: float = 0.2,
     n_steps: int = 30,
-) -> typing.Dict:
+    progress: typing.Callable[[int, int], bool] | None = None,
+) -> typing.Dict | None:
     """Perform a fixed-grid chi2-scan for a parameter.
 
     Parameters
     ----------
     fit : Fit
         The fit whose model carries the parameter.
-    parameter_name : str
-        Name of the parameter in the model's parameter dictionary.
+    parameter_name : str or FittingParameter
+        The parameter, or its name (``2:t0`` in a joint fit).
     scan_range : tuple, optional
         ``(p_min, p_max)`` absolute scan limits. Each end is optional and is
         filled independently from ``rel_range`` when it is ``None``, so pinning
@@ -82,23 +156,21 @@ def scan_parameter(
         Half width of the default window as a fraction of the parameter value.
     n_steps : int, optional
         Number of grid points between the limits.
+    progress : callable, optional
+        Called ``(points done, points)`` after each point; returning ``False``
+        ends the scan.
 
     Returns
     -------
-    dict
-        Keys ``chi2r``, ``parameter_values`` and ``parameter_names``.
+    dict or None
+        Keys ``chi2r``, ``parameter_values``, ``parameter_names`` and ``nu`` (the
+        degrees of freedom of ``chi2r``); ``None`` when *progress* ended the scan.
     """
-    # Store initial values before varying the parameter
-    initial_parameter_values = fit.model.parameter_values
-
-    varied_parameter = fit.model.parameters_all_dict[parameter_name]
-    is_fixed = varied_parameter.fixed
-
     chi2r_array = np.empty(n_steps, dtype=float)
 
     # Determine range within the parameter is varied. Each end of scan_range is
     # honoured on its own; only the missing ends come from rel_range.
-    parameter_value = varied_parameter.value
+    parameter_value = fit.parameter_named(parameter_name).value
     p_min, p_max = scan_range if scan_range is not None else (None, None)
     default_min, default_max = _default_scan_window(parameter_value, rel_range)
     if p_min is None:
@@ -109,40 +181,18 @@ def scan_parameter(
         p_min, p_max = p_max, p_min
     parameter_array = np.linspace(p_min, p_max, n_steps)
 
-    varied_parameter.fixed = True
-    try:
+    with _Scan(fit, parameter_name) as scan:
         for i, p in enumerate(parameter_array):
-            varied_parameter.fixed = is_fixed
-            fit.model.parameter_values = initial_parameter_values
-            varied_parameter.fixed = True
-            varied_parameter.value = p
-            fit.run()
-            chi2r_array[i] = fit.chi2r
-    finally:
-        # A raising fit must not leave the parameter fixed on a scan point.
-        varied_parameter.fixed = is_fixed
-        fit.model.parameter_values = initial_parameter_values
-        fit.update()
+            chi2r_array[i] = scan.at(float(p))
+            if progress is not None and progress(i + 1, len(parameter_array)) is False:
+                return None
 
     return {
         "chi2r": chi2r_array,
         "parameter_values": parameter_array,
-        "parameter_names": [parameter_name],
+        "nu": scan.nu,
+        "parameter_names": [str(getattr(parameter_name, "name", parameter_name))],
     }
-
-
-def _eval_scan_point(
-    fit: Fit, parameter, p_value: float, initial_parameter_values, is_fixed: bool
-) -> float:
-    """Helper: fix param to p_value, refit, return chi2r."""
-    parameter.fixed = is_fixed
-    fit.model.parameter_values = initial_parameter_values
-    parameter.fixed = True
-    parameter.value = p_value
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore", RuntimeWarning)
-        fit.run()
-    return fit.chi2r
 
 
 def _finite_parameter_bound(value) -> typing.Optional[float]:
@@ -313,14 +363,11 @@ def confidence_intervals_from_scan_result(
 
 
 def _scan_one_side(
-    fit: Fit,
-    parameter,
+    scan: _Scan,
     v0: float,
     chi2r_min: float,
     sign: int,
     threshold: float,
-    initial_parameter_values,
-    is_fixed: bool,
     max_points: int,
     target_dchi2: float,
     p_boundary: float | None = None,
@@ -374,9 +421,7 @@ def _scan_one_side(
         values = np.linspace(previous_x, end_x, segment_points + 1)[1:]
         for v_next in values:
             try:
-                chi2_next = _eval_scan_point(
-                    fit, parameter, float(v_next), initial_parameter_values, is_fixed
-                )
+                chi2_next = scan.at(float(v_next))
             except Exception:
                 return xs, ys, v_cross
             if not np.isfinite(chi2_next):
@@ -408,7 +453,7 @@ def _scan_one_side(
 @holds_perturbation_lock
 def adaptive_scan_parameter(
     fit: Fit,
-    parameter_name: str,
+    parameter_name: str | FittingParameter,
     scan_range: typing.Tuple[float | None, float | None] = (None, None),
     p_value: float = 0.99,
     max_points_per_side: int = 50,
@@ -426,8 +471,8 @@ def adaptive_scan_parameter(
     ----------
     fit : Fit
         The fit object.
-    parameter_name : str
-        Name of the parameter to scan.
+    parameter_name : str or FittingParameter
+        The parameter to scan, or its name (``2:t0`` in a joint fit).
     scan_range : tuple, optional
         (p_min, p_max) absolute range.  When both entries are finite
         the scan is clamped to these limits.  Pass (None, None)
@@ -444,16 +489,11 @@ def adaptive_scan_parameter(
         chi2r, parameter_values, parameter_names,
         threshold, chi2r_min, v0, p_value, crossings, nu, n_extra_params
     """
-    initial_parameter_values = fit.model.parameter_values
-
-    varied_parameter = fit.model.parameters_all_dict[parameter_name]
-    is_fixed = varied_parameter.fixed
-    v0 = varied_parameter.value
-
-    chi2r_min = fit.chi2r
-    n_points = fit.model.n_points
-    n_free = fit.model.n_free
-    nu = n_points - n_free - 1
+    scan = _Scan(fit, parameter_name)
+    varied_parameter = scan.parameter
+    v0 = scan.optimum
+    chi2r_min = scan.chi2r()
+    nu = scan.nu
 
     # Likelihood objectives take the likelihood-ratio level, least squares
     # the F-test form -- using the F-form on a deviance inflated every
@@ -490,37 +530,21 @@ def adaptive_scan_parameter(
     pos_boundary = p_max if p_max is not None and p_max >= v0 else None
 
     # Scan in both directions
-    neg_xs, neg_ys, neg_cross = _scan_one_side(
-        fit,
-        varied_parameter,
-        v0,
-        chi2r_min,
-        -1,
-        threshold,
-        initial_parameter_values,
-        is_fixed,
-        max_points_per_side,
-        target_dchi2,
-        p_boundary=neg_boundary,
-    )
-    pos_xs, pos_ys, pos_cross = _scan_one_side(
-        fit,
-        varied_parameter,
-        v0,
-        chi2r_min,
-        +1,
-        threshold,
-        initial_parameter_values,
-        is_fixed,
-        max_points_per_side,
-        target_dchi2,
-        p_boundary=pos_boundary,
-    )
-
-    # Restore state
-    varied_parameter.fixed = is_fixed
-    fit.model.parameter_values = initial_parameter_values
-    fit.update()
+    sides = []
+    with scan:
+        for sign, boundary in ((-1, neg_boundary), (+1, pos_boundary)):
+            xs, ys, _crossing = _scan_one_side(
+                scan,
+                v0,
+                chi2r_min,
+                sign,
+                threshold,
+                max_points_per_side,
+                target_dchi2,
+                p_boundary=boundary,
+            )
+            sides.append((xs, ys))
+    (neg_xs, neg_ys), (pos_xs, pos_ys) = sides
 
     # Merge: neg (excl v0) + v0 + pos (excl v0)
     all_x = list(reversed(neg_xs[1:])) + [v0] + pos_xs[1:]
@@ -531,7 +555,7 @@ def adaptive_scan_parameter(
     return {
         "chi2r": np.array(all_y),
         "parameter_values": np.array(all_x),
-        "parameter_names": [parameter_name],
+        "parameter_names": [str(getattr(parameter_name, "name", parameter_name))],
         "threshold": threshold,
         "chi2r_min": chi2r_min,
         "v0": v0,

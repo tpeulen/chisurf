@@ -1,47 +1,59 @@
 ---
 type: Index
 title: Getting started
-description: ChiSurf uses pixi as the canonical environment and build manager (the CI uses it too).
+description: Where to begin with ChiSurf — what it is for, the path for your data, a first hour with the program, an introduction to each method, the glossary, and a description of the main window.
 tags: [getting-started, index]
 ---
 
 # Getting started
 
-## Installation and environment
+This part is written to be read from the beginning. It says what ChiSurf is
+for, helps you find the path for your data, and takes you through a first fit
+and a first burst analysis. Then it introduces each method in a few pages: the
+question it answers, the principle, what you need to measure, the path through
+the program, and the usual mistakes.
 
-ChiSurf uses [pixi](https://pixi.sh) as the canonical environment and build
-manager (the CI uses it too). From a checkout of the repository:
+After that the documentation goes into depth in three steps. The
+{doc}`fundamentals </fundamentals/index>` explain the photophysics and the
+instrument. The {doc}`concepts </concepts/index>` give the theory of every
+analysis. The {doc}`guides </guides/index>` and the
+{doc}`manual </manual/index>` show the work in the program.
 
-```
-pixi run chisurf        # launch the GUI  (== python -m chisurf)
-pixi run test           # default suite (everything not slow, e2e, gui or widget)
-pixi run test-gui       # tests marked gui or widget
-```
+## Start here
 
-The sibling packages in `modules/` (`tttrlib`, built from C++ source, plus
-`chimol`, `mmfdb` and `ndxplorer`) are installed by
-`pixi run build-extensions`; `pixi run chisurf` and the `test*` tasks already
-depend on it. If imports of those modules fail, run it by hand.
+```{toctree}
+:maxdepth: 1
 
-`python -m chisurf` first shows the ChiSurf splash window (the stage under way,
-the version, the licence) while the session and its plugins start, then the
-main window; the splash closes once the main window has drawn.
-
-```{note}
-Always launch ChiSurf with `python -m chisurf` (or `pixi run chisurf`),
-never by pointing Python at `__main__.py` directly — running the file adds
-`chisurf/` to `sys.path` and shadows the standard-library `math` module.
-
+what_chisurf_is
+choosing_a_path
+first_hour
 ```
 
-## Entry points
+## The methods in brief
 
-| Command | Purpose |
-| --- | --- |
-| `chisurf` | Launch the graphical analysis platform. |
-| `csc` | Command-line interface. |
-| `python -m chisurf.server` | Headless ZMQ / JSON-RPC server (server mode). |
-| `csg_*` | Individual plugin GUIs (see `[project.gui-scripts]`). |
+```{toctree}
+:maxdepth: 1
+
+intro_decays
+intro_fcs
+intro_bursts
+intro_pda
+intro_imaging
+intro_structure
+intro_simulation
+```
+
+## Look things up
+
+```{toctree}
+:maxdepth: 1
+
+glossary
+settings
+```
+
+The symbols and units of the whole documentation are in one table:
+{ref}`symbols-and-units`.
 
 ## The main window
 
@@ -52,7 +64,15 @@ windows open; a tool opens as a tab beside the Workspace tab. **Log** and
 **Console** share the bottom edge. See
 [Multiple document interface](../manual/multiple_document_interface.md).
 
-Data enters through one place: drop files anywhere on the window (or use **Read data**).
+The **Start** page is what you see first. Its first line says what to do next,
+from what the session holds: add data, add a fit, or press **Fit**. Below are
+**Add data…**, **Load example** (a simulated correlation curve whose answer is
+known) and **Open Project…**; the buttons **Curve Fitting**, **Burst Analysis**,
+**FCS** and **Image Tools**, which lead to the docks and workflows of the four
+kinds of analysis; and the projects opened last, which a double-click opens.
+
+Data enters through one place: drop files anywhere on the window, or press **Add data…**
+(Start page, **Read data** dock, *File* menu).
 ChiSurf sorts each file by kind — photon streams, containers, curves, images, structures, setups —
 and adds it to **Datasets**, the workspace every tool picks its input from. **Add as** on the
 Read data page decides whether a large file is *linked* (the project records its path, size and
@@ -62,6 +82,29 @@ kind of data. Several files dropped at once stay together as one group, named af
 (`sm_dna (11)`; **Ungroup** in its context menu splits it). Dropped on a tool — Burst Analysis'
 Data Selection, say — the files also go straight to that tool once they are linked.
 
+(file-dialog)=
+### The file dialog
+
+**Add data…**, **Open Project…** and every **Save…** open the same file dialog,
+in the main window and in every tool.
+
+- **Places**, at the left: your favourites, the usual folders, the folders used
+  last, and the drives. ChiSurf adds the working folder. The star beside the
+  path keeps the open folder as a favourite. Favourites and recent folders are
+  kept in the file `file_places.json` in the ChiSurf settings folder.
+- **Path**, at the top: one button for every folder of the path; a click on a
+  button goes there. Ctrl+L lets you type a path instead. Beside it are back,
+  forward and up, and a search field for the names in the open folder.
+- **List**: the columns *Name*, *Size* and *Modified*; a click on a heading
+  sorts by it. A double click opens a folder or takes a file. Shift- or
+  Ctrl-click selects several files, Ctrl+A all files of the folder.
+- **Keys**: the arrow keys, Page Up/Down, Home and End move in the list; typed
+  letters jump to a name; Return opens; Backspace goes to the folder above; F5
+  reads the folder again. On a Mac, Cmd stands for Ctrl.
+
+A folder on a slow network drive is read in the background; the dialog shows
+what has arrived so far and stays usable.
+
 Docks are yours to rearrange: drag one out of the stack to another edge,
 resize it, or close it. The arrangement is saved when ChiSurf exits and
 restored on the next start.
@@ -70,9 +113,9 @@ To get back to the arrangement above, use **View → Reset layout**
 (also on the ribbon's *Main* tab, under *Window*). It forgets the saved
 layout as well as re-applying the default, so the reset survives the next start.
 
-### The ribbon in the native window
+### The ribbon
 
-The ChiSurf window has the same ribbon: the tabs *File*, *Main*, *Spectroscopy*,
+The ribbon has the tabs *File*, *Main*, *Spectroscopy*,
 *Structure* and *Tools*, each tool in the group its plugin manifest names and
 with the manifest's icon. In a narrow window the rightmost groups fold into one
 button each (▾) that lists their tools, and what still does not fit goes behind
@@ -85,7 +128,7 @@ with a filter.
 
 ### Colours tell the kind of task
 
-Every panel of the native window wears the colour of the kind of work it is
+Every panel of the window wears the colour of the kind of work it is
 for, and the same colour marks that kind everywhere: the panel's tab (strong
 while it is in front, muted behind, with a line of the full colour), the stripe
 under its tab strip, its group caption and underline in the ribbon, the bar
@@ -94,7 +137,7 @@ buttons of the tool inside it. Core chrome (the **Tools** tree, *Start*) stays a
 quiet grey.
 
 ```{figure} ../images/native_window_task_colors.png
-:alt: The native window with Lazy Lifetime Analysis, Hidden Markov model, Image Tools, Documentation and Batch Analysis open; Batch Analysis, a wizard, in front in orange.
+:alt: The main window with Lazy Lifetime Analysis, Hidden Markov model, Image Tools, Documentation and Batch Analysis open; Batch Analysis, a wizard, in front in orange.
 
 Batch Analysis, a wizard (orange), in front; behind it a decay tool (red), Hidden Markov model
 (olive), Image Tools (green) and Documentation (blue). Read data / Datasets /
@@ -140,7 +183,9 @@ whole window, applied at once. See [Settings, theme and fonts](settings.md).
 
 ## Your first analysis
 
-The fastest way to see ChiSurf work end-to-end is one of the guides:
+{ref}`intro-first-hour` takes you through a first fit and a first burst
+analysis without your own data. For your own data, start from one of these
+guides:
 
 - {doc}`Fitting a fluorescence-lifetime decay </guides/10_lifetime_anisotropy_fitting>`
 — load a TCSPC decay, choose a model, and fit it.
@@ -182,13 +227,63 @@ confirmed it against the running application. Either clears the release gate
 edited.
 
 
+## Starting ChiSurf from a terminal
+
+The installed program starts from its icon ({ref}`first-hour-install`). From a
+checkout of the source code, [pixi](https://pixi.sh) builds what is needed and
+starts it:
+
+```
+pixi run chisurf        # start the program  (the same as python -m chisurf)
+pixi run test           # the tests that are neither slow nor need a window
+```
+
+| Command | Purpose |
+| --- | --- |
+| `chisurf` | start the program |
+| `csc` | command-line interface to the analyses |
+| `python -m chisurf.server` | the analysis server without a window |
+
+```{note}
+Start ChiSurf with `python -m chisurf` or `pixi run chisurf`, never by pointing
+Python at the file `__main__.py`: that puts the folder `chisurf/` first on the
+module search path and hides the standard-library module `math`.
+```
+
+(getting-started-self-test)=
+## Check an installation
+
+ChiSurf can test itself without opening a window. The test imports the packages
+ChiSurf calculates and draws with, reads the dye references, finds the data
+folder of the structure package, loads every example of the **Load example**
+buttons, saves a project and opens it again, and makes a correlation fit and a
+lifetime fit whose answers are known. It takes about one minute and writes only
+to a temporary folder. Run it in a terminal:
+
+| Installation | Command |
+|---|---|
+| Windows, for one user | `"%LOCALAPPDATA%\Programs\ChiSurf\python.exe" -m chisurf --self-test` |
+| Windows, other folder | `python.exe -m chisurf --self-test`, with the `python.exe` of the folder chosen in the installer |
+| macOS | `/Applications/ChiSurf.app/Contents/MacOS/ChiSurf --self-test` |
+| Linux | `./ChiSurf-<version>-x86_64.AppImage --self-test` |
+| Source code | `pixi run python -m chisurf --self-test` |
+
+Every check prints one line that begins with `ok` or `FAILED`. The last line is
+`ChiSurf works`, or the number of checks that failed and their names. The exit
+code is 0 when all checks passed and 1 otherwise. Send this output with every
+report of a problem.
+
 ## If startup fails
+
+Troubleshooting starts with the self-test above: it says which part of the
+installation does not work.
 
 ChiSurf reports the full diagnostic traceback through logging and exits with
 the original startup exception. It leaves your settings intact. Run
 `pixi run chisurf` in a terminal to inspect the diagnostic. Crash reports are
 written in the settings directory; a configured `CHISURF_SETTINGS_DIR` also
-applies to those reports. Save the traceback when reporting a startup problem.
+applies to those reports. Save the traceback when reporting a startup problem,
+and add the output of the self-test ({ref}`getting-started-self-test`).
 
 ## If ChiSurf stops responding
 

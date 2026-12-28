@@ -229,11 +229,11 @@ def _edit_topology(model):
         model.n_states = 3
     if type(model).__name__ == "PchMultiComponentModel":
         model.add_component()
-        model._eps[1].value = 4.0
-        model._n[1].value = 0.6
+        model._brightness[1].value = 4.0
+        model._numbers[1].value = 0.6
     if type(model).__name__ == "FidaModel":
-        model._q[1].value = 4.0
-        model._n[1].value = 0.6
+        model._brightness[1].value = 4.0
+        model._numbers[1].value = 0.6
     model.find_parameters()
 
 

@@ -9,12 +9,23 @@ def _recorded_float(fit: Any, name: str) -> float | None:
     Read straight from the instance dictionary: ``chi2`` and ``chi2r`` are
     properties that evaluate the model, and a listing must never do that.
     :meth:`chisurf.core.fitting.fit.Fit._record_achieved_chi2` is the one
-    writer of these keys.
+    writer of these keys. A value of other data, another range or other
+    parameter values than the present ones is not returned.
     """
     try:
+        mark = fit.__dict__.get("_chi2_mark")
+        if mark is not None and not mark.current:
+            return None
         return float(fit.__dict__[name])
     except Exception:
         return None
+
+
+def _refresh_results(fit: Any) -> None:
+    """Let *fit* compare its stored results with its present conditions before they are listed."""
+    check = getattr(fit, "check_results", None)
+    if callable(check):
+        check()
 
 
 def _safe_chi2(fit: Any, *, compute: bool = False) -> float | None:
@@ -95,8 +106,17 @@ def _safe_fit_range(fit: Any) -> list[int] | None:
         return None
 
 
+def _fitted_model(fit: Any) -> Any:
+    """The model a run of *fit* optimises: that of all members together for a group.
+
+    What a run reached (χ², points, free parameters) belongs to it, not to the selected member.
+    """
+    joint = getattr(type(fit), "_error_model", None)
+    return joint(fit) if callable(joint) else getattr(fit, "model", None)
+
+
 def _safe_n_points(fit: Any) -> int | None:
-    """Return the number of fit points, or ``None`` on failure.
+    """Return the number of points a run of *fit* uses, or ``None`` on failure.
 
     Parameters
     ----------
@@ -105,7 +125,7 @@ def _safe_n_points(fit: Any) -> int | None:
 
     """
     try:
-        model = getattr(fit, "model", None)
+        model = _fitted_model(fit)
         if model is not None:
             return int(getattr(model, "n_points", 0))
     except Exception:
@@ -123,7 +143,7 @@ def _safe_n_free(fit: Any) -> int | None:
 
     """
     try:
-        model = getattr(fit, "model", None)
+        model = _fitted_model(fit)
         if model is not None:
             return int(getattr(model, "n_free", 0))
     except Exception:

@@ -7,7 +7,7 @@ tags: [guides, bursts, headless, python, api]
 
 # Detecting and checking excitation windows
 
-**Setup › Excitation Windows** (`chisurf/plugins/core/excitation_windows/`), the setup editor's
+**Setup → Excitation Windows** (`chisurf/plugins/core/excitation_windows/`), the setup editor's
 **Auto-detect**, Record's live check and *From a measurement…*, and burst selection's pre-flight.
 Theory: {doc}`../concepts/excitation_windows`.
 
@@ -16,9 +16,23 @@ and binning they were typed for. ChiSurf finds the excitation pulses in the data
 windows against them wherever windows are used; it warns and offers the detected windows, and
 the user decides.
 
+:::{admonition} At a glance
+:class: tip
+**Aim.** Make sure that the PIE or ALEX windows of a detector setup hold the laser pulses of the
+measurement at hand.
+
+**Data.** One photon file with pulsed interleaved or alternating excitation, and the detector
+setup. Without a file: **Load example**.
+
+**Time.** About 5 minutes.
+
+**Result.** The detected pulses and windows, and a list of what is wrong with the windows of the
+setup. The numbers of the example are in [Check your result](#check-your-result).
+:::
+
 ## 1. Check a setup against a measurement (Excitation Windows)
 
-Open **Setup › Excitation Windows**. Pick the measurement in the workspace list (drop a TTTR file
+Open **Setup → Excitation Windows**. Pick the measurement in the workspace list (drop a TTTR file
 on ChiSurf to add it) — or press **Load example** for a simulated PIE measurement whose answer is
 known — and, above it, the detector setup to check.
 
@@ -100,7 +114,7 @@ you press *Use detected windows*. For µs-ALEX it takes the alternation period i
 
 ## 4. Before burst selection
 
-Burst selection runs the same check on the previewed measurement (**Filter settings › Channel
+Burst selection runs the same check on the previewed measurement (**Filter settings → Channel
 selection**) and on every file it searches (the run's warnings). On a mismatch it offers **Use
 detected windows** for the search; the saved setup is not changed.
 
@@ -170,5 +184,22 @@ tttrlib.rescale_micro_time_ranges(setup["windows"], 50e-12, 32e-12)   # another 
 # what an analysis runs before it uses windows
 print(windows_message(windows_preflight(tttr, setup["windows"], detectors=setup["detectors"])))
 ```
+
+## Check your result
+
+Press **Load example** and check it against a setup with 50 ps channels, *prompt* 0:2048 and
+*delayed* 2048:4095. The example is simulated with fixed random numbers, so every computer shows
+the same:
+
+| Quantity | Value |
+|---|---|
+| kind | PIE, two pulses |
+| channels | 3125 of 32 ps (100 ns) |
+| rise of the donor pulse / of the acceptor pulse | 1.9 ns / 51.9 ns (simulated: 2 ns and 52 ns) |
+| detected windows | *prompt* 50:1613 (1.6 to 51.6 ns), *delayed* 1613:3125 (51.6 to 100 ns) |
+| windows of the setup, converted to 32 ps | *prompt* 0:3200, *delayed* 3200:6398 |
+| findings | *delayed* starts beyond the data (error); *prompt* ends beyond the data and holds both pulses; the channel width was converted (warnings) |
+
+`csc windows detect` and `csc windows check` on a file of your own print the same quantities.
 
 Regenerate the figures with `docs/guides/screenshots/excitation_windows_shot.py`.

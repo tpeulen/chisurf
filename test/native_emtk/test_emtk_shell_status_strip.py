@@ -237,3 +237,48 @@ def test_a_sampling_job_shows_its_percentage_and_cancel_asks_the_server(shell):
     finally:
         data.sampling_job = ""
         data.session = None
+
+
+def test_a_running_fit_is_stopped_from_the_strip(shell):
+    """The server is inside the fit: ✕ reaches the fit itself, not the server's queue."""
+    stopped = threading.Event()
+
+    class Fit:
+        stop = staticmethod(stopped.set)
+
+    class Session:
+        class api:  # noqa: N801
+            @staticmethod
+            def run_fit(fit_uid, local_first=None):
+                assert stopped.wait(20)
+                return {"ok": True, "cancelled": True}
+
+        class events:  # noqa: N801
+            @staticmethod
+            def drain():
+                return None
+
+        @staticmethod
+        def presentation_fit(uid):
+            return Fit() if uid == "fit-1" else None
+
+    driver = Driver(shell, size=(1440, 900))
+    driver.frame()
+    data = shell.data
+    data.session, data.current_uid = Session(), "fit-1"
+    data._sync = lambda: data._dirty.clear()  # no lists to read from this session
+    data._dirty = set()
+    try:
+        assert data.run_fit()
+        driver.frame(2)
+        driver.click("status.cancel")
+        assert stopped.is_set()
+        for _ in range(200):
+            driver.frame()
+            if data.job is None:
+                break
+            threading.Event().wait(0.02)
+        assert data.job is None and data.status.startswith("Fit stopped")
+    finally:
+        stopped.set()
+        data.session = None

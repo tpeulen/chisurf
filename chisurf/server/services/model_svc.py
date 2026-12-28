@@ -16,6 +16,8 @@ nothing else.
 
 from __future__ import annotations
 
+import contextlib
+from collections.abc import Iterator
 from typing import Any
 
 from chisurf.server.services import (
@@ -28,6 +30,38 @@ from chisurf.server.services import (
     service_error,
 )
 from chisurf.server.session import SessionState
+
+#: A control that describes one curve of a group; every other one describes the model they share.
+_OWN_TO_A_CURVE = frozenset({"anisotropy.polarization_type"})
+
+
+@contextlib.contextmanager
+def _whole_group(fit: Any, model: Any) -> Iterator[list]:
+    """The models of all curves of the fit, the shown one first, to be changed alike.
+
+    A second lifetime in one decay of a VV/VH pair only makes the pair wrong: its curves share
+    their parameters and must share the model. Afterwards a parameter that is new follows the
+    first curve's, as when the fit was made; one that was not linked before is left alone.
+    """
+    members = getattr(fit, "grouped_fits", None)
+    members = list(members) if isinstance(members, (list, tuple)) else []
+    others = [getattr(member, "model", None) for member in members]
+    models = [model, *(m for m in others if m is not model and type(m) is type(model))]
+    free = {
+        name
+        for follower in others[1:]
+        for name, p in dict(getattr(follower, "parameters_all_dict", None) or {}).items()
+        if not getattr(p, "is_linked", False)
+    }
+    yield models
+    for changed in models:
+        # Newly added components appear in parameters_all_dict (parameter.set_value needs it).
+        if callable(getattr(changed, "find_parameters", None)):
+            changed.find_parameters()
+    if len(models) > 1:
+        from chisurf.emtk.datasets import _auto_link_non_nuisance_group_parameters
+
+        _auto_link_non_nuisance_group_parameters(fit, skip=free)
 
 
 def model_component_add(
@@ -77,36 +111,13 @@ def model_component_add(
         # 1. Try model.add_{type}() — e.g. add_rotation on AnisotropyModel
         # 2. Try model.{type}.append() — e.g. model.lifetimes.append()
         # 3. Try model.add_component() fallback
-        added = False
-        method_name = f"add_{component_type}"
-        add_method = getattr(model, method_name, None)
-        if callable(add_method):
-            add_method(**kwargs)
-            added = True
-        if not added:
-            target = getattr(model, component_type, None)
-            if target is not None:
-                append = getattr(target, "append", None)
-                if callable(append):
-                    try:
-                        append(**kwargs)
-                    except TypeError:
-                        append()
-                    added = True
-        if not added:
-            add_generic = getattr(model, "add_component", None)
-            if callable(add_generic):
-                add_generic(component_type, **kwargs)
-                added = True
-        if not added:
+        with _whole_group(fit, model) as models:
+            added = [_add_by_type(m, component_type, kwargs) for m in models]
+        if not all(added):
             return service_error(
                 f"model has no method to add component '{component_type}'",
                 error_code=OPERATION_FAILED,
             )
-        # Re-discover parameters so newly added components appear in
-        # parameters_all_dict (needed by parameter.set_value, etc.)
-        if callable(getattr(model, "find_parameters", None)):
-            model.find_parameters()
         if event_bus is not None:
             event_bus.publish(
                 "model.component.added",
@@ -118,6 +129,43 @@ def model_component_add(
         return {"ok": True}
     except Exception as e:
         return service_error(str(e), error_code=OPERATION_FAILED, exception=e)
+
+
+def _add_by_type(model: Any, component_type: str, kwargs: dict) -> bool:
+    """Add a component by the name of its kind; whether *model* knows a way to."""
+    add_method = getattr(model, f"add_{component_type}", None)
+    if callable(add_method):
+        add_method(**kwargs)
+        return True
+    append = getattr(getattr(model, component_type, None), "append", None)
+    if callable(append):
+        try:
+            append(**kwargs)
+        except TypeError:
+            append()
+        return True
+    add_generic = getattr(model, "add_component", None)
+    if callable(add_generic):
+        add_generic(component_type, **kwargs)
+        return True
+    return False
+
+
+def _remove_by_index(model: Any, index: int) -> bool:
+    """Remove component *index*, or the last one of the first list that has any; whether it went."""
+    remove_method = getattr(model, "remove_component", None)
+    if callable(remove_method):
+        remove_method(index)
+        return True
+    for candidate in ("lifetimes", "species", "rotations", "distances", "gaussians"):
+        pop = getattr(getattr(model, candidate, None), "pop", None)
+        if callable(pop):
+            try:
+                pop()
+            except Exception:  # noqa: BLE001 - an empty list: the next kind
+                continue
+            return True
+    return False
 
 
 def model_component_remove(
@@ -154,34 +202,13 @@ def model_component_remove(
         # Mirror the local action handler (model_macros.remove_component):
         # 1. Try model.remove_component(index)
         # 2. Try model.{type}.pop() — e.g. model.lifetimes.pop()
-        removed = False
-        remove_method = getattr(model, "remove_component", None)
-        if callable(remove_method):
-            remove_method(component_index)
-            removed = True
-        if not removed:
-            # Try sub-component pop — the action handler removes the last component
-            for candidate in ("lifetimes", "species", "rotations", "distances", "gaussians"):
-                target = getattr(model, candidate, None)
-                if target is None:
-                    continue
-                pop = getattr(target, "pop", None)
-                if callable(pop):
-                    try:
-                        pop()
-                    except Exception:
-                        continue
-                    removed = True
-                    break
-        if not removed:
+        with _whole_group(fit, model) as models:
+            removed = [_remove_by_index(m, component_index) for m in models]
+        if not all(removed):
             return service_error(
                 f"model has no method to remove component at index {component_index}",
                 error_code=OPERATION_FAILED,
             )
-        # Re-discover parameters so removed components disappear from
-        # parameters_all_dict
-        if callable(getattr(model, "find_parameters", None)):
-            model.find_parameters()
         if event_bus is not None:
             event_bus.publish(
                 "model.component.removed",
@@ -323,13 +350,15 @@ def model_state_set(
             )
     try:
         written = []
-        for key, value in state_data.items():
-            if key in declared:
-                _write_control(model, declared[key], key, value)
-                written.append(key)
-            elif key in _MODEL_STATE_SET_ALLOWLIST:
-                setattr(model, key, value)
-                written.append(key)
+        with _whole_group(fit, model) as models:
+            for key, value in state_data.items():
+                if key in declared:
+                    for m in models[:1] if key in _OWN_TO_A_CURVE else models:
+                        _write_control(m, declared[key], key, value)
+                    written.append(key)
+                elif key in _MODEL_STATE_SET_ALLOWLIST:
+                    setattr(model, key, value)
+                    written.append(key)
         if event_bus is not None:
             event_bus.publish(
                 "model.state.changed",
@@ -517,9 +546,16 @@ def model_action(
     if not callable(method):
         return service_error(f"the model has no method {action!r}", error_code=OPERATION_FAILED)
     try:
-        method()
-        if callable(getattr(model, "find_parameters", None)):
-            model.find_parameters()
+        controls = _declared_controls(model)
+        before = {key: _read_path(model, key) for key in controls}
+        with _whole_group(fit, model) as models:
+            method()
+            for key, control in controls.items():
+                # What the button changed in the shown curve's model (its reactions) holds for all.
+                found, value = _read_path(model, key)
+                if found and (found, value) != before[key] and key not in _OWN_TO_A_CURVE:
+                    for other in models[1:]:
+                        _write_control(other, control, key, value)
         if event_bus is not None:
             event_bus.publish(
                 "model.state.changed",
@@ -553,10 +589,14 @@ def _group_rows(group: Any, section: Any) -> list:
     return list(getattr(group, "parameters_all", None) or [])
 
 
-def _components_changed(fit: Any, model: Any, target: str, added: bool, event_bus: Any) -> None:
-    """Re-discover the model's parameters and announce the grown or shrunk group."""
-    if callable(getattr(model, "find_parameters", None)):
-        model.find_parameters()
+def _count(model: Any, section: Any, target: str) -> int:
+    """How many components the ``dynamic_group`` *target* of *model* has."""
+    group = _resolve_target(model, target)
+    return len(_group_rows(group, section)) // max(1, int(section.row_width))
+
+
+def _components_changed(fit: Any, target: str, added: bool, event_bus: Any) -> None:
+    """Announce the grown or shrunk group."""
     if event_bus is None:
         return
     payload = {"fit_uid": str(getattr(fit, "unique_identifier", "") or ""), "target": target}
@@ -580,12 +620,18 @@ def _group_add(fit: Any, model: Any, target: str, event_bus: Any) -> ServiceResu
             f"{target!r} has no method {section.append_method!r}", error_code=OPERATION_FAILED
         )
     try:
-        if add() is False:  # the model has no form with one more
-            return service_error(
-                _add_refusal(group) or "This model cannot have another component here.",
-                error_code=INVALID_STATE,
-            )
-        _components_changed(fit, model, target, True, event_bus)
+        wanted = _count(model, section, target) + 1
+        with _whole_group(fit, model) as models:
+            if add() is False:  # the model has no form with one more
+                return service_error(
+                    _add_refusal(group) or "This model cannot have another component here.",
+                    error_code=INVALID_STATE,
+                )
+            for other in models[1:]:
+                # to the count of the shown curve, also where the curves had become different
+                for _ in range(max(wanted - _count(other, section, target), 0)):
+                    getattr(_resolve_target(other, target), section.append_method)()
+        _components_changed(fit, target, True, event_bus)
         return {"ok": True}
     except Exception as e:
         return service_error(str(e), error_code=OPERATION_FAILED, exception=e)
@@ -614,7 +660,7 @@ def _group_remove(
         return service_error(
             f"{target!r} has no method {section.remove_method!r}", error_code=OPERATION_FAILED
         )
-    count = len(_group_rows(group, section)) // max(1, int(section.row_width))
+    count = _count(model, section, target)
     if count <= int(section.min_rows):
         return service_error(
             f"{target!r} keeps at least {section.min_rows} component(s)",
@@ -625,15 +671,17 @@ def _group_remove(
             takes_index = bool(inspect.signature(remove).parameters)
         except (TypeError, ValueError):
             takes_index = False
-        if takes_index and 0 <= component_index < count:
-            removed = remove(component_index)
-        else:
-            removed = remove()
-        if removed is False:
-            return service_error(
-                "This model cannot have fewer components here.", error_code=INVALID_STATE
-            )
-        _components_changed(fit, model, target, False, event_bus)
+        args = (component_index,) if takes_index and 0 <= component_index < count else ()
+        with _whole_group(fit, model) as models:
+            for m in models:
+                if _count(m, section, target) < count:
+                    continue
+                removed = getattr(_resolve_target(m, target), section.remove_method)(*args)
+                if removed is False and m is model:
+                    return service_error(
+                        "This model cannot have fewer components here.", error_code=INVALID_STATE
+                    )
+        _components_changed(fit, target, False, event_bus)
         return {"ok": True}
     except Exception as e:
         return service_error(str(e), error_code=OPERATION_FAILED, exception=e)

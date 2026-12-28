@@ -124,6 +124,22 @@ def test_the_default_chunk_count_is_used_when_none_is_given():
     np.testing.assert_array_equal(default, explicit)
 
 
+def test_the_log_matrix_alone_is_the_same_and_builds_no_linear_one():
+    """``build_lin=False`` was accepted and ignored: 3.6 GB on 48 threads for a 3000-channel gate."""
+    from chisurf.plugins.fcs.flc_2d.api import two_d_fdc
+
+    rng = np.random.default_rng(5)
+    macro = np.cumsum(rng.integers(1, 50, size=3000)).astype(np.int64)
+    micro = rng.integers(1, 3000, size=3000).astype(np.int64)
+    keys = dict(dT=300, ddT=200, tMin=1, tMax=3000, logt_imax=30, lint_bin_factor=3)
+    both = two_d_fdc(macro, micro, **keys)
+    log = two_d_fdc(macro, micro, build_lin=False, **keys)
+    assert both["mat_log"].sum() > 0 and both["mat_lin"].size
+    np.testing.assert_array_equal(log["mat_log"], both["mat_log"])
+    np.testing.assert_array_equal(log["mat_log_t"], both["mat_log_t"])
+    assert log["mat_lin"].size == 0
+
+
 def test_the_builder_parallelises_when_no_chunk_count_is_given():
     """``_pick_n_chunks`` called numba's ``get_num_threads`` after numba left the module.
 

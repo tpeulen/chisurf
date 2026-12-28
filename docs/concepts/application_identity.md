@@ -3,8 +3,10 @@ type: Concept
 title: Application identity and support details
 description: What application version and contact details establish, and what remains necessary to reproduce an analysis.
 tags: [concepts, application, identity]
+anchor: concept-application-identity
 ---
 
+(concept-application-identity)=
 # Application identity and support details
 
 About ChiSurf identifies the running application through its name, version,

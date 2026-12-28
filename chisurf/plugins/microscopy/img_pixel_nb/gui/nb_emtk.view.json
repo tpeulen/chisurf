@@ -174,7 +174,7 @@
               "label": "Background",
               "kind": "float",
               "decimals": 4,
-              "description": "Constant counts per pixel dwell subtracted at the end (dark counts, scattered light).",
+              "description": "Counts per pixel dwell that come from no molecule (dark counts, scattered light). They are taken off the mean, and their shot noise off the variance.",
               "style": "spin"
             },
             {
@@ -205,7 +205,7 @@
               "minimum": 0.0,
               "maximum": 1000000.0,
               "decimals": 3,
-              "description": "Detector dead time. Counts are corrected as k/(1 − k·τ/T) before the moments; it needs the pixel dwell T below. 0 switches the correction off.",
+              "description": "Detector dead time. The mean and the variance are corrected for the photons it lost, so light that does not fluctuate has ε = 0; it needs the pixel dwell T below. 0 switches the correction off.",
               "style": "spin"
             },
             {

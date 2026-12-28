@@ -57,8 +57,10 @@ def _load(data: Any):
         tttr = tttrlib.TTTR(str(data))
         if len(tttr) == 0:
             raise ValueError(f"{data}: no photons read (unsupported or empty file)")
-        return tttr
-    return data
+        data = tttr
+    from chisurf.plugins.core.formats.photon_views import photons_only  # noqa: PLC0415
+
+    return photons_only(data)
 
 
 def _arrays(tttr, max_photons: int):
@@ -233,7 +235,9 @@ def detect_folded_windows(
         if part is not None:
             chs["donor" if part == "donor" else "acceptor"].update(int(c) for c in channels)
     if not period or not chs["donor"] or not chs["acceptor"]:
-        out.message = "No alternation phase, or no donor and acceptor detectors to find it with."
+        out.message = (
+            "No alternation phase, or no detectors of the donor and the acceptor to find it with."
+        )
         return out
     try:
         found = auto_alex_windows(

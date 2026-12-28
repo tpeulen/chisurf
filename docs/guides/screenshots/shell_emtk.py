@@ -2,7 +2,7 @@
 
 ``Shell`` starts the shell on a private in-process server (a fresh session, scratch settings), as the shell
 tests do. ``add_curve`` puts a ``DataCurve`` into the session, ``load`` reads a file through the *Read data*
-dock, ``add_fit`` presses *+ Analysis* with a model chosen, and ``crop_dock`` floats a dock into a box and
+dock, ``add_fit`` presses *Add fit* with a model chosen, and ``crop_dock`` floats a dock into a box and
 writes just that box to ``docs/guides/figures/``. Read every PNG afterwards.
 """
 
@@ -90,7 +90,7 @@ class Shell:
         return self.data.datasets.datasets[-1]
 
     def add_fit(self, model: str, dataset: dict | None = None) -> str:
-        """Press *+ Analysis* with *model* for *dataset* (the selected one by default); the new fit's uid."""
+        """Press *Add fit* with *model* for *dataset* (the selected one by default); the new fit's uid."""
         from chisurf.emtk.fit_docks import DATASETS_KEY
 
         self.app.docks.focus(DATASETS_KEY)

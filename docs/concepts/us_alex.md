@@ -200,7 +200,7 @@ baseline.
 
 ## More than two excitation phases
 
-Folding $\varphi = (t_{\text{macro}} - \Delta) \bmod T$ does not depend on the
+Folding $\varphi = (t_{\text{macro}} - \Delta)\ \mathrm{mod}\ T$ does not depend on the
 number of lasers. ALEX Creator finds every phase window at the known period
 from the phase histogram of all detectors: dark gaps separate the windows, and
 where the total intensity stays constant a change in which detector is bright

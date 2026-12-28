@@ -107,6 +107,9 @@ def load_tttr_with_tttrlib(path: str, setup=None) -> TTTRData:
             path, None if filetype in {"Auto", "auto"} else filetype, **setup_lut_open_kwargs(setup)
         )
 
+    from chisurf.plugins.core.formats.photon_views import photons_only
+
+    tttr = photons_only(tttr)
     # Get routing channel
     routing = np.asarray(tttr.routing_channels, dtype=np.int32)
     # Get macro time

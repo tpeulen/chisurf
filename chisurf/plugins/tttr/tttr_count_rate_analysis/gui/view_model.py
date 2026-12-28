@@ -20,6 +20,8 @@ from typing import Any
 import numpy as np
 import tttrlib
 
+from chisurf.plugins.core.formats.photon_views import photons_only
+
 logger = logging.getLogger(__name__)
 
 _VIEW_JSON = pathlib.Path(__file__).parent / "count_rate.view.json"
@@ -132,7 +134,7 @@ class CountRateViewModel:
                 raise RuntimeError("Count-rate analysis stopped between files.")
             if callable(progress_cb):
                 progress_cb(index, len(self.files))
-            tttr = (self.loader or tttrlib.TTTR)(path)
+            tttr = photons_only((self.loader or tttrlib.TTTR)(path))
             if self.setup is not None:
                 from chisurf.core.fluorescence.excitation import windows_message
 
