@@ -46,7 +46,6 @@ class PixelMleModel(EmtkModelMixin, PixelMleViewModel):
         PixelMleViewModel.__init__(self)
         self.cancel_event = threading.Event()
         self._busy_text = ""
-        self.has_host = False
 
     # the status line is the view model's ``status_text``
     @property

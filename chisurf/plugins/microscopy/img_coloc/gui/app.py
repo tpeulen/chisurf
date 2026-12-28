@@ -33,6 +33,11 @@ class ColocApp(DetectorEditorMixin, PlaneMixin, ImagingToolApp):
         "save_regions": ("Save regions", "save", "JSON (*.json)", "save_regions"),
         "load_regions": ("Load regions", "open", "JSON (*.json)", "load_regions"),
     }
+    EXAMPLE_TIP = (
+        "Load a simulated two-channel image whose answer is known (every spot of A is "
+        "also in B, but only half of B is on A) with thresholds that match; press Run to "
+        "read the coefficients."
+    )
     OUTCOMES = {"file": "filename", "computed": "run_coloc", "demo": "load_example"}
 
     def __init__(self, model: ColocModel | None = None, coordinator: Any = None) -> None:
@@ -79,7 +84,6 @@ class ColocApp(DetectorEditorMixin, PlaneMixin, ImagingToolApp):
         m.view_tab = m.tab_titles_list[0]
         self._make_editor()
         m.tab_titles_list = tuple(t for t, w in self.windows.items() if w.get("dock") == "views")
-        self.model.has_host = coordinator is not None
 
     def _paint_gate(self, ia: int, ib: int) -> None:
         self.model.paint("gate_paint", ia, ib)

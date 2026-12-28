@@ -164,13 +164,9 @@ def test_coordinator_next_transfers_exact_calibration():
     class Coordinator:
         def __init__(self):
             self.calibration = None
-            self.role = None
 
         def set_calibration(self, payload):
             self.calibration = payload
-
-        def advance_from(self, role):
-            self.role = role
 
     source = populated()
     source.model.set_conv_range(1, 7)
@@ -178,8 +174,7 @@ def test_coordinator_next_transfers_exact_calibration():
     source.model.set_bg_range(0, 2)
     coordinator = Coordinator()
     app = make_app(model=source.model, coordinator=coordinator)
-    app.next_step()
+    app.leave_step(forward=True)
     assert coordinator.calibration == app.model.calibration
-    assert coordinator.role == "calibration"
     app.model.calibration["green"]["irf"].append("later.ptu")
     assert coordinator.calibration["green"]["irf"] == ["irf.ptu"]

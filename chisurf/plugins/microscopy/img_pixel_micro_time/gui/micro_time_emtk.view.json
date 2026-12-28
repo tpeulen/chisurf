@@ -34,11 +34,6 @@
               "action": "open_ndx",
               "label": "ndX",
               "description": "Explore the per-pixel table in ndX, the shared live dataset. A Back button returns to the maps."
-            },
-            {
-              "action": "next_step",
-              "label": "Next",
-              "description": "Remember the file and the HDF5 and go to the next analysis step. Only available inside the Imaging Tools pipeline."
             }
           ]
         },

@@ -98,11 +98,11 @@ def test_back_and_next_buttons_walk_the_list_and_are_greyed_at_its_ends(drv):
     roles = [r for r in ROLES]
     assert app.selected == "browser"
     drv.click("next")
-    assert app.selected == "frc"
+    assert app.selected == "pixel_intensity"
     drv.click("next")
-    assert app.selected == "flow"  # the list order (the pipeline order skips Flow)
+    assert app.selected == "pixel_nb"
     drv.click("previous")
-    assert app.selected == "frc"
+    assert app.selected == "pixel_intensity"
     click_entry(drv, "setup")
     drv.click("previous")
     assert app.selected == "setup"  # greyed at the top
@@ -111,7 +111,7 @@ def test_back_and_next_buttons_walk_the_list_and_are_greyed_at_its_ends(drv):
     assert app.selected == "molecule_mle"  # greyed at the bottom
     click_entry(drv, "pixel_mle")
     drv.click("next")
-    assert app.selected == "clsm_draw" and roles.index("clsm_draw") == roles.index("pixel_mle") + 1
+    assert app.selected == "frc" and roles.index("frc") == roles.index("pixel_mle") + 1
 
 
 def test_fast_forward_walks_the_numbered_steps_each_after_the_previous_has_finished_and_stops_at_the_rule(

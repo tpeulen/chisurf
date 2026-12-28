@@ -19,10 +19,9 @@ from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
 from chisurf.emtk.image_canvas import ImageCanvas
 from chisurf.emtk.jobs import SnapshotJob
 from chisurf.plugins.emtk_layout import (
-    action_caption,
-    action_tooltip,
     button_row,
     layout_spec,
+    tool_header,
     window_size,
 )
 
@@ -299,17 +298,7 @@ class ClsmGeneratorApp(ImApp):
         return not (self.job.busy or self.dialog is not None)
 
     def controls(self, box):
-        pressed = button_row(
-            [
-                {"label": action_caption("help"), "key": "Help", "tip": action_tooltip("help")},
-                {"label": action_caption("guide"), "key": "Guide", "tip": action_tooltip("guide")},
-            ],
-            remember=self.remember,
-        )
-        if pressed == "Help":
-            self.help_window.show()
-        elif pressed == "Guide":
-            self.tour.start()
+        tool_header(self)
         busy = self.job.busy or self.dialog is not None
         im.begin_disabled(busy)
         self.draw_input("intensity", "Intensity image", "Intensity map")

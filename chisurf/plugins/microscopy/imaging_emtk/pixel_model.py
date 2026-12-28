@@ -82,8 +82,6 @@ class PixelModelMixin(WindowsPreflightMixin, EmtkModelMixin, _Host):
         """Actions are greyed while a worker runs (its result replaces the model's state)."""
         if self.busy:
             return False
-        if name == "next_step":
-            return bool(getattr(self, "has_host", False))
         if name in ("request_hdf5", "save_container", "open_ndx"):
             return bool(self._columns)
         if name == "run_maps":
@@ -290,12 +288,6 @@ class PixelModelMixin(WindowsPreflightMixin, EmtkModelMixin, _Host):
         self.notify("ndx")
 
     #: set by the app, which owns the coordinator
-    next_callback: Any = None
-
-    def next_step(self) -> None:
-        """Go on to the next analysis step (the app hands the file and the HDF5 to the coordinator)."""
-        if callable(self.next_callback):
-            self.next_callback()
 
     # -- the tab that is shown (a choice, because a row of ten tabs does not fit a window) -------------------- #
     view_tab: str = ""

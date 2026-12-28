@@ -248,7 +248,7 @@ class ImageBrowserViewModel:
     def info_html(self) -> str:
         """Short status/summary shown above the annotation note."""
         if not self.current_folder:
-            return "<i>Open a folder (or drop one here) with TTTR imaging files.</i>"
+            return "<i>No image yet.</i>"
         n = len(self.file_entries())
         return f"<i>{n} image(s) in {pathlib.Path(self.current_folder).name}</i>"
 

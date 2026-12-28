@@ -133,8 +133,8 @@ def test_preview_writes_nothing_and_detect_writes_the_container(ui):
 
 def test_no_files_gives_the_reason_and_export_waits_for_a_result():
     ui = Ui(make_app(), (1200, 800))
-    ui.click("Detect")
-    assert ui.shown("No imaging files selected")
+    ui.click("Detect")  # greyed; its tooltip says what it waits for
+    assert ui.shown("Pick an image in the Input section first.") and not ui.app.job.busy
     ui.click("Export")
     assert not ui.dialog_open
 
@@ -223,7 +223,7 @@ def test_help_guide_and_the_tour_is_walked(ui):
 
 def test_demo_button_simulates_the_known_field_and_detect_finds_four(tmp_path):
     ui = Ui(make_app(), (1200, 800))
-    ui.click("Load demo")
+    ui.click("load_example")
     settle(ui, 240)
     assert len(ui.app.model.files) == 1
     ui.click("Detect")

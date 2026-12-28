@@ -300,31 +300,27 @@ def test_apply_refuses_an_empty_window_and_says_why_in_the_window(drv):
     assert published == [] and "Not applied" in " ".join(drv.draw(3).strings)
 
 
-def test_next_applies_and_advances_the_pipeline_and_is_not_drawn_without_a_coordinator(drv, spc):
-    assert "Next ▶" not in drv.draw(2).strings
+def test_leaving_the_step_publishes_the_calibration_once_and_only_when_one_was_entered(spc):
     from chisurf.plugins.microscopy.img_calibration.gui.app import make_app
 
+    published = []
+
     class Coordinator:
-        def __init__(self):
-            self.calls = []
-
         def set_calibration(self, calibration):
-            self.calls.append(("calibration", calibration))
+            published.append(calibration)
 
-        def advance_from(self, role):
-            self.calls.append(("advance", role))
-
-    coordinator = Coordinator()
-    app = make_app(coordinator=coordinator)
+    app = make_app(coordinator=Coordinator())
     app.apply_setup_settings(SETUP)
     app.apply_pipeline_context({"source": spc})
+    assert app.leave_step(forward=True) == "" and published == []  # nothing was entered
     app.add_irfs([spc])
     d = CalDriver(app, BIG)
     d.settle()
-    d.click(d.rect("next"))
-    assert [c[0] for c in coordinator.calls] == ["calibration", "advance"] and coordinator.calls[
-        1
-    ] == ("advance", "calibration")
+    assert app.leave_step() == "" and len(published) == 1
+    assert app.leave_step(forward=True) == "" and len(published) == 1  # unchanged since
+    app.model.check = lambda: "green: empty range"
+    app.model.calibration["green"]["bg_vv"] = -1.0
+    assert "empty range" in app.leave_step(forward=True) and len(published) == 1
     app.close()
 
 

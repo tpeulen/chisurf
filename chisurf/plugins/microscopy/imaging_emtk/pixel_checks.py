@@ -69,13 +69,9 @@ class FakeCoordinator:
 
     def __init__(self) -> None:
         self.pipeline: dict = {}
-        self.advanced: list[str] = []
 
     def set_pipeline(self, source: Any = None, hdf5: Any = None) -> None:
         self.pipeline = {"source": source, "hdf5": hdf5}
-
-    def advance_from(self, role: str) -> None:
-        self.advanced.append(role)
 
 
 def run(app: Any, drv: Driver) -> None:
@@ -365,19 +361,18 @@ def ndx_is_greyed_without_a_result_opens_over_the_maps_and_back_returns(
     assert "Back to the maps" not in drv.draw(2).strings
 
 
-def next_is_greyed_outside_the_pipeline_and_advances_inside_it(
-    tool: Tool, drv: Driver, path: Any
-) -> None:
+def next_is_drawn_by_the_workflow_and_hands_on_the_file(tool: Tool, drv: Driver, path: Any) -> None:
     app = drv.app
-    assert not app.model.enabled("next_step")
-    drv.click("next_step")
-    assert app.model.status_line == ""
+    drv.draw(2)
+    assert "next_step" not in app.form.rects  # one Next: the workflow's
+    app.leave_step(forward=True)  # alone: nothing to hand on to
     coordinator = FakeCoordinator()
     inside = tool.make_app(coordinator=coordinator)
     d2 = Driver(inside, drv.size)
     computed(inside, d2, path)
-    d2.click("next_step")
-    assert coordinator.advanced == [tool.role]
+    inside.leave_step()
+    assert coordinator.pipeline == {}
+    inside.leave_step(forward=True)
     assert coordinator.pipeline == {"source": str(path), "hdf5": None}
 
 

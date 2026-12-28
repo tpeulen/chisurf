@@ -25,7 +25,7 @@ from chisurf.emtk.background_build import BackgroundBuild, draw_opening
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
 from chisurf.emtk.plugin_icons import entry_icon
 from chisurf.emtk.side_rail import SideRail
-from chisurf.emtk.tool_hub import BAR
+from chisurf.emtk.tool_hub import BAR, mark_step, start_step_guide
 from chisurf.plugins.core.setup_channel_definition.gui.model import default_settings
 from chisurf.plugins.emtk_layout import (
     action_button,
@@ -50,24 +50,6 @@ PANELS = (
         "tttr/tttr_image_browser",
         "Browser",
         "Browse TTTR image files and explore intensity maps.",
-    ),
-    (
-        "frc",
-        "microscopy/img_frc",
-        "Resolution",
-        "How fine a detail this acquisition actually resolves, by Fourier ring correlation between two independent halves of it, on the Browser's source and the Setup's detector windows. Drift blurs the image and so lowers the measured resolution: measure it on frames that are already aligned (Drift Correction).",
-    ),
-    (
-        "flow",
-        "microscopy/img_flow",
-        "Flow",
-        "Map the velocity field of the Browser's source: one arrow per tile, over the image. It measures motion rather than building a per-pixel map, and a drifting stage is indistinguishable from a sample flowing the other way, so correct drift first (Drift Correction). Particle Tracking follows individual particles; this reads a velocity from the correlations of everything at once, so it works where the labels are too dense to resolve as spots.",
-    ),
-    (
-        "coloc",
-        "microscopy/img_coloc",
-        "Colocalization",
-        "Two-channel colocalization (Pearson, Manders, Costes, Li ICQ) of the Setup's detector windows, with an interactive intensity scatter gate. Outside the numbered steps because it compares two channels rather than building a per-pixel map; a channel registration error reads as anti-correlation, so align first.",
     ),
     (
         "pixel_intensity",
@@ -106,6 +88,24 @@ PANELS = (
         "Pixel-wise MLE lifetime analysis; adds fields to the imaging HDF5.",
     ),
     (
+        "frc",
+        "microscopy/img_frc",
+        "Resolution",
+        "How fine a detail this acquisition actually resolves, by Fourier ring correlation between two independent halves of it, on the Browser's source and the Setup's detector windows. Drift blurs the image and so lowers the measured resolution: measure it on frames that are already aligned (Drift Correction).",
+    ),
+    (
+        "flow",
+        "microscopy/img_flow",
+        "Flow",
+        "Map the velocity field of the Browser's source: one arrow per tile, over the image. It measures motion rather than building a per-pixel map, and a drifting stage is indistinguishable from a sample flowing the other way, so correct drift first (Drift Correction). Particle Tracking follows individual particles; this reads a velocity from the correlations of everything at once, so it works where the labels are too dense to resolve as spots.",
+    ),
+    (
+        "coloc",
+        "microscopy/img_coloc",
+        "Colocalization",
+        "Two-channel colocalization (Pearson, Manders, Costes, Li ICQ) of the Setup's detector windows, with an interactive intensity scatter gate. Outside the numbered steps because it compares two channels rather than building a per-pixel map; a channel registration error reads as anti-correlation, so align first.",
+    ),
+    (
         "clsm_draw",
         "microscopy/clsm",
         "CLSM Draw",
@@ -128,7 +128,7 @@ ROOT = Path(__file__).resolve().parents[3]
 HERE = Path(__file__).parent
 LIST_MAX_W = 300.0
 #: The role the list draws a separator above: the rule before the tools outside the numbered pipeline.
-SEPARATOR_BEFORE = "clsm_draw"
+SEPARATOR_BEFORE = "frc"
 
 
 def label(text):
@@ -138,17 +138,6 @@ def label(text):
 class ImagingToolsApp(ImApp):
     """The imaging pipeline list on the left, the chosen step (built on first use) on the right, one shared context."""
 
-    #: The steps a tool's own Next / Previous walk, in pipeline order.
-    PIPELINE_ORDER = (
-        "browser",
-        "frc",
-        "pixel_intensity",
-        "pixel_nb",
-        "pixel_micro_time",
-        "calibration",
-        "pixel_phasor",
-        "pixel_mle",
-    )
     ANALYSIS_ROLES = ("pixel_intensity", "pixel_nb", "pixel_micro_time", "pixel_phasor")
 
     def __init__(self, client=None, factories=None, mmfdb_db=None, mmfdb_session=None):
@@ -264,10 +253,12 @@ class ImagingToolsApp(ImApp):
         """Select a tool, building its native app on first use with the shared context applied."""
         if role not in {row[0] for row in PANELS}:
             return False
+        note = self._leave_step() if role != self.selected else ""
         self.selected = role
         self.error = ""
         self.tour.notify_used("entry:" + role)
         if role in self.children:
+            self.status = note or self.status
             return True
         try:
             child = self._build_child(role)
@@ -280,7 +271,7 @@ class ImagingToolsApp(ImApp):
                 self._apply_context(child)
             self.autorun_role(role)
             entry = next(e for e in self.entries if e.id == role)
-            self.status = f"{entry.label}: ready."
+            self.status = note or f"{entry.label}: ready."
             return True
         except Exception as exc:
             self.error = str(exc)
@@ -317,6 +308,7 @@ class ImagingToolsApp(ImApp):
         child.set_frame_request_callback(self.request_frame)
         child._coordinator = self
         child._pipeline_role = role
+        mark_step(child)
         model = getattr(child, "model", None)
         if model is not None:
             model.pipeline_sink = self.set_pipeline
@@ -513,24 +505,31 @@ class ImagingToolsApp(ImApp):
                 apply(copy.deepcopy(self._calibration))
         self.request_frame()
 
-    def advance_from(self, role):
-        self._step(role, 1)
-
-    def previous_from(self, role):
-        self._step(role, -1)
-
     # -- the Back / Next / fast-forward stepper (the list order, up to the rule) -------------------------------------------- #
     def list_roles(self):
         """The list's tools in order (the entries the stepper walks)."""
         return [e.id for e in self.entries]
 
+    def _leave_step(self, forward=False):
+        """The shown step hands on what the next ones need; the sentence to show when it refused."""
+        leave = getattr(self.child, "leave_step", None)
+        return str(leave(forward) or "") if callable(leave) else ""
+
     def step_list(self, direction):
-        """Move one tool down (+1) or up (-1) the list; the numbered steps compute on arrival when a source is known."""
+        """Move one tool down (+1) or up (-1) the list.
+
+        Going on hands the step's file and table to the next one (what the steps' own *Next* did);
+        the numbered steps compute on arrival when a source is known.
+        """
         roles = self.list_roles()
         at = roles.index(self.selected) if self.selected in roles else 0
         target = at + direction
         if 0 <= target < len(roles):
+            if direction > 0:
+                self._leave_step(forward=True)
             self.goto_role(roles[target])
+            if direction > 0:
+                self.autorun_role(roles[target])
             return True
         return False
 
@@ -552,6 +551,7 @@ class ImagingToolsApp(ImApp):
                 "Not run: no image yet. Pick one in the Browser, or load the example."
             )
             return
+        self._leave_step(forward=True)
         queue = self.fast_forward_queue()
         self._ff_queue = queue[1:] if len(queue) > 1 else []
         self._ff_walked = [self.selected]
@@ -612,12 +612,6 @@ class ImagingToolsApp(ImApp):
             load()
             self.status = label("Example loaded. Press Run remaining to compute its maps.")
         self.request_frame()
-
-    def _step(self, role, direction):
-        if role in self.PIPELINE_ORDER:
-            index = self.PIPELINE_ORDER.index(role) + direction
-            if 0 <= index < len(self.PIPELINE_ORDER):
-                self.goto_role(self.PIPELINE_ORDER[index])
 
     def autorun_role(self, role):
         child = self.children.get(role)
@@ -796,6 +790,7 @@ class ImagingToolsApp(ImApp):
         ):
             if entry:
                 im.text_unformatted(label(entry.label))
+                self._draw_step_help()
                 im.text_wrapped(label(entry.description))
             im.text_unformatted(source)
             im.set_item_tooltip(
@@ -835,6 +830,22 @@ class ImagingToolsApp(ImApp):
             self.load_example()
             self.tour.notify_used("example")
         self.item_rects["example"] = im.get_item_rect()
+
+    def _draw_step_help(self):
+        """Step help and Step guide beside the step's name (the step itself draws no header)."""
+        child = self.child
+        if child is None:
+            return
+        if getattr(child, "help_window", None) is not None:
+            im.same_line()
+            if action_button("step_help", id="tool_help"):
+                child.help_window.show()
+            self.item_rects["tool_help"] = im.get_item_rect()
+        if getattr(child, "tour", None) is not None:
+            im.same_line()
+            if action_button("step_guide", id="tool_guide"):
+                start_step_guide(child)
+            self.item_rects["tool_guide"] = im.get_item_rect()
 
     def _draw_step_bar(self, left, width, height):
         """The status and Back / Run remaining / Next at the bottom right, as in every workflow window."""

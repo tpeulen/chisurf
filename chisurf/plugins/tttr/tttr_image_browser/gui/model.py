@@ -102,7 +102,7 @@ class ImageBrowserModel(EmtkModelMixin, ImageBrowserViewModel, WindowsPreflightM
 
     def __init__(self, client: TTTRImageBrowserClient | None = None) -> None:
         super().__init__(client or local_client())
-        self.status_line = "Open a folder of photon files, or drop one on the window."
+        self.status_line = "No image yet: pick one in the list on the left, or press Load example."
         # selection
         self.multi_select = False
         self.select_all_requested = False
@@ -116,7 +116,6 @@ class ImageBrowserModel(EmtkModelMixin, ImageBrowserViewModel, WindowsPreflightM
         self.reset_view_requested = False
         # requests the app answers (help window, guided tour, hand-off to the pipeline)
         self.requests: list[str] = []
-        self.can_next = False
         self.setup_name = ""
         self.last_written: list[str] = []
         self._failed: dict[str, str] = {}
@@ -149,8 +148,6 @@ class ImageBrowserModel(EmtkModelMixin, ImageBrowserViewModel, WindowsPreflightM
             return bool(self.current_folder) and not self.busy
         if name in ("choose_folder", "recursive"):
             return not self.busy
-        if name == "next_step":
-            return self.can_next
         if name == "select_all_files":
             return bool(self.file_entries())
         if name in ("rate_0", "rate_1", "rate_2", "rate_3", "current_rating"):
@@ -508,7 +505,9 @@ class ImageBrowserModel(EmtkModelMixin, ImageBrowserViewModel, WindowsPreflightM
         if self.file_entries() and self.current_folder:
             self.request_dialog("docx")
         else:
-            self.status_line = "Open a folder with image files first."
+            self.status_line = (
+                "No image yet: pick one in the list on the left, or press Load example."
+            )
 
     def dialog_filename(self, kind: str) -> str:
         """The name a save dialog starts with (``<folder>.docx`` in the folder)."""
@@ -516,22 +515,6 @@ class ImageBrowserModel(EmtkModelMixin, ImageBrowserViewModel, WindowsPreflightM
             folder = pathlib.Path(self.current_folder)
             return f"{folder.name or 'images'}.docx"
         return ""
-
-    def load_example(self) -> None:
-        """Ask the app to open the folder of two small simulated scans (:mod:`..demo`)."""
-        self.requests.append("example")
-
-    def show_help(self) -> None:
-        """Ask the app to open the help window."""
-        self.requests.append("help")
-
-    def start_guide(self) -> None:
-        """Ask the app to start the guided tour."""
-        self.requests.append("guide")
-
-    def next_step(self) -> None:
-        """Hand the current image to the imaging pipeline (the app owns the coordinator)."""
-        self.requests.append("next")
 
     # ------------------------------------------------------------------ worker methods
     def do_copy_files(self, folder: str) -> None:
@@ -580,7 +563,9 @@ class ImageBrowserModel(EmtkModelMixin, ImageBrowserViewModel, WindowsPreflightM
 
         entries = self.file_entries()
         if not entries:
-            self.status_line = "Open a folder with image files first."
+            self.status_line = (
+                "No image yet: pick one in the list on the left, or press Load example."
+            )
             return
         document = Document()
         document.add_heading("TTTR Image Browser Export", level=1)
