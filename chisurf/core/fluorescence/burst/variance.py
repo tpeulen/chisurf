@@ -777,6 +777,8 @@ def runnable(name: str, setup: Mapping) -> str | None:
             return None
         reasons.append(got)
     needed = analysis(name).get("needs", "other detectors")
+    if len(reasons) > 1:  # one result per detector: each lacks the same
+        return f"needs {needed}, which this setup does not have."
     return f"needs {needed}. In this setup: {'; '.join(reasons)}."
 
 
@@ -1183,7 +1185,7 @@ def analyse_run(
         for name, overrides in wanted.items():
             reason = runnable(name, setup)
             if reason is not None:
-                notes.append(f"{analysis(name).get('label', name)} skipped: {reason}.")
+                notes.append(f"{analysis(name).get('label', name)} skipped: it {reason}")
                 continue
             got = analyse(name, table, tttrs, setup, overrides, background_khz=background or None)
             for det in detectors_of(name):

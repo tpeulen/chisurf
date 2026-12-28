@@ -34,6 +34,7 @@ from chisurf.plugins.emtk_layout import (
     group_by_width,
     icon_label,
     labelled,
+    path_line,
     tool_header,
     window_size,
 )
@@ -296,7 +297,7 @@ class BurstGsGui:
                 )
         elif self._section("Data Input & Channels", im.TreeNodeFlags.DEFAULT_OPEN):
             run = self.model.bur_files[0] if self.model.bur_files else ""
-            im.text_wrapped(tr("Burst run: {run}").format(run=run or tr("none picked")))
+            path_line(run, tr("Burst run: {name}"), tr("Burst run: none picked"))
             draw_sections(
                 self._group(
                     "file_type",

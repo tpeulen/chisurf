@@ -18,6 +18,7 @@ from emtk.docking import DockManager, Region, Split
 from emtk.i18n import tr
 from emtk.view_form import FormState, draw_form
 
+from chisurf.core.support.messages import plain_message
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
 from chisurf.plugins.emtk_layout import action_button, plot_hint
 
@@ -41,6 +42,7 @@ class ResultsModel:
         self._thread: threading.Thread | None = None
         self._done: Any = None  # the AutoResult, or the exception that ended the run
         self._live: Any = None
+        self._step = ""  # what the running analysis last said it does
         #: Called with the finished :class:`..api.auto.AutoResult` (the hub adopts it).
         self.on_done = None
 
@@ -80,8 +82,10 @@ class ResultsModel:
         files, r0 = list(self.files), float(self.forster_radius)
         self.error, self._done = "", None
 
+        self._step = ""
+
         def say(text: str) -> None:
-            self.status_text = text
+            self.status_text = self._step = text
 
         def work() -> None:
             try:
@@ -104,10 +108,12 @@ class ResultsModel:
             return False
         done, self._done = self._done, None
         if isinstance(done, Exception):
-            self.error = f"{type(done).__name__}: {done}"
+            self.error = plain_message(done)
+            where = f" at {self._step.rstrip('. ')}" if self._step else ""
+            before = "The steps before it are done. " if self._live and self._live.choices else ""
             self.status_text = (
-                f"Stopped: {self.error}. Simple mode is for µs-ALEX data; Advanced "
-                "has every step with its controls."
+                f"Stopped{where}: {self.error.rstrip('.')}. {before}Simple mode is for µs-ALEX "
+                "data; Advanced has every step with its controls."
             )
             return True
         self.result = done
@@ -120,19 +126,19 @@ class ResultsModel:
 
     # -- plot data ----------------------------------------------------------------------------- #
     def es_points(self):
-        """Accurate (E, S) of the bursts the cleanup kept, and of the others."""
-        r = self.result
-        if r is None or r.cleanup is None:
+        """Accurate (E, S): of all bursts once accurate FRET is done (also when a later step
+        failed), and split into the kept ones and the others once the cleanup is."""
+        r = self.result or self._live
+        if r is None or r.es is None:
             return None
-        from chisurf.core.experiments.pda2c.burstwise import accurate_calibration
-
-        stored = accurate_calibration(r.run)
-        if "E" not in stored or "S" not in stored:
-            return None
-        e, s = np.asarray(stored["E"], float), np.asarray(stored["S"], float)
-        keep = r.cleanup.keep & r.cleanup.selected
+        e, s = r.es
+        if r.cleanup is None:
+            parts = (("bursts", np.ones(e.size, bool)),)
+        else:
+            keep = r.cleanup.keep & r.cleanup.selected
+            parts = (("other bursts", ~keep), ("kept", keep))
         out = {}
-        for name, mask in (("other bursts", ~keep), ("kept", keep)):
+        for name, mask in parts:
             rows = np.flatnonzero(mask & np.isfinite(e) & np.isfinite(s))
             if rows.size > MAX_POINTS:
                 rows = rows[:: int(np.ceil(rows.size / MAX_POINTS))]
@@ -204,9 +210,10 @@ class ResultsApp(ImApp):
             if not points:
                 plot_hint(tr("The E–S map appears when accurate FRET is done."))
             else:
-                for name, colour in (("other bursts", REMOVED), ("kept", KEPT)):
+                for name, (e, s) in points.items():
+                    colour = REMOVED if name == "other bursts" else KEPT
                     implot.set_next_marker_style(implot.MARKER_CIRCLE, 2.0, colour, 0.0, colour)
-                    implot.plot_scatter(name, *points[name])
+                    implot.plot_scatter(name, e, s)
             implot.end_plot()
         im.set_item_tooltip(
             tr(

@@ -46,7 +46,12 @@ def test_run_stores_both_analyses_beside_the_bursts(run):
         for d in variance.detectors_of("ava")
         for c in variance.columns_of("ava", d)
     )
-    assert any("not polarisation resolved" in note for note in app.model.notes)
+    assert any(
+        note.endswith(
+            "needs a detector with separate VV and VH channels, which this setup does not have."
+        )
+        for note in app.model.notes
+    )
     for name in (variance.column("bva", "classes"), variance.column("sva", "classes")):
         classes = set(np.unique(np.asarray(table[name], float)).tolist())
         assert classes <= {-1.0, 0.0, 1.0} and (classes & {0.0, 1.0}), name

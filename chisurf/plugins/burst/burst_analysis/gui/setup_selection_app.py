@@ -192,7 +192,12 @@ class BurstSetupSelectionApp(SetupStepApp):
             if self.has_detectors() or self.model.setups or self.page.toolbar.loading:
                 SetupStepApp._draw_window(self, box)
             return
-        draw_sections(self.strip, self, self.strip_form)
+        # in a workflow Help, Guide and the way on (Next) are the hub's: the setup's name remains
+        strip = self.strip
+        if getattr(self, "workflow_step", False):
+            strip = [section for section in strip if section.get("type") != "button_row"]
+        self.strip_form.rects.clear()
+        draw_sections(strip, self, self.strip_form)
         self.item_rects.update(self.strip_form.rects)
         self.setup_input_form.rects.clear()
         draw_form(self.setup_input_spec, self.setup_input, self.setup_input_form)

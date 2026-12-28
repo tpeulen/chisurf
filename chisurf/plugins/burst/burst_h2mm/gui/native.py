@@ -37,6 +37,7 @@ from chisurf.plugins.emtk_layout import (
     cap_widths,
     group_by_width,
     labelled,
+    path_line,
     tool_header,
     window_size,
 )
@@ -359,7 +360,7 @@ class H2mmNativeApp(TourTarget, ImApp):
             im.end_disabled()
             for name, rect in self.input_form.rects.items():
                 self.item_rects[name] = tuple(rect)
-            im.text_wrapped(tr("Burst run: {run}").format(run=run or tr("none picked")))
+            path_line(run, tr("Burst run: {name}"), tr("Burst run: none picked"))
         self.remember("burst_run")
         problem = self.model.can_run()
         has_fit = self.model.bundle is not None

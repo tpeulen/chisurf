@@ -77,3 +77,29 @@ def test_dropping_the_demo_runs_everything_with_no_input(hub):
     hub.select("cleanup")
     drv.draw(2)
     assert hub.children["cleanup"].model.run_path == model.result.run
+
+
+def test_a_later_step_that_fails_keeps_the_map_of_accurate_fret(monkeypatch):
+    """The plot went on saying "appears when accurate FRET is done" after the variance had failed."""
+    import numpy as np
+
+    from chisurf.plugins.burst.alex_suite.api import auto
+    from chisurf.plugins.burst.alex_suite.gui.results_app import ResultsApp
+
+    def failing_run(files, *, forster_radius, progress, result):
+        result.choices.append(("Accurate FRET", "done"))
+        result.es = (np.array([0.2, 0.8, np.nan]), np.array([0.5, 0.5, 0.5]))
+        progress("5/6 Burst variance...")
+        raise ValueError("no alternation")
+
+    monkeypatch.setattr(auto, "run_auto", failing_run)
+    app = ResultsApp()
+    drv = Driver(app, (1000, 700))
+    assert any("The E–S map appears" in s for s in drv.draw(2).strings)
+    app.model.set_files(["a.pto"])
+    app.model.wait(10.0)
+    assert app.model.status_text.startswith("Stopped at 5/6 Burst variance: ")
+    assert "The steps before it are done." in app.model.status_text
+    points = app.model.es_points()
+    assert [len(e) for e, _s in points.values()] == [2]  # no cleanup yet: one group, finite rows
+    assert not any("The E–S map appears" in s for s in drv.draw(2).strings)

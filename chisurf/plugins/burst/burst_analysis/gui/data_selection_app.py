@@ -524,7 +524,7 @@ def _status(entry: dict | None) -> str:
 
 #: What each row of the assignment table is for (shown until a result replaces it).
 ROW_PURPOSE = {
-    "measurement": "burst data: searched in 2. Burst Selection",
+    "measurement": "burst data: the burst search reads it",
     "buffer": "the buffer without dye: background rate, scatter correction",
     "irf": "scatter / water: the IRF of Burst MLE",
     "reference": "a fast-rotating free dye: G factor and confocal volume",
@@ -538,7 +538,7 @@ _NO_NUMBERS = {k: None for k in ("g", "veff", "taud", "w0", "s", "cpm", "bg", "f
 WARNING_COLOUR = (240, 190, 80, 255)
 
 #: Said under the table while no setup gives the per-colour rows.
-NO_SETUP_HINT = "Choose a setup in 0. Setup Selection for the IRF and reference-dye rows."
+NO_SETUP_HINT = "Choose a detector setup for the IRF and reference-dye rows."
 
 
 class CalibrationJob:
@@ -1521,10 +1521,10 @@ class BurstDataSelectionApp(TourTarget, ImApp):
                         }
                     ]
                 ),
-                # in a workflow's Simple mode the hub's own Help and Guide are the ones
+                # in a workflow the hub's own Help and Guide are the ones
                 *(
                     []
-                    if not self.advanced
+                    if not self.advanced or getattr(self, "workflow_step", False)
                     else [
                         {
                             "label": action_caption("guide"),

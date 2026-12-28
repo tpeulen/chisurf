@@ -45,6 +45,9 @@ ACCENT_RED = (214, 39, 40, 255)
 ACCENT_GRAY = (158, 158, 158, 255)
 GATE_GREEN_FILL = (44, 160, 44, 48)
 GATE_RED_FILL = (214, 39, 40, 48)
+#: The detectors' lines in the phase plot, in the colours of their gates.
+DONOR_LINE = (44, 160, 44, 255)
+ACCEPTOR_LINE = (214, 39, 40, 255)
 
 _TABLE_FLAGS = im.TableFlags.BORDERS | im.TableFlags.ROW_BG | im.TableFlags.RESIZABLE
 
@@ -200,10 +203,11 @@ class TitrationGui(TourTarget):
             self.panel.export_csv()
         im.set_item_tooltip(tr("Export the titration series and fit results to a CSV file."))
         self.remember("export")
-        same_line_or_wrap(action_caption("help"))
-        if action_button("help"):
-            self.show_help()
-        self.remember("help")
+        if not getattr(self, "workflow_step", False):
+            same_line_or_wrap(action_caption("help"))
+            if action_button("help"):
+                self.show_help()
+            self.remember("help")
 
         im.separator()
         rows = model.series_rows()
@@ -458,10 +462,11 @@ class AlexAlternationGui(TourTarget):
         )
         self.remember("run")
 
-        im.same_line()
-        if action_button("help"):
-            self.show_help()
-        self.remember("help")
+        if not getattr(self, "workflow_step", False):
+            im.same_line()
+            if action_button("help"):
+                self.show_help()
+            self.remember("help")
 
         im.spacing()
         im.separator()
@@ -476,18 +481,26 @@ class AlexAlternationGui(TourTarget):
         if enabled:
             # The period is measured from the data (manual override: the ALEX Creator's window).
             windows = panel.windows or {}
-            for name, label in (("green", "Donor excitation"), ("red", "Acceptor excitation")):
+            gates = (("green", tr("Donor excitation")), ("red", tr("Acceptor excitation")))
+            field_x = max(im.calc_text_size(label)[0] for _name, label in gates) + 14.0
+            im.text_disabled(tr("Gates in macro-time units, from the start of a period:"))
+            for name, label in gates:
                 bounds = windows.get(name, [0, 0])
                 old_lo, old_hi = int(bounds[0]), int(bounds[1])
+                im.align_text_to_frame_padding()
+                im.text(label)
+                im.same_line(field_x)
                 # A full-row first field would push the "to" field off the dock's right edge.
                 im.set_next_item_width(120)
                 hi_limit = panel.period or 100_000_000
-                lo = _typed_number(self, f"{name}_from", f"{label} from", old_lo, 0, hi_limit)
-                im.set_item_tooltip(f"Start of the {label.lower()} gate in macro-time units.")
+                lo = _typed_number(self, f"{name}_from", f"##{name}_from", old_lo, 0, hi_limit)
+                im.set_item_tooltip(tr("Start of the gate {name}.").format(name=label))
+                im.same_line()
+                im.text(tr("to"))
                 im.same_line()
                 im.set_next_item_width(120)
-                hi = _typed_number(self, f"{name}_to", "to", old_hi, 0, panel.period)
-                im.set_item_tooltip(f"End of the {label.lower()} gate in macro-time units.")
+                hi = _typed_number(self, f"{name}_to", f"##{name}_to", old_hi, 0, panel.period)
+                im.set_item_tooltip(tr("End of the gate {name}.").format(name=label))
                 if (lo, hi) != (old_lo, old_hi):
                     panel.set_gate(name, lo, hi)
             self.remember("gates")
@@ -508,7 +521,9 @@ class AlexAlternationGui(TourTarget):
             implot.setup_legend()
             centres = hist.get("centres")
             if centres is not None:
+                implot.set_next_line_style(DONOR_LINE, 1.5)
                 implot.plot_line("donor", centres, hist["donor"])
+                implot.set_next_line_style(ACCEPTOR_LINE, 1.5)
                 implot.plot_line("acceptor", centres, hist["acceptor"])
                 period = float(hist.get("period") or 0.0)
                 top = float(max(np.max(hist["donor"]), np.max(hist["acceptor"]), 1.0))

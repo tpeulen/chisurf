@@ -669,10 +669,11 @@ class BurstAnalysisHubApp(ToolHubApp):
         self.context.channel_settings = model.get_settings()
         self.context.setup_name = model.current_name
         self._apply_downstream(skip=("setup", "data"))
-        self.status = (
-            f"Setup proposed from {name}: detectors {', '.join(names)}; "
-            f"review it in {self._base_names['setup']} and save it to the library."
-        )
+        self.status = f"Setup proposed from {name}: detectors {', '.join(names)}"
+        if "setup" in self.shown_roles():
+            self.status += f"; review it in {self._base_names['setup']} and save it to the library."
+        else:  # a Simple mode without the setup's page
+            self.status += "; Advanced shows it."
         self.wants_frame = True
 
     def _selection_done(self, model) -> None:
@@ -1362,11 +1363,15 @@ class BurstAnalysisHubApp(ToolHubApp):
 
     def disabled_reason(self, role: str) -> str:
         if role in NEEDS_BURSTS:
-            return tr("Run 2. Burst Selection first: this step reads its bursts.")
+            return tr("Run {step} first: this step reads its bursts.").format(
+                step=self._step_name("selection")
+            )
         if role in NEEDS_FILES:
-            return tr("Add the measurements in 1. Data Selection first.")
+            return tr("Add the measurements in {step} first.").format(step=self._step_name("data"))
         if role == "more":
-            return tr("Run 3. Burst MLE first: more samples are processed as the first data was.")
+            return tr("Run {step} first: more samples are processed as the first data was.").format(
+                step=self._step_name("mle")
+            )
         return super().disabled_reason(role)
 
     def step_done(self, role: str) -> bool:
@@ -1628,13 +1633,13 @@ class BurstAnalysisHubApp(ToolHubApp):
             if self._no_bursts:
                 parts[-1] = tr(
                     "No bursts found: lower the threshold or the smallest number of photons in "
-                    "2. Burst Selection"
-                )
+                    "{step}"
+                ).format(step=self._step_name("selection"))
             elif self.search_outdated():
                 parts[-1] = tr(
                     "The bursts are from before the last change of the setup, files or search "
-                    "settings: run 2. Burst Selection again"
-                )
+                    "settings: run {step} again"
+                ).format(step=self._step_name("selection"))
             elif self._without_bursts and self.selected in NEEDS_BURSTS:
                 files = ", ".join(self._without_bursts)
                 parts.append(tr("left out, no bursts: {files}").format(files=files))

@@ -695,10 +695,10 @@ class BurstSelectionNativeApp(TourTarget, ImApp):
             # In the pipeline the files are step 1's, all of them: no Input to pick from (Simple
             # does not repeat them at all -- step 1 chose them).
             if getattr(m, "advanced", True):
-                im.text(f"Files: all {len(m.files)} from 1. Data Selection")
+                im.text(tr("Files: all {n} of the workflow").format(n=len(m.files)))
                 im.set_item_tooltip(
                     tr(
-                        "Add or remove files in step 1 (Data Selection); this step searches all of them."
+                        "Add or remove files in the workflow's files step; this step searches all of them."
                     )
                 )
         else:
@@ -732,7 +732,7 @@ class BurstSelectionNativeApp(TourTarget, ImApp):
                 "enabled": has_files and not busy and not self.pipeline,
                 "tip": "Remove every file and result (the settings stay)."
                 if not self.pipeline
-                else "In the pipeline the files are step 1's: remove them in 1. Data Selection.",
+                else "The files are the workflow's: remove them in its files step.",
             },
             {
                 "label": "Refresh plots",
