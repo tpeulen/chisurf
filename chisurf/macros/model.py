@@ -31,11 +31,24 @@ def _from_selected(fit) -> list:
     return [fit]
 
 
+def _member(curve):
+    """The curve itself, or the selected one of a group: only that knows its measurement."""
+    return getattr(curve, "current_dataset", None) or curve
+
+
 def _named_copy(curve, name: str = "") -> cs.core.data.DataCurve:
-    """A copy of *curve* under its name: the model's field shows it, and a later rescale stays local."""
-    return cs.core.data.DataCurve(
+    """A copy of *curve* under its name: the model's field shows it, and a later rescale stays local.
+
+    It keeps what the file says about the measurement: a background is scaled by its time.
+    """
+    copied = cs.core.data.DataCurve(
         x=curve.x, y=curve.y, name=getattr(curve, "name", None) or name or ""
     )
+    recorded = getattr(_member(curve), "meta_data", None) or {}
+    for key in ("acquisition_time_s", "excitation_period_ns"):
+        if recorded.get(key) is not None:
+            copied.meta_data[key] = recorded[key]
+    return copied
 
 
 def _attach_irf(model, curve, name: str = "", **_fixed) -> None:
@@ -52,7 +65,7 @@ def _attach_lintable(model, curve, name: str = "", **_fixed) -> None:
 
 
 def _attach_dataset(model, curve, name: str = "", slot: str = "", **_fixed) -> None:
-    model.set_dataset(str(slot), curve)
+    model.set_dataset(str(slot), _member(curve))
 
 
 #: What each ``curve_input`` ``select_action`` does to one member model with the picked curve.

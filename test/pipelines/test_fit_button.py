@@ -254,3 +254,31 @@ def test_brightness_and_number_of_a_photon_counting_histogram(program):
     assert program.info(fit)["n_free"] == 4
     model.remove_component()
     assert program.info(fit)["n_free"] == 2 and model.n_components == 1
+
+
+def test_a_buffer_counts_for_the_time_it_was_measured(program, tmp_path):
+    """The attached copy forgot its 300 s: chi2r 26 and 4.38 ns instead of 4 ns."""
+    rng = np.random.default_rng(5)
+    buffer = 0.6 * shape((1.0, 2.0)) + 0.4 * shape()  # fluorescence of an impurity, scattered light
+    curves = []
+    for name, seconds, expected in (
+        ("sample", 100.0, 1.0e6 * shape((1.0, 4.0)) + 2.0e5 * buffer),
+        ("buffer", 300.0, 6.0e5 * buffer),
+    ):
+        y = rng.poisson(expected).astype(float)
+        curves.append(DataCurve(x=T, y=y, ey=np.sqrt(np.maximum(y, 1.0)), name=name))
+        curves[-1].meta_data.update(excitation_period_ns=PERIOD, acquisition_time_s=seconds)
+    uid = lifetime_fit(program, curves[0])
+    attached = program.api.model_curve_set(
+        "generic.background_curve", program.add("TCSPC", curves[1]), fit_uid=uid
+    )
+    assert attached["ok"]
+    info = program.run(uid)
+    assert info["chi2r"] < 1.25
+    assert program.parameters(uid)["t0"].value == pytest.approx(4.0, abs=0.02)
+
+    assert program.api.save_project(str(tmp_path / "p.cs.pto"))["ok"]
+    again = Program()
+    assert again.api.load_project(str(tmp_path / "p.cs.pto"))["ok"]
+    (loaded,) = again.state.fits
+    assert again.run(str(loaded.unique_identifier))["chi2r"] == pytest.approx(info["chi2r"])
