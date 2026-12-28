@@ -302,7 +302,7 @@ def test_settings_round_trip():
 def test_help_opens_with_its_page():
     app = RotateTranslateApp()
     app.show_help()
-    assert app.help_window.open and "R x + t" in " ".join(_draw(app).strings)
+    assert app.help_window.open and "R·x + t" in " ".join(_draw(app).strings)
 
 
 # 6/7. no Qt, tooltips

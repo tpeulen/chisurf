@@ -555,6 +555,7 @@ def test_guide_waits_for_the_real_controls_and_the_awaited_steps_complete_on_use
     assert tour.step_idx == 3 and not tour.awaiting  # a row: an empty list has none to wait for
     select(drv, "decay study")
     tour.next()
+    drv.draw(2)  # a place counts once it is drawn in this step
     assert tour.step_idx == 4 and tour.target_rect() is not None  # Inspect
 
 
