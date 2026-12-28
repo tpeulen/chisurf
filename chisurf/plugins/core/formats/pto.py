@@ -900,20 +900,30 @@ class Measurement:
         cls._acquire_waiting(lock, wait)
         return lock, wait, True
 
-    @classmethod
-    def _open_writable(cls, path: str | Path, lock: Any, wait: float) -> Measurement:
-        """*path* open for writing under its *lock*, which the measurement then holds."""
+    @staticmethod
+    def _writable_handle(path: str | Path, wait: float) -> Any:
+        """tttrlib's handle of *path* for writing; its lock is held by the caller.
+
+        The lock is a file beside the container that its holder unlocks and then removes: of three
+        writers, two can hold one each for a moment. The container itself lets only one in, so the
+        other one goes on waiting here, *wait* seconds.
+        """
         handle = _tttrlib().PtoFile()
         deadline = time.monotonic() + wait
         while not handle.open(str(path), True):
-            # The lock is a file beside the container that its holder unlocks and then
-            # removes: of three writers, two can hold one each for a moment. The container
-            # itself lets only one in, so the other one goes on waiting here.
-            if _BUSY in handle.error() and time.monotonic() < deadline:
-                time.sleep(0.05)
-                continue
+            if _BUSY not in handle.error() or time.monotonic() >= deadline:
+                raise PtoMfdbError(f"could not open {path}: {handle.error()}")
+            time.sleep(0.05)
+        return handle
+
+    @classmethod
+    def _open_writable(cls, path: str | Path, lock: Any, wait: float) -> Measurement:
+        """*path* open for writing under its *lock*, which the measurement then holds."""
+        try:
+            handle = cls._writable_handle(path, wait)
+        except PtoMfdbError:
             lock.release()
-            raise PtoMfdbError(f"could not open {path}: {handle.error()}")
+            raise
         self = cls(handle, Path(path))
         self._lock = lock
         self._instrument_uid = _primary_uid(handle)
@@ -1980,9 +1990,7 @@ class Measurement:
         self._commit()
         if self._draft is not None:
             self._publish(self._draft)
-            self._f = _tttrlib().PtoFile()
-            if not self._f.open(str(self._path), True):
-                raise PtoMfdbError(f"could not open {self._path}: {self._f.error()}")
+            self._f = self._writable_handle(self._path, 10.0)
 
     def _publish(self, draft: Path) -> None:
         """Give the new container *draft* its name. Closes the handle: Windows renames no open file."""
