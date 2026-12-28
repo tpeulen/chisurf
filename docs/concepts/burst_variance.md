@@ -71,7 +71,8 @@ r_i = \frac{n_{A,i}}{N_i}, \qquad
 p = \frac{\sum_i n_{A,i}}{\sum_i N_i},
 $$
 
-with $\delta = 0$ for BVA (the population SD it has always reported) and $\delta = 1$ for SVA.
+with $\delta = 0$ for BVA (the population SD it has always reported) and $\delta = 1$ for SVA
+and AVA.
 The binomial $\chi^2 = \sum_i (n_{A,i} - N_i p)^2 / (N_i p (1-p))$ with $k-1$ degrees of freedom
 is SVA's dispersion statistic.
 

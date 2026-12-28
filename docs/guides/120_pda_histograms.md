@@ -13,7 +13,9 @@ What an S1S2 histogram is, why it is shot-noise broadened and how a PDA model pr
 {ref}`concept-pda2c`. Fitting the histograms: {doc}`11_pda2c`.
 :::
 
-**Spectroscopy → Single-Molecule → PDA histograms** builds the data two-colour PDA fits. For
+**Spectroscopy → Single-Molecule → PDA histograms** (`chisurf/plugins/burst/pda_histogram/`)
+builds the data two-colour PDA fits. It also opens from the **Datasets** dock: right-click a photon
+stream, a burst run or a Burst IDs row, then *Open in… → PDA histograms*. For
 every observation — a burst, or a burst cut into windows of fixed length — it counts the green
 and red photons; the 2-D histogram of those counts (S1S2) is one dataset of the **PDA**
 experiment. You choose every setting before anything is computed; the fit happens afterwards in
@@ -78,7 +80,8 @@ the stored object's identity, then one row per burst. The *Filter* box narrows t
 example to `Lineage` or `Burst 1`.
 ```
 
-**Double-click** the row, or right-click → *Open in… → Table Viewer*, to open the full record
+**Double-click** the row, or right-click → *Open in… → Table Viewer*
+(`chisurf/plugins/core/table_viewer/`, also **File → Data → Table Viewer**), to open the full record
 as a read-only *Field / Value* table. Its rows are produced as they are shown, so a selection
 of a million bursts opens in under a second, and typing in the filter box narrows it within a
 few hundredths of a second after the first keystroke:

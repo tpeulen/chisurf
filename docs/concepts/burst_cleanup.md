@@ -49,6 +49,8 @@ Core: `chisurf.core.fluorescence.burst.cleanup` (`compute_cleanup`, `cleanup_mas
 (**Cleanup keep**, **Cleanup selected**, **|TGX-TRR| (ms)**; the thresholds in its parameters),
 so the burst table and ndX read the same selection (gate on **Cleanup keep** in ndX and send
 the population to the [PDA histograms](../guides/120_pda_histograms.md) tool). Window: the **Burst cleanup**
-step of Burst Analysis and of the ALEX Suite; command `csc burst-cleanup cleanup`. Workflow:
+step of Burst Analysis and of the ALEX Suite (`chisurf/plugins/burst/burst_cleanup/`, parameters:
+{ref}`plugin-burst_cleanup`); command `csc burst-cleanup cleanup`. All five cuts are on at first,
+with 0.3 ≤ S ≤ 0.75 and $k$ = 1.5. Workflow:
 [guide 117](../guides/117_burst_sva.md).
 

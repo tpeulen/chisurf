@@ -14,7 +14,7 @@ and sent to the [PDA histograms](120_pda_histograms.md) tool:
 | step | plugin | stores beside the bursts | theory |
 |---|---|---|---|
 | **SVA** — does a burst's S change inside the burst? | `burst/burst_variance` (the declared `sva` analysis) | `<run>/sva` | [SVA](../concepts/sva.md) |
-| **Burst cleanup** — photophysics and multi-molecule outliers | `burst/burst_cleanup` | `<run>/cleanup` | [Burst cleanup](../concepts/burst_cleanup.md) |
+| **Burst cleanup** — photophysics and multi-molecule outliers | `chisurf/plugins/burst/burst_cleanup/` | `<run>/cleanup` | [Burst cleanup](../concepts/burst_cleanup.md) |
 
 Both read a **burst run** of a measurement container (`m.pto/<run>`), as every burst
 step does, and need the acceptor-excitation detector (`R|R`: PIE or µs-ALEX). The cleanup

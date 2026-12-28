@@ -18,8 +18,8 @@ and the windows are numbers a user types once into a detector setup. When the in
 nothing downstream fails: the stoichiometry histogram just loses its populations.
 
 ChiSurf therefore finds the excitations **in the data** and holds every set of windows against
-them. The method is `chisurf.core.fluorescence.excitation` (Qt-free); the Excitation Windows
-tool, the setup editor's *Auto-detect*, the Record tool during a run and burst selection all call
+them. The method is `chisurf.core.fluorescence.excitation`; the Excitation Windows
+tool (`chisurf/plugins/core/excitation_windows/`), the setup editor's *Auto-detect*, the Record tool during a run and burst selection all call
 the same detection and the same check. Workflow: {doc}`../guides/115_excitation_windows`.
 
 ## 1. PIE: rising edges in the micro time
