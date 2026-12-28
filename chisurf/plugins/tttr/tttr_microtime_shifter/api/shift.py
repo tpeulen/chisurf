@@ -13,57 +13,8 @@ import numpy as np
 import tttrlib
 
 
-def safe_tttr_path(path: str) -> str:
-    """Resolve a TTTR file path for tttrlib, handling non-ASCII paths.
-
-    On Windows, if the path contains non-ASCII characters, the file is
-    temporarily renamed to an ASCII-only name so that tttrlib can open it.
-
-    Parameters
-    ----------
-    path : str
-        Original file path.
-
-    Returns
-    -------
-    str
-        A path that tttrlib can open.
-
-    """
-    if sys.platform != "win32" or all(ord(c) < 128 for c in path):
-        return path
-    path = os.path.abspath(path)
-    folder = os.path.dirname(path)
-    ext = os.path.splitext(path)[1]
-    temp_path = os.path.join(folder, f"tttr_{uuid.uuid4().hex}{ext}")
-    try:
-        os.rename(path, temp_path)
-    except Exception:
-        return path
-    return temp_path
-
-
-def restore_tttr_path(original: str, temp: str) -> None:
-    """Restore a TTTR file path after ``safe_tttr_path``.
-
-    Parameters
-    ----------
-    original : str
-        Original file path.
-    temp : str
-        Temporary file path returned by ``safe_tttr_path``.
-
-    """
-    if original == temp:
-        return
-    try:
-        os.rename(temp, original)
-    except Exception:
-        pass
-
-
 def _load_tttr(path: str, filetype: str | None = None) -> tttrlib.TTTR:
-    """Load a TTTR file, handling non-ASCII paths.
+    """Load a TTTR file.
 
     Parameters
     ----------
@@ -78,13 +29,7 @@ def _load_tttr(path: str, filetype: str | None = None) -> tttrlib.TTTR:
         Loaded TTTR object.
 
     """
-    safe = safe_tttr_path(path)
-    try:
-        tt = tttrlib.TTTR(safe, filetype=filetype)
-    finally:
-        if safe != path:
-            restore_tttr_path(path, safe)
-    return tt
+    return tttrlib.TTTR(path, filetype=filetype)
 
 
 # The pure shift logic now lives in the core module so that both this plugin and

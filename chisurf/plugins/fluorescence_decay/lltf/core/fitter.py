@@ -878,7 +878,7 @@ class Decay:
                 intermediate_filename = f"{intermediate_results_base_filename}_n{n}.json"
 
                 # Save to file
-                with open(intermediate_filename, "w") as f:
+                with open(intermediate_filename, "w", encoding="utf-8") as f:
                     f.write(json.dumps(temp_fit_result, indent=2))
 
                 if verbose:
@@ -1494,7 +1494,7 @@ class Decay:
 
         # Save to file
         if filename is not None:
-            with open(filename, "w") as f:
+            with open(filename, "w", encoding="utf-8") as f:
                 f.write(json_str)
 
         return json_str

@@ -45,7 +45,7 @@ def save_burst_ids(hmm_states, time_axis, time_window_s, tttr_obj, output_dir=".
             else f"burst_ids_state_{state}.bst"
         )
         resolution = tttr_obj.header.macro_time_resolution
-        with open(pathlib.Path(output_dir) / name, "w") as f:
+        with open(pathlib.Path(output_dir) / name, "w", encoding="utf-8") as f:
             for start_bin, stop_bin in bursts:
                 start = np.searchsorted(tttr_obj.macro_times, time_axis[start_bin] / resolution)
                 stop = np.searchsorted(
@@ -308,7 +308,9 @@ class IntensityTraceModel:
 
     def save_traces(self, path) -> pathlib.Path:
         data, header, fmts = self.trace_table()
-        np.savetxt(str(path), data, delimiter=",", header=header, comments="", fmt=fmts)
+        np.savetxt(
+            str(path), data, delimiter=",", header=header, comments="", fmt=fmts, encoding="utf-8"
+        )
         return pathlib.Path(path)
 
     def export(self) -> pathlib.Path:
@@ -341,6 +343,7 @@ class IntensityTraceModel:
                 header="time_s,HMM_State",
                 comments="",
                 fmt=["%.6f", "%d"],
+                encoding="utf-8",
             )
         fret = self.fret
         if fret is not None:
@@ -351,6 +354,7 @@ class IntensityTraceModel:
                 header="time_s,FRET_efficiency",
                 comments="",
                 fmt=["%.6f", "%.6f"],
+                encoding="utf-8",
             )
         for label, hist in self.histograms():
             if hist is not None:
@@ -362,6 +366,7 @@ class IntensityTraceModel:
                     header="bin_center,counts",
                     comments="",
                     fmt=["%.6f", "%d"],
+                    encoding="utf-8",
                 )
         if fret is not None:
             h, edges = np.histogram(
@@ -374,5 +379,6 @@ class IntensityTraceModel:
                 header="fret_bin_center,density",
                 comments="",
                 fmt=["%.6f", "%.6f"],
+                encoding="utf-8",
             )
         return base

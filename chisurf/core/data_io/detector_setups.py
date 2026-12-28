@@ -301,7 +301,7 @@ def save_detector_setups(
         if last_used:
             payload["last_used"] = last_used
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(json.dumps(payload, indent=4))
+        target.write_text(json.dumps(payload, indent=4), encoding="utf-8")
         return True
     return save_setups(
         setups_data,

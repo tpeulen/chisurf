@@ -141,7 +141,7 @@ class PixelMleViewModel(MleObserverMixin):
 
         from chisurf.core.dataspec import load_view_spec
 
-        spec = json.loads(_VIEW_JSON.read_text())
+        spec = json.loads(_VIEW_JSON.read_text(encoding="utf-8"))
         panel = self._analysis_panel(spec)
         if panel is not None:
             rows = panel.setdefault("sections", [])

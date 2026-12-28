@@ -312,7 +312,7 @@ def check_python(
         result["error"] = f"line {error.lineno}: {error.msg}"
         return result
 
-    with tempfile.NamedTemporaryFile("w", suffix=".py", delete=False) as handle:
+    with tempfile.NamedTemporaryFile("w", encoding="utf-8", suffix=".py", delete=False) as handle:
         handle.write(source)
         temporary = pathlib.Path(handle.name)
     try:
@@ -320,6 +320,8 @@ def check_python(
             ["ruff", "check", "--output-format", "concise", str(temporary)],
             capture_output=True,
             text=True,
+            encoding="utf-8",
+            errors="replace",
             timeout=60,
         )
         issues = [

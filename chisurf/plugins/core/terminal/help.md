@@ -9,7 +9,7 @@ the window's own console.
 - **Split ⇥** / **Split ⇣** divide the active pane side by side or stacked.
 - **Close** (Ctrl+W) ends the active pane; Ctrl+Tab cycles panes. Drag a tab out to float it.
 
-A shell pane needs a POSIX pseudo-terminal; on Windows only Python panes work. In a shell pane
+Shell panes work on macOS and Linux only; on Windows use Python panes. In a shell pane
 Ctrl+C with a selection copies it, Ctrl+V pastes, the wheel scrolls back.
 
 Both kinds run code **as you**: nothing is sandboxed.

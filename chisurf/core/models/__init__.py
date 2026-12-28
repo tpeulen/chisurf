@@ -181,7 +181,7 @@ def inject_user_models():
             # Import original module
             module = importlib.import_module(module_name)
             # Exec the override code in the module's dict
-            with open(info["path"]) as f:
+            with open(info["path"], encoding="utf-8") as f:
                 code = f.read()
             exec(code, module.__dict__)
         except Exception as e:

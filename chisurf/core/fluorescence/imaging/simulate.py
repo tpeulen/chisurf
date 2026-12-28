@@ -522,7 +522,7 @@ def clsm_from_file(tttr, path, channels=(0, 1)):
     sidecar = pathlib.Path(path).with_suffix(".json")
     layout = {}
     try:
-        payload = json.loads(sidecar.read_text())
+        payload = json.loads(sidecar.read_text(encoding="utf-8"))
         if isinstance(payload, dict):
             layout = payload.get("scan_layout", {})
     except (OSError, ValueError):

@@ -113,7 +113,7 @@ def make_demo(
     )
     if not overwrite and manifest.is_file():
         try:
-            metadata = json.loads(manifest.read_text())
+            metadata = json.loads(manifest.read_text(encoding="utf-8"))
             hashes = {
                 str(name): hashlib.sha256((folder / name).read_bytes()).hexdigest()
                 for name in artifacts
@@ -171,7 +171,9 @@ def make_demo(
         write_bur(table, generated_bur)
         info = generated_bur.parent.parent / "Info" / "photon_selection_parameters.json"
         info.parent.mkdir(exist_ok=True)
-        info.write_text(json.dumps({"setup_info": settings["setup"]}, indent=2) + "\n")
+        info.write_text(
+            json.dumps({"setup_info": settings["setup"]}, indent=2) + "\n", encoding="utf-8"
+        )
         metadata = {
             "settings": settings,
             "files": {
@@ -186,7 +188,7 @@ def make_demo(
             },
         }
         generated_manifest = generated_folder / manifest.name
-        generated_manifest.write_text(json.dumps(metadata, indent=2) + "\n")
+        generated_manifest.write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
         for name in artifacts:
             destination = folder / name
             destination.parent.mkdir(parents=True, exist_ok=True)

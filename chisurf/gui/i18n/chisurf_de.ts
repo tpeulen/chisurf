@@ -2055,6 +2055,10 @@ p, li { white-space: pre-wrap; }
             <translation>Datensätze</translation>
         </message>
         <message>
+            <source>Shell panes work on macOS and Linux only. Press Python for a Python console.</source>
+            <translation>Shell-Bereiche gibt es nur unter macOS und Linux. Mit „Python“ öffnen Sie eine Python-Konsole.</translation>
+        </message>
+        <message>
             <source>Show every record, only the photons, only the marker records, or one kind of marker (pixel, line start, line stop, frame, other) the file holds. Works together with the channel filter; choosing a kind goes back to its first record.</source>
             <translation>Alle Datensätze, nur die Photonen, nur die Marker-Datensätze oder eine Markerart (Pixel, Zeilenstart, Zeilenende, Bild, andere) der Datei anzeigen. Wirkt zusammen mit dem Kanalfilter; die Wahl einer Art springt zu ihrem ersten Datensatz.</translation>
         </message>
@@ -70364,14 +70368,6 @@ fortgesetzt werden.
             <translation type="unfinished" />
         </message>
         <message>
-            <source>Terminal sessions need a POSIX pseudo-terminal.</source>
-            <translation type="unfinished" />
-        </message>
-        <message>
-            <source>Terminal sessions need a POSIX pseudo-terminal; this platform has none.</source>
-            <translation type="unfinished" />
-        </message>
-        <message>
             <source>Test token</source>
             <translation type="unfinished" />
         </message>
@@ -85157,6 +85153,13 @@ s (κ): structure parameter (z0 / w0)</source>
         <message>
             <source>Yellow</source>
             <translation type="obsolete">Gelb</translation>
+        </message>
+    </context>
+    <context>
+        <name>chisurf.emtk.file_places</name>
+        <message>
+            <source>Working folder</source>
+            <translation>Arbeitsordner</translation>
         </message>
     </context>
 </TS>

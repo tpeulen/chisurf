@@ -552,7 +552,7 @@ def load_intensity(
         layout = {}
         if sidecar.is_file():
             try:
-                payload = json.loads(sidecar.read_text())
+                payload = json.loads(sidecar.read_text(encoding="utf-8"))
                 if isinstance(payload, dict):
                     layout = payload.get("scan_layout", {})
             except (OSError, ValueError):

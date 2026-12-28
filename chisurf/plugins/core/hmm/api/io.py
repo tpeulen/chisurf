@@ -34,7 +34,7 @@ def load_trace(path: str) -> np.ndarray:
     if file.suffix.lower() == ".npy":
         data = np.load(file)
     else:
-        text = file.read_text().splitlines()
+        text = file.read_text(encoding="utf-8", errors="replace").splitlines()
         sample = next((line for line in text if line and not line.startswith("#")), "")
         data = np.loadtxt(file, delimiter="," if "," in sample else None)
     return data if data.ndim == 2 else data[:, None]

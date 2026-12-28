@@ -69,6 +69,22 @@ def test_csv_class(tmp_path):
 # --- PDB / Structure Tests ---
 
 
+@pytest.mark.parametrize("suffix", ["", ".gz"])
+def test_a_table_whose_header_is_not_utf8_is_read(tmp_path, suffix):
+    """An instrument on a Windows PC writes "µs" as one byte; the numbers below it are still good."""
+    import gzip
+
+    raw = "time / µs\tcounts\n0.5\t10\n1.0\t20\n1.5\t15\n".encode("latin-1")
+    path = tmp_path / f"decay.txt{suffix}"
+    path.write_bytes(gzip.compress(raw) if suffix else raw)
+    table = chisurf.plugins.core.formats.ascii.Csv()
+    table.load(str(path), verbose=False)
+    assert np.asarray(table.data).ravel().tolist() in (
+        [0.5, 1.0, 1.5, 10.0, 20.0, 15.0],
+        [0.5, 10.0, 1.0, 20.0, 1.5, 15.0],
+    )
+
+
 def test_fetch_pdb():
     pdb_id = "148L"
     s = chisurf.plugins.core.formats.structure.coordinates.fetch_pdb_string(pdb_id)

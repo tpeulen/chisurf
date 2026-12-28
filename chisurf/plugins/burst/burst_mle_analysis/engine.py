@@ -642,11 +642,11 @@ def write_b4_tables(
         out[1::2] = arr
         out_file = out_dir / f"{Path(file_path).stem}.b{letter}4"
         written_files.append(out_file)
-        with open(out_file, "w", newline="") as f:
+        with open(out_file, "w", encoding="utf-8", newline="") as f:
             f.write("\t".join(cols) + "\t\n")  # the trailing tab and newline are part of the format
             np.savetxt(f, out, delimiter="\t", fmt="%.6f")
         if out_dir not in wrote_settings_for:
-            with open(out_dir / "channel_settings.json", "w") as sf:
+            with open(out_dir / "channel_settings.json", "w", encoding="utf-8") as sf:
                 json.dump(channel_settings, sf, indent=4, cls=NumpyEncoder)
             wrote_settings_for.add(out_dir)
             if on_new_folder is not None:

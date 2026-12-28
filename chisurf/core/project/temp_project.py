@@ -16,6 +16,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import sys
 import tempfile
 import time
 from datetime import datetime
@@ -106,6 +107,8 @@ def _alive(pid: int) -> bool:
         return False
     if pid == os.getpid():
         return True
+    if sys.platform == "win32":
+        return _alive_on_windows(pid)
     try:
         os.kill(pid, 0)
     except ProcessLookupError:
@@ -115,6 +118,24 @@ def _alive(pid: int) -> bool:
     except OSError:
         return False
     return True
+
+
+def _alive_on_windows(pid: int) -> bool:
+    """Ask for the process: ``os.kill(pid, 0)`` sends Ctrl+C on Windows, where that is signal 0."""
+    if sys.platform != "win32":
+        return False
+    import ctypes
+
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel.OpenProcess.restype = ctypes.c_void_p
+    synchronize, access_denied, still_running = 0x00100000, 5, 0x00000102
+    handle = kernel.OpenProcess(synchronize, False, pid)
+    if not handle:  # no such process, or one of someone else
+        return ctypes.get_last_error() == access_denied
+    try:
+        return kernel.WaitForSingleObject(ctypes.c_void_p(handle), 0) == still_running
+    finally:
+        kernel.CloseHandle(ctypes.c_void_p(handle))
 
 
 def abandoned() -> list[tuple[Path, bool, float]]:

@@ -170,7 +170,8 @@ class RuffRunner:
         return subprocess.run(
             args,
             input=content,
-            text=True,
+            encoding="utf-8",
+            errors="replace",
             capture_output=True,
             timeout=timeout,
             check=False,

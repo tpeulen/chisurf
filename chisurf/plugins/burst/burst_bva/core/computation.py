@@ -152,7 +152,7 @@ def _read_strided(path: pathlib.Path, row_stride: int) -> Any:
         Columns typed from their text: numeric where every entry parses, text
         otherwise.
     """
-    lines = path.read_text().splitlines()
+    lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
     names = lines[0].rstrip("\t").split("\t")
     rows = [line.rstrip("\t").split("\t") for line in lines[2::row_stride]]
     # Padded rather than reshaped: a short line is a truncated file, and a

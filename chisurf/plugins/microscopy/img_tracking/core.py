@@ -218,7 +218,7 @@ class TrackingResult:
                 f"{self.detections.y[index]:.4f},{self.detections.x[index]:.4f},"
                 f"{self.detections.intensity[index]:.6g}"
             )
-        pathlib.Path(path).write_text("\n".join(lines) + "\n")
+        pathlib.Path(path).write_text("\n".join(lines) + "\n", encoding="utf-8")
         return str(path)
 
 

@@ -382,7 +382,7 @@ class FCSChannelViewModel:
             temporary.unlink(missing_ok=True)
 
     def import_presets(self, path):
-        payload = json.loads(pathlib.Path(path).read_text())
+        payload = json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
         if not isinstance(payload, dict) or not isinstance(payload.get("setups"), dict):
             raise ValueError("Import a channel preset library with a setups object.")
         for name, config in payload["setups"].items():

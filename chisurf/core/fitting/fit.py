@@ -1297,7 +1297,7 @@ class Fit(cs.core.base.Base):
         )
         if save_curves:
             curve_dict = self.get_curves(full_length=True)
-            with open(filename + "_info.txt", mode="w") as fp:
+            with open(filename + "_info.txt", encoding="utf-8", mode="w") as fp:
                 fp.write(str(self))
             for curve_key in curve_dict:
                 curve = curve_dict[curve_key]
@@ -2659,7 +2659,7 @@ def sample_fit(
     # Save parameters metadata
     params_meta = cs.core.fitting.sampling_meta.get_sampling_metadata(fit)
     params_path = os.path.join(sampling_dir, "parameters.json")
-    with open(params_path, "w") as f:
+    with open(params_path, "w", encoding="utf-8") as f:
         json.dump(params_meta, f, indent=4)
 
     chains_dir = os.path.join(sampling_dir, "chains")
@@ -2983,7 +2983,7 @@ def _write_sampling_diagnostics(
         "warnings": warnings,
     }
     try:
-        with open(path, "w") as f:
+        with open(path, "w", encoding="utf-8") as f:
             json.dump(report, f, indent=4)
     except OSError as e:
         cs.logging.warning(f"could not write sampling diagnostics: {e}")

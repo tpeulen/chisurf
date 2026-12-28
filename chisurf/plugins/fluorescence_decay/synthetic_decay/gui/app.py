@@ -39,7 +39,9 @@ class SyntheticDecayApp(ImApp):
             for name in ("irf", "spectrum")
         }
         self.item_rects = {}
-        spec = json.loads(Path(__file__).with_name("synthetic_decay.view.json").read_text())
+        spec = json.loads(
+            Path(__file__).with_name("synthetic_decay.view.json").read_text(encoding="utf-8")
+        )
         self.window_size = window_size(spec, (1100, 720))
         self.spec = {
             "sections": [

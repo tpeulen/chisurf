@@ -60776,6 +60776,10 @@ so a run started here can be finished anywhere.
             <translation type="unfinished" />
         </message>
         <message>
+            <source>Shell panes work on macOS and Linux only. Press Python for a Python console.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
             <source>Update Available</source>
             <translation type="unfinished" />
         </message>
@@ -74090,14 +74094,6 @@ Lifetime τ: Poisson log-linear tail fit ({detail})</source>
             <translation type="unfinished" />
         </message>
         <message>
-            <source>Terminal sessions need a POSIX pseudo-terminal.</source>
-            <translation type="unfinished" />
-        </message>
-        <message>
-            <source>Terminal sessions need a POSIX pseudo-terminal; this platform has none.</source>
-            <translation type="unfinished" />
-        </message>
-        <message>
             <source>Test token</source>
             <translation type="unfinished" />
         </message>
@@ -77390,6 +77386,13 @@ Found beside {measurement} by its name and put into this row; move it to another
         <message>
             <source>Uncertainty from the calibration. For G first the scatter of VV/VH between the channels (SD), then the uncertainty of G itself (SE).</source>
             <translation type="unfinished" />
+        </message>
+    </context>
+    <context>
+        <name>chisurf.emtk.file_places</name>
+        <message>
+            <source>Working folder</source>
+            <translation type="unfinished"/>
         </message>
     </context>
 </TS>

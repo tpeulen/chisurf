@@ -722,7 +722,7 @@ class FitInfo(plotbase.Plot):
 
     def _write_cif(self, path: str) -> None:
         try:
-            Path(path).write_text(self.cif_preview.toPlainText())
+            Path(path).write_text(self.cif_preview.toPlainText(), encoding="utf-8")
         except Exception as exc:
             self.cif_preview.setPlainText(f"(save failed: {exc})")
 

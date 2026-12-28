@@ -246,6 +246,7 @@ class AnisotropyModel:
             comments="",
             delimiter="\t",
             fmt="%.10g",
+            encoding="utf-8",
         )
         with info.open("w", newline="", encoding="utf-8") as stream:
             writer = csv.writer(stream, lineterminator="\n")

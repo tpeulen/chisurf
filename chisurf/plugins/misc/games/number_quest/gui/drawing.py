@@ -5,7 +5,7 @@ from pathlib import Path
 
 from emtk import im
 
-GLYPHS = json.loads((Path(__file__).parent.parent / "glyphs.json").read_text())
+GLYPHS = json.loads((Path(__file__).parent.parent / "glyphs.json").read_text(encoding="utf-8"))
 
 
 def pixel_text(draw, text, pos, height, colour, align="left"):

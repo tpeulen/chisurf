@@ -199,7 +199,7 @@ def make_demo(folder: str | Path | None = None, *, overwrite: bool = False) -> d
     manifest = folder / "demo.json"
     if not overwrite and manifest.is_file() and all(p.is_file() for p in paths.values()):
         try:
-            recorded = json.loads(manifest.read_text())
+            recorded = json.loads(manifest.read_text(encoding="utf-8"))
             hashes = {k: hashlib.sha256(p.read_bytes()).hexdigest() for k, p in paths.items()}
             if recorded.get("truth") == TRUTH and recorded.get("files") == hashes:
                 return paths
@@ -252,7 +252,9 @@ def make_demo(folder: str | Path | None = None, *, overwrite: bool = False) -> d
     )
 
     hashes = {k: hashlib.sha256(p.read_bytes()).hexdigest() for k, p in paths.items()}
-    manifest.write_text(json.dumps({"truth": t, "setup": SETUP, "files": hashes}, indent=2) + "\n")
+    manifest.write_text(
+        json.dumps({"truth": t, "setup": SETUP, "files": hashes}, indent=2) + "\n", encoding="utf-8"
+    )
     return paths
 
 
@@ -294,7 +296,7 @@ def make_more_samples(folder: str | Path | None = None, *, overwrite: bool = Fal
     manifest = folder / "demo_more.json"
     if not overwrite and manifest.is_file() and all(p.is_file() for p in paths):
         try:
-            recorded = json.loads(manifest.read_text())
+            recorded = json.loads(manifest.read_text(encoding="utf-8"))
             hashes = [hashlib.sha256(p.read_bytes()).hexdigest() for p in paths]
             if recorded.get("truth") == TRUTH and recorded.get("files") == hashes:
                 return paths
@@ -304,7 +306,9 @@ def make_more_samples(folder: str | Path | None = None, *, overwrite: bool = Fal
         seed = int(TRUTH["seed"]) + 101 + 10 * index
         _sample(np.random.default_rng(seed), seed, path)
     hashes = [hashlib.sha256(p.read_bytes()).hexdigest() for p in paths]
-    manifest.write_text(json.dumps({"truth": TRUTH, "files": hashes}, indent=2) + "\n")
+    manifest.write_text(
+        json.dumps({"truth": TRUTH, "files": hashes}, indent=2) + "\n", encoding="utf-8"
+    )
     return paths
 
 
@@ -363,7 +367,7 @@ def make_red_reference(folder: str | Path | None = None, *, overwrite: bool = Fa
     manifest = folder / "demo_red.json"
     if not overwrite and path.is_file() and manifest.is_file():
         try:
-            recorded = json.loads(manifest.read_text())
+            recorded = json.loads(manifest.read_text(encoding="utf-8"))
             if (
                 recorded.get("truth") == TRUTH_RED
                 and recorded.get("sha256") == hashlib.sha256(path.read_bytes()).hexdigest()
@@ -399,7 +403,8 @@ def make_red_reference(folder: str | Path | None = None, *, overwrite: bool = Fa
             },
             indent=2,
         )
-        + "\n"
+        + "\n",
+        encoding="utf-8",
     )
     return path
 

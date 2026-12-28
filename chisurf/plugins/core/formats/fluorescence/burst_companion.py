@@ -150,7 +150,7 @@ def write_companion(
     interleaved[1::2] = table
 
     target.parent.mkdir(parents=True, exist_ok=True)
-    with open(target, "w", newline="") as fh:
+    with open(target, "w", encoding="utf-8", newline="") as fh:
         fh.write("\t".join(columns) + "\t\n")
         np.savetxt(fh, interleaved, delimiter="\t", fmt="%.6f")
     return target
