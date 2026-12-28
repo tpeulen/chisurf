@@ -129,9 +129,9 @@ Tried and reverted: trying the lower r0 only where the fitted difference in widt
 equal measurements 1 to 5 fell below that limit and gave a burst lifetime of 0.988 ns, the others 1.000 ns. With the
 steps always tried the largest such gap is 0.006 ns at 1e6 photons and 0.014 ns at 1e5.
 
-What the data cannot tell apart: a dye of 4 ns lifetime and 0.2 ns rotation with a low r0, behind detectors of unequal
-width. r0 0.38 is kept, the rotation comes out at 0.10 to 0.14 ns, and burst lifetimes are 5 to 13 ps too short (1 and
-3 ns, 1e6 photons).
+What 1e6 photons do not show: a low r0 (0.15, 0.25) of a dye with 4 ns lifetime and 0.2 ns rotation, behind equal or
+unequal detectors. A difference in width describes these data as well. r0 0.38 is kept, the rotation comes out at 0.07 to
+0.15 ns, and burst lifetimes of 1 and 3 ns are 4 to 13 ps too short. With 1e7 photons the lower r0 is taken (r0 0.15).
 
 The measured dye in `test/data/tcspc/Jordi` proves nothing here. No single lifetime describes it (chi2r 22 to 76 with the
 water response of the same setup; about 6 % of its light comes as early as scatter), and its response gives burst
