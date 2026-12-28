@@ -876,6 +876,24 @@ FILES_NOT_KEPT = ("ai_api_settings.json", "recent_projects.json")
 FILE_LIMIT = 256 * 1024
 
 
+def _without_previews(text: str) -> str:
+    """The detector setups without the micro-time histograms they were defined with.
+
+    Those are for display only and read again with the next file, but they are most of the file
+    (about 1 MB for each setup, which would not fit in the browser's storage).
+    """
+    from chisurf.core.setup_channel_definition import PREVIEW_KEYS
+
+    try:
+        stored = json.loads(text)
+        for setup in stored["setups"].values():
+            for key in PREVIEW_KEYS:
+                setup.pop(key, None)
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return text
+    return json.dumps(stored)
+
+
 def capture_settings_files() -> dict[str, str]:
     """``{name: text}`` of the settings files the user changed (a shipped default is left out)."""
     from chisurf.core.user_folder import user_folder
@@ -890,9 +908,11 @@ def capture_settings_files() -> dict[str, str]:
         if any(part.startswith(".") or part in ("logs", "demos") for part in name.split("/")):
             continue
         try:
-            if path.stat().st_size > FILE_LIMIT:
-                continue
             text = path.read_text(encoding="utf-8")
+            if name == "detector_setups.json":
+                text = _without_previews(text)
+            if len(text) > FILE_LIMIT:
+                continue
             default = shipped / name
             if default.is_file() and default.read_text(encoding="utf-8") == text:
                 continue

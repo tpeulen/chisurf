@@ -338,19 +338,24 @@ class FCSChannelViewModel:
             if not self.can_edit_public:
                 raise PermissionError("Only the owner may delete this preset.")
             db = store.get_db(self._db_path)
-            if db is None:
-                raise OSError("MMFDB unavailable; preset was not deleted.")
-            try:
-                db.delete_setup(
-                    store.setup_id_for_name(
-                        self.current_setup,
-                        store.resolve_active_user_id(),
-                        fcs._fcs_config().id_prefix,
-                    )
+            if db is None and store.keeps_setups_in_files():
+                store.save_setups(
+                    {"setups": config["setups"], "last_used": ""}, fcs._fcs_config(), replace=True
                 )
-                store.set_last_used(db, fcs._fcs_config(), "")
-            finally:
-                store.close_owned_db(db)
+            elif db is None:
+                raise OSError("MMFDB unavailable; preset was not deleted.")
+            else:
+                try:
+                    db.delete_setup(
+                        store.setup_id_for_name(
+                            self.current_setup,
+                            store.resolve_active_user_id(),
+                            fcs._fcs_config().id_prefix,
+                        )
+                    )
+                    store.set_last_used(db, fcs._fcs_config(), "")
+                finally:
+                    store.close_owned_db(db)
         elif not self._persist(config):
             raise OSError("Could not delete the FCS preset.")
         self._fcs_cfg = config

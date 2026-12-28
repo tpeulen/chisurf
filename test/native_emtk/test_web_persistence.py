@@ -478,3 +478,17 @@ def test_page_factory_restores_a_stored_payload_and_writes_back():
     assert out["written_version"] == 1
     assert out["written_open"] == []
     assert out["written_docks"] == ["shell", "workspace"]
+
+
+def test_detector_setups_are_kept_without_their_histograms(monkeypatch, tmp_path):
+    """With them one setup is larger than what is kept, and it was gone in the next session."""
+    from chisurf import web
+    from chisurf.core import user_folder
+
+    monkeypatch.setattr(user_folder, "user_folder", lambda: tmp_path)
+    counts = {"file_path": "a.ptu", "channels": {str(ch): [0.0] * 4096 for ch in range(40)}}
+    setup = {"detectors": {"G|G": {"chs": [0, 8]}}}
+    stored = {"setups": {"mine": {**setup, "_microtime_per_channel_decay": counts}}}
+    (tmp_path / "detector_setups.json").write_text(json.dumps(stored), encoding="utf-8")
+    kept = web.capture_settings_files()
+    assert json.loads(kept["detector_setups.json"]) == {"setups": {"mine": setup}}

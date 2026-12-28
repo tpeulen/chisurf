@@ -223,7 +223,7 @@ def load_fcs_channel_setups(
         data = {}
     data.setdefault("version", 1)
     data.setdefault("setups", {})
-    data.setdefault("last_used_setup", None)
+    data.setdefault("last_used_setup", data.pop("last_used", None))  # as the store names it
     if not isinstance(data["setups"], dict):
         data["setups"] = {}
     return data
