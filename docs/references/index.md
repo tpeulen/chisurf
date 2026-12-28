@@ -20,7 +20,7 @@ Pages cite a work by its **key** — the name each entry is anchored under below
 and the citation renders as a link to the paper. The source of truth is
 [`bibliography.yaml`](bibliography.yaml) — add a work there and it appears here.
 
-*402 works.*
+*404 works.*
 
 
 ## FRET: mechanism, accuracy and corrections
@@ -516,6 +516,11 @@ and the citation renders as a link to the paper. The source of truth is
 (hemmen2021)=
 
 **[Hemmen et al. (2021)](https://doi.org/10.3791/62954)** — K. Hemmen, S. Choudhury, M. Friedrich, J. Balkenhol, F. Knote, M. J. Lohse, K. G. Heinze. *Dual-Color Fluorescence Cross-Correlation Spectroscopy to Study Protein-Protein Interaction and Protein Dynamics in Live Cells*. Journal of Visualized Experiments **178**, e62954. (2021).
+
+(hendrix2016)=
+
+**[Hendrix et al. (2016)](https://doi.org/10.1016/j.bpj.2016.09.012)** — J. Hendrix, T. Dekens, W. Schrimpf, D. C. Lamb. *Arbitrary-Region Raster Image Correlation Spectroscopy*. Biophysical Journal **111**, 1785-1796. (2016).  
+*RICS in a region of any shape: every lag is divided by the number of pixel pairs the region holds at that lag, so the amplitude does not depend on the size or shape of the region.*
 
 (hess2002)=
 
@@ -2008,6 +2013,11 @@ and the citation renders as a link to the paper. The source of truth is
 
 **[Skilling & Bryan (1984)](https://doi.org/10.1093/mnras/211.1.111)** — J. Skilling, R. K. Bryan. *Maximum entropy image reconstruction: general algorithm*. Monthly Notices of the Royal Astronomical Society **211**, 111-124. (1984).  
 *The Skilling-Bryan MEM iteration that IMP.bff's MaxEntQp engine implements.*
+
+(skilling1989)=
+
+**[Skilling (1989)](https://doi.org/10.1007/978-94-015-7860-8_3)** — J. Skilling. *Classic Maximum Entropy*. Maximum Entropy and Bayesian Methods (ed. J. Skilling), Springer Netherlands, 45-52. (1989).  
+*The entropy as a prior with the measure that is flat in the square root of the amplitudes; the Gaussian approximation of the posterior that gives error bars of quantities read from a maximum-entropy distribution.*
 
 (stefan2013)=
 

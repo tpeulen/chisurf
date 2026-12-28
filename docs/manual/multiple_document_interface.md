@@ -52,7 +52,7 @@ Workspace* has the same ones. They act on the fit windows (and *Start*), never o
 
 | Command | What it does |
 |---|---|
-| **Tile** (*Tile Windows*) | Lays the windows out side by side in a near-square grid. No tile is smaller than 380 × 280 pixels; what does not fit is minimized and waits on the strip. |
+| **Tile** (*Tile Windows*) | Lays the windows out side by side in a near-square grid. No tile is smaller than 380 × 280 pixels; what does not fit is minimized and waits on the strip. The *Start* page gets no tile; it keeps its tab behind the windows. |
 | **Cascade** (*Cascade Windows*) | Floats the windows, each a title bar below and right of the last, the last one on top. |
 | **Tabbed** (*Tab Windows*) | Makes every window a tab of the Workspace. |
 | **Windows ▾** | Lists the windows (a minimized one says so); a click brings that window to the front, Escape closes the list. |

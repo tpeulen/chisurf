@@ -130,7 +130,16 @@ templates_path = ['_templates']
 # List of patterns, relative to source directory, that match files and
 # directories to ignore when looking for source files.
 # This pattern also affects html_static_path and html_extra_path.
-exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store', '_old_manual', 'README.md']
+exclude_patterns = [
+    '_build',
+    'Thumbs.db',
+    '.DS_Store',
+    '_old_manual',
+    'README.md',
+    # Planning papers stay in the repository and are not part of the built site.
+    'development/prd_*.md',
+    'development/*_prd.md',
+]
 
 
 # -- Options for HTML output -------------------------------------------------

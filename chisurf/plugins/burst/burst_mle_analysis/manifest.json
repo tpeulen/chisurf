@@ -111,7 +111,6 @@
     "burst_selection": "*",
     "burst_analysis": "*",
     "formats": "*",
-    "help": "*",
     "irf_estimator": "*"
   }
 }

@@ -30,7 +30,7 @@ The reader (`chisurf.core.experiments.pch.PCHReader`):
 1. selects the photons of the chosen routing channels (*Detector*) inside the
    micro-time window **µtime min**–**µtime max** (TAC channels, default
    0–65535);
-2. counts photons in bins of **Bin time [µs]** (default 100 µs);
+2. counts photons in bins of **Bin time (µs)** (default 100 µs);
 3. histograms the counts per bin into $P(k)$ and builds a `DataCurve` with $k$
    on the x-axis. The uncertainty of each point is
    $\sqrt{n_k}/N_\mathrm{bins}$, with $n_k$ the number of bins holding $k$

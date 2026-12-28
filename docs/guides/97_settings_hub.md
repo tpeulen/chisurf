@@ -17,16 +17,18 @@ file editor except the destination that edits `settings_chisurf.yaml` itself.
 :name: fig-settings-hub
 :width: 100%
 
-The Settings window on its first destination, Getting Started. Search box and list on the left, the hosted panel on the
-right, **Help** and **Guide** in the first row, the status line and **Back**, **Step through**, **Next** at the bottom.
+The Settings window on its first destination, Getting Started. **Help** and **Guide** of the window, the search box
+and the list on the left, the hosted panel on the right, the status line and **Back**, **Step through**, **Next** at
+the bottom.
 ```
 
 | Where | Control | What it does |
 |---|---|---|
 | Left | **Search...** | Type part of a destination's name: the list keeps the destinations whose name contains it. **Enter** opens the first match. The open destination stays open when it is filtered out. |
 | Left | list | Getting Started, ChiSurf Settings, Fonts, Acquisition, Styles, Plots, Models, User Editor, AI Settings, Plugins, Updates, Packages, Channel Definition, FCS Definitions, TTTR LUT Tools, Plugin Check. The mouse wheel scrolls it when the window is too short for all of them. |
-| Top right | **Guide** | A walkthrough that waits for you to type in the search box, pick a destination and press **Next**. |
-| First row | **Help** | Explains the window. Every hosted panel has its own **Help** and **Guide** buttons as well. |
+| Left, above the list | **Help** | Explains the window. |
+| Left, above the list | **Guide** | A walkthrough that waits for you to type in the search box, pick a destination and press **Next**. |
+| Right, beside the name of the panel | **Step help**, **Step guide** | Help and walkthrough of the panel that is shown. |
 | Bottom left | status line | `Ready`, an error that stopped a panel from opening, or the progress of **Step through**. |
 | Bottom right | **Back**, **Next** | Previous / next destination in list order; greyed at the ends. |
 | Bottom right | **Step through** | Opens every remaining destination in order (the status line counts them, `Fast-forward n/m`); press it again (now **Stop**), press **Back** or pick a destination to stop. |

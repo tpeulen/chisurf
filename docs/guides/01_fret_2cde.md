@@ -90,7 +90,7 @@ constant $\tau$ and the routing channels of `G|G` and `R|G`:
 
 The FRET-2CDE tool on the plugin's demo folder (60 simulated bursts: static ones
 at a constant acceptor fraction of 0.15 or 0.8, every fourth burst switching
-half-way). The controls select the `fret` variant, the `laplace` KDE kernel,
+half-way). The controls select the variant **FRET-2CDE**, the kernel **Laplace**,
 $\tau=100\,\mu s$, and the donor/acceptor routing channels (0 / 1). The plot shows
 2CDE vs proximity ratio: the two **static** populations sit near the $\approx10$
 baseline at low/high FRET, while the **dynamic** bursts, averaging to E ≈ 0.45,
