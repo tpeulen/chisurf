@@ -20,7 +20,7 @@ Pages cite a work by its **key** — the name each entry is anchored under below
 and the citation renders as a link to the paper. The source of truth is
 [`bibliography.yaml`](bibliography.yaml) — add a work there and it appears here.
 
-*395 works.*
+*396 works.*
 
 
 ## FRET: mechanism, accuracy and corrections
@@ -1825,6 +1825,11 @@ and the citation renders as a link to the paper. The source of truth is
 
 **[Page (1957)](https://doi.org/10.1093/biomet/44.1-2.248)** — E. S. Page. *On problems in which a change in a parameter occurs at an unknown point*. Biometrika **44**, 248-252. (1957).  
 *The change-point problem as a statistical test. (Harvested from enwiki "Change detection".).*
+
+(peulen2025)=
+
+**[Peulen (2025)](https://doi.org/10.3390/spectroscj3020016)** — T.-O. Peulen. *Exploring Time-Resolved Fluorescence Data: A Software Solution for Model Generation and Analysis*. Spectroscopy Journal **3**, 16. (2025).  
+*The ChiSurf paper — joint analysis of several data sets, sampling of chi-square surfaces and posterior densities. Cite it when you use ChiSurf.*
 
 (robertson1984)=
 

@@ -2441,6 +2441,17 @@ kabsch1978:
   topics: [structure]
 
 # ── Global and target analysis ──────────────────────────────────────
+peulen2025:
+  authors: T.-O. Peulen
+  title: "Exploring Time-Resolved Fluorescence Data: A Software Solution for Model Generation and Analysis"
+  journal: Spectroscopy Journal
+  year: 2025
+  volume: 3
+  pages: "16"
+  doi: 10.3390/spectroscj3020016
+  note: The ChiSurf paper — joint analysis of several data sets, sampling of chi-square surfaces and posterior densities. Cite it when you use ChiSurf.
+  topics: [fitting, statistics]
+
 
 knutson1983:
   authors: J. R. Knutson, J. M. Beechem, L. Brand
