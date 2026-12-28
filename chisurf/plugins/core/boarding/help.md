@@ -25,8 +25,8 @@ step without one still has something to do. Click a step to go there, or use **B
 ## Detector setup and FCS channels
 
 These two steps host the same editors as the stand-alone tools, with the same stores: what you save
-here is what the analysis tools list. The detector step has its own **Help** and **Guide** buttons;
-so does the FCS step. In the FCS editor, **Close** leaves the editor and goes on to the last step.
+here is what the analysis tools list. **Step help** and **Step guide** beside the name of the
+detector step and of the FCS step explain that step.
 
 ## Results
 

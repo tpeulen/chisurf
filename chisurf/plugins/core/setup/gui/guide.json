@@ -20,7 +20,7 @@
     },
     {
       "title": "Pick one",
-      "text": "Click a destination. Its panel fills the area on the right and brings its own Help and Guide buttons.",
+      "text": "Click a destination. Its panel fills the area on the right and shows its own <b>Step help</b> and <b>Step guide</b> beside its name.",
       "target": {
         "name": "destinations"
       },
@@ -37,14 +37,14 @@
     },
     {
       "title": "The panel",
-      "text": "The hosted panel gets all the remaining space. Its own <b>Help</b> and <b>Guide</b> buttons explain that destination.",
+      "text": "The hosted panel gets all the remaining space. <b>Step help</b> and <b>Step guide</b> beside its name explain that page.",
       "target": {
         "name": "panel"
       }
     },
     {
       "title": "Help",
-      "text": "<b>Help</b> explains the window itself; <b>Guide</b> starts this tour again.",
+      "text": "<b>Help</b> and <b>Guide</b> above the list explain the window itself; <b>Guide</b> starts this tour again.",
       "target": {
         "name": "help"
       }

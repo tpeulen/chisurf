@@ -25,7 +25,7 @@ All settings of ChiSurf in one window: a list of pages on the left, the chosen p
 - **ChiSurf Settings** and **Plots** wait for **Save** or **Apply**.
 - **Updates** and **Packages** do something only when you press a button.
 
-A page keeps what you typed while you look at another one. Each page has its own Help and Guide.
+A page keeps what you typed while you look at another one. **Step help** and **Step guide** beside the name of a page explain that page.
 
 ## Problems
 

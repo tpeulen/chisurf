@@ -39,7 +39,7 @@
     },
     {
       "title": "Bin window and y range",
-      "text": "<b>Bin window [ms]</b> is the width of a time bin; changing it loads the trace of the selected file again. <b>Y min</b> and <b>Y max</b> set the y axis of the trace plot; equal values fit the data.",
+      "text": "<b>Bin window (ms)</b> is the width of a time bin; changing it loads the trace of the selected file again. <b>Y min</b> and <b>Y max</b> set the y axis of the trace plot; equal values fit the data.",
       "target": {
         "attr": "window_ms"
       }

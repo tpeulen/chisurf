@@ -54,7 +54,7 @@
     },
     {
       "title": "Help",
-      "text": "<b>Help</b> explains how the setup, the calibration and the shared HDF5 are propagated. The tool you open has its own <b>Help</b> and <b>Guide</b>.",
+      "text": "<b>Help</b> explains how the setup, the calibration and the shared HDF5 are propagated. <b>Step help</b> and <b>Step guide</b> beside the name of a tool explain that tool.",
       "target": {
         "name": "help"
       }
