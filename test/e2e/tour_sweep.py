@@ -278,9 +278,10 @@ def try_as_a_user(driver, tour, app, step, target):
 
 def names_not_drawn(driver, tour, step) -> list[str]:
     """The names in bold in the hint of an awaited step that stand nowhere in the window: a reader
-    told to "press **run**" looks for a button of that name, not for *Compute*."""
-    awaited = step.get("await")
-    hint = step.get("hint") or (awaited.get("hint") if isinstance(awaited, dict) else None)
+    told to "press **run**" looks for a button of that name, not for *Compute*. The ``value`` to
+    choose or to type is not there yet."""
+    awaited = step["await"] if isinstance(step.get("await"), dict) else {}
+    hint, value = step.get("hint") or awaited.get("hint"), str(awaited.get("value", ""))
     left, top, width, height = tour.card_rect or (0.0, 0.0, 0.0, 0.0)
 
     def bare(caption: str) -> str:
@@ -292,7 +293,7 @@ def names_not_drawn(driver, tour, step) -> list[str]:
         if not (left <= x < left + width and top <= y < top + height)  # the card names it itself
     }
     names = [html.unescape(name) for name in re.findall(r"<b>([^<]+)</b>", str(hint or ""))]
-    return [name for name in names if bare(name) not in drawn]
+    return [name for name in names if name != value and bare(name) not in drawn]
 
 
 def hold_at_greyed_controls(tour):

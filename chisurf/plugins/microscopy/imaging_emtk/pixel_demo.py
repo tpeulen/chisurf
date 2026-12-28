@@ -23,7 +23,7 @@ def demo_folder() -> Path:
 
 def make_demo(folder: str | Path | None = None, *, overwrite: bool = False) -> Path:
     """Write or reuse the simulated scan; returns the photon file."""
-    return Path(_scan.make_demo(folder, overwrite=overwrite))
+    return Path(_scan.make_demo(Path(folder) if folder else None, overwrite=overwrite))
 
 
 def load_into(app: Any) -> Path:

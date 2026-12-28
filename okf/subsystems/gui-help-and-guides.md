@@ -56,7 +56,12 @@ a result the user can recognise. The faults that made tours stop or mislead:
 * a job that needs files the sweep does not have. A tool that needs a burst run brings **Load
   example** (a simulated run with a known answer);
 * a button that is grey until there are data. A new user cannot press it: the step before loads the
-  example;
+  example. A reader who presses the grey button nevertheless is not held: the card says so and
+  **Next** opens (`EmTkGuidedTour._refused`), except while the tool calculates, when the button comes
+  back by itself. The tour test does not take this way out (`hold_at_greyed_controls`);
+* a hint with a name the window does not show ("Press the **run** button" beside a button *Compute*).
+  The tour test compares the names in bold in the hint with the texts of the window, without
+  pictograms and numbers;
 * a card that runs ahead of the window. In a window of numbered steps **Next** opens every step, also
   the optional ones, so a card headed "5. ..." must come when step 5 is open;
 * a control behind a tab the user left in front. The tour now looks for it: a place counts only when it
