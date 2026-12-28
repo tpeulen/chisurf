@@ -8,9 +8,10 @@ import threading
 import pytest
 
 from chisurf.core.datastore import row_count
+from chisurf.plugins.ndxplorer.calibration_bridge import background_from_container
 
 from .conftest import split
-from .runs import bursts, results
+from .runs import bursts, results, stored
 from .truth import Truth, simulate
 
 FEWER = 100  # photons per burst of the second search (the first uses the default, 60)
@@ -31,6 +32,7 @@ def test_a_second_search_replaces_what_every_step_shows(hub, pie, workspace):
     window.settle()
     assert row_count(window["two_cde"].model.df) == bursts(first)
     assert h2mm.model.result is not None and kinetics.model.analysis is not None
+    assert {"gs states", "gs rates"} <= stored(first), kinetics.model.results_text
 
     (second,) = window.search(min_photons=FEWER)
     count = bursts(second)
@@ -44,6 +46,7 @@ def test_a_second_search_replaces_what_every_step_shows(hub, pie, workspace):
     assert window["accurate_fret"].model.filename == second
     assert window["burst_fcs"].controller.files == [second]
     assert "background" in results(second)
+    assert background_from_container(first) != background_from_container(second)
     # ... and what waits for its button holds none
     assert window["two_cde"].model.folder == second and window["two_cde"].model.df is None
     assert h2mm.model.input_path() == second and h2mm.model.result is None
