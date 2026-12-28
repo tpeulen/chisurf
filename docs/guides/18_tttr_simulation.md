@@ -52,9 +52,9 @@ truth.
 **Spectroscopy → Correlation → Lifetime-FCS
 Simulator** simulates two diffusing species with lifetimes **τ₁**, **τ₂** and
 diffusion coefficients **D₁**, **D₂**, an optional symmetric interconversion
-rate **k (1/ms)** (0 = static), a **Photons** budget and a **Seed**; **Simulate
-+ Correlate** builds the lifetime filters from the species' reference decays and
-plots the filtered species auto- and cross-correlations. The status line reports
+rate **k (1/ms)** (0 = static), a **Photons** budget and a **Seed**;
+**Simulate + Correlate** builds the lifetime filters from the species' reference decays
+and plots the filtered species auto- and cross-correlations. The status line reports
 the filter condition number (large = the lifetimes are too similar to separate).
 
 ```{figure} figures/18_lfcs_sim.png
