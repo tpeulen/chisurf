@@ -267,9 +267,7 @@ def test_a_rate_is_recovered_from_a_wrong_start():
     Bursts come from an independent forward route — a fresh distance triple per
     state per burst, mixed by sampled occupation times, then split
     multinomially — so this tests the fit rather than restating the model's own
-    factorisation. Only ``k1_2`` is asserted: see the module docstring of
-    ``pda3c.py`` for the measured bias in the recovered total rate, which is why
-    the tolerance here is generous and the other rate is not checked.
+    factorisation. Over repeated simulations the rates scatter by 6 %.
     """
     from chisurf.core.fluorescence.kinetics import occupation_time_fractions
     from chisurf.core.fluorescence.pda3c import (
@@ -318,38 +316,20 @@ def test_a_rate_is_recovered_from_a_wrong_start():
     model.find_parameters()
     model.fit.run()
 
-    assert model.rates_by_name()["k1_2"].value == pytest.approx(200.0, rel=0.35)
+    rates = model.rates_by_name()
+    assert rates["k1_2"].value == pytest.approx(200.0, rel=0.2)
+    assert rates["k2_1"].value == pytest.approx(300.0, rel=0.2)
 
 
 # -- the defect behind the rate bias, as an executable record ----------------
 
 
-@pytest.mark.xfail(
-    reason="the multistate route does not nest the static model: pure "
-    "trajectories are evaluated at their mean probability instead of "
-    "integrated over their distance distribution. See known-issues.",
-    strict=True,
-)
-def test_the_multistate_route_nests_the_static_model():
+def test_two_states_that_do_not_exchange_are_the_static_model():
     """At frozen exchange the dynamic model must *be* the static mixture.
 
     Nothing switches in 2 ms at 1e-3 Hz, so every molecule sits in one state for
     the whole burst and the likelihood is the static mixture's, term for term.
-    It is not: the route collapses each state to its distance-averaged
-    probability vector and evaluates the likelihood there, where the static
-    model integrates the likelihood over the distance distribution. Those differ
-    by Jensen's inequality, and here by **2357 log-likelihood units** — so a
-    static-versus-dynamic comparison (an F-test, a model choice) is meaningless
-    in the regime where the two models are nested.
-
-    This is the same defect as the rate bias recorded in the module docstring,
-    seen from the side where there is an exact answer to check against. Fixing
-    only this half is not an improvement: giving the pure trajectories their
-    exact static treatment makes the limit exact but leaves the interior
-    annealed, and the fit then compensates by slowing exchange — the recovered
-    rate moves from 199 to 65 against a truth of 200, and the profile bias flips
-    from +30% to -30%. Both halves have to move together, by carrying the
-    distance quadrature through the occupancy average.
+    States collapsed to their mean probabilities missed it by 2357 units.
     """
     model = _model(n_extra_species=1, n_bursts=400)
     for parameter, value in zip(model.species._means[:3], (45.0, 42.0, 58.0)):

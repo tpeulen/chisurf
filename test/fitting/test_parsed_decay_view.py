@@ -56,8 +56,10 @@ def test_every_equation_under_every_instrument_setting_reproduces_the_classic_cu
     model.set_scalar("autoscale", 1.0 if settings["autoscale"] else 0.0)
     model.set_scalar("pile_up", 1.0 if settings["pileup"] else 0.0)
     if settings["pileup"]:
+        if "measurement_time" in model.scalar_names():
+            pytest.skip("this IMP.bff still has a second measurement time for pile-up")
         model.set_scalar("dead_time", record["dead_time"])
-        model.set_scalar("measurement_time", record["measurement_time"])
+        model.set_scalar("t_decay", record["t_decay"])
     problem = model.problem
     assert problem is not None, model.missing
     model.structure = record["entry"]

@@ -389,12 +389,12 @@ class _DeerModelBase(ModelCurve):
     def _alpha_for_update(self, reg) -> float | None:
         """Return the regularisation ``alpha`` to use this update.
 
-        Mirrors the FCS MaxEnt design: ``alpha`` is chosen *once* and then kept
-        fixed, so the outer least-squares objective (over ``lambda``/background)
-        stays smooth. A manual, non-trivial ``reg.alpha`` always wins; otherwise
-        the first automatic selection — made at the data-seeded ``lambda`` — is
-        cached and reused. The small floor also guards against a stray tiny value
-        left by parameter sampling that would otherwise collapse the distribution.
+        ``alpha`` is kept while the optimiser runs, so the outer least-squares
+        objective (over ``lambda``/background) stays smooth. A manual, non-trivial
+        ``reg.alpha`` always wins; otherwise the last automatic selection is reused
+        until :meth:`choose_again` replaces it. The small floor also guards against
+        a stray tiny value left by parameter sampling that would otherwise collapse
+        the distribution.
         """
         manual = reg.alpha if reg.alpha and reg.alpha > 1e-6 else None
         if manual is not None:
@@ -406,6 +406,20 @@ class _DeerModelBase(ModelCurve):
         manual = reg.alpha if reg.alpha and reg.alpha > 1e-6 else None
         if manual is None and self._alpha_cached is None:
             self._alpha_cached = float(alpha_used)
+
+    def choose_again(self) -> bool:
+        """Select ``alpha`` at the present parameters; ``True`` when it moved and the fit must repeat.
+
+        The first selection is made at the start values, where a wrong background sits in the form
+        factor and calls for a strong regularisation: kept, it broadened the distribution of the
+        finished fit. The weights come from a grid, so an unchanged choice is exactly equal.
+        """
+        before = self._alpha_cached
+        if before is None or (self.regularization.alpha and self.regularization.alpha > 1e-6):
+            return False
+        self._alpha_cached = None
+        self.update()
+        return self._alpha_cached is not None and self._alpha_cached != before
 
     # -- to be provided by subclasses --
     def _distribution(self, r: np.ndarray, t: np.ndarray, v_data: np.ndarray):

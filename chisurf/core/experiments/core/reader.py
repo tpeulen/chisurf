@@ -185,6 +185,7 @@ class ExperimentReader(chisurf.core.base.Base):
         channel_shifts=None,
         apply_lut=None,
         cache=True,
+        markers=True,
     ):
         """Build a ``tttrlib.TTTR``, staging the file locally first if slow.
 
@@ -198,9 +199,11 @@ class ExperimentReader(chisurf.core.base.Base):
         when the arguments are not given) so reading is LUT-aware.
 
         The stream is shared with every other reader of the file unless *cache* is false, which
-        a caller that changes it (``append``) must ask for.
+        a caller that changes it (``append``) must ask for. ``markers=False`` leaves out the
+        scanner's markers (:func:`~chisurf.plugins.core.formats.photon_views.photons_only`).
         """
         from chisurf.plugins.core.formats import staging
+        from chisurf.plugins.core.formats.photon_views import photons_only
 
         if channel_luts is None:
             channel_luts = getattr(self, "channel_luts", None)
@@ -211,7 +214,7 @@ class ExperimentReader(chisurf.core.base.Base):
             # open_tttr falls back to the active-setup context.
             apply_lut = getattr(self, "apply_lut", None)
 
-        return staging.open_tttr(
+        stream = staging.open_tttr(
             path,
             routine,
             channel_luts=channel_luts,
@@ -221,6 +224,7 @@ class ExperimentReader(chisurf.core.base.Base):
             progress_cb=getattr(self, "_stage_progress_cb", None),
             cancel_cb=getattr(self, "_stage_cancel_cb", None),
         )
+        return stream if markers else photons_only(stream)
 
     @abc.abstractmethod
     def autofitrange(self, data: chisurf.core.base.Data, **kwargs) -> typing.Tuple[int, int]:

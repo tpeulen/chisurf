@@ -1050,12 +1050,18 @@ class FittingClient:
         fit_index: int | None = None,
         n_steps: int = 50,
         range_factor: float = 2.0,
+        scan_min: float | None = None,
+        scan_max: float | None = None,
     ) -> dict[str, Any]:
         params: dict[str, Any] = {
             "parameter_name": parameter_name,
             "n_steps": n_steps,
             "range_factor": range_factor,
         }
+        if scan_min is not None:
+            params["scan_min"] = float(scan_min)
+        if scan_max is not None:
+            params["scan_max"] = float(scan_max)
         if fit_uid is not None:
             params["fit_uid"] = fit_uid
         if fit_index is not None:

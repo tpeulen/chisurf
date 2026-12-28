@@ -290,9 +290,11 @@ def _from_covariance(
 
     try:
         cov, used = fit_module.covariance_matrix(fit, model=model)
+        # As the error bars of the parameters: data without errors give them from the misfit.
+        cov = np.asarray(cov, dtype=np.float64) * fit_module._error_scale(fit) ** 2
     except Exception:
         return None
-    cov = np.atleast_2d(np.asarray(cov, dtype=np.float64))
+    cov = np.atleast_2d(cov)
     used = list(used)
     if cov.size == 0 or cov.shape[0] != len(used) or not np.all(np.isfinite(cov)):
         return None
@@ -321,6 +323,13 @@ def _from_covariance(
             model.parameter_values = shifted
             minus = evaluate_derived(model, names)
             jacobian[:, column] = (plus - minus) / (2.0 * step)
+        # What rests on a parameter the data do not determine is not determined either.
+        for index in set(range(snapshot.size)) - set(used):
+            shifted = snapshot.copy()
+            shifted[index] += 1e-3 * max(abs(float(snapshot[index])), 1.0)
+            model.parameter_values = shifted
+            moved = np.abs(evaluate_derived(model, names) - at_optimum)
+            jacobian[moved > 1e-9 * np.maximum(np.abs(at_optimum), 1e-30), 0] = np.nan
     finally:
         model.parameter_values = list(snapshot)
 
@@ -425,7 +434,9 @@ def derived_posterior(
                 row["converged"] = verdict
             return rows
 
-    rows = _from_covariance(fit, model, names, p_value)
+    # The curvature at a point that is not the optimum is not an uncertainty.
+    solved = bool(getattr(fit, "at_solution", True))
+    rows = _from_covariance(fit, model, names, p_value) if solved else None
     if rows is not None:
         if verdict is False:
             # There *are* draws; they were refused. Saying only "linear

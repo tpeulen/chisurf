@@ -57,8 +57,10 @@ def _load(data: Any):
         tttr = tttrlib.TTTR(str(data))
         if len(tttr) == 0:
             raise ValueError(f"{data}: no photons read (unsupported or empty file)")
-        return tttr
-    return data
+        data = tttr
+    from chisurf.plugins.core.formats.photon_views import photons_only  # noqa: PLC0415
+
+    return photons_only(data)
 
 
 def _arrays(tttr, max_photons: int):

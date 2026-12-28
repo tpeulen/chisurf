@@ -1,5 +1,5 @@
 {
-  "_comment": "Editor layout for the general composable FCS model (GeneralFCSModel). Pick a diffusion type (Gauss, MDF, or two-focus Gauss, each also taking bunching/anticorrelation relaxation terms). The diffusion_mode choice carries rebuild_on_change, so picking a mode schedules a deferred AutoForm.rebuild(); each diffusion panel's hidden_when (not_equals its own mode) then hides the whole panel (header included) live — only the active mode's panel is even visible.",
+  "_comment": "Editor layout for the general composable FCS model (GeneralFCSModel). Pick a diffusion type (Gauss, a sum of Gauss components, MDF, or two-focus Gauss, each also taking bunching/anticorrelation relaxation terms). The diffusion_mode choice carries rebuild_on_change, so picking a mode schedules a deferred AutoForm.rebuild(); each diffusion panel's hidden_when (not_equals its own mode) then hides the whole panel (header included) live — only the active mode's panel is even visible.",
   "sections": [
     {
       "type": "panel",
@@ -13,17 +13,19 @@
           "options": [
             "mdf",
             "gauss",
+            "species",
             "two_focus"
           ],
           "labels": [
             "MDF",
             "Gauss",
+            "Components",
             "Two-focus"
           ],
           "style": "radio",
           "rebuild_on_change": true,
-          "description": "MDF = Enderlein Gauss-Lorentz molecule-detection function (accurate absolute Veff/concentration). Gauss = classic single-focus 3D-Gaussian PSF approximation (the default). Two-focus = classic Dertinger dual-focus technique (same 3D-Gaussian term, known inter-focus distance yields an absolute D).",
-          "descriptions": ["Gauss-Lorentz molecule detection function (absolute volume and concentration).", "Single-focus 3-D Gaussian PSF approximation.", "Dual-focus 3-D Gaussian with known inter-focus distance (absolute D)."]
+          "description": "MDF = Enderlein Gauss-Lorentz molecule-detection function (accurate absolute Veff/concentration). Gauss = classic single-focus 3D-Gaussian PSF approximation (the default). Components = the sum of two or more Gauss terms with different D in one focus. Two-focus = classic Dertinger dual-focus technique (same 3D-Gaussian term, known inter-focus distance yields an absolute D).",
+          "descriptions": ["Gauss-Lorentz molecule detection function (absolute volume and concentration).", "Single-focus 3-D Gaussian PSF approximation.", "Sum of diffusion components in one 3-D Gaussian focus: free dye beside a labelled molecule, or a saturated focus.", "Dual-focus 3-D Gaussian with known inter-focus distance (absolute D)."]
         }
       ],
       "description": "Diffusion model and the focus geometry it assumes."
@@ -86,22 +88,30 @@
     },
     {
       "type": "panel",
-      "title": "Diffusion species (sum of components)",
+      "title": "Diffusion components",
       "hidden_when": {
         "attr": "diffusion_mode",
         "not_equals": "species"
       },
       "sections": [
         {
+          "type": "parameter_group_table",
+          "target": "species",
+          "parameters_source": "_focus_parameter_rows",
+          "collapsible": false
+        },
+        {
           "type": "dynamic_group",
           "target": "species",
-          "row_width": 2,
-          "add_label": "add component",
-          "remove_label": "del",
-          "description": "Amplitude x_i and diffusion coefficient D_i per component; the amplitudes are normalised. The components share the focus (w_r, w_z) because they are one molecule in one volume, not two species."
+          "rows_source": "_component_parameter_rows",
+          "row_width": 3,
+          "style": "table",
+          "min_rows": 1,
+          "collapsible": false,
+          "description": "Amplitude x_i and diffusion coefficient D_i per component; the amplitudes are normalised. The components share the focus (w_r, w_z)."
         }
       ],
-      "description": "Diffusing species: diffusion time (ms) or D, and the fraction/brightness of each component."
+      "description": "Sum of diffusion components in one focus: number of molecules N, the waists w_r and w_z (nm), and per component the amplitude x (only the ratios count, so x of the first is held), D (µm²/s) and its share f of the amplitude."
     },
     {
       "type": "panel",

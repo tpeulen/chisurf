@@ -29,7 +29,7 @@ def test_simulate_tttr_correlate_and_fit_end_to_end(tmp_path, monkeypatch):
         ctx,
         diffusion_coefficients=[50.0],
         lifetimes=[3.5],
-        n_photons=10_000,
+        n_photons=100_000,
         dataset_name="sim_test",
         seed=123,
     )
@@ -49,6 +49,11 @@ def test_simulate_tttr_correlate_and_fit_end_to_end(tmp_path, monkeypatch):
     assert run_result["ok"] is True
     assert len(run_result["results"]) == 1
     assert "chi2r" in run_result["results"][0]
+
+    # The number that was simulated comes back, in its unit (the lag was written in s, not ms).
+    fit = ctx.fits[-1]
+    values = {p.name: p.value for p in getattr(fit, "selected_fit", fit).model.parameters_all}
+    assert values["D"] == pytest.approx(50.0, rel=0.3), values
 
     # 4. Plot fit
     plot_path = tmp_path / "test_fit.png"

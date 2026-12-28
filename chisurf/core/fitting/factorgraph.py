@@ -976,19 +976,22 @@ def _prior_factors(model, known: typing.Set[str]) -> typing.List[FactorNode]:
 def _local_scope(local_fit, known: typing.Set[str]) -> typing.Tuple[str, ...]:
     """Return the free variables one local fit's likelihood depends on.
 
-    Every non-fixed parameter of the local model is resolved through its link
-    chain to the parameter that actually varies — which may be a global
-    parameter or a parameter owned by another local fit. That resolved set,
-    intersected with the global model's free-parameter vector, is the factor's
-    scope.
+    Every parameter of the local model is resolved through its link chain to
+    the parameter that actually varies — which may be a global parameter or a
+    parameter owned by another local fit. That resolved set, intersected with
+    the global model's free-parameter vector, is the factor's scope.
+
+    Only the end of the chain decides whether it is fixed: a linked parameter
+    follows its target whatever its own flag says (BFF holds the linked ports
+    of a newly selected structure). Judged by its own flag, the second decay of
+    a VV/VH pair was not computed again when a shared lifetime moved, and the
+    run ended far from the minimum.
     """
     model = getattr(local_fit, "model", None)
     if model is None:
         return ()
     scope: typing.Set[str] = set()
     for p in getattr(model, "parameters_all", []):
-        if getattr(p, "fixed", False):
-            continue
         root = resolve_root(p)
         if getattr(root, "fixed", False):
             continue

@@ -129,12 +129,12 @@ def load_tttr(file_path: str | Path, routing_channels: Sequence[int] | None = No
     """
     import tttrlib
 
-    from chisurf.plugins.core.formats.photon_views import photon_column
+    from chisurf.plugins.core.formats.photon_views import photon_column, photons_only
 
     path = Path(file_path)
     if not path.exists():
         raise FileNotFoundError(f"TTTR file not found: {path}")
-    tttr = tttrlib.TTTR(str(path))
+    tttr = photons_only(tttrlib.TTTR(str(path)))
     header = tttr.get_header()
 
     # Read-only views of the photons (they keep the stream alive), not a copy of each column.

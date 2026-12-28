@@ -54,10 +54,20 @@ def test_every_catalogue_entry_reproduces_the_classic_curve(label):
     reference = REFERENCE["curves"][label]
     x = np.asarray(reference["x"])
     fit = _curve_fit(CLASSES[label], x, np.ones_like(x))
-    model = fit.model
-    problem = model.problem
-    assert problem is not None, model.missing
+    # The classic equations ported from PAM took seconds (and the times of ns-FCS in the axis'
+    # unit); the catalogue's take ms, as the curves are: the same curve at the same times.
+    fits = {
+        1.0: fit,
+        1.0e3: _curve_fit(CLASSES[label], x * 1.0e3, np.ones_like(x)),
+        1.0e-6: _curve_fit(CLASSES[label], x * 1.0e-6, np.ones_like(x)),
+    }
     for key, entry in reference["entries"].items():
+        scale = 1.0
+        if "amplitude" in fit.model.catalogue[key]:
+            scale = 1.0e-6 if key.startswith("ns-FCS") else 1.0e3
+        model = fits[scale].model
+        problem = model.problem
+        assert problem is not None, model.missing
         model.structure = key
         _set(problem, entry["values"])
         model.update()

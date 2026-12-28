@@ -4,8 +4,8 @@ A FRET line is the locus a population must occupy in the plane of efficiency
 against donor lifetime. These tests check that the engine produces a line
 obeying the relations that define one, that it agrees with the independent
 analytic implementation in :mod:`chisurf.core.fluorescence.fret.lines`, and
-that it reproduces the classic ChiSurf FRET-line tool (Gaussian, worm-like
-chain, discrete distances, a lifetime, a two-state mixture), frozen in
+that it reproduces the classic ChiSurf FRET-line tool (Gaussian and discrete
+distances, a lifetime, a two-state mixture), frozen in
 ``data/fret_line_classic_reference.json`` before the classic models were removed.
 """
 
@@ -35,12 +35,10 @@ CLASSIC = {
     "R(d,1)": "distance.mean.0",
     "R(d,2)": "distance.mean.1",
     "x(d,2)": "distance.amplitude.1",
-    "l": "chain.contour_length",
     "tL1": "lifetime.tau.0",
 }
 FAMILY = {
     "FRET: FD (Gaussian)": "tcspc_fret_gaussian",
-    "FRET: FD (Worm-like chain)": "tcspc_fret_worm_like_chain",
     "FRET: FD (Discrete)": "tcspc_fret_discrete",
     "Lifetime": "tcspc_lifetime",
 }
