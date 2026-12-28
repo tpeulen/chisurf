@@ -23,8 +23,8 @@ instrument response (**Choose…** takes one of the datasets, **✕** unloads it
 IRF is computed), with its full width at half maximum (**FWHM**, ns) beside it.
 **Excitation**: *Periodic* (the tail of earlier laser pulses is
 included; the default), *Single pulse* and *Full* (one laser pulse). **Convolve** switches the
-convolution on or off. A {doc}`parsed equation <equation_parsing>` starts with *Single pulse*; it and the MaxEnt models
-are always convolved and have no **Convolve**. The table holds the convolution parameters, each with
+convolution on or off. A {doc}`parsed equation <equation_parsing>` starts with *Single pulse*; it, the acceptor-density model and the MaxEnt models
+are always convolved and have no **Convolve**. The MaxEnt models have no **Excitation** either: they take the laser as a pulse train. The table holds the convolution parameters, each with
 *Fixed*, the bounds *Lo*/*Hi* and *Bounds*, and the fitted *Error*: *n₀* the
 scale of the model (photons per nanosecond at time zero; *n₀* times the mean lifetime ⟨τ⟩ₓ is the number of fluorescence photons), *dt* the bin width, *rep* the
 repetition rate (MHz) for periodic convolution, *stop* the end of the

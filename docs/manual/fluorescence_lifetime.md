@@ -35,16 +35,16 @@ that the fractions are directly readable.
 ## Convolution modes
 
 The measured decay is the model convolved with the instrument response function
-(IRF). **Type** in the {doc}`Convolution box <nuisances>` says which laser pulses count:
+(IRF). **Excitation** in the {doc}`Convolution box <nuisances>` says which laser pulses count:
 
-| Type | Use it for |
+| Excitation | Use it for |
 | --- | --- |
-| *per* | The default. Excitation is periodic: the measured window also contains the tail of the earlier pulses. Set the repetition rate *rep* to that of the laser. |
-| *exp* | One laser pulse. Use it when the decay has ended before the next pulse, or for a single-shot simulation. |
-| *full* | For lifetime models the same result as *exp*. |
+| *Periodic* | The default. Excitation is periodic: the measured window also contains the tail of the earlier pulses. Set the repetition rate *rep* to that of the laser. |
+| *Single pulse* | One laser pulse. Use it when the decay has ended before the next pulse, or for a single-shot simulation. |
+| *Full* | For lifetime models the same result as *Single pulse*. |
 
-With a repetition rate that is right, *per* is never wrong: if the decay ends within the period, it gives the same curve
-as *exp*.
+With a repetition rate that is right, *Periodic* is never wrong: if the decay ends within the period, it gives the same curve
+as *Single pulse*. The maximum-entropy models have no **Excitation**: they always take the laser as a pulse train.
 
 Switching **Convolve** off leaves the ideal (unconvolved) decay, which is
 useful for inspecting a model but is not what should be compared with data. The
