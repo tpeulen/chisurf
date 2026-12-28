@@ -626,6 +626,23 @@ text with `\n` line ends and without trailing newlines (`content_hash` in
 `chisurf/plugins/core/help/api/review.py`); compare with the page at the commit the branch
 started from.
 
+# Found outside the pages, not changed here
+
+Each of these belongs to another area; the place is given so that it can be taken up there.
+
+| Place | Finding |
+|---|---|
+| `README.md` line 24 | the citation link ends in the stray text `:contentReference[oaicite:20]{index=20}` |
+| `README.md` lines 66 to 68 | installer names without the version; the build writes `ChiSurf-<version>-…` (as `getting_started/index.md` has them) |
+| `chisurf/plugins/core/help/api/bibliography.py` line 196, `build_tools/docs/make_bibliography.py` line 129 | title and note are wrapped in `*…*` without escaping an asterisk inside; two entries of the reference list lose their italics (see "The built site and the help viewer") |
+| `chisurf/plugins/burst/burst_cleanup/manifest.json` | `menu_hidden: true`: the tool has no entry of its own in the menu; `concepts/burst_cleanup.md` names it as the step **Burst cleanup** of Burst Analysis and of the ALEX Suite |
+| `chisurf/plugins/vv_vh_g_factor/gui/gfactor_emtk.view.json`, interface branch | the panel `mixing` (fields *Channel width (ns)*, *ρ (ns)*, *τ (ns)*, *Target rS*) is drawn by no call of `gui/app.py` (it draws `references`, `parameters`, `batch`, `sample`); the table of *Instrumental parameters* still has the row `dt`, the reference table the columns `rho (ns)`, `tau (ns)`. Read in the code, not seen in the window. `guides/91_vv_vh_g_factor.md` names the row `dt` |
+| `chisurf/plugins/core/setup/gui/app.py`, interface branch | the button is **Step through**, the status line counts `Fast-forward n/m`: two words for one thing |
+| `chisurf/core/experiments/tcspc/tcspc_sdt.view.json`, `chisurf/core/experiments/pda3c/simulator.view.json`, interface branch | units still in square brackets (`Channel width [ns]`, `R₀ BG [Å]`) |
+| `docs/reference/plugins/*.md` (generated) | the column *Default* is empty in the parameter tables of the 93 pages that have one |
+| `docs/development/prd_*.md` (5 pages) | planning documents inside the public documentation; whether they stay is the owner's decision. Their paths of one computer are removed |
+| emtk copy `emtk-release` of the test machine | has no `emtk/places.py`; two tests of the help browser fail there at import |
+
 # How the checks were run
 
 On the test machine, outside the repository (folder `out-chisurf-docs`; the check scripts stay
