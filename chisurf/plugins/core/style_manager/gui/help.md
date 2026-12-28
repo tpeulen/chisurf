@@ -4,13 +4,13 @@ Change the colours and distances of the windows with a style sheet, a text file 
 
 ## Steps
 
-1. Choose a [Style File](chisurf:tool/style_manager#style_file).
+1. Choose a [Style file](chisurf:tool/style_manager#style_file).
 2. Press [Apply](chisurf:tool/style_manager#apply). The window changes at once, and the style is used at the next start.
 3. To change it, edit the [text](chisurf:tool/style_manager#style_source) and look at the preview.
 
 ## Choosing a style
 
-**Style File** lists the `.css` files in your ChiSurf settings directory. The
+**Style file** lists the `.css` files in your ChiSurf settings directory. The
 shipped ones are copied there on first run, so editing one never touches the
 installation and you can always get the originals back.
 
