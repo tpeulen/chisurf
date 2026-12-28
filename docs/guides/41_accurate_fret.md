@@ -35,6 +35,23 @@ Three things distinguish it from typing the factors in by hand:
 * the **donor lifetime plus the static FRET line** determine $\gamma$ even for a
   single-population sample, and without ALEX.
 
+:::{admonition} At a glance
+:class: tip
+**Aim.** The correction factors $\alpha$, $\delta$, $\gamma$ and $\beta$ of a
+single-molecule FRET measurement, and the corrected efficiency, stoichiometry
+and distance of every population with their uncertainties.
+
+**Data.** A table with one row per burst: the counts or count rates of the three ALEX
+or PIE streams, and the donor lifetime if $\gamma$ is to come from the FRET
+line. Without a table of your own: `csc accurate-fret --simulate` writes one
+with known factors.
+
+**Time.** About 15 minutes.
+
+**Result.** For the simulated table the numbers are given in
+[Trying it without data](#trying-it-without-data-and-checking-it-works).
+:::
+
 ```{figure} figures/accurate_fret_tool.png
 :alt: the accurate-FRET tool with a calibrated two-population dataset
 :width: 100%
@@ -51,7 +68,7 @@ acceptor-only): the channel mapping on the left, the **Report** (α 0.0800,
 :name: fig-accurate-fret-native-identification
 :width: 100%
 
-A measured table (`bi4_bur/m000.bur` of the BH SPC-132 sm-DNA fixture, no
+A measured table (`bi4_bur/m000.bur` of the BH SPC-132 sm-DNA test data, no
 donor- or acceptor-only population): the *Correction factors* tab reports α, γ
 and δ as **not identified; retained value** and β from the 1:1-labelling
 assumption, rather than inventing estimates. The unassigned burst stays in the

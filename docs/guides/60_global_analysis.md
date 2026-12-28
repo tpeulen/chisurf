@@ -16,6 +16,22 @@ in the GUI, using the parameter network; then from a script, in a dozen lines of
 Python. The worked example is deliberately small — one lifetime shared between
 two decays — so that every number below can be checked by eye.
 
+:::{admonition} At a glance
+:class: tip
+**Aim.** One value for a parameter that several measurements share, estimated
+from all of them together.
+
+**Data.** Two or more datasets, each with a fit that describes it on its own.
+Without data of your own: the script below simulates two decays with one
+lifetime.
+
+**Time.** About 15 minutes.
+
+**Result.** For the two simulated decays (true lifetime 2.5) the separate fits
+give 2.509 and 2.483, the joint fit 2.506 with $\chi^2_r$ = 1.04:
+[the joint fit](#from-a-script-the-joint-fit).
+:::
+
 ## 1. Fit each dataset on its own first
 
 Global analysis constrains models; it does not repair them. If one member does
