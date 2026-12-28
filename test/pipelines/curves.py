@@ -33,6 +33,36 @@ def decay(counts, seed, *species, background=0.0, name="decay"):
     return data
 
 
+#: The simulated VV/VH pair: 4 ns, rotations of 12 ns (0.25) and 1 ns (0.13), g and l1, l2 of a lens.
+PAIR = {"t0": 4.0, "rho0": 12.0, "rho1": 1.0, "r0": 0.38, "b1": 0.13 / 0.25}
+OPTICS = {"g": 1.3, "l1": 0.0308, "l2": 0.0368}
+
+
+def polarised_pair(counts, seed, background=5.0):
+    """VV and VH of :data:`PAIR` seen through :data:`OPTICS`, *counts* photons in both together."""
+
+    def curve(polarised):
+        t = (np.arange(N * FINE) + 0.5) * DT / FINE
+        pulse = np.exp(-0.5 * ((t - 2.0) / 0.15) ** 2)
+        y = np.zeros(t.size)
+        for past in t + PERIOD * np.arange(6)[:, None]:  # the pulses before this one
+            r = 0.25 * np.exp(-past / PAIR["rho0"]) + 0.13 * np.exp(-past / PAIR["rho1"])
+            y += np.exp(-past / PAIR["t0"]) * polarised(r)
+        y = np.fft.irfft(np.fft.rfft(pulse) * np.fft.rfft(y), t.size)
+        return np.maximum(y.reshape(N, FINE).sum(axis=1), 0.0)
+
+    vv = curve(lambda r: 1.0 + (2.0 - 3.0 * OPTICS["l1"]) * r)
+    vh = curve(lambda r: OPTICS["g"] * (1.0 - (1.0 - 3.0 * OPTICS["l2"]) * r))
+    rng = np.random.default_rng(seed)
+    found = []
+    for name, shape_ in (("vv", vv), ("vh", vh)):
+        y = rng.poisson(counts * shape_ / (vv.sum() + vh.sum()) + background).astype(float)
+        data = DataCurve(x=T, y=y, ey=np.sqrt(np.maximum(y, 1.0)), name=f"pair {name}")
+        data.meta_data.update(excitation_period_ns=PERIOD, polarization=name)
+        found.append(data)
+    return found
+
+
 def irf(shift=0):
     """The pulse itself, *shift* channels late."""
     y = np.roll(np.round(1.0e7 * shape()), shift)

@@ -1354,12 +1354,22 @@ def _covariance_at_the_solution(m, free, x, options):
     try:
         jacobian = np.array(m.jacobian([float(v) for v in m.x], 0.0, 0.0))
         # A parameter held by its bound has no error bar, and the others are those beside it.
-        jacobian[list(getattr(m, "active_bounds", ()))] = 0.0
+        jacobian[on_bounds(m.x, [p.bounds if p.bounds_on else None for p in free])] = 0.0
         cov, used = covariance_from_jacobian(jacobian)
     except Exception as e:  # a graph that will not evaluate
         chisurf.logging.warning(f"minimize: no covariance: {e}")
         return None
     return cov, used, ids
+
+
+def on_bounds(values, bounds) -> list[int]:
+    """The positions of the *values* that are on one of their *bounds* (pairs, or ``None``)."""
+    found = []
+    for i, (value, pair) in enumerate(zip(values, bounds)):
+        limits = [float(b) for b in pair or () if b is not None and np.isfinite(b)]
+        if any(abs(float(value) - b) <= 1e-6 * max(abs(b), 1e-3) for b in limits):
+            found.append(i)
+    return found
 
 
 def ier_is_success(ier) -> bool:

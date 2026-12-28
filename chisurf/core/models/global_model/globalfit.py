@@ -646,6 +646,13 @@ class GlobalFitModel(Model, Curve):
             wr = np.array([1.0])
         return wr
 
+    def start_scale(self) -> None:
+        """Every curve starts on its data (see ``DescriptionModel.start_scale``)."""
+        for f in self.fits:
+            start = getattr(f.model, "start_scale", None)
+            if start is not None:
+                start()
+
     def choose_again(self) -> bool:
         """Let every local model choose its settings at the present parameters; ``True`` if one did."""
         changed = [

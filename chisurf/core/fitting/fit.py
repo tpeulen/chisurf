@@ -210,7 +210,15 @@ class _StagedProgress:
 ONE_SIGMA = math.erf(math.sqrt(0.5))
 
 #: What a run records on the fit about itself; see :meth:`Fit.trial_runs`.
-_RUN_RECORD = ("_last_chi2", "_last_chi2r", "_chi2_mark", "_last_run_cancelled", "_undetermined")
+_RUN_RECORD = (
+    "_last_chi2",
+    "_last_chi2r",
+    "_chi2_mark",
+    "_last_run_cancelled",
+    "_undetermined",
+    "_on_bounds",
+    "_run_message",
+)
 
 
 def _until_chosen(model, most: int = 6) -> typing.Iterator[int]:
@@ -219,7 +227,13 @@ def _until_chosen(model, most: int = 6) -> typing.Iterator[int]:
     A model may hold such a setting (the entropy weight of a DEER inversion) while the optimiser
     runs, so that the objective stays smooth. Its ``choose_again`` chooses at the solution and
     says whether that changed anything; the fit then repeats, at most *most* times.
+
+    Before the first round a model that has a scale puts it where its curve fits best
+    (``start_scale``).
     """
+    start_scale = getattr(model, "start_scale", None)
+    if start_scale is not None:
+        start_scale()
     choose_again = getattr(model, "choose_again", None)
     for i in range(most):
         yield i
@@ -1614,6 +1628,29 @@ class Fit(cs.core.base.Base):
             raise OptimizationCancelled()
 
     @property
+    def run_remarks(self) -> dict[str, typing.Any]:
+        """How the last run ended, while its result is the one shown: what a project keeps of it.
+
+        ``on_bounds`` (other than at zero) and ``undetermined`` list parameters, ``message`` is
+        the reason of a run that stopped before it converged. What is empty is left out.
+        """
+        mark = self.__dict__.get("_chi2_mark")
+        if mark is None or not mark.current:
+            return {}
+        found = {name: self.__dict__.get(f"_{name}") for name in ("on_bounds", "undetermined")}
+        found["message"] = self.__dict__.get("_run_message")
+        return {name: value for name, value in found.items() if value}
+
+    def restore_run_remarks(self, remarks: typing.Mapping[str, typing.Any]) -> None:
+        """Take the :attr:`run_remarks` of a project: they were saved while they held."""
+        if not self.at_solution:  # no parameter has an error bar that says so
+            self.__dict__["_solution_mark"] = self.result_mark(solution=True)
+            self._record_achieved_chi2()
+        for name in ("on_bounds", "undetermined"):
+            self.__dict__[f"_{name}"] = [str(text) for text in remarks.get(name) or ()]
+        self._run_message = str(remarks.get("message") or "")
+
+    @property
     def notes(self) -> list[str]:
         """What a reader of this fit must know beside its numbers; empty when there is nothing.
 
@@ -1630,18 +1667,25 @@ class Fit(cs.core.base.Base):
             note = self._error_note(getattr(local, "data", None))
             if note and note not in found:
                 found.append(note)
-        mark = self.__dict__.get("_chi2_mark")
-        shown = mark is not None and mark.current
-        undetermined = self.__dict__.get("_undetermined")
-        if undetermined and shown:
+        remarks = self.run_remarks
+        on_bounds = remarks.get("on_bounds")
+        if on_bounds:
+            found.append(
+                tr(
+                    "At a bound: {names}. The best value may lie beyond it. The other error bars "
+                    "hold for this value."
+                ).format(names=", ".join(on_bounds))
+            )
+        undetermined = remarks.get("undetermined")
+        if undetermined:
             found.append(
                 tr(
                     "The data do not determine {names}: a change of one has no effect or is "
                     "compensated by the others. They have no error bar; fix or link them."
                 ).format(names=", ".join(undetermined))
             )
-        message = self.__dict__.get("_run_message")
-        if message and shown:
+        message = remarks.get("message")
+        if message:
             found.append(
                 tr(
                     "The last run stopped before it converged ({reason}). Run the fit again."
@@ -1876,7 +1920,18 @@ class Fit(cs.core.base.Base):
         for p, e in zip(used_parameters, err):
             free[p].error_estimate = e
         names, used = model.parameter_names, set(used_parameters)
-        self._undetermined = [str(names[i]) for i in range(len(free)) if i not in used]
+        held = cs.core.fitting.minimizer.on_bounds(
+            [p.value for p in free], [p.bounds if p.bounds_on else None for p in free]
+        )
+        # Zero is no news: a background or a share that is not there ends there.
+        self._on_bounds = [
+            f"{names[i]} = {float(free[i].value):.4g}"
+            for i in held
+            if abs(float(free[i].value)) > 1e-9
+        ]
+        self._undetermined = [
+            str(names[i]) for i in range(len(free)) if i not in used and i not in held
+        ]
         self._propagate_redundant_error_estimates(cov_m, used_parameters, free)
 
     def _optimiser_covariance(self):

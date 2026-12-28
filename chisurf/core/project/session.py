@@ -1152,6 +1152,9 @@ def capture_session(
                 "model": state,
                 "dependencies": dependencies,
             }
+            remarks = getattr(member, "run_remarks", None)
+            if isinstance(remarks, dict) and remarks:
+                member_record["run"] = _json_value(remarks)
             try:
                 sampling_stub, blobs = sampling_entries(
                     member_uid,
@@ -1188,6 +1191,8 @@ def capture_session(
                 raise SessionCodecError("unsupported aggregate model or group membership")
             parameters = aggregate.global_parameters_all
             record["aggregate_model"] = _model_state(aggregate, parameters=parameters)
+            if fit.run_remarks:
+                record["run"] = _json_value(fit.run_remarks)
             live_models[(fit_uid, fit_uid)] = aggregate
             for parameter in parameters:
                 parameter_uid = _uid(parameter, "parameter")
@@ -2074,6 +2079,10 @@ def restore_session(
             local.mark_results(restored=True)
         if fit not in _local_fits(fit):
             fit.mark_results(restored=True)
+    for record, fit in zip(project.fits, restored_fits):
+        for saved, local in zip([record, *record["members"]], [fit, *_local_fits(fit)]):
+            if saved.get("run"):
+                local.restore_run_remarks(saved["run"])
 
     output = []
     for layout in (project.ui_state or {}).get("dataset_layout", []):

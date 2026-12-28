@@ -89,6 +89,25 @@ class DescriptionParameter(FittingParameter):
         FittingParameter.link.fset(self, target)
 
     @property
+    def bounds(self):
+        """Lower and upper bound; ``(None, None)`` while they are switched off."""
+        return super().bounds
+
+    @bounds.setter
+    def bounds(self, pair) -> None:
+        before = (self.lb, self.ub)
+        self._port.bounds = np.array(pair, dtype=np.float64)
+        if (self.lb, self.ub) != before:
+            self._keep_bounds()
+
+    def _keep_bounds(self) -> None:
+        """Note the bounds as chosen: BFF derives its own from the data at every rebuild."""
+        view = self.__dict__.get("_view")
+        if view is not None:
+            chosen = view.__dict__.setdefault("_chosen_bounds", {})
+            chosen[self.canonical_id] = (self.lb, self.ub, bool(self._port.bounded))
+
+    @property
     def bounds_on(self) -> bool:
         """Whether a bound applies: BFF marks every port bounded, an infinite pair bounds nothing."""
         if not self._port.bounded:
@@ -99,7 +118,9 @@ class DescriptionParameter(FittingParameter):
 
     @bounds_on.setter
     def bounds_on(self, v: bool) -> None:
-        self._port.bounded = bool(v)
+        if bool(v) != bool(self._port.bounded):
+            self._port.bounded = bool(v)
+            self._keep_bounds()
 
     @property
     def fixed(self) -> bool:
@@ -984,16 +1005,8 @@ class DescriptionModel(ModelCurve):
         if missing or self.__dict__.get("_bound_primary") is None:
             return None
         rebuilt = not self._spec.get_model_is_current()
-        linked_flags = (
-            {
-                parameter.canonical_id: bool(parameter._port.fixed)
-                for group in self._groups.values()
-                for parameter in group.parameters_all
-                if isinstance(parameter, DescriptionParameter) and parameter.link is not None
-            }
-            if rebuilt
-            else {}
-        )
+        linked_flags = self._flags_of_the_linked() if rebuilt else {}
+        chosen_values = self._values_with_chosen_bounds() if rebuilt else {}
         model = self._spec.get_model()
         if rebuilt:
             self.__dict__["_dataset_names"] = tuple(self._spec.get_dataset_names())
@@ -1002,6 +1015,7 @@ class DescriptionModel(ModelCurve):
             # their physical hold flag. Preserve that flag across a data rebind.
             for canonical, held in linked_flags.items():
                 model.get_parameter(canonical).fixed = held
+            self._restore_chosen_bounds(model, chosen_values)
             self._restore_native_graph_identity(model)
         pending = self.__dict__.pop("_pending_defaults", None)
         if pending:
@@ -1025,6 +1039,44 @@ class DescriptionModel(ModelCurve):
                     port.value = value
                     port.fixed = held
         return model
+
+    def _values_with_chosen_bounds(self) -> dict[str, float]:
+        """The values of the unlinked parameters that have bounds of the user."""
+        chosen = self.__dict__.get("_chosen_bounds") or {}
+        return {
+            parameter.canonical_id: float(parameter.value)
+            for group in self._groups.values()
+            for parameter in group.parameters_all
+            if getattr(parameter, "canonical_id", None) in chosen and parameter.link is None
+        }
+
+    def _restore_chosen_bounds(self, problem, values: typing.Mapping[str, float]) -> None:
+        """Put the user's bounds back on the ports of a rebuilt model, and values they allow.
+
+        BFF returns to the bounds of the description and clips the values into them. A run
+        rebuilds the model, so a lifetime limited to 3 ns was fitted with 4 ns.
+        """
+        ids = set(problem.get_parameter_ids())
+        for canonical, (low, high, on) in (self.__dict__.get("_chosen_bounds") or {}).items():
+            if canonical not in ids:
+                continue
+            port = problem.get_parameter(canonical)
+            port.bounds = np.array([low, high], dtype=np.float64)
+            port.bounded = on
+            if canonical in values:
+                held = port.fixed
+                port.fixed = False
+                port.value = values[canonical]
+                port.fixed = held
+
+    def _flags_of_the_linked(self) -> dict[str, bool]:
+        """The hold flag of every linked parameter; BFF sets them all when it builds or switches."""
+        return {
+            parameter.canonical_id: bool(parameter._port.fixed)
+            for group in self._groups.values()
+            for parameter in group.parameters_all
+            if isinstance(parameter, DescriptionParameter) and parameter.link is not None
+        }
 
     def _adopt(self, problem) -> None:
         """Wrap the model's ports once; a rebuild keeps them, so this is idempotent."""
@@ -1700,7 +1752,11 @@ class DescriptionModel(ModelCurve):
         if problem is None:
             raise RuntimeError(f"the model is incomplete: missing {', '.join(self.missing)}")
         before = str(problem.get_active_structure())
+        linked_flags = self._flags_of_the_linked()
         problem.select_structure(str(key))
+        for canonical, held in linked_flags.items():
+            # An unlinked parameter would otherwise stay fixed without anybody having fixed it.
+            problem.get_parameter(canonical).fixed = held
         if self._catalogue and str(key) != before:
             self._start_equation(problem, before, str(key))
         factorgraph.bump_structure_version()
@@ -2086,6 +2142,43 @@ class DescriptionModel(ModelCurve):
         node = problem.get_structure_curve_node(active, self.primary_dataset)
         self.y = np.array(problem.get_structure_output(active, node), dtype=float)
         self._update_statistics()
+
+    def start_scale(self) -> None:
+        """Set a free photon number to the value that fits best with the other parameters as they are.
+
+        It starts at the counts of the decay, and the curve is then the sum of the lifetimes and
+        rotations times higher than the data. A run came down from there into a wrong minimum: a
+        VV/VH pair of 4 ns with rotations of 1 and 12 ns ended at chi2r 3.5 with 6.3 ns, also from
+        the true values. The curve is linear in the number, so two evaluations give the best one;
+        a number that is within 1 % in chi2 (a run repeated) is left alone.
+        """
+        number = self.parameters_all_dict.get("n0")
+        data = getattr(self.fit, "data", None)
+        if number is None or number.fixed or number.is_linked or data is None:
+            return
+        start = float(number.value)
+        window = slice(self.fit.xmin, self.fit.xmax)
+
+        def curve(value: float) -> np.ndarray:
+            number.value = value
+            self._update_model()
+            return np.array(self.y, dtype=float)[window]
+
+        full, half = curve(start), curve(0.5 * start)
+        per_photon = 2.0 * (full - half) / start if start else np.zeros_like(full)
+        rest = full - per_photon * start
+        weight = 1.0 / np.maximum(np.asarray(data.ey, dtype=float)[window], 1e-300) ** 2
+        norm = float((weight * per_photon**2).sum())
+        best, chi2 = start, float((weight * (np.asarray(data.y, float)[window] - full) ** 2).sum())
+        if np.isfinite(norm) and norm > 0.0:
+            residual = np.asarray(data.y, dtype=float)[window] - rest
+            found = float((weight * per_photon * residual).sum()) / norm
+            low, high = number.bounds if number.bounds_on else (None, None)
+            inside = (low is None or found > low) and (high is None or found < high)
+            if found > 0.0 and inside:
+                reached = float((weight * (residual - per_photon * found) ** 2).sum())
+                best = found if reached < 0.99 * chi2 else start
+        curve(best)
 
     def get_curves(self, copy_curves: bool = False):
         """The model curve, and the curves the layout draws beside it (the IRF).
