@@ -776,6 +776,30 @@ def test_ndx_needs_the_ndx_components_and_a_readable_file(work, tmp_path):
     assert model.requests == []
 
 
+def test_every_photon_is_in_one_time_window_of_the_burst_table(work):
+    """A window's end index was taken for its last photon: border photons counted twice, and the
+    last window, which ends behind the last photon, was missing."""
+    import tttrlib
+
+    from chisurf.plugins.tttr.trace_browser.gui.model import TraceBrowserModel
+
+    model = TraceBrowserModel()
+    model.window_ms = 100.0
+    model.ndx_available = lambda: True
+    folder = model.prepare_ndx(work / "m000.spc")
+    assert folder is not None, model.error_text
+    lines = (folder / "bi4_bur" / "m000.bur").read_text(encoding="utf-8").splitlines()
+    names = lines[0].split("\t")
+    rows = [line.split("\t") for line in lines[2::2]]  # a row of zeros stands before each window
+    first, last, number = (
+        [int(float(row[names.index(name)])) for row in rows]
+        for name in ("First Photon", "Last Photon", "Number of Photons")
+    )
+    photons = len(tttrlib.TTTR(str(work / "m000.spc")))
+    assert sum(number) == photons and last[-1] == photons - 1
+    assert first[1:] == [index + 1 for index in last[:-1]]
+
+
 # ---- Help and Guide ----------------------------------------------------------------------------------
 def test_the_help_window_opens_from_the_button_and_shows_the_help_text(work, monkeypatch):
     app = make_app()

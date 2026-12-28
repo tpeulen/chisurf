@@ -42,7 +42,7 @@ def test_the_fallback_records_size_and_hash_and_resolves_by_relative_path(tmp_pa
     data = _file(tmp_path / "study" / "data" / "m.bin", b"photons" * 100)
     link = links.relativize(links.add_link(str(data)), tmp_path / "study")
     assert link["size"] == data.stat().st_size and link["sha256"] == _sha(data.read_bytes())
-    assert link["relative"] == os.path.join("data", "m.bin")
+    assert link["relative"] == "data/m.bin"  # one spelling on every system
     moved = tmp_path / "moved"
     (tmp_path / "study").rename(moved)
     resolution = links.resolve(link, moved)
@@ -165,7 +165,7 @@ def test_the_project_container_carries_ptolib_link_records(tmp_path):
     finally:
         handle.close()
     assert obj.size == 0  # linked: no bytes in the project
-    assert tags["pto.link.path"].text == os.path.join("data", "image.tif")
+    assert tags["pto.link.path"].text == "data/image.tif"
     assert tags["pto.link.size"].u == 300
     assert tags["pto.link.sha256"].text == _sha(b"I" * 300)
 

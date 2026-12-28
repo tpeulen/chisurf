@@ -26,6 +26,7 @@ from emtk.view_form import FormState, draw_form
 
 from chisurf.core.support.messages import plain_message
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
+from chisurf.plugins.core.formats.address import canonical_address
 from chisurf.plugins.emtk_layout import action_button, tool_header
 
 __all__ = ["RunStepApp", "RunStepModel", "receive_run"]
@@ -63,7 +64,7 @@ class RunStepModel:
 
     def set_run(self, run: str | Path, setup: dict | None = None) -> bool:
         """Take a container run (and the setup it was searched with); whether it changed."""
-        run = str(run or "")
+        run = canonical_address(run) if run else ""
         changed = run != self.run_path or (setup is not None and setup != self.setup)
         self.run_path = run
         if setup is not None:
@@ -192,7 +193,7 @@ class RunStepModel:
             from chisurf.plugins.core.formats.pto import queue_writers
 
             model = copy.copy(computed_by)
-            model.run_path = str(run)
+            model.run_path = canonical_address(run)
             with queue_writers(120.0):
                 model.compute()
 

@@ -109,6 +109,12 @@
           "style": "spin"
         },
         {
+          "type": "toggle",
+          "attr": "stack_frames",
+          "label": "Sum frames",
+          "description": "Add up all frames of the scan and fit one image. Off: every frame is fitted on its own and needs the minimum photons by itself."
+        },
+        {
           "type": "value",
           "attr": "roi_path",
           "label": "Region",
@@ -539,7 +545,7 @@
                 "fast",
                 "loop"
               ],
-              "description": "Histogram extraction: fast = vectorised C++, loop = exact bincount, auto = fast with bincount fallback on saturation."
+              "description": "How the photons are sorted into pixels. auto and fast: all at once; loop: pixel by pixel, slow, for comparison. The result is the same."
             },
             {
               "type": "value",

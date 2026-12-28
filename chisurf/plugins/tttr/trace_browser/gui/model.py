@@ -158,6 +158,8 @@ class TraceBrowserModel(WorkspaceInputMixin, WindowsPreflightMixin):
         self.setup_settings: dict | None = None
         #: File type of the selected setup (``None`` or ``"Auto"`` = every supported type).
         self.setup_filetype: str | None = None
+        #: Photon files of the folder that the setup's file type leaves out.
+        self.other_files = 0
         #: Routing channels used by the traces (union over the setup's detectors).
         self.selected_channels: list[int] | None = None
         #: The page shown: ``"setup"`` (detector setup) or ``"browser"``.
@@ -633,6 +635,17 @@ class TraceBrowserModel(WorkspaceInputMixin, WindowsPreflightMixin):
             self.filter_index = value
         self.apply_filter()
 
+    def _listing_text(self) -> str:
+        """How many files are listed, and how many the setup's file type leaves out."""
+        name = pathlib.Path(self.current_folder or "").name
+        text = f"{len(self.rows)} of {len(self.files)} file(s) in {name}"
+        if self.other_files:
+            text += (
+                f"; {self.other_files} not listed: the setup reads {self.setup_filetype} files. "
+                "Set its file type to Auto to list all."
+            )
+        return text
+
     def apply_filter(self) -> list[pathlib.Path]:
         """Re-filter :attr:`files` into :attr:`rows`; drop files that vanished.
 
@@ -668,7 +681,7 @@ class TraceBrowserModel(WorkspaceInputMixin, WindowsPreflightMixin):
             self.trace = None
             self.trace_error = ""
         if self.current_folder is not None:
-            self.status_text = f"{len(self.rows)} of {len(self.files)} file(s) in {pathlib.Path(self.current_folder).name}"
+            self.status_text = self._listing_text()
         self.notify("rows")
         return missing
 
@@ -724,6 +737,8 @@ class TraceBrowserModel(WorkspaceInputMixin, WindowsPreflightMixin):
         folder = self.current_folder
         files: list[pathlib.Path] = []
         allowed_exts = self.allowed_exts()
+        photon_exts = set(get_tttr_supported_exts())
+        self.other_files = 0
         recursive = bool(self.include_subfolders)
         try:
             it = folder.rglob("*") if recursive else folder.iterdir()
@@ -748,6 +763,8 @@ class TraceBrowserModel(WorkspaceInputMixin, WindowsPreflightMixin):
                     except Exception:
                         pass
                     files.append(p)
+                elif p.suffix.lower() in photon_exts:
+                    self.other_files += 1
             except Exception:
                 continue
         # Auto-initialize channels if setup was not used: detect from first TTTR
@@ -791,9 +808,7 @@ class TraceBrowserModel(WorkspaceInputMixin, WindowsPreflightMixin):
             "recursive" if recursive else "flat",
             len(self.rows),
         )
-        self.status_text = (
-            f"{len(self.rows)} of {len(files)} file(s) in {pathlib.Path(folder).name}"
-        )
+        self.status_text = self._listing_text()
         self.notify("files")
         return self.rows
 
@@ -1867,7 +1882,8 @@ class TraceBrowserModel(WorkspaceInputMixin, WindowsPreflightMixin):
                     chs = []
                 detectors = {"all": {"chs": chs, "micro_time_ranges": [full]}}
             windows = {"all": full}
-            start_stop = [(int(a), int(b)) for a, b in np.asarray(bids).tolist()]
+            # A window ends before its second index, a burst includes its last photon.
+            start_stop = [(int(a), int(b) - 1) for a, b in np.asarray(bids).tolist() if b > a]
             df = burstio.generate_burst_dataframe(
                 start_stop, str(src.name), tttr, windows, detectors
             )

@@ -330,6 +330,19 @@ def test_the_mixed_decay_is_picked_from_the_workspace_and_named(drv, tmp_path):
     assert model(drv)._current_n_bins() == 128
 
 
+def test_the_window_says_that_a_detector_has_no_photon_in_the_file(drv, tmp_path):
+    """The filters were computed from an empty decay and reported as a success."""
+    from .test_filter_model import photon_file
+
+    drv.app.apply_setup({"detectors": {"Red": {"chs": [4, 5]}}})
+    drv.settle()
+    pick(drv, "mixed", photon_file(tmp_path, {0: 300, 1: 200}), kind="photons")
+    drv.settle()
+    told = "photons.spc: no photon of detector Red (routing channel 4, 5)."
+    assert told in model(drv).message
+    assert any("no photon of detector Red" in text for text in drv.draw(2).strings)
+
+
 def test_files_enter_through_the_workspace_not_a_drop(drv):
     assert not hasattr(drv.app, "files_dropped") and not hasattr(drv.app, "on_paths_dropped")
     for action in ("load_mixed", "load_decay", "load_project", "add_measured", "browse_irf"):

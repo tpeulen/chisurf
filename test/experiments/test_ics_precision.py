@@ -77,6 +77,47 @@ def test_triple_correlation_is_finite_and_positive():
         assert np.isfinite(v) and v > 0
 
 
+def _detected_four_times(positions, times, d, w):
+    """One axis of four detections of one molecule, integrated on a grid.
+
+    The molecule is weighted with the detection profile at each position and spread by
+    the diffusion in between; nothing of the closed form is used.
+    """
+    x = np.linspace(-1.5, 1.5, 1201) * 4.0 * w + float(np.mean(positions))
+    step = x[1] - x[0]
+    seen = np.exp(-2.0 * (x - positions[0]) ** 2 / w**2)
+    for position, time in zip(positions[1:], times):
+        if time > 0:
+            variance = 2.0 * d * time
+            spread = np.exp(-((x[:, None] - x[None, :]) ** 2) / (2.0 * variance))
+            seen = spread @ seen * step / np.sqrt(2.0 * np.pi * variance)
+        seen = seen * np.exp(-2.0 * (x - position) ** 2 / w**2)
+    return seen.sum() * step
+
+
+@pytest.mark.parametrize("lag", [(1, 0), (3, 0), (0, 1), (3, 2)])
+def test_triple_correlation_is_the_diffusion_it_describes(lag):
+    """Against the integral itself: it was up to a factor of thousands too small.
+
+    Seen at 0, lag, lag and twice the lag -- the pixel pairs its weight counts.
+    """
+    d, w, alpha, pixel_time, line_time, pixel = 10.0, 0.25, 5.0, 1e-5, 1e-3, 0.05
+    time = lag[0] * pixel_time + lag[1] * line_time
+    times, still = (time, 0.0, time), (0.0, 0.0, 0.0)
+    expected = 1.0
+    for shift, waist in ((lag[0] * pixel, w), (lag[1] * pixel, w), (0.0, alpha * w)):
+        positions = (-shift, 0.0, 0.0, shift)
+        expected *= _detected_four_times(positions, times, d, waist)
+        expected /= _detected_four_times((0.0,) * 4, still, d, waist)
+    got = triple_correlation(lag, (0, 0), lag, d, w, alpha, pixel_time, line_time, pixel)
+    assert got == pytest.approx(expected, rel=1e-3)
+    # A correlation has no unit: lengths in nanometres give the same.
+    in_nm = triple_correlation(
+        lag, (0, 0), lag, d * 1e6, w * 1e3, alpha, pixel_time, line_time, pixel * 1e3
+    )
+    assert in_nm == pytest.approx(got, rel=1e-9)
+
+
 def test_nearest_spd_makes_a_matrix_usable_for_sampling():
     """A symmetric matrix with a negative eigenvalue becomes positive definite."""
     a = np.array([[1.0, 2.0], [2.0, 1.0]])  # eigenvalues 3 and -1

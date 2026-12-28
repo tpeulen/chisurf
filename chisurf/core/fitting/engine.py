@@ -918,9 +918,13 @@ class GaussianEngine(PosteriorEngine):
         """Bind the engine and clear the cached form."""
         super().__init__(fit, model=model)
         self._form = None
+        self._form_at: tuple[float, ...] | None = None
 
     def form(self, **options):
-        """Return the posterior's canonical form, building it once.
+        """Return the posterior's canonical form, building it once per optimum.
+
+        The form is the curvature at the model's present values. When they have
+        moved since -- the fit ran again -- it is built anew.
 
         Parameters
         ----------
@@ -932,11 +936,13 @@ class GaussianEngine(PosteriorEngine):
         IMP.bff.InferenceCanonicalForm or None
             The form, or ``None`` when the curvature is unusable.
         """
-        if self._form is None:
+        at = tuple(float(v) for v in self.model.parameter_values)
+        if self._form is None or self._form_at != at:
             from chisurf.core.fitting import factorgraph
 
             with factorgraph.frozen_structure(self.fit, self.model):
                 self._form = _curvature_form(self, **options)
+            self._form_at = at
         return self._form
 
     def run(self, **options) -> GaussianEngine:

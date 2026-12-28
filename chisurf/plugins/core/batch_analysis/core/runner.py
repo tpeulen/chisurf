@@ -3,7 +3,7 @@
 Runs one *template* fit over a list of already-loaded datasets and/or files,
 snapshotting the template's parameters and restoring them before every run so
 each item starts from the same initial guess, then collecting the per-parameter
-results. This module is deliberately Qt-free: the GUI wizard and the CLI both
+results; the template gets its own data, range and parameters back at the end. This module is deliberately Qt-free: the GUI wizard and the CLI both
 drive :func:`run_batch`, and the pure helpers (queue building, parameter
 snapshot/restore, CSV/DOCX/ZIP export) are unit-tested without a running Qt
 application.
@@ -24,10 +24,13 @@ from __future__ import annotations
 
 import csv
 import dataclasses
+import logging
 import os
 import pathlib
 import shutil
 import typing
+
+logger = logging.getLogger(__name__)
 
 #: Column order of the consolidated results CSV / DOCX table.
 FIELDNAMES: tuple[str, ...] = ("Run", "Filename", "Parameter", "Fixed", "Value", "Chi2r")
@@ -67,11 +70,14 @@ class BatchResults:
         The item display names in processing order (used to order the report).
     screenshot_map : dict
         Maps an item's group key to a screenshot path captured by the GUI.
+    failed : dict
+        The items without a result: display name to reason.
     """
 
     rows: list[dict] = dataclasses.field(default_factory=list)
     file_order: list[str] = dataclasses.field(default_factory=list)
     screenshot_map: dict[str, str] = dataclasses.field(default_factory=dict)
+    failed: dict[str, str] = dataclasses.field(default_factory=dict)
 
     def write_csv(self, path: str) -> None:
         """Write the consolidated results to *path* as CSV."""
@@ -323,6 +329,56 @@ def zip_directory(source_dir: str, zip_base: str) -> str | None:
         return None
 
 
+def file_reader(path: str, fit: typing.Any) -> typing.Any:
+    """The reader for the file *path*: the one the template's data was read with, or the file's own.
+
+    The template's reader (with its settings) reads files of the type the template came from. Any
+    other file gets the reader its contents name, set up as the file shows it; ``None`` when they
+    name none.
+    """
+    data = getattr(fit, "data", None)
+    reader = getattr(data, "data_reader", None)
+    source = pathlib.Path(str(getattr(data, "filename", "") or ""))
+    suffix = pathlib.Path(path).suffix.lower()
+    if reader is not None and source.suffix.lower() == suffix and source.is_file():
+        return reader
+
+    import copy
+
+    import chisurf
+    from chisurf.plugins.core.formats.classify import curve_reader
+
+    found = curve_reader(path)
+    if found is None:
+        return None
+    experiment, name, settings = found
+    readers = getattr(chisurf.experiment.get(experiment), "readers", ())
+    for candidate in readers:
+        if candidate.name == name:
+            reader = copy.copy(candidate)  # the settings are the file's, not the panel's
+            for key, value in settings.items():
+                if hasattr(reader, key):
+                    setattr(reader, key, value)
+            return reader
+    return None
+
+
+def _index_of(dataset: typing.Any, datasets: typing.Sequence[typing.Any]) -> int:
+    """The place of *dataset* in the session's list, by identity (curves compare by value)."""
+    for index, candidate in enumerate(datasets):
+        if candidate is dataset:
+            return index
+    raise ValueError("the dataset is no longer loaded")
+
+
+def _one_curve(dataset: typing.Any) -> None:
+    """Refuse a group of several curves: the template fits one."""
+    from chisurf.core.data import DataGroup
+
+    if isinstance(dataset, DataGroup) and len(dataset) != 1:
+        raise ValueError(f"it holds {len(dataset)} curves, the template fits one")
+
+
 # ── orchestration ───────────────────────────────────────────────────────────
 def run_batch(
     fit_index: int,
@@ -330,7 +386,9 @@ def run_batch(
     *,
     fit_client: typing.Any = None,
     dispatch: typing.Callable[..., typing.Any] | None = None,
-    imported_datasets: typing.Sequence[typing.Any] | None = None,
+    imported_datasets: typing.Sequence[typing.Any]
+    | typing.Callable[[], typing.Sequence[typing.Any]]
+    | None = None,
     on_progress: typing.Callable[[int, int, str], None] | None = None,
     on_run_complete: typing.Callable[[BatchItem, int, str], str | None] | None = None,
     fit_export_dir: str | None = None,
@@ -339,7 +397,9 @@ def run_batch(
 
     Before each run the template parameters are restored, so every item starts
     from the same initial guess. After each run the parameters and reduced χ²
-    are read back into :class:`BatchResults`.
+    are read back into :class:`BatchResults`. An item that cannot be read or
+    fitted is named in ``results.failed`` and the others go on. At the end the
+    template has its own data, fit range and parameters again.
 
     Parameters
     ----------
@@ -352,9 +412,10 @@ def run_batch(
         :func:`chisurf.core.api.fitting_client.get_fitting_client`.
     dispatch : callable, optional
         Action dispatcher; defaults to ``chisurf.core.actions.dispatch``.
-    imported_datasets : sequence, optional
-        The list used to resolve a dataset's index for ``fit.set_dataset``;
-        defaults to ``chisurf.imported_datasets``.
+    imported_datasets : sequence or callable, optional
+        The session's datasets (or a function that returns them), to find the
+        index for ``fit.set_dataset`` and a file that was just loaded; defaults
+        to ``chisurf.imported_datasets``.
     on_progress : callable, optional
         Called ``(index, total, name)`` (1-based) after each item finishes.
     on_run_complete : callable, optional
@@ -379,10 +440,14 @@ def run_batch(
         import chisurf.core.actions
 
         dispatch = chisurf.core.actions.dispatch
-    if imported_datasets is None:
-        from chisurf.core.api import dataset_objects
 
-        imported_datasets = dataset_objects()
+    def loaded() -> typing.Sequence[typing.Any]:
+        """The session's datasets now."""
+        if imported_datasets is None:
+            from chisurf.core.api import dataset_objects
+
+            return dataset_objects()
+        return imported_datasets() if callable(imported_datasets) else imported_datasets
 
     fit_objects = fit_client.get_fit_objects()
     fit = fit_objects[fit_index] if 0 <= fit_index < len(fit_objects) else None
@@ -390,51 +455,86 @@ def run_batch(
         raise IndexError(f"fit_index {fit_index} out of range ({len(fit_objects)} fits)")
 
     snapshot = snapshot_parameters(fit)
+    template_data = getattr(fit, "data", None)
+    template_range = getattr(fit, "fit_range", None)
     results = BatchResults()
     total = len(items)
 
-    for i, item in enumerate(items, start=1):
-        key = norm_key(item.name)
-        restore_parameters(fit_client, fit_index, fit, snapshot)
-
+    def dataset_of(item: BatchItem) -> tuple[int, typing.Any]:
+        """The index and the dataset of *item*; a file is loaded for it."""
         if item.kind == "dataset":
-            ds = item.value
-            ds_idx = imported_datasets.index(ds) if ds in imported_datasets else -1
-            dispatch(
-                name="fit.set_dataset",
-                payload={"fit_index": int(fit_index), "dataset_index": int(ds_idx)},
-            )
-            dispatch(name="fit.run", payload={"fit_index": int(fit_index)})
-        else:
-            file_path = pathlib.Path(item.value).as_posix()
-            dispatch(
-                name="dataset.add",
-                payload={"filename": file_path, "experiment_reader": None},
-            )
-            dispatch(
-                name="fit.set_dataset",
-                payload={"fit_index": int(fit_index), "dataset_index": -1},
-            )
-            dispatch(name="fit.run", payload={"fit_index": int(fit_index)})
+            return _index_of(item.value, loaded()), item.value
+        before = len(loaded())
+        path = pathlib.Path(item.value).as_posix()
+        dispatch(
+            name="dataset.add",
+            payload={"filename": path, "experiment_reader": file_reader(path, fit)},
+        )
+        now = loaded()
+        # A reader that fails logs why and adds nothing; the last dataset is then another one.
+        if len(now) <= before:
+            raise ValueError("the file could not be read (the log says why)")
+        return len(now) - 1, now[-1]
 
-        if fit_export_dir:
+    try:
+        for i, item in enumerate(items, start=1):
+            key = norm_key(item.name)
             try:
-                base = os.path.join(fit_export_dir, f"{i:03d}_{sanitize_filename(item.name)}")
-                fit.save(base, "csv", save_curves=True)
-            except Exception:
-                pass
+                # before the next file is read: its reader is the one of the template's data
+                _give_back(fit, template_data, template_range)
+                restore_parameters(fit_client, fit_index, fit, snapshot)
+                index, dataset = dataset_of(item)
+                _one_curve(dataset)
+                dispatch(
+                    name="fit.set_dataset",
+                    payload={"fit_index": int(fit_index), "dataset_index": int(index)},
+                )
+                if template_range is not None:
+                    fit.fit_range = template_range  # clipped to the points of this curve
+                dispatch(name="fit.run", payload={"fit_index": int(fit_index)})
+                rows = collect_rows(fit, i, item.name, key)
+            except Exception as exc:
+                logger.warning("batch: %s was not fitted: %s", item.name, exc)
+                results.failed[item.name] = str(exc)
+                if on_progress is not None:
+                    on_progress(i, total, item.name)
+                continue
 
-        if on_run_complete is not None:
-            try:
-                img = on_run_complete(item, i, key)
-                if img:
-                    results.screenshot_map[key] = img
-            except Exception:
-                pass
+            if fit_export_dir:
+                try:
+                    base = os.path.join(fit_export_dir, f"{i:03d}_{sanitize_filename(item.name)}")
+                    fit.save(base, "csv", save_curves=True)
+                except Exception:
+                    logger.warning("batch: no curve export of %s", item.name, exc_info=True)
 
-        results.rows.extend(collect_rows(fit, i, item.name, key))
-        results.file_order.append(item.name)
-        if on_progress is not None:
-            on_progress(i, total, item.name)
+            if on_run_complete is not None:
+                try:
+                    img = on_run_complete(item, i, key)
+                    if img:
+                        results.screenshot_map[key] = img
+                except Exception:
+                    logger.warning("batch: no picture of %s", item.name, exc_info=True)
 
+            results.rows.extend(rows)
+            results.file_order.append(item.name)
+            if on_progress is not None:
+                on_progress(i, total, item.name)
+    finally:
+        _give_back(fit, template_data, template_range)
+        restore_parameters(fit_client, fit_index, fit, snapshot)
+        update = getattr(fit, "update", None)
+        if callable(update):
+            update()
+
+    if results.failed and not results.rows:
+        name, reason = next(iter(results.failed.items()))
+        raise RuntimeError(f"no item was fitted. {os.path.basename(name)}: {reason}")
     return results
+
+
+def _give_back(fit: typing.Any, data: typing.Any, fit_range: typing.Any) -> None:
+    """Put the template's own *data* and *fit_range* back on *fit*."""
+    if data is not None:
+        fit.data = data
+    if fit_range is not None:
+        fit.fit_range = fit_range

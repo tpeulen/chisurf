@@ -114,7 +114,7 @@ def format_inline_math(latex: str) -> str:
     try:
         from emtk import latex_to_unicode
 
-        res = latex_to_unicode(latex.strip())
+        res = latex_to_unicode(latex.strip(), markup=True)  # I_{DD}: drawn as a subscript
         if res:
             return res
     except Exception:

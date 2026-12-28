@@ -8,6 +8,7 @@ import threading
 import pytest
 
 from chisurf.core.datastore import row_count
+from chisurf.plugins.core.formats.address import canonical_address
 from chisurf.plugins.ndxplorer.calibration_bridge import background_from_container
 
 from .conftest import split
@@ -81,7 +82,7 @@ def test_fusing_a_measurement_in_three_files_keeps_all_of_them(hub, pie, workspa
     assert [r.split(" fused")[0] for r in fused] == runs
     after = [bursts(r) for r in fused]
     assert all(0 < a <= b for a, b in zip(after, before)) and sum(after) < sum(before)
-    assert [str(p) for p in window["mle"].model.session.bur_files] == fused
+    assert [canonical_address(p) for p in window["mle"].model.session.bur_files] == fused
     assert window.open("burst_fcs").controller.files == fused
     # a new search is of the photons: the fused bursts are not the present ones any more
     assert all("fused" not in r for r in window.search(min_photons=FEWER))

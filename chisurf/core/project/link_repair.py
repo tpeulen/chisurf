@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any, Protocol
 
 from chisurf.core.project import links
+from chisurf.plugins.core.formats.address import join_address
 
 __all__ = ["LinkRepairModel", "LinkSource", "ProjectFileSource", "STATE_LABELS"]
 
@@ -289,8 +290,7 @@ class LinkRepairModel:
         if project_path is not None:
             link = links.relativize(link, project_path.parent)
         dataset.link = link
-        member = link.get("member")
-        dataset.address = f"{link['container']}/{member}" if member else link["container"]
+        dataset.address = join_address(link["container"], link.get("member") or "")
         dataset.link_status, dataset.link_problem = "ok", ""
         self.pending = {}
         self._changed()

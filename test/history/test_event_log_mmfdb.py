@@ -36,6 +36,7 @@ class _DBTestCase(unittest.TestCase):
 
     def tearDown(self):
         set_global_db(None)
+        self.db.close()  # Windows removes no open file
         self._tmp.cleanup()
 
 

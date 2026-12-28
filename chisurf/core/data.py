@@ -14,7 +14,7 @@ import chisurf.core.curve
 import chisurf.plugins.core.formats
 import chisurf.plugins.core.formats.ascii
 from chisurf import typing
-from chisurf.plugins.core.formats.address import container_of, split_address
+from chisurf.plugins.core.formats.address import canonical_address, container_of, split_address
 from chisurf.plugins.core.formats.pto import SUFFIX
 from chisurf.plugins.core.formats.pto import is_measurement as _is_measurement
 
@@ -1193,7 +1193,7 @@ class LinkedDataset(ExperimentalData):
         result_of: str = "",
         **kwargs,
     ):
-        self._address = str(address)
+        self._address = canonical_address(address)
         super().__init__(
             filename="None",
             embed_data=False,
@@ -1220,7 +1220,7 @@ class LinkedDataset(ExperimentalData):
 
     @address.setter
     def address(self, value: str) -> None:
-        self._address = str(value)
+        self._address = canonical_address(value)
 
     # The source shown and saved is the address; the file is never read into the dataset.
     @property
@@ -1231,7 +1231,7 @@ class LinkedDataset(ExperimentalData):
     @filename.setter
     def filename(self, value: str) -> None:
         if value not in (None, "", "None"):
-            self._address = str(value)
+            self._address = canonical_address(value)
 
     @property
     def resolved(self) -> bool:

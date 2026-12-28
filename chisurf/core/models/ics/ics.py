@@ -21,6 +21,7 @@ import pathlib
 import typing
 
 from chisurf.core.models.description import for_catalogue
+from chisurf.core.support.i18n import tr
 
 if typing.TYPE_CHECKING:
     from chisurf.core.models.tcspc.classic_editor import ScalarRow
@@ -138,6 +139,14 @@ class IcsEditor:
     flow = property(lambda self: self._panel("flow"))
     # "gaussian", as the classic editor named it: ``structure`` is the model's topology.
     gaussian = property(lambda self: self._panel("structure"))
+
+    def structure_options(self) -> list[tuple[str, str]]:
+        """The equations of the model, named by where the particles move."""
+        names = {
+            "Image correlation (3D)": tr("3D (solution)"),
+            "Image correlation (2D membrane)": tr("2D (membrane)"),
+        }
+        return [(key, names.get(key, label)) for key, label in super().structure_options()]
 
 
 ImageCorrelationModel = for_catalogue(

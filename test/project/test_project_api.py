@@ -54,3 +54,28 @@ def test_api_failed_load_preserves_its_session(mode, monkeypatch, tmp_path):
     bad.write_bytes(b"broken PTO")
     assert api.load_project(str(bad))["ok"] is False
     assert cs.imported_datasets == [curve]
+
+
+@pytest.mark.parametrize("name", ["plain", "sample_1.5uM_run", "2026.07.29", "named.cs.pto"])
+def test_a_project_loads_from_the_path_it_was_saved_to(name, monkeypatch, tmp_path):
+    """A name with a dot is kept, and a save into a folder is found there again."""
+    monkeypatch.setattr(cs, "imported_datasets", [DataCurve(x=np.arange(3.0), y=np.arange(3.0))])
+    monkeypatch.setattr(cs, "fits", [])
+    api = ChiSurfAPI(mode="local")
+    saved = api.save_project(str(tmp_path / name))
+    assert saved["ok"], saved
+    loaded = api.load_project(str(tmp_path / name))
+    assert loaded["ok"], loaded
+    assert loaded["project_name"] == name.removesuffix(".cs.pto")
+
+
+def test_a_folder_of_several_projects_asks_for_one(monkeypatch, tmp_path):
+    monkeypatch.setattr(cs, "imported_datasets", [DataCurve(x=np.arange(3.0), y=np.arange(3.0))])
+    monkeypatch.setattr(cs, "fits", [])
+    api = ChiSurfAPI(mode="local")
+    for name in ("one", "two"):
+        assert api.save_project(str(tmp_path), name)["ok"]
+    refused = api.load_project(str(tmp_path))
+    assert not refused["ok"] and "one.cs.pto, two.cs.pto" in refused["error"]
+    assert api.save_project(str(tmp_path), "project")["ok"]
+    assert api.load_project(str(tmp_path))["project_name"] == "project"

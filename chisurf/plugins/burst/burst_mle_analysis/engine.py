@@ -79,7 +79,7 @@ def read_burst_container(path: Any) -> tuple[Any, Path]:
     container : Path
         The resolved container, which is also the measurement's photon source.
     """
-    from chisurf.plugins.core.formats.analysis_path import split_container_path
+    from chisurf.plugins.core.formats.analysis_path import run_path, split_container_path
     from chisurf.plugins.core.formats.fluorescence.burst import _read_burst_analysis_from_container
     from chisurf.plugins.core.formats.fluorescence.burst_tree import RUN_COLUMN
 
@@ -94,7 +94,7 @@ def read_burst_container(path: Any) -> tuple[Any, Path]:
     )
     set_constant(table, "burst_file", Path(path).name)
     set_constant(table, "_burst_path", str(Path(path).resolve()))
-    table["_measurement_path"] = [str(container / run) if run else str(container)] * n
+    table["_measurement_path"] = [run_path(container, run or "")] * n
     return table, container
 
 
@@ -1615,7 +1615,7 @@ class MleSession:
         and every cached decay, background and fit is kept. ``False`` when *runs* are not the
         runs of these bursts (another measurement, other burst counts): then take them as usual.
         """
-        from chisurf.plugins.core.formats.analysis_path import split_container_path
+        from chisurf.plugins.core.formats.analysis_path import run_path, split_container_path
 
         if not self.ahead_key or self.df_bursts is None:
             return False
@@ -1654,9 +1654,8 @@ class MleSession:
         for photons in self.bur_files:
             box, name, run = by_stem[photons.stem]
             mask = identities == str(photons)
-            new_identity[mask] = str(box / name)
+            new_identity[mask] = renamed[str(photons)] = run_path(box, name)
             new_burst[mask] = str(Path(run).resolve())
-            renamed[str(photons)] = str(box / name)
         self.df_bursts["_measurement_path"] = new_identity.tolist()
         self.df_bursts["_burst_path"] = new_burst.tolist()
         self.df_bursts["burst_file"] = [Path(str(v)).name for v in new_burst]

@@ -849,7 +849,6 @@ def register_result(
         if not kind:
             raise ValueError("an address needs its kind to enter the workspace")
         reader = reader_for_kind(kind)
-        address = str(result)
         if reader is None:
             from chisurf.core.data import LinkedDataset
 

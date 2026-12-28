@@ -101,9 +101,15 @@ def iter_bound_sections(sections: Iterable[Any]) -> Iterable[Any]:
 
     Recurses through the containers that hold other sections (panels, dock
     areas, wizards and their steps), because a form's state is not only what is
-    on the first page.
+    on the first page. A toggle row yields one toggle per checkbox.
     """
+    from chisurf.core.dataspec import ToggleRowSection, ToggleSection
+
     for section in sections or ():
+        if isinstance(section, ToggleRowSection):
+            for item in section.items:
+                yield ToggleSection(target=item.get("target"), attr=item.get("attr"))
+            continue
         if _key(section) is not None:
             yield section
         for name in _CHILD_FIELDS:

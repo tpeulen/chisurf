@@ -356,6 +356,12 @@ def write_2cde_container(
     -------
     list of str
         The containers written.
+
+    Raises
+    ------
+    ValueError
+        When no burst has a value. Readers take the newest result, so a column of nothing
+        but NaN would hide a good one.
     """
     from chisurf.core.datastore import take_columns
     from chisurf.plugins.core.formats.fluorescence.burst_container import (
@@ -365,8 +371,13 @@ def write_2cde_container(
         write_per_source,
     )
 
-    container, search_from = destination_for(analysis_folder)
     column = column_for_variant(variant)
+    if row_count(df) and not np.isfinite(numeric_column(df, column)).any():
+        raise ValueError(
+            f"no burst has a {column} value: the file holds no photons of the donor and the "
+            "acceptor in the channels and micro-time windows used. An earlier result is kept."
+        )
+    container, search_from = destination_for(analysis_folder)
     settings = {
         **(parameters or {}),
         "variant": variant,

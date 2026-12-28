@@ -10,6 +10,7 @@ from typing import Any
 import numpy as np
 
 from chisurf.core.support.messages import error_line
+from chisurf.plugins.core.formats.address import canonical_address
 from chisurf.plugins.core.pto_inspector.core import RunPickerMixin
 
 from ..core import algorithms as core
@@ -89,7 +90,7 @@ class BurstFcsController(RunPickerMixin):
         self.selection_artifact = None
 
     def add_files(self, paths):
-        for path in map(str, paths):
+        for path in map(canonical_address, paths):
             if path not in self.files:
                 self.files.append(path)
                 self.unchecked.discard(path)
@@ -260,7 +261,7 @@ class BurstFcsController(RunPickerMixin):
             if is_container_path(path):
                 raw, ranges = core.parse_burst_container(path)
                 if raw is not None and ranges:
-                    ranges, indices, count = self._selected_ranges(str(path), ranges)
+                    ranges, indices, count = self._selected_ranges(entry, ranges)
                     if not ranges:
                         continue
                     results.append((raw, ranges))
@@ -295,7 +296,9 @@ class BurstFcsController(RunPickerMixin):
 
     def _selected_ranges(self, path, ranges):
         """Retain the original row index when correlating a gated subset."""
-        selected = self.selection_ranges.get(str(path))
+        # By the address: as text of a Path the run was not found on Windows, and every burst of
+        # it was correlated instead of the selected ones.
+        selected = self.selection_ranges.get(canonical_address(path))
         count = len(ranges)
         if selected is None:
             return ranges, list(range(count)), count
@@ -334,7 +337,7 @@ class BurstFcsController(RunPickerMixin):
                 rows.append(
                     {
                         "First File": str(raw),
-                        "Burst Folder": str(root),
+                        "Burst Folder": canonical_address(root),
                         "Burst Index": curve["burst_index"],
                         "pair_name": curve["pair_name"],
                         **{
@@ -395,7 +398,8 @@ class BurstFcsController(RunPickerMixin):
             self._run_parameters["selection"] = self.selection_label
             self._run_parameters["selection_artifact"] = copy.deepcopy(self.selection_artifact)
             self._run_parameters["selected_burst_indices"] = {
-                str(root): ids for root, ids in zip(self._resolved_roots, self._resolved_indices)
+                canonical_address(root): ids
+                for root, ids in zip(self._resolved_roots, self._resolved_indices)
             }
         self._run_parameters["pairs"] = [
             {

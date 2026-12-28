@@ -198,3 +198,49 @@ def test_an_unknown_scan_job_is_an_error():
     """Polling a job that never existed must not look like a clean result."""
     assert not fit_service.fit_parameter_scan_result(None, "no-such-job").get("ok", False)
     assert not fit_service.fit_parameter_scan_cancel(None, "no-such-job").get("ok", False)
+
+
+def test_a_fit_in_a_job_takes_no_second_one_and_no_run(monkeypatch, tmp_path):
+    """Two threads on one model: the second read a probe value as the fitted one and left the
+    fit there, with both jobs reported as completed."""
+    fit = _fit()
+    start = _value(fit)
+    state = _State([fit])
+    real_run = fit.run
+    monkeypatch.setattr(fit, "run", lambda **kw: (time.sleep(0.01), real_run(**kw)))
+    first = fit_service.fit_parameter_scan_start(state, "a", fit_index=0, n_steps=100)
+    refused = [
+        fit_service.fit_parameter_scan_start(state, "c", fit_index=0, n_steps=5),
+        fit_service.fit_sample_start(state, fit_index=0, target_directory=str(tmp_path)),
+        fit_service.run_fit(state, fit_index=0),
+    ]
+    for answer in refused:
+        assert answer["ok"] is False and answer["error_code"] == fit_service.INVALID_STATE
+        assert "scanned" in answer["error"]
+    # Another fit is free.
+    other = fit_service.fit_parameter_scan_start(_State([_fit()]), "a", fit_index=0, n_steps=3)
+    assert _wait_for(other["job_id"])["status"] == "completed"
+
+    fit_service.fit_parameter_scan_cancel(None, first["job_id"])
+    _wait_for(first["job_id"])
+    assert _value(fit) == start
+    assert fit_service.run_fit(state, fit_index=0)["ok"]
+
+
+def test_the_scan_page_waits_for_the_job_of_its_fit(monkeypatch):
+    """The page scans in the window's own thread when the server gives it no job."""
+    from chisurf.emtk.fit_pages.pages.parameter_scan.parameter_scan import ParameterScanPlot
+
+    fit = _fit()
+    page = ParameterScanPlot(fit)
+    page.parameter_name = "a"
+    assert page.enabled("scan_parameter")
+    real_run = fit.run
+    monkeypatch.setattr(fit, "run", lambda **kw: (time.sleep(0.01), real_run(**kw)))
+    monkeypatch.setattr(fit, "chi2_scan", lambda **kw: pytest.fail("scanned beside the job"))
+    job = fit_service.fit_parameter_scan_start(_State([fit]), "c", fit_index=0, n_steps=100)
+    assert not page.enabled("scan_parameter") and not page.enabled("smart_scan_parameter")
+    page.scan_parameter()
+    fit_service.fit_parameter_scan_cancel(None, job["job_id"])
+    _wait_for(job["job_id"])
+    assert page.enabled("scan_parameter")

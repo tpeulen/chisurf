@@ -132,6 +132,22 @@ def test_the_model_matches_the_data_it_was_generated_from():
     np.testing.assert_allclose(np.asarray(model.y), np.asarray(fit.data.y), rtol=1e-9, atol=1e-12)
 
 
+def test_the_geometry_can_be_chosen_in_the_editor():
+    """The membrane equation was there and nothing in the window chose it: N came out sqrt(2) small."""
+    from chisurf.server.services.model_svc import model_editor, model_state_set
+    from chisurf.server.session import SessionState
+
+    fit, state = _make_ics_fit(), SessionState()
+    state.fits.append(fit)
+    choice = model_editor(state, fit_index=0)["editor"]["sections"][0]
+    assert choice["type"] == "choice" and choice["value"] == "Image correlation (3D)"
+    membrane = {label: value for value, label in choice["options"]}["2D (membrane)"]
+    before = np.array(fit.model.y)
+    assert model_state_set(state, {"structure": membrane}, fit_index=0)["ok"]
+    assert fit.model.structure == "Image correlation (2D membrane)"
+    assert not np.allclose(before, np.asarray(fit.model.y))
+
+
 def test_the_fit_is_stable_for_every_equation():
     fit = _make_ics_fit()
     model = fit.model

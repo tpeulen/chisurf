@@ -186,6 +186,29 @@ def test_every_setting_reaches_the_fit_and_the_engines_agree(app, drv, files, ch
         assert same if changes.get("engine") == "loop" else not same
 
 
+def test_the_frame_sum_switch_reaches_the_fit_and_is_kept(app, drv, files, monkeypatch):
+    """Without it a scan of several frames was only ever fitted frame by frame."""
+    from chisurf.plugins.microscopy.img_pixel_mle import core as core_pkg
+
+    seen = []
+    original = core_pkg.PixelMleSettings
+
+    def recording(*args, **kwargs):
+        seen.append(kwargs.get("stack_frames"))
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(core_pkg, "PixelMleSettings", recording)
+    m = ready(app, files)
+    assert m.stack_frames is False
+    drv.click("stack_frames")
+    assert m.stack_frames is True
+    drv.click("request_run")
+    drv.settle(timeout=300)
+    assert not app.job.error, app.job.error
+    assert seen == [True]
+    assert m.export_settings()["stack_frames"] is True
+
+
 def test_a_failing_run_names_the_file_and_the_reason(app, drv, files, tmp_path):
     bad = tmp_path / "bad.ptu"
     bad.write_bytes(b"not photons")
