@@ -398,10 +398,10 @@ class BurstFcsApp(RestsWhenIdle, TourTarget, ImApp):
                 for s in series:
                     sx, sy = np.asarray(s["x"], dtype=float), np.asarray(s["y"], dtype=float)
                     self._frame("dist", sx, sy)
-                    yellow = readable(YELLOW)
-                    implot.set_next_line_style(yellow, 2.0)
+                    colour = readable(YELLOW)
+                    implot.set_next_line_style(colour, 2.0)
                     if s.get("marker"):
-                        implot.set_next_marker_style(implot.MARKER_CIRCLE, 4.0, yellow, 0.0, yellow)
+                        implot.set_next_marker_style(implot.MARKER_CIRCLE, 4.0, colour, 0.0, colour)
                         implot.plot_scatter(tr(s["name"]), sx[sx > 0], sy[sx > 0])
                     else:
                         implot.plot_line(s["name"], sx[sx > 0], sy[sx > 0])

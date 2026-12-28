@@ -117,7 +117,7 @@ python test/e2e/coverage_table.py okf/workflows/ui-coverage.md \
 | `img_pixel_micro_time` | yes | 3 | 4: 🧪 Load example, ▶ Run, Add mean micro-time to HDF5, Reset view | first 3 steps | passed / passed |  |
 | `img_pixel_mle` | yes, 2 pages | 27 | 1: 🧪 Load example | first 3 steps | passed / passed |  |
 | `img_pixel_nb` | yes | 58 | 4: 🧪 Load example, ▶ Run, Add N&B to HDF5, Reset view | first 3 steps | passed / passed | Compute variant: run alone: passed (24 s) |
-| `img_pixel_phasor` | yes | 41 | 4: 🧪 Load example, ▶ Run, Add phasor to HDF5, Reset view | first 3 steps | passed / passed | More dock tabs than fit their captions (left) |
+| `img_pixel_phasor` | yes | 41 | 4: 🧪 Load example, ▶ Run, Reset view, +1 | first 3 steps | passed / passed | More dock tabs than fit their captions (left) |
 | `img_tracking` | yes | 31 | 2: 🧪 Load example, Reset view | first 3 steps | passed / passed | Stop enabled while nothing plays: fixed (65dfe5a66) |
 | `intensity_trace` | yes | 41 | 2: 🧪 Load example, Processing | first 3 steps | passed / passed |  |
 | `irf_estimator` | yes | 15 | 2: 🧪 Load example, 🔮 Estimate IRF | first 4 steps | passed / passed | "w.res." stayed English: fixed (7bf606575). The estimate was wrong on its own example (one lifetime, 1.106 ns, chi2r 262): new estimate gives 1.13 and 3.99 ns, chi2r 1.12; true 1.1 and 3.9 ns (897843d15, adaa7a571) |
@@ -289,6 +289,7 @@ What the pictures showed that no test had noticed:
 | Light theme: the measured curve was white on white in the FCS filter calculator, the burst-wise FCS, the light path and the phasor calculator; yellow, cyan and light green curves and notes were hard to see in twelve more places | 0e1dc6245 |
 | Micro-time shifter: the photons that come after the last bin stood all in it, a peak a hundred times as high as the decays of the example; nothing else was visible and *Auto align* went by that peak. Nine more photon-stream tools use the same generator | c7d8119ed |
 | IRF estimation: the whole path of a file in a deep folder wrapped over four lines, and in a small window every caption jumped above its field | 3387e5dfa |
+| LUT tools with their own example: one frame took two seconds, 110,000 dashes for the raw counts of two detectors. Noticed because the click test reached its limit of 600 s on a loaded computer | eb92f2ff8 |
 | The status line showed what a library writes for its programmers ("Migrated the seeded database at ...") | 698a83747 |
 
 # Left, with place
@@ -303,7 +304,8 @@ What the pictures showed that no test had noticed:
 | Burst properties of the ALEX example: single bursts with an efficiency of -3 or 117 (nearly no photons left after the background) set the range of the histogram and of the gates, all others stand in one bar. The range should come from the bulk of the bursts; it also decides what is selected, so it was not changed before the prerelease | `chisurf/plugins/burst/burst_browser` |
 | Pixel intensity, phasor and other image tools: after *Load example* the input table still marks the row used before; the tool works on the example, as its file line says | `chisurf/core/plugin/workspace_input.py` |
 | Three files in the Input list: the third row is half cut | `chisurf/core/plugin/workspace_input.py` |
-| The question dialog's *Yes* and *No* have no tooltip; the click test of the ALEX suite reports it | emtk `message_dialog.py:373` |
+| A dashed line through counts is computed dash by dash, also where the points are closer than a dash; a solid line is meant for such data until emtk draws it solid itself | emtk `implot_items.py:710` |
+| LUT tools, step 2: on the logarithmic axis an empty channel is drawn at 0.0001, so four decades of the plot are empty | `tttr_lut_tools/gui/app.py` `draw_plots` |
 | ALEX *Detect alternation* and *Detect period* of the ALEX creator take 6 to 8 s on a loaded computer without a Stop | `burst/alex_suite`, `tttr/ptu_alex_creator` |
 | Units in square brackets in the MMFDB administration | mmfdb |
 | Guide and help of the AI agent that no window opens | `chisurf/plugins/core/agent/gui/guide.json`, `help.md` |

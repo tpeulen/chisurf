@@ -808,6 +808,19 @@ def test_app_draws_empty_and_populated_on_both_tabs(env, size, stage, caplog):
         app.draw(pixels, 0.0, 0.0, float(size[0]), float(size[1]))
 
 
+def test_the_channel_plot_of_the_example_is_quick_to_draw(env):
+    """Raw counts jump in every channel: dashed, one frame was more than a hundred thousand strokes."""
+    app = make(env)
+    app.model.stage = 1
+    app.model.load_example()
+    settle(app)
+    assert app.model.ws.raw and app.model.ws.log_y
+    points = sum(len(counts) for counts in app.model.ws.raw.values())
+    drawn = len(frames(app).calls)
+    assert points > 4000
+    assert drawn < 5 * points
+
+
 def test_the_guide_targets_are_real_controls_and_wait_for_the_user(env, chooser):
     app = make(env)
     steps = json.loads((GUI / "guide.json").read_text(encoding="utf-8"))["steps"]

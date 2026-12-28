@@ -189,10 +189,12 @@ class LutToolsApp(RestsWhenIdle, ImApp):
             if log_y:
                 implot.setup_axis_scale(implot.AXIS_Y1, implot.SCALE_LOG10)
             for label, values, color in curves:
+                # Raw is pale, not dashed: a counting histogram jumps up and down in every channel,
+                # and thousands of dashes per jump took two seconds a frame.
+                raw = label.startswith(tr("Raw"))
                 implot.set_next_line_style(
-                    color,
-                    3 if label.endswith("*") else 1.5,
-                    dash=(5, 3) if label.startswith(tr("Raw")) else None,
+                    (*color[:3], 130) if raw else color,
+                    (1.5 if raw else 3) if label.endswith("*") else (1 if raw else 1.5),
                 )
                 implot.plot_line(tr(label), np.arange(len(values)), values)
             implot.end_plot()
