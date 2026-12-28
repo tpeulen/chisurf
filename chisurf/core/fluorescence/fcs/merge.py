@@ -8,10 +8,13 @@ optional ``ey`` and per-channel ``channel_a`` / ``channel_b`` count dicts.
 
 from __future__ import annotations
 
+import logging
 import pathlib
 from typing import Any
 
 import numpy as np
+
+logger = logging.getLogger(__name__)
 
 
 def compute_average_correlations(correlations: list[dict]) -> dict:
@@ -19,7 +22,7 @@ def compute_average_correlations(correlations: list[dict]) -> dict:
 
     The acquisition time is summed, and the count rate is weighted by duration.
     The uncertainty ``ey`` is the standard error of the mean, from the sample
-    standard deviation (n - 1) of the curves; it is zero (unknown) for one curve.
+    standard deviation (n - 1) of the curves; one curve keeps its own.
     ``repeats`` are the averaged curves themselves, one row each: neighbouring lags vary
     together, which only they tell (:mod:`chisurf.core.fitting.repeats`).
     Points without a positive lag (the zero-lag bin of a correlator) are left out.
@@ -35,7 +38,11 @@ def compute_average_correlations(correlations: list[dict]) -> dict:
         cor = np.array(correlation["y"], dtype=float)
         duration = float(correlation["duration"])
         acquisition_time += duration
-        counts = correlation["channel_a"]["counts"] + correlation["channel_b"]["counts"]
+        # a curve of filtered species carries no photon counts
+        counts = sum(
+            float((correlation.get(name) or {}).get("counts", 0.0))
+            for name in ("channel_a", "channel_b")
+        )
         cr = (counts / 2.0) / duration / 1000.0 if duration > 0 else 0.0
         weighted_count_rate_sum += duration * cr
         taus.append(tau)
@@ -44,8 +51,8 @@ def compute_average_correlations(correlations: list[dict]) -> dict:
     ys = np.array(cors)
     avg_count_rate = weighted_count_rate_sum / acquisition_time if acquisition_time > 0 else 0.0
 
-    if n_curves == 1:
-        ey = np.zeros_like(ys[0])
+    if n_curves == 1:  # no scatter between curves: the errors it came with
+        ey = np.asarray(correlations[0].get("ey", np.zeros_like(ys[0])), dtype=float)
     else:
         ey = np.std(ys, axis=0, ddof=1) / np.sqrt(n_curves)
 
@@ -109,14 +116,14 @@ def parse_correlation_folder_with_paths(
             with open_maybe_zipped(file) as fp:
                 out.append((json.load(fp), file))
         except Exception:
-            continue
+            logger.warning("not read as a correlation: %s", file, exc_info=True)
 
     for file in sorted(folder.glob("*.cor")):
         try:
-            arr = np.loadtxt(str(file), delimiter="\t")
-            out.append((_correlation_from_cor_array(arr), file))
+            # tabs or spaces: both kinds of .cor file are written
+            out.append((_correlation_from_cor_array(np.loadtxt(str(file))), file))
         except Exception:
-            continue
+            logger.warning("not read as a correlation: %s", file, exc_info=True)
     return out
 
 
@@ -188,7 +195,7 @@ def merge_folder(folder: pathlib.Path, output: pathlib.Path | None = None) -> di
     loaded = parse_correlation_folder_with_paths(folder)
     correlations = [curve for curve, _path in loaded]
     if not correlations:
-        raise ValueError(f"No .cor/.json.gz correlation files found in {folder}")
+        raise ValueError(f"No readable .cor or .json.gz correlation in {folder}")
     merged = compute_average_correlations(correlations)
     if output is not None:
         from .provenance import file_entry, new_record
