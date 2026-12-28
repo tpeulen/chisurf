@@ -23,3 +23,12 @@ def test_list_files(tmp_path):
     rows = list_files(str(tmp_path))
     assert len(rows) == 1
     assert rows[0]["name"] == "image.ptu"
+
+
+def test_the_setups_format_narrows_a_folder_but_never_hides_all_of_it(tmp_path):
+    """An unsaved setup says SPC-130: a folder of .ptu images looked empty in Imaging Tools."""
+    setup = {"tttr_reading": {"file_type": "SPC-130"}}
+    (tmp_path / "scan.ptu").write_bytes(b"dummy")
+    assert [r["name"] for r in list_files(str(tmp_path), setup_settings=setup)] == ["scan.ptu"]
+    (tmp_path / "scan.spc").write_bytes(b"dummy")
+    assert [r["name"] for r in list_files(str(tmp_path), setup_settings=setup)] == ["scan.spc"]

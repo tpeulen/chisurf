@@ -32,7 +32,7 @@
             {
               "type": "value",
               "attr": "diffusion_coefficient",
-              "label": "D [µm²/s]",
+              "label": "D (µm²/s)",
               "description": "The diffusion coefficient you expect to measure. This is the awkward part of planning a scan: the best settings depend on the answer you do not have yet, so use a literature value or a guess and check how sensitive the prediction is to it. A free dye is a few hundred; a labelled protein a few tens; a membrane protein below one.",
               "kind": "float",
               "decimals": 3,
@@ -56,7 +56,7 @@
             {
               "type": "value",
               "attr": "brightness_khz",
-              "label": "Brightness [kHz/molecule]",
+              "label": "Brightness (kHz/molecule)",
               "description": "Photons per second from a single molecule at the centre of the focus. This is the dominant lever on precision after the number of frames — a dim label cannot be rescued by scanning cleverly.",
               "kind": "float",
               "decimals": 2,
@@ -76,7 +76,7 @@
             {
               "type": "value",
               "attr": "w_r",
-              "label": "w_r [µm]",
+              "label": "w_r (µm)",
               "description": "Lateral beam waist. Measure it with the waist calibration rather than guessing: every predicted error scales with it.",
               "kind": "float",
               "decimals": 3,
@@ -88,7 +88,7 @@
             {
               "type": "value",
               "attr": "w_z",
-              "label": "w_z [µm]",
+              "label": "w_z (µm)",
               "description": "Axial beam waist. Only its ratio to w_r matters here.",
               "kind": "float",
               "decimals": 3,
@@ -100,7 +100,7 @@
             {
               "type": "value",
               "attr": "pixel_size_nm",
-              "label": "Pixel size [nm]",
+              "label": "Pixel size (nm)",
               "description": "Physical pixel size. It should sample the waist several times over — around 4 to 6 pixels across w_r — or the spatial shape of the correlation is undersampled.",
               "kind": "float",
               "decimals": 2,
@@ -126,7 +126,7 @@
             {
               "type": "value",
               "attr": "pixel_time_us",
-              "label": "Pixel dwell [µs]",
+              "label": "Pixel dwell (µs)",
               "description": "The dwell time you plan to use. It is marked on the curve so you can see how far it sits from the optimum.",
               "kind": "float",
               "decimals": 3,
@@ -247,28 +247,28 @@
             "columns": [
               {
                 "key": "dwell",
-                "title": "Dwell [µs]",
+                "title": "Dwell (µs)",
                 "width": 110,
                 "tooltip": "Pixel dwell time.",
                 "format": "%.3g"
               },
               {
                 "key": "line",
-                "title": "Line [ms]",
+                "title": "Line (ms)",
                 "width": 110,
                 "tooltip": "Line time implied by the dwell and the overhead.",
                 "format": "%.3g"
               },
               {
                 "key": "frame",
-                "title": "Frame [ms]",
+                "title": "Frame (ms)",
                 "width": 110,
                 "tooltip": "Time for one frame — multiply by the frame count for the total acquisition.",
                 "format": "%.3g"
               },
               {
                 "key": "error",
-                "title": "Error [%]",
+                "title": "Error (%)",
                 "width": 110,
                 "tooltip": "Predicted relative error on D. N/A means the timing is not realisable.",
                 "format": "%.1f"

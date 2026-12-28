@@ -46,17 +46,17 @@
         {
           "type": "value",
           "attr": "forster_radius",
-          "label": "R0 [Ang]",
+          "label": "R0 (Å)",
           "kind": "float",
           "decimals": 1,
           "minimum": 0.0,
           "maximum": 9999.0,
-          "description": "Foerster radius of the donor-acceptor dye pair, in Angstrom."
+          "description": "Foerster radius of the donor-acceptor dye pair, in ångström."
         },
         {
           "type": "value",
           "attr": "tau0",
-          "label": "τ0 [ns]",
+          "label": "τ0 (ns)",
           "kind": "float",
           "decimals": 2,
           "step": 0.1,
@@ -67,7 +67,7 @@
         {
           "type": "value",
           "attr": "t_step",
-          "label": "t-step [ns]",
+          "label": "Time step (ns)",
           "kind": "float",
           "decimals": 3,
           "step": 0.1,

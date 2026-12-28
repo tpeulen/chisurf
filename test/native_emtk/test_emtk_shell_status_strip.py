@@ -113,6 +113,41 @@ def test_a_warning_logged_anywhere_is_the_message(shell):
     driver.screenshot(SHOTS / "emtk_status_message.png")
 
 
+def test_a_warning_stays_readable_when_routine_lines_follow():
+    from emtk import style
+
+    from chisurf.emtk import status_strip
+
+    strip = status_strip.StatusStrip()
+    strip.show_record("The scan of tau1 failed: the model is empty", warning=True)
+    strip.show_record("Reading the plugins", warning=False)
+    assert strip.message.startswith("The scan of tau1") and strip.warning
+    strip._held_until = 0.0  # its seconds are over
+    strip.show_record("Reading the plugins", warning=False)
+    assert strip.message == "Reading the plugins" and not strip.warning
+    strip.show_record("Second warning", warning=True)
+    strip.show_message("Fit 1 closed")  # the answer to what the user did comes at once
+    assert strip.message == "Fit 1 closed" and not strip.warning
+    assert style.TEXT_WARNING
+
+
+def test_routine_lines_of_a_library_and_whole_paths_stay_in_the_log():
+    from chisurf.emtk import status_strip
+
+    strip = status_strip.StatusStrip()
+    handler = status_strip._StripLogHandler(strip)
+
+    def log(name, level, text):
+        handler.handle(logging.LogRecord(name, level, "", 0, text, (), None))
+
+    log("mmfdb.store", logging.INFO, "Migrated the seeded database at /a/b/m.sqlite from schema 51")
+    assert strip.message == "", "nobody but a programmer reads that line"
+    log("chisurf.fio", logging.INFO, "Wrote /data/day1/run/decay.csv")
+    assert strip.message == "Wrote decay.csv"
+    log("mmfdb.store", logging.WARNING, "The database is read-only")
+    assert strip.message == "The database is read-only" and strip.warning
+
+
 def test_an_operation_shows_text_bar_and_cancel_and_the_cancel_reaches_the_work(shell):
     driver = Driver(shell, size=(1440, 900))
     driver.frame()

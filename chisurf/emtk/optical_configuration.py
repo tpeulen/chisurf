@@ -15,6 +15,7 @@ from chisurf.core.optical_configuration import (
     extract_forster,
 )
 from chisurf.core.settings.path_utils import get_path
+from chisurf.core.support.messages import error_line
 
 
 class OpticalConfigurationWidget:
@@ -207,7 +208,7 @@ class OpticalConfigurationWidget:
         try:
             return function(*args)
         except Exception as exc:
-            self.status = f"Error: {exc}"
+            self.status = error_line(exc)
 
     @staticmethod
     def _button(label, tip, callback):

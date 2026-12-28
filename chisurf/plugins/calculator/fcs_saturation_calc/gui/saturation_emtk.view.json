@@ -33,18 +33,6 @@
       "action": "save_session",
       "label": "Save session",
       "description": "Save the optics, kinetics and display settings to the per-user settings file, which is read again when the tool starts."
-     },
-     {
-      "action": "guide",
-      "label": "Guide",
-      "icon": "📖",
-      "description": "Start a step-by-step tour that points at the real controls."
-     },
-     {
-      "action": "help",
-      "label": "Help",
-      "icon": "❓",
-      "description": "Open the help for this window."
      }
     ]
    }

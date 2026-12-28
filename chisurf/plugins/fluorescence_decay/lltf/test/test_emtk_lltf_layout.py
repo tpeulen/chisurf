@@ -69,7 +69,7 @@ def test_file_rows_show_a_readable_path_inside_the_inputs_dock(ui):
 
 
 def test_fit_and_stop_are_reachable_beside_the_options(ui):
-    for key in ("Fit", "stop", "Guide", "help"):
+    for key in ("Fit", "stop", "guide", "help"):
         x, y, w, h = ui.app.item_rects[key]
         assert x + w <= dock_right(ui) + 2 and y + h <= ui.size[1], key
     assert_disjoint(ui.app.item_rects, ["Fit", "stop"])

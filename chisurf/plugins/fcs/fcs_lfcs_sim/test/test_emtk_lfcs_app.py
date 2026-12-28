@@ -302,3 +302,40 @@ def test_every_control_has_a_tooltip():
 
 def test_the_app_class_is_exported():
     assert isinstance(make_app(), LifetimeFcsSimApp)
+
+
+def test_stop_drops_the_run_and_the_next_one_starts_at_once(monkeypatch):
+    """Four hundred thousand photons take a minute on a slow computer; there was no way out."""
+    import threading
+
+    from chisurf.emtk.busy_overlay import busy_state
+
+    release, started, calls = threading.Event(), threading.Event(), []
+
+    def run(self):
+        calls.append(self.seed)
+        started.set()
+        if len(calls) == 1:
+            release.wait(30)
+        self.datasets = [{"x": [1.0], "y": [1.0], "name": f"seed {self.seed}"}]
+
+    monkeypatch.setattr(LifetimeFcsSimModel, "run", run)
+    app = _app()
+    try:
+        _draw(app)
+        app.simulate()
+        assert started.wait(10)
+        assert busy_state(app).stop == app.stop, "the busy card offers it as well"
+        app.stop()
+        assert not app.running and app.model.datasets == [] and app.message.startswith("Stopped")
+        app.model.seed = 8
+        app.simulate()  # while the dropped one still computes
+        _settle(app)
+        assert [d["name"] for d in app.model.datasets] == ["seed 8"]
+        release.set()
+        time.sleep(0.2)
+        _draw(app)
+        assert [d["name"] for d in app.model.datasets] == ["seed 8"], "the dropped run is gone"
+    finally:
+        release.set()
+        app.close()

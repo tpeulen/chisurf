@@ -26,6 +26,7 @@ from chisurf.plugins.emtk_hermetic import (  # noqa: F401  (autouse fixtures)
     hermetic,
     real_chisurf_untouched,
 )
+from chisurf.plugins.emtk_layout import action_caption
 from chisurf.plugins.microscopy.imaging_tools.gui.app import PANELS, ImagingToolsApp, make_app
 
 HERE = Path(__file__).parent
@@ -130,10 +131,12 @@ def test_a_tool_outside_the_pipeline_window_is_its_own_ribbon_entry(role):
 def test_the_separator_sits_before_the_tools_outside_the_numbered_pipeline():
     from chisurf.plugins.microscopy.imaging_tools.gui.app import SEPARATOR_BEFORE
 
-    assert SEPARATOR_BEFORE == "clsm_draw"
+    assert SEPARATOR_BEFORE == "frc"
     numbered = ROLES[: ROLES.index(SEPARATOR_BEFORE)]
-    assert set(ImagingToolsApp.PIPELINE_ORDER) <= set(numbered)
-    assert set(ImagingToolsApp.ANALYSIS_ROLES) <= set(ImagingToolsApp.PIPELINE_ORDER)
+    names = [row[2] for row in PANELS if row[0] in numbered]
+    assert names[:2] == ["Setup", "Browser"]  # then 1, 2, 3 ... without a gap
+    assert [n.split(".")[0] for n in names[2:]] == [str(i) for i in range(1, len(names) - 1)]
+    assert set(ImagingToolsApp.ANALYSIS_ROLES) <= set(numbered)
 
 
 def test_every_listed_tool_has_a_native_factory_in_its_manifest():
@@ -160,9 +163,9 @@ def test_lazy_context_navigation_snapshot_and_state():
     calibration["green"]["bg_vv"] = 999
     assert child.received["calibration"]["green"]["bg_vv"] == 4
     child.value = 12
-    app.advance_from("pixel_intensity")
+    app.step_list(1)
     assert app.selected == "pixel_nb"
-    app.previous_from("pixel_nb")
+    app.step_list(-1)
     assert app.child is child
     saved = app.export_settings()
     restored = fake_hub()
@@ -186,23 +189,19 @@ def test_the_stepper_walks_the_list_order():
     app.close()
 
 
-def test_next_and_previous_hand_offs_walk_the_pipeline_order_and_stop_at_its_ends():
+def test_next_hands_on_what_the_step_has_and_shows_why_it_could_not():
     app = fake_hub()
+    app.goto_role("calibration")
+    left = []
+    app.child.leave_step = lambda forward: left.append(forward) or "Not applied: green: empty range"
+    app.step_list(1)
+    assert left[0] is True and app.selected == "pixel_phasor"
+    assert app.status == "Not applied: green: empty range"
     app.goto_role("browser")
-    visited = ["browser"]
-    for _ in range(len(app.PIPELINE_ORDER) + 2):
-        app.advance_from(app.selected)
-        visited.append(app.selected)
-    assert (
-        visited[: len(app.PIPELINE_ORDER)] == list(app.PIPELINE_ORDER)
-        and visited[-1] == "pixel_mle"
-    )
-    app.goto_role("clsm_draw")
-    app.advance_from("clsm_draw")  # not a step of the pipeline: stays
-    assert app.selected == "clsm_draw"
-    app.goto_role("browser")
-    app.previous_from("browser")
-    assert app.selected == "browser"
+    app.goto_role("calibration")
+    left.clear()
+    app.goto_role("browser")  # a click in the list leaves the step as well
+    assert left == [False]
     app.close()
 
 
@@ -268,7 +267,8 @@ def test_the_pipeline_context_reaches_open_tools_and_a_new_source_is_remembered(
 def test_the_hub_draws_without_clipped_or_overlapping_text_around_a_child(size):
     app = fake_hub()
     painter = draw_clip(app, size, frames=3)
-    assert {"Back", "Next", "Run all", "Help", "Guide"} <= set(painter.strings) | {"Search..."}
+    captions = {action_caption(key) for key in ("help", "guide", "example")}
+    assert {"Back", "Next", "Run remaining"} | captions <= set(painter.strings)
     left, top = app.child_box[0], app.child_box[1]
     hub = [
         fragment

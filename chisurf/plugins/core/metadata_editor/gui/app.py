@@ -19,7 +19,7 @@ from emtk.dialog_window import DialogWindow
 from emtk.file_dialog import FileDialog
 from emtk.i18n import tr
 
-from chisurf.plugins.emtk_layout import action_button
+from chisurf.plugins.emtk_layout import action_button, tool_header
 
 from ..core import flrcif_schema, freeform_schema, zenodo_schema
 from .widget import MetadataEditorWidget
@@ -131,6 +131,7 @@ class MetadataEditorApp(ImApp):
     # -- frame ------------------------------------------------------------------------ #
     def _render(self) -> None:
         names = [n for n, _ in _SCHEMAS]
+        tool_header(self)
         im.text(tr("Schema:"))
         im.same_line()
         im.set_next_item_width(220.0)
@@ -140,14 +141,6 @@ class MetadataEditorApp(ImApp):
             self.pick_schema(names[index])
             self._used("schema")
         self.remember("schema")
-        im.same_line()
-        if action_button("guide"):
-            self.tour.start()
-        self.remember("guide")
-        im.same_line()
-        if action_button("help"):
-            self.help_window.show()
-        self.remember("help")
         if action_button("open", tooltip=tr("Open a metadata record.")):
             self.choose_open()
             self._used("open")

@@ -457,9 +457,9 @@ def test_the_output_folder_is_typed_and_browsed(ui, tmp_path):
 
 
 def test_run_batch_says_what_is_missing(ui, source):
+    assert not ui.app.enabled("run_batch")  # greyed until a file is in the list
     ui.click_name("run_batch")
-    assert ui.app.message_is_error and "batch list" in ui.app.message
-    assert any("batch list" in s for s in ui.draw().strings)
+    assert ui.app.outputs == [] and not ui.app.message_is_error
     ui.app.add_paths([source])
     ui.click_name("run_batch")
     assert ui.app.message_is_error and "output folder" in ui.app.message
@@ -660,7 +660,7 @@ def test_every_spec_guide_and_message_text_is_translated_in_all_five_locales(ui)
         assert spec["sections"][0]["title"] == "Eingabedatei"
         buttons = {b["action"]: b["label"] for b in spec["sections"][0]["sections"][1]["buttons"]}
         assert "choose_input" not in buttons  # the input is the workspace
-        assert buttons["load_example"] == "Beispiel laden"
+        assert "load_example" not in buttons  # the example is in the shared header
     finally:
         set_locale(previous)
 

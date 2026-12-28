@@ -15,9 +15,11 @@ from emtk.i18n import tr
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
 from chisurf.emtk.idle import RestsWhenIdle
+from chisurf.emtk.plot_ink import readable_text
 from chisurf.plugins.emtk_layout import (
     action_button,
     action_caption,
+    tool_header,
     window_size,
 )
 
@@ -145,20 +147,8 @@ class BurstwiseImportApp(RestsWhenIdle, ImApp, TourTarget):
     def draw_setup(self, box) -> None:
         """Draw setup pane: folder, scan summary, resolution options, and convert action."""
         pad = 2 * im.get_style().frame_padding[0]
+        tool_header(self)
         im.begin_disabled(self.running)
-
-        # Toolbar
-        if action_button("guide"):
-            self.start_guide()
-        self.remember("guide")
-
-        if im.get_line_avail() >= im.calc_text_size(action_caption("help"))[0] + pad:
-            im.same_line()
-        if action_button("help"):
-            self.help_window.show()
-        self.remember("help")
-
-        im.separator()
 
         # Folder selection & scan
         im.text(tr("Burstwise analysis folder:"))
@@ -204,7 +194,8 @@ class BurstwiseImportApp(RestsWhenIdle, ImApp, TourTarget):
 
             im.begin_child("inventory_frame", (0.0, 130.0))
             im.text_colored(
-                tr("✓ Found {n} measurement stems").format(n=len(stems)), (0.3, 0.8, 0.3, 1.0)
+                tr("✓ Found {n} measurement stems").format(n=len(stems)),
+                readable_text((0.3, 0.8, 0.3, 1.0)),
             )
             if roles_str:
                 im.text_wrapped(tr("Tables: {roles}").format(roles=roles_str))
@@ -244,7 +235,7 @@ class BurstwiseImportApp(RestsWhenIdle, ImApp, TourTarget):
                     n=len(missing),
                     stems=", ".join(missing[:6]) + (" …" if len(missing) > 6 else ""),
                 ),
-                (0.95, 0.6, 0.1, 1.0),
+                readable_text((0.95, 0.6, 0.1, 1.0)),
             )
             im.text_wrapped(
                 tr(
@@ -415,7 +406,7 @@ class BurstwiseImportApp(RestsWhenIdle, ImApp, TourTarget):
             im.spacing()
             im.text_colored(
                 tr("⚠️ Flagged unmapped columns ({n} stems):").format(n=len(rep.unmapped_columns)),
-                (0.9, 0.6, 0.2, 1.0),
+                readable_text((0.9, 0.6, 0.2, 1.0)),
             )
             if im.begin_table(
                 "unmapped_cols_table",

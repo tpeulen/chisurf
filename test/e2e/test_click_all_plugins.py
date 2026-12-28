@@ -1593,7 +1593,19 @@ def settle_with_cancel(driver, recorder, result):
             and re.search(r"(^|[^a-z])(cancel|stop)([^a-z]|$)", row["id"], re.I)
         ]
         if not stops:
-            raise TimeoutError("job exceeded 30s and has no enabled Cancel/Stop control") from exc
+            # In the program the shell's busy card offers the Stop for a tool that can be stopped.
+            from chisurf.emtk.busy_overlay import busy_state
+
+            state = busy_state(getattr(driver, "app", None))
+            if state is None or state.stop is None:
+                raise TimeoutError(
+                    "job exceeded 30s and has no enabled Cancel/Stop control"
+                ) from exc
+            result.setdefault("job_cancellations", []).append(
+                {"job_control": result.get("current_control"), "cancel_control": "busy card"}
+            )
+            state.stop()
+            return driver.settle(timeout=5)
         stop = stops[0]
         result.setdefault("job_cancellations", []).append(
             {"job_control": result.get("current_control"), "cancel_control": stop["id"]}

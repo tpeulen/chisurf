@@ -22,11 +22,10 @@ from emtk.view_form import FormState, draw_form
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
 from chisurf.plugins.emtk_layout import (
     LabelColumn,
-    action_caption,
-    action_tooltip,
-    button_row,
+    begin_with_margin,
     labelled,
     layout_spec,
+    tool_header,
     window_size,
 )
 
@@ -280,8 +279,8 @@ class SpectraApp(TourTarget, ImApp):
         m = self.model
         if name == "run_script":
             return m.process is None
-        if name in ("push_selected",):
-            return True
+        if name == "push_selected":
+            return bool(m.selected)
         if name == "add_all":
             return not self.busy
         return True
@@ -372,7 +371,6 @@ class SpectraApp(TourTarget, ImApp):
 
     def push_selected(self):
         if not self.model.selected:
-            self.ask("Push selected", tr("No components selected."), [("OK", None)])
             return
         self.ask(
             "Push to MMFDB",
@@ -441,6 +439,7 @@ class SpectraApp(TourTarget, ImApp):
         self.tour.notify_used(panel)
 
     def draw_navigation(self, width):
+        tool_header(self)
         _, self.navigation_search = im.input_text(
             "##navigation_search", self.navigation_search, hint=tr("Filter")
         )
@@ -466,18 +465,6 @@ class SpectraApp(TourTarget, ImApp):
         self.item_rects["language"] = im.get_item_rect()
         if changed:
             i18n.set_locale(LOCALES[index])
-        pressed = button_row(
-            [
-                {"label": action_caption("guide"), "key": "guide", "tip": action_tooltip("guide")},
-                {"label": action_caption("help"), "key": "help", "tip": action_tooltip("help")},
-            ],
-            width - 8,
-            remember=lambda name: self.item_rects.__setitem__(name, im.get_item_rect()),
-        )
-        if pressed == "guide":
-            self.start_guide()
-        elif pressed == "help":
-            self.show_help()
 
     def draw_form(self, key, model=None):
         state = self.forms[key]
@@ -631,7 +618,7 @@ class SpectraApp(TourTarget, ImApp):
         im.end()
         im.set_next_window_pos((left + 4.0, height - bar), im.Cond.ALWAYS)
         im.set_next_window_size((width - left - 4.0, bar), im.Cond.ALWAYS)
-        if im.begin("##spectra-status", flags=im.WindowFlags.NO_TITLE_BAR):
+        if begin_with_margin("##spectra-status", flags=im.WindowFlags.NO_TITLE_BAR):
             index = PANELS.index(self.panel)
             im.text_unformatted(tr(self.status))
             im.same_line(max(120.0, width - left - 200.0))

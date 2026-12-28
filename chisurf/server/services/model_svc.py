@@ -622,7 +622,11 @@ def _group_add(fit: Any, model: Any, target: str, event_bus: Any) -> ServiceResu
     try:
         wanted = _count(model, section, target) + 1
         with _whole_group(fit, model) as models:
-            add()
+            if add() is False:  # the model has no form with one more
+                return service_error(
+                    _add_refusal(group) or "This model cannot have another component here.",
+                    error_code=INVALID_STATE,
+                )
             for other in models[1:]:
                 # to the count of the shown curve, also where the curves had become different
                 for _ in range(max(wanted - _count(other, section, target), 0)):
@@ -631,6 +635,12 @@ def _group_add(fit: Any, model: Any, target: str, event_bus: Any) -> ServiceResu
         return {"ok": True}
     except Exception as e:
         return service_error(str(e), error_code=OPERATION_FAILED, exception=e)
+
+
+def _add_refusal(group: Any) -> str:
+    """Why *group* cannot get another component (``""``: it can, or the group does not say)."""
+    refusal = getattr(group, "append_refusal", None)
+    return str(refusal() or "") if callable(refusal) else ""
 
 
 def _group_remove(
@@ -664,8 +674,13 @@ def _group_remove(
         args = (component_index,) if takes_index and 0 <= component_index < count else ()
         with _whole_group(fit, model) as models:
             for m in models:
-                if _count(m, section, target) >= count:
-                    getattr(_resolve_target(m, target), section.remove_method)(*args)
+                if _count(m, section, target) < count:
+                    continue
+                removed = getattr(_resolve_target(m, target), section.remove_method)(*args)
+                if removed is False and m is model:
+                    return service_error(
+                        "This model cannot have fewer components here.", error_code=INVALID_STATE
+                    )
         _components_changed(fit, target, False, event_bus)
         return {"ok": True}
     except Exception as e:
@@ -880,6 +895,7 @@ def _resolve_section(
         group = _resolve_target(model, section.target)
         params = _group_rows(group, section) if group is not None else []
         width = max(1, int(section.row_width))
+        refused = _add_refusal(group)
         out.update(
             type="components",
             key=str(section.target or ""),
@@ -892,7 +908,8 @@ def _resolve_section(
             min_rows=int(section.min_rows),
             add_label=str(section.add_label),
             remove_label=str(section.remove_label),
-            can_add=callable(getattr(group, section.append_method, None)),
+            can_add=callable(getattr(group, section.append_method, None)) and not refused,
+            add_refused=refused,
             can_remove=callable(getattr(group, section.remove_method, None)),
             style=str(getattr(section, "style", "grid") or "grid"),
             columns=[str(c) for c in (getattr(section, "columns", ()) or ())],

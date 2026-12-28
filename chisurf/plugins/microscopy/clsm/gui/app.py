@@ -22,10 +22,9 @@ from chisurf.emtk.image_canvas import ImageCanvas
 from chisurf.emtk.jobs import SnapshotJob
 from chisurf.emtk.regions import RegionControls
 from chisurf.plugins.emtk_layout import (
-    action_caption,
-    action_tooltip,
     button_row,
     layout_spec,
+    tool_header,
     window_size,
 )
 
@@ -118,7 +117,9 @@ SETTINGS_SCHEMA = "chisurf.tool/clsm/1"
 class ClsmApp(TourTarget, ImApp):
     def __init__(self, model=None):
         self.model = model or ClsmViewModel()
-        self.job = SnapshotJob(self.model)
+        self.job = SnapshotJob(
+            self.model, stoppable=("load_file", "add_clsm", "add_representation")
+        )
         self.canvas = ImageCanvas("clsm_pixels")
         self.regions = RegionControls(
             self.model,
@@ -362,30 +363,14 @@ class ClsmApp(TourTarget, ImApp):
 
     def controls(self, box):
         busy = self.job.busy or self.dialog is not None
-        pressed = button_row(
-            [
-                {"label": action_caption("help"), "key": "help", "tip": action_tooltip("help")},
-                {"label": action_caption("guide"), "key": "guide", "tip": action_tooltip("guide")},
-                {
-                    "label": action_caption("example"),
-                    "key": "load_example",
-                    "tip": action_tooltip(
-                        "example",
-                        tr(
-                            "Simulate a small laminar-flow scan with line and frame markers and open it, so the tool can be tried without a measurement."
-                        ),
-                    ),
-                    "enabled": not busy,
-                },
-            ],
-            remember=self.remember,
+        tool_header(
+            self,
+            example=self.load_example,
+            example_tip=tr(
+                "Simulate a small laminar-flow scan with line and frame markers and open it, so the tool can be tried without a measurement."
+            ),
+            enabled=not busy,
         )
-        if pressed == "help":
-            self.help.show()
-        elif pressed == "guide":
-            self.tour.start()
-        elif pressed == "load_example":
-            self.load_example()
         im.begin_disabled(busy)
         self.draw_input("data", "Open TTTR / imaging")
         actions = [
@@ -632,7 +617,7 @@ class ClsmApp(TourTarget, ImApp):
 
     def _draw_decay(self):
         if implot.begin_plot("Selected pixel decays", (-1, -1)):
-            implot.setup_axes("Time [ns]", "Photon counts")
+            implot.setup_axes("Time (ns)", "Photon counts")
             implot.setup_axis_scale(implot.AXIS_Y1, implot.SCALE_LOG10)
             implot.setup_legend()
             for series in self.model.decay_series():

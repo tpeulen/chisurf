@@ -82,7 +82,7 @@ def load(app, env):
 def click(app, name, size=SIZES[0]):
     """Press the control *name* the way a user does (hover, press, release)."""
     frames(app, size)
-    x0, y0, w, h = app.form.rects[name]
+    x0, y0, w, h = app.form.rects.get(name) or app.item_rects[name]
     x, y = x0 + w / 2, y0 + h / 2
     app.hover(x, y)
     frames(app, size, 1)
@@ -262,7 +262,7 @@ def test_autodetect_finds_a_plateau_where_there_is_one_and_reports_failure(env, 
     model.linear_start, model.linear_stop = 1200, 1900
     click(app, "autodetect")
     assert (model.linear_start, model.linear_stop) == (1200, 1900)
-    assert model.message.startswith("Auto-detect failed")
+    assert model.message.startswith("No flat region found. Drag the orange region")
     # Channel 8 has one: the plateau of its own photons' histogram.
     model.channel = "8"
     model.channel_changed()
@@ -463,7 +463,7 @@ def test_buttons_are_disabled_until_there_is_something_to_act_on(env):
         "save_json",
     ):
         assert not model.enabled(name), name
-    assert model.enabled("load_example") and model.enabled("show_help")
+    assert model.enabled("load_example")
     assert not model.enabled("apply_setup")
     model.busy = True
     assert not model.enabled("load_example")
@@ -700,10 +700,10 @@ def test_the_workspace_hands_photon_streams_and_a_lut_over(env):
 
 def test_help_guide_and_json_buttons_open_their_windows(env):
     app = make(env)
-    click(app, "show_help")
+    click(app, "help")
     assert app.help_window.open
     app.help_window.hide()
-    click(app, "start_guide")
+    click(app, "guide")
     assert app.tour.active
     app.tour.stop()
     model = app.model
@@ -814,7 +814,8 @@ def test_the_guide_targets_are_real_controls_and_wait_for_the_user(env, chooser)
     frames(app)
     load(app, env)
     frames(app)
-    known = set(app.form.rects)
+    known = {*app.form.rects, "load_example"}
+    assert app.tour.get_target_rect("load_example") is not None
     for step in steps:
         assert step["target"]["name"] in known, step["title"]
     awaited = [s["target"]["name"] for s in steps if s.get("await")]

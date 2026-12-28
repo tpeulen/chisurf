@@ -24,7 +24,7 @@ from emtk.view_form import FormState, draw_sections
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
 from chisurf.emtk.idle import RestsWhenIdle
 from chisurf.emtk.jobs import SnapshotJob
-from chisurf.plugins.emtk_layout import action_button, window_size
+from chisurf.plugins.emtk_layout import action_button, tool_header, window_size
 
 from .model import ModelManagerModel
 
@@ -110,19 +110,12 @@ class ModelManagerApp(RestsWhenIdle, ImApp):
 
     # ── windows ────────────────────────────────────────────────────────
     def draw_models(self, box: Any) -> None:
-        """The left window: actions, filterable table, switch and status."""
+        """The left window: Help / Guide, actions, filterable table, switch and status."""
+        tool_header(self)
         draw_sections(self.panels[_REGISTERED]["sections"], self.model, self.form, titles=False)
 
     def draw_selected(self, box: Any) -> None:
-        """The right window: Help / Guide, the selected model's details, Disabled."""
-        if action_button("help"):
-            self.help_window.show()
-        self.item_rects["help"] = im.get_item_rect()
-        im.same_line()
-        if action_button("guide"):
-            self.tour.start()
-        self.item_rects["guide"] = im.get_item_rect()
-        im.separator()
+        """The right window: the selected model's details, Disabled."""
         draw_sections(self.panels[_SELECTED]["sections"], self.model, self.form, titles=False)
 
     def _draw_details(self, section: dict, model: Any, state: FormState, width: float) -> None:

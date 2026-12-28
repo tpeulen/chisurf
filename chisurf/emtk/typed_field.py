@@ -66,6 +66,8 @@ def typed_number_field(
     # overriding it made a "from" field fill the row and push its "to" off the edge.
     avail, _ = im.get_content_region_avail()
     total = get_current_context().take_next_item_width() or avail
+    if total < 0.0:  # as everywhere in emtk: so far from the right edge
+        total += avail
     frame = im.get_frame_height()
     im.set_next_item_width(max(total - 2.0 * frame - 8.0, 40.0))
     entered, typed = im.input_text(str(label) + "##" + str(key), shown, "", flags)

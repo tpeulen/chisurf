@@ -22,7 +22,7 @@ from emtk.view_form import FormState, draw_sections
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
 from chisurf.emtk.typed_field import typed_number_field
-from chisurf.plugins.emtk_layout import action_button, cap_widths, window_size
+from chisurf.plugins.emtk_layout import action_button, cap_widths, tool_header, window_size
 
 from .model import FretLineModel, hex_rgba
 from .sections import LineSections
@@ -209,8 +209,19 @@ class FRETLineApp(ImApp):
     def _sections(self, name: str) -> list:
         return self.panels[name]["sections"]
 
+    def _header(self) -> None:
+        tool_header(
+            self,
+            example=self.model.load_example,
+            example_tip=tr(
+                "Replace the mixture and clear lines for the illustrative 4 ns, 52 Å Gaussian pair. "
+                "Compute remains a separate action."
+            ),
+        )
+
     def draw_your_dyes(self, box: Any) -> None:
         """Draw the declared pair starter and folded expert navigation."""
+        self._header()
         draw_sections(self._sections("your_dyes"), self.model, self.form, titles=False)
 
     def show_advanced(self, key: str) -> None:
@@ -221,24 +232,19 @@ class FRETLineApp(ImApp):
         self.request_frame()
 
     def draw_components(self, box: Any) -> None:
+        self._header()
         draw_sections(self._sections("components"), self.model, self.form, titles=False)
 
     def draw_sweep(self, box: Any) -> None:
+        self._header()
         draw_sections(self._sections("sweep"), self.model, self.form, titles=False)
 
     def draw_lines(self, box: Any) -> None:
+        self._header()
         draw_sections(self._sections("lines"), self.model, self.form, titles=False)
 
     def draw_actions(self, box: Any) -> None:
         draw_sections(self._sections("actions"), self.model, self.form, titles=False)
-        im.same_line()
-        if action_button("help"):
-            self.help_window.show()
-        self.item_rects["help"] = im.get_item_rect()
-        im.same_line()
-        if action_button("guide"):
-            self.tour.start()
-        self.item_rects["guide"] = im.get_item_rect()
 
     # -- requests of the model: the file chooser -------------------------------------------------- #
     def _requests(self) -> None:
@@ -426,14 +432,21 @@ class FRETLineApp(ImApp):
                 if group.component_parameters():
                     im.push_id(group_name)
                     im.text_unformatted(tr(group_name))
+                    refused = group.append_refusal()
+                    im.begin_disabled(bool(refused))
                     if im.button(tr("Add subcomponent")):
                         model.change_components(group_name, 1)
+                    im.end_disabled()
                     im.set_item_tooltip(
-                        tr("Add an independent {group} component.").format(group=group_name)
+                        tr(refused)
+                        or tr("Add an independent {group} component.").format(group=group_name)
                     )
                     im.same_line()
+                    rows = len(group.component_parameters()) // max(1, len(group.component_bases()))
+                    im.begin_disabled(rows < 2)
                     if im.button(tr("Remove subcomponent"), role="danger"):
                         model.remove_component(group_name)
+                    im.end_disabled()
                     im.set_item_tooltip(
                         tr("Remove the last {group} component; one stays.").format(group=group_name)
                     )

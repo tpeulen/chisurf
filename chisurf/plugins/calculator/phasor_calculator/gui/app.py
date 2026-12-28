@@ -23,6 +23,8 @@ from emtk.i18n import tr
 from emtk.view_form import FormState, draw_form
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
+from chisurf.emtk.plot_ink import readable
+from chisurf.plugins.emtk_layout import tool_header
 from chisurf.plugins.emtk_layout import window_size as shared_window_size
 
 if TYPE_CHECKING:
@@ -65,7 +67,7 @@ def _rgba(col) -> tuple[int, int, int, int]:
     """One overlay colour: a single-letter colour code, a hex string or an RGB tuple."""
     if isinstance(col, str):
         if col in _LETTER_COLOURS:
-            return _LETTER_COLOURS[col]
+            return readable(_LETTER_COLOURS[col])
         col = col.lstrip("#")
         return (int(col[0:2], 16), int(col[2:4], 16), int(col[4:6], 16), 255)
     if len(col) == 3:
@@ -128,12 +130,6 @@ class PhasorForm:
     def reference_rows(self) -> list[dict]:
         return [{"tau": tau, "g": g, "s": s} for tau, g, s in self._gui._rows()]
 
-    def guide(self) -> None:
-        self._gui.start_guide()
-
-    def help(self) -> None:
-        self._gui.show_help()
-
 
 class PhasorGui(TourTarget):
     """EMTK GUI for the phasor calculator."""
@@ -177,7 +173,6 @@ class PhasorGui(TourTarget):
         )
         self.form = FormState()
         self.results_form = FormState()
-        self.toolbar_form = FormState()
         self.tour = EmTkGuidedTour(
             steps=Path(__file__).parent / "guide.json",
             get_target_rect=lambda k: self.item_rects.get(k) or self.form.rects.get(k),
@@ -185,7 +180,7 @@ class PhasorGui(TourTarget):
             wait_for_controls=True,
             on_step_change=self.reveal_step,
         )
-        for state in (self.form, self.results_form, self.toolbar_form):
+        for state in (self.form, self.results_form):
             state.on_used = self.tour.notify_used
         self.panel = PhasorForm(self)
 
@@ -225,10 +220,7 @@ class PhasorGui(TourTarget):
                 self.form.folds[panel["title"]] = True
 
     def _draw_controls(self, box: tuple[float, float, float, float]) -> None:
-        self.toolbar_form.rects.clear()
-        draw_form(SPEC["toolbar"], self.panel, self.toolbar_form, titles=False)
-        self.item_rects.update(self.toolbar_form.rects)
-        im.separator()
+        tool_header(self)
         self.form.rects.clear()
         draw_form(SPEC["controls"], self.panel, self.form)
         self.model.harmonic = max(1, int(self.model.harmonic))
@@ -266,7 +258,7 @@ class PhasorGui(TourTarget):
         if implot.begin_plot("##phasor", (-1, -1), implot.FLAGS_EQUAL):
             implot.setup_axes(tr("g (real)"), tr("s (imaginary)"))
             implot.setup_axes_limits(*m.PHASOR_G_RANGE, *m.PHASOR_S_RANGE, implot.COND_ONCE)
-            implot.setup_legend(implot.LOCATION_NORTH_EAST)
+            implot.setup_legend()
             for overlay in self._overlays():
                 name = str(overlay.get("name") or "?")
                 style = overlay.get("style") or {}

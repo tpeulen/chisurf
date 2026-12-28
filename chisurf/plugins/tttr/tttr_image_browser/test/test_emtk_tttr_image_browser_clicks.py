@@ -239,51 +239,9 @@ def test_a_failing_export_reports_instead_of_raising(app, drv, shown, tmp_path):
     assert app.model.status_line.startswith("Failed:")
 
 
-# ---------------------------------------------------------------------------------------------------- toolbar: Next
-def test_next_is_greyed_inside_a_standalone_window(app, drv, shown):
-    drv.click("next_step")
-    assert not app.model.enabled("next_step") and "Sent to" not in app.model.status_line
-
-
-def test_next_hands_the_image_to_the_pipeline(photon_folder, hermetic):
-    from chisurf.plugins.tttr.tttr_image_browser.gui.app import make_app
-
-    calls = []
-
-    class Coordinator:
-        def set_pipeline(self, **kw):
-            calls.append(("set_pipeline", pathlib.Path(kw["source"]).name))
-
-        def goto_role(self, role):
-            calls.append(("goto_role", role))
-
-        def autorun_role(self, role):
-            calls.append(("autorun_role", role))
-
-    app = make_app(coordinator=Coordinator())
-    drv = BrowserDriver(app, (1000, 700))
-    app.open_folder(str(photon_folder))
-    drv.settle()
-    drv.click_text(SP8)
-    drv.settle()
-    assert (
-        "set_pipeline",
-        SP8,
-    ) in calls  # picking a file already told the pipeline
-    del calls[:]
-    drv.click("next_step")
-    drv.draw(2)
-    assert calls == [
-        ("set_pipeline", SP8),
-        ("goto_role", "pixel_intensity"),
-        ("autorun_role", "pixel_intensity"),
-    ]
-    assert "Sent to the Intensity step" in app.model.status_line
-
-
 # ---------------------------------------------------------------------------------------------------- help and guide
 def test_help_opens_the_help_window_and_closes(app, drv):
-    drv.click("show_help")
+    drv.click("help")
     drv.draw(2)
     assert app.help_window.open
     # emtk 9753aeb: the help window closes via its title-bar glyph (drawn last).
@@ -293,7 +251,7 @@ def test_help_opens_the_help_window_and_closes(app, drv):
 
 
 def test_help_start_guided_tour_starts_the_tour(app, drv):
-    drv.click("show_help")
+    drv.click("help")
     drv.draw(2)
     drv.click_text("Start Guided Tour")
     drv.draw(2)
@@ -301,7 +259,7 @@ def test_help_start_guided_tour_starts_the_tour(app, drv):
 
 
 def test_guide_button_starts_the_tour_and_close_tour_ends_it(app, drv):
-    drv.click("start_guide")
+    drv.click("guide")
     drv.draw(2)
     assert app.tour.active
     drv.click_text("Close Tour")
@@ -334,7 +292,7 @@ def test_the_tour_is_walked_to_the_end_with_the_user_operating_each_awaited_cont
     app, drv, photon_folder, tmp_path, monkeypatch
 ):
     monkeypatch.setattr("chisurf.plugins.demo_cache.cache_folder", lambda plugin: tmp_path / plugin)
-    drv.click("start_guide")
+    drv.click("guide")
     drv.draw(2)
     assert app.tour.active
     guard = 0
@@ -403,7 +361,7 @@ def test_every_guide_target_is_a_drawn_control_and_the_card_does_not_cover_it(ap
 
 
 def test_the_tour_card_can_be_dragged_away(app, drv):
-    drv.click("start_guide")
+    drv.click("guide")
     drv.draw(3)
     handle = drv.text_rect("drag here to move")
     before = app.tour.card_offset
@@ -430,12 +388,14 @@ def test_the_tabs_switch_pages_and_use_setup_returns(app, drv, opened):
 
 
 def test_a_setup_chosen_on_the_setup_page_filters_the_list_and_the_tiles(app, drv, photon_folder):
-    """The shared editor's TTTR format combo: HT3 reads no .ptu file, so the list empties; PTU brings them back."""
+    """The shared editor's TTTR format combo: HT3 narrows a mixed folder to its .ht3 file."""
+    (photon_folder / "other.ht3").write_bytes(b"not a real stream")
     app.open_folder(str(photon_folder))
     drv.settle()
     assert [e["label"] for e in app.model.file_entries()] == [
         "corrupt.ptu",
         SP8,
+        "other.ht3",
     ]  # auto: every supported type
     drv.click("tab_setup")
     drv.draw(3)
@@ -449,7 +409,8 @@ def test_a_setup_chosen_on_the_setup_page_filters_the_list_and_the_tiles(app, dr
     drv.click("use_setup")
     drv.settle()
     assert app.model.setup_settings["tttr_reading"]["file_type"] == "HT3"
-    assert app.model.file_entries() == [] and app.page == "browser"
+    assert [e["label"] for e in app.model.file_entries()] == ["other.ht3"]
+    assert app.page == "browser"
     assert "none" not in app.model.setup_text()
 
 
@@ -848,20 +809,18 @@ def test_display_controls_are_greyed_without_an_image(app, drv, opened):
 # ---------------------------------------------------------------------------------------------------- idle state and persistence
 def test_the_idle_state_offers_only_what_can_act_and_says_what_to_do(app, drv):
     text = " ".join(strings(drv))
-    assert "Open a folder with photon files" in text
+    assert "No image yet" in text and "Load example" in text
     for name in (
         "clear",
         "clear_caches",
         "copy_files",
         "export_tiff",
         "export_docx",
-        "next_step",
         "select_all_files",
         "colormap",
         "gamma",
     ):
         assert not app.model.enabled(name), name
-    assert app.model.enabled("load_example")
     assert app.item_rects.get("image") is None or app.model.current_image() is None
 
 
@@ -901,13 +860,13 @@ def test_the_imaging_hub_contract(app, drv, photon_folder):
         and "2 detector(s)" in app.model.status_line
     )
     app._coordinator = Hub()
-    app.model.can_next = True
     app.apply_pipeline_context({"source": str(photon_folder / SP8)})
     drv.settle()
     assert app.model.current_folder == str(photon_folder) and app.model.current_file == str(
         photon_folder / SP8
     )
-    assert app.model.current_image() is not None and calls == [SP8]
+    assert app.model.current_image() is not None
+    assert calls == []  # the hub handed it: reporting it back went round until the recursion limit
     drv.click("tab_setup")
     drv.draw(3)
     drv.click_text("Detectors")
@@ -917,6 +876,8 @@ def test_the_imaging_hub_contract(app, drv, photon_folder):
     )  # the shared editor holds the hub's setup
     app.apply_pipeline_context({})  # nothing to open: ignored
     assert app.model.current_file == str(photon_folder / SP8)
+    app.model.select_file(str(photon_folder / "corrupt.ptu"))  # picked here: the hub is told
+    assert calls == ["corrupt.ptu"]
 
 
 def test_resizing_the_window_shows_the_whole_mosaic_again(app, drv, shown):

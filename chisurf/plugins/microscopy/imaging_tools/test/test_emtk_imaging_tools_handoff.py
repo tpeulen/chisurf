@@ -136,3 +136,26 @@ def test_a_source_that_arrives_while_clsm_draw_loads_is_opened_once_the_load_end
     finally:
         job_gate.disarm()
         app.close()
+
+
+def test_load_example_of_the_collection_lists_the_scans_and_every_step_gets_the_first(monkeypatch):
+    """With the real Browser: it listed nothing (the unsaved setup says SPC-130, the scans are PTU),
+    and an image it had was handed back and forth until Python's recursion limit."""
+    app = ImagingToolsApp()
+    drv = HubDriver(app, BIG)
+    handed = []
+    given = app.set_pipeline
+    monkeypatch.setattr(app, "set_pipeline", lambda **kw: (handed.append(kw), given(**kw)))
+    try:
+        drv.draw(5)
+        drv.click("example")
+        browser = app.children["browser"]
+        wait(drv, lambda: not app._pipeline["source"] or browser.animating())
+        assert Path(app._pipeline["source"]).name == "scan_1.ptu"
+        assert [Path(r["path"]).name for r in browser.model.rows()] == ["scan_1.ptu", "scan_2.ptu"]
+        assert "did not take" not in browser.model.status_line
+        assert len(handed) == 1, handed
+        browser.model.select_file(browser.model.rows()[1]["path"])
+        assert Path(app._pipeline["source"]).name == "scan_2.ptu" and len(handed) == 2
+    finally:
+        app.close()

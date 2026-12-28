@@ -764,7 +764,7 @@ class SaturationModel:
             y_sat = g_sat
 
         self._fcs_curves_series = [
-            {"name": "Unperturbed Gaussian", "x": tau_ms, "y": y_unpert, "color": "blue"},
+            {"name": "Unperturbed Gaussian", "x": tau_ms, "y": y_unpert, "color": "#4c9be8"},
             {"name": "Saturated", "x": tau_ms, "y": y_sat, "color": "red"},
         ]
 

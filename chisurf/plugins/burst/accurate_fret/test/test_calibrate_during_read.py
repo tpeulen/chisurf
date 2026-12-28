@@ -54,7 +54,8 @@ def test_calibrate_pressed_during_the_read_runs_after_it(tmp_path, monkeypatch):
         assert ctrl.running and ctrl._action == "calibrate"
         ctrl._future.result(timeout=60)
         ctrl.poll()
-        assert app.model.result is not None and ctrl.status == "Accurate FRET calibrated."
+        assert app.model.result is not None
+        assert ctrl.status.startswith("Accurate FRET calibrated.")  # and what stayed undetermined
     finally:
         ctrl.close()
 

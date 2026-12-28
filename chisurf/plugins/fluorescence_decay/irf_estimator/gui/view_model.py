@@ -43,7 +43,7 @@ class IRFViewModel:
         self.current_file_path = None
         self.current_dataset = None
         self.source_text = "No data loaded"
-        self.status = "Ready"
+        self.status = "Pick a decay in the Input section, or load the example."
         #: Where the IRF goes back to (a tool that opened this window with its source, Burst
         #: MLE): ``reply(irf, text, inputs)`` after each estimate the user makes here.
         self.reply = None
@@ -243,7 +243,9 @@ class IRFViewModel:
         values = data["intensity"]
         self.load_data(values, dt=data["dt"], source=Path(path).name)
         self.current_file_path = str(path)
-        self.source_text = str(path)
+        # the name only: a whole folder path wraps over four lines of the narrow dock, and the
+        # scroll bar it causes moves every caption above its field
+        self.source_text = Path(path).name
         self.manual_background = 0.0
 
     def load_dataset(self, dataset: Any):

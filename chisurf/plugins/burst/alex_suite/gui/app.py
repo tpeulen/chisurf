@@ -23,8 +23,15 @@ from emtk.i18n import tr
 from emtk.im_core import Col
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
+from chisurf.emtk.plot_ink import readable_text
 from chisurf.emtk.typed_field import typed_number_field
-from chisurf.plugins.emtk_layout import action_button, action_caption, same_line_or_wrap
+from chisurf.plugins.emtk_layout import (
+    action_button,
+    action_caption,
+    captioned,
+    plot_hint,
+    same_line_or_wrap,
+)
 
 if TYPE_CHECKING:
     from .alternation import AlexAlternationPanel
@@ -39,6 +46,9 @@ ACCENT_RED = (214, 39, 40, 255)
 ACCENT_GRAY = (158, 158, 158, 255)
 GATE_GREEN_FILL = (44, 160, 44, 48)
 GATE_RED_FILL = (214, 39, 40, 48)
+#: The detectors' lines in the phase plot, in the colours of their gates.
+DONOR_LINE = (44, 160, 44, 255)
+ACCEPTOR_LINE = (214, 39, 40, 255)
 
 _TABLE_FLAGS = im.TableFlags.BORDERS | im.TableFlags.ROW_BG | im.TableFlags.RESIZABLE
 
@@ -60,17 +70,23 @@ def _make_tour(widget: Any, item_rects: dict) -> EmTkGuidedTour:
     )
 
 
+#: The binding models as the user reads them.
+ISOTHERMS = {"hill": "Hill", "one_site": "One site"}
+
+
 def _typed_number(gui: Any, key: str, label: str, value, minimum, maximum, integer: bool = True):
-    """A typed number field of *gui* (rect remembered as *key*); the committed number, else *value*."""
-    committed, _ = typed_number_field(
-        key,
-        value,
-        gui._number_buffers,
-        integer=integer,
-        minimum=minimum,
-        maximum=maximum,
-        label=label,
-    )
+    """A typed number field of *gui* (rect remembered as *key*), its caption on the left; the
+    committed number, else *value*."""
+
+    def field(_label: str):
+        return typed_number_field(
+            key, value, gui._number_buffers, integer=integer, minimum=minimum, maximum=maximum
+        )
+
+    if label.startswith("##"):  # one of several fields in a row, which the caller captions
+        committed, _ = field(label)
+    else:
+        committed, _ = captioned(field, label, group="titration")
     gui.remember(key)
     return value if committed is None else committed
 
@@ -194,10 +210,11 @@ class TitrationGui(TourTarget):
             self.panel.export_csv()
         im.set_item_tooltip(tr("Export the titration series and fit results to a CSV file."))
         self.remember("export")
-        same_line_or_wrap(action_caption("help"))
-        if action_button("help"):
-            self.show_help()
-        self.remember("help")
+        if not getattr(self, "workflow_step", False):
+            same_line_or_wrap(action_caption("help"))
+            if action_button("help"):
+                self.show_help()
+            self.remember("help")
 
         im.separator()
         rows = model.series_rows()
@@ -229,11 +246,16 @@ class TitrationGui(TourTarget):
             im.set_item_tooltip(tr("Number of FRET populations fitted in each histogram."))
             options = model.binding_model_options()
             idx = options.index(model.binding_model) if model.binding_model in options else 0
-            changed, new_idx = im.combo("Isotherm", idx, options)
-            im.set_item_tooltip(tr("Binding model fitted to the fractions across the series."))
+            names = [tr(ISOTHERMS.get(option, option)) for option in options]
+            changed, new_idx = captioned(im.combo, "Isotherm", idx, names, group="titration")
+            im.set_item_tooltip(
+                tr("Hill fits the cooperativity too; One site holds the Hill coefficient at 1.")
+            )
             if changed and 0 <= new_idx < len(options):
                 model.binding_model = options[new_idx]
-            changed, model.concentration_unit = im.input_text("Unit", model.concentration_unit)
+            changed, model.concentration_unit = captioned(
+                im.input_text, "Unit", model.concentration_unit, group="titration"
+            )
             im.set_item_tooltip(tr("Concentration unit label used on the axes (e.g. nM)."))
             _, model.fix_peak_positions = im.checkbox(
                 tr("Fix peak positions"), model.fix_peak_positions
@@ -269,11 +291,13 @@ class TitrationGui(TourTarget):
             )
             im.set_item_tooltip(tr("Gamma detection-efficiency correction used by the fit."))
             model.beta = _typed_number(self, "beta", "beta", model.beta, 0.0, 100.0, integer=False)
-            im.set_item_tooltip(tr("Beta direct-excitation correction used by the fit."))
+            im.set_item_tooltip(
+                tr("Beta, the ratio of the excitation fluxes (acceptor to donor), used by the fit.")
+            )
 
         im.spacing()
         im.separator()
-        im.text_colored("Result", (0.35, 0.75, 1.0, 1.0))
+        im.text_colored("Result", readable_text((0.35, 0.75, 1.0, 1.0)))
         _draw_summary(model.summary or "")
 
     # ── the two plots ─────────────────────────────────────────────────────
@@ -292,7 +316,7 @@ class TitrationGui(TourTarget):
                             implot.set_next_line_style((170, 170, 170, 255), 2.0, dash=(5.0, 3.0))
                         implot.plot_line(s.get("name") or "histogram", xs, ys)
             else:
-                implot.plot_dummy("fit the series to see the stack")
+                plot_hint(tr("Fit the series to see the stack."))
             implot.end_plot()
 
     def _draw_binding(self, box: tuple[float, float, float, float]) -> None:
@@ -314,7 +338,7 @@ class TitrationGui(TourTarget):
                         else:
                             implot.plot_line(s.get("name", "isotherm"), xs, ys)
             else:
-                implot.plot_dummy("the isotherm appears after the fit")
+                plot_hint(tr("The isotherm appears after the fit."))
             implot.end_plot()
 
 
@@ -450,16 +474,17 @@ class AlexAlternationGui(TourTarget):
         )
         self.remember("run")
 
-        im.same_line()
-        if action_button("help"):
-            self.show_help()
-        self.remember("help")
+        if not getattr(self, "workflow_step", False):
+            im.same_line()
+            if action_button("help"):
+                self.show_help()
+            self.remember("help")
 
         im.spacing()
         im.separator()
         if panel.detail_text:
             for line in panel.detail_text.splitlines():
-                im.text_colored(line, (0.75, 0.85, 1.0, 1.0))
+                im.text_colored(line, readable_text((0.75, 0.85, 1.0, 1.0)))
         if panel.detail_note:
             im.text_wrapped(panel.detail_note)
 
@@ -468,18 +493,26 @@ class AlexAlternationGui(TourTarget):
         if enabled:
             # The period is measured from the data (manual override: the ALEX Creator's window).
             windows = panel.windows or {}
-            for name, label in (("green", "Donor excitation"), ("red", "Acceptor excitation")):
+            gates = (("green", tr("Donor excitation")), ("red", tr("Acceptor excitation")))
+            field_x = max(im.calc_text_size(label)[0] for _name, label in gates) + 14.0
+            im.text_disabled(tr("Gates in macro-time units, from the start of a period:"))
+            for name, label in gates:
                 bounds = windows.get(name, [0, 0])
                 old_lo, old_hi = int(bounds[0]), int(bounds[1])
+                im.align_text_to_frame_padding()
+                im.text(label)
+                im.same_line(field_x)
                 # A full-row first field would push the "to" field off the dock's right edge.
                 im.set_next_item_width(120)
                 hi_limit = panel.period or 100_000_000
-                lo = _typed_number(self, f"{name}_from", f"{label} from", old_lo, 0, hi_limit)
-                im.set_item_tooltip(f"Start of the {label.lower()} gate in macro-time units.")
+                lo = _typed_number(self, f"{name}_from", f"##{name}_from", old_lo, 0, hi_limit)
+                im.set_item_tooltip(tr("Start of the gate {name}.").format(name=label))
+                im.same_line()
+                im.text(tr("to"))
                 im.same_line()
                 im.set_next_item_width(120)
-                hi = _typed_number(self, f"{name}_to", "to", old_hi, 0, panel.period)
-                im.set_item_tooltip(f"End of the {label.lower()} gate in macro-time units.")
+                hi = _typed_number(self, f"{name}_to", f"##{name}_to", old_hi, 0, panel.period)
+                im.set_item_tooltip(tr("End of the gate {name}.").format(name=label))
                 if (lo, hi) != (old_lo, old_hi):
                     panel.set_gate(name, lo, hi)
             self.remember("gates")
@@ -500,7 +533,9 @@ class AlexAlternationGui(TourTarget):
             implot.setup_legend()
             centres = hist.get("centres")
             if centres is not None:
+                implot.set_next_line_style(DONOR_LINE, 1.5)
                 implot.plot_line("donor", centres, hist["donor"])
+                implot.set_next_line_style(ACCEPTOR_LINE, 1.5)
                 implot.plot_line("acceptor", centres, hist["acceptor"])
                 period = float(hist.get("period") or 0.0)
                 top = float(max(np.max(hist["donor"]), np.max(hist["acceptor"]), 1.0))
@@ -526,7 +561,12 @@ class AlexAlternationGui(TourTarget):
                         fmt=f"period/2 = {period * 0.5:g}",
                     )
             else:
-                implot.plot_dummy("arrive with files to see the folded phase")
+                hint = (
+                    "Press Detect alternation and convert to see the folded phase."
+                    if panel.files
+                    else "Choose photon files in step 2 to see the folded phase."
+                )
+                plot_hint(tr(hint))
             implot.end_plot()
         self.remember("phase_plot")
 
@@ -696,7 +736,7 @@ class AlexSuiteGui(TourTarget):
             | im.WindowFlags.NO_SCROLLBAR
         )
         if im.begin("##alex_suite_tabs", (0.0, 0.0, width, bar_h), flags):
-            im.text_colored("ALEX Suite", (0.35, 0.75, 1.0, 1.0))
+            im.text_colored("ALEX Suite", readable_text((0.35, 0.75, 1.0, 1.0)))
             im.same_line()
             im.separator()
             im.same_line()

@@ -108,10 +108,10 @@ def test_the_check_marks_follow_the_conditions_and_a_run_marks_the_run_step(drv,
 
     assert marks() == {
         "Welcome": True,
-        "Loaded data": True,
+        "Loaded data": False,  # nobody opened it yet
         "Files & fit": True,
         "Run": False,
-        "Results": True,
+        "Results": False,
     }
     drv.app.model.selected_fit_name = "gone"
     assert marks()["Files & fit"] is False

@@ -12,6 +12,7 @@ from threading import Event
 
 from chisurf.core.datastore import row_count
 from chisurf.core.runtime import analysis_cache
+from chisurf.core.support.messages import error_line
 from chisurf.plugins.burst.workspace_io import is_burst_source
 
 from ..core import computation as core
@@ -60,9 +61,12 @@ class TwoCdeController:
             return
         if explicit:
             self._cache.allow()
+        reason = self.model.can_run()
         folder = Path(self.model.folder).expanduser()
-        if not self.model.folder or not is_burst_source(folder):
-            self.model.status_text = "Pick a burst run in the Input section first."
+        if reason is None and not is_burst_source(folder):
+            reason = "Pick a burst run in the Input section first."
+        if reason:
+            self.model.status_text = reason
             return
         fingerprint = self.model.analysis_fingerprint()
         stamp = analysis_cache.stamp_path(folder, "2cde")
@@ -213,7 +217,7 @@ class TwoCdeController:
         except Exception as exc:
             self.model.df = None
             self._cache.invalidate()
-            self.model.status_text = f"Error: {exc}"
+            self.model.status_text = error_line(exc)
         finally:
             self.model.is_running = self.model.is_locked = False
             self._set_progress("", None)

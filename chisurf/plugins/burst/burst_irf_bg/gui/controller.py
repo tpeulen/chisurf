@@ -17,19 +17,10 @@ class IrfBackgroundController(BackgroundController):
         self.mle_receiver = mle_receiver
 
     def draw_inputs(self, remember=None, track=None):
-        """The Input section (the workspace's photon streams), Clear, the channel editor, and the files."""
+        """The Input section (the workspace's photon streams), the files, Clear and the channel editor."""
         from emtk import im
 
-        im.text(tr("Measurements & detectors"))
-        im.begin_disabled(self.running)
-        self.draw_input(remember, track)
-        self._show_channels_button(remember)
-        for path in list(self.model.files):
-            im.text_wrapped(str(path))
-            if im.button(f"Remove##{path}"):
-                self.remove_file(path)
-            im.set_item_tooltip(f"Remove {Path(path).name} from the analysis.")
-        im.end_disabled()
+        self._draw_files(remember, track)
         im.separator()
 
     def draw_status(self):

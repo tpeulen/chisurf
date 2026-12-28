@@ -588,7 +588,7 @@ class MMFDBAdminApp(ImApp):
             return
         if implot.begin_plot(f"##{name}", size=(w, h)):
             implot.setup_axes(x_label, y_label)
-            implot.setup_legend(implot.LOCATION_NORTH_EAST)
+            implot.setup_legend()
             for trace in traces:
                 implot.set_next_line_style(
                     rgba(trace.get("color", (128, 128, 128))),

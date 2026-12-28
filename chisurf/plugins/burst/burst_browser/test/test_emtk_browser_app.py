@@ -274,7 +274,7 @@ def test_draws_empty_and_populated(root, size):
     app = create_app()
     try:
         strings = _draw(app, size).strings
-        assert "No bursts loaded. Open a .bur folder or file." in strings
+        assert "No bursts yet. Pick a burst run in the Input section." in strings
         _loaded(app, root)
         app.model.hist_column = "E"
         app.model.refresh()

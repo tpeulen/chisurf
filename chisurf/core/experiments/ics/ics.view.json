@@ -71,7 +71,7 @@
         {
           "type": "value",
           "attr": "pixel_duration_us",
-          "label": "Pixel dur [µs]",
+          "label": "Pixel dur (µs)",
           "description": "Pixel dwell time. Sets the lag time of a one-pixel shift along the fast scan axis. Leave at 0 to measure it from the scanner's markers in a photon file; an image file has none, so enter it.",
           "kind": "float",
           "decimals": 3,
@@ -81,7 +81,7 @@
         {
           "type": "value",
           "attr": "line_duration_ms",
-          "label": "Line dur [ms]",
+          "label": "Line dur (ms)",
           "description": "Line time. From the start of a line to the start of the next, the way back included. Sets the lag time of a one-line shift along the slow scan axis. Leave at 0 to measure it from the scanner's markers in a photon file; an image file has none, so enter it.",
           "kind": "float",
           "decimals": 3,
@@ -91,7 +91,7 @@
         {
           "type": "value",
           "attr": "frame_duration_ms",
-          "label": "Frame dur [ms]",
+          "label": "Frame dur (ms)",
           "description": "Frame time; sets the lag time of a one-frame shift. Leave at 0 to measure it from the scanner's markers; an image file gets (lines per frame) x (line time).",
           "kind": "float",
           "decimals": 3,
@@ -101,7 +101,7 @@
         {
           "type": "value",
           "attr": "pixel_size_nm",
-          "label": "Pixel size [nm]",
+          "label": "Pixel size (nm)",
           "kind": "float",
           "decimals": 2,
           "minimum": 0.0,

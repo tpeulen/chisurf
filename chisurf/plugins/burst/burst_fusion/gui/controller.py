@@ -8,6 +8,8 @@ from threading import Event
 
 from emtk.i18n import tr
 
+from chisurf.core.support.messages import error_line
+
 
 class FusionController:
     def __init__(self, model):
@@ -118,7 +120,7 @@ class FusionController:
         except CancelledError:
             self.status = "Fusion cancelled before writing; previous results retained."
         except Exception as exc:
-            self.status = f"Error: {exc}"
+            self.status = error_line(exc)
         finally:
             self.running = False
 
@@ -300,7 +302,7 @@ class FusionController:
                     else:
                         self.export_summary(result[0])
                 except Exception as exc:
-                    self.status = f"Error: {exc}"
+                    self.status = error_line(exc)
                 self.dialog = None
             elif result is False or pressed == "close":
                 self.dialog = None

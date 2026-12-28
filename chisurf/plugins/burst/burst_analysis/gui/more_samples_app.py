@@ -382,7 +382,7 @@ class BurstMoreSamplesApp(TourTarget, ImApp):
         im.separator()
         if self.message:
             im.text_wrapped(self.message)
-        im.text_disabled(tr("Drag measurements here ↓"))
+        im.text_disabled(tr("Drag further measurements from the table above into the table below."))
         im.set_item_tooltip(
             tr(
                 "Drag workspace data into the table below, or drop files on the window while this step "

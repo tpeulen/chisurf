@@ -38,7 +38,8 @@ from chisurf.emtk.channel_definition import ChannelDefinitionWidget
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
 from chisurf.emtk.image_canvas import ImageCanvas
 from chisurf.emtk.jobs import SnapshotJob
-from chisurf.plugins.emtk_layout import action_button, cap_widths, group_by_width, window_size
+from chisurf.emtk.plot_ink import readable
+from chisurf.plugins.emtk_layout import cap_widths, group_by_width, tool_header, window_size
 
 from .model import ImageBrowserModel, MosaicLoader
 
@@ -116,6 +117,9 @@ class TTTRImageBrowserApp(ImApp):
     ) -> None:
         self.model = model or ImageBrowserModel(client)
         self._coordinator = coordinator
+        #: shown as a step of a workflow (set by the hub)
+        self.workflow_step = False
+        self.top = TAB_H
         self.setups_file = str(setups_file) if setups_file else None
         self.job = SnapshotJob(self.model)
         self.loader = MosaicLoader(self.model._client)
@@ -135,6 +139,8 @@ class TTTRImageBrowserApp(ImApp):
         self.form.custom["annotation"] = lambda s, m, st, w: self._draw_annotation()
         self.item_rects: dict[str, tuple] = {}
         self._example_pending = False
+        #: While the imaging hub hands over its image: that selection is not reported back to it.
+        self._following_hub = False
         self.page = "browser"
         self.pending_page: str | None = None
         self.dialog: FileDialog | None = None
@@ -149,7 +155,6 @@ class TTTRImageBrowserApp(ImApp):
         self.toolbar_h = 40.0
         self.status_h = 28.0
         self.editor: ChannelDefinitionWidget | None = None
-        self.model.can_next = coordinator is not None
         self.model.add_observer(self._on_event)
         self.tour = EmTkGuidedTour(
             steps=HERE / "guide.json",
@@ -229,7 +234,11 @@ class TTTRImageBrowserApp(ImApp):
 
     def apply_pipeline_context(self, payload: dict) -> None:
         """The imaging hub's current source: open its folder and select it."""
-        self.model.apply_pipeline_context(payload)
+        self._following_hub = True  # the hub knows this selection: it is not reported back
+        try:
+            self.model.apply_pipeline_context(payload)
+        finally:
+            self._following_hub = False
         self.request_frame()
 
     def load_example(self) -> None:
@@ -307,15 +316,7 @@ class TTTRImageBrowserApp(ImApp):
         # requests of the buttons
         while model.requests:
             request = model.requests.pop(0)
-            if request == "help":
-                self.help_window.show()
-            elif request == "guide":
-                self.tour.start()
-            elif request == "example":
-                self.load_example()
-            elif request == "next":
-                self.next_step()
-            elif request == "setup":  # the model took detected gates: the editor shows them
+            if request == "setup":  # the model took detected gates: the editor shows them
                 self._new_editor(model.setup_settings)
 
     def animating(self) -> bool:
@@ -337,7 +338,8 @@ class TTTRImageBrowserApp(ImApp):
             self.tour.notify_used(name)
 
     def _on_event(self, event: str) -> None:
-        if event == "select" and self._coordinator is not None and self.model.current_file:
+        reports = self._coordinator is not None and not self._following_hub
+        if event == "select" and reports and self.model.current_file:
             try:
                 self._coordinator.set_pipeline(source=str(self.model.current_file))
             except Exception as exc:
@@ -352,24 +354,6 @@ class TTTRImageBrowserApp(ImApp):
         if control:
             self.tour.notify_used(control)
 
-    def next_step(self) -> None:
-        """Hand the current image to the imaging pipeline and open its Intensity step (*Next*)."""
-        coordinator = self._coordinator
-        if coordinator is None:
-            self.model.status_line = "Next needs Imaging Tools: open the browser from there."
-            return
-        try:
-            paths = self.model.paths()
-            source = self.model.current_file or (paths[0] if paths else None)
-            if source:
-                coordinator.set_pipeline(source=str(source))
-            coordinator.goto_role("pixel_intensity")
-            coordinator.autorun_role("pixel_intensity")
-            self.model.status_line = "Sent to the Intensity step of Imaging Tools."
-        except Exception as exc:
-            self.model.status_line = f"The pipeline did not take the image: {exc}"
-        self.tour.notify_used("next_step")
-
     # -- one frame --------------------------------------------------------------------------------------- #
     def render(self) -> None:
         self._pump()
@@ -378,10 +362,17 @@ class TTTRImageBrowserApp(ImApp):
         box = (0.0, 0.0, width, height)
         self.form.rects.clear()
         self._open_requested_dialog()
-        self._tabs(width)
+        # As a step of Imaging Tools the detectors are those of its Setup step: one page, no tabs.
+        self.top = 0.0 if self.workflow_step else TAB_H
+        if self.workflow_step:
+            self.page = "browser"
+        else:
+            self._tabs(width)
         status_y = height - self.status_h
         if self.page == "setup":
-            self._window("Detector setup", (0.0, TAB_H, width, status_y - TAB_H), self._setup_page)
+            self._window(
+                "Detector setup", (0.0, self.top, width, status_y - self.top), self._setup_page
+            )
         else:
             self._browser_page(width, status_y)
         self._window("Status", (0.0, status_y, width, self.status_h), self._status_bar)
@@ -422,6 +413,7 @@ class TTTRImageBrowserApp(ImApp):
 
     # -- the setup page ------------------------------------------------------------------------------------ #
     def _setup_page(self) -> None:
+        tool_header(self)
         if im.button(tr("Use setup and continue")):
             self.use_setup()
         im.set_item_tooltip(
@@ -431,10 +423,6 @@ class TTTRImageBrowserApp(ImApp):
             )
         )
         self.item_rects["use_setup"] = im.get_item_rect()
-        im.same_line()
-        if action_button("help", id="setup_help"):
-            self.help_window.show()
-        self.item_rects["setup_help"] = im.get_item_rect()
         im.separator()
         assert self.editor is not None
         x, y = im.get_cursor_screen_pos()
@@ -447,7 +435,7 @@ class TTTRImageBrowserApp(ImApp):
 
     # -- the browser page ------------------------------------------------------------------------------------ #
     def _browser_page(self, width: float, bottom: float) -> None:
-        top = TAB_H
+        top = self.top
         bar_h = float(self.toolbar_h)
         left_w = min(LEFT_MAX, max(LEFT_MIN, width * LEFT_SHARE))
         body_y = top + bar_h
@@ -457,7 +445,17 @@ class TTTRImageBrowserApp(ImApp):
         self._window("Image", (left_w, body_y, width - left_w, body_h), self._image_window)
         self._sync_table()
 
-    def _toolbar(self) -> None:
+    def _toolbar(self, next_step: str = "") -> None:
+        tool_header(
+            self,
+            example=self.load_example,
+            example_tip=tr(
+                "Simulate two small confocal scans, add them to the workspace and show them, so the "
+                "browser can be tried without data of your own."
+            ),
+            enabled=not self.model.busy,
+            separator=False,
+        )
         draw_sections(self.panels["toolbar"]["sections"], self.model, self.form, 1, True, False)
         self._fit("toolbar_h", 6.0)
 
@@ -580,7 +578,7 @@ class TTTRImageBrowserApp(ImApp):
         """What the image area says when there is nothing to draw (never an invented image)."""
         model = self.model
         if not model.current_folder:
-            text = "Open a folder with photon files (or drop one here) to see their detector-window mosaics."
+            text = tr("No image yet: pick one in the list on the left, or press Load example.")
         elif not model.current_file:
             text = "Select a file in the list to see its detector-window mosaic."
         elif model.image_error():
@@ -618,7 +616,7 @@ class TTTRImageBrowserApp(ImApp):
         if implot.begin_plot(
             "##mosaic", (width, height), implot.FLAGS_EQUAL | implot.FLAGS_NO_LEGEND
         ):
-            implot.setup_axes("x [px]", "y [px]", y_flags=implot.AXIS_FLAGS_INVERT)
+            implot.setup_axes("x (px)", "y (px)", y_flags=implot.AXIS_FLAGS_INVERT)
             if reset:
                 implot.setup_axes_limits(*limits, implot.COND_ALWAYS)
             implot.setup_axes_limits(*limits, implot.COND_ONCE)
@@ -666,7 +664,7 @@ class TTTRImageBrowserApp(ImApp):
                 0.0, float(max(1.0, xs.max())) * 1.05, -1.0, 256.0, implot.COND_ALWAYS
             )
             implot.plot_line("Pixels", xs, ys)
-            lo = implot.drag_line_y(1, float(low), (255, 210, 60, 255), 2.0)
+            lo = implot.drag_line_y(1, float(low), readable((255, 210, 60, 255)), 2.0)
             hi = implot.drag_line_y(2, float(high), (255, 120, 60, 255), 2.0)
             if lo.modified or hi.modified:
                 a, b = sorted((float(lo.value), float(hi.value)))

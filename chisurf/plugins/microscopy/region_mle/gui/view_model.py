@@ -484,9 +484,9 @@ class RegionMleViewModel(MleObserverMixin):
     def can_run(self) -> tuple[bool, str]:
         """Return ``(ok, reason)`` describing whether a run is possible."""
         if not self.files:
-            return False, "No imaging files selected."
+            return False, "Pick the imaging files in the Input section first."
         if not self.irf_files:
-            return False, "No IRF file selected."
+            return False, "Pick the measured instrument response (IRF) first."
         return True, ""
 
     def preview_regions(self) -> None:
@@ -505,7 +505,7 @@ class RegionMleViewModel(MleObserverMixin):
         from ..core.region_mle import region_preview
 
         if not self.files:
-            self.status_text = "No imaging files selected."
+            self.status_text = "Pick the imaging files in the Input section first."
             self.notify("done")
             return
 
