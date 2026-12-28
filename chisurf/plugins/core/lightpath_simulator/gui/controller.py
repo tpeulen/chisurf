@@ -420,6 +420,8 @@ class LightPathController:
         self.status = (
             f"Simulation produced {len(result.get('detector_signals', []))} detector/dye signals."
         )
+        for warning in result.get("warnings") or []:
+            self.status += f"\n{warning}"
 
     def poll(self):
         if self._future is not None and self._future.done():
