@@ -269,7 +269,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "cc9a342fa3e6daf4932ac9a28ea028a1fe8e6e2321139eae4e71e51dfcf4df6a",
+    "sha256": "90a5fa21584afd69b41472e4b250c47987837bf155eb20996b3a741e50437a55",
     "status": "ai-reviewed"
   },
   "plugins/burst_selection.md": {
@@ -598,7 +598,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "8d0207f460480e3f14db9da05e48878dbd6e8f96971a7f19dd65fb88d8b8cb7d",
+    "sha256": "616428f7eb741c70c615e8cb63d91b1a4ce472ceda0f2f93faea74eb8b2f0b9a",
     "status": "ai-reviewed"
   },
   "plugins/kappa2_dist.md": {

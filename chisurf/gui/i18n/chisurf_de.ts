@@ -89971,6 +89971,10 @@ s (κ): structure parameter (z0 / w0)</source>
             <source>The VV and VH detectors respond with different widths. The rotation of the dye is less certain then; the lifetimes hardly change.</source>
             <translation>Die Detektoren für VV und VH antworten unterschiedlich breit. Die Rotation des Farbstoffs ist dann weniger sicher; die Lebensdauern ändern sich kaum.</translation>
         </message>
+        <message>
+            <source>The dye's rotational correlation time. 0: fitted to VV and VH together with the IRF. Needs VV | VH halves.</source>
+            <translation>Die Rotationskorrelationszeit des Farbstoffs. 0: zusammen mit der IRF an VV und VH angepasst. Braucht VV | VH-Hälften.</translation>
+        </message>
     </context>
     <context>
         <name>SimulationSetup</name>

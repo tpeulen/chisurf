@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import base64
 import datetime
+import functools
 import json
 import logging
 import threading
@@ -534,6 +535,23 @@ ROW_PURPOSE = {
 
 #: The number cells of a role table row that holds none.
 _NO_NUMBERS = {k: None for k in ("g", "veff", "taud", "w0", "s", "cpm", "bg", "fwhm")}
+
+
+@functools.cache
+def _number_columns() -> dict[str, tuple[str, str]]:
+    """``{cell: (title, format)}`` of the number cells, as ``data_selection.view.json`` declares their columns."""
+    found: dict[str, tuple[str, str]] = {}
+
+    def walk(node: Any) -> None:
+        if isinstance(node, dict) and node.get("key") in _NO_NUMBERS and "format" in node:
+            found[node["key"]] = (node["title"], node["format"])
+        for child in node.values() if isinstance(node, dict) else node:
+            if isinstance(child, (dict, list)):
+                walk(child)
+
+    walk(json.loads((HERE / "data_selection.view.json").read_text(encoding="utf-8")))
+    return found
+
 
 #: The colour of the step's warning line (missing calibration files).
 WARNING_COLOUR = (240, 190, 80, 255)
@@ -1060,13 +1078,14 @@ class BurstDataSelectionApp(TourTarget, ImApp):
                     s=float(volume["s"]),
                     cpm=float(volume.get("brightness_khz", float("nan"))),
                 )
+        # Columns that do not fit into the table are left out: every number is here, too.
         numbers = [
-            f"{k} {cells[k]:.3g}"
-            for k in ("g", "veff", "taud", "w0", "s", "cpm", "bg", "fwhm")
+            f"{tr(title)}: {fmt % cells[k]}"
+            for k, (title, fmt) in _number_columns().items()
             if isinstance(cells.get(k), float) and cells[k] == cells[k]
         ]
         if numbers:
-            cells["tip"] += " (" + ", ".join(numbers) + ")"
+            cells["tip"] += "\n" + "\n".join(numbers)
         if busy:
             cells["info"] = tr("computing …")
         elif (

@@ -139,7 +139,7 @@
                 "attr": "source",
                 "not_equals": "reference"
               },
-              "description": "The dye's rotational correlation time. 0: read from the data (the time at which the IRFs of VV and VH have one shape). Needs VV | VH halves."
+              "description": "The dye's rotational correlation time. 0: fitted to VV and VH together with the IRF. Needs VV | VH halves."
             },
             {
               "type": "choice",
