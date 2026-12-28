@@ -317,6 +317,9 @@ class TourTarget:
         r = rect if rect is not None else self._current_item_rect()
         if r is not None:
             self.item_rects[name] = tuple(r)
+            reveal = getattr(getattr(self, "tour", None), "reveal", None)
+            if callable(reveal):
+                reveal(name, r)
 
     def _current_item_rect(self):
         import emtk.im as _im
@@ -389,6 +392,8 @@ class EmTkGuidedTour:
         self._step_used = False
         #: Dock windows still to be tried for the step's control; ``None`` before the search.
         self._trials: list[tuple[Any, str]] | None = None
+        #: The step's control has not been scrolled to yet (:meth:`reveal`).
+        self._to_reveal = False
         self._trial_frames = 0
         self._tabs_before: list[tuple[Any, dict]] = []
         self.get_target_rect = get_target_rect
@@ -489,6 +494,26 @@ class EmTkGuidedTour:
             self._missing_frames = 0
             self.step_idx -= 1
             self._notify_change()
+
+    def reveal(self, name: str, rect: tuple[float, float, float, float]) -> None:
+        """Scroll the window that draws the control *name* to it, once per step.
+
+        Called while the control is drawn. A step about a plot below the visible part of a page
+        marked nothing.
+        """
+        if not self.active or not self._to_reveal:
+            return
+        if name != self._target_key(self.steps[self.step_idx].get("target")):
+            return
+        (left, top), (width, height) = im.get_window_pos(), im.get_window_size()
+        if not left <= rect[0] + rect[2] / 2.0 <= left + width:
+            return  # a place of another window: a form keeps those of all its pages
+        self._to_reveal = False
+        if im.get_scroll_max_y() <= 0.0 or (top <= rect[1] and rect[1] + rect[3] <= top + height):
+            return
+        above = max(0.0, (height - rect[3]) / 2.0)
+        im.set_scroll_y(max(0.0, im.get_scroll_y() + rect[1] - top - above))
+        _safe_request_frame()
 
     @staticmethod
     def _target_key(target: Any) -> str:
@@ -722,6 +747,7 @@ class EmTkGuidedTour:
 
     def _notify_change(self) -> None:
         self._trials = None
+        self._to_reveal = True
         if 0 <= self.step_idx < len(self.steps):
             self._forget_old_place(self.steps[self.step_idx])
             self._bring_forward(self.steps[self.step_idx])

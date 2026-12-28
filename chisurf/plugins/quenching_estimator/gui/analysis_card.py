@@ -814,7 +814,8 @@ class AnalysisCard(CardShell):
                 self.show_help()
             im.separator()
         draw_sections(panel.get("sections") or [], self.model, self.form)
-        self.item_rects.update(self.form.rects)
+        for name, rect in self.form.rects.items():
+            self.remember(name, rect)
 
     def serve_dialog_request(self) -> None:
         """Open the folder dialog the model asked for."""
