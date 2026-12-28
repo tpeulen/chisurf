@@ -299,6 +299,7 @@ jobs:
           print(len(bff.fetch_data(names)), 'rotamer files')"
 
       - name: Run tests with coverage (Linux)
+        id: tests
         if: runner.os == 'Linux'
         run: |
           xvfb-run -a pixi run --environment test test-shard \
@@ -306,13 +307,26 @@ jobs:
 
       # chimol's web page in a real browser: marked slow, and one system is enough. Chromium draws
       # with the software renderer it brings along (chisurf/plugins/chimol/test/page_server.py).
-      - name: Browser tests (Linux)
-        if: runner.os == 'Linux' && matrix.shard == 2 && !cancelled()
+      # A download that fails is this step's failure; the tests above have run and are reported.
+      - name: Install Chromium for the browser tests
+        id: chromium
+        if: matrix.shard == 2 && (steps.tests.outcome == 'success' || steps.tests.outcome == 'failure') && !cancelled()
         run: |
-          pixi run --environment test python -m pip install --no-deps \
-            playwright==1.59.0 greenlet==3.5.6 pyee==13.0.1
-          pixi run --environment test python -m playwright install --with-deps --only-shell chromium
-          cd "$GITHUB_WORKSPACE"
+          echo "PLAYWRIGHT_BROWSERS_PATH=$RUNNER_TEMP/chromium" >> "$GITHUB_ENV"
+          export PLAYWRIGHT_BROWSERS_PATH="$RUNNER_TEMP/chromium"
+          for i in 1 2 3; do
+            pixi run --environment test python -m pip install --no-deps \
+              playwright==1.59.0 greenlet==3.5.6 pyee==13.0.1 &&
+              pixi run --environment test python -m playwright install --with-deps --only-shell chromium &&
+              exit 0
+            echo "Chromium was not installed (attempt $i of 3)"; sleep 30
+          done
+          echo "::error::Chromium could not be installed: the browser tests did not run"
+          exit 1
+
+      - name: Browser tests (Linux)
+        if: steps.chromium.outcome == 'success' && !cancelled()
+        run: |
           t=chisurf/plugins/chimol/test
           pixi run --environment test python test/shards.py extra browser -v -m slow --timeout=300 \
             $t/test_browser_render.py $t/test_browser_menus.py $t/test_browser_nerd_stats.py \
