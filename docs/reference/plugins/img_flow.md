@@ -65,9 +65,14 @@ same factor with nothing looking wrong.
 
 * A photon file fills in **Pixel dwell (µs)**, **Line time (ms)** and **Frame time (ms)**. They are
   measured from the scanner's markers, so the way back of the beam is included.
-* An image file has no times and leaves the fields as they are: enter them. A line or frame time of 0
-  is derived from the dwell, without the way back of the beam. For a scan of 256 × 256 pixels
-  of 20 µs with a frame time of 1.66 s this makes every velocity 27 % too high.
+* An image file has no times: enter them. Times that you entered, or that the detector setup gave,
+  stay when the next file is opened; the times of a photon file do not, because they belong to that
+  file. A line or frame time of 0 is derived from the dwell, without the way back of the beam. For a
+  scan of 256 × 256 pixels of 20 µs with a frame time of 1.66 s this makes every velocity 27 % too
+  high.
+* The lines at the top of **Scanner** say which three times are used and where each comes from. If
+  the image has no times and nobody gave any, a line below them says so. The report of a map names the times
+  it was made with.
 * The pixel size is never filled in from the file. Take it from the acquisition software.
 
 ## Results
