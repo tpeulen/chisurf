@@ -1538,7 +1538,7 @@ class ChiSurfAPI:
         return {"ok": True, "status": "alive-local"}
 
     def session_describe(self) -> dict[str, Any]:
-        if self.client is not None:
+        if self.mode == "server" and self.client is not None:
             return self.client.session__describe()
         return {
             "ok": True,
@@ -1549,7 +1549,7 @@ class ChiSurfAPI:
         }
 
     def session_snapshot(self) -> dict[str, Any]:
-        if self.client is not None:
+        if self.mode == "server" and self.client is not None:
             return self.client.session__snapshot()
         return {
             "ok": True,
