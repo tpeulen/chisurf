@@ -852,6 +852,16 @@ class Measurement:
             # and read again; a file that still cannot be opened is what the error says it is.
             handle = cls.open_after_writer(path)
             break
+        else:
+            if not writable and handle.n_objects() and not len(handle.tags()):
+                # A commit takes the old tags away before it writes the new ones. A reader that
+                # opens the file in between finds the objects and nothing about them: no burst
+                # table, no results beside the bursts. Read again after that writer. A container
+                # that has no tags at all, or whose writer goes on, is read as it is.
+                with contextlib.suppress(PtoMfdbError):
+                    again = cls.open_after_writer(path, timeout=5.0)
+                    handle.close()
+                    handle = again
         self = cls(handle, Path(path), writable=writable)
         self._lock = lock
         self._instrument_uid = _primary_uid(handle)
