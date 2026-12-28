@@ -383,6 +383,10 @@ class EmTkGuidedTour:
         self.owner = owner
         self._missing_frames = 0
         self._step_used = False
+        #: Dock windows still to be tried for the step's control; ``None`` before the search.
+        self._trials: list[tuple[Any, str]] | None = None
+        self._trial_frames = 0
+        self._tabs_before: list[tuple[Any, dict]] = []
         self.get_target_rect = get_target_rect
         self.on_step_change = on_step_change
         self.active = False
@@ -636,8 +640,75 @@ class EmTkGuidedTour:
         window = manager.windows[name]
         return getattr(window, "frame", None) or manager.tab_rect(name)
 
+    def _forget_old_place(self, step: dict[str, Any]) -> None:
+        """Drop the place a step's control was drawn at before this step.
+
+        A tool keeps the places of what it drew last; a control behind another tab has not been
+        drawn since, and its old place would mark something else.
+        """
+        key = self._target_key(step.get("target"))
+        for holder in (self.owner, getattr(self.owner, "gui", None)):
+            places = getattr(holder, "item_rects", None)
+            if isinstance(places, dict):
+                places.pop(key, None)
+        for form in self._forms():
+            form.rects.pop(key, None)
+
+    def _look_behind_tabs(self, shown: bool) -> bool:
+        """Bring the tab forward that holds the step's control; ``True`` while still looking.
+
+        The user may have left any tab in front. A control that is not drawn is looked for behind
+        the others, one after the other; where none has it, the tabs go back to where they were.
+        Once per step: a tab the user picks later stays.
+        """
+        if shown:
+            if self._trials:  # found behind the tab tried last: only its region changes
+                manager, key = self._trials[0]
+                self._tabs_back(keep=(manager, manager.region_of(key)))
+            self._trials = []
+            return False
+        if self._trials is None:
+            if self._missing_frames < 2 or at_work(self.owner):
+                return False
+            hidden = [
+                (manager, key)
+                for manager, key, _title in self._dock_windows()
+                if manager.region_of(key) is not None
+                and manager.windows[key].visible
+                and not manager.is_shown(key)
+            ]
+            self._tabs_before = [
+                (m, dict(m.selected)) for m in {id(m): m for m, _key in hidden}.values()
+            ]
+            self._trials, self._trial_frames = hidden, 0
+        elif self._trials:
+            self._trial_frames += 1
+            if self._trial_frames < 2:
+                return True
+            self._tabs_back()
+            self._trials, self._trial_frames = self._trials[1:], 0
+        if not self._trials:
+            return False
+        manager, key = self._trials[0]
+        manager.focus(key)
+        _safe_request_frame()
+        return True
+
+    def _tabs_back(self, keep: tuple[Any, Any] = (None, None)) -> None:
+        """Put the tabs in front that were before the search, except in the region *keep*."""
+        for manager, selected in self._tabs_before:
+            for region in {*selected, *manager.selected}:
+                if (manager, region) == keep:
+                    continue
+                if region in selected:
+                    manager.selected[region] = selected[region]
+                else:
+                    manager.selected.pop(region, None)
+
     def _notify_change(self) -> None:
+        self._trials = None
         if 0 <= self.step_idx < len(self.steps):
+            self._forget_old_place(self.steps[self.step_idx])
             self._bring_forward(self.steps[self.step_idx])
         if callable(self.on_step_change) and 0 <= self.step_idx < len(self.steps):
             self.on_step_change(self.step_idx, self.steps[self.step_idx])
@@ -665,7 +736,8 @@ class EmTkGuidedTour:
         # An awaited control that the tool does not show in its present state (another page, an
         # example hidden while a device is connected) cannot be used: Next must not wait for it.
         shown = not target or target_rect is not None or not callable(self.get_target_rect)
-        self._missing_frames = 0 if shown else self._missing_frames + 1
+        looking = self._look_behind_tabs(shown)
+        self._missing_frames = 0 if shown else self._missing_frames + (not looking)
 
         # The card is as tall as its text, measured at the width it is drawn at, up to 60 % of the
         # window; a longer text scrolls. An estimate from the number of characters cut the last lines

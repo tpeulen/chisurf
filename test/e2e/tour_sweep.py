@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import importlib
 import logging
+import os
 import re
 import threading
 import time
@@ -276,6 +277,14 @@ def load_example(driver, tour, step):
     return True
 
 
+def other_tabs_in_front(tour):
+    """Leave the windows of the tool as a user may have: in every region the last tab in front."""
+    for manager in {id(m): m for m, _key, _title in tour._dock_windows()}.values():
+        for keys in manager.tabs.values():
+            if len(keys) > 1:
+                manager.focus(keys[-1])
+
+
 def close_help(app, driver):
     """Close a help window the step opened, with Escape, as a user does before reading on."""
     owners = [app, *(v for k, v in vars(app).items() if k.endswith("gui") and v is not None)]
@@ -402,6 +411,9 @@ def walk_tour(harness, plugin_id, result, png_path):
                 if plugin_id not in harness.NO_GUIDE:
                     result["errors"].append("the tool has no guided tour")
                 return
+            if os.environ.get("CHISURF_TOUR_TABS") == "other":
+                other_tabs_in_front(tour)
+                driver.frame(2)
             tour.start()
             driver.frame(3)
             if not tour.active:

@@ -72,14 +72,14 @@ class AccurateFretGui(TourTarget):
         self.help_window = EmTkHelpWindow(
             title="Accurate FRET — Help & Reference",
             resource=Path(__file__).with_name("help.md"),
-            owner=model,
+            owner=self,
             on_start_guide=self.start_guide,
             size=(700.0, 520.0),
         )
         self.tour = EmTkGuidedTour(
             steps=Path(__file__).with_name("guide.json"),
             get_target_rect=lambda key: self.item_rects.get(key),
-            owner=model,
+            owner=self,
             wait_for_controls=True,
             on_step_change=lambda _index, step: self.reveal(
                 self.tour._target_key(step.get("target"))

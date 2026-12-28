@@ -125,12 +125,13 @@ def test_a_step_opens_the_folded_section_its_control_lies_in():
 
 def test_a_step_about_the_input_marks_its_buttons_too():
     """The card keeps off *Use selected* and *Load example*: the step asks to press one of them."""
-    tool = _Tool(
+    tool = _Tool()
+    tour = _tour(tool, {"title": "t", "text": "x", "target": "workspace_input_rows"})
+    tool.form.rects.update(  # as drawn once the step is shown
         workspace_input_rows=(0.0, 100.0, 400.0, 80.0),
         workspace_input_example=(0.0, 200.0, 170.0, 16.0),
         load_example=(0.0, 700.0, 170.0, 16.0),  # another button, far from the table
     )
-    tour = _tour(tool, {"title": "t", "text": "x", "target": "workspace_input_rows"})
     assert tour.target_rect() == (0.0, 100.0, 400.0, 116.0)
 
 
