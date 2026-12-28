@@ -435,7 +435,7 @@ def test_the_lifetime_map_tab_is_empty_with_a_message_then_a_picture_with_axes(a
     fitted(app, drv, files)
     app.docks.focus("Lifetime map")
     strings = drv.draw(3).strings
-    assert "x [px]" in strings and "y [px]" in strings
+    assert "x (px)" in strings and "y (px)" in strings
     x, y, w, h = app.item_rects["Lifetime map"]
     assert w > 300 and h > 300
 

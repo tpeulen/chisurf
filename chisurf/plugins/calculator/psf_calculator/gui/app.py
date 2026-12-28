@@ -246,19 +246,19 @@ class PSFApp(TourTarget, ImApp):
             plane, (u, v), labels = (
                 volume[nz // 2],
                 (nx * px, ny * px),
-                (tr("x [nm]"), tr("y [nm]")),
+                (tr("x (nm)"), tr("y (nm)")),
             )
         elif axis == "XZ":
             plane, (u, v), labels = (
                 volume[:, ny // 2, :],
                 (nx * px, nz * dz),
-                (tr("x [nm]"), tr("z [nm]")),
+                (tr("x (nm)"), tr("z (nm)")),
             )
         else:
             plane, (u, v), labels = (
                 volume[:, :, nx // 2],
                 (ny * px, nz * dz),
-                (tr("y [nm]"), tr("z [nm]")),
+                (tr("y (nm)"), tr("z (nm)")),
             )
         plane = np.asarray(plane)[
             ::-1

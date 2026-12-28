@@ -283,7 +283,7 @@ def test_the_tracks_table_lists_the_true_net_displacements(app, drv, truth):
         assert row["net"] == pytest.approx(true_net(truth, y0, x0, y1, x1), abs=1.0)
     drv.click_text("Tracks")  # the tab
     strings = drv.draw(2).strings
-    assert {"#", "Points", "Frames", "Net [px]"} <= set(strings)
+    assert {"#", "Points", "Frames", "Net (px)"} <= set(strings)
 
 
 # ── 2. every scenario on the simulated truth ───────────────────────────────────────────────────────────────── #
@@ -599,7 +599,7 @@ def test_every_view_is_drawn_after_a_run(app, drv):
         ("Trajectories", {"x / px", "y / px"}),
         ("MSD", {"lag", "MSD", "measured", "fit"}),
         ("Track lengths", {"track length / frames", "tracks"}),
-        ("Tracks", {"#", "Points", "Frames", "Net [px]"}),
+        ("Tracks", {"#", "Points", "Frames", "Net (px)"}),
     ):
         drv.click_text(tab)
         strings = set(drv.draw(2).strings)
@@ -787,10 +787,10 @@ def test_the_tracks_table_header_sorts_by_value_and_a_row_click_changes_nothing(
     nets = {f"{r['net']:.2f}" for r in app.model.track_table_rows()}
     unsorted = table_values(drv, nets)
     assert len(unsorted) == 6
-    drv.click(header_rect(drv, "Net [px]"))
+    drv.click(header_rect(drv, "Net (px)"))
     ascending = table_values(drv, nets)
     assert ascending == sorted(unsorted, key=float)
-    drv.click(header_rect(drv, "Net [px]"))
+    drv.click(header_rect(drv, "Net (px)"))
     assert table_values(drv, nets) == sorted(unsorted, key=float, reverse=True)
     before = app.model.export_settings()
     drv.click_text(unsorted[0])

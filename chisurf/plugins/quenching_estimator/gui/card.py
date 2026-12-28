@@ -724,7 +724,7 @@ class QuestCard(CardShell):
         if getattr(self.chimol, "error", ""):
             im.text_disabled(f"ChiMOL unavailable ({self.chimol.error}); showing CA / P trace.")
         if implot3d.begin_plot("##questmol", (-1, -1)):
-            implot3d.setup_axes("x [Å]", "y [Å]", "z [Å]")
+            implot3d.setup_axes("x (Å)", "y (Å)", "z (Å)")
             implot3d.plot_line("backbone", trace[:, 0], trace[:, 1], trace[:, 2])
             if donor is not None:
                 implot3d.plot_scatter(

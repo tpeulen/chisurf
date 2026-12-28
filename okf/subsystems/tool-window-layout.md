@@ -114,8 +114,9 @@ seconds without a Stop (`no stop`).
 
 # Texts
 
-- Units in the label, in round brackets: `Bin width (ms)`. Older labels with square brackets remain
-  until their tool is touched.
+- Units in the label, in round brackets: `Bin width (ms)`; also on the axes of images and in the heads of
+  tables. `test/test_view_spec_labels.py` checks the specs. The parameters of a fit (`D[µm²/s]`) and the
+  columns of exported files keep theirs.
 - Captions written out; an abbreviation only where the field uses it (FRET, IRF, HMM).
 - A saved setting is an extra, not the input: a section that takes only setups shows one line while the
   workspace has none (`input_section`), not an empty table.

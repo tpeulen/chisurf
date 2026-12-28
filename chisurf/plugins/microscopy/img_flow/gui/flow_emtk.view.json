@@ -79,7 +79,7 @@
         {
           "type": "value",
           "attr": "tile",
-          "label": "Tile [px]",
+          "label": "Tile (px)",
           "kind": "int",
           "minimum": 4,
           "maximum": 512,
@@ -99,7 +99,7 @@
         {
           "type": "value",
           "attr": "distance",
-          "label": "Pair distance [px]",
+          "label": "Pair distance (px)",
           "kind": "int",
           "minimum": 1,
           "maximum": 128,
@@ -129,7 +129,7 @@
             {
               "type": "value",
               "attr": "pixel_duration_us",
-              "label": "Pixel dwell [µs]",
+              "label": "Pixel dwell (µs)",
               "kind": "float",
               "decimals": 3,
               "minimum": 0.001,
@@ -141,7 +141,7 @@
             {
               "type": "value",
               "attr": "frame_duration_ms",
-              "label": "Frame time [ms]",
+              "label": "Frame time (ms)",
               "kind": "float",
               "decimals": 4,
               "minimum": 0.0,
@@ -153,7 +153,7 @@
             {
               "type": "value",
               "attr": "line_duration_ms",
-              "label": "Line time [ms]",
+              "label": "Line time (ms)",
               "kind": "float",
               "decimals": 4,
               "minimum": 0.0,
@@ -165,7 +165,7 @@
             {
               "type": "value",
               "attr": "pixel_size_nm",
-              "label": "Pixel size [nm]",
+              "label": "Pixel size (nm)",
               "kind": "float",
               "decimals": 2,
               "minimum": 0.01,
@@ -199,7 +199,7 @@
             {
               "type": "value",
               "attr": "step",
-              "label": "Tile step [px]",
+              "label": "Tile step (px)",
               "kind": "int",
               "minimum": 0,
               "maximum": 512,
@@ -300,28 +300,28 @@
             "columns": [
               {
                 "key": "x",
-                "title": "x [µm]",
+                "title": "x (µm)",
                 "width": 80,
                 "format": "%.4g",
                 "description": "Tile centre along the fast scan axis."
               },
               {
                 "key": "y",
-                "title": "y [µm]",
+                "title": "y (µm)",
                 "width": 80,
                 "format": "%.4g",
                 "description": "Tile centre along the slow scan axis."
               },
               {
                 "key": "vx",
-                "title": "vx [µm/s]",
+                "title": "vx (µm/s)",
                 "width": 90,
                 "format": "%.4g",
                 "description": "Velocity along the fast scan axis."
               },
               {
                 "key": "vy",
-                "title": "vy [µm/s]",
+                "title": "vy (µm/s)",
                 "width": 90,
                 "format": "%.4g",
                 "description": "Velocity along the slow scan axis."
@@ -335,7 +335,7 @@
               },
               {
                 "key": "angle",
-                "title": "Angle [°]",
+                "title": "Angle (°)",
                 "width": 80,
                 "format": "%.4g",
                 "description": "Direction measured from the fast scan axis."

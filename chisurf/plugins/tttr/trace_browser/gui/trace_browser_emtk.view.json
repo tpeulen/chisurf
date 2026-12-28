@@ -78,7 +78,7 @@
       "description": "Show only the files whose rating passes: all, at least 1, 2 or 3 stars, or only unrated files."
     },
     {
-      "type": "value", "attr": "window_ms", "label": "Bin window [ms]", "kind": "float",
+      "type": "value", "attr": "window_ms", "label": "Bin window (ms)", "kind": "float",
       "minimum": 0.001, "maximum": 10000.0, "decimals": 3, "step": 0.1,
       "description": "Width of the time bins of the intensity trace in milliseconds. Changing it loads the trace of the selected file again."
     },

@@ -31,7 +31,7 @@ class Tool:
     maps: dict[str, str] = field(default_factory=dict)
     #: patched ``compute_windows`` target of the cancel check (module, attribute)
     compute_hook: tuple[str, str] = ("chisurf.core.fluorescence.imaging", "compute_windows")
-    #: axis labels of tabs that do not draw 'x [px]' / 'y [px]'
+    #: axis labels of tabs that do not draw 'x (px)' / 'y (px)'
     axes: dict[str, tuple[str, str]] = field(default_factory=dict)
     #: tabs that are empty until the user asks for them (they say how)
     optional: tuple[str, ...] = ()
@@ -395,7 +395,7 @@ def every_tab_draws_empty_with_a_message_and_populated_with_a_picture(
         drv.draw(3)
         rect = app.item_rects.get(tab)
         assert rect and rect[2] > 100 and rect[3] > 100, (tab, rect)
-        xl, yl = tool.axes.get(tab, ("x [px]", "y [px]"))
+        xl, yl = tool.axes.get(tab, ("x (px)", "y (px)"))
         assert xl in drv.draw(1).strings and yl in drv.draw(1).strings, (
             f"{tab}: the image has no axes"
         )
@@ -666,8 +666,8 @@ def every_control_has_a_tooltip(app: Any, drv: Driver, path: Any, tool: Tool) ->
 def texts_apart(painter: Any, ignore: tuple = ()) -> None:
     ignore = (
         *ignore,
-        "x [px]",
-        "y [px]",
+        "x (px)",
+        "y (px)",
     )  # a rotated axis label is recorded as a horizontal box over the tick labels
     """No two drawn strings overlap (a path in a file field is clipped by its field, so it is left out)."""
     from test.gui.emtk_layout_checks import _overlap, boxes

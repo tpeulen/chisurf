@@ -506,7 +506,7 @@ class DockingCard(CardShell):
             return
         xyz, chains = back
         if implot3d.begin_plot("##dockstruct", (-1, -1), implot3d.FLAGS_NO_LEGEND):
-            implot3d.setup_axes("x [Å]", "y [Å]", "z [Å]")
+            implot3d.setup_axes("x (Å)", "y (Å)", "z (Å)")
             for i, chain in enumerate(dict.fromkeys(chains)):
                 pts = xyz[chains == chain]
                 colour = tuple(c / 255 for c in CURVE_COLOURS[i % len(CURVE_COLOURS)])

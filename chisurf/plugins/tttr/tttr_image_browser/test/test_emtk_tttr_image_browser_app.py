@@ -645,7 +645,7 @@ def test_the_app_draws_empty_and_populated_at_both_sizes(size, photon_folder):
     assert any(s.startswith("G|G") for s in full.strings) and any(
         s.startswith("R|G") for s in full.strings
     )
-    assert "x [px]" in full.strings and "level" in full.strings
+    assert "x (px)" in full.strings and "level" in full.strings
     app.pending_page = "setup"
     for _ in range(3):
         setup = RecordingPainter()

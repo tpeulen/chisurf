@@ -117,7 +117,7 @@
                "tooltip": "The routing channel: the detector of a photon, the marker channel of a marker."},
               {"key": "micro", "title": "Micro time", "width": 80, "shade": false,
                "tooltip": "The micro time: TCSPC channel of a photon after the laser pulse (a marker's micro time carries no arrival time; Leica SP8 files keep the marker bits there)."},
-              {"key": "macro", "title": "Macro time [ms]", "width": 130, "min_width": 84, "format": "%.6f", "shade": false,
+              {"key": "macro", "title": "Macro time (ms)", "width": 130, "min_width": 84, "format": "%.6f", "shade": false,
                "tooltip": "The macro time in milliseconds (macro-time units times the header's resolution; raw units when the resolution is unknown)."}
             ]
           }

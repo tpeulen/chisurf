@@ -147,7 +147,7 @@ _SPECS: dict[str, PotentialSpec] = {
                 ),
                 PotentialParam(
                     "cutoff",
-                    "Native cutoff [Å]",
+                    "Native cutoff (Å)",
                     "float",
                     6.5,
                     0.0,
@@ -197,7 +197,7 @@ _SPECS: dict[str, PotentialSpec] = {
                 ),
                 PotentialParam(
                     "probe",
-                    "Probe-radius [Å]",
+                    "Probe-radius (Å)",
                     "float",
                     1.0,
                     0.0,
@@ -207,7 +207,7 @@ _SPECS: dict[str, PotentialSpec] = {
                 ),
                 PotentialParam(
                     "radius",
-                    "Radius [Å]",
+                    "Radius (Å)",
                     "float",
                     2.5,
                     0.0,

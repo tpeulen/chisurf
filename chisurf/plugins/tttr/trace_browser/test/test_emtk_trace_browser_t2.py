@@ -218,7 +218,7 @@ def test_browser_page_draws_empty_and_populated(size, data_dir):
             "Open",
             "Clear caches",
             "Include subfolders",
-            "Bin window [ms]",
+            "Bin window (ms)",
             "Y min",
             "Y max",
             "No folder selected",

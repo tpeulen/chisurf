@@ -73,7 +73,7 @@ def test_no_text_is_clipped_or_overlaps_other_text(app, photon_folder, size):
     texts = [t for t in drv.draw(1).texts if str(t[5]).strip()]
     image, levels = app.item_rects["image"], app.item_rects["levels"]
     vertical = {
-        "y [px]",
+        "y (px)",
         "level",
     }  # axis titles drawn turned: the recorder reports their unturned box
     widgets = [

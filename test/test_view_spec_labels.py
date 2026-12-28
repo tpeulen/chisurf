@@ -38,3 +38,28 @@ def test_a_number_whose_tooltip_knows_the_unit_shows_it():
             if label and told and not field.get("suffix") and not _SHOWN.search(label):
                 missing.append(f"{path.relative_to(ROOT)}: {label!r} ({told.group(0)})")
     assert not missing, "\n".join(missing)
+
+
+def _labels(node):
+    """The captions of a spec: fields, buttons, table columns, sections."""
+    if isinstance(node, dict):
+        for key, value in node.items():
+            if key in ("label", "title", "caption") and isinstance(value, str):
+                yield value
+            else:
+                yield from _labels(value)
+    elif isinstance(node, list):
+        for value in node:
+            yield from _labels(value)
+
+
+def test_units_stand_in_round_brackets():
+    """One way to write a unit: "Bin width (ms)", never "Bin width [ms]" in the next tool."""
+    square = re.compile(r"\S\s*[±]?\[(?:1/)?[^\]\d][^\]]{0,12}\]$")
+    found = [
+        f"{path.relative_to(ROOT)}: {label!r}"
+        for path in sorted((ROOT / "chisurf").rglob("*.view.json"))
+        for label in _labels(json.loads(path.read_text(encoding="utf-8")))
+        if square.search(label)
+    ]
+    assert not found, "\n".join(found)

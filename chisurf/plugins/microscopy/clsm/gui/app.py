@@ -617,7 +617,7 @@ class ClsmApp(TourTarget, ImApp):
 
     def _draw_decay(self):
         if implot.begin_plot("Selected pixel decays", (-1, -1)):
-            implot.setup_axes("Time [ns]", "Photon counts")
+            implot.setup_axes("Time (ns)", "Photon counts")
             implot.setup_axis_scale(implot.AXIS_Y1, implot.SCALE_LOG10)
             implot.setup_legend()
             for series in self.model.decay_series():

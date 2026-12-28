@@ -946,7 +946,7 @@ class MleNativeApp(TourTarget, ImApp):
         # a plot per detector and binning, zoomed onto the IRF once; the user zooms out from there
         plot_id = f"IRF##irf{session.current_detector}{session.settings.micro_time_binning}"
         if implot.begin_plot(plot_id, (-1, -1)):
-            implot.setup_axes("Micro-time channel [bin]", "Counts")
+            implot.setup_axes("Micro-time channel (bin)", "Counts")
             # the legend in a row over the plot: inside it covered the prompt of the decay
             implot.setup_legend(
                 implot.LOCATION_NORTH, implot.LEGEND_FLAGS_OUTSIDE | implot.LEGEND_FLAGS_HORIZONTAL

@@ -184,7 +184,7 @@ def test_view_model_drives_the_whole_flow():
 def test_the_frame_time_is_in_milliseconds_like_its_header():
     """The table's frame column carries the unit its label promises.
 
-    ``Frame [ms]`` is the only number in the panel that prices the
+    ``Frame (ms)`` is the only number in the panel that prices the
     precision/time trade-off, and it is a scan line repeated ``ny`` times --
     so it must be the line time (already in ms) times ``ny``, spelled the same
     way the CLI spells it (``line * ny * 1e3``). A frame column left in

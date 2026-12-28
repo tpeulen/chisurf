@@ -21,7 +21,7 @@ class ImageCanvas:
         self.image_label = str(image_label)
         self.image_unit = str(image_unit)
         #: What a column and a row of the image are; pixels unless the caller says otherwise.
-        self.axis_labels = ("x [px]", "y [px]")
+        self.axis_labels = ("x (px)", "y (px)")
         #: ``(positions, captions)`` of the ticks of the x and y axis; ``None``: the pixel numbers.
         self.axis_ticks = (None, None)
         self.z = 0

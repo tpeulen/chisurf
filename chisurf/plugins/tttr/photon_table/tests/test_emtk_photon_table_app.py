@@ -178,7 +178,7 @@ def test_the_native_table_binds_the_same_rows_and_columns(sample):
         "Kind",  # new
         "Channel",
         "Micro time",
-        "Macro time [ms]",
+        "Macro time (ms)",
     ]
 
 

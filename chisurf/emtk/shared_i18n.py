@@ -439,8 +439,8 @@ _ROWS = (
         "Restaurar a imagem inteira após zoom ou deslocamento.",
         "Показать всё изображение после масштабирования или перемещения.",
     ),
-    ("x [px]", "x [px]", "x [px]", "x [px]", "x [px]", "x [пикс.]"),
-    ("y [px]", "y [px]", "y [px]", "y [px]", "y [px]", "y [пикс.]"),
+    ("x (px)", "x (px)", "x (px)", "x (px)", "x (px)", "x [пикс.]"),
+    ("y (px)", "y (px)", "y (px)", "y (px)", "y (px)", "y [пикс.]"),
     (
         "Detected/selected",
         "Erkannt/ausgewählt",
