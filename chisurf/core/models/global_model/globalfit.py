@@ -31,6 +31,14 @@ def _stack_per_fit(arrays: list) -> np.ndarray:
         return out
 
 
+def single_fits(fit) -> list[Fit]:
+    """The fits of one curve each that *fit* stands for: the members of a group, else itself."""
+    members = getattr(fit, "grouped_fits", None)
+    if not isinstance(members, (list, tuple)) or not members:
+        return [fit]
+    return [single for member in members for single in single_fits(member)]
+
+
 class GlobalFitModel(Model, Curve):
     name = "Global fit"
     view_spec_file = "globalfit.view.json"
@@ -146,7 +154,10 @@ class GlobalFitModel(Model, Curve):
         number when even that repeats.
         """
         fits = list(self._pool())
-        fits += [f for f in self.fits if not any(f is g for g in fits)]
+        # The session lists groups, this model holds their members: a member that is alone in its
+        # group is that row.
+        alone = {id(m[0]): id(g) for g in fits if len(m := single_fits(g)) == 1}
+        fits += [f for f in self.fits if id(f) not in alone and not any(f is g for g in fits)]
         from chisurf.core.fitting.fit_labels import unique_labels
 
         labels = unique_labels(
@@ -158,7 +169,9 @@ class GlobalFitModel(Model, Curve):
                 for f in fits
             ]
         )
-        return {id(f): label for f, label in zip(fits, labels)}
+        found = {id(f): label for f, label in zip(fits, labels)}
+        found.update({member: found[group] for member, group in alone.items()})
+        return found
 
     def _candidates(self) -> typing.List[typing.Tuple[str, Fit]]:
         """``(label, fit)`` of every fit that could be added (not this one, not already included)."""
@@ -168,7 +181,8 @@ class GlobalFitModel(Model, Curve):
             name = str(getattr(f, "name", "") or "")
             # ``self.fit`` is this model's member fit; the session lists the group holding it.
             own = f is self.fit or any(m is self.fit for m in getattr(f, "grouped_fits", ()) or ())
-            if not name or own or any(f is g for g in self.fits):
+            included = all(any(m is g for g in self.fits) for m in single_fits(f))
+            if not name or own or included:
                 continue
             out.append((labels[id(f)], f))
         return out
@@ -642,13 +656,19 @@ class GlobalFitModel(Model, Curve):
         return any(changed)
 
     def append_fit(self, fit: Fit) -> None:
-        """Add a local fit to the global model.
+        """Add a fit to the global model; of a group (a VV and a VH decay) every member.
 
         Parameters
         ----------
         fit : Fit
             The fit instance to append.
         """
+        members = single_fits(fit)
+        if members != [fit]:
+            # Held as a group, only the member it shows would be fitted.
+            for member in members:
+                self.append_fit(member)
+            return
         try:
             cs.logging.info(
                 f"GlobalFitModel.append_fit: receiver={type(self).__name__}, incoming fit type={type(fit).__name__}, name={getattr(fit, 'name', None)}; already_present={fit in getattr(self, 'fits', [])}"

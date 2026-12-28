@@ -227,7 +227,10 @@ def get_fit_info(
 
 
 def _member_fit_uids(fit: Any) -> list[str]:
-    """The uids of the fits *fit* is built from (a group's members, a global fit's local fits), all depths."""
+    """The uids of the fits *fit* is built from, all depths: a group's members, a global fit's
+    local fits and the groups these are in (which the session lists)."""
+    from chisurf.core.fitting.fit import Fit
+
     found: list[str] = []
     pending = [fit]
     seen = {id(fit)}
@@ -235,6 +238,8 @@ def _member_fit_uids(fit: Any) -> list[str]:
         current = pending.pop()
         children = list(getattr(current, "grouped_fits", None) or [])
         children += list(getattr(getattr(current, "model", None), "fits", None) or [])
+        if isinstance(current, Fit) and current.owner_group is not None:
+            children.append(current.owner_group)
         for child in children:
             if id(child) in seen:
                 continue
@@ -1286,6 +1291,7 @@ def fit_group_add_member(
         return service_error("member fit not found", error_code=NOT_FOUND)
     try:
         from chisurf.core.fitting.fit import FitGroup
+        from chisurf.core.models.global_model.globalfit import single_fits
 
         if not isinstance(group_fit, FitGroup):
             return service_error("group fit is not a FitGroup", error_code=INVALID_STATE)
@@ -1294,7 +1300,7 @@ def fit_group_add_member(
             return service_error(
                 "group fit has no grouped_fits attribute", error_code=INVALID_STATE
             )
-        grouped.append(member_fit)
+        grouped.extend(f for f in single_fits(member_fit) if not any(f is m for m in grouped))
         if event_bus is not None:
             event_bus.publish(
                 "fit.group.member_added",

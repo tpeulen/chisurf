@@ -1623,8 +1623,7 @@ class Fit(cs.core.base.Base):
         from chisurf.core.support.i18n import tr
 
         found: list[str] = []
-        members = getattr(self, "grouped_fits", None) or getattr(self.model, "fits", None) or [self]
-        for local in members:
+        for local in [f for f in (self, *self._all_parts()) if not f._result_parts()]:
             for note in getattr(getattr(local, "model", None), "notes", None) or ():
                 if note not in found:
                     found.append(note)
@@ -1674,7 +1673,10 @@ class Fit(cs.core.base.Base):
             self.__dict__.pop(name, None)
 
     def _all_parts(self) -> list[Fit]:
-        """The fits a run of this one moves: its members, the fits of a global model, and theirs."""
+        """The fits a run of this one moves: its members, the fits of a global model, and theirs.
+
+        A group whose members are all among them is at the solution as well.
+        """
         found: list[Fit] = []
         pending = list(self._result_parts())
         while pending:
@@ -1682,6 +1684,11 @@ class Fit(cs.core.base.Base):
             if part is not self and not any(part is known for known in found):
                 found.append(part)
                 pending.extend(part._result_parts())
+        owners = [owner for part in found if (owner := part.owner_group) is not None]
+        for owner in owners:
+            if owner is not self and not any(owner is known for known in found):
+                if all(any(member is part for part in found) for member in owner.grouped_fits):
+                    found.append(owner)
         return found
 
     def _record_parts(self) -> None:
@@ -1947,7 +1954,7 @@ class Fit(cs.core.base.Base):
         if bus is None:
             return
         pending = [self]
-        seen = set()
+        seen, owners = set(), set()
         while pending:
             fit = pending.pop()
             if id(fit) in seen:
@@ -1960,9 +1967,16 @@ class Fit(cs.core.base.Base):
                     "fit_name": str(getattr(fit, "name", "") or ""),
                 },
             )
-            if include_members:
+            if include_members and id(fit) not in owners:
                 pending.extend(getattr(fit, "grouped_fits", None) or [])
-                pending.extend(getattr(getattr(fit, "_model", None), "fits", None) or [])
+                local = list(getattr(getattr(fit, "_model", None), "fits", None) or [])
+                pending.extend(local)
+                # A global model holds the members of the session's fits; the session, and with
+                # it every window, knows the groups they are in.
+                for group in (f.owner_group for f in local if isinstance(f, Fit)):
+                    if group is not None and group is not fit:
+                        owners.add(id(group))
+                        pending.append(group)
 
     def update(self) -> None:
         """Update the model and notify observers of it and its local fits.
@@ -2727,6 +2741,8 @@ class FitGroup(Fit):
         super().__init__(noise_model=cs.core.fitting.default_noise_model(data, model_class))
         self.data_group: cs.core.data.DataGroup = data
         self._model = cs.core.models.global_model.GlobalFitModel(fit=self, fits=self.grouped_fits)
+        for member in self.grouped_fits:
+            member.__dict__["_owner_group"] = weakref.ref(self)
 
     def to_dict(
         self,
