@@ -4,6 +4,12 @@ title: Known issues
 description: Open, resolved and withdrawn defects with their measurement, owner and status, newest first.
 ---
 
+## Doc render sweep: inline code spans overlap the text after them (found 2026-10-25, resolved 2026-12-28)
+
+status: resolved 2026-12-28 — with emtk 0.1.61 `chisurf/plugins/core/help/test/test_emtk_doc_render_sweep.py`
+passes completely (21 tests, all help pages at 800x600 and full size). It had reported 18 overlaps, each an
+inline code span against the text right after it.
+
 ## A parameter cannot store "undefined": IMP.bff's port turns NaN into 2.2e-308 (found 2026-12-25)
 
 status: open — with the owner; left as it is for IMP.bff 0.15.0a2. `GraphPort.cpp:48` replaces a written
@@ -452,12 +458,6 @@ molecules) `tttrlib.auto_calibrate` returns α = 0.0 while β (0.80) comes out p
 biased by the uncorrected leakage. Measure: run the scenario with `auto_calibrate=True` through
 `chisurf.plugins.burst.fret_check.jobs.analyse` and print `factors_used`; compare with the simulator's
 `Scenario` leakage. Blocks: trusting auto-calibrated α on PIE; explicit factors are unaffected.
-
-## Doc render sweep: inline code spans overlap the text after them (found 2026-10-25, resolved 2026-12-28)
-
-status: resolved 2026-12-28 — with emtk 0.1.61 `chisurf/plugins/core/help/test/test_emtk_doc_render_sweep.py`
-passes completely (21 tests, all help pages at 800x600 and full size). It had reported 18 overlaps, each an
-inline code span against the text right after it.
 
 ## Agent's distance-distribution fit is only validated on cw data: PIE window truncation unmeasured (found 2026-10-25)
 
