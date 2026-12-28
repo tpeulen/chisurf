@@ -12,6 +12,7 @@ import threading
 import time
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 from chisurf.plugins.emtk_layout import action_caption
@@ -26,13 +27,13 @@ PTU = REPO / "test" / "data" / "clsm" / "Leica_SP5.ptu"
 def file_cells():
     """The results row of PTU as the table prints it, read straight from the file.
 
-    One channel holding every routing channel: photons = stream length, time = last
+    One channel holding every routing channel: photons = events that are no marker of the scan, time = last
     macro time x the header's macro-time resolution, rate = photons / time.
     """
     import tttrlib
 
     data = tttrlib.TTTR(str(PTU))
-    photons = len(data)
+    photons = int((np.asarray(data.event_types) == 0).sum())
     time_s = float(data.macro_times[-1]) * data.header.macro_time_resolution
     return ["all", f"{photons / time_s / 1e3:.2f}", "0.00", str(photons), f"{time_s:.3f}"]
 
