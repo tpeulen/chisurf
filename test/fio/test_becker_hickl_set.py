@@ -21,12 +21,7 @@ class TestBeckerHicklSetReader(unittest.TestCase):
 
     def setUp(self):
         """Use the real bh.set file for testing."""
-        # Use the real test data file
-        self.set_file = Path(os.path.dirname(__file__)) / "data" / "tttr" / "BH" / "830" / "bh.set"
-
-        # Verify the file exists
-        if not self.set_file.exists():
-            self.skipTest(f"Becker-Hickl .set fixture not present: {self.set_file}")
+        self.set_file = Path(__file__).resolve().parents[1] / "data/tttr/BH/830/bh.set"
 
     def test_read_parameters(self):
         """Test that parameters are correctly read from the .set file."""
