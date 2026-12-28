@@ -163,6 +163,7 @@ class AccurateFretController:
                         "background_dd",
                         "background_da",
                         "background_aa",
+                        "_stored_rates",
                     ):
                         setattr(self.model, field, getattr(value, field))
                     self.model._result = None
