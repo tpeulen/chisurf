@@ -142,7 +142,7 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 | Parameter | Attribute | Type | Default | Range / options | Meaning |
 | --- | --- | --- | --- | --- | --- |
 | Method | `method` | choice |  | choices: `method_choices` | watershed splits objects that touch; threshold does not, which is right when they do not; log and dog measure each spot's own width. |
-| Threshold | `threshold` | float |  | -1.0 … 1000000.0 | Intensity level; below 0 computes an Otsu level. For log/dog this is the minimum scale-normalised response instead, which does not follow the image units — read it off a run. |
+| Threshold | `threshold` | float |  | -1.0 … 1000000.0 | Intensity level; below 0 computes an Otsu level. For log/dog it is the smallest response of a spot, in image units: an image ten times brighter needs a threshold ten times higher. Below 0 is then 0.2 (log) or 0.5 (dog), for an image scaled to one. |
 | Smoothing σ | `sigma` | float |  | 0.0 … 100.0 | Gaussian smoothing before thresholding. Smoothing is what stops a single noisy pixel becoming an object. |
 | Peak footprint | `peak_footprint_size` | int |  | 1 … 100 | Square footprint side for the watershed's local-maxima seeds. Larger merges nearby seeds, which is how over-splitting is cured. |
 

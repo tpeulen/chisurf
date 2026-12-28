@@ -286,7 +286,8 @@ those fits in a local minimum with no warning. The DOCX screenshots exist so
 each fit can be eyeballed; a jump in **Chi2r** is the first thing to scan for.
 
 **Keep one experiment type per batch.** One template cannot fit TCSPC decays and
-FCS curves; nothing stops you from ticking both (see *Known defects*).
+FCS curves: data of another experiment than the template's are not fitted, and the
+results name them with the reason.
 
 ## Known defects
 
@@ -294,9 +295,6 @@ FCS curves; nothing stops you from ticking both (see *Known defects*).
   data it is conservative; on the example it gives 0.59 where the
   extra-sum-of-squares test gives $p = 0.003$. There is no readout of the
   extra-sum-of-squares $F$ or its $p$-value.
-* **Batch: mixed experiment types are not rejected.**
-  `runner.datasets_have_mixed_types` exists and says mixing is "rejected
-  upstream", but nothing calls it.
 * **Batch rows include placeholder parameters** — the unused third component
   slot (`a2`, `t2`, fixed) and derived averages appear in the table alongside
   the fitted values; filter on **Fixed = No** for the free ones.

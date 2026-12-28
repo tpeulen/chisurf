@@ -27,12 +27,12 @@ class _Session:
         self.state = session_state_from_live_chisurf()
         self.api = ChiSurfAPI(mode="local", state=self.state)
 
-    def add(self, name, slope, points):
+    def add(self, name, slope, points, experiment="TCSPC"):
         x, y = _line(slope, points)
         curve = DataCurve(x=x, y=y, ey=np.full(points, 0.05), name=name)
         group = ExperimentDataCurveGroup([curve], name=name)
         for item in (group, curve):
-            item.experiment = chisurf.experiment["TCSPC"]
+            item.experiment = chisurf.experiment[experiment]
         self.state.add_dataset(group)
         return group
 
@@ -97,6 +97,20 @@ def test_files_and_datasets_are_fitted_as_what_they_are(session, tmp_path, monke
         runner.run_batch(0, runner.build_queue([template, other], []), fit_client=session)
     )
     assert again == {name: slopes[name] for name in again}
+
+
+def test_data_of_another_experiment_is_named_and_not_fitted(session):
+    from chisurf.plugins.core.batch_analysis.core import runner
+
+    template, curve = session.add("decay", 2.0, 40), session.add("curve", 5.0, 40, "FCS")
+    assert fit_create(session.state, dataset_index=0, model_name="Parse-Model")["ok"]
+    fit = session.state.fits[0]
+    fit.model.func = "c+a*x"
+    fit.model.find_parameters()
+    fit.fit_range = 0, 39
+    results = runner.run_batch(0, runner.build_queue([curve, template], []), fit_client=session)
+    assert results.failed == {"curve": "it is FCS data, the template fits TCSPC data"}
+    assert _slopes(results) == {"decay": pytest.approx(2.0, rel=1e-2)}
 
 
 def test_the_global_dataset_is_not_offered(session):

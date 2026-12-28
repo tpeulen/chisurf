@@ -91,7 +91,7 @@ def compute_rmsd_matrix_from_pdb_dir(
     if not paths:
         raise FileNotFoundError(f"No structures found in {pdb_dir} matching {pattern}")
 
-    trajs = [md.load(p) for p in paths]
+    trajs = [md.load_frame(p, 0) for p in paths]  # one row per file, also for an NMR ensemble
     combined = md.join(trajs)
 
     atom_indices = require_topology(combined, pdb_dir).select(selection)

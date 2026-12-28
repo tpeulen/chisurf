@@ -7,6 +7,7 @@ or read from outside the repository. Every control is operated with pointer, key
 
 from __future__ import annotations
 
+import json
 import shutil
 import time
 from pathlib import Path
@@ -250,9 +251,37 @@ def test_settings_file_round_trip(tmp_path):
     )
 
 
-def test_guide_targets_are_drawn_and_the_run_step_waits_for_the_press(app, sample):
-    import json
+def test_a_settings_file_brings_its_detector_definition(tmp_path):
+    """The button says that it writes the detector definition; the streams are names in it."""
+    model = H2mmViewModel()
+    setup = json.loads(json.dumps(model.setup))
+    setup["detectors"] = {
+        name: {"chs": chs, "micro_time_ranges": gates, "g_factor": 1.0, "l1": 0.0, "l2": 0.0}
+        for name, chs, gates in (
+            ("DD", [3], [[0, 2048]]),
+            ("DA", [5], [[0, 2048]]),
+            ("AA", [5], [[2048, 4096]]),
+        )
+    }
+    setup["tttr_reading"]["file_type"] = "PTU"
+    model.set_setup(setup)
+    model.donor, model.acceptor, model.aex = "DD", "DA", "AA"
+    path = tmp_path / "h2mm.json"
+    model.save_settings(path)
+    other = H2mmViewModel()
+    other.load_settings(path)
+    assert other.setup == setup and other.streams() == model.streams()
+    # A file of an older version has no definition: the one in use stays.
+    data = json.loads(path.read_text(encoding="utf-8"))
+    del data["channel_settings"]
+    path.write_text(json.dumps(data), encoding="utf-8")
+    third = H2mmViewModel()
+    before = json.loads(json.dumps(third.setup))
+    third.load_settings(path)
+    assert third.setup == before
 
+
+def test_guide_targets_are_drawn_and_the_run_step_waits_for_the_press(app, sample):
     drv = Driver(app)
     drv.draw()
     steps = json.loads((Path(__file__).parents[1] / "gui" / "guide.json").read_text())["steps"]

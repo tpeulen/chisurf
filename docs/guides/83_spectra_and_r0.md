@@ -115,7 +115,9 @@ emission and 426-point excitation curves of the seed (handbook value: 60 Å).
 ```
 
 1. **Donor emission** and **Acceptor absorption**: searchable lists of the
-   MMFDB components that carry an emission and an **absorption** spectrum.
+   MMFDB components that carry an emission and an **absorption** spectrum. A dye
+   with an **excitation** spectrum only is listed as well: the two have the same
+   shape, and the line under the lists says which one is used.
 2. **Donor QY**, **Acceptor ε_max**: filled from the component's stored
    `qy`/`q_fluor` and `ext_coeff`/`molar_extinction` when it has them. When it
    has not, the field keeps its previous value, so check it after every change
@@ -149,8 +151,9 @@ How the calculator builds $J$: both spectra are interpolated onto 1000 points
 spanning the range the two spectra share, the peak-normalised absorption is
 scaled so that its maximum equals ε_max, the emission is area-normalised, and
 `forster_radius_from_spectra` integrates. If the MMFDB holds a tabulated
-$R_0$ for the pair (`flr_fret_forster_radius`), that value is shown
-**instead**, marked *(cached)*, whatever QY, ε and n are set to.
+$R_0$ for the pair (`flr_fret_forster_radius`), choosing the dyes shows that value
+**instead**, marked *(cached)*. Typing a QY, ε or n computes from the spectra;
+choosing a dye again brings the tabulated value back.
 
 ## 5. Check it against published values
 

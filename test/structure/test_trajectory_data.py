@@ -166,3 +166,25 @@ def test_a_topology_that_does_not_match_is_refused():
     topology = Topology.from_file(str(PDB)).subset(range(10))
     with pytest.raises(ValueError, match="atoms"):
         traj_ops.Trajectory(np.zeros((2, 5235, 3), np.float32), topology)
+
+
+def test_a_multi_model_pdb_comes_back_with_all_its_frames(trajectory, tmp_path):
+    """What ``save_pdb`` writes, ``load`` reads: one frame per MODEL."""
+    path = tmp_path / "three.pdb"
+    trajectory.save_pdb(path)
+    back = traj_ops.load(str(path))
+    assert back.n_frames == 3 and back.n_atoms == trajectory.n_atoms
+    np.testing.assert_allclose(back.xyz, trajectory.xyz, atol=6e-4)
+    np.testing.assert_allclose(traj_ops.load(str(path), stride=2).xyz, back.xyz[::2])
+    np.testing.assert_allclose(traj_ops.load_frame(str(path), 2).xyz, back.xyz[2:])
+
+
+def test_a_model_with_other_atoms_is_refused(trajectory, tmp_path):
+    path = tmp_path / "uneven.pdb"
+    trajectory[[0, 1]].save_pdb(path)
+    lines = path.read_text(encoding="utf-8").splitlines(keepends=True)
+    last_atom = max(i for i, line in enumerate(lines) if line.startswith("ATOM"))
+    del lines[last_atom]
+    path.write_text("".join(lines), encoding="utf-8")
+    with pytest.raises(ValueError, match="model 2 .* has no atom"):
+        traj_ops.load(str(path))
