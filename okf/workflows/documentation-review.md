@@ -423,6 +423,34 @@ to keep in mind when writing a picture script:
 Made again this way: the 19 pictures of `manual_general.py`, `decay_gap_filter.png`, and the three
 of guide 109 by the new `docs/guides/screenshots/zenodo_deposit_shot.py`, which uses the record of
 **Load example** (two made-up files, "Example, Person; Example University").
+Then 15 more of the guides (PCH, MMFDB Admin, Photon Table, Burst MLE example, Settings, Batch
+Analysis, Burst-wise FCS, FRC, HydroPro, ndX overlay, Spot Finder, LLTF, Trajectory Tools, FCS
+Merger, MFD Prepare). What that round taught:
+
+- A script that types a path into a field can leave an empty window without any error, when the
+  tool has meanwhile moved its input to the table of the Datasets workspace
+  (`frc_workspace.png` was such a picture). Hand the file over with
+  `chisurf.plugins.tttr.workspace_io.example_into_workspace(path, receive, app, key=...)`, wait
+  for the background load, and assert that the tool has its data before the grab.
+- The environment has to be neutral too, not only the tree: the paths of mmfdb, emtk, chimol and
+  of the Python environment show up in pictures (a demo database, a traceback, a warning of a
+  child process). The runner binds each of them under `/srv`.
+- The program gives its child processes a cache folder inside the settings
+  (`chisurf/core/settings/__init__.py`). With new settings for every picture, every child
+  process compiles its modules again and prints what the compiler warns about, e.g. into LLTF's
+  *Analysis Output*. Keep `<settings>/cache` between the runs, or run such a script twice.
+- Read the text of the guide beside every new picture. Three guides described controls that
+  the picture no longer had (guide 51 *browse, pick a database entry*; guide 108 *Open TTTR...*;
+  guide 88 *Add Files*, *Database*, *Project*), and guide 85 named detectors `G|G`, `R|G`, `R|R`
+  where the program says `green`, `red`, `yellow`, so that its Python example failed as printed.
+
+`88_docking_results.png` needs an IMP.bff that links IMP. The IMP.bff of the test environment
+is the build without IMP (`IMP.bff.get_build()` gives `core`) and has no docking: the window then
+shows that message and no result. The picture of 28 Dec was made with the Python of a complete
+IMP build (3.15, with IMP and IMP.bff built beside it), ChiSurf, emtk, mmfdb and chimol on
+`PYTHONPATH`, and `yaml` as the only further package (its pure Python form is enough). The docking
+window needs nothing else: no tttrlib, no Qt. The script stops with the message of the engine when
+it is started with the build without IMP.
 
 ### The 102 pictures without a script, sorted
 

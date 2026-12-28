@@ -59,14 +59,15 @@ Command line: `csc fret imp dock-project --project docking_project.json`, or the
 
 ## 2. Pair selection
 
-Choose a trajectory (and a topology for a DCD), optionally an fps.json whose positions are the candidate sites, the
-Förster radius and the number of pairs; **Run selection** adds pairs one at a time, each the pair that most reduces
+Pick the trajectory (and a topology for a DCD), optionally an fps.json whose positions are the candidate sites, in
+the table of the Datasets workspace at the top of the tool (files dropped on the ChiSurf window, or added with
+**File → Add data…**, are listed there). Set the Förster radius (**R0 (Å)**) and the number of pairs (**Max pairs**); **Run selection** adds pairs one at a time, each the pair that most reduces
 the mean RMSD between the conformations the chosen pairs cannot yet distinguish. The table lists the pairs in order
 with the RMSD after each, the plot shows its decay, **Export** writes the table.
 
-**Method** decides what makes a pair good: **Olga** only how well the pairs separate the conformations; **Network** (the
+**Method** decides what makes a pair good: `olga` only how well the pairs separate the conformations; `network` (the
 default) also how well the sites can be labelled and how much each pair adds, with the weights under **Options (JSON)**;
-**Sites** picks labelling sites instead of pairs, for homo-oligomers. **Measure** chooses the predicted observable (an
+`sites` picks labelling sites instead of pairs, for homo-oligomers. **Measure** chooses the predicted observable (an
 efficiency or a distance) and **Expected E error** its experimental uncertainty. All settings are explained in
 {src}`pair_selection.md <chisurf/plugins/modelling/fret/docs/pair_selection.md>`. Command line: `csc fret select-pairs --help`.
 
