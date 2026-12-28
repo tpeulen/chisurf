@@ -23,7 +23,8 @@
         "attr": "model_type"
       },
       "await": {
-        "hint": "Select <b>Isotropic</b>."
+        "hint": "Select <b>Isotropic</b>.",
+        "value": "Isotropic"
       }
     },
     {
@@ -43,7 +44,8 @@
         "attr": "model_type"
       },
       "await": {
-        "hint": "Select <b>WIC (Cone)</b>."
+        "hint": "Select <b>WIC (Cone)</b>.",
+        "value": "WIC (Cone)"
       }
     },
     {
