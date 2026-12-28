@@ -1,4 +1,4 @@
-"""The Setup, Donor detector and Acceptor detector combos of the Channel Definitions tab, operated with the pointer."""
+"""The Setup, Donor detector and Acceptor detector combos of the Detector setup tab, operated with the pointer."""
 
 from __future__ import annotations
 
@@ -57,7 +57,7 @@ def pick(app, field, label):
 
 def open_channels(app):
     draw(app)
-    click(app, app.item_rects["Channel Definitions"])
+    click(app, app.item_rects["Detector setup"])
     draw(app)
 
 

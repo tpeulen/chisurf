@@ -190,8 +190,6 @@ class MfdPreparePanel:
 
     # actions
     def enabled(self, name: str) -> bool:
-        if name in ("guide", "help"):
-            return True
         if self.app.job.busy:
             return False
         if name == "prepare":
@@ -200,12 +198,6 @@ class MfdPreparePanel:
 
     def prepare(self):
         self.app.start_prepare()
-
-    def guide(self):
-        self.app.tour.start()
-
-    def help(self):
-        self.app.help_window.show()
 
 
 class MfdPrepareApp(TourTarget, ImApp):

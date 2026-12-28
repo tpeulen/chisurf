@@ -9,6 +9,7 @@ from typing import Any
 
 import numpy as np
 
+from chisurf.core.support.messages import error_line
 from chisurf.plugins.core.pto_inspector.core import RunPickerMixin
 
 from ..core import algorithms as core
@@ -428,7 +429,7 @@ class BurstFcsController(RunPickerMixin):
         except CancelledError:
             self.status = "Burst FCS cancelled."
         except Exception as exc:
-            self.status = f"Error: {exc}"
+            self.status = error_line(exc)
         finally:
             self.running = False
 

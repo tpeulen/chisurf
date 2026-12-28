@@ -26,6 +26,7 @@ from chisurf.core.plugin.workspace_input import (
     read_address,
     spec_for,
 )
+from chisurf.core.support.messages import error_line
 from chisurf.emtk.channel_definition import ChannelDefinitionWidget
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
 from chisurf.emtk.jobs import SnapshotJob
@@ -278,7 +279,7 @@ class H2mmNativeApp(TourTarget, ImApp):
                 self.save_plot(path)
                 self.model.status_text = f"Plots saved to {path}"
         except Exception as exc:
-            self.model.status_text = f"Error: {exc}"
+            self.model.status_text = error_line(exc)
 
     def save_plot(self, path: str) -> None:
         """Write the result plots (dwell FRET, TDP, model selection, dwell times) of the shown fit as one PNG."""

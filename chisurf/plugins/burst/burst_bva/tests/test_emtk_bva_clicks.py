@@ -515,10 +515,10 @@ def test_slices_of_a_fixed_time_are_reachable(app, measurement):
 def test_the_tabs_are_clickable_and_each_shows_its_own_controls(app):
     strings = draw(app).strings
     assert "Analysis Parameters" in strings and "Detector Routing" not in strings
-    tab(app, "Channel Definitions")
+    tab(app, "Detector setup")
     strings = draw(app).strings
     assert "Detector Routing" in strings and "Analysis Parameters" not in strings
-    assert app.bva_gui.selected_settings_tab == "Channel Definitions"
+    assert app.bva_gui.selected_settings_tab == "Detector setup"
     tab(app, "BVA Settings")
     assert (
         "Analysis Parameters" in draw(app).strings
@@ -527,7 +527,7 @@ def test_the_tabs_are_clickable_and_each_shows_its_own_controls(app):
 
 
 def test_donor_and_acceptor_channels_are_typed_and_reach_the_analysis_settings(app):
-    tab(app, "Channel Definitions")
+    tab(app, "Detector setup")
     type_into(app, "donor_channels", "0,8", enter=False)
     type_into(app, "acceptor_channels", "1, 9", enter=False)
     settings = app.model.bva_settings()
@@ -536,7 +536,7 @@ def test_donor_and_acceptor_channels_are_typed_and_reach_the_analysis_settings(a
 
 
 def test_microtime_gates_are_typed_and_a_bad_range_is_refused_with_a_message(app):
-    tab(app, "Channel Definitions")
+    tab(app, "Detector setup")
     type_into(app, "donor_microtime", "10:20, 30:40", enter=False)
     assert app.model.bva_settings()["donor_micro_time_ranges"] == [(10, 20), (30, 40)]
     assert "Invalid microtime range" not in " ".join(
@@ -551,7 +551,7 @@ def test_microtime_gates_are_typed_and_a_bad_range_is_refused_with_a_message(app
 def test_the_file_type_field_is_typed_and_drops_the_read_burst_table(app, measurement):
     run_and_wait(app, measurement)
     assert app.model.burst_df is not None
-    tab(app, "Channel Definitions")
+    tab(app, "Detector setup")
     type_into(app, "file_type", "PTU", enter=False)
     assert app.model.file_type == "PTU" and app.model.burst_df is None and app.model.df is None
 
@@ -561,7 +561,7 @@ def test_a_channel_edit_with_auto_update_recomputes(app, measurement):
     app.model.set_folder(measurement)
     settle(app)
     first = app.model.df
-    tab(app, "Channel Definitions")
+    tab(app, "Detector setup")
     type_into(app, "donor_microtime", "0:16384", enter=False)
     settle(app)
     assert app.model.df is not first
@@ -712,5 +712,5 @@ def test_the_flow_works_in_the_small_window_too(app, measurement):
     assert app.model.bins_x > 51
     click(app, app.item_rects["clear"], SMALL)
     assert app.model.df is None
-    tab(app, "Channel Definitions", SMALL)
+    tab(app, "Detector setup", SMALL)
     assert "Detector Routing" in draw(app, SMALL).strings

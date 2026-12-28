@@ -282,7 +282,7 @@ class PdaHistogramApp(ReaderSettingsApp):
         elif 0 < self.choice <= len(self.choices):
             tooltip += "\n\n" + self.choices[self.choice - 1]["tooltip"]
         im.set_item_tooltip(tooltip)
-        self._remember("bursts")
+        self.remember("bursts")
         if changed and index != self.choice:
             self.choice = index
             self.apply_choice()
@@ -380,7 +380,7 @@ class PdaHistogramApp(ReaderSettingsApp):
         rects.update(self._rects)
         return rects
 
-    def _remember(self, name: str) -> None:
+    def remember(self, name: str) -> None:
         from emtk import im
 
         rect = im.get_item_rect()
@@ -393,7 +393,7 @@ class PdaHistogramApp(ReaderSettingsApp):
         from emtk.view_form import draw_form
 
         from chisurf.emtk.advanced import advanced_mode, draw_toggle
-        from chisurf.plugins.emtk_layout import action_button
+        from chisurf.plugins.emtk_layout import tool_header
 
         self._deliver()
         viewport = im.get_main_viewport()
@@ -402,16 +402,10 @@ class PdaHistogramApp(ReaderSettingsApp):
         self.form.rects.clear()
         im.begin("##pda-histogram", box, flags=flags)
         im.begin_child("##pda-histogram-form")
-        if action_button("help"):
-            self.help_window.show()
-        self._remember("help")
-        im.same_line()
-        if action_button("guide"):
-            self.tour.start()
-        self._remember("guide")
+        tool_header(self, separator=False)
         im.same_line()
         draw_toggle()
-        self._remember("advanced")
+        self.remember("advanced")
         im.separator()
         if self.handed_over:
             self._draw_bursts_choice()

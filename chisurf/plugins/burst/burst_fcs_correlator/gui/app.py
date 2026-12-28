@@ -15,10 +15,11 @@ from emtk.file_dialog import FileDialog
 from emtk.i18n import tr
 from emtk.view_form import FormState, draw_form
 
+from chisurf.core.support.messages import error_line
 from chisurf.emtk.channel_definition import ChannelDefinitionWidget
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
 from chisurf.emtk.idle import RestsWhenIdle
-from chisurf.plugins.emtk_layout import window_size
+from chisurf.plugins.emtk_layout import tool_header, window_size
 
 from .controller import BurstFcsController
 from .panel import BurstFcsPanel
@@ -177,7 +178,7 @@ class BurstFcsApp(RestsWhenIdle, TourTarget, ImApp):
             elif action == "export_curves":
                 c.export_curves(self._suffix(paths[0]))
         except Exception as exc:  # noqa: BLE001 - shown on the status line
-            c.status = f"Error: {exc}"
+            c.status = error_line(exc)
 
     @staticmethod
     def _suffix(path):
@@ -230,6 +231,15 @@ class BurstFcsApp(RestsWhenIdle, TourTarget, ImApp):
 
     # -- the windows ---------------------------------------------------------------------------------------- #
     def draw_toolbar(self, box):
+        tool_header(
+            self,
+            example=self.load_example,
+            example_tip=tr(
+                "Generate a small deterministic demonstration data set (photon stream and burst table) and add it."
+            ),
+            enabled=not self.controller.running,
+            separator=False,
+        )
         self.form("toolbar")
         self.form("progress") if self.controller.running else self.form("status")
 

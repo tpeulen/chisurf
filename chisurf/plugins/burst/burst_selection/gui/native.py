@@ -25,7 +25,7 @@ from emtk.im_core import get_current_context
 from emtk.view_form import FormState, draw_form, draw_sections
 from emtk.widgets.view_spec import load_view_spec
 
-from chisurf.core.support.messages import plain_message
+from chisurf.core.support.messages import error_line, plain_message
 from chisurf.emtk.channel_definition import ChannelDefinitionWidget
 from chisurf.emtk.display_units import ScaledParameters, scaled_sections
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
@@ -627,7 +627,7 @@ class BurstSelectionNativeApp(TourTarget, ImApp):
                 self.model.save_settings(result[0])
                 self.model.status_text = f"Settings saved to {result[0]}"
         except Exception as exc:  # noqa: BLE001 - shown in the status line
-            self.model.status_text = f"Error: {exc}"
+            self.model.status_text = error_line(exc)
 
     def open_panel(self, name: str) -> None:
         from emtk.dialog_window import DialogWindow
@@ -676,7 +676,7 @@ class BurstSelectionNativeApp(TourTarget, ImApp):
             elif key == "ndx_current":
                 self.send_to_ndx()
         except Exception as exc:  # noqa: BLE001 - shown in the status line
-            m.status_text = f"Error: {exc}"
+            m.status_text = error_line(exc)
 
     # -- windows --------------------------------------------------------------------------------------------- #
     def _files(self, box=None) -> None:
@@ -860,7 +860,7 @@ class BurstSelectionNativeApp(TourTarget, ImApp):
                 try:
                     m.save_defaults_to_setup()
                 except Exception as exc:  # noqa: BLE001 - shown in the status line
-                    m.status_text = f"Error: {exc}"
+                    m.status_text = error_line(exc)
             im.set_item_tooltip(
                 tr(
                     "Store the current filter and search as the defaults of the selected detector setup "
@@ -1009,7 +1009,7 @@ class BurstSelectionNativeApp(TourTarget, ImApp):
         curves = m.dt_curves()
         if not curves:
             self._empty(
-                "No inter-photon times: add TTTR files. dT of every photon of the visible window appears here."
+                "No inter-photon times yet: pick a photon stream. The time between photons (dT) of the visible window appears here."
             )
             return
         if implot.begin_plot("Inter-photon time", (-1, -1)):

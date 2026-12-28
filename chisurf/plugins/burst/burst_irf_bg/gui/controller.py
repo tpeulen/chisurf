@@ -17,22 +17,10 @@ class IrfBackgroundController(BackgroundController):
         self.mle_receiver = mle_receiver
 
     def draw_inputs(self, remember=None, track=None):
-        """The Input section (the workspace's photon streams), Clear, the channel editor, and the files."""
+        """The Input section (the workspace's photon streams), the files, Clear and the channel editor."""
         from emtk import im
 
-        from chisurf.plugins.emtk_layout import path_line
-
-        im.text(tr("Measurements & detectors"))
-        im.begin_disabled(self.running)
-        self.draw_input(remember, track)
-        self._show_channels_button(remember)
-        for path in list(self.model.files):
-            if im.small_button(tr("Remove") + f"##{path}"):
-                self.remove_file(path)
-            im.set_item_tooltip(tr("Remove {name} from the analysis.").format(name=Path(path).name))
-            im.same_line()
-            path_line(path)
-        im.end_disabled()
+        self._draw_files(remember, track)
         im.separator()
 
     def draw_status(self):

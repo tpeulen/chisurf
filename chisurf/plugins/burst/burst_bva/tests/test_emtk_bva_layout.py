@@ -37,7 +37,7 @@ def drawn(request):
 def test_the_header_comes_first_and_the_actions_are_two_rows_with_no_orphan(drawn):
     app, _p, size = drawn
     rects = app.item_rects
-    header = ["help", "guide", "load_example"]
+    header = ["help", "guide"]
     first = ["run", "restart", "stop"]
     second = ["clear", "save_plot", "save_defaults"]
     assert_disjoint(rects, header + first + second)

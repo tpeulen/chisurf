@@ -15,6 +15,7 @@ from emtk.i18n import tr
 from emtk.view_form import FormState, draw_form, draw_sections
 from emtk.widgets.view_spec import load_view_spec
 
+from chisurf.core.support.messages import error_line
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
 from chisurf.emtk.idle import RestsWhenIdle
 from chisurf.plugins.emtk_layout import path_line, tool_header, window_size
@@ -189,9 +190,9 @@ class AccurateFretGui(TourTarget):
                     callback()
             except Exception as exc:
                 if self.controller:
-                    self.controller.status = f"Error: {exc}"
+                    self.controller.status = error_line(exc)
                 else:
-                    self.model.results_text = f"Error: {exc}"
+                    self.model.results_text = error_line(exc)
         im.set_item_tooltip(tooltip)
         if key:
             self.remember(key)

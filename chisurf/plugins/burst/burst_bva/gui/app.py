@@ -3,7 +3,7 @@
 An immediate-mode emtk application (:class:`BurstBvaApp`) over
 :class:`~.view_model.BvaViewModel`:
 - Left pane: the Input section (the workspace's burst runs), actions (Run, Restart, Stop), tabbed settings
-  (BVA Settings and Channel Definitions), and status.
+  (BVA Settings and Detector setup), and status.
 - Right pane: BVA 2D plot with static line, scatter bursts, and profile mean ± std error.
 
 Runs toolkit-free in a desktop window (:mod:`emtk.native`), or in a WebGPU browser page (:mod:`emtk.web`).
@@ -423,15 +423,15 @@ class BurstBvaGui:
                     else:
                         self.remember("Detectors")
                 if advanced_mode():
-                    opened = im.begin_tab_item("Channel Definitions")
+                    opened = im.begin_tab_item("Detector setup")
                     im.set_item_tooltip(tr("Set detector routing and microtime gates."))
                     if opened:
-                        self.selected_settings_tab = "Channel Definitions"
-                        self.remember("Channel Definitions")
+                        self.selected_settings_tab = "Detector setup"
+                        self.remember("Detector setup")
                         self._draw_channel_definitions()
                         im.end_tab_item()
                     else:
-                        self.remember("Channel Definitions")
+                        self.remember("Detector setup")
                 im.end_tab_bar()
 
             im.spacing()

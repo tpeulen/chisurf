@@ -1222,8 +1222,16 @@ class MleViewModel(RunPickerMixin):
         if self.fit_model == engine.TAIL_MODEL:
             return self.model_result_text()
         share = self.background_share()
-        bg = "" if share is None else f" · background {share:.1%}"
-        return f"τ {self.tau_result:.4g} ns · 2I* {outcome.two_istar:.4g}{bg}"
+        # Always two lines: one that wrapped with a digit more moved the parameter table below it
+        # while its cells were being clicked.
+        background = (
+            tr("Background: not determined.")
+            if share is None
+            else str(tr("Background: {share:.1%} of the photons in the window.")).format(
+                share=share
+            )
+        )
+        return f"τ {self.tau_result:.4g} ns · 2I* {outcome.two_istar:.4g}\n{background}"
 
     def background_text(self, det: str | None = None, detail: bool = True) -> str:
         """What the fit background of *det* (the current detector) is, in words; *detail*

@@ -11,6 +11,8 @@ import json
 from pathlib import Path
 from typing import Any
 
+from chisurf.core.support.messages import error_line
+
 #: A detector whose recomputed photon count agrees with the burst table in at least this fraction of bursts is ``ok``.
 AGREEMENT_REQUIRED = 0.98
 
@@ -80,7 +82,7 @@ class MfdPrepareModel:
                 self.result = result
                 self.window_warnings = [str(w) for w in result.get("warnings") or []]
         except Exception as exc:  # noqa: BLE001 - shown in the report
-            self.report = f"Error: {exc}"
+            self.report = error_line(exc)
             self.error = str(exc)
             self.result = {}
         self.prepared_folder = self.folder if self.result else ""

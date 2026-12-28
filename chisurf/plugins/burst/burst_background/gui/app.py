@@ -31,7 +31,8 @@ from emtk.i18n import tr
 from emtk.im_core import get_current_context
 from emtk.view_form import FormState, draw_sections
 
-from chisurf.plugins.emtk_layout import shorten_middle, tool_header, window_size
+from chisurf.core.support.messages import error_line
+from chisurf.plugins.emtk_layout import button_row, shorten_middle, tool_header, window_size
 
 from ..view_model import BackgroundViewModel
 
@@ -175,9 +176,7 @@ class BurstBackgroundGui:
         self.docks.add_window(
             "results", "Rates & results", lambda box: self._draw_rates_and_results(), dock="results"
         )
-        self.docks.add_window(
-            "channels", "Channel definition", self._draw_channels, dock="controls"
-        )
+        self.docks.add_window("channels", "Detector setup", self._draw_channels, dock="controls")
 
     def remember(self, name: str, rect: tuple[float, float, float, float] | None = None) -> None:
         """Record a control locally or through the native host's existing callback."""
@@ -223,7 +222,6 @@ class BurstBackgroundGui:
             self.tour.draw(float(w), float(h))
 
     def _draw_parameters(self) -> None:
-        avail_w = im.get_content_region_avail()[0]
         tool_header(self)
         if self.controller is not None:
             self.controller.draw_inputs(remember=self.remember, track=self.track)
@@ -240,14 +238,38 @@ class BurstBackgroundGui:
 
         im.end_disabled()
 
-        # Action button
+        # Actions: one row, the run first, Stop beside it
+        running = self.controller is not None and self.controller.running
         missing = (
             ""
             if self.model.files
             else tr("Needs photon files: select them in the Input section and press Use selected.")
         )
-        im.begin_disabled(bool(missing))
-        if im.button(tr("Estimate Background"), (avail_w, 28.0), role="primary"):
+        pressed = button_row(
+            [
+                {
+                    "label": "Estimate Background",
+                    "key": "toolAction_run",
+                    "keys": ("bg_run",),
+                    "enabled": not missing and not running,
+                    "role": "primary",
+                    "tip": missing
+                    or tr(
+                        "Fit the tail of the inter-photon-time distribution to get the per-detector background rates."
+                    ),
+                },
+                {
+                    "label": "Stop computation",
+                    "key": "Stop",
+                    "enabled": running,
+                    "tip": tr("Cancel at the next file boundary and retain the previous results.")
+                    if running
+                    else tr("Nothing is running; a computation in progress can be stopped here."),
+                },
+            ],
+            remember=self.remember,
+        )
+        if pressed == "toolAction_run":
             self.track("toolAction_run")
             self.track("bg_run")
             if callable(self.on_estimate):
@@ -255,17 +277,10 @@ class BurstBackgroundGui:
             else:
                 try:
                     self.model.estimate()
-                except Exception:
-                    pass
-        self.remember("toolAction_run")
-        self.remember("bg_run")
-        im.end_disabled()
-        im.set_item_tooltip(
-            missing
-            or tr(
-                "Fit the tail of the inter-photon-time distribution to get the per-detector background rates."
-            )
-        )
+                except Exception as exc:
+                    self.model.status = error_line(exc)
+        elif pressed == "Stop":
+            self.controller.stop()
 
         im.spacing()
         im.text_colored(ACCENT_GRAY, f"Files loaded: {len(self.model.files)}")
@@ -280,8 +295,10 @@ class BurstBackgroundGui:
 
         series = self.model.iht_series()
         if not series:
-            im.text_disabled(
-                tr("No inter-photon time distribution data. Load TTTR files and estimate.")
+            im.text_wrapped(
+                tr(
+                    "No result yet. Pick photon streams on the left, then press Estimate Background."
+                )
             )
             return
 

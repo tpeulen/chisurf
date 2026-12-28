@@ -13,6 +13,7 @@ from emtk.i18n import tr
 from emtk.view_form import draw_form
 
 from chisurf.core.fluorescence.excitation import WindowsPreflightMixin
+from chisurf.core.support.messages import error_line
 from chisurf.emtk.channel_definition import ChannelDefinitionWidget
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
 from chisurf.emtk.idle import RestsWhenIdle
@@ -299,7 +300,7 @@ class BidToAnalysisApp(RestsWhenIdle, ImApp, TourTarget):
                 row["status"] = "Done"
                 messages.append(f"Processed {row['bid']} → {output}")
             except Exception as error:
-                row["status"] = f"Error: {error}"
+                row["status"] = error_line(error)
                 messages.append(f"{row['bid']}: {error}")
         return rows, messages
 
@@ -321,7 +322,7 @@ class BidToAnalysisApp(RestsWhenIdle, ImApp, TourTarget):
                         "{n} excitation-window warnings: see the conversion log."
                     ).format(n=len(warned))
             except Exception as error:
-                self.status = f"Error: {error}"
+                self.status = error_line(error)
             self.messages.append(self.status)
             self.future = None
             self.running = False

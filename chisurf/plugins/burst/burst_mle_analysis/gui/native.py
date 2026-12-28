@@ -26,7 +26,7 @@ from emtk.widgets.view_spec import load_view_spec
 from chisurf.core.plugin.workspace_input import read_address
 from chisurf.core.registry import catalog
 from chisurf.core.support.i18n import tr
-from chisurf.core.support.messages import plain_message
+from chisurf.core.support.messages import error_line, plain_message
 from chisurf.emtk.channel_definition import ChannelDefinitionWidget
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
 from chisurf.emtk.jobs import SnapshotJob
@@ -479,7 +479,7 @@ class MleNativeApp(TourTarget, ImApp):
         try:
             self.model.save_fit_to_setup(self.editor.model)
         except Exception as exc:
-            self.model.status_text = f"Error: {exc}"
+            self.model.status_text = error_line(exc)
 
     def stop(self) -> None:
         self.model.stop()
@@ -518,7 +518,7 @@ class MleNativeApp(TourTarget, ImApp):
                 self.model.save_settings(result[0])
                 self.model.status_text = f"Settings saved to {result[0]}"
         except Exception as exc:
-            self.model.status_text = f"Error: {exc}"
+            self.model.status_text = error_line(exc)
 
     # -- drawing ------------------------------------------------------------------------------------------ #
     def _fields(self):
@@ -770,7 +770,7 @@ class MleNativeApp(TourTarget, ImApp):
             try:
                 self.model.export_results()
             except Exception as exc:
-                self.model.status_text = f"Error: {exc}"
+                self.model.status_text = error_line(exc)
         elif pressed in self.DIALOGS:
             self.browse(pressed)
         if simple:

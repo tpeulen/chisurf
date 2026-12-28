@@ -107,7 +107,9 @@ class BackgroundViewModel:
         #: ``{path: (run, {detector: kHz}, info)}``: the strict background selection around the
         #: bursts of each measurement's newest burst run, written as ``<run>/background``.
         self._strict: dict[str, tuple] = {}
-        self.status: str = "Load files, define detectors, then estimate."
+        self.status: str = (
+            "Pick photon streams, check the detectors, then press Estimate Background."
+        )
 
         self._observers: list[Callable[[str], None]] = []
 
@@ -118,7 +120,7 @@ class BackgroundViewModel:
         spec = load_view_spec(_VIEW_JSON)
         hidden = set()
         if not self.show_channel_definition:
-            hidden.add("Channel Definition")  # the shell supplies the channels
+            hidden.add("Detector setup")  # the shell supplies the channels
         if not self.show_files:
             hidden.add("Files")  # the shell supplies the files
         if not hidden:

@@ -9,6 +9,8 @@ from threading import Event
 
 from emtk.i18n import tr
 
+from chisurf.core.support.messages import error_line
+
 
 class BackgroundController:
     #: The plugin whose manifest ``accepts`` entry ``photons`` the Input section feeds.
@@ -224,7 +226,7 @@ class BackgroundController:
         except InterruptedError:
             self.status = "Computation cancelled."
         except Exception as exc:
-            self.status = "Computation cancelled." if self._cancel.is_set() else f"Error: {exc}"
+            self.status = "Computation cancelled." if self._cancel.is_set() else error_line(exc)
         finally:
             self.running = False
 
@@ -243,7 +245,7 @@ class BackgroundController:
     def _show_channels_button(self, remember=None):
         from emtk import im
 
-        if im.button(tr("Channel definition")):
+        if im.button(tr("Detector setup")):
             callback = getattr(self, "on_show_channels", None)
             if callable(callback):
                 callback()
@@ -256,7 +258,7 @@ class BackgroundController:
             remember("bg_channels")
 
     def draw_input(self, remember=None, track=None):
-        """The generated Input section (the workspace's photon streams) and Clear files."""
+        """The generated Input section (the workspace's photon streams)."""
         from emtk import im
         from emtk.view_form import draw_form
 
@@ -267,6 +269,10 @@ class BackgroundController:
         if remember is not None:
             for name, rect in self.input_form.rects.items():
                 remember(name, tuple(rect))
+
+    def _clear_files_button(self):
+        from emtk import im
+
         im.begin_disabled(not self.model.files)
         if im.button(tr("Clear files")):
             self.clear()
@@ -274,10 +280,19 @@ class BackgroundController:
         im.set_item_tooltip(tr("Remove loaded files and analysis results."))
 
     def draw_inputs(self, remember=None, track=None):
-        """File inputs, the channel editor button, Stop and the status; *remember* records rects for the guide."""
+        """File inputs, the channel editor button and the status; *remember* records rects for the guide."""
         from emtk import im
 
-        from chisurf.plugins.emtk_layout import path_line
+        self._draw_files(remember, track)
+        if self.status:
+            im.text_wrapped(self.status)
+        im.separator()
+
+    def _draw_files(self, remember=None, track=None):
+        """The Input section, the picked files, and Clear files and Detector setup in one row."""
+        from emtk import im
+
+        from chisurf.plugins.emtk_layout import path_line, same_line_or_wrap
 
         im.text(tr("Measurements & detectors"))
         im.begin_disabled(self.running)
@@ -288,16 +303,10 @@ class BackgroundController:
             im.set_item_tooltip(tr("Remove {name} from the analysis.").format(name=Path(path).name))
             im.same_line()
             path_line(path)
+        self._clear_files_button()
+        same_line_or_wrap(tr("Detector setup"))
         self._show_channels_button(remember)
         im.end_disabled()
-        im.begin_disabled(not self.running)
-        if im.button(tr("Stop computation"), role="danger"):
-            self.stop()
-        im.end_disabled()
-        im.set_item_tooltip(tr("Cancel at the next file boundary and retain the previous results."))
-        if self.status:
-            im.text_wrapped(self.status)
-        im.separator()
 
     def draw_dialogs(self, frame):
         """The save dialog in a sized window over *frame*, and the channel editor's dialogs."""
@@ -309,7 +318,7 @@ class BackgroundController:
                 try:
                     self.save_setup(result[0])
                 except Exception as exc:
-                    self.status = f"Error: {exc}"
+                    self.status = error_line(exc)
                 self.dialog = None
             elif result is False or pressed == "close":
                 self.dialog = None

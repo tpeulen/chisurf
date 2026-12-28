@@ -9,6 +9,7 @@ from threading import Event
 import numpy as np
 
 from chisurf.core.fluorescence.fret.calibration import SETUP_CALIBRATION_FIELD, calibration_to_setup
+from chisurf.core.support.messages import error_line
 from chisurf.emtk.channel_definition import ChannelDefinitionWidget
 from chisurf.emtk.session_sources import sources
 
@@ -186,7 +187,7 @@ class AccurateFretController:
         except CancelledError:
             self.status = "Calibration/read cancelled; previous result retained."
         except Exception as exc:
-            self.status = f"Error: {exc}"
+            self.status = error_line(exc)
         finally:
             self.running = False
         if self._calibrate_next:
@@ -292,7 +293,7 @@ class AccurateFretController:
                     try:
                         self.export(result[0])
                     except Exception as exc:
-                        self.status = f"Error: {exc}"
+                        self.status = error_line(exc)
                     self.dialog = None
                 elif result is False:
                     self.dialog = None

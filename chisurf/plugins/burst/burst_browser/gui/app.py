@@ -325,12 +325,17 @@ class BurstBrowserGui:
             ("High FRET", 0.65, 0.95),
             ("Full Range", 0.0, 1.0),
         ]
+        im.begin_disabled(not self.model.have_E)
         for i, (name, r_min, r_max) in enumerate(presets):
             if im.button(f"Region: {name} [{r_min:.2f}:{r_max:.2f}]", (avail_w, 22.0)):
                 self.track("region_presets")
                 self.model.e_min, self.model.e_max = r_min, r_max
                 self.model.refresh()
-            im.set_item_tooltip(f"Apply the {name} FRET gate, or drag this button onto a plot.")
+            im.set_item_tooltip(
+                f"Apply the {name} FRET gate, or drag this button onto a plot."
+                if self.model.have_E
+                else tr("Needs bursts with a FRET efficiency column.")
+            )
             if i == 0:
                 self.remember("region_presets")
             # Enable dragging region payload from button
@@ -339,6 +344,7 @@ class BurstBrowserGui:
                 im.set_drag_drop_payload("BURST_REGION", payload.encode("utf-8"))
                 im.text(f"Drag region {name}: [{r_min:.2f}, {r_max:.2f}]")
                 im.end_drag_drop_source()
+        im.end_disabled()
 
         im.spacing()
         im.separator()
@@ -348,7 +354,7 @@ class BurstBrowserGui:
     def _draw_table_view(self) -> None:
         avail_w, avail_h = im.get_content_region_avail()
         if self.model.table is None:
-            im.text_disabled(tr("No bursts loaded. Open a .bur folder or file."))
+            im.text_disabled(tr("No bursts yet. Pick a burst run in the Input section."))
             return
 
         names = column_names(self.model.table)
