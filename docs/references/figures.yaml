@@ -4096,39 +4096,32 @@ guides/figures/65_record_laser.png:
   - docs/guides/65_live_acquisition.md
 
 guides/figures/109_zenodo_deposit_create.png:
-  caption: 'The Create tab, four steps: a new record, its data (here one measurement and one calibration,
-    hard-linked), the Zenodo metadata -- checked as it is typed, the missing fields listed under the form
-    -- and the scan for review.'
+  caption: 'The tab 1 · Create with the example record open: its two items under Add data, the Zenodo metadata form, the stored entries and the line that says the metadata is complete.'
   kind: screenshot
-  origin: picture of the tool the guide describes, taken by hand (no generating script)
-  recipe: No script draws this image. Open the tool described in docs/guides/109_zenodo_deposit.md, section
-    '0. Make the record', drive it headlessly (the emtk renderer for native windows, CHISURF_SETTINGS_DIR
-    on a scratch folder) into the state the caption and the surrounding text describe, using the data
-    that page names, and save the grab as guides/figures/109_zenodo_deposit_create.png.
+  origin: docs/guides/screenshots/zenodo_deposit_shot.py::main
+  recipe: python docs/guides/screenshots/zenodo_deposit_shot.py (scratch settings). The tool is built as the
+    launcher builds it, Load example writes the record of two made-up files, the record is opened and the
+    tab grabbed; no picture shows a person, an institute or a measurement.
   pages:
   - docs/guides/109_zenodo_deposit.md
 
 guides/figures/109_zenodo_deposit_review.png:
-  caption: 'The Review tab: one row per item, flagged items marked in the Check column, every folder''s
-    files nested under their item.'
+  caption: 'The tab 2 · Review of the example record: one row per item, the files of a folder nested under their item, Approve in the column Decide; the item Zenodo metadata selected.'
   kind: screenshot
-  origin: picture of the tool the guide describes, taken by hand (no generating script)
-  recipe: No script draws this image. Open the tool described in docs/guides/109_zenodo_deposit.md, section
-    '1. Pick a record and review it', drive it headlessly (the emtk renderer for native windows, CHISURF_SETTINGS_DIR
-    on a scratch folder) into the state the caption and the surrounding text describe, using the data
-    that page names, and save the grab as guides/figures/109_zenodo_deposit_review.png.
+  origin: docs/guides/screenshots/zenodo_deposit_shot.py::main
+  recipe: python docs/guides/screenshots/zenodo_deposit_shot.py (scratch settings). The tool is built as the
+    launcher builds it, Load example writes the record of two made-up files, the record is opened and the
+    tab grabbed; no picture shows a person, an institute or a measurement.
   pages:
   - docs/guides/109_zenodo_deposit.md
 
 guides/figures/109_zenodo_deposit_upload.png:
-  caption: 'The Upload tab: the Zenodo metadata that is submitted (title, creators, license, keywords,
-    description), then what still blocks the upload; *Upload draft* stays grey until the list is empty.'
+  caption: 'The tab 3 · Upload of the example record before anything is approved: the metadata that is submitted, the four things that block the upload, DOI & publish unfolded.'
   kind: screenshot
-  origin: picture of the tool the guide describes, taken by hand (no generating script)
-  recipe: No script draws this image. Open the tool described in docs/guides/109_zenodo_deposit.md, section
-    '2. Build and upload', drive it headlessly (the emtk renderer for native windows, CHISURF_SETTINGS_DIR
-    on a scratch folder) into the state the caption and the surrounding text describe, using the data
-    that page names, and save the grab as guides/figures/109_zenodo_deposit_upload.png.
+  origin: docs/guides/screenshots/zenodo_deposit_shot.py::main
+  recipe: python docs/guides/screenshots/zenodo_deposit_shot.py (scratch settings). The tool is built as the
+    launcher builds it, Load example writes the record of two made-up files, the record is opened and the
+    tab grabbed; no picture shows a person, an institute or a measurement.
   pages:
   - docs/guides/109_zenodo_deposit.md
 

@@ -129,7 +129,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "bba2a70432c0925209375b1064cb505d631447d469d974de55126e1eca893963",
+    "sha256": "3c885fad688edcd5f0d640417aad182002ae50ea653b80159c074a77b90780b8",
     "status": "ai-reviewed"
   },
   "10_lifetime_anisotropy_fitting.md": {
@@ -241,7 +241,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "283cb8bb59da6abbdcadec466b4979303beb3db64129b0ef6a80f13a0e3a1dad",
+    "sha256": "2dabce2133e55f72ad9b928fe3ab72620fcc40b0b65a2455a01de120d99d25e8",
     "status": "ai-reviewed"
   },
   "14_multiparameter_es.md": {

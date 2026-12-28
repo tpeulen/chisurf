@@ -3,14 +3,14 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "22bf7b44d71985550cc8c00ef42f60d329313548fa9d6237e2b0dcf187360716",
+    "sha256": "8c3f756814c89dbb7d1ec225a0cb16a1a910ed0b534b9993f1430dfc6259df24",
     "status": "ai-reviewed"
   },
   "figures.md": {
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "989b851d9fcdce38110c3255868e73fce81bae0d41862c1fc16ae3c7cd2530e5",
+    "sha256": "a57e1b16bdc24d2fd478fe19c00fbdcaee8a9b2864f0cb9eb76c0ce02b0ca08b",
     "status": "ai-reviewed"
   },
   "file_formats/becker_hickl_files.md": {
@@ -1102,7 +1102,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "2c46f02727de13c872cd316781facb459326a754066bbed529231d1d663aaeef",
+    "sha256": "be18df8b95afd31ac792ad063716532fe1398541cfe25ac7d36d38a2890f87ef",
     "status": "ai-reviewed"
   },
   "user_models.md": {

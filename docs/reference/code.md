@@ -172,9 +172,9 @@ marker and is still compiled.
 | 149 | `text` | 1. Open a file | 6 | — | [docs/guides/108_photon_table.md](/guides/108_photon_table.md) |
 | 150 | `python` | 4. Python | 8 | compiled | [docs/guides/108_photon_table.md](/guides/108_photon_table.md) |
 | 151 | `python` | 4. Python | 4 | compiled | [docs/guides/108_photon_table.md](/guides/108_photon_table.md) |
-| 152 | `text` | 0. Make the record | 5 | — | [docs/guides/109_zenodo_deposit.md](/guides/109_zenodo_deposit.md) |
-| 153 | `text` | 1. Pick a record and review it | 4 | — | [docs/guides/109_zenodo_deposit.md](/guides/109_zenodo_deposit.md) |
-| 154 | `text` | 2. Build and upload | 5 | — | [docs/guides/109_zenodo_deposit.md](/guides/109_zenodo_deposit.md) |
+| 152 | `text` | 1. Make the record | 6 | — | [docs/guides/109_zenodo_deposit.md](/guides/109_zenodo_deposit.md) |
+| 153 | `text` | 2. Pick a record and review it | 6 | — | [docs/guides/109_zenodo_deposit.md](/guides/109_zenodo_deposit.md) |
+| 154 | `text` | 3. Build and upload | 7 | — | [docs/guides/109_zenodo_deposit.md](/guides/109_zenodo_deposit.md) |
 | 155 | `bash` | Terminal | 9 | — | [docs/guides/109_zenodo_deposit.md](/guides/109_zenodo_deposit.md) |
 | 156 | `python` | Python | 13 | compiled | [docs/guides/109_zenodo_deposit.md](/guides/109_zenodo_deposit.md) |
 | 157 | `text` | In ChiSurf | 9 | — | [docs/guides/10_lifetime_anisotropy_fitting.md](/guides/10_lifetime_anisotropy_fitting.md) |
