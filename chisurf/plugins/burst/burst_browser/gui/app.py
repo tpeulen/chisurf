@@ -34,7 +34,7 @@ from chisurf.core.datastore import column_names, column_values, is_missing
 from chisurf.core.plugin.workspace_input import WorkspaceInputMixin, read_address
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
 from chisurf.emtk.typed_field import typed_number_field
-from chisurf.plugins.emtk_layout import tool_header, window_size
+from chisurf.plugins.emtk_layout import path_line, tool_header, window_size
 
 from ..view_model import BurstBrowserViewModel
 
@@ -180,10 +180,7 @@ class BurstBrowserGui:
         for name, rect in self.input_form.rects.items():
             self.item_rects[name] = tuple(rect)
 
-        path = self.model.path_text
-        if len(path) > 36:
-            path = "…" + path[-34:]
-        im.text_colored(ACCENT_GRAY, f"Path: {path}")
+        path_line(self.model.path_text, tr("Burst run: {name}"), tr("Burst run: none picked"))
 
     def _draw_column_selectors(self) -> None:
         avail_w = im.get_content_region_avail()[0]

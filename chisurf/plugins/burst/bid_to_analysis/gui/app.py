@@ -13,7 +13,7 @@ from emtk.i18n import tr
 from emtk.view_form import draw_form
 
 from chisurf.core.fluorescence.excitation import WindowsPreflightMixin
-from chisurf.core.support.messages import error_line
+from chisurf.core.support.messages import error_line, short_address
 from chisurf.emtk.channel_definition import ChannelDefinitionWidget
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
 from chisurf.emtk.idle import RestsWhenIdle
@@ -372,24 +372,32 @@ class BidToAnalysisApp(RestsWhenIdle, ImApp, TourTarget):
         self.input_form.rects.clear()
         draw_form(self.input_spec, self.input, self.input_form)
         self.item_rects.update(self.input_form.rects)
-        for label, tip, action, key in [
-            (tr("Clear"), tr("Remove all queued selections and log entries."), self.clear, "clear"),
-        ]:
-            self.button(label, tip, action, key, role="danger" if key == "clear" else None)
-            im.same_line()
+        first = tr("Pick photon streams in the Input section first.")
+        im.begin_disabled(not self.rows)
         self.button(
             tr("Process"),
             tr(
                 "Convert each selection with its inferred TTTR and current detector setup; "
                 "preserve BID provenance."
-            ),
+            )
+            if self.rows
+            else first,
             self.process,
             "process",
             role="primary",
         )
+        im.same_line()
+        self.button(
+            tr("Clear"),
+            tr("Remove all queued selections and log entries.") if self.rows else first,
+            self.clear,
+            "clear",
+            role="danger",
+        )
+        im.end_disabled()
         im.text_wrapped(
             tr(
-                "Output: the measurement's container in the project -- the original BID "
+                "Output: the measurement's container in the project: the original BID "
                 "and its burst table, with provenance; it appears under its photon stream "
                 "in the Datasets workspace. Legacy formats are exported from it by the "
                 "legacy export plugin."
@@ -415,7 +423,9 @@ class BidToAnalysisApp(RestsWhenIdle, ImApp, TourTarget):
                 im.table_next_row()
                 for key in ("bid", "tttr", "output"):
                     im.table_next_column()
-                    im.text_wrapped(row[key] or (tr("TTTR not found") if key == "tttr" else ""))
+                    im.text_wrapped(
+                        short_address(row[key]) or (tr("TTTR not found") if key == "tttr" else "")
+                    )
                     im.set_item_tooltip(row[key] or tr("Not yet generated."))
                     if key == "output":
                         if im.small_button(tr("Remove") + f"##bid{index}"):

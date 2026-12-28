@@ -24,7 +24,13 @@ from emtk.im_core import Col
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
 from chisurf.emtk.typed_field import typed_number_field
-from chisurf.plugins.emtk_layout import action_button, action_caption, captioned, same_line_or_wrap
+from chisurf.plugins.emtk_layout import (
+    action_button,
+    action_caption,
+    captioned,
+    plot_hint,
+    same_line_or_wrap,
+)
 
 if TYPE_CHECKING:
     from .alternation import AlexAlternationPanel
@@ -294,7 +300,7 @@ class TitrationGui(TourTarget):
                             implot.set_next_line_style((170, 170, 170, 255), 2.0, dash=(5.0, 3.0))
                         implot.plot_line(s.get("name") or "histogram", xs, ys)
             else:
-                implot.plot_dummy("fit the series to see the stack")
+                plot_hint(tr("Fit the series to see the stack."))
             implot.end_plot()
 
     def _draw_binding(self, box: tuple[float, float, float, float]) -> None:
@@ -316,7 +322,7 @@ class TitrationGui(TourTarget):
                         else:
                             implot.plot_line(s.get("name", "isotherm"), xs, ys)
             else:
-                implot.plot_dummy("the isotherm appears after the fit")
+                plot_hint(tr("The isotherm appears after the fit."))
             implot.end_plot()
 
 
@@ -528,7 +534,7 @@ class AlexAlternationGui(TourTarget):
                         fmt=f"period/2 = {period * 0.5:g}",
                     )
             else:
-                implot.plot_dummy("arrive with files to see the folded phase")
+                plot_hint(tr("Choose photon files in step 2 to see the folded phase."))
             implot.end_plot()
         self.remember("phase_plot")
 

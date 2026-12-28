@@ -211,10 +211,8 @@ def test_each_channel_list_opens_and_a_click_on_a_column_maps_it(app, bursts, na
 def test_calibrate_click_is_refused_with_the_reason_until_a_table_is_loaded_then_runs(app, bursts):
     draw(app, frames=3)
     click(app, rect_of(app, "Calibrate"))
-    assert (
-        app.controller.status == "The donor channel (I_DD) column is not mapped."
-        and app.model.result is None
-    )
+    assert app.model.result is None and not app.controller.running  # greyed
+    assert "Pick a burst table in the Input section first." in draw(app).strings
     load_by_clicks(app, bursts)
     painter = calibrate_by_click(app)
     assert app.controller.status == "Accurate FRET calibrated." and app.model.result is not None

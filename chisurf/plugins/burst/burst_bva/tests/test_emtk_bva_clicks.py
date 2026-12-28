@@ -235,8 +235,9 @@ def test_stop_click_cancels_the_running_computation_and_run_then_computes(
 def test_stop_does_nothing_when_idle_and_run_and_restart_do_nothing_while_running(
     app, measurement, monkeypatch
 ):
+    before = app.model.status_text
     press(app, "stop")  # idle: no computation to stop
-    assert app.model.status_text == "Ready" and not app.controller.running
+    assert app.model.status_text == before and not app.controller.running
     gate = threading.Event()
     original = core.compute_bva
     monkeypatch.setattr(core, "compute_bva", lambda *a, **k: (gate.wait(20), original(*a, **k))[1])

@@ -181,8 +181,12 @@ class AccurateFretGui(TourTarget):
     def show_help(self):
         self.help_window.show()
 
-    def _button(self, label, tooltip, callback, key=None):
-        if im.button(label):
+    def _button(self, label, tooltip, callback, key=None, reason=""):
+        """A button; with *reason* it is greyed and its tooltip says what is missing."""
+        im.begin_disabled(bool(reason))
+        pressed = im.button(label)
+        im.end_disabled()
+        if pressed:
             if key:
                 self.track(key)
             try:
@@ -193,7 +197,7 @@ class AccurateFretGui(TourTarget):
                     self.controller.status = error_line(exc)
                 else:
                     self.model.results_text = error_line(exc)
-        im.set_item_tooltip(tooltip)
+        im.set_item_tooltip(reason or tooltip)
         if key:
             self.remember(key)
 
@@ -236,6 +240,7 @@ class AccurateFretGui(TourTarget):
             "Find burst classes and correction factors from all loaded bursts.",
             self.on_calibrate,
             "Calibrate",
+            reason=self.model.can_run() or "",
         )
         if self.model.can_run():
             im.text_wrapped(self.model.can_run())

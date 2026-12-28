@@ -166,7 +166,7 @@
      {
       "type": "value",
       "attr": "maxent_td_min",
-      "label": "tau_D min (ms)",
+      "label": "τ_D min (ms)",
       "kind": "float",
       "decimals": 6,
       "minimum": 0.0,
@@ -177,7 +177,7 @@
      {
       "type": "value",
       "attr": "maxent_td_max",
-      "label": "tau_D max (ms)",
+      "label": "τ_D max (ms)",
       "kind": "float",
       "decimals": 3,
       "minimum": 0.0,

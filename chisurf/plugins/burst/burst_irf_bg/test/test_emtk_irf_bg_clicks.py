@@ -136,13 +136,14 @@ def give(app, *paths):
 
 def assert_greyed(app, name, reason):
     """The button does nothing when pressed; its tooltip says what is missing."""
-    press(app, name)
-    assert not app.controller.running and app.controller.dialog is None
+    draw(app)
     x, y, w, h = app.item_rects[name]
-    app.move(x + w / 2, y + h / 2)
+    app.pointer_move(x + w / 2, y + h / 2)  # before the click: a click hides the tooltip
     draw(app)
     time.sleep(0.6)  # the tooltip's delay
     assert reason in shown(app)
+    press(app, name)
+    assert not app.controller.running and app.controller.dialog is None
 
 
 def load(app, measurement):

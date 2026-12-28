@@ -8,7 +8,7 @@ from threading import Event
 import numpy as np
 from emtk.i18n import tr
 
-from chisurf.core.support.messages import error_line
+from chisurf.core.support.messages import error_line, short_address
 from chisurf.plugins.core.formats.fluorescence import burst_tree
 
 
@@ -33,7 +33,7 @@ class BurstBrowserController:
         path = Path(path)
         # A burst run inside a .pto container is not a file on disk, but the model opens it.
         if not path.exists() and not burst_tree.is_container_path(path):
-            self.status = f"Input does not exist: {path}"
+            self.status = f"Input does not exist: {short_address(path)}"
             return
         self._cancel.clear()
         snapshot = copy.copy(self.model)

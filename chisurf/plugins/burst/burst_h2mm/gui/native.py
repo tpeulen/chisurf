@@ -26,7 +26,7 @@ from chisurf.core.plugin.workspace_input import (
     read_address,
     spec_for,
 )
-from chisurf.core.support.messages import error_line
+from chisurf.core.support.messages import error_line, short_address
 from chisurf.emtk.channel_definition import ChannelDefinitionWidget
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
 from chisurf.emtk.jobs import SnapshotJob
@@ -613,5 +613,5 @@ def receive_bursts(app: H2mmNativeApp, payload: dict) -> None:
         raise ValueError(f"{address} is not a burst run")
     app.model.data_folder = address
     app.model.run_path = ""
-    app.model.status_text = f"Burst run: {address}"
+    app.model.status_text = f"Burst run: {short_address(address)}. Press Run."
     app.model.notify("data_folder")

@@ -24,7 +24,7 @@ from typing import Any
 from emtk.i18n import tr
 
 from chisurf.core.setup_channel_definition import ChannelDefinition
-from chisurf.core.support.messages import plain_message
+from chisurf.core.support.messages import plain_message, short_address
 from chisurf.emtk.background_build import BackgroundBuild
 from chisurf.emtk.tool_hub import ToolHubApp, step_windows
 
@@ -686,7 +686,7 @@ class BurstAnalysisHubApp(ToolHubApp):
             self.context.legacy_burst_folder = legacy_folder
             folder = legacy_folder
         if folder is not None:
-            self.status = f"Bursts for the later steps: {folder}"
+            self.status = f"Bursts for the later steps: {short_address(folder)}"
             # the calibration's record goes beside the bursts it belongs to
             self._update_report(write=True)
         self._apply_downstream(skip=("data", "selection"))
@@ -711,7 +711,7 @@ class BurstAnalysisHubApp(ToolHubApp):
         # A legacy folder is what the folder-reading steps read; a run is read as a run.
         self.context.legacy_burst_folder = None if run else path
         self._apply_downstream(skip=("data", "selection", "fusion"))
-        self.status = f"Fused bursts adopted by the later steps: {path}"
+        self.status = f"Fused bursts adopted by the later steps: {short_address(path)}"
         self.wants_frame = True
 
     def apply_irf_background_to_mle(self, patterns: dict[str, Any]) -> int:

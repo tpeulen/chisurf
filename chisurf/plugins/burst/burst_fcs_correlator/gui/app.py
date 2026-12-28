@@ -19,7 +19,7 @@ from chisurf.core.support.messages import error_line
 from chisurf.emtk.channel_definition import ChannelDefinitionWidget
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
 from chisurf.emtk.idle import RestsWhenIdle
-from chisurf.plugins.emtk_layout import tool_header, window_size
+from chisurf.plugins.emtk_layout import plot_hint, tool_header, window_size
 
 from .controller import BurstFcsController
 from .panel import BurstFcsPanel
@@ -311,7 +311,7 @@ class BurstFcsApp(RestsWhenIdle, TourTarget, ImApp):
                 implot.plot_line("##times", x, y)
             else:
                 implot.setup_axes_limits(1e-6, 30.0, 0.0, 1.0, implot.COND_ALWAYS)
-                implot.plot_text("No fitted diffusion times", 1e-3, 0.5)
+                plot_hint(tr("No fitted diffusion times"))
             implot.end_plot()
             im.set_item_tooltip(
                 tr("Histogram of fitted diffusion times in the filtered curve list.")
@@ -376,7 +376,7 @@ class BurstFcsApp(RestsWhenIdle, TourTarget, ImApp):
                     self._used("correlation_plot")
             else:
                 implot.setup_axes_limits(1e-4, 1e2, 0.0, 1.0, implot.COND_ALWAYS)
-                implot.plot_text("Run FCS, then select a curve", 1e-1, 0.5)
+                plot_hint(tr("Run FCS, then select a curve"))
             implot.end_plot()
             im.set_item_tooltip(
                 tr(
@@ -405,7 +405,7 @@ class BurstFcsApp(RestsWhenIdle, TourTarget, ImApp):
                         implot.plot_line(s["name"], sx[sx > 0], sy[sx > 0])
             else:
                 implot.setup_axes_limits(1e-6, 30.0, 0.0, 1.0, implot.COND_ALWAYS)
-                implot.plot_text("MaxEnt mode only", 1e-3, 0.5)
+                plot_hint(tr("MaxEnt mode only"))
             implot.end_plot()
             im.set_item_tooltip(
                 tr(

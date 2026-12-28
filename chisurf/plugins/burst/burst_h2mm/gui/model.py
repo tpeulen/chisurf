@@ -145,7 +145,7 @@ class H2mmViewModel(WindowsPreflightMixin, RunPickerMixin):
         self.result: Any = None  # H2mmResult summary
         self.bundle: Any = None  # H2mmAnalysisBundle (analysis, data, settings)
         self.uncertainty: Any = None
-        self.status_text: str = "Ready"
+        self.status_text: str = "Pick a burst run, then press Run."
         self.running: bool = False
         #: The excitation-window pre-flight of the last fit (the first measurement with a finding).
         self.windows_check = None

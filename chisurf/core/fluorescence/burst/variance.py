@@ -776,7 +776,8 @@ def runnable(name: str, setup: Mapping) -> str | None:
         if not isinstance(got, str):
             return None
         reasons.append(got)
-    return f"needs {analysis(name).get('needs', 'other detectors')} ({'; '.join(reasons)})"
+    needed = analysis(name).get("needs", "other detectors")
+    return f"needs {needed}. In this setup: {'; '.join(reasons)}."
 
 
 def _masks(tttr, sides, setup) -> tuple[np.ndarray, np.ndarray]:

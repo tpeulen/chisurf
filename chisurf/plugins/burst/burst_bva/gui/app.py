@@ -718,9 +718,7 @@ class BurstBvaGui:
                     self.model.status_text = self.INVALID_RANGES
                 else:
                     if self.model.status_text == self.INVALID_RANGES:
-                        self.model.status_text = (
-                            "Ready"  # the message was about the half-typed value
-                        )
+                        self.model.status_text = ""  # the message was about the half-typed value
                     setattr(self.model, f"{name}_micro_time_ranges", parsed)
                     self.model.notify("channel")
 

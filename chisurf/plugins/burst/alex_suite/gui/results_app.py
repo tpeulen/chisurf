@@ -19,7 +19,7 @@ from emtk.i18n import tr
 from emtk.view_form import FormState, draw_form
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
-from chisurf.plugins.emtk_layout import action_button
+from chisurf.plugins.emtk_layout import action_button, plot_hint
 
 HERE = Path(__file__).resolve().parent
 KEPT = (31, 119, 180, 150)
@@ -202,7 +202,7 @@ class ResultsApp(ImApp):
             implot.setup_legend()
             points = self.model.es_points()
             if not points:
-                implot.plot_dummy(tr("the E–S map appears when accurate FRET is done"))
+                plot_hint(tr("The E–S map appears when accurate FRET is done."))
             else:
                 for name, colour in (("other bursts", REMOVED), ("kept", KEPT)):
                     implot.set_next_marker_style(implot.MARKER_CIRCLE, 2.0, colour, 0.0, colour)
