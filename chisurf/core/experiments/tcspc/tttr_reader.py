@@ -423,6 +423,8 @@ class TCSPCTTTRReader(TCSPCReader):
             ch_text = ",".join(str(int(c)) for c in chs)
             name = f"{fn}_ch({ch_text})" + (f" {label}" if label else "")
             curve_meta = dict(meta_data)
+            if label:
+                curve_meta["polarization"] = label.lower()
             table = tables[curves.index(curve)] if curves.index(curve) < len(tables) else None
             if table is not None:
                 lin = np.ones(last)

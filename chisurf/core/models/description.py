@@ -566,11 +566,14 @@ class DescriptionModel(ModelCurve):
         self._assign_group_position(fit)
 
     def _assign_group_position(self, fit) -> None:
-        """Set the scalar a family ties to a fit's place in its group.
+        """Set the scalar a family ties to a fit's data and its place in the group.
 
         The description's ``presentation.group_position`` names the scalar and
-        its values: ``single`` for a group of one, ``alternate`` by index
-        otherwise -- how a VV/VH pair added together becomes a VV and a VH fit.
+        its values: ``single`` (magic angle) and ``alternate`` (VV, VH). A curve
+        whose reader recorded what it is (``meta_data["polarization"]``) gets
+        that, alone or in a group. Without a record a fit alone is ``single`` and
+        a group alternates by index -- how two separate files added together
+        become a VV and a VH fit.
         Every view of this family in the group is re-set, since fits join a
         group one at a time.
         """
@@ -587,11 +590,16 @@ class DescriptionModel(ModelCurve):
             model = self if member is fit else member.__dict__.get("_model")
             if not isinstance(model, DescriptionModel) or model.family != self.family:
                 continue
-            value = (
-                rule["single"]
-                if len(group) == 1
-                else rule["alternate"][index % len(rule["alternate"])]
+            meta = getattr(getattr(member, "data", None), "meta_data", None) or {}
+            recorded = {"vm": rule["single"], **dict(zip(("vv", "vh"), rule["alternate"]))}.get(
+                str(meta.get("polarization", "")).lower()
             )
+            if recorded is not None:
+                value = recorded
+            elif len(group) == 1:
+                value = rule["single"]
+            else:
+                value = rule["alternate"][index % len(rule["alternate"])]
             model.set_scalar(rule["scalar"], float(value))
 
     # --- what the description says ------------------------------------------

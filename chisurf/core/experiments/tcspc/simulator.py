@@ -541,6 +541,7 @@ class TCSPCSimulatorSetup(TCSPCReader):
                         data_reader=self,
                         name=f"{name} {suffix}",
                         experiment=self.experiment,
+                        meta_data={"polarization": suffix.lower()},
                     )
                 )
             return chisurf.core.data.DataCurveGroup(
