@@ -85,19 +85,24 @@ def test_physical_preview_and_worker_match_actual_facade(name, physical_model):
 
 
 def test_fit23_gives_the_reference_numbers_in_preview_and_exports(physical_model):
-    """fit23 of the shipped measurement, as numbers: tttrlib 0.27.0a1, equal on macOS and Linux."""
+    """fit23 of the shipped measurement, as numbers: tttrlib 0.27.0a1, equal on macOS and Linux.
+
+    The photons of the green detector are selected in channels 14 to 115. The model expects light
+    in these channels only; with light expected before channel 14 the lifetime came out as 2.324 ns.
+    """
     from chisurf.core.datastore import take_rows
 
     session = physical_model.session
     session.set_model("fit23")  # both detectors; PhotonMLE is what they start with
     physical_model.refit()
-    np.testing.assert_allclose(session.outcome.x, [2.32357, 0.1, 0.38, 2.94791], rtol=1e-4)
+    np.testing.assert_allclose(session.outcome.x, [2.38521, 0.1, 0.38, 3.02612], rtol=1e-4)
     data, curve = np.asarray(session.outcome.data), np.asarray(session.outcome.model)
     half = data.size // 2
     assert (data[:half].sum(), data[half:].sum()) == (4943, 2544)
     bins = [20, 25, 40, 64, 100, 150, 155, 170, 200, 230]
-    reference = [19.442, 255.203, 95.300, 27.729, 5.993, 28.230, 67.961, 52.109, 15.365, 4.113]
+    reference = [19.415, 252.334, 95.523, 28.580, 6.335, 27.884, 66.926, 51.890, 15.853, 4.402]
     np.testing.assert_allclose(curve[bins], reference, rtol=1e-3)
+    assert not curve[:14].any() and not curve[116:half].any()
     session.df_bursts = take_rows(session.df_bursts, np.arange(3))
     for det in session.detectors:
         session.settings_of(det).min_photons = 10  # small bursts included
@@ -105,9 +110,9 @@ def test_fit23_gives_the_reference_numbers_in_preview_and_exports(physical_model
     # photons in the fit window, 2I*, tau, rho of the three bursts; the rows between them are zero
     expected = {
         "m000.bg4": [
-            (18, 0.383427, 7.015876, 0.0001),
+            (18, 0.426143, 9.595300, 0.0001),
             (5, np.nan, np.nan, np.nan),
-            (65, 0.588536, 2.159347, 0.0001),
+            (65, 0.667268, 2.201553, 0.0001),
         ],
         "m000.br4": [
             (12, 0.274726, 4.139077, 0.0001),

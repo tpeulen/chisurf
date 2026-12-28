@@ -60,6 +60,9 @@ JSON_GLOBS = ("*.json",)
 #: The module whose ``hand_off(plugin_id, kind, payload)`` opens a plugin by id.
 HANDOFF_MODULE = "chisurf.core.plugin.handoff"
 
+#: What a *receiver* imports from it, to refuse a payload: no use of another plugin.
+HANDOFF_ERRORS = frozenset({"HandoffError", "HandoffRefused"})
+
 
 @dataclass(frozen=True, order=True)
 class PluginEdge:
@@ -310,13 +313,15 @@ def _iter_json_strings(node) -> list[str]:
 
 
 def _uses_handoff(tree: ast.AST) -> bool:
-    """Whether a module imports :data:`HANDOFF_MODULE` or a name from it."""
+    """Whether a module imports :data:`HANDOFF_MODULE` or a name from it that opens a plugin."""
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
             if any(alias.name == HANDOFF_MODULE for alias in node.names):
                 return True
         elif isinstance(node, ast.ImportFrom) and not node.level:
-            if node.module == HANDOFF_MODULE:
+            if node.module == HANDOFF_MODULE and any(
+                alias.name not in HANDOFF_ERRORS for alias in node.names
+            ):
                 return True
             if node.module == HANDOFF_MODULE.rsplit(".", 1)[0] and any(
                 alias.name == "handoff" for alias in node.names

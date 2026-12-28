@@ -23,6 +23,7 @@
     "emtk": "chisurf.plugins.core.setup.gui.app:make_app"
   },
   "optional_requires": {
+    "acq": "*",
     "boarding": "*",
     "fcs_channel_preset": "*",
     "model_manager": "*",

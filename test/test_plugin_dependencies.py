@@ -416,6 +416,12 @@ def test_a_hand_off_target_is_an_optional_edge(tmp_path):
         "    return handoff.hand_off(*ROUTES['open'], payload)\n"
     )
     (root / "bystander" / "notes.py").write_text("LABEL = 'receiver'\n")
+    (root / "receiver" / "app.py").write_text(
+        "from chisurf.core.plugin.handoff import HandoffRefused\n"
+        "TABS = ['sender']\n"
+        "def open_path(payload):\n"
+        "    raise HandoffRefused(TABS[0])\n"
+    )
 
     pairs = {(e.source, e.target, e.kind) for e in collect_edges(root)}
     assert pairs == {("sender", "receiver", "optional")}

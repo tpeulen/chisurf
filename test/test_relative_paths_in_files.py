@@ -162,11 +162,15 @@ def test_names_of_tables_become_names_every_system_accepts():
 def test_a_windows_command_keeps_its_folders(monkeypatch):
     from chisurf.core.support import paths
 
-    monkeypatch.setattr(paths.os, "name", "posix")
-    assert paths.split_command("run 'a b' c\\ d") == ["run", "a b", "c d"]
-    monkeypatch.setattr(paths.os, "name", "nt")
     line = r'"C:\Program Files\tool.exe" --out=C:\data "--name=a b"'
-    assert paths.split_command(line) == [
+    # os.name belongs to the whole process: it is back before the fixtures touch a path again
+    with monkeypatch.context() as patch:
+        patch.setattr(paths.os, "name", "posix")
+        posix = paths.split_command("run 'a b' c\\ d")
+        patch.setattr(paths.os, "name", "nt")
+        windows = paths.split_command(line)
+    assert posix == ["run", "a b", "c d"]
+    assert windows == [
         r"C:\Program Files\tool.exe",
         r"--out=C:\data",
         "--name=a b",
@@ -176,8 +180,10 @@ def test_a_windows_command_keeps_its_folders(monkeypatch):
 def test_an_argument_with_a_blank_stays_one_word(monkeypatch):
     from chisurf.core.support import paths
 
-    monkeypatch.setattr(paths.os, "name", "posix")
-    assert paths.quote_argument("/a b/t.py") == "'/a b/t.py'"
-    monkeypatch.setattr(paths.os, "name", "nt")
-    assert paths.quote_argument(r"C:\Program Files\python.exe") == r'"C:\Program Files\python.exe"'
-    assert paths.quote_argument(r"C:\t.py") == r"C:\t.py"
+    with monkeypatch.context() as patch:
+        patch.setattr(paths.os, "name", "posix")
+        posix = paths.quote_argument("/a b/t.py")
+        patch.setattr(paths.os, "name", "nt")
+        windows = [paths.quote_argument(p) for p in (r"C:\Program Files\python.exe", r"C:\t.py")]
+    assert posix == "'/a b/t.py'"
+    assert windows == [r'"C:\Program Files\python.exe"', r"C:\t.py"]
