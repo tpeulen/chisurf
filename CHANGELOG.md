@@ -131,6 +131,10 @@ Corrected calculations. A result computed before differs by the amount given.
   window of the donor excitation. The directly excited acceptor photons went in as FRET.
 - **PDA histograms, burst variance and H2MM of a burst run** take the channels and gates of that
   run; they used fixed channels without gates.
+- **Word report of a global fit.** Parameters of the same name in different local fits shared one row, and
+  it held the value of the last fit: three curves with their own `N` showed one `N`. Each local fit has
+  its own rows now (`1:N`, `2:N`, …). The fits themselves and the text report on the *Info* page were
+  right; write old Word reports of global fits again.
 - **Accurate FRET with factors from a light path.** The light path contains the quantum yields of
   the dyes already, and those given in the tool were multiplied in once more: with 0.8 for the donor
   and 0.3 for the acceptor, γ was too small by the factor 0.375. They count once now, and the donor is
@@ -549,6 +553,10 @@ Corrected calculations. A result computed before differs by the amount given.
 - **Batch Analysis** names data of another experiment than that of the template and does not fit them.
 - **Batch Analysis and the Word report of a fit** list only the components the model has. With two
   lifetimes, `a2` and `t2` stood in the table with their start values.
+- **Plugins you install yourself** with the Plugin Manager are in the menus after the next start and open.
+  The window listed only the plugins shipped with ChiSurf. Plugin Check tests them too.
+- **Spectra Downloader** opens where the program folder is read-only. Its database `spectra.db` lies in the
+  settings folder now, not in the program folder.
 - **H2MM:** a settings file carries the detector definition that its donor and acceptor name.
 - **FCS calculator** opens also when the MMFDB database of the settings is missing.
 - **Residue-level structure model:** residues it does not know (DNA, renamed histidines) are named; it no
