@@ -53,7 +53,7 @@ waits for the player to press each control. Opening a guide does not generate an
 Games already provide their own playable state, so these tours need no external
 input or separate demo data layer.
 
-The native host can preserve a saved round and window dimensions. Switching
+The window keeps a saved round and its size. Switching
 between game windows retains the existing game instances; losing
 focus releases held controls. These saved rounds are application preferences,
 not scientific provenance or analysis datasets.

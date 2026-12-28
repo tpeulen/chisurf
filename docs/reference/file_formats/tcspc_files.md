@@ -128,7 +128,7 @@ version, revision, date, time, author, company and contents.
 
 ![Becker-SDT reader settings for the shipped 140507p.sdt, previewing curve 2](figures/tcspc_sdt_native.png)
 
-**Repetition rate [MHz]** and **Channel width [ns]** are read-only, taken from
+**Repetition rate (MHz)** and **Channel width (ns)** are read-only, taken from
 the measurement descriptor of the curve chosen in **Preview curve**; for an
 excitation period $T$ in ns the rate is $1000/T$ MHz. **Read** reads *every*
 curve of the file in order, each with its own time axis — the preview does not
@@ -161,18 +161,18 @@ spectrum `0.2, 1`.
 ### Decay
 
 **Name**, **Lifetime spectrum** (interleaved amplitude, lifetime), **TAC bins**,
-**Peak count**, **Bin width [ns]** and **Repetition rate [MHz]**. A
+**Peak count**, **Bin width (ns)** and **Repetition rate (MHz)**. A
 **Spectrum file** holds the spectrum as one interleaved column or as amplitude
 and lifetime columns. An invalid entry keeps the previous values.
 
 The IRF is a measured curve of the session (**Session curve**, then
-**Select IRF**), or, after **Unload IRF**, a Gaussian of **Gaussian mean [ns]**
-and **Gaussian sigma [ns]**. **Poisson noise** adds counting noise; an empty
+**Select IRF**), or, after **Unload IRF**, a Gaussian of **Gaussian mean (ns)**
+and **Gaussian sigma (ns)**. **Poisson noise** adds counting noise; an empty
 **Random seed** samples unseeded, an integer makes the noise repeatable.
 
 ### Anisotropy
 
-**Mode** VM or VV/VH, the rotation spectrum **Rotation b, rho [ns]**
+**Mode** VM or VV/VH, the rotation spectrum **Rotation b, rho (ns)**
 (interleaved amplitude, correlation time), **g** and the mixing fractions
 **l1**/**l2**.
 

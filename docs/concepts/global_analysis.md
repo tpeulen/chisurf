@@ -80,10 +80,12 @@ $$\mathcal{I}(\phi) = \sum_{k=1}^{M} \mathcal{I}_k(\phi),
 \sigma_\phi \;\sim\; \left(\textstyle\sum_k \mathcal{I}_k(\phi)\right)^{-1/2} ,$$
 
 so $M$ equally informative measurements shrink the interval by roughly
-$\sqrt{M}$ — the familiar scaling, and the honest reason to do this rather than
-average $M$ separately fitted values. Averaging afterwards is not the same
-estimator: it weights by each fit's own (possibly degenerate) uncertainty and
-cannot break a degeneracy at all. See
+$\sqrt{M}$. Where every single fit determines the parameter well, a weighted
+average of the $M$ separately fitted values reaches the same precision. The
+gain of the global fit is where a single fit does not: averaging weights by
+each fit's own (possibly degenerate) uncertainty and cannot break a degeneracy
+at all. Both cases are shown with numbers in the
+{ref}`model summary <concept-global-analysis-summary>`. See
 [parameter uncertainty](parameter_uncertainty.md) for how the interval itself is
 computed.
 
@@ -179,6 +181,76 @@ identity and saved state. Controls: the [guide](../guides/60_global_analysis.md)
 For the posterior's structure — which parameters the data actually constrains
 *jointly*, whether or not they were linked — see
 [parameter uncertainty](parameter_uncertainty.md).
+
+(concept-global-analysis-summary)=
+## Model summary
+
+This is what the model **Global fit** (`GlobalFitModel`) computes for the fits
+that are linked in the Global View.
+
+**Assumptions.** The errors of all points of all curves are independent and
+Gaussian with the given $\sigma_{ki}$. A linked parameter has the same true
+value in every curve that reads it. Each local model is right for its curve.
+
+**Fitted equation.** The weighted residuals of the member fits are joined to
+one vector, each over the fit range of its own fit:
+
+$$
+\chi^2_\text{glob} = \sum_{k=1}^{M}\sum_{i} \left(\frac{y_{ki} - m_k(\phi,\psi_k)_i}{\sigma_{ki}}\right)^2,
+\qquad
+\chi^2_r = \frac{\chi^2_\text{glob}}{N - p - 1}.
+$$
+
+$N$ is the number of fitted points of all curves and $p$ the number of free
+parameters, a linked parameter counted once. The program divides by
+$N - p - 1$, one less than $\nu$ above.
+
+**Names in the program.**
+
+| Name | Meaning |
+|---|---|
+| **Link**, **Unlink** | make or remove a link from a master to a follower |
+| master | the parameter that stays free; an element of $\phi$ |
+| follower | takes the master's value and leaves the free parameters |
+| **Link row** | column of the **Parameters** table: the row a follower follows |
+| **Show → Factor graph** | one square per curve, joined to the variables it reads |
+| independent blocks | groups of curves that share no variable |
+
+**Objective and uncertainty.** The sum above is minimised over $\phi$ and all
+$\psi_k$ at once. The standard error of a parameter comes from the covariance
+matrix of the joint fit, so a shared parameter carries the information of all
+curves. Other intervals: {ref}`concept-parameter-uncertainty`.
+
+**Where it fails.** A parameter that is linked but not the same in the curves:
+the fit returns one precise value that describes none of them, and
+$\chi^2_r$ rises. Weights $\sigma_{ki}$ that are wrong for one curve: that
+curve pulls the shared value too much or too little. A shared parameter that
+no curve determines stays undetermined.
+
+**Checked.** Decays $a_k\,e^{-x/\tau}$ with $\tau$ = 2.5 shared and amplitudes
+from 1.0 to 0.35, 127 fitted points each, noise 0.01, 300 simulated sets for
+each $M$:
+
+| $M$ | $\tau$, mean ± standard deviation of 300 fits | from the summed information | error reported by the program | weighted average of single fits |
+|---|---|---|---|---|
+| 1 | 2.5004 ± 0.0115 | 0.0109 | 0.0108 | 0.0109 |
+| 2 | 2.5001 ± 0.0096 | 0.0103 | 0.0102 | 0.0103 |
+| 4 | 2.4999 ± 0.0081 | 0.0076 | 0.0076 | 0.0076 |
+| 8 | 2.4993 ± 0.0053 | 0.0054 | 0.0054 | 0.0054 |
+
+A standard deviation from 300 fits is itself uncertain by 4 %.
+$\chi^2_\text{glob}$ was not below the sum of the separate fits in any of the
+1200 sets; on average it was higher by 1.1, 3.0 and 6.9 for $M$ = 2, 4 and 8
+(expected: $M - 1$). The $\chi^2_r$ of the program equals
+$\chi^2_\text{glob}/(N - p - 1)$ to all digits.
+
+Two lifetimes of 2 and 3 in two decays with amplitudes (0.8, 0.2) and
+(0.2, 0.8), 256 fitted points from 0 to 12: one decay alone determines them
+within 0.34 and 1.73 (first decay) or 1.35 and 0.43 (second decay), from the
+information. With both lifetimes linked the information gives 0.060 and 0.077,
+a gain of 5.6 where $\sqrt 2$ would be 1.4. The program returned 1.993 ± 0.063
+and 3.000 ± 0.077 over 300 sets. Of 300 fits of the first decay alone, 79 ended
+more than 1 (first lifetime) or 3 (second lifetime) away from the truth.
 
 ## See also
 

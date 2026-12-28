@@ -696,6 +696,17 @@ digman2005b:
   note: "RICS: the raster scan's own pixel and line dwell times encode a range of lag times, so a normal image stack yields diffusion."
   topics: [imaging, fcs]
 
+hendrix2016:
+  authors: J. Hendrix, T. Dekens, W. Schrimpf, D. C. Lamb
+  title: Arbitrary-Region Raster Image Correlation Spectroscopy
+  journal: Biophysical Journal
+  year: 2016
+  volume: 111
+  pages: 1785-1796
+  doi: 10.1016/j.bpj.2016.09.012
+  note: "RICS in a region of any shape: every lag is divided by the number of pixel pairs the region holds at that lag, so the amplitude does not depend on the size or shape of the region."
+  topics: [imaging, fcs]
+
 kolin2006:
   authors: D. L. Kolin, D. Ronis, P. W. Wiseman
   title: "k-Space Image Correlation Spectroscopy: A Method for Accurate Transport Measurements Independent of Fluorophore Photophysics"
@@ -3651,6 +3662,16 @@ skilling1984:
   pages: 111-124
   doi: 10.1093/mnras/211.1.111
   note: The Skilling-Bryan MEM iteration that IMP.bff's MaxEntQp engine implements.
+  topics: [fitting, maxent]
+
+skilling1989:
+  authors: J. Skilling
+  title: Classic Maximum Entropy
+  journal: "Maximum Entropy and Bayesian Methods (ed. J. Skilling), Springer Netherlands"
+  year: 1989
+  pages: 45-52
+  doi: 10.1007/978-94-015-7860-8_3
+  note: "The entropy as a prior with the measure that is flat in the square root of the amplitudes; the Gaussian approximation of the posterior that gives error bars of quantities read from a maximum-entropy distribution."
   topics: [fitting, maxent]
 
 gull1984:

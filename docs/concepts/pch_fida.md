@@ -41,9 +41,11 @@ $$
 where $T$ is the bin time, $\epsilon$ the molecular brightness in counts per second per
 molecule (so $\epsilon T$ is counts per molecule per bin), and $\gamma_2$ a shape factor
 of the detection volume (for a 3-D Gaussian, $\gamma_2 = 1/2^{3/2} \approx 0.354$). $N$
-is the mean number of molecules in $V = \int \bar{PSF}\,\mathrm{d}V$. The PCH model
-counts its `avgN` in a larger reference volume, $4\pi w^3$: $\mathrm{avgN} = 6.38\,N$
-and $\langle k\rangle = 0.157\,\mathrm{avgN}\,\epsilon T$. The first equation is just
+is the mean number of molecules in $V = \int \bar{PSF}\,\mathrm{d}V$. The PCH tool and
+the model `PCH multi-component` count their number ⟨N⟩ in a larger reference volume,
+$4\pi w^3$ ($4\pi w_{xy}^2 w_z$ for a focus that is longer than wide):
+$\langle N\rangle = 6.38\,N$ and $\langle k\rangle = 0.157\,\langle N\rangle\,\epsilon T$.
+The first equation is just
 the mean; the second — the **excess variance** — is quadratic in $\epsilon T$ and only
 linear in $N$, so mean and variance together solve for both. This is the **moment /
 Number & Brightness (N&B)** route ({cite}`qian1990`): from the apparent brightness
@@ -146,8 +148,18 @@ an ideal 3-D Gaussian gives $w(x)\propto(-\ln x)^{1/2}/x$
 the way that biases brightness, and FIDA corrects for it by fitting a modified
 $w(x)$ (the first- and second-order spatial corrections of {cite}`kask1999`). The
 histogram is recovered as the Taylor coefficients of $G$ — evaluate $G$ on the
-complex unit circle and inverse-FFT ({src}`chisurf/core/models/pch/fida.py#fida_pch`). FIDA and PCH are two computational routes to the same brightness $\epsilon$. Their particle numbers refer to different volumes: $w(x)$ of a Gaussian cannot be normalized down to $x = 0$, so FIDA's $N$ is the number inside the volume brighter than the cut-off ($x_\mathrm{min} = 10^{-4}$ on the default grid) and PCH's the number in $4\pi w^3$. Compare $\epsilon$ between the two, not $N$. FIDA handles
-non-ideal volumes and many species more gracefully, PCH is more transparent.
+complex unit circle and inverse-FFT ({src}`chisurf/core/models/pch/fida.py#fida_pch`). 
+
+FIDA and PCH are two computational routes to the same brightness $\epsilon$: for the
+same histogram FIDA's $q$ on the default grid of the profile is 0.7 % above the
+$\epsilon$ of PCH. Their particle numbers refer to different volumes. $w(x)$ of a
+Gaussian cannot be normalized down to $x = 0$, so the profile is cut at
+$x_\mathrm{min} = 10^{-4}$, and FIDA's $N$ counts the molecules in the volume that the
+grid stands for. On the default grid (256 points, evenly spaced in $x$) this is 22.6
+times the $4\pi w^3$ of PCH. It is 6.9 times the volume of a Gaussian focus that is
+brighter than the cut, because the first grid point stands for a whole step of dim
+volume. Compare $\epsilon$ between the two, not $N$. FIDA takes any profile $w(x)$;
+PCH is fixed to the Gaussian volume.
 
 ## Relation to N&B and to FCS
 
@@ -192,6 +204,26 @@ averages toward the mean, the histogram narrows toward Poisson, and the fitted
 $\epsilon$ is **biased low** while $N$ is biased high — smoothly, with no
 warning sign in the fit quality.
 
+The size of the bias follows from the excess variance of counts that are summed
+over a bin {cite}`muellerjd2004`. The fit returns about $B_2(T)\,\epsilon$ and
+$N/B_2(T)$ with the binning factor
+
+$$
+B_2(T) = \frac{2}{T^2}\int_0^T (T - t)\,g(t)\,\mathrm{d}t, \qquad
+g(t) = \Big(1 + \frac{t}{\tau_D}\Big)^{-1}\Big(1 + \frac{t}{S^2\tau_D}\Big)^{-1/2},
+$$
+
+where $g$ is the diffusion term of the FCS curve ({ref}`concept-fcs-correlation`)
+and $S = w_z/w_{xy}$. For $S = 3$:
+
+| $T/\tau_D$ | 0.02 | 0.1 | 0.2 | 0.5 | 1 | 2 | 5 |
+|---|---|---|---|---|---|---|---|
+| $B_2$ | 0.99 | 0.97 | 0.94 | 0.86 | 0.76 | 0.63 | 0.43 |
+| fitted $\epsilon$ / true, simulated | 1.00 | 0.94 | 0.91 | 0.84 | 0.74 | 0.61 | 0.41 |
+
+The last row is a Brownian simulation of 61 molecules, binned at each $T$ and
+fitted with the PCH tool. $\chi^2_r$ stayed between 0.4 and 1.4 at every bin time.
+
 Pushing $T$ down has its own limit: once $\langle k\rangle \ll 1$ the histogram is
 almost all zeros and ones and carries little shape, so precision comes only from very
 many bins. With a typical confocal $\tau_D \approx 200\ \mu\mathrm{s}$ for a small dye,
@@ -206,8 +238,23 @@ roughly 1.5–2 the mixture fit becomes badly conditioned and the amplitudes tra
 against each other; fix what you can independently ($N$ from FCS, or one species'
 $\epsilon$ from a pure sample) rather than floating everything.
 
+Simulated histograms of $10^6$ bins with ⟨N⟩ = 4 and 1 show where this sets in
+(mean ± scatter of 20 histograms; last column: one species fitted to the same
+histogram):
+
+| True brightness (counts per bin) | Fitted brightness | Fitted ⟨N⟩ | $\chi^2_r$, one species |
+|---|---|---|---|
+| 1 and 4 | 0.99 ± 0.07, 3.98 ± 0.12 | 4.01 ± 0.06, 1.02 ± 0.08 | 117 |
+| 1 and 2 | 0.91 ± 0.24, 2.01 ± 0.38 | 3.8 ± 0.7, 1.4 ± 1.0 | 3.8 |
+| 1 and 1.5 | 0.66 ± 0.52, 1.9 ± 1.3 | 49 ± 70, 2.6 ± 2.0 | 0.45 |
+
+At a ratio of 1.5 one species describes the histogram, and the two numbers are
+not determined.
+
 **Other systematics.** Uncorrelated **background** must be modelled explicitly —
-absorbed into the signal it dilutes the apparent brightness. Detector **dead
+absorbed into the signal it dilutes the apparent brightness. The model `FIDA` has
+the background `bg` for it. The PCH tool and the model `PCH multi-component` have
+no background term. Detector **dead
 time** truncates the high-$k$ tail (pushing the histogram sub-Poissonian) and
 **afterpulsing** adds spurious low-$k$ pairs; both matter at high count rates.
 **Triplet blinking** in the microsecond range sits squarely in the PCH bin window
@@ -216,15 +263,109 @@ idealization** — real volumes have wings, which is why FIDA carries an explici
 volume-shape correction ({src}`chisurf/core/models/pch/fida.py#dvdx_gaussian`)
 rather than assuming the ideal profile.
 
+(concept-pch-fida-summary)=
+## Model summary
+
+This is what the **PCH** tool and the two fit models of the experiment *PCH*,
+`PCH multi-component` and `FIDA`, compute. The histograms come from tttrlib.
+
+**Assumptions.** The molecules are independent and evenly distributed, so
+their number in any volume is Poisson distributed. A molecule neither moves nor
+changes its brightness during a bin. The detection volume is a
+three-dimensional Gaussian (PCH) or has the brightness profile $w(x)$ (FIDA).
+The detector counts every photon: no dead time, no afterpulses. The bins are
+independent of each other.
+
+**Equations as computed.** PCH: with the brightness $\epsilon$ in counts per
+molecule per bin and $x$ the distance from the centre in units of the waist,
+
+$$
+p^{(1)}(k) = \int_0^5 \frac{(\epsilon e^{-2x^2})^k}{k!}\,
+             e^{-\epsilon e^{-2x^2}}\,x^2\,\mathrm{d}x \quad (k \ge 1),
+\qquad p^{(1)}(0) = 1 - \sum_{k \ge 1} p^{(1)}(k),
+$$
+
+$$
+k\,P(k) = \sum_{j=1}^{k} j\,u_j\,P(k-j), \qquad
+u_j = \sum_s \langle N\rangle_s\,p^{(1)}_s(j), \qquad
+P(0) = \exp\Big[-\sum_{j \ge 1} u_j\Big].
+$$
+
+The second line is the sum over every number of molecules of every species.
+$P(k)$ is divided by its sum over the counts of the data. Its moments are
+
+$$
+\langle k\rangle = 0.1567 \sum_s \epsilon_s \langle N\rangle_s, \qquad
+\mathrm{Var}(k) - \langle k\rangle = 0.0554 \sum_s \epsilon_s^2 \langle N\rangle_s .
+$$
+
+FIDA: the generating function $G(\xi)$ of
+[the section above](#fida-the-generating-function-route) with the profile
+$w(x) \propto (-\ln x)^{1/2}/x$ on 256 points from $10^{-4}$ to 1, evaluated at
+$8\,(k_\mathrm{max}+1)$ points of the unit circle and transformed back. Its
+moments are $\langle k\rangle = 0.00692 \sum_i q_i N_i + \lambda_\mathrm{bg}$
+and $\mathrm{Var}(k) - \langle k\rangle = 0.00243 \sum_i q_i^2 N_i$.
+
+**Names in the program.**
+
+| Where | Name | Symbol | Unit | Meaning |
+|---|---|---|---|---|
+| PCH tool | **Bin time** | $T$ | µs | length of a bin; 100 at first |
+| | **Channels**, **Micro time** … **to** | | | the detector channels and the micro-time window that are counted |
+| | **Components** | | | number of species |
+| | **ε** | $\epsilon T$ | counts per molecule per bin | brightness of a molecule at the centre of the focus; divide by $T$ for a count rate |
+| | **⟨N⟩** | $\langle N\rangle$ | 1 | mean number of molecules in $4\pi w_{xy}^2 w_z$ |
+| `PCH multi-component` | `ε_1` … `ε_3`, `N_1` … `N_3` | | | as **ε** and **⟨N⟩** of the tool |
+| `FIDA` | `q_1` … `q_3` | $q_i$ | counts per molecule per bin | brightness, as **ε** |
+| | `N_1` … `N_3` | $N_i$ | 1 | mean number in the volume of the profile grid: 22.6 times **⟨N⟩** |
+| | `bg` | $\lambda_\mathrm{bg}$ | counts per bin | mean background |
+| | `mean` | $\langle k\rangle$ | counts per bin | computed, not fitted |
+| reader **PCH (TTTR)** | **Bin time (µs)**, **µtime min**, **µtime max** | | | as in the tool |
+
+In both models a species is off when its brightness or its number is 0;
+**➕ Add component** and **➖ Remove** switch species on and off, and the
+parameters of a species that is off are fixed.
+
+**Objective and uncertainty.** The data are $y_k = h_k/M$, where $h_k$ of the
+$M$ bins hold $k$ photons, with the error $\sqrt{h_k}/M$ ($1/M$ for $h_k = 0$).
+The tool minimises $\sum_k (h_k - M P(k))^2/h_k$ over the counts of the fit
+range that occur, and $\chi^2_r$ divides by their number less two per species.
+It reports no uncertainty. The fit models minimise the same weighted residuals;
+their uncertainties come as for every fit
+({ref}`concept-parameter-uncertainty`).
+
+**Where it fails.** A bin time that is not short against the diffusion time
+([above](#choosing-the-bin-time-and-where-pch-breaks)): the brightness is too
+low by the factor $B_2(T)$ and the fit does not show it. Two species whose
+brightness differs by less than a factor of about 2. A background in the PCH
+tool. High count rates, where dead time removes counts. A focus that is not
+Gaussian. Blinking on the time scale of the bin.
+
+**Checked.** The single-molecule term and $P(k)$ of the program equal a numpy
+evaluation of the equations above within $10^{-15}$ (brightness 0.2 to 6,
+⟨N⟩ 3 to 40), and both moments equal the two sums. 400 000 bins of molecules
+at random positions in a focus of 1 : 1 : 3 give the program's histogram for
+their number in $4\pi w_{xy}^2 w_z$ (Pearson $\chi^2$ = 10.6 for 14 counts). A
+mixture equals the convolution of its species within $10^{-16}$, in either
+order. From 40 simulated histograms of $10^6$ bins (ε = 1.5, ⟨N⟩ = 5) the tool
+returns ε = 1.4998 ± 0.0072 and ⟨N⟩ = 5.002 ± 0.022; with 50 000 bins
+1.494 ± 0.027 and 5.02 ± 0.09. The model `PCH multi-component` reports errors
+of 0.0066 and 0.022 where 12 histograms scatter by 0.0052 and 0.019. FIDA
+equals a numpy inversion of its generating function up to the weight of the
+counts beyond the histogram ($3 \times 10^{-7}$ for 15 bins at
+$\langle k\rangle$ = 1.2, $10^{-15}$ for 31 bins), and on simulated histograms
+the model `FIDA` returns $q$ = 1.513 ± 0.010 for a brightness of 1.5.
+
+The order of the species has no meaning. A fit may return them in either
+order; a brightness and its number belong together.
+
 ## See also
 
 - Guide: {doc}`/guides/04_fida_pch`; related FCS concept:
   {doc}`/concepts/fcs_correlation`.
 - ChiSurf source: single-species and mixture PCH in
-  {src}`chisurf/core/models/pch/pch.py` (re-exported by
-  {src}`chisurf/plugins/pch/api/algorithms.py`); the FIDA generating-function
-  model in {src}`chisurf/core/models/pch/fida.py`; the **PCH** plugin
-  (`chisurf/plugins/pch/`, RPC `pch.compute` / `pch.fit`).
+  {src}`chisurf/core/models/pch/pch.py`; the FIDA generating-function
+  model in {src}`chisurf/core/models/pch/fida.py`.
 - Tools in ChiSurf: the **PCH** plugin (`chisurf/plugins/pch/`) fits the histogram, and **Number & Brightness** (`chisurf/plugins/microscopy/img_pixel_nb/`) reads the same two moments per pixel of an image.
 
 ## References
@@ -241,9 +382,3 @@ rather than assuming the ideal profile.
   noise dominates: the practical ceiling on cumulant order.
 - {cite}`muellerjd2004` — cumulant analysis as the cheap route to brightness,
   and how species combine in it.
-
-Permutation of independent mixture components preserves a PCH model when
-brightness and occupancy remain paired. Fit validation therefore compares
-paired species and the predicted distribution/objective, with the same physical
-tolerances, rather than assigning accuracy to a fixed component order or
-rounded GUI text. See the [workflow](../guides/04_fida_pch.md).

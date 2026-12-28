@@ -218,6 +218,80 @@ labelled sites becomes a set of restraints for integrative structural modelling,
 with the flexible dye-linker cloud handled by accessible volumes
 ({ref}`concept-accessible-volume`).
 
+(concept-fret-summary)=
+## Model summary
+
+These relations are what the **FRET-Calculator**
+([guide](../guides/107_fret_calculator.md)), the box **FRET parameters** of the
+decay models ({ref}`concept-distance-distributions-summary`) and the calculation
+of $R_0$ from spectra ([guide](../guides/83_spectra_and_r0.md)) compute.
+
+**Assumptions.** Two point dipoles in the weak-coupling limit. One
+donor–acceptor distance $R_{DA}$ that does not change while the donor is
+excited. The orientation factor is a number, $\kappa^2 = 2/3$ unless another one
+is entered. The donor without acceptor has the lifetime $\tau_0$, and $\tau_0$
+belongs to the quantum yield $Q_D$ that was used for $R_0$.
+
+**Equations as computed.** The rate constant of transfer is
+
+$$
+k_\mathrm{FRET} = \frac{3}{2}\,\kappa^2\,\frac{1}{\tau_0}
+                  \left(\frac{R_0}{R_{DA}}\right)^{6},
+$$
+
+with $R_0$ the Förster radius for $\kappa^2 = 2/3$, so that the factor
+$\tfrac32\kappa^2$ is 1 for freely rotating dyes. Then
+
+$$
+E = \frac{k_\mathrm{FRET}}{k_\mathrm{FRET} + 1/\tau_0}, \qquad
+\tau_{DA} = \tau_0\,(1 - E), \qquad
+R_{DA} = R_0\left(\frac{1}{E} - 1\right)^{1/6}\ \ (\kappa^2 = 2/3).
+$$
+
+From spectra,
+
+$$
+R_0 = \left(\frac{9\ln 10}{128\,\pi^5 N_A}\;
+      \frac{\kappa^2\, Q_D\, J}{n^4}\right)^{1/6}
+    = 0.2108\ \text{Å}\,\bigl(\kappa^2\, Q_D\, n^{-4}\, J\bigr)^{1/6},
+$$
+
+with $J$ in M⁻¹ cm⁻¹ nm⁴. $J$ is the trapezoid sum of
+$f_D\,\varepsilon_A\,\lambda^4$ over the wavelength grid of the two spectra, the
+emission $f_D$ divided by its own area on that grid first. The constant
+follows from the first form; {cite}`lakowicz2006` gives it as 0.211 Å.
+
+**Names in the program.**
+
+| Where | Name | Symbol | Unit |
+|---|---|---|---|
+| FRET-Calculator | **Lifetime D0**, **Förster R0**, **Distance DA** | $\tau_0$, $R_0$, $R_{DA}$ | ns, Å, Å |
+| | **Lifetime DA**, **Efficiency**, **kFRET** | $\tau_{DA}$, $E$, $k_\mathrm{FRET}$ | ns, 1, ns⁻¹ |
+| box **FRET parameters** of a decay model | `τ_0`, `R_0`, `κ^2` | $\tau_0$, $R_0$, $\kappa^2$ | ns, Å, 1 |
+| `forster_radius()` | `donor_quantum_yield`, `kappa2`, `refractive_index` | $Q_D$, $\kappa^2$, $n$ (1.33 unless given) | 1 |
+
+**Uncertainty.** Nothing here is fitted, so the program gives no error. For
+one distance $\Delta R/R = \Delta E/[6E(1-E)]$; an error factor $f$ in $Q_D$,
+$J$ or $\kappa^2$ changes $R_0$ and every distance by $f^{1/6}$
+({ref}`concept-kappa2-orientation` for the error from $\kappa^2$).
+
+**Where it fails.** With a distribution of distances the efficiency is
+averaged, not the distance: $R(\langle E\rangle)$ is not the mean distance
+({ref}`concept-distance-distributions`, {ref}`concept-accessible-volume`). A
+donor with several lifetimes has no single $\tau_0$; the decay models then take
+the rate constant above for each donor lifetime. Dyes that do not rotate freely
+have another $\kappa^2$. Below about $0.5\,R_0$ and above $2\,R_0$ the
+efficiency only limits the distance.
+
+**Checked.** The constant: $[9\ln 10/(128\pi^5 N_A)\cdot 10^{17}]^{1/6}$ =
+0.021084 nm; the program uses 0.02108, which gives 0.02 % less. On Gaussian
+test spectra `overlap_integral` equals the direct sum to machine precision.
+`distance_to_fret_rate_constant`, `distance_to_fret_efficiency` and their
+inverses return the equations above for 26 to 78 Å at $R_0$ = 52 Å (for
+example $k$ = 0.0655 ns⁻¹, $E$ = 0.2077, $\tau_{DA}$ = 3.169 ns at 65 Å and
+$\tau_0$ = 4 ns). The tables of this page were recomputed with the program's
+functions and agree.
+
 ## See also
 
 - Fundamentals: {ref}`fundamentals-energy-transfer` (mechanism, the overlap

@@ -39,7 +39,7 @@ Three things distinguish it from typing the factors in by hand:
 :alt: the accurate-FRET tool with a calibrated two-population dataset
 :width: 100%
 
-The native window after *Calibrate* on a simulated ALEX table with declared
+The window after *Calibrate* on a simulated ALEX table with
 α = 0.08, δ = 0.06, γ = 0.65, β = 1.40 (two FRET populations, donor- and
 acceptor-only): the channel mapping on the left, the **Report** (α 0.0800,
 δ 0.0589, γ 0.658, β 1.389) top right and the E–S populations below. The

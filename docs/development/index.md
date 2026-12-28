@@ -10,8 +10,8 @@ audience: developer
 
 Internal engineering documentation for ChiSurf maintainers and contributors:
 software architecture, the client/server (ZMQ / JSON-RPC) design, the metadata /
-provenance database (MMFDB) design notes and reviews, product-requirement
-documents (PRDs), the Python API reference, and release/CI process notes.
+provenance database (MMFDB) design notes and reviews, the Python API reference,
+and release/CI process notes.
 
 ```{note}
 These pages describe *how ChiSurf is built*, not how to use it. For usage see
@@ -52,11 +52,6 @@ licenses
 ```{toctree}
 :maxdepth: 1
 
-prd_mmfdb_architecture
-prd_mmfdb_auth_rights
-prd_mmfdb_viewer_node_editor_workflows
-prd_measurement_data_analysis_database
-prd_fdb_architecture_migration
 measurement_data_analysis_database_scope
 sample_database_experiments_plan
 review_mmfdb_implementation
@@ -71,7 +66,6 @@ zmq_migration_review_notes
 
 chimol_todo
 chimol_pymol_render_plan
-pmi_compatible_rmf_prd
 ```
 
 ## Process
