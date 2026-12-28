@@ -4,6 +4,101 @@ title: Known issues
 description: Open, resolved and withdrawn defects with their measurement, owner and status, newest first.
 ---
 
+## emtk: the tooltip of a plot showed only over its legend (found and resolved 2026-12-28)
+
+status: resolved 2026-12-28 — emtk 0.1.62 (commit 7d34c1b). After `implot.end_plot()` the last item is now
+the plot itself: `im.is_item_hovered()` in the middle of a 400 x 300 plot is `True` and `im.get_item_rect()` gives
+(0, 0, 400, 300). Before, the last item was the last entry of the legend, so `im.set_item_tooltip(...)`
+after `end_plot()`, which ChiSurf writes in 37 places, never showed over the plot, and a guided tour marked
+a scrap of about 70 x 11 pixels.
+
+The tools whose tour names a plot take its place inside the plot
+(`implot.get_plot_pos()`, `implot.get_plot_size()`); this stays right.
+
+---
+
+## Two writers of the program itself: the second was sometimes refused instead of waiting (found and resolved 2026-12-28)
+
+status: resolved 2026-12-28 in ChiSurf; the lock of tttrlib still leaves out the number of the holder.
+
+In one of seven walks through Burst Analysis on a loaded server the Background step said "could not write the
+container ... is open for writing by another process", although only ChiSurf had the file open.
+`Measurement._writer_lock` (`chisurf/plugins/core/formats/pto.py`) let a writer wait only when the refusal named a
+process of its own. tttrlib does not always name one: four threads that take turns at one
+`PtoWriteLock` for 5 s were refused 9016 times, 4953 times without a pid (the holder has made the
+lock file but not yet written its number).
+
+Now a refused writer asks again (`Measurement._acquire_waiting`). It waits 120 s for a writer of this program,
+and 3 s (`FOREIGN_WRITER_S`) for a process that it does not know or that is not named; these 3 s begin again
+whenever the lock file is a new one, so a program that writes many small results is not taken for
+one that hangs. A program that keeps the container open is reported with its pid after 3 s, no longer at once.
+
+In tttrlib, `PtoWriteLock.acquire` (`ext/python/PtoMfdb.py`) could name the holder always: when the text of the
+lock file is empty, read it again for a few milliseconds before "another process" is said.
+
+---
+
+## The example of Region MLE and Spot Finder had an impossible polarisation (found and resolved 2026-12-28)
+
+status: resolved 2026-12-28 in ChiSurf (`simulate_molecule_mixture`).
+
+The fit of the example found the lifetimes within 3 %, but 2I\* was about 60 and the weighted residuals
+reached +-100. The counts of VV and VH in the four regions were 4180/53312, 10941/46249, 125084/4562
+and 127434/13052, ratios from 0.08 to 27; with r0 = 0.38 the ratio lies between 1 and 2.8.
+
+Cause: `simulate_molecule_mixture` (`chisurf/core/fluorescence/imaging/simulate.py`) handed `r0` and `D_rot` to
+`SimSpecies`. The simulator then gives each molecule one random direction, and each region was one molecule:
+its direction set the ratio and the brightness. This was also the "photon yield depends on the index" below.
+Measured with four equal molecules (brightness 20000, tau 2 ns, 48 x 48 pixels, photons VV + VH):
+
+| | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|
+| r0 = 0 | 129601 | 129877 | 129506 | 129375 |
+| r0 = 0.38, seed 7 | 659 | 32336 | 365707 | 228493 |
+| r0 = 0.38, seed 8 | 77746 | 33 | 42235 | 62276 |
+
+`rho > 0` was no way out: the emission then turns while the dye is excited, but the direction in which the
+molecule absorbs stays the same for the whole measurement. The mean over many molecules is right (2000
+molecules, r0 = 0.38, tau 4 ns, rho 1 ns: r = 0.073 to 0.078, expected 0.076); one molecule gives r from
+-0.11 to 0.19, depending on the seed. In tttrlib, `rot_step_` (`modules/simulation/src/SimEngine.cpp`)
+is computed for the rotation between two photons and never used.
+
+Now each place holds two species, one that emits only into VV and one only into VH, each with its own decay
+(1 + 2 r(t) and 1 - r(t), r(t) = r0 exp(-t/rho)), as in `chisurf/core/fluorescence/burst/simulate.py`;
+`r0` and `D_rot` of the species stay zero, and the compensation of the brightness is gone. Thirty
+simulated scans of 60 000 photons per region, fitted with r0 = 0.38 and rho = 1 ns:
+
+| true tau / ns | 1.0 | 3.6 | 2.2 | 0.6 |
+|---|---|---|---|---|
+| fitted tau, mean +- scatter | 1.008 +- 0.005 | 3.618 +- 0.030 | 2.206 +- 0.011 | 0.607 +- 0.003 |
+
+The anisotropies agree within 0.001 (12 scans, scatter 0.003 to 0.004) and 2I\* is 0.96, 1.03, 1.00 and 1.21.
+The 1 % on the two short lifetimes comes from `irf_threshold_fraction` = 0.08 of `build_irf_vv_vh`, which
+cuts the foot of the IRF; with 0.02 or 0 it is gone (0.601 and 0.599 ns for 0.6 ns).
+`test/core/test_mixture_dataset.py` holds the numbers.
+
+---
+
+## Pixel intensity: the count-rate map was 1000 times too small (found and resolved 2026-12-28)
+
+status: resolved 2026-12-28 — commit 7a434d792.
+
+`chisurf/plugins/microscopy/img_pixel_intensity/gui/view_model.py` had `rate = n_all / (dwell * 1000.0)`:
+`dwell` comes from tttrlib's line duration in ms, so `n_all / dwell` is already kHz. A pixel with 125
+photons in 20 µs has 6250 kHz; the map showed 6.25, and the background in kHz of the IRF & BG step was
+subtracted from the wrong number. The tool's own test computed the expected rate with the same
+factor and passed.
+
+---
+
+## Accurate FRET never got its check mark in Burst Analysis and the ALEX Suite (found and resolved 2026-12-28)
+
+status: resolved 2026-12-28 — commit f716ea73a. `step_done()` in
+`chisurf/plugins/burst/burst_analysis/gui/native.py` had no branch for `accurate_fret` and four
+other steps; a step now has its mark once its model holds a result.
+
+---
+
 ## Doc render sweep: inline code spans overlap the text after them (found 2026-10-25, resolved 2026-12-28)
 
 status: resolved 2026-12-28 — with emtk 0.1.61 `chisurf/plugins/core/help/test/test_emtk_doc_render_sweep.py`
@@ -2905,6 +3000,10 @@ species with four fluorophores equals one species each), `independent_molecules`
 (`True`/`False`/default identical), and the excitation PSF (widening it 2.3×
 scales every entry and leaves the ratios alone). The photons land *at* the
 molecule, so this is not misattribution to the wrong pixel.
+
+**Explained 2026-12-28.** The species of this test had r0 = 0.38, and the simulator gave each
+molecule one random direction; see "The example of Region MLE and Spot Finder" above. The
+compensation described next is gone.
 
 **Compensated, visibly, in one place.** `test/data/mixture/make_mixture.py`
 scales each blob's brightness by the measured per-index yield, which is linear

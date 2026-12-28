@@ -28,7 +28,7 @@
                   "raw_data",
                   "raw_measurement"
                 ],
-                "description": "The acquisition to map: a TIFF stack, or a photon stream (PTU/HT3/…) reconstructed into a confocal scan. It needs at least three frames — a flow map measures what moved *between* frames, so a single image carries no velocity at all. If you have never run one, press ▶ Load demo in the toolbar: it simulates a scan whose flow profile is known, so the arrows can be checked against a number."
+                "description": "The acquisition to map: a TIFF stack, or a photon stream (PTU/HT3/…) reconstructed into a confocal scan. It needs at least three frames — a flow map measures what moved *between* frames, so a single image carries no velocity at all. If you have never run one, press Load example: it simulates a scan whose flow profile is known, so the arrows can be checked against a number."
               }
             },
             {
@@ -104,7 +104,7 @@
                   "decimals": 3,
                   "minimum": 0.001,
                   "maximum": 1000000.0,
-                  "description": "Time the beam spends on each pixel. With the line and frame times left at zero they are derived from it, which is exact for a scanner without dead time between lines or frames."
+                  "description": "Time the beam spends on each pixel. A photon file fills it in from the scanner's markers; an image file has none, so enter it. Line and frame times left at zero are derived from it, without the way back of the beam."
                 },
                 {
                   "type": "value",
@@ -114,7 +114,7 @@
                   "decimals": 4,
                   "minimum": 0.0,
                   "maximum": 1000000.0,
-                  "description": "Time between one frame and the next. This is the clock a STICS velocity is measured against, so an inter-frame dead time that is not accounted for scales every arrow. Zero derives it from the dwell."
+                  "description": "Time from the start of one frame to the start of the next. This is the clock a STICS velocity is measured against: an error scales every arrow. A photon file fills it in from the scanner's markers. Zero derives it from the line time, without the way back of the beam."
                 },
                 {
                   "type": "value",
@@ -124,7 +124,7 @@
                   "decimals": 4,
                   "minimum": 0.0,
                   "maximum": 1000000.0,
-                  "description": "Time between one line and the next; the clock the pair-correlation lags are measured against. Zero derives it from the dwell."
+                  "description": "Time from the start of one line to the start of the next, the way back included; the clock the pair-correlation lags are measured against. A photon file fills it in from the scanner's markers. Zero derives it from the dwell, without the way back."
                 },
                 {
                   "type": "value",

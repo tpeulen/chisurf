@@ -375,7 +375,7 @@ Sub‑sections:
 - **`sampling`** (MCMC / error‑estimation sampling)  
   Used by the fit controls' error estimate and
   `chisurf.core.fitting.fit.sample_fit`:
-  - **`method`** – sampling backend (shipped `blocked`). The list is not maintained here: the samplers advertise themselves in `chisurf.core.fitting.sample.SAMPLERS`, and the settings dialog is populated from it (`emcee` is accepted as the old name of `ensemble`)
+  - **`method`** – the sampler (shipped `blocked`). The list is not maintained here: the samplers advertise themselves in `chisurf.core.fitting.sample.SAMPLERS`, and the settings dialog is populated from it (`emcee` is accepted as the old name of `ensemble`)
   - **`chain_format`** – how the chains are stored: `er4` (tab-separated text) or `hdf5` (compressed table, ~4x smaller). Both open in nDXplorer. Editable from the fit controls (**Settings…**), which writes it back here
   - **`steps`** – number of steps per walker / chain
   - **`substeps`** – sampler steps between two recorded steps

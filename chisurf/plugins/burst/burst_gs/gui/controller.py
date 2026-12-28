@@ -37,7 +37,16 @@ class BurstGsController:
             return False
         if self.running:
             self.stop()  # a fit of the run before: its result is not this run's (poll drops it)
-        self.model.bur_files = [str(address)]
+        if Path(str(address)).is_dir():  # an older analysis folder: its tables
+            from chisurf.plugins.burst.burst_fusion.core.fusion import FusionError, bur_files
+
+            try:
+                self.model.bur_files = [str(p) for p in bur_files(address)]
+            except FusionError as exc:
+                self.status = str(exc)
+                return False
+        else:
+            self.model.bur_files = [str(address)]
         self.model._bursts = self.model._analysis = None
         self.model._info = {}
         self.model.results_text = "Press Fit: this burst run has not been fitted yet."

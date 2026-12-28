@@ -274,9 +274,10 @@ class ZenodoDepositApp(RestsWhenIdle, ImApp):
         """Help / Guide, then the records, the items, the selected item and the upload."""
         tool_header(self)
         draw_sections(self.sections, self.model, self.form, titles=True)
-        for name in ("records", "items"):
-            if name in self.form.rects:
-                self.item_rects[f"{name}_table"] = self.form.rects[name]
+        if (
+            self.model.record is not None
+        ):  # a table does not report its clicks: the open record does
+            self.tour.notify_used("records")
 
     def export_settings(self) -> dict:
         """The data root and the sandbox switch; reviews live in the records."""

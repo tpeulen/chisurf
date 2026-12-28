@@ -174,7 +174,7 @@ gives it the long-term memory your other agents share; see
 
 A run in progress with **While working: Steer**: the message sent during the
 run is marked *steering the run*, the next one is being typed, and the buttons
-are **Stop** and **Steer**. Rendered headless from the real panel with a
+are **Stop** and **Steer**. Drawn without a display from the real panel with a
 scripted model.
 ```
 
@@ -351,7 +351,7 @@ even sees it, so the right method is in play from the first turn.
 | `connect-from-chat-client` | registering the MCP server in Claude Desktop or another agent |
 | `alex-burst-analysis` | ALEX or PIE bursts, accurate FRET factors, E–S plots in ndX |
 | `pda-analysis`, `pda-burstwise` | photon distribution analysis, shot noise against real width, exchange |
-| `tcspc-pol-resolved`, `time-resolved-anisotropy` | VV/VH decays, G factor, rotation times |
+| `tcspc-pol-resolved`, `time-resolved-anisotropy` | VV/VH decays, G-factor, rotation times |
 | `phasor-analysis` | phasor plots of decays or FLIM images |
 | `flcs-analysis` | lifetime filters, species-resolved correlation |
 | `fcs-power-series` | FCS at several laser powers, saturation |

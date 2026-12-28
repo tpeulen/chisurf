@@ -112,7 +112,7 @@ The [Code Editor](../concepts/code_editor.md) is for a script you keep.
 
 ## Long commands and Ctrl+C
 
-A cell runs on the console's own worker thread, so the window keeps drawing
+A cell runs in the background, so the window keeps drawing
 while it runs and its `print` output streams into the transcript line by line.
 A strip over the input shows **Running… 3.2 s**, how many cells are queued
 behind it, and an **Interrupt** button. Typing and pressing Enter while a cell
@@ -169,7 +169,7 @@ What ends up in the transcript as a picture:
   format. matplotlib is not a ChiSurf dependency: install it into the
   environment to plot this way.
 * **Anything that draws itself** — an object with `_repr_png_` or `_repr_svg_`
-  (an emtk or chiplot figure, a PIL image) shows as its picture. HTML-only
+  (a figure of ChiSurf, a PIL image) shows as its picture. HTML-only
   objects show as their text.
 * **Arrays** — `display(arr)` draws a 2-D array as a grey image (minimum to
   maximum) and an `(h, w, 3)` / `(h, w, 4)` array as RGB(A). A trailing `arr`
@@ -199,7 +199,7 @@ The input is its own box under the transcript; `input()` raises `EOFError`.
 Dead keys, accented letters and an input method (Japanese, Chinese, Korean) type
 as in any other field.
 
-## Headless
+## Without a window
 
 Everything above works without a window. The interpreter is
 `chisurf.core.console`, and a script, the `csc` CLI or the ZMQ server reach the

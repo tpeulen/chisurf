@@ -178,7 +178,8 @@ def test_help_is_shipped_and_links_resolve():
     assert len(text) > 500
     repo_root = PLUGIN_DIR.parents[3]
     for target in re.findall(r"\]\(([^)]+)\)", text):
-        if target.startswith(("http://", "https://", "#")):
+        # links into the program are checked in test_help_and_program_lead_to_each_other.py
+        if target.startswith(("http://", "https://", "#", "chisurf:")):
             continue
         assert (repo_root / target).exists(), f"help.md links to a missing {target}"
 

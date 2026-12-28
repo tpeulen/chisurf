@@ -129,6 +129,13 @@ see [MMFDB](/architecture/mmfdb.md) and [PRD-02b](/prds/prd-02b.md). Acquisition
 plugins, it exercises the same discovery/lifecycle rules the [Plugins target](/specs/plugins.md)
 demands of feature code.
 
+## Batch analysis fits each file on its own data
+
+An item is a dataset of the session or a file. A file is read with the reader of the template's
+dataset, or with the one the file names. An item that cannot be read or fitted is listed with its
+reason, and the others go on. The template fit keeps its range and gets its data, range and parameters
+back at the end, also after an error (`core/batch_analysis/core/runner.py`).
+
 ## Acquisition is a stream
 
 **Devices come through phacq** (2026-10-27, owner: "the old stuff for acq can go all is phacq

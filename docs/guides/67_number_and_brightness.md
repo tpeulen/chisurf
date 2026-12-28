@@ -22,6 +22,21 @@ of a confocal photon stream with many frames. The maps go to the imaging HDF5
 beside the other per-pixel results; a parameter plane with gate regions picks
 out a brightness population and shows where it sits in the image.
 
+:::{admonition} At a glance
+:class: tip
+**Aim.** The brightness $\varepsilon$ of a molecule and the number $n$ of
+molecules in every pixel of a scan with many frames.
+
+**Data.** A photon file of a scanning microscope with many frames of the
+same field. Without a file of your own: **Load example** writes a simulated
+scan and analyses it.
+
+**Time.** About 10 minutes.
+
+**Result.** For the example the numbers are given in
+[Check your result](#check-your-result).
+:::
+
 ## Try it on data whose answer is known
 
 Press **Load example**. It writes a simulated scan as an ordinary PTU file —
@@ -88,7 +103,7 @@ The parameter plane with a gate over the brighter population: 491 of 1024 pixels
 **➕ Add N&B to HDF5** writes `N`, `B`, `epsilon`, `n`, `mean` and `variance`
 per window; **🧭 ndX** explores them together with the other per-pixel columns.
 
-## Headless
+## From a script and the command line
 
 ```bash
 csc img-pixel-nb scan.ptu -c 0 --detrend 5 --gamma 0.3536 --smoothing average --radius 3 -o scan.imaging.h5
@@ -117,5 +132,21 @@ n median=1.405` for the whole image — γ-corrected values, not comparable with
 `pixel_dwell`) and estimator (`gamma`, `smoothing`, `radius`, `median`, `ddof`)
 settings directly; `ccnb_maps(stack_a, stack_b)` is cross N&B;
 `analog_calibration(mean, variance)` fits the gain and offset.
+
+## Check your result
+
+**Load example** simulates 32 × 32 pixels and 300 frames with 3 counts per
+pixel dwell everywhere. With the settings as they come the status box reads
+*ch0: median ε = 0.732, n = 4.16, ⟨k⟩ = 3.01*: the median over both halves.
+The two halves by themselves:
+
+| Half | Simulated $\varepsilon$, $n$ | Median $\varepsilon$ | Median $n$ | Median $B$ |
+|---|---|---|---|---|
+| left (monomers) | 0.5, 6 | 0.50 | 5.99 | 1.50 |
+| right (dimers) | 1.0, 3 | 0.98 | 3.03 | 1.98 |
+
+A gate round the upper cloud of the parameter plane must give a median
+$\varepsilon$ near 1.0 and $n$ near 3. The same intensity in both halves with
+twice the brightness in one of them is what the method is for.
 
 Tool: Number & Brightness (`chisurf/plugins/microscopy/img_pixel_nb/`).

@@ -71,7 +71,7 @@ two-focus `d_foci`.
 The general composable model **GeneralFCSModel** offers MDF or the classic
 3-D Gaussian as its diffusion term, with bunching/anticorrelation terms added.
 
-### Headless
+### From a script
 
 ```python
 import numpy as np

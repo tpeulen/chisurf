@@ -463,3 +463,22 @@ def test_the_adaptation_windows_grow_and_stay_inside_the_warm_up():
         assert init >= 0 and term >= 0
     # Too short to estimate a covariance from at all: scale adaptation only.
     assert chisurf.core.fitting.sample._adaptation_windows(10)[2] == []
+
+
+def test_a_parameter_no_dataset_uses_does_not_stop_component_sampling():
+    """Two global parameters not linked yet share one block, and the fit was sampled as one."""
+    from chisurf.core.fitting.parameter import FittingParameter
+
+    fit = _global_fit(3)
+    for local in list(fit)[1:]:
+        for parameter in local.model.parameters_all:
+            parameter.link = None
+    for name in ("u1", "u2"):
+        fit._model.append_global_parameter(FittingParameter(name=name, value=1.0, fixed=False))
+    fit._model.find_parameters()
+    graph = build_factor_graph(fit, model=fit._model)
+    assert len(graph.connected_components()) == 5
+    components = chisurf.core.fitting.sample._component_blocks(fit, fit._model)
+    assert len(components) == 5
+    covered = sorted(int(i) for indices, _ in components for i in indices)
+    assert covered == list(range(len(graph.variables)))

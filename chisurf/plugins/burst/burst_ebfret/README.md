@@ -18,7 +18,7 @@ complement to the photon-by-photon `burst_h2mm` plugin.
 | `+io/*`, session `.mat`, exports | `io.py` |
 
 The window runs as a ChiSurf tool (`gui/tool.py`, Qt only as the host) with a
-**Load demo** action (`demo.py`: a simulated four-state dataset), a guided tour
+**Load example** action (`demo.py`: a simulated four-state dataset), a guided tour
 (`gui/guide.json`) and help (`gui/help.md`). The GUI holds no data: every action
 is an RPC call (`burst_ebfret.session.*`) on a backend session.
 

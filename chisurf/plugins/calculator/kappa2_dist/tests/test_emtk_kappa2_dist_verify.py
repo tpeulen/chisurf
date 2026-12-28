@@ -525,9 +525,7 @@ def test_guide_targets_are_drawn_and_the_tour_waits_for_the_user(app):
         "Now use your own dyes",
         "The inputs are anisotropy fits, not guesses",
     ]
-    assert (
-        "Press <b>Help</b>" in steps[-1]["text"] and "<b>?</b>" not in steps[-1]["text"]
-    )  # the help button is labelled Help
+    assert "SD R_DA/R_app" in steps[-1]["text"]  # the tour ends with the number to report
     app.kappa2_gui.tour.start(2)
     draw(app)
     assert app.kappa2_gui.tour.awaiting

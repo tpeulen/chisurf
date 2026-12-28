@@ -71,7 +71,7 @@ p_folded   = rdf.ising_chain(r, number_of_residues=40, b_structured=4.0,
 p_unfolded = rdf.ising_chain(r, 40, 4.0, 9.0, coupling=1.5, field=-3.0)
 ```
 
-Both are wired into ChiSurf's fit stages as distance-distribution FRET models:
+Both are available in ChiSurf's fits as distance-distribution FRET models:
 
 - **TCSPC** (time-resolved FRET decay): the models *“FRET: self-avoiding chain
   (SAW-ν)”* and *“FRET: Ising two-state chain”* in the TCSPC experiment.

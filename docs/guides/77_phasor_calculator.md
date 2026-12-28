@@ -1,7 +1,7 @@
 ---
 type: Guide
 title: 'The phasor calculator: where a lifetime lands before you measure it'
-description: Placing reference lifetimes, a FRET trajectory, a two-component mixing line and a gating cursor on the universal semicircle at a chosen frequency and harmonic, reading the reference table, and reproducing every overlay and a measured, IRF-corrected phasor headlessly.
+description: Placing reference lifetimes, a FRET trajectory, a two-component mixing line and a gating cursor on the universal semicircle at a chosen frequency and harmonic, reading the reference table, and reproducing every overlay and a measured, IRF-corrected phasor from a script.
 tags: [guides, phasor, tcspc, lifetime, fret]
 ---
 
@@ -101,7 +101,7 @@ $(0.798, 0.401)$, 2 ns → $(0.497, 0.500)$ (the apex, $\omega\tau = 1$), 4 ns �
 $(0.198, 0.399)$, 8 ns → $(0.058, 0.234)$.
 
 The table does not report the apparent lifetimes of the mixture point or the
-cursor centre (see *Known defects*); compute them headlessly. For the 50:50
+cursor centre (see *Known defects*); compute them from a script. For the 50:50
 mixture of 0.6 and 5 ns in the figure, $\tau_\varphi = 1.17$ ns and
 $\tau_M = 2.58$ ns — both short of the 2.8 ns mean, and unequal, as a mixture's
 always are.
@@ -117,7 +117,7 @@ imaging tool's unmixing and cursor steps (**Pixel Phasor**,
 `chisurf/plugins/microscopy/img_pixel_phasor/`), and the same overlay geometry
 is available to scripts through the `phasor.overlays` RPC method.
 
-## Headless
+## From a script
 
 The calculator is a thin view over
 `chisurf.plugins.microscopy.img_pixel_phasor.analysis`; every overlay and number
@@ -176,7 +176,7 @@ streams the photon library computes the moments directly (`tttrlib.DecayPhasor`,
 semicircle when $\omega$ is $2\pi$ times the laser rate (or a harmonic of it) and
 the histogram covers the whole laser period. The decay need not have relaxed: the tail
 that wraps into the next period belongs to the signal. A window shorter than the period cuts
-the tail off and moves the phasor off the circle, unless the decay ends within the window. The headless example uses the TAC window
+the tail off and moves the phasor off the circle, unless the decay ends within the window. The script example uses the TAC window
 because this file records no laser rate, and that is only safe because the decay
 is fully contained in the window.
 

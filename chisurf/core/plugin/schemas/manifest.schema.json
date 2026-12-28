@@ -172,6 +172,12 @@
     "menu_hidden": {
       "type": "boolean"
     },
+    "opened_from": {
+      "type": "string"
+    },
+    "keywords": {
+      "type": "array"
+    },
     "single_instance": {
       "type": "boolean"
     },
@@ -465,6 +471,10 @@
             },
             "defaults": {
               "type": "object"
+            },
+            "example": {
+              "type": "string",
+              "pattern": "^[A-Za-z_]\\w*(?:\\.[A-Za-z_]\\w*)*:[A-Za-z_]\\w*$"
             }
           },
           "additionalProperties": false

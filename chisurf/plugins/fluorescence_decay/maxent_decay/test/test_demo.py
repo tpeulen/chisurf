@@ -4,6 +4,7 @@ import numpy as np
 
 from chisurf.plugins.fluorescence_decay.maxent_decay.demo import (
     LIFETIMES_NS,
+    WEIGHTS,
     demo_folder,
     make_demo,
 )
@@ -32,8 +33,10 @@ def test_load_example_reconstructs():
         else (lambda key: getattr(result, key))
     )
     amplitudes = np.asarray(pick("p"), dtype=float)
-    assert amplitudes.sum() > 0
     taus = np.asarray(pick("tau"), dtype=float)
-    peak = taus[int(np.argmax(amplitudes))]
-    assert taus.min() <= LIFETIMES_NS[0] <= taus.max()
-    assert peak < LIFETIMES_NS[1] * 3
+    short, long = (taus > 0.05) & (taus < 2.5), taus >= 2.5
+    found = [np.average(taus[part], weights=amplitudes[part]) for part in (short, long)]
+    np.testing.assert_allclose(found, LIFETIMES_NS, rtol=0.05)
+    share = amplitudes[short].sum() / amplitudes[short | long].sum()
+    np.testing.assert_allclose(share, WEIGHTS[0], atol=0.03)
+    assert 0.7 < float(pick("chisq")) < 1.3

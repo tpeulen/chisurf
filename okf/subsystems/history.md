@@ -31,6 +31,12 @@ produce identical events `{action_type, summary, payload, source_uid,
 target_uid}`. `suppress_recording()` guards re-entrant replay; the log
 auto-compacts past ~5000 events.
 
+**Open (2026-12-28):** an action whose macro records itself gives two rows of the same name in
+`cs.history` and in the MMFDB event log, for example `dataset.group`. No result and no undo step
+depends on it: the window's undo has its own history (`chisurf/emtk/shell_session.py`). The dispatcher
+should take the summary and the payload from what the handler returns, and the macros should stop
+recording.
+
 # Replay / projection
 
 - Periodic **checkpoints** (`DEFAULT_CHECKPOINT_INTERVAL = 50`, capped at 20

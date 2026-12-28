@@ -49,7 +49,7 @@ front of it, and like Burst Analysis it has a **Simple** and an **Advanced** mod
 
 1. **Files** — drop your µs-ALEX measurements (or pick them in the **Input** section; or
    **Load example** at the top left, a simulated stream whose answer is known). The analysis starts on arrival.
-2. **Results** — every step runs by itself with the choices the headless µs-ALEX batch makes,
+2. **Results** — every step runs by itself with the choices the µs-ALEX batch of the command line makes,
    and each choice is listed with its outcome:
 
 | step | what Simple does |
@@ -75,7 +75,7 @@ windows only bursts longer than 2 ms are. On the example (bursts of about 1.2 ms
 For short bursts open *Advanced*, step 4.2, set **Window length** on the SVA tab to two alternation
 periods (0.2 ms at 100 µs), run it again, and then run the cleanup.
 
-The same run headless: `chisurf.plugins.burst.alex_suite.api.auto.run_auto(files)`.
+The same run from a script: `chisurf.plugins.burst.alex_suite.api.auto.run_auto(files)`.
 
 ### Check your result
 
@@ -167,7 +167,7 @@ files appearing beside them. Everything later reads what you select here.
 
 Dropping a vendor file elsewhere in ChiSurf offers to embed it in a `.pto` there
 and then; **here it does not**, deliberately. A µs-ALEX measurement converted
-before step 3 still has its alternation in the macro time, so the container's
+before step 3 still has its alternation in the macro-time, so the container's
 micro-time is empty and step 3 would convert that container again into a second
 file. The conversion this workflow needs is step 3's.
 
@@ -321,7 +321,7 @@ and writes the files beside *stem*; `--parts` selects a subset of
 **File → Data → Legacy Export** writes the same files from a container run in a
 window ([Exporting burst data](34_exporting_burst_data.md)).
 
-## Headless
+## From the command line
 
 ```bash
 csc alex-suite alternation *.sm --donor 0 --acceptor 1
@@ -340,7 +340,7 @@ that leaves both windows contiguous, and reports it as `period_shift`.
 
 ## See also
 
-- {src}`chisurf/plugins/burst/alex_suite/manifest.json` — the plugin; its `api/` is Qt-free.
+- {src}`chisurf/plugins/burst/alex_suite/manifest.json` — the plugin; its `api/` runs without a window.
 - [The µs-ALEX workflow, as a notebook](27_alex_smfret_workflow.md).
 - [Finding bursts, step by step](13_burst_identification.md),
   [background rates](15_background_rates.md),

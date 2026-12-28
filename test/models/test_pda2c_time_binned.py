@@ -528,3 +528,37 @@ def test_the_moment_match_follows_the_boundary_atoms_on_the_reachable_support():
     assert _two_state_pair(slow, "szabo-gopich") < 0.03  # follows them anyway
     assert _two_state_pair(slow, "monte-carlo") < 0.03  # as does sampling
     assert _two_state_pair(fast, "szabo-gopich") < 0.01  # nothing left to miss
+
+
+def test_fixed_time_bins_are_used_at_three_colours():
+    """The choice had no effect there: the bursts of the search were taken."""
+    import tttrlib
+
+    from chisurf.core.experiments.pda2c import Pda2cReader
+
+    rng = np.random.default_rng(3)
+    n, resolution, width = 60_000, 1e-7, 1e-3
+    macro = np.sort(rng.integers(0, int(2.0 / resolution), n)).astype(np.uint64)
+    routing = rng.integers(0, 3, n).astype(np.int8)
+    micro = rng.integers(0, 4096, n).astype(np.uint16)
+    photons = tttrlib.TTTR(macro, micro, routing, np.zeros(n, np.int8), False)
+    photons.header.set_macro_time_resolution(resolution)
+    reader = Pda2cReader(
+        channels=[[0], [1], [2]],
+        micro_time_ranges=[[0, 2047], [2048, 4095]],
+        n_colors=3,
+        segmentation="time-bins",
+    )
+    table = reader.burst_count_table(photons, 20, width)
+    # five windows: blue, green, red after the first pulse, green and red after the second
+    bins = ((macro - macro[0]) // round(width / resolution)).astype(int)
+    pulse = (micro >= 2048).astype(int)
+    truth = np.stack(
+        [
+            np.bincount(bins[(routing == c) & (pulse == p)], minlength=bins[-1] + 1)
+            for c, p in ((0, 0), (1, 0), (2, 0), (1, 1), (2, 1))
+        ],
+        axis=1,
+    )
+    np.testing.assert_array_equal(table, truth[truth.sum(axis=1) >= 20])
+    assert 0 < len(table) < len(truth)

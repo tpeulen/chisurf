@@ -30,7 +30,7 @@ everything that measures a burst.
    are reopened, every column is re-derived over the fused span, and the new
    folder is written. In the Burst Analysis window this also redirects the later
    steps to it.
-3. **Learn it without data.** 🧪 Load demo simulates a measurement in which 300
+3. **Learn it without data.** 🧪 Load example simulates a measurement in which 300
    molecules crossed the focus and ~60 % of the crossings were cut up, runs the
    real burst search over it, and loads the result — so the tour can be walked,
    and the answer checked against a declared number.
@@ -65,7 +65,7 @@ A `ChisurfDockTool` hosting one AutoForm (`gui/fusion.view.json`):
   marked, proximity ratio, photons per burst, burst duration, and fragments per
   fused burst. All before/after overlays; after writing they show the *emitted*
   bursts rather than the preview, and the legend says which.
-- **Toolbar** — 🧪 Load demo, Guide (`gui/guide.json`), ? (`gui/help.md`).
+- **Toolbar** — 🧪 Load example, Guide (`gui/guide.json`), ? (`gui/help.md`).
 - The dock arrangement persists under the `burst_fusion_v2` state namespace.
 - The primary action carries the canonical `toolAction_run` object name and
   *fuses*: running a step means producing its output. The step is declared
@@ -132,7 +132,7 @@ PYTHONPATH="modules/mmfdb/src:modules/chinet:modules/imp-tricks/src:." \
                   test/plugins/burst/test_fusion_workflow.py
 ```
 
-Manual check: 🧪 Load demo, then thresholds 0.9 / 0.7 / 0.5 — the burst count
+Manual check: 🧪 Load example, then thresholds 0.9 / 0.7 / 0.5 — the burst count
 should move from ~428 through ~300 (the declared truth) to ~283, and the
 proximity-ratio width should fall monotonically.
 

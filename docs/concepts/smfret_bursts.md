@@ -341,7 +341,7 @@ gives 0.0707.
   inside a burst).
 - Guides: {doc}`/guides/13_burst_identification` · {doc}`/guides/14_multiparameter_es`
   · {doc}`/guides/15_background_rates` · {doc}`/guides/27_alex_smfret_workflow`.
-- Implementation: per-burst E/S in tttrlib (`tttrlib.corrected_es`, the accurate-FRET kernels shared with ndXplorer);
+- Implementation: per-burst E/S in tttrlib (`tttrlib.corrected_es`, the accurate-FRET kernels shared with ndX);
   three-cube correction forwarded in
   {src}`chisurf/core/fluorescence/crosstalk.py`; calibration
   factors {src}`chisurf/core/fluorescence/fret/calibration.py`; burst search

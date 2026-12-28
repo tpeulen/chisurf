@@ -1,23 +1,23 @@
 # Formats
 
-Reads files of other programs into the project. The window has two tools: **Curve import** for
-curves without any description of how they were measured, and **Burst folder** for the results of
-older burst-analysis programs. Files get here in two ways: drop them on the ChiSurf window, or pick
-curves that are already in **Datasets**.
+Read files of other programs into the project: curves that say nothing about how they were measured (**Curve import**), and the results of older burst-analysis programs (**Burst folder**).
 
-# Curve import
+## Curve import
 
 A text file with counts does not say what it is. The import asks once, for every curve: is it a
 decay, an instrument response, a correlation curve? Which detector channel recorded it? Which sample
 is it? The answers are stored with the curves in one file, a *curve set* (`.curves.pto`), so that
 later tools can pair a sample with its IRF and VV with VH without asking again.
 
-## In four steps
+[Load example](chisurf:example/formats) adds a simulated decay of one dye with its setup: one column
+of numbers that holds two curves, VV and then VH. Lifetime 4 ns, rotation time 1.5 ns.
+
+## Steps
 
 1. **Setup** – choose the **Detector setup** the curves were measured with. No setup yet? Define one
    in *File → Setup → Settings → Channel Definition*, or read a Paris/Margarita `info.txt` with
    **Read setup from info file**.
-2. **Files** – drop the files. If a file is cut the wrong way, choose the **Layout** and press
+2. **Files** – drop the files on the ChiSurf window, or pick curves that are in the **Datasets**. If a file is cut the wrong way, choose the **Layout** and press
    **Cut again with this layout**. Enter the **Bin width** (ns for decays) if the file has no time
    axis.
 3. **Table** – one row per curve. Set *What it is*, *Channel*, *Role* and *Sample*; untick *Use* for a
@@ -44,16 +44,31 @@ one channel has no polarisation (VM). If a file states a polarisation that contr
 channel, the row is refused. A decay needs one channel, an anisotropy curve two, a correlation one or
 two, a spectrum none.
 
-# Burst folder
+## Burst folder
 
-Turns a folder of an older burst-analysis program (`bi4_bur`, `bg4`, `br4`, `BIDs`, `Info`, `.mti`)
+This tool turns a folder of an older burst-analysis program (`bi4_bur`, `bg4`, `br4`, `BIDs`, `Info`, `.mti`)
 into one measurement file per TTTR file. Drop the folder on the ChiSurf window; the **Guide** and
 **Help** buttons of that tab explain the steps.
 
-# Scripts
+## Results
+
+A file with all curves and what they are. In the **Datasets** each curve has its kind, channel and sample, and the fit of a sample finds its instrument response.
+
+## Problems
+
+- One long curve instead of VV and VH: choose the layout `halves` and press **Cut again with this layout**.
+- Lifetimes come out wrong by a factor: the **Bin width** is wrong. It is the width of one channel in ns.
+- A row is refused: the polarization in the file contradicts the channel. Choose the right detector setup.
+
+## Scripts
 
 ```bash
 csc chisurf-formats list
 csc chisurf-formats slices decay.dat --layout halves
 csc chisurf-formats burst-folders scan path/to/burstwise_folder
 ```
+
+## Learn more
+
+- Theory: [File tools: operations on the container, not the measurement](docs/concepts/file_tools.md)
+- Guide: [Handling TTTR files](docs/guides/12_handling_tttr_files.md)

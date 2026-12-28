@@ -46,7 +46,7 @@
         },
         {
             "title": "Further reading",
-            "text": "<b>?</b> opens the help: what the export keeps, what it leaves out, and why the .pto stays the record.",
+            "text": "<b>Help</b> says what the export keeps, what it leaves out, and why the .pto stays the record.",
             "target": {"name": "help"}
         }
     ]

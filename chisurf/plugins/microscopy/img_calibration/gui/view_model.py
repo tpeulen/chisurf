@@ -98,6 +98,11 @@ class CalibrationViewModel:
         if source and str(source) != self.filename:
             self.filename = str(source)
             self._hist_cache.clear()
+            if not self.detectors:
+                # No setup: the window every per-pixel tool then computes, so the calibration fits it.
+                self.apply_setup_settings(
+                    {"detectors": {"ch0": {"chs": [0], "micro_time_ranges": []}}}
+                )
             self.notify("changed")
 
     # ── AutoForm accessors ──

@@ -9,40 +9,60 @@
     {
       "title": "Start from the demo",
       "text": "<b>Load example</b> loads T4 lysozyme (PDB 148L), puts the dye on the Cβ of Ser 36 and sets a short run. It ships with ChiSurf, so nothing has to be downloaded. With your own structure, drop it on ChiSurf and pick it in the <b>Structure</b> input; a valid attachment site is picked for you.",
-      "target": {"name": "load_example"},
-      "await": {"hint": "Press <b>Load example</b>."}
+      "target": {
+        "name": "load_example"
+      },
+      "await": {
+        "hint": "Press <b>Load example</b>."
+      }
     },
     {
       "title": "Where the dye sits",
       "text": "Chain, residue and atom of the attachment point, usually the Cβ of the labelled residue. Change the residue to compare sites.",
-      "target": {"attr": "attachment_residue"}
+      "target": {
+        "attr": "attachment_residue"
+      }
     },
     {
       "title": "The accessible volume",
       "text": "Linker length, linker width and dye radius define where the dye centre can be. A longer linker reaches more quenchers. At the default width (4.5 Å) some surface sites have no volume at all; a narrower width labels them.",
-      "target": {"attr": "av_linker_length"}
+      "target": {
+        "attr": "av_linker_length"
+      }
     },
     {
       "title": "Simulate",
       "text": "QuEst walks the dye through its volume and races photons against the quenching rate along the walk. The state line shows the quantum yield and the mean lifetime when it is done.",
-      "target": {"name": "simulate"},
-      "await": {"hint": "Press <b>Simulate</b> and wait for the state line to show QY."}
+      "target": {
+        "name": "simulate"
+      },
+      "await": {
+        "hint": "Press <b>Simulate</b> and wait for the state line to show QY."
+      }
     },
     {
       "title": "Read the decay",
       "text": "<b>Plots &amp; Dynamics</b> shows the simulated decay, the dye's distance from its mean position along the trajectory and how fast the dye forgets where it was. QY is relative to the unquenched dye: 1 means no quenching. Run twice with different seeds: if QY moves, lengthen the simulation.",
-      "target": {"name": "tab_Plots & Dynamics"}
+      "target": {
+        "name": "tab_Plots & Dynamics"
+      }
     },
     {
       "title": "The chemistry",
       "text": "<b>Quenching Chemistry</b> lists the quenching rate, contact radius, atoms and stickiness of each amino acid. They are reference values; edit a cell to test another assumption.",
-      "target": {"name": "tab_Quenching Chemistry"},
-      "await": {"hint": "Open the <b>Quenching Chemistry</b> tab."}
+      "target": {
+        "name": "tab_Quenching Chemistry"
+      },
+      "await": {
+        "hint": "Open the <b>Quenching Chemistry</b> tab."
+      }
     },
     {
       "title": "Save the project",
       "text": "<b>Save project...</b> writes the form as a project file: the file the <code>quest</code> command line and the RPC methods run. Press <b>Help</b> for every parameter.",
-      "target": {"name": "save_project"}
+      "target": {
+        "name": "save_project"
+      }
     }
   ]
 }

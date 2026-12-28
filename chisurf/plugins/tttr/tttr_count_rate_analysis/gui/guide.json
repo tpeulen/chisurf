@@ -10,7 +10,7 @@
     },
     {
       "title": "Load the example",
-      "text": "The tool reports one count rate per detector channel over many TTTR files. Press <b>Load example</b> to generate a deterministic demonstration measurement (a µs-ALEX stream on two detectors) in the settings cache and queue it with its detectors already defined. <b>Add files</b> (or dropping files or a folder on the window) queues real data; <b>Folder</b> and <b>Database</b> queue whole sets.",
+      "text": "<b>Load example</b> makes a short simulated measurement (two detectors, µs-ALEX), puts it on the list and brings its detector setup. For your own files, pick them in the <b>Input</b> table and press <b>Use selected</b>.",
       "target": {
         "name": "load_example"
       },

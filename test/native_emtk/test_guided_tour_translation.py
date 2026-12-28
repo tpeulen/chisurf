@@ -141,6 +141,20 @@ def test_a_greyed_control_does_not_hold_the_reader():
     assert "takes no click now" not in " ".join(" ".join(driver.frame().strings).split())
 
 
+def test_a_control_that_is_greyed_while_the_tool_calculates_is_waited_for():
+    """It comes back by itself, so the card must not say that its input is missing."""
+    app = TourApp(greyed=True)
+    app.tour.owner, app.running = app, True
+    driver = Driver(app, (640, 500))
+    driver.frame(2)
+    driver.click("Action")
+    assert app.tour.awaiting
+    assert "takes no click now" not in " ".join(" ".join(driver.frame().strings).split())
+    app.running = False
+    driver.click("Action")
+    assert not app.tour.awaiting
+
+
 def test_a_press_that_is_taken_still_waits_for_the_use():
     """The rule is about greyed controls: holding the button down is not yet using it."""
     from emtk.events import LEFT_BUTTON

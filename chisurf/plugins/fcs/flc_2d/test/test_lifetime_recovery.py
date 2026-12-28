@@ -89,3 +89,81 @@ def test_two_d_spectrum_reference(reference_photons):
     # marginal should carry weight in the 1-3 ns lifetime band
     band = (res.tau_grid >= 0.7) & (res.tau_grid <= 3.5)
     assert res.marginal[band].sum() > 0.5 * res.marginal.sum()
+
+
+def _stream(tau_ns, n_photons=200_000, n_channels=1000, tstep_ns=0.0125, seed=0):
+    """Micro times of single-exponential photons and a scatter peak in the first channels."""
+    rng = np.random.default_rng(seed)
+    micro = (rng.exponential(tau_ns, n_photons) / tstep_ns).astype(np.int64)
+    scatter = rng.integers(0, 40, n_photons // 2)
+    micro = np.concatenate([micro, scatter])
+    return micro[micro < n_channels], n_channels, tstep_ns
+
+
+def test_the_gate_reaches_the_lifetimes():
+    """The gate of the form cut the correlation only: the scatter peak stayed in the decay."""
+    from chisurf.plugins.fcs.flc_2d.gui.client import FlcClient
+
+    micro, n_channels, tstep_ns = _stream(2.0)
+    client = FlcClient()
+    arguments = dict(tau_range=(0.05, 8.0), n_components=40, reg=1e-3)
+
+    def mean_lifetime(gate):
+        spectrum = client.lifetime_spectrum(micro, n_channels, tstep_ns, gate=gate, **arguments)
+        tau, amplitude = np.asarray(spectrum["tau_grid"]), np.asarray(spectrum["amplitudes"])
+        return float(np.sum(tau * amplitude) / np.sum(amplitude))
+
+    assert mean_lifetime(None) < 1.5  # with the scatter peak
+    assert mean_lifetime((50, n_channels)) == pytest.approx(2.0, rel=0.1)
+    curve = client.lifetime_lcurve(micro, n_channels, tstep_ns, gate=(50, n_channels))
+    assert len(curve["reg"]) > 3
+    with pytest.raises(Exception, match="no photon in the micro-time gate"):
+        client.lifetime_spectrum(micro, n_channels, tstep_ns, gate=(800, 200), **arguments)
+
+
+def test_the_run_uses_the_gate_and_refuses_an_empty_one():
+    """An inverted gate built the map from one channel; the result was not a number."""
+    from chisurf.plugins.fcs.flc_2d import api
+    from chisurf.plugins.fcs.flc_2d.gui.model import FlcModel
+
+    micro, n_channels, tstep_ns = _stream(2.0, n_photons=20_000)
+    model = FlcModel()
+    model.tttr = api.TttrData(
+        macro_times=np.arange(micro.size, dtype=np.int64) * 40,
+        micro_times=micro,
+        routing_channels=np.zeros(micro.size, dtype=np.int64),
+        macro_time_resolution_s=1e-6,
+        micro_time_resolution_ns=tstep_ns,
+        n_microtime_channels=n_channels,
+    )
+    model.dT_ms, model.ddT_ms, model.compute_dynamics = 1.0, 0.5, False
+    gates = []
+    client = model.get_client()
+    spectrum = client.lifetime_spectrum
+
+    def recorded(*args, gate=None, **kwargs):
+        gates.append(gate)
+        return spectrum(*args, gate=gate, **kwargs)
+
+    client.lifetime_spectrum = recorded
+    model.get_client = lambda: client
+    model.tmin_ns, model.tmax_ns = 0.0, 12.5
+    model.run()
+    model.tmin_ns = 1.0
+    model.run()
+    assert gates == [None, (80, n_channels)]
+    model.tmin_ns, model.tmax_ns = 10.0, 2.0
+    with pytest.raises(ValueError, match="gate from 10 to 2 ns is empty"):
+        model.run()
+
+
+def test_the_simulated_decay_has_no_peak_in_its_last_channel():
+    """Photons after the window were counted into the last channel: 1.4 % of all."""
+    from chisurf.plugins.fcs.flc_2d.simulate import simulate_photon_stream
+
+    stream = simulate_photon_stream(
+        [[-20.0, 20.0], [20.0, -20.0]], [1.0, 3.0], [2e4, 2e4], total_time_s=5.0, seed=1
+    )
+    decay = np.bincount(stream.micro_times, minlength=stream.n_microtime_channels)
+    assert decay.size == stream.n_microtime_channels
+    assert decay[-1] < 5 * max(decay[-20:-1].mean(), 1.0)

@@ -207,7 +207,7 @@ tests assert over a real container rather than a synthesised one.
 
 Everything above is recorded whether or not anyone reads it. The **PTO
 Inspector** (*File → Data → PTO Inspector*) is the window that does: the objects in the
-file, the payload as a table or a curve, the settings, and the provenance drawn
+file, the data as a table or a curve, the settings, and the provenance drawn
 as a **graph** rather than a list.
 
 The graph is not a presentation choice. A result with two parents — a lifetime
@@ -227,7 +227,7 @@ window on the same file. A step no installed tool claims says so, which is the
 honest answer for a container carrying a result another program computed.
 
 See {doc}`Inspecting a container </guides/63_pto_inspector>` for the walkthrough
-and the headless equivalents.
+and the same from a script.
 
 ## Re-running
 

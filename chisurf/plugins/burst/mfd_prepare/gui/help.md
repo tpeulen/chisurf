@@ -1,47 +1,35 @@
 # MFD Prepare
 
-Reads a burst-analysis folder the way the 2D MFD (multiparameter
-fluorescence detection) fit reads it, and reports what it found — without
-fitting, moving or rewriting anything. When the MFD reader refuses a folder or
-a detector, this report says why.
+Check whether a burst analysis can be used for a fit of two-dimensional MFD histograms, and see the reason if not. Nothing is fitted, moved or changed.
 
-## How to use it
+## What goes in
 
-1. **Browse...** to the analysis folder (the one holding `bi4_bur/` and
-   `Info/`), its `bi4_bur` directory, or one `.bur` file; or drop it on the window.
-2. Press **Prepare** (greyed until a folder is chosen). The photons are read in
-   the background, a few seconds.
-3. Read the **Detectors**, **Photon sources** and **Folder summary** tables and
-   the report.
+A burst run from the [Input section](chisurf:tool/mfd_prepare#workspace_input_rows). [Load example](chisurf:example/mfd_prepare) brings one.
 
-## What the report says
+## Steps
 
-- **bursts** — bursts read, and the interleaved all-zero sentinel rows of the
-  `.bur` format that were removed.
-- **photon index** — whether `Number of Photons = Last − First + 1`
-  (inclusive, current writer) or `Last − First` (older folders). Detected and
-  honoured, so no burst gains a stray photon.
-- **mean micro time from** — the `.bur` column when present, otherwise the
-  photons.
-- **file → path [origin]** — where each measurement's photons were found:
-  the analysis manifest, the legacy `.mti` sidecar, or a file beside the
-  folder. A photon file that cannot be found or read is an error, never an
-  empty stream.
-- **bursts with no photons** — per detector.
-- **count agreement** — for each detector, the fraction of bursts whose photon
-  count, recomputed from the photons with the channel definition in use,
-  equals the `.bur` column. **ok** needs 0.98. An **UNVERIFIED** detector
-  would put photons under the wrong colour, and the MFD fit refuses it.
+1. Pick the run and press **Use selected**.
+2. Press [Prepare](chisurf:tool/mfd_prepare#prepare). The photons are read, which takes some seconds.
+3. Read the [Detectors](chisurf:tool/mfd_prepare#detector_rows), **Photon sources** and **Folder summary** tables.
 
-The channel definition comes from the analysis manifest, or is inferred from
-the photons by reproducing the count columns exactly. R|R (acceptor
-excitation) is a micro-time window on the routing channels of R|G; no detector name
-can say which window.
+## Results
 
-Press **Guide** for the walk-through.
+- **count agreement**: the part of the bursts for which the number of photons, counted again with the detector definition, equals the number in the table. **ok** needs 0.98. **UNVERIFIED** means that photons would be counted for the wrong colour; the MFD fit refuses such a detector.
+- **photon index**: whether the last photon belongs to the burst (*Last − First + 1* photons) or not (*Last − First*, in old files). Both are recognized and treated correctly.
+- **bursts**: the number of bursts, and of the empty rows of the old format that were left out.
+- **mean micro time from**: whether it was read from the table or computed from the photons.
+- **bursts with no photons**: for each detector.
+- **Photon sources**: where the photon file of each measurement was found.
 
-## Further reading
+## Problems
 
-- [Checking a burst folder before an MFD fit](docs/guides/85_mfd_prepare.md)
-- [Fitting an MFD burst histogram](docs/guides/57_mfd_fitting.md)
-- [Fitting the 2D MFD histogram](docs/concepts/mfd_fitting.md)
+- A photon file is missing: put it beside the analysis or read it into ChiSurf, then press **Prepare** again.
+- **UNVERIFIED**: the detector definition is not the one the bursts were made with. The definition is taken from the analysis; if it has none, it is guessed from the numbers of photons.
+- `R|R` uses the same detector as `R|G` in another micro-time window. If both agree badly, check the excitation windows with [Excitation Windows](chisurf:tool/excitation_windows).
+
+## Learn more
+
+- Introduction: [Introduction to single-molecule burst analysis](docs/getting_started/intro_bursts.md)
+- Theory: [Fitting the 2D MFD histogram](docs/concepts/mfd_fitting.md)
+- Guide: [Checking a burst folder before an MFD fit](docs/guides/85_mfd_prepare.md)
+- Guide: [Fitting an MFD burst histogram](docs/guides/57_mfd_fitting.md)

@@ -5,6 +5,7 @@
     "formats": "*"
   },
   "display_name": "Spectroscopy:Imaging:Drift Correction",
+  "keywords": ["registration", "align frames", "stage drift", "motion correction"],
   "description": "Measure and remove inter-frame sample drift in TIFF stacks and photon-stream images. Photon streams are corrected photon by photon, so lifetimes and correlations stay valid.",
   "authors": [
     "Thomas-Otavio Peulen"

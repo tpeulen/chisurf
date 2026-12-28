@@ -71,6 +71,16 @@ def _range_property(name: str) -> property:
     return property(getter, setter, doc=f"The shown range's {name} (axis units).")
 
 
+def _half_width(centre: float, edges: tuple, before: tuple) -> float:
+    """Distance from *centre* to the edge that is no longer where it was *before*.
+
+    With both of them moved it is the larger distance, with none that of the edges as they are.
+    """
+    distances = [abs(e - centre) for e in edges]
+    moved = [d for d, e, b in zip(distances, edges, before) if abs(e - b) > 1e-9]
+    return max(moved or distances)
+
+
 class Residual2DPlot(plotbase.Plot):
     """Generic 2D residual image plot using a model-provided accessor.
 
@@ -171,6 +181,8 @@ class Residual2DPlot(plotbase.Plot):
         #: Rectangular selection mapped back to a 1D fit range (flattened lag index),
         #: as the fit-range region does in LinePlot: ``[x0, y0, x1, y1]``, set on the first image.
         self._roi: list[float] | None = None
+        #: The selection as the last drag left it.
+        self._roi_settled: list[float] | None = None
         self._reset_view = False
         self.panel = native.Panel(
             self._render,
@@ -598,8 +610,10 @@ class Residual2DPlot(plotbase.Plot):
             # an axis that starts at zero the window starts there.
             cx = min(max(0.0, ex0), ex1)
             cy = min(max(0.0, ey0), ey1)
-            hx = max(abs(cx - x0), abs(x1 - cx), 0.5 * dx)
-            hy = max(abs(cy - y0), abs(y1 - cy), 0.5 * dy)
+            # The edge that was dragged sets the width; the other one follows it.
+            bx0, by0, bx1, by1 = self._roi_settled or [ex0, ey0, ex1, ey1]
+            hx = max(_half_width(cx, (x0, x1), (bx0, bx1)), 0.5 * dx)
+            hy = max(_half_width(cy, (y0, y1), (by0, by1)), 0.5 * dy)
             x0, x1 = max(cx - hx, ex0), min(cx + hx, ex1)
             y0, y1 = max(cy - hy, ey0), min(cy + hy, ey1)
         # Whole bins: every bin the selection touches.
@@ -608,6 +622,7 @@ class Residual2DPlot(plotbase.Plot):
         iy0 = int(np.clip(np.floor((y0 - ey0) / dy + 1e-9), 0, ny - 1))
         iy1 = int(np.clip(np.ceil((y1 - ey0) / dy - 1e-9), iy0 + 1, ny))
         self._roi = [ex0 + ix0 * dx, ey0 + iy0 * dy, ex0 + ix1 * dx, ey0 + iy1 * dy]
+        self._roi_settled = list(self._roi)
         self.request_redraw()
 
         indices = self._index_image()

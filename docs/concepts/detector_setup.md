@@ -46,7 +46,7 @@ acquisition calibration. For the headerless BH SPC-132 test file, the
 provider-derived micro-time step is 3.2958984375 ps; that is what the reader
 reports, not a verified instrument calibration. A manual timing override should
 state why it is there. See the
-[microtime histogram workflow](../guides/89_microtime_histogram.md).
+[micro-time histogram workflow](../guides/89_microtime_histogram.md).
 
 ## Calibration and TAC corrections
 

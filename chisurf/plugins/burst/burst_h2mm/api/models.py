@@ -201,8 +201,9 @@ class H2mmResult:
     dwell_decoder : str
         Decoder the dwell/transition statistics were derived from — Viterbi even
         under ``"jitter"``, whose independent draws shatter dwells.
-    dwell_mean_s : list of float
-        Mean per-state dwell time in seconds.
+    dwell_mean_s : list of float or None
+        Mean dwell time per state (s) over the dwells that begin and end inside their burst;
+        None for a state without such a dwell.
     n_transitions : int
         Number of within-burst transitions found.
     n_bursts : int
@@ -240,7 +241,7 @@ class H2mmResult:
     decoder_seed: int = 0
     n_underflow: int = 0
     dwell_decoder: str = "viterbi"
-    dwell_mean_s: list[float] = field(default_factory=list)
+    dwell_mean_s: list[float | None] = field(default_factory=list)
     n_transitions: int = 0
     n_bursts: int = 0
     n_photons: int = 0
@@ -249,6 +250,13 @@ class H2mmResult:
     settings_applied: dict = field(default_factory=dict)
     alternation_fold: dict = field(default_factory=dict)
     warnings: list[str] = field(default_factory=list)
+
+    def convergence_warning(self) -> str:
+        """Say that the selected fit stopped at the iteration limit; empty when it converged."""
+        fit = next((f for f in self.scan if f.n_states == self.n_states), None)
+        if fit is None or fit.converged:
+            return ""
+        return f"the fit with {fit.n_states} states did not converge in {fit.n_iter} iterations"
 
     def to_dict(self) -> dict[str, Any]:
         """Return the result as a JSON-compatible dictionary."""

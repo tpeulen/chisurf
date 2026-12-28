@@ -47,10 +47,10 @@ class TttrToPtoApp(RestsWhenIdle, ImApp):
         self.model.workspace_input_app = self
         self.item_rects: dict[str, tuple] = {}
         self.help_window = EmTkHelpWindow(
-            title="TTTR ⇄ .pto — Help", resource=HERE / "help_emtk.md", owner=self
+            title="TTTR ⇄ .pto — Help", resource=HERE / "help.md", owner=self
         )
         self.tour = EmTkGuidedTour(
-            steps=HERE / "guide_emtk.json",
+            steps=HERE / "guide.json",
             owner=self,
             wait_for_controls=True,
             get_target_rect=lambda key: self.item_rects.get(key) or self.form.rects.get(key),
@@ -143,6 +143,7 @@ def receive_photons(app: TttrToPtoApp, payload: dict) -> None:
         raise ValueError("no photon stream was handed over")
     source = str((payload.get("datasets") or [""])[0])
     app.model.add_paths(paths, source=source)
+    app.tour.notify_used("workspace_input_rows")  # Load example hands a recording over here too
 
 
 def create_app() -> TttrToPtoApp:

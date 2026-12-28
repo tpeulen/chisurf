@@ -60,6 +60,7 @@ __all__ = [
     "format_rate",
     "import_measurement",
     "open_tttr",
+    "save_tttr",
     "stage_path_if_slow",
     "staged_source",
 ]
@@ -641,6 +642,42 @@ def _reading_lock(key):
         finally:
             with _READING_GUARD:
                 _READING.pop(key, None)
+
+
+_BH_RECORD_SPC600_256 = 8  #: tttrlib's record type of the SPC files with 256 channels
+#: Micro-time channels of the formats that hold fewer than a 16-bit micro time can count.
+_MICRO_TIME_CHANNELS = {".spc": 4096, ".ptu": 32768, ".ht3": 32768}
+
+
+def save_tttr(tttr, path, container: str | None = None) -> None:
+    """Write the photons *tttr* to *path*, in the format of its suffix or *container*.
+
+    tttrlib answers a write that failed with ``False``, and stores a micro time that the format
+    cannot hold as its largest one: both are errors here.
+
+    Raises
+    ------
+    ValueError
+        If the format holds fewer micro-time channels than the photons use.
+    OSError
+        If the file could not be written.
+    """
+    import numpy as np
+
+    path = Path(path)
+    suffix = path.suffix.lower()
+    channels = _MICRO_TIME_CHANNELS.get(suffix)
+    if suffix == ".spc" and tttr.header.tttr_record_type == _BH_RECORD_SPC600_256:
+        channels = 256
+    micro = np.asarray(tttr.micro_times)
+    if channels is not None and micro.size and int(micro.max()) >= channels:
+        raise ValueError(
+            f"a {suffix} file holds {channels} micro-time channels, these photons use "
+            f"{int(micro.max()) + 1}"
+        )
+    written = tttr.write(str(path)) if container is None else tttr.write(str(path), container)
+    if written is False:
+        raise OSError(f"{path.name} could not be written completely")
 
 
 def open_tttr_joined(paths, routine=None, **kwargs):

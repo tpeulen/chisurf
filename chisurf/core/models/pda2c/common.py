@@ -1153,7 +1153,6 @@ class Pda2cModelMixin(_Host):
                 from chisurf.core.optical_configuration import build_easy_graph
 
                 payload = build_easy_graph(payload)
-            from chisurf.core.fluorescence.fret.calibration import two_colour_roles
             from chisurf.plugins.core.lightpath_simulator.core.workflow import (
                 simulate_lightpath,
             )
@@ -1178,14 +1177,15 @@ class Pda2cModelMixin(_Host):
             )
             return {}
 
-        roles = two_colour_roles(matrices)
-        laser = roles.pop("green_laser")
-        roles.pop("red_laser")
-        apply_lightpath_to_nuisance(self.nuisance, result, green_laser=laser, **roles)
+        from chisurf.core.fluorescence.fret.calibration import lightpath_roles
+
+        roles = lightpath_roles(matrices)
+        roles.pop("red_laser")  # a two-colour PDA has the donor's laser only
+        apply_lightpath_to_nuisance(self.nuisance, result, **roles)
         self._lightpath_status = (
             f"Applied {path.name}: donor {roles['donor']} &rarr; {roles['green_detector']}, "
             f"acceptor {roles['acceptor']} &rarr; {roles['red_detector']}"
-            + (f", excited at {laser}" if laser else "")
+            + (f", excited at {roles['green_laser']}" if roles["green_laser"] else "")
             + f".<br>&gamma; = {float(self.nuisance.gamma):.3f}, "
             f"&alpha; = {float(self.nuisance.alpha):.4f}, "
             f"&delta; = {float(self.nuisance.delta):.4f}."

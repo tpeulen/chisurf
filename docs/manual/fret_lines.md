@@ -11,8 +11,8 @@ tags: [manual, fret, lines]
 
 FRET lines are a fundamental tool in the analysis of Förster Resonance Energy Transfer (FRET)
 experiments. They provide a visual and quantitative representation of the relationship between
-two key lifetime parameters: the **fluorescence-averaged lifetime** ($\tau_f$) and the
-**species-averaged lifetime** ($\tau_x$).
+two key lifetime parameters: the **fluorescence-weighted lifetime** ($\tau_f$) and the
+**species-weighted lifetime** ($\tau_x$).
 
 ## What is a FRET Line?
 
@@ -24,11 +24,11 @@ $$
 
 where:
 
-- $\tau_x = \frac{\sum_i x_i \tau_i}{\sum_i x_i}$ — the **species-averaged**
+- $\tau_x = \frac{\sum_i x_i \tau_i}{\sum_i x_i}$ — the **species-weighted**
 lifetime, the first moment of the lifetime distribution. It is proportional to
 the FRET efficiency: $E = 1 - \tau_x / \tau_0$.
 - $\tau_f = \frac{\sum_i x_i \tau_i^2}{\sum_i x_i \tau_i}$ — the
-**fluorescence-averaged** lifetime, which is what a single-exponential fit of
+**fluorescence-weighted** lifetime, which is what a single-exponential fit of
 the decay returns.
 
 For an ideal single-exponential donor fluorophore **without FRET**, $\tau_f = \tau_x$,
@@ -105,7 +105,7 @@ $$
 \tau_f = \frac{x_1 \tau_{x,1}\tau_{f,1} + x_2 \tau_{x,2}\tau_{f,2}}{x_1 \tau_{x,1} + x_2 \tau_{x,2}}
 $$
 
-where $\tau_{x,i}$ and $\tau_{f,i}$ are the species- and fluorescence-averaged
+where $\tau_{x,i}$ and $\tau_{f,i}$ are the species- and fluorescence-weighted
 lifetimes of state $i$. They are equal only for a state with a single lifetime.
 
 ## Key Parameters
@@ -439,14 +439,14 @@ $$
 P(r) = \frac{1}{\sigma \sqrt{2\pi}} \exp\left(-\frac{(r - \mu)^2}{2\sigma^2}\right)
 $$
 
-The species-averaged lifetime is the amplitude-weighted mean over the sampled
+The species-weighted lifetime is the mean, weighted by the amplitudes, over the sampled
 distribution,
 
 $$
 \tau_x = \frac{\sum x \tau}{\sum x} = \tau_0 \, (1 - \langle E \rangle) ,
 $$
 
-and the fluorescence-averaged lifetime weights each component by the number of
+and the fluorescence-weighted lifetime weights each component by the number of
 photons it contributes, i.e. by $x\tau$:
 
 $$

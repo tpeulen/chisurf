@@ -56,7 +56,7 @@ def _open_writable(path, queue):
 
 
 def test_a_second_writer_is_refused_and_told_who_has_it(container: Path):
-    """And refused *immediately*: a writer that waits looks like one that hung."""
+    """And refused soon: a writer that waits for long looks like one that hung."""
     ctx = mp.get_context("spawn")
     queue = ctx.Queue()
 
@@ -156,3 +156,133 @@ def test_two_analyses_of_one_measurement_do_not_race(container: Path):
     # And the first writer's own result survived, which is the point.
     with Measurement.open(container, writable=False) as reader:
         assert reader.get_store("probe") is not None
+
+
+def _write_many(path, who: str, count: int, begin=None, failed=None) -> None:
+    """Write *count* small results into the container at *path*, each with a writable open of its own."""
+    import numpy as np
+
+    from chisurf.core.datastore import store_from_arrays
+
+    if begin is not None:
+        begin.wait(60)
+    for i in range(count):
+        try:
+            with Measurement.open(path, writable=True) as m:
+                m.put_table(
+                    f"{who}_{i}",
+                    store_from_arrays({"n": np.full(3, i, dtype=np.int64)}),
+                    artifact_kind="burst_table",
+                    operation_type="burst_selection",
+                    row_grain="burst",
+                )
+        except Exception as exc:  # noqa: BLE001 - the test shows them all
+            failed.put(f"{who}_{i}: {type(exc).__name__}: {exc}")
+
+
+def test_writers_of_the_program_take_turns_and_lose_nothing(tmp_path: Path):
+    """Threads and worker processes that write many small results into one container.
+
+    tttrlib's refusal does not always name the writer: between the lock and the number written into
+    it, it says "another process". The second writer then took it for another program and gave up.
+    """
+    import threading
+
+    path = tmp_path / "m000.pto"
+    with Measurement.create_empty(path):
+        pass
+    count = 12
+    ctx = mp.get_context("spawn")
+    failed, begin = ctx.Queue(), ctx.Event()
+    writers = [
+        threading.Thread(target=_write_many, args=(path, f"thread{k}", count, begin, failed))
+        for k in range(3)
+    ] + [
+        ctx.Process(target=_write_many, args=(path, f"process{k}", count, begin, failed))
+        for k in range(2)
+    ]
+    for writer in writers:
+        writer.start()
+    begin.set()
+    for writer in writers:
+        writer.join(240)
+        assert not writer.is_alive()
+    lost = []
+    while not failed.empty():
+        lost.append(failed.get())
+    assert not lost
+    with Measurement.open(path) as reader:
+        names = {o.name.split(".")[0] for o in reader._f.objects()}
+    expected = {f"thread{k}_{i}" for k in range(3) for i in range(count)}
+    expected |= {f"process{k}_{i}" for k in range(2) for i in range(count)}
+    assert not expected - names
+    assert not Path(f"{path}.lock").exists()
+
+
+@pytest.mark.parametrize("unnamed", [0, 5, None])
+def test_a_refusal_without_a_name_is_asked_again(monkeypatch, tmp_path: Path, unnamed):
+    """*unnamed* refusals say "another process", as while the holder writes its number: the writer
+    asks again. A holder that never gives its number is refused after the time of another program."""
+    import os
+    import time
+
+    from chisurf.plugins.core.formats import pto
+
+    path = tmp_path / "m000.pto"
+    with Measurement.create_empty(path):
+        pass
+    tttrlib = pto._tttrlib()
+    asked = []
+
+    class Lock(tttrlib.PtoWriteLock):
+        def acquire(self):
+            asked.append(time.monotonic())
+            if unnamed is None or len(asked) <= unnamed:
+                raise tttrlib.PtoLockedError(f"{path} is open for writing by another process.")
+            if len(asked) <= unnamed + 3:
+                raise tttrlib.PtoLockedError(f"{path} is open for writing by pid {os.getpid()}.")
+            return super().acquire()
+
+    monkeypatch.setattr(tttrlib, "PtoWriteLock", Lock)
+    monkeypatch.setattr(pto, "FOREIGN_WRITER_S", 0.5)
+    if unnamed is None:
+        with pytest.raises(pto.PtoMfdbError, match="another process"):
+            Measurement.open(path, writable=True)
+        assert 0.4 < asked[-1] - asked[0] < 5.0
+    else:
+        with Measurement.open(path, writable=True):
+            pass
+
+
+def test_another_program_is_named_after_a_short_time(tmp_path: Path):
+    """A script that holds the container is reported with its number and its name, not waited for."""
+    import subprocess
+    import sys
+    import time
+
+    from chisurf.plugins.core.formats.pto import PtoMfdbError
+
+    path = tmp_path / "m000.pto"
+    with Measurement.create_empty(path):
+        pass
+    script = tmp_path / "other_program.py"
+    script.write_text(
+        "import sys, tttrlib\n"
+        "with tttrlib.PtoWriteLock(sys.argv[1]):\n"
+        "    print('held', flush=True)\n"
+        "    sys.stdin.readline()\n",
+        encoding="utf-8",
+    )
+    other = subprocess.Popen(
+        [sys.executable, str(script), str(path)], stdin=subprocess.PIPE, stdout=subprocess.PIPE
+    )
+    try:
+        assert other.stdout.readline().strip() == b"held"
+        start = time.monotonic()
+        with pytest.raises(PtoMfdbError, match=f"pid {other.pid}"):
+            Measurement.open(path, writable=True)
+        assert time.monotonic() - start < 10.0
+    finally:
+        other.communicate(b"\n", timeout=60)
+    with Measurement.open(path, writable=True):  # free again
+        pass

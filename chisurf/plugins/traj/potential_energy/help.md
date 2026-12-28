@@ -1,14 +1,19 @@
-# Potential energy calculator
+# Energy Calculator
 
-Scores **every frame of a DCD trajectory** with the potentials you choose, each with its own weight, and writes one
-row per frame to a tab-separated text file: the frame number followed by one column per potential. Use it to find
+Score every frame of a trajectory with one or more potentials and write one row for each frame. Use it to find
 strained or unfavourable conformations along a simulation, or to compare conformations with the same scoring.
 
-## Files
+## What goes in
 
 - **Trajectory** — the DCD to score. Drop it on the window or press **…**.
 - **Topology** — the PDB that names the atoms; a DCD stores coordinates only, and every potential scores by atom
   name. A dropped `.pdb`, `.cif` or `.ent` goes here, a `.dcd` into Trajectory.
+
+## Steps
+
+1. Choose [Trajectory](chisurf:tool/traj_energy_calculator#trajectory) and [Topology](chisurf:tool/traj_energy_calculator#topology), or press [Load example](chisurf:example/traj_energy_calculator).
+2. Choose a [potential](chisurf:tool/traj_energy_calculator#potential_type), set its **Weight** and press [Add](chisurf:tool/traj_energy_calculator#add). Repeat for others.
+3. Press [Process](chisurf:tool/traj_energy_calculator#process) and choose the file to write.
 
 ## Potentials
 
@@ -36,24 +41,23 @@ Radius of Gyration score the full-atom frame. Accessible-volume (FRET) scoring o
 Only every Nth frame is scored. The written frame numbers count source frames, so a strided run is labelled with the
 real frame it scored.
 
-## Process
+## Results
 
-Asks for the output file, then scores the frames on a worker thread; the button shows how many are done. The log says
-what was written; a failure is shown under the button. The potentials need the molecular-modelling kernels; without
-them **Add** reports why in the window.
+A text file separated by tabs: the number of the frame, then one column for each potential, multiplied by its weight. The
+values have no common unit. Compare frames of one trajectory with each other, not the potentials among themselves, and not
+the numbers of two different molecules.
 
-## Example data and the other trajectory tools
+## Problems
 
-No trajectory of your own? Use the T4 lysozyme ensemble in
-`chisurf/plugins/modelling/fret/examples/olga_t4l/`: `3GUN_NMSim_cl-rep_894.dcd`
-(894 frames) with the topology `3GUN_NMSim_cl-rep-001.pdb`.
+- **Add** says why a potential is not available: the part of the program that computes them (IMP) is missing in this installation.
+- One frame has an extreme clash value: remove such frames first with [Remove Clashed](chisurf:tool/traj_remove_clashes).
 
-This is one of the eight trajectory tools of **Structure › Trajectory**, each its
-own window. A trajectory is usually prepared in the order **Align** (superpose on
-frame 0), **Remove Clashed** (drop frames that cannot exist, on Cα below 3.8 Å),
-then **FRET** (R_DA, κ² and k_FRET per frame).
+## The other trajectory tools
 
-## Further reading
+A trajectory is usually prepared in this order: [Align](chisurf:tool/traj_align) to the first frame, [Remove Clashed](chisurf:tool/traj_remove_clashes) for frames that cannot exist, then [FRET](chisurf:tool/traj_fret) for the distance, the orientation factor and the transfer rate of each frame.
 
-- [Trajectory tools guide](docs/guides/81_trajectory_tools.md)
-- [Structure trajectories](docs/concepts/structure_trajectories.md)
+## Learn more
+
+- Introduction: [Introduction to structure and modelling](docs/getting_started/intro_structure.md)
+- Theory: [Structure trajectories: superposition, RMSD, clashes and FRET along a trajectory](docs/concepts/structure_trajectories.md)
+- Guide: [Trajectory tools: align, convert, filter, score and FRET a structure ensemble](docs/guides/81_trajectory_tools.md)

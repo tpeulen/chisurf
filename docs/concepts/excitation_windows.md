@@ -1,7 +1,7 @@
 ---
 type: Concept
 title: Excitation windows
-description: How ChiSurf detects the excitation pulses of a PIE measurement in the micro time (and the µs-ALEX alternation in the macro time), proposes prompt/delayed windows, and checks a setup's windows against the data.
+description: How ChiSurf detects the excitation pulses of a PIE measurement in the micro-time (and the µs-ALEX alternation in the macro-time), proposes prompt/delayed windows, and checks a setup's windows against the data.
 tags: [concepts, excitation, windows]
 anchor: concept-excitation-windows
 ---
@@ -22,7 +22,7 @@ them. The method is `chisurf.core.fluorescence.excitation`; the Excitation Windo
 tool (`chisurf/plugins/core/excitation_windows/`), the setup editor's *Auto-detect*, the Record tool during a run and burst selection all call
 the same detection and the same check. Workflow: {doc}`../guides/115_excitation_windows`.
 
-## 1. PIE: rising edges in the micro time
+## 1. PIE: rising edges in the micro-time
 
 A laser pulse shows in a micro-time histogram as a **rising edge** (the instrument response)
 followed by a decay. A decay never rises. So the number of rising edges is the number of
@@ -71,10 +71,10 @@ A donor-only sample excited by both lasers still shows **one** pulse: the accept
 excites nothing that emits. The windows cannot be placed from such data — that is said, not
 raised as an error.
 
-## 2. µs-ALEX: the alternation in the macro time
+## 2. µs-ALEX: the alternation in the macro-time
 
-When the micro time shows no PIE (flat, or one pulse) and two detectors carry photons, the
-macro time is searched for an alternation
+When the micro-time shows no PIE (flat, or one pulse) and two detectors carry photons, the
+macro-time is searched for an alternation
 (`chisurf.core.fluorescence.excitation.alex`): the signed donor−acceptor stream's spectrum gives
 the period (searched between 2 µs and 2 ms, so slow intensity drift is not taken for an
 alternation; a contrast under 50× is refused), the folded phase gives which detector is dark
@@ -82,7 +82,7 @@ under acceptor excitation (the donor; a contrast above 0.5 is no alternation), a
 plateaus of the phase give the two laser windows, trimmed by a guard at each edge. The windows
 are phases of the period in macro-time ticks; ``prompt`` is the donor laser.
 
-A µs-ALEX file that was **converted** holds this phase as its micro time: its micro-time
+A µs-ALEX file that was **converted** holds this phase as its micro-time: its micro-time
 resolution equals its macro-time resolution, and the number of micro-time channels is the
 alternation period. In such a file a laser is a plateau, not a pulse with a rising edge. The
 windows are then the plateaus, where the acceptor's share of the photons is steady, and a window
@@ -146,7 +146,7 @@ tool through one pre-flight.
 * Detector roles need two detectors with one dark under some pulse. With one detector, or no
   acceptor in the sample, which pulse excites the donor is unknown: ``prompt`` is the first.
 * µs-ALEX needs enough alternation cycles and two detection bands; periods outside 2 µs–2 ms are
-  not searched. In the Record tool a µs-ALEX run keeps its first 2 M photons' macro times for the
+  not searched. In the Record tool a µs-ALEX run keeps its first 2 M photons' macro-times for the
   live check; a source that cannot provide them gets an info line instead.
 * Very low count rates: below 1000 photons nothing is decided; the Record tool waits for 5000
   photons and looks again whenever the count has doubled.

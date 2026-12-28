@@ -208,3 +208,36 @@ def _meta_for(data):
         channel=np.asarray(data.streams, dtype=np.int64),
         burst_id=burst_id,
     )
+
+
+def test_the_reported_mean_dwell_leaves_out_the_censored_ones(analysis):
+    """The mean of the result pooled dwells that a burst cut off."""
+    from chisurf.plugins.burst.burst_h2mm.backend import services
+
+    reported = services._mean_dwell_times(analysis)
+    complete = analysis.dwell_time_arrays()
+    for state, mean in enumerate(reported):
+        assert mean == pytest.approx(complete[state].mean() * analysis.base_time_s)
+
+    class NoneComplete:
+        base_time_s = 1e-6
+
+        def dwell_time_arrays(self):
+            return {0: np.array([]), 1: np.array([2, 4])}
+
+    assert services._mean_dwell_times(NoneComplete()) == [None, pytest.approx(3e-6)]
+
+
+def test_a_selected_fit_that_did_not_converge_is_named():
+    """The flag was stored and shown nowhere."""
+    from chisurf.plugins.burst.burst_h2mm.api.models import H2mmResult, StateFitSummary
+
+    def summary(n, converged):
+        return StateFitSummary(n, -1.0, 2.0, 2.0, converged, 500)
+
+    result = H2mmResult(n_states=4, scan=[summary(3, True), summary(4, False)])
+    assert result.convergence_warning() == (
+        "the fit with 4 states did not converge in 500 iterations"
+    )
+    result.n_states = 3
+    assert result.convergence_warning() == ""

@@ -236,21 +236,15 @@ def test_the_tour_is_walked_to_the_end_with_the_user_operating_each_highlighted_
                 drv.click_cell("curve_rows", 3, "pair")
             elif key == "fit_mode":
                 drv.click("fit_mode.2")
-                drv.click("run") if False else None
-            elif key == "correlation_plot":
-                x, y, w, h = drv.app.item_rects["correlation_plot"]
-                drv.drag((x + w * 0.1, y + h * 0.5), (x + w * 0.3, y + h * 0.5))
-                _lo = model(drv).tmin_fit
-                if not tour.awaiting:
-                    pass
+            elif key == "fit_min_line":
+                x, y, w, h = drv.rect("fit_min_line")
+                drv.drag((x + w / 2, y + h / 2), (x + w / 2 + 45, y + h / 2))
+            assert not tour.awaiting, key
             done.append(key)
-            if (
-                key == "correlation_plot" and tour.awaiting
-            ):  # the line is not under the guess: use the drawn tick positions
-                break
         drv.draw(2)
         drv.click_text("Finish ✓" if tour.step_idx == len(tour.steps) - 1 else "Next ►")
     assert done[:4] == ["load_example", "run", "curves", "fit_mode"]
+    assert "fit_min_line" in done and not tour.active
 
 
 # -- the inputs -------------------------------------------------------------------------------------------------------- #

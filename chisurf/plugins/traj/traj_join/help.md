@@ -1,47 +1,32 @@
-# Join trajectories
+# Join
 
-Joins two trajectories into one DCD.
+Write two trajectories into one file, one after the other or side by side.
 
-## Files
+## What goes in
 
-- **Trajectory 1**, **Trajectory 2** — the two DCDs. Drop them on the window
-  (the first `.dcd` fills an empty row) or press **…**.
-- **Topology** — the PDB that names the atoms; shared by both.
+- **Trajectory 1** and **Trajectory 2**: two DCD files.
+- **Topology**: the PDB file that names the atoms of both.
 
-## Settings
+## Steps
 
-- **Join mode** — *By time* writes every frame of trajectory 1, then every
-  frame of trajectory 2 (they need the same atoms). *By atoms* places frame i
-  of both side by side as one system (they need the same number of frames); the
-  output has the atoms of both, so a topology for the combined system is needed
-  to read it back.
-- **Reverse trajectory 1 / 2** — last frame first, for the whole trajectory.
-- **Chunk size** — frames written per block. The inputs are read whole; the
-  block bounds the copy the join makes.
+1. Choose the files, or press [Load example](chisurf:example/traj_join).
+2. Choose the [Join mode](chisurf:tool/traj_join#join_mode).
+   - **By time** writes all frames of trajectory 1, then all of trajectory 2. Both need the same atoms.
+   - **By atoms** puts frame 1 of both together as one system, then frame 2, and so on. Both need the same number of frames.
+3. **Reverse trajectory 1** and **Reverse trajectory 2** write the last frame first. A trajectory joined with itself reversed runs forward and back.
+4. Press **Save joined…** and choose the new file.
 
-## Save joined…
+## Results
 
-Asks for the output DCD and writes it; the log says how many frames and atoms
-were written. A mismatch (different atoms in time mode, different frame counts
-in atoms mode) stops the join with a message under the button.
+The log gives the number of frames and atoms written. After **By atoms** you need a topology of the combined system to read the file.
 
-## Example
+## Problems
 
-A trajectory joined in time with itself reversed runs forward and back: a
-round trip whose last frame is its first.
+- Different atoms (by time) or different numbers of frames (by atoms) stop the run with a message.
+- Not enough memory: both files are read whole. **Chunk size** limits only the copy made while writing.
 
-## Example data and the other trajectory tools
+## Learn more
 
-No trajectory of your own? Use the T4 lysozyme ensemble in
-`chisurf/plugins/modelling/fret/examples/olga_t4l/`: `3GUN_NMSim_cl-rep_894.dcd`
-(894 frames) with the topology `3GUN_NMSim_cl-rep-001.pdb`.
-
-This is one of the eight trajectory tools of **Structure › Trajectory**, each its
-own window. A trajectory is usually prepared in the order **Align** (superpose on
-frame 0), **Remove Clashed** (drop frames that cannot exist, on Cα below 3.8 Å),
-then **FRET** (R_DA, κ² and k_FRET per frame).
-
-## Further reading
-
-- [Trajectory tools guide](docs/guides/81_trajectory_tools.md)
-- [Structure trajectories](docs/concepts/structure_trajectories.md)
+- Introduction: [Introduction to structure and modelling](docs/getting_started/intro_structure.md)
+- Theory: [Structure trajectories: superposition, RMSD, clashes and FRET along a trajectory](docs/concepts/structure_trajectories.md)
+- Guide: [Trajectory tools: align, convert, filter, score and FRET a structure ensemble](docs/guides/81_trajectory_tools.md)

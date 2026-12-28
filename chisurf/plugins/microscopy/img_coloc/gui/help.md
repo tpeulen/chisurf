@@ -1,26 +1,18 @@
 # Colocalization
 
-Colocalization asks whether two labelled species occupy the same structures.
-The tool answers it for one **pair of channels** of one image, and reports
-several coefficients, because no single number answers every version of the
-question.
+Find out whether two labelled species are in the same places of an image, from the intensities of two channels.
 
-## Workflow
+## What goes in
 
-1. **Define the detector windows** (optional, photon streams only) in the
-   **Detectors** tab, the Setup tool's editor (its Setup row picks a saved
-   setup). Its named windows — green, red, yellow… — become the channels you can
-   choose from, so you work in the same vocabulary as the rest of ChiSurf. With
-   no window the raw detector channels stored in the file are used.
-2. **Load an image.** Either a TIFF stack (camera data) or a photon-stream file
-   (PTU/HT3/…), which is reconstructed into a confocal-scan image. Type a path
-   into **Image** and press Enter, press **Browse** or **Database**, or drop a
-   file on the window; choosing a file loads and runs it.
-3. **Choose channel A and B.**
-4. **Set background and thresholds** — see below; this is where reproducibility
-   is won or lost.
-5. **Run.** The coefficients appear in the *Coefficients* tab; the maps, the
-   colocalized-pixel mask and the intensity scatter in their own tabs.
+An image with two channels: a TIFF file, or a photon file (TTTR) of a scan. [Load example](chisurf:example/img_coloc) brings one with a known answer.
+
+## Steps
+
+1. Pick the [image](chisurf:tool/img_coloc#file). Inside [Image Tools](chisurf:tool/imaging_tools) it comes from the step **Browser**.
+2. Choose **Channel A** and **Channel B**.
+3. Set background and [thresholds](chisurf:tool/img_coloc#auto_threshold) as described below, the same way for every image you compare.
+4. Press [Run](chisurf:tool/img_coloc#run_coloc).
+5. Check the [registration](chisurf:tool/img_coloc#Significance%20%2F%20profile.fold), then read the [coefficients](chisurf:tool/img_coloc#metric_rows).
 
 ## Background and thresholds
 
@@ -40,7 +32,7 @@ only on pixels that are **above threshold** in both channels.
   downwards until the pixels *below* it are no longer positively correlated —
   everything below that point is indistinguishable from uncorrelated background.
 
-## Which coefficient answers which question
+## Results
 
 | Coefficient | Question it answers | Range |
 | --- | --- | --- |
@@ -72,7 +64,7 @@ coefficient is compared against the resulting null distribution.
   image's own texture, making almost anything look significant.
 * The **Seed** keeps a published number reproducible.
 
-## Before you trust any of it: registration
+## First check: registration
 
 The **van Steensel CCF** shifts channel B horizontally and recomputes Pearson's
 coefficient at every offset.
@@ -126,14 +118,21 @@ Background, thresholds, the null model, the profiles and every coefficient are
 then computed inside that region only, and its area fraction is reported.
 Switch on **Paint ROI** (and **Erase** to take pixels back), paint with the brush, and release the pointer to recompute. **Clear ROI** restores the whole image.
 
-## Headless use
-
-Everything here is available without the GUI:
+## Command line
 
 ```
 img-coloc IMAGE.ptu -a green -b red --auto-background --costes-threshold \
           --costes-test --ccf-shift 12 --json
 ```
 
-See the plugin's documentation page for the full option list and the Python API,
-and `examples/notebooks/Colocalization.ipynb` for a runnable walk-through.
+## Problems
+
+- The coefficients are high for any two channels: the light of one dye reaches both detectors (crosstalk). Measure samples with one dye each.
+- The values change between images of the same sample: thresholds were set by hand. Use **Costes thresholds**.
+- Colocalized does not mean bound: the resolution of the microscope is about 200 nm. Use FRET for contact within 10 nm.
+
+## Learn more
+
+- Introduction: [Introduction to imaging](docs/getting_started/intro_imaging.md)
+- Theory: [Colocalization: what the coefficients actually measure](docs/concepts/colocalization.md)
+- Guide: [Two-channel colocalization](docs/guides/38_colocalization.md)

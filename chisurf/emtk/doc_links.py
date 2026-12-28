@@ -6,13 +6,16 @@ lines nobody can follow: the user has to find the repository, find the file, and
 open it in something else. This module turns them into working links, so the
 same list is a way in rather than a citation.
 
-Two destinations, dispatched on the URL:
+Three destinations, dispatched on the URL:
 
 * a **document** — anything that names a file in the repository's ``docs/``
   tree, with or without an ``#anchor`` — opens in the ChiSurf documentation
   browser, at that page;
 * a **web address** — ``http``/``https``, a ``doi:`` or a bare
-  ``10.xxxx/...`` DOI, or ``mailto:`` — opens in the system browser.
+  ``10.xxxx/...`` DOI, a paper of the bibliography (``cite:<key>``) or ``mailto:``
+  — opens in the system browser;
+* a **place in the program** — ``chisurf:tool/<id>``, ``chisurf:settings/<page>``
+  and the other forms of :mod:`chisurf.core.support.program_links` — opens there.
 
 Anything else is left alone rather than guessed at.
 
@@ -27,6 +30,7 @@ import logging
 import pathlib
 import sys
 import webbrowser
+from typing import Any
 
 from chisurf.plugins.core.help.api.source_links import is_source_path
 from chisurf.plugins.core.help.api.xref import (
@@ -52,8 +56,8 @@ __all__ = [
 WEB_SCHEMES = ("http", "https", "ftp", "mailto")
 
 
-def open_link(url, base: pathlib.Path | None = None) -> bool:
-    """Open *url* in the documentation browser or the web browser.
+def open_link(url, base: pathlib.Path | None = None, origin: Any = None) -> bool:
+    """Open *url* in the program, the documentation browser or the web browser.
 
     Parameters
     ----------
@@ -61,6 +65,8 @@ def open_link(url, base: pathlib.Path | None = None) -> bool:
         The clicked link.
     base : pathlib.Path, optional
         Directory the help text lives in, for resolving a relative document.
+    origin : object, optional
+        The app whose help holds the link: a link to that same tool acts on it.
 
     Returns
     -------
@@ -72,6 +78,17 @@ def open_link(url, base: pathlib.Path | None = None) -> bool:
     scheme = text.split(":", 1)[0].lower() if ":" in text else ""
     fragment = text.split("#", 1)[1] if "#" in text else ""
     path_str = text.split("#", 1)[0]
+
+    # 0. A place in the program
+    if scheme == "chisurf":
+        from chisurf.emtk.program_links import follow
+
+        return not follow(text, origin)
+    if scheme == "cite":
+        from chisurf.plugins.core.help.api.bibliography import bibliography, entry_url
+
+        entry = bibliography().get(text.partition(":")[2].strip())
+        return entry is not None and _open_web(entry_url(entry))
 
     # 1. Source code links (e.g. {src}, src:path#symbol, bare .py file)
     if is_source_path(text):

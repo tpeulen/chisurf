@@ -1,13 +1,23 @@
-# HydroPro — diffusion coefficients from a structure
+# HydroPro
 
-HydroPro predicts how fast a rigid protein diffuses from its PDB file. It
-writes the input for the external **HYDROPRO** program, runs it once per
+Predict from a structure how fast a rigid protein diffuses and rotates.
+
+## What goes in
+
+Structures (PDB) and the external program HYDROPRO.
+
+## Steps
+
+1. Choose the [Executable](chisurf:tool/hydropro#Executable).
+2. Add the [structures](chisurf:tool/hydropro#workspace_input_rows), or press [Load example](chisurf:example/hydropro) for a sphere with a known answer.
+3. Set **INDMODE** and [AER](chisurf:tool/hydropro#aer) together, then [viscosity](chisurf:tool/hydropro#eta) (poise) and temperature.
+4. Press [Run](chisurf:tool/hydropro#Run) and save the table.
+
+The tool writes the input for the external **HYDROPRO** program, runs it once per
 structure, and collects the translational diffusion coefficient $D_t$
 (cm²/s) into the table. The program is **not** part of ChiSurf: download it
 from the García de la Torre group. Its binaries are for Windows and Linux; on
 macOS the tool can prepare the input but cannot run it.
-
-If you have never used it, press **Guide** in the toolbar.
 
 ## The settings that decide the answer
 
@@ -29,7 +39,7 @@ placeholder.
 except water oxygens, ligands and detergent included. A missing loop makes the
 molecule smaller and faster.
 
-## What comes out
+## Results
 
 The table shows $D_t$ only. Each structure runs in `~/.hydropp_gui/job_NNN`,
 and the full report `<name>-res.txt` there holds the radius of gyration, the
@@ -42,7 +52,7 @@ For FCS, $\tau_D = w_{xy}^2/(4D_t)$. For T4 lysozyme a Stokes–Einstein
 sphere with 0.3 g/g hydration gives $D_t \approx 1.1\times10^{-6}$ cm²/s and
 $\rho \approx 8$ ns at 20 °C.
 
-## Pitfalls
+## Problems
 
 * An executable whose file name does not contain `hydropro` is treated as
   HYDRO++, and then the form's settings are **not** used: a fixed input
@@ -54,19 +64,12 @@ $\rho \approx 8$ ns at 20 °C.
   bead coordinate file (HYDRO++). Supplying a suitable file and checking the
   result against the program's own report is up to you.
 
-The GUI, the CLI (`csc hydropro run`) and the RPC service (`hydropro.run`) all
-go through `chisurf.plugins.modelling.hydropro.core.run_hydro`.
+On the command line: `csc hydropro run`.
 
-## Further reading
+## Learn more
 
-Documentation links open in the ChiSurf documentation browser; the references
-open in your web browser.
-
-- [Hydrodynamics of rigid macromolecules — the theory](docs/concepts/hydrodynamics.md)
-- [HydroPro — the workflow](docs/guides/79_hydropro.md)
-- [Time-resolved fluorescence anisotropy](docs/concepts/anisotropy.md)
-- {cite}`garciadelatorre2000` — HYDROPRO
-- {cite}`ortega2011` — HYDROPRO 10
-- {cite}`garciadelatorre2007` — HYDRO++: rotational diffusion and intrinsic viscosity of bead models
-- {cite}`peulen2017` — where hydrodynamic and dye-diffusion estimates meet in the analysis of time-resolved FRET
-- [HYDROPRO download page](https://leonardo.inf.um.es/macromol/programs/hydropro/hydropro.htm)
+- Introduction: [Introduction to structure and modelling](docs/getting_started/intro_structure.md)
+- Theory: [Hydrodynamics of rigid macromolecules: how fast a structure diffuses and tumbles](docs/concepts/hydrodynamics.md)
+- Theory: [Time-resolved fluorescence anisotropy](docs/concepts/anisotropy.md)
+- Guide: [HydroPro: diffusion coefficients from a structure](docs/guides/79_hydropro.md)
+- Literature: {cite}`garciadelatorre2000`; {cite}`ortega2011`; {cite}`garciadelatorre2007`; {cite}`peulen2017`; [HYDROPRO download page](https://leonardo.inf.um.es/macromol/programs/hydropro/hydropro.htm)

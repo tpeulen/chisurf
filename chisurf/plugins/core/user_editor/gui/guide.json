@@ -39,7 +39,8 @@
         "attr": "display_name"
       },
       "await": {
-        "hint": "Edit the display name and press Enter."
+        "hint": "Edit the display name and press Enter.",
+        "value": "Robert Baker"
       }
     },
     {

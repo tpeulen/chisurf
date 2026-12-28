@@ -311,6 +311,11 @@ Corrected calculations. A result computed before differs by the amount given.
   each kind of analysis and the next step.
 - **Help, Guide and Load example** stand in the first row of every tool. New examples: the whole burst
   workflow, intensity, micro-time and phasor images, the CLSM generator.
+- **Help and program are linked**: every help page opens its tool, its example and its tour, and every tool its
+  theory, guide and manual pages. The search finds a tool by the words of the task.
+- **Every help page has the same structure**, with an example whose answer is known.
+- **Every analysis has a model summary** in the documentation: assumptions, equations as computed, names in
+  the program, where it fails, and how it was checked (23 theory pages). Guides end with *Check your result*.
 - **Greyed buttons say what they need** in their tooltip; empty plots say what fills them.
 - **Stop for calculations** in the image tools, in the lifetime-FCS simulator and on the busy card.
   *Run remaining* reports what ran and why a step could not.
@@ -422,6 +427,11 @@ Corrected calculations. A result computed before differs by the amount given.
 - **Light theme**: measured curves that were white are visible.
 - **A measurement can be added** while the configured MMFDB database is absent.
 - **LUT tools**: the channel plot is drawn 40 times faster.
+- **The Tab key** reaches the fields and buttons of windows with docks; it went back and forth between
+  the dividers.
+- **Long dashed curves** no longer slow the program down (3.7 s per frame for 16,000 points, now 20 ms).
+- **Guided tours**: hints use the names shown in the window, and a tour waits while the tool calculates.
+  The tour of Region MLE includes the fit; that of MaxEnt Decay ends with the result table and its errors.
 - **Guides** go on past a control that is greyed.
 - **Pixel MLE of long scans** works at full time resolution: 1.6 GB of memory instead of 172 GB for a scan of
   40 frames. New switch *Sum frames*.

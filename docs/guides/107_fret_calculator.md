@@ -56,7 +56,7 @@ rate is an output. A $t_\mathrm{RM}\ge\rho$ gives zero rate and no distance.
 
 ## 3. Python
 
-The calculation is Qt-free:
+The same calculation from a script:
 
 ```python
 from chisurf.plugins.calculator.fret_calculator.core.algorithms import (

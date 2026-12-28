@@ -1,21 +1,37 @@
 # Settings
 
-The Settings window collects every settings destination of ChiSurf. The list on the left starts with the Getting Started assistant; each other entry opens the dedicated panel of its tool: ChiSurf Settings, Acquisition, Styles, Plots, Models, User Editor, AI Settings, Plugins, Updates, Packages, Channel Definition, FCS Definitions, TTTR LUT Tools and Plugin Check.
+All settings of ChiSurf in one window: a list of pages on the left, the chosen page on the right.
 
-## Search
+## Steps
 
-Type into the search box to keep only the destinations whose name contains the text. Enter opens the first match. The current destination stays open when it is filtered out of the list.
+1. Type into the [search box](chisurf:tool/setup#search) to shorten the list. Enter opens the first page that is left.
+2. Click a [page](chisurf:tool/setup#destinations). [Next and Back](chisurf:tool/setup#next) walk through the list; the double arrow visits all remaining pages one after the other.
 
-## Back, Next and fast-forward
+| Page | What it sets |
+|---|---|
+| Getting Started | the first settings after the installation, step by step |
+| ChiSurf Settings, Fonts, [Styles](chisurf:settings/style), [Plots](chisurf:settings/plots) | how the program and its plots look and behave |
+| Acquisition | recording photons |
+| [Channel Definition](chisurf:tool/setup_channel_definition), [FCS Definitions](chisurf:tool/fcs_channel_preset), [TTTR LUT Tools](chisurf:tool/tttr_lut_tools) | the detectors of your microscope, the pairs that are correlated, the correction of the time axis |
+| Models, Plugins, Plugin Check | which fit models and tools are offered |
+| User Editor, AI Settings | accounts; the assistant |
+| [FRET distance axis](chisurf:settings/fret_rda) | range and steps of the distance axis of the FRET models |
+| Zenodo | the account for deposits |
+| Updates, Packages | new versions |
 
-The buttons at the bottom right walk the list in order. Back and Next are greyed at the ends. The double arrow visits every remaining destination one after another and says so in the status line; press it again, press Back or pick a destination by hand to stop.
+## When a change takes effect
 
-## Hosted panels
+- **Acquisition** stores every change at once.
+- **ChiSurf Settings** and **Plots** wait for **Save** or **Apply**.
+- **Updates** and **Packages** do something only when you press a button.
 
-Each destination keeps its own state while you look at another: an unsaved edit, a selected row, the open section. The mouse wheel, keys and dropped files go to the panel under the pointer or the one you clicked last. Every panel has its own Help and Guide buttons; the ? and Guide buttons at the top right of this window explain the hub itself.
+A page keeps what you typed while you look at another one. **Step help** and **Step guide** beside the name of a page explain that page.
 
-The window remembers which destination was open. A destination that cannot be built says why and offers Retry.
+## Problems
 
-## Settings that are saved at once or on Save
+- A page says why it cannot be shown and offers **Retry**. The other pages are not affected.
 
-The panels keep their own rules: Acquisition stores every change at once, ChiSurf Settings and Plots wait for Save or Apply, Updates and Packages run commands only when you press their buttons.
+## Learn more
+
+- Theory: [The application shell: settings, interface, account and help](docs/concepts/application_shell.md)
+- Guide: [The Settings window: one list, every settings panel](docs/guides/97_settings_hub.md)

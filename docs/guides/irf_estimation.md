@@ -52,7 +52,7 @@ choice takes a reference dye first, then a scatter (`AUTO_ORDER`).
 
 Burst MLE also calibrates the IRF's time shift against the reference dye
 (`calibrate_shifts`, the dye's lifetime fixed to the dye database's); opened
-from Burst MLE, **Advanced** shows **Shift VV / VH** and a value you change there
+from Burst MLE, **Advanced** shows **Shift VV (bins)** and **Shift VH (bins)**, and a value you change there
 goes back with the IRF and replaces the calibrated one.
 
 ```{figure} figures/irf_estimation_advanced_from_mle.png
@@ -74,7 +74,7 @@ estimate starts at once: the IRF it shows is the one Burst MLE fits with.
 :name: fig-irf-estimation-reference-from-mle
 :width: 100%
 
-Opened from Burst MLE (DNA13bp_3, G|G): the Rh110_thick_1.ptu reference, VV
+Opened from Burst MLE (a measured FRET sample, G|G): its Rh110 reference, VV
 then VH, and the IRF extracted from each (green, scaled to its half's peak):
 τ 4.02 ns from the tail, ρ 0.17 ns from the data -- the IRF Burst MLE fits with.
 ```
@@ -115,7 +115,7 @@ gives 2.50 ns. Details in the [concept](../concepts/irf_extraction.md).
 :name: fig-irf-estimator
 :width: 100%
 
-The **IRF Estimator** plugin on a simulated decay whose answer is known: $\tau = 4.0$ ns behind a
+The tool on a simulated decay whose answer is known: $\tau = 4.0$ ns behind a
 Gaussian instrument response of 1.18 ns FWHM centred at 5.0 ns, 8 counts of background. The
 recovered IRF (**green**) sits at 5 ns with the right width. The orange **forward model** is the IRF
 convolved with the fitted decay plus the background; it lies on the measured decay (**blue**), and
@@ -156,12 +156,11 @@ What it cannot do:
 0.4 ns. **Results** lists both lifetimes with their shares and the background.
 ```
 
-The standalone native estimator declares **1100 × 720** pixels on first use.
-Its parameter, plot and result docks remain available after resizing; scroll the
-parameters when the host is smaller than the declaration. Saved native
-preferences retain geometry and docks, while a reopened analysis starts empty:
-load the decay and estimate again. Check **Time/Channel (ns)** when the input has
-no time metadata; the fallback is 1 ns per channel, not a measured calibration.
+Opened as a window of its own, the tool starts with 1100 × 720 pixels. The
+panels with the parameters, the plot and the results can be moved and resized;
+scroll the parameters when the window is small. The size and the arrangement
+are kept for the next start. The analysis is not: load the decay and estimate
+again.
 
 **Manual Background** 0 leaves the background to the fit. Type a value only when you measured it.
 The last channels of a short window do not tell it, they still hold fluorescence.

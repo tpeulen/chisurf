@@ -66,7 +66,7 @@ factor, the rounded shift and any mixing estimates it found.
 3. Set the timing and the polarization.
 4. Press **Read** and inspect the decay before fitting.
 
-Headless, with the same settings:
+From a script, with the same settings:
 
 ```python
 from chisurf.core.experiments.tcspc import TCSPCReader
@@ -100,7 +100,7 @@ Hickl SPC, …) with `tttrlib`, by histogramming the micro-times. Implemented by
   decay and the other three are not used. With **VH channels** set, the routing
   channels are the parallel (VV) detectors and **Polarization** selects the output:
   **VV** or **VH** alone, **VV,VH** as two stacked curves (the structure an
-  anisotropy fit takes by position, with the g-factor attached), or **VM** =
+  anisotropy fit takes by position, with the G-factor attached), or **VM** =
   VV + 2 g VH with errors $\sqrt{VV + 4g^2 VH}$. **VH shift (bins)** moves the
   VH histogram before any of these.
 

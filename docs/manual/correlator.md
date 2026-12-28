@@ -25,7 +25,7 @@ The two-channel example, cut into six pieces.
    to use.
 4. Press **Correlate**.
 
-**Use the micro times** correlates with the resolution of the micro time, **Method** chooses the algorithm of tttrlib,
+**Use the micro times** correlates with the resolution of the micro-time, **Method** chooses the algorithm of tttrlib,
 **FCS Preset** and **Load filters…** take saved channels and photon filters.
 
 The curves are written to the folder `cr5` beside the data, one file per piece with the settings used.

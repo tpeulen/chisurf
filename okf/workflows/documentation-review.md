@@ -264,6 +264,25 @@ One table now holds them: `fundamentals/conventions.md#symbols-and-units`. Devia
 | `fundamentals`, `tcspc_lifetime.md` | `\langle\tau\rangle_f` (9) and `\langle\tau\rangle_F` (15) | conventions table fixed to F as the program shows `<tau>F`; two pages open |
 | `manual/fret_lines.md` | `\tau_0` for the donor lifetime without FRET (`\tau_{D(0)}` in the table) and `\tau_D` for the donor lifetime with FRET (τ_D is the diffusion time) | open |
 | `fundamentals/conventions.md` | FCS row said the program calls the diffusion time `tauD`, the shape γ | done: table of symbols, FCS rows with the names the program shows, DEER rows |
+| `concepts/pda2c.md` (third block) | the background of the two detectors written with retired names (rule bg of `test/test_nomenclature.py`); the model's parameters for it are mean counts per observation, not rates | done: `\bar b` for the mean count, `B_{DD}`, `B_{DA}` only for the rates; the page's line in `test/nomenclature_allowlist.txt` is struck |
+
+Decisions of the third block, taken from the glossary and the program (running text only; a
+caption of the program keeps its own spelling):
+
+| Thing | Word in the pages | Not |
+|---|---|---|
+| time of a photon after the pulse, time since the start | micro-time, macro-time | microtime, micro time |
+| ratio of the detection efficiencies of the two polarisations | G-factor | g-factor, G factor (the tool is **VV/VH G-Factor Calculator**) |
+| the burst browser | ndX (package `ndxplorer` only in code and in the licensing table) | ndXplorer |
+| $\langle\tau\rangle_x$, $\langle\tau\rangle_F$ | species-weighted, fluorescence-weighted average lifetime | amplitude-weighted, intensity-weighted (kept as aliases in the conventions table; a row of the MaxEnt table is **Mean lifetime, weighted by intensity**) |
+| use without the window | from a script, from the command line, without a window | headless |
+| developer words | taken out of the user pages and of the figure captions: native, Qt-free, facade, fixture, seam, payload, thread, contract, emtk, widget | |
+
+`unify_terms.py '<list of (regex, replacement)>' [apply]` (scratch folder) replaces in running
+text only: not in code, links, roles, bold and italic spans, mathematics, tags, anchors and
+headings below the title. It does not look into `{figure}` fences; the captions were scanned
+with a second script and corrected by hand. Not unified: `manual/fret_lines.md` and the FRET-line
+guide write $\tau_F$, $\tau_x$ without the angle brackets.
 
 ## Program against text
 
@@ -327,6 +346,20 @@ Found while writing them in:
   through **Datasets → right-click → Read as…** (`chisurf.core.registry.data_types.readers_for`).
   The reader pages said only "+ Data"; the route is now on `pch_files.md` and `ics_files.md`.
   PDA is not in that list, although the docstring of `read_as_items` names it.
+
+### The caption check
+
+`python build_tools/docs/check_captions.py` collects every bold span of the pages and looks it up
+in the texts of the program (the sources of `*_en.ts`, all strings of `.json` and `.yaml` files,
+all string constants of `.py` files; "Tab:Group:Name" split at the colons; a field is known
+without its unit, a button without its sign; a menu path when each part is known). `--list`
+prints the spans that look like a caption and are not found, `--only <text>` one of them,
+`--before <checkout>` the spans another checkout knows and this one does not (exit 1 if any),
+`--also <folder>` adds the texts of a sibling program (ndXplorer, ChiMOL, emtk, IMP.bff's
+`data` folder for the names of decay models). State after the merge of the interface branch:
+5709 bold spans, 3040 texts of the program, 455 that look like a caption and are not; most of
+these are emphasis. The candidates that still need a look are tool names written the old way
+("FCS Correlator", "TTTR: Correlate", "TTTR Split / Convert") and the captions of guide 76 and 65.
 
 ## Pictures of windows: wait for the new look
 
@@ -504,21 +537,45 @@ Open on these pages, each with what to do:
   f2052dd25), after the last merge into this branch. The text was compared with
   `chisurf/startup/self_test.py` of that state: the six kinds of checks, the words `ok` and
   `FAILED`, the last line `ChiSurf works`, the exit code. Not run by me.
-- No Model summary yet: `fret`, `smfret_bursts`, `accurate_fret`, `pda2c`, `pda3c`, `bva`,
-  `burst_2cde`, `imaging_flim_phasor`, `number_and_brightness`, `image_correlation`, `pch_fida`,
-  `accessible_volume`, `h2mm`, `mfd_fitting`, `fret_lines`, `maximum_entropy`,
-  `energy_migration`, `acceptor_density`, `global_analysis`. `manual/fit_models.md` links every
-  model of the fit window to its theory page; where there is no summary the link goes to the page.
+- **Every theory page has its Model summary now** (second block, 28 Dec). What each rests on, with
+  the script of the scratch folder `home_checks/` that prints program against formula:
+
+| Page | Script | What was compared; what stays open |
+|---|---|---|
+| `fret`, `accurate_fret` (FRET lines: section "The lines in closed form"; there is no page `fret_lines`) | `check_fret_basic.py`, `check_accurate_fret*.py`, `check_fret_lines*.py` | E, R, the correction factors and the static and dynamic line against numpy. The FRET calculator starts with κ² = 0.667 written as a number |
+| `smfret_bursts`, `bva`, `burst_2cde`, `h2mm` | `check_burst_basics.py`, `check_bva*.py`, `check_2cde*.py`, `check_h2mm.py` | statistics against the equations on a simulated measurement. A FRET-2CDE threshold of 12 counts a third of static bursts as dynamic; the BVA example gives 10.6 % dynamic bursts for a static sample |
+| `pda2c` | `check_pda.py`, `check_pda_axis3.py` | count matrix, two-state law, the four axes. `alpha` and `delta` are defined differently from accurate FRET; the measured P(S) is used as P(F); the E and R axes are corrected for γ only |
+| `pch_fida` | `check_pch*.py`, `check_fida_*.py` | PCH and FIDA against their generating functions; the bias of a long bin time |
+| `accessible_volume` | `check_av.py` | written for branch `r26-av`; repeat when it is merged |
+| `mfd_fitting` | `check_mfd.py` | the static example returns a rate of 37 s⁻¹; half a channel offset in `chisurf/core/fluorescence/mfd/patterns.py` (`ChannelResponse._record`); the atoms of the occupation law are 3 to 5 % high (all reported) |
+| `maximum_entropy` | `check_mem*.py`, `check_mem_errors.py` | objective, corner, error bars against 40 repeated decays (reported / scatter 0.7 to 1.4). At 10⁵ photons the intensity-weighted mean is 2.7 % low, seven of its listed errors: the weights 1/max(y,1), same for every ν |
+| `global_analysis` | `check_global.py` | linked parameters against single fits |
+| `pda3c` | `check_pda3c*.py` | probabilities = X·T·M to 1e-16, burst likelihood with background to 1e-13. 11 nodes are not enough for 8 Å and 250 photons (width 6.8 for 8.0). A static fit of 2000 bursts takes 10 minutes; an exchange fit of 4000 bursts did not end in 95 minutes |
+| `imaging_flim_phasor`, `number_and_brightness` | `check_phasor*.py`, `check_nb*.py` | phasor of simulated pixels; dead time and background in the moments. Owner's list: the moving-average default, the reference-lifetime field |
+| `image_correlation` | `check_ics.py` (parts A to T), `check_ics_form.py` | the repaired reader (release-merge dad8b909e): every number of the page. The page names the choice **Geometry** (**3D (solution)**, **2D (membrane)**) at the top of the model's form, which release-merge gets after 81528a734 (the view `chisurf/core/models/ics/image_correlation.view.json` had no choice for the equation); compare the two captions with the program at the next merge. No setting for a window of lags, no field for a background (owner's list) |
+| `energy_migration` (+ `manual/partial_donordonor_energy_migration.md`) | `check_pddem*.py` | the PDDEM rate matrix; the two results are named "share of A/B in the emission" |
+| `acceptor_density` | `check_acc.py`, `check_acc2.py` (modes `single`, `tau0`, `range`, `all`, `fixed`), `check_acc3.py`, `check_acc4.py`, `check_acc_form.py` | needs the repaired IMP.bff (c6d1e4c89 and 12c3e3341 of its branch `release-prep`): run with `BFF=<site folder> checks/pyd.sh`. With an older build C/C0 comes back 0.79 to 1.0. `tau0` (shown as τ_D(0) [ns]) is not tied to the donor's lifetime; the donor's lifetime is free at first, which hides the dimensionality |
+
+  Patterns for a check without a window: the ICS reader is fed a stack with
+  `ICSReader(reading_routine=None, …)` and `reader._load_images = lambda fn, ch, mtr: images`;
+  a parameter is released with `find_parameter(model, name).fixed = False` followed by
+  `model.find_parameters()`; a decay model without an IRF needs
+  `model.set_scalar("generated_response", 1.0)`.
 
 # Guides
 
-Nine guides have the box **At a glance** and the section **Check your result**:
+Twenty guides have the box **At a glance** and the section **Check your result**:
 `09_diffusion_fcs`, `10_lifetime_anisotropy_fitting`, `03_polymer_distance_distributions`,
 `112_fret_check`, `08_burst_variance_analysis`, `115_excitation_windows`, `66_alex_suite`,
 `117_burst_sva`, `121_deer_distance_distribution` (new; every concept page must point at a
-guide, `test_docs_crosslinks.py`); `119_burst_variance` has the box and points to guide 08.
-115 have not; 37 of
+guide, `test_docs_crosslinks.py`), and since the third block the guides a new user meets first:
+`75_fcs_toolbox`, `04_fida_pch`, `24_scan_images`, `67_number_and_brightness`,
+`13_burst_identification`, `19_h2mm_hidden_markov`, `23_accessible_volume`, `57_mfd_fitting`,
+`60_global_analysis`, `62_maxent_decay`; `41_accurate_fret` has the box and points to its own
+section *Trying it without data and checking it works*; `119_burst_variance` has the box and
+points to guide 08. About 100 have not; 37 of
 them end with a section *Result* and 11 with *Read the result*, which often does the same job.
+`27_alex_smfret_workflow` points to guide 66, `11_pda2c` has no example in the tool.
 The numbers of a "Check your result" must come from the example the tool loads itself and from
 a run on the test machine, or from a test of the tool.
 
@@ -531,6 +588,44 @@ folder `home_checks/`, each a few lines):
 | 115 | the Excitation Windows tool's **Load example** | `chisurf.plugins.core.excitation_windows.demo.make_demo(folder)`, then `detect_windows` and `check_setup` |
 | 08 | `burst_selection/tests/data/bh_spc132_sm_dna/m000.spc` | the script of the guide's section *Headless* |
 | 121 | the script of the guide's step 1 | `home_checks/check_guide121_deer.py` runs that script as printed, then `fit_create` + `run_fit` for the four models |
+
+The guides of the third block (scripts in `home_checks/`, copied to the folder `checks` of the
+test machine):
+
+| Guide | Example | Call | Numbers |
+|---|---|---|---|
+| 75 | FCS workflow, **Load example** | `check_glance2.py F`: the workflow's own demo, correlated with the settings as they are | G at 0.01 / 0.42 / 10 ms: 2.08 / 1.50 / 1.00 for 2.06 / 1.52 / 1.00; half amplitude at 0.43 ms for 0.42 |
+| 04 | PCH, **Load example** | `check_glance2.py P` (`pch/demo.py`) | ε 2.87 for 3.0 (one component), χ²ᵣ 1.81 |
+| 67 | N&B, **Load example** | `check_glance2.py N` (`NBViewModel.load_demo()`) | ε 0.50 / 0.98, n 5.99 / 3.03 in the two halves |
+| 24 | **6. Pixel-wise MLE**, **Load example**, **Run** | `check_glance.py` | 3456 fits, medians 1.50 and 3.53 ns for 1.5 and 3.5 |
+| 13 | Burst Analysis, **Load example**, **Run remaining** | `EMTK=emtk-files checks/py_emtk.sh check_burst_example.py` drives the window (`create_app`, `Driver`) | 594 bursts, G 1.146 for 1.15, w0 0.51 for 0.50, Bg total 1.40 for 1.4 kHz, lifetime 3.14 ns for 3.0 (see below) |
+| 57 | `examples/mfd_dynamics_timescales.py` (6 minutes) | `checks/py.sh` on the example | rates 37 / 80 / 1474 / 62 960 s⁻¹ for 0 / 50 / 1500 / 60 000 |
+| 62 | MaxEnt, **Load example** of the analysis branch | `CODE=chisurf-analysis checks/py_code.sh check_maxent_example2.py`, `check_maxent_draws.py 60` | χ²ᵣ 1.09, peaks 1.02 ± 0.02 ns (60.5 %) and 4.54 ± 0.04 ns; 60 draws: medians 0.95 / 4.50 ns, 61 % |
+| 19, 60, 23 | the scripts printed on the pages (guide 31 for H2MM) | run as printed | as on the pages |
+
+**The burst example does not give back its lifetime** (reported 28 Dec, not changed here).
+`sample_session.py`, `_polarised`, sends every photon to VV or VH with the probability
+(1 + 2r)/(2 + r); no light is lost to the third direction. VV + 2G·VH is then 3 f(t)/(2 + r(t)),
+not one exponential: for 3.0 ns and ρ = 1.5 ns its mean delay is 3.118 ns. The window finds
+3.14 ns (all bursts) and 3.09 ns (median of the bursts); the first moment of the file's photons
+in bright milliseconds is 3.12 to 3.14 ± 0.01 ns (`check_burst_example_tau2.py`). The fit is
+right, the example is off by 4 %. Guide 13 says so in two sentences of its *Check your result*;
+**take them out and renew the numbers when the example is repaired** (keep a photon with the
+probability (2 + r)/3).
+
+**MaxEnt.** The limit "a decay without a response is solved wrongly" was written (a805aefec) and
+taken out again (7817f2da6): the cause was the half weight of response channel 0 in IMP.bff,
+repaired there. The example now has a response. With **Periodic convolution** on and a period of
+10 ns the example's χ²ᵣ did not change on the test machine (1.086), only the shares (0.605 →
+0.609): after the pulse the light of earlier pulses has the shape of the decay itself. The guide
+therefore only says what the period is. Over 60 draws the row **Width (standard deviation)** had
+the truth within two stated errors in 85 % only (median 1.77 for 1.715), and the stated errors of
+the example's own draw are at the low end (0.02 ns; median of the draws 0.12 ns).
+
+**Image correlation.** The numbers of the section *Errors of the parameters* (scatter against
+stated error) are those of the analysis branch (53df317ee, `test/pipelines/test_image_correlation.py`
+and its notes); they were not run again for the page. The table of the six stacks (whole map,
+±16, ±8) is from this branch's own runs.
 
 Three things found on the way, for whoever writes the next burst guide:
 
@@ -593,8 +688,14 @@ branch names such a file as plain code (`chisurf/core/fitting/repeats.py`) until
 # The review registry
 
 `python -m chisurf.core.cli help review-check` is the release gate and still fails:
-393 pages signed, 33 stale, 6 unreviewed (432 tracked). A test demands in addition that no manual
-page is stale (`test_review_levels.py`); that holds now.
+424 pages signed, 2 stale, 6 unreviewed (432 tracked; state at the end of the third block).
+The two stale ones (`reference/plugins/index.md`, `plugins/irf_estimator.md`) and the six
+unreviewed ones are generated plugin pages, regenerated by the main session after the help
+branch. A test demands in addition that no manual page is stale (`test_review_levels.py`); that
+holds now. After the merge of release-merge 81528a734, which brought the interface branch's
+edits of the pages, 56 were stale; they were read whole (guides, theory) or by their changed
+lines (wording pass: 137 pages changed only by the replacement of single words, each changed
+line read) and recorded in 6de5d65ed, c8e7e4e7f and the commit of the registers.
 
 How a sign-off was recorded in this round, in two ways:
 
@@ -608,7 +709,12 @@ How a sign-off was recorded in this round, in two ways:
    additions. One commit holds the 77 of them outside the manual (cbee99ae7), one the 22 manual
    pages (0436d0df9); revert these two to take this kind of sign-off back.
 
-The 33 stale pages:
+After the second block the sixteen theory pages with a new summary and
+`reference/file_formats/ics_files.md` are signed again (read whole, bdf99e907). The other 56 were
+changed by this branch in single lines (captions, one corrected number) or by the interface
+branch (units in round brackets, renamed buttons); each needs a whole read before it is signed.
+
+The 33 stale pages of the first block:
 
 | Kind | Pages | What a sign-off needs |
 |---|---|---|
@@ -645,6 +751,14 @@ Each of these belongs to another area; the place is given so that it can be take
 | `docs/reference/plugins/*.md` (generated) | the column *Default* is empty in the parameter tables of the 93 pages that have one |
 | `docs/development/prd_*.md` (5 pages) | planning documents inside the public documentation; whether they stay is the owner's decision. Their paths of one computer are removed |
 | emtk copy `emtk-release` of the test machine | has no `emtk/places.py`; two tests of the help browser fail there at import |
+| `chisurf/core/models/ics/image_correlation.view.json` | five panels and no choice for the equation: *Image correlation (2D membrane)* could not be chosen in the fit window; a sample in a membrane fitted with the equation for solution gives N too small by √2. Reported 28 Dec; the choice **Geometry** is added in release-merge |
+| `chisurf/core/models/views/tcspc_fret_acceptor_density.view.json` | the description of **Dimensionality** said the three cases "are distinguishable in the fit": only with the donor's lifetime fixed (numbers on `concepts/acceptor_density.md`). The description of the table said "R0 and tauD0 … define C0": only R0 does. Reported 28 Dec; both texts are replaced in release-merge. That the donor's lifetime is free at first is on the owner's list |
+| `chisurf/plugins/burst/burst_analysis/sample_session.py`, `_polarised` (line 172) | the example's sample comes back with 3.14 ns for a simulated 3.0 ns, see "Guides" |
+| `chisurf/plugins/microscopy/imaging_tools/gui/app.py` line 267 | the text "Native migration pending for this tool." is shown to the user |
+| captions of the program | G factor is written "g-factor" (5), "G factor" (3), "G-factor" (2), "G-Factor" (1); micro time "Micro-time …" mostly, also "Micro time", "Micro times A/B", "Use the micro times", and the title "Microtime" |
+| `chisurf/plugins/pch/gui/help.md` | says "runs headless" (help agent) |
+| `docs/guides/34_exporting_burst_data.md` | names `okf/subsystems/burst-companions.md`, which is not part of the site |
+| `docs/development/`: ten planning and working papers (`*_plan.md`, `*_todo.md`, `review_*.md`, `client_server_next_steps.md`, `client_server_agent_entrypoint.md`, `zmq_migration_review_notes.md`, `measurement_data_analysis_database_scope.md`) | taken out of the built site in `docs/conf.py` like the `prd` pages; the files stay. No page of the site links to them |
 
 # How the checks were run
 
@@ -670,8 +784,8 @@ import ("cannot import name 'places' from 'emtk'"); that is the copy, not the do
 | Names and anchors | fixed, above |
 | Reading notes | above; the guides were not read one by one |
 | Introductions | written: `getting_started/` (scope, map, first hour, seven methods, glossary), `fundamentals/conventions.md#symbols-and-units`; DEER is in the map, the glossary and the symbols |
-| Theory | Model summary on five pages (decays, anisotropy, distance distributions, FCS, DEER); the others listed above |
-| Guides and manual | nine guides with aim and result (four of them burst guides, checked against the merged burst branch; the DEER guide is new); `manual/fit_models.md` lists the models of every experiment with theory and guide; menu paths use one separator (→) on all pages |
+| Theory | Model summary on the 23 pages of an analysis (the five of the first block and the eighteen of the second), each compared with the program; table under "Theory" |
+| Guides and manual | twenty guides with aim and result (every number of a *Check your result* from a run on the test machine; table under "Guides"); the wording pass of the third block (one word for one thing, no developer words, table under "Terms and symbols"); `manual/fit_models.md` lists the models of every experiment with theory and guide; menu paths use one separator (→) on all pages |
 | Captions | blocks 1 to 7 of the interface round are written in (block 7: labels written out, units in round brackets, checked against the `view.json` files of `r26-ui`); the program of this branch still shows the old ones until `r26-ui` is merged. Old captions that stay because their tool was not renamed: `r_max[Å] (0=auto)` (DEER), *Min area (px)* (Regions), **Clear all** (FRET lines), **Output** (ALEX creator) |
 | Pictures of windows | none added; `docs/guides/screenshots/first_pages.py` is ready for after the merge |
 | Built site, help viewer | see "The built site and the help viewer" |

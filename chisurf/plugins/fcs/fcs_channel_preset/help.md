@@ -1,21 +1,32 @@
-# FCS channel definitions
+# FCS Definitions
 
-Choose a saved detector setup. Its detector and excitation windows define the
-logical channels offered as A and B. Pair identical channels for ACF or different
-channels for CCF. Pair names must be unique because database child rows use them
-as keys.
+Define which pairs of detector channels are correlated, so that every correlation tool offers the same named curves.
 
-Add a pair, then select its row to rename it, change its channels, or remove it.
-Bins and cascades are positive whole-number overrides; blank fields inherit the
-global correlator settings. Fine can inherit the global setting, be On, or Off.
+## What goes in
 
-Save validates and persists the selected setup's preset. Apply also marks it as
-active and calls the host's correlator callback when connected; otherwise tools
-read the active preset when they reload. Delete preset removes only these FCS
-definitions, never the underlying detector setup.
+A detector setup saved in [Channel Definition](chisurf:tool/setup_channel_definition). Its detectors and excitation windows give the channels that can be paired.
 
-Public sharing can be changed only by the preset owner. A preset library picked from the Datasets workspace (drop its JSON on the ChiSurf window) is read
-and persisted; Export JSON includes the current draft. The native host state
-preserves selection, drafts and dock layout. Reload deliberately discards drafts
-and rereads saved definitions. Close asks the native host to end this tool; host
-state is separate from saved scientific definitions.
+## Steps
+
+1. Choose the **Detector setup**.
+2. Press **Add** and choose channel A and channel B. The same channel twice gives an autocorrelation, two channels give a cross-correlation.
+3. Give the pair a name. Every name may occur once, because the correlation curves are stored under it.
+4. If a pair needs its own settings, enter **Bins** (per cascade) and **Cascades** and choose whether the micro times are used. An empty field takes the general setting of the correlator.
+5. Press **Save**. **Apply** also makes this setup the active one, so an open correlator uses it at once.
+
+## Results
+
+The pairs appear as rows in the [FCS](chisurf:tool/fcs_correlator) workflow. **Export JSON** writes the list to a file for another computer; a list in the Datasets can be read here.
+
+## Problems
+
+- **Delete preset** removes the pairs only. The detector setup stays.
+- **Reload** reads the saved pairs again and drops everything you have not saved.
+- Only the owner of a list can change whether others see it (**Public**).
+
+## Learn more
+
+- Introduction: [Introduction to fluorescence correlation spectroscopy](docs/getting_started/intro_fcs.md)
+- Theory: [FCS: the correlation curve and its models](docs/concepts/fcs_correlation.md)
+- Guide: [FCS toolbox: from photon stream to a curve worth fitting](docs/guides/75_fcs_toolbox.md)
+- Guide: [The Settings window: one list, every settings panel](docs/guides/97_settings_hub.md)

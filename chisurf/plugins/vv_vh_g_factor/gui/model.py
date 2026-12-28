@@ -20,6 +20,7 @@ from ..core.calculations import (
     compute_r_infinity,
     compute_rt,
     compute_steady_state_anisotropy,
+    default_background_region,
     estimate_lifetime_first_moment,
     mixing_factor_errors,
     perrin_steady_state_anisotropy,
@@ -1215,7 +1216,7 @@ class GFactorModel:
             self.fast = (vv[:n], vh[:n])
             self.fast_file = str(path)
             self.region = [float(int(n * 0.7)), float(min(n - 1, int(n * 0.9)))]
-            self.background_region = [float(int(n * 0.05)), float(int(n * 0.15))]
+            self.background_region = default_background_region(*self.fast)
             self.compute()
 
     def load_file(self, path: str | Path) -> bool:
@@ -1226,7 +1227,7 @@ class GFactorModel:
             self.fast_file = str(path)
             n = len(self.fast[0])
             self.region = [float(int(n * 0.7)), float(min(n - 1, int(n * 0.9)))]
-            self.background_region = [float(int(n * 0.05)), float(int(n * 0.15))]
+            self.background_region = default_background_region(*self.fast)
             try:
                 self.compute()
             except Exception:
@@ -1331,7 +1332,7 @@ class GFactorModel:
                 self.fast_file = self.sample_file
                 n = len(self.fast[0])
                 self.region = [float(int(n * 0.7)), float(min(n - 1, int(n * 0.9)))]
-                self.background_region = [float(int(n * 0.05)), float(int(n * 0.15))]
+                self.background_region = default_background_region(*self.fast)
             else:
                 raise ValueError("Load the fast-rotating reference dye VV/VH decay first.")
         par, perp = self.channels()

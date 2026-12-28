@@ -328,7 +328,7 @@ def test_the_help_button_opens_a_window_with_working_buttons(app):
     painter = draw(app)
     assert {"Start Guided Tour", help_close_caption()} <= set(painter.strings)
     assert "Close Help" not in set(painter.strings)
-    assert "HeteroFRET links the donor-acceptor" in " ".join(painter.strings)
+    assert "Convert between distance, FRET efficiency" in " ".join(painter.strings)
     click(app, text_rect(draw(app), "Start Guided Tour"))
     assert not app.help_window.open and app.tour.active
     app.tour.stop()
@@ -352,7 +352,7 @@ def test_a_help_section_button_shows_only_that_section(app):
     shown = " ".join(draw(app).strings)
     assert (
         "The distance distribution and the induced rate" in shown
-        and "HeteroFRET links the donor-acceptor" not in shown
+        and "Convert between distance, FRET efficiency" not in shown
     )
 
 

@@ -1,11 +1,14 @@
 # Project data
 
+See which data files a project needs, find files that were moved, and store all of them inside the project before you give it to someone else.
+
 A project **links** its large data files (photon streams, images, burst containers) instead of copying
 them: it records where each file is, its size and its SHA-256 checksum. The project stays small and never
 duplicates a measurement. This window lists those links, finds files that were moved, and stores them all
 inside the project when it has to travel alone.
 
-## How it works
+## Steps
+
 1. The table lists every linked dataset of the open project: **found**, **embedded** (stored inside the
    project), **missing**, **size changed** or **content changed**, and where its file is or was. Opening a
    project compares sizes only; **Check checksums** reads every file and compares its checksum too.
@@ -21,9 +24,12 @@ inside the project when it has to travel alone.
 Right-click a dataset in the Datasets panel to embed it alone, or to write an embedded file back out and
 link it again. **Add as** on the Read data page decides how read or dropped files enter the project.
 
-## Before trusting a result
+## Problems
+
 A file that was replaced with **Use anyway** is not the file earlier results were computed from; recompute
 them. Embedding makes the project as large as its data.
 
-## Further reading
-- [The photon container: addresses and links](docs/concepts/photon_container.md)
+## Learn more
+
+- Theory: [The photon container: one measurement, one file](docs/concepts/photon_container.md)
+- Guide: [Linked data in a project — find moved files, make a project self-contained](docs/guides/114_project_data.md)

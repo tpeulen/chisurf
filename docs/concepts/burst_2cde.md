@@ -23,7 +23,7 @@ photon arrival times, with no kinetic model and no binning.
 For the step-by-step workflow in ChiSurf, see the guide
 {doc}`/guides/01_fret_2cde`.
 
-The score depends on the macro times of the photons, the first and last
+The score depends on the macro-times of the photons, the first and last
 photon of every burst, the routing channels and micro-time gates of the two
 streams, the kernel and its time constant. The window has fields for the
 variant, the kernel, the time constant and the routing channels. It has no
@@ -33,7 +33,7 @@ field for micro-time gates: they are those of the detector setup.
 
 2CDE works on the raw photon stream. For each detection channel the local photon
 **rate** around a given photon is estimated by a kernel density estimate (KDE):
-a kernel is centred on the photon's macro time and the contributions of nearby
+a kernel is centred on the photon's macro-time and the contributions of nearby
 photons — measured in *time*, not in *photon index* — are summed. Following
 Tomov's notation {cite}`tomov2012`, the KDE at the $i$-th photon of channel $X$,
 evaluated over the photons of channel $Y$, is

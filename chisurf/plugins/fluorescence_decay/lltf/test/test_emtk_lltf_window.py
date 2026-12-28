@@ -370,14 +370,14 @@ def test_the_guide_points_at_real_controls_and_waits(tmp_path):
             for i, s in enumerate(steps)
             if s.get("target", {}).get("action") == "workspace_input_rows"
         )
-        app.tour.start(load)
-        assert app.tour.awaiting and steps[load]["title"] in " ".join(_draw(app, size, n=1).strings)
+        app.tour.start(load)  # after the example: what to do with one's own files
+        assert steps[load]["title"] in " ".join(_draw(app, size, n=1).strings)
         _draw(app, size, n=1, painter=PixelPainter)
         rows = {r["uid"]: r for r in app.input.workspace_input_rows()}
         app.input.workspace_input_selection = [rows[u] for u in uids]
         press("workspace_input_use")
         held[:] = before
-        assert not app.tour.awaiting and app.dialog is None
+        assert app.dialog is None
         m = app.model
         assert (m.decay_file, m.irf_file) == (DECAY, IRF)
         m.output_dir = str(tmp_path)
@@ -386,6 +386,7 @@ def test_the_guide_points_at_real_controls_and_waits(tmp_path):
         fit = next(i for i, s in enumerate(steps) if s.get("target", {}).get("action") == "Fit")
         app.tour.start(fit)
         _draw(app, size, n=1, painter=PixelPainter)
+        assert app.tour.awaiting
         press("Fit")
         assert not app.tour.awaiting and app.model.process is not None
         app.model.stop()
@@ -437,7 +438,9 @@ def test_settings_round_trip(tmp_path):
 def test_help_opens_with_its_page():
     app = LLTFApp()
     app.help_window.show()
-    assert app.help_window.open and "Before you believe it" in " ".join(_draw(app).strings)
+    assert app.help_window.open and "Fit one decay with a sum of exponentials" in " ".join(
+        _draw(app).strings
+    )
 
 
 # 6/7. no Qt, tooltips

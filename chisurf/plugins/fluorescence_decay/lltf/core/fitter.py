@@ -1564,11 +1564,9 @@ def fit_lifetime(
     try:
         # One source of defaults: the packaged lifetime_settings.yml, which the
         # panel starts from too. A given configuration overrides it key by key.
-        config = merged_settings({"verbose": verbose, **(config or {})})
-
-        # Override verbose with the value from the configuration if provided
-        if "verbose" in config:
-            verbose = config["verbose"]
+        config = merged_settings(config or {})
+        # The settings file has a value of its own; asking for the output is asking for it.
+        verbose = config["verbose"] = bool(verbose or config.get("verbose"))
 
         # Load decay data
         if verbose:

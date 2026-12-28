@@ -45,7 +45,11 @@ def _channel(value: str):
     show_default=True,
     help="Gaussian smoothing of the correlation before the peak search (px).",
 )
-@click.option("--subpixel", is_flag=True, help="Refine each peak by parabolic interpolation.")
+@click.option(
+    "--subpixel",
+    is_flag=True,
+    help="Refine the measured drift by parabolic interpolation; frames still move by whole pixels.",
+)
 @click.option(
     "--roi",
     type=click.Path(exists=True),

@@ -1,7 +1,7 @@
 ---
 type: Guide
 title: SVA and burst cleanup
-description: Stoichiometry variance analysis (bursts whose S changes inside the burst), and the burst cleanup before a population analysis (Tukey fences, the SVA class) — as steps of Burst Analysis and the ALEX Suite, headless with csc, and from Python.
+description: Stoichiometry variance analysis (bursts whose S changes inside the burst), and the burst cleanup before a population analysis (Tukey fences, the SVA class) — as steps of Burst Analysis and the ALEX Suite, from the command line with csc, and from Python.
 tags: [guides, smfret, bursts, alex, pie, pda]
 ---
 
@@ -116,7 +116,7 @@ The example holds static molecules: the 5.3 % dynamic bursts are what the 95 % b
 construction. After SVA with 0.2 ms windows and a new cleanup, SVA removes 22 bursts of the
 selection instead of 5, because every burst is tested then.
 
-## Headless
+## From the command line
 
 ```bash
 csc burst-variance run "m_alex.pto/cusum_All 0.1500#60" --analysis sva   # stored as <run>/sva

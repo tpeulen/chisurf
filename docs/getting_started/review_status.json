@@ -24,7 +24,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "f994a31e75456d7f7ef912da168138ea9a325192531ea04bdcbce07332ddf18f",
+    "sha256": "ae0a76e1f06244c11e668652e61e17979091c47f2b5d2af377f99691e376beb9",
     "status": "ai-reviewed"
   },
   "intro_bursts.md": {
@@ -52,7 +52,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "5195c7c576455402fd82354b092b97544bd35156ec6493880fc9587814e8e9df",
+    "sha256": "06649a858eed31f5ae8cc600822d4f2bde82f2c9fe090230befd71f6fac1381d",
     "status": "ai-reviewed"
   },
   "intro_pda.md": {

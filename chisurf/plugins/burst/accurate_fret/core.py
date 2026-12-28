@@ -223,10 +223,9 @@ def lightpath_prior(
 ) -> dict:
     """Build the ``lightpath`` argument of ``auto_calibrate`` from a saved light path.
 
-    Reads the stored excitation/emission crosstalk matrices and finds which dye, laser and
-    detector is the donor's and which the acceptor's
-    (:func:`~chisurf.core.fluorescence.fret.calibration.two_colour_roles`) where they are not
-    given.
+    Reads the stored excitation/emission crosstalk matrices; the dyes, detectors and lasers
+    that are not given follow from the matrices
+    (:func:`~chisurf.core.fluorescence.fret.calibration.lightpath_roles`).
 
     Parameters
     ----------
@@ -235,7 +234,7 @@ def lightpath_prior(
     donor, acceptor : str, optional
         Dye labels.
     green_detector, red_detector : str, optional
-        Detector labels.
+        Detector labels (case ignored). One the light path does not have is not used.
     green_laser : str, optional
         Donor-excitation laser.
     red_laser : str, optional
@@ -259,32 +258,33 @@ def lightpath_prior(
     ValueError
         If the light path holds no crosstalk matrices.
     """
-    from chisurf.core.fluorescence.fret.calibration import two_colour_roles
     from chisurf.plugins.core.lightpath_simulator.core.workflow import get_lightpath
 
     payload = get_lightpath(operation_id, db_path)
     matrices = payload.get("crosstalk_matrices")
     if not matrices:
         raise ValueError(f"light path {operation_id} carries no crosstalk matrices")
-    roles = two_colour_roles(matrices)
-    donor = donor or roles["donor"]
-    acceptor = acceptor or roles["acceptor"]
-    green_detector = green_detector or roles["green_detector"]
-    red_detector = red_detector or roles["red_detector"]
+    from chisurf.core.fluorescence.fret.calibration import lightpath_roles
+
+    labels = {str(d).lower(): d for d in (matrices.get("emission") or {}).get("columns", [])}
+    roles = lightpath_roles(
+        matrices,
+        donor=donor or None,
+        acceptor=acceptor or None,
+        green_detector=labels.get(str(green_detector or "").lower()),
+        red_detector=labels.get(str(red_detector or "").lower()),
+        green_laser=green_laser or None,
+        red_laser=red_laser or None,
+    )
     qy = quantum_yields or {}
     det = detection_efficiencies or {}
     return {
         "matrices": matrices,
-        "donor": donor,
-        "acceptor": acceptor,
-        "green_detector": green_detector,
-        "red_detector": red_detector,
-        "green_laser": green_laser or roles["green_laser"],
-        "red_laser": red_laser or roles["red_laser"],
-        "qy_d": qy.get(donor),
-        "qy_a": qy.get(acceptor),
-        "gG": float(det.get(green_detector, 1.0)),
-        "gR": float(det.get(red_detector, 1.0)),
+        **roles,
+        "qy_d": qy.get(roles["donor"]),
+        "qy_a": qy.get(roles["acceptor"]),
+        "gG": float(det.get(roles["green_detector"], 1.0)),
+        "gR": float(det.get(roles["red_detector"], 1.0)),
     }
 
 

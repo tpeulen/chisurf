@@ -13,7 +13,7 @@ from chisurf.core.fluorescence.fret.calibration import (
     crosstalk_matrices_from_lightpath,
     included_quantum_yields,
     lightpath_correction_factors,
-    two_colour_roles,
+    lightpath_roles,
 )
 from chisurf.core.models.pda2c.nusiance import Pda2cFretNuisance
 from chisurf.plugins.core.lightpath_simulator.core.parameters import LightPathParameters
@@ -103,7 +103,7 @@ def _factors(matrices, **options):
 
 def test_the_donor_is_found_by_its_excitation_not_by_its_name(matrices):
     assert matrices["excitation"]["columns"] == ["Alpha 640", "Zeta 488"]
-    assert two_colour_roles(matrices) == {
+    assert lightpath_roles(matrices) == {
         "donor": "Zeta 488",
         "acceptor": "Alpha 640",
         "green_detector": "Green",

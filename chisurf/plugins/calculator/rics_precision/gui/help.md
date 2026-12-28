@@ -1,9 +1,15 @@
-# RICS precision
+# RICS Precision
 
-How well will this scan measure a diffusion coefficient? Answered before the
-microscope time is spent, rather than after.
+Find out before the measurement how precisely a scan will measure a diffusion coefficient, and which scan speed is best.
 
-## Why the question is awkward
+## Steps
+
+1. Enter the [D](chisurf:tool/rics_precision#diffusion_coefficient) you expect (µm²/s), the number of molecules in view and the brightness (kHz per molecule).
+2. Enter the beam waist (µm) and the [pixel size](chisurf:tool/rics_precision#pixel_size_nm) (nm).
+3. Enter the [pixel dwell time](chisurf:tool/rics_precision#pixel_time_us) (µs), the image size and the number of frames of your plan.
+4. Press [Predict](chisurf:tool/rics_precision#request_predict) and look for the lowest point of the [curve](chisurf:tool/rics_precision#plot).
+
+## Why there is a best speed
 
 Choosing a scan speed is a trade-off with a minimum in the middle:
 
@@ -17,7 +23,7 @@ Where that minimum lies depends on the D you are trying to measure — which is
 the number you do not have yet. Hence a planner: put in the D you expect, and
 see which settings can resolve it.
 
-## Reading the curve
+## Results
 
 The plot is the predicted relative error against pixel dwell time, with your own
 setting marked in orange. Both ends rise; the useful region is the trough.
@@ -27,7 +33,7 @@ much better the best dwell would be.
 
 Rough guide to the numbers:
 
-| predicted error | meaning |
+| Predicted error | Meaning |
 | --- | --- |
 | below 5 % | good; differences between conditions will be measurable |
 | 5–20 % | usable for a large effect |
@@ -52,9 +58,17 @@ flat stretch of the curve, neighbouring points swap places from noise alone.
 * **Beam waist** — measure it with the waist calibration rather than guessing.
   Every predicted error scales with it.
 
-## Cost
+## Problems
+
+The prediction takes long:
 
 The estimator computes the full covariance of the correlation estimator, which
 grows as the **fourth power** of the number of lags fitted. Raising *Lags fitted*
 from 4 to 8 costs sixteen times as much. The default is deliberately below the
 reference implementation's 15.
+
+## Learn more
+
+- Introduction: [Introduction to imaging](docs/getting_started/intro_imaging.md)
+- Theory: [Scan precision: choosing a dwell time before you measure](docs/concepts/scan_precision.md)
+- Guide: [Planning a scan: which dwell time measures D best?](docs/guides/45_scan_precision.md)

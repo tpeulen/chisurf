@@ -94,7 +94,9 @@ def simulate(params: dict) -> dict:
         payload, analysis = _split(params)
         if "shape" in payload:
             payload["shape"] = tuple(int(v) for v in payload["shape"])
-        frames, truth = tk.simulate_particle_movie(**payload)
+        # the prescribed D is in the units the analysis reports
+        units = {k: analysis[k] for k in ("pixel_size", "frame_interval") if k in analysis}
+        frames, truth = tk.simulate_particle_movie(**payload, **units)
         info = {
             "source": "simulation",
             "n_frames": int(np.asarray(frames).shape[0]),

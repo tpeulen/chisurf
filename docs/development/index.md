@@ -1,17 +1,16 @@
 ---
 type: Index
 title: Development
-description: 'Internal engineering documentation for ChiSurf maintainers and contributors: software architecture, the client/server (ZMQ / JSON-RPC) design, the metadata / provenance database (MMFDB) design notes and reviews…'
+description: 'Engineering documentation for ChiSurf maintainers and contributors: software architecture, the client/server (ZMQ / JSON-RPC) design, the Python API reference, and the release and CI process.'
 tags: [development, provenance, database, mmfdb]
 audience: developer
 ---
 
 # Development
 
-Internal engineering documentation for ChiSurf maintainers and contributors:
-software architecture, the client/server (ZMQ / JSON-RPC) design, the metadata /
-provenance database (MMFDB) design notes and reviews, the Python API reference,
-and release/CI process notes.
+Engineering documentation for ChiSurf maintainers and contributors: software
+architecture, the client/server (ZMQ / JSON-RPC) design, the Python API
+reference, and the release and CI process.
 
 ```{note}
 These pages describe *how ChiSurf is built*, not how to use it. For usage see
@@ -38,34 +37,10 @@ plugin_architecture
 plugin_cli_contract
 proxy_rpc_design
 history_project_mcp
-client_server_migration_plan
-client_server_next_steps
-client_server_agent_entrypoint
 api
 parameter_registry_tools
 benchmarks
 licenses
-```
-
-## MMFDB / database design
-
-```{toctree}
-:maxdepth: 1
-
-measurement_data_analysis_database_scope
-sample_database_experiments_plan
-review_mmfdb_implementation
-review_chinet_mmfdb_transparent_backend
-zmq_migration_review_notes
-```
-
-## Modelling notes
-
-```{toctree}
-:maxdepth: 1
-
-chimol_todo
-chimol_pymol_render_plan
 ```
 
 ## Process

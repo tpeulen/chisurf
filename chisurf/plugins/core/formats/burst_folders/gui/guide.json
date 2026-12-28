@@ -8,7 +8,7 @@
     "text": "<b>Load example</b> points the importer at the legacy burstwise folder that ships with the plugin and scans it, so the inventory, the source resolution and the conversion below all have something to show.",
     "target": "load_example",
     "await": {
-      "hint": "Press <b>🧪 Load example</b>."
+      "hint": "Press <b>Load example</b>."
     }
   },
   {

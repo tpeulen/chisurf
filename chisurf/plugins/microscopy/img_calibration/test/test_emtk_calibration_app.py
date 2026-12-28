@@ -234,7 +234,7 @@ def test_the_guide_points_at_real_controls_and_waits(spc):
         assert keys == {
             "open_source",
             "display_detector",
-            "path_list",
+            "add_irf",
             "sel_conv_start",
             "sel_bg_vv",
             "decay_conv",

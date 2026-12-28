@@ -2,6 +2,7 @@
   "id": "traj_join",
   "version": "1.0.0",
   "display_name": "Structure:Trajectory:Join",
+  "keywords": ["concatenate", "append", "molecular dynamics", "MD"],
   "icon": "🧷",
   "description": "Join or stack molecular dynamics trajectories.",
   "authors": [

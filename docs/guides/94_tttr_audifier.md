@@ -30,7 +30,7 @@ from the setup.
 | **Detector colours** | **Show**, **Colour** (type `#rrggbb`) | Which detectors enter the waterfall and in which hue. |
 | **Channel notes** | **On**, **Pitch**, **Gain**, **Micro first / last**, the **Chord** choice under the table | Which routing channels are played and exported, their chord (major, minor, ...), transposition (-24..24 semitones), amplitude (0..10) and micro-time gate. |
 | **Audio parameters** | Bin width, Envelope, Sample rate, Master gain, Env floor / scale, Attack, Release | How photon counts become an amplitude envelope. |
-| **Waterfall parameters** | Mode (microtime, lifetime), Micro-time and Lifetime groups | Bins of the micro-time waterfall, or the lifetime grid and regularization of the inverse-Laplace waterfall. |
+| **Waterfall parameters** | Mode (micro-time, lifetime), Micro-time and Lifetime groups | Bins of the micro-time waterfall, or the lifetime grid and regularization of the inverse-Laplace waterfall. |
 
 ## 3. Waterfall and sound
 **Range start / end** (seconds from the first photon; end 0 = to the end) select the part that is rendered. **Update**

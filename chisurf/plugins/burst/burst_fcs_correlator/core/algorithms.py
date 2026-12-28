@@ -364,7 +364,10 @@ def correlate_single_burst(
 
     if not make_fine:
         lags, g = correlate_masked(t, m_a, m_b, n_bins, n_casc)
-        return np.asarray(lags, dtype=float) * dT_ms, g
+        if lags is None or g is None:
+            return None, None
+        lags, g = measured_lags(np.asarray(lags, dtype=float), g, float(np.ptp(t)))
+        return lags * dT_ms, g
 
     w1 = np.array(m_a, dtype=np.float64)
     w2 = np.array(m_b, dtype=np.float64)
@@ -373,6 +376,7 @@ def correlate_single_burst(
     correlator.set_macrotimes(t, t)
     correlator.set_weights(w1, w2)
     dt_ms = dT_ms
+    duration = float(np.ptp(t))
     if make_fine:
         # A refined time is ``macro_time * n_micro_channels + micro_time``, so one
         # fine tick is one micro-time unit: the lag axis is scaled by the micro-time
@@ -387,9 +391,21 @@ def correlate_single_burst(
                 f"fine correlation requested but the file exposes no micro-time information: {e}"
             ) from e
         correlator.set_microtimes(mt, mt, n_mt)
-    tau = correlator.x_axis * dt_ms
-    g = correlator.correlation
-    return np.asarray(tau, dtype=float), np.asarray(g, dtype=float)
+        duration *= n_mt
+    lags, g = measured_lags(
+        np.asarray(correlator.x_axis), np.asarray(correlator.correlation), duration
+    )
+    return lags * dt_ms, g
+
+
+def measured_lags(tau: np.ndarray, g: np.ndarray, duration: float):
+    """Leave out the lags beyond the *duration* of the correlated photons (same unit).
+
+    No photon pair has such a lag: the correlation is 0 there whatever the molecule did, and
+    a fit takes these points for the baseline.
+    """
+    measured = tau <= duration
+    return tau[measured], np.asarray(g, dtype=float)[measured]
 
 
 def fit_diffusion_time(tau: np.ndarray, g: np.ndarray) -> tuple[float, float]:
@@ -426,7 +442,9 @@ def fit_simple_diffusion(
 ) -> tuple[float, np.ndarray, np.ndarray, np.ndarray]:
     """Approximate single-component diffusion time with a 3D Gaussian FCS model.
 
-    Returns ``(td_ms, tau_used, g_used, g_fit)``; ``(NaN, [], [], [])`` on failure.
+    Returns ``(td_ms, tau_used, g_used, g_fit)``; ``(NaN, [], [], [])`` on failure. The time
+    is NaN as well when the curve does not fall within the lags: the best time is then the
+    first or last one tried, or the amplitude is negative.
     """
     tau = np.asarray(tau, dtype=float).ravel()
     g = np.asarray(g, dtype=float).ravel()
@@ -458,7 +476,7 @@ def fit_simple_diffusion(
     if not np.isfinite(tau_min) or not np.isfinite(tau_max) or tau_min <= 0.0:
         return float("nan"), empty, empty, empty
 
-    td_min = max(tau_min * 0.1, tau_min * 1e-2, 1e-6)
+    td_min = max(tau_min * 0.1, 1e-6)
     td_max = max(tau_max * 10.0, td_min * 1.1)
 
     try:
@@ -469,9 +487,10 @@ def fit_simple_diffusion(
     best_td = float("nan")
     best_sse = np.inf
     best_g_fit: np.ndarray | None = None
+    best_amplitude = 0.0
 
     def scan(td_values) -> None:
-        nonlocal best_td, best_sse, best_g_fit
+        nonlocal best_td, best_sse, best_g_fit, best_amplitude
         for td_val in td_values:
             try:
                 f = _shape(float(td_val))
@@ -483,8 +502,10 @@ def fit_simple_diffusion(
                 continue
             if np.isfinite(sse) and sse < best_sse:
                 best_sse, best_td, best_g_fit = sse, float(td_val), g_model
+                best_amplitude = float(beta[1])
 
     scan(td_grid)
+    at_edge = best_td in (float(td_grid[0]), float(td_grid[-1]))
     # The grid's steps are about 30 %: narrowed twice around its best point to below 1 %, else the
     # diffusion times of all bursts fall onto the same few values.
     step = float(np.log(td_grid[1] / td_grid[0]))
@@ -495,6 +516,8 @@ def fit_simple_diffusion(
 
     if not np.isfinite(best_td):
         return float("nan"), empty, empty, empty
+    if at_edge or best_amplitude <= 0.0:
+        best_td = float("nan")
     if best_g_fit is None:
         return best_td, tau, g, empty
     return best_td, tau, g, np.asarray(best_g_fit, dtype=float)

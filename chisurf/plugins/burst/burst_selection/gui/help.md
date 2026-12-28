@@ -1,11 +1,19 @@
-# Burst selection — deciding what a burst is
+# Burst Selection
 
-This is the step every later burst number depends on. It reads raw TTTR files,
-finds the bursts, filters them, and writes a burst folder that BVA, 2CDE, MLE,
-H2MM and the FRET histograms all consume. Change something here and every
-downstream result changes with it.
+Find the bursts of photons that single molecules emit while they cross the focus. Every later step of a burst analysis uses this selection.
 
-Press **Guide** for the walk-through.
+## What goes in
+
+Photon files (TTTR) of a diluted solution (much less than one molecule in the focus) and a detector setup. [Load example](chisurf:example/burst_selection) brings a stream with known bursts.
+
+## Steps
+
+1. Choose the detector setup and check the [detectors](chisurf:tool/burst_selection#detectors).
+2. Choose the [search](chisurf:tool/burst_selection#algorithm_choice) and its threshold.
+3. Press [Run](chisurf:tool/burst_selection#toolAction_run).
+4. Look at the [count rate](chisurf:tool/burst_selection#trace): the marked bursts must be the peaks that you would mark.
+5. Set the smallest [number of photons](chisurf:tool/burst_selection#min_photons) and look at the [histogram](chisurf:tool/burst_selection#histogram).
+6. Go on with **Next**, or [export](chisurf:tool/burst_selection#export_cif) the bursts.
 
 The plots show a **window of the active file**: set its **Start** and **Length**
 above the plots (any tab, Simple mode too). In the Burst Analysis pipeline the
@@ -39,7 +47,7 @@ R|G: donor and acceptor emission under donor excitation. It uses each detector's
 the same physical routing channel. The resulting burst spans retain photons
 from all channels for downstream analysis. Select at least two detectors.
 
-## The setting people get wrong
+## The size cut comes last
 
 **Do not put the size cut inside the search.** Search permissively (*L* = *m*)
 and apply the real minimum-photon cut afterwards, on the **background-corrected**
@@ -47,7 +55,7 @@ size. A size cut applied during the search interacts with the threshold and
 biases *which molecules you ever see* — dim molecules are removed preferentially,
 and dim usually correlates with something you care about.
 
-## The channel definition
+## The detector setup
 
 The detector setup says which physical channel is donor, which is acceptor, and
 which excitation period each belongs to. Nothing downstream re-checks it. A
@@ -55,11 +63,11 @@ swapped assignment produces a complete, plausible analysis with *E* reflected
 about ½, and there is no fit statistic anywhere that reports it. Set it once,
 against the hardware, and confirm it on a sample whose answer you know.
 
-## Reading the diagnostic tabs
+## Results
 
 **dT** — inter-photon times. The background shows as a broad exponential; bursts
 are the short-time excess. If there is no clear excess, the search has nothing to
-find and no threshold will conjure it.
+find, whatever the threshold.
 
 **Burst length** — how many photons per burst. Should fall smoothly. A spike at
 the minimum means the cut is doing the selecting.
@@ -77,22 +85,23 @@ then **Decay from selected bursts** pools the micro times of the bursts inside t
 histogram range into one TCSPC decay, stores it beside that run and offers it to the
 TCSPC fit window.
 
-## Before you go on
+## Problems
 
 1. **Vary the threshold by a factor of two.** A real population survives it. If
    the burst count and the histogram both move a lot, you are selecting the
    threshold, not the sample.
 2. **Look at MCS across the whole file** before trusting any average over it.
 3. **Check the donor-only population lands where it should** once corrections are
-   applied downstream — the earliest sign that the channel definition is wrong.
+   applied downstream — the earliest sign that the detector setup is wrong.
 
-It also runs headless: `csc burst-selection --help`.
+On the command line: `csc burst-selection --help`.
 
-## Further reading
+## Learn more
 
-- [Single-molecule FRET: bursts, E, S and the corrections](docs/concepts/smfret_bursts.md)
-- [Finding bursts, step by step](docs/guides/13_burst_identification.md)
-- [Background rates](docs/guides/15_background_rates.md)
-- [Timestamps and bursts](docs/guides/33_timestamps_and_bursts.md)
-- [Selecting FRET populations](docs/guides/28_selecting_fret_populations.md)
-- [Exporting burst data](docs/guides/34_exporting_burst_data.md)
+- Introduction: [Introduction to single-molecule burst analysis](docs/getting_started/intro_bursts.md)
+- Theory: [Single-molecule FRET: burst analysis (E, S, corrections)](docs/concepts/smfret_bursts.md)
+- Guide: [Photon burst identification and the burst list](docs/guides/13_burst_identification.md)
+- Guide: [Selecting and comparing FRET populations](docs/guides/28_selecting_fret_populations.md)
+- Guide: [Background rates](docs/guides/15_background_rates.md)
+- Guide: [Working with timestamps and bursts (the data model)](docs/guides/33_timestamps_and_bursts.md)
+- Guide: [Exporting burst data](docs/guides/34_exporting_burst_data.md)

@@ -119,7 +119,7 @@ def gaussian_distance_distribution(
         Half-width of the sampled range in units of ``sigma``.
     r_min : float, optional
         Distances are clipped at this lower bound (Å) to keep ``(R0/R)^6``
-        finite.
+        finite. A clipped sample keeps the weight of its place in the Gaussian.
 
     Returns
     -------
@@ -132,9 +132,8 @@ def gaussian_distance_distribution(
         return np.ones(mean.shape + (1,)), mean[..., None]
     offsets = np.linspace(-n_sigma * sigma, n_sigma * sigma, int(n_points))
     r = np.clip(mean[..., None] + offsets, r_min, None)
-    w = np.exp(-0.5 * ((r - mean[..., None]) / sigma) ** 2)
-    w = w / np.sum(w, axis=-1, keepdims=True)
-    return w, r
+    w = np.exp(-0.5 * (offsets / sigma) ** 2)
+    return np.broadcast_to(w / w.sum(), r.shape).copy(), r
 
 
 def lifetime_averages(amplitudes, lifetimes) -> tuple[np.ndarray, np.ndarray]:

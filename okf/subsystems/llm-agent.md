@@ -676,6 +676,17 @@ patterns (`rm -rf /`, `mkfs`, `shutdown`, fork bombs) is refused outright,
 because a dialog is a poor last line of defence against those and no
 legitimate use of them belongs in a fitting assistant.
 
+*Cancel* and `AgentContext.code_timeout_s` stop running code at the next Python instruction
+(`tools/scripting.py`); a long call into a compiled library ends when it returns. There is no limit
+unless one is set. A default limit would be a change of behaviour and is the owner's decision.
+
+A tool call written into the text runs only where the model makes it: not in a sentence that explains,
+offers, asks about or declines a call. Its answer needs a request with the same id in the conversation,
+otherwise providers reject every later request.
+
+A result longer than `max_result_chars` says that it was cut. A tool with a long list therefore sends
+all names first and the descriptions only of what matches a query (`list_plugins`).
+
 Destructive operations (clearing the session, removing fits or datasets) are
 deliberately **not** in the catalogue.
 

@@ -185,7 +185,7 @@ change is then photophysics, not distance.
 
 - [Burst Variance Analysis (BVA)](bva.md): the method, its sensitivity and false positives.
 - [Stoichiometry variance analysis (SVA)](sva.md): windows of whole periods and $\varphi_0$.
-- [Guide: burst variance](../guides/119_burst_variance.md): the tool, headless and Python.
+- [Guide: burst variance](../guides/119_burst_variance.md): the tool, the command line and Python.
 - Engine `chisurf/core/fluorescence/burst/variance.py` (on `tttrlib.BurstVariance`); tool
   `chisurf/plugins/burst/burst_variance/`.
 - Torella et al., Biophys. J. 100, 1568 (2011):

@@ -26,10 +26,10 @@ after the laser pulse). Bursts and correlations use the first, lifetimes and dec
 
 | tool | acts on | guide |
 |---|---|---|
-| **ALEX Creator** | folds macro-time alternation into the micro time | [ALEX Creator](100_alex_creator.md) |
-| **Microtime Shifter** | shifts the micro time per detector | [Micro-time shifter](88_microtime_shifter.md) |
+| **ALEX Creator** | folds macro-time alternation into the micro-time | [ALEX Creator](100_alex_creator.md) |
+| **Microtime Shifter** | shifts the micro-time per detector | [Micro-time shifter](88_microtime_shifter.md) |
 | **Photon Table** | lists the records, changes nothing | [Photon Table](108_photon_table.md) |
-| **Count Rate Analysis** | counts photons per detector over the macro time | below |
+| **Count Rate Analysis** | counts photons per detector over the macro-time | below |
 | **Audifier** | plays the stream, draws its micro-time waterfall | [Audifier](94_tttr_audifier.md) |
 
 File-level operations (split and convert, header editing, `.pto` packing, time windows) are in **File → Data**.
@@ -61,7 +61,7 @@ Count Rate Analysis on its own after **Calculate** on three SPC-132 dsDNA files 
 reads routing channels 0 and 1 with the SPC-130 reading routine: 1.18 ± 0.07 kHz over 196.96 s, 231 669 photons.
 ```
 
-Headless, the `count-rate` command does the same:
+From the command line, the `count-rate` command does the same:
 
 ```bash
 csc count-rate list-setups setups.json

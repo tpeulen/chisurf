@@ -552,8 +552,8 @@ def state_result_columns(
         sfx = f" S{state}"
         if polarization_resolved:
             cols += [
-                f"Ng-p{sfx}",
-                f"Ng-s{sfx}",
+                f"Ng-p{sfx} ({color})",
+                f"Ng-s{sfx} ({color})",
             ]
         cols += [
             f"Number of Photons (fit window){sfx} ({color})",

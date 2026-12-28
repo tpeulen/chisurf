@@ -309,6 +309,21 @@ class PdaHistogramApp(ReaderSettingsApp):
                 "S1S2 histograms."
             )
 
+    def load_example(self) -> None:
+        """*Load example*: a simulated burst run with two FRET levels, handed over as data is."""
+        from chisurf.core.api import dataset_objects
+        from chisurf.plugins.burst.example_data import burst_run
+
+        try:
+            uid = burst_run()["datasets"][0]
+            run = next(str(d.address) for d in dataset_objects() if d.unique_identifier == uid)
+        except Exception as exc:  # noqa: BLE001 - said in the window, never raised into the frame
+            _log.exception("the PDA histogram example could not be made")
+            self.say(f"The example could not be made: {exc}")
+            return
+        self.offer([run], prefer=run)
+        self.tour.notify_used("load_example")
+
     def _draw_bursts_choice(self) -> None:
         """The *Bursts* chooser: whole streams, or the burst processing recorded for them."""
         from emtk import im
@@ -446,7 +461,7 @@ class PdaHistogramApp(ReaderSettingsApp):
         self.form.rects.clear()
         begin_with_margin("##pda-histogram", box, flags=flags)
         im.begin_child("##pda-histogram-form")
-        tool_header(self, separator=False)
+        tool_header(self, example=self.load_example, separator=False)
         im.same_line()
         draw_toggle()
         self.remember("advanced")

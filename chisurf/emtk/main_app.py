@@ -556,6 +556,8 @@ class EmtkShellApp(ImApp):
         self.ribbon = ShellRibbon(self)
         self._ribbon_enabled = _ribbon_preference()
         _apply_modal_blur_preference()
+        #: The card a link of the documentation shows at a control of this window (:meth:`point_at`).
+        self.pointer: Any = None
         #: The canvas size of the last frame (what *Screenshot* copies).
         self._canvas = (1400, 900)
         self._screenshot_pending = False
@@ -1252,6 +1254,19 @@ class EmtkShellApp(ImApp):
         self.project.draw((0.0, 0.0, width, height))
         if self._drop_settings is not None:
             self._drop_settings.draw((0.0, 0.0, width, height))
+        if self.pointer is not None:
+            self.pointer.draw(width, height)
+
+    def point_at(self, step: dict) -> None:
+        """Mark one control of the main window and explain it in a card.
+
+        *step* is a step of a guided tour (``title``, ``text``, ``target``); the target is a name of
+        :attr:`item_rects`. What a link of the documentation to a control of this window does.
+        """
+        from chisurf.emtk.help_guide import EmTkGuidedTour
+
+        self.pointer = EmTkGuidedTour([step], get_target_rect=self.item_rects.get, owner=self)
+        self.pointer.point_at(step["target"])
 
     def host_child(self, window_key: str, child_id: str, app: Any, box) -> None:
         """Draw *app* into *box* (canvas coordinates) of dock window *window_key*; input over it goes to it.
@@ -2149,18 +2164,18 @@ class EmtkShellApp(ImApp):
 
     def _draw_tool_list(self) -> None:
         """The rows of the Tools panel that match its filter (inside its scrolling list)."""
-        from chisurf.emtk.shell_ribbon import entry_label, entry_tooltip
+        from chisurf.emtk.shell_ribbon import entry_label
         from chisurf.emtk.task_colors import accent, neutral
 
         def colour_of(entries) -> Any:
             kinds = {self.task_categories.get(e.plugin_id) for e in entries}
             return accent(kinds.pop()) if len(kinds) == 1 else None
 
-        words = self.filter.casefold().split()
+        words = self.filter.split()
+        hits = self._filtered_tools()
 
         def matches(entry: MenuEntry) -> bool:
-            text = " ".join([*entry.path, *map(tr, entry.path), entry.plugin_id]).casefold()
-            return all(word in text for word in words)
+            return not words or entry.plugin_id in hits
 
         shown = 0
         for menu, groups in self.menus.items():
@@ -2185,37 +2200,63 @@ class EmtkShellApp(ImApp):
                     im.indent(10.0)
                 for entry in entries:
                     shown += 1
-                    # a row scrolled out of the list is a gap of its height: drawing all ~90 tools
-                    # every frame cost ~18 ms of each shell frame
-                    row_w = getattr(self, "_tool_row_w", 0.0)
-                    row_h = getattr(self, "_tool_row_h", 0.0)
-                    if row_h > 0 and not im.is_rect_visible((1.0, row_h)):
-                        x, y = im.get_cursor_screen_pos()
-                        # where the row is (a dummy records no item rect of its own)
-                        self.item_rects["tools." + entry.plugin_id] = (
-                            x,
-                            y,
-                            row_w,
-                            row_h,
-                        )
-                        im.dummy(1.0, row_h)
-                        continue
-                    label = entry_label(entry)
-                    if im.selectable(
-                        f"{label}##{entry.plugin_id}",
-                        bool(self.instances(entry.plugin_id)),
-                        icon=entry.icon or None,
-                    ):
-                        self.open_plugin(entry.plugin_id, new=True)
-                    self.item_rects["tools." + entry.plugin_id] = im.get_item_rect()
-                    self._tool_row_w, self._tool_row_h = (float(v) for v in im.get_item_rect()[2:])
-                    accents.mark_item(accent(self.task_categories.get(entry.plugin_id)))
-                    im.set_item_tooltip(entry_tooltip(entry))
+                    self._draw_tool_row(entry, entry_label(entry))
                 if caption:
                     im.unindent(10.0)
                 im.unindent(10.0)
+        # A step of a workflow and a page of the settings have no menu entry of their own; who types
+        # their name finds them here, with the tool they belong to.
+        listed = {entry.plugin_id for entry in self.entries}
+        steps = [self.by_id[key] for key in hits if key in self.by_id and key not in listed]
+        if steps:
+            with accents.headers(neutral()):
+                im.separator_text(tr("Steps and pages of other tools"))
+            for entry in steps:
+                shown += 1
+                host = self.by_id.get(str(self.catalog[entry.plugin_id].get("opened_from") or ""))
+                label = entry_label(entry) + (f" ({tr(host.label)})" if host is not None else "")
+                self._draw_tool_row(entry, label)
         if words and not shown:
             im.text_disabled(tr("No tool matches the filter."))
+
+    def _filtered_tools(self) -> list[str]:
+        """The ids of the tools the filter finds, best first (:mod:`chisurf.core.support.tool_search`)."""
+        from emtk import i18n as toolkit_i18n
+
+        from chisurf.core.support.tool_search import find_tools
+
+        key = (self.filter, toolkit_i18n.generation())
+        found = getattr(self, "_filter_hits", None)
+        if found is None or found[0] != key:
+            tools = [data for pid, data in self.catalog.items() if pid in self.by_id]
+            found = self._filter_hits = (key, find_tools(tools, self.filter, tr))
+        return found[1]
+
+    def _draw_tool_row(self, entry: MenuEntry, label: str) -> None:
+        """One tool of the list: a press opens it."""
+        from chisurf.emtk.shell_ribbon import entry_tooltip
+        from chisurf.emtk.task_colors import accent
+
+        # a row scrolled out of the list is a gap of its height: drawing all ~90 tools
+        # every frame cost ~18 ms of each shell frame
+        row_w = getattr(self, "_tool_row_w", 0.0)
+        row_h = getattr(self, "_tool_row_h", 0.0)
+        if row_h > 0 and not im.is_rect_visible((1.0, row_h)):
+            x, y = im.get_cursor_screen_pos()
+            # where the row is (a dummy records no item rect of its own)
+            self.item_rects["tools." + entry.plugin_id] = (x, y, row_w, row_h)
+            im.dummy(1.0, row_h)
+            return
+        if im.selectable(
+            f"{label}##{entry.plugin_id}",
+            bool(self.instances(entry.plugin_id)),
+            icon=entry.icon or None,
+        ):
+            self.open_plugin(entry.plugin_id, new=True)
+        self.item_rects["tools." + entry.plugin_id] = im.get_item_rect()
+        self._tool_row_w, self._tool_row_h = (float(v) for v in im.get_item_rect()[2:])
+        accents.mark_item(accent(self.task_categories.get(entry.plugin_id)))
+        im.set_item_tooltip(entry_tooltip(entry))
 
     def _draw_workspace_dock(self, box) -> None:
         self.workspace_docks.draw(box)
@@ -2542,6 +2583,8 @@ class EmtkShellApp(ImApp):
     def _plugin_at(self, x: float, y: float) -> str | None:
         """The child whose drawn content is on top at (x, y): floating windows front to back, then docked tabs."""
         if self._menu_open or self.data.modal_open or self.project.modal or self._drop_modal():
+            return None
+        if self.pointer is not None and self.pointer.covers(x, y):
             return None
         if self._tool_only:
             # The presented tool fills the window and has no dock: it is the only child.

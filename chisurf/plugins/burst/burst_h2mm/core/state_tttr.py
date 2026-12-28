@@ -40,6 +40,7 @@ import numpy as np
 import tttrlib
 
 from chisurf.core.fluorescence.burst.photons import PhotonMeta
+from chisurf.plugins.core.formats.staging import save_tttr
 
 logger = logging.getLogger(__name__)
 
@@ -236,7 +237,7 @@ def write_state_tttr(
             out = tttrlib.TTTR(src)
             out.set_routing_channel(new_ch.astype(np.int8))
             ptu = out_dir / f"{stem}_h2mm_states.ptu"
-            out.write(str(ptu), CONTAINER)
+            save_tttr(out, ptu, CONTAINER)
             result.tttr_paths[stem] = str(ptu)
 
         if write_sidecar:

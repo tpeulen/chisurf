@@ -481,7 +481,9 @@ def test_guide_button_starts_the_tour_and_the_awaited_calibrate_step_waits_for_t
     assert tour.active
     load_by_clicks(app, bursts)
     # jump to the Calibrate step (the Next button is exercised in test_the_tour_next_and_prev_buttons_can_be_clicked)
-    index = next(i for i, step in enumerate(tour.steps) if step.get("await"))
+    index = next(
+        i for i, step in enumerate(tour.steps) if step["target"].get("action") == "Calibrate"
+    )
     tour.start(index)
     draw(app)
     assert tour.awaiting

@@ -13,6 +13,7 @@ next, in ``docs/development/documentation_maintenance.md``.
 from __future__ import annotations
 
 import pathlib
+import re
 import subprocess
 import sys
 
@@ -91,6 +92,23 @@ def test_the_literature_page_is_up_to_date():
         text=True,
     )
     assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_an_asterisk_in_a_title_or_note_does_not_end_its_italics():
+    """``2I*`` and ``pi*`` inside ``*...*``: the page showed the rest of the line upright."""
+    from chisurf.plugins.core.help.api import bibliography
+
+    assert bibliography.emphasised("the 2I* of `a*b` and $x*y$") == r"*the 2I\* of `a*b` and $x*y$*"
+    kamlet = bibliography.format_entry(bibliography.bibliography()["kamlet1983"])
+    assert r"parameters pi\*, alpha" in kamlet and kamlet.count("*") - kamlet.count(r"\*") == 6
+
+    page = (docs_root() / "references" / "index.md").read_text(encoding="utf-8")
+    bare = re.compile(r"(?<!\\)\*")
+    for line in page.splitlines():
+        if line.startswith("**["):  # bold citation, italic title, bold volume
+            assert len(bare.findall(line)) % 2 == 0, line
+        elif line.startswith("*"):  # the note
+            assert len(bare.findall(line)) == 2, line
 
 
 def test_the_refresh_rule_is_written_down():

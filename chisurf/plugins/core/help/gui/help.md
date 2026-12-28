@@ -1,12 +1,17 @@
-# Help Browser
+# Documentation
 
-Browse the ChiSurf documentation: table of contents and search on the left,
-the page on the right, an assistant that answers from the docs in the Ask
-pane. Ctrl is Command on a Mac.
+Read the documentation of ChiSurf, find the tool for a task, and go from a page to the place in the program it describes.
+
+## Steps
+
+1. Type into the search field. Tools are listed first, with their place in the menu; then the pages. Words for the task work too: *anisotropy*, *convert ptu*, *E-S plot*.
+2. Open a page. The line **In ChiSurf** above it has a button for each tool, panel or fit model the page is about.
+3. A link inside a page opens another page, a paper in your web browser, or a tool.
+4. **Ask Docs** answers questions from the documentation.
 
 ## Keyboard shortcuts
 
-Every shortcut calls what the matching button calls; the button tooltip names it.
+Ctrl is Command on a Mac.
 
 | Shortcut | Action | Button |
 |---|---|---|
@@ -29,8 +34,18 @@ shows it whole, **Actual size** at its own pixels, **Zoom in** / **Zoom out** ma
 
 ## Ask Docs
 
-The empty pane says what the assistant is for and offers example questions. It only reads
-documentation; it cannot load data or run a fit. Each answer ends with the pages it was read
+The assistant reads the documentation only. It cannot load data or run a fit. Each answer ends with the pages it was read
 from, as links; a page path the answer names becomes a link when the page exists. An answer for
 which no page was opened says so: treat it as a suggestion. A failure (no provider, no key) is
 shown with its reason.
+
+## Problems
+
+- A page is only a list of links or is missing: the documentation was not installed with the program. It is also on the web.
+- A button of **In ChiSurf** opens a tool, but no control is marked: the control is on a page of the tool that is not open.
+
+## Learn more
+
+- Introduction: [Glossary](docs/getting_started/glossary.md), what the words of the program and of the pages mean
+- Theory: [The application shell: settings, interface, account and help](docs/concepts/application_shell.md)
+- Guide: [Asking the documentation](docs/guides/70_ask_the_documentation.md)

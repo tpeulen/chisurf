@@ -1,47 +1,34 @@
-# Align trajectory
+# Align
 
-Superposes every frame onto **frame 0** (least-squares rotation and
-translation of the fitting atoms) and writes the result as a new DCD. Only
-coordinates change: the frame times of the source are kept, so a strided
-read keeps its real spacing.
+Superpose every frame of a trajectory on its first frame, so that only the motion inside the molecule is left.
 
-## Files
+## What goes in
 
-- **Trajectory** — the DCD to align. Drop it on the window or press **…**.
-- **Topology** — the PDB that names the atoms; a DCD stores coordinates only.
-  A dropped `.pdb`, `.cif` or `.ent` goes here, a `.dcd` into Trajectory.
+- **Trajectory**: a DCD file with the coordinates of all frames.
+- **Topology**: the PDB file that names the atoms. A DCD holds coordinates only, and the order of the atoms must be the same in both.
 
-## Settings
+[Load example](chisurf:example/traj_align) uses 894 frames of T4 lysozyme.
 
-- **Atom selection** — comma-separated atom ids (0-based) of the fitting set.
-  Empty aligns on all atoms. A token that is not an id stops the run with a
-  message in the log, rather than fitting on fewer atoms than asked for.
-- **Stride** — read every Nth frame.
+## Steps
 
-## Save aligned…
+1. Choose **Trajectory** and **Topology**, or drop the files on the window.
+2. Enter in **Atom selection** the atoms that are superposed, as numbers separated by commas (the first atom is 0). An empty field takes all atoms.
+3. **Stride** reads every Nth frame.
+4. Press **Save aligned…** and choose the new file.
 
-Asks for the output DCD, then aligns chunk by chunk (the trajectory need not
-fit in memory). The log lists each step; a failure is shown under the button.
+## Results
 
-## When to use it
+A new DCD in which every frame is rotated and shifted for the smallest distance of the chosen atoms from the first frame (least squares). The time of each frame is kept. Superpose on the domain that you regard as fixed; the motion of the others then shows relative to it.
 
-Align before anything that compares frames: RMSD, per-atom fluctuations,
-visual inspection. FRET distances and κ² are internal coordinates and do not
-need it. Fit on the domain you consider the reference, so the motion of the
-rest shows relative to it.
+You need this before you compare frames (RMSD, fluctuations, a film). Distances inside the molecule, and so FRET, do not change.
 
-## Example data and the other trajectory tools
+## Problems
 
-No trajectory of your own? Use the T4 lysozyme ensemble in
-`chisurf/plugins/modelling/fret/examples/olga_t4l/`: `3GUN_NMSim_cl-rep_894.dcd`
-(894 frames) with the topology `3GUN_NMSim_cl-rep-001.pdb`.
+- An entry that is not an atom number stops the run with a message; nothing is left out silently.
+- The molecule looks torn apart: the topology belongs to another file or has another order of atoms.
 
-This is one of the eight trajectory tools of **Structure › Trajectory**, each its
-own window. A trajectory is usually prepared in the order **Align** (superpose on
-frame 0), **Remove Clashed** (drop frames that cannot exist, on Cα below 3.8 Å),
-then **FRET** (R_DA, κ² and k_FRET per frame).
+## Learn more
 
-## Further reading
-
-- [Trajectory tools guide](docs/guides/81_trajectory_tools.md)
-- [Structure trajectories](docs/concepts/structure_trajectories.md)
+- Introduction: [Introduction to structure and modelling](docs/getting_started/intro_structure.md)
+- Theory: [Structure trajectories: superposition, RMSD, clashes and FRET along a trajectory](docs/concepts/structure_trajectories.md)
+- Guide: [Trajectory tools: align, convert, filter, score and FRET a structure ensemble](docs/guides/81_trajectory_tools.md)

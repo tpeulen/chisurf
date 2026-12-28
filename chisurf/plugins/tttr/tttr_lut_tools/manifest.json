@@ -5,6 +5,7 @@
     "formats": "*"
   },
   "display_name": "Tools:TTTR:LUT Tools",
+  "keywords": ["TAC linearisation", "differential nonlinearity", "DNL", "look-up table", "uncorrelated light"],
   "description": "Compute TTTR microtime LUTs and create channel LUT settings in one dockable workspace.",
   "authors": ["Thomas-Otavio Peulen"],
   "categories": ["Tools", "TTTR", "Microtime", "LUT"],
@@ -66,5 +67,6 @@
     }
   ],
   "menu_hidden": true,
+  "opened_from": "setup",
   "deprecated": false
 }

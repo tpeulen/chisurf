@@ -64,7 +64,7 @@ measured counts instead would make the FRET axis reproduce itself exactly and ca
 no information at all — while still converging, which is what makes the mistake
 worth naming.
 
-### 2. The lifetime axis is the mean micro time
+### 2. The lifetime axis is the mean micro-time
 
 `⟨t⟩` is a *linear* statistic of a burst's photons, so its sampling distribution is
 analytic: given `N` photons drawn from a pattern of mean `μ` and variance `v`, the
@@ -100,7 +100,7 @@ once and never moves again.
 
 ### 4. Kinetics enters through one object
 
-Given a state path, a burst's channel counts and micro times depend on that path
+Given a state path, a burst's channel counts and micro-times depend on that path
 **only** through the vector of occupation-time fractions `f`. That is exact — `f`
 is the path's sufficient statistic. So exchange enters as `P(f | T, K)` and nothing
 else about the path matters.
@@ -133,7 +133,7 @@ miss because one half genuinely is `f`:
   predicted mean delay is 2.72 ns and not 2.00 ns, three to four times the width
   of a micro-time bin.
 
-Weighting the micro times by `f` puts the dynamic bridge too far toward short
+Weighting the micro-times by `f` puts the dynamic bridge too far toward short
 lifetimes, which a fit then compensates with the exchange rate. ChiSurf did this
 until the green weighting was derived. Weighting by occupancy was kept as an
 option long enough to be priced against ground truth and then removed: it happens
@@ -222,7 +222,7 @@ which then loads through the ordinary reader like any measurement.
 assumptions as the model will pass whatever error the two share. What it can show is
 that the implementation computes what it claims to — and it does that credibly,
 because the two reach the same numbers by different routes: the simulator samples an
-explicit Markov path per burst and draws each photon's micro time as an
+explicit Markov path per burst and draws each photon's micro-time as an
 instrument-response sample plus an exponential delay, while the model evaluates the
 occupation-time law and the wrapped moments in closed form.
 
@@ -261,13 +261,13 @@ The same parameters can be scored three ways, and their agreement is itself a te
 | source | what it uses | what it is for |
 |---|---|---|
 | **histogram** | each burst compressed to two numbers | the fast path, and the rate |
-| **burst-wise** | every photon's micro time | the reference, and the only valid uncertainty |
+| **burst-wise** | every photon's micro-time | the reference, and the only valid uncertainty |
 | **pooled decay** | real decays pooled per ratio bin | the decay *shape* the mean discards |
 
 The pooled-decay source exists for one discrimination the other two cannot make
 cleanly. A burst caught mid-exchange between a close and a far state, and a burst
 from a single state at the intermediate distance, can sit at the same proximity
-ratio with the same mean micro time — and they do not have the same decay, because
+ratio with the same mean micro-time — and they do not have the same decay, because
 one is a *mixture* of two lifetimes and the other is one lifetime. Pooling each
 ratio bin's photons back into a real decay recovers that.
 
@@ -320,7 +320,7 @@ sources for as long as they existed, and the sources agreed throughout.
   marginals is an M-estimator, not a likelihood: the same bursts appear in every
   marginal, so the score double-counts the data and its curvature reports errors
   that are too small. ChiSurf refuses to report them, and both valid routes are
-  available: `Mfd2DModel.burstwise_score()`, which scores every photon's micro time
+  available: `Mfd2DModel.burstwise_score()`, which scores every photon's micro-time
   and touches each burst exactly once, and `Mfd2DModel.bootstrap()`, which resamples
   bursts — the thing that actually varies between repeats of an experiment.
 

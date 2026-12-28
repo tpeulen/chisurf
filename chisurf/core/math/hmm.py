@@ -486,9 +486,12 @@ class ConvergenceMonitor:
     @property
     def converged(self) -> bool:
         """Whether the iteration limit or the tolerance has been reached."""
-        return self.iter == self.n_iter or (
-            len(self.history) == 2 and self._gain(self.history[1], self.history[0]) < self.tol
-        )
+        return self.iter == self.n_iter or self.met_tolerance
+
+    @property
+    def met_tolerance(self) -> bool:
+        """Whether the last iteration gained less than the tolerance."""
+        return len(self.history) == 2 and self._gain(self.history[1], self.history[0]) < self.tol
 
 
 # ---------------------------------------------------------------------------

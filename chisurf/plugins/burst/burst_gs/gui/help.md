@@ -1,10 +1,11 @@
-# Photon-by-photon kinetics (Gopich–Szabo)
+# Photon-by-photon kinetics
 
-This tool fits a kinetic scheme directly to the **arrival time and colour of
-every photon**. It never bins, so it resolves exchange faster than any bin you
-could have chosen — down to the mean interphoton time.
+Determine how fast molecules switch between FRET states, from the arrival time and colour of every photon in the bursts. Without time bins, exchange down to the mean time between two photons can be measured.
 
-## What it answers
+## What goes in
+
+A burst run of the Datasets. To test the method, tick
+[Use Simulation Mode](chisurf:tool/burst_gs#use_simulation).
 
 Given bursts of donor and acceptor photons, it returns
 
@@ -21,32 +22,30 @@ duration as a single broadened peak, or a smear between two peaks. It cannot say
 how fast. This method can, because the evidence it uses is the *pattern* of
 colours in time, not their sum.
 
-The practical range is set by two limits you cannot argue with:
+The practical range is set by two limits:
 
 * **Fastest:** exchange faster than the interphoton time is invisible. At
   50 kHz detected photons that is roughly 20 µs.
 * **Slowest:** exchange slower than a burst leaves no transition inside a burst
   to see. A static mixture is the right model there, and it will fit better.
 
-Between them, the method is the sharpest tool available.
-
-## How to run it
+## Steps
 
 1. Pick a **burst run** in the **Input** section — the runs of the measurement
    containers in the Datasets workspace (drop the measurement on the ChiSurf
    window, run a burst search; the run shows under its photon stream). *Open in…*
    on a Datasets row, or dragging the row onto this window, does the same. Then
-   check the donor and acceptor **channel** lists.
+   check the **channels** and the **gates** of G|G and R|G. They come from the detector setup of the run.
 2. Check the **macro-time tick**. Zero reads it from the file header. Every
    fitted rate is proportional to it, so a wrong value rescales the entire
    answer without any other symptom.
-3. Choose the number of **states** and press **▶ Fit**.
+3. Choose the number of **states** and press **Fit Kinetics**.
 
-If you have no data to hand, tick **Simulate**: it generates photons from a
+If you have no data to hand, tick **Use Simulation Mode**: it generates photons from a
 molecule with known rates, which is the only way to find out what your photon
 budget can actually resolve.
 
-## Reading the result
+## Results
 
 **Rates and 1/k.** The waiting time `1/k` is usually the more intuitive number.
 Compare it with the burst duration: if `1/k` is much longer than a burst, most
@@ -80,7 +79,7 @@ instantaneous model.
 
 **Expect an upper bound, not a measurement.** A crossing much faster than the
 photon rate leaves no trace at all, so the curve is flat at zero for short
-durations and falls for long ones. That flat region is the honest answer: the
+durations and falls for long ones.  The flat region means that the
 crossing is faster than the point where the curve starts to fall. Only a clear
 positive peak is a measurement, and it deserves a likelihood-ratio test before
 you report it.
@@ -95,14 +94,21 @@ It is an illustration of the fitted model, not a measurement: it assigns a
 definite state to every photon, including in bursts that contain no evidence for
 any transition at all. Use it to look at examples; never to count transitions.
 
-## Caveats worth taking seriously
+## Problems
 
+* **“The detector setup has no acceptor (R|G) detector”.** The fit needs donor and acceptor photons.
+  Add the missing detector to the setup and search the bursts again.
 * **Efficiencies here are apparent**, not corrected for leakage, direct
   excitation or detection efficiency. Calibrate with the Accurate FRET tool and
   interpret the state efficiencies in the same frame.
-* **Photons in neither channel list are dropped.** For ALEX data that correctly
-  removes acceptor-excitation photons; check the counts in the report.
+* **The FRET efficiencies are too high with PIE or ALEX data.** The **R|G gates** are empty, so directly excited acceptor photons count as FRET. Enter the window of the donor excitation. Photons outside all channels and gates are dropped; the report gives the counts.
 * **Two states closer together than the shot-noise width cannot be separated.**
   The fit will still return two, and they will still look precise.
 * **Background photons are not modelled.** They act as an extra colour source
   with no state dependence and bias the efficiencies toward each other.
+
+## Learn more
+
+- Introduction: [Introduction to single-molecule burst analysis](docs/getting_started/intro_bursts.md)
+- Theory: [Photon-by-photon kinetics (Gopich–Szabo)](docs/concepts/photon_by_photon_kinetics.md)
+- Guide: [Photon-by-photon kinetics: rates without binning](docs/guides/49_photon_by_photon_kinetics.md)

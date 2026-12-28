@@ -220,7 +220,7 @@ dwell **E histogram** (or **E–S scatter**), the **transition-density plot**, t
 **BIC/ICL model-selection** curve, per-state **dwell-time distributions**,
 per-state **fluorescence-decay** (nanotime) histograms, and an interactive
 per-burst **Viterbi state-path** viewer. Per-photon, per-burst, and per-dwell
-tables are exported for ndxplorer (the per-dwell table is the unit downstream
+tables are exported for ndX (the per-dwell table is the unit downstream
 dwell-filtering acts on).
 
 The **decoder** is a separate choice from the fitting engine, and the run can
@@ -228,7 +228,7 @@ write its assignment **back into the photon stream** — a PTU whose routing
 channels encode `(stream, state)`, and a msgpack state sidecar carrying the
 per-photon states with the model, decoder, seed and channel map. That turns a
 per-state decay or per-state FCS into an ordinary channel or mask selection in
-any tool, with no H2MM-aware plumbing. See
+any tool; the tool need not know of H2MM. See
 {doc}`/guides/19_h2mm_hidden_markov`.
 
 When your data are already binned (TIRF/camera trajectories with a constant

@@ -1,5 +1,6 @@
 """Qt-free statistical state shared by the native and reference F-test tools."""
 
+import math
 from pathlib import Path
 from typing import Any
 
@@ -48,6 +49,9 @@ class FTestModel:
 
     def recompute_chi2_2(self, _value=None) -> None:
         """χ²(2) threshold for the current confidence: ``χ²₁ / F.ppf(conf, n₁, n₂)``."""
+        if not math.isfinite(self.conf_level):  # χ²(2) was 0: there is no confidence to keep
+            self.recompute_conf()
+            return
         try:
             self.chi2_2 = f_test_chi2r(
                 chi2r_1=self.chi2_1, conf_level=self.conf_level, nu_1=self.n1, nu_2=self.n2

@@ -350,12 +350,7 @@ class FrcViewModel:
                 "into two independent halves, and press <b>Measure</b>.</p>"
             )
         if not result.crossed:
-            return (
-                "<p><b>No crossing.</b> The correlation never falls through the "
-                f"{criterion_name(result.criterion)} threshold. Either the two halves agree "
-                "everywhere — the image is resolved beyond what this sampling can "
-                "show — or the split did not produce independent halves.</p>"
-            )
+            return f"<p>{_core.NO_CROSSING_TEXT[_core.no_crossing_reason(result)]}</p>"
         unit = result.unit
         period = 1.0 / result.crossing if result.crossing else float("inf")
         pixel_note = (

@@ -2,6 +2,7 @@
   "id": "img_pixel_intensity",
   "version": "1.0.0",
   "display_name": "Spectroscopy:Imaging:Intensity",
+  "keywords": ["count image", "brightness", "photons per pixel", "intensity image"],
   "description": "Per-pixel intensity map; creates the standard imaging HDF5 (with source back-reference) that N&B / phasor / MLE enrich.",
   "authors": [
     "Thomas-Otavio Peulen"
@@ -33,6 +34,7 @@
     "formats": "*"
   },
   "menu_hidden": true,
+  "opened_from": "imaging_tools",
   "accepts": [
     {
       "name": "image",

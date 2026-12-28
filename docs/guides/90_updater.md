@@ -88,7 +88,7 @@ The **Operation Log** under the pages lists every step with its time; a failed o
 the solver's reason. **Refresh All** reloads the three lists. One row can be selected at a time; install or remove
 packages one after the other.
 
-## Headless / Python
+## From a script
 
 ```python
 from chisurf.plugins.core.updater import check_for_updates

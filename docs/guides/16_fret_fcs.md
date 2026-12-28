@@ -149,7 +149,7 @@ The **Settings** tab of the same run, at its defaults: 3 bins, 20 cascades,
 the MaxEnt grid **τ_D min/max (ms)** 0.001 / 20 ms is greyed until *MaxEnt* is chosen.
 ```
 
-For a headless calculation, supply the same photon-index ranges explicitly.
+For a calculation from a script, supply the same photon-index ranges explicitly.
 The core `BurstFcsSettings` defaults to `tmin_fit=None` and `tmax_fit=None`
 (unbounded), so set 0.002 ms explicitly to reproduce the GUI fit window.
 

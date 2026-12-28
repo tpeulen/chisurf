@@ -37,7 +37,7 @@ against 20 distances. The tool list is on the left, the inputs in the middle, th
    table; the **Score** tab plots the trace per trial, the **Structure** tab the selected result in the ChiMOL viewer,
    as cartoon (**Previous** / **Next** step through several models).
 
-Headless: `csc fret imp dock-project --project docking_project.json`, or the RPC methods `fret.dock`, `fret.refine`,
+Command line: `csc fret imp dock-project --project docking_project.json`, or the RPC methods `fret.dock`, `fret.refine`,
 `fret.score`, `fret.screen`.
 
 ## 2. Pair selection
@@ -51,7 +51,7 @@ with the RMSD after each, the plot shows its decay, **Export** writes the table.
 default) also how well the sites can be labelled and how much each pair adds, with the weights under **Options (JSON)**;
 **Sites** picks labelling sites instead of pairs, for homo-oligomers. **Measure** chooses the predicted observable (an
 efficiency or a distance) and **Expected E error** its experimental uncertainty. All settings are explained in
-{src}`pair_selection.md <chisurf/plugins/modelling/fret/docs/pair_selection.md>`. Headless: `csc fret select-pairs --help`.
+{src}`pair_selection.md <chisurf/plugins/modelling/fret/docs/pair_selection.md>`. Command line: `csc fret select-pairs --help`.
 
 ## Related
 

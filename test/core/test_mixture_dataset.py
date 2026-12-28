@@ -178,21 +178,74 @@ def test_the_region_fit_recovers_each_blob_s_lifetime(scan, intensity, demo_file
         axis=1,
     )
 
+    fitted = {
+        name: np.asarray(column_values(table, names.index(name)), dtype=float)
+        for name in ("r_experimental", "2I*", "n_photons_total")
+    }
     # Pair each fitted region with the blob it sits on, so the comparison is
     # per object rather than against a sorted list that could line up by luck.
     #
-    # 12% covers the real bias rather than hiding it: the short lifetimes come
-    # back within half a percent (1.00 -> 1.000, 0.60 -> 0.602) and the long
-    # ones a few percent low (3.60 -> 3.302, 2.20 -> 2.084), because a 3.6 ns
-    # decay is not finished inside the 8.19 ns excitation period this was
-    # simulated with. A looser tolerance would pass for a fit that had stopped
-    # working.
+    # The tolerances are the errors at 60 000 photons, measured over thirty seeds: 0.5 % of a
+    # lifetime (0.8 % for 3.6 ns) and 0.003 to 0.005 of an anisotropy. The IRF is cut
+    # at 8 % of its maximum, which makes the lifetime of the two short ones 1 % longer.
+    r0, rho = _TRUTH["r0"], _TRUTH["rho"]
     for ix, iy, tau in BLOBS:
         index = int(np.argmin(np.hypot(rows[:, 0] - iy, rows[:, 1] - ix)))
-        assert taus[index] == pytest.approx(tau, rel=0.12), (
+        assert taus[index] == pytest.approx(tau, rel=0.03), (
             f"blob at ({iy}, {ix}) was simulated with tau={tau} ns and fitted "
             f"as {taus[index]:.3f} ns"
         )
+        assert fitted["r_experimental"][index] == pytest.approx(r0 / (1 + tau / rho), abs=0.015)
+        assert 0.4 < fitted["2I*"][index] < 1.7
+        assert fitted["n_photons_total"][index] == pytest.approx(60000, rel=0.02)
+
+
+@pytest.mark.parametrize("rho", [0.0, 1.0, 20.0])
+def test_a_simulated_blob_has_the_light_of_many_dyes(rho):
+    """Every blob has the VV/VH ratio of its anisotropy, wherever it is and whatever its number.
+
+    One molecule with one random direction gave ratios from 0.08 to 27.
+    """
+    from chisurf.core.fluorescence.imaging.simulate import (
+        Blob,
+        have_simulator,
+        simulate_molecule_mixture,
+    )
+
+    if not have_simulator():
+        pytest.skip("tttrlib was built without the photon simulator")
+    tau, r0, places = 2.0, 0.38, ((4, 4), (12, 4), (4, 12), (12, 12))
+    scan = simulate_molecule_mixture(
+        [Blob(x, y, tau, r0=r0, rho=rho, brightness=9000.0) for x, y in places],
+        n_pixel=16,
+        dwell=2.0,
+        psf_w0=0.5,
+        seed=3,
+    )
+    vv, vh = (_channel_image(scan.tttr, 16, channel) for channel in (0, 1))
+    r_true = r0 if rho == 0 else r0 / (1 + tau / rho)
+    for x, y in places:
+        box = (slice(y - 3, y + 4), slice(x - 3, x + 4))
+        a, b = vv[box].sum(), vh[box].sum()
+        assert a + b > 20000
+        assert (a - b) / (a + 2 * b) == pytest.approx(r_true, abs=0.02)
+    # and the sum that does not depend on the rotation decays with the lifetime
+    photons = np.asarray(scan.tttr.event_types) == 0
+    channel = np.asarray(scan.tttr.routing_channels)[photons]
+    micro = np.asarray(scan.tttr.micro_times)[photons] * scan.dt
+    counts = [np.histogram(micro[channel == c], 128, (0, 8.192))[0] for c in (0, 1)]
+    total = (counts[0] + 2 * counts[1]).astype(float)
+    t = (np.arange(128) + 0.5) * scan.dt
+    late = slice(25, 120)  # behind the IRF
+    slope = np.polyfit(t[late], np.log(total[late]), 1, w=np.sqrt(total[late]))[0]
+    assert -1.0 / slope == pytest.approx(tau, rel=0.02)
+
+
+def _channel_image(tttr, n_pixel, channel):
+    """The photons of one detector in every pixel of a simulated scan."""
+    from chisurf.core.fluorescence.imaging.simulate import clsm_from_scan
+
+    return np.asarray(clsm_from_scan(tttr, n_pixel, [channel]).intensity).sum(axis=0).astype(int)
 
 
 def test_the_lifetimes_are_told_apart(scan, intensity, demo_files):

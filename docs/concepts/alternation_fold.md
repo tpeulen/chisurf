@@ -13,7 +13,7 @@ Under microsecond alternating-laser excitation ([µs-ALEX](us_alex.md)) the dono
 acceptor laser take turns with a period *P* (typically 100 µs): in every period the
 donor-excitation photons arrive in one slot of time and the acceptor-excitation photons in
 another. The [ALEX conversion](../guides/100_alex_creator.md) writes the phase of every photon in
-that period into its micro time, so stoichiometry and FRET are computed as for PIE data. The
+that period into its micro-time, so stoichiometry and FRET are computed as for PIE data. The
 **macro time**, however, still carries the alternation, and any analysis that models photon
 arrival *times* sees it as a property of the molecule:
 
@@ -32,7 +32,7 @@ together; the photons then look like PIE data and dynamics slower than the perio
 ## Definition
 
 The period is divided into slots starting at phases *s₀ < s₁ < …*; *L* is the longest slot. A
-photon at macro time *t* with alternation phase *φ* (its micro time after the conversion) maps to
+photon at macro-time *t* with alternation phase *φ* (its micro-time after the conversion) maps to
 
 $$
 \psi = (\varphi - s_0) \bmod P,\qquad c = t - \psi,\qquad
@@ -42,8 +42,8 @@ $$
 where pos(ψ) is the position of the photon inside the folded period — ψ − (s_k − s₀) in slot
 *k*. For two equal slots at phase 0 this is the fold
 *t′ = ⌊t/P⌋·P/2 + (t mod P) mod P/2* (plus a constant). The cycle start *c* is computed per
-photon, so the fold is exact in a container whose files start at different phases. The native
-kernel is `tttrlib.AlternationFold` / `TTTR.get_folded_macro_times`
+photon, so the fold is exact in a container whose files start at different phases. The
+calculation is done by `tttrlib.AlternationFold` / `TTTR.get_folded_macro_times`
 ([tttrlib documentation](https://github.com/Fluorescence-Tools/tttrlib)); ChiSurf's
 `chisurf.core.fluorescence.excitation.alternation_fold` uses it and falls back to an identical
 NumPy transcription.
@@ -96,7 +96,7 @@ period are not resolved by µs-ALEX anyway.
 | burst search, burst duration, count rates | **real** | they describe residence time and photons per real second; a folded duration would only be shorter by the tick scale |
 
 Each tool has a **Fold ALEX alternation** setting (default on, no effect on PIE or TCSPC data —
-those have no alternation phase in the micro time) and records the clock it ran on with its
+those have no alternation phase in the micro-time) and records the clock it ran on with its
 result: `fold_alternation`, the period, slot starts, common window and `alternation_tick_scale`.
 
 ## Guardrail
@@ -113,6 +113,6 @@ of the fold, and is listed in the known issues.
 
 ## Related
 
-- [µs-ALEX](us_alex.md) — the alternation and its conversion to micro time
+- [µs-ALEX](us_alex.md) — the alternation and its conversion to micro-time
 - [H2MM](h2mm.md), [BVA](bva.md), [SVA](sva.md), [PDA2c](pda2c.md), [FCS](fcs_correlation.md)
 - [Guide: folding the alternation](../guides/118_alternation_fold.md)

@@ -1,9 +1,8 @@
-# Trajectory converter
+# Convert
 
-Rewrites a range of frames of a trajectory as one DCD or PDB file, or as one
-file per frame.
+Write a range of frames of a trajectory as one DCD or PDB file, or as one file for each frame.
 
-## Input
+## What goes in
 
 - **Topology** — the PDB that names the atoms; a DCD stores coordinates only.
 - **Trajectory** — the DCD to read. With **Input is a folder of PDBs** the
@@ -13,7 +12,14 @@ file per frame.
 - **First frame**, **Last frame**, **Stride** — the frames first, first + stride,
   … up to and including the last frame. Last frame −1 means the end.
 
-## Output
+## Steps
+
+1. Choose [Topology](chisurf:tool/traj_convert#topology) and [Trajectory](chisurf:tool/traj_convert#trajectory), or press [Load example](chisurf:example/traj_convert).
+2. Choose the [target folder](chisurf:tool/traj_convert#target) and the [frames](chisurf:tool/traj_convert#first_frame).
+3. Set **Filename** and **Format**, or tick [Split into one file per frame](chisurf:tool/traj_convert#split).
+4. Press [Convert](chisurf:tool/traj_convert#convert).
+
+## Results
 
 - **Filename** + **Format** — one file `{filename}.dcd` or `.pdb` (a PDB holds
   one MODEL per frame).
@@ -21,18 +27,12 @@ file per frame.
   selected frame, numbered by the frame it came from.
 - **▶ Convert** — the log says how many frames (or files) were written.
 
-## Example data and the other trajectory tools
+## The other trajectory tools
 
-No trajectory of your own? Use the T4 lysozyme ensemble in
-`chisurf/plugins/modelling/fret/examples/olga_t4l/`: `3GUN_NMSim_cl-rep_894.dcd`
-(894 frames) with the topology `3GUN_NMSim_cl-rep-001.pdb`.
+A trajectory is usually prepared in this order: [Align](chisurf:tool/traj_align) to the first frame, [Remove Clashed](chisurf:tool/traj_remove_clashes) for frames that cannot exist, then [FRET](chisurf:tool/traj_fret) for the distance, the orientation factor and the transfer rate of each frame.
 
-This is one of the eight trajectory tools of **Structure › Trajectory**, each its
-own window. A trajectory is usually prepared in the order **Align** (superpose on
-frame 0), **Remove Clashed** (drop frames that cannot exist, on Cα below 3.8 Å),
-then **FRET** (R_DA, κ² and k_FRET per frame).
+## Learn more
 
-## Further reading
-
-- [Trajectory tools guide](docs/guides/81_trajectory_tools.md)
-- [Structure trajectories](docs/concepts/structure_trajectories.md)
+- Introduction: [Introduction to structure and modelling](docs/getting_started/intro_structure.md)
+- Theory: [Structure trajectories: superposition, RMSD, clashes and FRET along a trajectory](docs/concepts/structure_trajectories.md)
+- Guide: [Trajectory tools: align, convert, filter, score and FRET a structure ensemble](docs/guides/81_trajectory_tools.md)

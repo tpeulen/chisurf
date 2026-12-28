@@ -1,11 +1,14 @@
 # Table Viewer
 
-Shows the numbers behind a dataset: a burst table, a decay or correlation curve, a histogram, a
-trace or an exported selection of bursts. Choose the dataset in **Datasets** and open it here (right
+Look at the numbers behind a dataset: a burst table, a decay or correlation curve, a histogram, a trace or an exported selection of bursts.
+
+## Steps
+
+Choose the dataset in **Datasets** and open it here (right
 click → *Open in… → Table Viewer*), or open the viewer first and pick a dataset. Every dataset gets
 its own tab; hover the tab to see where the data come from.
 
-# Reading a table
+## Reading a table
 
 - **Filter** – type a word or number to see only the rows that contain it.
 - Click a column title to sort; click again for the reverse order.
@@ -17,7 +20,7 @@ its own tab; hover the tab to see where the data come from.
 A selection of bursts exported from ndX opens as a list of *Field* and *Value*: first the cuts and
 the files it was made from, then one line per burst with its first and last photon.
 
-# Changing a value
+## Changing a value
 
 Double click a cell, type, press Enter. This changes only the copy in the viewer: the status line
 says *edited locally; not saved*. Nothing is written until you press one of these:
@@ -28,4 +31,13 @@ says *edited locally; not saved*. Nothing is written until you press one of thes
   new result next to the original, linked to it, and lists it in **Datasets**. The original table is
   not changed. If the file changed since the table was opened, open the table again first.
 
-A burst selection is read only.
+A burst selection cannot be changed.
+
+## Problems
+
+- The table is empty: a **Filter** is still set.
+- A changed value in ChiSurf has no effect: the viewer changes a copy. Read the saved copy as a new dataset.
+
+## Learn more
+
+- Guide: [Exporting burst data](docs/guides/34_exporting_burst_data.md)

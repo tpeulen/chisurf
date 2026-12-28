@@ -204,10 +204,17 @@
                   "description": "Starting value for every rate. Rates are optimised in log space, so this only needs to be the right order of magnitude."
                 },
                 {
+                  "type": "value",
+                  "attr": "efficiencies",
+                  "label": "Efficiencies",
+                  "kind": "str",
+                  "description": "FRET efficiency of every state, comma separated (0.25, 0.75): where the fit starts, or the values it holds with Fix efficiencies. Empty: the start is taken from the bursts."
+                },
+                {
                   "type": "toggle",
                   "attr": "fix_efficiencies",
                   "label": "Fix efficiencies",
-                  "description": "Hold the per-state efficiencies at their starting values and fit only the rates. Worth doing when the efficiencies are known from a static measurement: rates and efficiencies are the most strongly correlated pair in this problem."
+                  "description": "Hold the efficiencies given above and fit only the rates. Worth doing when the efficiencies are known from a static measurement: rates and efficiencies are the most strongly correlated pair in this problem."
                 },
                 {
                   "type": "choice",

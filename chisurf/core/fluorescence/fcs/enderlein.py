@@ -134,24 +134,30 @@ def effective_volume(
 
     :math:`V_\mathrm{eff} = \pi\,(\int \kappa\,dz)^2 / \int (\kappa^2/w^2)\,dz`
     (Fretica ``FVeffEnderlein``). The integration runs in the engine
-    (``IMP.bff.fcs_mdf_effective_volume``); this wrapper only spells the
-    optics out.
+    (``IMP.bff.fcs_mdf_effective_volume``) up to *span* Rayleigh lengths. The collection
+    efficiency falls only as :math:`1/z^2`, so what is missing from :math:`\int \kappa\,dz`
+    falls as :math:`1/\mathrm{span}`: 4.3 % of the volume at 60. The volumes at *span* and at
+    twice the span remove that term.
     """
     import IMP.bff as _bff
 
     optics = optics or Optics()
-    return float(
-        _bff.fcs_mdf_effective_volume(
+
+    def root(reach: int) -> float:
+        """Square root of the volume, linear in the axial integral, over *reach* spans."""
+        volume = _bff.fcs_mdf_effective_volume(
             float(w0),
             float(R0),
             float(optics.excitation_wavelength),
             float(optics.emission_wavelength),
             float(optics.refractive_index),
             float(optics.pinhole_radius),
-            int(n_grid),
-            float(span),
+            reach * (int(n_grid) - 1) + 1,
+            reach * float(span),
         )
-    )
+        return float(np.sqrt(volume))
+
+    return (2.0 * root(2) - root(1)) ** 2
 
 
 def g_diff(
@@ -215,7 +221,7 @@ def g_diff(
 
     optics = optics or Optics()
     tau = np.atleast_1d(np.asarray(tau, dtype=float))
-    return np.asarray(
+    shape = np.asarray(
         _bff.fcs_mdf_g_diff(
             [float(t) for t in tau],
             float(w0),
@@ -227,12 +233,13 @@ def g_diff(
             float(optics.pinhole_radius),
             int(n_grid),
             float(span),
-            bool(normalize),
+            True,
             int(n_herm),
             float(separation),
         ),
         dtype=float,
     )
+    return shape if normalize else shape / effective_volume(w0, R0, optics)
 
 
 def acf(

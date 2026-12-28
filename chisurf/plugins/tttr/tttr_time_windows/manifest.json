@@ -5,6 +5,7 @@
     "formats": "*"
   },
   "display_name": "File:Data:TTTR→Time-Window BIDs",
+  "keywords": ["fixed windows", "time bins", "bid", "PDA", "burst ids"],
   "description": "Split photon streams of the workspace into fixed-duration time windows, stored as a burst run in each measurement's container (the run appears in the workspace under its stream).",
   "authors": [
     "Thomas-Otavio Peulen"
