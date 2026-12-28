@@ -509,7 +509,6 @@ class ToolHubApp(ImApp):
         self._run_current()
         self._pending_next = True
         self._advance()
-        self.tour.notify_used("next")  # a step of the tour may wait for the button
 
     @property
     def fast_forwarding(self) -> bool:
@@ -550,6 +549,7 @@ class ToolHubApp(ImApp):
         if self._pending_next:
             self._pending_next = False
             self.step(1)
+            self.tour.notify_used("next")  # only now: the tour's card is about the step it opened
             return
         if self._ff_queue:
             role = self._ff_queue.pop(0)
