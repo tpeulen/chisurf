@@ -136,7 +136,7 @@ def test_the_trace_holds_every_photon_of_the_channel_and_the_hmm_writes_its_outp
     np.testing.assert_allclose(np.asarray(m.transmat).sum(axis=1), 1.0, atol=1e-9)
     base = m.export()
     assert base.name == "BH_SPC132_HMM#3_10ms"  # <stem>_HMM#<states>_<window>ms
-    written = sorted(str(p.relative_to(base)) for p in base.rglob("*") if p.is_file())
+    written = sorted(p.relative_to(base).as_posix() for p in base.rglob("*") if p.is_file())
     assert written == sorted(
         [f"bst/BH_SPC132_state_{i}.bst" for i in range(3)]
         + ["hist/BH_SPC132_hist_Ch0.csv", "hist/BH_SPC132_hist_sum.csv"]

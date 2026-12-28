@@ -344,12 +344,14 @@ def test_clicking_a_table_header_sorts_the_rows_by_that_column(ui):
     finish(ui)
     first = [t for t in ui.painter.texts if t[5] in ("0.5", "500")]
     assert first, "the dwell cells are drawn"
+    errors = [r["error"] for r in ui.app.model.sweep_rows() if r["error"] != "—"]
+    low, high = min(errors, key=float), max(errors, key=float)
     ui.click("Error (%)")  # ascending: the smallest first
     assert ui.drawn("▴ Error (%)")
-    ys = {t[5]: t[1] for t in ui.painter.texts if t[5] in ("314.8", "4.5")}
-    assert ys["4.5"] < ys["314.8"]
+    ys = {t[5]: t[1] for t in ui.painter.texts if t[5] in (low, high)}
+    assert ys[low] < ys[high]
     ui.click("▴ Error (%)")  # again: descending
     ui.frame(3)
     assert ui.drawn("▾ Error (%)")
-    ys = {t[5]: t[1] for t in ui.painter.texts if t[5] in ("314.8", "4.5")}
-    assert ys["314.8"] < ys["4.5"]  # the largest error is the first row
+    ys = {t[5]: t[1] for t in ui.painter.texts if t[5] in (low, high)}
+    assert ys[high] < ys[low]  # the largest error is the first row
