@@ -110,4 +110,4 @@ model.save(f"{model.export_basename()}.tif")
 - Introduction: [Introduction to imaging](docs/getting_started/intro_imaging.md)
 - Theory: [The point-spread function: what a focused lens actually makes](docs/concepts/point_spread_function.md)
 - Guide: [The PSF calculator: the focus your objective actually makes](docs/guides/72_psf_calculator.md)
-- Literature: [10.1098/rspa.1959.0200](https://doi.org/10.1098/rspa.1959.0200); [10.1364/OPTICA.399600](https://doi.org/10.1364/OPTICA.399600); [10.1038/s41566-025-01695-0](https://doi.org/10.1038/s41566-025-01695-0)
+- Literature: {cite}`richards1959`; {cite}`sroda2020`; {cite}`zunino2025`

@@ -1,4 +1,4 @@
-# Docking & Screening
+# Rigid-body docking
 
 Move molecules as rigid bodies until the distances between their dyes agree with those measured by FRET, or find the structures of a library that agree best. The positions of the dyes come from their accessible volumes. The lower the score, the better.
 

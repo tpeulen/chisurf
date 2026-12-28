@@ -73,4 +73,4 @@ between detectors — and N_cross = ⟨a⟩⟨b⟩/C.
 - Introduction: [Introduction to imaging](docs/getting_started/intro_imaging.md)
 - Theory: [Number & Brightness: molecule number and oligomeric state from pixel fluctuations](docs/concepts/number_and_brightness.md)
 - Guide: [Number & Brightness](docs/guides/67_number_and_brightness.md)
-- Literature: [10.1529/biophysj.107.114645](https://doi.org/10.1529/biophysj.107.114645); [10.1002/jemt.20526](https://doi.org/10.1002/jemt.20526)
+- Literature: {cite}`digman2008b`; {cite}`dalal2008`

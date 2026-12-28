@@ -65,11 +65,20 @@ def _without_code(text: str) -> str:
 
 
 @functools.cache
+def _labels(path: Path) -> frozenset[str]:
+    """The ``(label)=`` lines of a page."""
+    if not path.is_file():
+        return frozenset()
+    prose = _without_code(path.read_text(encoding="utf-8"))
+    return frozenset(re.findall(r"^\(([A-Za-z0-9_.:-]+)\)=", prose, re.M))
+
+
+@functools.cache
 def _targets(path: Path) -> frozenset[str]:
     """What ``#...`` may name on a page: its labels, its headings and the names of its figures."""
     text = path.read_text(encoding="utf-8")
     prose = _without_code(text)
-    found = set(re.findall(r"^\(([A-Za-z0-9_.:-]+)\)=", prose, re.M))
+    found = set(_labels(path))
     found |= {slugify_heading(h) for h in re.findall(r"^#{1,6}\s+(.+?)\s*$", prose, re.M)}
     found |= set(re.findall(r"^[ \t]*:name:[ \t]*(\S+)", text, re.M))
     found |= set(re.findall(r"<a (?:id|name)=\"([^\"]+)\"", text))
@@ -219,6 +228,8 @@ def test_every_link_of_the_help_leads_somewhere(path):
             outside = target.startswith(("http://", "https://", "mailto:"))
             why = "" if outside else "not in docs/"
             why = _dead(page) if page is not None else why
+            if not why and page is not None and page.label in _labels(DOCS / f"{page.path}.md"):
+                why = "name the heading: the web page resolves no label in the link to a file"
         if why:
             dead[target] = why
     assert not dead

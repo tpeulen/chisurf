@@ -99,5 +99,5 @@ The lifetime sets the range of rotation times that can be measured. Slower rotat
 - Guide: [Fluorescence lifetime and anisotropy decay fitting](docs/guides/10_lifetime_anisotropy_fitting.md)
 - Guide: [Background rates](docs/guides/15_background_rates.md)
 - Manual: [Anisotropy Wizard](docs/manual/anisotropy_wizard.md)
-- Manual: [Files of decays, VV/VH pairs](docs/reference/file_formats/tcspc_files.md#tcspc-txtcsv)
+- Manual: [Files of decays, VV/VH pairs](docs/reference/file_formats/tcspc_files.md#txtcsv)
 - Literature: {cite}`koshioka1995`; {cite}`erdelyi2014`; {cite}`schaffer1999`

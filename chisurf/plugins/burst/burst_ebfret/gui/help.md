@@ -93,4 +93,4 @@ bound is preferred — when two differ by less than the precision, run longer.
 - Introduction: [Introduction to single-molecule burst analysis](docs/getting_started/intro_bursts.md)
 - Theory: [ebFRET: variational-Bayes HMM of binned traces](docs/concepts/ebfret.md)
 - Guide: [Hidden Markov analysis of binned FRET traces (ebFRET)](docs/guides/20_ebfret_binned_hmm.md)
-- Literature: [10.1016/j.bpj.2013.12.055](https://doi.org/10.1016/j.bpj.2013.12.055); [10.1016/j.bpj.2009.09.031](https://doi.org/10.1016/j.bpj.2009.09.031)
+- Literature: {cite}`vandemeent2014`; {cite}`bronson2009`
