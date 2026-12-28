@@ -17,21 +17,13 @@ def load_vector(
     ext = path.suffix.lower()
 
     if ext in (".spc", ".ptu", ".ht3", ".tttr"):
-        import tttrlib
-
         try:
-            # tttrlib.TTTR handles most formats automatically
-            if ext == ".spc":
-                try:
-                    data = tttrlib.TTTR(str(path), "SPC-130")
-                except Exception:
-                    data = tttrlib.TTTR(str(path))
-            else:
-                data = tttrlib.TTTR(str(path))
-
             from chisurf.plugins.core.formats.photon_views import photons_only
+            from chisurf.plugins.core.formats.staging import open_tttr
 
-            data = photons_only(data)
+            # SPC-130 only for a file that does not name its format itself
+            routine = "SPC-130" if ext == ".spc" else None
+            data = photons_only(open_tttr(str(path), routine, apply_lut=False))
             header = data.get_header()
             n_tac = header.number_of_micro_time_channels
             hist = np.zeros(n_tac, dtype=np.float64)
