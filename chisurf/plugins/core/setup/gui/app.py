@@ -696,6 +696,8 @@ class UnifiedSettingsApp(ImApp):
                 tooltip=tr("Filter the destinations by name."),
             )
             self.item_rects["search"] = im.get_item_rect()
+            below = sum(self.item_rects["search"][1::2])  # the list, without the buttons above it
+            self.item_rects["destinations"] = (0.0, below, left, body - below)
             if changed and self.filter:
                 self.tour.notify_used("search")
             shown = visible_panels(self.panels, self.filter)

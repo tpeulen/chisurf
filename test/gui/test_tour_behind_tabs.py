@@ -82,8 +82,11 @@ def test_an_old_place_of_a_control_is_not_marked(tool):
     assert "fit" in tool.item_rects
     tool.docks.focus("notes")
     tool.driver.frame(2)
+    tool.gui = tool  # a tool may hold the same dictionary twice
+    place = tool.item_rects["fit"]
     tool.tour.start(1)
     assert tool.tour.target_rect() is None
+    assert tool.item_rects["fit"] == place  # the tool itself still reads it
 
 
 def test_without_the_control_every_tab_stays_where_it_was(tool):

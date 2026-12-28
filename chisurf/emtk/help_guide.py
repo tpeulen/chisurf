@@ -359,6 +359,10 @@ def place_tour_card(
     return clamp(*cands[4])
 
 
+class _OldPlace(tuple):
+    """Where a control was drawn before the step of the tour that points at it."""
+
+
 class EmTkGuidedTour:
     """An interactive step-by-step Guided Tour rendered 100% inside EMTK."""
 
@@ -609,7 +613,14 @@ class EmTkGuidedTour:
         key = self._target_key(step.get("target"))
         if not key:
             return None
-        rect = self.get_target_rect(key) if callable(self.get_target_rect) else None
+        # a place from before this step does not count, but others may still read it
+        old = [p for p in self._places() if isinstance(p.get(key), _OldPlace)]
+        kept = [places.pop(key) for places in old]
+        try:
+            rect = self.get_target_rect(key) if callable(self.get_target_rect) else None
+        finally:
+            for places, place in zip(old, kept):
+                places[key] = place
         if rect is not None and key == self.INPUT_ROWS:
             return self._with_input_buttons(rect)
         return rect if rect is not None else self._dock_rect(step, key)
@@ -641,18 +652,22 @@ class EmTkGuidedTour:
         return getattr(window, "frame", None) or manager.tab_rect(name)
 
     def _forget_old_place(self, step: dict[str, Any]) -> None:
-        """Drop the place a step's control was drawn at before this step.
+        """Mark the place a step's control was drawn at before this step as old.
 
         A tool keeps the places of what it drew last; a control behind another tab has not been
-        drawn since, and its old place would mark something else.
+        drawn since, and its old place would mark something else. Drawing it again replaces it.
         """
         key = self._target_key(step.get("target"))
-        for holder in (self.owner, getattr(self.owner, "gui", None)):
-            places = getattr(holder, "item_rects", None)
-            if isinstance(places, dict):
-                places.pop(key, None)
-        for form in self._forms():
-            form.rects.pop(key, None)
+        for places in self._places():
+            if places.get(key) is not None:
+                places[key] = _OldPlace(places[key])
+
+    def _places(self) -> list[dict]:
+        """Where the tool remembers the places of its controls, each dictionary once."""
+        holders = (self.owner, getattr(self.owner, "gui", None))
+        found = [getattr(holder, "item_rects", None) for holder in holders]
+        found += [form.rects for form in self._forms()]
+        return list({id(p): p for p in found if isinstance(p, dict)}.values())
 
     def _look_behind_tabs(self, shown: bool) -> bool:
         """Bring the tab forward that holds the step's control; ``True`` while still looking.
