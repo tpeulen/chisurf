@@ -98,7 +98,7 @@ def _wait(driver, seconds, always_animated=False):
     Workers that bypass the job gate show only in the tool's request for frames, so that counts
     too -- unless the tool animates all the time (*always_animated*: a game).
     """
-    from chisurf.emtk import job_gate
+    from chisurf.emtk import idle, job_gate
 
     end = time.monotonic() + seconds
     driver.frame(2)
@@ -107,7 +107,8 @@ def _wait(driver, seconds, always_animated=False):
             driver.settle(timeout=max(0.1, min(5.0, end - time.monotonic())))
         except TimeoutError:
             continue
-        if not job_gate.active() and (always_animated or not _animating(driver)):
+        at_work = job_gate.active() or idle.at_work(driver.app) or _animating(driver)
+        if not job_gate.active() and (always_animated or not at_work):
             driver.frame(3)
             return True
         time.sleep(0.01)

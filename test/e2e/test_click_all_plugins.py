@@ -63,12 +63,21 @@ VARIANTS = {
     "zoom_125": {"size": (800, 600), "driver": "realistic", "zoom": 1.25},
     # Loads the tool's example and presses what the sweep skips: run, fit, compute (compute_sweep.py).
     "compute": {"size": (1100, 720), "compute": True},
+    # Every step of the tool's guided tour, to Finish (tour_sweep.py); its own test, all tools.
+    "tour": {"size": (1100, 720), "tour": True},
 }
+#: Variants with a test of their own over the whole catalogue: not part of the sampled matrix.
+OWN_TEST = frozenset({"tour"})
 #: Seconds a worker may take where the usual 120 are too few on a slow machine; below pytest's 300.
 #: imaging_tools holds 17 tools with about 650 controls (105 s on a CI runner); the demo of img_flow
 #: is a simulation that runs twice (2 x 44 s on a busy server, a third of that on a runner);
 #: intensity_trace and setup took 58 s and 48 s on a runner, four times that on a busy server.
 WORKER_SECONDS = {"imaging_tools": 280, "img_flow": 280, "intensity_trace": 280, "setup": 280}
+
+#: Tools without a Guide on purpose, with the reason.
+NO_GUIDE = {
+    "agent": "the assistant answers questions itself (test_agent_panel: no Guide or ? button)",
+}
 
 #: The variant this worker runs (``--variant``); ``{}`` is the base sweep.
 VARIANT: dict = {}
@@ -86,14 +95,14 @@ def matrix_cases(ids, mode=None, sample=None):
     if mode in ("", "off", "0", "none"):
         return []
     if mode == "full":
-        return [(v, i) for v in VARIANTS for i in ids]
+        return [(v, i) for v in VARIANTS if v not in OWN_TEST for i in ids]
     if mode != "sample":
         chosen = [v.strip() for v in mode.split(",") if v.strip() in VARIANTS]
         return [(v, i) for v in chosen for i in ids]
     count = int(sample or os.environ.get("CHISURF_E2E_MATRIX_SAMPLE", "3"))
     seed = os.environ.get("CHISURF_E2E_MATRIX_SEED", "0")
     cases = []
-    for variant in VARIANTS:
+    for variant in (v for v in VARIANTS if v not in OWN_TEST):
         ranked = sorted(
             ids, key=lambda i: hashlib.sha256(f"{seed}:{variant}:{i}".encode()).hexdigest()
         )
@@ -231,7 +240,7 @@ def _isolated(plugin_id, mode, variant=None):
         command += ["--variant", variant]
         # A realistic click takes 8 frames, not 3; a big window draws more per frame.
         timeout *= 3.0 if VARIANTS[variant].get("driver") == "realistic" else 1.5
-        if VARIANTS[variant].get("compute"):
+        if VARIANTS[variant].get("compute") or VARIANTS[variant].get("tour"):
             timeout *= 2.0  # real calculations, not frames
     try:
         completed = subprocess.run(
@@ -284,6 +293,13 @@ def test_emtk_plugin_real_use(variant, plugin_id):
 
 
 @pytest.mark.e2e
+@pytest.mark.parametrize("plugin_id", [i for i in IDS_EMTK if i not in NO_GUIDE], ids=str)
+def test_guided_tour_reaches_its_last_step(plugin_id):
+    """Every step of the tour points at a drawn control, can be done, and Finish ends it."""
+    _isolated(plugin_id, "emtk", "tour")
+
+
+@pytest.mark.e2e
 @pytest.mark.parametrize("plugin_id", IDS_ACTION, ids=str)
 def test_action_plugin_resolves_to_a_callable(plugin_id):
     """An action entrypoint opens no window: prove its target imports and is callable.
@@ -321,6 +337,9 @@ def _guards(stack, result):
         """Open/folder dialogs take the plugin's demo; save dialogs and demo-less ones cancel."""
         result["dialogs_closed"] += 1
         mode, filters = getattr(dialog, "mode", "open"), getattr(dialog, "filters", ())
+        named = result.pop("dialog_choice", None)  # the entry a tour step tells the user to take
+        if named and os.path.exists(os.path.join(dialog.directory, named)):
+            return [os.path.join(dialog.directory, named)]
         chosen = demo_choice(result.get("demo_dir"), mode, filters)
         if not chosen and mode == "open" and result.get("stub_dir"):
             chosen = stub_file(result["stub_dir"], filters)
@@ -392,7 +411,8 @@ def _guards(stack, result):
                 no_external_process()
             super().__init__(args, *rest, **kwargs)
 
-    popen = OwnPythonOnly if VARIANT.get("compute") else no_external_process
+    computes = VARIANT.get("compute") or VARIANT.get("tour")
+    popen = OwnPythonOnly if computes else no_external_process
     stack.enter_context(patch.object(subprocess, "Popen", popen))
     for method in dir(os):
         if method.startswith(("exec", "spawn")) or method in ("system", "popen", "startfile"):
@@ -537,10 +557,6 @@ def provision_demo(plugin_id, scratch, result=None):
 
 #: The generated Input section's table, which guides await as "pick a row".
 WORKSPACE_TABLE = "workspace_input_rows"
-#: Tools without a Guide on purpose, with the reason.
-NO_GUIDE = {
-    "agent": "the assistant answers questions itself (test_agent_panel: no Guide or ? button)",
-}
 
 
 def seed_workspace(plugin_id, scratch, result):
@@ -666,7 +682,8 @@ def dialog_open(app):
     """Recognize native modal/file state without opening or selecting a resource."""
     for owner in (app, getattr(app, "model", None)):
         if owner is not None and any(
-            getattr(owner, name, None) not in (None, False) for name in ("dialog", "file_dialog")
+            getattr(owner, name, None) not in (None, False, "")
+            for name in ("dialog", "file_dialog")
         ):
             return True
     # A stack of open modals (burst_ebfret's ``gui.dialogs``): open while it is not empty.
@@ -678,24 +695,10 @@ def dialog_open(app):
 
 
 def tour_for(app):
-    """Resolve real native guide owner aliases without inventing a fake tour."""
-    owners = [app]
-    for name in ("header_gui", "help_window", "help", "guide_owner"):
-        owner = getattr(app, name, None)
-        if owner is not None:
-            owners.append(owner)
-    # Calculator ImApps compose a stored phasor_gui/fcs_gui/etc. renderer.
-    owners.extend(
-        owner
-        for name, owner in getattr(app, "__dict__", {}).items()
-        if name.endswith("_gui") and owner not in owners
-    )
-    for owner in owners:
-        for name in ("tour", "guide"):
-            tour = getattr(owner, name, None)
-            if all(callable(getattr(tour, method, None)) for method in ("start", "next", "stop")):
-                return tour
-    return None
+    """The tool's guided tour, found the way the program finds it."""
+    from chisurf.emtk.help_guide import tour_for as find
+
+    return find(app)
 
 
 #: The app the worker is driving, for helpers that need its dock managers.
@@ -2566,11 +2569,18 @@ def run_one(plugin_id, mode, variant=None):
                 from mmfdb.repository import MFDatabase
 
                 MFDatabase(env["MMFDB_DATABASE_PATH"]).close()
-                demo_dir = provision_demo(plugin_id, scratch, result) if mode == "emtk" else None
+                # A tour is walked as by a new user: no data in the workspace, no demo file at hand.
+                fresh = bool(VARIANT.get("tour"))
+                demo_dir = (
+                    provision_demo(plugin_id, scratch, result)
+                    if mode == "emtk" and not fresh
+                    else None
+                )
                 if demo_dir:
                     result["demo_dir"] = str(demo_dir)
                 result["stub_dir"] = str(Path(scratch) / "stubs")
-                seed_workspace(plugin_id, scratch, result)
+                if not fresh:
+                    seed_workspace(plugin_id, scratch, result)
                 _guards(stack, result)
                 with warnings.catch_warnings(record=True):
                     warnings.simplefilter("always")
@@ -2578,6 +2588,12 @@ def run_one(plugin_id, mode, variant=None):
                         from test.e2e.compute_sweep import compute
 
                         compute(sys.modules[__name__], plugin_id, result, directory / f"{stem}.png")
+                    elif VARIANT.get("tour"):
+                        from test.e2e.tour_sweep import walk_tour
+
+                        walk_tour(
+                            sys.modules[__name__], plugin_id, result, directory / f"{stem}.png"
+                        )
                     else:
                         _native(plugin_id, result, directory / f"{stem}.png")
                 # A refused network/process attempt is evidence, not a failure by itself: the
