@@ -9,6 +9,9 @@ decay, an instrument response, a correlation curve? Which detector channel recor
 is it? The answers are stored with the curves in one file, a *curve set* (`.curves.pto`), so that
 later tools can pair a sample with its IRF and VV with VH without asking again.
 
+[Load example](chisurf:example/formats) adds a simulated decay of one dye with its setup: one column
+of numbers that holds two curves, VV and then VH. Lifetime 4 ns, rotation time 1.5 ns.
+
 ## Steps
 
 1. **Setup** – choose the **Detector setup** the curves were measured with. No setup yet? Define one

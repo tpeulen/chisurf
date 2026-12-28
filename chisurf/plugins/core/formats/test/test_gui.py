@@ -123,3 +123,25 @@ def test_dropped_setup_and_written_set_go_back(tmp_path):
     m.edited(m.rows[1], "channel", "G|G/0")
     m.output_path = str(tmp_path / "x.curves.pto")
     assert m.write() is not None and written == [tmp_path / "x.curves.pto"]
+
+
+def test_the_example_is_assigned_and_written_without_replacing_an_older_one():
+    from chisurf.plugins.core.formats import example
+
+    app = create_app()
+    m = app.model
+    written = []
+    m.on_written = written.append
+    for _ in range(2):
+        app.load_example()
+        draw(app)
+        assert [r["check"] for r in m.rows] == ["ok VV", "ok VH"]
+        vv, vh = (s.counts for s in m.slices)
+        # one scale for both polarisations: VV starts higher, the tails agree
+        assert vv.sum() > 1.05 * vh.sum()
+        assert vv[-128:].sum() == pytest.approx(vh[-128:].sum(), rel=0.05)
+        assert m.write() is not None, m.status_text
+    assert len(set(written)) == 2, "the second press wrote over the first curve set"
+    curves = read_curves_container(written[0]).curves
+    assert [c.channels[0]["polarization"] for c in curves] == ["VV", "VH"]
+    assert float(m.dx) == example.CHANNEL_WIDTH
