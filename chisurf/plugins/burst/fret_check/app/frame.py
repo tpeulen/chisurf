@@ -29,6 +29,8 @@ from emtk.app import ImApp
 from emtk.docking import DockManager, Region, Split
 from emtk.view_form import FormState, draw_form, find_section
 
+from chisurf.plugins.emtk_layout import tool_header
+
 from .. import jobs
 from . import plots
 from .ndx_view import NdxView
@@ -66,7 +68,7 @@ WELCOME = (
     "page, compiled to WebAssembly). Nothing is uploaded, and no data ends up on any server.\n\n"
     "Pick a photon stream in the Input section below (TTTR files -- PicoQuant PTU/HT3/T3R, Becker & "
     "Hickl SPC, SM, PTO, ... -- dropped on the ChiSurf window are listed there), "
-    "or simulate an example under Measurement > Try it without a file. The experiment -- cw, PIE "
+    "or press Load example (more examples: Try it without a file). The experiment -- cw, PIE "
     "or µsALEX, which detector is donor or acceptor, polarization -- is detected from the photons.\n\n"
     "New here? Press Guide."
 )
@@ -322,6 +324,12 @@ class SmFretApp(ImApp):
         def draw(win_box) -> None:
             if key in PANELS:
                 if key == "measurement":
+                    tool_header(
+                        self,
+                        example=self.session.simulate,
+                        example_tip="Simulate the example chosen under Try it without a file and analyse it.",
+                        enabled=not self.session.busy,
+                    )
                     if self._plots is None and self._pending is None:
                         im.text_wrapped(WELCOME)
                         im.separator()
@@ -331,6 +339,10 @@ class SmFretApp(ImApp):
                 draw_form(
                     find_section(VIEW, PANELS[key]), self.session, self.forms[key], titles=False
                 )
+                return
+            if self._plots is not None and self.session.exp is None:
+                # A new measurement is being read: the plots still hold the one before it.
+                plots.empty(self.session.status or "Reading the measurement ...")
                 return
             if self._plots is None:
                 plots.empty(

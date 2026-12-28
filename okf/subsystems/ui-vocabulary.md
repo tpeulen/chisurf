@@ -95,6 +95,8 @@ translated through `tr()`; their six-locale rows live in
 | `cancel` | ✕ | Cancel | button | Stop or dismiss without applying the change. | yes |
 | `close` | ✕ | Close | button | Close this window. | yes |
 | `example` | 🧪 | Load example | button | Load a built-in example to try this tool. | yes |
+| `step_help` | ❓ | Step help | button | Open the help for this step. | no |
+| `step_guide` | 📖 | Step guide | button | Start a step-by-step tour of this step. | no |
 
 **Why some tooltips are fixed and others are not.** Help, Guide and Sound mean
 the same thing in every window, so their tooltip is the same everywhere and the
@@ -242,6 +244,7 @@ to `Glyphs`, checks every label and tooltip has a shared-catalogue row, and
 that the helper module stays Qt-free. Held files are named with a reason and
 the list can only shrink.
 
-See also: [Toolbar action vocabulary](gui-action-vocabulary.md) (the Qt
+See also: [Tool windows, layout and first steps](tool-window-layout.md) (where the buttons stand),
+[Toolbar action vocabulary](gui-action-vocabulary.md) (the Qt
 counterpart), [Help buttons and guided tours](gui-help-and-guides.md),
 [Games](chigame.md), [i18n](i18n.md).

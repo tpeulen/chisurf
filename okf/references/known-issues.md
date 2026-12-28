@@ -494,22 +494,11 @@ biased by the uncorrected leakage. Measure: run the scenario with `auto_calibrat
 `chisurf.plugins.burst.fret_check.jobs.analyse` and print `factors_used`; compare with the simulator's
 `Scenario` leakage. Blocks: trusting auto-calibrated α on PIE; explicit factors are unaffected.
 
-## Doc render sweep: inline code spans overlap the text after them (found 2026-10-25, open)
+## Doc render sweep: inline code spans overlap the text after them (found 2026-10-25, resolved 2026-12-28)
 
-status: open — owner: emtk (`emtk/widgets/markdown.py` inline layout, the atlas text path).
-`chisurf/plugins/core/help/test/test_emtk_doc_render_sweep.py` reports 18 overlaps at 800x600, every
-one an inline code span against the punctuation or text right after it (`chisurf/plugins/core/about/`
-drawn 189 px where the layout reserved 184 px before `).`; even one-letter spans, `b` against `/`).
-Same 18 at emtk c4c8940, so not the 2026-10-26 font work. Established: layout (`_layout_inline` →
-`warm`) and draw (`add_text` at `x0 + pad`) push the same `face(("code", False))` and both measure
-through the painter; the realistic recorder measures through the real painter too; the
-`font family 'monospace' is not available` warning comes only from `_code_face_available`'s probe
-(`font_render._face` has no case for the baked family) and is harmless. Tried and rejected: "measured
-in one face, drawn in another" — every painter maps `monospace` to the atlas on both paths. Next:
-trace one page (`concepts/application_identity.md`) at 800x600 and compare, for the code run, the
-layout's `measure(run)[0]` with the recorder's `measured_bounds` width; the ~0.19 px/char excess
-suggests per-glyph rounding on the draw/record side versus a scaled whole-string advance on the
-layout side.
+status: resolved 2026-12-28 — with emtk 0.1.61 `chisurf/plugins/core/help/test/test_emtk_doc_render_sweep.py`
+passes completely (21 tests, all help pages at 800x600 and full size). It had reported 18 overlaps, each an
+inline code span against the text right after it.
 
 ## Agent's distance-distribution fit is only validated on cw data: PIE window truncation unmeasured (found 2026-10-25)
 
@@ -8296,6 +8285,13 @@ causes, both in the average over the distances:
 **Open: three states and more.** They still take the collapsed probabilities and sampled occupation
 times, so their rates are fast by some tens of percent, and they do not nest the static model. The
 same points need quantiles of a law in two or more dimensions.
+
+**Open, found 2026-12-28: the last data point is in no fit.** The range is `[xmin, xmax)` everywhere,
+and the setter `Fit.xmax` clamps to `len - 1`, so the point with the last index is never used. The
+texts at *Last* say so since then. A change moves nearly every reference value a little (nine
+autoscale curves in `test/fitting` by 0.01 to 0.26 %), so it was left for the next round. Places:
+`chisurf/core/fitting/fit.py`, the setter and `initialise_fit_range`; the ranges the FCS reader
+proposes; `chisurf/server/services/fits.py`.
 
 **Found 2026-07-26 while adding typeset labels.** `pytest test/fitting` used to
 **abort the interpreter** part-way through (~47 %), so everything after it never

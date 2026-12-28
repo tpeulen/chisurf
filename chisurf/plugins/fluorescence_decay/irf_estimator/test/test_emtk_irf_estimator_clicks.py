@@ -131,7 +131,7 @@ def test_the_idle_window_offers_only_what_can_act(ui):
 
 
 def test_guide_and_help_buttons_are_pressed(ui):
-    ui.click("request_guide")
+    ui.click("guide")
     steps = len(ui.app.tour.steps)
     assert ui.app.tour.active and ui.shown(f"Step 1 of {steps}")
     ui.press_text("Next ►")
@@ -142,7 +142,7 @@ def test_guide_and_help_buttons_are_pressed(ui):
     assert ui.app.tour.step_idx == 2
     ui.press_text("Close Tour")
     assert not ui.app.tour.active
-    ui.click("request_help")
+    ui.click("help")
     assert ui.app.help_window.open
     ui.press_text(help_close_caption(), nth=-1)
     assert not ui.app.help_window.open
@@ -293,6 +293,48 @@ def test_estimate_runs_on_the_worker_and_fills_results_plot_and_buttons(loaded):
     assert loaded.app.form_model.enabled("request_save") and loaded.app.form_model.enabled(
         "request_transfer"
     )
+
+
+def test_a_decay_of_several_pulses_says_which_one_is_described(ui):
+    """Pulsed interleaved excitation: the estimate stopped with "array must not contain infs"."""
+    dt = 0.0625
+    t = np.arange(1024) * dt
+    decay = np.full(t.size, 2.0)
+    for at, tau, height in ((5.0, 2.5, 3e3), (26.0, 3.8, 9e3), (47.0, 2.0, 3e3)):
+        decay += np.where(t >= at, height * np.exp(-np.maximum(t - at, 0.0) / tau), 0.0)
+    app = ui.app
+    app.model.load_data(np.random.default_rng(3).poisson(decay), time_axis=t, source="PIE")
+    ui.draw(2)
+    ui.click("request_estimate")
+    ui.settle()
+    assert app.error == "" and app.model.status == "IRF estimation completed"
+    assert app.model.result.lifetime_ns == pytest.approx(3.8, rel=0.02)
+    assert ui.shown("The data hold 3 pulses, at 5.")
+    assert app.model.residual_series()["chi2r"] < 10.0  # the sharp edge; it was 1400
+    app.model.use_range_selection = True
+    app.model.range_bounds = [40 / dt, 1023]
+    ui.draw(2)  # the channel fields move the button
+    ui.click("request_estimate")
+    ui.settle()
+    assert app.model.result.lifetime_ns == pytest.approx(2.0, rel=0.03)
+    assert not ui.shown("The data hold")
+
+
+def test_the_burst_extraction_names_the_pulses_too():
+    from chisurf.plugins.fluorescence_decay.irf_estimator.core.extraction import irf_from_decay
+
+    dt = 0.0625
+    t = np.arange(1024) * dt
+    decay = np.full(t.size, 2.0)
+    for at, tau, height in ((5.0, 2.5, 3e3), (37.0, 3.8, 9e3)):
+        decay += np.where(t >= at, height * np.exp(-np.maximum(t - at, 0.0) / tau), 0.0)
+    counts = np.random.default_rng(4).poisson(decay).astype(float)
+    found = irf_from_decay([counts, counts])
+    assert "skewed Gaussian" not in found.text
+    assert [len(p) for p in found.info["pulses_bins"]] == [2, 2]
+    one = irf_from_decay([counts, counts], window=(0, 512))
+    assert found.info["lifetimes_bins"][0][0] * dt == pytest.approx(3.8, rel=0.03)
+    assert one.info["lifetimes_bins"][0][0] * dt == pytest.approx(2.5, rel=0.03)
 
 
 def test_auto_update_re_estimates_when_a_parameter_changes(estimated):
@@ -455,7 +497,7 @@ def test_a_handed_over_file_sets_label_time_axis_and_the_enabled_actions():
         assert app.model.source_text == "No data loaded"
         _receive(app, DECAY)
         assert _states(app) == [True, False, False]
-        assert app.model.source_text == str(DECAY)
+        assert app.model.source_text == DECAY.name
         n = len(app.model.decay_data_original)
         assert f"dt = {app.model.dt:.4f} ns" in app.model.time_axis_text()
         assert f"{n} pts" in app.model.time_axis_text()
@@ -532,7 +574,7 @@ def test_a_file_that_cannot_load_is_reported(tmp_path):
         strings = _draw(app).strings
         assert any(app.error in s for s in strings)
         _receive(app, DECAY)
-        assert not app.error and app.model.source_text == str(DECAY)
+        assert not app.error and app.model.source_text == DECAY.name
     finally:
         app.close()
 
@@ -565,7 +607,7 @@ def test_one_estimate_at_a_time_and_frames_only_while_running():
         assert app.start_estimate()
         assert not app.start_estimate()
         assert app.animating()
-        assert not app.form_model.enabled("load_example") and app.form_model.enabled("request_help")
+        assert not app.form_model.enabled("load_example")
         _wait(app)
         assert not app.animating() and app.model.result is not None
     finally:
@@ -725,7 +767,7 @@ def test_draws_empty_and_populated_with_every_control_inside_its_dock(size):
     try:
         strings = _draw(app, size).strings
         assert {"🔮  Estimate IRF", "Time axis: Not available", "N/A"} <= set(strings)
-        assert any("workspace" in s for s in strings)  # the Input section says how data gets in
+        assert "Add data" in " ".join(strings)  # the Input section says how data gets in
         _receive(app, DECAY)
         app.model.rl_iterations = 20
         app.start_estimate()
@@ -736,8 +778,8 @@ def test_draws_empty_and_populated_with_every_control_inside_its_dock(size):
             "workspace_input_rows",
             "request_save",
             "request_transfer",
-            "request_guide",
-            "request_help",
+            "guide",
+            "help",
             "dt",
             "manual_background",
             "use_range_selection",

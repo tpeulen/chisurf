@@ -26,7 +26,7 @@ def test_host_only_primary_reaches_real_factory(tmp_path, monkeypatch):
     path = Path(owner.__file__).with_name("window.view.json")
     original = path.read_bytes()
     spec = json.loads(original)
-    # Channel Definitions and Detectors are Advanced-mode controls since the
+    # Detector setup and Detectors are Advanced-mode controls since the
     # pipeline owns the setup: the contract holds with Advanced switched on.
     set_advanced_mode(True)
     app = attach_native_state("bva_primary", owner.create_app())
@@ -36,7 +36,7 @@ def test_host_only_primary_reaches_real_factory(tmp_path, monkeypatch):
         assert app.window_size == (1100, 720)
         Driver(app, size=app.window_size).draw(3)
         assert path.read_bytes() == original
-        assert {"run", "BVA Settings", "Channel Definitions", "bva_plot"} <= app.item_rects.keys()
+        assert {"run", "BVA Settings", "Detector setup", "bva_plot"} <= app.item_rects.keys()
     finally:
         app.close()
         set_advanced_mode(False)
@@ -108,7 +108,7 @@ def test_actual_worker_rows_static_line_and_photons_survive_host_views(tmp_path,
     from chisurf.plugins.burst.burst_bva.gui.app import create_app
 
     folder = build(tmp_path / "measurement", n_bursts=60, photons=120, seed=3)
-    set_advanced_mode(True)  # the Channel Definitions tab is an Advanced control
+    set_advanced_mode(True)  # the Detector setup tab is an Advanced control
     app = create_app()
     try:
         app.model.auto_update = False
@@ -127,7 +127,7 @@ def test_actual_worker_rows_static_line_and_photons_survive_host_views(tmp_path,
         channels = np.asarray(raw.routing_channels).copy()
         for size in ((1100, 720), (900, 650)):
             driver = Driver(app, size=size)
-            for tab in ("BVA Settings", "Channel Definitions", "Plot"):
+            for tab in ("BVA Settings", "Detector setup", "Plot"):
                 driver.draw(3)
                 driver.click(tab)
                 driver.draw(2)

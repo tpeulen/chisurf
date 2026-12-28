@@ -294,7 +294,7 @@ def test_an_explicit_on_request_wins_over_the_shell(shell, work, monkeypatch):
         app.model.precompute_after_scan = False
         open_folder(app, work)
         select_standalone(app, "m000.spc")
-        with pressing(monkeypatch, "TW"):
+        with pressing(monkeypatch, "Time windows"):
             frames(app, n=1)
         frames(app, n=2)
         assert received == ["open_time_window"] and shell.hosted == {}
@@ -322,7 +322,11 @@ def test_without_a_shell_the_buttons_stay_greyed(work, monkeypatch):
         open_folder(app, work)
         select_standalone(app, "m000.spc")
         states = button_states(app)
-        assert states["HMM"] is True and states["TW"] is True and states["NDX"] is True
+        assert (
+            states["Intensity trace"] is True
+            and states["Time windows"] is True
+            and states["Open in ndX"] is True
+        )
         assert not any(app.model.enabled(name) for name in HANDOFFS)
     finally:
         app.close()

@@ -11,6 +11,7 @@ import json
 import re
 import sys
 import time
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -107,7 +108,7 @@ def test_nothing_chosen_a_cancel_and_a_failure_are_answered(tmp_path):
     app = RotateTranslateApp()
     try:
         app.begin_save()
-        assert app.status == "Open a trajectory first."
+        assert app.status == "Pick a trajectory in the Input section first."
         app.model.set_trajectory(TRAJ)
         app.model.set_topology(TOP)
         app.begin_save()
@@ -200,6 +201,8 @@ def test_the_guide_points_at_real_controls_and_waits(monkeypatch):
     from emtk import im
 
     app = RotateTranslateApp()
+    # the action is greyed without a trajectory (Load example gives one, one step earlier)
+    app.action = replace(app.action, missing=lambda model: None, run=lambda model, path: None)
     size = (800, 600)
     try:
         _draw(app, size, painter=PixelPainter)
@@ -259,7 +262,6 @@ def test_the_guide_points_at_real_controls_and_waits(monkeypatch):
             press(button)
             assert not app.tour.awaiting, target
             app.dialog = None
-        assert app.status == "Open a trajectory first."
     finally:
         app.close()
 
@@ -272,7 +274,7 @@ def test_draws_empty_and_populated(size, tmp_path):
         strings = _draw(app, size).strings
         assert {
             "Rotation matrix",
-            "Translation [Ang.]",
+            "Translation (Å)",
             "💾  Save rotated/translated…",
             "Stride",
             "Log",

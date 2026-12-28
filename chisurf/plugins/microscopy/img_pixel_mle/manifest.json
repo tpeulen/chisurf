@@ -78,6 +78,7 @@
   "menu_hidden": true,
   "opened_from": "imaging_tools",
   "optional_requires": {
+    "formats": "*",
     "img_pixel_nb": "*"
   },
   "accepts": [

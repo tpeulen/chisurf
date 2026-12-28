@@ -396,20 +396,22 @@ class EmTkGuidedTour:
         self._to_reveal = False
         self._trial_frames = 0
         self._tabs_before: list[tuple[Any, dict]] = []
+        #: The highlighted control was pressed and is greyed: the step can be passed without it.
+        self._refused = False
         self.get_target_rect = get_target_rect
         self.on_step_change = on_step_change
         self.active = False
         self.step_idx = 0
         #: Where the user dragged the card to, relative to the automatic placement.
         self.card_offset = (0.0, 0.0)
+        #: Where the card was drawn last ``(x, y, w, h)``; what lies under it takes no input.
+        self.card_rect: tuple[float, float, float, float] | None = None
         self._card_drag = False
         self.overflow = 0.0
         #: What the measured height lacked, for the step and width it was seen at.
         self._lacking: tuple[tuple, float] = ((), 0.0)
         #: The tour of the window this tool is a step of: it may point at this tool's controls.
         self.parent: EmTkGuidedTour | None = None
-        #: Where the card was drawn last (x, y, w, h).
-        self.card_rect: tuple[float, float, float, float] | None = None
         #: Folder relative links of the steps resolve against (the guide's own folder).
         self.base_dir: Path | None = None
         #: One step is shown on its own, because a link pointed at its control (:meth:`point_at`).
@@ -437,7 +439,7 @@ class EmTkGuidedTour:
             return
         self.active = True
         self.pointing = False
-        self._step_used = False
+        self._step_used = self._refused = False
         self._missing_frames = 0
         self.step_idx = max(0, min(step, len(self.steps) - 1))
         self._notify_change()
@@ -479,7 +481,7 @@ class EmTkGuidedTour:
         """Advance to the next step, or finish if on the last step."""
         if self.awaiting:
             return
-        self._step_used = False
+        self._step_used = self._refused = False
         self._missing_frames = 0
         if self.step_idx >= len(self.steps) - 1:
             self.stop()
@@ -490,7 +492,7 @@ class EmTkGuidedTour:
     def prev(self) -> None:
         """Go back to previous step."""
         if self.step_idx > 0:
-            self._step_used = False
+            self._step_used = self._refused = False
             self._missing_frames = 0
             self.step_idx -= 1
             self._notify_change()
@@ -539,6 +541,7 @@ class EmTkGuidedTour:
             and not self.pointing
             and self.steps[self.step_idx].get("await")
             and not self._step_used
+            and not self._refused
             and self._missing_frames < self.MISSING_FRAMES
         )
 
@@ -779,6 +782,12 @@ class EmTkGuidedTour:
         shown = not target or target_rect is not None or not callable(self.get_target_rect)
         looking = self._look_behind_tabs(shown)
         self._missing_frames = 0 if shown else self._missing_frames + (not looking)
+        # Nor for one that is greyed because its input is missing: pressed, no item takes the press.
+        if self.awaiting and target_rect and ctx.io.mouse_clicked[0]:
+            (tx, ty, tw, th), (mx, my) = target_rect, ctx.io.mouse_pos
+            if tx <= mx < tx + tw and ty <= my < ty + th and not im.is_any_item_active():
+                self._refused = True
+                _safe_request_frame()
 
         # The card is as tall as its text, measured at the width it is drawn at, up to 60 % of the
         # window; a longer text scrolls. An estimate from the number of characters cut the last lines
@@ -794,6 +803,13 @@ class EmTkGuidedTour:
         started = self.step_idx > 0 and bool(self.steps[self.step_idx - 1].get("await"))
         if started and at_work(self.owner):
             hint = tr("⏳ Still calculating: the result appears here when it is ready.")
+        if self._refused and not self._step_used:
+            hint = tr("💡 {hint}").format(
+                hint=tr(
+                    "The highlighted control takes no click now. Its tooltip says what it needs; "
+                    "you can also go on without it."
+                )
+            )
         links = [
             link
             for link in step.get("links") or ()

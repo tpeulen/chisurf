@@ -19,12 +19,12 @@
           "type": "choice",
           "target": "convolve",
           "attr": "mode",
-          "label": "Type",
+          "label": "Excitation",
           "options": [
             "per",
             "exp",
             "full"
-          ],
+          ], "labels": ["Periodic", "Single pulse", "Full"],
           "style": "radio",
           "description": "Excitation scheme for the IRF convolution.",
           "descriptions": ["Periodic excitation: the decay wraps around the repetition period (pulsed laser, tails overlap).", "Single excitation, truncated at the histogram window; no wrap-around.", "Full (numpy) convolution of one excitation with the model, without wrap-around."]
@@ -159,6 +159,7 @@
             "vh",
             "vv/vh"
           ],
+          "labels": ["VM (magic angle)", "VV (parallel)", "VH (perpendicular)", "VV/VH (both together)"],
           "description": "Measured polarization: vm = magic angle, vv / vh = parallel / perpendicular detection, vv/vh = both fitted together."
         },
         {

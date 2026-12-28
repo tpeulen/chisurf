@@ -107,4 +107,6 @@ docks:
 # that the theme's blue tab colour is not mistaken for Documentation.
 neutral:
   dark: {fill: "#4A4A50", text: "#FFFFFF", ink: "#B8B8BE"}
-  light: {fill: "#4A4A50", text: "#FFFFFF", ink: "#4A4A50"}
+  # lighter than the dark theme's: the buttons of a neutral dock are tinted with it, and a dark
+  # grey left them looking switched off on a white window
+  light: {fill: "#686C76", text: "#FFFFFF", ink: "#4A4A50"}

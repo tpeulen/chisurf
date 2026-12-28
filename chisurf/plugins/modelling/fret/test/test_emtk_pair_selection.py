@@ -362,12 +362,9 @@ def test_a_workspace_structure_becomes_the_topology(inputs):
 
 def test_failures_are_reported_in_a_message_and_the_status_line(inputs):
     ui = Ui(make_app(), (1200, 800))
-    ui.click("run")  # no trajectory
-    assert ui.app.session.wait(60)
-    ui.draw(3)
-    assert ui.app.modal is not None and ui.shown("Trajectory file does not exist")
-    ui.press_text("OK")
-    assert ui.app.modal is None and ui.shown("FRET pair selection failed")
+    ui.click("run")  # no trajectory: greyed, the window says what comes first
+    assert not ui.app.session.running and ui.app.modal is None
+    assert ui.shown("Pick a trajectory in the Input section first.")
     ui2 = ready(inputs, residues="1")  # one residue is no pair
     run_and_wait(ui2)
     assert ui2.shown("Need at least 2 valid residues")

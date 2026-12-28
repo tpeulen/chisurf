@@ -71,26 +71,13 @@ def test_fixed_nuisance_values_are_honored_by_actual_solver():
     assert result["irf_background"] == pytest.approx(0.1)
 
 
-def test_real_lcurve_and_sampling(tmp_path):
+def test_real_lcurve():
     m = model()
     m.settings.tau_bins = 4
     m.run()
     curve = execute_job({"kind": "lcurve", "snapshot": m.snapshot()})
     assert len(curve["log10_nu"]) == 16
     assert np.isfinite(curve["chi2r"]).all()
-    m.sample_steps = 10
-    m.sample_thin = 1
-    m.sample_walkers = 10
-    m.sample_substeps = 5
-    m.sample_nprocs = 1
-    m.sample_vectorized = True
-    stats = execute_job(
-        {"kind": "sample", "snapshot": m.snapshot(), "result": m.result, "folder": str(tmp_path)}
-    )
-    assert stats["n_samples"] > 0
-    assert len(stats["p_mean"]) == 4
-    assert (tmp_path / "sampling.npz").is_file()
-    assert (tmp_path / "sampling_project.json").is_file()
 
 
 def test_actual_isolated_worker_completes():
@@ -107,19 +94,38 @@ def test_actual_isolated_worker_completes():
         jobs.close()
 
 
+def test_a_job_without_a_result_says_whether_it_was_stopped_or_why_it_failed():
+    from chisurf.plugins.fluorescence_decay.maxent_decay.gui.controller import MEMJobs
+
+    jobs = MEMJobs(model())
+    jobs.kind = "run"
+    jobs.output = ["Traceback (most recent call last):", "ValueError: the IRF is empty", ""]
+    assert jobs._not_finished(1) == "MEM failed: the IRF is empty"
+    jobs.output = []
+    assert jobs._not_finished(-9) == "MEM failed: the process ended with code -9"
+    try:
+        jobs.start("run")
+        jobs.cancel()
+        assert jobs.model.status == "MEM cancelled. Previous results kept."
+        # an import warning of a library was shown as the state of the run
+        assert not any("Warning" in line for line in jobs.output)
+    finally:
+        jobs.close()
+
+
 def test_legacy_and_native_preferences_preserve_user_choices():
     m = MEMModel()
     m.restore_preferences(
         {
             "tau_grid": {"min": 0.2, "max": 8.0, "bins": 32},
             "fret": {"R0": 54.0, "period_ns": 12.0, "use_periodic": True},
-            "sampling_defaults": {"steps_total": 77, "vectorized": None},
+            "sampling_defaults": {"steps_total": 77},  # of an earlier version: ignored
             "lcurve_span_decades": {"left": 3.0},
         }
     )
     assert (m.settings.tau_min, m.settings.tau_max, m.settings.tau_bins) == (0.2, 8.0, 32)
     assert m.settings.R0 == 54.0 and m.settings.period == 12.0 and m.use_periodic
-    assert m.sample_steps == 77 and m.lcurve_left == 3.0
+    assert m.lcurve_left == 3.0
     restored = MEMModel()
     restored.restore_preferences(m.parameters())
     assert restored.parameters() == m.parameters()

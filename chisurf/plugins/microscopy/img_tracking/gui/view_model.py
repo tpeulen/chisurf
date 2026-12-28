@@ -130,7 +130,7 @@ class ImgTrackingViewModel:
         if self.use_simulation:
             return ""
         if not self.filename:
-            return "Load an image stack, or tick Simulate."
+            return "Pick an image stack in the Input section, or tick Simulate."
         if not pathlib.Path(self.filename).exists():
             return f"{pathlib.Path(self.filename).name} does not exist."
         return ""

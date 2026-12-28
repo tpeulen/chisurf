@@ -139,6 +139,18 @@ def give(app, *paths):
     deliver(app, spec, {"files": [str(p) for p in paths]})
 
 
+def assert_greyed(app, name, reason):
+    """The button does nothing when pressed; its tooltip says what is missing."""
+    draw(app)
+    x, y, w, h = app.item_rects[name]
+    app.pointer_move(x + w / 2, y + h / 2)  # before the click: a click hides the tooltip
+    draw(app)
+    time.sleep(0.6)  # the tooltip's delay
+    assert reason in shown(app)
+    press(app, name)
+    assert not app.controller.running and app.controller.dialog is None
+
+
 def load(app, measurement):
     give(app, measurement)
     assert app.model.files == [str(measurement)]
@@ -150,8 +162,7 @@ def load(app, measurement):
 def test_compute_without_files_says_why_and_a_click_on_a_loaded_demo_recovers_its_irf(
     app, measurement
 ):
-    press(app, "irf_bg_run")
-    assert "Please load TTTR files first." in shown(app) and not app.controller.running
+    assert_greyed(app, "irf_bg_run", "Needs photon files:")
     load(app, measurement)
     press(app, "irf_bg_run")
     assert app.controller.running and "Extracting IRF and background …" in shown(app)
@@ -176,7 +187,7 @@ def test_compute_without_files_says_why_and_a_click_on_a_loaded_demo_recovers_it
     assert (
         "Micro time (ns)" in strings
         and "IRF (normalised)" in strings
-        and "No IRF data available." not in " ".join(strings)
+        and "No result yet." not in " ".join(strings)
     )
 
 
@@ -291,7 +302,7 @@ def test_the_binning_field_and_the_channel_editors_microtime_binning_are_one_val
     type_into(app, "micro_time_binning", "4")
     reading = app.controller.channel_definition.model.data["tttr_reading"]
     assert reading["micro_time_binning"] == 4
-    press_text(app, "Channel definition", last=False)
+    press_text(app, "Detector setup", last=False)
     strings = draw(app).strings
     assert (
         "Microtime binning:" in strings and "4" in strings
@@ -302,8 +313,8 @@ def test_the_binning_field_and_the_channel_editors_microtime_binning_are_one_val
 
 
 def open_editor(app):
-    """Show the Channel definition dock tab: the one-page shared editor."""
-    press_text(app, "Channel definition", last=False)
+    """Show the Detector setup dock tab: the one-page shared editor."""
+    press_text(app, "Detector setup", last=False)
     assert "TTTR Reading Routine:" in draw(app).strings
 
 
@@ -380,9 +391,8 @@ def test_send_to_mle_before_a_result_then_with_a_receiver(measurement):
         mle_receiver=lambda patterns: (received.append(sorted(patterns)), len(patterns))[1]
     )
     try:
-        press(window, "send_to_mle")
-        assert window.controller.status == "Compute the IRF and background first."
-        assert "Compute the IRF and background first." in shown(window)
+        assert_greyed(window, "send_to_mle", "Press Compute first.")
+        assert received == []
         load(window, measurement)
         compute(window)
         press(window, "send_to_mle")
@@ -406,8 +416,7 @@ def test_send_to_mle_without_a_receiver_points_at_the_export(app, measurement):
 def test_export_mle_patterns_needs_a_result_then_writes_the_npz_with_every_pattern(
     app, measurement, tmp_path
 ):
-    press_text(app, "Export MLE patterns")
-    assert "Compute the IRF and background first." in shown(app) and app.controller.dialog is None
+    assert_greyed(app, "patterns", "Press Compute first.")
     load(app, measurement)
     compute(app)
     press_text(app, "Export MLE patterns")
@@ -480,7 +489,7 @@ def test_each_listed_file_has_a_remove_button_and_clear_files_drops_files_and_re
     compute(app)
     press_text(app, "Clear files")
     assert app.model.files == [] and not app.model.has_results()
-    assert "Files and results cleared." in shown(app) and "No IRF data available." in " ".join(
+    assert "Files and results cleared." in shown(app) and "No result yet." in " ".join(
         draw(app).strings
     )
 
@@ -537,7 +546,7 @@ def test_the_wheel_zooms_the_irf_plot(app, measurement):
 
 def test_the_dock_tabs_switch_between_the_parameters_and_the_channel_editor(app):
     assert "Burst Search & Baseline" in draw(app).strings
-    click(app, text_rect(draw(app), "Channel definition", last=False))
+    click(app, text_rect(draw(app), "Detector setup", last=False))
     strings = draw(app).strings
     assert "TTTR Reading Routine:" in strings and "Burst Search & Baseline" not in strings
     click(app, text_rect(draw(app), "IRF parameters"))

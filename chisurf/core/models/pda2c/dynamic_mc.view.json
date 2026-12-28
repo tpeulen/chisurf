@@ -48,7 +48,7 @@
             "unit": "Hz",
             "maximum": 1000000.0
           },
-          "description": "Rate matrix (1/ms) of the exchange between states: entry (i, j) is the rate from state j to state i."
+          "description": "Rates of the exchange between the states in Hz: row i, column j is the rate from state i to state j."
         },
         {
           "type": "parameter_group_table",

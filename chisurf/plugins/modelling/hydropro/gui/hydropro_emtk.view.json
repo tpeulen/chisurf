@@ -3,10 +3,8 @@
   "_comment": "HydroPro, native emtk window. The parameter panels are read from hydropro.view.json (one source for labels, limits, steps and descriptions) and only given spin arrows and a fold; this file holds what surrounds them: the file and run buttons, the results table, the output pane. Drawn by emtk.view_form over gui/model.py.",
   "input_buttons": {
     "type": "button_row",
-    "description": "Load the example, choose the HYDRO program; the structures come from the workspace below.",
+    "description": "Choose the HYDRO program; the structures come from the workspace below.",
     "buttons": [
-      {"action": "load_example", "label": "Load example", "icon": "🧪",
-       "description": "Load a simulated sphere of known radius and a stand-in solver for it (not HYDROPRO). Run it and compare the diffusion coefficient with the Stokes-Einstein value in the guide."},
       {"action": "select_exe", "label": "Executable…",
        "description": "Pick the HYDROPRO or HYDRO++ program with the file chooser."},
       {"action": "download_page", "label": "Download page",

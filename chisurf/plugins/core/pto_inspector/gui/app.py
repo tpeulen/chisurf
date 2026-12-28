@@ -26,6 +26,9 @@ from chisurf.plugins.emtk_layout import (
     action_button,
     action_caption,
     action_tooltip,
+    begin_with_margin,
+    path_line,
+    tool_header,
     window_size,
 )
 
@@ -369,6 +372,13 @@ class PtoInspectorApp(TourTarget, ImApp):
 
     def container_view(self, box):
         self.item_rects["Container"] = box
+        tool_header(
+            self,
+            example=self.load_example,
+            example_tip=tr(
+                "Write a small known container (bursts and the lifetimes fitted to them) and open it."
+            ),
+        )
         available = im.get_content_region_avail()[0]
         used = 0
         for title, tip, fn, enabled in [
@@ -380,8 +390,6 @@ class PtoInspectorApp(TourTarget, ImApp):
                 self.choose_export,
                 bool(self.model.selected),
             ),
-            ("help", "Read the inspector help.", lambda: setattr(self.help, "open", True), True),
-            ("guide", "Start the guided tour.", self.tour.start, True),
         ]:
             width = len(action_caption(title) if title in ACTIONS else tr(title)) * 8 + 16
             if used and used + width < available:
@@ -390,22 +398,11 @@ class PtoInspectorApp(TourTarget, ImApp):
                 used = 0
             self.button(title, tip, fn, enabled)
             used += width
-        if im.button(f"{action_caption('example')}###load_example"):
-            self.load_example()
-        im.set_item_tooltip(
-            action_tooltip(
-                "example",
-                tr(
-                    "Write a small known container (bursts and the lifetimes fitted to them) and open it."
-                ),
-            )
-        )
-        self.remember("load_example")
         # the input: photon streams and burst runs of the workspace (dropped files land there)
         draw_form(self.input.spec, self.input, self.input.form)
         if "workspace_input_rows" in self.input.form.rects:
             self.item_rects["open"] = self.input.form.rects["workspace_input_rows"]
-        im.text_wrapped(self.model.filename or tr("Pick a photon stream in the Input section."))
+        path_line(self.model.filename, empty=tr("Pick a photon stream in the Input section."))
         im.set_item_tooltip(tr("Container path."))
         self.item_rects["filename"] = (*im.get_item_rect_min(), *im.get_item_rect_size())
         im.separator()
@@ -573,7 +570,7 @@ class PtoInspectorApp(TourTarget, ImApp):
         if self.child:
             im.set_next_window_pos((0, 0), im.Cond.ALWAYS)
             im.set_next_window_size((vp.size[0], 58), im.Cond.ALWAYS)
-            if im.begin("Tool navigation", flags=im.WindowFlags.NO_TITLE_BAR):
+            if begin_with_margin("Tool navigation", flags=im.WindowFlags.NO_TITLE_BAR):
                 self.button(
                     "Back to inspector",
                     "Return to the container without closing the tool.",
@@ -587,7 +584,9 @@ class PtoInspectorApp(TourTarget, ImApp):
             self.docks.draw((box[0], box[1], box[2], max(80, box[3] - 28)))
             im.set_next_window_pos((0, box[3] - 28), im.Cond.ALWAYS)
             im.set_next_window_size((box[2], 28), im.Cond.ALWAYS)
-            if im.begin("Status", flags=im.WindowFlags.NO_TITLE_BAR | im.WindowFlags.NO_RESIZE):
+            if begin_with_margin(
+                "Status", flags=im.WindowFlags.NO_TITLE_BAR | im.WindowFlags.NO_RESIZE
+            ):
                 im.text_unformatted(self.notice or self.model.status)
             im.end()
         if self.vendor_paths and not self.dialog:

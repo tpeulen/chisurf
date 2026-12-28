@@ -149,8 +149,19 @@ def flrcif_schema(extra_keys: Iterable[str] = ()) -> Schema:
     """
     fields = [
         Field("pH", kind="float", placeholder="7.4", help="Sample pH."),
-        Field("temperature", kind="float", placeholder="298.15", help="Sample temperature [K]."),
-        Field("ionic_strength", kind="float", help="Ionic strength [mM]."),
+        Field(
+            "temperature",
+            label="Temperature (K)",
+            kind="float",
+            placeholder="298.15",
+            help="Sample temperature in kelvin.",
+        ),
+        Field(
+            "ionic_strength",
+            label="Ionic strength (mM)",
+            kind="float",
+            help="Ionic strength in millimolar.",
+        ),
         Field("buffer_composition", kind="str", help="Buffer composition."),
         Field("solvent_phase", kind="str", help="Solvent phase."),
         Field(

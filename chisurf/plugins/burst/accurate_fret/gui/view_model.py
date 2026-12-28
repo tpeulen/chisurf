@@ -163,7 +163,9 @@ class AccurateFretViewModel:
                 "step and search again, or pick a burst table that has them."
             )
         else:
-            self.results_text = head + f" Please map {', '.join(missing)} by hand."
+            names = {"i_dd": "I_DD (donor)", "i_da": "I_DA (FRET)"}
+            wanted = " and ".join(names[k] for k in missing)
+            self.results_text = head + f" Choose the column of {wanted} under Channels."
         self.notify("file")
 
     def take_stored_background(self) -> bool:
@@ -464,10 +466,12 @@ class AccurateFretViewModel:
 
     def can_run(self) -> str | None:
         """Return ``None`` when a calibration can run, else why it cannot."""
+        if not self._columns:
+            return "Pick a burst table in the Input section first."
         if self._channel(self.column_i_dd) is None:
-            return "The donor channel (I_DD) column is not mapped."
+            return "Choose the column of the donor channel (I_DD) under Channels."
         if self._channel(self.column_i_da) is None:
-            return "The FRET channel (I_DA) column is not mapped."
+            return "Choose the column of the FRET channel (I_DA) under Channels."
         return None
 
     def compute(self, progress: Callable[[float, str], None] | None = None) -> bool:

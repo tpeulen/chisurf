@@ -175,7 +175,7 @@ def test_the_action_flow_dialog_cancel_close_save_and_replace(small_trajectory, 
         lambda ui: drop(ui, small_trajectory / "small.dcd", small_trajectory / "topol.pdb"),
         suggested="small_aligned.dcd",
         title="Save aligned trajectory",
-        precondition="Open a trajectory first.",
+        precondition="Pick a trajectory in the Input section first.",
         cancelled="Save cancelled",
         verify=verify,
     )

@@ -131,8 +131,8 @@ def test_native_example_button_and_tour_use_real_release(tmp_path, monkeypatch):
         assert not app.job.busy and not app.model.filename
         # Press/release the highlighted real button while its tour awaits it.
         driver.click("load_example")
-        assert app.tour._step_used
         driver.settle(timeout=120)
+        assert app.tour._step_used  # released by the outcome: the maps are there
         assert not app.job.error
         assert Path(app.model.filename) == primary
         assert app.model.intensity_map().shape == (8, 8)

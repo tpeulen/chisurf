@@ -21,7 +21,7 @@ from emtk.view_form import FormState, draw_form
 from chisurf.emtk.excitation_windows import WindowsReview, WorkspaceInputSection
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
 from chisurf.emtk.idle import RestsWhenIdle
-from chisurf.plugins.emtk_layout import action_button, action_caption
+from chisurf.plugins.emtk_layout import action_button, action_caption, tool_header
 
 HERE = Path(__file__).parent
 TITLE = "Setup: Excitation Windows"
@@ -145,26 +145,15 @@ class ExcitationWindowsApp(RestsWhenIdle, ImApp):
             im.text_wrapped(self.saved_text)
 
     def _draw_strip(self) -> None:
-        if action_button(
-            "example",
-            tooltip=tr(
+        tool_header(
+            self,
+            example=self.load_example,
+            example_tip=tr(
                 "Write a simulated two-colour PIE measurement (32 ps channels, pulses at 2 and 52 ns) "
                 "into the workspace and detect its windows."
             ),
-        ):
-            self.load_example()
-        self.item_rects["load_example"] = im.get_item_rect()
-        im.same_line()
-        width = sum(im.calc_text_size(action_caption(k))[0] + 18.0 for k in ("guide", "help"))
-        im.dummy((max(im.get_content_region_avail()[0] - width - 8.0, 0.0), 1.0))
-        im.same_line()
-        if action_button("guide"):
-            self.tour.start()
-        self.item_rects["guide"] = im.get_item_rect()
-        im.same_line()
-        if action_button("help"):
-            self.help_window.show()
-        self.item_rects["help"] = im.get_item_rect()
+            separator=False,
+        )
 
     # -- persistence -------------------------------------------------------------------------------
     def export_settings(self) -> dict:

@@ -23,6 +23,7 @@ from chisurf.plugins.traj.traj_save_topology.test.real_input import (
     check_number_field,
     check_row_is_read_only,
     dead_tour_buttons,
+    waits_for,
     wheel_steps_a_number_field,
 )
 from chisurf.plugins.traj.traj_save_topology.test.workspace_pick import check_browse_row, drop
@@ -121,7 +122,7 @@ def test_the_type_combo_lists_every_potential_and_each_choice_shows_its_own_para
             assert ui.shown(name)  # the list is open again, on the same names
             ui.key(keys.KEY_ESCAPE, "")
         _pick_type(ui, "Radius of Gyration")
-        assert not ui.shown("Cutoff CA")  # a type without parameters shows none
+        assert not ui.shown("Cutoff Cα (Å)")  # a type without parameters shows none
     finally:
         ui.app.close()
 
@@ -292,7 +293,7 @@ def test_a_potential_that_cannot_be_built_is_reported_under_the_form_and_not_add
     try:
         ui.click("add")
         assert ui.app.model.added_potentials() == []
-        assert ui.app.status == "ValueError: cannot build H-Bond" and ui.shown(ui.app.status)
+        assert ui.app.status == "cannot build H-Bond" and ui.shown(ui.app.status)
     finally:
         ui.app.close()
 
@@ -320,11 +321,9 @@ def test_a_double_click_removes_the_row_and_so_does_delete_on_the_selected_row()
 def test_process_says_what_is_missing_before_it_asks_for_a_file(folder):
     ui = _ui()
     try:
-        ui.click("process")
-        assert not ui.dialog_open and ui.shown("Open a trajectory first.")
+        waits_for(ui, "process", "Pick a trajectory in the Input section first.")
         drop(ui, folder / "pep.dcd", folder / "pep.pdb")
-        ui.click("process")
-        assert not ui.dialog_open and ui.shown("Add at least one potential.")
+        waits_for(ui, "process", "Add at least one potential.")
         _pick_type(ui, "Radius of Gyration")
         ui.click("add")
         ui.click("process")
@@ -380,7 +379,7 @@ def test_the_process_dialog_cancel_close_and_replace_buttons(folder, tmp_path):
         load,
         suggested="",
         title="Save energies",
-        precondition="Open a trajectory first.",
+        precondition="Pick a trajectory in the Input section first.",
         cancelled="Process cancelled",
         verify=verify,
         log_names_target=False,

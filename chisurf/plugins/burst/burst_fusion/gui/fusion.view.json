@@ -25,6 +25,7 @@
               "attr": "folder",
               "kind": "str",
               "read_only": true,
+              "elide": "start",
               "label": "Burst run",
               "description": "The burst run being fused, as picked in the Input section above (a run of the photon dataset's analysis container). Nothing in it is modified; the fused bursts are written as a new run of the same container, named after the source run and the threshold."
             },

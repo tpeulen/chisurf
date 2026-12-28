@@ -22,7 +22,7 @@ from emtk.view_form import FormState, draw_sections
 from chisurf.core.project.link_repair import LinkRepairModel, ProjectFileSource
 from chisurf.emtk.background_build import BackgroundBuild
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
-from chisurf.plugins.emtk_layout import action_button, window_size
+from chisurf.plugins.emtk_layout import action_button, tool_header, window_size
 
 HERE = Path(__file__).resolve().parent
 
@@ -168,13 +168,14 @@ class ProjectDataApp(ImApp):
         vp = im.get_main_viewport()
         box = (*vp.pos, *vp.size)
         im.begin(tr("Project data"), box)
-        if action_button("guide"):
-            self.tour.start()
-        self.item_rects["guide"] = im.get_item_rect()
-        im.same_line()
-        if action_button("help"):
-            self.help_window.show()
-        self.item_rects["help"] = im.get_item_rect()
+        tool_header(
+            self,
+            example=self.load_example,
+            example_tip=tr(
+                "Open a demonstration project with three linked files, one of which was moved to a backup folder (and a different file of the same name left elsewhere)."
+            ),
+            separator=False,
+        )
         self.form.rects.clear()
         for panel in self.panels:
             im.separator_text(tr(panel["title"]))

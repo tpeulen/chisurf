@@ -78,15 +78,15 @@
           },
           "pixel_duration_us": {
             "type": "number",
-            "description": "Pixel dwell in microseconds; the line and frame times are derived from it when they are left at zero."
+            "description": "Pixel dwell in microseconds. 0 measures the times of the scan from the markers of a photon file; an image file gets 20."
           },
           "line_duration_ms": {
             "type": "number",
-            "description": "Line time in ms. 0 derives it from the dwell."
+            "description": "Line time in ms, the way back included. 0 measures it from the markers, or derives it from the dwell."
           },
           "frame_duration_ms": {
             "type": "number",
-            "description": "Frame time in ms — the clock a STICS velocity is measured against. 0 derives it from the dwell."
+            "description": "Frame time in ms — the clock a STICS velocity is measured against. 0 measures it from the markers, or derives it from the line time."
           },
           "pixel_size_nm": {
             "type": "number",

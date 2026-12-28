@@ -23,6 +23,8 @@ def app_driver():
     app = make_app()
     driver = Driver(app, (1400, 900))
     driver.frame(3)
+    driver.click("Settings")  # the tab beside Data, which is in front in a new window
+    driver.frame(2)
     yield app, driver
     app.close()
 

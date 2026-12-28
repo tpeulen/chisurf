@@ -126,6 +126,12 @@ def test_a_proposed_setup_is_reviewed_in_the_step_the_rail_shows(monkeypatch, hu
     )
     hub = importlib.import_module(f"chisurf.plugins.burst.{hub_module}.gui.native").create_app()
     hub.context.raw_files = [str(DATA_FILE)]
+    if "setup" not in hub.shown_roles():  # the ALEX Suite's Simple mode has no page for it
+        hub._propose_setup_from_first_file()
+        hub.collect_proposal(wait=True)
+        assert hub.status.startswith("Setup proposed") and "review it" not in hub.status
+        hub.setup_model.data.update(detectors={}, windows={})
+    hub.set_advanced(True)
     hub._propose_setup_from_first_file()
     hub.collect_proposal(wait=True)
     name = next(panel["name"] for panel in hub.tools if panel["role"] == "setup")

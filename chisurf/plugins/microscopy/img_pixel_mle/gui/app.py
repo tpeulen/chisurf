@@ -31,6 +31,10 @@ class PixelMleApp(ImagingToolApp):
     DIALOGS = {
         "roi": ("Choose a region", "open", REGION_FILE_FILTER, "set_roi_file"),
     }
+    EXAMPLE_TIP = (
+        "Load a simulated two-lifetime image (1.5 ns left, 3.5 ns right) with its IRF and "
+        "matching settings, so the lifetime map can be checked against a number."
+    )
     OUTCOMES = {
         "run": "request_run",
         "files": "sel_files",
@@ -44,7 +48,6 @@ class PixelMleApp(ImagingToolApp):
         super().__init__(model or PixelMleModel())
         self.lists = PathListView(self)
         self.form.custom["path_list"] = lambda section, m, st, w: self.lists.draw(section, m)
-        self.model.has_host = coordinator is not None
 
     # -- the imaging hub's contract ------------------------------------------------------- #
     def start(self, method: str = "request_run", *args: Any) -> bool:

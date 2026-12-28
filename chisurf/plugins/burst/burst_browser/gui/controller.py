@@ -6,7 +6,9 @@ from pathlib import Path
 from threading import Event
 
 import numpy as np
+from emtk.i18n import tr
 
+from chisurf.core.support.messages import error_line, short_address
 from chisurf.plugins.core.formats.fluorescence import burst_tree
 
 
@@ -31,7 +33,7 @@ class BurstBrowserController:
         path = Path(path)
         # A burst run inside a .pto container is not a file on disk, but the model opens it.
         if not path.exists() and not burst_tree.is_container_path(path):
-            self.status = f"Input does not exist: {path}"
+            self.status = f"Input does not exist: {short_address(path)}"
             return
         self._cancel.clear()
         snapshot = copy.copy(self.model)
@@ -72,7 +74,7 @@ class BurstBrowserController:
             self.model.table, self.model.mask, self.model.selected_indices = None, None, []
             self.model.path_text = ""
             self.model.notify("data")
-            self.status = f"Error: {exc}"
+            self.status = error_line(exc)
         finally:
             self.running = False
 
@@ -123,44 +125,62 @@ class BurstBrowserController:
         self._dialog_window = DialogWindow(title, size=(640.0, 460.0), key="burst-browser-file")
         self._dialog_window.show()
 
-    #: The tour/remember key of each control button (the guide points at them).
-    CONTROL_KEYS = {
-        "Export gated bursts": "export_gated",
-        "Export selected bursts": "export_selected",
-        "Clear data": "clear",
-        "Stop loading": "stop",
-    }
-
     def draw_controls(self, remember=None, track=None):
         """The controller's buttons and status; *remember*/*track* record rects and use for the tour."""
         from emtk import im
 
-        for label, callback, tip in (
-            (
-                "Export gated bursts",
-                lambda: self.browse("export_gate"),
-                "Save every burst passing the current gates as CSV.",
-            ),
-            (
-                "Export selected bursts",
-                lambda: self.browse("export_selected"),
-                "Save selected table rows that also pass the current gates.",
-            ),
-            ("Clear data", self.clear, "Remove the current table, histogram and row selection."),
-            (
-                "Stop loading",
-                self.stop,
-                "Cancel between input files and retain the previous table.",
-            ),
-        ):
-            key = self.CONTROL_KEYS.get(label, label)
-            if im.button(label):
-                if track is not None:
-                    track(key)
-                callback()
-            im.set_item_tooltip(tip)
-            if remember is not None:
-                remember(key)
+        from chisurf.plugins.emtk_layout import button_row
+
+        loaded = self.model.table is not None
+        no_bursts = tr("No bursts yet. Pick a burst run in the Input section.")
+        picked = loaded and len(self.model.selected_indices) > 0
+        calls = {
+            "export_gated": lambda: self.browse("export_gate"),
+            "export_selected": lambda: self.browse("export_selected"),
+            "clear": self.clear,
+            "stop": self.stop,
+        }
+        pressed = button_row(
+            [
+                {
+                    "label": "Export gated bursts",
+                    "key": "export_gated",
+                    "enabled": loaded,
+                    "tip": tr("Save every burst passing the current gates as CSV.")
+                    if loaded
+                    else no_bursts,
+                },
+                {
+                    "label": "Export selected bursts",
+                    "key": "export_selected",
+                    "enabled": picked,
+                    "tip": tr("Save selected table rows that also pass the current gates.")
+                    if picked
+                    else (tr("Select rows in the bursts table first.") if loaded else no_bursts),
+                },
+                {
+                    "label": "Clear data",
+                    "key": "clear",
+                    "enabled": loaded and not self.running,
+                    "tip": tr("Remove the current table, histogram and row selection.")
+                    if loaded
+                    else no_bursts,
+                },
+                {
+                    "label": "Stop loading",
+                    "key": "stop",
+                    "enabled": self.running,
+                    "tip": tr("Cancel between input files and retain the previous table.")
+                    if self.running
+                    else tr("Nothing is loading; a load in progress can be stopped here."),
+                },
+            ],
+            remember=remember,
+        )
+        if pressed is not None:
+            if track is not None:
+                track(pressed)
+            calls[pressed]()
         if self.status:
             im.text_wrapped(self.status)
 
@@ -174,7 +194,7 @@ class BurstBrowserController:
                 try:
                     self.export(result[0], selected=self.action == "export_selected")
                 except Exception as exc:
-                    self.status = f"Error: {exc}"
+                    self.status = error_line(exc)
                 self.dialog = None
             elif result is False or pressed == "close":
                 self.dialog = None

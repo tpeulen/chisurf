@@ -16,8 +16,9 @@ from chisurf.emtk.background_build import BackgroundBuild, draw_opening
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
 from chisurf.emtk.plugin_icons import entry_icon
 from chisurf.emtk.side_rail import SideRail
+from chisurf.emtk.tool_hub import draw_step_help, mark_step
 from chisurf.emtk.typed_field import parse_number, typed_number_field
-from chisurf.plugins.emtk_layout import action_button, action_caption, button_width, window_size
+from chisurf.plugins.emtk_layout import begin_with_margin, tool_header, window_size
 
 from .model import (
     DEFAULT_PANEL,
@@ -184,7 +185,6 @@ class ConfigurationApp(ImApp):
                     self.document.reload,
                 ),
                 ("Validate", "Parse YAML/JSON without writing the file.", self.validate),
-                ("Help", "Explain the settings editor and its file handling.", self.help.show),
                 (
                     "Save",
                     "Validate and atomically save the configuration; refresh active ChiSurf settings.",
@@ -575,6 +575,7 @@ class UnifiedSettingsApp(ImApp):
         if key not in self.children:
             try:
                 self.children[key], self.routes[key] = self._build(panel)
+                mark_step(self.children[key])  # Help and Guide are in the strip above the page
                 self.errors.pop(key, None)
             except Exception as exc:  # noqa: BLE001
                 self.errors[key] = str(exc) or type(exc).__name__
@@ -674,7 +675,8 @@ class UnifiedSettingsApp(ImApp):
 
         im.set_next_window_pos((0, 0), im.Cond.ALWAYS)
         im.set_next_window_size((left, body), im.Cond.ALWAYS)
-        opened = im.begin("Settings destinations", flags=flags)
+        begin = im.begin if self.rail.folded else begin_with_margin
+        opened = begin("Settings destinations", flags=flags)
         if opened and self.rail.folded:
             for panel in visible_panels(self.panels, ""):
                 if self.rail.item(
@@ -688,6 +690,7 @@ class UnifiedSettingsApp(ImApp):
                     self.choose(panel.key)
                 self.item_rects["dest_" + panel.key] = im.get_item_rect()
         elif opened:
+            tool_header(self, separator=False)  # of the window; a page's own are beside its name
             # The list scrolls under the search field, which stays in sight.
             changed, self.filter = im.begin_filtered_list(
                 "destination_list",
@@ -719,50 +722,43 @@ class UnifiedSettingsApp(ImApp):
 
         im.set_next_window_pos((left, 0), im.Cond.ALWAYS)
         im.set_next_window_size((max(1.0, width - left), HEADER_HEIGHT), im.Cond.ALWAYS)
-        if im.begin("Settings header", flags=flags):
-            avail = im.get_content_region_avail()[0]
-            cx = im.get_cursor_pos()[0]
-            reserved = button_width(action_caption("guide")) + im.get_style().item_spacing[0] + 28.0
-            im.set_cursor_pos_x(cx + max(0.0, avail - reserved))
-            if action_button("guide", id="settings_guide"):
-                self.tour.start()
-            self.item_rects["guide"] = im.get_item_rect()
-            im.same_line()
-            if im.button(tr("?") + "##settings_help", size=(28, 0)):
-                self.help.show()
-            im.set_item_tooltip(
-                tr("Read how the Settings hub, its destinations and its stepper work.")
-            )
-            self.item_rects["help"] = im.get_item_rect()
+        if begin_with_margin("Settings header", flags=flags):
+            im.align_text_to_frame_padding()
+            im.text_unformatted(tr(self.panel_of(self.selected).label))
+            if self.child is not None:
+                draw_step_help(self.child, self.item_rects, example=True)
         im.end()
 
         im.set_next_window_pos((0, body), im.Cond.ALWAYS)
         im.set_next_window_size((width, STATUS_HEIGHT), im.Cond.ALWAYS)
-        if im.begin("Settings status", flags=flags):
+        if begin_with_margin("Settings status", flags=flags):
             avail = im.get_content_region_avail()[0]
             cx = im.get_cursor_pos()[0]
             im.text_disabled(self.status)
             self.item_rects["status"] = im.get_item_rect()
             im.same_line()
-            im.set_cursor_pos_x(cx + max(0.0, avail - 196.0))
+            through = tr("Stop") if self.fast_forward else tr("Step through")
+            captions = (tr("Back"), through, tr("Next"))
+            room = sum(im.calc_text_size(c)[0] + 24.0 for c in captions)
+            im.set_cursor_pos_x(cx + max(0.0, avail - room))
             im.begin_disabled(not self.can_step(-1))
-            if im.button(tr("< Back") + "##settings_back", size=(70, 0)):
+            if im.button(tr("Back") + "##settings_back"):
                 self.previous_step()
             im.end_disabled()
             im.set_item_tooltip(tr("Go to the previous destination."))
             self.item_rects["back"] = im.get_item_rect()
             im.same_line()
-            if im.button(("||" if self.fast_forward else ">>") + "##settings_ff", size=(40, 0)):
+            if im.button(through + "##settings_ff"):
                 self.toggle_fast_forward()
             im.set_item_tooltip(
-                "Stop the fast-forward after the current destination."
+                tr("Stop at the current page.")
                 if self.fast_forward
-                else "Fast-forward: visit every remaining destination in order. Press again to stop."
+                else tr("Open every remaining page one after the other. Press again to stop.")
             )
             self.item_rects["ff"] = im.get_item_rect()
             im.same_line()
             im.begin_disabled(not self.can_step(1))
-            if im.button(tr("Next >") + "##settings_next", size=(70, 0)):
+            if im.button(tr("Next") + "##settings_next"):
                 if self.next_step():
                     self.tour.notify_used("next")
             im.end_disabled()

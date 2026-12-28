@@ -565,6 +565,18 @@ def test_dynamic_leaves_a_third_species_static():
     assert np.isfinite(model.total_log_likelihood())
 
 
+def test_only_a_scheme_of_three_states_warns_about_its_rates():
+    """Rates of two states are right; those of three are too fast, and the fit says so."""
+    fit, model = _two_state_fit(k_ex=0.0)
+    model.dynamic = True
+    model.rate_matrix = [[0.0, 300.0], [200.0, 0.0]]
+    assert model.notes == []
+    model.species.append(r_gr=90.0, r_bg=90.0, r_br=90.0)
+    model.rate_matrix = [[0.0, 300.0, 0.0], [200.0, 0.0, 50.0], [0.0, 50.0, 0.0]]
+    (note,) = model.notes
+    assert "too fast" in note and note in fit.notes
+
+
 # ── the documented example ─────────────────────────────────────────────────
 
 
@@ -603,7 +615,8 @@ def test_the_guide_worked_example_still_produces_its_documented_numbers():
     fit.run()
 
     recovered = [round(float(p.value), 2) for p in model.species.means_of(0)]
-    assert recovered == pytest.approx([52.10, 46.14, 66.60], abs=0.05), recovered
+    # 23 nodes per distance give 52.03, 46.09 and 67.28; the 5 of earlier versions gave 66.60
+    assert recovered == pytest.approx([52.01, 46.11, 67.27], abs=0.05), recovered
 
     # ... and the correlation the guide quotes.
     rho = model.species.correlations_of(0)[0]
@@ -611,4 +624,4 @@ def test_the_guide_worked_example_still_produces_its_documented_numbers():
     rho.value = 0.0
     model.find_parameters()
     fit.run()
-    assert float(rho.value) == pytest.approx(0.767, abs=0.02)
+    assert float(rho.value) == pytest.approx(0.79, abs=0.02)

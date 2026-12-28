@@ -24,6 +24,14 @@ import time
 import traceback
 from pathlib import Path
 
+from test.e2e.usability_rules import (
+    REPEATABLE,
+    STRICT,
+    header_captions,
+    is_stop,
+    usability_findings,
+)
+
 #: What a computing button is called.
 COMPUTE = re.compile(
     r"(run|comput|calculat|analy[sz]|fit|simulat|apply|generat|optimi[sz]|estimat|correlat|"
@@ -61,9 +69,11 @@ MESSAGE = re.compile(
     r"(error|fail|cannot|can't|could not|couldn't|invalid|missing|no data|not found)", re.I
 )
 #: Pages, buttons per page and pictures one tool may take.
-MAX_PAGES, MAX_BUTTONS, MAX_SHOTS = 40, 14, 8
+MAX_PAGES, MAX_BUTTONS, MAX_SHOTS = 40, 14, 10
 #: Seconds one job may take on the example.
 JOB_TIMEOUT = 90.0
+#: A job shorter than this (in seconds) needs no Stop.
+NO_STOP_SECONDS = 5.0
 
 
 class _Watch(logging.Handler):
@@ -87,9 +97,12 @@ class _Watch(logging.Handler):
 
 
 def _animating(driver):
-    """Whether the tool asks for frames by itself, as it does while a worker runs."""
+    """Whether a worker runs: the tool asks for frames by itself, or says that it is busy (one that
+    looks again every tenth of a second does not animate)."""
+    from chisurf.emtk.busy_overlay import busy_state
+
     animating = getattr(driver.app, "animating", None)
-    return bool(callable(animating) and animating())
+    return bool(callable(animating) and animating()) or busy_state(driver.app) is not None
 
 
 def _wait(driver, seconds, always_animated=False):
@@ -221,6 +234,7 @@ def compute(harness, plugin_id, result, png_path):
     from emtk.testing import Driver
 
     from chisurf.emtk import job_gate
+    from chisurf.emtk.busy_overlay import busy_state
     from chisurf.emtk.plugins import load_plugin
 
     watch = _Watch()
@@ -241,6 +255,7 @@ def compute(harness, plugin_id, result, png_path):
     driver = Driver(app, harness.VARIANT.get("size", harness.SIZE))
     recorder = control_recorder(harness)
     seen_layout: set = set()
+    seen_usability: set = set()
     seen_messages: set = set()
     reported: set = set()
     unrested = plugin_id in harness.ALWAYS_ANIMATED
@@ -324,6 +339,30 @@ def compute(harness, plugin_id, result, png_path):
                 seen_layout.add(text)
                 result.setdefault("layout", []).append(f"{where}: {text[:200]}")
 
+    def usability(where):
+        """Hold this state against the rules of :mod:`test.e2e.usability_rules`."""
+        size = harness._layout_size(driver)
+        if where == "opened":
+            result["header"] = header_captions(recorder.rows, size)
+        at_rest = not _animating(driver) and not harness.dialog_open(app)
+        if at_rest:
+            # The work may have ended after the last frame was drawn: judge a frame drawn at rest.
+            driver.frame(1)
+            at_rest = not _animating(driver)
+        for rule, what in usability_findings(
+            driver.painter.texts,
+            recorder.rows,
+            size,
+            state=where,
+            at_rest=at_rest,
+        ):
+            if (rule, what) in seen_usability:
+                continue
+            seen_usability.add((rule, what))
+            result.setdefault("usability", []).append(f"{where}: {rule}: {what[:200]}")
+            if rule in STRICT:
+                result["errors"].append(f"{where}: {rule}: {what[:200]}")
+
     def shoot(where):
         """Keep a picture of this state."""
         if len(result["shots"]) >= MAX_SHOTS:
@@ -333,21 +372,61 @@ def compute(harness, plugin_id, result, png_path):
         recorder.rows.clear()
         driver.frame()
         layout(where)
+        usability(where)
         driver.screenshot(path)
         result["shots"].append([where, path.name])
+
+    def drawn():
+        """What is on screen with the pointer away: texts, controls, and the picture itself."""
+        driver.hover((-1, -1))
+        recorder.rows.clear()
+        driver.frame()
+        controls = [(r.get("label"), r.get("enabled"), r.get("rect")) for r in recorder.rows]
+        picture = Path(png_path).with_name(f"{Path(png_path).stem}__press.png")
+        driver.screenshot(picture)
+        try:
+            return [str(t[5]) for t in driver.painter.texts], controls, picture.read_bytes()
+        finally:
+            picture.unlink(missing_ok=True)
+
+    def stop_in_view():
+        """Whether the window itself offers a Stop now (a workflow's *Run remaining* turns into one)."""
+        recorder.rows.clear()
+        driver.frame()
+        return any(r.get("enabled", True) and is_stop(r) for r in recorder.rows)
 
     def press(row, where):
         """Click one control, wait for its job, judge the window."""
         result.update(phase="compute", current_control=where)
         harness.checkpoint(result)
         before = _animating(driver)
+        shown = None if before or REPEATABLE.search(where) else drawn()
         driver.click(row["rect"])
-        if not _wait(driver, JOB_TIMEOUT, before):
+        ran = bool(job_gate.active() or _animating(driver))
+        started = time.monotonic()
+        endless = busy_state(app) is not None and not stop_in_view()
+        work_shown = busy_state(app)  # after a frame: a tool may enable its Stop only then
+        endless = endless and work_shown is not None and work_shown.stop is None
+        rested = _wait(driver, JOB_TIMEOUT, before)
+        lasted = time.monotonic() - started
+        if endless and lasted > NO_STOP_SECONDS:
+            result.setdefault("usability", []).append(
+                f"{where}: no stop: the job ran {lasted:.0f} s and cannot be ended"
+            )
+        if not rested:
             result["errors"].append(
                 f"{where}: still running after {JOB_TIMEOUT:g} s ({_busy_with(driver)})"
             )
             return False
         judge(where)
+        if "Load example" in where:
+            driver.hover((-1, -1))
+            recorder.rows.clear()  # the rows drawn while it loaded, with its Stop, are not this state
+            driver.frame()
+            usability("example")
+        # The same work done again shows the same result: that is an answer, not silence.
+        if shown is not None and not ran and not _animating(driver) and drawn() == shown:
+            result.setdefault("usability", []).append(f"{where}: silent: nothing changed on screen")
         dismiss()
         return True
 
@@ -384,6 +463,7 @@ def compute(harness, plugin_id, result, png_path):
     try:
         with recorder.installed(), harness.recorded_plots():
             driver.frame(4)
+            shoot("opened")  # what a user meets first, before any data
             job_gate.arm()
             job_gate.release()  # count the jobs, never hold them
             tour = harness.tour_for(app)
@@ -404,7 +484,10 @@ def compute(harness, plugin_id, result, png_path):
                 dismiss()
             if result.get("workspace") and (tour is None or "example_not_loaded" in result):
                 take_workspace_row()
-            shoot("example")
+            # Only a guide that waits for Load example has loaded it by now; a workflow's guide asks for
+            # something else first, and its example is judged when the button is pressed below.
+            loaded = result.get("tour_await_target") == "load_example"
+            shoot("example" if loaded else "guide")
             excluded = bool(EXCLUDED_TOOLS.search(plugin_id))
             if not excluded:
                 if work("start"):

@@ -24,8 +24,9 @@ from emtk.app import ImApp
 from emtk.docking import DockManager, Region, Split
 from emtk.view_form import FormState, draw_form
 
+from chisurf.core.support.messages import plain_message
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
-from chisurf.plugins.emtk_layout import action_button
+from chisurf.plugins.emtk_layout import action_button, tool_header
 
 __all__ = ["RunStepApp", "RunStepModel", "receive_run"]
 
@@ -151,7 +152,7 @@ class RunStepModel:
                 outcome["done"] = done
             except Exception as exc:  # noqa: BLE001 - shown in the status line
                 _log.exception("%s failed", type(self).__name__)
-                outcome["done"] = (None, f"Failed: {type(exc).__name__}: {exc}")
+                outcome["done"] = (None, f"Failed: {plain_message(exc)}")
 
         self._thread = threading.Thread(target=work, name=type(self).__name__, daemon=True)
         self._thread.start()
@@ -315,14 +316,7 @@ class RunStepApp(ImApp):
         self.tour.draw(*vp.size)
 
     def draw_settings(self, box: Any) -> None:
-        if action_button("help"):
-            self.show_help()
-        self.remember("help")
-        im.same_line()
-        if action_button("guide"):
-            self.start_guide()
-        self.remember("guide")
-        im.separator()
+        tool_header(self)
         if not self.pipeline:
             self.input_form.rects.clear()
             draw_form(self.input_spec, self.input, self.input_form)

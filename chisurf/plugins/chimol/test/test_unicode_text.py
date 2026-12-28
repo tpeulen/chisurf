@@ -118,8 +118,9 @@ def test_the_font_is_chosen_by_coverage_not_by_whether_it_drew(atlas):
 
 def test_an_uncoverable_character_draws_a_visible_placeholder(atlas):
     """Never nothing. The invisible failure is the bug this file is about."""
-    # A private-use codepoint: no font has it by definition.
-    cell = atlas.cell_of("")
+    # A noncharacter: Unicode never assigns it. A private-use one will not do, the symbol fonts
+    # of Windows draw signs of their own there.
+    cell = atlas.cell_of("\ufdd0")
     assert cell is not None, "an unknown character drew nothing at all"
     assert cell == atlas.cell_of(MISSING_GLYPH)
 

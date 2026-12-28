@@ -32,6 +32,7 @@ from emtk.view_form import FormState, draw_form, draw_sections
 from emtk.widgets.view_spec import load_view_spec
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
+from chisurf.emtk.plot_ink import ink
 from chisurf.plugins.burst.workspace_io import NamedWorkspaceInput
 from chisurf.plugins.core.formats.staging import TTTR_EXTENSIONS
 from chisurf.plugins.emtk_layout import action_caption, action_tooltip, button_row
@@ -524,7 +525,7 @@ def _status(entry: dict | None) -> str:
 
 #: What each row of the assignment table is for (shown until a result replaces it).
 ROW_PURPOSE = {
-    "measurement": "burst data: searched in 2. Burst Selection",
+    "measurement": "burst data: the burst search reads it",
     "buffer": "the buffer without dye: background rate, scatter correction",
     "irf": "scatter / water: the IRF of Burst MLE",
     "reference": "a fast-rotating free dye: G factor and confocal volume",
@@ -538,7 +539,7 @@ _NO_NUMBERS = {k: None for k in ("g", "veff", "taud", "w0", "s", "cpm", "bg", "f
 WARNING_COLOUR = (240, 190, 80, 255)
 
 #: Said under the table while no setup gives the per-colour rows.
-NO_SETUP_HINT = "Choose a setup in 0. Setup Selection for the IRF and reference-dye rows."
+NO_SETUP_HINT = "Choose a detector setup for the IRF and reference-dye rows."
 
 
 class CalibrationJob:
@@ -1521,10 +1522,10 @@ class BurstDataSelectionApp(TourTarget, ImApp):
                         }
                     ]
                 ),
-                # in a workflow's Simple mode the hub's own Help and Guide are the ones
+                # in a workflow the hub's own Help and Guide are the ones
                 *(
                     []
-                    if not self.advanced
+                    if not self.advanced or getattr(self, "workflow_step", False)
                     else [
                         {
                             "label": action_caption("guide"),
@@ -1565,7 +1566,9 @@ class BurstDataSelectionApp(TourTarget, ImApp):
         self.remember("filter")
         if self.message:
             im.text_wrapped(self.message)
-        im.text_disabled(tr("Drag data onto a role ↓"))
+        im.text_disabled(
+            tr("Drag a dataset from the table above onto the row that says what it is.")
+        )
         im.set_item_tooltip(
             tr(
                 "Drag workspace data onto a row below to say what it is: measurement, buffer, IRF or reference dye."
@@ -1789,7 +1792,7 @@ class BurstDataSelectionApp(TourTarget, ImApp):
         if implot.begin_plot(f"##fcs{colour}", (-1, h)):
             implot.setup_axes("τ (ms)", "G(τ)")
             implot.setup_axis_scale(implot.AXIS_X1, implot.SCALE_LOG10)
-            implot.set_next_line_style((200, 205, 220, 255), 1.5)
+            implot.set_next_line_style(ink(200), 1.5)
             implot.plot_line(tr("data"), tau[keep], g[keep])
             implot.set_next_line_style((240, 160, 60, 255), 2.0)
             implot.plot_line(tr("3-D diffusion"), tau[keep], model[keep])

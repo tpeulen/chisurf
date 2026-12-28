@@ -206,7 +206,7 @@ def _stack_from_tttr(path: str, channels, windows) -> tuple[np.ndarray, list[str
     """
     from chisurf.plugins.core.formats.photon_views import photon_column
 
-    from .pixel_maps import build_clsm_windowed, get_tttr, ranges_for_data
+    from .pixel_maps import build_clsm_windowed, get_tttr, ranges_for_data, scan_times
 
     tttr = get_tttr(str(path))
     if windows:
@@ -247,6 +247,7 @@ def _stack_from_tttr(path: str, channels, windows) -> tuple[np.ndarray, list[str
         if intensity.ndim == 2:
             intensity = intensity[np.newaxis]
         if i == 0:
+            times = scan_times(clsm, tttr)
             n_frames = intensity.shape[0]
             stack = np.empty((n_frames, len(specs), *intensity.shape[1:]), dtype=np.float32)
         n_frames = min(n_frames, intensity.shape[0])
@@ -269,7 +270,8 @@ def _stack_from_tttr(path: str, channels, windows) -> tuple[np.ndarray, list[str
             stack = np.concatenate((stack, stack[-1:, ...]), axis=0)
     except (AttributeError, KeyError, StopIteration, TypeError, ValueError):
         pass
-    return stack, names, {"n_photons": int(len(tttr))}
+    # pixel (µs), line and frame (ms); None when the markers give no time
+    return stack, names, {"n_photons": int(len(tttr)), "scan_times": times}
 
 
 def header_pixel_size_nm(filename: str) -> float | None:
@@ -292,14 +294,23 @@ def header_pixel_size_nm(filename: str) -> float | None:
     if pathlib.Path(filename).suffix.lower() not in (".ptu", ".pto"):
         return None
     try:
-        import json
-
         import tttrlib
 
-        header = json.loads(tttrlib.TTTR(str(filename)).header.json)
+        header = tttrlib.TTTR(str(filename)).header
     except Exception:  # noqa: BLE001 - no readable header: the size stays unknown
         return None
-    for tag in header.get("tags", []):
+    return pixel_size_in_header(header)
+
+
+def pixel_size_in_header(header) -> float | None:
+    """The pixel size (nm) in the header of an open photon stream, None when it names none."""
+    import json
+
+    try:
+        tags = json.loads(header.json).get("tags", [])
+    except (AttributeError, TypeError, ValueError):
+        return None
+    for tag in tags:
         if tag.get("name") == "ImgHdr_PixResol":
             try:
                 value = float(tag.get("value"))

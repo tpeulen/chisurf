@@ -62,7 +62,7 @@ def test_project_browser_never_bootstraps_database_in_file_mode(monkeypatch):
         lambda **kwargs: pytest.fail("file policy must not construct an embedded database"),
     )
 
-    with pytest.raises(storage_module.ProjectStorageError, match="configured"):
+    with pytest.raises(storage_module.ProjectStorageError, match="No project database"):
         ProjectBrowserModel(context=SimpleNamespace()).client
 
 

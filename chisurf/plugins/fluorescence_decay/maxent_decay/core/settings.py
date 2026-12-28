@@ -41,16 +41,6 @@ _DEFAULT_SETTINGS: dict[str, Any] = {
         "period_ns": 10.0,
         "use_periodic": False,
     },
-    "sampling_defaults": {
-        "steps_total": 500,
-        "thin": 5,
-        "walkers": 0,
-        "substeps": 50,
-        "nprocs": 0,
-        # If null/None, the platform default applies. Users may force
-        # vectorized or pooled mode explicitly via this key.
-        "vectorized": None,
-    },
 }
 
 

@@ -27,7 +27,7 @@ from emtk.view_form import FormState, draw_sections
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
 from chisurf.emtk.idle import RestsWhenIdle
 from chisurf.emtk.jobs import SnapshotJob
-from chisurf.plugins.emtk_layout import action_button, window_size
+from chisurf.plugins.emtk_layout import action_button, tool_header, window_size
 
 from .model import UserEditorModel
 
@@ -133,19 +133,20 @@ class UserEditorApp(RestsWhenIdle, ImApp):
 
     # ── windows ────────────────────────────────────────────────────────
     def draw_accounts(self, box: Any) -> None:
-        """The left window: actions, the filterable table and the status line."""
+        """The left window: Help / Guide, actions, the filterable table and the status line."""
+        tool_header(
+            self,
+            example=self.model.load_example,
+            example_tip=tr(
+                "List three invented accounts instead of asking the MMFDB server, so the tour can be "
+                "walked without one. The accounts live in this window only; reopen the editor to "
+                "return to the server."
+            ),
+        )
         draw_sections(self.panels[_ACCOUNTS]["sections"], self.model, self.form, titles=False)
 
     def draw_account(self, box: Any) -> None:
-        """The right window: Help / Guide, the details and the account form."""
-        if action_button("help"):
-            self.help_window.show()
-        self.item_rects["help"] = im.get_item_rect()
-        im.same_line()
-        if action_button("guide"):
-            self.tour.start()
-        self.item_rects["guide"] = im.get_item_rect()
-        im.separator()
+        """The right window: the details and the account form."""
         draw_sections(self.panels[_ACCOUNT]["sections"], self.model, self.form, titles=False)
 
     def _draw_details(self, section: dict, model: Any, state: FormState, width: float) -> None:

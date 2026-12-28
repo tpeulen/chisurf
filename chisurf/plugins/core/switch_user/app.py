@@ -21,7 +21,7 @@ from emtk.view_form import FormState, draw_sections
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
 from chisurf.emtk.idle import RestsWhenIdle
 from chisurf.emtk.jobs import SnapshotJob
-from chisurf.plugins.emtk_layout import action_button, window_size
+from chisurf.plugins.emtk_layout import action_button, tool_header, window_size
 
 from .model import SwitchUserModel
 from .strings import install_translations
@@ -101,14 +101,7 @@ class SwitchUserApp(RestsWhenIdle, ImApp):
             im.same_line()
         im.heading("ChiSurf", level=1)
         im.text(tr("Sign in to the MMFDB workspace"))
-        if action_button("help"):
-            self.help_window.show()
-        self.item_rects["help"] = im.get_item_rect()
-        im.same_line()
-        if action_button("guide"):
-            self.tour.start()
-        self.item_rects["guide"] = im.get_item_rect()
-        im.separator()
+        tool_header(self)
 
     def _draw_notice(self, box) -> None:
         model = self.model

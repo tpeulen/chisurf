@@ -112,7 +112,7 @@ def draw_series_plot(section: dict, model: Any, owner: Any) -> None:
         x_label = getattr(model, str(options.get("x_label_source", "")), options.get("x_label", ""))
         implot.setup_axes(str(x_label), str(options.get("y_label", "")), 0, y_flags)
         if options.get("legend"):
-            implot.setup_legend(implot.LOCATION_NORTH_EAST)
+            implot.setup_legend()
         if options.get("y_range"):
             lo, hi = options["y_range"]
             implot.setup_axis_limits(

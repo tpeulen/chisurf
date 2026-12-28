@@ -1,13 +1,14 @@
-"""Pure MEM workflow, preserving lifetime/FRET, priors, sampling and exports."""
+"""Pure MEM workflow, preserving lifetime/FRET, priors, errors and exports."""
 
 from __future__ import annotations
 
 import json
-import sys
+import math
 from dataclasses import asdict
 from pathlib import Path
 
 import numpy as np
+from emtk.i18n import tr
 
 from ..api.helpers import build_distance_grid, build_tau_grid
 from ..api.models import MEMSettings
@@ -38,7 +39,7 @@ def open_datasets():
     return result
 
 
-def solve_snapshot(snapshot, nu=None):
+def solve_snapshot(snapshot, nu=None, errors=True):
     p = snapshot["parameters"]
     s = p["settings"]
     kwargs = dict(
@@ -58,6 +59,7 @@ def solve_snapshot(snapshot, nu=None):
         tol=s["tol"],
         period=s["period"] if p["use_periodic"] else None,
         optimize_nuisance=s["optimize_nuisance"],
+        errors=errors,
         nuisance_step_timeshift=0.0 if p["fix_timeshift"] else None,
         nuisance_step_background=0.0 if p["fix_background"] else None,
         nuisance_step_irf_background=0.0 if p["fix_irf_background"] else None,
@@ -96,7 +98,7 @@ def execute_job(job, progress=None):
         chi = []
         norm = []
         for index, value in enumerate(axis):
-            result = solve_snapshot(snapshot, 10.0**value)
+            result = solve_snapshot(snapshot, 10.0**value, errors=False)
             chi.append(float(result["chisq"]))
             norm.append(float(np.linalg.norm(result["p"])))
             if progress:
@@ -107,48 +109,6 @@ def execute_job(job, progress=None):
             "sol_norm": np.asarray(norm),
             "corner_index": _lcurve_corner_index(chi, norm),
         }
-    if kind == "sample":
-        from ..core.sampling import sample_mem_distribution_mcmc
-
-        p = snapshot["parameters"]
-        folder = Path(job["folder"])
-        folder.mkdir(parents=True, exist_ok=True)
-        stats = sample_mem_distribution_mcmc(
-            job["result"],
-            filename=str(folder / "sampling.npz"),
-            steps_total=p["sample_steps"],
-            thin=p["sample_thin"],
-            nwalkers=p["sample_walkers"] or None,
-            substeps=p["sample_substeps"],
-            nprocs=p["sample_nprocs"] or None,
-            vectorized=p["sample_vectorized"],
-            progress_cb=(lambda done, total: progress(done, total) or False) if progress else None,
-        )
-        metadata = {
-            "schema": "chisurf.maxent_mem_sampling",
-            "schema_version": 1,
-            "mode": snapshot["parameters"]["settings"]["mode"],
-            "mem": snapshot["parameters"],
-            "sampling": {
-                "hdf5_file": "sampling.npz",
-                **{
-                    key: stats.get(key)
-                    for key in (
-                        "nwalkers",
-                        "steps_total",
-                        "thin",
-                        "substeps",
-                        "ndim",
-                        "vectorized",
-                        "n_samples",
-                    )
-                },
-            },
-        }
-        (folder / "sampling_project.json").write_text(
-            json.dumps(metadata, indent=2), encoding="utf-8"
-        )
-        return stats
     raise ValueError(f"Unknown MEM job: {kind}")
 
 
@@ -162,12 +122,6 @@ class MEMModel:
         self.fix_x_donly = False
         self.lcurve_left = 2.0
         self.lcurve_right = 2.0
-        self.sample_steps = 500
-        self.sample_thin = 5
-        self.sample_walkers = 0
-        self.sample_substeps = 50
-        self.sample_nprocs = 0
-        self.sample_vectorized = sys.platform.startswith("win")
         self.time = None
         self.decay = None
         self.irf = None
@@ -181,14 +135,12 @@ class MEMModel:
         self.result = None
         self.result_snapshot = None
         self.lcurve = None
-        self.samples = None
         self.status = "Select a decay or use a live fit."
 
     def reset_results(self):
         self.result = None
         self.result_snapshot = None
         self.lcurve = None
-        self.samples = None
 
     def set_data(self, time, decay, name="Dataset"):
         time = np.asarray(time, dtype=float).ravel()
@@ -364,12 +316,6 @@ class MEMModel:
                     "fix_x_donly",
                     "lcurve_left",
                     "lcurve_right",
-                    "sample_steps",
-                    "sample_thin",
-                    "sample_walkers",
-                    "sample_substeps",
-                    "sample_nprocs",
-                    "sample_vectorized",
                 )
             },
         }
@@ -404,16 +350,65 @@ class MEMModel:
         r = self.result
         sp = self.result_snapshot
         first, last = r["fitrange"]
-        fit = np.asarray(r["Fi"]) @ np.asarray(r["p"]) * np.asarray(r["sigma"]) + np.asarray(
-            r["fit_additive"]
-        )
+        fit = np.asarray(r["fit_curve"])
         return {
             "axis": np.asarray(r.get("R", r.get("tau"))),
             "p": np.asarray(r["p"]),
+            "p_sd": np.asarray(r["p_sd"]),
             "time": sp["time"][first : last + 1],
             "fit": fit,
             "wres": (np.asarray(r["y"]) - fit) / np.asarray(r["sigma"]),
         }
+
+    @property
+    def result_rows(self) -> list[dict]:
+        """Mean, width and peaks of the distribution with their errors, as rows of a table."""
+        if self.result is None:
+            return []
+        mean = tr("Mean distance") if "R" in self.result else tr("Mean lifetime")
+        captions = {
+            "mean": mean,
+            "mean_fluorescence": tr("Mean lifetime, weighted by intensity"),
+            "width": tr("Width (standard deviation)"),
+            "peak_mean": tr("Peak {n}: mean"),
+            "peak_share": tr("Peak {n}: share of the amplitude"),
+        }
+        rows = []
+        for item in self.result["derived"]:
+            percent = item["key"] == "peak_share"
+            value, sd = (item[key] * (100.0 if percent else 1.0) for key in ("value", "sd"))
+            digits = max(0, 1 - math.floor(math.log10(sd))) if sd > 0.0 else 3
+            rows.append(
+                {
+                    "quantity": captions[item["key"]].format(n=item["peak"]),
+                    "value": f"{value:.{digits}f} ± {sd:.{digits}f} {'%' if percent else item['unit']}",
+                }
+            )
+        return rows
+
+    @property
+    def result_notes(self) -> list[str]:
+        """What the errors of the result hold and what they do not."""
+        if self.result is None:
+            return []
+        chi2, channels = float(self.result["chisq"]), np.size(self.result["y"])
+        notes = []
+        if chi2 > 1.0 + 5.0 * math.sqrt(2.0 / channels):
+            notes.append(
+                tr(
+                    "χ²ᵣ = {chi2:.3g}: the fit does not describe the decay, so the errors do not "
+                    "hold. Check the IRF, its shift, the background and ν."
+                ).format(chi2=chi2)
+            )
+        notes.append(
+            tr(
+                "± is one standard deviation from the photon noise. A change of ν shifts the "
+                "values too; compare runs with other ν."
+            )
+        )
+        if any(item["peak"] for item in self.result["derived"]):
+            notes.append(tr("The ± of a single peak is up to 2.5 times too large."))
+        return notes
 
     def export_result(self, folder):
         arrays = self.arrays()
@@ -425,8 +420,8 @@ class MEMModel:
         r = self.result
         np.savetxt(
             folder / "distribution.txt",
-            np.column_stack((arrays["axis"], arrays["p"])),
-            header="axis p",
+            np.column_stack((arrays["axis"], arrays["p"], arrays["p_sd"])),
+            header="axis p p_sd",
             encoding="utf-8",
         )
         full = np.zeros(len(snapshot["decay"]))
@@ -459,6 +454,7 @@ class MEMModel:
             "fitrange": list(r["fitrange"]),
             "dt": snapshot["dt"],
             "nu": float(r["nu"]),
+            "derived": r["derived"],
         }
         (folder / "meta.json").write_text(json.dumps(metadata, indent=2), encoding="utf-8")
         return folder
@@ -488,17 +484,6 @@ class MEMModel:
         for key, value in settings.get("lcurve_span_decades", {}).items():
             if key in ("left", "right"):
                 setattr(self, "lcurve_" + key, value)
-        sampling = {
-            "steps_total": "sample_steps",
-            "thin": "sample_thin",
-            "walkers": "sample_walkers",
-            "substeps": "sample_substeps",
-            "nprocs": "sample_nprocs",
-            "vectorized": "sample_vectorized",
-        }
-        for key, value in settings.get("sampling_defaults", {}).items():
-            if key in sampling and value is not None:
-                setattr(self, sampling[key], value)
         for key, value in settings.get("settings", {}).items():
             if hasattr(self.settings, key):
                 setattr(self.settings, key, value)
@@ -511,7 +496,7 @@ class MEMForm:
     """What a spec form sees: every setting of the MEM run and of the tool as plain attributes of one object.
 
     ``attr`` names resolve on :class:`~..api.models.MEMSettings` first, then on the model (``use_periodic``,
-    the ``fix_*`` switches, the L-curve span and the sampling options). ``enabled`` greys what means nothing now.
+    the ``fix_*`` switches, the L-curve span and the rows of the result). ``enabled`` greys what means nothing now.
     """
 
     def __init__(self, model):

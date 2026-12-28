@@ -624,7 +624,10 @@ def set_parameter(
                 "description": "Fit index or name. Omit when there is only one fit.",
             },
             "start": {"type": "integer", "description": "First channel of the fit range."},
-            "stop": {"type": "integer", "description": "Last channel of the fit range."},
+            "stop": {
+                "type": "integer",
+                "description": "End of the fit range: the channel after the last one that is used.",
+            },
             "auto": {
                 "type": "boolean",
                 "description": "Use the reader's automatic range instead of start/stop.",

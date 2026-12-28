@@ -21,6 +21,7 @@ from chisurf.core.fluorescence.decay import (
     sample_decay_shot_noise,
     scattered_light_decay_pattern,
 )
+from chisurf.core.support.messages import plain_message
 
 from ..api import FilterResult, compute_filters, synthetic_component_decay
 from .decay_io import load_vector
@@ -770,7 +771,7 @@ class ScientificOperations:
                     np.add.at(hist, microtimes[mask], 1)
                     routing_histograms[int(rch)] = hist
             except Exception as e:
-                logging.warning(f"Error loading routing channels from {path.name}: {e}")
+                raise ValueError(f"{path.name}: {plain_message(e)}") from e
         return routing_histograms
 
     def _load_and_sum_vectors(self, paths: list[pathlib.Path], chs: list[str] | None) -> np.ndarray:

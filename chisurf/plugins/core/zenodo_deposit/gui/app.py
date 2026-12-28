@@ -24,7 +24,7 @@ from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
 from chisurf.emtk.idle import RestsWhenIdle
 from chisurf.plugins.core.metadata_editor.core import zenodo_schema
 from chisurf.plugins.core.metadata_editor.gui.widget import MetadataEditorWidget
-from chisurf.plugins.emtk_layout import action_button, window_size
+from chisurf.plugins.emtk_layout import action_button, tool_header, window_size
 
 from .model import ZenodoDepositModel
 
@@ -272,14 +272,7 @@ class ZenodoDepositApp(RestsWhenIdle, ImApp):
 
     def draw_deposit(self, box: Any) -> None:
         """Help / Guide, then the records, the items, the selected item and the upload."""
-        if action_button("guide"):
-            self.tour.start()
-        self.item_rects["guide"] = im.get_item_rect()
-        im.same_line()
-        if action_button("help"):
-            self.help_window.show()
-        self.item_rects["help"] = im.get_item_rect()
-        im.separator()
+        tool_header(self)
         draw_sections(self.sections, self.model, self.form, titles=True)
         if (
             self.model.record is not None

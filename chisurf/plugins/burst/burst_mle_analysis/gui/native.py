@@ -26,16 +26,17 @@ from emtk.widgets.view_spec import load_view_spec
 from chisurf.core.plugin.workspace_input import read_address
 from chisurf.core.registry import catalog
 from chisurf.core.support.i18n import tr
+from chisurf.core.support.messages import error_line, plain_message
 from chisurf.emtk.channel_definition import ChannelDefinitionWidget
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
 from chisurf.emtk.jobs import SnapshotJob
 from chisurf.plugins.emtk_layout import (
     LabelColumn,
     action_caption,
-    action_tooltip,
     button_row,
     cap_widths,
     labelled,
+    tool_header,
     window_size,
 )
 
@@ -64,9 +65,7 @@ DRAG_IDS = 720
 
 def _pipeline_drop(section: dict) -> bool:
     """A part of the spec the pipeline step does without: its bursts are Burst Selection's (no file
-    list, no example to load) and the models it cannot offer are not worth a line each."""
-    if section.get("type") == "button_row":
-        return all(b.get("action") == "load_example" for b in section.get("buttons", []))
+    list) and the models it cannot offer are not worth a line each."""
     if section.get("type") == "info" and section.get("source") == "model_availability":
         return True
     options = section.get("options") or {}
@@ -225,6 +224,12 @@ class MleNativeApp(TourTarget, ImApp):
 
     def track(self, name: str) -> None:
         self.on_used(name)
+
+    def _load_example(self) -> None:
+        try:
+            self.model.load_example()
+        except Exception as exc:  # noqa: BLE001 - shown in the status line
+            self.model.status_text = f"The example could not be loaded: {plain_message(exc)}"
 
     # -- the step's settings (the workflow hub keeps them) ----------------------------------------- #
     def export_settings(self) -> dict[str, Any]:
@@ -474,7 +479,7 @@ class MleNativeApp(TourTarget, ImApp):
         try:
             self.model.save_fit_to_setup(self.editor.model)
         except Exception as exc:
-            self.model.status_text = f"Error: {exc}"
+            self.model.status_text = error_line(exc)
 
     def stop(self) -> None:
         self.model.stop()
@@ -513,7 +518,7 @@ class MleNativeApp(TourTarget, ImApp):
                 self.model.save_settings(result[0])
                 self.model.status_text = f"Settings saved to {result[0]}"
         except Exception as exc:
-            self.model.status_text = f"Error: {exc}"
+            self.model.status_text = error_line(exc)
 
     # -- drawing ------------------------------------------------------------------------------------------ #
     def _fields(self):
@@ -609,6 +614,15 @@ class MleNativeApp(TourTarget, ImApp):
 
     def _controls(self, box=None) -> None:
         running = self.job.busy
+        tool_header(
+            self,
+            example=self._load_example,
+            example_tip=tr(
+                "Replace the bursts by a simulated example: 16 bursts of 1000 photons with a lifetime of 2 ns. "
+                "Saved measurement files are not changed."
+            ),
+            enabled=self.model.enabled("load_example"),
+        )
         if getattr(self, "pipeline", False):
             # In the pipeline the bursts are Burst Selection's: no Input to pick from.
             files = self.model.session.bur_files
@@ -646,7 +660,7 @@ class MleNativeApp(TourTarget, ImApp):
                 else "Add burst files first.",
             },
             {
-                "label": "Refit",
+                "label": str(tr("Fit this decay")),
                 "key": "toolAction_restart",
                 "enabled": ready and not running,
                 "tip": "Fit the current decay again with the current settings."
@@ -654,13 +668,13 @@ class MleNativeApp(TourTarget, ImApp):
                 else "Needs an IRF and a background.",
             },
             {
-                "label": str(tr("Opt")),
+                "label": str(tr("Optimize settings")),
                 "key": "optimize",
                 "enabled": ready and not running,
                 "tip": str(
                     tr(
                         "Optimise the VH shift, the sub-bin shifts, the IRF window and the IRF thresholds "
-                        "(Opt iterations in the IRF tab) for the lowest 2I*, then refit. The result is never "
+                        "(their number is set in the IRF tab) for the lowest 2I*, then refit. The result is never "
                         "worse than the current settings."
                     )
                 )
@@ -723,16 +737,6 @@ class MleNativeApp(TourTarget, ImApp):
                 "key": "save_settings",
                 "tip": "Write the settings and the detector definition to a JSON file.",
             },
-            {
-                "label": action_caption("guide"),
-                "key": "guide",
-                "tip": action_tooltip("guide"),
-            },
-            {
-                "label": action_caption("help"),
-                "key": "help",
-                "tip": action_tooltip("help"),
-            },
         ]
         simple = self._simple()
         if simple:
@@ -766,13 +770,9 @@ class MleNativeApp(TourTarget, ImApp):
             try:
                 self.model.export_results()
             except Exception as exc:
-                self.model.status_text = f"Error: {exc}"
+                self.model.status_text = error_line(exc)
         elif pressed in self.DIALOGS:
             self.browse(pressed)
-        elif pressed == "guide":
-            self.start_guide()
-        elif pressed == "help":
-            self.show_help()
         if simple:
             self._simple_status(running)
         elif running or self.job.progress:
@@ -946,7 +946,7 @@ class MleNativeApp(TourTarget, ImApp):
         # a plot per detector and binning, zoomed onto the IRF once; the user zooms out from there
         plot_id = f"IRF##irf{session.current_detector}{session.settings.micro_time_binning}"
         if implot.begin_plot(plot_id, (-1, -1)):
-            implot.setup_axes("Micro-time channel [bin]", "Counts")
+            implot.setup_axes("Micro-time channel (bin)", "Counts")
             # the legend in a row over the plot: inside it covered the prompt of the decay
             implot.setup_legend(
                 implot.LOCATION_NORTH, implot.LEGEND_FLAGS_OUTSIDE | implot.LEGEND_FLAGS_HORIZONTAL

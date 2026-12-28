@@ -81,6 +81,8 @@ def test_process_writes_windows_that_tile_the_photon_stream(app, tmp_path):
     assert rows[0, 0] == 0 and rows[-1, 1] == len(data) - 1  # every photon is in a window
     assert not sorted(tmp_path.rglob("*.bst")), "no loose .bst any more"
     assert any(f"{n_windows} windows" in line for line in tool._log_lines)
+    # no folder was chosen: none is shown, and the next run does not write into one named "None"
+    assert not tool.output_dir_text
 
 
 # 2. a status message is a line in the window, not a window over it
@@ -319,7 +321,7 @@ def test_process_without_files_says_so_and_a_good_run_logs_the_windows(tmp_path)
             l.startswith("Processing 1 file(s) with time window = 25.000 ms")
             for l in tool._log_lines
         )
-        assert any("Done: 1 file(s), 3 total windows" in line for line in tool._log_lines)
+        assert any("Done: 1 file(s), 3 windows" in line for line in tool._log_lines)
     finally:
         app.close()
 

@@ -1037,6 +1037,23 @@ def test_batch_mode_only_plots_selected_decays(ui, files):
     assert batch_series2[0][0] == f"Sample {Path(m.batch_files[1]).name}"
 
 
+def test_a_legend_that_would_cover_the_curves_is_left_out(ui):
+    from emtk import implot
+
+    decay = ("d", {"vv": 1})
+    assert type(ui.app)._legend_flags([decay] * 2, 4) == 0  # 8 curves: named in the legend
+    drawn = []
+    import chisurf.plugins.vv_vh_g_factor.gui.app as module
+
+    original = module.im.text_disabled
+    module.im.text_disabled = drawn.append
+    try:
+        assert type(ui.app)._legend_flags([decay] * 4, 4) == implot.FLAGS_NO_LEGEND
+    finally:
+        module.im.text_disabled = original
+    assert drawn == ["16 curves: choose one under Decay to see its names."]
+
+
 def test_every_spec_field_exists_on_the_model_and_is_described():
     model = GFactorModel()
     spec = json.loads((PLUGIN / "gui" / "gfactor_emtk.view.json").read_text())["panels"]

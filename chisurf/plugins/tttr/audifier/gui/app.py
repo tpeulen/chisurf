@@ -21,6 +21,7 @@ from chisurf.plugins.emtk_layout import (
     action_tooltip,
     button_row,
     layout_spec,
+    tool_header,
     window_size,
 )
 from chisurf.plugins.tttr.tttr_splitter.gui.jobs import BackgroundJob
@@ -635,8 +636,29 @@ class AudifierApp(TourTarget, ImApp):
 
     # ── drawing ───────────────────────────────────────────────────────────
 
+    def _header(self):
+        """Help, Guide and Load example, above every page of the left dock."""
+        tool_header(
+            self,
+            example=self.load_example,
+            example_tip=tr(
+                "Generate the deterministic demonstration stream (a µs-ALEX measurement with bursts "
+                "on two detectors) and load it."
+            ),
+        )
+
+    def start_guide(self):
+        self.guide.start()
+
+    def show_help(self):
+        self.help.show()
+
+    def track(self, name):
+        self.guide.notify_used(name)
+
     def draw_input(self, box):
         """The Input section: the photon streams (and detector setups) of the workspace."""
+        self._header()
         im.begin_disabled(self.job.running)
         draw_form(self.input.spec, self.input, self.input.form)
         im.end_disabled()
@@ -644,6 +666,7 @@ class AudifierApp(TourTarget, ImApp):
             self.remember("workspace_input_rows", self.input.form.rects["workspace_input_rows"])
 
     def draw_setup(self, box):
+        self._header()
         im.begin_disabled(self.job.running)
         self.editor.draw()
         if im.button(tr("Update channels")):
@@ -655,6 +678,7 @@ class AudifierApp(TourTarget, ImApp):
         im.end_disabled()
 
     def draw_parameters(self, title):
+        self._header()
         form = self.forms[title]
         form.rects.clear()
         im.begin_disabled(self.job.running)
@@ -698,11 +722,6 @@ class AudifierApp(TourTarget, ImApp):
         pressed = button_row(
             [
                 {
-                    "label": action_caption("example"),
-                    "key": "load_example",
-                    "tip": "Generate the deterministic demonstration stream (a µs-ALEX measurement with bursts on two detectors) and load it.",
-                },
-                {
                     "label": "Update",
                     "key": "update",
                     "tip": "Compute the selected detector waterfall in the background.",
@@ -735,8 +754,6 @@ class AudifierApp(TourTarget, ImApp):
                     "key": "save_wav",
                     "tip": "Render selected channels and range to a 16-bit mono WAV file.",
                 },
-                {"label": action_caption("guide"), "key": "guide", "tip": action_tooltip("guide")},
-                {"label": action_caption("help"), "key": "help", "tip": action_tooltip("help")},
             ],
             remember=self.remember,
         )
@@ -747,13 +764,8 @@ class AudifierApp(TourTarget, ImApp):
             "stop": self.stop_playback,
             "revert": self.player.revert,
             "save_wav": self.choose_save,
-            "guide": self.guide.start,
-            "help": self.help.show,
         }
-        if pressed == "load_example":
-            self.load_example()
-            self.guide.notify_used(pressed)
-        elif pressed:
+        if pressed:
             try:
                 actions[pressed]()
                 self.guide.notify_used(pressed)

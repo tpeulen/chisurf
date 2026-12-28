@@ -552,7 +552,7 @@ def open_tttr(
     # tttrlib parse the container's bytes as raw SPC records -- more photons
     # than were measured, at the wrong times, with no error. The container
     # always auto-detects.
-    if path.suffix.lower() == ".pto":
+    if path.suffix.lower() == ".pto" or names_other_format(path, container):
         container = None
 
     # Only a *plain* read is shareable. ``apply_setup_lut`` below rewrites the
@@ -703,6 +703,35 @@ _TTTR_CACHE: collections.OrderedDict[tuple, object] = collections.OrderedDict()
 #: record count suggests — so a budget expressed in photons was quietly worth
 #: 2.2 GB. This is a GUI process; half a gigabyte is already generous.
 _TTTR_CACHE_BYTES = 512 * 1024 * 1024
+
+
+#: First bytes of the formats that name themselves, and the container type they are.
+_SIGNATURES = ((b"PQTTTR", "PTU"), (b"\x89HDF\r\n\x1a\n", "PHOTON-HDF5"))
+
+
+def names_other_format(path, container) -> bool:
+    """Whether the first bytes of *path* say that it is no *container* (a tttrlib type, or its number).
+
+    The routine is the detector setup's, and a setup nobody saved says "SPC-130": a PTU file read
+    as raw SPC records gives thousands of photons that were never measured, with no error.
+    """
+    if container is None:
+        return False
+    names = supported_container_types()
+    if isinstance(container, int):
+        container = names[container] if 0 <= container < len(names) else ""
+    try:
+        with open(path, "rb") as file:
+            head = file.read(8)
+    except OSError:
+        return False
+    named = next((name for magic, name in _SIGNATURES if head.startswith(magic)), None)
+    wrong = named != container and (
+        named is not None or container in [name for _magic, name in _SIGNATURES]
+    )
+    if wrong:
+        logging.info("%s is no %s file; its format is read from the file", path, container)
+    return wrong
 
 
 def _detected_container(path) -> str | None:
@@ -954,7 +983,7 @@ def import_measurement(src, *, out_dir=None, create: bool | None = None):
         return path
 
     try:
-        with Measurement.create(path, out_dir=out_dir):
+        with Measurement.create(path, out_dir=out_dir, or_open=True):
             pass
     except Exception as exc:
         # An unwritable directory is the ordinary case here -- data on a

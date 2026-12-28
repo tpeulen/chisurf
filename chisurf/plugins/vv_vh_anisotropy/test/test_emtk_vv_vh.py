@@ -250,9 +250,7 @@ def test_save_outputs_and_its_error_path(app, files, tmp_path):
     _draw(app)
     app.dialog.draw = lambda: [str(a / "x.txt")]
     _draw(app, times=1)
-    assert app.dialog is None and app.model.message.startswith(
-        ("NotADirectoryError", "FileExistsError", "OSError")
-    )
+    assert app.dialog is None and app.model.message.startswith(("Not a directory", "File exists"))
     assert app.model.has_data
     # The message names the target path, so it wraps onto several drawn lines when the
     # path is long; the status shows it when a drawn line starts with its error prefix.

@@ -268,6 +268,14 @@ class CurvesModel:
             dx=self.dx or None,
         )
 
+    def enabled(self, name: str) -> bool:
+        """The buttons that work on the listed curves wait for one."""
+        if name in ("write", "recut", "clear"):
+            return bool(self.slices)
+        if name == "read_info_file":
+            return bool(str(self.info_path).strip())
+        return True
+
     def write(self) -> pathlib.Path | None:
         if not self.output_path:
             first = next((s.file for s in self.slices), "")

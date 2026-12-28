@@ -34,7 +34,7 @@ def drawn(request):
     app.close()
 
 
-ACTIONS = ["Fit", "Stop", "Export", "guide", "help"]
+ACTIONS = ["Fit", "Stop", "Export"]
 
 
 def test_actions_are_wrapped_rows_not_a_stack(drawn):

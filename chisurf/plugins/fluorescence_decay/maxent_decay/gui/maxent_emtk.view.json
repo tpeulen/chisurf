@@ -26,7 +26,7 @@
       {
        "type": "value",
        "attr": "nu",
-       "label": "nu (reg)",
+       "label": "Entropy weight ν",
        "kind": "float",
        "style": "spin",
        "minimum": 1e-08,
@@ -60,7 +60,7 @@
       {
        "type": "value",
        "attr": "tau_min",
-       "label": "tau min (ns)",
+       "label": "τ min (ns)",
        "kind": "float",
        "style": "spin",
        "minimum": 0.001,
@@ -72,7 +72,7 @@
       {
        "type": "value",
        "attr": "tau_max",
-       "label": "tau max (ns)",
+       "label": "τ max (ns)",
        "kind": "float",
        "style": "spin",
        "minimum": 0.001,
@@ -84,7 +84,7 @@
       {
        "type": "value",
        "attr": "tau_bins",
-       "label": "tau points",
+       "label": "τ points",
        "kind": "int",
        "style": "spin",
        "minimum": 2,
@@ -106,7 +106,7 @@
       {
        "type": "value",
        "attr": "tau0",
-       "label": "tau0 (ns)",
+       "label": "τ0 (ns)",
        "kind": "float",
        "style": "spin",
        "minimum": 0.01,
@@ -118,7 +118,7 @@
       {
        "type": "value",
        "attr": "R0",
-       "label": "R0 (A)",
+       "label": "R0 (Å)",
        "kind": "float",
        "style": "spin",
        "minimum": 10.0,
@@ -165,7 +165,7 @@
       {
        "type": "value",
        "attr": "x_donly",
-       "label": "donor-only fraction",
+       "label": "Donor-only fraction",
        "kind": "float",
        "style": "spin",
        "minimum": 0.0,
@@ -177,7 +177,7 @@
       {
        "type": "toggle",
        "attr": "fix_x_donly",
-       "label": "fix donor-only fraction",
+       "label": "Fix donor-only fraction",
        "description": "Keep the donor-only fraction at its value during nuisance optimization."
       }
      ]
@@ -223,7 +223,7 @@
       {
        "type": "value",
        "attr": "timeshift",
-       "label": "timeshift (ch)",
+       "label": "Time shift (channels)",
        "kind": "float",
        "style": "spin",
        "minimum": -100.0,
@@ -235,7 +235,7 @@
       {
        "type": "value",
        "attr": "background",
-       "label": "background (cts)",
+       "label": "Background (counts)",
        "kind": "float",
        "style": "spin",
        "minimum": 0.0,
@@ -247,7 +247,7 @@
       {
        "type": "value",
        "attr": "irf_background",
-       "label": "IRF background (cts)",
+       "label": "IRF background (counts)",
        "kind": "float",
        "style": "spin",
        "minimum": 0.0,
@@ -259,7 +259,7 @@
       {
        "type": "value",
        "attr": "lamp_scatter",
-       "label": "lamp scatter",
+       "label": "Lamp scatter",
        "kind": "float",
        "style": "spin",
        "minimum": 0.0,
@@ -278,25 +278,25 @@
       {
        "type": "toggle",
        "attr": "optimize_nuisance",
-       "label": "Fit nuisance (ts/bg/IRF BG)",
+       "label": "Fit time shift and backgrounds",
        "description": "Let the solver fit the timeshift, background and IRF background whose fix switches are off."
       },
       {
        "type": "toggle",
        "attr": "fix_timeshift",
-       "label": "fix timeshift",
+       "label": "Fix time shift",
        "description": "Hold the timeshift at its value during nuisance optimization."
       },
       {
        "type": "toggle",
        "attr": "fix_background",
-       "label": "fix background",
+       "label": "Fix background",
        "description": "Hold the background at its value during nuisance optimization."
       },
       {
        "type": "toggle",
        "attr": "fix_irf_background",
-       "label": "fix IRF background",
+       "label": "Fix IRF background",
        "description": "Hold the IRF background at its value during nuisance optimization."
       }
      ]
@@ -313,7 +313,7 @@
       {
        "type": "value",
        "attr": "lcurve_left",
-       "label": "decades below nu",
+       "label": "Decades below ν",
        "kind": "float",
        "style": "spin",
        "minimum": 0.0,
@@ -325,7 +325,7 @@
       {
        "type": "value",
        "attr": "lcurve_right",
-       "label": "decades above nu",
+       "label": "Decades above ν",
        "kind": "float",
        "style": "spin",
        "minimum": 0.0,
@@ -338,75 +338,27 @@
     }
    ]
   },
-  "sampling": {
+  "result": {
    "sections": [
     {
-     "type": "panel",
-     "title": "Sampling",
-     "description": "Q-MCMC sampling of the distribution uncertainty.",
-     "sections": [
+     "type": "table",
+     "source": "result_rows",
+     "height": 150,
+     "columns": [
       {
-       "type": "value",
-       "attr": "sample_steps",
-       "label": "Q-MCMC steps",
-       "kind": "int",
-       "style": "spin",
-       "minimum": 10,
-       "maximum": 1000000,
-       "step": 100,
-       "description": "Total ensemble steps."
+       "key": "quantity",
+       "label": "Result",
+       "width": 230,
+       "description": "What is read from the distribution. Peaks are listed when no distribution with one maximum fits the decay as well."
       },
       {
-       "type": "value",
-       "attr": "sample_thin",
-       "label": "Q-MCMC thinning",
-       "kind": "int",
-       "style": "spin",
-       "minimum": 1,
-       "maximum": 1000,
-       "step": 1,
-       "description": "Keep every n-th step."
-      },
-      {
-       "type": "value",
-       "attr": "sample_walkers",
-       "label": "Walkers (0=auto)",
-       "kind": "int",
-       "style": "spin",
-       "minimum": 0,
-       "maximum": 1000000,
-       "step": 1,
-       "description": "Number of walkers; zero uses the sampler default."
-      },
-      {
-       "type": "value",
-       "attr": "sample_substeps",
-       "label": "Chunk size (substeps)",
-       "kind": "int",
-       "style": "spin",
-       "minimum": 1,
-       "maximum": 1000000,
-       "step": 10,
-       "description": "Steps per progress update and saved chunk."
-      },
-      {
-       "type": "value",
-       "attr": "sample_nprocs",
-       "label": "CPUs (0=auto)",
-       "kind": "int",
-       "style": "spin",
-       "minimum": 0,
-       "maximum": 64,
-       "step": 1,
-       "description": "Worker processes; zero selects a platform default."
-      },
-      {
-       "type": "toggle",
-       "attr": "sample_vectorized",
-       "label": "Vectorized sampling",
-       "description": "Evaluate ensemble log probabilities in vectorized batches."
+       "key": "value",
+       "label": "Value ± error",
+       "width": 140,
+       "description": "Value and one standard deviation from the photon noise."
       }
-     ]
+     ],
+     "description": "Mean, width and peaks of the distribution. Single points of it are strongly correlated: report these numbers, not single points."
     }
    ]
   }

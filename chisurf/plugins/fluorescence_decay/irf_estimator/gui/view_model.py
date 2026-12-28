@@ -43,7 +43,7 @@ class IRFViewModel:
         self.current_file_path = None
         self.current_dataset = None
         self.source_text = "No data loaded"
-        self.status = "Ready"
+        self.status = "Pick a decay in the Input section, or load the example."
         #: Where the IRF goes back to (a tool that opened this window with its source, Burst
         #: MLE): ``reply(irf, text, inputs)`` after each estimate the user makes here.
         self.reply = None
@@ -137,6 +137,15 @@ class IRFViewModel:
             return "Time axis: Not available"
         lo, hi = float(np.min(axis)), float(np.max(axis))
         return f"Time: {lo:.2f} to {hi:.2f} ns (\u0394 = {hi - lo:.2f} ns, dt = {self.dt:.4f} ns, {len(axis)} pts)"
+
+    def pulses_ns(self) -> list[float]:
+        """The times of the pulses a blind estimate met; it describes the highest of them."""
+        if self.result is None or self.source != "blind":
+            return []
+        if self.extraction is None:
+            return list(self.result.pulses_ns)
+        halves = self.extraction.info.get("pulses_bins") or [[]]
+        return [pulse * self.dt for pulse in max(halves, key=len)]
 
     def result_rows(self):
         """``(label, text)`` of the results panel, ``N/A`` before an estimate."""
@@ -234,7 +243,9 @@ class IRFViewModel:
         values = data["intensity"]
         self.load_data(values, dt=data["dt"], source=Path(path).name)
         self.current_file_path = str(path)
-        self.source_text = str(path)
+        # the name only: a whole folder path wraps over four lines of the narrow dock, and the
+        # scroll bar it causes moves every caption above its field
+        self.source_text = Path(path).name
         self.manual_background = 0.0
 
     def load_dataset(self, dataset: Any):

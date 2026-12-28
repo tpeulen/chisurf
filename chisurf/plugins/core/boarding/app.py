@@ -28,7 +28,8 @@ from emtk.docking import DockManager, Region, Split
 from emtk.view_form import FormState, draw_sections
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
-from chisurf.plugins.emtk_layout import action_button, window_size
+from chisurf.emtk.tool_hub import draw_step_help, mark_step
+from chisurf.plugins.emtk_layout import tool_header, window_size
 
 from .model import STEPS, BoardingModel
 from .strings import install_translations, tr
@@ -130,6 +131,7 @@ class BoardingApp(ImApp):
             if callable(reload):
                 reload()
             self.detector.autoload = False
+            mark_step(self.detector)  # its Help and Guide stand beside the step's title
         return self.detector
 
     def fcs_editor(self) -> Any:
@@ -137,6 +139,7 @@ class BoardingApp(ImApp):
         if self.fcs is None:
             self.fcs = self._fcs_factory()
             self.fcs.request_close = self._leave_fcs
+            mark_step(self.fcs)
         return self.fcs
 
     def _leave_fcs(self) -> None:
@@ -173,7 +176,8 @@ class BoardingApp(ImApp):
 
     # ---------------------------------------------------------------- windows
     def draw_steps(self, box: Any = None) -> None:
-        """The navigation list, the Back / Next / Finish bar and Help / Guide."""
+        """Help and Guide, the navigation list, the Back / Next / Finish bar."""
+        tool_header(self)
         for item in self.model.navigation():
             # The model's label is English; the mark stays, the title is translated and the
             # step index keeps the control's id one id in every language.
@@ -187,17 +191,14 @@ class BoardingApp(ImApp):
                 self.item_rects["nav_list"] = im.get_item_rect()
         im.separator()
         draw_sections(self.panels["navigation"]["sections"], self.model, self.form, titles=False)
-        if action_button("help"):
-            self.help_window.show()
-        self.item_rects["help"] = im.get_item_rect()
-        im.same_line()
-        if action_button("guide"):
-            self.tour.start()
-        self.item_rects["guide"] = im.get_item_rect()
 
     def draw_page(self, box: Any = None) -> None:
         """The header of the current step and its page."""
+        im.align_text_to_frame_padding()
         im.text(tr(self.model.title))
+        built = {"detector": self.detector_editor, "fcs": self.fcs_editor}.get(self.model.step_id)
+        if built is not None:
+            draw_step_help(built(), self.item_rects)
         im.begin_disabled(True)
         im.text_wrapped(tr(self.model.subtitle))
         im.end_disabled()

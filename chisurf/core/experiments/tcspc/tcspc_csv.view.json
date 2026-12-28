@@ -131,7 +131,7 @@
         {
           "type": "value",
           "attr": "dt",
-          "label": "dt [ns/ch]",
+          "label": "Channel width (ns)",
           "kind": "float",
           "decimals": 6,
           "minimum": 0.0,
@@ -142,13 +142,13 @@
         {
           "type": "toggle",
           "attr": "dt_scaled",
-          "label": "scale dt",
+          "label": "Scale channel width",
           "description": "If enabled, the time-axis dt is multiplied by the y-rebin factor (set automatically for stacked VV/VH files)."
         },
         {
           "type": "choice",
           "attr": "rebin_x_key",
-          "label": "rebin x",
+          "label": "Rebin time axis",
           "options": [
             "1",
             "2",
@@ -160,7 +160,7 @@
         {
           "type": "choice",
           "attr": "rebin_y_key",
-          "label": "rebin y",
+          "label": "Rebin counts",
           "options": [
             "1",
             "2",
@@ -172,7 +172,7 @@
         {
           "type": "value",
           "attr": "rep_rate",
-          "label": "rep. [MHz]",
+          "label": "Repetition rate (MHz)",
           "kind": "float",
           "decimals": 3,
           "minimum": 0.0,
@@ -191,13 +191,13 @@
         {
           "type": "toggle",
           "attr": "is_vv_vh",
-          "label": "stacked",
+          "label": "Stacked VV/VH",
           "description": "Treat the file as stacked VV/VH: the parallel and perpendicular detection channels are stored vertically one after another. Disables the header row and scales dt by the rebin factor."
         },
         {
           "type": "choice",
           "attr": "polarization",
-          "label": "pol.",
+          "label": "Polarization",
           "style": "radio",
           "options": [
             "vm",
@@ -258,7 +258,7 @@
         {
           "type": "value",
           "attr": "vh_shift",
-          "label": "VH shift [ch]",
+          "label": "VH shift (channels)",
           "kind": "int",
           "minimum": -150,
           "maximum": 150,

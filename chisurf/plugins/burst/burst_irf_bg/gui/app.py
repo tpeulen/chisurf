@@ -29,14 +29,14 @@ from emtk.im_core import get_current_context
 from emtk.view_form import FormState, draw_sections
 from emtk.widgets.view_spec import load_view_spec
 
+from chisurf.core.support.messages import error_line
 from chisurf.plugins.emtk_layout import (
     LabelColumn,
-    action_caption,
-    action_tooltip,
     button_row,
     cap_widths,
     icon_label,
     labelled,
+    tool_header,
     window_size,
 )
 
@@ -85,7 +85,7 @@ class BurstIrfBackgroundGui:
         self.on_send_to_mle = on_send_to_mle
         self.on_guide = on_guide
         self.on_help = on_help
-        self.status_text = "Load files, define detectors, then compute."
+        self.status_text = "Pick photon streams, check the detectors, then press Compute."
         self.item_rects: dict[str, tuple[float, float, float, float]] = {}
         self.on_used: Callable[[str], None] | None = None
 
@@ -140,9 +140,7 @@ class BurstIrfBackgroundGui:
         self.docks.add_window(
             "results", "IRF results", lambda box: self._draw_results_table(), dock="results"
         )
-        self.docks.add_window(
-            "channels", "Channel definition", self._draw_channels, dock="controls"
-        )
+        self.docks.add_window("channels", "Detector setup", self._draw_channels, dock="controls")
 
     @staticmethod
     def _leaf_sections(section: dict) -> dict[str, dict]:
@@ -206,6 +204,7 @@ class BurstIrfBackgroundGui:
 
     def _draw_parameters(self) -> None:
         controller = getattr(self, "controller", None)
+        tool_header(self)
         if controller is not None:
             controller.draw_inputs(remember=self.remember, track=self.track)
             if "bg_channels" in self.item_rects:  # the guide's name for the channel editor button
@@ -247,17 +246,24 @@ class BurstIrfBackgroundGui:
 
         im.end_disabled()
 
-        # Actions: one wrapped row (Compute, Stop live only while it runs, hand-off, export, guide, help)
+        # Actions: one wrapped row (Compute, Stop live only while it runs, hand-off, export)
         controller = getattr(self, "controller", None)
+        no_files = (
+            ""
+            if self.model.files
+            else tr("Needs photon files: select them in the Input section and press Use selected.")
+        )
+        no_result = "" if self.model.has_results() else tr("Press Compute first.")
         pressed = button_row(
             [
                 {
                     "label": icon_label("🌙", "Compute"),
                     "key": "toolAction_run",
                     "keys": ("irf_bg_run",),
-                    "enabled": not running,
+                    "enabled": not running and not no_files,
                     "role": "primary",
-                    "tip": "Extract the instrument response (IRF) and the per-detector background rates from the loaded files.",
+                    "tip": no_files
+                    or "Extract the instrument response (IRF) and the per-detector background rates from the loaded files.",
                 },
                 {
                     "label": "Stop computation",
@@ -270,29 +276,23 @@ class BurstIrfBackgroundGui:
                 {
                     "label": icon_label("🎯", "Send to MLE"),
                     "key": "send_to_mle",
-                    "tip": "Send the extracted IRF and background patterns to the burst-MLE lifetime fit.",
+                    "enabled": not running and not no_result,
+                    "tip": no_result
+                    or "Send the extracted IRF and background patterns to the burst-MLE lifetime fit.",
                 },
                 *(
                     [
                         {
                             "label": "Export MLE patterns",
                             "key": "patterns",
-                            "tip": "Save per-detector IRF and background patterns in a NumPy archive for scripted MLE fitting.",
+                            "enabled": not running and not no_result,
+                            "tip": no_result
+                            or "Save per-detector IRF and background patterns in a NumPy archive for scripted MLE fitting.",
                         }
                     ]
                     if controller is not None
                     else []
                 ),
-                {
-                    "label": action_caption("guide"),
-                    "key": "guide",
-                    "tip": action_tooltip("guide"),
-                },
-                {
-                    "label": action_caption("help"),
-                    "key": "help",
-                    "tip": action_tooltip("help"),
-                },
             ],
             remember=self.remember,
         )
@@ -305,7 +305,7 @@ class BurstIrfBackgroundGui:
                 try:
                     self.model.compute()
                 except Exception as exc:
-                    self.status_text = f"Error: {exc}"
+                    self.status_text = error_line(exc)
         elif pressed == "Stop" and controller is not None:
             controller.stop()
         elif pressed == "send_to_mle":
@@ -314,12 +314,6 @@ class BurstIrfBackgroundGui:
                 self.on_send_to_mle()
         elif pressed == "patterns" and controller is not None:
             controller.browse("patterns")
-        elif pressed == "guide":
-            self.track("guide")
-            self.start_guide()
-        elif pressed == "help":
-            self.track("help")
-            self.show_help()
         if controller is not None:
             controller.draw_status()
 
@@ -338,8 +332,8 @@ class BurstIrfBackgroundGui:
 
         series = self.model.irf_series()
         if not series:
-            im.text_disabled(
-                tr("No IRF data available. Load TTTR files, define detectors, and compute.")
+            im.text_wrapped(
+                tr("No result yet. Pick photon streams, check the detectors, then press Compute.")
             )
             return
 

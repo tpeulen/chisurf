@@ -13,6 +13,7 @@ from typing import Any, Callable
 
 from chisurf.core.optical_configuration import extract_forster
 from chisurf.core.settings.path_utils import get_path
+from chisurf.core.support.messages import error_line
 
 from .node_types import optical_registry
 
@@ -20,6 +21,15 @@ from .node_types import optical_registry
 def preset_dir() -> Path:
     """The optical-preset folder Easy Mode reads (resolved at call time, so a test can move it)."""
     return get_path("settings") / "presets" / "lightpath_optical"
+
+
+#: What the rows of each result matrix are.
+ROW_TITLES = {
+    "excitation": "Laser line",
+    "emission": "Dye",
+    "detected": "Laser line and dye",
+    "forster": "Donor",
+}
 
 
 class ResultTable:
@@ -37,7 +47,13 @@ class ResultTable:
 
     def columns(self) -> list[dict]:
         matrix = self._matrix()
-        cols = [{"key": "row", "title": "", "description": "The row of the matrix."}]
+        cols = [
+            {
+                "key": "row",
+                "title": ROW_TITLES.get(self.kind, "Row"),
+                "description": "The row of the matrix.",
+            }
+        ]
         for i, name in enumerate(matrix.get("columns") or []):
             cols.append(
                 {
@@ -82,14 +98,11 @@ class LightPathPanel:
         *,
         browse: Callable[[str], None],
         ask_name: Callable[..., None],
-        show_help: Callable[[], None],
-        start_guide: Callable[[], None],
         focus_graph: Callable[[], None] | None = None,
     ) -> None:
         self.controller = controller
         self.graph_control = graph_control
         self._browse, self._ask_name = browse, ask_name
-        self._help, self._guide = show_help, start_guide
         self.message: tuple[str, str] | None = None
         self.selected_type = ""
         self.selected_saved = ""
@@ -139,25 +152,26 @@ class LightPathPanel:
     def has_instrument(self) -> bool:
         return bool((self.controller.result or {}).get("instrument_setting"))
 
+    def disabled_reason(self, name: str) -> str:
+        """What the action *name* still needs ('' when only a running calculation can block it)."""
+        if name == "stop" and not self.running:
+            return "Nothing is running."
+        if name == "export_instrument" and not self.has_instrument():
+            return "Press Calculate Emission Intensity first."
+        if name == "delete_selection" and not self.has_selection():
+            return "Select an element in the graph first."
+        if name == "add_selected" and not self.selected_type:
+            return "Select an element in the list first."
+        if name == "remove_link" and self.selected_link is None:
+            return "Select a link in the list first."
+        return ""
+
     def enabled(self, name: str) -> bool:
-        busy = self.running
-        if name == "stop":
-            return busy
-        if name in ("guide", "help"):
-            return True
-        if name == "export_instrument":
-            return self.has_instrument()
-        if name == "delete_selection":
-            return not busy and self.has_selection()
-        if name == "add_selected":
-            return not busy and bool(self.selected_type)
-        if name == "fit":
-            return True
-        if name == "remove_link":
-            return not busy and self.selected_link is not None
+        if self.disabled_reason(name):
+            return False
         if name in ("db_path", "remote", "auto_update", "show_minimap", "operation_name"):
             return True
-        return not busy
+        return not self.running or name in ("stop", "fit", "export_instrument")
 
     def palette_rows(self) -> list[dict]:
         return [{"id": d.id, "title": d.title} for d in optical_registry.all_types().values()]
@@ -223,7 +237,7 @@ class LightPathPanel:
         try:
             return function(*args)
         except Exception as exc:  # noqa: BLE001 - reported in the window, not raised
-            self.controller.status = f"Error: {exc}"
+            self.controller.status = error_line(exc)
             self.message = (title, str(exc))
             return None
 
@@ -319,9 +333,3 @@ class LightPathPanel:
 
     def load_catalogue(self) -> None:
         self.controller.start("catalogue")
-
-    def guide(self) -> None:
-        self._guide()
-
-    def help(self) -> None:
-        self._help()

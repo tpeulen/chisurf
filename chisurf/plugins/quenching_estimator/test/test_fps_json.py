@@ -6,12 +6,18 @@ import numpy as np
 import pytest
 from click.testing import CliRunner
 
+import chisurf.plugins.modelling.fret
 from chisurf.plugins.quenching_estimator.api import local as api
 from chisurf.plugins.quenching_estimator.cli.cli import cli
 
 # Test with 148l.pdb which is a T4 Lysozyme structure
 PDB_PATH = Path(__file__).parent / "148l.pdb"
-IMP_BFF_FPS_PATH = "/Users/tpeulen/dev/imp.bff/examples/structure/T4L/fret.fps.json"
+FPS_PATH = (
+    Path(chisurf.plugins.modelling.fret.__file__).parent
+    / "examples"
+    / "olga_t4l"
+    / "screening_tutorial.fps.json"
+)
 
 AMINO_ACIDS = [
     "ALA",
@@ -85,14 +91,10 @@ def base_project():
 
 def test_load_fps_json():
     """Verify that we can load and parse an fps.json file."""
-    if not os.path.exists(IMP_BFF_FPS_PATH):
-        pytest.skip(f"Reference file not found at {IMP_BFF_FPS_PATH}")
-
-    data = api.load_fps_json(IMP_BFF_FPS_PATH)
+    data = api.load_fps_json(str(FPS_PATH))
     assert "Positions" in data
     assert "Distances" in data
-    assert "119A" in data["Positions"]
-    assert data["Positions"]["119A"]["residue_seq_number"] == 119
+    assert data["Positions"]["A132"]["residue_seq_number"] == 132
 
 
 def test_normalize_to_fps_positions(base_project):

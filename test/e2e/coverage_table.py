@@ -6,7 +6,8 @@
 
 Each results folder is a ``CHISURF_E2E_DIR`` (``CHISURF_MODEL_EDITORS_DIR``): one JSON file per tool,
 written by the worker that drove it. Only the tables between the markers are replaced; the last
-column ("Found, fixed, left") is written by hand and kept.
+column ("Found, fixed, left") is written by hand and kept, and so is what a sweep that is not given,
+or did not open a tool, had found before.
 """
 
 from __future__ import annotations
@@ -30,15 +31,15 @@ def _results(folder: Path | None) -> dict[str, dict]:
     return found
 
 
-def _notes(text: str) -> dict[str, str]:
-    """``{first cell: last cell}`` of every row in the tables between the markers."""
-    notes = {}
+def _rows(text: str) -> dict[str, list[str]]:
+    """``{first cell: all cells}`` of every row in the tables between the markers."""
+    found = {}
     tables = re.findall(r"<!-- (\w+):start -->\n(.*?)<!-- \1:end -->", text, re.S)
     for line in "".join(rows for _name, rows in tables).splitlines():
         cells = [c.strip() for c in re.split(r"(?<!\\)\|", line)[1:-1]]
         if len(cells) > 2 and not set(cells[0]) <= {"-", ":"}:
-            notes[cells[0].strip("`")] = cells[-1]
-    return notes
+            found[cells[0].strip("`")] = cells
+    return found
 
 
 def _names(entries, limit: int = 6) -> str:
@@ -64,23 +65,36 @@ def _guide(result: dict) -> str:
     return f"first {steps} steps" if steps else "none by design"
 
 
-def tools(click: dict, compute: dict, notes: dict) -> list[str]:
-    """One row per tool."""
+def tools(click: dict, compute: dict, notes: dict, before: dict | None = None) -> list[str]:
+    """One row per tool; *before* is its old row, for a sweep that did not open the tool now."""
+    before = before or {}
     rows = [
         "| Tool | Opened | Clicked | Computed | Guide | Result | Found, fixed, left |",
         "|---|---|---|---|---|---|---|",
     ]
-    for tool in sorted(set(click) | set(compute)):
+    for tool in sorted(set(click) | set(compute) | set(before)):
         a, b = click.get(tool, {}), compute.get(tool, {})
+        old = before.get(tool)
+        old_status = old[5].split(" / ") if old else []
         clicked = a.get("clicked") or []
         computed = b.get("computed") or []
         pages = len(b.get("pages") or [])
-        status = " / ".join(str(r.get("status", "—")) for r in (a, b) if r)
-        rows.append(
-            f"| `{tool}` | {'yes' if a or b else 'no'}{f', {pages} pages' if pages else ''} "
-            f"| {len(clicked)} | {len(computed)}{': ' + _names(computed) if computed else ''} "
-            f"| {_guide(a)} | {status} | {notes.get(tool, '')} |"
-        )
+        statuses = [
+            str(r["status"]) if "status" in r else (old_status[i] if i < len(old_status) else "—")
+            for i, r in enumerate((a, b))
+        ]
+        opened = f"{'yes' if a or b else 'no'}{f', {pages} pages' if pages else ''}"
+        cells = [
+            opened if b or not old else old[1],
+            str(len(clicked)) if a or not old else old[2],
+            f"{len(computed)}{': ' + _names(computed) if computed else ''}"
+            if b or not old
+            else old[3],
+            _guide(a) if a or not old else old[4],
+            " / ".join(statuses),
+            notes.get(tool, ""),
+        ]
+        rows.append(f"| `{tool}` | " + " | ".join(cells) + " |")
     return rows
 
 
@@ -123,10 +137,13 @@ def main() -> None:
     parser.add_argument("--editors", type=Path)
     options = parser.parse_args()
     text = options.page.read_text(encoding="utf-8")
-    notes = _notes(text)
+    known = _rows(text)
+    notes = {name: cells[-1] for name, cells in known.items()}
     click, compute = _results(options.click), _results(options.compute)
     if click or compute:
-        text = replace(text, "tools", tools(click, compute, notes))
+        table = re.search(r"<!-- tools:start -->\n.*?<!-- tools:end -->", text, re.S)
+        before = {k: v for k, v in _rows(table.group(0)).items() if k != "Tool"} if table else {}
+        text = replace(text, "tools", tools(click, compute, notes, before))
     if options.editors:
         text = replace(text, "editors", editors(_results(options.editors), notes))
     options.page.write_text(text, encoding="utf-8")

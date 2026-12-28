@@ -110,9 +110,7 @@ def status(drv):
 def test_actions_that_need_a_selection_are_greyed_and_a_click_on_them_does_nothing(drv):
     panel = drv.app.panel
     assert [panel.enabled(a) for a in ("open", "export", "delete", "inspect")] == [False] * 4
-    assert [panel.enabled(a) for a in ("save", "import_project", "refresh", "guide", "help")] == [
-        True
-    ] * 5
+    assert [panel.enabled(a) for a in ("save", "import_project", "refresh")] == [True] * 3
     for action in ("open", "export", "delete", "inspect"):
         drv.click(action)
     assert drv.app.modal == "" and drv.app.dialog is None and drv.app.jobs.future is None

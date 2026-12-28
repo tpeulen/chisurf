@@ -335,6 +335,26 @@ def test_calculate_runs_the_simulation_and_the_tables_fill(app, catalogue):
     assert "Atto 488" in drv.draw(1).strings
 
 
+def test_a_simulation_without_signal_says_what_the_path_lacks(app, catalogue):
+    """It said "Simulation produced 0 detector/dye signals." and left the user to guess."""
+    c = app.controller
+    drv = LPDriver(app, BIG)
+    drv.settle()
+    c.probes = []  # an empty library
+    c.reset()
+    drv.click("calculate")
+    drv.settle()
+    assert c.status.startswith("No signal: the sample holds no fluorophore. The spectra library")
+    load_catalogue(app)
+    drv.settle()
+    for node in c.document.nodes:
+        if node.type == "sample":
+            node.config.update(probe_ids=[], probe_id=None)
+    assert c.no_signal() == "No signal: choose a fluorophore in the Sample node."
+    c.document.nodes = [n for n in c.document.nodes if n.type != "detector"]
+    assert c.no_signal().startswith("No signal: the light path has no detector.")
+
+
 def test_each_result_tab_shows_its_table(drv):
     expect = {
         "Excitation": ["488 nm", "640 nm"],
@@ -419,7 +439,7 @@ def test_the_backend_panel_toggles_and_typed_fields(drv, tmp_path):
     assert c.db_path == empty
     drv.click("load_catalogue")  # an empty spectra database: no components, said so
     drv.settle()
-    assert c.probes == [] and c.status == "0 optical spectra available."
+    assert c.probes == [] and c.status.startswith("The spectra library is empty")
 
 
 def test_an_emptied_spectra_database_field_commits_on_enter(drv):

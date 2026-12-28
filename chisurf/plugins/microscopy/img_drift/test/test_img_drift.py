@@ -211,10 +211,9 @@ def test_drift_is_its_own_imaging_ribbon_tool_not_a_pipeline_step():
     from pathlib import Path
 
     from chisurf.core.plugin import load_manifest
-    from chisurf.plugins.microscopy.imaging_tools.gui.app import PANELS, ImagingToolsApp
+    from chisurf.plugins.microscopy.imaging_tools.gui.app import PANELS
 
     assert "drift" not in [row[0] for row in PANELS]
-    assert "drift" not in ImagingToolsApp.PIPELINE_ORDER
     manifest = load_manifest(Path(__file__).resolve().parents[1] / "manifest.json")
     assert manifest.display_name == "Spectroscopy:Imaging:Drift Correction"
     assert manifest.menu_hidden is False

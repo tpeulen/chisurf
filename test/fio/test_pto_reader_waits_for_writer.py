@@ -125,7 +125,8 @@ def test_a_queued_writer_also_waits_for_the_container_itself(tmp_path):
     writers two can hold one each for a moment; the container refuses the second of them. Burst
     Analysis's background steps lost the burst variance that way."""
     path = tmp_path / "m000.pto"
-    pto.Measurement.create_empty(path).close()
+    with pto.Measurement.create_empty(path):
+        pass
     first = pto._tttrlib().PtoFile()
     assert first.open(str(path), True), first.error()  # a writer, and the lock is free
     try:
@@ -191,3 +192,17 @@ def test_a_reader_inside_a_commit_does_not_take_the_tags_for_missing(tmp_path):
     with pto.Measurement.open(path) as m:
         assert m.tag(uid, "_mmfdb_operation.operation_type") == "burst_selection"
     done.join()
+
+    # the writer goes on after its commit: the tags are read as soon as they are there
+    path.write_bytes(_without_tags(whole))
+    writer.acquire()
+    done = threading.Timer(0.3, path.write_bytes, (whole,))
+    done.start()
+    start = time.monotonic()
+    try:
+        with pto.Measurement.open(path) as m:
+            assert m.tag(uid, "_mmfdb_operation.operation_type") == "burst_selection"
+        assert time.monotonic() - start < 5.0
+    finally:
+        done.join()
+        writer.release()

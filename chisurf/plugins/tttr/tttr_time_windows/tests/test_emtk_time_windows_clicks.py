@@ -253,10 +253,8 @@ def test_process_button_runs_the_analysis_with_the_typed_settings_and_logs_the_w
         and output == folder / "out"
     )
     assert ui.app.tool.message == "Processing complete"
-    assert any(
-        line.startswith("Done: 2 file(s), 3 total windows") for line in ui.app.tool._log_lines
-    )
-    assert ui.drawn("Processing complete") and ui.drawn("3 windows total")
+    assert any(line.startswith("Done: 2 file(s), 3 windows") for line in ui.app.tool._log_lines)
+    assert ui.drawn("Processing complete") and ui.drawn("3 windows")
     assert any("Done:" in s for s in ui.strings)  # the log window shows it
 
 
@@ -291,9 +289,8 @@ def test_stop_button_discards_the_running_job(folder):
 
 
 # -- Guide and Help -------------------------------------------------------------------------------------
-@pytest.mark.parametrize("nth", [0, 1])
-def test_each_help_button_opens_the_help_window(ui, nth):
-    ui.click(action_caption("help"), nth)
+def test_the_help_button_opens_the_help_window(ui):
+    ui.click(action_caption("help"))
     # emtk 9753aeb: the help window closes via its title-bar glyph (drawn last).
     assert ui.app.time_window_gui.help_window.open and ui.drawn("×")
     ui.click("×", nth=-1)
