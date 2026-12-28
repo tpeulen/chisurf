@@ -38,7 +38,7 @@ def test_an_unnormalised_trace_reports_the_raw_ratio():
     a = np.full((4, 4, 4), 25.0)
     t = ratio_trace(d, a)
     np.testing.assert_allclose(t.ratio, 0.25)
-    assert t.normalisation == 1.0
+    assert t.normalisation is None
 
 
 def test_normalisation_divides_out_an_arbitrary_resting_ratio():
@@ -90,6 +90,43 @@ def test_response_summarises_the_excursion():
     a[2] = 1.4
     t = ratio_trace(d, a, baseline=(0, 2))
     assert t.response == pytest.approx(0.4, abs=1e-9)
+
+
+def test_the_response_does_not_depend_on_the_resting_ratio():
+    """A resting ratio of exactly one was taken for "no baseline given"."""
+    d = np.ones((5, 4, 4))
+    a = np.ones((5, 4, 4))
+    a[3:] = 0.5
+    for rest in (1.0, 2.0):
+        t = ratio_trace(d, rest * a, baseline=(0, 3))
+        assert t.response == pytest.approx(0.5)
+    # Without a baseline: highest over lowest, and no number for a ratio of zero.
+    assert ratio_trace(d, a).response == pytest.approx(1.0)
+    a[4] = 0.0
+    assert np.isnan(ratio_trace(d, a).response)
+
+
+def test_a_window_of_one_frame_is_one_frame():
+    """``(0, 1)`` was read as the two frames 0 and 1."""
+    d = np.ones((4, 4, 4))
+    a = np.ones((4, 4, 4))
+    a[1:] = 4.0
+    np.testing.assert_allclose(ratio_trace(d, a, baseline=(0, 1)).ratio, [1, 4, 4, 4])
+    np.testing.assert_allclose(ratio_trace(d, a, baseline=[0, 1]).normalisation, 2.5)
+    np.testing.assert_allclose(ratio_image(d, a, frames=(0, 1)), 1.0)
+    with pytest.raises(ValueError):
+        ratio_image(d, a, frames=(3, 1))
+
+
+def test_a_threshold_region_sees_the_frames_that_are_divided():
+    """It was evaluated on the mean of all frames, dark ones that are shown as bright."""
+    from chisurf.core.roi.roi import ThresholdROI
+
+    d = np.full((10, 8, 8), 10.0)
+    d[5:] = 1000.0
+    gate = ThresholdROI(low=500.0)
+    assert np.isnan(ratio_image(d, d, frames=(0, 5), donor_roi=gate)).all()
+    assert np.isfinite(ratio_image(d, d, frames=(5, 10), donor_roi=gate)).all()
 
 
 def test_mismatched_or_wrong_shaped_channels_are_rejected():
