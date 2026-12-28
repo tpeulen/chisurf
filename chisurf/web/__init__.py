@@ -333,7 +333,7 @@ def plugin_apps() -> dict:
             for prefix in (f"chisurf/plugins/{name}/" for name in PLUGIN_EXCLUDE)
         ):
             continue
-        data = json.loads(manifest.read_text())
+        data = json.loads(manifest.read_text(encoding="utf-8"))
         plugin_id = str(data.get("id") or manifest.parent.name)
         if data.get("entrypoints", {}).get("emtk"):
             specs[plugin_id] = "chisurf.web.plugin_page:make_app"

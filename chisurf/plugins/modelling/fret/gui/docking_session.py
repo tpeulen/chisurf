@@ -12,6 +12,7 @@ import concurrent.futures
 import glob
 import os
 import pathlib
+import sys
 import threading
 import time
 import traceback
@@ -413,10 +414,9 @@ class DockingSession:
         from chisurf.plugins.modelling.fret.api import operations as ops
 
         os.environ.setdefault("OBJC_DISABLE_INITIALIZE_FORK_SAFETY", "YES")
-        try:
-            ctx = mp.get_context("fork")
-        except ValueError:  # no fork (Windows): inline, no cancel
+        if sys.platform == "win32":  # no fork: inline, Stop ends it at the next poll
             return ops.dock(params, stop_check=self.stop_event.is_set)
+        ctx = mp.get_context("fork")
         q = ctx.Queue()
         proc = ctx.Process(target=_run_op_child, args=("dock", params, q), daemon=True)
         proc.start()

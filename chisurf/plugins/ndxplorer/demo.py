@@ -77,6 +77,6 @@ def make_demo(
     table = np.vstack(rows)
     table = table[rng.permutation(len(table))]
     header = "FRET Efficiency,Stoichiometry,Number of Photons,Duration (ms),Tau (G|G)"
-    np.savetxt(path, table, delimiter=",", header=header, comments="", fmt="%.6g")
+    np.savetxt(path, table, delimiter=",", header=header, comments="", fmt="%.6g", encoding="utf-8")
     record(folder, [DEMO_NAME], config)
     return path

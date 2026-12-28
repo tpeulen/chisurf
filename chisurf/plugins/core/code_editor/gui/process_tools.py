@@ -38,7 +38,12 @@ class CancellableRuffRunner(RuffRunner):
         if self.cancelled.is_set():
             raise RuntimeError("Ruff check cancelled")
         process = subprocess.Popen(
-            args, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True
+            args,
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            encoding="utf-8",
+            errors="replace",
         )
         self.process = process
         if self.cancelled.is_set():

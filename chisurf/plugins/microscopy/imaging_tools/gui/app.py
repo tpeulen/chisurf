@@ -249,7 +249,7 @@ class ImagingToolsApp(ImApp):
         if row is None:
             return None
         manifest = ROOT / row[1] / "manifest.json"
-        return json.loads(manifest.read_text()).get("entrypoints", {}).get("emtk")
+        return json.loads(manifest.read_text(encoding="utf-8")).get("entrypoints", {}).get("emtk")
 
     def goto_role(self, role):
         """Select a tool, building its native app on first use with the shared context applied."""

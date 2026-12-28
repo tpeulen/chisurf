@@ -133,7 +133,7 @@ def tables_to_pto_cmd(spec, out) -> None:
     from chisurf.plugins.core.formats import api
 
     base = Path(spec).parent
-    s = json.loads(Path(spec).read_text())
+    s = json.loads(Path(spec).read_text(encoding="utf-8"))
     tables = [dict(t, path=str(base / t["path"])) if "path" in t else t for t in s["tables"]]
     raw = [str(base / r) for r in s.get("raw", [])]
     path = api.tables_to_pto(

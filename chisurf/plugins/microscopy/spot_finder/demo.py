@@ -135,7 +135,9 @@ def make_demo(folder: pathlib.Path | None = None, *, overwrite: bool = False) ->
     )
     write_mixture_ptu(scan, sample)
     write_mixture_ptu(instrument, irf_path)
-    sample.with_suffix(".json").write_text(json.dumps(DEMO, sort_keys=True, indent=2))
+    sample.with_suffix(".json").write_text(
+        json.dumps(DEMO, sort_keys=True, indent=2), encoding="utf-8"
+    )
     logger.info("spot finder demo written to %s", sample)
     return sample
 
@@ -175,6 +177,6 @@ def _cache_is_good(sample: pathlib.Path, irf: pathlib.Path) -> bool:
     if not sidecar.is_file():
         return False
     try:
-        return json.loads(sidecar.read_text()) == DEMO
+        return json.loads(sidecar.read_text(encoding="utf-8")) == DEMO
     except Exception:  # noqa: BLE001 - an unreadable sidecar is a stale cache
         return False

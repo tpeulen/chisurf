@@ -46,7 +46,7 @@ def sequence(structure, use_atoms=False):
     :param use_atoms: boolean
     """
     # Try using SEQRES
-    pdb = open(structure.filename).readlines()
+    pdb = open(structure.filename, encoding="utf-8", errors="replace").readlines()
     # get residue-sequence
     seq = [l for l in pdb if l[0:6] == "SEQRES"]
     if len(seq) != 0 and not use_atoms:
@@ -236,7 +236,7 @@ def water_stripped_pdb_path(source_path: str | os.PathLike) -> tuple[str, str]:
     cleaned = strip_water_pdb_text(text)
     stem = source.stem
     fd, tmp = tempfile.mkstemp(prefix=f"{stem}_nowat_", suffix=source.suffix)
-    with os.fdopen(fd, "w") as fh:
+    with os.fdopen(fd, "w", encoding="utf-8") as fh:
         fh.write(cleaned)
     return tmp, stem
 

@@ -63196,6 +63196,10 @@ so a run started here can be finished anywhere.
             <translation type="unfinished" />
         </message>
         <message>
+            <source>Shell panes work on macOS and Linux only. Press Python for a Python console.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
             <source>Update Available</source>
             <translation type="unfinished" />
         </message>
@@ -76507,14 +76511,6 @@ Lifetime τ: Poisson log-linear tail fit ({detail})</source>
         </message>
         <message>
             <source>Terminal panes like tmux: tabs, splits and floating windows of real PTY sessions.</source>
-            <translation type="unfinished" />
-        </message>
-        <message>
-            <source>Terminal sessions need a POSIX pseudo-terminal.</source>
-            <translation type="unfinished" />
-        </message>
-        <message>
-            <source>Terminal sessions need a POSIX pseudo-terminal; this platform has none.</source>
             <translation type="unfinished" />
         </message>
         <message>

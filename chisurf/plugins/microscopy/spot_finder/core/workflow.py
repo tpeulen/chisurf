@@ -107,7 +107,7 @@ def builtin_workflow(name: str = STANDARD) -> dict[str, Any]:
         raise FileNotFoundError(
             f"no workflow named {name!r}; the shipped ones are: " + ", ".join(list_workflows())
         )
-    return json.loads(path.read_text())
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def load_workflow(source) -> dict[str, Any]:
@@ -140,7 +140,7 @@ def load_workflow(source) -> dict[str, Any]:
         if path.suffix.lower() == ".json" or path.exists():
             if not path.exists():
                 raise FileNotFoundError(f"no such workflow file: {path}")
-            document = json.loads(path.read_text())
+            document = json.loads(path.read_text(encoding="utf-8"))
         else:
             document = builtin_workflow(text)
 

@@ -25,7 +25,7 @@ from .translations import install_translations
 REPEAT_DELAY = 0.30
 REPEAT_RATE = 0.07
 
-GLYPHS = json.loads(Path(__file__).with_name("glyphs.json").read_text())
+GLYPHS = json.loads(Path(__file__).with_name("glyphs.json").read_text(encoding="utf-8"))
 CELL = 26.0
 COLOURS = [
     (255, 32, 30, 255),

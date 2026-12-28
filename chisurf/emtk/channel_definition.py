@@ -348,7 +348,9 @@ class ChannelDefinitionWidget:
         self._hosted_can_apply = None
         self._hosted_form = FormState(on_used=self._item_used)
         self._hosted_spec = json.loads(
-            Path(__file__).with_name("channel_definition_hosted.view.json").read_text()
+            Path(__file__)
+            .with_name("channel_definition_hosted.view.json")
+            .read_text(encoding="utf-8")
         )
         self.status = ""
         self.read_only = bool(read_only)
@@ -356,7 +358,7 @@ class ChannelDefinitionWidget:
         self.visibility = dict(visibility or {})
         self.on_definition_saved = on_definition_saved
         self._io_view = json.loads(
-            Path(__file__).with_name("channel_definition_io.view.json").read_text()
+            Path(__file__).with_name("channel_definition_io.view.json").read_text(encoding="utf-8")
         )
         self._io_state = FormState()
         self.reference_app = None
@@ -391,7 +393,9 @@ class ChannelDefinitionWidget:
         self.json_text = ""
         self.json_error = ""
         self._json_view = json.loads(
-            Path(__file__).with_name("channel_definition_json.view.json").read_text()
+            Path(__file__)
+            .with_name("channel_definition_json.view.json")
+            .read_text(encoding="utf-8")
         )["panels"]
         for section in self._json_view["toolbar"]["sections"]:
             for button in section.get("buttons", []):
@@ -413,7 +417,9 @@ class ChannelDefinitionWidget:
             fit_height=True,
         )
         self._reference_view = json.loads(
-            Path(__file__).with_name("channel_definition_calibration.view.json").read_text()
+            Path(__file__)
+            .with_name("channel_definition_calibration.view.json")
+            .read_text(encoding="utf-8")
         )["panels"]
         self._reference_state = FormState()
         self.action = "measurement"

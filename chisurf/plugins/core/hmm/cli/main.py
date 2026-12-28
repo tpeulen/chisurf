@@ -67,7 +67,7 @@ def _emit(payload: dict, output: str | None) -> None:
     """Write ``payload`` as JSON to ``output`` or to stdout."""
     text = json.dumps(payload, indent=2)
     if output:
-        pathlib.Path(output).write_text(text)
+        pathlib.Path(output).write_text(text, encoding="utf-8")
         click.echo(f"wrote {output}")
     else:
         click.echo(text)

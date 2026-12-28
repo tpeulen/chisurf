@@ -32,7 +32,7 @@ def load_tcspc_two_column(path: str) -> np.ndarray:
     """
     chan = []
     data = []
-    with open(path) as f:
+    with open(path, encoding="utf-8", errors="replace") as f:
         for line in f:
             parts = line.strip().split()
             if len(parts) < 2:

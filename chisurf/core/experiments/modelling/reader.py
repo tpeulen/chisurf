@@ -54,7 +54,9 @@ class StructureReader(ExperimentReader):
 
     def view_spec(self) -> dict:
         """Return the native single-file structure settings declaration."""
-        spec = json.loads(Path(__file__).with_name("structure.view.json").read_text())
+        spec = json.loads(
+            Path(__file__).with_name("structure.view.json").read_text(encoding="utf-8")
+        )
         spec["title"] = tr(spec["title"])
         for section in spec["sections"]:
             for declaration in (section, section.get("options", {})):

@@ -49,7 +49,7 @@ def compute(
     summary = _analysis_to_jsonable(analysis)
     text = json.dumps(summary, indent=2)
     if output:
-        with open(output, "w") as handle:
+        with open(output, "w", encoding="utf-8") as handle:
             handle.write(text)
     if container:
         from chisurf.plugins.burst.burst_ebfret.core.analysis import write_container

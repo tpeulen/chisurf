@@ -181,7 +181,7 @@ class BurstFcsController(RunPickerMixin):
     def save_pairs(self, path):
         # The schema makes the file a setup row the workspace hands back to this tool.
         data = {"schema": SETTINGS_SCHEMA, "fcs_pairs": self._pair_presets}
-        Path(path).write_text(json.dumps(data, indent=2))
+        Path(path).write_text(json.dumps(data, indent=2), encoding="utf-8")
         self.status = f"Channel pairs saved: {path}"
 
     def apply_pairs(self, text):
@@ -442,11 +442,11 @@ class BurstFcsController(RunPickerMixin):
 
     def save_settings(self, path):
         data = {"schema": SETTINGS_SCHEMA, **self._model.to_settings().to_dict()}
-        Path(path).write_text(json.dumps(data, indent=2))
+        Path(path).write_text(json.dumps(data, indent=2), encoding="utf-8")
         self.status = "Settings saved."
 
     def load_settings(self, path):
-        data = json.loads(Path(path).read_text())
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
         settings = core.BurstFcsSettings.from_dict(data)
         if (
             settings.n_bins < 1
@@ -470,7 +470,7 @@ class BurstFcsController(RunPickerMixin):
         self.status = "Settings loaded."
 
     def export_curves(self, path):
-        Path(path).write_text(json.dumps(self._curves, indent=2))
+        Path(path).write_text(json.dumps(self._curves, indent=2), encoding="utf-8")
         self.status = f"Correlation curves exported: {path}"
 
     def export_to_workspace(self):

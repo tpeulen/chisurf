@@ -399,7 +399,9 @@ class BurstBrowserGui:
         if self._burst_table is None:
             from pathlib import Path
 
-            spec = json.loads(Path(__file__).with_name("burst_table.view.json").read_text())
+            spec = json.loads(
+                Path(__file__).with_name("burst_table.view.json").read_text(encoding="utf-8")
+            )
             self._burst_table = TableBinding(spec["sections"][0], self)
         tx, ty = im.get_cursor_screen_pos()
         table_height = max(60.0, im.get_content_region_avail()[1])
@@ -575,7 +577,9 @@ class BurstBrowserApp(ImApp):
     ) -> None:
         from pathlib import Path
 
-        spec = json.loads(Path(__file__).with_name("burst_browser.view.json").read_text())
+        spec = json.loads(
+            Path(__file__).with_name("burst_browser.view.json").read_text(encoding="utf-8")
+        )
         self.window_size = window_size(spec, (1200, 800))
         self.controller = None
         from .controller import BurstBrowserController

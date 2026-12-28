@@ -37,7 +37,7 @@ def openFCS(path, filename=None):
         warnings.warn("Using `filename` is deprecated.", DeprecationWarning)
         path = path / filename
 
-    with path.open("r") as fd:
+    with path.open("r", encoding="utf-8", errors="replace") as fd:
         identitystring = fd.readline().strip()[:20]
 
     if identitystring == "Carl Zeiss ConfoCor3":

@@ -1150,7 +1150,7 @@ class Pda2cModelMixin(_Host):
             return {}
 
         try:
-            payload = json.loads(path.read_text())
+            payload = json.loads(path.read_text(encoding="utf-8"))
             if "nodes" not in payload:  # an easy-mode config, not a graph
                 from chisurf.core.optical_configuration import build_easy_graph
 

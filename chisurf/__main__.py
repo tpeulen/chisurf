@@ -32,7 +32,7 @@ def _run_with_crash_log(launch: Callable[[], int]) -> int:
         # Keep the file open while native code runs: the signal handler cannot
         # allocate a file when reporting a crash. get_path honors scratch settings.
         crash_log = get_path("settings") / f"crash_{datetime.now():%Y%m%d_%H%M%S}.log"
-        with crash_log.open("w") as crash_file:
+        with crash_log.open("w", encoding="utf-8") as crash_file:
             # enable already registers fatal signals; registering them twice fails.
             faulthandler.enable(file=crash_file, all_threads=True)
             _register_stack_dump(faulthandler, crash_file)

@@ -90,7 +90,7 @@ def cli(
     """
     roi_spec = None
     if roi:
-        with open(roi) as fh:
+        with open(roi, encoding="utf-8") as fh:
             roi_spec = json.load(fh)
 
     result = _core.measure_drift(

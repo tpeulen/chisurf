@@ -20,7 +20,7 @@ def _read_pdb_atoms(path: str):
     lines: list[str] = []
     xyz: list[tuple] = []
     chains: list[str] = []
-    with open(path) as fh:
+    with open(path, encoding="utf-8", errors="replace") as fh:
         for line in fh:
             if line.startswith(("ATOM", "HETATM")):
                 lines.append(line.rstrip("\n"))
@@ -98,7 +98,7 @@ def estimate_position_uncertainty(
     if out_csv:
         import csv
 
-        with open(out_csv, "w", newline="") as fh:
+        with open(out_csv, "w", encoding="utf-8", newline="") as fh:
             w = csv.writer(fh)
             w.writerow(["atom_index", "chain", "rmsf"])
             for i, (c, v) in enumerate(zip(chains, rmsf)):
@@ -117,7 +117,7 @@ def estimate_position_uncertainty(
 
 def _write_bfactor_pdb(lines, coords, bfactors, out_pdb) -> None:
     """Rewrite ATOM lines with mean coordinates and RMSF in the B-factor column."""
-    with open(out_pdb, "w") as fh:
+    with open(out_pdb, "w", encoding="utf-8") as fh:
         for line, (x, y, z), b in zip(lines, coords, bfactors):
             b = min(999.99, float(b))
             fh.write(f"{line[:30]}{x:8.3f}{y:8.3f}{z:8.3f}{line[54:60]}{b:6.2f}{line[66:]}\n")

@@ -143,7 +143,7 @@ class HydroProApp(ImApp):
     window_title = "HYDRO++ / HYDROPRO Diffusion Coefficient Calculator"
 
     def __init__(self, model: HydroProModel | None = None) -> None:
-        primary = json.loads((GUI / "hydropro_emtk.view.json").read_text())
+        primary = json.loads((GUI / "hydropro_emtk.view.json").read_text(encoding="utf-8"))
         self.window_size = window_size(primary, (1100, 720))
         self.model = model or HydroProModel()
         self.model.open_url = self._open_url

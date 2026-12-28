@@ -1787,7 +1787,7 @@ class GFactorModel:
             "l2",
             "error",
         ]
-        with Path(path).open("w") as stream:
+        with Path(path).open("w", encoding="utf-8") as stream:
             stream.write("\t".join(columns) + "\n")
             for row in self.batch_results:
                 stream.write(
@@ -1816,7 +1816,7 @@ class GFactorModel:
             "bg_vh",
             "error",
         ]
-        with Path(path).open("w") as stream:
+        with Path(path).open("w", encoding="utf-8") as stream:
             stream.write(",".join(columns) + "\n")
             for row in self.batch_results:
                 stream.write(
@@ -1889,7 +1889,7 @@ class GFactorModel:
         if not series or "time" not in series:
             raise ValueError("No decay data available to export.")
         columns = ["time", "vv_raw", "vh_raw", "vv_corrected", "vh_corrected"]
-        with Path(target_path).open("w") as f:
+        with Path(target_path).open("w", encoding="utf-8") as f:
             f.write(",".join(columns) + "\n")
             for t, vr, hr, vc, hc in zip(
                 series["time"],
@@ -1909,7 +1909,7 @@ class GFactorModel:
         if not series or "time" not in series:
             raise ValueError("No anisotropy data available to export.")
         columns = ["time", "r_raw", "r_corrected"]
-        with Path(target_path).open("w") as f:
+        with Path(target_path).open("w", encoding="utf-8") as f:
             f.write(",".join(columns) + "\n")
             for t, rr, rc in zip(series["time"], series["r_raw"], series["r_corrected"]):
                 f.write(f"{t:.4f},{rr:.6f},{rc:.6f}\n")
@@ -1923,7 +1923,7 @@ class GFactorModel:
         if not series or "time" not in series:
             raise ValueError("No ratio data available to export.")
         columns = ["time", "ratio_raw", "ratio_corrected"]
-        with Path(target_path).open("w") as f:
+        with Path(target_path).open("w", encoding="utf-8") as f:
             f.write(",".join(columns) + "\n")
             for t, rr, rc in zip(
                 series["time"], series.get("ratio_raw", []), series.get("ratio_corrected", [])
@@ -1973,7 +1973,7 @@ class GFactorModel:
             raise ValueError("Could not compute anisotropy for queued files.")
         headers = ["time_ns"] + list(all_curves.keys())
         time = np.arange(max_len, dtype=float) * self.fp_dt_ns
-        with Path(target_path).open("w") as f:
+        with Path(target_path).open("w", encoding="utf-8") as f:
             f.write(",".join(headers) + "\n")
             for i in range(max_len):
                 row = [f"{time[i]:.4f}"]
@@ -2051,6 +2051,7 @@ class GFactorModel:
             comments="",
             delimiter="\t",
             fmt="%.10g",
+            encoding="utf-8",
         )
         with info_file.open("w", newline="", encoding="utf-8") as stream:
             writer = csv.writer(stream, lineterminator="\n")
@@ -2216,5 +2217,6 @@ class GFactorModel:
                     },
                 },
                 indent=2,
-            )
+            ),
+            encoding="utf-8",
         )

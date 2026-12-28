@@ -268,7 +268,7 @@ def save_hist(filename, x, y, verbose=False):
     """
     if verbose:
         print("Writing histogram to file: %s" % filename)
-    fp = open(filename, "w")
+    fp = open(filename, "w", encoding="utf-8")
     for p in zip(x, y):
         fp.write("%.3f\t%i\n" % (p[0], p[1]))
     fp.close()

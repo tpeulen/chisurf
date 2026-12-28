@@ -37,7 +37,7 @@ class FakeFit:
         self.saved: list[tuple] = []
 
     def save(self, base, fmt, save_curves=False):
-        with open(f"{base}.{fmt}", "w") as handle:
+        with open(f"{base}.{fmt}", "w", encoding="utf-8") as handle:
             handle.write("x,y\n0,1\n")
         self.saved.append((base, fmt))
 

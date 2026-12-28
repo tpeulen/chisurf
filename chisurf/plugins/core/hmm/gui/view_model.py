@@ -77,7 +77,7 @@ class HmmViewModel:
         """Return the parsed AutoForm view spec authored in ``hmm.view.json``."""
         from chisurf.core.dataspec import load_view_spec
 
-        return load_view_spec(json.loads(_VIEW_JSON.read_text()))
+        return load_view_spec(json.loads(_VIEW_JSON.read_text(encoding="utf-8")))
 
     # -- edited properties ---------------------------------------------------
 
@@ -272,7 +272,7 @@ class HmmViewModel:
         """Write the last fit to ``path`` as JSON."""
         if self._fit is None:
             raise RuntimeError("nothing to save: run a fit first")
-        pathlib.Path(path).write_text(json.dumps(self._fit.to_dict(), indent=2))
+        pathlib.Path(path).write_text(json.dumps(self._fit.to_dict(), indent=2), encoding="utf-8")
 
     # -- rows for the native tables (the Qt view reads the HTML tables below) ---
 

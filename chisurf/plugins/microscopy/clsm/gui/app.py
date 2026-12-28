@@ -152,7 +152,7 @@ class ClsmApp(TourTarget, ImApp):
         self._frame_signature = (self.model.decay.frame_mode, self.model.decay.frame_idx)
         self._curve_name = ""
         self._roi_name = "Selection"
-        spec = json.loads(Path(__file__).with_name("clsm.view.json").read_text())
+        spec = json.loads(Path(__file__).with_name("clsm.view.json").read_text(encoding="utf-8"))
         self.window_size = window_size(spec, (1100, 720))
         self.sections = spec["sections"][0]["sections"]
         self.help = EmTkHelpWindow(
@@ -765,6 +765,7 @@ class ClsmApp(TourTarget, ImApp):
                             delimiter=",",
                             header="time_ns,counts,noise",
                             comments="",
+                            encoding="utf-8",
                         )
                     elif self.action == "save_regions":
                         self.regions.save(path)
@@ -773,7 +774,9 @@ class ClsmApp(TourTarget, ImApp):
                     elif self.action == "save_settings":
                         # The schema makes the file a setup the workspace hands back here.
                         state = {"schema": SETTINGS_SCHEMA, **self.state_dict()}
-                        path.with_suffix(".json").write_text(json.dumps(state, indent=2))
+                        path.with_suffix(".json").write_text(
+                            json.dumps(state, indent=2), encoding="utf-8"
+                        )
                     self.dialog = None
                 except Exception as exc:
                     # A file that cannot be used must not leave the chooser open: it would stay

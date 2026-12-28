@@ -137,7 +137,7 @@ def compute(
         out_dir.mkdir(parents=True, exist_ok=True)
         from chisurf.plugins.burst.burst_bva.api.serialization import to_jsonable
 
-        with open(settings_path, "w") as f:
+        with open(settings_path, "w", encoding="utf-8") as f:
             json.dump(to_jsonable(settings), f, indent=4)
         click.echo(f"Settings saved to {settings_path}")
 

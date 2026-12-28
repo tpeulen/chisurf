@@ -273,7 +273,7 @@ def resolve_factory(panel):
     if not panel.plugin:
         return None
     path = PLUGIN_ROOT / panel.plugin / "manifest.json"
-    data = json.loads(path.read_text())
+    data = json.loads(path.read_text(encoding="utf-8"))
     entry = data.get("entrypoints", {}).get("emtk")
     if not entry:
         return None

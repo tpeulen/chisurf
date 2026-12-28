@@ -147,7 +147,7 @@ def load_lut_file(path: str) -> np.ndarray:
     """
     ext = os.path.splitext(path)[1].lower()
     if ext == ".json":
-        with open(path) as fh:
+        with open(path, encoding="utf-8") as fh:
             payload = json.load(fh)
         for key in ("NTAC_fract", "ntac_fract"):
             if key in payload:
@@ -201,14 +201,21 @@ def save_lut(path: str, table: dict) -> str:
         payload = {}
         for key, value in table.items():
             payload[key] = value.tolist() if isinstance(value, np.ndarray) else value
-        with open(abs_path, "w") as fh:
+        with open(abs_path, "w", encoding="utf-8") as fh:
             json.dump(payload, fh, indent=2)
         return abs_path
     if ext == ".txt":
-        np.savetxt(abs_path, ntac_fract.reshape(-1, 1), fmt="%.9f", header="NTAC_fract")
+        np.savetxt(
+            abs_path, ntac_fract.reshape(-1, 1), fmt="%.9f", header="NTAC_fract", encoding="utf-8"
+        )
     elif ext == ".csv":
         np.savetxt(
-            abs_path, ntac_fract.reshape(-1, 1), delimiter=",", fmt="%.9f", header="NTAC_fract"
+            abs_path,
+            ntac_fract.reshape(-1, 1),
+            delimiter=",",
+            fmt="%.9f",
+            header="NTAC_fract",
+            encoding="utf-8",
         )
     elif ext == ".npy":
         np.save(abs_path, ntac_fract)

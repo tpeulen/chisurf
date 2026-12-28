@@ -481,7 +481,7 @@ def _write_sampling_tsv_stack(prefix: str, samples: np.ndarray, max_cols: int = 
             fn = f"{prefix}_part{idx + 1:02d}.tsv"
 
         try:
-            np.savetxt(fn, data, delimiter="\t", header=header_line, comments="")
+            np.savetxt(fn, data, delimiter="\t", header=header_line, comments="", encoding="utf-8")
         except Exception as exc:  # pragma: no cover - best-effort export
             logger.warning("MEM sampling: failed to write TSV '%s': %s", fn, exc)
 
