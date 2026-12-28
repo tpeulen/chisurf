@@ -4357,3 +4357,59 @@ miyazawa1996:
   doi: 10.1006/jmbi.1996.0114
   note: The contact potential behind the Miyazawa-Jernigan term of ProteinMC.
   topics: [structure]
+
+# ── DEER / pulsed EPR distances ─────────────────────────────────────
+pannier2000:
+  authors: M. Pannier, S. Veit, A. Godt, G. Jeschke, H. W. Spiess
+  title: Dead-Time Free Measurement of Dipole-Dipole Interactions between Electron Spins
+  journal: Journal of Magnetic Resonance
+  year: 2000
+  volume: 142
+  pages: 331-340
+  doi: 10.1006/jmre.1999.1944
+  note: The four-pulse DEER experiment.
+  topics: [structure]
+
+schiemann2021:
+  authors: O. Schiemann, C. A. Heubach, D. Abdullin, K. Ackermann, M. Azarkh, E. G. Bagryanskaya, M. Drescher, B. Endeward, J. H. Freed, L. Galazzo, D. Goldfarb, et al.
+  title: Benchmark Test and Guidelines for DEER/PELDOR Experiments on Nitroxide-Labeled Biomolecules
+  journal: Journal of the American Chemical Society
+  year: 2021
+  volume: 143
+  pages: 17875-17890
+  doi: 10.1021/jacs.1c07371
+  note: Guidelines of the field - the signal equations, the background, how long a trace must be for a mean distance and for a width, what to report.
+  topics: [structure]
+
+fabregasibanez2020:
+  authors: L. Fábregas Ibáñez, G. Jeschke, S. Stoll
+  title: "DeerLab: a comprehensive software package for analyzing dipolar electron paramagnetic resonance spectroscopy data"
+  journal: Magnetic Resonance
+  year: 2020
+  volume: 1
+  pages: 209-224
+  doi: 10.5194/mr-1-209-2020
+  note: The dipolar kernel, the one-step fit of background and distance distribution, the choice of the regularisation weight.
+  topics: [structure]
+
+chiang2005a:
+  authors: Y.-W. Chiang, P. P. Borbat, J. H. Freed
+  title: The determination of pair distance distributions by pulsed ESR using Tikhonov regularization
+  journal: Journal of Magnetic Resonance
+  year: 2005
+  volume: 172
+  pages: 279-295
+  doi: 10.1016/j.jmr.2004.10.012
+  note: Tikhonov regularisation for distance distributions from pulsed EPR.
+  topics: [structure]
+
+chiang2005b:
+  authors: Y.-W. Chiang, P. P. Borbat, J. H. Freed
+  title: "Maximum entropy: A complement to Tikhonov regularization for determination of pair distance distributions by pulsed ESR"
+  journal: Journal of Magnetic Resonance
+  year: 2005
+  volume: 177
+  pages: 184-196
+  doi: 10.1016/j.jmr.2005.07.021
+  note: Maximum entropy for distance distributions from pulsed EPR.
+  topics: [structure]

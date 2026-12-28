@@ -147,6 +147,7 @@ live_streaming_analysis
 :maxdepth: 1
 
 accessible_volume
+deer
 hydrodynamics
 dye_quenching
 quenching_inference

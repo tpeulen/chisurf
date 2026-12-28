@@ -20,7 +20,7 @@ Pages cite a work by its **key** — the name each entry is anchored under below
 and the citation renders as a link to the paper. The source of truth is
 [`bibliography.yaml`](bibliography.yaml) — add a work there and it appears here.
 
-*396 works.*
+*401 works.*
 
 
 ## FRET: mechanism, accuracy and corrections
@@ -1178,6 +1178,16 @@ and the citation renders as a link to the paper. The source of truth is
 **[Chen et al. (2010)](https://doi.org/10.1107/S0907444909042073)** — V. B. Chen, W. B. Arendall, J. J. Headd, D. A. Keedy, R. M. Immormino, G. J. Kapral, L. W. Murray, J. S. Richardson, D. C. Richardson. *MolProbity: all-atom structure validation for macromolecular crystallography*. Acta Crystallographica Section D **66**, 12-21. (2010).  
 *The clashscore - serious overlaps per 1000 atoms - as the standard steric validation of a structure.*
 
+(chiang2005a)=
+
+**[Chiang et al. (2005)](https://doi.org/10.1016/j.jmr.2004.10.012)** — Y.-W. Chiang, P. P. Borbat, J. H. Freed. *The determination of pair distance distributions by pulsed ESR using Tikhonov regularization*. Journal of Magnetic Resonance **172**, 279-295. (2005).  
+*Tikhonov regularisation for distance distributions from pulsed EPR.*
+
+(chiang2005b)=
+
+**[Chiang et al. (2005)](https://doi.org/10.1016/j.jmr.2005.07.021)** — Y.-W. Chiang, P. P. Borbat, J. H. Freed. *Maximum entropy: A complement to Tikhonov regularization for determination of pair distance distributions by pulsed ESR*. Journal of Magnetic Resonance **177**, 184-196. (2005).  
+*Maximum entropy for distance distributions from pulsed EPR.*
+
 (connolly1983)=
 
 **[Connolly (1983)](https://doi.org/10.1107/S0021889883010985)** — M. L. Connolly. *Analytical molecular surface calculation*. Journal of Applied Crystallography **16**, 548-558. (1983).  
@@ -1192,6 +1202,11 @@ and the citation renders as a link to the paper. The source of truth is
 
 **[Horn (1987)](https://doi.org/10.1364/JOSAA.4.000629)** — B. K. P. Horn. *Closed-form solution of absolute orientation using unit quaternions*. Journal of the Optical Society of America A **4**, 629-642. (1987).  
 *The optimal rotation as the top eigenvector of a 4x4 matrix; the quaternion route to the Kabsch result, with no reflection case.*
+
+(fabregasibanez2020)=
+
+**[Ibáñez et al. (2020)](https://doi.org/10.5194/mr-1-209-2020)** — L. Fábregas Ibáñez, G. Jeschke, S. Stoll. *DeerLab: a comprehensive software package for analyzing dipolar electron paramagnetic resonance spectroscopy data*. Magnetic Resonance **1**, 209-224. (2020).  
+*The dipolar kernel, the one-step fit of background and distance distribution, the choice of the regularisation weight.*
 
 (kabsch1976)=
 
@@ -1228,10 +1243,20 @@ and the citation renders as a link to the paper. The source of truth is
 **[Ortega et al. (2011)](https://doi.org/10.1016/j.bpj.2011.06.046)** — A. Ortega, D. Amorós, J. García de la Torre. *Prediction of hydrodynamic and other solution properties of rigid proteins from atomic- and residue-level models*. Biophysical Journal **101**, 892-898. (2011).  
 *HYDROPRO 10 - the three INDMODEs and their AER values (2.9, 4.8, 6.1 Å).*
 
+(pannier2000)=
+
+**[Pannier et al. (2000)](https://doi.org/10.1006/jmre.1999.1944)** — M. Pannier, S. Veit, A. Godt, G. Jeschke, H. W. Spiess. *Dead-Time Free Measurement of Dipole-Dipole Interactions between Electron Spins*. Journal of Magnetic Resonance **142**, 331-340. (2000).  
+*The four-pulse DEER experiment.*
+
 (ramachandran1963)=
 
 **[Ramachandran et al. (1963)](https://doi.org/10.1016/S0022-2836(63)80023-6)** — G. N. Ramachandran, C. Ramakrishnan, V. Sasisekharan. *Stereochemistry of polypeptide chain configurations*. Journal of Molecular Biology **7**, 95-99. (1963).  
 *Which backbone torsion pairs (phi, psi) are sterically allowed - the reason moves are made in torsion space.*
+
+(schiemann2021)=
+
+**[Schiemann et al. (2021)](https://doi.org/10.1021/jacs.1c07371)** — O. Schiemann, C. A. Heubach, D. Abdullin, K. Ackermann, M. Azarkh, E. G. Bagryanskaya, M. Drescher, B. Endeward, J. H. Freed, L. Galazzo, D. Goldfarb, et al. *Benchmark Test and Guidelines for DEER/PELDOR Experiments on Nitroxide-Labeled Biomolecules*. Journal of the American Chemical Society **143**, 17875-17890. (2021).  
+*Guidelines of the field - the signal equations, the background, how long a trace must be for a mean distance and for a width, what to report.*
 
 (schroder2005)=
 
