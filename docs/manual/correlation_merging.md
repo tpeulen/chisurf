@@ -8,6 +8,7 @@ tags: [manual, correlation, merging]
 # Correlation merging
 
 Step **5. FCS Merger** averages the curves of the pieces into one curve with uncertainties. Look at them first and leave out those disturbed by an aggregate or by bleaching.
+Keep at least five pieces: a fit of the merged curve then takes the errors of its parameters from the scatter of the pieces, and says so under its result ({ref}`concept-fcs-parameter-errors`).
 
 ```{figure} figures/fcs_merger_step.png
 :width: 100%

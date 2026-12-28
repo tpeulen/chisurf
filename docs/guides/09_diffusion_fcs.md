@@ -53,7 +53,7 @@ anti-correlation terms as needed:
 :width: 90%
 
 The composable FCS model editor. The **Type** selector switches the diffusion
-term (MDF / single-focus Gauss / two-focus). The live **Equation** box shows the
+term (MDF / single-focus Gauss / a sum of components / two-focus). The live **Equation** box shows the
 currently active $G(\tau)$; the parameter table exposes $N$, the diffusion
 coefficient $D$, the lateral/axial waists $w_r$/$w_z$ ($w_r$ fixed), the offset
 $b$, the background rate `BG`, and the derived structure parameter $s=w_z/w_r$
@@ -82,7 +82,11 @@ Many papers write $1 + \frac{T}{1-T}e^{-\tau/\tau_T}$ instead; there $T = a$ and
 3. Choose the diffusion **Type**. In one focus the curve depends on $D$ only
    through $D/w_r^2$ and $D/w_z^2$, so $w_r$ starts **Fixed**: set it to the waist
    calibrated with a dye of known $D$ before reading $D$ (the **Two-focus** type
-   frees it, as its known focus separation sets the length scale). If the curve
+   frees it, as its known focus separation sets the length scale). For a
+   mixture, for example free dye beside a labelled protein, choose
+   **Components**: the box *Diffusion components* then holds one amplitude `x`
+   and one `D` per component and shows the share `f` of each
+   ({ref}`concept-fcs-correlation-summary`). If the curve
    rises at short lag, open **Bunching terms** and press **add** for a triplet
    term. Press **Fit**.
 4. Read $N$, $D$, $s$ and the brightness $\varepsilon$ from the

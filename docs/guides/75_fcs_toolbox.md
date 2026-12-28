@@ -263,7 +263,9 @@ and the workflow's Correlator view label lag time in ms.
   count rate is duration-weighted (see {ref}`concept-fcs-error-bars`). The first
   lag point is dropped. With a single curve there is no spread and no
   uncertainty column is written; the fit then falls back to the photon-noise
-  model.
+  model. A fit of a curve merged from at least five pieces takes the errors of
+  its parameters from the scatter of the pieces
+  ({ref}`concept-fcs-parameter-errors`); merge five or more.
 * **Save** writes `<folder>.cor` next to the chunk folder (**Save as…** elsewhere) — for a
   correlated stream, `cr5.cor` beside the data file.
 * **Add to ChiSurf** saves (if needed) and loads that file as an FCS dataset,
@@ -282,6 +284,7 @@ curve again from the raw photon streams.
 | `correlator` | bins, cascades, splits, method, channels, micro-time ranges, lifetime filters (path and checksum) |
 | `combine` | `stacked` (one stream) or `per_file` (each file correlated on its own) |
 | `merge` | which correlated pieces (`chunks`) the mean averaged |
+| `repeats` | the averaged curves themselves, one row each; a fit takes the errors of its parameters from their scatter |
 | `output` | the `.cor` file name and its SHA-256 |
 
 The settings are those at **Correlate**: changing a field afterwards does not

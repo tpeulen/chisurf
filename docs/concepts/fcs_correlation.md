@@ -477,6 +477,44 @@ scatter of the curve about a smooth spline on a log-lag axis estimates $\sigma$
 the alternative {cite}`starchev2001`. Both are last resorts: a spline cannot
 tell noise from a real fast process.
 
+(concept-fcs-parameter-errors)=
+### Errors of the fitted parameters
+
+The error that a least-squares fit states for a parameter assumes independent
+points ({ref}`concept-parameter-uncertainty`). The points of a correlation
+curve are not independent, as said above: one slow fluctuation of the
+measurement moves many lag times together. The errors of $N$ and $D$ then
+come out too small, however good the $\sigma_i$ are.
+
+For a curve that the FCS Merger averaged from at least five pieces, ChiSurf
+takes the errors from the scatter of the pieces instead. Piece $k$ alone
+would move the estimate by $(J^\mathsf{T}J)^{-1} s_k$ with
+$s_k = J^\mathsf{T} W\,(G_k - \bar G)$, where $J$ is the Jacobian of the
+weighted residuals and $W$ the diagonal matrix of the weights $1/\sigma_i$.
+The covariance of the parameters of the mean curve is therefore
+
+$$
+C = (J^\mathsf{T}J)^{-1}\Big[\frac{1}{n(n-1)}\sum_{k=1}^{n} s_k\,s_k^\mathsf{T}\Big](J^\mathsf{T}J)^{-1}.
+$$
+
+For independent points with correct $\sigma_i$ the bracket is $J^\mathsf{T}J$
+on average and $C$ is the usual $(J^\mathsf{T}J)^{-1}$. The pieces travel in
+the settings file beside the merged curve (`<name>.cor.json`, key `repeats`).
+A line under the fit result in the **Analysis** dock says what the errors
+rest on: *The error bars come from the scatter of the 8 merged curves.* or
+*The error bars are too small: neighbouring points of a correlation curve
+vary together.* The second appears for fewer than five pieces and for curves
+without their pieces, for example from another program. Parameter scans and
+sampling take the points as independent in both cases; for a correlation
+curve their intervals are too narrow.
+
+Checked on 40 simulated merges of 8 pieces each, with $N$ = 1,
+$D$ = 100 µm²/s and a slow fluctuation of 1 % common to all lag times of a
+piece: the fitted $D$ and $N$ scatter by 0.63 µm²/s and 0.0045, and the
+stated errors are 0.60 µm²/s and 0.0045. Without the pieces the stated errors
+are 0.24 µm²/s and 0.0010, too small by factors of 2.7 and 4.5. Module:
+`chisurf/core/fitting/repeats.py`.
+
 Two conventions matter when curves change hands. The offset question — $G$
 plateauing at $1$ or at $0$ — is the one discussed at the top of this page, and
 file formats differ on it. And a stored uncertainty column may be a standard
@@ -507,13 +545,14 @@ bursts.
 ## Model summary
 
 This is what the model `FCS (general: diffusion + bunching/anticorr)` of the
-experiment FCS computes when **Type** is *Gauss* (the start value) or
-*Two-focus*. *MDF* replaces the diffusion factor by a numerically computed
-one: {doc}`/guides/05_enderlein_mdf_two_focus_fcs`. The models of the equation
+experiment FCS computes when **Type** is *Gauss* (the start value),
+*Components* or *Two-focus*. *MDF* replaces the diffusion factor by a
+numerically computed one: {doc}`/guides/05_enderlein_mdf_two_focus_fcs`. The models of the equation
 catalogue (`Parse-Model`) show their own equation in the editor; for their
 amplitude see {ref}`concept-fcs-correlation-amplitude`.
 
-**Assumptions.** One species diffuses freely in three dimensions. The
+**Assumptions.** One species diffuses freely in three dimensions; with
+*Components*, several species that differ in $D$ and do not interconvert. The
 detection volume is a three-dimensional Gaussian with the $1/e^2$ radii
 $w_{xy}$ and $w_z$. Blinking does not depend on the position of the molecule,
 so its factors multiply the diffusion factor. Background photons are not
@@ -540,12 +579,34 @@ The exponential with the distance $d$ of the two foci is there only with
 apart. $\langle I\rangle$ is the mean count rate that the file of the curve
 carries. Without a count rate in the file, or with $B = 0$, $X_B = 1$.
 
+With *Components* the diffusion factor is a sum over the components, which
+share the focus:
+
+$$
+g_D(\tau) = \sum_i f_i \Big(1 + \frac{4D_i\tau}{w_{xy}^2}\Big)^{-1}
+             \Big(1 + \frac{4D_i\tau}{w_z^2}\Big)^{-1/2},
+\qquad f_i = \frac{x_i}{\sum_j x_j}.
+$$
+
+The fluctuations of independent species add. For species with the numbers
+$N_i$ and the brightnesses $\varepsilon_i$ this gives
+
+$$
+f_i = \frac{N_i\,\varepsilon_i^2}{\sum_j N_j\,\varepsilon_j^2},
+\qquad
+N = \frac{\big(\sum_i N_i\,\varepsilon_i\big)^2}{\sum_i N_i\,\varepsilon_i^2}.
+$$
+
+Only for equal brightness is $f_i$ the fraction of the molecules and $N$
+their number. A dimer with twice the brightness of the monomer counts four
+times per molecule in $f_i$.
+
 **Parameters as the program shows them.**
 
 | Box | Name | Symbol | Unit | Meaning |
 |---|---|---|---|---|
-| **3D Gaussian** | `N` | $N$ | 1 | mean number of molecules in $V_\text{eff} = \pi^{3/2} w_{xy}^2 w_z$ that are not dark |
-| | `D[µm²/s]` | $D$ | µm²/s | diffusion coefficient |
+| **3D Gaussian (single-focus)**, **(two-focus)**, **Diffusion components** | `N` | $N$ | 1 | mean number of molecules in $V_\text{eff} = \pi^{3/2} w_{xy}^2 w_z$ that are not dark |
+| | `D[µm²/s]` | $D$ | µm²/s | diffusion coefficient; not with *Components* |
 | | `w_r[nm]` | $w_{xy}$ | nm | lateral $1/e^2$ radius; fixed at first, 250 nm |
 | | `w_z[nm]` | $w_z$ | nm | axial $1/e^2$ radius |
 | | `b` | $b$ | 1 | baseline; 1 for a normalised curve |
@@ -553,6 +614,9 @@ carries. Without a count rate in the file, or with $B = 0$, $X_B = 1$.
 | | `BG[kHz]` | $B$ | kHz | count rate of the background; fixed at first, 0 |
 | | `s` | $s$ | 1 | computed: $w_z / w_{xy}$ |
 | | `ε[kHz]` | | kHz | computed: brightness $(\langle I\rangle - B)/N$ |
+| **Diffusion components** | `x_1`, `x_2`, … | $x_i$ | 1 | amplitude of component $i$. Only the ratios count, so `x_1` is fixed at first |
+| | `D_1[µm²/s]`, … | $D_i$ | µm²/s | its diffusion coefficient; starts at 300, 30, 3, … µm²/s |
+| | `f_1`, … | $f_i$ | 1 | computed: its share of the amplitude |
 | **Bunching terms** | `a_b1`, `a_b2`, … | $a_{b,i}$ | 1 | dark fraction of term $i$ |
 | | `τ_b1[ms]`, … | $\tau_{b,i}$ | ms | its relaxation time |
 | **Anticorr terms** | `a_ac1`, … | $a_{ac,j}$ | 1 | depth of dip $j$ |
@@ -566,8 +630,11 @@ is $\tau_D = w_{xy}^2/(4D)$.
 
 **Objective.** Weighted least squares; the weights are the standard
 deviations that the curve carries ({ref}`concept-fcs-error-bars`,
-{ref}`concept-fitting-objectives`). **Uncertainty.** As for every fit:
-{ref}`concept-parameter-uncertainty`.
+{ref}`concept-fitting-objectives`). **Uncertainty.** For a curve merged from
+at least five pieces, from the scatter of the pieces
+({ref}`concept-fcs-parameter-errors`). Otherwise as for every fit
+({ref}`concept-parameter-uncertainty`), and then too small, because the
+points of a correlation curve are not independent.
 
 **Order of the calculation.** (1) Diffusion factor. (2) Bunching factors.
 (3) Anticorrelation factors. (4) Amplitude $X_B/N$. (5) Baseline $b$.
@@ -586,7 +653,13 @@ $w_{xy}$ = 250 nm, $w_z$ = 800 nm: diffusion alone, with one bunching term
 background, which is $(19/20)^2$, and `ε` is 9.5 kHz. The fit of the example
 (made with $N$ = 2, $\tau_D$ = 0.5 ms, $s$ = 4, that is $D$ = 31.25 µm²/s and
 $w_z$ = 1000 nm at $w_{xy}$ = 250 nm) returns $N$ = 2.0009,
-$D$ = 30.2 µm²/s, $w_z$ = 819 nm with χ²ᵣ = 0.870.
+$D$ = 30.2 µm²/s, $w_z$ = 819 nm with χ²ᵣ = 0.870. *Components* with
+`x` = 0.3 at 30 µm²/s and 0.9 at 300 µm²/s agrees with the sum above within
+2 × 10⁻¹⁶ and shows `f` = 0.25 and 0.75. A simulated curve with $N$ = 2 and
+the shares 0.6 at 300 µm²/s and 0.4 at 30 µm²/s, with the noise of the
+example and $w_z$ fixed, is fitted with $N$ = 2.003, `f` = 0.62 and 0.38,
+$D$ = 283 and 28 µm²/s (χ²ᵣ = 0.78). One component on the same curve gives
+χ²ᵣ = 9.7 and $D$ = 120 µm²/s, between the two true values.
 
 **Module.** {src}`chisurf/core/models/fcs/general.py` (diffusion factor,
 amplitude, baseline) and {src}`chisurf/core/models/fcs/relaxation.py`
