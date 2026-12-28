@@ -141,7 +141,22 @@ def _component_base(canonical_id: str) -> str:
 _VIEWS = pathlib.Path(__file__).parent / "views"
 
 
-@functools.cache
+#: Scalars that some descriptions offered and no rule of them read (removed in IMP.bff 0.15).
+_UNREAD_SCALARS = frozenset(
+    {
+        "amplitude_threshold",
+        "convolution_stop",
+        "convolve",
+        "fit_start",
+        "fit_stop",
+        "periodic_excitation",
+        "rda_linear",
+        "rda_resolution",
+        "scale_stop",
+    }
+)
+
+
 def _positive(value) -> typing.Optional[float]:
     """*value* as a positive finite number, else ``None``."""
     try:
@@ -151,6 +166,7 @@ def _positive(value) -> typing.Optional[float]:
     return number if np.isfinite(number) and number > 0.0 else None
 
 
+@functools.cache
 def _layout_for(family: str) -> typing.Optional[dict]:
     """The editor layout that applies to *family*, or ``None`` for the generic one."""
     for path in sorted(_VIEWS.glob("*.layout.json")):
@@ -790,6 +806,24 @@ class DescriptionModel(ModelCurve):
     def scalar_is_known(self, name: str) -> bool:
         """Whether the user or the data gave the value, rather than the description's default."""
         return name in self._scalars or name in self.__dict__.get("_recorded_scalars", {})
+
+    def _scalars_today(self, saved: typing.Mapping) -> dict[str, float]:
+        """Saved scalars under the names the description has now.
+
+        A description once had a second measurement time, which only the pile-up correction read.
+        It becomes the measurement time; that of the background moves with it, so that the
+        background keeps its scale. Scalars that no rule ever read are left out: without them the
+        curve is the same.
+        """
+        scalars = {str(name): float(value) for name, value in saved.items()}
+        known = set(self.scalar_names())
+        if "measurement_time" not in known and "t_decay" in known:
+            seconds = scalars.pop("measurement_time", None)
+            if seconds and scalars.get("pile_up"):
+                before = scalars.get("t_decay", 1.0)
+                scalars["t_background"] = scalars.get("t_background", 1.0) * seconds / before
+                scalars["t_decay"] = seconds
+        return {n: v for n, v in scalars.items() if n in known or n not in _UNREAD_SCALARS}
 
     def _follow_recorded_scalars(self) -> None:
         """Hand the recorded values on, and take back those of data that are gone."""
@@ -2200,7 +2234,7 @@ class DescriptionModel(ModelCurve):
         if self._catalogue and key and isinstance(equation, str) and equation.strip():
             if (self._catalogue.get(key) or {}).get("equation") != equation:
                 self.set_equation(equation, str(key))
-        for name, value in state.get("scalars", {}).items():
+        for name, value in self._scalars_today(state.get("scalars", {})).items():
             self.set_scalar(name, value)
         source_uids = state.get("source_value_port_uids")
         if source_uids is not None:

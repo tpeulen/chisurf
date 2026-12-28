@@ -234,6 +234,8 @@ class Convolve(_Group):
         # BFF convolves a single excitation or a periodic train; the classic
         # "full" (numpy's full convolution of one excitation) is the former.
         value = str(value)
+        if value != "per" and not self._has(self._periodic_switch):
+            raise ValueError(f"{self._view.name}: the excitation is always periodic")
         self._full = value == "full"
         self._set(self._periodic_switch, 1.0 if value == "per" else 0.0)
 

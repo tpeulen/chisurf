@@ -228,3 +228,46 @@ def test_a_timeharp_file_gives_its_channel_width_rate_and_time():
     # the header's own check: 4214 counts/s in this time are the counts of the curve
     assert curve.y.sum() / 47.996 == pytest.approx(4214, rel=0.001)
     assert np.all(np.asarray(curve.ey) > 0)
+
+
+def test_a_project_with_the_second_measurement_time_keeps_its_curve():
+    """Saved when pile-up had a time of its own: that time becomes the measurement time."""
+    counts, seconds, dead_ns = _piled_up()
+    fit = _lifetime_fit(counts)
+    model = fit.model
+    model.set_dataset("background_pattern", DataCurve(x=T, y=np.full(N, 10.0), name="background"))
+    model.corrections.correct_pile_up = True
+    _row(fit, "tDead").value = dead_ns
+    _row(fit, "tMeas").value = seconds
+    _row(fit, "tBg").value = 3.0 * seconds
+    model.update()
+    curve = np.array(model.y)
+    state = model.get_state()
+    state["scalars"].update(t_decay=2.0, t_background=6.0, measurement_time=seconds)
+    model.set_state(state)
+    model.update()
+    np.testing.assert_allclose(model.y, curve, rtol=1e-9)
+
+
+@pytest.mark.parametrize(
+    ("family", "unread"),
+    [
+        ("tcspc_maxent_lifetime", {"periodic_excitation": 0.0, "fit_start": 3.0}),
+        ("tcspc_fret_discrete", {"rda_linear": 1.0, "rda_resolution": 50.0}),
+        ("tcspc_fret_acceptor_density", {"convolve": 1.0, "scale_stop": 100.0}),
+    ],
+)
+def test_saved_values_that_nothing_read_do_not_stop_a_project(family, unread):
+    counts, _, _ = _piled_up()
+    data = DataCurve(x=T, y=counts, ey=np.sqrt(np.maximum(counts, 1.0)))
+    model = Fit(data=data, model_class=for_family(family)).model
+    model.set_dataset("response", _irf())
+    model.update()
+    curve, state = np.array(model.y), model.get_state()
+    state["scalars"].update(unread)
+    model.set_state(state)
+    model.update()
+    np.testing.assert_allclose(model.y, curve, rtol=1e-9)
+    if not set(unread) <= set(model.scalar_names()):
+        with pytest.raises(KeyError):
+            model.set_scalar(next(iter(unread)), 1.0)
