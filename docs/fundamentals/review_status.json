@@ -42,10 +42,10 @@
     "status": "ai-reviewed"
   },
   "lifetime_and_quantum_yield.md": {
-    "date": "2026-12-25",
+    "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "d8c4f077ff77a53be6ec21caf0d35462c14ec1f55dc1ba813539d573b1c85c4f",
+    "sha256": "cbb6802fce655e787759327806c482027e95c4cf739b017b0ed00fc0def75b16",
     "status": "ai-reviewed"
   },
   "photon_counting.md": {
