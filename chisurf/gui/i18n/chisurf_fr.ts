@@ -90037,6 +90037,10 @@ s (κ): structure parameter (z0 / w0)</source>
             <source>When running the 1D-MEM, scan the IRF rise position and average the distributions around the optimum; this reduces the systematic error from the timing of the IRF.</source>
             <translation>Lors de l'exécution du MEM-1D, balayer la position de montée de la FRI et moyenner les distributions autour de l'optimum ; cela réduit l'erreur systématique due à la position temporelle de la FRI.</translation>
         </message>
+        <message>
+            <source>With a dye that rotates about as slowly as it emits (Alexa 647: 1 ns each), G may still be 2 to 3 % too large.</source>
+            <translation>Avec un colorant qui tourne à peu près aussi lentement qu'il émet (Alexa 647 : 1 ns chacun), G peut encore être trop grand de 2 à 3 %.</translation>
+        </message>
     </context>
     <context>
         <name>SimulationSetup</name>
