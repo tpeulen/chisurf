@@ -2,9 +2,10 @@
 
 The build pipeline runs it with the Python of every installer it made, and a user can run it when
 something looks broken. It imports the packages ChiSurf calculates with, reads the reference data
-(which checks their checksum), loads every example the *Load example* buttons load, saves a project
-and opens it again, and makes two fits with a known answer. Everything is written to a temporary
-folder. One line per check goes to stdout; the process ends with 1 when one of them failed.
+(which checks their checksum), finds a data folder of IMP.bff, loads every example the *Load
+example* buttons load, saves a project and opens it again, and makes two fits with a known answer.
+Everything is written to a temporary folder. One line per check goes to stdout; the process ends
+with 1 when one of them failed.
 """
 
 from __future__ import annotations
@@ -38,6 +39,24 @@ def check_reference_data(folder: pathlib.Path) -> str:
     if not dyes or not prompts:
         raise ValueError(f"{len(dyes)} dye references, {len(prompts)} example prompts")
     return f"{len(dyes)} dye references, {len(prompts)} example prompts"
+
+
+def check_structure_data(folder: pathlib.Path) -> str:
+    """Look a data folder of IMP.bff up, as the rotamer dyes and the side chains do.
+
+    ``linker`` is in every installer; ``rotamer_library`` is found by the same lookup but fetched on
+    first use, and this check works without a network.
+    """
+    import IMP.bff
+
+    found = pathlib.Path(IMP.bff.get_data_path("linker"))
+    files = [p for p in found.rglob("*") if p.is_file()]
+    fetched = [n for n in IMP.bff.get_data_registry() if n.startswith("rotamer_library/")]
+    if not files or not fetched:
+        raise ValueError(
+            f"{len(files)} linker files in {found}, {len(fetched)} rotamer files known"
+        )
+    return f"{len(files)} linker files, {len(fetched)} rotamer files to fetch on first use"
 
 
 def demo_modules() -> list[str]:
@@ -141,6 +160,7 @@ def checks() -> list[tuple[str, Callable[[pathlib.Path], str]]]:
     return [
         ("packages", check_packages),
         ("reference data", check_reference_data),
+        ("structure data", check_structure_data),
         *((label, lambda folder, n=name: check_example(n, folder)) for label, name in examples),
         ("project", check_project),
         ("correlation fit", check_correlation_fit),
