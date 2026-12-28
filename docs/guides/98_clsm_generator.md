@@ -23,13 +23,15 @@ simulated photons (129,201), in the Maps window.
 **Intensity image** loads the relative brightness (TIFF, NPY or NPZ). **Add lifetime maps** adds the lifetime map (in ns) of
 each detector in detector order; **Database lifetime maps** picks registered datasets; **Remove selected** and **Clear maps**
 edit the list (dropping files on the window does the same: the first drop is the intensity image, later ones lifetime maps).
-All maps must have the same shape.
+All maps must have the same shape. **Load example** puts two maps of 32 × 32 pixels in place of the loaded ones: a disc
+with a lifetime of 3.5 ns and, inside it, a brighter spot with 1.5 ns.
 
 ## 2. Simulation
 The folded **Simulation** panel sets the physical pixel size, the dwell time, the number of micro-time channels and their width,
 the peak photon emission rate, the Gaussian IRF (centre, sigma) and the number of lifetime and intensity
 quantization levels. **Generate** runs the simulation in the background (**Cancel generation** discards its result); the
-status line reports the photon count.
+status line reports the photon count. **Generate** is greyed until an intensity image and a lifetime map of the same
+shape are loaded; its tooltip says what is missing.
 
 ## 3. Look and save
 The **Map** choice in the Maps window browses the input brightness, each detector's lifetime and the reconstructed intensity;
