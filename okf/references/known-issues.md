@@ -111,6 +111,21 @@ from channel 20), three seeds, without and with the last point:
 
 ---
 
+## Browser version: two writers of one container are not kept apart (found 2026-12-28)
+
+status: open — a limit of the browser. Two programs that write the same `.pto` file wait for each other
+through a file lock (`chisurf/plugins/core/formats/pto.py`). In a page such a lock has no effect: Emscripten answers
+"locked" without locking anything, and no lock file appears.
+
+Inside one page this does no harm, because the work runs one after the other. In a folder opened with
+**Mount folder…** the container is a file of the user's disk: two tabs, or a tab and the installed program,
+that write the same container at the same time can lose what one of them wrote. The documentation page of the
+browser version says to open a folder in one place at a time. Re-derive:
+`test_a_queued_writer_also_waits_for_the_container_itself` in `test/fio/` passes on the desktop and fails when
+run in Pyodide ([Browser version](../workflows/browser-version.md) says how).
+
+---
+
 ## G of a slowly rotating reference dye stays 2 to 3 % too large (found 2026-12-28)
 
 status: open — in ChiSurf (`burst_analysis/samples.py`: `_after_the_rotation`); the tooltip of the row and the help say it.

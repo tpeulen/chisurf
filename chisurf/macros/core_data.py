@@ -192,7 +192,7 @@ def group_datasets(
         if d not in dg:
             dn.append(d)
     dn.append(dg)
-    cs.imported_datasets = dn
+    cs.imported_datasets[:] = dn  # in place: the session holds this list
     _record_history(
         action_type="dataset.group",
         summary=f"group datasets into '{getattr(dg, 'name', 'Data-Group')}'",
@@ -266,7 +266,7 @@ def ungroup_datasets(
     if not group_names:
         return
 
-    cs.imported_datasets = new_imported
+    cs.imported_datasets[:] = new_imported  # in place: the session holds this list
     _record_history(
         action_type="dataset.ungroup",
         summary=f"ungroup {len(group_names)} dataset group(s)",
@@ -366,7 +366,7 @@ def remove_datasets(
     for i, d in enumerate(cs.imported_datasets):
         if i not in actual_idx_set:
             new_imported.append(d)
-    cs.imported_datasets = new_imported
+    cs.imported_datasets[:] = new_imported  # in place: the session holds this list
     _record_history(
         action_type="dataset.remove",
         summary=f"remove {len(removed_names)} dataset(s)",

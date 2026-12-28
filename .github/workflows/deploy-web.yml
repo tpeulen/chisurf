@@ -9,47 +9,52 @@ name: Deploy web release
 #   1. DEPLOY_SSH_KEY / DEPLOY_HOST / DEPLOY_HOST_KEY secrets (deploy key is
 #      root@kvault's authorized_keys entry restricted to from="100.64.0.0/10",
 #      so only a tailnet-connected runner can use it).
-#   2. The tttrlib + IMP.bff Pyodide wheels as release assets under the
-#      `web-wheels` tag (rebuilt wheels: new assets under a new tag, then
-#      update WHEELS_TAG below).
+#   2. The tttrlib + IMP.bff Pyodide wheels as release assets under the tag
+#      WHEELS_TAG below. Rebuilt wheels: new assets under a new tag, their
+#      checksums in web-wheels.sha256 beside this file, then the new tag here.
 #   3. TS_AUTHKEY: a Tailscale auth key (ephemeral, tag:tag:ci), created in
 #      the Tailscale admin console and set as a repo secret. Without it the
 #      job builds and then stops with a notice -- nothing is deposited.
 #
-# The page ships whatever `emtk` is importable at build time, so emtk comes
-# from git (EMTK_REF below), not PyPI: fixes to the web face are pushed to
-# emtk's main before a deposit is triggered here.
+# The page ships the `emtk` that is importable at build time: the commit that
+# pixi.toml pins, the same as in the installers.
+#
+# The steps run in order and the first that fails ends the job, so a page whose
+# tests fail is not deposited: test_web_release.py looks at what is packed,
+# test_web_page_in_chrome.py uses the built site in a browser.
 #
 # The archive is multi-app: ndX rides on the same page (?app=ndx), packed
 # from the same-source-tree neighbours -- ndxplorer is this repo's submodule,
-# chimol (private: needs CHIMOL_TOKEN) and mmfdb are checked out beside it.
+# chimol (private) and mmfdb are checked out beside it at the branches that the
+# tests and the installers use. No artifact is kept: chimol's code is in it.
 # https://peulen.xyz/ndx redirects to /chisurf/?app=ndx; there is no separate
 # ndx deposit any more.
 
 on:
   workflow_dispatch:
-    inputs:
-      emtk_ref:
-        description: 'emtk to build the page with (pip spec)'
-        required: false
-        default: 'git+https://github.com/tpeulen/emtk@main'
-      wheels_tag:
-        description: 'Release tag holding the Pyodide wheels'
-        required: false
-        default: 'web-wheels-v1'
   push:
-    branches: [main, development]
+    branches: [dev]
+
+# Two deposits at the same time would mix their files.
+concurrency:
+  group: deploy-web
+  cancel-in-progress: false
 
 env:
   PYTHONUNBUFFERED: "1"
+  PYTHONUTF8: "1"
   QT_QPA_PLATFORM: offscreen
-  WHEELS_TAG: web-wheels-v1
-  EMTK_REF: git+https://github.com/tpeulen/emtk@main
+  WHEELS_TAG: web-wheels-v2
+  MMFDB_REF: release-prep
+  CHIMOL_REF: release-prep
+  # The logs are public, chimol's repository is not (test/private_sources.py).
+  CHISURF_PRIVATE_SOURCES: chimol
 
 jobs:
   deposit:
-    name: Deposit at peulen.xyz/chisurf
+    name: Test, and deposit at peulen.xyz/chisurf
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     permissions:
       contents: read
     steps:
@@ -72,13 +77,15 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: tpeulen/chimol
+          ref: ${{ env.CHIMOL_REF }}
           token: ${{ secrets.CHIMOL_TOKEN }}
           path: tree/chimol
 
       - name: Check out mmfdb
         uses: actions/checkout@v4
         with:
-          repository: Fluorescence-Tools/mmfdb
+          repository: tpeulen/mmfdb
+          ref: ${{ env.MMFDB_REF }}
           path: tree/mmfdb
 
       - uses: prefix-dev/setup-pixi@v0.8.1
@@ -86,11 +93,9 @@ jobs:
           pixi-version: latest
           cache: true
 
-      - name: Install the environment and emtk
+      - name: Install the environment
         run: |
           pixi install --environment dev
-          pixi run --environment dev python -m pip install --no-deps --force-reinstall \
-            "${{ github.event.inputs.emtk_ref || env.EMTK_REF }}"
           pixi run --environment dev python -c "import emtk; print('emtk', emtk.__version__ if hasattr(emtk, '__version__') else emtk.__file__)"
           # ndX rides on the same archive (started with ?app=ndx)
           pixi run --environment dev python -m pip install --no-deps -e tree/mmfdb -e modules/ndxplorer
@@ -105,11 +110,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tag="${{ github.event.inputs.wheels_tag || env.WHEELS_TAG }}"
           mkdir -p wheels && cd wheels
-          gh release download "$tag" --repo fluorescence-tools/chisurf \
+          gh release download "$WHEELS_TAG" --repo fluorescence-tools/chisurf \
             --pattern 'tttrlib-*.whl' --pattern 'imp_bff-*.whl'
           ls -l
+          sha256sum --check --strict ../.github/workflows/web-wheels.sha256
+
+      # The interpreter and its packages are served from the page's own folder,
+      # so that no request of the page leaves it.
+      - name: Fetch Pyodide
+        run: pixi run --environment dev python -m chisurf.web.pyodide_files pyodide-files
 
       # The checks of the page against the wheels it ships (the test jobs have no wheels).
       - name: Test the page with these wheels
@@ -117,7 +127,8 @@ jobs:
           pixi run --environment dev env \
             CHISURF_WEB_TTTRLIB_WHEEL="$(echo "$PWD"/wheels/tttrlib-*.whl | awk '{print $1}')" \
             CHISURF_WEB_IMPBFF_WHEEL="$(echo "$PWD"/wheels/imp_bff-*.whl | awk '{print $1}')" \
-            pytest test/native_emtk/test_web_release.py -q
+            pytest test/native_emtk/test_web_release.py test/native_emtk/test_web_persistence.py \
+              test/native_emtk/test_web_pyodide_files.py -q
 
       - name: Build the site
         run: |
@@ -127,8 +138,13 @@ jobs:
           pixi run --environment dev env \
             CHISURF_WEB_TTTRLIB_WHEEL="$tttrlib_wheel" \
             CHISURF_WEB_IMPBFF_WHEEL="$impbff_wheel" \
-            python -m chisurf.web --build-only --out site
+            python -m chisurf.web --build-only --out site --pyodide pyodide-files
           ls -l site
+
+      - name: Use the page in a browser
+        run: |
+          pixi run --environment dev env CHISURF_WEB_SITE="$PWD/site" CHISURF_CHROME=google-chrome \
+            pytest test/native_emtk/test_web_page_in_chrome.py -q -rs
 
       - name: Has a Tailscale auth key?
         id: has-ts
@@ -141,13 +157,13 @@ jobs:
           fi
 
       - name: Join the tailnet
-        if: steps.has-ts.outputs.available == 'true'
+        if: steps.has-ts.outputs.available == 'true' && github.ref == 'refs/heads/dev'
         uses: tailscale/github-action@v3
         with:
           authkey: ${{ secrets.TS_AUTHKEY }}
 
       - name: rsync the site to the web share
-        if: steps.has-ts.outputs.available == 'true'
+        if: steps.has-ts.outputs.available == 'true' && github.ref == 'refs/heads/dev'
         env:
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
@@ -165,7 +181,7 @@ jobs:
             'find /mnt/user/www/peulen.xyz/chisurf -name "._*" -delete'
 
       - name: Check the deposited page
-        if: steps.has-ts.outputs.available == 'true'
+        if: steps.has-ts.outputs.available == 'true' && github.ref == 'refs/heads/dev'
         run: |
           sleep 5   # let Cloudflare's edge see the new files
           curl -fsSI https://peulen.xyz/chisurf/ | head -1

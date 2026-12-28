@@ -1886,7 +1886,7 @@ class EmtkShellApp(ImApp):
                 except Exception:  # noqa: BLE001 - the console still runs Python without ``api``
                     _log.exception("connecting the console to the session failed")
             # else: a port-less server (the web page's in-process host) keeps
-            # the session's own API -- local mode, no sockets to connect.
+            # the session's own API: it has no socket another thread could disturb.
             names["api"] = api
         self._console_names = names
         for console in self._python_consoles():

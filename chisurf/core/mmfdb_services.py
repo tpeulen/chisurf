@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import importlib.util
 from collections.abc import Mapping
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -18,6 +20,16 @@ DESKTOP_CREDENTIALS = {
     DEFAULT_DESKTOP_USER: DEFAULT_DESKTOP_USER_PASSWORD,
     DEFAULT_DESKTOP_ADMIN_USER: DEFAULT_DESKTOP_ADMIN_PASSWORD,
 }
+
+
+@lru_cache(maxsize=1)
+def database_ships() -> bool:
+    """Whether this ChiSurf has a measurement database (the browser version packs only MMFDB's
+    file formats, not its database)."""
+    try:
+        return importlib.util.find_spec("mmfdb.provenance") is not None
+    except ModuleNotFoundError:  # no mmfdb at all
+        return False
 
 
 def desktop_user_configs():

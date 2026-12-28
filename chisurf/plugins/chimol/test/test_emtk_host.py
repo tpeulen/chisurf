@@ -215,3 +215,21 @@ def test_a_pointer_in_a_narrow_window_reaches_chimol_at_the_frame_position(app):
     app.pointer_press(vx + vw - 1, vy + vh / 2, 1)
     assert seen and seen[0][0] == pytest.approx(760 * (vw - 1) / vw, abs=1.5)
     assert seen[0][1] == pytest.approx(210, abs=1.5)
+
+
+def test_in_the_browser_the_viewer_opens_in_a_tab_of_its_own(monkeypatch):
+    """The page packs chimol's web host only: the window said "No module named chimol.hosts.native"."""
+    import sys
+    import webbrowser
+
+    opened = []
+    monkeypatch.setattr(webbrowser, "open", opened.append)
+    monkeypatch.setattr(sys, "platform", "emscripten")
+    app = make_app()
+    painter = RecordingPainter()
+    app.draw(painter, 0, 0, 900, 620)
+    assert not app.starting and app._chimol_app is None and not app._error
+    text = " ".join(str(call) for call in painter.calls)
+    assert "Open ChiMOL" in text and "unavailable" not in text
+    app.open_own_tab()
+    assert opened == ["?app=chimol"]

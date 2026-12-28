@@ -83,9 +83,7 @@ def get_db(db_path: str | None = None) -> MFDatabase | None:
     except ModuleNotFoundError as exc:
         if exc.name != "mmfdb" and not (exc.name or "").startswith("mmfdb."):
             raise
-        logging.getLogger(__name__).warning(
-            "MMFDB is unavailable; instrument setups use JSON files."
-        )
+        logging.getLogger(__name__).info("MMFDB is unavailable; instrument setups use JSON files.")
         return None
     try:
         db = MFDatabase(db_path or resolve_database_path())
@@ -93,6 +91,17 @@ def get_db(db_path: str | None = None) -> MFDatabase | None:
         return db
     except Exception:
         return None
+
+
+def keeps_setups_in_files() -> bool:
+    """Whether the setups are kept in their JSON files because this ChiSurf ships no database.
+
+    A database that is there but does not open is another matter: a setup written beside it would
+    be missing once it opens again, so that save is refused.
+    """
+    from chisurf.core.mmfdb_services import database_ships
+
+    return not database_ships()
 
 
 def close_owned_db(db: MFDatabase) -> None:
@@ -269,6 +278,8 @@ def save_setups(
     """
     if file_path is None or use_mmfdb(file_path, config.canonical_file):
         db = (get_db_fn or get_db)()
+        if db is None and keeps_setups_in_files():
+            return _save_json_setups(setups_data, config.canonical_file, replace)
         if db is None:
             print(f"Error: MMFDB unavailable for {config.description}; nothing was saved.")
             return False
@@ -298,7 +309,11 @@ def save_setups(
         finally:
             close_owned_db(db)
 
-    save_path = pathlib.Path(file_path)
+    return _save_json_setups(setups_data, pathlib.Path(file_path), replace)
+
+
+def _save_json_setups(setups_data: dict, save_path: pathlib.Path, replace: bool) -> bool:
+    """Write *setups_data* to the file *save_path*, into what it holds unless *replace*."""
     try:
         if replace:
             updated = setups_data
@@ -318,9 +333,9 @@ def save_setups(
             updated = setups_data
     except Exception:
         updated = setups_data
+    text = json.dumps(updated, indent=4)  # before the file is opened: an error leaves the old one
     save_path.parent.mkdir(parents=True, exist_ok=True)
-    with open(save_path, "w", encoding="utf-8") as f:
-        json.dump(updated, f, indent=4)
+    save_path.write_text(text, encoding="utf-8")
     return True
 
 

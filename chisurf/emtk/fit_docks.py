@@ -513,7 +513,15 @@ class DatasetsModel:
             )
         if name == "remove_selected":
             return bool(self.selected) and not self.docks.busy
+        if name == "add_from_mmfdb":
+            return not self.mmfdb_tooltip()
         return True
+
+    def mmfdb_tooltip(self) -> str:
+        """Spec hook: why *Add from MMFDB…* is greyed, "" where it can be used."""
+        from chisurf.emtk.dataset_picker import no_database
+
+        return no_database()
 
     def selected_rows(self) -> list:
         """The rows + Analysis acts on: the table's selection, else (a program chose) the one selected."""
