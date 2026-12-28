@@ -56,14 +56,6 @@ Two ways lead in:
 **Load example** loads a simulated decay (1.0 ns, 60 %, and 4.5 ns, 40 %) and solves it. Always use a
 measured response: without one the tool assumes a pulse in the first channel.
 
-```{warning}
-Without a response the result is wrong in release 26.1: the model is about twice too high in the
-first channel. The example has no response and returns maxima at 1.52 and 5.03 ns with
-$\chi^2_r$ = 11.2. Drag the start of the fit range behind the first channel: the same decay then gives
-1.01 and 4.31 ns with $\chi^2_r$ = 0.87. A decay with a measured response is not affected
-({ref}`where the method fails <concept-maximum-entropy-summary>`).
-```
-
 An instrument response taken on a different day, at a different count rate, or
 after an optical adjustment no longer matches the data — and the mismatch does
 not raise $\chi^2_r$ visibly, it appears in the recovered distribution as
