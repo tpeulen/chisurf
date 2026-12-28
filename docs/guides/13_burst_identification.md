@@ -28,6 +28,23 @@ other searches — CUSUM/SPRT, a Kalman rate-change detector, Bayesian
 change-point detection (BOCPD), coincidence across detectors, a threshold-free
 max-tree and Bayesian Blocks — trade sensitivity against false positives.
 
+:::{admonition} At a glance
+:class: tip
+**Aim.** Find the bursts of single molecules in a photon file and write the
+burst list that every later burst analysis reads.
+
+**Data.** One photon file of a single-molecule measurement. A buffer, an IRF
+and a reference dye calibrate the detectors, but they are not needed. Without
+data of your own: **Load example** in the Burst Analysis window loads a
+simulated session of four files.
+
+**Time.** About five minutes. The example takes a few seconds.
+
+**Result.** The burst list of every measurement, the calibration of the
+detectors and one lifetime per burst; the numbers of the example are in
+[Check your result](#check-your-result).
+:::
+
 ## In ChiSurf
 
 ### What the workflow works on (1. Data Selection)
@@ -46,7 +63,7 @@ pointer; *Use selected* and other hand-overs guess from the name (`buffer`, `H2O
 
 Only the Measurement row goes to Burst Selection. The others calibrate, in the background:
 
-- **Buffer**: the background rate of every detector, `B_<detector>` in kHz.
+- **Buffer**: the background rate of every detector, `Bg_<detector>` in kHz.
 - **IRF**: Burst MLE's measured IRF of that colour's detectors (corrected with the buffer).
 - **Reference dye**: the G-factor of the colour's detectors (tail ratio VV/VH), written into the
   setup as it is computed (a value you then edit by hand is kept), and the confocal volume from
@@ -353,6 +370,41 @@ minimum applied), not every fragment the search proposed. Zooming in redraws the
 of the range on screen, so at a few seconds you see each bin rather than the minimum
 and maximum of a block: two shaded spans are two bursts,
 and one shaded span with a ragged top is one burst whose bins fluctuate.
+
+## Check your result
+
+**Load example** in the Burst Analysis window loads four simulated files: the
+sample `sample_dsDNA.ptu`, `buffer.ptu`, `water_irf.ptu` and the reference dye
+`Rh110_ref.ptu`. **Run remaining** runs the steps with their settings as they
+are. The table **Files of this workflow** of step 1 then shows the calibration:
+
+| Row | Column | Shown | Simulated |
+| --- | --- | --- | --- |
+| Buffer | **Bg total (kHz)** | 1.40 | 0.8 + 0.6 = 1.4 |
+| IRF · green | **IRF width (ps)** | 193 | |
+| Reference · green | **G** | 1.146 | 1.15 |
+| Reference · green | **w0 (µm)** | 0.51 | 0.50 |
+| Reference · green | **z0/w0** | 2.8 | 3.0 |
+| Reference · green | **V_eff (fL)** | 2.02 | 2.09 |
+| Reference · green | **τ_D (µs)** | 147 | 145 |
+
+*2. Burst Selection* reports *594 bursts in 1 file(s); 100846 of 438857
+photons selected.* *3. Burst MLE* reports *Fitted 594 bursts.* The decay of
+all bursts together gives a lifetime of 3.14 ns ($\chi^2_r$ = 1.05) and a
+rotational correlation time of 1.54 ns (simulated: 1.5 ns). The lifetimes of
+the single bursts have a median of 3.09 ns and a standard deviation of
+0.39 ns; a burst has about 110 photons in the fit window.
+
+The sample was simulated with a lifetime of 3.0 ns. The example sends every
+photon to one of the two polarisation detectors. A real setup loses the light
+that is polarised along the third direction, so the total decay of the example
+is not a single exponential: its mean delay is 3.12 ns, which is what the fit
+finds.
+
+Numbers that differ from these by more than the last digit point to changed
+settings of the search (**Min photons (L)** 20, **Photons per window** 10,
+**Window duration (T)** 0.500 ms, **Min photons per burst** 60) or to another
+detector setup.
 
 ## See also
 
