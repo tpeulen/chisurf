@@ -174,7 +174,7 @@ Reading a model name is reading which $P$ and $D$ factors it switches on.
 :name: fig-fcs-factors
 :width: 100%
 
-**A correlation curve is a product, not a shape.** The diffusion factor alone ($\tau_D = 38$ µs, $\gamma = 5$), the photodynamics factor alone (an 18 % triplet at $\tau_\mathrm{trip} = 3$ µs), and the curve a correlator actually returns — their product, scaled by $1/N$ with $N = 2$. The two processes sit on separate timescales, which is what makes them separable; when they overlap the two factors trade against one another.
+**A correlation curve is a product, not a shape.** The diffusion factor alone ($\tau_D = 38$ µs, $s = 5$), the photodynamics factor alone (an 18 % triplet at $\tau_\mathrm{trip} = 3$ µs), and the curve a correlator actually returns — their product, scaled by $1/N$ with $N = 2$. The two processes sit on separate timescales, which is what makes them separable; when they overlap the two factors trade against one another.
 ```
 
 ## The diffusion factor and the confocal Gaussian volume
@@ -183,13 +183,14 @@ The detection volume is a **confocal PSF** — the point-spread function of a
 focused excitation spot observed through a pinhole — and is only approximated
 by a 3-D Gaussian with lateral $1/e^2$
 half-axis $w_{xy}$ (ChiSurf `w_r`) and axial $w_z$; their ratio is the
-**structure / aspect parameter** $\gamma = p = s = w_z/w_{xy}$ (the same quantity
-appears as `s` in the legacy `3D Gauss` models and `p` in the PAM-derived ones).
+**shape parameter** $s = w_z/w_{xy}$ (`s` in the general model and in the
+`3D Gauss` models, `p` in the PAM-derived ones; called structure parameter and
+written $\gamma$, $\kappa$ or $S$ elsewhere).
 For one freely diffusing 3-D species,
 
 $$
 g(\tau) = \left(1 + \frac{\tau}{\tau_D}\right)^{-1}
-          \left(1 + \frac{1}{\gamma^2}\,\frac{\tau}{\tau_D}\right)^{-1/2}.
+          \left(1 + \frac{1}{s^2}\,\frac{\tau}{\tau_D}\right)^{-1/2}.
 $$
 
 ### Two parameterizations of the same physics
@@ -259,17 +260,73 @@ $w_{xy}=\sqrt{4D\,\tau_D}$.
 
 ## Derived quantities
 
-- **Effective volume** $V_\text{eff} = \pi^{3/2}\gamma\,w_{xy}^3$.
+- **Effective volume** $V_\text{eff} = \pi^{3/2}\,s\,w_{xy}^3 = \pi^{3/2}\,w_{xy}^2\,w_z$.
 - **Concentration** $c = N/(N_A V_\text{eff})$.
 - **Molecular brightness (cpm)** $= (I-B)/N$ — rises with oligomerization; the
   observable behind Number & Brightness.
+
+(concept-fcs-correlation-amplitude)=
+### What $N$ counts: two conventions for the amplitude
+
+The amplitude of a correlation curve fixes the product of concentration and
+volume, and *which* volume is a convention. For a detection profile $W(\mathbf r)$
+and a concentration $C$ of independent molecules,
+
+$$
+G(0) - G_\infty = \frac{1}{C}\,\frac{\int W^2\,\mathrm dV}{\big(\int W\,\mathrm dV\big)^2}
+               = \frac{1}{C\,V_\text{eff}}, \qquad
+V_\text{eff} = \frac{\big(\int W\,\mathrm dV\big)^2}{\int W^2\,\mathrm dV}.
+$$
+
+For the 3-D Gaussian
+$W = \exp\!\big(-2(x^2+y^2)/w_{xy}^2\big)\exp\!\big(-2z^2/w_z^2\big)$ the two
+integrals are $\int W\,\mathrm dV = (\pi/2)^{3/2} w_{xy}^2 w_z$ and
+$\int W^2\,\mathrm dV = \pi^{3/2} w_{xy}^2 w_z/8$, so
+
+$$
+V_\text{eff} = \pi^{3/2}\,w_{xy}^2\,w_z, \qquad
+V_\text{conf} \equiv \int W\,\mathrm dV = \Big(\frac{\pi}{2}\Big)^{3/2} w_{xy}^2\,w_z
+             = \frac{V_\text{eff}}{\sqrt 8}.
+$$
+
+The same curve can therefore be written with either volume:
+
+$$
+G(0) - G_\infty = \frac{1}{N_\text{eff}} = \frac{1}{\sqrt 8\,N_\text{conf}},
+\qquad N_\text{eff} = C\,V_\text{eff},\quad N_\text{conf} = C\,V_\text{conf}.
+$$
+
+Both conventions are in use, and both are in the model list of ChiSurf:
+
+| Models | Amplitude | The fitted `N` is | Concentration |
+|---|---|---|---|
+| `FCS (general: diffusion + bunching/anticorr)`, `FCS MDF (Gauss-Lorentz)`, `FCS dye shape`, and the catalogue entries `3D Gauss…` | $1/N$ | $N_\text{eff}$ | $c = N/(N_A\,\pi^{3/2} w_{xy}^2 w_z)$ |
+| 18 catalogue entries taken over from PAM {cite}`schrimpf2018`: every name that begins with `3D diffusion`, `3D anomalous diffusion`, `Two-focus`, `Scanning FCS`, `FRET-FCCS`, `SCCF` or `Full FCS` | $1/(\sqrt 8\,N)$ | $N_\text{conf} = N_\text{eff}/\sqrt 8$ | $c = N/\big(N_A\,(\pi/2)^{3/2} w_{xy}^2 w_z\big)$ |
+
+The concentration is the same in both rows. An `N` of the second family put
+into the volume of the first gives a concentration that is too low by
+$\sqrt 8 \approx 2.83$. This documentation writes $N$ for $N_\text{eff}$ unless
+it says otherwise.
+
+```{warning}
+The same 18 catalogue entries are written for a lag time in **seconds**, with
+`tau_D` and `tau_T` in microseconds, `D` in µm²/s and `w_r`, `w_z` in
+micrometres. The readers of the FCS experiment deliver the lag time in
+**milliseconds**. Fitted to a curve read by ChiSurf, these entries are therefore
+off by a factor of 1000 in every time, and their start values are far from the
+data: on the example curve of **Read data → Load example** (truth $N = 2$,
+$\tau_D = 0.5$ ms) the entry `3D diffusion (tauD, triplet)` does not converge,
+while `3D Gauss` and the general model return $N = 2.00$ and
+$\tau_D = 0.517$ ms. Use the general model or the `3D Gauss…` entries for
+curves read by ChiSurf.
+```
 
 ### A worked calibration
 
 Take a reference dye of known diffusion coefficient — Rhodamine 6G, whose
 $D \approx 4.1\times10^{2}\,\text{µm}^2/\text{s}$ at 25 °C — and suppose the
-fitted diffusion time is $\tau_D = 38\,\text{µs}$ with a structure parameter
-$\gamma = 5$. Then
+fitted diffusion time is $\tau_D = 38\,\text{µs}$ with a shape parameter
+$s = 5$. Then
 
 $$
 w_{xy} = \sqrt{4 D \tau_D}
@@ -277,10 +334,10 @@ w_{xy} = \sqrt{4 D \tau_D}
        \approx 0.25\,\text{µm},
 $$
 
-so $w_z = \gamma w_{xy} \approx 1.25\,\text{µm}$ and
+so $w_z = s\,w_{xy} \approx 1.25\,\text{µm}$ and
 
 $$
-V_\text{eff} = \pi^{3/2}\,\gamma\,w_{xy}^{3}
+V_\text{eff} = \pi^{3/2}\,s\,w_{xy}^{3}
              \approx 5.57 \times 5 \times 0.0156\,\text{µm}^3
              \approx 0.43\,\text{µm}^3 \approx 0.43\,\text{fL}.
 $$
@@ -315,7 +372,7 @@ detection profile — the real one follows from the excitation point-spread
 function and the pinhole, and departs from a Gaussian most where it matters
 least for $G(0)$ and most for $\tau_D$ {cite}`qian1991`. Watch for:
 
-- **Wrong structure parameter.** $\gamma$ is strongly correlated with $\tau_D$
+- **Wrong shape parameter.** $s$ is strongly correlated with $\tau_D$
   and is poorly determined by the fit itself. Fix it from a dye calibration
   rather than floating it, or the diffusion time absorbs the error.
 - **Photobleaching** shortens the apparent transit time — a "faster" diffusing
