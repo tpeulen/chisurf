@@ -4,29 +4,54 @@ title: Known issues
 description: Open, resolved and withdrawn defects with their measurement, owner and status, newest first.
 ---
 
-## The rotation of a reference dye is found too long; its response comes out too wide (found 2026-12-28)
+## The errors of the confocal volume are too small (found 2026-12-28)
 
-status: open — in ChiSurf (`irf_estimator/core/extraction.py`: `reference_rotation`, `reference_fit`).
+status: open — with the owner; unchanged in ChiSurf (`burst_analysis/samples.py`, `confocal_volume`).
 
-Burst MLE and the IRF Estimation take the response from a reference dye with one lifetime. The rotation it needs is the one
-at which the responses of VV and VH look most alike after 100 steps of the deconvolution. After 100 steps neither is
-finished: on ideal decays without noise the search gives 0.61 ns for a rotation of 0.40 ns, and 0.27 ns for 0.20 ns. After
-10000 steps the smallest difference is at 0.40 ns.
+Data Selection fits the correlation curve of the reference dye and states errors of the diffusion time, z0/w0, w0 and the
+effective volume. 20 runs of the Burst Analysis example with other random numbers scatter more than these errors say:
 
-Consequences: the example of Burst Analysis gives 2.95 ns for 3.0 ns (3.00 ns with the scatter file as response), and the
-reference fit prefers G 0.88 where 0.92 is right. On ideal decays the lifetimes of a burst fit are 5 to 15 ps short,
-the rotations up to 7 % short.
+| quantity | simulated | mean | scatter | stated error |
+| --- | --- | --- | --- | --- |
+| diffusion time (µs) | 145.3 | 146.3 | 4.8 | 3.1 |
+| z0/w0 | 3.0 | 3.26 | 0.73 | 0.25 |
+| w0 (µm) | 0.500 | 0.507 | 0.008 | 0.005 |
+| effective volume (fL) | 2.09 | 2.35 | 0.43 | 0.20 |
 
-`reference_fit` also weights each bin by its measured counts. With 9 counts per bin of background it finds 7.7, and chi2r
-is 0.2 too high. Because of both, `test_r_g_takes_the_red_detectors_calibration_placed_at_the_green_window` fails (chi2r
-1.62, limit 1.6). The limit is right: before the example was repaired, 8 seeds gave 1.47 to 1.85, and the seed of the test
-happened to be a low one (1.48).
+Reason: the fit takes the points of the curve as independent. They are not: neighbours come from the same photons, and
+points five apart still correlate with 0.53. The reduced chi-square is 0.7, so it does not show the fault.
 
-**Where to pick this up.**
+What helps: the curve is already made of ten parts of the measurement. Leaving out one part at a time and fitting again
+gives 5.2 µs for the diffusion time (40 runs; their scatter is 4.8 µs) and 0.54 for z0/w0 (scatter 0.67); the true value lies
+within one such error in 68 % and 65 % of the runs, with the stated errors in 40 % and 35 %. It costs ten small fits.
 
-- Open: take one response from VV + 2 G VH, in which the rotation cancels (with l1 and l2 in the weights), then fit the
-  rotation to VV and VH with Poisson weights. On the same ideal decays this gives 0.398 +- 0.004 ns for 0.40 ns.
-- Open: `polarised_kernels` does not know l1 and l2; the burst fit does.
+w0 is 1 % too large in the mean for another reason: the window calculates it from the diffusion coefficient of Rhodamine
+110 at 22.5 °C (440 µm²/s), the example simulates 430 µm²/s.
+
+---
+
+## The rotation of a reference dye was found too long, its response too wide (found and resolved 2026-12-28)
+
+status: resolved 2026-12-28 — in ChiSurf (`irf_estimator/core/extraction.py`, `reference_rotation`).
+
+Burst MLE and the IRF Estimation take the response from a reference dye with one lifetime. The rotation this needs was the
+one at which the responses of VV and VH looked most alike after 100 steps of the deconvolution. After 100 steps neither is
+finished: on ideal decays without noise the search gave 0.61 ns for a rotation of 0.40 ns, and 0.27 ns for 0.20 ns. After
+10000 steps the smallest difference was at 0.40 ns.
+
+Consequences: the example of Burst Analysis gave 2.96 ns for 3.0 ns (3.00 ns with the scatter file as response), and the
+reference fit preferred G 0.88 where 0.92 is right.
+
+Now one response is taken from VV + 2 G VH, in which the rotation cancels (with l1 and l2 in the weights). The rotation, G
+and the time shifts are then fitted to VV and VH by maximum likelihood. Each detector's own response is deconvolved from
+its own decay as before, but starts from the common one. `polarised_kernels` knows l1 and l2, as the burst fit does. On
+ideal decays the rotation is 0.399 +- 0.003 ns for 0.40 ns; the example gives 2.996 ns.
+
+Tried and reverted: fitting the rotation without any deconvolution (the rotating part follows from the sum curve alone). It
+is exact without noise, but scatters two to four times more at 500 000 photons.
+
+Left as it is: `reference_fit` weights each bin by its measured counts. With 9 counts per bin of background it finds 7.7,
+and chi2r is 0.2 too high.
 
 ---
 
@@ -82,8 +107,8 @@ the delay itself, so every photon was half a channel (16 ps) early. The photons 
 
 Checked with 8 seeds of the repaired example, summed decay of all bursts, truth 3.0 ns: 3.000 +- 0.008 ns with the
 response of the simulation, 3.000 +- 0.008 ns with the response from the scatter file, but 2.949 +- 0.010 ns with the
-response that the window takes from the reference dye (20 seeds: 2.951 +- 0.006 ns). The rest is the open fault
-"The rotation of a reference dye is found too long".
+response that the window takes from the reference dye (20 seeds: 2.951 +- 0.006 ns). The rest was the fault
+"The rotation of a reference dye was found too long" (resolved the same day; now 2.996 ns).
 
 Checked for the same fault: `burst/simulate.py` (VV + 2 G VH within two standard errors of tau, r within 0.001, six
 settings), `test/pipelines/truth.py` (draws from the sum curve of both detectors), tttrlib's `SimEngine` with `r0` (photons

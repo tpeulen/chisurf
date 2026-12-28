@@ -62,7 +62,8 @@ together) is not calibrated, only the IRF's sub-bin shifts against the dye.
 extraction tool. Do not duplicate: a single IRF extraction tool/plugin that is used." `irf_estimator`
 is that tool: `core/extraction.py` holds every IRF source -- scatter (`irf_from_scatter`), reference
 dye (`irf_from_reference`: Richardson-Lucy with the polarised kernel (1+2r)e^-t/tau | (1-r)e^-t/tau,
-tau from the tail of VV+2VH, rho from the two polarisations (`reference_rotation`), triangle-binned
+tau from the tail of VV+2VH, rho and G fitted with one response for both detectors (`reference_rotation`, since
+2026-12-28; that response comes from VV + 2 G VH, in which the rotation cancels), triangle-binned
 kernel, stop at chi2r <= 1 or stagnation, significance gate, area = floor-free counts x (1-e^-dt/tau)),
 non-burst prompt (`irf_from_prompt`, `gaussian_prompt` moved here), blind (`irf_from_decay`) and
 `best_irf`. Deleted duplicates: `tcspc/irf.py` scatter/reference/tail functions, `burst/irf_bg.gaussian_prompt`,
