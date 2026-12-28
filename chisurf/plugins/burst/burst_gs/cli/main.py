@@ -13,14 +13,6 @@ from chisurf.core.cli.support import BurstTableParam, explicit_options
 from .. import core as _core
 
 
-def _recorded_streams(source) -> dict:
-    """The donor and acceptor streams the burst run *source* was searched with (``{}``: a ``.bur``
-    table, which records none)."""
-    from chisurf.plugins.burst.workspace_io import is_burst_source, run_fret_streams
-
-    return run_fret_streams(source) if is_burst_source(source) else {}
-
-
 @click.command("burst-gs")
 @click.argument("bur_files", type=BurstTableParam(exists=True), nargs=-1)
 @click.option(
@@ -167,7 +159,7 @@ def cli(
         folder = data_dir or str(pathlib.Path(bur_files[0]).parent)
         given = explicit_options()
         try:
-            recorded = _recorded_streams(bur_files[0])
+            recorded = _core.recorded_streams(bur_files[0])
             chosen = {
                 role: channels(text)
                 if role in given or not recorded

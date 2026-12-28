@@ -29,6 +29,7 @@ simulates; `Truth(...)` holds every number that must come back.
 | files with different clocks in one batch | `test_files_with_different_clocks_keep_their_own_times` | |
 | container moved to another folder, original gone | the `run` fixture of `test_burst_paths.py` | photons and setup are in the container |
 | no bursts in any file, in one of several | `test_a_search_that_finds_nothing_stops_the_workflow`, `test_a_file_without_bursts_does_not_stop_the_others`, `test_a_run_without_bursts_is_said_in_one_line` | |
+| a setup with G\|G alone | `test_a_run_without_an_acceptor_detector_has_no_acceptor` | 2CDE, BVA, H2MM and the kinetics refuse it and name the missing detector; channels 1 and 9 apply only when neither a setup nor a run is given |
 | 5 bursts; 30 min with 5.9 million photons | by hand, 28 Dec 2026 | every command ends; search 4 s, each later step below 4 s |
 
 # Entry points and steps
