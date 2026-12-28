@@ -116,10 +116,12 @@ models:
     - getting_started/intro_bursts#intro-bursts
   DeerGaussianModel: &deer
     - concepts/deer#concept-deer
+    - guides/121_deer_distance_distribution
   DeerRiceModel: *deer
   DeerTikhonovModel: *deer
   DeerMaxEntModel:
     - concepts/deer#concept-deer
+    - guides/121_deer_distance_distribution
     - concepts/maximum_entropy#concept-maximum-entropy
   # Stopped flow is registered but not offered in the program; it has no theory page yet.
   ParseStoppedFlowModel:
@@ -180,7 +182,7 @@ readers:
   MFD:
     MFD (burst folder): [guides/57_mfd_fitting, concepts/mfd_fitting#concept-mfd-fitting]
   DEER:
-    DEER (BES3T/CSV): [concepts/deer#concept-deer]
+    DEER (BES3T/CSV): [concepts/deer#concept-deer, guides/121_deer_distance_distribution]
   Modelling:
     StructureReader: [reference/file_formats/structure_files, getting_started/intro_structure#intro-structure]
   Single photon counting:
