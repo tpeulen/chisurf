@@ -297,11 +297,11 @@ def test_a_file_that_names_its_format_is_read_as_that(tmp_path):
     ptu, spc = tmp_path / "a.ptu", tmp_path / "a.spc"
     ptu.write_bytes(b"PQTTTR\0\0" + bytes(64))
     spc.write_bytes(bytes(64))
-    assert staging._contradicted(ptu, "SPC-130") and staging._contradicted(spc, "PTU")
-    assert not staging._contradicted(ptu, "PTU") and not staging._contradicted(ptu, None)
-    assert not staging._contradicted(spc, "SPC-130")
+    assert staging.names_other_format(ptu, "SPC-130") and staging.names_other_format(spc, "PTU")
+    assert not staging.names_other_format(ptu, "PTU") and not staging.names_other_format(ptu, None)
+    assert not staging.names_other_format(spc, "SPC-130")
     # which of the SPC record layouts it is, the file cannot say: the setup's word counts
-    assert not staging._contradicted(spc, "SPC-600_256")
+    assert not staging.names_other_format(spc, "SPC-600_256")
 
 
 def test_the_photons_do_not_depend_on_a_wrong_format_of_the_setup(tmp_path):

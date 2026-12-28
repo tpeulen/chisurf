@@ -552,7 +552,7 @@ def open_tttr(
     # tttrlib parse the container's bytes as raw SPC records -- more photons
     # than were measured, at the wrong times, with no error. The container
     # always auto-detects.
-    if path.suffix.lower() == ".pto" or _contradicted(path, container):
+    if path.suffix.lower() == ".pto" or names_other_format(path, container):
         container = None
 
     # Only a *plain* read is shareable. ``apply_setup_lut`` below rewrites the
@@ -709,8 +709,8 @@ _TTTR_CACHE_BYTES = 512 * 1024 * 1024
 _SIGNATURES = ((b"PQTTTR", "PTU"), (b"\x89HDF\r\n\x1a\n", "PHOTON-HDF5"))
 
 
-def _contradicted(path, container) -> bool:
-    """Whether the first bytes of *path* say that it is not a *container*.
+def names_other_format(path, container) -> bool:
+    """Whether the first bytes of *path* say that it is no *container* (a tttrlib type, or its number).
 
     The routine is the detector setup's, and a setup nobody saved says "SPC-130": a PTU file read
     as raw SPC records gives thousands of photons that were never measured, with no error.
