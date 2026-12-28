@@ -403,7 +403,7 @@ class Recurrence:
         return tau, p_same
 
     def recurrence_time(self, threshold: float = 0.5, **kwargs) -> float:
-        """Largest lag (s) at which ``P_same`` still exceeds ``threshold``.
+        """Lag (s) up to which ``P_same`` exceeds ``threshold``.
 
         A practical upper bound for the recurrence-time window: beyond it a
         recurring burst is more likely a different molecule than the same one.
@@ -572,15 +572,16 @@ class H2mm:
         return ax
 
     def plot_dwell_times(self, ax: Any = None) -> Any:
-        """Draw per-state dwell-time distributions (milliseconds)."""
+        """Draw per-state dwell-time distributions (ms) of the dwells that end inside a burst."""
         from emtk import colormaps
 
         ax = _panel(ax, (500, 400))
         base_ms = self.analysis.base_time_s * 1e3
         order = np.argsort(self.fret)
         colors = colormaps.get("viridis")(np.linspace(0, 0.85, len(order)))
+        dwells = self.analysis.dwell_time_arrays()
         for color, i in zip(colors, order):
-            durations = np.asarray(self.analysis.dwell_times.get(i, [])) * base_ms
+            durations = np.asarray(dwells.get(i, [])) * base_ms
             durations = durations[durations > 0]
             if durations.size:
                 ax.hist(

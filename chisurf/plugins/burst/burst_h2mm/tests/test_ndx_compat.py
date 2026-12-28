@@ -158,6 +158,16 @@ def _write_with(tmp_path, **flags):
     return result
 
 
+def test_the_result_file_names_the_tables_written_after_it(tmp_path):
+    """It was written first, so the tables and the order of the measurements were missing."""
+    import json
+
+    result = _write_with(tmp_path)
+    recorded = json.loads((tmp_path / "h2mm_result.json").read_text(encoding="utf-8"))
+    assert recorded["output_paths"] == {k: str(v) for k, v in result.output_paths.items()}
+    assert "photons_csv" in recorded["output_paths"]
+
+
 def test_the_export_is_csv_and_never_hdf5(tmp_path):
     """The container is the record; an explicit export is CSV every tool opens -- no HDF5."""
     result = _write_with(tmp_path)
