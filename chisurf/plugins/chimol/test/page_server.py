@@ -10,6 +10,7 @@ the server's own words. Skipping on "did not start" hid both.
 from __future__ import annotations
 
 import contextlib
+import importlib.util
 import os
 import pathlib
 import socket
@@ -18,6 +19,7 @@ import sys
 import tempfile
 import time
 from collections.abc import Iterator
+from typing import NoReturn
 
 import pytest
 
@@ -44,6 +46,13 @@ CHROMIUM_FLAGS = [
         else ["--enable-gpu"]
     ),
 ]
+
+
+def cannot(reason: str) -> NoReturn:
+    """Skip the browser tests of a computer that lacks something; in CI, where nothing may, fail."""
+    if os.environ.get("CI"):
+        pytest.fail(reason)
+    pytest.skip(reason)
 
 
 class PageNotServed(RuntimeError):
@@ -88,11 +97,12 @@ def serve(seconds: float = 180.0) -> Iterator[str]:
 @pytest.fixture(scope="module")
 def page_url() -> Iterator[str]:
     """The address of the page, served for the tests of one module."""
-    pytest.importorskip("playwright.sync_api", reason="needs Playwright")
+    if importlib.util.find_spec("playwright") is None:
+        cannot("needs Playwright")
     try:
         with serve() as url:
             yield url
     except PageNotServed as refused:
-        if "MissingDemoData" in str(refused) and not os.environ.get("CI"):
-            pytest.skip(str(refused)[str(refused).index("MissingDemoData") :])
+        if "MissingDemoData" in str(refused):
+            cannot(str(refused)[str(refused).index("MissingDemoData") :])
         raise

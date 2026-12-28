@@ -28,7 +28,7 @@ import inspect
 import pathlib
 
 import pytest
-from page_server import CHROMIUM_FLAGS
+from page_server import CHROMIUM_FLAGS, cannot
 
 pytestmark = pytest.mark.slow
 
@@ -77,7 +77,7 @@ def rendered(page_url, tmp_path_factory):
 
         if not page.evaluate("() => !!navigator.gpu"):
             browser.close()
-            pytest.skip("this Chromium has no WebGPU even with --enable-unsafe-webgpu")
+            cannot("this Chromium has no WebGPU even with --enable-unsafe-webgpu")
 
         try:
             page.wait_for_function(
