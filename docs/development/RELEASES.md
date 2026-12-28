@@ -41,7 +41,9 @@ one before are green:
 
 A trial that publishes nothing is started by hand on the release branch: `test-coverage.yml` with
 `systems=all` for the tests, `pixi-ci.yml` for the installers, which test the installed program with
-`--self-test`.
+`--self-test`. The installers of such a run are built, tested and started but not kept, because
+everyone can download the artifacts of a public repository; `upload_installers=true` keeps them.
+A version tag always keeps them, since the GitHub Release is made from them.
 
 ## Pre-Release Stages
 
@@ -97,6 +99,7 @@ You can manually trigger a release build using the `workflow_dispatch` trigger i
 2.  Click **Run workflow**.
 3.  Choose the branch (e.g., `dev` or `26`).
 4.  Select the **Release Type** (dev, alpha, beta, rc, stable). This determines the versioning metadata for the build.
+5.  Tick **Keep the installers for download** only if they may be public; without it, only the conda packages can be downloaded from the run.
 
 ## Build/Publish Notes
 

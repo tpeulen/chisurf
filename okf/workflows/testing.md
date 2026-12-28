@@ -71,6 +71,10 @@ the frames in ChiSurf. To see the code, repeat the test on a computer with a chi
 variable is not set. A trial workflow that starts pytest itself has to set it too, and must not print shader
 or source text in a step of its own.
 
+The installers hold chimol completely. `pixi-ci.yml` therefore builds, tests and starts them in every run
+but keeps them as artifacts only on a version tag, whose release job needs them, or when a run is started
+with `-f upload_installers=true`. The conda packages do not contain chimol and are always kept.
+
 The four suites partition the whole tree by **marker**, never by path list or
 `-k` substring (a node id that merely contained "gui" once fell out of every
 suite, and `tests/` directories were on no list); precedence is slow, then e2e,
