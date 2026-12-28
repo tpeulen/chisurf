@@ -23,7 +23,14 @@ from emtk.view_form import FormState, draw_form, draw_sections
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
 from chisurf.emtk.jobs import SnapshotJob
-from chisurf.plugins.emtk_layout import action_button, tool_header, window_size
+from chisurf.plugins.emtk_layout import (
+    action_button,
+    action_caption,
+    explain_greyed,
+    same_line_or_wrap,
+    tool_header,
+    window_size,
+)
 
 from .views import ImagePanel, QuiverPanel, draw_series_plot
 
@@ -475,7 +482,7 @@ class ImagingToolApp(ImApp):
     def _draw_window(self, panel: dict) -> None:
         is_settings = panel.get("dock") == "settings"
         if is_settings:
-            self._toolbar()
+            self._toolbar(explain_greyed(panel, self.model))
         im.begin_disabled(is_settings and bool(self.model.busy))
         draw_sections(
             panel.get("sections") or [], self.model, self.form, int(panel.get("n_col") or 1)
@@ -508,16 +515,18 @@ class ImagingToolApp(ImApp):
     #: show a Cancel button (greyed while idle) that calls ``model.cancel()``
     CANCELLABLE = False
 
-    def _toolbar(self) -> None:
-        """The header, then Cancel and the status line."""
+    def _toolbar(self, next_step: str = "") -> None:
+        """The header, then Cancel and the status line (without a message: *next_step*)."""
         busy = self.job.busy or bool(self.model.busy)
         tool_header(
             self,
             example=self._example(),
             example_tip=tr(self.EXAMPLE_TIP) or None,
             enabled=not busy,
+            separator=False,
         )
         if self.CANCELLABLE:
+            same_line_or_wrap(action_caption("cancel"))
             im.begin_disabled(not busy)
             if action_button(
                 "cancel",
@@ -531,8 +540,9 @@ class ImagingToolApp(ImApp):
         message = (
             f"{self.job.progress} {self.model.status_line}".strip()
             if self.job.busy
-            else self.model.status_line
+            else self.model.status_line or next_step
         )
+        im.separator()
         if message:
             im.text_wrapped(message)
         im.separator()

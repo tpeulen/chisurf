@@ -101,7 +101,7 @@ def test_preview_without_files_reports_status():
 
     vm = RegionMleViewModel()
     vm.preview_regions()
-    assert "no imaging files" in vm.status_text.lower()
+    assert "pick the imaging files" in vm.status_text.lower()
 
 
 def test_unfitted_molecules_show_area_badge():

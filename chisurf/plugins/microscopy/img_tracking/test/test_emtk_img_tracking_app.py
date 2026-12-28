@@ -18,7 +18,7 @@ import pytest
 
 from chisurf.core.fluorescence.imaging import tracking as tk
 from chisurf.plugins.emtk_layout import help_close_caption
-from chisurf.plugins.microscopy.imaging_emtk.testing import Driver, hermetic_env
+from chisurf.plugins.microscopy.imaging_emtk.testing import Driver, assert_greyed, hermetic_env
 from chisurf.plugins.microscopy.img_tracking import core
 from chisurf.plugins.microscopy.img_tracking.gui.app import ImgTrackingApp, make_app
 
@@ -367,17 +367,16 @@ def test_typed_extremes_are_clamped_to_the_spec_range(app, drv, attr):
 
 
 def test_track_with_nothing_loaded_says_why_and_starts_nothing(app, drv):
-    drv.click("track")
-    assert app.model.status_line == "Load an image stack, or tick Simulate."
-    assert not app.job.busy and app.model.result is None
-    assert "Load an image stack, or tick Simulate." in drv.strings()
+    assert "Pick an image stack in the Input section, or tick Simulate." in " ".join(
+        drv.draw().strings
+    )
+    assert_greyed(drv, "track", "Pick an image stack in the Input section, or tick Simulate.")
+    assert app.model.result is None
 
 
 def test_track_with_a_missing_file_says_which(app, drv, tmp_path):
     app.model.filename = str(tmp_path / "missing.tif")
-    drv.click("track")
-    assert app.model.status_line == "missing.tif does not exist."
-    assert not app.job.busy
+    assert_greyed(drv, "track", "missing.tif does not exist.")
 
 
 def test_a_corrupt_file_reports_in_the_report_and_keeps_no_stale_movie(app, drv, tmp_path):
@@ -417,8 +416,7 @@ def test_the_settings_form_is_greyed_while_a_run_is_in_flight(app, drv):
 
 
 def test_export_without_a_result_says_so(app, drv):
-    drv.click("request_export")
-    assert app.model.status_line == "Run the tracker first." and not dialog_open(drv)
+    assert_greyed(drv, "request_export", "Press Track first.")
 
 
 def test_export_csv_writes_every_linked_detection_on_the_truth(app, drv, tmp_path, tiff, truth):

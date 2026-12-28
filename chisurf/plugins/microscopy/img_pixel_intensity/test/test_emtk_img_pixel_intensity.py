@@ -382,7 +382,7 @@ def test_the_spec_has_the_file_the_actions_the_window_and_the_three_map_tabs():
     emtk = {s.get("label") for s in walk(EMTK_SPEC["sections"]) if s.get("label")} | {
         b["label"] for s in walk(EMTK_SPEC["sections"]) for b in s.get("buttons", [])
     }
-    assert {"TTTR file", "Run", "Create imaging HDF5", "ndX", "Next", "Detector window"} <= emtk
+    assert {"TTTR file", "Run", "Create imaging HDF5", "ndX", "Detector window"} <= emtk
     assert [p["title"] for p in EMTK_SPEC["sections"][1:]] == [
         "Intensity",
         "Count rate (kHz)",

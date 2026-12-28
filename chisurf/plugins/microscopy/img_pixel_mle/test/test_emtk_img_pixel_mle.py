@@ -198,11 +198,14 @@ def test_a_failing_run_names_the_file_and_the_reason(app, drv, files, tmp_path):
 
 def test_run_is_greyed_and_says_why_until_everything_is_given(app, drv, files):
     m = app.model
-    assert not m.enabled("request_run") and m.can_run() == (False, "No imaging files selected.")
+    assert not m.enabled("request_run") and m.can_run() == (
+        False,
+        "Pick the imaging files in the Input section first.",
+    )
     drv.click("request_run")
     assert not app.job.busy
     m.add_files([str(files[0])])
-    assert m.can_run() == (False, "No IRF file selected.")
+    assert m.can_run() == (False, "Pick the measured instrument response (IRF) first.")
     m.add_irf([str(files[1])])
     m.micro_time_start, m.micro_time_stop = 100, 50
     assert m.can_run()[1] == "Empty micro-time fit window."

@@ -36,6 +36,15 @@ SPLIT_LABELS = (
 CRITERION_LABELS = ("Fixed 1/7", "½-bit", "2σ")
 
 
+#: The names of the criteria in the menu (frc_emtk.view.json); the keys are the engine's.
+CRITERION_NAMES = {"fixed_1/7": "Fixed 1/7", "half_bit": "½-bit", "two_sigma": "2σ"}
+
+
+def criterion_name(key: str) -> str:
+    """The criterion *key* as the menu, the legend and the result call it."""
+    return CRITERION_NAMES.get(key, key)
+
+
 class FrcViewModel:
     """Settings and results for one resolution measurement."""
 
@@ -250,7 +259,7 @@ class FrcViewModel:
         if not result.crossed:
             self._status = _core.NO_CROSSING_TEXT[_core.no_crossing_reason(result)]
         else:
-            self._status = f"Resolution {result.resolution:.4g} {result.unit} ({result.criterion})."
+            self._status = f"Resolution {result.resolution:.4g} {result.unit} ({criterion_name(result.criterion)})."
         return True
 
     def export_csv(self, path: str) -> str:
@@ -283,7 +292,7 @@ class FrcViewModel:
             {
                 "x": np.asarray(result.frequency, dtype=float),
                 "y": np.asarray(result.threshold, dtype=float),
-                "name": f"threshold ({result.criterion})",
+                "name": f"threshold {criterion_name(result.criterion).removeprefix('Fixed ')}",
                 "color": "#e8734c",
             },
         ]
@@ -345,7 +354,7 @@ class FrcViewModel:
         if not result.crossed:
             return (
                 "<p><b>No crossing.</b> The correlation never falls through the "
-                f"{result.criterion} threshold. Either the two halves agree "
+                f"{criterion_name(result.criterion)} threshold. Either the two halves agree "
                 "everywhere — the image is resolved beyond what this sampling can "
                 "show — or the split did not produce independent halves.</p>"
             )
@@ -356,7 +365,7 @@ class FrcViewModel:
         )
         return (
             f"<h3>{result.resolution:.4g} {unit}</h3>"
-            f"<p>Criterion <b>{result.criterion}</b>, crossing at "
+            f"<p>Criterion <b>{criterion_name(result.criterion)}</b>, crossing at "
             f"{result.crossing:.5g} 1/{unit} (period {period:.4g} {unit}).</p>"
             f"<p>{result.n_frames} frames, {result.kind} source, "
             f"{len(result.frequency)} rings.</p>"

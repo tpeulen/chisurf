@@ -82,7 +82,7 @@ class Driver:
 
     def text_rect(self, label: str, last: bool = False) -> tuple:
         """The rectangle of the drawn text *label* (a button caption, a list entry, a header)."""
-        texts = self.draw(1).texts
+        texts = self.draw(2).texts  # a list that grew moves what is below it one frame later
         hits = [t[:4] for t in texts if t[5] == label]
         assert hits, f"{label!r} is not drawn: {[t[5] for t in texts][:60]}"
         return hits[-1] if last else hits[0]
@@ -195,6 +195,19 @@ def dialog_open(drv: Driver) -> bool:
     return "Cancel" in drv.draw(1).strings and drv.app.dialog is not None
 
 
+def assert_greyed(drv: Driver, action: str, reason: str) -> None:
+    """The button *action* does nothing when pressed and names *reason* in its tooltip."""
+    model = drv.app.model
+    assert model.disabled_reason(action) == reason and not model.enabled(action)
+    x, y, w, h = drv.rect(action)
+    drv.hover(x + w / 2, y + h / 2)
+    time.sleep(0.6)  # the delay of a tooltip
+    drv.draw(2)
+    assert reason in " ".join(drv.strings()), drv.strings()
+    drv.click(action)
+    assert not drv.app.job.busy and not dialog_open(drv)
+
+
 def numeric_ticks(painter) -> list[str]:
     """The numeric axis labels a frame drew (they change when a plot is panned or zoomed)."""
     return [t for t in painter.strings if t.lstrip("-\u2212").replace(".", "").isdigit()]
@@ -239,3 +252,20 @@ def pick_from_workspace(
         named.workspace_input_selected(rows[-1])
     assert not named.workspace_input_status.startswith("Could not"), named.workspace_input_status
     return app.model
+
+
+def joined_clip(painter, text, rect, clip):
+    """The visible band of *text* at *rect*, joined over the side-by-side parts it was drawn in.
+
+    A slider draws its number twice, once over the filled and once over the empty part, each clipped
+    to its part: the reader sees one whole number.
+    """
+    x0, y0, x1, y1 = clip
+    drawn = getattr(painter, "shown", None)
+    if drawn is None:
+        drawn = [shown for shown, _ink, _pieces in painter.visible_text_fragments()]
+    parts = sorted(c for r, s, c, _need in drawn if c and s == text and tuple(r) == tuple(rect))
+    for left, _top, right, _bottom in parts:
+        if left <= x1 + 0.5:
+            x1 = max(x1, right)
+    return min([x0, *(part[0] for part in parts)]), y0, x1, y1

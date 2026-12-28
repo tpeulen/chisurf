@@ -20,6 +20,7 @@ from chisurf.plugins.core.formats.image import imwrite
 from chisurf.plugins.emtk_layout import help_close_caption
 from chisurf.plugins.microscopy.imaging_emtk.testing import (
     Driver,
+    assert_greyed,
     dialog_open,
     hermetic_env,
     numeric_ticks,
@@ -360,10 +361,11 @@ def open_picker(app, drv, path):
 # ── 4. errors ──────────────────────────────────────────────────────────────────────────────────────────────── #
 
 
-def test_map_flow_with_nothing_loaded_says_so(app, drv):
-    drv.click("map_flow")
-    assert app.model.status_line == "Load an image first." and not app.job.busy
-    assert "Load an image first." in drv.strings()
+def test_map_flow_with_nothing_loaded_is_greyed_and_says_why(app, drv):
+    assert (
+        "Pick an image in the Input section first." in drv.draw().strings
+    )  # the empty window names the first step
+    assert_greyed(drv, "map_flow", "Pick an image in the Input section first.")
 
 
 def test_a_corrupt_file_reports_the_reasons(app, drv, tmp_path):
@@ -554,8 +556,7 @@ def test_changing_a_setting_does_not_re_map_by_itself(app, drv, flow_tif):
 
 
 def test_export_without_a_result_says_so(app, drv):
-    drv.click("request_export")
-    assert app.model.status_line == "Nothing to export yet" and not dialog_open(drv)
+    assert_greyed(drv, "request_export", "Press Map flow first.")
 
 
 def test_export_csv_writes_one_row_per_tile_with_the_planted_flow(app, drv, flow_tif, tmp_path):

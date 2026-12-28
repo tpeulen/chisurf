@@ -320,7 +320,7 @@ def test_every_guide_target_is_a_drawn_control_and_the_card_does_not_cover_it(dr
 def test_the_arrow_keys_step_the_list_selection_like_the_qt_list_unless_the_tool_takes_them(drv):
     app = drv.app
     drv.key(keys.KEY_DOWN)
-    assert app.selected == "frc"
+    assert app.selected == "pixel_intensity"
     drv.key(keys.KEY_UP)
     assert app.selected == "browser"
     drv.key(keys.KEY_UP)

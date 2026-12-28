@@ -238,10 +238,10 @@ def test_settings_round_trip_through_the_dialogs(loaded, tmp_path):
 
 
 def test_help_guide_and_the_tour_is_walked(ui, maps):
-    ui.click("Help")
+    ui.click("help")
     assert ui.app.help_window.open
     ui.press_text(help_close_caption(), nth=-1)
-    ui.click("Guide")
+    ui.click("guide")
     assert ui.app.tour.active
     steps = len(ui.app.tour.steps)
     for _ in range(steps * 4):

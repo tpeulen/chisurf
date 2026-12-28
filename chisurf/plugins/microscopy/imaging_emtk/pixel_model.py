@@ -78,15 +78,13 @@ class PixelModelMixin(WindowsPreflightMixin, EmtkModelMixin, _Host):
         return self.WINDOW_KIND or self.TOOL_NAME.lower().replace(" ", "_")
 
     # -- choices and enabling ---------------------------------------------- #
-    def enabled(self, name: str) -> bool:
-        """Actions are greyed while a worker runs (its result replaces the model's state)."""
-        if self.busy:
-            return False
-        if name in ("request_hdf5", "save_container", "open_ndx"):
-            return bool(self._columns)
-        if name == "run_maps":
-            return bool(self.filename)
-        return True
+    def disabled_reason(self, name: str) -> str:
+        """Why the action *name* cannot be used yet ('' when it can)."""
+        if name in ("request_hdf5", "save_container", "open_ndx") and not self._columns:
+            return "Press Run first."
+        if name == "run_maps" and not self.filename:
+            return "Pick a photon stream in the Input section first."
+        return ""
 
     def colormap_choices(self) -> list[str]:
         return ["magma", "inferno", "viridis", "gray"]

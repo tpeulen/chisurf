@@ -561,7 +561,6 @@ def test_the_spec_has_the_file_the_settings_the_actions_and_the_map_tabs():
         "Run",
         "Add phasor to HDF5",
         "ndX",
-        "Next",
         "Detector window",
     } <= emtk
     assert sorted(p["title"] for p in EMTK_SPEC["sections"][1:]) == sorted(TABS)
