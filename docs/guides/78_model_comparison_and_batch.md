@@ -128,7 +128,9 @@ the batch.
 
 A check-list of the datasets loaded in ChiSurf (the reserved *Global Dataset* is
 left out). Hover a row for the file name and a preview of the curve;
-**Refresh** re-reads the list after loading more.
+**Refresh** re-reads the list after loading more. **Load example** brings a
+small session of its own (three datasets, two template fits) and sets the
+wizard up to run, for a first walk through the steps.
 
 ### 3. Files & fit
 
@@ -176,7 +178,8 @@ Next to the chosen `results.csv`:
   export, named `001_<item>`, `002_<item>`, …
 
 The CSV is long-format; pivot it on **Parameter** to get one row per sample.
-On the example, the template (two exponentials, donor-only optimum) gave:
+On the example, the template (two exponentials, donor-only optimum) gave
+(the rows `t0`, `t1`, `<tau>x` and `<tau>F` of the CSV, and its column **Chi2r**):
 
 | item | $\tau_1$ (ns) | $\tau_2$ (ns) | $\langle\tau\rangle_x$ (ns) | $\langle\tau\rangle_F$ (ns) | $\chi^2_r$ |
 |---|---|---|---|---|---|
@@ -294,9 +297,12 @@ results name them with the reason.
   data it is conservative; on the example it gives 0.59 where the
   extra-sum-of-squares test gives $p = 0.003$. There is no readout of the
   extra-sum-of-squares $F$ or its $p$-value.
-* **Batch rows include placeholder parameters** — the unused third component
-  slot (`a2`, `t2`, fixed) and derived averages appear in the table alongside
-  the fitted values; filter on **Fixed = No** for the free ones.
+* **Batch rows mix fitted, fixed and calculated values.** The table holds every
+  parameter the model computes with (here `a0`, `t0`, `a1`, `t1`, `scatter`,
+  `background`, `n0`, `timeshift`, `lamp background` and the three `irf`
+  parameters) and the calculated mean lifetimes `<tau>x` and `<tau>F`; filter
+  on **Fixed = No** for the free ones. Parameters of components the model does
+  not use (a third lifetime of a two-lifetime fit) are not listed.
 
 ## See also
 
