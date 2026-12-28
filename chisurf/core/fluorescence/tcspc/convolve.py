@@ -149,8 +149,6 @@ def convolve_lifetime_spectrum(
     instrument_response_function: np.ndarray,
     convolution_stop: int = -1,
     time_axis: np.ndarray | None = None,
-    amplitude_threshold: float = 0,
-    use_amplitude_threshold: bool = False,
 ) -> None:
     """Convolve a lifetime spectrum with an IRF using tttrlib.
 
@@ -166,10 +164,6 @@ def convolve_lifetime_spectrum(
         Convolution stop channel index.
     time_axis : np.ndarray, optional
         The time axis of the decay.
-    amplitude_threshold : float, optional
-        Amplitude threshold for filtering lifetime components.
-    use_amplitude_threshold : bool, optional
-        If True, filter components by amplitude threshold.
     """
     if time_axis is None:
         raise ValueError("time_axis is required: the channel width is read from it")
