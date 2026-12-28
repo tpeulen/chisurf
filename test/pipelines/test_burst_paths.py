@@ -225,6 +225,7 @@ def test_the_window_says_which_background_it_has(hub, crowded, workspace):
     window.settle()
     shown, model = accurate.controller.status, accurate.model
     assert "model of Burst MLE" in shown and "model of Burst MLE" in model.results_text, shown
+    assert ". Background from the" in shown, shown  # a sentence of its own after the notes
     used = [model.background_dd, model.background_da, model.background_aa]
     assert used == pytest.approx([0.85] * 3, rel=0.7)  # simulated: 0.85 kHz per detector and gate
 

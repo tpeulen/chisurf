@@ -179,7 +179,9 @@ class AccurateFretController:
                     # what the data did not determine belongs beside "calibrated", not only in
                     # the report: a factor left at 0 shifts every efficiency
                     notes = value.result.calibration.messages
-                    self.status = " ".join(["Accurate FRET calibrated.", "; ".join(notes)]).strip()
+                    self.status = "Accurate FRET calibrated."
+                    if notes:
+                        self.status += f" {'; '.join(notes)}."
                     self.status += value.background_note()
             elif self._action == "dyes":
                 self.model._dyes = value
