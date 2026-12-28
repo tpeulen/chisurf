@@ -44,7 +44,7 @@
       "title": "Read the plot",
       "text": "The red line is what counting statistics alone give.<br/>• <b>On the line</b>: static during the burst.<br/>• <b>Above it</b>: E changed during the burst. An arch between two spots on the line means exchange between two states.<br/><br/>An acceptor that blinks or bleaches also lies above the line: check it with ALEX-2CDE. Select bursts with enough photons first.",
       "target": {
-        "tab": "Plot"
+        "name": "bva_plot"
       }
     }
   ]
