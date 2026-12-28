@@ -79,7 +79,7 @@ molecules in a membrane.
 | Model | $P(r)$ | Fitted |
 |---|---|---|
 | `DEER Gaussian(s)` | sum of Gaussians, each with centre $r_i$, standard deviation $\sigma_i$ and weight $a_i$ | $r_i$, $\sigma_i$, $a_i$ |
-| `DEER Rice` | Rice distribution with location $\nu$ and spread $\sigma$ (see the warning below) | $\nu$, $\sigma$ |
+| `DEER Rice` | distance between two points in space whose mean positions are $\nu$ apart and whose difference vector has the spread $\sigma$ along each axis | $\nu$, $\sigma$ |
 | `DEER model-free (Tikhonov)` | any non-negative, smooth $P(r)$ on the distance grid | nothing of $P(r)$; $\alpha$ sets the smoothness |
 | `DEER model-free (MaxEnt)` | any non-negative $P(r)$ of maximal entropy on the distance grid | nothing of $P(r)$; $\alpha$ sets the weight of the entropy |
 
@@ -113,16 +113,22 @@ and then solve $K P = F$ for $P \ge 0$:
   rest of the fit; setting `α` back to 0 returns to the same value. If χ²ᵣ
   stays well above that of the other models, type a smaller `α`.
 
-```{warning}
-`DEER Rice` computes the two-dimensional Rice distribution,
-$P(r) \propto r\,e^{-(r^2+\nu^2)/2\sigma^2}\,I_0(r\nu/\sigma^2)$, which is the
-length of a Gaussian vector in a plane. The distance between two points in
-space follows the three-dimensional form
-$P(r) \propto (r/\nu)\,[e^{-(r-\nu)^2/2\sigma^2} - e^{-(r+\nu)^2/2\sigma^2}]$.
-For $\nu$ = 35 Å and $\sigma$ = 3 Å the two means differ by 0.13 Å (35.13 and
-35.26 Å), for $\nu$ = 30 Å and $\sigma$ = 10 Å by 1.6 Å (31.7 and 33.3 Å).
-Compare $\nu$ and $\sigma$ of this model with other programs only for narrow
-distributions.
+The distribution of `DEER Rice` is the three-dimensional Rice distribution,
+
+$$
+P(r) \propto \frac{r}{\nu}\,\Big[e^{-(r-\nu)^2/2\sigma^2} - e^{-(r+\nu)^2/2\sigma^2}\Big],
+\qquad \langle r^2\rangle = \nu^2 + 3\sigma^2 .
+$$
+
+Its mean is larger than $\nu$: 35.26 Å for $\nu$ = 35 Å and $\sigma$ = 3 Å,
+33.3 Å for $\nu$ = 30 Å and $\sigma$ = 10 Å. For $\sigma \ll \nu$ it
+approaches a Gaussian at $\nu$ with the standard deviation $\sigma$.
+
+```{note}
+Development versions before release 26.1 computed the two-dimensional Rice
+distribution in this model. Fit their results again: $\nu$ came out too large, by 0.1 Å for a
+distribution at 40 Å with $\sigma$ = 3 Å and by 1.7 Å at 30 Å with
+$\sigma$ = 10 Å, and $\sigma$ slightly too small (9.8 instead of 10 Å).
 ```
 
 ## Reading a trace
@@ -160,7 +166,7 @@ forms above.
 | Box | Name | Symbol | Unit | Meaning |
 |---|---|---|---|---|
 | **Distance (Gaussians)** | `r_1[Å]`, `σ_1[Å]`, `a_1` | $r_i$, $\sigma_i$, $a_i$ | Å, Å, 1 | centre, standard deviation and weight of a Gaussian; start 35 Å, 3 Å, 1 |
-| **Distance (Rice)** | `ν[Å]`, `σ[Å]` | $\nu$, $\sigma$ | Å | location and spread; start 35 Å, 3 Å |
+| **Distance (Rice)** | `ν[Å]`, `σ[Å]` | $\nu$, $\sigma$ | Å | distance of the mean positions and spread along each axis; start 35 Å, 3 Å |
 | **Regularisation**, **Entropy regularisation** | `α` | $\alpha$ | 1 | weight of the smoothness or of the entropy; 0 = chosen by the program |
 | **Regularisation** | **Auto-α** | | | *gcv* or *lcurve* |
 | **Modulation** | `λ` | $\lambda$ | 1 | modulation depth, 0…1; starts at 1 minus the median of the last quarter of the trace |
@@ -217,8 +223,9 @@ orientations within 4 × 10⁻¹⁰. A trace computed with a Gaussian at 40 Å w
 $\sigma$ = 3 Å, $\lambda$ = 0.35, $k$ = 0.08 µs⁻¹, 3 µs long in steps of 8 ns,
 with noise of 0.005, was written to a text file and read: the reader found a
 noise of 0.0046. `DEER Gaussian(s)` returned 40.08 Å, 3.06 Å, $\lambda$ =
-0.351, $k$ = 0.080 µs⁻¹ (χ²ᵣ 1.14); `DEER Rice` $\nu$ = 39.97 Å and $\sigma$
-= 3.06 Å (χ²ᵣ 1.14); `DEER model-free (Tikhonov)` a mean of 40.03 Å with a
+0.351, $k$ = 0.080 µs⁻¹ (χ²ᵣ 1.14); `DEER Rice` $\nu$ = 39.85 Å and $\sigma$
+= 3.07 Å, which is a mean of 40.08 Å (χ²ᵣ 1.14);
+`DEER model-free (Tikhonov)` a mean of 40.03 Å with a
 standard deviation of 3.6 Å (χ²ᵣ 1.11); `DEER model-free (MaxEnt)` a mean of
 39.7 Å with 5.4 Å (χ²ᵣ 2.28) at the $\alpha$ of 0.31 that it chose, and
 39.95 Å with 4.0 Å (χ²ᵣ 1.12) at `α` = 0.03. At the maximum of $P(r)$ the
