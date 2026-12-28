@@ -26,6 +26,7 @@ from emtk.i18n import tr
 from chisurf.core.setup_channel_definition import ChannelDefinition
 from chisurf.emtk.background_build import BackgroundBuild
 from chisurf.emtk.tool_hub import ToolHubApp
+from chisurf.plugins.core.formats.address import canonical_address
 
 from ..workflow_context import (
     BurstWorkflowContext,
@@ -835,15 +836,15 @@ class BurstAnalysisHubApp(ToolHubApp):
         folder = self.context.burst_folder
         if folder is not None and str(folder) != str(child.output_folder or ""):
             if self._changed("fusion", "folder", str(folder)):
-                child.set_folder(str(folder))
+                child.set_folder(canonical_address(folder))
 
     def _to_two_cde(self, child) -> None:
         settings = self.context.channel_settings
         if settings and self._changed("two_cde", "setup", settings):
             child.model.apply_channel_settings(settings)
         folder = analysis_path(self.context)
-        if folder is not None and child.model.folder != str(folder):
-            child.model.set_folder(str(folder))
+        if folder is not None and Path(child.model.folder or "") != Path(folder):
+            child.model.set_folder(canonical_address(folder))
 
     def _to_run_step(self, role: str, child) -> None:
         """SVA, cleanup and PDA read the run the burst search (or fusion) wrote, with the workflow's
@@ -863,7 +864,7 @@ class BurstAnalysisHubApp(ToolHubApp):
         new_run = self._changed(role, "run", str(run))
         new_setup = setup is not None and self._changed(role, "setup", setup)
         if new_run or new_setup:
-            model.set_run(str(run), setup)
+            model.set_run(canonical_address(run), setup)
         if role == "cleanup":
             sva = getattr(self.children.get("variance"), "model", None)
             if sva is not None and callable(getattr(sva, "options", None)):
@@ -882,7 +883,7 @@ class BurstAnalysisHubApp(ToolHubApp):
         new_run = self._changed("variance", "run", str(run))
         new_setup = setup is not None and self._changed("variance", "setup", setup)
         if new_run or new_setup:
-            model.set_run(str(run), setup)
+            model.set_run(canonical_address(run), setup)
             # computed on arrival, as BVA and 2CDE always were: its classes are there for the
             # browser, ndX and the recipe without a click
             if model.can_run() is None and not model.running:
@@ -1048,7 +1049,7 @@ class BurstAnalysisHubApp(ToolHubApp):
         folder = analysis_path(self.context)
         context = {}
         if folder is not None:
-            context["burst_folder"] = str(folder)
+            context["burst_folder"] = canonical_address(folder)
         if self._changed("h2mm", "context", context):
             child.model.apply_workflow_context(context)
 
@@ -1064,7 +1065,7 @@ class BurstAnalysisHubApp(ToolHubApp):
     def _to_burst_fcs(self, child) -> None:
         folder = self.context.burst_folder
         if folder is not None and not child.controller.checked_files():
-            child.controller.add_files([str(folder)])
+            child.controller.add_files([canonical_address(folder)])
 
     def _to_burst_gs(self, child) -> None:
         settings = self.context.channel_settings
@@ -1073,7 +1074,7 @@ class BurstAnalysisHubApp(ToolHubApp):
         # The run the later steps read (a fused run after Fusion), as the workspace hands it.
         run = analysis_path(self.context)
         if run is not None and child.controller is not None and not child.model.bur_files:
-            child.controller.set_run(str(run))
+            child.controller.set_run(canonical_address(run))
 
     def _to_accurate_fret(self, child) -> None:
         from chisurf.plugins.core.formats.fluorescence import burst_tree

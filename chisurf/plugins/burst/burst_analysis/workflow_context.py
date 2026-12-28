@@ -11,6 +11,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Mapping
 
+from chisurf.plugins.core.formats.address import canonical_address
+
 logger = logging.getLogger(__name__)
 
 
@@ -116,7 +118,7 @@ class BurstWorkflowContext:
             "channel_settings": self.channel_settings,
             "setup_name": self.setup_name,
             "raw_files": [str(path) for path in self.raw_files],
-            "burst_folder": str(self.burst_folder) if self.burst_folder else None,
+            "burst_folder": canonical_address(self.burst_folder) if self.burst_folder else None,
             "bur_files": [str(path) for path in self.bur_files],
             "mmfdb_artifacts": self.mmfdb_artifacts,
             "raw_mmfdb_artifacts": self.raw_mmfdb_artifacts,
