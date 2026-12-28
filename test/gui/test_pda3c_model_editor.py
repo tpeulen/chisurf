@@ -522,7 +522,7 @@ def test_fast_exchange_collapses_to_one_averaged_population():
 
     setup, species = model.setup.as_setup(), model.species.as_species()
     share = species[0].amplitude / (species[0].amplitude + species[1].amplitude)
-    rng, n = np.random.default_rng(3), 4000
+    rng, n = np.random.default_rng(3), 20000
     blue, green = 0.0, 0.0
     for part, state in zip((share, 1.0 - share), species):
         r = np.clip(rng.multivariate_normal(state.means, state.covariance, size=n), 1e-6, None)
@@ -532,7 +532,8 @@ def test_fast_exchange_collapses_to_one_averaged_population():
     nodes = burst_log_likelihood(counts.blue, blue, model.setup.background_blue)
     nodes = nodes + burst_log_likelihood(counts.green, green, model.setup.background_green)
     expected = float(np.sum(counts.multiplicity * (logsumexp(nodes, axis=0) - np.log(n))))
-    assert fast == pytest.approx(expected, rel=2e-3), (fast, expected)
+    # collapsed to the mean of each state it would be a third lower
+    assert fast == pytest.approx(expected, rel=3e-3), (fast, expected)
 
 
 def test_exchange_fills_in_between_the_two_populations():

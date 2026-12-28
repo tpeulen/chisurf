@@ -8233,68 +8233,28 @@ seed gives chi2r = 1.55 at the *true* parameters where seeds 2-8 give 0.80-1.18,
 and the bootstrap correctly rejects that draw. Asserting on it would test the
 noise, not the model.
 
-**Found 2026-07-26 while making the PDA3c rate matrix fittable.** A rate fitted
-by the three-colour dynamic model comes out **systematically fast, by some tens
-of percent**, and more computation does not help. Measured on bursts simulated
-from a known two-state scheme by an independent forward route (a fresh distance
-triple per state per burst, mixed by sampled occupation times, then split
-multinomially): the profile likelihood along `k_tot` peaks at 650–700 Hz for a
-truth of 500 Hz, and the argmax moves by at most one grid step from 600 to 8000
-sampled trajectories and from an occupancy resolution of 24 to 192. So it is
-**not** Monte-Carlo noise in the occupation-time sampling — that part is exact
-in distribution.
+**Found 2026-07-26 while making the PDA3c rate matrix fittable; repaired 2026-12-28 for two states.**
+Rates fitted by the three-colour dynamic model came out **systematically fast, by some tens of
+percent** (285 and 380 per second for 200 and 300), whatever the number of sampled trajectories. Two
+causes, both in the average over the distances:
 
-The cause is the approximation made *outside* the sampling, in
-`Pda3cModel._mean_channel_probabilities`: each state is collapsed to its
-distance-averaged per-photon probability vector *before* the occupation-time
-mixing, so the intra-state distance spread contributes to the predicted
-burst-to-burst width differently than it does to real bursts. Fixing it properly
-means carrying the distance quadrature through the dynamic average (nodes x
-occupancy nodes x bursts), which is a real cost increase and a design decision
-about where to truncate — hence recorded rather than fixed in the change that
-found it. Until then, `pda3c.py`, the concept page and the guide all say to read
-a fitted rate as an exchange **timescale**, not a rate measurement; comparisons
-between conditions are sound.
+1. Each state was collapsed to its mean per-photon probability before the occupation times mixed
+   them, so the width of the distances was missing in the bursts.
+   `Pda3cModel._two_state_log_likelihood` now averages over the distances of both states. Two
+   earlier attempts failed: exact static molecules with collapsed switching ones (rate 65 for 200),
+   and distances drawn per *sampled* occupancy, where neighbouring evaluations saw unrelated
+   conformations (rate 52). What works is a fixed set of points, each with its own distances and its
+   own *quantile* of the exact occupation law: a change of the rates moves the occupancies along.
+2. Five quadrature nodes per distance (`n_nodes`) lie 1.4 widths apart, further than a burst of 60
+   photons resolves. Static molecules between two nodes looked like switching ones. The default is
+   11; with 5 the log-likelihood of 3000 bursts was 119 units short, with 11 it is 10 units short.
 
-Note this was invisible before, because the rate matrix was a plain array
-attribute nobody could fit — the bias only became reachable when the rates
-became parameters.
+`test_two_states_that_do_not_exchange_are_the_static_model` and
+`test_a_rate_is_recovered_from_a_wrong_start` (slow) hold it.
 
-**Narrowed down 2026-07-26, with the exact statement of the defect.** The same
-approximation has a consequence with a *checkable* answer: **the multistate
-route does not nest the static model.** At 1e-3 Hz over a 2 ms window nothing
-switches, so every molecule sits in one state for the whole burst and the
-likelihood must equal the static mixture's term for term. It is off by **2357
-log-likelihood units** — because a pure trajectory is evaluated at its
-distance-*averaged* probability vector where the static model integrates the
-likelihood over the distance distribution, and those differ by Jensen. A
-static-versus-dynamic comparison (an F-test, a model choice) is therefore
-meaningless in exactly the regime where the two models are nested.
-`test/models/test_pda3c_rates.py::test_the_multistate_route_nests_the_static_model`
-records this as a **strict xfail**, so it will fail loudly when fixed.
-
-**Two approaches tried and rejected, so nobody repeats them:**
-
-1. *Exact atoms alone.* Giving pure trajectories the full static treatment, with
-   the analytic weight `pi_i exp(-lambda_i T)` rather than their sampled
-   frequency, makes the static limit exact to five decimals and removes a
-   1901-unit spike at slow exchange (caused by occupancy quantisation merging a
-   switching trajectory into a near-pure cell). But it leaves the *interior*
-   annealed, and the halves are then inconsistent: the fit compensates by
-   slowing exchange, the recovered rate moves from 199 to **65** against a truth
-   of 200, and the profile bias flips from +30% to −30% (stably, 300–350 Hz at
-   every sampling setting). Fixing one half alone is not an improvement.
-2. *Sampling the joint average.* Drawing one quenched distance triple per state
-   per occupancy node is the right average in principle, but the node labels
-   *are* the occupancies, which shift continuously with the rates — so
-   neighbouring evaluations see unrelated conformations however the draws are
-   keyed (a per-node hash of the quantised occupancy included). The optimiser
-   reads the noise as structure and walks off: 200 → 52.
-
-**The fix is to carry the distance quadrature through the occupancy average** —
-both halves together, deterministically — and the open question is where to
-truncate it, since the product over states is combinatorial in the quadrature
-nodes.
+**Open: three states and more.** They still take the collapsed probabilities and sampled occupation
+times, so their rates are fast by some tens of percent, and they do not nest the static model. The
+same points need quantiles of a law in two or more dimensions.
 
 **Found 2026-07-26 while adding typeset labels.** `pytest test/fitting` used to
 **abort the interpreter** part-way through (~47 %), so everything after it never

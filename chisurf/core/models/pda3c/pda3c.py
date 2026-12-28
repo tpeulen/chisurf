@@ -90,21 +90,17 @@ Nothing here is three-colour except the default: the rates start at zero, and
 an all-zero scheme reads as "no scheme", which keeps the static mixture and the
 two-state ``K_ex`` route the defaults.
 
-**A rate is an exchange timescale rather than a rate measurement.** Checked on bursts of 60 and 50
-photons simulated by an independent route (distances of every state drawn per burst, occupation
-times sampled, photons split multinomially).
+Checked on bursts of 60 and 50 photons simulated by an independent route: distances of every state
+drawn per burst, occupation times sampled, photons split multinomially.
 
-*Two states* are averaged over the distances of both states at every occupancy, and the model is the
-static mixture when nothing switches. 1500 and 1000 per second came out as 1493 +- 36 and
-984 +- 22; 200 and 300 per second in a window of 2 ms as 254 +- 11 and 358 +- 15. The rest at slow
-exchange comes from ``n_nodes``: seven nodes per distance lie further apart than a burst resolves,
-and a static molecule between two of them looks like one that switched.
+*Two states* are averaged over the distances of both states and over the exact distribution of the
+occupation time, and the model is the static mixture when nothing switches. 200 and 300 per second
+in a window of 2 ms come out within the error bars.
 
-*Three states and more* are collapsed to their mean probabilities before the occupation times mix
-them. The width of the distances is then missing in the bursts, and the rates come out fast by some
-tens of percent, whatever the number of trajectories.
-
-The order of magnitude and the comparison between conditions are sound. Tracked in
+*Three states and more* are collapsed to their mean probabilities before sampled occupation times
+mix them. The width of the distances is then missing in the bursts, and the rates come out fast by
+some tens of percent, whatever the number of trajectories: **read them as exchange timescales, not
+as rates.** Their order of magnitude and the comparison between conditions are sound. Tracked in
 ``okf/references/known-issues.md``.
 
 The displayed curve
@@ -142,29 +138,27 @@ from chisurf.core.models.model import ModelCurve
 N_RATIO_BINS = 41
 
 
-#: Sets of distances per occupancy of two exchanging states.
-EXCHANGE_DRAWS = 64
+#: Points of the average over the occupancy and the distances of two exchanging states.
+EXCHANGE_POINTS = 4096
 
 
 @functools.lru_cache(maxsize=4)
-def _exchange_normals(cells: int, draws: int) -> np.ndarray:
-    """Standard normal numbers ``(cells, draws, 2 states, 3 distances)``, the same at every call.
+def _exchange_points(n: int) -> tuple[np.ndarray, np.ndarray]:
+    """Quantiles of the occupancy ``(n,)`` and standard normal numbers ``(n, 2 states, 3 distances)``.
 
-    A low-discrepancy sequence (the additive recurrence of the generalised golden ratio, Box-Muller
-    transformed). Each cell is brought to mean zero and unit covariance, so that mean, widths and
-    correlations of the distances are exact at every occupancy.
+    The same at every call: evenly spaced quantiles, each with its own distances from a
+    low-discrepancy sequence (the additive recurrence of the generalised golden ratio, Box-Muller
+    transformed), brought to mean zero and unit covariance.
     """
     ratio = 2.0
     for _ in range(60):  # ratio**7 = ratio + 1
         ratio = (1.0 + ratio) ** (1.0 / 7.0)
-    n = np.arange(1, cells * draws + 1)[:, None]
-    u = np.mod(0.5 + n * ratio ** -np.arange(1.0, 7.0), 1.0)
+    u = np.mod(0.5 + np.arange(1, n + 1)[:, None] * ratio ** -np.arange(1.0, 7.0), 1.0)
     radius, angle = np.sqrt(-2.0 * np.log(1.0 - u[:, :3])), 2.0 * np.pi * u[:, 3:]
-    z = np.hstack([radius * np.cos(angle), radius * np.sin(angle)]).reshape(cells, draws, 6)
-    z -= z.mean(axis=1, keepdims=True)
-    factor = np.linalg.cholesky(np.swapaxes(z, 1, 2) @ z / draws)
-    z = np.swapaxes(np.linalg.solve(factor, np.swapaxes(z, 1, 2)), 1, 2)
-    return z.reshape(cells, draws, 2, 3)
+    z = np.hstack([radius * np.cos(angle), radius * np.sin(angle)])
+    z -= z.mean(axis=0)
+    z = np.linalg.solve(np.linalg.cholesky(z.T @ z / n), z.T).T
+    return (np.arange(n) + 0.5) / n, z.reshape(n, 2, 3)
 
 
 def burst_payload(data) -> dict | None:
@@ -638,8 +632,9 @@ class Pda3cModel(ModelCurve):
         if len(self.species) == 0:
             self.species.append()
 
-        #: Gauss-Hermite nodes per distance axis; 5 is ample for a Gaussian.
-        self.n_nodes = 5
+        #: Gauss-Hermite nodes per distance. Five lie 1.4 widths apart, further than a burst
+        #: resolves: bursts between two nodes are missed, and static ones look like switching.
+        self.n_nodes = 11
         #: Drop quadrature nodes below this normalised weight.
         self.truncate = 1e-6
         #: Correct for green/red labels landing on either of two equivalent
@@ -962,10 +957,10 @@ class Pda3cModel(ModelCurve):
         :func:`~chisurf.core.models.pda2c.dynamic.two_state_occupation_quadrature`), and its
         photons follow ``f p(R_1) + (1 - f) p(R_2)``, averaged over the distances of both states.
 
-        The fractions are put on a fixed grid, each weight divided between its two neighbours, and
-        every grid point keeps its own distances (:func:`_exchange_normals`): nothing but the
-        weights moves with the rates, so chi2 is smooth in them. Without the average over the
-        distances the rates came out 30 to 40 % too fast.
+        Every point of the average keeps its distances and its quantile of the occupancy
+        (:func:`_exchange_points`). A change of the rates moves the occupancies along, so chi2 is
+        smooth in them. Without the average over the distances the rates came out 30 to 40 % too
+        fast.
         """
         from chisurf.core.fluorescence.pda3c import (
             blue_channel_probabilities,
@@ -974,6 +969,7 @@ class Pda3cModel(ModelCurve):
         )
         from chisurf.core.fluorescence.pda3c.model import _species_log_likelihood
         from chisurf.core.fluorescence.pda3c.species import covariance_to_cholesky
+        from chisurf.core.math.special import logsumexp
         from chisurf.core.models.pda2c.dynamic import two_state_occupation_quadrature
 
         first, second = states
@@ -1001,36 +997,34 @@ class Pda3cModel(ModelCurve):
                 )
                 weights.append(weight)
 
-        cells = max(2, int(self.dynamic_resolution))
-        position = f * cells
-        low = np.clip(position.astype(int), 0, cells - 1)
-        upper = position - low
-        on_grid = np.bincount(low, w * (1.0 - upper), cells + 1)
-        on_grid += np.bincount(low + 1, w * upper, cells + 1)
-        keep = np.flatnonzero(on_grid > 1e-10)
-        if keep.size:
-            normals = _exchange_normals(cells + 1, EXCHANGE_DRAWS)[keep]
-            share = (keep / cells)[:, None, None]
+        switching = float(w.sum())
+        if switching > 1e-12:
+            quantiles, normals = _exchange_points(EXCHANGE_POINTS)
+            if f.size > 1:
+                share = np.interp(quantiles, (np.cumsum(w) - 0.5 * w) / switching, f)
+            else:
+                share = np.full(quantiles.size, f[0])
             p_blue, p_green = 0.0, 0.0
             for k, (component, part) in enumerate(((first, share), (second, 1.0 - share))):
-                r = np.asarray(component.means, dtype=float) + normals[:, :, k] @ np.transpose(
+                r = np.asarray(component.means, dtype=float) + normals[:, k] @ np.transpose(
                     covariance_to_cholesky(component.covariance)
                 )
-                r = np.clip(r, 0.0, None).reshape(-1, 3)
-                shape = (keep.size, EXCHANGE_DRAWS, -1)
-                p_blue = p_blue + part * np.reshape(
-                    blue_channel_probabilities(r[:, 1], r[:, 2], r[:, 0], setup), shape
+                r = np.clip(r, 0.0, None)
+                part = part[:, None]
+                p_blue = p_blue + part * blue_channel_probabilities(
+                    r[:, 1], r[:, 2], r[:, 0], setup
                 )
-                p_green = p_green + part * np.reshape(
-                    green_channel_probabilities(r[:, 0], setup), shape
+                p_green = p_green + part * green_channel_probabilities(r[:, 0], setup)
+            sums = []
+            for start in range(0, quantiles.size, 512):  # points x bursts numbers at a time
+                block = slice(start, start + 512)
+                nodes = burst_log_likelihood(counts.blue, p_blue[block], self.setup.background_blue)
+                nodes = nodes + burst_log_likelihood(
+                    counts.green, p_green[block], self.setup.background_green
                 )
-            pieces.extend(
-                burst_log_likelihood(counts.blue, p_blue.reshape(-1, 3), self.setup.background_blue)
-                + burst_log_likelihood(
-                    counts.green, p_green.reshape(-1, 2), self.setup.background_green
-                )
-            )
-            weights.extend(np.repeat(on_grid[keep] / EXCHANGE_DRAWS, EXCHANGE_DRAWS))
+                sums.append(logsumexp(nodes, axis=0))
+            pieces.append(logsumexp(np.stack(sums), axis=0) - np.log(quantiles.size))
+            weights.append(switching)
         return self._mixture_log_likelihood(pieces, weights)
 
     def _multistate_log_likelihood(self, counts: BurstCounts, species, setup) -> np.ndarray:

@@ -267,9 +267,7 @@ def test_a_rate_is_recovered_from_a_wrong_start():
     Bursts come from an independent forward route — a fresh distance triple per
     state per burst, mixed by sampled occupation times, then split
     multinomially — so this tests the fit rather than restating the model's own
-    factorisation. Only ``k1_2`` is asserted: see the module docstring of
-    ``pda3c.py`` for the measured bias in the recovered total rate, which is why
-    the tolerance here is generous and the other rate is not checked.
+    factorisation. Over repeated simulations the rates scatter by 6 %.
     """
     from chisurf.core.fluorescence.kinetics import occupation_time_fractions
     from chisurf.core.fluorescence.pda3c import (
@@ -318,7 +316,9 @@ def test_a_rate_is_recovered_from_a_wrong_start():
     model.find_parameters()
     model.fit.run()
 
-    assert model.rates_by_name()["k1_2"].value == pytest.approx(200.0, rel=0.35)
+    rates = model.rates_by_name()
+    assert rates["k1_2"].value == pytest.approx(200.0, rel=0.2)
+    assert rates["k2_1"].value == pytest.approx(300.0, rel=0.2)
 
 
 # -- the defect behind the rate bias, as an executable record ----------------
