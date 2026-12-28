@@ -628,8 +628,8 @@ builds `Fit(...)` directly can pass while the Fit button does not (DEER MaxEnt a
 | Reading notes | above; the guides were not read one by one |
 | Introductions | written: `getting_started/` (scope, map, first hour, seven methods, glossary), `fundamentals/conventions.md#symbols-and-units`; DEER is in the map, the glossary and the symbols |
 | Theory | Model summary on five pages (decays, anisotropy, distance distributions, FCS, DEER); the others listed above |
-| Guides and manual | eight guides with aim and result (four of them burst guides, checked against the merged burst branch); `manual/fit_models.md` lists the models of every experiment with theory and guide; menu paths use one separator (→) on all pages |
-| Captions | blocks 1 to 6 of the interface round are written in; the program of this branch still shows the old ones until `r26-ui` is merged |
+| Guides and manual | nine guides with aim and result (four of them burst guides, checked against the merged burst branch; the DEER guide is new); `manual/fit_models.md` lists the models of every experiment with theory and guide; menu paths use one separator (→) on all pages |
+| Captions | blocks 1 to 7 of the interface round are written in (block 7: labels written out, units in round brackets, checked against the `view.json` files of `r26-ui`); the program of this branch still shows the old ones until `r26-ui` is merged. Old captions that stay because their tool was not renamed: `r_max[Å] (0=auto)` (DEER), *Min area (px)* (Regions), **Clear all** (FRET lines), **Output** (ALEX creator) |
 | Pictures of windows | none added; `docs/guides/screenshots/first_pages.py` is ready for after the merge |
 | Built site, help viewer | see "The built site and the help viewer" |
 | Review registry | see "The review registry"; the gate is closed |
