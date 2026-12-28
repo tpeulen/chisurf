@@ -17,6 +17,7 @@ heavy I/O and :mod:`tttrlib` calls are only shown in skipped doctests.
 
 from __future__ import annotations
 
+import copy
 import pathlib
 from collections.abc import Mapping, Sequence
 
@@ -37,12 +38,21 @@ import chisurf.core.settings
 import chisurf.plugins.core.formats.fluorescence
 from chisurf import logging, typing
 from chisurf.core.experiments.core.reader import ExperimentReader
+from chisurf.core.fluorescence.burst.streams import FULL_MICRO_TIME
 
 from .index_map import build_idx_map
 from .inputs import (
     BURST_EXTENSIONS,
+    COLOUR_CHANNELS,
     COLOUR_DEFAULTS,
+    COLOUR_WINDOWS,
+    PdaInputError,
     ResolvedInputs,
+    burst_runs,
+    colour_count,
+    parse_channels,
+    parse_micro_time_ranges,
+    preferred_detectors,
     resolve_inputs,
     split_filenames,
     tttr_extensions,
@@ -66,9 +76,10 @@ class Pda2cReader(ExperimentReader):
 
     Parameters
     ----------
-    channels : tuple of list of int
-        Channel numbers for donor/acceptor detection (green, red).
-    micro_time_ranges : list of (int, int)
+    channels : tuple of list of int, optional
+        Channel numbers for donor/acceptor detection (green, red). Left out, a burst run is
+        read with the detectors and gates its search recorded.
+    micro_time_ranges : list of (int, int), optional
         Micro-time windows used for photon selection.
     reading_routine : str, optional
         :mod:`tttrlib` reader type (e.g. ``'PTU'``, default).
@@ -97,8 +108,8 @@ class Pda2cReader(ExperimentReader):
 
     def __init__(
         self,
-        channels: Sequence[Sequence[int]],
-        micro_time_ranges: Sequence[Sequence[int]],
+        channels: Sequence[Sequence[int]] | None = None,
+        micro_time_ranges: Sequence[Sequence[int]] | None = None,
         reading_routine: str = "PTU",
         maximum_number_of_photons: int = 500,
         minimum_number_of_photons: int = 5,
@@ -113,10 +124,12 @@ class Pda2cReader(ExperimentReader):
 
         Parameters
         ----------
-        channels : tuple of list of int
+        channels : tuple of list of int, optional
             Detection channel numbers. Two entries ``(green, red)`` for
             two-colour PDA; three ``(blue, green, red)`` for three-colour.
-        micro_time_ranges : list of tuple of int
+            Left out, a burst run brings its own detectors and gates, and
+            other photons are read with the usual channels (0, 3 and 1, 2).
+        micro_time_ranges : list of tuple of int, optional
             Micro-time windows ``(start, stop)`` for photon selection. For
             three colours these are the **excitation periods** — the blue and
             green halves of the PIE cycle.
@@ -152,6 +165,18 @@ class Pda2cReader(ExperimentReader):
             the dimensionless exchange parameter into an absolute rate.
         """
         super().__init__(*args, **kwargs)
+        #: Whether the rows were given or chosen by a person. Unless they were, a burst run is
+        #: read with the detectors and gates its search recorded (:meth:`take_run`).
+        self.channels_chosen = channels is not None
+        if channels is None:
+            channels = [parse_channels(c) for c in COLOUR_CHANNELS[colour_count(n_colors or 2)]]
+        if micro_time_ranges is None:
+            colours = colour_count(n_colors or len(channels))
+            micro_time_ranges = [
+                window
+                for text in COLOUR_WINDOWS[colours]
+                for window in parse_micro_time_ranges(text)
+            ]
         self.reading_routine = reading_routine
         self.micro_time_ranges = micro_time_ranges
         self.maximum_number_of_photons = maximum_number_of_photons
@@ -208,6 +233,73 @@ class Pda2cReader(ExperimentReader):
         named = {pathlib.Path(p).suffix.lower() for p in paths if pathlib.Path(p).is_file()}
         exts = set(tttr_extensions()) | (named - set(BURST_EXTENSIONS))
         return resolve_inputs(paths, exts, progress)
+
+    # -- the detectors of a burst run ---------------------------------------
+
+    def take_run(self, *addresses) -> str:
+        """Take the detector rows from the setup the burst search of *addresses* recorded.
+
+        Parameters
+        ----------
+        *addresses : str
+            Burst runs of a container (``x.pto/<run>``); anything else is passed over.
+
+        Returns
+        -------
+        str
+            The name of the setup; empty, and the rows as they were, when no run records one.
+
+        Raises
+        ------
+        PdaInputError
+            When the runs were searched with different detectors.
+        """
+        from chisurf.plugins.burst.workspace_io import run_setup
+
+        setups = [s for s in map(run_setup, burst_runs(addresses)) if s.get("detectors")]
+        if not setups:
+            return ""
+        if any(s["detectors"] != setups[0]["detectors"] for s in setups):
+            raise PdaInputError(
+                "Different detectors",
+                "The burst runs were searched with different detectors or gates. Read them one "
+                "after the other.",
+            )
+        setup = setups[0]
+        detectors = setup["detectors"]
+        self.detector_setup = str(setup.get("name") or setup.get("setup_name") or "burst run")
+        self.detector_names = preferred_detectors(detectors, self.n_colors)
+        self.micro_time_resolution_ps = None
+        if self.n_colors == 3 and len(setup.get("windows") or {}) >= 2:
+            self.take_windows(setup["windows"])
+        width = tttrlib.setup_micro_time_resolution(dict(setup))
+        self.micro_time_resolution_ps = width * 1e12 if width else None
+        self.apply_detectors(detectors)
+        return self.detector_setup
+
+    def apply_detectors(self, detectors: Mapping) -> None:
+        """Copy the channels, and at two colours the gates, of :attr:`detector_names` onto the rows.
+
+        The gates follow a detector only at two colours, where each detector has its own photon
+        selection; at three the windows are the excitation periods of the PIE cycle and belong to
+        no detector. A row whose detector is not in *detectors* stays as it is.
+        """
+        n = self.n_colors
+        channels = [list(g or []) for g in (self.channels or [])]
+        channels = (channels + [[] for _ in range(n)])[:n]
+        windows: list = list(self.micro_time_ranges or [])
+        for row, name in enumerate(list(self.detector_names or [])[:n]):
+            info = detectors.get(name)
+            if not isinstance(info, Mapping):
+                continue
+            channels[row] = [int(c) for c in info.get("chs", [])]
+            if n == 2:
+                windows += [[] for _ in range(row + 1 - len(windows))]
+                # the setup's gates are [start, stop); the reader's windows inclusive
+                windows[row] = [list(r) for r in ranges_to_inclusive(info.get("micro_time_ranges"))]
+        self.channels = channels
+        if n == 2:
+            self.micro_time_ranges = windows
 
     # -- three-colour path ------------------------------------------------
 
@@ -332,8 +424,8 @@ class Pda2cReader(ExperimentReader):
         Returns
         -------
         list of (list of int, tuple of int)
-            Two-colour order ``(green, red)``; three-colour order
-            ``F_BB, F_BG, F_BR, F_GG, F_GR``.
+            Two-colour order ``(green, red)``, one entry per micro-time range of the colour;
+            three-colour order ``F_BB, F_BG, F_BR, F_GG, F_GR``.
         """
         if int(getattr(self, "n_colors", 2)) >= 3:
             blue_excitation = self._micro_time_range(0)
@@ -347,9 +439,17 @@ class Pda2cReader(ExperimentReader):
                 (red, green_excitation),
             ]
         return [
-            (list(channels), self._micro_time_range(index))
+            (list(channels), window)
             for index, channels in enumerate(self.channels[:2])
+            for window in self._gates(index)
         ]
+
+    def _gates(self, index: int) -> list[tuple[int, int]]:
+        """Every micro-time range (inclusive) of colour *index*; the whole TAC without one."""
+        ranges = list(self.micro_time_ranges or [])
+        window = ranges[min(index, len(ranges) - 1)] if ranges else []
+        several = window if len(window) and isinstance(window[0], (list, tuple)) else [window]
+        return [(int(r[0]), int(r[1])) for r in several if len(r) >= 2] or [FULL_MICRO_TIME]
 
     def preflight_setup(self) -> dict:
         """The excitation periods and detectors as a setup the excitation-window check reads.
@@ -725,6 +825,13 @@ class Pda2cReader(ExperimentReader):
         # burst tables); resolve them unless the caller already did (the burst bridge hands its own).
         burst_slices = kwargs.get("burst_slices", None)
         if not burst_slices:
+            runs = [] if self.channels_chosen else burst_runs(split_filenames(filename))
+            if runs:
+                # A reader of its own: the rows of this one stay for the next file.
+                reader = copy.copy(self)
+                if reader.take_run(*runs):
+                    reader.channels_chosen = True
+                    return reader.read(filename, *args, **kwargs)
             resolved = self.resolve_inputs(filename)
             filename, burst_slices = list(resolved.tttr_files), resolved.burst_slices
             kwargs["burst_slices"] = burst_slices
@@ -734,8 +841,6 @@ class Pda2cReader(ExperimentReader):
         filename.sort()
         from chisurf.core.registry.file_formats import FILE_FORMATS as _FILE_FORMATS
         from chisurf.plugins.core.formats.analysis_path import split_container_path
-
-        from .inputs import PdaInputError
 
         def available(address: str) -> bool:
             """A file, or a photon stream of an existing container."""
