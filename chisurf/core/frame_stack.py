@@ -1,7 +1,7 @@
 """A stack of images whose pixels are mostly empty, kept as the pixels that are not.
 
 The per-frame maps of a photon-counting scan (the mean micro time or the phasor of every frame)
-hold one value, 0 or -1, wherever a frame has fewer photons than the map needs, which is nearly
+hold one value, 0 or NaN, wherever a frame has fewer photons than the map needs, which is nearly
 everywhere. As arrays, the three maps of one detection window take 280 MB for 93 frames of 512 x 512 px, in the
 process that computes them, on the way to the program and there. A :class:`FrameStack` keeps the
 same values, to the bit, and makes the image of a frame when it is asked for.
@@ -104,7 +104,8 @@ def compact(stack: np.ndarray, empty: float = 0.0) -> np.ndarray | FrameStack:
         return stack
     index = np.min_scalar_type(stack.shape[1] * stack.shape[2] - 1)
     flat = stack.reshape(len(stack), -1)
-    pixels = [np.flatnonzero(image != empty).astype(index) for image in flat]
+    filled = (lambda image: ~np.isnan(image)) if np.isnan(empty) else (lambda image: image != empty)
+    pixels = [np.flatnonzero(filled(image)).astype(index) for image in flat]
     if 2 * sum(p.size for p in pixels) * (index.itemsize + stack.itemsize) > stack.nbytes:
         return stack
     return FrameStack(stack.shape, pixels, [image[p] for image, p in zip(flat, pixels)], empty)
@@ -115,11 +116,14 @@ def join(blocks: Sequence[np.ndarray | FrameStack]) -> np.ndarray | FrameStack:
     if len(blocks) == 1:
         return blocks[0]
     kept = [b for b in blocks if isinstance(b, FrameStack)]
-    if len(kept) < len(blocks) or len({b.empty for b in kept}) > 1:
+    first = kept[0].empty if kept else 0.0
+    if len(kept) < len(blocks) or not all(
+        np.array_equal(b.empty, first, equal_nan=True) for b in kept
+    ):
         return np.concatenate([np.asarray(b) for b in blocks])
     return FrameStack(
         (sum(len(b) for b in kept), *kept[0].shape[1:]),
         [p for b in kept for p in b.pixels],
         [v for b in kept for v in b.values],
-        kept[0].empty,
+        first,
     )

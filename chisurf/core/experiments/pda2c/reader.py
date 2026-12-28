@@ -1022,7 +1022,7 @@ class Pda2cReader(ExperimentReader):
                         minimum_time_window_length=tw_len_cfg,
                     )
 
-                # Both paths count rows in channel 1 (green) and columns in channel 2 (red), as the
+                # Both paths count rows in the donor detector and columns in the acceptor detector, as the
                 # model does: a transposed matrix fits as well, with 1 - E in place of E.
                 s1s2_e = np.asarray(s1s2_e)
 

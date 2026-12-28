@@ -628,8 +628,9 @@ def test_the_frames_of_a_long_scan_are_computed_in_blocks(kind, monkeypatch):
     for name in names:
         assert blocks[name].shape == (93, 512, 512) and blocks[name].dtype == np.float32
         assert blocks[name].nbytes < 93 * 512 * 512, "a scan's empty pixels are not kept"
-        assert np.ptp(blocks[name][-1]) > 0, "the last, shorter block is filled"
-        assert np.array_equal(blocks[name], whole[name])
+        last = blocks[name][-1]
+        assert np.nanmax(last) > np.nanmin(last), "the last, shorter block is filled"
+        assert np.array_equal(blocks[name], whole[name], equal_nan=True)
 
 
 def test_every_kind_of_map_holds_the_same_count_movie():
