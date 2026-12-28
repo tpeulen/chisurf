@@ -24,6 +24,8 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+from emtk.i18n import tr
+
 from chisurf.plugins.burst.burst_analysis.gui import native as burst
 from chisurf.plugins.burst.burst_analysis.gui.native import BurstAnalysisHubApp
 from chisurf.plugins.burst.burst_analysis.workflow_context import burst_sources
@@ -205,6 +207,17 @@ class AlexHubApp(BurstAnalysisHubApp):
             self.select("data", by_user=False)
         else:
             super()._tour_step(index, step)
+
+    def _start_example(self) -> None:
+        """The simulated µs-ALEX measurement, in the files step; Simple analyses it at once."""
+        data = self.ensure_child("data")
+        if data.source.paths():
+            data.source.clear()
+        self.select("data", by_user=False)
+        try:
+            data.load_example()
+        except OSError as exc:
+            self.status = tr("The example could not be made: {error}").format(error=exc)
 
     # -- the steps only ALEX has ------------------------------------------------------------------------------ #
     def _make_setup(self, app_class=None):
