@@ -38,8 +38,8 @@
       }
     },
     {
-      "title": "On to the microscope settings",
-      "text": "The next step is where the old <i>Burst Search Settings → Microscope</i> dialog went: the ALEX period, the phase shift, four laser edges and the channel flip. All seven are in the data.",
+      "title": "From the files to the alternation",
+      "text": "<b>Next</b> opens the alternation step. It measures the ALEX period, the phase shift, the four laser edges and the order of the channels in the data. The older program asked for them under <i>Burst Search Settings → Microscope</i>.",
       "target": {
         "name": "next"
       },
@@ -55,8 +55,8 @@
       }
     },
     {
-      "title": "4. Burst search",
-      "text": "The burst search already has the converted file and the setup. One habit worth changing: <b>search permissively and cut on burst size afterwards</b>; a size cut inside the search biases which molecules you ever see.",
+      "title": "Go on to the burst search",
+      "text": "The gates and the channels are stored as the setup <i>ALEX Suite (auto)</i>. The burst search gets this setup and the converted file.",
       "target": {
         "name": "next"
       },
@@ -65,18 +65,48 @@
       }
     },
     {
-      "title": "Next runs the search",
-      "text": "On the burst search, Next runs it, waits until every file is searched, and moves on. The bursts are kept inside the measurement's <code>.pto</code>, and every later step reads them from there.<br/><br/>Once they are in, the <b>background</b> is estimated by itself (the <code>bkg_DD</code> / <code>bkg_DA</code> / <code>bkg_AA</code> fields you used to type), and BVA, 2CDE and <b>SVA</b> run with their defaults: their results go beside the bursts.",
+      "title": "4. Burst search",
+      "text": "<b>Search permissively and cut on burst size afterwards</b>: a size cut inside the search changes which molecules you see.<br/><br/><b>Next</b> runs the search and waits until every file is searched. The bursts are kept in the measurement's <code>.pto</code>. The <b>background</b> is then estimated by itself.",
       "target": {
         "name": "next"
       },
       "await": {
-        "hint": "Press <b>Next</b>: the search runs, then 5. Accurate FRET opens."
+        "hint": "Press <b>Next</b>: the search runs, then 4.1 Burst Fusion opens."
+      }
+    },
+    {
+      "title": "4.1 Burst Fusion",
+      "text": "Optional: it joins bursts that one molecule made when it came back into the focus. <b>Next</b> does not run optional steps, it only goes on.",
+      "target": {
+        "name": "next"
+      },
+      "await": {
+        "hint": "Press <b>Next</b> to open 4.2 Burst variance."
+      }
+    },
+    {
+      "title": "4.2 Burst variance",
+      "text": "Does E stay the same during a burst? Every burst is a point; the curve is the scatter that the photon statistics alone give. In bursts far above it (red) E changes during the burst.<br/><br/>The results are kept beside the bursts; the cleanup in step 7 uses them.",
+      "target": {
+        "name": "next"
+      },
+      "await": {
+        "hint": "Press <b>Next</b> to open 4.3 Burst 2CDE."
+      }
+    },
+    {
+      "title": "4.3 Burst 2CDE",
+      "text": "A second test for changes inside a burst, from the times between the photons. <b>ALEX-2CDE</b> finds bursts in which one dye bleaches or blinks.",
+      "target": {
+        "name": "next"
+      },
+      "await": {
+        "hint": "Press <b>Next</b> to open 5. Accurate FRET."
       }
     },
     {
       "title": "5. α, δ, γ and β from your own bursts",
-      "text": "The burst table is loaded. Next <b>calibrates</b> (once the background estimate is in): the step classifies donor-only, acceptor-only and FRET bursts, takes α and δ from the single-labelled ones and γ and β from the FRET populations, stores them in the measurement, and opens the E–S histogram, which picks them up.<br/><br/>The check that catches most errors: <b>donor-only must land at E ≈ 0</b>.",
+      "text": "The burst table is loaded. <b>Next</b> calibrates once the background is known: α and δ come from the bursts with one dye only, γ and β from the FRET populations. The factors are stored in the measurement.<br/><br/>The check that catches most errors: <b>donor-only must land at E ≈ 0</b>.",
       "target": {
         "name": "next"
       },

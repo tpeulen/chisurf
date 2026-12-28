@@ -285,6 +285,28 @@ def other_tabs_in_front(tour):
                 manager.focus(keys[-1])
 
 
+def page_mismatch(app, step):
+    """What the card and the window disagree about, or ``""``.
+
+    A card headed "5. Accurate FRET" in a window of numbered steps belongs to step 5: with another
+    step open it describes what the user does not see. A card that asks to select its step in the
+    list comes before the step is open.
+    """
+    pages = getattr(app, "tools", None)
+    number = re.match(r"\d+(?:\.\d+)?(?=[. ])", str(step.get("title", "")))
+    if number is None or not isinstance(pages, (list, tuple)):
+        return ""
+    names = {p.get("role"): str(p.get("name", "")) for p in pages if isinstance(p, dict)}
+    wanted = [r for r, n in names.items() if re.match(rf"{re.escape(number.group())}[. ]+\D", n)]
+    target = step.get("target") or {}
+    if not wanted or (step.get("await") and set(target) == {"panel"}):
+        return ""
+    selected = getattr(app, "selected", None)
+    if selected in wanted:
+        return ""
+    return f"the card is about {names[wanted[0]]!r}, the window shows {names.get(selected)!r}"
+
+
 def close_help(app, driver):
     """Close a help window the step opened, with Escape, as a user does before reading on."""
     owners = [app, *(v for k, v in vars(app).items() if k.endswith("gui") and v is not None)]
@@ -445,6 +467,8 @@ def walk_tour(harness, plugin_id, result, png_path):
                 record["drawn"] = rect is not None
                 if target and rect is None:
                     fail(record, f"no target: {target!r} is not drawn")
+                if mismatch := page_mismatch(app, step):
+                    fail(record, mismatch)
                 overflow = tour_card_overflow(driver, tour)
                 if overflow > 1.0:
                     fail(record, f"text cut: {overflow:.0f} px of the card's text are not shown")
