@@ -12,7 +12,6 @@ import threading
 import time
 from pathlib import Path
 
-import numpy as np
 import pytest
 
 from chisurf.plugins.emtk_layout import action_caption
@@ -33,7 +32,7 @@ def file_cells():
     import tttrlib
 
     data = tttrlib.TTTR(str(PTU))
-    photons = int((np.asarray(data.event_types) == 0).sum())
+    photons = int((data.event_types == 0).sum())  # without the markers of the scan
     time_s = float(data.macro_times[-1]) * data.header.macro_time_resolution
     return ["all", f"{photons / time_s / 1e3:.2f}", "0.00", str(photons), f"{time_s:.3f}"]
 

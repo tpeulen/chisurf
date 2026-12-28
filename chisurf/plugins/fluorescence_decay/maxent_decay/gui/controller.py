@@ -30,18 +30,12 @@ class MEMJobs:
         self._result_path = None
         self._reader = None
 
-    def start(self, kind, folder=None):
+    def start(self, kind):
         if self.process is not None:
             raise RuntimeError("A MEM job is already running.")
-        if (
-            kind in ("run", "lcurve")
-            and self.model.settings.mode == "fret"
-            and self.model.donor is None
-        ):
+        if self.model.settings.mode == "fret" and self.model.donor is None:
             raise ValueError("Load a donor-only spectrum before running FRET MEM.")
-        if kind == "sample" and self.model.result is None:
-            raise ValueError("Run MEM before sampling.")
-        self.snapshot = self.model.result_snapshot if kind == "sample" else self.model.snapshot()
+        self.snapshot = self.model.snapshot()
         self.kind = kind
         self.progress = (0, 0)
         self.output = []
@@ -50,14 +44,7 @@ class MEMJobs:
         self._workspace = tempfile.TemporaryDirectory(prefix="chisurf-mem-")
         request = Path(self._workspace.name) / "request.pkl"
         self._result_path = Path(self._workspace.name) / "result.pkl"
-        job = {
-            "kind": kind,
-            "snapshot": self.snapshot,
-            "folder": folder,
-            "result": self.model.result if kind == "sample" else None,
-        }
-        if kind == "sample":
-            job["snapshot"] = {**self.snapshot, "parameters": self.model.parameters()}
+        job = {"kind": kind, "snapshot": self.snapshot}
         with request.open("wb") as stream:
             pickle.dump(job, stream)
         self.process = subprocess.Popen(
@@ -118,7 +105,6 @@ class MEMJobs:
             if self.kind == "run":
                 self.model.result = result
                 self.model.result_snapshot = self.snapshot
-                self.model.samples = None
                 self.model.settings.timeshift = float(result["timeshift"])
                 self.model.settings.background = float(result["background"])
                 self.model.settings.irf_background = float(result["irf_background"])
@@ -127,7 +113,7 @@ class MEMJobs:
                 # The solver's "converged" flag stays False on a result that 10x the iterations
                 # leave unchanged (chi2 1.0409 at 200 and 2000), so it is not echoed here.
                 status = f"MEM done: chi2 = {float(result['chisq']):.4g} at nu = {float(result['nu']):.4g}."
-            elif self.kind == "lcurve":
+            else:
                 self.model.lcurve = result
                 corner = result["corner_index"]
                 if corner is not None:
@@ -135,8 +121,6 @@ class MEMJobs:
                     status = f"L-curve corner at nu = {self.model.settings.nu:.4g} (set): press Run MEM to use it."
                 else:
                     status = "L-curve has no corner in this span: widen it and sweep again."
-            else:
-                self.model.samples = result
             self.model.status = status
         else:
             while not self._queue.empty():
@@ -148,7 +132,7 @@ class MEMJobs:
 
     def _not_finished(self, code):
         """Why there is no result: stopped by the user, or what the worker said last."""
-        step = {"run": tr("MEM"), "lcurve": tr("L-curve"), "sample": tr("Sampling")}[self.kind]
+        step = {"run": tr("MEM"), "lcurve": tr("L-curve")}[self.kind]
         if self.cancelled:
             return tr("{step} cancelled. Previous results kept.").format(step=step)
         said = next((line for line in reversed(self.output) if line.strip()), "")

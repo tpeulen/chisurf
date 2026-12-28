@@ -1088,7 +1088,7 @@ def irf_from_decay(
     """
     from chisurf.core.fluorescence.tcspc.blind_irf import blind_irf
 
-    out, tails = [], []
+    out, tails, pulses = [], [], []
     for decay in parts:
         decay = np.asarray(decay, dtype=float)
         lo, hi = _window(decay.size, window)
@@ -1098,13 +1098,16 @@ def irf_from_decay(
                 found = blind_irf(decay[lo:hi])
                 estimate[lo:hi] = found.irf
                 tails.append(found.lifetimes.tolist())
+                pulses.append([lo + pulse for pulse in found.pulses])
             except ValueError:
                 estimate[lo:hi] = decay[lo:hi]
                 estimate = gaussian_prompt(estimate, 1.5)
                 tails.append(None)
         out.append(estimate)
     how = "blind estimate" if all(tails) else "blind estimate, skewed Gaussian"
-    return _result(out, "blind", f"{name} ({how})", {"lifetimes_bins": tails})
+    return _result(
+        out, "blind", f"{name} ({how})", {"lifetimes_bins": tails, "pulses_bins": pulses}
+    )
 
 
 # -- choice -------------------------------------------------------------------------------- #

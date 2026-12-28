@@ -57,8 +57,8 @@ _REAL_BEFORE = snapshot()
 
 
 def written_rate(counts):
-    """The count-rate map the stream was built to give: photons over the summed pixel dwell of all frames (in µs)."""
-    return counts / (data.FRAMES * data.DWELL * 1e6)
+    """The count-rate map the stream was built to give, in kHz: photons over the milliseconds spent on a pixel."""
+    return counts / (data.FRAMES * data.DWELL * 1e3)
 
 
 @pytest.fixture(autouse=True)
@@ -143,13 +143,13 @@ def test_two_detector_windows_give_two_map_sets_and_a_polarised_window_splits_pa
 
 def test_the_detector_background_is_subtracted_from_the_rate_and_clipped_at_zero(app, drv, flim):
     app.model.detectors = {
-        "ch0": {"chs": [0], "ch_p": [], "ch_s": [], "micro_time_ranges": [], "bg": 0.1}
+        "ch0": {"chs": [0], "ch_p": [], "ch_s": [], "micro_time_ranges": [], "bg": 100.0}
     }
     m = C.computed(app, drv, flim)
     plain = written_rate(data.counts(1)[0].sum(axis=0))
     rate = m.count_rate_map()
     assert rate.min() >= 0 and rate.max() <= plain.max()
-    np.testing.assert_allclose(rate, np.clip(plain - 0.1, 0, None))
+    np.testing.assert_allclose(rate, np.clip(plain - 100.0, 0, None), atol=1e-9)
 
 
 def test_the_real_leica_scan_counts_what_an_independent_reader_counts(app, drv, tmp_path):
@@ -368,11 +368,11 @@ def test_the_hub_starts_the_run_through_start(app, drv, flim):
 
 def test_the_hub_calibration_background_reaches_the_rate(app, drv, flim):
     app.model.detectors = {"ch0": {"chs": [0], "ch_p": [], "ch_s": [], "micro_time_ranges": []}}
-    app.apply_calibration({"ch0": {"bg_vv": 0.05, "bg_vh": 0.0}})
-    assert app.model.detectors["ch0"]["bg"] == pytest.approx(0.05)
+    app.apply_calibration({"ch0": {"bg_vv": 50.0, "bg_vh": 0.0}})
+    assert app.model.detectors["ch0"]["bg"] == pytest.approx(50.0)
     m = C.computed(app, drv, flim)
     plain = written_rate(data.counts(1)[0].sum(axis=0))
-    np.testing.assert_allclose(m.count_rate_map(), np.clip(plain - 0.05, 0, None))
+    np.testing.assert_allclose(m.count_rate_map(), np.clip(plain - 50.0, 0, None), atol=1e-9)
 
 
 # ── 8. static: spec, Qt-free, tooltips, layout ──────────────────────────────────────────────────── #

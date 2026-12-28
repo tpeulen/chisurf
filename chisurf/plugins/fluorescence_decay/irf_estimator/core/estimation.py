@@ -79,4 +79,5 @@ def estimate_irf(
         fractions=found.fractions.tolist(),
         model=model,
         chi2r=found.chi2r,
+        pulses_ns=[(first + pulse) * dt for pulse in found.pulses],
     )

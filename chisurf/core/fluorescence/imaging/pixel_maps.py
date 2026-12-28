@@ -657,10 +657,9 @@ def prepare_irf(
 
 
 def total_line_durations(clsm: Any) -> tuple[np.ndarray, int]:
-    """Return ``(per-line total dwell summed over frames, n_pixel)`` for a CLSM.
+    """Return ``(duration of every line in all frames together (ms), n_pixel)`` for a CLSM.
 
-    Used to convert per-pixel photon counts to a count rate (kHz), matching the
-    pixel-MLE's ``counts / (line_duration / n_pixel * 1000)``.
+    The count rate of a pixel in kHz is ``counts / (duration / n_pixel)``.
 
     Line dwell is a raster-geometry property (independent of the frame), so the
     first frame is sampled and scaled by ``n_frames`` — ``n_lines`` calls instead
@@ -673,6 +672,42 @@ def total_line_durations(clsm: Any) -> tuple[np.ndarray, int]:
         count=n_lines,
     )
     return durations * float(n_frames), n_pixel
+
+
+def scan_times(clsm: Any, tttr: Any) -> tuple[float, float, float] | None:
+    """The times of a scan, measured from the scanner's markers in the photon stream.
+
+    Parameters
+    ----------
+    clsm : tttrlib.CLSMImage
+        The scan.
+    tttr : tttrlib.TTTR
+        The photon stream it was made from.
+
+    Returns
+    -------
+    tuple of float or None
+        Time on a pixel (µs), from line to line (ms) and from frame to frame (ms, 0 for a single
+        frame); None when the markers give no time.
+    """
+    n_frames, n_lines, n_pixel = clsm.shape
+    if min(n_frames, n_lines, n_pixel) < 1:
+        return None
+    clock = float(tttr.header.macro_time_resolution) * 1e3  # ms
+    macro_times = np.asarray(tttr.macro_times)
+
+    def begin(frame: int, line: int) -> float:
+        return float(macro_times[clsm[frame][line].start]) * clock
+
+    first = [begin(k, 0) for k in range(n_frames)]
+    frame_ms = float(np.median(np.diff(first))) if n_frames > 1 else 0.0
+    # the middle frame: the first one of a recording may be incomplete
+    middle = n_frames // 2
+    pixel_ms = np.median([clsm.get_line_duration(middle, j) for j in range(n_lines)]) / n_pixel
+    line_ms = np.median(np.diff([begin(middle, j) for j in range(n_lines)])) if n_lines > 1 else 0
+    if not (pixel_ms > 0.0 and line_ms > 0.0):
+        return None
+    return float(pixel_ms) * 1e3, float(line_ms), max(frame_ms, 0.0)
 
 
 def _phasor_coordinates(phasor: np.ndarray) -> tuple[np.ndarray, np.ndarray]:

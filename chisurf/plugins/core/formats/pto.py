@@ -786,8 +786,9 @@ class Measurement:
         photons, or with a part of them, and nothing said so.
         """
         target.parent.mkdir(parents=True, exist_ok=True)
-        lock, wait, waited = cls._writer_lock(target)
-        if or_open and waited and is_measurement(target):
+        lock, wait, _ = cls._writer_lock(target)
+        # Asked under the lock: another writer may have made it since the caller looked, and be done.
+        if or_open and is_measurement(target):
             return cls._open_writable(target, lock, wait)
         real = Path(os.path.realpath(target))  # beside the file itself where *target* is a link
         draft = real.with_name(f".{real.name}.new")
@@ -865,12 +866,8 @@ class Measurement:
         elif handle.n_objects() and not len(handle.tags()):
             # A commit takes the old tags away before it writes the new ones. A reader that
             # opens the file in between finds the objects and nothing about them: no burst
-            # table, no results beside the bursts. Read again after that writer. A container
-            # that has no tags at all, or whose writer goes on, is read as it is.
-            with contextlib.suppress(PtoMfdbError):
-                again = cls.open_after_writer(path, timeout=5.0)
-                handle.close()
-                handle = again
+            # table, no results beside the bursts. Read again after that commit.
+            handle = cls._after_commit(path, handle)
         self = cls(handle, Path(path), writable=False)
         self._instrument_uid = _primary_uid(handle)
         return self
@@ -900,20 +897,30 @@ class Measurement:
         cls._acquire_waiting(lock, wait)
         return lock, wait, True
 
-    @classmethod
-    def _open_writable(cls, path: str | Path, lock: Any, wait: float) -> Measurement:
-        """*path* open for writing under its *lock*, which the measurement then holds."""
+    @staticmethod
+    def _writable_handle(path: str | Path, wait: float) -> Any:
+        """tttrlib's handle of *path* for writing; its lock is held by the caller.
+
+        The lock is a file beside the container that its holder unlocks and then removes: of three
+        writers, two can hold one each for a moment. The container itself lets only one in, so the
+        other one goes on waiting here, *wait* seconds.
+        """
         handle = _tttrlib().PtoFile()
         deadline = time.monotonic() + wait
         while not handle.open(str(path), True):
-            # The lock is a file beside the container that its holder unlocks and then
-            # removes: of three writers, two can hold one each for a moment. The container
-            # itself lets only one in, so the other one goes on waiting here.
-            if _BUSY in handle.error() and time.monotonic() < deadline:
-                time.sleep(0.05)
-                continue
+            if _BUSY not in handle.error() or time.monotonic() >= deadline:
+                raise PtoMfdbError(f"could not open {path}: {handle.error()}")
+            time.sleep(0.05)
+        return handle
+
+    @classmethod
+    def _open_writable(cls, path: str | Path, lock: Any, wait: float) -> Measurement:
+        """*path* open for writing under its *lock*, which the measurement then holds."""
+        try:
+            handle = cls._writable_handle(path, wait)
+        except PtoMfdbError:
             lock.release()
-            raise PtoMfdbError(f"could not open {path}: {handle.error()}")
+            raise
         self = cls(handle, Path(path))
         self._lock = lock
         self._instrument_uid = _primary_uid(handle)
@@ -972,6 +979,28 @@ class Measurement:
                 lock.release()
             raise PtoMfdbError(f"could not open {path}: {handle.error()}")
 
+    @classmethod
+    def _after_commit(cls, path: str | Path, handle: Any, timeout: float = 10.0) -> Any:
+        """The container at *path* once it has tags; *handle* was opened when it had none.
+
+        A writer can go on for minutes after the commit, so its lock alone does not say when the
+        tags are back. A container that nobody writes, or that stays without tags for *timeout*
+        seconds, is read as it is.
+        """
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            again = None
+            with contextlib.suppress(PtoMfdbError):
+                again = cls.open_after_writer(path, timeout=0.0)
+            if again is None:  # the writer goes on
+                between = _tttrlib().PtoFile()
+                if between.open(str(path), False) and len(between.tags()):
+                    again = between
+            if again is not None:
+                handle.close()
+                return again
+        return handle
+
     def __enter__(self) -> Measurement:
         return self
 
@@ -982,7 +1011,7 @@ class Measurement:
             if exc_type is None and self._writable:
                 self._commit()
                 if self._draft is not None:
-                    self._publish()
+                    self._publish(self._draft)
             self.close()
         finally:
             self._release_lock()
@@ -1979,18 +2008,16 @@ class Measurement:
         """
         self._commit()
         if self._draft is not None:
-            self._publish()
-            self._f = _tttrlib().PtoFile()
-            if not self._f.open(str(self._path), True):
-                raise PtoMfdbError(f"could not open {self._path}: {self._f.error()}")
+            self._publish(self._draft)
+            self._f = self._writable_handle(self._path, 10.0)
 
-    def _publish(self) -> None:
-        """Give a new container its name. Closes the handle: Windows renames no open file."""
+    def _publish(self, draft: Path) -> None:
+        """Give the new container *draft* its name. Closes the handle: Windows renames no open file."""
         self._f.close()
         deadline = time.monotonic() + 10.0
         while True:
             try:
-                os.replace(self._draft, os.path.realpath(self._path))
+                os.replace(draft, os.path.realpath(self._path))
                 break
             except PermissionError as exc:  # Windows: a reader has the old one open
                 if time.monotonic() > deadline:

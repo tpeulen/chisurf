@@ -23,6 +23,8 @@ class IRFEstimationResult:
     ``lifetime_ns`` is the decay's lifetime or, with several, their mean weighted by
     ``fractions`` (the amplitudes at the pulse, summing to one). ``model`` is the IRF convolved
     with the decay plus the background, in counts; ``None`` where no data were used.
+    ``pulses_ns`` are the times of all pulses in the channels used, from the first channel of the
+    data; with more than one, the estimate describes the highest.
     """
 
     irf: list[float]
@@ -37,6 +39,7 @@ class IRFEstimationResult:
     fractions: list[float] = field(default_factory=list)
     model: list[float | None] = field(default_factory=list)
     chi2r: float = float("nan")
+    pulses_ns: list[float] = field(default_factory=list)
 
 
 @dataclass
