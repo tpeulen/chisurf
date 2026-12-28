@@ -1,7 +1,7 @@
 ---
 type: Concept
 title: The two clocks of a photon record
-description: The macro time and micro time of a TTTR record, what each is used for, and which photon-data tool (Tools › Photon data) changes which clock; ALEX Creator, Micro-time Shifter, Photon Table, Count Rate Analysis and Audifier.
+description: The macro time and micro time of a TTTR record, what each is used for, and which photon-data tool (Tools → Photon data) changes which clock; ALEX Creator, Micro-time Shifter, Photon Table, Count Rate Analysis and Audifier.
 tags: [concepts, tttr, photons]
 anchor: concept-tttr-stream-tools
 ---
@@ -10,7 +10,7 @@ anchor: concept-tttr-stream-tools
 # The two clocks of a photon record
 
 A TTTR file holds one record per detected photon: the detector (routing channel), the **macro time** $t$ and the
-**micro time** $\tau$. The tools of the **Tools › Photon data** ribbon group act on this stream before any analysis
+**micro time** $\tau$. The tools of the **Tools → Photon data** ribbon group act on this stream before any analysis
 interprets it; each is a tool of its own.
 
 | clock | scale | wraps | builds |
@@ -24,10 +24,10 @@ easy to misread.
 ## The tools
 
 - **ALEX Creator** folds alternation encoded in the macro time into the micro time,
-  $\varphi = (t - s)\bmod T$, so PIE pipelines can gate the excitation windows. A wrong period $T$ smears the folded
+  $\varphi = (t - s)\ \mathrm{mod}\ T$, so PIE pipelines can gate the excitation windows. A wrong period $T$ smears the folded
   phase histogram without raising an error ({ref}`concept-us-alex`).
 - **Micro-time Shifter** applies a global and a per-channel cyclic offset,
-  $\tau' = (\tau + s_\mathrm{global} + s_c)\bmod N$, to put detectors with different delays on one axis
+  $\tau' = (\tau + s_\mathrm{global} + s_c)\ \mathrm{mod}\ N$, to put detectors with different delays on one axis
   ({ref}`concept-microtime-shift`).
 - **Photon Table** lists the records (routing channel, micro time, macro time) with a channel filter.
 - **Count Rate Analysis** reports per-detector count rates $N_c/T_\mathrm{meas}$ over many files, the quickest check for a
@@ -35,7 +35,7 @@ easy to misread.
 - **Audifier** plays the stream; blinking, bursts and afterpulsing sound different.
 
 Count Rate Analysis and Audifier each carry the detector editor (routing, PIE windows, reading calibration, LUTs); a
-setup saved there by name is in the setup library every tool reads. File-level operations (split, convert, header) live in [File tools](file_tools.md) (File › Data).
+setup saved there by name is in the setup library every tool reads. File-level operations (split, convert, header) live in [File tools](file_tools.md) (File → Data).
 
 ## Rules of thumb
 

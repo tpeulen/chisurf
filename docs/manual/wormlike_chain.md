@@ -22,17 +22,21 @@ parameterised by its **contour length** $l$ (how much chain there is) and
 its **persistence length** $l_p$ (how far along it a direction is
 remembered).
 
-Choose it in the model selector as **FRET: FD (Worm-like chain)**.
+Choose it in the **Model** list of a TCSPC fit as `FRET: worm-like chain`.
 
 ## What the model computes
 
-ChiSurf evaluates the radial distribution function of the worm-like chain from
-the multi-piece solution of Becker, Rosa & Everaers, *Eur. Phys. J. E*
-**32** (2010) 53-69
-([10.1140/epje/i2010-10596-0](https://doi.org/10.1140/epje/i2010-10596-0)),
-on the model's own $R_{DA}$ axis. It uses the end-to-end *vector* density without the factor $4\pi R^2$, so short distances weigh more than in the distance distribution $p(R)$: with the default lengths the mean distance is 34.6 Å instead of 52.1 Å (linear axis). Fitted lengths are therefore comparable with each other, not with literature values. The weights are then converted into a FRET-induced donor decay in the usual way: every distance
-contributes a transfer rate $k_T = (1/\tau_D)(R_0/R)^6$, and the decay is
-the amplitude-weighted sum over the distribution.
+ChiSurf evaluates the interpolation formula of Becker, Rosa and Everaers
+{cite}`becker2010` for the end-to-end vector of the chain on the distance
+axis of the model. The equation, its check against the exact second moment,
+and the weight that each distance gets in the fit are in
+{ref}`the theory of the model <concept-wlc>`. Persistence lengths fitted
+with a version before release 26.1 are too long:
+{ref}`the paragraph on the weights <concept-wlc-weights>` says why. The weights are then
+converted into a donor decay as for every distance distribution: each distance
+contributes the transfer rate
+$k_\mathrm{RET} = (1/\tau_0)\,(R_0/R_{DA})^6$, and the decay is the weighted
+sum over the distances ({ref}`concept-distance-distributions-summary`).
 
 The stiffness enters as the ratio $\kappa = l_p / l$; a chain much longer
 than its persistence length is flexible and its end-to-end distribution
@@ -45,7 +49,7 @@ narrow, strongly peaked distribution.
 | --- | --- |
 | `l` | Contour length of the chain in Å (default 100). For a polypeptide, about 3.5 Å per residue between the labelling positions. |
 | `lp` | Persistence length in Å (default 30). Denatured proteins are usually described with a few Å; double-stranded DNA with ~500 Å. |
-| `w` | Width of the dye-linker distribution in Å (default 6), used only when the linker option is switched on. The linker adds its own spread on top of the chain's, and ignoring it biases $l_p$ low. |
+| `w` | Width of the dye-linker distribution in Å (default 6), used only when **Use dye linker** in the box **Chain** is switched on. The linker adds its own spread on top of the chain's, and ignoring it biases $l_p$ low. |
 
 Both lengths are fitted like any other parameter, and both are strongly
 correlated with the Förster radius: fix $R_0$ from the dye pair before

@@ -63,8 +63,8 @@ uncertainties are supported.
 
 ### The H2MM tool
 
-Step *3.1 Burst segmentation (H2MM)* (tick *Advanced*) of **Spectroscopy ▸
-Single-Molecule ▸ Burst Analysis** (no menu entry of its own;
+Step *3.1 Burst segmentation (H2MM)* (tick *Advanced*) of **Spectroscopy →
+Single-Molecule → Burst Analysis** (no menu entry of its own;
 `python -m chisurf.emtk --plugin burst_h2mm` opens it alone). The left dock has two
 tabs. **H2MM settings** has the action buttons (**Run H2MM**,
 **Restart**, **Stop**, **Bootstrap**, **LL scan**, **Save plot**, **Dwells in ndX**,

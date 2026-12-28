@@ -13,6 +13,21 @@ The alternation, the four ALEX streams and the titration model are in
 {ref}`concept-us-alex`; the burst observables in {ref}`concept-smfret-bursts`.
 :::
 
+:::{admonition} At a glance
+:class: tip
+**Aim.** Go from the photon files of a µs-ALEX measurement to corrected FRET efficiencies and
+stoichiometries of single molecules.
+
+**Data.** One or more photon files recorded with alternating laser excitation. Without a file:
+**Load example**.
+
+**Time.** About 5 minutes in Simple mode; about 30 minutes for a first pass through Advanced mode.
+
+**Result.** One `.pto` container with the bursts, their background, the correction factors and
+the cleaned population. The numbers of the example are in
+[Check your result](#check-your-result).
+:::
+
 ## What it is
 
 **Spectroscopy → Single-Molecule → ALEX Suite** is the workflow the old ALEX-Suite program had, in the
@@ -33,7 +48,7 @@ front of it, and like Burst Analysis it has a **Simple** and an **Advanced** mod
 **Simple** (the default) has two steps and asks for nothing:
 
 1. **Files** — drop your µs-ALEX measurements (or pick them in the **Input** section; or
-   **Load example**, a simulated stream whose answer is known). The analysis starts on arrival.
+   **Load example** at the top left, a simulated stream whose answer is known). The analysis starts on arrival.
 2. **Results** — every step runs by itself with the choices the headless µs-ALEX batch makes,
    and each choice is listed with its outcome:
 
@@ -61,6 +76,24 @@ For short bursts open *Advanced*, step 4.2, set **Window length** on the SVA tab
 periods (0.2 ms at 100 µs), run it again, and then run the cleanup.
 
 The same run headless: `chisurf.plugins.burst.alex_suite.api.auto.run_auto(files)`.
+
+### Check your result
+
+Press **Load example** in Simple mode. The example is simulated with fixed random numbers: two
+FRET species with $E$ = 0.25 and 0.75, donor-only and acceptor-only molecules, and a background
+of 0.65 kHz in each of the three streams. The **Results** list shows on every computer:
+
+| Step | Result |
+|---|---|
+| Alternation | period 8000 macro-time units (100 µs); donor channel 0, acceptor channel 1; donor-excitation gate 235:3685, acceptor-excitation gate 4235:7685 |
+| Burst search | 491 bursts; background 3.06 kHz from the inter-photon tail |
+| Background | `G\|G` 0.66 kHz, `R\|G` 0.66 kHz, `R\|R` 0.67 kHz |
+| Accurate FRET | α 0.000, β 1.089, γ 0.944, δ 0.059 |
+| FRET variance (BVA) | 36 of 451 tested bursts dynamic at the 95 % static bound |
+| Stoichiometry variance (SVA) | 8 of 17 tested bursts dynamic at the 95 % static bound |
+| Cleanup | 363 bursts with 0.3 ≤ S ≤ 0.75, of which 327 (90.1 %) are kept |
+
+The three background rates agree with the simulated 0.65 kHz within 3 %.
 
 ## Advanced mode: every step, every control
 
@@ -153,7 +186,7 @@ too; this step only drives it and publishes the detector setup.
 :name: fig-alex-suite-alternation
 :width: 95%
 
-The alternation step on the shipped example (**Load example** in *2. Files*,
+The alternation step on the shipped example (**Load example** at the top left,
 then **Next**): period 8000 macro-time units = 100 µs, donor gate 235:3685,
 acceptor gate 4235:7685. The folded *intensity* has no laser-off gap — as in real
 µs-ALEX — but the two detectors swap: donor bright in the first shaded gate,
@@ -285,7 +318,7 @@ It reads a `.bur` table or a `.pto` run (`m000.pto/sliding_window_All 0.1500#60`
 and writes the files beside *stem*; `--parts` selects a subset of
 `meta,hist_E,hist_S,hist_2D,original_bursts`. In Python the same writer is
 `chisurf.plugins.burst.alex_suite.api.legacy_export.write_legacy_export`.
-**File › Data › Legacy Export** writes the same files from a container run in a
+**File → Data → Legacy Export** writes the same files from a container run in a
 window ([Exporting burst data](34_exporting_burst_data.md)).
 
 ## Headless

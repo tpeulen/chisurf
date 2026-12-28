@@ -31,7 +31,7 @@ to 512, fit window channels 55:480) and its donor–acceptor partner
 **Tools → Calculators → 📉 F-Test** (manifest address `Tools:Calculators:F-Test`).
 The toolbar holds **From fit**,
 **Load example** (a simulated two-lifetime decay fitted both ways), **Guide**
-and **?**, which opens the formulas.
+and **Help**, which opens the formulas.
 
 ```{figure} figures/f_test_tool.png
 :name: fig-f-test-tool
@@ -61,8 +61,8 @@ the confidence. Typed values work the same way.
 * **χ²(1)**, **n₁** — reduced $\chi^2$ and degrees of freedom of the simpler
   model.
 * **χ²(2)**, **n₂** — the same for the more complex model.
-* **confidence** — $F_\text{cdf}(\chi^2_{r,1}/\chi^2_{r,2};\ n_1, n_2)$.
-  Editing **χ²(2)**, **n₁** or **n₂** recomputes it. Editing **confidence** (or
+* **Confidence level** — $F_\text{cdf}(\chi^2_{r,1}/\chi^2_{r,2};\ n_1, n_2)$.
+  Editing **χ²(2)**, **n₁** or **n₂** recomputes it. Editing **Confidence level** (or
   **χ²(1)**) does the inverse: it solves for the **χ²(2)** the complex model must
   reach, $\chi^2_{r,1}/F_\text{ppf}(\text{conf};\ n_1, n_2)$, and writes it into
   **χ²(2)**, overwriting what you loaded.
@@ -72,11 +72,11 @@ complex, so it exceeds one exactly when the extra parameters help.
 
 ### χ²-max — upper limit from one fit
 
-* **χ² min**, **params**, **ν (dof)**, **confidence** — a fit's minimum, its
+* **χ² min**, **Parameters**, **ν (dof)**, **Confidence level** — a fit's minimum, its
   free-parameter count $p$, $\nu$, and a level.
 * **χ² max** — $\chi^2_\text{min}(1 + p/\nu\,F(p, \nu; \text{conf}))$: every
   parameter set with $\chi^2_r$ below this is inside the joint confidence region.
-  For the interval of *one* parameter set **params** to 1; the loaded value is
+  For the interval of *one* parameter set **Parameters** to 1; the loaded value is
   the fit's full free-parameter count, which describes the joint region of all
   of them.
 
@@ -307,7 +307,7 @@ FCS curves; nothing stops you from ticking both (see *Known defects*).
   [parameter uncertainty](../concepts/parameter_uncertainty.md).
 - Guides: {doc}`10_lifetime_anisotropy_fitting` for building a lifetime template
   fit; {doc}`77_phasor_calculator` for a fit-free look at the same decays.
-- Tools: `chisurf/plugins/core/f_test/` (Tools › Calculators › F-Test),
-  `chisurf/plugins/core/batch_analysis/` (Tools › Wizards › Batch Analysis);
+- Tools: `chisurf/plugins/core/f_test/` (Tools → Calculators → F-Test),
+  `chisurf/plugins/core/batch_analysis/` (Tools → Wizards → Batch Analysis);
   `chisurf/core/math/statistics.py` for `f_test_confidence`, `f_test_chi2r` and
   `chi2_max`.

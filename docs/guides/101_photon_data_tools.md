@@ -1,11 +1,11 @@
 ---
 type: Guide
-title: The photon-data tools and count rates (Tools › Photon data)
-description: 'Where the photon-level TTTR tools live (Tools › Photon data: ALEX Creator, Audifier, Count Rate Analysis, Microtime Shifter, Photon Table), which clock each one acts on, how each tool keeps its own detector setup, and a count-rate check across many files from the GUI, the CLI and Python.'
+title: The photon-data tools and count rates (Tools → Photon data)
+description: 'Where the photon-level TTTR tools live (Tools → Photon data: ALEX Creator, Audifier, Count Rate Analysis, Microtime Shifter, Photon Table), which clock each one acts on, how each tool keeps its own detector setup, and a count-rate check across many files from the GUI, the CLI and Python.'
 tags: [guides, photons, tttr, gui, cli, headless, python]
 ---
 
-# The photon-data tools and count rates (Tools › Photon data)
+# The photon-data tools and count rates (Tools → Photon data)
 
 **What you get:** the tools that act on a photon stream before an analysis interprets it, each a button of its own in
 the **Tools** ribbon tab, group **Photon data**, and a per-detector count-rate check over many files.
@@ -32,18 +32,18 @@ after the laser pulse). Bursts and correlations use the first, lifetimes and dec
 | **Count Rate Analysis** | counts photons per detector over the macro time | below |
 | **Audifier** | plays the stream, draws its micro-time waterfall | [Audifier](94_tttr_audifier.md) |
 
-File-level operations (split and convert, header editing, `.pto` packing, time windows) are in **File › Data**.
+File-level operations (split and convert, header editing, `.pto` packing, time windows) are in **File → Data**.
 
 ## Detector setups
 
 Count Rate Analysis and Audifier read photons per **detector**, so each carries the full detector editor (routing
 channels, PIE windows, reading routine, LUTs). A setup saved there (**Save**, with a name) goes into the setup library
-that every tool reads, so define it once and pick it by name in the next tool. **File › Setup › Settings** edits the same
+that every tool reads, so define it once and pick it by name in the next tool. **File → Setup → Settings** edits the same
 library.
 
 ## Count rates over many files
 
-1. **Tools › Photon data › Count Rate Analysis**.
+1. **Tools → Photon data → Count Rate Analysis**.
 2. In **Detector channels**, pick a saved **Setup** or define the detectors: set the **File Type**, add a detector and
    enter its routing channels.
 3. **Add files** (or **Folder…**, or drop files on the list) to queue the measurements.

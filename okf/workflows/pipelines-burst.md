@@ -24,7 +24,7 @@ must come back.
 | µs-ALEX, macro time only | `test_us_alex_from_the_raw_file_to_the_factors` | period measured, then folded |
 | cw (one laser) | `test_one_laser_calibrates_the_leakage_alone` | no S: only alpha can be found |
 | polarised, four channels | `test_lifetimes_with_irf_buffer_and_reference_dye` | with buffer, water, reference dye |
-| PTU, HT3, SPC-130, Photon-HDF5, `.pto` | `test_every_format_gives_the_same_bursts` | same bursts; `.sm` has no micro time |
+| PTU, HT3, SPC-130, the photon files of phconvert, `.pto` | `test_every_format_gives_the_same_bursts` | same bursts; `.sm` has no micro time |
 | three files of one measurement | `test_three_files_hold_the_bursts_of_the_whole_measurement`, `test_every_file_of_a_measurement_is_analysed` | |
 | files with different clocks in one batch | `test_files_with_different_clocks_keep_their_own_times` | |
 | container moved to another folder, original gone | the `run` fixture of `test_burst_paths.py` | photons and setup are in the container |

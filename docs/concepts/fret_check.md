@@ -3,8 +3,10 @@ type: Concept
 title: FRET check — is this smFRET measurement usable?
 description: How the FRET check detects the experiment from the photons, finds and reduces the bursts, corrects E and S, and grades the measurement with a fixed set of quality checks.
 tags: [concepts, fret, smfret, bursts]
+anchor: concept-fret-check
 ---
 
+(concept-fret-check)=
 # FRET check — is this smFRET measurement usable?
 
 The FRET check (`chisurf/plugins/burst/fret_check/`) answers one question about a
@@ -99,6 +101,11 @@ the factors from the measurement:
   populations, the FRET populations' $1/S$ against $E$).
 * **cw** — only the leakage α, from the bursts with $E < 0.15$ (at least 20 of them,
   `tttrlib.leakage_from_donor_only`); γ, β and δ need a reference and stay as typed.
+
+A factor that the data do not determine keeps its value: α without enough donor-only bursts, δ
+without enough acceptor-only bursts. The other factors are found with that value. The status line
+names such factors (*… not determined by the data, value kept*), and the result lists them
+under `factors_kept`.
 
 ## 4. The quality checks
 

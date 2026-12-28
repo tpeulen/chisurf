@@ -63201,8 +63201,36 @@ so a run started here can be finished anywhere.
             <translation type="unfinished" />
         </message>
         <message>
+            <source>G|G gates</source>
+            <translation>Janelas G|G</translation>
+        </message>
+        <message>
+            <source>Micro-time gates of G|G in channels, start:stop with stop excluded, comma separated. Empty: every photon of the G|G channels.</source>
+            <translation>Janelas de microtempo de G|G em canais, início:fim sem incluir o fim, separadas por vírgulas. Vazio: todos os fotões dos canais G|G.</translation>
+        </message>
+        <message>
+            <source>Micro-time gates of R|G in channels, start:stop with stop excluded, comma separated. With PIE or ALEX the donor-excitation window; without it the directly excited acceptor counts as FRET. Empty: every photon of the R|G channels.</source>
+            <translation>Janelas de microtempo de R|G em canais, início:fim sem incluir o fim, separadas por vírgulas. Com PIE ou ALEX, a janela de excitação do dador; sem ela, o aceitador excitado diretamente conta como FRET. Vazio: todos os fotões dos canais R|G.</translation>
+        </message>
+        <message>
+            <source>No bursts found: lower the threshold or the smallest number of photons in 2. Burst Selection</source>
+            <translation>Nenhuma rajada encontrada: baixe o limiar ou o número mínimo de fotões em 2. Burst Selection</translation>
+        </message>
+        <message>
+            <source>Routing channels of R|G, counted as acceptor photons, comma separated. This is colour 1. Photons in neither stream are dropped.</source>
+            <translation>Canais de encaminhamento de R|G, contados como fotões do aceitador, separados por vírgulas. É a cor 1. Os fotões que não estão em nenhum dos dois fluxos são descartados.</translation>
+        </message>
+        <message>
+            <source>R|G gates</source>
+            <translation>Janelas R|G</translation>
+        </message>
+        <message>
             <source>Shell panes work on macOS and Linux only. Press Python for a Python console.</source>
             <translation type="unfinished" />
+        </message>
+        <message>
+            <source>The bursts are from before the last change of the setup, files or search settings: run 2. Burst Selection again</source>
+            <translation>As rajadas são anteriores à última alteração da configuração, dos ficheiros ou das definições de pesquisa: execute de novo 2. Burst Selection</translation>
         </message>
         <message>
             <source>Update Available</source>
@@ -63239,6 +63267,14 @@ so a run started here can be finished anywhere.
         <message>
             <source>Give the selected data to {tool}.</source>
             <translation>Passar os dados selecionados para {tool}.</translation>
+        </message>
+        <message>
+            <source>left out, no bursts: {files}</source>
+            <translation>omitidos, sem rajadas: {files}</translation>
+        </message>
+        <message>
+            <source>this step reads the first of {n} measurements</source>
+            <translation>este passo lê a primeira de {n} medições</translation>
         </message>
         <message>
             <source>{tool} does not take this data.</source>

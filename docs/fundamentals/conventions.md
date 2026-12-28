@@ -19,6 +19,96 @@ correct.
 Read it when a number from a paper does not reproduce: more often than not the
 formula is right and the convention is not.
 
+(symbols-and-units)=
+## Symbols and units used everywhere
+
+This table is the reference for the whole documentation: every page uses these
+symbols with these units. The last column gives the name under which the
+program shows the quantity, in a model editor or as a column of a table. The
+sections after the table translate from the notation of other authors.
+
+| Symbol | Quantity | Unit | In the program |
+|---|---|---|---|
+| **Time** | | | |
+| $t$ | time after the excitation pulse (micro-time) | ns | time axis of a decay |
+| $\tau$ (as argument) | lag time of a correlation function | ms | time axis of a correlation curve |
+| | macro-time, burst duration | ms | `Duration (ms)` |
+| **Decays** | | | |
+| $F(t)$ | fluorescence decay of the sample, before convolution | photons | |
+| $\tau_i$ | fluorescence lifetime of species $i$ | ns | `τ_L,i` |
+| $x_i$ | fraction of species $i$ | 1 | `x_L,i` |
+| $\langle\tau\rangle_x$, $\langle\tau\rangle_F$ | species-weighted and fluorescence-weighted average lifetime | ns | `<tau>x`, `<tau>F` |
+| $\mathrm{IRF}(t)$ | instrument response function | photons | **IRF** |
+| $n_0$ | scale of the model: photons per nanosecond at time zero; $n_0\langle\tau\rangle_x$ is the number of fluorescence photons | photons/ns | `n_0` |
+| $sc$ | scattered light: the IRF of area 1 times $sc$ is added to the decay; $n_0\,sc$ is the number of scattered photons | ns | `sc` |
+| $bg$ | constant background per time channel | photons | `bg` |
+| $ts$ | time shift of the IRF | time channels | `ts` |
+| | width of a time channel; laser repetition rate | ns; MHz | `dt`; `rep` |
+| **Anisotropy** | | | |
+| $r(t)$ | anisotropy decay | 1 | |
+| $r_0$, $r_\infty$ | fundamental and residual anisotropy | 1 | `r0` |
+| $\rho_i$ | rotational correlation time | ns | `ρ_i` |
+| $b_i$ | anisotropy amplitude of rotation $i$ | 1 | `b_i` |
+| $G$ | G-factor | 1 | `g` |
+| $l_1$, $l_2$ | mixing of the polarizations by the objective | 1 | `l1`, `l2` |
+| VV, VH | decays polarized parallel and perpendicular to the excitation | | `vv`, `vh` |
+| **FRET** | | | |
+| $E$ | FRET efficiency | 1 | `E_FRET`, `E` |
+| $R_{DA}$ | distance between donor and acceptor | Å | `R_DA,i` |
+| $R_0$ | Förster radius | Å | `R_0` |
+| $\kappa^2$ | orientation factor | 1 | `κ^2` |
+| $k_\mathrm{FRET}$ | rate constant of the transfer | ns⁻¹ | |
+| $\tau_{D(0)}$ | lifetime of the donor without acceptor | ns | `τ_L,i` in the box **Donor** |
+| $\tau_0$ | donor lifetime that belongs to the quantum yield used for $R_0$ | ns | `τ_0` |
+| $\tau_{DA}$ | lifetime of the donor with acceptor | ns | |
+| $x_{D(0)}$ | fraction of molecules without acceptor | 1 | `x_D,0` |
+| $\sigma_{DA}$ | width (standard deviation) of a Gaussian distance distribution | Å | `w_i` |
+| $Q_D$, $Q_A$ | fluorescence quantum yield of donor and acceptor | 1 | |
+| $\langle R_{DA}\rangle$, $\langle R_{DA}\rangle_E$, $R_{mp}$ | mean distance, efficiency-averaged distance, distance between the mean dye positions | Å | |
+| **Single-molecule bursts** | | | |
+| $I_{DD}$, $I_{DA}$, $I_{AA}$ | photons of a burst in the detectors `G\|G`, `R\|G`, `R\|R` | photons | `Number of Photons (G\|G)`, `(R\|G)`, `(R\|R)` |
+| $B_{DD}$, $B_{DA}$, $B_{AA}$ | background count rates of the same detectors | kHz | `Bg_<detector>` |
+| $F_{DD}$, $F_{DA}$, $F_{AA}$ | signals after background subtraction (and, for $F_{DA}$, after cross-talk and direct excitation) | photons | |
+| $E_\mathrm{PR}$ | proximity ratio (uncorrected) | 1 | `Proximity Ratio` |
+| $S_\mathrm{PR}$, $S$ | stoichiometry, uncorrected and corrected | 1 | `Stoichiometry` |
+| $\alpha$ | cross-talk of donor emission into the acceptor detector | 1 | `α (leakage)` |
+| $\delta$ | direct excitation of the acceptor by the donor laser | 1 | `δ (dir. exc.)` |
+| $\gamma$ | ratio of the detection efficiencies and quantum yields of acceptor and donor | 1 | `γ` |
+| $\beta$ | ratio of the excitation rates of the two lasers | 1 | `β` |
+| $N$ (bursts, PDA) | number of photons of a burst or time window | photons | `Number of Photons` |
+| **Correlation** | | | |
+| $G(\tau)$ | correlation function | 1 | |
+| $N$ (FCS) | mean number of molecules in the effective volume | 1 | `N` |
+| $\tau_D$ | diffusion time | ms | `td`, `τ_D[ms]` |
+| $D$ | diffusion coefficient | µm²/s | `D[µm²/s]` |
+| $w_{xy}$, $w_z$ | lateral and axial $1/e^2$ radius of the focus | nm | `w_r[nm]`, `w_z[nm]` |
+| $s$ | shape of the focus, $w_z/w_{xy}$ | 1 | `s` |
+| $b$ | offset of the correlation curve ($G$ at long lag times) | 1 | `b` |
+| $V_\mathrm{eff}$ | effective volume | fL | `V_eff[fL]` |
+| $c$ | concentration | nM | `c[nM]` |
+| $\varepsilon$ | brightness: count rate per molecule | kHz | `ε[kHz]` |
+| **DEER** | | | |
+| $V(t)$ | DEER trace, normalised to 1 at the start | 1 | |
+| $t$ (DEER) | time of the pump pulse; $t_0$ is its zero | µs | time axis of a DEER trace; `t_0[µs]` |
+| $r$ | distance between the two spins | Å | `r_1[Å]`, axis of $P(r)$ |
+| $P(r)$ | distance distribution of the spin pair, area 1 | Å⁻¹ | tab **P(r) 95% CI** of a fit window |
+| $\lambda$ | modulation depth | 1 | `λ` |
+| $k$ | decay rate of the background | µs⁻¹ | `k[µs^-1]` |
+| $\nu$, $\sigma$ | distance of the mean positions and spread of a Rice distribution | Å | `ν[Å]`, `σ[Å]` |
+| $\alpha$ (regularisation) | weight of the smoothness or of the entropy | 1 | `α` |
+| **Imaging** | | | |
+| $g$, $s$ (phasor) | phasor coordinates of a decay | 1 | `g`, `s` |
+| | pixel dwell time; line time; frame time | µs; ms; s | |
+| **Fitting** | | | |
+| $\chi^2$, $\chi^2_r$ | sum of squared weighted residuals; the same divided by the degrees of freedom | 1 | `χ²ᵣ` |
+| $w_k$ | weighted residual of data point $k$ | 1 | page *Residuals* of a fit window |
+
+Some models that were taken over from other programs keep the units of their
+origin; their parameter tables say so. The correlation models whose names end
+in `(D, triplet)`, `(tauD, triplet)` and similar expect diffusion and triplet
+times in microseconds and focus sizes in micrometres
+({ref}`concept-fcs-correlation`).
+
 ## The excited state
 
 | Quantity | ChiSurf | In code / UI | Also written |
@@ -31,8 +121,8 @@ formula is right and the convention is not.
 | Decay amplitude of species $i$ | $a_i$ | `x…` | $\alpha_i$, $A_i$, $B_i$ |
 | Species fraction | $x_i = a_i/\sum_j a_j$ | `x…` | $\alpha_i$ (normalized) |
 | Intensity fraction | $f_i = a_i\tau_i/\sum_j a_j\tau_j$ | — | $\beta_i$ |
-| Species-weighted average | $\langle\tau\rangle_x$ | — | $\bar\tau$, $\tau_\text{amp}$, $\langle\tau\rangle_1$ |
-| Intensity-weighted average | $\langle\tau\rangle_f$ | — | $\tau_\text{int}$, $\langle\tau\rangle_2$ |
+| Species-weighted average | $\langle\tau\rangle_x$ | `<tau>x` | $\bar\tau$, $\tau_\text{amp}$, $\langle\tau\rangle_1$ |
+| Fluorescence-weighted average | $\langle\tau\rangle_F$ | `<tau>F` | $\tau_\text{int}$, $\langle\tau\rangle_2$ |
 
 :::{warning}
 $\tau_0$ is used in the literature both for the natural lifetime $1/\Gamma$ and
@@ -102,19 +192,25 @@ quantum yield. A tabulated $R_0$ is therefore not a constant of the dye pair
 |---|---|---|---|
 | Correlation function | $G(\tau)$ | — | $g^{(2)}(\tau)$, $G(\tau)-1$ |
 | Number of molecules | $N$ | `N` | $\langle N\rangle$, $1/G(0)$ |
-| Diffusion time | $\tau_D$ | `tauD` | $\tau_\text{diff}$, $\tau_d$ |
-| Lateral beam waist | $w_{xy}$ | `w_r` | $\omega_0$, $\omega_{xy}$, $r_0$ |
-| Axial beam waist | $w_z$ | `w_z` | $\omega_z$, $z_0$ |
-| Structure / aspect parameter | $\gamma$ | — | $p$, $s$, $\kappa$, $S$ |
-| Anomalous exponent | $\alpha$ | — | $\alpha$ |
+| Diffusion time | $\tau_D$ | `td`, `τ_D[ms]`; `tau_D` in the entries taken over from PAM | $\tau_\text{diff}$, $\tau_d$ |
+| Lateral radius of the focus | $w_{xy}$ | `w_r[nm]`; `w_r` | $\omega_0$, $\omega_{xy}$, $w_0$, $r_0$ |
+| Axial radius of the focus | $w_z$ | `w_z[nm]`; `w_z` | $\omega_z$, $z_0$ |
+| Shape of the focus, $w_z/w_{xy}$ | $s$ | `s`; `p` in the entries taken over from PAM | $p$, $\kappa$, $S$, $\omega$; structure parameter, aspect ratio |
+| Anomalous exponent | $\alpha$ | `alpha` | $\alpha$ |
 
 :::{warning}
-Five collisions matter in practice, because both readings are plausible in a
+Seven collisions matter in practice, because both readings are plausible in a
 multiparameter experiment:
 
-- $\gamma$ is the FRET detection-correction factor **and** the FCS structure
-  parameter $w_z/w_{xy}$.
-- $\alpha$ is FRET leakage **and** the anomalous-diffusion exponent.
+- $\gamma$ is the FRET detection-correction factor; in the literature of FCS
+  and photon-counting histograms $\gamma$ is the shape factor of the detection
+  volume, $2^{-3/2} = 0.354$ for a three-dimensional Gaussian.
+- $s$ is the shape $w_z/w_{xy}$ of the focus in FCS **and** the second phasor
+  coordinate in imaging.
+- $\alpha$ is FRET leakage, the anomalous-diffusion exponent **and** the
+  regularisation weight of the model-free DEER and maximum-entropy fits.
+- $\sigma$ is the width of a Gaussian distance distribution (`w_i` in the FRET
+  models) **and** the spread of a Rice distribution in DEER.
 - $\tau_D$ is the FCS diffusion time; the donor-only *lifetime* is written
   $\tau_{D(0)}$ here for exactly this reason.
 - $r_0$ is the fundamental anisotropy; some FCS literature uses $r_0$ for the

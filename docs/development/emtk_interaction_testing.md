@@ -54,7 +54,7 @@ Run targeted files through the project test environment:
 
 ```sh
 CHISURF_SETTINGS_DIR=/tmp/chisurf-ui-check \
-PYTHONPATH="/Users/tpeulen/dev/emtk:modules/chimol:modules/mmfdb/src:." \
+PYTHONPATH="<folder of emtk>:modules/chimol:modules/mmfdb/src:." \
 pixi run -e test python -m pytest test/gui/test_autoform_state.py -q
 ```
 

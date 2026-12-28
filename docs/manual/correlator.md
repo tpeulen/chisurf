@@ -17,15 +17,15 @@ The two-channel example, cut into six pieces.
 ```
 
 1. Pick the two channels **A** and **B** from the channel definitions, or type detector numbers into
-   **Ch A** and **Ch B**. The same channel twice gives an autocorrelation. **µt A** and **µt B** restrict
-   each to micro-time windows, for example `0-100;200-300`.
-2. Set the lag times: **Bins** per cascade and the number of **Cascades**. Each cascade doubles the width of
+   **Channels A** and **Channels B**. The same channel twice gives an autocorrelation. **Micro times A**
+   and **Micro times B** restrict each to micro-time windows, for example `0-100;200-300`.
+2. Set the lag times: **Bins per cascade** and the number of **Cascades**. Each cascade doubles the width of
    the bins.
 3. Set **Splits**, the number of pieces. Each piece must be much longer than the longest lag time you want
    to use.
 4. Press **Correlate**.
 
-**Fine** correlates with the resolution of the micro time, **Method** chooses the algorithm of tttrlib,
+**Use the micro times** correlates with the resolution of the micro time, **Method** chooses the algorithm of tttrlib,
 **FCS Preset** and **Load filters…** take saved channels and photon filters.
 
 The curves are written to the folder `cr5` beside the data, one file per piece with the settings used.

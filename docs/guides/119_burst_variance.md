@@ -22,6 +22,22 @@ A class is 1 for a static burst (its SD within its own static bound), 0 for a dy
 −1 for an untested one (fewer than two slices). The theory, including why the bound is per burst
 and not the shot-noise line, is in [burst variance](../concepts/burst_variance.md).
 
+:::{admonition} At a glance
+:class: tip
+**Aim.** Find the bursts in which the FRET efficiency, the stoichiometry or the anisotropy changes
+during the burst.
+
+**Data.** A burst run in a measurement container (`m.pto/<run>`). SVA needs the detector of the
+acceptor excitation (`R|R`), AVA needs detectors with separate VV and VH channels.
+
+**Time.** About 10 minutes.
+
+**Result.** Per burst and analysis a standard deviation and a class (1 static, 0 dynamic,
+−1 untested), stored beside the bursts. A static sample gives about 5 % dynamic bursts at the
+*Static bound* 0.95; a worked example with numbers is in the
+[BVA guide](08_burst_variance_analysis.md#check-your-result).
+:::
+
 ## The tool
 
 1. Pick a burst run in the **Input** section (or *Open in…* on a run in the Datasets view).

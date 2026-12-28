@@ -210,6 +210,11 @@ Two failure modes deserve naming:
 
 ## Caveats
 
+* **Two molecules in one burst look like a transition.** Overlapping molecules raise the
+  fitted rates. In a simulation with exchange at 500 and 1000 s⁻¹ the rates came back up to
+  about 20 % too high, and a static mixture of the same two states gave rates below a tenth
+  of the true ones (`test/pipelines/test_burst_later_steps.py`). Fit a static sample as a
+  control: its rates are the smallest ones that mean anything.
 * Efficiencies fitted here are **apparent** — uncorrected for leakage, direct
   excitation and detection efficiency. Calibrate ({doc}`accurate_fret`) and
   interpret them in the same frame.

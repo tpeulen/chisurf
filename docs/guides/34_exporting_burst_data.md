@@ -38,7 +38,7 @@ the old layouts, you ask for it once, explicitly. Theory: {doc}`../concepts/lega
 
 ### Legacy Export
 
-**File › Data › Legacy Export** (`chisurf/plugins/core/legacy_export/`) is the
+**File → Data → Legacy Export** (`chisurf/plugins/core/legacy_export/`) is the
 dedicated way out:
 
 1. **Open…** a `.pto` container, drop one on the window, or press **🧪 Load

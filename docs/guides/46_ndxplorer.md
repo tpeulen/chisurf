@@ -55,7 +55,7 @@ is one burst; each numeric column is a selectable axis.
 (guide-ndx-in-chisurf)=
 ### ndX in ChiSurf
 
-In ChiSurf, **Tools › Views › ndX** (the ribbon button) opens the same emtk
+In ChiSurf, **Tools → Views → ndX** (the ribbon button) opens the same emtk
 application in a ChiSurf window. Messages ("Loaded 500 rows from …", what a
 fit or a save did) appear in the **status bar** along the window's bottom edge,
 with the axes — and, over the map, the point under the pointer — at its right. So do the tools that hand ndX a table: the
@@ -63,17 +63,17 @@ trace browser's one-click ndX, the MMFDB admin's *Open in ndX*, the imaging
 tools' pixel table, H2MM's dwell table, the burst-selection output and the
 ALEX Suite's E–S step. Hosted, the window gets what only ChiSurf has:
 
-- **Send selection to ▸** (right-click on the map) — the gated bursts are exported as
+- **Send selection to** (right-click on the map; a submenu) — the gated bursts are exported as
   *Burst IDs* and the PDA, FCS, TCSPC-decay or PCH tool opens on them with its own
   settings, nothing is computed for you (the {ref}`bridges <concept-md-bridges>`).
-  **File › Save › Burst IDs…** exports the same IDs without opening a tool.
+  **File → Save → Burst IDs…** exports the same IDs without opening a tool.
   The IDs appear in the Datasets workspace as a **Burst IDs** folder under the burst run;
   any PDA, FCS or microtime-histogram tool takes them from there (*Input* table).
   Hover a Burst IDs row for its gates and burst count. Double-click it for the full record
   (gates, source burst table, lineage, one row per burst) in the Table Viewer; see
   {doc}`120_pda_histograms`.
-- **File › Import › From MMFDB…** — pick a burst selection registered in MMFDB
-  (you must be logged in to ChiSurf's MMFDB) and open it here. **File › Save ›
+- **File → Import → From MMFDB…** — pick a burst selection registered in MMFDB
+  (you must be logged in to ChiSurf's MMFDB) and open it here. **File → Save →
   Burst IDs…** then records the saved selection mask and gate settings in that same
   authenticated database, linked to the selected input artifact. The source
   artifact is not modified. Opening or merging another table detaches that
@@ -82,7 +82,7 @@ ALEX Suite's E–S step. Hosted, the window gets what only ChiSurf has:
   reports the failure.
 - **Open in ndX** on the right-click menu of a fit's *Chain diagnostics* panels
   opens the project's stored sampling chain here (see {doc}`39_parameter_uncertainty`
-  §10). Outside ChiSurf the same file opens through **File › Import › ChiSurf
+  §10). Outside ChiSurf the same file opens through **File → Import → ChiSurf
   project (\*.cs.pto)** or a drop; a project with several stored chains asks
   which one.
 - The **constants** appear in the **Global View** as the group *ndX*, where a
@@ -588,7 +588,7 @@ A marginal is a projection: two populations that overlap in $E$ can be well
 separated in $S$. The **Gaussian Fit** dock fits the populations in the plane
 they are actually separated in. Theory: {ref}`concept-md-2d-gaussians`.
 
-1. **View ▸ Fit Gaussians** opens the dock (the menu entry toggles it; the
+1. **View → Fit Gaussians** opens the dock (the menu entry toggles it; the
    window remembers whether it was open). **Select point** is ticked; click a
    population on the 2-D map. A component is added with its centre at the click
    and its width estimated from the bins around it, and its 1σ / 2σ / 3σ
@@ -706,8 +706,8 @@ curve with a vector) and
 Instead of paging through the axis combos, let ndX rank the views
 (theory: {ref}`concept-md-ranking`).
 
-1. Load the burst table and choose **View ▸ Find informative projections…**,
-   directly below *UMAP*; **View ▸ Find informative projections (z axis)…**
+1. Load the burst table and choose **View → Find informative projections…**,
+   directly below *UMAP*; **View → Find informative projections (z axis)…**
    ranks the third axis instead. Both entries are greyed out until a table is
    loaded, as *UMAP* is.
 
@@ -786,13 +786,13 @@ them — the equations, the playback settings and the settings of the *Find
 informative projections* windows. The status line says when the restored
 session was saved.
 
-- **File › Save session** (Ctrl+S) writes it now. The window also saves it
+- **File → Save session** (Ctrl+S) writes it now. The window also saves it
   when you open another file and when you close the window, but only if the
   view changed since it was restored or saved — opening a file and closing it
   leaves the file untouched. There is no timed autosave: the measurement keeps
   the last five sessions, and each is a state you chose to leave behind.
-- **File › Revert to saved session** goes back to the newest saved one;
-  **File › Forget session** removes them all from the file.
+- **File → Revert to saved session** goes back to the newest saved one;
+  **File → Forget session** removes them all from the file.
 - A session saved on a different table (another burst search, other columns,
   another number of bursts) is applied where it still fits; the status line
   lists what was not restored ("gate G (no column 'Tau (G|G)')", "cluster
@@ -800,10 +800,10 @@ session was saved.
 - If another program (ChiSurf) is writing the file, the save says so and the
   window carries on; save again once that program is done.
 - In the **browser** the dropped file is an in-memory copy: the session is
-  written into it, and **File › Download .pto with session** hands the file
+  written into it, and **File → Download .pto with session** hands the file
   back as a download (on a desktop it saves a copy where you choose).
 - A newer calibration wins: if a FRET calibration was stored after the session
-  (FRET › Save calibration), its constants are kept and the session's are not.
+  (FRET → Save calibration), its constants are kept and the session's are not.
 
 The window layout (docks, marginal sizes) is yours, not the measurement's, and
 stays in `~/.ndxplorer/ndxplorer_layout.json`. The session is one JSON object, `ndx_session`, of the mmfdb artifact

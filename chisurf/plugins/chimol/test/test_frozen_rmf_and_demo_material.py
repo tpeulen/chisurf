@@ -174,7 +174,7 @@ def test_get_area_of_a_selection_is_not_zero_on_a_bare_host():
     messages = []
     app.cmd.set_message_callback(messages.append)
     app.cmd.set_error_callback(lambda e: messages.append("ERROR " + e))
-    app.cmd.do("load {DATA / "solvated_fragment.pdb"}")
+    app.cmd.do("load {(DATA / "solvated_fragment.pdb").as_posix()}")
     app.cmd.do("get_area polymer")
     line = next((m for m in messages if m.startswith("get_area")), "none")
     emit("area_line", line)
@@ -207,7 +207,7 @@ def test_load_routes_a_map_to_load_map_on_a_bare_host(tmp_path):
     messages = []
     app.cmd.set_message_callback(messages.append)
     app.cmd.set_error_callback(lambda e: messages.append("ERROR " + e))
-    app.cmd.do("load {path}")
+    app.cmd.do("load {path.as_posix()}")
     emit("lines", " | ".join(messages))
     names = [str(e.get("name")) for e in app.viewer.list_objects()]
     emit("objects", ",".join(names))

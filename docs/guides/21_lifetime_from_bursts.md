@@ -146,7 +146,7 @@ tables that open in ndxplorer.
 
 ### The Burst MLE tool
 
-Step *3. Burst MLE* of **Spectroscopy ▸ Single-Molecule ▸ Burst Analysis** (no menu
+Step *3. Burst MLE* of **Spectroscopy → Single-Molecule → Burst Analysis** (no menu
 entry of its own; `python -m chisurf.emtk --plugin burst_mle_analysis` opens it alone).
 Tabs on the left: **Burst MLE** (input files, runs, detector, fit window and the
 editable parameter table), **IRF** (pattern settings), **IRF/BG files** (measured
@@ -450,7 +450,7 @@ In the pipeline the IRF of each detector is taken, in this order (Auto), from:
 2. **A scatter measurement** (Data Selection's IRF row, or a file named `H2O`,
    `water`, `Ludox`, `scatter`, `IRF` or `prompt` beside the data). The buffer
    measurement, when there is one, is scaled to the scatter's acquisition time
-   and subtracted; then the flat floor. **IRF from › IRF measurement** takes it
+   and subtracted; then the flat floor. **IRF from → IRF measurement** takes it
    when a dye is there too.
 3. **The photons outside the bursts**, fitted with a skewed Gaussian. Those
    photons are mostly fluorescence of dim molecules, not scatter, so only their
@@ -594,8 +594,8 @@ measured IRF; a new binning in the setup re-reads the files. **Save VV/VHs** wri
 (`<file>_<channels>.dat`). **IRF model** (Skewed Gaussian, the default; Gaussian; Experimental) is the
 shape that **Auto IRF/background** estimates; changing it re-estimates.
 
-**Opt** searches the VH shift, the sub-bin shifts, the IRF window and the IRF
-thresholds (**Opt iterations** in the **IRF** tab) for the lowest 2I* of the
+**Optimize settings** searches the VH shift, the sub-bin shifts, the IRF window and the IRF
+thresholds (**Optimization iterations** in the **IRF** tab) for the lowest 2I* of the
 current decay: a Latin-hypercube exploration, then a coordinate line search,
 starting from the current settings, so the result is never worse than them. The
 fit window is not searched, because a narrower window lowers 2I* by leaving out
@@ -699,13 +699,13 @@ photons a burst's ρ is biased low (−40 % at 20 photons): read it from the
 distribution or the summed decay.
 
 By default VV and VH are scored as two Poisson channels.
-**2I*: P+2S** (off by default) scores the sum $C_p + 2C_s$ instead, the rotation-free
+**2I\*: P+2S** (off by default) scores the sum $C_p + 2C_s$ instead, the rotation-free
 total intensity, with the exact likelihood of such a sum; 2I* itself is the statistic of
 {cite}`maus2001`. **BIFL scatter** subtracts a soft term for the expected background
 photons from the score. Benchmarked on simulated bursts (τ 4 ns, ρ 1.2 ns, 20-600
 photons, 0-30 % background, 400 bursts each) the four combinations agree within the
-noise: median τ bias −3 to −8 % at 20 photons, within ±1 % at 600; spread 21 → 5.5 % (0
-% background) and 38 → 9.5 % (30 %). P+2S with BIFL scatter rejects 0.5-1 % more fits.
+noise: median τ bias −3 to −8 % at 20 photons, within ±1 % at 600; spread 21 → 5.5 %
+(0 % background) and 38 → 9.5 % (30 %). P+2S with BIFL scatter rejects 0.5-1 % more fits.
 On DNA13bp_3 (5231 bursts) Poisson and P+2S give the same G|G median (2.34 ns), BIFL
 scatter moves it (Poisson + BIFL 2.90 ns, 23 fits not converged). BIFL scatter changes
 nothing on a summed decay: with the background pattern of unit area its term is nearly
