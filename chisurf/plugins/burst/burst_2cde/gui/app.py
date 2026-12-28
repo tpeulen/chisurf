@@ -34,6 +34,7 @@ from chisurf.plugins.emtk_layout import (
     action_button,
     action_caption,
     path_line,
+    plot_hint,
     tool_header,
     window_size,
 )
@@ -217,11 +218,16 @@ class BurstTwoCdeGui:
     def _draw_action_buttons(self) -> None:
         """Draw Run, Restart, Stop, and Browse actions."""
         locked = self.model.is_locked or self.model.is_running
+        reason = self.model.can_run()
 
         # Run button
         if action_button(
             "run",
-            tooltip=tr("Compute the 2CDE metric for every burst and plot FRET efficiency vs 2CDE."),
+            tooltip=tr(
+                reason
+                or "Compute the 2CDE metric for every burst and plot FRET efficiency vs 2CDE."
+            ),
+            enabled=reason is None,
         ):
             self.track("toolAction_run")
             if not locked and callable(self.on_run):
@@ -235,8 +241,11 @@ class BurstTwoCdeGui:
         # action to take (primary).
         if action_button(
             "restart",
-            tooltip=tr("Reset the analysis state and recompute the 2CDE values from scratch."),
+            tooltip=tr(
+                reason or "Reset the analysis state and recompute the 2CDE values from scratch."
+            ),
             role="primary" if attention else None,
+            enabled=reason is None,
         ):
             self.track("toolAction_restart")
             if not self.model.is_running and callable(self.on_restart):
@@ -475,6 +484,8 @@ class BurstTwoCdeGui:
                 implot.setup_axes("FRET efficiency (proximity ratio)", "2CDE")
                 implot.setup_axis_limits(implot.AXIS_X1, -0.05, 1.05)
                 implot.setup_axis_limits(implot.AXIS_Y1, 0.0, 50.0)
+                if not self.model.is_running:
+                    plot_hint(tr(self.model.can_run() or "Press Run to compute 2CDE."))
                 implot.end_plot()
 
         # Region Drop Target

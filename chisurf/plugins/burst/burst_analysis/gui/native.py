@@ -1515,7 +1515,7 @@ class BurstAnalysisHubApp(ToolHubApp):
                 if child is None or self.step_done(role):
                     continue
                 self.on_select(role, child)  # the variance computes on arrival
-                if role == "two_cde" and not child.controller.running:
+                if role == "two_cde" and not child.controller.running and not child.model.can_run():
                     self._start_two_cde(child.controller)
             except Exception as exc:  # noqa: BLE001 - a background check must not stop the pipeline
                 self.status = self._failure(role, exc)

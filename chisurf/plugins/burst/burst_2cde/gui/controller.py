@@ -61,9 +61,12 @@ class TwoCdeController:
             return
         if explicit:
             self._cache.allow()
+        reason = self.model.can_run()
         folder = Path(self.model.folder).expanduser()
-        if not self.model.folder or not is_burst_source(folder):
-            self.model.status_text = "Pick a burst run in the Input section first."
+        if reason is None and not is_burst_source(folder):
+            reason = "Pick a burst run in the Input section first."
+        if reason:
+            self.model.status_text = reason
             return
         fingerprint = self.model.analysis_fingerprint()
         stamp = analysis_cache.stamp_path(folder, "2cde")

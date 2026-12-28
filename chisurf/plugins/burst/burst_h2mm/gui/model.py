@@ -182,8 +182,9 @@ class H2mmViewModel(WindowsPreflightMixin, RunPickerMixin):
         if self.donor not in names:
             self.donor = detector_of_role(names, "donor") or (names[0] if names else "")
         if self.acceptor not in names:
-            self.acceptor = detector_of_role(names, "acceptor") or (
-                names[1] if len(names) > 1 else (names[0] if names else "")
+            # one detector is no pair: never the donor a second time
+            self.acceptor = detector_of_role(names, "acceptor") or next(
+                (n for n in names if n != self.donor), ""
             )
         if self.aex not in names:
             self.aex = NO_AEX
@@ -392,6 +393,8 @@ class H2mmViewModel(WindowsPreflightMixin, RunPickerMixin):
             return "Pick a burst run in the Input section first."
         if not self._stream(self.donor).channels or not self._stream(self.acceptor).channels:
             return "Define the donor and the acceptor detector (routing channels) first."
+        if self.donor == self.acceptor:
+            return "Choose two different detectors for the donor and the acceptor."
         return ""
 
     # -- actions (run on a snapshot through SnapshotJob) ------------------------------------------------------ #

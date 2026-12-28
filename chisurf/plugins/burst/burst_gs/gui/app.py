@@ -35,6 +35,7 @@ from chisurf.plugins.emtk_layout import (
     icon_label,
     labelled,
     path_line,
+    plot_hint,
     tool_header,
     window_size,
 )
@@ -425,6 +426,8 @@ class BurstGsGui:
                         implot.MARKER_DIAMOND, 7.0, fill=(240, 140, 30, 255)
                     )
                     implot.plot_scatter("simulated", xs, truth)
+            else:
+                plot_hint(tr(self.model.can_run() or "Press Fit Kinetics to see the rates."))
             implot.end_plot()
 
     def _render_efficiency_window(self, box=None):

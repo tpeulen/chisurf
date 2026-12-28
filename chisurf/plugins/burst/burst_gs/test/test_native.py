@@ -84,3 +84,15 @@ def test_native_real_simulation_fit_exports_numerical_rates(tmp_path, caplog):
         assert model.analysis is previous
     finally:
         app.close()
+
+
+def test_a_setup_without_an_acceptor_cannot_be_fitted(tmp_path):
+    """One colour: the kinetics took channels 1 and 9 of the form for the acceptor."""
+    from chisurf.plugins.burst.burst_gs.gui.view_model import BurstGsViewModel
+
+    model = BurstGsViewModel()
+    model.bur_files = [str(tmp_path / "a.bur")]
+    assert not model.can_run()
+    model.apply_channel_settings({"detectors": {"G|G": {"chs": [0, 1]}}})
+    assert (model.donor_channels, model.acceptor_channels) == ("0, 1", "")
+    assert "acceptor" in model.can_run()
