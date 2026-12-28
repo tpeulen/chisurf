@@ -931,7 +931,12 @@ class AgentSession:
 
     def _append_tool_result(self, call: ToolCall, invocation: ToolInvocation) -> None:
         """Append the result of *call* in the protocol the model understands."""
-        payload = json.dumps(invocation.result, default=str)[: self.context.max_result_chars]
+        payload = json.dumps(invocation.result, default=str)
+        limit = self.context.max_result_chars
+        if len(payload) > limit:
+            # Said, not silent: a list that ends in the middle reads like a whole one.
+            cut = f" ... [cut: {limit} of {len(payload)} characters; ask for less]"
+            payload = payload[: max(limit - len(cut), 0)] + cut
         if self.native_tools:
             self.messages.append(
                 {

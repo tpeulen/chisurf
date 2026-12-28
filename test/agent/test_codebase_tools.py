@@ -190,8 +190,18 @@ def test_reading_refuses_to_leave_the_repository(context):
 
 
 def test_list_plugins_reports_manifests(context):
+    """Without a query: every plugin, in a size that reaches the model in one piece."""
     result = codebase_tools.list_plugins(context)
     assert result["n_plugins"] > 10
+    assert len(result["plugins"]) == result["n_plugins"]
+    assert len(json.dumps(result)) <= context.max_result_chars
+
+
+def test_a_long_list_of_matches_says_what_it_left_out(context):
+    result = codebase_tools.list_plugins(context, query="a")
+    assert len(json.dumps(result)) <= context.max_result_chars
+    assert result["n_shown"] == len(result["plugins"]) > 0
+    assert result["n_not_shown"] == result["n_plugins"] - result["n_shown"] > 0
     assert all(entry["path"].startswith("chisurf/plugins/") for entry in result["plugins"])
 
 
@@ -205,7 +215,8 @@ def test_list_plugins_can_be_filtered(context):
 
 def test_list_plugins_says_how_to_drive_a_plugin(context):
     """Knowing a plugin exists is useless without knowing how to reach it."""
-    result = codebase_tools.list_plugins(context)
+    context.max_result_chars = 1_000_000
+    result = codebase_tools.list_plugins(context, query="a")
     entries = result["plugins"]
 
     assert any("rpc_methods" in entry for entry in entries), "no plugin advertises an RPC method"

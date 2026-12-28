@@ -461,3 +461,13 @@ def test_a_time_limit_stops_the_code_and_the_agent_goes_on(session, context):
     first, second = result.invocations
     assert first.result["error"] == "the code was stopped at the time limit of 0.2 s"
     assert second.result["result"] == "1"
+
+
+def test_a_result_that_is_cut_says_so(session, context):
+    """The model took the first part of a list for the whole list."""
+    context.max_result_chars = 300
+    agent = session([("run_python", {"code": "result = 'x' * 900"}), "done"])
+    agent.ask("long")
+    content = next(m["content"] for m in agent.messages if m["role"] == "tool")
+    assert len(content) == 300
+    assert "[cut: 300 of " in content
