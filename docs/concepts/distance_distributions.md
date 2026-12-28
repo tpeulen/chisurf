@@ -130,7 +130,8 @@ For the workflow and worked parameter sweeps, see
 ## The weights on the distance axis
 
 The models are evaluated on a grid of distances, by default 96 points from 1 to 130 Å spaced
-**logarithmically**. The value of $p(R)$ at each grid point is used as the weight of that point, and
+**logarithmically**. The rows `Rmin [Å]`, `Rmax [Å]` and `Points` of the distance box of the model
+set the grid. The value of $p(R)$ at each grid point is used as the weight of that point, and
 the weights are normalised to sum 1. Points on a logarithmic axis lie closer together at short
 distances, so the distribution actually used is
 
@@ -154,7 +155,8 @@ More grid points do not change this. What it means for a result: on the logarith
 `R_DA` and `w` describe $G(R)/R$, not a Gaussian in $R$. The same decay fitted on the linear axis
 returns a shorter centre and, for a broad distribution, another width. Neither axis is wrong, but
 the two sets of numbers are not the same quantity. For a Gaussian in $R$, switch on
-**Linear distance axis** in the TCSPC model, or set **Scale** to *lin* on the
+**Linear distance axis** in the distance box of the decay model (**Gaussian distances**, **Chain**,
+**SAW chain** or **Ising chain**), or set **Scale** to *lin* on the
 **FRET distance axis** page of **File → Setup → Settings** for PDA. When you report a mean and a
 width, say which axis was used, and compare only results obtained on the same axis.
 
@@ -272,6 +274,8 @@ lifetimes. $R_0$ is given for $\kappa^2 = 2/3$; another `κ^2` scales the rate.
 | | `w_c` | $w_c$ | Å | standard deviation; fixed, 6 Å at first |
 | | `k_c` | $k_c$ | 1 | skew, −10…10; fixed, 0 at first |
 | | `x_c` | $x_c$ | 1 | fraction of the component; the program normalises the sum to 1 |
+| | **Linear distance axis** | | | off: grid points evenly spaced in $\ln R$, which weights $p(R)$ by $1/R$; on: evenly spaced in $R$. Also in the boxes **Chain**, **SAW chain** and **Ising chain** |
+| | `Rmin [Å]`, `Rmax [Å]`, `Points` | | Å, Å, 1 | the distance axis: 1 Å, 130 Å, 96 points at first. Also in the three chain boxes |
 | **Discrete distances** | `R_DA,c`, `x_c` | $R_{DA,c}$, $x_c$ | Å, 1 | distance and its fraction |
 | **Chain** | `l`, `lp`, `w` | | Å | contour length, persistence length, width of the dye linker; `w` acts only with **Use dye linker** |
 | **SAW chain** | `Rrms`, `nu` | $\langle R^2\rangle^{1/2}$, $\nu$ | Å, 1 | root-mean-square end-to-end distance, scaling exponent (0.3…0.95) |
@@ -312,8 +316,10 @@ decay is 0.7 of the first plus 0.3 of the donor decay (difference below
 0.7206, a donor lifetime of 2 ns 0.4269, $R_0$ = 60 Å 0.7500; `k` = 0.5 gives
 0.7257 and `k` = −0.5 0.4677; **Distance between gaussians** gives 0.5602 with
 $w$ = 6 Å and 0.5566 with $w$ = 15 Å; one discrete distance of 50 Å gives
-0.5586: each as the equation says, to four digits. On the linear axis the
-Gaussian gives 0.5602. The worm-like chain with `l` = 100 Å and `lp` = 30 Å
+0.5586: each as the equation says, to four digits. With
+**Linear distance axis** the Gaussian gives 0.5602, with 48, 96 and 512
+`Points` alike and for an axis from 20 to 100 Å as well; an axis that ends at
+60 Å cuts the distribution and gives 0.5743. The worm-like chain with `l` = 100 Å and `lp` = 30 Å
 gives 0.9309 on the logarithmic and 0.7671 on the linear axis, with and
 without a value in `w` as long as **Use dye linker** is off.
 
