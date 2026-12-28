@@ -11,7 +11,38 @@ generator: build_tools/docs/generate_plugin_docs.py
 (plugin-traj_join)=
 # Join
 
-Join or stack molecular dynamics trajectories.
+**In ChiSurf:** [Structure → Trajectory → Join](chisurf:tool/traj_join) · [load the example](chisurf:example/traj_join) · [guided tour](chisurf:guide/traj_join)
+
+Write two trajectories into one file, one after the other or side by side.
+
+## What goes in
+
+- **Trajectory 1** and **Trajectory 2**: two DCD files.
+- **Topology**: the PDB file that names the atoms of both.
+
+## Steps
+
+1. Choose the files, or press [Load example](chisurf:example/traj_join).
+2. Choose the [Join mode](chisurf:tool/traj_join#join_mode).
+   - **By time** writes all frames of trajectory 1, then all of trajectory 2. Both need the same atoms.
+   - **By atoms** puts frame 1 of both together as one system, then frame 2, and so on. Both need the same number of frames.
+3. **Reverse trajectory 1** and **Reverse trajectory 2** write the last frame first. A trajectory joined with itself reversed runs forward and back.
+4. Press **Save joined…** and choose the new file.
+
+## Results
+
+The log gives the number of frames and atoms written. After **By atoms** you need a topology of the combined system to read the file.
+
+## Problems
+
+- Different atoms (by time) or different numbers of frames (by atoms) stop the run with a message.
+- Not enough memory: both files are read whole. **Chunk size** limits only the copy made while writing.
+
+## Learn more
+
+- Introduction: [Introduction to structure and modelling](/getting_started/intro_structure.md)
+- Theory: [Structure trajectories: superposition, RMSD, clashes and FRET along a trajectory](/concepts/structure_trajectories.md)
+- Guide: [Trajectory tools: align, convert, filter, score and FRET a structure ensemble](/guides/81_trajectory_tools.md)
 
 ## Identity
 
@@ -34,11 +65,6 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 | Reverse trajectory 1 | `reverse_traj_1` | bool |  |  | Reverse trajectory 1 in time (last frame first) before joining. |
 | Reverse trajectory 2 | `reverse_traj_2` | bool |  |  | Reverse trajectory 2 in time (last frame first) before joining. |
 | Chunk size | `chunk_size` | int |  | 1 … 9999999 | Frames written per block. The inputs are read whole; the block bounds the copy the join makes. |
-
-## Theory and workflow
-
-- **Theory** — [Structure trajectories: superposition, RMSD, clashes and FRET along a trajectory](/concepts/structure_trajectories.md)
-- **Workflow** — [Trajectory tools: align, convert, filter, score and FRET a structure ensemble](/guides/81_trajectory_tools.md)
 
 ## Source
 

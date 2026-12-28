@@ -11,7 +11,31 @@ generator: build_tools/docs/generate_plugin_docs.py
 (plugin-switch_user)=
 # Switch User
 
-Switch the active MMFDB user for this ChiSurf session.
+**In ChiSurf:** [Setup → Switch User](chisurf:tool/switch_user) · [guided tour](chisurf:guide/switch_user)
+
+Sign in to the database (MMFDB) with another account.
+
+## Steps
+
+1. Enter the [server](chisurf:tool/switch_user#server) and its port, or pick one under **Recent servers**. A server in the web is given with its `https` address and has no port.
+2. Pick or type the [user](chisurf:tool/switch_user#user) and enter the [password](chisurf:tool/switch_user#password).
+3. Choose [what is remembered](chisurf:tool/switch_user#autologin): the user name, and whether you are signed in automatically next time.
+4. Press [Login](chisurf:tool/switch_user#login).
+
+## Results
+
+The window closes and ChiSurf works with the new account. The password is never stored. For the automatic sign-in, a token is kept in the password store of the operating system.
+
+## Problems
+
+- **Login Failed**: name or password is wrong, or the server cannot be reached. The old account stays signed in.
+- *Settings Not Saved* or *Autologin Not Saved*: you are signed in, but the choice could not be stored for the next start.
+- Your account does not exist yet: an administrator creates it with the [User Editor](chisurf:tool/user_editor).
+
+## Learn more
+
+- Theory: [The application shell: settings, interface, account and help](/concepts/application_shell.md)
+- Guide: [Working in the shell: interface, account, calculators and wizards](/guides/105_application_shell.md)
 
 ## Identity
 
@@ -38,11 +62,6 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 | Password | `password` | password |  |  | The account's password. It is shown as stars and never stored. |
 | Save selected user | `save_login` | bool |  |  | Remember this account as the default one for the next start. |
 | Log in automatically when allowed | `autologin` | bool |  |  | Keep a session token in the operating system's credential store so the next start signs in without a password. |
-
-## Theory and workflow
-
-- **Theory** — [The application shell: settings, interface, account and help](/concepts/application_shell.md)
-- **Workflow** — [Working in the shell: interface, account, calculators and wizards](/guides/105_application_shell.md)
 
 ## Source
 
