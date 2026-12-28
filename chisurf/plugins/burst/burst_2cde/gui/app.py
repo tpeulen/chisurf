@@ -420,7 +420,10 @@ class BurstTwoCdeGui:
 
     def _burst_histogram(self, xs, ys):
         """The bursts binned on (E, 2CDE), log counts, cached per result:
-        ``(grid, (rows, cols), bounds)``, row zero at the top."""
+        ``(grid, (rows, cols), bounds)``, row zero at the top.
+
+        Every burst is in it. The height of a row follows the bulk of the values (50 rows up to
+        the 99.5 % quantile), so a few bursts far away do not coarsen the map."""
         key = (id(xs), id(ys), len(xs) if xs is not None else 0)
         cached = getattr(self, "_hist_cache", None)
         if cached is not None and cached[0] == key:
@@ -428,15 +431,17 @@ class BurstTwoCdeGui:
         x = np.asarray(xs, dtype=float)
         y = np.asarray(ys, dtype=float)
         ok = np.isfinite(x) & np.isfinite(y)
-        top = float(np.percentile(y[ok], 99.5)) * 1.1 if ok.any() else 50.0
-        top = max(top, 10.0)
-        nx, ny = 60, 50
-        bounds = ((0.0, 0.0), (1.0, top))
+        bulk = max(float(np.percentile(y[ok], 99.5)) * 1.1, 10.0) if ok.any() else 50.0
+        nx, step = 60, bulk / 50.0
+        low = min(0.0, np.floor(float(np.min(y[ok])) / step) * step) if ok.any() else 0.0
+        top = max(bulk, np.ceil(float(np.max(y[ok])) / step) * step) if ok.any() else bulk
+        ny = int(min(round((top - low) / step), 400))
+        bounds = ((0.0, low), (1.0, top))
         if not ok.any():
             result = (None, (ny, nx), bounds)
         else:
             counts, _, _ = np.histogram2d(
-                y[ok], x[ok], bins=(ny, nx), range=((0.0, top), (0.0, 1.0))
+                y[ok], x[ok], bins=(ny, nx), range=((low, top), (0.0, 1.0))
             )
             result = (np.log1p(np.flipud(counts)).ravel(), (ny, nx), bounds)
         self._hist_cache = (key, result)

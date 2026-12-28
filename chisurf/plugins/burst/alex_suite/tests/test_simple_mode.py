@@ -72,6 +72,12 @@ def test_dropping_the_demo_runs_everything_with_no_input(hub):
     # the defaults are the headless batch's
     assert auto.SEARCH["sb_ratio"] == 20.0 and auto.SEARCH["min_photons"] == 60
     assert auto.SELECTION["s_range"] == (0.3, 0.75)
+    # the run is a dataset of the workspace, as after the search step: other tools can take it
+    from chisurf.core.api import dataset_objects
+    from chisurf.plugins.core.formats.address import canonical_address
+
+    rows = [str(getattr(d, "address", "")) for d in dataset_objects()]
+    assert canonical_address(str(model.result.run)) in rows, rows
     # Advanced opens on what Simple produced
     hub.set_advanced(True)
     assert Path(hub.context.burst_folder) == Path(model.result.run)

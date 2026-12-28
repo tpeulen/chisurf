@@ -70,16 +70,18 @@ def _make_tour(widget: Any, item_rects: dict) -> EmTkGuidedTour:
 
 
 def _typed_number(gui: Any, key: str, label: str, value, minimum, maximum, integer: bool = True):
-    """A typed number field of *gui* (rect remembered as *key*); the committed number, else *value*."""
-    committed, _ = typed_number_field(
-        key,
-        value,
-        gui._number_buffers,
-        integer=integer,
-        minimum=minimum,
-        maximum=maximum,
-        label=label,
-    )
+    """A typed number field of *gui* (rect remembered as *key*), its caption on the left; the
+    committed number, else *value*."""
+
+    def field(_label: str):
+        return typed_number_field(
+            key, value, gui._number_buffers, integer=integer, minimum=minimum, maximum=maximum
+        )
+
+    if label.startswith("##"):  # one of several fields in a row, which the caller captions
+        committed, _ = field(label)
+    else:
+        committed, _ = captioned(field, label, group="titration")
     gui.remember(key)
     return value if committed is None else committed
 
@@ -281,7 +283,9 @@ class TitrationGui(TourTarget):
             )
             im.set_item_tooltip(tr("Gamma detection-efficiency correction used by the fit."))
             model.beta = _typed_number(self, "beta", "beta", model.beta, 0.0, 100.0, integer=False)
-            im.set_item_tooltip(tr("Beta direct-excitation correction used by the fit."))
+            im.set_item_tooltip(
+                tr("Beta, the ratio of the excitation fluxes (acceptor to donor), used by the fit.")
+            )
 
         im.spacing()
         im.separator()
@@ -549,7 +553,12 @@ class AlexAlternationGui(TourTarget):
                         fmt=f"period/2 = {period * 0.5:g}",
                     )
             else:
-                plot_hint(tr("Choose photon files in step 2 to see the folded phase."))
+                hint = (
+                    "Press Detect alternation and convert to see the folded phase."
+                    if panel.files
+                    else "Choose photon files in step 2 to see the folded phase."
+                )
+                plot_hint(tr(hint))
             implot.end_plot()
         self.remember("phase_plot")
 

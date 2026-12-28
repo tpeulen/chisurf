@@ -311,6 +311,9 @@ class AlexHubApp(BurstAnalysisHubApp):
         """Simple mode finished: its container, setup and run become the workflow's, so Advanced opens
         every step on them (the alternation step finds the converted container and leaves it)."""
         container = Path(result.container)
+        data = getattr(self.children.get("data"), "model", None)
+        sources = getattr(data, "sources", None) or {}
+        origin = next((sources[str(p)] for p in self._source_files if str(p) in sources), "")
         self._source_files = [container]
         self.context.raw_files = [container]
         self.context.channel_settings = dict(result.setup)
@@ -318,6 +321,10 @@ class AlexHubApp(BurstAnalysisHubApp):
         run = Path(result.run)
         self.context.set_burst_folder(run)
         self.context.bur_files = [run]
+        # a dataset like the run of the search step, so every tool that reads bursts lists it
+        from chisurf.core.plugin.workspace_input import register_result
+
+        register_result(str(run), kind="bursts", result_of=origin)
         self._apply_downstream(skip=("data", "results"))
         self.wants_frame = True
 
