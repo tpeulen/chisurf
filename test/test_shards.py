@@ -105,8 +105,8 @@ def pytest_configure(config):
 """
 
 
-def _run_shard(root, tests: dict[str, str], groups: int):
-    """``shards.py run`` over *tests* in the tree *root*: exit code, output, folder of reports."""
+def _run_shard(root, tests: dict[str, str], groups: int, extra: tuple[str, ...] = ()):
+    """``shards.py run``, and with *extra* also ``shards.py extra``, over *tests* in the tree *root*: exit code, output, folder of reports."""
     (root / "test").mkdir(parents=True)
     (root / "pytest.ini").write_text("[pytest]\n")
     (root / "conftest.py").write_text(_CONFTEST)
@@ -123,6 +123,14 @@ def _run_shard(root, tests: dict[str, str], groups: int):
         text=True,
         timeout=300,
     )
+    if extra:
+        out = subprocess.run(
+            [sys.executable, "test/shards.py", "extra", *extra, "-q", "-p", "no:cacheprovider"],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            timeout=300,
+        )
     reports = root / "reports" / "junit-linux-1"
     reports.parent.mkdir()
     (root / "junit").rename(reports)
@@ -150,6 +158,27 @@ def test_a_killed_group_is_a_failure_and_the_others_still_run(tmp_path):
         in table
     )
     assert "| linux-1 | 2 | 1 | 0 |" in table  # test_b and the error in the place of test_a's
+
+
+def test_an_extra_process_adds_its_report_to_those_of_the_part(tmp_path):
+    slow = "import pytest\n@pytest.mark.slow\ndef test_slow():\n    {}\n"
+    tests = {"test_a.py": "def test_a():\n    pass\n", "test_b.py": slow.format("pass")}
+    more = ("browser", "-m", "slow", "test/test_b.py", "--shard", "1/1")
+    code, out, reports = _run_shard(tmp_path / "t", tests, 1, more)
+    assert code == 0, out
+    table, parts, failed = shards.summary(reports)
+    assert (parts, failed) == (1, 0) and "| linux-1 | 3 | 0 | 0 |" in table  # a and b, then b
+
+    tests["test_b.py"] = slow.format("import os; os._exit(137)")
+    code, out, reports = _run_shard(tmp_path / "u", tests, 0, more)
+    assert code == 137
+    assert "browser` pytest ended with 137 and left no report" in shards.summary(reports)[0]
+
+
+def test_an_extra_process_that_selects_nothing_is_a_failure(tmp_path):
+    more = ("browser", "-m", "slow", "test/test_a.py", "--shard", "1/1")
+    code, out, _ = _run_shard(tmp_path / "t", {"test_a.py": "def test_a():\n    pass\n"}, 1, more)
+    assert code == 5, out
 
 
 def test_a_group_without_a_selected_test_is_no_failure(tmp_path):

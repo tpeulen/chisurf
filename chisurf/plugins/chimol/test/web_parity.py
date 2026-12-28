@@ -39,11 +39,9 @@ import argparse
 import inspect
 import json
 import pathlib
-import socket
-import subprocess
-import sys
-import time
 from typing import Any
+
+from .page_server import CHROMIUM_FLAGS, serve
 
 __all__ = [
     "OUT_DIR",
@@ -60,15 +58,6 @@ OUT_DIR = pathlib.Path(__file__).resolve().parent / "renders" / "web_parity"
 #: The viewport both halves are measured at, in logical pixels. One size, or a
 #: re-flowed panel is indistinguishable from a missing control.
 SIZE = (1280, 860)
-
-#: Chromium flags. ``--enable-unsafe-webgpu`` is what makes ``navigator.gpu``
-#: exist in a headless build.
-CHROMIUM_FLAGS = [
-    "--enable-unsafe-webgpu",
-    "--enable-features=Vulkan,WebGPU",
-    "--enable-gpu",
-    "--ignore-gpu-blocklist",
-]
 
 _PLUGIN_DIR = pathlib.Path(__file__).resolve().parents[1]
 
@@ -129,13 +118,6 @@ def desktop_report(size: tuple[int, int] = SIZE) -> tuple[dict[str, Any], Any]:
 # -- the browser half --------------------------------------------------------
 
 
-def _free_port() -> int:
-    """Return a port nothing is listening on."""
-    with socket.socket() as sock:
-        sock.bind(("127.0.0.1", 0))
-        return int(sock.getsockname()[1])
-
-
 def browser_report(
     size: tuple[int, int] = SIZE,
     out_dir: pathlib.Path | None = None,
@@ -171,52 +153,31 @@ def browser_report(
     out_dir.mkdir(parents=True, exist_ok=True)
     shot = out_dir / "browser.png"
 
-    port = _free_port()
-    root = _PLUGIN_DIR.parents[2]
-    server = subprocess.Popen(
-        [sys.executable, "-m", "chimol.hosts.web.serve", "--port", str(port), "--no-open"],
-        cwd=str(root),
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
-    )
-    try:
-        for _ in range(200):
-            try:
-                with socket.create_connection(("127.0.0.1", port), timeout=0.2):
-                    break
-            except OSError:
-                time.sleep(0.1)
-        else:
-            raise RuntimeError("the dev server did not start")
-
-        with sync_playwright() as pw:
-            browser = pw.chromium.launch(headless=True, args=CHROMIUM_FLAGS)
-            page = browser.new_page(viewport={"width": size[0], "height": size[1] + 28})
-            errors: list[str] = []
-            page.on("pageerror", lambda e: errors.append(str(e)))
-            page.goto(f"http://127.0.0.1:{port}/", wait_until="domcontentloaded")
-            if not page.evaluate("() => !!navigator.gpu"):
-                browser.close()
-                raise RuntimeError("this Chromium has no WebGPU")
-            page.wait_for_function(
-                "() => { const s = document.getElementById('status');"
-                " return s && (s.textContent.includes('drawn')"
-                " || s.textContent.includes('failed')); }",
-                timeout=timeout_ms,
-            )
-            status = page.evaluate("() => document.getElementById('status')?.textContent || ''")
-            if "drawn" not in status:
-                failure = page.evaluate("() => globalThis.emtkError || ''")
-                browser.close()
-                raise RuntimeError(f"the page did not draw: {status}\n{failure}")
-            page.screenshot(path=str(shot))
-            raw = page.evaluate(
-                "() => globalThis.emtkApp.parity_report()",
-            )
+    with serve() as url, sync_playwright() as pw:
+        browser = pw.chromium.launch(headless=True, args=CHROMIUM_FLAGS)
+        page = browser.new_page(viewport={"width": size[0], "height": size[1] + 28})
+        errors: list[str] = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.goto(url, wait_until="domcontentloaded")
+        if not page.evaluate("() => !!navigator.gpu"):
             browser.close()
-    finally:
-        server.kill()
-        server.wait(timeout=10)
+            raise RuntimeError("this Chromium has no WebGPU")
+        page.wait_for_function(
+            "() => { const s = document.getElementById('status');"
+            " return s && (s.textContent.includes('drawn')"
+            " || s.textContent.includes('failed')); }",
+            timeout=timeout_ms,
+        )
+        status = page.evaluate("() => document.getElementById('status')?.textContent || ''")
+        if "drawn" not in status:
+            failure = page.evaluate("() => globalThis.emtkError || ''")
+            browser.close()
+            raise RuntimeError(f"the page did not draw: {status}\n{failure}")
+        page.screenshot(path=str(shot))
+        raw = page.evaluate(
+            "() => globalThis.emtkApp.parity_report()",
+        )
+        browser.close()
 
     report = json.loads(raw)
     report["role"] = "browser"

@@ -304,6 +304,22 @@ jobs:
           xvfb-run -a pixi run --environment test test-shard \
             --shard "${{ matrix.shard }}/${{ inputs.shards }}" --groups "$GROUPS_PER_SHARD" --cov=chisurf
 
+      # chimol's web page in a real browser: marked slow, and one system is enough. Chromium draws
+      # with the software renderer it brings along (chisurf/plugins/chimol/test/page_server.py).
+      - name: Browser tests (Linux)
+        if: runner.os == 'Linux' && matrix.shard == 2 && !cancelled()
+        run: |
+          pixi run --environment test python -m pip install --no-deps \
+            playwright==1.59.0 greenlet==3.5.6 pyee==13.0.1
+          pixi run --environment test python -m playwright install --with-deps --only-shell chromium
+          cd "$GITHUB_WORKSPACE"
+          t=chisurf/plugins/chimol/test
+          pixi run --environment test python test/shards.py extra browser -v -m slow --timeout=300 \
+            $t/test_browser_render.py $t/test_browser_menus.py $t/test_browser_nerd_stats.py \
+            $t/test_browser_playback.py $t/test_browser_progressive_ray.py \
+            $t/test_browser_fps_circle.py \
+            $t/test_browser_demos.py::test_ray_traces_a_picture_from_the_prompt
+
       - name: Upload coverage to Codecov
         if: runner.os == 'Linux' && !cancelled()
         uses: codecov/codecov-action@v4

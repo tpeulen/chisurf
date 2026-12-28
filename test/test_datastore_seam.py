@@ -434,11 +434,11 @@ def test_a_real_bur_file_is_written_byte_for_byte_as_before(tmp_path):
     column (``Unnamed: 16`` against ``""``), which is a separate, already-
     accepted difference and not what this test is about.
     """
-    import glob
-
-    paths = sorted(glob.glob("modules/ndxplorer/test/mfd/**/*.bur", recursive=True))
-    if not paths:
-        pytest.skip("no .bur fixtures available")
+    root = pathlib.Path(__file__).parents[1]
+    paths = sorted(
+        (root / "chisurf/plugins/burst/burst_selection/tests/data/bh_spc132_sm_dna").rglob("*.bur")
+    )
+    assert paths
     for path in paths[:5]:
         frame = pd.read_csv(path, sep="\t")
         store = store_from_arrays({str(c): frame[c].to_numpy() for c in frame.columns})

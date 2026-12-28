@@ -45,6 +45,7 @@ import tempfile
 
 import native_window
 import pytest
+from page_server import page_url  # noqa: F401 -- the fixture of the browser tests
 
 #: Set at import time, for the reason in the module docstring. ``setdefault``
 #: so a caller who pinned a directory keeps it -- including the one CI uses.
