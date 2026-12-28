@@ -17,6 +17,7 @@ import numpy as np
 
 from chisurf.core.math.regularization import LCurveData
 from chisurf.core.support.i18n import tr
+from chisurf.core.support.messages import plain_message
 from chisurf.plugins.core.formats.staging import TTTR_FILE_FILTER
 
 from .client import FlcClient
@@ -99,6 +100,8 @@ class _FlcModel:
         self.busy = False
         self.folder = ""
         self._observers: list = []
+        #: What the last run could not compute, in words (added to the status line).
+        self._failed: list[str] = []
         #: Called with every status line.
         self.on_status = None
 
@@ -444,6 +447,7 @@ class _FlcModel:
         from .. import api
 
         self.error_text = ""
+        self._failed.clear()
         data = self.tttr
         macro = np.ascontiguousarray(data.macro_times)
         micro = np.ascontiguousarray(data.micro_times)
@@ -493,6 +497,11 @@ class _FlcModel:
             self._residual_img = residual if residual.size else None
         except Exception as exc:  # noqa: BLE001
             logger.warning("2D spectrum failed: %s", exc)
+            self._failed.append(
+                tr("2D spectrum failed, the map shows the measured data: {error}").format(
+                    error=plain_message(exc)
+                )
+            )
             self.spectrum2d = None
             self._spectrum_img = np.log1p(mat) if mat.size else None
             self._residual_img = None
@@ -531,6 +540,8 @@ class _FlcModel:
         if not self._correlation:
             peaks_txt = ", ".join(f"{peak:.2f}" for peak in peaks)
             self._status(f"Resolved lifetimes: tau = {peaks_txt} ns")
+        if self._failed:
+            self._status("; ".join([self.status_text, *self._failed]))
 
         self.run_optional_mem(api, macro, micro, t_min, t_max, resolution_ns)
 
@@ -596,6 +607,9 @@ class _FlcModel:
             self._status(message)
         except Exception as exc:  # noqa: BLE001
             logger.warning("dynamics failed: %s", exc)
+            self._failed.append(
+                tr("the kinetics could not be resolved: {error}").format(error=plain_message(exc))
+            )
 
     def run_optional_mem(
         self,

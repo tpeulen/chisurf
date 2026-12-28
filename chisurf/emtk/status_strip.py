@@ -6,7 +6,9 @@ same things, fed by the same sources:
 * on the left, the **message**: the newest ChiSurf log record that passes the log level, or
   the newest status line of the shell, its data docks or its project; with no message, the
   persistent label *Ready*. Messages go through ``tr`` and are cut with an ellipsis, the whole
-  text on the tooltip (the Qt bar cuts in the middle, ``TruncatingStatusBar``);
+  text on the tooltip (the Qt bar cuts in the middle, ``TruncatingStatusBar``). A warning or an
+  error is drawn in the warning colour, and routine log lines do not replace it for
+  :data:`WARNING_SECONDS`: many tools report a refusal in the log only;
 * on the right, the **operation under way**: its text, a bar (a sliding segment while its size is
   unknown) and, when it can be cancelled, ✕. Hosts the progress-host contract: :meth:`begin_task`
   returns a handle with ``setLabelText`` / ``setRange`` / ``setValue`` / ``wasCanceled`` /
@@ -26,7 +28,7 @@ import threading
 import time
 from typing import Any, Callable
 
-from emtk import im
+from emtk import im, style
 from emtk.i18n import mark, tr
 
 #: Height of the strip, in logical pixels.
@@ -39,6 +41,8 @@ TASK_TEXT_WIDTH = 200.0
 BAR_SIZE = (120.0, 10.0)
 #: How fast a busy bar's segment slides (bar widths per second).
 BUSY_SPEED = 0.6
+#: How long a warning keeps its place against log lines of a lower level.
+WARNING_SECONDS = 10.0
 
 
 class StripTask:
@@ -127,7 +131,7 @@ class _StripLogHandler(logging.Handler):
         except Exception:  # noqa: BLE001 - a log handler never raises
             return
         if text:
-            self.strip.show_message(text)
+            self.strip.show_record(text, record.levelno >= logging.WARNING)
 
 
 class StatusStrip:
@@ -145,6 +149,9 @@ class StatusStrip:
         #: The persistent label shown when there is no message.
         self.label = READY
         self._message = ""
+        #: Whether the message is a warning, and until when it keeps its place.
+        self._warning = False
+        self._held_until = 0.0
         self._deadline: float | None = None
         #: ``source -> text`` of the status lines followed, as of the last frame.
         self._followed: dict[str, str] = {}
@@ -177,14 +184,29 @@ class StatusStrip:
     def show_message(self, text: str, timeout: int = 0) -> None:
         """Show *text* until the next message (or *timeout* ms); the Qt bar's ``showMessage``."""
         with self._lock:
-            self._message = str(text)
+            self._message, self._warning, self._held_until = str(text), False, 0.0
             self._deadline = time.monotonic() + timeout / 1000.0 if timeout > 0 else None
         self.wake()
+
+    def show_record(self, text: str, warning: bool) -> None:
+        """Show a log record's *text*; a routine one waits until the warning shown was readable."""
+        now = time.monotonic()
+        with self._lock:
+            if not warning and self._message and now < self._held_until:
+                return
+            self._message, self._warning, self._deadline = str(text), warning, None
+            self._held_until = now + WARNING_SECONDS if warning else 0.0
+        self.wake()
+
+    @property
+    def warning(self) -> bool:
+        """Whether the message shown is a warning or an error."""
+        return self._warning and bool(self.message)
 
     def clear_message(self) -> None:
         """Back to the label."""
         with self._lock:
-            self._message = ""
+            self._message, self._warning, self._held_until = "", False, 0.0
             self._deadline = None
 
     def follow(self, source: str, text: str) -> None:
@@ -272,7 +294,12 @@ class StatusStrip:
         im.align_text_to_frame_padding()
         message = self.message
         shown = tr(message) if message else tr(self.label)
+        warning = self.warning
+        if warning:
+            im.push_style_color(im.Col.TEXT, style.TEXT_WARNING)
         im.text_ellipsis(shown, max(40.0, width - task_width - 3 * spacing))
+        if warning:
+            im.pop_style_color(1)
         self.item_rects["status.message"] = im.get_item_rect()
         if task is None:
             return
