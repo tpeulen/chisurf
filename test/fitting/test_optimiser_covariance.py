@@ -64,7 +64,10 @@ def test_unbounded_covariance_matches_scipy():
     f, start = problem()
     reference = scipy.optimize.leastsq(f, start, full_output=1)[1]
     m, node = run(f, start, [(None, None)] * 4)
-    np.testing.assert_allclose(m.covariance, reference, rtol=1e-10, atol=1e-16)
+    # The Jacobian is a forward difference, good to the root of the machine precision: SciPy
+    # differs from itself by up to 1e-7 when the last bit of the residuals changes, and that bit
+    # depends on the processor.
+    np.testing.assert_allclose(m.covariance, reference, rtol=1e-6, atol=1e-16)
     assert node is not None
 
 
