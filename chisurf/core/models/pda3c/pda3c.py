@@ -987,11 +987,11 @@ class Pda3cModel(ModelCurve):
             return logsumexp(np.log(w)[:, None] + np.stack(pieces, axis=0), axis=0)
 
     def _multistate_log_likelihood(self, counts: BurstCounts, species, setup) -> np.ndarray:
-        """Per-burst log likelihood of N exchanging states, by sampling.
+        """Per-burst log likelihood of N exchanging states.
 
-        Beyond two states there is no closed occupation-time law, so the
-        occupation times are **sampled** — exact in distribution for any rate
-        matrix. The moment-matching alternative the two-colour model uses is
+        Two states have an exact occupation-time law (:meth:`_two_state_occupancies`).
+        Beyond them there is none, so the occupation times are **sampled** — exact in
+        distribution for any rate matrix. The moment-matching alternative the two-colour model uses is
         deliberately not taken here; the reason is in the body, and it is about
         the joint rather than the marginals.
 
@@ -1054,6 +1054,13 @@ class Pda3cModel(ModelCurve):
             ) + burst_log_likelihood(counts.green, p_green, self.setup.background_green)
             return logsumexp(np.log(weights)[:, None] + node, axis=0)
 
+        if len(species) == 2:
+            fractions, weights = self._two_state_occupancies(rates)
+            node = burst_log_likelihood(
+                counts.blue, fractions @ blue, self.setup.background_blue
+            ) + burst_log_likelihood(counts.green, fractions @ green, self.setup.background_green)
+            return logsumexp(np.log(weights)[:, None] + node, axis=0)
+
         fractions = occupation_time_fractions(
             rates, window, int(self.dynamic_samples), int(self.dynamic_seed)
         )
@@ -1094,6 +1101,30 @@ class Pda3cModel(ModelCurve):
             counts.blue, p_blue, self.setup.background_blue
         ) + burst_log_likelihood(counts.green, p_green, self.setup.background_green)
         return logsumexp(np.log(weights)[:, None] + node, axis=0)
+
+    def _two_state_occupancies(self, rates: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        """The occupancies ``(f, 1 - f)`` of two states on a fixed grid, and their weights.
+
+        The exact law instead of sampled trajectories: those switch once more or less often when
+        a rate moves, so chi2 jumped by up to 100 for a step of 1 % and a fit of the rates stopped
+        where the jumps caught it (241 or 457 per second for 200). Each weight is divided between
+        the two neighbours on the grid, which keeps the mean and changes smoothly with the rates.
+        """
+        from chisurf.core.fluorescence.kinetics import equilibrium_populations
+        from chisurf.core.models.pda2c.dynamic import two_state_occupation_quadrature
+
+        first = float(equilibrium_populations(rates)[0])
+        k_ex = float(rates[0, 1] + rates[1, 0]) * self.setup.window
+        f, w = two_state_occupation_quadrature(first, k_ex)
+        resolution = max(2, int(self.dynamic_resolution))
+        position = f * resolution
+        low = np.minimum(position.astype(int), resolution - 1)
+        upper = position - low
+        weights = np.bincount(low, w * (1.0 - upper), resolution + 1)
+        weights += np.bincount(low + 1, w * upper, resolution + 1)
+        grid = np.linspace(0.0, 1.0, resolution + 1)
+        keep = weights > 0.0
+        return np.column_stack([grid, 1.0 - grid])[keep], weights[keep]
 
     @staticmethod
     def _mixture_log_likelihood(pieces: list, weights: list) -> np.ndarray:
