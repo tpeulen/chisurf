@@ -699,13 +699,12 @@ def _fit_rotation(
         x[5] = 1.0
         # the first time from several rotations: from one the fit may run into a bound and stay
         rotations = [x[0]] if step or held is not None else np.log(ROTATION_STARTS_NS)
-        best = None
+        fits = []
         for start in rotations:
             x[0] = np.clip(start, low, high)
-            tried = least_squares(deviance, x[free], bounds=(lower[free], upper[free]))
-            if best is None or tried.cost < best.cost:
-                best = tried
-        x[free] = np.asarray(best.x, dtype=float)
+            fits.append(least_squares(deviance, x[free], bounds=(lower[free], upper[free])))
+        best = min(fits, key=lambda fit: fit.cost)
+        x[free] = best.x
         # not always the last round: a G far off spoils the next sum, and the fit runs away
         if kept is None or best.cost < kept[0]:
             kept = float(best.cost), x.copy(), response
