@@ -1,8 +1,4 @@
-"""Input maps for the scan simulator with a known answer.
-
-A 32 x 32 brightness map (a disc twice as bright as its surroundings) and one lifetime map per
-detector: the left half decays with 1.5 ns, the right half with 3.5 ns. Nothing here is a measurement.
-"""
+"""Example maps for the CLSM generator: a cell-like disc with two regions of different lifetime."""
 
 from __future__ import annotations
 
@@ -10,37 +6,31 @@ from pathlib import Path
 
 import numpy as np
 
-SIZE = 32
-LIFETIMES_NS = (1.5, 3.5)
+from chisurf.plugins.demo_cache import cache_folder, is_current, record
+
+#: What the maps show; lifetimes in ns.
+DEMO = {"pixels": 32, "outer_ns": 3.5, "inner_ns": 1.5}
+INTENSITY, LIFETIME = "clsm_example_intensity.npy", "clsm_example_lifetime.npy"
 
 
-def make_maps(folder: Path | None = None) -> tuple[Path, Path]:
-    """Write ``brightness.npy`` and ``lifetime_ns.npy``; return both paths."""
-    from chisurf.core.settings.path_utils import get_path
-
-    folder = get_path("settings") / "demos" / "clsm_generator" if folder is None else Path(folder)
-    folder.mkdir(parents=True, exist_ok=True)
-    y, x = np.mgrid[:SIZE, :SIZE] - (SIZE - 1) / 2
-    brightness = np.where(np.hypot(x, y) < SIZE / 4, 1.0, 0.5)
-    lifetime = np.where(x < 0, *LIFETIMES_NS)
-    paths = folder / "brightness.npy", folder / "lifetime_ns.npy"
-    np.save(paths[0], brightness)
-    np.save(paths[1], lifetime)
-    return paths
+def example_maps() -> tuple[np.ndarray, np.ndarray]:
+    """Relative brightness, and the lifetime (ns) of a disc with a small quenched spot in it."""
+    n = int(DEMO["pixels"])
+    y, x = np.mgrid[:n, :n]
+    disc = np.hypot(x - n / 2, y - n / 2) < 0.42 * n
+    spot = np.hypot(x - 0.62 * n, y - 0.4 * n) < 0.14 * n
+    intensity = np.where(spot, 1.0, np.where(disc, 0.5, 0.0))
+    lifetime = np.where(spot, DEMO["inner_ns"], DEMO["outer_ns"])
+    return intensity, lifetime
 
 
-def _add(path: Path, note: str) -> dict:
-    from chisurf.core.plugin.workspace_input import register_result
-
-    dataset = register_result(str(path), kind="setup", name=path.stem)
-    return {"datasets": [dataset.unique_identifier], "note": note}
-
-
-def intensity() -> dict:
-    """Add the brightness map to the workspace (*Load example* of the intensity input)."""
-    return _add(make_maps()[0], "Example: a disc twice as bright as its surroundings, 32 x 32.")
-
-
-def lifetimes() -> dict:
-    """Add the lifetime map to the workspace (*Load example* of the lifetime input)."""
-    return _add(make_maps()[1], "Example: 1.5 ns in the left half, 3.5 ns in the right half.")
+def example_files() -> tuple[Path, Path]:
+    """The two maps as files of the settings folder (written once)."""
+    folder = cache_folder("clsm_generator")
+    names = (INTENSITY, LIFETIME)
+    if not is_current(folder, names, DEMO):
+        folder.mkdir(parents=True, exist_ok=True)
+        for name, values in zip(names, example_maps()):
+            np.save(folder / name, values)
+        record(folder, names, DEMO)
+    return folder / INTENSITY, folder / LIFETIME
