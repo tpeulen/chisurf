@@ -4,6 +4,47 @@ title: Known issues
 description: Open, resolved and withdrawn defects with their measurement, owner and status, newest first.
 ---
 
+## emtk: the tooltip of a plot shows only over its legend (found 2026-12-28)
+
+status: open — belongs into emtk.
+
+After `implot.end_plot()` the last item is the last entry of the legend, or no item at all when the
+plot has none. ImPlot itself leaves the frame of the plot. So `im.set_item_tooltip(...)` after
+`end_plot()`, which ChiSurf writes in 37 places, never shows over the plot, and
+`im.get_item_rect()` there is a scrap of about 70 x 11 pixels: a guided tour marked it instead of
+the plot. Re-derive: draw a plot with one line, hold the pointer in its middle and read
+`im.is_item_hovered()` after `end_plot()`: `False`.
+
+Fix, tried from outside with the expected result: at the end of `end_plot()` in `emtk/implot.py`
+register the frame, `fr = plot.frame_rect; ctx.item_add((fr[0], fr[1], fr[2] - fr[0], fr[3] - fr[1]))`.
+
+The tools whose tour names a plot take its place inside the plot
+(`implot.get_plot_pos()`, `implot.get_plot_size()`); this stays right after the fix.
+
+---
+
+## Pixel intensity: the count-rate map is 1000 times too small (found 2026-12-28)
+
+status: open — with the owner of the image tools.
+
+`chisurf/plugins/microscopy/img_pixel_intensity/gui/view_model.py`, `rate = n_all / (dwell * 1000.0)`:
+`dwell` comes from tttrlib's line duration in ms, so `n_all / dwell` is already kHz. A pixel with 125
+photons in 20 µs has 6250 kHz; the map shows 6.25. The background in kHz of the IRF & BG step is then
+subtracted from the wrong number. The tool's own test computes the expected rate with the same
+factor and passes. Fix: drop the factor in both, with a test that starts from photons and time.
+
+---
+
+## Accurate FRET never gets its check mark in Burst Analysis and the ALEX Suite (found 2026-12-28)
+
+status: open — with the owner of the burst tools.
+
+`step_done()` in `chisurf/plugins/burst/burst_analysis/gui/native.py` has no branch for
+`accurate_fret`, so the step stays without a mark after "Accurate FRET calibrated.". Fix: done when
+the model holds a result.
+
+---
+
 ## A parameter cannot store "undefined": IMP.bff's port turns NaN into 2.2e-308 (found 2026-12-25)
 
 status: open — with the owner; left as it is for IMP.bff 0.15.0a2. `GraphPort.cpp:48` replaces a written
