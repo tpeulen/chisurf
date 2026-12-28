@@ -21,7 +21,7 @@ def shape(*species):
     if species:
         decay = sum(a * np.exp(-t / tau) / (1.0 - np.exp(-PERIOD / tau)) for a, tau in species)
         y = np.fft.irfft(np.fft.rfft(pulse) * np.fft.rfft(decay), t.size)  # N channels: one period
-    y = y.reshape(N, FINE).sum(axis=1)
+    y = np.maximum(y.reshape(N, FINE).sum(axis=1), 0.0)
     return y / y.sum()
 
 
