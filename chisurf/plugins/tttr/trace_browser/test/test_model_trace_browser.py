@@ -186,7 +186,7 @@ def test_rating_and_notes_round_trip_through_metadata(fake_dir):
     m.set_rating(path, 5)
     m.set_notes(path, "keep this one")
     assert (m.get_rating(path), m.get_notes(path)) == (5, "keep this one")
-    on_disk = json.loads((fake_dir / ".trace_browser_meta.json").read_text())
+    on_disk = json.loads((fake_dir / ".trace_browser_meta.json").read_text(encoding="utf-8"))
     assert on_disk["c.spc"] == {"rating": 5, "annotation": "keep this one"}
     fresh = TraceBrowserModel()
     fresh.open_folder(fake_dir)
@@ -197,7 +197,10 @@ def test_rating_and_notes_round_trip_through_metadata(fake_dir):
     m.scan()
     m.set_rating(fake_dir / "sub" / "e.ht3", 4)
     assert (
-        json.loads((fake_dir / ".trace_browser_meta.json").read_text())["sub/e.ht3"]["rating"] == 4
+        json.loads((fake_dir / ".trace_browser_meta.json").read_text(encoding="utf-8"))[
+            "sub/e.ht3"
+        ]["rating"]
+        == 4
     )
 
 
@@ -375,7 +378,9 @@ def test_fractional_bin_widths_have_distinct_cache_signatures():
     p = pathlib.Path(__file__)
     assert m.trace_signature(p, 0.25) != m.trace_signature(p, 0.75)
     # and the form takes them: >= 3 decimals and a minimum below 1 ms
-    spec = json.loads((HERE.parent / "gui" / "trace_browser_emtk.view.json").read_text())
+    spec = json.loads(
+        (HERE.parent / "gui" / "trace_browser_emtk.view.json").read_text(encoding="utf-8")
+    )
 
     def find(node):
         if isinstance(node, dict):

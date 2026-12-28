@@ -1,16 +1,23 @@
 import os
+import shutil
 import sys
+from pathlib import Path
 
 import pytest
 import tttrlib
+
+PHOTONS = (
+    Path(__file__).resolve().parents[2]
+    / "chisurf/plugins/burst/burst_selection/tests/data/bh_spc132_sm_dna/m000.spc"
+)
 
 
 @pytest.mark.skipif(sys.platform != "win32", reason="Windows-specific path tests")
 class TestWindowsUnicodePaths:
     @pytest.fixture
     def unicode_file(self, tmp_path):
-        filename = tmp_path / "test_µ_file.ptu"
-        filename.write_text("mock data")
+        filename = tmp_path / "test_µ_file.spc"
+        shutil.copyfile(PHOTONS, filename)
         return str(filename)
 
     def test_unicode_path_opening(self, unicode_file):
@@ -23,10 +30,9 @@ class TestWindowsUnicodePaths:
 
     def test_win_file_handle_release(self, unicode_file, tmp_path):
         """Test if tttrlib releases the file handle, allowing rename/delete."""
-        # Using a real PTU file if possible, or just the mock
         tt = tttrlib.TTTR(unicode_file)
 
-        temp_name = str(tmp_path / "test_m_file.ptu")
+        temp_name = str(tmp_path / "test_m_file.spc")
 
         # On Windows, if tttrlib holds the handle, this rename will fail
         try:

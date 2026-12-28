@@ -7,6 +7,7 @@ failure surfaces in the dynamic loader, naming a library rather than the
 misconfiguration, so it is caught here instead.
 """
 
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -104,6 +105,8 @@ def test_importing_chisurf_survives_a_foreign_environment_on_pythonpath(tmp_path
             "PYTHONPATH": str(foreign),
             "PATH": "/usr/bin:/bin",
             "HOME": str(tmp_path),
+            "USERPROFILE": str(tmp_path),  # the home folder on Windows
+            "SYSTEMROOT": os.environ.get("SYSTEMROOT", ""),  # no Python starts without it there
             "QT_QPA_PLATFORM": "offscreen",
         },
     )

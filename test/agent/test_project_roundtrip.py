@@ -133,6 +133,7 @@ def test_saving_an_empty_session_still_produces_an_archive(clean_session, tmp_pa
     assert result["n_fits"] == 0
 
 
-def test_an_unwritable_target_is_reported(fitted_session):
+def test_an_unwritable_target_is_reported(fitted_session, tmp_path):
+    (tmp_path / "file").write_text("a file has no folders below it", encoding="utf-8")
     with pytest.raises((ToolError, OSError)):
-        fitting_tools.save_project(fitted_session, path="/proc/nope/session.cs.pto")
+        fitting_tools.save_project(fitted_session, path=str(tmp_path / "file/session.cs.pto"))

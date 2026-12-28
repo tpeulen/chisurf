@@ -36,6 +36,8 @@ from __future__ import annotations
 import pathlib
 from typing import Any
 
+from chisurf.core.support.paths import valid_file_name
+
 __all__ = [
     "SUFFIX",
     "is_container_path",
@@ -333,7 +335,9 @@ def run_path(container, run: str) -> str:
     >>> run_path("a/m000.pto", "")
     'a/m000.pto'
     """
-    return str(pathlib.Path(container, run)) if run else str(pathlib.Path(container))
+    from chisurf.plugins.core.formats.address import join_address
+
+    return join_address(pathlib.Path(container), run)
 
 
 def read_tables(path, *, operation: str = "") -> dict[str, Any]:
@@ -450,7 +454,7 @@ def write_tables(
         folder = pathlib.Path(path)
         folder.mkdir(parents=True, exist_ok=True)
         for name, table in tables.items():
-            write_csv_table(folder / f"{name}.csv", table)
+            write_csv_table(folder / f"{valid_file_name(name)}.csv", table)
         return str(folder)
 
     target = str(container)
@@ -503,14 +507,14 @@ def export_tree(container, out_dir=None) -> list[pathlib.Path]:
             tables = read_tables(f"{path}/{run}" if run else path)
         except FileNotFoundError:
             continue
-        folder = target / (run or path.stem)
+        folder = target / (valid_file_name(run) if run else path.stem)
         for name, table in tables.items():
             # The name *is* the relative path -- `bi4_bur/m000.bur` comes back
             # out as `bi4_bur/m000.bur`, so unpacking reproduces the folder the
             # container replaced rather than an approximation of it. A table
             # stored under a bare name gets `.csv`, because it had no file.
             relative = pathlib.PurePosixPath(name)
-            out = folder / pathlib.Path(*relative.parts)
+            out = folder.joinpath(*map(valid_file_name, relative.parts))
             if not out.suffix:
                 out = out.with_suffix(".csv")
             out.parent.mkdir(parents=True, exist_ok=True)

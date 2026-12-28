@@ -195,7 +195,7 @@ def _behaviours(driver: Driver, shell, tmp: Path) -> dict[str, tuple[bool, objec
     seen["kill_ctrl_u"] = (buf() == "", buf())
 
     _submit(driver, "%pwd")
-    seen["magic"] = (os.getcwd() in text(), os.getcwd())
+    seen["magic"] = (repr(os.getcwd())[1:-1] in text(), os.getcwd())  # shown as Python writes it
 
     history = get_history()
     events_before = len(history.list_events())

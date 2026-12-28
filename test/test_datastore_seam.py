@@ -468,7 +468,7 @@ def test_the_text_otherwise_matches_the_frame_writer(tmp_path):
         }
     )
     buffer = io.StringIO()
-    frame.to_csv(buffer, sep="\t", index=False)
+    frame.to_csv(buffer, sep="\t", index=False, lineterminator="\n")
     assert write_csv_table(None, store) == buffer.getvalue()
 
 

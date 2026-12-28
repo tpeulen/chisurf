@@ -32,6 +32,8 @@ from typing import Any
 
 import numpy as np
 
+from chisurf.core.support.paths import from_relative
+
 _log = logging.getLogger(__name__)
 
 __all__ = [
@@ -481,7 +483,7 @@ def backtrace(point, uid: str = "") -> dict[str, Any]:
         # A failed publication retains the trace in a private directory under traces/.
         if base.name.startswith(".point-recording-"):
             base = base.parent
-        image = (base / out["image_relative_path"]).resolve()
+        image = from_relative(base, out["image_relative_path"]).resolve()
         if image.is_file():
             out["image_path"] = str(image)
     return out

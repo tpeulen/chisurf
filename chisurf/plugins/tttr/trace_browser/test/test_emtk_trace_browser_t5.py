@@ -365,6 +365,6 @@ def test_the_qt_adapter_is_retired_and_the_sources_name_no_qt():
     gui = pathlib.Path(__file__).parents[1] / "gui"
     assert not (gui / "host.py").exists() and not (gui / "host_lookup.py").exists()
     for name in ("app.py", "model.py", "handoffs.py"):
-        source = (gui / name).read_text()
+        source = (gui / name).read_text(encoding="utf-8")
         for needle in ("qtpy", "PyQt", "PySide", "chisurf.gui", "QApplication"):
             assert needle not in source, (name, needle)

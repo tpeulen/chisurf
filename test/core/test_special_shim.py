@@ -18,13 +18,21 @@ from scipy import linalg, special, stats  # noqa: E402
 RNG = np.random.default_rng(7)
 
 
+def _same(got, wanted, size=0.0):
+    """Equal but for the last bits: the two libraries are compiled apart, and which instructions
+    (fused multiply-add) they use depends on the processor. *size* is that of a function which
+    crosses zero: there the last bits are those of the terms that cancel."""
+    eps = np.finfo(float).eps
+    np.testing.assert_allclose(got, wanted, rtol=8 * eps, atol=eps * size)
+
+
 def test_scalar_in_scalar_out_and_shapes_kept():
     assert isinstance(sp.erf(0.3), float)
     assert sp.erf(0.3) == special.erf(0.3)
     x = RNG.normal(size=(3, 4))
     assert sp.gammaln(np.abs(x) + 1).shape == (3, 4)
     a = RNG.uniform(0.5, 4, (3, 1))
-    np.testing.assert_array_equal(sp.gammainc(a, np.abs(x)), special.gammainc(a, np.abs(x)))
+    _same(sp.gammainc(a, np.abs(x)), special.gammainc(a, np.abs(x)))
 
 
 def test_polygamma_matches_scipy():
@@ -46,15 +54,13 @@ def test_logsumexp_matches_scipy(axis):
         sp.logsumexp(a, axis=axis, b=b), special.logsumexp(a, axis=axis, b=b), rtol=1e-14
     )
     allneg = np.full((3, 4), -np.inf)
-    np.testing.assert_array_equal(
-        sp.logsumexp(allneg, axis=axis), special.logsumexp(allneg, axis=axis)
-    )
+    _same(sp.logsumexp(allneg, axis=axis), special.logsumexp(allneg, axis=axis))
 
 
 def test_xlogy_zero_times_log_zero_is_zero():
     x = np.array([0.0, 0.0, 1.0, 2.0])
     y = np.array([0.0, 3.0, 0.0, 5.0])
-    np.testing.assert_array_equal(sp.xlogy(x, y), special.xlogy(x, y))
+    _same(sp.xlogy(x, y), special.xlogy(x, y))
 
 
 def test_distributions_match_scipy():
@@ -86,10 +92,10 @@ def test_fresnel_and_bessel():
     z = RNG.uniform(-10, 10, 300)
     s, c = sp.fresnel(z)
     ss, cc = special.fresnel(z)
-    np.testing.assert_array_equal(s, ss)
-    np.testing.assert_array_equal(c, cc)
-    np.testing.assert_array_equal(sp.i0e(z * 50), special.i0e(z * 50))
-    np.testing.assert_array_equal(sp.j0(z), special.j0(z))
+    _same(s, ss, size=1.0)
+    _same(c, cc, size=1.0)
+    _same(sp.i0e(z * 50), special.i0e(z * 50))
+    _same(sp.j0(z), special.j0(z), size=1.0)
 
 
 def test_linalg():
@@ -105,4 +111,4 @@ def test_linalg():
 def test_rankdata_average_ties_matches_scipy():
     for _ in range(50):
         a = RNG.integers(0, 6, RNG.integers(1, 40)).astype(float)
-        np.testing.assert_array_equal(sp.rankdata(a), stats.rankdata(a))
+        _same(sp.rankdata(a), stats.rankdata(a))

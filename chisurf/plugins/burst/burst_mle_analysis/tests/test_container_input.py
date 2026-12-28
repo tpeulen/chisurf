@@ -79,7 +79,7 @@ def test_a_container_among_the_burst_files_lists_its_runs(model, container):
 def test_picking_a_run_makes_that_run_the_burst_table(model, container):
     rows = model.run_rows()
     model.select_run(rows[1])
-    assert [str(p) for p in model.session.bur_files] == [f"{container}/{SMALL_RUN}"]
+    assert model.session.bur_files == [Path(container) / SMALL_RUN]
     assert model.n_bursts == rows[1]["rows"]
     model.select_run(rows[0])
     assert model.n_bursts == rows[0]["rows"]

@@ -6,6 +6,7 @@ import time
 
 from emtk.painter import ALIGN_HCENTER, ALIGN_RIGHT, ALIGN_VCENTER, colour_bytes
 
+from chisurf.plugins.emtk_test_input import joined_clip
 from chisurf.plugins.microscopy.imaging_emtk.testing import (  # noqa: F401
     Driver,
     MetricPainter,
@@ -66,6 +67,10 @@ class ClipPainter(MetricPainter):
             for kx, ky, kw, kh in self._stack[1:]:
                 x0, y0, x1, y1 = max(x0, kx), max(y0, ky), min(x1, kx + kw), min(y1, ky + kh)
             clip = (x0, y0, x1, y1)
+        whole = joined_clip(self.shown[-1] if self.shown else None, (x, y, w, h), str(string), clip)
+        if whole is not None:
+            self.shown[-1] = (*self.shown[-1][:2], whole, self.shown[-1][3])
+            return
         need = self.text_width(str(string))
         text_x = (
             x + w - need

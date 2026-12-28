@@ -147,7 +147,11 @@ def commit(app, attr, value):
     """Write *value* into the spec section of *attr* exactly as the drawn control does."""
     from emtk.view_form import _commit
 
-    section = next(s for s in all_sections(json.loads(SPEC.read_text())) if s.get("attr") == attr)
+    section = next(
+        s
+        for s in all_sections(json.loads(SPEC.read_text(encoding="utf-8")))
+        if s.get("attr") == attr
+    )
     _commit(app.model, section, value, app.form)
 
 
@@ -173,7 +177,7 @@ def test_every_spec_key_exists_on_the_model():
     from chisurf.plugins.tttr.trace_browser.gui.model import TraceBrowserModel
 
     model = TraceBrowserModel()
-    spec = json.loads(SPEC.read_text())
+    spec = json.loads(SPEC.read_text(encoding="utf-8"))
     seen = {"attr": 0, "call": 0, "action": 0, "table": 0}
     for section in all_sections(spec):
         for key in ("attr", "source"):
@@ -276,7 +280,7 @@ def test_rating_and_notes_edits_persist_and_show_after_a_rescan(data_dir):
         edit_cell(app, "m001.spc", "rating", "2")
         edit_cell(app, "m001.spc", "notes", "good burst, dim acceptor")
         edit_cell(app, "m000.spc", "rating", "1")
-        saved = json.loads((data_dir / META).read_text())
+        saved = json.loads((data_dir / META).read_text(encoding="utf-8"))
         assert saved["m001.spc"] == {"rating": 2, "annotation": "good burst, dim acceptor"}
         assert saved["m000.spc"]["rating"] == 1
         assert app.model.get_rating(data_dir / "m001.spc") == 2
@@ -320,7 +324,7 @@ def test_an_invalid_rating_is_refused_and_the_stored_value_stays(data_dir):
         assert app.model.get_rating(data_dir / "m000.spc") == 3
         edit_cell(app, "m000.spc", "rating", "0")
         assert app.model.get_rating(data_dir / "m000.spc") == 0 and app.model.error_text == ""
-        assert json.loads((data_dir / META).read_text())["m000.spc"]["rating"] == 0
+        assert json.loads((data_dir / META).read_text(encoding="utf-8"))["m000.spc"]["rating"] == 0
     finally:
         app.close()
 
@@ -613,7 +617,7 @@ def test_every_control_has_a_tooltip(data_dir):
         assert inv["interactive"], "the drawn controls were not recorded"
     finally:
         app.close()
-    spec = json.loads(SPEC.read_text())
+    spec = json.loads(SPEC.read_text(encoding="utf-8"))
     count = 0
     for section in all_sections(spec):
         assert section.get("description"), section.get("attr") or section.get("title") or section
@@ -676,7 +680,9 @@ def test_the_app_lists_the_rated_photon_files_the_filter_keeps(fake_dir, recursi
 
 def test_the_scan_is_the_models_not_api_list_files(fake_dir):
     """``api.io.list_files`` is a different listing (fixed extensions, lists in .trash); not used."""
-    source = (GUI / "app.py").read_text() + (GUI / "model.py").read_text()
+    source = (GUI / "app.py").read_text(encoding="utf-8") + (GUI / "model.py").read_text(
+        encoding="utf-8"
+    )
     assert "list_files" not in source
 
 

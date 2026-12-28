@@ -381,7 +381,9 @@ class _TableTab:
         stat = self.container_path.stat()
         self.source_revision = (stat.st_size, stat.st_mtime_ns)
         self.edited = False
-        return str(self.container_path / name)
+        from chisurf.plugins.core.formats.address import join_address
+
+        return join_address(self.container_path, name)
 
 
 class TableViewerApp(ImApp):

@@ -206,7 +206,7 @@ def test_app_draws_empty_and_populated(size):
         app.draw(painter, 0, 0, *size)
     text = "\n".join(painter.strings)
     assert any("Comp1: ε=0.3078" in s for s in painter.strings), text
-    assert "Fit complete" in text and "1e-06" in text  # log axis of the histogram
+    assert "Fit complete" in text and "10⁻⁶" in text  # log axis of the histogram
 
 
 # 5. the workflow through the UI path
@@ -385,7 +385,8 @@ def test_the_histogram_scales_to_the_data_not_to_the_fit_tail():
     for _ in range(3):
         painter = RecordingPainter()
         app.draw(painter, 0, 0, 1200, 800)
-    exponents = [int(s.split("e-")[1]) for s in painter.strings if s.startswith("1e-")]
+    digits = str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹", "0123456789")
+    exponents = [int(s[3:].translate(digits)) for s in painter.strings if s.startswith("10⁻")]
     assert exponents and max(exponents) <= 7, exponents
 
 

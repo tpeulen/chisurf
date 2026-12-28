@@ -405,7 +405,8 @@ def test_a_help_link_opens_the_help_browser_as_a_dock_not_a_second_process(monke
             break
         driver.frame(1)
     driver.frame(2)
-    assert shown == [True] and not spawned
+    # macOS: the status bar asks `ioreg` for the load of the graphics card
+    assert shown == [True] and not [a for a in spawned if "chisurf" in str(a)]
     assert shell.docks.region_of("plugin.help") == TOOL_REGION
     assert not shell.docks.in_workspace("plugin.help")
     shell.close()

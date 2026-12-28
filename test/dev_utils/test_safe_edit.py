@@ -37,7 +37,7 @@ def _messages(text):
 
 def test_edit_is_atomic_and_leaves_no_temp(tmp_path):
     f = tmp_path / "f.md"
-    f.write_text("hello\n")
+    f.write_text("hello\n", newline="\n")
 
     def boom(old):
         raise RuntimeError("script bug")
@@ -53,7 +53,7 @@ def test_edit_is_atomic_and_leaves_no_temp(tmp_path):
 
 def test_edit_follows_symlink(tmp_path):
     real = tmp_path / "real.md"
-    real.write_text("x\n")
+    real.write_text("x\n", newline="\n")
     link = tmp_path / "link.md"
     link.symlink_to(real)
     se.edit_file(link, lambda o: o + "y\n")
@@ -62,7 +62,7 @@ def test_edit_follows_symlink(tmp_path):
 
 def test_shrink_and_empty_refused(tmp_path):
     f = tmp_path / "f.md"
-    f.write_text("0123456789" * 10)
+    f.write_text("0123456789" * 10, newline="\n")
     with pytest.raises(se.UnsafeEditError):
         se.edit_file(f, lambda o: "")
     with pytest.raises(se.UnsafeEditError):
@@ -75,10 +75,10 @@ def test_shrink_and_empty_refused(tmp_path):
 
 def test_concurrent_change_is_detected(tmp_path):
     f = tmp_path / "f.md"
-    f.write_text("a\n")
+    f.write_text("a\n", newline="\n")
 
     def racing(old):
-        f.write_text("someone else\n")
+        f.write_text("someone else\n", newline="\n")
         return old + "b\n"
 
     with pytest.raises(se.UnsafeEditError):
@@ -88,7 +88,7 @@ def test_concurrent_change_is_detected(tmp_path):
 
 def test_log_bullet_reuses_heading(tmp_path):
     f = tmp_path / "log.md"
-    f.write_text(LOG)
+    f.write_text(LOG, newline="\n")
     se.append_log_bullet("new one", "2026-10-13", path=f)
     se.append_log_bullet("- newer", "2026-10-13", path=f)
     out = f.read_text()
@@ -99,7 +99,7 @@ def test_log_bullet_reuses_heading(tmp_path):
 
 def test_log_bullet_creates_heading_once(tmp_path):
     f = tmp_path / "log.md"
-    f.write_text(LOG)
+    f.write_text(LOG, newline="\n")
     se.append_log_bullet("x", "2026-10-14", path=f)
     se.append_log_bullet("y", "2026-10-14", path=f)
     out = f.read_text()
@@ -117,7 +117,7 @@ def test_merge_duplicate_headings():
 
 def test_ts_roundtrip_leaves_untouched_entries(tmp_path):
     f = tmp_path / "chisurf_de.ts"
-    f.write_text(TS, encoding="utf-8")
+    f.write_text(TS, encoding="utf-8", newline="\n")
     before = _messages(TS)
     se.add_ts_entries(
         "de",
@@ -140,7 +140,7 @@ def test_ts_roundtrip_leaves_untouched_entries(tmp_path):
 
 def test_ts_empty_translation_adds_an_unfinished_source_and_never_clears(tmp_path):
     f = tmp_path / "chisurf_de.ts"
-    f.write_text(TS, encoding="utf-8")
+    f.write_text(TS, encoding="utf-8", newline="\n")
     before = _messages(TS)
     se.add_ts_entries("de", [("A", "Keep", ""), ("A", "Fresh  ", "")], directory=tmp_path)
     after = _messages(f.read_text(encoding="utf-8"))
@@ -156,6 +156,7 @@ def test_ts_empty_translation_revives_an_obsolete_message(tmp_path):
         "<TS><context><name>A</name><message><source>Old</source>"
         '<translation type="obsolete">Alt</translation></message>\n    </context></TS>',
         encoding="utf-8",
+        newline="\n",
     )
     se.add_ts_entries("de", [("A", "Old", "")], directory=tmp_path)
     msg = ET.fromstring(_messages(f.read_text(encoding="utf-8"))[("A", "Old")])

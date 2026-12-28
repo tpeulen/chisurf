@@ -332,7 +332,7 @@ def test_streaming_works_in_a_viewer_with_no_toolkit_at_all(container):
     results = probe(f"""
         import numpy as np
         app = open_app(size=(320, 240))
-        app.cmd.do("stream {container}")
+        app.cmd.do("stream {container.as_posix()}")
         view = app.viewer.container
         emit("opened", view is not None)
         emit("atoms", view.index.meta["n_atoms"])

@@ -39,6 +39,7 @@ from typing import Any
 import numpy as np
 
 from chisurf.core.fluorescence import detector_names
+from chisurf.core.support.paths import valid_file_name
 from chisurf.plugins.core.formats.fluorescence.burst_companion import (
     CompanionError,
     write_companion,
@@ -438,5 +439,7 @@ def export_legacy(
     for (out_run, ending, stem), merged in grouped.items():
         names = list(merged)
         rows = np.column_stack([merged[c] for c in names])
-        written.append(write_companion(target / out_run, ending, stem, names, rows))
+        written.append(
+            write_companion(target / valid_file_name(out_run), ending, stem, names, rows)
+        )
     return written

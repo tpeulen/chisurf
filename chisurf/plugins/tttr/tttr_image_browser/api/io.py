@@ -170,7 +170,7 @@ def list_files(
     for path in iter_image_files(root, recursive=recursive, extensions=allowed_exts):
         # We need a stable key. Since metadata keys can be relative to the folder or name, check both:
         try:
-            key = str(path.resolve().relative_to(root.resolve()))
+            key = path.resolve().relative_to(root.resolve()).as_posix()
         except Exception:
             key = path.name
         file_meta = meta.get(key) or meta.get(path.name) or {}
