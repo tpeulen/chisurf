@@ -21,6 +21,21 @@ step does, and need the acceptor-excitation detector (`R|R`: PIE or µs-ALEX). T
 computes 2CDE and SVA itself when the run has none and uses the accurate S when the
 [Accurate FRET](41_accurate_fret.md) calibration is stored with the run.
 
+:::{admonition} At a glance
+:class: tip
+**Aim.** Remove from a FRET population the bursts whose stoichiometry changes during the burst
+(blinking, bleaching) and the bursts of more than one molecule.
+
+**Data.** A burst run in a measurement container (`m.pto/<run>`) of a PIE or µs-ALEX measurement,
+with the detector of the acceptor excitation (`R|R`). Without one: **Load example** in the
+ALEX Suite.
+
+**Time.** About 10 minutes.
+
+**Result.** Per burst the columns `SD(Sapp)`, `SVA Class` and `Cleanup keep`, stored beside the
+bursts. The numbers of the example are in [Check your result](#check-your-result).
+:::
+
 ## Where they are
 
 - **ALEX Suite** ([guide 66](66_alex_suite.md)): in *Simple* mode they run by themselves after
@@ -82,6 +97,24 @@ none. A burst can fail more than one cut.
 Each cut can be switched off; the fence factor *k* (1.5) is shared. The keep mask goes into
 `<run>/cleanup` with the thresholds; ndX shows it as a burst column, so the kept population
 can be gated and sent to the [PDA histograms](120_pda_histograms.md) tool.
+
+## Check your result
+
+On the example of the ALEX Suite (**Load example**, Simple mode; run `cusum_All 0.1500#60`,
+491 bursts):
+
+| Quantity | Value |
+|---|---|
+| SVA with the default window of 1 ms | 17 bursts tested, 8 dynamic |
+| SVA with a window of 0.2 ms | 491 bursts tested, 26 dynamic (5.3 %), φ₀ = 1.24 |
+| bursts with 0.3 ≤ S ≤ 0.75 | 363 |
+| fences | \|T_GX − T_RR\| 0.124 ms, ALEX-2CDE 9.9, photons 895, duration 1.64 ms |
+| removed by each cut | 6, 19, 0 and 22 bursts; 5 of SVA class 0 |
+| kept | 327 (90.1 %) |
+
+The example holds static molecules: the 5.3 % dynamic bursts are what the 95 % bound gives by
+construction. After SVA with 0.2 ms windows and a new cleanup, SVA removes 22 bursts of the
+selection instead of 5, because every burst is tested then.
 
 ## Headless
 
