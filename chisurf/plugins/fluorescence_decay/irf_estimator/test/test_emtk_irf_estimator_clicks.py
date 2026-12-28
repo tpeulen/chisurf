@@ -455,7 +455,7 @@ def test_a_handed_over_file_sets_label_time_axis_and_the_enabled_actions():
         assert app.model.source_text == "No data loaded"
         _receive(app, DECAY)
         assert _states(app) == [True, False, False]
-        assert app.model.source_text == str(DECAY)
+        assert app.model.source_text == DECAY.name
         n = len(app.model.decay_data_original)
         assert f"dt = {app.model.dt:.4f} ns" in app.model.time_axis_text()
         assert f"{n} pts" in app.model.time_axis_text()
@@ -532,7 +532,7 @@ def test_a_file_that_cannot_load_is_reported(tmp_path):
         strings = _draw(app).strings
         assert any(app.error in s for s in strings)
         _receive(app, DECAY)
-        assert not app.error and app.model.source_text == str(DECAY)
+        assert not app.error and app.model.source_text == DECAY.name
     finally:
         app.close()
 

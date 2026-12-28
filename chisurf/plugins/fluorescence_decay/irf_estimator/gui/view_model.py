@@ -234,7 +234,9 @@ class IRFViewModel:
         values = data["intensity"]
         self.load_data(values, dt=data["dt"], source=Path(path).name)
         self.current_file_path = str(path)
-        self.source_text = str(path)
+        # the name only: a whole folder path wraps over four lines of the narrow dock, and the
+        # scroll bar it causes moves every caption above its field
+        self.source_text = Path(path).name
         self.manual_background = 0.0
 
     def load_dataset(self, dataset: Any):
