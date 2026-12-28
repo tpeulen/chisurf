@@ -150,6 +150,13 @@ DNA13bp_3 (RVZMT150, no buffer) the inter-photon tail of all photons gives
 1.79 / 0.69 / 0.43 kHz, the strict selection around the bursts 1.95 / 0.67 /
 0.39 kHz.
 
+The strict selection needs time at the background level. In a short or dense
+measurement the widened bursts cover nearly the whole file, and the selection
+says *only … s (… % of the measurement) are at the background level: too
+little for a background*. Such a background is not determined: the program
+shows the reason, stores no rates for the run and subtracts nothing. Measure
+longer, or take the rates of a buffer measurement.
+
 ## See also
 
 - {src}`chisurf/core/fluorescence/burst/background.py`, `.../irf_bg.py`; plugin `burst_background`.
