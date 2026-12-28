@@ -96,7 +96,7 @@ calibration as an explicit override when available; an unsaved legacy field
 value is not acquisition provenance.
 
 **Inter-photon filter** optionally keeps selected photons whose next selected
-photon is within **Max gap [ticks]**, measured in macro-time ticks.
+photon is within **Max gap (ticks)**, measured in macro-time ticks.
 **Invert (isolated photons)** instead keeps gaps at least that large. The last
 selected photon has no successor and is excluded in either filtered mode.
 
@@ -104,7 +104,7 @@ selected photon has no successor and is excluded in either filtered mode.
 :name: fig-microtime-native-detector
 :width: 100%
 
-The native Detector definition tab with reading, detector and LUT controls,
+The Detector definition tab with reading, detector and LUT controls,
 including Edit JSON and Preview G. The unsaved 50 ps reading initializer shown
 here is not acquisition calibration; the input-state computation retains the
 provider/header-derived step unless an explicit timing override is enabled.

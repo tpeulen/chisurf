@@ -82,14 +82,14 @@ the same reset. Minesweeper has no pause control, since it is turn-based.
 A key that is released stops its action; losing the window focus releases every held key, so a paddle never keeps
 running after you switch windows. Pending second-player input is cleared too.
 Closing a game stops further key and pointer changes; a queued redraw remains
-serviceable while a game is paused. The native games do not open an audio device by default. Sound remains greyed
+serviceable while a game is paused. The games do not open an audio device by default. Sound remains greyed
 where there is no audio output. If an audio output
 is supplied through Python, losing focus silences it without changing the saved
 sound preference, and closing releases it once.
 
 ## 3. Application
 
-The games are tested with real key and pointer events delivered to their emtk surface as the native window delivers
+The games are tested with real key and pointer events, as the window delivers
 them (`chisurf/plugins/misc/games/test/test_games_real_input.py`): the paddle, piece, cursor and dial must actually move.
 See also the generated reference pages, e.g. [Breakout](../reference/plugins/breakout.md).
 

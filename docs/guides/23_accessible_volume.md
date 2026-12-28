@@ -30,7 +30,9 @@ or Gaussian models, connects a measured efficiency to a structure.
 `BasicAV` samples the volume reachable by a dye of one (`AV1`) or three (`AV3`)
 radii on a linker of given length and width, attached to an atom of a loaded
 `Structure`; `ACV` adds an accessible-*contact* volume (surface-sticking
-fraction) and `DynamicAV` the diffusion-with-quenching variant. Given two AVs, the inter-dye distance
+fraction) and `DynamicAV` the diffusion-with-quenching variant. The contact
+volume of `ACV` is not the one of a labelling plan:
+{ref}`the two definitions <concept-accessible-volume-acv>`. Given two AVs, the inter-dye distance
 distribution and the FRET-averaged distance come straight off the object:
 
 ```python

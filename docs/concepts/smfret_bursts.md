@@ -214,7 +214,8 @@ $$
 
 Near $E = 0.5$ the prefactor is smallest, so precision in $R$ is best there: a $\pm0.07$
 uncertainty in $E$ maps to about $\pm5\%$ in distance. Near the ends it degrades sharply
-— at $E = 0.95$ the same $\pm0.07$ in $E$ is roughly $\pm25\%$ in $R$. In practice
+— at $E = 0.95$ the same $\pm0.07$ in $E$ is, to first order, $\pm25\%$ in $R$, and its
+upper end, $E = 1.02$, has no distance at all. In practice
 smFRET reports distances reliably only over roughly $0.6\,R_0$ to $1.6\,R_0$
 {cite}`hellenkamp2018`; with a typical $R_0 \approx 50$ Å that is about 30–80 Å. Outside
 that window the measurement says "much closer than $R_0$" or "much further", and no
@@ -255,6 +256,70 @@ The multi-laboratory benchmark study {cite}`hellenkamp2018` puts numbers on this
 carefully executed protocol the laboratories agree on $E$ with a standard deviation of
 0.02–0.05, an uncertainty of the distance below 5 % (a few ångström) — but that is the
 *best* case, on standards chosen to avoid the dye artefacts above.
+
+(concept-smfret-bursts-summary)=
+## Model summary
+
+This is what the burst search and the burst table compute: tttrlib's
+`sliding_window` search, called from **Burst Selection**, and the columns the
+E–S plots read.
+
+**Assumptions.** A burst is one molecule. The background is constant in time.
+The state of the molecule does not change during the burst. The factors
+$\alpha$, $\beta$, $\gamma$, $\delta$ are the same for all bursts.
+
+**Equations as computed.**
+
+1. Search. Photon $i$ opens a window of $m$ photons. The window passes when
+   $t_{i+m-1} - t_i \le T$. A burst is a run of passing windows, from the first
+   photon of its first window to the last photon of its last window. It is kept
+   when it has at least $L$ photons.
+2. Uncorrected values, from the photon numbers of the burst:
+   $E_\text{raw} = N_{R|G}/(N_{G|G} + N_{R|G})$ and
+   $S_\text{raw} = (N_{G|G} + N_{R|G})/(N_{G|G} + N_{R|G} + N_{R|R})$.
+3. Corrected values: background, then $\alpha$ and $\delta$, then $\gamma$ and
+   $\beta$, as in the {ref}`summary of accurate FRET <concept-accurate-fret-summary>`.
+4. Shot noise of one burst: $\sigma_E = \sqrt{E(1-E)/N}$ with
+   $N = N_{G|G} + N_{R|G}$.
+
+**Names in the program.**
+
+| Name | Symbol | Unit | Meaning |
+|---|---|---|---|
+| **Min photons (L)** | $L$ | photons | smallest burst kept; 20 at first |
+| **Photons per window** | $m$ | photons | photons of one window; 10 at first |
+| **Window duration (T)** | $T$ | s | longest time the $m$ photons may take; 0.0005 at first |
+| `First Photon`, `Last Photon` | | index | first and last photon of the burst in the stream |
+| `Duration (ms)`, `Number of Photons`, `Count Rate (KHz)` | | ms, photons, kHz | of all photons of the burst |
+| `Number of Photons (G\|G)`, `(R\|G)`, `(R\|R)` | $N_{G\|G}$, $N_{R\|G}$, $N_{R\|R}$ | photons | per detector `E\|X` |
+| `Proximity ratio`, `Stoichiometry` | $E_\text{raw}$, $S_\text{raw}$ | 1 | uncorrected |
+| `FRET efficiency (accurate)`, `Stoichiometry (accurate)` | $E$, $S$ | 1 | corrected |
+
+**Objective and uncertainty.** Nothing is fitted. The search is a threshold on
+the count rate, $m/T$. The uncertainty of one burst is its shot noise; the
+uncertainty of the mean of a population is the standard deviation of its
+bursts divided by $\sqrt{n_\text{bursts}}$.
+
+**Where it fails.** One threshold for the whole measurement does not separate a
+dim from a bright species. Two bursts found one after the other can share up
+to $m - 2$ photons, because a new run of windows may begin before the last
+photon of the previous burst; bursts that follow each other closely are joined
+by **Burst Fusion** ({doc}`/guides/02_recurrence_rasp`). Two molecules
+in the focus at the same time give one burst with a mixed ratio
+({ref}`concept-burst-cleanup`). The shot-noise formula leaves out the
+background.
+
+**Checked.** A simulated ALEX measurement of 20 s (190 089 photons): the rule
+above gives the same bursts as the program for four settings of $L$, $m$, $T$
+(491 bursts at 20, 10, 0.5 ms). At these settings 3 of the 491 bursts share
+photons with the burst before, 9 photons of 132 979. The proximity ratio of the
+program equals $N_{R|G}/(N_{G|G} + N_{R|G})$ for every burst. For the two
+static species ($E$ = 0.25 and 0.75; 179 and 170 bursts of 149 and 137 photons
+on average) the ratio scatters by 1.06 and 0.97 times $\sigma_E$ when the 18
+and 7 bursts further than 3 $\sigma_E$ from the median are left out, and by 2.4
+and 1.9 times with them: these are the bursts with two molecules. A binomial
+sample of $N$ = 50 at $E$ = 0.5 has a standard deviation of 0.0708; the formula
+gives 0.0707.
 
 ## References
 

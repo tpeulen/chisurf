@@ -58,6 +58,10 @@ $$
 The $p_i$ in this entropy are the solver’s dimensionless amplitudes. Exported
 values are coefficients of the unscaled decay basis, so they do not sum to one;
 the **Amplitude** axis of the tool shows those coefficients, not probabilities.
+The two differ by one factor for all grid points: the counts above background
+and scatter in the fit range, times the number of grid points, divided by the
+sum of all basis decays in the fit range. With this factor a uniform
+distribution of amplitude $1/n$ carries the measured counts.
 
 $S$ is maximal when $p = m$ and falls as $p$ develops structure. The fit
 minimizes
@@ -66,7 +70,10 @@ $$
 Q = \chi^2 - \tfrac{1}{2}\,\nu\,S ,
 $$
 
-so $\nu$ buys smoothness with goodness of fit; it is minimized by the
+so $\nu$ buys smoothness with goodness of fit. In the program $\chi^2$ is the
+sum of the squared weighted residuals divided by the number of fitted channels
+$M$, not by the degrees of freedom; the weight of a channel is
+$1/\max(\text{counts}, 1)$. $Q$ is minimized by the
 Skilling–Bryan iteration {cite}`skilling1984`
 ({src}`chisurf/plugins/fluorescence_decay/maxent_decay/core/solver.py#solve_lifetime_mem`).
 
@@ -84,9 +91,9 @@ say, a curvature penalty:
   grid"; the grid itself is a prior too, and a logarithmically spaced grid says
   something different from a linear one.
 
-ChiSurf also reports the **unregularized** ($\nu \to 0$) solution beside the MEM
-one. It is not a better fit to compare against — it is the oscillatory mess that
-shows what the regularization is suppressing, and it is worth looking at once.
+To see what the regularization suppresses, run once with the smallest $\nu$
+the field takes ($10^{-8}$). The result is not a better fit to compare against:
+it breaks into narrow peaks whose positions change with the noise.
 
 ```{figure} /guides/figures/maxent_nu.png
 :alt: MEM lifetime distributions at three regularization weights
@@ -109,10 +116,24 @@ distribution comes back as a single broad hump centred on the prior.
 
 Plotting the residual norm against the solution norm as $\nu$ is swept gives the
 **L-curve**, and its corner is the standard compromise: the point past which
-buying more smoothness starts costing real fit quality {cite}`hansen1992`. ChiSurf samples the
-curve and locates the corner by maximum curvature in log–log space
-{cite}`hansen1993` ({src}`chisurf/core/math/regularization.py#sample_lcurve`), exposed as
-`compute_l_curve` on both MEM models.
+buying more smoothness starts costing real fit quality {cite}`hansen1992`
+{cite}`hansen1993`.
+
+The tool solves at 16 values of $\nu$, two decades to each side of the current
+one (**Decades below ν**, **Decades above ν**), and plots $\chi^2$ against the
+Euclidean norm of the exported amplitudes, both logarithmic. Every inner point
+gets two scores: the curvature of the polyline at that point, and its distance
+from the straight line between the two end points. Each score is divided by
+its largest value, and the point with the largest sum is the corner
+({src}`chisurf/core/math/regularization.py#discrete_lcurve_corner`). The fit
+models offer the same sweep as `compute_l_curve`.
+
+The corner therefore depends on the span of the sweep. On a simulated broad
+distribution (2.5 ± 0.5 ns, 1.5 million photons, the grid of the tool) the
+first sweep from $\nu = 10^{-3}$ marks $\nu$ = 0.054, a second sweep from
+there marks 0.25, a third 0.054 again. When $\chi^2$ hardly changes over the
+sweep, there is no corner in it: raise $\nu$ and sweep again until $\chi^2$
+rises clearly at the right end.
 
 :::{warning}
 The corner is a heuristic, not a criterion with a confidence level, and it can
@@ -148,10 +169,10 @@ same response preparation and convolution as every other lifetime fit), and
 the entropy-regularised programme is IMP.bff's Skilling–Bryan engine
 {cite}`skilling1984`, ported from tttrlib. Both
 carry the usual TCSPC nuisances — time shift, background, scatter, IRF
-background — and fit them alongside the distribution. Beside the $\chi^2_r$
-the programme minimises, the fit reports a second $\chi^2_r$ weighted by the
-model rather than the data, which was never optimised against and so can
-disagree.
+background — and fit them alongside the distribution. The result of the solver carries a second $\chi^2$ (`chisq_pearson`,
+headless only), weighted by the model rather than by the data. It was never
+optimised against and so can disagree: 1.053 against 1.047 for the simulated
+distribution of the model summary at $\nu$ = 0.1.
 
 ## Reading a MEM result
 
@@ -169,9 +190,14 @@ Before claiming a feature:
 3. **Vary the prior.** Structure that follows $m(\tau)$ is the prior showing
    through.
 4. **Check the photon budget.** Resolving a distribution costs far more photons
-   than resolving a mean ({ref}`fundamentals-photon-statistics`). Two peaks
-   closer than about a factor of two in lifetime will merge regardless of $\nu$
-   — the information is not in the data {cite}`istratov1999`.
+   than resolving a mean ({ref}`fundamentals-photon-statistics`)
+   {cite}`istratov1999`. In simulated decays, at the corner of the L-curve, two
+   lifetimes of 1 and 3 ns came out as two peaks with 1.5 million photons and
+   as one peak with 150 000. Lifetimes of 1.5 and 3 ns, and of 2 and 3 ns, came
+   out as one peak with 1.5 million photons. At a $\nu$ a hundred times smaller
+   every one of these decays gave two peaks, and so did a single broad
+   distribution of 2.5 ± 0.5 ns (peaks at 1.75 and 2.85 ns). Two peaks at a
+   small $\nu$ are therefore no evidence for two states.
 5. **Check against a parametric fit.** If two exponentials fit with an
    acceptable $\chi^2_r$ and MEM returns two narrow peaks at the same lifetimes,
    they agree and the discrete reading is safe. If MEM returns one broad hump
@@ -182,14 +208,122 @@ Point 5 is the honest use of MEM even when a discrete model is what you intend
 to report: it is the check on whether the discreteness was in the sample or in
 the model.
 
-## What it does not do
+## Error bars
 
-MEM does not give a posterior. It returns one distribution — the maximum-entropy
-one at the chosen $\nu$ — with no uncertainty attached to the bins, and bin
-uncertainties are strongly correlated. For error bars on a derived quantity,
-sample the parametric model instead ({ref}`concept-parameter-uncertainty`), or
-repeat the MEM inversion over bootstrap resamples of the decay and look at the
-spread of the feature you care about.
+MEM returns one distribution, the maximum-entropy one at the chosen $\nu$. Its
+single points are strongly correlated: the decay does not say how much
+amplitude one grid point has, only how much a group of neighbours has together.
+What a decay determines are the mean, the width and the share and position of a
+peak. Every run therefore lists these with one standard deviation in the table
+**Result** / **Value ± error**:
+
+| Row | Meaning |
+|---|---|
+| **Mean lifetime** (or **Mean distance**) | $\sum_j p_j x_j / \sum_j p_j$ |
+| **Mean lifetime, weighted by intensity** | $\sum_j p_j \tau_j^2 / \sum_j p_j \tau_j$ |
+| **Width (standard deviation)** | square root of the second central moment |
+| **Peak n: mean**, **Peak n: share of the amplitude** | listed when no distribution with one maximum fits the decay as well ($\chi^2$ rises by more than 4) |
+
+The errors come from the curvature of the objective at the solution. With the
+amplitudes $p$ in the solver's dimensionless units, $P = \mathrm{diag}(p)$, $F$
+the basis decays divided by the standard deviation of each channel and
+$\alpha = M\nu/4$,
+
+$$
+C = P^{1/2}\left(P^{1/2} F^{\mathsf T} F\, P^{1/2} + \alpha\,\mathbf 1\right)^{-1} P^{1/2}
+$$
+
+is the covariance of the amplitudes {cite}`skilling1989`, and the variance of a
+quantity $f(p)$ is $\nabla f^{\mathsf T} C\, \nabla f$. Instrument values that were
+fitted beside the distribution (time shift, backgrounds) widen the errors by
+what they can take over from it. The shaded band **± 1 σ** in the plot of the
+distribution is the square root of the diagonal of $C$; because of the
+correlations it must not be read point by point.
+
+**What the errors hold, and what not.** They hold the photon noise. In 40
+simulated decays each (two lifetimes of 1 and 4 ns, and one Gaussian of 2.5 ±
+0.5 ns; $10^5$ and $10^6$ photons; $\nu = 10^{-3}$ and $10^{-5}$) the listed errors
+of the two means and of the width were 0.7 to 1.4 times the scatter between the
+decays, those of a peak's mean and share 0.8 to 1.3 times. They do not hold
+systematic shifts:
+
+- A change of $\nu$ moves the values. Compare runs at other $\nu$.
+- With few photons the weights $1/\max(y_i, 1)$ favour low values in channels
+  with few counts. For the two lifetimes at $10^5$ photons in 961 channels the
+  mean lifetime came out as 2.454 ns for 2.500 ns (1.6 of its listed errors too
+  low) and the mean weighted by intensity as 3.309 ns for 3.400 ns (seven of its
+  listed errors), nearly the same for both values of $\nu$. At $10^6$ photons
+  they were 2.492 and 3.391 ns.
+- When $\chi^2$ is well above 1 the tool says that the errors do not hold: check
+  the IRF, its shift, the background and $\nu$.
+
+Earlier versions had a button **Sample** that drew a band around the
+distribution. The band did not depend on the number of photons and is gone.
+
+(concept-maximum-entropy-summary)=
+## Model summary
+
+This is what **Run MEM** of the MaxEnt tool and the fit models
+**Lifetime: MaxEnt** and **FRET: MaxEnt distances** compute. The solver is
+IMP.bff's.
+
+**Assumptions.** The decay is a sum of exponentials with non-negative
+amplitudes on a fixed, evenly spaced grid of lifetimes (or of distances, each
+with the lifetimes of the donor shortened by its transfer rate). The IRF, its
+shift, the background and the scatter are known or fitted beside the
+distribution. The counts are independent with variance $\max(y_i, 1)$.
+
+**Fitted equation.** With the basis decays $F_{ij}$ (grid point $j$ convolved
+with the IRF, in channel $i$), the additive part $a_i$ (background and scatter)
+and the $M$ channels of the fit range:
+
+$$
+\chi^2(p) = \frac{1}{M}\sum_{i=1}^{M}\frac{\big(y_i - a_i - \sum_j F_{ij}\,p_j\big)^2}{\max(y_i, 1)},
+\qquad
+Q(p) = \chi^2(p) - \frac{\nu}{2}\,S(p/c),
+$$
+
+with $S$ the entropy above, the prior $m_j = 1/n$ for $n$ grid points unless
+one is given, and $c$ the common factor between exported and dimensionless
+amplitudes. $Q$ is minimized over $p_j \ge 0$.
+
+**Names in the program** (MaxEnt tool).
+
+| Name | Unit | At first | Meaning |
+|---|---|---|---|
+| **Entropy weight ν** | 1 | 0.001 | $\nu$ |
+| **MEM iterations** | | 200 | largest number of iterations of the solver |
+| **τ min (ns)**, **τ max (ns)**, **τ points** | ns | 0.01, 6, 192 | the lifetime grid |
+| **R/R0 min**, **R/R0 max**, **R points** | 1 | 0.1, 3, 96 | the distance grid, in units of **R0 (Å)** |
+| **Time shift (channels)** | channels | 0 | shift of the IRF |
+| **Background (counts)** | counts | 0 | constant in every channel |
+| **IRF background (counts)** | counts | from the IRF | constant subtracted from the IRF |
+| **Lamp scatter** | 1 | 0 | share of the IRF added to the decay |
+| **Fit time shift and backgrounds** | | off | fit these three beside the distribution |
+| **Decades below ν**, **Decades above ν** | decades | 2, 2 | span of the L-curve sweep |
+| **Amplitude** (axis) | counts | | the exported $p_j$ |
+
+**Objective and uncertainty.** $Q$ is convex, so its minimum is unique for a
+given $\nu$, grid, prior and instrument values. The tool reports $\chi^2$ as
+defined above; a good fit is near 1. Mean, width and peaks are listed with one
+standard deviation from the photon noise; see [Error bars](#error-bars).
+
+**Where it fails.** A $\nu$ below the corner: peaks that are not in the sample.
+A $\nu$ above it: every distribution is one broad hump. A grid that ends
+inside the distribution: amplitude piles up at the end. A wrong IRF, shift or
+background: the misfit is turned into amplitude at short or long lifetimes. A
+donor reference that is itself wrong, for the distance grid.
+
+**Checked.** For $\nu$ from $10^{-1}$ to $10^{-6}$ the $\chi^2$ and the $S$ of
+the tool equal the equations above to six digits. The gradient of $Q$ at the
+amplitudes of the tool is below $10^{-11}$ for all six values, and a Newton
+minimisation written for this page, started from the prior, gives the same
+amplitudes within $10^{-9}$ at $\nu$ = 0.1. A simulated distribution of
+2.5 ± 0.5 ns (1.5 million photons, 56 grid points, $\nu = 10^{-3}$) comes back
+with a mean of 2.493 ns and a width of 0.497 ns at $\chi^2$ = 1.04. On 157 grid
+points the corner of a sweep over eight decades lies at $\nu$ = 0.22: one peak,
+mean 2.495 ns, width 0.503 ns, $\chi^2$ = 1.12. At $\nu = 10^{-7}$ the same
+decay gives two peaks at 1.8 and 2.85 ns with a lower $\chi^2$ of 1.11.
 
 ## See also
 

@@ -151,5 +151,8 @@
   "deprecated": false,
   "requires": {
     "tttr_splitter": "*"
+  },
+  "optional_requires": {
+    "formats": "*"
   }
 }

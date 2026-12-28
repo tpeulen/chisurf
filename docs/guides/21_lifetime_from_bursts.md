@@ -96,9 +96,9 @@ for name, result in results.items():
     print(name, result.background_khz, result.prompt_ns, result.n_background_photons)
 ```
 
-This direct example uses the decoded stream without a setup-owned LUT or shift.
-The native reader applies the configured corrections, so compare results only
-under the same complete input definition. **Export MLE patterns** writes the
+This example uses the photons as the file holds them, without the LUT or shift
+of a setup. The tool applies the corrections of the setup, so compare the two
+only when both use the same detector definition. **Export MLE patterns** writes the
 computed per-detector MLE arrays as NPZ. **Send to MLE** hands them to the
 workflow’s receiver; standalone use reports when that receiver is unavailable.
 
