@@ -19,8 +19,8 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 from chisurf.plugins.spectra_downloader.mmfdb_adapter import (
-    DEFAULT_DATABASE_PATH,
     FluorophoreDatabase,
+    default_database_path,
 )
 
 
@@ -87,8 +87,8 @@ def scraper_main(
     parser = argparse.ArgumentParser(description=description)
     parser.add_argument(
         "--db",
-        default=str(DEFAULT_DATABASE_PATH),
-        help="Staging spectra.db path (default: the bundled reference DB).",
+        default=str(default_database_path()),
+        help="Staging spectra.db path (default: the one in the settings folder).",
     )
     if add_arguments is not None:
         add_arguments(parser)

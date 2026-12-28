@@ -15,8 +15,8 @@ import sqlite3
 import numpy as np
 
 from chisurf.plugins.spectra_downloader.mmfdb_adapter import (
-    DEFAULT_DATABASE_PATH,
     FluorophoreDatabase,
+    default_database_path,
 )
 
 
@@ -166,7 +166,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(
         description="Merge per-source spectra DBs into one canonical spectra.db",
     )
-    parser.add_argument("--db", default=str(DEFAULT_DATABASE_PATH), help="Target spectra.db")
+    parser.add_argument("--db", default=str(default_database_path()), help="Target spectra.db")
     parser.add_argument("sources", nargs="+", help="Per-source spectra DB paths to merge in")
     parser.add_argument("--no-consolidate", action="store_true", help="Skip de-duplication")
     args = parser.parse_args()

@@ -202,13 +202,13 @@ def collect_rows(
     from chisurf.core.fitting.fit import parameters_in_use
 
     rows = []
-    for param in parameters_in_use(fit.model):
+    for label, param in parameters_in_use(fit.model):
         rows.append(
             {
                 "Run": str(run_index),
                 "Filename": name,
                 "GroupKey": group_key,
-                "Parameter": param.name,
+                "Parameter": label,
                 "Fixed": "Yes" if param.fixed else "No",
                 "Value": param.value,
                 "Chi2r": fit.chi2r,
