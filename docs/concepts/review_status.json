@@ -238,10 +238,10 @@
     "status": "ai-reviewed"
   },
   "frc_resolution.md": {
-    "date": "2026-12-25",
+    "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "4af90b217ce651e485b1e5417ea99b4c88845d6009879a43355bf06a8c574ea8",
+    "sha256": "9d1c86e3c4581b841265076c10ad1fa09ff6ca5cec3527eeb3e7282114a2f9a5",
     "status": "ai-reviewed"
   },
   "fret.md": {
@@ -297,7 +297,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "ec91d37be76aebb0ab6f1de1fc8b6436678936772eab0042ad5bbcedba13d344",
+    "sha256": "022f34a1af0011668f266a568abe63bad5f6025250ace09e6f08a1acdc80ce55",
     "status": "ai-reviewed"
   },
   "imaging_flim_phasor.md": {
