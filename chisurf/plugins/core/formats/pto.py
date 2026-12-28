@@ -982,7 +982,7 @@ class Measurement:
             if exc_type is None and self._writable:
                 self._commit()
                 if self._draft is not None:
-                    self._publish()
+                    self._publish(self._draft)
             self.close()
         finally:
             self._release_lock()
@@ -1979,18 +1979,18 @@ class Measurement:
         """
         self._commit()
         if self._draft is not None:
-            self._publish()
+            self._publish(self._draft)
             self._f = _tttrlib().PtoFile()
             if not self._f.open(str(self._path), True):
                 raise PtoMfdbError(f"could not open {self._path}: {self._f.error()}")
 
-    def _publish(self) -> None:
-        """Give a new container its name. Closes the handle: Windows renames no open file."""
+    def _publish(self, draft: Path) -> None:
+        """Give the new container *draft* its name. Closes the handle: Windows renames no open file."""
         self._f.close()
         deadline = time.monotonic() + 10.0
         while True:
             try:
-                os.replace(self._draft, os.path.realpath(self._path))
+                os.replace(draft, os.path.realpath(self._path))
                 break
             except PermissionError as exc:  # Windows: a reader has the old one open
                 if time.monotonic() > deadline:
