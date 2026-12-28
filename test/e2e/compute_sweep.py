@@ -61,7 +61,7 @@ MESSAGE = re.compile(
     r"(error|fail|cannot|can't|could not|couldn't|invalid|missing|no data|not found)", re.I
 )
 #: Pages, buttons per page and pictures one tool may take.
-MAX_PAGES, MAX_BUTTONS, MAX_SHOTS = 40, 14, 8
+MAX_PAGES, MAX_BUTTONS, MAX_SHOTS = 40, 14, 10
 #: Seconds one job may take on the example.
 JOB_TIMEOUT = 90.0
 
@@ -383,6 +383,7 @@ def compute(harness, plugin_id, result, png_path):
     try:
         with recorder.installed(), harness.recorded_plots():
             driver.frame(4)
+            shoot("opened")  # what a user meets first, before any data
             job_gate.arm()
             job_gate.release()  # count the jobs, never hold them
             tour = harness.tour_for(app)
