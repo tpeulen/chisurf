@@ -46,8 +46,9 @@ takes a picture of every step.
 * The test also refuses a card that names another step than the one that is open, a card whose text is
   cut, and a frame around the legend instead of the plot.
 * On a busy server the limits need air: `CHISURF_E2E_TIMEOUT=600`. The longest example is ebFRET's.
-  `quenching_estimator.analysis` downloads the side-chain library at its first run; set
-  `IMP_BFF_CACHE` to a folder that has it, because the test blocks the network.
+  `quenching_estimator.analysis` is walked with few searches and a stand-in for its site tables
+  (`short_quenching_analysis`): the quick preset takes about 20 minutes. Its real numbers are the
+  matter of `test_male_reproduction.py`.
 * What the test does not see: whether the text is right. The numbers a text gives for its
   example have to be compared with the picture of the step; `acq` was wrong and nothing failed.
 

@@ -66,6 +66,8 @@ a result the user can recognise. The faults that made tours stop or mislead:
   the model;
 * a control that does not tell the tour it was used. A step with `await` goes on only after
   `tour.notify_used(name)`; the **Next** of a workflow window did not call it;
+* a control below the visible part of a page: the tour scrolls to it when the tool notes the place
+  with `TourTarget.remember(name, rect)`, not when it writes into `item_rects` itself;
 * a plot remembered with `get_item_rect()` after `implot.end_plot()`: that is the legend. Take
   `implot.get_plot_pos()` and `get_plot_size()` inside the plot. The tour test refuses a target
   named `plot` that is less than 40 pixels high.
