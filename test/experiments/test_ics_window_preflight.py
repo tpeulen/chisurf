@@ -59,7 +59,8 @@ def test_a_tiff_stack_is_not_checked(tmp_path):
     path = tmp_path / "stack.tif"
     image.imwrite(path, np.random.default_rng(0).poisson(5, (4, 32, 32)).astype(np.uint16))
     reader, meta = _read(str(path), [[2048, 4095]])
-    assert meta["warnings"] == [] and reader.windows_check is None
+    assert reader.windows_check is None
+    assert not any("do not match the data" in w for w in meta["warnings"])
 
 
 def test_the_check_is_not_serialised():

@@ -338,75 +338,27 @@
     }
    ]
   },
-  "sampling": {
+  "result": {
    "sections": [
     {
-     "type": "panel",
-     "title": "Sampling",
-     "description": "Q-MCMC sampling of the distribution uncertainty.",
-     "sections": [
+     "type": "table",
+     "source": "result_rows",
+     "height": 150,
+     "columns": [
       {
-       "type": "value",
-       "attr": "sample_steps",
-       "label": "Q-MCMC steps",
-       "kind": "int",
-       "style": "spin",
-       "minimum": 10,
-       "maximum": 1000000,
-       "step": 100,
-       "description": "Total ensemble steps."
+       "key": "quantity",
+       "label": "Result",
+       "width": 230,
+       "description": "What is read from the distribution. Peaks are listed when no distribution with one maximum fits the decay as well."
       },
       {
-       "type": "value",
-       "attr": "sample_thin",
-       "label": "Q-MCMC thinning",
-       "kind": "int",
-       "style": "spin",
-       "minimum": 1,
-       "maximum": 1000,
-       "step": 1,
-       "description": "Keep every n-th step."
-      },
-      {
-       "type": "value",
-       "attr": "sample_walkers",
-       "label": "Walkers (0=auto)",
-       "kind": "int",
-       "style": "spin",
-       "minimum": 0,
-       "maximum": 1000000,
-       "step": 1,
-       "description": "Number of walkers; zero uses the sampler default."
-      },
-      {
-       "type": "value",
-       "attr": "sample_substeps",
-       "label": "Chunk size (substeps)",
-       "kind": "int",
-       "style": "spin",
-       "minimum": 1,
-       "maximum": 1000000,
-       "step": 10,
-       "description": "Steps per progress update and saved chunk."
-      },
-      {
-       "type": "value",
-       "attr": "sample_nprocs",
-       "label": "CPUs (0=auto)",
-       "kind": "int",
-       "style": "spin",
-       "minimum": 0,
-       "maximum": 64,
-       "step": 1,
-       "description": "Worker processes; zero selects a platform default."
-      },
-      {
-       "type": "toggle",
-       "attr": "sample_vectorized",
-       "label": "Vectorized sampling",
-       "description": "Evaluate ensemble log probabilities in vectorized batches."
+       "key": "value",
+       "label": "Value ± error",
+       "width": 140,
+       "description": "Value and one standard deviation from the photon noise."
       }
-     ]
+     ],
+     "description": "Mean, width and peaks of the distribution. Single points of it are strongly correlated: report these numbers, not single points."
     }
    ]
   }

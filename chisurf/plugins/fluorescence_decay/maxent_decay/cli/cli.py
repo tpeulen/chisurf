@@ -7,7 +7,12 @@ from pathlib import Path
 
 import click
 
-from ..api.helpers import run_fret_mem_from_arrays, run_lifetime_mem_from_arrays
+from ..api.helpers import (
+    build_distance_grid,
+    build_tau_grid,
+    run_fret_mem_from_arrays,
+    run_lifetime_mem_from_arrays,
+)
 from ..api.serialization import to_jsonable
 
 
@@ -54,9 +59,7 @@ def lifetime(
         decay=_load_two_column(decay_path),
         irf=_load_two_column(irf_path),
         dt=dt,
-        tau_min=tau_min,
-        tau_max=tau_max,
-        tau_bins=tau_bins,
+        tau=build_tau_grid(tau_min, tau_max, tau_bins),
         nu=nu,
     )
     click.echo(json.dumps(to_jsonable(result), indent=2, sort_keys=True))
@@ -80,7 +83,7 @@ def fret(
         dt=dt,
         R0=r0,
         tau0=tau0,
-        r_bins=r_bins,
+        R=build_distance_grid(R0=r0, r_bins=r_bins),
         nu=nu,
     )
     click.echo(json.dumps(to_jsonable(result), indent=2, sort_keys=True))

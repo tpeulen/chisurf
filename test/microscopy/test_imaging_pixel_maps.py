@@ -6,8 +6,8 @@ view-model "run" paths are data-gated on a real TTTR imaging file.
 
 from __future__ import annotations
 
-import glob
 import os
+import pathlib
 import tempfile
 
 import numpy as np
@@ -15,11 +15,11 @@ import pytest
 
 from chisurf.core.datastore import column_names, numeric_column, row_count
 
-_HT3 = next(
-    iter(glob.glob("/Users/tpeulen/dev/tttr-data/imaging/pq/ht3/pq_ht3_clsm.ht3")),
-    None,
+_DATA = pathlib.Path(os.environ.get("TTTRLIB_DATA", pathlib.Path.home() / "dev" / "tttr-data"))
+_HT3 = str(_DATA / "imaging" / "pq" / "ht3" / "pq_ht3_clsm.ht3")
+_needs_data = pytest.mark.skipif(
+    not pathlib.Path(_HT3).is_file(), reason="TTTR imaging test data not present"
 )
-_needs_data = pytest.mark.skipif(_HT3 is None, reason="TTTR imaging test data not present")
 
 
 def test_clsm_intensity_prefers_full_width_counts():
@@ -628,8 +628,9 @@ def test_the_frames_of_a_long_scan_are_computed_in_blocks(kind, monkeypatch):
     for name in names:
         assert blocks[name].shape == (93, 512, 512) and blocks[name].dtype == np.float32
         assert blocks[name].nbytes < 93 * 512 * 512, "a scan's empty pixels are not kept"
-        assert np.ptp(blocks[name][-1]) > 0, "the last, shorter block is filled"
-        assert np.array_equal(blocks[name], whole[name])
+        last = blocks[name][-1]
+        assert np.nanmax(last) > np.nanmin(last), "the last, shorter block is filled"
+        assert np.array_equal(blocks[name], whole[name], equal_nan=True)
 
 
 def test_every_kind_of_map_holds_the_same_count_movie():

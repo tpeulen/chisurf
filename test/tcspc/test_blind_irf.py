@@ -13,7 +13,12 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from chisurf.core.fluorescence.tcspc.blind_irf import blind_irf, fit_tail, lifetime_text
+from chisurf.core.fluorescence.tcspc.blind_irf import (
+    blind_irf,
+    find_pulses,
+    fit_tail,
+    lifetime_text,
+)
 
 MEASURED = Path(__file__).resolve().parents[1] / "data" / "tcspc" / "ibh_sample"
 
@@ -162,6 +167,78 @@ def test_a_known_background_is_kept():
     counts, _true = simulated((2.5,), n=1024, dt=0.02, centre=3.0, background=20.0)
     assert blind_irf(counts, background=20.0).background == 20.0
     assert blind_irf(counts).background == pytest.approx(20.0, abs=2.0)
+
+
+@pytest.mark.parametrize("centre_ns", (0.5, 3.0, 13.0, 48.0))
+def test_a_pulse_late_in_the_window(centre_ns):
+    """Channels far before the tail overflowed its exponentials: 8 ps channels, 64 ns."""
+    counts, true = simulated((3.0,), n=8000, dt=0.008, centre=centre_ns, peak=2e3)
+    found = blind_irf(counts)
+    assert found.lifetimes @ found.fractions * 0.008 == pytest.approx(3.0, rel=0.02)
+    assert abs(centre(found.irf) - centre(true)) * 0.008 < 0.02
+    assert found.chi2r < 1.1 and len(found.pulses) == 1
+
+
+#: Pulsed interleaved excitation, 64 ns: (centre in ns, lifetime in ns, height at the peak)
+INTERLEAVED = {
+    "the first is the highest": ((5.0, 2.5, 9e3), (37.0, 3.8, 3e3)),
+    "the last is the highest": ((5.0, 2.5, 3e3), (37.0, 3.8, 9e3)),
+    "three pulses": ((5.0, 2.5, 3e3), (26.0, 3.8, 9e3), (47.0, 2.0, 3e3)),
+    "12.5 ns apart": ((5.0, 4.0, 5e3), (17.5, 3.0, 9e3)),
+}
+
+
+@pytest.mark.parametrize("scale", (1.0, 0.01), ids=("bright", "dim"))
+@pytest.mark.parametrize("pulses", INTERLEAVED.values(), ids=INTERLEAVED)
+def test_of_several_pulses_the_highest_is_described(pulses, scale):
+    """An earlier pulse was taken for the level before the rise and the estimate failed."""
+    dt = 0.0625
+    made = [
+        simulated((tau,), n=1024, dt=dt, centre=at, fwhm=0.3, peak=height * scale, seed=i)
+        for i, (at, tau, height) in enumerate(pulses)
+    ]
+    found = blind_irf(sum(counts for counts, _true in made))
+    highest = max(range(len(pulses)), key=lambda i: pulses[i][2])
+    at, tau, _height = pulses[highest]
+    assert found.lifetimes @ found.fractions * dt == pytest.approx(
+        tau, rel=0.02 if scale == 1.0 else 0.1
+    )
+    assert abs(centre(found.irf) - centre(made[highest][1])) * dt < 0.1
+    assert [p * dt for p in found.pulses] == pytest.approx([p[0] for p in pulses], abs=1.0)
+
+
+def test_the_decay_of_an_earlier_pulse_runs_on_beneath_the_described_one():
+    """In a window that begins in an earlier pulse's decay 1.74 ns were read for 2.0."""
+    dt = 0.0625
+    before, _true = simulated((3.8,), n=1024, dt=dt, centre=26.0, fwhm=0.3, peak=9e3, seed=1)
+    counts, true = simulated((2.0,), n=1024, dt=dt, centre=47.0, fwhm=0.3, peak=3e3, seed=2)
+    window = slice(int(40.0 / dt), None)
+    found = blind_irf((before + counts)[window])
+    assert found.lifetimes @ found.fractions * dt == pytest.approx(2.0, rel=0.03)
+    assert abs(centre(found.irf) - centre(true[window])) * dt < 0.05
+    height, lifetime = found.tail.carried
+    assert height == pytest.approx(9e3 * np.exp(-14.0 / 3.8), rel=0.1)
+    assert lifetime * dt == pytest.approx(3.8, rel=0.1)
+    assert found.chi2r < 1.2
+
+
+@pytest.mark.parametrize("fwhm", (0.03, 0.05, 0.1, 0.4))
+def test_the_smoothing_leaves_a_narrow_response(fwhm):
+    """A median over 3 bins of 32 ps erased a response of 50 ps: a quarter of the photons, chi2 80."""
+    counts, true = simulated((3.8,), n=1024, dt=0.032, centre=5.0, fwhm=fwhm)
+    plain, smoothed = blind_irf(counts), blind_irf(counts, smooth=9)
+    assert smoothed.irf.sum() == pytest.approx(plain.irf.sum(), rel=1e-6)
+    assert smoothed.chi2r < plain.chi2r + 0.1
+    assert mismatch(smoothed.irf, true) < 0.15
+    assert (smoothed.info["smooth"] == 9) == (fwhm == 0.4)
+
+
+def test_noise_and_the_previous_period_are_no_pulses():
+    for seed in range(40):
+        dim, _true = simulated((3.8,), n=2048, dt=0.03125, centre=5.0, peak=8.0, seed=seed)
+        assert len(find_pulses(dim)) == 1
+        wrapped, _true = simulated((4.0,), n=512, dt=0.025, centre=6.0, periodic=True, seed=seed)
+        assert len(find_pulses(wrapped)) == 1
 
 
 def test_what_holds_no_tail_is_refused():

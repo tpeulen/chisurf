@@ -721,6 +721,20 @@ class Pda3cModel(ModelCurve):
         return self.kinetics.state_names
 
     @property
+    def notes(self) -> list[str]:
+        """That the rates of three and more states are biased; empty for two (see the module)."""
+        from chisurf.core.support.i18n import tr
+
+        if not getattr(self, "dynamic", False) or len(self.species) < 3 or self.rate_matrix is None:
+            return []
+        return [
+            tr(
+                "The rates of three or more exchanging states come out too fast by some tens of "
+                "percent. Read them as the time scale of the exchange."
+            )
+        ]
+
+    @property
     def rate_values(self) -> list:
         """Flat row-major ``n*n`` rates the editable grid binds to."""
         self._sync_scheme_size()

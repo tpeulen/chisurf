@@ -70,6 +70,9 @@ def cli(
     click.echo(f"Amplitude: {result.amplitude:.2f}")
     click.echo(f"Offset: {result.offset:.2f}")
     click.echo(f"Reduced chi-square: {result.chi2r:.3f}")
+    if len(result.pulses_ns) > 1:
+        times = ", ".join(f"{t:.1f}" for t in result.pulses_ns)
+        click.echo(f"Pulses at {times} ns: the estimate describes the highest one.")
 
     if output:
         write_vv_vh(output, np.array(result.irf), np.array(result.irf))

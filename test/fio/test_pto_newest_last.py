@@ -33,9 +33,8 @@ def _newest_read(path) -> dict[str, int]:
 def test_the_result_written_last_is_read(tmp_path, seed):
     source = tmp_path / "m.spc"
     source.write_bytes(SPC.read_bytes()[:4000])
-    created = Measurement.create(source)
-    path = created.path
-    created.close()
+    with Measurement.create(source) as created:
+        path = created.path
     rng = np.random.default_rng(seed)
     for k in range(8):
         # sizes that change leave gaps, and results that fit into them

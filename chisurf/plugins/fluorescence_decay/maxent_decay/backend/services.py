@@ -124,6 +124,7 @@ def run_lifetime_handler(
             nu=request.settings.nu,
             max_iter=request.settings.max_iter,
             tol=request.settings.tol,
+            period=request.settings.period,
             optimize_nuisance=request.settings.optimize_nuisance,
             prior=request.prior,
         )
@@ -240,6 +241,7 @@ def run_lcurve_handler(
                     donly=donly,
                     optimize_nuisance=settings_obj.optimize_nuisance,
                     prior=prior,
+                    errors=False,
                 )
             else:
                 result = run_lifetime_mem_from_arrays(
@@ -260,8 +262,10 @@ def run_lcurve_handler(
                     nu=nu_val,
                     max_iter=settings_obj.max_iter,
                     tol=settings_obj.tol,
+                    period=settings_obj.period,
                     optimize_nuisance=settings_obj.optimize_nuisance,
                     prior=prior,
+                    errors=False,
                 )
             chi2_vals.append(float(result.get("chisq", np.nan)))
             p = np.asarray(result.get("p", []), dtype=float).ravel()

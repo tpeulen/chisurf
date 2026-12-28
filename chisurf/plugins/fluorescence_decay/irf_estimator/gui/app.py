@@ -381,6 +381,15 @@ class IRFEstimatorApp(ImApp):
         im.text_wrapped(self.model.status)
         if self.error:
             im.text_colored(ERROR, self.error)
+        pulses = self.model.pulses_ns() if self.future is None else []
+        if len(pulses) > 1:
+            im.text_wrapped(
+                tr(
+                    "The data hold {n} pulses, at {times} ns. The estimate describes the highest. "
+                    "For another one, limit the channels to it (Use Range Selection, or the "
+                    "microtime window of the detector)."
+                ).format(n=len(pulses), times=", ".join(f"{t:.1f}" for t in pulses))
+            )
         im.push_style_color(im.Col.TEXT, im.get_style().color(im.Col.TEXT_DISABLED))
         im.text_wrapped(self.model.time_axis_text())
         im.pop_style_color()

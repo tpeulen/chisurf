@@ -99,10 +99,10 @@ def reveal(ui, label, steps=-4.0):
 
 
 def open_more(ui):
-    """Open the collapsed L-curve / sampling section (once), scrolling it into view."""
+    """Open the collapsed L-curve section (once), scrolling it into view."""
     if "lcurve" not in ui.app.plot_info.get("opened", ()):
-        reveal(ui, "> L-curve span and sampling")
-        ui.click_text("> L-curve span and sampling")
+        reveal(ui, "> L-curve span")
+        ui.click_text("> L-curve span")
         ui.app.plot_info.setdefault("opened", set()).add("lcurve")
     ui.draw(2)
 
@@ -127,7 +127,7 @@ def type_into_field(ui, panel, name, text):
 
 
 def type_value(ui, panel, name, text):
-    if panel in ("lcurve", "sampling"):
+    if panel == "lcurve":
         open_more(ui)
     type_into_field(ui, panel, name, text)
     return ui.app.model
@@ -200,7 +200,6 @@ def test_an_empty_window_asks_for_data_and_greys_the_actions(ui):
     ui.click_text("Run MEM")
     assert ui.app.jobs.process is None and m.result is None
     ui.click_text(action_caption("save"))
-    ui.click_text("Sample")
     assert ui.app.dialog is None
 
 
@@ -296,11 +295,6 @@ def test_refresh_lists_the_live_fits_and_fit_takes_one(ui, monkeypatch):
         ("instrument", "lamp_scatter", "0.01", 0.01),
         ("lcurve", "lcurve_left", "1.5", 1.5),
         ("lcurve", "lcurve_right", "9", 6.0),
-        ("sampling", "sample_steps", "200", 200),
-        ("sampling", "sample_thin", "2", 2),
-        ("sampling", "sample_walkers", "8", 8),
-        ("sampling", "sample_substeps", "20", 20),
-        ("sampling", "sample_nprocs", "2", 2),
     ],
 )
 def test_each_setting_takes_typed_values_clamped_to_its_range(ui, panel, name, typed, expected):
@@ -316,13 +310,12 @@ def test_each_setting_takes_typed_values_clamped_to_its_range(ui, panel, name, t
         ("lifetime", "tau_bins", 1),
         ("instrument", "background", 1.0),
         ("lcurve", "lcurve_left", 0.5),
-        ("sampling", "sample_thin", 1),
     ],
 )
 def test_the_arrows_step_each_kind_of_field(ui, panel, name, step):
     m = ui.app.model
     holder = m.settings if hasattr(m.settings, name) else m
-    if panel in ("lcurve", "sampling"):
+    if panel == "lcurve":
         open_more(ui)
     setattr(holder, name, getattr(holder, name) + 10 * step)  # away from the lower limit
     ui.draw(2)
@@ -401,15 +394,12 @@ def test_the_period_field_is_greyed_until_periodic_convolution_is_ticked(ui):
         ("fix timeshift", "fix_timeshift"),
         ("fix background", "fix_background"),
         ("fix IRF background", "fix_irf_background"),
-        ("Vectorized sampling", "sample_vectorized"),
     ],
 )
 def test_every_switch_is_clicked(ui, label, attr):
     m = ui.app.model
     holder = m.settings if hasattr(m.settings, attr) else m
     before = bool(getattr(holder, attr))
-    if attr == "sample_vectorized":
-        open_more(ui)
     reveal(ui, label)
     ui.click_text(label)
     assert bool(getattr(holder, attr)) is (not before)
@@ -520,7 +510,7 @@ def test_the_wheel_zooms_the_decay_plot(fitted):
     assert [t[5] for t in ui.draw().texts] != before
 
 
-def test_save_writes_the_result_folder_and_sample_writes_the_chains(fitted, tmp_path):
+def test_save_writes_the_result_folder_with_its_errors(fitted, tmp_path):
     ui = fitted
     run(ui)
     ui.app.last_dir = str(tmp_path)
@@ -537,20 +527,27 @@ def test_save_writes_the_result_folder_and_sample_writes_the_chains(fitted, tmp_
         "wres.txt",
         "meta.json",
     }
-    type_value(ui, "sampling", "sample_steps", "20")
-    type_value(ui, "sampling", "sample_thin", "1")
-    type_value(ui, "sampling", "sample_substeps", "10")
-    type_value(ui, "sampling", "sample_nprocs", "1")
-    ui.app.last_dir = str(tmp_path)
-    samples = tmp_path / "samples"
-    samples.mkdir()
-    ui.wheel(120, 400, 30.0)  # back to the top: the buttons
-    ui.click_text("Sample")
-    ui.click_text("samples")
-    ui.click_text("Choose")
-    m = ui.settle()
-    assert m.samples is not None and (samples / "sampling_project.json").is_file()
-    assert (samples / "sampling.npz").is_file()
+    m = ui.app.model
+    saved = np.loadtxt(out / "distribution.txt")
+    np.testing.assert_allclose(saved[:, 1:], np.column_stack((m.result["p"], m.result["p_sd"])))
+    assert (
+        json.loads((out / "meta.json").read_text(encoding="utf-8"))["derived"]
+        == (m.result["derived"])
+    )
+
+
+def test_a_run_shows_the_errors_of_mean_and_width_and_what_they_hold(fitted):
+    """The table names the numbers to report; the note says what their errors leave out."""
+    ui = fitted
+    run(ui)
+    reveal(ui, "Width (standard deviation)")
+    texts = " ".join(t[5] for t in ui.draw(2).texts)
+    m = ui.app.model
+    assert m.result_rows[0]["quantity"] == "Mean lifetime"
+    assert m.result_rows[0]["value"] in texts
+    assert "one standard deviation from the photon noise" in " ".join(m.result_notes)
+    m.result["chisq"] = 11.0
+    assert "does not describe the decay" in m.result_notes[0]
 
 
 # ───────────────────────────────────── json, help, guide ───────────────────────────────────── #
@@ -644,17 +641,12 @@ def test_settings_round_trip(ui):
     m.settings.tau_max = 9.0
     m.settings.nu = 0.02
     m.use_periodic = True
-    m.sample_steps = 300
     ui.app.last_dir = "/somewhere"
     saved = json.loads(json.dumps(ui.app.export_settings()))
     other = make_app()
     other.restore_settings(saved)
     assert other.model.settings.tau_max == 9.0 and other.model.settings.nu == 0.02
-    assert (
-        other.model.use_periodic is True
-        and other.model.sample_steps == 300
-        and other.last_dir == "/somewhere"
-    )
+    assert other.model.use_periodic is True and other.last_dir == "/somewhere"
     other.close()
 
 
