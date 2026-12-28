@@ -1,24 +1,22 @@
 # Spot Finder
 
-Finds the objects in an image — molecules, beads, cells — and writes them, with
-their pixels, into the measurement's own container. It fits nothing: the
-lifetimes come from **Region MLE**, which fits the regions found here.
+Find the objects in an image, such as molecules, beads or cells, and store them as regions for a later analysis.
 
-## Why detection is its own tool
+## What goes in
 
-A fit that finds its own regions cannot be shown what it is about to fit. The
-tool this one was split out of had a *preview* that returned exactly the labels
-the fit would use — and the fit ignored them and segmented a second time. The
-two agreed only for as long as every setting reached both paths.
+A photon file (TTTR) of a scan, or an image. [Load example](chisurf:example/spot_finder) simulates a field with four objects.
 
-Separating them buys three things a combined tool cannot have: a segmentation
-you can look at and correct before committing to a fit, one that can be
-**re-used** (two analyses of the same field fit the same objects), and a fit
-that can be handed regions from *any* detector, including one drawn by hand.
+## Steps
+
+1. Pick the image and choose a [Workflow](chisurf:tool/spot_finder#workflow), a set of settings for one kind of object.
+2. Press [Preview](chisurf:tool/spot_finder#Preview) and look at the [regions](chisurf:tool/spot_finder#Regions). Change **Threshold** and **Min area** until they are the objects you see.
+3. For an object that was missed, tick [Pick by clicking](chisurf:tool/spot_finder#Pick%20by%20clicking), click on it and press **Add picks**.
+4. Press [Detect](chisurf:tool/spot_finder#Detect). The regions are written.
+5. Fit the lifetime of each region with [Region MLE](chisurf:tool/region_mle).
 
 ## The detectors
 
-| method | what it does | when |
+| Method | What it does | When |
 |---|---|---|
 | `watershed` | smooth, threshold, split objects that touch by a distance transform | objects that touch — the default |
 | `threshold` | connected components of the thresholded image, no splitting | well-separated objects; a watershed can only ever *over*-split a lone spot |
@@ -38,16 +36,13 @@ contested pixel goes to the nearer centre and no photon is counted twice.
 
 ## Workflows
 
-A detection is a recipe, and a recipe worth re-running is worth writing down.
-The **Workflow** selector loads one wholesale — picking it replaces every
-setting, because keeping the previous recipe's threshold is how a workflow
-becomes decorative.
+A **Workflow** is a set of settings with a name. Choosing one replaces every setting.
 
 Shipped: **single_molecule** (the standard one, and the pipeline the lifetime
 fit has always been run on), **camera_spots** (a LoG scale space, `min_area` 2
 to reject hot pixels), **objects** (connected components, no splitting).
 
-The same recipes drive the headless CLI:
+The same workflows are available on the command line:
 
 ```
 spot-finder workflows                       # what is shipped
@@ -71,7 +66,7 @@ with a reason rather than leaving an ellipse where nothing was found. **Add
 picks** makes them part of the detection — only where nothing was found already,
 since a pick is an object the detector missed, not a second claim on one it got.
 
-## What gets written
+## Results
 
 Each detection is a **pair** in the measurement's container: an `image_data`
 label raster and a `region_table` measuring it, joined by the `label` column.
@@ -85,24 +80,22 @@ each other.
 ## Batch
 
 Every input gets a row in the **Run** tab — `ok`, `empty`, `failed` or
-`skipped` — with the reason beside it. A file that found nothing says so and
-never quietly leaves the list: a batch reporting ninety of a hundred files looks
-exactly like a batch of ninety.
+`skipped` — with the reason beside it.  A file in which nothing was found stays in the list.
 
-## Try it without your own data
+## Problems
 
-**🧪 Load demo** simulates a field with four objects of known lifetimes (1.0,
-3.6, 2.2 and 0.6 ns) on two detectors, with the IRF measurement that belongs to
-it. Real photons, written as an ordinary PTU, so nothing about the workflow is a
-special case — and the answer is known, so a detection can be checked rather
-than trusted.
+- Hundreds of tiny regions: noise. Raise **Smoothing σ** or **Min area**.
+- Two objects are one region: use the method `watershed`. One object is cut in two: use `threshold`.
+- Nothing is found on photon counts with `camera_spots`: its threshold is meant for images scaled to one.
 
-## Further reading
+## The example
 
-- [Finding spots and objects in an image](docs/guides/84_spot_finder.md)
-- [Single-particle tracking — detection](docs/concepts/particle_tracking.md)
-- [Region properties](docs/concepts/region_properties.md)
-- [Regions and gating](docs/guides/48_regions.md)
+**Load example** simulates a scan with four objects of known lifetimes (1.0, 3.6, 2.2 and 0.6 ns) on two detectors and the instrument response that belongs to it.
 
+## Learn more
 
-The demo's JSON sidecar records its scanner layout. Keep it next to the generated PTU: the vendor stream does not embed the simulated pixel/marker geometry. The normal Preview/Detect pipeline reads that versioned layout and reconstructs the four known objects.
+- Introduction: [Introduction to imaging](docs/getting_started/intro_imaging.md)
+- Theory: [Single-particle tracking](docs/concepts/particle_tracking.md)
+- Theory: [Regions and their properties](docs/concepts/region_properties.md)
+- Guide: [Finding spots and objects in an image](docs/guides/84_spot_finder.md)
+- Guide: [Regions: selecting pixels, measuring what you selected](docs/guides/48_regions.md)

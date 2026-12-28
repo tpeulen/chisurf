@@ -1,7 +1,18 @@
-# Drift correction
+# Drift Correction
 
-Stage drift moves the sample between frames. This tool measures that movement
-and removes it, for both camera stacks and photon-stream (confocal) images.
+Measure how the sample moved between the frames of an image series, and move the frames back. Stacks of a camera and photon files of a scan are both possible.
+
+## What goes in
+
+A TIFF stack or a photon file (TTTR) of a scan with several frames. [Load example](chisurf:example/img_drift) brings a stack with a known drift.
+
+## Steps
+
+1. Pick the [stack](chisurf:tool/img_drift#filename).
+2. Choose the [Reference](chisurf:tool/img_drift#reference) and the [channel](chisurf:tool/img_drift#channel) with the clearest structure.
+3. Press [Measure](chisurf:tool/img_drift#computed).
+4. Look at the [Drift trace](chisurf:tool/img_drift#Drift%20trace): it must be smooth. Then compare the images [before and after](chisurf:tool/img_drift#Projection).
+5. **Export stack** writes the corrected images, **Export shifts** the numbers.
 
 It is its own tool (**Spectroscopy › Imaging › Drift Correction**), not a step
 of the Image Tools pipeline: it reads its own stack and takes neither the shared
@@ -9,7 +20,7 @@ detector setup nor the pipeline's source. Use it *before* the per-pixel maps,
 because every map is built from frames that must already be aligned: correct the
 stack here, export it, and open the corrected stack where the analysis continues.
 
-## Why it matters more than it looks
+## Why it matters
 
 For a plain intensity image, drift is a cosmetic blur in the summed projection.
 For anything that correlates frames it is a **systematic error**, because a
@@ -60,18 +71,16 @@ signal is lost, which is why it is the reference behaviour, but the wrapped
 strip at the edge is meaningless — do not analyse it.
 
 **Blanking** discards what moves out of frame and leaves the vacated strip
-empty. Honest about the missing data, at the cost of edges that carry no
-signal.
+empty. The edges then carry no signal.
 
 Either way the correction is applied in **whole pixels**. Sub-pixel refinement
 sharpens the *measurement* (useful for reading off a slow drift rate) but the
 image itself is only ever moved by integers, since moving photons between
 pixels cannot be fractional.
 
-## Photon streams are corrected photon by photon
+## Photon files are corrected photon by photon
 
-This is the part that distinguishes a confocal image from a camera stack. A
-photon-stream image is not an array of intensities — each pixel holds a list of
+A photon-stream image is not an array of intensities — each pixel holds a list of
 photons, with their arrival times and micro-times. Correcting it therefore
 **moves photons between pixels** rather than resampling numbers.
 
@@ -79,7 +88,7 @@ That matters because the corrected image is still a real photon image: lifetime
 fits, decay extraction and correlation all remain valid afterwards. Shifting a
 rendered intensity image would have thrown that information away.
 
-## Outputs
+## Results
 
 * **Drift trace** — displacement per frame. A straight line is stage drift; a
   step is a bump or a refocus; noise about zero means there was nothing to
@@ -89,3 +98,14 @@ rendered intensity image would have thrown that information away.
   two look the same, there was no drift.
 * **Shifts table** — the per-frame numbers, exportable as CSV.
 * **Export stack** — the corrected stack as a multi-page TIFF.
+
+## Problems
+
+- The trace jumps from frame to frame: too little structure or too few photons. Raise the **Smoothing (σ px)** or choose another channel.
+- The images do not get sharper: the sample rotated or changed its shape. This tool corrects shifts only.
+
+## Learn more
+
+- Introduction: [Introduction to imaging](docs/getting_started/intro_imaging.md)
+- Theory: [Drift correction](docs/concepts/drift_correction.md)
+- Guide: [Drift correction](docs/guides/43_drift_correction.md)

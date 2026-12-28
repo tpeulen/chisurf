@@ -1,23 +1,22 @@
 # Region MLE
 
-Fits a **single fluorescence lifetime per region** by Poisson maximum
-likelihood — tttrlib's `Fit23`, the Maus-2001 2I\* estimator — on the VV
-and VH decays together.
+Fit one fluorescence lifetime for each cell, spot or other region of an image, using all photons of the region together.
 
-It does not segment. The regions come from the **Spot Finder**, from a saved
-label image, or from regions handed over in memory, and the fit answers for
-exactly those and no others.
+## What goes in
 
-## Why it does not find its own regions
+- A photon file (TTTR) of a scan with a parallel (VV) and a perpendicular (VH) detector.
+- The regions: from the [Spot Finder](chisurf:tool/spot_finder), or a label image.
+- A measurement of the instrument response (IRF) with the same setup.
 
-Because a fit that does cannot be shown what it is about to fit. This tool used
-to segment inside the same function that fitted, so the preview a user tuned was
-not what got fitted — a second segmentation that agreed only while every setting
-reached both paths.
+[Load example](chisurf:example/region_mle) simulates a field of four objects with known lifetimes.
 
-Now the preview and the run resolve the regions through the *same call*. "What
-is previewed is what is fitted" is structural rather than a promise two code
-paths make separately.
+## Steps
+
+1. Pick the scan and the [IRF file](chisurf:tool/region_mle#IRF%20file).
+2. Choose the [regions](chisurf:tool/region_mle#Regions) and look at the [Preview](chisurf:tool/region_mle#Preview). The regions you see are those that are fitted.
+3. Set the start values and what is held in [Fit](chisurf:tool/region_mle#Fit%20%28Fit23%29).
+4. Press **Run** and look at the [Decay](chisurf:tool/region_mle#Decay) of some regions.
+5. **Export…** writes the table.
 
 ## What a region needs before it can be fitted
 
@@ -37,36 +36,37 @@ paths make separately.
 `τ` is the lifetime, `γ` the scatter fraction, `r0` and `ρ` the anisotropy.
 With a few thousand photons per region the data cannot support four free
 parameters — **fix r0 and ρ** for a first look, and free them only when the
-photon count justifies it. Freeing everything buys a worse-determined τ, not
-more information.
+photon count justifies it. With everything free, τ becomes less certain.
 
 `l1` and `l2` are the objective's polarisation mixing corrections and belong to
 the detector setup rather than to the sample; the shared Setup panel supplies
 them, along with the G factor.
 
-## Reading the result
+## Results
 
 The **Decay** tab draws the data, the fitted model, the IRF and the background
 on a log axis, with the **weighted residuals** above sharing the time axis, so a
-systematic deviation lines up with the channel that caused it. It is the same
-panel the burst-wise MLE draws — a region and a burst are the same measurement
-under different membership rules.
+systematic deviation lines up with the channel that caused it.
 
-Four things the panel does deliberately: a **diverged** model is clipped for
-display (raw, it takes the log view to 1e6 and hides the data), the IRF and
-background are **area**-matched (peak matching lets one hot bin set the scale),
-the y-range is pinned to the **data**, and the residual band is the 99th
-percentile with a floor so one bad channel cannot flatten the rest.
+For the display, a diverged model is cut off, IRF and background are scaled to the area of the data, and the axis follows the data.
 
-## Try it without your own data
+## Problems
 
-**Load demo** simulates a field whose four objects have lifetimes of 1.0,
+- A row has no values: the region has fewer photons than **Min photons**.
+- **2I\*** is much larger than 1: the region holds more than one lifetime, or the IRF does not fit.
+- τ changes a lot when you free r0 and ρ: there are too few photons for four parameters.
+
+## The example
+
+**Load example** simulates a field whose four objects have lifetimes of 1.0,
 3.6, 2.2 and 0.6 ns, detects them with the standard workflow and fills this
 panel in. Fit it and compare: the lifetimes agree within 3 %. As in a measurement
 with pulsed excitation, a photon that arrives after the 8.2 ns period is counted in
 the next one, and the fit expects it there.
 
-## Further reading
+## Learn more
 
-- [TCSPC and the fluorescence lifetime](docs/concepts/tcspc_lifetime.md)
-- [Region properties](docs/concepts/region_properties.md)
+- Introduction: [Introduction to imaging](docs/getting_started/intro_imaging.md)
+- Theory: [Regions and their properties](docs/concepts/region_properties.md)
+- Theory: [TCSPC: fluorescence-lifetime fitting](docs/concepts/tcspc_lifetime.md)
+- Guide: [Regions: selecting pixels, measuring what you selected](docs/guides/48_regions.md)
