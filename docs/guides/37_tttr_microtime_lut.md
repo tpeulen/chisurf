@@ -1,11 +1,11 @@
 ---
 type: Guide
-title: 'TAC linearization: microtime LUTs'
+title: 'TAC linearization: micro-time LUTs'
 description: 'Some TCSPC hardware — notably Becker&Hickl SPC-130 — records photon micro-times on a TAC (time-to-amplitude converter) axis with visible differential non-linearity (DNL): the channels are not exactly equal in width.'
 tags: [guides, tttr, photons, tcspc]
 ---
 
-# TAC linearization: microtime LUTs
+# TAC linearization: micro-time LUTs
 
 :::{admonition} Theory
 :class: seealso
@@ -90,7 +90,7 @@ detector response; the info line also gives the lifetime with the tail starting
 **Add all channels to setup** fits every routing channel together with one
 lifetime.
 
-The table it writes puts the corrected micro time on a **time axis**: the
+The table it writes puts the corrected micro-time on a **time axis**: the
 *N* corrected channels span one laser period (period / *N* each — for an SPC-130
 at 73.5 MHz the header's 3.32 ps), and the first recorded code starts channel 0.
 The part of the period the TAC did not record is the empty channels at the end,

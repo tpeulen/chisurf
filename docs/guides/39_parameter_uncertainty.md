@@ -353,7 +353,7 @@ default). Text reads anywhere, which is why it is the default; HDF5 is about
 worth keeping — measured 0.60 MB against 0.20 MB for 3 × 2000 draws of a
 two-parameter fit. The HDF5 file is uncompressed: gzip costs roughly thirty
 times the write to save eight percent of the size, on files written once and
-read repeatedly. Both open in nDXplorer, and both hold the same draws as
+read repeatedly. Both open in ndX, and both hold the same draws as
 float64.
 
 ```python
@@ -363,7 +363,7 @@ report = chisurf.core.fitting.fit.sample_fit(
 )
 ```
 
-In nDXplorer: **File → Import → ChiSurf-Sampling**, and pick the folder you gave
+In ndX: **File → Import → ChiSurf-Sampling**, and pick the folder you gave
 `sample_fit` — not the timestamped one inside it. A folder holding several runs
 resolves to the most recent; separate timestamps are separate sessions and are
 never pooled, because stacking two posteriors makes a cloud that looks bimodal
@@ -387,7 +387,7 @@ report are saved **inside the `.cs.pto`**, beside the fit: a tab-separated table
 project all keep them, so the Chain diagnostics page and a reweighting (§9) work
 on a reopened project without the sampling folder.
 
-nDXplorer opens a project directly: **File → Import → ChiSurf project
+ndX opens a project directly: **File → Import → ChiSurf project
 (\*.cs.pto)**, or drop the file on its window. A project with one stored chain
 opens it; one with several (one per sampled fit) asks which. From ChiSurf, the
 right-click menu of either Chain diagnostics panel has **Open in ndX**, which
@@ -483,7 +483,7 @@ the run above).
 The page redraws itself when a sampling job finishes (or fails). When there is
 nothing to draw it says why: *no chain stored* (nothing was sampled), *chain was
 produced in another process* (only the report reached this fit — open the run's
-folder in nDXplorer), or *chain has N draws; at least 8 are needed*.
+folder in ndX), or *chain has N draws; at least 8 are needed*.
 
 Every symmetric interval carries this check automatically once a chain exists.
 `posterior_summary()` rows, and the `diagnostics` of any `laplace` or `gaussian`

@@ -1,11 +1,11 @@
 ---
 type: Guide
-title: Histogramming micro times per detector and polarization (Histogram-Microtime)
+title: Histogramming micro-times per detector and polarization (Histogram-Microtime)
 description: Building the VV/VH decay of one or many photon files with Histogram-Microtime — queue files and burst selections, choose the detector and channels, gate, bin and shift, compute, save and transfer to the TCSPC analysis — in the window and from Python.
 tags: [guides, tcspc, decay, photons, bursts, fret, python]
 ---
 
-# Histogramming micro times per detector and polarization (Histogram-Microtime)
+# Histogramming micro-times per detector and polarization (Histogram-Microtime)
 
 **What you get:** the cumulative decay of the photons you select (VV and VH, and the combined VV + 2G·VH trace), a
 one-column file of it, and with one more click a TCSPC dataset in ChiSurf with the right time step, G-factor and
@@ -74,7 +74,7 @@ the photon files they were made on.
 
 **From ndX.** A gated population (say the FRET bursts at 0.3 < S < 0.75) comes here with **Send selection to →
 TCSPC decay** in ndX: the tool opens on the container with only the gated bursts and computes at once, without
-auto-saving. See {doc}`47_ndxplorer_bridges` (figure there). A µs-ALEX container's micro time is the folded
+auto-saving. See {doc}`47_ndxplorer_bridges` (figure there). A µs-ALEX container's micro-time is the folded
 alternation phase, counted in macro ticks, so **dt** is the macro tick (12.5 ns), also for containers whose header
 still carries the 1 s default the ALEX conversion wrote before 2026-11-16.
 

@@ -62,7 +62,7 @@ E ≈ 0.25 and 0.75 around S ≈ 0.55. With cw only E is shown.
 ```
 
 **Bursts** shows burst size, duration and count rate, and E against the donor lifetime when
-the micro time allows it (else FRET-2CDE against E).
+the micro-time allows it (else FRET-2CDE against E).
 
 ## 2. Check the detection (advanced mode)
 

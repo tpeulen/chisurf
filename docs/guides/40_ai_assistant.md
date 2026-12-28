@@ -351,7 +351,7 @@ even sees it, so the right method is in play from the first turn.
 | `connect-from-chat-client` | registering the MCP server in Claude Desktop or another agent |
 | `alex-burst-analysis` | ALEX or PIE bursts, accurate FRET factors, E–S plots in ndX |
 | `pda-analysis`, `pda-burstwise` | photon distribution analysis, shot noise against real width, exchange |
-| `tcspc-pol-resolved`, `time-resolved-anisotropy` | VV/VH decays, G factor, rotation times |
+| `tcspc-pol-resolved`, `time-resolved-anisotropy` | VV/VH decays, G-factor, rotation times |
 | `phasor-analysis` | phasor plots of decays or FLIM images |
 | `flcs-analysis` | lifetime filters, species-resolved correlation |
 | `fcs-power-series` | FCS at several laser powers, saturation |

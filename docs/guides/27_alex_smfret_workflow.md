@@ -42,7 +42,7 @@ typical analysis notebook is structured — but using ChiSurf's
    [burst cleanup](../concepts/burst_cleanup.md)) and **fit** its FRET histogram with the
    [PDA histograms](120_pda_histograms.md) tool.
 
-µs-ALEX data goes through the same steps with the alternation folded into the micro time in
+µs-ALEX data goes through the same steps with the alternation folded into the micro-time in
 front. That is the **ALEX Suite** ([guide 66](66_alex_suite.md)); its *Simple* mode runs all of
 it on the files you drop.
 

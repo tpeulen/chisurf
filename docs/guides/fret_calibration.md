@@ -21,7 +21,7 @@ for accurate FRET. The same calibration can be shared across many datasets
 (global analysis) and pushed to ndxplorer.
 
 The calculation needs no window (the accurate-FRET kernels in tttrlib, shared with
-ndXplorer, and `chisurf.core.fluorescence.fret.calibration` for the calibration
+ndX, and `chisurf.core.fluorescence.fret.calibration` for the calibration
 parameters), so everything below runs from a script, from
 the command line, or in a notebook. A complete runnable example ships at
 `chisurf/plugins/burst/burst_analysis/examples/FRET_Calibration.ipynb`.
@@ -293,12 +293,12 @@ average; the draw is its stochastic, integer realisation.
 
 ## ndxplorer: stable / shuffle un-mixing
 
-ndxplorer's own FRET correction is a scalar linear subtraction with no matrix
+ndX's own FRET correction is a scalar linear subtraction with no matrix
 inversion or positivity constraint. To give it the robust un-mixing,
 `push_unmixed_columns_to_ndx` reads the measured per-channel photon-count columns
-from an open ndx window, un-mixes them (stable NNLS by default, or `"shuffle"` for
+from an open ndX window, un-mixes them (stable NNLS by default, or `"shuffle"` for
 integer photons) with the light-path emission matrix, and injects the leakage-free
-per-source photon columns back into ndx — leaving ndx's own columns untouched,
+per-source photon columns back into ndX — leaving ndX's own columns untouched,
 so nothing is double-corrected:
 
 ```python
@@ -372,7 +372,7 @@ link_to_calibration(my_fit.model.parameters_all_dict["gamma"], calib, "gamma")
 ```
 
 The optimized calibration can also be pushed into an open
-[ndxplorer](../reference/ndxplorer_headless_cli.md) window so its per-burst/per-pixel derived
+[ndX](../reference/ndxplorer_headless_cli.md) window so its per-burst/per-pixel derived
 FRET uses the data-optimized factors:
 
 ```python

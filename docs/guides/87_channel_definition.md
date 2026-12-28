@@ -41,11 +41,11 @@ One page, four folding sections (click a header to fold it; which are open is re
 | | **Calibration** | Apply a stored G/l1/l2 snapshot of the selected setup to the detectors; *Latest* leaves them. |
 | | **Setup help** | Explains the page. |
 | TTTR Reading routine | **File Type** | *Auto* or a container (PTU, HT3, SPC-130, SPC-600, PHOTON-HDF5, CZ-RAW, SM, PHOTONS, SPC-QC, BRIGHTEYES-TTR, FLIMLABS, PTO). |
-| | **Read** | Take the macro and micro time from a measurement and the decay of every routing channel. |
+| | **Read** | Take the macro and micro-time from a measurement and the decay of every routing channel. |
 | | **Macrotime res. (ns)**, **Microtime res. (ps)**, **Microtime binning**, **Eff. microtime (ps)** | Type numbers; the effective tick is read-only. |
 | | **Plot** | The decay of each routing channel with the PIE windows and detector gates; drag a line to move a range. |
 | PIE Windows | table, **Add** | Window name, start, end; **Delete** removes a row. |
-| Detectors | table, **Add detector ...**, **Polarization resolved** | **Add detector ...** is a list: pick an unused default name (`G\|G`, `R\|G`, `R\|R`, ...) or **Custom name** (see [Detector names](#detector-names)). Table: name, routing channels, micro-time ranges, G factor, l1, l2, G-factor channels; **Calc G** opens calibration from an independent TTTR reference, **Delete** removes the detector. |
+| Detectors | table, **Add detector ...**, **Polarization resolved** | **Add detector ...** is a list: pick an unused default name (`G\|G`, `R\|G`, `R\|R`, ...) or **Custom name** (see [Detector names](#detector-names)). Table: name, routing channels, micro-time ranges, G-factor, l1, l2, G-factor channels; **Calc G** opens calibration from an independent TTTR reference, **Delete** removes the detector. |
 | bottom actions | **Preview G** | Estimate G from the already loaded preview for the selected detector (the first detector if none is selected). This updates the working G without archival and clears its old calibration identifiers. |
 | LUT handling | **Apply TAC linearization (LUT) when reading** | Switch the linearization on for every read (adding a LUT switches it on). |
 | | table, **Assign LUT...**, **Configure LUTs...**, **Adjust shifts...** | A LUT file and a micro-time shift per routing channel. |
@@ -79,7 +79,7 @@ is read; burst tables written with the old names are not translated.
 
 Double-click a cell, type, and press **Enter** (or click elsewhere) to commit it; Escape cancels. Ranges are `start:end`
 (`0:4095`), several separated by `,` or `;` (`0:10;20:30`); a reversed range (`20:10`) is swapped and a single number
-`5` is the range `5:5`. Channels are integers separated by commas. An empty G factor is 1.0; text that is not a number
+`5` is the range `5:5`. Channels are integers separated by commas. An empty G-factor is 1.0; text that is not a number
 keeps the old value and says so in the status line.
 
 ```{figure} figures/channel_definition_plot.png

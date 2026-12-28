@@ -220,7 +220,7 @@ dwell **E histogram** (or **E–S scatter**), the **transition-density plot**, t
 **BIC/ICL model-selection** curve, per-state **dwell-time distributions**,
 per-state **fluorescence-decay** (nanotime) histograms, and an interactive
 per-burst **Viterbi state-path** viewer. Per-photon, per-burst, and per-dwell
-tables are exported for ndxplorer (the per-dwell table is the unit downstream
+tables are exported for ndX (the per-dwell table is the unit downstream
 dwell-filtering acts on).
 
 The **decoder** is a separate choice from the fitting engine, and the run can

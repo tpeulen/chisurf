@@ -33,7 +33,7 @@ photon carries three numbers:
 - a detection channel.
 
 A **pixel** is therefore just *the set of photons recorded while the focus sat at
-that scan position*. Accumulate their micro times into a histogram and you have a
+that scan position*. Accumulate their micro-times into a histogram and you have a
 per-pixel fluorescence decay $I(t)$. The intensity image is the photon count per
 pixel; the **lifetime image** is a summary of the *shape* of each pixel's decay.
 
@@ -350,7 +350,7 @@ period is recorded. The IRF is the same in all pixels and in the IRF file. A
 species has one phasor wherever it is in the image. Background and afterpulses
 are small, or are counted as a component.
 
-**Equations as computed.** With $c_k$ the photons of a pixel in micro time
+**Equations as computed.** With $c_k$ the photons of a pixel in micro-time
 channel $k$ and $N_T$ the number of channels in one period:
 
 $$
@@ -371,7 +371,7 @@ overlays follow from $(g, s)$ by the equations above.
 
 | Name | Unit | At first | Meaning |
 |---|---|---|---|
-| **Frequency (MHz, -1=auto)** | MHz | −1 | $n f$; −1 takes one period from the file: macro time resolution divided by micro time resolution |
+| **Frequency (MHz, -1=auto)** | MHz | −1 | $n f$; −1 takes one period from the file: macro-time resolution divided by micro-time resolution |
 | **Min photons** | photons | 3 | a pixel needs more photons than this number. A pixel with this number or fewer has no phasor and no lifetime: it is empty in the maps and in exported tables and takes no part in means and in the counts of the cursors |
 | **IRF file** (group **IRF reference**) | | none | photons whose phasor divides every pixel |
 | **Phasor g**, **Phasor s** | 1 | | the maps of $g$ and $s$ |

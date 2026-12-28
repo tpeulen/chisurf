@@ -32,8 +32,8 @@ b' = \bigl(b + s_{\mathrm{global}} + s_c\bigr) \bmod N,
 $$
 
 where $s_{\mathrm{global}}$ moves every channel and $s_c$ is that channel's
-own shift. Nothing is lost and nothing is created: the micro time of every
-photon of channel $c$ is moved, the macro times and routing channels are
+own shift. Nothing is lost and nothing is created: the micro-time of every
+photon of channel $c$ is moved, the macro-times and routing channels are
 untouched, and the photon count is unchanged. A decay that straddles bin 0
 after the shift is still one connected decay, because the wrap is the same
 wrap the laser repetition makes.

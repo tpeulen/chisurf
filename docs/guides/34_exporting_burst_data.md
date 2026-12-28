@@ -22,7 +22,7 @@ other tools. Three levels are common:
   E, S, lifetime, 2CDE, …);
 - the **per-photon data** of the selected bursts (timestamps, micro-times,
   channels), for re-analysis or custom correlation;
-- the **burst timestamps** alone (start/stop macro times), e.g. for external
+- the **burst timestamps** alone (start/stop macro-times), e.g. for external
   correlators.
 
 ## In ChiSurf
@@ -128,7 +128,7 @@ burst-folders convert <folder>` does the same conversion.
 
 The **Runs** table in Burst Selection and H2MM lists the analyses in a container;
 pick one and the next step reads that run. **Decay from selected bursts** (Burst
-Selection) pools the micro times of the bursts inside the histogram range of the
+Selection) pools the micro-times of the bursts inside the histogram range of the
 chosen run into one TCSPC decay, stores it beside that run and offers it to the
 TCSPC fit window; the histogram sums to the selected photon count.
 
@@ -164,7 +164,7 @@ interoperability with companion multiparameter-fluorescence suites.
 
 ## Result
 
-`build_tables` writes two tables whose column names are chosen so ndxplorer picks
+`build_tables` writes two tables whose column names are chosen so ndX picks
 them up without any mapping — in particular the time axis is named
 `Mean Macro Time (s)`, which is the column ndX auto-selects.
 

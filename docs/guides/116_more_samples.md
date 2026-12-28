@@ -25,7 +25,7 @@ Burst Selection's settings, Burst MLE's settings):
 
 | Part | From | Applied to each sample |
 |---|---|---|
-| Setup | step 0 | the same detectors, windows and G factors |
+| Setup | step 0 | the same detectors, windows and G-factors |
 | Calibration | step 1 | the same buffer, IRF and reference-dye files, the calibration report |
 | Burst search | step 2 | the same algorithm, parameters and filter |
 | Burst MLE | step 3 | per detector the same model, start values, fixed parameters, **fit window**, IRF and calibrated time shifts |

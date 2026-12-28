@@ -309,7 +309,7 @@ model floor. Without lifetimes the species model has more unknowns than
 equations and is never selected. $\alpha$ and $\delta$ need a reference
 population of the species and stay pooled. Per burst, $E$ and $S$ are then
 corrected with the burst's population $\gamma$, weighted by its assignment
-probabilities; in ndXplorer the per-population values become vector constants
+probabilities; in ndX the per-population values become vector constants
 (`gamma[FRET 1]`, …) evaluated on the `Population` and `P(FRET n)` columns.
 
 The static-line caveat matters here: a *dynamic* population also lies off the

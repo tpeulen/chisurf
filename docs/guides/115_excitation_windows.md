@@ -86,10 +86,10 @@ and its detectors' micro-time gates — converted to the device's channels when 
 setup summary says so. The detector gates are checked with the windows: a gate that hides a pulse
 its detector sees is reported and *Update windows* opens it to the whole range.
 
-A **µs-ALEX** run keeps its first photons' macro times; the alternation period and the laser
+A **µs-ALEX** run keeps its first photons' macro-times; the alternation period and the laser
 windows are detected from them and held against the run's (*Alternation period* and the two
 halves, or windows taken earlier). *Update windows* takes the detected period and windows. Where
-the source cannot provide the macro times the panel says *ALEX windows not checked live; checked
+the source cannot provide the macro-times the panel says *ALEX windows not checked live; checked
 when the run is analysed*.
 
 ```{figure} figures/115_excitation_windows_record_alex.png
@@ -142,12 +142,12 @@ of one detector) is fine.
 | MFD Prepare | the gates the bursts were selected with | report only (the bursts depend on them) |
 | Background estimate | its gate masks (when asked for warnings) | — |
 | Count rate, image browser, trace browser | windows / detector gates of the file shown | yes |
-| Pixel tools (intensity, micro time, phasor, N&B), colocalisation, FRC, ICS | detector gates of the image stream | yes |
+| Pixel tools (intensity, micro-time, phasor, N&B), colocalisation, FRC, ICS | detector gates of the image stream | yes |
 | PDA (three colours) | the excitation periods per colour | yes |
 | fret_check, ALEX Suite / Creator | their own detection is this one | — |
 
 Not window consumers: two-colour PDA (channels only), PDA's time windows (photons/duration),
-img_calibration (full micro time), ndXplorer (reads `.bur` columns, not photons).
+img_calibration (full micro-time), ndX (reads `.bur` columns, not photons).
 
 ## 6. From the command line: `csc windows`
 

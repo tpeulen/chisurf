@@ -7,7 +7,7 @@ tags: [guides, alex, bursts, hmm, pda, fcs]
 
 # Folding the µs-ALEX alternation
 
-µs-ALEX photons carry the laser alternation in their macro time. ChiSurf folds it out by default
+µs-ALEX photons carry the laser alternation in their macro-time. ChiSurf folds it out by default
 before any analysis of photon arrival *times*, so a hidden Markov model does not fit the lasers
 as states and a time window always samples both excitations. The theory, the definition and the
 list of what is and is not folded are in

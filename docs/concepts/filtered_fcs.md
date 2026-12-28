@@ -275,7 +275,7 @@ Three details of the original implementation decide what its maps contain.
   was written for.
 
 An uncorrelated TCSPC background is represented uniformly across the configured
-laser period in lifetime-FCS simulations. Prompt scatter at microtime zero is a
+laser period in lifetime-FCS simulations. Prompt scatter at micro-time zero is a
 different decay shape and changes lifetime filtering. The
 [simulation workflow](../guides/18_tttr_simulation.md) records the declared
 background pattern and qualified seeded-output change.

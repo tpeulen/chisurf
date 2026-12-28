@@ -245,7 +245,7 @@ irf_estimation
 | [Exporting burst data](34_exporting_burst_data.md) | burst tables, `burst_h2mm` export, `bid_to_analysis` |
 | [Combining measurements / repeats](35_combining_repeats.md) | `BurstWorkflow.register_all` |
 | [Multispot (8-spot) smFRET](36_multispot.md) | per-channel burst analysis |
-| [TAC linearization: microtime LUTs](37_tttr_microtime_lut.md) | `tttr_lut_tools` plugin, `staging.open_tttr` |
+| [TAC linearization: micro-time LUTs](37_tttr_microtime_lut.md) | `tttr_lut_tools` plugin, `staging.open_tttr` |
 | [Two-channel colocalization](38_colocalization.md) | `img_coloc` plugin, `imaging.colocalization` |
 | [Number & Brightness](67_number_and_brightness.md) | `img_pixel_nb` plugin, `imaging.number_brightness` |
 | [Parameter uncertainty: priors, sampling, convergence](39_parameter_uncertainty.md) | `fitting.priors`, `fitting.sample`, `fitting.diagnostics`, `fitting.reweight`, `fitting.graphview` |
@@ -308,7 +308,7 @@ irf_estimation
 | [The G-factor of a polarised setup](91_vv_vh_g_factor.md) | `vv_vh_g_factor` (Spectroscopy → Decay), `csc`/`vv-vh-g-factor`, `GFactorModel` |
 | [The Settings window: one list, every settings panel](97_settings_hub.md) | `setup` (File → Setup → Settings), the hub that hosts every settings panel |
 | [Updating ChiSurf](90_updater.md) | `updater` (File → Setup → Settings → Updates), version check, changelog, Update Now |
-| [Aligning detectors in micro time](88_microtime_shifter.md) | `microtime_shifter` (Tools → Photon data), `csc microtime-shift`, `core.fio.tttr_shift` |
+| [Aligning detectors in micro-time](88_microtime_shifter.md) | `microtime_shifter` (Tools → Photon data), `csc microtime-shift`, `core.fio.tttr_shift` |
 | [The FRET calculator](107_fret_calculator.md) | `fret_calculator` (Tools → Calculators), `fret_calculator.*` RPC, `core.algorithms` |
 | [Sampling a protein under FRET distance restraints](106_protein_monte_carlo.md) | `proteinmc` (no menu entry; CLI), `csc proteinmc`, `ProteinMCRunner` |
 | [Reading the photons of a TTTR file](108_photon_table.md) | `photon_table` (Tools → Photon data), `PhotonTableModel` |

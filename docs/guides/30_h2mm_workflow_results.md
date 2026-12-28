@@ -84,7 +84,7 @@ path** — and the *Rates and states* tables, beside the *H2MM settings* and
 ## Exploring the dwells
 
 The per-dwell table — one row per Viterbi dwell, with its state, photon count,
-duration, measured E/S, per-colour mean micro time and the `Is Edge` flag — is
+duration, measured E/S, per-colour mean micro-time and the `Is Edge` flag — is
 written to `h2mm_dwells.csv`, and **Dwells in ndX** opens exactly that table
 in ndX (**Export dwells** writes it as CSV). Gate on state and duration and
 plot any pair of columns against each other. `Is Edge` marks dwells cut off by the end of the

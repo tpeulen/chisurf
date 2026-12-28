@@ -230,7 +230,7 @@ file is in the unit given here.
 | Fluorescence lifetime $\tau$, decay time axis | nanoseconds |
 | Rotational correlation time $\rho$ | nanoseconds |
 | FCS correlation time, diffusion time $\tau_D$ | **milliseconds** |
-| Burst duration, macro time | milliseconds |
+| Burst duration, macro-time | milliseconds |
 | Micro-time (TAC) resolution | picoseconds |
 | Macro-time resolution | nanoseconds |
 | Count rate | kilohertz |

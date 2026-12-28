@@ -1,7 +1,7 @@
 ---
 type: Guide
 title: 'ns-ALEX / PIE: FRET, stoichiometry and lifetime together'
-description: With pulsed interleaved excitation (PIE / ns-ALEX) each photon carries a nanotime (micro-time = delay after its excitation pulse) in addition to its detector and macro time.
+description: With pulsed interleaved excitation (PIE / ns-ALEX) each photon carries a nanotime (micro-time = delay after its excitation pulse) in addition to its detector and macro-time.
 tags: [guides, tcspc, lifetime, fret, photons]
 ---
 
@@ -16,7 +16,7 @@ See {ref}`concept-tcspc-lifetime` for the fluorescence-lifetime model fitted to 
 
 With **pulsed** interleaved excitation (PIE / ns-ALEX) each photon carries a
 **nanotime** (micro-time = delay after its excitation pulse) in addition to its
-detector and macro time. That adds a **fluorescence-lifetime** axis to every
+detector and macro-time. That adds a **fluorescence-lifetime** axis to every
 burst, on top of the FRET efficiency $E$ and stoichiometry $S$ from ALEX. The
 **E–τ plot** (efficiency vs donor lifetime) is the multi-parameter workhorse:
 a *static* FRET species lies on the line $\tau_D = \tau_0(1-E)$, while a species
@@ -65,7 +65,7 @@ the static-FRET line is drawn by the **Accurate FRET** tool
 **ALEX Creator** ([guide 100](100_alex_creator.md)) and the micro-time-gating tools.
 
 **H2MM** adds the lifetime per *state* rather than per burst: its *Decays*
-tab (plot *Per-state decay*) histograms the micro times of the photons each state was assigned,
+tab (plot *Per-state decay*) histograms the micro-times of the photons each state was assigned,
 per detection colour, and the **Nanotime divisors** setting splits every stream
 into micro-time bins so that states with the same apparent E but different
 lifetimes can be told apart.

@@ -1,7 +1,7 @@
 ---
 type: Guide
 title: Handling TTTR files
-description: Time-tagged time-resolved (TTTR) data records, for every photon, a macro time (arrival on the experiment clock), a micro time (delay after the laser pulse — the TCSPC channel) and a routing channel (detector).
+description: Time-tagged time-resolved (TTTR) data records, for every photon, a macro-time (arrival on the experiment clock), a micro-time (delay after the laser pulse — the TCSPC channel) and a routing channel (detector).
 tags: [guides, tttr, photons, tcspc]
 ---
 
@@ -18,7 +18,7 @@ are used for.
 ## What it does
 
 Time-tagged time-resolved (TTTR) data records, for every photon, a **macro
-time** (arrival on the experiment clock), a **micro time** (delay after the
+time** (arrival on the experiment clock), a **micro-time** (delay after the
 laser pulse — the TCSPC channel) and a **routing channel** (detector). Every
 single-molecule analysis in ChiSurf starts from this stream. ChiSurf reads the
 common container formats through **tttrlib** — PicoQuant PTU, HydraHarp HT3,

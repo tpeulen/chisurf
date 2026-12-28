@@ -17,9 +17,9 @@ See {ref}`concept-smfret-bursts` for burst search over the photon timestamps.
 Every burst analysis rests on three per-photon arrays and one per-burst
 structure. Understanding them lets you compute any custom observable.
 
-- **Macro times** — photon arrival on the experiment clock (for burst search,
+- **Macro-times** — photon arrival on the experiment clock (for burst search,
   correlation, burst timing).
-- **Micro times** — TCSPC channel = delay after the laser pulse (for lifetime,
+- **Micro-times** — TCSPC channel = delay after the laser pulse (for lifetime,
   filtered FCS, PIE gating).
 - **Routing channels** — the detector (→ colour / polarisation).
 - The **burst list** — for each burst, the *first* and *last* photon **index**

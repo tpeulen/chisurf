@@ -48,7 +48,7 @@ Only the Measurement row goes to Burst Selection. The others calibrate, in the b
 
 - **Buffer**: the background rate of every detector, `B_<detector>` in kHz.
 - **IRF**: Burst MLE's measured IRF of that colour's detectors (corrected with the buffer).
-- **Reference dye**: the G factor of the colour's detectors (tail ratio VV/VH), written into the
+- **Reference dye**: the G-factor of the colour's detectors (tail ratio VV/VH), written into the
   setup as it is computed (a value you then edit by hand is kept), and the confocal volume from
   the dye's correlation and its diffusion coefficient. The **Dye** cell picks the dye from the
   dye database — found in the file's header or name, else the colour's usual dye; the Calibration
@@ -164,7 +164,7 @@ The visible window is not a filter setting: **Start**, **Length** and the count-
 (default: a 10 s window, 1 ms bins). The count-rate trace is in kHz. The **histogram** shows
 the bursts of the visible window (its title gives their number); burst duration is one of its
 features, so there is no separate duration tab. A range set for another feature resets to the
-data. The decay is binned as the setup reads the micro times (its micro-time binning); the
+data. The decay is binned as the setup reads the micro-times (its micro-time binning); the
 histogram's **Bins** sit in the **Histogram** panel.
 
 The **Burst Selection** tab lists the inputs and says where results go. The window stores the

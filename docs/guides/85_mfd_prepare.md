@@ -1,7 +1,7 @@
 ---
 type: Guide
 title: Checking a burst folder before an MFD fit
-description: What MFD Prepare checks in a burst-analysis folder — photon sources, the photon-index convention, each detector's channel definition against the burst table's counts, and where the mean micro time comes from — and how to run it from Python, the CLI or its window.
+description: What MFD Prepare checks in a burst-analysis folder — photon sources, the photon-index convention, each detector's channel definition against the burst table's counts, and where the mean micro-time comes from — and how to run it from Python, the CLI or its window.
 tags: [guides, bursts, fitting, photons, python, cli, headless]
 ---
 
@@ -42,7 +42,7 @@ The window opens at 1100 × 720 (a saved size takes precedence). Top to bottom:
 | status line | what was done last: the bursts and the verdict, or the error |
 | **Detectors** | one row per detector: channels, micro-time window, bursts without photons, count agreement and the verdict `ok` / `UNVERIFIED` |
 | **Photon sources** | each photon file the bursts point into, where it was found and how many photons it holds |
-| **Folder summary** | bursts, photon-index convention, where the mean micro time comes from, duration, photons in the bursts |
+| **Folder summary** | bursts, photon-index convention, where the mean micro-time comes from, duration, photons in the bursts |
 | **Report** | the report text, scrollable with the mouse wheel (section 2 explains each line) |
 
 The three tables appear after **Prepare**; they are the same facts as the report, one row per detector or file. Without an RPC

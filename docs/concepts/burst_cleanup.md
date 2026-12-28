@@ -22,7 +22,7 @@ a fixed fraction.
 
 | quantity | what a high value means |
 |---|---|
-| $\lvert T_{GX} - T_{RR}\rvert$ — photon-weighted mean macro time of the donor-excitation photons (DD + DA) minus that of the acceptor-excitation photons (AA) | the acceptor bleached or blinked during the burst ({cite}`kudryavtsev2012`) |
+| $\lvert T_{GX} - T_{RR}\rvert$ — photon-weighted mean macro-time of the donor-excitation photons (DD + DA) minus that of the acceptor-excitation photons (AA) | the acceptor bleached or blinked during the burst ({cite}`kudryavtsev2012`) |
 | ALEX-2CDE ([2CDE](burst_2cde.md), τ = 100 µs) | anti-correlated donor- and acceptor-excitation streams: acceptor photophysics ({cite}`tomov2012`) |
 | photons per burst, fence on $\log N$ | aggregates, several molecules at once: a tail of bursts many times brighter than the median |
 | burst duration | the same multi-molecule tail in time |

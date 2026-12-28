@@ -167,7 +167,7 @@ files appearing beside them. Everything later reads what you select here.
 
 Dropping a vendor file elsewhere in ChiSurf offers to embed it in a `.pto` there
 and then; **here it does not**, deliberately. A µs-ALEX measurement converted
-before step 3 still has its alternation in the macro time, so the container's
+before step 3 still has its alternation in the macro-time, so the container's
 micro-time is empty and step 3 would convert that container again into a second
 file. The conversion this workflow needs is step 3's.
 

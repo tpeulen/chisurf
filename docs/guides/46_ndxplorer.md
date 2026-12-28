@@ -1,7 +1,7 @@
 ---
 type: Guide
 title: Exploring & fitting multidimensional data (ndX)
-description: NdX (the ndxplorer package, formerly written out as ndXplorer) is ChiSurf's interactive explorer for tables with many columns — burst data (E, S, lifetime, brightness, …), imaging-derived parameters, or posterior draws.
+description: ndX (the ndxplorer package, formerly written out as ndXplorer) is ChiSurf's interactive explorer for tables with many columns — burst data (E, S, lifetime, brightness, …), imaging-derived parameters, or posterior draws.
 tags: [guides, fitting, bursts, tcspc, lifetime, imaging]
 ---
 
@@ -68,7 +68,7 @@ ALEX Suite's E–S step. Hosted, the window gets what only ChiSurf has:
   settings, nothing is computed for you (the {ref}`bridges <concept-md-bridges>`).
   **File → Save → Burst IDs…** exports the same IDs without opening a tool.
   The IDs appear in the Datasets workspace as a **Burst IDs** folder under the burst run;
-  any PDA, FCS or microtime-histogram tool takes them from there (*Input* table).
+  any PDA, FCS or micro-time-histogram tool takes them from there (*Input* table).
   Hover a Burst IDs row for its gates and burst count. Double-click it for the full record
   (gates, source burst table, lineage, one row per burst) in the Table Viewer; see
   {doc}`120_pda_histograms`.
@@ -115,7 +115,7 @@ See {ref}`concept-md-playback` for why a static plot cannot tell a drifting
 sample from a stable one with broader populations.
 :::
 
-Every burst carries the macro time at which it was detected, so a burst table is
+Every burst carries the macro-time at which it was detected, so a burst table is
 a time series and the plot you open is an integral over the whole acquisition.
 The **Playback** panel at the top of the plot controls gates the plot on a slice
 of one column and steps it. It starts folded — click the header to open it.
@@ -303,7 +303,7 @@ are dropped; the user's own equations and values stay.
 
 #### Referencing the phasor to the instrument and removing background
 
-A phasor computed from raw micro times carries the instrument: the IRF's
+A phasor computed from raw micro-times carries the instrument: the IRF's
 position rotates it and the background shrinks it, so an image's pixels sit
 *outside* the universal circle and `tau_phi` is meaningless. ndX corrects the
 columns with equations in the form of tttrlib's `DecayPhasor`: the background photons of the row are taken out, then

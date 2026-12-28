@@ -54,7 +54,7 @@ Analysis-Folder**, Ctrl+I) does. Without a link, a gate or those columns, the
 2. **Send the selection.** Right-click the 2-D histogram or the selection table
    → **Send selection to** → an analysis. The active gate is resolved to burst
    intervals and exported as a *Burst IDs* dataset in the **Burst IDs** folder of the
-   burst run (Datasets workspace). The chosen tool (PDA, FCS correlator, microtime
+   burst run (Datasets workspace). The chosen tool (PDA, FCS correlator, micro-time
    histogram) opens on those IDs and waits: set the PDA, correlation or histogram
    parameters there, then run it. **PDA** opens the *PDA histograms* tool: the PDA
    reader's own form (colours, detectors, segmentation by burst search or time bins,

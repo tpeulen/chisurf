@@ -45,8 +45,8 @@ $\chi^2$.
 (concept-tcspc-histogramming)=
 ## From a photon stream to a decay histogram
 
-Time-tagging electronics store no histogram. Each photon carries a micro time
-$\mu$ (an integer TAC/ADC channel, width $\Delta t$), a macro time and a routing
+Time-tagging electronics store no histogram. Each photon carries a micro-time
+$\mu$ (an integer TAC/ADC channel, width $\Delta t$), a macro-time and a routing
 channel ({ref}`fundamentals-photon-counting`), and the decay is built afterwards
 from the photons a selection keeps:
 
@@ -84,7 +84,7 @@ gates then apply to the photons that remain.
 ### What distorts the histogram
 
 The histogram is not the decay if the electronics could not record every photon
-with equal probability at every micro time. Three effects are routine; ChiSurf's
+with equal probability at every micro-time. Three effects are routine; ChiSurf's
 fit applies the first two to the *model* (*The nuisance terms*, below, and
 {ref}`fundamentals-photon-counting`):
 
@@ -103,7 +103,7 @@ fit applies the first two to the *model* (*The nuisance terms*, below, and
   electronics together). With $t_d$ longer than the laser period
   this is the same as pile-up. When $t_d$ is shorter than the period, a photon
   late in the period is lost only if a photon arrived within $t_d$ before it, so
-  the loss depends on the micro time and on the previous period. That is not the
+  the loss depends on the micro-time and on the previous period. That is not the
   Coates model, and at high count rates in FLIM it biases lifetimes noticeably;
   {cite}`isbaner2016` derive the distortion and a correction applied to the
   histogram. Reverse start-stop, which starts the converter on the photon rather

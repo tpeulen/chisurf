@@ -159,4 +159,4 @@ the backgrounds as JSON.
 
 - Concept: {ref}`concept-anisotropy`; workflow: [Fluorescence lifetime and anisotropy
   decay fitting](10_lifetime_anisotropy_fitting.md).
-- The g-factor and l1/l2 enter the [Anisotropy Wizard](10_lifetime_anisotropy_fitting.md).
+- The G-factor and l1/l2 enter the [Anisotropy Wizard](10_lifetime_anisotropy_fitting.md).

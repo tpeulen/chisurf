@@ -145,8 +145,8 @@ enter the correlator is drawn on it, per file:
 * **Clear regions** — the file is used whole again. **To all files** gives
   every other file the regions of this one (repeats of one measurement series).
 
-A photon is kept when its macro time lies inside one of its file's regions
-(start inclusive, stop exclusive, seconds from macro time 0). A file without
+A photon is kept when its macro-time lies inside one of its file's regions
+(start inclusive, stop exclusive, seconds from macro-time 0). A file without
 regions is used whole, so drawing nothing changes nothing. The regions cut the
 stream *before* the photon filter of step 3 and after it alike: neither
 **Keep the rejected photons** nor gap filling there reaches outside them. Use them to drop what the

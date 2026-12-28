@@ -9,7 +9,7 @@ anchor: concept-file-tools
 (concept-file-tools)=
 # File tools: operations on the container, not the measurement
 
-A recording exists twice: as photons (detector, macro time, micro time) and as a *file* that carries them with a header
+A recording exists twice: as photons (detector, macro-time, micro-time) and as a *file* that carries them with a header
 and a vendor layout. Some operations act on the second only. They split, convert, pack, inspect, window or relabel,
 and none of them estimates a physical quantity. The File tools are ordinary tools in **File → Data**, each in its own window
 (`tttr_splitter`, `tttr_to_pto`, `pto_inspector`, `tttr_header_edit`, `tttr_time_windows`, `bid_to_analysis`, `mfd_prepare`, `formats`).
@@ -22,12 +22,12 @@ and none of them estimates a physical quantity. The File tools are ordinary tool
 | TTTR Inspector | shows the first photon records and the tags a vendor wrote into the header, and corrects the tags; the edited header is saved as a **new** PTU |
 | TTTR→Time-Window BIDs | cuts each recording into fixed-duration windows, written as a burst-ID (`.bst`) file with one row per window |
 | BID→Analysis | turns a BID/`.bst` file into a burst table in the measurement's `.pto` |
-| MFD Prepare | resolves the photon sources of a burst folder, checks channel counts and computes mean micro times before MFD analysis |
+| MFD Prepare | resolves the photon sources of a burst folder, checks channel counts and computes mean micro-times before MFD analysis |
 | Formats | says which files of other software ChiSurf reads and writes; its **Burst folder** tab reads a legacy burstwise analysis folder back in — `bi4_bur/`, the `…4` companions, `BIDs/`, `Info/`, `.mti` — and writes one `.pto` container per measurement |
 
 ## What stays the same
 
-Splitting, packing and windowing move or select photons; they never change a macro or micro time. A header correction
+Splitting, packing and windowing move or select photons; they never change a macro or micro-time. A header correction
 changes what the stored values *mean*, so it is saved as a new PTU. Keep the original.
 
 The one-measurement-one-file arrangement behind the `.pto` is explained in

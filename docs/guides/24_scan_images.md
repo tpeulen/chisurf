@@ -69,7 +69,7 @@ window holds the controls: **Open TTTR / imaging**, **Build CLSM**,
 Leica SP5/SP8, MFIS Olympus), **Detector channels**, the CLSM image and representation
 choices, the folded **Acquisition** fields (markers read from the file header,
 pixels per line), **Brush & Decay** (brush size/width, select/deselect, live
-update, *Image type* Intensity / Mean micro time, *Min #Ph*, micro-time *Coarsen*,
+update, *Image type* Intensity / Mean micro-time, *Min #Ph*, micro-time *Coarsen*,
 *Frames* mode), **Paint selection**, **Save painted region**, **Analysis regions**
 and **Save / Load settings**. Settings and named regions are restored on reopening;
 the image is not — load the measurement again. The image and the decay plot are two windows beside it;

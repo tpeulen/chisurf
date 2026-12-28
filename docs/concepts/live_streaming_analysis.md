@@ -42,12 +42,12 @@ by the configuration: histogram bins, correlator levels, a rolling window.
 
 **Decay histogram.** One counter per micro-time channel per detector. A photon
 increments one counter, so the live histogram is *identical* to
-`np.bincount` over the saved micro times — not an approximation of it.
+`np.bincount` over the saved micro-times — not an approximation of it.
 
 **Multi-tau correlator.** Photons are binned into a uniform macro-time trace and
 each new sample feeds a cascade of levels, level $b$ running at $2^b$ coarser
 resolution — the multi-tau architecture of hardware correlators
-{cite}`schatzel1990`. Because the bins are aligned to macro time 0, a level-$b$ bin is
+{cite}`schatzel1990`. Because the bins are aligned to macro-time 0, a level-$b$ bin is
 exactly the batch correlator's `t >> b` bin, and the two agree lag for lag.
 Memory is the cascade, not the photons: $O(n_\text{bins} \cdot n_\text{casc})$.
 
@@ -67,17 +67,17 @@ photons, on the same time axis — a display that shows the last second at 1 ms
 resolution costs 1000 numbers however long the measurement runs.
 
 **Burst rate and phasor** ride along on a pass that is already happening. The
-burst search keeps the last $m$ macro times in a ring buffer and reports a burst
+burst search keeps the last $m$ macro-times in a ring buffer and reports a burst
 whenever $m$ consecutive photons span less than $T$ — the sliding-window
 search of {cite}`nir2006`; the phasor accumulates $\sum\cos(\omega t_i)$
-and $\sum\sin(\omega t_i)$ over micro times and divides by the photon count
+and $\sum\sin(\omega t_i)$ over micro-times and divides by the photon count
 {cite}`digman2008`, which is two running sums and a counter for a number that
 summarises the whole decay. Neither needs the
 photons afterwards.
 
 ## Ordering is the assumption they all share
 
-Every consumer above assumes photons arrive in non-decreasing macro time, which
+Every consumer above assumes photons arrive in non-decreasing macro-time, which
 is what a TTTR stream is. It is the assumption that makes them exact rather than
 approximate — a bin can be published once nothing can still fall into it — and
 it is why a chunk boundary is not an event: a chunk is a delivery, not a unit of
@@ -85,7 +85,7 @@ analysis, and the state carried across one is what makes the result independent
 of how the photons were chopped up.
 
 The same reasoning applies one level earlier, to decoding: a record stream
-carries an overflow counter that makes macro times absolute, and a decoder that
+carries an overflow counter that makes macro-times absolute, and a decoder that
 starts each buffer at zero produces a plausible first chunk and nonsense from the
 second one on, with nothing raising.
 
@@ -103,9 +103,9 @@ second one on, with nothing raising.
 
 **Tools → Views → Acquisition** (`chisurf/plugins/core/acq/`) applies this to a running
 measurement. One `AcquisitionPipeline` decodes the device words with the photon
-library's record decoder (a carried decode state keeps macro times absolute across
+library's record decoder (a carried decode state keeps macro-times absolute across
 chunks) and feeds streaming consumers for the decay, correlation, count rate, MCS and
-macro time. The sources are the simulator, the replay of a recorded photon stream, and
+macro-time. The sources are the simulator, the replay of a recorded photon stream, and
 TCSPC hardware driven through the phacq library (PicoQuant MultiHarp, PicoHarp 330 and
 HydraHarp 500; Becker & Hickl SPC cards). Selecting the device does not contact the
 hardware: **Connect** opens it, and a missing phacq library is reported rather than

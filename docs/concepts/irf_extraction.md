@@ -168,7 +168,7 @@ reference fit's χ²ᵣ at the shifts used (`used_fit_chi2r`).
 
 **One detection pair, one calibration.** Under PIE the red detectors are two
 detectors of the setup: `R|R` (red-excited) and `R|G` (the same channels, gated
-on the green pulse). The G factor is the detection side's -- the efficiencies of
+on the green pulse). The G-factor is the detection side's -- the efficiencies of
 the VV and VH detectors, whatever laser excited -- and so are the IRF's shape and
 the SPAD's timing. So both are calibrated once, on the reference dye of their
 colour (Alexa 647) in the window that sees it (`R|R`'s), with that detector's G,

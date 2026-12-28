@@ -99,7 +99,7 @@ Multi-parameter E–S histogram.
 
 ## See also
 
-- tttrlib `corrected_es` / `global_es_correction` (accurate-FRET kernels, shared with ndXplorer), {src}`chisurf/core/fluorescence/fret/calibration.py`.
+- tttrlib `corrected_es` / `global_es_correction` (accurate-FRET kernels, shared with ndX), {src}`chisurf/core/fluorescence/fret/calibration.py`.
 - Tools: **Accurate FRET** (`chisurf/plugins/burst/accurate_fret/`); the **Burst
   Browser** (`chisurf/plugins/burst/burst_browser/`) plots and gates the burst
   table.
