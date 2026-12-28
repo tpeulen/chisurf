@@ -249,6 +249,22 @@ def test_a_project_with_the_second_measurement_time_keeps_its_curve():
     np.testing.assert_allclose(model.y, curve, rtol=1e-9)
 
 
+def test_a_parsed_equation_saved_with_the_old_name_of_the_pulse_train_keeps_it():
+    from chisurf.core.models.tcspc.parse.tcspc_parse import ParseDecayModel
+
+    counts, _, _ = _piled_up()
+    data = DataCurve(x=T, y=counts, ey=np.sqrt(np.maximum(counts, 1.0)))
+    model = Fit(data=data, model_class=ParseDecayModel).model
+    model.set_dataset("response", _irf())
+    model.convolve.mode = "per"
+    state = model.get_state()
+    switch = model.convolve._periodic_switch
+    state["scalars"]["periodic"] = state["scalars"].pop(switch)
+    model.convolve.mode = "exp"
+    model.set_state(state)
+    assert model.convolve.mode == "per"
+
+
 @pytest.mark.parametrize(
     ("family", "unread"),
     [

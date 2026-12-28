@@ -812,11 +812,14 @@ class DescriptionModel(ModelCurve):
 
         A description once had a second measurement time, which only the pile-up correction read.
         It becomes the measurement time; that of the background moves with it, so that the
-        background keeps its scale. Scalars that no rule ever read are left out: without them the
-        curve is the same.
+        background keeps its scale. Two scalars have another name. Scalars that no rule ever read
+        are left out: without them the curve is the same.
         """
         scalars = {str(name): float(value) for name, value in saved.items()}
         known = set(self.scalar_names())
+        for old, new in (("periodic", "periodic_excitation"), ("rda_points", "rda_resolution")):
+            if old in scalars and old not in known and new in known:
+                scalars[new] = scalars.pop(old)
         if "measurement_time" not in known and "t_decay" in known:
             seconds = scalars.pop("measurement_time", None)
             if seconds and scalars.get("pile_up"):
