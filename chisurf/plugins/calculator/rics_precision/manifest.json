@@ -2,6 +2,7 @@
   "id": "rics_precision",
   "version": "1.0.0",
   "display_name": "Tools:Calculators:RICS Precision",
+  "keywords": ["raster image correlation", "RICS", "diffusion", "scan speed", "error", "planning"],
   "description": "Predict how precisely a raster scan (RICS) will measure a diffusion coefficient, and find the dwell time that measures it best — from the intended settings alone, before the microscope time is spent.",
   "authors": [
     "Thomas-Otavio Peulen"

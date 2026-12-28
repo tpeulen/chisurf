@@ -126,7 +126,7 @@ def _entry_markdown(entry) -> str:
     """One entry: an anchor, the citation, the reference and the note."""
     url = bib.entry_url(entry)
     reference = bib.format_entry(entry)
-    note = f"  \n*{entry.note.rstrip('.')}.*" if entry.note else ""
+    note = f"  \n{bib.emphasised(entry.note.rstrip('.') + '.')}" if entry.note else ""
     # The anchor is its own block: a MyST target immediately above a list item
     # is consumed into the item's text, and the bullet then renders as a
     # literal "-" at the start of the line.

@@ -1,12 +1,14 @@
-# FCS saturation & focal-volume expansion
+# FCS Saturation
 
-High excitation power changes the effective observation volume in FCS. This
-calculator solves an arbitrary N-state photochemical scheme at steady state
-across the focus, integrates the resulting emission profile, and tells you how
-far your measurement has drifted from the Gaussian model an ordinary FCS fit
-assumes.
+Find out how much laser power an FCS measurement tolerates: how far the detection volume, the number of molecules and the diffusion time change because the dye saturates or goes into a dark state.
 
----
+## Steps
+
+1. Choose a [Scheme](chisurf:tool/fcs_saturation#scheme_preset), the states of the dye.
+2. Enter the [wavelength](chisurf:tool/fcs_saturation#wavelength_nm) (nm) and pick the dye.
+3. Enter the [beam waists](chisurf:tool/fcs_saturation#optics) (nm) and *D* (µm²/s) of a measurement at low power.
+4. Set the [power](chisurf:tool/fcs_saturation#power_mW) (mW) at the back aperture of the objective.
+5. Read V_eff/V₀ and the apparent τ_D, and choose a power at which the curves in [Volume(P)](chisurf:tool/fcs_saturation#Volume%28P%29) are still flat.
 
 ## Why saturation distorts an FCS curve
 
@@ -35,11 +37,9 @@ when:
   cyanine isomer, because the excitation light drives both the isomerisation and
   the way back {cite}`widengren2000`.
 
----
+## The scheme
 
-## The scheme is yours
-
-Nothing here is specific to triplets. A scheme is three arrays:
+A scheme consists of three tables:
 
 * **K_dark** — every power-independent rate: fluorescence decay,
   intersystem crossing, isomerisation, thermal recovery, energy transfer.
@@ -49,7 +49,7 @@ Nothing here is specific to triplets. A scheme is three arrays:
 
 Two states (ground + excited) is the minimum and six the maximum; a new scheme
 starts as the three-state singlet/triplet case because that is what most dyes
-do — a default, not an assumption. In the two tables the row is the state a
+do. In the two tables the row is the state a
 transition starts from and the column the state it ends in; the diagonal is derived
 from the other rates and stays read-only, so what you type is always a valid
 master-equation generator.
@@ -63,9 +63,7 @@ Another cyanine or wavelength needs its own value. Without light the isomer retu
 by the size of the integration grid rather than by the photophysics. The
 calculator warns when a scheme does this.
 
----
-
-## Getting the optics right
+## Settings
 
 | Field | Meaning |
 | --- | --- |
@@ -76,16 +74,13 @@ calculator warns when a scheme does this.
 | **D** | Diffusion coefficient (µm²/s). |
 
 > The catalogued ε is the **peak** value. Exciting a dye off its absorption
-> maximum can deliver a small fraction of it, so picking the dye rather than
-> typing the peak ε is often the difference between a right and a wrong
-> excitation rate.
+> maximum can deliver a small fraction of it, so pick the dye
+> instead of typing the peak ε.
 
 At **P = 0** the saturated curve equals the unsaturated Gaussian exactly. That
 is not an approximation — with no excitation there is no populated scheme.
 
----
-
-## Reading the panels
+## Results
 
 * **FCS curve** — unperturbed Gaussian against the saturated curve, with the
   single 3D-Gaussian component an experimenter would fit overlaid on it. Tick
@@ -104,8 +99,8 @@ is not an approximation — with no excitation there is no populated scheme.
 * **State diagram** — the scheme as circles and arrows (dark transitions
   orange, excitation pink) with the rate on each arrow. Edit the rates by
   double-clicking a cell of the *K_dark* / *K_exc* tables on the left;
-  **Load scheme** / **Save scheme** read and write schemes as JSON (a dropped
-  `.json` file is loaded too). The *Optics and measurement* table under the
+  **Save scheme** writes the scheme to a JSON file. To read one, drop the file on
+  the ChiSurf window and pick it in the **Scheme** list. The *Optics and measurement* table under the
   diagram holds P, λ, ε, the beam waists, D, N, the offset and the background.
 * **Info** — the summary above: the peak focal rate, G(0), V_eff/V₀, the
   relaxation times of the scheme and the apparent diffusion time.
@@ -114,13 +109,9 @@ The prediction tabs sit to the right of the controls; the bar between them
 drags. A plot zooms with the mouse wheel and pans by dragging; a double click
 frames all of it again.
 
----
+## Problems
 
-## Rules of thumb
-
-1. **Measure the power dependence.** The defensible number comes from a power
-   series extrapolated to zero, not from a correction. This tool tells you how
-   far from zero you are.
+1. **Measure the power dependence.** Extrapolate a power series to zero instead of correcting one measurement.
 2. **Calibrate at low power.** Fit `w_r` from a standard (Rhodamine 6G,
    D ≈ 400 µm²/s at 25 °C) at a few microwatts, or extrapolate a power series to
    zero, then fix it. At 0.1 mW with 488 nm the volume of Rhodamine 6G is already
@@ -136,13 +127,10 @@ frames all of it again.
    `~/.chisurf/plugins/fcs_saturation_calc/settings.json`; **Load session**
    restores them, and the tool reads them again when it starts.
 
----
+## Learn more
 
-## Further reading
-
-* [Optical saturation in FCS](docs/concepts/fcs_saturation.md)
-* [FCS saturation and focal-volume expansion (guide)](docs/guides/56_fcs_saturation.md)
-* [Correlation and FCS basics](docs/concepts/fcs_correlation.md)
-* {cite}`widengren1995`
-* {cite}`widengren2000`
-* {cite}`gregor2005`
+- Introduction: [Introduction to fluorescence correlation spectroscopy](docs/getting_started/intro_fcs.md)
+- Theory: [Optical saturation in FCS](docs/concepts/fcs_saturation.md)
+- Theory: [FCS: the correlation curve and its models](docs/concepts/fcs_correlation.md)
+- Guide: [FCS saturation and focal-volume expansion](docs/guides/56_fcs_saturation.md)
+- Literature: {cite}`widengren1995`; {cite}`widengren2000`; {cite}`gregor2005`

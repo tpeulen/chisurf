@@ -162,7 +162,10 @@ def test_errors_and_the_no_result_case(monkeypatch):
     app = _app(simulate=False)
     try:
         app.controller.run()
-        assert app.controller.status == "Pick a burst run in the Input section, or tick Simulate."
+        assert (
+            app.controller.status
+            == "Pick a burst run in the Input section, or tick Use Simulation Mode."
+        )
         app.controller.browse("export")
         assert app.controller.status == "Run a fit first." and app.controller.dialog is None
         from chisurf.plugins.burst.burst_gs.gui import view_model

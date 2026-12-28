@@ -1,10 +1,19 @@
-# Photon-by-photon HMM (H2MM)
+# H2MM
 
-BVA and 2CDE tell you that a burst changed. H2MM tells you into **how many
-states**, at **what efficiencies**, and with **what rate constants** — fitted to
-the raw photon record, with no bin anywhere.
+Find out how many FRET states molecules switch between during their bursts, the FRET efficiency of each state and the rates of switching, from the single photons.
 
-Press **Guide** for the walk-through.
+## What goes in
+
+A burst run of the Datasets with bursts of at least about 50 photons, and a detector setup. [Load example](chisurf:example/burst_h2mm) brings simulated bursts with known states and rates.
+
+## Steps
+
+1. Pick the [burst run](chisurf:tool/burst_h2mm#workspace_input_rows) and press **Use selected**.
+2. Check the [detectors](chisurf:tool/burst_h2mm#donor). With PIE or ALEX, add the acceptor excitation: it separates blinking from FRET.
+3. Set the smallest and largest number of [states](chisurf:tool/burst_h2mm#min_states), for example 1 to 4, and the number of [Restarts](chisurf:tool/burst_h2mm#restarts).
+4. Choose the [Decoder](chisurf:tool/burst_h2mm#decoder).
+5. Press [Run](chisurf:tool/burst_h2mm#toolAction_run).
+6. Read the [results](chisurf:tool/burst_h2mm#results): number of states, efficiencies, rates.
 
 ## Why there is no bin
 
@@ -14,7 +23,7 @@ with gaps spanning orders of magnitude. Forcing them onto a time grid is lossy
 either way: coarse bins average out fast transitions, fine bins are mostly empty
 yet still enter the likelihood and inject an arbitrary timescale.
 
-H2MM removes the bin and makes the **inter-photon time itself** the timing
+H2MM has no bin and makes the **inter-photon time itself** the timing
 observable. Across a gap of Δt clock ticks the hidden chain takes Δt *unobserved*
 Markov steps, so the propagator is the matrix power **A^Δt**, not a single **A**.
 Every photon contributes its channel *and* its gap; nothing is discarded. (Only
@@ -71,21 +80,23 @@ draws a whole trajectory, so it reproduces the marginal *and* keeps the dwells.
 The unbiased occupancy (`posterior_populations`) is reported whatever decoder
 ran.
 
-## What the run leaves behind
+## Results
 
 Per-photon, per-burst and per-dwell tables, and — optionally — the state
 assignment written **back into the photon stream**: a PTU whose routing channels
 encode `(stream, state)`, and a msgpack sidecar carrying the per-photon states
-with the model, decoder, seed and channel map. A per-state decay or per-state FCS
-then becomes an ordinary channel or mask selection in any tool, with no H2MM-aware
-plumbing. The per-dwell table opens directly in ndX.
+with the model, decoder, seed and channel map.  Every tool can then make the decay or the
+FCS curve of one state by selecting its channel. The per-dwell table opens directly in ndX.
 
 For a burst run of the project, the per-burst states and the dwells are stored **in the run**,
 inside its photon dataset's container in the project (`.cs.pto`), where ndX reads them with the
 run. The other files -- the summary, the per-photon and state-decay tables, the optional state
 PTU -- are an explicit export: **Export tables** writes them into the folder you choose.
 
-## Before believing the result
+## Problems
+
+**“The detector setup has no acceptor (R|G) detector”.** H2MM reads the states from donor and acceptor
+photons. Add the missing detector to the setup and search the bursts again.
 
 **The kinetic window is bounded at both ends, by photons and by bursts.** A
 transition is located to within about one inter-photon gap and can only be seen
@@ -131,16 +142,15 @@ amount of restarting will change it. The bootstrap (**±**) answers the same
 question a different way, and the two diverge exactly on the poorly identified
 states.
 
-## Further reading
+## Learn more
 
-- [Photon-by-photon HMM](docs/concepts/h2mm.md) — the derivation, in full.
-- [H2MM, step by step](docs/guides/19_h2mm_hidden_markov.md)
-- [Reading H2MM results](docs/guides/30_h2mm_workflow_results.md)
-- [Validating H2MM on simulated data](docs/guides/31_h2mm_simulation_validation.md)
-- [Binned HMM](docs/guides/20_ebfret_binned_hmm.md) — the right tool when the data
-  are already binned (TIRF/camera trajectories at a constant frame rate).
-- [Burst variance analysis](docs/concepts/bva.md) and
-  [FRET-2CDE](docs/concepts/burst_2cde.md) — the model-free screens that say
-  *whether* to run this.
-- {cite}`pirchi2016`
-- {cite}`harris2022`
+- Introduction: [Introduction to single-molecule burst analysis](docs/getting_started/intro_bursts.md)
+- Theory: [Photon-by-photon HMM (H2MM)](docs/concepts/h2mm.md)
+- Theory: [Burst Variance Analysis (BVA)](docs/concepts/bva.md)
+- Theory: [FRET-2CDE and ALEX-2CDE](docs/concepts/burst_2cde.md)
+- Guide: [Photon-by-photon hidden Markov models (H2MM)](docs/guides/19_h2mm_hidden_markov.md)
+- Guide: [H2MM: complete workflow and results](docs/guides/30_h2mm_workflow_results.md)
+- Guide: [Photon-by-photon HMM (H2MM)](docs/guides/h2mm.md)
+- Guide: [H2MM: simulating and validating](docs/guides/31_h2mm_simulation_validation.md)
+- Guide: [Hidden Markov analysis of binned FRET traces (ebFRET)](docs/guides/20_ebfret_binned_hmm.md)
+- Literature: {cite}`pirchi2016`; {cite}`harris2022`

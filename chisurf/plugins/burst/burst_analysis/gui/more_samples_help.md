@@ -1,11 +1,11 @@
-# 4. More samples
+# More samples
 
-You tuned the pipeline on one measurement: the setup, the calibration files, the burst search, the
-IRF, background, model and fit window of Burst MLE, and perhaps BVA, 2CDE, Fusion or H2MM. This
-step processes **further measurements exactly the same way**, so their numbers can be compared
-with the first one's and with each other.
+Analyse further measurements exactly like the first one, so that their results can be compared.
 
-## What you do
+The settings of the first measurement are used: the setup, the calibration files, the burst search, the
+IRF, background, model and fit window of Burst MLE, and BVA, 2CDE, Fusion or H2MM if they ran.
+
+## Steps
 
 1. **Drop the measurements on the step.** Drag them from the *Workspace data* table into the
    *Samples* table (a group is one row and brings all its files), right-click a row › *Add to this
@@ -43,7 +43,7 @@ property of the measurement. New calibration files are added in step 1; the reci
 *Advanced* shows the recipe part by part (details in each row's tooltip) and lets you **Re-run** the
 selected sample with the recipe as it is now.
 
-## Where the results go
+## Results
 
 Where the first data's went: the burst run into the sample's `.pto` analysis container, shown
 under its photon stream in the workspace; the lifetimes as the run's tables; and beside them the
@@ -60,4 +60,7 @@ recipe = Recipe.from_payload(json.load(open("recipe.json")))  # or hub.capture_r
 rows = BurstWorkflow.offline().process_more(["m2.ptu", "m3.ptu"], recipe)
 ```
 
-See [More samples, processed the same way](docs/guides/116_more_samples.md) and [Lifetimes from bursts](docs/guides/21_lifetime_from_bursts.md).
+## Learn more
+
+- Guide: [More samples, processed the same way](docs/guides/116_more_samples.md)
+- Guide: [Lifetimes from bursts](docs/guides/21_lifetime_from_bursts.md)

@@ -35,15 +35,6 @@ def _matrix_cell(matrix, row, col, default=0.0):
         return default
 
 
-def _first_matrix_row(matrix):
-    """Return the first row label of a lightpath ``rows/columns/values`` matrix."""
-    try:
-        rows = list(matrix.get("rows", []))
-        return rows[0] if rows else None
-    except Exception:
-        return None
-
-
 class Background(FittingParameterGroup):
     """Background count-rate parameters for two detection channels.
 
@@ -390,8 +381,11 @@ class Pda2cFretNuisance(FittingParameterGroup):
         simulator (``LightPathSimulator.get_crosstalk_matrices()`` /
         ``simulate_lightpath(...)['crosstalk_matrices']``). It maps the
         excitation matrix (laser x dye) onto ExDG/ExAG and the emission matrix
-        (dye x detector) onto the cGD/cGA/cRD/cRA emission-detection matrix; the
-        derived alpha/gamma/delta factors follow.
+        (dye x detector) onto the cGD/cGA/cRD/cRA emission-detection matrix and the
+        quantum yields of the simulated dyes onto QYD/QYA; the derived
+        alpha/gamma/delta factors follow. The emission matrix has the quantum yields
+        in it, so they are divided out here. A light path saved before it recorded
+        them keeps them in the matrix, with QYD and QYA at 1.
 
         Parameters
         ----------
@@ -403,22 +397,44 @@ class Pda2cFretNuisance(FittingParameterGroup):
         green_detector, red_detector : str
             Detector labels for the green (donor) and red (acceptor) channels.
         green_laser : str, optional
-            Laser label for donor excitation. Defaults to the first laser row
-            in the excitation matrix.
+            Laser label for donor excitation. Defaults to the laser that excites
+            the donor most.
         """
+        from chisurf.core.fluorescence.fret.calibration import included_quantum_yields
+
         exc = matrices.get("excitation", {}) if isinstance(matrices, dict) else {}
         emi = matrices.get("emission", {}) if isinstance(matrices, dict) else {}
 
-        laser = green_laser if green_laser is not None else _first_matrix_row(exc)
+        laser = green_laser
+        if laser is None:
+            from chisurf.core.fluorescence.fret.calibration import lightpath_roles
+
+            laser = lightpath_roles(
+                matrices,
+                donor=donor,
+                acceptor=acceptor,
+                green_detector=green_detector,
+                red_detector=red_detector,
+            )["green_laser"]
         if laser is not None:
             self.ExDG = _matrix_cell(exc, laser, donor, self.ExDG)
             self.ExAG = _matrix_cell(exc, laser, acceptor, self.ExAG)
 
-        # Emission/detection crosstalk (dye x detector).
-        self.cGD = _matrix_cell(emi, donor, green_detector, self.cGD)
-        self.cRD = _matrix_cell(emi, donor, red_detector, self.cRD)
-        self.cGA = _matrix_cell(emi, acceptor, green_detector, self.cGA)
-        self.cRA = _matrix_cell(emi, acceptor, red_detector, self.cRA)
+        # Emission/detection crosstalk (dye x detector), without the quantum yields.
+        included = included_quantum_yields(matrices)
+        qy_d = qy_a = 1.0
+        if included != {}:
+            qy_d = (included or {}).get(donor) or 1.0
+            qy_a = (included or {}).get(acceptor) or 1.0
+            self.QYD, self.QYA = qy_d, qy_a
+        for name, dye, detector, quantum_yield in (
+            ("cGD", donor, green_detector, qy_d),
+            ("cRD", donor, red_detector, qy_d),
+            ("cGA", acceptor, green_detector, qy_a),
+            ("cRA", acceptor, red_detector, qy_a),
+        ):
+            present = getattr(self, name) * quantum_yield
+            setattr(self, name, _matrix_cell(emi, dye, detector, present) / quantum_yield)
 
     def __init__(self, name: str = "PDA-FRET-nuisance", **kwargs):
         """Initialize the PDA FRET nuisance parameter group.

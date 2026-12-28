@@ -5,6 +5,7 @@
     "formats": "*"
   },
   "display_name": "Spectroscopy:Single-Molecule:Trace Browser",
+  "keywords": ["time traces", "TIRF", "bleaching", "intensity traces", "smFRET", "select traces"],
   "description": "Browse PTU/TTTR intensity traces from a folder, rate and annotate files, preview traces, and export selected traces.",
   "authors": [
     "Thomas-Otavio Peulen"

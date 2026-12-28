@@ -2,6 +2,7 @@
   "id": "clsm",
   "version": "2.0.0",
   "display_name": "Spectroscopy:Imaging:CLSM-Draw",
+  "keywords": ["confocal image", "draw region", "brush", "ROI", "FLIM", "scan image"],
   "description": "Create CLSM-TTTR image representations, select pixels interactively, and export fluorescence-decay histograms.",
   "authors": [
     "Thomas-Otavio Peulen"
@@ -146,6 +147,7 @@
   ],
   "events": [],
   "menu_hidden": true,
+  "opened_from": "imaging_tools",
   "optional_requires": {
     "img_flow": "*",
     "formats": "*"

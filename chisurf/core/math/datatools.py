@@ -187,7 +187,8 @@ def align_x_spacing(
 
     This function takes two datasets (each a tuple of (x, y) arrays) and aligns the x-values of the dataset
     with more points to match the x-spacing of the dataset with fewer points. The default method ('linear-close')
-    uses linear interpolation between nearby data points.
+    uses linear interpolation between the two neighbouring data points; outside the range of the
+    data its first or last value is taken.
 
     :param dataset1: tuple of np.ndarray
         The first dataset as a tuple (x, y).
@@ -209,60 +210,12 @@ def align_x_spacing(
     >>> a2 = (x2, y2)
     >>> (rx1, ry1), (rx2, ry2) = align_x_spacing(a1, a2)
     """
-    (ox1, oy1), (ox2, oy2) = dataset1, dataset2
-    # Assume that data is more or less equally spaced
-    # t - template array, r - rescale array
-    if len(ox1) < len(ox2):
-        tx = ox1
-        ty = oy1
-        rx = ox2
-        ry = oy2
-        cm = "r2"
-    else:
-        tx = ox2
-        ty = oy2
-        rx = ox1
-        ry = oy1
-        cm = "r1"
-
-    # Create template arrays as new arrays - n
-    nx = copy.deepcopy(tx)
-    ny = copy.deepcopy(ty)
-
-    if method == "linear-close":
-        j = 0  # counter for template array
-        ry1 = ry[0]
-        rx1 = rx[0]
-        for i, rxi in enumerate(rx):
-            if j < len(tx) - 1:
-                if rxi > tx[j]:
-                    rx2 = rxi
-                    ry2 = ry[i]
-                    if ry2 - ry1 != 0 and rx1 - rx2 != 0:
-                        m = (ry2 - ry1) / (rx1 - rx2)
-                        ny[j] = m * tx[j] + ry1 - m * rx1
-                    else:
-                        ny[j] = ry1
-                    j += 1
-                elif rxi == tx[j]:
-                    ny[j] = ry[i]
-                    j += 1
-                else:
-                    ry1 = ry[i]
-                    rx1 = rx[i]
-            else:
-                ny[j] = ry[i:].mean()
-    if cm == "r1":
-        rx1 = nx
-        ry1 = ny
-        rx2 = tx
-        ry2 = ty
-    elif cm == "r2":
-        rx2 = nx
-        ry2 = ny
-        rx1 = tx
-        ry1 = ty
-    return (rx1, ry1), (rx2, ry2)
+    if method != "linear-close":
+        raise ValueError(f"unknown method {method!r}: only 'linear-close' is available")
+    (x1, y1), (x2, y2) = dataset1, dataset2
+    if len(x1) < len(x2):
+        return (x1, y1), (np.copy(x1), np.interp(x1, x2, y2))
+    return (np.copy(x2), np.interp(x2, x1, y1)), (x2, y2)
 
 
 def bin_count(data: np.ndarray, bin_width: int = 16, bin_min: int = 0, bin_max: int = 4095):
@@ -290,10 +243,9 @@ def bin_count(data: np.ndarray, bin_width: int = 16, bin_min: int = 0, bin_max: 
     count = np.zeros(n_bins, dtype=np.float32)
     bins = np.arange(n_min, n_max, dtype=np.float32)
     bins *= bin_width
-    for i in range(data.shape[0]):
-        bin_index = int(np.rint(data[i] / bin_width) - n_min)
-        if bin_index < n_bins:
-            count[bin_index] += 1
+    index = np.rint(np.asarray(data) / bin_width) - n_min
+    index = index[(index >= 0) & (index < n_bins)].astype(int)
+    np.add.at(count, index, 1)
     return bins, count
 
 
@@ -326,7 +278,7 @@ def minmax(x: np.ndarray, ignore_zero: bool = False):
     return min_v, max_v
 
 
-def histogram1D(values, weights, n_bins: int = 101, tth_max: float = -1e12, tth_min: float = 1e12):
+def histogram1D(values, weights, n_bins: int, tth_max: float, tth_min: float):
     """Compute a 1D histogram with linear binning between specified limits.
 
     The histogram is computed by linearly binning the input values between tth_min and tth_max
@@ -336,16 +288,20 @@ def histogram1D(values, weights, n_bins: int = 101, tth_max: float = -1e12, tth_
         The values to be binned.
     :param weights: array_like
         The weights for each value.
-    :param n_bins: int, optional
-        Number of bins in the histogram. Default is 101.
-    :param tth_max: float, optional
-        The maximum value for binning. Default is -1e12.
-    :param tth_min: float, optional
-        The minimum value for binning. Default is 1e12.
+    :param n_bins: int
+        Number of bins; the last one holds only the values equal to *tth_max*.
+    :param tth_max: float
+        The maximum value for binning, above *tth_min*.
+    :param tth_min: float
+        The minimum value for binning.
     :return: tuple (axis, hist)
-        axis: numpy array representing the bin centers.
+        axis: numpy array of the lower bin edges.
         hist: numpy array containing the weighted counts for each bin.
     """
+    if not tth_max > tth_min:
+        raise ValueError(
+            f"the histogram needs an upper limit above the lower: {tth_min}, {tth_max}"
+        )
     bin_width = (n_bins - 1.0) / (tth_max - tth_min)
     axis = np.arange(n_bins, dtype=np.float64) / bin_width + tth_min
 

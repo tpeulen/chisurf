@@ -185,3 +185,16 @@ def test_a_dropped_path_changes_nothing(tmp_path):
     dropped.write_bytes(b"")
     app = make_app()
     assert not hasattr(app, "files_dropped") and not hasattr(app, "on_paths_dropped")
+
+
+def test_an_undefined_confidence_does_not_replace_the_chi2_threshold():
+    """chi2(2) = 0 has no confidence; editing chi2(1) then turned chi2(2) into nan as well."""
+    from chisurf.plugins.core.f_test.gui.model import FTestModel
+
+    model = FTestModel()
+    model.edit_field("chi2_2", 0.0)
+    assert math.isnan(model.conf_level)
+    model.edit_field("chi2_1", 1.2)
+    assert model.chi2_2 == 0.0
+    model.edit_field("chi2_2", 1.0)
+    assert model.conf_level == pytest.approx(f_test_confidence(1.2, 1.0, model.n1, model.n2))

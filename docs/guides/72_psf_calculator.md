@@ -34,7 +34,7 @@ widths. Right: the computed volume, orbitable with the mouse, and under it the
 251 nm wide along x and 510 nm along the axis. The formula gives 189 nm.
 ```
 
-Every edit recomputes after a short pause, off the GUI thread, so the view
+Every edit recomputes after a short pause, in the background, so the view
 keeps up with typing. The vectorial model takes a few seconds on **Preview**.
 
 ## Set it up
@@ -130,7 +130,7 @@ The **Export .npy** and **Export .tif** buttons on the toolbar write the volume 
 A bare filename gets the extension of the chosen format. Set **Quality** to
 *Full* first, because the file holds whatever was last computed.
 
-## Headless
+## From a script
 
 `PSFModel` is the whole computation without the window. Its attributes are the
 parameters above:

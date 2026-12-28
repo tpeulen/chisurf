@@ -71,7 +71,7 @@ table compares selected and fused bursts. The recurrence **FRET histogram**
 has no GUI; it is the API below. Burst Fusion itself is covered in the
 [Burst fusion](58_burst_fusion.md) guide.
 
-### Headless
+### From a script
 
 ```python
 from chisurf.core.fluorescence.burst import recurrence as rec

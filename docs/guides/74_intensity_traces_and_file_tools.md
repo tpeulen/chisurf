@@ -100,7 +100,7 @@ TTTR file named `<stem>_HMM#<n>_<w>ms/`:
 
 | Path | Content |
 | --- | --- |
-| `bst/<stem>_state_<k>.bst` | one row per contiguous run of state $k$: first and end photon index |
+| `bst/<stem>_state_<k>.bst` | one row per contiguous run of state $k$: first and last photon index |
 | `traces/<stem>_traces.csv` | `time_s`, one column per detector, `HMM_State` |
 | `traces/<stem>_state_traj.csv` | `time_s`, `HMM_State` |
 | `traces/<stem>_fret_traj.csv` | `time_s`, `FRET_efficiency` (two or more detectors) |
@@ -109,9 +109,8 @@ TTTR file named `<stem>_HMM#<n>_<w>ms/`:
 
 The `.bst` files are burst-ID files: **BID → Analysis** in File → Data turns
 them into a burst table, so the bursts of one HMM state can go on to lifetime or
-FRET analysis. Their second column is the index of the first photon *after*
-the run, while burst-ID readers take it as the last photon *in* it — each run
-gains one photon when read back.
+FRET analysis. Their second column is the index of the last photon *in* the
+run, as burst-ID readers take it.
 
 ### Read the result
 
@@ -184,7 +183,7 @@ See {doc}`12_handling_tttr_files` and {ref}`concept-photon-container`.
 **PTO Inspector** — read what a `.pto` holds. See {doc}`63_pto_inspector`.
 
 **TTTR header** — the header tags of any file tttrlib reads, as a table (Name,
-Type, Value, Idx) with a live JSON view. **Open**, **Add**, **Remove** and
+Type, Value, Index) with a live JSON view. **Open**, **Add**, **Remove** and
 **Save as PTU**. Saving always writes a new PTU with the source's photons copied
 and the edited tags, because PTU is the one container that keeps arbitrary
 tags; the source file is not changed.
@@ -194,9 +193,8 @@ duration. **Time window** (ms, default 10) sets the width; **Output folder**
 left empty writes to `<stem>_TW_<w>ms/` beside the first file. Add files in
 **TTTR files**, press **Process**, and read the window count per file in
 **Processing log**. Each file
-gives one `<stem>.bst` with one row per window: first photon index, and the
-index of the first photon of the next window (the same end convention as the
-HMM `.bst` files above). **Intensity trace preview** shows the trace with the window edges; with
+gives one `<stem>.bst` with one row per window: the index of its first and of its
+last photon (as in the HMM `.bst` files above); a window without photons has no row. **Intensity trace preview** shows the trace with the window edges; with
 short windows on a long file that is one line per window, so preview with a
 coarse window.
 
@@ -214,7 +212,7 @@ simulated stream with six known bursts and its BID file (from
 six bursts whose photon numbers are `last − first + 1` of each BID row.
 **Guide** walks through it and waits for your Load example and Process presses.
 
-## Headless
+## From a script and the command line
 
 The intensity trace and its HMM, in tttrlib and the shared HMM core — the same
 calls the tool makes:

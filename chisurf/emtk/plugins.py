@@ -121,9 +121,13 @@ def load_plugin(
 
 
 def configure_launch(
-    plugin_id: str, locale: str | None = None, path: str | None = None, anchor: str | None = None
+    plugin_id: str,
+    locale: str | None = None,
+    path: str | None = None,
+    anchor: str | None = None,
+    link: str | None = None,
 ) -> None:
-    _launch_options.update(plugin_id=plugin_id, locale=locale, path=path, anchor=anchor)
+    _launch_options.update(plugin_id=plugin_id, locale=locale, path=path, anchor=anchor, link=link)
 
 
 def make_selected_app():
@@ -141,4 +145,11 @@ def make_selected_app():
                 raise ValueError(f"Could not open source: {path}")
         else:
             raise ValueError("--path is supported for help and code_editor")
+    if _launch_options.get("link"):
+        from chisurf.core.support import program_links
+        from chisurf.emtk.program_links import run_in_tool
+
+        link = program_links.parse(_launch_options["link"])
+        if link is not None and not program_links.problem(link):
+            run_in_tool(app, link)
     return app

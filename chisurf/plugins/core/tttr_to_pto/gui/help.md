@@ -1,25 +1,30 @@
-# TTTR ⇄ PTO
+# ⇄ .pto
 
-The bare conversion tool between vendor TTTR files and the `.pto` container.
-Drop files on it; nothing else is required.
+Pack photon files of an instrument into a container (`.pto`), or get the original files out of a container.
 
-It works **both ways**, telling the direction from what was dropped:
+## What goes in
 
-- A vendor file (`.ptu`, `.spc`, `.ht3`, …) is **packed** into a `.pto`
-  written beside it. The vendor file is kept — packing never deletes it.
-- A `.pto` is **unpacked** back to the vendor file(s) it embeds. The container
-  is kept — unpacking never touches it.
+Photon files, or a photon stream of a container, picked in the [Input table](chisurf:tool/tttr_to_pto#workspace_input_rows). [Load example](chisurf:example/tttr_to_pto) makes one.
 
-Vendor files dropped **together** are packed into **one** `.pto`, in lexical
-order by name, because a measurement split across `m000.spc`, `m001.spc`, …
-is one recording, not one container per file. A Becker & Hickl `.set` dropped
-alongside is never itself packed: it is an `.spc`'s sidecar and is picked up
-automatically with the file it belongs to.
+## Steps
 
-This window is the explicit "convert" action. It is distinct from the drop
-*guard* (which asks permission when a convertible file lands on some other
-tool). It sits in **File → Data**, beside the converter that
-transcodes between vendor formats; see
-[Intensity traces and file tools](docs/guides/74_intensity_traces_and_file_tools.md).
+1. Pick the files and press **Use selected**. What you pick decides the direction:
+   - a file of the instrument (`.ptu`, `.spc`, `.ht3`, …) is packed into a container beside it,
+   - a stream of a container is unpacked into the files it was made from and the results it holds.
+2. Read the [table](chisurf:tool/tttr_to_pto#conversion_table).
 
-Press **Guide** for the walk-through.
+Files picked together become **one** container, in the order of their names, because a measurement stored in several files is one recording. Convert different measurements one after the other. The `.set` file of a Becker & Hickl measurement is taken along with its `.spc`; alone it is refused.
+
+## Results
+
+One row for each conversion, with its files and its state. **Verified** means that the photons in the container, or the unpacked files, were compared with the original by checksum and are identical. The source is never changed or deleted. [Clear history](chisurf:tool/tttr_to_pto#clear_history) empties the list and deletes no file.
+
+## Problems
+
+- *Failed* or *Rejected*: the reason is in the column **Result**.
+- Not enough room: the container is about as large as the files.
+
+## Learn more
+
+- Theory: [File tools: operations on the container, not the measurement](docs/concepts/file_tools.md)
+- Guide: [Handling TTTR files](docs/guides/12_handling_tttr_files.md)

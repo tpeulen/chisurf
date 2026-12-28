@@ -1,32 +1,36 @@
 # CLSM Simulator
 
-Load a relative **intensity image** and one **lifetime map in ns for each detector**.
-TIFF, NPY and NPZ maps are supported. All maps must have matching 2-D shapes;
-stack input follows the existing simulator's collapse rule. Detector order is the
-order shown in the lifetime list. Remove or clear maps to change the routing order.
+Simulate the photons of a confocal scan from an image of the intensity and an image of the lifetime, to test an imaging analysis on data whose answer you know.
 
-Expand **Simulation** to edit physical pixel size, dwell time, TAC channel count
-and width, Gaussian IRF centre and width, peak brightness, and intensity/lifetime
-quantization levels. The excitation period is channel count × channel width.
+## What goes in
 
-**Generate** runs off the UI thread. Browse input brightness, detector lifetimes
-and the reconstructed intensity with the Map selector. Colormap, levels and gamma
-affect the preview only. Zoom and pan the image; reset axes to fit the full raster.
+- [Intensity map](chisurf:tool/clsm_generator#Intensity%20image): the relative brightness of each pixel.
+- [Lifetime maps](chisurf:tool/clsm_generator#Add%20lifetime%20maps): one image in ns for each detector, in the order of the detectors.
 
-**Cancel generation** discards the running result and retains any previous result.
-The native simulator cannot be interrupted mid-call, so the worker finishes safely
-before another generation can start. Cancellation does not save anything.
+Both are TIFF, NPY or NPZ files of the Datasets, all with the same number of pixels. [Load example](chisurf:example/clsm_generator) brings a set.
 
-**Save photon stream** offers PTO, NPZ, PTU, SPC and HT3. PTO keeps the generated
-measurement and embedded intensity in one container. NPZ contains macro-times,
-micro-times, routing channels and event types. Other formats use tttrlib's writers.
-An intensity TIFF is also written alongside the photon output. Check the status
-after saving; unsupported TTTR writers report their error there.
+## Steps
 
-**Save settings** stores paths, detector order, numerical settings and display
-preferences in JSON. Picking a saved file in the **Load settings** Input section
-restores the map inputs from those paths; it does not serialize photon results.
+1. Pick the maps and press **Use selected** in each section.
+2. Under **Simulation** set the pixel size (µm), the dwell time, the number and width (ns) of the micro-time channels, the instrument response and the brightness. The time between two pulses is the number of channels times their width.
+3. Press [Generate](chisurf:tool/clsm_generator#Generate).
+4. Compare the [maps](chisurf:tool/clsm_generator#Maps): the brightness and lifetimes that went in and the intensity that came out.
+5. [Save photon stream](chisurf:tool/clsm_generator#Save%20photon%20stream) writes a container (`.pto`), PTU, SPC, HT3 or NPZ, and a TIFF of the intensity beside it.
 
-The maps come from the Datasets workspace: drop TIFF, NPY or NPZ files on the
-ChiSurf window, then pick the intensity map in **Intensity map** and the detector
-lifetime maps, in detector order, in **Lifetime maps** (*Use selected*).
+**Save settings** writes paths, order and numbers to a file that you can pick again under **Load settings**.
+
+## Results
+
+The number of photons in a pixel scatters around the given brightness as in a real measurement (Poisson), and their micro times follow the lifetime convolved with the instrument response. Lifetimes and intensities are rounded to a fixed number of levels (**τ levels**, **Intensity levels**); more levels take longer.
+
+## Problems
+
+- *Different sizes*: all maps need the same shape. A stack of images is reduced to one image.
+- The decay does not end within the period: choose channels times width at least five times the longest lifetime.
+- **Cancel generation** waits for the running step and then drops the result. An earlier result stays.
+
+## Learn more
+
+- Introduction: [Introduction to simulation](docs/getting_started/intro_simulation.md)
+- Theory: [Simulating single-molecule photon streams](docs/concepts/photophysics_simulation.md)
+- Guide: [CLSM Simulator: a scan whose answer is known](docs/guides/98_clsm_generator.md)

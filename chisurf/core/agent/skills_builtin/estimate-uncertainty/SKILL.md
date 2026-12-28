@@ -84,7 +84,7 @@ with *n+1*, then compare with an F-test. Only for nested models — the same
 model with more of the same component.
 
 ```python
-import scipy.stats as stats
+from chisurf.core.math import special as stats  # scipy is not installed with ChiSurf
 
 fit = fits[0]
 n_points = fit.model.n_points

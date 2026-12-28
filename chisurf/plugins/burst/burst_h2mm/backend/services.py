@@ -324,6 +324,11 @@ def _write_state_tttr(result, bundle, out_dir, burst_df, burst_rows) -> None:
     result.output_paths.update(written.as_output_paths())
 
 
+def _write_result(result, path) -> None:
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump(result.to_dict(), fh, indent=2)
+
+
 def write_result_tables(
     result: H2mmResult,
     bundle: H2mmAnalysisBundle,
@@ -354,8 +359,6 @@ def write_result_tables(
     if files:
         out_dir.mkdir(parents=True, exist_ok=True)
         out_path = out_dir / "h2mm_result.json"
-        with open(out_path, "w", encoding="utf-8") as fh:
-            json.dump(result.to_dict(), fh, indent=2)
         result.output_paths["result_json"] = str(out_path)
 
         # Writing the state back into the photons is an independent choice from the
@@ -370,6 +373,8 @@ def write_result_tables(
         )
 
     if meta is None or not getattr(bundle.settings, "write_photons", True):
+        if files:
+            _write_result(result, out_path)
         return
     ana = bundle.analysis
     micro_ns = getattr(bundle, "micro_time_ns", None)
@@ -429,6 +434,8 @@ def write_result_tables(
         result.output_paths["state_decays_csv"] = write_csv(
             decay_table(decays), out_dir / "h2mm_state_decays.csv"
         )
+        # Last: it names the tables and the order of the measurements in their Source column.
+        _write_result(result, out_path)
 
     if not containers:
         return
@@ -475,6 +482,19 @@ def write_result_tables(
         result.output_paths[f"container_{pathlib.Path(target).stem}"] = str(target)
 
 
+def _mean_dwell_times(analysis) -> list:
+    """Mean dwell time per state (s) of the complete dwells, None for a state without one.
+
+    A dwell cut off by its burst's edge measures the burst, not the state.
+    """
+    import numpy as np
+
+    return [
+        float(np.mean(durations)) * analysis.base_time_s if durations.size else None
+        for _, durations in sorted(analysis.dwell_time_arrays().items())
+    ]
+
+
 def _result_from_analysis(ana, settings: H2mmSettings) -> H2mmResult:
     """Convert a :class:`H2mmAnalysis` into the serialisable result model."""
     import numpy as np
@@ -490,10 +510,6 @@ def _result_from_analysis(ana, settings: H2mmSettings) -> H2mmResult:
             n_iter=int(f.model.n_iter),
         )
         for f in ana.scan
-    ]
-    dwell_mean = [
-        float(np.mean(v)) * ana.base_time_s if v.size else 0.0
-        for _, v in sorted(ana.dwell_times.items())
     ]
     has_alex = bool(np.isfinite(np.asarray(ana.stoichiometry)).any())
     return H2mmResult(
@@ -518,7 +534,7 @@ def _result_from_analysis(ana, settings: H2mmSettings) -> H2mmResult:
         decoder_seed=int(getattr(ana, "decoder_seed", 0)),
         n_underflow=int(getattr(ana, "n_underflow", 0)),
         dwell_decoder=str(getattr(ana, "dwell_decoder", "viterbi")),
-        dwell_mean_s=dwell_mean,
+        dwell_mean_s=_mean_dwell_times(ana),
         n_transitions=len(ana.transitions),
         n_bursts=ana.n_bursts,
         n_photons=ana.n_photons,

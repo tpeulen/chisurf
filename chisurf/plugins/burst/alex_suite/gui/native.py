@@ -503,12 +503,7 @@ class AlexHubApp(BurstAnalysisHubApp):
         if calibration and self._changed("titration", "corrections", calibration):
             child.step.set_corrections(**calibration)
 
-    # -- Next ------------------------------------------------------------------------------------------------ #
-    def next_step(self) -> None:
-        """Next (the tour's steps wait for this button)."""
-        self.tour.notify_used("next")
-        super().next_step()
-
+    # -- Run remaining --------------------------------------------------------------------------------------- #
     def fast_forward(self) -> None:
         """Run remaining (the tour's steps may wait for this button)."""
         self.tour.notify_used("fast_forward")

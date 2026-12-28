@@ -94,9 +94,10 @@ class CalibrationApp(TourTarget, ImApp):
             wait_for_controls=True,
         )
         self.form.on_used = self.tour.notify_used
-        self.inputs["source"].workspace_input_on_used = lambda _k: self.tour.notify_used(
-            "open_source"
-        )
+        for name, key in (("source", "open_source"), ("irf", "add_irf")):
+            self.inputs[name].workspace_input_on_used = lambda _k, key=key: self.tour.notify_used(
+                key
+            )
         self.docks = DockManager(Split("h", 0.32, Region("controls"), Region("plot")))
         self.docks.add_window(
             "controls", label("Calibration"), self.controls, dock="controls", closable=False
@@ -310,6 +311,7 @@ class CalibrationApp(TourTarget, ImApp):
             im.text_wrapped(label("Load photon data and configure a detector to view decay"))
             self.remember("decay_conv")
             return
+        place = None
         if implot.begin_plot(label("Decay & IRF"), (-1, -1)):
             implot.setup_axes(label("Microtime channel"), label("Photon counts / normalized IRF"))
             implot.setup_axis_scale(implot.AXIS_Y1, implot.SCALE_LOG10)
@@ -350,9 +352,10 @@ class CalibrationApp(TourTarget, ImApp):
                     im.set_tooltip(label("Drag fit, IRF and background boundaries"))
             for value, (names, color) in tags.items():
                 implot.tag_x(value, color, " / ".join(names))
+            place = (*implot.get_plot_pos(), *implot.get_plot_size())
             implot.end_plot()
             im.set_item_tooltip(label("Drag fit, IRF and background boundaries"))
-        self.remember("decay_conv")
+        self.remember("decay_conv", place)  # the last item of a plot is its legend
 
     def export_settings(self):
         return {

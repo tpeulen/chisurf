@@ -213,15 +213,15 @@ class Blob:
     tau : float
         Fluorescence lifetime (ns).
     r0 : float
-        Fundamental anisotropy. Non-zero is what makes the parallel and
-        VH channels differ at all — with ``r0 = 0`` the two decays
+        Fundamental anisotropy, from -0.2 to 0.4. Non-zero is what makes the
+        VV and VH channels differ at all — with ``r0 = 0`` the two decays
         are the same curve and a VV/VH fit has nothing to work with.
     rho : float
-        Rotational correlation time (ns). ``0`` freezes the anisotropy at
-        ``r0``, which is the useful degenerate case for testing a τ fit: the
-        VV/VH ratio is then constant and only the lifetime varies between blobs.
+        Rotational correlation time (ns). ``0`` stands for a dye that does not
+        rotate while it is excited: the anisotropy stays at ``r0``.
     brightness : float
-        Per-molecule emission rate (simulator ``q``, summed over channels).
+        Emission rate, the mean of the two channels (simulator ``q``). The
+        anisotropy shares it between them and leaves the sum as it is.
     """
 
     ix: int
@@ -298,9 +298,10 @@ def simulate_molecule_mixture(
 
     Each blob becomes its own species, so lifetimes need not be shared and the
     ground truth is per object rather than per field. Photons land in two
-    routing channels — ``0`` parallel, ``1`` perpendicular — with the split set
-    by the species' anisotropy, which is what gives a VV/VH estimator two
-    different decays to fit rather than one curve twice.
+    routing channels — ``0`` parallel, ``1`` perpendicular. Each blob stands for
+    many dyes that point in all directions: the anisotropy
+    ``r(t) = r0·exp(-t/rho)`` gives the channels their decays and their shares of
+    the photons (:func:`_polarised_species`).
 
     Parameters
     ----------
@@ -345,27 +346,17 @@ def simulate_molecule_mixture(
     irf = _gaussian_irf(n_micro, irf_center, irf_sigma)
 
     sample = tttrlib.SimSystem()
+    index = 0
     for blob in items:
-        # One species per blob, so two blobs may share a lifetime without
+        # Species of its own for every blob, so two blobs may share a lifetime without
         # sharing an identity — and so the truth is per object.
-        species = _lifetime_species(
-            tttrlib,
-            blob.tau,
-            irf,
-            dt,
-            [float(blob.brightness), float(blob.brightness)],
-        )
-        species.r0 = float(blob.r0)
-        # rho = 1 / (6 D_rot); rho = 0 means frozen, which the simulator
-        # expresses as no rotational diffusion at all.
-        species.D_rot = 0.0 if blob.rho <= 0 else 1.0 / (6.0 * float(blob.rho))
-        sample.add_species(species)
+        for species in _polarised_species(tttrlib, blob, irf, dt):
+            sample.add_species(species)
+            sample.add_fluorophore(blob.ix * pixel_size, blob.iy * pixel_size, 0.0, index, False)
+            index += 1
 
-    n_sp = len(items)
-    sample.set_rate_matrices([0.0] * n_sp * n_sp, [0.0] * n_sp * n_sp)
+    sample.set_rate_matrices([0.0] * index * index, [0.0] * index * index)
     sample.set_background([0.0, 0.0])
-    for index, blob in enumerate(items):
-        sample.add_fluorophore(blob.ix * pixel_size, blob.iy * pixel_size, 0.0, index, False)
 
     tttr, clsm = _run_scan(
         tttrlib,
@@ -557,11 +548,14 @@ def write_mixture_ptu(sim, path) -> str:
 
     Raises
     ------
-    RuntimeError
-        If the writer refused, rather than leaving a zero-byte file behind for
-        the next reader to discover.
+    ValueError
+        If the scan uses more micro-time channels than a PTU holds (32768).
+    OSError
+        If the file could not be written completely.
     """
     import pathlib
+
+    from chisurf.plugins.core.formats.staging import save_tttr
 
     target = pathlib.Path(path)
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -569,8 +563,7 @@ def write_mixture_ptu(sim, path) -> str:
     # simulation declares its microtime width in ns and the header uses seconds.
     sim.tttr.header.set_number_of_micro_time_channels(int(sim.n_micro))
     sim.tttr.header.set_micro_time_resolution(float(sim.dt) * 1e-9)
-    if not sim.tttr.write(str(target), "PTU"):
-        raise RuntimeError(f"tttrlib refused to write {target}")
+    save_tttr(sim.tttr, target, "PTU")
     return str(target)
 
 
@@ -916,6 +909,49 @@ def _quantise(values: np.ndarray, n_levels: int) -> tuple[np.ndarray, np.ndarray
     return levels, index
 
 
+def _polarised_species(tttrlib, blob: Blob, irf: np.ndarray, dt: float) -> list:
+    """Return the two species that stand for *blob*: one emits only VV light, one only VH light.
+
+    The polarisation is a *state* with a decay of its own, as in the burst
+    simulation (``polarized_spectra`` of ``chisurf/core/fluorescence/burst/simulate.py``)::
+
+        VV(t) = exp(-t/tau)·(1 + 2·r(t))    VH(t) = exp(-t/tau)·(1 - r(t))
+
+    ``SimSpecies.r0`` is not used: with it, the simulator gives every molecule one random
+    direction for the whole scan, and one molecule per place then has any VV/VH ratio.
+    See ``okf/references/simengine-species-encoding.md``.
+    """
+    from chisurf.core.fluorescence.decay import synthetic_decay
+
+    tau, r0 = float(blob.tau), float(blob.r0)
+    # exp(-t/tau)·exp(-t/rho) is again an exponential
+    mixed = tau if blob.rho <= 0 else 1.0 / (1.0 / tau + 1.0 / float(blob.rho))
+    decays = [
+        synthetic_decay(
+            int(irf.size),
+            [tau, mixed],
+            amplitudes=[1.0, share * r0],
+            bin_width=float(dt),
+            irf=irf,
+            period=irf.size * float(dt),
+            normalize=False,
+            allow_rise_terms=True,
+        )
+        for share in (2.0, -1.0)
+    ]
+    total = sum(float(decay.sum()) for decay in decays)
+    out = []
+    for channel, decay in enumerate(decays):
+        species = tttrlib.SimSpecies()
+        species.D = species.r0 = species.D_rot = 0.0
+        q = [0.0, 0.0]
+        q[channel] = 2.0 * float(blob.brightness) * float(decay.sum()) / total
+        species.q = tttrlib.VectorDouble(q)
+        species.decay = tttrlib.SimDecay.from_pattern((decay / decay.sum()).tolist(), dt, 0.0)
+        out.append(species)
+    return out
+
+
 def _lifetime_species(tttrlib, tau: float, irf: np.ndarray, dt: float, q):
     """Build an immobile ``SimSpecies`` with a mono-exponential decay + IRF.
 
@@ -1061,12 +1097,13 @@ def declare_scan_header(tttr, n_pixel: int) -> None:
 # ---------------------------------------------------------------------------
 # Load image/lifetime maps + simulate from maps
 # ---------------------------------------------------------------------------
-def load_image_map(path: str) -> np.ndarray:
+def load_image_map(path: str, collapse=np.sum) -> np.ndarray:
     """Load a 2-D intensity or lifetime map from ``.npy``/``.npz`` or an image.
 
     ``.npy``/``.npz`` load with numpy (first array of an ``.npz``); ``.tif`` and
     other image formats load through :mod:`chisurf.plugins.core.formats.image`. A 3-D stack
-    is collapsed to 2-D by summing over the leading axis.
+    ``(frame, y, x)`` is reduced over its frames by *collapse*: the sum for an intensity,
+    the mean for a lifetime. A colour image (3 or 4 values per pixel) gives its first colour.
     """
     p = str(path)
     low = p.lower()
@@ -1081,7 +1118,8 @@ def load_image_map(path: str) -> np.ndarray:
         arr = imread(p)
     arr = np.asarray(arr, dtype=float)
     if arr.ndim == 3:
-        arr = arr.sum(axis=0) if arr.shape[0] <= arr.shape[-1] else arr[..., 0]
+        colour = arr.shape[-1] in (3, 4) and arr.shape[0] > 4
+        arr = arr[..., 0] if colour else collapse(arr, axis=0)
     if arr.ndim != 2:
         raise ValueError(f"expected a 2-D map, got shape {arr.shape} from {p}")
     return arr

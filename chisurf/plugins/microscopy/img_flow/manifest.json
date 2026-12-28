@@ -5,6 +5,7 @@
     "formats": "*"
   },
   "display_name": "Spectroscopy:Imaging:Flow Maps",
+  "keywords": ["velocity", "STICS", "active transport", "direction", "map"],
   "description": "Map the velocity field of a sample from its own correlations — one arrow per tile, over the image. No model and no fit: the velocity is read off where a correlation peak is. Ships a simulated demo whose flow profile is known, so the arrows can be checked.",
   "authors": [
     "Thomas-Otavio Peulen"
@@ -169,6 +170,7 @@
   "events": [],
   "dependencies": {},
   "menu_hidden": true,
+  "opened_from": "imaging_tools",
   "accepts": [
     {
       "name": "image",

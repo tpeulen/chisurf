@@ -146,7 +146,7 @@ def burs(tmp_path, *names):
 def test_the_simulation_checkbox_switches_the_input_panels_and_enables_fit(app):
     strings = draw(app).strings
     assert has(strings, "Data Input & Channels") and not has(strings, "Simulation Parameters")
-    assert "Pick a burst run in the Input section, or tick Simulate." in shown(
+    assert "Pick a burst run in the Input section, or tick Use Simulation Mode." in shown(
         app
     )  # Fit is greyed with its hint
     click(app, text_rect(draw(app), "▶ Fit Kinetics"))

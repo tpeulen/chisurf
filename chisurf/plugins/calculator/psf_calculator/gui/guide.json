@@ -6,60 +6,71 @@
       "target": {}
     },
     {
-      "title": "Step 1 — set your objective's NA",
-      "text": "Type the NA of the objective you actually use. <b>1.40</b> is a common oil immersion value and is what the rest of this tour assumes.<br/><br/>The NA is what decides whether any of this matters: below about 1.0 the scalar formula is fine, and above it the field starts tipping out of the transverse plane.",
+      "title": "The numerical aperture",
+      "text": "<b>NA</b> is the numerical aperture engraved on your objective. This tour keeps 1.40, a common oil objective. Below about 1.0 the simple formula is good; above it the electric field tilts at the focus and the spot becomes larger than the formula says.",
       "target": {
         "attr": "na"
-      },
-      "await": true
+      }
     },
     {
-      "title": "Step 2 — the immersion medium",
-      "text": "Set <b>n (immersion)</b> to match: <b>1.518</b> for oil, 1.33 for water, 1.0 for air.<br/><br/>This is not decoration. The aperture half-angle is arcsin(NA/n), so the immersion index sets how strongly the lens focuses — and the NA can never exceed it.",
+      "title": "The immersion medium",
+      "text": "<b>n (immersion)</b> is the refractive index between objective and sample: 1.518 for oil, 1.33 for water, 1.0 for air. NA can never be larger than n.",
       "target": {
         "attr": "n_immersion"
-      },
-      "await": true
+      }
     },
     {
-      "title": "Step 3 — pick the scalar model first, deliberately",
+      "title": "Pick the scalar model first, deliberately",
       "text": "Choose <b>Airy (scalar)</b> here.<br/><br/>We are going to get the textbook answer before the honest one, so the difference is yours rather than mine. Watch the summary line under the controls: it reports the measured lateral width beside the 0.51 λ/NA prediction.",
       "target": {
         "attr": "model"
       },
-      "await": true
+      "await": {
+        "hint": "Choose <b>Airy (scalar)</b>.",
+        "value": "Airy (scalar)"
+      }
     },
     {
-      "title": "Step 4 — now switch to vectorial",
-      "text": "Change the optical model to <b>Vectorial (Richards–Wolf)</b>.<br/><br/>The summary's lateral width grows. At NA 1.4 and 520 nm the true circular-polarization width is about <b>210 nm</b> where the scalar formula says 189 nm — the textbook number is optimistic by roughly 11%, before anything else goes wrong.",
+      "title": "Now switch to vectorial",
+      "text": "Change the optical model to <b>Vectorial (Richards-Wolf)</b>.<br/><br/>The summary's lateral width grows. At NA 1.4 and 520 nm the true circular-polarization width is about <b>210 nm</b> where the scalar formula says 189 nm — the textbook number is optimistic by roughly 11%, before anything else goes wrong.",
       "target": {
         "attr": "model"
       },
-      "await": true
+      "await": {
+        "hint": "Choose <b>Vectorial (Richards-Wolf)</b>.",
+        "value": "Vectorial (Richards-Wolf)"
+      }
     },
     {
-      "title": "Step 5 — the part the formula cannot express",
+      "title": "The part the formula cannot express",
       "text": "Set <b>Polarization</b> to <b>Linear x</b>.<br/><br/>The focus is now longer in one direction than the other — about 250 nm across x against 179 nm across y. A resolution quoted as a single number is hiding a 40% difference between two axes. Try <b>Azimuthal</b> too: it is a doughnut with an exact zero on axis, which no scalar model can produce.",
       "target": {
         "attr": "polarization"
       },
-      "await": true
+      "await": {
+        "hint": "Choose <b>Linear x</b>.",
+        "value": "Linear x"
+      }
     },
     {
-      "title": "Step 6 — make the state visible",
+      "title": "Make the state visible",
       "text": "Tick <b>Polarization vectors</b>.<br/><br/>Strokes appear on a ring above the focus, along the local field direction — parallel for linear, outward for radial, tangential for azimuthal. They are here because the effect on the focus is real but subtle to the eye, and you should be able to see <i>which</i> state produced a picture without reading the controls.",
       "target": {
         "attr": "show_polarization"
       },
-      "await": true
+      "await": {
+        "hint": "Tick <b>Polarization vectors</b>."
+      }
     },
     {
-      "title": "Step 7 — turn the focus around",
+      "title": "Turn the focus around",
       "text": "Press in the <b>3-D PSF</b> window and <b>drag with the left button</b> to rotate the focus; the <b>wheel</b> zooms and <b>Ctrl + left-drag</b> (or middle-drag) pans.<br/><br/>The three shells are isosurfaces: the dim <b>threshold</b> shell (where the wings end), the <b>half-maximum</b> shell and a bright core. Look at the hourglass from the side — its length along z against its width in the plane is the whole point of this tool.",
       "target": {
         "name": "volume_view"
       },
-      "await": true
+      "await": {
+        "hint": "Drag in the <b>3-D PSF</b> window."
+      }
     },
     {
       "title": "Last — switch to Full before you quote a number",
@@ -67,11 +78,14 @@
       "target": {
         "attr": "quality"
       },
-      "await": true
+      "await": {
+        "hint": "Set <b>Quality</b> to <b>Full</b>.",
+        "value": "Full"
+      }
     },
     {
-      "title": "Take it with you — export the volume",
-      "text": "The <b>Export .npy</b> and <b>Export .tif</b> buttons write the volume you are looking at.<br/><br/><b>Export .npy</b> (NumPy) keeps full float precision and nothing else — the right choice for feeding a deconvolution or a simulation.<br/><b>Export .tif</b> (ImageJ TIFF) is a 32-bit stack carrying the voxel size, so it opens in ImageJ or Fiji already scaled in micrometres instead of counting pixels.<br/><br/>Export what you meant to export: the file records whatever is currently computed, so switch <b>Quality</b> to <b>Full</b> first.",
+      "title": "Save the volume",
+      "text": "<b>Export .npy</b> writes the volume with full precision, for a deconvolution or simulation. <b>Export .tif</b> writes a stack with the voxel size, which ImageJ and Fiji open in micrometres.<br/><br/>The file holds what is computed now: set <b>Quality</b> to <b>Full</b> first.",
       "target": {
         "action": "Export"
       }

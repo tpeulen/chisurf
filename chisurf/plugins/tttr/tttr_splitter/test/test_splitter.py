@@ -136,7 +136,7 @@ def test_the_chosen_binning_is_applied(ht3):
     assert m.note == ""
 
 
-@pytest.mark.parametrize("output_format", ["SM", "CZ-RAW", "SPC-600_4096"])
+@pytest.mark.parametrize("output_format", ["SM", "CZ-RAW", "SPC-600_4096", "PHOTON-HDF5"])
 def test_the_original_is_kept_if_the_new_file_holds_less(ht3, output_format):
     import tttrlib
 
@@ -147,6 +147,35 @@ def test_the_original_is_kept_if_the_new_file_holds_less(ht3, output_format):
     assert "The original file is kept." in m.note and "markers" in m.note
     # a marker is not written as a photon
     assert len(tttrlib.TTTR(m.last_written[0], output_format)) == photons
+
+
+@pytest.mark.parametrize("output_format", ["PTU", "SPC-130", "SPC-600_4096"])
+def test_an_sm_file_is_converted_with_all_its_photons(tmp_path, output_format):
+    """tttrlib up to 0.26.2 reads arbitrary event types; the format has photons only."""
+    import numpy as np
+    import tttrlib
+
+    n = 900
+    kind = np.zeros(n, dtype=np.int8)
+    kind[::3] = 1
+    data = tttrlib.TTTR()
+    data.append_events(
+        np.arange(n, dtype=np.uint64) * 40,
+        np.zeros(n, dtype=np.uint16),
+        (np.arange(n) % 2).astype(np.int8),
+        kind,
+    )
+    data.header.set_macro_time_resolution(12.5e-9)
+    data.header.tttr_container_type, data.header.tttr_record_type = 7, 11
+    path = tmp_path / "alex.sm"
+    assert data.write(str(path), "SM")
+    m = _splitter(path, output_format)
+    m.set_tttr(data, str(path))
+    m.do_split()
+    back = tttrlib.TTTR(m.last_written[0], output_format)
+    assert len(back) == n
+    assert np.count_nonzero(back.event_types) == 0
+    assert "markers" not in m.note
 
 
 def test_the_original_is_deleted_only_after_the_files_were_read_back(ht3, monkeypatch):

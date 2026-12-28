@@ -61,7 +61,12 @@ from .. import core as _core
 @click.option(
     "--simulate", is_flag=True, help="Track a simulated movie with a known D instead of a file."
 )
-@click.option("--sim-diffusion", type=float, default=0.5, help="True D of the simulation.")
+@click.option(
+    "--sim-diffusion",
+    type=float,
+    default=0.5,
+    help="True D of the simulation, in µm²/s with --pixel-size and --frame-interval, in px²/frame without.",
+)
 @click.option("--sim-particles", type=int, default=8, help="Simulated particles.")
 @click.option("--sim-frames", type=int, default=60, help="Simulated frames.")
 @click.option("--sim-size", type=int, default=256, help="Simulated field size in pixels.")
@@ -116,6 +121,8 @@ def cli(
                 shape=(sim_size, sim_size),
                 n_particles=sim_particles,
                 diffusion_coefficient=sim_diffusion,
+                pixel_size=pixel_size,
+                frame_interval=frame_interval,
                 seed=sim_seed,
             )
         except ValueError as exc:

@@ -137,7 +137,7 @@ relaxation times from there.
 - **Dye simulations**: the same relations give diffusion coefficients for
   QuEst's dye model ({doc}`80_quenching_estimator`).
 
-## Headless
+## From a script
 
 The input writer, the runner and the report parser do not need Qt. This was
 run on 148L; it writes the job folder and the `hydropro.dat` HYDROPRO reads:
@@ -215,19 +215,16 @@ viscous than water.
   binaries only, so on this machine (macOS, arm64) no calculation could be run
   and no value for 148L is shown here. The input file above was written and
   checked against the HYDROPRO 10 manual.
-- **HYDRO++ ignores the form.** When the executable name does not contain
+- **HYDRO++ uses a part of the form.** When the executable name does not contain
   `hydropro`, {src}`chisurf/plugins/modelling/hydropro/core/runner.py#construct_input_file`
-  writes a fixed input (20 °C, 0.01 P, 100 000 Da, 0.74 cm³/g) and none of the
-  settings in the form are used. Rename the binary so its name contains
-  `hydropro`, or check the input written to the job folder.
+  writes the HYDRO++ input: temperature, viscosity, mass, partial specific volume,
+  density, NTRIALS and IDIF come from the form, the model settings and NQ/NS do not.
+  If your HYDROPRO program has another name, rename it so that it contains `hydropro`.
 - **Only $D_t$ reaches the table.** The rotational relaxation times, which the
   anisotropy comparison needs, have to be read from `<name>-res.txt` by hand.
 - **Job folders are reused.** Every run writes to `~/.hydropp_gui/job_001` and
   so on, overwriting the reports of the previous run. Copy a report you want to
   keep.
-- **Download page.** **Download page** and the dialog open the HYDRO++ page,
-  not the HYDROPRO page
-  (`https://leonardo.inf.um.es/macromol/programs/hydropro/hydropro.htm`).
 
 ## See also
 

@@ -91,7 +91,7 @@ good FCS curve at every one of those powers, and still fits.
 :name: fig-56-fcs-saturation-tool
 :width: 100%
 
-The calculator (emtk window, FCS curve tab) on its default Rhodamine 6G scheme at 2 mW and 488 nm
+The calculator (tab **FCS curve**) with the Rhodamine 6G scheme it starts with, at 2 mW and 488 nm
 (ε = 27 000 M⁻¹cm⁻¹, `w_r` = 200 nm, `w_z` = 1000 nm, D = 400 µm²/s). The
 saturated curve (red) sits on its own one-component fit (grey) — residual below
 it — although it is 2.06× slower than the unperturbed Gaussian (blue). The
@@ -146,7 +146,7 @@ or **K_exc** table on the left (type, Enter) —
 picking a dye can set it from the database lifetime. Only a state that absorbs
 may carry brightness — see the concept page for why.
 
-## 6. Headless
+## 6. From the command line
 
 ```bash
 # Built-in scheme, JSON summary
@@ -162,7 +162,7 @@ python -m chisurf.plugins.calculator.fcs_saturation_calc.cli.main \
 
 `--scheme-file my_scheme.json` runs your own scheme (`dark_matrix`,
 `exc_matrix`, `brightness` as nested lists). The reported `v_eff_over_v0` is the
-same number the GUI shows.
+number the **Info** tab shows as `V_eff/V₀`.
 
 ## 7. From the Python API
 

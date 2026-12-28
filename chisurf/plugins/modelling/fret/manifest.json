@@ -5,6 +5,7 @@
     "formats": "*"
   },
   "display_name": "Structure:FRET:Docking & Screening",
+  "keywords": ["dock", "rigid body", "distances", "restraints", "pdb", "integrative modelling", "accessible volume", "pair selection", "screening"],
   "description": "FRET-restrained rigid-body docking, refinement, structure-library screening and error estimation using IMP + IMP.bff accessible volumes (a thin shim around IMP.pmi).",
   "authors": [
     "Thomas-Otavio Peulen"

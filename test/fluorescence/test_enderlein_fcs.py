@@ -146,7 +146,45 @@ def test_the_engine_matches_an_independent_numpy_transcription():
     want2 = np.array([raw(t, 0.16) for t in tau]) / num0
     np.testing.assert_allclose(got2, want2, rtol=1e-12)
 
+    import IMP.bff
+
+    # The engine cuts the axis; en.effective_volume takes it to infinity (next test).
     zf = np.linspace(-60.0 * z_r, 60.0 * z_r, 4001)
     kf, wf2 = kappa_of(zf), w_of(zf) ** 2
     veff = np.pi * np.trapezoid(kf, zf) ** 2 / np.trapezoid(kf * kf / wf2, zf)
-    assert en.effective_volume(w0, R0, optics) == pytest.approx(veff, rel=1e-12)
+    cut = IMP.bff.fcs_mdf_effective_volume(
+        w0,
+        R0,
+        optics.excitation_wavelength,
+        optics.emission_wavelength,
+        optics.refractive_index,
+        a,
+        4001,
+        60.0,
+    )
+    assert cut == pytest.approx(veff, rel=1e-12)
+
+
+@pytest.mark.parametrize("w0, R0", [(0.25, 0.25), (0.25, 0.4), (0.4, 0.2)])
+def test_the_effective_volume_is_that_of_the_whole_axis(w0, R0):
+    """Against the two axial integrals taken to infinity.
+
+    The efficiency falls as 1/z^2; cut at 60 Rayleigh lengths the volume was 4.3 % too small
+    and every concentration 4.5 % too high.
+    """
+    from scipy.integrate import quad
+
+    optics = en.Optics()
+
+    def kappa(z):
+        return float(en._kappa(np.float64(z), R0, optics))
+
+    def squared(z):
+        return kappa(z) ** 2 / float(en._w(np.float64(z), w0, optics)) ** 2
+
+    def whole(f):
+        """2 * integral from 0 to infinity, with z = t / (1 - t)."""
+        return 2.0 * quad(lambda t: f(t / (1.0 - t)) / (1.0 - t) ** 2, 0.0, 1.0, limit=500)[0]
+
+    exact = np.pi * whole(kappa) ** 2 / whole(squared)
+    assert en.effective_volume(w0, R0) == pytest.approx(exact, rel=1e-3)

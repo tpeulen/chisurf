@@ -122,7 +122,7 @@ single-molecule analysis in ChiSurf reads
 ({doc}`/guides/12_handling_tttr_files`).
 
 The two time axes span nine orders of magnitude and are used for different
-things. Micro times give lifetimes and anisotropy. Macro times give correlation
+things. Micro-times give lifetimes and anisotropy. Macro-times give correlation
 curves, burst detection and intensity traces. The important property is that no
 choice is baked in at acquisition: the same file can be histogrammed into a
 decay, correlated into an FCS curve, or segmented into bursts, and those views

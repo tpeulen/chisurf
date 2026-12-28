@@ -1,9 +1,12 @@
 # Number & Brightness
 
-Number & Brightness (N&B) measures, pixel by pixel, **how many molecules** are in
+Find out where in an image molecules form dimers or larger complexes: Number & Brightness (N&B) measures, pixel by pixel, **how many molecules** are in
 the observation volume and **how bright each one is**, from the frame-to-frame
-fluctuations of an image stack (Digman et al. 2008). It needs many frames of the
-same field. The pixel dwell must be short compared with the time a molecule stays
+fluctuations of an image stack (Digman et al. 2008).
+
+## What goes in
+
+At least 50, better 100 or more, frames of the same field: a photon file (TTTR) of a scan or a TIFF stack. [Load example](chisurf:example/img_pixel_nb) brings one with a known answer. The pixel dwell must be short compared with the time a molecule stays
 in the focus, so that the fluctuation is not averaged out within one dwell. The
 frame time must be long compared with it, so that the molecules have exchanged when
 the same pixel is measured again.
@@ -12,7 +15,7 @@ the same pixel is measured again.
 
 For every pixel, over the frames, the mean ⟨k⟩ and variance σ² give
 
-| map | formula | meaning |
+| Map | Formula | Meaning |
 | --- | --- | --- |
 | B | σ²/⟨k⟩ | apparent brightness; 1 for immobile or Poisson-only pixels |
 | N | ⟨k⟩²/σ² | apparent number |
@@ -28,10 +31,9 @@ define them, 1/√8 = 0.3536 (3-D Gaussian) gives the γ-corrected values.
 B_cross = C/√(⟨a⟩⟨b⟩) — without −1, because shot noise does not correlate
 between detectors — and N_cross = ⟨a⟩⟨b⟩/C.
 
-## Workflow
+## Steps
 
-1. **Load a file** (type a path and press Enter, **Browse**, **Database**, or drop one) or press **Load demo**. The **Detectors** tab (the Setup tool's editor) or the Imaging Tools setup step decides
-   which windows are analysed; every window is computed.
+1. Pick the scan and press **Use selected**. The detector windows come from the detector setup, inside [Image Tools](chisurf:tool/imaging_tools) from its step **Setup**.
 2. **Correct the stack.** Bleaching and immobile structure add variance that is
    not number fluctuation: use *Detrend segments* for bleaching, *Subtract* /
    *Add back* for immobile structure and drifts. Always add a mean back after
@@ -44,8 +46,25 @@ between detectors — and N_cross = ⟨a⟩⟨b⟩/C.
    *Gated pixels* shows where that population is in the image.
 6. **Add N&B to HDF5** to keep the maps beside other per-pixel results.
 
-## Settings worth knowing
+## Results
 
+- **ε**: brightness of one molecule in counts per dwell time. Compare it with the brightness of a monomer measured with the same laser power and dwell time: twice the value means dimers.
+- **n**: number of molecules in the focus.
+- **B** = 1 means that the pixel fluctuates by photon noise only: nothing moves there.
+
+## Problems
+
+- Everything is brighter than expected, and the edges of cells most: the sample moved or bleached. Correct the stack.
+- ε has a large spread: average over an area of pixels; the values of single pixels are very uncertain with few frames.
+- ε is close to zero: too few counts per dwell time. Use more laser power or a longer dwell time.
+
+## Settings
+
+* **Background**: counts per dwell time that come from no molecule, for example measured in a
+  buffer. They are taken off the mean, and their shot noise off the variance.
+* **Dead time** (ns): after a photon the detector is blind for this time. The mean and the variance
+  are corrected for the lost photons, so light that does not fluctuate has ε = 0. 0 switches the
+  correction off.
 * **Moment smoothing** smooths the mean and standard-deviation maps before the
   ratios are formed (box, disk or Gaussian of the given radius). It trades
   resolution for precision.
@@ -54,11 +73,9 @@ between detectors — and N_cross = ⟨a⟩⟨b⟩/C.
 * The variance is the unbiased sample variance (K − 1); the population variance
   would bias B low by (K − 1)/K.
 
-## Further reading
+## Learn more
 
-* [Number & Brightness — theory](docs/concepts/number_and_brightness.md)
-* [Number & Brightness — guide](docs/guides/67_number_and_brightness.md)
-* Digman, Dalal, Horwitz, Gratton (2008) Biophys. J. 94, 2320 —
-  [10.1529/biophysj.107.114645](https://doi.org/10.1529/biophysj.107.114645)
-* Dalal, Digman, Horwitz, Vetri, Gratton (2008) Microsc. Res. Tech. 71, 69 —
-  [10.1002/jemt.20526](https://doi.org/10.1002/jemt.20526)
+- Introduction: [Introduction to imaging](docs/getting_started/intro_imaging.md)
+- Theory: [Number & Brightness: molecule number and oligomeric state from pixel fluctuations](docs/concepts/number_and_brightness.md)
+- Guide: [Number & Brightness](docs/guides/67_number_and_brightness.md)
+- Literature: {cite}`digman2008b`; {cite}`dalal2008`

@@ -63,8 +63,9 @@ def test_identical_images_correlate_perfectly():
 def test_independent_noise_resolves_nothing():
     """Two unrelated images correlate nowhere, so the crossing is immediate."""
     rng = np.random.default_rng(0)
-    curve = frc.frc_curve(rng.normal(size=(128, 128)), rng.normal(size=(128, 128)))
-    result = frc.resolve(curve)
+    # counts, not noise about zero: the innermost ring is the product of the two means
+    a, b = rng.normal(10.0, 1.0, (2, 128, 128))
+    result = frc.resolve(frc.frc_curve(a, b))
     assert result.crossed
     # Nothing is resolved: the crossing sits in the first few rings, i.e. at a
     # resolution of the order of the whole field of view.
@@ -230,3 +231,21 @@ def test_inputs_that_cannot_be_correlated_are_rejected():
         frc.split_frames(np.zeros((4, 4)))
     with pytest.raises(ValueError):
         frc.split_frames(np.zeros((1, 4, 4)))
+
+
+@pytest.mark.parametrize("ramp", [False, True])
+def test_the_border_of_the_image_is_not_resolution(ramp):
+    """A crop of a larger field, 1000 photons per pixel: 3.6 px instead of 10 were reported.
+
+    Opposite edges of a crop do not match, and the step is the same in both halves.
+    """
+    field = _band_limited_pair(size=640, cutoff=0.1, noise=0.0)[0][100:356, 150:406]
+    rate = field - field.min()
+    rate = 1000.0 * rate / rate.max() + 2.0
+    if ramp:
+        rate = rate * np.linspace(0.3, 1.0, rate.shape[1])
+    rng = np.random.default_rng(3)
+    halves = (rng.poisson(rate).astype(float) for _ in range(2))
+    result = frc.resolve(frc.frc_curve(*halves))
+    assert result.crossed
+    assert 7.5 < result.resolution < 10.5

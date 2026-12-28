@@ -2,6 +2,7 @@
   "id": "fret_calculator",
   "version": "1.0.0",
   "display_name": "Tools:Calculators:FRET Calculator",
+  "keywords": ["distance", "Förster", "R0", "efficiency", "transfer rate", "RDA"],
   "description": "Combined heteroFRET and homoFRET parameter calculator.",
   "authors": [
     "Thomas-Otavio Peulen"

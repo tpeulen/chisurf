@@ -5,6 +5,7 @@
     "formats": "*"
   },
   "display_name": "File:Data:MFD Prepare",
+  "keywords": ["multiparameter fluorescence detection", "E-tau", "2D histogram", "lifetime", "anisotropy"],
   "description": "Prepare a burst folder for multiparameter-fluorescence (MFD) analysis: resolve photon sources, verify channel counts, compute mean micro times, and inspect the preparation report.",
   "authors": [
     "tpeulen"
@@ -64,7 +65,8 @@
         "kinds": [
           "bursts"
         ],
-        "key": "folder"
+        "key": "folder",
+        "example": "chisurf.plugins.burst.example_data:alex_run"
       }
     }
   ]

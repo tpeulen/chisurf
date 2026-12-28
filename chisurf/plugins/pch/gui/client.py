@@ -146,7 +146,8 @@ class PCHClient:
         hist_counts : list of int, optional
             Raw histogram counts (used for χ² computation).
         total_bins : int, optional
-            Total number of macro-time bins.
+            Total number of macro-time bins. Without it and ``hist_counts`` there is
+            no counting error, and ``chi2`` and ``reduced_chi2`` are None.
         n_components : int
             Number of species (1‑10).
         initial_epsilons, initial_Ns : list of float, optional

@@ -1,16 +1,15 @@
-# κ² distribution — what this calculator is for
+# Kappa2 Distribution
 
-A FRET distance is only as good as the orientation factor κ² that went into
-R₀, and κ² is not measured directly. This tool turns anisotropies you *can*
-measure into the distribution of κ² consistent with them, and from that into the
-range of distances your measurement actually supports.
+Estimate how uncertain a FRET distance is because the orientation factor κ² is not known. The tool computes the values of κ² that agree with the measured residual anisotropies of the dyes, and the spread of the distance that follows. The number to quote is **SD R_DA/R_app**, the relative error of the distance.
 
-If you have not run it before, press **🧭** for the guided tour.
+## Steps
 
-The output to take away is not the mean κ² — it is **SD R_DA/R_app**, the
-relative systematic uncertainty on the distance.
+1. Enter the residual anisotropies [r_D∞ and the others](chisurf:tool/kappa2_dist#r_Dinf), or press [Load example](chisurf:example/kappa2_dist).
+2. Choose the [model](chisurf:tool/kappa2_dist#model_type). Use *WIC (Cone)* for dyes on flexible linkers.
+3. Press [Compute](chisurf:tool/kappa2_dist#compute).
+4. Read **SD R_DA/R_app** and [save](chisurf:tool/kappa2_dist#save) the result.
 
-## What you need to measure first
+## What goes in
 
 | Input | Where it comes from |
 |---|---|
@@ -20,10 +19,10 @@ relative systematic uncertainty on the distance.
 | **r_AD∞** | Residual anisotropy of the **FRET-sensitized acceptor** |
 
 The first three come from ordinary time-resolved anisotropy fits. The fourth is
-the hard one — it needs sensitized acceptor emission separated from directly
+the difficult one: it needs sensitized acceptor emission separated from directly
 excited acceptor emission and from donor leakage. **If you do not have it,
 leave `r_AD known` unchecked**: the tool then drops the δ angle and returns the
-wider, honest bound instead of a falsely tight one.
+wider limit instead of one that is too narrow.
 
 The order parameters S follow from S² = r_∞/r₀: zero for a freely reorienting
 dye, ±1 for a rigidly fixed one. The donor gets the negative sign up to
@@ -53,7 +52,7 @@ a meaningless answer.
 Its mean is exactly 2/3 but its distribution is broad and peaked near zero. It
 is the worst-case reference, not a model of a real sample.
 
-## Reading the result
+## Results
 
 * **Mean κ²** near 2/3 does **not** mean the assumption is safe. A broad
   distribution with the right mean still spreads distances.
@@ -64,21 +63,18 @@ is the worst-case reference, not a model of a real sample.
   that the true distance is longer than the apparent one.
 * **δ (deg)** near 0 with large order parameters is the bad case: both dyes
   restricted *and* mutually aligned.
+
+## Problems
+
 * Changing **Bins** must not change the reported mean. If it does, the result is
   a binning artefact.
 
-## Further reading
+## Learn more
 
-* [The orientation factor κ² and what it costs](docs/concepts/kappa2_orientation.md)
-  — the models, the δ angle, and how the bound is derived.
-* [Resonance energy transfer](docs/fundamentals/energy_transfer.md) — where κ²
-  enters R₀ in the first place.
-* [Photoselection, depolarization, and rotation](docs/fundamentals/polarization_and_rotation.md)
-  — where r₀, r_∞ and S² come from.
-* [Time-resolved fluorescence anisotropy](docs/concepts/anisotropy.md) — fitting
-  the decays that produce the inputs above.
-* [Guide: κ² distributions](docs/guides/61_kappa2_distribution.md)
-* {cite}`dale1979` — that measured depolarization bounds κ² at all.
-* {cite}`sindbert2011` — the order-parameter expression this tool evaluates.
-* {cite}`peulen2017` — how dye mobility and the κ² uncertainty carry into a
-  model-based analysis of time-resolved FRET on labeled macromolecules.
+- Introduction: [Introduction to structure and modelling](docs/getting_started/intro_structure.md)
+- Theory: [The orientation factor κ² and what it costs](docs/concepts/kappa2_orientation.md)
+- Theory: [Resonance energy transfer](docs/fundamentals/energy_transfer.md)
+- Theory: [Photoselection, depolarization, and rotation](docs/fundamentals/polarization_and_rotation.md)
+- Theory: [Time-resolved fluorescence anisotropy](docs/concepts/anisotropy.md)
+- Guide: [κ² distributions: how much is the orientation assumption costing?](docs/guides/61_kappa2_distribution.md)
+- Literature: {cite}`dale1979`; {cite}`sindbert2011`; {cite}`peulen2017`

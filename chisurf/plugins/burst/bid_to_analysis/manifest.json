@@ -5,6 +5,7 @@
     "formats": "*"
   },
   "display_name": "File:Data:BID→Analysis",
+  "keywords": ["burst ids", "bid", "bur", "send bursts", "burst decay", "selected bursts"],
   "icon": "🔗",
   "description": "Turn burst-ID files (first/last photon index per burst) into burst tables of the matching TTTR measurement: a bursts table in its .pto, or a legacy .bur + .mti, SL5 mask or HDF5 table. Scriptable as convert_bid_file(path).",
   "authors": [

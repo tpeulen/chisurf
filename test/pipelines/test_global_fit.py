@@ -11,6 +11,7 @@ import pytest
 
 pytest.importorskip("IMP.bff")
 
+from chisurf.core.data import DataCurve
 from chisurf.core.experiments.globalfit.reader import GlobalFitSetup
 from test.pipelines.curves import correlation, decay, lifetime_fit
 from test.pipelines.program import Program
@@ -173,3 +174,54 @@ def test_a_change_in_a_member_outdates_the_global_result(fitted):
     finally:
         program.api.set_fit_range(*old, fit_uid=a)
         program.run(together)
+
+
+def _focus_curve(d, n, noise, rng, name):
+    """A solution behind a focus of 250 and 1250 nm, 15 % of the molecules in a triplet of 3 us."""
+    lag = np.geomspace(1e-3, 300.0, 120)  # ms
+    x = lag * 4.0 * d * 1e-3 / 0.25**2
+    g = 1.0 / n / (1.0 + x) / np.sqrt(1.0 + x / 25.0)
+    g *= 1.0 + 0.15 / 0.85 * np.exp(-lag / 0.003)
+    error = noise * (1.0 + 3.0 * np.exp(-lag / 0.01))
+    y = 1.0 + g + rng.normal(0.0, error)
+    return DataCurve(x=lag, y=y, ex=np.zeros(lag.size), ey=error, name=name)
+
+
+def test_a_reference_dye_calibrates_the_focus_of_a_sample():
+    """The waist of the dye with a known D, linked: the sample's D and an error with the focus in it."""
+    program, rng = Program(), np.random.default_rng(7)
+    fits, model = [], "FCS (general: diffusion + bunching/anticorr)"
+    for d, n, noise in ((400.0, 2.0, 0.002), (60.0, 1.0, 0.004)):
+        fit = program.fit(program.add("FCS", _focus_curve(d, n, noise, rng, f"D {d:g}")), model)
+        program.model(fit).bunching.add_bunching()
+        program.model(fit).find_parameters()
+        fits.append(fit)
+    dye, sample = (program.parameters(f) for f in fits)
+    dye["D"].value, dye["D"].fixed, dye["w_r"].fixed = 400.0, True, False
+    for name in ("w_r", "w_z"):
+        uids = sample[name].unique_identifier, dye[name].unique_identifier
+        assert program.api.link_parameter(*uids, fit_uid=fits[1])["ok"]
+    together = program.fit(
+        program.add_read(GlobalFitSetup(name="Global-Fit").get_data(name="Global Dataset")),
+        "Global fit",
+    )
+    chosen = program.group(together).model
+    for _ in fits:
+        chosen.selected_candidate_fit = chosen.candidate_fit_names[0]
+        assert program.api.model_action("add_selected_fit", fit_uid=together)["ok"]
+    assert program.run(together)["chi2r"] == pytest.approx(1.0, abs=0.35)
+
+    dye, sample = (program.parameters(f) for f in fits)
+    truths = ((sample["D"], 60.0), (dye["w_r"], 250.0), (dye["w_z"], 1250.0))
+    for p, truth in truths:
+        assert abs(p.value - truth) < 3.5 * p.error_estimate, p.name
+    # N counts the molecules that are not dark, as the text at the bunching terms says
+    assert sample["N"].value / (1.0 - sample["ba1"].value) == pytest.approx(1.0, abs=0.05)
+    joint = sample["D"].error_estimate
+    assert 0.5 < joint < 1.4, "24 runs scatter by 0.93"
+    for name in ("w_r", "w_z"):
+        assert program.api.unlink_parameter(sample[name].unique_identifier, fit_uid=fits[1])["ok"]
+        sample[name].fixed = True
+    program.run(fits[1])
+    alone = program.parameters(fits[1])["D"].error_estimate
+    assert alone < 0.8 * joint, "a fixed waist leaves its own error out"

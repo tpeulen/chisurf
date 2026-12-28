@@ -182,6 +182,8 @@ def _fit_handler(
 
         k = np.array(k_vals, dtype=float)
         pe = np.array(p_exp, dtype=float)
+        if not total_bins and hist_counts is not None:
+            total_bins = int(np.sum(hist_counts))
         hc = (
             np.array(hist_counts, dtype=float)
             if hist_counts is not None
@@ -214,6 +216,8 @@ def _fit_handler(
         p_fit /= p_fit.sum()
         chi2, dof = pch_chi2(hc, p_fit, tb, mask_reg, 2 * n_components)
         red_chi2 = chi2 / dof if dof > 0 else float("nan")
+        if not total_bins:  # probabilities alone carry no counting error
+            chi2 = red_chi2 = None
         return {
             "ok": True,
             "result": {

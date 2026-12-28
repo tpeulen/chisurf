@@ -227,7 +227,7 @@ class AnisotropyApp(RestsWhenIdle, ImApp):
                 plot_hint(tr("Pick a VV/VH file"))
             implot.end_plot()
         im.set_item_tooltip(tr("Drag the green lines to choose the r∞ region."))
-        self.item_rects["anisotropy"] = im.get_item_rect()
+        self.item_rects["anisotropy"] = tuple(box)  # the last item is the legend, not the plot
 
     # -- one frame --------------------------------------------------------------
     def render(self) -> None:

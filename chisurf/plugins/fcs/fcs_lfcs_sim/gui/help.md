@@ -1,15 +1,14 @@
-# Lifetime-FCS simulator
+# Lifetime-FCS Simulator
 
-A sandbox for filtered FCS (FLCS): it simulates two diffusing species with
-different fluorescence lifetimes, builds the lifetime filters from their decays,
-and correlates the weighted photon streams — so you can see what the species
-auto- and cross-correlations look like **when you already know the answer**.
+Learn what filtered FCS (FLCS) can separate and when it fails: the tool simulates two diffusing species with different lifetimes, makes the filters and shows the species curves. Because the species are known, you can see whether the curves are right.
 
-That is the point of it. On real data the filtered curves are the result; here
-they are a prediction you can check, which is the only way to learn what a
-believable one looks like.
+## Steps
 
-Press **Guide** for the walk-through.
+1. Set the two [lifetimes](chisurf:tool/fcs-lfcs-sim#tau1_ns) (ns).
+2. Set the two [diffusion coefficients](chisurf:tool/fcs-lfcs-sim#d1_um2_ms) (µm²/ms).
+3. Set the [exchange rate](chisurf:tool/fcs-lfcs-sim#exchange_rate_ms) (1/ms); 0 means that the species do not interconvert.
+4. Set the number of [photons](chisurf:tool/fcs-lfcs-sim#n_photons) and press **Run**.
+5. Read the condition number, then compare the curves with the diffusion times that you set.
 
 ## What is simulated
 
@@ -43,14 +42,13 @@ curves are always noisier than the raw autocorrelation of the same measurement,
 and the more similar the two decays, the more aggressive the filters and the
 worse the noise. There is no setting that avoids this.
 
-**The condition number is the number that decides whether any of it is real.**
+**The condition number** tells whether the separation works.
 It is printed after every run, and it measures how nearly degenerate the two
 reference decays are. Small — a few — means the decays are genuinely different
 and the separation is well posed. Large means the filter matrix is close to
 singular: the "separated" curves are then dominated by amplified noise, and they
-will still *look* like correlation curves. Watch it move as you bring τ₂ toward
-τ₁; that experiment takes ten seconds here and is the intuition to carry to real
-data.
+will still *look* like correlation curves. Watch it while you bring τ₂ closer to
+τ₁.
 
 ## Isolating exchange
 
@@ -64,10 +62,9 @@ photons counted towards the other.
 
 To see that cleanly, **set the two diffusion coefficients equal**. Otherwise the
 cross-correlation mixes the exchange with the difference in diffusion time and
-the two are hard to tell apart — which is exactly the confusion that makes this
-measurement hard on real samples.
+the two are hard to tell apart, as on real samples.
 
-## Before believing a filtered curve — here or on real data
+## Results
 
 - **Check the condition number first.** Everything else is conditional on it.
 - **Reference decays must be the right ones.** The filters are only as good as
@@ -82,13 +79,18 @@ measurement hard on real samples.
 - **Raise the photon budget before believing structure.** A feature that
   disappears when you double the photons was noise.
 
-## Further reading
+## Problems
 
-- [Filtered FCS and 2D-FLCS](docs/concepts/filtered_fcs.md) — the filter
-  derivation, F = (DᵀWD)⁻¹DᵀW, and the condition number.
-- [Filtered FCS, step by step](docs/guides/17_filtered_fcs.md)
-- [FCS correlation](docs/concepts/fcs_correlation.md) — where τ_D comes from.
-- [Diffusion by FCS](docs/guides/09_diffusion_fcs.md)
-- [Simulating TTTR data](docs/guides/18_tttr_simulation.md) — the engine underneath.
-- {cite}`boehmer2002` — the lifetime filters.
-- {cite}`felekyan2012`
+- The curves are very noisy: more photons, or lifetimes that differ more.
+- For measured data use the [FCS Filter Calculator](chisurf:tool/fcs_filter_calculator) and [FCS](chisurf:tool/fcs_correlator); this tool reads no files.
+
+## Learn more
+
+- Introduction: [Introduction to simulation](docs/getting_started/intro_simulation.md)
+- Theory: [Simulating single-molecule photon streams](docs/concepts/photophysics_simulation.md)
+- Theory: [Filtered FCS (fFCS/FLCS) and 2D-FLCS](docs/concepts/filtered_fcs.md)
+- Theory: [FCS: the correlation curve and its models](docs/concepts/fcs_correlation.md)
+- Guide: [TTTR simulation of diffusing particles](docs/guides/18_tttr_simulation.md)
+- Guide: [Filtered FCS (fFCS / 2D-FLCS)](docs/guides/17_filtered_fcs.md)
+- Guide: [Diffusion FCS](docs/guides/09_diffusion_fcs.md)
+- Literature: {cite}`boehmer2002`; {cite}`felekyan2012`

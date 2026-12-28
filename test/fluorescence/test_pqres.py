@@ -11,6 +11,7 @@ from __future__ import annotations
 import os
 
 import numpy as np
+import pytest
 
 import chisurf.core.experiments.fcs
 import chisurf.core.experiments.tcspc
@@ -34,9 +35,10 @@ def test_read_fcs_pqres():
 
     for curve in group:
         assert len(curve.x) == 54
-        # Correlation times are lag times in seconds, strictly increasing.
+        # The lag times are in ms, the unit of every FCS model: 0.3 us to 92 ms.
         assert np.all(np.diff(curve.x) > 0)
-        assert curve.x[0] > 0
+        assert curve.x[0] == pytest.approx(3e-4, rel=1e-3)
+        assert curve.x[-1] == pytest.approx(91.75, rel=1e-3)
         assert np.all(np.isfinite(curve.y))
         # The per-point errors come from the file's StdDev companion arrays and
         # must be usable as fit weights: finite and non-zero everywhere.
@@ -61,7 +63,63 @@ def test_pqres_fcs_keeps_the_measured_amplitudes():
     assert set(curves) == EXPECTED_CURVES
     for name, curve in curves.items():
         np.testing.assert_array_equal(curve["correlation_amplitudes"], np.asarray(raw[name]["Y"]))
-        np.testing.assert_array_equal(curve["correlation_times"], np.asarray(raw[name]["X"]))
+        np.testing.assert_array_equal(curve["correlation_times"], np.asarray(raw[name]["X"]) * 1e3)
+
+
+def test_pqres_fcs_has_the_count_rates_of_its_detectors():
+    """The rates SymPhoTime shows in the comment (535.81 and 516.07 kcps)."""
+    from chisurf.core.fluorescence.fcs.normalization import resolve_total_mean_count_rate
+
+    group = chisurf.core.experiments.fcs.FCS().read(filename=FCS_FILE, reader_name="pqres")
+    totals = {c.name: resolve_total_mean_count_rate(c.meta_data) for c in group}
+    assert totals == {
+        "VarAutoFCSA": pytest.approx(535.81),
+        "VarAutoFCSB": pytest.approx(516.07),
+        "VarFCCSCurve": pytest.approx(1051.88),
+    }
+
+
+def test_pqres_fcs_without_standard_deviations_gets_photon_noise_weights(monkeypatch):
+    """Not one weight for all points: the errors follow those SymPhoTime computed itself."""
+    from chisurf.plugins.core.formats.fluorescence import pqres
+
+    def autocorrelations():
+        group = chisurf.core.experiments.fcs.FCS().read(filename=FCS_FILE, reader_name="pqres")
+        # Above 10 ms ``noise`` scales the variance down by 10 ms/lag, which the file does not.
+        return {
+            c.name: np.asarray(c.ey)[np.asarray(c.x) < 10.0]
+            for c in group
+            if c.name != "VarFCCSCurve"
+        }
+
+    measured = autocorrelations()
+    monkeypatch.setattr(pqres, "_companion", lambda *args: None)
+    for name, noise in autocorrelations().items():
+        # The file does not say how long the measurement was, so the scale is open, not the shape.
+        ratio = noise / measured[name]
+        assert ratio.max() / ratio.min() < 2.0
+
+
+@pytest.mark.parametrize("name", ["PyCorrFit_CC_A488.csv", "PyCorrFit_CC_A488_withTrace.csv"])
+def test_a_dropped_pycorrfit_export_is_read_in_milliseconds(name):
+    from chisurf.plugins.core.formats.classify import curve_reader
+
+    path = os.path.join("test", "data", "fcs", "pycorrfit", name)
+    assert curve_reader(path) == ("FCS", "PyCorrFit", {})
+    curve = chisurf.core.experiments.fcs.FCS().read(filename=path, reader_name="pycorrfit")[0]
+    assert curve.x[0] == pytest.approx(2e-4)  # 0.2 us in the file
+    assert curve.meta_data["mean_count_rate"] == pytest.approx(32.528, abs=1e-3)
+
+
+def test_a_pycorrfit_autocorrelation_with_its_trace_opens(tmp_path):
+    source = os.path.join("test", "data", "fcs", "pycorrfit", "PyCorrFit_CC_A488_withTrace.csv")
+    with open(source, encoding="utf-8") as fh:
+        text = fh.read()
+    text = text.replace("Cross-correlation", "Autocorrelation").split("# BEGIN SECOND TRACE")[0]
+    path = tmp_path / "ac.csv"
+    path.write_text(text, encoding="utf-8")
+    curve = chisurf.core.experiments.fcs.FCS().read(filename=str(path), reader_name="pycorrfit")[0]
+    assert curve.meta_data["intensity_trace_ch1"][0] == pytest.approx(33.2)
 
 
 def test_read_tcspc_pqres():

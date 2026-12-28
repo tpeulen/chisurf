@@ -1,26 +1,33 @@
-# Legacy export
+# Legacy Export
 
-The way out of the ``.pto`` world: the workflow tools read and write ``.pto`` containers only, and this
-window writes the layouts older tools read -- the Seidel/Margarita burst folder (``bi4_bur/<stem>.bur``
-plus one ``<ending>4/<stem>.<ending>`` companion per analysis) and the five ALEX-Suite CSV files.
+Write the results of a container (`.pto`) in the file layouts that older programs read: the Seidel burst folder and the CSV files of ALEX-Suite.
 
-## How it works
-1. **Open…** a ``.pto`` container, drop one on the window, or press **Load example** for a demo
-   container (12 planted bursts, a burst search and a burst variance analysis). The table lists every
-   analysis: its run, the table inside it, the operation that wrote it and the companion ending it
-   becomes; a dash means the analysis has no registered companion and is skipped, never guessed.
-2. Set the **Output folder** (default: the container's folder) and press **Export burst folder**.
-3. Optionally write the ALEX-Suite CSVs: pick the burst-search **Run**, type sample and buffer, tick the
-   parts (meta, hist_E, hist_S, hist_2D, original_bursts) and press **Write ALEX-Suite CSVs**.
+## What goes in
 
-The same exports run headless: ``csc legacy-export plan|burst-folder|alex-csvs``.
+A container with at least one burst search. [Load example](chisurf:example/legacy_export) opens one with 12 known bursts and a burst variance analysis.
 
-## Before trusting a result
-The folder is merged by position and holds bare numbers: a zero in a companion means "skipped" (the
-container holds the real NaN); text columns, provenance and older runs of an analysis are left out. The
-ALEX-Suite CSVs carry default thresholds, neutral corrections and no fit curves. Keep the ``.pto`` as the
-record and export again when a colleague needs the old layout.
+## Steps
 
-## Further reading
-- [Legacy export: what the old layouts keep and lose](docs/concepts/legacy_export.md)
-- [Exporting burst data](docs/guides/34_exporting_burst_data.md)
+1. Press **Open…** or drop a container on the window.
+2. Read the [table](chisurf:tool/legacy_export#plan): one row for each analysis, with the ending of the file it becomes. A dash means that the old layout has no place for it; it is left out.
+3. Set the [Output folder](chisurf:tool/legacy_export#out_folder).
+4. Press [Export burst folder](chisurf:tool/legacy_export#export).
+5. For ALEX-Suite, choose the [Run](chisurf:tool/legacy_export#alex_run) of the burst search, enter sample and buffer, tick the parts and press [Write ALEX-Suite CSVs](chisurf:tool/legacy_export#write_alex).
+
+On the command line: `csc legacy-export plan`, `burst-folder` or `alex-csvs`.
+
+## Results
+
+`bi4_bur/<name>.bur` holds the bursts; every other analysis is a second table with one row for each burst, for example `bv4/<name>.bv4` for the burst variance. The rows belong together by their position only.
+
+## Problems
+
+- A zero in one of these tables can mean "not computed": the layout has no sign for a missing value. The container has it.
+- Text columns, the history of the analysis and older runs are not exported. Keep the container; it is the record.
+- The ALEX-Suite files carry standard thresholds, no corrections and no fitted curves.
+
+## Learn more
+
+- Introduction: [Introduction to single-molecule burst analysis](docs/getting_started/intro_bursts.md)
+- Theory: [Legacy export: the burst folder and the ALEX-Suite CSVs as views of a container](docs/concepts/legacy_export.md)
+- Guide: [Exporting burst data](docs/guides/34_exporting_burst_data.md)

@@ -416,3 +416,21 @@ def test_precision_is_not_a_panel_of_the_imaging_pipeline():
     from chisurf.plugins.microscopy.imaging_tools.gui.app import PANELS
 
     assert "precision" not in [row[0] for row in PANELS]
+
+
+def test_an_optimum_outside_the_sweep_is_not_reported_as_found():
+    """A slow membrane protein: 500 us, the last point tried, was "the best dwell"."""
+    dwell = core.default_dwell_range(9)
+
+    def sweep(error):
+        return core.PrecisionSweep(np.asarray(dwell), np.asarray(error, float), np.asarray(dwell))
+
+    assert sweep([9, 8, 7, 6, 5, 4, 3, 2, 1]).open_end == "longest"
+    assert sweep([1, 2, 3, 4, 5, 6, 7, 8, 9]).open_end == "shortest"
+    assert sweep([np.nan, 3, 2, 1, 2, 3, 4, 5, 6]).open_end == ""
+
+    from chisurf.plugins.calculator.rics_precision.gui.view_model import PrecisionViewModel
+
+    model = PrecisionViewModel()
+    model._sweep = sweep([9, 8, 7, 6, 5, 4, 3, 2, 1])
+    assert "still falls at the longest dwell time tried" in model._summary()

@@ -70,7 +70,7 @@ pooled = pr[real]
 
 On the ten repeats the per-file median proximity ratio is 0.34–0.39 for nine
 files and 0.23 for `m006.spc` — the file to look at before it goes into the
-pool. The facade's `BurstWorkflow.register_all([...])` followed by
+pool. `BurstWorkflow.register_all([...])` followed by
 `select_bursts(handles, setup=setup)` searches several registered files in one
 call and keeps their MMFDB provenance
 ({src}`chisurf/plugins/burst/burst_analysis/api/workflow.py`).

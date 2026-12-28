@@ -128,7 +128,7 @@ population does not identify $\gamma$ this way at all.
 ### 3. The donor lifetime and the static FRET line
 
 This is where lifetime information earns its keep. Plot each burst's efficiency
-against its **fluorescence-averaged** donor lifetime in the presence of the
+against its **fluorescence-weighted** donor lifetime in the presence of the
 acceptor, $\langle\tau_{D(A)}\rangle_F$ — the lifetime a mono-exponential fit of
 the burst returns. A structurally homogeneous population cannot sit anywhere in
 that plane: it must lie on the **static FRET line**
@@ -145,8 +145,8 @@ line — the residual the lifetime route removes.
 ```
 
 Why the line is *not* the diagonal $E = 1 - \tau/\tau_{D(0)}$: the efficiency is
-an amplitude-weighted quantity and therefore follows the **species-averaged**
-lifetime, while the measured axis is the fluorescence-averaged one,
+weighted by the amplitudes and therefore follows the **species-weighted**
+lifetime, while the measured axis is the fluorescence-weighted one,
 
 $$
 \langle\tau\rangle_x = \frac{\sum_i a_i\tau_i}{\sum_i a_i},
@@ -180,7 +180,7 @@ right-hand panel above.
 
 If a molecule interconverts between two states faster than the burst lasts, the
 two lifetime spectra add as *species* while the plotted lifetime stays
-fluorescence-averaged. The population then leaves the static line and lands on
+fluorescence-weighted. The population then leaves the static line and lands on
 the **dynamic line** connecting the two limiting states, bowing towards longer
 lifetimes {cite}`barth2022`. This is the standard sub-burst-dynamics diagnostic,
 and it is also the reason the lifetime route to $\gamma$ must be run on a sample
@@ -209,7 +209,7 @@ $\tau_{D(0)}$ = 4 ns, $R_0$ = 52 Å and $\sigma$ = 6 Å, the line passes through
 $E = 0.558$ at $\langle\tau\rangle_F$ = 2.0 ns, where the diagonal gives 0.500.
 Because $m_1$ and $m_2$ come from the same sweep, the line is often reported
 as a polynomial $\langle\tau\rangle_x = f(\langle\tau\rangle_F)$, which turns
-a burst's fitted lifetime into its species-averaged lifetime. A
+a burst's fitted lifetime into its species-weighted lifetime. A
 multi-exponential donor is handled the same way, with each donor component
 averaged over $p(R)$ and then over its amplitudes.
 
@@ -241,7 +241,7 @@ mixed lifetime spectra and agrees with the moment formula to four decimals.
 
 **More than two states, or other shapes.** A mixture of any lifetime models
 gives the same construction: the spectra add as species and the plotted
-lifetime stays fluorescence-averaged. The FRET-line generator
+lifetime stays fluorescence-weighted. The FRET-line generator
 ({doc}`guide </guides/82_fret_lines>`) sweeps a parameter of any registered
 FRET model (a Gaussian or worm-like-chain distance distribution, a discrete
 distance, a plain lifetime), or the fraction of one component of a mixture.
@@ -309,7 +309,7 @@ model floor. Without lifetimes the species model has more unknowns than
 equations and is never selected. $\alpha$ and $\delta$ need a reference
 population of the species and stay pooled. Per burst, $E$ and $S$ are then
 corrected with the burst's population $\gamma$, weighted by its assignment
-probabilities; in ndXplorer the per-population values become vector constants
+probabilities; in ndX the per-population values become vector constants
 (`gamma[FRET 1]`, …) evaluated on the `Population` and `P(FRET n)` columns.
 
 The static-line caveat matters here: a *dynamic* population also lies off the

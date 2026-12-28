@@ -93,7 +93,7 @@ exchange).
 ## Filtered FCS brings it back
 
 The two FRET states also differ in their donor decay. Filtered FCS {cite}`boehmer2002`
-{cite}`felekyan2012` weights every photon by its micro time so that each curve belongs to one state.
+{cite}`felekyan2012` weights every photon by its micro-time so that each curve belongs to one state.
 Triplet affects both states alike and no longer masks the exchange. Theory:
 {ref}`concept-filtered-fcs`; the steps in ChiSurf: {doc}`/guides/17_filtered_fcs`.
 

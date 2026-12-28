@@ -2,8 +2,8 @@
   "_comment": "Guided tour for the FCS curve merger. Steps keep the historical target names lineEdit (the folder), tableWidget (the per-curve Use column) and toolButton_3 (save the merged curve); gui/app.py TOUR_KEYS maps them onto the fields of gui/fcs_merger_emtk.view.json. Read by chisurf.gui.widgets.tools.guided_tour.",
   "steps": [
     {
-      "title": "The averaging is arithmetic — the choosing is the work",
-      "text": "A single short FCS acquisition is noisy exactly where the information is: at short lag, where few photon pairs contribute. Many short runs plus a merge gets the statistics without the photobleaching and drift of one long run.<br/><br/>And it gives you something a long run cannot — the chance to <b>look at the repeats and throw away the ones that went wrong</b>. That is what this window is for; the averaging itself is a mean.<br/><br/>Five steps.",
+      "title": "Average several short measurements",
+      "text": "One short FCS measurement is noisy, above all at short lag times. Several short ones, averaged, are better than one long one: you can <b>leave out</b> those with an aggregate, bleaching or drift.",
       "target": {}
     },
     {
@@ -24,27 +24,27 @@
       }
     },
     {
-      "title": "The table is the screening tool, not a file list",
-      "text": "Each row carries the two <b>count rates</b> and the <b>duration</b> alongside the file, because those are what tell you whether two curves are measurements of the same thing.<br/><br/>They matter because averaging assumes exactly that. <b>G(0) = 1/N</b>, so averaging curves taken at different concentrations gives a mean amplitude that is the mean of the reciprocals — not a concentration you can quote. A focus that drifted between runs changes <i>τ_D</i> too, so the merged decay is broader than anything in the sample.<br/><br/>Untick a row to leave it out; double-click toggles it.",
+      "title": "Compare the measurements",
+      "text": "The table shows the two <b>count rates</b> and the <b>duration</b> of every measurement. Average only measurements of the same sample in the same state: another concentration changes G(0), a moved focus changes the diffusion time.<br/><br/>Untick a row to leave it out.",
       "target": {
         "name": "tableWidget"
       }
     },
     {
-      "title": "One aggregate can move the whole mean",
-      "text": "This is why the checkboxes exist. A single bright particle crossing the focus adds a large, slow contribution — and because G is normalised by the <b>square</b> of the mean intensity, one such event can dominate an entire curve.<br/><br/>On the left plot it is unmistakable once you know it: an amplitude sitting above the family, and a shoulder at long lag the others do not have. Unticked curves are drawn dashed and grey, so you can compare before and after without losing them.<br/><br/>Averaging that curve in does not dilute it. It moves the mean.<br/><br/>Also leave out the first curve of a session (often taken before the temperature settled) and anything whose shape is <i>qualitatively</i> different rather than merely noisier — noise averages down, a different shape does not.",
+      "title": "Leave out bad curves",
+      "text": "One bright aggregate can dominate a whole curve: in the left plot it lies above the others and has a shoulder at long lag times. <b>Untick</b> it; it stays visible as a dashed grey line.<br/><br/>Leave out curves with a different <b>shape</b>. Curves that are only noisier may stay.",
       "target": {
         "name": "tableWidget"
       }
     },
     {
-      "title": "Save it, then ask four questions",
-      "text": "The right plot is the merge of the ticked curves; saving writes it out, and it can be added to ChiSurf as an FCS dataset ready to fit.<br/><br/>Before it becomes a number in a figure:<br/><b>1. Do the ticked curves agree in amplitude?</b> If not they are not the same concentration, and the merged G(0) means nothing.<br/><b>2. Do they agree in shape?</b> Overlap is what merging assumes; scatter is what it fixes.<br/><b>3. How many survived?</b> A mean of three is a mean of three however smooth it looks — the noise improves as √n and no faster.<br/><b>4. Would the conclusion change if you unticked the most extreme curve?</b> If so, it rests on that curve rather than on the merge.<br/><br/>The <b>?</b> button has the rest.",
+      "title": "Save the average",
+      "text": "The right plot shows the average of the ticked curves. Save it, and add it to ChiSurf to fit it.<br/><br/>Before you use it:<br/>1. Do the ticked curves have the same amplitude and shape?<br/>2. How many are left? The noise falls with the square root of their number.<br/>3. Does the result stay when you untick the most extreme one?",
       "target": {
         "name": "toolButton_3"
       },
       "await": {
-        "hint": "Press the <b>save</b> button to write the merged curve."
+        "hint": "Press <b>Save</b> to write the merged curve."
       }
     }
   ]

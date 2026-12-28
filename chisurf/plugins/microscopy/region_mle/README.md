@@ -35,7 +35,7 @@ The plugin follows the client-server / Qt-free-core standard:
 
 1. Open **Spectroscopy → Imaging → Image Tools** and pick **Region MLE**.
 2. Drag CLSM imaging file(s) and an IRF file into the two lists.
-3. Set the detector channels (even = parallel, odd = perpendicular), the
+3. Set the detector channels (parallel and perpendicular in turn), the
    micro-time fit window, and the segmentation / Fit23 options.
 4. Press **Run**. The region image (analysis region, region outlines and
    numbers, the selected region's marker) and the decay plot populate when the

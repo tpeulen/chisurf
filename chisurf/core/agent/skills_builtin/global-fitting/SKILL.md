@@ -124,7 +124,8 @@ Outside the GUI (a `run_python` script over `fit_polarized` or
 `fit_lifetime_model`), one shared parameter with everything else local is
 exact and simple. Given the shared value the fits are independent, so the
 global optimum minimises the **summed** objective over all datasets. Scan a
-coarse grid first, then refine (`scipy.optimize.minimize_scalar`, bounded).
+coarse grid first, then refine (`minimize_scalar(fun, bounds=(lo, hi))` from
+`chisurf.core.math.numerics`; scipy is not installed with ChiSurf).
 Two cautions:
 
 * The summed objective scatters from fit to fit (local optima, evaluation

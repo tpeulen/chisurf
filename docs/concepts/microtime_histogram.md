@@ -10,8 +10,8 @@ anchor: concept-microtime-histogram
 # Micro-time histograms: the decay of a detector, a polarization and a window
 
 A TCSPC photon carries a **micro time** (the binned delay of the photon after the laser pulse), a
-**routing channel** (the detector) and a macro time. The decay that lifetime fits need is the
-histogram of the micro times of the photons that belong together: one detector (or several that look
+**routing channel** (the detector) and a macro-time. The decay that lifetime fits need is the
+histogram of the micro-times of the photons that belong together: one detector (or several that look
 at the same signal), one excitation window, optionally only the photons of selected bursts
 ({ref}`concept-tcspc-lifetime` explains what is done with it).
 
@@ -54,7 +54,7 @@ header's 3.296 ps and 2.825 ns at a manual 25 ps.
 
 The VV and VH histograms can be shifted against each other by whole bins to line up the two detectors' prompt response.
 The shift pads with zeros and clips at the edge: counts are not wrapped. This differs from the photon-level shift of
-{ref}`concept-microtime-shift`, which moves the micro time of every photon cyclically and writes a new file.
+{ref}`concept-microtime-shift`, which moves the micro-time of every photon cyclically and writes a new file.
 
 ## Export
 

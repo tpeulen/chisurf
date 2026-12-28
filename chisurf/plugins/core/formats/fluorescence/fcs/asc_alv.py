@@ -421,7 +421,7 @@ def openASC_ALV_7004(path: pathlib.Path) -> typing.Dict:
             if "[s]" in front:
                 mul = 1.0
             elif "[ms]" in front:
-                mul = 1000.0
+                mul = 1e-3
             else:
                 mul = 1.0
             duration_sec = mul * float(back.strip())
@@ -468,6 +468,9 @@ def openASC_ALV_7004(path: pathlib.Path) -> typing.Dict:
     # One trace per autocorrelation, both channels' traces for a cross term.
     tracelist: list[np.ndarray | list[np.ndarray]] = []
     filelist = []
+    # The detectors of each curve. The file lists one count rate per detector, and curves
+    # without a value are left out, so a curve's number says nothing about its detector.
+    detectors: list[tuple[int, ...]] = []
     if not mode:
         raise LoadALVError(f"Undetermined ALV file mode: {path}")
     # Go through all modes
@@ -481,21 +484,25 @@ def openASC_ALV_7004(path: pathlib.Path) -> typing.Dict:
             filelist.append(filename)
             tracelist.append(trace1)
             typelist.append("AC1")
+            detectors.append((0,))
         if not np.allclose(corr2[:, 1], 0):
             corrlist.append(corr2)
             filelist.append(filename)
             tracelist.append(trace2)
             typelist.append("AC2")
+            detectors.append((1,))
         if not np.allclose(corr3[:, 1], 0):
             corrlist.append(corr3)
             filelist.append(filename)
             tracelist.append([trace1, trace2])
             typelist.append("CC12")
+            detectors.append((0, 1))
         if not np.allclose(corr4[:, 1], 0):
             corrlist.append(corr4)
             filelist.append(filename)
             tracelist.append([trace1, trace2])
             typelist.append("CC21")
+            detectors.append((0, 1))
     elif mode in ["a-ch0", "a-ch0 a-"]:
         if not (
             np.allclose(trace2[:, 1], 0)
@@ -510,6 +517,7 @@ def openASC_ALV_7004(path: pathlib.Path) -> typing.Dict:
         filelist.append(filename)
         tracelist.append(trace1)
         typelist.append("AC")
+        detectors.append((0,))
     elif mode in ["a-ch1", "a-ch1 a-"]:
         if not (
             np.allclose(trace1[:, 1], 0)
@@ -524,6 +532,7 @@ def openASC_ALV_7004(path: pathlib.Path) -> typing.Dict:
         filelist.append(filename)
         tracelist.append(trace2)
         typelist.append("AC")
+        detectors.append((1,))
     elif mode in ["a-ch2", "a- a-ch2"]:
         if not (
             np.allclose(trace1[:, 1], 0)
@@ -538,6 +547,7 @@ def openASC_ALV_7004(path: pathlib.Path) -> typing.Dict:
         filelist.append(filename)
         tracelist.append(trace3)
         typelist.append("AC")
+        detectors.append((2,))
     elif mode in ["a-ch3", "a- a-ch3"]:
         if not (
             np.allclose(trace1[:, 1], 0)
@@ -552,6 +562,7 @@ def openASC_ALV_7004(path: pathlib.Path) -> typing.Dict:
         filelist.append(filename)
         tracelist.append(trace4)
         typelist.append("AC")
+        detectors.append((3,))
     else:
         msg = f"ALV mode '{mode}' not implemented yet."
         raise NotImplementedError(msg)
@@ -566,7 +577,14 @@ def openASC_ALV_7004(path: pathlib.Path) -> typing.Dict:
     dictionary["Type"] = typelist
     dictionary["Filename"] = filelist
     dictionary["Duration"] = duration_sec
-    dictionary["Count rates"] = count_rates
+    # One rate per curve: that of its detector, for a cross-correlation the mean of the two.
+    # Zero where the file records none; ``read_asc`` then takes the mean of the trace.
+    dictionary["Count rates"] = [
+        float(np.mean([count_rates[c] for c in channels]))
+        if max(channels) < len(count_rates)
+        else 0.0
+        for channels in detectors
+    ]
     return dictionary
 
 
@@ -666,10 +684,7 @@ def read_asc(filename: str, verbose: bool = False) -> typing.List[FCSDataset]:
         # cross-correlation curves of the same file — dividing in place would
         # scale those a second time.
         intensity_time = intensity_time / 1000.0
-        try:
-            aquisition_time = d["Duration"]
-        except KeyError:
-            aquisition_time = intensity_time[-1]
+        aquisition_time = d.get("Duration") or float(np.mean(intensity_time[-1]))
         try:
             mean_count_rate = d["Count rates"][i]
         except (KeyError, IndexError):
@@ -681,14 +696,9 @@ def read_asc(filename: str, verbose: bool = False) -> typing.List[FCSDataset]:
             # the sum-over-duration gave 30.25.
             mean_count_rate = float(np.mean(intensity))
 
-        # in cross correlations the count rate of the correlation
-        # channels are set to zero. In this case use the mean of the
-        # two intensity traces
+        # No rate recorded for this curve's detector: the mean of the trace. The recorded
+        # duration stays; the last time of the trace is a bin short of it.
         if mean_count_rate == 0.0:
-            # ``intensity[-1]`` is the *last sample* of the trace, not the
-            # trace: it made the count rate a single noisy time bin (77.8
-            # against a mean of 60.3 on the sample file).
-            aquisition_time = float(intensity_time[-1].mean())
             mean_count_rate = float(np.mean(intensity))
 
         # Import here to avoid circular import

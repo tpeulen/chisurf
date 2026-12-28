@@ -102,7 +102,7 @@ drawn for their median.
 The status line (*Done – 118 of 203 bursts tested, 10 dynamic (8.5 %) at the 95 % static bound*) says how many bursts had
 at least two slices. By construction about 5 % of static bursts are above the 95 % bound.
 
-### Headless
+### From a script
 
 ```python
 import numpy as np
@@ -144,7 +144,7 @@ the PNG, and a notebook shows it inline.
 
 ## Check your result
 
-Run the script of the section *Headless* on the bundled file
+Run the script of the section *From a script* on the bundled file
 `chisurf/plugins/burst/burst_selection/tests/data/bh_spc132_sm_dna/m000.spc` (static double-stranded
 DNA). It gives:
 

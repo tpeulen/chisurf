@@ -1,25 +1,25 @@
 # Switch User
 
-Signs in to the MMFDB workspace as another account, and remembers the choice. It is the login
-dialog of ChiSurf as a tool window.
+Sign in to the database (MMFDB) with another account.
 
-## The form
+## Steps
 
-| Control | What it does |
-|---|---|
-| **Server** / **MMFDB URL** | Host of the MMFDB server; a remote MMFDB is given as an http or https URL. **Recent servers** lists the ones used before. |
-| **Port** | Command port, 1 to 65535 (the publish port is the next one). Absent for a remote MMFDB. |
-| **User** / **Select user** | The account to sign in as: type any name or pick the configured and desktop accounts. An empty field uses the account last picked. |
-| **Password** | Shown as stars, sent to the server, never stored. |
-| **Save selected user** | Makes the account the default one for the next start. |
-| **Log in automatically when allowed** | Keeps a session token in the operating system's credential store for password-free sign-in. |
-| **Login** / **Cancel** | Authenticate, or close without changing anything. |
+1. Enter the [server](chisurf:tool/switch_user#server) and its port, or pick one under **Recent servers**. A server in the web is given with its `https` address and has no port.
+2. Pick or type the [user](chisurf:tool/switch_user#user) and enter the [password](chisurf:tool/switch_user#password).
+3. Choose [what is remembered](chisurf:tool/switch_user#autologin): the user name, and whether you are signed in automatically next time.
+4. Press [Login](chisurf:tool/switch_user#login).
 
-## What Login does
+## Results
 
-1. Asks the MMFDB to authenticate. A refusal appears as a **Login Failed** message and nothing is changed.
-2. On success the account, the server and port and the two options are saved in your settings
-   (`mmfdb` section of `settings_chisurf.yaml`), the server is moved to the front of the history
-   (five are kept), and the session token is kept for this run.
-3. If the settings or the credential store cannot be written, a message says so ("Settings Not Saved",
-   "Autologin Not Saved"); the sign-in itself still counts and the window closes after you press **OK**.
+The window closes and ChiSurf works with the new account. The password is never stored. For the automatic sign-in, a token is kept in the password store of the operating system.
+
+## Problems
+
+- **Login Failed**: name or password is wrong, or the server cannot be reached. The old account stays signed in.
+- *Settings Not Saved* or *Autologin Not Saved*: you are signed in, but the choice could not be stored for the next start.
+- Your account does not exist yet: an administrator creates it with the [User Editor](chisurf:tool/user_editor).
+
+## Learn more
+
+- Theory: [The application shell: settings, interface, account and help](docs/concepts/application_shell.md)
+- Guide: [Working in the shell: interface, account, calculators and wizards](docs/guides/105_application_shell.md)

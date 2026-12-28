@@ -1,13 +1,14 @@
-# FCS confocal calculator
+# Diffusion/Volume Calculator
 
-Seven quantities — τ, D, rₕ, S, V_eff, N, c — that are not independent. Fix the
-ones you know, and this reads off the rest.
+Convert the results of an FCS fit, diffusion time and amplitude, into the diffusion coefficient, the size of the molecule, the detection volume and the concentration. The tool reads no data.
 
-It takes no data. It is a calculator over the relations an FCS fit leaves you
-holding, and it exists because the conversions in the middle are where FCS
-numbers usually go wrong.
+## Steps
 
-Press **Guide** for the walk-through.
+1. Calibrate the focus: choose the [reference dye](chisurf:tool/fcs_calculator#Reference%20dye%20%28D%20%40%2025%20%C2%B0C%2C%20water%29) and enter the diffusion time that you measured with it.
+2. Choose under [Constraint](chisurf:tool/fcs_calculator#Constraint%20%28choose%20one%29) which quantity stays fixed.
+3. Enter [τ](chisurf:tool/fcs_calculator#tau_us) (µs) and [S](chisurf:tool/fcs_calculator#S) of your fit, and the [temperature](chisurf:tool/fcs_calculator#temp_C).
+4. Enter N or 1/N to get the concentration (nM).
+5. Read D (µm²/s), rₕ (nm), V_eff (fL) and the concentration.
 
 ## The relations
 
@@ -24,10 +25,9 @@ number of molecules in the volume, and the concentration follows only once
 V_eff is known.
 
 Pin one of *D*, *rₕ* or *V_eff* with the constraint radios; the others are then
-determined. That is the whole design: the calculator has one degree of freedom
-and you choose which.
+determined.
 
-## The thing that actually decides your numbers
+## What decides the accuracy
 
 **FCS measures τ. It does not measure D.** Converting one to the other needs
 w_xy, and w_xy comes from a **calibration measurement on a dye of known D** —
@@ -40,11 +40,9 @@ calibration inherits its error:
 - a **reference D** that is 10 % too large enters through w_xy² = 4·D_ref·τ_ref: D is
   10 % too large, rₕ 9 % too small, V_eff 15 % too large and c 13 % too low.
 
-That cubic is the reason FCS concentrations are routinely quoted with more
-confidence than they deserve. If the number that matters is a concentration,
-the calibration is the measurement, not a preliminary.
+If you need a concentration, the calibration is as important as the measurement itself.
 
-**S is the other half of V_eff, and it is usually a guess.** A typical confocal
+**S** is the other part of V_eff. A typical confocal
 S is 3–6, and the fitted value is poorly determined because the axial dimension
 barely shows in the correlation curve. V_eff is linear in S, so choosing 5 when
 the truth is 3 makes every volume 67 % too large and every concentration 40 % too
@@ -65,7 +63,7 @@ The reference-dye panel stores D at 25 °C in water, and can scale that referenc
 to your (T, η) before it is used — which is the correct order. Comparing an
 uncorrected reference against a corrected measurement is a silent systematic.
 
-## Shape: rₕ is not a radius
+## Shape
 
 Stokes–Einstein gives the radius of the **sphere that would diffuse the way your
 molecule does**. For anything elongated, that number is larger than the radius of
@@ -77,41 +75,34 @@ Compared with the radius of gyration, Rg/rₕ is 0.775 for a solid sphere, about
 The shape panel inverts the relation properly for the case you name:
 
 - **Sphere** — Stokes–Einstein as it stands.
-- **Ellipsoid** — the Perrin friction factor, which is the honest correction for
-  an axial ratio you can state.
+- **Ellipsoid** — the Perrin friction factor, for
+  an axial ratio you know.
 - **Cylinder** — the Hansen (2004) approximation, for rods.
 
-None of these is a measurement of shape. They convert a measured D into a size
-*given* a shape you assumed; the assumption stays yours.
+These relations do not measure the shape. They give the size for a shape that you assume.
 
-## Before believing the result
+## Problems
 
 - **Which constraint is active?** The value you think you are reading may be one
   the calculator just computed from the other two.
 - **Is the calibration current?** Beam waists drift with alignment, cover-glass
-  thickness and immersion oil. A calibration from last month is a number, not a
-  measurement of today's focus.
-- **Is S honest, or inherited?** See above; it is linear in every volume.
+  thickness and immersion oil. Calibrate on the day of the measurement.
+- **Was S fitted or assumed?** Every volume is proportional to it.
 - **Was the reference dye scaled to your conditions?** 25 °C water is rarely
   where you are working.
 - **Does the shape assumption match the molecule?** For anything non-globular,
   the sphere model overstates the volume (and with it the mass) and understates
   the length, and it does so silently.
 
-Export the state to JSON when a number goes into a figure. The relations are
-cheap to recompute; the assumptions behind them are what you will want back in
-six months.
+Export the state to JSON when a number goes into a figure. The file keeps the assumptions with the result.
 
-## Further reading
+## Learn more
 
-- [FCS correlation](docs/concepts/fcs_correlation.md) — where τ_D and V_eff come from.
-- [Diffusion by FCS, step by step](docs/guides/09_diffusion_fcs.md)
-- [FCS saturation](docs/concepts/fcs_saturation.md) — what excitation power does
-  to the effective volume, which this calculator assumes is fixed.
-- [Two-focus FCS](docs/guides/05_enderlein_mdf_two_focus_fcs.md) — the
-  calibration-free alternative, when the calibration is the problem.
-- Kapusta, *Absolute diffusion coefficients: compilation of reference data for
-  FCS calibration*, PicoQuant application note (2010).
-- {cite}`perrin1936` — translation of ellipsoidal molecules: the friction
-  factor behind the *Ellipsoid* shape.
-- {cite}`hansen2004` — the cylinder approximation for rods.
+- Introduction: [Introduction to fluorescence correlation spectroscopy](docs/getting_started/intro_fcs.md)
+- Theory: [FCS: the correlation curve and its models](docs/concepts/fcs_correlation.md)
+- Theory: [Optical saturation in FCS](docs/concepts/fcs_saturation.md)
+- Guide: [FCS toolbox: from photon stream to a curve worth fitting](docs/guides/75_fcs_toolbox.md)
+- Guide: [Diffusion FCS](docs/guides/09_diffusion_fcs.md)
+- Guide: [Enderlein MDF & two-focus FCS](docs/guides/05_enderlein_mdf_two_focus_fcs.md)
+- Manual: [Calibrating an FCS/FCCS setup](docs/manual/fcs_calibration.md)
+- Literature: Kapusta, *Absolute diffusion coefficients: compilation of reference data for FCS calibration*, PicoQuant application note (2010); {cite}`perrin1936`; {cite}`hansen2004`

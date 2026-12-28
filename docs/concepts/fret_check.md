@@ -27,7 +27,7 @@ calibration are {doc}`accurate_fret`.
   of the burst photons, carries no single-molecule signal (dark counts, scatter, an unused
   detector) and is listed as *unassigned*, with a warning.
 * **Alternation in the micro time (PIE / nsALEX, or µsALEX already folded).** Per channel the
-  micro time is binned into 64 coarse bins and searched for excitation onsets — steep rises
+  micro-time is binned into 64 coarse bins and searched for excitation onsets — steep rises
   above Poisson noise. Alternation is a pair of onsets whose second window leaves some — not
   all — channels dark: a donor detector is *dark* when its mean count per bin in the
   acceptor-excitation window is below 0.15 of its mean in the donor-excitation window. The
@@ -39,7 +39,7 @@ calibration are {doc}`accurate_fret`.
   stream with the two busiest channels counted +1 and −1. A line less than 50× above the
   band's median is refused; the period is the integer number of macro-time ticks whose
   fold is most modulated. The data are then re-read with the phase `macro % period` as
-  micro time (`with_phase`), so every later step treats µsALEX like PIE.
+  micro-time (`with_phase`), so every later step treats µsALEX like PIE.
 * **cw.** One excitation. Donor and acceptor are assigned from the bursts (`assign_cw`):
   channels of one colour rise and fall together from burst to burst, and the donor colour is
   the one with bursts of its own (donor-only molecules). Without a donor-only population the
@@ -71,9 +71,9 @@ Per burst (`Bursts.columns`, ChiSurf/Seidel `.bur` names, so ndX and ChiSurf rea
 | Proximity ratio $E$ | $I_{DA} / (I_{DD} + I_{DA})$ |
 | Stoichiometry $S$ (ALEX/PIE) | $(I_{DD} + I_{DA}) / (I_{DD} + I_{DA} + I_{AA})$ ([10.1073/pnas.0401690101](https://doi.org/10.1073/pnas.0401690101), [10.1529/biophysj.105.064766](https://doi.org/10.1529/biophysj.105.064766)) |
 | FRET-2CDE, ALEX-2CDE | tttrlib `TwoCDE`, Laplace kernel of width `cde_tau` (default 100 µs) ([10.1016/j.bpj.2011.11.4025](https://doi.org/10.1016/j.bpj.2011.11.4025)) |
-| `Tau (G\|G)`, `Tau (R\|R)` | mean micro time of the burst's DD (AA) photons after the half-rise of that stream's whole decay — model-free, no IRF; TCSPC micro time only, not µsALEX |
+| `Tau (G\|G)`, `Tau (R\|R)` | mean micro-time of the burst's DD (AA) photons after the half-rise of that stream's whole decay — model-free, no IRF; TCSPC micro-time only, not µsALEX |
 | `r Experimental (G\|G)`, `r Experimental (R\|G)` | $(I_\parallel - G I_\perp)/(I_\parallel + 2 G I_\perp)$ with $G = 1$, no $l_1/l_2$ or background correction (polarization only) |
-| `TGX-TRR` | mean macro time of donor-excited minus acceptor-excited photons, ms (ALEX/PIE) |
+| `TGX-TRR` | mean macro-time of donor-excited minus acceptor-excited photons, ms (ALEX/PIE) |
 
 These are the apparent values, from the raw counts; the background comes off in the corrected ones (section 3).
 

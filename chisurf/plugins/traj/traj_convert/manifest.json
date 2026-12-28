@@ -2,6 +2,7 @@
   "id": "traj_convert",
   "version": "1.0.0",
   "display_name": "Structure:Trajectory:Convert",
+  "keywords": ["dcd", "xtc", "h5", "pdb", "molecular dynamics", "MD", "format"],
   "icon": "♻️",
   "description": "Convert molecular dynamics trajectory files between supported formats.",
   "authors": [

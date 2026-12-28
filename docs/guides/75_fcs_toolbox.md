@@ -17,6 +17,21 @@ For what the curve means and how its error bars are estimated, see
 {ref}`concept-fcs-error-bars`. Fitting the result is
 {doc}`09_diffusion_fcs`.
 
+:::{admonition} At a glance
+:class: tip
+**Aim.** A correlation curve with error bars from a photon file, saved as a
+`.cor` file that the FCS fit reads.
+
+**Data.** One or more photon files and the routing channels of the detectors.
+Without a file of your own: **Load example** at the top left of the window adds
+a simulated measurement.
+
+**Time.** About 10 minutes.
+
+**Result.** For the example the numbers are given in
+[Check your result](#check-your-result).
+:::
+
 ## Open the tool
 
 **Spectroscopy → Correlation → FCS**. The window is a left rail holding the
@@ -43,21 +58,19 @@ Calculator* ({doc}`17_filtered_fcs`), *Lifetime-FCS Simulator*, *Burst-wise FCS*
 $\tau_D \leftrightarrow D$, volume and concentration calculator,
 {ref}`concept-fcs-correlation`). A ⚠ marks a tool flagged experimental.
 
-The controls are native emtk/AutoForm surfaces: the shell docks the same `FcsHubApp`
-the standalone launcher opens. Closing the window closes its step apps once.
+The workflow window is the same whether it is opened from the menu or on its own. Closing it
+closes its steps.
 
-For a desktop with a working GPU/display, launch the workflow directly:
+To open the workflow on its own, from the command line:
 
 ```bash
 pixi run -e test python -m chisurf.emtk --plugin fcs_correlator --size 1200x800
 ```
 
-The same launcher accepts `fcs_merger` for the merger alone,
+The same command accepts `fcs_merger` for the merger alone,
 `fcs_filter_calculator`, `flc-2d`, `fcs-lfcs-sim`, `fcs_calculator` and
 `burst_fcs_correlator` for the other FCS tools.
-These are manifest IDs, not separate `csg_fcs_*` commands. Native desktop
-launch needs a display; offscreen drawing (`emtk.testing.Driver`) is for captures,
-not a substitute for the desktop renderer. The Python calculations
+The command needs a display. The Python calculations
 below run without a window.
 
 ## 1. Detector setup
@@ -80,7 +93,8 @@ selected pair is edited under the table.
 * **A / B / Add** — pick two logical channels and add the pair. Equal names make
   an autocorrelation (named `<A>_ACF`), different names a cross-correlation
   (`<A>×<B>`); the label is optional.
-* **Bins, Cascades, Fine** per pair — seeded from the correlator defaults.
+* **Bins**, **Cascades** and **Fine** per pair — they start at the values of the Correlator
+  (there: **Bins per cascade**, **Cascades**, **Use the micro times**).
 * **Public** — share the setup's pairs with every user of the metadata database;
   only the owner can change it.
 * **💾 Save** stores the pairs per setup (in the metadata database, or
@@ -146,8 +160,8 @@ enter the correlator is drawn on it, per file:
 * **Clear regions** — the file is used whole again. **To all files** gives
   every other file the regions of this one (repeats of one measurement series).
 
-A photon is kept when its macro time lies inside one of its file's regions
-(start inclusive, stop exclusive, seconds from macro time 0). A file without
+A photon is kept when its macro-time lies inside one of its file's regions
+(start inclusive, stop exclusive, seconds from macro-time 0). A file without
 regions is used whole, so drawing nothing changes nothing. The regions cut the
 stream *before* the photon filter of step 3 and after it alike: neither
 **Keep the rejected photons** nor gap filling there reaches outside them. Use them to drop what the
@@ -163,7 +177,7 @@ selection and the "*kept / total*" line at once.
 :name: fig-fcs-toolbox-filter
 :width: 100%
 
-The complete measured BH132 stream (183 657 photons) in the native filter:
+The complete measured BH132 stream (183 657 photons) in the filter:
 burst mode, minimum ten photons, photon window five, maximum inter-photon time
 1.5 ms. The selection keeps 96 774 photons (52.7%). The upper plot shows
 selected and removed photon intervals; the lower plot shows the count-rate
@@ -249,8 +263,8 @@ The chunks arrive here directly; **📂 Open folder…** instead loads a folder 
 :name: fig-fcs-toolbox-merger
 :width: 100%
 
-Six repeats produced from the measured BH132 fixture, with the third excluded;
-the native merger averages the remaining five. Both standalone merger plots
+Six repeats produced from the measured file `BH_SPC132.spc`, with the third excluded;
+the merger averages the remaining five. Both standalone merger plots
 and the workflow's Correlator view label lag time in ms.
 ```
 
@@ -292,7 +306,7 @@ change what the record says was used. A `.cor` merged from a folder of
 correlation files names those files instead (`"source": "correlations"`); it can
 be re-merged, not re-correlated.
 
-Reproduce a curve headlessly:
+Reproduce a curve from the command line:
 
 ```bash
 python -m chisurf.plugins.fcs.fcs_correlator.provenance merged.cor.json -o again.cor
@@ -354,8 +368,8 @@ the acquisition time and count rate travel in the file.
 
 ## Converting correlation files
 
-Curves from other correlators and fitting programs convert headlessly with
-`fcs-convert` (a `csc` subcommand; there is no GUI):
+Curves from other correlators and fitting programs are converted with
+`fcs-convert` (a `csc` subcommand; there is no window for it):
 
 ```bash
 csc fcs-convert -i ALV-7004USB_ac01_cc01_10.ASC -it alv -o alv.cor -ot kristine
@@ -386,7 +400,7 @@ What survives:
   photon-noise model fills them in on reading, and that model then travels into
   the written file as if measured.
 
-## Headless
+## From a script
 
 The workflow in Python — correlate ten chunks of a stream, merge, write the
 `.cor` the GUI would:
@@ -473,6 +487,35 @@ strip them.
 
 **Check the convention before comparing amplitudes.** $G(0)-1$ and $G(0)$
 differ by one; $N = 1/(G(0)-1)$ on one and $N = 1/G(0)$ on the other.
+
+## Check your result
+
+**Load example** adds a simulated measurement of 5 s. Molecules cross the focus
+at random, 1000 per second. Each crossing gives 30 photons on average, spread in
+time as a Gaussian with a standard deviation $\sigma$ = 0.25 ms. The background
+is 1000 counts per second. For this stream the correlation is known:
+
+$$
+G(\tau) = 1 + 1.057\,\exp\!\left(-\frac{\tau^2}{4\sigma^2}\right) .
+$$
+
+Press **Run remaining** with the settings as they come (**Channels A** and
+**Channels B** empty, **Bins per cascade** 9, **Cascades** 20, **Splits** 6).
+The status line reads *6 chunk(s) correlated.*, and the FCS Merger lists six
+curves. Their mean, with the standard error of the six:
+
+| Lag (ms) | $G$ of the merged curve | Expected |
+|---|---|---|
+| 0.01 | 2.08 ± 0.05 | 2.06 |
+| 0.1 | 2.00 ± 0.02 | 2.02 |
+| 0.42 | 1.50 ± 0.02 | 1.52 |
+| 1 | 1.01 ± 0.01 | 1.02 |
+| 10 | 1.00 ± 0.01 | 1.00 |
+
+The curve falls to half of its amplitude at 0.43 ms (expected
+$2\sigma\sqrt{\ln 2}$ = 0.42 ms). The amplitude 1.057 is
+$\nu n^2 / \bigl(2\sigma\sqrt{\pi}\,(\nu n + b)^2\bigr)$ with the rate of crossings
+$\nu$ = 1000 s⁻¹, $n$ = 30 photons per crossing and the background $b$ = 1000 s⁻¹.
 
 ## See also
 

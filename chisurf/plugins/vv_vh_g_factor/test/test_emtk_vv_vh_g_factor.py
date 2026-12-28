@@ -935,9 +935,8 @@ def test_the_tour_waits_for_the_real_controls(ui, files, tmp_path):
     ui.settle()
     assert not tour.awaiting and ui.app.model.fast is not None and ui.app.model.slow is not None
     ui.click_text("Next ►")
-    assert tour.step_idx == 2 and tour.awaiting
+    assert tour.step_idx == 2 and not tour.awaiting  # the example's tail is right already
     type_value(ui, "tail_start", "320")
-    assert not tour.awaiting
     ui.click_text("Next ►")
     assert tour.step_idx == 3 and tour.get_target_rect("slow.workspace_input_rows")
     ui.click_text("Next ►")

@@ -490,6 +490,19 @@ def test_export_stack_writes_the_corrected_tiff(app, drv, tiff, tmp_path):
     )  # 3.0: the noise floor of two frames
 
 
+def test_the_exported_stack_is_the_one_on_screen(app, tiff, tmp_path):
+    """Switching *Apply by* after the measurement changed the file and not the picture."""
+    from chisurf.plugins.microscopy.img_drift.gui.view_model import DriftViewModel
+
+    model = DriftViewModel()
+    assert model.set_filename(str(tiff)) and model.compute()
+    model.mode = "constant"
+    written = model.export(stack_path=str(tmp_path / "shown.tif"))["stack"]
+    np.testing.assert_allclose(
+        np.asarray(imread(str(written)), dtype=float).sum(axis=0), model.after_image(), rtol=1e-5
+    )
+
+
 def test_export_dialog_cancel_writes_nothing(app, drv, tiff, tmp_path):
     measured(app, drv, tiff)
     drv.click("request_export_stack")

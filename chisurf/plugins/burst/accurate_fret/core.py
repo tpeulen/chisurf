@@ -223,25 +223,24 @@ def lightpath_prior(
 ) -> dict:
     """Build the ``lightpath`` argument of ``auto_calibrate`` from a saved light path.
 
-    Reads the stored excitation/emission crosstalk matrices and resolves the dye
-    and detector labels, defaulting to the first two of each (donor before
-    acceptor, green detector before red) when they are not given explicitly.
+    Reads the stored excitation/emission crosstalk matrices; the dyes, detectors and lasers
+    that are not given follow from the matrices
+    (:func:`~chisurf.core.fluorescence.fret.calibration.lightpath_roles`).
 
     Parameters
     ----------
     operation_id : str
         Identifier of the saved light-path simulation.
     donor, acceptor : str, optional
-        Dye labels; default to the first two columns of the excitation matrix.
+        Dye labels.
     green_detector, red_detector : str, optional
-        Detector labels; default to the first two columns of the emission matrix.
+        Detector labels (case ignored). One the light path does not have is not used.
     green_laser : str, optional
-        Donor-excitation laser; defaults to the first excitation row.
+        Donor-excitation laser.
     red_laser : str, optional
-        Acceptor-excitation laser (``delta`` is referenced to it); defaults to
-        the second excitation row.
+        Acceptor-excitation laser (``delta`` is referenced to it).
     quantum_yields : dict, optional
-        ``{dye: QY}`` — the donor and acceptor quantum yields entering ``gamma``.
+        ``{dye: QY}`` that replace the quantum yields the light path was simulated with.
     detection_efficiencies : dict, optional
         ``{detector: g}`` — the detection efficiencies entering ``gamma``.
     db_path : str, optional
@@ -265,27 +264,27 @@ def lightpath_prior(
     matrices = payload.get("crosstalk_matrices")
     if not matrices:
         raise ValueError(f"light path {operation_id} carries no crosstalk matrices")
-    dyes = list((matrices.get("excitation") or {}).get("columns", []))
-    detectors = list((matrices.get("emission") or {}).get("columns", []))
-    lasers = list((matrices.get("excitation") or {}).get("rows", []))
-    donor = donor or (dyes[0] if dyes else None)
-    acceptor = acceptor or (dyes[1] if len(dyes) > 1 else None)
-    green_detector = green_detector or (detectors[0] if detectors else None)
-    red_detector = red_detector or (detectors[1] if len(detectors) > 1 else None)
+    from chisurf.core.fluorescence.fret.calibration import lightpath_roles
+
+    labels = {str(d).lower(): d for d in (matrices.get("emission") or {}).get("columns", [])}
+    roles = lightpath_roles(
+        matrices,
+        donor=donor or None,
+        acceptor=acceptor or None,
+        green_detector=labels.get(str(green_detector or "").lower()),
+        red_detector=labels.get(str(red_detector or "").lower()),
+        green_laser=green_laser or None,
+        red_laser=red_laser or None,
+    )
     qy = quantum_yields or {}
     det = detection_efficiencies or {}
     return {
         "matrices": matrices,
-        "donor": donor,
-        "acceptor": acceptor,
-        "green_detector": green_detector,
-        "red_detector": red_detector,
-        "green_laser": green_laser or (lasers[0] if lasers else None),
-        "red_laser": red_laser or (lasers[1] if len(lasers) > 1 else None),
-        "qy_d": float(qy.get(donor, 1.0)),
-        "qy_a": float(qy.get(acceptor, 1.0)),
-        "gG": float(det.get(green_detector, 1.0)),
-        "gR": float(det.get(red_detector, 1.0)),
+        **roles,
+        "qy_d": qy.get(roles["donor"]),
+        "qy_a": qy.get(roles["acceptor"]),
+        "gG": float(det.get(roles["green_detector"], 1.0)),
+        "gR": float(det.get(roles["red_detector"], 1.0)),
     }
 
 

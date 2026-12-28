@@ -179,7 +179,7 @@
             "emission",
             "\u03b1"
           ],
-          "description": "Per-fluorophore quantities: each row is one quantity, the columns are fluorophore A and B. 'transfer' are the A->B / B->A rates, 'alpha' the resulting transfer efficiencies."
+          "description": "Per-fluorophore quantities: each row is one quantity, the columns are fluorophore A and B. 'transfer' multiplies the FRET rate of the distances for A->B and B->A, 'alpha' is the share of a fluorophore in the detected emission."
         }
       ]
     },

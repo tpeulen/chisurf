@@ -95,6 +95,8 @@ def test_fresnel_and_bessel():
     _same(s, ss, size=1.0)
     _same(c, cc, size=1.0)
     _same(sp.i0e(z * 50), special.i0e(z * 50))
+    wide = np.concatenate([z * 50, np.logspace(-12, 8, 200), [30.0, 30.0000001]])
+    np.testing.assert_allclose(sp.i1e(wide), special.i1e(wide), rtol=1e-13)
     _same(sp.j0(z), special.j0(z), size=1.0)
 
 

@@ -3,17 +3,14 @@
   "steps": [
     {
       "title": "The definition every later number inherits",
-      "text": "The detector setup says which routing channel is donor and which acceptor, which PIE window each belongs to, and how the file is read. Every later step of the workflow takes it from here.<br/><br/>Get donor and acceptor backwards and you still get a complete, plausible analysis with <i>E</i> reflected about one half; nothing downstream reports it. In the native hub, later participating steps show an <b>Edit setup\u2026</b> link back to this single editor.",
+      "text": "The detector setup says which routing channel records the donor and which the acceptor, which excitation window belongs to each, and how the file is read. Every later step of the workflow takes it from here.<br/><br/>With donor and acceptor swapped the analysis still runs to the end, with <i>E</i> mirrored about one half; nothing later reports it.",
       "target": {}
     },
     {
       "title": "Choose a saved setup",
-      "text": "The <b>Setup</b> choice lists the saved detector setups; the last one used opens by itself.",
+      "text": "<b>Setup</b> lists the saved detector setups; the last one used opens by itself. Is the list empty? Choose the photon files first: a setup is then proposed from the first file, and you check it here.",
       "target": {
         "name": "setup_choice"
-      },
-      "await": {
-        "hint": "Pick a setup, or skip this step if none is saved yet."
       }
     },
     {
@@ -25,20 +22,11 @@
     },
     {
       "title": "Save it under a name",
-      "text": "<b>Save</b> stores the definition; the burst search and the later steps select it by that name.",
-      "target": {
-        "name": "save"
-      }
+      "text": "A setup you changed is used at once, but only in this workflow. To keep it for other tools, tick <b>Advanced</b> at the top left; <b>Save</b> then stores it under a name."
     },
     {
       "title": "Go on",
-      "text": "With the setup chosen, add the raw measurements in step 1.",
-      "target": {
-        "name": "proceed"
-      },
-      "await": {
-        "hint": "Press <b>Proceed to Data Selection</b>, or Next at the bottom."
-      }
+      "text": "With the setup chosen, press <b>Next</b> at the bottom right and choose the photon files in <b>Data Selection</b>."
     }
   ]
 }

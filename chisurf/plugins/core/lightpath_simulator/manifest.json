@@ -2,6 +2,7 @@
   "id": "lightpath_simulator",
   "version": "1.0.0",
   "display_name": "Tools:Calculators:Light Path Simulator",
+  "keywords": ["filters", "dichroic", "spectra", "crosstalk", "detection efficiency", "optics", "gamma", "bleed-through"],
   "description": "Optical light path simulator to calculate crosstalk and R0 overlap integrals.",
   "authors": [
     "Thomas-Otavio Peulen"

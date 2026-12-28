@@ -2,6 +2,7 @@
   "id": "fcs_merger",
   "version": "1.0.0",
   "display_name": "Spectroscopy:Correlation:FCS-Merger",
+  "keywords": ["average curves", "repeats", "merge correlations", "combine", "outlier"],
   "description": "Merge / average multiple FCS correlation curves to improve signal-to-noise.",
   "authors": [
     "Thomas-Otavio Peulen"
@@ -63,6 +64,7 @@
   "events": [],
   "dependencies": {},
   "menu_hidden": true,
+  "opened_from": "fcs_correlator",
   "deprecated": false,
   "requires": {
     "tttr_splitter": "*"

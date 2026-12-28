@@ -374,7 +374,7 @@ class BurstFcsApp(RestsWhenIdle, TourTarget, ImApp):
                 if not self.controller.running and (left.modified or right.modified):
                     a, b = sorted((max(float(left.value), 0.0), max(float(right.value), 0.0)))
                     m.tmin_fit, m.tmax_fit = a, b
-                    self._used("correlation_plot")
+                    self._used("fit_min_line" if left.modified else "fit_max_line")
             else:
                 implot.setup_axes_limits(1e-4, 1e2, 0.0, 1.0, implot.COND_ALWAYS)
                 plot_hint(tr("Run FCS, then select a curve"))

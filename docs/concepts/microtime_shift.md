@@ -32,8 +32,8 @@ b' = \bigl(b + s_{\mathrm{global}} + s_c\bigr) \bmod N,
 $$
 
 where $s_{\mathrm{global}}$ moves every channel and $s_c$ is that channel's
-own shift. Nothing is lost and nothing is created: the micro time of every
-photon of channel $c$ is moved, the macro times and routing channels are
+own shift. Nothing is lost and nothing is created: the micro-time of every
+photon of channel $c$ is moved, the macro-times and routing channels are
 untouched, and the photon count is unchanged. A decay that straddles bin 0
 after the shift is still one connected decay, because the wrap is the same
 wrap the laser repetition makes.
@@ -81,8 +81,8 @@ still needs one IRF per detector.
 - Where the shifted files go next: detector setup and PIE windows
   ({doc}`/guides/87_channel_definition`), decays
   ({doc}`/guides/73_tttr_decay_and_correlation`).
-- Implementation: {src}`chisurf/plugins/core/formats/tttr_shift.py` (the photon-level
-  shift, shared with the reading seam), {src}`chisurf/plugins/tttr/tttr_microtime_shifter/gui/app.py`
+- Implementation: {src}`chisurf/plugins/core/formats/tttr_shift.py` (the shift of the
+  photons, shared with the reading of files), {src}`chisurf/plugins/tttr/tttr_microtime_shifter/gui/app.py`
   (the window and the rising-edge search).
 - Key literature: {cite}`becker2005` (TCSPC instrumentation, detector and
   cable delays); {cite}`wahl2015` (timing electronics).

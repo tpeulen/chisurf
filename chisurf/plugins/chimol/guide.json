@@ -9,26 +9,46 @@
     {
       "title": "Open a structure",
       "text": "Use <b>File → Open</b> or the <b>Open</b> button, pick an entry of the <b>Demo</b> menu, press <b>Load example</b> in the status strip, or type <b>fetch 148l</b> at the prompt.",
-      "target": {"name": "load_example"},
-      "await": {"hint": "Open any structure; the step continues when a new object appears in the object list."}
+      "target": {
+        "name": "load_example"
+      },
+      "await": {
+        "hint": "Open any structure; the step continues when a new object appears in the object list."
+      }
     },
     {
       "title": "Turn it",
       "text": "Drag with the left button to rotate, the middle button to move, the right button to zoom. The mouse block at the bottom right lists every combination.",
-      "target": {"name": "viewport"},
-      "await": {"hint": "Drag the molecule with the left mouse button."}
+      "target": {
+        "name": "viewport"
+      },
+      "await": {
+        "hint": "Drag the molecule with the left mouse button."
+      }
     },
     {
       "title": "Say it instead",
       "text": "Press Return to focus the prompt along the bottom edge, type a command such as <b>show sticks</b> or <b>color red, sele</b>, and press Return to run it.",
-      "target": {"name": "command_line"},
-      "await": {"hint": "Run one command at the prompt."}
+      "target": {
+        "name": "command_line"
+      },
+      "await": {
+        "hint": "Type <b>show sticks</b> at the prompt and press Return.",
+        "value": "show sticks"
+      }
     },
     {
       "title": "More help",
       "text": "<b>Help</b> explains the object list, the menus and the command language; the guide page has the full reference.",
-      "target": {"name": "help"},
-      "links": [{"text": "Guide", "doc": "docs/guides/44_molecular_viewer.md"}]
+      "target": {
+        "name": "help"
+      },
+      "links": [
+        {
+          "text": "Guide",
+          "doc": "docs/guides/44_molecular_viewer.md"
+        }
+      ]
     }
   ]
 }

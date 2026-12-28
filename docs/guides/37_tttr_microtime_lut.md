@@ -1,11 +1,11 @@
 ---
 type: Guide
-title: 'TAC linearization: microtime LUTs'
+title: 'TAC linearization: micro-time LUTs'
 description: 'Some TCSPC hardware — notably Becker&Hickl SPC-130 — records photon micro-times on a TAC (time-to-amplitude converter) axis with visible differential non-linearity (DNL): the channels are not exactly equal in width.'
 tags: [guides, tttr, photons, tcspc]
 ---
 
-# TAC linearization: microtime LUTs
+# TAC linearization: micro-time LUTs
 
 :::{admonition} Theory
 :class: seealso
@@ -68,8 +68,8 @@ The LUT handling section of the channel-definition editor: channel 0 has an assi
 ```
 
 From then on, any reader that selects the setup linearizes photons at read time
-through the single `staging.open_tttr` seam, so previews and production reads are
-identical.
+through one function, `staging.open_tttr`, so previews and analyses read the
+same photons.
 
 ### Without flat light: from a reference-dye decay
 
@@ -90,7 +90,7 @@ detector response; the info line also gives the lifetime with the tail starting
 **Add all channels to setup** fits every routing channel together with one
 lifetime.
 
-The table it writes puts the corrected micro time on a **time axis**: the
+The table it writes puts the corrected micro-time on a **time axis**: the
 *N* corrected channels span one laser period (period / *N* each — for an SPC-130
 at 73.5 MHz the header's 3.32 ps), and the first recorded code starts channel 0.
 The part of the period the TAC did not record is the empty channels at the end,
@@ -126,7 +126,7 @@ corrected preview is a clean decay to the end of the TAC; order 0 puts the trend
 into the lifetime (2.98 ns), order 1 recovers 3.99 ns.
 ```
 
-### Headless (CLI / API)
+### From the command line
 
 ```bash
 # compute the LUT of routing channel 0 from a flat-light file
@@ -191,7 +191,7 @@ burst and PDA analyses.
 ## See also
 
 - Plugin: `chisurf/plugins/tttr/tttr_lut_tools/` (api / cli / backend / gui).
-- Reading seam: `chisurf/plugins/core/formats/staging.py::open_tttr`.
+- Reading of files: `chisurf/plugins/core/formats/staging.py::open_tttr`.
 - Channel definition: `chisurf/emtk/channel_definition.py`.
 - Felekyan et al., *Rev. Sci. Instrum.* 76.8 (2005) 083104.
 - {ref}`concept-tac-linearization` — flat light vs a reference decay, and what the latter cannot separate.

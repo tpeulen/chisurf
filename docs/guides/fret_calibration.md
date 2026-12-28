@@ -20,10 +20,10 @@ and **optimizing against the measured data** yields the *posterior* factors used
 for accurate FRET. The same calibration can be shared across many datasets
 (global analysis) and pushed to ndxplorer.
 
-The core is Qt-free (the accurate-FRET kernels in tttrlib, shared with
-ndXplorer, and `chisurf.core.fluorescence.fret.calibration` for the calibration
-parameters), so everything below runs head-less, from
-the CLI, or in a notebook. A complete runnable example ships at
+The calculation needs no window (the accurate-FRET kernels in tttrlib, shared with
+ndX, and `chisurf.core.fluorescence.fret.calibration` for the calibration
+parameters), so everything below runs from a script, from
+the command line, or in a notebook. A complete runnable example ships at
 `chisurf/plugins/burst/burst_analysis/examples/FRET_Calibration.ipynb`.
 
 ## The correction
@@ -126,7 +126,7 @@ The light-path priors use the same conventions as the data estimators above:
 $\alpha$ is referenced to `G|G` alone and $\delta$ to the
 acceptor-excitation detector `R|R`, i.e. $\delta = \mathrm{ex}[\text{green}, A] /
 \mathrm{ex}[\text{red}, A]$. The donor-excitation and acceptor-excitation lasers
-default to the first and second excitation rows of the payload; name them with
+default to the first and second excitation rows of the light-path result; name them with
 `green_laser=` / `red_laser=` when the setup has more than two. A single-laser
 (non-ALEX) light path has no $I_{22}$ to subtract, so its $\delta$ prior is 0.
 
@@ -293,12 +293,12 @@ average; the draw is its stochastic, integer realisation.
 
 ## ndxplorer: stable / shuffle un-mixing
 
-ndxplorer's native FRET correction is a scalar linear subtraction with no matrix
+ndX's own FRET correction is a scalar linear subtraction with no matrix
 inversion or positivity constraint. To give it the robust un-mixing,
 `push_unmixed_columns_to_ndx` reads the measured per-channel photon-count columns
-from an open ndx window, un-mixes them (stable NNLS by default, or `"shuffle"` for
+from an open ndX window, un-mixes them (stable NNLS by default, or `"shuffle"` for
 integer photons) with the light-path emission matrix, and injects the leakage-free
-per-source photon columns back into ndx — leaving ndx's native columns untouched,
+per-source photon columns back into ndX — leaving ndX's own columns untouched,
 so nothing is double-corrected:
 
 ```python
@@ -372,7 +372,7 @@ link_to_calibration(my_fit.model.parameters_all_dict["gamma"], calib, "gamma")
 ```
 
 The optimized calibration can also be pushed into an open
-[ndxplorer](../reference/ndxplorer_headless_cli.md) window so its per-burst/per-pixel derived
+[ndX](../reference/ndxplorer_headless_cli.md) window so its per-burst/per-pixel derived
 FRET uses the data-optimized factors:
 
 ```python

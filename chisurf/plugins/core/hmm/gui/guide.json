@@ -2,13 +2,13 @@
   "_comment": "Guided tour for the binned-trace HMM. Declarative AutoForm view (hmm.view.json); steps target bound attributes, the path_list custom section and the result plot titles. The help page carries the long form -- these steps say which control decides the answer and which diagnostic refutes it. Read by chisurf.gui.widgets.tools.guided_tour.",
   "steps": [
     {
-      "title": "States and rates from a binned trace",
-      "text": "A hidden Markov model fits a small number of discrete states to an intensity trace: how bright each state is, how long it lasts, and how often it goes to each of the others.<br/><br/>This is the <b>binned</b> tool — the right one when the data already arrive on a fixed grid, such as a TIRF or camera trajectory. For confocal photons, where the arrival times themselves carry the timing, use photon-by-photon H2MM instead: binning those would throw the information away and impose an arbitrary timescale.<br/><br/>Five steps.",
+      "title": "States and rates of an intensity trace",
+      "text": "The model describes a trace by a few states: how bright each is, how long it lasts, and how often it changes into each other one.<br/><br/>It is made for traces with a fixed time step, for example from a camera. For single photons of a confocal measurement use <b>H2MM</b>, which needs no bins.",
       "target": {}
     },
     {
-      "title": "Load the traces, and say what a bin is worth",
-      "text": "Start with <b>Load example</b>: a generated three-state trace with known means and dwell times. Your own traces come from the <b>Input</b> section, which lists the traces of the Datasets workspace (drop the files on the ChiSurf window to add them); pick one or many. The <b>time step</b> is what turns transition probabilities into rates, so a wrong value gives you a kinetic scheme in the wrong units — and the fit will not object.",
+      "title": "Load traces and set the time step",
+      "text": "Press <b>Load example</b>: a trace with three states whose brightness and duration are known. Your own traces are picked in the <b>Input</b> section.<br/><br/>Set the <b>time step</b> to that of the measurement: all rates are computed with it, and a wrong value gives no warning.",
       "target": {
         "name": "load_example"
       },
@@ -17,8 +17,8 @@
       }
     },
     {
-      "title": "The likelihood cannot choose the state count for you",
-      "text": "Adding a state <b>always</b> improves the likelihood, so its elbow is not evidence. Use <b>Scan states</b> and take the <i>minimum</i> of BIC — it charges more per parameter and usually returns the model a kinetic interpretation can actually carry.<br/><br/>The diagnostic worth knowing: <b>if BIC keeps falling all the way to the end of the range</b>, the trace probably has structure the model does not describe — bleaching, drift, or a continuum of states rather than discrete ones. That is a signal to look at the trace, not to raise the maximum.",
+      "title": "How many states",
+      "text": "A model with more states always fits better. Press <b>Scan states</b> and take the number at the <b>minimum</b> of the BIC, which charges for every parameter.<br/><br/>If the BIC falls up to the end of the range, look at the trace: bleaching or drift is a more likely reason than many states.",
       "target": {
         "name": "request_scan"
       },
@@ -27,15 +27,15 @@
       }
     },
     {
-      "title": "Two settings that change what you get",
-      "text": "<b>Covariance type</b> decides whether every state shares one noise width or each gets its own. Per-state widths fit better almost by construction — the question is whether your detector justifies it, since an unshared width is also an easy way to absorb a state that should not be there.<br/><br/><b>Decode</b> chooses how each bin is assigned once the model is fitted, and it is a separate choice from the fitting itself. A single most-likely path is the right answer for one trajectory and a biased one for an occupancy, because the argmax erases the ambiguous fraction rather than averaging it.<br/><br/><b>Seed</b>: the fit finds a local optimum, so agreement across seeds is the check that it is the global one — not something to assume.",
+      "title": "Noise, decoding and seed",
+      "text": "<b>Covariance</b>: one noise width for all states, or one for each. Take one for all unless the detector gives a reason for more.<br/><b>Decode</b>: how each bin is given a state. The most likely path suits one trace; for the share of time in a state use the probabilities.<br/><b>Seed</b>: fit again with another value. Only a result that stays the same is reliable.",
       "target": {
         "attr": "covariance_type"
       }
     },
     {
-      "title": "Three things that refute a fit",
-      "text": "<b>Overlapping emission densities</b> in the intensity histogram mean intensity alone does not separate the states. The fit is then leaning entirely on the transition structure, and the assignment is correspondingly less certain than the picture suggests.<br/><br/><b>Dwell-time histograms should be single exponentials</b> — straight on a logarithmic axis. Curvature says the state hides substructure: what is drawn as one state is really two of similar brightness.<br/><br/><b>A state with almost no occupancy</b>, or a mean dwell of one bin, is noise being fitted rather than a state. Refit with fewer.<br/><br/>Each of these is visible in the plots and invisible in the likelihood, which is why they are worth looking at every time. The <b>?</b> button has the rest.",
+      "title": "Check the fit",
+      "text": "Look at three things:<br/>• <b>Intensity histogram</b>: if the curves of two states overlap strongly, single bins cannot be assigned with certainty.<br/>• <b>Dwell times</b>: each must be a straight line on the logarithmic axis. A bend means that a state consists of two.<br/>• <b>Occupancy</b>: a state that is hardly used, or lasts one bin, is noise. Fit with fewer.",
       "target": {
         "name": "request_run"
       },

@@ -3,7 +3,7 @@
   "steps": [
     {
       "title": "What the workflow works on",
-      "text": "Every later step reads the files of this step. Each has a role: the measurements are searched for bursts; the buffer, an IRF and a reference dye per colour calibrate.",
+      "text": "Every later step reads the files of this step. Each has a role: bursts are searched in the measurements; the buffer, an IRF and a reference dye per colour calibrate.",
       "target": {}
     },
     {
@@ -14,42 +14,36 @@
       }
     },
     {
-      "title": "Drag each dataset onto its role",
-      "text": "One row per role, made from the setup of step 0: Measurement, Buffer, and per colour an IRF and a Reference dye. Drag a workspace row onto the role it is; the row under the pointer lights up. Right-click › Move to changes it later.",
+      "title": "One row for each role",
+      "text": "The rows follow from the detector setup: Measurement, Buffer, and per colour an IRF and a Reference dye. Drag a dataset from the table above onto its role; the row under the pointer lights up. Or right-click the dataset and choose <b>Add to</b>. A file on the wrong row is moved with right-click, <b>Move to</b>.",
       "target": {
         "name": "samples"
-      },
-      "await": {
-        "hint": "Drag a workspace row onto a role row (or right-click it › <b>Add to</b>)."
       }
     },
     {
       "title": "The reference dye",
-      "text": "Its <b>Dye</b> cell picks the dye from the dye database — found in the file's header or name, else the colour's usual dye. Its row shows G, V_eff, τ_D, w0, s and the brightness per molecule: the setup's quality at a glance.",
+      "text": "Its <b>Dye</b> cell names the dye, found in the header or the name of the file, else the usual dye of the colour. The row shows G, the effective volume V_eff, the diffusion time τ_D and the brightness per molecule. They show at a glance how good the setup is.",
       "target": {
         "name": "samples"
       }
     },
     {
       "title": "What is estimated instead",
-      "text": "No row but Measurement is needed. Missing ones are said here: the background and IRF are then estimated from the measurement and G is taken from the setup.",
+      "text": "Only the row Measurement is needed. This line says what is missing: background and IRF are then estimated from the measurement, and G is taken from the setup.",
       "target": {
         "name": "sample_summary"
       }
     },
     {
       "title": "The calibration (Advanced)",
-      "text": "The temperature the dye's D is corrected to (or your own D), D with its source in the tooltip, and the fitted correlation. The numbers are in the table; G is written into the setup as it is computed.",
+      "text": "Under <b>Advanced</b>: the temperature the diffusion coefficient D of the dye is corrected to (or your own D), and the fitted correlation of the reference dye. G is written into the setup as soon as it is computed.",
       "target": {
         "name": "calibration"
       }
     },
     {
       "title": "Go on",
-      "text": "The burst search (step 2) gets the measurements and the detector setup of step 0; Burst MLE gets the IRF and buffer.",
-      "target": {
-        "name": "proceed"
-      }
+      "text": "Press <b>Next</b> at the bottom right. <b>Burst Selection</b> gets the measurements and the detector setup, <b>Burst MLE</b> gets the IRF and the buffer."
     }
   ]
 }

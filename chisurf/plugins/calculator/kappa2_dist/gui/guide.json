@@ -9,8 +9,12 @@
     {
       "title": "Start from the shipped inputs",
       "text": "<b>Load example</b> computes the distribution for the inputs the tool ships with and exports it as CSV beside the settings — a known result to come back to while you change one input at a time.",
-      "target": {"name": "load_example"},
-      "await": {"hint": "Press <b>🧪 Load example</b>."}
+      "target": {
+        "name": "load_example"
+      },
+      "await": {
+        "hint": "Press <b>Load example</b>."
+      }
     },
     {
       "title": "Start with the worst case",
@@ -19,7 +23,8 @@
         "attr": "model_type"
       },
       "await": {
-        "hint": "Select <b>Isotropic</b>."
+        "hint": "Select <b>Isotropic</b>.",
+        "value": "Isotropic"
       }
     },
     {
@@ -39,7 +44,8 @@
         "attr": "model_type"
       },
       "await": {
-        "hint": "Select <b>WIC (Cone)</b>."
+        "hint": "Select <b>WIC (Cone)</b>.",
+        "value": "WIC (Cone)"
       }
     },
     {
@@ -53,8 +59,8 @@
       }
     },
     {
-      "title": "The number to quote",
-      "text": "<b>SD R_DA/R_app</b> is the answer — the relative systematic uncertainty κ² puts on your distance. Under about 0.10 is the usual result for long flexible linkers, and it is why 2/3 has survived as a convention.<br/><br/>The fourth input, <b>r_AD∞</b> (the FRET-sensitized acceptor), tightens the bound further by fixing the angle δ between the dyes — but only tick <b>r_AD known</b> if you actually measured it. Without it, the wider bound is the honest one.<br/><br/>Press <b>Help</b> for the models and the theory.",
+      "title": "The uncertainty to report",
+      "text": "<b>SD R_DA/R_app</b> is the relative uncertainty of a FRET distance that comes from κ². With long flexible linkers it is usually below 0.10.<br/><br/>If you also measured the anisotropy of the FRET-excited acceptor, tick <b>r_AD known</b> and enter <b>r_AD∞</b>: the range gets smaller. Without a measurement leave it off.",
       "target": {
         "key": "save"
       }

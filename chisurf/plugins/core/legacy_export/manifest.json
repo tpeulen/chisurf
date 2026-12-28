@@ -2,6 +2,7 @@
   "id": "legacy_export",
   "version": "1.0.0",
   "display_name": "File:Data:Legacy Export",
+  "keywords": ["bur", "Paris", "Margarita", "text files", "export", "ASCII", "csv"],
   "description": "The dedicated way out of the .pto world: unpack a container into the Seidel/Margarita legacy burst folder (bi4_bur/*.bur plus one companion directory per analysis), and write the five ALEX-Suite CSVs from a container run. The workflow tools read and write .pto only; legacy formats are reached from here.",
   "authors": [
     "Thomas-Otavio Peulen"

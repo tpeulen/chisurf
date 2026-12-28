@@ -19,8 +19,8 @@ time of a two-state Markov (telegraph) process with stationary initial
 condition. It has two boundary masses (spent the whole window in one state) and
 an interior density expressed through modified Bessel functions:
 
-    w(f) = e^{-a f - b (1-f)} [ (p1 b + p2 a) I0(z)
-             + sqrt(ab / (f(1-f))) (p1 (1-f) + p2 f) I1(z) ],
+    w(f) = e^{-a f - b (1-f)} [ (p1 a + p2 b) I0(z)
+             + sqrt(ab / (f(1-f))) (p1 f + p2 (1-f)) I1(z) ],
     z = 2 sqrt(a b f (1-f)),
     a = k1 T = K (1 - p1),   b = k2 T = K p1,
 
@@ -61,6 +61,8 @@ Limiting behaviour (used as the headless acceptance test):
 
 from __future__ import annotations
 
+from functools import lru_cache
+
 import numpy as np
 import tttrlib
 
@@ -70,6 +72,7 @@ import chisurf.core.models.fret_parameters
 from chisurf.core.fitting.parameter import FittingParameter, FittingParameterGroup
 from chisurf.core.fluorescence.general import distance_to_fret_efficiency
 from chisurf.core.math.functions.distributions import normal_distribution
+from chisurf.core.math.special import i0e, i1e
 from chisurf.core.models.model import ModelCurve
 from chisurf.core.models.pda2c.common import (
     Pda2cModelMixin,
@@ -159,29 +162,26 @@ class Pda2cDynamicStates(FittingParameterGroup):
 def two_state_occupation_quadrature(p1: float, k_ex: float, n_nodes: int = 1024):
     r"""Return nodes and weights over the time fraction spent in state 1.
 
-    Computed **exactly**, by the Feynman-Kac characteristic function of the
-    two-state process rather than by a closed-form density. For the generator
-    :math:`Q` and the indicator of state 1,
+    A molecule starts in state 1 with probability :math:`p_1` and leaves the states at the rates
+    :math:`a = K (1 - p_1)` and :math:`b = K p_1` per window. Summed over all numbers of
+    switches (alternating exponential dwell times), the fraction :math:`f` of the window spent
+    in state 1 has the density
 
     .. math::
 
-        \varphi(\omega) = \pi^{\mathsf T}
-            \exp\!\big(Q + i\omega\,\mathrm{diag}(1, 0)\big)\,\mathbf{1},
+        w(f) = e^{-a f - b (1-f)} \Big[ (p_1 a + p_2 b) I_0(z)
+             + \sqrt{\tfrac{ab}{f(1-f)}}\, (p_1 f + p_2 (1-f)) I_1(z) \Big],
+        \qquad z = 2 \sqrt{a b f (1-f)},
 
-    whose Fourier inverse is the distribution of the occupation fraction. The
-    two **boundary atoms** — a molecule that never switched during the window —
-    are subtracted before inverting and re-attached as nodes at exactly 0 and 1;
-    they are finite-probability events, not density, and dropping them loses the
-    static limit entirely.
+    and two atoms: a molecule that never switched has :math:`f = 1` (probability
+    :math:`p_1 e^{-a}`) or :math:`f = 0` (:math:`p_2 e^{-b}`).
 
-    This is used instead of :func:`two_state_time_fraction_pdf`, which is
-    **wrong away from equal populations**: with the standard boundary masses it
-    does not integrate to one (up to 1.36 at ``p1 = 0.2``, ``k_ex = 8``) and its
-    shape disagrees with a direct simulation of the telegraph process, with a
-    tilt that mirrors under ``p1 -> 1 - p1`` and vanishes at ``p1 = 0.5``. This
-    routine reproduces the same simulation to a total variation of 0.002 (the
-    simulation's own noise) and gives ``sum(w) == 1`` and ``E[f] == p1`` to
-    ~1e-5 for every ``p1`` and ``k_ex`` tested.
+    The density is smooth, and with :math:`f = \sin^2\theta` its exponential factor becomes
+    :math:`e^{-K \sin^2(\theta - \theta_0)}`. Gauss-Legendre nodes over the part of
+    :math:`\theta` where that is not negligible give the sum, the mean and the variance to
+    about 1e-6 with 41 nodes, at any exchange rate. An inversion of the characteristic function
+    on a regular grid, used before, rings at the edges of the density: at ``p1 = 0.1`` and
+    ``k_ex = 20`` its variance was 2.1 times the true one with 41 nodes, 1.2 times with 512.
 
     Parameters
     ----------
@@ -191,13 +191,12 @@ def two_state_occupation_quadrature(p1: float, k_ex: float, n_nodes: int = 1024)
         Dimensionless exchange rate ``(k1 + k2) * T``, the observation window in
         units of the relaxation time. Zero is the static limit.
     n_nodes : int
-        Grid size of the Fourier inversion. The error in ``E[f]`` falls as
-        ``1/n_nodes``; the default is accurate to ~2e-4 at strong exchange.
+        Number of nodes, the atom at 0 included.
 
     Returns
     -------
     fractions : numpy.ndarray
-        Time fractions in ``[0, 1]``, with the boundary atoms first and last.
+        Time fractions in ``[0, 1]``, ascending, with the boundary atoms first and last.
     weights : numpy.ndarray
         Normalised weights summing to one.
     """
@@ -206,35 +205,30 @@ def two_state_occupation_quadrature(p1: float, k_ex: float, n_nodes: int = 1024)
     k_ex = max(float(k_ex), 0.0)
     a, b = k_ex * p2, k_ex * p1  # 1->2 and 2->1 rates times the window
 
-    mass_1 = p1 * np.exp(-a)  # never left state 1  -> f = 1
-    mass_0 = p2 * np.exp(-b)  # never left state 2  -> f = 0
+    x, dx = _legendre(max(1, int(n_nodes) - 1))
+    centre = np.arcsin(np.sqrt(p1))
+    reach = np.arcsin(min(1.0, 6.0 / np.sqrt(k_ex))) if k_ex > 0.0 else 0.5 * np.pi
+    low, high = max(0.0, centre - reach), min(0.5 * np.pi, centre + reach)
+    theta = low + 0.5 * (high - low) * (x + 1.0)
+    sin, cos = np.sin(theta), np.cos(theta)
+    f = sin**2
+    z = 2.0 * np.sqrt(a * b) * sin * cos
+    # w(f) df/dtheta; i0e and i1e hold exp(-z), so nothing overflows at fast exchange
+    density = np.exp(-((np.sqrt(a) * sin - np.sqrt(b) * cos) ** 2)) * (
+        (p1 * a + p2 * b) * i0e(z) * 2.0 * sin * cos
+        + 2.0 * np.sqrt(a * b) * (p1 * f + p2 * cos**2) * i1e(z)
+    )
+    fractions = np.concatenate(([0.0], f, [1.0]))
+    weights = np.concatenate(
+        ([p2 * np.exp(-b)], density * dx * 0.5 * (high - low), [p1 * np.exp(-a)])
+    )
+    return fractions, weights / weights.sum()
 
-    m = int(n_nodes)
-    omega = 2.0 * np.pi * np.fft.fftfreq(m, d=1.0 / m)
 
-    # The matrix exponential of the 2x2 Feynman-Kac generator in closed form,
-    # so the whole frequency grid is one vectorised expression rather than a
-    # few hundred scipy calls -- this sits inside a fit's inner loop.
-    #     M = [[-a + i w, a], [b, -b]],  trace = -(a + b) + i w,  det = -i w b
-    # and for any 2x2, expm(M) = e^mu [cosh(d) I + sinh(d)/d (M - mu I)].
-    # Contracting with the stationary vector and 1 leaves a scalar formula,
-    # using  pi^T M 1 = i w p1  and  pi^T 1 = 1.
-    mu = 0.5 * (-(a + b) + 1j * omega)
-    delta = np.sqrt(mu * mu + 1j * omega * b)
-    # Written through exp(mu +- delta) rather than exp(mu)*cosh(delta): at fast
-    # exchange |delta| ~ |mu| ~ k_ex/2, so cosh overflows to inf while exp(mu)
-    # underflows to 0 and the product is nan. Re(mu +- delta) stays bounded.
-    plus, minus = np.exp(mu + delta), np.exp(mu - delta)
-    safe = np.where(np.abs(delta) < 1e-12, 1.0, delta)
-    ratio = np.where(np.abs(delta) < 1e-12, np.exp(mu), 0.5 * (plus - minus) / safe)
-    phi = 0.5 * (plus + minus) + ratio * (1j * omega * p1 - mu)
-    phi -= mass_1 * np.exp(1j * omega) + mass_0
-
-    density = np.maximum(np.real(np.fft.fft(phi)), 0.0)
-    fractions = np.concatenate(([0.0], np.arange(1, m) / m, [1.0]))
-    weights = np.concatenate(([mass_0], density[1:] / m, [mass_1]))
-    total = weights.sum()
-    return fractions, weights / total if total > 0 else weights
+@lru_cache(maxsize=16)
+def _legendre(n: int) -> tuple[np.ndarray, np.ndarray]:
+    """Return the Gauss-Legendre nodes and weights on ``[-1, 1]``."""
+    return np.polynomial.legendre.leggauss(n)
 
 
 class Pda2cDynamicTwoStateModel(Pda2cModelMixin, ModelCurve):
@@ -264,11 +258,9 @@ class Pda2cDynamicTwoStateModel(Pda2cModelMixin, ModelCurve):
         states : Pda2cDynamicStates, optional
             Two-state distance / occupancy / exchange group.
         n_grid : int
-            Grid size of the time-fraction distribution's Fourier inversion.
-            Its error falls as ``1/n_grid``; 512 is accurate to ~1e-4 in the
-            mean occupancy even at fast exchange. The previous default of 41
-            was sized for a direct density evaluation and is far too coarse
-            here.
+            Number of nodes over the time fraction
+            (:func:`two_state_occupation_quadrature`), each a species of the
+            histogram engine.
         **kwargs
             Forwarded to the parent constructor.
         """
@@ -355,9 +347,7 @@ class Pda2cDynamicTwoStateModel(Pda2cModelMixin, ModelCurve):
         K = self.transitions_per_window
 
         # Time-fraction distribution, including the two boundary atoms (a
-        # molecule that never switched). Computed exactly rather than from the
-        # closed-form density, which is not a distribution away from x1 = 0.5 --
-        # see two_state_occupation_quadrature.
+        # molecule that never switched).
         f, amps = two_state_occupation_quadrature(p1, K, n_nodes=self.n_grid)
         pch1 = f * pG1 + (1.0 - f) * pG2
 

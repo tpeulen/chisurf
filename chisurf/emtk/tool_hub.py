@@ -418,6 +418,8 @@ class ToolHubApp(ImApp):
             self.errors[role] = error
             return
         self.children[role] = child
+        if isinstance(getattr(child, "tour", None), EmTkGuidedTour):
+            child.tour.parent = self.tour  # the hub's tour may wait for a control of this tool
         mark_step(child)
         self._tell_mode(child)
         if role in self.uses_setup:
@@ -646,6 +648,7 @@ class ToolHubApp(ImApp):
         if self._pending_next:
             self._pending_next = False
             self.step(1)
+            self.tour.notify_used("next")  # only now: the tour's card is about the step it opened
             return
         if self._ff_queue:
             role = self._ff_queue.pop(0)
@@ -706,11 +709,14 @@ class ToolHubApp(ImApp):
         if panel is not None:
             return self.item_rects.get("nav." + panel["role"])
         child = self.child
-        rects = getattr(child, "item_rects", None) or {}
-        if key in rects:
-            x, y, w, h = rects[key]
-            return (x + self.child_box[0], y + self.child_box[1], w, h)
-        return None
+        rect = (getattr(child, "item_rects", None) or {}).get(key)
+        lookup = getattr(getattr(child, "tour", None), "get_target_rect", None)
+        if rect is None and callable(lookup):  # whatever the tool's own tour can point at
+            rect = lookup(key)
+        if rect is None:
+            return None
+        x, y, w, h = rect
+        return (x + self.child_box[0], y + self.child_box[1], w, h)
 
     def _tour_step(self, index, step):
         page = step.get("page")

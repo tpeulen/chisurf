@@ -2,6 +2,7 @@
   "id": "globalview",
   "version": "2.0.0",
   "display_name": "Tools:Views:Global View",
+  "keywords": ["network", "links", "factor graph", "global fit", "parameters", "graph"],
   "description": "Interactive network graph for visualizing and managing parameter relationships across fits in global analysis.",
   "authors": ["Thomas-Otavio Peulen"],
   "categories": ["Tools", "Views"],

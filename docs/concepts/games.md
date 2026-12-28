@@ -1,7 +1,7 @@
 ---
 type: Concept
 title: Games and generated round data
-description: How the native games use generated round state and fluorescence-themed displays without analysing experimental data.
+description: How the games use generated round state and fluorescence-themed displays without analysing experimental data.
 tags: [concepts, games]
 anchor: concept-games
 ---
@@ -9,7 +9,7 @@ anchor: concept-games
 (concept-games)=
 # Games and generated round data
 
-The five native games are recreational tools with fluorescence-themed displays.
+The five games are recreational tools with fluorescence-themed displays.
 They generate their own boards, pieces, balls or hidden targets. They do not load
 an experimental dataset, fit a model to observations, estimate measurement
 uncertainty or create an analysis result. The [Games workflow](../guides/95_games.md)

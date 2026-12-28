@@ -553,6 +553,12 @@ class _EnsembleSamplerBase:
             raise ValueError("the supplied log-probability does not have one entry per walker")
         if np.any(np.isnan(state.log_prob)):
             raise ValueError("the initial log-probability was NaN")
+        outside = ~np.isfinite(state.log_prob)
+        if np.any(outside):
+            # Such a walker never leaves its place, and its place would be counted as a sample.
+            raise ValueError(
+                f"{int(outside.sum())} of {self.nwalkers} walkers start where the probability is 0"
+            )
 
         thin_by = int(thin_by)
         if thin_by <= 0:
@@ -1078,14 +1084,15 @@ class EnsembleSliceSampler(_EnsembleSamplerBase):
         found : numpy.ndarray
             Boolean flags marking the walkers that landed on their slice.
         n_contract : int
-            Number of interval contractions, used for tuning.
+            Number of interval contractions of the walkers that landed, used for tuning.
         """
         n = len(x0)
         pending = np.ones(n, dtype=bool)
         new_x = np.array(x0, dtype=np.float64)
         new_log_prob = np.array(height, dtype=np.float64)
         blobs = None
-        n_contract = 0
+        contractions = np.zeros(n, dtype=int)
+        collapsed = np.zeros(n, dtype=bool)
 
         for _ in range(self.max_iter):
             if not np.any(pending):
@@ -1110,9 +1117,16 @@ class EnsembleSliceSampler(_EnsembleSamplerBase):
             shrink_left = u_miss < 0
             left[miss[shrink_left]] = u_miss[shrink_left]
             right[miss[~shrink_left]] = u_miss[~shrink_left]
-            n_contract += int(len(miss))
+            contractions[miss] += 1
+            # The interval shrank to the walker's own place: no other point is on the slice.
+            here = miss[np.all(probe[~on_slice] == x0[miss], axis=1)]
+            collapsed[here] = True
+            pending[here] = False
 
+        pending |= collapsed
         found = ~pending
+        # A walker that found nothing says nothing about the length scale.
+        n_contract = int(contractions[found].sum())
         if blobs is not None and np.any(pending):
             # Walkers that never landed keep their previous blobs; the caller
             # only writes back the ones that moved.

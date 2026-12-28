@@ -131,3 +131,15 @@ def test_an_empty_or_headers_only_file_is_an_empty_array(tmp_path):
     path = tmp_path / "headers.pdb"
     path.write_text("HEADER    NOTHING HERE\nEND\n")
     assert len(parse_pdb_native(str(path))) == 0
+
+
+def test_an_ensemble_is_its_first_model_not_all_atoms(tmp_path):
+    """Two models of one atom are one atom, as for the CHARMM reader."""
+    atom = "ATOM      1  CA  ALA A   1      %6.3f   0.000   0.000  1.00  0.00           C  \n"
+    path = tmp_path / "two.pdb"
+    path.write_text(
+        "MODEL        1\n" + atom % 1 + "ENDMDL\nMODEL        2\n" + atom % 2 + "ENDMDL\nEND\n",
+        encoding="utf-8",
+    )
+    atoms = parse_pdb_native(str(path))
+    assert len(atoms) == 1 and atoms["xyz"][0, 0] == 1.0

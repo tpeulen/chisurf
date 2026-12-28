@@ -1354,6 +1354,11 @@ class BurstAnalysisHubApp(ToolHubApp):
         if getattr(controller, "running", False):
             self._waiting.add("irf_bg")
             return
+        reading = (self.context.channel_settings or {}).get("tttr_reading") or {}
+        binning = max(1, int(reading.get("micro_time_binning") or 1))
+        if self._changed("irf_bg", "binning", binning):
+            # The MLE steps fit at the setup's binning: patterns of another one have another length.
+            child.model.micro_time_binning = binning
         if self._changed("irf_bg", "files", paths) or not child.model.files:
             if child.model.files:
                 child.model.clear()  # the patterns of the files before

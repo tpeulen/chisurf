@@ -7,12 +7,14 @@ something updates that fit too. This module is the push: given the fit an edit
 recomputed, it finds every other fit whose parameters reach that fit's
 parameters through a link -- directly, through a chain of links, or through an
 output parameter of a fit that is itself refreshed -- and updates each of them
-exactly once, masters before the followers that read them.
+exactly once, masters before the followers that read them. A model that computes
+from other models (a mixture of the species of other fits) follows them the same way.
 
 It is called where an edit is turned into a recomputation (the ``fit.update``
-service and action, the API's local paths and the GUI's no-transport fallback),
-not from :meth:`Fit.update` itself: a fit run, a scan and a sampler update a fit
-thousands of times, and none of those is an edit a follower has to see.
+service and action, the API's local paths and the GUI's no-transport fallback)
+and where a run has ended, not from :meth:`Fit.update` itself: a fit run, a scan
+and a sampler update a fit thousands of times, and none of those steps is an edit
+a follower has to see.
 
 Nothing here imports Qt.
 """
@@ -28,6 +30,19 @@ def _members(fit: typing.Any) -> list:
     """The local fits of *fit*: a group's members, otherwise the fit itself."""
     members = getattr(fit, "grouped_fits", None)
     return list(members) if members else [fit]
+
+
+def _moved(source: typing.Any) -> list:
+    """The local fits whose parameters an edit or a run of *source* changes: its members, and
+    those a global fit takes in."""
+    found: list = []
+    pending = [source]
+    while pending:
+        for member in _members(pending.pop()):
+            if all(member is not f for f in found):
+                found.append(member)
+                pending.extend(getattr(getattr(member, "model", None), "fits", None) or [])
+    return found
 
 
 def _parameters(member: typing.Any) -> list:
@@ -47,6 +62,11 @@ def _link_chain(parameter: typing.Any) -> typing.Iterator[typing.Any]:
         current = getattr(current, "link", None)
 
 
+def _models_read(member: typing.Any) -> list:
+    """The models whose output the model of *member* computes from."""
+    return list(getattr(getattr(member, "model", None), "source_models", None) or [])
+
+
 def link_followers(fits: typing.Sequence[typing.Any], source: typing.Any) -> list:
     """The local fits that must be recomputed after *source* was.
 
@@ -57,24 +77,26 @@ def link_followers(fits: typing.Sequence[typing.Any], source: typing.Any) -> lis
         by its members).
     source : Fit or FitGroup
         The fit an edit just recomputed. When it is a group, all its members
-        count as recomputed.
+        count as recomputed; for a global fit, the fits it takes in.
 
     Returns
     -------
     list
         Every local fit, other than *source*'s own, with a parameter whose link
-        chain reaches a parameter of *source* or of another fit in the result --
-        each once, ordered so a fit comes after every fit in the result it
-        follows. A cycle of links among the followers is broken in discovery
+        chain reaches a parameter of *source* or of another fit in the result, or
+        whose model reads theirs -- each once, ordered so a fit comes after every
+        fit in the result it follows. A cycle of links among the followers is broken in discovery
         order rather than refused.
     """
-    done = {id(m) for m in _members(source)}
+    moved = _moved(source)
+    done = {id(m) for m in moved}
     owner_of: dict[int, typing.Any] = {}
     candidates: list = []
-    for fit in list(fits or []) + [source]:
+    for fit in [*(fits or []), source, *moved]:
         for member in _members(fit):
             for parameter in _parameters(member):
                 owner_of.setdefault(id(parameter), member)
+            owner_of.setdefault(id(getattr(member, "model", None)), member)
             if id(member) not in done and all(member is not c for c in candidates):
                 candidates.append(member)
 
@@ -87,6 +109,10 @@ def link_followers(fits: typing.Sequence[typing.Any], source: typing.Any) -> lis
                 owner = owner_of.get(id(master))
                 if owner is not None and owner is not member:
                     masters.add(id(owner))
+        for model in _models_read(member):
+            owner = owner_of.get(id(model))
+            if owner is not None and owner is not member:
+                masters.add(id(owner))
         reads[id(member)] = masters
 
     # Everything reachable from the source, breadth first.

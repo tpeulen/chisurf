@@ -195,14 +195,17 @@ four-state fit settles at E = [0.20, 0.38, 0.50, 0.72], with the default two it
 recovers [0.10, 0.35, 0.55, 0.75]. Widen the scan range when the best model sits
 at either end of it.
 
-## Synthetic workflow check
+## The example
 
-The [ebFRET workflow](../guides/20_ebfret_binned_hmm.md) exposes a seeded
-40-trace, four-state example through `make_demo()`, returning the stacked raw
-`.dat` path. Parameters are recorded in JSON under settings-owned
-`demos/burst_ebfret`. Loading the example does not fit it; the tour waits for
-the real Load demo and Run actions. Input state levels are synthetic truth,
-not a guarantee that every fitting configuration recovers them.
+**Load example** of the [ebFRET tool](../guides/20_ebfret_binned_hmm.md)
+writes 40 simulated traces of 120 to 220 frames. Each molecule moves between
+four FRET levels, 0.10, 0.35, 0.55 and 0.75, with mean dwell times of 40, 25,
+30 and 50 frames. Donor and acceptor share a total intensity of 400, and each
+channel has Gaussian noise of 25. The file `simulated-K04-demo-raw-stacked.dat`
+is written, with its parameters in a JSON file beside it, into the folder
+`demos/burst_ebfret` of the settings directory. Loading the example does not
+fit it; press **Run**. The four levels are the truth of the simulation. Whether
+a fit returns them depends on its settings (see the restarts above).
 
 ## See also
 
@@ -220,12 +223,11 @@ not a guarantee that every fitting configuration recovers them.
   variational method it builds on; {cite}`blanco2010` on reading
   transition-density plots.
 
-### Window and export
+### Export
 
-The window opens with 1100 × 720 pixels and restores its last size. The
-Channels form of the trace export offers the donor, acceptor, FRET and Viterbi
-traces. What is shown does not change the variational calculation. The [binned-trace workflow](../guides/20_ebfret_binned_hmm.md)
-illustrates the real in-process backend on the authored four-level demo, with
-recovered centers qualified separately from the known simulation values.
-Comparing plotted traces requires a fixed selected series because backend
-progress can change the current index.
+**File → Export → Traces** asks which columns to write: **Donor**,
+**Acceptor**, **FRET**, **Viterbi State** (the number of the most likely state
+in each frame) and **Viterbi Mean** (the centre of that state). **File → Export
+→ Analysis Summary** writes a summary of the analysis, and **File → Export →
+Single-molecule Dataset (SMD)** a file in the SMD format (`.mat`, `.json` or
+`.json.gz`).

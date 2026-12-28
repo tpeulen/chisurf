@@ -8,6 +8,8 @@ IMP work to :mod:`...core.imp_engine`.
 
 from __future__ import annotations
 
+import math
+
 from ..core import imp_engine
 from .models import (
     DockRequest,
@@ -139,18 +141,25 @@ def score(req: ScoreRequest | dict) -> dict:
 
 
 def screen(req: ScreenRequest | dict) -> dict:
-    """Score and rank a structure library."""
+    """Score and rank a structure library; the structures without a score are named apart."""
     r = _as(ScreenRequest, req)
-    ranked = imp_engine.screen(
+    rows = imp_engine.screen(
         r.pdb_inputs,
         r.fps_json,
         score_set=r.score_set,
         output_csv=r.output_csv,
     )
+    ranked = [{"pdb": row.pop("path"), **row} for row in rows]
+    failed = [row["pdb"] for row in ranked if not math.isfinite(row["score"])]
+    ranked = [row for row in ranked if math.isfinite(row["score"])]
+    message = f"ranked {len(ranked)} structures"
+    if failed:
+        message += f", {len(failed)} could not be scored (first: {failed[0]})"
     return OperationResult(
-        status="ok",
+        status="ok" if ranked else "error",
         operation="screen",
-        data={"ranked": [{"pdb": p, "score": s} for p, s in ranked], "output_csv": r.output_csv},
+        data={"ranked": ranked, "failed": failed, "output_csv": r.output_csv},
+        message=message,
     ).to_dict()
 
 

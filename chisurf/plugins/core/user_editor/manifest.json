@@ -2,6 +2,7 @@
   "id": "user_editor",
   "version": "1.0.0",
   "display_name": "Setup:User Editor",
+  "keywords": ["account", "name", "MMFDB", "person", "laboratory"],
   "description": "Manage the users registered in the MMFDB: create, edit and remove accounts.",
   "authors": [
     "Thomas-Otavio Peulen"
@@ -23,5 +24,6 @@
   "optional_requires": {
     "mmfdb_admin": "*"
   },
-  "menu_hidden": true
+  "menu_hidden": true,
+  "opened_from": "setup"
 }

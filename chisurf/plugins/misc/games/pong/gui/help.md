@@ -1,36 +1,24 @@
 # Pong
 
-Return the ball with a paddle and score when the other side misses. The colour
-and wavelength cues are game mechanics, not a fluorescence measurement or an
-analysis result. The game supplies the court and round without external data.
+Return the ball with your paddle; you score when the other side misses it. The game is a pastime: its colours and lifetimes are rules of the game, not measurements.
 
-## Controls
+## Steps
 
-- Hold Up/Down (or Left/Right) to move the first paddle.
-- Press M to switch between the computer opponent and two-player mode. In
-  two-player mode, W/S moves the second paddle.
-- Drag inside the appropriate half of the court to move that paddle; the second
-  paddle is controlled this way only in two-player mode.
-- P pauses or resumes; R or Esc restarts (Esc discards the current round, like R). After a winner is declared, Enter or Space
-  starts another round.
-- N changes the game's mute flag. Sound in the header controls a supplied audio
-  output, when one is available.
+- Up and Down move your paddle while you hold them; you can also drag it.
+- M changes between a computer opponent and two players. The second player uses W and S.
+- P pauses and continues. Enter or Space starts the next round after a win.
+- [Restart](chisurf:tool/pong#restart_game), or the key R, starts a new round. A running round is lost.
 
-## Reading the round
+## Results
 
-The score and rally describe this round only. Changing the opponent mode changes
-who controls the second paddle; it does not load a different dataset. Restart
-starts a fresh round. Guide waits for your Restart and Help clicks rather than
-pressing them for you.
+The score is shown above the court. The round waits while you look at another game.
 
-## State and sound
+## Problems
 
-The native host can restore the saved round and window size. The Games window
-keeps the round while you visit another game. Focus loss clears both players'
-held and pending input. Sound is unavailable without an optional supplied audio
-output. If one is supplied through Python, losing focus silences it without
-changing the saved Sound preference; closing the game releases it once.
+- The keys do nothing: click into the game first.
+- There is no sound: the games in ChiSurf have no sound output.
 
-## Further reading
+## Learn more
 
-[Games: controls, native windows and saved rounds](docs/guides/95_games.md).
+- Theory: [Games and generated round data](docs/concepts/games.md)
+- Guide: [Games: a break between fits](docs/guides/95_games.md)

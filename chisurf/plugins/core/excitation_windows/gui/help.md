@@ -1,9 +1,15 @@
-# Setup: Excitation Windows
+# Excitation Windows
 
-Finds the excitation pulses of a measurement and proposes the windows a PIE or µs-ALEX analysis
-needs -- and checks the windows a detector setup already has against the data.
+Find the laser pulses in a measurement, get the excitation windows that a PIE or µs-ALEX analysis needs, and check whether the windows of a detector setup fit the data.
 
-## What it detects
+## Steps
+
+1. Pick a **Measurement**, or press [Load example](chisurf:example/excitation_windows). If you want to check a setup, pick it under [Setup to check](chisurf:tool/excitation_windows#setup_input).
+2. Press **Detect**.
+3. Compare the [detected windows with those of the setup](chisurf:tool/excitation_windows#window_rows) in the plot and in the table.
+4. Press [Use detected windows](chisurf:tool/excitation_windows#accept) to save the setup with them, or **Keep current windows**.
+
+## Results
 
 * **PIE / nsALEX** (the lasers alternate within one sync period): every excitation pulse is a
   *rising edge* in the micro-time decays. Two pulses give the windows **prompt** (donor
@@ -18,7 +24,7 @@ needs -- and checks the windows a detector setup already has against the data.
 
 ## Controls
 
-| Control | Does |
+| Control | What it does |
 |---|---|
 | **Setup to check** | A detector setup of the workspace. Its windows are converted to the data's channel width (its *Microtime res.*) and checked. |
 | **Measurement** | A photon stream of the workspace; drop a TTTR file on ChiSurf to add one. |
@@ -27,7 +33,9 @@ needs -- and checks the windows a detector setup already has against the data.
 | **Use detected windows** | Saves the setup with the detected windows into the workspace. |
 | **Keep current windows** | Changes nothing. |
 
-## What the check reports
+## Problems
+
+The check reports:
 
 A window outside the data's channel range, a pulse no window holds, a window boundary inside a
 pulse, a window holding two pulses, *prompt* and *delayed* swapped, a window without photons, and
@@ -43,7 +51,8 @@ csc windows detect run.ptu
 csc windows check run.ptu --setup my.setup.json --write fixed.setup.json
 ```
 
-## Further reading
+## Learn more
 
-* [Excitation windows: method](docs/concepts/excitation_windows.md)
-* [Detecting and checking excitation windows](docs/guides/115_excitation_windows.md)
+- Introduction: [Introduction to single-molecule burst analysis](docs/getting_started/intro_bursts.md)
+- Theory: [Excitation windows](docs/concepts/excitation_windows.md)
+- Guide: [Detecting and checking excitation windows](docs/guides/115_excitation_windows.md)

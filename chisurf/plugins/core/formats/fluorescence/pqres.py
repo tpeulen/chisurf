@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 import struct
 from typing import Any
 
@@ -223,6 +224,21 @@ def _companion(curves: dict, base: str, suffix: str, size: int):
     return None
 
 
+#: The detectors of a correlation curve in the order the file's comment lists them.
+_CURVE_DETECTORS = {"VarAutoFCSA": (0,), "VarAutoFCSB": (1,), "VarFCCSCurve": (0, 1)}
+
+
+def _detector_rates(comment) -> list[float]:
+    """Mean count rate (kHz) of every detector named in the comment of a result file.
+
+    SymPhoTime writes no tag for it, only the text the user saw: a block ``Data Channel: 1``
+    with a line ``Average: 535.81 kcps`` per detector.
+    """
+    blocks = re.split(r"Data Channel:", str(comment or ""))[1:]
+    found = [re.search(r"Average:\s*([0-9.]+)\s*kcps", block) for block in blocks]
+    return [float(match.group(1)) for match in found if match]
+
+
 def read_pqres_fcs(filename: str, verbose: bool = False, **kwargs) -> list:
     """Read the FCS curves of a PicoQuant SymPhoTime ``.pqres`` result file.
 
@@ -246,37 +262,41 @@ def read_pqres_fcs(filename: str, verbose: bool = False, **kwargs) -> list:
     -------
     list of dict
         One entry per curve, with ``correlation_times``,
-        ``correlation_amplitudes``, ``correlation_amplitude_weights``,
-        ``measurement_id`` and ``filename``.
+        ``correlation_amplitudes``, ``measurement_id`` and ``filename``. The lag times are in
+        milliseconds, the unit of every FCS model (the file has seconds). The weights, the
+        acquisition time and the count rate are there only where the file has them.
     """
     reader = PQResReader(filename)
     curves = reader.get_curves()
+    rates = _detector_rates(reader.get_tag("File_Comment", ""))
+    duration = reader.get_tag("MeasDesc_AcquisitionTime", None)
     out = []
     for name in sorted(curves):
         if not _is_correlation_curve(name, curves):
             continue
         curve = curves[name]
-        x = np.asarray(curve["X"], dtype=np.float64)
         y = np.asarray(curve["Y"], dtype=np.float64)
+        entry: dict[str, Any] = {
+            "filename": filename,
+            "measurement_id": str(name),
+            "correlation_times": np.asarray(curve["X"], dtype=np.float64) * 1e3,
+            "correlation_amplitudes": y,
+        }
+        # SymPhoTime stores the per-point standard deviation, the FCS stack weights by 1/sigma.
+        # Without one the key is left out: ``read_fcs`` then uses its photon-noise weights.
         std = _companion(curves, name, "StdDev", y.size)
-        # SymPhoTime stores the per-point standard deviation; the FCS stack
-        # weights by 1/sigma. Where it is absent or zero the dispatcher falls
-        # back to Suren photon-noise weights.
         if std is not None and np.any(std > 0):
             weights = np.zeros_like(std)
             np.divide(1.0, std, out=weights, where=std > 0)
-        else:
-            weights = np.ones_like(y)
-        out.append(
-            {
-                "filename": filename,
-                "measurement_id": str(name),
-                "correlation_times": x,
-                "correlation_amplitudes": y,
-                "correlation_amplitude_weights": weights,
-                "acquisition_time": reader.get_tag("MeasDesc_AcquisitionTime", 0.0),
-            }
-        )
+            entry["correlation_amplitude_weights"] = weights
+        if duration:
+            entry["acquisition_time"] = float(duration)
+        detectors = _CURVE_DETECTORS.get(name, ())
+        if detectors and max(detectors) < len(rates):
+            entry["mean_count_rate"] = float(np.mean([rates[i] for i in detectors]))
+            entry["mean_count_rate_semantics"] = "per_detector_mean"
+            entry["detector_count"] = len(detectors)
+        out.append(entry)
     return out
 
 

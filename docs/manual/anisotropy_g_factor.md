@@ -1,11 +1,11 @@
 ---
 type: Manual Page
-title: g-factor and depolarisation factors from two dyes
-description: Worked example, a joint fit of a small fast-rotating dye and a large slow one gives the g-factor and the mixing factors l1 and l2 of a polarised set-up.
+title: G-factor and depolarisation factors from two dyes
+description: Worked example, a joint fit of a small fast-rotating dye and a large slow one gives the G-factor and the mixing factors l1 and l2 of a polarised set-up.
 tags: [manual, anisotropy, calibration]
 ---
 
-# g-factor and depolarisation factors from two dyes
+# G-factor and depolarisation factors from two dyes
 
 A microscope changes the polarisation of the light in two ways, and both change the measured
 anisotropy:

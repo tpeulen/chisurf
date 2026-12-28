@@ -1,7 +1,15 @@
 # AI Settings
 
-One endpoint per provider, with separate models for text and for image
-generation. ChiSurf uses these settings for the agent panel in the code editor,
+Choose which language model the assistant of ChiSurf uses, on your computer or from a provider in the web.
+
+## Steps
+
+1. Choose the [Provider](chisurf:tool/ai_settings#provider).
+2. For a provider in the web, paste the [API key](chisurf:tool/ai_settings#api_key).
+3. Press [Fetch models](chisurf:tool/ai_settings#fetch_models) and pick a [text model](chisurf:tool/ai_settings#text_model).
+4. Press [Test connection](chisurf:tool/ai_settings#test_connection).
+
+With a provider in the web, your questions and a summary of the open session are sent to it. ChiSurf uses these settings for the agent panel in the code editor,
 for AI-assisted curve triage, and for generating plugin icons.
 
 ## Providers
@@ -58,8 +66,7 @@ ChiSurf settings directory.
   top-k 50, repetition penalty 1.1). LFM3 reasons before it answers, so the
   token limit covers that reasoning as well. Turning reasoning off
   (`"reasoning": false` in the local block of `ai_api_settings.json`) makes
-  each step about three times faster but the model loses its way in
-  multi-step jobs — measured, half the routine analyses then fail.
+  each step about three times faster, but then about half of the usual analyses with several steps fail.
 
 LFM3 is small. It drives the routine chains — load, fit, report — well; for a
 long open-ended analysis a hosted model is the stronger choice.
@@ -93,13 +100,15 @@ edit). **Reset** puts the provider's fields back to their defaults without
 saving; press **Save** to keep them. The result of each action appears in the
 line under the buttons.
 
-### Test connection
+## Problems
 
 Asks the endpoint for its model list. It checks that the URL is reachable and
 the key is accepted; it does not check that the model you selected can actually
 run. A failure names what went wrong — a bad host, a rejected key, or an
 endpoint that does not publish a model list.
 
-## Further reading
+## Learn more
 
-- [Settings reference](docs/reference/settings.md)
+- Theory: [The application shell: settings, interface, account and help](docs/concepts/application_shell.md)
+- Guide: [The Settings window: one list, every settings panel](docs/guides/97_settings_hub.md)
+- Manual: [ChiSurf Global Settings](docs/reference/settings.md)

@@ -20,6 +20,11 @@ from tttrlib import micro_time_mask
 import chisurf.logging
 from chisurf.core.fluorescence.channels import channel_mask
 
+#: Where the tail fit starts when no window is given, as a fraction of the longest interval:
+#: PAM's ``dt > max(dt)/5``. The longest interval is one outlier, so a fit from 80 % of it on
+#: sees a few bins of one count each: 0.28 kHz for a simulated background of 2 kHz.
+TAIL_FRACTION = 0.2
+
 
 @dataclass
 class BackgroundDiagnostics:
@@ -226,7 +231,7 @@ def interphoton_time_diagnostics(
     dt_ms: np.ndarray,
     *,
     binsize_ms: float = 0.1,
-    tail_fraction: float = 0.2,
+    tail_fraction: float = TAIL_FRACTION,
     min_counts: int = 1,
     tail_range_ms=None,
 ) -> BackgroundDiagnostics:
@@ -251,7 +256,7 @@ def estimate_background_from_interphoton_times(
     dt_ms: np.ndarray,
     *,
     binsize_ms: float = 0.1,
-    tail_fraction: float = 0.2,
+    tail_fraction: float = TAIL_FRACTION,
     min_counts: int = 1,
     tail_range_ms=None,
 ) -> float:
@@ -305,7 +310,7 @@ def estimate_background_from_bursts(
     detectors: Mapping[str, Mapping[str, Any]],
     *,
     binsize_ms: float = 0.1,
-    tail_fraction: float = 0.8,
+    tail_fraction: float = TAIL_FRACTION,
     min_counts: int = 1,
     warnings: list[str] | None = None,
     micro_time_resolution_ps: float | None = None,
@@ -331,7 +336,8 @@ def estimate_background_from_bursts(
     binsize_ms : float, optional
         Histogram bin width in milliseconds. Default is 0.1 ms.
     tail_fraction : float, optional
-        Fraction of the histogram range used for the tail fit.
+        Where the tail fit starts, as a fraction of the longest interval
+        (:data:`TAIL_FRACTION`).
     min_counts : int, optional
         Minimum number of counts per histogram bin for inclusion in the
         fit.
@@ -440,7 +446,7 @@ def background_diagnostics_from_bursts(
     detectors: Mapping[str, Mapping[str, Any]],
     *,
     binsize_ms: float = 0.1,
-    tail_fraction: float = 0.8,
+    tail_fraction: float = TAIL_FRACTION,
     min_counts: int = 1,
     warnings: list[str] | None = None,
     micro_time_resolution_ps: float | None = None,

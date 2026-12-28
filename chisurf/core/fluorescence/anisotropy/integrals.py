@@ -50,9 +50,11 @@ def perrin_steady_state_anisotropy(
 def compute_g_factor_isotropic(
     s_p,
     s_s,
-    axis: int | None = None,
 ) -> float:
-    """Compute the G-factor assuming isotropic rotational diffusion.
+    """Compute the G-factor of a sample whose emission is not polarised.
+
+    The VV/VH sensitivity ratio, the convention of :func:`compute_g_factor_perrin` (its
+    limit for fast rotation) and :func:`anisotropy_from_integrals`.
 
     Parameters
     ----------
@@ -60,8 +62,6 @@ def compute_g_factor_isotropic(
         VV signal intensities.
     s_s : array-like
         VH signal intensities.
-    axis : int, optional
-        Axis along which to sum. If None, sums over all elements.
 
     Returns
     -------
@@ -71,15 +71,13 @@ def compute_g_factor_isotropic(
     Raises
     ------
     ZeroDivisionError
-        If the sum of the VV signal is zero.
+        If the sum of the VH signal is zero.
     """
-    sp = np.asarray(s_p, dtype=float)
-    ss = np.asarray(s_s, dtype=float)
-    num = float(np.sum(ss, axis=axis))
-    den = float(np.sum(sp, axis=axis))
-    if den == 0.0:
-        raise ZeroDivisionError("Cannot compute G: sum(S_p) is zero")
-    return num / den
+    sp = float(np.sum(np.asarray(s_p, dtype=float)))
+    ss = float(np.sum(np.asarray(s_s, dtype=float)))
+    if ss == 0.0:
+        raise ZeroDivisionError("Cannot compute G: sum(S_s) is zero")
+    return sp / ss
 
 
 def compute_g_factor_perrin(
@@ -90,14 +88,13 @@ def compute_g_factor_perrin(
     r0: float = 0.38,
     l1: float = 0.0,
     l2: float = 0.0,
-    axis: int | None = None,
 ) -> float:
     """Compute G from integrated channels using Perrin-corrected anisotropy.
 
     Uses Eq. (2.4-22) solved for G with r = r0 / (1 + tau/rho).
     """
-    sp = float(np.sum(np.asarray(s_p, dtype=float), axis=axis))
-    ss = float(np.sum(np.asarray(s_s, dtype=float), axis=axis))
+    sp = float(np.sum(np.asarray(s_p, dtype=float)))
+    ss = float(np.sum(np.asarray(s_s, dtype=float)))
     if sp == 0.0:
         raise ZeroDivisionError("Cannot compute G: sum(S_p) is zero")
     r = perrin_steady_state_anisotropy(tau=tau, rho=rho, r0=r0)
@@ -124,7 +121,6 @@ def anisotropy_from_integrals(
     gamma: float = 0.0,
     B_p: float = 0.0,
     B_s: float = 0.0,
-    axis: int | None = None,
     scatter_corrected: bool = False,
 ) -> AnisotropyResult:
     """Compute anisotropy from integrated signal intensities.
@@ -147,8 +143,6 @@ def anisotropy_from_integrals(
         Background for VV channel (default 0.0).
     B_s : float, optional
         Background for VH channel (default 0.0).
-    axis : int, optional
-        Axis along which to sum signal arrays.
     scatter_corrected : bool, optional
         If True, apply scatter correction (default False).
 
@@ -168,8 +162,8 @@ def anisotropy_from_integrals(
     if g <= 0.0:
         raise ValueError("G must be > 0")
 
-    sp = float(np.sum(np.asarray(s_p, dtype=float), axis=axis))
-    ss = float(np.sum(np.asarray(s_s, dtype=float), axis=axis))
+    sp = float(np.sum(np.asarray(s_p, dtype=float)))
+    ss = float(np.sum(np.asarray(s_s, dtype=float)))
 
     # r = (Sp - G Ss) / ((1 - 3 l2) Sp + (2 - 3 l1) G Ss)  -- Schaffer/Eggeling.
     num_e = sp - g * ss
@@ -181,18 +175,19 @@ def anisotropy_from_integrals(
     if not scatter_corrected:
         return AnisotropyResult(r_e=float(r_e), r_s=None, G=g, chi=None, S_ges=None)
 
-    den_chi = g * float(B_p) + 2.0 * float(B_s)
+    den_chi = float(B_p) + 2.0 * g * float(B_s)
     if den_chi == 0.0:
         raise ZeroDivisionError("Denominator in chi is zero")
-    chi = (2.0 * float(B_s)) / den_chi
-    s_ges = g * sp + 2.0 * ss
+    chi = (2.0 * g * float(B_s)) / den_chi
+    s_ges = sp + 2.0 * g * ss
 
-    num_s = (g * sp - ss) - float(gamma) * (1.0 - 1.5 * chi) * s_ges
-    den_s = (
-        (1.0 - 3.0 * float(l2)) * g * sp
-        + (2.0 - 3.0 * float(l1)) * ss
-        - float(gamma) * (1.0 - 3.0 * float(l2) - 1.5 * chi * (1.0 - 2.0 * float(l2))) * s_ges
-    )
+    # The scattered light is the fraction gamma of the total intensity Sp + 2 G Ss, chi of it
+    # perpendicular; the anisotropy is that of what is left.
+    scatter = float(gamma) * s_ges
+    parallel = sp - (1.0 - chi) * scatter
+    perpendicular = g * ss - 0.5 * chi * scatter
+    num_s = parallel - perpendicular
+    den_s = (1.0 - 3.0 * float(l2)) * parallel + (2.0 - 3.0 * float(l1)) * perpendicular
     if den_s == 0.0:
         raise ZeroDivisionError("Denominator in r_S is zero")
     r_s = num_s / den_s

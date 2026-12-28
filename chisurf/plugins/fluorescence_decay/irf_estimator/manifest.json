@@ -5,6 +5,7 @@
     "formats": "*"
   },
   "display_name": "Spectroscopy:Decay:IRF Estimation",
+  "keywords": ["instrument response", "prompt", "scatter", "deconvolution", "blind IRF"],
   "icon": "⚡",
   "description": "Blind IRF estimation from a fluorescence decay: the lifetimes of its tail, then the IRF by Richardson-Lucy deconvolution.",
   "authors": [

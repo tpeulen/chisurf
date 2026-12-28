@@ -191,3 +191,71 @@ def test_cli_lists_columns(burst_table):
     result = CliRunner().invoke(cli, [str(burst_table), "--list-columns"])
     assert result.exit_code == 0
     assert "Tau (G|G)" in result.output
+
+
+def test_the_light_path_is_asked_for_the_detectors_of_the_setup(monkeypatch):
+    """It was asked for "number of photons (g|g)", which no light path has: gamma nan, alpha 0."""
+    from chisurf.plugins.burst.accurate_fret import core
+    from chisurf.plugins.burst.accurate_fret.gui.view_model import AccurateFretViewModel
+
+    asked = {}
+
+    def prior(operation_id, **kwargs):
+        asked.update(kwargs)
+        return {}
+
+    monkeypatch.setattr(core, "lightpath_prior", prior)
+    model = AccurateFretViewModel()
+    model.detectors = {"R|R": {}, "R|G": {}, "G|G": {}}
+    model._lightpaths = [{"name": "bench", "operation_id": "op"}]
+    model.lightpath_name = "bench"
+    assert model._lightpath_argument() is not None, model.results_text
+    assert (asked["green_detector"], asked["red_detector"]) == ("G|G", "R|G")
+
+
+def test_the_quantum_yields_of_the_light_path_enter_gamma_once(monkeypatch):
+    """gamma = 0.4 * 0.3 / (0.5 * 0.8) = 0.3, from the panel to the start value of the calibration.
+
+    The emission matrix of a simulated light path has the yields in it. 1 in the panel is
+    "not set"; the same yields typed there change nothing, another one takes its place.
+    """
+    from chisurf.core.fluorescence.fret.calibration import (
+        CalibrationParameters,
+        set_priors_from_lightpath,
+    )
+    from chisurf.plugins.burst.accurate_fret.gui.view_model import AccurateFretViewModel
+    from chisurf.plugins.core.lightpath_simulator.core import workflow
+
+    qy_d, qy_a = 0.8, 0.3
+    matrices = {
+        "excitation": {
+            "rows": ["488 nm", "640 nm"],
+            "columns": ["Alpha 640", "Zeta 488"],
+            "values": [[2000.0, 80000.0], [200000.0, 0.0]],
+        },
+        "emission": {
+            "rows": ["Alpha 640", "Zeta 488"],
+            "columns": ["G|G", "R|G"],
+            "values": [[0.0, 0.4 * qy_a], [0.5 * qy_d, 0.04 * qy_d]],
+            "value": "relative_detection_per_excitation",
+            "quantum_yields": {"Alpha 640": qy_a, "Zeta 488": qy_d},
+        },
+    }
+    monkeypatch.setattr(workflow, "get_lightpath", lambda *a: {"crosstalk_matrices": matrices})
+    model = AccurateFretViewModel()
+    model.detectors = {"R|R": {}, "R|G": {}, "G|G": {}}
+    model._lightpaths = [{"name": "bench", "operation_id": "op"}]
+    model.lightpath_name = "bench"
+
+    def factors():
+        arguments = model._lightpath_argument()
+        assert arguments is not None, model.results_text
+        return set_priors_from_lightpath(CalibrationParameters(), **arguments)
+
+    found = factors()
+    assert found["gamma"] == pytest.approx(0.3)
+    assert found["alpha"] == pytest.approx(0.08) and found["delta"] == pytest.approx(0.01)
+    model.quantum_yield_donor, model.quantum_yield_acceptor = qy_d, qy_a
+    assert factors()["gamma"] == pytest.approx(0.3)
+    model.quantum_yield_acceptor = 2 * qy_a
+    assert factors()["gamma"] == pytest.approx(0.6)

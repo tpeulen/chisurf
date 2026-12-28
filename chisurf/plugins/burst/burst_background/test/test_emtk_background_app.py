@@ -100,7 +100,11 @@ def test_pick_from_the_workspace_and_estimate_by_presses_and_frames(measurement,
             )
             # The pick lands at the end of a frame; the next frame lays out the moved rows.
             _draw(app, size, n=1, painter=PixelPainter)
-            step = next(i for i, st in enumerate(app.bg_gui.tour.steps) if st.get("await"))
+            step = next(
+                i
+                for i, st in enumerate(app.bg_gui.tour.steps)
+                if st.get("await") and app.bg_gui.tour._target_key(st.get("target")) == "bg_run"
+            )
             app.bg_gui.tour.start(step)
             assert app.bg_gui.tour.awaiting  # "Run it" waits for Estimate
             press("bg_run")

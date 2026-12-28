@@ -16,7 +16,6 @@ from emtk.file_dialog import FileDialog
 from emtk.i18n import tr
 from tttrlib import setup_channel_map
 
-from chisurf.core.data_io.detector_setups import setup_lut_open_kwargs
 from chisurf.core.fluorescence.excitation import (
     WindowsPreflightMixin,
     format_ranges,
@@ -28,7 +27,7 @@ from chisurf.plugins.core.formats.staging import TTTR_EXTENSIONS, open_tttr
 from chisurf.plugins.tttr.tttr_splitter.gui.jobs import BackgroundJob
 from chisurf.plugins.tttr.workspace_io import NamedWorkspaceInput
 
-from ..counting import window_check
+from ..counting import reading_of, window_check
 from .app import CountRateApp
 from .view_model import CountRateViewModel
 
@@ -222,16 +221,9 @@ class CountRateController(WindowsPreflightMixin):
         model.channels_provider = lambda: channels
         setup = deepcopy(self.channel_editor.model.get_settings())
         model.setup = setup
-        reading = setup_lut_open_kwargs(setup)
-        timing = setup.get("tttr_reading") or {}
-        if timing.get("override_timing") and float(timing.get("macro_time_resolution", 0) or 0) > 0:
-            model.macro_resolution_override = float(timing["macro_time_resolution"]) * 1e-9
-        routine = (setup.get("tttr_reading") or {}).get("file_type")
-        routine = None if routine in (None, "", "auto", "Auto") else routine
+        reading, model.macro_resolution_override = reading_of(setup)
         model.loader = self.reader or (
-            lambda path: open_tttr(
-                path, routine=routine, cancel_cb=self.job.cancelled.is_set, **reading
-            )
+            lambda path: open_tttr(path, cancel_cb=self.job.cancelled.is_set, **reading)
         )
         if model.can_compute():
             self.message = (

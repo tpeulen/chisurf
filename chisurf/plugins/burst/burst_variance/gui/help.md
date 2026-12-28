@@ -1,4 +1,19 @@
-# Burst variance analysis
+# Burst Variance
+
+Find out whether molecules change while they cross the focus, and whether the change is one of the distance (FRET), of the dyes (stoichiometry) or of their mobility (anisotropy).
+
+## What goes in
+
+A burst run of the Datasets, with PIE or ALEX data for the stoichiometry and separate VV and VH channels for the anisotropy. [Load example](chisurf:example/burst_variance) brings one.
+
+## Steps
+
+1. Pick the [burst run](chisurf:tool/burst_variance#workspace_input_rows) and press **Use selected**.
+2. Set the [photons per slice](chisurf:tool/burst_variance#bva__photons_per_slice).
+3. Press [Run](chisurf:tool/burst_variance#run).
+4. Read the [FRET plot](chisurf:tool/burst_variance#bva_plot) first, then the [combined map](chisurf:tool/burst_variance#tab_3), which separates a change of distance from bleaching.
+
+## How it works
 
 A static molecule keeps its FRET efficiency, its stoichiometry and its anisotropy while it crosses
 the focus. This tool tests them for every burst of a burst run: it cuts each burst into slices,
@@ -54,7 +69,7 @@ The diagnostics (dynamic fraction, φ₀, quantile, slice settings, engine) are 
 operations, not as columns. In ndX the *static BVA* and *static SVA* cut templates select
 `BVA Class == 1` and `SVA Class == 1`.
 
-## Plots
+## Results
 
 - **FRET variance (BVA)**: SD(Proximity Ratio) against the mean proximity ratio; red = dynamic.
 - **Stoichiometry variance (SVA)**: SD(Sapp) against S, with the shot-noise curve and √φ₀ times it.
@@ -63,7 +78,13 @@ operations, not as columns. In ndX the *static BVA* and *static SVA* cut templat
 - **Combined map**: SD(Sapp) against SD(Proximity Ratio). Bursts dynamic in E only, in green, are
   conformational dynamics; bursts dynamic in S (purple, red) are photophysics or coincidences.
 
-## Headless
+## Problems
+
+- Many bursts are *untested*: they have too few photons for two slices. Use smaller slices or longer bursts.
+- No burst is dynamic although the molecule switches: a switch faster than the time of a slice averages out. Use smaller slices, or [2CDE](chisurf:tool/burst_2cde).
+- Everything is dynamic: the background is missing, or its rate changes. Tick **Background-aware bounds**.
+
+## Scripts
 
 ```bash
 csc burst-variance run m.pto/<run> --setup setup.json --as-json
@@ -76,8 +97,11 @@ results, notes = variance.analyse_run("m.pto/<run>")  # every declared analysis;
 results["sva"][""].summary()  # tested / static / dynamic
 ```
 
-## Further reading
+## Learn more
 
-- [Burst variance analysis](docs/concepts/burst_variance.md)
-- [Stoichiometry variance analysis](docs/concepts/sva.md)
-- {cite}`torella2011` — burst variance analysis (BVA).
+- Introduction: [Introduction to single-molecule burst analysis](docs/getting_started/intro_bursts.md)
+- Theory: [Burst variance analysis: one engine for BVA, SVA and AVA](docs/concepts/burst_variance.md)
+- Theory: [Stoichiometry variance analysis (SVA)](docs/concepts/sva.md)
+- Guide: [Burst variance: BVA, SVA and AVA in one tool](docs/guides/119_burst_variance.md)
+- Guide: [Burst Variance Analysis (BVA)](docs/guides/08_burst_variance_analysis.md)
+- Literature: {cite}`torella2011`
