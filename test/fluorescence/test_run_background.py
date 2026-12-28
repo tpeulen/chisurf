@@ -17,7 +17,7 @@ RUN = "sliding_window_All 0.1500#60"
 RES_S = 1e-7
 
 
-def _photons(seed=2, seconds=200.0, rates=(1.2, 0.8)):
+def _photons(seed=2, seconds=200.0, rates=(1.2, 0.8), bursts_hz=0.5):
     """A flat background on two detectors (channels 0, 1) and bright bursts on both."""
     rng = np.random.default_rng(seed)
     times, channels, bursts = [], [], []
@@ -25,7 +25,7 @@ def _photons(seed=2, seconds=200.0, rates=(1.2, 0.8)):
         t = rng.random(rng.poisson(khz * 1e3 * seconds)) * seconds
         times.append(t)
         channels.append(np.full(t.size, ch))
-    for start in rng.random(int(0.5 * seconds)) * seconds:
+    for start in rng.random(int(bursts_hz * seconds)) * seconds:
         n = rng.poisson(120)
         t = start + rng.random(n) * 2e-3
         times.append(t)
@@ -125,10 +125,10 @@ GATED = {
 }
 
 
-def _stream(seed=3, seconds=120.0):
+def _stream(seed=3, seconds=120.0, rates=(1.1, 0.9), bursts_hz=0.5):
     """A real TTTR: flat background on four channels, bright bursts, micro times over 4096."""
     tttrlib = pytest.importorskip("tttrlib")
-    tttr, in_burst = _photons(seed=seed, seconds=seconds, rates=(1.1, 0.9))
+    tttr, in_burst = _photons(seed=seed, seconds=seconds, rates=rates, bursts_hz=bursts_hz)
     rng = np.random.default_rng(seed)
     n = len(tttr.macro_times)
     routing = (np.asarray(tttr.routing_channel) * 2 + rng.integers(0, 2, n)).astype(np.int8)
@@ -167,3 +167,31 @@ def test_the_native_selection_gives_the_python_rates(monkeypatch):
         assert rates_n[det] / info_n["rate_scale"] == pytest.approx(
             rates_p[det] / info_p["rate_scale"], rel=1e-15, abs=0.0
         )
+
+
+@pytest.mark.parametrize("fused", ["1", "0"], ids=["native", "python"])
+@pytest.mark.parametrize("bursts_hz", [0.5, 25.0, 60.0])
+def test_many_bursts_do_not_hide_the_background(monkeypatch, bursts_hz, fused):
+    """The step over a burst that was cut out is no gap of the background: with 25 bursts per second
+    (the ALEX Suite's demo) those steps gave a start rate of a fifth, below which nothing was kept,
+    and the rates came from one photon in 18 ms."""
+    from chisurf.plugins.core.formats.fluorescence.run_background import strict_selection_rates
+
+    monkeypatch.setenv("CHISURF_FUSED_BURST_PIPELINE", fused)
+    stream, in_burst = _stream(seconds=30.0, rates=(1.5, 1.5), bursts_hz=bursts_hz)
+    detectors = {"green": {"chs": [0, 1]}, "red": {"chs": [2, 3]}}
+    rates, info = strict_selection_rates(stream, in_burst, detectors)
+    assert not info["warning"] and info["seconds"] > 0.1 * info["total_seconds"]
+    assert rates == {"green": pytest.approx(1.5, rel=0.05), "red": pytest.approx(1.5, rel=0.05)}
+
+
+@pytest.mark.parametrize("fused", ["1", "0"], ids=["native", "python"])
+def test_a_detector_without_background_has_the_rate_zero(monkeypatch, fused):
+    """Nothing counted in long enough a time is measured, not undetermined."""
+    from chisurf.plugins.core.formats.fluorescence.run_background import strict_selection_rates
+
+    monkeypatch.setenv("CHISURF_FUSED_BURST_PIPELINE", fused)
+    stream, in_burst = _stream(seconds=30.0, rates=(1.5, 0.0))
+    detectors = {"green": {"chs": [0, 1]}, "red": {"chs": [2, 3]}}
+    rates, info = strict_selection_rates(stream, in_burst, detectors)
+    assert rates == {"green": pytest.approx(1.5, rel=0.05), "red": 0.0} and not info["warning"]
