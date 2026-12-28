@@ -41,7 +41,7 @@ source) at a known tile before asserting the mid-run state, rather than racing i
 
 ## Code ahead of the pins: relock before the release cut (found 2026-10-26)
 
-status: resolved 2026-12-25 — relocked to emtk 22fb4bb and imp-bff aa031e795 (`EMTK_MIN_VERSION` 0.1.58)
+status: resolved 2026-12-25 — relocked to emtk 22fb4bb and imp-bff aa031e795, and on 2026-12-28 to imp-bff c6c7732c7
 — owner: release cut.
 As found: `pixi.lock` pins emtk 55829995 (0.1.32) and imp-bff 127e1b104; the tree already uses newer work:
 fret_check's report needs emtk >= 0.1.33 (`Figure(margin=)`, `hgap`/`vgap`, `ax(span=)` kept; emtk
