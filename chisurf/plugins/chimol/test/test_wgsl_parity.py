@@ -42,8 +42,8 @@ def test_reset_runs_before_every_scene():
     assert RESET[0] == "hide everything"
 
 
-def _lines_in_loops():
-    """``(file, line number, code, names of the file's arrays)`` for each line inside a loop of a shader."""
+def _shader_lines():
+    """``(file, line number, code, inside a loop, names of the file's arrays)`` of every shader line."""
     from chimol.render import wgpu_backend
 
     for path in sorted(wgpu_backend.WGSL_DIR.glob("*.wgsl")):
@@ -53,8 +53,7 @@ def _lines_in_loops():
         for number, line in enumerate(text.splitlines(), start=1):
             code = line.split("//")[0]
             opens = opens or bool(re.search(r"\b(?:for|while|loop)\b", code))
-            if loops or opens:
-                yield path.name, number, code, arrays
+            yield path.name, number, code, bool(loops or opens), arrays
             for char in code:
                 if char == "{":
                     depth += 1
@@ -72,18 +71,19 @@ def test_no_shader_samples_with_a_gradient_in_a_loop():
     Direct3D may, because neighbouring pixels need not take the same number of steps."""
     found = [
         f"{name}:{number}"
-        for name, number, code, _arrays in _lines_in_loops()
-        if re.search(r"\btextureSample(?:Bias|Compare)?\s*\(", code)
+        for name, number, code, in_loop, _arrays in _shader_lines()
+        if in_loop and re.search(r"\btextureSample(?:Bias|Compare)?\s*\(", code)
     ]
     assert not found, "sample with textureSampleLevel here: " + ", ".join(found)
 
 
-def test_no_shader_writes_one_component_of_a_vector_by_a_variable_in_a_loop():
-    """``slab[axis] = ..`` in a loop: Direct3D's compiler refuses the shader, and a map shown as fog
-    was missing on every Windows computer. ``select`` with a comparison of the axes does the same."""
+def test_no_shader_writes_one_component_of_a_vector_by_a_variable():
+    """``slab[axis] = ..`` in a loop, or in a function called in one: Direct3D's compiler refuses the
+    shader, and a map shown as fog was missing on every Windows computer. ``select`` with a
+    comparison of the axes does the same."""
     found = [
         f"{name}:{number}"
-        for name, number, code, arrays in _lines_in_loops()
+        for name, number, code, _in_loop, arrays in _shader_lines()
         for target in re.findall(r"(?<![\w.])(\w+)\[\s*[a-z_]\w*\s*\]\s*[-+*/]?=[^=]", code)
         if target not in arrays
     ]
