@@ -76,7 +76,9 @@ beside the multi-component PCH model; the **PCH (TTTR)** reader builds the
 histogram from a TTTR intensity trace, so it plugs into the standard
 experiment → model → fit workflow like TCSPC or PDA. The editor pairs each
 species' brightness `q` and number `N` in one row; a zero in either switches the
-species off. **Background & totals** holds `bg` and the computed mean count per
+species off. **Add component** switches on the next species (at most three),
+**Remove** switches off the last one. The parameters of a species that is off
+are fixed, so that they cost no degrees of freedom. **Background & totals** holds `bg` and the computed mean count per
 bin.
 
 ```{figure} figures/04_fida_editor.png
