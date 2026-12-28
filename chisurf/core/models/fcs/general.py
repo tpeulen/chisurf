@@ -234,16 +234,19 @@ class DiffusionSpecies(GaussDiffusion):
     def _rebuild_species(self, n_species: int) -> None:
         """Resize the component list, keeping the values that survive."""
         old = {p.name: (p.value, p.fixed) for p in self._species}
-        for key in [k for k in self.__dict__ if k.startswith(("_x_", "_D_"))]:
+        for key in [k for k in self.__dict__ if k.startswith(("_x_", "_D_", "_f_"))]:
             delattr(self, key)
         self._species = []
+        self._shares: list = []
         for i in range(1, n_species + 1):
             for prefix, default, label, bounds in (
-                ("x", 1.0 / n_species, f"x<sub>{i}</sub>", (0.0, 1.0)),
-                ("D", 300.0, f"D<sub>{i}</sub>[µm²/s]", (1e-3, 1e5)),
+                # Only the ratios of the amplitudes enter the curve, so the first one is held.
+                ("x", 1.0 / n_species, f"x<sub>{i}</sub>", (0.0, 100.0)),
+                # Each start is ten times slower: equal starts would keep the components equal.
+                ("D", 300.0 / 10.0 ** (i - 1), f"D<sub>{i}</sub>[µm²/s]", (1e-3, 1e5)),
             ):
                 pname = f"{prefix}_{i}"
-                value, fixed = old.get(pname, (default, False))
+                value, fixed = old.get(pname, (default, pname == "x_1"))
                 parameter = FittingParameter(
                     value=float(value),
                     name=pname,
@@ -256,6 +259,17 @@ class DiffusionSpecies(GaussDiffusion):
                 )
                 setattr(self, f"_{pname}", parameter)
                 self._species.append(parameter)
+            share = FittingParameter(
+                value=float("nan"),
+                name=f"f_{i}",
+                fixed=True,
+                is_output=True,
+                label_text=f"f<sub>{i}</sub>",
+                registry_id=f"fcs_species.f_{i}",
+                description="Output: this component's share of the amplitude, x divided by the sum of all x.",
+            )
+            setattr(self, f"_f_{i}", share)
+            self._shares.append(share)
         self._n_species = n_species
         self._parameters = None
         self.find_parameters()
@@ -304,15 +318,23 @@ class DiffusionSpecies(GaussDiffusion):
     def find_parameters(self):
         """Expose the optics and the per-component parameters, not the unused D."""
         self._parameters = [
-            self._N,
-            self._w_r,
-            self._w_z,
-            self._b,
-            self._diam,
-            self._bg,
+            *self._focus_parameter_rows(),
             *self._species,
+            *self._shares,
         ]
         return self._parameters
+
+    def _focus_parameter_rows(self) -> list:
+        """What the components share."""
+        shared = [self._N, self._w_r, self._w_z, self._b, self._diam, self._bg]
+        return [*shared, self._s, self._brightness]
+
+    def _component_parameter_rows(self) -> list:
+        """Per component its amplitude, diffusion coefficient and share."""
+        rows = []
+        for i in range(1, self.n_species + 1):
+            rows += [getattr(self, f"_{name}_{i}") for name in ("x", "D", "f")]
+        return rows
 
     @property
     def parameters(self):
@@ -343,7 +365,7 @@ class GeneralFCSModel(ModelCurve):
 
     Attributes
     ----------
-    diffusion_mode : {"mdf", "gauss", "two_focus"}
+    diffusion_mode : {"mdf", "gauss", "species", "two_focus"}
         Active diffusion type, ``"gauss"`` by default (the common case; MDF's
         accurate absolute Veff/concentration needs optics parameters most
         users do not have calibrated). ``"mdf"`` uses :attr:`mdf_physical`/
@@ -526,6 +548,9 @@ class GeneralFCSModel(ModelCurve):
         brightness = compute_brightness(self.fit, gp.N, gp.bg)
         if brightness is not None:
             set_output_parameter(self.fit, gp._brightness, brightness)
+        if isinstance(gp, DiffusionSpecies):
+            for parameter, share in zip(gp._shares, gp.fractions):
+                set_output_parameter(self.fit, parameter, float(share))
         return gp.g_diff(tau_ms), gp.N, gp.b
 
     def _update_model(self, **kwargs) -> None:
