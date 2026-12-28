@@ -248,8 +248,16 @@ def test_every_stage_on_todays_geometry(golden, tmp_path, monkeypatch):
         assert np.allclose(got, REPIN_STAGES[stage], rtol=ROUNDING, atol=0), stage
 
 
-def test_unique_rows_equals_numpy_unique(shipped):
-    table = shipped.table
+def test_a_site_model_does_not_keep_its_table(shipped):
+    """The tables of an analysis are larger than its models; only the distinct rows are read again."""
+    held = [v for v in vars(shipped).values() if isinstance(v, st.SiteTable)]
+    voxels = st.load_site_table(SHIPPED).n_voxels
+    arrays = [v for v in vars(shipped).values() if isinstance(v, np.ndarray)]
+    assert not held and arrays and all(len(a) < voxels and a.base is None for a in arrays)
+
+
+def test_unique_rows_equals_numpy_unique():
+    table = st.load_site_table(SHIPPED)
     n = np.asarray(table.neighbours).astype(float)
     features = np.concatenate(
         [

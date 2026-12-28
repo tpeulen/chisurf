@@ -659,26 +659,6 @@ class Block:
         """
         return np.random.default_rng(seed).uniform(self.lo, self.hi)
 
-    def lean(self):
-        """A copy for worker processes: site models without their source tables.
-
-        Returns
-        -------
-        Block
-        """
-        out = object.__new__(Block)
-        out.__dict__.update(self.__dict__)
-        lean_sites = {}
-        points = []
-        for site, water in self.points:
-            if id(site) not in lean_sites:
-                copy = object.__new__(type(site))
-                copy.__dict__.update({k: v for k, v in site.__dict__.items() if k != "table"})
-                lean_sites[id(site)] = copy
-            points.append((lean_sites[id(site)], water))
-        out.points = points
-        return out
-
 
 def find_most_probable(block, seed, maxiter):
     """One robust search from a random start (or a given one).
@@ -956,7 +936,7 @@ def search(block, seed, fit_settings=None, workers=None, progress=None, cancel=N
     found = _map(
         lambda k: find_most_probable(block, k, maxiter),
         _worker_search,
-        dict(block=block.lean(), maxiter=maxiter),
+        dict(block=block, maxiter=maxiter),
         seeds,
         workers,
         progress,
@@ -1209,7 +1189,7 @@ class Graph:
         return Jr, Jp
 
     def lean(self):
-        """A copy for worker processes (lean blocks, no fit state).
+        """A copy for worker processes (no fit state).
 
         Returns
         -------
@@ -1217,7 +1197,6 @@ class Graph:
         """
         out = object.__new__(Graph)
         out.__dict__.update(self.__dict__)
-        out.blocks = [b.lean() for b in self.blocks]
         out.u = out.cov = out.Jr = out.Jp = out.residual = out.prediction = None
         return out
 
