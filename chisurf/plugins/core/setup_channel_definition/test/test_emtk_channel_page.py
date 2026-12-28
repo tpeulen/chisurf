@@ -741,8 +741,8 @@ def test_the_wheel_scrolls_the_page_when_the_window_is_too_short(make):
     ui.wheel("Setup:", -5)  # the wheel over a label scrolls the page down by 40 px a notch
     assert ui.where("Setup:")[1] == pytest.approx(top - 200.0)
     ui.wheel("Polarization resolved", -5)  # over what is visible now: down to the end of the page
-    assert ui.where("Optical Setup...")[1] < 400 and ui.drawn("0 setups available.")
-    ui.wheel("0 setups available.", 20)  # and back up to the top, over the status line at the end
+    assert ui.where("Optical Setup...")[1] < 400 and ui.drawn("No saved setups yet.")
+    ui.wheel("No saved setups yet.", 20)  # and back up to the top, over the status line at the end
     assert ui.where("Setup:")[1] == top
 
 

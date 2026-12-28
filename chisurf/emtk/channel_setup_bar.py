@@ -17,6 +17,8 @@ from typing import TYPE_CHECKING, Any
 if TYPE_CHECKING:
     from chisurf.emtk.background_build import _FinishedThread
 
+from emtk.i18n import tr
+
 from chisurf.core.setup_channel_definition import ChannelDefinition
 from chisurf.plugins.core.formats import setup_store
 
@@ -75,6 +77,16 @@ class SetupToolbar:
         """The status line shared with the editor."""
         return self.page.status
 
+    def _say_available(self) -> None:
+        """How many setups the library holds, after it was read."""
+        count = len(self.definition.setups)
+        if not count:
+            self._say(tr("No saved setups yet."))
+        elif count == 1:
+            self._say(tr("1 saved setup."))
+        else:
+            self._say(tr("{n} saved setups.").format(n=count))
+
     def _say(self, text: str) -> None:
         self.page.status = text
 
@@ -102,7 +114,7 @@ class SetupToolbar:
         """
         try:
             self.definition.refresh_setups()
-            self._say(f"{len(self.definition.setups)} setups available.")
+            self._say_available()
             if open_last:
                 name = self.definition.last_used
                 if name and name in self.definition.setups:
@@ -162,7 +174,7 @@ class SetupToolbar:
             self._say(f"Error: {value}")
             return
         self.definition.apply_setups_payload(value)
-        self._say(f"{len(self.definition.setups)} setups available.")
+        self._say_available()
         if open_last:
             name = self.definition.last_used
             if name and name in self.definition.setups:
