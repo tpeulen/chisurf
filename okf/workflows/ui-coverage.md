@@ -29,17 +29,25 @@ by `test/e2e/coverage_table.py` from the results of the sweeps; the last column 
 
 # Guides to their end (28 December 2026)
 
-All 126 tools with a guided tour were walked from the first step to the last on Linux
-(`test_guided_tour_reaches_its_last_step`): the test does what each step asks, loads the example,
-types the value the step names, waits for the result and takes a picture of every step.
+All 126 tools with a guided tour, and 11 windows that only open inside a tool or a workflow, were
+walked from the first step to the last on Linux (`test_guided_tour_reaches_its_last_step`): the test
+does what each step asks, loads the example, types the value the step names, waits for the result and
+takes a picture of every step.
 
-* 125 tours can be finished. `burst_analysis` needs the captions of the interface branch.
+* All 137 can be finished with the interface branch merged. The 39 tools with tabs were walked a
+  second time with the other tabs in front (`CHISURF_TOUR_TABS=other`): six tours lost their
+  control that way; the tour now looks behind the tabs.
 * The faults found: steps that waited for something already done, controls that exist only in
   Advanced or after another choice, choices the text left open although the next steps need one
   (the measurement type and the mode of `acq`), tools without data of their own to try, and one
   example described with numbers it does not have (`acq`: 0.25 and 0.75, not 0.2 and 0.8).
 * A measurement that runs until the user presses Stop is watched for 25 s and stopped by the tour
   itself. A tour that starts such a run needs a step that ends it.
+* The test also refuses a card that names another step than the one that is open, a card whose text is
+  cut, and a frame around the legend instead of the plot.
+* On a busy server the limits need air: `CHISURF_E2E_TIMEOUT=600`. The longest example is ebFRET's.
+  `quenching_estimator.analysis` downloads the side-chain library at its first run; set
+  `IMP_BFF_CACHE` to a folder that has it, because the test blocks the network.
 * What the test does not see: whether the text is right. The numbers a text gives for its
   example have to be compared with the picture of the step; `acq` was wrong and nothing failed.
 
