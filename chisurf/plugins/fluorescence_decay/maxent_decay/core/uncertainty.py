@@ -88,7 +88,7 @@ def covariance(result: Mapping[str, Any], columns: np.ndarray | None = None) -> 
 
 def _one_maximum(design: np.ndarray, target: np.ndarray, span: slice, start: int) -> float:
     """Lowest chi^2 of the distributions with one maximum in *span*, free outside of it."""
-    from scipy.optimize import nnls
+    from chisurf.core.math.numerics import nnls
 
     bins = design.shape[1]
 
@@ -114,6 +114,26 @@ def _one_maximum(design: np.ndarray, target: np.ndarray, span: slice, start: int
         found.update((top, chi2(top)) for top in new)
 
 
+def _maxima(p: np.ndarray, rise: float) -> list[int]:
+    """Positions of the maxima of *p* that stand out by at least *rise*; beyond its ends *p* is 0.
+
+    A maximum stands out by its height above the higher of the two minima that separate it from
+    higher ground on either side (its prominence). Of a flat top the middle counts.
+    """
+    padded = np.concatenate(([0.0], p, [0.0]))
+    first = np.flatnonzero(np.diff(padded, prepend=np.nan) != 0.0)  # of every run of equal values
+    level = padded[first]
+    found = []
+    for k in np.flatnonzero((level[1:-1] > level[:-2]) & (level[1:-1] > level[2:])) + 1:
+        higher = np.flatnonzero(level > level[k])
+        left, right = higher[higher < k], higher[higher > k]
+        before = level[left[-1] if left.size else 0 : k].min()
+        after = level[k + 1 : right[0] if right.size else None].min()
+        if level[k] - max(before, after) >= rise:
+            found.append(int(first[k] + first[k + 1] - 1) // 2 - 1)
+    return found
+
+
 def peaks(result: Mapping[str, Any], columns: np.ndarray | None = None) -> list[slice]:
     """The ranges of the peaks that the data ask for, cut at the lowest point between two.
 
@@ -122,14 +142,12 @@ def peaks(result: Mapping[str, Any], columns: np.ndarray | None = None) -> list[
     chi^2 is higher by more than :data:`PEAK_CHI2` than that of the best distribution. The test
     does not depend on ``nu``.
     """
-    from scipy.optimize import nnls
-    from scipy.signal import find_peaks
+    from chisurf.core.math.numerics import nnls
 
     p = np.asarray(result["p"], dtype=float)
     if not p.size or not p.max() > 0.0:
         return []
-    padded = np.concatenate(([0.0], p, [0.0]))
-    tops = [int(top) - 1 for top in find_peaks(padded, prominence=PEAK_PROMINENCE * p.max())[0]]
+    tops = _maxima(p, PEAK_PROMINENCE * p.max())
 
     def cut() -> list[int]:
         inner = [int(a + np.argmin(p[a : b + 1])) for a, b in zip(tops[:-1], tops[1:])]
