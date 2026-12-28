@@ -31,8 +31,8 @@ A photon file (TTTR) or a stream of a container, usually of immobilized molecule
 
 ## Stopping a fit
 
-**Cancel** in the top toolbar requests a cooperative stop for HMM fitting or
-the BIC state-count scan. It is enabled only while that computation is active.
+**Cancel**, in the row of **Compute HMM** and **BIC Elbow**, stops the HMM fit or
+the BIC scan of the number of states. It is enabled only while that computation is active.
 The worker stops between EM maps; the last completed states, transition matrix
 and BIC curve remain available. A cancelled HMM fit does not export partial
 results. If one native numerical sweep is already running, cancellation takes
