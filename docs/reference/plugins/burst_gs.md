@@ -174,7 +174,8 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 | --- | --- | --- | --- | --- | --- |
 | States | `n_states` | int |  | 2 … 5 | Number of kinetic states. Add one only when the BIC clearly falls: every extra state costs n more rates and always fits a little better. |
 | Initial rate (1/s) | `initial_rate` | float |  | 0.1 … 10000000.0 | Starting value for every rate. Rates are optimised in log space, so this only needs to be the right order of magnitude. |
-| Fix efficiencies | `fix_efficiencies` | bool |  |  | Hold the per-state efficiencies at their starting values and fit only the rates. Worth doing when the efficiencies are known from a static measurement: rates and efficiencies are the most strongly correlated pair in this problem. |
+| Efficiencies | `efficiencies` | str |  |  | FRET efficiency of every state, comma separated (0.25, 0.75): where the fit starts, or the values it holds with Fix efficiencies. Empty: the start is taken from the bursts. |
+| Fix efficiencies | `fix_efficiencies` | bool |  |  | Hold the efficiencies given above and fit only the rates. Worth doing when the efficiencies are known from a static measurement: rates and efficiencies are the most strongly correlated pair in this problem. |
 | Optimiser | `method` | choice |  | choices: `method_options` | Nelder-Mead is derivative-free and robust; L-BFGS-B is faster but leans on finite differences of a likelihood that is only piecewise smooth. |
 | Max iterations | `max_iterations` | int |  | 50 … 100000 | Optimiser iteration cap. |
 

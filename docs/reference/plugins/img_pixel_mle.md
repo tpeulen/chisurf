@@ -113,6 +113,7 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 | Parameter | Attribute | Type | Default | Range / options | Meaning |
 | --- | --- | --- | --- | --- | --- |
+| Detector | `detector` | choice |  | choices: `detector_names` | The detector of the setup whose photons are fitted. Selecting one takes over its channels, fit window, corrections and IRF. |
 | VV channels | `channels_parallel_text` | str |  |  | Space-separated routing channels forming the VV detection. |
 | VH channels | `channels_perpendicular_text` | str |  |  | Space-separated routing channels forming the VH detection. |
 | Fit start | `micro_time_start` | int |  | 0 … 1000000 | Fit-window start on the binned micro-time axis. |

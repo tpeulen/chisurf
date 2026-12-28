@@ -225,7 +225,8 @@ largest one the record can hold, without a message:
 | SPC-130, SPC-600_4096 | 4096 | SPC-130 only |
 | SPC-600_256 | 256 | no |
 | SM, CZ-RAW, T2 records | none | no (T2: yes) |
-| Photon-HDF5, PTO | 65536 | yes |
+| Photon-HDF5 | 65536 | no (a marker comes back as a photon) |
+| PTO | 65536 | yes |
 
 An HT3 file with 32768 channels written as SPC-130 had 27 % of its photons in channel 4095.
 
@@ -239,6 +240,15 @@ Rules for a tool that writes photons:
   if the new format holds less.
 - An `.spc` file says nothing about the width of its micro-time channel. Without the `.set` file beside
   it a reader takes macro clock / 4096.
+
+**`.sm` files.** The format has no markers. tttrlib from 0.24.4 to 0.26.2 never set the event types
+when it read one: the column held what was in the memory, and a file converted to `.ptu`, `.ht3`,
+`.spc` or `.pto` kept it. Times and channels are right. How to recognise such a file: a `.pto` with
+the tag `_pto_photons.source_container_type` = 7 and an event type other than 0; for the other
+formats, markers in a measurement that had none. The repair is to convert the `.sm` file again.
+`photon_mask` takes every event of a stream from `.sm` as a photon and says so once in the log, so
+decays and rates from an old container are right. tttrlib warns when it reads such a table and
+leaves the values as they are.
 
 **Count rates.** The time runs from the first to the last photon, so a part of a longer measurement
 has its own length. File type, clock and linearisation come from the setup, in the window and on the

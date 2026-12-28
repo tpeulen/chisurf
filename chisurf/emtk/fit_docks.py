@@ -739,8 +739,8 @@ class AnalysisModel:
         self.parameters = _Rows()
         self.xmin = 0
         self.xmax = 0
-        self.xmin2 = 0
-        self.xmax2 = 0
+        #: The rectangle of a fit on gridded data; every edge is included.
+        self.column_first = self.column_last = self.row_first = self.row_last = 0
         self.dataset_index = 0
         self.result_index = 1
         self.local_first = True
@@ -753,9 +753,11 @@ class AnalysisModel:
         self.info = dict(info or {})
         fit_range = self.info.get("fit_range") or [0, 0]
         self.xmin, self.xmax = int(fit_range[0]), int(fit_range[1])
-        shape = self.info.get("grid_shape")
-        if shape and not (self.xmin2 or self.xmax2):
-            self.xmin2, self.xmax2 = int(shape[1]) - 1, int(shape[0]) - 1
+        grid_range = self.info.get("grid_range")
+        if grid_range:
+            self.column_first, self.column_last, self.row_first, self.row_last = map(
+                int, grid_range
+            )
         members = self.info.get("members") or []
         selected = next((i for i, m in enumerate(members) if m.get("selected")), 0)
         self.dataset_index = int(self.info.get("selected_member", selected) or 0)
@@ -839,7 +841,7 @@ class AnalysisModel:
 
     @property
     def is_2d(self) -> bool:
-        """Whether the fit's data is a 2-D grid (the second range pair applies)."""
+        """Whether the data of the fit is a grid: its range is a rectangle, not two points."""
         return bool(self.info.get("grid_shape"))
 
     def dataset_options(self) -> list:
@@ -859,8 +861,10 @@ class AnalysisModel:
             "remove_fit",
             "xmin",
             "xmax",
-            "xmin2",
-            "xmax2",
+            "column_first",
+            "column_last",
+            "row_first",
+            "row_last",
             "sample",
             "select_dataset",
             "dataset_index",
@@ -916,7 +920,10 @@ class AnalysisModel:
     def range_changed(self, _value: Any = None) -> None:
         if self.is_2d:
             self.docks.set_grid_range(
-                int(self.xmin), int(self.xmin2), int(self.xmax), int(self.xmax2)
+                int(self.column_first),
+                int(self.column_last),
+                int(self.row_first),
+                int(self.row_last),
             )
         else:
             self.docks.set_range(int(self.xmin), int(self.xmax))

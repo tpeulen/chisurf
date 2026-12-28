@@ -19,6 +19,7 @@ import numpy as np
 import tttrlib
 
 from chisurf.plugins.core.formats.micro_time import largest_storable_micro_time
+from chisurf.plugins.core.formats.photon_views import MARKER, photon_mask
 
 logger = logging.getLogger(__name__)
 
@@ -56,8 +57,8 @@ _CONTAINER_INFO = {
     "SM": ("sm", 11, 7),  # SM_CONTAINER → SM_RECORD_TYPE
 }
 
-#: Formats whose records are photons only.
-_WITHOUT_MARKERS = {"SPC-600_256", "SPC-600_4096", "CZ-RAW", "SM"}
+#: Formats whose records are photons only: a marker written into one comes back as a photon.
+_WITHOUT_MARKERS = {"SPC-600_256", "SPC-600_4096", "PHOTON-HDF5", "CZ-RAW", "SM"}
 
 
 class SplitterViewModel:
@@ -217,7 +218,7 @@ class SplitterViewModel:
         t, name = self._tttr, self.output_format
         assert t is not None  # do_split asks can_split first
         lost = []
-        if name in _WITHOUT_MARKERS and np.any(np.asarray(t.event_types) != 0):
+        if name in _WITHOUT_MARKERS and not photon_mask(t).all():
             lost.append("markers")
         if name == "CZ-RAW" and len(t.get_used_routing_channels()) > 1:
             lost.append("routing channels")
@@ -324,6 +325,9 @@ class SplitterViewModel:
         width = float(header.micro_time_resolution or 0.0)
         delete = not self.keep_original and not less and not _is_member(in_path)
 
+        # Which events are photons; the file's own event types can be wrong (.sm).
+        photons = photon_mask(t)
+
         # Write each range.
         for i, (start, stop) in enumerate(ranges):
             if progress_cb is not None:
@@ -332,11 +336,11 @@ class SplitterViewModel:
             chunk_tttr = t[start:stop]
             if self.reset_macro_times or binning > 1 or self.tttr_type != out_name:
                 mt, ut = chunk_tttr.macro_times, chunk_tttr.micro_times
-                rc, et = chunk_tttr.routing_channels, chunk_tttr.event_types
+                keep = photons[start:stop]
+                rc, et = chunk_tttr.routing_channels, np.where(keep, 0, MARKER).astype(np.int8)
                 mt0 = -int(mt[0]) if (self.reset_macro_times and len(mt)) else 0
                 if out_name in _WITHOUT_MARKERS:  # one would be written as a photon
-                    photons = np.asarray(et) == 0
-                    mt, ut, rc, et = (np.asarray(a)[photons] for a in (mt, ut, rc, et))
+                    mt, ut, rc, et = (np.asarray(a)[keep] for a in (mt, ut, rc, et))
                 if binning > 1:
                     ut = np.asarray(ut) // binning
                 new_tttr = tttrlib.TTTR()

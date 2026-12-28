@@ -13,6 +13,7 @@ from emtk.i18n import tr
 from ..api.helpers import build_distance_grid, build_tau_grid
 from ..api.models import MEMSettings
 from ..core.solver import solve_fret_mem, solve_lifetime_mem
+from ..demo import RESPONSE_STEM
 
 
 def open_fits():
@@ -128,7 +129,8 @@ class MEMModel:
         self.dt = 1.0
         self.fit = None
         self.source = "No data loaded"
-        self.irf_source = "Impulse IRF; choose a measured response or a live fit."
+        #: Name of the measured response; empty without one.
+        self.irf_source = ""
         self.fitrange = None
         self.priors = {"lifetime": None, "fret": None}
         self.donor = None
@@ -160,6 +162,8 @@ class MEMModel:
         self.source = name
         self.fitrange = None
         self.fit = None
+        if Path(self.irf_source).stem == RESPONSE_STEM:
+            self.clear_irf()  # the example's response belongs to the example's decay only
         self.status = f"Loaded {name} ({time.size} channels, {self.dt:.4g} ns per channel)."
         self.reset_results()
 
@@ -231,21 +235,29 @@ class MEMModel:
 
     def clear_irf(self):
         self.irf = None
-        self.irf_source = "Current fit response or impulse."
+        self.irf_source = "response of the live fit" if self._fit_response() is not None else ""
         self.reset_results()
+
+    def _fit_response(self):
+        """The response of the live fit the data came from, or None."""
+        convolve = getattr(getattr(self.fit, "model", None), "convolve", None)
+        return getattr(convolve, "unnormalized_irf", None)
+
+    @property
+    def pulse_assumed(self) -> bool:
+        """Whether there is no response, so that a pulse in the first channel stands for it."""
+        return self.irf is None and self._fit_response() is None
 
     def lamp(self):
         if self.decay is None:
             raise ValueError("Select a measured decay first.")
         if self.irf is not None:
             return np.interp(self.time, *self.irf, left=0.0, right=0.0)
-        if self.fit is not None:
-            convolve = getattr(self.fit.model, "convolve", None)
-            curve = getattr(convolve, "unnormalized_irf", None) if convolve is not None else None
-            if curve is not None:
-                return np.interp(
-                    self.time, np.asarray(curve.x), np.asarray(curve.y), left=0.0, right=0.0
-                )
+        curve = self._fit_response()
+        if curve is not None:
+            return np.interp(
+                self.time, np.asarray(curve.x), np.asarray(curve.y), left=0.0, right=0.0
+            )
         lamp = np.zeros(len(self.decay))
         lamp[0] = 1.0
         return lamp
@@ -333,7 +345,7 @@ class MEMModel:
         }
 
     def load_example(self) -> None:
-        """The demo affordance: the seeded bi-exponential decay, loaded and reconstructed."""
+        """The demo affordance: the seeded bi-exponential decay and its response, reconstructed."""
         from chisurf.plugins.fluorescence_decay.maxent_decay.demo import load_into
 
         load_into(self)
