@@ -249,6 +249,23 @@ def test_no_help_page_or_tour_is_left_over(path):
     assert stem in code or f'_{path.name.rpartition("_")[2]}"' in code
 
 
+def test_the_tour_of_every_window_is_walked():
+    """A tool of several windows has a tour for each; the walk (test/e2e) must know them all."""
+    from test.e2e.tour_sweep import PARTS, WORKFLOW_STEPS
+
+    walked = [name.split(".")[0] for name in (*PARTS, *WORKFLOW_STEPS)]
+    first = {program_links.guide_file(tool) for tool in TOOLS}
+    others: dict[str, list[str]] = {}
+    for path in GUIDES:
+        if path in first or path.name.endswith(".view.json"):
+            continue
+        plugin = next(p for p in path.parents if (p / "manifest.json").is_file())
+        tool = json.loads((plugin / "manifest.json").read_text(encoding="utf-8"))["id"]
+        others.setdefault(tool, []).append(path.name)
+    missing = {tool: names for tool, names in others.items() if walked.count(tool) < len(names)}
+    assert not missing, "name the window in PARTS of test/e2e/tour_sweep.py"
+
+
 # -- from the documentation into the program ------------------------------------------------------ #
 def _documentation() -> list[Path]:
     return sorted(

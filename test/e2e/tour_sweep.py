@@ -37,15 +37,6 @@ SETTLE_FRAMES = 14
 
 #: Tours of windows inside a tool, which its manifest does not name: ``<tool>.<part>`` -> factory.
 PARTS = {
-    "burst_analysis.data_selection": (
-        "chisurf.plugins.burst.burst_analysis.gui.data_selection_app:make_app"
-    ),
-    "burst_analysis.more_samples": (
-        "chisurf.plugins.burst.burst_analysis.gui.more_samples_app:make_app"
-    ),
-    "burst_analysis.setup_selection": (
-        "chisurf.plugins.burst.burst_analysis.gui.setup_selection_app:make_app"
-    ),
     "formats.burst_folders": "chisurf.plugins.core.formats.burst_folders.gui.app:create_app",
     "fret_check.page": "chisurf.plugins.burst.fret_check.app.frame:make_app",
     "fret_docking.docking": "chisurf.plugins.modelling.fret.gui.docking_card:make_app",
@@ -56,13 +47,45 @@ PARTS = {
     "updater.packages": "chisurf.plugins.core.updater.gui.package_app:PackageApp",
 }
 
+#: Tours of the steps only a workflow has: ``<workflow>.<step>`` -> (workflow, role of the step).
+#: They are walked inside the workflow, on its example.
+WORKFLOW_STEPS = {
+    "burst_analysis.setup_selection": ("burst_analysis", "setup"),
+    "burst_analysis.data_selection": ("burst_analysis", "data"),
+    "burst_analysis.more_samples": ("burst_analysis", "more"),
+}
+
+
+def open_step(driver, role: str):
+    """Load the workflow's example, open the step *role* and return the step's tour.
+
+    A step that waits for results of the earlier ones (*More samples*) gets them: they are run.
+    """
+    app = driver.app
+
+    def until(done):
+        end = time.monotonic() + STEP_TIMEOUT
+        driver.frame(2)
+        while time.monotonic() < end and not done():
+            driver.frame()
+            time.sleep(0.01)
+
+    app.load_example()
+    until(lambda: getattr(app, "example_busy", False) is not True and not app.animating())
+    if not app.panel_enabled(role):
+        app.fast_forward()
+        until(lambda: app.panel_enabled(role))
+    app.select(role)
+    driver.frame(4)
+    return app.ensure_child(role).tour
+
 
 def open_tool(tool: str):
     """The window of a tool, or of the part of one (:data:`PARTS`)."""
     from chisurf.emtk.plugins import load_plugin
 
     if tool not in PARTS:
-        return load_plugin(tool, persist=False)
+        return load_plugin(WORKFLOW_STEPS.get(tool, (tool, ""))[0], persist=False)
     module, factory = PARTS[tool].split(":")
     return getattr(importlib.import_module(module), factory)()
 
@@ -272,7 +295,7 @@ def walk_tour(harness, plugin_id, result, png_path):
     harness : module
         The click sweep running as the worker (its helpers and its variant).
     plugin_id : str
-        Manifest id, or a name of :data:`PARTS`.
+        Manifest id, or a name of :data:`PARTS` or :data:`WORKFLOW_STEPS`.
     result : dict
         Worker result; ``steps`` gets one record per tour step.
     png_path : Path
@@ -371,7 +394,10 @@ def walk_tour(harness, plugin_id, result, png_path):
             driver.frame(4)
             job_gate.arm()
             job_gate.release()  # count the jobs, never hold them
-            tour = harness.tour_for(app)
+            if plugin_id in WORKFLOW_STEPS:
+                tour = open_step(driver, WORKFLOW_STEPS[plugin_id][1])
+            else:
+                tour = harness.tour_for(app)
             if tour is None:
                 if plugin_id not in harness.NO_GUIDE:
                     result["errors"].append("the tool has no guided tour")

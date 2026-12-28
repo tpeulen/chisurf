@@ -34,11 +34,12 @@ if str(REPO) not in sys.path:
 
 if __name__ != "__main__":
     from chisurf.emtk.plugins import manifests
+    from test.e2e.tour_sweep import PARTS, WORKFLOW_STEPS
 
     CATALOG = manifests()
 else:
     # The worker installs scratch paths before importing ChiSurf settings.
-    CATALOG = {}
+    CATALOG, PARTS, WORKFLOW_STEPS = {}, {}, {}
 IDS_EMTK = sorted(i for i, m in CATALOG.items() if m.get("entrypoints", {}).get("emtk"))
 IDS_ACTION = sorted(
     i
@@ -73,6 +74,8 @@ OWN_TEST = frozenset({"tour"})
 #: is a simulation that runs twice (2 x 44 s on a busy server, a third of that on a runner);
 #: intensity_trace and setup took 58 s and 48 s on a runner, four times that on a busy server.
 WORKER_SECONDS = {"imaging_tools": 280, "img_flow": 280, "intensity_trace": 280, "setup": 280}
+#: Runs the burst search and the fit of the whole example before its tour begins.
+WORKER_SECONDS["burst_analysis.more_samples"] = 280
 
 #: Tools without a Guide on purpose, with the reason.
 NO_GUIDE = {
@@ -293,7 +296,11 @@ def test_emtk_plugin_real_use(variant, plugin_id):
 
 
 @pytest.mark.e2e
-@pytest.mark.parametrize("plugin_id", [i for i in IDS_EMTK if i not in NO_GUIDE], ids=str)
+@pytest.mark.parametrize(
+    "plugin_id",
+    [i for i in IDS_EMTK if i not in NO_GUIDE] + sorted({**PARTS, **WORKFLOW_STEPS}),
+    ids=str,
+)
 def test_guided_tour_reaches_its_last_step(plugin_id):
     """Every step of the tour points at a drawn control, can be done, and Finish ends it."""
     _isolated(plugin_id, "emtk", "tour")

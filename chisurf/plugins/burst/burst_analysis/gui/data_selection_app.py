@@ -1573,8 +1573,8 @@ class BurstDataSelectionApp(TourTarget, ImApp):
         )
         self.remember("drag_hint")
         draw_sections(self.spec["sections"], self, self.form)
-        if "data_table" in self.form.rects:
-            self.item_rects["files"] = tuple(self.form.rects["data_table"])
+        if "assignment_rows" in self.form.rects:  # named by the table's source
+            self.item_rects["files"] = tuple(self.form.rects["assignment_rows"])
             self.item_rects["samples"] = self.item_rects["files"]
         # where a file dropped on the window goes: the row under the pointer
         mx, my = im.get_io().mouse_pos
