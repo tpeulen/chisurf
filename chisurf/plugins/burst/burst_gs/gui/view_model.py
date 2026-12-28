@@ -415,7 +415,7 @@ class BurstGsViewModel:
             lines.append("transit_time_s,delta_log_likelihood")
             for t, d in zip(self._analysis.transit_times, self._analysis.transit_delta):
                 lines.append(f"{t:.6g},{d:.6g}")
-        pathlib.Path(path).write_text("\n".join(lines) + "\n")
+        pathlib.Path(path).write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 __all__ = ["BurstGsViewModel"]

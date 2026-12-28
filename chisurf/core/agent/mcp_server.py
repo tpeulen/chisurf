@@ -249,7 +249,7 @@ def register_manifest_rpc_tools(registry: Any) -> int:
     count = 0
     for manifest_path in sorted((Path(chisurf.__file__).parent / "plugins").rglob("manifest.json")):
         try:
-            manifest = json.loads(manifest_path.read_text())
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError):
             continue
         plugin = manifest.get("id") or manifest_path.parent.name

@@ -52,6 +52,11 @@ from typing import Any
 from chisurf.core import info
 from chisurf.core.settings.path_utils import get_path
 
+#: The first lines of every batch file written here. ``cmd`` reads the file in the code page of the
+#: console, so the paths in it ("C:\\Users\\Müller") are right only after it was told that the file is
+#: UTF-8.
+BATCH_HEAD = "@echo off\nchcp 65001 >nul\n"
+
 
 class ChiSurfUpdater:
     """
@@ -1036,8 +1041,8 @@ class ChiSurfUpdater:
             win_cmd_str = " ".join(quoted_cmd)
 
             batch_file = os.path.join(temp_dir, "run_elevated.bat")
-            with open(batch_file, "w") as f:
-                f.write("@echo off\n")
+            with open(batch_file, "w", encoding="utf-8") as f:
+                f.write(BATCH_HEAD)
                 f.write(f'echo Running elevated command at %DATE% %TIME% > "{log_file}"\n')
                 f.write(f'echo Command: {win_cmd_str} >> "{log_file}"\n')
                 # Execute the command and capture all output to the log
@@ -1083,7 +1088,7 @@ class ChiSurfUpdater:
             tail_hint = ""
             try:
                 if os.path.exists(log_file):
-                    with open(log_file, errors="ignore") as lf:
+                    with open(log_file, encoding="utf-8", errors="ignore") as lf:
                         lines = lf.readlines()
                         tail = "".join(lines[-25:]) if lines else ""
                         tail_hint = tail.strip()
@@ -1164,8 +1169,8 @@ class ChiSurfUpdater:
                 log_file = os.path.join(temp_dir, "update_log.txt")
                 logging.debug(f"Log file path: {log_file}")
 
-                with open(update_script_path, "w") as f:
-                    f.write("@echo off\n")
+                with open(update_script_path, "w", encoding="utf-8") as f:
+                    f.write(BATCH_HEAD)
                     f.write("title ChiSurf Update\n")
                     f.write('echo ChiSurf Update Process > "' + log_file + '"\n')
                     f.write('echo ===================== >> "' + log_file + '"\n')
@@ -1217,8 +1222,8 @@ class ChiSurfUpdater:
                 launcher_script_path = os.path.join(temp_dir, "start_update.bat")
                 logging.debug(f"Launcher script path: {launcher_script_path}")
 
-                with open(launcher_script_path, "w") as f:
-                    f.write("@echo off\n")
+                with open(launcher_script_path, "w", encoding="utf-8") as f:
+                    f.write(BATCH_HEAD)
                     f.write(
                         "timeout /t 1 /nobreak >nul\n"
                     )  # Wait a bit for the current process to exit
@@ -1260,7 +1265,7 @@ class ChiSurfUpdater:
                 log_file = os.path.join(temp_dir, "update_log.txt")
                 logging.debug(f"Log file path: {log_file}")
 
-                with open(update_script_path, "w") as f:
+                with open(update_script_path, "w", encoding="utf-8") as f:
                     f.write("#!/bin/sh\n")
                     f.write('echo "ChiSurf Update Process" > "' + log_file + '"\n')
                     f.write('echo "=====================" >> "' + log_file + '"\n')
@@ -1313,7 +1318,7 @@ class ChiSurfUpdater:
                 launcher_script_path = os.path.join(temp_dir, "start_update.sh")
                 logging.debug(f"Launcher script path: {launcher_script_path}")
 
-                with open(launcher_script_path, "w") as f:
+                with open(launcher_script_path, "w", encoding="utf-8") as f:
                     f.write("#!/bin/sh\n")
                     f.write("sleep 1\n")  # Wait a bit for the current process to exit
 
@@ -1381,8 +1386,10 @@ class ChiSurfUpdater:
         # Prepare the restart command
         if self.system == "windows":
             # On Windows, use a batch file to restart
-            with tempfile.NamedTemporaryFile(suffix=".bat", delete=False, mode="w") as f:
-                f.write("@echo off\n")
+            with tempfile.NamedTemporaryFile(
+                encoding="utf-8", suffix=".bat", delete=False, mode="w"
+            ) as f:
+                f.write(BATCH_HEAD)
                 f.write(
                     "timeout /t 1 /nobreak >nul\n"
                 )  # Wait a bit for the current process to exit
@@ -1393,7 +1400,9 @@ class ChiSurfUpdater:
             subprocess.Popen(["cmd", "/c", restart_script], shell=True)
         else:
             # On Unix-like systems, use a shell script
-            with tempfile.NamedTemporaryFile(suffix=".sh", delete=False, mode="w") as f:
+            with tempfile.NamedTemporaryFile(
+                encoding="utf-8", suffix=".sh", delete=False, mode="w"
+            ) as f:
                 f.write("#!/bin/sh\n")
                 f.write("sleep 1\n")  # Wait a bit for the current process to exit
                 f.write(f'"{executable}" "{script}" {" ".join(args)} &\n')

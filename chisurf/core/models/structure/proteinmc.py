@@ -58,7 +58,7 @@ class ProteinMCResult:
 
 def load_json(filename: str | Path) -> dict[str, Any]:
     """Load a JSON file and return its object."""
-    with open(filename) as fp:
+    with open(filename, encoding="utf-8") as fp:
         return json.load(fp)
 
 

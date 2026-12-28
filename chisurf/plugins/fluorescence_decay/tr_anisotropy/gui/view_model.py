@@ -141,7 +141,7 @@ class AnisotropyViewModel:
         try:
             path = self._corrections_path()
             if path.exists():
-                self._corrections.update(json.loads(path.read_text()))
+                self._corrections.update(json.loads(path.read_text(encoding="utf-8")))
         except Exception:
             logger.debug("anisotropy: could not load corrections", exc_info=True)
 
@@ -149,7 +149,7 @@ class AnisotropyViewModel:
         if not self.persist_preferences:
             return
         try:
-            self._corrections_path().write_text(json.dumps(self._corrections))
+            self._corrections_path().write_text(json.dumps(self._corrections), encoding="utf-8")
         except Exception:
             logger.debug("anisotropy: could not save corrections", exc_info=True)
 

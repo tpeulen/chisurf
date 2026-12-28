@@ -15,7 +15,7 @@ from typing import Any
 from chisurf.core.settings.path_utils import get_path
 
 # Reuse conda discovery logic from the updater
-from .updater import ChiSurfUpdater
+from .updater import BATCH_HEAD, ChiSurfUpdater
 
 
 class CondaCommandError(Exception):
@@ -680,8 +680,8 @@ class CondaManager:
             win_cmd_str = " ".join(quoted_cmd)
 
             batch_file = os.path.join(temp_dir, "run_conda_elevated.bat")
-            with open(batch_file, "w") as f:
-                f.write("@echo off\n")
+            with open(batch_file, "w", encoding="utf-8") as f:
+                f.write(BATCH_HEAD)
                 f.write(f'echo Running elevated conda command at %DATE% %TIME% > "{log_file}"\n')
                 f.write(f'echo Command: {win_cmd_str} >> "{log_file}"\n')
                 f.write('echo. >> "' + log_file + '"\n')
@@ -730,7 +730,7 @@ class CondaManager:
             tail_hint = ""
             try:
                 if os.path.exists(log_file):
-                    with open(log_file, errors="ignore") as lf:
+                    with open(log_file, encoding="utf-8", errors="ignore") as lf:
                         lines = lf.readlines()
                         tail = "".join(lines[-25:]) if lines else ""
                         tail_hint = tail.strip()

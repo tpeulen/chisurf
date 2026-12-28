@@ -24,9 +24,9 @@ from typing import Any
 
 import yaml
 
-RESULT_COLUMNS = yaml.safe_load(Path(__file__).with_name("result_columns.yaml").read_text())[
-    "columns"
-]
+RESULT_COLUMNS = yaml.safe_load(
+    Path(__file__).with_name("result_columns.yaml").read_text(encoding="utf-8")
+)["columns"]
 
 __all__ = ["write_fcs_container", "write_fcs_results_container"]
 

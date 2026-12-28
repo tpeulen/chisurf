@@ -312,7 +312,7 @@ def check_python(
         result["error"] = f"line {error.lineno}: {error.msg}"
         return result
 
-    with tempfile.NamedTemporaryFile("w", suffix=".py", delete=False) as handle:
+    with tempfile.NamedTemporaryFile("w", encoding="utf-8", suffix=".py", delete=False) as handle:
         handle.write(source)
         temporary = pathlib.Path(handle.name)
     try:

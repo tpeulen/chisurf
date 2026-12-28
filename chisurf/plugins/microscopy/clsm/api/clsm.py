@@ -259,6 +259,7 @@ def extract_decay(
             delimiter="\t",
             header="t_ns\tcounts\tnoise",
             comments="",
+            encoding="utf-8",
         )
         saved = str(output_path)
 

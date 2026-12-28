@@ -217,7 +217,7 @@ class PotentialEnergyViewModel:
         )
 
         i = 0
-        with open(energy_file, "a") as handle:
+        with open(energy_file, "a", encoding="utf-8") as handle:
             # The stride was used to number the rows but never to read, so a
             # strided run labelled every frame as if it had been skipped.
             for chunk in mdtraj.iterload(

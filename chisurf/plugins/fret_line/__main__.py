@@ -56,14 +56,14 @@ def _run(argv: list[str]) -> None:
 
     if "--params" in argv:
         idx = argv.index("--params")
-        with open(argv[idx + 1]) as f:
+        with open(argv[idx + 1], encoding="utf-8") as f:
             spec = json.load(f)
         print(json.dumps(compute_fret_line(**spec), indent=2))
         return
 
     if "--batch" in argv:
         idx = argv.index("--batch")
-        with open(argv[idx + 1]) as f:
+        with open(argv[idx + 1], encoding="utf-8") as f:
             batch = json.load(f)
         out_dir = None
         if "--output" in argv:
@@ -72,7 +72,7 @@ def _run(argv: list[str]) -> None:
         for i, spec in enumerate(batch):
             result = compute_fret_line(**spec)
             if out_dir is not None:
-                with open(out_dir / f"result_{i:04d}.json", "w") as f:
+                with open(out_dir / f"result_{i:04d}.json", "w", encoding="utf-8") as f:
                     json.dump(result, f, indent=2)
             else:
                 print(json.dumps(result, indent=2))

@@ -158,13 +158,13 @@ class FusionController:
         # The schema makes the file a setup row the workspace hands back to this tool.
         data = {"schema": "chisurf.tool/burst_fusion/1", **self.model.settings.to_dict()}
         data.update(self.model.definition())
-        Path(path).write_text(json.dumps(data, indent=2))
+        Path(path).write_text(json.dumps(data, indent=2), encoding="utf-8")
         self.status = "Fusion settings saved."
 
     def load_settings(self, path):
         from ..api.models import FusionSettings
 
-        data = json.loads(Path(path).read_text())
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
         settings = FusionSettings.from_dict(data)
         if (
             not 0 <= settings.threshold <= 1
@@ -196,7 +196,8 @@ class FusionController:
                 },
                 indent=2,
                 default=lambda value: value.tolist() if hasattr(value, "tolist") else str(value),
-            )
+            ),
+            encoding="utf-8",
         )
         self.status = "Fusion report exported."
 

@@ -106,7 +106,7 @@ def run_all(db, only, keep_temp, no_consolidate, threed_max_pages):
         args = [sys.executable, "-m", f"{_MODULE_PREFIX}.{name}", "--db", tmp]
         if name == "threed_optix":
             args += ["--max-pages", str(threed_max_pages)]
-        logf = open(os.path.join(tmpdir, f"{name}.log"), "w")
+        logf = open(os.path.join(tmpdir, f"{name}.log"), "w", encoding="utf-8")
         procs[name] = (subprocess.Popen(args, stdout=logf, stderr=subprocess.STDOUT), tmp, logf)
         click.echo(f"  ▶ {name}")
 

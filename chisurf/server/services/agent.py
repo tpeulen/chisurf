@@ -55,6 +55,7 @@ def agent_code_run(
     max_output_chars = 20000
 
     tmp = tempfile.NamedTemporaryFile(
+        encoding="utf-8",
         mode="w",
         suffix=".py",
         prefix="agent_code_",

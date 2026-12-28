@@ -722,7 +722,7 @@ def _no_legend() -> int:
 
 def _load_labeling_payload(filename: str) -> dict:
     """Load an FPS JSON labeling file."""
-    with open(filename) as fp:
+    with open(filename, encoding="utf-8") as fp:
         return json.load(fp)
 
 

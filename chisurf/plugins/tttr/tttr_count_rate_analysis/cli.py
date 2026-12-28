@@ -152,7 +152,7 @@ def save_results_as_txt(
         return
 
     try:
-        with open(output_file, "w") as f:
+        with open(output_file, "w", encoding="utf-8") as f:
             # Get all channel names
             all_channels: set[str] = set()
             for file_rates in count_rates.values():

@@ -232,7 +232,9 @@ def evaluate_trajectory(
         bodies = make_bodies_for_structure(atoms_xyzr, positions)
 
         # Write frame to a temp PDB file for IMP.bff if needed, or if not LabelLib
-        with tempfile.NamedTemporaryFile(suffix=".pdb", delete=False, mode="w") as tmp_f:
+        with tempfile.NamedTemporaryFile(
+            encoding="utf-8", suffix=".pdb", delete=False, mode="w"
+        ) as tmp_f:
             pdb_path = tmp_f.name
         try:
             t[f_idx].save_pdb(pdb_path)

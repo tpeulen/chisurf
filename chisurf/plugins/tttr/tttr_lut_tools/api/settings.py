@@ -84,7 +84,7 @@ def build_settings_dict(
 
 def save_settings(path: str, settings: dict) -> str:
     """Write a settings dict to ``path`` as JSON; return the path."""
-    with open(path, "w") as fh:
+    with open(path, "w", encoding="utf-8") as fh:
         json.dump(json_safe(settings), fh, indent=2)
     return path
 
@@ -98,7 +98,7 @@ def load_settings(path: str) -> dict:
         ``{"reading_routine", "channel_luts": {int: ndarray}, "channel_dnl": {int: ndarray}, "channel_shifts":
         {int: int}, ...}``.
     """
-    with open(path) as fh:
+    with open(path, encoding="utf-8") as fh:
         raw = json.load(fh)
     luts = {
         int(k): np.asarray(v, dtype=float).ravel()

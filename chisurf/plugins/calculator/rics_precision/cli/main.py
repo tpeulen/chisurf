@@ -155,7 +155,7 @@ def cli(
         for dwell, line, err in zip(sweep.dwell, sweep.line_time, sweep.relative_error):
             error = "" if not np.isfinite(err) else f"{err * 100:.4g}"
             lines.append(f"{dwell * 1e6:.6g},{line * 1e3:.6g},{line * ny * 1e3:.6g},{error}")
-        with open(out_csv, "w") as fh:
+        with open(out_csv, "w", encoding="utf-8") as fh:
             fh.write("\n".join(lines) + "\n")
 
     if as_json:

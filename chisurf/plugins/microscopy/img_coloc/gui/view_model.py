@@ -679,7 +679,7 @@ class ColocViewModel:
         """Write the coefficient table to *path* as CSV and return the path."""
         import csv
 
-        with open(path, "w", newline="") as fp:
+        with open(path, "w", encoding="utf-8", newline="") as fp:
             writer = csv.writer(fp)
             writer.writerow(["source", self.filename])
             writer.writerow(["channel_a", self.channel_a])

@@ -162,7 +162,7 @@ def make_demo(
     settings: DemoConfig = {**DEMO, "seed": seed}
     if not overwrite and path.is_file() and sidecar.is_file():
         try:
-            metadata = json.loads(sidecar.read_text())
+            metadata = json.loads(sidecar.read_text(encoding="utf-8"))
             if metadata.get("settings") == settings and metadata.get("files") == {
                 STREAM_NAME: hashlib.sha256(path.read_bytes()).hexdigest()
             }:
@@ -191,7 +191,7 @@ def make_demo(
             },
         }
         record = Path(temporary) / sidecar.name
-        record.write_text(json.dumps(metadata, indent=2) + "\n")
+        record.write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
         generated.replace(path)
         record.replace(sidecar)
     return path

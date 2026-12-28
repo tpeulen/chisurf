@@ -343,7 +343,7 @@ def _importdata_block(path: str) -> np.ndarray:
     with ``NaN``, as ``importdata`` pads them.
     """
     rows: list[list[float]] = []
-    with open(path) as handle:
+    with open(path, encoding="utf-8", errors="replace") as handle:
         for line in handle:
             tokens = line.replace(",", " ").split()
             if not tokens:
@@ -532,7 +532,7 @@ def load_smd(path: str) -> dict:
         with gzip.open(path, "rt") as handle:
             raw = _json_value(json.load(handle))
     elif lower.endswith(".json"):
-        with open(path) as handle:
+        with open(path, encoding="utf-8") as handle:
             raw = _json_value(json.load(handle))
     else:
         raw = _normalise_mat_attr(_loadmat(path))
@@ -943,7 +943,7 @@ def write_smd(
             with gzip.open(path, "wt") as handle:
                 handle.write(text)
         else:
-            with open(path, "w") as handle:
+            with open(path, "w", encoding="utf-8") as handle:
                 handle.write(text)
     else:
         raise ValueError(f"unknown SMD format {fmt!r}")
@@ -1531,7 +1531,7 @@ def write_report(
     separator, indent : str
         See :func:`format_report`.
     """
-    with open(path, "w", newline="") as handle:
+    with open(path, "w", encoding="utf-8", newline="") as handle:
         handle.write(format_report(report, separator, indent))
 
 
@@ -1604,7 +1604,7 @@ def export_traces(
     if fmt == "mat":
         savemat(path, {"traces": traces})
     elif fmt == "dat":
-        with open(path, "w", newline="") as handle:
+        with open(path, "w", encoding="utf-8", newline="") as handle:
             for row in traces:
                 handle.write("".join(_fmt_e(v, "%16.7e") for v in row) + "\n")
     else:

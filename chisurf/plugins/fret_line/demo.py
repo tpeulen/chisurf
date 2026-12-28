@@ -63,7 +63,7 @@ def make_demo(folder: Path | None = None, *, overwrite: bool = False) -> Path:
     sidecar = folder / "illustrative_fret_line.json"
     if not overwrite and path.is_file() and sidecar.is_file():
         try:
-            receipt = json.loads(sidecar.read_text())
+            receipt = json.loads(sidecar.read_text(encoding="utf-8"))
             if (
                 isinstance(receipt, dict)
                 and receipt.get("parameters") == DEMO
@@ -87,6 +87,7 @@ def make_demo(folder: Path | None = None, *, overwrite: bool = False) -> Path:
         json.dumps(
             {"parameters": DEMO, "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}, indent=2
         )
-        + "\n"
+        + "\n",
+        encoding="utf-8",
     )
     return path

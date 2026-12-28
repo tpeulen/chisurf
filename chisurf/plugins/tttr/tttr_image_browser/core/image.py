@@ -35,7 +35,7 @@ def scanner_params(file_path):
     if not sidecar.is_file():
         return {}
     try:
-        layout = json.loads(sidecar.read_text()).get("scan_layout", {})
+        layout = json.loads(sidecar.read_text(encoding="utf-8")).get("scan_layout", {})
         if layout.get("kind") != "chisurf-simulated-raster":
             return {}
         pixels = int(layout.get("n_pixel_per_line", 0))

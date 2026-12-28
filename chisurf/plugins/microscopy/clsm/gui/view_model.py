@@ -230,7 +230,7 @@ class ClsmViewModel:
             import json
 
             try:
-                metadata = json.loads(sidecar.read_text())
+                metadata = json.loads(sidecar.read_text(encoding="utf-8"))
                 layout = metadata.get("scan_layout", {})
                 if layout.get("kind") == "chisurf-simulated-raster":
                     self.setup.frame_marker_text = "4"
