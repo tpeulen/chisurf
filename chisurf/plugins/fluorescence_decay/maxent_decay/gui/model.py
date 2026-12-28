@@ -402,12 +402,12 @@ class MEMModel:
             )
         notes.append(
             tr(
-                "Errors: one standard deviation from the photon noise. A change of ν shifts the "
+                "± is one standard deviation from the photon noise. A change of ν shifts the "
                 "values too; compare runs with other ν."
             )
         )
         if any(item["peak"] for item in self.result["derived"]):
-            notes.append(tr("The errors of single peaks are up to 2.5 times too large."))
+            notes.append(tr("The ± of a single peak is up to 2.5 times too large."))
         return notes
 
     def export_result(self, folder):
