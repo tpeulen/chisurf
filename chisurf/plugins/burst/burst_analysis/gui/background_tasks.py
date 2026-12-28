@@ -149,6 +149,7 @@ def start_two_cde(controller) -> bool:
         return False
     fingerprint = model.analysis_fingerprint()
     controller._fingerprint = fingerprint
+    controller._settings = dict(model.settings())
     controller._cache.allow()
     controller._cancel.clear()
     model.restart_attention = False
@@ -157,7 +158,7 @@ def start_two_cde(controller) -> bool:
     task = pool().submit(
         two_cde_task,
         str(folder),
-        dict(model.settings()),
+        controller._settings,
         fingerprint,
         model.input_files(),
         model.fingerprint_params(),

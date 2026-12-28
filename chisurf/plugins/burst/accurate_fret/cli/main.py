@@ -8,6 +8,7 @@ import click
 import numpy as np
 
 from chisurf.core.cli.support import BurstTableParam
+from chisurf.plugins.burst.workspace_io import plain_errors
 
 from .. import core as _core
 
@@ -93,6 +94,12 @@ from .. import core as _core
     "beside the bursts (default: on when BURST_TABLE is a container run, as the window does).",
 )
 @click.option(
+    "--estimate-background",
+    is_flag=True,
+    help="Estimate the background of BURST_TABLE, a container run, from the photons around its "
+    "bursts, store it beside them and subtract it.",
+)
+@click.option(
     "--simulate",
     type=click.Path(),
     default=None,
@@ -103,6 +110,7 @@ from .. import core as _core
     "--simulate-photons", type=int, default=350_000, help="Photon budget of the simulation."
 )
 @click.option("--simulate-seed", type=int, default=3, help="Seed of the simulation.")
+@plain_errors()
 def cli(
     burst_table,
     column_i_dd,
@@ -123,6 +131,7 @@ def cli(
     as_json,
     output,
     store,
+    estimate_background,
     simulate,
     simulate_photons,
     simulate_seed,
@@ -143,7 +152,7 @@ def cli(
         burst_table = _write_simulated_table(
             simulate, simulate_photons, simulate_seed, tau_d0, r0, linker_sigma
         )
-        click.echo(f"simulated burst table: {burst_table}")
+        click.echo(f"simulated burst table: {burst_table}", err=as_json)
     if not burst_table:
         raise click.UsageError("give a burst table, or --simulate a measurement")
 
@@ -175,11 +184,36 @@ def cli(
     if lightpath:
         prior = _core.lightpath_prior(lightpath)
 
+    if estimate_background:
+        from chisurf.plugins.burst.workspace_io import estimate_run_background, run_of
+
+        if background is not None:
+            raise click.UsageError("give --background or --estimate-background, not both")
+        if not run_of(str(burst_table)):
+            raise click.UsageError(
+                "--estimate-background needs a burst run of a measurement container (m000.pto/<run>)"
+            )
+        rates = estimate_run_background(burst_table)
+        if not rates:
+            raise click.ClickException(
+                f"no background could be estimated for {burst_table}: the run records no detectors, "
+                "or too few photons lie outside its bursts"
+            )
+        click.echo(
+            "background: " + ", ".join(f"{k} {v:.3f} kHz" for k, v in rates.items()), err=True
+        )
     if background is None:
         from chisurf.plugins.ndxplorer.calibration_bridge import background_from_container
 
         stored = background_from_container(burst_table)
         background = [stored.get(name, 0.0) for name, _detector in _core.BACKGROUND_RATES]
+        if not any(background):
+            click.echo(
+                "no background is stored with this table and none was given: nothing is subtracted, "
+                "which shifts alpha, delta, gamma and E. Give --background DD DA AA (kHz) or, for a "
+                "container run, --estimate-background.",
+                err=True,
+            )
     measured = [_column("i_dd"), _column("i_da"), _column("i_aa")]
     left, missing = _core.subtract_background(measured, background, columns)
     i_dd, i_da, i_aa = left
@@ -224,7 +258,7 @@ def cli(
 
     if output:
         _core.export_csv(output, result)
-        click.echo(f"wrote {output}")
+        click.echo(f"wrote {output}", err=as_json)  # the JSON stays alone on stdout
 
     if store is None:
         from chisurf.plugins.core.formats.address import split_address
@@ -248,7 +282,7 @@ def cli(
                 "max_fret_populations": max_populations,
             },
         )
-        click.echo(f"stored in {written}")
+        click.echo(f"stored in {written}", err=as_json)
 
 
 def _write_simulated_table(path, n_photons, seed, tau_d0, r0, linker_sigma):

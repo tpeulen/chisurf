@@ -13,7 +13,10 @@ import pathlib
 
 import click
 
+from chisurf.core.cli.support import BurstTableParam
 from chisurf.plugins.burst.burst_fusion.api.models import FusionSettings
+from chisurf.plugins.burst.burst_fusion.core.fusion import FusionError
+from chisurf.plugins.burst.workspace_io import plain_errors
 
 
 def _settings(
@@ -150,9 +153,10 @@ def cli():
 
 
 @cli.command()
-@click.argument("analysis_folder", type=click.Path(exists=True, file_okay=False))
+@click.argument("analysis_folder", type=BurstTableParam(exists=True))
 @_shared_options
 @click.option("--json", "as_json", is_flag=True, help="Print the full result as JSON.")
+@plain_errors(FusionError)
 def curve(
     analysis_folder,
     threshold,
@@ -166,7 +170,10 @@ def curve(
     file_type,
     as_json,
 ):
-    """Report P_same and what THRESHOLD would fuse in ANALYSIS_FOLDER."""
+    """Report P_same and what THRESHOLD would fuse in ANALYSIS_FOLDER.
+
+    ANALYSIS_FOLDER is a run of a measurement container (``m.pto/<run>``) or a legacy burst folder.
+    """
     from chisurf.plugins.burst.burst_fusion.core.fusion import analyze
 
     settings = _settings(
@@ -212,7 +219,7 @@ def curve(
 
 
 @cli.command()
-@click.argument("analysis_folder", type=click.Path(exists=True, file_okay=False))
+@click.argument("analysis_folder", type=BurstTableParam(exists=True))
 @_shared_options
 @click.option("--output", "-o", type=click.Path(), help="Target folder for the fused bursts.")
 @click.option(
@@ -230,6 +237,7 @@ def curve(
 @click.option(
     "--setup", "setup_name", help="Name of a saved detector setup to use instead of --detectors."
 )
+@plain_errors(FusionError)
 def fuse(
     analysis_folder,
     threshold,
@@ -246,7 +254,8 @@ def fuse(
     detectors_file,
     setup_name,
 ):
-    """Write the fused bursts of ANALYSIS_FOLDER as a new burst folder."""
+    """Write the fused bursts of ANALYSIS_FOLDER: a new run beside a container run
+    (``m.pto/<run>``), a new burst folder for a legacy one."""
     from chisurf.plugins.burst.burst_fusion.core.fusion import fuse_folder
 
     settings = _settings(

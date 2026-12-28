@@ -704,6 +704,11 @@ def _read_burst_analysis_from_container(path: pathlib.Path) -> tuple:
             f"{pathlib.Path(path).name} holds no burst table: run a burst "
             "search first, or point this at an analysis folder if one exists."
         )
+    if not any(t["rows"] for t in searches if t["name"] in names):
+        raise FileNotFoundError(
+            f"The burst search '{run}' found no bursts in {container.name}: lower its threshold or "
+            "its smallest number of photons and search again."
+        )
     df, _provenance = read_run(container, table=names[-1])
 
     # One container is one measurement, however many vendor files were packed

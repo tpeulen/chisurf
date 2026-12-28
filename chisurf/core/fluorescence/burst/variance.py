@@ -1165,11 +1165,9 @@ def analyse_run(
     from chisurf.plugins.core.formats.pto import queue_writers
 
     if not setup:
-        from chisurf.plugins.burst.alex_suite.gui.alternation_model import container_setup
-        from chisurf.plugins.core.formats.address import split_address
+        from chisurf.plugins.burst.workspace_io import run_setup
 
-        container, _member = split_address(str(run))
-        setup = container_setup(container) if container is not None else {}
+        setup = run_setup(run)
     setup = dict(setup or {})
     file_type = file_type or (setup.get("tttr_reading") or {}).get("file_type") or "PTO"
     table, tttrs = read_burst_analysis(Path(str(run)), file_type, pattern="bi4_bur")

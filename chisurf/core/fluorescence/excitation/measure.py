@@ -205,6 +205,67 @@ def detect_alex_windows(
     return out
 
 
+def detect_folded_windows(
+    data: Any,
+    detectors: Mapping[str, list[int]] | None = None,
+    *,
+    max_photons: int = MAX_PHOTONS,
+) -> ExcitationWindows:
+    """The laser windows of an ALEX-converted measurement, whose micro time is the alternation phase.
+
+    A laser period is a plateau, not a pulse with a rising edge: its position is where the
+    acceptor's share of the photons is steady (:func:`~.alex.auto_alex_windows`). The part of each
+    :class:`Pulse` a window must hold is the middle half of the plateau, because the edges are cut
+    on purpose (the lasers switch there). ``kind`` is ``"unclear"`` for data that are not converted,
+    detectors without a donor and an acceptor, and a phase that does not alternate.
+    """
+    from chisurf.core.fluorescence.detector_names import role
+
+    from .alex import auto_alex_windows
+    from .alternation_fold import alternation_period_of
+
+    tttr = _load(data)
+    period = alternation_period_of(tttr)
+    res = float(tttr.header.micro_time_resolution)
+    out = ExcitationWindows("unclear", resolution_s=res, n_channels=period)
+    micro, routing, _macro = _arrays(tttr, max_photons)
+    chs: dict[str, set[int]] = {"donor": set(), "acceptor": set()}
+    for name, channels in (detectors or {}).items():
+        part = role(name)
+        if part is not None:
+            chs["donor" if part == "donor" else "acceptor"].update(int(c) for c in channels)
+    if not period or not chs["donor"] or not chs["acceptor"]:
+        out.message = "No alternation phase, or no donor and acceptor detectors to find it with."
+        return out
+    try:
+        found = auto_alex_windows(
+            micro,
+            routing,
+            donor_channels=sorted(chs["donor"]),
+            acceptor_channels=sorted(chs["acceptor"]),
+            alex_period=period,
+        )
+    except ValueError as exc:
+        out.message = f"µs-ALEX: {exc}."
+        return out
+    out.kind, out.n_photons = "alex", int(micro.size)
+    for window, laser, part in (("prompt", "green", "donor"), ("delayed", "red", "acceptor")):
+        lo, hi = (int(round(x)) for x in found[laser])
+        quarter = (hi - lo) // 4
+        lit = [
+            name
+            for name in detectors or {}
+            # the donor detector is dark under acceptor excitation; the acceptor sees both lasers
+            if part == "donor" or role(name) != "donor"
+        ]
+        out.windows[window] = [lo, hi]
+        out.pulses.append(
+            Pulse(lo + quarter, (lo + hi) // 2, hi - quarter, excites=lit, role=part, window=window)
+        )
+    out.message = "µs-ALEX: " + ", ".join(f"{k} {a}:{b}" for k, (a, b) in out.windows.items())
+    return out
+
+
 def detect_windows(
     data: Any,
     *,
@@ -224,12 +285,17 @@ def detect_windows(
     detectors : mapping, optional
         ``{name: routing channels}``, instead of a setup's.
     kind : str
-        ``"auto"`` (PIE, then µs-ALEX), ``"pie"`` or ``"alex"``.
+        ``"auto"`` (the phase of an ALEX-converted measurement, PIE, then µs-ALEX), ``"pie"`` or
+        ``"alex"``.
     max_photons : int
         Photons read from the start of the measurement.
     """
     tttr = _load(data)
     det = detectors or tttrlib.setup_detectors(setup) or None
+    if kind == "auto":
+        folded = detect_folded_windows(tttr, det, max_photons=max_photons)
+        if folded.kind == "alex":  # converted: the micro time is the phase of the lasers
+            return folded
     if kind in ("auto", "pie"):
         hists, res, n = histograms_from_tttr(tttr, det, max_photons=max_photons)
         pie = (

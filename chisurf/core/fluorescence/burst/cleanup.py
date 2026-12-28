@@ -311,9 +311,9 @@ def compute_cleanup(
     if container is None or not member:
         raise ValueError(f"{run}: the cleanup reads a container run, e.g. m.pto/<run>")
     if setup is None:
-        from chisurf.plugins.burst.alex_suite.gui.alternation_model import container_setup
+        from chisurf.plugins.burst.workspace_io import run_setup
 
-        setup = container_setup(container)
+        setup = run_setup(run)
     table = read_burst_table(str(run))
     two_cde = _two_cde(str(run), setup, table, tau)
     values: dict[str, Any] = {

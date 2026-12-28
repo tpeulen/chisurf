@@ -220,6 +220,7 @@ __all__ = [
     "log_likelihood_multi",
     "rate_matrix_from_rates",
     "rates_from_rate_matrix",
+    "starting_efficiencies",
     "transition_state_model",
     "transition_time_scan",
     "viterbi",
@@ -744,6 +745,60 @@ def _relaxation_times(rate_matrix) -> np.ndarray:
     return np.sort(-1.0 / np.real(nonzero))[::-1]
 
 
+def starting_efficiencies(
+    bursts: PhotonBursts, n_states: int, rates, _engine_cache: EngineCache | None = None
+) -> np.ndarray:
+    """The efficiencies :func:`fit` starts from: the more likely of two guesses.
+
+    States that outlive a burst show as groups of the bursts' acceptor fractions; an even spread
+    can leave such a fit in a local maximum with two states on one group and none on another.
+    States that exchange within a burst average to one group, and there the even spread is the
+    better start. The likelihood of the photons decides, at the starting *rates*.
+
+    Parameters
+    ----------
+    bursts : PhotonBursts
+        Two-colour photons.
+    n_states : int
+        Number of kinetic states.
+    rates : array_like
+        ``n_states * (n_states - 1)`` starting rates, s\\ :sup:`-1`.
+
+    Returns
+    -------
+    numpy.ndarray
+        ``(n_states,)`` efficiencies, ascending.
+    """
+    spread = np.linspace(0.2, 0.8, n_states)
+    first = np.asarray(bursts.offsets)[:-1]
+    size = np.diff(np.asarray(bursts.offsets)).astype(float)
+    if len(first) < n_states or not (size > 0).all():
+        return spread
+    fraction = np.add.reduceat((np.asarray(bursts.colors) == 1).astype(float), first) / size
+    order = np.argsort(fraction)
+    fraction, size = fraction[order], size[order]
+    # k-means of the fractions, photon-weighted, from their quantiles
+    groups = np.interp(
+        (np.arange(n_states) + 0.5) / n_states, np.cumsum(size) / size.sum(), fraction
+    )
+    for _ in range(50):
+        nearest = np.argmin(np.abs(fraction[:, None] - groups[None, :]), axis=1)
+        photons = np.bincount(nearest, size, n_states)
+        moved = np.bincount(nearest, size * fraction, n_states) / np.maximum(photons, 1e-300)
+        moved = np.where(photons > 0, moved, groups)
+        if np.allclose(moved, groups):
+            break
+        groups = moved
+    groups = np.clip(np.sort(groups), 1e-3, 1.0 - 1e-3)
+
+    matrix = rate_matrix_from_rates(rates, n_states)
+    likelihood = [
+        log_likelihood(bursts, matrix, emission_from_efficiencies(e), _engine_cache=_engine_cache)
+        for e in (spread, groups)
+    ]
+    return groups if likelihood[1] > likelihood[0] else spread
+
+
 def fit(
     bursts: PhotonBursts,
     n_states: int = 2,
@@ -774,8 +829,11 @@ def fit(
         :func:`rate_matrix_from_rates` for the order. Defaults to 1 ms\\
         :sup:`-1` throughout, which is the middle of the accessible range.
     initial_efficiencies : array_like, optional
-        ``(n_states,)`` starting efficiencies. Defaults to values spread evenly
-        over ``[0.2, 0.8]``.
+        ``(n_states,)`` starting efficiencies. Defaults to the more likely of two
+        guesses: the groups of the bursts' own acceptor fractions (states that
+        outlive a burst) and an even spread over ``[0.2, 0.8]`` (states that
+        average within one). See :func:`starting_efficiencies`. With
+        *fix_efficiencies* the even spread is used.
     fix_efficiencies : bool
         Hold the efficiencies at their starting values and fit only the rates.
         Worth doing when the efficiencies are known from a static measurement:
@@ -817,20 +875,24 @@ def fit(
     if initial_rates is None:
         initial_rates = np.full(n_rates, 1e3)
     initial_rates = np.clip(np.asarray(initial_rates, dtype=float).ravel(), *rate_bounds)
-    if initial_efficiencies is None:
-        initial_efficiencies = np.linspace(0.2, 0.8, n_states)
-    initial_efficiencies = np.clip(
-        np.asarray(initial_efficiencies, dtype=float).ravel(), 1e-6, 1.0 - 1e-6
-    )
-
-    log_lo, log_hi = np.log(rate_bounds[0]), np.log(rate_bounds[1])
-    calls = {"n": 0}
     # One engine, reused for every evaluation and for the final verification
     # call below: `n_states`/`n_colors` (the only things `EngineCache` keys
     # on) are fixed for the whole optimisation, only the rates move. See
     # `EngineCache` for why this is scoped to this one `fit()` call rather
     # than shared across unrelated callers.
     engine_cache = EngineCache()
+    if initial_efficiencies is None:
+        initial_efficiencies = (
+            np.linspace(0.2, 0.8, n_states)  # held there: not a guess the data may move
+            if fix_efficiencies
+            else starting_efficiencies(bursts, n_states, initial_rates, engine_cache)
+        )
+    initial_efficiencies = np.clip(
+        np.asarray(initial_efficiencies, dtype=float).ravel(), 1e-6, 1.0 - 1e-6
+    )
+
+    log_lo, log_hi = np.log(rate_bounds[0]), np.log(rate_bounds[1])
+    calls = {"n": 0}
 
     def unpack(vector):
         """Split the optimiser vector into a rate matrix and efficiencies."""
