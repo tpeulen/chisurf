@@ -279,12 +279,10 @@ correlation are in the panel **Acquisition** of the reader:
 A region of another shape is set from a script (`roi` of the reader, a region
 of {src}`chisurf/core/roi/__init__.py`).
 
-Then add a fit with the model **Image correlation (RICS/STICS/TICS/iMSD)**. It
-opens with the equation for particles in solution. The form has no choice for
-the membrane equation; select it from a script with
-`fit.model.structure = "Image correlation (2D membrane)"`. `N`, `D` and
-`offset` are free at first. The other terms start at a value that switches
-them off:
+Then add a fit with the model **Image correlation (RICS/STICS/TICS/iMSD)**.
+**Geometry** at the top of its form chooses the equation: **3D (solution)**,
+which it opens with, or **2D (membrane)**. `N`, `D` and `offset` are free at
+first. The other terms start at a value that switches them off:
 
 | Release this | To fit |
 | --- | --- |
