@@ -96,7 +96,9 @@ class ProjectBrowserClient(MMFDBClient):
         from mmfdb.client import MAX_RPC_REQUEST_BYTES
 
         method = "project_browser.save"
-        content = {key: params[key] for key in ("project_payload", "resource_bundle") if key in params}
+        content = {
+            key: params[key] for key in ("project_payload", "resource_bundle") if key in params
+        }
         encoded = json.dumps(content).encode("utf-8")
         if len(encoded) < MAX_RPC_REQUEST_BYTES // 2:
             return super()._call(method, params, quiet=quiet)
