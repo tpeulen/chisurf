@@ -80,7 +80,8 @@ selected pair is edited under the table.
 * **A / B / Add** — pick two logical channels and add the pair. Equal names make
   an autocorrelation (named `<A>_ACF`), different names a cross-correlation
   (`<A>×<B>`); the label is optional.
-* **Bins, Cascades, Fine** per pair — seeded from the correlator defaults.
+* **Bins**, **Cascades** and **Fine** per pair — they start at the values of the Correlator
+  (there: **Bins per cascade**, **Cascades**, **Use the micro times**).
 * **Public** — share the setup's pairs with every user of the metadata database;
   only the owner can change it.
 * **💾 Save** stores the pairs per setup (in the metadata database, or

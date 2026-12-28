@@ -64,13 +64,13 @@ The `burst_h2mm` window shows its results as tabs — **Dwell FRET**,
 path** — and the *Rates and states* tables, beside the *H2MM settings* and
 *Detector setup* tabs. The four essential ones are:
 
-- **Dwell E histogram** — the FRET efficiencies of the Viterbi dwells, peaking at
+- **Dwell FRET** — the histogram of the FRET efficiencies of the Viterbi dwells, peaking at
   the recovered state efficiencies (an E–S scatter when an Aex stream is present).
-- **Transition-density plot** — E *before* vs E *after* each transition, showing
+- **TDP** — the transition-density plot: E *before* vs E *after* each transition, showing
   which states inter-convert.
-- **Model selection** — BIC/ICL vs number of states. A minimum inside the scanned range selects the
+- **Selection** — BIC/ICL vs number of states. A minimum inside the scanned range selects the
   model; a curve still falling at its end has selected nothing.
-- **Per-state dwell-time distributions** — the residence times, giving the rates.
+- **Dwell times** — the distribution of the residence times of each state, giving the rates.
   **Burst-edge dwells are left out.** A dwell that touches its burst's first or
   last photon did not end — the burst did — so its duration is a lower bound set
   by the photon selection rather than by the kinetics. The dwells that remain are still too short on

@@ -314,6 +314,15 @@ inside the distribution: amplitude piles up at the end. A wrong IRF, shift or
 background: the misfit is turned into amplitude at short or long lifetimes. A
 donor reference that is itself wrong, for the distance grid.
 
+A decay without a response. The tool then assumes a pulse in the first
+channel, and release 26.1 computes that channel about twice too high. A
+noise-free exponential of 2.0 ns comes back at 2.11 ns with $\chi^2$ = 25.
+The example of **Load example** (1.0 ns, 60 %, and 4.5 ns, 40 %) has no
+response: it gives maxima at 1.52 and 5.03 ns with $\chi^2$ = 11.2. With the
+first channel left out of the fit the same decay gives 1.01 and 4.31 ns at
+$\chi^2$ = 0.87. A response that does not lie in the first channel is not
+affected.
+
 **Checked.** For $\nu$ from $10^{-1}$ to $10^{-6}$ the $\chi^2$ and the $S$ of
 the tool equal the equations above to six digits. The gradient of $Q$ at the
 amplitudes of the tool is below $10^{-11}$ for all six values, and a Newton
