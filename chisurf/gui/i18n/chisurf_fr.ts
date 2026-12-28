@@ -87209,6 +87209,22 @@ s (κ): structure parameter (z0 / w0)</source>
             <source>C/C0 is the number of acceptors within R0 of a donor, the fitted quantity. R0 defines C0 and gives the density. τD(0) is the donor lifetime that belongs to R0; it is not tied to the lifetimes of the box Lifetimes.</source>
             <translation>C/C0 est le nombre d’accepteurs à moins de R0 d’un donneur, la grandeur ajustée. R0 définit C0 et donne la densité. τD(0) est la durée de vie du donneur qui correspond à R0 ; elle n’est pas liée aux durées de vie du cadre « Durées de vie ».</translation>
         </message>
+        <message>
+            <source>Add up all frames of the scan and fit one image. Off: every frame is fitted on its own and needs the minimum photons by itself.</source>
+            <translation>Additionner toutes les images du balayage et ajuster une seule image. Désactivé : chaque image est ajustée séparément et doit atteindre à elle seule le nombre minimal de photons.</translation>
+        </message>
+        <message>
+            <source>How the photons are sorted into pixels. auto and fast: all at once; loop: pixel by pixel, slow, for comparison. The result is the same.</source>
+            <translation>Façon de répartir les photons entre les pixels. auto et fast : tous à la fois ; loop : pixel par pixel, lent, pour comparaison. Le résultat est le même.</translation>
+        </message>
+        <message>
+            <source>Sum frames</source>
+            <translation>Additionner les images</translation>
+        </message>
+        <message>
+            <source>How many micro-time channels are joined into one. More are joined if the output format holds fewer channels.</source>
+            <translation>Nombre de canaux de micro-temps regroupés en un seul. Davantage de canaux sont regroupés si le format de sortie en contient moins.</translation>
+        </message>
     </context>
     <context>
         <name>SimulationSetup</name>

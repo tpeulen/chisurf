@@ -66,11 +66,9 @@ def _model_to_state(model: Any) -> dict[str, Any]:
     param_states: dict[str, dict[str, Any]] = {}
     uid_to_obj: dict[str, Any] = {}
     for name, p in params.items():
-        # Bounds may be numpy arrays; normalize to a simple [lb, ub] list
+        # The stored pair: ``p.bounds`` is (None, None) while they are switched off.
         try:
-            bounds = p.bounds
-            lb = float(bounds[0])
-            ub = float(bounds[1])
+            lb, ub = float(p.lb), float(p.ub)
         except Exception:
             lb, ub = float("-inf"), float("inf")
 

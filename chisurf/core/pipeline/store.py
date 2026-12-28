@@ -55,20 +55,31 @@ def save_pipeline(
     db: Any,
     pipeline: Pipeline,
     *,
-    is_public: bool = False,
-    description: str = "",
+    is_public: bool | None = None,
+    description: str | None = None,
     created_by_user_id: str | None = None,
     pipeline_id: str | None = None,
 ) -> str:
     """Persist a pipeline definition (header + node/edge graph); return its id.
 
-    The definition is replaceable: saving with an existing ``pipeline_id`` soft-clears
-    its prior nodes/edges first so the stored graph always matches ``pipeline``.
+    Saving with an existing ``pipeline_id`` replaces its nodes and edges, so the stored
+    graph always matches ``pipeline``. Its date of creation stays, and so do the
+    description, the visibility and the owner unless they are given.
     """
-    if created_by_user_id is None:
-        created_by_user_id = _default_user()
     pid = pipeline_id or str(uuid.uuid4())
     now = _now()
+    stored = db.conn.execute(
+        "SELECT description, is_public, created_by_user_id, created_at FROM mmfdb_pipeline "
+        "WHERE pipeline_id = ?",
+        (pid,),
+    ).fetchone()
+    before = tuple(stored) if stored is not None else (None, 0, None, now)
+    if description is None:
+        description = before[0]
+    if is_public is None:
+        is_public = bool(before[1])
+    if created_by_user_id is None:
+        created_by_user_id = before[2] or _default_user()
     _ensure_user(db, created_by_user_id)
     with db.transaction():
         db.conn.execute("DELETE FROM mmfdb_pipeline_node WHERE pipeline_id = ?", (pid,))
@@ -85,7 +96,7 @@ def save_pipeline(
                 description or None,
                 created_by_user_id,
                 1 if is_public else 0,
-                now,
+                before[3],
                 now,
                 None,
             ),

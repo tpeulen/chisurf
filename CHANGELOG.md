@@ -184,6 +184,10 @@ Corrected calculations. A result computed before differs by the amount given.
   A region of any shape gives the amplitude of the full image.
 - **Image correlation of dim or small images.** The map was normalised only when its values were
   large: images of 0.02 counts per pixel gave N = 1.3 for 2.0, images of 0.01 gave 6.0.
+- **Split and convert** to a format with fewer micro-time channels joins channels until they fit. All
+  photons beyond the last channel of the new format were put into that channel (27 % of the photons
+  from an HT3 file with 1 ps channels to SPC-130). The original is deleted, where asked for, only
+  after every written file was read back.
 - **Batch analysis** fits the files that were chosen. It fitted the last dataset of the session and
   reported it under each file's name; batch results made before should be repeated.
 - **Image browser and "Open in ndX"**: a photon on the border of two time windows counts once
