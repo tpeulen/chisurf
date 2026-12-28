@@ -28,10 +28,10 @@
     "status": "ai-reviewed"
   },
   "anisotropy.md": {
-    "date": "2026-12-25",
+    "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "fc3762edb9702d2e118e2af595aefa100d7c38b6d077aad1ca44847ccae8cab7",
+    "sha256": "7e0e3a66c19d437de500db14b74ff8b33540d5b61a8e576dcbef3bc5a61a04d7",
     "status": "ai-reviewed"
   },
   "application_identity.md": {
@@ -118,6 +118,13 @@
     "sha256": "2411c02fc03ec167fc6839feb27b69310fae033a9b7566c50b9612a0a0f626db",
     "status": "ai-reviewed"
   },
+  "deer.md": {
+    "date": "2026-12-28",
+    "reviewer": "agent",
+    "reviewer_kind": "ai",
+    "sha256": "09f81c4fe58f9780da9840b1ddee83cf5222597d3a8c4d6465ddfe19fdbf5dfe",
+    "status": "ai-reviewed"
+  },
   "density_clustering.md": {
     "date": "2026-12-25",
     "reviewer": "agent",
@@ -133,10 +140,10 @@
     "status": "ai-reviewed"
   },
   "distance_distributions.md": {
-    "date": "2026-12-25",
+    "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "a5ef87ce1bece3628e652c021006aaec09dcad3ab9491758261c90de487c9670",
+    "sha256": "9abb383310ca5240f645e2380a3ef65c8a817fa2fb699904fd36dc663328fcf4",
     "status": "ai-reviewed"
   },
   "drift_correction.md": {
@@ -182,10 +189,10 @@
     "status": "ai-reviewed"
   },
   "fcs_correlation.md": {
-    "date": "2026-12-25",
+    "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "941eee2196f34e5d6d48ef87a6224b3793c287209736012be217079a3a0e1fea",
+    "sha256": "d1d3f66fea6e11929731943f63517ede24db52e8aabc78d809284526d476ff13",
     "status": "ai-reviewed"
   },
   "fcs_saturation.md": {
@@ -560,10 +567,10 @@
     "status": "ai-reviewed"
   },
   "tcspc_lifetime.md": {
-    "date": "2026-12-25",
+    "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "9a4ed6997d62178598198921561f04fdab99d600556143816ce5989152b66094",
+    "sha256": "0e28c8ad0fbfb47172e83376e449893381bf21b9c99e11400f62921b98eaa3b4",
     "status": "ai-reviewed"
   },
   "terminal.md": {

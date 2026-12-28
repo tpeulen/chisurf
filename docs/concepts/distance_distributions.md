@@ -112,13 +112,17 @@ q(r) \propto \Big(\frac{1 - c\,r^2}{1 - r^2}\Big)^{5/2}
 I_0\!\Big[-\frac{d\,\kappa\,a\,(1+b)\,r}{1 - b^2 r^2}\Big]
 $$
 
-for $0 \le r < 1$, with the modified Bessel function $I_0$ and
+for $0 \le r < 1$, with the modified Bessel function $I_0$,
 
 $$
 a = 14.054,\quad b = 0.473,\quad
-c = 1 - \big[1 + (0.38\,\kappa^{-0.95})^{-5}\big]^{-1/5},\quad
-d = \begin{cases} 1 & \kappa < 1/8 \\[2pt]
-1 - \Big[\dfrac{0.177}{\kappa - 0.111} + 6.40\,(\kappa - 0.111)^{0.783}\Big]^{-1} & \kappa \ge 1/8 \end{cases}
+c = 1 - \big[1 + (0.38\,\kappa^{-0.95})^{-5}\big]^{-1/5},
+$$
+
+$d = 1$ for $\kappa < 1/8$, and for $\kappa \ge 1/8$
+
+$$
+d = 1 - \Big[\frac{0.177}{\kappa - 0.111} + 6.40\,(\kappa - 0.111)^{0.783}\Big]^{-1},
 $$
 
 $$

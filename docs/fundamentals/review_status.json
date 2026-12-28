@@ -7,10 +7,10 @@
     "status": "ai-reviewed"
   },
   "conventions.md": {
-    "date": "2026-10-14",
+    "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "4310985697ee4f70b32c2e2ecd39962fbfb4f668cc2cb954091c9c0b7714096d",
+    "sha256": "ef393db436d4c206ead567612d00e6e6ca19dc624d2e0e99144829223154b18e",
     "status": "ai-reviewed"
   },
   "energy_transfer.md": {
