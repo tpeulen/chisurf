@@ -275,6 +275,10 @@ Corrected calculations. A result computed before differs by the amount given.
 
 ### Fixed
 
+- **What is set for one dropped file no longer applies to the next one.** The settings window of a
+  file whose format cannot be told changed the reader the whole program uses: after a file read as
+  VV/VH halves, also after *Skip*, every further decay was cut into halves without a word. With
+  several files dropped at once, the second could change how the first was read.
 - **Installers: the session starts.** The list of what ChiSurf starts (`chisurf/startup/services.d`) was not packed, because a folder with a dot in its name is no Python package, so an installed copy had no session on any system. The settings of LLTF, the structures of the docking and screening examples and the example trajectory were missing too.
 - **macOS: the app starts on Apple silicon when it is opened from the Finder.** Its executable is a script, which macOS ran under Rosetta; the arm64 Python in it then took the processor for an Intel one and stopped before the window opened. `Info.plist` names the architecture now.
 - **Two ChiSurf windows opened together for the first time**: the second could have no session ("UNIQUE constraint failed: flr_sample_users.user_id") or replace the database the first had just opened. The database is copied aside and gets its name when it is complete; the accounts are made in one write transaction (MMFDB).

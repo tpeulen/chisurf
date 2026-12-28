@@ -10,6 +10,7 @@ curve import (*Setup channels…*).
 
 from __future__ import annotations
 
+import copy
 import json
 import pathlib
 from collections.abc import Callable
@@ -112,6 +113,7 @@ class DropSettings:
         self.path = ""
         self._experiment = ""
         self._reader_name = ""
+        self._reader: Any = None
         self.app: Any = None
         self.window: Any = None
         self.chooser_form: Any = None
@@ -149,7 +151,7 @@ class DropSettings:
         return self.window is not None and self.window.contains(x, y)
 
     def _next(self) -> None:
-        self.path, self.app, self.status = "", None, ""
+        self.path, self.app, self.status, self._reader = "", None, "", None
         if not self.queue:
             self.choices, self.preset, self.memory_key = None, None, ""
             return
@@ -229,15 +231,30 @@ class DropSettings:
             self._build(None)
 
     def reader(self) -> Any:
+        """The reader of this file: a copy, whose settings are this window's alone.
+
+        The session has one reader of each kind. Set here, it would read the next file from
+        *Read data* or a plain drop the same way, also after *Skip*, and the next file of the queue
+        would change it while this one is still being read.
+        """
+        return self._reader
+
+    def _copy_of_the_reader(self) -> Any:
+        from chisurf.core.base import Base
+
         experiment = self._experiments().get(self._experiment)
         for r in getattr(experiment, "readers", ()) if experiment else ():
             if str(r.name) == self._reader_name:
-                return r
+                own = copy.copy(r)
+                if isinstance(r, Base):
+                    # The copy took its place in the index of objects.
+                    r.unique_identifier = r.unique_identifier
+                return own
         return None
 
     def _build(self, values: dict | None) -> None:
         """The form of the chosen reader, with *values* (remembered) applied."""
-        reader = self.reader()
+        reader = self._reader = self._copy_of_the_reader()
         self.app = None
         if reader is None:
             self.status = "Choose how to read this file."

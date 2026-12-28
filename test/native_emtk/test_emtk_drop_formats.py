@@ -149,19 +149,22 @@ def test_an_unclear_file_gets_a_modal_settings_window_that_remembers(shell, tmp_
     assert window.window.modal and window.window.open  # drawn as a modal (washed, blurred)
     assert shell._plugin_at(650, 450) is None  # nothing behind it takes input
     window.experiment, window.reader_name = "TCSPC", "TXT/CSV"
+    shared = next(r for r in experiments["TCSPC"].readers if r.name == "TXT/CSV")
+    before = (shared.dt, shared.is_vv_vh, shared.filename)
     reader = window.reader()
     reader.dt, reader.is_vv_vh = 0.032, True  # the user sets the form once
     assert window.load()
     assert loads == [("TXT/CSV", str(first), 0.032, True)]
     assert window.path == str(second)  # the next file, filled in
     assert (window.experiment, window.reader_name) == ("TCSPC", "TXT/CSV")
-    reader.dt, reader.is_vv_vh = 1.0, False  # (a fresh session's reader)
-    window._build(
-        __import__("chisurf.plugins.core.formats.gui.drop_dialog", fromlist=["x"]).load_memory()[
-            ".odd"
-        ]["values"]
-    )
+    # The first file may still be read in the background: its reader is not the second file's.
+    assert window.reader() is not reader and reader.filename == str(first)
     driver.frame(2)
     assert window.load()  # one click
     assert loads[-1] == ("TXT/CSV", str(second), 0.032, True)
     assert not window.modal
+    # What was set for these two files is not how the session reads the next one.
+    assert (shared.dt, shared.is_vv_vh, shared.filename) == before
+    from chisurf.core.base import Base
+
+    assert Base.find_by_uuid(shared.unique_identifier) is shared
