@@ -98,7 +98,7 @@ def create_2d_fdc_numba_int(
     build_lin: bool = True,
     n_chunks: int = 1,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-    """Build the linear and log 2D-FDC matrices for one lag, in one photon pass.
+    """Build the log and, with *build_lin*, the linear 2D-FDC matrix for one lag, in one photon pass.
 
     Both matrices come from a single walk over the stream
     (`fdc_scan_two_axes`) -- two calls would be two passes, which at 1M photons
@@ -131,6 +131,22 @@ def create_2d_fdc_numba_int(
 
     log_ticks = np.zeros(int(logt_imax_in) + 1, dtype=np.int64)
     tttrlib.fdc_log_ticks(t_imax, log_ticks)
+    logt_ticks = log_ticks[: int(logt_imax_in)]
+    if not build_lin:
+        # Every chunk holds a matrix of its own: the linear one of a 3000-channel gate is 75 MB,
+        # 3.6 GB on 48 threads, for a result nobody asked for.
+        mat_log = _fdc_scan_log_kernel(
+            macro,
+            micro,
+            np.array([int(dT_ticks)], dtype=np.int64),
+            int(ddT_ticks),
+            int(tMin_over_tStep),
+            int(tMax_over_tStep),
+            int(logt_imax_in),
+            int(n_chunks),
+            factor,
+        )[0]
+        return np.zeros((0, 0), dtype=np.int64), np.zeros(0, dtype=np.int64), mat_log, logt_ticks
     lin_ticks = np.concatenate([[-1], np.arange(0, t_imax + factor, factor)]).astype(np.int64)
 
     out_log = np.zeros((len(log_ticks) - 1) ** 2, dtype=np.int64)
@@ -151,7 +167,6 @@ def create_2d_fdc_numba_int(
     )
 
     mat_log = out_log.reshape(int(logt_imax_in), int(logt_imax_in))
-    logt_ticks = log_ticks[: int(logt_imax_in)]
     # The library stores linear bin ``ceil(tau / f)`` at index ``ceil(tau / f)``, so
     # index 0 is always empty; the reference's bins 1..lint_Imax-1 are 1:lint_imax.
     # Slicing :lint_imax-1 kept the empty row and dropped the last reference bin,

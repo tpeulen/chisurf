@@ -29,6 +29,7 @@ from chisurf.core.fluorescence.burst.photons import (
     load_tttrs_for_dataframe,
     streams_from_dicts,
 )
+from chisurf.core.fluorescence.burst.streams import require_fret_pair
 from chisurf.core.fluorescence.excitation.alternation_fold import fold_provenance
 
 __all__ = [
@@ -39,6 +40,7 @@ __all__ = [
     "compare_with_h2mm",
     "default_stream_dicts",
     "load_photons",
+    "recorded_streams",
     "simulate_two_state",
 ]
 
@@ -54,6 +56,14 @@ def default_stream_dicts() -> list[dict]:
 # ──────────────────────────────────────────────────────────────────────────────
 # Loading
 # ──────────────────────────────────────────────────────────────────────────────
+def recorded_streams(source) -> dict:
+    """The donor and acceptor streams the burst run *source* was searched with (``{}``: a ``.bur``
+    table, which records none)."""
+    from chisurf.plugins.burst.workspace_io import is_burst_source, run_fret_streams
+
+    return run_fret_streams(source) if is_burst_source(source) else {}
+
+
 def load_photons(
     bur_paths: Sequence[str | pathlib.Path],
     data_dir: str | pathlib.Path,
@@ -75,7 +85,8 @@ def load_photons(
     data_dir : path-like
         Directory the ``First File`` entries resolve against.
     streams : sequence, optional
-        :class:`StreamDef` objects or their dictionary form; defaults to
+        :class:`StreamDef` objects or their dictionary form; default: the donor and acceptor a
+        burst run was searched with (:func:`recorded_streams`), for a source that records none
         :func:`default_stream_dicts`. The **order defines the colour index**, so
         the first stream is colour 0 (the donor for a two-colour fit).
     file_type : str
@@ -112,8 +123,24 @@ def load_photons(
         If no burst survives, or the macro-time resolution cannot be determined.
     """
     if streams is None:
-        streams = default_stream_dicts()
+        recorded = recorded_streams(bur_paths[0]) if bur_paths else {}
+        if recorded:
+            streams = [
+                {
+                    "name": part,
+                    "channels": recorded[f"{part}_channels"],
+                    "micro_time_ranges": recorded[f"{part}_micro_time_ranges"],
+                }
+                for part in ("donor", "acceptor")
+            ]
+            micro_time_resolution_ps = (
+                micro_time_resolution_ps or recorded["micro_time_resolution_ps"]
+            )
+        else:
+            streams = default_stream_dicts()
     stream_defs = [s if isinstance(s, StreamDef) else streams_from_dicts([s])[0] for s in streams]
+    donor, acceptor = [*(s.channels for s in stream_defs), [], []][:2]
+    require_fret_pair(donor, acceptor, "The kinetics fit")
 
     paths = [pathlib.Path(p) for p in bur_paths]
     from chisurf.plugins.core.formats.fluorescence.burst_tree import is_container_path

@@ -161,6 +161,9 @@ def compute_2cde(
     """
     if variant not in ("fret", "alex"):
         raise ValueError("2CDE variant must be 'fret' or 'alex'")
+    from chisurf.core.fluorescence.burst.streams import require_fret_pair
+
+    require_fret_pair(donor_channels, acceptor_channels, "2CDE")
     if variant == "alex":
         d_ranges = _to_pairs(donor_micro_time_ranges or ())
         acc_ranges = _to_pairs(acceptor_micro_time_ranges or ())

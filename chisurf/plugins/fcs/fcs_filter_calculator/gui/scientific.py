@@ -749,6 +749,9 @@ class ScientificOperations:
                         data = tttrlib.TTTR(str(path))
                 else:
                     data = tttrlib.TTTR(str(path))
+                from chisurf.plugins.core.formats.photon_views import photons_only
+
+                data = photons_only(data)
                 header = data.get_header()
                 try:
                     n_tac = header.number_of_micro_time_channels

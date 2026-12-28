@@ -9,6 +9,7 @@ import click
 import numpy as np
 
 from chisurf.core.datastore import numeric_column, row_count
+from chisurf.core.fluorescence.burst.streams import FretPairMissing
 from chisurf.plugins.burst.burst_2cde.api.models import TwoCdeSettings
 from chisurf.plugins.burst.burst_2cde.core.computation import (
     column_for_variant,
@@ -64,7 +65,7 @@ def cli():
 )
 @click.option("--output", "-o", type=click.Path(), help="Output directory root")
 @click.option("--save-settings", is_flag=True, help="Save settings JSON alongside output")
-@plain_errors()
+@plain_errors(FretPairMissing)
 def compute(
     analysis_folder,
     variant,

@@ -232,6 +232,7 @@
             "min_height": {},
             "min_width": {},
             "muted_key": {},
+            "placeholder": {},
             "row_key": {},
             "selected_attr": {},
             "selected_call": {},
@@ -1078,6 +1079,7 @@
               "log_x": {},
               "min_column_width": {},
               "muted_key": {},
+              "placeholder": {},
               "row_key": {},
               "selected_attr": {},
               "selected_call": {},
@@ -2428,6 +2430,7 @@
               "parametric": {
                 "type": "boolean"
               },
+              "placeholder": {},
               "points": {
                 "type": "boolean"
               },
@@ -3059,6 +3062,7 @@
               "name": {},
               "page": {},
               "panels": {},
+              "placeholder": {},
               "row_key": {},
               "selection": {},
               "selection_attr": {},

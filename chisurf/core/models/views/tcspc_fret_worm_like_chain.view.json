@@ -112,6 +112,7 @@
           ],
           "description": "Switches for the amplitude normalisation of the species."
         },
+        {"type": "info", "source": "pile_up_note", "description": "What the pile-up correction lacks."},
         {
           "type": "parameter_group_table",
           "target": "corrections",
@@ -149,8 +150,20 @@
           "description": "Broaden the chain distance distribution by the dye-linker width w."
         },
         {
+          "type": "toggle",
+          "target": "distance_axis",
+          "attr": "linear",
+          "label": "Linear distance axis",
+          "description": "Off: the distances are spaced evenly in log R, which weights the distribution by 1/R and favours short distances. On: they are spaced evenly in R, and the distribution enters as its formula says."
+        },
+        {
           "type": "parameter_group_table",
           "parameters_source": "_chain_parameter_rows",
+          "collapsible": false
+        },
+        {
+          "type": "parameter_group_table",
+          "target": "distance_axis",
           "collapsible": false
         }
       ],

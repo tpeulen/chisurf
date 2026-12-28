@@ -304,9 +304,9 @@ class PCHReader(ExperimentReader):
             return group
 
         if self.reading_routine:
-            tttr = self._open_tttr(fn.as_posix(), self.reading_routine)
+            tttr = self._open_tttr(fn.as_posix(), self.reading_routine, markers=False)
         else:
-            tttr = self._open_tttr(fn.as_posix())
+            tttr = self._open_tttr(fn.as_posix(), markers=False)
 
         chs = self._get_channels()
         mtr = self._get_micro_time_range()

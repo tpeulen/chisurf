@@ -17,8 +17,11 @@ from typing import Any, Iterable
 
 import numpy as np
 
+from chisurf import logging
+
 from .fit_state import SAMPLING_ENTRY_PREFIX, sampling_entries, sampling_from_entries
 from .project import Project, ResourceContext
+from .saved_units import in_stated_units
 
 _MODEL_REGISTRY: dict[tuple[str, str], type] = {}
 _EXPERIMENT_REGISTRY: dict[tuple[str, str], type] = {}
@@ -966,6 +969,9 @@ def _model_state(model: Any, *, parameters: list[Any] | None = None) -> dict[str
         except (TypeError, ValueError):
             error = None
         stored_error = getattr(parameter, "_error_estimate", None)
+        mark = getattr(parameter, "_error_mark", None)
+        if mark is not None and not mark.current:
+            stored_error = None  # of a fit that no longer is the one on the screen
         if stored_error is not None:
             stored_error = float(stored_error)
             if not math.isfinite(stored_error):
@@ -1087,6 +1093,11 @@ def capture_session(
                 if _uid(irf, "dataset") not in curves:
                     register(irf)
                     pending.append(irf)
+    for fit in fits or []:
+        # Error bars and chains of a fit that changed since are not saved as its results.
+        check = getattr(fit, "check_results", None)
+        if callable(check):
+            check()
     fit_uids: set[str] = set()
     member_uids: set[str] = set()
     parameter_uid_owners: dict[str, int] = {}
@@ -1141,6 +1152,9 @@ def capture_session(
                 "model": state,
                 "dependencies": dependencies,
             }
+            remarks = getattr(member, "run_remarks", None)
+            if isinstance(remarks, dict) and remarks:
+                member_record["run"] = _json_value(remarks)
             try:
                 sampling_stub, blobs = sampling_entries(
                     member_uid,
@@ -1177,6 +1191,8 @@ def capture_session(
                 raise SessionCodecError("unsupported aggregate model or group membership")
             parameters = aggregate.global_parameters_all
             record["aggregate_model"] = _model_state(aggregate, parameters=parameters)
+            if fit.run_remarks:
+                record["run"] = _json_value(fit.run_remarks)
             live_models[(fit_uid, fit_uid)] = aggregate
             for parameter in parameters:
                 parameter_uid = _uid(parameter, "parameter")
@@ -1966,7 +1982,12 @@ def restore_session(
             local.mask = None if saved.get("mask") is None else np.asarray(saved["mask"])
         except Exception as exc:
             raise SessionCodecError(f"cannot restore range/mask for {saved['uid']!r}") from exc
-        model_state = saved["model"]
+        model_state = in_stated_units(saved["model"])
+        if model_state is not saved["model"]:
+            logging.warning(
+                f"{saved.get('name') or saved['uid']}: saved when this equation read the lag time in "
+                "seconds; its numbers were converted to the units the equation states."
+            )
         if model_state.get("uid"):
             local.model.unique_identifier = str(model_state["uid"])
         dependencies = model_state.get("model_dependencies", {})
@@ -2013,7 +2034,8 @@ def restore_session(
         # A payload validated on its own (``pto._validate_project_payload``)
         # carries no resource entries at all; the run is then not part of what
         # is being checked. With entries present, a missing one is an error.
-        if saved.get("sampling") and project.resources.entries:
+        # A run sampled in the old units of an equation is left out with them.
+        if saved.get("sampling") and project.resources.entries and model_state is saved["model"]:
             try:
                 local.sampling_chain, local.sampling_diagnostics = sampling_from_entries(
                     saved["sampling"], project.resources.entries
@@ -2051,6 +2073,16 @@ def restore_session(
                 raise SessionCodecError(
                     f"cannot update restored model {local.unique_identifier!r}"
                 ) from exc
+    # Only results that held were saved: they belong to the fits as restored.
+    for fit in restored_fits:
+        for local in _local_fits(fit):
+            local.mark_results(restored=True)
+        if fit not in _local_fits(fit):
+            fit.mark_results(restored=True)
+    for record, fit in zip(project.fits, restored_fits):
+        for saved, local in zip([record, *record["members"]], [fit, *_local_fits(fit)]):
+            if saved.get("run"):
+                local.restore_run_remarks(saved["run"])
 
     output = []
     for layout in (project.ui_state or {}).get("dataset_layout", []):

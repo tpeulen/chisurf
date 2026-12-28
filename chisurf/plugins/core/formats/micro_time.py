@@ -15,8 +15,10 @@ from typing import Any
 import numpy as np
 
 __all__ = [
+    "acquisition_time_s",
     "channels_per_period",
     "clip_to_excitation_period",
+    "excitation_period_ns",
     "micro_time_resolution",
     "period_histogram",
 ]
@@ -78,6 +80,42 @@ def micro_time_resolution(tttr: Any) -> float:
     if macro > 0.0 and (micro <= 0.0 or micro >= macro):
         return macro
     return max(0.0, micro)
+
+
+def excitation_period_ns(tttr: Any) -> float | None:
+    """The time between two excitation pulses of *tttr* in ns, ``None`` when the file does not say.
+
+    The laser's sync rate when the header names it. Otherwise the macro clock, which is the sync in
+    T3 data and on the SPC cards, but only while every micro time lies within one of its ticks: a
+    micro time beyond it shows another clock.
+    """
+    header = getattr(tttr, "header", None)
+    if header is None:
+        return None
+    sync = _sync_rate(header)
+    if sync > 0.0:
+        return 1.0e9 / sync
+    macro = float(getattr(header, "macro_time_resolution", 0.0) or 0.0)
+    micro = float(getattr(header, "micro_time_resolution", 0.0) or 0.0)
+    if not 0.0 < micro < macro:
+        return None
+    last = np.max(np.asarray(tttr.micro_times), initial=0)
+    return macro * 1.0e9 if 0 < last * micro <= macro * (1.0 + 1.0e-3) else None
+
+
+def acquisition_time_s(tttr: Any) -> float | None:
+    """How long *tttr* was recorded, in s: the macro time of its last event, which starts at zero.
+
+    Not the header's times: ``MeasDesc_AcquisitionTime`` is the longest time allowed, and the
+    ``StopAfter`` of an HT3 file can be anything.
+    """
+    header = getattr(tttr, "header", None)
+    macro = float(getattr(header, "macro_time_resolution", 0.0) or 0.0)
+    times = np.asarray(tttr.macro_times)
+    if macro <= 0.0 or times.size == 0:
+        return None
+    seconds = float(times[-1]) * macro
+    return seconds if seconds > 0.0 else None
 
 
 def _sync_rate(header: Any) -> float:

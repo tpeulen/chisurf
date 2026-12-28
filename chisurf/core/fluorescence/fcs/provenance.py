@@ -103,6 +103,22 @@ def write_settings(cor_path, record: dict) -> pathlib.Path:
     return target
 
 
+def read_repeats(cor_path, n_points: int) -> list[list[float]] | None:
+    """The averaged curves from the settings file of *cor_path*; ``None`` without them.
+
+    A settings file that belongs to another curve (the ``.cor`` was written again since, by another
+    program) is not used.
+    """
+    try:
+        record = read_settings(settings_path(cor_path))
+        rows = record.get("repeats") or []
+        if not rows or any(len(row) != n_points for row in rows):
+            return None
+        return rows if record.get("output", {}).get("sha256") == sha256(cor_path) else None
+    except (OSError, ValueError, TypeError, AttributeError):
+        return None
+
+
 def read_settings(path) -> dict:
     """The record in *path* (a settings file, or the ``.cor`` it belongs to)."""
     path = pathlib.Path(path)

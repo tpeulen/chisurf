@@ -957,10 +957,11 @@ def fit_regions_from_files(
     import tttrlib
 
     from chisurf.core.fluorescence.imaging.simulate import clsm_from_file
+    from chisurf.plugins.core.formats.photon_views import photons_only
 
     tttr = tttrlib.TTTR(ptu_path)
     if settings.irf is None:
-        irf_tttr = tttrlib.TTTR(irf_path)
+        irf_tttr = photons_only(tttrlib.TTTR(irf_path))
         irf_full, raw_irf = build_irf_vv_vh(
             irf_tttr,
             detector_chs=settings.detector_chs,

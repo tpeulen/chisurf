@@ -126,12 +126,13 @@ def read_burst_analysis(
         is_sentinel_file_reference,
         named_measurement,
     )
+    from chisurf.plugins.core.formats.staging import open_tttr
 
     tttrs: dict[str, tttrlib.TTTR] = {}
     for ff in dict.fromkeys(np.asarray(table["First File"]).tolist()):
         if ff in tttrs or is_sentinel_file_reference(ff):
             continue
-        tttrs[ff] = tttrlib.TTTR(str(named_measurement(data_path, ff)), tttr_file_type)
+        tttrs[ff] = open_tttr(named_measurement(data_path, ff), tttr_file_type)
 
     return table, tttrs
 
@@ -242,7 +243,9 @@ def compute_bva(
     ``out.bva_diagnostics`` (not columns). *background_khz* is (acceptor, donor).
     """
     from chisurf.core.fluorescence.burst import variance
+    from chisurf.core.fluorescence.burst.streams import require_fret_pair
 
+    require_fret_pair(donor_channels, acceptor_channels, "Burst variance")
     setup = _setup_of(
         donor_channels,
         donor_micro_time_ranges,

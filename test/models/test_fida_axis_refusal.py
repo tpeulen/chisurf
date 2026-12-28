@@ -30,8 +30,8 @@ def _make_fit(x, y):
     fit = fit_module.Fit(model_class=FidaModel, data=curve)
     fit.xmin, fit.xmax = 0, curve.y.size
     model = fit.model
-    model._q[0].value = 2.0
-    model._n[0].value = 2.0
+    model._brightness[0].value = 2.0
+    model._numbers[0].value = 2.0
     return fit, model
 
 

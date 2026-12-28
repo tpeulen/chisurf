@@ -1,10 +1,26 @@
 {
-  "_comment": "Editor layout for the FIDA photon-counting-histogram model. Species are a brightness/occupancy *pair*, so they render two per row -- a flat list of six hides which q belongs to which N. Set a species' q or N to 0 to switch it off.",
+  "_comment": "Editor layout for the FIDA photon-counting-histogram model. Species are a brightness/occupancy *pair*, so they render two per row -- a flat list of six hides which q belongs to which N. Add and remove switch a species on and off.",
   "sections": [
     {
       "type": "panel",
       "title": "Species",
       "sections": [
+        {
+          "type": "button_row",
+          "buttons": [
+            {
+              "label": "➕ Add component",
+              "action": "add_component",
+              "description": "Switch on the next species with default brightness and number."
+            },
+            {
+              "label": "➖ Remove",
+              "role": "danger",
+              "action": "remove_component",
+              "description": "Switch off the last active species (one always remains)."
+            }
+          ]
+        },
         {
           "type": "parameter_group_table",
           "parameters_source": "_species_parameter_rows",
@@ -19,7 +35,7 @@
             "3"
           ],
           "collapsible": false,
-          "description": "Molecular brightness q and mean number N per species; a zero in either switches that species off."
+          "description": "Molecular brightness q and mean number N per species; a zero in either switches that species off. The parameters of a species that is off are fixed."
         }
       ],
       "description": "Species of the photon-counting histogram: mean brightness (counts per molecule and sampling time) and mean number of molecules."

@@ -451,3 +451,30 @@ def test_named_native_regions_validate_their_content_without_allowing_scalar_typ
         {"toolbar": {"sections": [{"type": "value", "attr": "x", "minumum": 0}]}},
     ):
         assert validate_view_spec(bad)
+
+
+EMTK_VIEWS = [path for path in VIEW_SPECS if path.name.endswith("_emtk.view.json")]
+
+
+def _entries(node):
+    """``(list name, entry)`` of all buttons, toggles, columns and menus in a view, at any depth."""
+    from emtk.view_form import ITEM_KEYS
+
+    for key, value in node.items() if isinstance(node, dict) else enumerate(node):
+        if key in ITEM_KEYS and isinstance(value, list):
+            yield from ((key, entry) for entry in value if isinstance(entry, dict))
+        if isinstance(value, (dict, list)):
+            yield from _entries(value)
+
+
+@pytest.mark.parametrize("path", EMTK_VIEWS, ids=_label)
+def test_every_key_of_a_button_a_column_and_a_menu_is_read(path):
+    """The scheme knows the keys of a section; a misspelt key in its lists did nothing and said nothing."""
+    from emtk.view_form import ITEM_KEYS
+
+    unread = [
+        f"{name}: {key!r} in {entry}"
+        for name, entry in _entries(json.loads(path.read_text(encoding="utf-8")))
+        for key in set(entry) - ITEM_KEYS[name] - {"advanced"}
+    ]
+    assert not unread, "\n".join(unread)

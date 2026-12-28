@@ -20,8 +20,6 @@ import pathlib
 from collections.abc import Iterable, Mapping
 from typing import Any
 
-from tttrlib import ranges_to_inclusive
-
 from chisurf.core.experiments.pda2c import inputs
 from chisurf.core.fluorescence.excitation import WindowsPreflightMixin
 
@@ -139,6 +137,7 @@ class PdaReaderSettings(WindowsPreflightMixin):
         self._seen_colors = self.n_colors
         if start:
             self.setup = start
+            reader.channels_chosen = False  # by this form, not by a person
 
     # -- colours ------------------------------------------------------------- #
     @property
@@ -202,6 +201,7 @@ class PdaReaderSettings(WindowsPreflightMixin):
         if isinstance(routine, str) and routine in self._routines:
             self.reader.reading_routine = routine
         self._apply_detectors()
+        self.reader.channels_chosen = True
 
     def _detectors(self) -> dict:
         setup = self.setups.get(str(getattr(self.reader, "detector_setup", "") or "")) or {}
@@ -239,34 +239,16 @@ class PdaReaderSettings(WindowsPreflightMixin):
         names[row] = str(name)
         self.reader.detector_names = names
         self._apply_detectors()
+        self.reader.channels_chosen = True
 
     def _apply_detectors(self) -> None:
         """Copy the chosen detectors' channels (and at two colours windows) onto the reader.
 
-        The windows follow a detector only at two colours, where each detector
-        has its own photon-selection window; at three they are the excitation
-        periods of the PIE cycle and belong to no detector. Without detectors
-        nothing is written: a hand-typed channel list is not blanked.
+        Without detectors nothing is written: a hand-typed channel list is not blanked.
         """
         detectors = self._detectors()
-        if not detectors:
-            return
-        n = self.n_colors
-        channels = self._groups("channels", n)
-        windows = list(getattr(self.reader, "micro_time_ranges", None) or [])
-        for row in range(n):
-            info = detectors.get(self.detector(row))
-            if not isinstance(info, Mapping):
-                continue
-            channels[row] = [int(c) for c in info.get("chs", [])]
-            if n == 2:
-                while len(windows) <= row:
-                    windows.append([])
-                # the setup's gates are [start, stop); the reader's windows inclusive
-                windows[row] = [list(r) for r in ranges_to_inclusive(info.get("micro_time_ranges"))]
-        self.reader.channels = channels
-        if n == 2:
-            self.reader.micro_time_ranges = windows
+        if detectors:
+            self.reader.apply_detectors(detectors)
 
     # -- rows as text --------------------------------------------------------- #
     def _groups(self, attr: str, n: int) -> list:
@@ -285,6 +267,7 @@ class PdaReaderSettings(WindowsPreflightMixin):
         groups = self._groups("channels", self.n_colors)
         groups[row] = inputs.parse_channels(text)
         self.reader.channels = groups
+        self.reader.channels_chosen = True
 
     def window_text(self, index: int) -> str:
         """Micro-time window *index* as ``"start:end;start:end"``.
@@ -413,8 +396,29 @@ class PdaReaderSettings(WindowsPreflightMixin):
             added += 1
             first = first or text
         if added:
+            self.take_run_setup(inputs.burst_runs(self.checked_paths()))
             self.check_windows(first)
         return added
+
+    def take_run_setup(self, runs: Iterable[str]) -> str:
+        """Fill the detector rows from the setup the burst search of *runs* recorded; its name.
+
+        The rows otherwise hold the setup used last, or fixed channels without gates: of a PIE or
+        ALEX measurement the directly excited acceptor photons then count as FRET. The rows stay
+        as they are when the runs record no detectors, and can still be changed.
+        """
+        from chisurf.plugins.burst.workspace_io import run_setup
+
+        setup = next((s for s in map(run_setup, runs) if s.get("detectors")), None)
+        if setup is None:
+            return ""
+        name = str(setup.get("name") or setup.get("setup_name") or "burst run")
+        if name in self.setups and self.setups[name].get("detectors") != setup["detectors"]:
+            name = f"{name} (burst run)"  # the saved setup was changed after the search
+        self.setups[name] = setup
+        self.setup = name
+        self.reader.channels_chosen = False  # another run brings its own
+        return name
 
     # -- the excitation-window pre-flight -------------------------------------- #
     def check_windows(self, path: str) -> str | None:

@@ -37,7 +37,7 @@ COLOUR_LABELS = {2: ("Green", "Red"), 3: ("Blue", "Green", "Red")}
 
 #: Detector name preferred for each row when the selected setup defines one: the
 #: donor and FRET-acceptor detectors, and the blue detector before them at three
-#: colours. A row reads only its detector's channels, not its micro-time window.
+#: colours. At two colours a row takes its detector's channels and gates, at three the channels.
 COLOUR_DEFAULTS = {2: (DONOR, ACCEPTOR), 3: ("B|B", DONOR, ACCEPTOR)}
 
 #: Default routing channels per row, used when the reader has none.
@@ -816,6 +816,20 @@ def burst_run_slices(container: pathlib.Path, run: str) -> dict:
     return merge_intervals(out)
 
 
+def burst_runs(paths: Iterable[str]) -> list[str]:
+    """Those of *paths* that are burst runs of a container (``x.pto/<run>``)."""
+    from chisurf.plugins.core.formats.analysis_path import split_container_path
+    from chisurf.plugins.core.formats.fluorescence.burst_tree import list_runs
+
+    found = []
+    for path in paths or ():
+        container, inner = split_container_path(path)
+        if container is not None and inner and container.is_file():
+            if inner in list_runs(container):
+                found.append(str(path))
+    return found
+
+
 def container_inputs(paths: Iterable[str]) -> tuple[list[str], dict, list[str]]:
     """Split ``.pto`` addresses off *paths*: ``(streams, burst_slices, other paths)``.
 
@@ -902,6 +916,7 @@ def resolve_inputs(
 
 __all__ = [
     "burst_run_slices",
+    "burst_runs",
     "container_inputs",
     "BURST_EXTENSIONS",
     "BUR_FOLDERS",

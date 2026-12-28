@@ -31,6 +31,7 @@ from chisurf.core.dataspec.display_binding import (
     validate_display_binding,
 )
 from chisurf.core.fitting.parameter import FittingParameter
+from chisurf.core.support.i18n import tr
 
 #: Polarization scalar value <-> the classic editor's names.
 _POLARIZATIONS = ("vm", "vv", "vh", "vv/vh")
@@ -233,6 +234,8 @@ class Convolve(_Group):
         # BFF convolves a single excitation or a periodic train; the classic
         # "full" (numpy's full convolution of one excitation) is the former.
         value = str(value)
+        if value != "per" and not self._has(self._periodic_switch):
+            raise ValueError(f"{self._view.name}: the excitation is always periodic")
         self._full = value == "full"
         self._set(self._periodic_switch, 1.0 if value == "per" else 0.0)
 
@@ -622,6 +625,64 @@ class Gaussians(Components):
         self._set("distance_between_gaussians", 1.0 if value else 0.0)
 
 
+class DistanceAxis(_Group):
+    """The donor-acceptor distances at which a distance distribution is evaluated.
+
+    Every point of the axis counts as one species with the density as its amplitude. On the
+    logarithmic axis the points are closer together at short distances, which weights the density by
+    1/R; on the linear one every distance has the weight the density gives it.
+    """
+
+    #: Fewest and most points a user may ask for; each one is a species of the decay.
+    POINTS = (8, 2048)
+
+    @property
+    def linear(self) -> bool:
+        return bool(self._get("rda_linear", 0.0))
+
+    @linear.setter
+    def linear(self, value: bool) -> None:
+        self._set("rda_linear", 1.0 if value else 0.0)
+
+    def _set_lower(self, value: float) -> None:
+        # Above zero: the logarithm of the axis starts here.
+        self._set("rda_min", min(max(float(value), 0.1), 0.99 * self._get("rda_max", 130.0)))
+
+    def _set_upper(self, value: float) -> None:
+        self._set("rda_max", max(float(value), 1.01 * self._get("rda_min", 1.0)))
+
+    def _set_points(self, value: float) -> None:
+        low, high = self.POINTS
+        self._set("rda_resolution", float(min(max(int(round(float(value))), low), high)))
+
+    @property
+    def parameters_all(self) -> list:
+        if not self._has("rda_linear"):
+            return []
+        rows = []
+        for key, scalar, setter, label, text in (
+            ("Rmin", "rda_min", self._set_lower, "R<sub>min</sub> [&#8491;]", "Shortest distance."),
+            ("Rmax", "rda_max", self._set_upper, "R<sub>max</sub> [&#8491;]", "Longest distance."),
+            ("nR", "rda_resolution", self._set_points, "Points", "Number of distances."),
+        ):
+
+            def axis_row(key=key, scalar=scalar, setter=setter, label=label, text=text):
+                return ScalarRow(
+                    key,
+                    lambda: self._get(scalar),
+                    setter,
+                    display_binding=model_scalar_binding(scalar),
+                    label_text=label,
+                    description=text,
+                )
+
+            rows.append(self._row(key, axis_row))
+        return rows
+
+    def visible_parameters(self) -> list:
+        return self.parameters_all
+
+
 class Anisotropy(_Group):
     """Polarization, r0 / g / l1 / l2, and the rotational correlation times."""
 
@@ -942,6 +1003,56 @@ class ClassicTCSPCEditor(_Host):
             groups[key] = group
         return group
 
+    def recorded_scalars(self) -> dict[str, float]:
+        """The period, and the measurement times of the decay and of the background curve.
+
+        The background is scaled by the ratio of the two times. While only one of them is known the
+        ratio would be that time over the default of 1 s, so the unknown one follows: a background
+        without a time counts as measured as long as the decay, as it did when neither was known.
+        """
+        from chisurf.core.models.description import _positive
+
+        found = super().recorded_scalars()
+        meta = getattr(getattr(self.fit, "data", None), "meta_data", None) or {}
+        seconds = _positive(meta.get("acquisition_time_s"))
+        if seconds is not None:
+            found["t_decay"] = seconds
+        if self.has_dataset("background_pattern"):
+            curve = self.datasets.background_pattern
+            of_background = _positive(
+                (getattr(curve, "meta_data", None) or {}).get("acquisition_time_s")
+            )
+            if of_background is not None and ("t_decay" in found or "t_decay" in self._scalars):
+                found["t_background"] = of_background
+            elif seconds is not None:
+                found["t_background"] = seconds
+        return found
+
+    def pile_up_note(self) -> str:
+        """Why the pile-up correction may not mean what it seems to; empty when all is given."""
+        if "pile_up" not in self.scalar_names() or not self.get_scalar("pile_up"):
+            return ""
+        seconds = self.get_scalar("t_decay") or 0.0
+        if not self.scalar_is_known("t_decay"):
+            return tr(
+                "Pile-up is corrected for a measurement time of {seconds:g} s. "
+                "The data do not name one: enter tMeas under Generic."
+            ).format(seconds=seconds)
+        photons = float(np.sum(getattr(getattr(self.fit, "data", None), "y", 0.0)))
+        live = seconds - photons * (self.get_scalar("dead_time") or 0.0) * 1.0e-9
+        pulses = live * 1.0e9 / max(self.get_scalar("period") or 0.0, 1.0e-12)
+        if pulses <= photons:
+            return tr(
+                "Pile-up is not corrected: {photons:.3g} photons need more than the {pulses:.3g} "
+                "pulses of {seconds:g} s. Check tMeas, tDead and the repetition rate."
+            ).format(photons=photons, pulses=max(pulses, 0.0), seconds=seconds)
+        return ""
+
+    @property
+    def notes(self) -> list[str]:
+        note = self.pile_up_note()
+        return [*([note] if note else []), *super().notes]
+
     def _component_key(self, *candidates: str) -> str:
         keys = [g.key for g in self.__dict__.get("_groups", {}).values()]
         document_groups = {
@@ -994,6 +1105,10 @@ class ClassicTCSPCEditor(_Host):
         return self._classic(
             "gaussians", lambda: Gaussians(self, "distances", "Gaussian distances")
         )
+
+    @property
+    def distance_axis(self) -> DistanceAxis:
+        return self._classic("distance_axis", lambda: DistanceAxis(self))
 
     @property
     def fret_rates(self) -> Components:

@@ -5,6 +5,7 @@ from typing import Any, TypeVar
 
 import numpy as np
 
+from chisurf.core.math.optimization import OptimizationCancelled
 from chisurf.server.jobs import JobManager
 from chisurf.server.services import (
     INVALID_INPUT,
@@ -19,6 +20,7 @@ from chisurf.server.services._stats import (
     _collect_fit_params,
     _collect_member_list,
     _collect_param_list,
+    _refresh_results,
     _safe_chi2,
     _safe_chi2r,
     _safe_chi2r_current,
@@ -105,6 +107,7 @@ def _fit_dto(fit: Any, index: int, *, detailed: bool = False) -> dict[str, Any]:
         If ``True``, include all parameter details.
 
     """
+    _refresh_results(fit)
     fit_uid = str(getattr(fit, "unique_identifier", "") or "")
     chi2 = _safe_chi2(fit)
     chi2r = _safe_chi2r(fit)
@@ -142,10 +145,12 @@ def _fit_dto(fit: Any, index: int, *, detailed: bool = False) -> dict[str, Any]:
 def list_fits(state: SessionState, statistics: bool = False) -> ServiceResult:
     """Return a summary of all fits in the session.
 
-    ``chi2`` / ``chi2r`` of a row are what the fit's last run reached (``None``: never run), read
-    without evaluating anything. With *statistics* each row also carries ``chi2r_current``, the
-    reduced χ² of the parameters as they are now — the number the fit window shows — so a
-    question across every fit is one line (``api.list_fits(statistics=True)``).
+    ``chi2`` / ``chi2r`` of a row are what the fit's last run reached (``None``: never run, or
+    the data, the range, a setting or a value changed since), read without evaluating the model;
+    for a group they, ``n_points`` and ``n_free`` are those of all members together. With
+    *statistics* each row also carries ``chi2r_current``, the reduced χ² of the parameters as
+    they are now — the number the fit window shows, for a group that of the selected member — so
+    a question across every fit is one line (``api.list_fits(statistics=True)``).
 
     Parameters
     ----------
@@ -213,6 +218,8 @@ def get_fit_info(
             "fit_range": _safe_fit_range(fit),
             # χ²ᵣ of the parameters as they are now (``chi2r`` is the last run's).
             "chi2r_current": _safe_chi2r_current(fit),
+            # What a reader must know beside the numbers (``Fit.notes``).
+            "notes": [str(note) for note in getattr(fit, "notes", None) or ()],
             **_safe_results(fit),
             "grid_shape": _safe_grid_shape(fit),
         },
@@ -220,7 +227,10 @@ def get_fit_info(
 
 
 def _member_fit_uids(fit: Any) -> list[str]:
-    """The uids of the fits *fit* is built from (a group's members, a global fit's local fits), all depths."""
+    """The uids of the fits *fit* is built from, all depths: a group's members, a global fit's
+    local fits and the groups these are in (which the session lists)."""
+    from chisurf.core.fitting.fit import Fit
+
     found: list[str] = []
     pending = [fit]
     seen = {id(fit)}
@@ -228,6 +238,8 @@ def _member_fit_uids(fit: Any) -> list[str]:
         current = pending.pop()
         children = list(getattr(current, "grouped_fits", None) or [])
         children += list(getattr(getattr(current, "model", None), "fits", None) or [])
+        if isinstance(current, Fit) and current.owner_group is not None:
+            children.append(current.owner_group)
         for child in children:
             if id(child) in seen:
                 continue
@@ -267,6 +279,7 @@ def run_fit(
     if fit is None:
         return service_error("fit not found", error_code=NOT_FOUND)
     try:
+        _refresh_results(fit)
         chi2_before = _safe_chi2(fit, compute=True)
         if local_first is not None and getattr(fit, "grouped_fits", None) is not None:
             fit.run(local_first=bool(local_first))
@@ -292,6 +305,12 @@ def run_fit(
             "chi2_before": chi2_before,
             "chi2_after": chi2_after,
         }
+    except OptimizationCancelled:
+        if event_bus is not None:
+            event_bus.publish(
+                "fit.updated", {"fit_index": idx, "fit_uid": str(fit.unique_identifier)}
+            )
+        return {"ok": True, "cancelled": True, "fit_index": idx}
     except Exception as e:
         return service_error(str(e), error_code=OPERATION_FAILED, exception=e)
 
@@ -1090,7 +1109,7 @@ def fit_restore_parameters(
                 param.bounds_on = bool(sp["bounds_on"])
             restored_count += 1
 
-        if hasattr(fit.model, "update_model"):
+        if hasattr(fit.model, "update"):
             fit.model.update()
         if hasattr(fit.model, "finalize"):
             fit.model.finalize()
@@ -1272,6 +1291,7 @@ def fit_group_add_member(
         return service_error("member fit not found", error_code=NOT_FOUND)
     try:
         from chisurf.core.fitting.fit import FitGroup
+        from chisurf.core.models.global_model.globalfit import single_fits
 
         if not isinstance(group_fit, FitGroup):
             return service_error("group fit is not a FitGroup", error_code=INVALID_STATE)
@@ -1280,7 +1300,7 @@ def fit_group_add_member(
             return service_error(
                 "group fit has no grouped_fits attribute", error_code=INVALID_STATE
             )
-        grouped.append(member_fit)
+        grouped.extend(f for f in single_fits(member_fit) if not any(f is m for m in grouped))
         if event_bus is not None:
             event_bus.publish(
                 "fit.group.member_added",
@@ -2088,23 +2108,38 @@ def fit_parameter_scan_start(
     fit_uid: str | None = None,
     n_steps: int = 50,
     range_factor: float = 2.0,
+    scan_min: float | None = None,
+    scan_max: float | None = None,
 ) -> ServiceResult:
-    """Start a parameter scan job on the server (async).
+    """Start a support-plane scan of one parameter as a job.
 
-    Launches the scan loop in a background thread and returns
-    immediately with a ``job_id``. Poll ``fit.parameter_scan.result``
-    for completion, call ``fit.parameter_scan.cancel`` to cancel.
+    The parameter is held at *n_steps* values and the other free parameters are
+    re-optimised at each, so the curve is the profile of chi2, not a cut through
+    it. The scan runs from *scan_min* to *scan_max*; an end that is not given lies
+    *range_factor* standard deviations from the value (half the value when it has
+    no error estimate). Poll ``fit.parameter_scan.result`` with the returned
+    ``job_id``; ``fit.parameter_scan.cancel`` ends the scan.
     """
     fit, idx = _resolve_fit(state, fit_index, fit_uid)
     if fit is None:
         return service_error("fit not found", error_code=NOT_FOUND)
-    model = getattr(fit, "model", None)
-    if model is None:
+    if getattr(fit, "model", None) is None:
         return service_error("fit has no model", error_code=INVALID_STATE)
-    params = getattr(model, "parameters_all_dict", {}) or {}
-    param = params.get(parameter_name)
-    if param is None:
+    try:
+        param = fit.parameter_named(parameter_name)
+    except KeyError:
         return service_error(f"parameter '{parameter_name}' not found", error_code=NOT_FOUND)
+    if int(n_steps) < 2:
+        return service_error("a scan needs at least 2 steps", error_code=INVALID_INPUT)
+    value = float(param.value)
+    error = float(param.error_estimate)
+    half_range = error * float(range_factor) if error > 0 else abs(value * 0.5)
+    if not half_range > 0:
+        half_range = 1.0
+    ends = (
+        value - half_range if scan_min is None else float(scan_min),
+        value + half_range if scan_max is None else float(scan_max),
+    )
     job = _JOBS.create_job(
         PARAMETER_SCAN_ACTION,
         {
@@ -2115,50 +2150,21 @@ def fit_parameter_scan_start(
     )
     job_id = job.job_id
 
+    def _progress(done: int, total: int) -> bool:
+        _JOBS.set_progress(job_id, int(100.0 * done / total))
+        return not _JOBS.should_cancel(job_id)
+
     def _run() -> dict[str, Any] | None:
-        value = getattr(param, "value", 0) or 0
-        err = getattr(param, "error_estimate", None)
-        half_range = (err * range_factor) if err else abs(value * 0.5)
-        if half_range <= 0:
-            half_range = 1.0
-        lo = value - half_range
-        hi = value + half_range
-        import numpy as np
+        from chisurf.core.fitting.support_plane import scan_parameter
 
-        values = np.linspace(lo, hi, int(n_steps))
-        chi2s = []
-        chi2rs = []
-        n_total = len(values)
-
-        try:
-            for i, v in enumerate(values):
-                if _JOBS.should_cancel(job_id):
-                    return None
-                param.value = float(v)
-                model.update()
-                chi2 = getattr(fit, "chi2", None)
-                if chi2 is None:
-                    chi2 = float("nan")
-                chi2r = getattr(fit, "chi2r", None)
-                if chi2r is None:
-                    chi2r = float("nan")
-                chi2s.append(float(chi2))
-                chi2rs.append(float(chi2r))
-                _JOBS.set_progress(job_id, int(100.0 * (i + 1) / n_total))
-        finally:
-            # The scan borrows the live parameter, so every exit owes the
-            # starting point back -- a normal finish, a cancellation, and a
-            # probe value outside the model's domain that made ``update_model``
-            # raise alike. The assignment comes before the re-evaluation so the
-            # parameter is restored even if evaluating there raises again.
-            param.value = value
-            model.update()
-
-        _JOBS.set_progress(job_id, 100)
+        scan = scan_parameter(fit, param, scan_range=ends, n_steps=int(n_steps), progress=_progress)
+        if scan is None:
+            return None
+        fit.store_scan(param, scan["parameter_values"], scan["chi2r"])
         return {
-            "values": [float(v) for v in values],
-            "chi2": chi2s,
-            "chi2r": chi2rs,
+            "values": [float(v) for v in scan["parameter_values"]],
+            "chi2": [float(v) * scan["nu"] for v in scan["chi2r"]],
+            "chi2r": [float(v) for v in scan["chi2r"]],
         }
 
     _JOBS.start_threaded(job, _run)

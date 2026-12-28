@@ -801,13 +801,14 @@ def read_burst_analysis(
             is_sentinel_file_reference,
             named_measurement,
         )
+        from chisurf.plugins.core.formats.staging import open_tttr
 
         # dict.fromkeys, not set(): first-appearance order, so the first entry
         # is the first real measurement of the table.
         for ff in dict.fromkeys(np.asarray(df["First File"]).tolist()):
             if ff in tttrs or is_sentinel_file_reference(ff):
                 continue
-            tttrs[ff] = tttrlib.TTTR(str(named_measurement(data_path, ff)), tttr_file_type)
+            tttrs[ff] = open_tttr(named_measurement(data_path, ff), tttr_file_type)
         return tttrs
 
     from chisurf.plugins.core.formats.fluorescence.burst_tree import is_container_path
