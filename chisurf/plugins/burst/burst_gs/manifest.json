@@ -64,6 +64,7 @@
     "model_fitting"
   ],
   "optional_requires": {
+    "burst_fusion": "*",
     "burst_h2mm": "*",
     "formats": "*"
   },

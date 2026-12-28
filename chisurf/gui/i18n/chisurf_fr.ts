@@ -89729,6 +89729,34 @@ s (κ): structure parameter (z0 / w0)</source>
             <source>What the step asks the user to enter, as they would type it. The test that walks the tour types it.</source>
             <translation>Ce que l’étape demande de saisir, tel qu’on le taperait. Le test qui parcourt la visite le saisit.</translation>
         </message>
+        <message>
+            <source>Efficiencies</source>
+            <translation>Efficacités</translation>
+        </message>
+        <message>
+            <source>FRET efficiency of every state, comma separated (0.25, 0.75): where the fit starts, or the values it holds with Fix efficiencies. Empty: the start is taken from the bursts.</source>
+            <translation>Efficacité FRET de chaque état, séparées par des virgules (0.25, 0.75) : le point de départ de l’ajustement ou, avec « Fixer les efficacités », les valeurs conservées. Vide : le départ est tiré des bursts.</translation>
+        </message>
+        <message>
+            <source>Hold the efficiencies given above and fit only the rates. Worth doing when the efficiencies are known from a static measurement: rates and efficiencies are the most strongly correlated pair in this problem.</source>
+            <translation>Garder les efficacités indiquées ci-dessus et n’ajuster que les vitesses. Utile quand les efficacités sont connues par une mesure statique : vitesses et efficacités sont ici les grandeurs les plus corrélées.</translation>
+        </message>
+        <message>
+            <source>Inverse-Laplace solver: Tikhonov (closed-form, fastest), NNLS (strict non-negativity, default), or maximum-entropy (faithful, slower). The map is solved with maximum entropy or, for the two others, with Tikhonov cut at zero, on at most 32 trial lifetimes.</source>
+            <translation>Méthode de transformée de Laplace inverse : Tikhonov (solution explicite, la plus rapide), NNLS (strictement non négative, par défaut) ou entropie maximale (plus fidèle, plus lente). La carte est calculée par entropie maximale ou, pour les deux autres, par Tikhonov coupé à zéro, sur 32 durées de vie d’essai au plus.</translation>
+        </message>
+        <message>
+            <source>Space-separated routing channels, VV and VH in turn (0 1: VV on channel 0, VH on channel 1).</source>
+            <translation>Voies de routage séparées par des espaces, VV et VH en alternance (0 1 : VV sur la voie 0, VH sur la voie 1).</translation>
+        </message>
+        <message>
+            <source>The detector of the setup whose photons are fitted. Selecting one takes over its channels, fit window, corrections and IRF.</source>
+            <translation>Le détecteur de la configuration dont les photons sont ajustés. Le choisir reprend ses voies, sa fenêtre d’ajustement, ses corrections et sa FRI.</translation>
+        </message>
+        <message>
+            <source>The micro-time gate from {start} to {stop} ns is empty.</source>
+            <translation>La fenêtre de micro-temps de {start} à {stop} ns est vide.</translation>
+        </message>
     </context>
     <context>
         <name>SimulationSetup</name>

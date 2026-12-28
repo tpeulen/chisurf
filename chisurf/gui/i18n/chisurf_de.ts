@@ -89591,6 +89591,34 @@ s (κ): structure parameter (z0 / w0)</source>
             <source>What the step asks the user to enter, as they would type it. The test that walks the tour types it.</source>
             <translation>Was in diesem Schritt eingegeben werden soll, so wie man es tippt. Der Test, der die Tour durchläuft, tippt es ein.</translation>
         </message>
+        <message>
+            <source>Efficiencies</source>
+            <translation>Effizienzen</translation>
+        </message>
+        <message>
+            <source>FRET efficiency of every state, comma separated (0.25, 0.75): where the fit starts, or the values it holds with Fix efficiencies. Empty: the start is taken from the bursts.</source>
+            <translation>FRET-Effizienz jedes Zustands, durch Kommas getrennt (0.25, 0.75): der Startpunkt der Anpassung oder, mit „Effizienzen festhalten“, die festgehaltenen Werte. Leer: Der Start wird aus den Bursts bestimmt.</translation>
+        </message>
+        <message>
+            <source>Hold the efficiencies given above and fit only the rates. Worth doing when the efficiencies are known from a static measurement: rates and efficiencies are the most strongly correlated pair in this problem.</source>
+            <translation>Die oben angegebenen Effizienzen festhalten und nur die Raten anpassen. Sinnvoll, wenn die Effizienzen aus einer statischen Messung bekannt sind: Raten und Effizienzen sind hier am stärksten miteinander korreliert.</translation>
+        </message>
+        <message>
+            <source>Inverse-Laplace solver: Tikhonov (closed-form, fastest), NNLS (strict non-negativity, default), or maximum-entropy (faithful, slower). The map is solved with maximum entropy or, for the two others, with Tikhonov cut at zero, on at most 32 trial lifetimes.</source>
+            <translation>Verfahren der inversen Laplace-Transformation: Tikhonov (geschlossene Lösung, am schnellsten), NNLS (streng nicht negativ, Standard) oder maximale Entropie (genauer, langsamer). Die Karte wird mit maximaler Entropie berechnet oder, bei den beiden anderen, mit Tikhonov und bei null abgeschnitten, auf höchstens 32 Versuchslebensdauern.</translation>
+        </message>
+        <message>
+            <source>Space-separated routing channels, VV and VH in turn (0 1: VV on channel 0, VH on channel 1).</source>
+            <translation>Routing-Kanäle, durch Leerzeichen getrennt, abwechselnd VV und VH (0 1: VV auf Kanal 0, VH auf Kanal 1).</translation>
+        </message>
+        <message>
+            <source>The detector of the setup whose photons are fitted. Selecting one takes over its channels, fit window, corrections and IRF.</source>
+            <translation>Der Detektor des Setups, dessen Photonen angepasst werden. Die Auswahl übernimmt seine Kanäle, das Fitfenster, die Korrekturen und die IRF.</translation>
+        </message>
+        <message>
+            <source>The micro-time gate from {start} to {stop} ns is empty.</source>
+            <translation>Das Mikrozeitfenster von {start} bis {stop} ns ist leer.</translation>
+        </message>
     </context>
     <context>
         <name>SimulationSetup</name>
