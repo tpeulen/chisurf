@@ -172,7 +172,9 @@ class MleViewModel(RunPickerMixin):
                 tttrs._cache = dict(value._cache)
                 tttrs.read_kwargs = copy.deepcopy(value.read_kwargs)
                 setattr(session, key, tttrs)
-            elif key in ("df_bursts", "burst_results"):
+            elif key in ("df_bursts", "burst_results", "outcome"):
+                # The outcome of a fit is replaced by the next one, never changed; that of a
+                # multi-exponential tail fit holds the native result, which cannot be copied.
                 # Shared, not copied: no job writes into the burst table or into a batch's rows (a
                 # new table or list replaces them, ``attach_run`` builds new rows). Copying the
                 # table cost 0.27 s and the 65 k fitted rows 1-16 s of the UI thread at every
