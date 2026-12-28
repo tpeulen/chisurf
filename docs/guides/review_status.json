@@ -819,10 +819,10 @@
     "status": "ai-reviewed"
   },
   "98_clsm_generator.md": {
-    "date": "2026-10-26",
-    "reviewer": "claude",
+    "date": "2026-12-28",
+    "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "9fa6a8e3ec4dc718e4f53339fbaf626cc8d68ac3a2808b9f4e287a4e6a4fa62a",
+    "sha256": "f2c3834707340fdbb5bb0383dd8e152b189ffe304299e153181234000751a5d3",
     "status": "ai-reviewed"
   },
   "98_imaging_tools.md": {
