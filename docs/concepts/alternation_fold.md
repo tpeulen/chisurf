@@ -42,8 +42,8 @@ $$
 where pos(ψ) is the position of the photon inside the folded period — ψ − (s_k − s₀) in slot
 *k*. For two equal slots at phase 0 this is the fold
 *t′ = ⌊t/P⌋·P/2 + (t mod P) mod P/2* (plus a constant). The cycle start *c* is computed per
-photon, so the fold is exact in a container whose files start at different phases. The native
-kernel is `tttrlib.AlternationFold` / `TTTR.get_folded_macro_times`
+photon, so the fold is exact in a container whose files start at different phases. The
+calculation is done by `tttrlib.AlternationFold` / `TTTR.get_folded_macro_times`
 ([tttrlib documentation](https://github.com/Fluorescence-Tools/tttrlib)); ChiSurf's
 `chisurf.core.fluorescence.excitation.alternation_fold` uses it and falls back to an identical
 NumPy transcription.

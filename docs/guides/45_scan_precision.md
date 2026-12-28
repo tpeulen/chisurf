@@ -125,7 +125,7 @@ It prints the swept table, the best dwell and where your own setting sits;
 `--json` emits the whole sweep for a script to consume. It needs no display.
 
 A dwell time the estimator cannot evaluate is a `null` in the JSON (and an empty
-field in the CSV) rather than a `NaN`, so the payload parses under a strict
+field in the CSV) rather than a `NaN`, so the file parses under a strict
 reader. If *no* dwell time is realisable — the usual cause is a waist or pixel
 size that cannot be right — the command exits non-zero in both modes, with
 `--json` reporting `{"error": …}` instead of a curve of nulls.

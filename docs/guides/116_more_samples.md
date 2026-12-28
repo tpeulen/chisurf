@@ -21,7 +21,7 @@ that pipeline, one short row per sample.
 
 What every sample goes through is one **recipe**, captured from the steps as they are set when
 you press **Run** (`Recipe.capture`, from what the steps already export — the workflow context,
-Burst Selection's settings, Burst MLE's settings payload):
+Burst Selection's settings, Burst MLE's settings):
 
 | Part | From | Applied to each sample |
 |---|---|---|
@@ -89,7 +89,7 @@ at 20–30, so these are lower bounds), the benchmark is described in
 - **The calibration once.** Everything calibration-related is prepared once per batch
   (`prepare_calibration`): the setup and every detector's fit settings (window, shifts, model),
   the IRF, the shift calibration and the buffer's background histogram (its files read once),
-  the recipe's payload and ids. The workers get it from one shared-memory block, read once per
+  the recipe's content and ids. The workers get it from one shared-memory block, read once per
   worker process, never pickled into a task. Per sample only what depends on the sample is
   computed: its photons, the burst search, the photons outside its bursts and their strict
   background selection, BVA, 2CDE, H2MM and the lifetime fits. Taken out of the per-sample path

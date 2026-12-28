@@ -109,8 +109,8 @@ Columns derived by ndX's equations are available once computed. An unknown name
 is logged and the gate skipped, so check the reported `n_out`. Use `--query`
 for expressions over any loaded column.
 
-## Round-trip parity
+## The same result by script and by hand
 
-Outputs re-open identically in the GUI and resolve through `mmfdb.datasets.open`,
+Outputs open again unchanged in the window and resolve through `mmfdb.datasets.open`,
 so `raw+sample → BS → ndX filter` and `raw(+sample) → ndX image` work
 the same in scripts and by hand.

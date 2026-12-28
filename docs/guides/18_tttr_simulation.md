@@ -72,11 +72,11 @@ a free dye in water (about 0.4 µm²/ms, {cite}`gendron2008`).
 
 ### Setting up species and kinetics in the GUI
 
-The acquisition simulator's setup dialog
-(`chisurf/plugins/core/acq/gui/sim_setup.py`) is an emtk window declared as an
-AutoForm spec. **OK** merges the dialog over the host's current simulator
-parameters and validates the result by constructing the simulator engine; a set
-the engine rejects keeps the dialog open and says why on the status line.
+In the acquisition simulator's setup dialog
+(`chisurf/plugins/core/acq/gui/sim_setup.py`), **OK** puts the values of the
+dialog over the current simulator
+parameters and checks the result by building the simulator; a set
+the simulator rejects keeps the dialog open and says why on the status line.
 **Cancel** changes nothing. The scalar parameters are also on **File → Setup → Settings →
 Acquisition**, and **View JSON** shows the whole dictionary as raw JSON.
 

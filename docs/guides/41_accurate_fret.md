@@ -81,8 +81,8 @@ scatter legend names finite unassigned points explicitly, and the FRET
 histogram uses the nonnegative FRET classes. CSV and container exports retain
 the same row order and integer sentinels.
 
-The **Origin** column reports the backend’s declared identification and prior
-context: **data estimate**, **optics prior**, their combination, **not identified;
+The **Origin** column reports how each factor was identified and which prior
+was used: **data estimate**, **optics prior**, their combination, **not identified;
 retained value**, or **source not reported** when a source was not declared.
 A retained numeric value is not evidence that the measurement identified it.
 Use the identification flags and Origin table for that decision; a finite
@@ -192,7 +192,7 @@ calibration is a pure data estimate.
 
 ### 6. Calibrate
 
-**Calibrate** runs the iteration in a worker thread. The **Report** tab (right,
+**Calibrate** runs the iteration in the background. The **Report** tab (right,
 beside *Correction factors* and *Populations*) names every route that contributed:
 
 ```text
@@ -273,7 +273,7 @@ the left panel.
   calibration = calibration_from_setup(setup)    # a ready CalibrationParameters group
   ```
 
-  A setup that has never been calibrated returns an empty payload and the
+  A setup that has never been calibrated returns an empty result and the
   defaults, so this is always safe to call.
 
   A tool that keeps plain scalar fields rather than a parameter group wants the
@@ -466,7 +466,7 @@ csc accurate-fret bursts.csv \
     --bootstrap 100 -o bursts.accurate.csv
 ```
 
-Add `--as-json` for a machine-readable reply (the same payload the
+Add `--as-json` for a machine-readable reply (the same content the
 `accurate_fret.calibrate` RPC method returns).
 
 A container run is a burst table too:

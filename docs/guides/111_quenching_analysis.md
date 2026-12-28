@@ -169,7 +169,7 @@ csc quest analyse --stage all -o out/                   # the full run (hours)
 own three CSVs; `--structure APO=<file>` replaces a state's structure; `--tables tables.json`
 (`{"APO:72:20.12": "site.npz"}`) uses stored site tables; `--cache-dir` moves the cache.
 
-From Python (the facade `chisurf.plugins.quenching_estimator.api.local`):
+From Python (module `chisurf.plugins.quenching_estimator.api.local`):
 
 ```python
 from chisurf.plugins.quenching_estimator.api import local as quest

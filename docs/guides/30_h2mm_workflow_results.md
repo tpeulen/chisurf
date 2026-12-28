@@ -45,7 +45,7 @@ result.dwell_time_arrays()            # per-state dwell durations, burst-edge dw
 `run_analysis` reads the `.bur` files of a burst folder and the photons they
 index; `summary` is the JSON-serialisable result the CLI writes as
 `h2mm_result.json`. On the 2980 bursts (228 338 photons) of the double-labelled
-DNA fixture (`burst_selection/tests/data/bh_spc132_sm_dna/burstwise_All 0.1000#15`)
+DNA test data (`burst_selection/tests/data/bh_spc132_sm_dna/burstwise_All 0.1000#15`)
 this returns four states with E = 0.03, 0.22, 0.62 and 0.88 in about a minute. BIC still falls at four, the
 end of the range, while ICL has its minimum at three: see [how many
 states](19_h2mm_hidden_markov.md#how-many-states). The same run from the shell is `csc h2mm compute <folder> --file-type SPC-130

@@ -191,7 +191,7 @@ comparison is worth pairing with an F-test on that sample.
 
 ### From a script and the command line
 
-The numeric work is `chisurf.plugins.core.batch_analysis.core.runner`, Qt-free.
+The numeric work is in `chisurf.plugins.core.batch_analysis.core.runner` and needs no window.
 `run_batch` needs a fitting client — an object with `get_fit_objects()`,
 `set_parameter_value(parameter_name, value, fit_index)` and
 `set_parameter_fixed(parameter_name, fixed, fit_index)`. The GUI installs the

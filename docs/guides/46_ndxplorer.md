@@ -514,7 +514,7 @@ print(result.data_params["gG/gR"])
 
 `refresh` must return the same number of points every time — hold the columns
 with `ridge_from_values(..., keep=...)`, which reports an emptied column as
-`nan` instead of dropping it. In the GUI that plumbing is
+`nan` instead of dropping it. In the window this is done by
 `ndxplorer.analysis.curve_fit_setup.build_data_parameters(...)`, and `cf.set_progress(cb)` reports each
 step to `cb(step)` — return `False` there to stop the fit.
 

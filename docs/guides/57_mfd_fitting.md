@@ -189,7 +189,7 @@ whatever you are testing from the contamination of the estimated one.
 
 {src}`examples/mfd_dynamics_timescales.py` runs all four regimes and fits each one back.
 Bear in mind what it proves: the simulator shares its physics with the model, so it
-is a **code** test. It shows the machinery is wired correctly, not that the physics
+is a **code** test. It shows that the parts of the program work together, not that the physics
 is right.
 
 On the §6 folder `data.report()` lists the four detectors with a count agreement

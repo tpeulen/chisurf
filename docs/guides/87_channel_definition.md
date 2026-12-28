@@ -134,7 +134,7 @@ former by 0.001 once for ns. See the
 
 ## 5. Edit the complete working definition
 
-**Edit JSON...** opens the complete detector definition in the native editor.
+**Edit JSON...** opens the complete detector definition in an editor.
 The draft includes windows, detectors, timing, LUTs, optical settings and
 additional metadata. **Apply** validates it before replacing the working
 definition and refreshing the page. An invalid draft shows its error and

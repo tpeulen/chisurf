@@ -48,7 +48,7 @@ for s, e in np.asarray(bursts).reshape(-1, 2):
     duration_s = (macro[e] - macro[s]) * d.header.macro_time_resolution
 ```
 
-On `m000.spc` of the double-labelled DNA fixture
+On `m000.spc` of the double-labelled DNA test data
 (`burst_selection/tests/data/bh_spc132_sm_dna`, SPC-130) this reads 174 438
 photons and returns 223 bursts; the first three are `[382, 401]`,
 `[1785, 1807]` and `[1995, 2034]`.

@@ -88,7 +88,7 @@ under a different prior without resampling.
 
 Use `n_runs` of at least 2. A single run cannot be compared with anything.
 
-**Progress from the native sampler.** A BFF-backed fit can be sampled through
+**Progress from the IMP.bff sampler.** A fit computed by IMP.bff can be sampled through
 `chisurf.core.fitting.sampler_bff.sample_via_graph`, which reports progress once
 per segment:
 
@@ -556,7 +556,7 @@ nothing, `profile` costs a re-fit per scan point, `mcmc` costs a sampling run;
 
 ## 14. From a script, a macro or the server
 
-The same query is on the stable API facade, so it works from the console, a
+The same query is part of the programming interface (`ChiSurfAPI`), so it works from the console, a
 macro, a plugin, the CLI, and over RPC:
 
 ```python

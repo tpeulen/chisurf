@@ -30,8 +30,8 @@ covering the family of TIRF smFRET tools.
 ### The ebFRET window
 
 **Spectroscopy → Single-Molecule → ebFRET** opens a port of the ebFRET GUI
-itself: the same panels, menus, dialogs and defaults as the MATLAB program, drawn
-with emtk and running its analysis on the ChiSurf backend. New to it? Press
+itself: the same panels, menus, dialogs and defaults as the MATLAB program, with
+the analysis done by ChiSurf. New to it? Press
 **Guide** in the toolbar — the tour loads a simulated four-state dataset
 (**🧪 Load example**) and waits for you to press each control. Loading does not
 start the analysis; press **Run** yourself. The demo's stacked donor/acceptor

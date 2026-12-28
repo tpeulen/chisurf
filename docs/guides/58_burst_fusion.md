@@ -257,7 +257,7 @@ result = fuse_folder(run, FusionSettings(threshold=0.5), detectors=detectors, wi
 print(result["runs"])        # ['analysis/m000.pto/burstwise_All 0.1000#15 fused p0.50']
 ```
 
-The demo is available from a script too, which makes it a convenient fixture for
+The demo is available from a script too, which makes it a convenient example for
 trying settings without any data:
 
 ```python

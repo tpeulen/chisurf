@@ -47,7 +47,7 @@ photophysics — and its records take the same path a device's do.
 ## Devices: phacq
 
 Hardware is driven through **phacq**, a separate C++/Python acquisition library
-with native drivers — no vendor libraries — for PicoQuant MultiHarp, PicoHarp
+with its own drivers — no vendor libraries — for PicoQuant MultiHarp, PicoHarp
 330, HydraHarp 400 and HydraHarp 500, Becker & Hickl SPC cards, and the PicoQuant Sepia II
 laser. The vendor-library device session of earlier versions (B&H SPCM-DLL,
 PicoQuant and BrickMic wrappers with their *Device Setup* cards) has been
@@ -57,7 +57,7 @@ removed; there is one acquisition window, Record.
 them through the PicoQuant library that talks to it: SymPhoTime's HydraHarp library for a HydraHarp 400, MHLib
 for a MultiHarp, or the snAPI package (`pip install snAPI`). snAPI does not open a USB3 HydraHarp 400. With UsbDk
 installed and `PHACQ_PICOQUANT=native` set, phacq uses its own driver for a MultiHarp on Windows too. The device, its settings and the recordings are the same; only
-the way in differs. Linux and macOS stay native. The Sepia II needs no such
+the way in differs. On Linux and macOS phacq always uses its own driver. The Sepia II needs no such
 detour: on Windows phacq opens it through its own WinUSB binding.
 
 **Every setting a device has is offered.** The driver describes its settings
@@ -567,7 +567,7 @@ Existing video or timestamp files are never overwritten.
 
 ## Without a GUI
 
-The pipeline is Qt-free and is the same object the GUI feeds. Push raw device
+The pipeline needs no window and is the same object the window feeds. Push raw device
 words at it and read display state back:
 
 ```python

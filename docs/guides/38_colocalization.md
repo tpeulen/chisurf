@@ -225,7 +225,7 @@ print(costes_significance(a, b, block=4, n_randomizations=200, seed=0)["p_value"
 print(van_steensel(a, b, max_shift=12)["peak_shift"])
 ```
 
-`load_image_stack` is the shared image seam: the same call returns the same
+`load_image_stack` is the one function that loads images: the same call returns the same
 `(frame, channel, y, x)` stack for a TIFF and for a photon stream, and takes
 `windows={...}` to build one channel per named detector window.
 

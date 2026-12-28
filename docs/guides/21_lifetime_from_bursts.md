@@ -50,7 +50,7 @@ start, open the measurement, apply its detector definition and **Compute** again
 Extraction on the 130,507-photon known-prompt stream with a clean
 reader definition. The histogram peak is near 2 ns; the **Prompt** column
 reports rising-edge positions of 1.968 and 1.941 ns. Estimated background
-rates near 1.993 kHz do not exactly recover the authored 2.5 kHz input.
+rates near 1.993 kHz do not exactly recover the simulated 2.5 kHz input.
 ```
 
 The **Burst IRF & Background** tool estimates detector patterns from photons
@@ -74,7 +74,7 @@ histogram, raw photon micro-times and physical header clock remain unchanged.
 Set binning in the detector definition so every tool reading it
 agrees.
 
-For a Qt-free extraction, save the following as `irf_background.py` and run
+For an extraction from a script, save the following as `irf_background.py` and run
 `pixi run -e test python irf_background.py`:
 
 ```python
@@ -106,7 +106,7 @@ workflow’s receiver; standalone use reports when that receiver is unavailable.
 
 The `burst_mle_analysis` plugin fits the selected registered lifetime model per burst per
 detector using tttrlib's C++ maximum-likelihood estimator (the Maus-2001 `2I*`
-`Fit23`, `PhotonMLE`, and the `Fit24`/`Fit25` variants), wrapped by one Qt-free harness:
+`Fit23`, `PhotonMLE`, and the `Fit24`/`Fit25` variants), behind one class that needs no window:
 
 ```python
 from chisurf.core.fluorescence.mle import DecayMLE, DecayMLESettings, assemble_vv_vh
@@ -140,8 +140,8 @@ second argument to `DecayMLE` to switch; `fit.parameter_names` always reports th
 matching parameter order, and `fixed=` pins individual parameters.
 
 The IRF and background can come directly from the non-burst photons (see
-[Background rates](15_background_rates.md)); the same harness drives the
-pixel-wise image MLE. Batch fits run off the UI thread and export per-burst
+[Background rates](15_background_rates.md)); the same class drives the
+pixel-wise image MLE. Batch fits run in the background and export per-burst
 tables that open in ndxplorer.
 
 ### The Burst MLE tool

@@ -57,7 +57,7 @@ empty without an error, so check that every detector node has a spectrum.
 ## 3. Simulate and read
 
 Press **Calculate Emission Intensity**. With **Auto update** on (*Backend*) every edit queues a new simulation; **Stop**
-appears while a backend call runs. The tabs:
+appears while a calculation runs. The tabs:
 
 | tab | content |
 |---|---|

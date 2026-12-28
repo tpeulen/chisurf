@@ -43,7 +43,7 @@ The per-pixel histogram array is frames × lines × pixels × micro-time bins
 (uint8), so coarsen the micro-time axis and stack the frames before asking for
 it on a full image.
 
-Pixel-wise analyses: `img_pixel_mle` (per-pixel `2I*` lifetime, same harness as
+Pixel-wise analyses: `img_pixel_mle` (per-pixel `2I*` lifetime, the same fit as
 [burst MLE](21_lifetime_from_bursts.md)), `img_pixel_phasor`, `img_pixel_intensity`,
 `region_mle` (region-wise lifetime MLE), plus `psf_determination` and
 `img_calibration`.

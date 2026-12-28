@@ -120,7 +120,7 @@ user database with the curated source.
 ## 7. Demo data
 
 **Import / Export → Demo data…** fills the database with the packaged synthetic
-smFRET burst tables, after asking; declining starts nothing. The backend reads
+smFRET burst tables, after asking; declining starts nothing. The program reads
 120 rows from three packaged CSVs, stores the 63-row selection with hashes and
 lineage, and shows the summary in the panel. These are metadata examples: no
 photons are acquired and no test files are needed.
@@ -153,7 +153,7 @@ graph = client._call("provenance.dependencies.upstream",
                      {"node_type": "processed_data", "node_id": "prod_gui"})
 ```
 
-The view model behind the window, `gui/native/model.py::AdminModel`, is Qt-free.
+The class behind the window, `gui/native/model.py::AdminModel`, works without a window.
 The plugin's tests drive it against a seeded temporary database
 (`test/seeded_admin.py`).
 

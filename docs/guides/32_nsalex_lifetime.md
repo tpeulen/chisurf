@@ -54,7 +54,7 @@ for s, e in zip(first, last):
 # per-burst mean donor delay; a full ML lifetime fit is tutorial 21
 ```
 
-On `m000.spc` of the double-labelled DNA fixture this gives 203 bursts, 90 of
+On `m000.spc` of the double-labelled DNA test data this gives 203 bursts, 90 of
 them with ≥ 20 donor photons, and a median mean delay of 3.9 ns (measured from
 the start of the TAC, so it still contains the IRF position).
 

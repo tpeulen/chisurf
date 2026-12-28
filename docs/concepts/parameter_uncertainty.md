@@ -229,7 +229,7 @@ collinear three-parameter fit (parameter correlations $\approx 0.99$):
 | `blocked` | per-block covariance | 12 | 64 |
 
 The diagonal sampler produced **4** effective samples out of 8000 draws. This is
-why `blocked` is the recommended backend for anything with correlated
+why `blocked` is the recommended sampler for anything with correlated
 parameters.
 
 ### The ensemble samplers

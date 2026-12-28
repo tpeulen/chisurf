@@ -566,7 +566,7 @@ description `tcspc_lifetime`; ChiSurf's side is
   {src}`chisurf/core/fluorescence/tcspc/convolve.py`; nuisances (pile-up, DNL)
   {src}`chisurf/core/fluorescence/tcspc/corrections.py`; IRF helpers
   {src}`chisurf/core/fluorescence/tcspc/irf.py`; lifetime model view
-  {src}`chisurf/core/models/views/tcspc_lifetime.view.json`; Poisson-MLE facade
+  {src}`chisurf/core/models/views/tcspc_lifetime.view.json`; Poisson-MLE functions
   {src}`chisurf/core/fluorescence/mle/__init__.py`.
 - Key literature: {cite}`oconnor1984` is the standard treatment of reconvolution
   and the nuisance terms; {cite}`becker2005` the instrumentation, pile-up and

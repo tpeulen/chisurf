@@ -228,7 +228,7 @@ write its assignment **back into the photon stream** — a PTU whose routing
 channels encode `(stream, state)`, and a msgpack state sidecar carrying the
 per-photon states with the model, decoder, seed and channel map. That turns a
 per-state decay or per-state FCS into an ordinary channel or mask selection in
-any tool, with no H2MM-aware plumbing. See
+any tool; the tool need not know of H2MM. See
 {doc}`/guides/19_h2mm_hidden_markov`.
 
 When your data are already binned (TIRF/camera trajectories with a constant

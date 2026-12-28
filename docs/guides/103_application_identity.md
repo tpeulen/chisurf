@@ -1,7 +1,7 @@
 ---
 type: Guide
 title: Application details for a support request
-description: Read and copy the running ChiSurf version and contact information with the native About tool.
+description: Read and copy the running ChiSurf version and contact information with the About tool.
 tags: [guides, application, identity]
 ---
 

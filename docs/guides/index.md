@@ -235,7 +235,7 @@ irf_estimation
 | [Confocal scan images (CLSM)](24_scan_images.md) | `tttrlib.CLSMImage`, `plugins/microscopy` |
 | [RCM from FRET-labelled samples (PIE/ALEX)](25_rcm_from_fret_samples.md) | `fret/calibration.py`, `tttrlib.corrected_es` |
 | [2-D peak fitting](26_2d_peak_fitting.md) | `burst_selection` GMM features |
-| [Complete µs-ALEX smFRET workflow](27_alex_smfret_workflow.md) | `BurstWorkflow` facade |
+| [Complete µs-ALEX smFRET workflow](27_alex_smfret_workflow.md) | `BurstWorkflow` |
 | [Selecting & comparing FRET populations](28_selecting_fret_populations.md) | `Bursts.table`, `burst_selection` |
 | [FRET-efficiency histogram fitting](29_fret_histogram_fitting.md) | Gaussian mixture on `E` |
 | [H2MM: complete workflow & results](30_h2mm_workflow_results.md) | `burst_h2mm.core.analysis` |
@@ -267,7 +267,7 @@ irf_estimation
 | [Sending a gated burst population to FCS, TCSPC, PDA or PCH](52_send_bursts_to_analysis.md) | ndX bridge, `*.from_bursts` services |
 | [Reusing results: when a step recomputes](53_reusing_results.md) | `chisurf.core.runtime.analysis_cache`, burst workflow steps |
 | [Inspecting a container: what is in a .pto](63_pto_inspector.md) | `pto_inspector` plugin, `core.fio.pto`, `core.plugin.operations`, `csg_pto_inspect` |
-| [Administering the measurement database: MMFDB Admin](102_mmfdb_admin.md) | `mmfdb_admin` plugin (native emtk app), MMFDB RPC services, `python -m chisurf.emtk --plugin mmfdb_admin` |
+| [Administering the measurement database: MMFDB Admin](102_mmfdb_admin.md) | `mmfdb_admin` plugin, MMFDB RPC services, `python -m chisurf.emtk --plugin mmfdb_admin` |
 | [Hidden Markov models of binned traces](54_hidden_markov_models.md) | `hmm` plugin, `chisurf.core.math.hmm`, `csc hmm` |
 | [Pair correlation and flow maps: where molecules go](55_pair_correlation.md) | `experiments.ics.pair_correlation`, `experiments.ics.flow_map` |
 | [FCS saturation and focal-volume expansion](56_fcs_saturation.md) | `fcs_saturation` calculator, `FCS (kinetics)` model, `chisurf.core.fluorescence.fcs.saturation` |
@@ -333,7 +333,7 @@ offscreen (needs the full GUI environment):
 PYTHONPATH=. python docs/guides/make_screenshots.py
 ```
 
-The calculators and generators that are native emtk apps (PSF, RICS precision, phasor, FCS
+The calculators and generators (PSF, RICS precision, phasor, FCS
 saturation, lifetime-FCS simulator, IRF estimator, synthetic decay, H2MM) are drawn without a display
 by `emtk.testing.Driver` (`docs/guides/screenshots/emtk_shot.py`); the PSF figure comes
 from `docs/guides/make_screenshot_psf.py`.

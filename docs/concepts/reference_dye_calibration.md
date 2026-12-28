@@ -137,7 +137,7 @@ G per detector with its spread, tail and background regions, which G was written
 (or kept as edited by hand), the buffer rates per detector, the IRF files and width, and what was
 estimated for want of a file -- is the calibration report
 (`chisurf.plugins.burst.burst_analysis.calibration_report.build_report`). It is the workflow
-context's `calibration_report`, part of the workflow's payload, and once the bursts exist it is
+context's `calibration_report`, part of what the workflow hands on, and once the bursts exist it is
 written into each measurement's analysis container as the object `burst_calibration`
 (`calibration_data`, JSON, operation `calibration`, derived from the photon streams);
 `read_report(container)` reads it back.

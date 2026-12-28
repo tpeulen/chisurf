@@ -28,5 +28,5 @@ help.
 
 ## Where it fits
 
-A script written here talks to ChiSurf through the same facade as the [console](../guides/59_console.md) and
+A script written here talks to ChiSurf through the same programming interface as the [console](../guides/59_console.md) and
 [notebooks](../guides/64_notebooks.md): use the editor for a file you keep, the console for a one-off command.

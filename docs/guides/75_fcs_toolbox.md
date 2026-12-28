@@ -43,21 +43,19 @@ Calculator* ({doc}`17_filtered_fcs`), *Lifetime-FCS Simulator*, *Burst-wise FCS*
 $\tau_D \leftrightarrow D$, volume and concentration calculator,
 {ref}`concept-fcs-correlation`). A ⚠ marks a tool flagged experimental.
 
-The controls are native emtk/AutoForm surfaces: the shell docks the same `FcsHubApp`
-the standalone launcher opens. Closing the window closes its step apps once.
+The workflow window is the same whether it is opened from the menu or on its own. Closing it
+closes its steps.
 
-For a desktop with a working GPU/display, launch the workflow directly:
+To open the workflow on its own, from the command line:
 
 ```bash
 pixi run -e test python -m chisurf.emtk --plugin fcs_correlator --size 1200x800
 ```
 
-The same launcher accepts `fcs_merger` for the merger alone,
+The same command accepts `fcs_merger` for the merger alone,
 `fcs_filter_calculator`, `flc-2d`, `fcs-lfcs-sim`, `fcs_calculator` and
 `burst_fcs_correlator` for the other FCS tools.
-These are manifest IDs, not separate `csg_fcs_*` commands. Native desktop
-launch needs a display; offscreen drawing (`emtk.testing.Driver`) is for captures,
-not a substitute for the desktop renderer. The Python calculations
+The command needs a display. The Python calculations
 below run without a window.
 
 ## 1. Detector setup
@@ -164,7 +162,7 @@ selection and the "*kept / total*" line at once.
 :name: fig-fcs-toolbox-filter
 :width: 100%
 
-The complete measured BH132 stream (183 657 photons) in the native filter:
+The complete measured BH132 stream (183 657 photons) in the filter:
 burst mode, minimum ten photons, photon window five, maximum inter-photon time
 1.5 ms. The selection keeps 96 774 photons (52.7%). The upper plot shows
 selected and removed photon intervals; the lower plot shows the count-rate
@@ -251,7 +249,7 @@ The chunks arrive here directly; **📂 Open folder…** instead loads a folder 
 :width: 100%
 
 Six repeats produced from the measured BH132 fixture, with the third excluded;
-the native merger averages the remaining five. Both standalone merger plots
+the merger averages the remaining five. Both standalone merger plots
 and the workflow's Correlator view label lag time in ms.
 ```
 

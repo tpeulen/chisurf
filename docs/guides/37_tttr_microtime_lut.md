@@ -68,8 +68,8 @@ The LUT handling section of the channel-definition editor: channel 0 has an assi
 ```
 
 From then on, any reader that selects the setup linearizes photons at read time
-through the single `staging.open_tttr` seam, so previews and production reads are
-identical.
+through one function, `staging.open_tttr`, so previews and analyses read the
+same photons.
 
 ### Without flat light: from a reference-dye decay
 
@@ -191,7 +191,7 @@ burst and PDA analyses.
 ## See also
 
 - Plugin: `chisurf/plugins/tttr/tttr_lut_tools/` (api / cli / backend / gui).
-- Reading seam: `chisurf/plugins/core/formats/staging.py::open_tttr`.
+- Reading of files: `chisurf/plugins/core/formats/staging.py::open_tttr`.
 - Channel definition: `chisurf/emtk/channel_definition.py`.
 - Felekyan et al., *Rev. Sci. Instrum.* 76.8 (2005) 083104.
 - {ref}`concept-tac-linearization` — flat light vs a reference decay, and what the latter cannot separate.

@@ -112,7 +112,7 @@ The [Code Editor](../concepts/code_editor.md) is for a script you keep.
 
 ## Long commands and Ctrl+C
 
-A cell runs on the console's own worker thread, so the window keeps drawing
+A cell runs in the background, so the window keeps drawing
 while it runs and its `print` output streams into the transcript line by line.
 A strip over the input shows **Running… 3.2 s**, how many cells are queued
 behind it, and an **Interrupt** button. Typing and pressing Enter while a cell

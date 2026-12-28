@@ -24,8 +24,8 @@ try it on: [Coming from ALEX-Suite](66_alex_suite.md#simple-mode-drop-the-files-
 
 This tutorial walks the full end-to-end pipeline for freely-diffusing
 single-molecule FRET with alternating-laser excitation (µs-ALEX), the way a
-typical analysis notebook is structured — but using ChiSurf's guided
-`BurstWorkflow` facade, where each step is one plain-English line.
+typical analysis notebook is structured — but using ChiSurf's
+`BurstWorkflow` class, where each step is one line.
 
 ## The steps
 
@@ -131,7 +131,7 @@ state = hub.export_settings()
 hub.close()
 ```
 
-The same pipeline from Python is the `BurstWorkflow` facade, where each step is
+The same pipeline from Python is the `BurstWorkflow` class, where each step is
 one line:
 
 ```python
@@ -184,5 +184,5 @@ $S$ distributions.
 
 - The same pipeline as a guided window, in the order the ALEX-Suite program had
   it: [Coming from ALEX-Suite](66_alex_suite.md).
-- Guided facade: {src}`chisurf/plugins/burst/burst_analysis/api/workflow.py`.
+- `BurstWorkflow`: {src}`chisurf/plugins/burst/burst_analysis/api/workflow.py`.
 - Population selection: [tutorial 28](28_selecting_fret_populations.md); histogram fitting: [tutorial 29](29_fret_histogram_fitting.md).

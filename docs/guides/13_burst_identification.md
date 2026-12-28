@@ -44,7 +44,7 @@ entry to another row, or right-click it → *Move to*, to change it; right-click
 pointer; *Use selected* and other hand-overs guess from the name (`buffer`, `H2O`/`irf`,
 `Rh110`/`A647`, …) and otherwise take Measurement.
 
-Only the Measurement row goes to Burst Selection. The others calibrate, off the UI thread:
+Only the Measurement row goes to Burst Selection. The others calibrate, in the background:
 
 - **Buffer**: the background rate of every detector, `B_<detector>` in kHz.
 - **IRF**: Burst MLE's measured IRF of that colour's detectors (corrected with the buffer).
@@ -220,7 +220,7 @@ the printed `output_folder` gives the name. The ten files give 1130 bursts, as i
 and the size limit. All other settings go into a JSON file given with `--settings-file`; an
 option on the command line wins over the file.
 
-From the guided facade, bursts are selected on registered
+With `BurstWorkflow`, bursts are selected on registered
 datasets:
 
 ```python
