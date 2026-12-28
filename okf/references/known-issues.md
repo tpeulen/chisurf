@@ -47,6 +47,12 @@ and the time shifts are then fitted to VV and VH by maximum likelihood. Each det
 its own decay as before, but starts from the common one. `polarised_kernels` knows l1 and l2, as the burst fit does. On
 ideal decays the rotation is 0.399 +- 0.003 ns for 0.40 ns; the example gives 2.996 ns.
 
+The two detectors may respond with unequal width; that is one more parameter of the fit. Without it the rotation came out
+at 0.07 ns for 0.20 ns when VH responded 0.7 times as wide as VV (471 ps), and at the lower limit of 0.02 ns on the measured
+dye in `test/data/tcspc/Jordi`. With it that dye gives 0.29 ns (32 and 64 ps bins), as the fit with its water response does
+(0.29 to 0.31 ns). A too high r0 looks like unequal widths. So where a difference in width is found, the lower r0 are
+tried too, and one is taken when it lowers chi2r by more than a tenth.
+
 Tried and reverted: fitting the rotation without any deconvolution (the rotating part follows from the sum curve alone). It
 is exact without noise, but scatters two to four times more at 500 000 photons.
 

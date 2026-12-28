@@ -584,6 +584,14 @@ def _reference_irfs(
     return out_rows
 
 
+#: Rotations (ns) the fit of a reference dye starts from.
+ROTATION_STARTS_NS = (0.05, 0.3, 1.5)
+#: From this difference in width of the two detectors on, a lower initial anisotropy is tried too.
+ROTATION_WIDTH = 0.02
+#: The largest shift (ns) of a detector against the common response in that fit.
+ROTATION_DELAY_NS = 0.5
+
+
 @dataclass
 class _DyeRotation:
     """How a reference dye rotates (:func:`_fit_rotation`), and the response it was found with."""
@@ -593,6 +601,16 @@ class _DyeRotation:
     #: The response of the detector pair: normalised, and moved to each detector's time.
     response: np.ndarray
     starts: tuple[np.ndarray, np.ndarray]
+    #: How much wider (> 0) or narrower VV responds than VH (:func:`_widened`).
+    width: float = 0.0
+
+
+def _widened(response: np.ndarray, by: float) -> np.ndarray:
+    """*response* a little wider (*by* > 0) or narrower, its centre and area kept: *by* of it goes
+    to each side by about one standard deviation of its peak, which adds ``2 by`` variances."""
+    peak = int(np.count_nonzero(response > 0.5 * response.max()))
+    step = max(1, int(round(peak / 2.355)))
+    return (1.0 - 2.0 * by) * response + by * (np.roll(response, step) + np.roll(response, -step))
 
 
 def _fit_rotation(
@@ -612,9 +630,10 @@ def _fit_rotation(
 
     ``(1 - 3 l2) VV + (2 - 3 l1) G VH`` is the fluorescence decay whatever the rotation. The
     response is deconvolved from it with the dye's plain exponential; then the rotation, G, the
-    time shift and the flat background of each polarisation are fitted to VV and VH by maximum
-    likelihood (Poisson). The sum needs G and the delay between the detectors, so the two steps
-    are repeated until these stand still. With *rho_ns* the rotation is held. ``None`` when the
+    time shift and the flat background of each polarisation, and how much wider one detector
+    responds than the other, are fitted to VV and VH by maximum likelihood (Poisson). The sum
+    needs G and the delay between the detectors, so the two steps are repeated until these stand
+    still. With *rho_ns* the rotation is held. ``None`` when the
     gate shows no decay.
 
     Comparing the responses deconvolved from VV and from VH, as was done before, does not work: a
@@ -633,13 +652,15 @@ def _fit_rotation(
     low, high = np.log(bounds_ns[0]), np.log(bounds_ns[1])
     held = None if rho_ns is None else float(rho_ns)
     floors = [max(float(np.quantile(p[lo:hi], 0.05)), 0.1) for p in parts]
-    # log rotation, G, the shifts (bins), then the scale and the flats relative to their start
-    x = np.array([np.log(0.3), 1.0, 0.0, 0.0, 1.0, 1.0, 1.0])
-    lower = np.array([low, 0.05, -5.0, -5.0, 0.0, 0.0, 0.0])
-    upper = np.array([high, 20.0, 5.0, 5.0, np.inf, np.inf, np.inf])
+    # log rotation, G, the shifts (bins), the difference in width (_widened), then the scale and
+    # the flats relative to their start
+    x = np.array([np.log(0.3), 1.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0])
+    furthest = max(5.0, ROTATION_DELAY_NS / float(dt_ns))
+    lower = np.array([low, 0.05, -furthest, -furthest, -0.15, 0.0, 0.0, 0.0])
+    upper = np.array([high, 20.0, furthest, furthest, 0.15, np.inf, np.inf, np.inf])
     free = np.arange(x.size) if held is None else np.arange(1, x.size)
-    response = np.zeros(n)
-    for _ in range(6):
+    kept: tuple[float, np.ndarray, np.ndarray] | None = None
+    for step in range(6):
         g, delay = float(x[1]), float(x[3] - x[2])
         aligned = interpolate_shift(parts[1], -delay)
         total = (1.0 - 3.0 * l2) * parts[0] + (2.0 - 3.0 * l1) * g * aligned
@@ -649,8 +670,9 @@ def _fit_rotation(
 
         def model(p: np.ndarray, scale: float) -> np.ndarray:
             both = _reference_model(
-                [p[4] * scale, p[5] * floors[0], p[6] * floors[1], p[2], p[3]],
-                [response, response],
+                [p[5] * scale, p[6] * floors[0], p[7] * floors[1], p[2], p[3]],
+                # the sum holds VH twice: its response is VH's by two thirds
+                [_widened(response, 2.0 * p[4]), _widened(response, -p[4])],
                 dt_ns,
                 tau_ns,
                 held if held is not None else float(np.exp(p[0])),
@@ -662,7 +684,7 @@ def _fit_rotation(
             )
             return np.maximum(np.hstack([m[lo:hi] for m in both]), 1e-9)
 
-        unit = np.array([x[0], x[1], x[2], x[3], 1.0, 0.0, 0.0])
+        unit = np.array([*x[:5], 1.0, 0.0, 0.0])
         flat = (hi - lo) * sum(floors)
         scale = max(float(data.sum()) - flat, 1.0) / max(float(model(unit, 1.0).sum()), 1e-12)
 
@@ -674,16 +696,30 @@ def _fit_rotation(
             d[seen] += data[seen] * np.log(data[seen] / m[seen])
             return np.sign(data - m) * np.sqrt(2.0 * np.maximum(d, 0.0))
 
-        x[4] = 1.0
-        solved = np.asarray(
-            least_squares(deviance, x[free], bounds=(lower[free], upper[free])).x, dtype=float
-        )
-        x[free] = solved
+        x[5] = 1.0
+        # the first time from several rotations: from one the fit may run into a bound and stay
+        rotations = [x[0]] if step or held is not None else np.log(ROTATION_STARTS_NS)
+        best = None
+        for start in rotations:
+            x[0] = np.clip(start, low, high)
+            tried = least_squares(deviance, x[free], bounds=(lower[free], upper[free]))
+            if best is None or tried.cost < best.cost:
+                best = tried
+        x[free] = np.asarray(best.x, dtype=float)
+        # not always the last round: a G far off spoils the next sum, and the fit runs away
+        if kept is None or best.cost < kept[0]:
+            kept = float(best.cost), x.copy(), response
         if abs(x[1] - g) < 1e-3 * g and abs(x[3] - x[2] - delay) < 0.01:
             break
-    starts = [np.clip(interpolate_shift(response, float(s)), 0.0, None) for s in x[2:4]]
+    if kept is None:
+        return None
+    _, x, response = kept
+    starts = [
+        np.clip(interpolate_shift(_widened(response, by), float(shift)), 0.0, None)
+        for by, shift in ((2.0 * x[4], x[2]), (-x[4], x[3]))
+    ]
     rho = held if held is not None else float(np.exp(x[0]))
-    return _DyeRotation(rho, float(x[1]), response, (starts[0], starts[1]))
+    return _DyeRotation(rho, float(x[1]), response, (starts[0], starts[1]), float(x[4]))
 
 
 def reference_rotation(
@@ -902,21 +938,23 @@ def _irf_from_reference(
         from_data = rho_ns is None
 
         def deconvolved(r0s: Sequence[float], rho_: float | None) -> list:
-            """``(rho, [VV IRF, VH IRF])`` at each initial anisotropy of *r0s*, the rotation from
-            the data unless given. Each detector's response is deconvolved from its own decay,
+            """``(rho, [VV IRF, VH IRF], width)`` at each initial anisotropy of *r0s*, the rotation
+            from the data unless given. Each detector's response is deconvolved from its own decay,
             starting from the one both share: from a flat start it stops while still too wide."""
             kernels: list = []
             starts: list = []
             rhos = []
+            widths = []
             for r0_ in r0s:
                 found = _fit_rotation(
                     vv, vh, dt_ns, tau_ns, window=window, r0=r0_, l1=l1, l2=l2, rho_ns=rho_
                 )
                 rhos.append(found.rho_ns if found else rho_ or 0.02)
+                widths.append(found.width if found else 0.0)
                 starts.extend(found.starts if found else (None, None))
                 kernels.extend(polarised_kernels(vv.size, dt_ns, tau_ns, rhos[-1], r0_, l1, l2))
             irfs = _reference_irfs([vv, vh] * len(r0s), kernels, window=window, starts=starts)
-            return [(rho_s, irfs[2 * t : 2 * t + 2]) for t, rho_s in enumerate(rhos)]
+            return [(rhos[t], irfs[2 * t : 2 * t + 2], widths[t]) for t in range(len(rhos))]
 
         def quality(r0_: float, rho_: float, parts_) -> float:
             if not all(np.any(p) for p in parts_):
@@ -934,15 +972,21 @@ def _irf_from_reference(
                 window=window,
             ).chi2r
 
-        rho_ns, parts = deconvolved([r0], rho_ns)[0]
+        rho_ns, parts, width = deconvolved([r0], rho_ns)[0]
         if from_data and g_factor is not None:
             fit_chi2r = quality(r0, rho_ns, parts)
-            if fit_chi2r > 2.0:
+            # A too high r0 can look like detectors of unequal width: then the steps are tried at a
+            # good fit as well, and one is taken when it is clearly better.
+            poor = fit_chi2r > 2.0
+            if poor or abs(width) > ROTATION_WIDTH:
                 trials = [(fit_chi2r, r0, rho_ns, parts)]
                 steps = [step for step in R0_STEPS if step < r0]
-                for step, (rho_s, parts_s) in zip(steps, deconvolved(steps, None) if steps else []):
+                tried = deconvolved(steps, None) if steps else []
+                for step, (rho_s, parts_s, _) in zip(steps, tried):
                     trials.append((quality(step, rho_s, parts_s), step, rho_s, parts_s))
-                fit_chi2r, r0, rho_ns, parts = min(trials, key=lambda t: t[0])
+                lowest = min(trials, key=lambda t: t[0])
+                if poor or lowest[0] < 0.9 * fit_chi2r:
+                    fit_chi2r, r0, rho_ns, parts = lowest
         if from_data:
             rotation = (
                 f", rotation {rho_ns:.2f} ns"
