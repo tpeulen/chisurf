@@ -699,7 +699,7 @@ photons a burst's ρ is biased low (−40 % at 20 photons): read it from the
 distribution or the summed decay.
 
 By default VV and VH are scored as two Poisson channels.
-**2I*: P+2S** (off by default) scores the sum $C_p + 2C_s$ instead, the rotation-free
+**2I\*: P+2S** (off by default) scores the sum $C_p + 2C_s$ instead, the rotation-free
 total intensity, with the exact likelihood of such a sum; 2I* itself is the statistic of
 {cite}`maus2001`. **BIFL scatter** subtracts a soft term for the expected background
 photons from the score. Benchmarked on simulated bursts (τ 4 ns, ρ 1.2 ns, 20-600

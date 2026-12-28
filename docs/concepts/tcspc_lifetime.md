@@ -269,8 +269,8 @@ the burst decay itself (the gate before the prompt), because a rate measured
 outside the bursts misses the afterpulsing of the burst photons. $\rho$ is not
 searched: free, it follows from the decay's steady-state anisotropy $r$
 (background-corrected with $\gamma$) by Perrin, $\rho = \tau/(r_0/r-1)$. The
-score is $2I^*$ of the VV and VH channels as two Poisson channels, or (**2I*:
-P+2S**) the exact likelihood of the rotation-free sum $C_p + 2C_s$
+score is $2I^*$ of the VV and VH channels as two Poisson channels, or
+(**2I\*: P+2S**) the exact likelihood of the rotation-free sum $C_p + 2C_s$
 {cite}`maus2001`; on simulated bursts both, with or without the soft-BIFL
 background term, give the same lifetime bias and spread
 ({ref}`fig-21-mle-objectives-simulated`).
