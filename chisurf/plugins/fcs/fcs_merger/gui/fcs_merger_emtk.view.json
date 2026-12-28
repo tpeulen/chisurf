@@ -79,23 +79,24 @@
           {
             "key": "file",
             "title": "File",
+            "min_width": 90,
             "tooltip": "The curve's file (its path is the row's tooltip)."
           },
           {
             "key": "cr_a",
-            "title": "CR A",
+            "title": "Rate A (kHz)",
             "format": "%.2f",
             "tooltip": "Count rate of channel A, in kHz."
           },
           {
             "key": "cr_b",
-            "title": "CR B",
+            "title": "Rate B (kHz)",
             "format": "%.2f",
             "tooltip": "Count rate of channel B, in kHz."
           },
           {
             "key": "duration",
-            "title": "Duration",
+            "title": "Duration (s)",
             "format": "%.2f",
             "tooltip": "Acquisition time of the curve, in seconds."
           }
@@ -133,6 +134,7 @@
             {
               "action": "request_add",
               "label": "🚀 Add to ChiSurf",
+              "role": "primary",
               "description": "Save the merge and add it to ChiSurf as an FCS dataset (Seidel Kristine)."
             },
             {

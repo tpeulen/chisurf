@@ -127,7 +127,7 @@ class BurstFcsApp(RestsWhenIdle, TourTarget, ImApp):
         )
         self.docks.add_window(
             "distribution",
-            "Distribution P(tau_D)",
+            "Distribution P(τ_D)",
             self.draw_distribution,
             dock="distribution",
             closable=False,
@@ -288,7 +288,7 @@ class BurstFcsApp(RestsWhenIdle, TourTarget, ImApp):
         if implot.begin_plot(
             "##diffusion_histogram", im.get_content_region_avail(), implot.FLAGS_NO_LEGEND
         ):
-            implot.setup_axes("Diffusion time tau_D (ms)", "Curves")
+            implot.setup_axes("Diffusion time τ_D (ms)", "Curves")
             implot.setup_axis_scale(implot.AXIS_X1, implot.SCALE_LOG10)
             if values.size:
                 lo, hi = float(values.min()), float(values.max())
@@ -380,7 +380,7 @@ class BurstFcsApp(RestsWhenIdle, TourTarget, ImApp):
         if implot.begin_plot(
             "##distribution", im.get_content_region_avail(), 0 if series else implot.FLAGS_NO_LEGEND
         ):
-            implot.setup_axes("Diffusion time tau_D (ms)", "P")
+            implot.setup_axes("Diffusion time τ_D (ms)", "P")
             implot.setup_axis_scale(implot.AXIS_X1, implot.SCALE_LOG10)
             if series:
                 implot.setup_legend()
@@ -399,7 +399,7 @@ class BurstFcsApp(RestsWhenIdle, TourTarget, ImApp):
             implot.end_plot()
             im.set_item_tooltip(
                 tr(
-                    "Simple fitted diffusion time: one estimate point. MaxEnt mode shows the diffusion-time distribution P(tau_D)."
+                    "Simple fitted diffusion time: one estimate point. MaxEnt mode shows the diffusion-time distribution P(τ_D)."
                 )
             )
 

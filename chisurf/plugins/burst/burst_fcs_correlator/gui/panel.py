@@ -254,7 +254,7 @@ class BurstFcsPanel:
             },
             {
                 "key": "td",
-                "label": "tau_D (ms)",
+                "label": "τ_D (ms)",
                 "format": "%.4g",
                 "editable": False,
                 "description": "Diffusion time of the fit (the mean of the distribution for MaxEnt).",

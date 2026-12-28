@@ -502,6 +502,28 @@ class LabelColumn:
         )
 
 
+def without_actions(spec: dict, names: Sequence[str]) -> dict:
+    """*spec* without the buttons of *names*: a tool shown as a step of a workflow leaves out what the
+    workflow's own header offers (example, guide, help)."""
+
+    def kept(sections: Sequence[dict]) -> list[dict]:
+        out = []
+        for section in sections:
+            section = dict(section)
+            if "buttons" in section:
+                section["buttons"] = [b for b in section["buttons"] if b.get("action") not in names]
+                if not section["buttons"]:
+                    continue
+            if "sections" in section:
+                section["sections"] = kept(section["sections"])
+                if not section["sections"]:
+                    continue
+            out.append(section)
+        return out
+
+    return {**spec, "sections": kept(spec.get("sections", ()))}
+
+
 def _shown(caption: str) -> str:
     """A field caption as the form draws it: its words translated, its padding kept."""
     text = str(caption)

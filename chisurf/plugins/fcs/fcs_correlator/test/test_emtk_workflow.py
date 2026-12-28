@@ -245,6 +245,24 @@ def test_steps_switch_the_filter_and_merger_on_and_off():
     hub.app.close()
 
 
+def test_the_merger_as_a_step_offers_its_result_and_not_a_second_example():
+    """In the workflow the merger showed its own Load example, Guide and Help beside the workflow's, and
+    asked for a folder of curves while the correlator's curves were already in its table."""
+    hub = _hub()
+    hub.click("load_example")
+    hub.nav("correlator")
+    hub.click("correlate")
+    hub.wait_correlated()
+    hub.nav("merger")
+    texts = hub.draw(1).strings
+    assert sum("Load example" in text for text in texts) == 1
+    assert not any("No curves yet" in text for text in texts)
+    assert hub.child.model.status.startswith(f"{len(hub.child.model.correlations)} curves.")
+    assert {"request_clear", "request_add", "request_save"} <= set(hub.child.item_rects)
+    assert not {"load_example", "request_guide", "request_help"} & set(hub.child.item_rects)
+    hub.app.close()
+
+
 def test_the_files_come_from_the_workspace_and_the_list_buttons_edit_them(tmp_path):
     """The photon streams come from the workspace's Input section; the list ticks and edits them."""
     from chisurf.plugins.fcs.fcs_correlator.gui.app import receive_files

@@ -229,6 +229,7 @@ class FcsHubApp(ToolHubApp):
             if self.correlator_model._tttr is not None:
                 child.status = f"{len(self.correlator_model._tttr):,} photons loaded."
         elif role == "merger":
+            child.as_workflow_step()
             correlations, folder = self.workflow.merger_input(self.correlator_model)
             if correlations:
                 child.set_correlations(

@@ -21,7 +21,7 @@ from emtk.i18n import tr
 from emtk.view_form import FormState, draw_form
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
-from chisurf.plugins.emtk_layout import window_size
+from chisurf.plugins.emtk_layout import window_size, without_actions
 from chisurf.plugins.tttr.tttr_splitter.gui.jobs import BackgroundJob
 
 from .model import MergerModel, read_files, read_folder
@@ -145,6 +145,10 @@ class MergerApp(ImApp):
         self.native_layouts = {"main": self.docks}
         super().__init__(gui=self.render, continuous=False)
 
+    def as_workflow_step(self):
+        """Shown as a step of the FCS workflow, which has its own example, guide and help."""
+        self.spec = without_actions(self.spec, ("load_example", "request_guide", "request_help"))
+
     # -- the stream's API, kept for its tests and the host ------------------------------
     @property
     def correlations(self):
@@ -261,7 +265,9 @@ class MergerApp(ImApp):
         n = self.model.n_used()
 
         def publish(path):
-            self.model.error, self.model.status = "", f"Saved the merge of {n} curves to {path}."
+            self.model.error, self.model.status_tip = "", str(path)
+            saved = tr("Saved the merge of {n} curves to {file}.")
+            self.model.status = saved.format(n=n, file=Path(path).name)
             if add:
                 if self.add_dataset:
                     self.add_dataset(path)
@@ -274,7 +280,7 @@ class MergerApp(ImApp):
                         name="dataset.add",
                         payload={"filename": str(path), "experiment_reader": None},
                     )
-                self.model.status += " Added to ChiSurf."
+                self.model.status += " " + tr("Added to ChiSurf.")
 
         return self.job.start(
             lambda: self.model.save(target),
@@ -365,7 +371,9 @@ class MergerApp(ImApp):
             im.text_wrapped(self.model.error)
             im.pop_style_color()
         else:
-            im.text_wrapped(self.model.status)
+            im.text_wrapped(tr(self.model.status))
+            if self.model.status_tip:
+                im.set_item_tooltip(self.model.status_tip)
         m = self.model
         if m.correlations and not any(m.use):
             im.text_disabled(tr("No curve ticked: the merge averages all of them."))
