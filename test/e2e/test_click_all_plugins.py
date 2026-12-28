@@ -21,7 +21,7 @@ import tempfile
 import time
 import traceback
 import warnings
-from contextlib import ExitStack, contextmanager
+from contextlib import ExitStack, contextmanager, suppress
 from pathlib import Path
 from unittest.mock import patch
 
@@ -77,9 +77,9 @@ WORKER_SECONDS = {"imaging_tools": 280, "img_flow": 280, "intensity_trace": 280,
 #: Runs the burst search and the fit of the whole example before its tour begins.
 WORKER_SECONDS["burst_analysis.more_samples"] = 280
 
-#: Tools without a Guide on purpose, with the reason.
+#: Tools whose guided tour a test cannot walk, with the reason.
 NO_GUIDE = {
-    "agent": "the assistant answers questions itself (test_agent_panel: no Guide or ? button)",
+    "agent": "its tour waits for a request to a language model, which a test must not send",
 }
 
 #: The variant this worker runs (``--variant``); ``{}`` is the base sweep.
@@ -1550,6 +1550,11 @@ def operate_awaited_tour_step(driver, tour, result, recorder, spec=None):
         if tour.awaiting and pick_workspace_row(driver, tour, result):
             # The step's own name for the Input list (``data_loaded``, ``open_source``).
             result.setdefault("tour_companions", []).append(WORKSPACE_TABLE)
+        if tour.awaiting:
+            from test.e2e.tour_sweep import load_example
+
+            # "Press Load example, or pick your own data": without data at hand, the example.
+            load_example(driver, tour, tour.steps[tour.step_idx])
         settle_with_cancel(driver, recorder, result)
         assert not tour.awaiting, f"real interaction with {target!r} did not satisfy tour await"
     finish_tour_step(driver, tour, result, before)
@@ -2456,7 +2461,7 @@ def _native(plugin_id, result, png_path):
                     driver.click(visible_rectangle(row, _layout_size(driver)))
                     driver.frame(2)
             tour = tour_for(app) if phase_on("tour") else False
-            if tour is False:
+            if tour is False or (tour is not None and plugin_id in NO_GUIDE):
                 pass
             elif tour is None:
                 if plugin_id not in NO_GUIDE:
@@ -2464,6 +2469,9 @@ def _native(plugin_id, result, png_path):
                         "missing guided tour on app or its declared guide owner"
                     )
             else:
+                if plugin_id not in ALWAYS_ANIMATED:
+                    with suppress(TimeoutError):  # a job of an earlier click greys its buttons
+                        driver.settle(timeout=20)
                 tour.start()
                 driver.frame(2)
                 if not tour.active:
