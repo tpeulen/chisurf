@@ -637,6 +637,7 @@ def test_the_tour_waits_for_the_example_refresh_run_and_lcurve(fitted, monkeypat
 
 def test_every_tour_target_is_drawn(fitted):
     ui = fitted
+    run(ui)  # the last step points at the table of a result
     for index, step in enumerate(ui.app.tour.steps):
         key = ui.app.tour._target_key(step.get("target"))
         if not key:
