@@ -42,6 +42,9 @@ env:
   MMFDB_REF: release-prep
   # The same for chimol: a closed window gives its GPU device back.
   CHIMOL_REF: release-prep
+  # These logs and reports are public, chimol's repository is not: tracebacks show the place in
+  # chimol and the message, not the code (test/private_sources.py).
+  CHISURF_PRIVATE_SOURCES: chimol
 
 jobs:
   lint-typecheck:

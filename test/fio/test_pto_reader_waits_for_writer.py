@@ -143,3 +143,51 @@ def test_a_queued_writer_also_waits_for_the_container_itself(tmp_path):
         closing.join()
     finally:
         first.close()
+
+
+def _without_tags(raw: bytes) -> bytes:
+    """The container *raw* inside a commit: its newest Tags element already given up (a Void)."""
+    at = raw.rindex(b"\x12\x54\xc3\x67")
+    width = 9 - raw[at + 4].bit_length()  # octets of the element's size field
+    size = int.from_bytes(raw[at + 4 : at + 4 + width], "big") & ((1 << 7 * width) - 1)
+    rest = 4 + width + size - 9
+    return raw[:at] + b"\xec\x01" + rest.to_bytes(7, "big") + raw[at + 9 :]
+
+
+def test_a_reader_inside_a_commit_does_not_take_the_tags_for_missing(tmp_path):
+    """A commit gives the old tags up before it writes the new ones. A reader in between got every
+    object and no word about them: Burst variance then said the search "holds no burst table"."""
+    import numpy as np
+
+    from chisurf.core.datastore import store_from_arrays
+
+    path = tmp_path / "m000.pto"
+    with pto.Measurement.create_empty(path) as m:
+        uid = m.put_table(
+            "run/bi4_bur/m000.bur",
+            store_from_arrays({"First Photon": np.arange(5.0)}),
+            artifact_kind="burst_table",
+            operation_type="burst_selection",
+            row_grain="burst",
+            parameters={},
+        )
+    whole = path.read_bytes()
+    path.write_bytes(_without_tags(whole))
+    start = time.monotonic()
+    with pto.Measurement.open(path) as m:  # nobody writes: a file without tags is read as it is
+        assert "run/bi4_bur/m000.bur" in [a.name for a in m.artifacts()]
+        assert not m.tag(uid, "_mmfdb_operation.operation_type")
+    assert time.monotonic() - start < 2.0
+
+    writer = pto._tttrlib().PtoWriteLock(str(path))
+    writer.acquire()
+
+    def finish():
+        path.write_bytes(whole)
+        writer.release()
+
+    done = threading.Timer(0.3, finish)
+    done.start()
+    with pto.Measurement.open(path) as m:
+        assert m.tag(uid, "_mmfdb_operation.operation_type") == "burst_selection"
+    done.join()

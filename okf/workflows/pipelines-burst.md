@@ -13,8 +13,8 @@ places. This page says which combinations make sense, which one is held by which
 to the simulated truth each number comes. The single tools have tests of their own; here only what
 passes from one to the next.
 
-Tests: `test/pipelines/` (about 3 min). `truth.py` simulates; `Truth(...)` holds every number that
-must come back.
+Tests: `test/pipelines/` (about 3 min, and `test_burst_sweep.py`, marked slow: many seeds). `truth.py`
+simulates; `Truth(...)` holds every number that must come back.
 
 # Inputs
 
@@ -48,7 +48,7 @@ test computes and stores it, no more.
 | Lifetimes (Burst MLE) | hub | - |
 | H2MM | command | hub |
 | Photon-by-photon kinetics | command | hub |
-| Accurate FRET | command, FRET check, ALEX Suite | hub |
+| Accurate FRET | command, hub, FRET check, ALEX Suite | - |
 | Burst FCS | the controller of its window | hub |
 | PDA histograms, two colours | its window | from ndXplorer |
 | Recurrence, decay of a population | Python | - |
@@ -79,9 +79,17 @@ molecules, dark counts, scattered light.
 
 | Quantity | Result | Condition |
 |---|---|---|
-| gamma | 0.699 ± 0.002; 0.684 ± 0.008 | 0.4 and 2 molecules in the simulated box, 3 seeds |
-| alpha, delta, beta | 0.083, 0.060, 1.303 | 0.4 molecules |
-| E | 0.249 and 0.747; 0.256 and 0.744 | as gamma |
+| gamma, 300 to 450 bursts | 0.71 ± 0.05 | mean and scatter of one measurement, 6 seeds each |
+| gamma, 900 bursts | 0.685 ± 0.022 | 6 seeds |
+| gamma, 1200 bursts | 0.698 ± 0.031 | 6 seeds |
+| gamma, 1800 bursts | 0.693 ± 0.023 | 6 seeds, 2 molecules in the simulated box |
+| alpha, delta | 0.080 to 0.087 ± 0.006, 0.059 to 0.063 ± 0.004 | the same measurements |
+| E of the low state, 300 to 450 bursts | 0.245 ± 0.02 | its scatter follows gamma |
+| E, 900 bursts | 0.258 ± 0.005 and 0.747 | |
+| background per detector, 0.2 to 2 molecules in the box | +0 to 4 % | the strict selection, PIE, 30 to 60 s |
+| ... 4 and 8 molecules | +2 to 7 %, +6 to 17 % | molecules below the burst threshold add to it |
+| ... 16 molecules | +10 to 31 % | 15 % of the time is left |
+| ... 40 molecules | not determined, nothing subtracted | 0.5 % of the time is left |
 | the same run without background | alpha 0.095, delta 0.071 | `accurate-fret` without `--estimate-background` |
 | lifetimes 4, 3 and 1 ns | 4.04, 2.99, 0.99 | polarised, with buffer, water and dye; 5 % allowed |
 | ... with scattered light in the dye file | +0.06 ns | the IRF shift stops at its limit; the program says so |
@@ -94,8 +102,15 @@ molecules, dark counts, scattered light.
 
 # What a user should know
 
-* **alpha and delta need about 20 bursts** of donor-only and acceptor-only molecules each. With
-  fewer, the FRET check keeps the value that was there and says so.
+* **alpha and delta need 20 bursts** of donor-only and acceptor-only molecules each. With fewer, the
+  value that was there is kept, and the status line says so. An alpha left at 0 moves every
+  efficiency: 17 donor-only bursts gave E 0.38 instead of 0.25.
+* **"Not identified; retained value" is not always the starting value.** When a first round takes
+  bursts for donor only and the last round does not, alpha keeps the number of the first round: with
+  40 molecules in the box 0.293 (truth 0.08, start 0). The cause is in tttrlib,
+  `auto_calibrate_iterate`: a round that does not identify a factor leaves it as it is.
+* **With fewer than 500 bursts, gamma scatters by about 7 %** from measurement to measurement. The
+  uncertainty shown is somewhat too small there (0.033 to 0.039, found 0.05).
 * **At 40 MHz a 4 ns decay reaches into the delayed window.** The donor tail there counts as directly
   excited acceptor and moves gamma. At 20 MHz it does not.
 * **Overlapping molecules raise exchange rates.** A static mixture is the control: its rate is the
@@ -108,14 +123,13 @@ molecules, dark counts, scattered light.
 * A finished job replaces the model's session: read `mle.model.session` again after each fit.
 * `hub.settle()` waits for every step, also those not on screen.
 * Reading a container while another thread adds an object to it can, rarely (below 1 in 1000 with
-  three writers), return it without its tags. Cause and proposed repair in ptolib `File::commit()`: the old metadata
-  is freed before the new index is written.
+  three writers), return it without its tags. ptolib up to v0.3.2-33 freed the old metadata before
+  the new index was written; from v0.3.2-34 on it is freed afterwards. The readers wait for the writer anyway,
+  for containers written by older versions.
 
 # Not covered
 
 * PDA with three colours and the PDA reader of the main window from a burst run (it still uses fixed
   default channels).
-* Accurate FRET calibrated inside the hub window: checked by hand only (us-ALEX: alpha 0.084, delta
-  0.056, gamma 0.732, beta 1.270).
 * Real measurements: everything here is simulated. The suites of the single tools use real files.
 * SPC-600 with 256 channels; windows other than Linux and macOS.

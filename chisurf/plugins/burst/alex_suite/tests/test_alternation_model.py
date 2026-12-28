@@ -224,19 +224,26 @@ def test_the_strict_background_stores_the_setup_the_container_adopts(converted, 
             }
         )
     )
-    # The demo has too few bursts for a strict selection; the rate is not what is tested here,
-    # what the estimate records beside it is.
+    with Measurement.open(converted, writable=True) as measurement:
+        rates = write_strict_background(measurement, open_tttr(str(converted)), setup["detectors"])
+    # what the demo plants, uniform over the period: half of it per detector, a gate's share of that
+    gate = 3701 / demo.PERIOD
+    planted = demo.BACKGROUND_HZ / 2.0 * gate / 1e3
+    assert rates == {name: pytest.approx(planted, rel=0.1) for name in setup["detectors"]}
+    assert container_setup(converted)["detectors"] == setup["detectors"]
+
+    # not determined: no rates, and still the setup
     from chisurf.plugins.core.formats.fluorescence import run_background
 
     monkeypatch.setattr(
         run_background,
         "strict_selection_rates",
-        lambda tttr, mask, detectors: (
-            {name: 0.5 for name in detectors},
-            {"seconds": 1.0, "warning": ""},
-        ),
+        lambda *_args: ({}, {"seconds": 0.02, "warning": "only 0.02 s: too little"}),
     )
     with Measurement.open(converted, writable=True) as measurement:
+        for obj in list(measurement._f.objects()):
+            if obj.name.endswith("/background"):  # the determined one would be kept
+                measurement._f.remove(obj.uid)
         rates = write_strict_background(measurement, open_tttr(str(converted)), setup["detectors"])
-    assert rates, "the search wrote a burst run the estimate belongs to"
+    assert rates == {} and rates.reason
     assert container_setup(converted)["detectors"] == setup["detectors"]

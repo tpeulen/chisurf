@@ -21,8 +21,8 @@ anchor: intro-pda
 (intro-pda-principle)=
 ## The principle
 
-A burst has few photons. If the probability that a photon is detected in the
-acceptor detector is $p$, a burst of $N$ photons shows $N_A$ acceptor photons
+A burst has few photons. If the probability that a photon is counted by the
+detector of the acceptor is $p$, a burst of $N$ photons shows $N_A$ acceptor photons
 with the binomial probability
 
 $$

@@ -311,11 +311,10 @@ def run_auto(
     member = out.run.split(".pto/", 1)[1]
     with Measurement.open(out.container, writable=True) as m:
         rates = write_strict_background(m, tttr, setup["detectors"], run=member)
-    shown = ", ".join(
-        f"{k} {float(v.get('rate_khz', v) if isinstance(v, dict) else v):.2f} kHz"
-        for k, v in (rates or {}).items()
+    shown = ", ".join(f"{k} {v:.2f} kHz" for k, v in rates.items())
+    out.choices.append(
+        ("Background", rates.note() or f"strict selection around the bursts: {shown}")
     )
-    out.choices.append(("Background", f"strict selection around the bursts: {shown}"))
 
     say("4/6 Accurate FRET...")
     factors, note = accurate_fret(out.run, forster_radius, int(ACCURATE["bootstrap"]))

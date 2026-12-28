@@ -85153,6 +85153,22 @@ s (κ): structure parameter (z0 / w0)</source>
             <source>Overall scaling, an additive background and the time of mixing on the time axis of the data. The reaction starts there; a negative value means that mixing came before zero (dead time).</source>
             <translation>Mise à l'échelle globale, un fond additif et l'instant du mélange sur l'axe des temps des données. La réaction y commence ; une valeur négative signifie que le mélange a précédé le zéro (temps mort).</translation>
         </message>
+        <message>
+            <source>No bursts found: lower the threshold or the minimum photons per burst</source>
+            <translation>Aucun burst trouvé : abaissez le seuil ou le nombre minimal de photons par burst</translation>
+        </message>
+        <message>
+            <source>Setup, files or search settings changed: run 2. Burst Selection again</source>
+            <translation>Setup, fichiers ou réglages de recherche modifiés : relancez 2. Sélection des bursts</translation>
+        </message>
+        <message>
+            <source>Detector dead time. The mean and the variance are corrected for the photons it lost, so light that does not fluctuate has ε = 0; it needs the pixel dwell T below. 0 switches the correction off.</source>
+            <translation>Temps mort du détecteur. La moyenne et la variance sont corrigées des photons perdus : une lumière qui ne fluctue pas a alors ε = 0. Il faut le temps de séjour T par pixel ci-dessous. 0 désactive la correction.</translation>
+        </message>
+        <message>
+            <source>Counts per pixel dwell that come from no molecule (dark counts, scattered light). They are taken off the mean, and their shot noise off the variance.</source>
+            <translation>Coups par temps de séjour qui ne viennent d’aucune molécule (coups d’obscurité, lumière diffusée). Ils sont retirés de la moyenne, et leur bruit de grenaille de la variance.</translation>
+        </message>
     </context>
     <context>
         <name>SimulationSetup</name>
