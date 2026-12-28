@@ -59,7 +59,7 @@ Reading a VV/VH file: tick **Stacked VV/VH** and set **Polarization** to *VV/VH 
 
 *g-factor* is the ratio of the detection efficiencies VV/VH, *l1* and *l2* are the mixing factors and
 *VH shift* shifts VH relative to VV. The **g-factor** button opens the tool that measures shift and
-g-factor with a reference dye ({doc}`/guides/91_vv_vh_g_factor`).
+G-factor with a reference dye ({doc}`/guides/91_vv_vh_g_factor`).
 
 ## By dropping files on the window
 

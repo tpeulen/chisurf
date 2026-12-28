@@ -1,7 +1,7 @@
 ---
 type: Guide
 title: Exploring & fitting multidimensional data (ndX)
-description: NdX (the ndxplorer package, formerly written out as ndXplorer) is ChiSurf's interactive explorer for tables with many columns — burst data (E, S, lifetime, brightness, …), imaging-derived parameters, or posterior draws.
+description: ndX (the ndxplorer package, formerly written out as ndXplorer) is ChiSurf's interactive explorer for tables with many columns — burst data (E, S, lifetime, brightness, …), imaging-derived parameters, or posterior draws.
 tags: [guides, fitting, bursts, tcspc, lifetime, imaging]
 ---
 
@@ -31,7 +31,7 @@ calibration and the fit stay in sync.
 
 ## Launching
 
-ndX is an emtk application: one window, drawn the same way on the desktop, in
+ndX is one window, drawn the same way on the desktop, in
 ChiSurf and in a browser tab. It runs standalone or connected to a ChiSurf RPC
 server (the latter enables the analysis {ref}`bridges <concept-md-bridges>`;
 phasor analysis needs no ChiSurf, see [Phasor plots](#phasor-plots-are-overlays)):
@@ -45,7 +45,7 @@ python -m ndxplorer.app.web                      # the same app in a browser tab
 ```
 
 `--host native|tk` picks the window (native wgpu + glfw by default, Tk when
-those are missing). The headless subcommands `python -m ndxplorer filter` and
+those are missing). The subcommands `python -m ndxplorer filter` and
 `python -m ndxplorer image` gate a burst folder or render a parameter map
 without opening a window.
 
@@ -55,7 +55,7 @@ is one burst; each numeric column is a selectable axis.
 (guide-ndx-in-chisurf)=
 ### ndX in ChiSurf
 
-In ChiSurf, **Tools → Views → ndX** (the ribbon button) opens the same emtk
+In ChiSurf, **Tools → Views → ndX** (the ribbon button) opens the same
 application in a ChiSurf window. Messages ("Loaded 500 rows from …", what a
 fit or a save did) appear in the **status bar** along the window's bottom edge,
 with the axes — and, over the map, the point under the pointer — at its right. So do the tools that hand ndX a table: the
@@ -68,7 +68,7 @@ ALEX Suite's E–S step. Hosted, the window gets what only ChiSurf has:
   settings, nothing is computed for you (the {ref}`bridges <concept-md-bridges>`).
   **File → Save → Burst IDs…** exports the same IDs without opening a tool.
   The IDs appear in the Datasets workspace as a **Burst IDs** folder under the burst run;
-  any PDA, FCS or microtime-histogram tool takes them from there (*Input* table).
+  any PDA, FCS or micro-time-histogram tool takes them from there (*Input* table).
   Hover a Burst IDs row for its gates and burst count. Double-click it for the full record
   (gates, source burst table, lineage, one row per burst) in the Table Viewer; see
   {doc}`120_pda_histograms`.
@@ -115,7 +115,7 @@ See {ref}`concept-md-playback` for why a static plot cannot tell a drifting
 sample from a stable one with broader populations.
 :::
 
-Every burst carries the macro time at which it was detected, so a burst table is
+Every burst carries the macro-time at which it was detected, so a burst table is
 a time series and the plot you open is an integral over the whole acquisition.
 The **Playback** panel at the top of the plot controls gates the plot on a slice
 of one column and steps it. It starts folded — click the header to open it.
@@ -291,7 +291,7 @@ Parameters tab says which, and how much time it was measured over. A detector
 of the bursts with no stored background gets `Bg_<detector>` = 0 and says so.
 
 ```{figure} figures/ndxplorer_background_parameters.png
-The Parameters tab on DNA13bp_3 (RVZMT150, no buffer measurement): `Bg_G|G`
+The Parameters tab on a measured FRET sample without a buffer measurement: `Bg_G|G`
 1.945, `Bg_R|G` 0.670, `Bg_R|R` 0.391 kHz from the strict selection around the
 run's bursts, the tooltip naming the run and the 2410 s of background it kept.
 ```
@@ -303,7 +303,7 @@ are dropped; the user's own equations and values stay.
 
 #### Referencing the phasor to the instrument and removing background
 
-A phasor computed from raw micro times carries the instrument: the IRF's
+A phasor computed from raw micro-times carries the instrument: the IRF's
 position rotates it and the background shrinks it, so an image's pixels sit
 *outside* the universal circle and `tau_phi` is meaningless. ndX corrects the
 columns with equations in the form of tttrlib's `DecayPhasor`: the background photons of the row are taken out, then
@@ -420,7 +420,7 @@ Three things worth knowing:
   are after, the photon-statistics route in
   {doc}`accurate FRET <41_accurate_fret>` estimates them jointly.
 
-The same works headlessly. Fit a curve to the displayed distribution:
+The same works from a script. Fit a curve to the displayed distribution:
 
 ```python
 from ndxplorer.analysis.curve_fit import fit_equation_to_histogram
@@ -514,7 +514,7 @@ print(result.data_params["gG/gR"])
 
 `refresh` must return the same number of points every time — hold the columns
 with `ridge_from_values(..., keep=...)`, which reports an emptied column as
-`nan` instead of dropping it. In the GUI that plumbing is
+`nan` instead of dropping it. In the window this is done by
 `ndxplorer.analysis.curve_fit_setup.build_data_parameters(...)`, and `cf.set_progress(cb)` reports each
 step to `cb(step)` — return `False` there to stop the fit.
 
@@ -692,7 +692,7 @@ populations (label column from $E < 0.5$): centres 0.32 and 0.78, widths
 shared.
 ```
 
-Headless, the same fits are
+From a script, the same fits are
 {py:func}`~ndxplorer.analysis.curve_fit_populations.build_population_fit`
 (``ndxplorer.analysis.curve_fit_setup.build_curve_fit_for`` picks it for a
 curve with a vector) and
@@ -742,7 +742,7 @@ Instead of paging through the axis combos, let ndX rank the views
 :name: fig-ndxplorer-find-projections
 :width: 60%
 
-The cal1 ALEX measurement (44 270 bursts) ranked by Separation in the emtk app
+The cal1 ALEX measurement (44 270 bursts) ranked by Separation in ndX
 (300 pairs in about a second): $S$ against the proximity ratio splits into four
 islands — acceptor-only, two FRET species and donor-only — coloured on the map
 by *Show islands on the map*.

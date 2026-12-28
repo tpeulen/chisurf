@@ -182,7 +182,7 @@ The estimators, the moment filters (box, disk and
 Gaussian with MATLAB-style kernels and mirrored borders), the median filter, the
 cross channel, the counts histogram and the outlier-trimmed display ranges were
 verified against the N&B of PAM {cite}`schrimpf2018` run under Octave, to
-$10^{-10}$ relative; the fixture and its generator live in `test/data/nb/`.
+$10^{-10}$ relative; the data and the script that made them are in `test/data/nb/`.
 
 Two corrections differ from PAM on purpose. PAM corrects the dead time count by
 count; ChiSurf corrects the moments, as described above. PAM takes a background

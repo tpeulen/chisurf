@@ -33,14 +33,14 @@ photon carries three numbers:
 - a detection channel.
 
 A **pixel** is therefore just *the set of photons recorded while the focus sat at
-that scan position*. Accumulate their micro times into a histogram and you have a
+that scan position*. Accumulate their micro-times into a histogram and you have a
 per-pixel fluorescence decay $I(t)$. The intensity image is the photon count per
 pixel; the **lifetime image** is a summary of the *shape* of each pixel's decay.
 
 For a single fluorescing species the decay is a mono-exponential
 $I(t) = I_0\,e^{-t/\tau}$, and $\tau$ (a few ns) is the observable. Real pixels mix
 species, so the decay is multi-exponential and a single "lifetime" is only an
-apparent, intensity-weighted average. Two routes summarize a pixel:
+apparent, fluorescence-weighted average. Two routes summarize a pixel:
 
 - **Fitting** — fit each pixel's decay to an exponential model (ChiSurf's
   per-pixel maximum-likelihood tools). Accurate, but slow, and it needs enough
@@ -149,7 +149,7 @@ $\tau_\varphi$ is constant along a ray from the origin (**iso-phase** line), $\t
 along an arc centred on the origin (**iso-modulation** arc); both lines cross on the
 semicircle at the lifetime they name. On the circle $\tau_\varphi = \tau_M = \tau$.
 Inside it, for any mixture of exponentials, $\tau_\varphi < \tau_M$
-{cite}`jameson1984`, and neither equals the intensity-weighted mean lifetime. A
+{cite}`jameson1984`, and neither equals the fluorescence-weighted mean lifetime. A
 50:50 photon mixture of 0.6 ns and 5 ns at 80 MHz reads $\tau_\varphi = 1.17$ ns and
 $\tau_M = 2.58$ ns, against a mean of 2.8 ns. The gap between the two is itself a
 heterogeneity readout; a single "phasor lifetime" quoted without saying which is
@@ -350,7 +350,7 @@ period is recorded. The IRF is the same in all pixels and in the IRF file. A
 species has one phasor wherever it is in the image. Background and afterpulses
 are small, or are counted as a component.
 
-**Equations as computed.** With $c_k$ the photons of a pixel in micro time
+**Equations as computed.** With $c_k$ the photons of a pixel in micro-time
 channel $k$ and $N_T$ the number of channels in one period:
 
 $$
@@ -371,7 +371,7 @@ overlays follow from $(g, s)$ by the equations above.
 
 | Name | Unit | At first | Meaning |
 |---|---|---|---|
-| **Frequency (MHz, -1=auto)** | MHz | −1 | $n f$; −1 takes one period from the file: macro time resolution divided by micro time resolution |
+| **Frequency (MHz, -1=auto)** | MHz | −1 | $n f$; −1 takes one period from the file: macro-time resolution divided by micro-time resolution |
 | **Min photons** | photons | 3 | a pixel needs more photons than this number. A pixel with this number or fewer has no phasor and no lifetime: it is empty in the maps and in exported tables and takes no part in means and in the counts of the cursors |
 | **IRF file** (group **IRF reference**) | | none | photons whose phasor divides every pixel |
 | **Phasor g**, **Phasor s** | 1 | | the maps of $g$ and $s$ |
@@ -448,8 +448,8 @@ fractions 0.2, 0.5, 0.3 of a three-component pixel.
   data, including reference calibration; {cite}`ranjit2018` is the working
   protocol; {cite}`vallmitjana2020` uses higher harmonics to resolve more
   components per pixel.
-- Guide: {doc}`/guides/77_phasor_calculator` — the Phasor-Calculator, with the
-  headless equivalents of every overlay.
+- Guide: {doc}`/guides/77_phasor_calculator` — the Phasor-Calculator, with
+  every overlay from a script as well.
 - Tools in ChiSurf: the **Phasor-Calculator** (`chisurf/plugins/calculator/phasor_calculator/`) for the universal circle and the FRET trajectory; **Phasor-FLIM** (`chisurf/plugins/microscopy/img_pixel_phasor/`), **Mean Micro-Time** (`chisurf/plugins/microscopy/img_pixel_micro_time/`) and **Pixel-wise MLE** (`chisurf/plugins/microscopy/img_pixel_mle/`) for the maps themselves.
 
 

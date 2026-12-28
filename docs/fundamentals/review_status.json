@@ -10,7 +10,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "9e3fb4e228d5782e787a11f39e984ba5a56a5df23d9735e4dccfb8ed1f0db4ef",
+    "sha256": "55b5900b9b0cddccb2e761f77215f43b9f3b4a05cd5adf6fbcc57e97c34b9373",
     "status": "ai-reviewed"
   },
   "energy_transfer.md": {
@@ -45,14 +45,14 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "cbb6802fce655e787759327806c482027e95c4cf739b017b0ed00fc0def75b16",
+    "sha256": "0a8849381f4a328d4479d207e7fe7e3d962ccbe036507d7d337a4f53d8d708c6",
     "status": "ai-reviewed"
   },
   "photon_counting.md": {
-    "date": "2026-12-25",
+    "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "3d9a97e83de9030274107a2bc983cdbc3dfaabba96a7979114bbaf8faa01cc25",
+    "sha256": "4aec313b0d9d96e9502f9e3a196114877819e4d747b73cbea4704c0567bac8b2",
     "status": "ai-reviewed"
   },
   "photon_statistics.md": {

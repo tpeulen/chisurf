@@ -49,7 +49,7 @@ per-spot histograms are compared or fitted globally afterwards. Multispot files 
 keep each spot in a photon group of its own (`/photon_data0`, `/photon_data1`, … in
 Photon-HDF5) are not read: the reader takes `/photon_data` only, and opening such a file names the
 groups it found, so split them first. No
-multispot fixture ships with ChiSurf, so this page has no screenshot of its own; the
+multispot example file ships with ChiSurf, so this page has no screenshot of its own; the
 per-spot step is the single-spot one shown in [tutorial 27](27_alex_smfret_workflow.md).
 
 The burst table `select_bursts` returns carries the setup's per-detector

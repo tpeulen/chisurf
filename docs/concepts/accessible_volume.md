@@ -370,7 +370,7 @@ There the `fast` search finds volumes of 15 278 and 5 386 Å³, the `fps` search
   {src}`chisurf/core/structure/av/__init__.py#DynamicAV`; FRET plugin
   {src}`chisurf/plugins/modelling/fret/core/av.py` and
   {src}`chisurf/plugins/modelling/fret/core/distance.py`; editor
-  `chimol.plugins.labelling` (ChiMOL **Tools → Labelling**; headless `chimol-fps`).
+  `chimol.plugins.labelling` (ChiMOL **Tools → Labelling**; command line `chimol-fps`).
 - Key literature: {cite}`sindbert2011` establishes the accessible-volume model in the
   form used here and measures what the linker does to a distance (dye volumes were first
   used for FRET positioning by

@@ -134,7 +134,7 @@ straight line: the bump in state 0 is counting noise. Use a longer trace (or
 several, fitted jointly) before reading curvature.
 ```
 
-## Headless
+## From a script and the command line
 
 Everything above is scriptable. From the command line:
 

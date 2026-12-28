@@ -47,7 +47,7 @@ photophysics — and its records take the same path a device's do.
 ## Devices: phacq
 
 Hardware is driven through **phacq**, a separate C++/Python acquisition library
-with native drivers — no vendor libraries — for PicoQuant MultiHarp, PicoHarp
+with its own drivers — no vendor libraries — for PicoQuant MultiHarp, PicoHarp
 330, HydraHarp 400 and HydraHarp 500, Becker & Hickl SPC cards, and the PicoQuant Sepia II
 laser. The vendor-library device session of earlier versions (B&H SPCM-DLL,
 PicoQuant and BrickMic wrappers with their *Device Setup* cards) has been
@@ -57,7 +57,7 @@ removed; there is one acquisition window, Record.
 them through the PicoQuant library that talks to it: SymPhoTime's HydraHarp library for a HydraHarp 400, MHLib
 for a MultiHarp, or the snAPI package (`pip install snAPI`). snAPI does not open a USB3 HydraHarp 400. With UsbDk
 installed and `PHACQ_PICOQUANT=native` set, phacq uses its own driver for a MultiHarp on Windows too. The device, its settings and the recordings are the same; only
-the way in differs. Linux and macOS stay native. The Sepia II needs no such
+the way in differs. On Linux and macOS phacq always uses its own driver. The Sepia II needs no such
 detour: on Windows phacq opens it through its own WinUSB binding.
 
 **Every setting a device has is offered.** The driver describes its settings
@@ -345,9 +345,9 @@ program, settings files and measurement types are described in the tool's own
 
 1. Open **File → Setup → Settings → Acquisition** to set the defaults the tool starts
    from: the simulator's scalar parameters (excitation mode, photon counts,
-   seeds, geometry, micro time, performance) and the standard **output folder**.
+   seeds, geometry, micro-time, performance) and the standard **output folder**.
    Set **Acquisition → Mode** to *Pulsed* if you want to see a decay: with CW
-   excitation the simulator writes micro time zero for every photon, so the decay is a single spike at 0 ns
+   excitation the simulator writes micro-time zero for every photon, so the decay is a single spike at 0 ns
    and the phasor reads (1, 0). Every change is stored at once.
 
    ```{figure} figures/65_acquisition_settings.png
@@ -387,7 +387,7 @@ pairs, MCS bin width and range, macro-time plot type, update rate) are in the
 main window's *Plot settings* dock while the page is current.
 ```
 
-From Python, headless:
+From a script:
 
 ```python
 from chisurf.plugins.core.acq.dataset import open_demo
@@ -403,7 +403,7 @@ Decay, Correlation, Count rate, MCS and Macrotime. They are the pages of the
 Acquisition fit window.
 
 **Fluorescence decays** — one micro-time histogram per routing channel,
-identical to a `bincount` of the saved micro times. The x axis is nanoseconds
+identical to a `bincount` of the saved micro-times. The x axis is nanoseconds
 when the device states its TAC resolution, and TAC channels when it does not; it
 is never a guess.
 
@@ -411,7 +411,7 @@ is never a guess.
 
 The line under the plot is two quality numbers that come free with the same
 photon pass: the **burst count and rate** from the live burst search, and
-the **phasor** (g, s) of all micro times. Both are diagnostics for alignment and
+the **phasor** (g, s) of all micro-times. Both are diagnostics for alignment and
 sample quality, not analyses — a phasor that drifts during a measurement is worth
 knowing about before the measurement ends.
 
@@ -483,7 +483,7 @@ pairs); cascades and lags per cascade. An integrated run keeps its correlation f
 the recording (``<recording>.correlations.json``).
 
 **Process control** (Setup quality tab): every tracked quantity -- a dye's brightness, diffusion
-time and focus radius from the Setup quality references; the G factors, dye brightness and IRF
+time and focus radius from the Setup quality references; the G-factors, dye brightness and IRF
 width from the daily references -- is a Shewhart individuals control chart: centre line and
 sigma (moving range / 1.128) from the earlier references, limits at 3 sigma, the Western
 Electric rules (one point beyond 3σ; on one side of the centre 2 of 3 beyond 2σ, 4 of 5 beyond 1σ, or 8 in a row),
@@ -496,7 +496,7 @@ buffer background, uncorrelated light (the TCSPC card's differential non-lineari
 Becker & Hickl card needs), the dyes, a reference lifetime, donor only (crosstalk alpha) and
 acceptor only (direct excitation delta). Every run keeps all its numbers, and the process control
 follows each of them on its own: every IRF of every detector and PIE window (GG, GR, RG, RR), every
-detector's dark rate, the LUT's deviation, crosstalk, direct excitation, G factors, lifetimes.
+detector's dark rate, the LUT's deviation, crosstalk, direct excitation, G-factors, lifetimes.
 The Setup quality tab is one table of them, the worst first (hover a row for its series, select
 it for its control chart); a reference out of spec shows **OUT OF SPEC** top right, beside the
 state badge. Pick a step in the Maintenance dock and
@@ -529,7 +529,7 @@ position on the time axis, so the trace scrolls rather than restarting.
 ![The MCS tab showing the last second of the simulated measurement at 1 ms resolution](../images/acq_live_mcs.png)
 
 **Count rate** — one point per chunk per channel plus their sum, in counts per
-second, against macro time.
+second, against macro-time.
 
 **Macrotime plot** — inter-photon times; a quick look at whether the stream is
 Poissonian or structured.
@@ -567,7 +567,7 @@ Existing video or timestamp files are never overwritten.
 
 ## Without a GUI
 
-The pipeline is Qt-free and is the same object the GUI feeds. Push raw device
+The pipeline needs no window and is the same object the window feeds. Push raw device
 words at it and read display state back:
 
 ```python

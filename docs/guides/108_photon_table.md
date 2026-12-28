@@ -1,7 +1,7 @@
 ---
 type: Guide
 title: Reading the photons of a TTTR file
-description: 'Tool: Tools → Photon data → Photon Table (photon_table). One row per record (photons and the scanner''s pixel, line and frame markers, each marker kind coloured) with routing channel, micro time and macro time, paged and filterable by channel and kind, to check what a file holds before any analysis.'
+description: 'Tool: Tools → Photon data → Photon Table (photon_table). One row per record (photons and the scanner''s pixel, line and frame markers, each marker kind coloured) with routing channel, micro-time and macro-time, paged and filterable by channel and kind, to check what a file holds before any analysis.'
 tags: [guides, photons, tttr, file-formats]
 ---
 
@@ -9,8 +9,8 @@ tags: [guides, photons, tttr, file-formats]
 
 **Tool:** *Tools → Photon data → Photon Table* (`photon_table`). **What you get:** the raw records of a TTTR file, one row
 per record: its kind (a photon, or a pixel, line-start, line-stop, frame or other marker), the routing channel
-(detector or marker channel), the micro time (channel within the excitation period) and the macro time (when the
-record arrived, in ms). Use it to check that a file has the channels you expect, that the macro times
+(detector or marker channel), the micro-time (channel within the excitation period) and the macro-time (when the
+record arrived, in ms). Use it to check that a file has the channels you expect, that the macro-times
 run forward, and what the micro-time range is, before building bursts or histograms. How photon records are stored and read:
 [photon container](../concepts/photon_container.md).
 
@@ -26,7 +26,7 @@ and a frame marker (orange) interleave with the photons.
 ```
 
 Press **Open TTTR...** or drop a photon file on the window: a `.pto` container or a vendor file tttrlib reads (`.ptu`, `.ht3`, `.spc`, …). The summary shows
-the photon count (and the marker count), the measurement time (last macro time × header resolution), the micro-time
+the photon count (and the marker count), the measurement time (last macro-time × header resolution), the micro-time
 channels the header declares, the records of each kind and the routing channels present. A file that fails to open
 leaves the table that was shown, and the status line says why.
 
@@ -48,7 +48,7 @@ The colours are the shell's colour vocabulary and the same in the dark and the l
 in the ink that contrasts with them. The kinds, labels and colours are declared once, in
 `chisurf/plugins/tttr/photon_table/core/record_kinds.yaml`. A Leica SP5 PTU whose header names frame marker 4 lists
 its second frame channel (6) as *other marker*: the table shows what the file says. Macro-time overflow records are
-not listed — tttrlib folds them into the macro times while it reads.
+not listed — tttrlib folds them into the macro-times while it reads.
 
 ## 3. Navigate and filter
 

@@ -30,16 +30,16 @@ ChiSurf RPC link to one of the analyses ChiSurf advertises as burst consumers
 | PDA | `pda.from_bursts` | an S1/S2 experimental histogram, ready to fit |
 | PCH | `pch.from_bursts` | photon-counting histogram P(k) |
 
-All of them share one seam,
+All of them use one function,
 {py:func}`~ndxplorer.analysis.burst_bridge.selection_to_burst_slices`, so a new
-target is another advertised RPC name — no new selection plumbing. Per-burst
+target needs only another RPC name. Per-burst
 lifetime MLE is not one of them: `burst_mle.workflow.prepare` takes a workflow
 context (`.bur` files, channel settings), not burst intervals, so run it from
 {doc}`21_lifetime_from_bursts`.
 
 ## Prerequisites
 
-ndX must be linked to ChiSurf: either launched from ChiSurf (**Tools → Views → ndX** injects an in-process client exposing `pda.from_bursts`,
+ndX must be linked to ChiSurf: either launched from ChiSurf (**Tools → Views → ndX** gives ndX a client in the same process that offers `pda.from_bursts`,
 `tcspc.from_bursts`, `pch.from_bursts`, `burst_fcs.*`, `fit.*` and `dataset.*`),
 or standalone with `--chisurf-rpc host:port` against a running ChiSurf server.
 The burst table must carry `First File`, `Last File`, `First Photon` and
@@ -54,7 +54,7 @@ Analysis-Folder**, Ctrl+I) does. Without a link, a gate or those columns, the
 2. **Send the selection.** Right-click the 2-D histogram or the selection table
    → **Send selection to** → an analysis. The active gate is resolved to burst
    intervals and exported as a *Burst IDs* dataset in the **Burst IDs** folder of the
-   burst run (Datasets workspace). The chosen tool (PDA, FCS correlator, microtime
+   burst run (Datasets workspace). The chosen tool (PDA, FCS correlator, micro-time
    histogram) opens on those IDs and waits: set the PDA, correlation or histogram
    parameters there, then run it. **PDA** opens the *PDA histograms* tool: the PDA
    reader's own form (colours, detectors, segmentation by burst search or time bins,
@@ -96,7 +96,7 @@ attached it opens the tool, standalone it says that ChiSurf computes it.
 A µs-ALEX measurement converted by the ALEX Suite
 (`005_…_alex.pto`, run `cusum_All 0.1500#60`), the FRET population gated at
 0.3 < S < 0.75 (7041 of 23841 bursts) and sent with **Send selection to → TCSPC
-decay**. The micro time is the folded alternation phase, 8000 channels of
+decay**. The micro-time is the folded alternation phase, 8000 channels of
 12.5 ns, so the axis spans one 100 µs period: one laser in each half.
 ```
 
@@ -106,8 +106,8 @@ From the menu the analysis runs with the defaults ChiSurf advertises
 recorded. Where those do not fit the measurement — other detector numbers, two
 detectors per colour — use the bridge from a script, where every parameter can
 be passed. The RPC client is
-ndX's injected ``chisurf_rpc`` (``ndx.chisurf_rpc`` in the ChiSurf console) or an
-in-process client built directly:
+ndX's injected ``chisurf_rpc`` (``ndx.chisurf_rpc`` in the ChiSurf console) or a
+client built directly in the same process:
 
 ```python
 import sys

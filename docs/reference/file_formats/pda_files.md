@@ -42,7 +42,7 @@ photons become a histogram:
 With two colours a burst or time window becomes a row of the S1S2 histogram
 (**Min. photons** / **Max. photons** bound its photon number); with three it becomes a
 row of a five-column photon table. The resulting `DataCurve` carries the PDA
-payload; a model that cannot fit it hides itself from the model list.
+data; a model that cannot fit it hides itself from the model list.
 
 ## Typical workflow
 

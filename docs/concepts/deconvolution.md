@@ -123,7 +123,7 @@ Three routes, in decreasing order of trust:
 Everything above assumes the data is an image. On a scanning photon-counting
 instrument it is not. The measurement is a list of detections, and the pixel grid
 is something the reader imposes afterwards — a photon's position along the fast
-axis comes from its macro time within the line, and is known continuously.
+axis comes from its macro-time within the line, and is known continuously.
 
 Binning throws that away, and it does something worse than lose precision: it **bakes in
 a blur that is not in the optics**. During a pixel's dwell the beam sweeps a whole pixel

@@ -170,7 +170,7 @@ of an existing module** at startup.
 
 **Code** in a fit window's title bar turns the window over: instead of the plots
 it shows the source of the fit's model, with the model's `view.json` open in a
-second tab. **Plots** turns it back. The face is drawn by emtk, like the plots:
+second tab. **Plots** turns it back. The face is drawn like the plots:
 
 | Control | What it does |
 |---|---|

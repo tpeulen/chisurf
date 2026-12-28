@@ -55,5 +55,5 @@ the **FCS** tool for correlation curves, the **TTTR Image Browser** for lifetime
 ```{figure} figures/tools_montage.png
 :width: 100%
 
-ndXplorer, the FCS tool, the TTTR Image Browser and Histogram-Microtime.
+ndX, the FCS tool, the TTTR Image Browser and Histogram-Microtime.
 ```
