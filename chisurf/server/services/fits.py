@@ -1742,6 +1742,11 @@ def fit_sample_start(
             chisurf.core.settings.cs_settings.get("optimization", {}).get("sampling", {}).copy()
         )
         settings_kw.update(kw)
+        # What the caller names wins over the sampler's stored settings.
+        settings_kw["samplers"] = {
+            name: {k: v for k, v in (own or {}).items() if k not in kwargs}
+            for name, own in (settings_kw.get("samplers") or {}).items()
+        }
 
         from chisurf.core.fitting.fit import sample_fit
 

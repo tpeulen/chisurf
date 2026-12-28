@@ -524,8 +524,19 @@ def reweight_prior(
     KeyError
         If a named parameter is not in the chain. Silently ignoring it would
         answer a different question from the one asked.
+    ValueError
+        If the chain was sampled at a temperature other than 1. Its draws follow
+        the posterior to the power ``1/temp``, for which the ratio of the priors
+        is not the weight, and a wider chain does not show in ``pareto_k``.
     """
     from chisurf.core.fitting import priors as priors_module
+
+    temp = float(result.get("temp", 1.0))
+    if temp != 1.0:
+        raise ValueError(
+            f"the chain was sampled at temperature {temp:g}; "
+            "only one sampled at temperature 1 can be reweighted"
+        )
 
     flat = np.atleast_2d(np.asarray(result["parameter_values"], dtype=np.float64))
     names = [str(n) for n in result["parameter_names"]]
