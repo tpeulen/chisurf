@@ -83,3 +83,27 @@ def test_single_burst_coarse_equals_weighted():
     np.testing.assert_array_equal(
         tau, np.asarray(ref_lags * tttr.header.macro_time_resolution * 1000.0, dtype=float)
     )
+
+
+def test_a_lag_stands_for_the_middle_of_its_bin():
+    """A source that switches on and off at random has G = 1 + exp(-t / tc): the curve taken at the
+    lags of the axis gives tc back. An axis of lower bin edges is 13 % early at three bins per
+    cascade (as Burst FCS uses), and so are the diffusion times."""
+    from chisurf.plugins.burst.burst_fcs_correlator.core.algorithms import correlate_masked
+
+    tc, rate, ticks = 2000.0, 0.05, 4e7
+    lags, curves = None, []
+    for seed in range(4):
+        rng = np.random.default_rng(seed)
+        switches = np.cumsum(rng.exponential(2.0 * tc, int(ticks / tc * 1.2)))
+        times = np.sort(rng.uniform(0.0, ticks, rng.poisson(rate * ticks)))
+        on = np.searchsorted(switches, times) % 2 == 1
+        times = np.floor(times[on]).astype(np.uint64)
+        every = np.ones(times.size, dtype=bool)
+        lags, g = correlate_masked(times, every, every, 3, 20)
+        curves.append(g)
+    use = (lags > 200) & (lags < 3000)
+    lags = lags[use]
+    true_lags = -tc * np.log(np.mean(curves, axis=0)[use] - 1.0)
+    slope = (true_lags * lags).sum() / (lags * lags).sum()
+    assert slope == pytest.approx(1.0, abs=0.04)
