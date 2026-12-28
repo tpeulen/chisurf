@@ -180,10 +180,16 @@ class ParameterScanPlot(plotbase.Plot):
             return None
 
     def enabled(self, name: str) -> bool:
-        """Whether a settings action is usable (none while a scan job runs)."""
+        """Whether a settings action is usable (none while a job scans or samples this fit)."""
         if name in ("scan_parameter", "smart_scan_parameter"):
-            return self._job is None and self.parameter is not None
+            return self._job is None and self.parameter is not None and not self._in_use()
         return True
+
+    def _in_use(self) -> bool:
+        """Whether a job of the server moves this fit's parameters now."""
+        from chisurf.server.services.fits import fit_in_use
+
+        return bool(fit_in_use(self.fit))
 
     def get_settings_state(self) -> dict:
         """The settings, for the project file."""
@@ -218,7 +224,7 @@ class ParameterScanPlot(plotbase.Plot):
     def scan_parameter(self) -> None:
         """Scan the selected parameter over the scan range (a server job when one is available)."""
         p = self.parameter
-        if p is None or p.value is None:
+        if p is None or p.value is None or self._in_use():
             return
         n_steps = int(self.scan_steps)
         value = float(p.value)
@@ -287,7 +293,7 @@ class ParameterScanPlot(plotbase.Plot):
     def smart_scan_parameter(self) -> None:
         """Walk out from the optimum until each p-value threshold is crossed."""
         p = self.parameter
-        if p is None or p.value is None:
+        if p is None or p.value is None or self._in_use():
             return
         scan_range: tuple[float | None, float | None]
         if self.bound_range:
