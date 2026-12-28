@@ -198,7 +198,8 @@ given configuration overrides it key by key. On the command line, `-m`, `-pt`,
 *Analysis Output* shows the command and the child process's log; the last block
 is a summary with the lifetimes, IRF shift, decay background and $\chi^2_r$.
 When the process ends successfully the panel switches to *Results*: a table of
-species fractions and lifetimes, the total $\chi^2$ (labelled *Chi-square*), the
+species fractions (column *Amplitude*) and lifetimes, the total $\chi^2$
+(labelled *Chi-square*), $\chi^2_r$ (*Reduced chi-square*), the
 fit range and the component count, above the decay (data, model over the fit
 range, IRF scaled to the decay maximum) and the weighted residuals.
 
@@ -209,6 +210,16 @@ range, IRF scaled to the decay maximum) and the weighted residuals.
 *Analysis Output* of the same fit: the range, background and starting values
 the fitter chose, then the fitted lifetimes, nuisance terms and $\chi^2$. A
 fit that stops on its evaluation budget prints a `maxfev` warning here.
+```
+
+```{figure} figures/lltf_results.png
+:name: fig-lltf-results
+:width: 100%
+
+*Results* of the same fit: fractions 0.899 and 0.101 with the lifetimes 3.900 ns
+and 0.782 ns, $\chi^2$ 3237 ($\chi^2_r$ 1.39) over 4.66–23.3 ns. Below, the decay
+with the model over that range (between the two white lines), the scaled IRF and
+the weighted residuals.
 ```
 
 Two files are written to the output directory:
