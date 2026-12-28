@@ -20,6 +20,12 @@ Seconds    the time the rate was measured over (the buffer's, or what the
            strict selection kept)
 ========== ===================================================================
 
+A run whose bursts leave too little time at the background's level has **no** rate: the record then
+holds the detectors with ``Rate`` NaN and says why in its parameters (``warning``). Nothing takes
+its place unasked -- the tail over all photons is several times too high exactly there, as molecules
+are nearly always in the focus. :func:`stored_rates` is what a step of the pipeline corrects a run
+with, and why not when it has none.
+
 ndX reads it (``Bg_<detector>``, :mod:`ndxplorer.analysis.fret_background`),
 before the container-wide ``background`` table of the Background step (the
 inter-photon tail of all photons) and after a buffer rate of the container's
@@ -38,7 +44,9 @@ import numpy as np
 __all__ = [
     "RUN_BACKGROUND",
     "SOURCES",
+    "RunRates",
     "read_run_background",
+    "stored_rates",
     "strict_selection_rates",
     "write_run_background",
     "write_strict_background",
@@ -49,6 +57,46 @@ RUN_BACKGROUND = "background"
 
 #: What a rate can come from, in the order a reader prefers them.
 SOURCES = ("buffer", "strict selection", "model")
+
+
+class RunRates(dict):
+    """The background rates of a run, ``{detector: kHz}``.
+
+    Attributes
+    ----------
+    reason : str
+        Why the background around the bursts was not determined; empty when it was, or when nobody
+        tried.
+    kept : bool
+        Not determined this time, and the rates stored for the run before stay in use.
+    modelled : bool
+        The rates are those of Burst MLE's flat + scatter model, not counted around the bursts.
+    """
+
+    def __init__(
+        self, rates=(), reason: str = "", *, kept: bool = False, modelled: bool = False
+    ) -> None:
+        super().__init__(rates)
+        self.reason = str(reason or "")
+        self.kept = bool(kept)
+        self.modelled = bool(modelled)
+
+    def note(self, effect: str = "Nothing is subtracted") -> str:
+        """What a person is told: the reason, its *effect* and what helps, or that the rates are
+        a model's; ``""`` for rates that were measured, or when nobody tried."""
+        if self.modelled:
+            return (
+                "Background from the flat + scatter model of Burst MLE, not counted around the "
+                "bursts."
+            )
+        if not self.reason:
+            return ""
+        what = (
+            "The rates stored for this run before stay in use."
+            if self.kept
+            else f"{effect}; measure longer or more dilute, or give the rates of a buffer measurement."
+        )
+        return f"Background not determined: {self.reason}. {what}"
 
 
 def _burst_mask(measurement, burst_table: str, n_photons: int) -> np.ndarray:
@@ -114,7 +162,7 @@ def _native_rates(tttr, first, last, chs, detectors, **strict):
         "warning": str(selection.warning),
         "rate_scale": float(selection.rate_scale),
     }
-    if selection.seconds <= 0 or not selection.photons:
+    if selection.warning or selection.seconds <= 0:
         return {}, info
     seconds = float(selection.seconds) / float(selection.rate_scale or 1.0)
     rates = {}
@@ -162,7 +210,7 @@ def strict_selection_rates(
     -------
     tuple
         ``({detector: kHz}, {"seconds", "total_seconds", "warning", "rate_scale"})``; no rates
-        when nothing was kept.
+        with a ``warning``: a count over a fraction of a second is not a background.
     """
     from tttrlib import micro_time_mask
 
@@ -182,7 +230,7 @@ def strict_selection_rates(
         "warning": str(selection.warning),
         "rate_scale": float(selection.rate_scale),
     }
-    if selection.seconds <= 0 or not selection.photons:
+    if selection.warning or selection.seconds <= 0:
         return {}, info
     routing = np.asarray(tttr.routing_channel)
     micro = np.asarray(tttr.micro_times)
@@ -206,6 +254,7 @@ def write_run_background(
     seconds: Mapping[str, float] | float | None = None,
     parameters: Mapping[str, Any] | None = None,
     details: Mapping[str, Mapping[str, Any]] | None = None,
+    undetermined: str = "",
 ) -> int:
     """Write *rates* as ``<run>/background``, derived from the run's burst table; its UID.
 
@@ -223,6 +272,9 @@ def write_run_background(
         The time each rate was measured over.
     parameters : mapping, optional
         The settings of the estimate (its run hash).
+    undetermined : str, optional
+        Why there are no rates: every detector of *rates* is then recorded with NaN, and this
+        text as the parameters' ``warning``.
     """
     from chisurf.core.datastore import store_from_arrays
     from chisurf.plugins.core.formats.analysis_path import artifact_name
@@ -231,7 +283,12 @@ def write_run_background(
         units_for,
     )
 
-    names = [d for d, v in rates.items() if v is not None and np.isfinite(float(v))]
+    if undetermined:
+        rates = {d: float("nan") for d in rates}
+        parameters = {**dict(parameters or {}), "warning": undetermined}
+    names = [
+        d for d, v in rates.items() if undetermined or (v is not None and np.isfinite(float(v)))
+    ]
 
     def each(value, det, default):
         return (
@@ -301,8 +358,48 @@ def write_run_background(
     )
 
 
+def _why_undetermined(measurement, uid: int) -> str:
+    """Why the record *uid* holds no background (``""``: it holds one). An earlier version stored
+    the rates of a selection it had itself called too small: those are no background either."""
+    settings = measurement.provenance(uid).get("settings") or {}
+    return str(settings.get("warning") or "") if isinstance(settings, Mapping) else ""
+
+
+def stored_rates(container: str | Path, run: str = "") -> RunRates:
+    """The rates (kHz) the pipeline corrects *run* with (the newest run's when empty).
+
+    Per detector the first of a buffer measurement's, the run's own record and the measurement's
+    ``background`` table (the Background step's tail over all photons). When the run's record says
+    that its background was not determined, only a buffer counts, and :attr:`RunRates.reason` says
+    why.
+    """
+    from ndxplorer.analysis.fret_background import background_sources
+
+    from chisurf.plugins.core.formats.pto import Measurement
+
+    wanted = f"{run}/{RUN_BACKGROUND}" if run else ""
+    reason = ""
+    with Measurement.open(container) as m:
+        records = [
+            obj.uid
+            for obj in m._f.objects()
+            if (obj.name == wanted if run else str(obj.name).endswith(f"/{RUN_BACKGROUND}"))
+        ]
+        if records:
+            reason = _why_undetermined(m, records[-1])
+    found = background_sources(str(container), run, fallback=False)
+    out: dict[str, float] = {}
+    words: dict[str, str] = {}
+    for source in ("buffer",) if reason else ("buffer", "run", "photons"):
+        for detector, (rate, _note, word) in found[source].items():
+            if np.isfinite(rate) and detector not in out:
+                out[detector], words[detector] = float(rate), str(word)
+    return RunRates(out, "" if out else reason, modelled="model" in words.values())
+
+
 def read_run_background(container: str | Path, run: str) -> dict[str, dict[str, Any]]:
-    """``{detector: {"rate_khz", "source", "seconds"}}`` of ``<run>/background``; ``{}``: none."""
+    """``{detector: {"rate_khz", "source", "seconds", "warning"}}`` of ``<run>/background``;
+    ``{}``: none. With a ``warning`` the background was not determined, and the rate is NaN."""
     import tttrlib
 
     from chisurf.plugins.core.formats.analysis_path import artifact_name
@@ -313,6 +410,7 @@ def read_run_background(container: str | Path, run: str) -> dict[str, dict[str, 
         if not uid:
             return {}
         store = tttrlib.pto_store(m._f, uid)
+        warning = _why_undetermined(m, uid)
     names = [store.column(i).name() for i in range(store.n_columns())]
 
     def column(name):
@@ -323,9 +421,10 @@ def read_run_background(container: str | Path, run: str) -> dict[str, dict[str, 
     out = {}
     for row in range(store.n_rows()):
         out[detectors.string_at(row)] = {
-            "rate_khz": float(rates.numpy()[row]),
+            "rate_khz": float("nan") if warning else float(rates.numpy()[row]),
             "source": source.string_at(row) if source is not None else "",
             "seconds": float(seconds.numpy()[row]) if seconds is not None else float("nan"),
+            "warning": warning,
         }
     return out
 
@@ -337,10 +436,13 @@ def write_strict_background(
     *,
     run: str = "",
     parameters: Mapping[str, Any] | None = None,
-) -> dict[str, float]:
+) -> RunRates:
     """The strict-selection rates of *run*'s bursts (the newest search when empty), written as
-    ``<run>/background``; the rates (``{}``: the container has no burst run, or nothing was
-    kept).
+    ``<run>/background``; the rates (empty: the container has no burst run, or the background was
+    not determined, :attr:`RunRates.reason`).
+
+    Without a determined background the record holds the detectors and the reason, no rates; rates
+    stored for these bursts before (a buffer's, Burst MLE's model) are not replaced by it.
 
     *tttr* is the measurement's photon stream the run's ``First``/``Last Photon`` index, and
     *detectors* the setup's detectors with their gates in its micro-time channels.
@@ -350,16 +452,16 @@ def write_strict_background(
 
     table = burst_table_name(measurement, run)
     if not table:
-        return {}
+        return RunRates()
     run = split_artifact_name(table)[0]
     mask = _burst_mask(measurement, table, len(tttr))
     rates, info = strict_selection_rates(tttr, mask, detectors)
-    if not rates:
-        return {}
+    if not rates and _determined_before(measurement, run, table):
+        return RunRates(reason=info["warning"], kept=True)
     write_run_background(
         measurement,
         run,
-        rates,
+        rates or {str(name): float("nan") for name in detectors},
         "strict selection",
         seconds=info["seconds"],
         # The detectors (channels and gates) the rates were measured with, so the
@@ -370,5 +472,19 @@ def write_strict_background(
             **dict(parameters or {}),
             "warning": info["warning"],
         },
+        undetermined=info["warning"],
     )
-    return rates
+    return RunRates(rates, info["warning"])
+
+
+def _determined_before(measurement, run: str, burst_table: str) -> bool:
+    """Whether *run* already has a determined background of the bursts it holds now (a search
+    repeated under the same name has other bursts)."""
+    from chisurf.plugins.core.formats.analysis_path import artifact_name
+
+    uid = measurement._f.find(artifact_name(run, RUN_BACKGROUND))
+    return bool(
+        uid
+        and not _why_undetermined(measurement, uid)
+        and measurement._f.find(burst_table) in measurement.parents(uid)
+    )
