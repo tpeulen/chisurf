@@ -817,10 +817,8 @@ class FilterApp(RestsWhenIdle, TourTarget, ImApp):
         unregister_parameter_group(self.registry_owner)
 
     def load_example(self) -> None:
-        """The demo affordance: the shipped example population, recomputed."""
-        from chisurf.plugins.fcs.fcs_filter_calculator.demo import load_into
-
-        load_into(self)
+        """*Load example*: the synthetic two-component example, populated and computed."""
+        self.submit(lambda model: (model.populate_example(), model.compute()))
 
     def _take_correlator_files(self) -> None:
         """Read the handed-over correlator files as the mixed decay -- unless the user loaded one of their own."""

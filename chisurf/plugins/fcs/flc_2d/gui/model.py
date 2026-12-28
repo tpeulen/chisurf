@@ -142,6 +142,25 @@ class _FlcModel:
         """Return the 2D lifetime-lifetime map."""
         return self._spectrum_img
 
+    def image_axes(self, target: str) -> tuple[str, str, tuple[list[int], list[str]] | None]:
+        """Labels of the x and y axis of a map, and their ticks (lifetimes in ns), if it has any."""
+        if target == "spectrum_image" and self.spectrum2d is not None:
+            tau = np.asarray(self.spectrum2d.get("tau_grid", []), dtype=float)
+            ticks = None
+            if tau.size > 1:
+                at = [int(i) for i in np.linspace(0, tau.size - 1, 5).round()]
+                ticks = (at, [f"{tau[i]:.2g}" for i in at])
+            return (
+                tr("Lifetime of the first photon (ns)"),
+                tr("Lifetime of the second photon (ns)"),
+                ticks,
+            )
+        return (
+            tr("Micro-time bin of the first photon"),
+            tr("Micro-time bin of the second photon"),
+            None,
+        )
+
     def residual_image(self) -> np.ndarray | None:
         """Return the 2D fit residual map."""
         return self._residual_img

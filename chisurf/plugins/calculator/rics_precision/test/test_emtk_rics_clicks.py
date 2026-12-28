@@ -79,7 +79,7 @@ def test_predict_button_runs_the_sweep_and_the_table_and_verdict_appear(ui):
     for row in reference()[0]:  # every table cell
         for key in ("dwell", "line", "frame", "error"):
             assert ui.drawn(row[key]), (row, key)
-    assert not ui.drawn("press Predict to sweep the dwell time")  # the plot has its curve
+    assert not ui.drawn("Press Predict to sweep the dwell time.")  # the plot has its curve
 
 
 def test_predict_is_greyed_while_the_sweep_runs_and_inputs_cannot_be_typed(ui, monkeypatch):
@@ -124,7 +124,7 @@ def test_a_failing_prediction_shows_the_message_and_clears_the_curve(ui):
     finish(ui)
     assert ui.app.model.status == FAILURE
     assert any(FAILURE.split(":")[0] in s for s in ui.strings) and ui.drawn(
-        "press Predict to sweep the dwell time"
+        "Press Predict to sweep the dwell time."
     )
     assert not ui.drawn("314.8")  # no stale table row
     ui.click("Export CSV")  # nothing to export now
@@ -335,7 +335,7 @@ def test_the_plot_takes_the_wheel_and_a_drag_without_losing_the_curve(ui):
     ui.wheel((px + pw / 2, py + ph / 2), 3)  # zoom in
     ui.drag((px + pw * 0.5, py + ph * 0.5), (px + pw * 0.4, py + ph * 0.5))  # pan
     assert ui.app.model.sweep_rows() == reference()[0] and not ui.drawn(
-        "press Predict to sweep the dwell time"
+        "Press Predict to sweep the dwell time."
     )
 
 

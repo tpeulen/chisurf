@@ -43,7 +43,7 @@ class IRFViewModel:
         self.current_file_path = None
         self.current_dataset = None
         self.source_text = "No data loaded"
-        self.status = "Ready"
+        self.status = "Pick a decay in the Input section, or load the example."
         #: Where the IRF goes back to (a tool that opened this window with its source, Burst
         #: MLE): ``reply(irf, text, inputs)`` after each estimate the user makes here.
         self.reply = None

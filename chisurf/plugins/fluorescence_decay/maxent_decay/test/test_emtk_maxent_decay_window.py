@@ -374,7 +374,7 @@ def test_the_fret_fields_and_the_donor_gate(fitted, tmp_path):
 
     pick(ui.app.inputs["donor"], add_curve([4.1], [1.0], name="donor only", kind="histogram"))
     assert m.donor is not None and "1 components" in " ".join(t[5] for t in ui.draw().texts)
-    ui.click_text("fix donor-only fraction")
+    ui.click_text("Fix donor-only fraction")
     assert m.fix_x_donly is True
     m.settings.r_bins = 8
     reveal(ui, "Run MEM", steps=4.0)  # the Input sections made the panel taller: scroll back up
@@ -397,10 +397,10 @@ def test_the_period_field_is_greyed_until_periodic_convolution_is_ticked(ui):
 @pytest.mark.parametrize(
     "label,attr",
     [
-        ("Fit nuisance (ts/bg/IRF BG)", "optimize_nuisance"),
-        ("fix timeshift", "fix_timeshift"),
-        ("fix background", "fix_background"),
-        ("fix IRF background", "fix_irf_background"),
+        ("Fit time shift and backgrounds", "optimize_nuisance"),
+        ("Fix time shift", "fix_timeshift"),
+        ("Fix background", "fix_background"),
+        ("Fix IRF background", "fix_irf_background"),
         ("Vectorized sampling", "sample_vectorized"),
     ],
 )
@@ -423,8 +423,8 @@ def test_fixed_nuisance_values_reach_the_solver(fitted):
     type_value(ui, "instrument", "timeshift", "0.37")
     type_value(ui, "instrument", "background", "7.5")
     type_value(ui, "instrument", "irf_background", "0.1")
-    ui.click_text("Fit nuisance (ts/bg/IRF BG)")
-    for label in ("fix timeshift", "fix background", "fix IRF background"):
+    ui.click_text("Fit time shift and backgrounds")
+    for label in ("Fix time shift", "Fix background", "Fix IRF background"):
         ui.click_text(label)
     m = run(ui)
     assert m.result["timeshift"] == pytest.approx(0.37) and m.result["background"] == pytest.approx(

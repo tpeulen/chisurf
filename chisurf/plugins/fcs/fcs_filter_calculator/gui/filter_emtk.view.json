@@ -45,12 +45,12 @@
     "buttons": [
      {
       "action": "save_project",
-      "label": "Save project...",
+      "label": "Save project…",
       "description": "Save inputs, definitions, detector IRFs, options and computed filters."
      },
      {
       "action": "export_results",
-      "label": "Export results...",
+      "label": "Export results…",
       "description": "Export the filters, reconstruction and metadata as JSON."
      }
     ]
@@ -67,21 +67,21 @@
      {
       "type": "toggle",
       "attr": "polarized",
-      "label": "Pol",
+      "label": "Polarized (VV, VH)",
       "call": "edited",
       "description": "Stack VV and VH detector-routing channels for anisotropy-aware filter computation."
      },
      {
       "type": "toggle",
       "attr": "fit_background",
-      "label": "AP",
+      "label": "Reject afterpulsing and dark counts",
       "call": "edited",
       "description": "Add and reject a constant afterpulse and dark-count nuisance filter."
      },
      {
       "type": "toggle",
       "attr": "scatter_irf",
-      "label": "IRF",
+      "label": "Reject scattered light (IRF)",
       "call": "edited",
       "description": "Add and reject the detector's measured or synthetic IRF as a scattered-light nuisance filter."
      },

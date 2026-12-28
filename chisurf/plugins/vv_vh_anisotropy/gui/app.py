@@ -23,7 +23,7 @@ from emtk.view_form import FormState, draw_sections
 from chisurf.core.support.messages import plain_message
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
 from chisurf.emtk.idle import RestsWhenIdle
-from chisurf.plugins.emtk_layout import tool_header, window_size
+from chisurf.plugins.emtk_layout import plot_hint, tool_header, window_size
 
 from .model import AnisotropyModel
 from .strings import tr
@@ -180,7 +180,7 @@ class AnisotropyApp(RestsWhenIdle, ImApp):
                     np.where(vh > 0, vh, np.nan),
                 )
             else:
-                implot.plot_dummy(tr("Pick a VV/VH file"))
+                plot_hint(tr("Pick a VV/VH file"))
             implot.end_plot()
         im.set_item_tooltip(
             tr("Background-corrected VV and shifted VH on a logarithmic intensity scale.")
@@ -224,7 +224,7 @@ class AnisotropyApp(RestsWhenIdle, ImApp):
                     lx, ly = implot.plot_to_pixels(model.region_bounds[index], 0.5 * sum(R_LIMITS))
                     self.item_rects[f"region_line_{index}"] = (lx - 3.0, ly - 3.0, 6.0, 6.0)
             else:
-                implot.plot_dummy(tr("Pick a VV/VH file"))
+                plot_hint(tr("Pick a VV/VH file"))
             implot.end_plot()
         im.set_item_tooltip(tr("Drag the green lines to choose the r∞ region."))
         self.item_rects["anisotropy"] = im.get_item_rect()

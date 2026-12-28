@@ -98,7 +98,7 @@ def test_a_frame_draws_controls_plot_and_results(widget):
     assert "Model" in painter.strings
     assert "Mean κ²" in painter.strings
     assert "δ (deg)" in painter.strings
-    assert any("true κ²" in s for s in painter.strings)
+    assert any("True κ²" in s for s in painter.strings)
 
 
 def test_the_app_has_a_guide_and_help(widget):

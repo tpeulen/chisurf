@@ -517,8 +517,8 @@ class FilterPanel:
         )
 
     def load_example(self):
-        """*Load example*: the synthetic two-component example, populated and computed."""
-        self.app.submit(lambda model: (model.populate_example(), model.compute()))
+        """*Load example*, as the button of the first row."""
+        self.app.load_example()
 
     def stop(self):
         self.app.job.stop()

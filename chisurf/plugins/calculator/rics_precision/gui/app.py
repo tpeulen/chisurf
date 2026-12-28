@@ -26,7 +26,7 @@ from emtk.view_form import FormState, draw_sections
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
 from chisurf.emtk.jobs import SnapshotJob
-from chisurf.plugins.emtk_layout import tool_header, window_size
+from chisurf.plugins.emtk_layout import plot_hint, tool_header, window_size
 
 from .view_model import PrecisionViewModel
 
@@ -61,7 +61,7 @@ class RicsPrecisionApp(ImApp):
 
     def __init__(self, model: PrecisionViewModel | None = None) -> None:
         self.model = model or PrecisionViewModel()
-        self.job = SnapshotJob(self.model)
+        self.job = SnapshotJob(self.model, stoppable=("predict",))
         spec = json.loads((HERE / "precision_emtk.view.json").read_text(encoding="utf-8"))
         self.window_size = window_size(spec, (640, 480))
         self.panels = {panel["name"]: panel for panel in spec["sections"]}
@@ -196,7 +196,7 @@ class RicsPrecisionApp(ImApp):
                         implot.set_next_marker_style(implot.MARKER_CIRCLE, 4.0, CURVE_COLOUR)
                         implot.plot_line(label, rx, ry)
             else:
-                implot.plot_dummy(tr("press Predict to sweep the dwell time"))
+                plot_hint(tr("Press Predict to sweep the dwell time."))
             implot.end_plot()
         im.set_item_tooltip(
             tr(

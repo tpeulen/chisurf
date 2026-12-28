@@ -36,6 +36,8 @@ from .client import VvVhGFactorClient
 from .model import GFactorModel
 
 HERE = Path(__file__).parent
+#: More curves than this and the legend covers them: it is left out.
+MAX_LEGEND = 8
 DISPLAY = ("show_fast", "show_slow", "show_sample", "show_raw", "show_corrected", "log_y")
 
 
@@ -756,12 +758,13 @@ class GFactorApp(TourTarget, ImApp):
         ):
             im.text_wrapped(tr("Load a VV/VH decay (button, or drop a file on the window)."))
             return
-        if implot.begin_plot("##vvvh", (-1, -1)):
+        series = self.series(selected_idx=self.plot_decay_idx)
+        shown = 2 * int(self.show_raw) + 2 * int(self.show_corrected)
+        if implot.begin_plot("##vvvh", (-1, -1), self._legend_flags(series, shown)):
             implot.setup_axes("TAC bin", "Counts")
             implot.setup_legend()
             if self.log_y:
                 implot.setup_axis_scale(implot.AXIS_Y1, implot.SCALE_LOG10)
-            series = self.series(selected_idx=self.plot_decay_idx)
             vectors = [
                 v[k]
                 for _, v in series
@@ -821,6 +824,18 @@ class GFactorApp(TourTarget, ImApp):
             }
             implot.end_plot()
 
+    @staticmethod
+    def _legend_flags(series, per_decay: int) -> int:
+        """No legend when the overlay has more curves than a legend can name without covering
+        them; a line above the plot says how to name one."""
+        curves = per_decay * sum(1 for _, data in series if data)
+        if curves <= MAX_LEGEND:
+            return 0
+        im.text_disabled(
+            tr("{n} curves: choose one under Decay to see its names.").format(n=curves)
+        )
+        return implot.FLAGS_NO_LEGEND
+
     def draw_anisotropy(self, box):
         if (
             self.model.fast is None
@@ -847,10 +862,11 @@ class GFactorApp(TourTarget, ImApp):
         _, self.show_corrected = im.checkbox(tr("Corrected r(t)"), self.show_corrected)
         im.set_item_tooltip(tr("Show or hide corrected anisotropy trace."))
         im.new_line()
-        if implot.begin_plot("##anisotropy", (-1, -1)):
+        aniso_series = self.series(selected_idx=self.plot_aniso_decay_idx)
+        shown = int(self.show_raw) + int(self.show_corrected)
+        if implot.begin_plot("##anisotropy", (-1, -1), self._legend_flags(aniso_series, shown)):
             implot.setup_axes("TAC bin", "Anisotropy r(t)")
             implot.setup_legend()
-            aniso_series = self.series(selected_idx=self.plot_aniso_decay_idx)
             max_len = 1
             for _, data in aniso_series:
                 if data and "time" in data:
@@ -927,10 +943,13 @@ class GFactorApp(TourTarget, ImApp):
         im.set_item_tooltip(tr("Show horizontal baseline for calibrated detector G-factor."))
         im.new_line()
 
-        if implot.begin_plot("##vvvh_ratio_plot", (-1, -1)):
+        ratio_series = self.series(selected_idx=self.plot_ratio_decay_idx)
+        shown = int(self.show_ratio_raw) + int(self.show_ratio_corrected)
+        if implot.begin_plot(
+            "##vvvh_ratio_plot", (-1, -1), self._legend_flags(ratio_series, shown)
+        ):
             implot.setup_axes("TAC bin", "VV / VH Ratio")
             implot.setup_legend()
-            ratio_series = self.series(selected_idx=self.plot_ratio_decay_idx)
 
             max_len = 1
             for _, data in ratio_series:

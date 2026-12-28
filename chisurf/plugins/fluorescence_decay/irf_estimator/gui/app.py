@@ -201,15 +201,13 @@ class IRFEstimatorApp(ImApp):
             )
         )
         self.docks.add_window(
-            "settings", "IRF Est Parameters", self.controls, dock="settings", closable=False
+            "settings", "IRF settings", self.controls, dock="settings", closable=False
         )
         self.docks.add_window("plot", "Plots", self.plot, dock="plot", closable=False)
         self.docks.add_window(
             "reference_fit", "Reference fit", self.reference_fit_plot, dock="plot", closable=False
         )
-        self.docks.add_window(
-            "results", "Est Results", self.results, dock="results", closable=False
-        )
+        self.docks.add_window("results", "Results", self.results, dock="results", closable=False)
         self.native_layouts = {"main": self.docks}
         super().__init__(self.render, continuous=False)
 

@@ -72,7 +72,7 @@ class FlcApp(ImApp):
 
     def __init__(self, model: FlcModel | None = None) -> None:
         self.model = model or FlcModel()
-        self.job = SnapshotJob(self.model)
+        self.job = SnapshotJob(self.model, stoppable=("run", "simulate"))
         self.model.add_observer(self._on_event)
         self.spec = json.loads((HERE / "flc_2d_emtk.view.json").read_text(encoding="utf-8"))
         self.window_size = window_size(self.spec, (1100, 720))
@@ -260,6 +260,8 @@ class FlcApp(ImApp):
         if image is None:
             im.text_disabled(tr("Run the analysis to see this map."))
             return
+        x_label, y_label, ticks = model.image_axes(target)
+        canvas.axis_labels, canvas.axis_ticks = (x_label, y_label), (ticks, ticks)
         canvas.draw(image, pick_enabled=False)
         if canvas.colormap != model.colormap:
             model.colormap = canvas.colormap

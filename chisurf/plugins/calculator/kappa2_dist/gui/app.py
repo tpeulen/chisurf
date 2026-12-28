@@ -24,7 +24,7 @@ from emtk.view_form import FormState, draw_form
 
 from chisurf.emtk import job_gate
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
-from chisurf.plugins.emtk_layout import action_button, tool_header, window_size
+from chisurf.plugins.emtk_layout import action_button, plot_hint, tool_header, window_size
 
 from .model import _Kappa2DistModel
 
@@ -290,7 +290,7 @@ class Kappa2Gui(TourTarget):
                     [float(m.kappa2_true)],
                 )
             else:
-                implot.plot_dummy(tr("press Compute to draw the distribution"))
+                plot_hint(tr("Press Compute to draw the distribution."))
             implot.end_plot()
             im.set_item_tooltip(
                 tr(

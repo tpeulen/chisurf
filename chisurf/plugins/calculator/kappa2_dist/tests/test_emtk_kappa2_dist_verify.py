@@ -406,7 +406,7 @@ def test_draws_form_plot_and_statistics(app, size):
         "r_D∞",
         "r_A∞",
         "r_AD∞",
-        "true κ²",
+        "True κ²",
         "FRET E",
         "Step (°)",
         "Bins",

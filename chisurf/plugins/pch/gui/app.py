@@ -39,7 +39,9 @@ class PchApp(RestsWhenIdle, ImApp):
 
     def __init__(self, model: PchModel | None = None) -> None:
         self.model = model or PchModel()
-        self.job = SnapshotJob(self.model)
+        self.job = SnapshotJob(
+            self.model, stoppable=("load_example_now", "load_pending", "compute_now", "fit_now")
+        )
         self.model.runner = self.start_job
         self.spec = json.loads((HERE / "pch.view.json").read_text(encoding="utf-8"))
         self.window_size = window_size(self.spec, (1100, 720))
