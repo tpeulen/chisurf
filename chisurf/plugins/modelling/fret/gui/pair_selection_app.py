@@ -75,6 +75,17 @@ PATH_ROWS = (
     ),
 )
 
+#: The example's settings: every fifth of the 894 frames, so that a run takes seconds.
+EXAMPLE = {
+    "chain": "A",
+    "residues": "8,36,44,60,69,86,119,132,150",
+    "atom": "CB",
+    "r0": 52.0,
+    "err": 0.06,
+    "max_pairs": 6,
+    "stride": 5,
+}
+
 RESULT_TABLE = {
     "sections": [
         {
@@ -272,13 +283,25 @@ class PairSelectionCard(CardShell):
             self.tour.card_offset = (-520.0, 320.0)
         self.session.say("")
 
+    def load_example(self) -> bool:
+        """The shipped trajectory of T4 lysozyme with nine candidate sites (:data:`EXAMPLE`)."""
+        from chisurf.plugins.traj.demo_data import example_paths
+
+        try:
+            trajectory, topology = example_paths()
+        except FileNotFoundError as exc:
+            self.session.say(str(exc), True)
+            return False
+        self.session.restore_settings(
+            {"trajectory": str(trajectory), "topology": str(topology), "fps_json": "", **EXAMPLE}
+        )
+        self.session.say(tr("Example loaded: T4 lysozyme, 9 candidate sites. Press Run selection."))
+        self.used("load_example")
+        return True
+
     def run(self) -> None:
         if self.session.start():
             self.used("run")
-            # Starting the calculation completes the guide's only remaining
-            # action step.  The result step can be read while the worker runs.
-            if self.tour.active and self.tour.step_idx == 4:
-                self.tour.next()
 
     def export(self) -> None:
         if self.session.result is None:
@@ -352,12 +375,22 @@ class PairSelectionCard(CardShell):
                         "export", "Write the chosen pairs and their <<RMSD>> to a text file."
                     ),
                 },
+                {
+                    "label": action_caption("example"),
+                    "key": "load_example",
+                    "enabled": not s.running,
+                    "tip": action_tooltip(
+                        "example",
+                        tr("A simulated motion of T4 lysozyme and nine sites to choose from."),
+                    ),
+                },
                 *self.help_buttons(),
             ]
         )
         {
             None: lambda: None,
             "run": self.run,
+            "load_example": self.load_example,
             "export": self.export,
             "guide": self.start_guide,
             "help": self.show_help,

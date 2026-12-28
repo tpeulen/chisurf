@@ -15,7 +15,7 @@ each is the pair that most reduces the mean RMSD between the conformations the c
   Without it, every pair of the residues listed under *Candidate sites from residues* is a candidate: **Chain**,
   **Residues (PDB resSeq)** (numbers and ranges as written in the PDB, e.g. `35-50,85-95`) and the
   **Attachment atom** (CB, or CA where a residue has no CB).
-* **R0**: the Forster radius used for every pair (a pair that the FPS JSON gives its own R0 keeps it).
+* **R0**: the Förster radius used for every pair (a pair that the FPS JSON gives its own R0 keeps it).
 * **Use AV backend**, **AV samples**, **Max AV points** (FPS JSON only): compute the efficiency from the dyes' accessible
   volumes rather than from the attachment-atom distance. When the accessible volumes cannot be computed the run
   falls back to the distance and says so.
@@ -30,10 +30,20 @@ each is the pair that most reduces the mean RMSD between the conformations the c
 A dropped file goes to the row it fits: a PDB (`.pdb`, `.ent`, `.cif`) to *Topology*, a `.json` to *FPS JSON*, any
 other file to *Trajectory*.
 
+## Steps
+
+1. **Load example** (a simulated motion of T4 lysozyme, nine candidate residues), or pick a trajectory and its topology.
+2. Name the candidate sites: **Residues (PDB resSeq)** of one **Chain**, or an FPS JSON.
+3. Set **R0** to the Förster radius of your dyes and **Expected E error** to the precision you reach in E.
+4. Press **Run selection**.
+5. Read from the plot how many pairs are worth measuring, and **Export** the table.
+
 ## Results
 
-The table lists the pairs in the order they were added and the mean RMSD (in Angstrom) after each; the plot shows
-that decay. **Export** writes the same table to a text file.
+The table lists the pairs in the order they were added and the mean RMSD (in Å) after each; the plot shows
+that decay. Where the curve is flat, a further pair adds nothing: in the example three pairs are enough (4.3 Å with
+one, 3.7 Å with three, 3.7 Å with six). The value never reaches zero, because the **Expected E error** leaves similar
+conformations indistinguishable. **Export** writes the same table to a text file.
 
 ## Problems
 

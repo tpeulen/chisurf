@@ -25,12 +25,9 @@
     },
     {
       "title": "The restraints",
-      "text": "<b>Project or FPS plan</b> takes the labelling and distance file (fps.json) from the Datasets workspace: drop it on the ChiSurf window, then pick it here. A saved docking project picked here loads the structures, the plan and the parameters. Build a plan in ChiMOL's labelling editor (<b>Tools › Labelling</b>).",
+      "text": "The example has filled this in. For your own molecule, drop the labelling and distance file (fps.json) on the ChiSurf window, then pick it under <b>Project or FPS plan</b>. A saved docking project picked here loads the structures, the plan and the parameters. Build a plan in ChiMOL's labelling editor (<b>Tools › Labelling</b>).",
       "target": {
         "key": "setup_input"
-      },
-      "await": {
-        "hint": "Pick the fps.json in the <b>Project or FPS plan</b> input."
       }
     },
     {
