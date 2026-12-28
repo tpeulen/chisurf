@@ -85023,6 +85023,14 @@ s (κ): structure parameter (z0 / w0)</source>
             <source>Setup, files or search settings changed: run 2. Burst Selection again</source>
             <translation>Setup, Dateien oder Sucheinstellungen geändert: 2. Burst-Auswahl erneut ausführen</translation>
         </message>
+        <message>
+            <source>Detector dead time. The mean and the variance are corrected for the photons it lost, so light that does not fluctuate has ε = 0; it needs the pixel dwell T below. 0 switches the correction off.</source>
+            <translation>Totzeit des Detektors. Mittelwert und Varianz werden um die verlorenen Photonen korrigiert; Licht, das nicht fluktuiert, hat dann ε = 0. Braucht die Pixelverweilzeit T darunter. 0 schaltet die Korrektur aus.</translation>
+        </message>
+        <message>
+            <source>Counts per pixel dwell that come from no molecule (dark counts, scattered light). They are taken off the mean, and their shot noise off the variance.</source>
+            <translation>Counts je Pixelverweilzeit, die von keinem Molekül stammen (Dunkelzählrate, Streulicht). Sie werden vom Mittelwert abgezogen, ihr Schrotrauschen von der Varianz.</translation>
+        </message>
     </context>
     <context>
         <name>SimulationSetup</name>
