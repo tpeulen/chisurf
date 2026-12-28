@@ -30,8 +30,6 @@ that catches it has to know why.
 
 from __future__ import annotations
 
-from pathlib import Path
-
 import numpy as np
 import pytest
 from chimol.analysis.mapfit import (
@@ -41,8 +39,7 @@ from chimol.analysis.mapfit import (
     map_correlation,
 )
 from chimol.analysis.molmap import simulate_map
-
-_CACHE = Path.home() / ".chisurf/structures/chimol/chimol_pdb_148l.pdb"
+from own_structures import LYSOZYME
 
 #: Displacement applied before every fit: a rotation and a shift, both large
 #: enough that the answer is not where the model starts.
@@ -60,11 +57,9 @@ def _rotation(degrees, axis=(0.2, 0.7, 0.6)):
 
 @pytest.fixture(scope="module")
 def atoms():
-    if not _CACHE.exists():
-        pytest.skip("148l is not in the local structure cache")
     from chisurf.plugins.core.formats.structure import coordinates
 
-    return np.asarray(coordinates.read_coordinates(str(_CACHE))["xyz"], dtype=float)
+    return np.asarray(coordinates.read_coordinates(str(LYSOZYME))["xyz"], dtype=float)
 
 
 @pytest.fixture(scope="module")

@@ -31,19 +31,16 @@ exactly what "only the first shows" looks like from the outside.
 
 from __future__ import annotations
 
-import pathlib
-
 import pytest
+from own_structures import fetched, write_a_map
 from toolkit_free import probe
-
-_MAP = pathlib.Path.home() / ".chisurf/structures/chimol/chimol_emdb_EMD-3061.map.gz"
 
 
 @pytest.fixture(scope="module")
-def measured():
-    if not _MAP.exists():
-        pytest.skip("no cached EMDB map to load twice")
-    return probe(f"""
+def measured(tmp_path_factory):
+    folder = tmp_path_factory.mktemp("maps")
+    a_map = write_a_map(folder / "map.mrc")
+    script = f"""
         app = open_app(size=(900, 620))
         errors = []
         app.cmd.set_error_callback(errors.append)
@@ -56,7 +53,7 @@ def measured():
         app.cmd.do("fetch 148L")
         emit("after_structure", ",".join(rows()))
 
-        app.cmd.do("load_map {_MAP.as_posix()}, deposited")
+        app.cmd.do("load_map {a_map.as_posix()}, deposited")
         emit("after_map", ",".join(rows()))
 
         app.cmd.do("molmap 148l, 6, simulated")
@@ -83,7 +80,10 @@ def measured():
 
         app.cmd.do("delete simulated")
         emit("after_delete", ",".join(rows()))
-    """)
+    """
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setenv("CHISURF_SETTINGS_DIR", str(fetched(folder / "settings")))
+        return probe(script)
 
 
 def test_a_map_appears_in_the_object_list(measured):

@@ -19,6 +19,7 @@ import pathlib
 import numpy as np
 import pytest
 from chimol.core.camera.view_state import pack_view_state, unpack_view_state
+from chimol.render.wgpu_backend import perspective, view_matrix
 
 _PDB_148L = (
     pathlib.Path(__file__).resolve().parents[4]
@@ -60,21 +61,20 @@ def session():
     errors: list[str] = []
     cmd.set_message_callback(messages.append)
     cmd.set_error_callback(errors.append)
-    if view.renderer is None or not hasattr(view.renderer, "_build_matrices"):
-        pytest.skip("no matrix-capable renderer in this environment")
     return cmd, view, messages, errors
 
 
 def _mvp(view) -> np.ndarray:
-    """Return the current model-view-projection matrix as plain numbers."""
-    matrix, _ = view.renderer._build_matrices()
-    return np.array(matrix.data(), dtype=float).reshape(4, 4)
+    """The model-view-projection matrix the renderer makes of the current view."""
+    state = unpack_view_state(view.get_view_state())
+    camera = view_matrix(state.rotation, state.target, state.distance, state.shift)
+    aspect = view.width() / view.height()
+    return perspective(state.fov, aspect, max(state.near, 1e-3), state.far) @ camera
 
 
 def _project(view, world: np.ndarray) -> np.ndarray:
     """Project a scene-space point to normalised device coordinates."""
-    mvp = _mvp(view).T
-    clip = mvp @ np.array([world[0], world[1], world[2], 1.0])
+    clip = _mvp(view) @ np.array([world[0], world[1], world[2], 1.0])
     return clip[:2] / clip[3]
 
 

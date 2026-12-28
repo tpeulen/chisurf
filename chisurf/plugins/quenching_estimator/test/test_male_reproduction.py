@@ -34,6 +34,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 from pathlib import Path
 
 import numpy as np
@@ -42,6 +43,10 @@ import pytest
 from chisurf.plugins.quenching_estimator.core.inference import graph_fit as gf
 from chisurf.plugins.quenching_estimator.core.inference import site_table as site_table
 from chisurf.plugins.quenching_estimator.core.inference import stages as st
+
+#: Worker processes of the refit. Each holds the joint graph (0.8 GB), so one per CPU, the program's
+#: default, needs more memory than a test run may take. The number does not change the result.
+WORKERS = int(os.environ.get("CHISURF_TEST_WORKERS", "2"))
 
 HERE = Path(__file__).resolve().parent
 GOLDEN = HERE / "baselines" / "male_prototype.json"
@@ -294,7 +299,7 @@ REFIT = {
 
 @pytest.mark.slow
 def test_the_refit_on_todays_geometry(golden):
-    result = st.Analysis(profile=False).run("all")
+    result = st.Analysis(profile=False, workers=WORKERS).run("all")
     for label, (stage, block) in VIEWS.items():
         numbers = result.to_dict()["stages"][stage]["numbers"]["blocks"][block]
         scale = numbers["estimates"]["scale"]
