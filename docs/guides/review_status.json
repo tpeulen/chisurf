@@ -661,7 +661,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "ec8c20d4fe90e8155907e474428126b364f5151ffe97f917b64b823c43c24e0c",
+    "sha256": "61222c64b285b30a6b1a12ed17edb72060431c04076116cea4fc2f647fe612fc",
     "status": "ai-reviewed"
   },
   "77_phasor_calculator.md": {
@@ -675,7 +675,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "16a781590ff3bbd9d20b1e93acb32f3cdb5e591cae58758d7f84e4ae4b7b3dc2",
+    "sha256": "b17996e91ad29691d34ae2ca1ff4b5eee137b3f9dc3fd2c529a6813520c1742f",
     "status": "ai-reviewed"
   },
   "79_hydropro.md": {
@@ -759,7 +759,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "eb9194daecf1ec02a4a9643474fcbec721addf9423268209890e08e6f6f1510e",
+    "sha256": "1878f6c6de3305fea444e9d44f7417371a837e6362d789e878a438f368e0940a",
     "status": "ai-reviewed"
   },
   "90_updater.md": {

@@ -3,14 +3,14 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "7145299965cc5663ea206e5d163c483c679857059a3ed27c0e1ae794b8989a9f",
+    "sha256": "ff0e1b3229fd80bd6266d87bd661fa4d9091339ed1549dabbeba3617d357b3f9",
     "status": "ai-reviewed"
   },
   "figures.md": {
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "e7108229caaf326ab77e209d9d7062659731713bd8c45d43c0a52d9dd9024f0a",
+    "sha256": "dc0da81b236db23e09d1e45ffff9b34ca640b402908ccada01c66f7fb024667b",
     "status": "ai-reviewed"
   },
   "file_formats/becker_hickl_files.md": {

@@ -2933,13 +2933,21 @@ guides/figures/lltf_output.png:
   pages:
   - docs/guides/76_decay_analysis_tools.md
 
+guides/figures/lltf_results.png:
+  kind: screenshot
+  origin: docs/guides/make_screenshots.py::_grab_lltf
+  recipe: >-
+    python docs/guides/make_screenshots.py lltf (the same run writes lltf_settings.png and
+    lltf_output.png): the example fit with two lifetimes, tab Results.
+  pages:
+  - docs/guides/76_decay_analysis_tools.md
+
 guides/figures/lltf_settings.png:
   kind: screenshot
-  origin: docs/guides/make_screenshots.py::draw
+  origin: docs/guides/make_screenshots.py::_grab_lltf
   recipe: >-
-    Run the script named in origin (see the function that saves lltf_settings.png);
-    it drives the tool headlessly (QT_QPA_PLATFORM=offscreen or the emtk
-    renderer) into the state the guide describes and writes the PNG here.
+    python docs/guides/make_screenshots.py lltf (the same run writes lltf_output.png and
+    lltf_results.png): the example fit, then Edit... beside Config File.
   pages:
   - docs/guides/76_decay_analysis_tools.md
 
@@ -2987,34 +2995,37 @@ guides/figures/mfd_prepare_report.png:
 
 guides/figures/microtime_native_bh132.png:
   kind: screenshot
-  origin: picture of the tool the guide describes, taken by hand (no generating script)
+  origin: docs/guides/make_screenshots.py::_grab_microtime_histogram
   recipe: >-
-    No script draws this image. Open the tool described in docs/guides/89_microtime_histogram.md,
-    drive it headlessly (QT_QPA_PLATFORM=offscreen, or the emtk renderer for
-    native windows) into the state the surrounding text describes, using the
-    data that page names, and save the grab as guides/figures/microtime_native_bh132.png.
+    python docs/guides/make_screenshots.py microtime_histogram (one run writes the three pictures of
+    guide 89): BH_SPC132.spc through the Datasets workspace, the detector G|G of the guide's own
+    script (routing channels 8, 0, 3), TTTR format SPC-130, Compute; then the Detector definition
+    tab; then Polarization resolved off and Compute again. The run prints the counts and widths
+    the guide quotes.
   pages:
   - docs/guides/89_microtime_histogram.md
 
 guides/figures/microtime_native_detector.png:
   kind: screenshot
-  origin: picture of the tool the guide describes, taken by hand (no generating script)
+  origin: docs/guides/make_screenshots.py::_grab_microtime_histogram
   recipe: >-
-    No script draws this image. Open the tool described in docs/guides/89_microtime_histogram.md,
-    drive it headlessly (QT_QPA_PLATFORM=offscreen, or the emtk renderer for
-    native windows) into the state the surrounding text describes, using the
-    data that page names, and save the grab as guides/figures/microtime_native_detector.png.
+    python docs/guides/make_screenshots.py microtime_histogram (one run writes the three pictures of
+    guide 89): BH_SPC132.spc through the Datasets workspace, the detector G|G of the guide's own
+    script (routing channels 8, 0, 3), TTTR format SPC-130, Compute; then the Detector definition
+    tab; then Polarization resolved off and Compute again. The run prints the counts and widths
+    the guide quotes.
   pages:
   - docs/guides/89_microtime_histogram.md
 
 guides/figures/microtime_native_unpolarized.png:
   kind: screenshot
-  origin: picture of the tool the guide describes, taken by hand (no generating script)
+  origin: docs/guides/make_screenshots.py::_grab_microtime_histogram
   recipe: >-
-    No script draws this image. Open the tool described in docs/guides/89_microtime_histogram.md,
-    drive it headlessly (QT_QPA_PLATFORM=offscreen, or the emtk renderer for
-    native windows) into the state the surrounding text describes, using the
-    data that page names, and save the grab as guides/figures/microtime_native_unpolarized.png.
+    python docs/guides/make_screenshots.py microtime_histogram (one run writes the three pictures of
+    guide 89): BH_SPC132.spc through the Datasets workspace, the detector G|G of the guide's own
+    script (routing channels 8, 0, 3), TTTR format SPC-130, Compute; then the Detector definition
+    tab; then Polarization resolved off and Compute again. The run prints the counts and widths
+    the guide quotes.
   pages:
   - docs/guides/89_microtime_histogram.md
 
@@ -3382,12 +3393,12 @@ guides/figures/spot_finder_regions.png:
 
 guides/figures/synthetic_decay_native_window.png:
   kind: screenshot
-  origin: picture of the tool the guide describes, taken by hand (no generating script)
+  origin: docs/guides/make_screenshots.py::_grab_synthetic_decay
   recipe: >-
-    No script draws this image. Open the tool described in docs/guides/76_decay_analysis_tools.md,
-    drive it headlessly (QT_QPA_PLATFORM=offscreen, or the emtk renderer for
-    native windows) into the state the surrounding text describes, using the
-    data that page names, and save the grab as guides/figures/synthetic_decay_native_window.png.
+    python docs/guides/make_screenshots.py synthetic_decay (the same run writes synthetic_decay_vm.png
+    and synthetic_decay_vvvh.png): VV/VH mode, lifetimes 1.2 and 4 ns (amplitudes 0.3, 0.7),
+    rotations 1.4 and 8 ns (b 0.22, 0.08), g 1.3, l1 0.02, l2 0.05, the LLTF example IRF at 8 ps,
+    120 000 photons, seed 17.
   pages:
   - docs/guides/76_decay_analysis_tools.md
 

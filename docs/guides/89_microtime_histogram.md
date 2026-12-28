@@ -105,10 +105,12 @@ selected photon has no successor and is excluded in either filtered mode.
 :name: fig-microtime-native-detector
 :width: 100%
 
-The Detector definition tab with reading, detector and LUT controls,
-including Edit JSON and Preview G. The 50 ps shown in the reading
-field here is not a calibration of the acquisition; the calculation keeps the
-time step the reader reports unless a timing override is enabled.
+The Detector definition tab of a setup that is not saved yet: the reading routine, the PIE
+windows (folded), the detector `G|G` with its interleaved routing channels 8, 0, 3 (VV, VH, VV)
+and the LUT handling, with **Edit JSON…** and **Preview G**. The resolutions of the reading
+routine are 0 here; **Read** takes them from the header of a measurement. They are no
+calibration of the acquisition: the calculation keeps the time step the reader reports unless a
+timing override is enabled.
 ```
 
 ## 4. Compute, save, transfer

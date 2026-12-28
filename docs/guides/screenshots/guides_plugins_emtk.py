@@ -97,8 +97,23 @@ def _grab_hydropro() -> None:
     from PIL import Image
 
     full = FIG / "_hydropro_full.png"
-    Image.open(full).convert("RGB").crop((326, 270, 874, 418)).save(FIG / "hydropro_exe_dialog.png")
+    image = Image.open(full).convert("RGB")
     full.unlink()
+
+    def title_bar(row: int) -> bool:
+        red, _green, blue = image.getpixel((800, row))
+        return blue > red + 40 and blue > 90
+
+    # The dialog moves with the layout of the window: its lower edge comes from the place of its
+    # buttons, its upper edge is the blue title bar above them.
+    _x, y, _w, h = driver.rect("Close")
+    top = int(y)
+    while top > 0 and not title_bar(top):
+        top -= 1
+    while top > 0 and title_bar(top - 1):
+        top -= 1
+    assert top > 0, "no title bar above the buttons of the dialog"
+    image.crop((326, top - 5, 874, int(y + h) + 12)).save(FIG / "hydropro_exe_dialog.png")
     print("wrote hydropro_exe_dialog.png", flush=True)
     _close(app)
 
