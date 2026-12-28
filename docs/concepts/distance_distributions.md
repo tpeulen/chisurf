@@ -184,6 +184,16 @@ Gaussian bond per residue state, solved by a transfer-matrix product. It gives a
 distance distribution that changes shape with the field rather than merely
 shifting.
 
+```{note}
+Versions before release 26.1 did not normalise the weights of the SAW-ν chain
+and of the Ising chain. With the start values of the models on the logarithmic
+axis the weights summed to 0.46 (SAW-ν) and 0.72 (Ising chain), so the molecules
+with acceptor counted less than those without. A fitted `x_D,0` of 0.30 stood
+for a real fraction of 0.48 (SAW-ν) and 0.37 (Ising chain); a real fraction of
+0.30 came out as 0.16 and 0.24. The sum depends on the parameters of the chain,
+so an old value cannot be converted. Fit such data again.
+```
+
 **Discrete distances** (`FRET: discrete distances`) is the degenerate case: a
 few donor–acceptor distances, each with an amplitude and no width. Useful when
 the distribution is genuinely a small number of states and you would rather not
