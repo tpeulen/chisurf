@@ -9,6 +9,7 @@ import numpy as np
 
 import chisurf as cs
 import chisurf.core.fitting
+from chisurf.core.models.grid_images import fitted_points, grid_box_of_indices
 from chisurf.core.roi import RectangleROI
 from chisurf.emtk.fit_pages.pages import native, plotbase
 
@@ -111,9 +112,8 @@ class Residual2DPlot(plotbase.Plot):
         **kwargs,
     ) -> None:
         super().__init__(fit, *args, **kwargs)
-        # Used by some fit widgets (e.g. RICS) to synchronize the 1D fit range
-        # with a 2D selection: FitSubWindow connects ``regionChanged`` of any
-        # page to the fit controller, as it does for LinePlot.
+        # Says which box is fitted after a drag: first and last column, first and last row of the
+        # data's grid.
         self.regionChanged = plotbase.Hook()
 
         # The settings (the *Plot settings* dock draws them from the spec).
@@ -178,8 +178,8 @@ class Residual2DPlot(plotbase.Plot):
         #: The fit-quality label (chi2r, Durbin-Watson) drawn in the top-right of the image.
         self._quality = ""
         self._quality_state: dict = {}
-        #: Rectangular selection mapped back to a 1D fit range (flattened lag index),
-        #: as the fit-range region does in LinePlot: ``[x0, y0, x1, y1]``, set on the first image.
+        #: The rectangle of the image that is fitted, ``[x0, y0, x1, y1]`` in axis units, as the
+        #: fit-range region in LinePlot; read from the fit with every image.
         self._roi: list[float] | None = None
         #: The selection as the last drag left it.
         self._roi_settled: list[float] | None = None
@@ -412,10 +412,15 @@ class Residual2DPlot(plotbase.Plot):
         # The levels the image is drawn with are settled below, once the
         # controller has been given this frame's data-driven defaults.
 
-        # The selection starts as the whole image, in axis units (bin edges).
-        if self._roi is None:
-            x0, x1, y0, y1 = self._extent
-            self._roi = [x0, y0, x1, y1]
+        # The selection is what the fit uses (a project opened again, the range fields of the fit
+        # window); a map that is not the fitted vector starts with all of it.
+        if not self._roi_dragging:
+            box = self._selection_of_fit()
+            if box is not None:
+                self._roi, self._roi_settled = box, list(box)
+            elif self._roi is None:
+                x0, x1, y0, y1 = self._extent
+                self._roi = [x0, y0, x1, y1]
 
         finite = np.isfinite(self._image)
         if np.any(finite):
@@ -521,15 +526,20 @@ class Residual2DPlot(plotbase.Plot):
         self.request_redraw()
 
     def apply_ranges_from_controller(self) -> None:
+        """Show the ranges of the settings; a full one with the whole of its outer bins, or the
+        edges of the selection lie outside the plot and cannot be dragged."""
         if self._x is None or self._y is None:
             return
-        xmin, xmax = float(self._xmin), float(self._xmax)
-        ymin, ymax = float(self._ymin), float(self._ymax)
-        if xmax <= xmin:
-            xmin, xmax = float(self._x.min()), float(self._x.max())
-        if ymax <= ymin:
-            ymin, ymax = float(self._y.min()), float(self._y.max())
-        self._view = (xmin, xmax, ymin, ymax)
+        view = []
+        for low, high, bounds, axis, edges in (
+            (self._xmin, self._xmax, self._x_bounds, self._x, (self._extent or ())[:2]),
+            (self._ymin, self._ymax, self._y_bounds, self._y, (self._extent or ())[2:]),
+        ):
+            if high <= low or (low, high) == tuple(bounds):
+                view += edges or (float(axis.min()), float(axis.max()))
+            else:
+                view += (float(low), float(high))
+        self._view = tuple(view)
         self._reset_view = True
         self.request_redraw()
 
@@ -588,14 +598,14 @@ class Residual2DPlot(plotbase.Plot):
     # ------------------------------------------------------------------
 
     def _on_roi_changed(self) -> None:
-        """Map the selection (axis units) to the fit range, and say so.
+        """Fit exactly the bins under the selection (axis units), and say so.
 
         The selection is snapped to whole bins (and, with ``symmetric_selection``, to a window
-        symmetric about zero on each axis -- a lag map's zero lag). The fit range is the
-        smallest and largest index into the fitted vector of the bins under it, read from the
-        index accessor -- the same reshape the data went through, so it is right for any
-        flattening order, any frame and any axis units. Without an index accessor the selection
-        changes nothing but itself.
+        symmetric about zero on each axis -- a lag map's zero lag). The index accessor gives the
+        place of each of its bins in the fitted vector -- the same reshape the data went through,
+        so it is right for any flattening order, any frame and any axis units -- and the rows and
+        columns of the data's grid that hold them become the fit's mask, in every plane of a
+        stack. Without an index accessor the selection changes nothing but itself.
         """
         if self._image is None or self._roi is None or self._extent is None:
             return
@@ -632,13 +642,36 @@ class Residual2DPlot(plotbase.Plot):
         chosen = chosen[np.isfinite(chosen)]
         if chosen.size == 0:
             return
-        xmin_idx, xmax_idx = int(chosen.min()), int(chosen.max())
-        plotbase.set_fit_range(self.fit, xmin_idx, xmax_idx)
-        # Listeners (the fit controller) mirror the range in their fields.
+        box = grid_box_of_indices(self.fit, chosen)
+        if box is None or not plotbase.set_fit_grid_range(self.fit, *box):
+            return
         try:
-            self.regionChanged.emit(xmin_idx, xmax_idx)
+            self.regionChanged.emit(*box)
         except Exception:
             pass
+
+    def _selection_of_fit(self) -> list[float] | None:
+        """The box around the bins of the shown image that the fit uses, in axis units."""
+        indices = self._index_image()
+        if indices is None or self._extent is None:
+            return None
+        fit = getattr(self.fit, "selected_fit", self.fit)
+        used = np.zeros(np.shape(indices), dtype=bool)
+        held = np.isfinite(indices)
+        points = fitted_points(fit, int(np.size(fit.data.y)))
+        used[held] = points[indices[held].astype(int)]
+        rows, columns = np.nonzero(used)
+        if rows.size == 0:
+            return None
+        ny, nx = used.shape
+        ex0, ex1, ey0, ey1 = self._extent
+        dx, dy = (ex1 - ex0) / nx, (ey1 - ey0) / ny
+        return [
+            float(ex0 + columns.min() * dx),
+            float(ey0 + rows.min() * dy),
+            float(ex0 + (columns.max() + 1) * dx),
+            float(ey0 + (rows.max() + 1) * dy),
+        ]
 
     def _index_image(self) -> np.ndarray | None:
         """Each pixel's index into the fitted vector, on the shown image's grid (or ``None``)."""

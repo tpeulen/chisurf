@@ -24,6 +24,10 @@ import typing
 import chisurf.core.fitting
 
 # what the pages set a fit's range with: ``plotbase.set_fit_range(fit, xmin, xmax)``
+# and, on a map, its box of rows and columns: ``plotbase.set_fit_grid_range(fit, x0, x1, y0, y1)``
+from chisurf.core.actions.fit_actions import (
+    change_fit_grid_range as set_fit_grid_range,  # noqa: F401
+)
 from chisurf.core.actions.fit_actions import change_fit_range as set_fit_range  # noqa: F401
 
 

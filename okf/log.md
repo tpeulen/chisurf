@@ -24,6 +24,7 @@
 - **Decay, FCS and imaging pipelines**: matrix, accuracy and gaps in [pipelines for decays, FCS and images](workflows/pipelines-analysis.md); fits are read through `test/pipelines/program.py`; error bars from repeats for merged FCS curves and image series.
 - **Old review findings, part A**: 185 checked, 99 repaired now and 55 earlier, 3 open; the rules behind the numbers are in [burst](plugins/burst.md) and [imaging](plugins/imaging.md); the weight 1/R of the logarithmic distance axis is described in [PDA theory](references/pda-theory.md) and waits for the owner. A chain sampled over several data sets carries the number of the one that keeps it ([fitting](subsystems/fitting.md)).
 - **Old review findings, part B** (program code): 111 checked, 44 repaired now and 44 earlier, 8 open; how photon files are written and how old conversions from .sm are recognised is in [tttr](plugins/tttr.md).
+- **Review queue settled** ([findings](reviews/findings.md)): every S1 and S2 finding has a verdict; the S3 findings (cleanup) of files that still exist stay open.
 
 ## 2026-12-25
 

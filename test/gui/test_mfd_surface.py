@@ -502,7 +502,7 @@ def test_the_2d_residual_is_placed_in_axis_coordinates(fit):
 
 
 def test_a_selection_on_the_residual_map_selects_those_bins(fit):
-    """The selection is in axis units (ratio, ns); the fit range is the bins under it.
+    """The selection is in axis units (ratio, ns); exactly the bins under it are fitted.
 
     It used to be read as pixel indices: a selection of ratio 0.2..0.6 picked pixel 0..1 and
     a fit range at the start of the vector, nothing to do with what was drawn.
@@ -518,22 +518,28 @@ def test_a_selection_on_the_residual_map_selects_those_bins(fit):
     plot = plot_class(fit, **options)
     plot.update()
     seen = []
-    plot.regionChanged.connect(lambda lo, hi: seen.append((lo, hi)))
+    plot.regionChanged.connect(lambda *box: seen.append(box))
     _, ratio, micro = get_mfd_residual_image(fit)
     dr, dt = ratio[1] - ratio[0], micro[1] - micro[0]
     # Inside bins, never on an edge: ratio bins 8..24, micro-time bins 13..27.
     r_lo, r_hi = ratio[8] - 0.25 * dr, ratio[24] + 0.25 * dr
     t_lo, t_hi = micro[13] - 0.25 * dt, micro[27] + 0.25 * dt
-    saved = (fit.xmin, fit.xmax)
+    saved = (fit.xmin, fit.xmax, fit.mask)
     try:
         plot._roi = [r_lo, t_lo, r_hi, t_hi]
         plot._on_roi_changed()
         assert seen, "the selection did not reach the fit range"
-        # The fitted vector is the (ratio, micro) histogram in C order.
-        n_micro = len(micro)
-        assert seen[-1] == (8 * n_micro + 13, 24 * n_micro + 27)
+        # The fitted vector is the (ratio, micro) histogram in C order: micro times are columns.
+        assert seen[-1] == (13, 27, 8, 24)
+        expected = np.zeros((len(ratio), len(micro)))
+        expected[8:25, 13:28] = 1.0
+        np.testing.assert_array_equal(np.reshape(fit.mask, expected.shape), expected)
+        residuals = np.asarray(fit.get_wres())
+        outside = expected.ravel()[: residuals.size] == 0
+        assert np.all(residuals[outside] == 0.0), "a bin outside the box is still fitted"
+        assert np.count_nonzero(residuals) > 0
     finally:
-        fit.xmin, fit.xmax = saved
+        fit.xmin, fit.xmax, fit.mask = saved
 
 
 def test_what_the_histogram_excluded_is_reported_once(fit):

@@ -4,6 +4,30 @@ title: Known issues
 description: Open, resolved and withdrawn defects with their measurement, owner and status, newest first.
 ---
 
+## The last point of every dataset takes part in no fit (found 2026-12-28)
+
+status: open — in ChiSurf (`chisurf/core/fitting/fit.py`: `Fit.xmax`); the owner decides.
+
+`Fit.xmax` cuts the end of the range at `len(data) - 1`, and the range does not include its end. So the last point of a
+decay or curve, and the last bin of a map (last row, last column, last frame lag), is never fitted, also when the
+range is all of the data.
+
+Consequence: small. One simulated decay (512 channels, 1e6 photons, 4 ns, 5 counts of background per channel, range
+from channel 20), three seeds, without and with the last point:
+
+| seed | n_points | chi2r | lifetime (ns), error 0.0043 |
+|---|---|---|---|
+| 0 | 491 / 492 | 0.97245 / 0.97130 | 4.00061 / 4.00057 |
+| 1 | 491 / 492 | 1.28846 / 1.28876 | 3.99475 / 3.99468 |
+| 2 | 491 / 492 | 1.13110 / 1.12882 | 4.00034 / 4.00033 |
+
+**Where to pick this up.**
+
+- Open: let `xmax` reach `len(data)`. It changes the number of points and chi2r of every fit whose range ends at the last
+  point, and expected values in tests, so not without a decision.
+
+---
+
 ## The rotation of a reference dye is found too long; its response comes out too wide (found 2026-12-28)
 
 status: open — in ChiSurf (`irf_estimator/core/extraction.py`: `reference_rotation`, `reference_fit`).
