@@ -4,23 +4,25 @@ Measures single molecules and analyses every burst while the measurement runs: t
 the measurement type build up as you measure (E–S for PIE), a quality panel says whether to go on,
 and the run lands in the project with exactly the bursts you saw.
 
-PhotonMLE is the live burst lifetime method when the instrument setup contains
-measured calibration patterns. Until those patterns are supplied, the status
-shows that calibration is needed and no fitted lifetime is reported. In a
-setup JSON, `photon_mle` maps detector names to PhotonMLE configurations; each
-configuration supplies the measured `irf` and `background` arrays in VV/VH
-order and the laser `period` in ns. The detector's G, l1 and l2 and the
-device's micro-time resolution are used unless explicitly provided in that
-configuration. The setup editor's JSON tool can store this mapping with the
-detector setup. The IRF bin width must match the device's micro-time resolution
-times the configured binning; mismatches are rejected. A zero-background assumption must be supplied explicitly as a
-zero array. PhotonMLE fits run in the bounded analysis worker; if analysis
-cannot keep up, recording continues and the analysis gap is reported.
+## What goes in
 
-The optional duration likelihood additionally needs an independently measured
-`background_rate_khz`. Its fixed-count Poisson assumption has not been
-validated for real burst-search selection; online detector gates are currently
-unsupported for this option. It is off unless explicitly configured.
+A TCSPC device that ChiSurf supports, a simulated instrument, or a stored photon file that is played back (see **Sources**), and a detector setup. No device is needed to learn the tool: choose the simulated sample.
+
+## Steps
+
+1. Choose the source and the detector setup.
+2. Switch the **Laser** on, or skip this with a simulation.
+3. Choose the measurement type, for example PIE, and check the excitation windows.
+4. Use the test mode to adjust the instrument until the count rates are right.
+5. Start the run. Watch the **Quality** panel: green means go on, red names what to correct.
+6. Stop. The run is in the project, with the bursts and histograms you saw.
+
+## Problems
+
+- No counts: a shutter is closed, the laser is off, or the detectors have no supply voltage.
+- The histogram stays empty although there are photons: the burst rule finds nothing. Compare its threshold with the running trace.
+- *Calibration is needed*: the live lifetime of the bursts needs a measured IRF and background in the setup, see [Live lifetimes](#live-lifetimes).
+- The count rate is above about 5 % of the laser repetition rate: the lifetimes get too short (pile-up). Lower the laser power.
 
 ## Windows
 
@@ -480,6 +482,26 @@ but the source cannot reconnect until that read returns. A capture gap longer
 than 30 seconds stops recording with an error instead of an unbounded number of
 repeated frames. Closing Record waits up to two seconds for video finalization;
 if it is still pending the output may be incomplete.
+
+## Live lifetimes
+
+PhotonMLE is the live burst lifetime method when the instrument setup contains
+measured calibration patterns. Until those patterns are supplied, the status
+shows that calibration is needed and no fitted lifetime is reported. In a
+setup JSON, `photon_mle` maps detector names to PhotonMLE configurations; each
+configuration supplies the measured `irf` and `background` arrays in VV/VH
+order and the laser `period` in ns. The detector's G, l1 and l2 and the
+device's micro-time resolution are used unless explicitly provided in that
+configuration. The setup editor's JSON tool can store this mapping with the
+detector setup. The IRF bin width must match the device's micro-time resolution
+times the configured binning; mismatches are rejected. A zero-background assumption must be supplied explicitly as a
+zero array. PhotonMLE fits run in the bounded analysis worker; if analysis
+cannot keep up, recording continues and the analysis gap is reported.
+
+The optional duration likelihood additionally needs an independently measured
+`background_rate_khz`. Its fixed-count Poisson assumption has not been
+validated for real burst-search selection; online detector gates are currently
+unsupported for this option. It is off unless explicitly configured.
 
 ## Learn more
 

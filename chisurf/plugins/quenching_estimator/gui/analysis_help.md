@@ -1,10 +1,12 @@
-# QuEst Analysis: quenching chemistry from measured lifetimes
+# QuEst Analysis
+
+Determine from the donor lifetimes measured at many sites how strongly and how far the amino acids quench a dye.
 
 The *Forward model* page predicts the lifetime of a dye at one site from the structure. This page runs the other way. It takes the lifetimes measured on many labelled sites, together with the free-dye titrations against amino acids, and fits what the dye's quenching chemistry must be: how strongly contact with each residue quenches it (the *quench scale*, relative to the titrations), how long it lingers near each group of residues (*stickiness* per group), how far quenching reaches beyond contact (the *decay length*), and the extra lifetime of a dye position shielded by protein.
 
-If you have not used it before, press **Guide**. **Load example** loads the shipped MalE data set: nine sites, the dyes AF488, Cy3B and Atto655, apo and holo, in normal and heavy water.
+**Load example** loads the shipped MalE data set: nine sites, the dyes AF488, Cy3B and Atto655, apo and holo, in normal and heavy water.
 
-## What you enter
+## What goes in
 
 | Control | Meaning |
 |---|---|
@@ -26,7 +28,7 @@ If you have not used it before, press **Guide**. **Load example** loads the ship
 
 A and C are two views of one joint graph, because every dye reads the reference dye's titration slopes. Running A therefore solves C as well.
 
-## Reading the results
+## Results
 
 | Tab | What it shows |
 |---|---|
@@ -39,13 +41,13 @@ A and C are two views of one joint graph, because every dye reads the reference 
 
 A note such as *not determined* or *at the edge of its range* means that the data do not fix that parameter. Read the interval, not the value.
 
-## Limits
+## Problems
 
 - **Quick is a first look.** Its searches can stop before the best fit. Use *Full* for numbers you report.
 - **The structures decide the answer.** The site tables come from the crystal structures (PDB 1OMP apo, 1ANF holo) at each dye's stretched linker length. A site whose label changes the protein locally is outside the model.
 - **Error bars are Laplace.** They come from the curvature at the best fit. The profile likelihood shows where that curvature description is too narrow.
 
-## Further reading
+## Learn more
 
 - [Quenching inference](docs/concepts/quenching_inference.md): the titration posterior, the site model, the graph, the stages, and the stored MalE numbers.
 - [Dye quenching by amino acids](docs/concepts/dye_quenching.md): the contact model behind the forward simulator.

@@ -1,8 +1,6 @@
-# Setup Selection — the detector setup of the workflow
+# Setup Selection
 
-Step 0 of the Burst Analysis workflow. The page is ChiSurf's shared detector-setup
-editor — the same one as *Setup: Channel Definition* — so a setup saved here is the
-one every other tool lists, and the other way round.
+Choose or define the detectors and excitation windows of your instrument (step 0 of Burst Analysis). A setup saved here is available in every other tool; it is the same editor as [Channel Definition](chisurf:tool/setup_channel_definition).
 
 - **Setup** chooses a saved setup; the last used one opens when the step starts.
   **Save**, **Rename** and **Delete** act on the store.
@@ -20,9 +18,8 @@ What the later steps take from here: the burst search reads the detectors and
 windows (its per-detector burst columns are named after them), BVA, 2CDE, the MLE
 fits and H2MM read the detector definition, Accurate FRET the window names.
 
-See [Photon burst identification](docs/guides/13_burst_identification.md).
+The other steps show the setup and a link **Edit setup…** that leads back here. A running job finishes with the setup it started with.
 
-In the native workflow this is the single acquisition editor. Participating
-steps show a summary and Edit setup link; their analysis parameters remain local.
-Changes wait for active snapshot jobs, and restoring child settings retains this
-shared definition.
+## Learn more
+
+- Guide: [Photon burst identification](docs/guides/13_burst_identification.md)

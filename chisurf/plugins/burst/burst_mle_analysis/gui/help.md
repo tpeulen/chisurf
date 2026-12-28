@@ -1,10 +1,22 @@
-# Burst lifetime by maximum likelihood (MLE)
+# Burst MLE
 
-A single-molecule burst holds a few hundred photons, so its micro-time decay is sparse. Least squares is wrong at
-those counts; the burst-MLE tool fits **one lifetime (and anisotropy) per burst and detector** by Poisson maximum
-likelihood, with the instrument response (IRF) and the background held fixed.
+Fit the fluorescence lifetime, and the anisotropy, of every single burst and detector. A burst has a few hundred photons only; the fit therefore uses the statistics of counted photons (maximum likelihood) and not least squares.
 
-Press **Guide** for the walk-through. **Demo** loads 16 generated bursts of 1000 photons each with a known input lifetime of 2 ns and a 32 ps clock into `demos/burst_mle_analysis` under the ChiSurf settings folder, with a parameter sidecar. It replaces working inputs; press Auto IRF/background and Fit bursts yourself. Fitted estimates fluctuate.
+## What goes in
+
+- A burst run of the Datasets.
+- The instrument response (IRF): from a reference dye, a scatterer, or the photons outside the bursts.
+- The background: from a buffer measurement or from the measurement itself.
+
+[Load example](chisurf:example/burst_mle_analysis) makes 16 bursts of 1000 photons with a lifetime of 2 ns.
+
+## Steps
+
+1. Pick the [burst run](chisurf:tool/burst_mle_analysis#workspace_input_rows) and press **Use selected**.
+2. Choose the [Fit model](chisurf:tool/burst_mle_analysis#fit_model) and the [detector](chisurf:tool/burst_mle_analysis#detector).
+3. Press [Auto IRF/background](chisurf:tool/burst_mle_analysis#auto) and check [where the IRF comes from](chisurf:tool/burst_mle_analysis#irf_from).
+4. Set the [fit window](chisurf:tool/burst_mle_analysis#window_start) and look at the [decay](chisurf:tool/burst_mle_analysis#decay) and its residuals.
+5. Press [Fit bursts](chisurf:tool/burst_mle_analysis#toolAction_run) and read the [lifetimes](chisurf:tool/burst_mle_analysis#results).
 
 ## What the windows show
 
@@ -13,7 +25,7 @@ placeholder.
 
 * **Burst MLE** tab: the **Input** section lists the burst runs of the measurement containers in the Datasets
   workspace (drop a measurement on the ChiSurf window and run a burst search; *Open in…* or dragging rows onto this
-  window does the same as **Use selected**), then **Clear**, **Auto IRF/background**, **Refit**, **Fit bursts**,
+  window does the same as **Use selected**), then **Clear**, **Auto IRF/background**, **Fit this decay**, **Fit bursts**,
   **Stop**, **Save results** and **Save/Load settings**; below them the burst-file table, the detector and fit window,
   the IRF settings and the editable *Fit parameters* table (start value, fixed flag, fitted value). A change refits the
   current decay. Its last three rows are the detector's time shifts, in Simple mode too: **IRF shift VV** and
@@ -38,7 +50,7 @@ placeholder.
   describe the reference -- and ⚠ when the dye asks for another G than the setup has (apply Data
   Selection's G). The IRF tool's **Reference fit** view draws it with its residuals.
 * **IRF/BG files** tab (outside Burst Analysis only; in the pipeline the files are Data Selection's): the **Measured IRF** and **Measured background** sections take photon streams from the
-  workspace (measured patterns, per detector or *one for all*), **Save VV/VHs**. **Opt** (in the *Burst MLE* tab) searches the
+  workspace (measured patterns, per detector or *one for all*), **Save VV/VHs**. **Optimize settings** (in the *Burst MLE* tab) searches the
   shifts, IRF window and thresholds for the lowest 2I*; **Save fit** stores a detector's fit settings on the selected
   detector setup. The fit model **Tail fit (multi-exp)** previews a multi-exponential tail fit (no IRF; not used by
   **Fit bursts**).
@@ -79,7 +91,7 @@ curve is the exponential decay convolved with the IRF, plus the scaled backgroun
 * A fit whose $\gamma$ ran to its bound is marked as diverged; the displayed model is then clipped and the status line
   says so. Fix $\gamma$ or use a measured IRF.
 
-## Selecting the tttrlib model
+## Fit23, Fit24 and Fit25
 
 **Fit model** selects Fit23, Fit24 or Fit25 for both preview and batch. Double-click a parameter's **Start** to edit it; click **Fixed** to hold a fitted parameter. Each model retains its edits in saved settings.
 
@@ -90,6 +102,18 @@ curve is the exponential decay convolved with the IRF, plus the scaled backgroun
 Fit26 needs two reference patterns and fit_nexp needs array inputs, so neither is offered here. The tail fitter is preview-only. A completed batch retains its original model and output schema even if you change the selector before saving.
 
 The saved detector definition supplies channel LUTs and shifts to the canonical reader. Header timing is used unless Override timing is explicitly selected; setup micro-time values are in ps and period values in ns. Binning is applied once.
+
+## Results
+
+- **τ** in ns for each burst and detector. With *N* photons its error is at best τ/√N: 10 % for 100 photons. The width of the distribution is therefore no sign of several states by itself.
+- **2I\*** near 1 per degree of freedom means that model, IRF and background describe the burst.
+- **Excluded** counts the bursts that could not be fitted.
+
+## Problems
+
+- All lifetimes are too short or too long by the same amount: the IRF is shifted. Look at **IRF shift VV** and **IRF shift VH**.
+- Short lifetimes in dim bursts only: the background is too low or of the wrong shape.
+- Bursts of a dye with one lifetime give 2I\* far above 1: the fit window contains the rise of a second pulse, or empty channels.
 
 ## Splitting by H2MM state
 

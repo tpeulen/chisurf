@@ -1,12 +1,18 @@
-# FRET docking and screening
+# Docking & Screening
 
-Moves rigid structures until the FRET distances their dye labels would give (from their accessible volumes) match the measured ones, with IMP and IMP.bff. The score is the restraint energy: lower is better.
+Move molecules as rigid bodies until the distances between their dyes agree with those measured by FRET, or find the structures of a library that agree best. The positions of the dyes come from their accessible volumes. The lower the score, the better.
 
-If you have not used it before, press **Guide** for the walk-through.
+## Steps
+
+1. Pick the structures, one for each rigid body, and the fps.json file with positions and distances, or press **Load example**.
+2. Choose the operation (**Op**) and the **Method**. Start with `dock` and `minimize`.
+3. Set **Runs** to 10 or more.
+4. Press **Run** and look at the scores and the best structures.
+5. Refine the best one with `refine`.
 **Load example** copies the shipped HIV reverse-transcriptase project (the protein, its DNA, an fps.json with
 20 measured distances) into your settings folder and fills every input.
 
-## Inputs
+## What goes in
 
 | Input | Meaning |
 |---|---|
@@ -28,10 +34,13 @@ One row per result, best score first; runs accumulate until **Clear**. The **Sco
 
 A docking project picked in **Project or FPS plan** is read, **Save** writes one: the structures, the fps.json, the output folder, the operation and the sampling parameters in one JSON file. A project that holds docked poses resumes from them (the **Resume** option).
 
-## Limits
+## Problems
 
-The Qt tool drew the structure with the ChiMol viewer; this window draws its backbone trace. IMP and IMP.bff must be installed; without them Run reports the error on the status line.
+- The runs end in different structures with similar scores: the distances do not determine the arrangement. Measure more pairs.
+- The score stays high: one distance contradicts the others, or a body is not rigid.
+- **Run** reports that a module is missing: IMP and IMP.bff must be installed.
 
-## Further reading
+## Learn more
 
-[FRET docking guide](docs/guides/88_fret_docking.md) · [Accessible volumes](docs/concepts/accessible_volume.md)
+- Theory: [Accessible volumes](docs/concepts/accessible_volume.md)
+- Guide: [FRET docking](docs/guides/88_fret_docking.md)

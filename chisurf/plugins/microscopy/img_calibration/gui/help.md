@@ -1,4 +1,4 @@
-# IRF & Background of a scan
+# IRF & BG
 
 Give every detector its instrument response (IRF), background and fit range once, for the phasor and the lifetime image.
 

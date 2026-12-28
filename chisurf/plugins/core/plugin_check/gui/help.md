@@ -1,4 +1,4 @@
-# Plugin Check
+# Plugin-Check
 
 Find out which tools fail to start on this computer, and why.
 

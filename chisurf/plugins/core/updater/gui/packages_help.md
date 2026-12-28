@@ -1,7 +1,6 @@
-# ChiSurf Package Manager
+# Package Manager
 
-Manage the packages, environments and channels of this ChiSurf installation with the same solver the updater uses
-(micromamba, mamba or conda).
+Install, update and remove the packages of this ChiSurf installation. The tool uses the package manager that is installed (micromamba, mamba or conda). A wrong change can make ChiSurf unusable: write the environment to a file first with **Export to File**.
 
 ## Installed Packages
 
@@ -28,6 +27,6 @@ The channels packages are searched in. **Add Channel** asks for a name or URL; *
 
 Every step with its time; an operation that fails also opens an error message.
 
-## Further reading
+## Learn more
 
 - [Updating ChiSurf](docs/guides/90_updater.md)

@@ -1,4 +1,4 @@
-# Photon-by-photon kinetics (Gopich–Szabo)
+# Photon-by-photon kinetics
 
 Determine how fast molecules switch between FRET states, from the arrival time and colour of every photon in the bursts. Without time bins, exchange down to the mean time between two photons can be measured.
 

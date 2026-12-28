@@ -1,7 +1,6 @@
-# Data Selection — what the workflow works on
+# Data Selection
 
-Step 1 of the Burst Analysis workflow. A session has more files than the sample, and each has a
-role: the **measurements** are searched for bursts (step 2); the **buffer**, an **IRF** and a
+Tell the workflow which files to analyse and what each of them is (step 1 of Burst Analysis). Each file has a role: the **measurements** are searched for bursts (step 2); the **buffer**, an **IRF** and a
 **reference dye** calibrate.
 
 ## The two tables
@@ -68,5 +67,7 @@ step says so in one line, and the workflow records what was estimated.
 Each newly added local file is put into the MMFDB object store and registered as raw TTTR data
 when you are signed in; **Details** (Advanced) shows the record, **Import again** repeats it.
 
-Further reading: [Calibrating with a buffer, an IRF and a reference dye](docs/concepts/reference_dye_calibration.md),
-[Photon burst identification](docs/guides/13_burst_identification.md).
+## Learn more
+
+- Theory: [Calibrating with a buffer, an IRF and a reference dye](docs/concepts/reference_dye_calibration.md)
+- Guide: [Photon burst identification](docs/guides/13_burst_identification.md)

@@ -39,6 +39,11 @@ from, as links; a page path the answer names becomes a link when the page exists
 which no page was opened says so: treat it as a suggestion. A failure (no provider, no key) is
 shown with its reason.
 
+## Problems
+
+- A page is only a list of links or is missing: the documentation was not installed with the program. It is also on the web.
+- A button of **In ChiSurf** opens a tool, but no control is marked: the control is on a page of the tool that is not open.
+
 ## Learn more
 
 - Theory: [The application shell: settings, interface, account and help](docs/concepts/application_shell.md)

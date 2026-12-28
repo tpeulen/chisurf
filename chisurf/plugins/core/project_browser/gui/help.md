@@ -1,4 +1,4 @@
-# Projects
+# Open Project
 
 Save the whole session (datasets, fits, parameters and their links) as a version in the project database, find it again and restore it.
 

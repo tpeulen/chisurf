@@ -1,6 +1,18 @@
 # Zenodo deposit
 
-Every record that goes to Zenodo is checked here first, item by item. Nothing leaves the machine until you have approved everything it holds, and nothing is published until you approve that too.
+Prepare measurements for publication on Zenodo, check every part of them, and upload them. Nothing leaves your computer before you have approved everything, and nothing is published before you approve that too.
+
+## What goes in
+
+The files of the measurements and calibrations, and the description of the record: title, authors, licence. For the upload you need an access token of your Zenodo account. [Load example](chisurf:example/zenodo_deposit) makes a small record to practise with.
+
+## Steps
+
+1. Under *1 · Create*, make a record, add the data and fill in the metadata, or open one of the [records](chisurf:tool/zenodo_deposit#records).
+2. Go to [2 · Review](chisurf:tool/zenodo_deposit#page.review), look at each [item](chisurf:tool/zenodo_deposit#items) and approve it.
+3. Go to [3 · Upload](chisurf:tool/zenodo_deposit#page.upload) and press [Build package](chisurf:tool/zenodo_deposit#build_package).
+4. Press [Upload draft](chisurf:tool/zenodo_deposit#upload_draft). Try the test site *sandbox* first.
+5. Look at the draft on Zenodo, then approve the publication and publish.
 
 ## Create -- a record by hand
 
@@ -49,9 +61,19 @@ again. To deposit the projects as they are, tick the box naming the consequence 
 deposit without the data**; the override is written into the record's log and into the deposit's notes,
 which say which data files are not included, so the changed metadata is reviewed again before upload.
 
+## Results
+
+A draft on Zenodo with a reserved DOI, and after publishing a public record with this DOI. Give the DOI in your paper.
+
 ## Publish
 
 Publishing is irreversible. It needs its own approval (Approve publish), bound to the md5 of the package in the draft, and a draft that matches it; a rebuilt package voids the approval.
+
+## Problems
+
+- **Upload draft** is grey: an item is not approved, or changed after its approval. Items marked **Pending (changed)** have to be looked at again.
+- The upload is refused: the token is missing, has expired, or belongs to the other site (zenodo.org or sandbox.zenodo.org).
+- A published record cannot be deleted. Corrections need a new version.
 
 ## Same path from a terminal
 

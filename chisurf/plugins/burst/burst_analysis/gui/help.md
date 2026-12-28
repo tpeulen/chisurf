@@ -1,16 +1,35 @@
-# Burst analysis — the whole pipeline in one window
+# Burst Analysis
+
+Analyse a measurement of single diffusing molecules from the photon files to FRET efficiency and lifetime of every molecule, step by step in one window.
+
+## What goes in
+
+- Photon files (TTTR) of a diluted sample.
+- A detector setup.
+- If you have them: a reference dye or a scatterer (IRF) and a buffer (background), measured on the same day.
+
+[Load example](chisurf:example/burst_analysis) brings a complete simulated measurement.
+
+## Steps
+
+1. [Setup Selection](chisurf:tool/burst_analysis#Setup%20Selection): choose the detector setup.
+2. [Data Selection](chisurf:tool/burst_analysis#Data%20Selection): add the photon files and say what each of them is.
+3. [Burst Selection](chisurf:tool/burst_analysis#Burst%20Selection): check the search in the count rate, then press [Next](chisurf:tool/burst_analysis#next).
+4. [Burst MLE](chisurf:tool/burst_analysis#Burst%20MLE): check the fit of one decay, then press **Next**.
+5. [More samples](chisurf:tool/burst_analysis#More%20samples): process other measurements in the same way.
+
+**Run remaining** does all steps that are left. [Advanced](chisurf:tool/burst_analysis#mode) shows every step and setting.
+
+## What a burst analysis is
 
 A confocal single-molecule measurement is a long timestamp stream that is mostly
 background with occasional bright **bursts** — one molecule crossing the focus.
 Everything downstream is a number computed *per burst*, and this window is the
 pipeline that produces them, in the order they have to happen.
 
-If you have not run one before, press **Guide** beside this button. It walks the
-numbered steps in the left list and says what each one decides.
-
 **Next** (bottom right) runs the open step where it has a run — Burst Selection
 searches — and moves on when it has finished; **Run remaining** walks the remaining steps the
-same way. **Tool help** opens the help of the step that is open. The line beside
+same way. **Step help** and **Step guide** explain the step that is open. The line beside
 Back / Next names the setup, the number of files and the burst folder every later
 step reads; the rail marks a step that is done (✓), how many files or burst tables
 it holds, and (•) which analysis steps have bursts to work on.
@@ -23,9 +42,9 @@ every open step.
 
 A running job finishes with the setup it started with. Run again what an edit affects.
 
-## Why the steps are numbered
+## The steps in detail
 
-The order is not a suggestion. Each step consumes what the one before it wrote:
+Each step uses what the one before it wrote:
 
 0. **Setup selection** — the detector channels, hardware routing, and excitation
    (PIE / ALEX) windows that map TTTR channels to colors and polarizations.
@@ -67,13 +86,13 @@ and the pipeline runs, so Simple has no button that Next already presses:
 - **2. Burst Selection:** the search's main parameters, the count rate and the
   histogram of the bursts in the visible window (choose its feature).
 - **3. Burst MLE:** the fit model, the detector, its fit window and the start values
-  (with *Fixed*), and **Refit** to bring the fit onto the decay before Next fits
+  (with *Fixed*), and **Fit this decay** to bring the fit onto the decay before Next fits
   every burst. The IRF and background are prepared when the bursts arrive, and
   estimated on Next if that failed.
 
 Advanced has everything else: the steps' own buttons, tables and side tools.
 
-The split at 3.1 is the thing to hold on to. Burst-level numbers ask "what was
+Burst-level numbers ask "what was
 this molecule doing, on average, while it crossed"; the per-state MLE asks "what
 was it doing in each part of the crossing". A burst that visited two states has
 one blurred lifetime per burst and two sharp ones per state.
@@ -92,7 +111,7 @@ their run. The later steps take the new run as soon as it is written (MLE drops
 the previous bursts and their lifetimes), and the run shows at once under its
 measurement in the **Datasets** dock.
 
-## Where the results go
+## Results
 
 Every step writes a **burst companion** beside the bursts rather than a file of
 its own, and the folder is merged back **column-wise by position** — row *n* of
@@ -100,11 +119,9 @@ every companion is burst *n*. That is why an analysis that skips a burst still
 writes a row for it, with a sentinel value. A companion with a missing row does
 not fail; it silently shifts one burst's results onto another.
 
-You do not have to think about this while using the window — the steps write the
-format themselves — but it is why the burst folder is the unit that gets copied,
-archived and cited, not any single file inside it.
+Copy, archive and cite the burst folder as a whole, not a single file from it.
 
-## The three settings that decide the answer
+## The settings that decide the result
 
 **The burst-search threshold and window** (step 2). The default search slides a
 window of *m* photons and opens a burst where they fall inside a time *T*: one
@@ -124,7 +141,7 @@ that measurement; without one it is estimated from the photons outside the burst
 apparent *E* into an accurate one. Until they are set, *E* is an instrument
 reading and is not comparable with anyone else's.
 
-## Before you believe a burst histogram
+## Problems
 
 1. **Does the burst count change sharply with the threshold?** A stable
    population survives a factor of two; an artefact does not.

@@ -79,6 +79,12 @@ inside one long C call (`time.sleep(60)`, a large numpy operation) stops when th
 safely; `api` talks to the session directly. The transcript keeps the last `gui.console.max_blocks`
 lines.
 
+## Problems
+
+- An error names a line of your command: read its last line first. The window and your data are not affected by it.
+- *name … is not defined*: import the module first, for example `import numpy as np`.
+- A command changed a fit by mistake: press **Undo** in the main window.
+
 ## Learn more
 
 - Theory: [Terminal and Python console: shells and Python inside the session](docs/concepts/terminal.md)

@@ -101,6 +101,33 @@ def _leaves(item: object) -> list[str]:
     return [str(item)]
 
 
+# -- the form of a help page ---------------------------------------------------------------------- #
+#: Tools whose help keeps the name of the window instead of the entry of the menu.
+OTHER_TITLES = {
+    "acq": "Record",
+    "python_terminal": "Python Terminal",
+    "terminal": "Python Terminal",
+}
+
+
+@pytest.mark.parametrize("tool", TOOLS)
+def test_every_help_page_has_the_same_form(tool):
+    """Title as in the menu, the purpose first, then the steps, the results and where to read more."""
+    path = program_links.help_file(tool)
+    text = re.sub(r"^```.*?^```", "", path.read_text(encoding="utf-8"), flags=re.M | re.S)
+    titles = re.findall(r"^# (.+)$", text, re.M)
+    assert len(titles) == 1, "one title"
+    menu = program_links.tools()[tool]
+    name = str(menu.get("display_name") or menu.get("name"))
+    assert titles[0] == OTHER_TITLES.get(tool) or name.endswith(titles[0]), (titles[0], name)
+    purpose = text.split("\n\n")[1]
+    assert len(purpose) > 40 and not purpose.startswith(("#", "-", "|")), "the purpose comes first"
+    parts = re.findall(r"^## (.+)$", text, re.M)
+    assert "Steps" in parts
+    assert {"Results", "Problems"} & set(parts)
+    assert parts[-1] == "Learn more", "the last part leads to the documentation"
+
+
 # -- from the program to the documentation ------------------------------------------------------- #
 def _register() -> dict:
     from chisurf.core.experiments import packaged_experiment_config

@@ -1,4 +1,4 @@
-# ChiMOL — molecular viewer
+# ChiMOL
 
 Look at molecular structures: load them, select and colour parts, measure distances and
 save pictures and coordinates. Its command language, selection grammar and object menus

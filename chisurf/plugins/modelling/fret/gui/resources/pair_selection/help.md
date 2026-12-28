@@ -1,11 +1,11 @@
-# Optimal FRET pair selection
+# Pair Selection
 
-Which pairs of labelling sites should be measured by FRET to tell the conformations of a molecule apart? The window
+Find the few pairs of labelling sites whose FRET distances best tell the conformations of a molecule apart, before you make the mutants. The tool
 takes a trajectory, computes the FRET efficiency of every candidate pair in every frame, and adds pairs one at a time:
 each is the pair that most reduces the mean RMSD between the conformations the chosen pairs cannot yet distinguish
 (by default IMP.bff's probe-network selection, `IMP.bff.design_probe_network`; Olga's greedy is one of its methods).
 
-## Inputs
+## What goes in
 
 * **Trajectory**: the conformations, picked in the Input section from the Datasets workspace (drop the file on the
   ChiSurf window first; a picked PDB is the topology once a trajectory is set). The window reads every
@@ -30,12 +30,17 @@ each is the pair that most reduces the mean RMSD between the conformations the c
 A dropped file goes to the row it fits: a PDB (`.pdb`, `.ent`, `.cif`) to *Topology*, a `.json` to *FPS JSON*, any
 other file to *Trajectory*.
 
-## Result
+## Results
 
 The table lists the pairs in the order they were added and the mean RMSD (in Angstrom) after each; the plot shows
 that decay. **Export** writes the same table to a text file.
 
-## Limits
+## Problems
 
 The run computes in the background; **Run selection** is unavailable while it works. A trajectory that does not
 exist, fewer than two usable residues, or an FPS JSON that yields no pair is reported in a message and the status line.
+
+## Learn more
+
+- Theory: [Accessible volumes](docs/concepts/accessible_volume.md)
+- Guide: [FRET docking](docs/guides/88_fret_docking.md)

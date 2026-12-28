@@ -5,7 +5,7 @@ Compute the line on which molecules lie in a plot of the FRET efficiency *E* aga
 ## Steps
 
 1. Choose the [dye pair](chisurf:tool/fret_line#dye_pair), or enter donor lifetime (ns) and Förster radius (Å) and press **Apply dye pair**.
-2. Press [Add FRET line](chisurf:tool/fret_line#add_line). This is the static line.
+2. Press [Add FRET line](chisurf:tool/fret_line#add_line). This is the static line. The pair of **Load example** is an illustration, not a calibration: use your own donor lifetime.
 3. For a dynamic line, open [Advanced](chisurf:tool/fret_line#Advanced.fold), take two components with the distances of the two states, and vary the fraction of the first from 0 to 1.
 4. [Save CSV](chisurf:tool/fret_line#save_csv), or **Push to ndX** to draw the lines over your bursts.
 
@@ -67,16 +67,3 @@ closed-form lines are in `chisurf.core.fluorescence.fret.lines`
 - Guide: [Accurate FRET: automatic correction factors](docs/guides/41_accurate_fret.md)
 - Manual: [FRET Lines](docs/manual/fret_lines.md)
 - Literature: {cite}`barth2022`; {cite}`sisamakis2010`; {cite}`kalinin2010b`
-
-## Start with Your dyes
-
-Use your measured single-exponential donor lifetime and Förster radius, or press
-Load example for an explicitly illustrative pair. Apply dye pair updates donor,
-rate-reference and efficiency-normalization lifetimes together. Linked or
-multiexponential donors require Advanced; validation is shown before any change.
-
-Advanced reveals the original Components, Sweep, FRET lines and full model editor.
-Load example resets the mixture and clears lines; Add FRET line is a separate
-user action. The example is not a vendor calibration. See the
-[FRET-line workflow](docs/guides/82_fret_lines.md) and
-[FRET theory](docs/concepts/fret.md).
