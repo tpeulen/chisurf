@@ -276,7 +276,7 @@ def read_pqres_fcs(filename: str, verbose: bool = False, **kwargs) -> list:
             continue
         curve = curves[name]
         y = np.asarray(curve["Y"], dtype=np.float64)
-        entry = {
+        entry: dict[str, Any] = {
             "filename": filename,
             "measurement_id": str(name),
             "correlation_times": np.asarray(curve["X"], dtype=np.float64) * 1e3,

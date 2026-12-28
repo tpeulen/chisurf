@@ -159,7 +159,7 @@ def correct_alternation_header(tttr: Any, name: str = "") -> int:
     header = getattr(tttr, "header", None)
     macro = float(getattr(header, "macro_time_resolution", 0.0) or 0.0)
     micro = float(getattr(header, "micro_time_resolution", 0.0) or 0.0)
-    if macro <= 0.0 or len(tttr) == 0 or abs(micro - macro) <= 1e-9 * macro:
+    if header is None or macro <= 0.0 or len(tttr) == 0 or abs(micro - macro) <= 1e-9 * macro:
         return 0
     # Two thousand photons tell; a stream of measured times is not looked at any further.
     first = tttr[:2000]
