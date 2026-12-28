@@ -576,7 +576,7 @@ Add or update tests under `test/plugins`.
 
 ## Required Verification Commands
 
-Run from `/Users/tpeulen/dev/chisurf`.
+Run from the root of the repository.
 
 - [ ] `python -m pytest chisurf/gui/widgets/node_editor/tests/test_round_trip.py`
 - [ ] `python -m pytest chisurf/gui/widgets/node_editor/tests/test_validation.py`
@@ -587,8 +587,8 @@ Run from `/Users/tpeulen/dev/chisurf`.
 
 Arm64 conda verification completed with:
 
-- [x] `QT_QPA_PLATFORM=offscreen /Users/tpeulen/mambaforge/envs/arm64/bin/python3 -m pytest --no-cov chisurf/gui/widgets/node_editor/tests/test_round_trip.py chisurf/gui/widgets/node_editor/tests/test_validation.py chisurf/gui/widgets/node_editor/tests/test_delete.py chisurf/gui/widgets/node_editor/tests/test_port_types.py chisurf/gui/widgets/node_editor/tests/test_read_only.py chisurf/gui/widgets/node_editor/tests/test_graph_headless.py test/plugins/test_sample_database_plugin.py test/fio/test_fdb_provenance.py test/fio/test_fdb_analysis.py test/plugins/test_provenance_graph_adapter.py` passed with `58 passed, 32 warnings`.
-- [x] `/Users/tpeulen/mambaforge/envs/arm64/bin/python3 -m ruff check --select F,I,W chisurf/gui/widgets/node_editor/edge_item.py chisurf/gui/widgets/node_editor/editor.py chisurf/gui/widgets/node_editor/graph.py chisurf/gui/widgets/node_editor/registry.py chisurf/gui/widgets/node_editor/scene.py chisurf/plugins/core/mmfdb_admin/gui/client.py chisurf/plugins/core/mmfdb_admin/gui/provenance_graph.py chisurf/plugins/core/mmfdb_admin/gui/tool.py test/plugins/test_provenance_graph_adapter.py test/plugins/test_sample_database_plugin.py chisurf/gui/widgets/node_editor/tests/test_round_trip.py chisurf/gui/widgets/node_editor/tests/test_read_only.py chisurf/gui/widgets/node_editor/tests/test_graph_headless.py` passed.
+- [x] `QT_QPA_PLATFORM=offscreen python -m pytest --no-cov chisurf/gui/widgets/node_editor/tests/test_round_trip.py chisurf/gui/widgets/node_editor/tests/test_validation.py chisurf/gui/widgets/node_editor/tests/test_delete.py chisurf/gui/widgets/node_editor/tests/test_port_types.py chisurf/gui/widgets/node_editor/tests/test_read_only.py chisurf/gui/widgets/node_editor/tests/test_graph_headless.py test/plugins/test_sample_database_plugin.py test/fio/test_fdb_provenance.py test/fio/test_fdb_analysis.py test/plugins/test_provenance_graph_adapter.py` passed with `58 passed, 32 warnings`.
+- [x] `python -m ruff check --select F,I,W chisurf/gui/widgets/node_editor/edge_item.py chisurf/gui/widgets/node_editor/editor.py chisurf/gui/widgets/node_editor/graph.py chisurf/gui/widgets/node_editor/registry.py chisurf/gui/widgets/node_editor/scene.py chisurf/plugins/core/mmfdb_admin/gui/client.py chisurf/plugins/core/mmfdb_admin/gui/provenance_graph.py chisurf/plugins/core/mmfdb_admin/gui/tool.py test/plugins/test_provenance_graph_adapter.py test/plugins/test_sample_database_plugin.py chisurf/gui/widgets/node_editor/tests/test_round_trip.py chisurf/gui/widgets/node_editor/tests/test_read_only.py chisurf/gui/widgets/node_editor/tests/test_graph_headless.py` passed.
 
 ## Done Definition
 
@@ -691,13 +691,13 @@ Verification performed during review:
 
 - [x] `python -m pytest test/plugins/test_provenance_graph_adapter.py test/plugins/test_sample_database_plugin.py chisurf/gui/widgets/node_editor/tests/test_graph_headless.py -q`
       passed with `25 passed`.
-- [x] `QT_QPA_PLATFORM=offscreen /Users/tpeulen/mambaforge/envs/arm64/bin/python3 -m pytest --no-cov chisurf/gui/widgets/node_editor/tests/test_read_only.py -q`
+- [x] `QT_QPA_PLATFORM=offscreen python -m pytest --no-cov chisurf/gui/widgets/node_editor/tests/test_read_only.py -q`
       passed with `6 passed`.
-- [x] `QT_QPA_PLATFORM=offscreen /Users/tpeulen/mambaforge/envs/arm64/bin/python3 -m pytest --no-cov chisurf/gui/widgets/node_editor/tests/test_node_viewer.py chisurf/gui/widgets/node_editor/tests/test_read_only.py chisurf/gui/widgets/node_editor/tests/test_round_trip.py -q`
+- [x] `QT_QPA_PLATFORM=offscreen python -m pytest --no-cov chisurf/gui/widgets/node_editor/tests/test_node_viewer.py chisurf/gui/widgets/node_editor/tests/test_read_only.py chisurf/gui/widgets/node_editor/tests/test_round_trip.py -q`
       passed with `17 passed, 1 warning`.
-- [x] `QT_QPA_PLATFORM=offscreen /Users/tpeulen/mambaforge/envs/arm64/bin/python3 -m pytest --no-cov chisurf/gui/widgets/node_editor/tests/test_round_trip.py chisurf/gui/widgets/node_editor/tests/test_validation.py chisurf/gui/widgets/node_editor/tests/test_delete.py chisurf/gui/widgets/node_editor/tests/test_port_types.py chisurf/gui/widgets/node_editor/tests/test_read_only.py chisurf/gui/widgets/node_editor/tests/test_graph_headless.py test/plugins/test_sample_database_plugin.py test/fio/test_fdb_provenance.py test/fio/test_fdb_analysis.py test/plugins/test_provenance_graph_adapter.py`
+- [x] `QT_QPA_PLATFORM=offscreen python -m pytest --no-cov chisurf/gui/widgets/node_editor/tests/test_round_trip.py chisurf/gui/widgets/node_editor/tests/test_validation.py chisurf/gui/widgets/node_editor/tests/test_delete.py chisurf/gui/widgets/node_editor/tests/test_port_types.py chisurf/gui/widgets/node_editor/tests/test_read_only.py chisurf/gui/widgets/node_editor/tests/test_graph_headless.py test/plugins/test_sample_database_plugin.py test/fio/test_fdb_provenance.py test/fio/test_fdb_analysis.py test/plugins/test_provenance_graph_adapter.py`
       passed with `60 passed, 36 warnings`.
-- [x] `/Users/tpeulen/mambaforge/envs/arm64/bin/python3 -m ruff check --select F,I,W chisurf/gui/widgets/node_editor/node_viewer.py chisurf/gui/widgets/node_editor/editor.py chisurf/gui/widgets/node_editor/tests/test_node_viewer.py chisurf/gui/widgets/node_editor/edge_item.py chisurf/gui/widgets/node_editor/graph.py chisurf/gui/widgets/node_editor/registry.py chisurf/gui/widgets/node_editor/scene.py chisurf/plugins/core/mmfdb_admin/gui/client.py chisurf/plugins/core/mmfdb_admin/gui/provenance_graph.py chisurf/plugins/core/mmfdb_admin/gui/tool.py chisurf/plugins/core/mmfdb_admin/backend/services.py chisurf/plugins/sample_database/gui/client.py test/plugins/test_provenance_graph_adapter.py test/plugins/test_sample_database_plugin.py chisurf/gui/widgets/node_editor/tests/test_round_trip.py chisurf/gui/widgets/node_editor/tests/test_read_only.py chisurf/gui/widgets/node_editor/tests/test_graph_headless.py`
+- [x] `python -m ruff check --select F,I,W chisurf/gui/widgets/node_editor/node_viewer.py chisurf/gui/widgets/node_editor/editor.py chisurf/gui/widgets/node_editor/tests/test_node_viewer.py chisurf/gui/widgets/node_editor/edge_item.py chisurf/gui/widgets/node_editor/graph.py chisurf/gui/widgets/node_editor/registry.py chisurf/gui/widgets/node_editor/scene.py chisurf/plugins/core/mmfdb_admin/gui/client.py chisurf/plugins/core/mmfdb_admin/gui/provenance_graph.py chisurf/plugins/core/mmfdb_admin/gui/tool.py chisurf/plugins/core/mmfdb_admin/backend/services.py chisurf/plugins/sample_database/gui/client.py test/plugins/test_provenance_graph_adapter.py test/plugins/test_sample_database_plugin.py chisurf/gui/widgets/node_editor/tests/test_round_trip.py chisurf/gui/widgets/node_editor/tests/test_read_only.py chisurf/gui/widgets/node_editor/tests/test_graph_headless.py`
       passed.
 - [x] `git diff --check -- chisurf/gui/widgets/node_editor chisurf/plugins/core/mmfdb_admin chisurf/plugins/sample_database test/plugins/test_provenance_graph_adapter.py test/plugins/test_sample_database_plugin.py docs/prd_mmfdb_viewer_node_editor_workflows.md`
       passed with no output.
@@ -776,7 +776,7 @@ Findings:
 Verification performed during this follow-up review:
 
 - [x] Targeted test command passed:
-      `QT_QPA_PLATFORM=offscreen /Users/tpeulen/mambaforge/envs/arm64/bin/python3 -m pytest --no-cov chisurf/gui/widgets/node_editor/tests/test_node_viewer.py chisurf/gui/widgets/node_editor/tests/test_read_only.py test/plugins/test_sample_database_plugin.py test/plugins/test_provenance_graph_adapter.py chisurf/gui/widgets/node_editor/tests/test_graph_headless.py -q`
+      `QT_QPA_PLATFORM=offscreen python -m pytest --no-cov chisurf/gui/widgets/node_editor/tests/test_node_viewer.py chisurf/gui/widgets/node_editor/tests/test_read_only.py test/plugins/test_sample_database_plugin.py test/plugins/test_provenance_graph_adapter.py chisurf/gui/widgets/node_editor/tests/test_graph_headless.py -q`
       with `40 passed, 17 warnings`.
 - [x] Manual constructor/layout check no longer finds the Qt layout warning for
       `NodeEditorWidget(build_example=False, show_side_panel=True, show_timeline=False)`.
