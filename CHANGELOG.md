@@ -365,6 +365,10 @@ Corrected calculations. A result computed before differs by the amount given.
 
 - **Results of a fit whose data, range or model changed** are no longer shown as its current ones.
   Parameter scans fit the other parameters at every point and work for global fits.
+- **A `.pto` that is just being made is not read as an empty one.** A step that read it at that moment
+  found no photons, or a part of them, and said nothing; two steps that made the same container at once
+  lost the results of one. The container now appears complete, and one that is made again keeps its old
+  state until then, also when the program is stopped in between.
 - **Data in use by a fit are not removed.** Projects that name the pulse train or the distance points as
   earlier versions did can be loaded.
 - **FRET and other described models fit about four times faster**; the 2D correlation without the linear

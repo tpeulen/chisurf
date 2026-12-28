@@ -125,7 +125,8 @@ def test_a_queued_writer_also_waits_for_the_container_itself(tmp_path):
     writers two can hold one each for a moment; the container refuses the second of them. Burst
     Analysis's background steps lost the burst variance that way."""
     path = tmp_path / "m000.pto"
-    pto.Measurement.create_empty(path).close()
+    with pto.Measurement.create_empty(path):
+        pass
     first = pto._tttrlib().PtoFile()
     assert first.open(str(path), True), first.error()  # a writer, and the lock is free
     try:

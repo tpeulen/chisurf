@@ -954,7 +954,7 @@ def import_measurement(src, *, out_dir=None, create: bool | None = None):
         return path
 
     try:
-        with Measurement.create(path, out_dir=out_dir):
+        with Measurement.create(path, out_dir=out_dir, or_open=True):
             pass
     except Exception as exc:
         # An unwritable directory is the ordinary case here -- data on a
