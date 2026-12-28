@@ -31,7 +31,7 @@ For many files, pick them under [Batch](chisurf:tool/ptu_alex_creator#batch_file
 
 ## Results
 
-The histogram shows the photons of each detector over one period. The donor detector is bright in one range and dark in the other. The new file holds every photon of the old one; its micro time is the phase, and the old micro time is gone.
+The histogram shows the photons of each detector over one period. The detector that sees the donor is bright in one range and dark in the other. The new file holds every photon of the old one; its micro time is the phase, and the old micro time is gone.
 
 The excitation ranges describe the file for the detector setup. They remove no photons.
 

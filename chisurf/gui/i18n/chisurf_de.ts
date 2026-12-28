@@ -37752,7 +37752,7 @@ mit überlappenden Verteilungen zu erkennen.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5210" />
             <source>Manual</source>
-            <translation>Manuell</translation>
+            <translation>Handbuch</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5211" />

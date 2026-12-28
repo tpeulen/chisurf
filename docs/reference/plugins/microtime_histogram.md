@@ -18,7 +18,7 @@ Make a fluorescence decay from a photon file, ready for a lifetime fit.
 ## Steps
 
 1. Pick the [photon streams](chisurf:tool/microtime_histogram#photon_input) and press **Use selected**, or press [Load example](chisurf:example/microtime_histogram).
-2. Choose the detector and its [parallel and perpendicular channels](chisurf:tool/microtime_histogram#parallel_text).
+2. Choose the detector and its [VV and VH channels](chisurf:tool/microtime_histogram#parallel_text).
 3. Check the [time step](chisurf:tool/microtime_histogram#dt_ns) (ns per channel). It decides every lifetime.
 4. Press [Compute](chisurf:tool/microtime_histogram#compute) and look at the [decay](chisurf:tool/microtime_histogram#plot).
 5. [Save](chisurf:tool/microtime_histogram#save) it, or **Export dataset to Workspace** to fit it.

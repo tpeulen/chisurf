@@ -45241,7 +45241,7 @@ Détecteur : {name}. Utilisez la queue enregistrée sans interface, ou inspectez
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8319" />
             <source>Scatter</source>
-            <translation>Diffusion</translation>
+            <translation>Nuage de points</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8323" />
