@@ -359,6 +359,8 @@ def test_gfactor_and_shifts_are_typed_stepped_and_update_the_decay(computed):
 
 
 def test_the_wheel_steps_a_shift_field(computed):
+    computed.size = (1200, 1000)  # a panel that has to scroll takes the wheel for itself
+    computed.draw(2)
     x, y, w, h = computed.app.item_rects["vh_shift"]
     computed.app.pointer_move(
         x + w / 2, y + h / 2
