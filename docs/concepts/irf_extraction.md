@@ -52,44 +52,67 @@ recovered by deconvolving them:
   logarithm of the floor-free counts; the listed lifetime
   (`chisurf/plugins/core/formats/reference_dyes.yaml`) when that fails or lands more than a
   factor two off.
-- **ρ** from the data: with the right ρ the IRFs deconvolved from VV and VH
-  have one shape; a wrong one leaves rotation in one and takes it out of the
-  other. The ρ minimising the distance between the two (their centroids
-  aligned: the two detectors may sit at different delays) is taken.
+- **ρ** from the data, in two steps (`reference_rotation`). First one response
+  for both detectors: the sum $VV + 2G\,VH$ is the fluorescence decay whatever
+  the rotation (with polarisation mixing it is
+  $(1 - 3l_2)\,VV + (2 - 3l_1)\,G\,VH$), so the response is deconvolved from
+  this sum with the dye's plain exponential. Then ρ, $G$, a time shift and a
+  flat background for each polarisation, and the difference in width between
+  the two detectors are fitted to VV and VH by maximum likelihood (Poisson
+  statistics). The sum needs $G$ and the delay between the detectors, so the
+  two steps are repeated, at most six times, until $G$ changes by less than
+  0.1 % and the delay by less than 0.01 bin. ρ is searched between 0.02 and
+  3 ns, from three starts (0.05, 0.3 and 1.5 ns). The $G$ of this fit only
+  keeps a wrong $G$ of the setup out of the rotation; it is not handed on.
 - **Deconvolution** by Richardson–Lucy {cite}`richardson1972,lucy1974` -- the
   update the blind estimate uses {cite}`gomezsanchez2024`, with the kernel known
   instead of fitted -- masked to the detector's gate, positive throughout, and
   stopped when the forward model fits the counts at their Poisson noise
-  (reduced χ² ≤ 1) or stops improving. Where it stops is the regularisation:
-  about 100 iterations for an IRF ten bins wide, about 700 for one of three.
+  (reduced χ² ≤ 1) or stops improving (less than 0.1 % over 50 iterations; at
+  most 2000). Where it stops is the regularisation: stopped early, the IRF is
+  smooth and too wide. Each detector's IRF is deconvolved from its own decay
+  with its own kernel, and the iteration starts from the common response of
+  the step before: from a flat start it stops while the IRF is still too wide.
 - **Binning.** A photon's bin minus its pulse's bin is the delay binned with a
   triangle (both instants fall anywhere in their bins), so the kernel is the
   decay integrated with that triangle, not sampled at the bin starts -- at
   64 ps bins and ρ = 0.2 ns the point sample put the IRF 70 ps late.
 
-The exact difference used before, $\mathrm{IRF}[i] = D[i] - e^{-\Delta t/\tau}D[i-1]$,
-is the inverse of the plain exponential: it amplifies the noise of every bin,
-and on one polarisation it takes the dye's rotation for part of the IRF.
+An earlier version of this step took the ρ at which the IRFs deconvolved from VV
+and from VH looked most alike. A deconvolution that stops at the noise leaves
+each of the two too wide by an amount of its own, and a longer rotation hides
+the difference: on decays without noise that search gave 0.61 ns for a rotation
+of 0.40 ns, and 0.27 ns for 0.20 ns. The fit above gives 0.399 ± 0.003 ns for
+0.40 ns.
 
-**Measured** on a simulated Rh110 (τ = 4 ns, ρ = 0.2 ns, 1.2 M photons, an IRF
-of 0.5 ns with a slow 3 % tail, 80 ps bins, five noise draws), against the IRF
-of the simulation; the last column is the lifetime a reconvolution fit recovers
-for a 2.5 ns sample with each IRF:
+**Measured** on a simulated dye (τ = 4 ns, ρ = 0.2 ns, $r_0$ = 0.38, $G$ = 1;
+1.2 million photons in VV and VH together on a floor of 300 counts per bin;
+625 bins of 64 ps; the IRF a Gaussian of σ = 0.12 ns with 5 % of its height as
+an exponential tail of 0.3 ns; five noise draws, mean ± standard deviation),
+against the IRF of the simulation. The last column is the lifetime that a
+reconvolution fit with each IRF gives for a noise-free decay of 2.5 ns (2.498 ns
+with the IRF of the simulation). *Rotation ignored* is the IRF deconvolved from
+one polarisation with the plain exponential $e^{-t/\tau}$:
 
 | IRF | TV distance | centroid | τ of a 2.5 ns sample |
 |---|---|---|---|
-| measured scatter | 0.005 | +4 ps | 2.495 ns |
-| exact difference, VV | 0.159 | −120 ps | 2.626 ns |
-| exact difference, VH | 0.157 | +39 ps | 2.462 ns |
-| deconvolved, VV | 0.026 | +3 ps | 2.496 ns |
-| deconvolved, VH | 0.037 | −17 ps | 2.518 ns |
+| measured scatter, 10⁵ photons | 0.005 ± 0.001 | +1.5 ± 1.0 ps | 2.497 ± 0.001 ns |
+| rotation ignored, VV | 0.290 ± 0.008 | −72.5 ± 0.4 ps | 2.585 ± 0.001 ns |
+| rotation ignored, VH | 0.152 ± 0.004 | +79.5 ± 3.7 ps | 2.427 ± 0.004 ns |
+| deconvolved, VV | 0.028 ± 0.005 | −3.2 ± 0.8 ps | 2.501 ± 0.001 ns |
+| deconvolved, VH | 0.030 ± 0.003 | −4.4 ± 1.2 ps | 2.503 ± 0.001 ns |
 
-On the simulated session of Burst Analysis (Gaussian IRF σ = 80 ps, 64 ps bins,
-`burst_analysis/sample_session.py`), against its measured water scatter: VH 0.26 → 0.07
-(centroid +82 → +7 ps, the 2.5 ns sample 2.405 → 2.486 ns); VV 0.05 → 0.10
-(−1 → +29 ps, 2.495 → 2.463 ns) -- the narrow Gaussian is the case the exact
-difference handles best and the stopped deconvolution leaves slightly wide.
-The worst channel's lifetime error fell from 0.13 to 0.04 ns.
+The TV distance is half the summed absolute difference of the two IRFs, each
+normalised to an area of one. In these five draws the tail gave a lifetime of
+4.01 to 4.03 ns and the fit a rotation of 0.20 to 0.21 ns. With $G$ given the
+numbers are the same: $r_0$ = 0.38 is kept (see *Rotation and $r_0$* below),
+and the dye's own fit has $\chi^2_r$ 0.92 to 1.05.
+
+On the example session of Burst Analysis (`burst_analysis/sample_session.py`:
+a Gaussian IRF of σ = 80 ps, a Rh110 reference of 4 ns, bursts of a dye of
+3.0 ns) the decay of all burst photons, fitted with the IRF taken from the
+reference dye, gives 3.00 ns (2.996 ns). With the rotation of the earlier
+version it gave 2.95 ns.
 
 A gate that shows the dye no decay (Rh110 in the red detectors after the red
 pulse) gives no IRF: its strongest peak must stand clear of the noise. The IRF's
@@ -199,7 +222,8 @@ k_{VH} = \tfrac{1}{G}\,e^{-t/\tau}\big(1 + r_0(3l_2 - 1)e^{-t/\rho}\big),
 $$
 
 one amplitude $A$, a flat $b_p$ and a shift $s_p$ per polarisation free; $\tau$
-fixed to the dye database's, $\rho$ read from the dye, $r_0 = 0.38$, and $G$,
+fixed to the dye's (*Lifetime* below), $\rho$ and $r_0$ as found for the dye
+(*Rotation and $r_0$* below), and $G$,
 $l_1$, $l_2$ the detector's -- the kernels of Fit23, binned like photons. The
 shifts come from the same fit with $G$ free, so a wrong $G$ shows as a bad fit
 instead of moving the IRF. With the right IRF and corrections a dye of one
@@ -228,19 +252,54 @@ a measured Alexa 647 reference, deconvolved at its tail's 1.15 ns and fitted at 
   dyes in water (the database entry carries no URL); a cyanine's lifetime moves
   with temperature, viscosity and buffer (its cis--trans isomerisation), and the
   measured reference gives 1.15--1.16 ns in both polarisations.
-- *Rotation and $r_0$* (`irf_from_reference(g_factor=)`): the rotation is read
-  from the two polarisations (`reference_rotation`); given the detector pair's G
-  from Data Selection, the dye is fitted at it, and when that fit is poor
-  ($\chi^2_r > 2$) the initial anisotropy is taken from the data as well: the
-  $r_0$ of 0.30 ... 0.10, each with its own rotation and IRF, that fits best.
-  Alexa 647 starts far below the ideal 0.38: $r_0$ 0.15, $\rho$ 1.0 ns,
-  $\chi^2_r$ 1.3 at the tail-ratio G 1.54 (0.38 gave 16). A second rotation or
-  a residual anisotropy was not needed.
+- *Rotation and $r_0$* (`irf_from_reference(g_factor=)`): the rotation is
+  fitted to the two polarisations as described above. Given the detector
+  pair's G from Data Selection, the dye is fitted at that G with $r_0 = 0.38$,
+  and again with each lower $r_0$ of 0.30, 0.25, 0.20, 0.15 and 0.10, each with
+  its own rotation and IRF. The lower values are always tried. The one with the
+  lowest $\chi^2_r$ is taken when it lowers $\chi^2_r$ by more than a tenth;
+  otherwise 0.38 stays. The windows then say *The dye is described clearly
+  better with an initial anisotropy r0 of 0.15 than with 0.38; 0.15 is used.*
+  (with the value found). Alexa 647 starts far below the ideal 0.38: a
+  measured reference gave $r_0$ 0.15, $\rho$ 0.99 ns and $\chi^2_r$ 1.2 at the
+  tail-ratio G (0.38 gave 16). A second rotation or a residual anisotropy was
+  not needed.
 - *Swapped channels* (`reference_anisotropy`): a free dye's anisotropy right
   after the pulse is positive. Below −0.05 the detector's VV and VH channels are
   swapped in the setup, and Data Selection (*VV/VH swapped?*) and Burst MLE (⚠)
   say so: the red pair of one setup read −0.10 as defined, +0.12 swapped. G and the
   rotation are wrong until the order is put right in step 0.
+
+**What a reference dye cannot show.** The numbers are from simulated dyes.
+
+- *The rotation.* `reference_rotation` recovers rotations of 0.1 to 2 ns within
+  0.02 ns or 4 % from 500 000 photons, also when the VH detector responds later
+  and 10 % wider than VV.
+- *Detectors of unequal width.* The fit allows a difference in width up to the
+  one at which VH responds about 0.8 times as wide as VV. At that limit the
+  windows say *The VV and VH detectors respond with different widths. The
+  rotation of the dye is less certain then; the lifetimes hardly change.* With
+  VH 0.6 times as wide, lifetimes of 3 ns were still right within 6 ps.
+- *A low $r_0$ behind a short rotation.* For a dye of 4 ns lifetime and 0.2 ns
+  rotation, an $r_0$ of 0.15 or 0.25 is not seen at 10⁶ photons: a difference
+  in width describes the data as well. 0.38 is kept, the rotation comes out at
+  0.07 to 0.15 ns, and burst lifetimes of 1 and 3 ns are 4 to 13 ps too short.
+  The windows show no remark in this case. With 10⁷ photons the lower $r_0$ is
+  taken.
+- *Few photons.* For a dye of 1 ns lifetime, 0.4 ns rotation and an $r_0$ of
+  0.15 to 0.25, burst lifetimes of 1 ns are right within 0.2 % with 10⁶
+  photons of the dye. With 10⁵ photons the gain in $\chi^2_r$ stays below a
+  tenth, 0.38 is kept, and they are 0.6 to 1.1 % too short.
+- *The threshold.* Two equal measurements can fall on either side of the tenth
+  in $\chi^2_r$. Their burst lifetimes then differ by up to 6 ps at 10⁶ photons
+  and 14 ps at 10⁵.
+- *A dye without a single lifetime.* When the Poisson deviance of the dye's own
+  fit is above 2 per degree of freedom, the windows say *The reference dye is
+  not described by one lifetime and one rotation (χ²ᵣ …), so the IRF and the
+  lifetimes fitted with it are uncertain. Check the G factor, or measure the
+  IRF with a scatterer on the same setup.* Dyes with one lifetime and 3·10³ to
+  10⁷ photons stayed below 1.6. 5 % of the light with a second lifetime is
+  reported at 10⁶ photons; at 10⁵ photons it is not noticed.
 
 ## What extraction is not
 
