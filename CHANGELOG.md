@@ -90,6 +90,12 @@ Corrected calculations. A result computed before differs by the amount given.
 - **Parameters that the data do not determine** have no error bar. They had one without meaning.
 - **FCS: diffusion times of the correlator's curves** were 3.8 % too small. The lag time is the middle
   of its bin now, not the lower edge.
+- **Instrument response from a reference dye** (Burst MLE, Burst Analysis, *IRF Estimation*). The rotation of the dye was
+  found up to 50 % too long, so the response came out too wide and lifetimes fitted with it too short: 8 to 41 ps in
+  simulations, 2.96 instead of 3.00 ns in the example of Burst Analysis. They are now right within 1 to 6 ps, except for
+  some dyes with a low initial anisotropy (up to 13 ps too short). A dye takes 3 to 5 s the first time. When one lifetime
+  and one rotation do not describe the dye, the window says that the response is uncertain. Fit again what was fitted
+  with a reference dye; a response measured with a scatterer is not affected.
 - **G factor of a reference dye that rotates slowly.** The tail began while the dye was still polarised. For a dye like
   Alexa 647 (lifetime 1.15 ns, rotation 1 ns) G came out 7 % too large; it is now 2 to 3 % too large. With a rotation of
   0.6 ns, 2 % became about 1 %. Dyes that have depolarised by then keep their G.

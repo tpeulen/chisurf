@@ -90081,6 +90081,30 @@ s (κ): structure parameter (z0 / w0)</source>
             <source>excitation</source>
             <translation>excitation</translation>
         </message>
+        <message>
+            <source>The dye is described clearly better with an initial anisotropy r0 of {r0:.2f} than with {ideal:.2f}; {r0:.2f} is used.</source>
+            <translation>Le colorant est nettement mieux décrit avec une anisotropie initiale r0 de {r0:.2f} qu'avec {ideal:.2f} ; {r0:.2f} est utilisée.</translation>
+        </message>
+        <message>
+            <source>The reference dye is not described by one lifetime and one rotation (χ²ᵣ {chi2r:.1f}), so the IRF and the lifetimes fitted with it are uncertain. Check the G factor, or measure the IRF with a scatterer on the same setup.</source>
+            <translation>Une durée de vie et une rotation ne suffisent pas à décrire le colorant de référence (χ²ᵣ {chi2r:.1f}). La FRI et les durées de vie ajustées avec elle sont donc incertaines. Vérifiez le facteur G, ou mesurez la FRI avec un diffuseur sur le même montage.</translation>
+        </message>
+        <message>
+            <source>r0 {value:.2f} from the dye</source>
+            <translation>r0 {value:.2f} d'après le colorant</translation>
+        </message>
+        <message>
+            <source>the dye does not fit, IRF uncertain</source>
+            <translation>le colorant ne correspond pas au modèle, FRI incertaine</translation>
+        </message>
+        <message>
+            <source>Number of fits **Optimize settings** may spend searching the VH shift, sub-bin shifts, IRF window and IRF thresholds for the lowest 2I*.</source>
+            <translation>Nombre d’ajustements que **Optimiser les réglages** peut consacrer à la recherche du décalage VH, des décalages sous-canal, de la fenêtre de la FRI et des seuils de la FRI donnant le 2I* le plus petit.</translation>
+        </message>
+        <message>
+            <source>The VV and VH detectors respond with different widths. The rotation of the dye is less certain then; the lifetimes hardly change.</source>
+            <translation>Les détecteurs VV et VH ont des réponses de largeurs différentes. La rotation du colorant est alors moins sûre ; les durées de vie ne changent guère.</translation>
+        </message>
     </context>
     <context>
         <name>SimulationSetup</name>
