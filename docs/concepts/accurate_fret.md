@@ -443,6 +443,11 @@ does not know.
   lifetime-derived $\gamma$; 6 Å is typical for common dye linkers.
 * **Backgrounds must be subtracted first** — they bias the low-efficiency
   populations most.
+* **With PIE, the photons of the donor pulse have ended before the acceptor
+  pulse.** At 40 MHz the acceptor pulse follows 12.5 ns after the donor pulse.
+  Of a decay of 4 ns, $e^{-12.5/4}$ = 4.4 % of the photons arrive later. They
+  fall into the delayed window and are counted as $I_{AA}$, which lowers $S$ of
+  the FRET populations and moves $\gamma$. At 20 MHz (25 ns) the share is 0.2 %.
 * **Species-specific γ assumes static species.** A population off the static
   line because it is dynamic is indistinguishable, by the donor lifetime alone,
   from one with its own γ; compare the acceptor lifetimes.

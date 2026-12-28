@@ -102,6 +102,11 @@ the factors from the measurement:
 * **cw** — only the leakage α, from the bursts with $E < 0.15$ (at least 20 of them,
   `tttrlib.leakage_from_donor_only`); γ, β and δ need a reference and stay as typed.
 
+A factor that the data do not determine keeps its value: α without enough donor-only bursts, δ
+without enough acceptor-only bursts. The other factors are found with that value. The status line
+names such factors (*… not determined by the data, value kept*), and the result lists them
+under `factors_kept`.
+
 ## 4. The quality checks
 
 `qc.run_qc` grades each check `ok`, `warn` or `bad`, or `info` when it only reports a number;

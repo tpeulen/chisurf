@@ -149,8 +149,8 @@ print([(c.name, c.level, c.value) for c in qc.checks])
 bursts = bursts_from_dict(result["bursts"])       # .E, .S, .columns()
 ```
 
-`result` holds `detected`, `experiment`, `bursts`, `qc`, `corrected`, `factors`, `trace` and
-`micro`. Pass an edited `experiment` dict to analyse with other channels or windows, and
+`result` holds `detected`, `experiment`, `bursts`, `qc`, `corrected`, `factors`, `factors_kept`
+(the factors that auto-calibration could not determine), `trace` and `micro`. Pass an edited `experiment` dict to analyse with other channels or windows, and
 `subtract_background=False` to correct the raw counts. `fret_check.qc` (and `entry.qc`)
 returns the `qc` part alone: `level` (the verdict) and every check.
 The figures are made by {src}`docs/guides/screenshots/fret_check_shot.py`.

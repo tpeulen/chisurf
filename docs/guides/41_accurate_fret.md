@@ -479,7 +479,11 @@ reads the run and the background rates stored beside it and, like the window,
 **stores** the corrected per-burst values (`accurate fret`) and the factors
 (`accurate fret calibration`) in the container, linked to the run — ndX shows
 `E`, `S`, `Population` and `R_DA` beside the burst columns and reloads the
-calibration. `--no-store` leaves the container untouched.
+calibration. `--no-store` leaves the container untouched. The background belongs to the
+run: each run is corrected with the rates stored beside it. `--estimate-background` estimates
+them from the photons around the bursts of the run, stores them beside the run and subtracts
+them; `--background Bg_G|G Bg_R|G Bg_R|R` (kHz) gives them by hand instead. With `--as-json`
+the command prints the JSON and nothing else.
 
 ## From Python
 
