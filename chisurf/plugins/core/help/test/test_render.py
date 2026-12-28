@@ -125,6 +125,19 @@ def test_a_fraction_in_a_sentence_is_slashed_not_stacked():
     assert html_math(r"\frac{a+b}{c}") == "(<i>a</i>+<i>b</i>)/<i>c</i>"
 
 
+@pytest.mark.parametrize(
+    "latex, shown",
+    [
+        (r"\lceil n/b\rceil", "⌈<i>n</i>/<i>b</i>⌉"),
+        (r"\lfloor n/b\rfloor", "⌊<i>n</i>/<i>b</i>⌋"),
+        (r"r\otimes I", "<i>r</i>&#8201;⊗&#8201;<i>I</i>"),
+        (r"t\bmod T", "<i>t</i>&#8201;mod&#8201;<i>T</i>"),
+    ],
+)
+def test_rounding_convolution_and_modulo_stay_text_in_a_sentence(latex, shown):
+    assert html_math(latex) == shown
+
+
 def test_an_inline_image_is_centred_on_the_line():
     """The few that remain must not hang below the baseline."""
     renderer = MathRenderer()
