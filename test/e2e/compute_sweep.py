@@ -24,6 +24,8 @@ import time
 import traceback
 from pathlib import Path
 
+from test.e2e.usability_rules import STRICT, header_captions, usability_findings
+
 #: What a computing button is called.
 COMPUTE = re.compile(
     r"(run|comput|calculat|analy[sz]|fit|simulat|apply|generat|optimi[sz]|estimat|correlat|"
@@ -240,6 +242,7 @@ def compute(harness, plugin_id, result, png_path):
     driver = Driver(app, harness.VARIANT.get("size", harness.SIZE))
     recorder = control_recorder(harness)
     seen_layout: set = set()
+    seen_usability: set = set()
     seen_messages: set = set()
     reported: set = set()
     unrested = plugin_id in harness.ALWAYS_ANIMATED
@@ -323,6 +326,25 @@ def compute(harness, plugin_id, result, png_path):
                 seen_layout.add(text)
                 result.setdefault("layout", []).append(f"{where}: {text[:200]}")
 
+    def usability(where):
+        """Hold this state against the rules of :mod:`test.e2e.usability_rules`."""
+        size = harness._layout_size(driver)
+        if where == "opened":
+            result["header"] = header_captions(recorder.rows, size)
+        for rule, what in usability_findings(
+            driver.painter.texts,
+            recorder.rows,
+            size,
+            state=where,
+            at_rest=not _animating(driver) and not harness.dialog_open(app),
+        ):
+            if (rule, what) in seen_usability:
+                continue
+            seen_usability.add((rule, what))
+            result.setdefault("usability", []).append(f"{where}: {rule}: {what[:200]}")
+            if rule in STRICT:
+                result["errors"].append(f"{where}: {rule}: {what[:200]}")
+
     def shoot(where):
         """Keep a picture of this state."""
         if len(result["shots"]) >= MAX_SHOTS:
@@ -332,6 +354,7 @@ def compute(harness, plugin_id, result, png_path):
         recorder.rows.clear()
         driver.frame()
         layout(where)
+        usability(where)
         driver.screenshot(path)
         result["shots"].append([where, path.name])
 
