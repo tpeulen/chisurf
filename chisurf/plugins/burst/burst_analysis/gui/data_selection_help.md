@@ -48,8 +48,8 @@ Computed in the background as they are assigned (the step waits behind a progres
   corrected to the temperature in the Calibration window, or *Other (custom D)*.
 
 Each role row shows its numbers — **G**, **V_eff** (fL), **τ_D** (µs), **w0** (µm),
-**z0/w0** and **Brightness** (per molecule, kHz) of a reference dye, **Background** (kHz) of the
-buffer, the **IRF** width (ps) — and a one-word **Status** (*measured*, *estimated*, *hand-edited*). The headers'
+**z0/w0** and **Brightness** (per molecule, kHz) of a reference dye, **Bg total** (kHz, the
+background of all detectors) of the buffer, the **IRF** width (ps) — and a one-word **Status** (*measured*, *estimated*, *hand-edited*). The headers'
 tooltips say what a good value is; a row's tooltip says more. The G factors are written into the
 setup as they are computed; a G you then edit in step 0 is kept. **Advanced** adds the
 Calibration window: the temperature (or your own D), D with its source, and the fitted
