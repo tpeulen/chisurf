@@ -64,18 +64,28 @@ def analyze(file, channels, bin_time, mt_min, mt_max, components, output, json_o
                 f"⟨N⟩={fit_result['avg_Ns'][i]:.4f}  "
                 f"x={fit_result['fractions'][i]:.1f}%"
             )
-        click.echo(f"  χ² = {fit_result['chi2']:.2f}")
-        click.echo(f"  red. χ² = {fit_result['reduced_chi2']:.3f}")
+        _echo_chi2(fit_result)
 
     if output:
         np.savez(
             output,
             k_vals=result["k_vals"],
             p_exp=result["p_exp"],
+            hist_counts=result["hist_counts"],
+            total_bins=result["total_bins"],
             p_fit=fit_result["p_fit"],
             **{k: v for k, v in fit_result.items() if k != "p_fit"},
         )
         click.echo(f"Saved to {output}")
+
+
+def _echo_chi2(fit_result: dict) -> None:
+    """Print chi-square, or that it is not known: a file of an earlier version has no counts."""
+    if fit_result["chi2"] is None:
+        click.echo("  χ²: unknown, the file does not hold the number of time bins")
+        return
+    click.echo(f"  χ² = {fit_result['chi2']:.2f}")
+    click.echo(f"  red. χ² = {fit_result['reduced_chi2']:.3f}")
 
 
 @cli.command()
@@ -94,6 +104,8 @@ def refit(npz_file, components, json_output):
     fit_result = client.fit(
         k_vals=k_vals,
         p_exp=p_exp,
+        hist_counts=data["hist_counts"].tolist() if "hist_counts" in data else None,
+        total_bins=int(data["total_bins"]) if "total_bins" in data else None,
         n_components=components or 1,
         fit_low=0,
         fit_high=int(float(k_vals[-1])),
@@ -110,5 +122,4 @@ def refit(npz_file, components, json_output):
                 f"⟨N⟩={fit_result['avg_Ns'][i]:.4f}  "
                 f"x={fit_result['fractions'][i]:.1f}%"
             )
-        click.echo(f"  χ² = {fit_result['chi2']:.2f}")
-        click.echo(f"  red. χ² = {fit_result['reduced_chi2']:.3f}")
+        _echo_chi2(fit_result)
