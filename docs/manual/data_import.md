@@ -82,6 +82,8 @@ saved trace — each a child row of the dataset it was computed from.
 A right click on the list offers **Save** (the first selected dataset to a file), **Load** (a saved
 dataset back), **Remove**, **Group** (two or more datasets), **Ungroup** and **Refresh**. Ctrl- or
 Shift-click selects several.
+A dataset that a fit uses is not removed: the status line names the fits (*dataset '…' is used by
+fit(s): …. Remove fits first.*). Remove these fits, then the dataset.
 
 ```{figure} figures/main_datasets_context_menu.png
 :width: 60%
