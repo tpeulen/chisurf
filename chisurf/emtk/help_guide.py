@@ -358,6 +358,8 @@ class EmTkGuidedTour:
         self.step_idx = 0
         #: Where the user dragged the card to, relative to the automatic placement.
         self.card_offset = (0.0, 0.0)
+        #: Where the card was drawn last ``(x, y, w, h)``; what lies under it takes no input.
+        self.card_rect = None
         self._card_drag = False
         self.steps: list[dict[str, Any]] = []
 
@@ -524,6 +526,7 @@ class EmTkGuidedTour:
             else:
                 self._card_drag = False
         self.card_offset = (cx - auto_x, cy - auto_y)
+        self.card_rect = (cx, cy, card_w, card_h)
 
         # 3. Floating Tour Card Body
         # The tour is rendered after its owner, so it needs its own window to
