@@ -95,7 +95,6 @@
       ],
       "values": [
         "dead_time",
-        "measurement_time",
         "lin_window_length"
       ],
       "choices": {
@@ -172,9 +171,8 @@
     "dt": "dt [ns]",
     "period": "Period [ns]",
     "t_background": "t<sub>bg</sub> [s]",
-    "t_decay": "t<sub>decay</sub> [s]",
-    "dead_time": "t<sub>dead</sub> [ns]",
-    "measurement_time": "t<sub>meas</sub> [s]"
+    "t_decay": "t<sub>meas</sub> [s]",
+    "dead_time": "t<sub>dead</sub> [ns]"
   },
   "curves": {
     "IRF": {

@@ -153,6 +153,10 @@ class TCSPCTTTRReader(TCSPCReader):
 
         return load_view_spec(_VIEW_JSON)
 
+    def _excitation_period_ns(self) -> typing.Optional[float]:
+        """The period the file names; the settings' repetition rate is not this file's."""
+        return (getattr(self, "_recorded", None) or {}).get("excitation_period_ns")
+
     def _get_channels(self) -> typing.Tuple[int, ...]:
         """Return the sorted tuple of routing channel numbers.
 
@@ -261,6 +265,16 @@ class TCSPCTTTRReader(TCSPCReader):
             self._tttr_header_json = tttr.header.json
         except Exception:
             self._tttr_header_json = ""
+        from chisurf.plugins.core.formats.micro_time import acquisition_time_s, excitation_period_ns
+
+        self._recorded = {
+            key: value
+            for key, value in (
+                ("excitation_period_ns", excitation_period_ns(tttr)),
+                ("acquisition_time_s", acquisition_time_s(tttr)),
+            )
+            if value is not None
+        }
         coarsening = self._get_micro_time_coarsening()
         shift = self._get_micro_time_shift()
         ys, xs = [], []
@@ -406,7 +420,8 @@ class TCSPCTTTRReader(TCSPCReader):
             return chisurf.core.data.DataGroup([])
         t = t[:last]
         fn, _ = os.path.splitext(filename)
-        meta_data = {}
+        # The laser's period and the recording time are the file's: a fit takes them from the curve.
+        meta_data = dict(getattr(self, "_recorded", None) or {})
         hdr = getattr(self, "_tttr_header_json", "")
         if hdr:
             meta_data["tttr_header_json"] = hdr

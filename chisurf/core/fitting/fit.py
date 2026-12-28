@@ -1563,6 +1563,36 @@ class Fit(cs.core.base.Base):
         if cancelled:
             raise OptimizationCancelled()
 
+    @property
+    def notes(self) -> list[str]:
+        """What a reader of this fit must know beside its numbers; empty when there is nothing.
+
+        What its model says (a pile-up correction without a measurement time) and how the last run
+        ended, as long as the run's result is the one shown.
+        """
+        from chisurf.core.support.i18n import tr
+
+        found: list[str] = []
+        members = getattr(self, "grouped_fits", None) or getattr(self.model, "fits", None) or [self]
+        for local in members:
+            for note in getattr(getattr(local, "model", None), "notes", None) or ():
+                if note not in found:
+                    found.append(note)
+        message = self.__dict__.get("_run_message")
+        mark = self.__dict__.get("_chi2_mark")
+        if message and mark is not None and mark.current:
+            found.append(
+                tr(
+                    "The last run stopped before it converged ({reason}). Run the fit again."
+                ).format(reason=message.strip().rstrip("."))
+            )
+        return found
+
+    def _forget_achieved_chi2(self) -> None:
+        """Drop the recorded chi2 of an earlier run."""
+        for name in ("_last_chi2", "_last_chi2r", "_chi2_mark"):
+            self.__dict__.pop(name, None)
+
     def _record_achieved_chi2(self) -> None:
         """Remember the chi2 this run reached.
 

@@ -1539,6 +1539,9 @@ def minimize(
         if fit is not None:
             fit._model_holds_the_fit = True
 
-    if ier not in _SUCCESS and ier != -1:
+    stopped = ier not in _SUCCESS and ier != -1
+    if fit is not None:
+        fit._run_message = str(m.message) if stopped else ""
+    if stopped:
         chisurf.logging.warning(f"minimize: {m.message}")
     return x, ier

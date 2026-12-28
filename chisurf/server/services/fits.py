@@ -215,6 +215,8 @@ def get_fit_info(
             "fit_range": _safe_fit_range(fit),
             # χ²ᵣ of the parameters as they are now (``chi2r`` is the last run's).
             "chi2r_current": _safe_chi2r_current(fit),
+            # What a reader must know beside the numbers (``Fit.notes``).
+            "notes": [str(note) for note in getattr(fit, "notes", None) or ()],
             **_safe_results(fit),
             "grid_shape": _safe_grid_shape(fit),
         },

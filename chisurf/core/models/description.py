@@ -142,6 +142,15 @@ _VIEWS = pathlib.Path(__file__).parent / "views"
 
 
 @functools.cache
+def _positive(value) -> typing.Optional[float]:
+    """*value* as a positive finite number, else ``None``."""
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return None
+    return number if np.isfinite(number) and number > 0.0 else None
+
+
 def _layout_for(family: str) -> typing.Optional[dict]:
     """The editor layout that applies to *family*, or ``None`` for the generic one."""
     for path in sorted(_VIEWS.glob("*.layout.json")):
@@ -633,6 +642,7 @@ class DescriptionModel(ModelCurve):
         self._sources[slot] = curve
         self._spec.set_dataset(slot, _measurement(_coordinates_of(curve), curve.y))
         self._forget_discovery()
+        self._follow_recorded_scalars()
 
     def _bind_reader_linearization(self, data) -> None:
         """Bind the linearization table the reader attached to the data, if the model takes one.
@@ -664,6 +674,7 @@ class DescriptionModel(ModelCurve):
         self._sources.pop(slot, None)
         self._spec.unset_dataset(slot)
         self._forget_discovery()
+        self._follow_recorded_scalars()
 
     def set_scalar(self, name: str, value: float) -> None:
         if name not in self.scalar_names():
@@ -761,22 +772,60 @@ class DescriptionModel(ModelCurve):
             except (KeyError, TypeError, ValueError):
                 continue
         self.__dict__["_pending_starts"] = starts
-        # Instrument settings a reader records on the data (the excitation
-        # period of its laser) set the description's scalars until the user
-        # sets them.
-        automatic = self.__dict__.setdefault("_automatic_scalars", {})
+
+    def recorded_scalars(self) -> dict[str, float]:
+        """Values of the description's scalars that a reader recorded with the data.
+
+        Instrument settings (the excitation period of the laser) that hold until the user sets them.
+        """
+        meta = getattr(getattr(self.fit, "data", None), "meta_data", None) or {}
+        found = {}
         for key, scalar in self.presentation.get("meta_scalars", {}).items():
-            if key.startswith("_") or scalar in self._scalars:
+            if not key.startswith("_"):
+                number = _positive(meta.get(key))
+                if number is not None:
+                    found[str(scalar)] = number
+        return found
+
+    def scalar_is_known(self, name: str) -> bool:
+        """Whether the user or the data gave the value, rather than the description's default."""
+        return name in self._scalars or name in self.__dict__.get("_recorded_scalars", {})
+
+    def _follow_recorded_scalars(self) -> None:
+        """Hand the recorded values on, and take back those of data that are gone."""
+        recorded = {
+            name: value
+            for name, value in self.recorded_scalars().items()
+            if name not in self._scalars and name in self.scalar_names()
+        }
+        before = self.__dict__.get("_recorded_scalars", {})
+        if recorded == before:
+            return
+        self.__dict__["_recorded_scalars"] = recorded
+        automatic = self.__dict__.setdefault("_automatic_scalars", {})
+        for name in set(before) | set(recorded):
+            if name in self._scalars:
+                automatic.pop(name, None)
                 continue
-            try:
-                automatic[str(scalar)] = float(meta[key])
-            except (KeyError, TypeError, ValueError):
-                continue
+            if name in recorded:
+                automatic[name] = recorded[name]
+            else:
+                automatic.pop(name, None)
+            value = self.get_scalar(name)
+            if value is not None:
+                self._spec.set_scalar(name, value)
+        self._forget_discovery()
+
+    @property
+    def notes(self) -> list[str]:
+        """What a reader of this fit must know and no number shows; empty when there is nothing."""
+        return []
 
     @property
     def problem(self):
         """The live BFF model, or ``None`` with :attr:`missing` saying why."""
         self._bind_primary()
+        self._follow_recorded_scalars()
         missing = []
         required = list(self._spec.get_dataset_names())
         # An optional measurement can still be needed: a description says

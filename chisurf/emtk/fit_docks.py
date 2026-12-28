@@ -806,6 +806,14 @@ class AnalysisModel:
         )
         return text
 
+    def fit_notes(self) -> str:
+        """What the fit has to say beside its numbers: one note a line."""
+        return "\n".join(str(note) for note in self.info.get("notes") or ())
+
+    @property
+    def no_notes(self) -> bool:
+        return not self.info.get("notes")
+
     @property
     def is_2d(self) -> bool:
         """Whether the fit's data is a 2-D grid (the second range pair applies)."""

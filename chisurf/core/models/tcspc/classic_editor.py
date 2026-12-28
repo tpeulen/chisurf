@@ -31,6 +31,7 @@ from chisurf.core.dataspec.display_binding import (
     validate_display_binding,
 )
 from chisurf.core.fitting.parameter import FittingParameter
+from chisurf.core.support.i18n import tr
 
 #: Polarization scalar value <-> the classic editor's names.
 _POLARIZATIONS = ("vm", "vv", "vh", "vv/vh")
@@ -999,6 +1000,56 @@ class ClassicTCSPCEditor(_Host):
             group = factory()
             groups[key] = group
         return group
+
+    def recorded_scalars(self) -> dict[str, float]:
+        """The period, and the measurement times of the decay and of the background curve.
+
+        The background is scaled by the ratio of the two times. While only one of them is known the
+        ratio would be that time over the default of 1 s, so the unknown one follows: a background
+        without a time counts as measured as long as the decay, as it did when neither was known.
+        """
+        from chisurf.core.models.description import _positive
+
+        found = super().recorded_scalars()
+        meta = getattr(getattr(self.fit, "data", None), "meta_data", None) or {}
+        seconds = _positive(meta.get("acquisition_time_s"))
+        if seconds is not None:
+            found["t_decay"] = seconds
+        if self.has_dataset("background_pattern"):
+            curve = self.datasets.background_pattern
+            of_background = _positive(
+                (getattr(curve, "meta_data", None) or {}).get("acquisition_time_s")
+            )
+            if of_background is not None and ("t_decay" in found or "t_decay" in self._scalars):
+                found["t_background"] = of_background
+            elif seconds is not None:
+                found["t_background"] = seconds
+        return found
+
+    def pile_up_note(self) -> str:
+        """Why the pile-up correction may not mean what it seems to; empty when all is given."""
+        if "pile_up" not in self.scalar_names() or not self.get_scalar("pile_up"):
+            return ""
+        seconds = self.get_scalar("t_decay") or 0.0
+        if not self.scalar_is_known("t_decay"):
+            return tr(
+                "Pile-up is corrected for a measurement time of {seconds:g} s. "
+                "The data do not name one: enter tMeas under Generic."
+            ).format(seconds=seconds)
+        photons = float(np.sum(getattr(getattr(self.fit, "data", None), "y", 0.0)))
+        live = seconds - photons * (self.get_scalar("dead_time") or 0.0) * 1.0e-9
+        pulses = live * 1.0e9 / max(self.get_scalar("period") or 0.0, 1.0e-12)
+        if pulses <= photons:
+            return tr(
+                "Pile-up is not corrected: {photons:.3g} photons need more than the {pulses:.3g} "
+                "pulses of {seconds:g} s. Check tMeas, tDead and the repetition rate."
+            ).format(photons=photons, pulses=max(pulses, 0.0), seconds=seconds)
+        return ""
+
+    @property
+    def notes(self) -> list[str]:
+        note = self.pile_up_note()
+        return [note] if note else []
 
     def _component_key(self, *candidates: str) -> str:
         keys = [g.key for g in self.__dict__.get("_groups", {}).values()]
