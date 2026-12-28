@@ -1,16 +1,33 @@
-# Tttr Splitter
+# Split/Convert
 
-## Load input
-Pick the photon stream to split in the **Input** table: the TTTR files and container streams of the Datasets workspace (files enter ChiSurf by dropping them on the ChiSurf window; *Open in…* on a dataset, or dragging it onto this window, does the same). A container's stream is never cut out of its container, whatever *Keep original* says.
+Convert a photon file (TTTR) to another format, or cut it into parts with a fixed number of photons.
 
-## Choose formats
-Select the input container and desired output container.
+## What goes in
 
-## Set split options
-Choose the chunk size and binning. Disable Split into files for a single output. Keep original protects the source.
+One photon file or one photon stream of a container, from the **Input** table. [Load example](chisurf:example/tttr_splitter) makes a short one.
 
-## Convert or split
-Choose an output folder, then run. The written files appear in the workspace under their input. Batch uses the same settings: select PTU streams in the batch's own **Input** table and press **Use selected** to queue them.
+## Steps
 
-## Panels
-Right-click a dock header to close, reopen, undock, or restore the default layout.
+1. Pick the file in the [Input table](chisurf:tool/tttr_splitter#input) and press **Use selected**.
+2. Choose the [output folder](chisurf:tool/tttr_splitter#output).
+3. Choose **Input format** (**Auto** reads it from the file) and **Output format**.
+4. To cut the file, tick [Split into files](chisurf:tool/tttr_splitter#split) and set **Photons per file [k]** in thousands of photons. Untick it for one output file.
+5. **Micro time binning** joins neighbouring micro-time channels: 2 halves their number.
+6. Press [Convert / Split](chisurf:tool/tttr_splitter#run).
+
+For many files with the same settings, pick them in the **Batch** panel, press **Use selected** and then **Start batch**.
+
+## Results
+
+The files are in the output folder and in the Datasets, under the file they come from. With **Reset macro times** the clock of each part starts at zero; without it, the parts keep the time of the whole measurement, which you need to join them again.
+
+## Problems
+
+- **Keep original** protects the source file. The stream of a container is never removed from it, whatever is set here.
+- Not every format can hold everything: a format without micro times, or with a smaller number of channels, loses them. Open the result in the [Photon Table](chisurf:tool/photon_table) and compare the number of photons.
+- Splitting cuts a burst at the border of two parts. Search bursts in the whole file.
+
+## Learn more
+
+- Theory: [File tools: operations on the container, not the measurement](docs/concepts/file_tools.md)
+- Guide: [Handling TTTR files](docs/guides/12_handling_tttr_files.md)

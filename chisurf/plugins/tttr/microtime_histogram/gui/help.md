@@ -1,16 +1,31 @@
-# Micro-time histogram
+# Histogram-Microtime
 
-Turns photon streams into the decay the TCSPC analysis fits: the micro-times are histogrammed per detector, split into
+Make a fluorescence decay from a photon file, ready for a lifetime fit.
+
+## Steps
+
+1. Pick the [photon streams](chisurf:tool/microtime_histogram#photon_input) and press **Use selected**, or press [Load example](chisurf:example/microtime_histogram).
+2. Choose the detector and its [parallel and perpendicular channels](chisurf:tool/microtime_histogram#parallel_text).
+3. Check the [time step](chisurf:tool/microtime_histogram#dt_ns) (ns per channel). It decides every lifetime.
+4. Press [Compute](chisurf:tool/microtime_histogram#compute) and look at the [decay](chisurf:tool/microtime_histogram#plot).
+5. [Save](chisurf:tool/microtime_histogram#save) it, or **Export dataset to Workspace** to fit it.
+
+Process the sample, the IRF and the background with the same settings.
+
+## What is computed
+
+The micro times are histogrammed per detector, split into
 parallel (VV) and perpendicular (VH) streams, gated by excitation window and optionally by bursts, and written as one
 column.
 
 ## Inputs and options (tab 1)
-- **Generate synthetic demo** writes a deterministic PTU to the application settings cache and replaces queued inputs
+
+- **Load example** writes a deterministic PTU to the application settings cache and replaces queued inputs
   with that file and its synthetic detector definition. It contains 3000 VV and 1500 VH photons, with 32 ps micro-time
   channels and a four-channel FWHM (0.128 ns). This is a control demonstration, not an instrument calibration.
   Press **Compute** separately; no saved setup or measurement file is overwritten.
 - **Run** — **Compute** reads the selected photons in the background; **Save** writes the decay to *Output*; **Save as…**
-  asks for another name; **Transfer to ChiSurf** saves and adds the TCSPC dataset. *Autosave after compute* writes
+  asks for another name; **Export dataset to Workspace** saves and adds the TCSPC dataset. *Autosave after compute* writes
   *Output* once the computation succeeds.
 - **Photon streams** — the **Input** table lists the photon streams of the Datasets workspace (TTTR files, or the
   streams of a `.pto` container); files enter ChiSurf by dropping them on the ChiSurf window. Select streams -- and a
@@ -36,14 +51,29 @@ column.
   clip the VV / VH histogram (the photon Micro-time Shifter instead wraps modulo the TAC period).
 
 ## Detector definition (tab 2)
+
 The full shared detector editor: routing, PIE windows, TTTR reading, G-factor, TAC linearization and optical parameters.
 
-## Outputs
+## Results
+
 The export is the VV bins followed by the VH bins as one integer column. The diagnostic combined trace is VV + 2G VH,
-its FWHM is the width between the integer crossings of half the maximum. Transfer hands the time step, G-factor and
+its FWHM is the width between the integer crossings of half the maximum. It hands the time step, G-factor and
 polarization to the TCSPC workspace.
+
+## Problems
+
+- The decay has two peaks: it contains two excitation pulses (PIE). Choose one *Excitation window*.
+- Fewer counts than expected: the binning or a burst selection leaves photons out; the status line gives the number.
+- Too coarse: with *Binning* the channel must stay much narrower than the IRF.
 
 Further reading: [Microtime histogram workflow](docs/guides/89_microtime_histogram.md),
 [Histogram timing and polarization](docs/concepts/microtime_histogram.md),
 [Decays and correlation curves straight from a photon file](docs/guides/73_tttr_decay_and_correlation.md),
 [TCSPC lifetime fitting](docs/concepts/tcspc_lifetime.md).
+
+## Learn more
+
+- Introduction: [Introduction to fluorescence decays](docs/getting_started/intro_decays.md)
+- Theory: [Micro-time histograms: the decay of a detector, a polarization and a window](docs/concepts/microtime_histogram.md)
+- Guide: [Histogramming micro times per detector and polarization (Histogram-Microtime)](docs/guides/89_microtime_histogram.md)
+- Guide: [Decays and correlation curves straight from a photon file](docs/guides/73_tttr_decay_and_correlation.md)
