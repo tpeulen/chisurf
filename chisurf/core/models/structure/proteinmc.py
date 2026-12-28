@@ -739,10 +739,10 @@ class _NoTrajectoryFile:
 def _temporary_rmf_filename() -> str:
     """Return a writable temporary RMF3 filename."""
     handle, filename = tempfile.mkstemp(suffix=".rmf3")
-    Path(filename).unlink(missing_ok=True)
     import os
 
-    os.close(handle)
+    os.close(handle)  # first: Windows does not delete an open file
+    Path(filename).unlink(missing_ok=True)
     return filename
 
 
