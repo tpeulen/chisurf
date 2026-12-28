@@ -707,7 +707,12 @@ class DescriptionModel(ModelCurve):
         # PDA histogram) is scored by its Poisson deviance, never by the curve's
         # stored errors, which a count histogram only carries as a display aid.
         slot_info = self.presentation.get("datasets", {}).get(self.primary_dataset, {})
-        if slot_info.get("noise") == "poisson":
+        # The same holds for a fit whose own noise model is the Poisson one: the objective here is
+        # what the optimiser minimises, so it must not go on weighting with the stored errors.
+        from chisurf.core.fitting import normalize_noise_model
+
+        chosen = normalize_noise_model(getattr(fit, "noise_model", None))
+        if slot_info.get("noise") == "poisson" or chosen == "poisson":
             ey = None
         x = _coordinates_of(data)
         window = np.zeros(len(y))
