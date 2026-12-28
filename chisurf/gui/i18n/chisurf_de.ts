@@ -89931,6 +89931,18 @@ s (κ): structure parameter (z0 / w0)</source>
             <source>e.g. 50:150;250:350</source>
             <translation>z. B. 50:150;250:350</translation>
         </message>
+        <message>
+            <source>emission</source>
+            <translation>Emission</translation>
+        </message>
+        <message>
+            <source>absorption</source>
+            <translation>Absorption</translation>
+        </message>
+        <message>
+            <source>excitation</source>
+            <translation>Anregung</translation>
+        </message>
     </context>
     <context>
         <name>SimulationSetup</name>
