@@ -179,7 +179,7 @@ def test_the_window_is_clipped_at_the_ends_not_wrapped(jittery):
 # Step
 # --------------------------------------------------------------------------- #
 def test_the_step_drives_the_same_setting_as_the_command(jittery):
-    """The control beside the slider and `mset` must not disagree."""
+    """The control beside the slider and `mplay` must not disagree."""
     view, _frames = jittery
     view.set_frame_step(7)
     assert view.get_frame_step() == 7
