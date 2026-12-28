@@ -299,8 +299,8 @@ class RunStepApp(ImApp):
     def show_help(self) -> None:
         self.help_window.show()
 
-    def remember(self, name: str) -> None:
-        rect = im.get_item_rect()
+    def remember(self, name: str, rect: Any = None) -> None:
+        rect = im.get_item_rect() if rect is None else rect
         if rect is not None:
             self._rects[name] = tuple(rect)
 

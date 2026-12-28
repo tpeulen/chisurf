@@ -178,6 +178,9 @@ class RicsPrecisionApp(ImApp):
             implot.setup_axis_scale(implot.AXIS_X1, implot.SCALE_LOG10)
             implot.setup_axis_scale(implot.AXIS_Y1, implot.SCALE_LOG10)
             implot.setup_legend()
+            # inside the plot: after end_plot() the last item is the legend
+            place = (*implot.get_plot_pos(), *implot.get_plot_size())
+            self.item_rects["plot"] = place
             if series:
                 signature = id(sweep)
                 self._plot_signature = signature
@@ -211,7 +214,6 @@ class RicsPrecisionApp(ImApp):
                 "pixels, too slow and it has already decorrelated."
             )
         )
-        self.item_rects["plot"] = im.get_item_rect()
 
     def draw_numbers(self, box: Any) -> None:
         """The right-hand lower window: the verdict line and the table of numbers."""
