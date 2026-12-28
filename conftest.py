@@ -225,6 +225,22 @@ def _workspace_of_this_file():
 
 
 @pytest.fixture(autouse=True)
+def _no_system_clipboard(monkeypatch):
+    """No test writes into the clipboard of the person who runs the suite, or reads it.
+
+    Copied text and pictures stay in the process (``emtk.clipboard.last_copied``,
+    ``last_copied_image``). A test of the commands themselves patches them after this.
+    """
+    try:
+        from emtk import clipboard  # noqa: PLC0415
+    except Exception:  # noqa: BLE001 - no emtk, no clipboard
+        return
+    monkeypatch.setattr(clipboard, "commands", lambda: [])
+    monkeypatch.setattr(clipboard, "paste_commands", lambda: [])
+    monkeypatch.setattr(clipboard, "image_commands", lambda path: [])
+
+
+@pytest.fixture(autouse=True)
 def _restore_ui_language():
     """Leave the toolkit language as the test found it.
 
