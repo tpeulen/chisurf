@@ -155,6 +155,19 @@ large ν broadens sharp peaks. No error from the noise contains them. Two maxima
 peaks only where the best distribution with one maximum has a χ² higher by more than 4: none of 480
 decays of one peak was split, 240 of 240 pairs were found at 1.5·10⁶ photons, about 18 of 30 at 10⁵.
 
+The example of the tool (1.0 and 4.5 ns, 60:40, 2.4·10⁵ photons, a Gaussian response of 0.15 ns at
+2 ns) over 60 noise draws at the default ν = 0.001:
+
+| Quantity | Truth | Median | Scatter | Stated error (median) | Within one, two stated errors |
+|---|---|---|---|---|---|
+| peak 1: mean | 1.0 ns | 0.94 | 0.15 | 0.12 | 78, 97 % |
+| peak 1: share | 0.60 | 0.61 | 0.045 | 0.049 | 82, 97 % |
+| peak 2: mean | 4.5 ns | 4.50 | 0.08 | 0.11 | 78, 98 % |
+
+At the shortest lifetimes, below the width of a channel, noise often puts a spike that holds no photons.
+Until 28 December it moved the cut between the two peaks or hid the second one: in 10 to 25 % of the
+draws the table gave 2.4 ns ± 0.07 for the peak at 4.5 ns.
+
 ## Start values of the FCS catalogue
 
 50 equations, ten random truths each, 1 % noise, started from the values the program proposes:

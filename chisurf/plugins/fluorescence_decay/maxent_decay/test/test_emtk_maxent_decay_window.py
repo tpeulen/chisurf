@@ -224,6 +224,21 @@ def test_the_decay_and_irf_picked_in_the_workspace_then_run(ui):
     assert m.irf is None and m.result is None
 
 
+def test_the_window_says_when_a_pulse_stands_for_the_response(ui):
+    """Without a response the tool still runs, and says what it assumes."""
+
+    def said():
+        return any("No response is loaded" in str(text[5]) for text in ui.draw().texts)
+
+    y, lamp, dt, t = _problem(n=64)
+    ui.app.model.set_data(t, y, "sample")
+    assert said() and ui.app.model.lamp()[0] == 1.0
+    ui.app.model.select_irf(SimpleNamespace(x=t, y=lamp, name="prompt"))
+    assert not said()
+    ui.click_text("Clear IRF")
+    assert said()
+
+
 def test_a_curve_named_irf_is_the_response_whatever_the_order(ui):
     from test.gui.curve_workspace import add_curve, pick
 
