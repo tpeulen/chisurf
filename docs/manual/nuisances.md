@@ -71,8 +71,15 @@ Two artefacts of the electronics distort a decay. **Pile-up**:
 (**Choose…** takes one of the datasets, **✕** unloads it). **Smoothing**: the window function used to
 smooth the table, over *win-size* channels. **Pile-up**, **DNL** and
 **Reverse** switch the pile-up correction, the DNL correction and reversing the
-table. *tDead* is the instrument dead time used by the pile-up correction.
+table. *tDead* is the instrument dead time (ns) used by the pile-up correction.
 ```
 
 ChiSurf applies both to the model, not to the data. The data keep their counting
 statistics and the error estimates stay valid.
+
+```{warning}
+At present the pile-up factor is computed for a measurement time of 1 s, whatever
+*tMeas* says: *tMeas* reaches only the scaling of the background curve. For a
+measurement of minutes the correction is then too strong. Until this is repaired,
+leave **Pile-up** off for such data ({ref}`concept-tcspc-lifetime-summary`).
+```

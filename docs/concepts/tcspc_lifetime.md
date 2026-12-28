@@ -188,20 +188,26 @@ The count in channel $i$ is not $M_i$ alone. The forward model layers several
 instrument/sample nuisances on the reconvolved decay:
 
 $$
-y_i^{\text{model}} = L_i \cdot \Big\{ \big[\, s\,\mathrm{IRF}_i
-        + (\mathrm{IRF}\otimes I)_i \,\big] \cdot P_i \;+\; b \Big\},
+y_i^{\text{model}} = L_i \cdot \Big\{ n_0\,\big[\, sc\cdot\mathrm{IRF}_i
+        + \Delta t\,(\mathrm{IRF}\otimes I)_i \,\big] \cdot P_i \;+\; bg \Big\},
 $$
 
-- **Scatter $s$** — elastic/Raman scatter arrives with the IRF shape; a scaled
+with the IRF normalised to area 1, the amplitudes of $I(t)$ normalised to
+$\sum_i x_i = 1$, and the channel width $\Delta t$.
+
+- **Scale $n_0$** — the photons per nanosecond at time zero. The decay holds
+  $n_0\langle\tau\rangle_x$ fluorescence photons when all of it lies in the window.
+- **Scatter $sc$** — elastic/Raman scatter arrives with the IRF shape; a scaled
   IRF absorbs it instead of the fit inventing a spurious ultra-short lifetime.
-- **Background $b$** — dark counts and ambient light add a constant offset
-  (measured from a buffer run or fitted).
+  The scattered photons are $n_0\,sc$.
+- **Background $bg$** — dark counts and ambient light add a constant offset per
+  channel (measured from a buffer run or fitted).
 - **Pile-up $P_i$** — high count rates preferentially drop *late* photons,
   shortening the apparent lifetime; corrected per-channel on the model
   ({cite}`coates1968`) so the measured Poisson statistics are preserved. The correction divides
   by the excitation pulses that have not yet produced a detection, so it needs
-  the *measurement time* (nuisance $t_{exp}$) and the *repetition rate* of the
-  run: if the two imply fewer pulses than there are recorded photons the
+  the *measurement time* (`tMeas`), the *repetition rate* (`rep`) and the dead time
+  (`tDead`) of the run: if the two imply fewer pulses than there are recorded photons the
   correction is undefined and is skipped rather than applied.
 - **Differential non-linearity $L_i$** — channel-width variations of the
   time converter, flattened with a linearization table from uncorrelated light
@@ -209,6 +215,14 @@ $$
 
 These are always applied to the *model*, never by pre-correcting the noisy data,
 so the residuals stay Poisson.
+
+```{warning}
+At present the pile-up factor of a decay fit is computed for a measurement time
+of 1 s, whatever `tMeas` says: `tMeas` reaches only the scaling of the
+background curve. For a measurement of minutes the correction is then too
+strong. Until this is repaired, leave **Pile-up** off for such data and keep the
+count rate below a few per cent of the repetition rate.
+```
 
 ## Least squares vs Poisson MLE
 
@@ -240,7 +254,8 @@ $$
 
 $F$ the IRF convolved with $e^{-t/\tau}(1 + (2-3l_1)r_0e^{-t/\rho})$ (VV) and
 $G^{-1}e^{-t/\tau}(1 - (1-3l_2)r_0e^{-t/\rho})$ (VH), $S$ the photons in the
-window, $B$ the background pattern and $\gamma$ its share. So the constant floor
+window, $B$ the background pattern and $\gamma$ its share (the name of the
+estimator's parameter; it is not the detection ratio $\gamma$ of the FRET corrections). So the constant floor
 of a decay -- detector dark counts, the afterpulsing of the detected photons and
 uncorrelated light -- enters only through $B$: Burst MLE takes its flat part from
 the burst decay itself (the gate before the prompt), because a rate measured
@@ -267,7 +282,7 @@ efficiency, $E = 1-\langle\tau\rangle_x^{DA}/\langle\tau\rangle_x^{D}$. The
 intensity- (fluorescence-) weighted lifetime,
 
 $$
-\langle\tau\rangle_f = \frac{\sum_i a_i\tau_i^{2}}{\sum_i a_i\tau_i}
+\langle\tau\rangle_F = \frac{\sum_i a_i\tau_i^{2}}{\sum_i a_i\tau_i}
 \;\ge\; \langle\tau\rangle_x,
 $$
 
@@ -285,12 +300,12 @@ To see how far apart the two averages can be, take equal amplitudes
 $$
 \langle\tau\rangle_x = \frac{0.5+4.0}{2} = 2.25\;\text{ns},
 \qquad
-\langle\tau\rangle_f = \frac{0.5^2+4.0^2}{0.5+4.0} = \frac{16.25}{4.5}
+\langle\tau\rangle_F = \frac{0.5^2+4.0^2}{0.5+4.0} = \frac{16.25}{4.5}
 = 3.61\;\text{ns}.
 $$
 
 Half the *molecules* are short-lived, but they contribute only
-$f_1 = 0.5/4.5 = 11\%$ of the *photons*. Quoting $\langle\tau\rangle_f = 3.61$ ns
+$f_1 = 0.5/4.5 = 11\%$ of the *photons*. Quoting $\langle\tau\rangle_F = 3.61$ ns
 where the FRET formula needs $\langle\tau\rangle_x = 2.25$ ns would understate the
 efficiency badly — with a 4.0 ns donor, $E = 1-2.25/4.0 = 0.44$ against a
 spurious $E = 1-3.61/4.0 = 0.10$. This single confusion is the most common
@@ -300,7 +315,7 @@ error in reported lifetime-based FRET efficiencies.
 :name: fig-lifetime-averages
 :width: 100%
 
-**Two averages of one decay.** *Left:* equal amplitudes of a 0.5 ns and a 4.0 ns species, reconvolved with a 90 ps IRF by {src}`chisurf/core/fluorescence/tcspc/convolve.py#convolve_lifetime_spectrum`, with the two averages marked. *Right:* the same two species weighted the two ways — half the *molecules* are short-lived, but they contribute 11 % of the *photons*. Quoting $\langle\tau\rangle_f$ where the FRET formula wants $\langle\tau\rangle_x$ turns $E = 0.44$ into $E = 0.10$.
+**Two averages of one decay.** *Left:* equal amplitudes of a 0.5 ns and a 4.0 ns species, reconvolved with a 90 ps IRF by {src}`chisurf/core/fluorescence/tcspc/convolve.py#convolve_lifetime_spectrum`, with the two averages marked. *Right:* the same two species weighted the two ways — half the *molecules* are short-lived, but they contribute 11 % of the *photons*. Quoting $\langle\tau\rangle_F$ where the FRET formula wants $\langle\tau\rangle_x$ turns $E = 0.44$ into $E = 0.10$.
 ```
 
 ```{note}
@@ -418,8 +433,102 @@ FRET distance distributions and anisotropy decays are resolved; see
 {doc}`/guides/10_lifetime_anisotropy_fitting` and
 {doc}`/guides/32_nsalex_lifetime`.
 
+(concept-tcspc-lifetime-summary)=
+## Model summary
+
+This is what the fit model `Lifetime` of the experiment TCSPC computes. The
+other decay models (`Lifetime mixture`, the `FRET: …` models, `PDDEM`) replace
+only $I(t)$; everything around it is the same.
+
+**Assumptions.** Each species decays exponentially. The excitation repeats with
+the period $T = 1/$`rep`. The detector counts independent photons, so the
+counts of a channel follow a Poisson distribution. The IRF is the same for
+scatter and for fluorescence except for a shift in time.
+
+**Fitted equation.** For time channel $k$ of width $\Delta t$ (`dt`):
+
+$$
+I(t) = \sum_i x_i\,e^{-t/\tau_i},\qquad \sum_i x_i = 1,
+$$
+
+$$
+m_k = L_k\,\Big\{\,P_k\Big[\,n_0\big(\Delta t\,(r \otimes_T I)_k + sc\cdot r_k\big)
+      + B_k\,\Big] + bg\,\Big\}.
+$$
+
+$r$ is the measured IRF after subtraction of its constant background `lb`, cut
+to the range `IRF_start`…`IRF_stop`, shifted by `ts` channels and then
+normalised to area 1. $\otimes_T$ is the convolution over all earlier pulses
+(**Excitation** *Periodic*) up to the time `stop`. $B_k$ is the measured
+background curve scaled by `tMeas`/`tBg`, if one is chosen. $P_k$ is the
+pile-up factor {cite}`coates1968` and $L_k$ the linearization table; both are 1
+unless switched on in the box **Corrections**.
+
+**Parameters as the program shows them.**
+
+| Box | Name | Symbol | Unit | Meaning |
+|---|---|---|---|---|
+| Lifetimes | `x_L,i` | $x_i$ | 1 | fraction of species $i$; the program normalises the sum to 1 |
+| Lifetimes | `τ_L,i` | $\tau_i$ | ns | lifetime of species $i$ |
+| Convolution | `n_0` | $n_0$ | photons/ns | scale; $n_0\langle\tau\rangle_x$ fluorescence photons |
+| Convolution | `dt` | $\Delta t$ | ns | width of a time channel (from the data) |
+| Convolution | `rep` | $1/T$ | MHz | repetition rate of the laser |
+| Convolution | `stop` | | ns | end of the convolution |
+| Convolution | `IRF_start`, `IRF_stop` | | ns | part of the IRF that is used |
+| Convolution | `lb` | | photons | constant background subtracted from the IRF |
+| Convolution | `ts` | | channels | shift of the IRF against the decay |
+| Convolution | `IRF_w`, `IRF_k`, `IRF_pos` | | ns, 1, ns | width, skewness and position of the synthetic IRF that is used while no measured IRF is chosen |
+| Generic | `sc` | $sc$ | ns | scatter; $n_0\,sc$ scattered photons |
+| Generic | `bg` | $bg$ | photons | constant background per channel |
+| Generic | `tBg`, `tMeas` | | s | measurement times of the background curve and of the decay |
+| Generic | `#Ph_B`, `#Ph_F` | | photons | computed: photons of the background (the scaled background curve plus `bg` in every channel) and the rest, the fluorescence |
+| Corrections | `tDead` | | ns | dead time, for the pile-up factor |
+| Corrections | `win-size` | | channels | smoothing window of the linearization table |
+| (result) | `<tau>x`, `<tau>F` | $\langle\tau\rangle_x$, $\langle\tau\rangle_F$ | ns | the two average lifetimes |
+
+**Objective.** By default the sum of squared weighted residuals,
+$\chi^2 = \sum_k (y_k - m_k)^2/\sigma_k^2$ over the fit range, with
+$\sigma_k = \sqrt{y_k}$ and $\sigma_k = 1$ for empty channels. The setting
+`tcspc.noise_model: poisson` replaces it by the Poisson deviance $2I^*$
+{cite}`maus2001` ({ref}`concept-fitting-objectives`).
+
+**Uncertainty.** The column *Error* of the parameter table comes from the
+curvature of $\chi^2$ at the optimum. It is a first hint only. For numbers to
+publish use **Sample…** or a parameter scan
+({ref}`concept-parameter-uncertainty`).
+
+**Corrections and their order.** (1) IRF: background `lb`, range, shift `ts`,
+normalisation. (2) Convolution with $I(t)$. (3) Scatter added. (4) Scale $n_0$.
+(5) Background curve added. (6) Pile-up. (7) Constant background `bg` added.
+(8) Linearization table multiplied. The order matters: the constant background
+is not piled up, and the linearization acts on everything.
+
+**Where the model fails.** Lifetimes closer than a factor of about two cannot
+be told apart; a distribution of lifetimes is fitted as two or three
+exponentials that mean nothing by themselves. A wrong `ts` or an IRF taken at
+another wavelength biases lifetimes below the IRF width. At count rates above
+a few per cent of the repetition rate pile-up shortens all lifetimes unless it
+is corrected. A decay longer than the period needs **Excitation** *Periodic*
+and the right `rep`.
+
+**Checked.** A simulated decay (0.6 × 4 ns + 0.4 × 1 ns, 2048 channels of
+16 ps, 31.25 MHz, 357 529 photons) was evaluated in the program at the true
+parameters and compared with the equation above computed separately: mean
+deviation −0.02 %, largest 0.22 % (at the rising edge, from the integration
+rule of the convolution). The fit returned 3.97 ns and 0.95 ns with fractions
+0.60 and 0.40, $\chi^2_r$ = 1.08.
+
+**Module.** The curve is computed by the node `TCSPCDecay` of IMP.bff from the
+description `tcspc_lifetime`; ChiSurf's side is
+{src}`chisurf/core/models/description.py` and
+{src}`chisurf/core/models/tcspc/classic_editor.py`.
+
+**References.** {cite}`oconnor1984`, {cite}`becker2005`, {cite}`coates1968`,
+{cite}`maus2001`.
+
 ## See also
 
+- Introduction: {ref}`intro-decays`. Symbols: {ref}`symbols-and-units`.
 - Fundamentals: {ref}`fundamentals-photon-counting` (the measurement and its
   limits) · {ref}`fundamentals-photon-statistics` (weighting, $\chi^2_r$,
   residuals) · {ref}`fundamentals-lifetime-quantum-yield` (the rate picture and

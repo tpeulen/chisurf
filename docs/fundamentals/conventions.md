@@ -39,10 +39,10 @@ sections after the table translate from the notation of other authors.
 | $x_i$ | fraction of species $i$ | 1 | `x_L,i` |
 | $\langle\tau\rangle_x$, $\langle\tau\rangle_F$ | species-weighted and fluorescence-weighted average lifetime | ns | `<tau>x`, `<tau>F` |
 | $\mathrm{IRF}(t)$ | instrument response function | photons | **IRF** |
-| $n_0$ | number of photons of the model (its scale) | photons | `n_0` |
-| | scattered light, as a fraction of the IRF | 1 | `sc` |
-| | constant background per time channel | photons | `bg` |
-| | time shift of the IRF | time channels | `ts` |
+| $n_0$ | scale of the model: photons per nanosecond at time zero; $n_0\langle\tau\rangle_x$ is the number of fluorescence photons | photons/ns | `n_0` |
+| $sc$ | scattered light: the IRF of area 1 times $sc$ is added to the decay; $n_0\,sc$ is the number of scattered photons | ns | `sc` |
+| $bg$ | constant background per time channel | photons | `bg` |
+| $ts$ | time shift of the IRF | time channels | `ts` |
 | | width of a time channel; laser repetition rate | ns; MHz | `dt`; `rep` |
 | **Anisotropy** | | | |
 | $r(t)$ | anisotropy decay | 1 | |
