@@ -105,6 +105,10 @@ molecules, dark counts, scattered light.
 * **alpha and delta need 20 bursts** of donor-only and acceptor-only molecules each. With fewer, the
   value that was there is kept, and the status line says so. An alpha left at 0 moves every
   efficiency: 17 donor-only bursts gave E 0.38 instead of 0.25.
+* **"Not identified; retained value" is not always the starting value.** When a first round takes
+  bursts for donor only and the last round does not, alpha keeps the number of the first round: with
+  40 molecules in the box 0.293 (truth 0.08, start 0). The cause is in tttrlib,
+  `auto_calibrate_iterate`: a round that does not identify a factor leaves it as it is.
 * **With fewer than 500 bursts, gamma scatters by about 7 %** from measurement to measurement. The
   uncertainty shown is somewhat too small there (0.033 to 0.039, found 0.05).
 * **At 40 MHz a 4 ns decay reaches into the delayed window.** The donor tail there counts as directly
