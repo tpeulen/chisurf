@@ -387,7 +387,7 @@ def test_a_burst_run_of_the_workspace_opens_by_its_address(make, tmp_path, monke
             time.sleep(0.05)
         assert app.model.has_data, app.model.error
         assert app.model.source.size == 120
-        assert app.model.path == run.address
+        assert pathlib.Path(app.model.path) == pathlib.Path(run.address)
         assert (
             app.panel.dataset_identifier
             == f"{pathlib.Path(run.address).parent.stem}: {pathlib.Path(run.address).name}"
