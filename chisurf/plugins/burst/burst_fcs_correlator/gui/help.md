@@ -1,39 +1,39 @@
-# Burst-wise FCS Correlator
+# Burst-wise FCS
 
-The **Burst-wise FCS Correlator** computes multi-tau fluorescence correlation spectroscopy (FCS) curves directly from segmented single-molecule bursts across selected detector channel pairs.
+Correlate only the photons of single-molecule bursts, to get the diffusion time of the molecules in a population without the solvent between the bursts.
 
----
+## What goes in
 
-## Overview
+- A burst run from the [Input section](chisurf:tool/burst_fcs_correlator#workspace_input_rows).
+- Channel pairs: from a detector setup or a file with channel pairs, picked the same way, or entered in the table.
 
-Unlike continuous FCS which computes autocorrelations across an entire photon stream, Burst-wise FCS isolates photons belonging to individual bursts (optionally with microsecond time padding), preventing baseline dilution and long-tail artifacts from inter-burst solvent delays.
+[Load example](chisurf:example/burst_fcs_correlator) brings simulated bursts with a known diffusion time.
 
----
+## Steps
 
-## Correlator Parameters
+1. Pick the burst run and press **Use selected**.
+2. Check the [channel pairs](chisurf:tool/burst_fcs_correlator#pairs). The same channel on both sides gives an autocorrelation, two different ones a cross-correlation.
+3. Set **Padding** (ms), the time before and after each burst that is correlated too, and, if needed, the points per cascade (**FCS bins**) and the number of **Cascades**. **Fine grid** also uses the micro times, for lag times below the laser period.
+4. Press [Run FCS](chisurf:tool/burst_fcs_correlator#run).
+5. Click a row of the [curves](chisurf:tool/burst_fcs_correlator#curves) to see it.
+6. Choose the [fit](chisurf:tool/burst_fcs_correlator#fit_mode) and drag the two lines of the [fit window](chisurf:tool/burst_fcs_correlator#fit_min_line).
 
-- **FCS bins (B)**: Number of linear correlation bins per cascade tier (default: 3).
-- **Cascades**: Total cascade levels used in the multi-tau correlator (default: 20).
-- **Padding (ms)**: Additional photon stream duration before and after each burst included in the correlation window.
-- **Fine grid**: Enable high-resolution micro-time correlation for resolving ultra-fast photophysical dynamics (antibunching/triplet).
+## Results
 
----
+- **Simple** fits one diffusing species: $G(\tau) = b + G_0 (1 + \tau/\tau_D)^{-1} (1 + \tau/(S^2\tau_D))^{-1/2}$ with the axial ratio S = 3.5 fixed. It has no term for blinking: start the fit window above the triplet time, a few µs.
+- **MaxEnt** gives a distribution of diffusion times instead of one value.
+- **None** shows the curve only.
 
-## Fitting Modes
+Diffusion times are written to the container of the measurement. They are times, not diffusion coefficients: convert them with the size of your focus in the [FCS Calculator](chisurf:tool/fcs_calculator).
 
-1. **None**: Display computed raw correlation curves $G(\tau)$ without analytical fitting.
-2. **Simple**: Fit single-species 3D Brownian diffusion with an offset $b$ and the axial ratio $S = 3.5$ fixed. There is no triplet term, so set **t_min** above the triplet time (a few µs) to keep blinking out of the fit:
-   $$G(\tau) = b + G_0 \left(1 + \frac{\tau}{\tau_D}\right)^{-1} \left(1 + \frac{\tau}{S^2 \tau_D}\right)^{-1/2}$$
-3. **MaxEnt**: Non-parametric Maximum Entropy inversion yielding a continuous diffusion-time distribution $P(\tau_D)$.
+## Problems
 
----
+- One burst has too few photons for a reliable curve. Compare the average of many bursts, not single values.
+- The diffusion time grows with the padding or is close to the burst duration: the curve is cut by the length of the burst. Compare samples only with equal settings.
+- Bursts are selected for being long and bright. Their diffusion time is not that of all molecules in the solution.
 
-## Actions
+## Learn more
 
-- **Run FCS** / **Stop**: correlates every ticked burst file with every ticked channel pair; Stop cancels between files and keeps the previous results.
-- **Load example**: writes a small seeded demonstration photon stream and burst table and adds them, so the guide can be walked without data.
-- **Input**: the burst runs of the measurement containers in the Datasets workspace (drop a measurement on the ChiSurf window; a run shows under its photon stream). Select runs and press **Use selected** — *Open in…* or dragging rows onto this window does the same; each run is correlated and the diffusion times go back into its container. A detector setup or channel-pairs file in the workspace gives the channel pairs the same way. **All**, **None**, **Remove** and **Clear** manage the list.
-- **Channel pairs**: a table of pairs (routing channels A and B, micro-time gates); equal sides give an auto-correlation. **Pairs of the setup** (Detector setup tab) builds them from a detector setup.
-- **Curves**: every burst and pair with its diffusion time; filter by file or pair name and select a row to plot it. **Export curves...** writes JSON.
-- **Fit window**: drag the two vertical lines on the correlation plot (or type **t_min** and **t_max**) to constrain the fit; the wheel zooms a plot.
-- **Settings files**: **Save settings...** writes the correlator and fit settings as JSON; drop a saved file on ChiSurf and pick it (a setup row) to load it back. **Save pairs...** does the same for the channel pairs.
+- Introduction: [Introduction to fluorescence correlation spectroscopy](docs/getting_started/intro_fcs.md)
+- Theory: [FCS: the correlation curve and its models](docs/concepts/fcs_correlation.md)
+- Guide: [FRET-FCS](docs/guides/16_fret_fcs.md)

@@ -16,12 +16,12 @@ from __future__ import annotations
 
 import pathlib
 import re
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 
 from chisurf.plugins.core.help.api import markdown as md_api
 from chisurf.plugins.core.help.api import toc as toc_api
 
-__all__ = ["Index", "excerpt", "rank"]
+__all__ = ["Index", "excerpt", "rank", "tool_hits"]
 
 
 class Index:
@@ -142,3 +142,32 @@ def rank(nodes: Iterable, query: str, index: Index | None = None, limit: int = 4
         )
     results.sort(key=lambda hit: (-hit["score"], hit["node"].title))
     return results[:limit]
+
+
+def tool_hits(query: str, translate: Callable[[str], str] = str, limit: int = 5) -> list[dict]:
+    """The tools *query* finds by name or keyword, as hits like those of :func:`rank`.
+
+    A reader who types "anisotropy" wants the tool as much as the theory; the hit opens the tool's
+    page of the reference, which leads into the program.
+    """
+    from chisurf.core.support.program_links import help_file, tool_path, tools
+    from chisurf.core.support.tool_search import find_tools
+
+    known = tools()
+    root = toc_api.repository_root() / "docs" / "reference" / "plugins"
+    hits = []
+    for tool in find_tools(known.values(), query, translate)[:limit]:
+        page = root / f"{tool}.md"
+        path = page if page.is_file() else help_file(tool)
+        if path is None:
+            continue
+        hits.append(
+            {
+                "node": None,
+                "path": str(path),
+                "title": f"{translate(tool_path(tool)[-1])} — {' → '.join(tool_path(tool)[:-1])}",
+                "score": 0,
+                "excerpt": str(known[tool].get("description") or ""),
+            }
+        )
+    return hits

@@ -242,7 +242,7 @@ class BurstSelectionNativeApp(TourTarget, ImApp):
         self.help_window = EmTkHelpWindow(
             title="Burst Selection - Help & Reference",
             resource=HERE / "help.md",
-            owner=self.model,
+            owner=self,
             on_start_guide=self.start_guide,
             size=(720.0, 540.0),
         )
@@ -250,7 +250,7 @@ class BurstSelectionNativeApp(TourTarget, ImApp):
             steps=self._guide_steps(),
             get_target_rect=lambda k: self.item_rects.get(k) or self.form.rects.get(k),
             on_step_change=self._tour_step,
-            owner=self.model,
+            owner=self,
             wait_for_controls=True,
         )
         self.form.on_used = self._used

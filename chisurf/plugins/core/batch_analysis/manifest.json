@@ -5,6 +5,7 @@
     "formats": "*"
   },
   "display_name": "Tools:Wizards:Batch Analysis",
+  "keywords": ["many files", "series", "automate", "queue", "model comparison", "BIC", "AIC"],
   "description": "Apply one pre-optimised template fit to many datasets or files in one pass and export the consolidated results (CSV, DOCX report, per-run ZIP).",
   "authors": [
     "Thomas-Otavio Peulen"

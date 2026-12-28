@@ -10,7 +10,7 @@
       "title": "Start with a stack whose answer you know",
       "text": "<b>Load example</b> writes a bead stack that drifts by exactly (2, −1) px per frame and measures it, so you can check the tool against the truth before you trust it on your own data.",
       "target": {"name": "load_example"},
-      "await": {"hint": "Press <b>🧪 Load example</b>."}
+      "await": {"hint": "Press <b>Load example</b>."}
     },
     {
       "title": "Load the stack",

@@ -630,7 +630,7 @@ class App:
             owner=gui,
             on_start_guide=self.start_guide,
         )
-        gui.on_used = self.tour.notify_used
+        gui.on_used = self._used
         self.io = emtk.IO()
         self.storage: dict[Any, Any] = {}
         #: The dialog is its own frame, drawn after the panels have flushed, so
@@ -687,6 +687,13 @@ class App:
         self.menubar = MenuBar(list(self.menus.values()))
         self.box = (0.0, 0.0, 0.0, 0.0)
         self.panels: dict[str, tuple] = {}
+
+    def _used(self, control: str) -> None:
+        """A control was used: the tour hears it under the control's name and the tour's own."""
+        self.tour.notify_used(control)
+        for target, name in TOUR_TARGETS.items():
+            if name.split(".")[0] == control:
+                self.tour.notify_used(target)
 
     @property
     def item_rects(self) -> dict[str, tuple]:

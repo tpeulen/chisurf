@@ -250,7 +250,7 @@ class AlexApp(TourTarget, ImApp):
 
     def used(self, name):
         """A field was committed or an action pressed: the tour is told, a committed path loads."""
-        self.guide.notify_used("timing" if name in ("alex_period", "period_shift") else name)
+        self.guide.notify_used(name)
         if name == "input_file":
             path = str(self.model.input_file).strip()
             if path and path != self.loaded_path:

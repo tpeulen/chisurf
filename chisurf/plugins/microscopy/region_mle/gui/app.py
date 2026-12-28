@@ -196,7 +196,9 @@ class RegionMleApp(ImApp):
         if self._job_method == "load_demo":
             self.tour.notify_used("load_example")
         elif self._job_method in ("preview_regions", "run") and self.model.molecule_entries():
-            self.tour.notify_used("Preview")
+            self.tour.notify_used("Preview")  # a run shows the regions, too
+            if self._job_method == "run":
+                self.tour.notify_used("Run")
 
     def _used(self, name: str) -> None:
         # The example step waits for the loaded field (released in _job_finished), not
@@ -210,6 +212,7 @@ class RegionMleApp(ImApp):
         rects = self.form.rects
         for key, name in (
             ("Preview", "request_preview"),
+            ("Run", "request_run"),
             ("Regions", "Regions.fold"),
             ("Fit (Fit23)", "Fit (Fit23).fold"),
         ):

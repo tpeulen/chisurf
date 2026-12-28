@@ -2,6 +2,7 @@
   "id": "boarding",
   "version": "1.0.0",
   "display_name": "Help:Boarding Wizard",
+  "keywords": ["first start", "setup wizard", "getting started", "welcome"],
   "single_instance": true,
   "icon": "🧭",
   "description": "Startup onboarding wizard for first-run ChiSurf configuration.",
@@ -27,5 +28,6 @@
     "setup_channel_definition": "*",
     "formats": "*"
   },
-  "menu_hidden": true
+  "menu_hidden": true,
+  "opened_from": "setup"
 }

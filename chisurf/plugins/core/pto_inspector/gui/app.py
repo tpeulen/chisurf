@@ -183,7 +183,7 @@ class PtoInspectorApp(TourTarget, ImApp):
         )
         self.help = EmTkHelpWindow(
             tr("Help"),
-            resource=Path(__file__).with_name("help_emtk.md"),
+            resource=Path(__file__).with_name("help.md"),
             owner=self,
             on_start_guide=self.tour.start,
         )

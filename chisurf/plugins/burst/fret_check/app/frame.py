@@ -76,9 +76,13 @@ WELCOME = (
 
 def _help_guide():
     try:
-        from emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow  # noqa: PLC0415
-    except Exception:  # noqa: BLE001 - an older emtk without it
-        return None, None
+        # ChiSurf's own follow links into the program; the page on the web has only emtk's.
+        from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow  # noqa: PLC0415
+    except ImportError:
+        try:
+            from emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow  # noqa: PLC0415
+        except ImportError:  # an older emtk without it
+            return None, None
     return EmTkHelpWindow, EmTkGuidedTour
 
 

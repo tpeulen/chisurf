@@ -5,6 +5,7 @@
     "formats": "*"
   },
   "display_name": "Setup:FCS Definitions",
+  "keywords": ["correlation channels", "FCS setup", "detector pairs"],
   "description": "Define which detector channels are correlated with which, per detector setup.",
   "authors": [
     "Thomas-Otavio Peulen"
@@ -14,6 +15,7 @@
   ],
   "icon": "📡",
   "menu_hidden": true,
+  "opened_from": "setup",
   "statefulness": {
     "enabled": true,
     "window": {

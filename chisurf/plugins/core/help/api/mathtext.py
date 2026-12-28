@@ -490,6 +490,12 @@ _HTML_SYMBOLS = {
     "Psi": "Ψ",
     "Omega": "Ω",
     "times": "×",
+    "otimes": "⊗",
+    "oplus": "⊕",
+    "lceil": "⌈",
+    "rceil": "⌉",
+    "lfloor": "⌊",
+    "rfloor": "⌋",
     "cdot": "·",
     "cdots": "⋯",
     "ldots": "…",
@@ -681,6 +687,8 @@ _HTML_FONTS = {
 #: Relations and binary operators, which read as cramped without air round them.
 _SPACED_SYMBOLS = {
     "×",
+    "⊗",
+    "⊕",
     "·",
     "≈",
     "∝",
@@ -833,6 +841,8 @@ def _inline_command(text: str, index: int) -> tuple[str, int]:
         return symbol + following, index
     if name in _HTML_OPERATORS:
         return _HTML_OPERATORS[name] + following, index
+    if name == "bmod":
+        return "&#8201;mod&#8201;", index
     if name in _HTML_FUNCTIONS:
         return name + following, index
     if name in ("frac", "tfrac", "dfrac", "cfrac"):

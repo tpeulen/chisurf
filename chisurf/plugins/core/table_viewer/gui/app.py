@@ -443,6 +443,17 @@ class TableViewerApp(ImApp):
         self._select_active = True
         self.request_frame()
 
+    def load_example(self):
+        """Open the example table: the bursts of a made-up measurement."""
+        from ..demo import make_demo
+
+        try:
+            self.open_data(str(make_demo()))
+        except OSError as exc:
+            self.message = f"{tr('Could not write the example')}: {exc}"
+            return
+        self.tour.notify_used("load_example")
+
     def close_tab(self, tab):
         if tab not in self.tabs:
             return
@@ -476,6 +487,7 @@ class TableViewerApp(ImApp):
                     flags=flags,
                     on_close=lambda tab=tab: self.close_tab(tab),
                 )
+                im.set_item_tooltip(tr("One table. Right-click closes the tabs beside it."))
                 if im.begin_popup_context_item(f"table_tab_menu_{tab.serial}"):
                     if im.menu_item("Close tabs to the left"):
                         self.close_tabs_side(tab, "left")
@@ -542,7 +554,12 @@ class TableViewerApp(ImApp):
                 im.set_item_tooltip(tab.address)
             im.end_tab_bar()
         elif not self.tabs:
-            im.text_wrapped(self.status)
+            im.text_wrapped(self.message or self.status)
+            if action_button(
+                "example", tooltip=tr("Open a small table of made-up bursts, to try the viewer on.")
+            ):
+                self.load_example()
+            self.item_rects["load_example"] = im.get_item_rect()
         im.end()
         if self.dialog is not None:
             pressed = self.dialog_window.begin((0.0, 0.0, *vp.size))

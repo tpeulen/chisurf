@@ -345,7 +345,7 @@ def test_help_resource_ships_next_to_the_view_spec():
     help_md = vm._view_json.parent / "help.md"
     assert help_md.is_file()
     text = help_md.read_text()
-    for expected in ("Workflow", "Pearson", "Manders", "Costes", "van Steensel"):
+    for expected in ("Steps", "Pearson", "Manders", "Costes", "van Steensel"):
         assert expected in text
 
 

@@ -179,10 +179,10 @@ and an iMSD width readout are not implemented yet.
 
 **The frame time is a silent multiplier.** It converts $\Delta$ into seconds, so
 every $D$ derived from frame lags scales with it. With **Frame dur** left at
-zero, ChiSurf estimates it as
-(lines per frame) × (line time) when you leave it at zero, which is exact only if
-the scanner has no inter-frame dead time. A 20 % dead time you did not account
-for is a 20 % error in $D$ — set it explicitly when it matters.
+zero, ChiSurf measures it from the scanner's markers in a photon file. An image
+file has none: there it is (lines per frame) × (line time), which is exact only if
+the scanner loses no time between two frames. A frame time that is 20 % too short
+gives a $D$ that is 25 % too high, so enter it when you load images.
 
 **High lags are the noisiest data.** A stack of $n$ frames yields only
 $n - \Delta$ frame pairs at lag $\Delta$. The last few lags of a long carpet are
@@ -205,7 +205,7 @@ information is all in the pixel/line lags.
 
 **Bleaching looks like slow diffusion.** A monotonic intensity decay across the
 stack adds a slow decay to the frame-lag axis that no diffusion model should be
-asked to absorb. Use the reader's **Subtract avg** (`frame` or `stack`), and
+asked to absorb. Set the reader's **Subtract avg** to *Mean of each frame*, and
 be suspicious of a fitted $D$ that depends strongly on how many frame lags you
 included.
 

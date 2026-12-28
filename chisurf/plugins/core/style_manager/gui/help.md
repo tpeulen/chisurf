@@ -1,17 +1,25 @@
 # Styles
 
-ChiSurf's appearance is an emtk style sheet: a small CSS dialect that sets the
-colours and spacing emtk draws every control with. This panel edits those
-files and applies one.
+Change the colours and distances of the windows with a style sheet, a text file with rules like those of web pages (CSS).
+
+## Steps
+
+1. Choose a [Style file](chisurf:tool/style_manager#style_file).
+2. Press [Apply](chisurf:tool/style_manager#apply). The window changes at once, and the style is used at the next start.
+3. To change it, edit the [text](chisurf:tool/style_manager#style_source) and look at the preview.
 
 ## Choosing a style
 
-**Style File** lists the `.css` files in your ChiSurf settings directory. The
+**Style file** lists the `.css` files in your ChiSurf settings directory. The
 shipped ones are copied there on first run, so editing one never touches the
 installation and you can always get the originals back.
 
 **Apply** saves the file, restyles the running window at once, and records it as
 your style so it comes back the next time you start.
+
+## Results
+
+The style is one of your settings. It changes how the program looks, not the plots you export.
 
 ## Editing
 
@@ -50,19 +58,19 @@ refused. **Save** writes without applying, so you can work on a style you are
 not using. **Open** and **Save As** reach files outside the list; unsaved
 changes ask before another style is opened.
 
-## Starting over
+## Problems
 
-**Clear All Styles** deletes the `.css` files in your settings directory and
+**Reset styles** deletes the `.css` files in your settings directory and
 restores the shipped ones. Anything you wrote there is lost, so copy it out
 first if you want to keep it.
-
-## A caution
 
 A style sheet can make things unreadable — text the same colour as its
 background. If you apply one and cannot see enough to fix it, delete the file
 from your settings directory and restart; ChiSurf falls back to the default
 appearance.
 
-## Further reading
+## Learn more
 
-- [Settings reference](docs/reference/settings.md)
+- Theory: [The application shell: settings, interface, account and help](docs/concepts/application_shell.md)
+- Guide: [The Settings window: one list, every settings panel](docs/guides/97_settings_hub.md)
+- Manual: [ChiSurf Global Settings](docs/reference/settings.md)

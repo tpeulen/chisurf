@@ -387,6 +387,8 @@ def test_help_is_substantive_and_links_live(plugin: GuiPlugin):
     """
     import re
 
+    from chisurf.core.support import program_links
+
     text = plugin.help_file.read_text(encoding="utf-8")
     assert len(text) >= _MIN_HELP_CHARS, (
         f"{plugin.relative}/help.md is {len(text)} characters — that is a stub. "
@@ -399,6 +401,10 @@ def test_help_is_substantive_and_links_live(plugin: GuiPlugin):
         if link.startswith(("http://", "https://", "doi:", "#", "mailto:")):
             continue
         if re.match(r"^10\.\d{4,}/", link):
+            continue
+        if program_links.is_program_link(link):  # into the program: a tool, a control, an example
+            if program_links.problem(program_links.parse(link)):
+                broken.append(link)
             continue
         target = (_ROOT / link.split("#")[0]).resolve()
         if not target.exists():

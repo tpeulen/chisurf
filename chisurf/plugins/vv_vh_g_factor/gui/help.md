@@ -1,17 +1,40 @@
-# VV/VH detector calibration
+# VV/VH G-Factor Calculator
 
-Pick the fast-rotating reference in the **Reference standard** input (the Datasets workspace lists the VV/VH files dropped on the ChiSurf window) to determine G from tail matching; the slow reference and the batch decays come from their own inputs the same way. Tail/background bounds and fractional VH shifts use TAC-bin units. Core calculations remain the canonical VV/VH backend.
+Determine from reference dyes how your setup treats the two polarizations: the ratio G of the detection efficiencies, and the factors l₁ and l₂ by which the objective mixes the polarizations. You need them for every anisotropy.
 
-**Load example** loads simulated references whose answer is known: G = 1.2, l1 = 0.020 and l2 = 0.045 (a fast dye, a slow protein with ρ 16 ns and r0 0.38, τ 4 ns, and two batch decays that also serve as slow references). Tail matching should return G within its SD of 1.2 and, with l1 and l2 linked, a common value near their mean of 0.033.
+## What goes in
 
-## Slow-reference mixing
-A slow protein reference provides a lifetime estimate (the mean time after the maximum of the decay, corrected for the end of the window) and the Perrin steady-state anisotropy. Only linked l1 = l2 can be determined from one steady-state observable; the errors of l1 and l2 come from the counts and the error of G; invalid automatic estimates outside [0, 0.5] are shown but not applied. Manual G, lifetime, steady anisotropy and linked-mixing overrides are explicit controls.
+- **Reference standard**: the VV/VH decay of a small, freely rotating dye (for example Rhodamine 110 in water).
+- **Slow reference** (for l₁ and l₂): the VV/VH decay of a protein or dye that rotates slowly and whose fundamental anisotropy and rotation time you know.
+- Samples to correct with the result.
 
-## Outputs
-Export calibration JSON or apply a frozen current calibration to a batch of VV/VH decays and save the resulting anisotropy table. Archive uses the existing MMFDB calibration/provenance RPC, preserving corrected traces and the reference source.
+[Load example](chisurf:example/vv_vh_g_factor) loads simulated references with G = 1.2, l₁ = 0.020 and l₂ = 0.045.
 
-## Further reading
+## Steps
 
-- [Time-resolved fluorescence anisotropy](docs/concepts/anisotropy.md)
-- [Fluorescence lifetime and anisotropy decay fitting](docs/guides/10_lifetime_anisotropy_fitting.md)
-- [The G-factor of a polarised setup](docs/guides/91_vv_vh_g_factor.md)
+1. Pick the [fast reference](chisurf:tool/vv_vh_g_factor#reference.workspace_input_rows) and press **Use selected**.
+2. Set the range of the [tail](chisurf:tool/vv_vh_g_factor#parameter_rows) and of the background, in micro-time channels. The tail must start when the dye has lost its orientation, 5 to 10 times its rotation time after the pulse.
+3. Move VH with **VH shift** until both rising edges coincide.
+4. Pick the [slow reference](chisurf:tool/vv_vh_g_factor#slow.workspace_input_rows) and enter **rho** (ns), **tau** (ns) and **r0**.
+5. [Export](chisurf:tool/vv_vh_g_factor#export) the calibration, or apply it to a list of samples and save the table of anisotropies.
+
+## Results
+
+- **G** is the ratio of the two channels in the tail, where the anisotropy is zero. The two curves must lie on each other there.
+- **l₁** and **l₂** follow from the steady-state anisotropy of the slow reference, which is known from r₀, lifetime and rotation time (Perrin equation). One number cannot give two unknowns: the tool determines one common value l₁ = l₂. In the example it is 0.033, the mean of the two.
+
+Errors come from the number of photons and, for l₁ and l₂, from the error of G.
+
+## Problems
+
+- G changes when you move the start of the tail: the dye still has an orientation there, or the background is wrong.
+- A value of l₁ outside 0 to 0.5 is shown but not used. Check r₀ and the rotation time of the reference.
+- G belongs to one setup: a new filter, dichroic mirror or alignment needs a new measurement.
+
+## Learn more
+
+- Introduction: [Introduction to fluorescence decays](docs/getting_started/intro_decays.md)
+- Theory: [Time-resolved fluorescence anisotropy](docs/concepts/anisotropy.md)
+- Guide: [The G-factor of a polarised setup (VV/VH G-Factor Calculator)](docs/guides/91_vv_vh_g_factor.md)
+- Guide: [Fluorescence lifetime and anisotropy decay fitting](docs/guides/10_lifetime_anisotropy_fitting.md)
+- Manual: [g-factor and depolarisation factors from two dyes](docs/manual/anisotropy_g_factor.md)

@@ -2,6 +2,7 @@
   "id": "ptu_alex_creator",
   "version": "2.0.0",
   "display_name": "Tools:Photon data:ALEX Creator",
+  "keywords": ["us-ALEX", "alternation", "micro time", "fold", "convert ptu", "period"],
   "description": "Convert ALEX macro-time modulation into micro-time (single, batch or merged) \u2014 the one ALEX\u2192PIE converter \u2014 writing TTTR files or .pto containers, for PIE-style analysis of .sm and other TTTR files.",
   "authors": [
     "Thomas-Otavio Peulen"

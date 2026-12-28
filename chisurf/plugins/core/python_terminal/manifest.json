@@ -2,6 +2,7 @@
   "id": "python_terminal",
   "version": "1.0.0",
   "display_name": "Tools:System:Python Terminal",
+  "keywords": ["console", "script", "IPython", "command line"],
   "icon": "🐍",
   "description": "ChiSurf's built-in Python console as a terminal pane: tmux-style tabs, splits and floating windows around the console engine.",
   "authors": [

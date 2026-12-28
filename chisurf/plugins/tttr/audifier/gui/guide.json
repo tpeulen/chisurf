@@ -1,26 +1,65 @@
 {
   "_comment": "Guided tour for the TTTR audifier. Steps point at real controls; the ones with an await wait until the user presses the control.",
   "steps": [
-    {"title": "What the audifier does",
-     "text": "It turns a photon stream into sound and shows the same stream as a waterfall: macro-time (when) against micro-time or lifetime (how long after the pulse), each detector in its own colour. Louder means more photons.<br/><br/>Seven steps; you press the buttons, the tour only points at them.",
-     "target": {}},
-    {"title": "Load a stream",
-     "text": "Press <b>Load example</b> to generate a deterministic demonstration measurement (a µs-ALEX stream with bursts on two detectors) in the settings cache and open it — no file of your own needed. Your own measurements are picked in the <b>Photon stream</b> tab: the workspace's photon streams, where files dropped on the ChiSurf window land. A Becker &amp; Hickl <i>.spc</i> needs its subtype chosen in the <b>Detector setup</b> window first (File Type).",
-     "target": {"name": "load_example"}, "await": {"hint": "Press <b>Load example</b>."}},
-    {"title": "Detectors and colours",
-     "text": "<b>Detector colours</b> lists the detectors of the setup. <b>Show</b> includes one in the waterfall; double-click its colour to type another (#rrggbb).",
-     "target": {"name": "detector_rows"}, "window": "mixer"},
-    {"title": "Channel notes",
-     "text": "Every routing channel plays its own chord. In <b>Channel notes</b> switch channels on and off, set pitch, gain and micro-time gate, and choose the chord of the selected row below the table.",
-     "target": {"name": "channel_rows"}, "window": "notes"},
-    {"title": "Compute the waterfall",
-     "text": "Choose micro-time or lifetime in <b>Waterfall parameters</b>, then press <b>Update</b>. The picture appears with its axes; wheel and drag zoom it.",
-     "target": {"name": "update"}, "await": {"hint": "Press <b>Update</b>."}, "window": "waterfall_parameters"},
-    {"title": "Listen",
-     "text": "<b>Play / Resume</b> renders the selected channels and range with the <b>Audio parameters</b>; <b>Pause</b>, <b>Stop</b> and <b>Revert</b> control it, and a line follows the playback in the waterfall.",
-     "target": {"name": "play"}, "await": {"hint": "Press <b>Play / Resume</b>."}, "window": "audio"},
-    {"title": "Export",
-     "text": "<b>Save WAV</b> writes the same sound as a 16-bit mono WAV file. Press <b>Help</b> for the parameters.",
-     "target": {"name": "save_wav"}}
+    {
+      "title": "What the audifier does",
+      "text": "It turns a photon stream into sound and shows the same stream as a waterfall: macro-time (when) against micro-time or lifetime (how long after the pulse), each detector in its own colour. Louder means more photons.<br/><br/>Seven steps; you press the buttons, the tour only points at them.",
+      "target": {}
+    },
+    {
+      "title": "Load a stream",
+      "text": "<b>Load example</b> opens a simulated µs-ALEX measurement with bursts on two detectors.<br/><br/>Your own measurement is picked in the <b>Photon stream</b> tab. For a <i>.spc</i> file choose its type first in the detector setup.",
+      "target": {
+        "name": "load_example"
+      },
+      "await": {
+        "hint": "Press <b>Load example</b>."
+      }
+    },
+    {
+      "title": "Detectors and colours",
+      "text": "<b>Detector colours</b> lists the detectors of the setup. <b>Show</b> includes one in the waterfall; double-click its colour to type another (#rrggbb).",
+      "target": {
+        "name": "detector_rows"
+      },
+      "window": "mixer"
+    },
+    {
+      "title": "Channel notes",
+      "text": "Every routing channel plays its own chord. In <b>Channel notes</b> switch channels on and off, set pitch, gain and micro-time gate, and choose the chord of the selected row below the table.",
+      "target": {
+        "name": "channel_rows"
+      },
+      "window": "notes"
+    },
+    {
+      "title": "Compute the waterfall",
+      "text": "Choose micro-time or lifetime in <b>Waterfall parameters</b>, then press <b>Update</b>. The picture appears with its axes; wheel and drag zoom it.",
+      "target": {
+        "name": "update"
+      },
+      "await": {
+        "hint": "Press <b>Update</b>."
+      },
+      "window": "waterfall_parameters"
+    },
+    {
+      "title": "Listen",
+      "text": "<b>Play / Resume</b> renders the selected channels and range with the <b>Audio parameters</b>; <b>Pause</b>, <b>Stop</b> and <b>Revert</b> control it, and a line follows the playback in the waterfall.",
+      "target": {
+        "name": "play"
+      },
+      "await": {
+        "hint": "Press <b>Play / Resume</b>."
+      },
+      "window": "audio"
+    },
+    {
+      "title": "Export",
+      "text": "<b>Save WAV</b> writes the same sound as a 16-bit mono WAV file. Press <b>Help</b> for the parameters.",
+      "target": {
+        "name": "save_wav"
+      }
+    }
   ]
 }

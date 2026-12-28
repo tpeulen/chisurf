@@ -53,7 +53,7 @@
   },
   {
    "title": "Keyboard shortcuts and the rest",
-   "text": "The <b>?</b> button lists every shortcut (save, find, go to definition, back/forward through jumps).",
+   "text": "<b>Help</b> lists every shortcut (save, find, go to definition, back/forward through jumps).",
    "target": {
     "name": "help"
    },

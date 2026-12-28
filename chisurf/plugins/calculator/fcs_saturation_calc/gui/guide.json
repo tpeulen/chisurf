@@ -1,15 +1,15 @@
 {
   "steps": [
     {
-      "title": "A worked example: Rhodamine 6G in water",
-      "text": "We will work one concrete case all the way through, and you will end up with a number you can use.<br/><br/><b>The sample:</b> Rhodamine 6G in water at 25 °C, on a confocal microscope with a 488 nm laser.<br/><b>The question:</b> at the power I normally use, how badly does my FCS fit overestimate the concentration?<br/><br/>Look at the <b>Scheme</b> list: it already shows <b>Rhodamine 6G (3-state, triplet)</b>, the scheme of this example. (If you changed it, pick it again.) Press <b>Next</b> when you are ready.",
+      "title": "Example: Rhodamine 6G in water",
+      "text": "A strong laser saturates the dye in the centre of the focus. The focus then looks larger, and FCS reports too many molecules.<br/><br/>This tour finds out by how much, for Rhodamine 6G in water with a 488 nm laser. The <b>Scheme</b> list must show <b>Rhodamine 6G (3-state, triplet)</b>.",
       "target": {
         "attr": "scheme_preset"
       },
       "tab": "State diagram"
     },
     {
-      "title": "Step 1 — the laser line: type 488",
+      "title": "The laser line: type 488",
       "text": "Set the excitation wavelength to <b>488</b> nm.<br/><br/>This is not cosmetic. The wavelength fixes the photon energy, so it decides how many photons per second a given power actually delivers — the same 1 mW is 33 % more photons at 650 nm than at 488 nm. Set it <i>before</i> the extinction coefficient, because ε is read at whatever wavelength is showing here.",
       "target": {
         "attr": "wavelength_nm"
@@ -18,15 +18,15 @@
       "tab": "State diagram"
     },
     {
-      "title": "Step 2 — ε at 488 nm, not ε at the peak",
-      "text": "Rhodamine 6G absorbs maximally near 530 nm with ε ≈ 116 000 M⁻¹cm⁻¹, but we are exciting at 488 nm, where it is only about <b>27 000 M⁻¹cm⁻¹</b>, a quarter of the peak.<br/><br/>If your dye is in the repository, pick it in the <b>Dye (MMFDB)</b> list on the left and ε(488 nm) is read straight off its stored absorption spectrum. If it is not listed, leave the list empty and enter the value yourself: double-click the <b>Value</b> cell of the <b>ε</b> row in this <i>Optics and measurement</i> table, type it and press Enter. For this example the row already holds <b>27000</b>.<br/><br/>Using the catalogued <i>peak</i> ε instead is the most common way to get an excitation rate badly wrong — for a dye excited well off its maximum it can be a factor of hundreds.",
+      "title": "ε at the laser wavelength",
+      "text": "Enter ε at <b>488 nm</b>, not at the maximum: Rhodamine 6G has 27 000 M⁻¹cm⁻¹ there, a quarter of its peak value. The row already holds <b>27000</b>.<br/><br/>For a dye of the repository choose it in <b>Dye (MMFDB)</b>: ε is then read from its spectrum. Otherwise double-click the <b>Value</b> of <b>ε</b>, type the number and press Enter.",
       "target": {
         "name": "optics"
       },
       "tab": "State diagram"
     },
     {
-      "title": "Step 3 — the optics: w_r = 250, w_z = 1000, D = 400",
+      "title": "The optics: w_r = 250, w_z = 1000, D = 400",
       "text": "In the <b>Optics and measurement</b> table below the state diagram, double-click a <b>Value</b> cell, type the number and press Enter. Set:<br/>• <b>w<sub>r</sub> = 250</b> nm and <b>w<sub>z</sub> = 1000</b> nm — your beam waists, calibrated from a dye standard at low power.<br/>• <b>D = 400</b> µm²/s — Rhodamine 6G in water at 25 °C.<br/><br/>With these, the unsaturated diffusion time is w<sub>r</sub>²/4D ≈ <b>39 µs</b>. Keep that number: everything below is measured against it.",
       "target": {
         "name": "optics"
@@ -35,7 +35,7 @@
       "tab": "State diagram"
     },
     {
-      "title": "Step 4 — set the power to 0 and see the baseline",
+      "title": "Set the power to 0 and see the baseline",
       "text": "Click the <b>Laser power</b> field and type <b>0</b>, then press Enter.<br/><br/>The red saturated curve lands exactly on the blue unsaturated one, and the summary reports <b>V<sub>eff</sub>/V₀ = 1.000</b>. That is not an approximation or a limit: with no excitation there is no populated scheme, so the model returns the analytical Gaussian.<br/><br/>This is your reference. Now we break it.",
       "target": {
         "attr": "power_mW"
@@ -44,8 +44,8 @@
       "tab": "FCS curve"
     },
     {
-      "title": "Step 5 — 50 µW is already not a low power",
-      "text": "Now type <b>0.05</b> mW into the same field — 50 microwatts, a power most people would call gentle.<br/><br/>Read the summary: the peak focal rate is <b>k<sub>exc</sub>(0,0) ≈ 13 µs⁻¹</b> against a fluorescence decay rate of 250 µs⁻¹. That looks small, but in the centre of the focus the molecule is already unable to absorb for about a quarter of its time: 4 % in S1 and 20 % in the long-lived triplet. The result:<br/>• <b>V<sub>eff</sub>/V₀ ≈ 1.11</b> — a fit would report <b>11 % too many molecules</b><br/>• τ<sub>D</sub> ≈ 43.5 µs instead of 39 µs<br/><br/>Nothing about the sample changed. Only the laser power.",
+      "title": "At 50 µW",
+      "text": "Type <b>0.05</b> mW. The summary now shows:<br/>• <b>V<sub>eff</sub>/V₀ ≈ 1.11</b>: a fit reports <b>11 % too many molecules</b>,<br/>• τ<sub>D</sub> ≈ 43.5 µs instead of 39 µs.<br/><br/>In the centre of the focus the dye is excited or in its triplet state for a quarter of the time and cannot absorb then.",
       "target": {
         "attr": "power_mW"
       },
@@ -53,8 +53,8 @@
       "tab": "FCS curve"
     },
     {
-      "title": "Step 6 — 2 mW, and the concentration is off by more than a factor of two",
-      "text": "Type <b>2</b> mW.<br/><br/>• <b>V<sub>eff</sub>/V₀ ≈ 2.4</b> — the concentration is now overestimated <b>2.4-fold</b><br/>• τ<sub>D</sub> ≈ 75 µs, almost twice the true 39 µs, so an apparent D about half the real one<br/>• the amplitude of the diffusion part has fallen to 42 % of the unsaturated value. The summary's G(0) also contains the triplet bunching, which hides this; untick <b>Bunching dynamics</b> to see the diffusion part alone<br/><br/>Every one of those biases points the same way, and none of them announces itself: the curve still looks like a perfectly good FCS curve and still fits beautifully.",
+      "title": "At 2 mW",
+      "text": "Type <b>2</b> mW:<br/>• <b>V<sub>eff</sub>/V₀ ≈ 2.4</b>: the concentration is 2.4 times too high,<br/>• τ<sub>D</sub> ≈ 75 µs, almost twice the true value: D is half as large as it should be.<br/><br/>The curve still looks normal and can be fitted well. Untick <b>Bunching dynamics</b> to see how much the diffusion part has fallen.",
       "target": {
         "attr": "power_mW"
       },
@@ -62,8 +62,8 @@
       "tab": "FCS curve"
     },
     {
-      "title": "Step 7 — watch where it goes wrong, in space",
-      "text": "Open the <b>Volume profile</b> tab and click <b>State populations</b> (untick it to hide the populations, tick it again to bring them back).<br/><br/>The cyan curve is the excitation rate — still a clean Gaussian. The yellow curve is the emission F(r) = Σ Q<sub>i</sub> P<sub>i</sub>(r), and it is <i>not</i>: it has a flat top, because at r = 0 the molecule is either already excited (green, S1) or parked in the triplet (purple, T1).<br/><br/>That flat top is the whole story. A wider emission profile is a bigger V<sub>eff</sub>, and V<sub>eff</sub> is what sets G(0).",
+      "title": "Where the saturation happens",
+      "text": "Open the <b>Volume profile</b> tab and click <b>State populations</b>.<br/><br/>The excitation (cyan) is still a Gaussian, but the emission (yellow) has a flat top: in the centre the dye is already excited (green) or in the triplet (purple). The flat top makes the observed volume larger.",
       "target": {
         "attr": "show_state_profiles"
       },
@@ -71,8 +71,8 @@
       "tab": "Volume profile"
     },
     {
-      "title": "Step 8 — pick your operating power",
-      "text": "Open the <b>Volume(P)</b> tab: V<sub>eff</sub>/V₀ against power, with your current power marked in red. For this dye and this waist the volume is 1 % too large at 5 µW, 5 % at 20 µW and 20 % at 100 µW: no power that gives a useful signal is entirely free of the effect.<br/><br/>So the defensible protocol is a <b>power series extrapolated to zero</b>, not a correction factor. Use this plot to choose the powers to measure at, and use V<sub>eff</sub>/V₀ to know how much you are correcting. Click the <b>Volume(P)</b> tab to look.",
+      "title": "Choose a laser power",
+      "text": "Open the <b>Volume(P)</b> tab: the apparent volume against the power, yours in red. For this dye it is 1 % too large at 5 µW, 5 % at 20 µW and 20 % at 100 µW.<br/><br/>No useful power is free of the effect. So measure at several powers and extrapolate to zero; this plot shows which powers to take.",
       "target": {
         "tab": "Volume(P)"
       },
@@ -80,7 +80,7 @@
       "tab": "Volume profile"
     },
     {
-      "title": "Step 9 — compare the shapes",
+      "title": "Compare the shapes",
       "text": "Back on the <b>FCS curve</b> tab, tick <b>Normalize G(τ) to 1.0</b> to scale both curves to G(0) = 1 and compare the shapes: the saturated curve is not just smaller, it is <i>broader</i>.",
       "target": {
         "attr": "normalize_fcs"
@@ -89,8 +89,8 @@
       "tab": "FCS curve"
     },
     {
-      "title": "Now make it your dye",
-      "text": "Everything above was three arrays, and none of them assumes a triplet:<br/>• <b>K<sub>dark</sub></b> (row = from, column = to) — here k₂₁ = 250 /µs (a 4 ns lifetime), k₂₃ = 2.5 /µs (1 % ISC yield), k₃₁ = 0.5 /µs (a 2 µs triplet).<br/>• <b>K<sub>exc</sub></b> — σ₁₂ = 1.<br/>• <b>Q</b> — only S1 emits.<br/><br/>Raise <b>Number of states</b> to add a photo-isomer or a bleached state and double-click a rate cell in these tables to edit it; <b>Save scheme</b> writes the scheme as JSON so your dye's photophysics is reusable. Try the <b>Cyanine 5</b> preset for a scheme with two dark states. Its isomer returns only thermally, in about 1 ms. In a real cyanine the excitation light also drives the return, so the isomer relaxes within microseconds; type a rate from P to S0 in <b>K<sub>exc</sub></b> to add this.",
+      "title": "Use your own dye",
+      "text": "Three tables describe a dye; double-click a cell to edit it:<br/>• <b>K<sub>dark</sub></b>: rates without light, from the state of the row to the state of the column, in µs⁻¹,<br/>• <b>K<sub>exc</sub></b>: which transitions the laser drives,<br/>• <b>Q</b>: which states emit.<br/><br/><b>Number of states</b> adds a dark state; <b>Cyanine 5</b> is an example. <b>Save scheme</b> keeps your dye.",
       "target": {
         "name": "k_dark_header"
       }

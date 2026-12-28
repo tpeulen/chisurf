@@ -2,12 +2,14 @@
   "id": "updater",
   "version": "1.0.0",
   "display_name": "Setup:Updates & Packages",
+  "keywords": ["update", "new version", "packages", "conda", "upgrade"],
   "single_instance": true,
   "description": "Update checker/installer and conda package manager. Surfaced as panels inside the unified Settings dialog.",
   "authors": ["Thomas-Otavio Peulen"],
   "categories": ["Setup"],
   "icon": "📦",
   "menu_hidden": true,
+  "opened_from": "setup",
   "statefulness": {
     "enabled": true,
     "window": {

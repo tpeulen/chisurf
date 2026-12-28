@@ -2,6 +2,7 @@
   "id": "spot_finder",
   "version": "1.0.0",
   "display_name": "Spectroscopy:Imaging:Spot Finder",
+  "keywords": ["localise", "particles", "detect spots", "puncta", "beads"],
   "description": "Detect spots and regions in imaging data and persist them, with their pixels, into the measurement's container.",
   "authors": [
     "Thomas-Otavio Peulen"
@@ -154,6 +155,7 @@
     "formats": "*"
   },
   "menu_hidden": true,
+  "opened_from": "imaging_tools",
   "accepts": [
     {
       "name": "files",

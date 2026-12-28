@@ -1,11 +1,21 @@
 [
   {
     "title": "Table Viewer",
-    "text": "Shows the numbers behind a dataset. Select a table or a curve in <b>Datasets</b> and open it here; every dataset gets its own tab."
+    "text": "Shows the numbers behind a table or a curve of <b>Datasets</b>. Open one there with a right click, <b>Open in…</b>, <b>Table Viewer</b>. Each gets its own tab."
+  },
+  {
+    "title": "Load the example",
+    "text": "Opens a table of 60 made-up bursts with their duration, photon counts and proximity ratio.",
+    "target": {
+      "name": "load_example"
+    },
+    "await": {
+      "hint": "Press <b>Load example</b>."
+    }
   },
   {
     "title": "The table",
-    "text": "Type in the filter box to see only matching rows, click a column title to sort, right click it to choose the columns to show.",
+    "text": "Type <b>0.8</b> into the filter to see only rows that contain it. Click a column title to sort; right click it to choose the columns.",
     "target": "table"
   },
   {

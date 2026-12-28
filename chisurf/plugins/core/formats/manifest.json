@@ -2,6 +2,7 @@
   "id": "formats",
   "version": "1.0.0",
   "display_name": "File:Data:Formats",
+  "keywords": ["burst folder", "Paris", "bur", "HDF5", "photon-hdf5", "convert", "bursts", "import"],
   "description": "Every file format of other software in one place, and the first stop of every file dropped on ChiSurf. Curve import: curves without setup metadata (ASCII columns, VV/VH halves, ChiSurf VV/VH files) become a curve set, each curve stating what it is (a decay, an IRF, an FCS correlation, ...), its sample and role and the setup channels it was recorded from, its polarisation following from the channel; the setup comes from the store or a Paris/Margarita info.txt. Burst folders: legacy burstwise analysis folders (bi4_bur, bg4/br4, BIDs, Info, .mti) become one .pto per measurement holding its TTTR files and its burst runs. Curves enter from the Datasets workspace or by dropping files on the window. Scripts: chisurf.plugins.core.formats.api; command line: chisurf-formats.",
   "authors": [
     "Thomas-Otavio Peulen"

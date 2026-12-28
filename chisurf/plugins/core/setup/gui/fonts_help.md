@@ -1,6 +1,6 @@
 # Fonts
 
-The faces, sizes and magnification of the ChiSurf window. Every change applies on the next frame -- text is rasterised again and every window relays itself out -- and is saved to `gui.fonts` in `settings_chisurf.yaml`, so the next start uses it too. **Reset to defaults** returns to the shipped look.
+Set the fonts, the size of the text and the magnification of the window. Every change applies on the next frame -- text is rasterised again and every window relays itself out -- and is saved to `gui.fonts` in `settings_chisurf.yaml`, so the next start uses it too. **Reset to defaults** returns to the shipped look.
 
 ## Interface
 
@@ -22,6 +22,6 @@ The text face of formulas -- it needs an italic style; `auto` picks STIX Two, el
 
 **Resolution** is the glyph raster scale of installed faces: 1× puts one glyph pixel on one screen pixel on the pixel grid (sharpest); higher values rasterise finer and scale down (smoother, slightly softer). **Smooth edges** turns grey-scale anti-aliasing on or off. Hinting cannot be chosen: the rasteriser does not offer it. **Fallback faces** are tried, in order, for a character the chosen face lacks -- CJK, mathematical symbols, subscripts -- before the faces the system provides. Any face field also takes a chain of its own, such as `Inter, Verdana, prose`.
 
-## Further reading
+## Learn more
 
 - [Settings](docs/getting_started/settings.md)

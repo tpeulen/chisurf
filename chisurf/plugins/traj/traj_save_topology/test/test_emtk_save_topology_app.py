@@ -256,7 +256,7 @@ def test_help_opens_with_its_page():
     app = SaveTopologyApp()
     app.show_help()
     strings = " ".join(_draw(app).strings)
-    assert app.help_window.open and "frame 0" in strings
+    assert app.help_window.open and "Write the first frame" in strings
 
 
 # 6/7. no Qt, tooltips

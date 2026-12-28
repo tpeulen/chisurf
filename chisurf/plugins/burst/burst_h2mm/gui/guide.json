@@ -2,18 +2,18 @@
   "_comment": "Guided tour of the emtk H2MM app. Targets are the keys the app records: workspace_input_rows, donor_channels, min_states, restarts, decoder, toolAction_run, results. The input step waits for a pick in the Input section.",
   "steps": [
     {
-      "title": "From \"it moved\" to how fast, and into what",
-      "text": "BVA and 2CDE say a burst changed. H2MM says into <b>how many states</b>, at <b>what efficiencies</b>, and with <b>what rate constants</b> — fitted to the raw photon record.<br/><br/>There is no bin anywhere. The <i>inter-photon time</i> is the timing observable: across a gap of Δt ticks the hidden chain takes Δt unobserved steps, so the propagator is the matrix power <b>A<sup>Δt</sup></b>. Every photon contributes its colour and its gap; nothing is discarded and no arbitrary timescale is imposed.<br/><br/>Eight steps.",
+      "title": "States and rates from single photons",
+      "text": "H2MM finds the <b>number of states</b>, their <b>FRET efficiencies</b> and the <b>rates</b> of the changes between them.<br/><br/>It uses the colour of every photon and the time since the photon before, without bins. So it can see changes that are faster than a burst.",
       "target": {}
     },
     {
-      "title": "The burst run",
-      "text": "H2MM fits the photons <i>inside</i> already-defined bursts, so it reads a finished <b>burst run</b> rather than raw files. The <b>Input</b> section lists the burst runs in the workspace: a run of a measurement container shows under its photon stream in the Datasets view. Files dropped on the ChiSurf window are added there; <i>Open in…</i> on a Datasets row, or dragging the row onto this tool, does the same as picking it here.",
+      "title": "Choose the burst run",
+      "text": "An existing burst run is needed: this tool adds a column to it and reads its photons again.<br/><br/>Press <b>Load example</b>, or pick a burst run in the <b>Input</b> section. It lists the runs of the Datasets; a file dropped on the ChiSurf window appears there.",
       "target": {
         "name": "workspace_input_rows"
       },
       "await": {
-        "hint": "Pick a burst run in the <b>Input</b> section."
+        "hint": "Press <b>Load example</b>, or pick your own burst run in the <b>Input</b> section."
       }
     },
     {
@@ -24,22 +24,22 @@
       }
     },
     {
-      "title": "How many states — and why the answer gets conservative fast",
-      "text": "Raw likelihood always rises with K, so the state count is decided by a <b>penalised</b> criterion. BIC penalises parameters; <b>ICL</b> also penalises states that overlap, so it rewards models whose states are cleanly <i>separable</i>. Where the two disagree, ICL is the safer default.<br/><br/>The parameter count is quadratic in K. At 10⁵ photons, going from 3 to 4 states adds ≈ 92 to the BIC penalty — the 4-state model must improve lnL by more than ~46 just to break even.<br/><br/>So: <b>a BIC curve that keeps falling is more often unmodelled heterogeneity</b> — photophysics, bleaching, aggregates — <b>than real extra conformations.</b>",
+      "title": "How many states",
+      "text": "More states always fit better, so the number is chosen by a criterion that charges for parameters: take the <b>minimum</b>. <b>ICL</b> also charges for states that overlap; where it disagrees with <b>BIC</b>, ICL is the more careful choice.<br/><br/>If the curve keeps falling, the sample is probably not uniform (blinking, bleaching, aggregates). Do not add states for that.",
       "target": {
         "name": "min_states"
       }
     },
     {
-      "title": "Restarts and the seed are the reproducibility check",
-      "text": "Baum-Welch increases the likelihood monotonically — to a <b>local</b> optimum. The likelihood is multimodal, so the answer depends on where the fit started.<br/><br/>That is what the restarts are for, and why the <b>seed</b> is exposed: the same seed refits to the same answer, so a result can be reported and reproduced, and a different seed draws an independent set of starting points. Agreement across seeds is the evidence that the optimum is global. It is a check to run, not something to assume.<br/><br/>Expect <b>label permutation</b>: state 1 and state 2 may swap between runs. Match states by E, never by index.",
+      "title": "Restarts and seed",
+      "text": "The fit can stop at a solution that is only the best nearby. <b>Restarts</b> begin from several points and keep the best.<br/><br/>The same <b>seed</b> gives the same result again. Fit once more with another seed: only if both agree, trust the result. The order of the states may differ; compare them by E.",
       "target": {
         "name": "restarts"
       }
     },
     {
-      "title": "The decoder is a separate choice, and it changes the answer",
-      "text": "Viterbi maximises the probability of a <i>whole sequence</i>. That is right for one trajectory and wrong for an occupancy or a per-state decay, which ask how many photons belong to each state.<br/><br/>If every photon has posterior γ = (0.7, 0.3), Viterbi assigns <b>all</b> of them to state 0 — the 30 % is erased. Well-separated states come out inflated, ambiguous ones can vanish.<br/><br/><b>ffbs</b> draws a whole trajectory from the posterior, so it reproduces the photon distribution <i>and</i> keeps the dwell structure. <b>jitter</b> draws each photon independently: faithful per photon, but it shreds dwells, so ChiSurf takes dwells from a Viterbi path anyway and records that it did.<br/><br/>Ticking <b>write</b> puts the assignment back into the photon stream — a PTU whose routing channels encode (stream, state), plus a sidecar. A per-state decay or FCS then becomes an ordinary channel selection in any tool.",
+      "title": "Assign photons to states",
+      "text": "<b>Viterbi</b> gives the most likely sequence of states: right for looking at one burst, but it exaggerates clear states when you count photons. <b>ffbs</b> draws a sequence with the correct shares: take it for decays or FCS of one state.<br/><br/>With <b>write</b> ticked, the assignment is saved as a photon file in which every state has its own channels.",
       "target": {
         "name": "decoder"
       }
@@ -55,8 +55,8 @@
       }
     },
     {
-      "title": "Read the dashboard, then test the model",
-      "text": "<b>Model selection</b> first — if the criterion has not turned, the state count is not settled and nothing else on the dashboard is worth reading.<br/><b>Dwell FRET</b> / <b>Transition density</b>: where the states are and which ones exchange.<br/><b>Dwell times</b>: only the dwells that begin and end inside a burst. They are <b>shorter than the true dwell times</b>, because a long dwell does not fit into a burst: check the shape, but do not read rates off this plot.<br/><b>Transition rates</b>: the kinetic scheme itself, and the number to quote.<br/><br/>Then bootstrap and the likelihood scan put confidence intervals on each state. A <i>flat</i> profile or a window-wide interval means the data do not determine that state — no amount of refitting will fix it.<br/><br/>One last thing: the per-state E is an <b>apparent</b> proximity ratio. No leakage, no direct excitation, no γ. Correct it before comparing with anything.<br/><br/>The <b>?</b> button has the rest.",
+      "title": "Read the result",
+      "text": "1. <b>Model selection</b>: is there a minimum? If not, stop here.<br/>2. <b>Transition rates</b>: the rates to report. <b>Dwell times</b> show only stays that begin and end within a burst and are too short on average.<br/>3. Compute the confidence intervals: a very wide one means that the data do not determine this state.<br/><br/>E of a state is not corrected for crosstalk and γ.",
       "target": {
         "name": "results"
       }

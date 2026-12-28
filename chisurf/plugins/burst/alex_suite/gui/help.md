@@ -1,9 +1,16 @@
-# ALEX Suite — the same workflow, in ChiSurf
+# ALEX Suite
 
-If you used **ALEX-Suite**, this window is your program's workflow, as one
-pipeline you walk with **Next**. Same order, same vocabulary — but each step is
-one of ChiSurf's own tools underneath, so the result is a normal ChiSurf burst
-analysis that every other tool can read.
+Analyse single-molecule measurements with alternating lasers (µs-ALEX, PIE) from the photon files to accurate FRET efficiencies, step by step in one window. The order and the names of the steps follow the program ALEX-Suite.
+
+## What goes in
+
+Photon files (TTTR, also `.sm`) of a diluted sample measured with alternating donor and acceptor excitation. [Load example](chisurf:example/alex_suite) brings a simulated one.
+
+## Steps
+
+1. Press [Load example](chisurf:tool/alex_suite#load_example), or drop your files on the step **Files**.
+2. Press [Next](chisurf:tool/alex_suite#next) until the last step, or **Run remaining** once.
+3. Read the results: the *E*–*S* map must show the donor-only molecules at *S* ≈ 1 and *E* ≈ 0.
 
 ## Simple mode: drop the files, read the results
 
@@ -13,8 +20,7 @@ alternation measured and folded, a CUSUM-SPRT burst search (S/B 20, ≥ 60 photo
 background from the inter-photon tail), the background of every stream, accurate FRET
 (α, β, γ, δ), [SVA](docs/concepts/sva.md), the [burst cleanup](docs/concepts/burst_cleanup.md)
 of 0.3 ≤ S ≤ 0.75. **2. Results** lists every choice
-and its outcome, and shows the E–S map. Nothing is asked. The same choices as the headless
-batch. To fit PDA, send the cleaned population from ndX to the **PDA histograms** tool.
+and its outcome, and shows the E–S map. The batch on the command line makes the same choices. To fit PDA, send the cleaned population from ndX to the **PDA histograms** tool.
 
 ## Advanced: the workflow step by step
 
@@ -27,7 +33,8 @@ batch. To fit PDA, send the cleaned population from ndX to the **PDA histograms*
    folded into one `.pto` container and the setup **ALEX Suite (auto)** is
    written and handed on. PIE data is left alone.
 4. **Burst search** — **Next** runs the search and waits for it; the background is then
-   estimated by itself (side tool **Background**). Sub-steps, as in Burst Analysis: 4.1 Fusion
+   estimated by itself (side tool **Background**). A measurement that is too short for an
+   estimate is analysed without subtracting a background. Sub-steps, as in Burst Analysis: 4.1 Fusion
    (optional), 4.2 **Burst variance** (BVA, SVA: bursts whose E or S changes inside the burst;
    anisotropy), 4.3 2CDE.
 5. **Accurate FRET** — **Next** calibrates α, β, γ, δ from your bursts and
@@ -45,7 +52,7 @@ click. Generated photons and their parameter sidecar live in
 
 ## Where everything went
 
-| ALEX-Suite | here |
+| ALEX-Suite | ChiSurf |
 |---|---|
 | the channel table inside *Burst Search Settings* | **1. Setup** — the detector setup, chosen or edited |
 | *Select Directory* + file list | **2. Files** — the workspace's photon streams (Input section); **Load example** |
@@ -59,12 +66,12 @@ click. Generated photons and their parameter sidecar live in
 | *BVA* | **4.2 Burst variance** (BVA with SVA and anisotropy) |
 | — | **7. Burst cleanup** ([guide](docs/guides/117_burst_sva.md)); burst variance [guide](docs/guides/119_burst_variance.md) |
 
-*Export* (the five CSVs) has no row because it is no longer a step: the analysis
+*Export* (the five CSVs) is no longer a step: the analysis
 lives in the `.pto` container, and the old files come from the converter
 afterwards — `csc alex-suite export-legacy bursts.bur run` — whenever a script
 or spreadsheet built on that layout needs them.
 
-Two things have no row because they are gone rather than moved: the **channel
+Two things are gone: the **channel
 flip** checkbox (the alternation step works out which detector is which from
 which laser window it is brighter in) and the **`sm2burst` cache** (bursts are
 kept in the measurement's own `.pto`, so nothing can go stale against a settings
@@ -89,7 +96,7 @@ sample's FRET efficiency or labelling. On the calibration file this was built
 against, the donor is routing channel **1** and is 5 % as bright under acceptor
 excitation — a flipped assignment that the old program needed a checkbox for.
 
-## What comes out
+## Results
 
 The same thing the PIE burst workflow produces, because it is the same code: one
 **`.pto` container per measurement**, holding the photons, the bursts found in
@@ -104,7 +111,7 @@ That matters in practice: an analysis started in this window can be continued in
 **Burst Analysis** — which additionally offers burst-wise lifetime fits (PIE data
 only) and H2MM segmentation — and brought back, with no conversion.
 
-## The three things worth doing carefully
+## Problems
 
 **The alternation must look right.** Step 3 plots the folded phase for each
 detector. You should see two plateaus with a gap between them, and G|G
@@ -123,14 +130,14 @@ plausible analysis with *E* reflected about ½.
 
 ## Titration
 
-The one analysis with no equivalent elsewhere in ChiSurf. Give it one burst run
+Determine a binding constant from a series of measurements. Give the tool one burst run
 per ligand concentration -- pick them in its **Input** section (the burst runs of
 the Datasets workspace; *Use selected* adds one row each), then type each row's
 concentration. It histograms all of them, fits them **together** with
 the population positions and widths shared, and fits a binding isotherm to the
 amount of the population that changes.
 
-Sharing the shape is the point. Fitting each histogram on its own lets a noisy
+Fitting each histogram on its own lets a noisy
 condition move a peak by more than the amplitude change you are trying to
 measure, and the isotherm then reports that noise as affinity.
 
@@ -138,7 +145,7 @@ If the series does not reach saturation, treat the fitted *K*<sub>d</sub> with
 suspicion: an unsaturated curve lets *K*<sub>d</sub> and the plateau trade off
 against each other, and both come back precise and wrong.
 
-## Headless
+## Command line
 
 ```
 csc alex-suite alternation *.sm --donor 0 --acceptor 1
@@ -147,15 +154,17 @@ csc alex-suite export-legacy bursts.bur run   # the five ALEX-Suite CSVs
 csc alex-suite titration series.csv --populations 2
 ```
 
-## Further reading
+## Learn more
 
-- [Single-molecule FRET: bursts, E, S and the corrections](docs/concepts/smfret_bursts.md)
-- [Coming from ALEX-Suite](docs/guides/66_alex_suite.md)
-- [µs-ALEX and the titration it enables](docs/concepts/us_alex.md)
-- [A complete µs-ALEX smFRET workflow](docs/guides/27_alex_smfret_workflow.md)
-- [Finding bursts, step by step](docs/guides/13_burst_identification.md)
-- [Accurate FRET](docs/guides/41_accurate_fret.md)
-- [Selecting FRET populations](docs/guides/28_selecting_fret_populations.md)
-- [Burst variance analysis](docs/guides/119_burst_variance.md)
-- {cite}`kapanidis2004`
-- {cite}`hellenkamp2018`
+- Introduction: [Introduction to single-molecule burst analysis](docs/getting_started/intro_bursts.md)
+- Theory: [µs-ALEX — alternating excitation, and the titration it enables](docs/concepts/us_alex.md)
+- Theory: [Folding the µs-ALEX alternation out of the clock](docs/concepts/alternation_fold.md)
+- Theory: [Single-molecule FRET: burst analysis (E, S, corrections)](docs/concepts/smfret_bursts.md)
+- Guide: [Coming from ALEX-Suite](docs/guides/66_alex_suite.md)
+- Guide: [Folding the µs-ALEX alternation](docs/guides/118_alternation_fold.md)
+- Guide: [A complete µs-ALEX smFRET burst-analysis workflow](docs/guides/27_alex_smfret_workflow.md)
+- Guide: [Photon burst identification and the burst list](docs/guides/13_burst_identification.md)
+- Guide: [Accurate FRET: automatic correction factors](docs/guides/41_accurate_fret.md)
+- Guide: [Selecting and comparing FRET populations](docs/guides/28_selecting_fret_populations.md)
+- Guide: [Burst variance: BVA, SVA and AVA in one tool](docs/guides/119_burst_variance.md)
+- Literature: {cite}`kapanidis2004`; {cite}`hellenkamp2018`

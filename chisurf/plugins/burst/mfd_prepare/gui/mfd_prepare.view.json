@@ -48,7 +48,7 @@
           "source": "source_rows",
           "columns_source": "source_columns",
           "editable": false,
-          "height": 80,
+          "height": 56,
           "description": "The photon files the bursts point into and where each was found."
         }
       ],

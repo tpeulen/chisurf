@@ -98,7 +98,7 @@ def test_every_guide_target_is_drawn_and_the_calibrate_step_waits():
             if key:
                 assert gui.item_rects.get(key) is not None, key
             assert gui.tour.awaiting == bool(step.get("await")), (index, key)
-        calibrate = next(i for i, s in enumerate(steps) if s.get("await"))
+        calibrate = next(i for i, s in enumerate(steps) if s["target"].get("action") == "Calibrate")
         gui.tour.start(calibrate)
         gui.track("Calibrate")  # what the button reports when pressed
         assert not gui.tour.awaiting

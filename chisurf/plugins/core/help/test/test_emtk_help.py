@@ -665,9 +665,7 @@ def test_help_address_routes_documents_sources_citations_and_search(tmp_path, mo
         "open_source",
         lambda target, base=None: opened.append(target) or True,
     )
-    monkeypatch.setattr(
-        doc_links, "open_link", lambda target, base=None: opened.append(target) or True
-    )
+    monkeypatch.setattr(doc_links, "_open_web", lambda target: opened.append(target) or True)
     monkeypatch.setattr(bib, "bibliography", lambda: {"reference": object()})
     monkeypatch.setattr(bib, "entry_url", lambda entry: "https://example.org/reference")
     assert model.navigate_address("src:source.py#symbol")

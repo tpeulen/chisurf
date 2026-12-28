@@ -5,6 +5,7 @@
     "formats": "*"
   },
   "display_name": "Spectroscopy:Single-Molecule:Burst Fusion",
+  "keywords": ["recurrence", "RASP", "merge bursts", "same molecule", "P_same"],
   "description": "Fuse bursts the same molecule produced, using the recurrence same-molecule probability, into a new burst run of the same measurement.",
   "authors": [
     "Thomas-Otavio Peulen"
@@ -100,6 +101,7 @@
     "burst_selection": "*"
   },
   "menu_hidden": true,
+  "opened_from": "burst_analysis",
   "accepts": [
     {
       "name": "bursts",

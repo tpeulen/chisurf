@@ -903,6 +903,8 @@ class MicrotimeShifterApp(TourTarget, ImApp):
                     else implot.COND_ONCE,
                 )
                 self.plot_limits_signature = signature
+            # inside the plot: after end_plot() the last item is the legend
+            self.remember("histogram", (*implot.get_plot_pos(), *implot.get_plot_size()))
             for ch, hist in histograms.items():
                 values = np.where(hist > 0, hist, np.nan) if self.log_y else hist
                 implot.plot_stairs(f"Routing {ch}", np.arange(len(hist)), values)
@@ -929,7 +931,6 @@ class MicrotimeShifterApp(TourTarget, ImApp):
                 "Drag green target-bin and yellow threshold lines; align on release. Log Y uses actual count units."
             )
         )
-        self.remember("histogram")
 
     def draw_status(self, box):
         path_line(self.current_path, tr("File: {name}"), tr("File: none"))

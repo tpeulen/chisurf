@@ -1,14 +1,15 @@
 # Lazy Lifetime Analysis
 
-Fits **one** TCSPC decay with a sum of exponentials, reconvolved with a
-measured IRF, and makes the choices around the fit by rule rather than by
-hand. That is what "lazy" means — there is no special algorithm underneath.
-In **VV/VH** mode it fits a polarized pair jointly: shared lifetimes plus the
-rotational correlation times and r0 of the anisotropy.
+Fit one decay with a sum of exponentials without setting anything by hand: fit range, background, shift of the instrument response and, if you want, the number of lifetimes are chosen by rules. In **VV/VH** mode the tool fits a parallel and a perpendicular decay together and gives the rotation times as well.
 
-Press **Guide** for the walk-through.
+## Steps
 
-## Where the data comes from
+1. Pick the decay and its IRF in the [Input section](chisurf:tool/lltf#workspace_input_rows), or press [Load example](chisurf:example/lltf).
+2. Choose the [mode](chisurf:tool/lltf#mode) and the **Number of Lifetimes**, or let the tool find it with [Find Optimal](chisurf:tool/lltf#Find%20Optimal).
+3. Press [Fit](chisurf:tool/lltf#Fit).
+4. Look at the residuals in the [Results](chisurf:tool/lltf#Results): they must scatter around zero without a pattern.
+
+## What goes in
 
 The **Input** section lists the decay curves in the workspace: files dropped on
 the ChiSurf window are read there, and *Open in…* on a Datasets row (or dragging
@@ -26,12 +27,12 @@ the decay it was fitted to.
 2. **Background** — the mean of the last `average_window` channels, as a start.
 3. **IRF shift** — a grid scan over `irf_time_shift_scan_range`, refined by the
    fit.
-4. **Number of components** — only with *Find Optimal Number of Lifetimes*.
+4. **Number of components** — only with **Find Optimal**.
 
 Everything except the four fitting options on the panel lives in the **Config
 File**; **Edit…** opens it.
 
-## What it reports
+## Results
 
 Species fractions (they sum to 1 — not intensity fractions) and lifetimes, the
 IRF shift, two backgrounds and χ². No uncertainties. The results are written as
@@ -50,15 +51,15 @@ IRF shift, two backgrounds and χ². No uncertainties. The results are written a
   a wrong G shows as a misfit and a wrong ρ. Measure it with the VV/VH G-Factor
   Calculator.
 - **Load example** simulates a pair with a known answer (1 + 4 ns, ρ 1.5 ns,
-  r0 0.35, G 1.2). Headless: `csc lltf fit-vvvh`.
+  r0 0.35, G 1.2). On the command line: `csc lltf fit-vvvh`.
 - **r(t)** shows data and fit, both reconvolved; the fit is made on the
   decays, not on this noisy curve.
 
-## Before you believe it
+## Problems
 
 - **Change the fit range** (`start_fraction`, `area`). On the example decay a
   short component moves from 0.78 to 1.27 ns between two reasonable ranges.
-- **Do not take the automatic component count as a verdict.** Its F test is an
+- **Check the automatic number of lifetimes.** Its F test is an
   approximation (an added component sits on a parameter boundary). Read the χ²ᵣ of
   every model in the JSON (`optimal_fitting`) and decide yourself.
 - **The fit assumes raw photon counts** (Noise Model `poisson`, the Poisson
@@ -69,13 +70,10 @@ IRF shift, two backgrounds and χ². No uncertainties. The results are written a
 - **Test it on a synthetic decay** made with your IRF, window and photon count
   (Synthetic Decay Generator, `csc synth-decay`).
 
-## Further reading
+## Learn more
 
-- [The decay tools, Lazy Lifetime Analysis and synthetic decays](docs/guides/76_decay_analysis_tools.md)
-  — every setting, the CLI and the ground-truth test.
-- [TCSPC: fluorescence-lifetime fitting](docs/concepts/tcspc_lifetime.md) —
-  reconvolution, and how many components a decay supports.
-- [Fitting objectives](docs/concepts/fitting_objectives.md) — why weighting by
-  the data biases a fit at low counts.
-- [Maximum-entropy decay analysis](docs/guides/62_maxent_decay.md) — the
-  distribution view, without a component count.
+- Introduction: [Introduction to fluorescence decays](docs/getting_started/intro_decays.md)
+- Theory: [TCSPC: fluorescence-lifetime fitting](docs/concepts/tcspc_lifetime.md)
+- Theory: [Fitting objectives: which statistic a fit minimises](docs/concepts/fitting_objectives.md)
+- Guide: [The decay tools, Lazy Lifetime Analysis and synthetic decays](docs/guides/76_decay_analysis_tools.md)
+- Guide: [Maximum-entropy decay analysis](docs/guides/62_maxent_decay.md)

@@ -1,34 +1,36 @@
-# Burstwise → PTO
+# Burst folder
 
-This tool imports legacy burstwise analysis folders into the project, as measurement containers
-conformant to the flrCIF dictionary. Drop the folder on the ChiSurf window: the drop hands it to this
-tool. After **Run**, each measurement's photon file is a photon stream of the Datasets workspace and
-its burst runs are children of it; the containers are kept in the project (`.cs.pto`), not written
-beside the legacy folder. The command line writes the containers to a folder of your choice:
-`csc chisurf-formats burst-folders convert <folder> -o <output folder>`.
+Read the results of an older burst-analysis program into the project, together with the photons they were computed from.
 
-## Legacy folder structure
-The importer recognizes the multi-file legacy burst analysis format:
-- `bi4_bur/*.bur` or `bur/*.bur` — primary burst summary tables.
-- `bg4/*.bg4` and `br4/*.br4` — MLE lifetime and fluorescence companions.
-- `bv4/*.bv4` — BVA burst variance tables.
-- `2c4/*.2c4` — 2CDE kernel-density burst tables.
-- `BIDs/*.bst` — burst photon start/stop indices.
-- `Info/*info.txt` — acquisition and analysis settings.
-- `*.mti` — original TTTR file paths and durations.
+## What goes in
 
-## Source TTTR Resolution
-To link the raw measurement with its burst tables, the importer matches each measurement stem to
-its raw TTTR file (a measurement whose file is not found is not converted; the log says so):
-1. **Resolve via .mti prefix mapping** — rewrites original paths recorded in the
-   `.mti` (e.g. `N:\Data\...`) by substituting the old drive or server prefix with
-   your local directory path.
-2. **Stems beside folder** — finds matching instrument files (`<stem>.ht3`,
-   `<stem>.spc`, `<stem>.ptu`, etc.) located beside the burstwise folder.
+A folder of a burst analysis with these files:
 
-## Options
-- **Dry run** — inspects the tables, tests source resolution, and reports what
-  containers would be created without writing any files to disk.
-- **Report unmapped columns** — flags any legacy table columns that do not have
-  an exact or normalized match in the `mmfdb_workflow_ext.dic` dictionary.
-- **Local root prefix** — typed: the local folder that replaces the `.mti` prefix.
+- `bi4_bur/*.bur` or `bur/*.bur`: the tables of the bursts,
+- `bg4/*.bg4`, `br4/*.br4`: lifetimes, `bv4/*.bv4`: burst variance, `2c4/*.2c4`: 2CDE,
+- `BIDs/*.bst`: first and last photon of each burst,
+- `Info/*info.txt`: settings of the measurement and the analysis,
+- `*.mti`: paths and durations of the photon files.
+
+The photon files must still exist, because each measurement is stored together with its photons.
+
+## Steps
+
+1. Drop the folder on the ChiSurf window.
+2. If the photon files have moved since, enter under **Local root prefix** the folder that replaces the old drive, for example `N:\Data`. Photon files with the same name beside the folder are found without it.
+3. Tick **Dry run** and press **Run** to see what would be made. Nothing is written.
+4. Untick it and press **Run** again.
+
+## Results
+
+Each measurement is a photon stream in the Datasets, with its burst runs below it. They are stored in the project (`.cs.pto`); the old folder is not changed. **Report unmapped columns** lists the columns of the old tables that have no counterpart in ChiSurf.
+
+## Problems
+
+- A measurement is missing: its photon file was not found. The log names it.
+
+On the command line: `csc chisurf-formats burst-folders convert <folder> -o <output folder>`.
+
+## Learn more
+
+- Guide: [Photon burst identification](docs/guides/13_burst_identification.md)

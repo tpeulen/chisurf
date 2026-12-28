@@ -370,8 +370,6 @@ def copy_defaults(overwrite: bool) -> tuple[bool, str]:
                     continue
                 if file.suffix.lower() not in allowed:
                     continue
-                if file.name == "help_mappings.yaml":
-                    continue
                 shutil.copyfile(file, user_dir / file.name)
             return True, "Defaults copied (overwrite)."
 

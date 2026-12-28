@@ -2,6 +2,7 @@
   "id": "img_pixel_phasor",
   "version": "1.0.0",
   "display_name": "Spectroscopy:Imaging:Phasor-FLIM",
+  "keywords": ["FLIM", "phasor plot", "lifetime image", "fit-free", "universal circle"],
   "description": "Per-pixel phasor (g, s) maps and phasor plot from TTTR imaging data.",
   "authors": [
     "Thomas-Otavio Peulen"
@@ -265,6 +266,7 @@
     "formats": "*"
   },
   "menu_hidden": true,
+  "opened_from": "imaging_tools",
   "accepts": [
     {
       "name": "image",

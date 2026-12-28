@@ -1,10 +1,30 @@
-# Accurate FRET — calibration from your own bursts
+# Accurate FRET
 
-A raw single-molecule FRET histogram is not a distance measurement. The photon
-counts have to be corrected for four instrument and photophysics factors before
-the efficiency means anything outside your own setup:
+Determine the correction factors of your setup from the bursts themselves, and get FRET efficiencies and distances that can be compared with those of other laboratories.
 
-| factor | symbol | what it removes |
+## What goes in
+
+- A table of bursts with the photon counts of donor, FRET and acceptor. The acceptor counts need PIE or ALEX.
+- The lifetime of the donor without acceptor, τ_D(0), and the background rates (kHz).
+- Useful: a sample with two or more FRET populations, or a donor lifetime for each burst; without either, γ cannot be determined.
+
+[Load example](chisurf:example/accurate_fret) brings simulated bursts with known factors.
+
+## Steps
+
+1. Pick the [bursts](chisurf:tool/accurate_fret#workspace_input_rows) and check the [columns](chisurf:tool/accurate_fret#Channels).
+2. Enter the [background](chisurf:tool/accurate_fret#Background) and τ_D(0).
+3. If the light path of your setup is stored, use it as [prior](chisurf:tool/accurate_fret#use_priors).
+4. Choose [Gamma from](chisurf:tool/accurate_fret#gamma_source): the *E*–*S* fit, the lifetime, or both.
+5. Press [Calibrate](chisurf:tool/accurate_fret#Calibrate).
+6. Read the [factors](chisurf:tool/accurate_fret#Correction%20factors) and look at the [E–S plot](chisurf:tool/accurate_fret#es_plot).
+7. [Share in session](chisurf:tool/accurate_fret#Share%20in%20session) to use the factors in fits.
+
+## The corrections
+
+The photon counts are corrected for four factors:
+
+| Factor | Symbol | What it removes |
 |---|---|---|
 | leakage | α | donor emission detected on R|G |
 | direct excitation | δ | acceptor excited by the donor laser |
@@ -24,13 +44,12 @@ S    = (γ·F_DD + F_DA) / (γ·F_DD + F_DA + F_AA/β)
 benchmark that showed these systematics, not counting statistics, are what makes
 FRET values differ between laboratories.)
 
-## What this tool does
+## How the factors are found
 
-**It finds the factors for you.** Press *Calibrate* and it
+*Calibrate*
 
 1. fits a Gaussian mixture to the stoichiometry and labels every burst
-   donor-only (S ≈ 1), acceptor-only (S ≈ 0) or doubly labelled — no hand-drawn
-   gates, so nobody has to defend where the box was put;
+   donor-only (S ≈ 1), acceptor-only (S ≈ 0) or doubly labelled;
 2. takes **α** from the donor-only bursts and **δ** from the acceptor-only
    bursts;
 3. splits the doubly labelled bursts into efficiency sub-populations and takes
@@ -43,8 +62,7 @@ excitation and emission probabilities of your light path. Pick a saved light
 path and its computed probabilities become Gaussian priors: the data moves the
 factors away from the optical prediction only as far as it is informative, and a
 factor the data cannot identify at all (no donor-only bursts in the file, say)
-keeps the optical value *and* the optical uncertainty rather than a fitted
-illusion.
+keeps the value and the uncertainty of the optics.
 
 **The lifetime does what the E–S fit cannot.** The `1/S`-vs-`E` route needs at
 least two populations of different efficiency. A single-species sample does not
@@ -56,10 +74,10 @@ population has to lie on the **static FRET line**, so
 ```
 
 This also works without any acceptor-excitation (ALEX) data. When both routes
-are available they should agree — running `gamma from = combined` and comparing
-the two numbers in the report is the cheapest consistency check there is.
+are available they should agree — running **Gamma from** = *combined* and comparing
+the two numbers in the report is a quick check.
 
-## The FRET lines
+## Results
 
 The *static* line is where a structurally homogeneous population must lie: every
 molecule at the same mean distance, blurred only by the dye linkers. It is not
@@ -80,7 +98,7 @@ Read the E–lifetime plot like this:
 The *Off static line* column in the population table is exactly that vertical
 offset.
 
-## Settings that matter
+## Settings
 
 * **τ_D(0)** — measure it on a donor-only sample. It anchors the line at
   `E = 0`; an error here tilts the entire lifetime-based calibration.
@@ -91,7 +109,8 @@ offset.
   by about 10 % at τ = 2 ns and 23 % at 1 ns (τ_D(0) = 4 ns, 6 Å linker width).
 * **Background** — `Bg_G|G`, `Bg_R|G`, `Bg_R|R`: the rate (kHz) of each detector, taken off
   every burst as rate × its duration *T*. Burst Analysis fills them with the background it
-  estimated for the measurement. Uncorrected background biases the low-efficiency
+  estimated for the measurement. If the measurement is too short for an estimate, nothing is
+  subtracted. Uncorrected background biases the low-efficiency
   populations most.
 * **Bootstrap resamples** — they produce the factor uncertainties, which are
   used twice: to weigh the data against the optics prior, and to propagate into
@@ -123,5 +142,22 @@ factors into an open ndX window's MFD constants and recomputes its derived
 columns. *Export CSV* writes the per-burst accurate values with the calibration
 in the file header, so the numbers stay traceable to how they were produced.
 
-Everything here also runs head-less: `csc accurate-fret --help` for the CLI, or
+The same from the command line or a script: `csc accurate-fret --help` for the CLI, or
 `chisurf.core.fluorescence.fret.accurate.auto_calibrate` from Python.
+
+## Problems
+
+- *Origin* of a factor says *not identified; retained value* or *optics prior*: the data do not contain the bursts for it, and the line below **Calibrate** names it too. α needs donor-only bursts, δ acceptor-only bursts. A factor that stays at 0 shifts every *E*: measure a sample that has these bursts under the same conditions, and calibrate with it.
+- *Background not determined*: the bursts are used without a background correction. Enter the count rates under **Background**, for example those of a buffer measurement.
+- The doubly labelled bursts do not lie at *S* = 0.5 after the calibration: β or γ is wrong, or the populations overlap. Raise **Min bursts per population**.
+- *E* is reliable, but the distance is not: near *E* = 0 and *E* = 1 a small error of *E* is a large error of the distance.
+
+## Learn more
+
+- Introduction: [Introduction to single-molecule burst analysis](docs/getting_started/intro_bursts.md)
+- Theory: [Accurate FRET: correction factors, FRET lines, and where they come from](docs/concepts/accurate_fret.md)
+- Guide: [Accurate FRET: automatic correction factors](docs/guides/41_accurate_fret.md)
+- Guide: [Accurate FRET: calibration](docs/guides/fret_calibration.md)
+- Guide: [Multi-parameter E–S histograms and correction factors](docs/guides/14_multiparameter_es.md)
+- Guide: [RCM detection calibration from dye solutions](docs/guides/07_rcm_calibration.md)
+- Guide: [RCM from FRET-labelled samples (PIE/ALEX)](docs/guides/25_rcm_from_fret_samples.md)

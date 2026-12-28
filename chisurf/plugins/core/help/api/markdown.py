@@ -121,6 +121,7 @@ def render_body(text: str, *, math: MathRenderer | None = None) -> str:
     # code -- which is how a whole figure directive ended up on the page as
     # pink monospace.
     source = _convert_blocks(source, keeper, math)
+    source = _drop_comments(source)
     source = keeper.mask_inline_code(source)
     if math is not None:
         source = _convert_math(source, keeper, math)
@@ -280,6 +281,23 @@ def _convert_targets(text: str, keeper: _Placeholders) -> str:
             out.append(keeper.add(f'<a name="{_html.escape(anchor, quote=True)}"></a>'))
             continue
         out.append(line)
+    return "\n".join(out)
+
+
+def _drop_comments(text: str) -> str:
+    """Leave out the comment lines (``% ...``) of a page.
+
+    A ``%`` that a line break put at the start of a line *within* a paragraph ("95\\n% of the bursts")
+    is text and stays. The web page drops such a line all the same, so
+    ``test_no_sentence_is_lost_as_a_comment`` refuses it in the pages.
+    """
+    out: list[str] = []
+    paragraph = False
+    for line in text.splitlines():
+        if line.startswith("%") and not paragraph:
+            continue
+        out.append(line)
+        paragraph = bool(line.strip())
     return "\n".join(out)
 
 

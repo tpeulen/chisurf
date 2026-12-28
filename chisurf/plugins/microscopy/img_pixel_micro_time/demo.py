@@ -7,7 +7,7 @@ from pathlib import Path
 from chisurf.plugins.microscopy.imaging_emtk import pixel_demo
 from chisurf.plugins.microscopy.imaging_emtk.pixel_demo import load_into
 
-#: The scan, one of the image browser's example.
+#: What the scan was simulated with.
 DEMO = {"scan": pixel_demo.SCAN}
 
 

@@ -528,7 +528,6 @@ def test_guide_and_help_buttons_open_the_tour_and_the_help(app):
 
 def test_help_text_is_plain_and_its_links_are_live(app):
     text = (GUI / "help.md").read_text(encoding="utf-8")
-    assert "**" not in text and "`" not in text  # the native help window shows Markdown marks raw
     assert "slider" not in text.lower()  # the window has no sliders
     links = re.findall(r"\]\((docs/[^)#]+)\)", text)
     assert links and all((REPO / link).is_file() for link in links)

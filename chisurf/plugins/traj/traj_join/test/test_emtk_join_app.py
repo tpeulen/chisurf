@@ -331,7 +331,7 @@ def test_settings_round_trip():
 def test_help_opens_with_its_page():
     app = JoinTrajectoriesApp()
     app.show_help()
-    assert app.help_window.open and "round trip" in " ".join(_draw(app).strings)
+    assert app.help_window.open and "Write two trajectories" in " ".join(_draw(app).strings)
 
 
 # 6/7. no Qt, tooltips

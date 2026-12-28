@@ -2,8 +2,8 @@
   "_comment": "Guided tour for Lazy Lifetime Analysis : steps target buttons by caption ('action') and output tabs ('tab'). Read by chisurf.gui.widgets.tools.guided_tour.",
   "steps": [
     {
-      "title": "One decay, one IRF, choices made by rule",
-      "text": "This fits a single TCSPC decay with a few exponentials, reconvolved with a measured IRF. What makes it <b>lazy</b> is that the fit range, the background, the IRF shift and — if you ask — the number of components are decided by fixed rules instead of by you.<br/><br/>That is convenient and it is also the risk: each rule can be wrong for your data. Five steps on a polarized VV/VH pair whose answer is known, then six for one decay of your own.",
+      "title": "Fit a decay with few settings",
+      "text": "The tool fits a decay with some lifetimes and a measured IRF. It chooses the range, the background, the shift of the IRF and, if you wish, the number of lifetimes by fixed rules.<br/><br/>First you fit a VV/VH pair whose answer is known, then a decay of your own. The rules can be wrong for your data, so the last step shows the check.",
       "target": {}
     },
     {
@@ -48,13 +48,10 @@
       }
     },
     {
-      "title": "Pick the decay and its IRF",
-      "text": "Your own data: set <b>Data</b> back to <b>Magic angle</b> for a single decay. The <b>Input</b> section lists the decay curves in the workspace — files dropped on the ChiSurf window are read there (a text file with a time column in <b>ns</b> and a count column). Select the decay and its IRF, then <b>Use selected</b>: the curve named IRF is the instrument response (else the second one), a curve named VH the VH channel of a VV/VH fit.<br/><br/>The plugin ships an example: <code>chisurf/plugins/fluorescence_decay/lltf/example/5-44_D0.dat</code> with <code>IRF_D0.dat</code>.",
+      "title": "Your own decay and its IRF",
+      "text": "Set <b>Data</b> back to <b>Magic angle</b> for a single decay. In the <b>Input</b> section select the decay and its IRF and press <b>Use selected</b>. A curve with IRF in its name is the IRF, otherwise the second one; VH in the name marks the VH decay.<br/><br/>Text files need a column with the time in ns and one with the counts.",
       "target": {
         "action": "workspace_input_rows"
-      },
-      "await": {
-        "hint": "Select the decay and its IRF in the <b>Input</b> section, then press <b>Use selected</b>."
       }
     },
     {
@@ -66,7 +63,7 @@
     },
     {
       "title": "Fix the number of lifetimes yourself",
-      "text": "Start with a fixed number. <b>Find Optimal Number of Lifetimes</b> fits 1 … Max components and keeps a further one while an F test of the χ² drop (extra-sum-of-squares, nested pair) passes the threshold. A component on a parameter boundary makes that probability approximate, and a tiny extra component can pass it.<br/><br/>Use it to <i>see</i> the sequence of χ², not to decide.",
+      "text": "Start with a fixed number. <b>Find Optimal</b> fits one component, then two, up to <b>Max Lifetimes to Try</b>, and keeps a further one while an F test of the χ² drop (extra-sum-of-squares, nested pair) passes the threshold. A component on a parameter boundary makes that probability approximate, and a tiny extra component can pass it.<br/><br/>Use it to <i>see</i> the sequence of χ², not to decide.",
       "target": {
         "action": "Find Optimal"
       }
@@ -82,8 +79,8 @@
       }
     },
     {
-      "title": "Read the residuals, then move the range",
-      "text": "<b>Results</b> shows species fractions (they sum to 1 — not intensity fractions), lifetimes, χ² and the fit range, above the fit and its weighted residuals.<br/><br/>Structure in the residuals means the model is wrong in a way χ² hides. Then change <code>start_fraction</code> or <code>area</code> and fit again: on the example decay the short lifetime moves from 0.78 to 1.27 ns between two reasonable ranges. A lifetime that moves with the window is not determined by the data.",
+      "title": "Check the fit",
+      "text": "<b>Results</b> shows the shares of the molecules (sum 1), the lifetimes, χ² and the range.<br/><br/>The residuals must look like noise. Then change <code>start_fraction</code> or <code>area</code> and fit again: a lifetime that moves with the range is not determined by the data. In the example the short one goes from 0.78 to 1.27 ns.",
       "target": {
         "tab": "Results"
       }

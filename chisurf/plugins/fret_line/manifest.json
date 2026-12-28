@@ -2,6 +2,7 @@
   "id": "fret_line",
   "version": "1.0.0",
   "display_name": "Tools:Calculators:FRET Line Generator",
+  "keywords": ["E-tau", "static line", "dynamic line", "FRET efficiency versus lifetime", "MFD", "linker"],
   "description": "Compute static, dynamic, WLC, and mixture FRET lines for parameter ranges. Results are suitable for overlaying on smFRET 2D histograms in ndX.",
   "authors": [
     "Thomas-Otavio Peulen"
