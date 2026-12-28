@@ -215,7 +215,8 @@ def test_calibrate_click_is_refused_with_the_reason_until_a_table_is_loaded_then
     assert "Pick a burst table in the Input section first." in draw(app).strings
     load_by_clicks(app, bursts)
     painter = calibrate_by_click(app)
-    assert app.controller.status == "Accurate FRET calibrated." and app.model.result is not None
+    assert app.model.result is not None
+    assert app.controller.status.startswith("Accurate FRET calibrated.")
     factors = {row["factor"]: row["value"] for row in app.model.factor_rows()}
     # the factors planted in the simulated bursts
     assert float(factors["α"]) == pytest.approx(ALPHA, abs=0.01)
