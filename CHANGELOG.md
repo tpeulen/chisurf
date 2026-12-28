@@ -376,6 +376,7 @@ Corrected calculations. A result computed before differs by the amount given.
 - **PCH and FIDA:** the parameters of a species that is off are fixed.
 - **2CDE, burst variance, H2MM and kinetics refuse a detector setup without a donor or a FRET acceptor
   detector.** A setup with only `G|G` and `R|R` was accepted, and R|R was taken as the FRET acceptor.
+- **The kinetics fit called from Python on a burst run** uses the run's own detectors and gates.
 - **Burst Analysis: every step follows a new search.** The steps after it dropped nothing and showed
   the results of the old bursts. A search that finds nothing stops there and says what to change;
   all files of a measurement are analysed; a failed step shows why and keeps no old result; the
