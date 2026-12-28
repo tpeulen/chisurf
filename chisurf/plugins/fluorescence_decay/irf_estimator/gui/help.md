@@ -86,11 +86,15 @@ noise — left running, Richardson–Lucy converges to the noise. It stops by it
 when the prompt is described at its counting noise. Lower the limit when the IRF
 comes out ragged.
 
-**Regularization** is a running median over the finished IRF. Set it to 1 for an
-IRF only a few channels wide.
+**Regularization** is a running median over the finished IRF (1: none). Where it would
+flatten a narrow IRF, a narrower median is taken.
 
-**Range Selection** cuts the record: leave out a reflection or a scatter peak
-that is not part of the decay. Keep some channels before the rise.
+**Use Range Selection** limits the channels used, from **First channel** to **Last channel**: leave
+out a reflection or a scatter peak that is not part of the decay. Keep some channels before the rise.
+
+**Several laser pulses** in one record, as with pulsed interleaved excitation, are found. The estimate
+describes the highest one, and the status under the settings names the times of all pulses. For another
+pulse limit the channels to it, or set the microtime window of the detector.
 
 ## Results
 
@@ -119,7 +123,8 @@ response by a factor of two is telling you about your tail fit.
 ## Problems
 
 - The estimated IRF is ragged: lower **RL Iterations** or raise **Regularization**.
-- It has a second peak: a reflection, or a second laser pulse. Cut it off with **Range Selection**.
+- It has a second peak: a reflection. Cut it off with **Use Range Selection**.
+- The status says that the data hold several pulses, and you need another than the highest: limit the channels to it with **Use Range Selection**.
 
 If your lifetimes are all far longer than the pulse, consider fitting the tail
 directly and skipping deconvolution altogether — a method that needs no IRF beats
