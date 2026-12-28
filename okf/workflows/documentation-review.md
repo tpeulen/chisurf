@@ -288,6 +288,54 @@ One table now holds them: `fundamentals/conventions.md#symbols-and-units`. Devia
 | IRF time shift `ts` | in time channels (IMP.bff `fit/Convolution.h`) |
 | FRET rate | `k = 3/2 κ² (1/τ_0) (R_0/R)^6`, τ_0 the donor lifetime of the quantum yield used for R_0 (`chisurf/core/fluorescence/general.py`) |
 
+## Names of buttons after the interface round
+
+The interface round (branch `r26-ui`) renamed buttons. The documentation uses the new names since
+commit `0fd377985`; until that branch is merged the program of this branch still shows the old ones.
+
+| Where | Old | New |
+|---|---|---|
+| Read data | + Data | Read |
+| Read data, File menu | Browse…, Add dataset | Add data… |
+| Datasets | + Analysis; Model type | Add fit; Model |
+| File → Fits | Load Fit, Current Fit, All Fits, Close all fits | Load Fit…, Save Current Fit…, Save All Fits…, Close All Fits |
+| Analysis, Fit box | MCTS, Sample, ⚙, auto, …, First, Last, Local first, Search fit settings | Search model, Sample…, Settings…, Auto range, Change data…, First point, Last point, Fit each dataset first, Search fit settings too |
+| curve pickers (IRF, background, linearization) | … | Choose… |
+| decay models, Convolution | Type per / exp / full | Excitation Periodic / Single pulse / Full |
+| workflow hubs | >>, "Fast-forward n/m" | Run remaining, "Running step n of m"; Load example at the top left |
+| FCS Correlator | Ch A/B, µt A/B, Bins, Fine, µt bin, Unload | Channels A/B, Micro times A/B, Bins per cascade, Use the micro times, Micro-time binning, Unload filters |
+| Burst Analysis, Data Selection | s, cpm (kHz), B (kHz), IRF (ps); "What this workflow works on" | z0/w0, Brightness (kHz), Background (kHz), IRF width (ps); "Files of this workflow" |
+| main window | (text) | the Workspace opens on the **Start** page: Add data…, Load example, Open Project…, Curve Fitting, Burst Analysis, FCS, Image Tools, recent projects |
+
+Found while writing them in:
+
+- The decay editor of `r26-ui` says, while no IRF is chosen, "the model assumes an infinitely short
+  pulse". The model convolves with a synthetic response (generalized normal, `IRF_w` = 0.1 ns at
+  `IRF_pos`): with one lifetime of 4 ns the model rises from 10 % to 50 % in 0.11 ns at 1.9 ns
+  (`chisurf/core/models/tcspc/classic_editor.py`, description `tcspc_lifetime`). The manual says it
+  right ("without one a synthetic IRF is computed").
+- `manual/loading__plotting_data.md` named buttons **Files…**, **Folder…**, **Database** that the
+  FCS tool does not have; its files come from the workspace (**Input**, **Use selected**). Rewritten.
+- A photon file is read by a curve reader (TCSPC · TTTR-file, PCH · PCH (TTTR), Image correlation)
+  through **Datasets → right-click → Read as…** (`chisurf.core.registry.data_types.readers_for`).
+  The reader pages said only "+ Data"; the route is now on `pch_files.md` and `ics_files.md`.
+  PDA is not in that list, although the docstring of `read_as_items` names it.
+
+## Pictures of windows: wait for the new look
+
+No picture of a window was made in this round. `docs/references/figures.yaml` holds 387 screenshots.
+All of them show the old look; those of the main window also show old button names:
+
+- by script, to run again after the merge: `docs/guides/make_screenshots.py` (64),
+  `docs/guides/screenshots/manual_general.py` (20), `manual_fcs.py` (19), `manual_fitting.py` (13),
+  `manual_anisotropy.py` (9), `burst_workflow_shot.py` (9), `guides_*.py` (67) and 22 smaller
+  scripts. The scripts press buttons by their keys (`datasets.add_fit`, `read.load`), not by their
+  text, so the renaming does not break them.
+- **100 pictures have no script** (78 "hand-driven headless capture", 22 "headless capture without
+  a kept script"). They cannot be made again by a command; each needs a script first.
+- new pictures wanted: the Start page (for `getting_started/index.md` and `first_hour.md`), the
+  first fit of the example curve, the FRET check on its example.
+
 ## How to get the names the program shows
 
 `api.model_editor(fit_uid=…)` returns the sections and rows of a model editor with the labels of
