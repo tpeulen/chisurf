@@ -407,7 +407,12 @@ def test_a_saved_session_quits_without_a_question(shell, isolated):
     with auto_answer(defaults=True):
         project.save()
     project.choose_file(isolated / "saved.cs.pto")
-    _settle(driver, lambda: _idle(shell) and project.document.path is not None, "the save")
+    _settle(driver, lambda: _idle(shell) and not project.temporary, "the save")
+    assert not project.dirty, "just saved, and the title still marks it as changed"
+    assert project.title_text() == "saved.cs.pto — ChiSurf"
+    project.open_path(isolated / "saved.cs.pto")
+    _settle(driver, lambda: _idle(shell) and project.status.startswith("Opened"), "the opening")
+    assert not project.dirty, "just opened, and the title marks it as changed"
     driver.press(ord("q"), CONTROL_MODIFIER)
     _settle(driver, lambda: shell.close_requested or project.dialogs.modal, "the quit")
     assert shell.close_requested and not project.dialogs.modal
@@ -434,6 +439,26 @@ def test_the_fit_window_close_asks_then_removes_the_fit(shell):
     _settle(driver, lambda: _idle(shell) and not data.datasets.fits, "the fit removed")
     assert uid not in data.windows
     assert data.session.api.list_fits() == []
+
+
+def test_in_the_browser_every_save_goes_to_the_downloads(shell, isolated, monkeypatch):
+    """Only the file dialog told the page about a file: a second Save stayed inside the page."""
+    pytest.importorskip("emtk.web.outbox", reason="an emtk that has no downloads for saved files")
+    from emtk.web import outbox, page
+
+    box = outbox.Outbox(send=lambda name, data: None)
+    monkeypatch.setattr(outbox, "outbox", box)
+    driver = Driver(shell, size=(1500, 950))
+    driver.frame(2)
+    _settle(driver, lambda: _idle(shell) and shell.project.channel is not None, "the session")
+    destination = isolated / "session.cs.pto"
+    assert shell.project._save_file(destination)
+    _settle(driver, lambda: _idle(shell) and destination.is_file(), "the save")
+    assert not box.expected  # the installed program: the file is where the user put it
+    monkeypatch.setattr(page, "ON_PAGE", True)
+    assert shell.project.save()
+    assert list(box.expected) == [str(destination)]
+    _settle(driver, lambda: _idle(shell), "the second save")
 
 
 def test_autosave_writes_the_temporary_project_silently(shell, isolated):

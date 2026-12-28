@@ -43,6 +43,41 @@ def in_server_dispatch() -> bool:
     return bool(getattr(_SERVER_DISPATCH_CONTEXT, "active", False))
 
 
+def answer(
+    handler: Callable[[str, dict[str, Any]], Any], method: str, params: dict[str, Any], req_id: Any
+) -> dict[str, Any]:
+    """Let *handler* serve one request and return the JSON-RPC reply to it.
+
+    Shared by the socket server and the connection without a socket
+    (:class:`~chisurf.server.transport.in_process.InProcessTransport`).
+    """
+    try:
+        previous = in_server_dispatch()
+        _SERVER_DISPATCH_CONTEXT.active = True
+        try:
+            result = handler(method, params)
+        finally:
+            _SERVER_DISPATCH_CONTEXT.active = previous
+    except Exception as e:  # noqa: BLE001 - every failure becomes an error reply
+        return {"jsonrpc": "2.0", "error": {"code": -32603, "message": str(e)}, "id": req_id}
+    # Promote application-level errors (ok: False) to the JSON-RPC error member so callers can
+    # distinguish success from failure by the contract, not by sniffing fields.
+    if isinstance(result, dict) and result.get("ok") is False:
+        return {
+            "jsonrpc": "2.0",
+            "error": {
+                "code": result.get("jsonrpc_code", -32603),
+                "message": result.get("error", "Service error"),
+                "data": {
+                    "error_code": result.get("error_code"),
+                    "exception_type": result.get("exception_type"),
+                },
+            },
+            "id": req_id,
+        }
+    return {"jsonrpc": "2.0", "result": result, "id": req_id}
+
+
 class ZmqServer:
     """ZeroMQ REQ/REP + PUB server.
 
@@ -249,48 +284,12 @@ class ZmqServer:
             )
             return
 
+        reply = answer(self._handler, method, params, req_id)
         try:
-            previous = in_server_dispatch()
-            _SERVER_DISPATCH_CONTEXT.active = True
-            try:
-                result = self._handler(method, params)
-            finally:
-                _SERVER_DISPATCH_CONTEXT.active = previous
-            # Promote application-level errors (ok: False) to the
-            # JSON-RPC error member so callers can distinguish success
-            # from failure by the contract, not by sniffing fields.
-            if isinstance(result, dict) and result.get("ok") is False:
-                sock.send_json(
-                    {
-                        "jsonrpc": "2.0",
-                        "error": {
-                            "code": result.get("jsonrpc_code", -32603),
-                            "message": result.get("error", "Service error"),
-                            "data": {
-                                "error_code": result.get("error_code"),
-                                "exception_type": result.get("exception_type"),
-                            },
-                        },
-                        "id": req_id,
-                    },
-                    default=_json_default,
-                )
-            else:
-                sock.send_json(
-                    {
-                        "jsonrpc": "2.0",
-                        "result": result,
-                        "id": req_id,
-                    },
-                    default=_json_default,
-                )
-        except Exception as e:
+            sock.send_json(reply, default=_json_default)
+        except Exception as e:  # noqa: BLE001 - a result json cannot carry
             sock.send_json(
-                {
-                    "jsonrpc": "2.0",
-                    "error": {"code": -32603, "message": str(e)},
-                    "id": req_id,
-                }
+                {"jsonrpc": "2.0", "error": {"code": -32603, "message": str(e)}, "id": req_id}
             )
 
     def _cleanup(self) -> None:
