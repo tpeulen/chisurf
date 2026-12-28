@@ -189,6 +189,11 @@ def test_save_scheme_to_an_unwritable_place_reports_instead_of_raising(drv, tmp_
     drv.select_all()
     drv.type_text("blocked/scheme.json")
     drv.click_text("Save", last=True)
+    assert drv.app.dialog.error == "No such folder.", "the dialog says so and stays"
+    drv.click_text("blocked/scheme.json")
+    drv.select_all()
+    drv.type_text("x" * 300)  # longer than any system takes: the write itself fails
+    drv.click_text("Save", last=True)
     assert drv.app.error.startswith("Error:") and any(
         s.startswith("Error:") for s in drv.draw(2).strings
     )
