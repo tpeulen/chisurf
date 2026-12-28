@@ -1,7 +1,8 @@
 """The example of the tools that map a photon stream pixel by pixel: a small simulated scan.
 
-It is the first scan of the image browser's example (a PTU with line and frame markers), so the
-steps of the imaging workflow and the single tools show the same image.
+It is the scan of the pixel-wise lifetime fit, a PTU with line and frame markers: the left half of the
+image decays with 1.5 ns, the right half with 3.5 ns. A map of the mean arrival time and a phasor plot
+therefore have a known answer, and the single tools show the same image.
 """
 
 from __future__ import annotations
@@ -9,22 +10,20 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-#: The scan of the image browser's example that the pixel tools show.
-SCAN = "scan_1.ptu"
+from chisurf.plugins.microscopy.img_pixel_mle import demo as _scan
+
+#: What the scan was simulated with; lifetimes in ns.
+SCAN = {key: _scan.DEMO[key] for key in ("tau_left_ns", "tau_right_ns", "n_pixel", "n_frames")}
 
 
 def demo_folder() -> Path:
-    """The folder of the image browser's example, which holds the scan."""
-    from chisurf.plugins.tttr.tttr_image_browser.demo import demo_folder
-
-    return demo_folder()
+    """The folder that holds the scan and its instrument response."""
+    return _scan.demo_folder()
 
 
 def make_demo(folder: str | Path | None = None, *, overwrite: bool = False) -> Path:
-    """Write or reuse the simulated scans; returns the file the pixel tools show."""
-    from chisurf.plugins.tttr.tttr_image_browser.demo import make_demo
-
-    return make_demo(folder, overwrite=overwrite) / SCAN
+    """Write or reuse the simulated scan; returns the photon file."""
+    return Path(_scan.make_demo(folder, overwrite=overwrite))
 
 
 def load_into(app: Any) -> Path:
