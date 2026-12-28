@@ -26,7 +26,6 @@ timestamp: '2026-07-05T00:00:00Z'
 5. Measure: (reproducibility) `test_provenance.py` correlates with regions + filter + 3 splits, merges 2, then
    `reproduce()` from the `.cor.json` alone gives the identical curve (`assert_array_equal`). Trap: a record built at
    merger time would carry settings changed after Correlate — it is snapshotted in `correlate_data`.
-
 6. Open: the command `csc fcs-correlate` and the window give the same curve
    (`test/pipelines/test_fcs_paths.py`), but the merger's `save_mean_correlation` writes five digits, chunks are
    averaged with equal weight whatever their length, and lags beyond a chunk are set to 1.
