@@ -13,96 +13,139 @@ tags: [guides, zenodo, deposit]
 The banner at the top always names the **one next step**; follow it and
 nothing can be skipped.
 
-## 0. Make the record
+**Records folder** is the folder that holds the records; the table below it has
+one row per record, with the state of its review, its package and its upload.
+**Load example** writes a small record of two made-up files with a made-up
+creator into the settings folder and shows it; the figures of this page use it.
+**My records** shows your own records folder again.
+
+## 1. Make the record
 
 ```{figure} figures/109_zenodo_deposit_create.png
 :width: 100%
 
-The Create tab, four steps: a new record, its data (here one measurement and one
-calibration, hard-linked), the Zenodo metadata -- checked as it is typed, the
-missing fields listed under the form -- and the scan for review.
+The tab *1 · Create* with the example record open. *Add data* lists the two
+items of the record (one measurement, one calibration); *Zenodo metadata* shows
+the form, the stored entries below it, and the line that says the metadata is
+complete.
 ```
 
+The tab **1 · Create** has four panels:
+
 1. **New record.** A name (lower case, no spaces; it becomes the folder and the
-   archive name) and a title; *Create record* makes the empty record under the
-   data root and opens it.
+   archive name) and a title; *Create record* makes the empty record in the
+   records folder and opens it.
 2. **Add data.** *Measurement* or *Calibration*, the item's folder name (a
    calibration also its group: setup and day, e.g. `2014-08-12_pq-hydraharp`),
    then *Add files…* or *Add folder…*. Files are hard-linked on the same disk,
    copied otherwise, never overwritten; where they came from is kept in the
-   review file and shown as the item's origin.
-3. **Zenodo metadata.** Title, type, date, access, license, creators (one per
-   line: `Family, Given; Affiliation; ORCID`), description, keywords, related
-   identifiers (`isSupplementTo 10.xxxx/...` for the paper). *Sent to Zenodo
-   (JSON)* shows exactly what is sent.
-4. **Scan for review.**
+   review file and shown as the item's origin. *From mmfdb* lists the
+   experiments of the local mmfdb (*Load experiments*) and adds the data files
+   of the picked one (*Add experiment*).
+3. **Zenodo metadata.** Title, upload type, publication date, description,
+   creators (one per line: `Family, Given; Affiliation; ORCID`), keywords,
+   license, access right, embargo date, version, related identifiers
+   (`isSupplementTo 10.xxxx/...` for the paper); *Further entries* takes
+   anything else as key and value. **Apply** stores the form in the record. A
+   value that fails its check is named in red and **Apply** stays grey until it
+   is corrected. The line under the form lists what is still missing for
+   Zenodo, or says *Complete*. *Sent to Zenodo (JSON)* shows exactly what is
+   sent.
+4. **Scan for review** reads the record's folder and makes the list of items
+   for the next tab.
 
 The metadata is the item *Zenodo metadata* in the review: it must be complete
 (an incomplete one blocks the upload whatever the review says) and approved,
 and any later edit voids the approval -- only approved metadata is sent.
 
-**Advanced · Build from a project script.** A project whose records are
+**Build from a project script.** A project whose records are
 generated from a build config (one JSON per record) picks the config and
 presses *Build record*: raw data linked, containers written, `metadata.cif`
 generated and validated against the mmCIF, IHM, IHM-FLR and mmfdb dictionaries
 (a non-conforming one fails the build and blocks the upload), record scanned.
 Such a record takes its Zenodo metadata from the config.
 
-## 1. Pick a record and review it
+## 2. Pick a record and review it
 
 ```{figure} figures/109_zenodo_deposit_review.png
 :width: 100%
 
-The Review tab: one row per item, flagged items marked in the Check column,
-every folder's files nested under their item.
+The tab *2 · Review* of the example record: one row per item with its state,
+role and content, the files of a folder nested under their item, **Approve** in
+the column *Decide*. The item *Zenodo metadata* is selected; the line under the
+table says what it holds.
 ```
 
-Click a record (a folder never scanned is scanned when opened), then click
-each item. Start with the flagged ones: hover a row or read the panel below
-the table for why it is flagged, where it came from on the server, and which
-files it holds. Double click a file row to read it in a modal viewer (mmCIF
-highlighting for `metadata.cif`, JSON for `origins.json`); **Open in ndX**
-opens the item's `.mmfdb.pto` to look at the bursts. Then **Approve** or
-**Reject**, optionally with a note. Changing a
-folder after approving it puts it back to *Pending (changed)* — press
-*Rescan folder* after any change.
+Click a record in the table at the top (a folder never scanned is scanned when
+opened), then go through the items in the tab **2 · Review**. Start with the
+flagged ones, which carry a ⚠ in the column *Check*: hover a row for why it is
+flagged, where it came from, and the review so far. Double click a file row to
+read it in a viewer (mmCIF highlighting for `metadata.cif`, JSON for
+`origins.json`, the inspector for a TTTR file); double click an item row to
+look at its bursts (`.mmfdb.pto`) in ndXplorer.
 
-## 2. Build and upload
+**Approve** on the row approves the item. A right click on the row offers
+*Reject*, *Undo decision* and *Open in ndX*. Text typed into **Note** is stored
+with the next decision. **Approve all** approves every open item at once, the
+flagged ones included; the status line then says how many of them were flagged.
+Changing a folder after approving it puts it back to *Pending (changed)* —
+press *Rescan folder* in the tab *3 · Upload* after any change.
+
+## 3. Build and upload
 
 ```{figure} figures/109_zenodo_deposit_upload.png
 :width: 100%
 
-The Upload tab: the Zenodo metadata that is submitted (title, creators,
-license, keywords, description), then what still blocks the upload; *Upload
-draft* stays grey until the list is empty.
+The tab *3 · Upload* of the example record before anything is approved. *Draft*
+shows the Zenodo metadata that is submitted (title, creators, license,
+keywords, description) and the four things that still block the upload;
+*Upload draft* stays grey until that list is empty. *DOI & publish* holds the
+switch for the Zenodo sandbox and the buttons for the DOI and the publication.
 ```
 
-*Build package* writes the archive (stored ZIP, every member CRC-checked).
-With **Build the metadata separate** every metadata file stays out of it: the
-editable `README.md` and `metadata.cif` and the provenance (`origins.json`,
-`manifest_sha256.csv`) are uploaded beside the zip as sidecars, so correcting
-or regenerating them later is a **Swap metadata** on the unpublished draft --
-the changed sidecars and the reviewed Zenodo metadata only, never the raw
-archive. *Upload draft* sends the package into a Zenodo **draft** and compares
-its MD5; nothing
-is published. *Check Zenodo* compares the draft with the local package at any
-time. Tick *Trial run on the Zenodo sandbox* for a test against
-sandbox.zenodo.org. The sandbox is a separate site: register there and make a second token, because the token of
-zenodo.org does not work on it. The *Zenodo token* tab stores the two separately.
+*Build package* writes the archive (stored ZIP, every member CRC-checked); the
+table under *Before upload* then lists every file and what the upload would do
+with it.
+With **Build the metadata separate** every metadata file stays out of the
+archive: the editable `README.md` and `metadata.cif` and the provenance
+(`origins.json`, `manifest_sha256.csv`) are uploaded beside the zip as
+sidecars, so correcting or regenerating them later is a **Swap metadata** on
+the unpublished draft -- the changed sidecars and the reviewed Zenodo metadata
+only, never the raw archive. *Upload draft* sends the package into a Zenodo
+**draft** and compares its MD5; nothing is published. *Check Zenodo* compares
+the draft with the local package at any time. *Reserve DOI* gets the record's
+final DOI before publishing; it is registered when the record is published.
 
-## 3. Token
+A ChiSurf project in the record that only links its data files blocks the
+upload: *Make projects self-contained* stores the linked files in the
+projects; *Confirm: deposit without the data*, after ticking the box that names
+the consequence, deposits them as they are.
 
-In the *Zenodo token* tab, paste a personal access token (scopes
-`deposit:write`, `deposit:actions`) and press *Save to keychain*; *Test token*
-asks Zenodo whether it works.
+Tick *Trial run on the Zenodo sandbox* for a test against sandbox.zenodo.org.
+The sandbox is a separate site: register there and make a second token, because
+the token of zenodo.org does not work on it. The tab *Token* stores the two
+separately.
+
+Several records go in one run: tick them in the first column of the table of
+records and press **Upload / update checked**. Each record that is cleared and
+has changed since its last upload is sent, one after another; nothing is
+published.
+
+## 4. Token
+
+In the tab **Token**, paste a personal access token (scopes `deposit:write`,
+`deposit:actions`) and press *Save to keychain*; *Test token* asks Zenodo
+whether it works, *Remove token* deletes it from the keychain.
 The tool does not read the keychain just to open: until a press needs the
 token (*Test token*, upload, *Check Zenodo*, *Publish*) the tab says it has not
 been looked up yet, so opening the window never triggers a keychain prompt.
 
-## 4. Publish
+## 5. Publish
 
 Look at the draft on Zenodo. When it is right, *Approve publish* (bound to
-this package's MD5) and *Publish (irreversible)*.
+this package's MD5) and *Publish (irreversible)*. The tool then asks three
+times; only the third yes publishes. A published record cannot be deleted;
+a correction needs a new version.
 
 ## Terminal
 

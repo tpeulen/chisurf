@@ -244,8 +244,24 @@ correlations it must not be read point by point.
 simulated decays each (two lifetimes of 1 and 4 ns, and one Gaussian of 2.5 ±
 0.5 ns; $10^5$ and $10^6$ photons; $\nu = 10^{-3}$ and $10^{-5}$) the listed errors
 of the two means and of the width were 0.7 to 1.4 times the scatter between the
-decays, those of a peak's mean and share 0.8 to 1.3 times. They do not hold
-systematic shifts:
+decays, those of a peak's mean and share 0.8 to 1.3 times.
+
+The errors of a single peak depend on $\nu$. For two peaks with a width
+(lifetimes of 1.2 ± 0.15 and 4.0 ± 0.3 ns, and distances of 40 ± 3 and 60 ± 3 Å;
+40 decays each) the listed errors of a peak's mean and share were, in units of
+the scatter between the decays:
+
+| $\nu$ | $1.5 \cdot 10^6$ photons | $10^5$ photons |
+| --- | --- | --- |
+| $10^{-2}$ | 1.4 to 2.1 | 1.7 to 2.7 |
+| $10^{-3}$ | 1.0 to 1.4 | 0.9 to 1.7 |
+| $10^{-5}$ | 0.6 to 0.8 | 0.7 to 1.4 |
+
+A large $\nu$ gives errors that are too large, a small $\nu$ errors that are too
+small. (At $10^5$ photons both peaks were listed in 23 to 27 of the 40 decays;
+the numbers are from these.)
+
+The errors do not hold systematic shifts:
 
 - A change of $\nu$ moves the values. Compare runs at other $\nu$.
 - With few photons the weights $1/\max(y_i, 1)$ favour low values in channels

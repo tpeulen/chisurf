@@ -38,6 +38,7 @@ _IMPORT_ROOTS = (
     REPO_ROOT / "modules" / "ndxplorer",
     REPO_ROOT / "modules" / "quest",
     REPO_ROOT / "modules" / "mmfdb" / "src",
+    REPO_ROOT / "modules" / "chimol",
 )
 
 #: Toolchain packages that must not reappear in the recipe. ChiSurf compiles

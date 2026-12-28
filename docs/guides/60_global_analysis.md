@@ -145,7 +145,7 @@ the parameter is not actually shared; see
 
 ## 6. Save the scheme
 
-**Save…** writes the network as GraphML (`.graphml`): node values, fixed flags and
+**Save** writes the network as GraphML (`.graphml`): node values, fixed flags and
 links. (Earlier versions named the same file `.gml`, which other programs take for a different
 format; **Load…** opens both.) **Load…** applies a saved one back onto the fits you have open, which is how the same
 linking scheme is reused on a new set of datasets.

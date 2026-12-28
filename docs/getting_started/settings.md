@@ -65,10 +65,11 @@ against rather than a number of its own. Any face field also takes a fallback ch
 `Inter, Verdana, prose`.
 
 ```{figure} ../images/settings_fonts_zoom125.png
-:alt: The ChiSurf window at 800 × 600 with magnification 1.25: the ribbon folds its groups and the documentation toolbar wraps its zoom buttons onto a second row.
+:alt: The ChiSurf window at magnification 1.25 with the documentation open: larger text, the ribbon groups Correlation, Single-Molecule, Kinetics and Imaging folded into menus, long captions shortened.
 
-An 800 × 600 window at magnification 1.25: the window lays itself out for the smaller room,
-the ribbon folds its groups into menus and toolbars wrap.
+The window at magnification 1.25, with the documentation open. Text and controls are larger, and
+the window lays itself out for the smaller room: the ribbon folds the group **Correlation** into a
+menu as well, and captions that no longer fit are shortened.
 ```
 
 ### Without the window

@@ -10,7 +10,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "c87590db29d0ebc3d3596f6ed88a26a050bf2f1bcbcc1abc7d817bb49b3b8967",
+    "sha256": "c96d0163573b4aa054d4f118bcf8b5ff2e38d5b71993494856a41da8533e3b7b",
     "status": "ai-reviewed"
   },
   "glossary.md": {
@@ -24,7 +24,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "ae0a76e1f06244c11e668652e61e17979091c47f2b5d2af377f99691e376beb9",
+    "sha256": "094209550a6021f1716b5d4d2a9d80c3897b38928e0703cedce13cd27e6ef771",
     "status": "ai-reviewed"
   },
   "intro_bursts.md": {
@@ -77,10 +77,10 @@
     "status": "ai-reviewed"
   },
   "settings.md": {
-    "date": "2026-12-25",
+    "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "c6c7219f4ab459efc172621ef6a0adef091247feaf153c50215366e1e1694e4c",
+    "sha256": "de0aa73928fd7a16fed1c897d87fb0ebc21642780679cb769b5bafad914a7935",
     "status": "ai-reviewed"
   },
   "what_chisurf_is.md": {

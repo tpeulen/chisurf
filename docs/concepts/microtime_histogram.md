@@ -61,7 +61,7 @@ The shift pads with zeros and clips at the edge: counts are not wrapped. This di
 The polarized decay is written as one integer column, the VV bins followed by the VH bins, the layout the TCSPC reader for
 polarized decays takes. Without polarization resolution, the export contains one histogram instead.
 
-The integer export carries no timing header. **Transfer to ChiSurf** instead hands the time step, G-factor and
+The integer export carries no timing header. **Export dataset to Workspace** instead hands the time step, G-factor and
 polarization to the TCSPC reader directly; a saved file loaded later needs those set again.
 
 ## Synthetic demonstration

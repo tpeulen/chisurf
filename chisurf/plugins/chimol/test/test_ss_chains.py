@@ -36,6 +36,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 from chimol.analysis import ss as S
+from own_structures import LYSOZYME
 
 #: Two helices of 148L, by residue number, used as the two chains. Real backbone
 #: geometry rather than a built one: the peptide C-N bond has to be a real 1.33 A
@@ -49,16 +50,12 @@ from chimol.analysis import ss as S
 _HELIX_A = (93, 106)
 _HELIX_B = (38, 50)
 
-_CACHE = Path.home() / ".chisurf/structures/chimol/chimol_pdb_148l.pdb"
-
 
 def _lysozyme():
-    """148L's atoms, or a skip."""
-    if not _CACHE.exists():
-        pytest.skip("148l is not in the local structure cache")
+    """148L's atoms."""
     from chisurf.plugins.core.formats.structure import coordinates
 
-    return coordinates.read_coordinates(str(_CACHE))
+    return coordinates.read_coordinates(str(LYSOZYME))
 
 
 def _names(atoms):
