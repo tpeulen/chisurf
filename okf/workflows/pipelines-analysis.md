@@ -154,6 +154,8 @@ The two poor lines are shifts, not noise: the weights taken from the counts shor
 large ν broadens sharp peaks. No error from the noise contains them. Two maxima are listed as two
 peaks only where the best distribution with one maximum has a χ² higher by more than 4: none of 480
 decays of one peak was split, 240 of 240 pairs were found at 1.5·10⁶ photons, about 18 of 30 at 10⁵.
+That holds with shift, background and donor-only fraction given. Where they are fitted too, 2 of 40
+decays of one distance (50 Å, 10⁵ photons) had a false second peak near 26 Å with 5 to 30 %.
 
 The example of the tool (1.0 and 4.5 ns, 60:40, 2.4·10⁵ photons, a Gaussian response of 0.15 ns at
 2 ns) over 60 noise draws at the default ν = 0.001:
