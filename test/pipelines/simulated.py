@@ -33,42 +33,59 @@ class Focus:
     rate = 90e3
 
 
-def photons(seed: int, duration: float = 4.0) -> tuple[np.ndarray, np.random.Generator]:
-    """Arrival times (s) of the photons of one measurement of *duration* seconds."""
-    rng = np.random.default_rng(seed)
+def arrivals(rng: np.random.Generator, duration: float, truth=Focus, foci=(0.0,)) -> list:
+    """Arrival times (s) of the photons from each of the *foci* (positions along x in nm)."""
     step = 10e-6
     box = np.array([8.0, 8.0, 24.0], np.float32)  # in units of w_r
-    kappa = Focus.w_z / Focus.w_r
-    number = round(Focus.molecules * float(box.prod()) / (np.pi**1.5 * kappa))
-    sigma = np.float32(np.sqrt(2 * Focus.diffusion * step) / (Focus.w_r * 1e-3))
+    kappa = truth.w_z / truth.w_r
+    number = round(truth.molecules * float(box.prod()) / (np.pi**1.5 * kappa))
+    sigma = np.float32(np.sqrt(2 * truth.diffusion * step) / (truth.w_r * 1e-3))
     position = (rng.random((number, 3), dtype=np.float32) - 0.5) * box
     steps = round(duration / step)
-    profile = np.empty(steps)
+    profile = np.empty((len(foci), steps))
     for start in range(0, steps, 4000):
         n = min(4000, steps - start)
         path = position + np.cumsum(rng.standard_normal((n, number, 3), np.float32) * sigma, axis=0)
         path -= box * np.round(path / box)
         position = path[-1].copy()
-        squared = path**2
-        exponent = squared[..., 0] + squared[..., 1] + squared[..., 2] / kappa**2
-        profile[start : start + n] = np.exp(-2.0 * exponent).sum(axis=1)
+        across = path[..., 1] ** 2 + path[..., 2] ** 2 / kappa**2
+        for row, x in zip(profile, foci):
+            exponent = (path[..., 0] - x / truth.w_r) ** 2 + across
+            row[start : start + n] = np.exp(-2.0 * exponent).sum(axis=1)
     mean = number * (np.pi / 2.0) ** 1.5 * kappa / float(box.prod())
-    count = rng.poisson(Focus.rate / mean * profile * step)
-    times = (np.repeat(np.arange(steps), count) + rng.random(count.sum())) * step
-    return np.sort(times), rng
+    times = []
+    for row in profile:
+        count = rng.poisson(truth.rate / mean * row * step)
+        times.append(np.sort((np.repeat(np.arange(steps), count) + rng.random(count.sum())) * step))
+    return times
+
+
+def photons(seed: int, duration: float = 4.0) -> tuple[np.ndarray, np.random.Generator]:
+    """Arrival times (s) of the photons of one measurement of *duration* seconds."""
+    rng = np.random.default_rng(seed)
+    return arrivals(rng, duration)[0], rng
 
 
 def write(path: Path, times: np.ndarray, rng: np.random.Generator, lifetime: float) -> Path:
     """A Becker & Hickl SPC-130 file of these photons on two detectors; *lifetime* 0: the pulse."""
-    delay = rng.normal(PULSE, 0.1, times.size)
-    if lifetime:
-        delay = delay + rng.exponential(lifetime, times.size)
+    return write_streams(path, rng, [(times, lifetime, rng.integers(0, 2, times.size))])
+
+
+def write_streams(path: Path, rng: np.random.Generator, streams) -> Path:
+    """An SPC-130 file of several species or foci: ``(times (s), lifetime (ns), detector)`` each."""
     period = PERIOD * 1e9
+    delays = []
+    for times, lifetime, _ in streams:
+        delay = rng.normal(PULSE, 0.1, times.size)
+        delays.append(delay + rng.exponential(lifetime, times.size) if lifetime else delay)
+    times, delay = np.concatenate([s[0] for s in streams]), np.concatenate(delays)
+    detector = np.concatenate([np.broadcast_to(s[2], s[0].shape) for s in streams])
+    order = np.argsort(times, kind="stable")
     stream = tttrlib.TTTR()
     stream.append_events(
-        np.floor(times / PERIOD).astype(np.uint64),
-        ((delay % period) / period * CHANNELS).astype(np.uint16),
-        rng.integers(0, 2, times.size).astype(np.int8),
+        np.floor(times[order] / PERIOD).astype(np.uint64),
+        ((delay[order] % period) / period * CHANNELS).astype(np.uint16),
+        detector[order].astype(np.int8),
         np.zeros(times.size, np.int8),
     )
     header = stream.header
