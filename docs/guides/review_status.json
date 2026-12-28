@@ -276,7 +276,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "40ec015beddce0a661a8cd755e03f58e2ca1384208d78fe71a4c00c13752e5f0",
+    "sha256": "cfbbcafd1fc88db698ad0eecd47db7573792e3c30e0d62e465790ff4f0ca84b3",
     "status": "ai-reviewed"
   },
   "19_h2mm_hidden_markov.md": {
