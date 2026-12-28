@@ -29,9 +29,10 @@ by `test/e2e/coverage_table.py` from the results of the sweeps; the last column 
 * **Languages.** The click test in German and French covers the tools named `lang_de-*` and
   `lang_fr-*` in the sweep, not every tool.
 * **Judged by eye** were the pictures of all tools at 1280x800 in the dark theme (see *As a new user*);
-  the burst, ALEX and FCS workflows step by step; the light theme for the main window, the settings and
-  the burst workflow; a large screen (1920x1080) for the main window and the settings. The numbers a tool
-  shows were not checked there.
+  the burst, ALEX and FCS workflows step by step; the light theme for the main window, the settings, the
+  burst workflow and the 25 most used tools; a large screen (1920x1080) for the main window and the
+  settings. The numbers a tool shows were not checked there. Undo, the order of the Tab key and remembered
+  sizes were tried in six tools only.
 
 # How it was run
 
@@ -284,6 +285,8 @@ What the pictures showed that no test had noticed:
 | The 2CDE map ended at 0 and at the 99.5 % quantile while its axis went on: bursts were missing in it without a word | 8525fcf6c |
 | ALEX: after the automatic analysis Fusion, Accurate FRET and the browser said "No bursts yet", because the run was no dataset of the workspace | 8525fcf6c |
 | Light theme: the measured curve was white on white in the FCS filter calculator, the burst-wise FCS, the light path and the phasor calculator; yellow, cyan and light green curves and notes were hard to see in twelve more places | 0e1dc6245 |
+| Micro-time shifter: the photons that come after the last bin stood all in it, a peak a hundred times as high as the decays of the example; nothing else was visible and *Auto align* went by that peak. Nine more photon-stream tools use the same generator | c7d8119ed |
+| IRF estimation: the whole path of a file in a deep folder wrapped over four lines, and in a small window every caption jumped above its field | 3387e5dfa |
 | The status line showed what a library writes for its programmers ("Migrated the seeded database at ...") | 698a83747 |
 
 # Left, with place
@@ -294,6 +297,8 @@ What the pictures showed that no test had noticed:
 | Remove fit in the Analysis dock does not ask (the owner decides) | `chisurf/emtk/fit_docks.py:896` |
 | LUT tools: the example is a fluorescence decay, not constant light, so *Auto-detect region* finds nothing in it; the detection asks for at least about 1000 photons per channel because it does not allow for counting noise | `tttr_lut_tools/demo.py`, `api/lut.py` `autodetect_linear_region` |
 | The burst workflow numbers its steps from 0, ALEX and FCS from 1 (guides and manual name the numbers; the owner decides) | `burst_analysis/gui/native.py` |
+| Micro-time histogram: the example is a spike four channels wide (3000 + 1500 photons at 32 ps), which does not look like a decay; guide, help page and guide 89 of the documentation name its numbers | `tttr/microtime_histogram/demo.py` |
+| Burst properties of the ALEX example: single bursts with an efficiency of -3 or 117 (nearly no photons left after the background) set the range of the histogram and of the gates, all others stand in one bar. The range should come from the bulk of the bursts; it also decides what is selected, so it was not changed before the prerelease | `chisurf/plugins/burst/burst_browser` |
 | Guide and help of the AI agent that no window opens | `chisurf/plugins/core/agent/gui/guide.json`, `help.md` |
 
 # Fixed after the first round
