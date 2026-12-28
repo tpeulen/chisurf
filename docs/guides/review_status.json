@@ -241,7 +241,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "2dabce2133e55f72ad9b928fe3ab72620fcc40b0b65a2455a01de120d99d25e8",
+    "sha256": "6b9dc3b717684e08f40b0b6a65723fe9159002fa757fc68a5ba4b42e2308ec25",
     "status": "ai-reviewed"
   },
   "14_multiparameter_es.md": {
@@ -458,7 +458,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "e7be4c01f9b855d2060f35b257b67a85d9ae2fc4d6fe317ef0a4b3a028e4b435",
+    "sha256": "32488443d0af837745a4f8b4fcc3179a360f76c95f9db8c902e2e2d6643be879",
     "status": "ai-reviewed"
   },
   "45_scan_precision.md": {
@@ -472,7 +472,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "4fb3ba209bc18e2584f694cf88c7d6ff9eabec6b5092cd15e4518ec684cdca37",
+    "sha256": "53560ae4b2fe3f9e6ccfa92d3049aaf64c2b6cacc42ad5d7b4a352d5be4b5e70",
     "status": "ai-reviewed"
   },
   "47_ndxplorer_bridges.md": {
@@ -766,7 +766,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "a85869463d3c8c21633184257f70f074b80115380d474e5fc298ea609c1d7524",
+    "sha256": "b3f057750efbdd9cbb2f4681645a3a0eb56a53e2e728cc221a2d7b8dc5c21a57",
     "status": "ai-reviewed"
   },
   "91_vv_vh_g_factor.md": {
@@ -805,10 +805,10 @@
     "status": "ai-reviewed"
   },
   "96_plugin_check.md": {
-    "date": "2026-12-25",
+    "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "f5491b101237b7cdd4c0f85e007836d9273acd9982c64598dac70d4f3cfe4bef",
+    "sha256": "925223ae701930683803915d16c2a00d08c89374fe98d3428e580318ec84e3e2",
     "status": "ai-reviewed"
   },
   "97_settings_hub.md": {
