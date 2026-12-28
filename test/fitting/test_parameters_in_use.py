@@ -28,7 +28,7 @@ def two_lifetimes():
 def test_a_component_the_model_does_not_have_is_no_result(two_lifetimes):
     model = two_lifetimes.model
     every = [p.name for p in model.parameters_all]
-    used = [p.name for p in parameters_in_use(model)]
+    used = [name for name, _ in parameters_in_use(model)]
     assert {"a2", "t2"} <= set(every)
     assert set(every) - set(used) == {"a2", "t2"}
     assert {"a0", "t0", "a1", "t1", "<tau>x", "<tau>F"} <= set(used)
@@ -39,7 +39,7 @@ def test_the_batch_table_has_the_components_of_the_model(two_lifetimes):
     from chisurf.plugins.core.batch_analysis.core.runner import collect_rows
 
     names = [row["Parameter"] for row in collect_rows(two_lifetimes, 1, "a.ptu", "a")]
-    assert names == [p.name for p in parameters_in_use(two_lifetimes.model)]
+    assert names == [name for name, _ in parameters_in_use(two_lifetimes.model)]
 
 
 def test_the_word_report_has_the_components_of_the_model(two_lifetimes, tmp_path):

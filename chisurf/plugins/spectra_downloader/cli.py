@@ -82,9 +82,9 @@ def run_all(db, only, keep_temp, no_consolidate, threed_max_pages):
     ``spectra.db`` and de-duplicates across sources.
     """
     from chisurf.plugins.spectra_downloader.download.merge import merge_all
-    from chisurf.plugins.spectra_downloader.mmfdb_adapter import DEFAULT_DATABASE_PATH
+    from chisurf.plugins.spectra_downloader.mmfdb_adapter import default_database_path
 
-    target = db or str(DEFAULT_DATABASE_PATH)
+    target = db or str(default_database_path())
     valid = {s.module for s in SCRAPERS}
     if only:
         names = [s.strip() for s in only.split(",") if s.strip()]
@@ -145,9 +145,9 @@ def run_all(db, only, keep_temp, no_consolidate, threed_max_pages):
 def merge_cmd(db, sources, no_consolidate):
     """Merge already-scraped per-source DBs into the target spectra.db."""
     from chisurf.plugins.spectra_downloader.download.merge import merge_all
-    from chisurf.plugins.spectra_downloader.mmfdb_adapter import DEFAULT_DATABASE_PATH
+    from chisurf.plugins.spectra_downloader.mmfdb_adapter import default_database_path
 
-    target = db or str(DEFAULT_DATABASE_PATH)
+    target = db or str(default_database_path())
     click.echo(f"Merging {len(sources)} source DB(s) into {target} …")
     merge_all(target, list(sources), consolidate=not no_consolidate)
     click.echo("Merge complete.")
@@ -158,11 +158,11 @@ def merge_cmd(db, sources, no_consolidate):
 def consolidate(db):
     """Consolidate duplicate probes and merge their spectra/properties."""
     from chisurf.plugins.spectra_downloader.mmfdb_adapter import (
-        DEFAULT_DATABASE_PATH,
         FluorophoreDatabase,
+        default_database_path,
     )
 
-    db_path = db or str(DEFAULT_DATABASE_PATH)
+    db_path = db or str(default_database_path())
     click.echo(f"Consolidating database at {db_path}...")
     with FluorophoreDatabase(db_path) as fdb:
         res = fdb.consolidate_probes()
@@ -177,7 +177,7 @@ def consolidate(db):
     "--db",
     "staging",
     default=None,
-    help="Scraped staging spectra.db to push (default: the bundled one).",
+    help="Scraped staging spectra.db to push (default: the one in the settings folder).",
 )
 @click.option(
     "--mmfdb", default=None, help="Target MMFDB (default: the resolved/connected live MMFDB)."
@@ -207,9 +207,9 @@ def push(staging, mmfdb, replace, mark_verified, backup):
     from mmfdb.repository import MFDatabase
     from mmfdb.store.database_resolver import resolve_database_path
 
-    from chisurf.plugins.spectra_downloader.mmfdb_adapter import DEFAULT_DATABASE_PATH
+    from chisurf.plugins.spectra_downloader.mmfdb_adapter import default_database_path
 
-    staging = staging or str(DEFAULT_DATABASE_PATH)
+    staging = staging or str(default_database_path())
     target = mmfdb or str(resolve_database_path())
     if not Path(staging).exists():
         click.echo(f"Staging DB not found: {staging}")

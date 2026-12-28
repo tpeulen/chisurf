@@ -72,10 +72,10 @@ The window has four panels in its left list (select one, or step with **Back** /
 | ATTO-TEC | ATTO dyes with ε, QY and lifetime, recovered from the Internet Archive (the live site moved to Leica and dropped the spectra) | vendor data |
 | 3DOptix, Omega | metadata only / dead URLs; off by default | — |
 
-Only FPbase publishes an open data policy. The staging database
-(`chisurf/plugins/spectra_downloader/spectra.db`) is git-ignored for that
-reason: use it as reference data for your own analysis and do not
-redistribute it.
+Only FPbase publishes an open data policy. ChiSurf therefore ships no
+spectra: what you download goes into the staging database `spectra.db` in your
+settings folder (`~/.chisurf`). Use it as reference data for your own analysis
+and do not redistribute it.
 
 ## 3. Push to the MMFDB
 

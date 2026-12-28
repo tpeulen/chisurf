@@ -123,16 +123,26 @@ def _raw_fit_name(f) -> str:
 
 
 def parameters_in_use(model) -> list:
-    """The parameters *model* computes with or gives out, in its own order.
+    """``(label, parameter)`` of what *model* computes with or gives out, in its own order.
 
     A model holds the parameters of every topology its description lists: with two
     lifetimes chosen, ``a2`` and ``t2`` are still there with their start values. They
-    are no result and are left out here. Outputs (``<tau>x``) belong to no topology and stay.
+    are no result and are left out here. Outputs (``<tau>x``) belong to no topology and
+    stay; the text report (:func:`reported_parameters`) goes without them. The labels
+    are the names, and ``i:name`` for the local fits of a global fit.
     """
+    fits = getattr(model, "fits", None)
+    if isinstance(fits, list) and hasattr(model, "global_parameters_all"):
+        rows = []
+        for index, fit in enumerate(fits, 1):
+            local = getattr(fit, "model", None)
+            if local is not None:
+                rows += [(f"{index}:{label}", p) for label, p in parameters_in_use(local)]
+        return rows + [(p.name, p) for p in model.global_parameters_all]
     used = getattr(model, "structure_parameter_ids", None)
     used = set(used()) if callable(used) else None
     return [
-        p
+        (p.name, p)
         for p in model.parameters_all
         if not used
         or getattr(p, "is_output", False)

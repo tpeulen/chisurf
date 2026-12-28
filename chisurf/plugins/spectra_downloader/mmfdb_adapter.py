@@ -10,7 +10,12 @@ import numpy as np
 from mmfdb.repository import MFDatabase
 from mmfdb.schema._sqlutil import _utc_now
 
-DEFAULT_DATABASE_PATH = Path(__file__).with_name("spectra.db")
+
+def default_database_path() -> Path:
+    """``spectra.db`` in the user's settings folder: the program's own folder may be read-only."""
+    from chisurf.core.user_folder import user_folder
+
+    return user_folder() / "spectra.db"
 
 
 # ---------------------------------------------------------------------------
@@ -118,14 +123,14 @@ class FluorophoreDatabase(MFDatabase):
         Parameters
         ----------
         db_path : str or os.PathLike, optional
-            SQLite database path. Defaults to the plugin-local ``spectra.db``.
+            SQLite database path. Defaults to :func:`default_database_path`.
         readonly : bool, default=False
             Open the database in read-only mode when supported by MMFDB.
         **kwargs
             Additional keyword arguments forwarded to :class:`MFDatabase`.
 
         """
-        super().__init__(db_path or DEFAULT_DATABASE_PATH, readonly=readonly, **kwargs)
+        super().__init__(db_path or default_database_path(), readonly=readonly, **kwargs)
 
     def __enter__(self) -> FluorophoreDatabase:
         """Open the database for a legacy ``with db`` block without closing it."""

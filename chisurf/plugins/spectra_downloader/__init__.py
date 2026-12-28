@@ -30,8 +30,8 @@ through ``register_component`` so all sources populate the DB identically.
 from __future__ import annotations
 
 from chisurf.plugins.spectra_downloader.mmfdb_adapter import (
-    DEFAULT_DATABASE_PATH,
     FluorophoreDatabase,
+    default_database_path,
 )
 
 name = "Tools:Calculators:Spectra Downloader"
@@ -42,7 +42,7 @@ def get_db() -> FluorophoreDatabase:
     # The reference spectra database + adapter live with the _dev tooling (the
     # same source the download/* scripts write to); mmfdb-admin's
     # `csc fluorophore import-reference-set` pulls it into the live MMFDB.
-    return FluorophoreDatabase(DEFAULT_DATABASE_PATH)
+    return FluorophoreDatabase(default_database_path())
 
 
 if __name__ == "plugin":
