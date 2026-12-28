@@ -125,10 +125,18 @@ $$
 
 with $p$ free parameters and $n$ photons (**Bayesian Information Criterion**;
 {cite}`lerner2018h2mm` introduced a modified form for H2MM), and the **Integrated
-Complete Likelihood** ($\mathrm{ICL}$), which adds a term for the entropy of the Viterbi
-state assignment — rewarding models whose states are *cleanly separable* and distrusting
-extra states that merely overlap. Plot both against $K$ and take the minimum; where they
-disagree, ICL's separability penalty ({cite}`harris2022`) is the safer default.
+Complete Likelihood**, which puts the joint probability of the data and the most likely
+state path $\hat{\mathbf{s}}$ (Viterbi) in the place of the likelihood:
+
+$$
+\mathrm{ICL} = -2\ln P(\hat{\mathbf{s}}, \mathbf{o} \mid \lambda) + p\ln n
+             = \mathrm{BIC} - 2\ln P(\hat{\mathbf{s}} \mid \mathbf{o}, \lambda).
+$$
+
+The second term is small when one path is far more likely than all others and large when
+the states overlap, so the ICL favours models whose states are *cleanly separable*. Plot
+both against $K$ and take the minimum; where they disagree, ICL's separability penalty
+({cite}`harris2022`) is the safer default.
 
 ## Outputs — reading a fitted model
 
@@ -286,6 +294,71 @@ the rates come out higher still. For a true dwell time of 1 ms in bursts of 1 ms
 mean of all dwells is 0.50 ms, without the edge dwells 0.28 ms. Take the rates from
 $\mathbf{A}$, or divide the number of exits from a state by the total time spent in
 it, edge dwells included; that gives the 1 ms back.
+
+(concept-h2mm-summary)=
+## Model summary
+
+This is what **H2MM** fits (`chisurf/plugins/burst/burst_h2mm/`; the engine is
+`tttrlib.HMM`).
+
+**Assumptions.** The molecule is in one of $K$ states and changes between them
+without memory. Every photon is of stream $c$ with a probability that depends
+only on the state. The count rate is the same in all states, so the time of
+a photon says nothing about the state {cite}`gopich2009`. The bursts are
+independent and share one model.
+
+**Fitted equation.** For one burst with the streams $c_1 \dots c_T$ and the
+gaps $\Delta t_2 \dots \Delta t_T$ in clock ticks,
+
+$$
+\mathcal{L} = \boldsymbol\pi\,\mathrm{diag}(\mathbf{B}_{\cdot c_1})
+\prod_{t=2}^{T}\mathbf{A}^{\Delta t_t}\,\mathrm{diag}(\mathbf{B}_{\cdot c_t})\,\mathbf{1},
+$$
+
+with $\boldsymbol\pi$ as a row vector, $\mathbf{B}_{\cdot c}$ the column of $\mathbf{B}$ for
+stream $c$ and $\mathbf{1}$ a column of ones. $\ln\mathcal{L}$ of the measurement is the
+sum over the bursts.
+
+**Parameters as the program shows them.**
+
+| Name | Symbol | Unit | Meaning |
+|---|---|---|---|
+| **Min states**, **Max states** | $K$ | 1 | range of state numbers that is fitted; 1 and 3 at first |
+| **Criterion** | | | `bic` (at first) or `icl`: picks $K$ |
+| **Engine** | | | `em-float32` (at first), `em` (double precision) or `neural` (approximate) |
+| **Restarts**, **Max iterations** | | 1 | random starts per $K$; limit of the iteration, 500 at first |
+| **Min photons / burst** | | photons | smaller bursts are left out; 5 at first |
+| **Decoder** | | | `viterbi` (at first), `jitter` or `ffbs` |
+| table **State**, **E**, **Occupancy** | $E_i^\text{app}$ | 1 | from $\mathbf{B}$; mean of $\gamma_t(i)$ over the photons |
+| table **Transition**, **k (1/s)**, **1/k (ms)** | $k_{ij}$ | s⁻¹, ms | $A_{ij}$ divided by the length of a clock tick |
+
+**Objective.** $\ln\mathcal{L}$ is maximised by Baum-Welch from several random
+starts; the best result is kept. $K$ is the one with the smallest BIC or ICL,
+with $p = K^2 + (P-1)K - 1$ parameters for $P$ streams.
+
+**Uncertainty.** A bootstrap over the bursts (20 resamples at first, each
+fitted again) gives the 2.5 % and 97.5 % quantiles of $E_i$, $S_i$ and of the
+probability to leave a state. A rate below $1/T_i$ is shown as a bound.
+
+**Where it fails.** Rates outside the window between burst duration and
+photon spacing, a local optimum, and dwell times cut by the burst: see
+[What H2MM can and cannot resolve](#what-h2mm-can-and-cannot-resolve). States
+of different brightness: the gaps between the photons then depend on the
+state, which this likelihood leaves out {cite}`gopich2009`.
+
+**Checked.** 1500 simulated bursts (150 297 photons, 50 kHz, clock tick 1 µs)
+of a model with $E^\text{app}$ = 0.25 and 0.75 and rates of 1000 and 600 s⁻¹.
+$\ln\mathcal{L}$ of the program equals the equation above, evaluated with numpy,
+for $K$ = 1, 2 and 3 (difference below $10^{-5}$ in $-9 \times 10^{4}$); BIC
+and ICL equal their definitions; the Viterbi path is the same for every photon
+and $\gamma$ agrees within $3 \times 10^{-8}$. The fit with $K$ = 2 returns
+$E^\text{app}$ = 0.2506 and 0.7486 and rates of 1031 and 631 s⁻¹; about 1100
+transitions of each kind lie in the data, which is 3 % of statistical error.
+The bootstrap intervals are 0.2489 to 0.2519 and 0.7462 to 0.7503. BIC
+(182 014 against 182 082 for $K$ = 3) and ICL (186 011 against 188 261) pick
+$K$ = 2. For a true dwell time of 1 ms in bursts of 1 ms the mean of all
+dwells is 0.500 ms, without the first and last dwell 0.282 ms, and the time
+divided by the number of exits 0.998 ms.
 
 ## See also
 
