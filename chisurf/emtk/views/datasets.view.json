@@ -26,11 +26,11 @@
      "delete_call": "remove_dataset", "drag_call": "drag_dataset", "column_picker": true, "height": 170, "stretch": 1, "min_height": 52,
      "description": "The loaded datasets. Select one (ctrl or shift-click for several) to add a fit to each; drag one onto a fit window to fit that dataset instead; Delete removes it (a burst run also from the analysis container, with the analyses computed from it, after a warning); right-click for Save, Load, Remove, Embed in project, Link to file, Group, Ungroup and Refresh; a 📦 before the source means the data is stored inside the project; a group unfolds with its triangle. A narrow panel drops Experiment, then Source; right-click the header to choose the columns.",
      "columns": [
-       {"key": "number", "label": "#", "width": 56, "description": "Position of the dataset in the session; a member of a group is numbered under it (3.1, 3.2)."},
+       {"key": "number", "label": "#", "width": 56, "min_width": 52, "description": "Position of the dataset in the session; a member of a group is numbered under it (3.1, 3.2)."},
        {"key": "name", "label": "Data name", "min_width": 110, "description": "The dataset's name (its file name by default)."},
-       {"key": "kind_label", "label": "Kind", "min_width": 112, "description": "What the data is: photons, a decay, a correlation, a histogram, a trace, bursts, a structure or an image."},
-       {"key": "experiment", "label": "Experiment", "collapse_order": 1, "description": "The experiment the dataset was read for."},
-       {"key": "source", "label": "Source", "collapse_order": 2, "description": "The file or container the data came from; hover a row for its full address."}
+       {"key": "kind_label", "label": "Kind", "min_width": 104, "description": "What the data is: photons, a decay, a correlation, a histogram, a trace, bursts, a structure or an image."},
+       {"key": "experiment", "label": "Experiment", "min_width": 78, "collapse_order": 1, "description": "The experiment the dataset was read for."},
+       {"key": "source", "label": "Source", "min_width": 52, "collapse_order": 2, "description": "The file or container the data came from; hover a row for its full address."}
      ]},
     {"type": "splitter", "between": ["dataset_rows", "fit_rows"], "attr": "split"},
     {"type": "table", "source": "fit_rows", "row_key": "uid", "selected_call": "select_fit", "height": 130, "stretch": 1, "min_height": 52,
