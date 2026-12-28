@@ -39,6 +39,7 @@ def ui(request, tmp_path):
     ui.app.model.auto_save = False
     ui.click("compute")
     ui.settle()
+    ui.leave()
     yield ui
     ui.app.close()
 
