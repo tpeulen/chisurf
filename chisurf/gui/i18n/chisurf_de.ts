@@ -87083,6 +87083,10 @@ s (κ): structure parameter (z0 / w0)</source>
             <source>Sum frames</source>
             <translation>Bilder summieren</translation>
         </message>
+        <message>
+            <source>How many micro-time channels are joined into one. More are joined if the output format holds fewer channels.</source>
+            <translation>Wie viele Mikrozeit-Kanäle zu einem zusammengefasst werden. Es werden mehr zusammengefasst, wenn das Ausgabeformat weniger Kanäle hat.</translation>
+        </message>
     </context>
     <context>
         <name>SimulationSetup</name>
