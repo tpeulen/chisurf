@@ -519,18 +519,18 @@ def test_guide_walks_the_tour_with_the_user_operating_the_awaited_controls(app, 
         not ui.app.tour.awaiting and ui.app.tour.step_idx == 1
     )  # the press released the step; Next is the user's
     ui.press_text("Next \u25ba")
-    assert ui.app.tour.step_idx == 2 and ui.shown("Pick a version") and ui.app.tour.awaiting
+    # without a newer version there is nothing to pick: the step does not wait
+    assert ui.app.tour.step_idx == 2 and ui.shown("Pick a version") and not ui.app.tour.awaiting
     ui.click("selected_version")
     ui.press_text("Version 26.09.20")
     ui.settle()
-    assert not ui.app.tour.awaiting
     ui.press_text("Next \u25ba")
     assert ui.app.tour.step_idx == 3
     for _ in range(steps):
         if ui.app.tour.step_idx >= steps - 1:
             break
         press_next(ui)
-    assert ui.app.tour.step_idx == steps - 1 and ui.shown("Package Manager")
+    assert ui.app.tour.step_idx == steps - 1 and ui.shown("Packages")
     assert (
         fakes.update_commands == [] and ui.app.model.dialog == ""
     )  # the tour never presses Update Now for the user

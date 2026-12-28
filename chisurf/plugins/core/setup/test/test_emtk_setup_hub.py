@@ -306,7 +306,7 @@ def test_the_help_button_opens_the_help_window_and_it_closes(hub):
     hub.click_name("help")
     assert hub.app.help.open
     painter = hub.draw(2)
-    assert any("Back, Next and fast-forward" in t[5] for t in painter.texts)
+    assert any("All settings of ChiSurf in one window" in t[5] for t in painter.texts)
     hub.escape()
     hub.app.help.hide()
     hub.draw(2)
@@ -327,8 +327,8 @@ def test_the_guide_walks_the_hub_and_waits_for_the_real_controls(hub):
     assert tour.step_idx == 2 and tour.awaiting
     hub.click(dest(hub, "plots"))
     assert not tour.awaiting
-    tour.next()  # step 4: wait for Next
-    assert tour.step_idx == 3 and tour.awaiting
+    tour.next()  # step 4: Next and Back, may be tried
+    assert tour.step_idx == 3 and not tour.awaiting
     hub.click_name("next")
     assert not tour.awaiting
     tour.next()

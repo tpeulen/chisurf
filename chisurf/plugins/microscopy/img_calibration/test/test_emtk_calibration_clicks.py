@@ -119,16 +119,16 @@ def test_the_tour_is_walked_with_the_user_operating_each_awaited_control(drv, sp
         )
         if tour.awaiting:
             seen.append(step["title"])
-            if key == "open_source":
+            if key in ("open_source", "add_irf"):
                 from .conftest import pick
 
-                pick(drv.app, "source", m(drv).filename)
+                pick(drv.app, "source" if key == "open_source" else "irf", m(drv).filename)
             else:
                 drv.click(drv.rect(key))
             drv.draw(3)
             assert not tour.awaiting, f"{step['title']}: operating {key} did not release the step"
         tour.next()
-    assert not tour.active and len(seen) == 2
+    assert not tour.active and len(seen) == 3
 
 
 def test_every_guide_target_is_a_drawn_control_and_the_card_does_not_cover_it(drv):

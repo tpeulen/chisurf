@@ -19,7 +19,10 @@ import re
 import sys
 from typing import Any
 
-from sphinx.util import logging
+try:
+    from sphinx.util import logging
+except ModuleNotFoundError:  # the tests check the links where no Sphinx is installed
+    import logging  # type: ignore[no-redef]
 
 logger = logging.getLogger(__name__)
 

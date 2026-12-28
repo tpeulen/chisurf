@@ -465,7 +465,7 @@ def test_guide_steps_point_at_controls_the_app_draws():
 
 def test_help_exists_and_draws():
     text = (GUI / "help.md").read_text()
-    for word in ("Input", "Open in…", "Clear history", "sidecar", "Both ways"):
+    for word in ("Input table", "Results", "Verified", "checksum"):
         assert word in text
     app = make_app()
     try:

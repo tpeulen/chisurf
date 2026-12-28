@@ -819,44 +819,29 @@ def test_the_awaiting_steps_are_released_by_their_outcome(work, tmp_path, monkey
     names = {i: steps[i]["target"]["name"] for i in awaiting}
     assert set(names.values()) == {
         "load_example",
-        "setup_accepted",
-        "folder_opened",
         "several_selected",
-        "exported",
     }
     app = make_app()
     try:
-        # setup_accepted: pressing Continue on the setup page releases it
         app.model.back_to_setup()
         frames(app, n=3)
-        app.tour.start(awaiting[1])
-        frames(app, n=2)
-        assert app.tour.awaiting
         with pressing(monkeypatch, "Continue"):
             frames(app, n=1)
         frames(app, n=2)
-        assert app.model.page == "browser" and not app.tour.awaiting
-        # folder_opened: waits until files are listed
-        app.tour.start(awaiting[2])
-        frames(app, n=2)
-        assert app.tour.awaiting
+        assert app.model.page == "browser"
         open_folder(app, work)
         frames(app, n=2)
-        assert not app.tour.awaiting
         # several_selected: waits for more than one selected file
-        app.tour.start(awaiting[3])
+        app.tour.start(awaiting[1])
         frames(app, n=2)
         assert app.tour.awaiting
         press(app, monkeypatch, "Select all")
         assert not app.tour.awaiting
-        # exported: waits until an export finished
-        app.tour.start(awaiting[4])
+        # the step about the export does not wait, and the tour exports nothing itself
+        app.tour.start(next(i for i, s in enumerate(steps) if s["title"].startswith("Export")))
         frames(app, n=2)
-        assert app.tour.awaiting
+        assert not app.tour.awaiting and not (tmp_path / "out").exists()
         app.model.export_files(tmp_path / "out")
-        frames(app, n=2)
-        assert not app.tour.awaiting
-        # nothing was exported by the tour itself: the copies are the ones this test asked for
         assert sorted(p.name for p in (tmp_path / "out").iterdir()) == ["m000.spc", "m001.spc"]
     finally:
         app.close()
