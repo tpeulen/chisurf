@@ -16,6 +16,7 @@ import pytest
 
 from chisurf.plugins.core.formats.reference_files import find_reference_measurements, reference_dye
 from chisurf.plugins.fluorescence_decay.irf_estimator.core.extraction import (
+    REFERENCE_POOR_CHI2R,
     best_irf,
     irf_from_reference,
     irf_from_scatter,
@@ -26,6 +27,7 @@ from chisurf.plugins.fluorescence_decay.irf_estimator.core.extraction import (
     reference_tail_lifetime,
     scatter_irf,
 )
+from chisurf.plugins.fluorescence_decay.irf_estimator.gui.view_model import reference_dye_remarks
 
 N, DT = 625, 0.064  # bins, ns: a 40 ns period, the reference decays die before the next pulse
 OS = 16  # sub-bins of the simulation: photons arrive anywhere in a bin
@@ -159,17 +161,20 @@ def test_the_rotation_with_detectors_of_unequal_width(narrower):
     assert reference_rotation(vv, vh, DT, 4.0) == pytest.approx(0.2, abs=0.03)
 
 
-def test_the_rotation_of_a_measured_dye_is_the_one_its_water_response_gives():
-    """Dye and water of one setup, 8 ps bins, the VH detector 0.1 ns later and narrower than VV.
-    A fit with the water response gives 0.29 to 0.31 ns; the former search gave 0.16 ns."""
+def test_a_measured_dye_that_does_not_fit_is_said_so():
+    """Measured, 8 ps bins, the VH detector 0.1 ns later and narrower than VV. The sample has no
+    single lifetime (a few per cent of its light come like scatter): no value of the rotation is
+    right, but the fit must not stop at its limit of 0.02 ns, and the user must be told."""
     folder = Path(__file__).parents[1] / "data" / "tcspc" / "Jordi"
     both = np.loadtxt(folder / "02_18-577+7.5uM(577)UP_8ps.dat")
     half = both.size // 2
     # one period of each detector, both cut at their first channel with counts
     vv, vh = (x[k : k + 1528] for x, k in ((both[:half], 250), (both[half:], 285)))
     vv, vh = (np.roll(x, 200).reshape(-1, 4).sum(1) for x in (vv, vh))
-    rho = reference_rotation(vv, vh, 0.032, reference_tail_lifetime(vv + 2 * vh, 0.032))
-    assert 0.2 < rho < 0.35
+    got = irf_from_reference(vv, vh, 0.032, listed_tau_ns=2.4, g_factor=1.28)
+    assert 0.1 < got.info["rho_ns"] < 1.0
+    assert got.info["fit_chi2r"] > REFERENCE_POOR_CHI2R
+    assert any("not described" in line for line in reference_dye_remarks(got.info))
 
 
 @pytest.mark.parametrize("seed", [11, 12, 13])

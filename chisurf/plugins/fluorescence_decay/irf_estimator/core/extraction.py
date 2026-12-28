@@ -586,8 +586,15 @@ def _reference_irfs(
 
 #: Rotations (ns) the fit of a reference dye starts from.
 ROTATION_STARTS_NS = (0.05, 0.3, 1.5)
-#: From this difference in width of the two detectors on, a lower initial anisotropy is tried too.
-ROTATION_WIDTH = 0.02
+#: Above this chi2r of its own fit a reference dye is not described, and the user is told.
+REFERENCE_POOR_CHI2R = 2.0
+#: A lower initial anisotropy is taken from the data when it brings chi2r below this part of what the
+#: assumed one gives. Why a tenth: a dye much slower or faster than its lifetime does not tell r0
+#: from the rotation, and the steps' chi2r then differ by up to 5 % by chance (1e5 to 1e6 photons);
+#: where r0 matters for a burst lifetime by more than 0.5 % the gain is above a tenth.
+LOWER_R0_GAIN = 0.9
+#: The largest difference in width that fit allows: VH's response is then two thirds as wide as VV's.
+ROTATION_WIDTH_LIMIT = 0.15
 #: The largest shift (ns) of a detector against the common response in that fit.
 ROTATION_DELAY_NS = 0.5
 
@@ -656,8 +663,8 @@ def _fit_rotation(
     # the flats relative to their start
     x = np.array([np.log(0.3), 1.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0])
     furthest = max(5.0, ROTATION_DELAY_NS / float(dt_ns))
-    lower = np.array([low, 0.05, -furthest, -furthest, -0.15, 0.0, 0.0, 0.0])
-    upper = np.array([high, 20.0, furthest, furthest, 0.15, np.inf, np.inf, np.inf])
+    lower = np.array([low, 0.05, -furthest, -furthest, -ROTATION_WIDTH_LIMIT, 0.0, 0.0, 0.0])
+    upper = np.array([high, 20.0, furthest, furthest, ROTATION_WIDTH_LIMIT, np.inf, np.inf, np.inf])
     free = np.arange(x.size) if held is None else np.arange(1, x.size)
     kept: tuple[float, np.ndarray, np.ndarray] | None = None
     for step in range(6):
@@ -901,9 +908,9 @@ def _irf_from_reference(
     g_factor : float, optional
         The detector pair's G (an estimate independent of this fit: Data Selection's tail
         ratio). Given, with the rotation taken from the data, the dye is fitted with the burst
-        model (:func:`reference_fit`) at that G; when that fit is poor (chi2_r > 2) the initial
-        anisotropy is taken from the data too: the *r0* of :data:`R0_STEPS` (each with its own
-        rotation and IRF) whose fit is best. A dye such as Alexa 647 starts below the ideal
+        model (:func:`reference_fit`) at that G, and with each lower *r0* of :data:`R0_STEPS`
+        (each with its own rotation and IRF); the best of these is taken when it lowers chi2_r
+        by more than a tenth (:data:`LOWER_R0_GAIN`). A dye such as Alexa 647 starts below the ideal
         0.38 -- on a measured Alexa 647 reference r0 0.15, rho 0.99 ns give chi2_r 1.2 at the tail-ratio G,
         0.38 gave 16 -- and the deconvolution would otherwise put the missing anisotropy into
         the IRF.
@@ -933,6 +940,8 @@ def _irf_from_reference(
             how = "from its tail"
     rotation = ""
     fit_chi2r = None
+    width = 0.0
+    assumed_r0 = r0
     if two:
         from_data = rho_ns is None
 
@@ -974,18 +983,17 @@ def _irf_from_reference(
         rho_ns, parts, width = deconvolved([r0], rho_ns)[0]
         if from_data and g_factor is not None:
             fit_chi2r = quality(r0, rho_ns, parts)
-            # A too high r0 can look like detectors of unequal width: then the steps are tried at a
-            # good fit as well, and one is taken when it is clearly better.
-            poor = fit_chi2r > 2.0
-            if poor or abs(width) > ROTATION_WIDTH:
-                trials = [(fit_chi2r, r0, rho_ns, parts)]
-                steps = [step for step in R0_STEPS if step < r0]
-                tried = deconvolved(steps, None) if steps else []
-                for step, (rho_s, parts_s, _) in zip(steps, tried):
-                    trials.append((quality(step, rho_s, parts_s), step, rho_s, parts_s))
-                lowest = min(trials, key=lambda t: t[0])
-                if poor or lowest[0] < 0.9 * fit_chi2r:
-                    fit_chi2r, r0, rho_ns, parts = lowest
+            # A too high r0 can look like detectors of unequal width and fit well. So the steps are
+            # always tried: a limit that decides whether to try would make two almost equal
+            # measurements give two responses.
+            trials = [(fit_chi2r, r0, rho_ns, parts, width)]
+            steps = [step for step in R0_STEPS if step < r0]
+            tried = deconvolved(steps, None) if steps else []
+            for step, (rho_s, parts_s, width_s) in zip(steps, tried):
+                trials.append((quality(step, rho_s, parts_s), step, rho_s, parts_s, width_s))
+            lowest = min(trials, key=lambda t: t[0])
+            if lowest[0] < LOWER_R0_GAIN * fit_chi2r:
+                fit_chi2r, r0, rho_ns, parts, width = lowest
         if from_data:
             rotation = (
                 f", rotation {rho_ns:.2f} ns"
@@ -1016,6 +1024,10 @@ def _irf_from_reference(
             "r0": float(r0),
             "dye": dye,
             "fit_chi2r": fit_chi2r,
+            # for the user (gui.view_model.reference_dye_remarks): a lower r0 than assumed was
+            # taken from the data; the difference in width ran to its limit
+            "r0_from_data": bool(r0 != assumed_r0),
+            "width_at_limit": bool(abs(width) > 0.99 * ROTATION_WIDTH_LIMIT),
         },
     )
 

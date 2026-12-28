@@ -3268,6 +3268,9 @@ class MleSession:
                 "tau_ns": tau,
                 "tau_how": tau_info.get("how"),
                 "r0": got.info.get("r0"),
+                "r0_from_data": got.info.get("r0_from_data", False),
+                "width_at_limit": got.info.get("width_at_limit", False),
+                "fit_chi2r": got.info.get("fit_chi2r"),
                 "l1": mixing[0],
                 "l2": mixing[1],
             }

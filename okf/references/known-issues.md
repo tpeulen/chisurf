@@ -48,10 +48,20 @@ its own decay as before, but starts from the common one. `polarised_kernels` kno
 ideal decays the rotation is 0.399 +- 0.003 ns for 0.40 ns; the example gives 2.996 ns.
 
 The two detectors may respond with unequal width; that is one more parameter of the fit. Without it the rotation came out
-at 0.07 ns for 0.20 ns when VH responded 0.7 times as wide as VV (471 ps), and at the lower limit of 0.02 ns on the measured
-dye in `test/data/tcspc/Jordi`. With it that dye gives 0.29 ns (32 and 64 ps bins), as the fit with its water response does
-(0.29 to 0.31 ns). A too high r0 looks like unequal widths. So where a difference in width is found, the lower r0 are
-tried too, and one is taken when it lowers chi2r by more than a tenth.
+at 0.07 ns for 0.20 ns when VH responded 0.7 times as wide as VV (471 ps).
+
+A too high r0 looks like unequal widths. So when G is known, the lower r0 of `R0_STEPS` are always tried, and one is taken
+when it lowers chi2r by more than a tenth. A dye of 1 ns lifetime, 0.4 ns rotation and a true r0 of 0.15 to 0.25 gave
+burst lifetimes 1.0 to 1.3 % too short before; now they are right within 0.1 %.
+
+Tried and reverted: trying the lower r0 only where the fitted difference in width was above 0.02 or chi2r above 2. Of 20
+equal measurements 1 to 5 fell below that limit and gave a burst lifetime of 0.988 ns, the others 1.000 ns. With the
+steps always tried the largest such gap is 0.006 ns.
+
+The measured dye in `test/data/tcspc/Jordi` proves nothing here. No single lifetime describes it (chi2r 22 to 76 with the
+water response of the same setup; about 6 % of its light comes as early as scatter), and its response gives burst
+lifetimes 10 % too long at 3 ns for every rotation, with the old program as well. For such a dye the windows now say
+that the IRF is uncertain and what helps.
 
 Tried and reverted: fitting the rotation without any deconvolution (the rotating part follows from the sum curve alone). It
 is exact without noise, but scatters two to four times more at 500 000 photons.

@@ -936,6 +936,17 @@ class MleViewModel(RunPickerMixin):
                 )
             if shift.get("warning"):
                 text += " ⚠"
+        if kind == "reference" and self.irf_from != "tuned":
+            from chisurf.plugins.fluorescence_decay.irf_estimator.core.extraction import (
+                REFERENCE_POOR_CHI2R,
+            )
+
+            if inputs.get("r0_from_data"):
+                text += " · " + str(tr("r0 {value:.2f} from the dye")).format(value=inputs["r0"])
+            if (inputs.get("fit_chi2r") or 0.0) > REFERENCE_POOR_CHI2R:
+                text += " · " + str(tr("the dye does not fit, IRF uncertain")) + " ⚠"
+            elif inputs.get("width_at_limit"):
+                text += " · " + str(tr("rotation of the dye uncertain")) + " ⚠"
         return text
 
     def irf_status_tooltip(self) -> str:
@@ -945,6 +956,13 @@ class MleViewModel(RunPickerMixin):
         if not text:
             return str(tr("Press Next: the IRF is made from the data."))
         lines = [f"{det}: {text}"]
+        inputs = self.session.irf_inputs.get(det) or {}
+        if inputs.get("kind") == "reference" and self.irf_from != "tuned":
+            from chisurf.plugins.fluorescence_decay.irf_estimator.gui.view_model import (
+                reference_dye_remarks,
+            )
+
+            lines.extend(reference_dye_remarks(inputs))
         shift = self.session.shift_calibration.get(det)
         if shift:
             if shift.get("text"):

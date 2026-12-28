@@ -38,8 +38,10 @@ Burst MLE's **IRF tool** button opens this window with what its IRF came from.
   is the IRF convolved with (1 + 2r) e^(−t/τ) (VV) or (1 − r) e^(−t/τ) (VH); the
   IRF is recovered by Richardson–Lucy with that kernel. **Lifetime** 0 fits τ to
   the tail of VV + 2 VH (**Listed** when that fails); **ρ** 0 reads the rotation
-  from VV and VH (it needs **VV | VH halves**). The exact difference used before
-  took the rotation for part of the IRF.
+  from VV and VH (it needs **VV | VH halves**). The two detectors may respond with
+  a different width and delay. When G is known, the initial anisotropies r0 from
+  0.30 to 0.10 are tried beside 0.38; one of them is used when it lowers χ²ᵣ by
+  more than a tenth, and a line under **Results** says so.
 * **Scattered light** — water or Ludox: the prompt above the floor is the IRF.
 * **Non-burst** — the photons between the molecules: a Gaussian or skewed Gaussian
   fitted to the prompt's rising edge leaves the fluorescent tail behind.
@@ -51,6 +53,10 @@ it and G, l1, l2 as the detector has them (opened from Burst MLE; G fitted other
 over the weighted residuals, χ²ᵣ in the title, G and the shifts under **Results**. For a dye of
 one lifetime it must be about 1 (a little more for a bright bulk measurement); a wave at the rise is
 the IRF, VV and VH pulling apart is G or l1/l2, the first nanosecond the rotation.
+
+When χ²ᵣ stays above 2, a line under **Results** says that the dye is not described by one lifetime and
+one rotation. The IRF is then uncertain, and so are the lifetimes fitted with it. Check the G factor, and that
+the dye is pure and free in solution; or measure the IRF with a scatterer on the same setup.
 
 The window opens **Simple** (the source and **Estimate IRF**); **Advanced** shows every setting. Opened from
 Burst MLE's **IRF tool**, each estimate you make goes back to Burst MLE and is fitted there.
