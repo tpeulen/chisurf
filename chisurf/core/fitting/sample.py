@@ -1936,13 +1936,12 @@ def _component_blocks(fit: cs.core.fitting.fit.Fit, model: cs.core.models.Model)
         for component in components:
             found = [graph.index_of(k) for k in component]
             indices = sorted(i for i in found if i is not None)
-            named = [[graph.index_of(k) for k in b] for b in blocks_all if set(b) <= component]
+            # Parameters no dataset depends on share one block, whatever their component.
+            named = [[graph.index_of(k) for k in b if k in component] for b in blocks_all]
             blocks = [[i for i in b if i is not None] for b in named]
             blocks = [b for b in blocks if b]
             covered = sorted(i for b in blocks for i in b)
             if not indices or covered != indices:
-                # A block straddling components would break the independence
-                # argument the merge rests on; refuse rather than approximate.
                 return []
             out.append((np.array(indices, dtype=int), blocks))
         return out
