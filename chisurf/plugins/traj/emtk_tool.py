@@ -119,7 +119,7 @@ class SaveAction:
     filters: list
     run: Callable[[Any, str | None], Any]
     missing: Callable[[Any], str | None] = lambda model: (
-        None if model.trajectory_filename else "Open a trajectory first."
+        None if model.trajectory_filename else "Pick a trajectory in the Input section first."
     )
     suggest: Callable[[Any], str] = lambda model: ""
     failure: str = "Save failed"
@@ -135,8 +135,8 @@ def trajectory_field(**overrides) -> PathField:
         attr="trajectory_filename",
         setter="set_trajectory",
         filters=TRAJECTORY_FILTERS,
-        placeholder="Drop a DCD trajectory here or browse…",
-        tooltip="The trajectory the tool reads. Drop a .dcd here or press … to pick one.",
+        placeholder="none picked: choose a trajectory above",
+        tooltip="The trajectory (.dcd) the tool reads, picked in the Input section above.",
         browse_tooltip="Open a DCD trajectory.",
         dialog_title="Open trajectory",
     )
@@ -152,7 +152,7 @@ def topology_field(**overrides) -> PathField:
         attr="topology_filename",
         setter="set_topology",
         filters=STRUCTURE_FILTERS,
-        placeholder="PDB naming the atoms — required for DCD",
+        placeholder="none picked: a DCD needs the PDB that names its atoms",
         tooltip="The structure that names the atoms; a DCD stores coordinates only.",
         browse_tooltip="Open the PDB that names the atoms. DCD stores coordinates only, so "
         "this is required for them.",

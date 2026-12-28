@@ -30,7 +30,7 @@ from chisurf.plugins.emtk_layout import (
     tool_header,
 )
 
-from ..core.pair_run import PairParams, PairResult, run_pair_selection
+from ..core.pair_run import PairParams, PairResult, missing_trajectory, run_pair_selection
 
 HERE = Path(__file__).resolve().parent
 RES = HERE / "resources" / "pair_selection"
@@ -338,13 +338,15 @@ class PairSelectionCard(CardShell):
     def _draw_inputs(self, box) -> None:
         s = self.session
         tool_header(self)
+        missing = missing_trajectory(s.params())
         pressed = self.toolbar(
             [
                 {
                     "label": "Run selection",
                     "key": "run",
-                    "enabled": not s.running,
-                    "tip": "Compute the efficiencies and choose the most informative pairs.",
+                    "enabled": not s.running and not missing,
+                    "tip": missing
+                    or "Compute the efficiencies and choose the most informative pairs.",
                 },
                 {
                     "label": action_caption("export"),
@@ -352,7 +354,9 @@ class PairSelectionCard(CardShell):
                     "enabled": s.result is not None and not s.running,
                     "tip": action_tooltip(
                         "export", "Write the chosen pairs and their <<RMSD>> to a text file."
-                    ),
+                    )
+                    if s.result is not None
+                    else "Press Run selection first.",
                 },
             ]
         )
@@ -364,6 +368,8 @@ class PairSelectionCard(CardShell):
         if s.running:
             im.text_disabled(tr("Working..."))
             self.remember("working")
+        elif missing:
+            im.text_wrapped(tr(missing))
         self.status_line()
         im.separator()
         # The Input section is a form of its own: drawn before (not inside) the main form.

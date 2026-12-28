@@ -146,7 +146,7 @@ def test_nothing_chosen_and_a_cancel_are_answered(tmp_path):
     app = FretTrajectoryApp()
     try:
         app.begin_save()
-        assert app.status == "Open a trajectory first."
+        assert app.status == "Pick a trajectory in the Input section first."
         app.close()
         app = _loaded()
         app.begin_save()

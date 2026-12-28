@@ -221,7 +221,7 @@ class PotentialEnergyApp(TrajToolApp):
     # -- the action ---------------------------------------------------------------------------------------- #
     def _missing(self, model) -> str | None:
         if not model.trajectory_file:
-            return "Open a trajectory first."
+            return "Pick a trajectory in the Input section first."
         if not model.universe.potentials:
             return "Add at least one potential."
         return None

@@ -92,12 +92,19 @@ class PairResult:
         Path(path).write_text(self.export_text(), encoding="utf-8")
 
 
+def missing_trajectory(params: PairParams) -> str:
+    """What to do about the trajectory before a run; ``""`` when its file is there."""
+    name = params.trajectory.strip()
+    if not name:  # Path("") is the working directory, which exists
+        return "Pick a trajectory in the Input section first."
+    return "" if Path(name).exists() else f"The trajectory file does not exist: {Path(name).name}"
+
+
 def load_trajectory(params: PairParams) -> md.Trajectory:
     """Read the trajectory (with the topology when it exists), every ``stride``-th frame."""
-    traj_text = params.trajectory.strip()
-    traj_path = Path(traj_text)
-    if not traj_text or not traj_path.exists():  # Path("") is the working directory, which exists
-        raise ValueError("Trajectory file does not exist")
+    traj_path = Path(params.trajectory.strip())
+    if missing_trajectory(params):
+        raise ValueError(missing_trajectory(params))
     top_text = params.topology.strip()
     top_path = Path(top_text) if top_text else None
     stride = int(params.stride)
@@ -135,8 +142,8 @@ def _design_with_bff(params: PairParams, fps_path: Path) -> PairResult | None:
     if not hasattr(bff, "design_probe_network"):
         return None
     traj, top = Path(params.trajectory.strip()), params.topology.strip()
-    if not params.trajectory.strip() or not traj.exists():
-        raise ValueError("Trajectory file does not exist")
+    if missing_trajectory(params):
+        raise ValueError(missing_trajectory(params))
     suffix = traj.suffix.lower()
     if suffix in (".pdb", ".ent"):
         structures, trajectory = [str(traj)], ""

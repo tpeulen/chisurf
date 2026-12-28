@@ -10,8 +10,8 @@
          "placeholder": "hydropro10.exe / hydro++10.exe",
          "description": "Path to the HYDROPRO or HYDRO++ executable. The flavour is auto-detected from the filename."},
         {"type": "value", "attr": "struct_files", "label": "Structures", "kind": "str",
-         "placeholder": "use 'Select files…'",
-         "description": "Comma-separated structural files (PDB or bead coordinate files). Set with the 'Select files…' button."}
+         "placeholder": "Pick structures in the Input table below",
+         "description": "Comma-separated structural files (PDB or bead coordinate files). Picked in the Input table below."}
       ]
     },
     {

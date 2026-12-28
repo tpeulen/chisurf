@@ -108,7 +108,7 @@ def test_nothing_chosen_a_cancel_and_a_failure_are_answered(tmp_path):
     app = RotateTranslateApp()
     try:
         app.begin_save()
-        assert app.status == "Open a trajectory first."
+        assert app.status == "Pick a trajectory in the Input section first."
         app.model.set_trajectory(TRAJ)
         app.model.set_topology(TOP)
         app.begin_save()
@@ -276,7 +276,7 @@ def test_draws_empty_and_populated(size, tmp_path):
         strings = _draw(app, size).strings
         assert {
             "Rotation matrix",
-            "Translation [Ang.]",
+            "Translation (Å)",
             "💾  Save rotated/translated…",
             "Stride",
             "Log",

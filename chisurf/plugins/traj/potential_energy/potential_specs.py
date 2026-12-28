@@ -60,7 +60,7 @@ _SPECS: dict[str, PotentialSpec] = {
             (
                 PotentialParam(
                     "cutoff_ca",
-                    "Cutoff CA",
+                    "Cutoff Cα (Å)",
                     "float",
                     8.0,
                     0.0,
@@ -70,7 +70,7 @@ _SPECS: dict[str, PotentialSpec] = {
                 ),
                 PotentialParam(
                     "cutoff_hbond",
-                    "Cutoff H",
+                    "Cutoff H-bond (Å)",
                     "float",
                     3.0,
                     0.0,
@@ -84,7 +84,7 @@ _SPECS: dict[str, PotentialSpec] = {
                 PotentialParam("ch", "CH", "bool", True, tip="Include C···H pair interactions."),
                 PotentialParam(
                     "potential",
-                    "Potential",
+                    "Potential file",
                     "file",
                     _database("hb.npy"),
                     tip="NumPy table of the hydrogen-bond potential (the bundled hb.npy by default).",
@@ -107,7 +107,7 @@ _SPECS: dict[str, PotentialSpec] = {
                 ),
                 PotentialParam(
                     "potential",
-                    "Potential",
+                    "Potential file",
                     "file",
                     _database("unres.npy"),
                     tip="NumPy table of the contact potential (the bundled unres.npy by default).",
@@ -131,7 +131,7 @@ _SPECS: dict[str, PotentialSpec] = {
                 ),
                 PotentialParam(
                     "filename",
-                    "Potential",
+                    "Potential file",
                     "file",
                     _database("mj.npy"),
                     tip="NumPy table of the Miyazawa-Jernigan potential (the bundled mj.npy by default).",

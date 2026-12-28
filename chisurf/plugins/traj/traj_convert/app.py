@@ -58,7 +58,7 @@ PATHS = [
         dialog_title="Open trajectory",
         filters=[("Trajectory", ["*.dcd"])],
         folder=lambda model: model.use_folder,
-        placeholder="Drop a DCD trajectory (or, in folder mode, a folder of PDBs)",
+        placeholder="none picked: choose a trajectory above (or a folder of PDBs)",
         tooltip="Input trajectory file, or a folder of PDBs when 'Input is a folder of PDBs' is on.",
         browse_tooltip="Input trajectory file, or a folder of PDBs when 'Input is a folder of PDBs' "
         "is on.",

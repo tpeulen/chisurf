@@ -107,7 +107,7 @@ def test_nothing_chosen_a_cancel_and_a_bad_selection_are_answered(tmp_path):
     app = AlignTrajectoryApp()
     try:
         app.begin_save()
-        assert app.status == "Open a trajectory first."
+        assert app.status == "Pick a trajectory in the Input section first."
         assert app.dialog is None
         app.model.set_trajectory(TRAJ)
         app.model.set_topology(TOP)

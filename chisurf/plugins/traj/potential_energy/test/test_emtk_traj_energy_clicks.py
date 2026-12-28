@@ -122,7 +122,7 @@ def test_the_type_combo_lists_every_potential_and_each_choice_shows_its_own_para
             assert ui.shown(name)  # the list is open again, on the same names
             ui.key(keys.KEY_ESCAPE, "")
         _pick_type(ui, "Radius of Gyration")
-        assert not ui.shown("Cutoff CA")  # a type without parameters shows none
+        assert not ui.shown("Cutoff Cα (Å)")  # a type without parameters shows none
     finally:
         ui.app.close()
 
@@ -321,7 +321,7 @@ def test_a_double_click_removes_the_row_and_so_does_delete_on_the_selected_row()
 def test_process_says_what_is_missing_before_it_asks_for_a_file(folder):
     ui = _ui()
     try:
-        waits_for(ui, "process", "Open a trajectory first.")
+        waits_for(ui, "process", "Pick a trajectory in the Input section first.")
         drop(ui, folder / "pep.dcd", folder / "pep.pdb")
         waits_for(ui, "process", "Add at least one potential.")
         _pick_type(ui, "Radius of Gyration")
@@ -379,7 +379,7 @@ def test_the_process_dialog_cancel_close_and_replace_buttons(folder, tmp_path):
         load,
         suggested="",
         title="Save energies",
-        precondition="Open a trajectory first.",
+        precondition="Pick a trajectory in the Input section first.",
         cancelled="Process cancelled",
         verify=verify,
         log_names_target=False,

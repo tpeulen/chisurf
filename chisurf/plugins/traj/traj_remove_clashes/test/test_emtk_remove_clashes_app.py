@@ -120,7 +120,7 @@ def test_nothing_chosen_a_cancel_and_a_bad_selection_are_answered(tmp_path):
     app = RemoveClashesApp()
     try:
         app.begin_save()
-        assert app.status == "Open a trajectory first."
+        assert app.status == "Pick a trajectory in the Input section first."
         app.model.set_trajectory(TRAJ)
         app.model.set_topology(TOP)
         app.begin_save()
@@ -246,7 +246,7 @@ def test_draws_empty_and_populated(size, tmp_path):
     app = RemoveClashesApp()
     try:
         strings = _draw(app, size).strings
-        assert {"💾  Save clash-free…", "Atom selection", "Stride", "Min distance", "Log"} <= {
+        assert {"💾  Save clash-free…", "Atom selection", "Stride", "Min. distance (Å)", "Log"} <= {
             s.strip() for s in strings
         }
         app = _loaded()
