@@ -570,7 +570,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "01a910b4717355ea3567e98a2dd94f520d980274cc3dd48176ad58f8a88ccf8e",
+    "sha256": "1f469c4c95ad5f3c6f0089b9a80af0f38cdd23e0478814090e2fdef49df5adfc",
     "status": "ai-reviewed"
   },
   "terminal.md": {
