@@ -66,6 +66,8 @@ class TimeWindowController(WorkspaceInputMixin):
         self._job_kind = ""
         #: Process was pressed while a preview loaded: it runs when the preview is in.
         self.process_pending = False
+        #: The file or the duration was changed while a job ran: the preview is loaded after it.
+        self.preview_pending = False
         self.dialog = None
         self.dialog_callback = None
         self.app = _StandaloneApp(
@@ -148,7 +150,11 @@ class TimeWindowController(WorkspaceInputMixin):
         self.request_frame()
 
     def load_preview_for_index(self, index):
-        if self.job.running or not 0 <= index < len(self._file_paths):
+        if self.job.running:
+            self.preview_pending = True
+            return
+        self.preview_pending = False
+        if not 0 <= index < len(self._file_paths):
             return
         path = self._file_paths[index]
         duration = self.time_window_ms
@@ -162,7 +168,7 @@ class TimeWindowController(WorkspaceInputMixin):
             self.app.time_window_gui.preview = self.preview_data
             self.notify(f"Preview: {path.name}" if self.preview_data else "Preview unavailable")
             if duration != self.time_window_ms:
-                self.load_preview_for_index(index)
+                self.preview_pending = True
 
         self.job.start(
             lambda: self._client.load_preview(path, duration),
@@ -307,6 +313,8 @@ class _StandaloneApp(RestsWhenIdle, TimeWindowApp):
         self.tool.job.poll()
         if self.tool.process_pending and not self.tool.job.running:
             self.tool._process_all()
+        if self.tool.preview_pending and not self.tool.job.running:
+            self.tool.load_preview_for_index(self.time_window_gui.preview_index)
         super()._render()
         vp = im.get_main_viewport()
         frame = (0.0, 0.0, *vp.size)

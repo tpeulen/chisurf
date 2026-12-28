@@ -207,10 +207,7 @@ class TimeWindowGui(TourTarget):
             self.remember(f"file{i}")
 
     def select_preview(self, index: int) -> None:
-        """Select a queued file for the preview and load its trace."""
-        job = getattr(self.tool, "job", None)
-        if job is not None and job.running:
-            return
+        """Select a queued file for the preview and load its trace (after a running job, if any)."""
         self.preview_index = index
         self.tool.load_preview_for_index(index)
 
