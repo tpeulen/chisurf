@@ -20,6 +20,10 @@ class ImageCanvas:
         self.key = key
         self.image_label = str(image_label)
         self.image_unit = str(image_unit)
+        #: What a column and a row of the image are; pixels unless the caller says otherwise.
+        self.axis_labels = ("x [px]", "y [px]")
+        #: ``(positions, captions)`` of the ticks of the x and y axis; ``None``: the pixel numbers.
+        self.axis_ticks = (None, None)
         self.z = 0
         self.colormap = "magma"
         self.gamma = 1.0
@@ -198,7 +202,11 @@ class ImageCanvas:
         plot_flags = implot.FLAGS_EQUAL | (implot.FLAGS_NO_LEGEND if labels else 0)
         try:
             if implot.begin_plot("##" + self.key, (-1, height), plot_flags):
-                implot.setup_axes(tr("x [px]"), tr("y [px]"), y_flags=implot.AXIS_FLAGS_INVERT)
+                x_label, y_label = self.axis_labels
+                implot.setup_axes(tr(x_label), tr(y_label), y_flags=implot.AXIS_FLAGS_INVERT)
+                for axis, ticks in zip((implot.AXIS_X1, implot.AXIS_Y1), self.axis_ticks):
+                    if ticks is not None:
+                        implot.setup_axis_ticks(axis, ticks[0], len(ticks[0]), ticks[1])
                 limits = (
                     center_x - span_x / 2.0,
                     center_x + span_x / 2.0,

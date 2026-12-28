@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import re
+from typing import Any
+from urllib.error import URLError
 
 #: Exceptions whose own text is written for the user (a refused input, a missing file, a failed step).
 _SPOKEN = (ValueError, RuntimeError, OSError, LookupError)
@@ -31,6 +33,8 @@ def plain_message(error: BaseException | str) -> str:
     if isinstance(error, str):
         return _SPOKEN_NAME.sub("", error.strip(), count=1)
     text = str(error).strip()
+    if isinstance(error, URLError):
+        return f"The download failed ({error.reason}). Check the network connection and try again."
     if isinstance(error, OSError) and error.strerror:
         name = f": {error.filename}" if error.filename else ""
         return f"{error.strerror}{name}"
@@ -44,3 +48,12 @@ def error_line(error: BaseException | str) -> str:
     """:func:`plain_message` as a status line: ``Error: <sentence>``, a program's mistake as it is."""
     text = plain_message(error)
     return text if text.startswith("Unexpected error") else f"Error: {text}"
+
+
+def short_address(path: Any) -> str:
+    """The name of a file, or of a container member with its container (``m000.pto/runBursts#1``)."""
+    parts = [part for part in re.split(r"[\\/]+", str(path)) if part]
+    for i, part in enumerate(parts[:-1]):
+        if part.endswith(".pto"):
+            return "/".join(parts[i:])
+    return parts[-1] if parts else ""

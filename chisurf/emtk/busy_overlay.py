@@ -9,7 +9,8 @@ a *Stop* button when the tool can be stopped. Clicks into the tool wait until it
 No tool has to do anything for this: :func:`busy_state` reads the conventions the tools already
 follow -- ``running`` / ``busy`` (on the app, its controller, its job, a hub's current step),
 ``progress_fraction`` or ``progress = (done, total)``, the job's ``progress`` text, ``stop()`` /
-``cancel()`` or a model's ``cancel_event``. A tool whose ``running`` is a live view the user
+``cancel()``, a job that can be dropped (:meth:`chisurf.emtk.jobs.SnapshotJob.stop`) or a model's
+``cancel_event``. A tool whose ``running`` is a live view the user
 watches (Record's acquisition) sets ``busy_overlay = False``.
 """
 
@@ -79,6 +80,9 @@ def _stopper(obj: Any) -> Callable[[], Any] | None:
             method = getattr(owner, name, None)
             if callable(method):
                 return method
+    job = getattr(obj, "job", None)
+    if getattr(job, "can_stop", False) is True:
+        return job.stop
     for owner in (getattr(obj, "model", None), getattr(obj, "controller", None)):
         event = getattr(owner, "cancel_event", None) if owner is not None else None
         if event is not None and callable(getattr(event, "set", None)):

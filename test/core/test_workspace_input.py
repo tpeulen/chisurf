@@ -327,3 +327,43 @@ def test_the_hint_says_what_to_add_and_how_to_pick(monkeypatch):
     assert model.workspace_input_hint() == "Click a row to work on it."
     model.many = True
     assert "Use selected" in model.workspace_input_hint()
+
+
+@pytest.mark.parametrize("many", [False, True])
+def test_without_saved_settings_one_line_stands_for_the_empty_list(many, monkeypatch):
+    """Settings are an extra: three empty tables above the first control hid what to do first."""
+    from emtk import im
+    from emtk.app import ImApp
+    from emtk.testing import Driver
+    from emtk.view_form import FormState, draw_sections
+
+    from chisurf.core.plugin import workspace_input as wi
+
+    rows: list = []
+    monkeypatch.setattr(wi, "_api_rows", lambda: rows)
+    declared = WorkspaceInput(kinds=["setup"], many=many)
+
+    class Model(wi.WorkspaceInputMixin):
+        def _workspace_input(self):
+            return None, declared
+
+    model, form = Model(), FormState()
+
+    def render():
+        im.begin("Tool")
+        im.set_window_pos((0, 0))
+        im.set_window_size((500, 400))
+        form.rects.clear()
+        draw_sections([input_section(declared)], model, form)
+        im.end()
+
+    driver = Driver(ImApp(render), (500, 400))
+    driver.frame(3)
+    shown = " ".join(driver.painter.strings)
+    assert "None saved." in shown and "Data name" not in shown and "Use selected" not in shown
+    rows.append({"uid": "s", "name": "a.json", "kind": "setup", "filename": "/d/a.json"})
+    driver.frame(3)
+    shown = " ".join(driver.painter.strings)
+    assert "Data name" in shown and "None saved." not in shown
+    assert ("Use selected" in shown) == many
+    assert form.rects["workspace_input_rows"][3] > 60

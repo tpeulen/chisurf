@@ -439,9 +439,14 @@ def input_section(spec: WorkspaceInput, *, title: str = "Input") -> dict:
     One dataset: picking a row hands it over. Several: rows are selected, then *Use selected*.
     """
     kinds = described(spec)
+    # Saved settings are an extra: without any in the workspace one line stands for the empty list.
+    listed: dict[str, Any] = {}
+    if tuple(spec.kinds) == ("setup",):
+        listed = {"hidden_when": {"attr": "workspace_input_none", "equals": True}}
     table: dict[str, Any] = {
         "type": "custom",
         "key": "data_table",
+        **listed,
         "description": (
             f"The {kinds} in the workspace this tool takes. Data enters ChiSurf by dropping files "
             "on the window; pick here what this tool works on, drag rows down into the tool, or "
@@ -451,6 +456,8 @@ def input_section(spec: WorkspaceInput, *, title: str = "Input") -> dict:
             "source": "workspace_input_rows",
             "row_key": "uid",
             "tooltip_key": "address",
+            # The row's tooltip and the line below ("Using …") name the file: no path under the rows.
+            "selection_note": False,
             # a group of files dropped together is one folded row, its files under it
             "tree_key": "parent",
             "expanded_attr": "workspace_input_expanded",
@@ -487,6 +494,13 @@ def input_section(spec: WorkspaceInput, *, title: str = "Input") -> dict:
             ],
         },
     }
+    hint: dict[str, Any] = {
+        "type": "info",
+        "key": "workspace_input_hint",
+        "source": "workspace_input_hint",
+        "wrap": True,
+        "description": "What is chosen, or how to add data.",
+    }
     if spec.many:
         table["options"]["selection_attr"] = "workspace_input_selection"
         return {
@@ -502,6 +516,7 @@ def input_section(spec: WorkspaceInput, *, title: str = "Input") -> dict:
                     "sections": [
                         {
                             "type": "button_row",
+                            **listed,
                             "weight": 0,
                             "buttons": [
                                 {
@@ -511,13 +526,7 @@ def input_section(spec: WorkspaceInput, *, title: str = "Input") -> dict:
                                 }
                             ],
                         },
-                        {
-                            "type": "info",
-                            "key": "workspace_input_hint",
-                            "source": "workspace_input_hint",
-                            "wrap": True,
-                            "description": "What is chosen, or how to add data.",
-                        },
+                        hint,
                     ],
                 },
             ],
@@ -528,13 +537,7 @@ def input_section(spec: WorkspaceInput, *, title: str = "Input") -> dict:
         "title": title,
         "sections": [
             table,
-            {
-                "type": "info",
-                "key": "workspace_input_hint",
-                "source": "workspace_input_hint",
-                "wrap": True,
-                "description": "What is chosen, or how to add data.",
-            },
+            hint,
         ],
     }
 
@@ -640,12 +643,19 @@ class WorkspaceInputMixin:
     def workspace_input_selection(self, value: list) -> None:
         self._workspace_input_selection = list(value or [])
 
+    @property
+    def workspace_input_none(self) -> bool:
+        """The workspace holds nothing this section takes, and nothing was handed over."""
+        return not self.workspace_input_status and not self.workspace_input_rows()
+
     def workspace_input_hint(self) -> str:
         """What is chosen, else what to do: pick a row, or -- none there -- add data first."""
         if self.workspace_input_status:
             return self.workspace_input_status
         found = self._workspace_input()
         if not self.workspace_input_rows():
+            if found and tuple(found[1].kinds) == ("setup",):
+                return "None saved. A settings file dropped on the ChiSurf window is listed here."
             what = described(found[1]) if found else "data"
             return f"No {what} yet: drop the files on the ChiSurf window, or use File, Add data…"
         if found and found[1].many:

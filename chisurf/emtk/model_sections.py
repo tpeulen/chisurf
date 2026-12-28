@@ -35,7 +35,7 @@ from emtk import im, implot
 from emtk import style as _style
 from emtk.i18n import tr
 
-from chisurf.plugins.emtk_layout import action_button, button_width
+from chisurf.plugins.emtk_layout import action_button, button_width, plot_hint
 
 #: Columns of a ``scalar_table`` (the Qt section's Name / Value).
 SCALAR_COLUMNS = [
@@ -289,7 +289,7 @@ class RtWindow(_Window):
                     )
                     drawn = True
             if not drawn:
-                implot.plot_dummy(tr("no anisotropy decay yet"))
+                plot_hint(tr("No anisotropy decay yet."))
             implot.end_plot()
         self.rect("plot")
         if im.button(tr("Save CSV") + "##rt-save"):
@@ -510,7 +510,7 @@ class Kappa2ComputeDialog(_Window):
             for s in series:
                 implot.plot_line(tr("p(κ²)"), s["x"], s["y"])
             if not series:
-                implot.plot_dummy(tr("press Compute to draw the distribution"))
+                plot_hint(tr("Press Compute to draw the distribution."))
             implot.end_plot()
         self.rect("plot")
         if im.button(tr("OK") + "##k2c-ok"):
@@ -1376,7 +1376,7 @@ class SectionViews:
                     if index is not None:
                         self.call(ident, "select", {"index": index}, tr("Picking the weight…"))
             else:
-                implot.plot_dummy(tr("no L-curve yet"))
+                plot_hint(tr("No L-curve yet."))
             implot.end_plot()
         self._rect(state, f"lcurve.{ident}.plot")
         if not (options.get("compute_action") or options.get("select_action")):

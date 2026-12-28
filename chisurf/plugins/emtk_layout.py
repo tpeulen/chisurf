@@ -39,9 +39,11 @@ import re
 from dataclasses import dataclass
 from typing import Any, Callable, Iterator, Sequence
 
-from emtk import im
+from emtk import im, implot
 from emtk.i18n import tr
 from emtk.view_form import icon_caption
+
+from chisurf.core.support.messages import short_address
 
 #: Widest a number field / a choice / a free-text field is drawn (pixels): a stride is a few digits, not a window wide.
 NUMBER_WIDTH = 110.0
@@ -510,15 +512,6 @@ class LabelColumn:
         )
 
 
-def short_address(path: Any) -> str:
-    """The name of a file, or of a container member with its container (``m000.pto/runBursts#1``)."""
-    parts = [part for part in re.split(r"[\\/]+", str(path)) if part]
-    for i, part in enumerate(parts[:-1]):
-        if part.endswith(".pto"):
-            return "/".join(parts[i:])
-    return parts[-1] if parts else ""
-
-
 def path_line(path: Any, template: str = "{name}", empty: str = "") -> None:
     """Draw which file is used: its name, the whole path as tooltip; *empty* without a path.
 
@@ -654,9 +647,47 @@ def tool_header(
         entry("guide", "guide", start_guide)
     if example is not None:
         same_line_or_wrap(action_caption("example"))
-        entry("example", "load_example", example, example_tip, enabled)
+
+        def load() -> None:
+            forget_workspace_input(app)
+            example()
+
+        entry("example", "load_example", load, example_tip, enabled)
     if separator:
         im.separator()
+
+
+def plot_hint(text: str) -> None:
+    """Write *text* (already translated) into the middle of the current plot: what an empty plot is for.
+
+    Call it between ``implot.begin_plot`` and ``implot.end_plot``, after the axes are set up. A hint
+    is not a data series: a legend entry has a colour mark and is cut at the plot's width.
+    """
+    x, y = implot.get_plot_pos()
+    width, height = implot.get_plot_size()
+    lines = [""]
+    for word in str(text).split():
+        longer = f"{lines[-1]} {word}".strip()
+        if lines[-1] and im.calc_text_size(longer)[0] > max(width - 24.0, 60.0):
+            lines.append(word)
+        else:
+            lines[-1] = longer
+    step = im.get_text_line_height_with_spacing()
+    top = y + (height - step * len(lines)) / 2.0
+    colour = implot.get_style_color_u32(implot.COL_INLAY_TEXT)
+    draw = implot.get_plot_draw_list()
+    for index, line in enumerate(lines):
+        left = x + (width - im.calc_text_size(line)[0]) / 2.0
+        draw.add_text((left, top + index * step), colour, line)
+
+
+def forget_workspace_input(app: Any) -> None:
+    """The Input section no longer names a dataset as used: the tool works on something else now."""
+    for owner in (app, getattr(app, "model", None)):
+        for item in (owner, *vars(owner).values()) if hasattr(owner, "__dict__") else ():
+            if getattr(item, "workspace_input_plugin", "") and item.workspace_input_status:
+                item.workspace_input_status = ""
+                item.workspace_input_selection = []
 
 
 def explain_greyed(spec: dict, model: Any) -> str:

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from urllib.error import URLError
+
 import pytest
 
 from chisurf.core.support.messages import plain_message
@@ -21,6 +23,10 @@ from chisurf.core.support.messages import plain_message
             "Unexpected error (IndexError: list index out of range)",
         ),
         (ValueError(), "Unexpected error (ValueError)"),
+        (
+            URLError("name not known"),
+            "The download failed (name not known). Check the network connection and try again.",
+        ),
         (AttributeError("x"), "Unexpected error (AttributeError: x)"),
     ],
 )
@@ -41,3 +47,12 @@ def test_a_status_line_says_error_once_and_names_a_program_mistake():
     assert error_line(ValueError("Pick two files.")) == "Error: Pick two files."
     assert error_line("ValueError: Pick two files.") == "Error: Pick two files."
     assert error_line(KeyError("dt")) == "Unexpected error (KeyError: 'dt')"
+
+
+def test_a_path_is_shown_by_the_name_that_tells_it_from_its_neighbours():
+    from chisurf.core.support.messages import short_address
+
+    assert short_address("/data/2026/m000.ptu") == "m000.ptu"
+    assert short_address("/data/2026/m000.pto/runBursts#1") == "m000.pto/runBursts#1"
+    assert short_address(r"C:\data\m000.ptu") == "m000.ptu"
+    assert short_address("") == ""
