@@ -478,8 +478,6 @@ def run_with_splash(
     state.start()
     loop = splash._loop
     checks: list[smoke.SmokeCheck] = []
-    if smoke.requested():
-        smoke.limit()
 
     def open_main(shell):
         host = _open_main(shell, size, title, on_ready, brand)

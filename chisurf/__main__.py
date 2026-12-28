@@ -206,12 +206,18 @@ def main() -> None:
     Qt. ``--emtk-shell`` is still accepted and selects it; ``-h`` / ``--help`` prints
     :data:`USAGE` without opening a window.
     """
+    import os
     import sys
 
     args = sys.argv[1:]
     if "-h" in args or "--help" in args:
         print(USAGE, end="")
         raise SystemExit(0)
+    if os.environ.get("CHISURF_SMOKE_TEST"):
+        from chisurf.emtk import smoke
+
+        if smoke.requested():
+            smoke.limit()
     _require_emtk()
     _start_window_system(args)
     argv = [arg for arg in args if arg != "--emtk-shell"]
