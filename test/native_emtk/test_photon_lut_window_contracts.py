@@ -148,8 +148,17 @@ def test_lut_normalize_caption_is_visible_and_real_toggle_round_trip_preserves_a
         corrected = tuple(np.asarray(value).copy() for value in app.model.corrected_plot())
         driver = Driver(app, size)
         driver.draw(3)
-        index = next(i for i, row in enumerate(driver.painter.texts) if row[5] == "Normalize")
-        metrics = driver.painter.text_metadata[index]
+
+        def caption():
+            index = next(i for i, row in enumerate(driver.painter.texts) if row[5] == "Normalize")
+            return driver.painter.text_metadata[index]
+
+        for _ in range(10):  # in a low window it is scrolled to, as a user does
+            metrics = caption()
+            if metrics["visible_bounds"] == metrics["measured_bounds"]:
+                break
+            driver.wheel(-1, at=(120, 420))
+            driver.draw(3)
         assert metrics["visible_bounds"] == metrics["measured_bounds"], (
             "The caption must not be clipped"
         )

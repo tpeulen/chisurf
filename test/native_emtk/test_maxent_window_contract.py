@@ -83,7 +83,7 @@ def test_clamped_fret_toggle_keeps_entire_caption_and_changes_real_preference(ap
     dock = app.docks.region_boxes["controls"]
     for _ in range(20):  # below the Input section: scrolled to, as a user does
         painter = driver.draw(3)
-        shown = [r for r in painter.texts if r[5] == "fix donor-only fraction"]
+        shown = [r for r in painter.texts if r[5] == "Fix donor-only fraction"]
         if shown and shown[0][1] + shown[0][3] <= dock[1] + dock[3]:
             break
         driver.wheel(-1, at=(120, 420))
