@@ -335,3 +335,60 @@ def test_the_manifest_points_at_things_that_exist():
         obj = importlib.import_module(module)
         if attribute:
             assert hasattr(obj, attribute), f"{key}: {target} has no {attribute}"
+
+
+def test_the_prescribed_diffusion_is_in_the_units_of_the_analysis(monkeypatch):
+    """The movie was made with D in px²/frame and analysed in µm²/s: 0.5 came out as 0.1."""
+    from click.testing import CliRunner
+
+    from chisurf.plugins.microscopy.img_tracking.cli import cli
+
+    movies = []
+    simulate = tk.simulate_particle_movie
+
+    def recorded(**kwargs):
+        movies.append(kwargs)
+        return simulate(**kwargs)
+
+    monkeypatch.setattr(tk, "simulate_particle_movie", recorded)
+    units = {"pixel_size": 0.1, "frame_interval": 0.02}
+    reply = services.simulate(
+        {
+            **units,
+            "n_frames": 60,
+            "shape": [160, 160],
+            "n_particles": 6,
+            "diffusion_coefficient": 0.25,  # 0.5 px²/frame
+            "amplitude": 250.0,
+            "seed": 2,
+            "n_bootstrap": 20,
+        }
+    )
+    assert reply["ok"], reply.get("error")
+    fit = reply["result"]["fit"]
+    assert fit["diffusion_coefficient"] == pytest.approx(0.25, rel=0.35)
+
+    small = ["--sim-frames", "12", "--sim-size", "64", "--sim-particles", "2", "--bootstrap", "5"]
+    result = CliRunner().invoke(
+        cli, ["--simulate", "--pixel-size", "0.1", "--frame-interval", "0.02", *small]
+    )
+    assert result.exit_code == 0, result.output
+    assert len(movies) == 2
+    for movie in movies:
+        assert (movie["pixel_size"], movie["frame_interval"]) == (0.1, 0.02)
+
+
+def test_the_unit_follows_each_calibration(movie):
+    """A frame interval alone was reported in µm²/s."""
+    settings = {"min_track_length": 10, "n_bootstrap": 5}
+    for units, expected in (
+        ({"frame_interval": 0.05}, "px²/s"),
+        ({"pixel_size": 0.1}, "µm²/frame"),
+        ({"pixel_size": 0.1, "frame_interval": 0.05}, "µm²/s"),
+        ({}, "px²/frame"),
+    ):
+        report = core.analyse(movie, **units, **settings).report()
+        assert expected in report.splitlines()[3], report
+        length = "µm" if "pixel_size" in units else "px"
+        error = next(line for line in report.splitlines() if "localisation error" in line)
+        assert error.endswith(length)

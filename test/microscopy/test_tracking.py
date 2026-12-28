@@ -278,7 +278,12 @@ def test_gap_closing_rejoins_a_blink():
         intensity=np.ones(4),
     )
     assert len(tk.link_detections(detections, max_distance=3.0, max_frame_gap=0)) == 2
-    assert len(tk.link_detections(detections, max_distance=3.0, max_frame_gap=2)) == 1
+    assert len(tk.link_detections(detections, max_distance=3.0, max_frame_gap=1)) == 1
+    two_missing = tk.Detections(
+        frame=np.array([0, 1, 4, 5]), y=np.full(4, 20.0), x=np.full(4, 10.0), intensity=np.ones(4)
+    )
+    assert len(tk.link_detections(two_missing, max_distance=3.0, max_frame_gap=1)) == 2
+    assert len(tk.link_detections(two_missing, max_distance=3.0, max_frame_gap=2)) == 1
 
 
 def test_gap_closing_chains_three_fragments_into_one():

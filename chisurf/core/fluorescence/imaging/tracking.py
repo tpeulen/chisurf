@@ -584,8 +584,8 @@ def _close_gaps(tracks: Tracks, max_distance: float, max_frame_gap: int) -> Trac
         for j, (id_start, f_start, y_start, x_start) in enumerate(starts):
             if id_end == id_start:
                 continue
-            gap = f_start - f_end
-            if gap < 1 or gap > max_frame_gap:
+            gap = f_start - f_end  # frames in between: gap - 1
+            if gap < 1 or gap - 1 > max_frame_gap:
                 continue
             distance = (y_start - y_end) ** 2 + (x_start - x_end) ** 2
             if distance > (max_distance**2) * gap:
