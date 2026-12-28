@@ -116,3 +116,16 @@ def test_recompute_reruns_burst_pipeline_and_registers_table(chain):
     # and its own spec preserves the reproducible channel mask
     spec = get_compute_spec(db, new_id)
     assert sorted(int(e["value"]) for e in spec.parameters["channels"]) == _STREAM_CHANNELS
+
+
+def test_a_replay_leaves_no_folder_and_its_table_is_in_the_database(chain, tmp_path, monkeypatch):
+    """Every replay left a copy of the photon file and of the run in the temporary folder."""
+    import tempfile
+
+    db, ids, _ = chain
+    temporary, out = tmp_path / "temporary", tmp_path / "out"
+    temporary.mkdir(), out.mkdir()
+    monkeypatch.setattr(tempfile, "tempdir", str(temporary))
+    new_id = recompute(db, ids["burst"])
+    assert not list(temporary.glob("mmfdb_replay_*"))
+    assert os.path.getsize(db.materialize_artifact_file(new_id, into=str(out))) > 0
