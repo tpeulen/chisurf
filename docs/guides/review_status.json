@@ -311,14 +311,14 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "72cebc462f66bcfe06b813663960f710fcb5601cdd6509b7053f25cb837ee0a3",
+    "sha256": "3501014ea1a061c32beb4c248fd66745656f3b3e8fc317b26d1fef1e1802c16f",
     "status": "ai-reviewed"
   },
   "24_scan_images.md": {
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "4688dee9a17cf01b18caa634820e91c877f097102431123eaf8d027e07c257dc",
+    "sha256": "547ef5b8e870d1f911c9c102342996c9dd6059b88b0879af07bd3dcf018d7465",
     "status": "ai-reviewed"
   },
   "25_rcm_from_fret_samples.md": {
