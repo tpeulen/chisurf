@@ -290,7 +290,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "83af6ae8d54b30d56daab59be3e9f6d1c0ca1b898eb79483d6bf6349eeeb000a",
+    "sha256": "9c2fed4134075cbc0dd2d02e8508784b7dc52c70b07c7c119ad85a28ebb9d15a",
     "status": "ai-reviewed"
   },
   "21_lifetime_from_bursts.md": {
@@ -549,7 +549,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "6d42564c1b071fe7dd544507ec976e16e8b3a8345a0a14611856e635169bdb00",
+    "sha256": "7ffab9bd38bfd37437289e93c84dfa4d13ab2d6c26bf3ae7eb5d2621d72bb13c",
     "status": "ai-reviewed"
   },
   "58_burst_fusion.md": {
