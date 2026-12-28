@@ -316,8 +316,7 @@ class AlexHubApp(BurstAnalysisHubApp):
         origin = next((sources[str(p)] for p in self._source_files if str(p) in sources), "")
         self._source_files = [container]
         self.context.raw_files = [container]
-        self.context.channel_settings = dict(result.setup)
-        self.context.setup_name = str(result.setup.get("setup_name") or "")
+        self._adopt_setup(dict(result.setup))
         run = Path(result.run)
         self.context.set_burst_folder(run)
         self.context.bur_files = [run]
@@ -326,6 +325,9 @@ class AlexHubApp(BurstAnalysisHubApp):
 
         register_result(str(run), kind="bursts", result_of=origin)
         self._apply_downstream(skip=("data", "results"))
+        self.status = tr(
+            "Analysed with the measured setup “{name}”. Advanced shows each step."
+        ).format(name=self.context.setup_name)
         self.wants_frame = True
 
     def _make_titration(self):
@@ -356,6 +358,19 @@ class AlexHubApp(BurstAnalysisHubApp):
             "kept beside the measurement (*.stale-*.pto)."
         )
 
+    def _adopt_setup(self, setup: dict) -> None:
+        """The measured setup becomes the workflow's; saved, so the setup step and every step's own
+        detector editor list and show it."""
+        name = str(setup.get("setup_name") or "")
+        try:
+            from chisurf.plugins.burst.burst_selection.gui.model import save_setup
+
+            save_setup(name, setup)
+        except Exception as exc:  # noqa: BLE001 - the context still carries it
+            self.status = f"The ALEX setup could not be saved: {exc}"
+        self.context.channel_settings = dict(setup)
+        self.context.setup_name = name
+
     def adopt_alex_conversion(self, setup: dict, converted) -> None:
         """Take the alternation step's output as the workflow's files and detector setup.
 
@@ -380,15 +395,7 @@ class AlexHubApp(BurstAnalysisHubApp):
                     except Exception:  # noqa: BLE001 - a step without a file list
                         pass
         if setup:
-            name = str(setup.get("setup_name") or "")
-            try:
-                from chisurf.plugins.burst.burst_selection.gui.model import save_setup
-
-                save_setup(name, setup)
-            except Exception as exc:  # noqa: BLE001 - the context still carries it
-                self.status = f"The ALEX setup could not be saved: {exc}"
-            self.context.channel_settings = dict(setup)
-            self.context.setup_name = name
+            self._adopt_setup(setup)
         self._apply_downstream(skip=("data", "alternation"))
         self.wants_frame = True
 

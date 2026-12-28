@@ -29,8 +29,9 @@ by `test/e2e/coverage_table.py` from the results of the sweeps; the last column 
 * **Languages.** The click test in German and French covers the tools named `lang_de-*` and
   `lang_fr-*` in the sweep, not every tool.
 * **Judged by eye** were the pictures of all tools at 1280x800 in the dark theme (see *As a new user*);
-  the light theme and a large screen for the main window and the settings only. The numbers a tool shows
-  were not checked there.
+  the burst, ALEX and FCS workflows step by step; the light theme for the main window, the settings and
+  the burst workflow; a large screen (1920x1080) for the main window and the settings. The numbers a tool
+  shows were not checked there.
 
 # How it was run
 
@@ -280,6 +281,9 @@ What the pictures showed that no test had noticed:
 | ebFRET computed only while the mouse moved | 622763417 |
 | TTTR time windows accepted a folder named "None" | 09f17ec60 |
 | The fit windows laid their legend on the box with the fit statistics | 0bf57c5aa |
+| The 2CDE map ended at 0 and at the 99.5 % quantile while its axis went on: bursts were missing in it without a word | 8525fcf6c |
+| ALEX: after the automatic analysis Fusion, Accurate FRET and the browser said "No bursts yet", because the run was no dataset of the workspace | 8525fcf6c |
+| The status line showed what a library writes for its programmers ("Migrated the seeded database at ...") | 698a83747 |
 
 # Left, with place
 
@@ -308,7 +312,10 @@ The ten window test files that failed on `release-prep` 35d90713a all pass on 23
 # Tests that fail for a reason of the machine
 
 Only on the Linux server: `test_web_release.py`, `test_web_docs.py` (no tttrlib wheel for Pyodide
-there), `test_chigame_audio.py` (speed, 3.7 s for 2 s), `test_reference_decay.py` of the LUT tools
+there), `test_chigame_audio.py` (speed, 3.7 s for 2 s), `test_emtk_psf_rotate_fps.py` (speed),
+`test_adjust_shifts_needs_a_calibration_...` of the detector setup (a number field takes a double click only
+when both presses are drawn within 0.4 s, `emtk/im_widgets.py` 1639: at a high load it sometimes stays closed),
+`test_reference_decay.py` of the LUT tools
 (4129 MB, cap 4096 MB; passes on macOS), `test_desktop_render.py` `[user_editor]` (a 5 s server answer
 came late) and its help document case (a fixture that is not in the repository).
 

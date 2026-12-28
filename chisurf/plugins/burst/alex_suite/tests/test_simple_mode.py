@@ -81,6 +81,12 @@ def test_dropping_the_demo_runs_everything_with_no_input(hub):
     # Advanced opens on what Simple produced
     hub.set_advanced(True)
     assert Path(hub.context.burst_folder) == Path(model.result.run)
+    # ... the setup step on the measured setup, not on the one proposed from the file's channels
+    hub.select("setup")
+    drv.draw(2)
+    assert hub.children["setup"].selected_setup_name() == model.result.setup["setup_name"]
+    assert "R|R" in hub.context.channel_settings["detectors"]
+    assert "measured setup" in hub.status or hub.context.setup_name in hub.status, hub.status
     hub.select("cleanup")
     drv.draw(2)
     assert hub.children["cleanup"].model.run_path == model.result.run
