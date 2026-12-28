@@ -323,18 +323,128 @@ Found while writing them in:
 
 ## Pictures of windows: wait for the new look
 
-No picture of a window was made in this round. `docs/references/figures.yaml` holds 387 screenshots.
-All of them show the old look; those of the main window also show old button names:
+No picture of a window was put into the documentation in this round. `docs/references/figures.yaml`
+holds 387 screenshots. All of them show the old look; those of the main window also show old button
+names.
 
 - by script, to run again after the merge: `docs/guides/make_screenshots.py` (64),
   `docs/guides/screenshots/manual_general.py` (20), `manual_fcs.py` (19), `manual_fitting.py` (13),
   `manual_anisotropy.py` (9), `burst_workflow_shot.py` (9), `guides_*.py` (67) and 22 smaller
   scripts. The scripts press buttons by their keys (`datasets.add_fit`, `read.load`), not by their
   text, so the renaming does not break them.
-- **100 pictures have no script** (78 "hand-driven headless capture", 22 "headless capture without
-  a kept script"). They cannot be made again by a command; each needs a script first.
-- new pictures wanted: the Start page (for `getting_started/index.md` and `first_hour.md`), the
-  first fit of the example curve, the FRET check on its example.
+- **102 pictures have no script** (78 "hand-driven headless capture", 22 "headless capture without
+  a kept script", 2 "hand-made"). They cannot be made again by a command; each needs a script first.
+- New script `docs/guides/screenshots/first_pages.py` for the pages a reader meets first:
+  `start_page` and `first_fit` (new, `docs/getting_started/figures/`), `task_colors`, `theme_light`,
+  `fonts_zoom125` (`docs/images/`, three of the outdated pictures below). `CHISURF_SHOT_ROOT` names
+  another folder to write into. Tried on the test machine into a folder outside `docs/`; run it after
+  the merge and add the two new figures to `first_hour.md` and `getting_started/index.md`.
+- The plain test driver (`emtk.testing.Driver`) always draws at 100 %; a picture of the magnified
+  window needs `emtk.testing_realistic.RealisticDriver(app, size, real_painter=True)`.
+
+### The 102 pictures without a script, sorted
+
+How they were sorted: every picture was looked at; its text was read with tesseract; the captions of
+its tool at the commit that made the picture were compared with the captions of the tool on the
+branch of the interface round. A picture is **outdated** when a caption that the tool no longer has
+can be read in it. Where no such caption was found the picture **still shows today's captions**; the
+new look of emtk changes its colours and fonts all the same. Text too small for tesseract can hide a
+difference, so look again when a picture is made anew.
+
+**Outdated (45).**
+
+| Picture | Page | Captions in the picture that the tool does not have any more |
+|---|---|---|
+| `native_window_task_colors.png` | `getting_started/index.md` | Analysis dock: Local first, Search fit settings, ⚙, auto, … |
+| `settings_fonts_zoom125.png` | `getting_started/settings.md` | Analysis dock: ⚙, auto, …; Start tab |
+| `settings_theme_light.png` | `getting_started/settings.md` | + Analysis, Current Fit, All Fits, Close all fits, Local first, Model type |
+| `109_zenodo_deposit_create.png` | `guides/109_zenodo_deposit.md` | step names 0 · Create, 1 · Review, 2 · Upload, Step 1 · New record … |
+| `109_zenodo_deposit_review.png` | `guides/109_zenodo_deposit.md` | step names 1 · Review, 2 · Upload; (Open in ndX) |
+| `109_zenodo_deposit_upload.png` | `guides/109_zenodo_deposit.md` | step headings |
+| `115_excitation_windows_burst_selection.png` | `guides/115_excitation_windows.md` | MCS bin width, Burst bins, Decay coarsening, Pool all files, Window length |
+| `120_burst_ids_tooltip.png` | `guides/120_pda_histograms.md` | Start tab with the old text |
+| `13_data_selection_roles.png` | `guides/13_burst_identification.md` | columns s, cpm (kHz), B (kHz), IRF (ps); Drag data onto a role ↓ |
+| `13_data_selection_roles_simple.png` | `guides/13_burst_identification.md` | columns s, cpm (kHz), B (kHz), IRF (ps); Drag data onto a role ↓ |
+| `burst_native_selection_verified.png` | `guides/13_burst_identification.md` | Add Files, Add Folder, Save .bur, Export .bur, Export flrCIF, Load settings |
+| `21_burst_mle_decay_strip.png` | `guides/21_lifetime_from_bursts.md` | Back >> Next of the hub; plot title |
+| `21_burst_mle_excluded.png` | `guides/21_lifetime_from_bursts.md` | Back >> Next of the hub |
+| `21_burst_mle_irf_auto.png` | `guides/21_lifetime_from_bursts.md` | Back >> Next; plot title Decay histogram and fit |
+| `21_burst_mle_irf_difference.png` | `guides/21_lifetime_from_bursts.md` | Back >> Next; IRF start [bin], VH shift [bin], Use the estimate |
+| `21_burst_mle_irf_tuned.png` | `guides/21_lifetime_from_bursts.md` | Back >> Next; plot title |
+| `21_burst_mle_residuals.png` | `guides/21_lifetime_from_bursts.md` | Back >> Next; plot title |
+| `21_irf_tool_reference_fit.png` | `guides/21_lifetime_from_bursts.md` | plot title Weighted residuals, χ²ᵣ = |
+| `burst_irf_bg_native_primary_window.png` | `guides/21_lifetime_from_bursts.md` | Add TTTR folder |
+| `22_trace_browser_handoff.png` | `guides/22_binned_photon_traces.md` | Analysis dock: Local first, Search fit settings; Load TTTR |
+| `burst_browser_native_columns.png` | `guides/28_selecting_fret_populations.md` | Open File, MMFDB datasets |
+| `accurate_fret_native_identification.png` | `guides/41_accurate_fret.md` | Open burst table, MMFDB burst datasets |
+| `47_ndx_microtime_histogram.png` | `guides/47_ndxplorer_bridges.md` | Analysis dock: Local first, Search fit settings |
+| `burst_gs_native_primary_window.png` | `guides/49_photon_by_photon_kinetics.md` | Open BUR files, Add burst folder, Clear burst files, Remove |
+| `maxent_native_amplitudes.png` | `guides/62_maxent_decay.md` | Load decay, IRF file, Period [ns], IRF background [cts], timeshift [ch] |
+| `66_alex_advanced_rail.png` | `guides/66_alex_suite.md` | Back >> Next of the hub |
+| `66_alex_simple_results.png` | `guides/66_alex_suite.md` | Back >> Next of the hub |
+| `fcs_merger_primary_window.png` | `guides/75_fcs_toolbox.md` | columns CR A, CR B, Duration |
+| `fcs_native_bh132_filter.png` | `guides/75_fcs_toolbox.md` | µt range, enable, invert; Back >> Next; Tool help |
+| `fcs_native_bh132_merger.png` | `guides/75_fcs_toolbox.md` | columns CR A, CR B, Duration |
+| `fcs_toolbox_regions.png` | `guides/75_fcs_toolbox.md` | Files…, Folder…, Database; Count rate/burst filter; Back >> Next |
+| `synthetic_decay_native_window.png` | `guides/76_decay_analysis_tools.md` | Browse IRF |
+| `spot_finder_native_wide_counts.png` | `guides/84_spot_finder.md` | MMFDB datasets |
+| `mfd_prepare_native_primary_window.png` | `guides/85_mfd_prepare.md` | Browse... |
+| `88_microtime_shifter.png` | `guides/88_microtime_shifter.md` | Files…, Folder…, Database… |
+| `microtime_native_bh132.png` | `guides/89_microtime_histogram.md` | Burst selections (BID/BUR), Transfer to ChiSurf, Database… |
+| `microtime_native_unpolarized.png` | `guides/89_microtime_histogram.md` | Burst selections (BID/BUR), Transfer to ChiSurf, Database… |
+| `psf_determination.png` | `guides/93_psf_determination.md` | Load stack, MMFDB dataset |
+| `94_audifier_waterfall.png` | `guides/94_tttr_audifier.md` | Load TTTR |
+| `audifier_native_window.png` | `guides/94_tttr_audifier.md` | Load TTTR |
+| `plugin_check_failure.png` | `guides/96_plugin_check.md` | status line Testing complete |
+| `structure_reader_native.png` | `reference/file_formats/structure_files.md` | Browse (Read data has Add data… now) |
+| `tcspc_csv_native.png` | `reference/file_formats/tcspc_files.md` | Browse, Database |
+| `tcspc_sdt_native.png` | `reference/file_formats/tcspc_files.md` | Browse |
+| `tcspc_simulator_native.png` | `reference/file_formats/tcspc_files.md` | Browse |
+
+**Still showing today's captions (44).**
+
+- `getting_started/settings.md`: `settings_fonts.png`
+- `guides/01_fret_2cde.md`: `burst_2cde_native_primary_window.png`
+- `guides/102_mmfdb_admin.md`: `102_mmfdb_admin.png`
+- `guides/103_application_identity.md`: `about_application_details.png`
+- `guides/107_fret_calculator.md`: `107_fret_calculator.png`
+- `guides/10_lifetime_anisotropy_fitting.md`: `vv_vh_native_primary_window.png`
+- `guides/115_excitation_windows.md`: `115_excitation_windows_donor_only.png`, `115_excitation_windows_record_alex.png`
+- `guides/118_alternation_fold.md`: `118_h2mm_fold_setting.png`
+- `guides/120_pda_histograms.md`: `120_burst_ids_details.png`, `120_pda_histograms.png`
+- `guides/24_scan_images.md`: `24_intensity_tool.png`, `24_micro_time_tool.png`, `24_phasor_tool.png`
+- `guides/40_ai_assistant.md`: `40_agent_busy.png`
+- `guides/41_accurate_fret.md`: `41_fret_calibration_options.png`
+- `guides/63_pto_inspector.md`: `pto_inspector_native_curve.png`, `pto_inspector_readable_data.png`
+- `guides/64_notebooks.md`: `notebook_editor.png`
+- `guides/65_live_acquisition.md`: `65_points_done.png`, `65_points_picked.png`, `65_points_running.png`, `65_survey_done.png`, `65_survey_running.png`
+- `guides/72_psf_calculator.md`: `psf_calculator.png`
+- `guides/76_decay_analysis_tools.md`: `lltf_native_optimizer_warning.png`, `lltf_output.png`, `lltf_vvvh_results.png`, `lltf_vvvh_rt.png`
+- `guides/82_fret_lines.md`: `fret_pair_entry.png`
+- `guides/83_spectra_and_r0.md`: `spectra_native_primary_window.png`
+- `guides/87_channel_definition.md`: `channel_definition_json_editor.png`, `channel_definition_reference_calibration.png`, `channel_definition_reference_mixing.png`
+- `guides/89_microtime_histogram.md`: `microtime_native_detector.png`
+- `guides/90_updater.md`: `updater_checked.png`, `updater_pm_envs.png`, `updater_pm_installed.png`, `updater_pm_search_results.png`
+- `guides/95_games.md`: `games_number_quest_header.png`
+- `guides/98_clsm_generator.md`: `98_clsm_generator.png`
+- `guides/irf_estimation.md`: `irf_estimation_advanced_from_mle.png`, `irf_estimation_reference_from_mle.png`, `irf_estimator_wres.png`
+
+**Pictures of other programs (13), not compared here.**
+
+- other program (chimol): `chimol_molmap.png`, `chimol_native_host.png`, `chimol_npc_molecule.png`
+- other program (ndX): `82_fret_lines_in_ndx.png`, `ndxplorer_background_parameters.png`, `ndxplorer_chisurf_phasor.png`, `ndxplorer_curve_populations.png`, `ndxplorer_find_projections.png`, `ndxplorer_phasor_corrected.png`, `ndxplorer_phasor_reference_dialog.png`, `ndxplorer_phasor_uncorrected.png`, `ndxplorer_session_restored.png`, `ndxplorer_view_menu_rank.png`
+
+**Paths in pictures.** These pictures show a path of the machine they were made on, with a user
+name or an internal work number in it, and should be made again on neutral paths:
+`13_data_selection_roles.png`, `chimol_native_host.png`, `ndxplorer_phasor_reference_dialog.png`,
+`lltf_output.png`, `synthetic_decay_native_window.png`, `microtime_native_unpolarized.png`,
+`updater_pm_installed.png`, `plugin_check_failure.png`, `tcspc_simulator_native.png`,
+`tcspc_sdt_native.png`, `structure_reader_native.png` (user folder);
+`vv_vh_native_primary_window.png`, `accurate_fret_native_identification.png`,
+`burst_gs_native_primary_window.png`, `pto_inspector_native_curve.png`,
+`pto_inspector_readable_data.png`, `fcs_merger_primary_window.png`, `fcs_native_bh132_merger.png`,
+`spot_finder_native_wide_counts.png`, `mfd_prepare_native_primary_window.png`,
+`microtime_native_bh132.png` (work number in a temporary folder).
 
 ## How to get the names the program shows
 
