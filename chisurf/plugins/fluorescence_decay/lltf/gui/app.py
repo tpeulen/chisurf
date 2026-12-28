@@ -29,9 +29,10 @@ from chisurf.core.plugin.workspace_input import (
     resolve_dataset,
     spec_for,
 )
+from chisurf.core.support.messages import error_line
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
 from chisurf.emtk.residual_plot import ResidualPlot, Residuals
-from chisurf.plugins.emtk_layout import action_button, window_size
+from chisurf.plugins.emtk_layout import action_button, tool_header, window_size
 
 from .model import LLTFModel
 
@@ -204,7 +205,7 @@ class LLTFApp(TourTarget, ImApp):
         try:
             return action()
         except Exception as exc:
-            self.model.status = f"Error: {exc}"
+            self.model.status = error_line(exc)
             return None
 
     def choose(self, action):
@@ -243,27 +244,17 @@ class LLTFApp(TourTarget, ImApp):
 
     def controls(self, box):
         m = self.model
-        if action_button("guide"):
-            self.tour.start()
-        self.remember("Guide")
-        im.same_line()
-        if action_button("help"):
-            self.help_window.show()
-        self.remember("help")
-        # The actions come first: in VV/VH mode the options outgrow a small window,
-        # and Fit must stay reachable without scrolling.
-        if action_button(
-            "example",
-            enabled=not m.running,
-            tooltip=tr(
+        tool_header(
+            self,
+            example=lambda: self.error(m.load_example),
+            example_tip=tr(
                 "Simulate a VV/VH pair whose answer is known (lifetimes 1 and 4 ns, ρ = 1.5 ns, "
                 "r0 = 0.35, G = 1.2), select it in VV/VH mode with the example IRF."
             ),
-        ):
-            self.error(lambda: m.load_example())
-            self.tour.notify_used("load_example")
-        self.remember("load_example")
-        im.same_line()
+            enabled=not m.running,
+        )
+        # The actions come first: in VV/VH mode the options outgrow a small window,
+        # and Fit must stay reachable without scrolling.
         ready = Path(m.decay_file).is_file() and Path(m.irf_file).is_file()
         im.begin_disabled(m.running or not ready)
         if im.button(tr("▶  Fit"), role="primary"):
@@ -285,7 +276,7 @@ class LLTFApp(TourTarget, ImApp):
         )
         self.remember("stop")
         im.end_disabled()
-        if m.status.startswith("Error:") or "failed" in m.status:
+        if m.status.startswith(("Error:", "Unexpected error")) or "failed" in m.status:
             im.text_colored(ERROR, m.status)
         else:
             im.text_wrapped(m.status)

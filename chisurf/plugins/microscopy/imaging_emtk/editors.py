@@ -132,7 +132,14 @@ class PlaneMixin(_Host):
         if callable(summary):
             _im.text_wrapped(summary())
         if section.get("options", {}).get("clear", True):
-            if _im.button(f"Clear all##{name}", role="danger"):
+            some = bool(list(controls.model.regions))
+            _im.begin_disabled(not some)
+            if _im.button(tr("Clear regions") + f"##{name}", role="danger"):
                 self.model.clear_regions()
-            _im.set_item_tooltip(tr("Remove every region; all pixels are selected again."))
+            _im.end_disabled()
+            _im.set_item_tooltip(
+                tr("Remove every region; all pixels are selected again.")
+                if some
+                else tr("Draw or load a region first.")
+            )
             self.item_rects[f"{name}.clear"] = _im.get_item_rect()

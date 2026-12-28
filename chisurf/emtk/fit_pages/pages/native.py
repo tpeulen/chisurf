@@ -23,6 +23,8 @@ from typing import Any, Iterable, Iterator
 
 import numpy as np
 
+from chisurf.emtk.plot_ink import readable
+
 __all__ = [
     "Panel",
     "Trace",
@@ -152,6 +154,12 @@ def _marker(name: str | None) -> int:
     return getattr(implot, f"MARKER_{name.upper()}", implot.MARKER_CIRCLE)
 
 
+def _seen(colour: Any) -> tuple[int, int, int, int] | None:
+    """:func:`rgba` of a curve, moved where the theme's plot would hide it (:mod:`chisurf.emtk.plot_ink`)."""
+    found = rgba(colour)
+    return None if found is None else readable(found)
+
+
 def _dash(dash: Any) -> tuple[float, float] | None:
     """A :data:`DASHES` name or ``(on, off)`` pixels as ``(on, off)``; ``None`` is solid."""
     return DASHES.get(dash) if isinstance(dash, str) else dash
@@ -163,7 +171,7 @@ def draw(traces: Iterable[Trace]) -> None:
 
     for trace in traces:
         x, y = trace.get_data()
-        colour = rgba(trace.colour)
+        colour = _seen(trace.colour)
         if colour is not None and trace.opacity < 1.0:
             colour = (*colour[:3], int(round(colour[3] * max(0.0, float(trace.opacity)))))
         if trace.kind in ("hline", "vline"):
@@ -180,9 +188,9 @@ def draw(traces: Iterable[Trace]) -> None:
             implot.set_next_fill_style(colour, trace.alpha)
             implot.plot_shaded(trace.label, x, y, y2)
             continue
-        marker_fill = rgba(trace.marker_fill) if trace.marker_fill is not None else colour
+        marker_fill = _seen(trace.marker_fill) if trace.marker_fill is not None else colour
         if trace.kind == "scatter":
-            edge = rgba(trace.edge) if trace.edge is not None else colour
+            edge = _seen(trace.edge) if trace.edge is not None else colour
             implot.set_next_marker_style(
                 _marker(trace.marker or "circle"), trace.marker_size, marker_fill, trace.width, edge
             )

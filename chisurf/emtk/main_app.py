@@ -628,7 +628,11 @@ class EmtkShellApp(ImApp):
             scrollable=False,
             padding=0.0,
         )
-        # Start fills the empty workspace (it says where the fits go), so it is one of its documents.
+        #: The Start page's model, spec and form state, made when it is first drawn.
+        self._start_model: Any = None
+        self._start_spec: dict = {}
+        self._start_form: Any = None
+        # Start fills the empty workspace (it says what to do first), so it is one of its documents.
         self.workspace_docks.add_window(
             "start", mark("Start"), self._draw_start, dock="center", core=True, workspace=True
         )
@@ -1526,10 +1530,12 @@ class EmtkShellApp(ImApp):
         file_menu = [
             MenuAction(
                 "add_dataset",
-                tr("Add dataset"),
-                data.read.load,
+                tr("Add data…"),
+                data.read.browse,
                 "Ctrl+N",
-                description=tr("Read the file in Read data with the selected file type."),
+                description=tr(
+                    "Choose files to add to the workspace. Dropping them on the window does the same."
+                ),
                 enabled=lambda: data.session is not None,
             ),
             MenuAction(
@@ -1594,16 +1600,18 @@ class EmtkShellApp(ImApp):
             ),
             MenuAction(
                 "load_fit",
-                tr("Load Fit"),
+                tr("Load Fit…"),
                 project.load_fit,
                 "",
                 tr("Fits"),
-                tr("Add the fit of a .fit.cs.pto file (written by Current Fit) to the session."),
+                tr(
+                    "Add the fit of a .fit.cs.pto file (written by Save Current Fit) to the session."
+                ),
                 has_session,
             ),
             MenuAction(
                 "save_fit",
-                tr("Current Fit"),
+                tr("Save Current Fit…"),
                 project.save_current_fit,
                 "Ctrl+Alt+S",
                 tr("Fits"),
@@ -1612,7 +1620,7 @@ class EmtkShellApp(ImApp):
             ),
             MenuAction(
                 "save_all_fits",
-                tr("All Fits"),
+                tr("Save All Fits…"),
                 project.save_all_fits,
                 "",
                 tr("Fits"),
@@ -1630,7 +1638,7 @@ class EmtkShellApp(ImApp):
             ),
             MenuAction(
                 "close_all_fits",
-                tr("Close all fits"),
+                tr("Close All Fits"),
                 project.close_all_fits,
                 "",
                 tr("Fits"),
@@ -2064,11 +2072,13 @@ class EmtkShellApp(ImApp):
         """*Tile Windows*: the workspace's windows in a near-square grid of usable tiles.
 
         :meth:`emtk.docking.DockManager.tile_workspace`: no tile is below :data:`MIN_TILE`; what
-        the workspace cannot hold is minimized to its strip, a click away.
+        the workspace cannot hold is minimized to its strip, a click away. The Start page keeps its
+        tab behind them: a tile of its own would take the room of a fit.
         """
         self.docks.show("workspace")
         self.docks.focus("workspace")
-        self.workspace_docks.tile_workspace()
+        docks = self.workspace_docks
+        docks.tile_workspace([k for k in docks.workspace_children() if k != "start"] or None)
         self.request_frame()
 
     def tab_windows(self) -> None:
@@ -2216,35 +2226,40 @@ class EmtkShellApp(ImApp):
         watermark = self.item_rects.get("system_info") or getattr(self, "_watermark_last", None)
         reserve = float(watermark[2]) + 24.0 if watermark else 0.0
         width = max(200.0, float(box[2]) - reserve)
-        im.begin_child("##start text", (width, max(1.0, float(box[3]))), scrollable=False)
+        im.begin_child("##start text", (width, max(1.0, float(box[3]))))
         try:
-            self._draw_start_text()
+            self._draw_start_page()
         finally:
             im.end_child()
 
-    def _draw_start_text(self) -> None:
-        im.text_unformatted(tr("ChiSurf"))
-        im.text_wrapped(
-            tr(
-                "Open a tool from the menu bar or the Tools panel: it opens as a dock beside the "
-                "workspace, which can be moved, tabbed, floated or closed. The fits open here, as "
-                "windows of the workspace."
-            )
-        )
+    def _draw_start_page(self) -> None:
+        """What to do first (``views/start.view.json``), then the project's state."""
+        from emtk.view_form import FormState, draw_form
+
+        from chisurf.emtk.fit_docks import load_view
+        from chisurf.emtk.start_page import StartModel
+
+        if self._start_model is None:
+            self._start_model = StartModel(self)
+            self._start_spec = load_view("start")
+            self._start_form = FormState()
+        draw_form(self._start_spec, self._start_model, self._start_form)
+        for key, rect in self._start_form.rects.items():
+            self.item_rects[f"start.{key}"] = rect
         im.spacing()
-        im.text_disabled(self.status)
-        self.item_rects["status"] = im.get_item_rect()
         document = self.project.document
-        where = str(document.path) if document.path else tr("not saved yet")
-        line = tr("Project: {name} ({where})").format(name=document.name, where=where)
-        if self.project.temporary:
-            line += " " + tr("(temporary — not saved)")
+        where = str(document.path) if document.path else ""
+        line = tr("Project: {name}").format(name=document.name)
+        if self.project.temporary or not document.path:
+            line += " " + tr("(not saved yet: File, Save Project)")
         if self.project.dirty:
             line = "• " + line
         im.text_colored(_style.TEXT_WARNING if self.project.temporary else _style.TEXT_NOTE, line)
         self.item_rects["project"] = im.get_item_rect()
+        if where:
+            im.set_item_tooltip(where)
         if self.project.status:
-            im.text_disabled(self.project.status)
+            im.text_wrapped(self.project.status)
             self.item_rects["project.status"] = im.get_item_rect()
 
     #: The watermark's samples of CPU and memory use (one a second), as the Qt sparklines kept.
@@ -2803,9 +2818,18 @@ class EmtkShellApp(ImApp):
                 handler = getattr(child, name, None)
                 if callable(handler) and handler(paths) is not False:
                     return True
+        return self.add_files(paths, self.tool_at(*self.io.mouse_pos))
+
+    def add_files(self, paths, tool: str | None = None) -> bool:
+        """Files enter the workspace, each by what it holds; *tool* (dropped on) then gets them.
+
+        The one way in for a drop and for *Add data…*: a file whose format cannot be told opens
+        its settings window, whichever way it came.
+        """
         paths = [str(path) for path in paths or ()]
-        tool = self.tool_at(*self.io.mouse_pos)
         ready, unmapped, setups, sorter = self._sort_drop(paths, tool)
+        if ready and not tool:
+            self.data.show_new_data()
         taken = bool(ready) and self.data.drop(ready)
         if taken and tool:
             self._feed_after_import(tool, ready)

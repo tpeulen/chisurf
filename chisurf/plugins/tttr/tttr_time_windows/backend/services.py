@@ -99,7 +99,7 @@ def analyze_files_handler(
             metadata={
                 "n_files": len(request.files),
                 "total_windows": sum(n_windows.values()),
-                "output_dir": str(resolved_output_dir),
+                "output_dir": str(resolved_output_dir) if resolved_output_dir else None,
                 "time_window_ms": request.time_window_ms,
             },
         )

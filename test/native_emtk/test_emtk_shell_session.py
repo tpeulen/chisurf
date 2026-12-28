@@ -81,9 +81,7 @@ def _demo_fit(driver: Driver, shell) -> str:
     data = shell.data
     shell.docks.focus(READ_KEY)
     driver.frame(2)
-    driver.click("read.use_demo")
-    driver.frame(2)
-    driver.click("read.load")
+    driver.click("read.use_demo")  # one press: the example is read
     _settle(
         driver,
         lambda: _idle(shell) and any(r["name"] == "fcs_demo" for r in data.datasets.datasets),

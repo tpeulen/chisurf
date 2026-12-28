@@ -1,0 +1,50 @@
+{
+  "_comment": "Drawn on the setup step while there is no detector setup (BurstSetupSelectionApp): what the setup is for and the two ways on.",
+  "sections": [
+    {
+      "type": "info",
+      "wrap": true,
+      "text": "No detector setup yet. The setup says which detector records which colour and polarisation, and when each laser fires.",
+      "description": "The burst search and every later step read the detectors and excitation windows of this setup."
+    },
+    {
+      "type": "info",
+      "wrap": true,
+      "text": "Choose your photon files next: a setup is then proposed from the first file, and you can check it here. Without data at hand, load the example.",
+      "description": "Files can also be dropped on this step."
+    },
+    {
+      "type": "panel",
+      "title": "",
+      "n_col": 1,
+      "sections": [
+        {
+          "type": "button_row",
+          "width": 420,
+          "buttons": [
+            {
+              "action": "choose_files",
+              "label": "Choose photon files",
+              "icon": "📂",
+              "role": "primary",
+              "description": "Go to the next step and add the measurements there."
+            },
+            {
+              "action": "start_example",
+              "label": "Load example",
+              "icon": "🧪",
+              "description": "Load a simulated measurement together with its detector setup."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "info",
+      "wrap": true,
+      "text": "To define, import or save a setup yourself, tick Advanced at the top left.",
+      "description": "Advanced shows the complete setup editor on this step.",
+      "hidden_when": {"attr": "advanced", "equals": "true"}
+    }
+  ]
+}

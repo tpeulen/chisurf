@@ -22,6 +22,8 @@ from emtk.im_core import Col
 from emtk.keys import KEY_ESCAPE
 from emtk.type_scale import text_style
 
+from chisurf.emtk.plot_ink import readable_text
+
 logger = logging.getLogger(__name__)
 
 
@@ -257,7 +259,7 @@ class EmTkHelpWindow:
 
             im.spacing()
             with text_style("h2"):
-                im.text_colored(heading, (0.4, 0.8, 1.0, 1.0))
+                im.text_colored(heading, readable_text((0.4, 0.8, 1.0, 1.0)))
             im.separator()
 
             # The section body is Markdown: emphasis, inline code, lists and links are rendered,
@@ -352,12 +354,16 @@ class EmTkGuidedTour:
         self.owner = owner
         self._missing_frames = 0
         self._step_used = False
+        #: The highlighted control was pressed and is greyed: the step can be passed without it.
+        self._refused = False
         self.get_target_rect = get_target_rect
         self.on_step_change = on_step_change
         self.active = False
         self.step_idx = 0
         #: Where the user dragged the card to, relative to the automatic placement.
         self.card_offset = (0.0, 0.0)
+        #: Where the card was drawn last ``(x, y, w, h)``; what lies under it takes no input.
+        self.card_rect: tuple[float, float, float, float] | None = None
         self._card_drag = False
         self.steps: list[dict[str, Any]] = []
 
@@ -380,7 +386,7 @@ class EmTkGuidedTour:
         if not self.steps:
             return
         self.active = True
-        self._step_used = False
+        self._step_used = self._refused = False
         self._missing_frames = 0
         self.step_idx = max(0, min(step, len(self.steps) - 1))
         self._notify_change()
@@ -395,7 +401,7 @@ class EmTkGuidedTour:
         """Advance to the next step, or finish if on the last step."""
         if self.awaiting:
             return
-        self._step_used = False
+        self._step_used = self._refused = False
         self._missing_frames = 0
         if self.step_idx >= len(self.steps) - 1:
             self.stop()
@@ -406,7 +412,7 @@ class EmTkGuidedTour:
     def prev(self) -> None:
         """Go back to previous step."""
         if self.step_idx > 0:
-            self._step_used = False
+            self._step_used = self._refused = False
             self._missing_frames = 0
             self.step_idx -= 1
             self._notify_change()
@@ -434,6 +440,7 @@ class EmTkGuidedTour:
             and self.active
             and self.steps[self.step_idx].get("await")
             and not self._step_used
+            and not self._refused
             and self._missing_frames < self.MISSING_FRAMES
         )
 
@@ -478,6 +485,12 @@ class EmTkGuidedTour:
         # example hidden while a device is connected) cannot be used: Next must not wait for it.
         shown = not target or target_rect is not None or not callable(self.get_target_rect)
         self._missing_frames = 0 if shown else self._missing_frames + 1
+        # Nor for one that is greyed because its input is missing: pressed, no item takes the press.
+        if self.awaiting and target_rect and ctx.io.mouse_clicked[0]:
+            (tx, ty, tw, th), (mx, my) = target_rect, ctx.io.mouse_pos
+            if tx <= mx < tx + tw and ty <= my < ty + th and not im.is_any_item_active():
+                self._refused = True
+                _safe_request_frame()
 
         card_w = min(480.0, width - 40.0)
         # Height follows the text, so the card covers as little of the tool as it can.
@@ -488,6 +501,11 @@ class EmTkGuidedTour:
             step.get("await", {}).get("hint") if isinstance(step.get("await"), dict) else None
         )
         hint = tr(str(hint)) if hint else None
+        if self._refused and not self._step_used:
+            hint = tr(
+                "The highlighted control takes no click now. Its tooltip says what it needs; you can "
+                "also go on without it."
+            )
         lines += (int(len(str(hint)) / per_line) + 2) if hint else 0
         title_text = tr("Step {step} of {total}: {title}").format(
             step=self.step_idx + 1, total=len(self.steps), title=tr(str(step.get("title", "")))
@@ -524,6 +542,7 @@ class EmTkGuidedTour:
             else:
                 self._card_drag = False
         self.card_offset = (cx - auto_x, cy - auto_y)
+        self.card_rect = (cx, cy, card_w, card_h)
 
         # 3. Floating Tour Card Body
         # The tour is rendered after its owner, so it needs its own window to
@@ -569,7 +588,9 @@ class EmTkGuidedTour:
         if hint:
             im.spacing()
             clean_hint = _clean_html_text(str(hint))
-            im.text_colored(tr("💡 {hint}").format(hint=clean_hint), (0.5, 0.9, 0.5, 1.0))
+            im.text_colored(
+                tr("💡 {hint}").format(hint=clean_hint), readable_text((0.5, 0.9, 0.5, 1.0))
+            )
         im.end_child()
 
         # 5. Tour Controls at Bottom of Card

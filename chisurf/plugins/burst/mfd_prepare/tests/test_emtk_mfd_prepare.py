@@ -173,7 +173,7 @@ def test_prepare_is_greyed_without_a_folder_and_a_click_does_nothing(drv):
     assert "Pick a burst run in the Input section and press Prepare" in " ".join(
         t[5] for t in drv.draw(2).texts
     )
-    assert not drv.app.panel.enabled("prepare") and drv.app.panel.enabled("guide")
+    assert not drv.app.panel.enabled("prepare")
 
 
 def test_prepare_runs_in_the_background_and_the_window_stays_alive(drv, monkeypatch):

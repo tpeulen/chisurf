@@ -61,7 +61,7 @@ def test_the_workspace_hands_the_input_and_the_batch_over(tool, tmp_path, monkey
 
 def test_load_input_rejects_a_missing_file(tool, monkeypatch):
     tool.load_input("/nowhere/never.ptu")
-    assert tool.message == "Could not load /nowhere/never.ptu: file does not exist"
+    assert tool.message == "Could not read never.ptu: the file does not exist."
     assert tool._model.input_file == ""
 
 

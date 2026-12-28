@@ -28,4 +28,4 @@ The **Fit** section.
 | **Search fit settings too** | **Search model** also tries optimiser settings and keeps the best. |
 | **Dataset** | The member of a group that is shown. |
 | **Result** | Which stored result is shown. |
-| **First point**, **Last point** | The first and last data point used for the score ({doc}`model_scoring_range`). |
+| **First point**, **Last point** | The range of data points used for the score: from the index in **First point** up to, but without, the index in **Last point** ({doc}`model_scoring_range`). |

@@ -4,7 +4,7 @@
     {
       "type": "custom",
       "key": "data_table",
-      "title": "What this workflow works on",
+      "title": "Files of this workflow",
       "description": "One row per role: the measurements (searched for bursts), the buffer, and for every colour of the detector setup an IRF and a reference dye. Drag workspace data from the table above onto a row to assign it; drag an entry onto another row, or right-click it › Move to, to change its role. A workspace group is one entry; unfold it for its files. Delete removes the selected entry. A reference row's Dye cell chooses its dye.",
       "options": {
         "source": "assignment_rows",
@@ -94,8 +94,8 @@
           },
           {
             "key": "s",
-            "title": "s",
-            "width": 40,
+            "title": "z0/w0",
+            "width": 56,
             "format": "%.1f",
             "shade": false,
             "tooltip": "Structure parameter z0/w0. s ≈ 3–8 for a well-aligned confocal; much larger means a long, poorly defined focus.",
@@ -103,8 +103,8 @@
           },
           {
             "key": "cpm",
-            "title": "cpm (kHz)",
-            "width": 64,
+            "title": "Brightness (kHz)",
+            "width": 112,
             "format": "%.0f",
             "shade": false,
             "tooltip": "Brightness of one molecule of the reference dye: count rate / N. Higher is better; it drops with misalignment and saturation.",
@@ -112,16 +112,16 @@
           },
           {
             "key": "bg",
-            "title": "B (kHz)",
-            "width": 56,
+            "title": "Background (kHz)",
+            "width": 112,
             "format": "%.2f",
             "shade": false,
             "tooltip": "Background rate of the buffer, all detectors (per detector in the row's tooltip). Below about 2 kHz per detector is good."
           },
           {
             "key": "fwhm",
-            "title": "IRF (ps)",
-            "width": 56,
+            "title": "IRF width (ps)",
+            "width": 100,
             "format": "%.0f",
             "shade": false,
             "tooltip": "Width (FWHM) of the measured IRF. A few hundred ps for SPADs, under 100 ps for hybrid detectors.",

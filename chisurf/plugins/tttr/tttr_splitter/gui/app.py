@@ -21,7 +21,8 @@ from emtk.i18n import tr
 from emtk.view_form import draw_form
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
-from chisurf.plugins.emtk_layout import action_button
+from chisurf.emtk.plot_ink import readable_text
+from chisurf.plugins.emtk_layout import captioned, path_line, tool_header
 
 if TYPE_CHECKING:
     from .controller import SplitterController
@@ -139,41 +140,14 @@ class SplitterGui(TourTarget):
         tool = self.tool
         m = self.model
 
-        if action_button("example", id="load_example"):
-            self.load_example()
-            self.tour.notify_used("load_example")
-        im.set_item_tooltip(
-            tr(
+        tool_header(
+            self,
+            example=self.load_example,
+            example_tip=tr(
                 "Generate the deterministic demonstration stream (two detectors, plenty of "
                 "photons) in the settings cache and load it for splitting."
-            )
+            ),
         )
-        self.remember("load_example")
-        im.same_line()
-        if im.button(tr("✂ Convert / Split"), role="primary"):
-            if callable(self.on_run):
-                self.on_run()
-                self.tour.notify_used("run")
-        im.set_item_tooltip(
-            tr(
-                "Split the loaded TTTR file into the output folder, one file per "
-                "photon chunk, converting the container format when it differs."
-            )
-        )
-        self.remember("run")
-        im.same_line()
-        if action_button("guide"):
-            self.start_guide()
-        self.remember("guide")
-        if im.get_line_avail() < 110.0:
-            im.new_line()
-        else:
-            im.same_line()
-        if action_button("help"):
-            self.show_help()
-        self.remember("help")
-
-        im.separator()
         # The input: a photon stream of the workspace (files dropped on ChiSurf land there).
         source = tool.split_input
         draw_form(source.spec, source, source.form)
@@ -190,13 +164,26 @@ class SplitterGui(TourTarget):
         im.spacing()
         if m.tttr is None:
             im.text_disabled(tr("Pick a photon stream above (or Load example) to split it."))
-        if m.tttr is not None:
-            n = len(m.tttr)
-            im.text_colored(f"Loaded: {m.input_file}", (0.4, 0.85, 0.5, 1.0))
-            im.text_disabled(f"{n:,} photons")
+        else:
+            path_line(m.input_file, tr("Loaded: {name}"))
+            im.text_disabled(tr("{n} photons").format(n=f"{len(m.tttr):,}"))
         reason = m.can_split()
         if reason is not None and m.tttr is not None:
-            im.text_colored(reason, (0.9, 0.6, 0.3, 1.0))
+            im.text_colored(reason, readable_text((0.9, 0.6, 0.3, 1.0)))
+        im.begin_disabled(reason is not None or tool.run_running)
+        if im.button(tr("✂ Convert / Split"), role="primary") and reason is None:
+            if callable(self.on_run):
+                self.on_run()
+                self.tour.notify_used("run")
+        im.end_disabled()
+        im.set_item_tooltip(
+            reason
+            or tr(
+                "Split the loaded TTTR file into the output folder, one file per "
+                "photon chunk, converting the container format when it differs."
+            )
+        )
+        self.remember("run")
 
         im.spacing()
         progress = tool.run_progress
@@ -213,7 +200,7 @@ class SplitterGui(TourTarget):
         if formats_open:
             in_opts = m.input_format_options()
             idx = in_opts.index(m.input_format) if m.input_format in in_opts else 0
-            changed, new_idx = im.combo("Input format", idx, in_opts)
+            changed, new_idx = captioned(im.combo, "Input format", idx, in_opts, group="splitter")
             im.set_item_tooltip(
                 tr(
                     "How to read the input file. Auto detects the container from its "
@@ -224,7 +211,7 @@ class SplitterGui(TourTarget):
                 m.input_format = in_opts[new_idx]
             out_opts = m.output_format_options()
             idx = out_opts.index(m.output_format) if m.output_format in out_opts else 0
-            changed, new_idx = im.combo("Output format", idx, out_opts)
+            changed, new_idx = captioned(im.combo, "Output format", idx, out_opts, group="splitter")
             im.set_item_tooltip(
                 tr(
                     "Container the output files are written in — the same format "
@@ -240,7 +227,14 @@ class SplitterGui(TourTarget):
             tr("Expand or collapse photon chunking, timing and source retention settings.")
         )
         if split_open:
-            changed_k, v = im.input_int("Photons per file [k]", m.photons_per_file_k, step=100)
+            changed_k, v = captioned(
+                im.input_int,
+                "Photons per file [k]",
+                m.photons_per_file_k,
+                step=100,
+                group="splitter",
+            )
+            self.remember("photons_per_file")
             im.set_item_tooltip(
                 tr(
                     "Chunk size in thousands of photons when Split into files is enabled "
@@ -254,7 +248,9 @@ class SplitterGui(TourTarget):
                 m.photons_per_file_k = max(MIN_PHOTONS_PER_FILE_K, m.photons_per_file_k)
             bin_opts = ["1", "2", "4", "8", "16"]
             idx = bin_opts.index(m.microtime_binning) if m.microtime_binning in bin_opts else 0
-            changed, new_idx = im.combo("Micro time binning", idx, bin_opts)
+            changed, new_idx = captioned(
+                im.combo, "Micro time binning", idx, bin_opts, group="splitter"
+            )
             im.set_item_tooltip(
                 tr("Divide the micro-time resolution of the output by this factor.")
             )
@@ -292,9 +288,11 @@ class SplitterGui(TourTarget):
         draw_form(source.spec, source, source.form)
         if "workspace_input_rows" in source.form.rects:
             self.remember("batch_files", source.form.rects["workspace_input_rows"])
+        im.begin_disabled(not m.batch_files)
         if im.button(tr("🗑️ Clear"), role="danger"):
             if callable(self.on_clear_batch):
                 self.on_clear_batch()
+        im.end_disabled()
         im.set_item_tooltip(tr("Empty the batch queue."))
         self.remember("batch_clear")
         im.separator()
@@ -332,10 +330,16 @@ class SplitterGui(TourTarget):
         m.batch_use_parent = checked
 
         im.spacing()
+        im.begin_disabled(not m.batch_files or self.tool.batch_running)
         if im.button(tr("▶ Start batch"), role="primary"):
             if callable(self.on_run_batch):
                 self.on_run_batch()
-        im.set_item_tooltip(tr("Split every queued file with the options set above."))
+        im.end_disabled()
+        im.set_item_tooltip(
+            tr("Split every queued file with the options set above.")
+            if m.batch_files
+            else tr("Nothing queued — select PTU streams above and Use selected.")
+        )
         self.remember("batch_run")
         index, count = self.tool.batch_progress
         if self.tool.batch_running or count:

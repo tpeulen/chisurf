@@ -150,12 +150,24 @@ DNA13bp_3 (RVZMT150, no buffer) the inter-photon tail of all photons gives
 1.79 / 0.69 / 0.43 kHz, the strict selection around the bursts 1.95 / 0.67 /
 0.39 kHz.
 
-The strict selection needs time at the background level. In a short or dense
-measurement the widened bursts cover nearly the whole file, and the selection
-says *only … s (… % of the measurement) are at the background level: too
-little for a background*. Such a background is not determined: the program
-shows the reason, stores no rates for the run and subtracts nothing. Measure
-longer, or take the rates of a buffer measurement.
+The strict selection needs time at the background level. When less than 1 s
+or less than 1 % of the measurement is left, as in a file where molecules are
+in the focus nearly all the time, the background is **not determined**. The
+record `<run>/background` then lists the detectors without a rate and gives
+the reason. Every tool that takes the rates of the run says it, for example
+
+> Background not determined: only 0.4 s (0.2% of the measurement) are at the
+> background level: too little for a background. Nothing is subtracted; measure
+> longer or more dilute, or give the rates of a buffer measurement.
+
+in the entry *Background* of the Results list of the ALEX Suite, in the result
+text of Accurate FRET, in the notes of Burst Variance (there: *The static
+bounds are shot noise only*) and in the calibration window of ndX. Nothing
+takes the place of such a background unasked. The inter-photon tail of all
+photons is not used for the bursts, because molecules in the focus raise it;
+the Background step still shows it and says that it is not subtracted. The
+rates of a buffer measurement are used when there is one. Rates that were
+determined for the same bursts before stay in use.
 
 ## See also
 

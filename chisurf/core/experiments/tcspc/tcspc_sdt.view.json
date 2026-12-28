@@ -18,7 +18,7 @@
     {
       "type": "value",
       "attr": "rep_rate",
-      "label": "Repetition rate [MHz]",
+      "label": "Repetition rate (MHz)",
       "kind": "float",
       "decimals": 8,
       "read_only": true,
@@ -27,7 +27,7 @@
     {
       "type": "value",
       "attr": "dt",
-      "label": "Channel width [ns]",
+      "label": "Channel width (ns)",
       "kind": "float",
       "decimals": 10,
       "read_only": true,

@@ -23,7 +23,7 @@ from emtk.view_form import FormState, draw_sections
 from emtk.widgets.text_editor import TextEditor
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
-from chisurf.plugins.emtk_layout import cap_widths, window_size
+from chisurf.plugins.emtk_layout import cap_widths, tool_header, window_size
 
 from .gui.model import (
     CSV_FILTER,
@@ -338,17 +338,14 @@ class HydroProApp(ImApp):
 
     # -- windows ------------------------------------------------------------------------------------------------------------- #
     def draw_params(self, box: Any) -> None:
-        if im.button(f"{tr('Help')}##help"):
-            self.help_window.show()
-        im.set_item_tooltip(tr("Explain the settings that decide the answer and what comes out."))
-        self.item_rects["help"] = im.get_item_rect()
-        im.same_line()
-        if im.button(f"{tr('Guide')}##guide"):
-            self.tour.start()
-        im.set_item_tooltip(
-            tr("Walk through choosing the program and structures, the settings and a run.")
+        tool_header(
+            self,
+            example=self.model.load_example,
+            example_tip=tr(
+                "Load a simulated sphere of known radius and a stand-in solver for it (not HYDROPRO). Run it and compare the diffusion coefficient with the Stokes-Einstein value in the guide."
+            ),
+            enabled=self.model.enabled("load_example"),
         )
-        self.item_rects["guide"] = im.get_item_rect()
         draw_sections(self.panels, self.model, self.form, titles=True)
 
     def draw_results(self, box: Any) -> None:

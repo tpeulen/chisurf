@@ -39,6 +39,19 @@ class EmtkModelMixin:
         # Every host view-model announces changes to its observers.
         def notify(self, event: str = "changed") -> None: ...
 
+    # -- what can be pressed --------------------------------------------- #
+    def disabled_reason(self, name: str) -> str:
+        """Why the action *name* cannot be used yet, as an instruction ('' when it can).
+
+        The window greys the button and shows this text as its tooltip; for the tool's first action
+        it is the status line of the empty window.
+        """
+        return ""
+
+    def enabled(self, name: str) -> bool:
+        """Actions are greyed while a worker runs (its result replaces the model's state) and without their input."""
+        return not self.busy and not self.disabled_reason(name)
+
     # -- jobs ----------------------------------------------------------- #
     def run_job(self, method: str) -> bool:
         """Run ``self.<method>()`` on the app's worker, or at once when there is none."""

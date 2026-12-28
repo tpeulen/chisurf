@@ -102,17 +102,25 @@ class TwoCdeViewModel:
 
         self.channel_settings = dict(settings or {})
         found = fret_detectors(settings)
-        for role in ("donor", "acceptor"):
-            if role in found:
-                setattr(
-                    self,
-                    f"{role}_channels_text",
-                    ",".join(str(c) for c in found[role].get("chs", [])),
-                )
+        if found:  # a setup with one of the two has no other: not the channels of this tool's form
+            for role in ("donor", "acceptor"):
+                chs = found.get(role, {}).get("chs", [])
+                setattr(self, f"{role}_channels_text", ",".join(str(c) for c in chs))
         file_type = ((settings or {}).get("tttr_reading") or {}).get("file_type")
         if file_type:
             self.file_type = file_type
         self.notify("channels")
+
+    def can_run(self) -> str | None:
+        """Why Run is unavailable, or ``None``: a burst run, and photons of the donor and the acceptor."""
+        if not self.folder:
+            return "Pick a burst run in the Input section first."
+        if not self.donor_channels or not self.acceptor_channels:
+            return (
+                "2CDE compares donor and acceptor photons: it needs a donor (G|G) and an "
+                "acceptor (R|G) detector in the detector setup."
+            )
+        return None
 
     def set_folder(self, folder: str | pathlib.Path) -> None:
         folder = str(folder).strip()

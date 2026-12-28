@@ -279,7 +279,9 @@ def test_app_draws_empty_and_populated(size, short_app):
     for _ in range(3):
         painter = RecordingPainter()
         empty.draw(painter, 0, 0, *size)
-    assert any("Pick a photon stream in the Input section to begin." in s for s in painter.strings)
+    assert any(
+        "Pick a photon stream in the Data tab, or load the example." in s for s in painter.strings
+    )
     for title in ("Settings", "2D-FLCS map", "L-curve", "IRF"):
         assert any(title in s for s in painter.strings), title
     # the populated app: every result window, in front in turn
@@ -459,12 +461,26 @@ def test_help_window_shows_from_the_button():
     from chisurf.plugins.fcs.flc_2d.gui.app import make_app
 
     app = make_app()
-    app.model.request_help()
-    for _ in range(3):
-        painter = RecordingPainter()
-        app.draw(painter, 0, 0, 1200, 800)
-    assert any("2D-FLCS" in s for s in painter.strings)
-    app.model.request_guide()
+
+    def draw():
+        for _ in range(3):
+            painter = RecordingPainter()
+            app.draw(painter, 0, 0, 1200, 800)
+        return painter
+
+    def press(name):
+        draw()
+        x, y, w, h = app.item_rects[name]
+        app.press(x + w / 2, y + h / 2)
+        draw()
+        app.release()
+        return draw()
+
+    press("help")
+    assert app.help_window.open
+    assert any("2D-FLCS" in s for s in draw().strings)
+    app.help_window.close()
+    press("guide")
     assert app.tour.active
 
 

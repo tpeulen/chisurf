@@ -12,7 +12,7 @@ GONE = ("Load example", "unavailable here", "Folder")
 def _strings(pipeline: bool) -> str:
     app = create_app()
     try:
-        app.pipeline = pipeline
+        app.pipeline = app.workflow_step = pipeline
         return " ".join(Driver(app, (1100, 760)).draw(3).strings)
     finally:
         app.close()

@@ -13,8 +13,6 @@
           "type": "button_row",
           "description": "Choose what to look at: the open session, or the demonstration project.",
           "buttons": [
-            {"action": "load_example", "label": "Load example", "icon": "🧪",
-             "description": "Open a demonstration project with three linked files, one of which was moved to a backup folder (and a different file of the same name left elsewhere)."},
             {"action": "use_session", "label": "Open session",
              "description": "Show the linked data of the project open in ChiSurf."},
             {"action": "check_checksums", "label": "Check checksums",

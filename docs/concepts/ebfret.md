@@ -220,12 +220,11 @@ not a guarantee that every fitting configuration recovers them.
   variational method it builds on; {cite}`blanco2010` on reading
   transition-density plots.
 
-### Native host and export display
+### Window and export
 
-The native host declares an initial 1100 × 720 logical-pixel window and restores
-saved geometry. The existing Channels form in the trace-export workflow exposes
-donor, acceptor, FRET and Viterbi outputs. This display contract does not change
-the variational calculation. The [binned-trace workflow](../guides/20_ebfret_binned_hmm.md)
+The window opens with 1100 × 720 pixels and restores its last size. The
+Channels form of the trace export offers the donor, acceptor, FRET and Viterbi
+traces. What is shown does not change the variational calculation. The [binned-trace workflow](../guides/20_ebfret_binned_hmm.md)
 illustrates the real in-process backend on the authored four-level demo, with
 recovered centers qualified separately from the known simulation values.
 Comparing plotted traces requires a fixed selected series because backend

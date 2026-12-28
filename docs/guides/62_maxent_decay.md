@@ -20,15 +20,15 @@ Press **Guide** in the tool for a five-step walk through the buttons.
 :name: fig-maxent-decay-window
 :width: 100%
 
-The MaxEnt window after a run on a synthetic two-lobe decay (1.1 and 3.6 ns). **Left**, the actions (Run MEM, L-curve, Sample, Save), the data buttons (Refresh, Clear IRF, JSON), the inputs and the settings forms; **right**, the decay with fit, IRF and fit range under its weighted residuals (one time axis), the recovered distribution and the L-curve of a sweep, whose corner (green diamond) the sweep has written into ν — the status line says so; press Run MEM to use it. The mouse wheel zooms every plot and a drag on the box in the decay plot moves the fit range.
+The MaxEnt window after a run on a synthetic two-lobe decay (1.1 and 3.6 ns). **Left**, the actions (Run MEM, L-curve, Save), the data buttons (Refresh, Clear IRF, JSON), the inputs and the settings forms; **right**, the decay with fit, IRF and fit range under its weighted residuals (one time axis), the recovered distribution and the L-curve of a sweep, whose corner (green diamond) the sweep has written into ν — the status line says so; press Run MEM to use it. The mouse wheel zooms every plot and a drag on the box in the decay plot moves the fit range.
 ```
 
 ```{figure} figures/maxent_native_amplitudes.png
 :name: fig-maxent-native-amplitudes
 :width: 100%
 
-The native solver on the measured donor-only decay and response, with the
-exported unnormalized amplitudes labelled accurately and residuals visible.
+The solver on the measured donor-only decay and response, with the amplitudes
+(not normalised) and the residuals.
 ```
 
 ## When to reach for it
@@ -89,10 +89,15 @@ from the decay, which is when a real shift exists to fit.
 
 ## Step 3 — choose ν with the L-curve
 
-Press **L-curve**. It sweeps $\nu$ and plots $\chi^2$ against the solution
-norm; the corner — marked automatically
-({src}`chisurf/core/math/regularization.py#sample_lcurve`) — is the point past
-which more smoothness starts costing real fit quality.
+Press **L-curve**. It solves at 16 values of $\nu$, two decades to each side of
+the current one, and plots $\chi^2$ against the norm of the amplitudes; the
+corner — marked automatically
+({src}`chisurf/core/math/regularization.py#discrete_lcurve_corner`) — is the
+point past which more smoothness starts costing real fit quality. The corner
+depends on the span: when $\chi^2$ hardly changes over the sweep there is no
+corner in it, so raise $\nu$ and press **L-curve** again until $\chi^2$ rises
+clearly at the right end
+({ref}`how the corner is found <concept-maximum-entropy>`).
 
 Then check that $\chi^2_r$ at that $\nu$ is still acceptable
 ({ref}`fundamentals-photon-statistics`). The corner is a heuristic, not a
@@ -129,26 +134,28 @@ distribution, which is the most common way a MEM distance result goes wrong.
 
 ## Step 6 — uncertainty and export
 
-The native distribution axis is **Amplitude**, not probability: the exported
+The axis of the distribution is **Amplitude**, not probability: the exported
 coefficients reconstruct the fitted signal on its unscaled decay basis and
-need not sum to one. Entropy and sampling use the solver’s dimensionless
+need not sum to one. The entropy uses the solver’s dimensionless
 coordinates, whose scale depends on the data and active basis; dividing the
 exported amplitudes by their sum would define a different target. The default
 prior is uniform. Positive prior weights are retained even when tiny;
 nonpositive raw weights are replaced by the solver’s small positive floor
 before normalization.
 
-Sampling follows the same $Q$ objective at the selected grid, regularization
-weight and nuisance settings, with a fixed total amplitude. It is conditional
-sampling of that target, not a full posterior over nuisance parameters. Short
-chains can verify execution and units but do not establish convergence or
-reliable uncertainty. Raw samples and exported statistics keep the amplitude
-units.
+Every run lists what the decay determines in the table **Result** / **Value ±
+error**: **Mean lifetime** (or **Mean distance**), **Mean lifetime, weighted by
+intensity**, **Width (standard deviation)** and, when the decay asks for more
+than one maximum, **Peak n: mean** and **Peak n: share of the amplitude**. The
+error is one standard deviation from the photon noise. The shaded band
+**± 1 σ** around the distribution is the same error for every single point;
+neighbouring points are strongly correlated, so report the numbers of the
+table and not single points.
 
-**Sample…** gives the spread on a derived quantity. The MEM result itself is one
-distribution at one $\nu$, with no error bars on the bins and strong correlation
-between them — so a bin-wise uncertainty is not available and should not be
-invented ({ref}`concept-parameter-uncertainty`).
+Two lines below the table say what the errors do not hold: a change of $\nu$
+shifts the values too, so compare runs at other $\nu$; and with a $\chi^2$ well
+above 1 the errors do not hold at all. How the errors are computed and how they
+compare with repeated decays: {ref}`concept-maximum-entropy`, *Error bars*.
 
 **Save** writes the result out; **JSON** edits the run configuration.
 

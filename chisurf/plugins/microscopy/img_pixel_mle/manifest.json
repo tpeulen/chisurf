@@ -76,6 +76,7 @@
   },
   "menu_hidden": true,
   "optional_requires": {
+    "formats": "*",
     "img_pixel_nb": "*"
   },
   "accepts": [

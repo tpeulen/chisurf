@@ -22,7 +22,7 @@ from chisurf.core.setup_channel_definition import ChannelDefinition
 from chisurf.emtk.channel_definition import ChannelDefinitionWidget
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
 from chisurf.emtk.idle import RestsWhenIdle
-from chisurf.plugins.emtk_layout import action_button, action_caption, window_size
+from chisurf.plugins.emtk_layout import tool_header, window_size
 
 from .model import LATEST, default_settings
 
@@ -119,29 +119,9 @@ class SetupChannelDefinitionApp(RestsWhenIdle, ImApp):
         self.page.draw()
 
     def _draw_strip(self) -> None:
-        """The host's Guide and Help buttons, at the right above the page."""
-        if not self.page.is_visible("help"):
-            return
-        width = (
-            self._width(action_caption("guide"))
-            + self._width(action_caption("help"))
-            + im.get_style().item_spacing[0]
-        )
-        im.dummy(
-            max(im.get_content_region_avail()[0] - width - im.get_style().item_spacing[0], 0.0), 1.0
-        )
-        im.same_line()
-        if action_button("guide"):
-            self.tour.start()
-        self.item_rects["guide"] = im.get_item_rect()
-        im.same_line()
-        if action_button("help"):
-            self.help_window.show()
-        self.item_rects["help"] = im.get_item_rect()
-
-    @staticmethod
-    def _width(label: str) -> float:
-        return im.calc_text_size(label)[0] + 18.0
+        """Help and Guide above the page, as in every tool."""
+        if self.page.is_visible("help"):
+            tool_header(self)
 
     def _draw_prompt(self, box: tuple) -> None:
         """The name prompt and confirmations of the Setup row (drawn by the page; kept for hosts that call it)."""

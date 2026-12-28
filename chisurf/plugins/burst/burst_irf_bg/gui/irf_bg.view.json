@@ -11,7 +11,7 @@
         {
           "description": "Assign detector channels to burst detectors.",
           "type": "panel",
-          "title": "Channel Definition",
+          "title": "Detector setup",
           "sections": [
             {"description": "Channel-to-detector assignment for the IRF and background estimate.", "type": "custom", "key": "irf_bg_channels"}
           ]

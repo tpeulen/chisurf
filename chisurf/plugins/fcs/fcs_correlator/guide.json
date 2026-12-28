@@ -11,11 +11,11 @@
       "page": "files",
       "text": "<b>Load example</b> writes a simulated measurement: molecules crossing the focus in about 0.25 ms on a weak background, split over two detectors. Its curve must decay near half a millisecond. If it does not, the settings are wrong, not the sample.",
       "target": {"name": "load_example"},
-      "await": {"hint": "Press <b>Load example</b> in Files & Steps."}
+      "await": {"hint": "Press <b>Load example</b> at the top left."}
     },
     {
       "title": "Only the ticked files are correlated",
-      "text": "The files come from the Datasets workspace: drop TTTR files (or a container) on the ChiSurf window and pick their streams in the <b>Input</b> section under the list. Each file has a tick box. With several files, <b>Correlate files separately</b> correlates each on its own and the merger averages them; off, their photons are stacked into one stream first. The two step switches below decide whether the photon filter and the merger are part of the run; a switched-off step is grey in the rail and Back / Next skip it.",
+      "text": "The files come from the Datasets workspace: drop TTTR files (or a container) on the ChiSurf window and pick their streams in the <b>Input</b> section above the list. Each file has a tick box. With several files, <b>Correlate files separately</b> correlates each on its own and the merger averages them; off, their photons are stacked into one stream first. The two step switches below decide whether the photon filter and the merger are part of the run; a switched-off step is grey in the rail and Back / Next skip it.",
       "target": {"name": "files"}
     },
     {

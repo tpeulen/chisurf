@@ -1207,15 +1207,9 @@ class ChatApp(ImApp):
         self.chat_gui.toolbar_extra = self._draw_help_buttons
 
     def _draw_help_buttons(self) -> None:
-        from chisurf.plugins.emtk_layout import action_button
+        from chisurf.plugins.emtk_layout import action_button, tool_header
 
-        if action_button("guide"):
-            self.tour.start()
-        self.remember("guide")
-        im.same_line()
-        if action_button("help"):
-            self.help_window.show()
-        self.remember("help")
+        tool_header(self, separator=False)
 
     def use_example(self, prompt: str) -> None:
         """Place *prompt* into the input box ready for the user to edit or send."""

@@ -576,7 +576,7 @@ def test_maxent_shows_the_distribution_plot(drv):
     drv.settle()
     assert model(drv).dist_plot_series()
     strings = drv.draw(3).strings
-    assert "Diffusion time tau_D (ms)" in strings and "P(τ_D)" in strings
+    assert "Diffusion time τ_D (ms)" in strings and "P(τ_D)" in strings
 
 
 def ticks(painter):

@@ -133,12 +133,15 @@ def test_run_button_runs_on_the_backend_and_the_window_follows(window, tmp_path)
     window.load_demo(tmp_path)
     window.client.set("max_states", 2)
     window.frame()
+    assert not window.app.animating()
     window.click_item("run")
+    # The window asks for the frames itself: nobody moves the mouse during a run.
+    assert window.app.running and window.app.animating()
     deadline = time.monotonic() + 120
-    while window.client.status()["running"] and time.monotonic() < deadline:
+    while window.app.animating() and time.monotonic() < deadline:
         window.frame()
         time.sleep(0.1)
-    window.frame(2)
+    assert not window.client.status()["running"]
     assert window.gui.view["analysis"]["analysed"] == demo.DEMO["n_series"]
     viterbi_markers = [
         line for line in window.gui.view["plots"]["signal"]["lines"] if line.get("marker")

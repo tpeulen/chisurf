@@ -193,3 +193,64 @@ def test_a_fill_colour_that_cannot_be_read_leaves_the_line_unfilled():
     panel = native.Panel(render)
     _draw(type("Page", (), {"emtk_draw": lambda self, box: panel.draw()})())
     assert drawn
+
+
+def _line_page():
+    from chisurf.emtk.fit_pages.pages.lineplot.lineplot import LinePlot
+    from test.gui.tcspc_fixtures import _simulated_fit
+
+    page = LinePlot(_simulated_fit())
+    page.show_legend = True
+    page.update()
+    x = np.linspace(0.0, 50.0, 400)
+    for line in page.lines.values():  # rising, also on a log scale: the corner of the box is free
+        if line is not None:
+            line.set_data(x, np.exp(x / 5.0))
+    return page
+
+
+def _distribution_page():
+    """Curves with their peak at the left: the corner of the box, top right, is free."""
+    page = _residual_pair_page()
+    page.quality = "χ²ᵣ 1.234   DW 1.987"
+    for trace in page.traces:
+        x = np.linspace(0.0, 1.0, 400)
+        trace.kind = "line"
+        trace.set_data(x, 100.0 * np.exp(-x * 12.0))
+    return page
+
+
+@pytest.mark.parametrize("make", [_line_page, _distribution_page], ids=["fit", "distribution"])
+def test_the_legend_does_not_lie_on_the_statistics_box(make, monkeypatch):
+    """emtk's automatic legend place keeps clear of the curves, not of a box the page draws itself."""
+    from emtk import implot
+
+    page = make()
+    assert page.quality, "the page writes its fit statistics into the plot"
+    boxes, legends = [], []
+    drag_text, end_plot = implot.drag_text, implot.end_plot
+
+    def recorded_text(n_id, text, offset=(-8.0, 8.0), *args, **kwargs):
+        x0, y0 = implot.get_plot_pos()
+        width, _height = implot.get_plot_size()
+        lines = text.split("\n")
+        w = max(im.calc_text_size(line)[0] for line in lines)
+        h = im.get_text_line_height() * len(lines)
+        x = x0 + offset[0] if offset[0] >= 0 else x0 + width + offset[0] - w
+        boxes.append((x, y0 + offset[1], x + w, y0 + offset[1] + h))
+        return drag_text(n_id, text, offset, *args, **kwargs)
+
+    def recorded_end():
+        legend = implot.gp.current_plot.items.legend
+        named = implot.gp.current_plot.items.get_legend_count()
+        end_plot()
+        if named and len(boxes) > len(legends):
+            legends.append(legend.rect_clamped)
+
+    monkeypatch.setattr(implot, "drag_text", recorded_text)
+    monkeypatch.setattr(implot, "end_plot", recorded_end)
+    _draw(page, frames=4)
+    assert boxes and legends, "the statistics box and the legend are drawn in the same plot"
+    (ax0, ay0, ax1, ay1), (bx0, by0, bx1, by1) = boxes[-1], legends[-1]
+    assert bx1 - bx0 > 10, "the legend has a size"
+    assert ax1 <= bx0 or bx1 <= ax0 or ay1 <= by0 or by1 <= ay0, (boxes[-1], legends[-1])

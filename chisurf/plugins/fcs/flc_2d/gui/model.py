@@ -17,6 +17,7 @@ import numpy as np
 
 from chisurf.core.math.regularization import LCurveData
 from chisurf.core.support.i18n import tr
+from chisurf.core.support.messages import plain_message
 from chisurf.plugins.core.formats.staging import TTTR_FILE_FILTER
 
 from .client import FlcClient
@@ -94,11 +95,13 @@ class _FlcModel:
         self.spectrum2d: dict[str, Any] | None = None
         self.kinetics = None
         # Window state of the drawn host.
-        self.status_text = "Pick a photon stream in the Input section to begin."
+        self.status_text = "Pick a photon stream in the Data tab, or load the example."
         self.error_text = ""
         self.busy = False
         self.folder = ""
         self._observers: list = []
+        #: What the last run could not compute, in words (added to the status line).
+        self._failed: list[str] = []
         #: Called with every status line.
         self.on_status = None
 
@@ -138,6 +141,25 @@ class _FlcModel:
     def spectrum_image(self) -> np.ndarray | None:
         """Return the 2D lifetime-lifetime map."""
         return self._spectrum_img
+
+    def image_axes(self, target: str) -> tuple[str, str, tuple[list[int], list[str]] | None]:
+        """Labels of the x and y axis of a map, and their ticks (lifetimes in ns), if it has any."""
+        if target == "spectrum_image" and self.spectrum2d is not None:
+            tau = np.asarray(self.spectrum2d.get("tau_grid", []), dtype=float)
+            ticks = None
+            if tau.size > 1:
+                at = [int(i) for i in np.linspace(0, tau.size - 1, 5).round()]
+                ticks = (at, [f"{tau[i]:.2g}" for i in at])
+            return (
+                tr("Lifetime of the first photon (ns)"),
+                tr("Lifetime of the second photon (ns)"),
+                ticks,
+            )
+        return (
+            tr("Micro-time bin of the first photon"),
+            tr("Micro-time bin of the second photon"),
+            None,
+        )
 
     def residual_image(self) -> np.ndarray | None:
         """Return the 2D fit residual map."""
@@ -229,14 +251,6 @@ class _FlcModel:
     def request_run(self) -> None:
         """Button action: announce that the analysis should run."""
         self.notify("start_run")
-
-    def request_help(self) -> None:
-        """Button action: ask the window to show the help."""
-        self.notify("show_help")
-
-    def request_guide(self) -> None:
-        """Button action: ask the window to start the guided tour."""
-        self.notify("start_tour")
 
     def export_settings(self) -> dict:
         """Return the settings to keep between sessions."""
@@ -444,6 +458,7 @@ class _FlcModel:
         from .. import api
 
         self.error_text = ""
+        self._failed.clear()
         data = self.tttr
         macro = np.ascontiguousarray(data.macro_times)
         micro = np.ascontiguousarray(data.micro_times)
@@ -493,6 +508,11 @@ class _FlcModel:
             self._residual_img = residual if residual.size else None
         except Exception as exc:  # noqa: BLE001
             logger.warning("2D spectrum failed: %s", exc)
+            self._failed.append(
+                tr("2D spectrum failed, the map shows the measured data: {error}").format(
+                    error=plain_message(exc)
+                )
+            )
             self.spectrum2d = None
             self._spectrum_img = np.log1p(mat) if mat.size else None
             self._residual_img = None
@@ -531,6 +551,8 @@ class _FlcModel:
         if not self._correlation:
             peaks_txt = ", ".join(f"{peak:.2f}" for peak in peaks)
             self._status(f"Resolved lifetimes: tau = {peaks_txt} ns")
+        if self._failed:
+            self._status("; ".join([self.status_text, *self._failed]))
 
         self.run_optional_mem(api, macro, micro, t_min, t_max, resolution_ns)
 
@@ -596,6 +618,9 @@ class _FlcModel:
             self._status(message)
         except Exception as exc:  # noqa: BLE001
             logger.warning("dynamics failed: %s", exc)
+            self._failed.append(
+                tr("the kinetics could not be resolved: {error}").format(error=plain_message(exc))
+            )
 
     def run_optional_mem(
         self,

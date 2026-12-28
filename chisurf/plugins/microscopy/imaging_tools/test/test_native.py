@@ -58,9 +58,9 @@ def test_lazy_context_navigation_snapshot_and_state():
     calibration["green"]["bg_vv"] = 999
     assert child.received["calibration"]["green"]["bg_vv"] == 4
     child.value = 12
-    app.advance_from("pixel_intensity")
+    app.step_list(1)
     assert app.selected == "pixel_nb"
-    app.previous_from("pixel_nb")
+    app.step_list(-1)
     assert app.child is child
     saved = app.export_settings()
     restored = ImagingToolsApp(

@@ -107,7 +107,7 @@ def test_save_writes_frame_zero_as_the_typed_pdb_and_asks_before_replacing_it(
         load,
         suggested="small_frame0.pdb",
         title="Save PDB-file",
-        precondition="Open a trajectory first.",
+        precondition="Pick a trajectory in the Input section first.",
         cancelled="Save cancelled",
         verify=verify,
     )

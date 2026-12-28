@@ -59,11 +59,24 @@ The parameter plane with a gate over the brighter population: 491 of 1024 pixels
    pixel per segment, the mean put back, the lost degrees of freedom accounted
    for). *Subtract* / *Add back* remove immobile structure and slow drifts —
    subtract the pixel mean or a moving average, then add the total or pixel mean
-   back, because $B$ divides by it.
-2. **Detector.** For bright samples set the *dead time* and the *pixel dwell*.
+   back, because $B$ divides by it. A moving average over few frames also
+   removes brightness: in a simulated image 39 % of it with *Box (frames)* 3,
+   12 % with 10 and 4 % with 20. Set 20 or more when $\varepsilon$ is the
+   result. *Background* is
+   the count per pixel dwell of a region without sample; it is taken off the
+   mean and its shot noise off the variance, so light that does not fluctuate
+   stays at $\varepsilon$ = 0.
+2. **Detector.** For bright samples set *Dead time (ns)* and *Pixel dwell
+   (µs)*; both must be set, 0 in either switches the correction off. The
+   correction acts on mean and variance and assumes a detector that is dead
+   for a fixed time after each count. In simulations $\varepsilon$ came out within
+   4 % while the mean count times dead time over dwell stayed below 0.24;
+   above that, lower the laser power. The values differ from those of PAM, which corrects
+   the single counts ({ref}`why <concept-number-and-brightness>`).
    For an analog detector load a static-gradient calibration file, **Run**, press
    **Calibrate analog** (it fills *Gain S* and *Offset*), then load the
-   measurement. *Read variance* comes from a dark measurement.
+   measurement. *Read variance* comes from a dark measurement. Give
+   *Background* in the units of the detector then.
 3. **Estimator.** *Shape factor γ* is 1 for the values as Digman et al. define
    them and 0.3536 for the γ-corrected values other packages report. *Moment
    smoothing* (average, disk or Gaussian of *Radius*) trades resolution for a

@@ -98,11 +98,11 @@ def test_back_and_next_buttons_walk_the_list_and_are_greyed_at_its_ends(drv):
     roles = [r for r in ROLES]
     assert app.selected == "browser"
     drv.click("next")
-    assert app.selected == "frc"
+    assert app.selected == "pixel_intensity"
     drv.click("next")
-    assert app.selected == "flow"  # the list order (the pipeline order skips Flow)
+    assert app.selected == "pixel_nb"
     drv.click("previous")
-    assert app.selected == "frc"
+    assert app.selected == "pixel_intensity"
     click_entry(drv, "setup")
     drv.click("previous")
     assert app.selected == "setup"  # greyed at the top
@@ -111,7 +111,7 @@ def test_back_and_next_buttons_walk_the_list_and_are_greyed_at_its_ends(drv):
     assert app.selected == "molecule_mle"  # greyed at the bottom
     click_entry(drv, "pixel_mle")
     drv.click("next")
-    assert app.selected == "clsm_draw" and roles.index("clsm_draw") == roles.index("pixel_mle") + 1
+    assert app.selected == "frc" and roles.index("frc") == roles.index("pixel_mle") + 1
 
 
 def test_fast_forward_walks_the_numbered_steps_each_after_the_previous_has_finished_and_stops_at_the_rule(
@@ -121,6 +121,8 @@ def test_fast_forward_walks_the_numbered_steps_each_after_the_previous_has_finis
     visited = []
     real = app.goto_role
     app.goto_role = lambda role: visited.append(role) or real(role)
+    app.set_pipeline(source="s1.ptu")
+    app._precompute_queue.clear()
     click_entry(drv, "pixel_intensity")
     visited.clear()
     drv.click("fast_forward")
@@ -130,12 +132,14 @@ def test_fast_forward_walks_the_numbered_steps_each_after_the_previous_has_finis
     assert (
         app.selected == "pixel_mle"
         and app._ff_queue == []
-        and "Fast-forward finished" in drv.draw(2).strings
+        and "Go on in 6. Pixel-wise MLE." in drv.draw(2).strings
     )
 
 
 def test_fast_forward_waits_for_a_running_step_and_a_second_press_stops_it(drv):
     app = drv.app
+    app.set_pipeline(source="s1.ptu")
+    app._precompute_queue.clear()
     click_entry(drv, "pixel_intensity")
     app.child.job = type("J", (), {"busy": True})()  # the open step is computing
     drv.click("fast_forward")
@@ -144,7 +148,7 @@ def test_fast_forward_waits_for_a_running_step_and_a_second_press_stops_it(drv):
     assert app.selected == "pixel_intensity" and app._ff_queue  # waiting
     assert "Stop" in drv.draw(2).strings
     drv.click("fast_forward")
-    assert app._ff_queue == [] and "Fast-forward stopped" in " ".join(drv.draw(2).strings)
+    assert app._ff_queue == [] and "Stopped." in " ".join(drv.draw(2).strings)
     app.child.job.busy = False
     for _ in range(3):
         drv.draw(2)
@@ -158,12 +162,45 @@ def test_fast_forward_is_greyed_outside_the_numbered_pipeline_and_on_its_last_st
         drv.click("fast_forward")
         assert app._ff_queue == [], role
     app.goto_role("setup")
+    app._pipeline["source"] = "s1.ptu"
     app.toggle_fast_forward()
     assert (
         app._ff_queue[-1] == "pixel_mle" and "clsm_draw" not in app._ff_queue
     )  # from the top: every step to the rule
     app.toggle_fast_forward()
     assert app._ff_queue == []
+
+
+def test_run_remaining_without_an_image_says_what_is_missing(drv):
+    """It walked all the steps, computed nothing and ended with "Fast-forward finished"."""
+    app = drv.app
+    drv.click("fast_forward")
+    drv.draw(4)
+    assert app.selected == "browser" and app._ff_queue == []
+    assert app.status == "Not run: no image yet. Pick one in the Browser, or load the example."
+
+
+def test_load_example_fills_the_browser_wherever_the_user_is(drv):
+    app = drv.app
+    loads = []
+    app.children["browser"].load_example = lambda: loads.append(app.selected)
+    click_entry(drv, "pixel_nb")
+    drv.click("example")
+    assert loads == ["browser"] and app.selected == "browser"
+
+
+def test_the_tool_under_the_guides_card_gets_no_press(drv):
+    app = drv.app
+    drv.click("guide")
+    drv.draw(2)
+    x, y, w, h = app.tour.card_rect
+    bx, by, bw, bh = app.child_box
+    at = (max(x, bx) + 6, max(y, by) + h / 2)
+    assert x <= at[0] <= x + w and app._inside(*at)
+    before = len(app.child.events)
+    app.pointer_press(*at, 0)
+    app.pointer_release(*at, 0)
+    assert not [e for e in app.child.events[before:] if e[0] == "press"]
 
 
 def test_a_tool_marked_pending_says_so_in_the_list_and_when_clicked():
@@ -208,33 +245,33 @@ def test_keys_go_to_the_open_tool(drv):
 
 def test_the_source_and_hdf5_lines_follow_the_shared_context(drv):
     app = drv.app
-    assert "Source: -" in " ".join(drv.draw(2).strings)
+    assert "No image yet: pick one in the Browser" in " ".join(drv.draw(2).strings)
     app.set_pipeline(source="/data/run1.ptu", hdf5="/data/run1.imaging.h5")
     shown = " ".join(drv.draw(3).strings)
-    assert "Source: run1.ptu" in shown and "HDF5: run1.imaging.h5" in shown
+    assert "Image: run1.ptu" in shown and "Maps (HDF5): run1.imaging.h5" in shown
     drv.hover(*drv.rect("source")[:2], frames=2)
 
 
 def test_help_button_opens_the_help_window_whose_buttons_work(drv):
     window = drv.app.help
-    drv.click_text("Help")
+    drv.click("help")
     assert window.open and {"Start Guided Tour", help_close_caption()} <= set(drv.draw(2).strings)
     assert "Close Help" not in set(drv.draw(2).strings)
     drv.click_text("Start Guided Tour")
     assert not window.open and drv.app.tour.active
     drv.app.tour.stop()
     drv.draw(2)
-    drv.click_text("Help")
+    drv.click("help")
     drv.click_text(help_close_caption(), last=True)
     assert not window.open
-    drv.click_text("Help")
+    drv.click("help")
     drv.escape()
     assert not window.open
 
 
 def test_the_tour_is_walked_with_the_user_operating_each_awaited_control(drv):
     tour = drv.app.tour
-    drv.click_text("Guide")
+    drv.click("guide")
     seen = []
     for _ in range(30):
         if not tour.active:
@@ -283,7 +320,7 @@ def test_every_guide_target_is_a_drawn_control_and_the_card_does_not_cover_it(dr
 def test_the_arrow_keys_step_the_list_selection_like_the_qt_list_unless_the_tool_takes_them(drv):
     app = drv.app
     drv.key(keys.KEY_DOWN)
-    assert app.selected == "frc"
+    assert app.selected == "pixel_intensity"
     drv.key(keys.KEY_UP)
     assert app.selected == "browser"
     drv.key(keys.KEY_UP)
@@ -315,7 +352,7 @@ def test_the_whole_flow_works_in_the_small_window_too():
     assert app.selected == "pixel_nb"
     d.type_into("search", "mle", enter=False)
     assert "6. Pixel-wise MLE" in d.draw(2).strings and "Browser" not in d.draw(2).strings
-    d.click_text("Guide")
+    d.click("guide")
     assert app.tour.active
     app.close()
 

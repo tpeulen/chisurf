@@ -85,6 +85,8 @@ fundamental anisotropy $r_0$, at most 0.4 and about 0.38 for most dyes.
 
 **Create fits** adds three fits to the main window: *Lifetime - Anisotropy VV*, *Lifetime - Anisotropy
 VH* and *Global anisotropy*, which holds the two and minimises them together.
+The button is greyed until the data are loaded (step *Normalize IRF*) and both spectra are
+defined; its tooltip says so.
 
 ```{figure} figures/anisotropy_fit_windows.png
 :width: 100%

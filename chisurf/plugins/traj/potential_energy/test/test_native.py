@@ -72,7 +72,7 @@ class _StubPotential:
 def test_native_process_guards():
     """The action's preconditions, named in the order it checks them."""
     app = PotentialEnergyApp()
-    assert app.action.missing(app.model) == "Open a trajectory first."
+    assert app.action.missing(app.model) == "Pick a trajectory in the Input section first."
     app.model.set_trajectory("missing.dcd")
     assert app.action.missing(app.model) == "Add at least one potential."
     app.model.add_potential(_StubPotential(), 1.0, name="Radius of Gyration")

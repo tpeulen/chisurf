@@ -23,6 +23,7 @@ from emtk.app import ImApp
 from emtk.i18n import tr
 from emtk.im_core import get_current_context
 
+from chisurf.core.support.messages import plain_message
 from chisurf.emtk.background_build import BackgroundBuild
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
 from chisurf.plugins.emtk_layout import action_button, action_caption, window_size
@@ -140,7 +141,7 @@ class ChimolHostApp(ImApp):
             return
         made, exc = done["chimol"]
         if exc is not None:
-            self._error = f"{type(exc).__name__}: {exc}"
+            self._error = plain_message(exc)
             return
         self._chimol_app, frame = made
         if frame is not None:
@@ -156,7 +157,7 @@ class ChimolHostApp(ImApp):
         try:
             self._chimol_app, _frame = self._start()
         except Exception as exc:  # noqa: BLE001 - surface the load error inline
-            self._error = f"{type(exc).__name__}: {exc}"
+            self._error = plain_message(exc)
             return False
         self._subscribe()
         self._run_startup_commands()
@@ -388,7 +389,7 @@ class ChimolHostApp(ImApp):
             path = DEMO_DIR / "148l.pdb"
             self._chimol_app.cmd.do(f'load "{path}"')
         except Exception as exc:  # noqa: BLE001 - a missing example is reported, not fatal
-            self._error = f"{type(exc).__name__}: {exc}"
+            self._error = plain_message(exc)
             return False
         self.request_frame()
         return True

@@ -111,12 +111,13 @@ def test_real_calculate_process_and_resize_preserve_science_and_output(tools, tm
             rate.tool.job.future.result(timeout=30)
         rate.tool.job.poll()
         rows = rate.tool._model.results_rows()
+        # the stream holds 6714549 events; 118288 of them are the scan's line and frame markers
         assert rows == [
             {
                 "channel": "all",
-                "mean_khz": 44.72292671613037,
+                "mean_khz": 43.93505763432046,
                 "std_khz": 0.0,
-                "photons": 6714549,
+                "photons": 6596261,
                 "time_s": 150.13661879999998,
             }
         ]
