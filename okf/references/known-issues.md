@@ -17,6 +17,23 @@ The tools whose tour names a plot take its place inside the plot
 
 ---
 
+## Two writers of the program itself: the second is sometimes refused instead of waiting (found 2026-12-28)
+
+status: open — with the owner of the containers.
+
+Once in five walks through Burst Analysis on a loaded server the Background step said "could not write the
+container ... is open for writing by another process", although only ChiSurf had the file open.
+`Measurement._writer_lock` (`chisurf/plugins/core/formats/pto.py`) lets a writer wait when the refusal names a
+process of its own. tttrlib does not always name one: four threads that take turns at one
+`PtoWriteLock` for 5 s were refused 9016 times, 4953 times without a pid (the holder has made the
+lock file but not yet written its number, or is removing it). `_holder_pid` is then `None` and the
+writer is taken for a foreign one.
+
+Fix: with no pid in the message, ask again for up to a second before the writer is refused. The
+better place is `PtoWriteLock` in tttrlib: read the file again when it holds no number yet.
+
+---
+
 ## The example of Region MLE and Spot Finder has an impossible polarisation (found 2026-12-28)
 
 status: open — with the owner of the image tools.
