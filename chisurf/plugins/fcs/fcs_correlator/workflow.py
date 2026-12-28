@@ -12,6 +12,8 @@ from typing import Any
 
 import numpy as np
 
+from chisurf.plugins.core.formats.photon_views import photons_only
+
 from .regions import TimeRegions
 
 #: Files the Files step accepts.
@@ -243,7 +245,8 @@ class FcsWorkflow:
 
     def read_for_trace(self, path: str):
         """*path* read as the correlator reads it (setup container type and LUTs), for drawing its regions."""
-        return self.read_tttr(pathlib.Path(path).as_posix(), self.file_type, self.lut_open_kwargs())
+        tt = self.read_tttr(pathlib.Path(path).as_posix(), self.file_type, self.lut_open_kwargs())
+        return tt if tt is None else photons_only(tt)
 
     @staticmethod
     def stack(pieces):
@@ -285,7 +288,7 @@ class FcsWorkflow:
                     self.left_out[fn] = "no photon in its regions or bursts"
                     continue
                 tt = tt[idx]
-            pieces.append((fn, tt))
+            pieces.append((fn, photons_only(tt)))
         return pieces
 
     def _read_or_note(self, path: str, lut_kwargs: dict):
@@ -297,7 +300,8 @@ class FcsWorkflow:
         if tt is None or len(tt) == 0:
             self.left_out[path] = NOT_READ
             return None
-        return tt
+        # A scan's markers are no photons, but the photon indices of selected bursts count them.
+        return tt if self.burst_ranges else photons_only(tt)
 
     def left_out_note(self) -> str:
         """One line naming the files whose photons are missing from the result, empty when none is."""
@@ -361,7 +365,7 @@ class FcsWorkflow:
             idx = np.where(mask)[0]
             if idx.size == 0:
                 continue
-            pieces.append((path, tt[idx]))
+            pieces.append((path, photons_only(tt[idx])))
         return pieces
 
     def apply_to_correlator(self, model, filter_model=None) -> None:

@@ -77,6 +77,9 @@ def micro_time_histogram(tttr: Any, channels=None, n_channels: int | None = None
     *n_channels* forces the length (e.g. to align an IRF histogram to the data's
     period so they share one micro-time axis).
     """
+    from chisurf.plugins.core.formats.photon_views import photons_only
+
+    tttr = photons_only(tttr)
     micro = np.asarray(tttr.micro_times)
     if channels:
         idx = np.asarray(tttr.get_selection_by_channel([int(c) for c in channels]))
@@ -383,7 +386,9 @@ def _window_maps(payload):
         intensity, frames = _intensity_and_movie(clsm)
         # Per-detector IRF list (from the calibration step) takes precedence.
         irf_file = (irf_files[0] if irf_files else None) or params.get("irf")
-        irf = get_tttr(irf_file) if irf_file else None
+        from chisurf.plugins.core.formats.photon_views import photons_only
+
+        irf = photons_only(get_tttr(irf_file)) if irf_file else None
         tttr = get_tttr(filename)
         freq = params.get("frequency", -1.0)
         n_ph = params.get("n_ph_min", 2)
