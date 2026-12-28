@@ -297,7 +297,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "e7fb03b38414a11e39fbaf681f18b98aa312fee131d798bb130e68f694cb1364",
+    "sha256": "288d029cccc1552ee0001b0349bbf54bddcc7eaeae16d1e253527082cddc66ae",
     "status": "ai-reviewed"
   },
   "22_binned_photon_traces.md": {
@@ -675,7 +675,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "b17996e91ad29691d34ae2ca1ff4b5eee137b3f9dc3fd2c529a6813520c1742f",
+    "sha256": "d101dc64527942eb2d59018e9f2fbba556f1722e75249d0e304d7fc150f319a8",
     "status": "ai-reviewed"
   },
   "79_hydropro.md": {

@@ -687,7 +687,8 @@ fits to zero here — no evidence for a second lifetime.
 IRF/background** and **Fit bursts** with the model the window starts with
 (PhotonMLE): the decay fit gives 2.014 ns, the lifetimes of the single bursts
 have a median of 2.07 ns. Finite counts, the fit
-window and the estimated IRF keep the recovery from being exact.
+window and the estimated IRF keep the recovery from being exact. The photons of
+the example are not polarised: r0 is 0, and rho is held fixed.
 ```
 
 #### Rotation, objective and the excluded fits

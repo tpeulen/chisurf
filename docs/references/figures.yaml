@@ -4923,3 +4923,29 @@ getting_started/figures/first_fit.png:
     N 2.0009, D 30.216, w_z 819.08, b 1.0007, chi2r 0.870).
   pages:
   - docs/getting_started/first_hour.md
+
+images/ChiSurf_Overview.png:
+  caption: The main window with three FCS curves of Alexa 488 and the global fit that joins them.
+  kind: screenshot
+  origin: docs/guides/screenshots/readme_pictures.py::main
+  recipe: >-
+    From the repository root, headless, with scratch settings folders, run
+    `python docs/guides/screenshots/readme_pictures.py`. It reads the three bundled Confocor3
+    curves of Alexa 488 (test/data/fcs/confocor3, detector 1) through the Read data dock, fits each
+    with 3-D diffusion and one bunching term, links td, s and bt of curves 2 and 3 to curve 1, adds
+    a global fit over the three and runs it; the 1900x1100 window is taken with the global
+    dataset selected, so no folder is shown. The script prints the fitted values.
+  pages:
+  - README.md
+
+images/ChiSurf_ParameterGraph.png:
+  caption: Global View on three FCS fits, the diffusion time, shape factor and bunching time of two of them following the third.
+  kind: screenshot
+  origin: docs/guides/screenshots/readme_pictures.py::global_view
+  recipe: >-
+    Written by the same run as images/ChiSurf_Overview.png, before the global fit is added:
+    Global View (Tools, Views) on the three linked fits in a 1400x960 window, the panels Selection
+    and View closed, Layout spring, Spread 0.52, Node size 5, Fit view, then one wheel notch out
+    at the top of the graph (the constants at the head of the script).
+  pages:
+  - README.md
