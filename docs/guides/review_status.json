@@ -661,7 +661,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "a25a2fafe04036978bd14cf11415dd502cfd3198aa9dad218d2a84d08b050b33",
+    "sha256": "61222c64b285b30a6b1a12ed17edb72060431c04076116cea4fc2f647fe612fc",
     "status": "ai-reviewed"
   },
   "77_phasor_calculator.md": {
@@ -759,7 +759,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "eb9194daecf1ec02a4a9643474fcbec721addf9423268209890e08e6f6f1510e",
+    "sha256": "1878f6c6de3305fea444e9d44f7417371a837e6362d789e878a438f368e0940a",
     "status": "ai-reviewed"
   },
   "90_updater.md": {
