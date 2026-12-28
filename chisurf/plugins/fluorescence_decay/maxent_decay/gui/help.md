@@ -5,7 +5,7 @@ Find the distribution of lifetimes, or of donor-acceptor distances, that agrees 
 ## Steps
 
 1. Pick the [decay and its IRF](chisurf:tool/maxent_decay#workspace_input_rows), or press [Load example](chisurf:example/maxent_decay).
-2. Set the range of lifetimes (**tau min**, **tau max**) wider than what you expect.
+2. Set the range of lifetimes (**τ min (ns)**, **τ max (ns)**) wider than what you expect.
 3. Press [Run](chisurf:tool/maxent_decay#maxentBtnRun).
 4. Press [L-curve](chisurf:tool/maxent_decay#maxentBtnLcurve) to choose ν, and run again.
 5. Repeat with half and twice this ν and see which peaks stay.
@@ -71,7 +71,7 @@ distance distribution.
 
 ## Problems
 
-- A peak near the shortest lifetime: scattered light, or an IRF that is shifted against the decay. Let **timeshift** be fitted.
+- A peak near the shortest lifetime: scattered light, or an IRF that is shifted against the decay. Tick **Fit time shift and backgrounds**.
 - χ²ᵣ stays far above 1: background or period is wrong.
 
 The result has no errors: it is one distribution at one ν, and neighbouring bins depend on each other. For uncertainty on a derived

@@ -35,7 +35,7 @@
     },
     {
       "title": "Choose what to do",
-      "text": "<b>Op</b> selects <i>dock</i> (rigid-body docking), <i>refine</i>, <i>screen</i> (rank a library of structures) or <i>score</i> (one structure). <b>Runs</b> above 1 repeats the docking from random starts to estimate how well the distances determine the result.",
+      "text": "<b>Operation</b> selects <i>dock</i> (rigid-body docking), <i>refine</i>, <i>screen</i> (rank a library of structures) or <i>score</i> (one structure). <b>Runs</b> above 1 repeats the docking from random starts to estimate how well the distances determine the result.",
       "target": {
         "key": "operation"
       }

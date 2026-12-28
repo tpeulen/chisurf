@@ -10,7 +10,7 @@ Move every frame of a trajectory by the same rotation and shift, for example int
 ## Steps
 
 1. Choose **Trajectory** and **Topology**, or press [Load example](chisurf:example/traj_rotate_translate).
-2. Enter the [Rotation matrix](chisurf:tool/traj_rotate_translate#rotation_matrix) R and the [Translation](chisurf:tool/traj_rotate_translate#translation) t in Å.
+2. Enter the [Rotation matrix](chisurf:tool/traj_rotate_translate#rotation_matrix) R and [Translation (Å)](chisurf:tool/traj_rotate_translate#translation) t.
 3. Press **Save rotated/translated…** and choose the new file.
 
 ## Results

@@ -26,9 +26,9 @@ atom of each dye is used and κ² = 2/3.
 
 ## Parameters
 
-- **R0 [Ang]** — the Förster radius for κ² = 2/3.
-- **τ0 [ns]** — donor lifetime without acceptor.
-- **t-step [ns]** — time between trajectory frames; sets the `time[ns]` column.
+- **R0 (Å)** — the Förster radius for κ² = 2/3.
+- **τ0 (ns)** — donor lifetime without acceptor.
+- **Time step (ns)** — time between trajectory frames; sets the `time[ns]` column.
 
 ## Results
 

@@ -25,7 +25,7 @@
     },
     {
       "title": "Compute",
-      "text": "<b>Run MEM</b> computes the distribution with the settings shown. How much structure you see depends on <b>nu (reg)</b>, the weight of the entropy: a small value lets noise appear as peaks, a large value merges real peaks. The next step finds a good value.",
+      "text": "<b>Run MEM</b> computes the distribution with the settings shown. How much structure you see depends on <b>Entropy weight ν</b>: a small value lets noise appear as peaks, a large value merges real peaks. The next step finds a good value.",
       "target": {
         "name": "maxentBtnRun"
       },

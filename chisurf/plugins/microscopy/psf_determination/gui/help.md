@@ -17,8 +17,8 @@ A stack of images (3-D TIFF) of beads that are smaller than the resolution (100 
    Browse the slices with the z slider; the colormap, gamma and levels change only the display.
 2. Set [Pixel (nm)](chisurf:tool/psf_determination#pixel_size_nm) and **Z step (nm)** from your acquisition: they turn the fitted sigmas (in pixels and slices)
    into physical widths. A wrong z step scales the axial width by the same factor, and nothing in the fit will object.
-3. [Detect](chisurf:tool/psf_determination#detect_beads) finds beads with an adaptive quantile threshold (*Px/frame*), a minimum separation (*Min dist*) and a
-   minimum area (*Min area*; a single bright pixel is a hot camera pixel, not a bead). Green squares mark the beads on
+3. [Detect](chisurf:tool/psf_determination#detect_beads) finds beads with an adaptive quantile threshold (*Bright pixels per slice*), a minimum separation (*Min. distance (px)*) and a
+   minimum area (*Min. area (px)*; a single bright pixel is a hot camera pixel, not a bead). Green squares mark the beads on
    the current slice.
 4. **Fit selected** fits the bead you clicked in the image (or the one chosen with *Bead index*); [Fit all](chisurf:tool/psf_determination#fit_all) fits
    every detected bead and reports failures too; **Export CSV** writes the batch.
@@ -36,12 +36,12 @@ A stack of images (3-D TIFF) of beads that are smaller than the resolution (100 
 
 ## Problems
 
-* No bead is found: raise *Px/frame* or lower *Min area*.
+* No bead is found: raise *Bright pixels per slice* or lower *Min. area (px)*.
 * The width of a focus from beads is not the size of the FCS detection volume. Determine that with a dye of known diffusion coefficient.
 
 ## Settings
 
-The region of interest (*ROI xy*, *ROI z*) is the box cut around a bead for the fit: large enough for the tails,
+The region of interest (*ROI xy (px)*, *ROI z (slices)*) is the box cut around a bead for the fit: large enough for the tails,
 small enough to exclude neighbours. **Save settings** writes calibration, ROI, detection and display settings to JSON
 and picking a saved file in the **Data** tab (**Load settings**) restores them and reopens the stored stack when it still exists.
 

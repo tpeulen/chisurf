@@ -8,7 +8,7 @@
     },
     {
       "title": "Amplitudes and lifetimes",
-      "text": "Each row is a species with an amplitude <b>a</b> (share of the molecules) and a lifetime <b>τ</b>. Its share of the photons is <b>fᵢ = aᵢτᵢ<br/>Σ aⱼτⱼ</b>: a long lifetime gives more light.<br/><br/>Equal amplitudes at 1.2 ns and 4.0 ns therefore give <b>23 % and 77 %</b> of the photons.",
+      "text": "Each row is a species with an <b>Amplitude</b> a (share of the molecules) and a lifetime <b>τ (ns)</b>. Its share of the photons is <b>fᵢ = aᵢτᵢ<br/>Σ aⱼτⱼ</b>: a long lifetime gives more light.<br/><br/>Equal amplitudes at 1.2 ns and 4.0 ns therefore give <b>23 % and 77 %</b> of the photons.",
       "target": {
         "title": "Lifetime spectrum"
       }

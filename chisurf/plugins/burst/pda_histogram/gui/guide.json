@@ -39,14 +39,14 @@
     },
     {
       "title": "Photons per observation",
-      "text": "<b>nPh min</b> and <b>nPh max</b> bound the photons of an observation. Too few photons and shot noise dominates; too many and only the brightest bursts are kept.",
+      "text": "<b>Min. photons</b> and <b>Max. photons</b> bound the photons of an observation. Too few photons and shot noise dominates; too many and only the brightest bursts are kept.",
       "target": {
         "name": "minimum_number_of_photons"
       }
     },
     {
       "title": "Time windows",
-      "text": "Type a time window in <b>TW [ms]</b> and press <b>+</b>: every entry of the list becomes its own dataset. Several windows fitted together turn a dynamic model's exchange into an absolute rate.",
+      "text": "Type a duration in <b>Time window (ms)</b> and press <b>+</b>: every entry of the list becomes its own dataset. Several windows fitted together turn a dynamic model's exchange into an absolute rate.",
       "target": {
         "name": "add_tw"
       },

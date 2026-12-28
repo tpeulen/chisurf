@@ -15,7 +15,7 @@ Determine the correction factors of your setup from the bursts themselves, and g
 1. Pick the [bursts](chisurf:tool/accurate_fret#workspace_input_rows) and check the [columns](chisurf:tool/accurate_fret#Channels).
 2. Enter the [background](chisurf:tool/accurate_fret#Background) and τ_D(0).
 3. If the light path of your setup is stored, use it as [prior](chisurf:tool/accurate_fret#use_priors).
-4. Choose [gamma from](chisurf:tool/accurate_fret#gamma_source): the *E*–*S* fit, the lifetime, or both.
+4. Choose [Gamma from](chisurf:tool/accurate_fret#gamma_source): the *E*–*S* fit, the lifetime, or both.
 5. Press [Calibrate](chisurf:tool/accurate_fret#Calibrate).
 6. Read the [factors](chisurf:tool/accurate_fret#Correction%20factors) and look at the [E–S plot](chisurf:tool/accurate_fret#es_plot).
 7. [Share in session](chisurf:tool/accurate_fret#Share%20in%20session) to use the factors in fits.
@@ -74,7 +74,7 @@ population has to lie on the **static FRET line**, so
 ```
 
 This also works without any acceptor-excitation (ALEX) data. When both routes
-are available they should agree — running `gamma from = combined` and comparing
+are available they should agree — running **Gamma from** = *combined* and comparing
 the two numbers in the report is a quick check.
 
 ## Results

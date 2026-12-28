@@ -5,7 +5,7 @@ Move molecules as rigid bodies until the distances between their dyes agree with
 ## Steps
 
 1. Pick the structures, one for each rigid body, and the fps.json file with positions and distances, or press **Load example**.
-2. Choose the operation (**Op**) and the **Method**. Start with `dock` and `minimize`.
+2. Choose the **Operation** and the **Method**. Start with `dock` and `minimize`.
 3. Set **Runs** to 10 or more.
 4. Press **Run** and look at the scores and the best structures.
 5. Refine the best one with `refine`.
@@ -19,8 +19,8 @@ Move molecules as rigid bodies until the distances between their dyes agree with
 | **Structures** | Structures of the Datasets workspace (drop a .pdb on the ChiSurf window, then pick it): each pick is the next rigid body. |
 | **PDB rigid bodies** | One structure per rigid body; the row number is the body id. The same file twice is a homodimer. |
 | **Project or FPS plan** | A setup row of the workspace: an fps.json with the labelling positions and measured distances (build one in ChiMOL's labelling window: ChiMOL › Tools › Labelling › Positions…), or a saved docking project. |
-| **Output** | Where the docked structures, the score file and the traces are written (`dock_out` next to the fps.json when left empty). |
-| **Op** | `dock` rigid-body docking; `refine` conservative minimisation; `screen` ranks a library of structures; `score` scores one structure. |
+| **Output folder** | Where the docked structures, the score file and the traces are written (`dock_out` next to the fps.json when left empty). |
+| **Operation** | `dock` rigid-body docking; `refine` conservative minimisation; `screen` ranks a library of structures; `score` scores one structure. |
 | **Method** | `minimize` is fast conjugate-gradient minimisation; `mc` is replica-exchange Monte Carlo. |
 | **Runs** | Above 1, the docking is repeated from random starts: the spread of the scores says how well the distances determine the result. |
 
@@ -32,7 +32,7 @@ One row per result, best score first; runs accumulate until **Clear**. The **Sco
 
 ## Projects
 
-A docking project picked in **Project or FPS plan** is read, **Save** writes one: the structures, the fps.json, the output folder, the operation and the sampling parameters in one JSON file. A project that holds docked poses resumes from them (the **Resume** option).
+A docking project picked in **Project or FPS plan** is read, **Save** writes one: the structures, the fps.json, the output folder, the operation and the sampling parameters in one JSON file. A project that holds docked poses resumes from them (**Start from last poses**).
 
 ## Problems
 

@@ -44,8 +44,8 @@ or burst-analysis folders onto it.
 - **Segmentation** — *Burst search*: observations of variable duration, the time window is a lower bound.
   *Fixed time bins*: abutting windows of exactly the time window, the segmentation a dynamic PDA model
   needs (an exchange rate is measured per observation time).
-- **Acquisition** — *nPh min* / *nPh max*: the photon-number window of an observation. *TW [ms]* and
-  **+** add a time window `nPh min @ TW`; every time window becomes a dataset of its own (fit several
+- **Acquisition** — *Min. photons* / *Max. photons*: the photon-number window of an observation. *Time window (ms)*
+  and **+** add a time window, listed as minimum number of photons @ time window; every time window becomes a dataset of its own (fit several
   together for an absolute exchange rate). Double-click or press Delete to remove one.
 
 ## Results
@@ -54,7 +54,7 @@ One dataset for each time window, with the green counts on one axis and the red 
 
 ## Problems
 
-- Few windows remain: **nPh min** is too high for the time window. At 50 kHz a window of 1 ms holds 50 photons.
+- Few windows remain: **Min. photons** is too high for the time window. At 50 kHz a window of 1 ms holds 50 photons.
 - Photons of the acceptor excitation are counted as FRET: set the micro-time window of the donor excitation (PIE, ALEX).
 - The background is part of the fit, not of the histogram: give its rate (kHz) in the model.
 
