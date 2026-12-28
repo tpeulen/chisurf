@@ -63,7 +63,7 @@ right window the trace of the selected file: one line per detector plus their
 sum, the count histogram beside it, and the **Annotation** box (the same text
 as the Notes cell; ratings and notes are stored in a metadata file in the
 folder). **Open…** (or a dropped folder) chooses the folder, **Include
-subfolders**, **Filter** (rating), **Bin window [ms]** (fractional values
+subfolders**, **Filter** (rating), **Bin window (ms)** (fractional values
 allowed) and **Y min / Y max** shape the list and the plot; **Precompute**
 caches the traces of all listed files in the background, **Clear** and
 **Clear caches** reset the list or the caches.
