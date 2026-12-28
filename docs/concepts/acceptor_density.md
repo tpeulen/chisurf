@@ -46,7 +46,11 @@ a sixth) is the signature of the dimensionality.
 The literature writes the law for a donor with one lifetime
 $\tau_{D(0)} = \tau_0$ and with the reduced density
 $\eta_d = \tfrac12\Gamma(1 - d/6)\,C/C_0$:
-$I_{DA}(t) = I_D^0\exp[-t/\tau_{D(0)} - 2\eta_d\,(t/\tau_{D(0)})^{d/6}]$.
+
+$$
+I_{DA}(t) = I_D^0\,\exp\!\left[-\frac{t}{\tau_{D(0)}}
+  - 2\eta_d\left(\frac{t}{\tau_{D(0)}}\right)^{d/6}\right] .
+$$
 
 | Dimensionality | Physical case | Exponent | $C_0$ | $\eta_d$ at $C=C_0$ |
 |---|---|---|---|---|
