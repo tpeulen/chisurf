@@ -14,8 +14,8 @@ Step **5. FCS Merger** averages the curves of the pieces into one curve with unc
 
 **Selecting and merging correlation curves** (step *5. FCS Merger* of the
 FCS hub, on the six subsets of the example). The table lists every subset's curve
-with the count rate of both correlation channels (**CR A**, **CR B**) and its
-**Duration**; **Use** decides whether it enters the merge. The curves are drawn
+with the count rate of both correlation channels (**Rate A (kHz)**, **Rate B (kHz)**) and its
+**Duration (s)**; **Use** decides whether it enters the merge. The curves are drawn
 top right, their merge (*Merge of 6*) below it.
 ```
 

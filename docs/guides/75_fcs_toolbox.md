@@ -150,7 +150,7 @@ A photon is kept when its macro time lies inside one of its file's regions
 (start inclusive, stop exclusive, seconds from macro time 0). A file without
 regions is used whole, so drawing nothing changes nothing. The regions cut the
 stream *before* the photon filter of step 3 and after it alike: neither
-**invert** nor gap filling there reaches outside them. Use them to drop what the
+**Keep the rejected photons** nor gap filling there reaches outside them. Use them to drop what the
 burst filter cannot judge: an aggregate crossing, a bubble, the first seconds
 of photobleaching, a stretch where the focus drifted.
 
@@ -170,16 +170,16 @@ selected and removed photon intervals; the lower plot shows the count-rate
 traces. No photon-index truncation was used for this render.
 ```
 
-* **Channels / µt range** — routing channels and micro-time windows to keep;
+* **Channels / Micro-time range** — routing channels and micro-time windows to keep;
   empty channels means all.
-* **min / max dMT** with **use min / use max** — thresholds on the time between
-  consecutive photons. *max dMT* is also the time window of the burst and
+* **Min dMT (ms) / Max dMT (ms)** with **Use min / Use max** — thresholds on the time between
+  consecutive photons. *Max dMT* is also the time window of the burst and
   count-rate modes.
 * **Mode**
   * *burst* — keep runs of at least **Min photons** whose local rate, over a
-    **Photon window** of photons, beats *max dMT*: FCS inside bursts.
+    **Photon window** of photons, beats *Max dMT*: FCS inside bursts.
   * *count_rate* — reject windows with more than **Min photons** photons in
-    *max dMT*: removes aggregates and bright spikes, the usual reason to filter a
+    *Max dMT*: removes aggregates and bright spikes, the usual reason to filter a
     solution measurement.
   * *bocpd*, *kalman*, *cusum* — change-point burst detection on a binned trace;
     their parameters appear when selected. CUSUM defaults: background 1000 photons/s
@@ -187,11 +187,11 @@ traces. No photon-index truncation was used for this render.
     from the data), alpha = beta = 0.05 (false-alarm and missed-detection
     probabilities). **Fill gaps** bridges short
     rejections.
-* **enable** switches the burst/count-rate part off while keeping the channel,
-  µt and dMT selections. **invert** keeps the photons this filter rejects;
-  the channel, µt and dMT selections still apply.
-* **Plot settings** — the count-rate trace bin (*MCS bin*) and the photon range
-  of the inter-photon-time plot.
+* **Apply the filter**, when unticked, switches the burst/count-rate part off while keeping the channel,
+  micro-time and dMT selections. **Keep the rejected photons** keeps the photons this filter rejects;
+  the channel, micro-time and dMT selections still apply.
+* **Plot settings** — *Bin of the count-rate trace (ms)*, and the photon range
+  of the inter-photon-time plot (*First photon*, *Last photon (0 = all)*).
 
 With the filter on, step 4 correlates only the kept photons of every file.
 

@@ -1,7 +1,7 @@
 ---
 type: Guide
 title: The imaging pipeline in one window (Image Tools)
-description: How Image Tools lists the steps of the imaging pipeline, which tools are buttons of their own, what the steps share (detector setup, photon source, imaging HDF5, calibration), how Back, Next and Run all walk the numbered steps, and what a tool that fails to open shows.
+description: How Image Tools lists the steps of the imaging pipeline, which tools are buttons of their own, what the steps share (detector setup, photon source, imaging HDF5, calibration), how Back, Next and Run remaining walk the numbered steps, and what a tool that fails to open shows.
 tags: [guides, imaging, photons, calibration]
 ---
 
@@ -30,9 +30,9 @@ Standalone: `pixi run -e test python -m chisurf.emtk --plugin imaging_tools`.
 :width: 100%
 
 Image Tools on **1. Intensity** with `test/data/clsm/Leica_SP8.ptu` as source and a one-detector setup on routing
-channel 1, after the background precompute (*Imaging steps ready.*). Left: the **Search** field, the tools, the
-**Back / Next / Run all** stepper, **Help** and **Guide**, and the status line. Top right: the tool's name and
-description, and the shared **Source** and **HDF5** (none created yet). Below: the tool itself, here the Intensity step.
+channel 1, after the background precompute (*Imaging steps ready.*). Left: the **Search** field and the tools. Top left: **Help**, **Guide** and **Load example**. Bottom right: the status line and
+**Back**, **Run remaining**, **Next**. Top right: the tool's name and
+description, and the shared **Image:** and **Maps (HDF5):** (none created yet). Below: the tool itself, here the Intensity step.
 ```
 
 ## 2. The list
@@ -59,8 +59,9 @@ window keeps working.
 
 * **Detector setup.** Define channels and PIE windows once in **Setup**. Every step receives the definition and applies
   it again whenever you change it.
-* **Source.** The photon file you choose in **Browser** (or in a step) becomes the **Source** of every later step.
-* **HDF5.** **Intensity** creates the shared imaging HDF5; Number and Brightness, Mean Micro-Time, Phasor and MLE add
+* **Image.** The photon file you choose in **Browser** (or in a step) becomes the **Image:** of every later step.
+  **Load example** puts two simulated scans into the Browser and takes the first one.
+* **Maps (HDF5).** **Intensity** creates the shared imaging HDF5; Number and Brightness, Mean Micro-Time, Phasor and MLE add
   their maps to that same file.
 * **Calibration.** **IRF & BG** publishes per-detector IRF files, windows and backgrounds to Phasor and Pixel-wise MLE
   (a deep copy: later edits there do not reach a calibration that was already applied).
@@ -73,9 +74,11 @@ between sessions. A file dropped on the window goes to the open tool.
 * Click a tool, or use the **Up** and **Down** arrow keys when no field has the keyboard.
 * **Back** and **Next** move one tool up or down the list; both are greyed at the ends. The numbered per-pixel steps
   compute on arrival when a source is known.
-* **Run all** walks the rest of the numbered steps (Setup to Pixel-wise MLE), each when the previous one has finished
+* **Run remaining** walks the rest of the numbered steps (Setup to Pixel-wise MLE), each when the previous one has finished
   computing; the button turns into **Stop** while it walks, and a second press stops it after the step in flight. It is
-  greyed below the rule and on the last step.
+  greyed below the rule and on the last step. The status line reads *Running step n of m: step* and at the end
+  *Done:* with the steps that have their map. Without an image it reads *Not run: no image yet. Pick one in the
+  Browser, or load the example.*
 * **Background precompute.** As soon as a photon source is chosen, the window computes Intensity, Number & Brightness,
   Mean Micro-Time and Phasor in the background, one after the other (they share one imaging HDF5), so the tabs show
   finished maps when you arrive. Changing the detector setup makes those maps stale and they are recomputed with the
@@ -87,7 +90,7 @@ steps it moves on to the next one (Resolution, then the numbered steps), skippin
 ## 5. Help and the guided tour
 
 **Help** explains how setup, calibration and the shared HDF5 are propagated. **Guide** walks through the list, the
-search, Setup, Browser, Next and the shared Source line; it waits for you to click the tools it points at. Each tool has
+search, Setup, Browser, Next and the shared **Image:** line; it waits for you to click the tools it points at. Each tool has
 its own **Help** and **Guide**.
 
 ## See also

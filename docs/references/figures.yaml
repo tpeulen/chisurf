@@ -1378,7 +1378,7 @@ manual/figures/fcs_correlator_step.png:
   pages:
   - docs/manual/correlator.md
 manual/figures/fcs_merger_step.png:
-  caption: 'Step 5 FCS Merger: the six subsets with CR A, CR B, Duration and Use, their curves and the merge.'
+  caption: 'Step 5 FCS Merger: the six subsets with Rate A (kHz), Rate B (kHz), Duration (s) and Use, their curves and the merge.'
   kind: screenshot
   origin: docs/guides/screenshots/manual_fcs.py::grab_correlator_steps
   recipe: 'FCS workflow (Spectroscopy -> Correlation -> FCS, fcs_correlator make_app) drawn with PilPainter 1200x800 on its simulated two-channel
