@@ -9,18 +9,6 @@ timestamp: '2026-10-20T00:00:00Z'
 
 ## Where to pick this up
 
-**Numbers corrected in the review of old findings (2026-12-28).**
-
-* Pixel and Region MLE fit one detector of the setup (`mle_common/base.py SetupDetectorMixin`); the
-  photons of all detectors together are a mixture of the dyes. A setup and the IRF step give
-  micro-time ranges in the channels of the file, the fit window counts binned channels: the range is
-  kept and converted again when the binning changes.
-* FRC: each half is windowed (Tukey) and freed of its mean plane. The edge of a scan and a ramp in
-  brightness are the same in both halves and passed for resolution: a true 10 px read 3.6 px, with a
-  ramp 2.2 px; now 7.9 and 8.0 px.
-* Tracking: a gap of 1 bridges one missing frame. Before, 0 and 1 gave the same tracks.
-* CLSM: the mean arrival time of all frames is the mean over photons, not the sum over frames.
-* Image correlation plot: the symmetric range box follows the edge that was dragged.
 * Open: pixel MLE takes the laser period from the first file only (`img_pixel_mle/backend/services.py`).
 
 0. Measure: **Image Tools is the pipeline only (done 2026-10-20)** (owner: "image tools (partly, keep
@@ -68,6 +56,8 @@ timestamp: '2026-10-20T00:00:00Z'
    Next: the covariance between neighbouring parts (Newey-West) in `chisurf/core/fitting/repeats.py`; merged FCS curves
    have no order in time, so it needs a flag. Measure: simulated D = 0.05 µm²/s, 100 frames, `max_frame_lag=8`.
 
+## Overview
+
 The imaging group reconstructs and analyses confocal (CLSM) TTTR images pixel-by-pixel:
 intensity, mean arrival time, phasor-FLIM, lifetime (MLE) and number-and-brightness
 maps, with calibration and PSF-determination steps. The plugins live under
@@ -104,6 +94,24 @@ GIL; the longest standstill of the window was 0.14 s for a scan of 93 x 512 x 51
 imaging is a fitting experiment rather than a plugin: one spatiotemporal correlation
 carpet covers RICS, STICS, TICS and iMSD, described in
 [image-correlation theory](/references/image-correlation-theory.md).
+
+## Rules behind the numbers
+
+Corrected in the review of old findings, 2026-12-28; the tests hold them against simulated truth.
+
+* Pixel and Region MLE fit one detector of the setup (`mle_common/base.py SetupDetectorMixin`); the
+  photons of all detectors together are a mixture of the dyes. A setup and the IRF step give
+  micro-time ranges in the channels of the file, the fit window counts binned channels: the range is
+  kept and converted again when the binning changes.
+* FRC: each half is windowed (Tukey) and freed of its mean plane. The edge of a scan and a ramp in
+  brightness are the same in both halves and passed for resolution: a true 10 px read 3.6 px, with a
+  ramp 2.2 px; now 7.9 and 8.0 px.
+* Tracking: a gap of 1 bridges one missing frame. Before, 0 and 1 gave the same tracks.
+* CLSM: the mean arrival time of all frames is the mean over photons, not the sum over frames.
+* Image correlation plot: the symmetric range box follows the edge that was dragged.
+
+## Pointers
+
 Design context: [PRD-51](/prds/prd-51.md), [PRD-52](/prds/prd-52.md) and
 [PRD-67](/prds/prd-67.md) (colocalization + the shared image-source seam that lets
 imaging tools read camera image stacks, not only photon streams).

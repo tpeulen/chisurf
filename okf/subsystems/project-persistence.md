@@ -257,6 +257,14 @@ MMFDB) deletes the autosave copy for the document identity before and after the 
 post-show service (after `bind_history_science`), stopped in `Main.closeEvent`.
 User guide: [Saving projects](../../docs/guides/saving_projects.md) "Autosave".
 
+## Path and damaged parts
+
+One rule gives the file of a project from the path a caller names, for saving and loading alike
+(`chisurf/core/project/project.py`): a name without `.cs.pto` is a folder that holds the project. A
+folder with several projects asks for one by name. The node graph is a separate entry: if it cannot be
+read, it is left out with a warning, and datasets and fits open. Switched-off bounds of a parameter are
+part of the saved state.
+
 ## Scientific state
 
 Datasets preserve stable UIDs, names, filenames, metadata and typed `x`, `y`,

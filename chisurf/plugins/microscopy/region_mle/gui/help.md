@@ -61,14 +61,12 @@ For the display, a diverged model is cut off, IRF and background are scaled to t
 
 **Load example** simulates a field whose four objects have lifetimes of 1.0,
 3.6, 2.2 and 0.6 ns, detects them with the standard workflow and fills this
-panel in. Fit it and compare: the lifetimes agree within 3 %. As in a measurement
+panel in. The dyes have r0 = 0.38 and ρ = 1 ns, the values at which the fit holds them.
+Fit it and compare: the lifetimes agree within 3 %, and 2I\* of each region is near 1. The
+short lifetimes come out about 1 % too long, because the fit leaves out the part of the
+IRF below 8 % of its maximum. As in a measurement
 with pulsed excitation, a photon that arrives after the 8.2 ns period is counted in
 the next one, and the fit expects it there.
-
-The simulated molecules do not rotate. Each region therefore shares its light unevenly
-between the two detectors, which a fit with a fixed r0 cannot describe: the residuals of the
-example are large and its 2I\* is far above 1, although the lifetimes are right. In your own
-data such values mean that the fit is wrong.
 
 ## Learn more
 

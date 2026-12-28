@@ -14,18 +14,15 @@ markers are interleaved, and a second file holds the **IRF measurement** that
 belongs to it — a simulated scatterer through the same optics, so the fit is not
 handed a noiseless instrument response against noisy data.
 
-Two details are load-bearing and neither is physics:
+Each blob stands for many dyes that point in all directions and rotate with
+one rotational correlation time, so the light of every blob is shared between
+the VV and the VH detector as its lifetime demands: the steady-state anisotropy
+is ``r0 / (1 + tau / rho)``, 0.19 for 1 ns and 0.083 for 3.6 ns.
 
-* the scan's **marker layout** is the scanner's, and a written PTU does not
-  carry it, so the image is reconstructed through
-  :func:`~chisurf.core.fluorescence.imaging.simulate.clsm_from_scan`. Read with
-  auto-detection instead, the file opens as an empty image and no error;
-* each blob's **brightness is compensated**. tttrlib's simulator gives a
-  fluorophore a photon yield that depends on its *index* in the system rather
-  than on its physics (see ``okf/references/known-issues.md``), so left alone
-  the first blob is 250× dimmer than the third and falls below any threshold.
-  The compensation is linear, exact, and written here rather than hidden in the
-  simulator, so that removing it is a one-line change once the engine is fixed.
+The scan's **marker layout** is the scanner's, and a written PTU does not carry
+it, so the image is reconstructed through
+:func:`~chisurf.core.fluorescence.imaging.simulate.clsm_from_scan`. Read with
+auto-detection instead, the file opens as an empty image and no error.
 
 Generation takes a few seconds, so the result is cached and the settings it was
 made with are stored beside it — a file left over from *different* settings
@@ -39,8 +36,6 @@ import logging
 import pathlib
 from typing import Any
 
-import numpy as np
-
 logger = logging.getLogger(__name__)
 
 __all__ = ["DEMO", "DEMO_BLOBS", "IRF_FILENAME", "demo_folder", "make_demo", "truth_table"]
@@ -52,10 +47,6 @@ IRF_FILENAME = "spot_demo_mixture_irf.ptu"
 #: failure and not an ambiguity.
 DEMO_BLOBS = ((14, 14, 1.0), (34, 14, 3.6), (14, 34, 2.2), (34, 34, 0.6))
 
-#: Photons one molecule yields at each index, measured at equal brightness.
-#: The simulator's, not the sample's — see the module docstring.
-_INDEX_YIELD = (659.0, 32336.0, 169099.0, 97421.0)
-
 DEMO: dict[str, Any] = {
     "blobs": [list(b) for b in DEMO_BLOBS],
     "n_pixel": 48,
@@ -63,10 +54,16 @@ DEMO: dict[str, Any] = {
     "dt": 0.064,
     "dwell": 2.0,
     "psf_w0": 0.5,
-    "seed": 7,
+    # of thirty seeds, one whose four fitted lifetimes all lie near the middle
+    "seed": 12,
     "irf_seed": 11,
-    "target_photons": 60000.0,
-    "version": 4,
+    # emission rate of a blob: about 60 000 photons in the scan
+    "brightness": 9270.0,
+    # fundamental anisotropy and rotational correlation time (ns) of every blob: the values
+    # that Region MLE starts with
+    "r0": 0.38,
+    "rho": 1.0,
+    "version": 5,
     "scan_layout": {"kind": "chisurf-simulated-raster", "n_pixel_per_line": 48},
 }
 
@@ -108,12 +105,8 @@ def make_demo(folder: pathlib.Path | None = None, *, overwrite: bool = False) ->
         return sample
 
     sample.parent.mkdir(parents=True, exist_ok=True)
-    yields = np.asarray(_INDEX_YIELD, dtype=float)
-    brightness = 20000.0 * float(DEMO["target_photons"]) / yields
-    blobs = [
-        Blob(int(ix), int(iy), float(tau), brightness=float(q))
-        for (ix, iy, tau), q in zip(DEMO_BLOBS, brightness)
-    ]
+    shared = {key: float(DEMO[key]) for key in ("r0", "rho", "brightness")}
+    blobs = [Blob(int(ix), int(iy), float(tau), **shared) for ix, iy, tau in DEMO_BLOBS]
 
     scan = simulate_molecule_mixture(
         blobs,
@@ -148,11 +141,14 @@ def truth_table() -> dict:
     Returns
     -------
     dict
-        ``blobs`` (``(ix, iy, tau)`` per object), ``n_pixel``, ``n_micro``,
-        ``dt`` and the excitation ``period`` in nanoseconds.
+        ``blobs`` (``(ix, iy, tau)`` per object), their ``r0`` and ``rho``,
+        ``n_pixel``, ``n_micro``, ``dt`` and the excitation ``period``. Times in
+        nanoseconds.
     """
     return {
         "blobs": [tuple(b) for b in DEMO_BLOBS],
+        "r0": float(DEMO["r0"]),
+        "rho": float(DEMO["rho"]),
         "n_pixel": int(DEMO["n_pixel"]),
         "n_micro": int(DEMO["n_micro"]),
         "dt": float(DEMO["dt"]),

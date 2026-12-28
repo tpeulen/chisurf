@@ -18,21 +18,7 @@ timestamp: '2026-12-28T00:00:00Z'
   has other search defaults than the window, and FRET pairs there default to the first two detectors.
   `accurate-fret` starts from tau_D0 = 4.0 ns, the ALEX Suite from the donor-only bursts.
 
-**Numbers corrected in the review of old findings (2026-12-28).**
-
-* Background from the inter-photon times: the tail fraction is 0.2 everywhere. At 0.8 (the old
-  default of the scripting interface) the tail still holds the bursts: truth 2.0 / 1.0 / 0.5 / 0.2 kHz
-  came out as 0.281 / 0.247 / 0.039 / 0.039, now 1.991 / 0.997 / 0.500 / 0.200.
-* Recurrence time: the lag at which `P_same` first falls below the threshold, not the largest lag
-  above it (a bin with few pairs crosses it by chance: 0.38 s instead of 0.05 s).
-* Prompt of an IRF: `irf.prompt_channel` (the maximum), the start of the fit `detect_rising_edge`
-  (the steepest rise). The IRF step bins with the `micro_time_binning` of the setup, as the fits do.
-* Kinetics (`burst_gs`): raw files are looked up through the run; a stream without photons is
-  refused; *Fix efficiencies* holds the values of the field *Efficiencies*.
-* Per-burst FCS: lags longer than the burst (or mask) are left out, and a curve that does not fall
-  within its lags has no diffusion time.
-* H2MM dwell times: complete dwells only (`dwell_time_arrays`), in window, command line and file.
-* Open, owner's decision: "Max gap" bridges one photon more than it says (`core/math/signal.py
+* Open: (owner's decision) "Max gap" bridges one photon more than it says (`core/math/signal.py
   fill_small_gaps_in_array`, `tttrlib.BurstFilter.bursts_from_mask`); a correction changes every
   burst table (RF-977).
 
@@ -1162,6 +1148,23 @@ CPU-only and low-latency, backed by broad edge-case unit tests (targeting a ~20%
 accuracy improvement on public datasets).
 
 See also: [plugin system](/architecture/plugin-system.md), [Plugins target](/specs/plugins.md), [GUI & AutoForm](/subsystems/gui-autoform.md). The `.bst`/BUR/SL5 formats interoperate with an established multiparameter-fluorescence suite; a companion photon-data exploration tool can feed and receive burst selections.
+
+## Rules behind the numbers
+
+Corrected in the review of old findings, 2026-12-28; the tests hold them against simulated truth.
+
+* Background from the inter-photon times: the tail fraction is 0.2 everywhere. At 0.8 (the old
+  default of the scripting interface) the tail still holds the bursts: truth 2.0 / 1.0 / 0.5 / 0.2 kHz
+  came out as 0.281 / 0.247 / 0.039 / 0.039, now 1.991 / 0.997 / 0.500 / 0.200.
+* Recurrence time: the lag at which `P_same` first falls below the threshold, not the largest lag
+  above it (a bin with few pairs crosses it by chance: 0.38 s instead of 0.05 s).
+* Prompt of an IRF: `irf.prompt_channel` (the maximum), the start of the fit `detect_rising_edge`
+  (the steepest rise). The IRF step bins with the `micro_time_binning` of the setup, as the fits do.
+* Kinetics (`burst_gs`): raw files are looked up through the run; a stream without photons is
+  refused; *Fix efficiencies* holds the values of the field *Efficiencies*.
+* Per-burst FCS: lags longer than the burst (or mask) are left out, and a curve that does not fall
+  within its lags has no diffusion time.
+* H2MM dwell times: complete dwells only (`dwell_time_arrays`), in window, command line and file.
 
 ## Between the steps
 
