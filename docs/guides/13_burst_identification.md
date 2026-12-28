@@ -405,19 +405,27 @@ and 0.2 fL). So 154 µs agrees with the simulated 145 µs, and 2.26 fL with
 the literature value of the dye's diffusion coefficient (440 µm²/s at 22.5 °C)
 and the simulation uses 430 µm²/s.
 
-*2. Burst Selection* reports *607 bursts in 1 file(s); 100891 of 436182
-photons selected.* *3. Burst MLE* reports *Fitted 607 bursts (1 lifetime
-series). Written into 1 container(s).* Its lifetimes, beside the values the
-sample was simulated with:
+*2. Burst Selection* reports on its **Summary** tab *607 bursts in 1 file(s);
+100891 of 436182 photons selected.* *3. Burst MLE* reports *Fitted 607
+bursts.* With **Advanced** on, the line reads *Fitted 607 bursts (1 lifetime
+series). Written into 1 container(s).* The lifetimes of step 3, beside the
+values the sample was simulated with:
 
 | Result of *3. Burst MLE* | Value | Simulated |
 |---|---|---|
-| Lifetime, decay of all bursts together (ns) | 2.96 | 3.0 |
-| $\chi^2_r$ of that fit | 0.99 | |
-| Rotational correlation time, decay of all bursts together (ns) | 1.55 | 1.5 |
-| Lifetime of the single bursts, median (ns) | 2.97 | 3.0 |
+| Lifetime, decay of all bursts together (ns): row **tau**, column **Result** | 3.00 | 3.0 |
+| $\chi^2_r$ of that fit, above the residuals | 0.94 | |
+| Rotational correlation time, decay of all bursts together (ns): row **rho** | 1.56 | 1.5 |
+| Lifetime of the single bursts, median (ns): **Lifetime table** | 2.99 | 3.0 |
+| Lifetime of the single bursts, mean (ns): **Lifetime table** | 3.02 | 3.0 |
 | Lifetime of the single bursts, standard deviation (ns) | 0.36 | |
-| Photons of a burst in the fit window, about | 110 | |
+| Photons of a burst in the fit window, median | 110 | |
+
+The **Lifetime table** is shown with **Advanced** on. The window writes the
+lifetime of the first row with four significant digits, as 3. The standard
+deviation and the number of photons are not shown in the window; they are
+calculated from the columns `Tau (G|G)` and `Number of Photons (fit window)
+(G|G)` that the step writes for every burst.
 
 Numbers that differ from these by more than the last digit point to changed
 settings of the search (**Min photons (L)** 20, **Photons per window** 10,
