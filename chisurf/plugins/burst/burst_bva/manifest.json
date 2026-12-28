@@ -27,8 +27,16 @@
       "name": "bursts",
       "summary": "Run BVA on a burst run: a run of a measurement container, or a legacy burst folder.",
       "receive": "chisurf.plugins.burst.burst_bva.gui.app:receive_bursts",
-      "required": ["folder"],
-      "from_workspace": {"kinds": ["bursts"], "key": "folder"}
+      "required": [
+        "folder"
+      ],
+      "from_workspace": {
+        "kinds": [
+          "bursts"
+        ],
+        "key": "folder",
+        "example": "chisurf.plugins.burst.example_data:burst_run"
+      }
     }
   ],
   "entrypoints": {

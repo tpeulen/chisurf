@@ -60,7 +60,8 @@
         "name": "ebfret_max_states"
       },
       "await": {
-        "hint": "Type <b>5</b> into <b>Max</b> and press Enter."
+        "hint": "Type <b>5</b> into <b>Max</b> and press Enter.",
+        "value": "5"
       }
     },
     {

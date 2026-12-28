@@ -13,7 +13,7 @@
         "name": "workspace_input_rows"
       },
       "await": {
-        "hint": "Pick a burst run in the <b>Input</b> section."
+        "hint": "Press <b>Load example</b>, or pick your own burst run in the <b>Input</b> section."
       }
     },
     {

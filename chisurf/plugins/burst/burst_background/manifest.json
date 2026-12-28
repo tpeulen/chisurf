@@ -43,7 +43,8 @@
           "photons"
         ],
         "many": true,
-        "key": "files"
+        "key": "files",
+        "example": "chisurf.plugins.burst.burst_background.demo:example"
       }
     }
   ]

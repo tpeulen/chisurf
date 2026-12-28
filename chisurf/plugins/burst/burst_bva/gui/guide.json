@@ -13,7 +13,7 @@
         "name": "workspace_input_rows"
       },
       "await": {
-        "hint": "Pick a burst run in the <b>Input</b> section."
+        "hint": "Press <b>Load example</b>, or pick your own burst run in the <b>Input</b> section."
       }
     },
     {
@@ -27,7 +27,7 @@
       "title": "Which detector is which",
       "text": "Which detectors play donor and acceptor (G|G and R|G) comes from the setup defined here, and this is the definition <b>nothing downstream re-checks</b>.<br/><br/>Swap them and you still get a complete, plausible BVA plot — with the population mirrored about E = ½ — and no statistic anywhere reports it. Set it against the hardware once, and confirm it on a sample whose answer you already know.",
       "target": {
-        "tab": "Channel Definitions"
+        "tab": "Detectors"
       }
     },
     {

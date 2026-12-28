@@ -33,7 +33,8 @@
           "bursts",
           "table"
         ],
-        "key": "file"
+        "key": "file",
+        "example": "chisurf.plugins.burst.example_data:alex_run"
       }
     }
   ],

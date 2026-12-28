@@ -15,9 +15,12 @@
     },
     {
       "title": "The same files the bursts came from",
-      "text": "Pick, in the Input section, the photon streams of the Datasets workspace the burst search ran on.<br/><br/>The non-burst photons are, by definition, everything the burst search did <b>not</b> select. So this reads the same raw files and inverts the burst mask rather than searching again.",
+      "text": "Pick the photon streams the burst search ran on. <b>Load example</b> takes a simulated measurement whose scattered light peaks at 2.0 ns, with 2.5 kHz of background per detector.<br/><br/>The non-burst photons are, by definition, everything the burst search did <b>not</b> select. So this reads the same raw files and inverts the burst mask rather than searching again.",
       "target": {
         "name": "workspace_input_rows"
+      },
+      "await": {
+        "hint": "Press <b>Load example</b>, or pick your own photon streams in the <b>Input</b> section."
       }
     },
     {
@@ -46,7 +49,7 @@
     },
     {
       "title": "Four checks before you fit with these",
-      "text": "1. <b>Does the prompt look like a prompt?</b> One sharp peak. Structure or a shoulder means the mask is letting fluorescence through — go back and exclude more.<br/>2. <b>Does the fitted Gaussian sit on the rising edge?</b> If it sits late, the tail has captured it.<br/>3. <b>Is the background rate plausible?</b> Hundreds of Hz to a few kHz per detector; much more is stray light.<br/>4. <b>Does a known sample return its known lifetime?</b> The only end-to-end check that matters — and the one that caught the two-fold bias above.<br/><br/>The <b>?</b> button has the long version.",
+      "text": "With the example, the peak must lie at <b>2.0 ns</b> and the background at <b>2.5 kHz</b>. With your own data:<br/>1. <b>Does the prompt look like a prompt?</b> One sharp peak. Structure or a shoulder means the mask is letting fluorescence through — go back and exclude more.<br/>2. <b>Does the fitted Gaussian sit on the rising edge?</b> If it sits late, the tail has captured it.<br/>3. <b>Is the background rate plausible?</b> Hundreds of Hz to a few kHz per detector; much more is stray light.<br/>4. <b>Does a known sample return its known lifetime?</b> The only end-to-end check that matters — and the one that caught the two-fold bias above.<br/><br/>The <b>?</b> button has the long version.",
       "target": {
         "key": "irf_bg_results"
       }

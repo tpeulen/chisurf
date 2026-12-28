@@ -24,8 +24,16 @@
       "name": "bursts",
       "summary": "Clean up a burst run of a measurement container.",
       "receive": "chisurf.plugins.burst.burst_cleanup.gui.cleanup_app:receive_run",
-      "required": ["folder"],
-      "from_workspace": {"kinds": ["bursts"], "key": "folder"}
+      "required": [
+        "folder"
+      ],
+      "from_workspace": {
+        "kinds": [
+          "bursts"
+        ],
+        "key": "folder",
+        "example": "chisurf.plugins.burst.example_data:alex_run"
+      }
     }
   ],
   "entrypoints": {

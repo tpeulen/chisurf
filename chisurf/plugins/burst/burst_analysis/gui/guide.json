@@ -3,11 +3,21 @@
   "steps": [
     {
       "title": "What this window is",
-      "text": "A confocal measurement is a long timestamp stream that is mostly background, with occasional bright <b>bursts</b> — one molecule crossing the focus. Everything you want from it is a number computed <i>per burst</i>.<br/><br/>The left list is that pipeline, in the order it has to happen. Nine steps, about two minutes. You press the rows; the tour only points at them.",
+      "text": "A confocal measurement is a long timestamp stream that is mostly background, with occasional bright <b>bursts</b> — one molecule crossing the focus. Everything you want from it is a number computed <i>per burst</i>.<br/><br/>The left list is that pipeline, in the order it has to happen. You press the controls; the tour only points at them.",
       "target": {}
     },
     {
-      "title": "0 — detector setup and channels first",
+      "title": "Start with data whose answer you know",
+      "text": "<b>Load example</b> simulates a session: a sample with single molecules, a buffer, an instrument response and a reference dye, with the detector setup they were recorded with. The first time takes some seconds.<br/><br/>With your own data, drop the photon files on the ChiSurf window instead and pick them in <b>1. Data Selection</b>.",
+      "target": {
+        "name": "load_example"
+      },
+      "await": {
+        "hint": "Press <b>Load example</b> at the top left."
+      }
+    },
+    {
+      "title": "Setup Selection: detectors and channels first",
       "text": "Every burst analysis needs to know which hardware channels map to donor and acceptor detectors, and how excitation pulses (PIE/ALEX) are gated. Configuring it here establishes the setup used across all downstream steps.",
       "target": {
         "panel": "Setup Selection"
@@ -17,7 +27,7 @@
       }
     },
     {
-      "title": "1 — the raw files, once",
+      "title": "Data Selection: the photon files, once",
       "text": "Every later step reads what you select here and <b>nothing re-opens anything else</b>. That is the point of putting it first: the pipeline has one source of data, so a result can always be traced back to the file it came from.",
       "target": {
         "panel": "Data Selection"
@@ -27,7 +37,7 @@
       }
     },
     {
-      "title": "2 — the step that decides what a burst is",
+      "title": "Burst Selection: the step that decides what a burst is",
       "text": "The search slides a window of <i>m</i> photons along the stream and opens a burst where they fall inside a time <i>T</i>. That is <b>one fixed rate threshold</b>, <i>m</i>/<i>T</i>, for the whole measurement: set it several times above the background rate, and check it when the laser power drifts.<br/><br/>Search <b>permissively</b> and cut on size afterwards. A size cut applied inside the search biases which molecules you ever see.",
       "target": {
         "panel": "Burst Selection"
@@ -37,23 +47,27 @@
       }
     },
     {
-      "title": "3 — one lifetime per burst",
-      "text": "Burst MLE fits one fluorescence lifetime per burst and detector, with the detectors of step 0 — no setup to repeat here. It is the last required step: once its lifetimes are there, <b>Finish</b> appears beside Next.<br/><br/>BVA and 2CDE — does a burst's FRET efficiency stay steady while it crosses? — run on their own with their defaults as soon as the bursts are there.",
+      "title": "Search, then go on",
+      "text": "<b>Next</b> runs the open step and opens the following one when it has finished: here it searches the bursts, then opens <b>3. Burst MLE</b> and fits.",
       "target": {
-        "panel": "Burst MLE"
+        "name": "next"
       },
       "await": {
-        "hint": "Select <b>Burst MLE</b>."
+        "hint": "Press <b>Next</b> (bottom right)."
       }
     },
     {
-      "title": "4 — the next samples, the same way",
+      "title": "Burst MLE: one lifetime per burst",
+      "text": "Burst MLE fits one fluorescence lifetime per burst and detector, with the detectors of step 0 — no setup to repeat here. It is the last required step: once its lifetimes are there, <b>Finish</b> appears beside Next.<br/><br/>BVA and 2CDE — does a burst's FRET efficiency stay steady while it crosses? — run on their own with their defaults as soon as the bursts are there.",
+      "target": {
+        "panel": "Burst MLE"
+      }
+    },
+    {
+      "title": "More samples: the next ones, the same way",
       "text": "Once the first measurement has its lifetimes, <b>4. More samples</b> opens. Drop further measurements on it and press <b>Run</b>: each goes through exactly the pipeline you just tuned — the same setup, calibration, burst search, Burst MLE fit window and IRF, and the optional steps that ran — and its results go into its own container, beside its photons.",
       "target": {
         "panel": "More samples"
-      },
-      "await": {
-        "hint": "Select <b>4. More samples</b> (it opens once Burst MLE has fitted)."
       }
     },
     {

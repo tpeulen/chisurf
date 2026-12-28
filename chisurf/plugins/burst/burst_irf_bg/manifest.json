@@ -42,7 +42,8 @@
           "photons"
         ],
         "many": true,
-        "key": "files"
+        "key": "files",
+        "example": "chisurf.plugins.burst.burst_irf_bg.demo:example"
       }
     }
   ]

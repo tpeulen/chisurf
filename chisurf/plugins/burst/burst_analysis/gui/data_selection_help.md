@@ -8,7 +8,7 @@ role: the **measurements** are searched for bursts (step 2); the **buffer**, an 
 
 - **Workspace data** (top) lists the photon streams in the Datasets workspace. A group of files
   dropped together is one row; unfold it for its files.
-- **What this workflow works on** (bottom) has one row per role, made from the detector setup of
+- **Files of this workflow** (bottom) has one row per role, made from the detector setup of
   step 0: **Measurement**, **Buffer**, then an **IRF** and a **Reference dye** row for every
   colour of the setup (green, red, … — named after its detectors in the tooltip). Without a
   setup only Measurement and Buffer are shown. Under each role is what is assigned to it.
@@ -48,9 +48,9 @@ Computed in the background as they are assigned (the step waits behind a progres
   the file's header or name, else the colour's usual dye); D is the database's value at 25 °C,
   corrected to the temperature in the Calibration window, or *Other (custom D)*.
 
-Each role row shows its numbers — **G**, **V_eff** (fL), **τ_D** (µs), **w0** (µm), **s** and
-**cpm** (brightness per molecule, kHz) of a reference dye, **B** (kHz) of the buffer, the **IRF**
-width (ps) — and a one-word **Status** (*measured*, *estimated*, *hand-edited*). The headers'
+Each role row shows its numbers — **G**, **V_eff** (fL), **τ_D** (µs), **w0** (µm),
+**z0/w0** and **Brightness** (per molecule, kHz) of a reference dye, **Background** (kHz) of the
+buffer, the **IRF** width (ps) — and a one-word **Status** (*measured*, *estimated*, *hand-edited*). The headers'
 tooltips say what a good value is; a row's tooltip says more. The G factors are written into the
 setup as they are computed; a G you then edit in step 0 is kept. **Advanced** adds the
 Calibration window: the temperature (or your own D), D with its source, and the fitted

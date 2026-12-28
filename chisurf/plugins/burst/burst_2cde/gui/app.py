@@ -87,14 +87,14 @@ class BurstTwoCdeGui:
         self.help_window = EmTkHelpWindow(
             title="2CDE — Help & Reference",
             resource=help_resource,
-            owner=self.model,
+            owner=self,
             on_start_guide=self.start_guide,
             size=(700.0, 520.0),
         )
         self.tour = EmTkGuidedTour(
             steps=guide_resource,
             get_target_rect=lambda k: self.item_rects.get(k),
-            owner=self.model,
+            owner=self,
             wait_for_controls=True,
         )
         self.model.add_observer(self._on_model_event)

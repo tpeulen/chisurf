@@ -59,7 +59,7 @@
       "title": "Did you get your rates back?",
       "text": "Compare the fitted rates with what you typed in. This is the step that has no equivalent on real data, and it is the reason to run the simulator first.<br/><br/>Read <code>1/k</code> rather than <code>k</code> — a waiting time compares directly against the burst duration. If <code>1/k</code> is much longer than a burst, most bursts contain no transition at all and the rate is poorly determined <i>however confident the fit looks</i>.",
       "target": {
-        "title": "Rates"
+        "name": "report"
       }
     },
     {

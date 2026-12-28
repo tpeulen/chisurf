@@ -444,7 +444,9 @@ class VarianceApp(RunStepApp):
                     else variance.MAPS[key].get("label", key)
                 )
                 if im.begin_tab_item(tr(label)):
-                    model.tab = i
+                    if model.tab != i:
+                        model.tab = i
+                        self.tour.notify_used(f"tab_{i}")
                     im.end_tab_item()
                 im.set_item_tooltip(tr(f"Plot of {label}."))
                 self.remember(f"tab_{i}")

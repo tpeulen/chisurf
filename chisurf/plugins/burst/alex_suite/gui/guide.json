@@ -7,18 +7,18 @@
       "target": {}
     },
     {
-      "title": "2 — the files",
+      "title": "2. Files",
       "text": "Pick your measurements in the <b>Input</b> section: the photon streams of the Datasets workspace (data enters ChiSurf by dropping it on the ChiSurf window). <b><code>.sm</code> files work directly</b>, no conversion, no cache files beside them.<br/><br/>No measurement at hand: <b>Load example</b> writes a simulated µs-ALEX stream (100 µs alternation, donor on channel 0, acceptor on channel 1; low-FRET, high-FRET, donor-only and acceptor-only molecules) into a plugin’s generated-data folder and adds it.",
       "target": {
         "name": "load_example",
         "panel": "2. Files"
       },
       "await": {
-        "hint": "Press <b>Load example</b> in the Summary box."
+        "hint": "Press <b>Load example</b> at the top left."
       }
     },
     {
-      "title": "1 — the detector setup",
+      "title": "1. Setup: the detectors",
       "text": "Which routing channels are the donor and the acceptor, and which micro-time window is which excitation. <b>Every later step reads it.</b><br/><br/>PIE / ns-ALEX: pick or edit your setup here. µs-ALEX (and this demo): leave it; step 3 measures the channels and the laser gates and writes a setup called <i>ALEX Suite (auto)</i>.",
       "target": {
         "panel": "1. Setup"
@@ -48,14 +48,14 @@
       }
     },
     {
-      "title": "3 — measured, not typed",
+      "title": "3. Alternation: measured, not typed",
       "text": "Arriving with µs-ALEX data, this step ran the <b>ALEX Creator</b>'s conversion: it found the period, the two laser gates and which detector is the donor, folded the alternation into the micro-time (one <code>.pto</code> container beside your file) and wrote the setup. PIE data is left alone.<br/><br/><b>Check the plot</b>: two plateaus, G|G brighter in one, R|G in the other. That crossover is what the old channel-flip checkbox was guessing at. The gates are editable here and as bands on the plot. The Creator's window (Tools → Photon data) converts files by hand, in any format.",
       "target": {
         "name": "phase_plot"
       }
     },
     {
-      "title": "4 — the burst search",
+      "title": "4. Burst search",
       "text": "The burst search already has the converted file and the setup. One habit worth changing: <b>search permissively and cut on burst size afterwards</b>; a size cut inside the search biases which molecules you ever see.",
       "target": {
         "name": "next"
@@ -75,7 +75,7 @@
       }
     },
     {
-      "title": "5 — α, δ, γ and β from your own bursts",
+      "title": "5. α, δ, γ and β from your own bursts",
       "text": "The burst table is loaded. Next <b>calibrates</b> (once the background estimate is in): the step classifies donor-only, acceptor-only and FRET bursts, takes α and δ from the single-labelled ones and γ and β from the FRET populations, stores them in the measurement, and opens the E–S histogram, which picks them up.<br/><br/>The check that catches most errors: <b>donor-only must land at E ≈ 0</b>.",
       "target": {
         "name": "next"
@@ -85,7 +85,7 @@
       }
     },
     {
-      "title": "6 — E vs S and the Dataset Viewer, in one",
+      "title": "6. E against S, in ndX",
       "text": "ndX shows FRET efficiency against stoichiometry for your bursts: the demo has a low-FRET and a high-FRET population at S ≈ 0.5, and the few donor-only (S ≈ 1) and acceptor-only (S ≈ 0) bursts. Any burst property can go on either axis — <b>SVA p</b> and <b>ALEX-2CDE</b> too — and a region drawn here selects those bursts.",
       "target": {
         "name": "next"
@@ -95,7 +95,7 @@
       }
     },
     {
-      "title": "7 — clean the FRET population",
+      "title": "7. Clean the FRET population",
       "text": "Before the population is analysed (send it to the PDA histograms tool from ndX), the cleanup removes the bursts above a Tukey fence of |T_GX − T_RR| and ALEX-2CDE (acceptor photophysics), of photons and duration (several molecules at once), and the bursts <b>SVA</b> flags because their stoichiometry changes inside the burst. Next cleans up and stores the mask beside the bursts.",
       "target": {
         "name": "next"

@@ -19,7 +19,7 @@ from emtk.testing import RecordingPainter
 
 from chisurf.emtk.channel_definition import ChannelDefinitionWidget
 from chisurf.plugins.burst.burst_irf_bg.gui import view_model
-from chisurf.plugins.burst.burst_irf_bg.gui.app import create_app, receive_photons
+from chisurf.plugins.burst.burst_irf_bg.gui.app import create_app
 from chisurf.plugins.burst.burst_irf_bg.test.demo_data import (
     IRF_PEAK_NS,
     assert_rows_recover_the_demo,
@@ -131,7 +131,12 @@ def compute(app, size=SIZE):
 
 def give(app, *paths):
     """Hand photon streams over as the Datasets workspace does (*Open in…*, the Input section)."""
-    receive_photons(app, {"files": [str(p) for p in paths]})
+    from chisurf.core.plugin.handoff import deliver
+    from chisurf.core.plugin.manifest import load_manifest
+
+    manifest = load_manifest(Path(__file__).resolve().parents[1] / "manifest.json")
+    spec = next(a for a in manifest.accepts if a.receive.endswith(":receive_photons"))
+    deliver(app, spec, {"files": [str(p) for p in paths]})
 
 
 def load(app, measurement):
@@ -573,7 +578,10 @@ def test_the_tour_is_walked_to_the_end_and_waits_for_the_extract_button(app, mea
             assert (
                 tour.step_idx == tour.step_idx and tour.awaiting
             )  # greyed until the control is pressed
-            press(app, target)
+            if target == "workspace_input_rows":
+                load(app, measurement)
+            else:
+                press(app, target)
             settle(app)
             assert not tour.awaiting
         draw(app)
@@ -582,7 +590,11 @@ def test_the_tour_is_walked_to_the_end_and_waits_for_the_extract_button(app, mea
             app,
             text_rect(painter, "Finish ✓" if tour.step_idx == len(tour.steps) - 1 else "Next ►"),
         )
-    assert waited == ["irf_bg_run"] and not tour.active and app.model.has_results()
+    assert (
+        waited == ["workspace_input_rows", "irf_bg_run"]
+        and not tour.active
+        and app.model.has_results()
+    )
 
 
 def test_escape_closes_the_tour_while_a_step_waits(app):
