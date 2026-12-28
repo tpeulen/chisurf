@@ -211,8 +211,21 @@ class PSFModel:
             f"- lateral FWHM **{lateral:.0f} nm**\n"
             f"- axial FWHM **{axial:.0f} nm**\n"
             f"- scalar 0.51 λ/NA = {scalar:.0f} nm "
-            f"({lateral / scalar:.2f} x lateral)"
+            f"(lateral / scalar = {lateral / scalar:.2f})" + self.known_error()
         )
+
+    def known_error(self) -> str:
+        """What tttrlib computes wrongly for the chosen optics, as a line of the summary."""
+        if self.model == "vectorial" and self.polarization == "radial":
+            return (
+                "\n- **Radial is too narrow here:** the longitudinal field counts double. "
+                "At NA 1.4 the lateral FWHM is about 241 nm, not 181 nm."
+            )
+        if self.model == "gaussian":
+            return (
+                "\n- **The Gaussian is about 4 x too short along z.** Its lateral profile is right."
+            )
+        return ""
 
     @staticmethod
     def _fwhm(profile, step_nm) -> float:
