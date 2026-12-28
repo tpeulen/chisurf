@@ -236,6 +236,8 @@ def has_example(tool: str) -> bool:
     data = _manifests().get(tool) or {}
     if any((a.get("from_workspace") or {}).get("example") for a in data.get("accepts") or ()):
         return True
+    if "load_example" in control_names(tool):  # the tour points at the button
+        return True
     return any(
         "def load_example(" in path.read_text(encoding="utf-8")
         for path in sorted(data["_folder"].rglob("*.py") if data else ())
@@ -258,7 +260,7 @@ def problem(link: ProgramLink | None) -> str:
         known = model_table()
     else:
         known, controls = tools(), control_names(link.name)
-    if link.name not in known:  # type: ignore[operator]
+    if link.name not in known:
         return f"there is no {VERBS[link.verb]} {link.name!r}"
     if link.verb == "guide" and guide_file(link.name) is None:
         return f"{link.name} has no guided tour"

@@ -79,7 +79,7 @@ def build(
     for first, last in rows:
         red = int(np.sum(channels[first : last + 1] == 1))
         lines += ["0\t0\t0\t0\t", f"{first}\t{last}\t{last - first + 1 - red}\t{red}\tm000.spc"]
-    (folder / "bi4_bur" / "m000.bur").write_text("\n".join(lines))
+    (folder / "bi4_bur" / "m000.bur").write_text("\n".join(lines), encoding="utf-8")
     return folder
 
 
