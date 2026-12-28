@@ -335,7 +335,9 @@ def run_path(container, run: str) -> str:
     >>> run_path("a/m000.pto", "")
     'a/m000.pto'
     """
-    return str(pathlib.Path(container, run)) if run else str(pathlib.Path(container))
+    from chisurf.plugins.core.formats.address import join_address
+
+    return join_address(pathlib.Path(container), run)
 
 
 def read_tables(path, *, operation: str = "") -> dict[str, Any]:

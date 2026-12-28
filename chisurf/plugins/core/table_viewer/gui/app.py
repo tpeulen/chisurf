@@ -18,7 +18,6 @@ from emtk.widgets.data_table import TableBinding, TableModel, draw_table
 
 from chisurf.core.datastore import column_names, column_values
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
-from chisurf.plugins.core.formats.address import join_address
 from chisurf.plugins.emtk_layout import action_button
 
 HERE = Path(__file__).parent
@@ -382,6 +381,8 @@ class _TableTab:
         stat = self.container_path.stat()
         self.source_revision = (stat.st_size, stat.st_mtime_ns)
         self.edited = False
+        from chisurf.plugins.core.formats.address import join_address
+
         return join_address(self.container_path, name)
 
 
