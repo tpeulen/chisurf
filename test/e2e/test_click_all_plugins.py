@@ -2036,6 +2036,24 @@ def exercise_rest(driver, plugin_id, result):
         result["errors"].append("never rests: the tool asks for every frame while nothing happens")
 
 
+def wait_for_result(driver, plugin_id, result):
+    """Draw until the job that the guide's real step started has ended (at most 30 s).
+
+    Its result gives the plot new data and a new range. When it came in the middle of a check of
+    the plots, it was taken for an input that is applied again and again (2CDE on a slow runner).
+    """
+    from chisurf.emtk.idle import at_work
+
+    if plugin_id in ALWAYS_ANIMATED:
+        return
+    start = time.monotonic()
+    while at_work(driver.app) and time.monotonic() < start + 30.0:
+        time.sleep(0.02)
+        driver.frame()
+    result["waited_for_result_s"] = round(time.monotonic() - start, 2)
+    driver.frame(2)
+
+
 def _native(plugin_id, result, png_path):
     """Draw a real app, visit safe controls, audit its tour and tooltips."""
     from emtk import im, keys
@@ -2470,6 +2488,7 @@ def _native(plugin_id, result, png_path):
                     driver.escape()
                     driver.frame(2)
                     result["dialogs_closed"] += 1
+            wait_for_result(driver, plugin_id, result)
             result["phase"] = "auto_range_after_tour"
             checkpoint(result)
             if phase_on("auto_range"):
