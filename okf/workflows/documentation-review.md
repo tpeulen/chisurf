@@ -53,7 +53,6 @@ Rules for everybody who links into the documentation:
 | `getting_started/glossary.md` | `glossary` | one `term-<word>` per entry |
 | `fundamentals/conventions.md` (exists) | `fundamentals-conventions` | `symbols-and-units` (the one table), `units` |
 | `concepts/deer.md` | `concept-deer` | `concept-deer-summary` |
-| `concepts/stopped_flow.md` | `concept-stopped-flow` | `concept-stopped-flow-summary` |
 
 Theory pages that had no label get one: `concept-excitation-windows`, `concept-fret-check`,
 `concept-live-streaming-analysis`, `concept-metadata-editor`, `concept-data-deposition`,
@@ -223,8 +222,8 @@ The fit window's models (register: `chisurf/settings/` experiment configuration,
 | PDA | simple, Gaussian distance, SAW-ν, dynamic two-state, dynamic N-state, anisotropy | intro_pda | pda2c | guides/11_pda2c, guides/120_pda_histograms |
 | PDA | three-colour | intro_pda | pda3c | guides/42_pda3c |
 | MFD | 2-D histogram | intro_bursts | mfd_fitting | guides/57_mfd_fitting |
-| DEER | Gaussian, Rice, Tikhonov, MaxEnt | — | deer (new) | — |
-| Stopped flow | parsed, reaction | — | stopped_flow (new) | — |
+| DEER | Gaussian, Rice, Tikhonov, MaxEnt | choosing_a_path, glossary | deer | — |
+| Stopped flow (hidden) | parsed, reaction | — | — | — |
 | Modelling | protein Monte Carlo | intro_structure | protein_monte_carlo | guides/106_protein_monte_carlo |
 | Global | global fit, parameter transform | — | global_analysis | manual/creating_fits, guides/60_global_analysis |
 
@@ -240,9 +239,9 @@ Written while reading the site in the order it offers. Kept short: place, what, 
 | `docs/index.md` | said "four layers" and listed six; the manual was not in the list | rewritten as a numbered reading order |
 | `getting_started/index.md` | began with the developer install (pixi); no installers, no scope, no map, no first result, no glossary | install moved to `first_hour.md` with the installers first; the page is now the entrance with three groups of pages; the description of the window stayed |
 | `getting_started/settings.md` | listed only in the root toctree beside `getting_started/index`; the help viewer takes sections from entries ending in `/index`, so the page was in no tree of the viewer | moved into the toctree of `getting_started/index.md` |
-| fit window | offers DEER (4 models) and Stopped flow (2 models); no theory page, no guide names them | open: `concepts/deer.md`, `concepts/stopped_flow.md` |
-| `manual/fit_models.md` | "all models" links to the reference index; no page lists the models of each experiment with their theory | open: table experiment → model → theory in `manual/fit_models.md` (source: the table above) |
-| menu paths | three separators: `→` (141 bold paths on 82 pages), `›` (41 on 23), `▸` (41 on 19) | new pages use `→`; old pages open |
+| fit window | offers DEER (4 models); Stopped flow (2 models) is hidden; no theory page, no guide named them | `concepts/deer.md` written; no page for the hidden experiment |
+| `manual/fit_models.md` | "all models" links to the reference index; no page lists the models of each experiment with their theory | done: table experiment → model → theory → guide in `manual/fit_models.md` |
+| menu paths | three separators: `→` (141 bold paths on 82 pages), `›` (41 on 23), `▸` (41 on 19) | done: `→` on all pages (commit `136addeb1`) |
 | guide numbers | 88 and 98 are used twice (`88_fret_docking`, `88_microtime_shifter`; `98_clsm_generator`, `98_imaging_tools`); 68, 69, 71 do not exist | open; file names are stable (rule 1), the numbers carry no meaning for a reader |
 | jargon of the developers in pages for users | "native window" (8 pages), "handoff" (6), "emtk" (33), "Qt" (15), "headless" (50), "provenance" (29) | removed from `getting_started/index.md`; other pages open |
 | `review_status.json` | entries of 2026-10-26 carry the reviewer name of an AI assistant | open: for the main session (the brief forbids such names in files); new entries use `agent` |
@@ -259,11 +258,11 @@ One table now holds them: `fundamentals/conventions.md#symbols-and-units`. Devia
 | `concepts/accurate_fret.md` | signals `I_{11}`, `I_{12}`, `I_{22}` (general for several colours) | open: one sentence that maps them to `I_{DD}`, `I_{DA}`, `I_{AA}` |
 | `concepts/pda2c.md` | `F_D`, `F_A` for raw counts (elsewhere F is background corrected); `B_D` with `B_R`; `E_app` for the proximity ratio | open |
 | `concepts/tcspc_lifetime.md` | γ as background share of Fit23 (γ is the FRET detection factor); `b` both binning factor and background; `t_exp` (guide 10: `tMeas`); parameter names of the editor not on the page; no section on uncertainty | open |
-| `concepts/fcs_correlation.md` | γ as shape of the focus; the program shows `s` (and `p` in the PAM-derived models) | open: γ → s |
+| `concepts/fcs_correlation.md` | γ as shape of the focus; the program shows `s` (and `p` in the PAM-derived models) | done: `s`; γ only as the FRET detection factor |
 | `concepts/pch_fida.md`, `number_and_brightness.md` | brightness `\epsilon` on one page, `\varepsilon` on the other | open: `\varepsilon` (the program shows ε[kHz]) |
 | `fundamentals`, `tcspc_lifetime.md` | `\langle\tau\rangle_f` (9) and `\langle\tau\rangle_F` (15) | conventions table fixed to F as the program shows `<tau>F`; two pages open |
 | `manual/fret_lines.md` | `\tau_0` for the donor lifetime without FRET (`\tau_{D(0)}` in the table) and `\tau_D` for the donor lifetime with FRET (τ_D is the diffusion time) | open |
-| `fundamentals/conventions.md` | FCS row said the program calls the diffusion time `tauD`, the shape γ | table of symbols added; the per-field tables below it still carry the old FCS rows: open |
+| `fundamentals/conventions.md` | FCS row said the program calls the diffusion time `tauD`, the shape γ | done: table of symbols, FCS rows with the names the program shows, DEER rows |
 
 ## Program against text
 
@@ -306,6 +305,13 @@ commit `0fd377985`; until that branch is merged the program of this branch still
 | FCS Correlator | Ch A/B, µt A/B, Bins, Fine, µt bin, Unload | Channels A/B, Micro times A/B, Bins per cascade, Use the micro times, Micro-time binning, Unload filters |
 | Burst Analysis, Data Selection | s, cpm (kHz), B (kHz), IRF (ps); "What this workflow works on" | z0/w0, Brightness (kHz), Background (kHz), IRF width (ps); "Files of this workflow" |
 | main window | (text) | the Workspace opens on the **Start** page: Add data…, Load example, Open Project…, Curve Fitting, Burst Analysis, FCS, Image Tools, recent projects |
+| every tool | Help, Guide, Load example in different places; `?` | first row of the window: Help, Guide, Load example; in a workflow step: Step help, Step guide |
+| Image Tools | Next → Intensity, Next ▶; Resolution, Flow, Colocalization above the numbered steps | one Next at the bottom right; the three tools below the rule |
+| Trace browser | HMM, TW, NDX | Intensity trace, Time windows, Open in ndX |
+| Burst MLE | Opt, Refit, Opt iterations | Optimize settings, Fit this decay, Optimization iterations |
+| Intensity trace; Microtime histogram | HMM Components; Generate synthetic demo | Number of states; Load example |
+| decay models, Anisotropy | vm, vv, vh, vv/vh | VM (magic angle), VV (parallel), VH (perpendicular), VV/VH (both together) |
+| workflows (burst background, IRF & background, BVA, FCS, count rate) | Channel definition, Channel Definitions | Detector setup (the tool in the menu Setup keeps the name Channel Definition); its help button: Setup help |
 
 Found while writing them in:
 
@@ -453,13 +459,122 @@ the Analysis dock (`n_0`, `sc`, `bg`, `ts`, `x_L,1`, `τ_L,1`, `R_DA,1`, `w_1`, 
 `w_r[nm]`, …). `fit.model.parameters_all` gives the internal names (`scatter`, `background`,
 `timeshift`), which a user never sees. Use the first for documentation.
 
+# Theory: what was derived and compared with the program
+
+Every number below was computed on the test machine with the release build of IMP.bff
+(0.15.0a2) unless a line says "analysis branch". Statements about calculations are not checked on
+the laptop: its IMP.bff is older and gives other numbers.
+
+| Page | What the Model summary rests on |
+|---|---|
+| `concepts/tcspc_lifetime.md` | `m_k = L_k{P_k[n_0(Δt·(r⊗I)_k + sc·r_k) + B_k] + bg}`; program = equation to 1e-12. Pile-up factor `P_k = S_k/⟨S⟩` over **all** channels, `S_k = y_k/(−ln(1 − y_k/(N_p − C_k)))`, `N_p = (tMeas − N_det·tDead)·rep` (IMP.bff `include/internal/DecayConvolution.h`, `add_pile_up_to_model_ad`); = formula to 8e-11 on the analysis branch. The measurement time comes from photon files, `.sdt` and `.thd`; else 1 s and a note under the fit result. Default weighting (Neyman) biases: background 3 fitted as 1.6, Poisson objective 2.7 |
+| `concepts/anisotropy.md` | `F_VV = F[1 + (2 − 3 l1) r]`, `F_VH = F[1 − (1 − 3 l2) r]/G`; needs IMP.bff ≥ 0.15. The choice VV/VH is the **sum** of both, although reader texts say "stacked". ρ and τ are bounded by the excitation period (owner's list). A third rotation is only a log warning |
+| `concepts/distance_distributions.md` | weights on a logarithmic axis are p(R)·R (so p is weighted by 1/R against the linear axis): E 0.580 against 0.560 for 50 Å/6 Å. **Linear distance axis** with `Rmin [Å]`, `Rmax [Å]`, `Points` is on the analysis branch |
+| `concepts/fcs_correlation.md` | general model = equation to 2e-16, also *Two-focus* and *Components* (`g_D = Σ f_i g_i`, `f_i = x_i/Σx`; analysis branch). The 18 entries taken over from PAM carry `1/(√8 N)`; units µs/µm after the repair on the analysis branch. Errors of the parameters of a merged curve come from the scatter of ≥ 5 pieces (sandwich covariance, `chisurf/core/fitting/repeats.py`, analysis branch): stated 0.60 against a scatter of 0.63 µm²/s, 2.7 times too small without the pieces |
+| `concepts/deer.md` | `V(t) = V0[(1−λ) + λ∫K P dr]·B(t − t0)`, `ω_dd = 2π·52.04 MHz nm³/r³`; Rice in three dimensions. Sources read online: Pannier 2000, Schiemann 2021, Fábregas Ibáñez 2020, Chiang 2005a/b |
+
+Open on these pages, each with what to do:
+
+- **DEER MaxEnt.** The page says the entropy weight is chosen once (χ²ᵣ 2.28, width 5.4 Å for a
+  true 3 Å). The repair on the analysis branch (`choose_again` in `Fit.run`) does not reach a fit
+  made in the program: that is a `FitGroup`, and `FitGroup.run` does not ask. Reported
+  28 Dec. When the Fit button gives χ²ᵣ 1.11 and 3.9 Å, replace the sentence and the numbers under
+  "Where the models fail" and "Checked".
+- **Worm-like chain.** The equation on `concepts/distance_distributions.md` (label `concept-wlc`)
+  is eq. 77 of Supplementary Note 6 of Barth et al. (arXiv:2107.14770, read as PDF; published as
+  J. Chem. Phys. 156, 141501) with the coefficients of eq. 89 of Everaers, Becker, Rosa
+  (J. Chem. Phys. 154, 024903). IMP.bff 0.15.0a2 computes the same formula with `c_{−1,2}` =
+  **−23/64** (to 1e-15 for κ ≥ 1/8, and a further difference below 1/8). With +23/64 and the factor
+  R² the second moment is 96.5–100 % of the exact `2 l_p l [1 − κ(1 − e^{−1/κ})]`; with −23/64 it is
+  19–31 % too small. After the repair in IMP.bff: compare the program with the formula again and
+  write the efficiency of the default chain into "Checked" (formula, l 100 Å, l_p 30 Å, R0 52 Å,
+  linear axis: mean 42.9 Å and E 0.626 without R², 62.5 Å and 0.326 with R²). The sentence about
+  the missing factor R² is in **one** paragraph, label `concept-wlc-weights`; the manual page and
+  the guides 03 and 82 only link to it. Change it there when the owner decides.
+- **Stopped flow.** The experiment is hidden (`hidden: True`), so there is no user page. Facts for
+  one: the scheme is integrated from the time of mixing; `timeshift` is that time on the axis of
+  the data, negative when mixing came before zero; before mixing the scheme rests at its starting
+  concentrations; the readers give sqrt(y) errors, which is wrong for a voltage trace.
+- **Self-test.** `getting_started/index.md` (label `getting-started-self-test`) describes
+  `python -m chisurf --self-test`. It is on `release-prep` (3740eac72), not yet on this branch.
+- No Model summary yet: `fret`, `smfret_bursts`, `accurate_fret`, `pda2c`, `pda3c`, `bva`,
+  `burst_2cde`, `imaging_flim_phasor`, `number_and_brightness`, `image_correlation`, `pch_fida`,
+  `accessible_volume`, `h2mm`, `mfd_fitting`, `fret_lines`, `maximum_entropy`,
+  `energy_migration`, `acceptor_density`, `global_analysis`. `manual/fit_models.md` links every
+  model of the fit window to its theory page; where there is no summary the link goes to the page.
+
+# Guides
+
+Four guides have the box **At a glance** and the section **Check your result**:
+`09_diffusion_fcs`, `10_lifetime_anisotropy_fitting`, `03_polymer_distance_distributions`,
+`112_fret_check`. 120 have not; 37 of them end with a section *Result* and 11 with *Read the
+result*, which often does the same job. The numbers of a "Check your result" must come from the
+example the tool loads itself and from a run on the test machine, or from a test of the tool.
+
+# The built site and the help viewer
+
+State of 28 Dec (`sphinx -E -j 6 -b html`, 486 pages): no warning. 46 898 local links; 58
+targets missing, all in the generated source listings (57 back-links to
+`development/api.html#chisurf.server.<name>`, because the API page documents
+`chisurf.server.app.<name>`; and `_modules/builtins.html`). Search index: lifetime, anisotropy,
+FCS, pile-up, DEER, PELDOR, FRET, burst, PDA, glossary, symbol, install, startup, worm-like are
+found on the expected page, most by title. Navigation: 9 entries at the top, two levels.
+6255 equations of the pages go through the help viewer's renderer; one falls back to text
+(`\ddagger` in `fundamentals/quenching_mechanisms.md`). The viewer does not typeset
+`\begin{cases}`: write piecewise definitions as text.
+
+A `{src}` role warns at build time when the file does not exist. Text written against another
+branch names such a file as plain code (`chisurf/core/fitting/repeats.py`) until the branch is in.
+
+# The review registry
+
+`python -m chisurf.core.cli help review-check` is the release gate and fails at present:
+297 pages signed, 128 stale, 6 unreviewed. In this round a sign-off was recorded only for the
+twenty pages read whole and checked (the twelve new pages, the four theory pages with a Model
+summary, `fundamentals/conventions.md`, `getting_started/index.md`, `manual/fit_models.md`,
+the bibliography). The 128 stale pages are of three kinds:
+
+| Kind | Pages | What a sign-off needs |
+|---|---|---|
+| signed in December, changed only in this round, and only the separator of menu paths | 30 | nothing unread is on them; a sign-off of the difference |
+| signed in December, text changed in this round (captions of the interface round, links, package names; a few larger) | 66 | the same, after a look at the difference |
+| stale before this round began (changed by other branches after the December review) | 32 | a real reading; 20 of them were not touched in this round |
+
+Six entries of `docs/reference/review_status.json` name plugin pages that no longer exist
+(`burstwise_import`, `calculators`, `fcs_toolbox`, `games`, `traj_tools`, `wizards`), and the six
+generated pages `burst_cleanup`, `burst_variance`, `excitation_windows`, `formats`,
+`pda_histogram`, `table_viewer` are unreviewed. They are generated; findings on them: the column
+"Default" is empty in every parameter table; `formats.md` lists the panels of the staging
+settings as its parameters; four pages say "without declarative parameter sections" although two
+of them have a form. The registers (`reference/code.md`, `figures.md`, `tables.md`) are written
+by `build_tools/docs/make_registers.py` and are stale after every run.
+
+To see what changed on a stale page since its sign-off: the registry hash is the SHA-256 of the
+text with `\n` line ends and without trailing newlines (`content_hash` in
+`chisurf/plugins/core/help/api/review.py`); compare with the page at the commit the branch
+started from.
+
+# How the checks were run
+
+On the test machine, outside the repository (folder `out-chisurf-docs`, removed at the end):
+a wrapper that sets the software graphics and thread variables of `t.sh`, puts the docs branch
+(or the read-only copy of the analysis branch) first on `PYTHONPATH` and runs a script with the
+release environment. A check script builds its data in a temporary folder, creates the fit as the
+program does (`ensure_experiments_registered()`, `SessionState`, `fit_create(state,
+dataset_index=0, model_name=…)`, `state.fits[-1]`, `run_fit(state, fit_index=0)`) and prints
+program against formula. **A fit made this way is a `FitGroup`**, as in the program; a check that
+builds `Fit(...)` directly can pass while the Fit button does not (DEER MaxEnt above).
+
 # State
 
 | Part | State |
 |---|---|
-| Names and anchors | fixed, above; labels added to the 8 concept pages |
-| Reading notes | above; reading of the guides one by one not finished |
-| Introductions | written: `getting_started/` (scope, map, first hour, seven methods, glossary), `fundamentals/conventions.md#symbols-and-units`; figures by `docs/getting_started/make_figures.py` |
-| Theory | not started (Model summary sections, DEER, stopped flow, FCS amplitude) |
-| Guides and manual | not started (At a glance, Check your result) |
-| Built site, help viewer | `sphinx -E -b html`: 0 warnings before and after the introductions |
+| Names and anchors | fixed, above |
+| Reading notes | above; the guides were not read one by one |
+| Introductions | written: `getting_started/` (scope, map, first hour, seven methods, glossary), `fundamentals/conventions.md#symbols-and-units`; DEER is in the map, the glossary and the symbols |
+| Theory | Model summary on five pages (decays, anisotropy, distance distributions, FCS, DEER); the others listed above |
+| Guides and manual | four guides with aim and result; `manual/fit_models.md` lists the models of every experiment with theory and guide; menu paths use one separator (→) on all pages |
+| Captions | blocks 1 to 6 of the interface round are written in; the program of this branch still shows the old ones until `r26-ui` is merged |
+| Pictures of windows | none added; `docs/guides/screenshots/first_pages.py` is ready for after the merge |
+| Built site, help viewer | see "The built site and the help viewer" |
+| Review registry | see "The review registry"; the gate is closed |
