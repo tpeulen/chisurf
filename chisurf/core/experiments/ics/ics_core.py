@@ -20,6 +20,7 @@ try:
 except Exception:  # pragma: no cover - optional at import time
     tttrlib = None
 
+from chisurf.core.fitting.repeats import MIN_REPEATS
 from chisurf.core.roi import ROI, as_mask
 
 from .data import IcsCarpet, IcsSettings
@@ -165,6 +166,17 @@ def normalise_ics(
     return ics_stack / norm
 
 
+#: Most parts a stack is divided into for the error bars of a fit, and the most memory for them.
+_MAX_PARTS = 50
+_MAX_PARTS_BYTES = 32 * 1024**2
+
+
+def _mean_of_parts(maps: np.ndarray, n_parts: int) -> np.ndarray:
+    """The mean of each of *n_parts* runs of consecutive *maps*."""
+    edges = np.linspace(0, len(maps), n_parts + 1).round().astype(int)
+    return np.array([maps[a:b].mean(axis=0) for a, b in zip(edges[:-1], edges[1:])], np.float32)
+
+
 def compute_ics_carpet(
     images: np.ndarray,
     settings: IcsSettings | None = None,
@@ -270,6 +282,12 @@ def compute_ics_carpet(
         subtract_average = "frame"
 
     lags = [int(d) for d in settings.frame_lags] or [0]
+    counts = [len(pairs) for pairs in (frame_pairs(n_frames, d) for d in lags) if pairs]
+    room = _MAX_PARTS_BYTES // max(1, 4 * len(counts) * ny * nx)
+    # Parts of (nearly) the same number of frames: they count alike in the scatter.
+    fewest = min(counts, default=0)
+    n_parts = fewest // max(1, -(-fewest // min(_MAX_PARTS, max(MIN_REPEATS, room))))
+    parts: list[np.ndarray] = []
     maps: list[np.ndarray] = []
     errors: list[np.ndarray] = []
     realised: list[int] = []
@@ -304,9 +322,14 @@ def compute_ics_carpet(
         mean = raw.mean(axis=0)
         # a single pair has no scatter: zero, as for a single segment of a pCF
         err = raw.std(axis=0, ddof=1) / np.sqrt(n_pairs) if n_pairs > 1 else np.zeros_like(mean)
+        pieces = _mean_of_parts(raw, n_parts) if n_parts >= MIN_REPEATS else None
         if use_fftshift:
             mean = np.fft.fftshift(mean)
             err = np.fft.fftshift(err)
+            if pieces is not None:
+                pieces = np.fft.fftshift(pieces, axes=(1, 2))
+        if pieces is not None:
+            parts.append(pieces)
         maps.append(mean)
         errors.append(err)
         realised.append(d)
@@ -348,4 +371,5 @@ def compute_ics_carpet(
         frame_lags=np.asarray(realised, dtype=int),
         timing=timing,
         meta=meta,
+        parts=np.stack(parts, axis=1) if parts else None,
     )
