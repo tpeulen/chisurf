@@ -359,9 +359,8 @@ def test_an_unknown_parameter_is_refused():
 
 def _group_chain():
     """A two-dataset group with ``c`` of its own each, and draws of ``c`` around 4 +- 0.1."""
-    from test.fitting.test_collapsed_sampler import _linked_group
-
     from chisurf.core.fitting.factorgraph import posterior_model
+    from test.fitting.test_collapsed_sampler import _linked_group
 
     fit = _linked_group(2)
     model = posterior_model(fit)
