@@ -203,26 +203,33 @@ $\sum_i x_i = 1$, and the channel width $\Delta t$.
 - **Background $bg$** — dark counts and ambient light add a constant offset per
   channel (measured from a buffer run or fitted).
 - **Pile-up $P_i$** — high count rates preferentially drop *late* photons,
-  shortening the apparent lifetime; corrected per-channel on the model
-  ({cite}`coates1968`) so the measured Poisson statistics are preserved. The correction divides
-  by the excitation pulses that have not yet produced a detection, so it needs
-  the *measurement time* (`tMeas`), the *repetition rate* (`rep`) and the dead time
-  (`tDead`) of the run: if the two imply fewer pulses than there are recorded photons the
-  correction is undefined and is skipped rather than applied.
+  shortening the apparent lifetime. The correction of {cite}`coates1968` is
+  applied to the model, so the measured counts keep their Poisson statistics.
+  With the measured counts $y_j$ the number of excitation pulses that have not
+  yet given a photon when channel $i$ is reached is
+
+  $$
+  S_i = \frac{y_i}{-\ln\!\big[1 - y_i/(N_p - C_i)\big]} \approx N_p - C_i,
+  \qquad C_i = \sum_{j \le i} y_j, \qquad
+  N_p = (t_\text{Meas} - N_\text{det}\,t_\text{Dead})\cdot rep ,
+  $$
+
+  where $N_\text{det}$ is the number of photons of the curve and $N_p$ the
+  number of pulses in the live time. The model is multiplied by
+  $P_i = S_i/\langle S\rangle$, with the mean taken over all channels. The
+  factor changes the shape of the model and not its scale. It needs the
+  *measurement time* (`tMeas`), the *repetition rate* (`rep`) and the dead time
+  (`tDead`). Photon files, Becker & Hickl `.sdt` files and TimeHarp `.thd`
+  files record the measurement time, and the fit takes it from there. A text
+  file does not: then `tMeas` is 1 s, and a note under the fit result in the
+  **Analysis** dock asks for it. If `tMeas` allows fewer pulses than there are
+  photons, the correction is left out, and the note says so.
 - **Differential non-linearity $L_i$** — channel-width variations of the
   time converter, flattened with a linearization table from uncorrelated light
   (building the table: {doc}`/guides/37_tttr_microtime_lut`).
 
 These are always applied to the *model*, never by pre-correcting the noisy data,
 so the residuals stay Poisson.
-
-```{warning}
-At present the pile-up factor of a decay fit is computed for a measurement time
-of 1 s, whatever `tMeas` says: `tMeas` reaches only the scaling of the
-background curve. For a measurement of minutes the correction is then too
-strong. Until this is repaired, leave **Pile-up** off for such data and keep the
-count rate below a few per cent of the repetition rate.
-```
 
 ## Least squares vs Poisson MLE
 
@@ -480,7 +487,7 @@ unless switched on in the box **Corrections**.
 | Convolution | `IRF_w`, `IRF_k`, `IRF_pos` | | ns, 1, ns | width, skewness and position of the synthetic IRF that is used while no measured IRF is chosen |
 | Generic | `sc` | $sc$ | ns | scatter; $n_0\,sc$ scattered photons |
 | Generic | `bg` | $bg$ | photons | constant background per channel |
-| Generic | `tBg`, `tMeas` | | s | measurement times of the background curve and of the decay |
+| Generic | `tBg`, `tMeas` | | s | measurement times of the background curve and of the decay; taken from the files that record them, else 1 s |
 | Generic | `#Ph_B`, `#Ph_F` | | photons | computed: photons of the background (the scaled background curve plus `bg` in every channel) and the rest, the fluorescence |
 | Corrections | `tDead` | | ns | dead time, for the pile-up factor |
 | Corrections | `win-size` | | channels | smoothing window of the linearization table |
@@ -509,7 +516,10 @@ exponentials that mean nothing by themselves. A wrong `ts` or an IRF taken at
 another wavelength biases lifetimes below the IRF width. At count rates above
 a few per cent of the repetition rate pile-up shortens all lifetimes unless it
 is corrected. A decay longer than the period needs **Excitation** *Periodic*
-and the right `rep`.
+and the right `rep`. With the default weights, which are taken from the data,
+channels with few counts pull the model down: in the check below a constant
+background of 3 photons per channel was fitted as 1.6, and as 2.7 with the
+Poisson objective.
 
 **Checked.** A simulated decay (0.6 × 4 ns + 0.4 × 1 ns, 2048 channels of
 16 ps, 31.25 MHz, 357 529 photons) was evaluated in the program at the true
@@ -517,6 +527,20 @@ parameters and compared with the equation above computed separately: mean
 deviation −0.02 %, largest 0.22 % (at the rising edge, from the integration
 rule of the convolution). The fit returned 3.97 ns and 0.95 ns with fractions
 0.60 and 0.40, $\chi^2_r$ = 1.08.
+
+Pile-up: the factor of the program equals the equation in *The nuisance
+terms* within 10⁻¹⁰ (0.23 and 0.57 photons per pulse, with and without a dead
+time of 50 ns). Decays of the same two lifetimes (truth 4 ns with the fraction
+0.60) were then simulated so that only the first photon of a pulse is kept, with
+about 300 000 photons each. At 0.01 photons per pulse, where pile-up is
+negligible, the fit returned 3.88 ns and 0.62. At higher rates the long lifetime
+and its fraction came out as follows:
+
+| Detected photons per pulse | **Pile-up** off | **Pile-up** on, `tMeas` given |
+|---|---|---|
+| 0.05 | 3.91 ns, 0.59 | 3.93 ns, 0.61 |
+| 0.18 | 3.79 ns, 0.55 | 3.91 ns, 0.61 |
+| 0.39 | 3.66 ns, 0.46 | 3.91 ns, 0.61 |
 
 **Module.** The curve is computed by the node `TCSPCDecay` of IMP.bff from the
 description `tcspc_lifetime`; ChiSurf's side is

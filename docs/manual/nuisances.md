@@ -77,9 +77,11 @@ table. *tDead* is the instrument dead time (ns) used by the pile-up correction.
 ChiSurf applies both to the model, not to the data. The data keep their counting
 statistics and the error estimates stay valid.
 
-```{warning}
-At present the pile-up factor is computed for a measurement time of 1 s, whatever
-*tMeas* says: *tMeas* reaches only the scaling of the background curve. For a
-measurement of minutes the correction is then too strong. Until this is repaired,
-leave **Pile-up** off for such data ({ref}`concept-tcspc-lifetime-summary`).
-```
+The pile-up correction needs the measurement time *tMeas* (box **Generic**), the
+repetition rate *rep* (box **Convolution**) and *tDead*. Photon files, Becker &
+Hickl `.sdt` files and TimeHarp `.thd` files record the measurement time and the
+laser period; the fit takes both from the file. A text file records neither. For
+such a decay type *tMeas*, otherwise the correction is computed for 1 s. A note
+under the fit result in the **Analysis** dock says when the measurement time is
+missing, and when it allows fewer pulses than the decay has photons; in the
+second case the decay is not corrected ({ref}`concept-tcspc-lifetime-summary`).
