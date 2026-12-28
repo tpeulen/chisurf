@@ -1,15 +1,17 @@
 """Every entry of the FCS catalogue gives back known parameters in the units it states.
 
 A curve is computed from physical quantities in SI units (lag in seconds), written as a correlator writes
-it (lag in milliseconds) and loaded through the FCS reader. The entry is selected and fitted from its own
-start values. Each parameter must come out in the unit its description names. The curve does not come from
+it (lag in milliseconds) and loaded through the FCS reader. The entry is selected and fitted, first from
+its own start values. Each parameter must come out in the unit its description names. The curve does not come from
 the catalogue's equation: that would agree with itself in any unit, which is how 18 entries that read
 seconds went unnoticed.
 """
 
 from __future__ import annotations
 
+import itertools
 import pathlib
+import re
 
 import numpy as np
 import pytest
@@ -379,8 +381,37 @@ def test_the_equation_is_the_stated_physics_in_the_stated_units(key):
     np.testing.assert_allclose(ours, physics, rtol=1e-9)
 
 
+def truths_of(key, truth, lag):
+    """*truth* and every exchange of its numbered terms that gives the same curve."""
+    clean = curve_of(key, lag, truth)
+    families = {}
+    for name in truth:  # a1, a2 or Trip, Trip_2
+        found = re.fullmatch(r"(.*?)_?(\d?)", name)
+        families.setdefault(found[1], {})[found[2] or "1"] = name
+    families = {prefix: names for prefix, names in families.items() if len(names) > 1}
+    chosen = [
+        c for n in range(1, len(families) + 1) for c in itertools.combinations(sorted(families), n)
+    ]
+    truths = [truth]
+    for known in truths:  # grows while it is read: exchanges of exchanges
+        for prefixes in chosen:
+            shared = sorted(set.intersection(*(set(families[p]) for p in prefixes)))
+            for i, j in itertools.combinations(shared, 2):
+                other = dict(known)
+                for one, two in ((families[p][i], families[p][j]) for p in prefixes):
+                    other[one], other[two] = known[two], known[one]
+                if other not in truths and np.allclose(curve_of(key, lag, other), clean, rtol=1e-9):
+                    truths.append(other)
+    return truths
+
+
 @pytest.mark.parametrize("key", list(CATALOGUE))
-def test_the_start_values_recover_the_truth(key, reader, tmp_path):
+def test_a_fit_finds_the_truth(key, reader, tmp_path):
+    """From the start values of the entry, or from others within a factor of three of them.
+
+    One start finds the best solution of the larger entries in about half of the cases, whatever
+    the minimiser: a test of one start would be a test of luck.
+    """
     entry, truth = CATALOGUE[key], truth_of(key)
     fast = key.startswith(("ns-FCS", "Full FCS")) or min(entry["initial"].values()) < 1e-4
     lag = np.geomspace(3e-7 if fast else 1e-5, 3e3, 400)
@@ -409,7 +440,16 @@ def test_the_start_values_recover_the_truth(key, reader, tmp_path):
     started = {name: p.value for name, p in parameters.items()}
     assert started == pytest.approx({n: entry["initial"][n] for n in started})
     assert {n for n, p in parameters.items() if p.fixed} == set(entry.get("fixed", ()))
-    fit.run()
+    free = [p for n, p in parameters.items() if not p.fixed]
+    for attempt in range(25):
+        if attempt:
+            for p in free:
+                low, high = p.bounds if p.bounds_on else (-np.inf, np.inf)
+                value = entry["initial"][p.canonical_id] * 3.0 ** rng.uniform(-1, 1)
+                p.value = min(max(value, low), high)
+        fit.run()
+        if fit.chi2r < 1.5:
+            break
 
     if key in UNDETERMINED:
         residual = np.asarray(model.y)[:-1] - clean[:-1]
@@ -420,11 +460,14 @@ def test_the_start_values_recover_the_truth(key, reader, tmp_path):
         assert fitted.pop("k_12") + fitted.pop("k_21") == pytest.approx(8000.0, rel=0.02)
     # The sign of a value the equation takes as abs() or squared means nothing.
     even = {n for n in parameters if f"abs({n})" in entry["equation"]} | {"v_flow"}
-    wrong = {
-        name: (truth[name], value)
-        for name, value in fitted.items()
-        if not parameters[name].fixed
-        and abs((abs(value) if name in even else value) - truth[name]) > 0.02 * abs(truth[name])
-    }
-    assert not wrong, f"chi2r {fit.chi2r:.3g}; (truth, fitted): {wrong}"
+    wrong = [
+        {
+            name: (true[name], value)
+            for name, value in fitted.items()
+            if not parameters[name].fixed
+            and abs((abs(value) if name in even else value) - true[name]) > 0.02 * abs(true[name])
+        }
+        for true in truths_of(key, truth, lag)
+    ]
+    assert not min(wrong, key=len), f"chi2r {fit.chi2r:.3g}; (truth, fitted): {wrong[0]}"
     assert fit.chi2r < 1.5
