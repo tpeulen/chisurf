@@ -118,20 +118,53 @@ ignoring that biases $B$ low by 20 %.
 sliding box average and adding a mean back. That is a different operation from
 detrending: it removes structure shared across frames, not a trend in time.
 
-**Dead time** loses counts in bright pixels, which compresses the variance more
-than the mean. Counts are corrected as $k/(1 - k\,\tau/T)$ for a dead time $\tau$
-and pixel dwell $T$ before the moments are taken. This restores the mean, not
-the variance. Light that does not fluctuate reads $B - 1 \approx
--2\langle k\rangle\tau/T$ without the correction and $B - 1 \approx
-+\langle k\rangle\tau/T$ with it: for 20 counts per dwell and
-$\tau/T$ = 0.005, −0.18 and +0.10. Keep $\langle k\rangle\tau/T$ small against
-the $\varepsilon$ you want to measure, by a lower laser power or a shorter
-dwell.
+A sliding average over $m$ frames holds $1/m$ of the pixel's own fluctuation, so
+subtracting it takes part of the brightness away. A wider box in the image does
+not help, because neighbouring pixels inside the focus fluctuate together. In a
+simulated image with a focus of 2.5 pixels radius, the box that the tool offers
+at first (3 pixels, 3 frames) returned 61 % of $\varepsilon$, a box of 3 pixels
+and 10 frames 88 %, and one of 5 pixels and 20 frames 96 %. Light that does not
+fluctuate read $\varepsilon$ = −0.04 with the first box. Use 20 frames or more
+when $\varepsilon$ is the result.
+
+**Dead time** loses counts in bright pixels and makes their distribution
+narrower than Poisson. Light that does not fluctuate then reads
+$B - 1 \approx -2\langle k\rangle\tau/T$ for a dead time $\tau$ and a pixel
+dwell $T$: −0.18 for 20 counts per dwell and $\tau/T$ = 0.005. ChiSurf corrects
+the two moments, for a detector that is dead for a fixed time after every
+count. With $c = 1/(1 - \langle k\rangle\tau/T)$, where $\langle k\rangle$ is
+everything the detector counted, background included:
+
+$$
+\langle k\rangle_\text{true} = c\,\langle k\rangle, \qquad
+\sigma^2_\text{true} = c^4\sigma^2 - (c - 1)\,c\,\langle k\rangle .
+$$
+
+The second term is there because a dead time divides the variance of the
+shot noise by $c^3$ and that of a changing rate by $c^4$. The correction
+takes $c$ from the mean. For constant light it leaves $\varepsilon$ within
+0.002 of zero up to $\langle k\rangle\tau/T$ = 0.1, and +0.015 at 0.4. When
+the rate fluctuates it is of first order: simulated molecules of $\varepsilon$ = 2 and $n$ = 5 with
+$\tau/T$ = 0.01 gave 1.30 without the correction and 1.96 with it;
+$\varepsilon$ = 4, $n$ = 3 and $\tau/T$ = 0.02 gave 1.75 and 3.85, and a mean of
+11.3 for 12. Correcting every count as $k/(1 - k\,\tau/T)$, as other programs
+do, restores the mean but leaves $B - 1 \approx +\langle k\rangle\tau/T$ for
+constant light.
+
+**Background** $b$ is a constant number of counts per dwell that does not come
+from the molecules. It is taken off the mean, and its shot noise $S\,b$ off the
+variance. Without the second step constant light of 4 counts, of which 2 are
+background, would read $\varepsilon$ = 1. Without any background correction
+$\varepsilon$ is too small by the share of the background in the counts, and
+$n$ too large.
 
 **Smoothing** the mean and standard-deviation maps (box, disk or Gaussian) trades
-resolution for precision. Smoothing $\sigma$ rather than $\sigma^2$ — what the
-reference implementation does — slightly underestimates $\sigma^2$ where it
-varies within the kernel.
+resolution for precision. The program smooths $\sigma$, not $\sigma^2$, as the
+reference implementation does. That lowers $\varepsilon$ a little when frames
+are few: for $\varepsilon$ = 0.5 and a radius of 3 pixels the map averaged
+0.480 with 50 frames, 0.493 with 200 and 0.497 with 1000. The **median filter**
+does the same, because the distribution of $\varepsilon$ over pixels is
+skewed: 0.462, 0.485 and 0.495.
 
 ## Gating a population
 
@@ -145,11 +178,18 @@ so the masked region does not bleed into the edge of the map.
 
 ## Reference implementation
 
-The estimators, the dead-time correction, the moment filters (box, disk and
+The estimators, the moment filters (box, disk and
 Gaussian with MATLAB-style kernels and mirrored borders), the median filter, the
 cross channel, the counts histogram and the outlier-trimmed display ranges were
 verified against the N&B of PAM {cite}`schrimpf2018` run under Octave, to
 $10^{-10}$ relative; the fixture and its generator live in `test/data/nb/`.
+
+Two corrections differ from PAM on purpose. PAM corrects the dead time count by
+count; ChiSurf corrects the moments, as described above. PAM takes a background
+off the mean only; ChiSurf takes its shot noise off the variance as well. A
+stack with a dead time or a background therefore gives other values of
+$\varepsilon$ and $n$ in the two programs. `dead_time_correct`, the correction
+count by count, is still there for a comparison and agrees with PAM.
 
 ## References
 
@@ -189,7 +229,15 @@ $$
 $$
 
 with $d = 1$, or $d = 2\times$ the number of segments when detrending is on.
-Then $I = \langle k\rangle - k_0$, $V = \sigma^2 - \sigma_0^2$ and
+With $c = 1/(1 - \langle k\rangle\tau/T)$ ($c = 1$ without a dead time) and the
+background $b$, which is counted in $\langle k\rangle$ here:
+
+$$
+I = c\,\langle k\rangle - b - k_0, \qquad
+V = c^4\sigma^2 - (c - 1)\,c\,\langle k\rangle - S\,b - \sigma_0^2,
+$$
+
+and
 
 $$
 B = \frac{V}{I}, \qquad N = \frac{I^2}{V}, \qquad
@@ -197,18 +245,20 @@ B = \frac{V}{I}, \qquad N = \frac{I^2}{V}, \qquad
 n = \frac{\gamma I^2}{V - S I}.
 $$
 
-The order of the corrections is: moving average subtracted and mean added
-back, background subtracted, detrending, dead time, moments, smoothing of
-$\langle k\rangle$ and $\sigma$, ratios, median filter.
+The order is: mean added back and moving average subtracted, background
+subtracted, detrending, moments, dead time, shot noise of the background,
+smoothing of the mean and of the standard deviation, ratios, median filter.
+Cross N&B uses the same settings: the two means are corrected as above and the
+covariance is multiplied by $c_a^2 c_b^2$.
 
 **Names in the program.**
 
 | Name | Unit | At first | Meaning |
 |---|---|---|---|
 | **Subtract**, **Add back**, **Box (px)**, **Box (frames)** | pixels, frames | none, none, 3, 3 | moving average that is subtracted, and the mean that is added back |
-| **Background** | counts | 0 | constant subtracted from every pixel |
+| **Background** | counts per dwell | 0 | $b$, in the units of the stack |
 | **Detrend segments** | | 0 (off) | number of time segments with a straight line each |
-| **Dead time (ns)**, **Pixel dwell (µs)** | ns, µs | 0, 0 | $\tau$ and $T$; 0 switches the correction off |
+| **Dead time (ns)**, **Pixel dwell (µs)** | ns, µs | 0, 0 | $\tau$ and $T$; 0 in either switches the correction off |
 | **Gain S**, **Offset**, **Read variance σ₀²** | counts per photon, counts, counts² | 1, 0, 0 | $S$, $k_0$, $\sigma_0^2$; **Calibrate analog** fits $S$ and $k_0$ |
 | **Shape factor γ** | 1 | 1 | $\gamma$ |
 | **Moment smoothing**, **Radius** | pixels | none, 3 | kernel for $\langle k\rangle$ and $\sigma$ |
@@ -225,8 +275,11 @@ the ratio is formed, not the ratios.
 
 **Where it fails.** Frames faster than the diffusion through the focus: the
 counts of neighbouring frames are correlated and the variance is too small.
-Bleaching, drift and cell movement without detrending. Dead time (see above).
-Analog data analysed as photon counts. A mixture of oligomers: one
+Bleaching, drift and cell movement without detrending. A moving average over
+few frames. A dead time beyond the range tested here
+($\langle k\rangle\tau/T$ up to 0.24 with molecules), or a detector that is
+not of the kind assumed. A background that is not constant
+over the image. Analog data analysed as photon counts. A mixture of oligomers: one
 $\varepsilon$ per pixel cannot name its parts.
 
 **Checked.** A simulated stack with $\varepsilon$ = 0.5 and $n$ = 4 gives
@@ -242,6 +295,18 @@ $\sigma_0$ = 4) gives 0.494 and 4.04, and the calibration on a film without
 fluctuations returns $S$ = 3.00 and $k_0$ = 100.05. A species with both labels
 (0.6 and 0.3) gives $B_\text{cross}$ = 0.423 for $\sqrt{0.6\cdot 0.3}$ = 0.424
 and $N_\text{cross}$ = 5.01 for 5; two independent species give 0.0004.
+
+With the settings that are zero at first: molecules of 0.5 and $n$ = 4 on a
+background of 0.5, 2 and 8 counts give $\varepsilon$ = 0.499, 0.500 and 0.507
+and $n$ = 4.01, 4.00 and 3.95; without **Background** the second case gives
+0.250 and 16.0. A detector with a real dead time, simulated photon by photon,
+gives for constant light $\varepsilon$ = −0.001, −0.002 and +0.015 at
+$\langle k\rangle\tau/T$ = 0.01, 0.1 and 0.4, and the numbers of the paragraph
+on dead time for molecules. Background 6 and a dead time of 0.01 dwell
+together, with molecules of 2.0 and $n$ = 5: 1.96 and 5.03. Cross N&B of
+labels of 2.0 and 1.0 on the same molecules, with a background of 2 and the
+same dead time: 0.82 without corrections, 1.10 with **Background** only, 1.40
+with both, for $\sqrt{2}$ = 1.41.
 
 ## See also
 
