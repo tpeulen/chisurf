@@ -1145,7 +1145,7 @@ class TraceBrowserModel(WorkspaceInputMixin, WindowsPreflightMixin):
         try:
             time_axis, counts, labels = self.load_trace(path)
         except Exception as e:
-            self.error_text = f"Failed to load {path.name}: {e}"
+            self.error_text = f"Failed to load {path.name}: {plain_message(e)}"
             logger.exception("TraceBrowser: Failed to load %s: %s", path, e)
             return False
         self.error_text = ""
@@ -1187,7 +1187,7 @@ class TraceBrowserModel(WorkspaceInputMixin, WindowsPreflightMixin):
     def fail_trace(self, path: str | pathlib.Path, error: Any) -> None:
         """Record that the trace of *path* could not be loaded (shown in the plot area)."""
         self.trace = None
-        self.trace_error = f"Failed to load {pathlib.Path(path).name}: {error}"
+        self.trace_error = f"Failed to load {pathlib.Path(path).name}: {plain_message(error)}"
         self.notify("trace")
 
     def set_window_ms(self, value: Any = None) -> None:

@@ -2072,11 +2072,13 @@ class EmtkShellApp(ImApp):
         """*Tile Windows*: the workspace's windows in a near-square grid of usable tiles.
 
         :meth:`emtk.docking.DockManager.tile_workspace`: no tile is below :data:`MIN_TILE`; what
-        the workspace cannot hold is minimized to its strip, a click away.
+        the workspace cannot hold is minimized to its strip, a click away. The Start page keeps its
+        tab behind them: a tile of its own would take the room of a fit.
         """
         self.docks.show("workspace")
         self.docks.focus("workspace")
-        self.workspace_docks.tile_workspace()
+        docks = self.workspace_docks
+        docks.tile_workspace([k for k in docks.workspace_children() if k != "start"] or None)
         self.request_frame()
 
     def tab_windows(self) -> None:

@@ -16,6 +16,15 @@ _SPOKEN_NAME = re.compile(
 )
 
 
+def _reader_text(text: str) -> str:
+    """*text* without the advice a file reader gives to programmers (``TTTR(path, type)``)."""
+    if "unsupported container type" not in text:
+        return text
+    return (
+        "This is no photon file ChiSurf can read, or it is damaged: its format was not recognised."
+    )
+
+
 def plain_message(error: BaseException | str) -> str:
     """The sentence to show for *error*.
 
@@ -31,8 +40,8 @@ def plain_message(error: BaseException | str) -> str:
         ``Unexpected error (<class>: <text>)``, which is what a report needs.
     """
     if isinstance(error, str):
-        return _SPOKEN_NAME.sub("", error.strip(), count=1)
-    text = str(error).strip()
+        return _reader_text(_SPOKEN_NAME.sub("", error.strip(), count=1))
+    text = _reader_text(str(error).strip())
     if isinstance(error, URLError):
         return f"The download failed ({error.reason}). Check the network connection and try again."
     if isinstance(error, OSError) and error.strerror:

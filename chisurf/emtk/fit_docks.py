@@ -32,6 +32,7 @@ from emtk.i18n import mark, tr
 from emtk.view_form import FormState, draw_form
 
 from chisurf.core.fitting import prior_families
+from chisurf.core.support.messages import plain_message
 from chisurf.emtk.background_build import BackgroundBuild
 
 _log = logging.getLogger("chisurf.emtk.fit_docks")
@@ -1214,12 +1215,14 @@ class DataDocks:
     def _finished(self, job: _Job, result: Any, error: BaseException | None) -> None:
         if error is not None:
             self._report_failure(job.label, error)
-            _log.error("%s failed: %s", job.label, error)
+            _log.error("%s", self.failure)
+            _log.debug("%s: the whole message: %s", job.label, error)
             if job.failed is not None:
                 job.failed(str(error))
         elif isinstance(result, dict) and result.get("ok") is False:
             self._report_failure(job.label, result.get("error", "?"))
-            _log.error("%s failed: %s", job.label, result.get("error"))
+            _log.error("%s", self.failure)
+            _log.debug("%s: the whole message: %s", job.label, result.get("error"))
             if job.failed is not None:
                 job.failed(str(result.get("error", "?")))
         else:
@@ -1232,7 +1235,9 @@ class DataDocks:
 
     def _report_failure(self, label: str, error: Any) -> None:
         """Say on the status line that *label* failed and why; it stays marked as a failure."""
-        self.status = tr("{label} failed: {error}").format(label=label.rstrip("…"), error=error)
+        self.status = tr("{label} failed: {error}").format(
+            label=label.rstrip("…"), error=plain_message(error)
+        )
         self.failure = self.status
         self._show_new = False
 
@@ -2296,7 +2301,8 @@ class DataDocks:
             problems, error = results.get("build", (None, None))
             if error is not None or problems:
                 self.status = tr("{label} failed: {error}").format(
-                    label=job.label.rstrip("…"), error=error or "; ".join(problems)
+                    label=job.label.rstrip("…"),
+                    error=plain_message(error or "; ".join(problems)),
                 )
             else:
                 self.status = tr("{label} done; save the project to keep it.").format(
@@ -2374,7 +2380,9 @@ class DataDocks:
             self._fetch_jobs.remove(item)
             outcome, error = results.get("build", ({}, None))
             if error is not None:
-                self.status = tr("{label} failed: {error}").format(label=job.label, error=error)
+                self.status = tr("{label} failed: {error}").format(
+                    label=job.label.rstrip("…"), error=plain_message(error)
+                )
                 continue
             self._fetched(getattr(self, "_fetch_targets", []), outcome or {})
 

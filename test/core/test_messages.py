@@ -56,3 +56,13 @@ def test_a_path_is_shown_by_the_name_that_tells_it_from_its_neighbours():
     assert short_address("/data/2026/m000.pto/runBursts#1") == "m000.pto/runBursts#1"
     assert short_address(r"C:\data\m000.ptu") == "m000.ptu"
     assert short_address("") == ""
+
+
+def test_the_readers_advice_to_programmers_is_not_shown():
+    raw = (
+        "a.ptu: TTTR: unsupported container type for 'a.ptu'. Pass the container type explicitly "
+        "-- TTTR(path, type) -- if the format is known."
+    )
+    for error in (raw, RuntimeError(raw), f"RuntimeError: {raw}"):
+        assert "no photon file ChiSurf can read" in plain_message(error)
+        assert "TTTR" not in plain_message(error)

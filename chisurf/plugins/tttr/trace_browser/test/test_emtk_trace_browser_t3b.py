@@ -452,7 +452,7 @@ def test_a_failing_load_shows_the_error_and_draws_nothing(fake_dir, recorder):  
         open_and_show(app, fake_dir)  # unreadable stand-in files
         assert app.model.current_file.name == "a.ptu"
         text = " | ".join(frames(app))
-        assert "Failed to load a.ptu" in text and "unsupported container type" in text
+        assert "Failed to load a.ptu" in text and "no photon file ChiSurf can read" in text
         assert app.model.trace is None and recorder.lines == []
         assert "Failed to load a.ptu" in app.model.status_line
         # no retry loop: the failed (file, window) is not loaded again every frame
