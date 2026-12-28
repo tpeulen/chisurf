@@ -62,14 +62,23 @@ from mmfdb.deposit.record import METADATA_ITEM
 
 from chisurf.plugins.tttr.tttr_splitter.gui.jobs import BackgroundJob
 
-#: Where records live unless the user points elsewhere (an external disk:
-#: the data passes through this machine for review).
 HERE = Path(__file__).resolve().parent
-DEFAULT_ROOT = "/Volumes/SD1TB/T4L_Unfolded/records"
-#: Record build configs and the commands that build and scan one (T4L defaults).
-DEFAULT_CONFIGS = "/Users/tpeulen/projects/T4L_Unfolded/scripts/records"
-DEFAULT_BUILD = "{python} /Users/tpeulen/projects/T4L_Unfolded/scripts/build_record.py {config}"
-DEFAULT_SCAN = "{python} /Users/tpeulen/projects/T4L_Unfolded/scripts/review_record.py {record}"
+
+
+def default_root() -> str:
+    """Where records are made until the user names another folder (*Records folder*)."""
+    from chisurf.core.settings import get_path
+
+    return str(get_path("settings") / "zenodo_records")
+
+
+def default_configs() -> str:
+    """The folder of record build configs until the user names another one."""
+    from chisurf.core.settings import get_path
+
+    return str(get_path("settings") / "zenodo_records" / "configs")
+
+
 #: Where packages are written: beside the records folder.
 ZIPS = "zips"
 
@@ -163,13 +172,15 @@ class ZenodoDepositModel:
         #: The running background listing, ``None`` when there is none or a newer list replaced it.
         self._listing: Future | None = None
         self._records: list[dict] = []
-        self.data_root = os.environ.get("MMFDB_DEPOSIT_ROOT", DEFAULT_ROOT)
+        self.data_root = os.environ.get("MMFDB_DEPOSIT_ROOT") or default_root()
         #: Where record build configs live (one JSON per record) and the commands
-        #: that turn one into a record and then scan it. ``{config}`` and
-        #: ``{record}`` are filled in; a project sets its own in the settings.
-        self.configs_dir = os.environ.get("MMFDB_DEPOSIT_CONFIGS", DEFAULT_CONFIGS)
-        self.build_command = DEFAULT_BUILD
-        self.scan_command = DEFAULT_SCAN
+        #: that turn one into a record and then scan it. ``{python}``, ``{config}`` and
+        #: ``{record}`` are filled in. There is no built-in script: a project names its own.
+        self.configs_dir = os.environ.get("MMFDB_DEPOSIT_CONFIGS") or default_configs()
+        self.build_command = ""
+        self.scan_command = ""
+        #: The records folder to return to while the example is shown; never saved as the user's.
+        self._root_before_example = ""
         #: per-item file rows for the review tree (cleared when the record changes)
         self._files_of: dict[str, list[dict]] = {}
         self.config_name = ""
@@ -240,6 +251,42 @@ class ZenodoDepositModel:
         """Re-list the records under the data root (the action and Enter in the field)."""
         self._listing = None
         self._show_records(self._list_records(Path(self.data_root), host_of(self._base)))
+
+    @property
+    def records_folder(self) -> str:
+        """The folder that holds the records, as shown and typed."""
+        return self.data_root
+
+    @records_folder.setter
+    def records_folder(self, folder: str) -> None:
+        folder = os.path.expanduser(str(folder).strip())
+        if not folder or folder == self.data_root:
+            return
+        self.data_root, self._root_before_example = folder, ""
+        self.record, self.item_id = None, ""
+        self.picked.clear()
+        self.refresh_records()
+
+    def load_example(self) -> None:
+        """Open a small finished record of made-up files, in a folder of its own.
+
+        The user's records folder is remembered: it is what the next start shows.
+        """
+        from ..demo import example_records
+
+        before = self._root_before_example or self.data_root
+        try:
+            self.records_folder = str(example_records())
+        except (OSError, ValueError) as exc:
+            self.message = f"could not write the example: {exc}"
+            return
+        self._root_before_example = before
+        self.refresh_records()
+        self.message = "Example record with made-up files. Click it in the list to review it."
+
+    def leave_example(self) -> None:
+        """Show the user's own records folder again."""
+        self.records_folder = self._root_before_example
 
     def _list_on_open(self) -> None:
         """:meth:`refresh_records`, on a thread that :meth:`poll` collects if the window asked so."""
@@ -974,6 +1021,7 @@ class ZenodoDepositModel:
                 python=shlex.quote(sys.executable), config=shlex.quote(cfg), record=shlex.quote(rec)
             )
             for c in (self.build_command, self.scan_command)
+            if c.strip()
         ]
         run = self._runner or self._stream
         self._busy(f"building {self.config_name}")
@@ -1756,11 +1804,13 @@ class ZenodoDepositModel:
             return "Open a record."
         b = self._blockers()
         pkg = self.record.package
-        head = f"Package: `{Path(pkg['path']).name}`, {pkg['bytes']:,} B, md5 `{pkg['md5']}`"
-        if pkg.get("mode") == "metadata-separate":
-            names = ", ".join(sc["name"] for sc in pkg.get("sidecars", []))
-            head += f" -- metadata separate: {names or 'the metadata files'} ride beside the zip"
-        head = head if pkg.get("path") else "Package: not built"
+        head = "Package: not built"
+        if pkg.get("path"):
+            head = f"Package: `{Path(pkg['path']).name}`, {pkg['bytes']:,} B, md5 `{pkg['md5']}`"
+            if pkg.get("mode") == "metadata-separate":
+                names = ", ".join(sc["name"] for sc in pkg.get("sidecars", []))
+                names = names or "the metadata files"
+                head += f" -- metadata separate: {names} ride beside the zip"
         if not b:
             return f"{head}\n\n**Cleared for upload.**"
         shown = "\n".join(f"- {_md(x)}" for x in b[:8]) + (
@@ -1900,15 +1950,22 @@ class ZenodoDepositModel:
         if name == "approve_all":
             return has_rec and idle and bool(self._approvable())
         if name == "build_record":
-            return idle and bool(self.config_name) and self.config_draft is None
+            return (
+                idle
+                and bool(self.config_name)
+                and self.config_draft is None
+                and bool(self.build_command.strip())
+            )
         if name == "save_config":
             return idle and self.config_status.startswith("Unsaved")
         if name == "discard_config_edit":
             return self.config_draft is not None
         if name == "create_record":
             return idle and not self.new_name_problem.startswith(("Type", "**"))
-        if name == "load_mmfdb":
+        if name in ("load_mmfdb", "load_example"):
             return idle
+        if name == "leave_example":
+            return idle and bool(self._root_before_example)
         if name == "add_from_mmfdb":
             # the item name may be left empty: the experiment's id names it
             return (
@@ -2217,7 +2274,7 @@ class ZenodoDepositModel:
         if self.record is None:
             return ""
         if not self.record.package.get("md5"):
-            return "No package yet -- build one first (tab 2, *Build package*)."
+            return "No package yet. Press *Build package* below; the table then lists every file."
         plan = upload_plan(self.record, self._host)
         c, where = plan["counts"], plan["deposition"]
         if plan["kind"] == "current":
@@ -2482,7 +2539,7 @@ class ZenodoDepositModel:
     # ── persistence ──────────────────────────────────────────────────────
     def export_settings(self) -> dict:
         return {
-            "data_root": self.data_root,
+            "data_root": self._root_before_example or self.data_root,
             "sandbox": self.sandbox,
             "configs_dir": self.configs_dir,
             "build_command": self.build_command,

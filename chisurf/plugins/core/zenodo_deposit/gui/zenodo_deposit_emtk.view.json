@@ -15,6 +15,37 @@
             "description": "The one thing to do next. Follow it from top to bottom and nothing can be skipped: upload unlocks only after every item is approved."
         },
         {
+            "type": "row",
+            "sections": [
+                {
+                    "type": "value",
+                    "attr": "records_folder",
+                    "kind": "str",
+                    "label": "Records folder",
+                    "weight": 1,
+                    "elide": "start",
+                    "description": "The folder that holds your records, one subfolder for each. Type another one and press Enter."
+                },
+                {
+                    "type": "button_row",
+                    "weight": 0,
+                    "buttons": [
+                        {
+                            "action": "load_example",
+                            "label": "Load example",
+                            "icon": "\ud83e\uddea",
+                            "description": "Open a small record of made-up files, to try the review without data of your own."
+                        },
+                        {
+                            "action": "leave_example",
+                            "label": "My records",
+                            "description": "Show your own records folder again. Active while the example is shown."
+                        }
+                    ]
+                }
+            ]
+        },
+        {
             "type": "custom",
             "key": "data_table",
             "title": "",
@@ -96,10 +127,12 @@
         },
         {
             "type": "tabs",
+            "key": "page",
             "description": "Review first, then upload. The token is needed only for uploading.",
             "sections": [
                 {
                     "type": "panel",
+                    "key": "create",
                     "title": "1 \u00b7 Create",
                     "description": "Make a record by hand in four steps -- name it, put its data in, fill in what Zenodo shows, scan it -- then review it in 1 \u00b7 Review. A record built by a project script is under Advanced.",
                     "n_col": 1,
@@ -435,6 +468,22 @@
                                     "description": "The folder of record build configs (one JSON per record: its measurements, calibrations, sources, construct, setups and Zenodo metadata)."
                                 },
                                 {
+                                    "type": "value",
+                                    "attr": "build_command",
+                                    "kind": "str",
+                                    "label": "Build command",
+                                    "elide": "start",
+                                    "description": "The program of your project that makes a record from a config. {python}, {config} and {record} are filled in, e.g. {python} build_record.py {config}. Without it, Build record stays grey."
+                                },
+                                {
+                                    "type": "value",
+                                    "attr": "scan_command",
+                                    "kind": "str",
+                                    "label": "Check command",
+                                    "elide": "start",
+                                    "description": "Runs after the build, on the finished record, e.g. {python} review_record.py {record}. May stay empty."
+                                },
+                                {
                                     "type": "custom",
                                     "key": "data_table",
                                     "title": "",
@@ -537,6 +586,7 @@
                 },
                 {
                     "type": "panel",
+                    "key": "review",
                     "title": "2 \u00b7 Review",
                     "description": "Check every item of the record and decide on it.",
                     "n_col": 1,
@@ -675,6 +725,7 @@
                 },
                 {
                     "type": "panel",
+                    "key": "upload",
                     "title": "3 \u00b7 Upload",
                     "description": "Build the archive and upload it into a Zenodo draft. Locked until every item is approved.",
                     "n_col": 1,
@@ -919,6 +970,7 @@
                 },
                 {
                     "type": "panel",
+                    "key": "token",
                     "title": "Token",
                     "description": "The personal access token used to upload. Kept in the system keychain only.",
                     "n_col": 1,
