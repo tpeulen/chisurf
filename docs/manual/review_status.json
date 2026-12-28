@@ -38,7 +38,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "08e8acf991b633efa6f3abae0ac631c1bd5d965723d3ce8901bc3d8eabf7309d",
+    "sha256": "f9c0a5e954a4b69885ba3592424c426c4a1bea89e3770ddc01f7085f03ee8eb4",
     "status": "ai-reviewed"
   },
   "creating_fits.md": {

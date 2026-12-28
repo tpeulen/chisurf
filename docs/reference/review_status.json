@@ -381,7 +381,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "65b6cdfaa2d03c437c2ccf82e1501c033b0f9f000de1e476dcb475064a5cd7f8",
+    "sha256": "ffa85e096e3b5d0a9990fdbf0d8c3fc01a959de5af883ee79668471fd45cae5e",
     "status": "ai-reviewed"
   },
   "plugins/fcs_filter_calculator.md": {
@@ -416,7 +416,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "0cd832878ded68a3e8948233bde5e3d31df49e3f921aadb7ad619c476fa74b98",
+    "sha256": "79a770c0602a088b50709be7e4b1a9c130ddb71aa4678860f844e19743f8e35b",
     "status": "ai-reviewed"
   },
   "plugins/formats.md": {
