@@ -814,7 +814,9 @@ class LinePlot(plotbase.Plot):
             if not shown:
                 return
             if not strip and self.show_legend:
-                implot.setup_legend()
+                # Not the automatic place: that keeps clear of the data only and would lie on the
+                # fit-quality box, which starts at the top left.
+                implot.setup_legend(implot.LOCATION_NORTH_EAST)
             if not strip and self.region.visible:
                 self._draw_region()
             native.draw(
