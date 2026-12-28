@@ -36,6 +36,8 @@ class _Handler(http.server.BaseHTTPRequestHandler):
         """Echo the path, or fail on ``/bad``, or return bytes on ``/blob``."""
         if self.path.startswith("/bad"):
             self._reply(404, b'{"error": "nope"}', "application/json")
+        elif self.path.startswith("/odd"):
+            self._reply(500, "gr\u00f6\u00dfer".encode(), "text/plain; charset=" + self.path[5:])
         elif self.path.startswith("/blob"):
             self._reply(200, bytes(range(8)), "application/octet-stream")
         else:
@@ -99,6 +101,16 @@ def test_error_status_is_a_response_not_an_exception(server_url):
     assert response.json() == {"error": "nope"}
     with pytest.raises(client.HTTPStatusError):
         response.raise_for_status()
+
+
+@pytest.mark.parametrize("charset", ["unknown-8bit", "hex", "ansi", "utf-8"])
+def test_an_unknown_charset_does_not_hide_the_error_of_the_server(server_url, charset):
+    response = client.get(f"{server_url}/odd/{charset}", timeout=10)
+    if charset != "ansi":  # Windows knows this one
+        assert response.text == "gr\u00f6\u00dfer"
+    with pytest.raises(client.HTTPStatusError) as caught:
+        response.raise_for_status()
+    assert "500" in str(caught.value)
 
 
 def test_raise_for_status_returns_the_response_when_fine(server_url):

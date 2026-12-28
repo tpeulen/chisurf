@@ -65,6 +65,15 @@ def set_fit_range(fit: Any, xmin: int, xmax: int, *, update: bool = False) -> No
         fit.update()
 
 
+def set_fit_data(fit: Any, data: Any) -> None:
+    """Give a fit the *data* it fits, one that need not be a dataset of the session.
+
+    ``fit.set_dataset`` names a dataset by its place in the session; a fit of a
+    group answers ``fit.data`` with one curve of it, which has no place there.
+    """
+    fit.data = data
+
+
 def set_parameter_array(parameter: Any, values: Any) -> None:
     """Write the whole array of a vector-valued parameter (its port value)."""
     parameter._port.value = values

@@ -493,8 +493,11 @@ class AgentSession:
         self._focus.update(focus_for(question, skill_tools))
 
     def cancel(self) -> None:
-        """Ask the running loop to stop after the current tool call."""
+        """Ask the running loop to stop after the current tool call; running code is stopped."""
         self._cancelled = True
+        stop = self.context.stop_code
+        if stop is not None:
+            stop("cancelled by the user")
 
     @property
     def running(self) -> bool:
@@ -928,7 +931,12 @@ class AgentSession:
 
     def _append_tool_result(self, call: ToolCall, invocation: ToolInvocation) -> None:
         """Append the result of *call* in the protocol the model understands."""
-        payload = json.dumps(invocation.result, default=str)[: self.context.max_result_chars]
+        payload = json.dumps(invocation.result, default=str)
+        limit = self.context.max_result_chars
+        if len(payload) > limit:
+            # Said, not silent: a list that ends in the middle reads like a whole one.
+            cut = f" ... [cut: {limit} of {len(payload)} characters; ask for less]"
+            payload = payload[: max(limit - len(cut), 0)] + cut
         if self.native_tools:
             self.messages.append(
                 {

@@ -135,3 +135,17 @@ class DeprecationTests(unittest.TestCase):
     def test_removed_in_needs_deprecated_in(self):
         with self.assertRaises(TypeError):
             deprecated(removed_in="20.01.01")
+
+
+class RegisterTest(unittest.TestCase):
+    def test_a_subclass_keeps_its_name(self):
+        """It got the name of its base with the first instance, for the whole process."""
+        from chisurf.core.base import find_objects
+        from chisurf.core.fitting.parameter import FittingParameter
+        from chisurf.core.parameter import Parameter
+
+        plain, fitted = Parameter(name="a", value=1.0), FittingParameter(name="b", value=2.0)
+        self.assertEqual(type(plain).__name__, "Parameter")
+        self.assertEqual(type(fitted).__name__, "FittingParameter")
+        self.assertEqual(find_objects([plain, fitted], FittingParameter), [fitted])
+        self.assertIn(plain, list(Parameter.get_instances()))

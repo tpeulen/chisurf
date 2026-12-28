@@ -447,9 +447,7 @@ class FittingParameterGroup(chisurf.core.parameter.ParameterGroup):
                         self.__dict__[o.name] = o
                     ap += o.parameters_all
 
-            # Search using the base Parameter class for robustness.
-            # FittingParameter is renamed by @register so isinstance against FittingParameter
-            # can be unreliable; searching by base class always works.
+            # The base class: a group may hold plain parameters as well.
             mp = base.find_objects(search_iterable=d, searched_object_type=parameter.Parameter)
             # Constructor-supplied parameters come first: they are the group's
             # own, and clearing ``_parameters`` above has just hidden them from
