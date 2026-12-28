@@ -77,7 +77,7 @@ The buttons under the folder row act on the selected files (click a row, or
 | **CSV** | writes each selected trace (`time_s`, then one column per series, at the current bin window) into a folder you choose |
 | **DOCX** | writes a Word report (name, folder, rating, annotation, trace picture) into the opened folder; needs the optional `python-docx` package and is greyed without it |
 | **Delete** | after a confirmation, moves the selected files and the files that share their name to the `.trash` folder of the opened folder (nothing is deleted for good); the Delete key in the table does the same |
-| **HMM**, **TW**, **NDX** | hand the first selected file to another tool, which opens as a dock beside the Trace Browser: *Intensity Trace* reads and bins it (the bin window and the detector setup are passed on), *TTTR Time Window* queues and previews it with the bin window, ndX opens the burst table (**NDX** first writes it next to the data, in `<name>_TW_<ms>ms`, and opens ndX on that folder). A tool that is already open keeps its dock and takes the new file. They work inside ChiSurf and are greyed when the Trace Browser runs on its own |
+| **Intensity trace**, **Time windows**, **Open in ndX** | hand the first selected file to another tool, which opens as a dock beside the Trace Browser: *Intensity Trace* reads and bins it (the bin window and the detector setup are passed on), *TTTR Time Window* queues and previews it with the bin window, ndX opens the burst table (**Open in ndX** first writes it next to the data, in `<name>_TW_<ms>ms`, and opens ndX on that folder). A tool that is already open keeps its dock and takes the new file. They work inside ChiSurf and are greyed when the Trace Browser runs on its own |
 
 **Help** explains the window and **Guide** walks through the first steps.
 
@@ -97,7 +97,7 @@ Trace Browser runs on its own; inside the ChiSurf window they hand the file on
 :name: fig-22-trace-browser-handoff
 :width: 100%
 
-**HMM** pressed on `m001.spc` in the ChiSurf window: *Intensity trace* opened
+**Intensity trace** pressed on `m001.spc` in the ChiSurf window: *Intensity trace* opened
 as a dock beside the Trace Browser, with the file read and binned at the
 browser's 10 ms and its ALEX detector setup.
 ```

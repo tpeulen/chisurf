@@ -28,7 +28,7 @@ the data (Neyman $\chi^2$); both are discussed in
 ## Open the tools
 
 Every decay tool is a tool of its own under **Spectroscopy → Decay** (ribbon, menu bar and the
-Tools tree). Each opens directly in its own window with its own **?** help and **Guide**.
+Tools tree). Each opens directly in its own window with its own **Help** and **Guide**.
 
 | Tool | Opens from | What it does | Guide |
 |---|---|---|---|

@@ -37,7 +37,7 @@ five-step workflow this guide walks through:
   the top of the rail open a short help (linking back here) and a guided tour.
 
 The other FCS tools are buttons of their own in the same ribbon group, each in its
-own dock with its own **?** help and **Guide**: *2D-FLCS* and *FCS Filter
+own dock with its own **Help** and **Guide**: *2D-FLCS* and *FCS Filter
 Calculator* ({doc}`17_filtered_fcs`), *Lifetime-FCS Simulator*, *Burst-wise FCS*
 ({doc}`16_fret_fcs`) and the *Diffusion/Volume Calculator* (the
 $\tau_D \leftrightarrow D$, volume and concentration calculator,

@@ -594,8 +594,8 @@ measured IRF; a new binning in the setup re-reads the files. **Save VV/VHs** wri
 (`<file>_<channels>.dat`). **IRF model** (Skewed Gaussian, the default; Gaussian; Experimental) is the
 shape that **Auto IRF/background** estimates; changing it re-estimates.
 
-**Opt** searches the VH shift, the sub-bin shifts, the IRF window and the IRF
-thresholds (**Opt iterations** in the **IRF** tab) for the lowest 2I* of the
+**Optimize settings** searches the VH shift, the sub-bin shifts, the IRF window and the IRF
+thresholds (**Optimization iterations** in the **IRF** tab) for the lowest 2I* of the
 current decay: a Latin-hypercube exploration, then a coordinate line search,
 starting from the current settings, so the result is never worse than them. The
 fit window is not searched, because a narrower window lowers 2I* by leaving out

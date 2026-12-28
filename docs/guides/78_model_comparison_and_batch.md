@@ -31,7 +31,7 @@ to 512, fit window channels 55:480) and its donor–acceptor partner
 **Tools → Calculators → 📉 F-Test** (manifest address `Tools:Calculators:F-Test`).
 The toolbar holds **From fit**,
 **Load example** (a simulated two-lifetime decay fitted both ways), **Guide**
-and **?**, which opens the formulas.
+and **Help**, which opens the formulas.
 
 ```{figure} figures/f_test_tool.png
 :name: fig-f-test-tool

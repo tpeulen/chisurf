@@ -22,7 +22,7 @@ the averaging regime), see {ref}`concept-structure-trajectories`.
 
 **Structure → Trajectory** has one ribbon button per tool, each opening its own dock: *Align* (📐), *Convert* (♻️),
 *Energy Calculator* (🔋), *FRET* (🎞️), *Join* (🧷), *Remove Clashed* (💢), *Rotate/Translate* (🔃), *Save Topol* (💾).
-Each has its own **?** help (with the example data below) and **Guide**; a file dropped on a tool's window goes to its
+Each has its own **Help** (with the example data below) and **Guide**; a file dropped on a tool's window goes to its
 trajectory or topology field. A trajectory is usually prepared in the order *Align* → *Remove Clashed* → *FRET*. Each
 tool also runs as its own window from the command line
 (`csg_traj_align`, `csg_traj_convert`, `csg_traj_fret_analysis`, `csg_traj_join`,

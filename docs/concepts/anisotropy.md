@@ -328,12 +328,12 @@ fit are in {doc}`/guides/76_decay_analysis_tools`.
 ## Model summary
 
 This is what the decay models of the experiment TCSPC compute when
-**Polarization** in the box **Anisotropy** is *vv*, *vh* or *vv/vh*. With *vm*
-(magic angle) the box has no effect and the model is the one of
+**Polarization** in the box **Anisotropy** is *VV (parallel)*, *VH (perpendicular)* or
+*VV/VH (both together)*. With *VM (magic angle)* the box has no effect and the model is the one of
 {ref}`concept-tcspc-lifetime-summary`. A fit starts with the polarization
 that the reader recorded for its curve (VV, VH or magic angle). Curves without
-such a record start as *vm* when one is fitted alone, and as *vv* and *vh* in
-turn when two are fitted together.
+such a record start as *VM (magic angle)* when one is fitted alone, and as
+*VV (parallel)* and *VH (perpendicular)* in turn when two are fitted together.
 
 **Assumptions.** All species share one anisotropy decay $r(t)$ (no associated
 anisotropy). $r(t)$ is a sum of exponentials. $G$, $l_1$ and $l_2$ are known
@@ -353,7 +353,7 @@ $$
 
 Each channel then replaces $I(t)$ in the equation of
 {ref}`concept-tcspc-lifetime-summary`: convolution with the IRF, scatter,
-background, pile-up, linearization. The choice *vv/vh* models the sum
+background, pile-up, linearization. The choice *VV/VH (both together)* models the sum
 $F_\mathrm{VV} + F_\mathrm{VH}$ on one time axis, for a detector that records
 both polarizations together. The amplitudes $\beta_j$ used further up on this
 page are $\beta_j = r_0 b_j$.
@@ -362,7 +362,7 @@ page are $\beta_j = r_0 b_j$.
 
 | Name | Symbol | Unit | Meaning |
 |---|---|---|---|
-| **Polarization** | | | which channel the dataset is: *vm* (magic angle), *vv*, *vh*, or *vv/vh* (the sum of both) |
+| **Polarization** | | | which channel the dataset is: *VM (magic angle)*, *VV (parallel)*, *VH (perpendicular)* or *VV/VH (both together)*, the sum of both |
 | `r0` | $r_0$ | 1 | fundamental anisotropy; starts at 0.38, bounded to 0…0.4 |
 | `g` | $G$ | 1 | ratio of the sensitivities, VV over VH; divides the VH channel; starts at **g-factor** of the reader's form (1) |
 | `l1`, `l2` | $l_1$, $l_2$ | 1 | mixing of the polarizations by the objective; start at **l1**, **l2** of the reader's form (0) |
@@ -397,7 +397,7 @@ $l_1 = l_2 = 0.1$: the largest deviation is 0.7 % in VV and 0.3 % in VH (at the
 rising edge, from the integration rule of the convolution). Amplitudes 0.35 and
 0.15 give the same curves as 0.7 and 0.3. With $b$ = 0.6 at 1.5 ns and 0.4 at
 10⁶ ns the curves hold $r$ = 0.1642 and 0.1526 at 4.4 ns and 10.8 ns after the
-pulse (expected 0.1641 and 0.1522). The choice *vv/vh* agrees with the sum of
+pulse (expected 0.1641 and 0.1522). The choice *VV/VH (both together)* agrees with the sum of
 the two equations within 0.5 %. This needs IMP.bff 0.15 or later; earlier
 builds applied $l_1$, $l_2$ after the division by $G$.
 

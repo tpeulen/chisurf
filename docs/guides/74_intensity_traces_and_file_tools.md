@@ -73,7 +73,7 @@ file uses, and every ticked one is its own trace.
 
 ### Find the levels (HMM tab)
 
-1. **HMM Components** — the number of states (1–15). **BIC Elbow** fits one
+1. **Number of states** — the number of states (1–15). **BIC Elbow** fits one
    to 15 states and plots the Bayesian information criterion; take the
    minimum, which is the number of states the data supports. Expect the curve
    to keep falling on a trace with bleaching or drift — that is an assumption
@@ -140,7 +140,7 @@ with a mean dwell of 12 ms — about one transit through the focus.
 ### Open a tool
 
 **File → Data** lists the file tools; each opens in its own window, with its own
-**Guide** and **?** help. A tool whose dependencies are missing fails alone.
+**Help** and **Guide** in the first row of its window. A tool whose dependencies are missing fails alone.
 
 ```{figure} figures/file_tools.png
 :name: fig-file-tools

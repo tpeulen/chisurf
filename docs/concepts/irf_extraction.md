@@ -148,7 +148,7 @@ rate is shifted. A bulk measurement serves otherwise; the count rates of the
 reference and of the bursts are recorded, and a bulk reference at more than
 three times the bursts' rate is warned of (⚠ in the status, the numbers in its
 tooltip and in the calibration report). The shifts are the fit's
-`shift_sp` (VV) and `shift_ss` (VH), fixed; **Opt** refines them within half a
+`shift_sp` (VV) and `shift_ss` (VH), fixed; **Optimize settings** refines them within half a
 bin.
 
 **Three shifts, each a parameter.** A burst fit has three time shifts per
@@ -161,7 +161,7 @@ reference dye; Shift VV/VH the setup's saved value), *Fixed* holds it and is set
 by default, *Result* is what the fit used. Unfixed, the decay fit refines a
 shift within ±0.5 bin of its start (±1 bin for Shift VV/VH, whole bins tried)
 for the lowest 2I*, and the bursts are fitted with the refined value. A start
-typed by hand, or set in the IRF tool, or found by **Opt**, replaces the
+typed by hand, or set in the IRF tool, or found by **Optimize settings**, replaces the
 calibration until **Reset shifts**; the calibration report keeps both the
 calibrated and the used values (`calibrated_vv`, `shift_vv`, `edited`) and the
 reference fit's χ²ᵣ at the shifts used (`used_fit_chi2r`).

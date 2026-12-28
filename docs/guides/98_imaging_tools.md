@@ -40,9 +40,8 @@ description, and the shared **Image:** and **Maps (HDF5):** (none created yet). 
 | Group | Steps |
 | --- | --- |
 | Start | **Setup** (detector channels and PIE windows), **Browser** (choose the photon image) |
-| Resolution, motion and channels | **Resolution** (FRC), **Flow**, **Colocalization** |
 | The numbered per-pixel steps | **1. Intensity**, **2. Number & Brightness**, **3. Mean Micro-Time**, **4. IRF & BG** (optional), **5. Phasor-FLIM**, **6. Pixel-wise MLE** |
-| Below the rule | **CLSM Draw**, **Spot Finder**, **Region MLE** |
+| Below the rule | **Resolution** (FRC), **Flow**, **Colocalization**, **CLSM Draw**, **Spot Finder**, **Region MLE** |
 
 Every listed step consumes the shared context of §3: the Setup's detector windows, the Browser's source, the imaging
 HDF5 or the IRF & BG calibration. Tools that read their own input and take none of it are buttons of their own in
@@ -84,14 +83,17 @@ between sessions. A file dropped on the window goes to the open tool.
   finished maps when you arrive. Changing the detector setup makes those maps stale and they are recomputed with the
   new detector windows; the status line reads *Computing imaging steps in background ...* and then *Imaging steps ready.*
 
-The steps themselves also hand off: **Next** in the Browser hands its image to **1. Intensity**; in the other
-steps it moves on to the next one (Resolution, then the numbered steps), skipping Flow, Colocalization and the steps below the rule.
+There is one **Next**, at the bottom right. From the Browser it hands the image to **1. Intensity**; from a numbered
+step it hands the file and the imaging HDF5 to the next one. The calibration of **4. IRF & BG** is handed on when the
+step is left, also by a click in the list. The steps below the rule are not part of this walk and are not computed by
+**Run remaining**.
 
 ## 5. Help and the guided tour
 
 **Help** explains how setup, calibration and the shared HDF5 are propagated. **Guide** walks through the list, the
-search, Setup, Browser, Next and the shared **Image:** line; it waits for you to click the tools it points at. Each tool has
-its own **Help** and **Guide**.
+search, Setup, Browser, Next and the shared **Image:** line; it waits for you to click the tools it points at. **Help**,
+**Guide** and **Load example** at the top left belong to Image Tools as a whole. Beside the name of the open step,
+**Step help** and **Step guide** open the help and the tour of that step.
 
 ## See also
 
