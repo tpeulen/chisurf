@@ -42,3 +42,20 @@ def test_the_three_distances_are_ordered(pair):
     donor, acceptor = pair
     rmp, rda, rda_e = donor.dRmp(acceptor), donor.dRDA(acceptor), donor.dRDAE(acceptor, 52.0)
     assert rmp < rda < rda_e
+
+
+def test_a_buried_label_has_no_distance():
+    """148L, residue 27 CB, has no accessible volume. Its <R_DA> to residue 150 was 58.3 A,
+    the distance of the other volume from the origin of the coordinates."""
+    pytest.importorskip("IMP.bff")
+    from chisurf.core.structure import Structure
+    from chisurf.core.structure.av import BasicAV
+
+    structure = Structure(filename=str(PDB))
+    kw = dict(linker_length=20.0, linker_width=4.5, radius1=3.5, simulation_type="AV1", atom_name="CB")
+    buried = BasicAV(structure, residue_seq_number=27, **kw)
+    free = BasicAV(structure, residue_seq_number=150, **kw)
+    assert len(buried.points) == 0 and len(free.points) > 0
+    for a, b in ((buried, free), (free, buried), (buried, buried)):
+        got = (a.dRmp(b), a.dRDA(b), a.dRDAE(b, 52.0), a.widthRDA(b))
+        assert np.isnan(got).all(), got

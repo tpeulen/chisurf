@@ -32,7 +32,7 @@ class DistanceEvaluator(Evaluator):
         av1 = av_cache.get(self.position1)
         av2 = av_cache.get(self.position2)
         if av1 is None or av2 is None or not av1.has_volume or not av2.has_volume:
-            val = 0.0
+            val = float("nan")  # an empty volume has no distance
         else:
             from ..core.distance import model_distance
 
@@ -67,7 +67,9 @@ class DistanceDistributionEvaluator(Evaluator):
         av1 = av_cache.get(self.position1)
         av2 = av_cache.get(self.position2)
         if av1 is None or av2 is None or not av1.has_volume or not av2.has_volume:
-            return EvaluatorResult(self.name, 0.0, "Å", {"histogram": [], "bin_edges": []})
+            return EvaluatorResult(
+                self.name, float("nan"), "Å", {"histogram": [], "bin_edges": []}
+            )
 
         from ..core.distance import average_distance, histogram_rda
 

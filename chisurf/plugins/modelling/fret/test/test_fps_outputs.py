@@ -12,12 +12,15 @@ All pure numpy — no IMP, AV backend, or external data.
 
 from __future__ import annotations
 
+import os
+
 import numpy as np
 import pytest
 
 from ..core.av import AccessibleVolume
 from ..core.io import compute_rmsd
 from ..core.results import (
+    ScreeningResult,
     SimulationResult,
     write_chi2_table,
     write_pymol_pml,
@@ -28,8 +31,13 @@ from ..evaluators import (
     AVSphereOverlapEvaluator,
     AVVolumeEvaluator,
     Chi2ContributionEvaluator,
+    Chi2Evaluator,
     DistanceDistributionEvaluator,
+    DistanceEvaluator,
+    FretEfficiencyEvaluator,
     PositionEvaluator,
+    ReducedChi2Evaluator,
+    WeightedResidualEvaluator,
 )
 
 
@@ -215,11 +223,61 @@ def test_chi2_contribution_single_distance():
 
 
 def test_evaluator_missing_position_degrades():
-    # any av_cache evaluator returns a zero result rather than raising on a missing AV
-    for ev in (
-        AVVolumeEvaluator("v", "missing"),
-        AVSizeEvaluator("s", "missing"),
-        Chi2ContributionEvaluator("c", "missing", "B", 6.0, 2.0, 2.0),
-    ):
+    # a missing AV has no size; it does not raise
+    for ev in (AVVolumeEvaluator("v", "missing"), AVSizeEvaluator("s", "missing")):
         res = ev.evaluate({"B": _make_av([[0.0, 0.0, 0.0]])})
         assert res.value == pytest.approx(0.0)
+
+
+def test_no_number_stands_for_the_distance_to_an_empty_volume():
+    """Zero was the answer until 2026-12: 0 A, an efficiency of 0, a perfect chi-square."""
+    empty = _make_av([[0.0, 0.0, 0.0]])
+    empty.points = np.zeros((0, 4))
+    full = _make_av([[6.0, 0.0, 0.0]])
+    for cache in ({"A": empty, "B": full}, {"A": full, "B": empty}, {"B": full}):
+        for ev in (
+            DistanceEvaluator("d", "A", "B"),
+            DistanceDistributionEvaluator("p", "A", "B"),
+            FretEfficiencyEvaluator("e", "A", "B"),
+            WeightedResidualEvaluator("r", "A", "B", 6.0, 2.0, 2.0),
+            Chi2ContributionEvaluator("c", "A", "B", 6.0, 2.0, 2.0),
+        ):
+            assert np.isnan(ev.evaluate(cache).value), ev.name
+
+
+@pytest.mark.parametrize("total", [Chi2Evaluator, ReducedChi2Evaluator])
+def test_a_chi2_says_how_many_pairs_it_lacks(total):
+    empty = _make_av([[0.0, 0.0, 0.0]])
+    empty.points = np.zeros((0, 4))
+    cache = {"A": _make_av([[0.0, 0.0, 0.0]]), "B": _make_av([[8.0, 0.0, 0.0]]), "C": empty}
+    restraint = {"distance": 6.0, "error_neg": 2.0, "error_pos": 2.0, "distance_type": "Rmp"}
+    ab, ac = (dict(restraint, position1="A", position2=other) for other in "BC")
+    whole = total("t", [ab]).evaluate(cache)
+    assert whole.value == pytest.approx(1.0) and whole.extra["n_missing"] == 0
+    part = total("t", [ab, ac]).evaluate(cache)
+    assert part.value == pytest.approx(1.0) and part.extra["n_missing"] == 1
+    assert np.isnan(total("t", [ac]).evaluate(cache).value)
+
+
+def test_a_table_of_chi2_leaves_a_missing_pair_out_of_the_sum(tmp_path):
+    """A missing distance was written as -1 A and scored as such."""
+    distances = {k: {"distance": 48.0, "error_neg": 2.0, "error_pos": 2.0} for k in ("DA1", "DA2")}
+    sims = [SimulationResult(model_distances={"DA1": 50.0, "DA2": float("nan")})]
+    path = tmp_path / "chi2.txt"
+    write_chi2_table(sims, distances, None, str(path))
+    assert path.read_text(encoding="utf-8").splitlines()[1].split("\t") == ["0", "1.0000", "nan", "1.0000"]
+
+
+def test_a_structure_with_missing_pairs_is_not_ranked_first(monkeypatch, tmp_path):
+    from ..core import screening
+
+    for name in ("complete.pdb", "missing.pdb"):
+        (tmp_path / name).write_text("END\n", encoding="utf-8")
+
+    def scored(path, *args, **kwargs):
+        missing = os.path.basename(path) == "missing.pdb"
+        return ScreeningResult(filename=os.path.basename(path), chi2=0.0 if missing else 5.0, n_nan=int(missing))
+
+    monkeypatch.setattr(screening, "score_single_structure", scored)
+    ranked = screening.screen_structure_library(str(tmp_path), {}, {})
+    assert [r.filename for r in ranked] == ["complete.pdb", "missing.pdb"]
