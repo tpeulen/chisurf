@@ -184,6 +184,10 @@ Corrected calculations. A result computed before differs by the amount given.
   A region of any shape gives the amplitude of the full image.
 - **Image correlation of dim or small images.** The map was normalised only when its values were
   large: images of 0.02 counts per pixel gave N = 1.3 for 2.0, images of 0.01 gave 6.0.
+- **Split and convert** to a format with fewer micro-time channels joins channels until they fit. All
+  photons beyond the last channel of the new format were put into that channel (27 % of the photons
+  from an HT3 file with 1 ps channels to SPC-130). The original is deleted, where asked for, only
+  after every written file was read back.
 - **Batch analysis** fits the files that were chosen. It fitted the last dataset of the session and
   reported it under each file's name; batch results made before should be repeated.
 - **Image browser and "Open in ndX"**: a photon on the border of two time windows counts once
@@ -303,6 +307,13 @@ Corrected calculations. A result computed before differs by the amount given.
 
 ### Added
 
+- **Start page** in the workspace: add data, load an example or open a project, with one sentence for
+  each kind of analysis and the next step.
+- **Help, Guide and Load example** stand in the first row of every tool. New examples: the whole burst
+  workflow, intensity, micro-time and phasor images, the CLSM generator.
+- **Greyed buttons say what they need** in their tooltip; empty plots say what fills them.
+- **Stop for calculations** in the image tools, in the lifetime-FCS simulator and on the busy card.
+  *Run remaining* reports what ran and why a step could not.
 - **Tables scroll inside their own height**, with the header row staying in view, and an empty table says
   why it is empty. All header rows look the same.
 - **Plots of many points** draw 4 to 13 times faster, and dense areas show all samples.
@@ -404,6 +415,14 @@ Corrected calculations. A result computed before differs by the amount given.
 
 ### Fixed
 
+- **Imaging Tools read PTU images whatever the unsaved setup says.** Such an image was refused or read as
+  SPC-130.
+- **ALEX Suite**: the run of the automatic analysis is found by the later steps; the 2CDE map holds every burst.
+- **ebFRET** no longer needs a moving mouse to go on.
+- **Light theme**: measured curves that were white are visible.
+- **A measurement can be added** while the configured MMFDB database is absent.
+- **LUT tools**: the channel plot is drawn 40 times faster.
+- **Guides** go on past a control that is greyed.
 - **Pixel MLE of long scans** works at full time resolution: 1.6 GB of memory instead of 172 GB for a scan of
   40 frames. New switch *Sum frames*.
 - **FCS filter calculator** refuses a detector without photons in the file; it took the photons of all
@@ -636,6 +655,10 @@ Corrected calculations. A result computed before differs by the amount given.
 
 ### Changed
 
+- **Units in round brackets** and written-out labels in all tools; fits are listed by the name of their
+  model; the detector setup has one name.
+- **Messages are sentences**; files are shown by name, with the path as the tooltip.
+- **The legend of a plot** takes the corner with the least data.
 - **Accessible volumes use IMP.bff's faster link search by default.** Volumes are
   about 4 to 11 % smaller than with the search of the FPS program and mean dye
   positions move by up to 0.4 A; quenching estimates of a site can change a lot.

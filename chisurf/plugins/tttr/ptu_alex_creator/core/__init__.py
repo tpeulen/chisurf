@@ -15,6 +15,7 @@ import numpy as np
 import tttrlib
 
 from chisurf.core.fluorescence.excitation.alex import validate_alex_period
+from chisurf.plugins.core.formats.micro_time import largest_storable_micro_time
 from chisurf.plugins.core.formats.staging import names_other_format, open_tttr
 
 #: container name → (file-extension stem, record-type id, container id).
@@ -162,33 +163,13 @@ def _write(tttr: tttrlib.TTTR, out_path: str, output_format: str, input_format: 
 def _validate_output_microtimes(tttr: tttrlib.TTTR, header) -> None:
     """Refuse phase truncation or loss in the effective output record type.
 
-    Photon-HDF5 stores decoded uint16 arrays. Fixed-width photon records use
-    the widths declared in tttrlib's TTTRRecordTypes.h; T2, SM and CZ have no
-    microtime payload. Validate before opening or creating any output file.
+    T2, SM and CZ records have no micro time. Validate before opening or creating any output file.
     """
     phase = np.asarray(tttr.micro_times)
-    if not phase.size or int(header.tttr_container_type) == 5:
+    if not phase.size:
         return
-    limits = {
-        3: 32767,
-        4: 32767,
-        5: 4095,
-        7: 4095,
-        8: 255,
-        9: 4095,
-        12: 32767,
-        14: 32767,
-        15: 4095,
-        16: 4095,
-        1: 0,
-        2: 0,
-        6: 0,
-        10: 0,
-        11: 0,
-        13: 0,
-    }
     record = int(header.tttr_record_type)
-    limit = limits.get(record)
+    limit = largest_storable_micro_time(header)
     if limit is None:
         raise ValueError(f"Cannot verify ALEX phase capacity for record type {record}.")
     largest = int(phase.max())

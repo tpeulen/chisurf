@@ -87071,6 +87071,162 @@ s (κ): structure parameter (z0 / w0)</source>
             <source>C/C0 is the number of acceptors within R0 of a donor, the fitted quantity. R0 defines C0 and gives the density. τD(0) is the donor lifetime that belongs to R0; it is not tied to the lifetimes of the box Lifetimes.</source>
             <translation>C/C0 ist die Zahl der Akzeptoren im Abstand R0 um einen Donor, die angepasste Größe. R0 legt C0 fest und ergibt die Dichte. τD(0) ist die Donor-Lebensdauer, die zu R0 gehört; sie ist nicht an die Lebensdauern im Feld „Lebensdauern“ gekoppelt.</translation>
         </message>
+        <message>
+            <source>Add up all frames of the scan and fit one image. Off: every frame is fitted on its own and needs the minimum photons by itself.</source>
+            <translation>Alle Bilder des Scans addieren und ein Bild anpassen. Aus: Jedes Bild wird für sich angepasst und braucht allein die Mindestzahl an Photonen.</translation>
+        </message>
+        <message>
+            <source>How the photons are sorted into pixels. auto and fast: all at once; loop: pixel by pixel, slow, for comparison. The result is the same.</source>
+            <translation>Wie die Photonen den Pixeln zugeordnet werden. auto und fast: alle auf einmal; loop: Pixel für Pixel, langsam, zum Vergleich. Das Ergebnis ist dasselbe.</translation>
+        </message>
+        <message>
+            <source>Sum frames</source>
+            <translation>Bilder summieren</translation>
+        </message>
+        <message>
+            <source>How many micro-time channels are joined into one. More are joined if the output format holds fewer channels.</source>
+            <translation>Wie viele Mikrozeit-Kanäle zu einem zusammengefasst werden. Es werden mehr zusammengefasst, wenn das Ausgabeformat weniger Kanäle hat.</translation>
+        </message>
+        <message>
+            <source>Choose photon files in step 2 to see the folded phase.</source>
+            <translation>In Schritt 2 Photonendateien wählen, um die gefaltete Phase zu sehen.</translation>
+        </message>
+        <message>
+            <source>Press Fit first.</source>
+            <translation>Zuerst „Anpassung“ drücken.</translation>
+        </message>
+        <message>
+            <source>No file is picked.</source>
+            <translation>Es ist keine Datei gewählt.</translation>
+        </message>
+        <message>
+            <source>Pick a trace in the Input section first, or press Load example.</source>
+            <translation>Zuerst im Abschnitt Eingabe eine Spur wählen oder das Beispiel laden.</translation>
+        </message>
+        <message>
+            <source>Nothing is running.</source>
+            <translation>Es läuft nichts.</translation>
+        </message>
+        <message>
+            <source>Press Calculate Emission Intensity first.</source>
+            <translation>Zuerst die Emissionsintensität berechnen.</translation>
+        </message>
+        <message>
+            <source>Select an element in the graph first.</source>
+            <translation>Zuerst ein Element im Graphen auswählen.</translation>
+        </message>
+        <message>
+            <source>Select an element in the list first.</source>
+            <translation>Zuerst ein Element in der Liste auswählen.</translation>
+        </message>
+        <message>
+            <source>Select a link in the list first.</source>
+            <translation>Zuerst eine Verbindung in der Liste auswählen.</translation>
+        </message>
+        <message>
+            <source>No filters are calculated yet.</source>
+            <translation>Es sind noch keine Filter berechnet.</translation>
+        </message>
+        <message>
+            <source>This parameter is not linked.</source>
+            <translation>Dieser Parameter ist nicht verknüpft.</translation>
+        </message>
+        <message>
+            <source>Select a component in the table first.</source>
+            <translation>Zuerst eine Komponente in der Tabelle auswählen.</translation>
+        </message>
+        <message>
+            <source>Select a parameter in the table first.</source>
+            <translation>Zuerst einen Parameter in der Tabelle auswählen.</translation>
+        </message>
+        <message>
+            <source>Press Run first.</source>
+            <translation>Zuerst „Ausführen“ drücken.</translation>
+        </message>
+        <message>
+            <source>Pick a photon stream in the Input section first.</source>
+            <translation>Zuerst im Abschnitt Eingabe einen Photonenstrom wählen.</translation>
+        </message>
+        <message>
+            <source>Pick an image in the Input section first.</source>
+            <translation>Zuerst im Abschnitt Eingabe ein Bild wählen.</translation>
+        </message>
+        <message>
+            <source>Press Measure first.</source>
+            <translation>Zuerst „Messen“ drücken.</translation>
+        </message>
+        <message>
+            <source>Press Map flow first.</source>
+            <translation>Zuerst „Fluss abbilden“ drücken.</translation>
+        </message>
+        <message>
+            <source>There is no gate yet: draw one on the parameter plane.</source>
+            <translation>Es gibt noch kein Gate: eines in der Parameterebene zeichnen.</translation>
+        </message>
+        <message>
+            <source>Press Track first.</source>
+            <translation>Zuerst „Verfolgen“ drücken.</translation>
+        </message>
+        <message>
+            <source>Temperature (K)</source>
+            <translation>Temperatur (K)</translation>
+        </message>
+        <message>
+            <source>Ionic strength (mM)</source>
+            <translation>Ionenstärke (mM)</translation>
+        </message>
+        <message>
+            <source>Sample temperature in kelvin.</source>
+            <translation>Probentemperatur in Kelvin.</translation>
+        </message>
+        <message>
+            <source>Ionic strength in millimolar.</source>
+            <translation>Ionenstärke in Millimolar.</translation>
+        </message>
+        <message>
+            <source>Index</source>
+            <translation>Index</translation>
+        </message>
+        <message>
+            <source>No flat region found. Drag the orange region over the flat part of the histogram, or use a file recorded with constant light and more photons.</source>
+            <translation>Kein flacher Bereich gefunden. Ziehen Sie den orangefarbenen Bereich über den flachen Teil des Histogramms, oder verwenden Sie eine Datei, die mit konstantem Licht und mehr Photonen aufgenommen wurde.</translation>
+        </message>
+        <message>
+            <source>Now pick the topology: this trajectory does not name its atoms.</source>
+            <translation>Wählen Sie nun die Topologie: Diese Trajektorie nennt ihre Atome nicht.</translation>
+        </message>
+        <message>
+            <source>One site</source>
+            <translation>Eine Bindungsstelle</translation>
+        </message>
+        <message>
+            <source>Bg total (kHz)</source>
+            <translation>Bg gesamt (kHz)</translation>
+        </message>
+        <message>
+            <source>x (px)</source>
+            <translation>x (px)</translation>
+        </message>
+        <message>
+            <source>y (px)</source>
+            <translation>y (px)</translation>
+        </message>
+        <message>
+            <source>Micro-time channel (bin)</source>
+            <translation>Mikrozeit-Kanal (Bin)</translation>
+        </message>
+        <message>
+            <source>x (Å)</source>
+            <translation>x (Å)</translation>
+        </message>
+        <message>
+            <source>y (Å)</source>
+            <translation>y (Å)</translation>
+        </message>
+        <message>
+            <source>z (Å)</source>
+            <translation>z (Å)</translation>
+        </message>
     </context>
     <context>
         <name>SimulationSetup</name>

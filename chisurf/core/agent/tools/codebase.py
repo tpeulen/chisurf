@@ -152,7 +152,8 @@ def read_api_source(
 @registry.add(
     name="list_plugins",
     description=(
-        "List ChiSurf's plugins with what each one is for.\n"
+        "List ChiSurf's plugins: all names without a query; with one, what each "
+        "match is for and how to call it.\n"
         "The quickest way to find a worked example: a new plugin is best "
         "written by reading the closest existing one."
     ),
@@ -168,7 +169,11 @@ def read_api_source(
     safety=SAFETY_READ,
 )
 def list_plugins(context: AgentContext, query: str = "") -> dict[str, Any]:
-    """List the plugin manifests found in the source tree."""
+    """List the plugin manifests found in the source tree.
+
+    All of them in full are four times what a result may hold, so without a query
+    only the names are given.
+    """
     import json
 
     from chisurf.core.agent.knowledge import repository_root
@@ -207,7 +212,14 @@ def list_plugins(context: AgentContext, query: str = "") -> dict[str, Any]:
             f"no plugin matches {query!r}. Call list_plugins with no query to "
             f"see all of them, or search the source with search_api."
         )
-    result: dict[str, Any] = {"ok": True, "n_plugins": len(plugins), "plugins": plugins[:60]}
+    result: dict[str, Any] = {"ok": True, "n_plugins": len(plugins)}
+    if not wanted:
+        result["next_step"] = (
+            "Call list_plugins again with a query (a name or a topic) for the "
+            "description of the matches and how to call them."
+        )
+        result["plugins"] = {entry["id"]: entry["display_name"] for entry in plugins}
+        return result
     # Most manifests declare a method's name and summary but leave its
     # parameter schema empty, so the names alone are not enough to call one.
     if any(entry.get("rpc_methods") for entry in plugins):
@@ -217,6 +229,19 @@ def list_plugins(context: AgentContext, query: str = "") -> dict[str, Any]:
             "plugin's core/api module, then read_api_source — and call that "
             "function directly with run_python."
         )
+    # As many as fit, with room for the rest of the result.
+    room = context.max_result_chars - 1000
+    shown: list[dict] = []
+    for entry in plugins:
+        room -= len(json.dumps(entry, default=str)) + 2
+        if room < 0 and shown:
+            break
+        shown.append(entry)
+    if len(shown) < len(plugins):
+        result["n_shown"] = len(shown)
+        result["n_not_shown"] = len(plugins) - len(shown)
+        result["to_see_the_rest"] = "Ask with a narrower query."
+    result["plugins"] = shown
     return result
 
 

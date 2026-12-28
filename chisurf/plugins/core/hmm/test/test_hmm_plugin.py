@@ -158,3 +158,55 @@ def test_cli_fits_a_text_trace(tmp_path):
     result = CliRunner().invoke(cli, ["fit", str(path), "--states", "2", "-o", str(out)])
     assert result.exit_code == 0, result.output
     assert len(json.loads(out.read_text())["states"]) == 800
+
+
+def test_the_trace_the_trace_browser_writes_is_read_without_time_and_state(tmp_path):
+    """Its header stopped the reader; without it, the time counted as a channel."""
+    from chisurf.plugins.core.hmm.api.io import load_trace
+    from chisurf.plugins.tttr.intensity_trace.model import IntensityTraceModel
+
+    rng = np.random.default_rng(1)
+    model = IntensityTraceModel()
+    model.counts = rng.poisson([40, 9], (500, 2)).astype(float)
+    model.time_axis = np.arange(500) * 0.001
+    model.labels = ["green", "red (µ)"]
+    model.states = np.zeros(500, dtype=int)
+    path = model.save_traces(tmp_path / "m_traces.csv")
+    np.testing.assert_allclose(load_trace(str(path)), model.counts)
+
+    plain = tmp_path / "plain.txt"  # no header, one channel: as before
+    np.savetxt(plain, model.counts[:, 0])
+    np.testing.assert_allclose(load_trace(str(plain)), model.counts[:, :1])
+
+    only_states = tmp_path / "state_traj.csv"
+    only_states.write_text("time_s,HMM_State\n0.0,1\n0.001,0\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="no detection channel"):
+        load_trace(str(only_states))
+
+
+def test_the_reason_a_file_was_not_read_stays_on_screen(tmp_path):
+    from chisurf.plugins.core.hmm.gui.view_model import HmmViewModel
+
+    good, _ = make_trace(400)
+    np.savetxt(tmp_path / "good.csv", good, delimiter=",")
+    (tmp_path / "bad.csv").write_text("a,b\nx,y\n", encoding="utf-8")
+    model = HmmViewModel()
+    model.files = [str(tmp_path / "bad.csv")]
+    model.run()
+    assert "Cannot read bad.csv" in model.info_html()
+    model.run_scan()
+    assert "Cannot read bad.csv" in model.info_html()
+    model.files = [str(tmp_path / "bad.csv"), str(tmp_path / "good.csv")]
+    model.load()
+    model.run()
+    assert "log L" in model.info_html() and "Cannot read bad.csv" in model.info_html()
+
+
+def test_a_bin_width_of_zero_is_refused():
+    """It became 1e-12 s, and every dwell time and rate followed it."""
+    from chisurf.plugins.core.hmm.gui.view_model import HmmViewModel
+
+    model = HmmViewModel()
+    model.time_step = 1e-7
+    model.time_step = 0.0
+    assert model.time_step == 1e-7

@@ -802,7 +802,7 @@ class ImagingToolsApp(ImApp):
             if hdf5:
                 im.same_line()
                 im.text_unformatted("    " + hdf5)
-                im.set_item_tooltip(self._pipeline["hdf5"])
+                im.set_item_tooltip(maps)
             if self.error:
                 im.text_wrapped(self.error)
             self.item_rects["description"] = im.get_item_rect()

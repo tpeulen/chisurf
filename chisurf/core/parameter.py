@@ -778,21 +778,14 @@ class Parameter(chisurf.core.base.Base):
         save/load: ``value``, ``bounds_on``, ``bounds`` and ``fixed``.
         """
         try:
-            lb, ub = self.bounds
-        except Exception:
-            lb, ub = float("-inf"), float("inf")
-        # An unbounded port reports ``None`` bounds; normalise to +/-inf so the
-        # state stays a pair of plain floats.
-        lb = float("-inf") if lb is None else float(lb)
-        ub = float("inf") if ub is None else float(ub)
-        try:
             desc = getattr(self, "description", "")
         except Exception:
             desc = ""
         state = {
             "value": float(self.value),
             "bounds_on": bool(self.bounds_on),
-            "bounds": [lb, ub],
+            # The stored pair: ``self.bounds`` is (None, None) while they are off.
+            "bounds": [self.lb, self.ub],
             "fixed": bool(self.fixed),
             "description": str(desc),
         }

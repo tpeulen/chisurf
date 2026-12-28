@@ -26,7 +26,14 @@ from mmfdb.provenance.compute_spec import (
     get_replay_executor,
 )
 
-from chisurf.core.pipeline.model import Pipeline, topological_order, validate_pipeline
+from chisurf.core.pipeline.model import (
+    Pipeline,
+    PipelineNode,
+    PipelineValidationError,
+    topological_order,
+    validate_pipeline,
+)
+from chisurf.core.transform.transformer import get_transformer_for_operation
 
 
 @dataclass
@@ -53,6 +60,51 @@ class PipelineRun:
         return [aid for ids in self.node_outputs.values() for aid in ids]
 
 
+def _sources(pipeline: Pipeline, node: PipelineNode, external: list, made: Mapping) -> list[Any]:
+    """The artifacts of *node* in the order of its input ports.
+
+    An executor takes its inputs by position. The order in which the edges were
+    written down says nothing about the port they lead to.
+    """
+    edges = pipeline.incoming(node.name)
+    transformer = get_transformer_for_operation(node.operation_type)
+    if transformer is None:
+        return [*external, *(aid for edge in edges for aid in made.get(edge.source, []))]
+    ids: list[Any] = []
+    for port in transformer.input_spec:
+        wired = [edge for edge in edges if edge.target_port == port.name]
+        if wired:
+            ids.extend(aid for edge in wired for aid in made.get(edge.source, []))
+        else:  # the first port without a wire takes what comes from outside
+            ids.extend(external)
+            external = []
+    return [*ids, *external]
+
+
+def _check_feeding(pipeline: Pipeline, inputs: Mapping[str, list[str]]) -> None:
+    """Refuse a run with an input that is missing, misnamed or cannot be told apart."""
+    names = [node.name for node in pipeline.nodes]
+    for name in inputs:
+        if name not in names:
+            raise PipelineValidationError(f"inputs for {name!r}: the nodes are {', '.join(names)}")
+    for node in pipeline.nodes:
+        transformer = get_transformer_for_operation(node.operation_type)
+        if transformer is None:
+            continue
+        wired = {edge.target_port for edge in pipeline.incoming(node.name)}
+        open_ports = [port for port in transformer.input_spec if port.name not in wired]
+        required = [port.name for port in open_ports if port.required]
+        if len(inputs.get(node.name) or ()) < len(required):
+            raise PipelineValidationError(
+                f"node {node.name!r} has no input for {', '.join(map(repr, required))}"
+            )
+        if len(transformer.output_spec) > 1 and any(e.source == node.name for e in pipeline.edges):
+            raise PipelineValidationError(
+                f"node {node.name!r} has {len(transformer.output_spec)} outputs; "
+                "a run passes on one output of a node"
+            )
+
+
 def run_pipeline(
     pipeline: Pipeline,
     inputs: Mapping[str, list[str]],
@@ -72,7 +124,8 @@ def run_pipeline(
     db:
         An MMFDB handle passed to each replay executor.
     validate:
-        Re-validate composition (type-checked edges, acyclicity) before running.
+        Check the composition (type-checked edges, acyclicity) and that every
+        required input is given before running.
 
     Each node, in topological order, gathers its source artifact ids (external inputs
     for source nodes plus the outputs of upstream nodes), is run by its registered
@@ -82,13 +135,11 @@ def run_pipeline(
     """
     if validate:
         validate_pipeline(pipeline)
+        _check_feeding(pipeline, inputs)
 
     run = PipelineRun(pipeline_name=pipeline.name)
     for node in topological_order(pipeline):
-        source_ids: list[str] = list(inputs.get(node.name, []))
-        for edge in pipeline.incoming(node.name):
-            source_ids.extend(run.node_outputs.get(edge.source, []))
-
+        source_ids = _sources(pipeline, node, list(inputs.get(node.name, [])), run.node_outputs)
         executor = get_replay_executor(node.operation_type)
         if executor is None:
             raise NoReplayExecutorError(

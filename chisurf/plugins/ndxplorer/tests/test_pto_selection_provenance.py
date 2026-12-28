@@ -9,6 +9,7 @@ import numpy as np
 import pytest
 import tttrlib
 
+from chisurf.plugins.core.formats.address import join_address
 from chisurf.plugins.ndxplorer.selection_provenance import (
     persist_burst_selection,
     read_burst_selection,
@@ -192,7 +193,7 @@ def test_saved_selection_is_registered_under_the_source_burst(monkeypatch, tmp_p
     register_burst_selection(artifact, str(tmp_path / "m.pto" / "run"))
     assert calls == [
         (
-            str(tmp_path / "m.pto" / "ndx_selection/hash"),
+            join_address(tmp_path / "m.pto", "ndx_selection/hash"),
             {"kind": "burst_ids", "result_of": "burst-uid", "name": "Burst IDs"},
         )
     ]

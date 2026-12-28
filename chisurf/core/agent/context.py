@@ -42,8 +42,8 @@ class AgentContext:
         Directory that relative paths are resolved against.
     allow_code_execution : bool
         Whether the ``run_python`` tool may run.
-    code_timeout_s : float
-        Wall-clock limit for a single ``run_python`` call.
+    code_timeout_s : float, optional
+        Wall-clock limit for a single ``run_python`` call; ``None`` means no limit.
     max_result_chars : int
         Tool results longer than this are truncated before being sent to the
         model, so one verbose result cannot blow the context window.
@@ -56,11 +56,13 @@ class AgentContext:
 
     working_directory: str = "."
     allow_code_execution: bool = True
-    code_timeout_s: float = 60.0
+    code_timeout_s: float | None = None
     max_result_chars: int = 8000
     confirm: ConfirmCallback | None = None
     event_callback: EventCallback | None = None
     extras: dict[str, Any] = field(default_factory=dict)
+    #: Stops the code that runs now, with a reason; ``None`` while none runs.
+    stop_code: Callable[[str], None] | None = field(default=None, repr=False)
 
     # ── infrastructure ────────────────────────────────────────────────
 

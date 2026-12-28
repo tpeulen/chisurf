@@ -16,12 +16,15 @@ and the confirmation callback.
 from __future__ import annotations
 
 import contextlib
+import ctypes
 import io
 import logging
 import os
 import pathlib
+import threading
 import time
 import traceback
+from collections.abc import Iterator
 from typing import Any
 
 from chisurf.core.agent.context import AgentContext
@@ -46,6 +49,54 @@ fit.model.parameters_all_dict, a name -> parameter mapping where each parameter
 has .value, .fixed and .error_estimate.
 Import anything else normally (pandas, tttrlib, chisurf.plugins...); there is no
 chisurf.data module."""
+
+
+class CodeStopped(BaseException):
+    """Ends a snippet from outside. No ``Exception``: the snippet's own handlers let it pass."""
+
+
+@contextlib.contextmanager
+def _stoppable(context: AgentContext) -> Iterator[list[str]]:
+    """Let :attr:`AgentContext.stop_code` and the time limit end the code of this block.
+
+    The interpreter raises :class:`CodeStopped` in this thread at the next Python
+    instruction, so a loop ends at once and a long call into a compiled library ends
+    when it returns.
+
+    Yields
+    ------
+    list of str
+        Empty, or the reason once the code was stopped.
+    """
+    thread, lock = ctypes.c_ulong(threading.get_ident()), threading.Lock()
+    reasons: list[str] = []
+    running = True
+
+    def stop(reason: str) -> None:
+        with lock:
+            if running and not reasons:
+                reasons.append(reason)
+                ctypes.pythonapi.PyThreadState_SetAsyncExc(thread, ctypes.py_object(CodeStopped))
+
+    limit = context.code_timeout_s
+    timer = (
+        threading.Timer(limit or 0.0, stop, (f"stopped at the time limit of {limit:g} s",))
+        if limit
+        else None
+    )
+    context.stop_code = stop
+    if timer is not None:
+        timer.daemon = True
+        timer.start()
+    try:
+        yield reasons
+    finally:
+        with lock:
+            running = False
+            ctypes.pythonapi.PyThreadState_SetAsyncExc(thread, None)
+        context.stop_code = None
+        if timer is not None:
+            timer.cancel()
 
 
 def build_namespace(context: AgentContext) -> dict[str, Any]:
@@ -163,8 +214,10 @@ def run_python(
     stdout, stderr = io.StringIO(), io.StringIO()
     started = time.perf_counter()
     error: str | None = None
+    stopped: list[str] = []
     try:
         with (
+            _stoppable(context) as stopped,
             working_directory(context),
             contextlib.redirect_stdout(stdout),
             contextlib.redirect_stderr(stderr),
@@ -172,6 +225,8 @@ def run_python(
             exec(compile(str(code), "<agent>", "exec"), namespace)  # noqa: S102
     except BaseException as exception:  # noqa: BLE001 - reported back to the model
         error = "".join(traceback.format_exception_only(type(exception), exception)).strip()
+        if isinstance(exception, CodeStopped):
+            error = "the code was " + (stopped[0] if stopped else "stopped")
         logger.debug("run_python failed", exc_info=True)
 
     elapsed_ms = int((time.perf_counter() - started) * 1000)

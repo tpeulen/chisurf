@@ -253,6 +253,103 @@ def test_record_and_get_pipeline_run_groups_the_chain(db, fake_executors, tmp_pa
     assert len(stored["operation_ids"]) == 2
 
 
+@pytest.mark.parametrize("inputs", [{"shft": ["raw"]}, {}, {"shift": []}])
+def test_a_missing_or_misnamed_input_is_named(db, fake_executors, inputs):
+    """It ended in the executor of the step: "tuple index out of range"."""
+    with pytest.raises(PipelineValidationError, match="shift"):
+        run_pipeline(_canonical_pipeline(), inputs=inputs, db=db)
+
+
+@pytest.fixture
+def two_port_step(monkeypatch):
+    """A step with the inputs "signal" and "background", and what its executor was given."""
+    from types import SimpleNamespace
+
+    from chisurf.core.transform import transformer as registry
+
+    ports = [registry.PortSpec(name, ("processed_data",)) for name in ("signal", "background")]
+    step = SimpleNamespace(
+        transformer_id="test.subtract",
+        operation_type="test_subtract",
+        input_spec=ports,
+        output_spec=[registry.PortSpec("difference", ("processed_data",))],
+    )
+    monkeypatch.setitem(registry._REGISTRY, step.transformer_id, step)
+    given = []
+
+    def execute(spec, database):
+        given.append(spec.source_artifact_ids)
+        return "difference"  # not registered: the order is all this is about
+
+    register_replay_executor("test_subtract", execute)
+    yield step, given
+    unregister_replay_executor("test_subtract")
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_inputs_arrive_in_the_order_of_the_ports(
+    db, fake_executors, two_port_step, tmp_path, reverse
+):
+    """The order in which the edges are written down swapped signal and background."""
+    path = tmp_path / "m.ptu"
+    path.write_bytes(b"\x00\x01")
+    raw = register_raw_measurement(str(path), db=db)
+    edges = (
+        PipelineEdge("s", "shifted", "minus", "signal"),
+        PipelineEdge("b", "shifted", "minus", "background"),
+    )
+    pipeline = Pipeline(
+        name="subtract",
+        nodes=(
+            PipelineNode("s", "microtime_shift", {"global_shift": 1}),
+            PipelineNode("b", "microtime_shift", {"global_shift": 2}),
+            PipelineNode("minus", "test_subtract", {}),
+        ),
+        edges=edges[::-1] if reverse else edges,
+    )
+    run = run_pipeline(pipeline, inputs={"s": [raw], "b": [raw]}, db=db)
+    assert two_port_step[1] == [(run.outputs("s")[0], run.outputs("b")[0])]
+
+
+def test_a_step_with_two_outputs_cannot_pass_them_on(db, fake_executors, two_port_step):
+    step, _ = two_port_step
+    step.output_spec = [*step.output_spec, *step.input_spec[:1]]
+    pipeline = Pipeline(
+        name="split",
+        nodes=(
+            PipelineNode("minus", "test_subtract", {}),
+            PipelineNode("shift", "burst_selection", {}),
+        ),
+        edges=(PipelineEdge("minus", "difference", "shift", "raw"),),
+    )
+    with pytest.raises(PipelineValidationError, match="'minus' has 2 outputs"):
+        run_pipeline(pipeline, inputs={"minus": ["a", "b"]}, db=db)
+
+
+def test_saving_again_keeps_the_description_the_owner_and_the_date(db):
+    """A public, described pipeline became a private one without a description."""
+
+    def header(pid):
+        return tuple(
+            db.conn.execute(
+                "SELECT description, is_public, created_by_user_id, created_at "
+                "FROM mmfdb_pipeline WHERE pipeline_id = ?",
+                (pid,),
+            ).fetchone()
+        )
+
+    pid = save_pipeline(
+        db, _canonical_pipeline(), description="shared", is_public=True, created_by_user_id="ann"
+    )
+    db.conn.execute(
+        "UPDATE mmfdb_pipeline SET created_at = '2020-01-01' WHERE pipeline_id = ?", (pid,)
+    )
+    save_pipeline(db, _canonical_pipeline(), pipeline_id=pid)
+    assert header(pid) == ("shared", 1, "ann", "2020-01-01")
+    save_pipeline(db, _canonical_pipeline(), pipeline_id=pid, description="new", is_public=False)
+    assert header(pid) == ("new", 0, "ann", "2020-01-01")
+
+
 def test_run_pipeline_missing_executor_raises(db, tmp_path):
     # no executors registered for this fixture -> fail loud at the first node
     from mmfdb.provenance.compute_spec import NoReplayExecutorError
