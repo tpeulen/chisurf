@@ -7,6 +7,7 @@ import pytest
 
 tttrlib = pytest.importorskip("tttrlib")
 
+from chisurf.plugins.core.formats import photon_views
 from chisurf.plugins.core.formats.photon_views import photon_mask, photons_only
 
 N_LINES, PER_LINE, PERIOD_S, N_MICRO = 200, 100, 50e-9, 500
@@ -121,3 +122,27 @@ def test_joining_files_leaves_the_stream_of_the_first_file_alone(scan):
     joined = Photons([str(path), str(path)], reading_routine="PTU")
     assert joined.nPh == 2 * events
     assert len(open_tttr(str(path), "PTU")) == events
+
+
+def test_a_container_converted_from_sm_holds_photons_only(tmp_path, monkeypatch, caplog):
+    """tttrlib up to 0.26.2 wrote wrong event types into it: a .sm file has no markers."""
+    n = 300
+    event = np.zeros(n, dtype=np.int8)
+    event[::3] = 1
+    stream = tttrlib.TTTR()
+    stream.append_events(
+        np.arange(n, dtype=np.uint64) * 100,
+        np.zeros(n, dtype=np.uint16),
+        np.ones(n, dtype=np.int8),
+        event,
+    )
+    stream.header.set_macro_time_resolution(12.5e-9)
+    stream.header.tttr_container_type = 7  # SM
+    path = tmp_path / "alex.pto"
+    assert stream.write(str(path), "PTO")
+    read = tttrlib.TTTR(str(path))
+    assert np.count_nonzero(read.event_types) == n // 3
+    monkeypatch.setattr(photon_views, "_warned_of_sm_types", False)
+    assert photon_mask(read).all()
+    assert photons_only(read) is read
+    assert len([r for r in caplog.records if "Convert the .sm file again" in r.message]) == 1
