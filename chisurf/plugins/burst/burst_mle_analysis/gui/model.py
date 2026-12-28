@@ -677,7 +677,11 @@ class MleViewModel(RunPickerMixin):
 
         self._ensure_editable()
         path = make_demo()
-        self.session = engine.MleSession(template=engine.MleSettings(gamma=0.0, r0=0.0))
+        # The example's photons are not polarised (VV and VH take turns): r0 is 0, and a rotation
+        # has no meaning. Left free it ended at 0.0001 ns.
+        self.session = engine.MleSession(
+            template=engine.MleSettings(gamma=0.0, r0=0.0, fix_rho=True)
+        )
         self.session.set_definition(SETUP)
         self.session.add_burst_files([path])
         self.session.build_decay()
