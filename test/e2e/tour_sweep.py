@@ -9,14 +9,16 @@ names every broken step of the tour.
 What it finds per step (``result["steps"]``):
 
 * ``no target``: the step names a control the window does not draw, so the card points at nothing;
-* ``cannot be done``: the highlighted control was used and *Next* is still grey;
+* ``cannot be done``: the highlighted control was used, or is greyed, and *Next* is still grey;
 * ``still running``: the job the step started did not end;
+* ``the hint names``: the hint says "press **X**" and nothing in the window is called X;
 * ``text cut``: the card holds more text than it shows;
 * a traceback, in the frame, on a worker thread or in the log.
 """
 
 from __future__ import annotations
 
+import html
 import importlib
 import logging
 import os
@@ -35,6 +37,8 @@ from test.e2e.compute_sweep import PROGRAMMING_ERROR, _busy_with, _Rows, _wait, 
 STEP_TIMEOUT = max(150.0, 0.75 * float(os.environ.get("CHISURF_E2E_TIMEOUT") or 0.0))
 #: Seconds a tool that runs until the user stops it is watched after its start, and at each later step.
 WATCH_AFTER_START, WATCH_LATER = 25.0, 3.0
+#: What stands before the name on a button or a tab: a pictogram, a number.
+CAPTION_SIGN = re.compile(r"^(?:\d+\.\s+|[^\w\s(]+\s+)")
 #: Frames drawn before a step's target must be there (a page opens, a picture is uploaded).
 SETTLE_FRAMES = 14
 
@@ -270,6 +274,25 @@ def try_as_a_user(driver, tour, app, step, target):
         if tour.awaiting:  # a line of a plot is dragged, not clicked
             drag(driver, at, (at[0] + 30.0, at[1]))
     return not tour.awaiting
+
+
+def names_not_drawn(driver, tour, step) -> list[str]:
+    """The names in bold in the hint of an awaited step that stand nowhere in the window: a reader
+    told to "press **run**" looks for a button of that name, not for *Compute*."""
+    awaited = step.get("await")
+    hint = step.get("hint") or (awaited.get("hint") if isinstance(awaited, dict) else None)
+    left, top, width, height = tour.card_rect or (0.0, 0.0, 0.0, 0.0)
+
+    def bare(caption: str) -> str:
+        return CAPTION_SIGN.sub("", caption.strip()).rstrip("…. ") or caption.strip()
+
+    drawn = {
+        bare(str(text))
+        for x, y, _w, _h, _align, text, *_ in driver.painter.texts
+        if not (left <= x < left + width and top <= y < top + height)  # the card names it itself
+    }
+    names = [html.unescape(name) for name in re.findall(r"<b>([^<]+)</b>", str(hint or ""))]
+    return [name for name in names if bare(name) not in drawn]
 
 
 def hold_at_greyed_controls(tour):
@@ -555,6 +578,8 @@ def walk_tour(harness, plugin_id, result, png_path):
                 overflow = tour_card_overflow(driver, tour)
                 if overflow > 1.0:
                     fail(record, f"text cut: {overflow:.0f} px of the card's text are not shown")
+                if names := names_not_drawn(driver, tour, step) if step.get("await") else []:
+                    fail(record, f"the hint names {names}, which the window does not show")
                 shot = Path(png_path).with_name(f"{Path(png_path).stem}__{index + 1:02d}.png")
                 driver.frame()
                 driver.screenshot(shot)
