@@ -274,7 +274,7 @@ class FlcApp(ImApp):
         height = max(120.0, im.get_content_region_avail()[1] - 6.0)
         if implot.begin_plot("##" + section["source"], (-1.0, height)):
             implot.setup_axes(section.get("x_label", ""), section.get("y_label", ""))
-            implot.setup_legend(implot.LOCATION_NORTH_EAST)
+            implot.setup_legend()
             if log_x:
                 implot.setup_axis_scale(implot.AXIS_X1, implot.SCALE_LOG10)
                 if not series:
@@ -300,7 +300,7 @@ class FlcApp(ImApp):
         height = max(120.0, im.get_content_region_avail()[1] - 6.0)
         if implot.begin_plot("##lcurve", (-1.0, height)):
             implot.setup_axes("residual norm", "solution norm")
-            implot.setup_legend(implot.LOCATION_NORTH_EAST)
+            implot.setup_legend()
             implot.setup_axis_scale(implot.AXIS_X1, implot.SCALE_LOG10)
             implot.setup_axis_scale(implot.AXIS_Y1, implot.SCALE_LOG10)
             if data is None:

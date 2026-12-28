@@ -156,7 +156,7 @@ class PchApp(RestsWhenIdle, ImApp):
         model = self.model
         if implot.begin_plot("Photon counting histogram##hist", (-1.0, height)):
             implot.setup_axes("Photon Count k", "P(k)")
-            implot.setup_legend(implot.LOCATION_NORTH_EAST)
+            implot.setup_legend()
             implot.setup_axis_scale(implot.AXIS_Y1, implot.SCALE_LOG10)
             k, p = model.histogram_points()
             measured = np.asarray(p, dtype=float)

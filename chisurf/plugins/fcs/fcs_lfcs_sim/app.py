@@ -149,7 +149,7 @@ class LifetimeFcsSimApp(ImApp):
         if implot.begin_plot("##lfcs-correlations", (w, max(h, 200.0))):
             implot.setup_axes(tr("lag time (ms)"), "G(τ)")
             implot.setup_axis_scale(implot.AXIS_X1, implot.SCALE_LOG10)
-            implot.setup_legend(implot.LOCATION_NORTH_EAST)
+            implot.setup_legend()
             for data in self.model.datasets:
                 x = np.asarray(data.get("x", []), dtype=float)
                 y = np.asarray(data.get("y", []), dtype=float)

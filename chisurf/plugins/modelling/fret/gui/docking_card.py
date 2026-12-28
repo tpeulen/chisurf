@@ -460,7 +460,7 @@ class DockingCard(CardShell):
             return
         if implot.begin_plot("##dockscore", (-1, -1)):
             implot.setup_axes("Step", "Total score")
-            implot.setup_legend(implot.LOCATION_NORTH_EAST)
+            implot.setup_legend()
             for i, (path, (frames, scores)) in enumerate(sorted(curves.items())):
                 label = Path(path).parent.name if "trial_" in path else "score"
                 implot.set_next_line_style(CURVE_COLOURS[i % len(CURVE_COLOURS)], 2.0)

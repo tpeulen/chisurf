@@ -266,7 +266,7 @@ class PhasorGui(TourTarget):
         if implot.begin_plot("##phasor", (-1, -1), implot.FLAGS_EQUAL):
             implot.setup_axes(tr("g (real)"), tr("s (imaginary)"))
             implot.setup_axes_limits(*m.PHASOR_G_RANGE, *m.PHASOR_S_RANGE, implot.COND_ONCE)
-            implot.setup_legend(implot.LOCATION_NORTH_EAST)
+            implot.setup_legend()
             for overlay in self._overlays():
                 name = str(overlay.get("name") or "?")
                 style = overlay.get("style") or {}

@@ -422,7 +422,7 @@ class BurstGsGui:
             if labels:
                 xs = np.arange(len(labels), dtype=float) + 1.0
                 implot.setup_axis_ticks(implot.AXIS_X1, xs, labels=labels)
-                implot.setup_legend(implot.LOCATION_NORTH_EAST)
+                implot.setup_legend()
                 # Room above the taller of fitted and simulated, so neither sits on the edge;
                 # applied when the rates change (a first ONCE request on a drawn plot is ignored).
                 top = float(max(np.max(rates), np.max(truth) if truth is not None else 0.0)) * 1.15

@@ -733,7 +733,7 @@ class TraceBrowserApp(RestsWhenIdle, ImApp):
                 implot.setup_axis_limits(implot.AXIS_X1, 0.0, max(view.t_end, 1e-9), cond)
                 if fixed:
                     implot.setup_axis_limits(implot.AXIS_Y1, low, high, cond)
-                implot.setup_legend(implot.LOCATION_NORTH_EAST)
+                implot.setup_legend()
                 for entry in view.series:
                     implot.set_next_line_style(entry["colour"], 1.0)
                     implot.plot_line(entry["label"], entry["x"], entry["y"])

@@ -872,9 +872,7 @@ class AnalysisCard(CardShell):
             im.set_item_tooltip(tr(str(section["description"])))
         self.remember(target)
 
-    def _begin(
-        self, target: str, height: float, x: str, y: str, logx=False, logy=False, legend=None
-    ) -> bool:
+    def _begin(self, target: str, height: float, x: str, y: str, logx=False, logy=False) -> bool:
         if not implot.begin_plot(f"##{target}", (-1, height)):
             return False
         implot.setup_axes(tr(x), tr(y))
@@ -882,7 +880,7 @@ class AnalysisCard(CardShell):
             implot.setup_axis_scale(implot.AXIS_X1, implot.SCALE_LOG10)
         if logy:
             implot.setup_axis_scale(implot.AXIS_Y1, implot.SCALE_LOG10)
-        implot.setup_legend(implot.LOCATION_NORTH_WEST if legend is None else legend)
+        implot.setup_legend()
         return True
 
     def _title(self, text: str) -> None:
@@ -984,9 +982,7 @@ class AnalysisCard(CardShell):
         n = max(len(kq.dyes), 1)
         width = 0.8 / n
         self._title(tr("kQ at contact per dye"))
-        if self._begin(
-            "kq_bars", height, "Quenching residue", "kQ (1/ns)", legend=implot.LOCATION_NORTH_EAST
-        ):
+        if self._begin("kq_bars", height, "Quenching residue", "kQ (1/ns)"):
             self._categories(implot.AXIS_X1, quenchers)
             for i, dye in enumerate(kq.dyes):
                 xs = np.arange(len(quenchers)) + (i - (n - 1) / 2) * width
@@ -1092,9 +1088,7 @@ class AnalysisCard(CardShell):
         self._title(
             tr("Estimates with 68 % intervals: {block}").format(block=self.model.view_block)
         )
-        if self._begin(
-            "forest", height, "Value (log)", "", logx=True, legend=implot.LOCATION_SOUTH_EAST
-        ):
+        if self._begin("forest", height, "Value (log)", "", logx=True):
             names = [str(r["parameter"]) for r in rows]
             self._categories(implot.AXIS_Y1, names)
             ys = np.arange(len(rows), dtype=float)
@@ -1132,7 +1126,7 @@ class AnalysisCard(CardShell):
         z = _arr(p["max_abs_z"])[order]
         limit = float(p.get("limit", 3.0))
         self._title(tr("Leave one site out"))
-        if self._begin("loo", height, "Site", "max |z|", legend=implot.LOCATION_NORTH_EAST):
+        if self._begin("loo", height, "Site", "max |z|"):
             self._categories(implot.AXIS_X1, sites)
             xs = np.arange(len(sites), dtype=float)
             ok = z <= limit
@@ -1197,7 +1191,7 @@ class AnalysisCard(CardShell):
         self._title(
             tr("Titration slopes: titrations alone (circles) and after the graph fit (squares)")
         )
-        if self._begin("k_graph", height, "", "K_SV (1/M)", legend=implot.LOCATION_NORTH_EAST):
+        if self._begin("k_graph", height, "", "K_SV (1/M)"):
             self._categories(implot.AXIS_X1, labels)
             for i, dye in enumerate(dyes):
                 idx = [j for j, r in enumerate(rows) if str(r["dye"]) == dye]

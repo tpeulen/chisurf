@@ -767,7 +767,7 @@ class GFactorApp(TourTarget, ImApp):
             return
         if implot.begin_plot("##vvvh", (-1, -1)):
             implot.setup_axes("TAC bin", "Counts")
-            implot.setup_legend(implot.LOCATION_NORTH_EAST)
+            implot.setup_legend()
             if self.log_y:
                 implot.setup_axis_scale(implot.AXIS_Y1, implot.SCALE_LOG10)
             series = self.series(selected_idx=self.plot_decay_idx)
@@ -858,7 +858,7 @@ class GFactorApp(TourTarget, ImApp):
         im.new_line()
         if implot.begin_plot("##anisotropy", (-1, -1)):
             implot.setup_axes("TAC bin", "Anisotropy r(t)")
-            implot.setup_legend(implot.LOCATION_NORTH_EAST)
+            implot.setup_legend()
             aniso_series = self.series(selected_idx=self.plot_aniso_decay_idx)
             max_len = 1
             for _, data in aniso_series:
@@ -938,7 +938,7 @@ class GFactorApp(TourTarget, ImApp):
 
         if implot.begin_plot("##vvvh_ratio_plot", (-1, -1)):
             implot.setup_axes("TAC bin", "VV / VH Ratio")
-            implot.setup_legend(implot.LOCATION_NORTH_EAST)
+            implot.setup_legend()
             ratio_series = self.series(selected_idx=self.plot_ratio_decay_idx)
 
             max_len = 1

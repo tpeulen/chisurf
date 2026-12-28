@@ -313,9 +313,7 @@ class SaturationApp(TourTarget, ImApp):
             if section.get("log_y"):
                 implot.setup_axis_scale(implot.AXIS_Y1, implot.SCALE_LOG10)
             if flags == 0:
-                implot.setup_legend(implot.LOCATION_NORTH_EAST) if hasattr(
-                    implot, "LOCATION_NORTH_EAST"
-                ) else implot.setup_legend()
+                implot.setup_legend()
             self._fit_limits(source, series, bool(section.get("log_x")))
             for item in series:
                 x = np.asarray(item["x"], dtype=float)

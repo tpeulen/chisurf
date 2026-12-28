@@ -429,7 +429,6 @@ class RegionMleApp(ImApp):
             y_label="Intensity",
             wres_label="w.res.",
             log_y=True,
-            legend=implot.LOCATION_NORTH_EAST,
             percentile=99.0,
             minimum=5.0,
             fit_y=False,

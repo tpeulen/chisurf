@@ -199,7 +199,7 @@ class ResultsApp(ImApp):
         if implot.begin_plot("E–S##auto_es", (-1.0, -1.0)):
             implot.setup_axes(tr("FRET efficiency E (accurate)"), tr("Stoichiometry S (accurate)"))
             implot.setup_axes_limits(-0.1, 1.1, -0.1, 1.1, implot.COND_ALWAYS)
-            implot.setup_legend(implot.LOCATION_NORTH_EAST)
+            implot.setup_legend()
             points = self.model.es_points()
             if not points:
                 implot.plot_dummy(tr("the E–S map appears when accurate FRET is done"))

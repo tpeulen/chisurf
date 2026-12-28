@@ -186,7 +186,7 @@ class PlotSettingsApp(ImApp):
                     implot.setup_axis_scale(implot.AXIS_Y1, implot.SCALE_LOG10)
                     peak = max(float(max(c["y"])) for c in curves["data"])
                     implot.setup_axis_limits(implot.AXIS_Y1, 1.0, peak * 2.0, implot.COND_ONCE)
-                    implot.setup_legend(implot.LOCATION_NORTH_EAST)
+                    implot.setup_legend()
                     if band is not None:
                         rgb = band[:3]
                         implot.plot_shaded(

@@ -286,7 +286,7 @@ class HmmApp(TourTarget, ImApp):
             return
         if implot.begin_plot("##" + name, size=(-1.0, -1.0)):
             implot.setup_axes(x_label, y_label)
-            implot.setup_legend(implot.LOCATION_NORTH_EAST)
+            implot.setup_legend()
             if log_y:
                 implot.setup_axis_scale(implot.AXIS_Y1, implot.SCALE_LOG10)
             for item in series:

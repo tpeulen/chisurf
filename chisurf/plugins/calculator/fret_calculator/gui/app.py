@@ -100,7 +100,7 @@ class _Tab:
         def draw(box) -> None:
             if implot.begin_plot(f"##{key}_{self.model.spec_file}", (-1, -1)):
                 implot.setup_axes(plot.get("x_label"), plot.get("y_label"))
-                implot.setup_legend(implot.LOCATION_NORTH_EAST)
+                implot.setup_legend()
                 _series_plot(key, getattr(self.model, plot["source"])())
                 implot.end_plot()
                 im.set_item_tooltip(plot.get("description", ""))

@@ -814,7 +814,7 @@ class LinePlot(plotbase.Plot):
             if not shown:
                 return
             if not strip and self.show_legend:
-                implot.setup_legend(implot.LOCATION_NORTH_EAST)
+                implot.setup_legend()
             if not strip and self.region.visible:
                 self._draw_region()
             native.draw(

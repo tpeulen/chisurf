@@ -421,7 +421,6 @@ class IRFEstimatorApp(ImApp):
             x_label=unit,
             y_label="Counts",
             log_y=True,
-            legend=implot.LOCATION_NORTH_EAST,
             wres_tooltip=(
                 "Weighted residuals (data - model) / sqrt(model) of VV and VH, each under its own "
                 "data. The reference dye has one known lifetime: with the right IRF, G, l1, l2, "

@@ -319,7 +319,7 @@ class AnisotropyApp(ImApp):
         if implot.begin_plot("IRF normalization", size=(-1.0, -1.0)):
             implot.setup_axes("Channel", "IRF counts")
             implot.setup_axis_scale(implot.AXIS_Y1, implot.SCALE_LOG10)
-            implot.setup_legend(implot.LOCATION_NORTH_EAST)
+            implot.setup_legend()
             for curve in series:
                 y = np.asarray(curve["y"])
                 base = VV_COLOUR if "VV" in curve["name"] else VH_COLOUR

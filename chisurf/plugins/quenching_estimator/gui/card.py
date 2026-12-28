@@ -652,7 +652,7 @@ class QuestCard(CardShell):
                     implot.setup_axis_scale(implot.AXIS_Y1, implot.SCALE_LOG10)
                 if log_x:
                     implot.setup_axis_scale(implot.AXIS_X1, implot.SCALE_LOG10)
-                implot.setup_legend(implot.LOCATION_NORTH_EAST)
+                implot.setup_legend()
                 for j, line in enumerate(series[key]):
                     colour = COLOURS[
                         ("donor" if j == 0 else "fret")

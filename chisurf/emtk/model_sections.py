@@ -276,7 +276,7 @@ class RtWindow(_Window):
         if implot.begin_plot("##rt-plot", (w, max(120.0, h - 40.0))):
             implot.setup_axes(tr("Time"), tr("r(t)"))
             implot.setup_axis_limits(implot.AXIS_Y1, 0.0, 0.5, implot.COND_ONCE)
-            implot.setup_legend(implot.LOCATION_NORTH_EAST)
+            implot.setup_legend()
             drawn = False
             for name, key, axis, colour in _RT_CURVES:
                 x, y = self.data.get(axis), self.data.get(key)
@@ -353,7 +353,7 @@ class Kappa2ShowWindow(_Window):
         w = im.get_content_region_avail()[0]
         if implot.begin_plot(ident, (w, height)):
             implot.setup_axes(x_label, y_label)
-            implot.setup_legend(implot.LOCATION_NORTH_EAST)
+            implot.setup_legend()
             for name, x, y, colour, vertical in curves:
                 if vertical is not None:
                     implot.set_next_line_style(colour, 2.0)
@@ -1352,7 +1352,7 @@ class SectionViews:
             )
             implot.setup_axis_scale(implot.AXIS_X1, implot.SCALE_LOG10)
             implot.setup_axis_scale(implot.AXIS_Y1, implot.SCALE_LOG10)
-            implot.setup_legend(implot.LOCATION_NORTH_EAST)
+            implot.setup_legend()
             if rho and len(rho) == len(eta):
                 implot.set_next_line_style((0, 200, 200), 2.0)
                 implot.plot_line(tr("L-curve"), rho, eta)

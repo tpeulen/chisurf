@@ -478,7 +478,7 @@ class VarianceApp(RunStepApp):
             )
             xr, yr = tuple(axis.get("x_range", (0.0, 1.0))), tuple(axis.get("y_range", (0.0, 0.5)))
             implot.setup_axes_limits(xr[0], xr[1], yr[0], yr[1], implot.COND_ALWAYS)
-            implot.setup_legend(implot.LOCATION_NORTH_EAST)
+            implot.setup_legend()
             points = model.points(name)
             if not points:
                 implot.plot_dummy(tr(f"needs {spec.get('needs', 'its detectors')}"))
@@ -527,7 +527,7 @@ class VarianceApp(RunStepApp):
                 *y_axis.get("y_range", (0.0, 0.5)),
                 implot.COND_ALWAYS,
             )
-            implot.setup_legend(implot.LOCATION_NORTH_EAST)
+            implot.setup_legend()
             points = self.model.map_points(key)
             if not points:
                 implot.plot_dummy(tr(f"needs both {spec['x'].upper()} and {spec['y'].upper()}"))

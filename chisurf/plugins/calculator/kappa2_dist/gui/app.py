@@ -299,7 +299,7 @@ class Kappa2Gui(TourTarget):
         m = self.model
         if implot.begin_plot("##k2dist", (-1, -1)):
             implot.setup_axes(tr("κ²"), tr("p(κ²)"))
-            implot.setup_legend(implot.LOCATION_NORTH_EAST)
+            implot.setup_legend()
             if m._k2scale is not None and m._k2hist is not None and len(m._k2hist):
                 x = np.asarray(m._k2scale[1:], dtype=float)
                 y = np.asarray(m._k2hist, dtype=float)
