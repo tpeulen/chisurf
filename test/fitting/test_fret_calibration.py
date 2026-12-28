@@ -15,7 +15,9 @@ from tttrlib import (
 from chisurf.core.fitting.priors import NormalPrior, TruncatedNormalPrior
 from chisurf.core.fluorescence.fret.calibration import (
     CalibrationParameters,
+    calibrate_from_samples,
     lightpath_correction_factors,
+    lightpath_roles,
     refine_calibration,
     set_priors_from_lightpath,
 )
@@ -85,6 +87,79 @@ def test_lightpath_correction_factors():
     assert f["gamma"] == pytest.approx(1.0 / 0.8, rel=1e-6)  # cRA=1, cGD=0.8
     assert f["alpha"] == pytest.approx(0.05, rel=1e-6)
     assert f["delta"] == pytest.approx(0.04, rel=1e-6)
+
+
+def _dye_pair(donor, acceptor, green, red, green_laser="532 nm", red_laser="635 nm"):
+    """Light path of a dye pair as the simulator writes it: labels in alphabetical order."""
+    excitation = {
+        (green_laser, donor): 0.9,
+        (green_laser, acceptor): 0.03,
+        (red_laser, donor): 0.0,
+        (red_laser, acceptor): 0.8,
+    }
+    emission = {
+        (donor, green): 0.4,
+        (donor, red): 0.03,
+        (acceptor, green): 0.0,
+        (acceptor, red): 0.5,
+    }
+
+    def payload(cells):
+        rows, columns = (sorted({key[i] for key in cells}) for i in (0, 1))
+        return {
+            "rows": rows,
+            "columns": columns,
+            "values": [[cells[row, column] for column in columns] for row in rows],
+        }
+
+    return {"excitation": payload(excitation), "emission": payload(emission)}
+
+
+@pytest.mark.parametrize(
+    "labels",
+    [
+        ("Alexa 488", "Alexa 647", "G|G", "R|G"),
+        ("Cy3B", "ATTO 647N", "green", "red"),
+        ("Cy3B", "ATTO 647N", "donor", "acceptor"),
+        ("Alexa 488", "Alexa 647", "Transmission", "Reflection"),
+        ("Cy3", "Cy5", "G", "R", "cw532", "635"),
+    ],
+)
+def test_donor_and_acceptor_follow_from_the_light_path_not_from_the_alphabet(labels):
+    """ATTO 647N sorts before Cy3B: it was taken as the donor of the pair."""
+    names = ("donor", "acceptor", "green_detector", "red_detector", "green_laser", "red_laser")
+    truth = dict(zip(names, (*labels, "532 nm", "635 nm")[: len(names)]))
+    if len(labels) == 6:
+        truth = dict(zip(names, labels))
+    matrices = _dye_pair(*labels)
+    assert lightpath_roles(matrices) == truth
+    for name in names:  # a label that is given is kept, and the others follow
+        assert lightpath_roles(matrices, **{name: truth[name]}) == truth
+    factors = lightpath_correction_factors(matrices, *labels[:4])
+    assert factors["alpha"] == pytest.approx(0.03 / 0.4)
+    assert factors["gamma"] == pytest.approx(0.5 / 0.4)
+    assert factors["delta"] == pytest.approx(0.03 / 0.8)
+
+
+def test_the_excitation_decides_when_no_dye_leaks():
+    """Narrow filters: the donor's laser excites the acceptor, not the reverse."""
+    matrices = _dye_pair("Cy3B", "ATTO 647N", "green", "red")
+    matrices["emission"]["values"] = [[0.0, 0.5], [0.4, 0.0]]
+    assert lightpath_roles(matrices)["donor"] == "Cy3B"
+    assert lightpath_roles({})["donor"] is None
+    single = {"emission": {"rows": ["Cy3"], "columns": ["green"], "values": [[0.4]]}}
+    assert lightpath_roles(single)["donor"] == "Cy3"
+    assert lightpath_roles(single)["acceptor"] is None
+
+
+def test_a_label_the_light_path_does_not_have_is_named():
+    """A mistyped detector gave alpha = 1 (all donor photons leak) and an undefined gamma."""
+    with pytest.raises(KeyError, match="no 'GREEN'; it has gdet, rdet"):
+        lightpath_correction_factors(_lightpath(), "donor", "acceptor", "GREEN", "rdet")
+    with pytest.raises(KeyError, match="no '405'; it has 532, 640"):
+        lightpath_correction_factors(
+            _lightpath(), "donor", "acceptor", "gdet", "rdet", green_laser="405"
+        )
 
 
 def test_lightpath_alpha_matches_the_donor_only_data_estimator():
@@ -312,3 +387,15 @@ def test_refine_ignores_a_prior_that_is_not_gaussian():
     # without a usable prior the posterior is the data estimate
     assert out["gamma"] == pytest.approx(out["gamma_data"])
     assert out["gamma"] == pytest.approx(gamma, abs=0.05)
+
+
+@pytest.mark.parametrize("sample", ["donor_only", "acceptor_only"])
+def test_an_empty_reference_sample_is_refused_and_keeps_the_factors(sample):
+    """It wrote nan into alpha or delta, and every corrected efficiency became nan."""
+    calib = CalibrationParameters()
+    before = calib.alpha, calib.delta
+    empty = {sample: (np.array([]), np.array([]))}
+    fret = tuple(np.array([30.0, 60.0]) for _ in range(3)) + (np.array([0, 1]),)
+    with pytest.raises(ValueError, match="gives no"):
+        calibrate_from_samples(calib, fret, **empty)
+    assert (calib.alpha, calib.delta) == before
