@@ -102,7 +102,7 @@ occur. This $G$ plateaus at **1**, the convention with $G_\infty = 1$ above.
 - **Macro plus micro time.** Replacing each macro time by
   $t = t_\text{macro}\, n_\text{TAC} + \mu$ makes the clock one TAC channel
   wide, so one curve spans picoseconds (antibunching, rotation) to seconds
-  {cite}`felekyan2005` (`felekyan`, and **Fine** in the FCS **Correlator**). It
+  {cite}`felekyan2005` (`felekyan`, and **Use the micro times** in the FCS **Correlator**). It
   needs the macro clock to be the laser period, and $n_\text{casc}$ must grow by
   $\log_2 n_\text{TAC}$ to reach the same longest lag.
 - **Weights are filters.** Non-unit weights give time-gated FCS (weight 1 inside
@@ -314,7 +314,7 @@ The same 18 catalogue entries are written for a lag time in **seconds**, with
 micrometres. The readers of the FCS experiment deliver the lag time in
 **milliseconds**. Fitted to a curve read by ChiSurf, these entries are therefore
 off by a factor of 1000 in every time, and their start values are far from the
-data: on the example curve of **Read data → Load example** (truth $N = 2$,
+data: on the example curve of **Load example** on the Start page (truth $N = 2$,
 $\tau_D = 0.5$ ms) the entry `3D diffusion (tauD, triplet)` does not converge,
 while `3D Gauss` and the general model return $N = 2.00$ and
 $\tau_D = 0.517$ ms. Use the general model or the `3D Gauss…` entries for
