@@ -204,7 +204,8 @@ def recurrence_histogram(
     centers : numpy.ndarray
         Histogram bin centres.
     recurrence : numpy.ndarray
-        Normalised histogram (unit area) of the recurring efficiencies.
+        Normalised histogram (unit area) of the recurring efficiencies; zeros
+        when no burst recurs in the window.
     overall : numpy.ndarray
         Normalised histogram of every burst efficiency (for comparison).
     """
@@ -214,6 +215,10 @@ def recurrence_histogram(
 
     edges = np.linspace(e_limits[0], e_limits[1], bins + 1)
     centers = 0.5 * (edges[:-1] + edges[1:])
-    rec_h, _ = np.histogram(rec, bins=edges, density=True)
-    all_h, _ = np.histogram(e_all, bins=edges, density=True)
-    return centers, rec_h, all_h
+
+    def unit_area(values: np.ndarray) -> np.ndarray:
+        counts = np.histogram(values, bins=edges)[0].astype(float)
+        area = counts.sum() * (edges[1] - edges[0])
+        return counts / area if area > 0 else counts
+
+    return centers, unit_area(rec), unit_area(e_all)

@@ -407,10 +407,17 @@ class Recurrence:
 
         A practical upper bound for the recurrence-time window: beyond it a
         recurring burst is more likely a different molecule than the same one.
+        It is the end of the longest uninterrupted range of lags above the
+        threshold: a bin of few burst pairs crosses it by chance, at any lag.
+        NaN when no lag is above it.
         """
         tau, p_same = self.same_molecule_probability(**kwargs)
-        ok = tau[p_same >= threshold]
-        return float(ok.max()) if ok.size else float("nan")
+        above = np.concatenate([[0], p_same >= threshold, [0]]).astype(int)
+        edges = np.flatnonzero(np.diff(above))
+        starts, stops = edges[::2], edges[1::2]
+        if not starts.size:
+            return float("nan")
+        return float(tau[stops[np.argmax(stops - starts)] - 1])
 
     def efficiencies(
         self,
