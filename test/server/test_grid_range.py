@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+import pathlib
 from types import SimpleNamespace
 
 import numpy as np
@@ -10,6 +12,7 @@ import pytest
 pytest.importorskip("IMP.bff")
 
 from chisurf.core.data import DataCurve
+from chisurf.emtk import fit_docks
 from chisurf.emtk.fit_docks import AnalysisModel
 from test.pipelines.program import Program
 
@@ -43,13 +46,13 @@ def test_one_edge_moves_and_the_others_stay(planes):
     """The first row started at the number of data points: one changed column left one row."""
     program, fit, shape = _fit(planes)
     panel = _panel(program, fit)
-    fields = ("xmin", "xmin2", "xmax", "xmax2")  # columns from, to; rows from, to
+    fields = ("column_first", "column_last", "row_first", "row_last")
     assert [getattr(panel, f) for f in fields] == [0, NX - 1, 0, NY - 1]
 
-    panel.xmin = 3
+    panel.column_first = 3
     panel.range_changed()
     panel.set_info(program.info(fit))
-    panel.xmax2 = 14
+    panel.row_last = 14
     panel.range_changed()
     panel.set_info(program.info(fit))
     assert [getattr(panel, f) for f in fields] == [3, NX - 1, 0, 14]
@@ -72,3 +75,32 @@ def test_a_curve_has_no_rectangle():
     fit = program.fit(program.add("TCSPC", data), "Lifetime")
     assert program.info(fit)["grid_range"] is None
     assert not program.api.set_fit_grid_range(0, 1, 0, 1, fit_uid=fit)["ok"]
+
+
+@pytest.mark.parametrize(
+    "grid, shown",
+    [
+        (True, ["First column", "Last column", "First row", "Last row"]),
+        (False, ["First point", "Last point"]),
+    ],
+)
+def test_the_window_names_the_edges_by_what_they_are(grid, shown):
+    path = pathlib.Path(fit_docks.__file__).parent / "views" / "analysis.view.json"
+
+    def fields(section):
+        if isinstance(section, dict):
+            if section.get("call") == "range_changed":
+                yield section
+            section = list(section.values())
+        if isinstance(section, list):
+            for part in section:
+                yield from fields(part)
+
+    model = SimpleNamespace(is_2d=grid)
+    visible = [
+        field["label"]
+        for field in fields(json.loads(path.read_text(encoding="utf-8")))
+        if str(getattr(model, field["hidden_when"]["attr"])).lower()
+        != field["hidden_when"]["equals"]
+    ]
+    assert visible == shown

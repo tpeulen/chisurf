@@ -68,10 +68,14 @@ def test_density_and_focus_with_errors_that_cover_them(tmp_path):
     assert "between 40 parts of the image series" in " ".join(info["notes"])
 
 
-def test_too_few_frames_for_error_bars_are_named(tmp_path):
+@pytest.mark.parametrize(
+    "frames, said",
+    [(1, "a single image has no errors"), (4, "error bars are too small"), (5, "between 5 parts")],
+)
+def test_a_short_series_says_what_its_error_bars_are_worth(tmp_path, frames, said):
     program = Program()
-    _, info = _fit_still(program, _read(tmp_path, _still_molecules(1, frames=4)))
-    assert "error bars are too small" in " ".join(info["notes"])
+    _, info = _fit_still(program, _read(tmp_path, _still_molecules(1, frames=frames)))
+    assert said in " ".join(info["notes"])
 
 
 def test_the_parts_of_a_series_average_to_its_correlation(tmp_path):

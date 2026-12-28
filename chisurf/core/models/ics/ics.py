@@ -146,7 +146,8 @@ class IcsEditor:
             "Image correlation (3D)": tr("3D (solution)"),
             "Image correlation (2D membrane)": tr("2D (membrane)"),
         }
-        return [(key, names.get(key, label)) for key, label in super().structure_options()]
+        described = super().structure_options()  # type: ignore[misc]  # of the model it is mixed into
+        return [(key, names.get(key, label)) for key, label in described]
 
 
 ImageCorrelationModel = for_catalogue(

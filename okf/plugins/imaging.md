@@ -41,7 +41,7 @@ timestamp: '2026-10-20T00:00:00Z'
 
 4. Open: **the default range of an image correlation is the whole map**, and that costs precision: simulated scans with
    D = 2 µm²/s give 1.96 ± 0.46, lags within twice the focus radius 1.98 ± 0.14, within ±4 pixels 1.98 ± 0.10. (With the
-   circular correlation of before 2026-12-28 the whole map was also biased, 1.65.) The range fields of the window work
+   circular correlation of before 2026-12-28 the whole map was also biased, 1.65.) The range fields of the window (*First column* to *Last row*) work
    since 2026-12-28 (before, an image correlation had none, and on PDA and MFD data one edited column left a single row
    in the fit). Next: a proposal for the start range, which changes results and is the owner's decision.
    Measure: `test/pipelines/test_image_correlation.py`, `test/server/test_grid_range.py`.
