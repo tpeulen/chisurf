@@ -177,6 +177,22 @@ class TestActionDispatcher(unittest.TestCase):
         )
         self.assertIsNotNone(event)
 
+    def test_an_action_accepts_its_own_defaults(self):
+        """``project.archive`` without its optional arguments was refused before it ran."""
+        import inspect
+
+        for name in [entry["name"] for entry in cs.action_registry.catalog()]:
+            spec = cs.action_registry.get(name)
+            if spec.handler is None:
+                continue
+            for key, parameter in inspect.signature(spec.handler).parameters.items():
+                expected = (spec.schema or {}).get(key)
+                if expected is None or parameter.default is inspect.Parameter.empty:
+                    continue
+                with self.subTest(action=name, key=key):
+                    one = ActionSpec(name=name, schema={key: expected})
+                    one.validate_payload({key: parameter.default})
+
     def test_unknown_action_returns_none(self):
         reg = ActionRegistry()
         history = OperationHistory()
