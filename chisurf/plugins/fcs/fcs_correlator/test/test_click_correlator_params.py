@@ -117,7 +117,7 @@ def test_method_choice_reaches_the_curve(streams):
     base_x, base_y, result = _curve(hub)
     assert result["correlation_settings"]["method"] == "laurence"
     hub.click("method")
-    hub.press_text("wahl")
+    hub.press_text("Wahl")
     assert hub.child.model.method == "wahl"
     x, y, result = _curve(hub)
     assert result["correlation_settings"]["method"] == "wahl"

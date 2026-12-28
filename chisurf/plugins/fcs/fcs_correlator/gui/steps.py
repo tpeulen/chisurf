@@ -31,8 +31,6 @@ from .handoffs import FILTER_CALCULATOR
 
 HERE = Path(__file__).resolve().parents[1]
 TTTR_FILTER = "TTTR files (" + " ".join(f"*{e}" for e in FILE_EXTENSIONS) + ");;All files (*)"
-#: Height of the Input section under the file list (its header, a compact table and the hint).
-INPUT_HEIGHT = 120.0
 #: Correlation curve colours (one per chunk / species), RGBA.
 CURVES = [
     (228, 26, 28, 255),
@@ -370,24 +368,6 @@ class FilesStepApp(ImApp):
             "Files & Steps", frame, flags=im.WindowFlags.NO_TITLE_BAR | im.WindowFlags.NO_RESIZE
         ):
             _body("files_body")
-            im.text(tr("Files:"))
-            im.set_item_tooltip(
-                tr("TTTR files (or folders of them) to correlate; only the ticked ones are used.")
-            )
-            x, y = im.get_cursor_screen_pos()
-            regions_h = REGIONS_HEIGHT if self.paths else 0.0
-            input_h = INPUT_HEIGHT if self.workspace_input is not None else 0.0
-            list_h = max(80.0, im.get_content_region_avail()[1] - 90.0 - regions_h - input_h)
-            if not self.paths:
-                im.begin_child("files_list", (im.get_content_region_avail()[0], list_h))
-                im.text_disabled(tr("No file: pick photon streams in the Input section below."))
-                im.end_child()
-            else:
-                from emtk.widgets.data_table import draw_table
-
-                draw_table(self._table_binding(), "fcs_files", height=list_h)
-                self._row_rects()
-            self.item_rects["files"] = (x, y, im.get_content_region_avail()[0], list_h)
             if self.workspace_input is not None:
                 # The input: the workspace's photon streams (files dropped on ChiSurf land there).
                 from emtk.view_form import draw_form
@@ -398,16 +378,30 @@ class FilesStepApp(ImApp):
                     self.item_rects["workspace_input_rows"] = named.form.rects[
                         "workspace_input_rows"
                     ]
+            im.text(tr("Files to correlate"))
+            im.set_item_tooltip(
+                tr("Photon files (or folders of them) to correlate; only the ticked ones are used.")
+            )
+            x, y = im.get_cursor_screen_pos()
+            regions_h = REGIONS_HEIGHT if self.paths else 0.0
+            list_h = max(80.0, im.get_content_region_avail()[1] - 90.0 - regions_h)
+            if not self.paths:
+                im.begin_child("files_list", (im.get_content_region_avail()[0], list_h))
+                im.text_disabled(
+                    tr(
+                        "None chosen yet: select photon files above and press Use selected, or "
+                        "press Load example."
+                    )
+                )
+                im.end_child()
+            else:
+                from emtk.widgets.data_table import draw_table
+
+                draw_table(self._table_binding(), "fcs_files", height=list_h)
+                self._row_rects()
+            self.item_rects["files"] = (x, y, im.get_content_region_avail()[0], list_h)
             used = 0.0
             for label, key, tip, enabled, act in (
-                (
-                    action_caption("example"),
-                    "load_example",
-                    "Add a simulated FCS measurement (molecules crossing the focus in about "
-                    "0.25 ms) to try the workflow on data whose answer is known.",
-                    True,
-                    self.load_example,
-                ),
                 ("All", "all", "Tick every file.", bool(self.paths), lambda: self.set_all(True)),
                 (
                     "None",
@@ -437,7 +431,7 @@ class FilesStepApp(ImApp):
             im.text(tr("Steps:"))
             im.same_line()
             im.begin_disabled(not self.filter_allowed)
-            changed, value = im.checkbox(tr("Count rate/burst filter"), self.use_filter)
+            changed, value = im.checkbox(tr("Photon / Burst Filter"), self.use_filter)
             im.end_disabled()
             if changed and self.filter_allowed:
                 self.use_filter = value
@@ -450,7 +444,7 @@ class FilesStepApp(ImApp):
             )
             self.item_rects["use_filter"] = im.get_item_rect()
             im.same_line()
-            changed, value = im.checkbox(tr("FCS merger"), self.use_merger)
+            changed, value = im.checkbox(tr("FCS Merger"), self.use_merger)
             if changed:
                 self.use_merger = value
                 self.on_used("use_merger")
@@ -863,6 +857,12 @@ class CorrelatorStepApp(ImApp):
         except Exception:  # noqa: BLE001 - the curves stand; the workspace row is the hand-off
             logging.getLogger(__name__).exception("adding the correlation to Datasets failed")
 
+    def cannot_run(self) -> str:
+        """Why there is nothing to correlate (the hub says it); empty when there are photons."""
+        if self.model._tttr is None or len(self.model._tttr) == 0:
+            return tr("Add photon files in 2. Files & Steps first.")
+        return ""
+
     def run_step(self) -> bool:
         """The step's run for the hub's Next / fast-forward: Correlate (only when there are photons)."""
         if self.model._tttr is None or len(self.model._tttr) == 0:
@@ -923,9 +923,9 @@ class CorrelatorStepApp(ImApp):
             im.text_wrapped(self.filter_status)
 
     def _draw_filter_controls(self, section, model, state, width) -> None:
-        used = im.calc_text_size(tr("Unload"))[0] + 2 * im.get_style().frame_padding[0]
+        used = im.calc_text_size(tr("Unload filters"))[0] + 2 * im.get_style().frame_padding[0]
         im.begin_disabled(not self.model.filter_mode)
-        if im.button(tr("Unload")):
+        if im.button(tr("Unload filters")):
             self.model.clear_lifetime_filter()
             self.filter_status = ""
         im.end_disabled()
@@ -958,7 +958,7 @@ class CorrelatorStepApp(ImApp):
         species = m.filter_mode
         names = list(m._filter_labels or []) if species else sorted(m._channel_defs)
         for side in ("a", "b"):
-            label = f"Species {side.upper()}:" if species else f"{side.upper()}:"
+            label = f"Species {side.upper()}:" if species else f"Detector {side.upper()}:"
             if species:
                 idx = int(getattr(m, f"_species_{side}", 0))
             else:

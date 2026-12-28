@@ -531,7 +531,20 @@ def test_next_runs_the_step_and_fast_forward_walks_the_workflow():
         time.sleep(0.02)
         hub.draw(1)
     assert hub.app.selected == "merger" and hub.app.correlator_model._correlations
-    assert hub.shown("Fast-forward finished.")
+    assert hub.app.status == "Done: 4. Correlator."
+    hub.app.close()
+
+
+def test_running_the_workflow_without_files_says_what_is_missing():
+    """It said "Fast-forward finished." after running nothing at all."""
+    hub = _hub()
+    hub.nav("files")
+    hub.click("fast_forward")
+    end = time.monotonic() + 60
+    while hub.app.fast_forwarding or hub.app._busy():
+        assert time.monotonic() < end
+        hub.draw(1)
+    assert hub.app.status == ("Not run: 4. Correlator. Add photon files in 2. Files & Steps first.")
     hub.app.close()
 
 

@@ -158,6 +158,13 @@ class FcsHubApp(ToolHubApp):
                 child.filter_status = tr("Filter Calc could not open: {error}").format(error=exc)
         self.wants_frame = True
 
+    def load_example(self) -> None:
+        """Load example: the simulated photon stream, ticked in the files step."""
+        self.select("files")
+        self.files_step.load_example()
+        self.tour.notify_used("load_example")
+        self.status = tr("Example loaded. Press Run remaining to correlate it.")
+
     # the workflow
     @property
     def files_step(self) -> FilesStepApp:
@@ -203,6 +210,9 @@ class FcsHubApp(ToolHubApp):
         if role == "merger":
             return bool(files is None or files.use_merger)
         return True
+
+    def left_out(self, role: str) -> bool:
+        return not self.panel_enabled(role)
 
     def disabled_reason(self, role: str) -> str:
         return tr("(switched off in Files & Steps)")
