@@ -301,6 +301,11 @@ Corrected calculations. A result computed before differs by the amount given.
 - **FRET calculator, plots.** p(R), p(k) and p(τ) are probability densities. The curves showed the
   weight of each sampled distance, so the maximum of p(k) was at the rate of the mean distance
   (0.32 1/ns in the example; the density has it at 0.19 1/ns). The numbers in the fields are unchanged.
+- **Residuals 2D of image correlations and MFD histograms: the box you drag.** The fit used every
+  point between the first and the last bin of the box in the unrolled map, and only the frame lag
+  shown: for a box of 5 × 4 lags and 3 frame lags 55 points, 36 of them outside the box, instead of
+  the 60 inside. Now it uses the bins in the box, in every frame lag. The rectangle typed into *First
+  column* to *Last row* was right. The box shows what is fitted, also in a project opened again.
 - **Image correlation and pair correlation: error bars.** The standard error over the frame pairs
   (ICS) and over the time segments (pCF) divides by n − 1. Error bars grow by 41 % for two, 15 % for
   four, 7 % for eight (the default number of pCF segments) and 1 % for fifty; χ²r falls by the
