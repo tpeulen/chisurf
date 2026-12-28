@@ -68,14 +68,16 @@ makes the shot-noise width quantitative rather than a free parameter.
 above assumes every photon is a signal photon and every acceptor photon comes
 from FRET. Real detectors see more:
 
-- **Background** adds uncorrelated counts in each channel at rates $B_D$, $B_R$.
-  Per burst these are (near-)Poisson, so the signal binomial is **convolved**
-  with a background distribution channel by channel,
+- **Background** adds uncorrelated counts in each channel. Their means per
+  observation, $\bar b_D$ and $\bar b_A$, are the background count rates
+  $B_{DD}$, $B_{DA}$ times the duration of the observation. Per burst the
+  counts are (near-)Poisson, so the signal binomial is **convolved** with a
+  background distribution channel by channel,
 
   $$
   P(F_D, F_A) = \sum_{s_D + b_D = F_D}\ \sum_{s_A + b_A = F_A}
-      P_\text{signal}(s_D, s_A)\; \mathrm{Pois}(b_D \mid B_D)\;
-      \mathrm{Pois}(b_A \mid B_R).
+      P_\text{signal}(s_D, s_A)\; \mathrm{Pois}(b_D \mid \bar b_D)\;
+      \mathrm{Pois}(b_A \mid \bar b_A).
   $$
 
 - **Crosstalk / spectral leakage** ($\alpha$): a fraction of donor photons is
@@ -269,7 +271,7 @@ Determine them independently ({ref}`concept-smfret-bursts`) rather than fitting
 them alongside the model.
 
 **Background rates must be measured, not assumed.** The background convolution uses
-$B_D$, $B_R$ as fixed Poisson rates; underestimating them makes the predicted peak
+$\bar b_D$, $\bar b_A$ as fixed Poisson means; underestimating them makes the predicted peak
 narrower than the measured one, and the fit makes up the difference with extra width or
 an extra state. Overestimating them hides real heterogeneity.
 
@@ -321,8 +323,8 @@ bright and the exchange is a Markov process.
 $$
 P(S_G, S_R) = \sum_{F} P(F) \sum_i a_i \sum_{F_G = 0}^{F}
 \mathrm{Bin}(F_G \mid F, p_{G,i})\;
-\mathrm{Pois}(S_G - F_G \mid B_G)\;
-\mathrm{Pois}(S_R - F + F_G \mid B_R),
+\mathrm{Pois}(S_G - F_G \mid \bar b_G)\;
+\mathrm{Pois}(S_R - F + F_G \mid \bar b_R),
 $$
 
 $$
@@ -349,7 +351,7 @@ $p_G(f) = f\,p_{G,1} + (1-f)\,p_{G,2}$.
 | `R(P,1)`, `s(P,1)`, `x(P,1)` | $\bar R$, $\sigma$, $a$ | Å, Å, 1 | mean, width and amplitude of a distance component |
 | `xDOnly` | | 1 | share of molecules without acceptor |
 | `R0` | $R_0$ | Å | Förster radius |
-| `BG`, `BR` | $B_G$, $B_R$ | photons | mean background per observation, green and red; 0 at first |
+| `BG`, `BR` | $\bar b_G$, $\bar b_R$ | photons | mean background per observation, green and red (count rate times duration); 0 at first |
 | `QYD`, `QYA` | $Q_D$, $Q_A$ | 1 | quantum yields; 0.8 and 0.3 at first |
 | `gG`, `gR` | $g_G$, $g_R$ | 1 | detection efficiencies; 1 at first |
 | `ExDG`, `ExAG` | $\mathrm{Ex}_{DG}$, $\mathrm{Ex}_{AG}$ | 1 | excitation of donor and acceptor by the green laser; 1 and 0 at first |

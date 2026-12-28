@@ -184,7 +184,7 @@ See {doc}`12_handling_tttr_files` and {ref}`concept-photon-container`.
 **PTO Inspector** — read what a `.pto` holds. See {doc}`63_pto_inspector`.
 
 **TTTR header** — the header tags of any file tttrlib reads, as a table (Name,
-Type, Value, Idx) with a live JSON view. **Open**, **Add**, **Remove** and
+Type, Value, Index) with a live JSON view. **Open**, **Add**, **Remove** and
 **Save as PTU**. Saving always writes a new PTU with the source's photons copied
 and the edited tags, because PTU is the one container that keeps arbitrary
 tags; the source file is not changed.
