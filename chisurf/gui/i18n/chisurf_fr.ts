@@ -89985,6 +89985,58 @@ s (κ): structure parameter (z0 / w0)</source>
             <source>This button appends the g and s columns to the pipeline's imaging file (or asks for one); &lt;b&gt;Save container&lt;/b&gt;, &lt;b&gt;ndX&lt;/b&gt; and &lt;b&gt;Next&lt;/b&gt; work as in the other per-pixel tools.</source>
             <translation>Ce bouton ajoute les colonnes g et s au fichier d’imagerie du pipeline (ou en demande un) ; &lt;b&gt;Enregistrer le conteneur&lt;/b&gt;, &lt;b&gt;ndX&lt;/b&gt; et &lt;b&gt;Suivant&lt;/b&gt; fonctionnent comme dans les autres outils par pixel.</translation>
         </message>
+        <message>
+            <source>Acquisition time of the simulated stream (s). Load example simulates 10 s and writes that here.</source>
+            <translation>Temps d'acquisition du flux simulé (s). « Charger l’exemple » simule 10 s et inscrit cette valeur ici.</translation>
+        </message>
+        <message>
+            <source>Choose the folder for a container that does not exist yet.</source>
+            <translation>Choisir le dossier d'un conteneur qui n'existe pas encore.</translation>
+        </message>
+        <message>
+            <source>Count the donor (G|G) and acceptor (R|G) photons of every observation of the chosen bursts with the settings below: one dataset of the PDA experiment per time window, added to the Datasets workspace.</source>
+            <translation>Compter les photons du donneur (G|G) et de l'accepteur (R|G) de chaque observation des bouffées choisies avec les réglages ci-dessous : un jeu de données de l'expérience PDA par fenêtre temporelle, dans les jeux de données de l'espace de travail.</translation>
+        </message>
+        <message>
+            <source>Cut every queued file into time windows and store them as a burst run in the container (.pto) of its measurement: first and last photon of each window.</source>
+            <translation>Découper chaque fichier en file d’attente en fenêtres temporelles et les enregistrer comme série de bursts dans le conteneur (.pto) de sa mesure : premier et dernier photon de chaque fenêtre.</translation>
+        </message>
+        <message>
+            <source>Entropy prior model: flat (weighted by the resolution), self (the current distribution), blend, or Gaussian.</source>
+            <translation>Modèle a priori d'entropie : plat (pondéré par la résolution), auto (la distribution courante), mélange ou gaussien.</translation>
+        </message>
+        <message>
+            <source>How the IRF used for lifetime deconvolution is obtained. Synthetic = Gaussian pulse; Detect = place a synthetic pulse at the decay's prompt rise; File = the photon stream picked under IRF in the Data tab; None = tail-fit without an IRF.</source>
+            <translation>Comment la FRI utilisée pour la déconvolution de durée de vie est obtenue. Synthétique = impulsion gaussienne ; Détecter = placer une impulsion synthétique à la montée de prompt du déclin ; Fichier = le flux de photons choisi sous FRI dans l’onglet Données ; Aucune = ajustement de queue sans FRI.</translation>
+        </message>
+        <message>
+            <source>Initial MEM regulator. Larger = smoother; the schedule relaxes it over outer iterations.</source>
+            <translation>Régulateur MEM initial. Plus grand = plus lisse ; le programme le relâche au fil des itérations externes.</translation>
+        </message>
+        <message>
+            <source>Micro-time ranges of channel A in micro-time bins, separated by semicolons: start:end;start:end. Empty: all.</source>
+            <translation>Plages de microtemps de la voie A en canaux de microtemps, séparées par des points-virgules : début:fin;début:fin. Vide : toutes.</translation>
+        </message>
+        <message>
+            <source>Micro-time ranges of channel B in micro-time bins, separated by semicolons: start:end;start:end. Empty: all.</source>
+            <translation>Plages de microtemps de la voie B en canaux de microtemps, séparées par des points-virgules : début:fin;début:fin. Vide : toutes.</translation>
+        </message>
+        <message>
+            <source>Parameters of the two-state exchange photon stream that Load example generates; the answer is known, so it checks the analysis.</source>
+            <translation>Paramètres du flux de photons d'échange à deux états que génère « Charger l’exemple » ; la réponse est connue, donc il vérifie l'analyse.</translation>
+        </message>
+        <message>
+            <source>This tool counts the donor (G|G) and acceptor (R|G) photons of every observation and builds the S1S2 histograms PDA fits. Each time window becomes one dataset of the PDA experiment in the Datasets workspace; you fit it in &lt;b&gt;Analysis&lt;/b&gt;. Nothing is computed until you press &lt;b&gt;Compute S1S2 histograms&lt;/b&gt;.</source>
+            <translation>Cet outil compte les photons du donneur (G|G) et de l'accepteur (R|G) de chaque observation et construit les histogrammes S1S2 que PDA ajuste. Chaque fenêtre de temps devient un jeu de données de l’expérience PDA ; vous l’ajustez dans &lt;b&gt;Analyse&lt;/b&gt;. Rien n’est calculé avant d’appuyer sur &lt;b&gt;Calculer les histogrammes S1S2&lt;/b&gt;.</translation>
+        </message>
+        <message>
+            <source>User mode: Standard (routine measurements, daily references), Advanced (full hardware &amp; settings), Instrument setup (nothing stored), Maintenance (reference samples).</source>
+            <translation>Mode utilisateur : Standard (mesures de routine, références quotidiennes), Avancé (tout le matériel et tous les réglages), Configuration de l'instrument (rien n'est enregistré), Maintenance (échantillons de référence).</translation>
+        </message>
+        <message>
+            <source>When running the 1D-MEM, scan the IRF rise position and average the distributions around the optimum; this reduces the systematic error from the timing of the IRF.</source>
+            <translation>Lors de l'exécution du MEM-1D, balayer la position de montée de la FRI et moyenner les distributions autour de l'optimum ; cela réduit l'erreur systématique due à la position temporelle de la FRI.</translation>
+        </message>
     </context>
     <context>
         <name>SimulationSetup</name>

@@ -89847,6 +89847,58 @@ s (κ): structure parameter (z0 / w0)</source>
             <source>This button appends the g and s columns to the pipeline's imaging file (or asks for one); &lt;b&gt;Save container&lt;/b&gt;, &lt;b&gt;ndX&lt;/b&gt; and &lt;b&gt;Next&lt;/b&gt; work as in the other per-pixel tools.</source>
             <translation>Diese Schaltfläche hängt die Spalten g und s an die Bilddatei der Pipeline an (oder fragt nach einer); &lt;b&gt;Container speichern&lt;/b&gt;, &lt;b&gt;ndX&lt;/b&gt; und &lt;b&gt;Weiter&lt;/b&gt; funktionieren wie bei den übrigen Werkzeugen pro Pixel.</translation>
         </message>
+        <message>
+            <source>Acquisition time of the simulated stream (s). Load example simulates 10 s and writes that here.</source>
+            <translation>Aufnahmezeit des simulierten Photonenstroms (s). „Beispiel laden“ simuliert 10 s und trägt diesen Wert hier ein.</translation>
+        </message>
+        <message>
+            <source>Choose the folder for a container that does not exist yet.</source>
+            <translation>Ordner für einen Container wählen, den es noch nicht gibt.</translation>
+        </message>
+        <message>
+            <source>Count the donor (G|G) and acceptor (R|G) photons of every observation of the chosen bursts with the settings below: one dataset of the PDA experiment per time window, added to the Datasets workspace.</source>
+            <translation>Die Donor- (G|G) und Akzeptor-Photonen (R|G) jeder Beobachtung der gewählten Bursts mit den Einstellungen unten zählen: ein Datensatz des PDA-Experiments je Zeitfenster, in den Datensätzen des Arbeitsbereichs.</translation>
+        </message>
+        <message>
+            <source>Cut every queued file into time windows and store them as a burst run in the container (.pto) of its measurement: first and last photon of each window.</source>
+            <translation>Jede eingereihte Datei in Zeitfenster schneiden und diese als Burst-Lauf im Container (.pto) ihrer Messung speichern: erstes und letztes Photon jedes Fensters.</translation>
+        </message>
+        <message>
+            <source>Entropy prior model: flat (weighted by the resolution), self (the current distribution), blend, or Gaussian.</source>
+            <translation>Prior-Modell der Entropie: flach (mit der Auflösung gewichtet), selbst (die aktuelle Verteilung), Mischung oder Gauß.</translation>
+        </message>
+        <message>
+            <source>How the IRF used for lifetime deconvolution is obtained. Synthetic = Gaussian pulse; Detect = place a synthetic pulse at the decay's prompt rise; File = the photon stream picked under IRF in the Data tab; None = tail-fit without an IRF.</source>
+            <translation>Wie die IRF gewonnen wird, die für die Entfaltung der Lebensdauer verwendet wird. Synthetisch = Gauß-Puls; Erkennen = einen synthetischen Puls an den Prompt-Anstieg des Zerfalls setzen; Datei = der Photonenstrom, der im Tab „Daten“ unter IRF gewählt wurde; Keine = Schweifanpassung ohne IRF.</translation>
+        </message>
+        <message>
+            <source>Initial MEM regulator. Larger = smoother; the schedule relaxes it over outer iterations.</source>
+            <translation>Anfänglicher MEM-Regulator. Größer = glatter; der Plan lockert ihn über die äußeren Iterationen.</translation>
+        </message>
+        <message>
+            <source>Micro-time ranges of channel A in micro-time bins, separated by semicolons: start:end;start:end. Empty: all.</source>
+            <translation>Mikrozeitbereiche von Kanal A in Mikrozeit-Kanälen, durch Semikolon getrennt: Anfang:Ende;Anfang:Ende. Leer: alle.</translation>
+        </message>
+        <message>
+            <source>Micro-time ranges of channel B in micro-time bins, separated by semicolons: start:end;start:end. Empty: all.</source>
+            <translation>Mikrozeitbereiche von Kanal B in Mikrozeit-Kanälen, durch Semikolon getrennt: Anfang:Ende;Anfang:Ende. Leer: alle.</translation>
+        </message>
+        <message>
+            <source>Parameters of the two-state exchange photon stream that Load example generates; the answer is known, so it checks the analysis.</source>
+            <translation>Parameter des Zwei-Zustands-Austausch-Photonenstroms, den „Beispiel laden“ erzeugt; das Ergebnis ist bekannt, daher prüft er die Analyse.</translation>
+        </message>
+        <message>
+            <source>This tool counts the donor (G|G) and acceptor (R|G) photons of every observation and builds the S1S2 histograms PDA fits. Each time window becomes one dataset of the PDA experiment in the Datasets workspace; you fit it in &lt;b&gt;Analysis&lt;/b&gt;. Nothing is computed until you press &lt;b&gt;Compute S1S2 histograms&lt;/b&gt;.</source>
+            <translation>Dieses Werkzeug zählt die Donor- (G|G) und Akzeptor-Photonen (R|G) jeder Beobachtung und bildet die S1S2-Histogramme, die PDA anpasst. Jedes Zeitfenster wird ein Datensatz des Experiments PDA; Sie passen ihn unter &lt;b&gt;Analyse&lt;/b&gt; an. Berechnet wird erst, wenn Sie &lt;b&gt;S1S2-Histogramme berechnen&lt;/b&gt; drücken.</translation>
+        </message>
+        <message>
+            <source>User mode: Standard (routine measurements, daily references), Advanced (full hardware &amp; settings), Instrument setup (nothing stored), Maintenance (reference samples).</source>
+            <translation>Benutzermodus: Standard (Routinemessungen, tägliche Referenzen), Erweitert (alle Geräte und Einstellungen), Geräteeinstellung (nichts wird gespeichert), Maintenance (Referenzproben).</translation>
+        </message>
+        <message>
+            <source>When running the 1D-MEM, scan the IRF rise position and average the distributions around the optimum; this reduces the systematic error from the timing of the IRF.</source>
+            <translation>Beim Ausführen des 1D-MEM die Anstiegsposition der IRF abtasten und die Verteilungen um das Optimum mitteln; das verringert den systematischen Fehler aus der zeitlichen Lage der IRF.</translation>
+        </message>
     </context>
     <context>
         <name>SimulationSetup</name>
