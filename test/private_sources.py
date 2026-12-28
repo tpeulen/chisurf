@@ -12,15 +12,21 @@ page, for warnings, and for the lines of a shader in a message of a graphics lib
 
 Not set, as on a developer's computer, nothing is changed. The root ``conftest.py`` registers this
 file as a plugin; ``test/shards.py`` sends the output of pytest through :func:`without_source`,
-for the stacks that are printed when a test takes too long.
+for the stacks that are printed when a test takes too long. A folder of logs that CI attaches to its
+run is cleaned before, and is attached only if that worked:
+
+    python test/private_sources.py renders/e2e
 """
 
 from __future__ import annotations
 
 import functools
 import importlib.util
+import json
 import os
 import re
+import sys
+from pathlib import Path
 
 import pytest
 
@@ -157,3 +163,56 @@ def pytest_warning_recorded(warning_message):
     """A warning is shown with the line that caused it."""
     if is_private(warning_message.filename):
         warning_message.line = ""
+
+
+def _cleaned(value):
+    """*value* of a JSON file, every text in it without private code."""
+    if isinstance(value, str):
+        return without_source(value)
+    if isinstance(value, list):
+        return [_cleaned(item) for item in value]
+    if isinstance(value, dict):
+        return {key: _cleaned(item) for key, item in value.items()}
+    return value
+
+
+def clean_folder(folder: Path) -> list[Path]:
+    """Take the private code out of every text file below *folder*; the files that had some.
+
+    Raises
+    ------
+    RuntimeError
+        When a private package is not found: then nothing would be recognised as private.
+    """
+    missing = [name for name in _names() if importlib.util.find_spec(name) is None]
+    if missing:
+        raise RuntimeError(f"private packages not found: {', '.join(missing)}")
+    changed = []
+    for path in sorted(p for p in Path(folder).rglob("*") if p.is_file()):
+        try:
+            text = path.read_text(encoding="utf-8")
+        except UnicodeDecodeError:  # a picture; a log in another encoding must not pass for one
+            if path.suffix in {".log", ".txt", ".json", ".csv", ".xml"}:
+                text = path.read_text(encoding="utf-8", errors="replace")
+            else:
+                continue
+        clean = None
+        if path.suffix == ".json":
+            try:
+                value = json.loads(text)
+            except ValueError:  # cut off when its program ended
+                pass
+            else:
+                clean = json.dumps(_cleaned(value), indent=2) if _cleaned(value) != value else text
+        if clean is None:
+            clean = without_source(text)
+        if clean != text:
+            path.write_text(clean, encoding="utf-8")
+            changed.append(path)
+    return changed
+
+
+if __name__ == "__main__":
+    for name in sys.argv[1:]:
+        for file in clean_folder(Path(name)):
+            print(f"private code taken out of {file}")

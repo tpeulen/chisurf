@@ -217,8 +217,14 @@ jobs:
       - name: Click every plugin (headless)
         run: xvfb-run -a pixi run --environment test test-e2e
 
-      - name: Upload plugin screenshots and measurements
+      # The logs of the windows are public: a traceback in them quotes chimol's private code.
+      - name: Take private code out of the logs
+        id: clean
         if: always()
+        run: pixi run --environment test python test/private_sources.py renders/e2e
+
+      - name: Upload plugin screenshots and measurements
+        if: always() && steps.clean.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: e2e-renders
