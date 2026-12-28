@@ -69,6 +69,10 @@ def _make_tour(widget: Any, item_rects: dict) -> EmTkGuidedTour:
     )
 
 
+#: The binding models as the user reads them.
+ISOTHERMS = {"hill": "Hill", "one_site": "One site"}
+
+
 def _typed_number(gui: Any, key: str, label: str, value, minimum, maximum, integer: bool = True):
     """A typed number field of *gui* (rect remembered as *key*), its caption on the left; the
     committed number, else *value*."""
@@ -241,8 +245,11 @@ class TitrationGui(TourTarget):
             im.set_item_tooltip(tr("Number of FRET populations fitted in each histogram."))
             options = model.binding_model_options()
             idx = options.index(model.binding_model) if model.binding_model in options else 0
-            changed, new_idx = captioned(im.combo, "Isotherm", idx, options, group="titration")
-            im.set_item_tooltip(tr("Binding model fitted to the fractions across the series."))
+            names = [tr(ISOTHERMS.get(option, option)) for option in options]
+            changed, new_idx = captioned(im.combo, "Isotherm", idx, names, group="titration")
+            im.set_item_tooltip(
+                tr("Hill fits the cooperativity too; One site holds the Hill coefficient at 1.")
+            )
             if changed and 0 <= new_idx < len(options):
                 model.binding_model = options[new_idx]
             changed, model.concentration_unit = captioned(
