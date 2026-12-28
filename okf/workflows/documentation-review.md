@@ -1,0 +1,246 @@
+---
+type: Playbook
+title: Documentation review for the release (the whole, not the pages)
+description: How docs/ reads from the first page to the last; the page names and anchors the program's help links to; what was found, changed and left open.
+tags: [documentation, review, release, help]
+timestamp: '2026-12-28T00:00:00Z'
+---
+
+# Where to pick this up
+
+The single pages of `docs/` were checked against the program and the literature in December
+([documentation browser](../subsystems/documentation-browser.md)). This page is about the whole:
+the reading order, the introductions, the theory with one set of symbols, the guides with an aim
+and a result, and the names the program's help links to.
+
+Order of work: (1) names and anchors, below, fixed first because the in-program help (`help.md`,
+`guide.json`) links to them; (2) reading notes; (3) introductions; (4) theory; (5) guides and
+manual; (6) the built site and the help viewer. The state of each is in "State" at the end.
+
+# Stable page names and anchors
+
+Rules for everybody who links into the documentation:
+
+1. **A page keeps its file name.** No existing page is renamed or moved in this round. The
+   program links by path (`docs/concepts/tcspc_lifetime.md`), so a rename breaks a `?` page.
+2. **A section is addressed by its label**, `(label)=` above the heading, written
+   `docs/<page>.md#<label>`. The reader also finds a heading by its slug, but a slug changes
+   with the wording; a label does not. Labels are lower case with hyphens.
+3. **Every theory page has its `concept-…` label** on the title and ends with a section
+   **Model summary** labelled `<concept-label>-summary` (assumptions, fitted equation, parameter
+   names as shown, objective, uncertainty, corrections and their order, limits, module,
+   references). Link there for "what does this tool fit".
+4. **Every guide** opens with the box **At a glance** (aim, what you need, time) and ends with
+   the section **Check your result**, slug `check-your-result`.
+5. **New pages go into `docs/getting_started/`**, not into a new folder: a new folder needs the
+   help tree's wording, the registers, the review registry, the front-matter types and the
+   packaging list changed with it.
+
+## New pages of this round
+
+| Page | Label | Fixed section labels |
+|---|---|---|
+| `getting_started/what_chisurf_is.md` | `intro-what-chisurf-is` | `intro-what-it-is-not` |
+| `getting_started/choosing_a_path.md` | `intro-choosing-a-path` | `intro-which-measurement`, `intro-data-to-path` |
+| `getting_started/first_hour.md` | `intro-first-hour` | `first-hour-install`, `first-hour-example`, `first-hour-first-fit`, `first-hour-first-bursts`, `first-hour-saving` |
+| `getting_started/intro_decays.md` | `intro-decays` | per area: `<label>-question`, `-principle`, `-measure`, `-path`, `-mistakes` |
+| `getting_started/intro_fcs.md` | `intro-fcs` | as above |
+| `getting_started/intro_bursts.md` | `intro-bursts` | as above |
+| `getting_started/intro_pda.md` | `intro-pda` | as above |
+| `getting_started/intro_imaging.md` | `intro-imaging` | as above |
+| `getting_started/intro_structure.md` | `intro-structure` | as above |
+| `getting_started/intro_simulation.md` | `intro-simulation` | as above |
+| `getting_started/glossary.md` | `glossary` | one `term-<word>` per entry |
+| `fundamentals/conventions.md` (exists) | `fundamentals-conventions` | `symbols-and-units` (the one table), `units` |
+| `concepts/deer.md` | `concept-deer` | `concept-deer-summary` |
+| `concepts/stopped_flow.md` | `concept-stopped-flow` | `concept-stopped-flow-summary` |
+
+Theory pages that had no label get one: `concept-excitation-windows`, `concept-fret-check`,
+`concept-live-streaming-analysis`, `concept-metadata-editor`, `concept-data-deposition`,
+`concept-workflow-agent`, `concept-games`, `concept-application-identity`.
+
+## Tool → introduction, theory, guide, manual
+
+One row per tool of the catalogue (`docs/reference/plugins/`). Introduction pages are in
+`docs/getting_started/`, theory pages in `docs/concepts/`, guides in `docs/guides/`, manual pages
+in `docs/manual/`; the `.md` is left out. The theory column names the page that states the
+tool's model; its anchor is the page's `concept-…` label, the summary `…-summary`. "hub:" marks a
+tool that is opened from another window and has no menu entry of its own. An empty cell means
+there is no such page and none is planned (settings panels, file utilities, games).
+
+| Tool (plugin id) | Menu | Introduction | Theory | Guide | Manual |
+|---|---|---|---|---|---|
+| About ChiSurf (`about`) | Help → About ChiSurf |  | application_identity | 103_application_identity |  |
+| Accurate FRET (`accurate_fret`) | hub: Spectroscopy → FRET → Accurate FRET | intro_bursts | accurate_fret | 41_accurate_fret, fret_calibration, 14_multiparameter_es |  |
+| Acquisition (`acq`) | Tools → Views → Acquisition |  | live_streaming_analysis | 65_live_acquisition |  |
+| AI Agent (`agent`) | Help → AI Agent |  | workflow_agent | 40_ai_assistant |  |
+| AI Settings (`ai_settings`) | hub: Tools → AI Settings |  | application_shell | 97_settings_hub |  |
+| ALEX Suite (`alex_suite`) | Spectroscopy → Single-Molecule → ALEX Suite | intro_bursts | us_alex | 66_alex_suite |  |
+| Batch Analysis (`batch_analysis`) | Tools → Wizards → Batch Analysis |  | parameter_uncertainty | 78_model_comparison_and_batch | creating_fits |
+| BID→Analysis (`bid_to_analysis`) | File → Data → BID→Analysis | intro_bursts | smfret_bursts | 34_exporting_burst_data |  |
+| Boarding Wizard (`boarding`) | hub: Help → Boarding Wizard |  | application_shell | 97_settings_hub |  |
+| Breakout (`breakout`) | Tools → Games → Breakout |  | games | 95_games |  |
+| 2CDE (`burst_2cde`) | hub: Spectroscopy → Single-Molecule → 2CDE | intro_bursts | burst_2cde | 01_fret_2cde |  |
+| Burst Analysis (`burst_analysis`) | Spectroscopy → Single-Molecule → Burst Analysis | intro_bursts | smfret_bursts | 27_alex_smfret_workflow, 13_burst_identification, 116_more_samples |  |
+| Burst Background Estimation (`burst_background`) | hub: Spectroscopy → Single-Molecule → Burst Background Estimation | intro_bursts | smfret_bursts | 15_background_rates |  |
+| Burst Browser (`burst_browser`) | hub: Spectroscopy → Single-Molecule → Burst Browser | intro_bursts | smfret_bursts | 14_multiparameter_es |  |
+| BVA (`burst_bva`) | hub: Spectroscopy → Single-Molecule → BVA | intro_bursts | bva | 08_burst_variance_analysis |  |
+| Burst cleanup (`burst_cleanup`) | hub: Spectroscopy → Single-Molecule → Burst cleanup | intro_bursts | burst_cleanup | 117_burst_sva |  |
+| ebFRET (`burst_ebfret`) | Spectroscopy → Single-Molecule → ebFRET | intro_bursts | ebfret | 20_ebfret_binned_hmm |  |
+| Burst-wise FCS (`burst_fcs_correlator`) | Spectroscopy → Correlation → Burst-wise FCS | intro_fcs | fcs_correlation | 16_fret_fcs |  |
+| Burst Fusion (`burst_fusion`) | hub: Spectroscopy → Single-Molecule → Burst Fusion | intro_bursts | burst_fusion | 58_burst_fusion |  |
+| Photon-by-photon kinetics (`burst_gs`) | hub: Spectroscopy → Single-Molecule → Photon-by-photon kinetics | intro_bursts | photon_by_photon_kinetics | 49_photon_by_photon_kinetics |  |
+| H2MM (`burst_h2mm`) | hub: Spectroscopy → Single-Molecule → H2MM | intro_bursts | h2mm | 19_h2mm_hidden_markov, 30_h2mm_workflow_results, h2mm |  |
+| Burst IRF & Background (`burst_irf_bg`) | hub: Spectroscopy → Single-Molecule → Burst IRF & Background | intro_decays | irf_extraction | 15_background_rates, irf_estimation |  |
+| Burst MLE (`burst_mle_analysis`) | hub: Spectroscopy → Single-Molecule → Burst MLE | intro_decays | tcspc_lifetime | 21_lifetime_from_bursts |  |
+| Burst Selection (`burst_selection`) | hub: Spectroscopy → Single-Molecule → Burst Selection | intro_bursts | smfret_bursts | 13_burst_identification, 28_selecting_fret_populations |  |
+| Burst Variance (`burst_variance`) | Spectroscopy → Single-Molecule → Burst Variance | intro_bursts | burst_variance | 119_burst_variance, 08_burst_variance_analysis |  |
+| ChiMOL (`chimol`) | Structure → Modelling → ChiMOL | intro_structure | molecular_viewer | 44_molecular_viewer, 23_accessible_volume |  |
+| CLSM-Draw (`clsm`) | hub: Spectroscopy → Imaging → CLSM-Draw | intro_imaging | imaging_flim_phasor | 24_scan_images |  |
+| CLSM Simulator (`clsm_generator`) | Spectroscopy → Imaging → CLSM Simulator | intro_simulation | photophysics_simulation | 98_clsm_generator |  |
+| Code Editor (`code_editor`) | Tools → System → Code Editor |  | code_editor | 64_notebooks, 59_console |  |
+| Database Connector (`database_connector`) | hub: Core → Database Connector |  | measurement_database | 102_mmfdb_admin |  |
+| Excitation Windows (`excitation_windows`) | Setup → Excitation Windows | intro_bursts | excitation_windows | 115_excitation_windows |  |
+| F-Test (`f_test`) | Tools → Calculators → F-Test |  | parameter_uncertainty | 78_model_comparison_and_batch | model_scores |
+| Lifetime-FCS Simulator (`fcs-lfcs-sim`) | Spectroscopy → Correlation → Lifetime-FCS Simulator | intro_simulation | photophysics_simulation | 18_tttr_simulation |  |
+| Diffusion/Volume Calculator (`fcs_calculator`) | Spectroscopy → Correlation → Diffusion/Volume Calculator | intro_fcs | fcs_correlation | 75_fcs_toolbox | fcs_calibration |
+| FCS Definitions (`fcs_channel_preset`) | hub: Setup → FCS Definitions | intro_fcs | fcs_correlation | 75_fcs_toolbox, 97_settings_hub |  |
+| FCS Converter (`fcs_convert`) | hub: Spectroscopy → Correlation → FCS Converter | intro_fcs | fcs_correlation | 75_fcs_toolbox |  |
+| FCS (`fcs_correlator`) | Spectroscopy → Correlation → FCS | intro_fcs | fcs_correlation | 09_diffusion_fcs, 75_fcs_toolbox | correlator |
+| FCS Filter Calculator (`fcs_filter_calculator`) | Spectroscopy → Correlation → FCS Filter Calculator | intro_fcs | filtered_fcs | 17_filtered_fcs | fcs_fret_dynamics |
+| FCS-Merger (`fcs_merger`) | hub: Spectroscopy → Correlation → FCS-Merger | intro_fcs | fcs_correlation | 75_fcs_toolbox, 35_combining_repeats | correlation_merging |
+| FCS Saturation (`fcs_saturation`) | Tools → Calculators → FCS Saturation | intro_fcs | fcs_saturation | 56_fcs_saturation |  |
+| 2D-FLCS (`flc-2d`) | Spectroscopy → Correlation → 2D-FLCS | intro_fcs | filtered_fcs | 17_filtered_fcs |  |
+| Formats (`formats`) | File → Data → Formats |  | file_tools | 12_handling_tttr_files |  |
+| FRET Calculator (`fret_calculator`) | Tools → Calculators → FRET Calculator | intro_structure | fret | 107_fret_calculator |  |
+| FRET check (`fret_check`) | Spectroscopy → Single-Molecule → FRET check | intro_bursts | fret_check | 112_fret_check |  |
+| Docking & Screening (`fret_docking`) | Structure → FRET → Docking & Screening | intro_structure | accessible_volume | 88_fret_docking |  |
+| FRET Line Generator (`fret_line`) | Tools → Calculators → FRET Line Generator | intro_bursts | accurate_fret | 82_fret_lines | fret_lines |
+| Global View (`globalview`) | Tools → Views → Global View |  | global_analysis | 60_global_analysis | overview_3 |
+| Documentation (`help`) | Help → Documentation |  | application_shell | 70_ask_the_documentation |  |
+| Hidden Markov model (`hmm`) | Spectroscopy → Kinetics → Hidden Markov model | intro_bursts | hidden_markov_models | 54_hidden_markov_models, 92_hmm_binned_traces |  |
+| HydroPro (`hydropro`) | Structure → Computation → HydroPro | intro_structure | hydrodynamics | 79_hydropro |  |
+| Imaging Common (`imaging_common`) | hub: Uncategorized → Imaging Common |  | imaging_flim_phasor | 24_scan_images |  |
+| Image Tools (`imaging_tools`) | Spectroscopy → Imaging → Image Tools | intro_imaging | region_properties | 98_imaging_tools, 48_regions |  |
+| IRF & BG (`img_calibration`) | hub: Spectroscopy → Imaging → IRF & BG | intro_imaging | irf_extraction | 99_img_calibration |  |
+| Colocalization (`img_coloc`) | hub: Spectroscopy → Imaging → Colocalization | intro_imaging | colocalization | 38_colocalization |  |
+| Drift Correction (`img_drift`) | Spectroscopy → Imaging → Drift Correction | intro_imaging | drift_correction | 43_drift_correction |  |
+| Flow Maps (`img_flow`) | hub: Spectroscopy → Imaging → Flow Maps | intro_imaging | pair_correlation | 55_pair_correlation |  |
+| FRC Resolution (`img_frc`) | hub: Spectroscopy → Imaging → FRC Resolution | intro_imaging | frc_resolution | 51_frc_resolution |  |
+| Intensity (`img_pixel_intensity`) | hub: Spectroscopy → Imaging → Intensity | intro_imaging | imaging_flim_phasor | 24_scan_images |  |
+| Mean Micro-Time (`img_pixel_micro_time`) | hub: Spectroscopy → Imaging → Mean Micro-Time | intro_imaging | imaging_flim_phasor | 24_scan_images |  |
+| Pixel-wise MLE (`img_pixel_mle`) | hub: Spectroscopy → Imaging → Lifetime → Pixel-wise MLE | intro_imaging | imaging_flim_phasor | 24_scan_images |  |
+| Number & Brightness (`img_pixel_nb`) | hub: Spectroscopy → Imaging → Number & Brightness | intro_imaging | number_and_brightness | 67_number_and_brightness |  |
+| Phasor-FLIM (`img_pixel_phasor`) | hub: Spectroscopy → Imaging → Phasor-FLIM | intro_imaging | imaging_flim_phasor | 77_phasor_calculator, 24_scan_images |  |
+| Particle Tracking (`img_tracking`) | Spectroscopy → Imaging → Particle Tracking | intro_imaging | particle_tracking | 50_particle_tracking |  |
+| Intensity trace (`intensity_trace`) | Spectroscopy → Single-Molecule → Intensity trace | intro_bursts | intensity_traces | 74_intensity_traces_and_file_tools |  |
+| IRF Estimation (`irf_estimator`) | Spectroscopy → Decay → IRF Estimation | intro_decays | irf_extraction | irf_estimation |  |
+| Kappa2 Distribution (`kappa2_dist`) | Tools → Calculators → Kappa2 Distribution | intro_structure | kappa2_orientation | 61_kappa2_distribution |  |
+| Legacy Export (`legacy_export`) | File → Data → Legacy Export | intro_bursts | legacy_export | 34_exporting_burst_data |  |
+| Light Path Simulator (`lightpath_simulator`) | Tools → Calculators → Light Path Simulator | intro_simulation | accurate_fret | 104_lightpath_simulator |  |
+| Lazy Lifetime Analysis (`lltf`) | Spectroscopy → Decay → Lazy Lifetime Analysis | intro_decays | tcspc_lifetime | 76_decay_analysis_tools |  |
+| MaxEnt MEM (`maxent_decay`) | Spectroscopy → Decay → MaxEnt MEM | intro_decays | maximum_entropy | 62_maxent_decay |  |
+| Menu Switch (`menu_switch`) | Setup → Menu Switch |  | application_shell | 105_application_shell |  |
+| Metadata Editor (`metadata_editor`) | File → Data → Metadata Editor |  | metadata_editor | 113_metadata_editor |  |
+| MFD Prepare (`mfd_prepare`) | File → Data → MFD Prepare | intro_bursts | mfd_fitting | 85_mfd_prepare |  |
+| Histogram-Microtime (`microtime_histogram`) | Spectroscopy → Decay → Histogram-Microtime | intro_decays | microtime_histogram | 89_microtime_histogram, 73_tttr_decay_and_correlation |  |
+| Microtime Shifter (`microtime_shifter`) | Tools → Photon data → Microtime Shifter | intro_decays | microtime_shift | 88_microtime_shifter |  |
+| Minesweeper (`minesweeper`) | Tools → Games → Minesweeper |  | games | 95_games |  |
+| Mle Common (`mle_common`) | hub: Uncategorized → Mle Common |  | tcspc_lifetime | 24_scan_images |  |
+| MMFDB Admin (`mmfdb_admin`) | Tools → System → MMFDB Admin |  | measurement_database | 102_mmfdb_admin |  |
+| Models (`model_manager`) | hub: Setup → Models |  | application_shell | 97_settings_hub |  |
+| ndX (`ndxplorer`) | Tools → Views → ndX | intro_bursts | multidimensional_exploration | 46_ndxplorer, 47_ndxplorer_bridges |  |
+| Number Quest (`number_quest`) | Tools → Games → Number Quest |  | games | 95_games |  |
+| PCH (`pch`) | Spectroscopy → Correlation → PCH | intro_fcs | pch_fida | 04_fida_pch |  |
+| PDA histograms (`pda_histogram`) | Spectroscopy → Single-Molecule → PDA histograms | intro_pda | pda2c | 120_pda_histograms |  |
+| Phasor Calculator (`phasor_calculator`) | Tools → Calculators → Phasor Calculator | intro_imaging | imaging_flim_phasor | 77_phasor_calculator |  |
+| Photon Table (`photon_table`) | Tools → Photon data → Photon Table |  | photon_container | 108_photon_table |  |
+| Plots (`plot_settings`) | hub: Setup → Plots |  | application_shell | 97_settings_hub |  |
+| Plugin-Check (`plugin_check`) | hub: Tools → Miscellaneous → Plugin-Check |  | application_shell | 96_plugin_check |  |
+| Plugins (`plugin_manager`) | hub: Setup → Plugins |  | application_shell | 96_plugin_check, 97_settings_hub |  |
+| Pong (`pong`) | Tools → Games → Pong |  | games | 95_games |  |
+| Open Project (`project_browser`) | hub: Tools → Open Project |  | measurement_database | saving_projects | saving__exporting_the_results |
+| Project data (`project_data`) | File → Data → Project data |  | photon_container | 114_project_data |  |
+| Protein Monte Carlo (`proteinmc`) | hub: Structure → Computation → Protein Monte Carlo | intro_structure | protein_monte_carlo | 106_protein_monte_carlo |  |
+| PSF Calculator (`psf_calculator`) | Tools → Calculators → PSF Calculator | intro_imaging | point_spread_function | 72_psf_calculator |  |
+| PSF Determination (`psf_determination`) | Spectroscopy → Imaging → PSF Determination | intro_imaging | point_spread_function | 93_psf_determination |  |
+| PTO Inspector (`pto_inspector`) | File → Data → PTO Inspector |  | photon_container | 63_pto_inspector |  |
+| ALEX Creator (`ptu_alex_creator`) | Tools → Photon data → ALEX Creator | intro_bursts | us_alex | 100_alex_creator |  |
+| Python Terminal (`python_terminal`) | Tools → System → Python Terminal |  | terminal | 110_terminal |  |
+| QuEst (`quenching_estimator`) | Structure → Computation → QuEst | intro_structure | dye_quenching | 80_quenching_estimator, 111_quenching_analysis |  |
+| Region MLE (`region_mle`) | hub: Spectroscopy → Imaging → Lifetime → Region MLE | intro_imaging | region_properties | 48_regions |  |
+| RICS Precision (`rics_precision`) | Tools → Calculators → RICS Precision | intro_imaging | scan_precision | 45_scan_precision |  |
+| Settings (`setup`) | Setup → Settings |  | application_shell | 97_settings_hub |  |
+| Channel Definition (`setup_channel_definition`) | hub: Setup → Channel Definition | intro_bursts | detector_setup | 87_channel_definition |  |
+| Spectra Downloader (`spectra_downloader`) | Tools → Calculators → Spectra Downloader | intro_structure | fret | 83_spectra_and_r0 |  |
+| Spot Finder (`spot_finder`) | hub: Spectroscopy → Imaging → Spot Finder | intro_imaging | particle_tracking | 84_spot_finder |  |
+| Styles (`style_manager`) | hub: Setup → Styles |  | application_shell | 97_settings_hub |  |
+| Switch User (`switch_user`) | Setup → Switch User |  | application_shell | 105_application_shell |  |
+| Synthetic Decay Generator (`synthetic_decay`) | Spectroscopy → Decay → Synthetic Decay Generator | intro_decays | tcspc_lifetime | 76_decay_analysis_tools |  |
+| Table Viewer (`table_viewer`) | File → Data → Table Viewer |  |  | 34_exporting_burst_data |  |
+| Terminal (`terminal`) | Tools → System → Terminal |  | terminal | 110_terminal |  |
+| Tetris (`tetris`) | Tools → Games → Tetris |  | games | 95_games |  |
+| Anisotropy Wizard (`tr_anisotropy`) | Tools → Wizards → Anisotropy Wizard | intro_decays | anisotropy | 10_lifetime_anisotropy_fitting | anisotropy_wizard |
+| Trace Browser (`trace_browser`) | Spectroscopy → Single-Molecule → Trace Browser | intro_bursts | intensity_traces | 22_binned_photon_traces |  |
+| Align (`traj_align`) | Structure → Trajectory → Align | intro_structure | structure_trajectories | 81_trajectory_tools |  |
+| Convert (`traj_convert`) | Structure → Trajectory → Convert | intro_structure | structure_trajectories | 81_trajectory_tools |  |
+| Energy Calculator (`traj_energy_calculator`) | Structure → Trajectory → Energy Calculator | intro_structure | structure_trajectories | 81_trajectory_tools |  |
+| FRET (`traj_fret`) | Structure → Trajectory → FRET | intro_structure | structure_trajectories | 81_trajectory_tools |  |
+| Join (`traj_join`) | Structure → Trajectory → Join | intro_structure | structure_trajectories | 81_trajectory_tools |  |
+| Remove Clashed (`traj_remove_clashes`) | Structure → Trajectory → Remove Clashed | intro_structure | structure_trajectories | 81_trajectory_tools |  |
+| Rotate/Translate (`traj_rotate_translate`) | Structure → Trajectory → Rotate/Translate | intro_structure | structure_trajectories | 81_trajectory_tools |  |
+| Save Topol (`traj_save_topology`) | Structure → Trajectory → Save Topol | intro_structure | structure_trajectories | 81_trajectory_tools |  |
+| Audifier (`tttr_audifier`) | Tools → Photon data → Audifier |  | tttr_stream_tools | 94_tttr_audifier |  |
+| Count Rate Analysis (`tttr_count_rate_analysis`) | Tools → Photon data → Count Rate Analysis | intro_bursts | intensity_traces | 101_photon_data_tools |  |
+| TTTR Inspector (`tttr_header_edit`) | File → Data → TTTR Inspector |  | file_tools | 12_handling_tttr_files |  |
+| Image Browser (`tttr_image_browser`) | hub: Spectroscopy → Imaging → Tools → Image Browser | intro_imaging | imaging_flim_phasor | 86_image_browser |  |
+| LUT Tools (`tttr_lut_tools`) | hub: Tools → TTTR → LUT Tools | intro_decays | tac_linearization | 37_tttr_microtime_lut |  |
+| Split/Convert (`tttr_splitter`) | File → Data → Split/Convert |  | file_tools | 12_handling_tttr_files |  |
+| TTTR→Time-Window BIDs (`tttr_time_windows`) | File → Data → TTTR→Time-Window BIDs |  | file_tools | 12_handling_tttr_files |  |
+| ⇄ .pto (`tttr_to_pto`) | File → Data → ⇄ .pto |  | file_tools | 12_handling_tttr_files |  |
+| Updates & Packages (`updater`) | hub: Setup → Updates & Packages |  | application_shell | 90_updater |  |
+| User Editor (`user_editor`) | hub: Setup → User Editor |  | measurement_database | 97_settings_hub |  |
+| VV/VH Anisotropy Decay (`vv_vh_anisotropy`) | Spectroscopy → Decay → VV/VH Anisotropy Decay | intro_decays | anisotropy | 76_decay_analysis_tools, 10_lifetime_anisotropy_fitting |  |
+| VV/VH G-Factor Calculator (`vv_vh_g_factor`) | Spectroscopy → Decay → VV/VH G-Factor Calculator | intro_decays | anisotropy | 91_vv_vh_g_factor | anisotropy_g_factor |
+| Zenodo deposit (`zenodo_deposit`) | File → Data → Zenodo deposit |  | data_deposition | 109_zenodo_deposit |  |
+
+## Fit models → theory, manual
+
+The fit window's models (register: `chisurf/settings/` experiment configuration, read by
+`chisurf.core.experiments.packaged_experiment_config`).
+
+| Experiment | Models | Introduction | Theory | Manual / guide |
+|---|---|---|---|---|
+| TCSPC | lifetime (polarized), mixture, parsed decay, acquisition | intro_decays | tcspc_lifetime, anisotropy | manual/fluorescence_lifetime, guides/10_lifetime_anisotropy_fitting |
+| TCSPC | FRET: Gaussian, discrete, worm-like chain, SAW-ν, Ising chain, structure | intro_decays | distance_distributions, fret | manual/discrete_fret_rate_constants, manual/wormlike_chain, guides/03_polymer_distance_distributions |
+| TCSPC | PDDEM | intro_decays | energy_migration | manual/partial_donordonor_energy_migration |
+| TCSPC | acceptor density | intro_decays | acceptor_density | — |
+| TCSPC | MaxEnt lifetime, MaxEnt FRET | intro_decays | maximum_entropy | guides/62_maxent_decay |
+| FCS | general, parsed, dye shape, MDF, kinetics, MaxEnt (τ), MaxEnt (R_h) | intro_fcs | fcs_correlation, fcs_saturation | manual/fit_of_a_fcs_curve, manual/fcs_calibration, guides/09_diffusion_fcs |
+| PCF | parsed | intro_imaging | pair_correlation | guides/55_pair_correlation |
+| Image correlation | image correlation, 2-D Gaussian | intro_imaging | image_correlation | guides/45_scan_precision |
+| PCH | PCH multi-component, FIDA | intro_fcs | pch_fida | guides/04_fida_pch |
+| PDA | simple, Gaussian distance, SAW-ν, dynamic two-state, dynamic N-state, anisotropy | intro_pda | pda2c | guides/11_pda2c, guides/120_pda_histograms |
+| PDA | three-colour | intro_pda | pda3c | guides/42_pda3c |
+| MFD | 2-D histogram | intro_bursts | mfd_fitting | guides/57_mfd_fitting |
+| DEER | Gaussian, Rice, Tikhonov, MaxEnt | — | deer (new) | — |
+| Stopped flow | parsed, reaction | — | stopped_flow (new) | — |
+| Modelling | protein Monte Carlo | intro_structure | protein_monte_carlo | guides/106_protein_monte_carlo |
+| Global | global fit, parameter transform | — | global_analysis | manual/creating_fits, guides/60_global_analysis |
+
+# Reading notes
+
+Written while reading the site in the order it offers. Kept short: place, what, what was done.
+
+(to be filled as the pass goes on)
+
+# State
+
+| Part | State |
+|---|---|
+| Names and anchors | fixed, above |
+| Reading notes | in progress |
+| Introductions | not started |
+| Theory | not started |
+| Guides and manual | not started |
+| Built site, help viewer | baseline: `sphinx -E -b html` has 0 warnings (44 s on the test computer) |
