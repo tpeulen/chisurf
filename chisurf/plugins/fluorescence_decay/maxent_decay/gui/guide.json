@@ -13,7 +13,7 @@
         "name": "load_example"
       },
       "await": {
-        "hint": "Press <b>🧪 Load example</b>."
+        "hint": "Press <b>Load example</b>."
       }
     },
     {
@@ -34,8 +34,8 @@
       }
     },
     {
-      "title": "Choose nu with the L-curve",
-      "text": "<b>L-curve</b> repeats the computation for a series of nu and plots how much structure each result has (Solution norm) against how well it fits (Chi-square). The corner of the curve is the usual choice: a good fit with little structure.",
+      "title": "Choose ν with the L-curve",
+      "text": "<b>L-curve</b> repeats the computation for a series of ν and plots how much structure each result has (Solution norm) against how well it fits (Chi-square). The corner of the curve is the usual choice: a good fit with little structure.",
       "target": {
         "name": "maxentBtnLcurve"
       },
@@ -45,9 +45,16 @@
     },
     {
       "title": "Which peaks are real",
-      "text": "Set nu to half and to twice the value of the corner and run again. A peak that stays is supported by the data. A peak that moves, splits or vanishes is not, however good chi-square is. A peak at an end of the lifetime grid means that the grid is too narrow or that scattered light is present.<br/><br/><b>Sample</b> estimates how far the result can vary; <b>Save</b> writes the distribution, the fit and the residuals to a folder.",
+      "text": "Set ν to half and to twice the value of the corner and run again. A peak that stays is supported by the data. A peak that moves, splits or vanishes is not, however good chi-square is. A peak at an end of the lifetime grid means that the grid is too narrow or that scattered light is present.",
       "target": {
         "name": "maxentBtnRun"
+      }
+    },
+    {
+      "title": "The numbers and their errors",
+      "text": "The table <b>Result</b> lists mean, width and peaks of the distribution. The ± is one standard deviation from the photon noise; another ν shifts the values too. Report these numbers, not single points of the curve.<br/><br/><b>Save</b> writes the distribution, the fit and the residuals to a folder.",
+      "target": {
+        "name": "result"
       }
     }
   ]

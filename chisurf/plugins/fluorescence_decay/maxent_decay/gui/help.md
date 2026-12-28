@@ -6,9 +6,10 @@ Find the distribution of lifetimes, or of donor-acceptor distances, that agrees 
 
 1. Pick the [decay and its IRF](chisurf:tool/maxent_decay#workspace_input_rows), or press [Load example](chisurf:example/maxent_decay).
 2. Set the range of lifetimes (**τ min (ns)**, **τ max (ns)**) wider than what you expect.
-3. Press [Run](chisurf:tool/maxent_decay#maxentBtnRun).
-4. Press [L-curve](chisurf:tool/maxent_decay#maxentBtnLcurve) to choose ν, and run again.
+3. Press [Run MEM](chisurf:tool/maxent_decay#maxentBtnRun).
+4. Press [L-curve](chisurf:tool/maxent_decay#maxentBtnLcurve): it sets ν to the corner of the curve. Press **Run MEM** again.
 5. Repeat with half and twice this ν and see which peaks stay.
+6. Read mean, width and peaks with their errors in the [Result](chisurf:tool/maxent_decay#result) table.
 
 ## What goes in
 
@@ -50,6 +51,22 @@ narrow window of ν is a regularization artefact, not a state.
 
 ## Results
 
+Every run lists in the table **Result** what the decay determines, each number with its error:
+
+* **Mean lifetime**, or **Mean distance** in FRET mode, and the mean lifetime weighted by intensity;
+* **Width (standard deviation)** of the distribution;
+* mean and share of each peak, when no distribution with a single peak fits the decay as well.
+
+The error is one standard deviation from the photon noise. Report these numbers, not single points of
+the curve: neighbouring points depend on each other. The band **± 1 σ** in the plot is the error of
+each point alone.
+
+The errors do not hold the choice of ν: another ν shifts the values too, so compare. They do not hold at
+all when χ²ᵣ is well above 1; a line below the table then says so. The error of a single peak is
+listed too large, by up to a factor of 2.5.
+
+Before you believe a peak:
+
 | Check | Why |
 |---|---|
 | Vary **ν** around the corner | A peak that moves, splits or vanishes is not real |
@@ -73,9 +90,6 @@ distance distribution.
 
 - A peak near the shortest lifetime: scattered light, or an IRF that is shifted against the decay. Tick **Fit time shift and backgrounds**.
 - χ²ᵣ stays far above 1: background or period is wrong.
-
-The result has no errors: it is one distribution at one ν, and neighbouring bins depend on each other. For uncertainty on a derived
-quantity, use **Sample**, or fit a parametric model and sample that instead.
 
 ## Learn more
 

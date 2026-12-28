@@ -292,9 +292,13 @@ class MaxentApp(ImApp):
         if self.jobs.output:
             im.text_disabled(self.jobs.output[-1][:90])
         if m.result is not None:
+            im.begin_group()
             self.form("result")
             for note in m.result_notes:
                 im.text_wrapped(note)
+            im.end_group()
+            self.remember("result")
+            self.tour.reveal("result", self.item_rects["result"])
         im.separator()
         self.form("mode")
         self.form("fret" if fret else "lifetime")
