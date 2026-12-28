@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+from chisurf.core.project.storage import ProjectStorageError
 from chisurf.core.support.messages import error_line
 
 
@@ -41,7 +42,7 @@ def restore_fit_windows(payload):
     return restore_gui_from_fits(uids, payload.get("ui"))
 
 
-class NoProjectDatabase(RuntimeError):
+class NoProjectDatabase(ProjectStorageError):
     """No project database is connected: a normal state, said in the status line without *Error*."""
 
 
