@@ -34,6 +34,8 @@ VERBS: dict[str, tuple[str, ...]] = {
         "optimize",
         "analyse",
         "analyze",
+        "calibrate",
+        "clean",
         "correlate",
         "process",
         "resume",

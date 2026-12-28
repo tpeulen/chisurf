@@ -345,7 +345,8 @@ def test_stream_choices_follow_the_detector_names(app):
 def test_one_detector_is_not_donor_and_acceptor_at_once(app, tmp_path):
     app.model.data_folder = str(tmp_path)
     app.model.set_setup({"detectors": {"G|G": {"chs": [0, 1]}}})
-    assert (app.model.donor, app.model.acceptor) == ("G|G", "")
+    assert (app.model.donor, app.model.acceptor) == ("G|G", "(none)")
+    assert app.model.acceptor_options() == ["(none)", "G|G"]
     assert "acceptor" in app.model.can_run()
     app.model.acceptor = "G|G"
     assert "different" in app.model.can_run()

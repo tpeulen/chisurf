@@ -28,6 +28,8 @@ from chisurf.emtk.action_colours import policy
         ("🔮  Estimate IRF", None, "success"),
         ("Track", None, "success"),
         ("▶ Convert", None, "success"),
+        ("🧹 Clean up", "primary", "success"),
+        ("🎯 Calibrate", None, "success"),
         ("Generate…", None, None),
         ("Start##bar_x", None, "success"),
     ],

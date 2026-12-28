@@ -48,6 +48,9 @@ PLUGIN = Path(__file__).resolve().parents[1]
 WINDOW_BG = (30, 32, 38, 255)
 ACCENT_BLUE = (31, 119, 180, 255)
 ACCENT_GRAY = (158, 158, 158, 255)
+#: the choices of the form: value -> what the user reads
+VARIANTS = {"fret": "FRET-2CDE", "alex": "ALEX-2CDE"}
+KERNELS = {"laplace": "Laplace", "gaussian": "Gaussian"}
 
 
 class _Input(WorkspaceInputMixin):
@@ -290,9 +293,9 @@ class BurstTwoCdeGui:
 
         # Variant
         im.text(tr("Variant:"))
-        if im.begin_combo("##twocde_variant", self.model.variant):
-            for var in ("fret", "alex"):
-                if im.selectable(var, var == self.model.variant):
+        if im.begin_combo("##twocde_variant", VARIANTS.get(self.model.variant, "")):
+            for var, label in VARIANTS.items():
+                if im.selectable(label, var == self.model.variant):
                     self.model.variant = var
                     self.model.notify("variant")
                 im.set_item_tooltip(tr("Choose this 2CDE variant."))
@@ -304,15 +307,15 @@ class BurstTwoCdeGui:
 
         # Kernel
         im.text(tr("Kernel:"))
-        if im.begin_combo("##twocde_kernel", self.model.kernel):
-            for k in ("laplace", "gaussian"):
-                if im.selectable(k, k == self.model.kernel):
+        if im.begin_combo("##twocde_kernel", KERNELS.get(self.model.kernel, "")):
+            for k, label in KERNELS.items():
+                if im.selectable(label, k == self.model.kernel):
                     self.model.kernel = k
                     self.model.notify("kernel")
                 im.set_item_tooltip(tr("Choose this smoothing kernel."))
             im.end_combo()
         im.set_item_tooltip(
-            tr("Smoothing kernel applied to the 2CDE values (laplace or gaussian).")
+            tr("Weight of a photon by its distance in time: Laplace falls off exponentially.")
         )
         self.remember("twocde_kernel")
 

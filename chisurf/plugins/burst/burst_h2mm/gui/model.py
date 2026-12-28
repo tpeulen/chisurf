@@ -36,7 +36,7 @@ ENGINES = [
 ]
 DECODERS = [("Viterbi", "viterbi"), ("Jitter", "jitter"), ("FFBS", "ffbs")]
 CRITERIA = ["bic", "icl"]
-#: The "no third stream" entry of the acceptor-excitation choice.
+#: The entry of a detector choice that is left empty.
 NO_AEX = "(none)"
 
 #: Fields saved to and loaded from a settings file.
@@ -166,6 +166,11 @@ class H2mmViewModel(WindowsPreflightMixin, RunPickerMixin):
         """Names of the defined detectors (the donor and acceptor choices)."""
         return list(self.setup.get("detectors", {}))
 
+    def acceptor_options(self) -> list[str]:
+        """The acceptor choices; none is one of them while the setup has a donor only."""
+        names = self.detector_names()
+        return names if self.acceptor in names else [self.acceptor, *names]
+
     def aex_options(self) -> list[str]:
         """The acceptor-excitation choices: no third stream, or one of the detectors."""
         return [NO_AEX, *self.detector_names()]
@@ -184,7 +189,7 @@ class H2mmViewModel(WindowsPreflightMixin, RunPickerMixin):
         if self.acceptor not in names:
             # one detector is no pair: never the donor a second time
             self.acceptor = detector_of_role(names, "acceptor") or next(
-                (n for n in names if n != self.donor), ""
+                (n for n in names if n != self.donor), NO_AEX
             )
         if self.aex not in names:
             self.aex = NO_AEX

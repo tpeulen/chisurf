@@ -161,7 +161,9 @@ class AccurateFretViewModel:
                 "step and search again, or pick a burst table that has them."
             )
         else:
-            self.results_text = head + f" Please map {', '.join(missing)} by hand."
+            names = {"i_dd": "I_DD (donor)", "i_da": "I_DA (FRET)"}
+            wanted = " and ".join(names[k] for k in missing)
+            self.results_text = head + f" Choose the column of {wanted} under Channels."
         self.notify("file")
 
     def take_stored_background(self) -> bool:
