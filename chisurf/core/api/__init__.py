@@ -18,6 +18,7 @@ from chisurf.core.api.live_edit import (  # noqa: F401 -- the live-object write 
     set_parameter_array,
     update_fit,
 )
+from chisurf.core.fitting.fit_labels import model_label
 from chisurf.server.session import SessionState
 
 #: "Argument not given" for a field whose ``None`` is a value (a cleared prior).
@@ -553,7 +554,7 @@ class ChiSurfAPI:
                         getattr(getattr(f, "data", None), "unique_identifier", "") or ""
                     ),
                     "dataset_name": data_name,
-                    "model_name": str(getattr(getattr(f, "model", None), "name", "") or ""),
+                    "model_name": model_label(getattr(f, "model", None)),
                     "parameter_count": param_count,
                     "data": {
                         "name": str(getattr(getattr(f, "data", None), "name", "") or ""),
@@ -572,7 +573,7 @@ class ChiSurfAPI:
                     if hasattr(f, "data") and f.data is not None
                     else {},
                     "model": {
-                        "name": str(getattr(getattr(f, "model", None), "name", "") or ""),
+                        "name": model_label(getattr(f, "model", None)),
                         "n_points": _safe_n_points(f),
                         "n_free": _safe_n_free(f),
                         "chi2r": _safe_chi2r(f),
@@ -627,7 +628,7 @@ class ChiSurfAPI:
                     getattr(getattr(fit, "data", None), "unique_identifier", "") or ""
                 ),
                 "dataset_name": str(getattr(getattr(fit, "data", None), "name", "") or ""),
-                "model_name": str(getattr(getattr(fit, "model", None), "name", "") or ""),
+                "model_name": model_label(getattr(fit, "model", None)),
                 "parameter_count": len(params),
                 "parameters": params,
                 "members": _collect_member_list(fit),
@@ -646,7 +647,7 @@ class ChiSurfAPI:
                 if hasattr(fit, "data") and fit.data is not None
                 else {},
                 "model": {
-                    "name": str(getattr(getattr(fit, "model", None), "name", "") or ""),
+                    "name": model_label(getattr(fit, "model", None)),
                     "n_points": _safe_n_points(fit),
                     "n_free": _safe_n_free(fit),
                     "chi2r": _safe_chi2r(fit),
