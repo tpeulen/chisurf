@@ -329,8 +329,8 @@ there), `test_chigame_audio.py` (speed, 3.7 s for 2 s), `test_emtk_psf_rotate_fp
 `test_adjust_shifts_needs_a_calibration_...` of the detector setup (a number field takes a double click only
 when both presses are drawn within 0.4 s, `emtk/im_widgets.py` 1639: at a high load it sometimes stays closed),
 `test_reference_decay.py` of the LUT tools
-(4129 MB, cap 4096 MB; passes on macOS), the tests of `quenching_estimator/test/test_inference_*.py` and
-`test_male_*.py` in one process (4239 MB; in smaller groups they pass), `test_desktop_render.py` `[user_editor]` (a 5 s server answer
+(4129 MB, cap 4096 MB; passes on macOS), `test_male_reproduction.py` of the quenching
+estimator (`test_the_refit_on_todays_geometry` with its worker processes: 4257 MB, also when run alone), `test_desktop_render.py` `[user_editor]` (a 5 s server answer
 came late) and its help document case (a fixture that is not in the repository).
 
 # The 36 failures of CI run 51819472502
