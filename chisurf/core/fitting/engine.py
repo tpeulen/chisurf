@@ -945,6 +945,18 @@ class GaussianEngine(PosteriorEngine):
             self._form_at = at
         return self._form
 
+    def _with_evidence(self, form):
+        """*form* with the parameters given to :meth:`condition` held at their values.
+
+        Conditioning is a closed-form update, so nothing is fitted again. Every question the
+        engine answers starts from this form; a held parameter is no longer in it.
+        """
+        if form is None or not self._evidence:
+            return form
+        names = list(form.get_names())
+        known = {k: float(v) for k, v in self._evidence.items() if k in names}
+        return form.condition(list(known), list(known.values())) if known else form
+
     def run(self, **options) -> GaussianEngine:
         """Build the form and answer every declared target from it.
 
@@ -967,15 +979,8 @@ class GaussianEngine(PosteriorEngine):
             self._joints, self._log_evidence, self._ran = {}, float("nan"), True
             return self
 
-        # Conditioning is a closed-form update, so the evidence is applied here
-        # rather than by re-fitting the model.
-        conditioning = {}
-        if self._evidence:
-            names = list(form.get_names())
-            known = {k: float(v) for k, v in self._evidence.items() if k in names}
-            if known:
-                form = form.condition(list(known), list(known.values()))
-            conditioning = {"conditioning": "closed_form"}
+        form = self._with_evidence(form)
+        conditioning = {"conditioning": "closed_form"} if self._evidence else {}
 
         scope = list(form.get_names())
         self._marginals = {}
@@ -1039,7 +1044,7 @@ class GaussianEngine(PosteriorEngine):
         list of Marginal
             The conditional marginals.
         """
-        form = self.form()
+        form = self._with_evidence(self.form())
         if form is None:
             return []
         known = {k: float(v) for k, v in assignments.items() if k in list(form.get_names())}
@@ -1109,7 +1114,7 @@ class GaussianEngine(PosteriorEngine):
             ``marginal``/``marginal_sd`` and ``correlation``. ``None`` when the
             curvature is unusable or ``name`` is not in it.
         """
-        form = self.form()
+        form = self._with_evidence(self.form())
         if form is None or name not in list(form.get_names()):
             return None
         scope = list(form.get_names())
@@ -1221,10 +1226,18 @@ class GaussianEngine(PosteriorEngine):
         # the whole sweep and must put the fit back exactly as it was found.
         before = [(p, float(p.value)) for p in self.model.parameters_all if hasattr(p, "value")]
         was_fixed = bool(getattr(parameter, "fixed", False))
+        # The parameters given to :meth:`condition` stay at their values in every re-fit.
+        evidence = [
+            (known, float(value), bool(getattr(known, "fixed", False)))
+            for known, value in ((self._parameter(k), v) for k, v in self._evidence.items())
+            if known is not None and known is not parameter
+        ]
 
         means = {t: np.full(len(reference["held"]), np.nan) for t in targets}
         chi2 = np.full(len(reference["held"]), np.nan)
         try:
+            for known, value, _ in evidence:
+                known.value, known.fixed = value, True
             parameter.fixed = True
             for i, held in enumerate(reference["held"]):
                 if check_cancel is not None and check_cancel():
@@ -1244,6 +1257,8 @@ class GaussianEngine(PosteriorEngine):
                     pass
         finally:
             parameter.fixed = was_fixed
+            for known, _, fixed in evidence:
+                known.fixed = fixed
             for p, value in before:
                 try:
                     p.value = value
