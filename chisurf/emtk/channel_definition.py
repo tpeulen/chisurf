@@ -1772,17 +1772,15 @@ class ChannelDefinitionWidget:
             im.align_text_to_frame_padding()
             im.text(tr("PIE Windows"))
             im.same_line(self._width(tr("PIE Windows")))
-            room = max(im.get_content_region_avail()[0], 80.0)
-            spacing = im.get_style().item_inner_spacing[0]
-            if im.button(tr("Add") + "##add_window", ((room - spacing) / 2, 0.0)):
+            if im.button(tr("Add") + "##add_window"):
                 self.add_window()
                 self._used("add_window")
             self._item(
                 "add_window",
                 tr("Add a PIE window (0:2048) with a free name; rename and edit it in the table."),
             )
-            im.same_line(0.0, spacing)
-            if im.button(tr("Auto-detect") + "##auto_windows", ((room - spacing) / 2, 0.0)):
+            im.same_line()
+            if im.button(tr("Auto-detect") + "##auto_windows"):
                 self.auto_detect_windows()
                 self._used("auto_detect_windows")
             self._item(
@@ -1852,7 +1850,7 @@ class ChannelDefinitionWidget:
             im.align_text_to_frame_padding()
             im.text(tr("Detectors"))
             im.same_line(self._width(tr("PIE Windows")))
-            width = max(im.get_content_region_avail()[0], 40.0)
+            width = min(max(im.get_content_region_avail()[0], 40.0), 320.0)
             # Add = pick the detector's name: emission|excitation (G|G green under green, R|G the
             # FRET acceptor, R|R red under red -- the names every analysis knows), or a custom one
             choices = [tr("Add detector ..."), *self.unused_detector_names(), tr("Custom name")]

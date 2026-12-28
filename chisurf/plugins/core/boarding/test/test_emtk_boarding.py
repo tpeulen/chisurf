@@ -364,6 +364,21 @@ def test_fcs_editor_saves_a_pair_and_marks_the_step(app):
     assert app.model.has_fcs_setups is True
 
 
+@pytest.mark.parametrize("step, name", [(4, "detector"), (5, "fcs")])
+def test_an_embedded_editor_has_its_help_and_guide_beside_the_title_only(app, step, name):
+    app.model.go_to(step)
+    shown = [str(text[5]).split("\u2002")[-1].split("  ")[-1] for text in frames(app).texts]
+    editor = getattr(app, name)
+    assert shown.count("Help") == 1 and shown.count("Guide") == 1, shown  # the wizard's own
+    assert shown.count("Step help") == 1 and shown.count("Step guide") == 1, shown
+    x, y, w, h = app.item_rects["tool_guide"]
+    app.pointer_press(x + w / 2, y + h / 2, 1)
+    frames(app, n=1)
+    app.pointer_release(x + w / 2, y + h / 2, 1)
+    frames(app)
+    assert editor.tour.active and not app.tour.active
+
+
 def test_fcs_close_goes_on_to_the_last_step(app):
     app.model.go_to(5)
     fcs = app.fcs_editor()
