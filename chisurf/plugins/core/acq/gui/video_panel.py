@@ -29,6 +29,11 @@ def recorder_for(path: Path, fps: float):
     return OpenCVRecorder(path, fps=fps)
 
 
+def default_camera() -> str:
+    """The camera opened when none is saved: the first one on Windows, elsewhere none."""
+    return "0" if sys.platform == "win32" else ""
+
+
 class VideoPanel:
     """Read a selected source on a worker thread, optionally recording its frames.
 

@@ -17,6 +17,7 @@ import numpy as np
 from emtk.i18n import tr
 
 from chisurf.core.fluorescence.imaging import load_image_stack
+from chisurf.core.fluorescence.imaging.frc import CRITERIA
 
 from .. import core as _core
 
@@ -34,6 +35,7 @@ SPLIT_LABELS = (
 
 #: Labels shown for the threshold criteria.
 CRITERION_LABELS = ("Fixed 1/7", "½-bit", "2σ")
+_LABEL_OF = dict(zip(CRITERIA, CRITERION_LABELS, strict=True))
 
 
 class FrcViewModel:
@@ -283,7 +285,7 @@ class FrcViewModel:
             {
                 "x": np.asarray(result.frequency, dtype=float),
                 "y": np.asarray(result.threshold, dtype=float),
-                "name": f"threshold ({result.criterion})",
+                "name": tr(_LABEL_OF[result.criterion]),
                 "color": "#e8734c",
             },
         ]

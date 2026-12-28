@@ -48,7 +48,7 @@ def test_configured_reader_imports_all_real_sdt_curves_once(monkeypatch):
     monkeypatch.setattr(sdt_reader, "SdtFile", parse_once)
     decoded = reader.get_data(filename=SOURCE.as_posix())
     assert len(decoded) == 3
-    assert parsed == [str(SOURCE)]
+    assert [Path(p) for p in parsed] == [SOURCE]
     source = SdtFile(str(SOURCE))
     for index, curve in enumerate(decoded):
         assert len(curve.y) == 1024

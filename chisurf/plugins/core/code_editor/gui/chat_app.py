@@ -11,7 +11,6 @@ import functools
 import json
 import logging
 import queue
-import shlex
 import threading
 from typing import TYPE_CHECKING, Any, Callable
 
@@ -29,6 +28,7 @@ from emtk.widgets.chat import (
 from emtk.widgets.wrap_field import PromptHistory
 
 from chisurf.core.settings import ai_settings
+from chisurf.core.support.paths import split_command
 from chisurf.plugins.core.code_editor.acp_client import AcpClient
 from chisurf.plugins.core.code_editor.agent_modes import (
     AgentMode,
@@ -603,7 +603,7 @@ class ChatModel:
         command = None
         if settings.provider == "acp":
             try:
-                command = shlex.split(settings.command.strip())
+                command = split_command(settings.command.strip())
                 if not command:
                     raise ValueError("Enter an ACP executable and arguments")
             except ValueError as error:
@@ -762,7 +762,7 @@ class ChatModel:
 
                     configured = str(ai_settings.get_api_settings("acp").get("command", "")).strip()
                     if configured and client.command == client._default_command():
-                        client.command = shlex.split(configured)
+                        client.command = split_command(configured)
                 if not client.is_running and not client.start():
                     raise RuntimeError("ACP agent could not start")
                 mode = self.mode

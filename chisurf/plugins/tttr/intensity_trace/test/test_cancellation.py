@@ -56,7 +56,7 @@ def test_cancel_button_returns_busy_demo_to_idle_and_keeps_previous_results(
     app.bics = old_curve
     app.model.states, app.model.transmat = old_states, old_matrix
     entered, released = _gate_estep(monkeypatch)
-    driver = Driver(app, (1100, 720))
+    driver = Driver(app, (1100, 900))  # high enough for both buttons without scrolling
     driver.frame(2)
     assert not app.form_model.enabled("request_cancel")
     try:

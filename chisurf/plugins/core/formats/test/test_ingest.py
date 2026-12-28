@@ -3,6 +3,8 @@ a decay without setup channels needs mapping; a Paris info file is a setup."""
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import numpy as np
 import pytest
 
@@ -52,7 +54,7 @@ def test_drops_are_sorted(tmp_path):
             ],
         ),
     )
-    items = {i.path.rsplit("/", 1)[-1]: i for i in ingest([info, paired, fcs, pdb, ds])}
+    items = {Path(i.path).name: i for i in ingest([info, paired, fcs, pdb, ds])}
     assert items["info.txt"].kind == "setup_file" and items["info.txt"].metadata["setup"][
         "detectors"
     ]["G|G"]["chs"] == [1, 0]

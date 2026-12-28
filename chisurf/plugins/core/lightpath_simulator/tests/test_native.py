@@ -306,7 +306,9 @@ with tempfile.TemporaryDirectory() as directory:
         app.controller.poll()
         assert app.controller.result['detector_signals'][0]['intensity']>0
         app.draw(RecordingPainter(),0.,0.,1000.,700.)
-    finally:app.close()
+    finally:
+        app.close()
+        app.controller._executor.shutdown(wait=True)  # it closes the database
 qt=[key for key in sys.modules if key.startswith(('qtpy','PyQt','PySide'))]
 assert not qt,qt
 """

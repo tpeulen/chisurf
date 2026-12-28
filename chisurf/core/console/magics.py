@@ -14,8 +14,9 @@ from __future__ import annotations
 
 import argparse
 import dataclasses
-import shlex
 import typing
+
+from chisurf.core.support.paths import split_command
 
 __all__ = [
     "MagicError",
@@ -118,12 +119,10 @@ def parse_args(line: str) -> list[str]:
     -------
     list of str
     """
-    import os
-
     if not line.strip():
         return []
     try:
-        return shlex.split(line, posix=os.name != "nt")
+        return split_command(line)
     except ValueError as exc:
         raise MagicError(f"could not parse arguments: {exc}") from exc
 

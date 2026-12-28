@@ -8,6 +8,7 @@ reagent row still references a probe, so user data is never orphaned.
 
 from __future__ import annotations
 
+import os
 import sqlite3
 import tempfile
 from pathlib import Path
@@ -46,6 +47,7 @@ def _seed_probe(db, name="oldjunk", category="other"):
 
 def _mini_staging():
     fd, path = tempfile.mkstemp(suffix=".db")
+    os.close(fd)
     conn = sqlite3.connect(path)
     conn.executescript(
         """

@@ -150,12 +150,13 @@ def test_an_unchanged_file_is_hashed_once_and_a_changed_one_again(tmp_path, monk
     )
     path = tmp_path / "photons.bin"
     path.write_bytes(b"a" * 4096)
+    hour = 3600 * 10**9
+    written = path.stat().st_mtime_ns - hour
+    os.utime(path, ns=(written, written))
     first = links.file_digest(path)
     assert links.file_digest(path) == first and len(hashed) == 1  # remembered
-    before = path.stat()
     path.write_bytes(b"b" * 4096)  # same size, a new modification time
-    if path.stat().st_mtime_ns == before.st_mtime_ns:  # both within one tick of the file system
-        os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns + 10_000_000))
+    os.utime(path, ns=(written + 10_000_000, written + 10_000_000))
     changed = links.file_digest(path)
     assert changed != first and len(hashed) == 2
     # a change that keeps size and modification time (a tool restoring the mtime) is still caught
@@ -166,6 +167,23 @@ def test_an_unchanged_file_is_hashed_once_and_a_changed_one_again(tmp_path, monk
     os.utime(path, ns=(stat.st_atime_ns, stat.st_mtime_ns))
     assert links.file_digest(path) == changed  # the cache cannot tell...
     assert links.verify(link).status == "hash changed"  # ...the check can
+
+
+def test_a_second_write_within_one_tick_of_the_clock_is_noticed(tmp_path):
+    """Windows' clock advances every 16 ms: two writes leave the same size and time."""
+    import os
+
+    from chisurf.core.project import links
+    from chisurf.plugins.core.formats import pto
+
+    path = tmp_path / "photons.bin"
+    path.write_bytes(b"a" * 4096)
+    stat = path.stat()
+    before = links.file_digest(path)[1], pto._sha256_of_path(path)[0]
+    path.write_bytes(b"b" * 4096)
+    os.utime(path, ns=(stat.st_atime_ns, stat.st_mtime_ns))
+    after = links.file_digest(path)[1], pto._sha256_of_path(path)[0]
+    assert before[0] == before[1] != after[0] == after[1]
 
 
 def test_clearing_this_session_leaves_the_folders_of_other_windows(tmp_path):

@@ -29,6 +29,7 @@ from typing import Any
 import numpy as np
 from emtk.i18n import tr
 
+from chisurf.core.support.paths import relative_text
 from chisurf.plugins.core.acq.gui.record_host import RecordHost
 
 _log = logging.getLogger(__name__)
@@ -514,7 +515,7 @@ class ScanPointsMixin(RecordHost):
             item = dict(p)
             if item.get("image_path"):
                 try:
-                    item["image_relative_path"] = os.path.relpath(item["image_path"], trace.parent)
+                    item["image_relative_path"] = relative_text(item["image_path"], trace.parent)
                     p["image_relative_path"] = item["image_relative_path"]
                 except ValueError:  # different drives cannot have a relative path
                     pass

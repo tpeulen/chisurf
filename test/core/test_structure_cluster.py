@@ -32,6 +32,7 @@ def test_cluster_from_distances_matches_scipy(criterion, threshold):
     )
 
     z_ref = sh.linkage(distances, method="average")
-    np.testing.assert_array_equal(Z, z_ref)
+    np.testing.assert_array_equal(Z[:, [0, 1, 3]], z_ref[:, [0, 1, 3]])  # who merges with whom
+    np.testing.assert_allclose(Z[:, 2], z_ref[:, 2], rtol=1e-14)  # the last bit is the processor's
     np.testing.assert_array_equal(assignments, sh.fcluster(z_ref, t=threshold, criterion=criterion))
     assert sorted(i for members in clusters.values() for i in members) == list(range(n))

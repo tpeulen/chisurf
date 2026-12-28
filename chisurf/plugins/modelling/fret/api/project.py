@@ -17,6 +17,7 @@ import os
 from dataclasses import dataclass, field
 from typing import Any
 
+from chisurf.core.support.paths import from_relative, relative_text
 from chisurf.plugins.modelling.fret.api.pose_codec import decode_poses, encode_poses
 
 PROJECT_VERSION = 2
@@ -46,7 +47,7 @@ def _resolve(base_dir: str, p: str) -> str:
     """Resolve ``p`` against ``base_dir`` unless it is already absolute."""
     if not p:
         return p
-    return p if os.path.isabs(p) else os.path.normpath(os.path.join(base_dir, p))
+    return p if os.path.isabs(p) else os.path.normpath(from_relative(base_dir, p))
 
 
 def _relativize(base_dir: str, p: str) -> str:
@@ -55,10 +56,10 @@ def _relativize(base_dir: str, p: str) -> str:
         return p
     ap = os.path.abspath(p)
     try:
-        rel = os.path.relpath(ap, base_dir)
+        rel = relative_text(ap, base_dir)
     except ValueError:  # e.g. different drive on Windows
         return ap
-    return rel if not rel.startswith(os.pardir + os.sep) and rel != os.pardir else ap
+    return rel if not rel.startswith("../") and rel != ".." else ap
 
 
 @dataclass

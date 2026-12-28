@@ -31,6 +31,7 @@ __all__ = [
     "CONTAINER_SUFFIXES",
     "SEPARATOR",
     "UID_PREFIX",
+    "canonical_address",
     "container_of",
     "join_address",
     "split_address",
@@ -142,3 +143,18 @@ def join_address(container, *members: str) -> str:
     text = os.fspath(container)
     below = SEPARATOR.join(str(m).strip(SEPARATOR) for m in members if str(m).strip(SEPARATOR))
     return f"{text}{SEPARATOR}{below}" if below else text
+
+
+def canonical_address(address) -> str:
+    """*address* in the spelling of :func:`join_address`, so that two of them can be compared.
+
+    An address that went through a ``Path`` has ``\\`` before the member on Windows. The path of a
+    plain file, or of a container alone, is returned as it is.
+
+    Examples
+    --------
+    >>> canonical_address("plain/file.dat")
+    'plain/file.dat'
+    """
+    container, member = split_address(address)
+    return join_address(container, member) if member else str(address)

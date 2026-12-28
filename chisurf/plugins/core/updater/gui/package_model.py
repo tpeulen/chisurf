@@ -16,6 +16,12 @@ from typing import Any, Callable
 from ..updater import PackageManager
 from .dialog_model import DialogMixin
 
+
+def _is_path(environment: str) -> bool:
+    """Whether *environment* is a folder; otherwise it is a name, which has no separator."""
+    return "/" in environment or os.sep in environment
+
+
 TABS = ("Installed Packages", "Search & Install", "Environments", "Channels")
 
 
@@ -284,7 +290,7 @@ class PackageManagerModel(DialogMixin):
     def export_to(self, path: str) -> None:
         """Write the selected (or the current) environment as YAML to *path* (background)."""
         prefix = self.manager.current_prefix() if not self.sel_env else self.sel_env["env"]
-        if self.sel_env and os.sep not in prefix:
+        if self.sel_env and not _is_path(prefix):
             prefix = None
         self.append_log(f"Exporting environment to {path}...")
         self._run("do_export", path, prefix)
@@ -341,7 +347,7 @@ class PackageManagerModel(DialogMixin):
             self._operate("create_env", name=value, label=f"Creating environment '{value}'...")
         elif kind == "clone_env" and value:
             src = context
-            kw = {"prefix_src": src} if os.sep in src else {"name_src": src}
+            kw = {"prefix_src": src} if _is_path(src) else {"name_src": src}
             self._operate(
                 "clone_env",
                 name_dst=value,
@@ -349,7 +355,7 @@ class PackageManagerModel(DialogMixin):
                 **kw,
             )
         elif kind == "remove_env":
-            kw = {"prefix": context} if os.sep in context else {"name": context}
+            kw = {"prefix": context} if _is_path(context) else {"name": context}
             self._operate("remove_env", label=f"Removing environment '{context}'...", **kw)
         elif kind == "import_env":
             self.append_log(f"Importing environment from {self._import_path}...")

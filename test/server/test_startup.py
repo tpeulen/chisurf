@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import select
 import subprocess
 import sys
 import time
@@ -27,8 +26,7 @@ def test_terminate_and_collect_stderr_does_not_block_live_process():
     try:
         assert proc.stdout is not None
         # Observe readiness instead of racing interpreter startup under load.
-        ready, _, _ = select.select([proc.stdout], [], [], 5.0)
-        assert ready and proc.stdout.readline().strip() == b"ready"
+        assert proc.stdout.readline().strip() == b"ready"
         assert proc.poll() is None
         stderr = terminate_and_collect_stderr(proc, timeout=1.0)
         assert "server failed" in stderr

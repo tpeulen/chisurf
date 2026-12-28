@@ -12,6 +12,8 @@ never overwrites a human's, and either level goes stale the moment the page is
 edited — and a stale page blocks again.
 """
 
+from pathlib import Path
+
 import pytest
 
 from chisurf.plugins.core.help.api import review
@@ -140,7 +142,7 @@ def test_the_shipped_manual_records_its_ai_review():
     report = review.scan()
     if not report.pages:
         pytest.skip("no documentation in this checkout")
-    manual = [page for page in report.pages if "/manual/" in page.path]
+    manual = [page for page in report.pages if "/manual/" in Path(page.path).as_posix()]
     if not manual:
         pytest.skip("no manual in this checkout")
     assert not [p.rel_path for p in manual if p.status == review.STATUS_UNREVIEWED]
@@ -152,7 +154,9 @@ def test_the_rest_of_the_documentation_is_tracked_and_says_so():
     report = review.scan()
     if not report.pages:
         pytest.skip("no documentation in this checkout")
-    directories = {page.path.split("/docs/")[-1].split("/")[0] for page in report.pages}
+    directories = {
+        Path(page.path).as_posix().split("/docs/")[-1].split("/")[0] for page in report.pages
+    }
     assert {"manual", "concepts", "guides", "reference"} <= directories, directories
     # The tally is the worklist; it must not silently read as "all done".
     assert "unreviewed" in report.summary()

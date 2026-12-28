@@ -317,6 +317,17 @@ def test_density_contours_encircle_peak():
     assert np.mean(top["y"]) == pytest.approx(0.3, abs=0.1)
 
 
+def test_a_density_contour_lies_where_the_density_has_its_value():
+    """On other axes than 0..1 and with unequal numbers of bins: a circle of known radius."""
+    g = np.linspace(-0.2, 1.2, 141)[:, None]
+    s = np.linspace(0.0, 0.8, 101)[None, :]
+    density = np.exp(-((g - 0.5) ** 2 + (s - 0.3) ** 2) / 0.02)
+    (line,) = analysis.density_contours(density, (-0.2, 1.2), (0.0, 0.8), levels=[0.5])
+    radius = np.hypot(np.array(line["x"]) - 0.5, np.array(line["y"]) - 0.3)
+    assert radius == pytest.approx(np.sqrt(0.02 * np.log(2.0)), abs=5e-4)
+    assert line["x"][0] == line["x"][-1] and line["y"][0] == line["y"][-1]
+
+
 def test_build_overlays_accepts_new_sets():
     ov = analysis.build_overlays(
         80.0,

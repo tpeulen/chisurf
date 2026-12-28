@@ -20,6 +20,7 @@ from tttrlib import (
 )
 
 from chisurf.core.data_io.detector_setups import setup_lut_open_kwargs
+from chisurf.core.support.paths import valid_file_name
 from chisurf.plugins.core.formats.address import container_of
 from chisurf.plugins.core.formats.micro_time import micro_time_resolution
 from chisurf.plugins.core.formats.pto import SUFFIX as PTO_SUFFIX
@@ -266,9 +267,8 @@ class HistogramModel:
         directory = container_of(
             str(self.selected_bursts()[0] if self.selected_bursts() else files[0])
         ).parent
-        self.output = str(
-            directory / f"{stem}{'_' + self.detector if self.detector else ''}_({p})-({s}).dat"
-        )
+        name = f"{stem}{'_' + self.detector if self.detector else ''}_({p})-({s}).dat"
+        self.output = str(directory / valid_file_name(name))  # detectors are named "G|G"
 
     def selected_files(self):
         return [Path(path) for path in self.files if self.enabled.get(str(path), True)]

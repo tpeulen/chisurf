@@ -75,7 +75,7 @@ def manifests() -> dict[str, tuple[pathlib.Path, dict]]:
     """``{plugin id: (plugin dir, manifest)}`` for every built-in manifest."""
     found = {}
     for path in sorted(ROOT.rglob("manifest.json")):
-        if "cookiecutter" in str(path) or "/renders/" in str(path):
+        if "cookiecutter" in str(path) or "/renders/" in path.as_posix():
             continue
         data = json.loads(path.read_text(encoding="utf-8"))
         found[data["id"]] = (path.parent, data)

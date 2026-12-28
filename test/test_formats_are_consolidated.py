@@ -150,9 +150,9 @@ def test_no_new_module_invents_a_curve_format():
         r"^def write_\w*(?:curve|decay|fcs|correlation)\w*(?<!_container)\s*\(", re.M
     )
     for path in ROOT.rglob("*.py"):
-        if "/test" in str(path):
+        if "/test" in path.as_posix():
             continue
-        relative = str(path.relative_to(ROOT))
+        relative = path.relative_to(ROOT).as_posix()
         if relative in CURVE_EXPORT_ALLOWLIST:
             continue
         try:

@@ -199,13 +199,13 @@ def test_the_survey_on_screen(tmp_path):
         app.focus_dock("points")
         app.form.folds.update({"Survey": True, "Auto-pick": False, "Measurement": False})
         ui.draw(2)
-        # The survey waits at the points of a later tile until its picture is taken: on a busy
+        # The survey waits at the points of a later tile (few hold molecules) until its picture is taken: on a busy
         # computer it had finished before the loop below looked at it again.
         step, held = model.survey_step, []
 
         def step_up_to_a_later_tile():
-            done = sum(t.state == "done" for t in model.survey_tiles)
-            if held or (done >= 3 and model.survey_active and model._survey["phase"] == "points"):
+            passed = sum(t.state in ("done", "empty") for t in model.survey_tiles)
+            if held or (passed and model.survey_active and model._survey["phase"] == "points"):
                 held.append(True)
             else:
                 step()

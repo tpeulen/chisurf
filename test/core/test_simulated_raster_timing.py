@@ -184,8 +184,10 @@ def test_header_derived_lifetime_matches_explicit_physical_reference(producer, t
         )
     tau = column_values(actual.dataframe, column_names(actual.dataframe).index("tau"))[0]
     assert tau == pytest.approx(0.6, rel=0.12)
+    # The two time axes differ in the last bit, and the two fits end where the minimiser stops:
+    # 1e-7 apart with the photons Windows draws from this seed. A wrong unit is a factor of 1000.
     for curve, reference in zip(actual.model_curves, expected.model_curves, strict=True):
-        np.testing.assert_allclose(curve, reference, rtol=1e-8, atol=1e-8)
+        np.testing.assert_allclose(curve, reference, rtol=1e-6, atol=1e-6)
 
 
 def test_a_written_scan_reconstructs_and_phasors_without_being_told_the_scanner(producer, tmp_path):

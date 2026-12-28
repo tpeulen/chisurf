@@ -275,7 +275,24 @@ Corrected calculations. A result computed before differs by the amount given.
 
 ### Fixed
 
+- **What is set for one dropped file no longer applies to the next one.** The settings window of a
+  file whose format cannot be told changed the reader the whole program uses: after a file read as
+  VV/VH halves, also after *Skip*, every further decay was cut into halves without a word. With
+  several files dropped at once, the second could change how the first was read.
 - **Installers: the session starts.** The list of what ChiSurf starts (`chisurf/startup/services.d`) was not packed, because a folder with a dot in its name is no Python package, so an installed copy had no session on any system. The settings of LLTF, the structures of the docking and screening examples and the example trajectory were missing too.
+- **Installers: *Load example* works in every tool.** The build removed all folders named `examples` from the installed program: the examples of the docking tool, dye quenching and the eight trajectory tools failed, and the assistant had no example prompts.
+- **`python -m chisurf --self-test`** checks an installation without a window: the packages, the reference data, all examples, a project saved and read, and two fits with a known answer. Every installer is checked this way before it is published.
+- **Windows: the dye references are found.** Git rewrote the line ends of text files when the package was built, so the checksum of the reference data did not match and tools that need a reference dye stopped.
+- **Windows: text with accents, µ or Å in project, settings and export files.** Files were read and written in the code page of the computer; they are UTF-8 on every system now. The same holds for the output of programs ChiSurf starts.
+- **Windows: files that name other files can go to another system.** Projects, docking projects, Trace Browser ratings and links between containers stored `data\file.ptu`; they store `data/file.ptu` now, and both are read.
+- **Windows: tables and curves of the detector `G|G` are written.** `|` is not allowed in a file name there; it becomes `_`.
+- **Windows: Record opens the camera that was saved**, the updater finds micromamba, macros and the code editor accept paths with backslashes, the *HYDROPRO* example runs, the Audifier plays, no console window flashes for a program ChiSurf starts, and the unsaved project of a running ChiSurf is no longer taken for an abandoned one.
+- **Windows: Burst Analysis runs through.** A burst fusion and the steps after a search did not find the run by the name it was listed under, `m000.pto\run` instead of `m000.pto/run`.
+- **Terminal on Windows** says that there are no shell panes there, instead of an error.
+- **ChiMol plays a trajectory in draft quality on slow computers too.** The shading nobody can see between two frames was computed whenever a frame took longer than 0.35 s, which made it slower still.
+- **Phasor calculator** shows all digits of the coordinates in a narrow window; **Image resolution** names the threshold in the legend as in the form ("Fixed 1/7").
+- **Console: Ctrl+C right after Enter** interrupts the command; it could be dropped unseen.
+- **Importing a CIF file** reads dye properties, spectra and sequence references in an installed program too; a package it needed for them was not in the installers. The contours of a phasor density (RPC) had the same defect.
 - **macOS: the app starts on Apple silicon when it is opened from the Finder.** Its executable is a script, which macOS ran under Rosetta; the arm64 Python in it then took the processor for an Intel one and stopped before the window opened. `Info.plist` names the architecture now.
 - **Two ChiSurf windows opened together for the first time**: the second could have no session ("UNIQUE constraint failed: flr_sample_users.user_id") or replace the database the first had just opened. The database is copied aside and gets its name when it is complete; the accounts are made in one write transaction (MMFDB).
 - **macOS: a start goes on when its window is covered** or on another space. It waited for the splash screen to be drawn, which macOS does not do for a window nobody can see.

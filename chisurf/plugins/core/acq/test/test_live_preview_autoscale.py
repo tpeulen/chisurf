@@ -4,6 +4,7 @@ import numpy as np
 import pytest
 
 from chisurf.plugins.core.acq.live.trace import LiveTrace, TraceStream
+from chisurf.plugins.microscopy.imaging_emtk.testing import Driver
 
 
 def test_trace_retains_whole_run_mean_even_after_buffer_rolls():
@@ -38,6 +39,7 @@ def test_record_app_connects_preview_on_startup(monkeypatch, tmp_path):
     monkeypatch.setattr(VideoPanel, "connect", lambda self: calls.append(self.address))
     app = RecordApp(RecordModel(output_dir=tmp_path))
     try:
+        Driver(app, (1100, 720)).draw(2)  # on the first frame, when a saved camera is known
         assert calls == ["0"]
     finally:
         app.close()

@@ -548,7 +548,7 @@ def test_literature_citations_expansion_and_links():
     path, anchor, label = document_reference("cite", "kasha1950")
     assert "Kasha (1950)" in label
     assert anchor == "kasha1950"
-    assert path is not None and "references/index.md" in str(path)
+    assert path is not None and path.as_posix().endswith("references/index.md")
 
     app = make_help_app()
     gui = app.help_gui

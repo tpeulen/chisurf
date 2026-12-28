@@ -13,6 +13,7 @@ import pathlib
 import pytest
 
 from chisurf.plugins.core.formats.address import (
+    canonical_address,
     container_of,
     join_address,
     split_address,
@@ -68,6 +69,15 @@ def test_a_container_still_to_be_written_splits_lexically(tmp_path):
 def test_join_is_the_inverse_of_split(tmp_path):
     (tmp_path / "proj.cs.pto").write_bytes(b"x")
     address = join_address(tmp_path / "proj.cs.pto", "m000.pto", "burstwise/", "bursts")
-    assert address == f"{tmp_path}/proj.cs.pto/m000.pto/burstwise/bursts"
+    assert address == f"{tmp_path / 'proj.cs.pto'}/m000.pto/burstwise/bursts"
     assert split_address(address) == (tmp_path / "proj.cs.pto", "m000.pto/burstwise/bursts")
     assert join_address("run.pto") == "run.pto"
+
+
+def test_an_address_that_went_through_a_path_compares_equal(tmp_path):
+    """``Path`` writes ``\\`` before the member on Windows; compared as text it was another run."""
+    (tmp_path / "m.pto").write_bytes(b"x")
+    address = join_address(tmp_path / "m.pto", "burstwise", "bursts")
+    assert canonical_address(str(tmp_path / "m.pto" / "burstwise" / "bursts")) == address
+    assert canonical_address(address) == address
+    assert canonical_address(tmp_path / "m.pto") == str(tmp_path / "m.pto")
