@@ -143,8 +143,20 @@
       "title": "SAW chain",
       "sections": [
         {
+          "type": "toggle",
+          "target": "distance_axis",
+          "attr": "linear",
+          "label": "Linear distance axis",
+          "description": "Off: the distances are spaced evenly in log R, which weights the distribution by 1/R and favours short distances. On: they are spaced evenly in R, and the distribution enters as its formula says."
+        },
+        {
           "type": "parameter_group_table",
           "parameters_source": "_chain_parameter_rows",
+          "collapsible": false
+        },
+        {
+          "type": "parameter_group_table",
+          "target": "distance_axis",
           "collapsible": false
         }
       ],

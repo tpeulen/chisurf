@@ -167,6 +167,13 @@
           "description": "Take the entered distance as the separation between the Gaussians rather than from the donor."
         },
         {
+          "type": "toggle",
+          "target": "distance_axis",
+          "attr": "linear",
+          "label": "Linear distance axis",
+          "description": "Off: the distances are spaced evenly in log R, which weights the distribution by 1/R and favours short distances. On: they are spaced evenly in R, and the distribution enters as its formula says."
+        },
+        {
           "type": "dynamic_group",
           "target": "gaussians",
           "rows_source": "_gaussian_parameter_rows",
@@ -175,6 +182,11 @@
           "row_width": 4,
           "style": "table",
           "min_rows": 1,
+          "collapsible": false
+        },
+        {
+          "type": "parameter_group_table",
+          "target": "distance_axis",
           "collapsible": false
         }
       ],

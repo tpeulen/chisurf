@@ -622,6 +622,64 @@ class Gaussians(Components):
         self._set("distance_between_gaussians", 1.0 if value else 0.0)
 
 
+class DistanceAxis(_Group):
+    """The donor-acceptor distances at which a distance distribution is evaluated.
+
+    Every point of the axis counts as one species with the density as its amplitude. On the
+    logarithmic axis the points are closer together at short distances, which weights the density by
+    1/R; on the linear one every distance has the weight the density gives it.
+    """
+
+    #: Fewest and most points a user may ask for; each one is a species of the decay.
+    POINTS = (8, 2048)
+
+    @property
+    def linear(self) -> bool:
+        return bool(self._get("rda_linear", 0.0))
+
+    @linear.setter
+    def linear(self, value: bool) -> None:
+        self._set("rda_linear", 1.0 if value else 0.0)
+
+    def _set_lower(self, value: float) -> None:
+        # Above zero: the logarithm of the axis starts here.
+        self._set("rda_min", min(max(float(value), 0.1), 0.99 * self._get("rda_max", 130.0)))
+
+    def _set_upper(self, value: float) -> None:
+        self._set("rda_max", max(float(value), 1.01 * self._get("rda_min", 1.0)))
+
+    def _set_points(self, value: float) -> None:
+        low, high = self.POINTS
+        self._set("rda_resolution", float(min(max(int(round(float(value))), low), high)))
+
+    @property
+    def parameters_all(self) -> list:
+        if not self._has("rda_linear"):
+            return []
+        rows = []
+        for key, scalar, setter, label, text in (
+            ("Rmin", "rda_min", self._set_lower, "R<sub>min</sub> [&#8491;]", "Shortest distance."),
+            ("Rmax", "rda_max", self._set_upper, "R<sub>max</sub> [&#8491;]", "Longest distance."),
+            ("nR", "rda_resolution", self._set_points, "Points", "Number of distances."),
+        ):
+
+            def axis_row(key=key, scalar=scalar, setter=setter, label=label, text=text):
+                return ScalarRow(
+                    key,
+                    lambda: self._get(scalar),
+                    setter,
+                    display_binding=model_scalar_binding(scalar),
+                    label_text=label,
+                    description=text,
+                )
+
+            rows.append(self._row(key, axis_row))
+        return rows
+
+    def visible_parameters(self) -> list:
+        return self.parameters_all
+
+
 class Anisotropy(_Group):
     """Polarization, r0 / g / l1 / l2, and the rotational correlation times."""
 
@@ -994,6 +1052,10 @@ class ClassicTCSPCEditor(_Host):
         return self._classic(
             "gaussians", lambda: Gaussians(self, "distances", "Gaussian distances")
         )
+
+    @property
+    def distance_axis(self) -> DistanceAxis:
+        return self._classic("distance_axis", lambda: DistanceAxis(self))
 
     @property
     def fret_rates(self) -> Components:
