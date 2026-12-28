@@ -387,6 +387,24 @@ def walk_tour(harness, plugin_id, result, png_path):
             driver.frame()
             time.sleep(0.01)
 
+    def wait_while_grey(driver, recorder, target):
+        """A person waits for a grey button while the card says that the tool still calculates."""
+        from chisurf.emtk.idle import at_work
+
+        end = time.monotonic() + STEP_TIMEOUT
+        while time.monotonic() < end and at_work(tour.owner):
+            recorder.rows.clear()
+            driver.frame()
+            rect = tour.target_rect()
+            grey = [
+                row for row in recorder.rows if row.get("rect") and not row.get("enabled", True)
+            ]
+            if rect is None or not any(
+                all(abs(a - b) < 0.5 for a, b in zip(row["rect"], rect)) for row in grey
+            ):
+                return
+            time.sleep(0.01)
+
     def wait_for_the_job(driver, recorder, result):
         """A tour waits for the result of the step; the click sweep would press Stop after 30 s."""
         if not came_to_rest(driver, tour.step_idx):
@@ -502,6 +520,7 @@ def walk_tour(harness, plugin_id, result, png_path):
                         try_as_a_user(driver, tour, app, step, target)
                         wait_for_the_job(driver, recorder, result)
                     if step.get("await") and tour.awaiting:
+                        wait_while_grey(driver, recorder, target)
                         operate(
                             driver,
                             tour,
