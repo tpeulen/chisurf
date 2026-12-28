@@ -169,8 +169,8 @@ The last channels of a short window do not tell it, they still hold fluorescence
 1. Pick the decay in the **Input** section, which lists the decays of the Datasets workspace. Drop a
    file on the ChiSurf window to add one. **Load example** loads a simulated decay with a known IRF.
 2. Check **Time/Channel (ns)**. It comes from the file; a file without a time
-   axis gives 1 ns per channel. The native window lets you correct it, which
-   rescales the lifetime and rate without re-estimating.
+   axis gives 1 ns per channel. You can correct it in the window, which
+   rescales the lifetime and rate without a new estimate.
 3. **🔮 Estimate IRF** runs the tail fit and the Richardson–Lucy deconvolution
    in the background. **📍 Use Range Selection** limits the estimate to the
    green region (drag it in the plot, or type the first and last channel).

@@ -61,8 +61,8 @@ the **Data** tab to restore it). Hover a truncated legend label to read its full
 :name: fig-filter-calculator-primary-window
 :width: 100%
 
-The native calculator at its declared tool size, computing the built-in
-convolved lifetime example with filter, reconstruction and residual plots.
+The calculator with the built-in example of convolved lifetimes: filters,
+reconstruction and residuals.
 ```
 
 **Spectroscopy → Correlation → FCS**, then **Filter Calc** under *Tools* in its rail,

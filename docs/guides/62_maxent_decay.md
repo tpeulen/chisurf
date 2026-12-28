@@ -27,8 +27,8 @@ The MaxEnt window after a run on a synthetic two-lobe decay (1.1 and 3.6 ns). **
 :name: fig-maxent-native-amplitudes
 :width: 100%
 
-The native solver on the measured donor-only decay and response, with the
-exported unnormalized amplitudes labelled accurately and residuals visible.
+The solver on the measured donor-only decay and response, with the amplitudes
+(not normalised) and the residuals.
 ```
 
 ## When to reach for it
@@ -129,7 +129,7 @@ distribution, which is the most common way a MEM distance result goes wrong.
 
 ## Step 6 — uncertainty and export
 
-The native distribution axis is **Amplitude**, not probability: the exported
+The axis of the distribution is **Amplitude**, not probability: the exported
 coefficients reconstruct the fitted signal on its unscaled decay basis and
 need not sum to one. Entropy and sampling use the solver’s dimensionless
 coordinates, whose scale depends on the data and active basis; dividing the
