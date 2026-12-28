@@ -101,7 +101,7 @@ class LutWorkspace:
             self.visible.clear()
             self.active_channel = None
             return
-        # Same LUT-aware production read as all ChiSurf readers. Combine per-file
+        # As recorded: refresh_corrected applies the LUTs of this preview. Combine per-file
         # photon histograms, rather than pooling channels into a common TAC LUT.
         micro, routing = io.load_micro_and_routing(paths, self.reading_routine)
         bins = max(int(micro.max()) + 1, len(next(iter(self.channel_luts.values()), [])))

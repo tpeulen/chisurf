@@ -77,7 +77,7 @@ def run(files, fit_index, output, list_fits):
 @click.option("--docx", "docx_out", default=None, help="Output DOCX path.")
 def report(results_csv, screenshots, docx_out):
     """Regenerate a DOCX report from an existing results CSV (headless)."""
-    with open(results_csv, newline="") as fh:
+    with open(results_csv, encoding="utf-8", newline="") as fh:
         rows = list(_csv.DictReader(fh))
     # rebuild GroupKey + processing order from the CSV
     for r in rows:

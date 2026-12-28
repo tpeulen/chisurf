@@ -56,7 +56,7 @@ def save_rois(rois: Iterable[ROI], path: str, metadata: dict | None = None) -> s
     }
     out = pathlib.Path(path)
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(payload, indent=2))
+    out.write_text(json.dumps(payload, indent=2), encoding="utf-8")
     return str(out)
 
 
@@ -78,7 +78,7 @@ def load_rois(path: str) -> list[ROI]:
     ValueError
         If the file is not a ChiSurf ROI file.
     """
-    data = json.loads(pathlib.Path(path).read_text())
+    data = json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
     if not isinstance(data, dict):
         raise ValueError(f"{path} is not a {FORMAT} file")
     if "entries" in data:
@@ -106,7 +106,7 @@ def load_roi_metadata(path: str) -> dict:
     dict
         The stored metadata, empty when absent.
     """
-    data = json.loads(pathlib.Path(path).read_text())
+    data = json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
     return dict(data.get("metadata", {})) if isinstance(data, dict) else {}
 
 

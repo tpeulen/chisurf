@@ -22,7 +22,9 @@ class GameApp(ImApp):
         """Bind declared header controls without changing the game's own canvas."""
         install_translations()
         self._game_gui = gui
-        self.header_spec = json.loads(Path(__file__).with_name("game_header.view.json").read_text())
+        self.header_spec = json.loads(
+            Path(__file__).with_name("game_header.view.json").read_text(encoding="utf-8")
+        )
         self.header_form = FormState()
         self.help_window = EmTkHelpWindow(
             title=tr(self.header_spec["title"]),

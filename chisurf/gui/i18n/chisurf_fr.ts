@@ -2060,6 +2060,10 @@ p, li { white-space: pre-wrap; }
             <translation>Enregistrements</translation>
         </message>
         <message>
+            <source>Shell panes work on macOS and Linux only. Press Python for a Python console.</source>
+            <translation>Les volets shell n'existent que sous macOS et Linux. « Python » ouvre une console Python.</translation>
+        </message>
+        <message>
             <source>Show every record, only the photons, only the marker records, or one kind of marker (pixel, line start, line stop, frame, other) the file holds. Works together with the channel filter; choosing a kind goes back to its first record.</source>
             <translation>Afficher tous les enregistrements, seulement les photons, seulement les enregistrements marqueurs, ou un type de marqueur (pixel, début de ligne, fin de ligne, image, autre) présent dans le fichier. Fonctionne avec le filtre de canal ; choisir un type revient à son premier enregistrement.</translation>
         </message>
@@ -70502,14 +70506,6 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
             <translation type="unfinished" />
         </message>
         <message>
-            <source>Terminal sessions need a POSIX pseudo-terminal.</source>
-            <translation type="unfinished" />
-        </message>
-        <message>
-            <source>Terminal sessions need a POSIX pseudo-terminal; this platform has none.</source>
-            <translation type="unfinished" />
-        </message>
-        <message>
             <source>Test token</source>
             <translation type="unfinished" />
         </message>
@@ -85101,6 +85097,26 @@ s (κ): structure parameter (z0 / w0)</source>
             <source>Uncertainty from the calibration. For G first the scatter of VV/VH between the channels (SD), then the uncertainty of G itself (SE).</source>
             <translation>Incertitude issue de l'étalonnage. Pour G, d'abord la dispersion de VV/VH entre les canaux (SD), puis l'incertitude de G lui-même (SE).</translation>
         </message>
+        <message>
+            <source>Gaussian components of the distance distribution P(r): mean distance (Å), width sigma (Å) and amplitude.</source>
+            <translation>Composantes gaussiennes de la distribution des distances P(r) : distance moyenne (Å), largeur sigma (Å) et amplitude.</translation>
+        </message>
+        <message>
+            <source>Three-dimensional Rice distribution P(r): distance nu between the mean positions of the two spins (Å) and spread sigma of their difference vector along each axis (Å).</source>
+            <translation>Distribution de Rice tridimensionnelle P(r) : distance nu entre les positions moyennes des deux spins (Å) et dispersion sigma de leur vecteur différence selon chaque axe (Å).</translation>
+        </message>
+        <message>
+            <source>Distance axis r (Å) on which P(r) is evaluated: range and number of points.</source>
+            <translation>Axe des distances r (Å) sur lequel P(r) est évalué : plage et nombre de points.</translation>
+        </message>
+        <message>
+            <source>Intermolecular background decay (exp, stretched exp or homogeneous 3-D) that multiplies the DEER signal of the pair; its decay rate/dimension is fitted.</source>
+            <translation>Décroissance du fond intermoléculaire (exponentielle, exponentielle étirée ou 3D homogène) qui multiplie le signal DEER de la paire ; son taux de décroissance ou sa dimension est ajusté.</translation>
+        </message>
+        <message>
+            <source>Overall scaling, an additive background and the time of mixing on the time axis of the data. The reaction starts there; a negative value means that mixing came before zero (dead time).</source>
+            <translation>Mise à l'échelle globale, un fond additif et l'instant du mélange sur l'axe des temps des données. La réaction y commence ; une valeur négative signifie que le mélange a précédé le zéro (temps mort).</translation>
+        </message>
     </context>
     <context>
         <name>SimulationSetup</name>
@@ -85295,6 +85311,13 @@ s (κ): structure parameter (z0 / w0)</source>
         <message>
             <source>Yellow</source>
             <translation type="obsolete">Jaune</translation>
+        </message>
+    </context>
+    <context>
+        <name>chisurf.emtk.file_places</name>
+        <message>
+            <source>Working folder</source>
+            <translation>Dossier de travail</translation>
         </message>
     </context>
 </TS>

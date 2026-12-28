@@ -115,12 +115,12 @@ class Calibration:
         folder = os.path.dirname(path)
         if folder:
             os.makedirs(folder, exist_ok=True)
-        with open(path, "w") as f:
+        with open(path, "w", encoding="utf-8") as f:
             json.dump(asdict(self), f, indent=1)
 
     @classmethod
     def load(cls, path):
-        with open(path) as f:
+        with open(path, encoding="utf-8") as f:
             d = json.load(f)
         c = cls(**{k: v for k, v in d.items() if k in cls.__dataclass_fields__})
         c.exposure_table = [tuple(x) for x in c.exposure_table]

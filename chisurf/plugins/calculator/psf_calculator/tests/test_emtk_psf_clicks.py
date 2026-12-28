@@ -376,6 +376,11 @@ def test_export_to_an_unwritable_place_reports_instead_of_raising(drv, tmp_path)
     drv.select_all()
     drv.type_text("no_such_folder/psf")
     drv.click_text("Save", last=True)
+    assert drv.app.dialog.error == "No such folder.", "the dialog says so and stays"
+    drv.click_text("no_such_folder/psf")
+    drv.select_all()
+    drv.type_text("x" * 300)  # longer than any system takes: the write itself fails
+    drv.click_text("Save", last=True)
     assert drv.app.error.startswith("Error: Export failed:") and any(
         t.startswith("Error: Export failed:") for t in drv.draw(2).strings
     )

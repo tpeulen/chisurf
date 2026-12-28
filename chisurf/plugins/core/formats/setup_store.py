@@ -303,7 +303,7 @@ def save_setups(
         if replace:
             updated = setups_data
         elif save_path.exists() and save_path.stat().st_size > 0:
-            with open(save_path) as f:
+            with open(save_path, encoding="utf-8") as f:
                 existing = json.load(f) or {}
             updated = dict(existing)
             if isinstance(setups_data, dict):
@@ -319,7 +319,7 @@ def save_setups(
     except Exception:
         updated = setups_data
     save_path.parent.mkdir(parents=True, exist_ok=True)
-    with open(save_path, "w") as f:
+    with open(save_path, "w", encoding="utf-8") as f:
         json.dump(updated, f, indent=4)
     return True
 

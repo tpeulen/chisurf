@@ -63196,6 +63196,10 @@ so a run started here can be finished anywhere.
             <translation type="unfinished" />
         </message>
         <message>
+            <source>Shell panes work on macOS and Linux only. Press Python for a Python console.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
             <source>Update Available</source>
             <translation type="unfinished" />
         </message>
@@ -76510,14 +76514,6 @@ Lifetime τ: Poisson log-linear tail fit ({detail})</source>
             <translation type="unfinished" />
         </message>
         <message>
-            <source>Terminal sessions need a POSIX pseudo-terminal.</source>
-            <translation type="unfinished" />
-        </message>
-        <message>
-            <source>Terminal sessions need a POSIX pseudo-terminal; this platform has none.</source>
-            <translation type="unfinished" />
-        </message>
-        <message>
             <source>Test token</source>
             <translation type="unfinished" />
         </message>
@@ -79802,6 +79798,33 @@ Found beside {measurement} by its name and put into this row; move it to another
         <message>
             <source>Uncertainty from the calibration. For G first the scatter of VV/VH between the channels (SD), then the uncertainty of G itself (SE).</source>
             <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Gaussian components of the distance distribution P(r): mean distance (Å), width sigma (Å) and amplitude.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Three-dimensional Rice distribution P(r): distance nu between the mean positions of the two spins (Å) and spread sigma of their difference vector along each axis (Å).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Distance axis r (Å) on which P(r) is evaluated: range and number of points.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Intermolecular background decay (exp, stretched exp or homogeneous 3-D) that multiplies the DEER signal of the pair; its decay rate/dimension is fitted.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Overall scaling, an additive background and the time of mixing on the time axis of the data. The reaction starts there; a negative value means that mixing came before zero (dead time).</source>
+            <translation type="unfinished"/>
+        </message>
+    </context>
+    <context>
+        <name>chisurf.emtk.file_places</name>
+        <message>
+            <source>Working folder</source>
+            <translation type="unfinished"/>
         </message>
     </context>
 </TS>

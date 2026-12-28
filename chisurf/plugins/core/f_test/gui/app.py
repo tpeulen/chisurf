@@ -49,7 +49,9 @@ class FTestApp(ImApp):
         self.status = ""
         self.example_folder = None  # None: the plugin's demo cache
         self.item_rects: dict[str, tuple[float, float, float, float]] = {}
-        self.spec = json.loads(Path(__file__).with_name("ftest.view.json").read_text())
+        self.spec = json.loads(
+            Path(__file__).with_name("ftest.view.json").read_text(encoding="utf-8")
+        )
         self.window_size = window_size(self.spec, (1200, 800))
         for panel in self.spec["sections"]:
             panel["n_col"] = 2

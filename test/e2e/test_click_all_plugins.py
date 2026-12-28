@@ -2540,7 +2540,7 @@ def run_one(plugin_id, mode, variant=None):
         "errors": [],
         "blocked_actions": [],
     }
-    with tempfile.TemporaryDirectory(prefix="chisurf-e2e-") as scratch:
+    with tempfile.TemporaryDirectory(prefix="chisurf-e2e-", ignore_cleanup_errors=True) as scratch:
         env = {
             "CHISURF_SETTINGS_DIR": str(Path(scratch) / "settings"),
             "MMFDB_SETTINGS_DIR": str(Path(scratch) / "mmfdb"),

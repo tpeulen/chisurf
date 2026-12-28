@@ -482,10 +482,10 @@ class FilterModel(ScientificOperations):
     def save_project(self, path):
         # The schema makes the file a setup the workspace hands back to this tool.
         state = {"schema": PROJECT_SCHEMA, **self.export_state()}
-        Path(path).write_text(json.dumps(state, indent=2))
+        Path(path).write_text(json.dumps(state, indent=2), encoding="utf-8")
 
     def load_project(self, path):
-        self.restore_state(json.loads(Path(path).read_text()))
+        self.restore_state(json.loads(Path(path).read_text(encoding="utf-8")))
         self.compute()
 
     def export_results(self, path):
@@ -501,4 +501,4 @@ class FilterModel(ScientificOperations):
                     {"detector": e["detector"], "result": e["result"].to_dict()} for e in results
                 ],
             }
-        Path(path).write_text(json.dumps(data, indent=2))
+        Path(path).write_text(json.dumps(data, indent=2), encoding="utf-8")

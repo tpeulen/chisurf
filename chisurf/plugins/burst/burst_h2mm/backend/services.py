@@ -351,7 +351,7 @@ def write_result_tables(
     if files:
         out_dir.mkdir(parents=True, exist_ok=True)
         out_path = out_dir / "h2mm_result.json"
-        with open(out_path, "w") as fh:
+        with open(out_path, "w", encoding="utf-8") as fh:
             json.dump(result.to_dict(), fh, indent=2)
         result.output_paths["result_json"] = str(out_path)
 

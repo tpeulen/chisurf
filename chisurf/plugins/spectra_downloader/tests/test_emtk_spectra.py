@@ -10,7 +10,6 @@ from __future__ import annotations
 import io
 import json
 import os
-import pwd
 import socket
 import subprocess
 import sys
@@ -21,6 +20,7 @@ import numpy as np
 import pytest
 from emtk import i18n
 
+from chisurf.plugins.emtk_hermetic import assert_untouched, snapshot
 from chisurf.plugins.emtk_layout import help_close_caption
 from chisurf.plugins.emtk_test_input import CTRL, Driver, assert_tour_card_clear
 from chisurf.plugins.spectra_downloader.gui import native
@@ -30,33 +30,18 @@ from chisurf.plugins.spectra_downloader.mmfdb_adapter import FluorophoreDatabase
 from test.gui import emtk_layout_checks as lay
 
 SIZES = [(1200, 800), (800, 600)]
-REAL_HOME = Path(pwd.getpwuid(os.getuid()).pw_dir)
 HERE = Path(__file__).resolve().parents[1]
 
 
-def _tree(root: Path) -> dict:
-    out = {}
-    for path in sorted(root.rglob("*")) if root.is_dir() else []:
-        rel = path.relative_to(root)
-        if rel.parts[:1] in (("logs",), ("cache",)):
-            continue
-        if not any(
-            token in str(rel).lower() for token in ("spectra", "fluorophore", "mmfdb", "staging")
-        ):
-            continue  # other tools (other agents, the user) write their own settings here concurrently
-        try:
-            st = path.stat()
-        except OSError:
-            continue
-        out[str(path.relative_to(root))] = (st.st_size, st.st_mtime_ns)
-    return out
+#: The tool's own files: other tools save theirs in the same folder during the test.
+OWN = ("spectra", "fluorophore", "mmfdb", "staging")
 
 
 @pytest.fixture(scope="module", autouse=True)
 def real_chisurf_untouched():
-    before = _tree(REAL_HOME / ".chisurf")
+    before = snapshot(words=OWN)
     yield
-    assert _tree(REAL_HOME / ".chisurf") == before, "a test wrote into the real ~/.chisurf"
+    assert_untouched(before, words=OWN)
 
 
 @pytest.fixture(autouse=True)

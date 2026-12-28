@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import os
+import shutil
 import sys
 import tempfile
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -13,21 +15,16 @@ import tttrlib
 from chisurf.plugins.tttr.tttr_microtime_shifter.api.shift import (
     _compute_effective_shifts,
     load_file_metadata,
-    safe_tttr_path,
     shift_file,
 )
+
+DATA = Path(__file__).resolve().parents[5] / "test" / "data"
 
 
 def _find_test_ptu() -> str | None:
     """Return the path of a small PTU file for testing."""
-    candidates = [
-        "/Users/tpeulen/dev/chisurf/test/data/auto_nanosecond_after_1.ptu",
-        "/Users/tpeulen/dev/chisurf/test/data/auto_nanosecond_prompt_1.ptu",
-    ]
-    for c in candidates:
-        if os.path.isfile(c):
-            return c
-    return None
+    path = DATA / "clsm" / "Leica_SP8.ptu"
+    return str(path) if path.is_file() else None
 
 
 @pytest.mark.skipif(not _find_test_ptu(), reason="No test PTU file available")
@@ -100,12 +97,19 @@ def test_compute_effective_shifts_modulo() -> None:
     assert effective == {0: 2}
 
 
-@pytest.mark.skipif(sys.platform == "win32", reason="Safe path test for non-Windows")
-def test_safe_tttr_path_ascii() -> None:
-    """ASCII paths pass through unchanged on non-Windows."""
-    path = "/tmp/test/ptu/file.ptu"
-    result = safe_tttr_path(path)
-    assert result == path
+def test_a_name_with_other_letters_is_read_and_kept(tmp_path) -> None:
+    """The measurement is opened under its own name; on Windows it was renamed while it was read."""
+    folder = tmp_path / "Müller τ"
+    folder.mkdir()
+    source = folder / "Probe 5 µs χ².ptu"
+    shutil.copyfile(DATA / "clsm" / "Leica_SP8.ptu", source)
+    if sys.platform != "win32":
+        folder.chmod(0o500)  # nothing in the folder can be renamed
+    try:
+        assert load_file_metadata(str(source))["n_photons"] > 0
+    finally:
+        folder.chmod(0o700)
+    assert [p.name for p in folder.iterdir()] == [source.name]
 
 
 def test_load_file_metadata_returns_dict() -> None:

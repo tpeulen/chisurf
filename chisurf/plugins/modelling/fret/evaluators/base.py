@@ -140,7 +140,7 @@ class EvaluationStorage:
         import csv
 
         headers = ["filename"] + list(self.results.keys())
-        with open(path, "w", newline="") as f:
+        with open(path, "w", encoding="utf-8", newline="") as f:
             writer = csv.writer(f)
             writer.writerow(headers)
             for i, fname in enumerate(self.filenames):

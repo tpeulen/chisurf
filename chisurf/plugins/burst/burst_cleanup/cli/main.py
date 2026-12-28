@@ -16,7 +16,7 @@ def cli():
 
 
 def _setup(setup_file):
-    return json.loads(pathlib.Path(setup_file).read_text()) if setup_file else None
+    return json.loads(pathlib.Path(setup_file).read_text(encoding="utf-8")) if setup_file else None
 
 
 @cli.command("cleanup")

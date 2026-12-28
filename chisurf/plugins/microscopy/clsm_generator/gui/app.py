@@ -156,7 +156,9 @@ class ClsmGeneratorApp(ImApp):
             self.inputs[name].workspace_input_on_used = lambda _k, key=key: self.tour.notify_used(
                 key
             )
-        spec = json.loads(Path(__file__).with_name("generator.view.json").read_text())
+        spec = json.loads(
+            Path(__file__).with_name("generator.view.json").read_text(encoding="utf-8")
+        )
         self.window_size = window_size(spec, (1100, 720))
         self.parameters = spec["sections"][0]["sections"][0]["sections"][3]["sections"]
         panel = json.loads(json.dumps(spec["sections"][0]["sections"][0]["sections"][3]))
@@ -516,7 +518,9 @@ class ClsmGeneratorApp(ImApp):
                     elif self.dialog_action == "save_settings":
                         # The schema makes the file a setup the workspace hands back here.
                         state = {"schema": SETTINGS_SCHEMA, **self.state_dict()}
-                        path.with_suffix(".json").write_text(json.dumps(state, indent=2))
+                        path.with_suffix(".json").write_text(
+                            json.dumps(state, indent=2), encoding="utf-8"
+                        )
                     self.dialog = None
                 except Exception as exc:
                     self.error = str(exc)

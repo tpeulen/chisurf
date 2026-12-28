@@ -228,7 +228,7 @@ def collect_rows(
 
 def write_csv(rows: typing.Sequence[dict], path: str) -> None:
     """Write *rows* to *path* as CSV using :data:`FIELDNAMES` (extra keys dropped)."""
-    with open(path, "w", newline="") as fh:
+    with open(path, "w", encoding="utf-8", newline="") as fh:
         writer = csv.DictWriter(fh, fieldnames=list(FIELDNAMES), extrasaction="ignore")
         writer.writeheader()
         for row in rows:

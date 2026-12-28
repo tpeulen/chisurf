@@ -101,13 +101,18 @@ def run_all(db, only, keep_temp, no_consolidate, threed_max_pages):
     click.echo(f"Launching {len(names)} scraper(s) in parallel (temp: {tmpdir}) …")
 
     procs = {}
+    env = {**os.environ, "PYTHONIOENCODING": "utf-8"}
     for name in names:
         tmp = os.path.join(tmpdir, f"{name}.db")
         args = [sys.executable, "-m", f"{_MODULE_PREFIX}.{name}", "--db", tmp]
         if name == "threed_optix":
             args += ["--max-pages", str(threed_max_pages)]
-        logf = open(os.path.join(tmpdir, f"{name}.log"), "w")
-        procs[name] = (subprocess.Popen(args, stdout=logf, stderr=subprocess.STDOUT), tmp, logf)
+        logf = open(os.path.join(tmpdir, f"{name}.log"), "w", encoding="utf-8")
+        procs[name] = (
+            subprocess.Popen(args, stdout=logf, stderr=subprocess.STDOUT, env=env),
+            tmp,
+            logf,
+        )
         click.echo(f"  ▶ {name}")
 
     paths = []

@@ -13,6 +13,8 @@ first, the single entries follow.
   same in every tool.
 - All data are in one workspace. A project is one `.cs.pto` file, with undo and automatic saving;
   work that has no project yet is kept in a temporary one.
+- File dialogs list name, size and date, sort and search, and keep favourite and recent folders;
+  the working folder is one click away.
 - Analyses are written into the `.pto` container of the measurement. Burst folders of earlier
   versions and of other programs are still read, and *File → Data → Legacy Export* writes them.
 - A part of the tools runs in the browser.
@@ -71,6 +73,16 @@ Corrected calculations. A result computed before differs by the amount given.
   large by one over the bin width in seconds (10 times for the 0.1 s bins of the
   instrument), and for the cross-correlation it is now per detector. This also corrects
   the error bars and the counts per molecule.
+- **DEER Rice** is the distance between two points with Gaussian clouds in space, as its texts
+  said. It was the two-dimensional distribution: for ν = 30 Å, σ = 10 Å a mean of 31.7 Å
+  instead of 33.3 Å, for ν = 20 Å, σ = 15 Å 26.4 Å instead of 30.5 Å; narrow distributions
+  hardly change. Repeat such fits: both ν and σ came out too large. The tooltips of the DEER
+  models now give the unit in use (Å).
+- **LUTs computed with the LUT tool while a detector setup with a LUT was active** came from data
+  that this setup had already corrected, so the new table described what was left. The tool
+  now reads the photons as recorded. Compute such tables again.
+- **Reaction-System (stopped flow).** The scheme is integrated from the time of mixing. It began
+  at the first point of the data whatever its time, and `timeshift` had no effect.
 - **Accessible volumes: P(R_DA).** `pRDA` pairs each probability with the centre of its
   bin. The default axis gave the lower edge, 2.6 % too short; the decay model *FRET:
   Structure fit* used the upper edge, 2.6 % too long (transfer rates 14 % too low).

@@ -106,7 +106,7 @@ class EquationCatalogueMixin:
 
         path = pathlib.Path(path)
         try:
-            data = yaml.safe_load(path.read_text()) or {}
+            data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
         except Exception as exc:
             chisurf.logging.warning(f"ParseModel: cannot read catalogue {path} ({exc})")
             data = {}

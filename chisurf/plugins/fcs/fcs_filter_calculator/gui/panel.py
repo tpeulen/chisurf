@@ -17,7 +17,7 @@ from ..gui_parts.instrument_options import (
 
 HERE = Path(__file__).parent
 INSTRUMENT_ROWS = json.loads(
-    (HERE.parent / "gui_parts" / "instrument_options.view.json").read_text()
+    (HERE.parent / "gui_parts" / "instrument_options.view.json").read_text(encoding="utf-8")
 )["sections"][0]["options"]["rows"]
 KINDS = ("lifetime", "fret")
 KIND_LABELS = ("Lifetime species", "FRET states")

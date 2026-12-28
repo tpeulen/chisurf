@@ -67,7 +67,7 @@ def compute_distance_distributions(
 
     if out_csv and pairs and rda_axis is not None:
         names = list(pairs)
-        with open(out_csv, "w", newline="") as fh:
+        with open(out_csv, "w", encoding="utf-8", newline="") as fh:
             w = csv.writer(fh)
             w.writerow(["R_DA"] + names)
             for i, r in enumerate(rda_axis):

@@ -521,7 +521,7 @@ def receive_pairs(app, payload: dict) -> None:
     the workspace (a ``setup`` row)."""
     from chisurf.core.plugin.workspace_input import read_address
 
-    app.controller.apply_pairs(Path(read_address(str(payload["file"]))).read_text())
+    app.controller.apply_pairs(Path(read_address(str(payload["file"]))).read_text(encoding="utf-8"))
 
 
 def receive_burst_ids(app, payload: dict) -> None:

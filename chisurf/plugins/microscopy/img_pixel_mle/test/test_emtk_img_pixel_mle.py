@@ -14,6 +14,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+from chisurf.plugins.emtk_hermetic import assert_untouched, snapshot
 from chisurf.plugins.microscopy.imaging_emtk import pixel_checks as C
 from chisurf.plugins.microscopy.imaging_emtk import pixel_testing as data
 from chisurf.plugins.microscopy.imaging_emtk.testing import (
@@ -39,7 +40,7 @@ HERE = Path(__file__).parent
 PLUGIN = HERE.parent
 EMTK_SPEC = json.loads((PLUGIN / "gui" / "pixel_mle_emtk.view.json").read_text(encoding="utf-8"))
 BIG = (1200, 800)
-_REAL_BEFORE = data.real_settings_state()
+_REAL_BEFORE = snapshot()
 
 
 @pytest.fixture(autouse=True)
@@ -743,4 +744,4 @@ def test_the_map_gets_the_space_and_the_settings_stay_beside_it(app, drv, files,
 
 
 def test_zz_the_real_user_settings_were_never_touched():
-    assert data.real_settings_state() == _REAL_BEFORE
+    assert_untouched(_REAL_BEFORE)

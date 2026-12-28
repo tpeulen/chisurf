@@ -349,7 +349,7 @@ def _load_pdb_records_cached(
     """
     del mtime_ns, size
     rows = []
-    with open(pdb_path) as f:
+    with open(pdb_path, encoding="utf-8", errors="replace") as f:
         for line in f:
             if not line.startswith(("ATOM  ", "HETATM")):
                 continue

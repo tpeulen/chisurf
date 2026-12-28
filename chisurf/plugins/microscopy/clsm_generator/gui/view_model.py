@@ -262,7 +262,9 @@ class ClsmGeneratorViewModel:
         import json
 
         layout = {"kind": "chisurf-simulated-raster", "n_pixel_per_line": int(sim.n_pixel)}
-        path.with_suffix(".json").write_text(json.dumps({"scan_layout": layout}, indent=1))
+        path.with_suffix(".json").write_text(
+            json.dumps({"scan_layout": layout}, indent=1), encoding="utf-8"
+        )
 
     def _save_intensity_tif(self, sim: SimulatedImage, path: pathlib.Path) -> None:
         try:

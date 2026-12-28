@@ -37,6 +37,14 @@ def expand_globs(patterns: list[str]) -> list[str]:
     return unique
 
 
+def _open_raw(filename: str, routine: str | None = None):
+    """The photons as recorded. A LUT is computed from them, so the LUT of the active detector
+    setup, which every other reader applies, must not have been applied before."""
+    from chisurf.plugins.core.formats.staging import open_tttr
+
+    return open_tttr(filename, routine, apply_lut=False)
+
+
 def load_microtimes(
     file_list: list[str], routine: str | None = None, channel: int | None = None
 ) -> np.ndarray:
@@ -64,11 +72,9 @@ def load_microtimes(
     RuntimeError
         If no micro-times are found in any input file.
     """
-    from chisurf.plugins.core.formats.staging import open_tttr
-
     parts: list[np.ndarray] = []
     for filename in file_list:
-        tttr = open_tttr(filename, routine)
+        tttr = _open_raw(filename, routine)
         if channel is not None:
             tttr = tttr.get_tttr_by_channel([int(channel)])
         microtimes = tttr.micro_times
@@ -98,12 +104,10 @@ def load_micro_and_routing(
     RuntimeError
         If no events are found in any input file.
     """
-    from chisurf.plugins.core.formats.staging import open_tttr
-
     micro_parts: list[np.ndarray] = []
     route_parts: list[np.ndarray] = []
     for filename in file_list:
-        tttr = open_tttr(filename, routine)
+        tttr = _open_raw(filename, routine)
         micro = tttr.micro_times
         if micro is None or len(micro) == 0:
             continue
@@ -121,9 +125,7 @@ def load_tac_timing(file_list: list[str], routine: str | None = None) -> tuple[f
     reference-decay LUT needs. Other formats (Becker & Hickl SPC) clock the macro time
     separately: the period must then be entered.
     """
-    from chisurf.plugins.core.formats.staging import open_tttr
-
-    header = open_tttr(file_list[0], routine).header
+    header = _open_raw(file_list[0], routine).header
     return float(header.micro_time_resolution) * 1e9, float(header.macro_time_resolution) * 1e9
 
 
@@ -147,7 +149,7 @@ def load_lut_file(path: str) -> np.ndarray:
     """
     ext = os.path.splitext(path)[1].lower()
     if ext == ".json":
-        with open(path) as fh:
+        with open(path, encoding="utf-8") as fh:
             payload = json.load(fh)
         for key in ("NTAC_fract", "ntac_fract"):
             if key in payload:
@@ -201,14 +203,21 @@ def save_lut(path: str, table: dict) -> str:
         payload = {}
         for key, value in table.items():
             payload[key] = value.tolist() if isinstance(value, np.ndarray) else value
-        with open(abs_path, "w") as fh:
+        with open(abs_path, "w", encoding="utf-8") as fh:
             json.dump(payload, fh, indent=2)
         return abs_path
     if ext == ".txt":
-        np.savetxt(abs_path, ntac_fract.reshape(-1, 1), fmt="%.9f", header="NTAC_fract")
+        np.savetxt(
+            abs_path, ntac_fract.reshape(-1, 1), fmt="%.9f", header="NTAC_fract", encoding="utf-8"
+        )
     elif ext == ".csv":
         np.savetxt(
-            abs_path, ntac_fract.reshape(-1, 1), delimiter=",", fmt="%.9f", header="NTAC_fract"
+            abs_path,
+            ntac_fract.reshape(-1, 1),
+            delimiter=",",
+            fmt="%.9f",
+            header="NTAC_fract",
+            encoding="utf-8",
         )
     elif ext == ".npy":
         np.save(abs_path, ntac_fract)

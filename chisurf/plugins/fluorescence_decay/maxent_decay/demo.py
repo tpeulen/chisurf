@@ -75,7 +75,7 @@ def make_demo(folder: Path | None = None, *, overwrite: bool = False) -> Path:
     if overwrite or not path.is_file():
         folder.mkdir(parents=True, exist_ok=True)
         t, counts = synthetic_decay()
-        np.savetxt(path, np.column_stack([t, counts]), header="time_ns\tcounts")
+        np.savetxt(path, np.column_stack([t, counts]), header="time_ns\tcounts", encoding="utf-8")
     if not path.is_file() or path.stat().st_size == 0:
         raise OSError(f"could not write the demo decay to {path}")
     return path

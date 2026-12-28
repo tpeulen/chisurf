@@ -90,7 +90,7 @@ class BreakoutApp(GameApp):
     window_size = (820, 690)
 
     def __init__(self, audio=None, clock=time.monotonic):
-        spec = json.loads(Path(__file__).with_name("app.view.json").read_text())
+        spec = json.loads(Path(__file__).with_name("app.view.json").read_text(encoding="utf-8"))
         self.window_size = window_size(spec, self.window_size)
         self.keys = Inputs()
         self.clock = clock

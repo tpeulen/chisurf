@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import json
 import os
-import pwd
 import time
 from pathlib import Path
 from types import SimpleNamespace
@@ -17,6 +16,7 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
+from chisurf.plugins.emtk_hermetic import assert_untouched, snapshot
 from chisurf.plugins.emtk_layout import action_caption, help_close_caption
 from chisurf.plugins.emtk_test_input import SIZE, SMALL, Driver
 from chisurf.plugins.fluorescence_decay.maxent_decay.gui.app import make_app
@@ -24,26 +24,9 @@ from chisurf.plugins.fluorescence_decay.maxent_decay.gui.model import MEMModel, 
 from chisurf.plugins.fluorescence_decay.maxent_decay.test.test_solver_contract import _problem
 
 PLUGIN = Path(__file__).parent.parent
-REAL_CHISURF = Path(pwd.getpwuid(os.getuid()).pw_dir) / ".chisurf"
 
 
-#: A running ChiSurf keeps the real MMFDB open and rewrites its SQLite journal on its own schedule: not a test's write.
-SQLITE_SIDECARS = ("-wal", "-shm")
-
-
-def snapshot_real():
-    if not REAL_CHISURF.is_dir():
-        return {}
-    return {
-        str(p): p.stat().st_mtime_ns
-        for p in REAL_CHISURF.rglob("*")
-        if p.is_file()
-        and not {"cache", "logs"} & set(p.parts)
-        and not p.name.endswith(SQLITE_SIDECARS)
-    }
-
-
-REAL_BEFORE = snapshot_real()
+REAL_BEFORE = snapshot()
 
 
 def stub_fit():
@@ -545,7 +528,7 @@ def test_save_writes_the_result_folder_and_sample_writes_the_chains(fitted, tmp_
     out.mkdir()
     ui.click_text(action_caption("save"))
     assert ui.app.dialog is not None
-    ui.click_text("[result]")
+    ui.click_text("result")
     ui.click_text("Choose")
     assert {p.name for p in out.iterdir()} == {
         "distribution.txt",
@@ -563,7 +546,7 @@ def test_save_writes_the_result_folder_and_sample_writes_the_chains(fitted, tmp_
     samples.mkdir()
     ui.wheel(120, 400, 30.0)  # back to the top: the buttons
     ui.click_text("Sample")
-    ui.click_text("[samples]")
+    ui.click_text("samples")
     ui.click_text("Choose")
     m = ui.settle()
     assert m.samples is not None and (samples / "sampling_project.json").is_file()
@@ -727,4 +710,4 @@ def test_the_port_is_qt_free():
 
 
 def test_zzz_the_real_chisurf_folder_was_not_touched():
-    assert snapshot_real() == REAL_BEFORE
+    assert_untouched(REAL_BEFORE)

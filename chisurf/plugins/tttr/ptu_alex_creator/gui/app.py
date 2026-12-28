@@ -149,7 +149,7 @@ class AlexApp(TourTarget, ImApp):
         )
         self.guide_steps = list(self.guide.steps)
         try:
-            self.set_state(json.loads(self.state_path.read_text()))
+            self.set_state(json.loads(self.state_path.read_text(encoding="utf-8")))
         except (OSError, ValueError, TypeError):
             pass
         super().__init__(gui=self.render, continuous=False)
@@ -236,7 +236,7 @@ class AlexApp(TourTarget, ImApp):
         self.preview_job.close()
         try:
             self.state_path.parent.mkdir(parents=True, exist_ok=True)
-            self.state_path.write_text(json.dumps(self.get_state(), indent=2))
+            self.state_path.write_text(json.dumps(self.get_state(), indent=2), encoding="utf-8")
         except OSError:
             pass
 
