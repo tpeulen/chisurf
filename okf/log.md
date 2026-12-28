@@ -11,6 +11,7 @@
 - **The documentation is read as a whole now.** Introductions, one table of symbols, model summaries on five theory pages (each compared with the program on the test machine), a DEER page and guide, a table model → theory → guide. Pages describe r26-analysis and r26-ui where those change behaviour or captions; the record lists each place: [documentation review](workflows/documentation-review.md).
 - **A wrapped line can change what a page says.** A line that begins with % is dropped by Sphinx and printed by the help viewer; one that begins with '+ ' starts a list; an asterisk inside bold ends it. Found only by scanning the built pages for markup that reached the reader.
 - **A dropped file has a reader of its own.** The settings window of the drop used the session's reader: the next decay was read with the settings of the last dropped file, and the next file of a queue changed the reader of the one being read. chisurf/plugins/core/formats/gui/drop_dialog.py copies it (the copy takes the original's place in Base's index: put it back).
+- Burst pipelines checked against simulated truth over seeds (workflows/pipelines-burst.md); strict background repaired in ChiSurf and in tttrlib (the step over a cut-out burst is no gap); an undetermined background gives no rates; readers wait for a writer inside a commit; FIDA repaired in tttrlib (16, 32, 64, 128 bins).
 
 ## 2026-12-25
 
