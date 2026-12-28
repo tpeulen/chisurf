@@ -918,6 +918,7 @@ class HelpModel:
         ("docs/getting_started/index", "Introductions to the methods, and the main window"),
         ("docs/manual/data_import", "Read data and add the first fit"),
         ("docs/guides/index", "One page for each workflow"),
+        ("docs/getting_started/glossary", "What a word of the program means"),
     )
 
     def _build_home_content(self) -> str:

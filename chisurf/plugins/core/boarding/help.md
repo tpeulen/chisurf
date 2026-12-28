@@ -40,6 +40,9 @@ After the wizard, the analysis tools offer your detector setup and your FCS chan
 
 ## Learn more
 
+- Introduction: [The first hour](docs/getting_started/first_hour.md) with ChiSurf, from the example
+  curve to a first fit and a first burst analysis
+- Introduction: [Glossary](docs/getting_started/glossary.md), what the words of the program mean
 - Theory: [The application shell: settings, interface, account and help](docs/concepts/application_shell.md)
 - Guide: [The Settings window: one list, every settings panel](docs/guides/97_settings_hub.md)
 - Manual: [Plugin catalogue](docs/reference/plugins/index.md)

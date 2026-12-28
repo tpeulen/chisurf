@@ -46,5 +46,6 @@ shown with its reason.
 
 ## Learn more
 
+- Introduction: [Glossary](docs/getting_started/glossary.md), what the words of the program and of the pages mean
 - Theory: [The application shell: settings, interface, account and help](docs/concepts/application_shell.md)
 - Guide: [Asking the documentation](docs/guides/70_ask_the_documentation.md)

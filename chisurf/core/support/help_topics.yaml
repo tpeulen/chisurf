@@ -211,7 +211,7 @@ fit_pages:
   mfd_2d: [concepts/mfd_fitting#concept-mfd-fitting, guides/57_mfd_fitting]
   mfd_marginals: [concepts/mfd_fitting#concept-mfd-fitting, guides/57_mfd_fitting]
   mfd_map: [concepts/mfd_fitting#concept-mfd-fitting, guides/57_mfd_fitting]
-  pr_ci: [concepts/deer#concept-deer]
+  pr_ci: [concepts/deer#concept-deer, guides/121_deer_distance_distribution]
   acq_decay: &live [guides/65_live_acquisition, concepts/live_streaming_analysis#concept-live-streaming-analysis]
   acq_correlation: *live
   acq_count_rate: *live
@@ -224,7 +224,7 @@ fit_pages:
 
 # By the key of the panel (chisurf.core.support.program_links.MAIN_PANELS).
 panels:
-  tools: [getting_started/choosing_a_path, getting_started/index]
+  tools: [getting_started/choosing_a_path, getting_started/first_hour#intro-first-hour, getting_started/index]
   read_data: [manual/data_import, reference/file_formats/index, getting_started/first_hour#first-hour-example]
   datasets: [manual/data_import, manual/creating_fits, guides/114_project_data]
   analysis: [manual/analysis_dock, manual/fit_interface, manual/parameters]
