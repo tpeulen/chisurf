@@ -43,7 +43,7 @@ first, the single entries follow.
 
 **Numbers that differ from earlier versions**
 
-- See *Results that change* below: FCS error bars, P(R_DA), κ² models, image correlation with flow,
+- See *Results that change* below: FCS error bars, P(R_DA), κ² models, image correlation,
   and others.
 - Polarised fits with G ≠ 1 and mixing (l1, l2 ≠ 0), and accessible volumes with the default link
   search (*Fixed* and *Changed* below).
@@ -165,6 +165,27 @@ Corrected calculations. A result computed before differs by the amount given.
   were ten times too large, from a conversion of nanometres the program no longer uses.
   Every efficiency was practically zero and the chosen pairs arbitrary. Runs with an
   `fps.json` and accessible volumes took another path and did not have the error.
+- **Image correlation (RICS, STICS, TICS, iMSD): the scan times of a photon file** are measured from
+  the scanner's markers. They were taken from the header, which many files leave empty or fill with a
+  placeholder: 0.03 µs per pixel for a scan with 20 µs, or 11.1 µs and 3.33 ms without a word for a
+  Leica file. D and the flow are proportional to these times. A TIFF stack has none; the program now
+  says what it assumes. The same holds for *Flow Maps*, where lines were taken to follow each other
+  without the way back (velocities 27 % too high in the example file).
+- **Image correlation: the map.** Every lag is averaged over the pixels that have a partner in the
+  image. Before, pixels were paired with the opposite edge, which made D too small and N too large
+  when the whole map was fitted: 0.84 of D and 1.12 of N for D = 5 µm²/s in images of 64 x 64 pixels,
+  half of D for 0.5 µm²/s; now 0.99 and 1.00, and 1.0 ± 0.5. In images of 512 pixels the error was 2 %.
+  A region of any shape gives the amplitude of the full image.
+- **Image correlation of dim or small images.** The map was normalised only when its values were
+  large: images of 0.02 counts per pixel gave N = 1.3 for 2.0, images of 0.01 gave 6.0.
+- **Image correlation: shot noise.** The zero lag within a frame, where every photon meets itself, no
+  longer counts in the fit. A sample without blinking got a dark fraction of 0.46; for one with 0.30
+  and 30 µs the fit gave 0.54 and 11 µs, now 0.27 and 23 µs.
+- **Image correlation: "Stack" and "None"** as average gave G + 1. All choices now give the
+  correlation of the fluctuations. With a region selected, the estimated frame time was that of the
+  region's lines instead of the image's.
+- **Pixel intensity maps: the count rate** was 1000 times too small, and a background in kHz was
+  therefore subtracted 1000 times too strongly.
 - **Image correlation, flow `v_x`, `v_y`.** The fitted velocity is that of the sample, with
   the same sign as in Flow Maps; on carpets with frame lags it had the opposite sign. In
   RICS maps (frame lag 0) a flow fit now works; before, the term fitted only half of the
@@ -369,6 +390,9 @@ Corrected calculations. A result computed before differs by the amount given.
   found no photons, or a part of them, and said nothing; two steps that made the same container at once
   lost the results of one. The container now appears complete, and one that is made again keeps its old
   state until then, also when the program is stopped in between.
+- **A `.pto` read while another step stores its results** could look like one without bursts or
+  results, also seconds after they were stored; and a container made by another step in the moment
+  before was replaced by an empty one.
 - **Data in use by a fit are not removed.** Projects that name the pulse train or the distance points as
   earlier versions did can be loaded.
 - **FRET and other described models fit about four times faster**; the 2D correlation without the linear
