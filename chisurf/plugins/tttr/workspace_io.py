@@ -125,6 +125,7 @@ def photon_addresses(path: str | Path) -> list[str]:
     """The photon streams *path* holds: each stream of a ``.pto`` (``path/<member>``), or the
     vendor file itself; nothing for anything else (a table, a sidecar)."""
     from chisurf.plugins.core.formats import staging
+    from chisurf.plugins.core.formats.address import join_address
     from chisurf.plugins.core.formats.pto import SUFFIX as PTO_SUFFIX
     from chisurf.plugins.core.formats.pto import Measurement
 
@@ -133,7 +134,7 @@ def photon_addresses(path: str | Path) -> list[str]:
     if suffix == PTO_SUFFIX:
         try:
             with Measurement.open(path, writable=False) as m:
-                return [f"{path}/{name}" for name in m.photon_member_names()]
+                return [join_address(path, name) for name in m.photon_member_names()]
         except Exception:  # noqa: BLE001 - an unreadable container gives no rows
             _log.exception("listing the photon streams of %s failed", path)
             return []

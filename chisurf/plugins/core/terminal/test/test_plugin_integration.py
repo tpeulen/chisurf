@@ -178,9 +178,10 @@ def test_the_shell_opens_the_terminal_plugin(mode):
         assert "terminal" in made
         app = made["terminal"]
         deadline = time.monotonic() + 5.0
-        while time.monotonic() < deadline and not app.workspace.panes:
+        while app.available and time.monotonic() < deadline and not app.workspace.panes:
             time.sleep(0.05)
-        assert app.workspace.panes  # a live pane
+        # a live pane, or on Windows the window that says why there is none
+        assert bool(app.workspace.panes) == app.available == (sys.platform != "win32")
         driver = Driver(shell, (1440, 900))
         driver.frame(3)
         assert shell.hosted["terminal"].key in shell.docks.windows

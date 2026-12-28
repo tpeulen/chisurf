@@ -766,10 +766,11 @@ def burst_run_slices(container: pathlib.Path, run: str) -> dict:
         When the run has no burst table or none of its bursts can be read.
     """
     from chisurf.core.datastore import column_names, column_values
+    from chisurf.plugins.core.formats.address import join_address
     from chisurf.plugins.core.formats.fluorescence.burst_tree import read_burst_table
     from chisurf.plugins.core.formats.pto import Measurement
 
-    table = read_burst_table(f"{container}/{run}")
+    table = read_burst_table(join_address(container, run))
     if table is None:
         raise PdaInputError("No burst table", f"{container.name}/{run} holds no burst table.")
     with Measurement.open(container) as m:
@@ -808,7 +809,7 @@ def burst_run_slices(container: pathlib.Path, run: str) -> dict:
         start, stop = int(first[i]), int(last[i]) + 1
         if member is None or start < 0 or stop <= start:
             continue
-        out.setdefault(f"{container}/{member}", []).append((start, stop))
+        out.setdefault(join_address(container, member), []).append((start, stop))
     if not out:
         raise PdaInputError(
             "No bursts", f"none of the bursts of {container.name}/{run} can be read."
@@ -842,6 +843,7 @@ def container_inputs(paths: Iterable[str]) -> tuple[list[str], dict, list[str]]:
         For a container that does not exist, an address that is neither a stream nor a burst run,
         or whole streams and burst runs in one read (which photons would the read take?).
     """
+    from chisurf.plugins.core.formats.address import join_address
     from chisurf.plugins.core.formats.analysis_path import split_container_path
     from chisurf.plugins.core.formats.fluorescence.burst_tree import list_runs
     from chisurf.plugins.core.formats.pto import Measurement
@@ -859,9 +861,9 @@ def container_inputs(paths: Iterable[str]) -> tuple[list[str], dict, list[str]]:
         with Measurement.open(container) as m:
             members = list(m.photon_member_names())
         if not inner:
-            streams += [f"{container}/{member}" for member in members]
+            streams += [join_address(container, member) for member in members]
         elif inner in members:
-            streams.append(f"{container}/{inner}")
+            streams.append(join_address(container, inner))
         elif inner in list_runs(container):
             for stream, ranges in burst_run_slices(container, inner).items():
                 slices.setdefault(stream, []).extend(ranges)

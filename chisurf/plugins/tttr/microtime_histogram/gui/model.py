@@ -21,7 +21,7 @@ from tttrlib import (
 
 from chisurf.core.data_io.detector_setups import setup_lut_open_kwargs
 from chisurf.core.support.paths import valid_file_name
-from chisurf.plugins.core.formats.address import container_of
+from chisurf.plugins.core.formats.address import container_of, join_address
 from chisurf.plugins.core.formats.micro_time import micro_time_resolution
 from chisurf.plugins.core.formats.photon_views import photon_mask
 from chisurf.plugins.core.formats.pto import SUFFIX as PTO_SUFFIX
@@ -43,7 +43,7 @@ def _photon_streams(container):
 
     try:
         with Measurement.open(container, writable=False) as m:
-            return [f"{container}/{name}" for name in m.photon_member_names()]
+            return [join_address(container, name) for name in m.photon_member_names()]
     except Exception:  # noqa: BLE001 - not a readable container: nothing embedded
         return []
 

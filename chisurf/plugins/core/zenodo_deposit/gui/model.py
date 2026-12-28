@@ -963,15 +963,17 @@ class ZenodoDepositModel:
         """
         if not self.config_name:
             return
-        import shlex
-        import subprocess
         import sys
+
+        from chisurf.core.support.paths import quote_argument
 
         cfg = str(Path(self.configs_dir) / f"{self.config_name}.json")
         rec = str(Path(self.data_root) / self.config_name)
         cmds = [
             c.format(
-                python=shlex.quote(sys.executable), config=shlex.quote(cfg), record=shlex.quote(rec)
+                python=quote_argument(sys.executable),
+                config=quote_argument(cfg),
+                record=quote_argument(rec),
             )
             for c in (self.build_command, self.scan_command)
         ]

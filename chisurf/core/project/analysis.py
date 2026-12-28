@@ -400,7 +400,10 @@ def _descendants(graph: list[dict], start: set) -> list[dict]:
 
 
 def _node_at(graph: list[dict], address: Any) -> dict | None:
-    return next((n for n in graph if n["address"] == str(Path(str(address)))), None)
+    from chisurf.plugins.core.formats.address import canonical_address
+
+    wanted = canonical_address(address)
+    return next((n for n in graph if n["address"] == wanted), None)
 
 
 def dependents(address: Any) -> list[dict]:

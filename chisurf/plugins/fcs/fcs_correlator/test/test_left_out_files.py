@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 
 from ..correlator_model import CorrelatorSettingsModel
@@ -31,7 +33,7 @@ def test_a_file_without_photons_is_named_and_not_recorded(files):
     model, message = _correlate(flow)
     assert len(model._correlations) == 1
     assert "Left out 1 file(s)" in message and "bad.spc" in message and "container type" in message
-    assert [e["path"].rsplit("/", 1)[-1] for e in model._provenance["inputs"]] == ["good.spc"]
+    assert [Path(e["path"]).name for e in model._provenance["inputs"]] == ["good.spc"]
 
 
 def test_a_filter_that_keeps_nothing_leaves_nothing_to_correlate(files):

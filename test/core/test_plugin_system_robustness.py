@@ -150,10 +150,11 @@ def test_fresh_discovery_refreshes_stale_package_finders(tmp_path, monkeypatch, 
 
     root = tmp_path / "plugins"
     root.mkdir()
-    timestamp = root.stat()
     assert PathFinder.find_spec("installed", [str(root)]) is None
     _plugin(root, "installed", "installed")
-    os.utime(root, ns=(timestamp.st_atime_ns, timestamp.st_mtime_ns))
+    # The finder lists a folder again when its time stamp changed. Setting the old stamp back did
+    # not always hold on Windows, so the finder is told that it has listed the folder as it is.
+    sys.path_importer_cache[str(root)]._path_mtime = root.stat().st_mtime
     assert PathFinder.find_spec("installed", [str(root)]) is None
 
     if scanner == "registry":
