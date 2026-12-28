@@ -786,8 +786,9 @@ class Measurement:
         photons, or with a part of them, and nothing said so.
         """
         target.parent.mkdir(parents=True, exist_ok=True)
-        lock, wait, waited = cls._writer_lock(target)
-        if or_open and waited and is_measurement(target):
+        lock, wait, _ = cls._writer_lock(target)
+        # Asked under the lock: another writer may have made it since the caller looked, and be done.
+        if or_open and is_measurement(target):
             return cls._open_writable(target, lock, wait)
         real = Path(os.path.realpath(target))  # beside the file itself where *target* is a link
         draft = real.with_name(f".{real.name}.new")
@@ -865,12 +866,8 @@ class Measurement:
         elif handle.n_objects() and not len(handle.tags()):
             # A commit takes the old tags away before it writes the new ones. A reader that
             # opens the file in between finds the objects and nothing about them: no burst
-            # table, no results beside the bursts. Read again after that writer. A container
-            # that has no tags at all, or whose writer goes on, is read as it is.
-            with contextlib.suppress(PtoMfdbError):
-                again = cls.open_after_writer(path, timeout=5.0)
-                handle.close()
-                handle = again
+            # table, no results beside the bursts. Read again after that commit.
+            handle = cls._after_commit(path, handle)
         self = cls(handle, Path(path), writable=False)
         self._instrument_uid = _primary_uid(handle)
         return self
@@ -981,6 +978,28 @@ class Measurement:
             finally:
                 lock.release()
             raise PtoMfdbError(f"could not open {path}: {handle.error()}")
+
+    @classmethod
+    def _after_commit(cls, path: str | Path, handle: Any, timeout: float = 10.0) -> Any:
+        """The container at *path* once it has tags; *handle* was opened when it had none.
+
+        A writer can go on for minutes after the commit, so its lock alone does not say when the
+        tags are back. A container that nobody writes, or that stays without tags for *timeout*
+        seconds, is read as it is.
+        """
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            again = None
+            with contextlib.suppress(PtoMfdbError):
+                again = cls.open_after_writer(path, timeout=0.0)
+            if again is None:  # the writer goes on
+                between = _tttrlib().PtoFile()
+                if between.open(str(path), False) and len(between.tags()):
+                    again = between
+            if again is not None:
+                handle.close()
+                return again
+        return handle
 
     def __enter__(self) -> Measurement:
         return self
