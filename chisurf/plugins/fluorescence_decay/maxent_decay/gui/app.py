@@ -205,7 +205,7 @@ class MaxentApp(ImApp):
                     "label": "L-curve",
                     "key": "lcurve",
                     "enabled": idle and have_data and (not fret or m.donor is not None),
-                    "tip": "Run the 16-point nu sweep and pick the discrete corner.",
+                    "tip": "Compute the distribution for 16 values of ν and set ν to the corner of the curve.",
                 },
                 {
                     "label": action_caption("save"),
@@ -437,7 +437,7 @@ class MaxentApp(ImApp):
             implot.setup_axis_scale(implot.AXIS_Y1, implot.SCALE_LOG10)
             if curve is not None:
                 implot.plot_line("Regularization sweep", curve["chi2r"], curve["sol_norm"])
-                implot.plot_scatter("nu values", curve["chi2r"], curve["sol_norm"])
+                implot.plot_scatter("ν values", curve["chi2r"], curve["sol_norm"])
                 corner = curve.get("corner_index")
                 if corner is not None:
                     # The corner the sweep picked (and wrote into nu): marked, as the guide promises.
@@ -459,9 +459,7 @@ class MaxentApp(ImApp):
                         ) ** 2
                         index = int(np.argmin(d))
                         self.model.settings.nu = float(10.0 ** curve["log10_nu"][index])
-                        self.model.status = (
-                            f"Selected nu={self.model.settings.nu:.6g} from L-curve."
-                        )
+                        self.model.status = f"ν = {self.model.settings.nu:.6g} set from the L-curve: press Run MEM to use it."
             implot.end_plot()
 
     def draw_inputs(self, idle, fret):

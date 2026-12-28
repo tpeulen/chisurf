@@ -112,13 +112,15 @@ class MEMJobs:
                     self.model.settings.x_donly = float(result["x_donly"])
                 # The solver's "converged" flag stays False on a result that 10x the iterations
                 # leave unchanged (chi2 1.0409 at 200 and 2000), so it is not echoed here.
-                status = f"MEM done: chi2 = {float(result['chisq']):.4g} at nu = {float(result['nu']):.4g}."
+                status = (
+                    f"MEM done: χ² = {float(result['chisq']):.4g} at ν = {float(result['nu']):.4g}."
+                )
             else:
                 self.model.lcurve = result
                 corner = result["corner_index"]
                 if corner is not None:
                     self.model.settings.nu = float(10.0 ** result["log10_nu"][corner])
-                    status = f"L-curve corner at nu = {self.model.settings.nu:.4g} (set): press Run MEM to use it."
+                    status = f"L-curve corner at ν = {self.model.settings.nu:.4g} (set): press Run MEM to use it."
                 else:
                     status = "L-curve has no corner in this span: widen it and sweep again."
             self.model.status = status
