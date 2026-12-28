@@ -77,36 +77,45 @@ def test_too_few_frames_for_error_bars_are_named(tmp_path):
 def test_the_parts_of_a_series_average_to_its_correlation(tmp_path):
     data = _read(tmp_path, _still_molecules(1, frames=60), max_frame_lag=2)[0]
     parts = data.meta_data["repeats"]
-    assert parts.shape == (29, 3 * N * N)  # 58 pairs at the longest lag, two in each part
-    first = N * N  # the lag within a frame: 60 frames in 29 parts, two of them with one more
+    # 58 pairs at the longest lag, 2 frames; a part is longer than that, so three pairs or four
+    assert parts.shape == (19, 3 * N * N)
+    first = N * N
     np.testing.assert_allclose(parts.mean(axis=0)[:first], data.y[:first], atol=0.05)
-    np.testing.assert_allclose(parts.mean(axis=0)[2 * first :], data.y[2 * first :], atol=1e-5)
+    np.testing.assert_allclose(parts.mean(axis=0)[2 * first :], data.y[2 * first :], atol=0.05)
 
 
 @pytest.mark.slow
-def test_diffusion_from_a_raster_scan(tmp_path):
+@pytest.mark.parametrize(
+    "diffusion, max_frame_lag, near, stated",
+    [
+        # Over the whole map 16 scans give 1.97 +- 0.46, over lags to 10 pixels 1.98 +- 0.14.
+        (2.0, 0, 10, (0.08, 0.25)),
+        # Too slow for one frame (0.13 +- 0.18); with three frame lags 10 scans give 0.0503 +- 0.0016.
+        (0.05, 3, 8, (0.001, 0.004)),
+    ],
+)
+def test_diffusion_from_a_raster_scan(tmp_path, diffusion, max_frame_lag, near, stated):
     from chisurf.core.fluorescence.imaging import have_simulator, simulate_clsm_diffusion
 
     if not have_simulator():
         pytest.skip("tttrlib was built without the photon simulator")
-    scan = simulate_clsm_diffusion(2.0, n_pixel=N, n_frames=60, n_molecules=400, seed=21)
-    line = 1e3 * scan.line_time
+    frames = 60 if max_frame_lag == 0 else 100
+    scan = simulate_clsm_diffusion(diffusion, n_pixel=N, n_frames=frames, n_molecules=400, seed=21)
     data = _read(
         tmp_path,
         scan.images.astype(np.uint16),
+        max_frame_lag=max_frame_lag,
         pixel=1e6 * scan.pixel_time,
-        line=line,
-        frame=N * line,
+        line=1e3 * scan.line_time,
+        frame=N * 1e3 * scan.line_time,
     )
     program = Program()
     fit = program.fit(program.add_read(data), "Image correlation (RICS/STICS/TICS/iMSD)")
     p = program.parameters(fit)
     p["w_r"].value, p["w_z"].value = scan.w_r, scan.w_z
-    # Near lags only: over the whole map 16 scans give 1.97 +- 0.46, over these 1.98 +- 0.14.
-    y, x = np.indices((N, N)) - N // 2
-    near = (np.abs(x) <= 10) & (np.abs(y) <= 10) & ((x != 0) | (y != 0))
-    program.group(fit).grouped_fits[0].mask = near.astype(float).ravel()
+    first, last = N // 2 - near, N // 2 + near
+    assert program.api.set_fit_grid_range(first, last, first, last, fit_uid=fit)["ok"]
     program.run(fit)
     d = program.parameters(fit)["D"]
-    assert 0.08 < d.error_estimate < 0.25
-    assert d.value == pytest.approx(2.0, abs=3.0 * d.error_estimate)
+    assert stated[0] < d.error_estimate < stated[1]
+    assert d.value == pytest.approx(diffusion, abs=3.0 * d.error_estimate)

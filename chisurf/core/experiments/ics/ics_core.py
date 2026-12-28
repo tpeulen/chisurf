@@ -291,9 +291,12 @@ def compute_ics_carpet(
     lags = [int(d) for d in settings.frame_lags] or [0]
     counts = [len(pairs) for pairs in (frame_pairs(n_frames, d) for d in lags) if pairs]
     room = _MAX_PARTS_BYTES // max(1, 4 * len(counts) * ny * nx)
-    # Parts of (nearly) the same number of frames: they count alike in the scatter.
+    # Parts of (nearly) the same number of frames: they count alike in the scatter. Longer than the
+    # longest frame lag where the stack allows it: molecules seen again join neighbouring parts.
     fewest = min(counts, default=0)
-    n_parts = fewest // max(1, -(-fewest // min(_MAX_PARTS, max(MIN_REPEATS, room))))
+    length = max(1, -(-fewest // min(_MAX_PARTS, max(MIN_REPEATS, room))))
+    length = max(length, min(max(lags) + 1, fewest // MIN_REPEATS))
+    n_parts = fewest // length
     parts: list[np.ndarray] = []
     maps: list[np.ndarray] = []
     errors: list[np.ndarray] = []

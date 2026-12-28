@@ -68,8 +68,8 @@ test against a known truth, the way through the program was not walked. *-*: not
 | FCS kinetics, dye shape, MDF | yes, in their tests | run once by hand |
 | Photon counting histogram, FIDA | yes | yes |
 | Phasor, pixel and region MLE, N&B | yes | phasor, pixel and region yes |
-| ICS, RICS | yes | yes |
-| STICS, TICS, iMSD | yes, in their tests | - |
+| ICS, RICS, STICS (frame lags) | yes | yes |
+| TICS, iMSD | yes, in their tests | - |
 | DEER | yes | MaxEnt yes |
 
 # Handling of parameters and sessions
@@ -124,6 +124,8 @@ program.
 | RICS: D | 2 µm²/s | 1.98 ± 0.10 (stated 0.09) | lags up to ±4 pixels of 50 nm, 16 scans |
 | ... | | 1.98 ± 0.14 (stated 0.13) | up to ±10 pixels, twice the focus radius |
 | ... | | 1.96 ± 0.46 (stated 0.44) | the whole map, as a new fit does |
+| STICS: D | 0.05 µm²/s | 0.0503 ± 0.0016 (stated 0.0020) | frame lags 0 to 3 of 82 ms, 100 frames, 10 scans |
+| ... | | 0.0499 ± 0.0041 (stated 0.0030) | frame lags 0 to 8; N stated 0.014 for a scatter of 0.022 |
 | blind IRF, one of several pulses | 2.0 ns | 2.000 ± 0.023 | 2·10⁴ photons on the decay of an earlier pulse |
 
 The stated error bars cover the truth in 64 to 72 % of repeated simulations for decays and joint
@@ -182,7 +184,7 @@ two-focus diffusion with triplet, scanning FCS with triplet, two components with
 
 # Not covered
 
-* Structure-based FRET, STICS, TICS and iMSD through the program.
+* Structure-based FRET, TICS and iMSD through the program.
 * Rates of three and more states in three-colour PDA: they come out too fast by some tens of percent,
   see [Known issues](../references/known-issues.md). The window says so beside the rates.
 * The last point of the data is in no fit: the range ends before `xmax`, and `xmax` ends at the last

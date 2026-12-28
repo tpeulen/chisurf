@@ -196,8 +196,11 @@ pixels 1.98 ± 0.10. Set the first and last column and row of the range in the
 same photons and vary together. ChiSurf therefore correlates up to 50 consecutive
 parts of the series and takes the error bars of a fit from their scatter, which
 needs at least 5 frame pairs at every frame lag. With fewer the error bars are
-too small, and the fit says so. Parameter scans and sampling still take the lags
-as independent; their intervals are too narrow.
+too small, and the fit says so. They are also too small when the same molecules
+stay in the focus over several frames, because these molecules join neighbouring
+parts: up to a factor of 3 for $N$ in simulated scans with $D$ = 0.05 µm²/s.
+Parameter scans and sampling still take the lags as independent; their intervals
+are too narrow.
 
 **High lags are the noisiest data.** A stack of $n$ frames yields only
 $n - \Delta$ frame pairs at lag $\Delta$. The last few lags of a long carpet are
