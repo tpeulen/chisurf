@@ -7,7 +7,7 @@ tags: [guides, bursts, headless, python, api]
 
 # Detecting and checking excitation windows
 
-**Setup › Excitation Windows** (`chisurf/plugins/core/excitation_windows/`), the setup editor's
+**Setup → Excitation Windows** (`chisurf/plugins/core/excitation_windows/`), the setup editor's
 **Auto-detect**, Record's live check and *From a measurement…*, and burst selection's pre-flight.
 Theory: {doc}`../concepts/excitation_windows`.
 
@@ -18,7 +18,7 @@ the user decides.
 
 ## 1. Check a setup against a measurement (Excitation Windows)
 
-Open **Setup › Excitation Windows**. Pick the measurement in the workspace list (drop a TTTR file
+Open **Setup → Excitation Windows**. Pick the measurement in the workspace list (drop a TTTR file
 on ChiSurf to add it) — or press **Load example** for a simulated PIE measurement whose answer is
 known — and, above it, the detector setup to check.
 
@@ -100,7 +100,7 @@ you press *Use detected windows*. For µs-ALEX it takes the alternation period i
 
 ## 4. Before burst selection
 
-Burst selection runs the same check on the previewed measurement (**Filter settings › Channel
+Burst selection runs the same check on the previewed measurement (**Filter settings → Channel
 selection**) and on every file it searches (the run's warnings). On a mismatch it offers **Use
 detected windows** for the search; the saved setup is not changed.
 

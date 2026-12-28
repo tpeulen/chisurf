@@ -546,7 +546,7 @@ once the window passes — nothing has to be reset.
 
 ### 1.13 `data_loading` (staging of slow files, plot budget)
 
-Read by `chisurf.plugins.core.formats.staging`; edited in **Settings ▸ Data loading…**.
+Read by `chisurf.plugins.core.formats.staging`; edited in **Settings → Data loading…**.
 
 - **`enabled`**  
   Copy a file to a local cache before reading it when its source is slow.
@@ -631,7 +631,7 @@ cycled for multiple data sets or used as theme colors by different plot types.
 
 ## 4. Resetting local settings
 
-**Settings ▸ Reset local settings** deletes the settings files of the settings
+**Settings → Reset local settings** deletes the settings files of the settings
 folder (`~/.chisurf`), so the shipped values apply at the next start.
 
 Resetting affects settings only. The settings folder also holds user data —

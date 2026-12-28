@@ -298,7 +298,7 @@ is defined on, and any parameter that is a monotone function of one of them
 (Spearman $|\rho| \geq 0.98$, e.g. $E_\tau$ from $\tau$), are left out: they
 separate their own gate by construction.
 
-In ndX the panel opens from **View ▸ Find informative projections…** (and its
+In ndX the panel opens from **View → Find informative projections…** (and its
 *z axis* entry), below *UMAP*. Clicking a row sets the axes (and the scale they
 were scored on); choosing axes by
 hand marks the matching row. The workflow is in the

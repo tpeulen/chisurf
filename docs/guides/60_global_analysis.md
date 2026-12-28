@@ -1,14 +1,14 @@
 ---
 type: Guide
 title: 'Global analysis: linking parameters across fits'
-description: 'Theory: Global analysis · Tool: Tools ▸ Views ▸ Global View · Code: chisurf.core.fitting.fit, chisurf.core.models.global_model'
+description: 'Theory: Global analysis · Tool: Tools → Views → Global View · Code: chisurf.core.fitting.fit, chisurf.core.models.global_model'
 tags: [guides, fitting, global-analysis]
 ---
 
 # Global analysis: linking parameters across fits
 
 **Theory:** [Global analysis](../concepts/global_analysis.md) ·
-**Tool:** Tools ▸ Views ▸ Global View ·
+**Tool:** Tools → Views → Global View ·
 **Code:** `chisurf.core.fitting.fit`, `chisurf.core.models.global_model`
 
 This tutorial ties two measurements together through a shared parameter: first
@@ -25,7 +25,7 @@ anything here.
 
 ## 2. Open the parameter network
 
-**Tools ▸ Views ▸ Global View** draws every open fit, every parameter in it,
+**Tools → Views → Global View** draws every open fit, every parameter in it,
 and every link between parameters.
 
 - a large **blue** disc is a fit; a large **orange** one is a plugin's
@@ -98,7 +98,7 @@ follower follows (type a row number there to link, clear it to unlink). A
 follower's row is dimmed. Right-click the header to choose columns;
 **Export…** writes the table to CSV.
 
-**Show ▸ Factor graph** in the **View** panel is the check that the link
+**Show → Factor graph** in the **View** panel is the check that the link
 couples what you meant it to. Each dataset becomes a square — its likelihood —
 joined to the variables it depends on, links resolved: the shared lifetime is
 **one gold variable** joined to every square that reads it, and each follower
@@ -231,7 +231,7 @@ free-parameter count per fit. It will remind you to re-run the fits.
 ## Linking from the fit window
 
 Right-click a parameter in a fit's **Analysis** table for its link menu:
-**🔗 Link {name} to** ▸ a fit ▸ that fit's parameters, and **Unlink**. A
+**🔗 Link {name} to** → a fit → that fit's parameters, and **Unlink**. A
 catalogue model offers only the parameters of the equation it currently fits,
 not every equation's ports; fixed parameters remain available as deliberate link
 targets.

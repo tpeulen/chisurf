@@ -195,7 +195,7 @@ The MT200 profiles carry these values -- what SymPhoTime's image files record
 recording on the instrument showed (one marker 3 and one marker 4 per line). A
 scanner section without `line_markers` is refused. The raster -- pixels, area, the
 corner on the stage, dwell time, frames, bidirectional -- is the **Scan** panel's;
-the scanner's own learning time and line turnaround are in **Scan › Scanner**
+the scanner's own learning time and line turnaround are in **Scan → Scanner**
 (Advanced). Without hardware the **Simulator (scan)** scans a simulated sample:
 beads on a cell, or single molecules of which a few spots hold two.
 
@@ -266,7 +266,7 @@ for row in m.point_rows():
 
 ### Survey: a larger area, automatically
 
-**Points › Survey** repeats image → Auto-pick → Measure points tile after tile
+**Points → Survey** repeats image → Auto-pick → Measure points tile after tile
 until **Stop**, a stop condition (tiles, molecules, minutes; in Advanced also a
 number of empty tiles in a row) or the whole area is done -- by default the
 scanner's whole range (0–100 µm on the E-725, from its driver). Tiles are the

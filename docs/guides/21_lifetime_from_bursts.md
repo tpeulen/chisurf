@@ -146,7 +146,7 @@ tables that open in ndxplorer.
 
 ### The Burst MLE tool
 
-Step *3. Burst MLE* of **Spectroscopy ▸ Single-Molecule ▸ Burst Analysis** (no menu
+Step *3. Burst MLE* of **Spectroscopy → Single-Molecule → Burst Analysis** (no menu
 entry of its own; `python -m chisurf.emtk --plugin burst_mle_analysis` opens it alone).
 Tabs on the left: **Burst MLE** (input files, runs, detector, fit window and the
 editable parameter table), **IRF** (pattern settings), **IRF/BG files** (measured
@@ -450,7 +450,7 @@ In the pipeline the IRF of each detector is taken, in this order (Auto), from:
 2. **A scatter measurement** (Data Selection's IRF row, or a file named `H2O`,
    `water`, `Ludox`, `scatter`, `IRF` or `prompt` beside the data). The buffer
    measurement, when there is one, is scaled to the scatter's acquisition time
-   and subtracted; then the flat floor. **IRF from › IRF measurement** takes it
+   and subtracted; then the flat floor. **IRF from → IRF measurement** takes it
    when a dye is there too.
 3. **The photons outside the bursts**, fitted with a skewed Gaussian. Those
    photons are mostly fluorescence of dim molecules, not scatter, so only their

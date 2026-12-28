@@ -63,8 +63,8 @@ from the burst or full photon streams.
 
 ### Burst-wise FCS
 
-**Spectroscopy ▸ Correlation ▸ Burst-wise FCS** (also
-the *Burst FCS* tool of **Spectroscopy ▸ Single-Molecule ▸ Burst Analysis**; the
+**Spectroscopy → Correlation → Burst-wise FCS** (also
+the *Burst FCS* tool of **Spectroscopy → Single-Molecule → Burst Analysis**; the
 [FCS workflow](75_fcs_toolbox.md) correlates whole streams) correlates each burst
 separately, using only the photons of that burst ± **Padding**. The window has
 **Run FCS**, **Stop**, **Load example**, **Guide** and **Help** on top, three tabs on

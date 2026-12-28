@@ -49,7 +49,7 @@ truth.
 
 ### The lifetime-FCS simulator
 
-**Spectroscopy ▸ Correlation ▸ Lifetime-FCS
+**Spectroscopy → Correlation → Lifetime-FCS
 Simulator** simulates two diffusing species with lifetimes **τ₁**, **τ₂** and
 diffusion coefficients **D₁**, **D₂**, an optional symmetric interconversion
 rate **k (1/ms)** (0 = static), a **Photons** budget and a **Seed**; **Simulate
@@ -77,7 +77,7 @@ The acquisition simulator's setup dialog
 AutoForm spec. **OK** merges the dialog over the host's current simulator
 parameters and validates the result by constructing the simulator engine; a set
 the engine rejects keeps the dialog open and says why on the status line.
-**Cancel** changes nothing. The scalar parameters are also on **File ▸ Setup ▸ Settings ▸
+**Cancel** changes nothing. The scalar parameters are also on **File → Setup → Settings →
 Acquisition**, and **View JSON** shows the whole dictionary as raw JSON.
 
 ```{figure} figures/18_sim_setup.png

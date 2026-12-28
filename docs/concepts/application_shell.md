@@ -27,7 +27,7 @@ window.
 ## Dialogs in front
 
 A dialog (a question, a help window, a file or form dialog) washes and blurs what lies behind it, so it is the one
-thing in focus. *Settings ▸ Blur behind dialogs* switches the blur off (the wash stays) and is kept for the
+thing in focus. *Settings → Blur behind dialogs* switches the blur off (the wash stays) and is kept for the
 next start (`gui.modal_blur` in `settings_chisurf.yaml`).
 
 ## A tool opened twice
@@ -42,8 +42,8 @@ Help, About, Open Project, Updates, Plugins, Switch User, the boarding wizard).
 
 A calculator maps parameters to a number or a curve without data: $R_0$ and $E(R)$, a phasor, the PSF volume. A wizard
 chains several tools with a fixed order of decisions. A tool is an entry in its menu group, not a page inside a
-launcher: every calculator is a button of **Tools › Calculators** and every wizard (Anisotropy Wizard, Batch Analysis)
-a button of **Tools › Wizards**, each opening as a tab beside the Workspace. A window that lists several steps is kept only
+launcher: every calculator is a button of **Tools → Calculators** and every wizard (Anisotropy Wizard, Batch Analysis)
+a button of **Tools → Wizards**, each opening as a tab beside the Workspace. A window that lists several steps is kept only
 where the steps share state, as Image Tools' imaging pipeline does.
 
 ## Help

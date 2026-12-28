@@ -29,7 +29,7 @@ identifies the measurement and its detector setup; its per-burst rows are not
 what is fitted. The fitted rate is the background, not the mean rate of a
 measurement that contains bright bursts.
 
-The tool is **Background** in the burst workflow (**Spectroscopy ▸ Single-Molecule ▸
+The tool is **Background** in the burst workflow (**Spectroscopy → Single-Molecule →
 Burst Analysis**, below the numbered steps); it is not on the menu on its own. Inside
 the workflow the measurements and the detector definition come from *1. Data
 Selection*. The window has three docks: **Fit parameters** (the file list, *Fit

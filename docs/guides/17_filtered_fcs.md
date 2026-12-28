@@ -65,7 +65,7 @@ The native calculator at its declared tool size, computing the built-in
 convolved lifetime example with filter, reconstruction and residual plots.
 ```
 
-**Spectroscopy ▸ Correlation ▸ FCS**, then **Filter Calc** under *Tools* in its rail,
+**Spectroscopy → Correlation → FCS**, then **Filter Calc** under *Tools* in its rail,
 opens with a built-in example (two lifetimes,
 scatter and afterpulsing) so the panel is never empty; a measured decay (`.pto`, TTTR, or a
 text histogram) picked in the **Data** tab replaces it — drop the file on the ChiSurf window to

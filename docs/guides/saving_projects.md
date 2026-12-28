@@ -97,7 +97,7 @@ then removes the fit.
 **File → Fits** saves and loads single fits: **Save Current Fit…**
 (`Ctrl+Alt+S`), **Save All Fits…** and **Load Fit…** (see
 [Saving & exporting the results](../manual/saving__exporting_the_results.md)).
-**Macro ▸ Record** and **Macro ▸ Run Macro…** record console commands as a macro and run one (see
+**Macro → Record** and **Macro → Run Macro…** record console commands as a macro and run one (see
 [the console guide](59_console.md)). Undo and redo cover the session since it
 was opened; the undo history is not written into the project file.
 

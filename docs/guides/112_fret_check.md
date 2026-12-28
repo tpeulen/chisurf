@@ -7,7 +7,7 @@ tags: [guides, fret, smfret, bursts, tttr, photons, file-formats, simulation]
 
 # Checking an smFRET measurement
 
-**Spectroscopy › Single-Molecule › FRET check** ({src}`chisurf/plugins/burst/fret_check/app/frame.py`,
+**Spectroscopy → Single-Molecule → FRET check** ({src}`chisurf/plugins/burst/fret_check/app/frame.py`,
 package `chisurf/plugins/burst/fret_check/`). Theory: {doc}`../concepts/fret_check`.
 
 One pass over a confocal smFRET measurement: the experiment is detected, the bursts are found,
@@ -17,7 +17,7 @@ and a quality verdict names what is wrong. The full burst analysis continues in
 ## 0. Open data
 
 Drop a TTTR file on the window — PicoQuant PTU/HT3/T3R/T2, Becker & Hickl SPC, SM, PTO, any
-container tttrlib reads. No file at hand: under **Measurement › Try it without a file**,
+container tttrlib reads. No file at hand: under **Measurement → Try it without a file**,
 pick an **Example** and press **Simulate** (5 s simulated by tttrlib's photon simulator: cw,
 PIE or µsALEX, with or without polarization, noise channels, one colour). The analysis runs
 in the background; **Cancel** stops it, the earlier result stays. Files above 256 MB are read

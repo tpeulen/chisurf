@@ -52,7 +52,7 @@ directly from TTTR data.
 
 ### Trace Browser
 
-**Spectroscopy ▸ Single-Molecule ▸ Trace Browser** opens an emtk window that
+**Spectroscopy → Single-Molecule → Trace Browser** opens an emtk window that
 pages through a folder of point measurements. The first page is the detector
 definition (which channels make which trace, and the file type, which also
 decides the listed extensions); **Continue** opens the browser (a setup that

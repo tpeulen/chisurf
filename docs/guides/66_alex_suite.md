@@ -285,7 +285,7 @@ It reads a `.bur` table or a `.pto` run (`m000.pto/sliding_window_All 0.1500#60`
 and writes the files beside *stem*; `--parts` selects a subset of
 `meta,hist_E,hist_S,hist_2D,original_bursts`. In Python the same writer is
 `chisurf.plugins.burst.alex_suite.api.legacy_export.write_legacy_export`.
-**File › Data › Legacy Export** writes the same files from a container run in a
+**File → Data → Legacy Export** writes the same files from a container run in a
 window ([Exporting burst data](34_exporting_burst_data.md)).
 
 ## Headless

@@ -7,7 +7,7 @@ tags: [guides, bursts, calibration, fitting, headless]
 
 # More samples, processed the same way
 
-**Spectroscopy › Single-Molecule › Burst Analysis**, step **4. More samples**
+**Spectroscopy → Single-Molecule → Burst Analysis**, step **4. More samples**
 (`chisurf/plugins/burst/burst_analysis/more_samples.py`, window
 `gui/more_samples_app.py`). What a burst is and how it is found: {ref}`concept-smfret-bursts`. The pipeline steps are in [Lifetime from photon
 bursts](21_lifetime_from_bursts.md) and [Photon burst identification](13_burst_identification.md).

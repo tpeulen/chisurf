@@ -7,7 +7,7 @@ tags: [guides, bursts, metadata, editor]
 
 # Editing a metadata record
 
-**File › Data › Metadata Editor** ({src}`chisurf/plugins/core/metadata_editor/gui/app.py`). Theory:
+**File → Data → Metadata Editor** ({src}`chisurf/plugins/core/metadata_editor/gui/app.py`). Theory:
 {doc}`../concepts/metadata_editor`.
 
 The same editor sits inside every tool that has metadata; standalone it edits

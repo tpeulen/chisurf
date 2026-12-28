@@ -101,7 +101,7 @@ second one on, with nothing raising.
 
 ## The acquisition plugin
 
-**Tools › Views › Acquisition** (`chisurf/plugins/core/acq/`) applies this to a running
+**Tools → Views → Acquisition** (`chisurf/plugins/core/acq/`) applies this to a running
 measurement. One Qt-free `AcquisitionPipeline` decodes the device words with the photon
 library's record decoder (a carried decode state keeps macro times absolute across
 chunks) and feeds streaming consumers for the decay, correlation, count rate, MCS and

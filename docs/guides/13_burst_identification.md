@@ -39,7 +39,7 @@ the detector setup of step 0:
 **Measurement** and **Buffer**, then an **IRF** and a **Reference dye** row for every emission
 colour (a two-colour PIE setup: green, red). Drag a workspace row — a group of files dropped
 together is one row — onto the role it is; the role row under the pointer lights up. Drag an
-entry to another row, or right-click it › *Move to*, to change it; right-click a workspace row ›
+entry to another row, or right-click it → *Move to*, to change it; right-click a workspace row →
 *Add to* does the same without dragging. A file dropped on the window lands on the row under the
 pointer; *Use selected* and other hand-overs guess from the name (`buffer`, `H2O`/`irf`,
 `Rh110`/`A647`, …) and otherwise take Measurement.
@@ -90,7 +90,7 @@ stream. For a two-colour burst search, select **Coincident (multi-detector)** an
 detectors: the resulting bursts require overlapping detections in those streams. The selected
 burst intervals retain the other channels for subsequent analysis.
 
-The search finds candidate intervals; the **Filter › Min photons** setting then limits which
+The search finds candidate intervals; the **Filter → Min photons** setting then limits which
 bursts are kept. The default is 60 photons. The search's own minimum and threshold control its
 sensitivity and are separate from that final size filter. CUSUM/SPRT compares an estimated
 background rate with a higher signal rate; increasing its signal/background ratio makes the

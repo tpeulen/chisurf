@@ -14,7 +14,7 @@ result a table joined to the bursts by declared parentage
 ({ref}`concept-smfret-bursts` for the observables). No workflow tool writes the
 old layouts. Older readers -- ndX's folder reader, the Seidel/Margarita software,
 ALEX-Suite-era scripts -- need them, so the export is one explicit action:
-**File › Data › Legacy Export** (`chisurf/plugins/core/legacy_export/`), the PTO
+**File → Data → Legacy Export** (`chisurf/plugins/core/legacy_export/`), the PTO
 inspector's *Export legacy*, or the CLI. All three call one writer,
 {src}`chisurf/plugins/core/formats/fluorescence/legacy_export.py`.
 
@@ -113,7 +113,7 @@ The legacy layouts hold less than the container:
 
 Keep the `.pto` as the record and export again when a reader needs the old layout. The
 way back in, a legacy burstwise folder to `.pto`, is the **Burst folder** tab of **File
-› Data › Formats** (`chisurf/plugins/core/formats/burst_folders/`).
+→ Data → Formats** (`chisurf/plugins/core/formats/burst_folders/`).
 
 ## See also
 

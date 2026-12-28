@@ -1,7 +1,7 @@
 ---
 type: Guide
 title: 'Trajectory tools: align, convert, filter, score and FRET a structure ensemble'
-description: The eight trajectory tools of Structure › Trajectory — superposing a trajectory, converting and slicing it, joining two, removing clashed frames, rigid-body transforms, extracting a topology, per-frame energies, and per-frame FRET distances, orientation factors and rates — worked on the T4 lysozyme ensemble that ships with ChiSurf.
+description: The eight trajectory tools of Structure → Trajectory — superposing a trajectory, converting and slicing it, joining two, removing clashed frames, rigid-body transforms, extracting a topology, per-frame energies, and per-frame FRET distances, orientation factors and rates — worked on the T4 lysozyme ensemble that ships with ChiSurf.
 tags: [guides, fret, structure, orientation]
 ---
 
