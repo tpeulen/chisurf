@@ -45,7 +45,7 @@
     },
     {
       "title": "How many went",
-      "text": "The log says <b>Kept N of M frames</b>. If most of the ensemble went, lower the threshold or thin the selection.<br/><br/>The <b>?</b> button has the details.",
+      "text": "The log says <b>Kept N of M frames</b>. If most of the ensemble went, lower the threshold or thin the selection.<br/><br/><b>Help</b> has the details.",
       "target": {"name": "log"}
     }
   ]

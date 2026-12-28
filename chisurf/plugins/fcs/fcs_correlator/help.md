@@ -49,7 +49,7 @@ A curve that starts at 1 + 1/N and falls to 1. Judge it before you fit: it must 
 **Filter Calc...** in the Correlator step opens the fFCS Filter Calculator in its own window with the checked files as
 its mixed decay (the calculator keeps a mixed decay you loaded there yourself). 2D-FLCS, Lifetime-FCS Simulator,
 Burst-wise FCS and the Diffusion/Volume Calculator are buttons of their own in **Spectroscopy › Correlation**, each with
-its own **?** help and **Guide**.
+its own **Help** and **Guide**.
 
 ## Learn more
 

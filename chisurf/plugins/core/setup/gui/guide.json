@@ -44,7 +44,7 @@
     },
     {
       "title": "Help",
-      "text": "The <b>?</b> button explains the hub itself; <b>Guide</b> starts this walkthrough again.",
+      "text": "<b>Help</b> explains the window itself; <b>Guide</b> starts this tour again.",
       "target": {
         "name": "help"
       }

@@ -51,7 +51,7 @@
     },
     {
       "title": "What happened",
-      "text": "Every step lands in the log, with the frame count — or why it stopped.<br/><br/>The <b>?</b> button has the details.",
+      "text": "Every step lands in the log, with the frame count — or why it stopped.<br/><br/><b>Help</b> has the details.",
       "target": {"name": "log"}
     }
   ]

@@ -30,7 +30,7 @@
     },
     {
       "title": "What happened",
-      "text": "Every step lands in the log: the files chosen, the frame read, where it was written — or why it failed.<br/><br/>The <b>?</b> button has the details.",
+      "text": "Every step lands in the log: the files chosen, the frame read, where it was written — or why it failed.<br/><br/><b>Help</b> has the details.",
       "target": {"name": "log"}
     }
   ]

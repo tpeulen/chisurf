@@ -45,7 +45,7 @@
     },
     {
       "title": "What happened",
-      "text": "The log lists the files and how many frames each gave — or why it stopped.<br/><br/>The <b>?</b> button has the details.",
+      "text": "The log lists the files and how many frames each gave — or why it stopped.<br/><br/><b>Help</b> has the details.",
       "target": {"name": "log"}
     }
   ]

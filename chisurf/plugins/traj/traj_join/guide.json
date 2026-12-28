@@ -50,7 +50,7 @@
     },
     {
       "title": "What happened",
-      "text": "The log lists the mode, both inputs and what was written — or why the join stopped.<br/><br/>The <b>?</b> button has the details.",
+      "text": "The log lists the mode, both inputs and what was written — or why the join stopped.<br/><br/><b>Help</b> has the details.",
       "target": {"name": "log"}
     }
   ]

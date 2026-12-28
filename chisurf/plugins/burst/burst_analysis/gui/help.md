@@ -72,7 +72,7 @@ Each step uses what the one before it wrote:
    window while it is open) and press **Run**; one short row per sample (bursts,
    mean τ, mean E, status), the details in its tooltip. Each sample's runs go into
    its own container with the calibration report and the recipe. It opens once
-   Burst MLE has fitted the first data. See its own **?** for the recipe.
+   Burst MLE has fitted the first data. Its own **Help** has the recipe.
 
 Steps only Advanced shows carry a sub-number of the step before them, so Simple
 counts 0–4 without a gap and a step has the same number in both modes.
