@@ -152,8 +152,8 @@ def _hash_file(path: str | os.PathLike, progress=None) -> tuple[int, str]:
     """Read *path* and return ``(size_bytes, sha256 hex)`` (what :func:`file_digest` remembers).
 
     The standard library's SHA-256 (OpenSSL, the GIL released per chunk) into one reused buffer:
-    the digest ptolib's ``sha256_file`` gives, six times faster -- 0.3 s against 1.8 s for the
-    311 MB of DNA13bp_3 on home -- and every new burst measurement's container hashes its photon
+    the digest ptolib's ``sha256_file`` gives, six times faster -- 0.3 s against 1.8 s for
+    a photon file of 311 MB -- and every new burst measurement's container hashes its photon
     file once, while the user waits on the Data step.
     """
     digest = hashlib.sha256()

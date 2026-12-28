@@ -184,6 +184,18 @@ Corrected calculations. A result computed before differs by the amount given.
   A region of any shape gives the amplitude of the full image.
 - **Image correlation of dim or small images.** The map was normalised only when its values were
   large: images of 0.02 counts per pixel gave N = 1.3 for 2.0, images of 0.01 gave 6.0.
+- **Batch analysis** fits the files that were chosen. It fitted the last dataset of the session and
+  reported it under each file's name; batch results made before should be repeated.
+- **Image browser and "Open in ndX"**: a photon on the border of two time windows counts once
+  (183,657 photons in an example instead of 184,225), and the last window is no longer missing.
+- **Light-path simulator**: light that is split and meets again counts once. A detector with a
+  responsivity curve only is converted to quantum efficiency; one without any curve is named.
+- **Sampling with shared parameters** (collapsed sampler): the prior of a shared parameter counted once
+  per dataset, which made its error too small (0.000169 for a true 0.000227; now 0.000224), and
+  draws outside the bounds were dropped afterwards. A dataset without free parameters of its own was left
+  out of the sampling. The global fit itself was not affected.
+- **Burst FCS on Windows**: a population sent from ndXplorer is correlated alone. All bursts of the run
+  were correlated instead.
 - **Image correlation in membranes:** the model has a choice *Geometry*, 3D or membrane. The membrane
   equation was there but could not be chosen in the window; the 3D one gives N too small by √2 there.
 - **Image correlation: shot noise.** The zero lag within a frame, where every photon meets itself, no
@@ -392,6 +404,17 @@ Corrected calculations. A result computed before differs by the amount given.
 
 ### Fixed
 
+- **Pixel MLE of long scans** works at full time resolution: 1.6 GB of memory instead of 172 GB for a scan of
+  40 frames. New switch *Sum frames*.
+- **FCS filter calculator** refuses a detector without photons in the file; it took the photons of all
+  detectors instead.
+- **2CDE** without a single value is not stored over a good result.
+- **A fit that is being sampled or scanned** takes no second job that would move its parameters.
+- **Projects** are loaded from the path they were saved to, also with a dot in the name, and a damaged
+  node graph no longer keeps a whole project closed.
+- **Simulated SPC files** carry the clock of the simulation.
+- **Assistant**: burst tools no longer lose the last photon of each burst, and a tool call is taken from the text
+  only where the model makes one.
 - **Results of a fit whose data, range or model changed** are no longer shown as its current ones.
   Parameter scans fit the other parameters at every point and work for global fits.
 - **A `.pto` that is just being made is not read as an empty one.** A step that read it at that moment

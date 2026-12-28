@@ -1,8 +1,5 @@
 """ChiSurf's data types -- the MIME-type analogue: what a file is, and which tool opens it.
 
-Written 2026-11-12 by claude-code/Opus 5.5 for the owner ("is there a MIME types eqival sys in
-chisurf ... central type register in json or similar should exist, if not chreate").
-
 A **data type** names a kind of file by its name ending (``suffixes``) and, for a ``.pto``
 container -- a generic format that holds many different things -- by the profile the container
 names in its root tag ``chisurf.profile`` (``pto_profile``). It says how a dropped file of that type
