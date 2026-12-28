@@ -222,7 +222,7 @@ The fit window's models (register: `chisurf/settings/` experiment configuration,
 | PDA | simple, Gaussian distance, SAW-ν, dynamic two-state, dynamic N-state, anisotropy | intro_pda | pda2c | guides/11_pda2c, guides/120_pda_histograms |
 | PDA | three-colour | intro_pda | pda3c | guides/42_pda3c |
 | MFD | 2-D histogram | intro_bursts | mfd_fitting | guides/57_mfd_fitting |
-| DEER | Gaussian, Rice, Tikhonov, MaxEnt | choosing_a_path, glossary | deer | — |
+| DEER | Gaussian, Rice, Tikhonov, MaxEnt | choosing_a_path, glossary | deer | guides/121_deer_distance_distribution |
 | Stopped flow (hidden) | parsed, reaction | — | — | — |
 | Modelling | protein Monte Carlo | intro_structure | protein_monte_carlo | guides/106_protein_monte_carlo |
 | Global | global fit, parameter transform | — | global_analysis | manual/creating_fits, guides/60_global_analysis |
@@ -475,22 +475,25 @@ the laptop: its IMP.bff is older and gives other numbers.
 
 Open on these pages, each with what to do:
 
-- **DEER MaxEnt.** The page says the entropy weight is chosen once (χ²ᵣ 2.28, width 5.4 Å for a
-  true 3 Å). The repair on the analysis branch (`choose_again` in `Fit.run`) does not reach a fit
-  made in the program: that is a `FitGroup`, and `FitGroup.run` does not ask. Reported
-  28 Dec. When the Fit button gives χ²ᵣ 1.11 and 3.9 Å, replace the sentence and the numbers under
-  "Where the models fail" and "Checked".
+- **DEER MaxEnt: done.** The entropy weight is chosen again at the solution, also for a fit made
+  with the Fit button (analysis branch, commit 7ed45b0a7; `_until_chosen` in
+  `chisurf/core/fitting/fit.py`). Checked on that branch through `fit_create` + `run_fit`:
+  χ²ᵣ 1.106, α 0.0228, mean 39.95 Å, width 3.93 Å for a true 3 Å; a second run changes nothing.
+  The page carries these numbers. Until the analysis branch is merged, the program of the
+  release state still gives 2.28 and 5.4 Å.
 - **Worm-like chain.** The equation on `concepts/distance_distributions.md` (label `concept-wlc`)
   is eq. 77 of Supplementary Note 6 of Barth et al. (arXiv:2107.14770, read as PDF; published as
   J. Chem. Phys. 156, 141501) with the coefficients of eq. 89 of Everaers, Becker, Rosa
   (J. Chem. Phys. 154, 024903). IMP.bff 0.15.0a2 computes the same formula with `c_{−1,2}` =
-  **−23/64** (to 1e-15 for κ ≥ 1/8, and a further difference below 1/8). With +23/64 and the factor
-  R² the second moment is 96.5–100 % of the exact `2 l_p l [1 − κ(1 − e^{−1/κ})]`; with −23/64 it is
-  19–31 % too small. After the repair in IMP.bff: compare the program with the formula again and
-  write the efficiency of the default chain into "Checked" (formula, l 100 Å, l_p 30 Å, R0 52 Å,
-  linear axis: mean 42.9 Å and E 0.626 without R², 62.5 Å and 0.326 with R²). The sentence about
-  the missing factor R² is in **one** paragraph, label `concept-wlc-weights`; the manual page and
-  the guides 03 and 82 only link to it. Change it there when the owner decides.
+  **−23/64** and weights without the factor R². The page is written for the corrected formula
+  with R². What depends on R² is the paragraph with the label `concept-wlc-weights` and the note
+  under it, and nothing else; the manual page and the guides 03 and 82 only link to it. If the
+  factor is not taken into the program, change that paragraph and the note. Numbers
+  (`home_checks/check_wlc_change.py`; l 100 Å, R0 52 Å, l_p 12 / 20 / 30 Å): exact rms distance
+  46.0 / 56.6 / 65.3 Å; program before the repair 25.8 / 31.9 / 39.5 Å, E 0.938 / 0.872 / 0.768;
+  corrected with R² 45.7 / 55.6 / 64.5 Å, E 0.678 / 0.487 / 0.326; the old program reaches these
+  E at l_p 37 / 52 / 67 Å. They belong into the changelog (*Results that change*), not into the
+  theory text. After the repair is merged: compare the program with the formula once more.
 - **Stopped flow.** The experiment is hidden (`hidden: True`), so there is no user page. Facts for
   one: the scheme is integrated from the time of mixing; `timeshift` is that time on the axis of
   the data, negative when mixing came before zero; before mixing the scheme rests at its starting
@@ -505,40 +508,92 @@ Open on these pages, each with what to do:
 
 # Guides
 
-Four guides have the box **At a glance** and the section **Check your result**:
+Nine guides have the box **At a glance** and the section **Check your result**:
 `09_diffusion_fcs`, `10_lifetime_anisotropy_fitting`, `03_polymer_distance_distributions`,
-`112_fret_check`. 120 have not; 37 of them end with a section *Result* and 11 with *Read the
-result*, which often does the same job. The numbers of a "Check your result" must come from the
-example the tool loads itself and from a run on the test machine, or from a test of the tool.
+`112_fret_check`, `08_burst_variance_analysis`, `115_excitation_windows`, `66_alex_suite`,
+`117_burst_sva`, `121_deer_distance_distribution` (new; every concept page must point at a
+guide, `test_docs_crosslinks.py`); `119_burst_variance` has the box and points to guide 08.
+115 have not; 37 of
+them end with a section *Result* and 11 with *Read the result*, which often does the same job.
+The numbers of a "Check your result" must come from the example the tool loads itself and from
+a run on the test machine, or from a test of the tool.
+
+How the numbers of the burst guides were obtained without a window (scripts in the scratch
+folder `home_checks/`, each a few lines):
+
+| Guide | Example | Call |
+|---|---|---|
+| 66, 117, 119 | the ALEX Suite's **Load example** | `chisurf.plugins.burst.alex_suite.api.auto.run_auto([make_demo(folder)])`; its `choices` are the lines of the Results list |
+| 115 | the Excitation Windows tool's **Load example** | `chisurf.plugins.core.excitation_windows.demo.make_demo(folder)`, then `detect_windows` and `check_setup` |
+| 08 | `burst_selection/tests/data/bh_spc132_sm_dna/m000.spc` | the script of the guide's section *Headless* |
+| 121 | the script of the guide's step 1 | `home_checks/check_guide121_deer.py` runs that script as printed, then `fit_create` + `run_fit` for the four models |
+
+Three things found on the way, for whoever writes the next burst guide:
+
+- `demo_run` of `burst_variance/tests` searches the same example with a sliding window (462
+  bursts, not the 491 of the CUSUM search of the Simple mode). Bursts and flanks then cover
+  nearly the whole file: the strict background selection keeps 0.018 s and one photon, and
+  stores 0 / 0.64 / 0 kHz (simulated 0.65 each) with a warning that no reader shows. Reported
+  28 Dec; decided: a background that is not determined is no number, the program shows the
+  reason and subtracts nothing. `guides/15_background_rates.md` says so already; compare its
+  wording with the program when the repair is merged. With the CUSUM run of the Simple mode the
+  rates are 0.66 / 0.66 / 0.67 kHz.
+- **Cleanup keep** is 1 for every burst that passes the fences, also outside the S range (328
+  of 491 in the example; 327 of them in the S range). The cleaned population is keep and
+  selected together; `concepts/burst_cleanup.md` says so now.
+- Static bursts above the mean shot-noise line are not half of all: 12 to 25 % with three
+  slices, about 40 % with thirty (simulation), 35 % on `m000.spc`.
 
 # The built site and the help viewer
 
-State of 28 Dec (`sphinx -E -j 6 -b html`, 486 pages): no warning. 46 898 local links; 58
+State of 28 Dec (`sphinx -E -j 6 -b html`, 487 pages): no warning. 46 965 local links; 58
 targets missing, all in the generated source listings (57 back-links to
 `development/api.html#chisurf.server.<name>`, because the API page documents
 `chisurf.server.app.<name>`; and `_modules/builtins.html`). Search index: lifetime, anisotropy,
 FCS, pile-up, DEER, PELDOR, FRET, burst, PDA, glossary, symbol, install, startup, worm-like are
 found on the expected page, most by title. Navigation: 9 entries at the top, two levels.
-6255 equations of the pages go through the help viewer's renderer; one falls back to text
-(`\ddagger` in `fundamentals/quenching_mechanisms.md`). The viewer does not typeset
-`\begin{cases}`: write piecewise definitions as text.
+
+What the help viewer's own renderer cannot do, and how the pages avoid it:
+
+| Construct | In the viewer | Write instead |
+|---|---|---|
+| `\begin{cases}` | falls back to text | the cases as sentences and separate equations |
+| inline `\bmod` | becomes a picture | `\ \mathrm{mod}\ ` |
+| inline `\lceil … \rceil` | becomes a picture | "rounded up" in words |
+| inline `\otimes` | becomes a picture | the character ⊗ in the text |
+| `\ddagger` (in `fundamentals/quenching_mechanisms.md`) | falls back to text | open |
+| a MyST comment line (`% …`) | shown as text | no comments in pages; `guides/21_lifetime_from_bursts.md` line 708 has one |
+
+A test allows six inline formulas that become pictures (`test_render.py`); one is left
+(`guides/fret_calibration.md`).
 
 A `{src}` role warns at build time when the file does not exist. Text written against another
 branch names such a file as plain code (`chisurf/core/fitting/repeats.py`) until the branch is in.
 
 # The review registry
 
-`python -m chisurf.core.cli help review-check` is the release gate and fails at present:
-297 pages signed, 128 stale, 6 unreviewed. In this round a sign-off was recorded only for the
-twenty pages read whole and checked (the twelve new pages, the four theory pages with a Model
-summary, `fundamentals/conventions.md`, `getting_started/index.md`, `manual/fit_models.md`,
-the bibliography). The 128 stale pages are of three kinds:
+`python -m chisurf.core.cli help review-check` is the release gate and still fails:
+393 pages signed, 33 stale, 6 unreviewed (432 tracked). A test demands in addition that no manual
+page is stale (`test_review_levels.py`); that holds now.
+
+How a sign-off was recorded in this round, in two ways:
+
+1. Read whole and checked: the new pages, the theory pages with a Model summary,
+   `fundamentals/conventions.md`, `manual/fit_models.md`, the bibliography, `concepts/burst_variance.md`,
+   `concepts/excitation_windows.md`, `guides/112_fret_check.md`, the DEER guide.
+2. By the difference: a page that was signed whole on 25 Dec and whose text at the start of this
+   branch (204280d08) still had the signed hash; every commit that touched it since is of this
+   branch; every changed line was read (`git diff -U0 204280d08 HEAD -- <page>`). 9 pages differ
+   only in the separator of menu paths (checked by a script), 89 in captions, links and checked
+   additions. One commit holds the 77 of them outside the manual (cbee99ae7), one the 22 manual
+   pages (0436d0df9); revert these two to take this kind of sign-off back.
+
+The 33 stale pages:
 
 | Kind | Pages | What a sign-off needs |
 |---|---|---|
-| signed in December, changed only in this round, and only the separator of menu paths | 30 | nothing unread is on them; a sign-off of the difference |
-| signed in December, text changed in this round (captions of the interface round, links, package names; a few larger) | 66 | the same, after a look at the difference |
-| stale before this round began (changed by other branches after the December review) | 32 | a real reading; 20 of them were not touched in this round |
+| changed by other branches after the December review | 27, among them `concepts/h2mm.md`, `pch_fida.md`, `parameter_uncertainty.md`, `irf_extraction.md`, `guides/21_lifetime_from_bursts.md`, `66_alex_suite.md`, `15_background_rates.md`, `concepts/terminal.md` | a reading of the whole page |
+| generated: the registers `reference/code.md`, `figures.md`, `tables.md`, `parameters.md`, and `reference/plugins/index.md`, `reference/plugins/irf_estimator.md` | 6 | regenerate after the last merge, then sign |
 
 Six entries of `docs/reference/review_status.json` name plugin pages that no longer exist
 (`burstwise_import`, `calculators`, `fcs_toolbox`, `games`, `traj_tools`, `wizards`), and the six
@@ -573,7 +628,7 @@ builds `Fit(...)` directly can pass while the Fit button does not (DEER MaxEnt a
 | Reading notes | above; the guides were not read one by one |
 | Introductions | written: `getting_started/` (scope, map, first hour, seven methods, glossary), `fundamentals/conventions.md#symbols-and-units`; DEER is in the map, the glossary and the symbols |
 | Theory | Model summary on five pages (decays, anisotropy, distance distributions, FCS, DEER); the others listed above |
-| Guides and manual | four guides with aim and result; `manual/fit_models.md` lists the models of every experiment with theory and guide; menu paths use one separator (→) on all pages |
+| Guides and manual | eight guides with aim and result (four of them burst guides, checked against the merged burst branch); `manual/fit_models.md` lists the models of every experiment with theory and guide; menu paths use one separator (→) on all pages |
 | Captions | blocks 1 to 6 of the interface round are written in; the program of this branch still shows the old ones until `r26-ui` is merged |
 | Pictures of windows | none added; `docs/guides/screenshots/first_pages.py` is ready for after the merge |
 | Built site, help viewer | see "The built site and the help viewer" |
