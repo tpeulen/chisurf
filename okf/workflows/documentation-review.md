@@ -328,6 +328,20 @@ Found while writing them in:
   The reader pages said only "+ Data"; the route is now on `pch_files.md` and `ics_files.md`.
   PDA is not in that list, although the docstring of `read_as_items` names it.
 
+### The caption check
+
+`python build_tools/docs/check_captions.py` collects every bold span of the pages and looks it up
+in the texts of the program (the sources of `*_en.ts`, all strings of `.json` and `.yaml` files,
+all string constants of `.py` files; "Tab:Group:Name" split at the colons; a field is known
+without its unit, a button without its sign; a menu path when each part is known). `--list`
+prints the spans that look like a caption and are not found, `--only <text>` one of them,
+`--before <checkout>` the spans another checkout knows and this one does not (exit 1 if any),
+`--also <folder>` adds the texts of a sibling program (ndXplorer, ChiMOL, emtk, IMP.bff's
+`data` folder for the names of decay models). State after the merge of the interface branch:
+5709 bold spans, 3040 texts of the program, 455 that look like a caption and are not; most of
+these are emphasis. The candidates that still need a look are tool names written the old way
+("FCS Correlator", "TTTR: Correlate", "TTTR Split / Convert") and the captions of guide 76 and 65.
+
 ## Pictures of windows: wait for the new look
 
 No picture of a window was put into the documentation in this round. `docs/references/figures.yaml`
@@ -504,11 +518,30 @@ Open on these pages, each with what to do:
   f2052dd25), after the last merge into this branch. The text was compared with
   `chisurf/startup/self_test.py` of that state: the six kinds of checks, the words `ok` and
   `FAILED`, the last line `ChiSurf works`, the exit code. Not run by me.
-- No Model summary yet: `fret`, `smfret_bursts`, `accurate_fret`, `pda2c`, `pda3c`, `bva`,
-  `burst_2cde`, `imaging_flim_phasor`, `number_and_brightness`, `image_correlation`, `pch_fida`,
-  `accessible_volume`, `h2mm`, `mfd_fitting`, `fret_lines`, `maximum_entropy`,
-  `energy_migration`, `acceptor_density`, `global_analysis`. `manual/fit_models.md` links every
-  model of the fit window to its theory page; where there is no summary the link goes to the page.
+- **Every theory page has its Model summary now** (second block, 28 Dec). What each rests on, with
+  the script of the scratch folder `home_checks/` that prints program against formula:
+
+| Page | Script | What was compared; what stays open |
+|---|---|---|
+| `fret`, `accurate_fret` (FRET lines: section "The lines in closed form"; there is no page `fret_lines`) | `check_fret_basic.py`, `check_accurate_fret*.py`, `check_fret_lines*.py` | E, R, the correction factors and the static and dynamic line against numpy. The FRET calculator starts with κ² = 0.667 written as a number |
+| `smfret_bursts`, `bva`, `burst_2cde`, `h2mm` | `check_burst_basics.py`, `check_bva*.py`, `check_2cde*.py`, `check_h2mm.py` | statistics against the equations on a simulated measurement. A FRET-2CDE threshold of 12 counts a third of static bursts as dynamic; the BVA example gives 10.6 % dynamic bursts for a static sample |
+| `pda2c` | `check_pda.py`, `check_pda_axis3.py` | count matrix, two-state law, the four axes. `alpha` and `delta` are defined differently from accurate FRET; the measured P(S) is used as P(F); the E and R axes are corrected for γ only |
+| `pch_fida` | `check_pch*.py`, `check_fida_*.py` | PCH and FIDA against their generating functions; the bias of a long bin time |
+| `accessible_volume` | `check_av.py` | written for branch `r26-av`; repeat when it is merged |
+| `mfd_fitting` | `check_mfd.py` | the static example returns a rate of 37 s⁻¹; half a channel offset in `chisurf/core/fluorescence/mfd/patterns.py` (`ChannelResponse._record`); the atoms of the occupation law are 3 to 5 % high (all reported) |
+| `maximum_entropy` | `check_mem*.py`, `check_mem_errors.py` | objective, corner, error bars against 40 repeated decays (reported / scatter 0.7 to 1.4). At 10⁵ photons the intensity-weighted mean is 2.7 % low, seven of its listed errors: the weights 1/max(y,1), same for every ν |
+| `global_analysis` | `check_global.py` | linked parameters against single fits |
+| `pda3c` | `check_pda3c*.py` | probabilities = X·T·M to 1e-16, burst likelihood with background to 1e-13. 11 nodes are not enough for 8 Å and 250 photons (width 6.8 for 8.0). A static fit of 2000 bursts takes 10 minutes; an exchange fit of 4000 bursts did not end in 95 minutes |
+| `imaging_flim_phasor`, `number_and_brightness` | `check_phasor*.py`, `check_nb*.py` | phasor of simulated pixels; dead time and background in the moments. Owner's list: the moving-average default, the reference-lifetime field |
+| `image_correlation` | `check_ics.py` (parts A to T), `check_ics_form.py` | the repaired reader (release-merge dad8b909e): every number of the page. The form of the model has no choice for the membrane equation (`chisurf/core/models/ics/image_correlation.view.json`); it is set by `fit.model.structure`. No setting for a window of lags, no field for a background (owner's list) |
+| `energy_migration` (+ `manual/partial_donordonor_energy_migration.md`) | `check_pddem*.py` | the PDDEM rate matrix; the two results are named "share of A/B in the emission" |
+| `acceptor_density` | `check_acc.py`, `check_acc2.py` (modes `single`, `tau0`, `range`, `all`, `fixed`), `check_acc3.py`, `check_acc4.py`, `check_acc_form.py` | needs the repaired IMP.bff (c6d1e4c89 and 12c3e3341 of its branch `release-prep`): run with `BFF=<site folder> checks/pyd.sh`. With an older build C/C0 comes back 0.79 to 1.0. `tau0` (shown as τ_D(0) [ns]) is not tied to the donor's lifetime; the donor's lifetime is free at first, which hides the dimensionality |
+
+  Patterns for a check without a window: the ICS reader is fed a stack with
+  `ICSReader(reading_routine=None, …)` and `reader._load_images = lambda fn, ch, mtr: images`;
+  a parameter is released with `find_parameter(model, name).fixed = False` followed by
+  `model.find_parameters()`; a decay model without an IRF needs
+  `model.set_scalar("generated_response", 1.0)`.
 
 # Guides
 
@@ -593,7 +626,9 @@ branch names such a file as plain code (`chisurf/core/fitting/repeats.py`) until
 # The review registry
 
 `python -m chisurf.core.cli help review-check` is the release gate and still fails:
-393 pages signed, 33 stale, 6 unreviewed (432 tracked). A test demands in addition that no manual
+370 pages signed, 56 stale, 6 unreviewed (432 tracked; state after the merge of
+release-merge 81528a734 into this branch, which brought the interface branch's edits of the
+pages). A test demands in addition that no manual
 page is stale (`test_review_levels.py`); that holds now.
 
 How a sign-off was recorded in this round, in two ways:
@@ -608,7 +643,12 @@ How a sign-off was recorded in this round, in two ways:
    additions. One commit holds the 77 of them outside the manual (cbee99ae7), one the 22 manual
    pages (0436d0df9); revert these two to take this kind of sign-off back.
 
-The 33 stale pages:
+After the second block the sixteen theory pages with a new summary and
+`reference/file_formats/ics_files.md` are signed again (read whole, bdf99e907). The other 56 were
+changed by this branch in single lines (captions, one corrected number) or by the interface
+branch (units in round brackets, renamed buttons); each needs a whole read before it is signed.
+
+The 33 stale pages of the first block:
 
 | Kind | Pages | What a sign-off needs |
 |---|---|---|
@@ -645,6 +685,9 @@ Each of these belongs to another area; the place is given so that it can be take
 | `docs/reference/plugins/*.md` (generated) | the column *Default* is empty in the parameter tables of the 93 pages that have one |
 | `docs/development/prd_*.md` (5 pages) | planning documents inside the public documentation; whether they stay is the owner's decision. Their paths of one computer are removed |
 | emtk copy `emtk-release` of the test machine | has no `emtk/places.py`; two tests of the help browser fail there at import |
+| `chisurf/core/models/ics/image_correlation.view.json` | five panels and no choice for the equation: *Image correlation (2D membrane)* cannot be chosen in the fit window; a sample in a membrane fitted with the equation for solution gives N too small by √2 |
+| `chisurf/core/models/views/tcspc_fret_acceptor_density.view.json` | the description of **Dimensionality** says the three cases "are distinguishable in the fit": only with the donor's lifetime fixed (numbers on `concepts/acceptor_density.md`). The description of the table says "R0 and tauD0 … define C0": only R0 does |
+| `docs/development/*plan*.md`, `*todo*.md`, `review_*.md`, `zmq_migration_review_notes.md`, `measurement_data_analysis_database_scope.md` | planning papers still in the built site (nine pages) |
 
 # How the checks were run
 
@@ -670,7 +713,7 @@ import ("cannot import name 'places' from 'emtk'"); that is the copy, not the do
 | Names and anchors | fixed, above |
 | Reading notes | above; the guides were not read one by one |
 | Introductions | written: `getting_started/` (scope, map, first hour, seven methods, glossary), `fundamentals/conventions.md#symbols-and-units`; DEER is in the map, the glossary and the symbols |
-| Theory | Model summary on five pages (decays, anisotropy, distance distributions, FCS, DEER); the others listed above |
+| Theory | Model summary on the 23 pages of an analysis (the five of the first block and the eighteen of the second), each compared with the program; table under "Theory" |
 | Guides and manual | nine guides with aim and result (four of them burst guides, checked against the merged burst branch; the DEER guide is new); `manual/fit_models.md` lists the models of every experiment with theory and guide; menu paths use one separator (→) on all pages |
 | Captions | blocks 1 to 7 of the interface round are written in (block 7: labels written out, units in round brackets, checked against the `view.json` files of `r26-ui`); the program of this branch still shows the old ones until `r26-ui` is merged. Old captions that stay because their tool was not renamed: `r_max[Å] (0=auto)` (DEER), *Min area (px)* (Regions), **Clear all** (FRET lines), **Output** (ALEX creator) |
 | Pictures of windows | none added; `docs/guides/screenshots/first_pages.py` is ready for after the merge |
