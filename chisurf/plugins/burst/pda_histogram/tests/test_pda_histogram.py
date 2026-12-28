@@ -316,10 +316,36 @@ def test_empty_histograms_are_said_to_be_empty(tmp_path, monkeypatch):
     run_address, _setup = demo_run(tmp_path)
     app = pda_app.create_app()
     pda_app.receive_bursts(app, {"runs": [run_address]})
+    app._sections_model().setup = "Other"  # chosen by hand: the run brings its own detectors
     said = []
     monkeypatch.setattr(app, "say", said.append)
     assert sum(_counts(app, monkeypatch)) == 0
     assert "empty" in said[-1]
+
+
+def test_a_burst_run_brings_its_own_detectors(tmp_path, monkeypatch):
+    """The rows take the channels and gates the search recorded, not the setup used last; a saved
+    setup of the same name that was changed since stays beside it."""
+    from tttrlib import ranges_to_inclusive
+
+    from chisurf.plugins.burst.burst_variance.tests.demo_run import demo_run
+
+    other = {"G|G": {"chs": [7]}, "R|G": {"chs": [8]}}
+    monkeypatch.setattr(
+        "chisurf.emtk.detector_cascade.detector_setups",
+        lambda: {"Other": {"detectors": other}, "burst run": {"detectors": other}},
+    )
+    run_address, setup = demo_run(tmp_path)
+    app = pda_app.create_app()
+    pda_app.receive_bursts(app, {"runs": [run_address]})
+    detectors = setup["detectors"]
+    assert app.model.channels == [detectors[n]["chs"] for n in ("G|G", "R|G")]
+    gates = [ranges_to_inclusive(detectors[n]["micro_time_ranges"]) for n in ("G|G", "R|G")]
+    assert [[tuple(r) for r in w] for w in app.model.micro_time_ranges] == [
+        [tuple(r) for r in w] for w in gates
+    ]
+    assert app._sections_model().setups["Other"]["detectors"] == other
+    assert app._sections_model().setups["burst run"]["detectors"] == other
 
 
 def test_photons_of_several_measurements_read_each_ones_newest_bursts(tmp_path, monkeypatch):

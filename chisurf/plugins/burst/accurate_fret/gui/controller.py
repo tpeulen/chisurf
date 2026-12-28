@@ -9,7 +9,7 @@ from threading import Event
 import numpy as np
 
 from chisurf.core.fluorescence.fret.calibration import SETUP_CALIBRATION_FIELD, calibration_to_setup
-from chisurf.core.support.messages import error_line
+from chisurf.core.support.messages import error_line, plain_message
 from chisurf.emtk.channel_definition import ChannelDefinitionWidget
 from chisurf.emtk.session_sources import sources
 
@@ -164,6 +164,7 @@ class AccurateFretController:
                         "background_dd",
                         "background_da",
                         "background_aa",
+                        "_stored_rates",
                     ):
                         setattr(self.model, field, getattr(value, field))
                     self.model._result = None
@@ -187,6 +188,10 @@ class AccurateFretController:
         except CancelledError:
             self.status = "Calibration/read cancelled; previous result retained."
         except Exception as exc:
+            if self._action == "load":  # the table and calibration before are not this one's
+                self.model.filename, self.model._columns, self.model._result = "", {}, None
+                self.model.results_text = plain_message(exc)
+                self.model.notify("file")
             self.status = error_line(exc)
         finally:
             self.running = False

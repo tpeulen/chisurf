@@ -20,7 +20,7 @@ import typing
 
 import click
 
-__all__ = ["BurstTableParam", "DidYouMeanGroup", "DidYouMeanMixin"]
+__all__ = ["BurstTableParam", "DidYouMeanGroup", "DidYouMeanMixin", "explicit_options"]
 
 
 if typing.TYPE_CHECKING:
@@ -89,6 +89,17 @@ class DidYouMeanMixin(_Host):
 
 class DidYouMeanGroup(DidYouMeanMixin, click.Group):
     """Click group that suggests close matches for an unknown subcommand."""
+
+
+def explicit_options() -> set[str]:
+    """The names of the running command's parameters the user gave (not left at their default).
+
+    A burst run records the detectors it was searched with; a command reads them from there, and
+    only an option that was really given may replace them.
+    """
+    context = click.get_current_context()
+    default = click.core.ParameterSource.DEFAULT
+    return {name for name in context.params if context.get_parameter_source(name) != default}
 
 
 class BurstTableParam(click.Path):

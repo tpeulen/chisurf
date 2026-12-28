@@ -35,8 +35,12 @@ class BurstGsController:
 
         if not is_burst_source(address):
             return False
+        if self.running:
+            self.stop()  # a fit of the run before: its result is not this run's (poll drops it)
         self.model.bur_files = [str(address)]
         self.model._bursts = self.model._analysis = None
+        self.model._info = {}
+        self.model.results_text = "Press Fit: this burst run has not been fitted yet."
         self.model.notify("files")
         return True
 
@@ -81,6 +85,9 @@ class BurstGsController:
         future, self._future = self._future, None
         try:
             snapshot, ok = future.result()
+            if snapshot.bur_files != self.model.bur_files:
+                self.status = "The fit of the previous burst run was dropped."
+                return
             self.progress(1, "")
             if ok:
                 self.model._bursts, self.model._analysis = snapshot._bursts, snapshot._analysis

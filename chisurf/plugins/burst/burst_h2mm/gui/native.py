@@ -604,14 +604,17 @@ def receive_bursts(app: H2mmNativeApp, payload: dict) -> None:
     """Hand-off receiver (manifest ``accepts`` ``bursts``): fit the burst run ``payload["folder"]``.
 
     ``folder`` is an address -- a run of a measurement container (``m000.pto/<run>``) or a legacy
-    burst folder -- as the Input section, *Open in…* or a drag from the Datasets view hands it.
+    burst folder -- as the Input section, *Open in…* or a drag from the Datasets view hands it. The
+    detectors become the ones the run was searched with, where it records them.
     """
-    from chisurf.plugins.burst.workspace_io import is_burst_source
+    from chisurf.plugins.burst.workspace_io import is_burst_source, run_setup
 
     address = read_address(str(payload["folder"]))
     if not is_burst_source(address):
         raise ValueError(f"{address} is not a burst run")
-    app.model.data_folder = address
-    app.model.run_path = ""
+    setup = run_setup(address)
+    if setup.get("detectors"):
+        app.model.set_setup(setup)
+        app.editor.model.data = copy.deepcopy(app.model.setup)
+    app.model.set_run(address)
     app.model.status_text = f"Burst run: {short_address(address)}. Press Run."
-    app.model.notify("data_folder")

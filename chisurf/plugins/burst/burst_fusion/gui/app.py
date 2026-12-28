@@ -505,8 +505,9 @@ class BurstFusionApp(ImApp):
         self.fusion_gui.draw(float(w), float(h))
         self.controller.draw_dialogs((0, 0, w, h))
 
-    def set_folder(self, folder):
-        self.model.set_folder(str(folder))
+    def set_folder(self, folder, more=()):
+        """Fuse the burst run *folder*, and *more* runs of the same data set with it."""
+        self.model.set_folder(str(folder), more)
 
     def set_channel_settings(self, settings):
         from tttrlib import setup_micro_time_resolution

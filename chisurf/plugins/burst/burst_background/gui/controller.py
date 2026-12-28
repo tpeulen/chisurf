@@ -169,10 +169,11 @@ class BackgroundController:
         snapshot._interphoton = {}
         snapshot._strict = {}
         snapshot.backgrounds, snapshot.diagnostics = {}, {}
-        snapshot._write_containers = lambda: None
         return snapshot
 
     def _execute(self, snapshot):
+        """Estimate and store, both on the worker: the window must not wait while another analysis
+        writes into the same container."""
         snapshot.estimate(cancel_check=self.check_cancel)
         self.check_cancel()
         return snapshot
@@ -201,7 +202,6 @@ class BackgroundController:
             "backgrounds",
             "diagnostics",
             "_interphoton",
-            "_strict",
             "_interphoton_settings",
             "_result_settings",
             "fit_from_ms",
@@ -210,7 +210,6 @@ class BackgroundController:
             "status",
         ):
             setattr(self.model, field, getattr(snapshot, field))
-        self.model._write_containers()
         self.model.notify("computed")
         # The parameters pane shows the model's status; a copy here doubled it.
         self.status = ""

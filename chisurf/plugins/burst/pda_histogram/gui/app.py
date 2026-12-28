@@ -225,6 +225,42 @@ class PdaHistogramApp(ReaderSettingsApp):
         ]
         self.apply_choice()
 
+    def _runs_of(self, addresses) -> list[str]:
+        """The burst runs of *addresses*: a run itself, or the run Burst IDs were chosen from."""
+        from chisurf.plugins.burst.burst_ids_input import selection_payload
+
+        kinds = {c.get("address"): c["kind"] for c in self.choices}
+        runs: list[str] = []
+        for address in addresses:
+            if kinds.get(address, "burst_ids") != "burst_ids":
+                runs.append(address)
+                continue
+            try:
+                runs += selection_payload([address])["runs"]
+            except Exception:  # noqa: BLE001 - unreadable Burst IDs are named where they are read
+                _log.debug("no burst run for %s", address, exc_info=True)
+        return runs
+
+    def _take_run_setup(self, runs) -> str:
+        """Fill the detector rows from the setup the burst search of *runs* recorded; its name.
+
+        The rows otherwise hold the setup used last, or fixed channels without gates: of a PIE or
+        ALEX measurement the directly excited acceptor photons then count as FRET. The rows stay
+        as they are when the runs record no detectors, and the user can still change them.
+        """
+        from chisurf.plugins.burst.workspace_io import run_setup
+
+        model = self._sections_model()
+        setup = next((s for s in map(run_setup, runs) if s.get("detectors")), None)
+        if model is None or setup is None:
+            return ""
+        name = str(setup.get("name") or setup.get("setup_name") or "burst run")
+        if name in model.setups and model.setups[name].get("detectors") != setup["detectors"]:
+            name = f"{name} (burst run)"  # the saved setup was changed after the search
+        model.setups[name] = setup
+        model.setup = name
+        return name
+
     def _only_given_streams(self, slices: dict) -> dict:
         """*slices* of the photon streams handed over, when streams (not their bursts) were handed."""
         given = {s for s in getattr(self, "_streams", []) if s in self.handed_over}
@@ -239,6 +275,8 @@ class PdaHistogramApp(ReaderSettingsApp):
             self.take_files(getattr(self, "_streams", self.handed_over))
             return
         choice = self.choices[self.choice - 1]
+        addresses = choice.get("addresses") or [choice["address"]]
+        self._take_run_setup(self._runs_of(addresses))
         if choice["kind"] == "together":
             slices: dict = {}
             for address in choice["addresses"]:

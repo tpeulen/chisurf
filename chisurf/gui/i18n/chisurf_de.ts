@@ -84959,6 +84959,26 @@ s (κ): structure parameter (z0 / w0)</source>
             <source>Uncertainty from the calibration. For G first the scatter of VV/VH between the channels (SD), then the uncertainty of G itself (SE).</source>
             <translation>Unsicherheit aus der Kalibrierung. Bei G zuerst die Streuung von VV/VH zwischen den Kanälen (SD), dann die Unsicherheit von G selbst (SE).</translation>
         </message>
+        <message>
+            <source>Gaussian components of the distance distribution P(r): mean distance (Å), width sigma (Å) and amplitude.</source>
+            <translation>Gauß-Komponenten der Abstandsverteilung P(r): mittlerer Abstand (Å), Breite sigma (Å) und Amplitude.</translation>
+        </message>
+        <message>
+            <source>Three-dimensional Rice distribution P(r): distance nu between the mean positions of the two spins (Å) and spread sigma of their difference vector along each axis (Å).</source>
+            <translation>Dreidimensionale Rice-Verteilung P(r): Abstand nu zwischen den mittleren Positionen der beiden Spins (Å) und Streuung sigma ihres Differenzvektors entlang jeder Achse (Å).</translation>
+        </message>
+        <message>
+            <source>Distance axis r (Å) on which P(r) is evaluated: range and number of points.</source>
+            <translation>Abstandsachse r (Å), auf der P(r) ausgewertet wird: Bereich und Anzahl der Punkte.</translation>
+        </message>
+        <message>
+            <source>Intermolecular background decay (exp, stretched exp or homogeneous 3-D) that multiplies the DEER signal of the pair; its decay rate/dimension is fitted.</source>
+            <translation>Zerfall des intermolekularen Hintergrunds (exponentiell, gestreckt exponentiell oder homogen 3D), der mit dem DEER-Signal des Paars multipliziert wird; seine Zerfallsrate bzw. Dimension wird angepasst.</translation>
+        </message>
+        <message>
+            <source>Overall scaling, an additive background and the time of mixing on the time axis of the data. The reaction starts there; a negative value means that mixing came before zero (dead time).</source>
+            <translation>Gesamtskalierung, ein additiver Hintergrund und der Zeitpunkt des Mischens auf der Zeitachse der Daten. Dort beginnt die Reaktion; ein negativer Wert bedeutet, dass vor dem Nullpunkt gemischt wurde (Totzeit).</translation>
+        </message>
     </context>
     <context>
         <name>SimulationSetup</name>

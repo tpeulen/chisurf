@@ -37,6 +37,13 @@ class BurstGsViewModel:
         self.file_type: str = "auto"
         self.donor_channels: str = "0, 8"
         self.acceptor_channels: str = "1, 9"
+        #: Micro-time gates of the two streams, ``start:stop`` (stop excluded) as in the detector
+        #: setup; empty: every photon of the channels. PIE and ALEX need them: without, the
+        #: directly excited acceptor counts as FRET.
+        self.donor_gates: str = ""
+        self.acceptor_gates: str = ""
+        #: Channel width the gates are in (ps); ``None``: the data's own channels.
+        self.micro_time_resolution_ps: float | None = None
         self.macro_time_resolution_ns: float = 0.0
         self.min_photons: int = 10
         self.max_bursts: int = 0
@@ -108,9 +115,12 @@ class BurstGsViewModel:
         return ["auto", "SPC-130", "SPC-600_256", "PTU", "HT3", "HDF"]
 
     def apply_channel_settings(self, settings: dict) -> None:
-        """Take a workflow's detector definition: the donor (G|G) and acceptor (R|G) channels and the file
-        type (the burst workflow hands its setup over this way)."""
+        """Take a workflow's detector definition: the donor (G|G) and acceptor (R|G) channels with
+        their micro-time gates, and the file type (the burst workflow hands its setup over this way)."""
+        from tttrlib import setup_micro_time_resolution
+
         from chisurf.core.fluorescence.burst.table import fret_detectors
+        from chisurf.emtk.channel_definition import format_ranges
 
         found = fret_detectors(settings)
         for role in ("donor", "acceptor"):
@@ -118,6 +128,11 @@ class BurstGsViewModel:
                 setattr(
                     self, f"{role}_channels", ", ".join(str(c) for c in found[role].get("chs", []))
                 )
+                setattr(
+                    self, f"{role}_gates", format_ranges(found[role].get("micro_time_ranges") or [])
+                )
+        width = setup_micro_time_resolution(settings or {})
+        self.micro_time_resolution_ps = width * 1e12 if width else None
         file_type = ((settings or {}).get("tttr_reading") or {}).get("file_type")
         if file_type in self.file_type_options:
             self.file_type = file_type
@@ -174,9 +189,20 @@ class BurstGsViewModel:
             }
             return f"Simulated {len(bursts)} bursts, {bursts.n_photons:,} photons."
 
+        from tttrlib import ranges_to_inclusive
+
+        from chisurf.emtk.channel_definition import parse_ranges
+
         streams = [
-            {"name": "donor", "channels": self._parse_channels(self.donor_channels)},
-            {"name": "acceptor", "channels": self._parse_channels(self.acceptor_channels)},
+            {
+                "name": name,
+                "channels": self._parse_channels(channels),
+                "micro_time_ranges": ranges_to_inclusive(parse_ranges(gates)),
+            }
+            for name, channels, gates in (
+                ("donor", self.donor_channels, self.donor_gates),
+                ("acceptor", self.acceptor_channels, self.acceptor_gates),
+            )
         ]
         data_dir = self.data_dir or str(pathlib.Path(self.bur_files[0]).parent)
         resolution = float(self.macro_time_resolution_ns) * 1e-9
@@ -188,6 +214,7 @@ class BurstGsViewModel:
             macro_time_resolution=resolution if resolution > 0 else None,
             min_photons=int(self.min_photons),
             max_bursts=int(self.max_bursts),
+            micro_time_resolution_ps=self.micro_time_resolution_ps,
         )
         return (
             f"Loaded {self._info['n_bursts']} bursts, "
@@ -217,7 +244,7 @@ class BurstGsViewModel:
                 self._bursts,
                 n_states=n,
                 initial_rates=np.full(n * (n - 1), float(self.initial_rate)),
-                initial_efficiencies=np.linspace(0.2, 0.8, n),
+                initial_efficiencies=None,  # from the bursts, or the even spread
                 fix_efficiencies=bool(self.fix_efficiencies),
                 method=str(self.method),
                 max_iterations=int(self.max_iterations),
@@ -278,10 +305,12 @@ class BurstGsViewModel:
                     "method": str(self.method),
                     "max_iterations": int(self.max_iterations),
                     "min_photons": int(self.min_photons),
+                    "streams": (self._info or {}).get("stream_definitions") or [],
                 },
             )
-        except Exception:
-            logger.debug("could not write the container", exc_info=True)
+        except Exception as exc:  # noqa: BLE001 - the fit is kept and the reason is shown
+            logger.warning("the kinetic fit was not stored", exc_info=True)
+            self.results_text += f"\n\nNot stored in the container: {exc}"
 
     # ── view sources ──
     def results_html(self) -> str:

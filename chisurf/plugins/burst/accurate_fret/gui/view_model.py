@@ -52,6 +52,9 @@ class AccurateFretViewModel:
         self._view_json = _VIEW_JSON
         # ── data source ──
         self.filename: str = ""
+        #: The background rates the present table's measurement stores, ``{field: kHz}``: they go
+        #: with that table, while a rate typed by hand stays.
+        self._stored_rates: dict[str, float] = {}
         self.database_path: str | None = None
         self.column_i_dd: str = ""
         self.column_i_da: str = ""
@@ -175,12 +178,17 @@ class AccurateFretViewModel:
         except Exception:  # noqa: BLE001 - a table without a container keeps its values
             logger.debug("no stored background for %s", self.filename, exc_info=True)
             rates = {}
-        taken = False
-        for constant, attr in BACKGROUND_FIELDS:
-            if constant in rates:
-                setattr(self, attr, float(rates[constant]))
-                taken = True
-        return taken
+        for attr, value in self._stored_rates.items():
+            if getattr(self, attr) == value:
+                setattr(self, attr, 0.0)  # another measurement's
+        self._stored_rates = {
+            attr: float(rates[constant])
+            for constant, attr in BACKGROUND_FIELDS
+            if constant in rates
+        }
+        for attr, value in self._stored_rates.items():
+            setattr(self, attr, value)
+        return bool(self._stored_rates)
 
     def _background_subtracted(self, channels):
         """The channels with Bg_G|G / Bg_R|G / Bg_R|R (rate x burst duration) taken off, and a note."""

@@ -119,11 +119,14 @@ def prepare_handler(
     context = workflow_context or {}
     folder = analysis_folder or context.get("burst_folder")
     channels = context.get("channel_settings") or {}
+    from tttrlib import setup_micro_time_windows
+
     return service_success(
         {
             "analysis_folder": str(folder) if folder else None,
             "detectors": channels.get("detectors") or {},
-            "windows": channels.get("windows") or {},
+            # the record the fusion takes: the windows with the channel width they are in
+            "windows": setup_micro_time_windows(channels) if channels else {},
             "settings": settings_from_payload(settings).to_dict(),
         }
     )

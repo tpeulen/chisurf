@@ -339,6 +339,29 @@ class H2mmViewModel(WindowsPreflightMixin, RunPickerMixin):
 
     run_picker_attr = "data_folder"
 
+    def set_run(self, address) -> None:
+        """Take the burst run (or legacy folder) *address*; a fit of another one goes."""
+        address = str(address)
+        changed = address != self.input_path()
+        self.data_folder, self.run_path = address, ""
+        if changed:
+            self._drop_fit()
+        self.notify("data_folder")
+
+    def select_run(self, row) -> None:
+        """Take the run picked in the Runs table; a fit of the one before goes."""
+        before = self.input_path()
+        super().select_run(row)
+        if self.input_path() != before:
+            self._drop_fit()
+
+    def _drop_fit(self) -> None:
+        """Forget the fit on show: it is not of the bursts the step has now."""
+        had = self.result is not None
+        self.result = self.bundle = self.uncertainty = self.windows_check = None
+        self.scans, self.nav_burst, self.fingerprint = [], 0, ""
+        self.status_text = "Press Run: these bursts have not been fitted yet." if had else "Ready"
+
     def input_path(self) -> str:
         """What the fit reads: the run chosen in the Runs table, else the data folder.
 
@@ -428,7 +451,7 @@ class H2mmViewModel(WindowsPreflightMixin, RunPickerMixin):
                 # The run is recorded in the measurement's container -- the per-burst states,
                 # dwells, photon states and state decays -- and nowhere else; loose tables are an
                 # explicit export (export_tables).
-                write_result_tables(result, bundle, pathlib.Path(self.data_folder or "."))
+                write_result_tables(result, bundle, pathlib.Path(self.input_path() or "."))
             except Exception as exc:  # disk / permission path: the fit itself succeeded
                 self.status_text = f"Fitted, but the tables could not be written: {exc}"
         self.result, self.bundle, self.uncertainty, self.scans = result, bundle, None, []
@@ -562,7 +585,7 @@ class H2mmViewModel(WindowsPreflightMixin, RunPickerMixin):
 
         folder = context.get("burst_folder") or context.get("analysis_folder")
         if folder and is_burst_source(folder):
-            self.data_folder = str(folder)
+            self.set_run(folder)
         channel_settings = context.get("channel_settings") or {}
         if channel_settings.get("detectors"):
             self.set_setup(channel_settings)

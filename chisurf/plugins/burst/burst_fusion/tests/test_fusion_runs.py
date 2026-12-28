@@ -117,3 +117,17 @@ def test_without_a_detector_setup_nothing_is_written(run_address):
 
     with pytest.raises(FusionError, match="detector"):
         fuse_folder(run_address, FusionSettings(threshold=0.5), windows=WINDOWS)
+
+
+def test_measurements_with_the_same_file_name_are_all_fused(run_address, tmp_path):
+    """Three folders with an m000 each: none replaces another."""
+    from chisurf.plugins.burst.burst_fusion.core.fusion import read_runs
+
+    container = pathlib.Path(run_address).parent
+    runs = []
+    for day in ("monday", "tuesday", "wednesday"):
+        (tmp_path / day).mkdir()
+        shutil.copy(container, tmp_path / day / container.name)
+        runs.append(f"{tmp_path / day / container.name}/{RUN}")
+    frames, addresses = read_runs(runs)
+    assert len(frames) == 3 and sorted(addresses.values()) == sorted(runs)

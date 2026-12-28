@@ -20,6 +20,28 @@ from ..core import computation as core
 logger = logging.getLogger(__name__)
 
 
+class _Computation:
+    """One computation's own Stop and progress (the ``progress_window`` of ``compute_2cde``): one
+    that was let go of (:meth:`TwoCdeController.release`) neither runs on nor reports."""
+
+    def __init__(self, controller):
+        self.controller = controller
+        self.cancel = controller._cancel
+        self.maximum = 0
+
+    def say(self, text, fraction):
+        """The step's progress line, while this is the computation it shows."""
+        if self.controller._cancel is self.cancel:
+            self.controller._set_progress(text, fraction)
+
+    def set_value(self, value):
+        """Progress from the computation; raises when Stop was pressed."""
+        if self.cancel.is_set():
+            raise InterruptedError("2CDE cancelled")
+        if self.maximum and self.controller._cancel is self.cancel:
+            self.controller.model.progress = min(1.0, float(value) / self.maximum)
+
+
 class TwoCdeController:
     """Run and stop for :class:`~.view_model.TwoCdeViewModel` without a toolkit."""
 
@@ -28,9 +50,9 @@ class TwoCdeController:
         self._executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="2cde")
         self._future = None
         self._fingerprint = None
+        self._settings = None
         self._cancel = Event()
         self._cache = analysis_cache.ResultCache()
-        self._progress_max = 0
 
     # -- runs ---------------------------------------------------------------- #
     def run(self, force=False, explicit=True):
@@ -62,10 +84,12 @@ class TwoCdeController:
         self.model.status_text = ""
         self._set_progress("Reading burst data …", None)
         self._fingerprint = fingerprint
+        self._settings = dict(self.model.settings())
         self._future = self._executor.submit(
             self._compute,
+            _Computation(self),
             folder,
-            dict(self.model.settings()),
+            self._settings,
             fingerprint,
             self.model.input_files(),
             self.model.fingerprint_params(),
@@ -90,23 +114,16 @@ class TwoCdeController:
         """True while a computation is queued or running."""
         return self._future is not None
 
-    # -- the worker (progress_window protocol of compute_2cde) --------------- #
+    # -- the worker ----------------------------------------------------------- #
     def _set_progress(self, text, fraction):
         self.model.progress_text = text
         self.model.progress = fraction
 
-    def set_value(self, value):
-        """Progress from the computation; raises when Stop was pressed."""
-        if self._cancel.is_set():
-            raise InterruptedError("2CDE cancelled")
-        if self._progress_max:
-            self.model.progress = min(1.0, float(value) / self._progress_max)
-
-    def _compute(self, folder, settings, fingerprint, inputs, params):
+    def _compute(self, work, folder, settings, fingerprint, inputs, params):
         df, tttrs = core.read_burst_analysis(folder, settings["file_type"], pattern="bi4_bur")
-        self._progress_max = row_count(df)
-        self._set_progress("Computing 2CDE …", 0.0)
-        self.set_value(0)
+        work.maximum = row_count(df)
+        work.say("Computing 2CDE …", 0.0)
+        work.set_value(0)
         df = core.compute_2cde(
             df,
             tttrs,
@@ -131,11 +148,11 @@ class TwoCdeController:
             tau=settings["tau_us"] * 1e-6,
             kernel=settings["kernel"],
             variant=settings["variant"],
-            progress_window=self,
+            progress_window=work,
         )
-        self.set_value(0)
-        self._progress_max = 0
-        self._set_progress("Writing the 2CDE result …", None)
+        work.set_value(0)
+        work.maximum = 0
+        work.say("Writing the 2CDE result …", None)
         note = ""
         try:
             written = core.write_2cde_container(
@@ -166,6 +183,19 @@ class TwoCdeController:
             self._cache.abandon(self._fingerprint)
             self.model.status_text = "Stopping the 2CDE computation …"
 
+    def release(self):
+        """Let go of a running computation: its result (stored beside its own run when it gets
+        there) is not shown here, and another run can start at once."""
+        if self._future is None:
+            return
+        self._cancel.set()
+        self._cancel = Event()  # the abandoned one keeps its own, set
+        self._future = None
+        self._executor.shutdown(wait=False, cancel_futures=True)
+        self._executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="2cde")
+        self.model.is_running = self.model.is_locked = False
+        self._set_progress("", None)
+
     def poll(self):
         """Deliver a finished computation to the model (call once a frame)."""
         if self._future is None or not self._future.done():
@@ -176,6 +206,7 @@ class TwoCdeController:
             if self._cancel.is_set():
                 raise InterruptedError("2CDE cancelled")
             self.model.set_result(result, variant)
+            self.model.computed_settings = self._settings
             self.model.status_text += note
             self._cache.remember(self._fingerprint)
         except InterruptedError:
