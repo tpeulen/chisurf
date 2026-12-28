@@ -231,16 +231,77 @@ The fit window's models (register: `chisurf/settings/` experiment configuration,
 # Reading notes
 
 Written while reading the site in the order it offers. Kept short: place, what, what was done.
+"open" means nothing was changed yet.
 
-(to be filled as the pass goes on)
+## The whole
+
+| Place | Finding | Done |
+|---|---|---|
+| `docs/index.md` | said "four layers" and listed six; the manual was not in the list | rewritten as a numbered reading order |
+| `getting_started/index.md` | began with the developer install (pixi); no installers, no scope, no map, no first result, no glossary | install moved to `first_hour.md` with the installers first; the page is now the entrance with three groups of pages; the description of the window stayed |
+| `getting_started/settings.md` | listed only in the root toctree beside `getting_started/index`; the help viewer takes sections from entries ending in `/index`, so the page was in no tree of the viewer | moved into the toctree of `getting_started/index.md` |
+| fit window | offers DEER (4 models) and Stopped flow (2 models); no theory page, no guide names them | open: `concepts/deer.md`, `concepts/stopped_flow.md` |
+| `manual/fit_models.md` | "all models" links to the reference index; no page lists the models of each experiment with their theory | open: table experiment → model → theory in `manual/fit_models.md` (source: the table above) |
+| menu paths | three separators: `→` (141 bold paths on 82 pages), `›` (41 on 23), `▸` (41 on 19) | new pages use `→`; old pages open |
+| guide numbers | 88 and 98 are used twice (`88_fret_docking`, `88_microtime_shifter`; `98_clsm_generator`, `98_imaging_tools`); 68, 69, 71 do not exist | open; file names are stable (rule 1), the numbers carry no meaning for a reader |
+| jargon of the developers in pages for users | "native window" (8 pages), "handoff" (6), "emtk" (33), "Qt" (15), "headless" (50), "provenance" (29) | removed from `getting_started/index.md`; other pages open |
+| `review_status.json` | entries of 2026-10-26 carry the reviewer name of an AI assistant | open: for the main session (the brief forbids such names in files); new entries use `agent` |
+| manual | cites `test/data/...` as "shipped" or "bundled" files; an installed program has no `test/` folder | open |
+
+## Terms and symbols
+
+One table now holds them: `fundamentals/conventions.md#symbols-and-units`. Deviations found:
+
+| Place | Finding | Done |
+|---|---|---|
+| all | "micro time" / "micro-time" on 87 pages, "microtime" on 34; "macro time" 45 pages, "macrotime" 6; "G-factor" 37, "g-factor" 26, "G factor" 16 hits | new pages use Micro-time, Macro-time, G-factor (ui-glossary); old pages open |
+| `concepts/smfret_bursts.md` | `I_{dd}` lower case, `I_{DD}` elsewhere; `\Phi_D` for the quantum yield (`Q_D` elsewhere); "E_raw is the proximity ratio", then `E_PR` for α/δ-corrected values | open |
+| `concepts/accurate_fret.md` | signals `I_{11}`, `I_{12}`, `I_{22}` (general for several colours) | open: one sentence that maps them to `I_{DD}`, `I_{DA}`, `I_{AA}` |
+| `concepts/pda2c.md` | `F_D`, `F_A` for raw counts (elsewhere F is background corrected); `B_D` with `B_R`; `E_app` for the proximity ratio | open |
+| `concepts/tcspc_lifetime.md` | γ as background share of Fit23 (γ is the FRET detection factor); `b` both binning factor and background; `t_exp` (guide 10: `tMeas`); parameter names of the editor not on the page; no section on uncertainty | open |
+| `concepts/fcs_correlation.md` | γ as shape of the focus; the program shows `s` (and `p` in the PAM-derived models) | open: γ → s |
+| `concepts/pch_fida.md`, `number_and_brightness.md` | brightness `\epsilon` on one page, `\varepsilon` on the other | open: `\varepsilon` (the program shows ε[kHz]) |
+| `fundamentals`, `tcspc_lifetime.md` | `\langle\tau\rangle_f` (9) and `\langle\tau\rangle_F` (15) | conventions table fixed to F as the program shows `<tau>F`; two pages open |
+| `manual/fret_lines.md` | `\tau_0` for the donor lifetime without FRET (`\tau_{D(0)}` in the table) and `\tau_D` for the donor lifetime with FRET (τ_D is the diffusion time) | open |
+| `fundamentals/conventions.md` | FCS row said the program calls the diffusion time `tauD`, the shape γ | table of symbols added; the per-field tables below it still carry the old FCS rows: open |
+
+## Program against text
+
+| Place | Finding | Done |
+|---|---|---|
+| `chisurf/core/models/fcs/models.yaml`, the 19 PAM-derived entries (from "3D diffusion (D, triplet)") | written for a lag time in **seconds**; every FCS reader delivers **milliseconds**. With the example curve of **Read data → Load example** (truth N = 2, τD = 0.5 ms) the model "3D diffusion (tauD, triplet)" does not converge from its start values (χ²ᵣ 3099, N = −1381, tau_D = −3471); "3D Gauss" gives N = 2.001, td = 0.517 ms, χ²ᵣ 0.870. The test `test/fitting/test_fcs_pam_ab.py` evaluates the equations on an axis in seconds and so does not see it | reported as a program error; not changed (not a docs file) |
+| the same entries | amplitude `1/(sqrt(8) N)`; "3D Gauss…" and the general model use `1/N`. `c = N/(N_A V_eff)` with a PAM-family N is wrong by √8 = 2.83 unless V = (π/2)^{3/2} w_r² w_z is used. The docs never said so | warning in `intro_fcs.md`; theory section open |
+| `chisurf/core/models/fcs/general.py` docstring | calls the √8 convention that of "the legacy parse catalogue"; it is that of the PAM-derived entries, the legacy "3D Gauss" entries use 1/N | reported |
+| `concepts/fcs_correlation.md`, `fcs_factors.png` | draws the triplet as `1 + T/(1−T) e^{−τ/τ_T}`, the text names `(1 − T + T e^{…})` as ChiSurf's form; both exist in the catalogue | open |
+| `manual/data_import.md` | "**Browse…** picks a file"; the button of the dock is **Add data…** | open |
+| `manual/fit_of_a_fcs_curve.md` | dock "Logging"; the dock is **Log** | open |
+| generated plugin pages | wrong or missing "Theory and workflow" links: `burst_bva` → burst_2cde, `burst_analysis` → photophysics_simulation, `img_calibration` → detector_setup; none for `burst_cleanup`, `pda_histogram`, `table_viewer`, `excitation_windows`. The links come from pages that name `chisurf/plugins/<dir>` | open: name the package on the right concept and guide page, then `pixi run docs-plugins` (main session) |
+| 8 concept pages | no label (`excitation_windows`, `fret_check`, `live_streaming_analysis`, `metadata_editor`, `data_deposition`, `workflow_agent`, `games`, `application_identity`) | labels added as listed above |
+
+## Checked and right
+
+| Place | Check |
+|---|---|
+| `concepts/smfret_bursts.md`, E–S line | derived: 1/S_PR = 1 + βγ + β(1−γ)E_PR, so Ω = 1 + βγ, Σ = β(1−γ), β = Ω + Σ − 1, γ = (Ω − 1)/(Ω + Σ − 1): the page is right |
+| first-hour example fit | general FCS model on the example curve: N = 2.001, D = 30.2 µm²/s (w_r = 250 nm fixed), w_z = 819 nm, b = 1.001, χ²ᵣ = 0.870 (truth: 2, 31.25, 1000, 1) |
+| first-hour burst example | FRET check, example "PIE 2c": 65 671 photons, 170 bursts, grade warn, donor-only 22 %, acceptor-only 12 %, populations at proximity ratio 0.28 and 0.73, S 0.56 and 0.54; the same in two runs |
+| IRF time shift `ts` | in time channels (IMP.bff `fit/Convolution.h`) |
+| FRET rate | `k = 3/2 κ² (1/τ_0) (R_0/R)^6`, τ_0 the donor lifetime of the quantum yield used for R_0 (`chisurf/core/fluorescence/general.py`) |
+
+## How to get the names the program shows
+
+`api.model_editor(fit_uid=…)` returns the sections and rows of a model editor with the labels of
+the Analysis dock (`n_0`, `sc`, `bg`, `ts`, `x_L,1`, `τ_L,1`, `R_DA,1`, `w_1`, `D[µm²/s]`,
+`w_r[nm]`, …). `fit.model.parameters_all` gives the internal names (`scatter`, `background`,
+`timeshift`), which a user never sees. Use the first for documentation.
 
 # State
 
 | Part | State |
 |---|---|
-| Names and anchors | fixed, above |
-| Reading notes | in progress |
-| Introductions | not started |
-| Theory | not started |
-| Guides and manual | not started |
-| Built site, help viewer | baseline: `sphinx -E -b html` has 0 warnings (44 s on the test computer) |
+| Names and anchors | fixed, above; labels added to the 8 concept pages |
+| Reading notes | above; reading of the guides one by one not finished |
+| Introductions | written: `getting_started/` (scope, map, first hour, seven methods, glossary), `fundamentals/conventions.md#symbols-and-units`; figures by `docs/getting_started/make_figures.py` |
+| Theory | not started (Model summary sections, DEER, stopped flow, FCS amplitude) |
+| Guides and manual | not started (At a glance, Check your result) |
+| Built site, help viewer | `sphinx -E -b html`: 0 warnings before and after the introductions |
