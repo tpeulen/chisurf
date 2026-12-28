@@ -254,9 +254,10 @@ class ClsmGeneratorApp(ImApp):
 
     def load_example(self):
         """*Load example*: the two maps of the example, in place of the maps loaded before."""
-        from ..demo import example_files
+        from ..demo import INTENSITY, LIFETIME, make_demo
 
-        intensity, lifetime = example_files()
+        folder = make_demo()
+        intensity, lifetime = folder / INTENSITY, folder / LIFETIME
         self.model.sel_lifetime_files = []
         if self.load_maps([intensity]) and self.load_maps([lifetime], lifetime=True):
             self.model.status_text = "Example maps loaded: press Generate."

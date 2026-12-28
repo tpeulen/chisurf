@@ -929,13 +929,12 @@ class ToolHubApp(ImApp):
         if action_button("guide"):
             self.tour.start()
         self.item_rects["guide"] = im.get_item_rect()
-        example = getattr(self, "load_example", None)
-        if callable(example):
+        if callable(getattr(self, "load_example", None)):
             same_line_or_wrap(action_caption("example"))
             if action_button("example", enabled=not getattr(self, "example_busy", False)):
-                example()
+                self.load_example()
             # "load_example" is what the guides call it, the same as in a single tool
-            self.item_rects["example"] = self.item_rects["load_example"] = im.get_item_rect()
+            self.item_rects["load_example"] = self.item_rects["example"] = im.get_item_rect()
         if self.has_modes:
             changed, value = im.checkbox(tr("Advanced") + "##hub_mode", self.advanced)
             if changed:

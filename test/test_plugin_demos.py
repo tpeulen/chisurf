@@ -389,6 +389,31 @@ class FamilyToolApp(TourTarget):
 """
 
 
+@pytest.mark.parametrize(
+    "call, expected",
+    [
+        ("tool_header(self, example=self.load_example)", []),
+        ("tool_header(self, example=lambda: self.error(self.load_example))", []),
+        ("tool_header(self)", ["demo-control"]),
+        ("tool_header(self, example=None)", ["demo-control"]),
+    ],
+)
+def test_the_shared_header_draws_the_example_it_is_given(call, expected):
+    """``tool_header`` has the Load example button only when a window hands it one."""
+    app = (
+        "from chisurf.plugins.emtk_layout import tool_header\n"
+        f"class App:\n    def draw(self):\n        {call}\n"
+    )
+    findings = audit_demo(
+        GOOD,
+        GUIDE,
+        {},
+        "chisurf/plugins/probe/demo.py",
+        control_sources={"chisurf/plugins/probe/gui/app.py": app},
+    )
+    assert [f.code for f in findings] == expected
+
+
 @pytest.mark.parametrize("uses_it, expected", [(True, []), (False, ["demo-control"])])
 def test_a_family_base_the_plugin_uses_draws_its_control(uses_it, expected):
     """A tool family's shared base proves the control only for a plugin that uses it."""

@@ -24,13 +24,18 @@ def example_maps() -> tuple[np.ndarray, np.ndarray]:
     return intensity, lifetime
 
 
-def example_files() -> tuple[Path, Path]:
-    """The two maps as files of the settings folder (written once)."""
-    folder = cache_folder("clsm_generator")
+def demo_folder() -> Path:
+    """Return the settings-owned demonstration folder of the generator."""
+    return cache_folder("clsm_generator")
+
+
+def make_demo(folder: str | Path | None = None, *, overwrite: bool = False) -> Path:
+    """Write or reuse the two maps (:data:`INTENSITY`, :data:`LIFETIME`); returns their folder."""
+    folder = demo_folder() if folder is None else Path(folder)
     names = (INTENSITY, LIFETIME)
-    if not is_current(folder, names, DEMO):
+    if overwrite or not is_current(folder, names, DEMO):
         folder.mkdir(parents=True, exist_ok=True)
         for name, values in zip(names, example_maps()):
             np.save(folder / name, values)
         record(folder, names, DEMO)
-    return folder / INTENSITY, folder / LIFETIME
+    return folder
