@@ -105,6 +105,7 @@ class BoardingApp(ImApp):
             owner=self,
             wait_for_controls=True,
             get_target_rect=lambda key: self.item_rects.get(key) or self.form.rects.get(key),
+            on_step_change=self._show_tour_page,
         )
         self.form.on_used = self.tour.notify_used
         self.docks = DockManager(Split("h", 0.22, Region("steps"), Region("page"), min_size=165.0))
@@ -113,6 +114,12 @@ class BoardingApp(ImApp):
             "page", tr("Welcome to ChiSurf"), self.draw_page, dock="page", closable=False
         )
         super().__init__(gui=self.render)
+
+    def _show_tour_page(self, _index: int, step: dict) -> None:
+        """A tour step opens the page its control is on (``"page"``: the id of a wizard step)."""
+        ids = [entry.id for entry in STEPS]
+        if step.get("page") in ids:
+            self.model.go_to(ids.index(step["page"]))
 
     # ----------------------------------------------------------- the editors
     def detector_editor(self) -> Any:

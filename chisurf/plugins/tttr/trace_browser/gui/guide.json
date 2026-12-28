@@ -3,12 +3,12 @@
   "steps": [
     {
       "title": "What this does",
-      "text": "The Trace Browser lists the TTTR files of a folder, draws the intensity trace of the file you select and keeps a rating and a note for every file. The tour covers the setup, opening a folder, the options, the table, the trace, notes, selecting, exporting, deleting, the hand-offs and help.",
+      "text": "Lists the photon files of a folder, draws the intensity trace of the one you select, and keeps a rating and a note for every file.",
       "target": {}
     },
     {
       "title": "Load the example",
-      "text": "<b>Load example</b> accepts the detector setup as it stands and opens two small simulated photon files from the settings folder, so every step below has files to list. It is on the setup page and again beside <b>Open…</b> on the browser page.",
+      "text": "<b>Load example</b> opens two small simulated photon files, so that every step below has something to show.",
       "target": {
         "name": "load_example"
       },
@@ -17,23 +17,23 @@
       }
     },
     {
-      "title": "Accept a detector setup",
-      "text": "The setup page says which routing channels and micro-time windows make which trace, and the file type. Choose a setup in the editor and press <b>Continue</b>. When a setup was used before the app already shows the browser page and this step is done.",
+      "title": "The detector setup",
+      "text": "A setup says which routing channels and micro-time windows make up each trace. The example brought its own. For your own files, choose a setup and press <b>Continue</b>.",
       "target": {
         "name": "setup_accepted"
       },
       "await": {
-        "hint": "Press <b>Continue</b> on the setup page to open the browser."
+        "hint": "Press <b>Continue</b>."
       }
     },
     {
-      "title": "Pick the files",
-      "text": "Pick photon streams in the <b>Input</b> table -- the workspace's TTTR files; files dropped on the ChiSurf window land there -- and press <b>Use selected</b>. They are listed in the table (from their folder, which keeps ratings and notes) and the first one is plotted.",
+      "title": "Your own files",
+      "text": "For your own data, select photon streams in <b>Input</b> and press <b>Use selected</b>: the tool lists all files of their folder. The example files are listed already.",
       "target": {
         "name": "folder_opened"
       },
       "await": {
-        "hint": "Press <b>Open</b> and choose a folder with TTTR files."
+        "hint": "Press <b>Use selected</b>."
       }
     },
     {
@@ -59,7 +59,7 @@
     },
     {
       "title": "The trace",
-      "text": "One line per detector of the setup plus their sum; the histogram on the right counts how many bins hold each count. Scroll to zoom, drag to pan, double click to fit. A trace that is empty usually means the setup does not match the file.",
+      "text": "One line per detector of the setup plus their sum; the histogram on the right counts how many bins hold each count. Scroll to zoom, drag to pan, double click to fit. An empty trace usually means that the setup does not match the file.",
       "target": {
         "name": "trace_plot"
       }
@@ -103,13 +103,6 @@
       "text": "<b>HMM</b>, <b>TW</b> and <b>NDX</b> open the first selected file in a new Intensity Trace Analysis window, a new TTTR Time Window tool and a new ndX window, with the current bin window. They work inside ChiSurf and are greyed when the Trace Browser runs on its own.",
       "target": {
         "action": "open_time_window"
-      }
-    },
-    {
-      "title": "Help",
-      "text": "<b>Help</b> explains every part of the window and links to the documentation page with a worked example. <b>Guide</b> starts this tour again.",
-      "target": {
-        "name": "help"
       }
     }
   ]

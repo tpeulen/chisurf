@@ -30,10 +30,10 @@
       "title": "Set the period and the shift",
       "text": "<b>Period</b> is the alternation period in macro-time units (not seconds) and <b>Shift</b> moves the phase. Type a value and press Enter, or use the arrows or the mouse wheel over a field: the histogram on the right folds again at once. Set them to the known instrument period and phase. Re-detect updates all excitation-region candidates; inspect Start/End, transition warnings and detector groups before confirming Review. Regions are overlays and do not filter photons.",
       "target": {
-        "name": "timing"
+        "name": "period_shift"
       },
       "await": {
-        "hint": "Change <b>Shift</b> (or <b>Period</b>) and watch the histogram."
+        "hint": "Change <b>Shift</b> and watch the histogram."
       }
     },
     {
@@ -58,9 +58,6 @@
       "text": "For many files, select them in the batch's <b>Input</b> table and press <b>Use selected</b>: they fill the queue below. The period, shift and formats above apply to every file in it; select a row and press <b>Remove</b> (or Delete) to drop one.",
       "target": {
         "name": "batch_files"
-      },
-      "await": {
-        "hint": "Select files in the batch's <b>Input</b> table and press <b>Use selected</b>."
       }
     },
     {

@@ -52,9 +52,6 @@
       "text": "Your own data: set <b>Data</b> back to <b>Magic angle</b> for a single decay. The <b>Input</b> section lists the decay curves in the workspace — files dropped on the ChiSurf window are read there (a text file with a time column in <b>ns</b> and a count column). Select the decay and its IRF, then <b>Use selected</b>: the curve named IRF is the instrument response (else the second one), a curve named VH the VH channel of a VV/VH fit.<br/><br/>The plugin ships an example: <code>chisurf/plugins/fluorescence_decay/lltf/example/5-44_D0.dat</code> with <code>IRF_D0.dat</code>.",
       "target": {
         "action": "workspace_input_rows"
-      },
-      "await": {
-        "hint": "Select the decay and its IRF in the <b>Input</b> section, then press <b>Use selected</b>."
       }
     },
     {

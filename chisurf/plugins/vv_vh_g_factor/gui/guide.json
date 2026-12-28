@@ -19,12 +19,9 @@
   },
   {
     "title": "Match the tails",
-    "text": "The yellow lines in the decay plot (and the Tail start / Tail stop fields) mark the region whose ratio gives G. Choose a stretch where the dye has fully depolarised and the decay is still well above the background. Turn on Background correction and set the blue background region when the pre-pulse level matters.",
+    "text": "G is the VV/VH ratio in the tail region, between the two yellow lines of the decay plot. The table <b>Instrumental parameters</b> holds the same limits as <b>Tail start</b> and <b>Tail stop</b> (in TAC bins); drag a line or type a value. Choose a stretch where the dye has fully depolarised and the decay is still well above the background. The example gives G = 1.20, the value it was simulated with. Tick <b>BG sub</b> and set the blue background region when the counts before the pulse matter.",
     "target": {
-      "attr": "tail_start"
-    },
-    "await": {
-      "hint": "Change Tail start (type a bin and press Enter, or use the arrows)."
+      "name": "parameter_rows"
     }
   },
   {

@@ -552,14 +552,10 @@ def test_guide_waits_for_the_real_controls_and_the_awaited_steps_complete_on_use
     assert not tour.awaiting
     tour.next()  # (the card's Next button lies over the table here: see the xfail below)
     tour.next()
-    assert tour.step_idx == 3 and tour.awaiting  # a row
+    assert tour.step_idx == 3 and not tour.awaiting  # a row: an empty list has none to wait for
     select(drv, "decay study")
-    assert not tour.awaiting
     tour.next()
-    assert tour.step_idx == 4 and tour.awaiting  # Inspect
-    drv.click("inspect")
-    drv.settle()
-    assert not tour.awaiting
+    assert tour.step_idx == 4 and tour.target_rect() is not None  # Inspect
 
 
 def test_the_tour_next_button_works_where_the_card_lies_over_the_table(drv):

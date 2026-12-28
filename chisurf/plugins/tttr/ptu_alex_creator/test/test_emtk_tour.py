@@ -94,16 +94,10 @@ def test_the_tour_is_walked_with_the_user_operating_each_awaited_control(ui, sou
             elif key == "detect_period":
                 ui.click("detect_period")
                 settle(ui)  # the example alternates in the macro time: Period is measured
-            elif key == "timing":
+            elif key == "period_shift":
                 before = ui.app.model.period_shift
                 ui.type_into("period_shift", "23")  # a spin field: type the value, Enter
                 assert ui.app.model.period_shift != before
-            elif key == "batch_files":
-                # the batch's Input section: select the workspace's rows, then Use selected
-                ui.app.batch_input.workspace_input_selection = (
-                    ui.app.batch_input.workspace_input_rows()
-                )
-                ui.press_text("Use selected")
             else:
                 ui.click(key)
                 if ui.dialog_open:
@@ -112,4 +106,4 @@ def test_the_tour_is_walked_with_the_user_operating_each_awaited_control(ui, sou
             ui.draw(2)
         ui.press_text("Finish ✓" if tour.step_idx == len(tour.steps) - 1 else "Next ►")
     assert not tour.active
-    assert seen == ["load_example", "detect_period", "timing", "choose_save", "batch_files"]
+    assert seen == ["load_example", "detect_period", "period_shift", "choose_save"]

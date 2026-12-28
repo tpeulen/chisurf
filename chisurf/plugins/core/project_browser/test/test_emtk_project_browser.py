@@ -301,7 +301,7 @@ def test_the_guide_points_at_real_controls_and_waits(db):
             app.release()
             _draw(app, size, n=1, painter=MetricPainter)
 
-        for key in ("refresh", "inspect"):
+        for key in ("refresh",):  # the other steps need a stored project, so they do not wait
             step = next(
                 i for i, s in enumerate(app.tour.steps) if s.get("target", {}).get("name") == key
             )

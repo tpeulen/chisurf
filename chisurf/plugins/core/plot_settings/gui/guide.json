@@ -15,7 +15,8 @@
         "name": "color_model"
       },
       "await": {
-        "hint": "Change the model colour."
+        "hint": "Type <b>#22cc44</b> beside <b>Model</b> and press Enter.",
+        "value": "#22cc44"
       }
     },
     {

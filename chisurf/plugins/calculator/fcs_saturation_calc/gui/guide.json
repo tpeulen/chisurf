@@ -9,7 +9,7 @@
       "tab": "State diagram"
     },
     {
-      "title": "Step 1 — the laser line: type 488",
+      "title": "The laser line: type 488",
       "text": "Set the excitation wavelength to <b>488</b> nm.<br/><br/>This is not cosmetic. The wavelength fixes the photon energy, so it decides how many photons per second a given power actually delivers — the same 1 mW is 33 % more photons at 650 nm than at 488 nm. Set it <i>before</i> the extinction coefficient, because ε is read at whatever wavelength is showing here.",
       "target": {
         "attr": "wavelength_nm"
@@ -18,7 +18,7 @@
       "tab": "State diagram"
     },
     {
-      "title": "Step 2 — ε at 488 nm, not ε at the peak",
+      "title": "ε at 488 nm, not ε at the peak",
       "text": "Rhodamine 6G absorbs maximally near 530 nm with ε ≈ 116 000 M⁻¹cm⁻¹, but we are exciting at 488 nm, where it is only about <b>27 000 M⁻¹cm⁻¹</b>, a quarter of the peak.<br/><br/>If your dye is in the repository, pick it in the <b>Dye (MMFDB)</b> list on the left and ε(488 nm) is read straight off its stored absorption spectrum. If it is not listed, leave the list empty and enter the value yourself: double-click the <b>Value</b> cell of the <b>ε</b> row in this <i>Optics and measurement</i> table, type it and press Enter. For this example the row already holds <b>27000</b>.<br/><br/>Using the catalogued <i>peak</i> ε instead is the most common way to get an excitation rate badly wrong — for a dye excited well off its maximum it can be a factor of hundreds.",
       "target": {
         "name": "optics"
@@ -26,7 +26,7 @@
       "tab": "State diagram"
     },
     {
-      "title": "Step 3 — the optics: w_r = 250, w_z = 1000, D = 400",
+      "title": "The optics: w_r = 250, w_z = 1000, D = 400",
       "text": "In the <b>Optics and measurement</b> table below the state diagram, double-click a <b>Value</b> cell, type the number and press Enter. Set:<br/>• <b>w<sub>r</sub> = 250</b> nm and <b>w<sub>z</sub> = 1000</b> nm — your beam waists, calibrated from a dye standard at low power.<br/>• <b>D = 400</b> µm²/s — Rhodamine 6G in water at 25 °C.<br/><br/>With these, the unsaturated diffusion time is w<sub>r</sub>²/4D ≈ <b>39 µs</b>. Keep that number: everything below is measured against it.",
       "target": {
         "name": "optics"
@@ -35,7 +35,7 @@
       "tab": "State diagram"
     },
     {
-      "title": "Step 4 — set the power to 0 and see the baseline",
+      "title": "Set the power to 0 and see the baseline",
       "text": "Click the <b>Laser power</b> field and type <b>0</b>, then press Enter.<br/><br/>The red saturated curve lands exactly on the blue unsaturated one, and the summary reports <b>V<sub>eff</sub>/V₀ = 1.000</b>. That is not an approximation or a limit: with no excitation there is no populated scheme, so the model returns the analytical Gaussian.<br/><br/>This is your reference. Now we break it.",
       "target": {
         "attr": "power_mW"
@@ -44,7 +44,7 @@
       "tab": "FCS curve"
     },
     {
-      "title": "Step 5 — 50 µW is already not a low power",
+      "title": "50 µW is already not a low power",
       "text": "Now type <b>0.05</b> mW into the same field — 50 microwatts, a power most people would call gentle.<br/><br/>Read the summary: the peak focal rate is <b>k<sub>exc</sub>(0,0) ≈ 13 µs⁻¹</b> against a fluorescence decay rate of 250 µs⁻¹. That looks small, but in the centre of the focus the molecule is already unable to absorb for about a quarter of its time: 4 % in S1 and 20 % in the long-lived triplet. The result:<br/>• <b>V<sub>eff</sub>/V₀ ≈ 1.11</b> — a fit would report <b>11 % too many molecules</b><br/>• τ<sub>D</sub> ≈ 43.5 µs instead of 39 µs<br/><br/>Nothing about the sample changed. Only the laser power.",
       "target": {
         "attr": "power_mW"
@@ -53,7 +53,7 @@
       "tab": "FCS curve"
     },
     {
-      "title": "Step 6 — 2 mW, and the concentration is off by more than a factor of two",
+      "title": "2 mW, and the concentration is off by more than a factor of two",
       "text": "Type <b>2</b> mW.<br/><br/>• <b>V<sub>eff</sub>/V₀ ≈ 2.4</b> — the concentration is now overestimated <b>2.4-fold</b><br/>• τ<sub>D</sub> ≈ 75 µs, almost twice the true 39 µs, so an apparent D about half the real one<br/>• the amplitude of the diffusion part has fallen to 42 % of the unsaturated value. The summary's G(0) also contains the triplet bunching, which hides this; untick <b>Bunching dynamics</b> to see the diffusion part alone<br/><br/>Every one of those biases points the same way, and none of them announces itself: the curve still looks like a perfectly good FCS curve and still fits beautifully.",
       "target": {
         "attr": "power_mW"
@@ -62,7 +62,7 @@
       "tab": "FCS curve"
     },
     {
-      "title": "Step 7 — watch where it goes wrong, in space",
+      "title": "Watch where it goes wrong, in space",
       "text": "Open the <b>Volume profile</b> tab and click <b>State populations</b> (untick it to hide the populations, tick it again to bring them back).<br/><br/>The cyan curve is the excitation rate — still a clean Gaussian. The yellow curve is the emission F(r) = Σ Q<sub>i</sub> P<sub>i</sub>(r), and it is <i>not</i>: it has a flat top, because at r = 0 the molecule is either already excited (green, S1) or parked in the triplet (purple, T1).<br/><br/>That flat top is the whole story. A wider emission profile is a bigger V<sub>eff</sub>, and V<sub>eff</sub> is what sets G(0).",
       "target": {
         "attr": "show_state_profiles"
@@ -71,7 +71,7 @@
       "tab": "Volume profile"
     },
     {
-      "title": "Step 8 — pick your operating power",
+      "title": "Pick your operating power",
       "text": "Open the <b>Volume(P)</b> tab: V<sub>eff</sub>/V₀ against power, with your current power marked in red. For this dye and this waist the volume is 1 % too large at 5 µW, 5 % at 20 µW and 20 % at 100 µW: no power that gives a useful signal is entirely free of the effect.<br/><br/>So the defensible protocol is a <b>power series extrapolated to zero</b>, not a correction factor. Use this plot to choose the powers to measure at, and use V<sub>eff</sub>/V₀ to know how much you are correcting. Click the <b>Volume(P)</b> tab to look.",
       "target": {
         "tab": "Volume(P)"
@@ -80,7 +80,7 @@
       "tab": "Volume profile"
     },
     {
-      "title": "Step 9 — compare the shapes",
+      "title": "Compare the shapes",
       "text": "Back on the <b>FCS curve</b> tab, tick <b>Normalize G(τ) to 1.0</b> to scale both curves to G(0) = 1 and compare the shapes: the saturated curve is not just smaller, it is <i>broader</i>.",
       "target": {
         "attr": "normalize_fcs"

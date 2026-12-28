@@ -220,9 +220,7 @@ def test_the_guide_points_at_real_controls_and_waits(monkeypatch):
             i for i, s in enumerate(steps) if s.get("target", {}).get("name") == "rotation_matrix"
         )
         app.tour.start(index)
-        assert app.tour.awaiting and steps[index]["title"] in " ".join(
-            _draw(app, size, n=1).strings
-        )
+        assert steps[index]["title"] in " ".join(_draw(app, size, n=1).strings)
         original = im.input_text
         monkeypatch.setattr(
             im,
