@@ -933,7 +933,11 @@ class DescriptionModel(ModelCurve):
         self._bind_primary()
         self._follow_recorded_scalars()
         missing = []
-        required = list(self._spec.get_dataset_names())
+        # Asking for the names expands the whole description (3.5 ms), which was three quarters of
+        # the time of a fit. They can only change with what makes the model stale.
+        if "_dataset_names" not in self.__dict__ or not self._spec.get_model_is_current():
+            self.__dict__["_dataset_names"] = tuple(self._spec.get_dataset_names())
+        required = list(self.__dict__["_dataset_names"])
         # An optional measurement can still be needed: a description says
         # which switch makes it unnecessary (a modelled IRF instead of a
         # measured one). Until the user sets that switch, it follows the
@@ -992,6 +996,7 @@ class DescriptionModel(ModelCurve):
         )
         model = self._spec.get_model()
         if rebuilt:
+            self.__dict__["_dataset_names"] = tuple(self._spec.get_dataset_names())
             self._adopt(model)
             # BFF excludes linked ports from optimisation independently of
             # their physical hold flag. Preserve that flag across a data rebind.
