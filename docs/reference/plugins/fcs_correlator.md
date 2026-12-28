@@ -113,7 +113,7 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 | Parameter | Attribute | Type | Range / options | Meaning |
 | --- | --- | --- | --- | --- |
 | Channels | `channel_numbers` | str |  | Detector routing channels to keep (comma/space separated; empty = all). |
-| Micro-time range | `microtime_range` | str |  | Micro-time range(s) to keep, e.g. 0-2048;2048-4095. |
+| Micro-time range | `microtime_range` | str |  | Micro-time range(s) to keep, e.g. 0:2048;3000:4095. |
 
 ### Macro time interval
 

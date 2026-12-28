@@ -18,8 +18,9 @@ selected photons; the line below the settings counts the photons kept.
 ```
 
 **Channel selection.** *Channels* keeps the listed detector channels (empty: all). *Micro-time range* keeps
-micro-time ranges, for example `0-2048;3000-4095`. This is how one excitation window of a pulsed interleaved
-measurement is cut out.
+micro-time ranges, for example `0:2048;3000:4095`; the end of a range is not in it. This is how one excitation window of a pulsed interleaved
+measurement is cut out. Text that is not a list of channels or ranges keeps nothing, and the line below the settings
+says what is wrong.
 
 **Macro time interval.** Keeps photons whose time since the previous photon (*dMT*) lies between *Min dMT (ms)* and
 *Max dMT (ms)*. Each limit works only while its box (**Use min**, **Use max**) is ticked. At the start only the upper limit is on,

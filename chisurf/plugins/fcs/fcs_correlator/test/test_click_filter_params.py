@@ -185,3 +185,41 @@ def test_the_correlator_receives_what_the_filter_kept_and_sees_a_larger_amplitud
     amplitude = lambda c: float(np.interp(0.02, c["x"], c["y"]) - 1.0)  # noqa: E731
     assert amplitude(filtered) != amplitude(raw)
     hub.app.close()
+
+
+def test_micro_time_ranges_are_read_as_start_colon_end(stream):
+    """``0:2048``, the form of every other tool, kept every photon without a word."""
+    hub, model = _filter_step(stream)
+    hub.click("use_max")
+    hub.click("filter_enabled")
+    micro = np.asarray(model._tttr.micro_times)
+    middle = int(np.median(micro))
+    expected = int((micro < middle).sum())  # the end of a range is not in it
+    assert 0 < expected < len(micro)
+    hub.type_into("microtime_range", f"0:{middle}")
+    assert model.microtime_range == f"0:{middle}" and _kept(hub) == expected
+    hub.type_into("microtime_range", f"0-{middle}")  # the form of saved settings
+    assert _kept(hub) == expected
+    hub.app.close()
+
+
+@pytest.mark.parametrize(
+    "field, text, message",
+    [
+        ("microtime_range", "0:x", "Micro-time range: '0:x' is not a list of ranges"),
+        ("channel_numbers", "G|G", "Channels: 'G|G' is not a list of channel numbers"),
+    ],
+)
+def test_text_that_is_no_selection_is_named_and_correlates_nothing(stream, field, text, message):
+    """Such text was skipped: all photons were correlated as if they had been selected."""
+    hub, model = _filter_step(stream)
+    hub.nav("correlator")
+    assert hub.app.correlator_model._tttr is not None
+    hub.nav("filter")
+    hub.type_into(field, text)
+    assert model.selected() is None
+    assert hub.shown(message), hub.draw(1).strings[-40:]
+    hub.nav("correlator")
+    assert hub.app.correlator_model._tttr is None, "not the photons of the choice before"
+    assert message in hub.app.status
+    hub.app.close()

@@ -89903,6 +89903,18 @@ s (κ): structure parameter (z0 / w0)</source>
             <source>The ± of a single peak depends on ν: up to 2.7 times the scatter between repeated decays at ν = 0.01, down to 0.6 times at ν = 0.00001.</source>
             <translation>Das ± eines einzelnen Maximums hängt von ν ab: bei ν = 0,01 bis zum 2,7-Fachen der Streuung zwischen wiederholten Zerfällen, bei ν = 0,00001 bis hinab zum 0,6-Fachen.</translation>
         </message>
+        <message>
+            <source>Acquisition time of the stream that Load example simulates (s). A longer one has more photons and takes longer.</source>
+            <translation>Aufnahmezeit des Photonenstroms, den „Beispiel laden“ simuliert (s). Ein längerer hat mehr Photonen und dauert länger.</translation>
+        </message>
+        <message>
+            <source>Micro-time range(s) to keep, e.g. 0:2048;3000:4095.</source>
+            <translation>Zu behaltende Mikrozeit-Bereiche, z. B. 0:2048;3000:4095.</translation>
+        </message>
+        <message>
+            <source>0:4095</source>
+            <translation>0:4095</translation>
+        </message>
     </context>
     <context>
         <name>SimulationSetup</name>
