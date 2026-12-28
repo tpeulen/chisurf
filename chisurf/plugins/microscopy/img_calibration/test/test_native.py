@@ -122,7 +122,8 @@ def test_real_leica_histograms_match_photon_arrays():
     channels = np.asarray(tttr.routing_channels)
     microtimes = np.asarray(tttr.micro_times)
     for name, selected in (("data", [0, 1]), ("data_vv", [0]), ("data_vh", [1])):
-        chosen = microtimes[np.isin(channels, selected)]
+        # line and frame markers share the channel numbers of the detectors: photons only
+        chosen = microtimes[np.isin(channels, selected) & (np.asarray(tttr.event_types) == 0)]
         expected = np.bincount(chosen[chosen < hist["n"]], minlength=hist["n"])
         np.testing.assert_array_equal(hist[name], expected)
     np.testing.assert_array_equal(hist["irf_vv_raw"], hist["data_vv"])

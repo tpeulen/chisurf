@@ -12,6 +12,7 @@ import json
 import sys
 from pathlib import Path
 
+import numpy as np
 import pytest
 from emtk.testing import RecordingPainter
 
@@ -49,7 +50,7 @@ def _file_row():
     import tttrlib
 
     data = tttrlib.TTTR(str(PTU))
-    photons = len(data)
+    photons = int((np.asarray(data.event_types) == 0).sum())  # not the markers of the scanner
     time_s = float(data.macro_times[-1]) * data.header.macro_time_resolution
     return {
         "channel": "all",
