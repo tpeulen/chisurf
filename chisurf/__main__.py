@@ -196,6 +196,7 @@ options:
   --screenshot PATH  render one frame of the window offscreen to PATH and exit
   --backend offscreen
                      draw offscreen (implied by --screenshot)
+  --self-test        check this installation without a window: packages, examples, two fits
 """
 
 
@@ -213,6 +214,10 @@ def main() -> None:
     if "-h" in args or "--help" in args:
         print(USAGE, end="")
         raise SystemExit(0)
+    if "--self-test" in args:
+        from chisurf.startup import self_test
+
+        raise SystemExit(self_test.run())
     if os.environ.get("CHISURF_SMOKE_TEST"):
         from chisurf.emtk import smoke
 

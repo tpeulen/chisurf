@@ -79,12 +79,13 @@ TEST_PKGS = ("numpy", "pandas", "skimage", "mdtraj")
 # Build tools pulled in only to compile modules/* during assembly; removed after.
 BUILD_TOOLS_TO_REMOVE = ("cmake", "ninja", "swig", "cython", "pythran", "vs2022_win-64", "doxygen")
 
-# ChiSurf + bundled modules whose installed payload carries test data, tutorial
-# example datasets, and source/provenance artifacts never read at runtime. The
-# repo keeps all of these; only the shipped runtime drops them.
+# ChiSurf + bundled modules whose installed payload carries test data and
+# source/provenance artifacts never read at runtime. The repo keeps all of
+# these; only the shipped runtime drops them.
 PAYLOAD_PKGS = ("chisurf", "ndxplorer", "quest")
-# Whole subtrees (by dir name) that are test- or tutorial-only.
-PRUNE_DIR_NAMES = ("test", "tests", "examples")
+# Whole subtrees (by dir name) that are test-only. Not "examples": the Load example buttons of
+# docking, dye quenching and the trajectory tools, and the assistant's prompts, read them.
+PRUNE_DIR_NAMES = ("test", "tests")
 # In chisurf/core/structure/potential/database only the binary lookups are
 # loaded at runtime; the rest (.csv/.xlsx/.gnumeric/.pdf/.md/...) are sources.
 POTENTIAL_DB_KEEP_SUFFIXES = (".npy", ".dat")
@@ -557,7 +558,7 @@ def _step(msg: str) -> None:
 
 
 def _strip_chisurf_payload(sp: Path) -> None:
-    """Drop test data, tutorial examples, and non-runtime source artifacts from
+    """Drop test data and non-runtime source artifacts from
     the installed chisurf + bundled-module packages (kept in the repo)."""
     for pkg in PAYLOAD_PKGS:
         root = sp / pkg
@@ -622,7 +623,7 @@ def strip_bloat(prefix: Path) -> None:
             for d in [d for d in _walk_dirs(pkg_dir) if d.name == "tests"]:
                 rmtree(d)
 
-    _step("trimming chisurf test data / examples / source artifacts")
+    _step("trimming chisurf test data / source artifacts")
     _strip_chisurf_payload(sp)
 
     _step("compressing mmCIF dictionaries (.dic -> .dic.gz)")

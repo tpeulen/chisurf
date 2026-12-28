@@ -230,6 +230,18 @@ jobs:
       # chisurf/emtk/smoke.py). macOS launches the .app bundle via `open`
       # (which does not propagate the exit code, hence the sentinel); Linux and
       # Windows launch their runtime directly and also rely on the exit code.
+      # The start check says that a window opens; this says that the program inside works: the
+      # packages, every Load example, a project, two fits (chisurf/startup/self_test.py). It runs
+      # with the packed program's own Python, outside of the checkout.
+      - name: Self-test of the macOS .app
+        if: runner.os == 'macOS' && !cancelled()
+        shell: bash -l {0}
+        run: |
+          APP="$PWD/dist/ChiSurf.app/Contents/MacOS/ChiSurf"
+          cd "$RUNNER_TEMP"
+          "$APP" --self-test
+        timeout-minutes: 15
+
       - name: Smoke-test macOS .app (open)
         if: runner.os == 'macOS'
         shell: bash -l {0}
@@ -283,6 +295,16 @@ jobs:
           cd "$RUNNER_TEMP"  # in the checkout, `-m chisurf` would start the checkout
           timeout 180 xvfb-run -a "$APP"
           echo "Linux AppImage started OK"
+
+      - name: Self-test of the Linux AppImage
+        if: runner.os == 'Linux' && !cancelled()
+        shell: bash -l {0}
+        run: |
+          APP=$(ls "$PWD"/dist/ChiSurf-*-x86_64.AppImage | head -n1)
+          chmod +x "$APP"
+          cd "$RUNNER_TEMP"
+          APPIMAGE_EXTRACT_AND_RUN=1 "$APP" --self-test
+        timeout-minutes: 15
 
       # Also when the app did not start: the image is what one looks into then.
       - name: Upload macOS DMG
@@ -340,6 +362,15 @@ jobs:
           Get-ChildItem "$HOME/.chisurf" -Recurse -Include crash_*.log, session_*.log |
             Where-Object Length -gt 0 | ForEach-Object { Write-Host "--- $_"; Get-Content $_ -Tail 400 }
           throw "ChiSurf did not start"
+
+      - name: Self-test of the Windows installation
+        if: runner.os == 'Windows' && !cancelled()
+        shell: pwsh
+        working-directory: ${{ runner.temp }}
+        run: |
+          & "$env:RUNNER_TEMP\chisurf-install\python.exe" -m chisurf --self-test
+          exit $LASTEXITCODE
+        timeout-minutes: 15
 
       # Also when the installed program did not start: the installer is what one looks into then.
       - name: Upload Windows installer
