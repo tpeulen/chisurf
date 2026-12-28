@@ -37,8 +37,8 @@ from test.e2e.compute_sweep import PROGRAMMING_ERROR, _busy_with, _Rows, _wait, 
 STEP_TIMEOUT = max(150.0, 0.75 * float(os.environ.get("CHISURF_E2E_TIMEOUT") or 0.0))
 #: Seconds a tool that runs until the user stops it is watched after its start, and at each later step.
 WATCH_AFTER_START, WATCH_LATER = 25.0, 3.0
-#: What stands before the name on a button or a tab: a pictogram, a number.
-CAPTION_SIGN = re.compile(r"^(?:\d+\.\s+|[^\w\s(]+\s+)")
+#: What stands around the name on a button, a tab or a page: a pictogram, a number, a tick.
+CAPTION_SIGN = re.compile(r"^(?:\d+\.\s+|[^\w\s(]+\s+)+|(?:\s*[…:.✓✔]|\s+\(\d+\))+$")
 #: Frames drawn before a step's target must be there (a page opens, a picture is uploaded).
 SETTLE_FRAMES = 14
 
@@ -278,14 +278,14 @@ def try_as_a_user(driver, tour, app, step, target):
 
 def names_not_drawn(driver, tour, step) -> list[str]:
     """The names in bold in the hint of an awaited step that stand nowhere in the window: a reader
-    told to "press **run**" looks for a button of that name, not for *Compute*. The ``value`` to
-    choose or to type is not there yet."""
+    told to "press **run**" looks for a button of that name, not for *Compute*. The value to
+    choose or to type (``value``, a number) is not there yet."""
     awaited = step["await"] if isinstance(step.get("await"), dict) else {}
     hint, value = step.get("hint") or awaited.get("hint"), str(awaited.get("value", ""))
     left, top, width, height = tour.card_rect or (0.0, 0.0, 0.0, 0.0)
 
     def bare(caption: str) -> str:
-        return CAPTION_SIGN.sub("", caption.strip()).rstrip("…. ") or caption.strip()
+        return CAPTION_SIGN.sub("", caption.strip()) or caption.strip()
 
     drawn = {
         bare(str(text))
@@ -293,7 +293,8 @@ def names_not_drawn(driver, tour, step) -> list[str]:
         if not (left <= x < left + width and top <= y < top + height)  # the card names it itself
     }
     names = [html.unescape(name) for name in re.findall(r"<b>([^<]+)</b>", str(hint or ""))]
-    return [name for name in names if name != value and bare(name) not in drawn]
+    wanted = [name for name in names if name != value and not name.replace(".", "").isdigit()]
+    return [name for name in wanted if bare(name) not in drawn]
 
 
 def hold_at_greyed_controls(tour):
