@@ -7,8 +7,9 @@ tags: [manual, plugins, photons, correlation]
 
 # Correlator: overview
 
-The **FCS** tool turns photon files into correlation curves. Open it with **Spectroscopy ▸ Correlation ▸
-FCS**. The rail on the left lists the steps; **Back**, **Next** and **>>** at the bottom walk them.
+The **FCS** tool turns photon files into correlation curves. Open it with **Spectroscopy → Correlation →
+FCS**. The rail on the left lists the steps; **Back**, **Next** and **Run remaining** at the bottom walk
+them. **Load example** at the top left adds a simulated measurement whose answer is known.
 
 ```{figure} figures/fcs_hub_files.png
 :width: 100%

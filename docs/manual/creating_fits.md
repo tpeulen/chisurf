@@ -11,12 +11,13 @@ A **fit** is a dataset together with a model. You make it in the **Datasets** do
 
 1. Click a dataset in the upper list. Hold Shift or Ctrl to select several of one kind.
 2. Choose the **Model** below the list.
-3. Press **+ Analysis**. The fit gets its own window and a row in the lower list.
+3. Press **Add fit**. The fit gets its own window and a row in the lower list. With several datasets
+   selected, each gets a fit.
 
 ```{figure} figures/main_datasets_fits.png
 :width: 100%
 
-The **Datasets** dock: four datasets of the IBH sample above, two fits below, **Model** and **+ Analysis**
+The **Datasets** dock: four datasets of the IBH sample above, two fits below, **Model** and **Add fit**
 between them. The fit windows are on the right.
 ```
 

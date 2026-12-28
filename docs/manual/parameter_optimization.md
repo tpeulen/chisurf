@@ -18,7 +18,7 @@ A lifetime fit of the IBH sample before (a) and after (b) **Fit**. The lifetime 
 to the optimum and gets an *Error*. The residuals lose their structure and χ²ᵣ drops to about 1.6.
 ```
 
-For a group, **Local first** optimises each member on its own before the global fit.
+For a group, **Fit each dataset first** optimises each member on its own before the global fit.
 
 From the console:
 
@@ -30,7 +30,7 @@ api.run_fit(fit_uid=uid, local_first=True)    # a group
 
 ## Settings
 
-**⚙** beside **Fit** opens the settings of the optimiser and the sampler. They are stored in the
+**Settings…** beside **Fit** opens the settings of the optimiser and the sampler. They are stored in the
 `optimization` section of the {doc}`settings file </reference/settings>`:
 
 ```yaml
