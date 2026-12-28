@@ -36,7 +36,7 @@
       "n_col": 2,
       "sections": [
         {"type": "value", "attr": "n_bins", "label": "Bins", "kind": "int", "minimum": 2, "maximum": 65535, "description": "Number of micro-time (TAC) bins in the decay histogram."},
-        {"type": "value", "attr": "bin_width", "label": "Δt", "kind": "float", "minimum": 0.0001, "maximum": 100.0, "decimals": 4, "description": "Micro-time bin width in nanoseconds."},
+        {"type": "value", "attr": "bin_width", "label": "Bin width Δt (ns)", "kind": "float", "minimum": 0.0001, "maximum": 100.0, "decimals": 4, "description": "Micro-time bin width in nanoseconds."},
         {"type": "value", "attr": "start_bin", "label": "Start", "kind": "int", "minimum": 0, "maximum": 65535, "description": "Bin index where the ideal decay begins (prompt offset)."}
       ]
     },

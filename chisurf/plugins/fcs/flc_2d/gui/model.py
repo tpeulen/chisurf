@@ -94,7 +94,7 @@ class _FlcModel:
         self.spectrum2d: dict[str, Any] | None = None
         self.kinetics = None
         # Window state of the drawn host.
-        self.status_text = "Pick a photon stream in the Input section to begin."
+        self.status_text = "Pick a photon stream in the Data tab, or load the example."
         self.error_text = ""
         self.busy = False
         self.folder = ""

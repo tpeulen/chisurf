@@ -279,7 +279,9 @@ def test_app_draws_empty_and_populated(size, short_app):
     for _ in range(3):
         painter = RecordingPainter()
         empty.draw(painter, 0, 0, *size)
-    assert any("Pick a photon stream in the Input section to begin." in s for s in painter.strings)
+    assert any(
+        "Pick a photon stream in the Data tab, or load the example." in s for s in painter.strings
+    )
     for title in ("Settings", "2D-FLCS map", "L-curve", "IRF"):
         assert any(title in s for s in painter.strings), title
     # the populated app: every result window, in front in turn

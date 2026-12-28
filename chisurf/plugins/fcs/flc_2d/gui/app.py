@@ -105,20 +105,21 @@ class FlcApp(ImApp):
             wait_for_controls=True,
             get_target_rect=lambda key: self.item_rects.get(key) or self.form.rects.get(key),
         )
-        self.docks = DockManager(Split("v", 0.12, Region("bar"), Region("main")))
+        self.docks = DockManager(
+            Split("v", 0.12, Region("bar"), Split("h", 0.36, Region("settings"), Region("results")))
+        )
+        # The stream and the IRF are picked in the Data tab, the first thing to do; Settings beside it.
+        self.docks.add_window("data", tr("Data"), self._draw_data, dock="settings", closable=False)
         for key, section in zip(WINDOW_KEYS, self.windows):
-            # Settings and the results are tabs of one region; the toolbar (status line
-            # and buttons) stays above them.
+            # The toolbar (status line and buttons) on top, the settings left, the results right:
+            # a run shows its map beside the settings that made it.
             self.docks.add_window(
                 key,
                 section["title"],
                 self._result_drawer(section),
-                dock="bar" if key == "toolbar" else "main",
+                dock={"toolbar": "bar", "settings": "settings"}.get(key, "results"),
                 closable=False,
             )
-        # The stream and the IRF are picked in a Data tab beside Settings: the toolbar keeps only
-        # the status line and the actions.
-        self.docks.add_window("data", tr("Data"), self._draw_data, dock="main", closable=False)
         super().__init__(self.render, continuous=False)
 
     # ── jobs ───────────────────────────────────────────────────────────

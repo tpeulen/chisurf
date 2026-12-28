@@ -77,7 +77,7 @@
             {
               "type": "value",
               "attr": "window_ms",
-              "label": "ms",
+              "label": "Bin width (ms)",
               "kind": "float",
               "style": "spin",
               "minimum": 0.1,

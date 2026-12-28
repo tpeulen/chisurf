@@ -18,7 +18,7 @@
         {
           "type": "value",
           "attr": "microtime_range",
-          "label": "µt range",
+          "label": "Micro-time range",
           "kind": "str",
           "placeholder": "0-4095",
           "description": "Micro-time range(s) to keep, e.g. 0-2048;2048-4095."
@@ -35,7 +35,7 @@
         {
           "type": "value",
           "attr": "min_dmt",
-          "label": "min dMT (ms)",
+          "label": "Min dMT (ms)",
           "kind": "float",
           "minimum": 0.0,
           "maximum": 100000.0,
@@ -44,13 +44,13 @@
         {
           "type": "toggle",
           "attr": "use_min",
-          "label": "use min",
+          "label": "Use min",
           "description": "Apply the lower dMT threshold."
         },
         {
           "type": "value",
           "attr": "max_dmt",
-          "label": "max dMT (ms)",
+          "label": "Max dMT (ms)",
           "kind": "float",
           "minimum": 0.0,
           "maximum": 100000.0,
@@ -59,7 +59,7 @@
         {
           "type": "toggle",
           "attr": "use_max",
-          "label": "use max",
+          "label": "Use max",
           "description": "Apply the upper dMT threshold."
         }
       ]
@@ -82,7 +82,7 @@
         {
           "type": "toggle",
           "attr": "filter_enabled",
-          "label": "enable",
+          "label": "Apply the filter",
           "description": "Apply the burst/count-rate filter (channel/µt/dMT selections always apply)."
         },
         {
@@ -106,7 +106,7 @@
         {
           "type": "toggle",
           "attr": "invert",
-          "label": "invert",
+          "label": "Keep the rejected photons",
           "description": "Keep the photons this filter rejects instead. The channel, micro-time and dMT selections still apply."
         }
       ]
@@ -121,7 +121,7 @@
         {
           "type": "value",
           "attr": "trace_bin_width",
-          "label": "Trace bin (ms)",
+          "label": "Bin of the binned trace (ms)",
           "kind": "float",
           "minimum": 0.001,
           "maximum": 10000.0,
@@ -154,7 +154,7 @@
         {
           "type": "value",
           "attr": "bocpd_prior_duration",
-          "label": "BOCPD prior dur",
+          "label": "BOCPD prior duration",
           "kind": "float",
           "minimum": 0.0,
           "maximum": 100000.0,
@@ -163,7 +163,7 @@
         {
           "type": "value",
           "attr": "bocpd_changepoint_prob",
-          "label": "BOCPD cp prob",
+          "label": "BOCPD change probability",
           "kind": "float",
           "minimum": 0.0,
           "maximum": 1.0,
@@ -190,7 +190,7 @@
         {
           "type": "value",
           "attr": "kalman_z_thresh",
-          "label": "Kalman z-thresh",
+          "label": "Kalman z threshold",
           "kind": "float",
           "minimum": 0.0,
           "maximum": 100000.0,
@@ -199,7 +199,7 @@
         {
           "type": "value",
           "attr": "kalman_min_len",
-          "label": "Kalman min len",
+          "label": "Kalman minimum length (bins)",
           "kind": "int",
           "minimum": 1,
           "maximum": 100000,
@@ -217,7 +217,7 @@
         {
           "type": "value",
           "attr": "cusum_bg_rate",
-          "label": "CUSUM bg rate",
+          "label": "CUSUM background (Hz)",
           "kind": "float",
           "minimum": 0.0,
           "maximum": 1000000.0,
@@ -226,7 +226,7 @@
         {
           "type": "value",
           "attr": "cusum_sb_ratio",
-          "label": "CUSUM s/b ratio",
+          "label": "CUSUM signal/background",
           "kind": "float",
           "minimum": 0.0,
           "maximum": 100000.0,
@@ -269,7 +269,7 @@
         {
           "type": "value",
           "attr": "mcs_bin_width",
-          "label": "MCS bin (ms)",
+          "label": "Bin of the count-rate trace (ms)",
           "kind": "float",
           "minimum": 0.001,
           "maximum": 10000.0,
@@ -278,7 +278,7 @@
         {
           "type": "value",
           "attr": "range_lo",
-          "label": "Range lo",
+          "label": "First photon",
           "kind": "int",
           "minimum": 0,
           "maximum": 1000000000,
@@ -287,7 +287,7 @@
         {
           "type": "value",
           "attr": "range_hi",
-          "label": "Range hi",
+          "label": "Last photon (0 = all)",
           "kind": "int",
           "minimum": 0,
           "maximum": 1000000000,
