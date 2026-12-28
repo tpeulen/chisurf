@@ -3726,7 +3726,7 @@ vinogradov2000:
   volume: 54
   pages: 849-855
   doi: 10.1366/0003702001950210
-  note: The MEM lifetime-distribution algorithm the MaxEnt decay tool was originally built on (its README cites it under a wrong title).
+  note: The MEM lifetime-distribution algorithm the MaxEnt MEM tool was originally built on.
   topics: [tcspc, maxent, lifetime]
 
 hansen1992:

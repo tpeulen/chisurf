@@ -63,9 +63,9 @@ The index -1 marks an entry that is not part of a list. Entries of an unknown ty
 
 Editable parameters exposed by the plugin's declarative (AutoForm) interface, grouped by panel.
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| json_text | `json_text` | text |  |  | Live JSON view of the full TTTR header with the edited tags. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| json_text | `json_text` | text |  | Live JSON view of the full TTTR header with the edited tags. |
 
 ## Source
 

@@ -201,6 +201,8 @@ def test_camera_dock_is_available_in_every_mode(tmp_path):
     try:
         assert app.model.source_kind == "simulator"
         assert not app.model.advanced
+        # not this computer's own camera: where there is none, its thread takes the picture away
+        app._video_auto_connect_pending = False
         app.video.frame = VideoFrame(np.full((32, 40, 3), 100, dtype=np.uint8), 1.0)
         ui = Driver(app, (1500, 950))
         ui.draw(3)

@@ -23,7 +23,8 @@ Fit one fluorescence lifetime for each cell, spot or other region of an image, u
 - **Two detection channels.** The estimator wants a VV/VH stack: parallel then
   perpendicular, laid end to end. The detector list
   names the VV and the VH channel in turn. With a setup of several detectors, **Detector**
-  selects the one that is fitted.
+  selects the one that is fitted. The detectors are not summed: their photons together would
+  have a mixture of the lifetimes of the dyes.
 - **An IRF measurement**, on the same optics and detectors, with the same
   micro-time axis. It is what lets the fit deconvolve rather than assume. An
   analytic, noiseless IRF against noisy data hands the fit an advantage no

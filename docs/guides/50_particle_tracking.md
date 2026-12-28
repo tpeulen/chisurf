@@ -75,9 +75,21 @@ the tracks look longest. The rms step of a Brownian particle is `sqrt(4·D·dt)`
 and 37 % of the steps are longer. Two to three times this value loses at most 2 % of them. That temptation is exactly the failure mode: a generous linking
 distance produces long, beautiful, wrong tracks.
 
-**Max gap** lets a track bridge frames where the particle was missed. Every
-closed gap asserts that no other particle could have been there, so keep it at 1
-or 2 and check what changing it does to D.
+**Max gap (frames)** lets a track bridge frames in which the particle was
+missed. It is the number of missing frames in a row: 0 closes no gap, 1 bridges
+one missing frame, 2 bridges two. In earlier versions 0 and 1 gave the same
+tracks, so with the same setting tracks are longer now. Three simulated movies
+of 20 particles in which 5 to 6 % of the detections were missed
+(**Spot amplitude** 30) gave:
+
+| **Max gap (frames)** | Tracks | Points per track (mean) | $D$ (px²/frame), simulated 0.5 |
+| --- | --- | --- | --- |
+| 0 | 74 to 83 | 14 to 15 | 0.78 ± 0.26, 0.37 ± 0.20, 0.50 ± 0.12 |
+| 1 | 22 to 24 | 47 to 52 | 0.45 ± 0.06, 0.58 ± 0.07, 0.48 ± 0.06 |
+| 2 | 20 to 21 | 54 to 57 | 0.43 ± 0.06, 0.58 ± 0.08, 0.51 ± 0.05 |
+
+Every closed gap asserts that no other particle could have been there, so keep
+it at 1 or 2 and check what changing it does to $D$.
 
 ```{figure} figures/tracking_trajectories.png
 :name: fig-tracking-trajectories
@@ -104,8 +116,9 @@ the shortest lengths means linking is shattering trajectories.
 
 ## 3. Analyse
 
-Set **Pixel size** and **Frame interval** and D comes out in µm²/s; leave them at
-1 and it is in pixels² per frame. Nothing else changes.
+Set **Pixel size (µm)** and **Frame interval (s)** and $D$ comes out in µm²/s;
+leave them at 1 and it is in px²/frame. With only one of them set, the unit is
+µm²/frame or px²/s; the report names it. Nothing else changes.
 
 **Min track length** removes tracks too short for an MSD and most false links. It also selects: fast
 particles leave the focus or exceed **Max step** sooner and make the short tracks, slow ones the long
@@ -150,6 +163,12 @@ and, to find out what a photon budget can resolve before spending beam time:
 csc img-tracking --simulate --sim-diffusion 0.5 --sim-particles 8 \
              --sim-frames 60 --max-distance 4
 ```
+
+`--sim-diffusion` is in the unit of the report: px²/frame as here, µm²/s with
+`--pixel-size` and `--frame-interval`. `--max-distance` stays in pixels, so
+choose it for the step in pixels: with `--pixel-size 0.107 --frame-interval
+0.05` the rms step of 0.5 µm²/s is 3 px, and `--max-distance 4` breaks the
+tracks (94 tracks with a median of 4 points, $D$ = 0.33 ± 0.05 µm²/s).
 
 `--as-json` prints the whole result for a script to consume, and the command
 **exits non-zero when no transport fit was possible**, so it can gate a pipeline

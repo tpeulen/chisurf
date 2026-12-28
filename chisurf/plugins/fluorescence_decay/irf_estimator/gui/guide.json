@@ -18,7 +18,7 @@
     },
     {
       "title": "Where the IRF comes from",
-      "text": "<b>Source</b> has four choices:<br/>• <b>Blind</b>: from the decay of the sample itself (this tour),<br/>• <b>Reference dye</b>: from a dye with one known lifetime,<br/>• <b>Scatter</b>: water or Ludox, which is the IRF directly,<br/>• <b>Non-burst</b>: scattered light between the molecules of a single-molecule measurement.<br/><br/>Any of the last three is better than <b>Blind</b>.",
+      "text": "<b>Source</b> has four choices:<br/>• <b>Blind</b>: from the decay of the sample itself (this tour),<br/>• <b>Reference dye</b>: from a dye with one known lifetime,<br/>• <b>Scattered light</b>: from water or Ludox, which is the IRF directly,<br/>• <b>Non-burst</b>: scattered light between the molecules of a single-molecule measurement.<br/><br/>Any of the last three is better than <b>Blind</b>.",
       "target": {
         "name": "source"
       }

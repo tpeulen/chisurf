@@ -54,7 +54,7 @@
     },
     {
       "title": "Write the result",
-      "text": "<b>Add phasor to HDF5</b> appends the g and s columns to the pipeline's imaging HDF5 (or asks for a file); <b>Save container</b>, <b>ndX</b> and <b>Next</b> work as in the other per-pixel tools.",
+      "text": "This button appends the g and s columns to the pipeline's imaging file (or asks for one); <b>Save container</b>, <b>ndX</b> and <b>Next</b> work as in the other per-pixel tools.",
       "target": {
         "name": "saved",
         "action": "Add phasor to HDF5"

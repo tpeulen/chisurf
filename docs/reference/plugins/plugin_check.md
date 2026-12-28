@@ -65,10 +65,10 @@ Delay between plugins is the pause between two checks (0 to 5 s). Skip blacklist
 
 Editable parameters exposed by the plugin's declarative (AutoForm) interface, grouped by panel.
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Delay between plugins | `delay` | float |  | 0.0 … 5.0 (step 0.1) | Pause between two plugin checks so the machine is not overloaded; Stop stays responsive during the pause. |
-| Skip blacklisted | `skip_blacklisted` | bool |  |  | Do not check plugins that failed five times in a row; they show as skipped. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Delay between plugins | `delay` | float | 0.0 … 5.0 (step 0.1) | Pause between two plugin checks so the machine is not overloaded; Stop stays responsive during the pause. |
+| Skip blacklisted | `skip_blacklisted` | bool |  | Do not check plugins that failed five times in a row; they show as skipped. |
 
 ## Source
 

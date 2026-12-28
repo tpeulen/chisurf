@@ -63,28 +63,28 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 ### VV/VH anisotropy
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| File | `loaded_file` | str |  |  | The VV/VH file that is loaded. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| File | `loaded_file` | str |  | The VV/VH file that is loaded. |
 
 ### Correction
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| G-factor | `g_factor` | float |  | 0.0 … 10.0 (step 0.001) | Detector sensitivity correction applied to VH (0 to 10). |
-| Apply backgrounds | `apply_bg` | bool |  |  | Subtract constant VV and VH backgrounds before calculation. |
-| BG VV | `bg_vv` | float |  | -1000000000.0 … 1000000000.0 (step 1.0) | Constant background to subtract from VV. |
-| BG VH | `bg_vh` | float |  | -1000000000.0 … 1000000000.0 (step 1.0) | Constant background to subtract from VH. |
-| Flip VV↔VH | `flip` | bool |  |  | Swap channels when the source file has reversed polarization (data swapped in VV/VH). |
-| Shift VH (channels) | `shift` | float |  | -150.0 … 150.0 (step 0.5) | Shift VH by a fractional channel using interpolation (-150 to 150). |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| G-factor | `g_factor` | float | 0.0 … 10.0 (step 0.001) | Detector sensitivity correction applied to VH (0 to 10). |
+| Apply backgrounds | `apply_bg` | bool |  | Subtract constant VV and VH backgrounds before calculation. |
+| BG VV | `bg_vv` | float | -1000000000.0 … 1000000000.0 (step 1.0) | Constant background to subtract from VV. |
+| BG VH | `bg_vh` | float | -1000000000.0 … 1000000000.0 (step 1.0) | Constant background to subtract from VH. |
+| Flip VV↔VH | `flip` | bool |  | Swap channels when the source file has reversed polarization (data swapped in VV/VH). |
+| Shift VH (channels) | `shift` | float | -150.0 … 150.0 (step 0.5) | Shift VH by a fractional channel using interpolation (-150 to 150). |
 
 ### r-infinity region
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Region start | `region_start` | float |  |  | First channel in the r-infinity averaging region. |
-| Region end | `region_end` | float |  |  | Last boundary of the r-infinity averaging region. |
-| r∞ | `r_infty_text` | str |  |  | r-infinity: the mean of r(t) over the region, five decimals; N/A when there is no valid point in it. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Region start | `region_start` | float |  | First channel in the r-infinity averaging region. |
+| Region end | `region_end` | float |  | Last boundary of the r-infinity averaging region. |
+| r∞ | `r_infty_text` | str |  | r-infinity: the mean of r(t) over the region, five decimals; N/A when there is no valid point in it. |
 
 ## Source
 

@@ -61,20 +61,20 @@ With a width, the efficiency is the mean over the distribution. A distance compu
 
 Editable parameters exposed by the plugin's declarative (AutoForm) interface, grouped by panel.
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Lifetime D0 | `tau0` | float |  | 0.001 … 9999.0 | Donor-only fluorescence lifetime (no acceptor). |
-| Förster R0 | `R0` | float |  | 0.1 … 999.0 | Förster radius R0. |
-| Distance DA | `R` | float |  | 0.1 … 9999.0 | Donor-acceptor distance. Any of distance, lifetime, efficiency or rate may be entered; the others are recomputed. |
-| Lifetime DA | `tau` | float |  | 0.0 … 9999.0 | Donor lifetime in the presence of acceptor (D in DA). Editable input that back-computes the distance. |
-| Efficiency | `E` | float |  | 0.0 … 1.0 | FRET efficiency. Editable input that back-computes the distance. |
-| kFRET | `kFRET` | float |  | 0.0 … 9999.0 | FRET rate constant. Editable input that back-computes the distance. |
-| σ | `sigma` | float |  | 0.1 … 999.0 | Width of the donor-acceptor distance distribution. |
-| χ distribution | `use_chi` | bool |  |  | Use a 3D non-central chi distance distribution instead of a Gaussian. Distances are never Gaussian: a Gaussian assigns weight to negative / near-zero distances, while the chi distribution is non-negative and vanishes at contact (R=0). |
-| t_RM | `t_RM` | float |  | 0.001 … 9999.0 | Anisotropy decay (energy-migration) time t_RM. |
-| ρ | `rho` | float |  | 0.001 … 9999.0 | Rotational correlation time rho. |
-| k_homo | `k_homo` | float |  | 0.0 … 9999.0 | Homo-FRET (energy-migration) rate constant (derived from t_RM / rho). A computed output, not an input. |
-| R_DA | `R_DA` | float |  | 0.0 … 9999.0 | Donor-acceptor distance implied by the homo-FRET rate. Editable input that back-maps to the anisotropy relaxation time. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Lifetime D0 | `tau0` | float | 0.001 … 9999.0 | Donor-only fluorescence lifetime (no acceptor). |
+| Förster R0 | `R0` | float | 0.1 … 999.0 | Förster radius R0. |
+| Distance DA | `R` | float | 0.1 … 9999.0 | Donor-acceptor distance. Any of distance, lifetime, efficiency or rate may be entered; the others are recomputed. |
+| Lifetime DA | `tau` | float | 0.0 … 9999.0 | Donor lifetime in the presence of acceptor (D in DA). Editable input that back-computes the distance. |
+| Efficiency | `E` | float | 0.0 … 1.0 | FRET efficiency. Editable input that back-computes the distance. |
+| kFRET | `kFRET` | float | 0.0 … 9999.0 | FRET rate constant. Editable input that back-computes the distance. |
+| σ | `sigma` | float | 0.1 … 999.0 | Width of the donor-acceptor distance distribution. |
+| χ distribution | `use_chi` | bool |  | Use a 3D non-central chi distance distribution instead of a Gaussian. Distances are never Gaussian: a Gaussian assigns weight to negative / near-zero distances, while the chi distribution is non-negative and vanishes at contact (R=0). |
+| t_RM | `t_RM` | float | 0.001 … 9999.0 | Anisotropy decay (energy-migration) time t_RM. |
+| ρ | `rho` | float | 0.001 … 9999.0 | Rotational correlation time rho. |
+| k_homo | `k_homo` | float | 0.0 … 9999.0 | Homo-FRET (energy-migration) rate constant (derived from t_RM / rho). A computed output, not an input. |
+| R_DA | `R_DA` | float | 0.0 … 9999.0 | Donor-acceptor distance implied by the homo-FRET rate. Editable input that back-maps to the anisotropy relaxation time. |
 
 ## JSON-RPC methods
 

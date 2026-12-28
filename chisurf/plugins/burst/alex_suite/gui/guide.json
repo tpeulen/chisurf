@@ -49,7 +49,7 @@
     },
     {
       "title": "3. Alternation",
-      "text": "The step has found the period, the time gates of the two lasers and the donor detector. Data that were measured with PIE stay as they are.<br/><br/><b>Check the plot</b>: there must be two plateaus, G|G higher in one, R|G in the other. If a gate cuts into an edge, drag its band in the plot.",
+      "text": "The step has found the period, the time gates of the two lasers and which detector sees the donor. Data that were measured with PIE stay as they are.<br/><br/><b>Check the plot</b>: there must be two plateaus, G|G higher in one, R|G in the other. If a gate cuts into an edge, drag its band in the plot.",
       "target": {
         "name": "phase_plot"
       }

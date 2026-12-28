@@ -946,7 +946,7 @@ class ReferenceWizard:
         step = flow["step"]
         phase = flow["phase"]
         nav = self.navigation
-        nav.next_label = f"▶ {tr('Start')}" if phase == "prepare" else tr("Next")
+        nav.next_label = tr("▶ Start") if phase == "prepare" else tr("Next")
         nav.cancel_label = {
             "prepare": tr("Cancel"),
             "running": f"⏹ {tr('Stop')}",

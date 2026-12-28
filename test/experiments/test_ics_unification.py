@@ -576,3 +576,26 @@ def test_an_image_without_scan_times_says_what_is_assumed(stack, tmp_path):
     assert "11.1 µs per pixel and 3.33 ms per line assumed" in warning
     assert "per pixel" not in warnings(pixel_duration=5.0)[0]
     assert warnings(pixel_duration=5.0, line_duration=1.0) == []
+
+
+@pytest.mark.skipif(not _CLSM_HT3.exists(), reason="CLSM test file not available")
+def test_the_form_names_the_source_of_each_scan_time():
+    """Measured from the markers, entered, or the lines of a frame times the line time."""
+    from chisurf.core.experiments.ics import ICSReader
+
+    reader = ICSReader(reading_routine="HT3", pixel_size_nm=40.0)
+    assert reader.scan_times_quiet and reader.scan_times_text() == ""
+    reader.read(str(_CLSM_HT3))
+    assert not reader.scan_times_quiet
+    text = reader.scan_times_text()
+    assert text.startswith(
+        f"{_CLSM_HT3.name}: 20 µs per pixel (measured), 6.24 ms per line (measured), "
+        "1660 ms per frame (measured)."
+    )
+    assert "assumed" not in text and "no scan times" not in text
+    reader.line_duration_ms = 2.0
+    reader.read(str(_CLSM_HT3))
+    assert (
+        "2 ms per line (entered), 512 ms per frame (256 × line time)." in reader.scan_times_text()
+    )
+    assert "_scan_times_used" not in reader._reader_settings_dict()

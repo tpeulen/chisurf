@@ -58,9 +58,9 @@ The rate is the number of photons divided by the measurement time. The scatter b
 
 Editable parameters exposed by the plugin's declarative (AutoForm) interface, grouped by panel.
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| files | `files` | path_list |  |  | TTTR files queued for the analysis. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| files | `files` | path_list |  | TTTR files queued for the analysis. |
 
 ## Source
 

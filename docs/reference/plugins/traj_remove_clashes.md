@@ -59,11 +59,11 @@ A new DCD with the frames that are left; the time of each frame in the source is
 
 Editable parameters exposed by the plugin's declarative (AutoForm) interface, grouped by panel.
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Atom selection | `atom_selection` | text |  |  | mdtraj atom-selection expression. The listed atoms' pairwise distances are tested; a frame is dropped when any pair is closer than the minimum distance. |
-| Stride | `stride` | int |  | 1 … 999999 | Read every Nth frame of the source trajectory. |
-| Min. distance (Å) | `min_distance` | float |  | 0.0 … 100.0 (step 0.1) | Minimum allowed atom-atom distance in Ångström. Frames with any selected atom pair closer than this are removed. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Atom selection | `atom_selection` | text |  | mdtraj atom-selection expression. The listed atoms' pairwise distances are tested; a frame is dropped when any pair is closer than the minimum distance. |
+| Stride | `stride` | int | 1 … 999999 | Read every Nth frame of the source trajectory. |
+| Min. distance (Å) | `min_distance` | float | 0.0 … 100.0 (step 0.1) | Minimum allowed atom-atom distance in Ångström. Frames with any selected atom pair closer than this are removed. |
 
 ## Source
 

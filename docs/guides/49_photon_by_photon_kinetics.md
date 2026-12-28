@@ -91,13 +91,21 @@ recover unknown kinetics from the real thing.
 
 Choose the number of **States** and press **▶ Fit Kinetics**.
 
-* **Initial rate** only needs the right order of magnitude — rates are optimised
+* **Initial rate (1/s)** only needs the right order of magnitude — rates are optimised
   in log space, because plausible exchange spans four decades and a linear
   optimiser either crawls at the bottom of that range or steps over the top.
-* **Fix efficiencies** holds the per-state efficiencies at their starting values
-  and fits only rates. Do this when the efficiencies are known from a static
+* **Efficiencies** takes the FRET efficiency of every state, separated by
+  commas (`0.25, 0.75` for two states). The fit starts there. Left empty, the
+  start is taken from the bursts.
+* **Fix efficiencies** holds the values given in **Efficiencies** and fits only
+  the rates. Do this when the efficiencies are known from a static
   measurement: rates and efficiencies are the most strongly correlated pair in
-  the problem, and fixing them sharpens the rates considerably.
+  the problem, and fixing them sharpens the rates considerably. The report then
+  reads *FRET efficiencies (held, not fitted)*. Without a value for every state
+  the fit stops with *Fix efficiencies needs the efficiency of every state.*
+  The values must be the right ones: on the simulation of the tool (0.25 and
+  0.75, 3000 and 1000 s⁻¹) the rates were 2804 and 1019 s⁻¹ with 0.25 and 0.75
+  held, and 3882 and 1511 s⁻¹ with 0.2 and 0.8 held.
 * **Optimiser** — Nelder-Mead is derivative-free and robust. L-BFGS-B is faster
   but leans on finite differences of a likelihood that is only piecewise smooth
   in its eigendecomposition.
@@ -211,6 +219,10 @@ and, to see what a photon budget can resolve before spending beam time:
 csc burst-gs --simulate --sim-rates 3000,1000 --sim-efficiencies 0.25,0.75 \
          --sim-bursts 250 --sim-photons 200 --sim-rate-khz 50
 ```
+
+`--efficiencies 0.25,0.75` gives the start of the efficiencies, and with
+`--fix-efficiencies` the values that are held; `--fix-efficiencies` without
+`--efficiencies` is refused.
 
 `--as-json` prints the whole result for a script to consume; the command exits
 non-zero if the optimiser did not converge, so it can gate a pipeline. The same

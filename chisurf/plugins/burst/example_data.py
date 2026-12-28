@@ -73,9 +73,9 @@ def build(
     folder = root / "burstwise"
     (folder / "bi4_bur").mkdir(parents=True, exist_ok=True)
     channels = np.asarray(chan)
-    lines = [
-        "First Photon\tLast Photon\tNumber of Photons (green)\tNumber of Photons (red)\tFirst File"
-    ]
+    # The column names of the Paris format, which other programs read.
+    counts = "Number of Photons (green)\tNumber of Photons (red)"  # nomenclature: ok
+    lines = [f"First Photon\tLast Photon\t{counts}\tFirst File"]
     for first, last in rows:
         red = int(np.sum(channels[first : last + 1] == 1))
         lines += ["0\t0\t0\t0\t", f"{first}\t{last}\t{last - first + 1 - red}\t{red}\tm000.spc"]

@@ -21,7 +21,7 @@ from ..core.estimation import estimate_irf
 SOURCES = [
     ("blind", "Blind"),
     ("reference", "Reference dye"),
-    ("scatter", "Scatter"),
+    ("scatter", "Scattered light"),
     ("non_burst", "Non-burst"),
 ]
 PROMPT_MODELS = [("gaussian", "Gaussian"), ("skewed", "Skewed"), ("experimental", "Measured")]

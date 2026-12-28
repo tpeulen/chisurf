@@ -77,90 +77,90 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 ### Analysis
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Data | `data_folder` | str |  |  | The measurement folder being analysed. Its three CSV tables are read when the folder is chosen; the titrations, lifetimes and kQ per dye are shown at once, before any fit. |
-| Preset | `preset` | choice |  | choices: quick, full | How thoroughly the inverse fit searches. Changing it discards the solved graphs. |
-| Stages | `stage_selection` | choice |  | choices: `stage_options` | Which stages to run: all of them in the declared order, or one stage and whatever it needs (stage A solves the joint graph, so C after A costs nothing more). |
-| Workers | `workers` | int |  | 0 … 256 | Worker processes for the searches and Jacobians; 0 uses every CPU, 1 runs in this process. The numbers do not depend on it. |
-| Profile likelihood | `profile` | bool |  |  | Also compute the profile likelihood of the quench scale (the data set's sub-graph refitted at fixed scale values). It costs about one joint fit per point. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Data | `data_folder` | str |  | The measurement folder being analysed. Its three CSV tables are read when the folder is chosen; the titrations, lifetimes and kQ per dye are shown at once, before any fit. |
+| Preset | `preset` | choice | choices: quick, full | How thoroughly the inverse fit searches. Changing it discards the solved graphs. |
+| Stages | `stage_selection` | choice | choices: `stage_options` | Which stages to run: all of them in the declared order, or one stage and whatever it needs (stage A solves the joint graph, so C after A costs nothing more). |
+| Workers | `workers` | int | 0 … 256 | Worker processes for the searches and Jacobians; 0 uses every CPU, 1 runs in this process. The numbers do not depend on it. |
+| Profile likelihood | `profile` | bool |  | Also compute the profile likelihood of the quench scale (the data set's sub-graph refitted at fixed scale values). It costs about one joint fit per point. |
 
 ### Results
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Dye | `data_dye` | choice |  | choices: `dye_options` | The dye whose titrations and water quenching are plotted. |
-| Stage | `view_stage` | choice |  | choices: `fit_stage_options` | The stage whose result is shown (A: AF488 and Cy3B in H2O; B: Atto655 in D2O; the naive H2O transfer test; C: Atto655 in D2O and H2O). |
-| Data set | `view_block` | choice |  | choices: `block_options` | The data set of the stage (one dye in its solvents). |
-| State | `status` | str |  |  | Outcome of the last simulation. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Dye | `data_dye` | choice | choices: `dye_options` | The dye whose titrations and water quenching are plotted. |
+| Stage | `view_stage` | choice | choices: `fit_stage_options` | The stage whose result is shown (A: AF488 and Cy3B in H2O; B: Atto655 in D2O; the naive H2O transfer test; C: Atto655 in D2O and H2O). |
+| Data set | `view_block` | choice | choices: `block_options` | The data set of the stage (one dye in its solvents). |
+| State | `status` | str |  | Outcome of the last simulation. |
 
 ### Structure
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Structure file | `pdb` | file |  |  | Path to the structure file (PDB/CIF), or a bare four-character RCSB PDB ID used for AV calculation. |
-| Attachment chain | `attachment_chain` | str |  |  | Chain identifier of the amino acid residue where the dye is tethered. |
-| Attachment residue | `attachment_residue` | int |  | -100000 … 100000 | Residue sequence number of the amino acid where the dye is tethered. |
-| Attachment atom | `attachment_atom` | str |  |  | Atom name (e.g., CB, CA) used as the tethering point for the dye. |
-| Structure | `structure_label` | str |  |  | Outcome of the last simulation. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Structure file | `pdb` | file |  | Path to the structure file (PDB/CIF), or a bare four-character RCSB PDB ID used for AV calculation. |
+| Attachment chain | `attachment_chain` | str |  | Chain identifier of the amino acid residue where the dye is tethered. |
+| Attachment residue | `attachment_residue` | int | -100000 … 100000 | Residue sequence number of the amino acid where the dye is tethered. |
+| Attachment atom | `attachment_atom` | str |  | Atom name (e.g., CB, CA) used as the tethering point for the dye. |
+| Structure | `structure_label` | str |  | Outcome of the last simulation. |
 
 ### Dye
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Linker length (Å) | `av_linker_length` | float |  | 0.0 … 200.0 | Maximum distance from attachment point to the center of the dye. |
-| Linker width (Å) | `av_linker_width` | float |  | 0.0 … 50.0 | Width of the linker tethering the dye. |
-| Dye radius (Å) | `av_radius1` | float |  | 0.0 … 50.0 | Exclusion radius representing the dye sphere (single-sphere approximation). |
-| Allowed sphere (Å) | `av_allowed_sphere_radius` | float |  | 0.0 … 20.0 | Radius around the attachment atom inside which the linker ignores obstacles, so it can leave the atom it is tied to. On by default at FPS's 2.25 Å (0.5 × the 4.5 Å linker width); the attachment atom itself is never an obstacle. |
-| Obstacle radius scale | `av_radius_scale` | float |  | 0.5 … 1.5 | Factor on the atoms' van der Waals radii (IMP's united-atom set) when they are obstacles to the linker and the dye. The default, 0.84, matches FPS's smaller Bondi radii: at it the T4L CB-site volumes agree with FPS's own routine. 1.0 uses IMP's radii as they are. |
-| Grid resolution (Å) | `dg` | float |  | 0.1 … 5.0 | Grid resolution used to compute the accessible volume (AV) and diffusion search space. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Linker length (Å) | `av_linker_length` | float | 0.0 … 200.0 | Maximum distance from attachment point to the center of the dye. |
+| Linker width (Å) | `av_linker_width` | float | 0.0 … 50.0 | Width of the linker tethering the dye. |
+| Dye radius (Å) | `av_radius1` | float | 0.0 … 50.0 | Exclusion radius representing the dye sphere (single-sphere approximation). |
+| Allowed sphere (Å) | `av_allowed_sphere_radius` | float | 0.0 … 20.0 | Radius around the attachment atom inside which the linker ignores obstacles, so it can leave the atom it is tied to. On by default at FPS's 2.25 Å (0.5 × the 4.5 Å linker width); the attachment atom itself is never an obstacle. |
+| Obstacle radius scale | `av_radius_scale` | float | 0.5 … 1.5 | Factor on the atoms' van der Waals radii (IMP's united-atom set) when they are obstacles to the linker and the dye. The default, 0.84, matches FPS's smaller Bondi radii: at it the T4L CB-site volumes agree with FPS's own routine. 1.0 uses IMP's radii as they are. |
+| Grid resolution (Å) | `dg` | float | 0.1 … 5.0 | Grid resolution used to compute the accessible volume (AV) and diffusion search space. |
 
 ### Simulation
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Unquenched lifetime (ns) | `tau0` | float |  | 0.0 … 1000.0 | Fluorescence lifetime of the donor dye in the absence of quenching. |
-| Donor diffusion coefficient (Å²/ns) | `donor_D` | float |  | 0.0 … 1000.0 | Diffusion coefficient of the donor dye in solution, when not interacting with the protein surface. |
-| Ensemble | `ensemble` | choice |  | choices: walk, equilibrium, pde | Where the dye sits during the excited state. 'walk': Brownian walkers, each started from the equilibrium occupancy (w = product of slow_factor^-1 over the residues in range), and a photon race along each; FRET reads the transfer rate off the dyes' trajectories, with Monte-Carlo noise. 'equilibrium': the static limit, every position decays on its own at 1/tau0 + kQ, weighted by w; exact and fast, what the inverse fit uses. 'pde': the diffusion equation on the AV grid with stickiness as a potential and quenching as a sink, solved without sampling noise; it includes motion during the excited state, and its stationary state is the equilibrium ensemble. The walk and the PDE describe the same physics and agree to the walk's time-step bias. Both simulate FRET: the PDE's is the fast-acceptor limit (the acceptor averaged over its volume) entering as a transfer-rate field in the sink, so fret.acceptor_dynamics must be 'averaged'. |
-| Simulation time (ns) | `t_max` | float |  | 0.0 … 1000000000.0 | Simulated time per trajectory block (walk ensemble). The walk covers parallel_trajectories × t_max in all, cut into walkers of 20–50 × tau0 (about 1000 of them) that each start from the equilibrium occupancy. Unused by the equilibrium and PDE ensembles. |
-| Time step (ns) | `t_step` | float |  | 1e-06 … 1000.0 | Time step of the Brownian walk (walk ensemble). A smaller step shrinks the walk's bias at sticky boundaries; the equilibrium and PDE ensembles do not step. |
-| Simulated photons | `n_photons` | int |  | 1 … 2147483647 | Number of excitation photons simulated to reconstruct the fluorescence decay histogram. |
-| Decay bins | `n_bins` | int |  | 1 … 65535 | Number of time channels/bins used to construct the output decay histogram. |
-| Coarse-grained structure | `coarse_grained` | bool |  |  | Reduce the structure to backbone plus CB before simulating, with CB moved to the side-chain centre of mass. Side-chain atoms are then absent, so every residue's quenching centre falls back to that CB pseudo-atom, and the accessible volume grows because side chains no longer block it. This is a modelling choice, not a speed optimisation: QuEst's cost is dominated by the AV grid rather than the atom count. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Unquenched lifetime (ns) | `tau0` | float | 0.0 … 1000.0 | Fluorescence lifetime of the donor dye in the absence of quenching. |
+| Donor diffusion coefficient (Å²/ns) | `donor_D` | float | 0.0 … 1000.0 | Diffusion coefficient of the donor dye in solution, when not interacting with the protein surface. |
+| Ensemble | `ensemble` | choice | choices: walk, equilibrium, pde | Where the dye sits during the excited state. 'walk': Brownian walkers, each started from the equilibrium occupancy (w = product of slow_factor^-1 over the residues in range), and a photon race along each; FRET reads the transfer rate off the dyes' trajectories, with Monte-Carlo noise. 'equilibrium': the static limit, every position decays on its own at 1/tau0 + kQ, weighted by w; exact and fast, what the inverse fit uses. 'pde': the diffusion equation on the AV grid with stickiness as a potential and quenching as a sink, solved without sampling noise; it includes motion during the excited state, and its stationary state is the equilibrium ensemble. The walk and the PDE describe the same physics and agree to the walk's time-step bias. Both simulate FRET: the PDE's is the fast-acceptor limit (the acceptor averaged over its volume) entering as a transfer-rate field in the sink, so fret.acceptor_dynamics must be 'averaged'. |
+| Simulation time (ns) | `t_max` | float | 0.0 … 1000000000.0 | Simulated time per trajectory block (walk ensemble). The walk covers parallel_trajectories × t_max in all, cut into walkers of 20–50 × tau0 (about 1000 of them) that each start from the equilibrium occupancy. Unused by the equilibrium and PDE ensembles. |
+| Time step (ns) | `t_step` | float | 1e-06 … 1000.0 | Time step of the Brownian walk (walk ensemble). A smaller step shrinks the walk's bias at sticky boundaries; the equilibrium and PDE ensembles do not step. |
+| Simulated photons | `n_photons` | int | 1 … 2147483647 | Number of excitation photons simulated to reconstruct the fluorescence decay histogram. |
+| Decay bins | `n_bins` | int | 1 … 65535 | Number of time channels/bins used to construct the output decay histogram. |
+| Coarse-grained structure | `coarse_grained` | bool |  | Reduce the structure to backbone plus CB before simulating, with CB moved to the side-chain centre of mass. Side-chain atoms are then absent, so every residue's quenching centre falls back to that CB pseudo-atom, and the accessible volume grows because side chains no longer block it. This is a modelling choice, not a speed optimisation: QuEst's cost is dominated by the AV grid rather than the atom count. |
 
 ### Quenching
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Fallback contact radius (Å) | `critical_distance` | float |  | 0.0 … 50.0 | Contact radius used by residue types that do not define their own quench_radius. It is measured from the dye centre to the residue's quenching centre, so it must exceed the dye radius plus van der Waals contact (typically 7-9 A for a 3.5 A dye). |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Fallback contact radius (Å) | `critical_distance` | float | 0.0 … 50.0 | Contact radius used by residue types that do not define their own quench_radius. It is measured from the dye centre to the residue's quenching centre, so it must exceed the dye radius plus van der Waals contact (typically 7-9 A for a 3.5 A dye). |
 
 ### FRET
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| FRET enabled | `fret_enabled` | bool |  |  | Whether a FRET acceptor dye is simulated to compute FRET efficiency and decay curves. |
-| Förster radius (Å) | `fret_R0` | float |  | 0.0 … 500.0 | Förster radius R0 of the donor–acceptor pair, in Ångström like every other length in a project. Stored as the donor→acceptor cell of fret.R0_matrix; the transfer rate scales as (R0/r)^6, so entering nanometres makes FRET vanish. Typical xanthene pairs are 45–65 Å. |
-| Orientation factor κ² | `fret_kappa2` | float |  | 0.0 … 4.0 | Orientation factor κ² of the transfer, between 0 (perpendicular transition dipoles) and 4 (collinear). QuEst does not model it: the dye is a point diffusing in a volume and has no dipole to orient, so this is the averaging regime you are asserting. The default 2/3 is the isotropic dynamic average, which is what a published Förster radius already assumes — leaving it there reproduces the rate exactly. Raise it only with evidence that both dyes are orientationally restricted. |
-| Acceptor chain | `acceptor_chain` | str |  |  | Chain identifier of the residue where the FRET acceptor dye is attached. |
-| Acceptor residue | `acceptor_residue` | int |  | -100000 … 100000 | Residue sequence number where the FRET acceptor dye is attached. |
-| Acceptor atom | `acceptor_atom` | str |  |  | Atom name where the FRET acceptor dye is attached. |
-| Acceptor linker length (Å) | `acceptor_linker_length` | float |  | 0.0 … 200.0 | Maximum distance from attachment point to the center of the FRET acceptor dye. |
-| Acceptor linker width (Å) | `acceptor_linker_width` | float |  | 0.0 … 50.0 | Width of the linker tethering the FRET acceptor dye. |
-| Acceptor dye radius (Å) | `acceptor_radius1` | float |  | 0.0 … 50.0 | Exclusion radius representing the FRET acceptor dye sphere. |
-| Acceptor diffusion coefficient (Å²/ns) | `acceptor_D` | float |  | 0.0 … 1000.0 | Diffusion coefficient of the FRET acceptor dye when not interacting with the protein surface. |
-| Acceptor dynamics | `acceptor_dynamics` | choice |  | choices: trajectory, averaged | How the acceptor is treated: 'trajectory' simulates its Brownian walk with its own diffusion coefficient and stickiness and uses the instantaneous donor-acceptor distance, 'averaged' averages over its static accessible volume (the fast-acceptor limit, valid only when it explores that volume quickly compared with the donor lifetime). The two disagree because a cloud is weighted uniformly while a trajectory is weighted by where the dye dwells. The 'pde' ensemble has no donor trajectory to pair one with, so it requires 'averaged'. |
-| Acceptor slowing radius (Å) | `acceptor_slow_radius` | float |  |  | Radius around each amino-acid centre within which that residue slows the acceptor. Separate from the donor's: a cyanine and a rhodamine do not adhere to a protein surface in the same way. Defaults to the donor's value. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| FRET enabled | `fret_enabled` | bool |  | Whether a FRET acceptor dye is simulated to compute FRET efficiency and decay curves. |
+| Förster radius (Å) | `fret_R0` | float | 0.0 … 500.0 | Förster radius R0 of the donor–acceptor pair, in Ångström like every other length in a project. Stored as the donor→acceptor cell of fret.R0_matrix; the transfer rate scales as (R0/r)^6, so entering nanometres makes FRET vanish. Typical xanthene pairs are 45–65 Å. |
+| Orientation factor κ² | `fret_kappa2` | float | 0.0 … 4.0 | Orientation factor κ² of the transfer, between 0 (perpendicular transition dipoles) and 4 (collinear). QuEst does not model it: the dye is a point diffusing in a volume and has no dipole to orient, so this is the averaging regime you are asserting. The default 2/3 is the isotropic dynamic average, which is what a published Förster radius already assumes — leaving it there reproduces the rate exactly. Raise it only with evidence that both dyes are orientationally restricted. |
+| Acceptor chain | `acceptor_chain` | str |  | Chain identifier of the residue where the FRET acceptor dye is attached. |
+| Acceptor residue | `acceptor_residue` | int | -100000 … 100000 | Residue sequence number where the FRET acceptor dye is attached. |
+| Acceptor atom | `acceptor_atom` | str |  | Atom name where the FRET acceptor dye is attached. |
+| Acceptor linker length (Å) | `acceptor_linker_length` | float | 0.0 … 200.0 | Maximum distance from attachment point to the center of the FRET acceptor dye. |
+| Acceptor linker width (Å) | `acceptor_linker_width` | float | 0.0 … 50.0 | Width of the linker tethering the FRET acceptor dye. |
+| Acceptor dye radius (Å) | `acceptor_radius1` | float | 0.0 … 50.0 | Exclusion radius representing the FRET acceptor dye sphere. |
+| Acceptor diffusion coefficient (Å²/ns) | `acceptor_D` | float | 0.0 … 1000.0 | Diffusion coefficient of the FRET acceptor dye when not interacting with the protein surface. |
+| Acceptor dynamics | `acceptor_dynamics` | choice | choices: trajectory, averaged | How the acceptor is treated: 'trajectory' simulates its Brownian walk with its own diffusion coefficient and stickiness and uses the instantaneous donor-acceptor distance, 'averaged' averages over its static accessible volume (the fast-acceptor limit, valid only when it explores that volume quickly compared with the donor lifetime). The two disagree because a cloud is weighted uniformly while a trajectory is weighted by where the dye dwells. The 'pde' ensemble has no donor trajectory to pair one with, so it requires 'averaged'. |
+| Acceptor slowing radius (Å) | `acceptor_slow_radius` | float |  | Radius around each amino-acid centre within which that residue slows the acceptor. Separate from the donor's: a cyanine and a rhodamine do not adhere to a protein surface in the same way. Defaults to the donor's value. |
 
 ### Advanced
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Parallel trajectories | `parallel_trajectories` | int |  | -1 … 1024 | Number of t_max-long trajectory blocks in the walk ensemble. The walkers are vectorised, so this sets the total simulated time, not a thread count. Use -1 for the number of CPU cores, capped at 8. |
-| Slowing radius (Å) | `slow_radius` | float |  | 0.0 … 50.0 | Radius around each whole-protein amino-acid center where that residue type contributes its slow_factor to the diffusion coefficient grid. |
-| Save AV files | `save_avs` | bool |  |  | Whether to save the calculated accessible volume grids as XYZ files. |
-| Output file prefix | `output_file` | str |  |  | Base filename prefix used when saving simulation outputs, trajectories, and decays. |
-| Trajectory skip frames | `skip_frame` | int |  | 1 … 1000000 | Subsampling factor for writing trajectory frames to coordinates files. |
-| Random seed | `random_seed` | int |  | 0 … 2147483647 | Seed for the Monte-Carlo simulation. When set, both the diffusion trajectory and the photon trace are seeded, so repeated runs of the same project reproduce the same decay and quantum yield exactly. Leave unset for an independent random run; the photon trace then uses a faster multi-threaded kernel. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Parallel trajectories | `parallel_trajectories` | int | -1 … 1024 | Number of t_max-long trajectory blocks in the walk ensemble. The walkers are vectorised, so this sets the total simulated time, not a thread count. Use -1 for the number of CPU cores, capped at 8. |
+| Slowing radius (Å) | `slow_radius` | float | 0.0 … 50.0 | Radius around each whole-protein amino-acid center where that residue type contributes its slow_factor to the diffusion coefficient grid. |
+| Save AV files | `save_avs` | bool |  | Whether to save the calculated accessible volume grids as XYZ files. |
+| Output file prefix | `output_file` | str |  | Base filename prefix used when saving simulation outputs, trajectories, and decays. |
+| Trajectory skip frames | `skip_frame` | int | 1 … 1000000 | Subsampling factor for writing trajectory frames to coordinates files. |
+| Random seed | `random_seed` | int | 0 … 2147483647 | Seed for the Monte-Carlo simulation. When set, both the diffusion trajectory and the photon trace are seeded, so repeated runs of the same project reproduce the same decay and quantum yield exactly. Leave unset for an independent random run; the photon trace then uses a faster multi-threaded kernel. |
 
 ## JSON-RPC methods
 

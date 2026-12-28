@@ -200,6 +200,12 @@ Corrected calculations. A result computed before differs by the amount given.
   correlation of the `.sm` file itself were not affected.
 - **Batch analysis** fits the files that were chosen. It fitted the last dataset of the session and
   reported it under each file's name; batch results made before should be repeated.
+- **Linearisation tables of a scan** are computed from its photons. The line and frame markers were counted as photons
+  of the detectors 1, 2 and 4.
+- **Count rates:** the time runs from the first to the last photon, not from zero. The command line follows the file type
+  and the clock of the detector setup.
+- **Simulated decays with more than 4096 channels.** Late photons wrapped to the start of the decay (18 % of them at
+  8192 channels). The simulated card has at most 4096 channels, as its record holds.
 - **Image browser and "Open in ndX"**: a photon on the border of two time windows counts once
   (183,657 photons in an example instead of 184,225), and the last window is no longer missing.
 - **Light-path simulator**: light that is split and meets again counts once. A detector with a
@@ -518,6 +524,14 @@ Corrected calculations. A result computed before differs by the amount given.
 - **Samplers:** the warm-up is in the form again; a stored 0 switched it off.
 - **CLSM simulator** no longer says "Saved" without a file when the name has no known ending.
 - **A fit that is being sampled or scanned** takes no second job that would move its parameters.
+- **Photon files are written completely or not at all.** A file cut off by a full disk was reported as written, and
+  micro times too large for the format were clipped. Both are an error now.
+- **Pipelines** take the inputs in the order of the ports, name a missing input, and keep description and owner when they
+  are saved again.
+- **PDA service: three colours** gave an empty histogram.
+- **Hidden Markov model** reads the traces of the trace browser and shows the reason of a failure.
+- **Time Window tool:** a second file handed over while the first one was loading was not shown.
+- **AI agent:** *Cancel* and the time limit stop running code.
 - **Projects** are loaded from the path they were saved to, also with a dot in the name, and a damaged
   node graph no longer keeps a whole project closed.
 - **Simulated SPC files** carry the clock of the simulation.

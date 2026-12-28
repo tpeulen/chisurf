@@ -401,7 +401,8 @@ def test_the_view_spec_and_the_tour_are_well_formed():
     waiting = [s for s in steps if s.get("await") or s.get("expect")]
     assert waiting, "a tour that never asks the user to do anything is a slide deck"
     for step in waiting:
-        assert (step.get("target") or {}).get("action"), step["title"]
+        target = step.get("target") or {}  # a drawn control by its name, or an action by its label
+        assert target.get("name") or target.get("action"), step["title"]
         requested = step.get("await", step.get("expect"))
         assert isinstance(requested, dict) and requested.get("hint"), step["title"]
 

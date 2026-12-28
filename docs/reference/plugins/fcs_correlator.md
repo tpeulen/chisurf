@@ -90,83 +90,83 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 ### Correlation Channels
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Channels A | `channel_a` | str |  |  | Routing channels of signal A, separated by commas or spaces. Empty: all detectors. |
-| Channels B | `channel_b` | str |  |  | Routing channels of signal B, separated by commas or spaces. Empty: all detectors. |
-| Micro times A | `microtime_range_a` | str |  |  | Micro-time ranges of channel A in micro-time bins, separated by semicolons: start-end;start-end. Empty: all. |
-| Micro times B | `microtime_range_b` | str |  |  | Micro-time ranges of channel B in micro-time bins, separated by semicolons: start-end;start-end. Empty: all. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Channels A | `channel_a` | str |  | Routing channels of signal A, separated by commas or spaces. Empty: all detectors. |
+| Channels B | `channel_b` | str |  | Routing channels of signal B, separated by commas or spaces. Empty: all detectors. |
+| Micro times A | `microtime_range_a` | str |  | Micro-time ranges of channel A in micro-time bins, separated by semicolons: start-end;start-end. Empty: all. |
+| Micro times B | `microtime_range_b` | str |  | Micro-time ranges of channel B in micro-time bins, separated by semicolons: start-end;start-end. Empty: all. |
 
 ### Correlation Settings
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Bins per cascade | `n_bins` | int |  | 1 … 65535 | Number of linear correlation bins per cascade. |
-| Cascades | `n_casc` | int |  | 1 … 64 | Number of multi-tau cascades. |
-| Splits | `n_splits` | int |  | 1 … 128 | Number of chunks to split data into for block averaging. |
-| Method | `method` | choice |  | choices: laurence, wahl, felekyan | Correlation algorithm (tttrlib). laurence: pair counting with symmetric normalization, no long-lag upturn when the intensity drifts (the default). wahl: multiple-tau on the time tags. felekyan: the Felekyan variant with its own lag axis. |
-| Use the micro times | `make_fine` | bool |  |  | Use the micro-time-resolved correlation grid. |
-| Micro-time binning | `microtime_binning` | choice |  | choices: 1, 2, 4, 8, 16 | Micro-time binning factor for fine correlation. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Bins per cascade | `n_bins` | int | 1 … 65535 | Number of linear correlation bins per cascade. |
+| Cascades | `n_casc` | int | 1 … 64 | Number of multi-tau cascades. |
+| Splits | `n_splits` | int | 1 … 128 | Number of chunks to split data into for block averaging. |
+| Method | `method` | choice | choices: laurence, wahl, felekyan | Correlation algorithm (tttrlib). laurence: pair counting with symmetric normalization, no long-lag upturn when the intensity drifts (the default). wahl: multiple-tau on the time tags. felekyan: the Felekyan variant with its own lag axis. |
+| Use the micro times | `make_fine` | bool |  | Use the micro-time-resolved correlation grid. |
+| Micro-time binning | `microtime_binning` | choice | choices: 1, 2, 4, 8, 16 | Micro-time binning factor for fine correlation. |
 
 ### Channel selection
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Channels | `channel_numbers` | str |  |  | Detector routing channels to keep (comma/space separated; empty = all). |
-| Micro-time range | `microtime_range` | str |  |  | Micro-time range(s) to keep, e.g. 0-2048;2048-4095. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Channels | `channel_numbers` | str |  | Detector routing channels to keep (comma/space separated; empty = all). |
+| Micro-time range | `microtime_range` | str |  | Micro-time range(s) to keep, e.g. 0-2048;2048-4095. |
 
 ### Macro time interval
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Min dMT (ms) | `min_dmt` | float |  | 0.0 … 100000.0 | Lower inter-photon-time threshold. |
-| Use min | `use_min` | bool |  |  | Apply the lower dMT threshold. |
-| Max dMT (ms) | `max_dmt` | float |  | 0.0 … 100000.0 | Upper inter-photon-time threshold; also the burst/count-rate time window. |
-| Use max | `use_max` | bool |  |  | Apply the upper dMT threshold. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Min dMT (ms) | `min_dmt` | float | 0.0 … 100000.0 | Lower inter-photon-time threshold. |
+| Use min | `use_min` | bool |  | Apply the lower dMT threshold. |
+| Max dMT (ms) | `max_dmt` | float | 0.0 … 100000.0 | Upper inter-photon-time threshold; also the burst/count-rate time window. |
+| Use max | `use_max` | bool |  | Apply the upper dMT threshold. |
 
 ### Filter
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Mode | `filter_mode` | choice |  | choices: burst, count_rate, bocpd, kalman, cusum | burst / count-rate thresholding, or change-point burst detection (BOCPD / Kalman / CUSUM). |
-| Apply the filter | `filter_enabled` | bool |  |  | Apply the burst/count-rate filter (channel/µt/dMT selections always apply). |
-| Min photons | `min_ph` | int |  | 1 … 100000 | Minimum photons per burst (burst) / max photons in window (count-rate). |
-| Photon window | `cr_tw` | int |  | 1 … 100000 | Number of photons over which the local count rate is computed (burst mode). |
-| Keep the rejected photons | `invert` | bool |  |  | Keep the photons this filter rejects instead. The channel, micro-time and dMT selections still apply. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Mode | `filter_mode` | choice | choices: burst, count_rate, bocpd, kalman, cusum | burst / count-rate thresholding, or change-point burst detection (BOCPD / Kalman / CUSUM). |
+| Apply the filter | `filter_enabled` | bool |  | Apply the burst/count-rate filter (channel/µt/dMT selections always apply). |
+| Min photons | `min_ph` | int | 1 … 100000 | Minimum photons per burst (burst) / max photons in window (count-rate). |
+| Photon window | `cr_tw` | int | 1 … 100000 | Number of photons over which the local count rate is computed (burst mode). |
+| Keep the rejected photons | `invert` | bool |  | Keep the photons this filter rejects instead. The channel, micro-time and dMT selections still apply. |
 
 ### Change-point parameters (BOCPD / Kalman / CUSUM)
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Bin of the binned trace (ms) | `trace_bin_width` | float |  | 0.001 … 10000.0 | Bin width for the binned-intensity trace used by BOCPD/Kalman. |
-| Fill gaps | `use_gap_fill` | bool |  |  | Merge selected segments separated by up to 'Max gap' photons. |
-| Max gap | `max_gap` | int |  | 0 … 100000 | Maximum gap (photons) bridged when filling gaps. |
-| BOCPD prior count | `bocpd_prior_count` | float |  | 0.0 … 100000.0 | Prior photon count for the BOCPD Gamma prior. |
-| BOCPD prior duration | `bocpd_prior_duration` | float |  | 0.0 … 100000.0 | Time window assumed for the BOCPD prior count. |
-| BOCPD change probability | `bocpd_changepoint_prob` | float |  | 0.0 … 1.0 | Probability of a burst start in any bin (BOCPD). |
-| Kalman Q | `kalman_q` | float |  | 0.0 … 100000.0 | Process-noise parameter (Kalman). |
-| Kalman R scale | `kalman_r_scale` | float |  | 0.0 … 100000.0 | Measurement-noise scaling (Kalman). |
-| Kalman z threshold | `kalman_z_thresh` | float |  | 0.0 … 100000.0 | Burst-detection threshold (Kalman). |
-| Kalman minimum length (bins) | `kalman_min_len` | int |  | 1 … 100000 | Minimum burst length in bins (Kalman). |
-| Kalman merge gap | `kalman_merge_gap` | int |  | 0 … 100000 | Maximum gap between bursts to merge (Kalman). |
-| CUSUM background (Hz) | `cusum_bg_rate` | float |  | 0.0 … 1000000.0 | Background count rate in photons per second (Hz, not kHz); default 1000. A value far below the true background keeps no photon. |
-| CUSUM signal/background | `cusum_sb_ratio` | float |  | 0.0 … 100000.0 | Expected signal-to-background rate ratio of a burst; 0 (default) estimates it from the data. |
-| CUSUM alpha | `cusum_alpha` | float |  | 0.0 … 1.0 | False-alarm probability of the sequential test, 0-1 (default 0.05). |
-| CUSUM beta | `cusum_beta` | float |  | 0.0 … 1.0 | Missed-detection probability of the sequential test, 0-1 (default 0.05). |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Bin of the binned trace (ms) | `trace_bin_width` | float | 0.001 … 10000.0 | Bin width for the binned-intensity trace used by BOCPD/Kalman. |
+| Fill gaps | `use_gap_fill` | bool |  | Merge selected segments separated by up to 'Max gap' photons. |
+| Max gap | `max_gap` | int | 0 … 100000 | Maximum gap (photons) bridged when filling gaps. |
+| BOCPD prior count | `bocpd_prior_count` | float | 0.0 … 100000.0 | Prior photon count for the BOCPD Gamma prior. |
+| BOCPD prior duration | `bocpd_prior_duration` | float | 0.0 … 100000.0 | Time window assumed for the BOCPD prior count. |
+| BOCPD change probability | `bocpd_changepoint_prob` | float | 0.0 … 1.0 | Probability of a burst start in any bin (BOCPD). |
+| Kalman Q | `kalman_q` | float | 0.0 … 100000.0 | Process-noise parameter (Kalman). |
+| Kalman R scale | `kalman_r_scale` | float | 0.0 … 100000.0 | Measurement-noise scaling (Kalman). |
+| Kalman z threshold | `kalman_z_thresh` | float | 0.0 … 100000.0 | Burst-detection threshold (Kalman). |
+| Kalman minimum length (bins) | `kalman_min_len` | int | 1 … 100000 | Minimum burst length in bins (Kalman). |
+| Kalman merge gap | `kalman_merge_gap` | int | 0 … 100000 | Maximum gap between bursts to merge (Kalman). |
+| CUSUM background (Hz) | `cusum_bg_rate` | float | 0.0 … 1000000.0 | Background count rate in photons per second (Hz, not kHz); default 1000. A value far below the true background keeps no photon. |
+| CUSUM signal/background | `cusum_sb_ratio` | float | 0.0 … 100000.0 | Expected signal-to-background rate ratio of a burst; 0 (default) estimates it from the data. |
+| CUSUM alpha | `cusum_alpha` | float | 0.0 … 1.0 | False-alarm probability of the sequential test, 0-1 (default 0.05). |
+| CUSUM beta | `cusum_beta` | float | 0.0 … 1.0 | Missed-detection probability of the sequential test, 0-1 (default 0.05). |
 
 ### Plot settings
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Bin of the count-rate trace (ms) | `mcs_bin_width` | float |  | 0.001 … 10000.0 | Bin width of the count-rate trace. |
-| Plot from photon | `range_lo` | int |  | 0 … 1000000000 | The dT plot starts at this photon (counted from 0). It changes the plot only: the filter always uses every photon. |
-| Plot up to photon (0 = all) | `range_hi` | int |  | 0 … 1000000000 | The dT plot ends before this photon (counted from 0; 0 = all). It changes the plot only: the filter always uses every photon. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Bin of the count-rate trace (ms) | `mcs_bin_width` | float | 0.001 … 10000.0 | Bin width of the count-rate trace. |
+| Plot from photon | `range_lo` | int | 0 … 1000000000 | The dT plot starts at this photon (counted from 0). It changes the plot only: the filter always uses every photon. |
+| Plot up to photon (0 = all) | `range_hi` | int | 0 … 1000000000 | The dT plot ends before this photon (counted from 0; 0 = all). It changes the plot only: the filter always uses every photon. |
 
 ### General
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Folder | `folder_path` | str |  |  | Folder containing .cor or .json.gz correlation chunk files. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Folder | `folder_path` | str |  | Folder containing .cor or .json.gz correlation chunk files. |
 
 ## Source
 

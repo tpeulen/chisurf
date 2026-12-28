@@ -20,7 +20,7 @@ and none of them estimates a physical quantity. The File tools are ordinary tool
 | ⇄ .pto | packs vendor files into a `.pto` container and unpacks one back |
 | PTO Inspector | lists what a `.pto` contains before it is used |
 | TTTR Inspector | shows the first photon records and the tags a vendor wrote into the header, and corrects the tags; the edited header is saved as a **new** PTU |
-| TTTR→Time-Window BIDs | cuts each recording into fixed-duration windows, written as a burst-ID (`.bst`) file with one row per window |
+| TTTR→Time-Window BIDs | cuts each recording into fixed-duration windows, stored as a burst run in the measurement's `.pto`, with one row per window |
 | BID→Analysis | turns a BID/`.bst` file into a burst table in the measurement's `.pto` |
 | MFD Prepare | resolves the photon sources of a burst folder, checks channel counts and computes mean micro-times before MFD analysis |
 | Formats | says which files of other software ChiSurf reads and writes; its **Burst folder** tab reads a legacy burstwise analysis folder back in — `bi4_bur/`, the `…4` companions, `BIDs/`, `Info/`, `.mti` — and writes one `.pto` container per measurement |
@@ -31,7 +31,7 @@ Splitting, packing and windowing move or select photons; they never change a mac
 changes what the stored values *mean*, so it is saved as a new PTU. Keep the original.
 
 The one-measurement-one-file arrangement behind the `.pto` is explained in
-[The photon container](photon_container.md). Fixed-duration windows are the simplest burst-ID file: every window is a
+[The photon container](photon_container.md). Fixed-duration windows are the simplest burst selection: every window is a
 "burst", so the downstream burst tools can treat time-binned photon data like a burst selection.
 
 ## Workflows

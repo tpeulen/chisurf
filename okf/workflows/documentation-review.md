@@ -602,6 +602,9 @@ test machine):
 | 57 | `examples/mfd_dynamics_timescales.py` (6 minutes) | `checks/py.sh` on the example | rates 37 / 80 / 1474 / 62 960 s⁻¹ for 0 / 50 / 1500 / 60 000 |
 | 62 | MaxEnt, **Load example** of the analysis branch | `CODE=chisurf-analysis checks/py_code.sh check_maxent_example2.py`, `check_maxent_draws.py 60` | χ²ᵣ 1.09, peaks 1.02 ± 0.02 ns (60.5 %) and 4.54 ± 0.04 ns; 60 draws: medians 0.95 / 4.50 ns, 61 % |
 | 19, 60, 23 | the scripts printed on the pages (guide 31 for H2MM) | run as printed | as on the pages |
+| 50 | Particle Tracking, **Simulate**; **Particles** 20, **Spot amplitude** 30, **Seed** 1 to 3 | `EMTK=emtk-063 checks/py_emtk.sh check_tracking_gap.py` (view model of the window, `core.analyse`, the two command lines through `CliRunner`) | defaults: 8 tracks of 60 points, D 0.504 ± 0.10 for gap 0, 1, 2. Dim movies (5 to 6 % of the detections missed): gap 0: 74 to 83 tracks; gap 1: 22 to 24; gap 2: 20 to 21 |
+| 49 | Kinetics (GS), **Use Simulation Mode** with its defaults | `check_gs_efficiencies.py` | empty **Efficiencies**: 2879 and 1018 s⁻¹, E 0.237 and 0.749; 0.25, 0.75 held: 2804 and 1019; 0.2, 0.8 held: 3882 and 1511; held without values: refused |
+| 45 | RICS Precision, **Predict** with its defaults | `check_rics_precision.py` | *At 8 µs: 3.6 % error (good) — about 1.5x worse than the best dwell (15.8 µs).* Errors 234 / 2.4 / 8.0 / 6.8 % at 0.5 / 15.8 / 211 / 500 µs; D 100: 8.6 % at 37.5 µs, 4.4 % at 211 µs |
 
 **The burst example did not give back its lifetime** (reported 28 Dec; repaired the same day in
 9843d7a6d, `okf/references/known-issues.md`). `_polarised` sent every photon to VV or VH; without
@@ -623,8 +626,31 @@ the example's own draw are at the low end (0.02 ns; median of the draws 0.12 ns)
 
 **Image correlation.** The numbers of the section *Errors of the parameters* (scatter against
 stated error) are those of the analysis branch (53df317ee, `test/pipelines/test_image_correlation.py`
-and its notes); they were not run again for the page. The table of the six stacks (whole map,
-±16, ±8) is from this branch's own runs.
+and its notes). The table of the six stacks (whole map, ±16, ±8) is from this branch's own runs.
+Read against the merged program (release-merge bad1fce4d) on 28 Dec: the four captions, the
+rectangle in every frame lag (`fit_set_grid_range` of `chisurf/server/services/fits.py`), the
+zero lag at `nx // 2`, `ny // 2` (with **Center zero lag** on, the reader's start value; the page
+says so now), the three notes of `Fit._error_note`, 5 pairs of frames and 50 parts
+(`ics_core.py`). `check_ics_errors.py 16` repeats the three rows for D = 2 µm²/s with 16 scans of
+other seeds: whole map 1.83 ± 0.48 (stated 0.41), ±10 pixels 2.00 ± 0.15 (0.13), ±4 pixels
+1.98 ± 0.09 (0.09); the page keeps the numbers of the analysis branch (1.97 ± 0.46, 0.45; the
+okf page `pipelines-analysis.md` has 1.96 ± 0.46, 0.44 for the same row). The fit of a 64 × 64
+map shows *30 parts* for 60 frames and the range `[22, 42, 22, 42]` for ±10 pixels.
+
+**The box in the lag map is not the rectangle of the four fields** (found 28 Dec, reported, not
+repaired here; `check_ics_box.py`). Dragging the box of the plot
+(`chisurf/emtk/fit_pages/pages/residual_image.py`, `_on_roi_changed`) sets `fit.fit_range` to the
+smallest and largest index of the fitted vector under it: a strip of the flattened carpet. A box
+over 5 × 4 lags of a carpet of 3 frame lags (60 lags under it) leaves 55 points in the fit, all in
+frame lag 0, 36 of them outside the box; the fields then show columns 0 to 16, rows 0 to 3. The
+page describes the fields only.
+
+**Image resolution (FRC).** `check_frc_window.py` (8 pairs of halves each, with the window of the
+program and with `frc._tapered` replaced by the identity): the numbers of the section *The border
+of the image*. The program takes off the mean value of each half, not a plane (the commit title
+says "mean plane"). The docstring names Nieuwenhuizen et al. for the window; the open text of
+that paper (PMC4149789) has no methods part, so the page names no source for the window and
+describes what the program does.
 
 Three things found on the way, for whoever writes the next burst guide:
 
@@ -754,6 +780,10 @@ Each of these belongs to another area; the place is given so that it can be take
 | `chisurf/core/models/views/tcspc_fret_acceptor_density.view.json` | the description of **Dimensionality** said the three cases "are distinguishable in the fit": only with the donor's lifetime fixed (numbers on `concepts/acceptor_density.md`). The description of the table said "R0 and tauD0 … define C0": only R0 does. Reported 28 Dec; both texts are replaced in release-merge. That the donor's lifetime is free at first is on the owner's list |
 | `chisurf/plugins/burst/burst_analysis/sample_session.py`, `_polarised` | the example's sample came back with 3.14 ns for a simulated 3.0 ns; repaired in 9843d7a6d, see "Guides" |
 | `chisurf/plugins/microscopy/imaging_tools/gui/app.py` line 267 | the text "Native migration pending for this tool." is shown to the user |
+| `chisurf/emtk/fit_pages/pages/residual_image.py`, `_on_roi_changed` | the box dragged in the lag map of an image correlation sets a strip of the flattened carpet, not the rectangle it shows, and only in the frame lag that is shown; see "Guides", image correlation |
+| `chisurf/plugins/fluorescence_decay/maxent_decay/gui/model.py`, `result_notes` | says "The ± of a single peak is up to 2.5 times too large"; `concepts/maximum_entropy.md` has 0.8 to 1.3 times the scatter for a peak's mean and share, and 60 draws of the example gave 0.8 (mean of peak 1), 1.1 (share) and 1.4 (mean of peak 2). Where the 2.5 comes from is not written down |
+| `chisurf/core/fluorescence/burst/gopich_szabo.py`, `fit` | `fix_efficiencies=True` without `initial_efficiencies` still holds an even spread from 0.2 to 0.8 for a script (the docstring says so); the window and the command line refuse it since 696543b42 |
+| `docs/guides/figures/precision_workspace.png` | taken before the noise estimate of the engine was corrected: the status line reads 3.6 % and 1.5x now (3.3 % and 1.4× in the old picture); take it again with the window pictures |
 | captions of the program | G factor is written "g-factor" (5), "G factor" (3), "G-factor" (2), "G-Factor" (1); micro time "Micro-time …" mostly, also "Micro time", "Micro times A/B", "Use the micro times", and the title "Microtime" |
 | `chisurf/plugins/pch/gui/help.md` | says "runs headless" (help agent) |
 | `docs/guides/34_exporting_burst_data.md` | names `okf/subsystems/burst-companions.md`, which is not part of the site |
@@ -773,7 +803,9 @@ builds `Fit(...)` directly can pass while the Fit button does not (DEER MaxEnt a
 
 The tests of the documentation and of the help viewer (`test/test_docs_*.py`,
 `chisurf/plugins/core/help/test`): 1310 passed on the test machine on 28 Dec, with the emtk copy
-that has `emtk/places.py`. With the copy `emtk-release` two tests of the help browser fail at
+that has `emtk/places.py`; 1323 passed on release-merge bad1fce4d with the emtk of the release
+(`EMTK=emtk-063`). Give `t.sh` no `-q` of your own: with two of them pytest prints no summary
+line, and the count has to be taken from the dots and "exit 0". With the copy `emtk-release` two tests of the help browser fail at
 import ("cannot import name 'places' from 'emtk'"); that is the copy, not the documentation.
 
 # State

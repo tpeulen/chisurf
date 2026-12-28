@@ -61,10 +61,10 @@ You need this before you compare frames (RMSD, fluctuations, a film). Distances 
 
 Editable parameters exposed by the plugin's declarative (AutoForm) interface, grouped by panel.
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Atom selection | `atom_selection` | text |  |  | Comma-separated atom ids used as the reference set for the superposition. Leave empty to align on all atoms. |
-| Stride | `stride` | int |  | 1 … 999999 | Read every Nth frame of the source trajectory. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Atom selection | `atom_selection` | text |  | Comma-separated atom ids used as the reference set for the superposition. Leave empty to align on all atoms. |
+| Stride | `stride` | int | 1 … 999999 | Read every Nth frame of the source trajectory. |
 
 ## Source
 

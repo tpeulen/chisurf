@@ -56,9 +56,9 @@ Each atom moves from x to R·x + t: first the rotation, then the shift. Example:
 
 Editable parameters exposed by the plugin's declarative (AutoForm) interface, grouped by panel.
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Stride | `stride` | int |  | 1 … 999999 | Read every Nth frame of the source trajectory. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Stride | `stride` | int | 1 … 999999 | Read every Nth frame of the source trajectory. |
 
 ## Source
 

@@ -83,18 +83,18 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 ### Reference
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Stride | `stride` | int |  | 1 … 99999 | Read every Nth frame of the source trajectory. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Stride | `stride` | int | 1 … 99999 | Read every Nth frame of the source trajectory. |
 
 ### Parameters
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| R0 (Å) | `forster_radius` | float |  | 0.0 … 9999.0 | Foerster radius of the donor-acceptor dye pair, in ångström. |
-| τ0 (ns) | `tau0` | float |  | 0.0 … 1000.0 (step 0.1) | Fluorescence lifetime of the donor in the absence of FRET, in nanoseconds. |
-| Time step (ns) | `t_step` | float |  | 0.0 … 100000.0 (step 0.1) | Time between successive trajectory frames, in nanoseconds. |
-| Dipole (κ2) | `dipoles` | bool |  |  | If enabled, uses two atoms per fluorophore and computes the orientation factor kappa2 per frame; otherwise only the first atom of each dye defines the distance and the fixed isotropic kappa2 = 2/3 is used. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| R0 (Å) | `forster_radius` | float | 0.0 … 9999.0 | Foerster radius of the donor-acceptor dye pair, in ångström. |
+| τ0 (ns) | `tau0` | float | 0.0 … 1000.0 (step 0.1) | Fluorescence lifetime of the donor in the absence of FRET, in nanoseconds. |
+| Time step (ns) | `t_step` | float | 0.0 … 100000.0 (step 0.1) | Time between successive trajectory frames, in nanoseconds. |
+| Dipole (κ2) | `dipoles` | bool |  | If enabled, uses two atoms per fluorophore and computes the orientation factor kappa2 per frame; otherwise only the first atom of each dye defines the distance and the fixed isotropic kappa2 = 2/3 is used. |
 
 ## Source
 

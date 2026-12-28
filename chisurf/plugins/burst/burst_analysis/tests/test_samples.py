@@ -63,6 +63,14 @@ def test_the_rotation_does_not_change_the_simulated_lifetime(truth, tau, rho):
     assert detected.mean() == pytest.approx(efficiency, abs=0.003)
 
 
+def test_the_delays_of_the_simulated_photons_have_the_lifetime_as_mean():
+    """The engine gives the channel of a delay. Taken for the delay itself, each photon was half a
+    channel (16 ps) early: 0.984 ns for a dye of 1 ns."""
+    seconds, delay = demo._diffusing(5, tau_ns=1.0, n_photons=200_000, population=20.0, q=400.0)
+    assert seconds.size == delay.size > 150_000
+    assert delay.mean() == pytest.approx(1.0, abs=4 * delay.std() / np.sqrt(delay.size))
+
+
 # -- names ---------------------------------------------------------------------------------------- #
 @pytest.mark.parametrize(
     "name, kind",

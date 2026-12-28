@@ -86,7 +86,7 @@ def test_shared_image_and_region_controls_use_all_six_locales():
         install("en")
         expected = {
             "en": ("Analysis regions", "Remove region", "Colormap"),
-            "de": ("Analyseregionen", "Region entfernen", "Farbskala"),
+            "de": ("Analysebereiche", "Region entfernen", "Farbskala"),
             "fr": ("Régions d’analyse", "Supprimer la région", "Palette de couleurs"),
             "es": ("Regiones de análisis", "Eliminar región", "Mapa de color"),
             "pt": ("Regiões de análise", "Remover região", "Mapa de cores"),
