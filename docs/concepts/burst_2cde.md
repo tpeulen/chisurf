@@ -240,8 +240,8 @@ are those of the burst.
 
 | Name | Symbol | Unit | Meaning |
 |---|---|---|---|
-| **Variant:** | | | `fret`: steps 3 and 4 on donor and acceptor photons under donor excitation; `alex`: step 5 on the photons under donor and under acceptor excitation |
-| **Kernel:** | $K$ | | `laplace` (at first) or `gaussian` |
+| **Variant:** | | | **FRET-2CDE**: steps 3 and 4 on donor and acceptor photons under donor excitation; **ALEX-2CDE**: step 5 on the photons under donor and under acceptor excitation |
+| **Kernel:** | $K$ | | **Laplace** (at first) or **Gaussian** |
 | **τ (window):** | $\tau$ | µs | time constant of the kernel; 100 µs at first |
 | **Donor routing channels:**, **Acceptor routing channels:** | | | channels of the two streams |
 | `FRET-2CDE`, `ALEX-2CDE` | | 1 | columns of the burst table |
@@ -257,6 +257,9 @@ dynamic, so the dynamic fraction compares measurements and is not an absolute
 number. A burst without photons in one stream has no score (`NaN`); a
 donor-only burst with a few background photons in the acceptor stream has one,
 which says nothing.
+With a detector setup that has no donor detector or no FRET acceptor detector
+(`R|G`), **Run** is grey and its tooltip gives the reason; a setup with only `G|G`
+and `R|R` is not enough.
 
 **Checked.** A simulated ALEX measurement (20 s, 462 bursts; two static FRET
 species, donor-only and acceptor-only molecules). The program equals the

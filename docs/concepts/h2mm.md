@@ -345,6 +345,9 @@ photon spacing, a local optimum, and dwell times cut by the burst: see
 [What H2MM can and cannot resolve](#what-h2mm-can-and-cannot-resolve). States
 of different brightness: the gaps between the photons then depend on the
 state, which this likelihood leaves out {cite}`gopich2009`.
+With a detector setup that has no donor detector or no FRET acceptor detector
+(`R|G`), **Run** is grey and its tooltip gives the reason; a setup with only `G|G`
+and `R|R` is not enough.
 
 **Checked.** 1500 simulated bursts (150 297 photons, 50 kHz, clock tick 1 µs)
 of a model with $E^\text{app}$ = 0.25 and 0.75 and rates of 1000 and 600 s⁻¹.

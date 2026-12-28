@@ -230,6 +230,9 @@ $1/\sqrt{2m}$.
 **Where it fails.** Exchange faster than a slice or slower than a burst is
 called static. Blinking, bleaching and two molecules in one burst are called
 dynamic. The bound uses no background unless **Background-aware bounds** is on.
+With a detector setup that has no donor detector or no FRET acceptor detector
+(`R|G`), **Run** is grey and its tooltip gives the reason; a setup with only `G|G`
+and `R|R` is not enough.
 
 **Checked.** For 2000 simulated bursts of 22 to 300 photons, mean, $s_E$ and
 number of slices of the program equal steps 1 and 2 (largest difference
