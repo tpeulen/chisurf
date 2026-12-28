@@ -18,7 +18,13 @@ from emtk.i18n import tr
 from emtk.view_form import FormState, draw_form
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
-from chisurf.plugins.emtk_layout import action_button, action_caption, tool_header, window_size
+from chisurf.plugins.emtk_layout import (
+    action_button,
+    action_caption,
+    begin_with_margin,
+    tool_header,
+    window_size,
+)
 
 from .model import ConfocalModel
 
@@ -159,7 +165,7 @@ class ConfocalApp(ImApp):
         im.set_next_window_pos(viewport.pos, im.Cond.ALWAYS)
         im.set_next_window_size(viewport.size, im.Cond.ALWAYS)
         im.begin_disabled(self.dialog is not None)
-        if im.begin(
+        if begin_with_margin(
             tr("FCS confocal calculator") + "##confocal",
             flags=im.WindowFlags.NO_TITLE_BAR | im.WindowFlags.NO_RESIZE | im.WindowFlags.NO_MOVE,
         ):

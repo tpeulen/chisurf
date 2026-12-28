@@ -26,7 +26,7 @@ from emtk.file_dialog import FileDialog
 from emtk.view_form import FormState, draw_sections
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
-from chisurf.plugins.emtk_layout import action_button, tool_header
+from chisurf.plugins.emtk_layout import action_button, begin_with_margin, tool_header
 
 HERE = Path(__file__).parent
 DEVICE_TYPES = ["Simulation", "Becker-Hickl", "PicoQuant", "BrickMic"]
@@ -247,7 +247,7 @@ class AcquisitionSettingsApp(ImApp):
         self.form.rects.clear()
         im.set_next_window_pos(vp.pos, im.Cond.ALWAYS)
         im.set_next_window_size(vp.size, im.Cond.ALWAYS)
-        if im.begin(
+        if begin_with_margin(
             "Acquisition settings", flags=im.WindowFlags.NO_TITLE_BAR | im.WindowFlags.NO_RESIZE
         ):
             tool_header(self, separator=False)

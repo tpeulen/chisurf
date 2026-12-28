@@ -7,10 +7,10 @@
       "description": "Structures and FRET restraints to model.",
       "sections": [
         {"type": "value", "attr": "fps_json", "label": "Labelling file (fps.json)", "kind": "str",
-         "placeholder": "labelling.fps.json",
+         "placeholder": "labelling.fps.json", "elide": "start",
          "description": "Labelling positions and experimental distances (fps.json)."},
         {"type": "value", "attr": "output_dir", "label": "Output folder", "kind": "str",
-         "placeholder": "out/",
+         "placeholder": "out/", "elide": "start",
          "description": "Directory for RMF trajectory, best-scoring PDBs and the score CSV."},
         {"type": "choice", "attr": "operation", "label": "Operation",
          "options": ["dock", "refine", "screen", "score"], "style": "combo",

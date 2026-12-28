@@ -22,6 +22,7 @@ from emtk.view_form import FormState, draw_form
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
 from chisurf.plugins.emtk_layout import (
     LabelColumn,
+    begin_with_margin,
     labelled,
     layout_spec,
     tool_header,
@@ -617,7 +618,7 @@ class SpectraApp(TourTarget, ImApp):
         im.end()
         im.set_next_window_pos((left + 4.0, height - bar), im.Cond.ALWAYS)
         im.set_next_window_size((width - left - 4.0, bar), im.Cond.ALWAYS)
-        if im.begin("##spectra-status", flags=im.WindowFlags.NO_TITLE_BAR):
+        if begin_with_margin("##spectra-status", flags=im.WindowFlags.NO_TITLE_BAR):
             index = PANELS.index(self.panel)
             im.text_unformatted(tr(self.status))
             im.same_line(max(120.0, width - left - 200.0))

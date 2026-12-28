@@ -583,6 +583,27 @@ def same_line_or_wrap(label: str) -> None:
         im.new_line()
 
 
+#: The margin a dock keeps around its content; :func:`begin_with_margin` gives it to a plain window.
+WINDOW_MARGIN = (6.0, 4.0)
+
+
+def begin_with_margin(
+    title: str, box: Any = None, flags: int = 0, margin: tuple[float, float] = WINDOW_MARGIN
+) -> bool:
+    """``im.begin`` for a window that is no dock: its content keeps *margin* from the frame.
+
+    A window has none of its own, so a heading or a button touches the frame, beside docks whose
+    content does not. Close it with ``im.end()`` as usual.
+    """
+    im.push_style_var("window_padding", margin)
+    try:
+        return (
+            im.begin(title, box, flags=flags) if box is not None else im.begin(title, flags=flags)
+        )
+    finally:
+        im.pop_style_var()
+
+
 def tool_header(
     app: Any,
     *,

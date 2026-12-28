@@ -26,6 +26,7 @@ from chisurf.plugins.emtk_layout import (
     action_button,
     action_caption,
     action_tooltip,
+    begin_with_margin,
     path_line,
     tool_header,
     window_size,
@@ -569,7 +570,7 @@ class PtoInspectorApp(TourTarget, ImApp):
         if self.child:
             im.set_next_window_pos((0, 0), im.Cond.ALWAYS)
             im.set_next_window_size((vp.size[0], 58), im.Cond.ALWAYS)
-            if im.begin("Tool navigation", flags=im.WindowFlags.NO_TITLE_BAR):
+            if begin_with_margin("Tool navigation", flags=im.WindowFlags.NO_TITLE_BAR):
                 self.button(
                     "Back to inspector",
                     "Return to the container without closing the tool.",
@@ -583,7 +584,9 @@ class PtoInspectorApp(TourTarget, ImApp):
             self.docks.draw((box[0], box[1], box[2], max(80, box[3] - 28)))
             im.set_next_window_pos((0, box[3] - 28), im.Cond.ALWAYS)
             im.set_next_window_size((box[2], 28), im.Cond.ALWAYS)
-            if im.begin("Status", flags=im.WindowFlags.NO_TITLE_BAR | im.WindowFlags.NO_RESIZE):
+            if begin_with_margin(
+                "Status", flags=im.WindowFlags.NO_TITLE_BAR | im.WindowFlags.NO_RESIZE
+            ):
                 im.text_unformatted(self.notice or self.model.status)
             im.end()
         if self.vendor_paths and not self.dialog:

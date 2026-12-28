@@ -21,7 +21,7 @@ from emtk.i18n import tr
 from emtk.view_form import FormState, draw_form
 
 from chisurf.emtk import job_gate
-from chisurf.plugins.emtk_layout import action_caption
+from chisurf.plugins.emtk_layout import action_caption, begin_with_margin
 
 from ..correlator_model import CorrelatorSettingsModel, apply_channel_key, preset_names
 from ..filter_model import FilterSettingsModel
@@ -364,7 +364,7 @@ class FilesStepApp(ImApp):
     def render(self) -> None:
         w, h = im.get_main_viewport().size
         frame = (0.0, 0.0, w, h)
-        if im.begin(
+        if begin_with_margin(
             "Files & Steps", frame, flags=im.WindowFlags.NO_TITLE_BAR | im.WindowFlags.NO_RESIZE
         ):
             _body("files_body")
@@ -723,7 +723,7 @@ class FilterStepApp(ImApp):
 
     def render(self) -> None:
         w, h = im.get_main_viewport().size
-        if im.begin(
+        if begin_with_margin(
             "Photon / Burst Filter",
             (0.0, 0.0, w, h),
             flags=im.WindowFlags.NO_TITLE_BAR | im.WindowFlags.NO_RESIZE,

@@ -33,8 +33,10 @@ from chisurf.emtk.background_build import BackgroundBuild, draw_opening
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
 from chisurf.emtk.side_rail import SideRail
 from chisurf.plugins.emtk_layout import (
+    WINDOW_MARGIN,
     action_button,
     action_caption,
+    begin_with_margin,
     button_width,
     same_line_or_wrap,
     window_size,
@@ -156,6 +158,27 @@ def start_step_guide(child) -> None:
             ]
     start = getattr(child, "start_guide", None) or child.tour.start
     start()
+
+
+def draw_step_help(child, item_rects: dict, example: bool = False) -> None:
+    """Step help and Step guide beside the name of the step a collection shows (:func:`mark_step`:
+    the step draws none); with *example* also its Load example, where the collection has none."""
+    if getattr(child, "help_window", None) is not None:
+        im.same_line()
+        if action_button("step_help", id="tool_help"):
+            child.help_window.show()
+        item_rects["tool_help"] = im.get_item_rect()
+    if getattr(child, "tour", None) is not None:
+        im.same_line()
+        if action_button("step_guide", id="tool_guide"):
+            start_step_guide(child)
+        item_rects["tool_guide"] = im.get_item_rect()
+    load = getattr(child, "load_example", None)
+    if example and callable(load):
+        im.same_line()
+        if action_button("example", enabled=not getattr(child, "running", False)):
+            load()
+        item_rects["load_example"] = im.get_item_rect()
 
 
 class ToolHubApp(ImApp):
@@ -768,7 +791,8 @@ class ToolHubApp(ImApp):
         folded = self.rail.folded
         im.set_next_window_pos((0, 0), im.Cond.ALWAYS)
         im.set_next_window_size((left, height), im.Cond.ALWAYS)
-        if im.begin(self.title, flags=im.WindowFlags.NO_RESIZE):
+        begin = im.begin if folded else begin_with_margin  # folded, the icons fill the strip
+        if begin(self.title, flags=im.WindowFlags.NO_RESIZE):
             if folded:
                 self._folded_rail(left)
             else:
@@ -778,7 +802,7 @@ class ToolHubApp(ImApp):
         header = self._header_height(width - left)
         im.set_next_window_pos((left, 0), im.Cond.ALWAYS)
         im.set_next_window_size((width - left, header), im.Cond.ALWAYS)
-        if im.begin(
+        if begin_with_margin(
             f"{self.title} destination",
             flags=im.WindowFlags.NO_TITLE_BAR | im.WindowFlags.NO_RESIZE,
         ):
@@ -805,7 +829,7 @@ class ToolHubApp(ImApp):
         self.child_box = (left, header, max(1.0, width - left), max(1.0, height - header - BAR))
         im.set_next_window_pos((left, height - BAR), im.Cond.ALWAYS)
         im.set_next_window_size((width - left, BAR), im.Cond.ALWAYS)
-        if im.begin(
+        if begin_with_margin(
             f"{self.title} status", flags=im.WindowFlags.NO_TITLE_BAR | im.WindowFlags.NO_RESIZE
         ):
             forward = tr("Stop" if self.fast_forwarding else self.fast_forward_caption)
@@ -815,7 +839,7 @@ class ToolHubApp(ImApp):
             captions += [tr("Finish")] if self.show_finish() else []
             gap = im.get_style().item_spacing[0]
             row = sum(button_width(text) + gap for text in captions)
-            buttons_x = max(120.0, width - left - row - gap)
+            buttons_x = max(120.0, im.get_content_region_avail()[0] - row)
             im.text_ellipsis(tr(self.status), buttons_x - 2.0 * im.get_style().item_spacing[0])
             self.item_rects["status"] = im.get_item_rect()
             im.same_line(buttons_x)
@@ -888,11 +912,11 @@ class ToolHubApp(ImApp):
 
     def _header_height(self, width: float) -> float:
         """The header's height in a pane *width* wide: the name's row and the whole description."""
-        inset = 6.0  # what a window keeps free around its content
+        side, top = WINDOW_MARGIN
         text = im.calc_text_size(
-            self._header_text()[0] or " ", wrap_width=max(1.0, width - 2.0 * inset)
+            self._header_text()[0] or " ", wrap_width=max(1.0, width - 2.0 * side)
         )[1]
-        return max(HEADER, 2.0 * inset + im.get_frame_height_with_spacing() + text)
+        return max(HEADER, 2.0 * top + im.get_frame_height_with_spacing() + text)
 
     def _rail(self, left: float) -> None:
         """The rail unfolded: help, guide, example, mode, the search field and the steps by name."""
@@ -949,7 +973,7 @@ class ToolHubApp(ImApp):
             if im.selectable(
                 tr(panel["name"]) + _marker(panel) + "##" + panel["role"],
                 self.selected == panel["role"],
-                size=(left - 8, 28),
+                size=(im.get_content_region_avail()[0], 28),
                 icon=panel.get("icon"),
             ):
                 self.select(panel["role"])
@@ -1062,7 +1086,10 @@ class ToolHubApp(ImApp):
                 release(key, "", 0)
 
     def animating(self):
-        return super().animating() or self.building or bool(self.child and self.child.animating())
+        # a walk (Run remaining, Next) goes on by the frames that ask whether the step is done
+        busy = self.building or self.fast_forwarding or self._pending_next
+        busy = busy or bool(getattr(self, "example_busy", False))  # its example is being made
+        return bool(super().animating() or busy or (self.child and self.child.animating()))
 
     def next_frame_in(self):
         delays = [super().next_frame_in()]

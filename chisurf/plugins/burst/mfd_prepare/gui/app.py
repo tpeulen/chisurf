@@ -24,6 +24,7 @@ from chisurf.core.plugin.workspace_input import (
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
 from chisurf.emtk.jobs import SnapshotJob
 from chisurf.plugins.emtk_layout import (
+    begin_with_margin,
     button_row,
     layout_spec,
     path_line,
@@ -289,7 +290,7 @@ class MfdPrepareApp(TourTarget, ImApp):
         im.set_next_window_pos((0.0, 0.0), im.Cond.ALWAYS)
         im.set_next_window_size((width, height), im.Cond.ALWAYS)
         flags = im.WindowFlags.NO_TITLE_BAR | im.WindowFlags.NO_RESIZE | im.WindowFlags.NO_MOVE
-        if im.begin("##mfd_prepare", (0.0, 0.0, width, height), flags):
+        if begin_with_margin("##mfd_prepare", (0.0, 0.0, width, height), flags):
             self.form_state.rects.clear()
             self.draw_toolbar(width)
             draw_form(self.spec, self.panel, self.form_state, titles=True)

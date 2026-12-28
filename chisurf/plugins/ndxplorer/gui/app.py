@@ -247,6 +247,8 @@ def _add_guide(app):
 
             x, y, w, h = self.app.plot_boxes.get("map", (0.0, 0.0, 0.0, 0.0))
             guide_feature_rects.pop("load_example", None)
+            if getattr(self.app, "workflow_step", False):
+                return  # the workflow has the example, and hands its bursts over
             # The tour's example step keeps the button within reach once a table is open (the step is
             # done on arrival, and the example stays one press away), so a walk that started on a
             # table of the user's own never points at a control that is not there.

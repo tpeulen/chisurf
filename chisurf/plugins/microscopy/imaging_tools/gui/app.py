@@ -25,11 +25,12 @@ from chisurf.emtk.background_build import BackgroundBuild, draw_opening
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
 from chisurf.emtk.plugin_icons import entry_icon
 from chisurf.emtk.side_rail import SideRail
-from chisurf.emtk.tool_hub import BAR, mark_step, start_step_guide
+from chisurf.emtk.tool_hub import BAR, draw_step_help, mark_step
 from chisurf.plugins.core.setup_channel_definition.gui.model import default_settings
 from chisurf.plugins.emtk_layout import (
     action_button,
     action_caption,
+    begin_with_margin,
     button_width,
     same_line_or_wrap,
     window_size,
@@ -715,7 +716,8 @@ class ImagingToolsApp(ImApp):
         self.item_rects.clear()
         im.set_next_window_pos((0, 0), im.Cond.ALWAYS)
         im.set_next_window_size((left, height), im.Cond.ALWAYS)
-        opened = im.begin(label("Imaging Tools"), flags=im.WindowFlags.NO_RESIZE)
+        begin = im.begin if self.rail.folded else begin_with_margin
+        opened = begin(label("Imaging Tools"), flags=im.WindowFlags.NO_RESIZE)
         if opened and self.rail.folded:
             for entry in self.entries:
                 if self.rail.item(
@@ -785,7 +787,7 @@ class ImagingToolsApp(ImApp):
         )
         im.set_next_window_pos((left, 0), im.Cond.ALWAYS)
         im.set_next_window_size((width - left, header_h), im.Cond.ALWAYS)
-        if im.begin(
+        if begin_with_margin(
             "Imaging tool description", flags=im.WindowFlags.NO_TITLE_BAR | im.WindowFlags.NO_RESIZE
         ):
             if entry:
@@ -833,31 +835,20 @@ class ImagingToolsApp(ImApp):
 
     def _draw_step_help(self):
         """Step help and Step guide beside the step's name (the step itself draws no header)."""
-        child = self.child
-        if child is None:
-            return
-        if getattr(child, "help_window", None) is not None:
-            im.same_line()
-            if action_button("step_help", id="tool_help"):
-                child.help_window.show()
-            self.item_rects["tool_help"] = im.get_item_rect()
-        if getattr(child, "tour", None) is not None:
-            im.same_line()
-            if action_button("step_guide", id="tool_guide"):
-                start_step_guide(child)
-            self.item_rects["tool_guide"] = im.get_item_rect()
+        if self.child is not None:
+            draw_step_help(self.child, self.item_rects)
 
     def _draw_step_bar(self, left, width, height):
         """The status and Back / Run remaining / Next at the bottom right, as in every workflow window."""
         im.set_next_window_pos((left, height - BAR), im.Cond.ALWAYS)
         im.set_next_window_size((width - left, BAR), im.Cond.ALWAYS)
-        if im.begin(
+        if begin_with_margin(
             "Imaging tools status", flags=im.WindowFlags.NO_TITLE_BAR | im.WindowFlags.NO_RESIZE
         ):
             forward = label("Stop") if self._ff_queue else label("Run remaining")
             gap = im.get_style().item_spacing[0]
             row = sum(button_width(t) + gap for t in (label("Back"), forward, label("Next")))
-            buttons_x = max(120.0, width - left - row - gap)
+            buttons_x = max(120.0, im.get_content_region_avail()[0] - row)
             im.text_ellipsis(self.status, buttons_x - 2.0 * gap)
             self.item_rects["status"] = im.get_item_rect()
             im.same_line(buttons_x)

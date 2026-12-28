@@ -437,14 +437,14 @@ class PdaHistogramApp(ReaderSettingsApp):
         from emtk.view_form import draw_form
 
         from chisurf.emtk.advanced import advanced_mode, draw_toggle
-        from chisurf.plugins.emtk_layout import tool_header
+        from chisurf.plugins.emtk_layout import begin_with_margin, tool_header
 
         self._deliver()
         viewport = im.get_main_viewport()
         box = (*viewport.pos, *viewport.size)
         flags = im.WindowFlags.NO_TITLE_BAR | im.WindowFlags.NO_MOVE | im.WindowFlags.NO_RESIZE
         self.form.rects.clear()
-        im.begin("##pda-histogram", box, flags=flags)
+        begin_with_margin("##pda-histogram", box, flags=flags)
         im.begin_child("##pda-histogram-form")
         tool_header(self, separator=False)
         im.same_line()

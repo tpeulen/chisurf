@@ -20,7 +20,8 @@ from emtk.i18n import mark, tr
 from chisurf.emtk.background_build import BackgroundBuild, draw_opening
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
 from chisurf.emtk.plugin_icons import entry_icon
-from chisurf.plugins.emtk_layout import action_button, tool_header, window_size
+from chisurf.emtk.tool_hub import draw_step_help, mark_step
+from chisurf.plugins.emtk_layout import begin_with_margin, tool_header, window_size
 
 HERE = Path(__file__).resolve().parent
 
@@ -44,7 +45,7 @@ ENTRIES = [
 #: Width of the tool list: wide enough for "Docking & Screening" with its icon at the default font.
 NAV_WIDTH = 190.0
 #: Height of the strip naming the selected tool.
-HEADER = 86.0
+HEADER = 62.0
 
 
 class FretApp(ImApp):
@@ -102,7 +103,9 @@ class FretApp(ImApp):
                 made, exc = self._prebuilt.pop(name, (None, None))
                 if exc is not None:
                     raise exc
-                self.children[name] = made if made is not None else self._make(entry["emtk"])
+                child = made if made is not None else self._make(entry["emtk"])
+                mark_step(child)  # its help, guide and example are in the strip above it
+                self.children[name] = child
             except Exception as exc:  # noqa: BLE001 - surface child load errors inline
                 self.error = f"{tr('Tool unavailable')}: {exc}"
             else:
@@ -162,8 +165,8 @@ class FretApp(ImApp):
         entry = self._entry(self.selected)
         im.set_next_window_pos((0, 0), im.Cond.ALWAYS)
         im.set_next_window_size((NAV_WIDTH, height), im.Cond.ALWAYS)
-        if im.begin(tr(self.TITLE), flags=im.WindowFlags.NO_RESIZE):
-            tool_header(self)  # of this collection; each tool below has its own
+        if begin_with_margin(tr(self.TITLE), flags=im.WindowFlags.NO_RESIZE):
+            tool_header(self)  # of this collection; the tool's own are in the strip above it
             for panel in self.entries:
                 if im.selectable(
                     tr(panel["name"]),
@@ -178,10 +181,12 @@ class FretApp(ImApp):
 
         im.set_next_window_pos((NAV_WIDTH, 0), im.Cond.ALWAYS)
         im.set_next_window_size((max(1.0, width - NAV_WIDTH), HEADER), im.Cond.ALWAYS)
-        if im.begin(
+        if begin_with_margin(
             "Tool description", flags=im.WindowFlags.NO_TITLE_BAR | im.WindowFlags.NO_RESIZE
         ):
-            im.heading(tr(entry["name"]), level=2)
+            im.text_unformatted(tr(entry["name"]))
+            if self.child is not None:
+                draw_step_help(self.child, self.item_rects, example=True)
             im.push_text_wrap_pos()
             im.text_wrapped(tr(entry["description"]))
             im.pop_text_wrap_pos()
@@ -198,7 +203,7 @@ class FretApp(ImApp):
             im.set_next_window_size(
                 (max(1.0, width - NAV_WIDTH - 32), max(1.0, height - HEADER - 32)), im.Cond.ALWAYS
             )
-            if im.begin(
+            if begin_with_margin(
                 "Tool status", flags=im.WindowFlags.NO_TITLE_BAR | im.WindowFlags.NO_RESIZE
             ):
                 im.heading(tr("Tool unavailable"), level=2)

@@ -118,6 +118,18 @@ def test_run_remaining_passes_a_step_the_user_switched_off_without_a_word(opened
     assert hub.status == "Done: 1. Load, 3. Merge."
 
 
+def test_a_walk_keeps_the_window_drawing_until_it_ended(opened):
+    """The walk goes on by the frames that ask whether the step is done: a window that sleeps while a
+    step works (one that does not animate by itself) stood still until the mouse moved."""
+    hub, drv = opened({"load": Step(frames=6), "merge": Step()})
+    drv.draw(3)
+    assert not hub.animating()
+    drv.click(hub.item_rects["fast_forward"])
+    assert hub.fast_forwarding and hub.animating()
+    drv.draw(20)
+    assert not hub.fast_forwarding and not hub.animating()
+
+
 def test_the_example_is_offered_by_the_hub_and_grey_while_it_is_made(opened):
     hub, drv = opened({"load": Step()})
     assert "example" not in hub.item_rects  # a hub without an example shows no button
@@ -135,6 +147,7 @@ def test_the_example_is_offered_by_the_hub_and_grey_while_it_is_made(opened):
     drv.click(hub.item_rects["example"])
     assert hub.loads == 1
     hub.example_busy = True
+    assert hub.animating()  # and the window looks for it by itself
     drv.draw(1)
     drv.click(hub.item_rects["example"])
     assert hub.loads == 1

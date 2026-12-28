@@ -14,7 +14,7 @@ from typing import Any
 from emtk import im
 from emtk.i18n import tr
 
-from chisurf.plugins.emtk_layout import layout_spec
+from chisurf.plugins.emtk_layout import begin_with_margin, layout_spec
 
 from .app_base import ImagingToolApp
 from .editors import DetectorEditorMixin, PlaneMixin
@@ -225,7 +225,7 @@ class PixelToolApp(DetectorEditorMixin, PlaneMixin, ImagingToolApp):
             x, y, w, h = box
             im.set_next_window_pos((x, y), im.Cond.ALWAYS)
             im.set_next_window_size((w, NDX_BAR), im.Cond.ALWAYS)
-            if im.begin(f"{self.TITLE} navigation", flags=im.WindowFlags.NO_TITLE_BAR):
+            if begin_with_margin(f"{self.TITLE} navigation", flags=im.WindowFlags.NO_TITLE_BAR):
                 if im.button(tr("Back to the maps")):
                     self.view_ndx = False
                 im.set_item_tooltip(tr("Return to the maps; ndX keeps its selection."))
