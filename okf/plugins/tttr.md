@@ -213,3 +213,40 @@ Measured with an 18 M photon PTU, 12 s after handing it to the tool (longest sta
 - Open: `TTTR.acquisition_time` in tttrlib copies all macro times twice for one difference.
 - Measure: what is left of the stalls (0.3 s, once): first imports and the mmfdb
   client's start.
+
+## Writing photon files (2026-12-28)
+
+**A record holds a limited number of micro-time channels.** tttrlib stores a larger micro time as the
+largest one the record can hold, without a message:
+
+| Format | Channels | Markers |
+| --- | --- | --- |
+| PTU, HT3 | 32768 | yes |
+| SPC-130, SPC-600_4096 | 4096 | SPC-130 only |
+| SPC-600_256 | 256 | no |
+| SM, CZ-RAW, T2 records | none | no (T2: yes) |
+| Photon-HDF5, PTO | 65536 | yes |
+
+An HT3 file with 32768 channels written as SPC-130 had 27 % of its photons in channel 4095.
+
+Rules for a tool that writes photons:
+
+- Write through `staging.save_tttr(tttr, path, container)`. It refuses micro times that do not fit and
+  raises when the write failed; `TTTR.write` answers a failure with `False`, which nobody read.
+- A tool that changes the format joins channels first: `micro_time.largest_storable_micro_time(header)`
+  gives the width, *Split and convert* (`_fit_photons`) is the example. It says what it joined or left out.
+- Delete or replace an original only after the new file was read back (`_check_written`), and keep it
+  if the new format holds less.
+- An `.spc` file says nothing about the width of its micro-time channel. Without the `.set` file beside
+  it a reader takes macro clock / 4096.
+
+**Count rates.** The time runs from the first to the last photon, so a part of a longer measurement
+has its own length. File type, clock and linearisation come from the setup, in the window and on the
+command line (`counting.reading_of`). A mean rate above 10 MHz is named: no detector counts that, the
+file was read as another type.
+
+### Where to pick this up
+
+- The devices record through libphacq. Its `.spc` writer ignores a failed write (`spc_writer.cpp`), its
+  PTU writer a failed close (`ptu_writer.cpp`): on a full disk the last records are missing without a
+  message. To be repaired there.
