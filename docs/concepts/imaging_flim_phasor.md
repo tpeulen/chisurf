@@ -40,7 +40,7 @@ pixel; the **lifetime image** is a summary of the *shape* of each pixel's decay.
 For a single fluorescing species the decay is a mono-exponential
 $I(t) = I_0\,e^{-t/\tau}$, and $\tau$ (a few ns) is the observable. Real pixels mix
 species, so the decay is multi-exponential and a single "lifetime" is only an
-apparent, intensity-weighted average. Two routes summarize a pixel:
+apparent, fluorescence-weighted average. Two routes summarize a pixel:
 
 - **Fitting** — fit each pixel's decay to an exponential model (ChiSurf's
   per-pixel maximum-likelihood tools). Accurate, but slow, and it needs enough
@@ -149,7 +149,7 @@ $\tau_\varphi$ is constant along a ray from the origin (**iso-phase** line), $\t
 along an arc centred on the origin (**iso-modulation** arc); both lines cross on the
 semicircle at the lifetime they name. On the circle $\tau_\varphi = \tau_M = \tau$.
 Inside it, for any mixture of exponentials, $\tau_\varphi < \tau_M$
-{cite}`jameson1984`, and neither equals the intensity-weighted mean lifetime. A
+{cite}`jameson1984`, and neither equals the fluorescence-weighted mean lifetime. A
 50:50 photon mixture of 0.6 ns and 5 ns at 80 MHz reads $\tau_\varphi = 1.17$ ns and
 $\tau_M = 2.58$ ns, against a mean of 2.8 ns. The gap between the two is itself a
 heterogeneity readout; a single "phasor lifetime" quoted without saying which is

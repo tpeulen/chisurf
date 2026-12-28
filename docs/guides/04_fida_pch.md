@@ -45,8 +45,8 @@ volume, no brightness profile. **Load TTTR** → set **Channels**, **Bin Time**
 and the **Micro Time** window → **Compute PCH** draws the intensity trace (top)
 and the histogram (bottom); **Components** and the ε/⟨N⟩ start values (one
 table row per species, double click a cell to edit) set the fit, the two
-vertical lines on the histogram the fit range, and **Fit Model** runs it. The
-tool is an emtk window: **Help** explains the settings, **Guide** walks through
+vertical lines on the histogram the fit range, and **Fit Model** runs it. In
+the tool's window, **Help** explains the settings, **Guide** walks through
 load, compute and fit, and a photon file dropped on the window is loaded.
 
 ```{figure} figures/04_pch_tool.png

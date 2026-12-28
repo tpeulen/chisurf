@@ -170,7 +170,7 @@ limit; it comes from the uneven background and from the different ways the two p
 by `label` into each measurement's container, one row per region.
 **Region MLE**, the next entry in the Image Tools list, fits a lifetime per region from its
 pixels' photons. The table can also be exported, or read by any tool that reads
-the region contract.
+regions.
 
 ## 6. From a script and the command line
 

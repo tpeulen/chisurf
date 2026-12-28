@@ -31,7 +31,7 @@ calibration and the fit stay in sync.
 
 ## Launching
 
-ndX is an emtk application: one window, drawn the same way on the desktop, in
+ndX is one window, drawn the same way on the desktop, in
 ChiSurf and in a browser tab. It runs standalone or connected to a ChiSurf RPC
 server (the latter enables the analysis {ref}`bridges <concept-md-bridges>`;
 phasor analysis needs no ChiSurf, see [Phasor plots](#phasor-plots-are-overlays)):
@@ -55,7 +55,7 @@ is one burst; each numeric column is a selectable axis.
 (guide-ndx-in-chisurf)=
 ### ndX in ChiSurf
 
-In ChiSurf, **Tools → Views → ndX** (the ribbon button) opens the same emtk
+In ChiSurf, **Tools → Views → ndX** (the ribbon button) opens the same
 application in a ChiSurf window. Messages ("Loaded 500 rows from …", what a
 fit or a save did) appear in the **status bar** along the window's bottom edge,
 with the axes — and, over the map, the point under the pointer — at its right. So do the tools that hand ndX a table: the

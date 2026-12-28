@@ -519,7 +519,7 @@ the commonest cases, not an exotic one.
 ## The numbers you actually publish
 
 Nobody publishes an amplitude. What leaves ChiSurf is a **derived quantity** — a
-FRET efficiency, a species- or fluorescence-averaged lifetime, a distance — each
+FRET efficiency, a species- or fluorescence-weighted lifetime, a distance — each
 a function $g(\theta)$ of the fitted parameters, and each printed for years as a
 bare number with no error bar at all. The uncertainty was never absent; it was
 simply never carried across $g$.

@@ -278,7 +278,7 @@ background term, give the same lifetime bias and spread
 ## Average lifetimes and fractions
 
 A multi-exponential decay has **two inequivalent averages**. The
-species-averaged (amplitude-weighted) lifetime,
+species-weighted lifetime (weighted by the amplitudes),
 
 $$
 \langle\tau\rangle_x = \frac{\sum_i a_i\tau_i}{\sum_i a_i},

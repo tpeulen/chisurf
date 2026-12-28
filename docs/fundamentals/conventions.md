@@ -121,8 +121,8 @@ times in microseconds and focus sizes in micrometres
 | Decay amplitude of species $i$ | $a_i$ | `x…` | $\alpha_i$, $A_i$, $B_i$ |
 | Species fraction | $x_i = a_i/\sum_j a_j$ | `x…` | $\alpha_i$ (normalized) |
 | Intensity fraction | $f_i = a_i\tau_i/\sum_j a_j\tau_j$ | — | $\beta_i$ |
-| Species-weighted average | $\langle\tau\rangle_x$ | `<tau>x` | $\bar\tau$, $\tau_\text{amp}$, $\langle\tau\rangle_1$ |
-| Fluorescence-weighted average | $\langle\tau\rangle_F$ | `<tau>F` | $\tau_\text{int}$, $\langle\tau\rangle_2$ |
+| Species-weighted average | $\langle\tau\rangle_x$ | `<tau>x` | $\bar\tau$, $\tau_\text{amp}$, $\langle\tau\rangle_1$; "species-averaged", "amplitude-weighted" |
+| Fluorescence-weighted average | $\langle\tau\rangle_F$ | `<tau>F` | $\tau_\text{int}$, $\langle\tau\rangle_2$; "fluorescence-averaged", "intensity-weighted" |
 
 :::{warning}
 $\tau_0$ is used in the literature both for the natural lifetime $1/\Gamma$ and
@@ -221,8 +221,8 @@ multiparameter experiment:
 ## Units
 
 Every number ChiSurf holds is a plain number in a fixed unit. Nothing carries a
-unit with it and nothing converts behind your back, so the table below is the
-whole contract — a value you type into a field, read off a plot or find in a
+unit with it and nothing converts behind your back, so the table below is
+complete — a value you type into a field, read off a plot or find in a
 file is in the unit given here.
 
 | Quantity | Unit |

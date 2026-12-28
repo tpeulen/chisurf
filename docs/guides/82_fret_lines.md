@@ -46,7 +46,7 @@ fold reveals the expert tabs **Components**, **Sweep**, **FRET lines** and the
 **Live model editor** of the selected component (a tab appears once it was
 opened). The middle holds two plots: **FRET line** ($E$ against
 $\langle\tau\rangle_F$) and **τ_X(τ_F)** (species- against
-fluorescence-averaged lifetime, with the grey diagonal $\tau_X = \tau_F$); the
+fluorescence-weighted lifetime, with the grey diagonal $\tau_X = \tau_F$); the
 wheel zooms and a drag pans them. The **Actions** bar at the bottom (**Add FRET
 line**, **Save CSV**, **Push to ndX**, **Help**, **Guide**) stays visible
 whatever tab is open. **Guide** walks through a static and a dynamic line. The
@@ -151,7 +151,7 @@ convolved.
 5. **Min**, **Max**, **log** (logarithmic spacing, both limits > 0) and
    **Points**.
 6. **τ_D0 (ns)**: the reference for $E = 1 - \langle\tau\rangle_x/\tau_{D(0)}$.
-   Set it to the species-averaged donor-only lifetime measured on your sample.
+   Set it to the species-weighted donor-only lifetime measured on your sample.
    **0** takes it from the donor of the first FRET component. A line built
    only from *Lifetime* components has no donor to take it from, so it needs
    an explicit τ_D0 or it comes out as NaN.
@@ -192,8 +192,8 @@ bows out to longer lifetimes in between. At a 50:50 mixture it is at τ_F = 2.96
 found in that gap exchanges within the burst duration.
 
 The **τ_X(τ_F)** plot shows the same information as a conversion curve. Its
-distance from the dashed diagonal is how much the fluorescence-averaged
-lifetime from a burst fit overstates the species-averaged lifetime that
+distance from the dashed diagonal is how much the fluorescence-weighted
+lifetime from a burst fit overstates the species-weighted lifetime that
 determines $E$.
 
 The **FRET lines** tab lists every computed line with its colour. Untick **Show** to

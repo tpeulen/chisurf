@@ -169,7 +169,7 @@ What ends up in the transcript as a picture:
   format. matplotlib is not a ChiSurf dependency: install it into the
   environment to plot this way.
 * **Anything that draws itself** — an object with `_repr_png_` or `_repr_svg_`
-  (an emtk or chiplot figure, a PIL image) shows as its picture. HTML-only
+  (a figure of ChiSurf, a PIL image) shows as its picture. HTML-only
   objects show as their text.
 * **Arrays** — `display(arr)` draws a 2-D array as a grey image (minimum to
   maximum) and an `(h, w, 3)` / `(h, w, 4)` array as RGB(A). A trailing `arr`

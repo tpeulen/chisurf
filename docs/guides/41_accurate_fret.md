@@ -66,7 +66,7 @@ A legacy `.bur` file is read as logical bursts, using the same reader as Burst
 Browser. Its companion columns join by physical position before the format’s
 padding rows are removed. Genuine zero-valued or nonfinite burst records remain
 in their original order; they are not discarded to make calibration look
-cleaner. Generic CSV/NPZ and container-run inputs keep their own reader contracts.
+cleaner. CSV, NPZ and container inputs are read by their own readers.
 
 Removing format padding changes which observations enter calibration, so the
 factors and population thresholds are re-estimated. A corrected population

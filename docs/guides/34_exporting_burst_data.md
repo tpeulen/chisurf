@@ -198,6 +198,6 @@ collapsed, which a screenshot of an empty table would not have told you.
 
 - {src}`chisurf/plugins/burst/burst_h2mm/core/export.py`, `chisurf/plugins/core/formats/fluorescence/legacy_export.py`, `chisurf/plugins/core/legacy_export/`, `chisurf/plugins/burst/bid_to_analysis/`.
 - What the legacy export writes and loses: {doc}`../concepts/legacy_export`.
-- The companion contract the export keeps: `okf/subsystems/burst-companions.md`.
+- The rules the export keeps for companion files: `okf/subsystems/burst-companions.md`.
 - What the index ranges being exported mean: [timestamps and bursts](33_timestamps_and_bursts.md).
 - The analysis that produces the `State` column: [H2MM](19_h2mm_hidden_markov.md).

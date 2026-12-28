@@ -145,7 +145,7 @@ A run returns:
 - the **donor decay** (and the FRET decay with an acceptor), on the time axis
   of the histogram;
 - the **donor quantum yield** relative to the unquenched dye (1 without
-  quenchers), the species-averaged lifetime $\tau_x$ = QY × $\tau_0$ and the
+  quenchers), the species-weighted lifetime $\tau_x$ = QY × $\tau_0$ and the
   mean photon arrival time. For *equilibrium* and *pde* the result also carries
   the exact $\tau_x$, $\tau_F$ and the static and fast-exchange limits
   (`ensemble_lifetimes`);
