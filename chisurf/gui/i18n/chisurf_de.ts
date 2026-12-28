@@ -87071,6 +87071,18 @@ s (κ): structure parameter (z0 / w0)</source>
             <source>C/C0 is the number of acceptors within R0 of a donor, the fitted quantity. R0 defines C0 and gives the density. τD(0) is the donor lifetime that belongs to R0; it is not tied to the lifetimes of the box Lifetimes.</source>
             <translation>C/C0 ist die Zahl der Akzeptoren im Abstand R0 um einen Donor, die angepasste Größe. R0 legt C0 fest und ergibt die Dichte. τD(0) ist die Donor-Lebensdauer, die zu R0 gehört; sie ist nicht an die Lebensdauern im Feld „Lebensdauern“ gekoppelt.</translation>
         </message>
+        <message>
+            <source>Add up all frames of the scan and fit one image. Off: every frame is fitted on its own and needs the minimum photons by itself.</source>
+            <translation>Alle Bilder des Scans addieren und ein Bild anpassen. Aus: Jedes Bild wird für sich angepasst und braucht allein die Mindestzahl an Photonen.</translation>
+        </message>
+        <message>
+            <source>How the photons are sorted into pixels. auto and fast: all at once; loop: pixel by pixel, slow, for comparison. The result is the same.</source>
+            <translation>Wie die Photonen den Pixeln zugeordnet werden. auto und fast: alle auf einmal; loop: Pixel für Pixel, langsam, zum Vergleich. Das Ergebnis ist dasselbe.</translation>
+        </message>
+        <message>
+            <source>Sum frames</source>
+            <translation>Bilder summieren</translation>
+        </message>
     </context>
     <context>
         <name>SimulationSetup</name>
