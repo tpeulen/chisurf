@@ -178,9 +178,10 @@ def test_read_burst_analysis_skips_json_sidecar_and_isolates_bi4_bur(tmp_path, m
     import json
 
     from chisurf.plugins.burst.burst_bva.core import computation as bva_core
+    from chisurf.plugins.core.formats import staging
 
     # Stub TTTR loading — we are testing the table read, not real photon files.
-    monkeypatch.setattr(bva_core.tttrlib, "TTTR", lambda *a, **k: object())
+    monkeypatch.setattr(staging, "open_tttr", lambda *a, **k: object())
 
     run = tmp_path / "run"
     (run / "bi4_bur").mkdir(parents=True)

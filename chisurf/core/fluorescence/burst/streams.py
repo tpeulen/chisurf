@@ -38,15 +38,24 @@ from tttrlib import (
     setup_micro_time_resolution,
 )
 
-from chisurf.core.fluorescence.detector_names import detector_of_role
+from chisurf.core.fluorescence.detector_names import (
+    ACCEPTOR,
+    DONOR,
+    detector_of_role,
+    emission,
+    excitation,
+    role,
+)
 from chisurf.core.fluorescence.excitation import windows_message, windows_preflight
 
 __all__ = [
     "FULL_MICRO_TIME",
+    "FretPairMissing",
     "fret_pair_from_workflow",
     "gates_record",
     "preflight_detectors",
     "ranges_in_data",
+    "require_fret_pair",
     "stream_detectors",
     "window_checks",
     "window_warnings",
@@ -61,8 +70,9 @@ def fret_pair_from_workflow(workflow_context: Mapping | None) -> dict[str, Any]:
 
     The pair is the detectors that play the donor and the FRET acceptor by name
     (:func:`~chisurf.core.fluorescence.detector_names.role`), wherever the setup lists them; a
-    role no name tells is the first detector left. Their gates are converted to the engines'
-    inclusive ranges (an ungated detector reads :data:`FULL_MICRO_TIME`).
+    role no name tells is the first detector left whose name does not say that it is something
+    else. Their gates are converted to the engines' inclusive ranges (an ungated detector reads
+    :data:`FULL_MICRO_TIME`).
 
     Returns
     -------
@@ -73,6 +83,9 @@ def fret_pair_from_workflow(workflow_context: Mapping | None) -> dict[str, Any]:
         for :func:`preflight_detectors`), the settings keywords (``donor_channels``,
         ``donor_micro_time_ranges``, ``acceptor_*``, ``file_type``) for the engine's settings
         dataclass, and the channel width the gates are in (``None``: the setup does not say).
+        A role the setup has no detector for has no channels (``[]``), which
+        :func:`require_fret_pair` refuses; without any detectors the keywords are absent and the
+        engine's own defaults apply.
     """
     channel_settings = dict((workflow_context or {}).get("channel_settings") or {})
     detectors = {
@@ -83,38 +96,70 @@ def fret_pair_from_workflow(workflow_context: Mapping | None) -> dict[str, Any]:
     reading = channel_settings.get("tttr_reading") or {}
     names = _fret_pair_names(detectors)
     settings: dict[str, Any] = {}
-    for role, name, default in (
-        ("donor", names[0] if names else None, [0, 8]),
-        ("acceptor", names[1] if len(names) > 1 else None, [1, 9]),
-    ):
-        if name is None:
-            continue
-        det = detectors[name]
-        settings[f"{role}_channels"] = [int(c) for c in det.get("chs", default)]
-        settings[f"{role}_micro_time_ranges"] = ranges_to_inclusive(
+    for part, name in names.items() if detectors else ():
+        det = detectors[name] if name is not None else {}
+        settings[f"{part}_channels"] = [int(c) for c in det.get("chs") or []]
+        settings[f"{part}_micro_time_ranges"] = ranges_to_inclusive(
             det.get("micro_time_ranges")
         ) or [FULL_MICRO_TIME]
     if reading.get("file_type"):
         settings["file_type"] = str(reading["file_type"])
     width = setup_micro_time_resolution(channel_settings)
     return {
-        "names": tuple((names + ["donor", "acceptor"][len(names) :])[:2]),
+        "names": tuple(name or part for part, name in names.items()),
         "detectors": detectors,
         "settings": settings,
         "micro_time_resolution_ps": width * 1e12 if width else None,
     }
 
 
-def _fret_pair_names(detectors: Mapping[str, Any]) -> list[str]:
-    """The donor and the FRET acceptor of *detectors*, in that order (fewer than two: what is there)."""
-    named = {
-        role: detector_of_role(detectors, role) for role in ("donor", "acceptor", "acceptor_direct")
-    }
-    left = [n for n in detectors if n not in named.values()]
-    if named["acceptor_direct"] is not None:
-        left.append(named["acceptor_direct"])  # the last choice for a role nothing else plays
-    pair = [named[role] or (left.pop(0) if left else None) for role in ("donor", "acceptor")]
-    return [n for n in pair if n is not None]
+def _fret_pair_names(detectors: Mapping[str, Any]) -> dict[str, str | None]:
+    """The donor and the FRET acceptor of *detectors*; ``None``: the setup has none."""
+    donor = detector_of_role(detectors, "donor")
+    acceptor = detector_of_role(detectors, "acceptor")
+    left = [n for n in detectors if role(n) is None]
+    if donor is None and left:
+        donor = left.pop(0)
+    if acceptor is None:
+        acceptor = next((n for n in left if _may_be_acceptor(n, donor)), None)
+    return {"donor": donor, "acceptor": acceptor}
+
+
+def _may_be_acceptor(name: str, donor: str | None) -> bool:
+    """Whether *name* does not rule out a FRET acceptor of *donor*: an ``E|X`` name does when it is
+    excited directly (``Y|Y``) or by another colour than the donor (``G|B`` beside ``G|G``)."""
+    colour = excitation(name)
+    if colour is None:
+        return True
+    return emission(name) != colour and excitation(donor or "") in (None, colour)
+
+
+class FretPairMissing(ValueError):
+    """The donor or the FRET acceptor of a two-colour analysis has no routing channels."""
+
+
+def require_fret_pair(
+    donor_channels: Sequence[int] | None, acceptor_channels: Sequence[int] | None, analysis: str
+) -> None:
+    """Refuse *analysis* when the donor or the FRET acceptor has no routing channels.
+
+    A setup with ``G|G`` alone has no acceptor. Channels taken from anywhere else (a tool's own
+    defaults, the donor a second time) give numbers that look like a result.
+    """
+    missing = [
+        text
+        for text, channels in (
+            (f"donor ({DONOR})", donor_channels),
+            (f"acceptor ({ACCEPTOR})", acceptor_channels),
+        )
+        if not channels
+    ]
+    if missing:
+        raise FretPairMissing(
+            f"{analysis} compares donor and acceptor photons, and the detector setup has no "
+            f"{' and no '.join(missing)} detector. Add it to the setup and search the bursts "
+            "again, or give its routing channels."
+        )
 
 
 def ranges_in_data(

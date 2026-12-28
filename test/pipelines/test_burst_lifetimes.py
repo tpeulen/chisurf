@@ -73,7 +73,7 @@ def test_lifetimes_with_irf_buffer_and_reference_dye(hub, workspace):
     (run,) = window.runs
     mle = window.open("mle")
     mle.fit_bursts(force=True)
-    window.settle(240.0)
+    window.settle()
 
     table = read_burst_analysis(run, "auto")[0]
     first, last = (np.asarray(table[f"{n} Photon"], int) for n in ("First", "Last"))
