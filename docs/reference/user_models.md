@@ -22,7 +22,7 @@ There are three ways, from the simplest to the most flexible:
 ## Typing an equation
 
 No file and no code are needed for a model that is a formula. Choose **Parse-Model** (TCSPC, FCS,
-PCF) or **Parse stopped-flow** as the model of the fit, pick the closest equation in **Model**, and
+PCF) as the model of the fit, pick the closest equation in **Model**, and
 change it in the field **f(x)** of the *Equation* box. The syntax is Python; `x` is the axis of the
 data, and every other name becomes a fit parameter in the table below when you leave the field. The
 equation is stored with the fit and with the project, so a saved fit opens with it on any computer.
@@ -117,8 +117,9 @@ A script does the same after `chisurf.core.experiments.bootstrap.ensure_experime
 which fills `chisurf.experiment`.
 
 The keys of `chisurf.experiment` are the names shown in the **Experiment** list: `TCSPC`, `FCS`,
-`PCF`, `Image correlation`, `PCH`, `PDA`, `MFD`, `DEER`, `Stopped flow`, `Modelling`, `Global`.
-Three more carry no models: `Single photon counting` (photon streams and their burst runs),
+`PCF`, `Image correlation`, `PCH`, `PDA`, `MFD`, `DEER`, `Modelling`. Two more keys are not in the
+list: `Global`, which holds the models that join several fits, and `Stopped flow`, which is not
+offered in this release. Three more carry no models: `Single photon counting` (photon streams and their burst runs),
 `Imaging` (photon and intensity images) and `Instrument setup`. Tools analyse those data, models do
 not fit them.
 
@@ -154,7 +155,7 @@ def my_callback():
   ChiSurf or use the Code face of section 4.
 - A model can refuse a dataset (`supports_data`); the **Model** list shows only the models that
   accept the selected dataset.
-- An error while the fit is created is shown in the status line and in the **Logging** dock, for
+- An error while the fit is created is shown in the status line and in the **Log** dock, for
   example *Can't instantiate abstract class … '_update_model'* when the method is missing.
 
 ---

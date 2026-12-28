@@ -347,8 +347,7 @@ sampling/2026-07-28_13-53-19/
 ```
 
 The chains are written as tab-separated text (`.er4`) or as an HDF5 table
-(`.h5`, one dataset per column), chosen in the **Chains** field of the fit
-controller's **⚙** settings or with `chain_format` (`optimization.sampling.chain_format` for the
+(`.h5`, one dataset per column), chosen in the **Chains** field behind **Settings…** in the Fit box or with `chain_format` (`optimization.sampling.chain_format` for the
 default). Text reads anywhere, which is why it is the default; HDF5 is about
 **three times smaller**, which is what matters once a run is long enough to be
 worth keeping — measured 0.60 MB against 0.20 MB for 3 × 2000 draws of a
@@ -503,8 +502,8 @@ symmetric, only that nothing has checked.
 
 ## 12. In the GUI
 
-The **Sample** button on the fit controller runs the same code on the server.
-Everything that configures the run sits behind **⚙** beside it — the sampler
+The **Sample…** button in the Fit box of the **Analysis** dock runs the same code.
+Everything that configures the run sits behind **Settings…** beside it — the sampler
 (`optimization.sampling.method`, `blocked` by default) and its own settings, the
 chain format, **Runs** and **Steps** (`n_runs`, `steps`; 10 and 1000 as shipped),
 and the optimiser tolerances. They are written to your settings, because they
@@ -515,8 +514,8 @@ fit (dataset, range, stored result).
 :name: fig-39-sampling-controls
 :width: 100%
 
-Left: the fit controller on the §1 fit — **Sample** starts the job. Right: the
-form **⚙** opens, with the sampler panel (which fields appear depends on the
+Left: the Fit box on the §1 fit — **Sample…** starts the job. Right: the
+form **Settings…** opens, with the sampler panel (which fields appear depends on the
 sampler chosen), the run length, and the optimiser.
 ```
 

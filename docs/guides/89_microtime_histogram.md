@@ -54,7 +54,7 @@ shown after computation.
 
 ## 2. Queue photons
 
-Without your own data, press **Generate synthetic demo**. It queues a
+Without your own data, press **Load example**. It queues a
 deterministic PTU with exactly **3,000 VV** and **1,500 VH** photons and selects
 the explicit synthetic VV/VH setup. Its generated header declares a 32 ps
 micro-time step and 25 ns macro-time clock; the known four-channel FWHM is

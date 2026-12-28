@@ -158,7 +158,7 @@ The linking scheme is a graph: parameters are nodes, links are directed edges,
 and the connected components are the quantities the analysis actually estimates.
 That is the same structure {ref}`the factor graph <concept-factor-graphs>`
 exposes numerically — the picture and the report are two views of one object.
-ChiSurf's **Tools › Views › Global View** (`chisurf/plugins/core/globalview/`)
+ChiSurf's **Tools → Views → Global View** (`chisurf/plugins/core/globalview/`)
 draws exactly that graph and lets it be edited; the same information appears as
 a link table, and both are views of one live state: a link made in either is a
 link in the fit. Free, linked and fixed parameters have distinct colours, and

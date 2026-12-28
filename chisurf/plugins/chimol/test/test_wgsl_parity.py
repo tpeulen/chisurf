@@ -9,6 +9,8 @@ and the routing and conventions of the pipelines added after it.
 
 from __future__ import annotations
 
+import re
+
 import numpy as np
 import pytest
 from chimol.render.depth_cue import FOG_OFF, fog_planes
@@ -38,6 +40,54 @@ def test_reset_runs_before_every_scene():
     """Every scene is replayed with the reset preamble, not just the first."""
     assert RESET and SCENES
     assert RESET[0] == "hide everything"
+
+
+def _lines_in_loops():
+    """``(file, line number, code, names of the file's arrays)`` for each line inside a loop of a shader."""
+    from chimol.render import wgpu_backend
+
+    for path in sorted(wgpu_backend.WGSL_DIR.glob("*.wgsl")):
+        text = path.read_text(encoding="utf-8")
+        arrays = set(re.findall(r"(\w+)\s*(?::|=)\s*array<", text))
+        loops, depth, opens = [], 0, False
+        for number, line in enumerate(text.splitlines(), start=1):
+            code = line.split("//")[0]
+            opens = opens or bool(re.search(r"\b(?:for|while|loop)\b", code))
+            if loops or opens:
+                yield path.name, number, code, arrays
+            for char in code:
+                if char == "{":
+                    depth += 1
+                    if opens:
+                        loops.append(depth)
+                        opens = False
+                elif char == "}":
+                    if loops and loops[-1] == depth:
+                        loops.pop()
+                    depth -= 1
+
+
+def test_no_shader_samples_with_a_gradient_in_a_loop():
+    """``textureSample`` in a loop: Metal and Vulkan draw it, browsers refuse the shader and
+    Direct3D may, because neighbouring pixels need not take the same number of steps."""
+    found = [
+        f"{name}:{number}"
+        for name, number, code, _arrays in _lines_in_loops()
+        if re.search(r"\btextureSample(?:Bias|Compare)?\s*\(", code)
+    ]
+    assert not found, "sample with textureSampleLevel here: " + ", ".join(found)
+
+
+def test_no_shader_writes_one_component_of_a_vector_by_a_variable_in_a_loop():
+    """``slab[axis] = ..`` in a loop: Direct3D's compiler refuses the shader, and a map shown as fog
+    was missing on every Windows computer. ``select`` with a comparison of the axes does the same."""
+    found = [
+        f"{name}:{number}"
+        for name, number, code, arrays in _lines_in_loops()
+        for target in re.findall(r"(?<![\w.])(\w+)\[\s*[a-z_]\w*\s*\]\s*[-+*/]?=[^=]", code)
+        if target not in arrays
+    ]
+    assert not found, "write the whole vector here: " + ", ".join(found)
 
 
 class TestLightRig:

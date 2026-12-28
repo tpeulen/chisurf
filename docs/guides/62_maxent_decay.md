@@ -11,7 +11,7 @@ This guide runs the **MaxEnt decay** tool to recover a *distribution* of decay
 times — or of distances — instead of two or three exponential components. The
 theory is in {ref}`concept-maximum-entropy`.
 
-**Open it:** *Spectroscopy ▸ Decay ▸ MaxEnt MEM*, or on its own with
+**Open it:** *Spectroscopy → Decay → MaxEnt MEM*, or on its own with
 `python -m chisurf.emtk --plugin maxent_decay`.
 
 Press **Guide** in the tool for a five-step walk through the buttons.
@@ -81,7 +81,7 @@ fit over it and the weighted residuals ($\chi^2_r = 1.04$, structureless; the
 status line under the buttons reads it out after every run): a good
 $\chi^2_r$ constrains the distribution far less than it looks like it should —
 the split short lobe here has the same $\chi^2_r$ as a single broad one would.
-**Fit nuisance** is off, and on data this clean it has nothing to find: it
+**Fit time shift and backgrounds** is off, and on data this clean it has nothing to find: it
 recovers a timeshift of $-0.014$ channels and improves $\chi^2_r$ by $0.0006$
 for about 160× the run time. Turn it on when the IRF was measured separately
 from the decay, which is when a real shift exists to fit.
@@ -145,7 +145,7 @@ chains can verify execution and units but do not establish convergence or
 reliable uncertainty. Raw samples and exported statistics keep the amplitude
 units.
 
-**Sample** gives the spread on a derived quantity. The MEM result itself is one
+**Sample…** gives the spread on a derived quantity. The MEM result itself is one
 distribution at one $\nu$, with no error bars on the bins and strong correlation
 between them — so a bin-wise uncertainty is not available and should not be
 invented ({ref}`concept-parameter-uncertainty`).

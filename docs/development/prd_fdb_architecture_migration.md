@@ -974,5 +974,5 @@ python -m chisurf.plugins.burst.burst_selection.cli --help
 ```
 
 ### Reference Examples
-- **Educational Python Script**: [fdb_burst_selection_roundtrip.py](file:///Users/tpeulen/dev/chisurf/examples/fdb_burst_selection_roundtrip.py) shows a simple, flat, sequential workflow to start the server, register files, and run burst analysis using `BurstPipeline`.
-- **Jupyter Notebook**: [fdb_burst_selection_roundtrip.ipynb](file:///Users/tpeulen/dev/chisurf/notebooks/fdb_burst_selection_roundtrip.ipynb) covers the same workflow and adds diagnostic plotting for intensity traces, burst sizes, burst durations, and FRET histograms.
+- **Educational Python Script**: `examples/fdb_burst_selection_roundtrip.py` shows a simple, flat, sequential workflow to start the server, register files, and run burst analysis using `BurstPipeline`.
+- **Jupyter Notebook**: `examples/notebooks/fdb_burst_selection_roundtrip.ipynb` covers the same workflow and adds diagnostic plotting for intensity traces, burst sizes, burst durations, and FRET histograms.

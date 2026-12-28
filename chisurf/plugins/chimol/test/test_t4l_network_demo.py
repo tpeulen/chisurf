@@ -34,7 +34,7 @@ STRUCTURE = DEMOS / "t4l_3gun.pdb"
 def document() -> dict:
     if not PLAN.is_file():
         pytest.skip(f"missing {PLAN}")
-    return json.loads(PLAN.read_text())
+    return json.loads(PLAN.read_text(encoding="utf-8"))
 
 
 # --------------------------------------------------------------------------- #

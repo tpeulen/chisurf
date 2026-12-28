@@ -14,6 +14,20 @@ $N$ (hence the concentration); the decay time gives the diffusion time $\tau_D$
 (hence the diffusion coefficient / hydrodynamic radius); fast photophysics
 (triplet blinking) adds a short-lag shoulder.
 
+:::{admonition} At a glance
+:class: tip
+**Aim.** The number of molecules $N$, the diffusion time or coefficient and, if
+present, a triplet term from one correlation curve.
+
+**Data.** A correlation curve with its errors. Without one of your own:
+**Load example** on the Start page writes and reads a simulated curve.
+
+**Time.** About 10 minutes.
+
+**Result.** For the example curve the numbers are given in
+[Check your result](#check-your-result).
+:::
+
 :::{admonition} Theory
 :class: seealso
 The physics — the $G(\tau)$ decomposition, the confocal Gaussian volume, the
@@ -39,7 +53,7 @@ anti-correlation terms as needed:
 :width: 90%
 
 The composable FCS model editor. The **Type** selector switches the diffusion
-term (MDF / single-focus Gauss / two-focus). The live **Equation** box shows the
+term (MDF / single-focus Gauss / a sum of components / two-focus). The live **Equation** box shows the
 currently active $G(\tau)$; the parameter table exposes $N$, the diffusion
 coefficient $D$, the lateral/axial waists $w_r$/$w_z$ ($w_r$ fixed), the offset
 $b$, the background rate `BG`, and the derived structure parameter $s=w_z/w_r$
@@ -68,7 +82,11 @@ Many papers write $1 + \frac{T}{1-T}e^{-\tau/\tau_T}$ instead; there $T = a$ and
 3. Choose the diffusion **Type**. In one focus the curve depends on $D$ only
    through $D/w_r^2$ and $D/w_z^2$, so $w_r$ starts **Fixed**: set it to the waist
    calibrated with a dye of known $D$ before reading $D$ (the **Two-focus** type
-   frees it, as its known focus separation sets the length scale). If the curve
+   frees it, as its known focus separation sets the length scale). For a
+   mixture, for example free dye beside a labelled protein, choose
+   **Components**: the box *Diffusion components* then holds one amplitude `x`
+   and one `D` per component and shows the share `f` of each
+   ({ref}`concept-fcs-correlation-summary`). If the curve
    rises at short lag, open **Bunching terms** and press **add** for a triplet
    term. Press **Fit**.
 4. Read $N$, $D$, $s$ and the brightness $\varepsilon$ from the
@@ -106,9 +124,28 @@ the curve sits below the triplet-free one (blue) beyond the triplet time.
 a triplet term.
 ```
 
+## Check your result
+
+The example curve of **Load example** was simulated with $N$ = 2,
+$\tau_D$ = 0.5 ms and an axis ratio of 4. Fitted as it comes:
+
+| Model | Result | $\chi^2_r$ |
+|---|---|---|
+| `FCS (general: diffusion + bunching/anticorr)`, `w_r` fixed at 250 nm | `N` = 2.00, `D` = 30.2 µm²/s, `w_z` = 819 nm, `b` = 1.001 | 0.87 |
+| `Parse-Model`, entry `3D Gauss` | `N` = 2.00, `td` = 0.517 ms, `s` = 3.28, `b` = 1.001 | 0.87 |
+| `Parse-Model`, entry `3D diffusion (tauD, triplet)` | `N` = 0.713, `tau_D` = 536 µs, `p` = 2.96 | 0.87 |
+
+The first two rows are the same result: $w_r^2/(4D)$ = 0.517 ms and
+$w_z/w_r$ = 3.28. The third `N` counts the molecules in the smaller confocal
+volume; times $\sqrt 8$ it is 2.02 ({ref}`concept-fcs-correlation-summary`).
+The axis ratio comes out as 3.3 instead of 4: a single curve holds little
+information on it, which is why the focus is calibrated with a reference dye
+({ref}`concept-fcs-calibration`).
+
 ## See also
 
-- Concept: {ref}`concept-fcs-correlation` · all FCS plugins:
+- Concept: {ref}`concept-fcs-correlation` (model summary:
+  {ref}`concept-fcs-correlation-summary`) · all FCS plugins:
   {doc}`/reference/plugins/index`.
 - Model catalogue: {src}`chisurf/core/models/fcs/models.yaml`; correlator:
   `chisurf/plugins/fcs/fcs_correlator/`.

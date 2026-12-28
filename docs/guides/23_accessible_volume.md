@@ -49,7 +49,7 @@ rmp = donor.dRmp(acceptor)           # distance between the mean dye positions
 mean_donor_position = donor.Rmp      # mean dye position (for a structural restraint)
 ```
 
-ChiMOL's labelling window (**ChiMOL ▸ Tools ▸ Labelling**) edits FPS-style
+ChiMOL's labelling window (**ChiMOL → Tools → Labelling**) edits FPS-style
 labelling/AV plans, the structure-ensemble FRET decay model
 ({src}`chisurf/core/models/tcspc/fret_structure.py`) fits the simulated
 $P(R_{DA})$ of each structure directly, and the FRET-docking tools use AV clouds as
@@ -69,7 +69,7 @@ non-empty*. Do not make the linker thinner to get a cloud; choose another site.
 
 ### The FPS JSON editor (ChiMOL's labelling window)
 
-Open **Structure ▸ Modelling ▸ ChiMOL**, then **Tools ▸ Labelling ▸ Positions…**: the
+Open **Structure → Modelling → ChiMOL**, then **Tools → Labelling → Positions…**: the
 **Labelling network** window on its *Positions* tab (**Labelling network…** opens it on
 the circle). Its **Guide** starts with **Load example**, a three-position plan of the
 T4L network that ships with ChiMOL.
@@ -148,4 +148,4 @@ Accessible volumes and the inter-dye distance distribution.
 ## See also
 
 - `chisurf/core/structure/av/` (`BasicAV`, `ACV`, `DynamicAV`, computed by `IMP.bff`); the labelling editor `chimol.plugins.labelling`; the structure-ensemble decay model `chisurf/core/models/tcspc/fret_structure.py`.
-- Tool: ChiMOL's labelling window (`chimol.plugins.labelling`, in ChiMOL **Tools ▸ Labelling**). Headless: `chimol-fps validate | summarize | normalize | fetch-pdb` on a file, and the RPC methods `chimol.fps.validate`, `chimol.fps.summarize`, `chimol.fps.normalize`, `chimol.pdb.fetch`, `chimol.av.mrc.save` ({src}`chisurf/plugins/chimol/rpc.py`).
+- Tool: ChiMOL's labelling window (`chimol.plugins.labelling`, in ChiMOL **Tools → Labelling**). Headless: `chimol-fps validate | summarize | normalize | fetch-pdb` on a file, and the RPC methods `chimol.fps.validate`, `chimol.fps.summarize`, `chimol.fps.normalize`, `chimol.pdb.fetch`, `chimol.av.mrc.save` ({src}`chisurf/plugins/chimol/rpc.py`).

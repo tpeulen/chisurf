@@ -1,7 +1,7 @@
 ---
 type: Guide
 title: Intensity traces and file tools
-description: Binning a TTTR file into per-detector intensity traces, decoding them with a hidden Markov model, and the File › Data tools that split, convert, pack, inspect and window the same files.
+description: Binning a TTTR file into per-detector intensity traces, decoding them with a hidden Markov model, and the File → Data tools that split, convert, pack, inspect and window the same files.
 tags: [guides, file-formats, tttr, photons]
 ---
 
@@ -10,7 +10,7 @@ tags: [guides, file-formats, tttr, photons]
 Two tools that work on the photon stream before any model is fitted.
 **Intensity trace** bins a TTTR file into counts per detector and per time
 window, shows the count histogram beside each trace, and fits a hidden Markov
-model (HMM) to find the levels. The **File › Data** tools operate on the
+model (HMM) to find the levels. The **File → Data** tools operate on the
 *file*: splitting and converting it, packing it into a `.pto`, reading one back,
 editing the header, and cutting it into fixed time windows.
 
@@ -73,7 +73,7 @@ file uses, and every ticked one is its own trace.
 
 ### Find the levels (HMM tab)
 
-1. **HMM Components** — the number of states (1–15). **BIC Elbow** fits one
+1. **Number of states** — the number of states (1–15). **BIC Elbow** fits one
    to 15 states and plots the Bayesian information criterion; take the
    minimum, which is the number of states the data supports. Expect the curve
    to keep falling on a trace with bleaching or drift — that is an assumption
@@ -107,7 +107,7 @@ TTTR file named `<stem>_HMM#<n>_<w>ms/`:
 | `hist/<stem>_hist_<detector>.csv`, `_hist_sum.csv` | count histograms with the current histogram settings |
 | `hist/<stem>_fret_hist.csv` | ratio histogram, 50 bins on [0, 1] |
 
-The `.bst` files are burst-ID files: **BID → Analysis** in File › Data turns
+The `.bst` files are burst-ID files: **BID → Analysis** in File → Data turns
 them into a burst table, so the bursts of one HMM state can go on to lifetime or
 FRET analysis. Their second column is the index of the first photon *after*
 the run, while burst-ID readers take it as the last photon *in* it — each run
@@ -140,7 +140,7 @@ with a mean dwell of 12 ms — about one transit through the focus.
 ### Open a tool
 
 **File → Data** lists the file tools; each opens in its own window, with its own
-**Guide** and **?** help. A tool whose dependencies are missing fails alone.
+**Help** and **Guide** in the first row of its window. A tool whose dependencies are missing fails alone.
 
 ```{figure} figures/file_tools.png
 :name: fig-file-tools
@@ -293,11 +293,11 @@ many short traces, ebFRET ({doc}`20_ebfret_binned_hmm`).
   data model behind `.bst` indices: {doc}`33_timestamps_and_bursts` · TTTR
   formats: {doc}`12_handling_tttr_files`.
 - Tools: **Intensity trace** (`chisurf/plugins/tttr/intensity_trace/`);
-  the **File › Data** tools
+  the **File → Data** tools
   `tttr_splitter`, `tttr_to_pto`, `pto_inspector`, `tttr_header_edit`,
   `tttr_time_windows`, `bid_to_analysis` and `mfd_prepare`.
 
-Intensity trace and each File › Data tool open at 1100 × 720 and keep a size
+Intensity trace and each File → Data tool open at 1100 × 720 and keep a size
 you set; Split / Convert and Time-Window BIDs also restore their options
 between sessions. Split / Convert shows its progress, **Stop** and completion
 message in the **Input / Output** dock.

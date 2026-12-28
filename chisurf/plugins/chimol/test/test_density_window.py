@@ -425,6 +425,21 @@ def test_solid_is_translucent_unlit_fog_not_boxes(loaded):
     assert object_id in views, "the map has no raymarch view"
 
 
+def test_the_fog_is_on_the_screen_at_once_and_leaves_with_the_surface(loaded):
+    """``volume`` took the surface away and showed nothing until the scene was next built whole."""
+    win, _gui, _window, _panel, _model, object_id = loaded
+    viewer = win.viewer
+
+    def fog_on_screen():
+        return list(getattr(viewer.renderer, "_volume", None) or [])
+
+    assert fog_on_screen() == []
+    viewer.set_volume_mode("solid", object_id=object_id)
+    assert fog_on_screen() == [viewer.__dict__["_map_volume_views"][object_id]]
+    viewer.set_volume_mode("surface", object_id=object_id)
+    assert fog_on_screen() == []
+
+
 def test_the_legacy_voxel_spelling_still_selects_solid(loaded):
     """Stored sessions say `voxel`; they get the reference tool's rendering."""
     win, _gui, _window, _panel, _model, object_id = loaded

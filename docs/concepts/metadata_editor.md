@@ -3,8 +3,10 @@ type: Concept
 title: Metadata records — typed fields plus free-form extras
 description: The one metadata model behind every ChiSurf tool that carries metadata — a schema of typed, validated fields, free key/value extras beside it, and a flat string mapping handed back to the host.
 tags: [concepts, metadata, editor]
+anchor: concept-metadata-editor
 ---
 
+(concept-metadata-editor)=
 # Metadata records — typed fields plus free-form extras
 
 A metadata record is a flat mapping of keys to text: pH, temperature, buffer of

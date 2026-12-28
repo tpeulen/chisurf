@@ -66,7 +66,7 @@ polarization to the TCSPC reader directly; a saved file loaded later needs those
 
 ## Synthetic demonstration
 
-**Generate synthetic demo** (`make_demo()` in {src}`chisurf/plugins/tttr/microtime_histogram/demo.py`) writes a PTU
+**Load example** (`make_demo()` in {src}`chisurf/plugins/tttr/microtime_histogram/demo.py`) writes a PTU
 file with known clocks: 32 ps micro-time bins, a 25 ns macro-time clock, 3,000 parallel and 1,500 perpendicular photons
 and a four-bin (0.128 ns) prompt width. It is cached under `demos/microtime_histogram` in the settings folder;
 `overwrite=True` regenerates it.

@@ -2003,6 +2003,10 @@ p, li { white-space: pre-wrap; }
             <translation>Erster Datensatz</translation>
         </message>
         <message>
+            <source>G|G gates</source>
+            <translation>G|G-Gates</translation>
+        </message>
+        <message>
             <source>How many photons the file holds (and how many marker records besides them), how long the measurement lasted (the last macro-time times the header's resolution) and how many micro-time channels the header declares.</source>
             <translation>Wie viele Photonen die Datei enthält (und wie viele Marker-Datensätze daneben), wie lange die Messung dauerte (die letzte Makrozeit mal der Auflösung des Headers) und wie viele Mikrozeitkanäle der Header angibt.</translation>
         </message>
@@ -2027,12 +2031,24 @@ p, li { white-space: pre-wrap; }
             <translation>Marker</translation>
         </message>
         <message>
+            <source>Micro-time gates of G|G in channels, start:stop with stop excluded, comma separated. Empty: every photon of the G|G channels.</source>
+            <translation>Mikrozeit-Gates von G|G in Kanälen, Start:Stopp ohne den Stopp-Kanal, durch Kommas getrennt. Leer: jedes Photon der G|G-Kanäle.</translation>
+        </message>
+        <message>
+            <source>Micro-time gates of R|G in channels, start:stop with stop excluded, comma separated. With PIE or ALEX the donor-excitation window; without it the directly excited acceptor counts as FRET. Empty: every photon of the R|G channels.</source>
+            <translation>Mikrozeit-Gates von R|G in Kanälen, Start:Stopp ohne den Stopp-Kanal, durch Kommas getrennt. Bei PIE oder ALEX das Fenster der Donoranregung; ohne dieses zählt der direkt angeregte Akzeptor als FRET. Leer: jedes Photon der R|G-Kanäle.</translation>
+        </message>
+        <message>
             <source>Move through the records</source>
             <translation>Durch die Datensätze blättern</translation>
         </message>
         <message>
             <source>Move through the records of the filtered selection a page at a time.</source>
             <translation>Seitenweise durch die Datensätze der gefilterten Auswahl blättern.</translation>
+        </message>
+        <message>
+            <source>No bursts found: lower the threshold or the smallest number of photons in 2. Burst Selection</source>
+            <translation>Keine Bursts gefunden: Schwelle oder kleinste Photonenzahl in 2. Burst-Auswahl senken</translation>
         </message>
         <message>
             <source>One row per record of the page, photons and markers. Record is the index among the filtered records, File idx the index in the file, Kind what the record is (marker kinds are coloured). Click a header to sort the page, click again to reverse; right click a header to choose columns.</source>
@@ -2055,6 +2071,14 @@ p, li { white-space: pre-wrap; }
             <translation>Datensätze</translation>
         </message>
         <message>
+            <source>Routing channels of R|G, counted as acceptor photons, comma separated. This is colour 1. Photons in neither stream are dropped.</source>
+            <translation>Routing-Kanäle von R|G, gezählt als Akzeptorphotonen, durch Kommas getrennt. Dies ist Farbe 1. Photonen in keinem der beiden Ströme werden verworfen.</translation>
+        </message>
+        <message>
+            <source>R|G gates</source>
+            <translation>R|G-Gates</translation>
+        </message>
+        <message>
             <source>Shell panes work on macOS and Linux only. Press Python for a Python console.</source>
             <translation>Shell-Bereiche gibt es nur unter macOS und Linux. Mit „Python“ öffnen Sie eine Python-Konsole.</translation>
         </message>
@@ -2065,6 +2089,10 @@ p, li { white-space: pre-wrap; }
         <message>
             <source>Show only the records of one routing channel. 'All channels' keeps the file's order. Choosing a channel goes back to its first record.</source>
             <translation>Nur die Datensätze eines Routing-Kanals anzeigen. 'Alle Kanäle' behält die Reihenfolge der Datei. Die Wahl eines Kanals springt zu seinem ersten Datensatz.</translation>
+        </message>
+        <message>
+            <source>The bursts are from before the last change of the setup, files or search settings: run 2. Burst Selection again</source>
+            <translation>Die Bursts stammen aus der Zeit vor der letzten Änderung von Setup, Dateien oder Sucheinstellungen: 2. Burst-Auswahl erneut ausführen</translation>
         </message>
         <message>
             <source>The file name, the number of photons (and of marker records besides them), the measurement time and the number of micro-time channels the header declares, then the records of each kind and the routing channels that occur in the data.</source>
@@ -2097,6 +2125,10 @@ p, li { white-space: pre-wrap; }
         <message>
             <source>Which records of the filtered selection the table shows now.</source>
             <translation>Welche Datensätze der gefilterten Auswahl die Tabelle gerade zeigt.</translation>
+        </message>
+        <message>
+            <source>left out, no bursts: {files}</source>
+            <translation>ausgelassen, keine Bursts: {files}</translation>
         </message>
         <message>
             <source>line start</source>
@@ -2221,6 +2253,10 @@ p, li { white-space: pre-wrap; }
         <message>
             <source>Bring the next fit window to the front (Ctrl+Tab).</source>
             <translation>Das nächste Fit-Fenster nach vorn holen (Strg+Tab).</translation>
+        </message>
+        <message>
+            <source>this step reads the first of {n} measurements</source>
+            <translation>dieser Schritt liest die erste von {n} Messungen</translation>
         </message>
         <message>
             <source>{title} (minimized)</source>
@@ -84978,6 +85014,14 @@ s (κ): structure parameter (z0 / w0)</source>
         <message>
             <source>Overall scaling, an additive background and the time of mixing on the time axis of the data. The reaction starts there; a negative value means that mixing came before zero (dead time).</source>
             <translation>Gesamtskalierung, ein additiver Hintergrund und der Zeitpunkt des Mischens auf der Zeitachse der Daten. Dort beginnt die Reaktion; ein negativer Wert bedeutet, dass vor dem Nullpunkt gemischt wurde (Totzeit).</translation>
+        </message>
+        <message>
+            <source>No bursts found: lower the threshold or the minimum photons per burst</source>
+            <translation>Keine Bursts gefunden: Schwelle oder Mindestphotonen pro Burst senken</translation>
+        </message>
+        <message>
+            <source>Setup, files or search settings changed: run 2. Burst Selection again</source>
+            <translation>Setup, Dateien oder Sucheinstellungen geändert: 2. Burst-Auswahl erneut ausführen</translation>
         </message>
     </context>
     <context>

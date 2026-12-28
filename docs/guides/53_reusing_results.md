@@ -88,7 +88,8 @@ when you come back to the step; change a file or a setting, or press **Run**.
 
 **Run remaining**, between **Back** and **Next**, runs the numbered steps from the open one to the
 end of the list, one after the other: each starts only when the one before has finished, and the
-status line counts them (*Fast-forward 2/4: 2.3 Burst 2CDE*). It takes the steps that are shown, so
+status line counts them (*Running step 2 of 4: 2.3 Burst 2CDE*) and at the end says which steps ran
+and why one could not. It takes the steps that are shown, so
 tick *Advanced* only if the optional ones should run too, and passes over a step that cannot open
 yet. The side tools below the list are not part of the walk.
 

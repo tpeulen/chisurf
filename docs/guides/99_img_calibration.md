@@ -55,8 +55,8 @@ sum; the plot scales each normalised IRF to the peak of the decay so the two can
 
 **Apply →** publishes every detector's IRF files, windows, shifts and backgrounds to Phasor-FLIM and Pixel-wise MLE as a
 snapshot: edits you make afterwards do not reach a calibration that was already applied until you apply again. An empty
-window or a negative background is refused, and the reason appears in the window. In Image Tools, **Next ▶** applies and goes
-on to the next step.
+window or a negative background is refused, and the reason appears in the window. In Image Tools the calibration is also applied when you leave the step, with **Next** at the bottom right or by a
+click in the list.
 
 ## 5. Help and the guided tour
 

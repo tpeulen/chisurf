@@ -94,8 +94,8 @@ the transcript.
 
 ## Turning what you did into a script
 
-**Record.** *Macro ▸ Record* starts collecting what runs in the console; click
-it again to stop and it offers to save a `.cm.py` file. *Macro ▸ Run Macro…*
+**Record.** *Macro → Record* starts collecting what runs in the console; click
+it again to stop and it offers to save a `.cm.py` file. *Macro → Run Macro…*
 replays one.
 
 **Run a script into this session:**

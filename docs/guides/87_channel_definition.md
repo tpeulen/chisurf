@@ -39,7 +39,7 @@ One page, four folding sections (click a header to fold it; which are open is re
 | Setup row | **Setup**, **Save**, **Rename**, **Delete** | Choose a saved setup (the one used last opens at start); Save, Rename and Delete ask in a small prompt. |
 | | **Public** | Make the saved setup visible to all users of the MMFDB with the next Save; only its owner can. |
 | | **Calibration** | Apply a stored G/l1/l2 snapshot of the selected setup to the detectors; *Latest* leaves them. |
-| | **?** (red) | Explains the page. |
+| | **Setup help** | Explains the page. |
 | TTTR Reading routine | **File Type** | *Auto* or a container (PTU, HT3, SPC-130, SPC-600, PHOTON-HDF5, CZ-RAW, SM, PHOTONS, SPC-QC, BRIGHTEYES-TTR, FLIMLABS, PTO). |
 | | **Read** | Take the macro and micro time from a measurement and the decay of every routing channel. |
 | | **Macrotime res. (ns)**, **Microtime res. (ps)**, **Microtime binning**, **Eff. microtime (ps)** | Type numbers; the effective tick is read-only. |

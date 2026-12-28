@@ -171,6 +171,30 @@ def _last_test(log: pathlib.Path) -> str:
     return rows[-1][0] if len(rows) > 1 else "none"
 
 
+def _pytest(arguments: list[str], env: dict[str, str]) -> int:
+    """Run pytest and return its exit code; what it prints is shown without the code of private
+    packages (``test/private_sources.py``) if there are any."""
+    command = [sys.executable, "-m", "pytest", *arguments]
+    if not env.get("CHISURF_PRIVATE_SOURCES"):
+        return subprocess.run(command, env=env).returncode
+    sys.path.insert(0, str(ROOT / "test"))
+    import private_sources
+
+    shown = private_sources.Filter()
+    with subprocess.Popen(
+        command,
+        env=env,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        encoding="utf-8",
+        errors="replace",
+    ) as process:
+        for line in process.stdout:
+            if shown.shows(line):
+                print(line, end="", flush=True)
+    return process.returncode
+
+
 def run(argv: list[str], folder: pathlib.Path = pathlib.Path("junit")) -> int:
     """Run part K of N in *groups* pytest processes; 1 when one of them failed.
 
@@ -199,11 +223,10 @@ def run(argv: list[str], folder: pathlib.Path = pathlib.Path("junit")) -> int:
         written = folder / f"{i}.part"
         print(f"::group::pytest --shard {part} (group {i} of {groups})", flush=True)
         start = time.monotonic()
-        code = subprocess.run(
-            [sys.executable, "-m", "pytest", *pytest_args]
-            + ["--shard", part, f"--junitxml={written}"],
-            env={**os.environ, "CHISURF_TEST_RESOURCE_LOG": str(log.resolve())},
-        ).returncode
+        code = _pytest(
+            [*pytest_args, "--shard", part, f"--junitxml={written}"],
+            {**os.environ, "CHISURF_TEST_RESOURCE_LOG": str(log.resolve())},
+        )
         print("::endgroup::", flush=True)
         if written.is_file():
             written.replace(report)

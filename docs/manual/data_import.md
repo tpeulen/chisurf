@@ -23,8 +23,10 @@ channel width *dt* is 0.0141 ns.
 3. **File parameters**: check them before you read. For a decay these are the *Format* (header rows to
    skip, columns of x, y and their errors), the *Timing* (time per channel, rebinning, repetition rate)
    and *Anisotropy (VV/VH)*.
-4. **Browse…** picks a file, **+ Data** reads it. You can also drop files on the dock. **Load example**
-   loads the example that comes with the reader.
+4. **Add data…** chooses the files; a drop on the window does the same. They are listed in **Datasets**.
+   **File** shows the curve file read last, and **Read** reads it again with the file type and the
+   parameters set here, for instance after a wrong channel width. **Load example** adds a simulated
+   correlation curve whose answer is known ({ref}`first-hour-example`).
 
 The files appear in the **Datasets** dock with their index, name and data type:
 
@@ -52,7 +54,7 @@ in the file name.
 ```{figure} figures/main_read_data_vvvh.png
 :width: 60%
 
-Reading a VV/VH file: tick **stacked** and set **pol.** to **VV,VH**.
+Reading a VV/VH file: tick **Stacked VV/VH** and set **Polarization** to *VV/VH (both together)*.
 ```
 
 *g-factor* is the ratio of the detection efficiencies VV/VH, *l1* and *l2* are the mixing factors and
@@ -80,6 +82,8 @@ saved trace — each a child row of the dataset it was computed from.
 A right click on the list offers **Save** (the first selected dataset to a file), **Load** (a saved
 dataset back), **Remove**, **Group** (two or more datasets), **Ungroup** and **Refresh**. Ctrl- or
 Shift-click selects several.
+A dataset that a fit uses is not removed: the status line names the fits (*dataset '…' is used by
+fit(s): …. Remove fits first.*). Remove these fits, then the dataset.
 
 ```{figure} figures/main_datasets_context_menu.png
 :width: 60%

@@ -7,7 +7,7 @@ tags: [guides, file-formats, project, data]
 
 # Linked data in a project — find moved files, make a project self-contained
 
-**File › Data › Project data** ({src}`chisurf/plugins/core/project_data/gui/app.py`); it also opens by
+**File → Data → Project data** ({src}`chisurf/plugins/core/project_data/gui/app.py`); it also opens by
 itself when a project opens with links that do not resolve. Theory: {ref}`concept-container-address`
 in {doc}`../concepts/photon_container`.
 

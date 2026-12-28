@@ -120,10 +120,10 @@ The role table holds one number per column; the rest is in the analysis report b
 | V_eff (fL) | reference dye | 0.5–2 fL for a well-aligned confocal |
 | τ_D (µs) | reference dye | Rh110 in a 0.5 µm focus: 100–200 µs |
 | w0 (µm) | reference dye | 0.2–0.6 µm |
-| s | reference dye | 3–8; much larger: a long, poorly defined focus |
-| cpm (kHz) | reference dye | count rate / N, the brightness of one molecule: higher is better |
-| B (kHz) | buffer | below about 2 kHz per detector |
-| IRF (ps) | IRF | FWHM: a few hundred ps (SPAD), under 100 ps (hybrid detector) |
+| z0/w0 | reference dye | the shape of the focus, axial over lateral size: 3–8; much larger: a long, poorly defined focus |
+| Brightness (kHz) | reference dye | count rate / N, the brightness of one molecule: higher is better |
+| Background | buffer | in kHz per detector: below about 2 |
+| IRF width (ps) | IRF | FWHM: a few hundred ps (SPAD), under 100 ps (hybrid detector) |
 
 The IRF width is the full width at half maximum of the scatter's VV + VH decay above the median
 floor of the gate, at the full micro-time resolution.

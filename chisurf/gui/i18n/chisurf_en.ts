@@ -60776,7 +60776,35 @@ so a run started here can be finished anywhere.
             <translation type="unfinished" />
         </message>
         <message>
+            <source>G|G gates</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Micro-time gates of G|G in channels, start:stop with stop excluded, comma separated. Empty: every photon of the G|G channels.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Micro-time gates of R|G in channels, start:stop with stop excluded, comma separated. With PIE or ALEX the donor-excitation window; without it the directly excited acceptor counts as FRET. Empty: every photon of the R|G channels.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>No bursts found: lower the threshold or the smallest number of photons in 2. Burst Selection</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Routing channels of R|G, counted as acceptor photons, comma separated. This is colour 1. Photons in neither stream are dropped.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>R|G gates</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
             <source>Shell panes work on macOS and Linux only. Press Python for a Python console.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>The bursts are from before the last change of the setup, files or search settings: run 2. Burst Selection again</source>
             <translation type="unfinished" />
         </message>
         <message>
@@ -60814,6 +60842,14 @@ so a run started here can be finished anywhere.
         <message>
             <source>Give the selected data to {tool}.</source>
             <translation>Give the selected data to {tool}.</translation>
+        </message>
+        <message>
+            <source>left out, no bursts: {files}</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>this step reads the first of {n} measurements</source>
+            <translation type="unfinished" />
         </message>
         <message>
             <source>{tool} does not take this data.</source>

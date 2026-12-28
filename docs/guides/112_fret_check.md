@@ -7,17 +7,30 @@ tags: [guides, fret, smfret, bursts, tttr, photons, file-formats, simulation]
 
 # Checking an smFRET measurement
 
-**Spectroscopy › Single-Molecule › FRET check** ({src}`chisurf/plugins/burst/fret_check/app/frame.py`,
+**Spectroscopy → Single-Molecule → FRET check** ({src}`chisurf/plugins/burst/fret_check/app/frame.py`,
 package `chisurf/plugins/burst/fret_check/`). Theory: {doc}`../concepts/fret_check`.
 
 One pass over a confocal smFRET measurement: the experiment is detected, the bursts are found,
 and a quality verdict names what is wrong. The full burst analysis continues in
 {doc}`66_alex_suite` and the burst-selection workflow.
 
+:::{admonition} At a glance
+:class: tip
+**Aim.** Know within a minute whether a single-molecule FRET measurement is usable, and why not if
+it is not.
+
+**Data.** One photon file of a confocal measurement. Without one: the tool simulates an example.
+
+**Time.** About 5 minutes.
+
+**Result.** For the simulated example `PIE 2c` the numbers are given in
+[Check your result](#check-your-result).
+:::
+
 ## 0. Open data
 
 Drop a TTTR file on the window — PicoQuant PTU/HT3/T3R/T2, Becker & Hickl SPC, SM, PTO, any
-container tttrlib reads. No file at hand: under **Measurement › Try it without a file**,
+container tttrlib reads. No file at hand: under **Measurement → Try it without a file**,
 pick an **Example** and press **Simulate** (5 s simulated by tttrlib's photon simulator: cw,
 PIE or µsALEX, with or without polarization, noise channels, one colour). The analysis runs
 in the background; **Cancel** stops it, the earlier result stays. Files above 256 MB are read
@@ -101,6 +114,23 @@ down, each of the 170 bursts a blue band over its photons.
 On the desktop the files go to `~/Downloads/`; the status line names the path. In the
 browser build they download.
 
+## Check your result
+
+Under **Measurement → Try it without a file** choose the *Example* `PIE 2c` and press
+**Simulate**. The simulation uses fixed random numbers, so every computer shows the same:
+
+| Quantity | Value |
+|---|---|
+| photons | 65 671 in 5.0 s |
+| detected experiment | two colours, PIE |
+| bursts | 170 |
+| overall grade | `WARN`: 170 bursts are few (a measurement should have more than 500) |
+| donor-only / acceptor-only bursts | 22 % / 12 % |
+| population 1 | proximity ratio ≈ 0.28, stoichiometry $S$ ≈ 0.56 |
+| population 2 | proximity ratio ≈ 0.73, stoichiometry $S$ ≈ 0.54 |
+
+The values are uncorrected; what the corrections do is in {ref}`concept-accurate-fret`.
+
 ## Headless
 
 The RPC methods `fret_check.detect`, `fret_check.analyse` and `fret_check.qc` take the same
@@ -119,8 +149,8 @@ print([(c.name, c.level, c.value) for c in qc.checks])
 bursts = bursts_from_dict(result["bursts"])       # .E, .S, .columns()
 ```
 
-`result` holds `detected`, `experiment`, `bursts`, `qc`, `corrected`, `factors`, `trace` and
-`micro`. Pass an edited `experiment` dict to analyse with other channels or windows, and
+`result` holds `detected`, `experiment`, `bursts`, `qc`, `corrected`, `factors`, `factors_kept`
+(the factors that auto-calibration could not determine), `trace` and `micro`. Pass an edited `experiment` dict to analyse with other channels or windows, and
 `subtract_background=False` to correct the raw counts. `fret_check.qc` (and `entry.qc`)
 returns the `qc` part alone: `level` (the verdict) and every check.
 The figures are made by {src}`docs/guides/screenshots/fret_check_shot.py`.

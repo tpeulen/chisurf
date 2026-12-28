@@ -62,6 +62,27 @@ first, the single entries follow.
 
 Corrected calculations. A result computed before differs by the amount given.
 
+- **Background around bursts.** The strict selection took the step over a burst that was cut out for
+  a gap between background photons. From about one burst per hundred background photons on, almost
+  nothing was kept, and the rates were 0 or random. A µs-ALEX reference file of 25 minutes gives
+  6.2 kHz instead of 0.67 kHz; files where the selection worked change by at most 0.12 %. Accurate
+  FRET, burst variance and lifetimes of the affected measurements change with it.
+- **Photon-by-photon kinetics of PIE and µs-ALEX data** counts as acceptor only what comes in the
+  window of the donor excitation. The directly excited acceptor photons went in as FRET.
+- **PDA histograms, burst variance and H2MM of a burst run** take the channels and gates of that
+  run; they used fixed channels without gates.
+- **Accurate FRET** reads the background of its own burst run, not that of the newest one in the
+  file. The FRET check leaves a factor that the data do not determine at the value it had.
+- **Files with different clocks in one batch** keep their own times, and a fusion of bursts covers
+  every file of the measurement.
+- **Burst FCS** no longer rounds diffusion times to a grid with steps of 30 %.
+- **FIDA: histograms with 16, 32, 64 or 128 bins** (highest count per bin 15, 31, 63 or 127). The
+  model and `fida.fit_fida` computed a wrong curve, P(0) = 0.81 instead of 0.40 in the test case,
+  and the fit ended at a χ²r of about 10⁵. Other lengths were right. Fit such histograms again.
+- **Donor-only fraction of the SAW-ν and Ising chain models.** The weights of the two chains were not
+  normalised: with the start values they summed to 0.46 and 0.72. A real fraction of 0.30 came out
+  as 0.16 and 0.24. The sum depends on the parameters of the chain, so old values cannot be
+  converted; fit such data again. Gaussian distances and the worm-like chain did not have the error.
 - **FCS: modelled error bars.** The noise model `suren`, used for every curve without
   its own uncertainties, divided its term "shot noise times signal" by the number of
   channels squared instead of by channels times counts per channel (Koppel 1974). Error
@@ -199,6 +220,21 @@ Corrected calculations. A result computed before differs by the amount given.
 
 ### Added
 
+- **`accurate-fret --estimate-background`** counts the background around the bursts before it
+  calibrates; without a background alpha and delta come out about 20 % too high.
+- **Photon-by-photon kinetics has gates** for `G|G` and `R|G`, filled from the detector setup.
+- **Burst MLE says when the IRF shift stopped at its limit**, and what that does to the lifetimes.
+- **Accurate FRET says beside the result which factor the data do not determine**, in the window and
+  on the command line, and names a background that comes from the model of Burst MLE.
+- **The documentation can be read from the beginning.** A reading order from the introduction to the
+  theory and to the work in the program. New: what ChiSurf is for and what not, which measurement
+  answers which question, a map from data to path, a first hour, an introduction to each method, a
+  glossary, and one table of symbols and units.
+- **Theory pages state the fitted equation** with the parameter names of the program, the objective,
+  the limits of the model and how uncertainties are obtained: decays, anisotropy, distance
+  distributions, FCS and DEER. New: theory and guide for DEER, with a simulated trace.
+- **The manual lists the models of every experiment** with their theory page and guide; nine guides
+  state aim, data and time at the top and end with a result to compare with.
 - **Every fixed-structure fit with a complete BFF graph can now declare the
   same native fitting-decision search.**
   `chisurf.core.fitting.mcts.fixed_structure` preserves the user's free/fixed
@@ -275,6 +311,19 @@ Corrected calculations. A result computed before differs by the amount given.
 
 ### Fixed
 
+- **Burst Analysis: every step follows a new search.** The steps after it dropped nothing and showed
+  the results of the old bursts. A search that finds nothing stops there and says what to change;
+  all files of a measurement are analysed; a failed step shows why and keeps no old result; the
+  background of every file and the fit of the kinetics are stored. Locked steps no longer show the
+  mark for "can run".
+- **FRET check** recognises dilute PIE and µs-ALEX measurements.
+- **A step that reads a measurement while another one writes to it** no longer reports missing bursts.
+- **A background that could not be determined is not subtracted.** Where molecules are in the focus
+  nearly all the time, no time is left to count the background in. The rate of a single photon was
+  stored there and used. Now the record holds no number, every step says why, and a buffer
+  measurement, or nothing, takes its place; the same in ndXplorer. Records written before with such
+  a warning are treated alike.
+- Documentation: three sentences that lost text on the built pages are whole again.
 - **What is set for one dropped file no longer applies to the next one.** The settings window of a
   file whose format cannot be told changed the reader the whole program uses: after a file read as
   VV/VH halves, also after *Skip*, every further decay was cut into halves without a word. With

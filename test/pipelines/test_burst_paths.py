@@ -156,6 +156,80 @@ def test_the_factors_need_the_background_and_say_so(run, pie):
     assert calibrated(run)["factors"] == result["factors"]  # from now on it is the run's own
 
 
+def test_the_window_calibrates_like_the_command(hub, pie, workspace):
+    """Accurate FRET in the Burst Analysis window: its background is there, nothing is typed."""
+    window = hub(pie.truth, advanced=True)
+    (run,) = window.search(split(pie, workspace / "data", 1))
+    step = window.open("accurate_fret")
+    step.controller.run()
+    window.settle()
+    assert step.model.result is not None, step.controller.status
+    found = step.model.result.calibration.calibration
+    factors = {n: float(getattr(found, n)) for n in FACTORS}
+    assert_near(factors, pie.truth)
+    command_line = calibrated(run)["factors"]
+    assert [factors[n] for n in FACTORS] == pytest.approx(
+        [command_line[n] for n in FACTORS], abs=0.01
+    )
+
+
+def test_an_undetermined_factor_is_said_beside_the_result(hub, workspace):
+    """Without donor-only molecules alpha stays at 0 and moves every efficiency: the status line and
+    the command say so, not only the report."""
+    photons = simulate(Truth(excitation="pie", seconds=30.0, donor_only=0.0, seed=3))
+    window = hub(photons.truth, advanced=True)
+    (run,) = window.search([photons.write(workspace / "data" / "m.ptu")])
+    step = window.open("accurate_fret")
+    step.controller.run()
+    window.settle()
+    assert "alpha was neither identified" in step.controller.status
+    done = command("accurate_fret", run, "--as-json", "--bootstrap", "0", "--no-store")
+    assert "alpha was neither identified" in done.stderr and json.loads(done.stdout)
+
+
+@pytest.fixture(scope="module")
+def crowded():
+    """Forty molecules in the box: some are always in the focus and no stretch shows the background.
+    The tail over all photons is 5 to 11 times too high there, so it does not take its place."""
+    return simulate(Truth(excitation="pie", seconds=4.0, molecules=40.0, seed=1))
+
+
+def test_a_background_that_is_not_determined_is_said_and_not_subtracted(crowded, workspace):
+    from chisurf.core.fluorescence.burst.variance import analyse_run
+    from chisurf.plugins.burst.workspace_io import estimate_run_background
+
+    (run,) = search([crowded.write(workspace / "crowded.ptu")], crowded.truth.setup("probe"))
+    said = "Background not determined: only"
+    rates = estimate_run_background(run)
+    assert rates == {} and "background level" in rates.reason
+    done = command(
+        "accurate_fret", run, "--as-json", "--bootstrap", "2", "--no-store", "--estimate-background"
+    )
+    assert said in done.stderr and "Nothing is subtracted" in done.stderr
+    json.loads(done.stdout)
+    _results, notes = analyse_run(run, analyses={"sva": None}, store_results=False)
+    assert any(said in n and "bounds are shot noise only" in n for n in notes), notes
+
+
+def test_the_window_says_which_background_it_has(hub, crowded, workspace):
+    """The background step says that the photons around the bursts gave none. Burst MLE, which runs
+    ahead, models it from its decays; Accurate FRET takes that and names it."""
+    window = hub(crowded.truth, advanced=True)
+    window.search([crowded.write(workspace / "crowded.ptu")])
+    estimate = window.open("background").model
+    window.settle()
+    assert "Background not determined: only" in estimate.status, estimate.status
+    assert "not subtracted from the bursts" in estimate.status
+    accurate = window.open("accurate_fret")
+    accurate.controller.run()
+    window.settle()
+    shown, model = accurate.controller.status, accurate.model
+    assert "model of Burst MLE" in shown and "model of Burst MLE" in model.results_text, shown
+    assert ". Background from the" in shown, shown  # a sentence of its own after the notes
+    used = [model.background_dd, model.background_da, model.background_aa]
+    assert used == pytest.approx([0.85] * 3, rel=0.7)  # simulated: 0.85 kHz per detector and gate
+
+
 def test_the_fret_check_agrees_with_the_search(run, pie, workspace):
     from chisurf.plugins.burst.fret_check.entry import analyse
 

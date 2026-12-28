@@ -47,7 +47,7 @@ Workspace throughout.
 
 ## Arranging the windows
 
-The Workspace's tool bar (along its top, right) and its right-click menu carry the commands; *View ▸
+The Workspace's tool bar (along its top, right) and its right-click menu carry the commands; *View →
 Workspace* has the same ones. They act on the fit windows (and *Start*), never on the tool docks:
 
 | Command | What it does |

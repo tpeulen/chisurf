@@ -65,7 +65,7 @@ Fits and datasets of the main window are reached through `api` (`api.list_fits()
 session server like every dock. `cs.fits` is the process-local legacy list and is empty in the main window.
 `gui.console_init` (see [Settings](../reference/settings.md)) runs once when a console starts.
 
-Every command is appended to the session log (`settings.session_file`); while **Macro ▸ Record** is on, the
+Every command is appended to the session log (`settings.session_file`); while **Macro → Record** is on, the
 main window's console also records it into a macro, replayed with `%run -i`.
 
 ## Security

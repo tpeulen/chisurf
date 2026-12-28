@@ -29,26 +29,27 @@ Two further file types read three-colour data without a TTTR file:
 ## Reader setup
 
 In the **Read data** dock choose **Experiment** `PDA` and **File type**
-`PTU/HT3/SPC`, add the files and press **+ Data**. Three things decide which
+`PTU/HT3/SPC`, add the files and press **Read**. Three things decide which
 photons become a histogram:
 
 - **the detector rows** — one routing-channel group per colour (defaults `0,3`
   green and `1,2` red), with a micro-time window per detector for two colours
   or per excitation period of the PIE cycle for three (**Colours**);
-- **the time windows** (**TW [ms]**) — each window is read as a dataset of its
+- **the time windows** (**Time window (ms)**) — each window is read as a dataset of its
   own;
 - **the inputs** above.
 
 With two colours a burst or time window becomes a row of the S1S2 histogram
-(**nPh min** / **nPh max** bound its photon number); with three it becomes a
+(**Min. photons** / **Max. photons** bound its photon number); with three it becomes a
 row of a five-column photon table. The resulting `DataCurve` carries the PDA
 payload; a model that cannot fit it hides itself from the model list.
 
 ## Typical workflow
 
-1. Set the detector rows, the micro-time windows and the time windows.
-2. Read the TTTR files, burst tables or folders of the sample.
-3. Inspect the S1S2 histogram and its projections.
+1. Open the tool on the data: in **Datasets**, right-click the photon stream, a burst run or its
+   Burst IDs and choose **Open in… → PDA histograms** ({doc}`/guides/120_pda_histograms`).
+2. Set the detector rows, the micro-time windows and the time windows.
+3. Press **Compute S1S2 histograms** and inspect the S1S2 histogram and its projections.
 4. Choose a PDA model, e.g. *simple* or *Gaussian distance*.
 5. Fit and inspect the residuals and parameters.
 
