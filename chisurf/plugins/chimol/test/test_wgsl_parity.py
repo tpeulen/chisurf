@@ -400,6 +400,50 @@ class TestWgslSource:
             assert "fn closest_hit(" not in raw, f"{name} declares its own traversal"
 
 
+def _kernels():
+    """``(shader, entry point)`` of every compute shader, as a parameter list."""
+    from chimol.render.wgpu_backend import WGSL_DIR
+
+    return [
+        pytest.param(name, entry, id=f"{name.removesuffix('.wgsl')}-{entry}")
+        for name in sorted(TestWgslSource.FAMILIES)
+        for entry in re.findall(
+            r"@compute[^{]*?\bfn\s+(\w+)", (WGSL_DIR / name).read_text(encoding="utf-8")
+        )
+    ]
+
+
+def _kernel_sources(name: str) -> list[str]:
+    """The shader as the program gives it to the graphics card; the ray tracer plain and with all it can do."""
+    from chimol.render import compute
+
+    family = TestWgslSource.FAMILIES[name]
+    if name == "raytrace.wgsl":
+        options = dict.fromkeys(("ao", "lens", "ortho", "clip", "jitter"), True)
+        return [compute.raytrace_source(), compute.raytrace_source(**options)]
+    if family == "ray":
+        return [compute.load_ray_wgsl(name)]
+    if family == "compute" and name != "volume_ops.wgsl":  # its caller reads it raw
+        return [compute.load_compute_wgsl(name)]
+    return [(compute.WGSL_DIR / name).read_text(encoding="utf-8")]
+
+
+@pytest.mark.parametrize(("shader", "entry"), _kernels())
+def test_this_system_takes_every_compute_shader(shader, entry):
+    """Each kernel is built by the system's own compiler. A refused one is not seen in a picture: chimol
+    goes on with the processor, and Direct3D had refused the vertices of every surface."""
+    from chimol.render import compute
+
+    device = compute.device()
+    if device is None:
+        pytest.skip("no graphics adapter on this machine")
+    for source in _kernel_sources(shader):
+        device.create_compute_pipeline(
+            layout="auto",
+            compute={"module": device.create_shader_module(code=source), "entry_point": entry},
+        )
+
+
 @pytest.mark.slow
 class TestImpostorsOnTheGpu:
     """Needs a real adapter, so it is marked slow and skips when there is none."""
