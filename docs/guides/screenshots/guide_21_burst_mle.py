@@ -59,7 +59,7 @@ def grab_fit24() -> None:
 
 
 def grab_example() -> None:
-    """Load example (16 synthetic 2 ns bursts) -> Auto IRF/background -> Fit bursts, Fit23."""
+    """Load example (16 synthetic 2 ns bursts) -> Auto IRF/background -> Fit bursts (the start model)."""
     from emtk.testing import Driver
     from emtk_shot import render, wait
 
