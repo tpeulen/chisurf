@@ -278,8 +278,8 @@ class SpectraApp(TourTarget, ImApp):
         m = self.model
         if name == "run_script":
             return m.process is None
-        if name in ("push_selected",):
-            return True
+        if name == "push_selected":
+            return bool(m.selected)
         if name == "add_all":
             return not self.busy
         return True
@@ -370,7 +370,6 @@ class SpectraApp(TourTarget, ImApp):
 
     def push_selected(self):
         if not self.model.selected:
-            self.ask("Push selected", tr("No components selected."), [("OK", None)])
             return
         self.ask(
             "Push to MMFDB",

@@ -175,18 +175,18 @@ class LegacyExportApp(ImApp):
     # -- drawing ------------------------------------------------------------------ #
     def _render(self) -> None:
         m = self.model
-        im.text_wrapped(
-            tr(
-                "The dedicated way out: workflows read and write .pto only; the legacy "
-                "burst folder and the ALEX-Suite CSVs are written from here."
-            )
-        )
         tool_header(
             self,
             example=self.load_example,
             example_tip=tr(
                 "Open a demo container: 12 planted bursts, a burst search and a BVA run."
             ),
+        )
+        im.text_wrapped(
+            tr(
+                "Write the bursts of a .pto container for other programs: as a burst folder "
+                "(bi4_bur) or as ALEX-Suite CSV files."
+            )
         )
         path_line(m.filename, tr("Container: {name}"), tr("Container: none opened"))
         if action_button("open", tooltip=tr("Choose a .pto container to export from.")):

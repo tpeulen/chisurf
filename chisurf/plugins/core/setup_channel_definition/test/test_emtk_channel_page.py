@@ -227,7 +227,7 @@ def test_calibration_combo_lists_latest_and_the_snapshots(make):
 
 
 def test_question_mark_opens_the_help_and_the_close_button_closes_it(ui):
-    ui.click("?")
+    ui.click("❓  Setup help")
     assert ui.app.page.help_window.open and ui.drawn("Help - Detector Setup")
     assert any("micro-time units" in s or "IMPORTANT" in s for s in ui.strings)
     x, y, w, h = ui.app.page.help_window.box
@@ -818,7 +818,7 @@ def test_the_page_fits_the_width_and_the_setup_row_wraps_instead_of_clipping(mak
     app, ui = make(size)
     for t in ui.painter.texts:
         assert t[0] + t[2] <= size[0] + 1, (t[5], t[:4])
-    labels = ("Setup:", SAVE, "Rename", "Delete", "Public", "Calibration:", "?")
+    labels = ("Setup:", SAVE, "Rename", "Delete", "Public", "Calibration:", "❓  Setup help")
     texts = {}
     for t in reversed(
         ui.painter.texts
@@ -828,7 +828,8 @@ def test_the_page_fits_the_width_and_the_setup_row_wraps_instead_of_clipping(mak
         assert label in texts
     if size[0] >= 1200:
         assert (
-            len({round(texts[label][1]) for label in (SAVE, "Rename", "Delete", "?")}) == 1
+            len({round(texts[label][1]) for label in (SAVE, "Rename", "Delete", "❓  Setup help")})
+            == 1
         )  # one row
 
 

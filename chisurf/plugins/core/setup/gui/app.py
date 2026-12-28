@@ -743,25 +743,28 @@ class UnifiedSettingsApp(ImApp):
             im.text_disabled(self.status)
             self.item_rects["status"] = im.get_item_rect()
             im.same_line()
-            im.set_cursor_pos_x(cx + max(0.0, avail - 196.0))
+            through = tr("Stop") if self.fast_forward else tr("Step through")
+            captions = (tr("Back"), through, tr("Next"))
+            room = sum(im.calc_text_size(c)[0] + 24.0 for c in captions)
+            im.set_cursor_pos_x(cx + max(0.0, avail - room))
             im.begin_disabled(not self.can_step(-1))
-            if im.button(tr("< Back") + "##settings_back", size=(70, 0)):
+            if im.button(tr("Back") + "##settings_back"):
                 self.previous_step()
             im.end_disabled()
             im.set_item_tooltip(tr("Go to the previous destination."))
             self.item_rects["back"] = im.get_item_rect()
             im.same_line()
-            if im.button(("||" if self.fast_forward else ">>") + "##settings_ff", size=(40, 0)):
+            if im.button(through + "##settings_ff"):
                 self.toggle_fast_forward()
             im.set_item_tooltip(
-                "Stop the fast-forward after the current destination."
+                tr("Stop at the current page.")
                 if self.fast_forward
-                else "Fast-forward: visit every remaining destination in order. Press again to stop."
+                else tr("Open every remaining page one after the other. Press again to stop.")
             )
             self.item_rects["ff"] = im.get_item_rect()
             im.same_line()
             im.begin_disabled(not self.can_step(1))
-            if im.button(tr("Next >") + "##settings_next", size=(70, 0)):
+            if im.button(tr("Next") + "##settings_next"):
                 if self.next_step():
                     self.tour.notify_used("next")
             im.end_disabled()

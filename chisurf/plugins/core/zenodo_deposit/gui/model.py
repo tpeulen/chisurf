@@ -471,7 +471,7 @@ class ZenodoDepositModel:
                 "It becomes the folder and the archive name."
             )
         if (Path(self.data_root) / name).exists():
-            return f"**{name}** exists already -- pick it in the list above instead."
+            return f"**{name}** exists already: pick it in the list of records instead."
         problem = valid_name(name)
         return (
             f"**Not a valid name:** {problem}."
@@ -2003,7 +2003,7 @@ class ZenodoDepositModel:
                 "Reviewing works without it; uploading does not."
             )
         if self.record is None:
-            return "**Pick a record** in the list above, or make a new one in *1 · Create*."
+            return "**Pick a record** in the list below, or make a new one in *1 · Create*."
         rec = self.record
         r = self._r()
         if r.get("doi"):

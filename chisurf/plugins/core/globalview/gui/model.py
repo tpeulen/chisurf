@@ -803,7 +803,9 @@ class GlobalViewModel:
             self.status = "The fits changed -- press Refresh to redraw the network."
             return
         if not self.owners:
-            self.status = "No fits and no registered parameter groups -- nothing to draw."
+            self.status = (
+                "No fits yet: load data and create a fit in the main window, then press Refresh."
+            )
             return
         if self.representation == REPRESENTATION_FACTORS and self.factor_graph is not None:
             graph = self.factor_graph

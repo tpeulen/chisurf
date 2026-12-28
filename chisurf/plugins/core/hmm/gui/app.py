@@ -44,7 +44,7 @@ def hex_colour(text, alpha=255):
 class HmmApp(TourTarget, ImApp):
     def __init__(self, model=None):
         self.model = model or HmmViewModel()
-        self.job = SnapshotJob(self.model)
+        self.job = SnapshotJob(self.model, stoppable=("run", "run_scan"))
         spec = json.loads((HERE / "hmm_emtk.view.json").read_text(encoding="utf-8"))
         self.window_size = window_size(spec, (1200, 800))
         panels = spec["panels"]
