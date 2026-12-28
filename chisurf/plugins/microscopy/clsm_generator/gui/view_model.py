@@ -206,7 +206,9 @@ class ClsmGeneratorViewModel:
                     arrays["event_types"] = np.asarray(event_fn())
                 np.savez(p, **arrays)
             else:
-                tttr.write(str(p))
+                from chisurf.plugins.core.formats.staging import save_tttr
+
+                save_tttr(tttr, p)
             self._save_intensity_tif(sim, p)
             self._write_container(sim, p)
             self._write_scan_layout(sim, p)

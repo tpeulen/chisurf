@@ -557,11 +557,14 @@ def write_mixture_ptu(sim, path) -> str:
 
     Raises
     ------
-    RuntimeError
-        If the writer refused, rather than leaving a zero-byte file behind for
-        the next reader to discover.
+    ValueError
+        If the scan uses more micro-time channels than a PTU holds (32768).
+    OSError
+        If the file could not be written completely.
     """
     import pathlib
+
+    from chisurf.plugins.core.formats.staging import save_tttr
 
     target = pathlib.Path(path)
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -569,8 +572,7 @@ def write_mixture_ptu(sim, path) -> str:
     # simulation declares its microtime width in ns and the header uses seconds.
     sim.tttr.header.set_number_of_micro_time_channels(int(sim.n_micro))
     sim.tttr.header.set_micro_time_resolution(float(sim.dt) * 1e-9)
-    if not sim.tttr.write(str(target), "PTU"):
-        raise RuntimeError(f"tttrlib refused to write {target}")
+    save_tttr(sim.tttr, target, "PTU")
     return str(target)
 
 
