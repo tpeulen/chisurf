@@ -992,6 +992,7 @@ class ChiSurfUpdater:
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
                 text=True,
+                errors="replace",
                 shell=use_shell,
             )
             stdout, stderr = process.communicate()
@@ -1075,7 +1076,11 @@ class ChiSurfUpdater:
             logging.debug(f"Elevated log will be written to: {log_file}")
 
             process = subprocess.Popen(
-                powershell_cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True
+                powershell_cmd,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+                errors="replace",
             )
             stdout, stderr = process.communicate()
 
@@ -1673,7 +1678,11 @@ class PackageManager:
                     popen_cmd = ["cmd.exe", "/C", *cmd]
             logging.debug(f"PackageManager executing: {' '.join(popen_cmd)}")
             p = subprocess.Popen(
-                popen_cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True
+                popen_cmd,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+                errors="replace",
             )
             out, err = p.communicate()
             if out:

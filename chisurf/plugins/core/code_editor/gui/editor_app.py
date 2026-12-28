@@ -10,6 +10,7 @@ Features:
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import pathlib
@@ -1344,20 +1345,28 @@ class EditorModel:
                         sys.executable,
                         "-u",
                         "-c",
-                        "import os, sys; filename, source = sys.argv[1:3]; "
+                        "import os, sys; filename = sys.argv[1]; "
+                        "source = sys.stdin.buffer.read().decode('utf-8'); "
                         "sys.argv = [filename]; sys.path.insert(0, os.path.dirname(filename)); "
                         "exec(compile(source, filename, 'exec'), {'__name__': '__main__', '__file__': filename, '__package__': None})",
                         doc.path or str(self.project_root / doc.name),
-                        code,
                     ],
+                    stdin=subprocess.PIPE,
                     stdout=subprocess.PIPE,
                     stderr=subprocess.STDOUT,
-                    text=True,
+                    encoding="utf-8",
+                    errors="replace",
+                    env={**os.environ, "PYTHONIOENCODING": "utf-8"},
                     cwd=str(self.project_root),
                 )
                 self._script_process = proc
                 if self._script_stop.is_set():
                     proc.terminate()
+                if proc.stdin:  # not an argument: Windows ends a command line at 32,767 characters
+                    with contextlib.suppress(OSError):  # stopped before it read
+                        proc.stdin.write(code)
+                    with contextlib.suppress(OSError):
+                        proc.stdin.close()
                 if proc.stdout:
                     for line in iter(proc.stdout.readline, ""):
                         self.log_output(line.rstrip())

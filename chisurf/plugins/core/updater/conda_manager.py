@@ -214,7 +214,7 @@ class CondaManager:
             and "micromamba" not in os.path.basename(solver).lower()
         ):
             cmd = [solver, "install", "-y", "-p", target_prefix, "-c", "conda-forge", "micromamba"]
-            res = subprocess.run(cmd, capture_output=True, text=True)
+            res = subprocess.run(cmd, capture_output=True, text=True, errors="replace")
             if res.returncode == 0:
                 discovered = self._discover_micromamba()
                 if discovered:
@@ -717,7 +717,11 @@ class CondaManager:
             logging.debug(f"Elevated conda log will be written to: {log_file}")
 
             process = subprocess.Popen(
-                powershell_cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True
+                powershell_cmd,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+                errors="replace",
             )
             stdout, stderr = process.communicate()
 

@@ -69,12 +69,14 @@ def agent_code_run(
         env["CHISURF_RPC_HOST"] = "127.0.0.1"
         env["CHISURF_RPC_CMD_PORT"] = "8765"
         env["CHISURF_RPC_PUB_PORT"] = "8766"
+        env["PYTHONIOENCODING"] = "utf-8"
 
         t0 = time.perf_counter()
         proc = subprocess.run(
             [sys.executable, tmp.name],
             capture_output=True,
-            text=True,
+            encoding="utf-8",
+            errors="replace",
             timeout=timeout_s,
             cwd=work_dir,
             env=env,

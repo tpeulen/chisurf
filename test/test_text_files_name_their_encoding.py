@@ -3,6 +3,9 @@
 Without one Python takes the encoding of the system: UTF-8 on macOS and Linux, a code page on
 Windows. There a file with "Å", "τ" or "χ²" could not be written, and one written elsewhere was
 read as "Ã…". The tests did not see it, as they run in Python's UTF-8 mode.
+
+The same holds for the output of another program: it is read as UTF-8, or at least with
+``errors="replace"``, so that one letter in another code page does not end the reading.
 """
 
 from __future__ import annotations
@@ -61,6 +64,9 @@ def unnamed(source: str) -> list[ast.Call]:
             if owner in OTHER and name == "open" or mode is None or not set(mode) <= set("rwxabt+"):
                 continue
             bad = "b" not in mode and (name == "fdopen" or bool(node.args))
+        elif name in ("Popen", "run", "check_output"):
+            given = {k.arg for k in node.keywords}
+            bad = "text" in given and "errors" not in given
         elif name == "savetxt":  # the numbers are ASCII, a header need not be
             bad = any(k.arg == "header" for k in node.keywords)
         elif name in ("NamedTemporaryFile", "TemporaryFile"):
@@ -79,8 +85,9 @@ def test_the_check_sees_what_it_is_for():
         "p.write_text('x')\np.write_text('x', encoding='utf-8')\np.open('w')\nzipfile.open('a')\n"
         "tempfile.NamedTemporaryFile('w')\ntempfile.NamedTemporaryFile()\n"
         "np.savetxt(p, x, header='τ')\nnp.savetxt(p, x)\n"
+        "subprocess.run(c, text=True)\nsubprocess.run(c, text=True, errors='replace')\n"
     )
-    assert sorted(call.lineno for call in unnamed(source)) == [1, 2, 5, 6, 8, 10, 12]
+    assert sorted(call.lineno for call in unnamed(source)) == [1, 2, 5, 6, 8, 10, 12, 14]
 
 
 def test_every_text_file_names_its_encoding():

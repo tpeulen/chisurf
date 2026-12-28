@@ -2291,6 +2291,7 @@ class ZenodoDepositModel:
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             text=True,
+            errors="replace",
             env=env,
             bufsize=1,
         )

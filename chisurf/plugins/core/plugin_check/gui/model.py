@@ -342,17 +342,20 @@ class PluginCheckModel:
             env = dict(
                 os.environ,
                 HOME=str(home),
+                USERPROFILE=str(home),  # the home folder on Windows
                 CHISURF_SETTINGS_DIR=directory,
                 MMFDB_SETTINGS_DIR=directory,
                 MMFDB_DATABASE_PATH=str(Path(directory) / "mmfdb.sqlite"),
                 MMFDB_OBJECT_STORE_ROOT=str(Path(directory) / "objects"),
                 NDXPLORER_SETTINGS_DIR=str(Path(directory) / "ndxplorer"),
+                PYTHONIOENCODING="utf-8",
             )
             process = subprocess.Popen(
                 [sys.executable, "-m", "chisurf.emtk.validation", "--factory", factory],
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
-                text=True,
+                encoding="utf-8",
+                errors="replace",
                 env=env,
             )
             self._process = process
