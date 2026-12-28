@@ -57,6 +57,13 @@ def _micro_and_channel(rng, tau_ns: np.ndarray):
     c = DEMO
     period = c["n_micro"] * c["micro_resolution_ns"]
     emission = rng.exponential(tau_ns)
+    # Light polarised along the beam reaches neither detector: they see (2 + r) / 3 of the photons,
+    # more of the early ones. Photons that are lost are drawn again, so a pixel keeps its number.
+    lost = np.arange(tau_ns.size) if c["r0"] else np.empty(0, dtype=int)
+    while lost.size:
+        seen = (2.0 + c["r0"] * np.exp(-emission[lost] / c["rho_ns"])) / 3.0
+        lost = lost[rng.random(lost.size) >= seen]
+        emission[lost] = rng.exponential(tau_ns[lost])
     t = c["irf_center_ns"] + rng.normal(0.0, c["irf_sigma_ns"], tau_ns.size) + emission
     r = c["r0"] * np.exp(-emission / c["rho_ns"])
     to_parallel = rng.random(tau_ns.size) < (1.0 + 2.0 * r) / (2.0 + r)

@@ -20,6 +20,7 @@
 - **A guide must not wait for a greyed control**: a refused press opens *Next* (chisurf/emtk/help_guide.py, _refused); the click test types nothing into a greyed field. **Dashed lines are for smooth curves**: through counts of 4096 channels they cost two seconds a frame (emtk before c49cc06).
 - **emtk 0.1.62** (4d8cad7): downloads in the browser page, subscripts, a tooltip over the whole plot, long dashed curves, the Tab key in windows with docks. What stays open is in emtk's okf; ChiSurf's side: [GUI and AutoForm](subsystems/gui-autoform.md).
 - **Help, tours and links**: form of a help page, link grammar, tour rules and the tour test, which refuses hints with names the window does not show; 137 tours finish ([UI coverage](workflows/ui-coverage.md)).
+- **Guides with a check**: *At a glance* on 21 guides, *Check your result* on 18 of them, every number from a run on the test machine; image correlation and MaxEnt pages describe the state after the decay and FCS branch; review registry 424 of 432 signed, the rest are generated plugin pages ([documentation review](workflows/documentation-review.md)).
 
 ## 2026-12-25
 

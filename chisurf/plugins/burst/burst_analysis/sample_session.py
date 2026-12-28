@@ -14,8 +14,9 @@
 The answer is therefore known (:data:`TRUTH`): the reference dye's tail ratio is ``G``, its
 correlation gives ``w0``, ``z0`` and ``V_eff = pi^(3/2) w0^2 z0``, the buffer's rate is
 ``Bg_G|G``. Diffusion is the TTTR library's photon simulator (3-D Brownian motion through the
-focus); the polarisation of each photon is drawn from ``r(t) = r0 exp(-t / rho)`` at its delay,
-the prompt is added to the delay. Nothing here is a measurement.
+focus); the polarisation of each photon is drawn from ``r(t) = r0 exp(-t / rho)`` at its delay
+(light polarised along the beam reaches neither detector), the prompt is added to the delay.
+Nothing here is a measurement.
 """
 
 from __future__ import annotations
@@ -51,7 +52,7 @@ SETUP: dict[str, Any] = {
 
 #: The simulation, in one place so the help, the tests and the guide agree.
 TRUTH: dict[str, Any] = {
-    "version": 3,
+    "version": 4,
     "seed": 11,
     "g_factor": 1.15,
     "w0_um": 0.5,
@@ -60,10 +61,14 @@ TRUTH: dict[str, Any] = {
     "tau_ns": 4.0,
     "rho_ns": 0.2,
     "r0": 0.38,
+    #: lifetime and rotational correlation time of the sample
+    "sample_tau_ns": 3.0,
+    "sample_rho_ns": 1.5,
     "prompt_ns": 2.0,
     "prompt_sigma_ns": 0.08,
     #: buffer background of each channel, kHz (both detectors' channels: 1.4 kHz on G|G)
     "background_khz": [0.8, 0.6],
+    #: photons polarised along VV or VH, before the detection efficiencies
     "reference_photons": 600_000,
     "sample_photons": 120_000,
     "buffer_seconds": 20.0,
@@ -174,15 +179,56 @@ def _polarised(rng, delay_ns: np.ndarray, rho_ns: float, truth: dict | None = No
     mask of photons emitted *delay_ns* after the pulse by a dye rotating with *rho_ns*."""
     t = truth or TRUTH
     r = t["r0"] * np.exp(-delay_ns / rho_ns)
-    vv, vh = 1.0 + 2.0 * r, 1.0 - r
-    channel = np.where(rng.random(delay_ns.size) < vv / (vv + vh), 0, 1)
+    vv, vh = (1.0 + 2.0 * r) / 3.0, (1.0 - r) / 3.0
+    # VV + 2 VH = 1: the rest is polarised along the beam and lost, so that VV + 2 G VH is the
+    # fluorescence decay. Shared between two detectors only, the sum would be 3 f(t) / (2 + r).
+    draw = rng.random(delay_ns.size)
+    channel = np.where(draw < vv, 0, 1)
     # the channels detect with efficiencies whose ratio is G (the less efficient one is thinned)
     g = float(t["g_factor"])
     efficiency = np.where(channel == 0, min(1.0, g), min(1.0, 1.0 / g))
-    detected = rng.random(delay_ns.size) < efficiency
+    detected = (draw < vv + vh) & (rng.random(delay_ns.size) < efficiency)
     prompt = rng.normal(t["prompt_ns"], t["prompt_sigma_ns"], delay_ns.size)
     micro = np.round((delay_ns + prompt) / (MICRO_S * 1e9)).astype(np.int64)
     return micro[detected], channel[detected], detected
+
+
+def _measure(
+    rng,
+    path: Path,
+    seed: int,
+    *,
+    tau_ns: float,
+    rho_ns: float,
+    n_photons: int,
+    population: float,
+    q: float,
+    truth: dict | None = None,
+    first_channel: int = 0,
+) -> None:
+    """Write a measurement of a diffusing dye on the buffer's background.
+
+    *n_photons* and the brightness *q* count the photons polarised along VV or VH; the simulation makes
+    more, because the detectors do not see those polarised along the beam."""
+    t = truth or TRUTH
+    seen = (2.0 + t["r0"] / (1.0 + tau_ns / rho_ns)) / 3.0
+    seconds, delay = _diffusing(
+        seed,
+        tau_ns=tau_ns,
+        n_photons=round(n_photons / seen),
+        population=population,
+        q=q / seen,
+        truth=t,
+    )
+    micro, channel, kept = _polarised(rng, delay, rho_ns, truth=t)
+    seconds = seconds[kept]
+    bt, bm, bc = _background(rng, float(seconds[-1]) if seconds.size else 1.0)
+    _write(
+        path,
+        np.concatenate([seconds, bt]),
+        np.concatenate([micro, bm]),
+        np.concatenate([channel, bc]) + first_channel,
+    )
 
 
 def make_demo(folder: str | Path | None = None, *, overwrite: bool = False) -> dict[str, Path]:
@@ -209,32 +255,18 @@ def make_demo(folder: str | Path | None = None, *, overwrite: bool = False) -> d
     rng = np.random.default_rng(t["seed"])
 
     # the reference dye: nanomolar, bright, fast-rotating
-    seconds, delay = _diffusing(
-        t["seed"], tau_ns=t["tau_ns"], n_photons=t["reference_photons"], population=20.0, q=400.0
-    )
-    micro, channel, kept = _polarised(rng, delay, t["rho_ns"])
-    seconds = seconds[kept]
-    bt, bm, bc = _background(rng, float(seconds[-1]) if seconds.size else 1.0)
-    _write(
+    _measure(
+        rng,
         paths["reference"],
-        np.concatenate([seconds, bt]),
-        np.concatenate([micro, bm]),
-        np.concatenate([channel, bc]),
+        t["seed"],
+        tau_ns=t["tau_ns"],
+        rho_ns=t["rho_ns"],
+        n_photons=t["reference_photons"],
+        population=20.0,
+        q=400.0,
     )
-
     # the sample: dilute, slower rotation, its bursts on the buffer's background
-    seconds, delay = _diffusing(
-        t["seed"] + 1, tau_ns=3.0, n_photons=t["sample_photons"], population=0.15, q=600.0
-    )
-    micro, channel, kept = _polarised(rng, delay, 1.5)
-    seconds = seconds[kept]
-    bt, bm, bc = _background(rng, float(seconds[-1]) if seconds.size else 1.0)
-    _write(
-        paths["measurement"],
-        np.concatenate([seconds, bt]),
-        np.concatenate([micro, bm]),
-        np.concatenate([channel, bc]),
-    )
+    _sample(rng, t["seed"] + 1, paths["measurement"])
 
     # the buffer alone
     _write(paths["buffer"], *_background(rng, t["buffer_seconds"]))
@@ -264,20 +296,17 @@ MORE_FILES = ("sample_dsDNA_2.ptu", "sample_dsDNA_3.ptu")
 
 
 def _sample(rng, seed: int, path: Path) -> None:
-    """One measurement of the dilute 3 ns sample on the buffer's background (the photon stream
-    of :func:`make_demo`'s measurement, from *seed*)."""
+    """One measurement of the dilute 3 ns sample on the buffer's background, from *seed*."""
     t = TRUTH
-    seconds, delay = _diffusing(
-        seed, tau_ns=3.0, n_photons=t["sample_photons"], population=0.15, q=600.0
-    )
-    micro, channel, kept = _polarised(rng, delay, 1.5)
-    seconds = seconds[kept]
-    bt, bm, bc = _background(rng, float(seconds[-1]) if seconds.size else 1.0)
-    _write(
+    _measure(
+        rng,
         path,
-        np.concatenate([seconds, bt]),
-        np.concatenate([micro, bm]),
-        np.concatenate([channel, bc]),
+        seed,
+        tau_ns=t["sample_tau_ns"],
+        rho_ns=t["sample_rho_ns"],
+        n_photons=t["sample_photons"],
+        population=0.15,
+        q=600.0,
     )
 
 
@@ -377,22 +406,17 @@ def make_red_reference(folder: str | Path | None = None, *, overwrite: bool = Fa
             pass
     t = TRUTH_RED
     rng = np.random.default_rng(t["seed"])
-    seconds, delay = _diffusing(
+    _measure(
+        rng,
+        path,
         t["seed"],
         tau_ns=t["tau_ns"],
+        rho_ns=t["rho_ns"],
         n_photons=t["reference_photons"],
         population=30.0,
         q=300.0,
         truth=t,
-    )
-    micro, channel, kept = _polarised(rng, delay, t["rho_ns"], truth=t)
-    seconds = seconds[kept]
-    bt, bm, bc = _background(rng, float(seconds[-1]) if seconds.size else 1.0)
-    _write(
-        path,
-        np.concatenate([seconds, bt]),
-        np.concatenate([micro, bm]),
-        np.concatenate([channel + 2, bc + 2]),
+        first_channel=2,
     )
     manifest.write_text(
         json.dumps(
