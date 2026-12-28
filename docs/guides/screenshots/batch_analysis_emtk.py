@@ -4,8 +4,8 @@ Usage (repository root, ``QT_QPA_PLATFORM=offscreen``, ``PYTHONPATH`` with the r
 
     python docs/guides/screenshots/batch_analysis_emtk.py
 
-Writes ``batch_analysis_loaded.png``, ``batch_analysis_files.png``, ``batch_analysis_run.png`` and ``batch_analysis_results.png`` into
-``docs/guides/figures``. The template is the two-exponential fit of the donor-only decay; the batch runs it over the donor-only and the
+Writes ``batch_analysis_loaded.png`` and ``batch_analysis_run.png`` into ``docs/guides/figures`` and prints the rows of the
+result table (the numbers of the guide's table). The template is the two-exponential fit of the donor-only decay; the batch runs it over the donor-only and the
 donor-acceptor decay (real fits, nothing typed in). Settings, MMFDB and the results folder are temporary.
 """
 import os
@@ -107,10 +107,5 @@ model.save_path = str(tmp / "batch_results.csv")
 model.run()
 model.wait(300)
 shot(app, "batch_analysis_run.png")
-model.go_to(4)
-shot(app, "batch_analysis_results.png")
-model.add_paths([str(IBH / "Decay_577D.txt"), str(IBH / "Decay_577D+577A+GTPgS.txt")])
-model.go_to(2)
-shot(app, "batch_analysis_files.png")
 for row in model.result_rows():
     print("batch", row["Run"], row["Filename"], row["Parameter"], row["Fixed"], row["Value"], row["Chi2r"])

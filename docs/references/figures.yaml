@@ -3077,12 +3077,29 @@ guides/figures/ndxplorer_curve_populations.png:
 
 guides/figures/ndxplorer_find_projections.png:
   kind: screenshot
-  origin: picture of the tool the guide describes, taken by hand (no generating script)
+  origin: docs/guides/screenshots/ndx_projections_shot.py::main
   recipe: >-
-    No script draws this image. Open the tool described in docs/guides/46_ndxplorer.md,
-    drive it headlessly (QT_QPA_PLATFORM=offscreen, or the emtk renderer for
-    native windows) into the state the surrounding text describes, using the
-    data that page names, and save the grab as guides/figures/ndxplorer_find_projections.png.
+    From the repository root, run QT_QPA_PLATFORM=offscreen CHISURF_SETTINGS_DIR=<scratch>
+    TTTRLIB_DATA=<tttr-data> PYTHONPATH=docs/guides:. python docs/guides/screenshots/ndx_projections_shot.py.
+    ChiSurf's ndX window at 1500x950 (built without the autosave of the analysis view), the
+    measurement sm/cal1/001_60g_25r_cal1_cy3b_8_18_33bp_atto647n_alex.pto of the tttr-data
+    collection opened as File > Open does, View > Find informative projections, the row of
+    proximity ratio against stoichiometry clicked when the ranking has finished, Show islands
+    on the map on. This picture: the panel.
+  pages:
+  - docs/guides/46_ndxplorer.md
+
+guides/figures/ndxplorer_find_projections_map.png:
+  kind: screenshot
+  origin: docs/guides/screenshots/ndx_projections_shot.py::main
+  recipe: >-
+    From the repository root, run QT_QPA_PLATFORM=offscreen CHISURF_SETTINGS_DIR=<scratch>
+    TTTRLIB_DATA=<tttr-data> PYTHONPATH=docs/guides:. python docs/guides/screenshots/ndx_projections_shot.py.
+    ChiSurf's ndX window at 1500x950 (built without the autosave of the analysis view), the
+    measurement sm/cal1/001_60g_25r_cal1_cy3b_8_18_33bp_atto647n_alex.pto of the tttr-data
+    collection opened as File > Open does, View > Find informative projections, the row of
+    proximity ratio against stoichiometry clicked when the ranking has finished, Show islands
+    on the map on. This picture: the window after the panel was closed.
   pages:
   - docs/guides/46_ndxplorer.md
 
@@ -3162,22 +3179,26 @@ guides/figures/phasor_calculator_controls.png:
 
 guides/figures/plugin_check.png:
   kind: screenshot
-  origin: chisurf/plugins/core/plugin_check/test/test_emtk_plugin_check_parity.py
+  origin: docs/guides/screenshots/plugin_check_shot.py::main
   recipe: >-
-    Run the script named in origin (see the function that saves plugin_check.png);
-    it drives the tool headlessly (QT_QPA_PLATFORM=offscreen or the emtk
-    renderer) into the state the guide describes and writes the PNG here.
+    From the repository root, run QT_QPA_PLATFORM=offscreen CHISURF_SETTINGS_DIR=<scratch>
+    PYTHONPATH=docs/guides:. python docs/guides/screenshots/plugin_check_shot.py.
+    Plugin Check at 1200x800 after Test safe plugins on the real plugin list (the first
+    ten plugins, each built in a child process). The script stops when one of the ten
+    fails: a safe sweep allows 5 s per plugin, and on a busy machine a slow start counts
+    as a failure.
   pages:
   - docs/guides/96_plugin_check.md
 
 guides/figures/plugin_check_failure.png:
   kind: screenshot
-  origin: picture of the tool the guide describes, taken by hand (no generating script)
+  origin: docs/guides/screenshots/plugin_check_shot.py::main
   recipe: >-
-    No script draws this image. Open the tool described in docs/guides/96_plugin_check.md,
-    drive it headlessly (QT_QPA_PLATFORM=offscreen, or the emtk renderer for
-    native windows) into the state the surrounding text describes, using the
-    data that page names, and save the grab as guides/figures/plugin_check_failure.png.
+    From the repository root, run QT_QPA_PLATFORM=offscreen CHISURF_SETTINGS_DIR=<scratch>
+    PYTHONPATH=docs/guides:. python docs/guides/screenshots/plugin_check_shot.py.
+    A new Plugin Check window with one demonstration entry in front of the list (a
+    plugin whose native factory raises, written to a scratch folder), Test safe plugins,
+    the failing row selected.
   pages:
   - docs/guides/96_plugin_check.md
 
@@ -3497,45 +3518,53 @@ guides/figures/photon_data_count_rate.png:
 
 guides/figures/updater_checked.png:
   kind: screenshot
-  origin: picture of the tool the guide describes, taken by hand (no generating script)
+  origin: docs/guides/screenshots/updater_shot.py::main
   recipe: >-
-    No script draws this image. Open the tool described in docs/guides/90_updater.md,
-    drive it headlessly (QT_QPA_PLATFORM=offscreen, or the emtk renderer for
-    native windows) into the state the surrounding text describes, using the
-    data that page names, and save the grab as guides/figures/updater_checked.png.
+    From the repository root, run QT_QPA_PLATFORM=offscreen CHISURF_SETTINGS_DIR=<scratch>
+    PYTHONPATH=docs/guides:. python docs/guides/screenshots/updater_shot.py.
+    The updater at 1200x800 after the check it runs when it opens, the message that announces the new version closed with OK.
+    The release list, the commits, the package list, the search result and the environments
+    are the stand-ins of chisurf/plugins/core/updater/test/fakes.py: nothing is installed and
+    no network is reached.
   pages:
   - docs/guides/90_updater.md
 
 guides/figures/updater_pm_envs.png:
   kind: screenshot
-  origin: picture of the tool the guide describes, taken by hand (no generating script)
+  origin: docs/guides/screenshots/updater_shot.py::main
   recipe: >-
-    No script draws this image. Open the tool described in docs/guides/90_updater.md,
-    drive it headlessly (QT_QPA_PLATFORM=offscreen, or the emtk renderer for
-    native windows) into the state the surrounding text describes, using the
-    data that page names, and save the grab as guides/figures/updater_pm_envs.png.
+    From the repository root, run QT_QPA_PLATFORM=offscreen CHISURF_SETTINGS_DIR=<scratch>
+    PYTHONPATH=docs/guides:. python docs/guides/screenshots/updater_shot.py.
+    The page Environments of the package manager.
+    The release list, the commits, the package list, the search result and the environments
+    are the stand-ins of chisurf/plugins/core/updater/test/fakes.py: nothing is installed and
+    no network is reached.
   pages:
   - docs/guides/90_updater.md
 
 guides/figures/updater_pm_installed.png:
   kind: screenshot
-  origin: picture of the tool the guide describes, taken by hand (no generating script)
+  origin: docs/guides/screenshots/updater_shot.py::main
   recipe: >-
-    No script draws this image. Open the tool described in docs/guides/90_updater.md,
-    drive it headlessly (QT_QPA_PLATFORM=offscreen, or the emtk renderer for
-    native windows) into the state the surrounding text describes, using the
-    data that page names, and save the grab as guides/figures/updater_pm_installed.png.
+    From the repository root, run QT_QPA_PLATFORM=offscreen CHISURF_SETTINGS_DIR=<scratch>
+    PYTHONPATH=docs/guides:. python docs/guides/screenshots/updater_shot.py.
+    Package Manager pressed in the updater: the page Installed Packages.
+    The release list, the commits, the package list, the search result and the environments
+    are the stand-ins of chisurf/plugins/core/updater/test/fakes.py: nothing is installed and
+    no network is reached.
   pages:
   - docs/guides/90_updater.md
 
 guides/figures/updater_pm_search_results.png:
   kind: screenshot
-  origin: picture of the tool the guide describes, taken by hand (no generating script)
+  origin: docs/guides/screenshots/updater_shot.py::main
   recipe: >-
-    No script draws this image. Open the tool described in docs/guides/90_updater.md,
-    drive it headlessly (QT_QPA_PLATFORM=offscreen, or the emtk renderer for
-    native windows) into the state the surrounding text describes, using the
-    data that page names, and save the grab as guides/figures/updater_pm_search_results.png.
+    From the repository root, run QT_QPA_PLATFORM=offscreen CHISURF_SETTINGS_DIR=<scratch>
+    PYTHONPATH=docs/guides:. python docs/guides/screenshots/updater_shot.py.
+    The page Search & Install of the package manager after a search for numpy, the row of version 2.0.1 selected.
+    The release list, the commits, the package list, the search result and the environments
+    are the stand-ins of chisurf/plugins/core/updater/test/fakes.py: nothing is installed and
+    no network is reached.
   pages:
   - docs/guides/90_updater.md
 
@@ -3917,13 +3946,14 @@ images/whatif_non_gaussian.png:
     to a simulated decay with a weak second component, holds `t` at +1 sd on the emtk What-if page, runs the re-fit
     check and writes this PNG.
 guides/figures/chimol_native_host.png:
-  caption: ChiMOL in ChiSurf with T4 lysozyme (148L) and its window furniture.
+  caption: ChiMOL in ChiSurf after Load example (T4 lysozyme, 148L) and its window furniture.
   kind: screenshot
-  origin: picture of the tool the guide describes, taken by hand (no generating script)
+  origin: docs/guides/screenshots/guides_plugins_emtk.py::_grab_chimol_host
   recipe: >-
-    No script draws this image. Open the ChiMOL plugin's emtk app (chisurf.plugins.chimol.app.make_app)
-    on emtk's offscreen NativeHost at 1200x800, load test/data/atomic_coordinates/pdb_files/148l.pdb
-    (see chisurf/plugins/chimol/capture_native.py for the same steps at 900x620) and save the frame.
+    Run `IMP_BFF_GPU=off python docs/guides/screenshots/guides_plugins_emtk.py chimol_host` from the
+    repository root. The ChiMOL plugin is built as the launcher builds it, Load example loads 148L,
+    and emtk's offscreen NativeHost draws the whole window at 1200x800. The 3-D view needs a
+    graphics device; a software one (lavapipe) is enough.
   pages:
   - docs/guides/44_molecular_viewer.md
 
@@ -4465,25 +4495,31 @@ guides/figures/13_data_selection_roles.png:
   caption: >-
     Advanced mode, two-colour PIE setup
   kind: screenshot
-  origin: picture taken by hand; its script was not kept
+  origin: docs/guides/screenshots/data_selection_shot.py::main
   pages:
   - docs/guides/13_burst_identification.md
   recipe: >-
-    No script was kept for this image. The caption on the page names the data, the settings and
-    the state of the window; open the tool on them and capture it with
-    docs/guides/screenshots/emtk_shot.py to retake it.
+    From the repository root, run CHISURF_SETTINGS_DIR=<scratch> MMFDB_SETTINGS_DIR=<scratch>
+    CHISURF_SHOT_DATA=<folder> PYTHONPATH=docs/guides:. python docs/guides/screenshots/data_selection_shot.py.
+    Burst Analysis at 1400x860 on the simulated session of burst_analysis/sample_session.py with
+    its two-colour PIE setup: three measurements as one workspace group handed to step 1, the
+    buffer, the water IRF, Rh110 and Alexa 647 found beside them; taken when the calibration has
+    finished. This picture: Advanced.
 
 guides/figures/13_data_selection_roles_simple.png:
   caption: >-
     The same in Simple mode
   kind: screenshot
-  origin: picture taken by hand; its script was not kept
+  origin: docs/guides/screenshots/data_selection_shot.py::main
   pages:
   - docs/guides/13_burst_identification.md
   recipe: >-
-    No script was kept for this image. The caption on the page names the data, the settings and
-    the state of the window; open the tool on them and capture it with
-    docs/guides/screenshots/emtk_shot.py to retake it.
+    From the repository root, run CHISURF_SETTINGS_DIR=<scratch> MMFDB_SETTINGS_DIR=<scratch>
+    CHISURF_SHOT_DATA=<folder> PYTHONPATH=docs/guides:. python docs/guides/screenshots/data_selection_shot.py.
+    Burst Analysis at 1400x860 on the simulated session of burst_analysis/sample_session.py with
+    its two-colour PIE setup: three measurements as one workspace group handed to step 1, the
+    buffer, the water IRF, Rh110 and Alexa 647 found beside them; taken when the calibration has
+    finished. This picture: Simple.
 
 guides/figures/21_background_selection.png:
   caption: >-

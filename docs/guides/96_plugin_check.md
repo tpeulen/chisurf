@@ -77,7 +77,8 @@ the mouse and copied.
 :width: 100%
 
 A failed check selected: the row is highlighted, its first error line is in the **Error** column, and the details window
-holds the full text.
+holds the full text. The failing row is a demonstration: a plugin whose window cannot be built on purpose was put in
+front of the list for this picture (source *demo*); no plugin of ChiSurf fails here.
 ```
 
 A *timed out* failure in a safe sweep is often only the short timeout on a busy machine: run **Test all plugins**, or

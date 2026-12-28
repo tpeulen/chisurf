@@ -15,7 +15,8 @@ mamba or conda) to install the version you pick.
 
 ## 1. Open the tool
 
-The updater is a panel of **File → Setup → Settings → Updates**. It opens with a check by itself.
+The updater is a panel of **File → Setup → Settings → Updates**. It opens with a check by itself. When the check
+finds a newer version, a message *Update Available* names it; **OK** closes the message.
 
 ```{figure} figures/updater_checked.png
 :name: fig-updater-checked
@@ -55,7 +56,8 @@ panel of **File → Setup → Settings**. Every call reaches the same solver
 :name: fig-updater-pm-installed
 :width: 100%
 
-**Installed Packages**: the packages of the current environment (here a fake list). **Filter** keeps the names that contain the
+**Installed Packages**, in the package manager's window in front of the updater: the packages of the current environment
+(here a fake list). **Filter** keeps the names that contain the
 text; click a header to sort. **Update Selected** needs a selected row, **Update All** and **Remove Selected** ask first.
 ```
 

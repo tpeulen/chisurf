@@ -3,7 +3,7 @@ the burst export table and the ChiMOL Objects panel.
 
     IMP_BFF_GPU=off python docs/guides/screenshots/guides_plugins_emtk.py [name ...]
 
-Names: ``f_test``, ``hydropro``, ``help``, ``assistant``, ``export_table``, ``chimol``. Read every PNG.
+Names: ``f_test``, ``hydropro``, ``help``, ``assistant``, ``export_table``, ``chimol``, ``chimol_host``. Read every PNG.
 """
 
 from __future__ import annotations
@@ -245,6 +245,42 @@ def _grab_chimol() -> None:
     _close(app)
 
 
+def _grab_chimol_host() -> None:
+    """ChiMOL in ChiSurf with T4 lysozyme (148L), the whole window: drawn by emtk's native host, offscreen.
+
+    The host is built as the launcher builds it and **Load example** loads the structure; the info box is switched on
+    with ChiMOL's own command. The 3-D view needs a graphics device (a software one will do).
+    """
+    import time
+
+    from emtk.native import NativeHost
+    from emtk.testing import RecordingPainter
+    from PIL import Image
+
+    from chisurf.emtk.plugins import load_plugin
+
+    app = load_plugin("chimol", persist=False)
+    size = (1200, 800)
+    end = time.monotonic() + 300.0
+    while app._chimol_app is None and not app._chimol_error and time.monotonic() < end:
+        app.draw(RecordingPainter(), 0, 0, *size)  # the viewer starts in the background
+        time.sleep(0.1)
+    assert app._chimol_app is not None, f"ChiMOL did not start: {app._chimol_error}"
+    messages = []
+    app._chimol_app.cmd.set_error_callback(lambda m: messages.append(m))
+    assert app.load_example(), "Load example did nothing"
+    host = NativeHost(app, size=size, backend="offscreen")
+    frame = None
+    for _ in range(8):
+        frame = host.draw_frame()
+        time.sleep(0.05)
+    Image.fromarray(np.asarray(frame)).save(FIG / "chimol_native_host.png")
+    objects = app._object_count()
+    print(f"wrote chimol_native_host.png | objects: {objects} | errors: {messages}", flush=True)
+    host.close()
+    _close(app)
+
+
 def _grab_export_table() -> None:
     """The per-burst export table, as `build_tables` writes it, on a simulated two-state trace.
 
@@ -322,7 +358,8 @@ def _grab_export_table() -> None:
 
 
 GRABS = {"f_test": _grab_f_test, "hydropro": _grab_hydropro, "help": _grab_help,
-         "assistant": _grab_assistant, "chimol": _grab_chimol, "export_table": _grab_export_table}
+         "assistant": _grab_assistant, "chimol": _grab_chimol, "chimol_host": _grab_chimol_host,
+         "export_table": _grab_export_table}
 
 if __name__ == "__main__":
     for key in sys.argv[1:] or GRABS:

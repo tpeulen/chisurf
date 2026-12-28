@@ -61,6 +61,11 @@ entry to another row, or right-click it → *Move to*, to change it; right-click
 pointer; *Use selected* and other hand-overs guess from the name (`buffer`, `H2O`/`irf`,
 `Rh110`/`A647`, …) and otherwise take Measurement.
 
+A measurement brings its session with it. Files in its folder (or, if that folder has none, in
+the folder above) that are named like a buffer, a scatter measurement or a reference dye are put
+into their rows; their **Status** is *found*. Move such a file to another row or delete it; a
+deleted file is not proposed again.
+
 Only the Measurement row goes to Burst Selection. The others calibrate, in the background:
 
 - **Buffer**: the background rate of every detector, `Bg_<detector>` in kHz.
@@ -73,7 +78,9 @@ Only the Measurement row goes to Burst Selection. The others calibrate, in the b
 
 Each role row shows its key numbers, in Simple and Advanced alike, so the setup's quality reads
 at a glance: G, V_eff, τ_D, w0, z0/w0 and the brightness per molecule of each reference dye, the
-background of the buffer, the IRF's width; the column headers' tooltips say what a good value is. The full
+background of the buffer, the IRF's width; the column headers' tooltips say what a good value is.
+In Advanced the table shares the window with **Details**, **Summary** and **Calibration**; the
+columns that do not fit are left out then, and the tooltip of the row gives their numbers. The full
 record (files and hashes, fit parameters with uncertainties, D and its source) is the
 calibration report, written into each measurement's container with the bursts.
 
@@ -83,15 +90,17 @@ calibration report, written into each measurement's container with the bursts.
 
 Advanced mode, two-colour PIE setup: a workspace group of three dsDNA measurements, the buffer,
 a water IRF for green and Rh110 / Alexa 647 for green and red (simulated, `burst_analysis/sample_session.py`).
-The table shows each role's numbers; the Calibration window the dye's temperature, its D (the
-source in the tooltip) and the fitted correlation.
+The group came from the workspace; the buffer, the IRF and the two dyes were found beside it
+(*found*). At this width the table shows G, V_eff and the background; the Calibration window
+shows the dye's temperature, its D (the source in the tooltip) and the fitted correlation.
 ```
 
 ```{figure} figures/13_data_selection_roles_simple.png
 :name: fig-data-selection-roles-simple
 :width: 100%
 
-The same in Simple mode: the roles, the dye of each reference row and the same numbers.
+The same in Simple mode: the roles, the dye of each reference row and all columns of numbers
+(G, V_eff, τ_D, w0, z0/w0, brightness, background, IRF width).
 ```
 
 No row but Measurement is needed. Without a buffer the background is estimated from the photons
@@ -396,19 +405,27 @@ and 0.2 fL). So 154 µs agrees with the simulated 145 µs, and 2.26 fL with
 the literature value of the dye's diffusion coefficient (440 µm²/s at 22.5 °C)
 and the simulation uses 430 µm²/s.
 
-*2. Burst Selection* reports *607 bursts in 1 file(s); 100891 of 436182
-photons selected.* *3. Burst MLE* reports *Fitted 607 bursts (1 lifetime
-series). Written into 1 container(s).* Its lifetimes, beside the values the
-sample was simulated with:
+*2. Burst Selection* reports on its **Summary** tab *607 bursts in 1 file(s);
+100891 of 436182 photons selected.* *3. Burst MLE* reports *Fitted 607
+bursts.* With **Advanced** on, the line reads *Fitted 607 bursts (1 lifetime
+series). Written into 1 container(s).* The lifetimes of step 3, beside the
+values the sample was simulated with:
 
 | Result of *3. Burst MLE* | Value | Simulated |
 |---|---|---|
-| Lifetime, decay of all bursts together (ns) | 2.96 | 3.0 |
-| $\chi^2_r$ of that fit | 0.99 | |
-| Rotational correlation time, decay of all bursts together (ns) | 1.55 | 1.5 |
-| Lifetime of the single bursts, median (ns) | 2.97 | 3.0 |
+| Lifetime, decay of all bursts together (ns): row **tau**, column **Result** | 3.00 | 3.0 |
+| $\chi^2_r$ of that fit, above the residuals | 0.94 | |
+| Rotational correlation time, decay of all bursts together (ns): row **rho** | 1.56 | 1.5 |
+| Lifetime of the single bursts, median (ns): **Lifetime table** | 2.99 | 3.0 |
+| Lifetime of the single bursts, mean (ns): **Lifetime table** | 3.02 | 3.0 |
 | Lifetime of the single bursts, standard deviation (ns) | 0.36 | |
-| Photons of a burst in the fit window, about | 110 | |
+| Photons of a burst in the fit window, median | 110 | |
+
+The **Lifetime table** is shown with **Advanced** on. The window writes the
+lifetime of the first row with four significant digits, as 3. The standard
+deviation and the number of photons are not shown in the window; they are
+calculated from the columns `Tau (G|G)` and `Number of Photons (fit window)
+(G|G)` that the step writes for every burst.
 
 Numbers that differ from these by more than the last digit point to changed
 settings of the search (**Min photons (L)** 20, **Photons per window** 10,
