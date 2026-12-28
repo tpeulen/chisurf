@@ -130,15 +130,24 @@ def is_port_in_use(port: int, host: str = "127.0.0.1") -> bool:
 def find_available_port(
     start: int = DEFAULT_PORT, host: str = "127.0.0.1", max_tries: int = 50
 ) -> int:
-    """Return the first free port starting from *start*."""
-    port = start
-    for _ in range(max_tries):
+    """Return the first free port starting from *start*, else one the system picks.
+
+    Windows keeps ranges of some hundred ports for itself (Hyper-V, WSL); in such a range no
+    port near *start* can be used.
+    """
+    import socket
+
+    for port in range(start, min(start + max_tries, 65536)):
         if not is_port_in_use(port, host):
             return port
-        port += 1
-    raise LocalModelError(
-        f"no free port found from {start} to {start + max_tries - 1}; set CHISURF_LLAMA_PORT to override"
-    )
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+            sock.bind((host, 0))
+            return int(sock.getsockname()[1])
+    except OSError as exc:
+        raise LocalModelError(
+            f"no free port found on {host}; set CHISURF_LLAMA_PORT to override"
+        ) from exc
 
 
 #: Oldest llama.cpp build that loads LFM3 GGUFs.
