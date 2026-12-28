@@ -449,6 +449,12 @@ def _text_head(path: Path) -> tuple[list[list[float]], int, dict[str, float]]:
     return rows, leading, meta
 
 
+def _written_by_pycorrfit(path: Path) -> bool:
+    """Whether a text curve is a PyCorrFit export: its first lines say so."""
+    with open(path, "rb") as fh:
+        return b"created using PyCorrFit" in fh.read(400)
+
+
 def curve_reader(path: str | Path) -> tuple[str, str, dict] | None:
     """The experiment, file type and reader settings that read the curve file *path*.
 
@@ -484,6 +490,8 @@ def curve_reader(path: str | Path) -> tuple[str, str, dict] | None:
         return None
     if len(rows) < 8:
         return None
+    if _written_by_pycorrfit(path):
+        return "FCS", "PyCorrFit", {}  # its lag times are in seconds, those of FCS-CSV in ms
     x = [r[0] for r in rows]
     steps = [b - a for a, b in zip(x, x[1:])]
     if all(v > 0 for v in x) and all(d > 0 for d in steps) and x[-1] / x[0] > 100.0:

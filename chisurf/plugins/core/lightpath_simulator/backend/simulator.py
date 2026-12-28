@@ -244,6 +244,16 @@ class OpticalPathSimulator:
             for (laser, dye), value in sorted(by_key.items())
         ]
 
+    def get_quantum_yields(self) -> dict[str, float]:
+        """The quantum yield each dye was simulated with, by dye."""
+        yields: dict[str, float] = {}
+        for ns in self._states.values():
+            if ns.node_type == "sample":
+                dyes = (ns.output_spectra.get("Dye Data") or {}).get("Dyes") or {}
+                for dye, properties in dyes.items():
+                    yields.setdefault(str(dye), float(properties["qy"]))
+        return dict(sorted(yields.items()))
+
     def get_crosstalk_matrices(self) -> dict[str, Any]:
         """Return excitation, emission, and detected-intensity matrices."""
         excitation_records = self.get_excitation_rows()
@@ -279,6 +289,15 @@ class OpticalPathSimulator:
             for (dye, detector), values in sorted(emission_accumulator.items())
         ]
 
+        emission = self._matrix_from_records(
+            emission_records,
+            "dye",
+            "detector",
+            "probability",
+            "relative_detection_per_excitation",
+        )
+        # The matrix has them in it: who multiplies by a quantum yield has to know.
+        emission["quantum_yields"] = self.get_quantum_yields()
         return {
             "excitation": self._matrix_from_records(
                 excitation_records,
@@ -287,13 +306,7 @@ class OpticalPathSimulator:
                 "excitation",
                 "relative_excitation",
             ),
-            "emission": self._matrix_from_records(
-                emission_records,
-                "dye",
-                "detector",
-                "probability",
-                "relative_detection_per_excitation",
-            ),
+            "emission": emission,
             "detected": self._matrix_from_records(
                 detected_records,
                 "source",

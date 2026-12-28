@@ -98,12 +98,16 @@ def apply_alex(tttr: tttrlib.TTTR, alex_period: int, period_shift: int) -> tttrl
     """
     period = validate_alex_period(alex_period)
     tttr.alex_to_microtime(period, int(period_shift))
-    header = tttr.header
+    _say_the_period(tttr.header, period)
+    return tttr
+
+
+def _say_the_period(header, period: int) -> None:
+    """Write into *header* that a micro-time channel is one macro tick and *period* are one cycle."""
     macro = float(getattr(header, "macro_time_resolution", 0.0) or 0.0)
     if macro > 0.0:
         header.set_micro_time_resolution(macro)
     header.set_number_of_micro_time_channels(int(period))
-    return tttr
 
 
 def alex_histogram(
@@ -237,6 +241,7 @@ def merge_files(
     )
     if header is None:
         header = first_header_src.header
+    _say_the_period(header, alex_period)
     _validate_output_microtimes(merged, header)
     _ensure_parent(out_path)
     if merged.write(out_path, header) is False:

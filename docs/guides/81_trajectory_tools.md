@@ -94,9 +94,8 @@ that selects nothing stops with "The frame range selects no frames."
 *Input is a folder of PDBs* turns the Trajectory row into a folder row and
 reads every `*.pdb` in it, in name order, as consecutive frames. The target
 folder must exist: a missing one is refused rather than written into the
-working directory. A multi-frame `.pdb` holds one MODEL per frame; ChiSurf's
-own reader takes a PDB as a single frame (see
-[Known defects](#known-defects)), so write a DCD for anything ChiSurf reads back.
+working directory. A multi-frame `.pdb` holds one MODEL per frame, and ChiSurf
+reads it back as a trajectory; a DCD is smaller and faster to read.
 
 ## Join
 
@@ -362,18 +361,8 @@ index.
 (known-defects)=
 ## Known defects
 
-Measured on the example data. File references are to the current tree.
-
-* **A multi-model PDB reads back as its first model.**
-  `trajectory_data.load` takes a structure file as a single frame, so a
-  multi-frame `.pdb` written by Convert opens in ChiSurf with one frame.
-* **Stale units in `trajectory_data`.** The module, `Trajectory` and `rmsd`
-  docstrings say nanometres. The coordinates, distances and RMSD are in
-  ångström (the T4L coordinates span −29…34, and `compute_distances` itself
-  says Å). As a result, `compute_efficiencies` in
-  `chisurf/plugins/modelling/fret/core/trajectory.py` still multiplies by 10
-  as a "nm → Å" step. That gives E ≈ 5×10⁻⁵ where 0.98 is correct for a 27 Å
-  pair at R0 = 52 Å, and `rmsd_matrix` there is 10× too large.
+* **An mmCIF with several models opens as its first model.** Convert it to a
+  multi-model PDB or a DCD first.
 
 ## See also
 

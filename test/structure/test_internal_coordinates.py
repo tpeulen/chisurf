@@ -134,3 +134,9 @@ def test_the_helpers_measure_a_stack_the_same_as_one_at_a_time():
     np.testing.assert_array_equal(
         linalg.norm3(a), np.array([linalg.norm3(a[i]) for i in range(64)])
     )
+
+
+def test_residues_that_are_not_amino_acids_are_named():
+    """1RTD is a protein with DNA: the residue-level model has no nucleotides, and stopped with ``KeyError: 'DG'``."""
+    with pytest.raises(ValueError, match="amino acids only.*holds DA, DC, DG, DT"):
+        ProteinCentroid(str(PDB_DIR / "1rtd.pdb"))

@@ -146,3 +146,14 @@ def test_a_container_converted_from_sm_holds_photons_only(tmp_path, monkeypatch,
     assert photon_mask(read).all()
     assert photons_only(read) is read
     assert len([r for r in caplog.records if "Convert the .sm file again" in r.message]) == 1
+
+
+def test_a_linearisation_table_is_computed_from_photons(scan):
+    """The line starts were counted as photons of detector 1, at the micro time of a marker."""
+    from chisurf.plugins.tttr.tttr_lut_tools.api.io import load_microtimes
+    from chisurf.plugins.tttr.tttr_lut_tools.api.settings import corrected_histogram
+
+    path, channel, micro = scan
+    np.testing.assert_array_equal(load_microtimes([str(path)], channel=1), micro[channel == 1])
+    counts, _ = corrected_histogram(str(path), 1, {})
+    assert counts.sum() == np.count_nonzero(channel == 1)

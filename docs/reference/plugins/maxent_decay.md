@@ -185,8 +185,8 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 | Parameter | Attribute | Type | Default | Range / options | Meaning |
 | --- | --- | --- | --- | --- | --- |
-| Decades below ν | `lcurve_left` | float |  | 0.0 … 6.0 (step 0.5) | Decades below the current nu scanned by the L-curve. |
-| Decades above ν | `lcurve_right` | float |  | 0.0 … 6.0 (step 0.5) | Decades above the current nu scanned by the L-curve. |
+| Decades below ν | `lcurve_left` | float |  | 0.0 … 6.0 (step 0.5) | Decades below the current ν scanned by the L-curve. |
+| Decades above ν | `lcurve_right` | float |  | 0.0 … 6.0 (step 0.5) | Decades above the current ν scanned by the L-curve. |
 
 ## JSON-RPC methods
 

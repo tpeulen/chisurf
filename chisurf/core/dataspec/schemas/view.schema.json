@@ -1856,6 +1856,9 @@
               "max_height": {
                 "type": "integer"
               },
+              "wrap": {
+                "type": "boolean"
+              },
               "attr": {},
               "dock": {},
               "enabled_when": {},
@@ -1868,7 +1871,6 @@
               "tab": {},
               "tooltip_source": {},
               "window": {},
-              "wrap": {},
               "data": {
                 "type": "boolean"
               },
@@ -4265,8 +4267,10 @@
               "max_height": {
                 "type": "integer"
               },
+              "wrap": {
+                "type": "boolean"
+              },
               "is_html": {},
-              "wrap": {},
               "include": {
                 "type": "string"
               },

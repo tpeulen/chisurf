@@ -25,6 +25,7 @@ from chisurf.core.fluorescence.imaging.drift import correct_drift
 from chisurf.core.fluorescence.imaging.image_source import pixel_size_in_header
 from chisurf.core.fluorescence.imaging.pixel_maps import scan_times
 from chisurf.core.roi import ROI, as_roi
+from chisurf.core.support.i18n import tr
 
 from .data import FlowVector, IcsCarpet, IcsSettings, IcsTiming, lag_time
 from .flow_map import FlowMap, pcf_flow_map, stics_flow_map, tile_slices
@@ -162,6 +163,8 @@ class ICSReader(ExperimentReader, WindowsPreflightMixin):
         self._scan_times: tuple[float, float, float] | None = None
         # The pixel size (nm) in the header of the last file read; None when it names none.
         self._file_pixel_size: float | None = None
+        # What the last read took as the times of the scan, for the form (:meth:`scan_times_text`).
+        self._scan_times_used: str = ""
         self.pixel_size_nm = float(pixel_size_nm)
         # Optional list of TTTR routing channels defining this logical
         # tttr_channeldefinition. When present, the TTTR reader will use all of
@@ -321,6 +324,49 @@ class ICSReader(ExperimentReader, WindowsPreflightMixin):
             f"The file has no scan times: {' and '.join(assumed)} assumed. "
             "Enter the times of your scan, D and the flow depend on them."
         )
+
+    def scan_times_text(self) -> str:
+        """The scan times of the last read, each with its source, and what is missing; "" before a read."""
+        return self._scan_times_used
+
+    @property
+    def scan_times_quiet(self) -> bool:
+        """Nothing was read yet."""
+        return not self._scan_times_used
+
+    def _describe_scan_times(self, name: str, n_lines: int) -> str:
+        """Say for the file *name* with *n_lines* lines per frame which scan times are used."""
+        pixel_us, line_ms, frame_ms = self._effective_timing()
+        measured = self._scan_times is not None
+
+        def source(entered: float) -> str:
+            return tr("entered") if entered else tr("measured") if measured else tr("assumed")
+
+        pixel = tr("{time} µs per pixel ({source})").format(
+            time=f"{pixel_us:.4g}", source=source(self.pixel_duration_us)
+        )
+        line = tr("{time} ms per line ({source})").format(
+            time=f"{line_ms:.4g}", source=source(self.line_duration_ms)
+        )
+        if frame_ms:
+            taken = source(self.frame_duration_ms)
+        else:
+            taken = tr("{lines} × line time").format(lines=n_lines)
+            frame_ms = n_lines * line_ms
+        frame = tr("{time} ms per frame ({source})").format(time=f"{frame_ms:.4g}", source=taken)
+        rows = [f"{name}: {pixel}, {line}, {frame}."]
+        if self._timing_warning():
+            rows.append(
+                tr("The file has no scan times. Enter them: D and the flow depend on them.")
+            )
+        size = self._file_pixel_size
+        if self._pixel_size_warning() and size is not None:
+            rows.append(
+                tr("The file names a pixel size of {file} nm, {used} nm is set.").format(
+                    file=f"{size:.4g}", used=f"{self.pixel_size_nm:.4g}"
+                )
+            )
+        return "\n".join(rows)
 
     def _pixel_size_warning(self) -> str:
         """Say when the file names another pixel size than the one that is set."""
@@ -536,6 +582,8 @@ class ICSReader(ExperimentReader, WindowsPreflightMixin):
             if warning:
                 logging.warning("ICS %s: %s", fn.name, warning)
                 meta_all_warnings.append(warning)
+
+        self._scan_times_used = self._describe_scan_times(fn.name, int(images.shape[-2]))
 
         n_lags, ny, nx = carpet.shape
         from chisurf.core.experiments.ics.data import carpet_coordinates

@@ -311,10 +311,6 @@ closed form (see below). The curve $E(\tau_F)$ is the same either way.
 
 ## Known defects
 
-* **The CLI docstring example is wrong.** It addresses parameters as `R(G,1)`
-  and `s(G,1)`. That returns `'FRET: Gaussian distances' has no parameter
-  'R(G,1)'`. Use the canonical ids shown above
-  (`chisurf/plugins/fret_line/__main__.py`, module docstring).
 * **The Gaussian model's mean is shifted by about 1 Å** on the default logarithmic distance axis,
   where the weights are G(R)/R
   ([details](../concepts/distance_distributions.md#the-weights-on-the-distance-axis)). At

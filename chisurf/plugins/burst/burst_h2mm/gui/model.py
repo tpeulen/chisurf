@@ -615,11 +615,18 @@ class H2mmViewModel(WindowsPreflightMixin, RunPickerMixin):
 
     def save_settings(self, path: str | pathlib.Path) -> None:
         # The schema makes the file a setup row the workspace hands back to this tool.
-        data = {"schema": "chisurf.tool/burst_h2mm/1", **self.settings_dict()}
+        # The donor and the acceptor are names of detectors: the file carries their definition.
+        data = {
+            "schema": "chisurf.tool/burst_h2mm/1",
+            **self.settings_dict(),
+            "channel_settings": self.setup,
+        }
         pathlib.Path(path).write_text(json.dumps(data, indent=2), encoding="utf-8")
 
     def load_settings(self, path: str | pathlib.Path) -> None:
         data = json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
+        if (data.get("channel_settings") or {}).get("detectors"):  # not in older files
+            self.set_setup(data["channel_settings"])
         for name in SETTING_FIELDS:
             if name in data:
                 setattr(self, name, type(getattr(self, name))(data[name]))
