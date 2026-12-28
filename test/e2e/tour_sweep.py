@@ -288,7 +288,8 @@ def other_tabs_in_front(tour):
 def only_the_legend(target, rect):
     """Whether a step about a plot marks a scrap of it: after ``implot.end_plot()`` the last item
     drawn is the last entry of the legend, so ``get_item_rect()`` there is not the plot."""
-    return "plot" in target.lower() and rect is not None and rect[3] < 40.0
+    named = "plot" in target.lower().split("_")  # not a tab "Plots" or an entry "Plot settings"
+    return named and rect is not None and rect[3] < 40.0
 
 
 def page_mismatch(app, step):
