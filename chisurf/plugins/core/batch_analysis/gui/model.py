@@ -185,7 +185,9 @@ class BatchModel(Stepper, BatchViewModel):
 
     def imported_datasets(self) -> list:
         """The loaded datasets (the global one excluded), of the injected session or the process."""
-        return [d for d in self._all_datasets() if getattr(d, "name", None) != "Global Dataset"]
+        from chisurf.server.services.datasets import _is_global_fit_dataset
+
+        return [d for d in self._all_datasets() if not _is_global_fit_dataset(d)]
 
     def _dispatch(self):
         if self.session is not None:
@@ -482,7 +484,7 @@ class BatchModel(Stepper, BatchViewModel):
                 items,
                 fit_client=self._fit_client(),
                 dispatch=self._dispatch(),
-                imported_datasets=self._all_datasets(),
+                imported_datasets=self._all_datasets,
                 on_progress=on_progress,
                 on_run_complete=on_complete,
                 fit_export_dir=exports_dir,
@@ -508,6 +510,8 @@ class BatchModel(Stepper, BatchViewModel):
                 if docx_ok
                 else "DOCX report not written: " + str(docx_note)
             )
+            for item, reason in results.failed.items():
+                lines.append(f"Not fitted: {name(item)}: {reason}")
             if zip_out:
                 lines.append(f"Per-run exports (ZIP): {name(zip_out)}")
             self._events.put(("done", results, lines))

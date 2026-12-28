@@ -290,9 +290,9 @@ def test_a_batch_writes_the_planted_rows_to_csv_zip_and_docx(tmp_path):
         "fit.set_dataset",
         "fit.run",
     ] * 2
-    # the template keeps the last run's fitted tau and its own fixed flags
+    # the template has its own values and fixed flags again
     assert [[p.name, p.value, p.fixed] for p in session.fits[0].model.parameters_all] == [
-        ["tau", 1.0 + 0.5 * 3, False],
+        ["tau", 4.0, False],
         ["amplitude", 0.5, False],
         ["offset", 0.0, True],
     ]
@@ -382,7 +382,7 @@ def test_a_failing_fit_is_reported_in_the_window(tmp_path):
     native.run()
     native.wait()
     assert (
-        native.message == "Batch failed: fit server is gone"
+        native.message == "Batch failed: no item was fitted. run_01.sm: fit server is gone"
         and not native.message_ok
         and not native.running
     )
