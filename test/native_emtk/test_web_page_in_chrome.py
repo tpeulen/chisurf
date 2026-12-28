@@ -137,7 +137,8 @@ class Page:
 @pytest.fixture(scope="module")
 def page(tmp_path_factory):
     """The page, started; one Chrome for the whole file."""
-    client = pytest.importorskip("websockets.sync.client")
+    from websockets.sync import client  # not skipped without it: a skip would pass for a test
+
     assert CHROME, "no Chrome found; CHISURF_CHROME can name it"
     folder = Path(SITE).resolve()
     assert (folder / "index.html").is_file(), f"{folder} holds no built page"
