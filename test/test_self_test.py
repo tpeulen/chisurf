@@ -46,6 +46,21 @@ def test_a_missing_example_file_fails_the_run(tmp_path, monkeypatch, capsys):
     assert "ok     next" in said and "1 checks failed: example traj_align" in said
 
 
+def test_a_data_folder_that_is_not_found_fails_the_run(monkeypatch, capsys):
+    """IMP.bff did not find a folder on Windows: importing it worked, rotamer dyes did not."""
+    import IMP.bff
+
+    def lookup(name):
+        raise OSError(f"Unable to find data file {name}")
+
+    monkeypatch.setattr(IMP.bff, "get_data_path", lookup)
+    chosen = [c for c in self_test.checks() if c[0] in ("packages", "structure data")]
+    monkeypatch.setattr(self_test, "checks", lambda: chosen)
+    assert self_test.run() == 1
+    said = capsys.readouterr().out
+    assert "ok     packages" in said and "1 checks failed: structure data" in said
+
+
 def test_the_command_line_ends_with_the_result(monkeypatch):
     monkeypatch.setattr(self_test, "run", lambda: 1)
     monkeypatch.setattr(sys, "argv", ["chisurf", "--self-test"])
