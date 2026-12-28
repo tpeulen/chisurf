@@ -46,7 +46,7 @@
         ],
         "many": true,
         "key": "files",
-        "example": "chisurf.plugins.burst.burst_background.demo:example"
+        "example": "chisurf.plugins.burst.burst_background.example_data:example"
       }
     }
   ]

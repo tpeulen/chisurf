@@ -7,12 +7,12 @@
     },
     {
       "title": "Pick a recording",
-      "text": "<b>Input</b> lists the photon data of the workspace. <b>Load example</b> adds a small recording. An instrument file is packed; a stream from a .pto is unpacked.",
+      "text": "<b>Load example</b> adds a small recording and packs it. For your own, select it in <b>Input</b>, the list of the workspace's photon data, and press <b>Use selected</b>. An instrument file is packed; a stream from a .pto is unpacked.",
       "target": {
-        "name": "workspace_input_rows"
+        "name": "load_example"
       },
       "await": {
-        "hint": "Press <b>Load example</b>, or select a recording of your own and press <b>Use selected</b>."
+        "hint": "Press <b>Load example</b>."
       }
     },
     {

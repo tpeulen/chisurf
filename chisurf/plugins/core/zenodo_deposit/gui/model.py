@@ -272,11 +272,11 @@ class ZenodoDepositModel:
 
         The user's records folder is remembered: it is what the next start shows.
         """
-        from ..demo import example_records
+        from ..demo import make_demo
 
         before = self._root_before_example or self.data_root
         try:
-            self.records_folder = str(example_records())
+            self.records_folder = str(make_demo())
         except (OSError, ValueError) as exc:
             self.message = f"could not write the example: {exc}"
             return

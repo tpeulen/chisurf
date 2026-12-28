@@ -45,7 +45,7 @@
         ],
         "many": true,
         "key": "files",
-        "example": "chisurf.plugins.burst.burst_irf_bg.demo:example"
+        "example": "chisurf.plugins.burst.burst_irf_bg.example_data:example"
       }
     }
   ]

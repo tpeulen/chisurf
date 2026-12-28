@@ -1,8 +1,8 @@
-"""The tool's example measurement (:mod:`chisurf.plugins.burst.burst_irf_bg.demo`), for its tests."""
+"""The tool's example measurement (:mod:`chisurf.plugins.burst.burst_irf_bg.example_data`), for its tests."""
 
 from __future__ import annotations
 
-from chisurf.plugins.burst.burst_irf_bg.demo import (
+from chisurf.plugins.burst.burst_irf_bg.example_data import (
     CHANNELS,
     DURATION_S,
     IRF_PEAK_NS,

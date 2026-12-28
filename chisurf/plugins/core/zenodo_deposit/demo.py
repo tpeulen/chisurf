@@ -2,24 +2,34 @@
 
 from __future__ import annotations
 
+import shutil
 from pathlib import Path
 
 #: The example's record name: its folder, its archive and its row in the list.
 RECORD = "example-record"
-
-_FILES = {
+#: The files of the record: role -> (item, file name, content).
+DEMO = {
     "measurement": ("2024-05-02_buffer", "run-0001.txt", "time_ms,counts\n0,12\n1,15\n2,11\n"),
     "calibration": ("water", "irf-0001.txt", "channel,counts\n0,3\n1,250\n2,41\n"),
 }
 
 
-def example_records(folder: str | Path | None = None) -> Path:
+def demo_folder() -> Path:
+    """The folder of the example record in the settings."""
+    from chisurf.core.settings import get_path
+
+    return get_path("settings") / "demos" / "zenodo_deposit"
+
+
+def make_demo(folder: str | Path | None = None, *, overwrite: bool = False) -> Path:
     """Write the example record into *folder* and return the folder that holds it.
 
     Parameters
     ----------
     folder : path, optional
-        The records folder; the examples folder of the settings when left out.
+        Where to write; the examples folder of the settings when left out.
+    overwrite : bool
+        Write the record anew; the decisions made in it are lost.
 
     Returns
     -------
@@ -31,19 +41,17 @@ def example_records(folder: str | Path | None = None) -> Path:
     from mmfdb.deposit import refresh_metadata_item, scan
     from mmfdb.deposit.compose import add_data, new_record, template
 
-    if folder is None:
-        from chisurf.core.settings import get_path
-
-        folder = get_path("settings") / "demos" / "zenodo_deposit"
-    root = Path(folder)
+    root = demo_folder() if folder is None else Path(folder)
     records = root / "records"
     if (records / RECORD).is_dir():
-        return records
+        if not overwrite:
+            return records
+        shutil.rmtree(records / RECORD)
     raw = root / "files"
     raw.mkdir(parents=True, exist_ok=True)
     records.mkdir(parents=True, exist_ok=True)
     record = new_record(str(records), RECORD, "Example record: two made-up files")
-    for role, (item, name, text) in _FILES.items():
+    for role, (item, name, text) in DEMO.items():
         (raw / name).write_text(text, encoding="utf-8")
         group = "2024-05-02_setup-a" if role == "calibration" else ""
         add_data(record, [str(raw / name)], role, item, group)

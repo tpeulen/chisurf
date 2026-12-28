@@ -15,8 +15,7 @@ from chisurf.plugins.core.zenodo_deposit.gui.model import ZenodoDepositModel  # 
 def model(tmp_path, monkeypatch):
     from chisurf.plugins.core.zenodo_deposit import demo
 
-    write = demo.example_records
-    monkeypatch.setattr(demo, "example_records", lambda: write(tmp_path / "example"))
+    monkeypatch.setattr(demo, "demo_folder", lambda: tmp_path / "example")
     monkeypatch.setenv("MMFDB_DEPOSIT_ROOT", str(tmp_path / "mine"))
     return ZenodoDepositModel()
 
