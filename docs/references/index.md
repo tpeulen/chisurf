@@ -20,7 +20,7 @@ Pages cite a work by its **key** — the name each entry is anchored under below
 and the citation renders as a link to the paper. The source of truth is
 [`bibliography.yaml`](bibliography.yaml) — add a work there and it appears here.
 
-*401 works.*
+*402 works.*
 
 
 ## FRET: mechanism, accuracy and corrections
@@ -1166,7 +1166,7 @@ and the citation renders as a link to the paper. The source of truth is
 (becker2010)=
 
 **[Becker et al. (2010)](https://doi.org/10.1140/epje/i2010-10596-0)** — N. B. Becker, A. Rosa, R. Everaers. *The radial distribution function of worm-like chains*. European Physical Journal E **32**, 53-69. (2010).  
-*The multi-piece solution ChiSurf evaluates for the worm-like chain model.*
+*The interpolation formula ChiSurf evaluates for the worm-like chain model.*
 
 (bondi1964)=
 
@@ -1197,6 +1197,11 @@ and the citation renders as a link to the paper. The source of truth is
 
 **[Coutsias et al. (2004)](https://doi.org/10.1002/jcc.20110)** — E. A. Coutsias, C. Seok, K. A. Dill. *Using quaternions to calculate RMSD*. Journal of Computational Chemistry **25**, 1849-1857. (2004).  
 *Quaternion RMSD for molecules, and a proof that it gives the same answer as the Kabsch SVD.*
+
+(everaers2021)=
+
+**[Everaers et al. (2021)](https://doi.org/10.1063/5.0028777)** — R. Everaers, N. B. Becker, A. Rosa. *Single-molecule stretching experiments of flexible (wormlike) chain molecules in different ensembles: Theory and a potential application of finite chain length effects to nick-counting in DNA*. Journal of Chemical Physics **154**, 024903. (2021).  
+*Its eq. 89 gives the coefficients of the interpolation formula for the end-to-end distribution of a worm-like chain that is much longer than its persistence length.*
 
 (horn1987)=
 

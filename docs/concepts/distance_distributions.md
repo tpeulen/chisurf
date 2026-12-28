@@ -96,9 +96,55 @@ used since the first decay-based distance distributions {cite}`haas1975`. On the
 the weights are those of $G(R)/R$ rather than $G(R)$, see
 [the weights on the distance axis](#the-weights-on-the-distance-axis).
 
-**Worm-like chain** (`FRET: worm-like chain`). A distribution from a contour length and a persistence length, the standard model for a semi-flexible chain such as duplex DNA or an unfolded but stiff peptide, evaluated with the analytical solution of {cite}`becker2010`. Two physical parameters instead of a free shape, so it is far better conditioned — when the model is right. An optional linker width broadens the result to account for the dye clouds.
+(concept-wlc)=
+**Worm-like chain** (`FRET: worm-like chain`). A chain with the contour length $l$ and the persistence length $l_p$, the standard model for a semi-flexible chain such as duplex DNA or an unfolded but stiff peptide. Two physical parameters instead of a free shape, so it is far better conditioned — when the model is right. An optional linker width broadens the result to account for the dye clouds.
 
-ChiSurf uses the end-to-end *vector* density without the factor $4\pi R^2$ as the weight of each distance, so short distances weigh more than in the distance distribution $p(R)$. For a contour length of 100 Å and a persistence length of 30 Å the mean distance is 34.6 Å instead of 52.1 Å, and $E$ at $R_0 = 52$ Å 0.77 instead of 0.50 (linear axis, no linker). Compare fitted lengths with each other, not with literature values.
+The distribution of the end-to-end vector of a worm-like chain has no closed
+form. ChiSurf uses the interpolation formula of Becker, Rosa and Everaers
+{cite}`becker2010` as it is written in Supplementary Note 6 of
+{cite}`barth2022`. With the reduced distance $r = R_{DA}/l$ and the stiffness
+$\kappa = l_p/l$,
+
+$$
+q(r) \propto \Big(\frac{1 - c\,r^2}{1 - r^2}\Big)^{5/2}
+\exp\!\Big[\frac{\sum_{i=-1}^{0}\sum_{j=1}^{3} c_{ij}\,\kappa^{i}\,r^{2j}}{1 - r^2}\Big]\,
+\exp\!\Big[-\frac{d\,\kappa\,a\,b\,(1+b)\,r^2}{1 - b^2 r^2}\Big]\,
+I_0\!\Big[-\frac{d\,\kappa\,a\,(1+b)\,r}{1 - b^2 r^2}\Big]
+$$
+
+for $0 \le r < 1$, with the modified Bessel function $I_0$ and
+
+$$
+a = 14.054,\quad b = 0.473,\quad
+c = 1 - \big[1 + (0.38\,\kappa^{-0.95})^{-5}\big]^{-1/5},\quad
+d = \begin{cases} 1 & \kappa < 1/8 \\[2pt]
+1 - \Big[\dfrac{0.177}{\kappa - 0.111} + 6.40\,(\kappa - 0.111)^{0.783}\Big]^{-1} & \kappa \ge 1/8 \end{cases}
+$$
+
+$$
+\begin{pmatrix} c_{-1,1} & c_{-1,2} & c_{-1,3} \\ c_{0,1} & c_{0,2} & c_{0,3} \end{pmatrix}
+= \begin{pmatrix} -3/4 & 23/64 & -7/64 \\ -1/2 & 17/16 & -9/16 \end{pmatrix}.
+$$
+
+The six coefficients $c_{ij}$ are also those of eq. 89 of {cite}`everaers2021`.
+$q$ is the density of the end-to-end *vector*. All directions of the vector
+belong to one distance, so the distribution of the distance is
+
+$$
+p(R_{DA}) \propto R_{DA}^2\; q(R_{DA}/l).
+$$
+
+The second moment of this $p(R_{DA})$ can be compared with the exact value
+for a worm-like chain, $\langle R^2\rangle = 2\,l_p\,l\,[1 - \kappa\,(1 - e^{-1/\kappa})]$:
+for $\kappa$ from 0.02 to 2 the formula gives between 96.5 % and 100 % of it.
+
+(concept-wlc-weights)=
+*Weights in the fit model.* The model `FRET: worm-like chain` weights each
+distance of its axis by $q$, without the factor $R_{DA}^2$. Short distances
+therefore weigh more than in the distance distribution of the chain. For
+$l$ = 100 Å and $l_p$ = 30 Å the mean distance is 42.9 Å instead of 62.5 Å,
+and $E$ at $R_0$ = 52 Å is 0.63 instead of 0.33 (linear axis, no linker).
+Compare fitted lengths with each other, not with literature values.
 
 **SAW-ν** (`FRET: self-avoiding chain (SAW-ν)`). A self-avoiding walk parameterized by the RMS
 end-to-end distance and the Flory scaling exponent $\nu$
@@ -319,9 +365,9 @@ $w$ = 6 Å and 0.5566 with $w$ = 15 Å; one discrete distance of 50 Å gives
 0.5586: each as the equation says, to four digits. With
 **Linear distance axis** the Gaussian gives 0.5602, with 48, 96 and 512
 `Points` alike and for an axis from 20 to 100 Å as well; an axis that ends at
-60 Å cuts the distribution and gives 0.5743. The worm-like chain with `l` = 100 Å and `lp` = 30 Å
-gives 0.9309 on the logarithmic and 0.7671 on the linear axis, with and
-without a value in `w` as long as **Use dye linker** is off.
+60 Å cuts the distribution and gives 0.5743. For the worm-like chain the
+equation was computed separately and compared with the exact second moment
+({ref}`above <concept-wlc>`).
 
 **Module.** The distributions are the nodes `GaussianDistances`,
 `DiscreteDistances` and the chain nodes of IMP.bff; the transfer rates and the

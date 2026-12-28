@@ -1143,7 +1143,18 @@ becker2010:
   volume: 32
   pages: 53-69
   doi: 10.1140/epje/i2010-10596-0
-  note: The multi-piece solution ChiSurf evaluates for the worm-like chain model.
+  note: The interpolation formula ChiSurf evaluates for the worm-like chain model.
+  topics: [structure, polymer]
+
+everaers2021:
+  authors: R. Everaers, N. B. Becker, A. Rosa
+  title: "Single-molecule stretching experiments of flexible (wormlike) chain molecules in different ensembles: Theory and a potential application of finite chain length effects to nick-counting in DNA"
+  journal: Journal of Chemical Physics
+  year: 2021
+  volume: 154
+  pages: "024903"
+  doi: 10.1063/5.0028777
+  note: Its eq. 89 gives the coefficients of the interpolation formula for the end-to-end distribution of a worm-like chain that is much longer than its persistence length.
   topics: [structure, polymer]
 
 kalinin2004:
