@@ -198,6 +198,7 @@ class ImageBrowserModel(EmtkModelMixin, ImageBrowserViewModel, WindowsPreflightM
         picked = [r for r in self._files if str(r.get("path")) in wanted]
         if picked:
             self._files = picked
+            self.status_line = self.info_text()
             self.notify("folder")
             self.select_file(str(picked[0]["path"]))
         else:
@@ -211,6 +212,8 @@ class ImageBrowserModel(EmtkModelMixin, ImageBrowserViewModel, WindowsPreflightM
         """The imaging hub's current source: open the folder that holds it and select it."""
         source = (payload or {}).get("source")
         if not source:
+            return
+        if str(source) == self.current_file:
             return
         first = pathlib.Path(str(source))
         folder = first if first.is_dir() else first.parent

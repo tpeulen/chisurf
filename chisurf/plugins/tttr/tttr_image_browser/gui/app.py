@@ -138,6 +138,8 @@ class TTTRImageBrowserApp(ImApp):
         self.form.custom["annotation"] = lambda s, m, st, w: self._draw_annotation()
         self.item_rects: dict[str, tuple] = {}
         self._example_pending = False
+        #: While the imaging hub hands over its image: that selection is not reported back to it.
+        self._following_hub = False
         self.page = "browser"
         self.pending_page: str | None = None
         self.dialog: FileDialog | None = None
@@ -231,7 +233,11 @@ class TTTRImageBrowserApp(ImApp):
 
     def apply_pipeline_context(self, payload: dict) -> None:
         """The imaging hub's current source: open its folder and select it."""
-        self.model.apply_pipeline_context(payload)
+        self._following_hub = True  # the hub knows this selection: it is not reported back
+        try:
+            self.model.apply_pipeline_context(payload)
+        finally:
+            self._following_hub = False
         self.request_frame()
 
     def load_example(self) -> None:
@@ -331,7 +337,8 @@ class TTTRImageBrowserApp(ImApp):
             self.tour.notify_used(name)
 
     def _on_event(self, event: str) -> None:
-        if event == "select" and self._coordinator is not None and self.model.current_file:
+        reports = self._coordinator is not None and not self._following_hub
+        if event == "select" and reports and self.model.current_file:
             try:
                 self._coordinator.set_pipeline(source=str(self.model.current_file))
             except Exception as exc:
@@ -608,7 +615,7 @@ class TTTRImageBrowserApp(ImApp):
         if implot.begin_plot(
             "##mosaic", (width, height), implot.FLAGS_EQUAL | implot.FLAGS_NO_LEGEND
         ):
-            implot.setup_axes("x [px]", "y [px]", y_flags=implot.AXIS_FLAGS_INVERT)
+            implot.setup_axes("x (px)", "y (px)", y_flags=implot.AXIS_FLAGS_INVERT)
             if reset:
                 implot.setup_axes_limits(*limits, implot.COND_ALWAYS)
             implot.setup_axes_limits(*limits, implot.COND_ONCE)

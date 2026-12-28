@@ -388,12 +388,14 @@ def test_the_tabs_switch_pages_and_use_setup_returns(app, drv, opened):
 
 
 def test_a_setup_chosen_on_the_setup_page_filters_the_list_and_the_tiles(app, drv, photon_folder):
-    """The shared editor's TTTR format combo: HT3 reads no .ptu file, so the list empties; PTU brings them back."""
+    """The shared editor's TTTR format combo: HT3 narrows a mixed folder to its .ht3 file."""
+    (photon_folder / "other.ht3").write_bytes(b"not a real stream")
     app.open_folder(str(photon_folder))
     drv.settle()
     assert [e["label"] for e in app.model.file_entries()] == [
         "corrupt.ptu",
         SP8,
+        "other.ht3",
     ]  # auto: every supported type
     drv.click("tab_setup")
     drv.draw(3)
@@ -407,7 +409,8 @@ def test_a_setup_chosen_on_the_setup_page_filters_the_list_and_the_tiles(app, dr
     drv.click("use_setup")
     drv.settle()
     assert app.model.setup_settings["tttr_reading"]["file_type"] == "HT3"
-    assert app.model.file_entries() == [] and app.page == "browser"
+    assert [e["label"] for e in app.model.file_entries()] == ["other.ht3"]
+    assert app.page == "browser"
     assert "none" not in app.model.setup_text()
 
 
@@ -862,7 +865,8 @@ def test_the_imaging_hub_contract(app, drv, photon_folder):
     assert app.model.current_folder == str(photon_folder) and app.model.current_file == str(
         photon_folder / SP8
     )
-    assert app.model.current_image() is not None and calls == [SP8]
+    assert app.model.current_image() is not None
+    assert calls == []  # the hub handed it: reporting it back went round until the recursion limit
     drv.click("tab_setup")
     drv.draw(3)
     drv.click_text("Detectors")
@@ -872,6 +876,8 @@ def test_the_imaging_hub_contract(app, drv, photon_folder):
     )  # the shared editor holds the hub's setup
     app.apply_pipeline_context({})  # nothing to open: ignored
     assert app.model.current_file == str(photon_folder / SP8)
+    app.model.select_file(str(photon_folder / "corrupt.ptu"))  # picked here: the hub is told
+    assert calls == ["corrupt.ptu"]
 
 
 def test_resizing_the_window_shows_the_whole_mosaic_again(app, drv, shown):
