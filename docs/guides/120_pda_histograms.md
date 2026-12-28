@@ -121,7 +121,10 @@ histograms** sits right under it, above the settings.
 - **Detector** — *Setup* takes the donor (G|G) and acceptor (R|G) detectors of a saved detector
   setup. *Channels* are each colour's routing channels, *Micro time* its photon-selection window:
   under PIE or µs-ALEX the donor-excitation gate, which keeps acceptor-excitation photons out of
-  the FRET signal.
+  the FRET signal. Opened on a burst run or on Burst IDs, the tool fills these rows with the
+  channels and gates of the setup that the burst search recorded. When the saved setup of that
+  name was changed after the search, the recorded one is listed as *<name> (burst run)*. You can
+  still change the rows.
 - **Segmentation** — *Burst search*: observations of variable duration, the time window is a
   lower bound. *Fixed time bins*: abutting windows of exactly the time window, which a dynamic PDA
   model needs (see {doc}`11_pda2c`, *Measuring an exchange rate*).
