@@ -224,11 +224,12 @@ regimes, and fits the exchange rate of each:
 | intermediate | 1500 | 1474 | 29.1 % |
 | fast | 60 000 | 62 960 | 75.3 % |
 
-The rate is the sum of the two rate constants. It is found to 2 % where a
-molecule changes its state about once per burst, and to 5 % in the fast
-regime. Where almost no burst changes its state the fit gives a small rate
-that is not zero (37 s⁻¹ for a static sample, 80 s⁻¹ for 50 s⁻¹): a rate far
-below one transition per burst is an upper limit, not a value.
+The rate is the sum of the two rate constants. It is found to 2 % at 1.5
+transitions per burst (intermediate) and to 5 % at 60 transitions per burst
+(fast). Where almost no burst changes its state (0.05 transitions per burst
+in the slow regime) the fit gives a small rate that is not zero: 37 s⁻¹ for
+the static sample and 80 s⁻¹ for 50 s⁻¹. A rate far below one transition per
+burst is an upper limit, not a value.
 
 ## Two things not to misread
 
