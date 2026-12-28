@@ -883,8 +883,8 @@ def test_every_guide_target_is_a_drawn_control_or_window(app, drv):
         assert rect and rect[2] > 0 and rect[3] > 0, f"{step['title']}: nothing drawn for {key!r}"
         seen.add(key)
     app.tour.stop()
+    # the step about the simulation opens its section itself
     assert {
-        "Simulate instead.fold",
         "use_simulation",
         "method",
         "max_distance",
