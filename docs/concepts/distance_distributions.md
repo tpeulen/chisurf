@@ -144,11 +144,16 @@ for $\kappa$ from 0.02 to 2 the formula gives between 96.5 % and 100 % of it.
 
 (concept-wlc-weights)=
 *Weights in the fit model.* The model `FRET: worm-like chain` weights each
-distance of its axis by $q$, without the factor $R_{DA}^2$. Short distances
-therefore weigh more than in the distance distribution of the chain. For
-$l$ = 100 Å and $l_p$ = 30 Å the mean distance is 42.9 Å instead of 62.5 Å,
-and $E$ at $R_0$ = 52 Å is 0.63 instead of 0.33 (linear axis, no linker).
-Compare fitted lengths with each other, not with literature values.
+distance of its axis by this $p(R_{DA})$, that is by $q$ with the factor
+$R_{DA}^2$.
+
+```{note}
+Versions before release 26.1 used $c_{-1,2} = -23/64$ and weighted the
+distances by $q$ without the factor $R_{DA}^2$. Short distances weighed too
+much, and a fitted persistence length came out two to three times too long.
+Fit such data again. The numbers are in the changelog of release 26.1 under
+*Results that change*.
+```
 
 **SAW-ν** (`FRET: self-avoiding chain (SAW-ν)`). A self-avoiding walk parameterized by the RMS
 end-to-end distance and the Flory scaling exponent $\nu$

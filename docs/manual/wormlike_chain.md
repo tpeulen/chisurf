@@ -30,9 +30,9 @@ ChiSurf evaluates the interpolation formula of Becker, Rosa and Everaers
 {cite}`becker2010` for the end-to-end vector of the chain on the distance
 axis of the model. The equation, its check against the exact second moment,
 and the weight that each distance gets in the fit are in
-{ref}`the theory of the model <concept-wlc>`; read
-{ref}`the paragraph on the weights <concept-wlc-weights>` before you compare
-a fitted length with a value from the literature. The weights are then
+{ref}`the theory of the model <concept-wlc>`. Persistence lengths fitted
+with a version before release 26.1 are too long:
+{ref}`the paragraph on the weights <concept-wlc-weights>` says why. The weights are then
 converted into a donor decay as for every distance distribution: each distance
 contributes the transfer rate
 $k_\mathrm{RET} = (1/\tau_0)\,(R_0/R_{DA})^6$, and the decay is the weighted
