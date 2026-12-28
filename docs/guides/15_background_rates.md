@@ -33,7 +33,7 @@ The tool is **Background** in the burst workflow (**Spectroscopy → Single-Mole
 Burst Analysis**, below the numbered steps); it is not on the menu on its own. Inside
 the workflow the measurements and the detector definition come from *1. Data
 Selection*. The window has three docks: **Fit parameters** (the file list, *Fit
-Settings* and the green **Estimate Background** button, with *Channel definition*
+Settings* and the green **Estimate Background** button, with *Detector setup*
 on a tab behind it), **Inter-photon time**, and **Rates & results** (per-detector
 bars beside a table of one row per file and detector, in kHz).
 Each file's rates are also recorded beside its photons. A detector setup with

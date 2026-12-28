@@ -23,7 +23,7 @@ For what the curve means and how its error bars are estimated, see
 five-step workflow this guide walks through:
 
 * **Correlator** —
-  *Channel Definitions → Files & Steps → Photon / Burst Filter → Correlator →
+  *Detector setup → Files & Steps → Photon / Burst Filter → Correlator →
   FCS Merger*. It opens on *Files & Steps*. **Load example** at the top left of the
   window adds a simulated measurement whose curve falls near 0.5 ms. Its photon file and JSON
   parameters live in `demos/fcs_correlator` under the ChiSurf settings folder;
@@ -60,7 +60,7 @@ launch needs a display; offscreen drawing (`emtk.testing.Driver`) is for capture
 not a substitute for the desktop renderer. The Python calculations
 below run without a window.
 
-## 1. Channel Definitions
+## 1. Detector setup
 
 A *detector setup* names groups of routing channels (and micro-time ranges) as
 logical detectors — *Green* = channels 0 and 8, *Red* = 1 and 9. This step pairs

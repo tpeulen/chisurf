@@ -17,7 +17,7 @@ them. **Load example** at the top left adds a simulated measurement whose answer
 Step 2 with the tool's simulated example.
 ```
 
-1. **Channel Definitions**: the detectors and the pairs of channels to correlate.
+1. **Detector setup**: the detectors and the pairs of channels to correlate.
 2. **Files & Steps**: the photon files, and which of the optional steps run
    ({doc}`loading__plotting_data`).
 3. **Photon / Burst Filter** (optional): removes photons you do not want, such as those of an aggregate
