@@ -166,23 +166,30 @@ class PresetApp(ImApp):
         return changed, options[index]
 
     def draw_header(self):
-        """The first row, as in every tool: help, guide, and what concerns the whole window."""
-        self.action("help", "Help", self.help.show)
-        same_line_or_wrap(action_caption("guide"))
-        self.action("guide", "Guide", self.tour.start)
-        same_line_or_wrap(tr("Reload"))
+        """The first row, as in every tool: help, guide, and what concerns the whole window.
+
+        Shown inside the settings window (``workflow_step``), Help and Guide stand beside the page's
+        name and there is no window to close.
+        """
+        hosted = getattr(self, "workflow_step", False)
+        if not hosted:
+            self.action("help", "Help", self.help.show)
+            same_line_or_wrap(action_caption("guide"))
+            self.action("guide", "Guide", self.tour.start)
+            same_line_or_wrap(tr("Reload"))
         self.button(
             "Reload",
             "Reload saved detector setups and presets; discard editing drafts.",
             self.reload,
         )
-        same_line_or_wrap(action_caption("close"))
-        self.action(
-            "close",
-            "Close",
-            self.request_close,
-            "Close this native editor; exported host state preserves drafts.",
-        )
+        if not hosted:
+            same_line_or_wrap(action_caption("close"))
+            self.action(
+                "close",
+                "Close",
+                self.request_close,
+                "Close this native editor; exported host state preserves drafts.",
+            )
         im.separator()
 
     def draw_setup(self, box):

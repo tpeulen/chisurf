@@ -147,14 +147,15 @@ def mark_step(child) -> None:
 
 
 def start_step_guide(child) -> None:
-    """Start a step's own tour, without its card on the example: the workflow has one."""
+    """Start a step's own tour, without its cards on the header a step does not draw (:func:`mark_step`)."""
     for target in step_windows(child):
         tour = getattr(target, "tour", None)
         if tour is not None and getattr(tour, "steps", None):
             tour.steps = [
                 step
                 for step in tour.steps
-                if (step.get("target") or {}).get("name") != "load_example"
+                if str((step.get("target") or {}).get("name")).lower()
+                not in ("load_example", "help", "guide")
             ]
     start = getattr(child, "start_guide", None) or child.tour.start
     start()
@@ -163,10 +164,11 @@ def start_step_guide(child) -> None:
 def draw_step_help(child, item_rects: dict, example: bool = False) -> None:
     """Step help and Step guide beside the name of the step a collection shows (:func:`mark_step`:
     the step draws none); with *example* also its Load example, where the collection has none."""
-    if getattr(child, "help_window", None) is not None:
+    help_window = getattr(child, "help_window", None) or getattr(child, "help", None)
+    if hasattr(help_window, "show"):
         im.same_line()
         if action_button("step_help", id="tool_help"):
-            child.help_window.show()
+            help_window.show()
         item_rects["tool_help"] = im.get_item_rect()
     if getattr(child, "tour", None) is not None:
         im.same_line()
