@@ -15,6 +15,8 @@ listed in the result (``usability``) for a person to look at.
 ``header``          Help, Guide or Load example away from the top of the tool
 ``twice``           two buttons with the same caption for the whole tool (Help, Guide, Load example)
 ``stretched``       a button drawn several times wider than its caption
+``silent``          a button after which the window looks as before: it could not act, and neither a
+                    greyed state nor a message says so (found by the sweep, which presses it)
 ==================  ==============================================================================
 """
 
@@ -24,6 +26,9 @@ import re
 
 #: Rules that fail the sweep; the rest is recorded.
 STRICT = frozenset({"stop at rest", "exception"})
+
+#: Buttons whose second press rightly changes nothing: the result or the view is already there.
+REPEATABLE = re.compile(r"(reset|refresh|reload|redraw|recalc|auto|fit view|update|rescan)", re.I)
 
 BUTTONS = frozenset({"button", "small_button"})
 HEADER = ("Help", "Guide", "Load example")

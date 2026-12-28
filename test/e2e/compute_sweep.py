@@ -24,7 +24,12 @@ import time
 import traceback
 from pathlib import Path
 
-from test.e2e.usability_rules import STRICT, header_captions, usability_findings
+from test.e2e.usability_rules import (
+    REPEATABLE,
+    STRICT,
+    header_captions,
+    usability_findings,
+)
 
 #: What a computing button is called.
 COMPUTE = re.compile(
@@ -358,11 +363,25 @@ def compute(harness, plugin_id, result, png_path):
         driver.screenshot(path)
         result["shots"].append([where, path.name])
 
+    def drawn():
+        """What is on screen with the pointer away: texts, controls, and the picture itself."""
+        driver.hover((-1, -1))
+        recorder.rows.clear()
+        driver.frame()
+        controls = [(r.get("label"), r.get("enabled"), r.get("rect")) for r in recorder.rows]
+        picture = Path(png_path).with_name(f"{Path(png_path).stem}__press.png")
+        driver.screenshot(picture)
+        try:
+            return [str(t[5]) for t in driver.painter.texts], controls, picture.read_bytes()
+        finally:
+            picture.unlink(missing_ok=True)
+
     def press(row, where):
         """Click one control, wait for its job, judge the window."""
         result.update(phase="compute", current_control=where)
         harness.checkpoint(result)
         before = _animating(driver)
+        shown = None if before or REPEATABLE.search(where) else drawn()
         driver.click(row["rect"])
         if not _wait(driver, JOB_TIMEOUT, before):
             result["errors"].append(
@@ -370,6 +389,8 @@ def compute(harness, plugin_id, result, png_path):
             )
             return False
         judge(where)
+        if shown is not None and not _animating(driver) and drawn() == shown:
+            result.setdefault("usability", []).append(f"{where}: silent: nothing changed on screen")
         dismiss()
         return True
 
