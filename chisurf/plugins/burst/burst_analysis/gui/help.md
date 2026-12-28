@@ -143,6 +143,12 @@ reading and is not comparable with anyone else's.
 
 ## Problems
 
+- *No bursts found*: the search stops there and the later steps stay empty. Lower the threshold or the smallest number of photons in **2. Burst Selection**.
+- *The bursts are from before the last change…* and a dot at **2. Burst Selection**: the setup, the files or the search settings changed since. Run the search again; all later steps follow.
+- *This step reads the first of … measurements*: H2MM, the browser, Accurate FRET and the photon-by-photon kinetics work on one burst run. Open them on another run from the Datasets.
+
+Four checks of the result:
+
 1. **Does the burst count change sharply with the threshold?** A stable
    population survives a factor of two; an artefact does not.
 2. **Is the donor-only peak where it should be?** It is the one population whose

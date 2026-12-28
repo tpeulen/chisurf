@@ -64,7 +64,7 @@
     },
     {
       "title": "Use your own photons",
-      "text": "Untick <b>Simulate</b>, pick a <b>burst run</b> in the <b>Input</b> section and check the channels of G|G and R|G.<br/><br/>Before you trust the result:<br/>1. Does the BIC clearly fall when you add a state? If not, do not add it.<br/>2. Does the comparison with H2MM agree? It shows that the fit has converged, not that the model is right.",
+      "text": "Untick <b>Simulate</b>, pick a <b>burst run</b> in the <b>Input</b> section and check the channels and gates of G|G and R|G.<br/><br/>Before you trust the result:<br/>1. Does the BIC clearly fall when you add a state? If not, do not add it.<br/>2. Does the comparison with H2MM agree? It shows that the fit has converged, not that the model is right.",
       "target": {
         "name": "workspace_input_rows"
       }

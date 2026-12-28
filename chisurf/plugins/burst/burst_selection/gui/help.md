@@ -55,7 +55,7 @@ size. A size cut applied during the search interacts with the threshold and
 biases *which molecules you ever see* — dim molecules are removed preferentially,
 and dim usually correlates with something you care about.
 
-## The channel definition
+## The detector setup
 
 The detector setup says which physical channel is donor, which is acceptor, and
 which excitation period each belongs to. Nothing downstream re-checks it. A
@@ -92,7 +92,7 @@ TCSPC fit window.
    threshold, not the sample.
 2. **Look at MCS across the whole file** before trusting any average over it.
 3. **Check the donor-only population lands where it should** once corrections are
-   applied downstream — the earliest sign that the channel definition is wrong.
+   applied downstream — the earliest sign that the detector setup is wrong.
 
 On the command line: `csc burst-selection --help`.
 

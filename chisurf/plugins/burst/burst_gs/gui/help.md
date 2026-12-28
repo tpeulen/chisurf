@@ -34,7 +34,7 @@ The practical range is set by two limits:
    containers in the Datasets workspace (drop the measurement on the ChiSurf
    window, run a burst search; the run shows under its photon stream). *Open in…*
    on a Datasets row, or dragging the row onto this window, does the same. Then
-   check the donor and acceptor **channel** lists.
+   check the **channels** and the **gates** of G|G and R|G. They come from the detector setup of the run.
 2. Check the **macro-time tick**. Zero reads it from the file header. Every
    fitted rate is proportional to it, so a wrong value rescales the entire
    answer without any other symptom.
@@ -98,8 +98,7 @@ any transition at all. Use it to look at examples; never to count transitions.
 * **Efficiencies here are apparent**, not corrected for leakage, direct
   excitation or detection efficiency. Calibrate with the Accurate FRET tool and
   interpret the state efficiencies in the same frame.
-* **Photons in neither channel list are dropped.** For ALEX data that correctly
-  removes acceptor-excitation photons; check the counts in the report.
+* **The FRET efficiencies are too high with PIE or ALEX data.** The **R|G gates** are empty, so directly excited acceptor photons count as FRET. Enter the window of the donor excitation. Photons outside all channels and gates are dropped; the report gives the counts.
 * **Two states closer together than the shot-noise width cannot be separated.**
   The fit will still return two, and they will still look precise.
 * **Background photons are not modelled.** They act as an extra colour source

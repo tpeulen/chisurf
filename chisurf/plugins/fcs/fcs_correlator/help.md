@@ -10,7 +10,7 @@ Photon files (TTTR) of a solution, best several measurements of the same sample,
 
 ## Steps
 
-1. **Channel Definitions**: the detector setup, and which detectors are the logical channels of A and B.
+1. **Detector setup**: the detector setup, and which detectors are the logical channels of A and B.
 2. **Files & Steps**: the TTTR files (ticked ones are correlated; a folder adds the TTTR files in it), and whether the
    photon filter (3) and the merger (5) run. [Load example](chisurf:example/fcs_correlator) adds a simulated measurement whose curve falls near 0.5 ms.
    A Burst-ID (`.bst`) file switches the filter off. With several files, **Correlate files separately** correlates
