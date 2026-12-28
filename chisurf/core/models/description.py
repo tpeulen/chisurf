@@ -1015,7 +1015,7 @@ class DescriptionModel(ModelCurve):
             # their physical hold flag. Preserve that flag across a data rebind.
             for canonical, held in linked_flags.items():
                 model.get_parameter(canonical).fixed = held
-            self._restore_chosen_bounds(model, chosen_values)
+            self._restore_chosen_bounds(model, chosen_values, linked_flags)
             self._restore_native_graph_identity(model)
         pending = self.__dict__.pop("_pending_defaults", None)
         if pending:
@@ -1050,15 +1050,18 @@ class DescriptionModel(ModelCurve):
             if getattr(parameter, "canonical_id", None) in chosen and parameter.link is None
         }
 
-    def _restore_chosen_bounds(self, problem, values: typing.Mapping[str, float]) -> None:
+    def _restore_chosen_bounds(
+        self, problem, values: typing.Mapping[str, float], linked: typing.Container[str]
+    ) -> None:
         """Put the user's bounds back on the ports of a rebuilt model, and values they allow.
 
         BFF returns to the bounds of the description and clips the values into them. A run
-        rebuilds the model, so a lifetime limited to 3 ns was fitted with 4 ns.
+        rebuilds the model, so a lifetime limited to 3 ns was fitted with 4 ns. A *linked*
+        parameter has the value of its leader, whatever its own bounds are.
         """
         ids = set(problem.get_parameter_ids())
         for canonical, (low, high, on) in (self.__dict__.get("_chosen_bounds") or {}).items():
-            if canonical not in ids:
+            if canonical not in ids or canonical in linked:
                 continue
             port = problem.get_parameter(canonical)
             port.bounds = np.array([low, high], dtype=np.float64)
