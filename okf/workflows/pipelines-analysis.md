@@ -33,7 +33,7 @@ test against a known truth, the way through the program was not walked. *-*: not
 |---|---|---|
 | Decay from a text file, VV/VH pairs | path | `test_polarised_pair.py`, `test_fit_button.py` |
 | Decay, FCS and counting histogram from one photon file | path | `test_one_photon_file.py` |
-| PTU, HT3, SPC-130, Photon-HDF5, `.pto` | path | same photons, same decay and correlation curve |
+| photon files of four vendor formats and `.pto` | path | same photons, same decay and correlation curve |
 | SDT, THD | part | period and measurement time are read (`test_measurement_time.py`) |
 | Measured IRF | path | `test_fit_button.py` |
 | IRF from a reference dye, blind IRF | by hand | table below |

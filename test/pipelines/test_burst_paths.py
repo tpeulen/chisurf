@@ -124,6 +124,61 @@ def test_windows_without_their_channel_width_are_refused_in_words(pie, workspace
     assert "need the channel width they are in" in done.output
 
 
+def test_a_run_without_an_acceptor_detector_has_no_acceptor(pie, workspace):
+    """One colour (G|G alone): no tool takes channels 1 and 9, or the donor again, for the acceptor."""
+    from chisurf.plugins.burst.burst_2cde.backend import services as two_cde
+    from chisurf.plugins.burst.burst_bva.backend import services as bva
+    from chisurf.plugins.burst.burst_gs.core import load_photons
+    from chisurf.plugins.burst.burst_h2mm.backend import services as h2mm
+
+    setup = pie.truth.setup("one colour")
+    setup["detectors"] = {"G|G": setup["detectors"]["G|G"]}
+    (one,) = search([pie.write(workspace / "data" / "one.ptu")], setup)
+    before = results(one)
+    said = "the detector setup has no acceptor (R|G) detector"
+    for compute in (two_cde.compute_2cde_handler, bva.compute_bva_handler, h2mm.compute_handler):
+        answer = compute(analysis_folder=one)
+        assert not answer["ok"] and said in str(answer), (compute, answer)
+    with pytest.raises(ValueError, match="no acceptor"):
+        load_photons([one], workspace)
+    for module, *args in (
+        ("burst_2cde", "compute"),
+        ("burst_bva", "compute"),
+        ("burst_h2mm", "compute"),
+        ("burst_gs",),
+    ):
+        result = command(module, *args, one, code=1)
+        assert said in result.output and "Traceback" not in result.output, (module, result.output)
+    assert results(one) == before
+    # channels given by hand are the person's own word
+    command("burst_2cde", "compute", one, "--acceptor-channels", "1")
+    assert "2cde fret" in results(one)
+
+
+@pytest.mark.parametrize(
+    "names, pair",
+    [
+        (["G|G", "R|R"], ("G|G", "acceptor")),
+        (["G|G", "B|B", "G|B"], ("G|G", "acceptor")),
+        (["donor p", "donor s"], ("donor p", "acceptor")),
+        (["B|B", "G|B"], ("B|B", "G|B")),
+        (["G|G", "Y|G"], ("G|G", "Y|G")),
+        (["left", "right"], ("left", "right")),
+        (["R|G"], ("donor", "R|G")),
+    ],
+)
+def test_a_detector_that_cannot_be_the_acceptor_is_not_taken_for_it(names, pair):
+    from chisurf.core.fluorescence.burst.streams import fret_pair_from_workflow
+
+    detectors = {name: {"chs": [i]} for i, name in enumerate(names)}
+    found = fret_pair_from_workflow({"channel_settings": {"detectors": detectors}})
+    assert found["names"] == pair
+    for part, name in zip(("donor", "acceptor"), pair):
+        assert found["settings"][f"{part}_channels"] == (
+            [names.index(name)] if name in names else []
+        )
+
+
 def test_a_service_given_only_the_run_reads_its_channels(run):
     """The donor and acceptor of the run, not the defaults (0,8 and 1,9, ungated)."""
     from chisurf.plugins.burst.burst_bva.backend import services as bva

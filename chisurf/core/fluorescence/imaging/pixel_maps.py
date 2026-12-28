@@ -401,8 +401,7 @@ def _window_maps(payload):
         _forget_clsm(clsm)
         images = [clsm]
         del clsm
-        # tttrlib marks a pixel with fewer than n_ph_min photons with g = s = -1
-        g_frames, s_frames = _per_frame(images, rebuild, per_frame, empty=-1.0)
+        g_frames, s_frames = _per_frame(images, rebuild, per_frame, empty=np.nan)
         return {
             "intensity": intensity,
             "g": ph["g"],
@@ -676,6 +675,17 @@ def total_line_durations(clsm: Any) -> tuple[np.ndarray, int]:
     return durations * float(n_frames), n_pixel
 
 
+def _phasor_coordinates(phasor: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """``g`` and ``s`` of tttrlib's phasor image; NaN where a pixel has too few photons.
+
+    tttrlib marks such a pixel with ``g = s = −1``. As a number that is a point with a lifetime
+    of ``1/ω``, so it must not get into a map, a mean or a table.
+    """
+    g, s = phasor[..., 0], phasor[..., 1]
+    empty = (g == -1.0) & (s == -1.0)
+    return np.where(empty, np.nan, g), np.where(empty, np.nan, s)
+
+
 def phasor_maps(
     clsm: Any,
     tttr: Any,
@@ -700,7 +710,7 @@ def phasor_maps(
     tttr_irf : tttrlib.TTTR, optional
         Reference/IRF dataset for phasor calibration.
     n_ph_min : int
-        Minimum photons per pixel (below → 0/0 phasor).
+        A pixel needs more photons than this; the others are NaN in ``g`` and ``s``.
 
     Returns
     -------
@@ -714,8 +724,7 @@ def phasor_maps(
     # Shape is (n_frames, n_lines, n_pixel, 2) with stack_frames -> n_frames == 1.
     if ph.ndim == 4:
         ph = ph[0]
-    g = np.nan_to_num(ph[..., 0])
-    s = np.nan_to_num(ph[..., 1])
+    g, s = _phasor_coordinates(ph)
     intensity = clsm_intensity_counts(clsm)
     n_photons = intensity.sum(axis=0) if intensity.ndim == 3 else intensity
     return {"g": g, "s": s, "n_photons": n_photons}
@@ -740,7 +749,8 @@ def phasor_frames(
         dtype=np.float32,  # shown as a movie only; float64 doubles hundreds of MB
     )
     # (n_frames, n_lines, n_pixel, 2) with stack_frames=False.
-    return {"g": np.nan_to_num(ph[..., 0]), "s": np.nan_to_num(ph[..., 1])}
+    g, s = _phasor_coordinates(ph)
+    return {"g": g, "s": s}
 
 
 def maps_to_table(maps: dict[str, np.ndarray]):

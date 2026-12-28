@@ -279,7 +279,7 @@ def open_measurement(
             # this file.
             move_aside(target, f"{source} is newer than its container")
         if not is_measurement(target):
-            return Measurement.create(source, out_dir=out_dir, raw_data=raw_data)
+            return Measurement.create(source, out_dir=out_dir, raw_data=raw_data, or_open=True)
     return Measurement.open(target, writable=True)
 
 

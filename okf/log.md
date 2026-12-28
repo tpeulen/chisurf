@@ -12,6 +12,7 @@
 - **A wrapped line can change what a page says.** A line that begins with % is dropped by Sphinx and printed by the help viewer; one that begins with '+ ' starts a list; an asterisk inside bold ends it. Found only by scanning the built pages for markup that reached the reader.
 - **A dropped file has a reader of its own.** The settings window of the drop used the session's reader: the next decay was read with the settings of the last dropped file, and the next file of a queue changed the reader of the one being read. chisurf/plugins/core/formats/gui/drop_dialog.py copies it (the copy takes the original's place in Base's index: put it back).
 - Burst pipelines checked against simulated truth over seeds (workflows/pipelines-burst.md); strict background repaired in ChiSurf and in tttrlib (the step over a cut-out burst is no gap); an undetermined background gives no rates; readers wait for a writer inside a commit; FIDA repaired in tttrlib (16, 32, 64, 128 bins).
+- Release round, 28 December, afternoon: decay, FCS, PDA and DEER corrections merged with IMP.bff c6c7732c7; number and brightness corrects mean and variance for a dead time and takes the shot noise of a background along; a pixel without enough photons has no phasor (NaN, not -1); a new container is written under a temporary name and appears complete with its first commit; emtk 0.1.61; tttrlib ea1d8d167 (a file that names its format is not read as another one, FIDA with 2^n bins, strict background).
 
 ## 2026-12-25
 

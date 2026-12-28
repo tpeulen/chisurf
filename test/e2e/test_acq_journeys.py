@@ -262,7 +262,8 @@ class AcqWalk:
         self.press("Load example")
         if setup is not None:
             setup(model)  # documented per-leg model settings (e.g. the simulator scheme)
-        model.duration_s, model.speed = float(duration_s), float(speed)
+        # without Stop after a recording runs until Stop is pressed
+        model.stop_after, model.duration_s, model.speed = True, float(duration_s), float(speed)
         before = {str(r.get("uid")) for r in self.walk.rows()}
         self.press("Start")  # the Acquisition dock's Start (drawn after the run bar's)
         assert model.running, f"Start did not start: {model.status_text} {model.status_detail}"
