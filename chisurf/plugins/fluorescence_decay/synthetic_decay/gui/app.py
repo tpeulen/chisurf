@@ -218,7 +218,8 @@ class SyntheticDecayApp(ImApp):
             else:
                 usable = name != "clear_irf" or bool(self.model.irf_path)
                 im.begin_disabled(not usable)
-                pressed = im.button(label)
+                # the main action is Generate; Fit group hands its result on
+                pressed = im.button(label, role="default" if name == "send_to_fit" else None)
                 im.end_disabled()
                 im.set_item_tooltip(tip if usable else tr("No instrument response is picked."))
             if pressed:

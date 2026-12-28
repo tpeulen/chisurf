@@ -804,7 +804,9 @@ def button_row(
         enabled = button.get("enabled", True)
         if not enabled:  # (begin_disabled(False) would re-enable inside a disabled parent)
             im.begin_disabled(True)
-        if im.button(label, role=roles[i]) and enabled:
+        # a declared "default" is said to emtk: without a role the verb's colour would come back
+        role = "default" if button.get("role") == "default" else roles[i]
+        if im.button(label, role=role) and enabled:
             pressed = key
         if not enabled:
             im.end_disabled()
