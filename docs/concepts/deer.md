@@ -252,6 +252,8 @@ distributions), {src}`chisurf/core/models/deer/tikhonov.py`,
 
 ## See also
 
+- Workflow: {doc}`../guides/121_deer_distance_distribution` (a simulated trace
+  with known answer, step by step).
 - Theory: {ref}`concept-distance-distributions` (the same question asked of a
   fluorescence decay) · {ref}`concept-maximum-entropy` ·
   {ref}`concept-accessible-volume` (from a label distance to a structure).

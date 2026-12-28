@@ -69,7 +69,7 @@ there ({doc}`/manual/data_import`).
 | Binned traces of immobilized molecules | states and rate constants | *Spectroscopy → Kinetics → Hidden Markov model* | {doc}`/guides/54_hidden_markov_models` |
 | A scanned image as photon file | intensity, lifetime and phasor images | *Spectroscopy → Imaging → Image Tools* | {doc}`/guides/24_scan_images` |
 | An image stack (TIFF) | tracks of particles | *Spectroscopy → Imaging → Particle Tracking* | {doc}`/guides/50_particle_tracking` |
-| A DEER trace (Bruker `.DSC` with `.DTA`, or text) | the distance distribution of two spin labels | **Read data** with *Experiment* DEER, then a fit with a DEER model | {ref}`concept-deer` |
+| A DEER trace (Bruker `.DSC` with `.DTA`, or text) | the distance distribution of two spin labels | **Read data** with *Experiment* DEER, then a fit with a DEER model | {ref}`concept-deer`, {doc}`/guides/121_deer_distance_distribution` |
 | A structure and labelling positions | where the dyes can be, expected distances | *Structure → Modelling → ChiMOL* | {doc}`/guides/23_accessible_volume` |
 | Measured distances and many structural models | the models that agree | *Structure → FRET → Docking & Screening* | {doc}`/guides/88_fret_docking` |
 | Burst folders or tables written by other programs | the same data in ChiSurf | *File → Data → Formats* | {doc}`/guides/12_handling_tttr_files` |

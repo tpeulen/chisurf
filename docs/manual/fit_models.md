@@ -36,7 +36,7 @@ equation and what each row of the editor means; the guide shows the steps.
 | PDA | `PDA2c-discrete`, `PDA2c-Gaussian-distance`, `PDA2c-SAW-ν-distance`, `PDA2c-dynamic-2-state`, `PDA2c-dynamic-N-state`, `PDA2c-anisotropy` | {ref}`concept-pda2c` | {doc}`/guides/11_pda2c`, {doc}`/guides/120_pda_histograms` |
 | PDA | `PDA3c (three-colour)` | {ref}`concept-pda3c` | {doc}`/guides/42_pda3c` |
 | MFD | `MFD 2D` | {ref}`concept-mfd-fitting` | {doc}`/guides/57_mfd_fitting` |
-| DEER | `DEER Gaussian(s)`, `DEER Rice`, `DEER model-free (Tikhonov)`, `DEER model-free (MaxEnt)` | {ref}`concept-deer-summary` | |
+| DEER | `DEER Gaussian(s)`, `DEER Rice`, `DEER model-free (Tikhonov)`, `DEER model-free (MaxEnt)` | {ref}`concept-deer-summary` | {doc}`/guides/121_deer_distance_distribution` |
 | Modelling | `ProteinMC` | {ref}`concept-protein-monte-carlo` | {doc}`/guides/106_protein_monte_carlo` |
 | several fits together | `Global fit`, `Parameter Transform` | {ref}`concept-global-analysis` | {doc}`/guides/60_global_analysis`, {doc}`linking_parameters` |
 

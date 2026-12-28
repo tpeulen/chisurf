@@ -169,6 +169,7 @@ irf_estimation
 
 23_accessible_volume
 03_polymer_distance_distributions
+121_deer_distance_distribution
 44_molecular_viewer
 79_hydropro
 80_quenching_estimator
@@ -311,6 +312,7 @@ irf_estimation
 | [The FRET calculator](107_fret_calculator.md) | `fret_calculator` (Tools → Calculators), `fret_calculator.*` RPC, `core.algorithms` |
 | [Sampling a protein under FRET distance restraints](106_protein_monte_carlo.md) | `proteinmc` (no menu entry; CLI), `csc proteinmc`, `ProteinMCRunner` |
 | [Reading the photons of a TTTR file](108_photon_table.md) | `photon_table` (Tools → Photon data), `PhotonTableModel` |
+| [Distance distribution from a DEER trace](121_deer_distance_distribution.md) | **Read data** with *Experiment* DEER, `core.models.deer` |
 
 ## Regenerating the figures
 
