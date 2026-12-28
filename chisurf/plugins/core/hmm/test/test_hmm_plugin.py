@@ -158,3 +158,21 @@ def test_cli_fits_a_text_trace(tmp_path):
     result = CliRunner().invoke(cli, ["fit", str(path), "--states", "2", "-o", str(out)])
     assert result.exit_code == 0, result.output
     assert len(json.loads(out.read_text())["states"]) == 800
+
+
+def test_a_fit_that_ran_out_of_iterations_is_not_called_converged():
+    """Two overlapping states, stopped after three iterations: it said "converged"."""
+    from chisurf.plugins.core.hmm.api.models import HmmSettings
+    from chisurf.plugins.core.hmm.core.analysis import fit_traces
+
+    rng = np.random.default_rng(0)
+    states = np.repeat(rng.integers(0, 2, 80), 10)
+    trace = rng.normal(0.7 * states, 1.0)
+
+    def fit(n_iter, tol):
+        return fit_traces(
+            [trace], HmmSettings(n_states=2, n_iter=n_iter, tol=tol, accelerate=False)
+        )
+
+    assert not fit(3, 1e-8).converged
+    assert fit(500, 1e-1).converged
