@@ -27,6 +27,7 @@ from chisurf.plugins.emtk_layout import (
     action_tooltip,
     labelled,
     layout_spec,
+    tool_header,
 )
 
 from ..core.pair_run import PairParams, PairResult, run_pair_selection
@@ -99,7 +100,7 @@ RESULT_TABLE = {
                     },
                     {
                         "key": "rmsd",
-                        "title": "<<RMSD>> (A)",
+                        "title": "<<RMSD>> (Å)",
                         "width": 120,
                         "format": "%.2f",
                         "description": "Mean RMSD between the conformations the pairs chosen so far cannot distinguish.",
@@ -336,6 +337,7 @@ class PairSelectionCard(CardShell):
 
     def _draw_inputs(self, box) -> None:
         s = self.session
+        tool_header(self)
         pressed = self.toolbar(
             [
                 {
@@ -352,15 +354,12 @@ class PairSelectionCard(CardShell):
                         "export", "Write the chosen pairs and their <<RMSD>> to a text file."
                     ),
                 },
-                *self.help_buttons(),
             ]
         )
         {
             None: lambda: None,
             "run": self.run,
             "export": self.export,
-            "guide": self.start_guide,
-            "help": self.show_help,
         }[pressed]()
         if s.running:
             im.text_disabled(tr("Working..."))
@@ -397,7 +396,7 @@ class PairSelectionCard(CardShell):
         draw_form(RESULT_TABLE, self.view, self.result_form)
         self.item_rects.update(self.result_form.rects)
         if s.result is not None and implot.begin_plot("##pairdecay", (-1, -1)):
-            implot.setup_axes("Pairs added", "<<RMSD>> (A)")
+            implot.setup_axes("Pairs added", "<<RMSD>> (Å)")
             decay = np.asarray(s.result.decay, dtype=float)
             implot.set_next_line_style((31, 119, 180, 255), 2.0)
             implot.plot_line("<<RMSD>>", np.arange(1, len(decay) + 1, dtype=float), decay)

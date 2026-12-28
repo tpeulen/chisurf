@@ -23,6 +23,7 @@ from chisurf.plugins.traj.traj_save_topology.test.real_input import (
     check_number_field,
     check_row_is_read_only,
     dead_tour_buttons,
+    waits_for,
     wheel_steps_a_number_field,
 )
 from chisurf.plugins.traj.traj_save_topology.test.workspace_pick import check_browse_row, drop
@@ -320,11 +321,9 @@ def test_a_double_click_removes_the_row_and_so_does_delete_on_the_selected_row()
 def test_process_says_what_is_missing_before_it_asks_for_a_file(folder):
     ui = _ui()
     try:
-        ui.click("process")
-        assert not ui.dialog_open and ui.shown("Open a trajectory first.")
+        waits_for(ui, "process", "Open a trajectory first.")
         drop(ui, folder / "pep.dcd", folder / "pep.pdb")
-        ui.click("process")
-        assert not ui.dialog_open and ui.shown("Add at least one potential.")
+        waits_for(ui, "process", "Add at least one potential.")
         _pick_type(ui, "Radius of Gyration")
         ui.click("add")
         ui.click("process")

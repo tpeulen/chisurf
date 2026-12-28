@@ -43,7 +43,7 @@
          "minimum": 0, "maximum": 100,
          "description": "body_id kept fixed as the reference; the others are mobile."},
         {"type": "value", "attr": "sigma_da", "label": "sigma_DA", "kind": "float",
-         "decimals": 1, "minimum": 0.0, "maximum": 30.0, "step": 0.5, "suffix": " A",
+         "decimals": 1, "minimum": 0.0, "maximum": 30.0, "step": 0.5, "suffix": " Å",
          "description": "Width of the mean-position transfer function (FPS distance distribution width)."},
         {"type": "choice", "attr": "av_backend", "label": "AV backend",
          "options": ["auto", "labellib", "imp-bff"], "style": "combo",

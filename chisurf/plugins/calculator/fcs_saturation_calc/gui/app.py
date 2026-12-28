@@ -18,9 +18,10 @@ from emtk.i18n import tr
 from emtk.im_core import Col
 from emtk.view_form import FormState, draw_form
 
+from chisurf.core.support.messages import error_line
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
 from chisurf.plugins.calculator.native_form import plain
-from chisurf.plugins.emtk_layout import button_row, window_size
+from chisurf.plugins.emtk_layout import button_row, tool_header, window_size
 
 from .model import SaturationModel
 from .panel import POWER_CEILING_MW, TABS, SaturationPanel
@@ -200,6 +201,7 @@ class SaturationApp(TourTarget, ImApp):
             self._form(form)
 
     def _draw_controls(self, box) -> None:
+        tool_header(self)
         self._form("toolbar")
         im.text_disabled(tr("Scheme"))
         im.set_item_tooltip(
@@ -216,8 +218,6 @@ class SaturationApp(TourTarget, ImApp):
             "save_scheme",
             "load_session",
             "save_session",
-            "guide",
-            "help",
         ):
             if name in self.item_rects:
                 self.item_rects[name.title().replace("_", " ")] = self.item_rects[name]
@@ -498,7 +498,7 @@ class SaturationApp(TourTarget, ImApp):
                 self.status = tr("Saved {path}").format(path=path)
                 self.error = ""
             except Exception as exc:  # noqa: BLE001 - shown in the window
-                self.error = tr("Error: {error}").format(error=exc)
+                self.error = error_line(exc)
 
     # -- one frame -------------------------------------------------------------------------------------------- #
     def _render(self) -> None:
@@ -538,7 +538,7 @@ def receive_scheme(app: SaturationApp, payload: dict) -> None:
         app.load_scheme(read_address(str(address)))
         app.error = ""
     except Exception as exc:  # noqa: BLE001 - shown in the window
-        app.error = tr("Error: {error}").format(error=exc)
+        app.error = error_line(exc)
 
 
 def make_app(**kwargs):

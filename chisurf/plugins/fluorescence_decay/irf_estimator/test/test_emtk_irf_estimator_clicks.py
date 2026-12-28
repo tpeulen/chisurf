@@ -131,7 +131,7 @@ def test_the_idle_window_offers_only_what_can_act(ui):
 
 
 def test_guide_and_help_buttons_are_pressed(ui):
-    ui.click("request_guide")
+    ui.click("guide")
     steps = len(ui.app.tour.steps)
     assert ui.app.tour.active and ui.shown(f"Step 1 of {steps}")
     ui.press_text("Next ►")
@@ -142,7 +142,7 @@ def test_guide_and_help_buttons_are_pressed(ui):
     assert ui.app.tour.step_idx == 2
     ui.press_text("Close Tour")
     assert not ui.app.tour.active
-    ui.click("request_help")
+    ui.click("help")
     assert ui.app.help_window.open
     ui.press_text(help_close_caption(), nth=-1)
     assert not ui.app.help_window.open
@@ -565,7 +565,7 @@ def test_one_estimate_at_a_time_and_frames_only_while_running():
         assert app.start_estimate()
         assert not app.start_estimate()
         assert app.animating()
-        assert not app.form_model.enabled("load_example") and app.form_model.enabled("request_help")
+        assert not app.form_model.enabled("load_example")
         _wait(app)
         assert not app.animating() and app.model.result is not None
     finally:
@@ -736,8 +736,8 @@ def test_draws_empty_and_populated_with_every_control_inside_its_dock(size):
             "workspace_input_rows",
             "request_save",
             "request_transfer",
-            "request_guide",
-            "request_help",
+            "guide",
+            "help",
             "dt",
             "manual_background",
             "use_range_selection",

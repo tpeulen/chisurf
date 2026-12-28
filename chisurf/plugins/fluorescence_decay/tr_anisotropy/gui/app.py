@@ -21,6 +21,7 @@ from emtk.file_dialog import FileDialog
 from emtk.i18n import tr
 from emtk.view_form import FormState, draw_form
 
+from chisurf.core.support.messages import error_line
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, _clean_html_text
 from chisurf.plugins.emtk_layout import (
     LabelColumn,
@@ -513,7 +514,7 @@ def receive_decays(app: AnisotropyApp, payload: dict) -> None:
         try:
             path = curve_file(address, folder)
         except Exception as exc:  # noqa: BLE001 - said in the status line
-            m.status = f"Error: {exc}"
+            m.status = error_line(exc)
             return
         wrote = wrote or Path(path).parent == folder
         kind, channel = _role(name)

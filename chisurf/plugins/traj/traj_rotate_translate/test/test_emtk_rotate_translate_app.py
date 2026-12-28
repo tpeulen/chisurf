@@ -11,6 +11,7 @@ import json
 import re
 import sys
 import time
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -200,6 +201,8 @@ def test_the_guide_points_at_real_controls_and_waits(monkeypatch):
     from emtk import im
 
     app = RotateTranslateApp()
+    # the action is greyed without a trajectory (Load example gives one, one step earlier)
+    app.action = replace(app.action, missing=lambda model: None, run=lambda model, path: None)
     size = (800, 600)
     try:
         _draw(app, size, painter=PixelPainter)
@@ -261,7 +264,6 @@ def test_the_guide_points_at_real_controls_and_waits(monkeypatch):
             press(button)
             assert not app.tour.awaiting, target
             app.dialog = None
-        assert app.status == "Open a trajectory first."
     finally:
         app.close()
 

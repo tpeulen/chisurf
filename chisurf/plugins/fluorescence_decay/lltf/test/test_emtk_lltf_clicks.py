@@ -157,7 +157,7 @@ def test_the_idle_window_offers_only_what_can_act(ui):
 
 
 def test_guide_and_help_buttons_are_pressed(ui):
-    ui.click("Guide")
+    ui.click("guide")
     steps = len(ui.app.tour.steps)
     assert ui.app.tour.active and ui.shown(f"Step 1 of {steps}")
     ui.press_text("Next ►")

@@ -18,7 +18,7 @@ from emtk.docking import DockManager, Region, Split
 from emtk.view_form import FormState, draw_form
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
-from chisurf.plugins.emtk_layout import action_button, window_size
+from chisurf.plugins.emtk_layout import action_button, tool_header, window_size
 
 from .model import FretCalculatorModel
 
@@ -84,14 +84,7 @@ class _Tab:
     # -- windows --------------------------------------------------------------- #
     def _draw_params(self, box) -> None:
         app = self.app
-        if action_button("guide"):
-            app.start_guide()
-        self.item_rects["guide"] = im.get_item_rect()
-        im.same_line()
-        if action_button("help"):
-            app.show_help()
-        self.item_rects["help"] = im.get_item_rect()
-        im.separator()
+        tool_header(app)
         im.text_wrapped(self.model.status_text())
         self.form.rects.clear()
         draw_form(self.form_spec, self.model, self.form)

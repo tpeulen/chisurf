@@ -16,6 +16,7 @@ from emtk.file_dialog import FileDialog
 from emtk.i18n import mark, tr
 from emtk.view_form import FormState, draw_form
 
+from chisurf.core.support.messages import error_line
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
 from chisurf.plugins.core.formats import read_vv_vh
 from chisurf.plugins.emtk_layout import (
@@ -191,7 +192,7 @@ class GFactorApp(TourTarget, ImApp):
                 on_complete()
 
         return self.job.start(
-            work, publish, lambda exc: setattr(self.model, "message", f"Error: {exc}")
+            work, publish, lambda exc: setattr(self.model, "message", error_line(exc))
         )
 
     def load(self, path, slow=False, sample=False):
@@ -272,7 +273,7 @@ class GFactorApp(TourTarget, ImApp):
             lambda result: setattr(
                 self.model, "message", f"Archived calibration {result['calibration_id']}"
             ),
-            lambda exc: setattr(self.model, "message", f"Error: {exc}"),
+            lambda exc: setattr(self.model, "message", error_line(exc)),
         )
 
     def add_batch(self, paths):
@@ -1078,7 +1079,7 @@ class GFactorApp(TourTarget, ImApp):
         self._closed = True
         publish = (
             not self.job.running
-            and not self.model.message.startswith("Error:")
+            and not self.model.message.startswith(("Error:", "Unexpected error"))
             and self.model.g_factor is not None
             and np.isfinite(self.model.g_factor)
             and self.model.g_factor > 0
@@ -1098,7 +1099,7 @@ def _files(app: GFactorApp, payload: dict, key: str) -> list[str]:
     try:
         return vv_vh_files(addresses)
     except Exception as exc:  # noqa: BLE001 - shown to the user
-        app.model.message = f"Error: {exc}"
+        app.model.message = error_line(exc)
         return []
 
 

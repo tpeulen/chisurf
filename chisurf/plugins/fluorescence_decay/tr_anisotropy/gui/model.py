@@ -10,6 +10,7 @@ from emtk.i18n import mark
 
 from chisurf.core.data import DataCurve
 from chisurf.core.experiments.tcspc.reader import TCSPCReader
+from chisurf.core.support.messages import error_line
 
 from ..core import spectra
 from ..core.native_fits import create_linked_fits
@@ -152,7 +153,7 @@ class NativeAnisotropyModel(AnisotropyViewModel):
         try:
             return action(*args)
         except Exception as exc:  # noqa: BLE001
-            self.status = f"Error: {exc}"
+            self.status = error_line(exc)
             return None
 
     def _pairs(self):

@@ -11,6 +11,7 @@ import json
 import re
 import sys
 import time
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -188,6 +189,8 @@ def test_frames_are_requested_and_the_form_disabled_while_aligning(monkeypatch, 
 # guide: every target drawn; the file and save steps wait for their control
 def test_the_guide_points_at_real_controls_and_waits():
     app = AlignTrajectoryApp()
+    # the action is greyed without a trajectory (Load example gives one, one step earlier)
+    app.action = replace(app.action, missing=lambda model: None, run=lambda model, path: None)
     size = (800, 600)
     try:
         _draw(app, size, painter=PixelPainter)

@@ -42,6 +42,7 @@ from emtk.view_form import FormState, draw_sections
 from chisurf.core.support.messages import plain_message
 from chisurf.emtk.card_shell import CardShell, Rows
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
+from chisurf.plugins.emtk_layout import tool_header
 
 _LOG = logging.getLogger(__name__)
 
@@ -808,12 +809,14 @@ class AnalysisCard(CardShell):
 
     def _draw_panel(self, panel: dict) -> None:
         if panel.get("dock") == "inputs":
-            pressed = self.toolbar(self.help_buttons())
-            if pressed == "guide":
-                self.start_guide()
-            elif pressed == "help":
-                self.show_help()
-            im.separator()
+            tool_header(
+                self,
+                example=self.model.load_example,
+                example_tip=tr(
+                    "Load the shipped MalE data set (nine labelled sites, three dyes, apo and holo, H2O and D2O, plus the free-dye amino-acid titrations) and choose the quick preset."
+                ),
+                enabled=self.model.enabled("load_example"),
+            )
         draw_sections(panel.get("sections") or [], self.model, self.form)
         self.item_rects.update(self.form.rects)
 

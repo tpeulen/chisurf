@@ -19,7 +19,9 @@ from emtk.file_dialog import FileDialog
 from emtk.i18n import tr
 from emtk.view_form import FormState, draw_form
 
+from chisurf.core.support.messages import error_line
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
+from chisurf.plugins.emtk_layout import tool_header
 from chisurf.plugins.emtk_layout import window_size as shared_window_size
 
 from ..core import PSFModel
@@ -153,7 +155,7 @@ class PSFApp(TourTarget, ImApp):
             self.model._volume = snapshot.volume
             self.model._key = snapshot._key
         if self.error:
-            self.error = tr("Error: {error}").format(error=self.error)
+            self.error = error_line(self.error)
 
     def animating(self) -> bool:
         """Frames while the volume is being computed or an edit waits for its debounce."""
@@ -174,6 +176,7 @@ class PSFApp(TourTarget, ImApp):
         self.item_rects.update(state.rects)
 
     def _draw_controls(self, box) -> None:
+        tool_header(self)
         self._form("toolbar", SPEC["toolbar"])
         if "export_npy" in self.item_rects:
             self.item_rects["Export"] = self.item_rects[

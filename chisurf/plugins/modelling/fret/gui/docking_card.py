@@ -19,7 +19,7 @@ from emtk.view_form import FormState, draw_form
 
 from chisurf.emtk.card_shell import CardShell
 from chisurf.emtk.chimol_view import ChimolView
-from chisurf.plugins.emtk_layout import action_caption, action_tooltip, layout_spec
+from chisurf.plugins.emtk_layout import action_caption, action_tooltip, layout_spec, tool_header
 
 from .docking_session import DockingSession
 
@@ -301,20 +301,17 @@ class DockingCard(CardShell):
     def _draw_inputs(self, box) -> None:
         s = self.session
         running = s.running
+        tool_header(
+            self,
+            example=self.load_example,
+            example_tip=tr(
+                "Load the shipped example: HIV reverse transcriptase and its DNA, "
+                "20 measured distances."
+            ),
+            enabled=not running,
+        )
         pressed = self.toolbar(
             [
-                {
-                    "label": action_caption("example"),
-                    "key": "load_example",
-                    "enabled": not running,
-                    "tip": action_tooltip(
-                        "example",
-                        tr(
-                            "Load the shipped example: HIV reverse transcriptase and its DNA, "
-                            "20 measured distances."
-                        ),
-                    ),
-                },
                 {
                     "label": action_caption("save"),
                     "key": "save",
@@ -349,19 +346,15 @@ class DockingCard(CardShell):
                     "enabled": not running,
                     "tip": "Clear the results table and the score plot.",
                 },
-                *self.help_buttons(),
             ]
         )
         {
             None: lambda: None,
-            "load_example": self.load_example,
             "save": self.save_project,
             "out_pick": self.pick_output,
             "run": self.run,
             "stop": s.stop,
             "clear": self.clear,
-            "guide": self.start_guide,
-            "help": self.show_help,
         }[pressed]()
         if running:
             im.progress_bar(s.progress, (-1, 0), s.progress_text or "running...")
@@ -513,7 +506,7 @@ class DockingCard(CardShell):
             return
         xyz, chains = back
         if implot3d.begin_plot("##dockstruct", (-1, -1), implot3d.FLAGS_NO_LEGEND):
-            implot3d.setup_axes("x [A]", "y [A]", "z [A]")
+            implot3d.setup_axes("x [Å]", "y [Å]", "z [Å]")
             for i, chain in enumerate(dict.fromkeys(chains)):
                 pts = xyz[chains == chain]
                 colour = tuple(c / 255 for c in CURVE_COLOURS[i % len(CURVE_COLOURS)])

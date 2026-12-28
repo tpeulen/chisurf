@@ -22,7 +22,7 @@ from emtk.view_form import FormState, draw_form
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
 from chisurf.emtk.idle import RestsWhenIdle
 from chisurf.emtk.jobs import SnapshotJob
-from chisurf.plugins.emtk_layout import action_button, window_size
+from chisurf.plugins.emtk_layout import action_button, tool_header, window_size
 
 from .model import PchModel
 
@@ -122,15 +122,15 @@ class PchApp(RestsWhenIdle, ImApp):
 
     # ── windows ────────────────────────────────────────────────────────
     def draw_settings(self, box: Any) -> None:
-        """The form window: Help/Guide, then the spec."""
-        if action_button("help"):
-            self.help_window.show()
-        self.item_rects["help"] = im.get_item_rect()
-        im.same_line()
-        if action_button("guide"):
-            self.tour.start()
-        self.item_rects["guide"] = im.get_item_rect()
-        im.separator()
+        """The form window: Help, Guide, Load example, then the spec."""
+        tool_header(
+            self,
+            example=self.model.load_example,
+            example_tip=tr(
+                "Load a simulated photon stream of one diffusing species with a known brightness "
+                "(3 photons per molecule per 20 µs bin), and set the channel and bin time to match."
+            ),
+        )
         draw_form(self.spec, self.model, self.form)
 
     def draw_plots(self, box: Any) -> None:

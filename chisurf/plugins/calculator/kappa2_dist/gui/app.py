@@ -24,7 +24,7 @@ from emtk.view_form import FormState, draw_form
 
 from chisurf.emtk import job_gate
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
-from chisurf.plugins.emtk_layout import action_button, window_size
+from chisurf.plugins.emtk_layout import action_button, tool_header, window_size
 
 from .model import _Kappa2DistModel
 
@@ -221,6 +221,15 @@ class Kappa2Gui(TourTarget):
             self._schedule_compute()
 
     def _toolbar(self, busy: bool) -> None:
+        tool_header(
+            self,
+            example=self.load_example,
+            example_tip=tr(
+                "Compute the distribution for the shipped inputs and export it as CSV beside "
+                "the settings: a known starting point to change one input at a time."
+            ),
+            enabled=not busy,
+        )
         im.begin_disabled(busy)
         if im.button(tr("Compute") + "###Compute", role="primary"):
             if callable(self.on_compute):
@@ -233,51 +242,19 @@ class Kappa2Gui(TourTarget):
             )
         )
         self.remember("compute")
+        im.end_disabled()
         im.same_line()
         if action_button(
-            "example",
+            "save",
+            id="Save",
             tooltip=tr(
-                "Compute the distribution for the shipped inputs and export it as CSV beside "
-                "the settings: a known starting point to change one input at a time."
+                "Save the κ² distribution and the orientation statistics as CSV "
+                "(enabled once a distribution is computed)."
             ),
-        ):
-            self.load_example()
-            self.tour.notify_used("load_example")
-        self.item_rects["load_example"] = im.get_item_rect()
-        im.end_disabled()
-        for label, key, tip, action in (
-            (
-                tr("Save"),
-                "save",
-                tr(
-                    "Save the κ² distribution and the orientation statistics as CSV "
-                    "(enabled once a distribution is computed)."
-                ),
-                self.on_save,
-            ),
-            (tr("Guide"), "guide", tr("A step-by-step walk through the tool."), self.start_guide),
-            (
-                tr("Help"),
-                "help",
-                tr(
-                    "The short help page: the three models, the anisotropies to measure "
-                    "first, and reading the result."
-                ),
-                self.show_help,
-            ),
-        ):
-            # A narrow dock wraps the row instead of clipping a button at its border.
-            if im.get_line_avail() < im.calc_text_size(label)[0] + 24.0:
-                im.new_line()
-            else:
-                im.same_line()
-            # Save is enabled only while a distribution with weight exists.
-            im.begin_disabled(key == "save" and not self.has_results())
-            if im.button(label + "###" + key.title()) and callable(action):
-                action()
-            im.end_disabled()
-            im.set_item_tooltip(tip)
-            self.remember(key)
+            enabled=self.has_results(),  # a distribution with weight
+        ) and callable(self.on_save):
+            self.on_save()
+        self.remember("save")
 
     def load_example(self) -> Any:
         """The *Load example* button: what the app installed as ``on_example``."""

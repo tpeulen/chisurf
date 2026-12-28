@@ -223,7 +223,7 @@ def test_back_and_next_walk_the_steps_and_grey_out_at_the_ends(ui):
 
 def test_the_check_marks_follow_the_files_and_the_spectra(ui, files):
     def marks():
-        return {t[5][4:] for t in ui.draw().texts if t[5].startswith("[x] ")}
+        return {t[5][2:] for t in ui.draw().texts if t[5].startswith("\u2713 ")}
 
     assert "Data" not in marks() and "Components" in marks()
     set_files(ui.app.model, files)

@@ -433,8 +433,8 @@ def test_the_window_draws_empty_and_populated_without_clipping_or_overlap(world,
             "Clear log",
             "Save Log…",
             "✕  Cancel",
-            "Help",
-            "Guide",
+            "❓  Help",
+            "📖  Guide",
         ):
             if size[0] >= 800:
                 assert text in painter.strings, text

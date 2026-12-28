@@ -121,5 +121,5 @@ def test_declared_window_and_translated_actions_keep_identity(monkeypatch):
     monkeypatch.setattr(module.im, "button", remember)
     app.draw(RecordingPainter(), 0.0, 0.0, 640.0, 480.0)
     own_actions = [label for label in captions if "###" in label]
-    assert [split_label(label)[1] for label in own_actions] == ["guide", "help"]
+    assert [split_label(label)[1] for label in own_actions] == ["help", "guide"]
     assert all("Translated " in split_label(label)[0] for label in own_actions)

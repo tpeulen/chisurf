@@ -20,7 +20,7 @@ from emtk.i18n import mark, tr
 from chisurf.emtk.background_build import BackgroundBuild, draw_opening
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
 from chisurf.emtk.plugin_icons import entry_icon
-from chisurf.plugins.emtk_layout import action_button, window_size
+from chisurf.plugins.emtk_layout import action_button, tool_header, window_size
 
 HERE = Path(__file__).resolve().parent
 
@@ -163,6 +163,7 @@ class FretApp(ImApp):
         im.set_next_window_pos((0, 0), im.Cond.ALWAYS)
         im.set_next_window_size((NAV_WIDTH, height), im.Cond.ALWAYS)
         if im.begin(tr(self.TITLE), flags=im.WindowFlags.NO_RESIZE):
+            tool_header(self)  # of this collection; each tool below has its own
             for panel in self.entries:
                 if im.selectable(
                     tr(panel["name"]),
@@ -184,13 +185,6 @@ class FretApp(ImApp):
             im.push_text_wrap_pos()
             im.text_wrapped(tr(entry["description"]))
             im.pop_text_wrap_pos()
-            if action_button("guide"):
-                self.tour.start()
-            self.remember("guide")
-            im.same_line()
-            if action_button("help"):
-                self.help_window.show()
-            self.remember("help")
         im.end()
 
         self.child_box = (NAV_WIDTH, HEADER, max(1.0, width - NAV_WIDTH), max(1.0, height - HEADER))

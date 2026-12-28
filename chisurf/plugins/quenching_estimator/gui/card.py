@@ -30,7 +30,7 @@ from chisurf.emtk.chimol_view import ChimolView
 if TYPE_CHECKING:
     from chisurf.plugins.quenching_estimator.gui.form_model import ProjectFormModel
 from chisurf.core.support.messages import plain_message
-from chisurf.plugins.emtk_layout import action_caption, action_tooltip, layout_spec
+from chisurf.plugins.emtk_layout import action_caption, action_tooltip, layout_spec, tool_header
 
 HERE = Path(__file__).resolve().parent
 #: The window's ``help.md`` and ``guide.json`` are the plugin's: one tour for the card and the plugin window.
@@ -60,7 +60,7 @@ QUENCHER_COLUMNS = [
     },
     {
         "key": "quench_radius",
-        "title": "Radius (A)",
+        "title": "Radius (Å)",
         "width": 100,
         "editable": True,
         "description": "Distance from the dye centre to the residue's quenching centre within which quenching occurs; empty inherits the project-wide fallback contact radius.",
@@ -505,6 +505,14 @@ class QuestCard(CardShell):
             self._draw_unavailable()
             return
         running = s.running
+        tool_header(
+            self,
+            example=self.load_example,
+            example_tip=tr(
+                "Load the shipped example: T4 lysozyme (PDB 148L), dye on E36, a short run."
+            ),
+            enabled=not running,
+        )
         pressed = self.toolbar(
             [
                 {
@@ -522,32 +530,17 @@ class QuestCard(CardShell):
                     ),
                 },
                 {
-                    "label": action_caption("example"),
-                    "key": "load_example",
-                    "enabled": not running,
-                    "tip": action_tooltip(
-                        "example",
-                        tr(
-                            "Load the shipped example: T4 lysozyme (PDB 148L), dye on E36, a short run."
-                        ),
-                    ),
-                },
-                {
                     "label": "Save project...",
                     "key": "save_project",
                     "tip": "Write the form as project JSON, the file the quest command line reads.",
                 },
-                *self.help_buttons(),
             ]
         )
         {
             None: lambda: None,
             "simulate": self.simulate,
             "cancel": self.cancel_simulation,
-            "load_example": self.load_example,
             "save_project": self.save_project,
-            "guide": self.start_guide,
-            "help": self.show_help,
         }[pressed]()
         im.text_wrapped(tr("State: {status}").format(status=s.form.status))
         self.remember("state")
@@ -575,8 +568,8 @@ class QuestCard(CardShell):
         self.item_rects.update(self.form.rects)
 
     def _draw_unavailable(self) -> None:
+        tool_header(self)
         im.text(tr("QuEst cannot start here"))
-        im.separator()
         im.text_wrapped(
             tr(
                 "QuEst needs IMP.bff (its accessible volume and PET quenching tables), which this Python "
@@ -592,12 +585,6 @@ class QuestCard(CardShell):
             self.sync()
         im.set_item_tooltip(tr("Try to load QuEst again (after installing IMP.bff)."))
         self.remember("retry")
-        im.same_line()
-        pressed = self.toolbar(self.help_buttons())
-        if pressed == "guide":
-            self.start_guide()
-        elif pressed == "help":
-            self.show_help()
 
     def _draw_results(self, box) -> None:
         if not self.session.ready:
@@ -642,7 +629,7 @@ class QuestCard(CardShell):
                 True,
                 False,
             ),
-            ("##traj", "Time (ns)", "|r - <r>| (A)", "trajectory", "Dye trajectory", False, False),
+            ("##traj", "Time (ns)", "|r - <r>| (Å)", "trajectory", "Dye trajectory", False, False),
             ("##acf", "Lag (ns)", "ACF", "acf", "Position autocorrelation", False, True),
         )
         for pid, xl, yl, key, tip, log_y, log_x in plots:
@@ -737,7 +724,7 @@ class QuestCard(CardShell):
         if getattr(self.chimol, "error", ""):
             im.text_disabled(f"ChiMOL unavailable ({self.chimol.error}); showing CA / P trace.")
         if implot3d.begin_plot("##questmol", (-1, -1)):
-            implot3d.setup_axes("x [A]", "y [A]", "z [A]")
+            implot3d.setup_axes("x [Å]", "y [Å]", "z [Å]")
             implot3d.plot_line("backbone", trace[:, 0], trace[:, 1], trace[:, 2])
             if donor is not None:
                 implot3d.plot_scatter(
