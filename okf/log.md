@@ -18,6 +18,8 @@
 - Measurement files: create(or_open=True) asks for an existing container under the writer lock, whether or not it had to wait; a reader that finds objects without tags reads again until the commit is over, not until the writer goes away.
 - **Usability of all tools**: 127 tools judged in pictures; shared first row, reasons of greyed buttons, hints in empty plots, plain messages; rules in test/e2e/usability_rules.py. Findings, commits and what is left: [UI coverage](workflows/ui-coverage.md).
 - **A guide must not wait for a greyed control**: a refused press opens *Next* (chisurf/emtk/help_guide.py, _refused); the click test types nothing into a greyed field. **Dashed lines are for smooth curves**: through counts of 4096 channels they cost two seconds a frame (emtk before c49cc06).
+- **emtk 0.1.62** (4d8cad7): downloads in the browser page, subscripts, a tooltip over the whole plot, long dashed curves, the Tab key in windows with docks. What stays open is in emtk's okf; ChiSurf's side: [GUI and AutoForm](subsystems/gui-autoform.md).
+- **Help, tours and links**: form of a help page, link grammar, tour rules and the tour test, which refuses hints with names the window does not show; 137 tours finish ([UI coverage](workflows/ui-coverage.md)).
 
 ## 2026-12-25
 

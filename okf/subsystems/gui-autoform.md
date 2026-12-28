@@ -906,6 +906,10 @@ what the reader sees changes. A `FittingParameter` follows the same split: `name
 is what links, state files and the ndxplorer mapping key on and must not move;
 `label_text` is what the parameter table shows.
 
+From emtk 0.1.62 on, emtk itself draws `R_{DA}` with a subscript in labels, text, tables and plots; in
+tooltips and menus the braces stay visible. A bare `R_DA` stays as written, since `file_name` must. The
+axis labels of plots go to emtk unchanged, so they are spelled with braces: `G_{c}(t_{c})`.
+
 # Node editor widget
 
 `chisurf/gui/widgets/node_editor/` is a self-contained, dependency-light node
@@ -1029,6 +1033,9 @@ cases pass against the canonical installed Git revision, with byte parity for
 alpha, clip, transforms and DPI;21 lock refs/version updated and lockcheckgreen.
 Repeated unchanged table column visibility no longer resets horizontal scroll
 each frame; real transitions retain reset/invalidation and last-column safety.
+
+After `implot.end_plot()` the last item is the plot, so a tooltip set there covers all of it (emtk
+0.1.62). Dashes are for smooth curves: until 0.1.62 every dash was a call of its own.
 
 
 ### W1 FCS wizard retirement — 2026-10-07
