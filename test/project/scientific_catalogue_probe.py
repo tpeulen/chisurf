@@ -4,6 +4,7 @@ import importlib.abc
 import json
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 
@@ -75,6 +76,19 @@ def _differences(left, right, path):
         yield f"{path}: {left!r} != {right!r}"
 
 
+def _announced_by(action):
+    """The result of *action* and the topics published on the application's event bus meanwhile."""
+    import chisurf
+
+    topics = []
+    bus = SimpleNamespace(publish=lambda topic, payload: topics.append(topic))
+    chisurf.__chisurf_rpc_server__ = SimpleNamespace(event_bus=bus)
+    try:
+        return action(), topics
+    finally:
+        del chisurf.__chisurf_rpc_server__
+
+
 def main():
     """Load, check and recapture the canonical science in a fresh registry."""
     if sys.argv[1] == "--case":
@@ -111,7 +125,10 @@ def main():
             np.testing.assert_allclose(fit.model.y, prediction, rtol=1e-12, atol=1e-12)
     if "observables" in expected:
         assert [scientific_observables(fit) for fit in restored.fits] == expected["observables"]
-    recaptured = capture_session(restored.datasets, restored.fits)
+    recaptured, announced = _announced_by(lambda: capture_session(restored.datasets, restored.fits))
+    # The main window captures the project after each of these: one that comes from the capture
+    # itself keeps the window busy for good.
+    assert "fit.updated" not in announced
     import itertools
 
     assert recaptured.datasets == project.datasets, list(
