@@ -14,6 +14,7 @@ from chisurf.plugins.burst.burst_h2mm.backend.services import (
     write_result_tables,
 )
 from chisurf.plugins.burst.burst_h2mm.core.engines import DECODERS, ENGINES
+from chisurf.plugins.burst.workspace_io import plain_errors
 
 
 @click.group(name="h2mm")
@@ -95,6 +96,7 @@ def cli():
     help="µs-ALEX: fold the laser alternation out of the arrival times (no effect on PIE/TCSPC).",
 )
 @click.option("--output", "-o", type=click.Path(), help="Output directory (default <folder>/h2mm)")
+@plain_errors()
 def compute(
     analysis_folder,
     file_type,

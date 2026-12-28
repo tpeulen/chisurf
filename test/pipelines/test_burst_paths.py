@@ -19,12 +19,12 @@ FACTORS = ("alpha", "beta", "gamma", "delta")
 NEAR = {"alpha": 0.02, "beta": 0.12, "gamma": 0.08, "delta": 0.02}
 
 
-def command(module: str, *args: str):
-    """Run a burst command; its result (stdout and stderr apart)."""
+def command(module: str, *args: str, code: int = 0):
+    """Run a burst command, which ends with *code*; its result (stdout and stderr apart)."""
     from importlib import import_module
 
     done = CliRunner().invoke(import_module(f"chisurf.plugins.burst.{module}.cli.main").cli, args)
-    assert done.exit_code == 0, f"{done.output}\n{done.exception!r}"
+    assert done.exit_code == code, f"{done.output}\n{done.exception!r}"
     return done
 
 
@@ -93,6 +93,24 @@ def test_a_fused_run_is_a_run_like_any_other(run):
     command("burst_variance", "run", fused)
     command("burst_bva", "compute", fused)
     assert {"bva", "sva"} <= results(fused)
+
+
+def test_a_run_without_bursts_is_said_in_one_line(pie, workspace):
+    quiet = simulate(Truth(excitation="pie", seconds=1.0, molecules=1e-4, seed=3))
+    (empty,) = search([quiet.write(workspace / "data" / "quiet.ptu")], pie.truth.setup("probe"))
+    for module, *args in (
+        ("burst_bva", "compute"),
+        ("burst_2cde", "compute"),
+        ("burst_variance", "run"),
+        ("burst_cleanup", "cleanup"),
+        ("burst_h2mm", "compute"),
+        ("burst_fusion", "fuse"),
+        ("burst_gs",),
+        ("accurate_fret",),
+    ):
+        result = command(module, *args, empty, code=1)
+        assert isinstance(result.exception, SystemExit), (module, result.exception)
+        assert "found no bursts in quiet.pto" in result.output, (module, result.output)
 
 
 def test_windows_without_their_channel_width_are_refused_in_words(pie, workspace):

@@ -8,6 +8,7 @@ import click
 import numpy as np
 
 from chisurf.core.cli.support import BurstTableParam
+from chisurf.plugins.burst.workspace_io import plain_errors
 
 from .. import core as _core
 
@@ -109,6 +110,7 @@ from .. import core as _core
     "--simulate-photons", type=int, default=350_000, help="Photon budget of the simulation."
 )
 @click.option("--simulate-seed", type=int, default=3, help="Seed of the simulation.")
+@plain_errors()
 def cli(
     burst_table,
     column_i_dd,

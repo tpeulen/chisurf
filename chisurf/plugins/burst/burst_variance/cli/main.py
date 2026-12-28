@@ -8,6 +8,7 @@ import pathlib
 import click
 
 from chisurf.core.cli.support import BurstTableParam
+from chisurf.plugins.burst.workspace_io import plain_errors
 
 
 @click.group(name="variance")
@@ -61,6 +62,7 @@ def list_command() -> None:
 )
 @click.option("--no-store", is_flag=True, help="Do not store the columns beside the bursts.")
 @click.option("--as-json", is_flag=True, help="Print the summary as JSON.")
+@plain_errors()
 def run_command(run, names, settings, no_background, setup_file, no_store, as_json) -> None:
     """The declared analyses of every burst of RUN (``m.pto/<run>``).
 

@@ -16,6 +16,7 @@ from chisurf.plugins.burst.burst_2cde.core.computation import (
     read_burst_analysis,
     write_2cde_container,
 )
+from chisurf.plugins.burst.workspace_io import plain_errors
 
 
 @click.group(name="2cde")
@@ -63,6 +64,7 @@ def cli():
 )
 @click.option("--output", "-o", type=click.Path(), help="Output directory root")
 @click.option("--save-settings", is_flag=True, help="Save settings JSON alongside output")
+@plain_errors()
 def compute(
     analysis_folder,
     variant,

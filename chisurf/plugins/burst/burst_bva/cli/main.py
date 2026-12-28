@@ -16,6 +16,7 @@ from chisurf.plugins.burst.burst_bva.core.computation import (
     read_burst_analysis,
     write_bva_container,
 )
+from chisurf.plugins.burst.workspace_io import plain_errors
 from chisurf.plugins.core.formats.address import split_address
 
 
@@ -60,6 +61,7 @@ def cli():
     help="µs-ALEX: time windows on the folded clock (no effect on PIE/TCSPC).",
 )
 @click.option("--save-settings", is_flag=True, help="Save settings to bv4/bva_settings.json")
+@plain_errors()
 def compute(
     analysis_folder,
     file_type,

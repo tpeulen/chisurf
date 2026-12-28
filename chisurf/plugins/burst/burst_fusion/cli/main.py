@@ -15,6 +15,8 @@ import click
 
 from chisurf.core.cli.support import BurstTableParam
 from chisurf.plugins.burst.burst_fusion.api.models import FusionSettings
+from chisurf.plugins.burst.burst_fusion.core.fusion import FusionError
+from chisurf.plugins.burst.workspace_io import plain_errors
 
 
 def _settings(
@@ -154,6 +156,7 @@ def cli():
 @click.argument("analysis_folder", type=BurstTableParam(exists=True))
 @_shared_options
 @click.option("--json", "as_json", is_flag=True, help="Print the full result as JSON.")
+@plain_errors(FusionError)
 def curve(
     analysis_folder,
     threshold,
@@ -234,6 +237,7 @@ def curve(
 @click.option(
     "--setup", "setup_name", help="Name of a saved detector setup to use instead of --detectors."
 )
+@plain_errors(FusionError)
 def fuse(
     analysis_folder,
     threshold,

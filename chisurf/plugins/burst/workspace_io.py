@@ -24,6 +24,7 @@ __all__ = [
     "estimate_run_background",
     "is_burst_source",
     "photon_file",
+    "plain_errors",
     "register_container",
     "run_fret_streams",
     "run_of",
@@ -37,6 +38,26 @@ def is_burst_source(address) -> bool:
 
     path = Path(str(address))
     return path.is_dir() or burst_tree.is_container_path(path)
+
+
+def plain_errors(*errors: type[Exception]):
+    """Decorator of a burst command: a run that is not there or holds no bursts (and any of
+    *errors*) is an error line of the command, not a traceback."""
+    import functools
+
+    import click
+
+    def decorate(command):
+        @functools.wraps(command)
+        def wrapped(*args, **kwargs):
+            try:
+                return command(*args, **kwargs)
+            except (FileNotFoundError, *errors) as exc:
+                raise click.ClickException(str(exc)) from exc
+
+        return wrapped
+
+    return decorate
 
 
 def run_of(address) -> str:
