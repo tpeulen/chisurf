@@ -10,68 +10,44 @@
       "title": "Start with data whose answer you know",
       "page": "files",
       "text": "<b>Load example</b> writes a simulated measurement: molecules crossing the focus in about 0.25 ms on a weak background, split over two detectors. Its curve must decay near half a millisecond. If it does not, the settings are wrong, not the sample.",
-      "target": {
-        "name": "load_example"
-      },
-      "await": {
-        "hint": "Press <b>Load example</b> at the top left."
-      }
+      "target": {"name": "load_example"},
+      "await": {"hint": "Press <b>Load example</b> at the top left."}
     },
     {
       "title": "Choose the files",
       "text": "Pick photon streams in the <b>Input</b> section and tick the files to correlate.<br/>• <b>Correlate files separately</b> on: one curve per file, which the merger averages. Off: all photons in one stream.<br/>• The two switches below say whether the photon filter and the merger are used.",
-      "target": {
-        "name": "files"
-      }
+      "target": {"name": "files"}
     },
     {
       "title": "Leave out bad stretches",
       "page": "files",
       "text": "Select a file in the table to see its count-rate trace. With <b>✏ Draw</b> on, drag across the trace to add a region; drag an edge to move it, right-click to remove it.<br/><br/>Only photons inside the regions are used, so you can leave out an aggregate or the bleaching at the start. A file without regions is used whole.",
-      "target": {
-        "name": "draw_regions"
-      },
-      "await": {
-        "hint": "Switch on <b>✏ Draw</b>."
-      }
+      "target": {"name": "draw_regions"},
+      "await": {"hint": "Switch on <b>✏ Draw</b>."}
     },
     {
       "title": "Which photons go into channel A and B",
       "text": "Open the <b>Correlator</b>. An empty channel list means all detectors. For a cross-correlation that has no afterpulsing, put one detector in A and the other in B (the example routes to 0 and 1).",
-      "target": {
-        "panel": "Correlator"
-      },
-      "await": {
-        "hint": "Select <b>4. Correlator</b> on the left."
-      }
+      "target": {"panel": "Correlator"},
+      "await": {"hint": "Select <b>4. Correlator</b> on the left."}
     },
     {
       "title": "Correlate",
       "text": "Splits cut the stream into pieces that are correlated separately: their spread is your error bar, and a piece that looks different flags a problem in the measurement (a bubble, bleaching). The work runs in the background; Stop keeps the pieces already done.",
-      "target": {
-        "name": "correlate"
-      },
-      "await": {
-        "hint": "Press <b>Correlate</b>."
-      }
+      "target": {"name": "correlate"},
+      "await": {"hint": "Press <b>Correlate</b>."}
     },
     {
       "title": "Separate species by lifetime",
       "page": "correlator",
       "text": "<b>Filter Calc...</b> opens the filter calculator with these files. Save the filters there and pick them here under <b>Lifetime filters</b>: the correlator then gives one curve per species.<br/><br/>Without filters you get the usual correlation of all photons.",
-      "target": {
-        "name": "filter_calc"
-      }
+      "target": {"name": "filter_calc"}
     },
     {
       "title": "Screen and merge",
       "text": "The <b>FCS Merger</b> receives the pieces. Untick the ones that do not belong, look at the merged curve, then save it or add it to ChiSurf for fitting. Beside the <i>.cor</i> goes <i>.cor.json</i>: the raw files, their regions and every setting, enough to compute the curve again from the photons.",
-      "target": {
-        "panel": "FCS Merger"
-      },
-      "await": {
-        "hint": "Select <b>5. FCS Merger</b> on the left."
-      }
+      "target": {"panel": "FCS Merger"},
+      "await": {"hint": "Select <b>5. FCS Merger</b> on the left."}
     }
   ]
 }
