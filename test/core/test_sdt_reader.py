@@ -12,7 +12,8 @@ from chisurf.plugins.core.formats.fluorescence.sdtfile import SdtFile
 
 SDT = Path(__file__).resolve().parents[1] / "data/tcspc/BH_SDT/140507p.sdt"
 DT_NS = 0.019537081674680934
-REP_MHZ = 1000.0 / 600.0
+#: the sync rate the card measured; the descriptor also has a display setting of 600 ns
+REP_MHZ = 4.0512
 
 
 def test_real_sdt_refreshes_calibration_instead_of_using_reader_defaults():
@@ -67,7 +68,10 @@ def test_each_imported_block_uses_its_own_time_axis_and_excitation_period(monkey
     source = SimpleNamespace(
         data=measured.data,
         times=[axis * (index + 1) for index, axis in enumerate(measured.times)],
-        block_measure_info=lambda index: {"rep_t": np.array([500.0 + 100.0 * index])},
+        block_measure_info=lambda index: {  # nothing measured: the setting stands in
+            "rep_t": np.array([500.0 + 100.0 * index]),
+            "StopInfo": {},
+        },
     )
     monkeypatch.setattr("chisurf.core.experiments.tcspc.sdt_reader.SdtFile", lambda _: source)
     reader = SDTReader(curve_nbr=2, record_provenance=False)

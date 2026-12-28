@@ -98,7 +98,7 @@
               "label": "Last",
               "minimum": 0,
               "call": "range_changed",
-              "description": "Index of the last data point the fit uses (the first row of a 2-D grid)."
+              "description": "End of the range: the index after the last data point the fit uses; the point at this index is not used. On a 2-D grid: the first row."
             },
             {
               "type": "value",

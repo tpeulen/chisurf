@@ -76,6 +76,7 @@ def estimate_handler(
                 "fractions": result.fractions,
                 "model": result.model,
                 "chi2r": result.chi2r,
+                "pulses_ns": result.pulses_ns,
             }
         )
     except Exception as exc:

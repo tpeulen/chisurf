@@ -89,7 +89,7 @@ def test_a_container_asked_for_while_a_writer_makes_it_is_not_made_twice(tmp_pat
 
     photons = tmp_path / "m000.spc"
     shutil.copy(DATA, photons)
-    made, creations, create = {}, [], Measurement.create
+    made, fills, create, fill = {}, [], Measurement.create, Measurement._fill
     ahead = threading.Thread(
         target=lambda: made.setdefault(
             "path", ensure_container(photons, tmp_path, raw_data="sidecar")
@@ -97,15 +97,41 @@ def test_a_container_asked_for_while_a_writer_makes_it_is_not_made_twice(tmp_pat
     )
 
     def slow_create(*args, **kwargs):
-        creations.append(threading.current_thread())
-        if len(creations) == 1:
+        if ahead.ident is None:  # the writer's call, the first one
             ahead.start()
             ahead.join(0.3)  # long enough to make one of its own, if it did not wait
         return create(*args, **kwargs)
 
+    def counted_fill(self, *args):
+        fills.append(threading.current_thread())
+        return fill(self, *args)
+
     monkeypatch.setattr(Measurement, "create", slow_create)
+    monkeypatch.setattr(Measurement, "_fill", counted_fill)
     with open_measurement(photons, tmp_path, raw_data="sidecar"):
         pass
     ahead.join()
-    assert creations == [threading.current_thread()]
+    assert len(fills) == 1  # the one that came second opened what the first one made
     assert made["path"] == tmp_path / "m000.pto" and is_measurement(made["path"])
+
+
+def test_a_container_made_since_the_caller_looked_is_opened_and_not_replaced(tmp_path):
+    """Between "there is none" and the lock another writer can make one, store its bursts and go."""
+    import numpy as np
+
+    from chisurf.core.datastore import store_from_arrays
+    from chisurf.plugins.core.formats.pto import Measurement
+
+    photons = tmp_path / "m000.spc"
+    shutil.copy(DATA, photons)
+    with Measurement.create(photons, raw_data="sidecar") as first:
+        first.put_table(
+            "run/bi4_bur/m000.bur",
+            store_from_arrays({"First Photon": np.arange(5.0)}),
+            artifact_kind="burst_table",
+            operation_type="burst_selection",
+            row_grain="burst",
+            parameters={},
+        )
+    with Measurement.create(photons, raw_data="sidecar", or_open=True) as second:
+        assert "run/bi4_bur/m000.bur" in [a.name for a in second.artifacts()]

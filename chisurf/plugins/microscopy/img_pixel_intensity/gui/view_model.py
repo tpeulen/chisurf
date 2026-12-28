@@ -53,11 +53,12 @@ class IntensityViewModel(ImagingMapViewModel):
                 n_par, n_perp = r["n_par"], r["n_perp"]
                 n_all = n_par + n_perp
                 shape = n_all.shape
-                # Line dwell is geometry-only → use the first window's durations.
+                # The time spent on a pixel in all frames (ms) is geometry: that of the first window
+                # serves all. Photons per millisecond are kHz.
                 if dwell is None:
                     dwell = (r["durations"] / max(r["n_pixel"], 1))[:, None]
                 with np.errstate(divide="ignore", invalid="ignore"):
-                    rate = np.where(dwell > 0, n_all / (dwell * 1000.0), 0.0)
+                    rate = np.where(dwell > 0, n_all / dwell, 0.0)
                 rate = np.nan_to_num(rate)
                 # Per-detector background subtraction (kHz) from the IRF & BG step.
                 bg = float(r.get("bg", 0.0))

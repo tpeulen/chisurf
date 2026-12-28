@@ -67,7 +67,7 @@
       "title": "Exchange (dynamic)",
       "collapsible": true,
       "collapsed": true,
-      "description": "Treat the species as conformational states that interconvert during the burst, rather than a static mixture. With no rates entered, the first two species exchange at K_ex = (k12 + k21)·T, the observation window in units of the relaxation time: zero is the static limit, so the dynamic model nests the static one, and species three onward stay static. The states are the species you entered, not the mirror populations the swapped-label correction adds — a molecule keeps its labels, so the mirrors interconvert among themselves and the two labellings are mixed by F(labeling). Entering rates switches to the full scheme below, where any number of states is handled by sampling the occupation times — exact in distribution for any rate matrix. Fitted rates carry a systematic offset of some tens of percent that more sampling does not remove; read them as an exchange timescale rather than a rate measurement, and see the concept page.",
+      "description": "Treat the species as conformational states that interconvert during the burst, rather than a static mixture. With no rates entered, the first two species exchange at K_ex = (k12 + k21)·T, the observation window in units of the relaxation time: zero is the static limit, so the dynamic model nests the static one, and species three onward stay static. The states are the species you entered, not the mirror populations the swapped-label correction adds — a molecule keeps its labels, so the mirrors interconvert among themselves and the two labellings are mixed by F(labeling). Entering rates switches to the full scheme below, where any number of states is handled by sampling the occupation times — exact in distribution for any rate matrix. Rates of two states are right within their errors. With three or more states they come out too fast by some tens of percent, whatever the sampling: read those as an exchange timescale.",
       "sections": [
         {
           "type": "toggle",
@@ -78,7 +78,7 @@
         {
           "type": "info",
           "wrap": true,
-          "text": "Rate scheme k_ij (state i to j, Hz), one state per distance population. Every entry is a fitting parameter: zero the transitions the scheme does not have, free the ones it does, link rates that share a value. All zero means no scheme. Rates are absolute — T_window must match how the data was segmented."
+          "text": "Rate scheme k_ij (state i to j, Hz), one state per distance population. Every entry is a fitting parameter: zero the transitions the scheme does not have, free the ones it does, link rates that share a value. All zero means no scheme. Rates are absolute — T_window must match how the data was segmented. Fitted rates of three or more states are too fast by some tens of percent; those of two states are right within their errors."
         },
         {
           "type": "custom",
@@ -93,7 +93,7 @@
             "unit": "Hz",
             "maximum": 1000000.0
           },
-          "description": "Rate matrix (1/ms) of the exchange between states: entry (i, j) is the rate from state j to state i."
+          "description": "Rates of the exchange between the states in Hz: row i, column j is the rate from state i to state j."
         },
         {
           "type": "parameter_group_table",
@@ -121,7 +121,7 @@
       "title": "Quadrature",
       "collapsible": true,
       "collapsed": true,
-      "description": "How the Gaussian species is integrated. Gauss-Hermite nodes per distance axis; a handful is ample because the species is exactly Gaussian in the transformed coordinates.",
+      "description": "How the Gaussian species is integrated. Gauss-Hermite nodes per distance axis. Eleven resolve a distance as finely as a burst of about 60 photons does; brighter bursts or wider distributions need more.",
       "sections": [
         {
           "type": "custom",

@@ -242,7 +242,7 @@
               "minimum": 1,
               "maximum": 51,
               "step": 2,
-              "description": "Channels of a running median over the finished IRF (1: none). It also flattens an IRF only a few channels wide.",
+              "description": "Channels of a running median over the finished IRF (1: none). A narrower one is taken where this would flatten the IRF.",
               "hidden_when": {
                 "attr": "source",
                 "not_equals": "blind"

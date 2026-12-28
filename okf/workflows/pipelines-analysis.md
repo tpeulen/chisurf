@@ -36,15 +36,16 @@ test against a known truth, the way through the program was not walked. *-*: not
 | photon files of four vendor formats and `.pto` | path | same photons, same decay and correlation curve |
 | SDT, THD | part | period and measurement time are read (`test_measurement_time.py`) |
 | Measured IRF | path | `test_fit_button.py` |
-| IRF from a reference dye, blind IRF | by hand | table below |
+| IRF from a reference dye | by hand | table below |
+| Blind IRF; decays of pulsed interleaved excitation | part | `test/tcspc/test_blind_irf.py`; journey `test_acq_journey[lifetime]` |
 | Buffer with its own measurement time | path | `test_a_buffer_counts_for_the_time_it_was_measured` |
 | FCS from photons, gated, lifetime-filtered, two foci | path | `test_fcs_paths.py` |
 | FCS from correlator files | part | readers; the units of every entry in `test_fcs_catalogue_recovery.py` |
 | FLIM image from one photon file | path | `test_one_image_file.py` |
 | Image series (RICS, N&B, flow, drift, tracking) | part | tests of the tools, with planted truth |
 | PDA from photons, time windows and bursts | path | `test_pda_axes.py`, `test_pda_of_a_run.py` |
-| Three-colour PDA | path to the counts | `test_pda_axes.py`; fit: `test_pda3c_rates.py` |
-| DEER | path | `test_fit_button.py` (MaxEnt) |
+| Three-colour PDA | path to the counts | `test_pda_axes.py`; fit: `test/models/test_pda3c_rates.py` |
+| DEER | path | `test_fit_button.py` (MaxEnt); Gaussian, Rice and Tikhonov by hand |
 | Stopped flow | - | |
 
 # Analyses
@@ -55,11 +56,11 @@ test against a known truth, the way through the program was not walked. *-*: not
 | Anisotropy, joint VV/VH fit | yes | yes |
 | FRET: Gaussian, discrete, worm-like, self-avoiding, Ising chain | yes, `test_fret_views.py` | by hand |
 | FRET: acceptor density | yes | by hand |
-| FRET: MaxEnt distances, lifetime MaxEnt | yes | by hand |
+| FRET: MaxEnt distances, lifetime MaxEnt | yes, `maxent_decay/test/test_uncertainty.py` | by hand |
 | Parsed equation | yes | FCS yes, decay by hand |
 | Structure-based FRET, PDDEM, mixture | against recorded curves | - |
 | Global fit with links | yes | yes, `test_global_fit.py` |
-| FCS catalogue, 76 equations | yes, every entry | yes |
+| FCS catalogue, 50 equations | yes, every entry | yes |
 | FCS MaxEnt, kinetics, dye shape, MDF | yes, in their tests | - |
 | Photon counting histogram, FIDA | yes | yes |
 | Phasor, pixel and region MLE, N&B | yes | phasor, pixel and region yes |
@@ -102,11 +103,48 @@ program.
 | brightness | 169.7 kHz | 166.8 ± 1.5 (PCH), 168.1 ± 8.3 (FIDA) | 2 µs bins; 143 at 50 µs: molecules move |
 | FLIM halves | 1.5 and 3.5 ns | pixel, phasor, region and whole decay agree | |
 | DEER | 40 Å, 3 Å wide | 39.95 Å, 3.93 Å | MaxEnt broadens |
+| ... Gaussian model | 40 Å, 2.5 Å wide | 40.001 ± 0.040, 2.542 ± 0.072 | |
 | PDA, one species | E 0.2 | 0.20 on every axis | both segmentations |
+| three-colour PDA, rates of two states | 200 and 300 /s | 204 ± 11, 304 ± 17 | exact average over the exchange |
+| ... distances | 52, 46, 68 Å, ρ 0.8 | 52.0, 46.1, 67.3 Å, ρ 0.79 | 11 nodes; 23 nodes give the same within 0.01 Å |
+| blind IRF, one of several pulses | 2.0 ns | 2.000 ± 0.023 | 2·10⁴ photons on the decay of an earlier pulse |
 
 The stated error bars cover the truth in 64 to 72 % of repeated simulations for decays and joint
 fits. For correlation curves they do so only with at least four merged pieces; from one curve they
 are too small, and the program says so.
+
+## Errors of the maximum entropy method
+
+*MaxEnt Decay* states mean, width and peaks with one standard deviation, from the curvature of
+χ²/2 - αS at the solution in the metric of the entropy. A sampler did this before; its band did not
+depend on the photons and is gone.
+
+| Quantity | Truth within one stated error (40 decays) |
+|---|---|
+| mean of a broad lifetime distribution, 1.5·10⁶ photons | 60 to 65 % |
+| its width | 60 to 72 % |
+| mean distance | 62 to 85 % |
+| intensity-weighted mean lifetime | 37 to 50 %; 30 to 40 % at 10⁵ photons |
+| mean of two sharp lifetimes, ν = 0.1 | 27 % |
+| mean and share of one peak | errors 1.2 to 2.4 times too large |
+
+The two poor lines are shifts, not noise: the weights taken from the counts shorten lifetimes, and a
+large ν broadens sharp peaks. No error from the noise contains them. Two maxima are listed as two
+peaks only where the best distribution with one maximum has a χ² higher by more than 4: none of 480
+decays of one peak was split, 240 of 240 pairs were found at 1.5·10⁶ photons, about 18 of 30 at 10⁵.
+
+## Start values of the FCS catalogue
+
+50 equations, ten random truths each, 1 % noise, started from the values the program proposes:
+
+| Truth within this factor of the start values | χ²r below 1.3 after one fit | After a second |
+|---|---|---|
+| 1.5 | 499 of 500 | 500 |
+| 3 | 450 of 500 | 462 |
+| 10 | 396 of 500 | 416 |
+
+The others stop in another minimum, which χ²r shows. Weakest at a factor of 3, with 6 or 7 of 10:
+two-focus diffusion with triplet, scanning FCS with triplet, two components with their own bunching.
 
 # What a user should know
 
@@ -116,13 +154,19 @@ are too small, and the program says so.
   trapezoid per channel; the error is (u/2)·coth(u/2) - 1 with u = channel width/lifetime.
 * **On the logarithmic distance axis a distribution is weighted by 1/R.** *Linear distance axis* in
   the editor gives the distribution in Å.
+* **A decay of pulsed interleaved excitation holds several pulses.** The blind estimate describes the
+  highest one, names the others, and takes the decay of an earlier pulse beneath it into account.
 * **A step in the start values can end in another minimum**, most of all for two rotations and for
   anomalous diffusion. Look at chi2r and the residuals, not only at the parameters.
 
 # Not covered
 
 * Stopped flow, PDDEM, mixture, structure-based FRET and image correlation through the program.
-* Rates of three-colour PDA: they come out up to a third too fast, see
-  [Known issues](../references/known-issues.md).
+* Rates of three and more states in three-colour PDA: they come out too fast by some tens of percent,
+  see [Known issues](../references/known-issues.md). The window says so beside the rates.
+* The last point of the data is in no fit: the range ends before `xmax`, and `xmax` ends at the last
+  index. See [Known issues](../references/known-issues.md).
+* Tools that read photons do not all apply the lookup table of the active detector setup: the TCSPC
+  reader and the correlator do, the pixel fits, the phasor and the filter calculator do not.
 * Real measurements: everything here is simulated.
 * Windows. The paths ran on Linux; the program on macOS was only used by hand.

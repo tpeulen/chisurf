@@ -85123,6 +85123,150 @@ s (κ): structure parameter (z0 / w0)</source>
             <source>{curve}: starts at {other:.4g}, the data at {start:.4g}. The first channels are taken as the same; the time shift contains the difference.</source>
             <translation>{curve}: beginnt bei {other:.4g}, die Daten bei {start:.4g}. Die ersten Kanäle gelten als gleich; die Zeitverschiebung enthält den Unterschied.</translation>
         </message>
+        <message>
+            <source>Edit declared grids, nuisance controls and regularization preferences; live arrays are not persisted.</source>
+            <translation>Deklarierte Gitter, Störparameter und Einstellungen der Regularisierung bearbeiten; laufende Datenfelder werden nicht gespeichert.</translation>
+        </message>
+        <message>
+            <source>End of the range: the index after the last data point the fit uses; the point at this index is not used. On a 2-D grid: the first row.</source>
+            <translation>Ende des Bereichs: der Index hinter dem letzten Datenpunkt, den der Fit verwendet; der Punkt mit diesem Index wird nicht verwendet. Auf einem 2D-Gitter: die erste Zeile.</translation>
+        </message>
+        <message>
+            <source>How the Gaussian species is integrated. Gauss-Hermite nodes per distance axis. Eleven resolve a distance as finely as a burst of about 60 photons does; brighter bursts or wider distributions need more.</source>
+            <translation>Wie die Gauß-Spezies integriert wird. Gauß-Hermite-Knoten pro Abstandsachse. Elf lösen einen Abstand so fein auf wie ein Burst mit etwa 60 Photonen; hellere Bursts oder breitere Verteilungen brauchen mehr.</translation>
+        </message>
+        <message>
+            <source>L-curve span</source>
+            <translation>Bereich der L-Kurve</translation>
+        </message>
+        <message>
+            <source>Mean distance</source>
+            <translation>Mittlerer Abstand</translation>
+        </message>
+        <message>
+            <source>Mean lifetime</source>
+            <translation>Mittlere Lebensdauer</translation>
+        </message>
+        <message>
+            <source>Mean lifetime, weighted by intensity</source>
+            <translation>Mittlere Lebensdauer, mit der Intensität gewichtet</translation>
+        </message>
+        <message>
+            <source>Mean, width and peaks of the distribution. Single points of it are strongly correlated: report these numbers, not single points.</source>
+            <translation>Mittelwert, Breite und Maxima der Verteilung. Einzelne Punkte sind stark korreliert: Geben Sie diese Zahlen an, nicht einzelne Punkte.</translation>
+        </message>
+        <message>
+            <source>One standard deviation of each point from the photon noise. Neighbouring points are strongly correlated: the table gives the errors of mean, width and peaks.</source>
+            <translation>Eine Standardabweichung jedes Punktes aus dem Photonenrauschen. Benachbarte Punkte sind stark korreliert: Die Tabelle gibt die Fehler von Mittelwert, Breite und Maxima an.</translation>
+        </message>
+        <message>
+            <source>Peak {n}: mean</source>
+            <translation>Maximum {n}: Mittelwert</translation>
+        </message>
+        <message>
+            <source>Peak {n}: share of the amplitude</source>
+            <translation>Maximum {n}: Anteil an der Amplitude</translation>
+        </message>
+        <message>
+            <source>Rate scheme k_ij (state i to j, Hz), one state per distance population. Every entry is a fitting parameter: zero the transitions the scheme does not have, free the ones it does, link rates that share a value. All zero means no scheme. Rates are absolute — T_window must match how the data was segmented. Fitted rates of three or more states are too fast by some tens of percent; those of two states are right within their errors.</source>
+            <translation>Ratenschema k_ij (Zustand i nach j, Hz), ein Zustand je Abstandspopulation. Jeder Eintrag ist ein Fitparameter: Setzen Sie die Übergänge, die das Schema nicht hat, auf null, geben Sie die vorhandenen frei und verknüpfen Sie Raten, die denselben Wert haben. Alle null bedeutet kein Schema. Die Raten sind absolut — T_window muss dazu passen, wie die Daten segmentiert wurden. Gefittete Raten von drei und mehr Zuständen sind um einige zehn Prozent zu schnell; die von zwei Zuständen stimmen innerhalb ihrer Fehler.</translation>
+        </message>
+        <message>
+            <source>Rates of the exchange between the states in Hz: row i, column j is the rate from state i to state j.</source>
+            <translation>Raten des Austauschs zwischen den Zuständen in Hz: Zeile i, Spalte j ist die Rate von Zustand i nach Zustand j.</translation>
+        </message>
+        <message>
+            <source>The data hold {n} pulses, at {times} ns. The estimate describes the highest. For another one, limit the channels to it (Use Range Selection, or the microtime window of the detector).</source>
+            <translation>Die Daten enthalten {n} Pulse, bei {times} ns. Die Schätzung beschreibt den höchsten. Für einen anderen begrenzen Sie die Kanäle auf ihn (Bereichsauswahl verwenden, oder das Mikrozeitfenster des Detektors).</translation>
+        </message>
+        <message>
+            <source>The decades the L-curve sweep covers.</source>
+            <translation>Die Dekaden, die der Durchlauf der L-Kurve abdeckt.</translation>
+        </message>
+        <message>
+            <source>The rates of three or more exchanging states come out too fast by some tens of percent. Read them as the time scale of the exchange.</source>
+            <translation>Die Raten von drei und mehr austauschenden Zuständen kommen um einige zehn Prozent zu schnell heraus. Lesen Sie sie als Zeitskala des Austauschs.</translation>
+        </message>
+        <message>
+            <source>The ± of a single peak is up to 2.5 times too large.</source>
+            <translation>Das ± eines einzelnen Maximums ist bis zu 2,5-mal zu groß.</translation>
+        </message>
+        <message>
+            <source>Treat the species as conformational states that interconvert during the burst, rather than a static mixture. With no rates entered, the first two species exchange at K_ex = (k12 + k21)·T, the observation window in units of the relaxation time: zero is the static limit, so the dynamic model nests the static one, and species three onward stay static. The states are the species you entered, not the mirror populations the swapped-label correction adds — a molecule keeps its labels, so the mirrors interconvert among themselves and the two labellings are mixed by F(labeling). Entering rates switches to the full scheme below, where any number of states is handled by sampling the occupation times — exact in distribution for any rate matrix. Rates of two states are right within their errors. With three or more states they come out too fast by some tens of percent, whatever the sampling: read those as an exchange timescale.</source>
+            <translation>Die Spezies als Konformationszustände behandeln, die während des Bursts ineinander übergehen, statt als statische Mischung. Ohne eingetragene Raten tauschen die ersten beiden Spezies mit K_ex = (k12 + k21)·T aus, dem Beobachtungsfenster in Einheiten der Relaxationszeit: null ist der statische Grenzfall, das dynamische Modell enthält das statische also als Sonderfall, und Spezies drei und folgende bleiben statisch. Die Zustände sind die von Ihnen eingetragenen Spezies, nicht die Spiegelpopulationen, die die Korrektur für vertauschte Markierungen hinzufügt — ein Molekül behält seine Markierungen, die Spiegelbilder gehen also untereinander ineinander über und die beiden Markierungen werden über F(labeling) gemischt. Das Eintragen von Raten schaltet auf das vollständige Schema unten um, in dem beliebig viele Zustände durch Abtasten der Besetzungszeiten behandelt werden — in der Verteilung exakt für jede Ratenmatrix. Die Raten von zwei Zuständen stimmen innerhalb ihrer Fehler. Bei drei und mehr Zuständen kommen sie um einige zehn Prozent zu schnell heraus, wie viel auch abgetastet wird: Lesen Sie diese als Zeitskala des Austauschs.</translation>
+        </message>
+        <message>
+            <source>Value and one standard deviation from the photon noise.</source>
+            <translation>Wert und eine Standardabweichung aus dem Photonenrauschen.</translation>
+        </message>
+        <message>
+            <source>Value ± error</source>
+            <translation>Wert ± Fehler</translation>
+        </message>
+        <message>
+            <source>What is read from the distribution. Peaks are listed when no distribution with one maximum fits the decay as well.</source>
+            <translation>Was aus der Verteilung gelesen wird. Maxima werden aufgeführt, wenn keine Verteilung mit einem Maximum den Zerfall ebenso gut beschreibt.</translation>
+        </message>
+        <message>
+            <source>Width (standard deviation)</source>
+            <translation>Breite (Standardabweichung)</translation>
+        </message>
+        <message>
+            <source>± 1 σ</source>
+            <translation>± 1 σ</translation>
+        </message>
+        <message>
+            <source>± is one standard deviation from the photon noise. A change of ν shifts the values too; compare runs with other ν.</source>
+            <translation>± ist eine Standardabweichung aus dem Photonenrauschen. Auch eine Änderung von ν verschiebt die Werte; vergleichen Sie Läufe mit anderem ν.</translation>
+        </message>
+        <message>
+            <source>χ²ᵣ = {chi2:.3g}: the fit does not describe the decay, so the errors do not hold. Check the IRF, its shift, the background and ν.</source>
+            <translation>χ²ᵣ = {chi2:.3g}: Der Fit beschreibt den Zerfall nicht, die Fehler gelten also nicht. Prüfen Sie die IRF, ihre Verschiebung, den Untergrund und ν.</translation>
+        </message>
+        <message>
+            <source>Channels of a running median over the finished IRF (1: none). A narrower one is taken where this would flatten the IRF.</source>
+            <translation>Kanäle eines gleitenden Medians über die fertige IRF (1: keiner). Ein schmalerer wird genommen, wo dieser die IRF abflachen würde.</translation>
+        </message>
+        <message>
+            <source>Frame time in ms — the clock a STICS velocity is measured against. 0 measures it from the markers, or derives it from the line time.</source>
+            <translation>Bildzeit in ms – die Uhr, an der eine STICS-Geschwindigkeit gemessen wird. 0 misst sie aus den Markern oder leitet sie aus der Zeilenzeit ab.</translation>
+        </message>
+        <message>
+            <source>Frame time; sets the lag time of a one-frame shift. Leave at 0 to measure it from the scanner's markers; an image file gets (lines per frame) x (line time).</source>
+            <translation>Bildzeit; bestimmt die Verzögerungszeit einer Verschiebung um ein Bild. Bei 0 wird sie aus den Markern des Scanners gemessen; eine Bilddatei erhält (Zeilen je Bild) x (Zeilenzeit).</translation>
+        </message>
+        <message>
+            <source>Line time in ms, the way back included. 0 measures it from the markers, or derives it from the dwell.</source>
+            <translation>Zeilenzeit in ms einschließlich Rücklauf. 0 misst sie aus den Markern oder leitet sie aus der Verweilzeit ab.</translation>
+        </message>
+        <message>
+            <source>Line time. From the start of a line to the start of the next, the way back included. Sets the lag time of a one-line shift along the slow scan axis. Leave at 0 to measure it from the scanner's markers in a photon file; an image file has none, so enter it.</source>
+            <translation>Zeilenzeit. Vom Beginn einer Zeile bis zum Beginn der nächsten, einschließlich Rücklauf. Bestimmt die Verzögerungszeit einer Verschiebung um eine Zeile entlang der langsamen Scanachse. Bei 0 wird sie aus den Markern des Scanners in einer Photonendatei gemessen; eine Bilddatei hat keine, geben Sie sie dort ein.</translation>
+        </message>
+        <message>
+            <source>Mean image</source>
+            <translation>Mittleres Bild</translation>
+        </message>
+        <message>
+            <source>Mean of each frame</source>
+            <translation>Mittelwert jedes Bildes</translation>
+        </message>
+        <message>
+            <source>Mean of the whole stack</source>
+            <translation>Mittelwert des ganzen Stapels</translation>
+        </message>
+        <message>
+            <source>Pixel dwell in microseconds. 0 measures the times of the scan from the markers of a photon file; an image file gets 20.</source>
+            <translation>Verweilzeit je Pixel in Mikrosekunden. 0 misst die Zeiten des Scans aus den Markern einer Photonendatei; eine Bilddatei erhält 20.</translation>
+        </message>
+        <message>
+            <source>Pixel dwell time. Sets the lag time of a one-pixel shift along the fast scan axis. Leave at 0 to measure it from the scanner's markers in a photon file; an image file has none, so enter it.</source>
+            <translation>Verweilzeit je Pixel. Bestimmt die Verzögerungszeit einer Verschiebung um ein Pixel entlang der schnellen Scanachse. Bei 0 wird sie aus den Markern des Scanners in einer Photonendatei gemessen; eine Bilddatei hat keine, geben Sie sie dort ein.</translation>
+        </message>
+        <message>
+            <source>What the fluctuations are measured from. The mean of each frame removes slow changes of the brightness, the mean image also removes everything that does not move.</source>
+            <translation>Wovon aus die Schwankungen gemessen werden. Der Mittelwert jedes Bildes entfernt langsame Änderungen der Helligkeit, das mittlere Bild entfernt auch alles, was sich nicht bewegt.</translation>
+        </message>
     </context>
     <context>
         <name>SimulationSetup</name>
