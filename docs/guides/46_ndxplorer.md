@@ -63,7 +63,7 @@ trace browser's one-click ndX, the MMFDB admin's *Open in ndX*, the imaging
 tools' pixel table, H2MM's dwell table, the burst-selection output and the
 ALEX Suite's E–S step. Hosted, the window gets what only ChiSurf has:
 
-- **Send selection to → ** (right-click on the map) — the gated bursts are exported as
+- **Send selection to** (right-click on the map; a submenu) — the gated bursts are exported as
   *Burst IDs* and the PDA, FCS, TCSPC-decay or PCH tool opens on them with its own
   settings, nothing is computed for you (the {ref}`bridges <concept-md-bridges>`).
   **File → Save → Burst IDs…** exports the same IDs without opening a tool.
