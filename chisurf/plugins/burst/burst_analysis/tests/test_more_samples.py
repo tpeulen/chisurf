@@ -86,13 +86,16 @@ def test_the_recipe_is_the_tuned_pipeline_and_round_trips(first):
 
     hub = first["hub"]
     recipe = hub.capture_recipe()
-    variance = getattr(hub.children.get("variance"), "model", None)
+    said = {
+        role: getattr(getattr(hub.children.get(role), "model", None), "status_text", "no such step")
+        for role in ("variance", "two_cde")
+    }
     assert recipe.ready and recipe.steps() == [
         "variance",
         "two_cde",
     ], (  # what ran on the first data
         recipe.steps(),
-        getattr(variance, "status_text", "no variance step"),
+        said,
     )
     assert {Path(p).name: row for p, row in recipe.workflow["samples"].items()} == {
         "buffer.ptu": "buffer",
