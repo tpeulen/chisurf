@@ -211,6 +211,12 @@ def run_hydro(
         except FileNotFoundError:
             log("ERROR: Executable not found.")
             raise
+        except OSError as ex:
+            if str(exe_path) in str(ex):
+                raise
+            # Windows: "This version of %1 is not compatible ...", without a name
+            reason = (ex.strerror or str(ex)).replace("%1", exe_path.name)
+            raise OSError(f"{exe_path}: {reason}") from ex
         except subprocess.TimeoutExpired:
             process.kill()
             log(f"ERROR: Timeout running {struct_file.name}.")

@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import os
 import shlex
+import subprocess
 import time
 from pathlib import Path, PureWindowsPath
 from typing import Any, Mapping
@@ -47,7 +48,8 @@ def with_relative_keys(records: Mapping[str, Any], folder: str | os.PathLike) ->
     out = {}
     for key, record in records.items():
         name = str(key)
-        if "\\" in name and not (Path(folder) / name).exists():
+        # On Windows both spellings name the same file, so that the file exists says nothing there.
+        if "\\" in name and (os.name == "nt" or not (Path(folder) / name).exists()):
             name = PureWindowsPath(name).as_posix()
             if name in records:
                 continue
@@ -93,3 +95,14 @@ def split_command(line: str) -> list[str]:
     if os.name == "nt":
         lexer.escape = ""
     return list(lexer)
+
+
+def quote_argument(text: str | os.PathLike) -> str:
+    """*text* as one word of a command line that the shell of this system runs (``shell=True``).
+
+    As :func:`shlex.quote`, but on Windows in double quotes: ``cmd`` takes ``'`` for a part of the
+    name.
+    """
+    if os.name == "nt":
+        return subprocess.list2cmdline([os.fspath(text)])
+    return shlex.quote(os.fspath(text))

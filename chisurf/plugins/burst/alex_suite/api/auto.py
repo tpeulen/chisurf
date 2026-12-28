@@ -111,13 +111,15 @@ def burst_search(pto: str | pathlib.Path, setup: dict, background_cps: float | N
             "legacy_output": False,
         }
     )
+    from chisurf.plugins.core.formats.analysis_path import run_path
+
     before = _runs(pto)
     analyze_request(request)
     new = {uid: name for uid, name in _runs(pto).items() if uid not in before}
     names = sorted(set(new.values())) or sorted(set(before.values()))
     if not names:
         raise RuntimeError("the burst search wrote no run")
-    return f"{pto}/{names[-1]}"
+    return run_path(pto, names[-1])
 
 
 def _runs(pto: pathlib.Path) -> dict[int, str]:

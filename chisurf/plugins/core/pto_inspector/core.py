@@ -725,14 +725,14 @@ class RunPickerMixin:
         """
         if not isinstance(row, dict):
             return
-        from chisurf.plugins.core.formats.analysis_path import split_container_path
+        from chisurf.plugins.core.formats.analysis_path import run_path, split_container_path
 
         container, _ = split_container_path(self._run_picker_input())
         if container is None:
             return
         run = row.get("run_name", row.get("run", ""))
         run = "" if run == "(top level)" else str(run)
-        self.run_path = f"{container}/{run}" if run else str(container)
+        self.run_path = run_path(container, run)
         notify = getattr(self, "notify", None)
         if callable(notify):
             notify("run_selected")

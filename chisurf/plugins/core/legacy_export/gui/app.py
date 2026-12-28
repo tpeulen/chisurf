@@ -106,12 +106,14 @@ class LegacyExportModel:
         if not self.filename or not self.alex_run:
             self.status = tr("Open a container with a burst-search run first.")
             return self.status
+        from chisurf.plugins.core.formats.address import join_address
+
         stem = pathlib.Path(self.out_folder or pathlib.Path(self.filename).parent) / (
             pathlib.Path(self.filename).stem + "_alex"
         )
         try:
             written = core.export_alex_csvs(
-                f"{self.filename}/{self.alex_run}",
+                join_address(self.filename, self.alex_run),
                 stem,
                 sample=self.sample,
                 buffer=self.buffer,

@@ -162,6 +162,7 @@ def test_names_of_tables_become_names_every_system_accepts():
 def test_a_windows_command_keeps_its_folders(monkeypatch):
     from chisurf.core.support import paths
 
+    monkeypatch.setattr(paths.os, "name", "posix")
     assert paths.split_command("run 'a b' c\\ d") == ["run", "a b", "c d"]
     monkeypatch.setattr(paths.os, "name", "nt")
     line = r'"C:\Program Files\tool.exe" --out=C:\data "--name=a b"'
@@ -170,3 +171,13 @@ def test_a_windows_command_keeps_its_folders(monkeypatch):
         r"--out=C:\data",
         "--name=a b",
     ]
+
+
+def test_an_argument_with_a_blank_stays_one_word(monkeypatch):
+    from chisurf.core.support import paths
+
+    monkeypatch.setattr(paths.os, "name", "posix")
+    assert paths.quote_argument("/a b/t.py") == "'/a b/t.py'"
+    monkeypatch.setattr(paths.os, "name", "nt")
+    assert paths.quote_argument(r"C:\Program Files\python.exe") == r'"C:\Program Files\python.exe"'
+    assert paths.quote_argument(r"C:\t.py") == r"C:\t.py"
