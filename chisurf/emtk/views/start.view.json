@@ -39,6 +39,7 @@
     {
       "type": "panel",
       "title": "Analyse",
+      "description": "The ways to analyse data: curves, single-molecule bursts and images.",
       "n_col": 2,
       "sections": [
         {
