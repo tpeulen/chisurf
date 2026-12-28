@@ -447,13 +447,13 @@ def test_guide_steps_point_at_controls_the_app_draws():
     app = make_app()
     try:
         draw(app)
-        steps = json.loads((GUI / "guide_emtk.json").read_text())["steps"]
+        steps = json.loads((GUI / "guide.json").read_text())["steps"]
         assert len(steps) == 5
-        for step in steps:
+        for step in steps[1:]:  # the first says what the tool is for
             name = EmTkGuidedTour._target_key(step["target"])
             rect = app.item_rects.get(name) or app.form.rects.get(name)
             assert rect is not None, f"{step['title']}: nothing drawn for {name!r}"
-        assert [EmTkGuidedTour._target_key(s["target"]) for s in steps if s.get("await")] == [
+        assert [EmTkGuidedTour._target_key(s.get("target")) for s in steps if s.get("await")] == [
             "workspace_input_rows"
         ]
         assert app.model.workspace_input_on_used == app.tour.notify_used
@@ -464,7 +464,7 @@ def test_guide_steps_point_at_controls_the_app_draws():
 
 
 def test_help_exists_and_draws():
-    text = (GUI / "help_emtk.md").read_text()
+    text = (GUI / "help.md").read_text()
     for word in ("Input", "Open in…", "Clear history", "sidecar", "Both ways"):
         assert word in text
     app = make_app()
@@ -473,12 +473,6 @@ def test_help_exists_and_draws():
         assert draw(app).strings
     finally:
         app.close()
-
-
-def test_the_hub_help_and_the_plain_guide_load():
-    """``help.md`` is what the tool hub opens for this plugin; ``guide.json`` must stay valid."""
-    assert json.loads((GUI / "guide.json").read_text())["steps"]
-    assert "TTTR ⇄ PTO" in (GUI / "help.md").read_text()
 
 
 # ── 5. persistence, no Qt ───────────────────────────────────────────────
