@@ -1524,7 +1524,7 @@ class SectionViews:
         if running:
             self.docks.poll_model_job(int(options.get("interval_ms", 500)))
         im.begin_disabled(self.docks.busy or running)
-        if im.button(tr(options.get("start_label", "Start")) + f"##run-start-{ident}"):
+        if im.button(tr(options.get("start_label", "▶ Start")) + f"##run-start-{ident}"):
             self.call(ident, "start", {}, tr("Starting…"))
         self._rect(state, f"run.{ident}.start")
         im.set_item_tooltip(tr(options.get("start_description", "Start the job.")))

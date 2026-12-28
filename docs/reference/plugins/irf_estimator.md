@@ -40,7 +40,7 @@ Burst MLE's **IRF tool** button opens this window with what its IRF came from.
   the tail of VV + 2 VH (**Listed** when that fails); **ρ** 0 reads the rotation
   from VV and VH (it needs **VV | VH halves**). The exact difference used before
   took the rotation for part of the IRF.
-* **Scatter** — water or Ludox: the prompt above the floor is the IRF.
+* **Scattered light** — water or Ludox: the prompt above the floor is the IRF.
 * **Non-burst** — the photons between the molecules: a Gaussian or skewed Gaussian
   fitted to the prompt's rising edge leaves the fluorescent tail behind.
 
@@ -171,7 +171,7 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 | Parameter | Attribute | Type | Default | Range / options | Meaning |
 | --- | --- | --- | --- | --- | --- |
-| Source | `source` | choice |  | choices: `source_choices` | What the loaded decay is, and so how the IRF is taken from it. Blind: a fluorescence decay; one to three lifetimes are fitted to its tail and taken out of its prompt (Richardson-Lucy). Reference dye: a dye of one known lifetime (Rh110, Alexa647); its polarised exponential is deconvolved, the lifetime fitted to its tail, the rotation read from VV and VH. Scatter: water or Ludox; the prompt is the IRF after the floor (and a buffer). Non-burst (the photons outside the bursts): a Gaussian fitted to the scatter prompt's rising edge, leaving the fluorescent tail behind. Burst MLE takes its IRF from the same extraction. |
+| Source | `source` | choice |  | choices: `source_choices` | What the loaded decay is, and so how the IRF is taken from it. Blind: a fluorescence decay; one to three lifetimes are fitted to its tail and taken out of its prompt (Richardson-Lucy). Reference dye: a dye of one known lifetime (Rh110, Alexa647); its polarised exponential is deconvolved, the lifetime fitted to its tail, the rotation read from VV and VH. Scattered light: water or Ludox; the prompt is the IRF after the floor (and a buffer). Non-burst (the photons outside the bursts): a Gaussian fitted to the scatter prompt's rising edge, leaving the fluorescent tail behind. Burst MLE takes its IRF from the same extraction. |
 | Time/Channel (ns) | `dt` | float |  | 0.001 … 10.0 (step 0.01) | Time per channel in nanoseconds, set from the data. Correct it when the file carries none: the time axis, lifetime and rate are rescaled, the IRF per channel is unchanged. |
 | VV \| VH halves | `vv_vh` | bool |  |  | The data holds two halves, VV then VH, each extracted on its own; a reference dye's rotation is read from them. Off: one curve (deconvolved with the plain exponential). |
 | Lifetime (ns) | `reference_tau_ns` | float |  | 0.0 … 50.0 (step 0.01) | The reference dye's lifetime. 0: fitted to the tail of VV + 2 VH (the listed lifetime when that fails or is more than a factor two off). |

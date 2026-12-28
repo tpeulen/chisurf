@@ -4289,7 +4289,7 @@ class RecordApp(ImApp):
                         else f"⏸ {tr('Pause')}"
                     )
                     if self.model.running
-                    else f"▶ {tr('Start')}",
+                    else tr("▶ Start"),
                     "warning" if self.model.running else "success",
                     tr(
                         "Start recording or mark an analysis pause. Raw photons continue; analysis remains incomplete until a new run."
