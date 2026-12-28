@@ -6,6 +6,10 @@ import numpy as np
 import pytest
 
 import chisurf as cs
+
+# Loaded before any test replaces storage.load_file: the service takes the function at its
+# first import and would keep the replacement for every later test of this process.
+import chisurf.server.services.projects  # noqa: F401
 from chisurf.core.actions import project_actions
 from chisurf.core.data import DataCurve
 from chisurf.core.project import capture_session, storage

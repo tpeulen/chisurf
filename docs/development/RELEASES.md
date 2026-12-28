@@ -14,7 +14,7 @@ See [VERSIONING.md](VERSIONING.md) for version format details (YY.X scheme, pre-
 
 ## Branch Model
 
-- `development`: next-major development (features + fixes)
+- `dev` (the default branch): next-major development (features + fixes)
 - `25`, `26`, `27`, ...: per-major maintenance branches
   - after first stable tag on a major branch: **bugfix-only**
 - `master` (optional): pointer to latest stable major (fast-forward to the newest maintenance branch)
@@ -25,11 +25,29 @@ See [VERSIONING.md](VERSIONING.md) for version format details (YY.X scheme, pre-
 - Minor releases on an existing major line are allowed (bugfix + improvements)
 - No point releases; fixes go into the next release (`26.2`)
 
+## What Is Released First
+
+ChiSurf is built from several libraries of the same authors. An installer contains the states named
+in `pixi.lock`; a release therefore goes in this order, and each step starts when the checks of the
+one before are green:
+
+1. **ptolib** (the `.pto` container; its source is copied into tttrlib and IMP.bff)
+2. **emtk** (the windows)
+3. **tttrlib**
+4. **IMP.bff** (links tttrlib)
+5. **ndXplorer**, **ChiMOL**, **MMFDB**
+6. **ChiSurf**, after its pins name the released states: `pixi.toml` and `pixi.lock`,
+   `pyproject.toml`, `chisurf/emtk/requirement.py`
+
+A trial that publishes nothing is started by hand on the release branch: `test-coverage.yml` with
+`systems=all` for the tests, `pixi-ci.yml` for the installers, which test the installed program with
+`--self-test`.
+
 ## Pre-Release Stages
 
 See [VERSIONING.md](VERSIONING.md) for pre-release format (`aN`, `bN`, `rcN`) and tag naming convention.
 
-1. **Dev** (`26.devXXX`): every commit on development, auto-versioned from git
+1. **Dev** (`26.devXXX`): every commit on `dev`, auto-versioned from git
 2. **Alpha** (`26.1a1`): internal testing, core workflows functional
 3. **Beta** (`26.1b1`): feature-complete, external beta testers
 4. **Release Candidate** (`26.1rc1`): no known critical bugs, final polish
@@ -39,7 +57,7 @@ See [VERSIONING.md](VERSIONING.md) for pre-release format (`aN`, `bN`, `rcN`) an
 
 See [VERSIONING.md](VERSIONING.md) for tag format details.
 
-1. Create branch `26` from `development` (feature-freeze point).
+1. Create branch `26` from `dev` (feature-freeze point).
 2. Stabilize on `26` (bugfixes/docs only).
 3. Tag alpha: `v26.1a1`. Iterate as needed (`v26.1a2`, ...).
 4. Tag beta: `v26.1b1`. Iterate as needed.
@@ -50,7 +68,7 @@ See [VERSIONING.md](VERSIONING.md) for tag format details.
 
 ## Backporting Fixes to Older Majors
 
-1. Implement the fix on `development` first.
+1. Implement the fix on `dev` first.
 2. Cherry-pick the minimal fix commit(s) onto the old major branch (e.g. `25`).
 3. Tag a minor release on that branch (e.g. `v25.1`).
 
@@ -77,7 +95,7 @@ You can manually trigger a release build using the `workflow_dispatch` trigger i
 
 1.  Go to **Actions** -> **Build and Release** workflow.
 2.  Click **Run workflow**.
-3.  Choose the branch (e.g., `main` or `development`).
+3.  Choose the branch (e.g., `dev` or `26`).
 4.  Select the **Release Type** (dev, alpha, beta, rc, stable). This determines the versioning metadata for the build.
 
 ## Build/Publish Notes
