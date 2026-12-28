@@ -87225,6 +87225,146 @@ s (κ): structure parameter (z0 / w0)</source>
             <source>How many micro-time channels are joined into one. More are joined if the output format holds fewer channels.</source>
             <translation>Nombre de canaux de micro-temps regroupés en un seul. Davantage de canaux sont regroupés si le format de sortie en contient moins.</translation>
         </message>
+        <message>
+            <source>Choose photon files in step 2 to see the folded phase.</source>
+            <translation>Choisissez des fichiers de photons à l’étape 2 pour voir la phase repliée.</translation>
+        </message>
+        <message>
+            <source>Press Fit first.</source>
+            <translation>Appuyer d’abord sur « Ajustement ».</translation>
+        </message>
+        <message>
+            <source>No file is picked.</source>
+            <translation>Aucun fichier n’est choisi.</translation>
+        </message>
+        <message>
+            <source>Pick a trace in the Input section first, or press Load example.</source>
+            <translation>Choisir d’abord une trace dans la section Entrée, ou charger l’exemple.</translation>
+        </message>
+        <message>
+            <source>Nothing is running.</source>
+            <translation>Aucun calcul en cours.</translation>
+        </message>
+        <message>
+            <source>Press Calculate Emission Intensity first.</source>
+            <translation>Calculer d’abord l’intensité d’émission.</translation>
+        </message>
+        <message>
+            <source>Select an element in the graph first.</source>
+            <translation>Sélectionner d’abord un élément dans le graphe.</translation>
+        </message>
+        <message>
+            <source>Select an element in the list first.</source>
+            <translation>Sélectionner d’abord un élément dans la liste.</translation>
+        </message>
+        <message>
+            <source>Select a link in the list first.</source>
+            <translation>Sélectionner d’abord un lien dans la liste.</translation>
+        </message>
+        <message>
+            <source>No filters are calculated yet.</source>
+            <translation>Aucun filtre n’est encore calculé.</translation>
+        </message>
+        <message>
+            <source>This parameter is not linked.</source>
+            <translation>Ce paramètre n’est pas lié.</translation>
+        </message>
+        <message>
+            <source>Select a component in the table first.</source>
+            <translation>Sélectionner d’abord une composante dans le tableau.</translation>
+        </message>
+        <message>
+            <source>Select a parameter in the table first.</source>
+            <translation>Sélectionner d’abord un paramètre dans le tableau.</translation>
+        </message>
+        <message>
+            <source>Press Run first.</source>
+            <translation>Appuyer d’abord sur « Exécuter ».</translation>
+        </message>
+        <message>
+            <source>Pick a photon stream in the Input section first.</source>
+            <translation>Choisir d’abord un flux de photons dans la section Entrée.</translation>
+        </message>
+        <message>
+            <source>Pick an image in the Input section first.</source>
+            <translation>Choisir d’abord une image dans la section Entrée.</translation>
+        </message>
+        <message>
+            <source>Press Measure first.</source>
+            <translation>Appuyer d’abord sur « Mesurer ».</translation>
+        </message>
+        <message>
+            <source>Press Map flow first.</source>
+            <translation>Appuyer d’abord sur « Carte d’écoulement ».</translation>
+        </message>
+        <message>
+            <source>There is no gate yet: draw one on the parameter plane.</source>
+            <translation>Il n’y a pas encore de fenêtre de sélection : en tracer une dans le plan des paramètres.</translation>
+        </message>
+        <message>
+            <source>Press Track first.</source>
+            <translation>Appuyer d’abord sur « Suivre ».</translation>
+        </message>
+        <message>
+            <source>Temperature (K)</source>
+            <translation>Température (K)</translation>
+        </message>
+        <message>
+            <source>Ionic strength (mM)</source>
+            <translation>Force ionique (mM)</translation>
+        </message>
+        <message>
+            <source>Sample temperature in kelvin.</source>
+            <translation>Température de l’échantillon en kelvins.</translation>
+        </message>
+        <message>
+            <source>Ionic strength in millimolar.</source>
+            <translation>Force ionique en millimolaires.</translation>
+        </message>
+        <message>
+            <source>Index</source>
+            <translation>Indice</translation>
+        </message>
+        <message>
+            <source>No flat region found. Drag the orange region over the flat part of the histogram, or use a file recorded with constant light and more photons.</source>
+            <translation>Aucune zone plate trouvée. Faites glisser la zone orange sur la partie plate de l’histogramme, ou utilisez un fichier enregistré avec une lumière constante et davantage de photons.</translation>
+        </message>
+        <message>
+            <source>Now pick the topology: this trajectory does not name its atoms.</source>
+            <translation>Choisissez maintenant la topologie : cette trajectoire ne nomme pas ses atomes.</translation>
+        </message>
+        <message>
+            <source>One site</source>
+            <translation>Un site</translation>
+        </message>
+        <message>
+            <source>Bg total (kHz)</source>
+            <translation>Bg total (kHz)</translation>
+        </message>
+        <message>
+            <source>x (px)</source>
+            <translation>x (px)</translation>
+        </message>
+        <message>
+            <source>y (px)</source>
+            <translation>y (px)</translation>
+        </message>
+        <message>
+            <source>Micro-time channel (bin)</source>
+            <translation>Canal de micro-temps (bin)</translation>
+        </message>
+        <message>
+            <source>x (Å)</source>
+            <translation>x (Å)</translation>
+        </message>
+        <message>
+            <source>y (Å)</source>
+            <translation>y (Å)</translation>
+        </message>
+        <message>
+            <source>z (Å)</source>
+            <translation>z (Å)</translation>
+        </message>
     </context>
     <context>
         <name>SimulationSetup</name>

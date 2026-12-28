@@ -91,7 +91,7 @@ class BurstGsGui:
         self.help_window = EmTkHelpWindow(
             title="Photon-by-Photon Kinetics — Help & Reference",
             resource=help_resource,
-            owner=self.model,
+            owner=self,
             on_start_guide=self.start_guide,
             size=(700.0, 520.0),
         )
@@ -113,7 +113,7 @@ class BurstGsGui:
         self.tour = EmTkGuidedTour(
             steps=guide_resource,
             get_target_rect=lambda k: self.item_rects.get(k) or self.form_state.rects.get(k),
-            owner=self.model,
+            owner=self,
             wait_for_controls=True,
         )
         self.on_used = self.tour.notify_used  # the Simulate and Fit steps wait for their control

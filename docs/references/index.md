@@ -1397,7 +1397,7 @@ and the citation renders as a link to the paper. The source of truth is
 (maus2001)=
 
 **[Maus et al. (2001)](https://doi.org/10.1021/ac000877g)** — Michael Maus, Mircea Cotlet, Johan Hofkens, Thomas Gensch, Frans C. De Schryver, J. Schaffer, C. A. M. Seidel. *An Experimental Comparison of the Maximum Likelihood Estimation and Nonlinear Least-Squares Fluorescence Lifetime Analysis of Single Molecules*. Analytical Chemistry **73**, 2078-2086. (2001).  
-*Maximum likelihood against least squares for photon-limited decays — the 2I* statistic used for burst-wise lifetimes.*
+*Maximum likelihood against least squares for photon-limited decays — the 2I\* statistic used for burst-wise lifetimes.*
 
 (oconnor1984)=
 
@@ -1546,7 +1546,7 @@ and the citation renders as a link to the paper. The source of truth is
 
 (kamlet1983)=
 
-**[Kamlet et al. (1983)](https://doi.org/10.1021/jo00165a018)** — M. J. Kamlet, J.-L. M. Abboud, M. H. Abraham, R. W. Taft. *Linear solvation energy relationships. 23. A comprehensive collection of the solvatochromic parameters pi*, alpha and beta, and some methods for simplifying the generalized solvatochromic equation*. The Journal of Organic Chemistry **48**, 2877-2887. (1983).  
+**[Kamlet et al. (1983)](https://doi.org/10.1021/jo00165a018)** — M. J. Kamlet, J.-L. M. Abboud, M. H. Abraham, R. W. Taft. *Linear solvation energy relationships. 23. A comprehensive collection of the solvatochromic parameters pi\*, alpha and beta, and some methods for simplifying the generalized solvatochromic equation*. The Journal of Organic Chemistry **48**, 2877-2887. (1983).  
 *The three-parameter decomposition of solvent effects, and the tabulated values.*
 
 (kasha1950)=

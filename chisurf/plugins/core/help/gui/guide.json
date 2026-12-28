@@ -1,30 +1,25 @@
 {
   "steps": [
     {
-      "title": "The documentation browser",
-      "text": "The tree on the left is the whole manual: concepts (what a method measures), guides (which tool, which settings) and the plugin reference. The page you pick opens on the right.",
-      "target": {
-        "name": "doc_address"
-      }
+      "title": "The documentation",
+      "text": "The tree on the left holds the whole manual: introductions, the theory of each method, step-by-step guides and a page for every tool. A click opens the page on the right."
     },
     {
-      "title": "Type an address or a search",
-      "text": "Enter a page such as <code>docs/concepts/fcs.md</code>, a citation key, a web address, or just words to search for.",
+      "title": "Search",
+      "text": "Type what you look for in your own words, for example <b>lifetime</b>, and press Enter. The address of a page, a citation key or a web address works too.",
       "target": {
         "name": "doc_address"
       },
       "await": {
-        "hint": "Type something into the address field."
+        "hint": "Type <b>lifetime</b> and press Enter.",
+        "value": "lifetime"
       }
     },
     {
       "title": "Go",
-      "text": "<b>Go</b> (or Enter) opens the page, or searches the documentation for your words.",
+      "text": "<b>Go</b> does the same as Enter: it opens the page, or lists the pages that contain your words.",
       "target": {
         "name": "go"
-      },
-      "await": {
-        "hint": "Press Go."
       }
     },
     {

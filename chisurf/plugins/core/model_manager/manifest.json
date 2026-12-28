@@ -2,11 +2,13 @@
   "id": "model_manager",
   "version": "1.0.0",
   "display_name": "Setup:Models",
+  "keywords": ["fit models", "enable model", "disable", "user model"],
   "description": "List the registered fitting models and switch models off so they leave the model drop-down.",
   "authors": ["Thomas-Otavio Peulen"],
   "categories": ["Setup"],
   "icon": "⚙️",
   "menu_hidden": true,
+  "opened_from": "setup",
   "statefulness": {
     "enabled": true,
     "window": {

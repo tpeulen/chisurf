@@ -6,7 +6,7 @@
     },
     {
       "title": "Load the example",
-      "text": "Point mode (the default) measures single molecules at one spot. The example: two populations with E 0.2 and 0.8, both at stoichiometry S 0.5, measured with the default PIE setup.",
+      "text": "Point mode (the default) measures single molecules at one spot. The example: two populations with FRET efficiencies of 0.25 and 0.75 at a stoichiometry of 0.5, and some molecules with only one dye, measured with PIE.",
       "target": {
         "name": "load_example",
         "action": "Load example"
@@ -17,7 +17,7 @@
     },
     {
       "title": "Point or Image",
-      "text": "<b>Mode</b> chooses a single-molecule measurement at one spot (Point: bursts, E–S, the running trace) or a scan (Image: the image builds up line by line, molecules are picked on it and measured one by one). Keep <b>Point</b> for now; the tour comes back to Image at the end.",
+      "text": "The list in the bar on top chooses a single-molecule measurement at one spot (Point: bursts, E–S, the running trace) or a scan (Image: the image builds up line by line, molecules are picked on it and measured one by one). Keep <b>smFRET (point)</b> for now; the tour comes back to Image at the end.",
       "target": {
         "name": "mode",
         "attr": "mode"
@@ -31,7 +31,8 @@
         "attr": "preset"
       },
       "await": {
-        "hint": "Choose the <b>Measurement type</b> ('From the setup' is fine for the example)."
+        "hint": "Choose <b>PIE (pulsed interleaved excitation)</b> as the <b>Measurement type</b>.",
+        "value": "PIE (pulsed interleaved excitation)"
       }
     },
     {
@@ -47,7 +48,7 @@
     },
     {
       "title": "Watch the histogram",
-      "text": "Each finished burst lands in the type's histograms -- for the PIE example two clusters at E 0.2 and 0.8, both at S 0.5; <b>Histogram</b> picks which is shown.",
+      "text": "Each finished burst is added. After half a minute the example shows two groups at a stoichiometry of about 0.5, near a proximity ratio of 0.3 and 0.7, and a group at the top left: molecules without an active acceptor.<br/><br/>These numbers are not corrected yet. <b>Histogram</b> chooses what is shown.",
       "target": {
         "name": "live_view"
       }
@@ -101,13 +102,14 @@
     },
     {
       "title": "Image: scan a sample",
-      "text": "Switch <b>Mode</b> to <b>Image (scan)</b>. With a TCSPC device and the scanner of the settings file (the MT200's PI E-725) the device records the scanner's line markers while it rasters; without hardware the simulator scans a sample.",
+      "text": "Switch the list in the bar on top to <b>Image (scan)</b>. With a TCSPC device and the scanner of the settings file (the MT200's PI E-725) the device records the scanner's line markers while it rasters; without hardware the simulator scans a sample.",
       "target": {
         "name": "mode",
         "attr": "mode"
       },
       "await": {
-        "hint": "Choose <b>Image (scan)</b> as the <b>Mode</b>."
+        "hint": "Change <b>smFRET (point)</b> to <b>Image (scan)</b>.",
+        "value": "Image (scan)"
       }
     },
     {
@@ -204,8 +206,19 @@
       }
     },
     {
+      "title": "Stop the survey",
+      "text": "The survey goes on until the whole area is done. <b>Stop</b> ends it at any time and keeps everything measured so far.",
+      "target": {
+        "name": "stop",
+        "action": "Stop"
+      },
+      "await": {
+        "hint": "Press <b>Stop</b>."
+      }
+    },
+    {
       "title": "The camera",
-      "text": "The <b>Camera</b> dock previews a camera or capture card next to the plots -- in every mode, including the simulator, because it watches the sample, not the photons. Enter a camera index, a Matrix Vision device (mv:0) or a file, press <b>Connect</b>, and judge the coverslip distance from the backreflection; <b>Preview gain</b> brightens a dim feed without touching recordings. Recording to a name ending in .tif or .tiff writes every frame to a multi-page TIFF; any other name needs the optional OpenCV package.",
+      "text": "The <b>Camera</b> dock shows a camera beside the plots, for example to judge the distance of the coverslip from the reflected light.<br/><br/>Enter the number of the camera, <code>mv:0</code> for a Matrix Vision device, or a file, and press <b>Connect</b>. <b>Preview gain</b> brightens the picture only on the screen. Record to a name ending in .tif to keep every frame.",
       "target": {
         "name": "video_panel"
       }

@@ -1,11 +1,16 @@
-# Plot Settings
+# Plots
 
-How every fit plot looks: the colours and width of the curves, the fit-range
-band, how the datasets of a global fit are told apart, the axes and the grid,
-and the grid of the node graphs.
+Set how the plots of the fits look: colours and width of the curves, the band of the fit range, the axes and the grid.
+
+## Steps
+
+1. Change a [colour](chisurf:tool/plot_settings#color_model) or a width and look at the [preview](chisurf:tool/plot_settings#preview_plot).
+2. Nothing has to be saved. [Reset to defaults](chisurf:tool/plot_settings#reset_defaults) brings the original look back.
+
+## Results
 
 A change **applies at once** and is **kept for the next start** -- there is no
-Apply or Save button, as in Settings ▸ Fonts. Every plot already open is
+button to apply or save it. Every plot already open is
 restyled at once, and plots opened later use the same settings. **Reset to defaults** puts the
 shipped look back. Only what differs from the shipped look is written to
 `settings_chisurf.yaml`.
@@ -56,10 +61,8 @@ the edges drawn on top of it on a HiDPI screen. A change also re-styles the
 graph windows that are open; the node size is where a newly opened Global View
 starts its own node-size control.
 
-## Further reading
+## Learn more
 
-- [The Settings window](docs/guides/97_settings_hub.md)
-- [Plot settings reference](docs/reference/plugins/plot_settings.md)
-- [Settings file: `gui.plot`](docs/reference/settings.md)
-
-Press **Guide** for the walk-through.
+- Theory: [The application shell: settings, interface, account and help](docs/concepts/application_shell.md)
+- Guide: [The Settings window: one list, every settings panel](docs/guides/97_settings_hub.md)
+- Manual: [ChiSurf Global Settings](docs/reference/settings.md)

@@ -276,7 +276,7 @@ def test_settings_round_trip():
 def test_help_opens_with_its_page():
     app = RemoveClashesApp()
     app.show_help()
-    assert app.help_window.open and "bond exclusion" in " ".join(_draw(app).strings)
+    assert app.help_window.open and "Keep only the frames" in " ".join(_draw(app).strings)
 
 
 # 6/7. no Qt, tooltips

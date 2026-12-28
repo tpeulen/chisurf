@@ -4,6 +4,87 @@ title: Known issues
 description: Open, resolved and withdrawn defects with their measurement, owner and status, newest first.
 ---
 
+## emtk: the tooltip of a plot showed only over its legend (found and resolved 2026-12-28)
+
+status: resolved 2026-12-28 — emtk 0.1.62 (commit 7d34c1b). After `implot.end_plot()` the last item is now
+the plot itself: `im.is_item_hovered()` in the middle of a 400 x 300 plot is `True` and `im.get_item_rect()` gives
+(0, 0, 400, 300). Before, the last item was the last entry of the legend, so `im.set_item_tooltip(...)`
+after `end_plot()`, which ChiSurf writes in 37 places, never showed over the plot, and a guided tour marked
+a scrap of about 70 x 11 pixels.
+
+The tools whose tour names a plot take its place inside the plot
+(`implot.get_plot_pos()`, `implot.get_plot_size()`); this stays right.
+
+---
+
+## Two writers of the program itself: the second is sometimes refused instead of waiting (found 2026-12-28)
+
+status: open — with the owner of the containers.
+
+In one of seven walks through Burst Analysis on a loaded server the Background step said "could not write the
+container ... is open for writing by another process", although only ChiSurf had the file open.
+`Measurement._writer_lock` (`chisurf/plugins/core/formats/pto.py`) lets a writer wait when the refusal names a
+process of its own. tttrlib does not always name one: four threads that take turns at one
+`PtoWriteLock` for 5 s were refused 9016 times, 4953 times without a pid (the holder has made the
+lock file but not yet written its number, or is removing it). `_holder_pid` is then `None` and the
+writer is taken for a foreign one.
+
+Fix: with no pid in the message, ask again for up to a second before the writer is refused. The
+better place is `PtoWriteLock` in tttrlib: read the file again when it holds no number yet.
+
+---
+
+## The example of Region MLE and Spot Finder has an impossible polarisation (found 2026-12-28)
+
+status: open — with the owner of the image tools.
+
+The fit of the example finds the lifetimes within 3 %, but 2I\* is about 60 and the weighted residuals
+reach +-100. The counts of VV and VH in the four regions are 4180/53312, 10941/46249, 125084/4562
+and 127434/13052, ratios from 0.08 to 27; with r0 = 0.38 the ratio lies between 1 and 2.8.
+
+Cause: `simulate_molecule_mixture` (`chisurf/core/fluorescence/imaging/simulate.py`) hands `r0` and `D_rot` to
+`SimSpecies`. The simulator then gives each molecule one random direction, and each region is one molecule:
+its direction sets the ratio and the brightness. This is the "photon yield depends on the index" below.
+Measured with four equal molecules (brightness 20000, tau 2 ns, 48 x 48 pixels, photons VV + VH):
+
+| | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|
+| r0 = 0 | 129601 | 129877 | 129506 | 129375 |
+| r0 = 0.38, seed 7 | 659 | 32336 | 365707 | 228493 |
+| r0 = 0.38, seed 8 | 77746 | 33 | 42235 | 62276 |
+
+`_INDEX_YIELD` in `spot_finder/demo.py` compensates the brightness of one seed, not the ratio. `rho > 0` is no way
+out: the simulator turns the molecule on the clock of the macro time, not in ns, so a fast rotation gives both
+detectors the same decay and no anisotropy.
+
+Fix: as `chisurf/core/fluorescence/burst/simulate.py` does it, two species at each place, one that emits
+only into VV and one only into VH, each with its own decay pattern (1 + 2 r(t) and 1 - r(t), r(t) =
+r0 exp(-t/rho)), with `r0` and `D_rot` of the species left at zero. `_INDEX_YIELD` then goes away, `version`
+of `DEMO` goes up, and the fixture `test/data/mixture` is made again. Afterwards remove the sentences on
+large residuals from the last step of the tour and from the help of Region MLE.
+
+---
+
+## Pixel intensity: the count-rate map was 1000 times too small (found and resolved 2026-12-28)
+
+status: resolved 2026-12-28 — commit 7a434d792.
+
+`chisurf/plugins/microscopy/img_pixel_intensity/gui/view_model.py` had `rate = n_all / (dwell * 1000.0)`:
+`dwell` comes from tttrlib's line duration in ms, so `n_all / dwell` is already kHz. A pixel with 125
+photons in 20 µs has 6250 kHz; the map showed 6.25, and the background in kHz of the IRF & BG step was
+subtracted from the wrong number. The tool's own test computed the expected rate with the same
+factor and passed.
+
+---
+
+## Accurate FRET never got its check mark in Burst Analysis and the ALEX Suite (found and resolved 2026-12-28)
+
+status: resolved 2026-12-28 — commit f716ea73a. `step_done()` in
+`chisurf/plugins/burst/burst_analysis/gui/native.py` had no branch for `accurate_fret` and four
+other steps; a step now has its mark once its model holds a result.
+
+---
+
 ## Doc render sweep: inline code spans overlap the text after them (found 2026-10-25, resolved 2026-12-28)
 
 status: resolved 2026-12-28 — with emtk 0.1.61 `chisurf/plugins/core/help/test/test_emtk_doc_render_sweep.py`

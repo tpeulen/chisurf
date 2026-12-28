@@ -2,6 +2,7 @@
   "id": "hydropro",
   "version": "1.0.0",
   "display_name": "Structure:Computation:HydroPro",
+  "keywords": ["diffusion coefficient", "hydrodynamic radius", "rotation correlation time", "bead model", "pdb"],
   "description": "Graphical front-end to the HYDROPRO / HYDRO++ suite for computing hydrodynamic properties (e.g. translational diffusion coefficient) from atomic or bead-model structures.",
   "authors": [
     "Thomas-Otavio Peulen"

@@ -2,6 +2,7 @@
   "id": "burst_gs",
   "version": "1.0.0",
   "display_name": "Spectroscopy:Single-Molecule:Photon-by-photon kinetics",
+  "keywords": ["maximum likelihood", "Gopich-Szabo", "rates", "transition", "kinetics", "photon trajectories", "dynamics"],
   "description": "Gopich-Szabo photon-by-photon maximum likelihood: continuous-time rate constants and per-state FRET efficiencies fitted directly to photon arrival times and colours, for two- and three-colour data, with a transition-time scan and an H2MM cross-check.",
   "authors": [
     "Thomas-Otavio Peulen"
@@ -11,7 +12,7 @@
     "Single-Molecule",
     "FRET"
   ],
-  "icon": "\u23f1\ufe0f",
+  "icon": "⏱️",
   "state_namespace": "burst_gs",
   "statefulness": {
     "enabled": true,
@@ -32,7 +33,8 @@
         "kinds": [
           "bursts"
         ],
-        "key": "folder"
+        "key": "folder",
+        "example": "chisurf.plugins.burst.example_data:burst_run"
       }
     }
   ],
@@ -65,5 +67,6 @@
     "burst_h2mm": "*",
     "formats": "*"
   },
-  "menu_hidden": true
+  "menu_hidden": true,
+  "opened_from": "burst_analysis"
 }

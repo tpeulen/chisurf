@@ -110,13 +110,17 @@ plugin can generate itself rather than a tour that cannot be walked without the
 user's own files. Any tool already calling `add_toolbar_help` picks the
 **Guide** button up the moment `gui/guide.json` exists — there is no code to
 write. Format and behaviour:
-`chisurf/gui/widgets/tools/guided_tour.py`; worked example:
+[Help buttons and guided tours](../subsystems/gui-help-and-guides.md); worked example:
 `chisurf/plugins/microscopy/img_flow/gui/guide.json`.
 
-Help links are live. The modal routes a documentation page to the ChiSurf
-documentation browser and a URL or DOI to the system browser, so a *Further
-reading* list of bare backticked paths is a wasted cross-reference — write
-`[title](docs/concepts/x.md)` and `[10.xxxx/yyy](https://doi.org/10.xxxx/yyy)`.
+Help links are live. A documentation page opens in ChiSurf's documentation browser, a
+`chisurf:` link opens a tool, a control or an example, a URL opens the system browser. Write
+`[title](docs/concepts/x.md)`, `[Burst Selection](chisurf:tool/burst_selection)` and
+`` {cite}`key` `` for a work of the bibliography. The form of a help page, the links and the rules of
+a tour are in [Help buttons and guided tours](../subsystems/gui-help-and-guides.md).
+
+`docs/reference/plugins/*.md` are generated (`build_tools/docs/generate_plugin_docs.py`) and start with
+the tool's `help.md`. Correct the help, never the generated page.
 
 ## Why this is written down
 
@@ -138,7 +142,7 @@ actually been driving the chiplot migration to completion
 | `manifest.json` | Every discoverable plugin | Machine-readable identity, menu placement, entrypoints, RPC methods, state namespace, dependencies. |
 | `README.md` | Every discoverable plugin | Human-readable plugin contract and workflow. |
 | `gui/guide.json` | Every plugin with a GUI | A guided tour: ordered steps, each pointing at one real widget. |
-| `help` section | Every plugin with a GUI | Long-form help behind the `?` modal, with live links to concepts and DOIs. |
+| `help.md` | Every plugin with a GUI | The help behind **?**: purpose, input, steps, results, problems, where to read more. |
 | `docs/` | Complex plugins only | Detailed guides, contracts, screenshots, API/CLI references, migration notes. |
 | `docs/STATUS.md` | Long-lived migrations/workflows | Current state, known gaps, verification evidence. |
 | `docs/CONTRACT.md` | Plugins with API/RPC/CLI surfaces | Stable request/result/event contract. |

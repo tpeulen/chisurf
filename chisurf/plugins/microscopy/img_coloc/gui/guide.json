@@ -2,8 +2,8 @@
   "_comment": "Guided tour for colocalization in the emtk window. Steps point at real controls; the help page carries the long form.",
   "steps": [
     {
-      "title": "Every coefficient answers a different question",
-      "text": "\"Colocalized\" is not one measurement. Pearson asks whether the two intensities <b>co-vary</b>; Manders asks whether they <b>co-occur</b>; M1 and M2 ask, separately, what fraction of <i>each</i> channel sits where the other is.<br/><br/>That last distinction is the one that gets lost: a protein can be 90 % colocalized with a marker while the marker is only 10 % colocalized with the protein, and a single Pearson number cannot say so.<br/><br/>Six steps, in the order that decides whether any of the numbers mean anything.",
+      "title": "Do two signals lie in the same place?",
+      "text": "There are two questions:<br/>• <b>Pearson</b>: do the intensities rise and fall together?<br/>• <b>Manders M1 and M2</b>: which part of the signal of one channel lies where the other is?<br/><br/>M1 and M2 can differ much: all of A may lie on B although most of B is elsewhere. So report both.",
       "target": {}
     },
     {
@@ -29,37 +29,37 @@
       }
     },
     {
-      "title": "Load your own image and name the two channels",
-      "text": "Two channels of the same field of view: a TIFF stack or a photon-stream file. Your own data: drop it on the ChiSurf window, then pick it in the <b>Input</b> section (the Datasets workspace); picking it loads and runs it. Which channel is A and which is B matters for M1 and M2 — they are not symmetric, and reporting one without saying which channel it belongs to makes it unreadable.",
+      "title": "Your own image",
+      "text": "Pick a TIFF stack or a photon file with two channels of the same field in the <b>Input</b> section. It is loaded and computed at once.<br/><br/>Note which channel is A and which is B: M1 and M2 depend on it.",
       "target": {
         "name": "file",
         "action": "Image"
       }
     },
     {
-      "title": "Check the registration before anything else",
-      "text": "The <b>van Steensel CCF</b> shifts channel B horizontally and recomputes Pearson at every offset:<br/><br/>• a peak at shift <b>0</b> — the channels are registered and the correlation is real;<br/>• a peak <b>away from 0</b> — chromatic aberration or a misaligned detector, and <b>every coefficient is meaningless until you fix it</b>;<br/>• a <b>flat</b> profile — there is no spatial relation at all.<br/><br/>This is first for a reason. A registration error of one pixel can turn genuine colocalization into apparent exclusion, and nothing downstream will tell you.",
+      "title": "Are the channels aligned?",
+      "text": "The <b>van Steensel CCF</b> shifts channel B sideways and computes Pearson at every shift:<br/>• highest at <b>0</b>: the channels are aligned,<br/>• highest <b>elsewhere</b>: they are shifted. Correct this first; all other numbers are wrong until then,<br/>• <b>flat</b>: the two signals have nothing to do with each other.",
       "target": {
         "name": "Significance / profile.fold"
       }
     },
     {
-      "title": "Thresholds decide Manders entirely",
-      "text": "Pearson subtracts the means and is relatively forgiving. <b>Manders does not</b> — M1 and M2 are fractions of intensity above a threshold, so the threshold <i>is</i> the measurement, and changing it changes the answer without changing the data.<br/><br/>Auto-thresholding gives a reproducible starting point. Whatever you use, use the same rule for both channels and for every image in the comparison — and say what it was. A Manders coefficient without its threshold is not a number anyone can check.<br/><br/>Background subtraction comes first, for the same reason: an offset that is not removed sits above the threshold everywhere and inflates co-occurrence over the whole field.",
+      "title": "Set the thresholds",
+      "text": "M1 and M2 count only intensity above a threshold, so they change with it. The automatic threshold is a good start.<br/><br/>Use the same rule for both channels and all images, and report it with the numbers. Subtract the background first: otherwise it counts as signal everywhere.",
       "target": {
         "attr": "auto_threshold"
       }
     },
     {
-      "title": "Ask whether it beats chance",
-      "text": "A high coefficient on a densely labelled image can arise from nothing but the fact that both channels fill the field. The randomisation test asks the question directly — scramble one channel's blocks and recompute — and gives the coefficient a null distribution to be compared against.<br/><br/>Report the coefficient <i>with</i> that comparison. \"PCC = 0.6\" and \"PCC = 0.6, above the 99th percentile of randomised images\" are very different claims.",
+      "title": "Compare with chance",
+      "text": "In a densely labelled image two unrelated signals also overlap. The randomisation test mixes the blocks of one channel many times and computes the coefficient again.<br/><br/>Yours means something only if it lies outside the values found this way. Report both.",
       "target": {
         "name": "metric_rows"
       }
     },
     {
-      "title": "And if the signal is punctate, count instead",
-      "text": "Pixel-wise correlation assumes the signal fills space in a way that can co-vary. <b>Punctate signal breaks that assumption</b>: two sets of spots that never quite overlap correlate at nearly zero even when every spot has a partner a pixel away, because the correlation is computed pixel by pixel and the spots are narrower than their separation.<br/><br/>For puncta, count objects and their overlaps rather than correlating pixels — and use a region to restrict the analysis to the cell rather than the whole field, since empty background contributes agreement that is about the background, not the biology.<br/><br/>The <b>Help</b> button has the rest.",
+      "title": "Small spots",
+      "text": "Two sets of small spots can lie side by side, one pixel apart, and still give a coefficient near zero. For spots count <b>objects</b> and their overlap instead.<br/><br/>Limit the analysis to the cell with a region: empty background says nothing about the sample.",
       "target": {
         "name": "Objects (punctate signal).fold"
       }

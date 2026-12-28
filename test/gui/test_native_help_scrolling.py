@@ -50,15 +50,17 @@ def _help_driver(size=(600, 400), guide=None):
 
 @pytest.mark.parametrize("size", [(600, 400), (480, 320)])
 def test_last_category_is_drawn_inside_the_modal_and_can_be_clicked(size):
-    """The Outputs filter cannot sit beyond the modal's right scissor."""
+    """The last filter cannot sit beyond the modal's right scissor."""
     window, driver = _help_driver(size)
-    target = driver.rect(" Outputs ")
+    last = window.sections[-1][0]
+    assert last == "Learn more"
+    target = driver.rect(f" {last} ")
     x, y, w, h = target
     dx, dy, dw, dh = window.dlg.box
     assert dx <= x and x + w <= dx + dw and dy <= y and y + h <= dy + dh
     driver.click(target)
-    assert window.active_category == "Outputs"
-    assert any("maximum" in text for text in driver.painter.strings)
+    assert window.active_category == last
+    assert any("Theory" in text for text in driver.painter.strings)
     driver.click(" All ")
     assert window.active_category == "All"
     driver.click("×")

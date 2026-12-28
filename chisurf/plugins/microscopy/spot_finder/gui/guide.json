@@ -2,8 +2,8 @@
   "_comment": "Guided tour for the Spot Finder. Steps point at real controls and wait for the user to press them — there is deliberately no 'do it for me' button, because someone who watched a button being pressed has not learned where it is. Read by chisurf.gui.widgets.tools.guided_tour.",
   "steps": [
     {
-      "title": "What this tool does, and what it does not",
-      "text": "The Spot Finder answers one question: <b>which pixels are an object</b>. It finds molecules, beads or cells in an image and writes them — with their pixels — into the measurement's own file.<br/><br/>It fits nothing. The lifetimes come from <b>Region MLE</b>, the panel below this one, which fits the regions found here. Splitting them is the point: a detection you can look at, correct and re-use, and a fit that answers for exactly the regions it was given.<br/><br/>Eight steps, about two minutes. You press the buttons; the tour only points at them.",
+      "title": "Find objects in an image",
+      "text": "The Spot Finder marks molecules, beads or cells in an image and saves their pixels in the file of the measurement.<br/><br/>The lifetimes of these regions are fitted afterwards in <b>Region MLE</b>. So you can look at the regions and correct them before the fit.",
       "target": {}
     },
     {
@@ -17,8 +17,8 @@
       }
     },
     {
-      "title": "The workflow is the recipe, not a pile of numbers",
-      "text": "<b>single_molecule</b> is the standard one, and it is what the demo needs: smooth, threshold automatically, split objects that touch. It is the same pipeline the lifetime fit has always been run on, which is why a detection made here can be compared with older work.<br/><br/>Picking a workflow replaces <i>every</i> setting below with that recipe's. The fields are then your deviations from it — <b>camera_spots</b> measures each spot's own width for widefield data, <b>objects</b> does not split at all, which is right for cells.",
+      "title": "Choose a recipe",
+      "text": "A <b>workflow</b> sets all fields below at once:<br/>• <b>single_molecule</b>: smooths, finds a threshold and splits spots that touch (right for the example),<br/>• <b>camera_spots</b>: also measures the width of each spot,<br/>• <b>objects</b>: does not split, for cells.<br/><br/>Then change single fields if needed.",
       "target": {
         "attr": "workflow"
       }
@@ -51,8 +51,8 @@
       }
     },
     {
-      "title": "Detect, and the regions are written down",
-      "text": "<b>Detect</b> runs every selected file and writes each result into <i>that measurement's own</i> container — a label image and a table of measurements, joined by the region's label. Nothing is written beside the data as a loose file, and re-running the same settings replaces rather than accumulates.<br/><br/>Give the detection a <b>name</b> and two attempts on the same field can be compared instead of one overwriting the other.",
+      "title": "Find and save the regions",
+      "text": "<b>Detect</b> works through all selected files and saves the regions in the file of each measurement: a label image and a table.<br/><br/>With the same name a new run replaces the old one. Give another <b>name</b> to keep both and compare them.",
       "target": {
         "action": "Detect"
       },
@@ -61,8 +61,8 @@
       }
     },
     {
-      "title": "Every file gets a row, whatever happened to it",
-      "text": "The <b>Run</b> tab has one row per input — <i>ok</i>, <i>empty</i>, <i>failed</i> or <i>skipped</i> — with the reason beside it. A file that found nothing says so; it never quietly leaves the list, because a batch that reports ninety of a hundred files looks exactly like a batch of ninety.<br/><br/>Now open <b>Region MLE</b>, below this panel: it fits the regions you just wrote, and the demo's lifetimes are 1.0, 3.6, 2.2 and 0.6 ns to compare against.",
+      "title": "Check the list of files",
+      "text": "The <b>Run</b> tab has a row for every file: <i>ok</i>, <i>empty</i>, <i>failed</i> or <i>skipped</i>, with the reason.<br/><br/>Go on with <b>Region MLE</b>: it fits the regions you just saved. In the example the lifetimes are 1.0, 3.6, 2.2 and 0.6 ns.",
       "target": {
         "title": "Run"
       }

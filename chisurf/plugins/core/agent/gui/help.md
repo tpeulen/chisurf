@@ -1,13 +1,14 @@
-# Agent
+# AI Agent
 
-Drive ChiSurf in plain words. The agent reads the loaded session, runs ChiSurf's analysis tools on it — burst
+Ask ChiSurf in your own words to do an analysis, or to explain what is loaded. The agent reads the loaded session, runs ChiSurf's analysis tools on it — burst
 search, species selection, sub-ensemble decays, fits — and writes small pipelines over the plugin and core APIs
 when no ready-made tool fits. Before an analysis it interviews you about the choices that change the result
 (which files, which gate, which model and how many components, which correction factors and background, what
 output you want) and waits for your answers — up to three rounds, each question with options and its
 recommended default. A question that only asks for information ("what is loaded?") is answered directly.
 
-## How it works
+## Steps
+
 1. Pick a **provider**. The dot turns green when it is configured; hover it to see what is missing. The address,
    the model and the key are set in *File → Setup → Settings → AI Settings*. The key stays in your settings, never
    in a project or a file the agent writes.
@@ -20,6 +21,7 @@ recommended default. A question that only asks for information ("what is loaded?
    If it needs answers it lists its questions as a message; reply in the input box and it continues.
 
 ## Typing while it works
+
 The input stays open while the agent works. **While working** (*AI Settings → Agent Behavior*) decides what Enter
 does then:
 - **Interrupt** (the default) stops the run and sends your new message once it has stopped;
@@ -31,6 +33,7 @@ does then:
 `/busy steer` switches the mode too; `/busy` alone says which one is in force.
 
 ## Grill first and memory
+
 Both switches are in *AI Settings → Agent Behavior*. **Grill first** (on by default) is the interview described above. Switched off, the agent asks at most one
 round, and only when a request is ambiguous.
 
@@ -40,12 +43,20 @@ dataset needed), and it keeps new lessons — one fact each, with why it matters
 noise. Without Mnemosyne installed, the agent works as before. Your saved **skills** are different: a skill is
 a whole procedure, loaded when a request's words match it.
 
-## Before trusting a result
+## Results
+
 The agent reports the numbers its tools computed and the assumptions it made (correction factors, held or fitted
 widths); read them. A fit is only as good as the R₀, the donor lifetime and the gate it was given — those are
 your choices, which is why it asks. The request and the session summary go to the provider you picked; local
 providers keep everything on this machine.
 
-## Further reading
-- [The workflow agent](docs/concepts/workflow_agent.md)
-- [The AI assistant guide](docs/guides/40_ai_assistant.md)
+## Problems
+
+- The dot beside the provider is not green: address, model or key is missing. Open [AI Settings](chisurf:settings/ai).
+- The agent used a wrong assumption: tell it, or press **Undo**; every change of a fit is one step.
+- Do not send confidential data to a provider in the web.
+
+## Learn more
+
+- Theory: [The workflow agent — driving ChiSurf in plain words](docs/concepts/workflow_agent.md)
+- Guide: [The AI assistant: operating ChiSurf in plain language](docs/guides/40_ai_assistant.md)

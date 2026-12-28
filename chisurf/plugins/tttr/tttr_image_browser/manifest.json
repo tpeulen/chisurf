@@ -5,6 +5,7 @@
     "formats": "*"
   },
   "display_name": "Spectroscopy:Imaging:Tools:Image Browser",
+  "keywords": ["scan image", "FLIM", "ptu image", "preview", "folder"],
   "description": "Browse TTTR files in a folder and preview intensity images for all DetectorWizard-defined detector windows.",
   "authors": [
     "Thomas-Otavio Peulen"
@@ -216,6 +217,7 @@
     }
   ],
   "menu_hidden": true,
+  "opened_from": "imaging_tools",
   "optional_requires": {
     "img_flow": "*"
   }

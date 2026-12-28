@@ -6,6 +6,7 @@
     "imaging_common": "*"
   },
   "display_name": "Spectroscopy:Imaging:Colocalization",
+  "keywords": ["Pearson", "Manders", "overlap", "two channels", "co-localisation", "JACoP", "colocalisation", "co-localisation"],
   "description": "Two-channel colocalization (Pearson, Manders, Costes, Li ICQ) on TIFF stacks and photon-stream images, with an interactive intensity scatter gate.",
   "authors": [
     "Thomas-Otavio Peulen"
@@ -28,6 +29,7 @@
     "emtk": "chisurf.plugins.microscopy.img_coloc.gui.app:make_app"
   },
   "menu_hidden": true,
+  "opened_from": "imaging_tools",
   "accepts": [
     {
       "name": "image",

@@ -47,3 +47,18 @@ def test_load_example_releases_the_tour_step(tmp_path):
         assert app.model.files and app.model.irf_files
     finally:
         app.close()
+
+
+def test_the_phasors_of_the_example_lie_on_the_semicircle(tmp_path):
+    """The macro clock ticks once per laser pulse: the phasor tool reads the frequency from it."""
+    header = tttrlib.TTTR(str(make_demo(tmp_path))).header
+    period = DEMO["n_micro"] * DEMO["micro_resolution_ns"] * 1e-9
+    assert header.macro_time_resolution == pytest.approx(period, rel=1e-3)
+
+
+def test_the_single_pixel_tools_show_the_same_scan():
+    """Their tours name its lifetimes: 1.5 ns in the left half of the image, 3.5 ns in the right."""
+    pixel_demo = pytest.importorskip("chisurf.plugins.microscopy.imaging_emtk.pixel_demo")
+
+    assert isinstance(pixel_demo.SCAN, dict), "another scan than the tours describe"
+    assert (pixel_demo.SCAN["tau_left_ns"], pixel_demo.SCAN["tau_right_ns"]) == (1.5, 3.5)

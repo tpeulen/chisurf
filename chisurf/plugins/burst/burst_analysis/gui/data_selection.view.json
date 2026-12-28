@@ -112,7 +112,7 @@
           },
           {
             "key": "bg",
-            "title": "Background (kHz)",
+            "title": "Bg total (kHz)",
             "width": 112,
             "format": "%.2f",
             "shade": false,

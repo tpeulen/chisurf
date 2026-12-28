@@ -2,6 +2,7 @@
   "id": "img_pixel_micro_time",
   "version": "1.0.0",
   "display_name": "Spectroscopy:Imaging:Mean Micro-Time",
+  "keywords": ["fast FLIM", "mean arrival time", "lifetime image", "FLIM"],
   "description": "Per-pixel mean micro-time (arrival time) maps from TTTR imaging data.",
   "authors": [
     "Thomas-Otavio Peulen"
@@ -30,6 +31,7 @@
     "imaging_common": "*"
   },
   "menu_hidden": true,
+  "opened_from": "imaging_tools",
   "accepts": [
     {
       "name": "image",

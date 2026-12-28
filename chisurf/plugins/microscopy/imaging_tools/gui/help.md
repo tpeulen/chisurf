@@ -1,22 +1,37 @@
-# Imaging Tools
+# Image Tools
 
-The imaging pipeline in one window: the steps that share one context, a list on the left, the chosen step on the right.
+Analyse a photon image (TTTR scan) step by step in one window: all steps use the same file, the same detector setup and the same table of pixels.
 
-## The list
+## What goes in
 
-Setup and Browser come first, then Resolution, Flow and Colocalization, which read the Browser's source with the Setup's detector windows. The numbered steps, 1. Intensity to 6. Pixel-wise MLE, build per-pixel maps in one shared imaging HDF5. CLSM Draw, Spot Finder and Region MLE follow below the rule; they take the Setup's detectors and, Region MLE, the source and the IRF & BG calibration. Search keeps the tools whose name or description contains the text. A tool marked pending has no native version yet.
+A photon file with frame and line markers from the Datasets. A stack of images (TIFF) can be used by the steps that need no photons: Resolution, Flow and Colocalization.
 
-Tools that read their own input and take none of this context are ribbon entries of their own, in **Spectroscopy › Imaging**: Drift Correction (align a stack before the maps are built), Particle Tracking, PSF Determination and CLSM Simulator.
+## Steps
 
-## What is shared
+1. [Setup](chisurf:tool/imaging_tools#entry:setup): define detectors and excitation windows once. Every step uses them and follows a change.
+2. [Browser](chisurf:tool/imaging_tools#entry:browser): choose the image. It becomes the source of all steps.
+3. Work through the numbered steps with [Next](chisurf:tool/imaging_tools#next), or press **Run remaining** to compute them one after the other:
+   - **1. Intensity** counts the photons of each pixel and creates the imaging file (HDF5),
+   - **Number & Brightness**, **Mean Micro-Time** and **Phasor-FLIM** add their maps to it,
+   - **IRF & BG** gives each detector its instrument response and background,
+   - **6. Pixel-wise MLE** fits a lifetime in every pixel.
+4. The tools below the line are for one question each: **Resolution**, **Flow**, **Colocalization**, **CLSM Draw**, **Spot Finder**, **Region MLE**. **Run remaining** leaves them out.
 
-Begin in Browser to select a photon image: it becomes the Source of every step. Define detector channels and PIE windows in Setup once; every imaging step receives that definition and reapplies it when it changes. Intensity creates the shared imaging HDF5. Number and Brightness, Mean Micro-Time and Phasor enrich that same measurement. IRF and BG supplies optional per-detector calibration to Phasor and MLE; it can be skipped.
+The [search](chisurf:tool/imaging_tools#search) shortens the list. **Step help** and **Step guide** beside the name of a step explain that step.
 
-## Moving between tools
+## Results
 
-Click a tool, or use Previous and Next. Next walks Browser, Resolution, then the numbered steps; when a source is known the per-pixel steps compute on arrival. Each opened tool keeps its settings, drawn regions and results while you move between them. Jobs, progress, cancellation and errors are shown within each tool. A file dropped on the window goes to the open tool.
+The line at the top names the image and the file with the maps. Each step shows its own maps and keeps its settings, regions and results while you look at another one.
 
-## Further reading
+## Problems
 
-- [Imaging Tools guide](docs/guides/98_imaging_tools.md)
-- [Plugin reference: Image Tools](docs/reference/plugins/imaging_tools.md)
+- A step says that it has no image: go back to the **Browser** and choose one.
+- A map does not change after a new detector setup: go through the step again with **Next**.
+- Correct a moving sample first with [Drift Correction](chisurf:tool/img_drift). It is a tool of its own, as are [Particle Tracking](chisurf:tool/img_tracking), [PSF Determination](chisurf:tool/psf_determination) and the [CLSM Simulator](chisurf:tool/clsm_generator).
+
+## Learn more
+
+- Introduction: [Introduction to imaging](docs/getting_started/intro_imaging.md)
+- Theory: [Regions and their properties](docs/concepts/region_properties.md)
+- Guide: [The imaging pipeline in one window (Image Tools)](docs/guides/98_imaging_tools.md)
+- Guide: [Regions: selecting pixels, measuring what you selected](docs/guides/48_regions.md)

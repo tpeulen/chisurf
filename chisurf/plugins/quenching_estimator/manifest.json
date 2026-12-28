@@ -5,6 +5,7 @@
     "formats": "*"
   },
   "display_name": "Structure:Computation:QuEst",
+  "keywords": ["PET", "photoinduced electron transfer", "tryptophan", "dynamic quenching", "quenched", "quantum yield", "structure"],
   "description": "Structure-based simulation of dynamic PET quenching and FRET for dyes tethered to proteins by flexible linkers: accessible volume, Brownian dynamics and photon Monte-Carlo on IMP.bff.",
   "authors": [
     "Thomas-Otavio Peulen"

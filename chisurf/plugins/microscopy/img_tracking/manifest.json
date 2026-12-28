@@ -5,6 +5,7 @@
     "formats": "*"
   },
   "display_name": "Spectroscopy:Imaging:Particle Tracking",
+  "keywords": ["single particle tracking", "SPT", "MSD", "trajectories", "spots", "diffusion"],
   "description": "Single-particle tracking: detect diffraction-limited particles in every frame, link them into trajectories by exact assignment with gap closing, and fit the diffusion coefficient and anomalous exponent from the mean squared displacement.",
   "icon": "🐜",
   "authors": [

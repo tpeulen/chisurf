@@ -9,8 +9,12 @@
     {
       "title": "Start with the example",
       "text": "<b>Load example</b> fills the rows with the trajectory this tool ships with (894 frames of T4 lysozyme from an NMSim run) and runs the tool on it, so you see a result before you pick your own files.",
-      "target": {"name": "load_example"},
-      "await": {"hint": "Press <b>🧪 Load example</b>."}
+      "target": {
+        "name": "load_example"
+      },
+      "await": {
+        "hint": "Press <b>Load example</b>."
+      }
     },
     {
       "title": "The trajectory",
@@ -31,9 +35,6 @@
       "text": "Rows of R. It is applied as given: if it is not a rotation (RᵀR ≠ 1 or det R = −1) the molecule is sheared or mirrored, and a warning appears under the matrix.",
       "target": {
         "name": "rotation_matrix"
-      },
-      "await": {
-        "hint": "Change an entry of the matrix."
       }
     },
     {
@@ -62,7 +63,7 @@
     },
     {
       "title": "What happened",
-      "text": "The log lists the files, the atom count and where the result went — or why it stopped.<br/><br/>The <b>?</b> button has the details.",
+      "text": "The log lists the files, the atom count and where the result went — or why it stopped.<br/><br/><b>Help</b> has the details.",
       "target": {
         "name": "log"
       }

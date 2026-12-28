@@ -58,6 +58,9 @@ extensions = [
     # `{src}`path#symbol`` -- the code editor in the app, the repository
     # browser on the website. Addressed by symbol, never by line number.
     'src_role',
+    # `[text](chisurf:tool/<id>)` -- opens the tool in the app; on the website it
+    # leads to the tool's page of the reference. Also the line "In ChiSurf".
+    'program_links',
     # Renders the `sources:` front-matter block as a visible Sources section.
     # The docs are CC BY-SA 4.0, so a page adapting outside material owes
     # attribution -- and attribution nobody can see discharges nothing.

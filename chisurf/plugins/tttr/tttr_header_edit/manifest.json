@@ -5,6 +5,7 @@
     "formats": "*"
   },
   "display_name": "File:Data:TTTR Inspector",
+  "keywords": ["ptu header", "tags", "metadata", "edit header", "repetition rate", "TTTR"],
   "icon": "🔍",
   "description": "Inspect any TTTR file tttrlib reads (PTU, HT3, SPC, Photon-HDF5): the photon table -- first events with routing channel, macro and micro time -- and the header tags as an editable table. Edited headers save into a new PTU file, the only container that keeps arbitrary tags, with the photons copied unchanged.",
   "authors": [

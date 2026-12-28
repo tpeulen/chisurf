@@ -1,10 +1,11 @@
 {
   "id": "tttr_splitter",
   "version": "1.0.0",
-  "optional_requires": {
+  "requires": {
     "formats": "*"
   },
   "display_name": "File:Data:Split/Convert",
+  "keywords": ["split file", "convert ptu", "spc", "ht3", "photon-hdf5", "shorten", "export"],
   "icon": "✂️",
   "description": "Split a TTTR file into files of a fixed photon count, convert it to another container format, or bin its micro-times; one file or a batch.",
   "authors": [

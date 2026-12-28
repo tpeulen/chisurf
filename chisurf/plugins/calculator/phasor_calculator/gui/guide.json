@@ -3,7 +3,7 @@
   "steps": [
     {
       "title": "What this calculator is for",
-      "text": "Before reading a phasor plot of real data you need to know where the things you expect would land: a donor at its unquenched lifetime, the same donor under FRET, a mixture of two species. This tool draws that geometry. It needs no data.<br/><br/>Six steps. You change the values; the tour only points at them.",
+      "text": "Before reading a phasor plot of real data you need to know where the things you expect would land: a donor at its unquenched lifetime, the same donor under FRET, a mixture of two species. This tool draws that geometry. It needs no data.<br/><br/>Seven steps. You change the values; the tour only points at them.",
       "target": {}
     },
     {
@@ -23,7 +23,8 @@
         "attr": "taus"
       },
       "await": {
-        "hint": "Enter a comma-separated list of lifetimes in ns and press Enter."
+        "hint": "Type <b>0.5, 2, 4</b> (lifetimes in ns) and press Enter.",
+        "value": "0.5, 2, 4"
       }
     },
     {
@@ -55,9 +56,6 @@
       "text": "The drawing lives in its own dock. Short lifetimes on the right, long on the left; anything inside the arc is multi-exponential.",
       "target": {
         "name": "phasor"
-      },
-      "await": {
-        "hint": "Click the phasor plot and inspect the universal semicircle."
       },
       "links": [
         {

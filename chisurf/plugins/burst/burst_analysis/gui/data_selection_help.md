@@ -1,14 +1,13 @@
-# Data Selection — what the workflow works on
+# Data Selection
 
-Step 1 of the Burst Analysis workflow. A session has more files than the sample, and each has a
-role: the **measurements** are searched for bursts (step 2); the **buffer**, an **IRF** and a
+Tell the workflow which files to analyse and what each of them is (step 1 of Burst Analysis). Each file has a role: the **measurements** are searched for bursts (step 2); the **buffer**, an **IRF** and a
 **reference dye** calibrate.
 
 ## The two tables
 
 - **Workspace data** (top) lists the photon streams in the Datasets workspace. A group of files
   dropped together is one row; unfold it for its files.
-- **What this workflow works on** (bottom) has one row per role, made from the detector setup of
+- **Files of this workflow** (bottom) has one row per role, made from the detector setup of
   step 0: **Measurement**, **Buffer**, then an **IRF** and a **Reference dye** row for every
   colour of the setup (green, red, … — named after its detectors in the tooltip). Without a
   setup only Measurement and Buffer are shown. Under each role is what is assigned to it.
@@ -48,9 +47,9 @@ Computed in the background as they are assigned (the step waits behind a progres
   the file's header or name, else the colour's usual dye); D is the database's value at 25 °C,
   corrected to the temperature in the Calibration window, or *Other (custom D)*.
 
-Each role row shows its numbers — **G**, **V_eff** (fL), **τ_D** (µs), **w0** (µm), **s** and
-**cpm** (brightness per molecule, kHz) of a reference dye, **B** (kHz) of the buffer, the **IRF**
-width (ps) — and a one-word **Status** (*measured*, *estimated*, *hand-edited*). The headers'
+Each role row shows its numbers — **G**, **V_eff** (fL), **τ_D** (µs), **w0** (µm),
+**z0/w0** and **Brightness** (per molecule, kHz) of a reference dye, **Bg total** (kHz, the
+background of all detectors) of the buffer, the **IRF** width (ps) — and a one-word **Status** (*measured*, *estimated*, *hand-edited*). The headers'
 tooltips say what a good value is; a row's tooltip says more. The G factors are written into the
 setup as they are computed; a G you then edit in step 0 is kept. **Advanced** adds the
 Calibration window: the temperature (or your own D), D with its source, and the fitted
@@ -68,5 +67,7 @@ step says so in one line, and the workflow records what was estimated.
 Each newly added local file is put into the MMFDB object store and registered as raw TTTR data
 when you are signed in; **Details** (Advanced) shows the record, **Import again** repeats it.
 
-Further reading: [Calibrating with a buffer, an IRF and a reference dye](docs/concepts/reference_dye_calibration.md),
-[Photon burst identification](docs/guides/13_burst_identification.md).
+## Learn more
+
+- Theory: [Calibrating with a buffer, an IRF and a reference dye](docs/concepts/reference_dye_calibration.md)
+- Guide: [Photon burst identification](docs/guides/13_burst_identification.md)

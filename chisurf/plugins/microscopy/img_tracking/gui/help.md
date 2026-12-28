@@ -1,10 +1,21 @@
-# Particle tracking
+# Particle Tracking
 
-Follows individual particles through a movie and turns their trajectories into a
-**diffusion coefficient**. Three stages, each of which fails in its own way, so
-each is exposed separately: **detect**, **link**, **transport**.
+Follow single particles through a movie and determine from their paths how fast they move and how.
 
-## What it answers
+## What goes in
+
+A movie (TIFF stack) with separate bright particles. [Load example](chisurf:example/img_tracking) brings one with a known answer; with [Simulate](chisurf:tool/img_tracking#use_simulation) you choose the answer yourself.
+
+## Steps
+
+1. Pick the movie.
+2. Choose the [Detector](chisurf:tool/img_tracking#method) and its threshold.
+3. Set the [Max step](chisurf:tool/img_tracking#max_distance) (pixels) between two frames.
+4. Enter pixel size (µm) and frame interval (s).
+5. Press [Track](chisurf:tool/img_tracking#computed) and check the marks in the [Movie](chisurf:tool/img_tracking#Movie).
+6. Read *D* and the plot of the [mean squared displacement](chisurf:tool/img_tracking#MSD).
+
+## Results
 
 * How fast do the particles move — `D`, with an error bar.
 * Is the motion ordinary diffusion, confined, or directed — the anomalous
@@ -25,7 +36,7 @@ well-separated spots on a flat background.
 **Check the detections per frame** in the report against what you expect. This is
 the cheapest diagnostic in the whole tool and it catches most problems:
 
-| symptom | cause |
+| What you see | Cause |
 | --- | --- |
 | far more detections than particles | threshold too low; noise is being tracked |
 | markers flicker on and off | threshold too high |
@@ -84,8 +95,7 @@ bar before concluding anything from it.
 
 ## The error bars
 
-They come from **resampling whole tracks**, not from the fit covariance. That is
-not a refinement: `curve_fit`'s covariance assumes independent residuals, and MSD
+They come from **resampling whole tracks**, not from the fit covariance. The covariance of a fit assumes independent residuals, and MSD
 points at different lags are built from overlapping displacements of the same
 trajectories. Measured against simulations with a known `D`, the covariance error
 bar covered the truth in 4 runs out of 20. Resampling tracks gives 20 out of 20.
@@ -97,7 +107,7 @@ They are worth reading before quoting anything.
 ## Simulate first
 
 Tick **Simulate** and the tool generates a movie of Brownian particles with a `D`
-you choose. This is the honest way to find out what your frame rate, particle
+you choose. Use this to find out what your frame rate, particle
 density and signal level can actually resolve, and the only way to know the right
 answer while you learn to read the output. If the tracker cannot recover a known
 `D` from a simulation resembling your data, it will not recover an unknown one
@@ -110,7 +120,7 @@ Set them and `D` comes out in µm²/s and `σ` in µm. With a fitted `α` other 
 the unit of `D` is µm²/s^α, and values with different `α` cannot be compared
 directly.
 
-## Caveats
+## Problems
 
 * Tracking runs on **one channel**. Combining channels first would blur the spots
   it has to localise; colocalisation between channels is a different question.
@@ -122,3 +132,9 @@ directly.
   `Max gap` small and check what changing it does to `D`.
 * A **drifting sample** looks like directed motion. Correct drift first
   (Spectroscopy › Imaging › Drift Correction) — this tool cannot tell the two apart.
+
+## Learn more
+
+- Introduction: [Introduction to imaging](docs/getting_started/intro_imaging.md)
+- Theory: [Single-particle tracking](docs/concepts/particle_tracking.md)
+- Guide: [Particle tracking: from spots to a diffusion coefficient](docs/guides/50_particle_tracking.md)

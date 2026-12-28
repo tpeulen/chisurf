@@ -2,6 +2,7 @@
   "id": "microtime_histogram",
   "version": "1.0.0",
   "display_name": "Spectroscopy:Decay:Histogram-Microtime",
+  "keywords": ["decay", "TCSPC", "TAC", "ptu to decay", "lifetime histogram", "export decay", "photon arrival"],
   "icon": "⏲️",
   "description": "Create and inspect TTTR microtime histograms of photon streams from the Datasets workspace, with a detector setup row, optionally restricted to burst runs.",
   "authors": [

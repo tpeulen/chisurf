@@ -13,10 +13,6 @@ by `test/e2e/coverage_table.py` from the results of the sweeps; the last column 
 
 # Not covered
 
-* **Guides to their end.** Three guides were run to the last step (`fcs_channel_preset`,
-  `synthetic_decay`, `table_viewer`). Of all others the sweep follows the introduction and the first
-  step that waits for an action (column *Guide*); whether the later steps can be done was not tested
-  tool by tool.
 * **Instruments.** The acquisition window ran on its simulator only. No laser, camera, scanner,
   shutter or photon counter was opened.
 * **Network.** Zenodo upload and token test, the spectra download, the updater's download, the
@@ -33,6 +29,34 @@ by `test/e2e/coverage_table.py` from the results of the sweeps; the last column 
   burst workflow and the 25 most used tools; a large screen (1920x1080) for the main window and the
   settings. The numbers a tool shows were not checked there. Undo, the order of the Tab key and remembered
   sizes were tried in six tools only.
+
+# Guides to their end (28 December 2026)
+
+All 126 tools with a guided tour, and 11 windows that only open inside a tool or a workflow, were
+walked from the first step to the last on Linux (`test_guided_tour_reaches_its_last_step`): the test
+does what each step asks, loads the example, types the value the step names, waits for the result and
+takes a picture of every step.
+
+* All 137 can be finished with the interface branch merged. The 39 tools with tabs were walked a
+  second time with the other tabs in front (`CHISURF_TOUR_TABS=other`): six tours lost their
+  control that way; the tour now looks behind the tabs.
+* The faults found: steps that waited for something already done, controls that exist only in
+  Advanced or after another choice, choices the text left open although the next steps need one
+  (the measurement type and the mode of `acq`), tools without data of their own to try, and one
+  example described with numbers it does not have (`acq`: 0.25 and 0.75, not 0.2 and 0.8).
+* A measurement that runs until the user presses Stop is watched for 25 s and stopped by the tour
+  itself. A tour that starts such a run needs a step that ends it.
+* The test also refuses a card that names another step than the one that is open, a card whose text is
+  cut, and a frame around the legend instead of the plot.
+* On a busy server the limits need air: `CHISURF_E2E_TIMEOUT=600`. The longest example is ebFRET's.
+  `quenching_estimator.analysis` is walked with few searches and a stand-in for its site tables
+  (`short_quenching_analysis`): the quick preset takes about 20 minutes. Its real numbers are the
+  matter of `test_male_reproduction.py`.
+* What the test does not see: whether the text is right. The numbers a text gives for its
+  example have to be compared with the picture of the step; `acq` was wrong and nothing failed.
+
+The rules of a tour are in
+[Help buttons and guided tours](../subsystems/gui-help-and-guides.md).
 
 # How it was run
 
@@ -117,7 +141,7 @@ python test/e2e/coverage_table.py okf/workflows/ui-coverage.md \
 | `img_pixel_micro_time` | yes | 3 | 4: 🧪 Load example, ▶ Run, Add mean micro-time to HDF5, Reset view | first 3 steps | passed / passed |  |
 | `img_pixel_mle` | yes, 2 pages | 27 | 1: 🧪 Load example | first 3 steps | passed / passed |  |
 | `img_pixel_nb` | yes | 58 | 4: 🧪 Load example, ▶ Run, Add N&B to HDF5, Reset view | first 3 steps | passed / passed | Compute variant: run alone: passed (24 s) |
-| `img_pixel_phasor` | yes | 41 | 4: 🧪 Load example, ▶ Run, Add phasor to HDF5, Reset view | first 3 steps | passed / passed | More dock tabs than fit their captions (left) |
+| `img_pixel_phasor` | yes | 41 | 4: 🧪 Load example, ▶ Run, Reset view, +1 | first 3 steps | passed / passed | More dock tabs than fit their captions (left) |
 | `img_tracking` | yes | 31 | 2: 🧪 Load example, Reset view | first 3 steps | passed / passed | Stop enabled while nothing plays: fixed (65dfe5a66) |
 | `intensity_trace` | yes | 41 | 2: 🧪 Load example, Processing | first 3 steps | passed / passed |  |
 | `irf_estimator` | yes | 15 | 2: 🧪 Load example, 🔮 Estimate IRF | first 4 steps | passed / passed | "w.res." stayed English: fixed (7bf606575). The estimate was wrong on its own example (one lifetime, 1.106 ns, chi2r 262): new estimate gives 1.13 and 3.99 ns, chi2r 1.12; true 1.1 and 3.9 ns (897843d15, adaa7a571) |
@@ -289,6 +313,7 @@ What the pictures showed that no test had noticed:
 | Light theme: the measured curve was white on white in the FCS filter calculator, the burst-wise FCS, the light path and the phasor calculator; yellow, cyan and light green curves and notes were hard to see in twelve more places | 0e1dc6245 |
 | Micro-time shifter: the photons that come after the last bin stood all in it, a peak a hundred times as high as the decays of the example; nothing else was visible and *Auto align* went by that peak. Nine more photon-stream tools use the same generator | c7d8119ed |
 | IRF estimation: the whole path of a file in a deep folder wrapped over four lines, and in a small window every caption jumped above its field | 3387e5dfa |
+| LUT tools with their own example: one frame took two seconds, 110,000 dashes for the raw counts of two detectors. Noticed because the click test reached its limit of 600 s on a loaded computer | eb92f2ff8 |
 | The status line showed what a library writes for its programmers ("Migrated the seeded database at ...") | 698a83747 |
 
 # Left, with place
@@ -303,7 +328,8 @@ What the pictures showed that no test had noticed:
 | Burst properties of the ALEX example: single bursts with an efficiency of -3 or 117 (nearly no photons left after the background) set the range of the histogram and of the gates, all others stand in one bar. The range should come from the bulk of the bursts; it also decides what is selected, so it was not changed before the prerelease | `chisurf/plugins/burst/burst_browser` |
 | Pixel intensity, phasor and other image tools: after *Load example* the input table still marks the row used before; the tool works on the example, as its file line says | `chisurf/core/plugin/workspace_input.py` |
 | Three files in the Input list: the third row is half cut | `chisurf/core/plugin/workspace_input.py` |
-| The question dialog's *Yes* and *No* have no tooltip; the click test of the ALEX suite reports it | emtk `message_dialog.py:373` |
+| A dashed line through counts is computed dash by dash, also where the points are closer than a dash; a solid line is meant for such data until emtk draws it solid itself | emtk `implot_items.py:710` |
+| LUT tools, step 2: on the logarithmic axis an empty channel is drawn at 0.0001, so four decades of the plot are empty | `tttr_lut_tools/gui/app.py` `draw_plots` |
 | ALEX *Detect alternation* and *Detect period* of the ALEX creator take 6 to 8 s on a loaded computer without a Stop | `burst/alex_suite`, `tttr/ptu_alex_creator` |
 | Units in square brackets in the MMFDB administration | mmfdb |
 | Guide and help of the AI agent that no window opens | `chisurf/plugins/core/agent/gui/guide.json`, `help.md` |

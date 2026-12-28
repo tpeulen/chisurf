@@ -5,6 +5,7 @@
     "formats": "*"
   },
   "display_name": "Spectroscopy:Single-Molecule:Burst Background Estimation",
+  "keywords": ["background rate", "dark counts", "inter-photon times", "buffer"],
   "icon": "🌑",
   "description": "Estimate detector background rates from TTTR burst data.",
   "authors": [
@@ -30,6 +31,7 @@
     "background_correction"
   ],
   "menu_hidden": true,
+  "opened_from": "burst_analysis",
   "accepts": [
     {
       "name": "photons",
@@ -43,7 +45,8 @@
           "photons"
         ],
         "many": true,
-        "key": "files"
+        "key": "files",
+        "example": "chisurf.plugins.burst.burst_background.example_data:example"
       }
     }
   ]

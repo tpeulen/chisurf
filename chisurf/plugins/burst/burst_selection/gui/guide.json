@@ -35,7 +35,7 @@
     },
     {
       "title": "Search permissively, cut afterwards",
-      "text": "<b>Min photons</b> drops short bursts after the search, whatever the search is. A size cut applied inside the search interacts with the threshold and removes dim molecules preferentially.",
+      "text": "<b>Min photons per burst</b> drops short bursts after the search, whatever the search is. A size cut applied inside the search interacts with the threshold and removes dim molecules preferentially.",
       "target": {
         "name": "min_photons",
         "tab": "settings"

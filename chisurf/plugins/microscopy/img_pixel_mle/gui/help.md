@@ -1,27 +1,38 @@
-# Pixel-wise lifetime MLE
+# Pixel-wise MLE
 
-This tool fits a fluorescence decay in **every pixel** of confocal photon images by Poisson maximum likelihood and shows the fitted **lifetime** as a map.
-Press **Guide** at the top of the settings window for a walk-through.
+Fit a fluorescence decay in every pixel of a scan and show the lifetime as a map. The fit is a maximum likelihood fit for counted photons, which works with few photons.
 
-## Workflow
+## What goes in
 
-1. **CLSM imaging files**: **Add files** (several can be chosen), **Database**, or drop files on the window. **Remove** and **Clear** edit the list; no file is deleted.
-2. **IRF file**: the instrument response measurement (the first file is used).
-3. Name the **parallel** and **perpendicular** routing channels (space separated, different from each other) and the micro-time window **Fit start** / **Fit stop**
-   (in binned channels), the **Micro-time binning** and **Min photons**: a pixel with fewer photons in the fit window is not fitted.
-4. Optionally a **Region** file (CLSM Draw regions, a Cellpose segmentation, a label image or a mask) confines the fit to part of the frame.
-5. Choose the **Fit model**: fit23 one lifetime plus anisotropy, fit24 bi-exponential, fit25 selects among four fixed lifetimes. Initial values and fixed flags
-   are kept separately for each model.
-6. **IRF preparation** (threshold and sub-bin shifts), **Fit flags** (2I*, BIFL scatter), **Background** and **Performance** (histogram engine, worker threads) are
-   folded away until needed.
-7. **Run** fits every file in the background; **Cancel** stops after the current file and keeps the finished ones. Each file's table is written next to it as
-   `<stem>_pixel_mle.csv`.
+- Photon files (TTTR) of scans, with parallel and perpendicular detectors.
+- A measurement of the instrument response (IRF).
+- Optional: regions from [CLSM Draw](chisurf:tool/clsm), a label image or a mask, to fit only a part of the image.
 
-## The map
+[Load example](chisurf:example/img_pixel_mle) brings a scan with known lifetimes. Inside [Image Tools](chisurf:tool/imaging_tools), channels, G factor, IRF and background come from the steps **Setup** and **IRF & BG**.
 
-The **Lifetime map** tab shows tau in ns; **Result** switches between the analysed files, the frame slider scrubs a stack, wheel zooms and a drag pans.
-The imaging hub supplies the G factor and the mixing corrections (setup) and the IRF, background and fit range (calibration).
+## Steps
 
-## Further reading
+1. Add the [scans](chisurf:tool/img_pixel_mle#files) and the **IRF file**.
+2. Enter the [VV and VH channels](chisurf:tool/img_pixel_mle#channels_parallel_text) and the range **Fit start** to **Fit stop**, in channels after the binning.
+3. Set [Min photons](chisurf:tool/img_pixel_mle#min_photons). Pixels with fewer photons are not fitted. A scan of several frames is fitted frame by frame; tick **Sum frames** to add the frames up and fit one image.
+4. Choose the [Fit model](chisurf:tool/img_pixel_mle#fit_model): **fit23** has one lifetime and the anisotropy, **fit24** two lifetimes, **fit25** picks the best of four given lifetimes.
+5. Press [Run](chisurf:tool/img_pixel_mle#run). **Cancel** stops after the current file and keeps the finished ones.
 
-[Scan images](docs/guides/24_scan_images.md), [FLIM phasors](docs/concepts/imaging_flim_phasor.md)
+## Results
+
+The [Lifetime map](chisurf:tool/img_pixel_mle#Lifetime%20map) shows τ in ns. A table `<name>_pixel_mle.csv` beside each scan holds all parameters and the quality **2I\*** of each pixel. 2I\* near 1 means that the model describes the pixel.
+
+The error of a lifetime from N photons is about τ/√N at best: 100 photons give 10 %, 1000 give 3 %.
+
+## Problems
+
+- Noise like salt and pepper: too few photons. Tick **Sum frames** if the sample did not move, raise **Min photons**, use a coarser **Micro-time binning**, or sum neighbouring pixels.
+- All lifetimes are too short or lie at a limit: the IRF is shifted against the data. Use **IRF preparation**, **Shift VV** and **Shift VH**.
+- Dark areas have a long lifetime: the background is missing in the fit.
+- To fit whole cells or spots with all their photons, use [Region MLE](chisurf:tool/region_mle).
+
+## Learn more
+
+- Introduction: [Introduction to imaging](docs/getting_started/intro_imaging.md)
+- Theory: [FLIM and the phasor approach](docs/concepts/imaging_flim_phasor.md)
+- Guide: [Confocal scan images (CLSM)](docs/guides/24_scan_images.md)

@@ -4,7 +4,7 @@
   "label": "harmonized layout",
   "title": "T4 Lysozyme Urea Unfolding — smFRET Construct S44pAcF/N132C",
   "summary": "Raw single-molecule FRET data of double-labeled T4 lysozyme (Alexa488-pAcF44 donor × Alexa647-Cys132 acceptor) at 0 M urea, each with the calibrations of its own setup and measurement day.",
-  "data_root": "/Volumes/SD1TB/T4L_Unfolded",
+  "data_root": "/data/my_project",
   "construct": {
     "_help": "What was measured: the protein, its labelling sites and dyes.",
     "number": 10,

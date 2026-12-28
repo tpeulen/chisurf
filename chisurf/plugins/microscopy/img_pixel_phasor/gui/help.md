@@ -1,28 +1,41 @@
-# Phasor-FLIM imaging
+# Phasor-FLIM
 
-This tool computes, for every detector window, the **phasor** (g, s) of each pixel: the cosine and sine transform of its micro-time decay at one
-frequency. It needs no fit: a single-exponential decay lies on the universal semicircle (short lifetimes at the right, long ones at the left), a mixture
-inside it. Press **Guide** at the top of the settings window for a walk-through.
+Compute the phasor of every pixel of a scan, to see and select areas with different fluorescence lifetimes without fitting.
 
-## Workflow
+## What goes in
 
-1. Select a **TTTR file** (type a path and press Enter, **Browse**, **Database**, or drop a file; a drop is also run).
-2. Set **Min photons** (pixels with fewer are discriminated) and the **Frequency** (-1 reads it from the file header).
-3. Optionally give a detector window an **IRF reference** (the instrument response); the Detectors tab edits the windows themselves.
-4. Press **Run**; **Cancel** discards the unfinished result. Nothing is recomputed when nothing changed.
-5. Read the maps: **Intensity**, **Phasor g**, **Phasor s**, their per-frame movies, the **Frames (movie)** and the **Phasor plot** with its movie.
+A photon file (TTTR) of a scan with line and frame markers, from the **Input** section, and if possible a measurement of the instrument response (IRF) for each detector.
 
-## Cursors
+## Steps
 
-A cursor is a region on the (g, s) plane. Under **Analysis regions** add a rectangle, an ellipse or a polygon (placed in phasor units), drag its handles in
-the plot or type its geometry, tick **Invert** to select everything outside it, and choose how several combine (or / and / xor). The **Selected** tab shows the
-intensity of the pixels the cursors select; the line under the list says how many that is. **Save regions** / **Load regions** keep them as JSON.
+1. Pick the scan in the [Input section](chisurf:tool/img_pixel_phasor#workspace_input_rows) and press **Use selected**.
+2. Set **Min photons**. Pixels with fewer photons get no phasor: they are empty in the maps and in the table and do not count in a mean.
+3. Set the [Frequency](chisurf:tool/img_pixel_phasor#frequency) in MHz; −1 takes the repetition rate from the file.
+4. Choose the **IRF reference** of each detector window.
+5. Press [Run](chisurf:tool/img_pixel_phasor#run).
+6. In the [Phasor plot](chisurf:tool/img_pixel_phasor#Phasor%20plot), add a region under **Analysis regions** (rectangle, ellipse or polygon) and drag it onto a group of pixels. **Invert** selects everything outside it; several regions are combined by *or*, *and* or *xor*.
+7. [Selected](chisurf:tool/img_pixel_phasor#Selected) shows where these pixels are in the image.
+8. **Add phasor to HDF5** adds the maps to the imaging file, **Save container** writes them beside the photon file, **ndX** opens them as a table.
 
-## Writing and handing on
+## Results
 
-**Add phasor to HDF5** appends the columns to the imaging HDF5 the pipeline remembers (otherwise a file is asked for); **Save container** writes the
-`phasor` artifact beside the photon file; **ndX** explores the table; **Next** hands the file on inside the Imaging Tools pipeline.
+The phasor has two coordinates, g and s: the cosine and sine transform of the decay at the chosen frequency.
 
-## Further reading
+- A decay with one lifetime lies on the semicircle, short lifetimes at the right (g = 1), long ones at the left (g = 0).
+- A mixture lies inside, on the straight line between its components, closer to the one with more photons.
+- FRET moves the donor along a curve from its lifetime without acceptor towards the right.
 
-[Scan images](docs/guides/24_scan_images.md), [FLIM phasors](docs/concepts/imaging_flim_phasor.md)
+The more photons a pixel has, the smaller the cloud: its width falls with the square root of the number of photons.
+
+## Problems
+
+- Points outside the semicircle, or a dye with one lifetime inside it: the IRF is missing or wrong, or the frequency is not the repetition rate.
+- All points are drawn towards g = s = 0: background without time structure. Raise **Min photons** or correct the background in [IRF & BG](chisurf:tool/img_calibration).
+- Where a lifetime should lie can be looked up in the [Phasor Calculator](chisurf:tool/phasor_calculator).
+
+## Learn more
+
+- Introduction: [Introduction to imaging](docs/getting_started/intro_imaging.md)
+- Theory: [FLIM and the phasor approach](docs/concepts/imaging_flim_phasor.md)
+- Guide: [The phasor calculator: where a lifetime lands before you measure it](docs/guides/77_phasor_calculator.md)
+- Guide: [Confocal scan images (CLSM)](docs/guides/24_scan_images.md)

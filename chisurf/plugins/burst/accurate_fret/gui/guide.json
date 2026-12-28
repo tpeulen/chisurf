@@ -3,14 +3,17 @@
   "steps": [
     {
       "title": "What calibration buys you",
-      "text": "A raw FRET histogram is a fact about <b>your microscope</b>. Four factors — α, δ, γ, β — remove what the optics and the dyes put into the counts, and only then is an efficiency a fact about your <i>molecule</i>, comparable with a value measured somewhere else.<br/><br/>A multi-laboratory benchmark showed these systematics, not counting statistics, are what makes FRET values disagree between labs. Ten steps.",
+      "text": "A raw FRET histogram is a fact about <b>your microscope</b>. Four factors — α, δ, γ, β — remove what the optics and the dyes put into the counts, and only then is an efficiency a fact about your <i>molecule</i>, comparable with a value measured somewhere else.<br/><br/>A multi-laboratory benchmark showed these systematics, not counting statistics, are what makes FRET values disagree between labs.",
       "target": {}
     },
     {
-      "title": "Point it at bursts",
-      "text": "The tool calibrates from the bursts you already have — a burst run from the burst-analysis pipeline, with the per-burst photon counts in it. Nothing is re-searched here. The <b>Input</b> section lists the burst runs in the workspace; <i>Open in…</i> on a Datasets row, or dragging the row onto this tool, does the same as picking it here. A plain per-burst table (CSV, TSV, NPZ) goes through the <b>Burst table</b> field below.",
+      "title": "Choose the burst run",
+      "text": "The correction factors come from bursts you already have. Press <b>Load example</b> for a simulated µs-ALEX measurement with molecules that carry both dyes or only one. Your own: pick a burst run in the <b>Input</b> section, or a table (CSV, TSV, NPZ) with the photon counts of every burst.",
       "target": {
         "name": "workspace_input_rows"
+      },
+      "await": {
+        "hint": "Press <b>Load example</b>, or pick your own burst run in the <b>Input</b> section."
       }
     },
     {
@@ -22,14 +25,14 @@
     },
     {
       "title": "Background comes off first",
-      "text": "Every corrected count is <code>I − Bg</code>, so the background enters <i>before</i> the factors do. An error here shifts the dim bursts and leaves the bright ones alone — indistinguishable, by eye, from a second population.",
+      "text": "Every corrected count is <code>I − Bg</code>, so the background enters <i>before</i> the factors do. An error here shifts the dim bursts and leaves the bright ones alone — indistinguishable, by eye, from a second population.<br/><br/>In the example each of the three rates is 0.75 kHz; without them α comes out as 0.009 instead of 0.",
       "target": {
         "title": "Background"
       }
     },
     {
-      "title": "The optics are a prior, not a guess",
-      "text": "γ, α and δ are not free parameters: they follow from the excitation and emission probabilities of your light path. Select a saved one and those become <b>Gaussian priors</b>.<br/><br/>The value of that is what happens when the data is uninformative — a file with no donor-only bursts cannot identify α. With a prior it keeps the optical value <i>and the optical uncertainty</i>, instead of a fitted number that looks equally confident and is an illusion.",
+      "title": "Use what is known of the optics",
+      "text": "Filters, detectors and spectra already give expected values of γ, α and δ. Choose the light path of your instrument, and the fit starts from these values and their uncertainty.<br/><br/>This matters where the data say nothing: without molecules with a donor only, α cannot be fitted and keeps the value of the optics.",
       "target": {
         "attr": "use_priors"
       }
@@ -60,14 +63,14 @@
     },
     {
       "title": "The check that catches a wrong calibration",
-      "text": "Look at the <b>E–S plot</b> and find the donor-only population (S ≈ 1). It is the one answer you knew before you started, and after correction it must sit at <b>E ≈ 0</b>.<br/><br/>If it does not, the factors are wrong — not the sample. Nothing else in this window will tell you that.",
+      "text": "Look at the <b>E–S plot</b> and find the donor-only population (S ≈ 1). It is the one answer you knew before you started, and after correction it must sit at <b>E ≈ 0</b>.<br/><br/>If it does not, the factors are wrong — not the sample. Nothing else in this window will tell you that.<br/><br/>In the example the two FRET populations lie near E = 0.23 and 0.74; the simulation used 0.25 and 0.75.",
       "target": {
         "name": "es_plot"
       }
     },
     {
       "title": "Afterwards",
-      "text": "<b>Share in session</b> publishes the calibration so any fit can link its correction parameters to it — one calibration, many datasets. <b>Export CSV</b> writes the per-burst values with the calibration in the header, so the numbers stay traceable to how they were produced.<br/><br/>It all runs headless too: <code>csc accurate-fret --help</code>. The <b>?</b> button has the formulas and the citation.",
+      "text": "<b>Share in session</b> publishes the calibration so any fit can link its correction parameters to it — one calibration, many datasets. <b>Export per-burst CSV</b> writes the values of every burst with the calibration in the header, so the numbers stay traceable to how they were produced.<br/><br/>It all runs headless too: <code>csc accurate-fret --help</code>. <b>Help</b> has the formulas and the citation.",
       "target": {
         "action": "Share in session"
       }

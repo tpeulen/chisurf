@@ -1,0 +1,241 @@
+# Which pages of the documentation explain a part of the main window: the models, the file types, the
+# pages of a fit window, the panels, and the messages a user has to act on.
+#
+# Each entry is a list of places "<page>#<label>" below docs/, the most specific first: it is what
+# the ? of that part opens, the others are offered beside it. The folder of a page says what it is
+# (getting_started: introduction, concepts and fundamentals: theory, guides: guide, else manual).
+# The tools are not listed here: their pages are the links of their own help.md.
+#
+# test/test_help_links.py checks that every page and label exists, that every model, file type and
+# page of the register has an entry, and that every message is one the program gives.
+
+# By the last part of the path the register names the model by.
+models:
+  tcspc_polarized: &lifetime
+    - concepts/tcspc_lifetime#concept-tcspc-lifetime
+    - concepts/anisotropy#concept-anisotropy
+    - guides/10_lifetime_anisotropy_fitting
+    - manual/fluorescence_lifetime
+    - getting_started/intro_decays#intro-decays
+  tcspc_mixture: *lifetime
+  ParseDecayModel:
+    - manual/equation_parsing
+    - concepts/tcspc_lifetime#concept-tcspc-lifetime
+    - getting_started/intro_decays#intro-decays
+  AcquisitionModel:
+    - guides/65_live_acquisition
+    - concepts/live_streaming_analysis#concept-live-streaming-analysis
+  tcspc_fret_gaussian: &distances
+    - concepts/distance_distributions#concept-distance-distributions
+    - concepts/fret#concept-fret
+    - guides/03_polymer_distance_distributions
+    - getting_started/intro_decays#intro-decays
+  tcspc_fret_discrete:
+    - manual/discrete_fret_rate_constants
+    - concepts/distance_distributions#concept-distance-distributions
+    - concepts/fret#concept-fret
+    - getting_started/intro_decays#intro-decays
+  tcspc_fret_worm_like_chain:
+    - manual/wormlike_chain
+    - concepts/distance_distributions#concept-distance-distributions
+    - guides/03_polymer_distance_distributions
+    - getting_started/intro_decays#intro-decays
+  tcspc_fret_saw_nu: *distances
+  tcspc_fret_ising_chain: *distances
+  FRETStructure:
+    - concepts/accessible_volume#concept-accessible-volume
+    - concepts/distance_distributions#concept-distance-distributions
+    - getting_started/intro_structure#intro-structure
+  tcspc_pddem:
+    - manual/partial_donordonor_energy_migration
+    - concepts/energy_migration#concept-energy-migration
+    - getting_started/intro_decays#intro-decays
+  tcspc_fret_acceptor_density:
+    - concepts/acceptor_density#concept-distributed-acceptors
+    - getting_started/intro_decays#intro-decays
+  tcspc_maxent_lifetime: &maxent
+    - concepts/maximum_entropy#concept-maximum-entropy
+    - guides/62_maxent_decay
+    - getting_started/intro_decays#intro-decays
+  tcspc_maxent_fret: *maxent
+  GeneralFCSModel: &fcs
+    - concepts/fcs_correlation#concept-fcs-correlation
+    - manual/fit_of_a_fcs_curve
+    - manual/fcs_calibration
+    - guides/09_diffusion_fcs
+    - getting_started/intro_fcs#intro-fcs
+  ParseFCSModel:
+    - manual/equation_parsing
+    - concepts/fcs_correlation#concept-fcs-correlation
+    - manual/fit_of_a_fcs_curve
+    - getting_started/intro_fcs#intro-fcs
+  DyeShapeFCSModel: *fcs
+  MdfFCSModel:
+    - guides/05_enderlein_mdf_two_focus_fcs
+    - concepts/fcs_correlation#concept-fcs-correlation
+    - concepts/fcs_saturation#concept-fcs-saturation
+    - getting_started/intro_fcs#intro-fcs
+  FCSKineticsModel: *fcs
+  MaxEntFCSModel: &fcs_maxent
+    - concepts/maximum_entropy#concept-maximum-entropy
+    - concepts/fcs_correlation#concept-fcs-correlation
+    - getting_started/intro_fcs#intro-fcs
+  MaxEntRHModel: *fcs_maxent
+  ParsePCFModel:
+    - concepts/pair_correlation#concept-pair-correlation
+    - guides/55_pair_correlation
+    - manual/equation_parsing
+    - getting_started/intro_imaging#intro-imaging
+  ImageCorrelationModel: &ics
+    - concepts/image_correlation#concept-image-correlation
+    - guides/45_scan_precision
+    - getting_started/intro_imaging#intro-imaging
+  IcsGaussian2DModel: *ics
+  PchMultiComponentModel: &pch
+    - concepts/pch_fida#concept-pch-fida
+    - guides/04_fida_pch
+    - getting_started/intro_fcs#intro-fcs
+  FidaModel: *pch
+  Pda2cSimpleModel: &pda
+    - concepts/pda2c#concept-pda2c
+    - guides/11_pda2c
+    - guides/120_pda_histograms
+    - getting_started/intro_pda#intro-pda
+  Pda2cGaussianDistanceModel: *pda
+  Pda2cSawNuModel: *pda
+  Pda2cDynamicTwoStateModel: *pda
+  Pda2cDynamicNStateModel: *pda
+  Pda2cAnisotropyModel: *pda
+  Pda3cModel:
+    - concepts/pda3c#concept-pda3c
+    - guides/42_pda3c
+    - getting_started/intro_pda#intro-pda
+  Mfd2DModel:
+    - concepts/mfd_fitting#concept-mfd-fitting
+    - guides/57_mfd_fitting
+    - getting_started/intro_bursts#intro-bursts
+  DeerGaussianModel: &deer
+    - concepts/deer#concept-deer
+    - guides/121_deer_distance_distribution
+  DeerRiceModel: *deer
+  DeerTikhonovModel: *deer
+  DeerMaxEntModel:
+    - concepts/deer#concept-deer
+    - guides/121_deer_distance_distribution
+    - concepts/maximum_entropy#concept-maximum-entropy
+  # Stopped flow is registered but not offered in the program; it has no theory page yet.
+  ParseStoppedFlowModel:
+    - manual/equation_parsing
+  ReactionModel:
+    - manual/equation_parsing
+  ProteinMCModel:
+    - concepts/protein_monte_carlo#concept-protein-monte-carlo
+    - guides/106_protein_monte_carlo
+    - getting_started/intro_structure#intro-structure
+  GlobalFitModel: &global
+    - concepts/global_analysis#concept-global-analysis
+    - guides/60_global_analysis
+    - manual/creating_fits
+  ParameterTransformModel: *global
+
+# By experiment and file type, as the Read data panel lists them.
+readers:
+  TCSPC: &decays
+    TXT/CSV:
+      - reference/file_formats/tcspc_files#tcspc-txtcsv
+      - manual/data_import#import-vv-vh
+      - getting_started/intro_decays#intro-decays
+    TTTR-file:
+      - reference/file_formats/tcspc_files#tcspc-tttr
+      - getting_started/intro_decays#intro-decays
+    Becker-SDT:
+      - reference/file_formats/tcspc_files#tcspc-sdt
+      - reference/file_formats/becker_hickl_files
+      - getting_started/intro_decays#intro-decays
+  Stopped flow:
+    TXT/CSV:
+      - reference/file_formats/tcspc_files#tcspc-txtcsv
+    TTTR-file:
+      - reference/file_formats/tcspc_files#tcspc-tttr
+  FCS:
+    Seidel Kristine: [reference/file_formats/fcs_files#fcs-kristine, getting_started/intro_fcs#intro-fcs]
+    FCS-CSV: [reference/file_formats/fcs_files#fcs-csv, getting_started/intro_fcs#intro-fcs]
+    PicoQuant PQRES: [reference/file_formats/fcs_files, getting_started/intro_fcs#intro-fcs]
+    Zeiss Confocor3: [reference/file_formats/fcs_files#fcs-confocor3, getting_started/intro_fcs#intro-fcs]
+    China FCS: [reference/file_formats/fcs_files#fcs-china-mat, getting_started/intro_fcs#intro-fcs]
+    Ries SFCS: [reference/file_formats/fcs_files#fcs-ries-mat, getting_started/intro_fcs#intro-fcs]
+    PyCorrFit: [reference/file_formats/fcs_files#fcs-pycorrfit, getting_started/intro_fcs#intro-fcs]
+    ALV-Correlator: [reference/file_formats/fcs_files#fcs-alv, getting_started/intro_fcs#intro-fcs]
+    Correlator.com SIN: [reference/file_formats/fcs_files#fcs-sin, getting_started/intro_fcs#intro-fcs]
+  PCF:
+    PCF-CSV: [guides/55_pair_correlation, concepts/pair_correlation#concept-pair-correlation]
+  Image correlation:
+    Image correlation (RICS/STICS/TICS/iMSD):
+      - reference/file_formats/ics_files#ics-image-correlation
+      - concepts/image_correlation#concept-image-correlation
+      - getting_started/intro_imaging#intro-imaging
+  PCH:
+    PCH (TTTR): [reference/file_formats/pch_files#pch-tttr, concepts/pch_fida#concept-pch-fida]
+  PDA:
+    Burst table (CSV/NPZ): [guides/42_pda3c, concepts/pda3c#concept-pda3c, getting_started/intro_pda#intro-pda]
+    Simulator (3-colour): [guides/42_pda3c, concepts/pda3c#concept-pda3c]
+  MFD:
+    MFD (burst folder): [guides/57_mfd_fitting, concepts/mfd_fitting#concept-mfd-fitting]
+  DEER:
+    DEER (BES3T/CSV): [concepts/deer#concept-deer, guides/121_deer_distance_distribution]
+  Modelling:
+    StructureReader: [reference/file_formats/structure_files, getting_started/intro_structure#intro-structure]
+  Single photon counting:
+    Photon stream: [guides/12_handling_tttr_files, concepts/file_tools#concept-file-tools]
+    Burst run: [guides/52_send_bursts_to_analysis, getting_started/intro_bursts#intro-bursts]
+  Imaging:
+    Image stack: [guides/24_scan_images, getting_started/intro_imaging#intro-imaging]
+  Instrument setup:
+    Setup file: [guides/87_channel_definition, concepts/detector_setup#concept-detector-setup]
+  Global:
+    Global-Fit: *global
+
+# By the key of the page in chisurf/emtk/fit_pages/plots.py.
+fit_pages:
+  line: [manual/fit_plots, manual/reference_curves]
+  residual: [manual/fit_plots, concepts/fitting_objectives#concept-fitting-objectives]
+  residual2d: [manual/fit_plots, concepts/fitting_objectives#concept-fitting-objectives]
+  fit_info: [manual/fit_plots, manual/model_scores]
+  fit_table: [manual/fit_plots]
+  parameter_scan: [manual/parameter_scan, concepts/parameter_uncertainty#concept-parameter-uncertainty]
+  conditional_scan: [manual/parameter_scan, concepts/parameter_uncertainty#concept-parameter-uncertainty]
+  posterior_graph: [manual/parameter_sampling, concepts/parameter_uncertainty#concept-parameter-uncertainty]
+  sampling_diagnostics: [manual/parameter_sampling, concepts/parameter_uncertainty#concept-parameter-uncertainty]
+  distribution: [concepts/distance_distributions#concept-distance-distributions, manual/fit_plots]
+  lcurve: [concepts/maximum_entropy#concept-maximum-entropy, guides/62_maxent_decay]
+  mfd_2d: [concepts/mfd_fitting#concept-mfd-fitting, guides/57_mfd_fitting]
+  mfd_marginals: [concepts/mfd_fitting#concept-mfd-fitting, guides/57_mfd_fitting]
+  mfd_map: [concepts/mfd_fitting#concept-mfd-fitting, guides/57_mfd_fitting]
+  pr_ci: [concepts/deer#concept-deer, guides/121_deer_distance_distribution]
+  acq_decay: &live [guides/65_live_acquisition, concepts/live_streaming_analysis#concept-live-streaming-analysis]
+  acq_correlation: *live
+  acq_count_rate: *live
+  acq_mcs: *live
+  acq_macrotime: *live
+  proteinmc_structure: &mc [guides/106_protein_monte_carlo, concepts/protein_monte_carlo#concept-protein-monte-carlo]
+  proteinmc_network: *mc
+  proteinmc_traces: *mc
+  state_scheme: [concepts/fcs_correlation#concept-fcs-correlation]
+
+# By the key of the panel (chisurf.core.support.program_links.MAIN_PANELS).
+panels:
+  tools: [getting_started/choosing_a_path, getting_started/first_hour#intro-first-hour, getting_started/index]
+  read_data: [manual/data_import, reference/file_formats/index, getting_started/first_hour#first-hour-example]
+  datasets: [manual/data_import, manual/creating_fits, guides/114_project_data]
+  analysis: [manual/analysis_dock, manual/fit_interface, manual/parameters]
+  plot_settings: [manual/fit_plots]
+  log: [getting_started/index]
+  console: [guides/59_console]
+
+# Messages of the main window that ask the user to do something: "says" is a part of the message as
+# the program writes it, "pages" explains what it means and what to do.
+messages:
+  - says: "No instrument response"
+    pages: [concepts/irf_extraction#concept-irf-extraction, manual/nuisances]
+  - says: "Select an experiment and a file type first."
+    pages: [manual/data_import]

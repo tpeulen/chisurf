@@ -1,7 +1,7 @@
 [
   {
-    "title": "Load the fast reference",
-    "text": "G is the detection-efficiency ratio of the two polarisation channels. It is measured on a dye that depolarises within the pulse width, so its true anisotropy is zero in the tail and VV/VH there is G alone. With your own data, pick that dye's VV/VH decay in the <b>Reference standard</b> input (the Datasets workspace lists what was dropped on the ChiSurf window); the example has already loaded the simulated one, and the status line shows the G it gives.",
+    "title": "What the G-factor is",
+    "text": "G is the ratio of the detection efficiencies of the two polarisation channels. It is measured with a dye that rotates very fast: in the tail its anisotropy is zero, and the ratio of the channels is G.<br/><br/>The example is loaded already. Your own decay of such a dye is picked under <b>Reference standard</b>.",
     "target": {
       "name": "reference.workspace_input_rows"
     }
@@ -18,13 +18,10 @@
     }
   },
   {
-    "title": "Match the tails",
-    "text": "The yellow lines in the decay plot (and the Tail start / Tail stop fields) mark the region whose ratio gives G. Choose a stretch where the dye has fully depolarised and the decay is still well above the background. Turn on Background correction and set the blue background region when the pre-pulse level matters.",
+    "title": "Choose the tail",
+    "text": "G is computed between the two yellow lines. Drag them, or type <b>Tail start</b> and <b>Tail stop</b> (in TAC bins). Choose a range where both decays run parallel and lie well above the background.<br/><br/>The example gives <b>G = 1.20</b>. Tick <b>BG sub</b> if the counts before the pulse are not negligible.",
     "target": {
-      "attr": "tail_start"
-    },
-    "await": {
-      "hint": "Change Tail start (type a bin and press Enter, or use the arrows)."
+      "name": "parameter_rows"
     }
   },
   {
