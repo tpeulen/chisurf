@@ -617,6 +617,21 @@ def test_a_weak_component_is_caught_as_not_gaussian():
     assert "not" in verdict["verdict"] or "breaks down" in verdict["verdict"]
 
 
+@pytest.mark.parametrize("answered, valid_to", [(0, 0.0), (5, 1.5)])
+def test_a_failed_refit_is_not_agreement(answered, valid_to):
+    """With every re-fit failed the check said "holds everywhere tested"."""
+    held = np.linspace(-3.0, 3.0, 13)
+    curve = np.where(
+        np.argsort(np.argsort(np.abs(held), kind="stable")) < answered, 0.5 * held, np.nan
+    )
+    approximate = {"targets": [{"name": "a", "correlation": 0.5}]}
+    exact = {"held_z": held, "targets": [{"name": "a", "z": curve}]}
+    verdict = E.gaussian_validity(approximate, exact)
+    assert verdict["valid_to"] == pytest.approx(valid_to)
+    assert verdict["verdict"].startswith(f"not tested beyond {valid_to:.1f}σ")
+    assert f"at {13 - answered} of 13 points" in verdict["verdict"]
+
+
 def test_the_grids_need_not_match():
     """The cheap sweep is naturally run at far more points than the re-fit one.
 

@@ -210,6 +210,35 @@ def _closest(
     return best
 
 
+def _chain_column(name: str, names: typing.Sequence[str], member: int | None) -> str | None:
+    """Return the entry of a chain's *names* that is parameter *name* of a fit, or ``None``.
+
+    A joint run names the parameters of data set ``k`` ``k:tau``; its chain is kept by the
+    selected data set, whose own model says ``tau``. *member* is the number of that data set.
+    A chain that does not have it answers only where one parameter has the name.
+    """
+    name = str(name)
+    if name in names:
+        return name
+    number, _, short = name.rpartition(":")
+    if member is not None:
+        wanted = short if number == str(member) else f"{member}:{name}" if not number else ""
+        if wanted in names:
+            return wanted
+        # what is left has no data set: a parameter of the group
+        same = [n for n in names if n == short]
+    else:
+        same = [n for n in names if n.split(":")[-1] == short]
+    return same[0] if len(same) == 1 and (member is None or not number) else None
+
+
+def _interval_sd(low: float, high: float, p_value: float) -> float:
+    """Standard deviation of the normal distribution whose *p_value* interval has this width."""
+    if not (np.isfinite(low) and np.isfinite(high)):
+        return float("nan")
+    return (high - low) / (2.0 * _normal_quantile(0.5 + 0.5 * p_value))
+
+
 def _normal_quantile(p: float) -> float:
     """Return the standard-normal quantile of ``p`` (Acklam's rational approximation).
 
@@ -1385,15 +1414,11 @@ def marginal_asymmetry(
     if draws.shape[0] < 32 or len(names) != draws.shape[1]:
         return None
 
-    short = str(name).split(":")[-1]
-    index = None
-    for i, candidate in enumerate(names):
-        if candidate == str(name) or candidate.split(":")[-1] == short:
-            index = i
-            break
-    if index is None:
+    entry = _chain_column(name, names, chain.get("member"))
+    if entry is None:
         return None
 
+    index = names.index(entry)
     column = draws[:, index]
     column = column[np.isfinite(column)]
     if column.size < 32:
@@ -1517,9 +1542,9 @@ def gaussian_validity(
     Returns
     -------
     dict
-        ``valid_to`` (the largest ``|z|`` at which every target still agrees,
-        ``inf`` when they agree everywhere tested), ``worst`` (the largest
-        disagreement seen), ``worst_target``, and ``verdict``.
+        ``valid_to`` (the ``|z|`` of the first point where a target disagrees or whose
+        re-fit failed, ``inf`` when all agree at every point), ``worst`` (the
+        largest disagreement seen), ``worst_target``, and ``verdict``.
     """
     held_z = np.asarray(exact["held_z"], dtype=np.float64)
     correlations = {t["name"]: float(t["correlation"]) for t in approximate["targets"]}
@@ -1528,10 +1553,10 @@ def gaussian_validity(
     worst_target = ""
     # The largest |z| out to which *every* target still agrees.
     ok = np.ones(held_z.size, dtype=bool)
-    for other in exact["targets"]:
-        rho = correlations.get(other["name"])
-        if rho is None:
-            continue
+    compared = [t for t in exact["targets"] if t["name"] in correlations]
+    tested = np.full(held_z.size, not compared)
+    for other in compared:
+        rho = correlations[other["name"]]
         # The Gaussian prediction in standardised units is exactly rho * z, so
         # it can be evaluated wherever the re-fit was actually done.
         difference = np.abs(rho * held_z - np.asarray(other["z"], dtype=np.float64))
@@ -1539,20 +1564,30 @@ def gaussian_validity(
         if not finite.any():
             continue
         ok &= ~(finite & (difference > tolerance))
+        tested |= finite
         peak = float(np.nanmax(difference[finite]))
         if peak > worst:
             worst, worst_target = peak, str(other["name"])
 
     # Walk outwards from the centre: the approximation is valid up to the first
     # radius at which any target disagrees, not merely wherever it happens to.
+    # A point whose re-fit failed says nothing, so nothing is claimed from there on.
     order = np.argsort(np.abs(held_z))
     valid_to = float("inf")
+    failed = False
     for i in order:
-        if not ok[i]:
+        if not (ok[i] and tested[i]):
             valid_to = float(abs(held_z[i]))
+            failed = not tested[i]
             break
 
-    if valid_to == float("inf"):
+    if failed:
+        n_failed = int(np.count_nonzero(~tested))
+        verdict = (
+            f"not tested beyond {valid_to:.1f}σ: the re-fit failed at {n_failed} of "
+            f"{held_z.size} points — quote a profile or sampled interval"
+        )
+    elif valid_to == float("inf"):
         verdict = (
             "the quadratic approximation holds everywhere tested — Gaussian intervals are fine here"
         )
@@ -1637,9 +1672,7 @@ class ProfileEngine(PosteriorEngine):
                         low = float(lo) if lo is not None else float("nan")
                         high = float(hi) if hi is not None else float("nan")
                         method = self.method
-                # A profile interval is generally asymmetric, so quoting one
-                # standard deviation means the half-width only when it is not.
-                sd = (high - low) / 2.0 if np.isfinite(low) and np.isfinite(high) else float("nan")
+                sd = _interval_sd(low, high, p_value)
                 self._marginals[name] = Marginal(
                     name=name,
                     value=value,
@@ -1835,6 +1868,8 @@ class StoredEngine(PosteriorEngine):
         """
         p_value = float(options.get("p_value", 0.68))
         chain = self._stored_chain(p_value)
+        stored = getattr(self.fit, "sampling_chain", None) or {}
+        sampled = [str(n) for n in stored.get("parameter_names") or chain]
         self._marginals = {}
         for name in self._targets:
             p = self._parameter(name)
@@ -1847,9 +1882,9 @@ class StoredEngine(PosteriorEngine):
                 self._marginals[name] = Marginal(name=name, p_value=p_value)
                 continue
 
-            entry = chain.get(name)
+            entry = chain.get(_chain_column(name, sampled, stored.get("member")) or "")
             if entry is not None:
-                self._marginals[name] = entry
+                self._marginals[name] = dataclasses.replace(entry, name=name)
                 continue
 
             scan = getattr(p, "scan_result", None)
@@ -1864,9 +1899,7 @@ class StoredEngine(PosteriorEngine):
                         low=low,
                         high=high,
                         p_value=p_value,
-                        sd=(high - low) / 2.0
-                        if np.isfinite(low) and np.isfinite(high)
-                        else float("nan"),
+                        sd=_interval_sd(low, high, p_value),
                         diagnostics={"scan": scan},
                     )
                     continue
@@ -1876,13 +1909,14 @@ class StoredEngine(PosteriorEngine):
             except (TypeError, ValueError):
                 err = float("nan")
             if np.isfinite(err):
+                z = _normal_quantile(0.5 + 0.5 * p_value)
                 self._marginals[name] = Marginal(
                     name=name,
                     value=value,
                     sd=err,
                     method="laplace",
-                    low=value - err,
-                    high=value + err,
+                    low=value - z * err,
+                    high=value + z * err,
                     p_value=p_value,
                     diagnostics=self._symmetry_diagnostics(name, p_value),
                 )

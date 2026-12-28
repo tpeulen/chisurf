@@ -741,7 +741,10 @@ enter the ratio — every other prior cancels too — so this is a difference of
 scalar densities per draw and evaluates **no model at all**: milliseconds against
 the minutes a fresh chain costs. `sample_fit` therefore keeps the pooled
 post-burn-in draws on the fit as `sampling_chain`, not only their summary; a
-summary cannot be reweighted at any price.
+summary cannot be reweighted at any price. The chain of a joint run over several
+data sets names their parameters `2:tau` and is kept by the selected data set;
+`sampling_chain["member"]` is its number. Without it (older projects) a name that
+several data sets have is not answered from the chain.
 
 The danger is the one every importance sampler has: if the new prior favours
 somewhere the chain did not go, a few draws carry all the weight and the answer
