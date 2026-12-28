@@ -189,3 +189,39 @@ def test_a_link_that_names_nothing_known_opens_nothing(shell, url):
 
 def test_analysis_is_a_dock_of_this_window(shell):
     assert shell.docks.window(ANALYSIS_KEY).title_buttons
+
+
+def test_the_tools_list_finds_a_tool_by_the_words_a_user_types():
+    """Also a step of a workflow, which has no menu entry of its own: a press opens that step."""
+    from chisurf.emtk.plugins import manifests
+
+    opened: list[str] = []
+    app = EmtkShellApp(manifests(), loader=lambda tool: opened.append(tool) or _Page())
+    try:
+        driver = Driver(app, (1400, 900))
+        driver.frame(3)
+        driver.click("tools.filter")
+        driver.type("anisotropy")
+        driver.frame(3)
+        rows = {key for key in app.item_rects if key.startswith("tools.")}
+        assert "tools.fret_line" not in rows  # neither in its name nor in its words
+        assert "tools.vv_vh_anisotropy" in rows
+
+        app.filter = "background rate"
+        driver.frame(3)
+        assert app._filtered_tools()[0] == "burst_background"
+        assert "Steps and pages of other tools" in driver.frame().strings
+        driver.click("tools.burst_background")
+        _until(driver, lambda: opened == ["burst_background"], "the step")
+
+        app.filter = "xyzzy"
+        assert "No tool matches the filter." in driver.frame(2).strings
+    finally:
+        app.close()
+
+
+class _Page:
+    """A tool's window that draws nothing."""
+
+    def draw(self, *_args) -> None:
+        """Nothing to draw."""
