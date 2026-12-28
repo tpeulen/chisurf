@@ -108,15 +108,14 @@ def photon_mask(tttr: Any) -> np.ndarray:
     Some files have no event types at all (a ``.sm`` file is read with arbitrary values in that
     column), so the column is used only while it holds nothing but photons and markers.
     """
-    everything = np.ones(len(tttr), dtype=bool)
     try:
         kinds = photon_column(tttr, "event_types")
     except AttributeError:
-        return everything
-    if kinds.size == 0 or kinds.size != everything.size:
-        return everything
+        kinds = np.empty(0, dtype=np.int8)
+    if kinds.size == 0:
+        return np.ones(photon_column(tttr, "micro_times").size, dtype=bool)
     if kinds.max() != MARKER or kinds.min() < 0:
-        return everything
+        return np.ones(kinds.size, dtype=bool)
     return kinds != MARKER
 
 

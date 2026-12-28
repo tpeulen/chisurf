@@ -108,3 +108,16 @@ def test_an_irf_recorded_as_an_image_has_no_peak_of_markers(scan):
     path, channel, _ = scan
     histogram = micro_time_histogram(tttrlib.TTTR(str(path)), [1])
     assert histogram.sum() == np.count_nonzero(channel == 1) and histogram[0] == 0
+
+
+def test_joining_files_leaves_the_stream_of_the_first_file_alone(scan):
+    """The joined stream was the handle every other reader of the first file holds: it grew."""
+    from chisurf.plugins.core.formats.fluorescence.photons import Photons
+    from chisurf.plugins.core.formats.staging import open_tttr
+
+    path, _, _ = scan
+    events = N_LINES * (PER_LINE + 2)
+    assert len(open_tttr(str(path), "PTU")) == events
+    joined = Photons([str(path), str(path)], reading_routine="PTU")
+    assert joined.nPh == 2 * events
+    assert len(open_tttr(str(path), "PTU")) == events
