@@ -10,14 +10,19 @@ built.
 
 from __future__ import annotations
 
+import logging
 from typing import Any
 
 import numpy as np
 
+logger = logging.getLogger(__name__)
+
 __all__ = [
     "acquisition_time_s",
+    "alternation_period_from_photons",
     "channels_per_period",
     "clip_to_excitation_period",
+    "correct_alternation_header",
     "excitation_period_ns",
     "largest_storable_micro_time",
     "micro_time_resolution",
@@ -62,13 +67,17 @@ def channels_per_period(tttr: Any) -> int:
     """Micro-time channels in one excitation period of *tttr* (at least 1).
 
     tttrlib's effective count when it has one; otherwise macro / micro resolution (macro ticks are
-    the sync in T3 data); never more than the header's range.
+    the sync in T3 data); never more than the header's range. After a µs-ALEX conversion the micro
+    time is the phase of the alternation in macro ticks: the header's range is that period.
     """
     header = getattr(tttr, "header", None)
     if header is None:
         return 1
     adc = int(getattr(header, "number_of_micro_time_channels", 0) or 0)
     micro = float(getattr(header, "micro_time_resolution", 0.0) or 0.0)
+    tick = float(getattr(header, "macro_time_resolution", 0.0) or 0.0)
+    if adc >= 2 and tick > 0.0 and abs(micro - tick) <= 1e-9 * tick:
+        return adc
     effective = 0
     # The laser's sync rate is the period itself, when the file names it (PicoQuant's
     # TTResult_SyncRate): a macro clock need not be the sync (ChiSurf's recordings tick at 9.77 ns
@@ -114,6 +123,62 @@ def micro_time_resolution(tttr: Any) -> float:
     if macro > 0.0 and (micro <= 0.0 or micro >= macro):
         return macro
     return max(0.0, micro)
+
+
+def alternation_period_from_photons(macro_times, micro_times) -> int:
+    """The period (macro ticks) whose phase the micro times are, 0 when they are measured times.
+
+    A µs-ALEX conversion writes ``micro = (macro + shift) mod period``, so ``macro - micro`` moves
+    in whole periods from photon to photon and the period is the greatest common divisor of its
+    steps. For the micro times of a TCSPC card the divisor is 1.
+    """
+    macro, micro = np.asarray(macro_times), np.asarray(micro_times)
+    if macro.size < 100 or np.unique(micro[:2000]).size < 10:
+        return 0
+    steps = np.diff(macro.astype(np.int64) - micro.astype(np.int64))
+    period = int(np.gcd.reduce(steps[:2000]))
+    if period <= int(micro.max()):
+        return 0
+    # Files that were joined start at phases of their own: a few steps are not whole periods.
+    return period if np.count_nonzero(steps % period) <= 0.001 * steps.size else 0
+
+
+def correct_alternation_header(tttr: Any, name: str = "") -> int:
+    """Correct the header of a µs-ALEX measurement whose micro time is the alternation phase.
+
+    Containers converted before 16 November 2026 kept the header of their source: 1 s per channel
+    and one channel for a ``.sm`` file. Every decay axis and every period read from it was wrong.
+    The period follows exactly from the photons (:func:`alternation_period_from_photons`); the
+    header then says one macro tick per channel and as many channels as the period has ticks.
+
+    Returns
+    -------
+    int
+        The period written into the header, 0 when there was nothing to correct.
+    """
+    header = getattr(tttr, "header", None)
+    macro = float(getattr(header, "macro_time_resolution", 0.0) or 0.0)
+    micro = float(getattr(header, "micro_time_resolution", 0.0) or 0.0)
+    if macro <= 0.0 or len(tttr) == 0 or abs(micro - macro) <= 1e-9 * macro:
+        return 0
+    # Two thousand photons tell; a stream of measured times is not looked at any further.
+    first = tttr[:2000]
+    if not alternation_period_from_photons(first.macro_times, first.micro_times):
+        return 0
+    period = alternation_period_from_photons(tttr.macro_times, tttr.micro_times)
+    if not period:
+        return 0
+    header.set_micro_time_resolution(macro)
+    header.set_number_of_micro_time_channels(period)
+    logger.warning(
+        "%s: the micro times are the phase of the laser alternation, but the header of this older "
+        "ALEX conversion says %.3g s per channel. Read as %d channels of %.4g ns.",
+        name or "ALEX measurement",
+        micro,
+        period,
+        macro * 1e9,
+    )
+    return period
 
 
 def excitation_period_ns(tttr: Any) -> float | None:
