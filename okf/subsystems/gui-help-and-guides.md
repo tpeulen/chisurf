@@ -2,13 +2,74 @@
 type: Subsystem
 title: Help buttons and guided tours
 description: The `?` and **Guide** pair every modern plugin carries — one explaining what a control means, the other saying which control to touch first — attached through one shared mixin so any tool can have them, and enforced by a shrinking allow-list.
-resource: chisurf/gui/widgets/tools/help_guide.py
-tags: [gui, qt, help, documentation, onboarding, plugins, conventions]
-timestamp: '2026-08-04T00:00:00Z'
+resource: chisurf/emtk/help_guide.py
+tags: [gui, emtk, help, documentation, onboarding, plugins, conventions]
+timestamp: '2026-12-28T00:00:00Z'
 ---
 
 The window those links open into is a subsystem of its own:
 [the documentation browser](documentation-browser.md).
+
+# State on 28 December 2026: help, tours and the program lead to each other
+
+What this section says is current; the sections below it tell how it came about and still describe
+the Qt widgets.
+
+**The parts**
+
+| Part | File |
+|---|---|
+| Links into the program: the grammar, and what is a dead link | `chisurf/core/support/program_links.py` |
+| The one place that opens a link of any kind | `chisurf/emtk/doc_links.py` (`open_link`) |
+| What a link into the program does | `chisurf/emtk/program_links.py` (`follow`) |
+| From models, file types, pages, panels and messages to the documentation | `chisurf/core/support/help_topics.yaml`, `help_topics.py` |
+| Finding a tool by the words a user types | `chisurf/core/support/tool_search.py` (`find_tools`); words in the manifest's `keywords` |
+| The same links on the web page | `docs/_ext/program_links.py` |
+| The page of a tool in the reference | `build_tools/docs/generate_plugin_docs.py`; it starts with the whole `help.md` |
+| Help window, tour | `chisurf/emtk/help_guide.py`; the tour card is emtk's |
+
+**A link into the program** is `chisurf:<verb>/<name>`: `tool/<id>[#control]`, `example/<id>`,
+`guide/<id>`, `settings/<page>[#control]`, `panel/<panel>[#control]`, `model/<key>`. The names are looked up
+in the manifests, the view specs and the tours. Anything else is refused, so a page cannot carry
+code or a path. A control is named as in the view spec (`attr`) or as in the tour (`target`). On the web
+page the link becomes the menu path of the tool; on the page of the tool itself, the bold name.
+
+**The form of a help page.** `test_every_help_page_has_the_same_form` holds it:
+
+1. `# <name in the menu>`
+2. One paragraph: what the tool is for and what it gives.
+3. `## What goes in`, `## Steps` (numbered; names of controls in bold or as a link to the control),
+   `## Results` or `## Problems` (at least one), further sections as needed.
+4. `## Learn more` last: links to `docs/` (theory, manual, guide), works cited by `{cite}`.
+
+A link to a section of a documentation page names its heading (`page.md#txtcsv`), not a `(label)=`:
+the web page resolves labels only on their own. Links to `okf/` and to source files are refused: a
+user has neither.
+
+**A tour** has at most 420 characters per step, plain titles, one thing to do per step and ends with
+a result the user can recognise. Three faults made tours stop:
+
+* a step waited (`await`) for something that is already done, for example a page that is open or
+  data that the example loaded. Such a step has no `await`;
+* a target that is only there in **Advanced** or after another choice. Name the control that is always
+  there, or let the step before show the page;
+* a job that needs files the sweep does not have. A tool that needs a burst run brings **Load
+  example** (a simulated run with a known answer).
+
+The translations of a tour are keyed by the English text. A changed sentence needs new German
+and French texts, otherwise the step appears in English.
+
+**The tests**
+
+```bash
+pytest test/core/test_help_and_program_lead_to_each_other.py   # links both ways, form of the pages
+pytest test/test_plugin_help_guide_seam.py                     # a tool without help or tour, targets
+pytest test/native_emtk/test_help_from_the_main_window.py      # clicks from the window to the page and back
+CHISURF_E2E_DIR=<folder> pytest "test/e2e/test_click_all_plugins.py::test_guided_tour_reaches_its_last_step"
+```
+
+The last one opens all tools, does what each step asks and takes a picture of each step. It needs
+one to three minutes per tool.
 
 # Where to pick this up
 
