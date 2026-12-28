@@ -1,7 +1,14 @@
-# PSF calculator
+# PSF Calculator
 
-Computes the three-dimensional point-spread function of a microscope objective
-and shows it as a volume you can orbit.
+Compute how large and what shape the focus of a microscope objective is (point-spread function, PSF), for a given aperture, wavelength and polarization.
+
+## Steps
+
+1. Enter the [NA](chisurf:tool/psf_calculator#na) of the objective, the [refractive index](chisurf:tool/psf_calculator#n_immersion) of the immersion medium and the wavelength (nm).
+2. Choose the [optical model](chisurf:tool/psf_calculator#model). Use *Vectorial* above NA 1.0.
+3. Choose the [polarization](chisurf:tool/psf_calculator#polarization).
+4. Turn the [volume](chisurf:tool/psf_calculator#volume_view) with the mouse and read the widths.
+5. Set [Quality](chisurf:tool/psf_calculator#quality) to *Full* before you use a number, and [export](chisurf:tool/psf_calculator#Export) the volume.
 
 ## Which optical model?
 
@@ -52,7 +59,7 @@ volume and is what live editing runs on; Full takes about five times longer.
 At the defaults the two agree on the widths to within 1 nm; switch to Full once
 the parameters are settled and before exporting.
 
-## Reading the display
+## Results
 
 The **3-D PSF** window draws the volume as isosurfaces (marching cubes in
 chimol) at three fractions of the peak: the **threshold** shell, the
@@ -80,10 +87,9 @@ The **Export .npy** and **Export .tif** buttons write the computed volume in eit
 
 The TIFF records the lateral pixel size in the resolution tags and the z step as
 the ImageJ `spacing`, so a line profile reads out in nanometres rather than
-pixels. Both write whatever is currently computed — set **Quality** to **Full**
-first if the file is going anywhere but the bin.
+pixels. Both write what is computed at the moment; set **Quality** to **Full** first.
 
-Headless, the same two formats come from the model directly:
+The same from a script:
 
 ```python
 from chisurf.plugins.calculator.psf_calculator.core import PSFModel
@@ -94,19 +100,14 @@ model.compute()
 model.save(f"{model.export_basename()}.tif")
 ```
 
-## Further reading
+## Problems
 
-* [The point-spread function](docs/concepts/point_spread_function.md) — the
-  theory: Airy pattern, Richards–Wolf focus, polarization, sampling
-* [The PSF calculator guide](docs/guides/72_psf_calculator.md) — the workflow,
-  each setting, export and the headless API
-* [10.1098/rspa.1959.0200](https://doi.org/10.1098/rspa.1959.0200) — Richards &
-  Wolf, *Proc. R. Soc. A* **253**, 358 (1959): the vectorial diffraction
-  integral this implements
-* The volumes come from the TTTR library's optical models
-  (`tttrlib.CLSMSuperRes.psf_volume`), whose super-resolution guide covers the
-  methods that consume them
-* [10.1364/OPTICA.399600](https://doi.org/10.1364/OPTICA.399600) — SOFISM, one
-  consumer of these PSFs
-* [10.1038/s41566-025-01695-0](https://doi.org/10.1038/s41566-025-01695-0) —
-  s²ISM, which needs a PSF model rather than deriving one from the data
+- The width in the experiment is larger than computed: normal by 10 to 30 %. The beam does not fill the back aperture evenly, and the refractive index of the sample differs from that of the immersion medium. Measure it with [PSF Determination](chisurf:tool/psf_determination).
+- The computed PSF is that of the excitation. The detection volume of a confocal microscope also depends on the pinhole.
+
+## Learn more
+
+- Introduction: [Introduction to imaging](docs/getting_started/intro_imaging.md)
+- Theory: [The point-spread function: what a focused lens actually makes](docs/concepts/point_spread_function.md)
+- Guide: [The PSF calculator: the focus your objective actually makes](docs/guides/72_psf_calculator.md)
+- Literature: [10.1098/rspa.1959.0200](https://doi.org/10.1098/rspa.1959.0200); [10.1364/OPTICA.399600](https://doi.org/10.1364/OPTICA.399600); [10.1038/s41566-025-01695-0](https://doi.org/10.1038/s41566-025-01695-0)

@@ -138,11 +138,10 @@ frames all of it again.
 
 ---
 
-## Further reading
+## Learn more
 
-* [Optical saturation in FCS](docs/concepts/fcs_saturation.md)
-* [FCS saturation and focal-volume expansion (guide)](docs/guides/56_fcs_saturation.md)
-* [Correlation and FCS basics](docs/concepts/fcs_correlation.md)
-* {cite}`widengren1995`
-* {cite}`widengren2000`
-* {cite}`gregor2005`
+- Introduction: [Introduction to fluorescence correlation spectroscopy](docs/getting_started/intro_fcs.md)
+- Theory: [Optical saturation in FCS](docs/concepts/fcs_saturation.md)
+- Theory: [FCS: the correlation curve and its models](docs/concepts/fcs_correlation.md)
+- Guide: [FCS saturation and focal-volume expansion](docs/guides/56_fcs_saturation.md)
+- Literature: {cite}`widengren1995`; {cite}`widengren2000`; {cite}`gregor2005`

@@ -1,10 +1,15 @@
-# Phasor calculator — where a lifetime lands on the phasor plot
+# Phasor Calculator
 
-A data-free phasor plot. It draws the **universal semicircle** and the reference
-geometry you expect to see in a measurement, at the frequency and harmonic you
-choose. Nothing is loaded and nothing is written.
+See where a lifetime, a mixture or a donor with FRET lies on the phasor plot at the frequency of your laser, before you measure or while you read a measurement. Nothing is loaded and nothing is written.
 
-## Reading the plot
+## Steps
+
+1. Set the [Frequency](chisurf:tool/phasor_calculator#frequency) to the repetition rate of the laser. The [Harmonic](chisurf:tool/phasor_calculator#harmonic) multiplies it.
+2. Enter the [lifetimes](chisurf:tool/phasor_calculator#taus) you expect, in ns.
+3. Add what you want to compare: the [FRET trajectory](chisurf:tool/phasor_calculator#show_fret), or two components and the [fraction](chisurf:tool/phasor_calculator#frac1) of photons of the first.
+4. Change the frequency or the harmonic until the points you want to tell apart are far from each other.
+
+## Results
 
 - A **single exponential** of lifetime τ sits on the semicircle at
   g = 1/(1+(ωτ)²), s = ωτ/(1+(ωτ)²), with ω = 2π · frequency · harmonic. Short
@@ -15,10 +20,10 @@ choose. Nothing is loaded and nothing is written.
   **iso-phase** ray, τM = √(1/(g²+s²) − 1)/ω along the **iso-modulation** arc.
   They are equal on the circle; inside it τφ < τM.
 
-## The controls
+## Settings
 
 - **Frequency**, **Harmonic** — use the laser repetition rate; the harmonic
-  multiplies it. Aim for nωτ ≈ 1 for the lifetimes you want to separate.
+  multiplies it. Lifetimes near τ = 1/(2π · frequency · harmonic) are separated best: 4 ns at 40 MHz.
 - **Lifetimes (ns)** — reference points; their g, s are listed in the **Reference lifetimes** table.
 - **Iso-lifetime grid**, **Lifetime ticks**, **Polar grid** — reading aids.
 - **FRET trajectory**, **Donor τ0** — a mono-exponential donor quenched as
@@ -27,12 +32,16 @@ choose. Nothing is loaded and nothing is written.
 - **Two-component line**, **g1 s1 g2 s2**, **Mixing region**, **Fraction c1** —
   two component phasors, their chord and the mixture at a photon fraction.
 - **Cursor** — a circular gate outline, as used for selecting pixels in
-  Pixel Phasor.
+  [Phasor-FLIM](chisurf:tool/img_pixel_phasor).
 
-## Further reading
+## Problems
 
-- [The phasor calculator guide](docs/guides/77_phasor_calculator.md) — every
-  setting, reading the output, and the headless equivalents.
-- [FLIM and the phasor approach](docs/concepts/imaging_flim_phasor.md) — the
-  transform, harmonics, apparent lifetimes, unmixing and IRF calibration.
-- {cite}`digman2008`
+- A measured point does not lie where the calculator puts it: a measurement needs the correction with its instrument response first, and the same frequency.
+- The fraction is a fraction of photons, not of molecules: a component with half the lifetime at the same number of molecules gives half the photons.
+
+## Learn more
+
+- Introduction: [Introduction to imaging](docs/getting_started/intro_imaging.md)
+- Theory: [FLIM and the phasor approach](docs/concepts/imaging_flim_phasor.md)
+- Guide: [The phasor calculator: where a lifetime lands before you measure it](docs/guides/77_phasor_calculator.md)
+- Literature: {cite}`digman2008`
