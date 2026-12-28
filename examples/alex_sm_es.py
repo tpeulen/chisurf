@@ -35,6 +35,7 @@ import numpy as np
 import tttrlib
 from tttrlib import apparent_es, corrected_es
 
+from chisurf.core.fluorescence.excitation.alex import alex_stream_masks, auto_alex_windows
 from chisurf.core.fluorescence.fret.calibration import CalibrationParameters
 from chisurf.core.fluorescence.simulation.alex_sm import (
     ALEX_PERIOD,
@@ -44,12 +45,7 @@ from chisurf.core.fluorescence.simulation.alex_sm import (
     RED_WINDOW,
     simulate_alex_sm,
 )
-from chisurf.plugins.tttr.ptu_alex_creator.core import (
-    alex_stream_masks,
-    apply_alex,
-    auto_alex_windows,
-    load,
-)
+from chisurf.plugins.tttr.ptu_alex_creator.core import apply_alex, load
 
 
 def alex_counts_per_burst(tttr, bursts, windows):
