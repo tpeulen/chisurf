@@ -791,7 +791,7 @@ class Bursts:
     @staticmethod
     def _repool(pooled: dict[str, Any], baseline_quantile: float) -> dict[str, Any]:
         """Recompute IRF and prompt from summed raw histograms (multi-file pooling)."""
-        from chisurf.core.fluorescence.tcspc.irf import detect_rising_edge
+        from chisurf.core.fluorescence.tcspc.irf import prompt_channel
 
         q = float(np.clip(baseline_quantile, 0.0, 1.0))
         for est in pooled.values():
@@ -802,7 +802,7 @@ class Bursts:
                 total = irf.sum()
                 est.irf = irf / total if total > 0 else irf
                 est.baseline_per_bin = baseline
-                est.prompt_ns = float(est.time_ns[detect_rising_edge(raw, smooth=5)])
+                est.prompt_ns = float(est.time_ns[prompt_channel(raw, smooth=5)])
         return pooled
 
     def __len__(self) -> int:

@@ -43,7 +43,7 @@ from chisurf.core.fluorescence.burst.background import (
 )
 from chisurf.core.fluorescence.burst.burst import burst_filter
 from chisurf.core.fluorescence.channels import channel_mask
-from chisurf.core.fluorescence.tcspc.irf import detect_rising_edge
+from chisurf.core.fluorescence.tcspc.irf import prompt_channel
 
 __all__ = [
     "DetectorIrfBackground",
@@ -83,7 +83,7 @@ class DetectorIrfBackground:
     time_ns : numpy.ndarray
         Micro-time axis (ns) for ``irf`` / ``irf_raw``.
     prompt_ns : float
-        Rising-edge (prompt) position of the IRF, in ns.
+        Position of the maximum of the IRF (the prompt), in ns.
     baseline_per_bin : float
         Flat dark-count level (counts per micro-time bin) subtracted to form ``irf``.
     n_background_photons : int
@@ -536,7 +536,7 @@ def extract_irf_background(
         scatter is a localised peak, so a low quantile (default 0.2) is a robust
         floor. The floor is subtracted before normalising the IRF.
     smooth : int
-        Box-smoothing width for the rising-edge (prompt) detection.
+        Channels averaged to find the prompt, the maximum of the IRF.
     bg_binsize_ms, bg_tail_fraction, bg_min_counts
         Passed through to
         :func:`~chisurf.core.fluorescence.burst.background.estimate_background_from_interphoton_times`.
@@ -611,7 +611,7 @@ def extract_irf_background(
             total = irf.sum()
             if total > 0:
                 irf = irf / total
-            prompt_ns = float(time_ns[detect_rising_edge(irf_raw, smooth=smooth)])
+            prompt_ns = float(time_ns[prompt_channel(irf_raw, smooth=smooth)])
         else:
             baseline = 0.0
             irf = np.zeros(n_bins, dtype=float)

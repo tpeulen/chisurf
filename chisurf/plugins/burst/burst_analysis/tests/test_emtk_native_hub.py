@@ -316,6 +316,19 @@ def test_send_to_mle_reaches_the_mle_step(hub, files):
     assert hub.context.irf_background_patterns == patterns
 
 
+def test_the_irf_step_bins_like_the_fit_it_feeds(hub, files):
+    """At its own default of 1 the patterns had 8192 channels, the decays 256: nothing was fitted."""
+    drv = walk_to_bursts(hub, files)
+    hub.setup_model.data["tttr_reading"]["micro_time_binning"] = 32
+    hub.setup_model.changed()
+    drv.draw(2)
+    for role in ("mle", "irf_bg"):
+        hub.select(role)
+        drv.draw(2)
+    assert hub.children["mle"].model.session.template.micro_time_binning == 32
+    assert hub.children["irf_bg"].model.micro_time_binning == 32
+
+
 def test_guide_steps_point_at_real_controls(hub):
     steps = json.loads((GUI / "guide.json").read_text(encoding="utf-8"))["steps"]
     drv = Driver(hub, (1200, 800))
