@@ -500,7 +500,10 @@ Open on these pages, each with what to do:
   the data, negative when mixing came before zero; before mixing the scheme rests at its starting
   concentrations; the readers give sqrt(y) errors, which is wrong for a voltage trace.
 - **Self-test.** `getting_started/index.md` (label `getting-started-self-test`) describes
-  `python -m chisurf --self-test`. It is on `release-prep` (3740eac72), not yet on this branch.
+  `python -m chisurf --self-test`. The self-test came into `release-merge` on 28 Dec (merge
+  f2052dd25), after the last merge into this branch. The text was compared with
+  `chisurf/startup/self_test.py` of that state: the six kinds of checks, the words `ok` and
+  `FAILED`, the last line `ChiSurf works`, the exit code. Not run by me.
 - No Model summary yet: `fret`, `smfret_bursts`, `accurate_fret`, `pda2c`, `pda3c`, `bva`,
   `burst_2cde`, `imaging_flim_phasor`, `number_and_brightness`, `image_correlation`, `pch_fida`,
   `accessible_volume`, `h2mm`, `mfd_fitting`, `fret_lines`, `maximum_entropy`,
