@@ -427,7 +427,12 @@ class Pda2cReader(ExperimentReader):
             Two-colour order ``(green, red)``, one entry per micro-time range of the colour;
             three-colour order ``F_BB, F_BG, F_BR, F_GG, F_GR``.
         """
-        if int(getattr(self, "n_colors", 2)) >= 3:
+        n = 3 if int(getattr(self, "n_colors", 2)) >= 3 else 2
+        if len(self.channels) < n:
+            raise ValueError(
+                f"{n} colours need {n} groups of detection channels, got {len(self.channels)}"
+            )
+        if n == 3:
             blue_excitation = self._micro_time_range(0)
             green_excitation = self._micro_time_range(1)
             blue, green, red = (list(c) for c in self.channels[:3])
@@ -541,6 +546,7 @@ class Pda2cReader(ExperimentReader):
             "micro_time_ranges": self.micro_time_ranges,
             "minimum_number_of_photons": int(minimum_number_of_photons),
             "minimum_time_window_length": float(minimum_time_window_length),
+            "segmentation": self.segmentation,
         }
         meta_all = {
             "pda3c": payload,
@@ -567,8 +573,10 @@ class Pda2cReader(ExperimentReader):
     ):
         """Return per-burst photon counts for the three-colour model.
 
-        Bursts are the time windows ``get_ranges_by_time_window`` finds, using
-        the same ``minimum_time_window_length`` / ``minimum_number_of_photons``
+        With :attr:`segmentation` ``"time-bins"`` the observations are the bins of
+        :meth:`time_binned_histograms` with at least the minimum number of photons in the
+        detection windows. Else they are the time windows ``get_ranges_by_time_window``
+        finds, using the same ``minimum_time_window_length`` / ``minimum_number_of_photons``
         settings as the two-colour path.
 
         **The two paths do not select identical bursts.** Measured on
@@ -600,6 +608,11 @@ class Pda2cReader(ExperimentReader):
             ``(n_bursts, n_detection_windows)`` counts, columns ordered as
             :meth:`detection_windows`.
         """
+        windows = self.windows_in_data(tttr_data)
+        if self.segmentation == "time-bins":
+            return self._time_binned_counts(
+                tttr_data, windows, minimum_number_of_photons, minimum_time_window_length
+            )
         ranges = np.asarray(
             tttr_data.get_ranges_by_time_window(
                 minimum_time_window_length,
@@ -609,7 +622,6 @@ class Pda2cReader(ExperimentReader):
             ),
             dtype=np.int64,
         )
-        windows = self.windows_in_data(tttr_data)
         if ranges.size < 2:
             return np.zeros((0, len(windows)))
         ranges = ranges.reshape(-1, 2)
@@ -632,6 +644,31 @@ class Pda2cReader(ExperimentReader):
             # silently loses the last photon of every burst.)
             counts[:, index] = cumulative[stops + 1] - cumulative[starts]
         return counts
+
+    @staticmethod
+    def _time_bins(tttr_data, window_length: float) -> np.ndarray:
+        """The number of the fixed time bin of *window_length* seconds each photon is in."""
+        macro = np.asarray(tttr_data.macro_times, dtype=np.float64)
+        ticks = float(window_length) / float(tttr_data.header.macro_time_resolution)
+        # Consecutive and abutting by construction: no window is missed and none overlaps.
+        return ((macro - macro[0]) / ticks).astype(np.int64)
+
+    def _time_binned_counts(
+        self, tttr_data, windows: list, minimum_number_of_photons: int, window_length: float
+    ) -> np.ndarray:
+        """Counts per detection window (columns) of the fixed time bins with enough photons."""
+        if len(tttr_data) == 0:
+            return np.zeros((0, len(windows)))
+        index = self._time_bins(tttr_data, window_length)
+        routing = np.asarray(tttr_data.routing_channels)
+        micro = np.asarray(tttr_data.micro_times)
+        counts = np.zeros((int(index[-1]) + 1, len(windows)))
+        for column, (channels, (low, high)) in enumerate(windows):
+            mask = np.isin(routing, channels) & micro_time_mask(
+                micro, [(low, high)], inclusive=True
+            )
+            counts[:, column] = np.bincount(index[mask], minlength=counts.shape[0])
+        return counts[counts.sum(axis=1) >= int(minimum_number_of_photons)]
 
     def windows_in_data(self, tttr_data) -> list:
         """:meth:`detection_windows` with the micro-time ranges in *tttr_data*'s channels.
@@ -733,13 +770,8 @@ class Pda2cReader(ExperimentReader):
                 np.zeros(n_max + 1),
                 np.zeros(0, dtype=np.int64),
             )
-        resolution = float(tttr_data.header.macro_time_resolution)
-        bin_width = float(window_length) / resolution  # in macro-time ticks
         routing = np.asarray(tttr_data.routing_channels)
-
-        # Bin index of every photon. Consecutive and abutting by construction,
-        # so no window is missed and none overlaps.
-        index = ((macro - macro[0]) / bin_width).astype(np.int64)
+        index = self._time_bins(tttr_data, window_length)
         n_bins = int(index[-1]) + 1
 
         in_1 = np.isin(routing, np.asarray(channels_1))
