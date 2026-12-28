@@ -3,7 +3,7 @@ type: Playbook
 title: UI coverage before the prerelease
 description: Which window, control, computation and guide was exercised, with what result, what was fixed and what is left; how to run it again.
 tags: [testing, ui, e2e, release]
-timestamp: '2026-12-25T00:00:00Z'
+timestamp: '2026-12-28T00:00:00Z'
 ---
 
 # What this page answers
@@ -13,10 +13,6 @@ by `test/e2e/coverage_table.py` from the results of the sweeps; the last column 
 
 # Not covered
 
-* **Guides to their end.** Three guides were run to the last step (`fcs_channel_preset`,
-  `synthetic_decay`, `table_viewer`). Of all others the sweep follows the introduction and the first
-  step that waits for an action (column *Guide*); whether the later steps can be done was not tested
-  tool by tool.
 * **Instruments.** The acquisition window ran on its simulator only. No laser, camera, scanner,
   shutter or photon counter was opened.
 * **Network.** Zenodo upload and token test, the spectra download, the updater's download, the
@@ -30,6 +26,25 @@ by `test/e2e/coverage_table.py` from the results of the sweeps; the last column 
   `lang_fr-*` in the sweep, not every tool.
 * **Texts of the controls** were read by eye for about two thirds of the tools; for the rest only the
   sweep's own check (clipped, overlapping, without tooltip) speaks.
+
+# Guides to their end (28 December 2026)
+
+All 126 tools with a guided tour were walked from the first step to the last on Linux
+(`test_guided_tour_reaches_its_last_step`): the test does what each step asks, loads the example,
+types the value the step names, waits for the result and takes a picture of every step.
+
+* 125 tours can be finished. `burst_analysis` needs the captions of the interface branch.
+* The faults found: steps that waited for something already done, controls that exist only in
+  Advanced or after another choice, choices the text left open although the next steps need one
+  (the measurement type and the mode of `acq`), tools without data of their own to try, and one
+  example described with numbers it does not have (`acq`: 0.25 and 0.75, not 0.2 and 0.8).
+* A measurement that runs until the user presses Stop is watched for 25 s and stopped by the tour
+  itself. A tour that starts such a run needs a step that ends it.
+* What the test does not see: whether the text is right. The numbers a text gives for its
+  example have to be compared with the picture of the step; `acq` was wrong and nothing failed.
+
+The rules of a tour are in
+[Help buttons and guided tours](../subsystems/gui-help-and-guides.md).
 
 # How it was run
 
