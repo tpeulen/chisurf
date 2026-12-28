@@ -127,9 +127,10 @@ def test_the_synthesiser_is_fast_enough_to_run_at_load_time():
     """A track that takes a second to build is a second of frozen window."""
     import time
 
-    start = time.perf_counter()
+    # Processor time of this thread: on a busy machine the wall clock counts the others' work, too.
+    start = time.thread_time()
     for track in TRACKS.values():
         audio.render_track(track)
-    spent = time.perf_counter() - start
+    spent = time.thread_time() - start
     assert spent < 2.0, spent
     assert math.isfinite(spent)

@@ -196,7 +196,6 @@ range               chisurf/server/jobs.py  1  # a value interval or id join, no
 range               chisurf/startup/services.py  1  # a value interval or id join, not a data range
 hdf5                docs/concepts/imaging_flim_phasor.md  1  # documents an HDF5 file feature that still exists; strike when the feature goes
 detector            docs/concepts/kappa2_orientation.md  1  # a colour of something drawn or a current UI label; reword with the UI
-bg                  docs/concepts/pda2c.md  3  # PDA model parameter names BG/BR are stored in fits; rename needs a fit migration
 hdf5                docs/concepts/photon_container.md  3  # documents an HDF5 file feature that still exists; strike when the feature goes
 hdf5                docs/development/emtk_interaction_testing.md  1  # legacy manual / literature record / process notes, not current UI
 hdf5                docs/development/licenses.json  3  # legacy manual / literature record / process notes, not current UI

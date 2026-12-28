@@ -172,3 +172,35 @@ def test_smooth_edge_cases():
     assert dt.smooth(np.array([]), 2).size == 0
     # The input is not modified in place.
     assert np.array_equal(x, np.arange(10.0))
+
+
+def test_bin_count_leaves_out_what_is_below_the_range():
+    """A value below ``bin_min`` was counted into a bin near the top of the histogram."""
+    bins, counts = dt.bin_count(np.array([0, 10]), bin_width=16, bin_min=1000, bin_max=4095)
+    assert counts.sum() == 0
+    bins, counts = dt.bin_count(np.array([0, 1000, 1001, 4090, 9999]), 16, 1000, 4095)
+    assert counts.sum() == 2  # 4090 is nearer to 4096, the end of the range
+    assert list(counts[:2]) == [1, 1] and list(bins[:2]) == [992, 1008]
+
+
+def test_align_x_spacing_interpolates():
+    """The slope had the wrong sign, and the last point was a mean of the tail."""
+    x = np.arange(0.0, 5.0)
+    template = np.array([0.6, 1.7, 2.8])
+    (x1, y1), (x2, y2) = dt.align_x_spacing((template, np.zeros(3)), (x, 2 * x + 1))
+    np.testing.assert_array_equal(x1, x2)
+    np.testing.assert_allclose(y2, 2 * template + 1)
+    np.testing.assert_array_equal(y1, np.zeros(3))
+    (x1, y1), (x2, y2) = dt.align_x_spacing((x, 2 * x + 1), (template, np.zeros(3)))
+    np.testing.assert_allclose(y1, 2 * template + 1)
+    assert x1.size == x2.size == 3
+
+
+def test_a_histogram_without_a_range_is_refused():
+    """Limits left out, or the wrong way round, gave a histogram of zeros."""
+    values, weights = np.array([1.0, 2.0, 3.0]), np.ones(3)
+    with pytest.raises(ValueError, match="upper limit above the lower"):
+        dt.histogram1D(values, weights, 5, tth_max=1.0, tth_min=3.0)
+    edges, counts = dt.histogram1D(values, weights, 5, tth_max=3.0, tth_min=1.0)
+    np.testing.assert_allclose(edges, [1.0, 1.5, 2.0, 2.5, 3.0])  # lower edges
+    np.testing.assert_allclose(counts, [1.0, 0.0, 1.0, 0.0, 1.0])

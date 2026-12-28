@@ -83,6 +83,7 @@ def write_burst_folder(
         describe_tttr_source,
         write_analysis_manifest,
     )
+    from chisurf.plugins.core.formats.staging import save_tttr
 
     start_stop = np.asarray(bursts, dtype=np.int64).reshape(-1, 2)
     if start_stop.size == 0:
@@ -103,7 +104,7 @@ def write_burst_folder(
     directory = pathlib.Path(directory)
     directory.mkdir(parents=True, exist_ok=True)
     source = directory / f"{stem}{suffix}"
-    tttr.write(str(source))
+    save_tttr(tttr, source)
 
     analysis = directory / ANALYSIS_NAME
     bur_dir = analysis / "bi4_bur"

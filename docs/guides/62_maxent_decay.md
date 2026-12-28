@@ -11,6 +11,22 @@ This guide runs the **MaxEnt decay** tool to recover a *distribution* of decay
 times — or of distances — instead of two or three exponential components. The
 theory is in {ref}`concept-maximum-entropy`.
 
+:::{admonition} At a glance
+:class: tip
+**Aim.** See which distribution of lifetimes, or of distances, a decay
+supports, and how much of it the regularization weight decides.
+
+**Data.** A decay histogram and the instrument response measured with it.
+Without data of your own: **Load example** loads a simulated decay of two
+lifetimes and its response.
+
+**Time.** About 10 minutes. The example is solved in a few seconds.
+
+**Result.** The distribution with its error band and a table of mean, width
+and peaks with their errors; the numbers of the example are in
+[Check your result](#check-your-result).
+:::
+
 **Open it:** *Spectroscopy → Decay → MaxEnt MEM*, or on its own with
 `python -m chisurf.emtk --plugin maxent_decay`.
 
@@ -53,8 +69,16 @@ Two ways lead in:
 - From a fit: **Refresh** lists the fits of the session. Choose one and press **Fit**. Decay, fit
   range, response, background and grid follow it.
 
-**Load example** loads a simulated decay and solves it. Always use a measured response: without one the
-tool assumes an infinitely short pulse.
+**Load example** loads a simulated decay and its response and solves it (1.0 ns, 60 %, and
+4.5 ns, 40 %; see [Check your result](#check-your-result)).
+
+Always use a measured response. Without one the tool assumes a pulse in the first channel and
+says so in yellow under the name of the decay: *No response is loaded: a pulse in the first
+channel is assumed. Pick the measured response together with the decay.*
+
+With **Periodic convolution** on, the model adds the light that earlier pulses leave in the
+window. **Period (ns)** must then be the pulse separation of the measurement. Leave it off for a
+decay of a single pulse, such as the example.
 
 An instrument response taken on a different day, at a different count rate, or
 after an optical adjustment no longer matches the data — and the mismatch does
@@ -159,7 +183,7 @@ compare with repeated decays: {ref}`concept-maximum-entropy`, *Error bars*.
 
 **Save** writes the result out; **JSON** edits the run configuration.
 
-## Headless
+## From a script
 
 ```python
 from chisurf.plugins.fluorescence_decay.maxent_decay.api.helpers import (
@@ -177,6 +201,34 @@ print(result["chisq"], result["S"])
 The same analysis is available as the `csc maxent-decay` CLI, and the plugin ships
 worked notebooks for both modes under its `notebooks/` folder
 (`maxent_lifetime_example.ipynb`, `maxent_fret_example.ipynb`).
+
+## Check your result
+
+**Load example** loads a decay of two lifetimes, 1.0 ns (60 % of the
+amplitude) and 4.5 ns (40 %), simulated with 240 000 photons in 400 channels
+of 0.05 ns, 2 counts of background per channel and a Gaussian response at
+2.0 ns with a standard deviation of 0.15 ns. With the settings as they are
+($\nu$ = 0.001, 192 lifetimes from 0.01 to 6 ns) the distribution has two
+maxima, at 1.01 and 4.53 ns, $\chi^2_r$ is 1.09, and the table reads:
+
+| **Result** | **Value ± error** | Simulated |
+| --- | --- | --- |
+| **Mean lifetime** | 2.41 ± 0.02 ns | 2.40 |
+| **Mean lifetime, weighted by intensity** | 3.64 ± 0.02 ns | 3.63 |
+| **Width (standard deviation)** | 1.72 ± 0.01 ns | 1.71 |
+| **Peak 1: mean** | 1.02 ± 0.02 ns | 1.0 |
+| **Peak 1: share of the amplitude** | 60.5 ± 0.6 % | 60 |
+| **Peak 2: mean** | 4.54 ± 0.04 ns | 4.5 |
+| **Peak 2: share of the amplitude** | 39.5 ± 0.6 % | 40 |
+
+The last digit can differ between versions of the solver.
+
+One decay is one draw of the noise. Over 60 other draws of the same decay the
+medians were 0.95 ns, 61 % and 4.50 ns, with standard deviations of 0.15 ns,
+4.5 % and 0.08 ns, and $\chi^2_r$ lay between 0.81 and 1.18. The stated
+errors differ from draw to draw (0.02 to 0.6 ns for the two means); the
+simulated value lay within two stated errors in 97 to 98 % of the draws. Two
+peaks were listed in all 60.
 
 ## See also
 

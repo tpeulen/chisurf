@@ -50,7 +50,7 @@ start, open the measurement, apply its detector definition and **Compute** again
 Extraction on the 130,507-photon known-prompt stream with a clean
 reader definition. The histogram peak is near 2 ns; the **Prompt** column
 reports rising-edge positions of 1.968 and 1.941 ns. Estimated background
-rates near 1.993 kHz do not exactly recover the authored 2.5 kHz input.
+rates near 1.993 kHz do not exactly recover the simulated 2.5 kHz input.
 ```
 
 The **Burst IRF & Background** tool estimates detector patterns from photons
@@ -74,7 +74,7 @@ histogram, raw photon micro-times and physical header clock remain unchanged.
 Set binning in the detector definition so every tool reading it
 agrees.
 
-For a Qt-free extraction, save the following as `irf_background.py` and run
+For an extraction from a script, save the following as `irf_background.py` and run
 `pixi run -e test python irf_background.py`:
 
 ```python
@@ -106,7 +106,7 @@ workflow’s receiver; standalone use reports when that receiver is unavailable.
 
 The `burst_mle_analysis` plugin fits the selected registered lifetime model per burst per
 detector using tttrlib's C++ maximum-likelihood estimator (the Maus-2001 `2I*`
-`Fit23`, `PhotonMLE`, and the `Fit24`/`Fit25` variants), wrapped by one Qt-free harness:
+`Fit23`, `PhotonMLE`, and the `Fit24`/`Fit25` variants), behind one class that needs no window:
 
 ```python
 from chisurf.core.fluorescence.mle import DecayMLE, DecayMLESettings, assemble_vv_vh
@@ -140,8 +140,8 @@ second argument to `DecayMLE` to switch; `fit.parameter_names` always reports th
 matching parameter order, and `fixed=` pins individual parameters.
 
 The IRF and background can come directly from the non-burst photons (see
-[Background rates](15_background_rates.md)); the same harness drives the
-pixel-wise image MLE. Batch fits run off the UI thread and export per-burst
+[Background rates](15_background_rates.md)); the same class drives the
+pixel-wise image MLE. Batch fits run in the background and export per-burst
 tables that open in ndxplorer.
 
 ### The Burst MLE tool
@@ -170,7 +170,8 @@ normalised over its bins (`DecayMLESettings.fit_window`). The MLE decay models
 normalise over every bin they are given, and with the bins outside the window
 merely zeroed they read them as observed zeros, pushed the model's tail (1.5 %
 of a 4 ns decay cut at 18 ns) into the window and bent the fit: a reference dye
-fitted at χ²ᵣ 3.6 instead of 1.5, the DNA13bp_3 bursts at 14.6 instead of 5.9.
+fitted at χ²ᵣ 3.6 instead of 1.5, the bursts of a measured FRET sample (a
+double-labelled DNA, called the DNA sample below) at 14.6 instead of 5.9.
 **Min photons** (default 5) is the fewest photons a burst needs in the fit
 window to be fitted.
 
@@ -188,7 +189,7 @@ check, not what is fitted.
 :name: fig-21-burst-mle-residuals
 :width: 100%
 
-Burst MLE on DNA13bp_3 (RVZMT150, G|G, IRF from Rh110, G 1.436 from Data
+Burst MLE on the DNA sample (G|G, IRF from Rh110, G 1.436 from Data
 Selection): a single lifetime (Fit23) on the summed decay of a FRET sample. The
 background (grey, flat) is the flat + scatter model: no stretch of this
 measurement is at the background level. χ²ᵣ = 14.8: one lifetime does not
@@ -199,7 +200,7 @@ describe a donor-only + FRET mix (below).
 
 The decay shown is the sum of every burst of the file. Fitting it with one
 lifetime checks the IRF, the shifts, G and the background only where the sample
-has one lifetime -- a reference dye. A FRET sample is a mix: on DNA13bp_3 the
+has one lifetime -- a reference dye. A FRET sample is a mix: on the DNA sample the
 summed G|G decay needs two lifetimes (1.24 ns, 49 %, and 3.74 ns, a diagnostic
 fit with shared VV/VH amplitudes and ρ 0.6 ns: χ²ᵣ 2.9, against 14.8 for Fit23),
 and it needs no IRF shift (0 bins best; ±0.5 bin raise χ²ᵣ to 4). Burst-wise
@@ -210,7 +211,7 @@ the model is still one lifetime per burst; the summed decay's single-lifetime
 :name: fig-21-burst-fit-steps
 :width: 100%
 
-DNA13bp_3, G|G: Fit23 on the summed decay as shipped (χ²ᵣ 27.7: G 1.000, the IRF
+The DNA sample, G|G: Fit23 on the summed decay as versions before release 26.1 fitted it (χ²ᵣ 27.7: G 1.000, the IRF
 cut at 2 % of its peak, the decay-shaped background, the window as zeroed bins),
 with G 1.436 (14.6), the window honoured (5.9), the IRF kept whole (6.2), and the
 flat + scatter background (14.9) -- the decay-shaped background had been a second
@@ -241,10 +242,10 @@ The reference dyes come from **Data Selection**, and only from there: a
 measurement brings the buffer, IRF and dye files of its folder into their rows
 (marked *found*; Rh110 to *Reference · green*, Alexa 647 to *Reference · red*), G
 and the confocal volume are computed from them and written into the setup, and
-Burst MLE reads what the rows hold -- it no longer picks files by name on its
+Burst MLE reads what the rows hold; it does not pick files by name on its
 own. A G computed after Burst MLE opened reaches it, and its shifts are
-calibrated again with it (that hand-over was lost for the step on screen: on
-DNA13bp_3 its G stayed 1.000 and the Rh110 reference fit 309).
+calibrated again with it. (With G left at 1.000 the Rh110 reference of the DNA
+sample fits at χ²ᵣ 309.)
 
 With a reference dye in Data Selection the IRF's time shift is calibrated
 before any fit, VV and VH on their own: the dye's decay is fitted with the IRF,
@@ -261,15 +262,16 @@ tooltip and in the calibration report.
 on the green pulse) and `R|R` are the same detector pair, and G, the IRF's shape
 and the SPAD timing belong to the detection side: both take the calibration on
 the red reference dye in the window that sees it (`R|R`'s), `R|G`'s IRF placed at
-the green pulse by the setup's PIE windows (RVZMT150: −250 bins). Before, each was
-fitted on its own -- `R|G` on the few Alexa 647 photons the green laser excites.
+the green pulse by the setup's PIE windows (−250 bins in the setup of the DNA
+sample). Fitted on its own, `R|G` would rest on the few Alexa 647 photons the
+green laser excites.
 
 **Fit parameters** ends with the detector's three time shifts, in Simple mode
 too: **IRF shift VV** and **IRF shift VH** (the IRF against the VV and the VH
 data, bins) and **Shift VV/VH** (the VH decay against the VV decay, whole bins,
 applied to data, IRF and background). *Start* is the calibration (0 without a
 reference dye), *Fixed* is ticked, *Result* is what the fit used; hover a row for
-where the start came from ("calibrated on Rh110 (Rh110_thick_1.ptu) on G|G, χ²ᵣ
+where the start came from ("calibrated on Rh110 (*file name*) on G|G, χ²ᵣ
 1.40", or "set by hand"). Typing a start refits at once and replaces the
 calibration until **Reset shifts** (shown under the table when a shift was set);
 unticking *Fixed* lets the fit refine the shift within ±0.5 bin (±1 for Shift
@@ -287,9 +289,9 @@ registry does not have yet; choosing PhotonMLE or Fit23 for `R|G` or `R|R` bring
 :name: fig-21-burst-mle-shift-rows
 :width: 100%
 
-DNA13bp_3 (RVZMT150) in Simple mode, G|G after **Fit bursts**: the three shift
+The DNA sample in Simple mode, G|G after **Fit bursts**: the three shift
 rows under the model's parameters, each started at its calibration on
-Rh110_thick_1 (VV +0.01, VH +0.00 bins; Shift VV/VH 0) and fixed.
+the Rh110 reference (VV +0.01, VH +0.00 bins; Shift VV/VH 0) and fixed.
 ```
 
 Then the reference dye is fitted with that IRF and **the burst model**: one
@@ -299,13 +301,13 @@ fixed, the rotation read from the dye and the detector's G, l1, l2
 G or the rotation is wrong, and every burst fit inherits it. The status line
 shows **reference fit χ²ᵣ**, the tooltip the same fit with G free (the G the
 reference asks for); ⚠ when the two disagree: apply Data Selection's G. On
-Rh110_thick_1 (bulk, 61 kHz) with the setup's G 1.000 it is 309 (G free: 1.428,
+the Rh110 reference of the DNA sample (bulk, 61 kHz) with the setup's G 1.000 it is 309 (G free: 1.428,
 χ²ᵣ 1.40); with Data Selection's G 1.436 it is 1.45. The IRF tool's **Reference
 fit** view draws it with its residuals; the calibration report keeps its χ²ᵣ,
 G and residuals.
 
-On the owner's session (DNA13bp_3 with Rh110_thick_1 and Alexa647_thick_1
-proposed beside it), each dye described once -- its IRF, its shifts and its
+On the measured session (the DNA sample with a Rh110 and an Alexa 647
+reference found beside it), each dye is described once -- its IRF, its shifts and its
 reference fit with one lifetime, rotation and initial anisotropy:
 
 | Detector | Dye | τ (ns) | ρ (ns) | r0 | G | Shifts VV / VH (bins) | χ²ᵣ |
@@ -313,7 +315,7 @@ reference fit with one lifetime, rotation and initial anisotropy:
 | G\|G | Rh110 | 4.00 (database) | 0.17 | 0.38 | 1.436 | +0.01 / +0.00 | 1.40 |
 | R\|R, R\|G | Alexa 647 | 1.16 (tail; database 1.0) | 1.04 | 0.15 | 1.564 | −0.00 / −0.00 | 1.66 |
 
-The `R|R`, `R|G` row holds only with RVZMT150's VV and VH routing channels of `R|R` in the right order: as
+The `R|R`, `R|G` row holds only with the VV and VH routing channels of `R|R` in the right order: as the setup was
 defined, Alexa 647's anisotropy starts at −0.10 -- its VV and VH are swapped --
 and Data Selection marks the red reference *VV/VH swapped?* (Burst MLE ⚠): G
 reads 0.629 and the reference fit 13.2 until the order is changed in step 0.
@@ -321,16 +323,16 @@ The 1.0 ns of the dye database (the Molecular Probes handbook, water) does not
 describe this measurement: both polarisations' tails give 1.15--1.16 ns, so that
 is used and said. The remaining 3 % between the tail-ratio G (1.564) and the G
 the fit asks for (1.511, χ²ᵣ 1.15) is the dye's slow rotation still in the tail.
-Before: the IRF deconvolved at 1.15 ns and the shifts fitted at 1.0 ns gave
-χ²ᵣ 31 and shifts of +0.55 / +0.47 bins that were no shifts at all.
+An IRF deconvolved at 1.15 ns with the shifts fitted at 1.0 ns gives
+χ²ᵣ 31 and shifts of +0.55 / +0.47 bins that are no shifts at all.
 
 ```{figure} figures/21_reference_fits_per_detector.png
 :name: fig-21-reference-fits-per-detector
 :width: 100%
 
-The reference fits of the three detectors on the owner's session, with the
-red VV and VH put in order: G|G on Rh110_thick_1 (χ²ᵣ 1.40); R|G and R|R one
-calibration on Alexa647_thick_1 in R|R's window (τ 1.16 ns, ρ 1.04 ns, r0 0.15,
+The reference fits of the three detectors on the measured session, with the
+red VV and VH put in order: G|G on the Rh110 reference (χ²ᵣ 1.40); R|G and R|R one
+calibration on the Alexa 647 reference in R|R's window (τ 1.16 ns, ρ 1.04 ns, r0 0.15,
 χ²ᵣ 1.66). Weighted residuals below.
 ```
 
@@ -338,8 +340,8 @@ calibration on Alexa647_thick_1 in R|R's window (τ 1.16 ns, ρ 1.04 ns, r0 0.15
 :name: fig-21-data-selection-vv-vh-swapped
 :width: 100%
 
-Data Selection with RVZMT150 as defined: Rh110 and Alexa 647 found beside
-DNA13bp_3, and the red reference marked *VV/VH swapped?* (its anisotropy starts
+Data Selection with the setup as it was defined: Rh110 and Alexa 647 found beside
+the DNA sample, and the red reference marked *VV/VH swapped?* (its anisotropy starts
 at −0.10; the tooltip says what to do).
 ```
 
@@ -347,7 +349,7 @@ at −0.10; the tooltip says what to do).
 :name: fig-21-irf-tool-reference-fit
 :width: 100%
 
-The IRF tool opened from Burst MLE's **IRF tool** on Rh110_thick_1: the
+The IRF tool opened from Burst MLE's **IRF tool** on the Rh110 reference: the
 **Reference fit** view, the dye fitted with the IRF deconvolved from it, the
 lifetime fixed at 4.00 ns and G 1.436, χ²ᵣ 1.45 (G free: 1.428, 1.40).
 ```
@@ -356,9 +358,9 @@ lifetime fixed at 4.00 ns and G 1.436, χ²ᵣ 1.45 (G free: 1.428, 1.40).
 :name: fig-21-reference-fit-steps
 :width: 100%
 
-Rh110_thick_1 fitted with Fit23 itself, τ 4.00 ns fixed: as shipped χ²ᵣ 269
+The Rh110 reference fitted with Fit23 itself, τ 4.00 ns fixed: as versions before release 26.1 fitted it, χ²ᵣ 269
 (G 1.000), with G 1.436 6.1, the window honoured 3.6, the IRF kept whole (no
-2 % level taken off it) 1.49; last, the reference fit Burst MLE now shows, 1.45.
+2 % level taken off it) 1.49; last, the reference fit Burst MLE shows, 1.45.
 What is left: a slight rise of VV late in the window (the dye's 4.02 ns from its
 tail against the database's 4.0 ns) and a bulk measurement at 61 kHz.
 ```
@@ -367,7 +369,7 @@ tail against the database's 4.0 ns) and a bulk measurement at 61 kHz.
 :name: fig-21-burst-mle-irf-auto
 :width: 100%
 
-The **IRF** tab on DNA13bp_3 with Rh110_thick_1.ptu in Data Selection's
+The **IRF** tab on the DNA sample with its Rh110 reference in Data Selection's
 reference-dye row: **IRF from** Auto took the reference dye (τ 4.02 ns from its
 tail, rotation 0.17 ns, deconvolved -- in the tooltip) and calibrated the IRF's
 time shift against it (VV +0.04, VH +0.06 bins, Rh110's 4.0 ns fixed). No IRF
@@ -434,16 +436,16 @@ In the pipeline the IRF of each detector is taken, in this order (Auto), from:
 
 1. **A reference dye of known lifetime** (Rh110, Rh6G, Fluorescein, Alexa488,
    Alexa647, Cy5; their lifetimes come from the dye database; a dye without one there, such as Cy5, has it fitted to its tail),
-   Data Selection's reference-dye row of the detector's colour. It comes first
-   (the owner's choice): it is measured in the same conditions as the sample.
+   Data Selection's reference-dye row of the detector's colour. It comes first:
+   it is measured in the same conditions as the sample.
    Each polarisation of its decay is the IRF convolved with the dye's rotating
    exponential, (1 + 2r(t))·exp(−t/τ) in VV and (1 − r(t))·exp(−t/τ) in VH; the IRF is recovered by Richardson–Lucy
    deconvolution of that kernel, τ fitted to the tail of VV + 2VH and the
    rotation read from VV and VH ([extracting the instrument
-   response](../concepts/irf_extraction.md)). The exact difference used before,
+   response](../concepts/irf_extraction.md)). The exact difference that versions before release 26.1 used,
    IRF[i] = D[i] − exp(−Δt/τ)·D[i−1], gave the noisy, broad hump of a single
    polarisation's rotation; on a simulated Rh110 its VV IRF was 0.12 ns early
-   and a 2.5 ns sample came out 2.63 ns (now 2.50 ns). Of several dyes, each
+   and a 2.5 ns sample came out 2.63 ns (with the deconvolution: 2.50 ns). Of several dyes, each
    detector takes the one with the most photons in its gate: Rh110 for
    `G|G`, Alexa647 for `R|G` and `R|R` of a PIE set-up. A colour
    without a reference dye falls through to the next source for that colour only.
@@ -487,7 +489,7 @@ fields): a noisy hump, cut off where the difference sank into its noise.
 A detector that a reference file shows nothing (a green dye in the red
 detectors after the red pulse) falls back to the next source. The **IRF** tab
 names the source of the selected detector. The scatter fraction **gamma** is
-fitted, not fixed: on DNA13bp_3.ptu a fixed gamma of 0.1 gave 2I* = 570 and a
+fitted, not fixed: on the DNA sample a fixed gamma of 0.1 gave 2I* = 570 and a
 free one 133. With the IRF from Rh110, 2I* was 87.
 
 #### Measured IRF, buffer, Opt, Save fit
@@ -524,7 +526,7 @@ the burst decay: the mean of the bins of the detector's gate before the prompt
 (before the IRF rises, less 3 bins; `decay_floor`), where nothing of this pulse
 has arrived; the scatter above the background's own floor is kept (`with_floor`,
 setting `floor_from_bursts`, on by default). Fewer than 8 such bins (a prompt at
-the gate's start) leave the rate's floor. On DNA13bp_3 G|G the floor before the
+the gate's start) leave the rate's floor. On the DNA sample, G|G, the floor before the
 prompt is 21 (VV) / 26 (VH) photons per bin, the rate gave 13.5 / 23; on the
 Rh110 reference the same fit (Fit23, ρ free) went from χ²ᵣ 2.40 to 1.21. The
 **Background (fit)** line of the plot is the background the model added (γ of
@@ -538,7 +540,7 @@ when no stretch is at the background level; the status line says why
 (`MleSession.background_info`, `strict_background`). On a simulation (1 kHz flat + scatter, dim molecules
 and bursts) the strict selection keeps 80 % of the time at 1.04 kHz with the
 buffer's shape, where the photons outside the bursts give 1.81 kHz and a decay.
-On DNA13bp_3 no stretch is at the background level: the sub-threshold molecules
+On the DNA sample no stretch is at the background level: the sub-threshold molecules
 are in the focus nearly all the time (their own long gaps give a 3.5 kHz
 "background"); at a local rate below 2.6 kHz, 3 % of the time, the flat floor
 falls to a fifth of the non-burst one -- that floor is the molecules'
@@ -577,7 +579,7 @@ weighs one photon.
 :width: 100%
 
 Left, simulated: the photons outside the bursts (blue) against the strict
-selection (orange) and the buffer that made them (dashed). Right, DNA13bp_3 G|G
+selection (orange) and the buffer that made them (dashed). Right, the DNA sample, G|G
 VV (no buffer measured): outside the bursts, the strict selection at its own
 rate, a stricter one (3 % of the time) and the flat + scatter model the fit uses.
 ```
@@ -649,7 +651,7 @@ rows = session.run_batch(max_workers=1)
 paths = session.export_results()
 ```
 
-Run the same script headlessly through `pixi run -e test python demo_fit.py`.
+Run the same script without a window through `pixi run -e test python demo_fit.py`.
 Use a fresh dedicated output directory for the demo. Its generated files can
 also be loaded through the normal burst-file selector.
 
@@ -673,7 +675,7 @@ the rising edge seen here.
 :width: 100%
 
 The same `m000.bur` (`G|G` = routing 0/8) with **Fit model** switched to Fit24:
-the parameter table now holds `tau1`, `gamma`, `tau2`, `A2`, `offset`. `A2`
+the parameter table then holds `tau1`, `gamma`, `tau2`, `A2`, `offset`. `A2`
 fits to zero here — no evidence for a second lifetime.
 ```
 
@@ -706,7 +708,7 @@ photons from the score. Benchmarked on simulated bursts (τ 4 ns, ρ 1.2 ns, 20-
 photons, 0-30 % background, 400 bursts each) the four combinations agree within the
 noise: median τ bias −3 to −8 % at 20 photons, within ±1 % at 600; spread 21 → 5.5 %
 (0 % background) and 38 → 9.5 % (30 %). P+2S with BIFL scatter rejects 0.5-1 % more fits.
-On DNA13bp_3 (5231 bursts) Poisson and P+2S give the same G|G median (2.34 ns), BIFL
+On the DNA sample (5231 bursts) Poisson and P+2S give the same G|G median (2.34 ns), BIFL
 scatter moves it (Poisson + BIFL 2.90 ns, 23 fits not converged). BIFL scatter changes
 nothing on a summed decay: with the background pattern of unit area its term is nearly
 constant. So both stay off by default. Fixing γ to the known background fraction narrows
@@ -718,7 +720,7 @@ number, and the **Burst lifetimes** table counts it under **Excluded** (the row'
 tooltip says why): too few photons, not converged, not finite, a lifetime at or
 below half a bin or longer than the fit window (the 882 ns "mean" was such
 fits), or γ ≥ 0.99. The mean is the arithmetic mean of the others; on
-DNA13bp_3 G|G median 2.42, mean 2.66, 10 % trimmed mean 2.59, photon-weighted
+the DNA sample, G|G: median 2.42, mean 2.66, 10 % trimmed mean 2.59, photon-weighted
 2.94 ns -- the spread there is the sample's FRET heterogeneity, not outliers.
 R|R excludes 2136 of 5231 bursts for too few photons (no acceptor).
 
@@ -726,7 +728,7 @@ R|R excludes 2136 of 5231 bursts for too few photons (no acceptor).
 :name: fig-21-burst-mle-decay-strip
 :width: 100%
 
-Burst MLE on DNA13bp_3 (RVZMT150, G 1.436 from Rh110), G|G: the weighted
+Burst MLE on the DNA sample (G 1.436 from Rh110), G|G: the weighted
 residuals in a strip over the decay (one x axis, symmetric about zero, zero a
 thick line), the **Background (fit)** at the decay's floor. One lifetime does
 not describe this FRET mix (χ²ᵣ 11.6); the reference dye is the instrument check.
@@ -746,7 +748,7 @@ per detector (hover a row for the reasons).
 
 Fit23 on the reference dyes with the Burst MLE background: before (the rate's
 floor, ρ fixed 1.22 ns: G|G Rh110 χ²ᵣ 212) and after (the decay's floor, ρ
-free: 1.21). R|R (Alexa647) stays at 19.5: RVZMT150's red VV/VH are swapped
+free: 1.21). R|R (Alexa647) stays at 19.5: the red VV/VH of this setup are swapped
 (ρ hits 0), the setup must be corrected in step 0.
 ```
 
@@ -773,7 +775,7 @@ from dynamic molecules.
 and the reconvolved MLE model. **Right:** the E–$\tau$ plot. Static populations
 sit *on* the static FRET line $E = 1-\tau/\tau_0$; a species exchanging between
 two states falls on the **dynamic line**, which bows to the right because the
-decay reports the intensity-weighted lifetime while $E$ follows the
+decay reports the fluorescence-weighted lifetime while $E$ follows the
 species-weighted one.
 ```
 

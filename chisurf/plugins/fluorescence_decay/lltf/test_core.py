@@ -69,3 +69,18 @@ def test_fit_lifetime_example_data(tmp_path, n_lifetimes: int) -> None:
 
     with output_file.open("r", encoding="utf-8") as fh:
         json.load(fh)
+
+
+def test_the_switch_for_the_output_is_not_undone_by_the_settings_file(tmp_path, capsys):
+    """The shipped settings say verbose: false, so -v printed nothing."""
+    from chisurf.plugins.fluorescence_decay.lltf.core.fitter import fit_lifetime
+
+    missing = str(tmp_path / "missing.txt")
+    for verbose, config, printed in (
+        (True, {"verbose": False}, True),
+        (False, {"verbose": True}, True),
+        (False, {}, False),
+    ):
+        with pytest.raises(Exception):
+            fit_lifetime(missing, missing, verbose=verbose, config=config)
+        assert ("Loading decay data" in capsys.readouterr().out) is printed

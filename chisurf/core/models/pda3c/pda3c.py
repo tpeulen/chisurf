@@ -1473,21 +1473,30 @@ def get_pda3c_distance_distributions(fit) -> list:
     Returns
     -------
     list
-        One ``[p, r]`` curve per dye pair (GR, BG, BR).
+        One ``[p, r]`` curve per dye pair (GR, BG, BR): the probability density in 1/Å, on
+        an even axis that covers every species.
     """
     model = getattr(fit, "model", None)
     if model is None or not hasattr(model, "species"):
         return []
-    r = cs.core.fluorescence.rda_axis
+    species = model.species.as_species(model._labeling_weight())
+    if not species:
+        return []
+    amplitudes = np.array([component.amplitude for component in species], dtype=float)
+    total = amplitudes.sum()
+    fractions = amplitudes / total if total > 0 else np.zeros_like(amplitudes)
     curves = []
     for axis in range(3):
-        density = np.zeros_like(r, dtype=float)
-        for component in model.species.as_species(model._labeling_weight()):
-            mu = float(component.means[axis])
-            sigma = float(np.sqrt(max(component.covariance[axis, axis], 1e-12)))
-            density += component.amplitude * np.exp(-0.5 * ((r - mu) / sigma) ** 2)
-        total = density.sum()
-        curves.append([density / total if total > 0 else density, r])
+        means = np.array([component.means[axis] for component in species], dtype=float)
+        variances = np.array([component.covariance[axis, axis] for component in species])
+        sigmas = np.maximum(np.sqrt(np.maximum(variances, 0.0)), 0.1)
+        lower = max(0.0, float(np.min(means - 5.0 * sigmas)))
+        upper = float(np.max(means + 5.0 * sigmas))
+        points = int(np.clip(np.ceil(6.0 * (upper - lower) / sigmas.min()), 200, 5000))
+        r = np.linspace(lower, upper, points)
+        z = (r[:, None] - means) / sigmas
+        normals = np.exp(-0.5 * z**2) / (sigmas * np.sqrt(2.0 * np.pi))
+        curves.append([normals @ fractions, r])
     return curves
 
 

@@ -28,7 +28,7 @@ appends their results, and asks again. It stops when the model answers in text
 row (`"repeated_failures"`). A failed tool returns its error text to the model,
 which can correct the call; it is not an exception for the user.
 
-Tool calls are native function calls when the model supports them; otherwise a
+Tool calls use the model's own function calling when the model supports it; otherwise a
 text protocol carries the same calls, less reliably.
 
 ## The tool registry
@@ -84,7 +84,7 @@ panel, the command line and the ACP server behave alike.
 The panel keeps its input open during a run, and the **While working** setting
 (Hermes' `busy_input_mode`; `/busy <mode>` in the input) decides what a message
 sent then does: `interrupt` (default) cancels the run and sends the message once
-the worker thread has stopped — the UI thread never waits; `queue` holds it, shown
+the run has stopped — the window never waits; `queue` holds it, shown
 as *queued*, until the run ends; `steer` calls `AgentSession.steer`, a thread-safe
 list drained into the conversation as a user turn before the next model call, so
 the model reads it after the tool call in flight. A steering message the run never

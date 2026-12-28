@@ -24,6 +24,7 @@ from chisurf.core.math.functions.distributions import generalized_normal_distrib
 __all__ = [
     "synthetic_irf",
     "detect_rising_edge",
+    "prompt_channel",
     "estimate_irf_from_decay",
     "FWHM_TO_SIGMA",
 ]
@@ -68,10 +69,12 @@ def synthetic_irf(
 
 
 def detect_rising_edge(decay: np.ndarray, *, smooth: int = 5) -> int:
-    """Return the index of the steepest rising edge of a decay/IRF (the prompt position).
+    """Return the channel at which a decay rises most steeply.
 
-    The rise is the global maximum of the (optionally smoothed) first difference. This is a
-    fast, robust estimate of the time-zero / prompt channel without any model fitting.
+    The rise is the maximum of the (optionally smoothed) first difference, without any model
+    fitting. For a **decay** this is the centre of the excitation pulse: the slope of a
+    lifetime decay convolved with an IRF follows the IRF. For an **IRF** it is the middle of
+    its flank, one standard deviation before the centre: take the maximum there.
 
     Parameters
     ----------
@@ -86,7 +89,24 @@ def detect_rising_edge(decay: np.ndarray, *, smooth: int = 5) -> int:
     if smooth and smooth > 1:
         k = np.ones(int(smooth)) / float(smooth)
         y = np.convolve(y, k, mode="same")
-    return int(np.argmax(np.diff(y)))
+    slope = np.diff(y)
+    first = last = int(np.argmax(slope))
+    # The smoothing turns a sharp rise into equal steps: the middle one is the rise. A step
+    # from channel i to i + 1 is a rise at i + 1.
+    tolerance = 1e-9 * abs(slope[first])
+    while last + 1 < slope.size and slope[last + 1] >= slope[first] - tolerance:
+        last += 1
+    while first > 0 and slope[first - 1] >= slope[last] - tolerance:
+        first -= 1
+    return (first + last) // 2 + 1
+
+
+def prompt_channel(irf: np.ndarray, *, smooth: int = 5) -> int:
+    """Return the channel of the maximum of an IRF, box-smoothed over *smooth* channels."""
+    y = np.asarray(irf, dtype=float)
+    if smooth and 1 < smooth < y.size:
+        y = np.convolve(y, np.ones(int(smooth)) / float(smooth), mode="same")
+    return int(np.argmax(y)) if y.size else 0
 
 
 def estimate_irf_from_decay(

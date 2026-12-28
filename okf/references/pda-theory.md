@@ -133,6 +133,14 @@ per-fit scatter of $0.27$ Å — i.e. `neyman`'s offset is a full standard devia
 of systematic error, and the deviance is unbiased. Prefer the default; select a
 $\chi^2$ only to reproduce a $\chi^2$-based analysis.
 
+**Weights on the distance axis (open, owner's decision).** `fret.rda_axis` is logarithmic by default
+(`fret.rda_scale`, 96 points from 1 to 130 Å). The two-colour models and the distance models of the
+decay use the density at the nodes as weights, without the width dR of the node: on that axis this
+weights by 1/R. Equal amounts of 50 ± 2 and 80 ± 10 Å enter as 63 : 37 (mean 61.1 instead of 65 Å);
+a single state comes out short by 0.6 Å (60 ± 6 Å) to 1.3 Å (80 ± 10 Å). Multiplying by
+`np.gradient(axis)` cures it and changes every fitted distance. The three-colour distribution plot
+divides by the node width, so its areas are the amounts.
+
 # Dynamic PDA (interconversion within the window)
 
 Kalinin et al. 2008: when a molecule switches states *during* the integration
@@ -147,6 +155,11 @@ occupancy $p_1$ (`x1`) and one dimensionless exchange parameter
 $K=(k_1+k_2)T$ (`k_ex`, mean transitions per window). Two boundary masses +
 interior Bessel density. Time-averaged probability $p_G(f)=f\,p_{G,1}+(1-f)p_{G,2}$
 (equal-brightness). Limits (used as the headless acceptance test):
+
+`dynamic.py` integrates this law exactly (cell by cell, the end points with their masses). Sampling
+the density at equidistant nodes gave a variance up to 114 % too large (x1 = 0.1, K = 20), and a fit
+of 20 000 bursts 0.0957 and 9.74 instead of 0.10 and 10. `test/models/test_two_state_occupation.py`
+compares mean and variance with the closed forms.
 
 - $K\to 0$: only boundary masses → two static populations at $E_1,E_2$
   (weights $x_1,x_2$).

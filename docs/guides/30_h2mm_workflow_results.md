@@ -45,16 +45,16 @@ result.dwell_time_arrays()            # per-state dwell durations, burst-edge dw
 `run_analysis` reads the `.bur` files of a burst folder and the photons they
 index; `summary` is the JSON-serialisable result the CLI writes as
 `h2mm_result.json`. On the 2980 bursts (228 338 photons) of the double-labelled
-DNA fixture (`burst_selection/tests/data/bh_spc132_sm_dna/burstwise_All 0.1000#15`)
+DNA test data (`burst_selection/tests/data/bh_spc132_sm_dna/burstwise_All 0.1000#15`)
 this returns four states with E = 0.03, 0.22, 0.62 and 0.88 in about a minute. BIC still falls at four, the
 end of the range, while ICL has its minimum at three: see [how many
 states](19_h2mm_hidden_markov.md#how-many-states). The same run from the shell is `csc h2mm compute <folder> --file-type SPC-130
---donor-channels 0,8 --acceptor-channels 1,9 --max-states 4`. From the guided
-facade it is `bursts.h2mm(states=(1, 2, 3))`, which returns the same
+--donor-channels 0,8 --acceptor-channels 1,9 --max-states 4`. In the burst workflow
+of a script it is `bursts.h2mm(states=(1, 2, 3))`, which returns the same
 `H2mmAnalysis` as `.analysis`.
 
 The GUI (step 3.1 of **Spectroscopy → Single-Molecule → Burst Analysis**, *Advanced*)
-runs the fit off the UI thread and redraws the model-selection and FRET plots after each
+runs the fit in the background and redraws the model-selection and FRET plots after each
 state count.
 
 ## The results dashboard
@@ -64,13 +64,13 @@ The `burst_h2mm` window shows its results as tabs — **Dwell FRET**,
 path** — and the *Rates and states* tables, beside the *H2MM settings* and
 *Detector setup* tabs. The four essential ones are:
 
-- **Dwell E histogram** — the FRET efficiencies of the Viterbi dwells, peaking at
+- **Dwell FRET** — the histogram of the FRET efficiencies of the Viterbi dwells, peaking at
   the recovered state efficiencies (an E–S scatter when an Aex stream is present).
-- **Transition-density plot** — E *before* vs E *after* each transition, showing
+- **TDP** — the transition-density plot: E *before* vs E *after* each transition, showing
   which states inter-convert.
-- **Model selection** — BIC/ICL vs number of states. A minimum inside the scanned range selects the
+- **Selection** — BIC/ICL vs number of states. A minimum inside the scanned range selects the
   model; a curve still falling at its end has selected nothing.
-- **Per-state dwell-time distributions** — the residence times, giving the rates.
+- **Dwell times** — the distribution of the residence times of each state, giving the rates.
   **Burst-edge dwells are left out.** A dwell that touches its burst's first or
   last photon did not end — the burst did — so its duration is a lower bound set
   by the photon selection rather than by the kinetics. The dwells that remain are still too short on
@@ -84,7 +84,7 @@ path** — and the *Rates and states* tables, beside the *H2MM settings* and
 ## Exploring the dwells
 
 The per-dwell table — one row per Viterbi dwell, with its state, photon count,
-duration, measured E/S, per-colour mean micro time and the `Is Edge` flag — is
+duration, measured E/S, per-colour mean micro-time and the `Is Edge` flag — is
 written to `h2mm_dwells.csv`, and **Dwells in ndX** opens exactly that table
 in ndX (**Export dwells** writes it as CSV). Gate on state and duration and
 plot any pair of columns against each other. `Is Edge` marks dwells cut off by the end of the

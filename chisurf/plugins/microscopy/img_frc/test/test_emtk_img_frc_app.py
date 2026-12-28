@@ -637,7 +637,9 @@ def test_the_resolution_window_and_the_curve_are_drawn_after_a_measurement(app, 
     } <= strings
     # twice: the choice in the form and the curve's name in the legend
     assert drv.draw(1).strings.count("Fixed 1/7") == 2
-    assert "107.3 nm" in strings and any(
+    resolution = app.model.result.resolution
+    assert 100.0 < resolution < 120.0
+    assert f"{resolution:.1f} nm" in strings and any(
         s.startswith("Criterion Fixed 1/7, crossing at") for s in strings
     )
     for tab, expect in (
@@ -660,7 +662,7 @@ def test_no_crossing_is_reported_as_an_answer_not_an_error(app, drv, tmp_path):
     assert app.model.status_line.startswith(
         "No crossing: the halves still agree at the pixel limit"
     )
-    assert any("No crossing." in s for s in drv.draw(2).strings)
+    assert any("No crossing: the halves still agree" in s for s in drv.draw(2).strings)
 
 
 def test_the_two_halves_share_one_colormap(app, drv, stack_a):

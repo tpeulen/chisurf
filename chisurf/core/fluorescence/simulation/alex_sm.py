@@ -130,5 +130,7 @@ def simulate_alex_sm(path, populations, *, seed: int = 1, smear: float = 0.08):
     data.header.tttr_container_type = SM_CONTAINER
     data.header.tttr_record_type = SM_RECORD_TYPE
     data.header.set_tag("MeasDesc_GlobalResolution", MACRO_RESOLUTION, TY_FLOAT8)
-    data.write(str(path))
+    from chisurf.plugins.core.formats.staging import save_tttr
+
+    save_tttr(data, path)
     return n_bursts

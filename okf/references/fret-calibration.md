@@ -10,6 +10,10 @@ timestamp: '2026-09-23T00:00:00Z'
 
 ## Where to pick this up
 
+1. Trap: the light path is asked by role (donor, acceptor; donor laser, acceptor laser), never by
+   position. With names that did not match, the prior of Cy3B/ATTO 647N was gamma nan, alpha 0,
+   delta 26.7 instead of 1.25, 0.075, 0.0375 and nothing said so (`lightpath_simulator/core/parameters.py`,
+   `core/fluorescence/fret/calibration.py`; `test/fitting/test_fret_calibration.py`).
 2. **Open: the tttrlib branch is not merged.** `accurate-fret` (worktree
    `~/dev/worktrees/tttrlib-accurate-fret`) carries `dev` merged in; the arm64
    env runs its wheel. Another session installing a wheel built from `dev`

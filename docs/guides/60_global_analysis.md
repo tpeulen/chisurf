@@ -12,9 +12,25 @@ tags: [guides, fitting, global-analysis]
 **Code:** `chisurf.core.fitting.fit`, `chisurf.core.models.global_model`
 
 This tutorial ties two measurements together through a shared parameter: first
-in the GUI, using the parameter network; then headless, in a dozen lines of
+in the GUI, using the parameter network; then from a script, in a dozen lines of
 Python. The worked example is deliberately small — one lifetime shared between
 two decays — so that every number below can be checked by eye.
+
+:::{admonition} At a glance
+:class: tip
+**Aim.** One value for a parameter that several measurements share, estimated
+from all of them together.
+
+**Data.** Two or more datasets, each with a fit that describes it on its own.
+Without data of your own: the script below simulates two decays with one
+lifetime.
+
+**Time.** About 15 minutes.
+
+**Result.** For the two simulated decays (true lifetime 2.5) the separate fits
+give 2.509 and 2.483, the joint fit 2.506 with $\chi^2_r$ = 1.04:
+[the joint fit](#from-a-script-the-joint-fit).
+:::
 
 ## 1. Fit each dataset on its own first
 
@@ -134,7 +150,7 @@ links. (Earlier versions named the same file `.gml`, which other programs take f
 format; **Load…** opens both.) **Load…** applies a saved one back onto the fits you have open, which is how the same
 linking scheme is reused on a new set of datasets.
 
-## Headless: linking two fits
+## From a script: linking two fits
 
 Everything above is available without the GUI. Two decays share a lifetime and
 differ in amplitude:
@@ -183,7 +199,7 @@ print(len(fits[1].model.parameters))            # free parameters: 2 -> 1
 `fit.unlink_parameter('tau')` reverses it, and
 `chisurf.core.parameter.Parameter.check_recursive_link` is what refuses a cycle.
 
-## Headless: the joint fit
+## From a script: the joint fit
 
 Linking makes the follower *track* the master. To have the shared value
 estimated from **both** datasets at once — the actual global estimator — put the

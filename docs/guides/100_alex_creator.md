@@ -14,9 +14,9 @@ micro-time tools.
 ## Theory in one paragraph
 
 In µs-ALEX excitation lasers are switched on and off at different phases with a fixed period $T$ (in macro-time
-units). A photon with macro time $t$ therefore sits at the phase $\varphi=(t-s)\ \mathrm{mod}\ T$, where $s$ is a **shift** that
-moves the border between excitation windows. The converter writes $\varphi$ as the photon's micro time and leaves the
-macro time, the routing channel and the header alone. A histogram of $\varphi$ shows the excitation windows as
+units). A photon with macro-time $t$ therefore sits at the phase $\varphi=(t-s)\ \mathrm{mod}\ T$, where $s$ is a **shift** that
+moves the border between excitation windows. The converter writes $\varphi$ as the photon's micro-time and leaves the
+macro-time, the routing channel and the header alone. A histogram of $\varphi$ shows the excitation windows as
 plateaus; choosing $T$ and $s$ well means the border between them contains no photons.
 
 ## 1. Load a file
@@ -64,7 +64,7 @@ overwritten. The written path is shown above the histogram.
    the queue. Duplicates are ignored. Select a row and press **Remove** (or Delete) to drop one, **Clear** empties it;
    the mouse wheel scrolls a long queue.
 2. Choose **Convert each** (one output per input, needs an **Output folder**) or **Merge into one** (the streams are
-   joined with continuing macro time before folding; the default folder is that of the first input).
+   joined with continuing macro-time before folding; the default folder is that of the first input).
 3. Press **Run batch**. The written names appear above the histogram; a missing queue or folder is reported there in red.
 
 ### Convert each or merge
@@ -123,7 +123,7 @@ Folding uses `(macro_time - shift) % period` with exact integer arithmetic.
 The in-memory period is limited to 1–65536 ticks. Output records may have a
 narrower phase field: HydraHarp/Generic T3 supports phases 0–32767, PicoHarp T3
 and most SPC formats 0–4095, SPC-600_256 0–255. Photon-HDF5 stores full uint16
-phases. T2, SM and CZ store no microtime field. Both single and merge workflows
+phases. T2, SM and CZ store no micro-time field. Both single and merge workflows
 reject an output that would truncate or discard a nonzero phase; choose an
 appropriate T3 or Photon-HDF5 output. A failed writer is reported as an error.
 

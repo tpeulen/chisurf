@@ -64,6 +64,25 @@ def recorded_streams(source) -> dict:
     return run_fret_streams(source) if is_burst_source(source) else {}
 
 
+def raw_folder(bur_path: str | pathlib.Path) -> pathlib.Path:
+    """Return the folder that holds the raw files a burst table names.
+
+    A burst selection writes ``<raw folder>/<analysis>/bi4_bur/<name>.bur``: the folder of the
+    table and the two above it are searched. Without a hit it is the folder of the table.
+    """
+    from chisurf.plugins.core.formats.fluorescence.burst_tree import is_container_path
+
+    path = pathlib.Path(bur_path)
+    if is_container_path(path):
+        return path.parent  # its photons are its own
+    names = np.asarray(load_bur_dataframe([path])["First File"]).tolist()
+    name = next((str(n) for n in names if not is_sentinel_file_reference(n)), "")
+    for folder in list(path.resolve().parents)[:3]:
+        if name and (folder / name).is_file():
+            return folder
+    return path.parent
+
+
 def load_photons(
     bur_paths: Sequence[str | pathlib.Path],
     data_dir: str | pathlib.Path,
@@ -210,6 +229,13 @@ def load_photons(
         seconds, stream_idx, n_colors=len(stream_defs), min_photons=int(min_photons)
     )
     counts = np.bincount(bursts.colors, minlength=len(stream_defs))
+    for stream, count in zip(stream_defs, counts):
+        if not count:
+            raise ValueError(
+                f"no photon of the {stream.name} (channels "
+                f"{', '.join(str(c) for c in stream.channels)}) in {len(bursts)} bursts; "
+                "check its channels and gates"
+            )
     # PhotonBursts also rejects singletons, even when the requested minimum
     # is one. Mirror that final retention in metadata without changing fit data.
     retained = [i for i, t in enumerate(times) if len(t) >= max(int(min_photons), 2)]
@@ -379,7 +405,8 @@ class GsAnalysis:
                 )
         if self.fit.efficiencies.size:
             lines.append("")
-            lines.append("FRET efficiencies:")
+            held = " (held, not fitted)" if self.info.get("efficiencies_held") else ""
+            lines.append(f"FRET efficiencies{held}:")
             for i, e in enumerate(self.fit.efficiencies):
                 lines.append(f"  E({i + 1}) = {e:.4f}")
         if self.fit.relaxation_times.size:
@@ -496,6 +523,7 @@ def analyse(
         progress=(lambda f, t: progress(0.02 + 0.6 * f, t)) if progress else None,
     )
     result = GsAnalysis(fit=fit, info=dict(info or {}))
+    result.info["efficiencies_held"] = bool(fix_efficiencies)
 
     if scan_transition_time:
         if int(n_states) != 2:

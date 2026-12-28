@@ -120,7 +120,9 @@ fit window with the experiment `Image correlation`.
   trend first.
 - **Wrong scan parameters.** Image correlation converts pixels into seconds
   and micrometres with the pixel size, the dwell time and the line time. A
-  wrong value scales every diffusion coefficient.
+  wrong value scales every diffusion coefficient. A photon file carries the
+  times in the markers of its scanner; for an image file they must be entered
+  ({ref}`concept-image-correlation`).
 
 ## Continue
 

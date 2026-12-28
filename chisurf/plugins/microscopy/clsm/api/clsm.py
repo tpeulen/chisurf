@@ -134,7 +134,8 @@ def compute_representation(
     setup = _resolve_setup(filename, **setup_kwargs)
     tttr, clsm_image = _load(filename, setup)
     image = imaging.representation(clsm_image, tttr, image_type, n_ph_min)
-    current = imaging.reduce_frames(image, frame_mode, frame_idx)
+    together = imaging.all_frames(clsm_image, tttr, image_type, n_ph_min)
+    current = imaging.reduce_frames(image, frame_mode, frame_idx, together)
 
     saved = ""
     if output_path:
@@ -210,7 +211,8 @@ def _selection_region(
 
     if threshold is not None:
         image = imaging.representation(clsm_image, tttr, image_type, n_ph_min)
-        current = imaging.reduce_frames(image, frame_mode, frame_idx)
+        together = imaging.all_frames(clsm_image, tttr, image_type, n_ph_min)
+        current = imaging.reduce_frames(image, frame_mode, frame_idx, together)
         low = float(threshold) * float(current.max())
         # Strictly above, as before: a threshold of 0 must not select empty pixels.
         return ThresholdROI(low=np.nextafter(low, np.inf)), current

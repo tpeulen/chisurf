@@ -118,3 +118,32 @@ def test_recurrence_plot_is_a_png_with_the_recurrence_window_shaded(tmp_path):
     kinds = [kind for kind, _ in ax._items]
     assert kinds.count("bars") == 2 and "vspan" in kinds
     assert ax.figure.save(tmp_path / "rasp.png").read_bytes()[:4] == b"\x89PNG"
+
+
+def test_a_window_without_a_recurring_burst_gives_zeros():
+    """The unit-area histogram of nothing was all NaN, and the plot stayed empty."""
+    centers, recurring, overall = rec.recurrence_histogram(
+        np.array([0.0, 0.01, 1.0, 1.01]), np.array([0.2, 0.8, 0.2, 0.8]), (0, 0.4), (5, 10), bins=5
+    )
+    np.testing.assert_array_equal(recurring, np.zeros(5))
+    assert overall.sum() * (centers[1] - centers[0]) == 1.0
+
+
+def test_the_recurrence_time_is_not_set_by_a_chance_bin():
+    """Molecules that return within 50 ms. A single later bin of few pairs crossed the threshold:
+    with 100 molecules in 10 min, half of the measurements gave more than 380 ms."""
+    from chisurf.plugins.burst.burst_analysis.api.workflow import Recurrence
+
+    found = []
+    for seed in range(40):
+        rng = np.random.default_rng(seed)
+        times = np.sort(
+            np.concatenate(
+                [t0 + rng.uniform(0.0, 0.05, rng.integers(2, 4)) for t0 in rng.uniform(0, 600, 100)]
+            )
+        )
+        found.append(Recurrence(times, np.zeros(times.size)).recurrence_time())
+    assert np.median(found) < 0.06
+    assert np.max(found) < 0.15
+    apart = Recurrence(np.arange(0.0, 100.0, 5.0), np.zeros(20))
+    assert np.isnan(apart.recurrence_time())

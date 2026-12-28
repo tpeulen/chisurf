@@ -144,7 +144,7 @@ in the MalE results table of {ref}`concept-quenching-inference`.
 **Write results…** writes every declared table as CSV (`<stage>.<table>.csv`, columns declared in
 `settings/analysis/result_columns.yaml`), `summary.json` and `report.md`.
 
-## 5. Headless
+## 5. From a script and the command line
 
 The CLI is `csc quest analyse`; it writes the same tables, plus `run.json`. Stage B at the quick
 preset, with two searches and no profile (a few minutes once the site tables are cached):
@@ -169,7 +169,7 @@ csc quest analyse --stage all -o out/                   # the full run (hours)
 own three CSVs; `--structure APO=<file>` replaces a state's structure; `--tables tables.json`
 (`{"APO:72:20.12": "site.npz"}`) uses stored site tables; `--cache-dir` moves the cache.
 
-From Python (the facade `chisurf.plugins.quenching_estimator.api.local`):
+From Python (module `chisurf.plugins.quenching_estimator.api.local`):
 
 ```python
 from chisurf.plugins.quenching_estimator.api import local as quest

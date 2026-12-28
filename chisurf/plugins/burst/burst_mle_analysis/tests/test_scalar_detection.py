@@ -74,7 +74,7 @@ def test_scalar_burst_columns_omit_anisotropy_and_parallel_perp():
     state_cols = state_result_columns(
         "G|G", "fit23", ["tau", "gamma", "r0", "rho"], 2, polarization_resolved=False
     )
-    assert "Ng-p S0" not in state_cols
+    assert not [c for c in state_cols if c.startswith("Ng-")]
     assert "r0 S0 (G|G)" not in state_cols
     assert "Tau S0 (G|G)" in state_cols
     assert "2I* S0 (G|G)" not in state_cols

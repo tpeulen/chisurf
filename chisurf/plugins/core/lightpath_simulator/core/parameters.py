@@ -249,6 +249,23 @@ class LightPathParameters(FittingParameterGroup):
             },
         }
 
+    def roles(self, **known: str | None) -> dict:
+        """Which dye, detector and laser is the donor's and which the acceptor's.
+
+        Parameters
+        ----------
+        **known : str, optional
+            Labels that are given (``donor``, ``green_detector``, ...).
+
+        Returns
+        -------
+        dict
+            See :func:`~chisurf.core.fluorescence.fret.calibration.lightpath_roles`.
+        """
+        from chisurf.core.fluorescence.fret.calibration import lightpath_roles
+
+        return lightpath_roles(self.as_matrices(), **{k: v or None for k, v in known.items()})
+
     def update_factors(
         self,
         *,
@@ -264,14 +281,14 @@ class LightPathParameters(FittingParameterGroup):
         Parameters
         ----------
         donor, acceptor : str, optional
-            Dye labels; default to the first two dyes.
+            Dye labels. Labels that are not given follow from the matrices
+            (:func:`~chisurf.core.fluorescence.fret.calibration.lightpath_roles`).
         green_detector, red_detector : str, optional
-            Detector labels; default to the first two detectors.
+            Detector labels.
         green_laser : str, optional
-            Donor-excitation laser; defaults to the first one.
+            Donor-excitation laser.
         red_laser : str, optional
-            Acceptor-excitation laser (``delta`` is referenced to it); defaults
-            to the second one.
+            Acceptor-excitation laser (``delta`` is referenced to it).
 
         Returns
         -------
@@ -280,20 +297,21 @@ class LightPathParameters(FittingParameterGroup):
         """
         from chisurf.core.fluorescence.fret.calibration import lightpath_correction_factors
 
-        donor = donor or (self.dyes[0] if self.dyes else None)
-        acceptor = acceptor or (self.dyes[1] if len(self.dyes) > 1 else None)
-        green_detector = green_detector or (self.detectors[0] if self.detectors else None)
-        red_detector = red_detector or (self.detectors[1] if len(self.detectors) > 1 else None)
+        roles = self.roles(
+            donor=donor,
+            acceptor=acceptor,
+            green_detector=green_detector,
+            red_detector=red_detector,
+            green_laser=green_laser,
+            red_laser=red_laser,
+        )
+        donor, acceptor = roles["donor"], roles["acceptor"]
+        green_detector, red_detector = roles["green_detector"], roles["red_detector"]
         if not (donor and acceptor and green_detector and red_detector):
             return {"gamma": self.gamma, "alpha": self.alpha, "delta": self.delta}
         factors = lightpath_correction_factors(
             self.as_matrices(),
-            donor,
-            acceptor,
-            green_detector,
-            red_detector,
-            green_laser=green_laser or (self.lasers[0] if self.lasers else None),
-            red_laser=red_laser or (self.lasers[1] if len(self.lasers) > 1 else None),
+            **roles,
             gG=self.value("g", green_detector, default=1.0),
             gR=self.value("g", red_detector, default=1.0),
             qy_d=self.value("qy", donor, default=1.0),
@@ -328,26 +346,15 @@ class LightPathParameters(FittingParameterGroup):
         dict
             Keyword arguments ready for ``auto_calibrate(..., lightpath=...)``.
         """
-        donor = overrides.pop("donor", None) or (self.dyes[0] if self.dyes else None)
-        acceptor = overrides.pop("acceptor", None) or (self.dyes[1] if len(self.dyes) > 1 else None)
-        green = overrides.pop("green_detector", None) or (
-            self.detectors[0] if self.detectors else None
-        )
-        red = overrides.pop("red_detector", None) or (
-            self.detectors[1] if len(self.detectors) > 1 else None
-        )
+        names = ("donor", "acceptor", "green_detector", "red_detector", "green_laser", "red_laser")
+        roles = self.roles(**{name: overrides.pop(name, None) for name in names})
         arguments = {
             "matrices": self.as_matrices(),
-            "donor": donor,
-            "acceptor": acceptor,
-            "green_detector": green,
-            "red_detector": red,
-            "green_laser": self.lasers[0] if self.lasers else None,
-            "red_laser": self.lasers[1] if len(self.lasers) > 1 else None,
-            "gG": self.value("g", green, default=1.0),
-            "gR": self.value("g", red, default=1.0),
-            "qy_d": self.value("qy", donor, default=1.0),
-            "qy_a": self.value("qy", acceptor, default=1.0),
+            **roles,
+            "gG": self.value("g", roles["green_detector"], default=1.0),
+            "gR": self.value("g", roles["red_detector"], default=1.0),
+            "qy_d": self.value("qy", roles["donor"], default=1.0),
+            "qy_a": self.value("qy", roles["acceptor"], default=1.0),
         }
         arguments.update(overrides)
         return arguments

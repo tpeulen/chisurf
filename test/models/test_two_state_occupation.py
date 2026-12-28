@@ -120,3 +120,32 @@ def test_unequal_populations_are_where_the_old_density_failed():
             fractions, weights = two_state_occupation_quadrature(p1, k_ex)
             assert weights.sum() == pytest.approx(1.0, abs=1e-9), (p1, k_ex)
             assert float(weights @ fractions) == pytest.approx(p1, abs=1e-3), (p1, k_ex)
+
+
+@pytest.mark.parametrize("n_nodes", (41, 1024))
+@pytest.mark.parametrize("p1", (0.02, 0.1, 0.2, 0.5, 0.95))
+@pytest.mark.parametrize("k_ex", (0.5, 5.0, 20.0, 100.0, 5000.0))
+def test_the_quadrature_has_the_exact_mean_and_variance(p1, k_ex, n_nodes):
+    """Variance of the time average of a two-state process, ``2 p1 p2 (K - 1 + e^-K) / K^2``.
+
+    41 nodes is what the PDA model uses. The grid inversion before this gave 2.1 times the
+    variance at ``p1 = 0.1``, ``K = 20``.
+    """
+    from chisurf.core.models.pda2c.dynamic import two_state_occupation_quadrature
+
+    fractions, weights = two_state_occupation_quadrature(p1, k_ex, n_nodes=n_nodes)
+    exact = 2.0 * p1 * (1.0 - p1) * (k_ex - 1.0 + np.exp(-k_ex)) / k_ex**2
+    assert weights @ fractions == pytest.approx(p1, abs=1e-6)
+    assert weights @ (fractions - p1) ** 2 == pytest.approx(exact, rel=1e-5)
+
+
+@pytest.mark.slow
+def test_a_rare_state_reproduces_a_direct_simulation():
+    from chisurf.core.models.pda2c.dynamic import two_state_occupation_quadrature
+
+    sample = _simulate(0.1, 20.0)
+    fractions, weights = two_state_occupation_quadrature(0.1, 20.0)
+    edges = np.linspace(0.0, 1.0, 21)
+    simulated = np.histogram(sample, bins=edges)[0] / sample.size
+    law = np.histogram(fractions, bins=edges, weights=weights)[0]
+    assert 0.5 * np.abs(law - simulated).sum() < 0.02

@@ -20,7 +20,7 @@ Pages cite a work by its **key** — the name each entry is anchored under below
 and the citation renders as a link to the paper. The source of truth is
 [`bibliography.yaml`](bibliography.yaml) — add a work there and it appears here.
 
-*404 works.*
+*405 works.*
 
 
 ## FRET: mechanism, accuracy and corrections
@@ -1232,6 +1232,11 @@ and the citation renders as a link to the paper. The source of truth is
 
 **[Lee & Richards (1971)](https://doi.org/10.1016/0022-2836(71)90324-X)** — B. Lee, F. M. Richards. *The interpretation of protein structures: estimation of static accessibility*. Journal of Molecular Biology **55**, 379-400. (1971).  
 *The accessible surface and the rolling probe.*
+
+(liwo1997)=
+
+**[Liwo et al. (1997)](https://doi.org/10.1002/(SICI)1096-987X(199705)18:7<849::AID-JCC1>3.0.CO;2-R)** — A. Liwo, S. Ołdziej, M. R. Pincus, R. J. Wawak, S. Rackovsky, H. A. Scheraga. *A united-residue force field for off-lattice protein-structure simulations. I. Functional forms and parameters of long-range side-chain interaction potentials from protein crystal data*. Journal of Computational Chemistry **18**, 849-873. (1997).  
+*The side-chain pair energies (Gay-Berne-Vorobjev form) behind the Iso-UNRES term of ProteinMC.*
 
 (metropolis1953)=
 

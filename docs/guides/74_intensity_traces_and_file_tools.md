@@ -184,7 +184,7 @@ See {doc}`12_handling_tttr_files` and {ref}`concept-photon-container`.
 **PTO Inspector** — read what a `.pto` holds. See {doc}`63_pto_inspector`.
 
 **TTTR header** — the header tags of any file tttrlib reads, as a table (Name,
-Type, Value, Idx) with a live JSON view. **Open**, **Add**, **Remove** and
+Type, Value, Index) with a live JSON view. **Open**, **Add**, **Remove** and
 **Save as PTU**. Saving always writes a new PTU with the source's photons copied
 and the edited tags, because PTU is the one container that keeps arbitrary
 tags; the source file is not changed.
@@ -214,7 +214,7 @@ simulated stream with six known bursts and its BID file (from
 six bursts whose photon numbers are `last − first + 1` of each BID row.
 **Guide** walks through it and waits for your Load example and Process presses.
 
-## Headless
+## From a script and the command line
 
 The intensity trace and its HMM, in tttrlib and the shared HMM core — the same
 calls the tool makes:

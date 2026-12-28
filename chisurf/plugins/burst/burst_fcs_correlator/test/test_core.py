@@ -74,3 +74,39 @@ def test_the_simple_fit_is_finer_than_its_grid():
     for td in 0.4 * 1.07 ** np.arange(6):
         g = 1.0 + 2.0 / (1.0 + tau / td) / np.sqrt(1.0 + tau / td / 3.5**2)
         assert fit_simple_diffusion(tau, g)[0] == pytest.approx(td, rel=0.01)
+
+
+def _curve(tau, td):
+    return 1.0 + 0.5 / (1.0 + tau / td) / np.sqrt(1.0 + tau / td / 3.5**2)
+
+
+def test_a_curve_without_a_decay_gives_no_diffusion_time():
+    """The end of the search range or a rising curve was reported as a diffusion time."""
+    from chisurf.plugins.burst.burst_fcs_correlator.core.algorithms import fit_simple_diffusion
+
+    tau = np.logspace(-3, 1, 60)
+    assert fit_simple_diffusion(tau, _curve(tau, 0.2))[0] == pytest.approx(0.2, rel=0.02)
+    assert np.isnan(fit_simple_diffusion(tau, 2.0 - _curve(tau, 0.2))[0])  # rises
+    noise = np.random.default_rng(3).normal(1.0, 0.01, tau.size)
+    noise[0] = 3.0  # one high first point: the fit runs to the shortest time
+    assert np.isnan(fit_simple_diffusion(tau, noise)[0])
+
+
+def test_a_burst_has_no_correlation_beyond_its_own_duration():
+    """20 of 61 lags lay beyond a 1.2 ms burst, each 0, and set the fitted diffusion time."""
+    import tttrlib
+
+    from chisurf.plugins.burst.burst_fcs_correlator.core.algorithms import correlate_single_burst
+
+    rng = np.random.default_rng(1)
+    n = 1500
+    macro = np.sort(rng.integers(0, 38000, n)).astype(np.uint64)
+    burst = tttrlib.TTTR(
+        macro, np.zeros(n, np.uint16), np.zeros(n, np.int8), np.zeros(n, np.int8), False
+    )
+    burst.header.set_macro_time_resolution(31.25e-9)
+    duration_ms = float(np.ptp(macro)) * 31.25e-6
+    tau, g = correlate_single_burst(burst, [0], [0], [], [], 3, 20, False)
+    assert tau.max() <= duration_ms
+    assert tau.max() > 0.5 * duration_ms
+    assert np.all(g[tau > 0.0] > 0.0)

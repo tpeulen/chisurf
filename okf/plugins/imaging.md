@@ -9,6 +9,20 @@ timestamp: '2026-10-20T00:00:00Z'
 
 ## Where to pick this up
 
+**Numbers corrected in the review of old findings (2026-12-28).**
+
+* Pixel and Region MLE fit one detector of the setup (`mle_common/base.py SetupDetectorMixin`); the
+  photons of all detectors together are a mixture of the dyes. A setup and the IRF step give
+  micro-time ranges in the channels of the file, the fit window counts binned channels: the range is
+  kept and converted again when the binning changes.
+* FRC: each half is windowed (Tukey) and freed of its mean plane. The edge of a scan and a ramp in
+  brightness are the same in both halves and passed for resolution: a true 10 px read 3.6 px, with a
+  ramp 2.2 px; now 7.9 and 8.0 px.
+* Tracking: a gap of 1 bridges one missing frame. Before, 0 and 1 gave the same tracks.
+* CLSM: the mean arrival time of all frames is the mean over photons, not the sum over frames.
+* Image correlation plot: the symmetric range box follows the edge that was dragged.
+* Open: pixel MLE takes the laser period from the first file only (`img_pixel_mle/backend/services.py`).
+
 0. Measure: **Image Tools is the pipeline only (done 2026-10-20)** (owner: "image tools (partly, keep
    pipeline)"). Rule, read from the code: a tool stays in the window iff it consumes the shared
    context — `apply_setup_settings` / `apply_pipeline_context` / `apply_calibration` that

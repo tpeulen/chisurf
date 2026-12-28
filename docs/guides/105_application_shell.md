@@ -16,7 +16,7 @@ the calculators (`chisurf/plugins/calculator/`, `chisurf/plugins/fret_line/`, `c
 
 *Setup → Menu Switch* shows or hides the ribbon of the open main window and opens no window of its own;
 the menu bar stays either way. The choice is saved and restored at
-the next start. Without a main window (a headless run) it reports that nothing changed and why.
+the next start. Without a main window it reports that nothing changed and why.
 
 ## 2. Another account
 

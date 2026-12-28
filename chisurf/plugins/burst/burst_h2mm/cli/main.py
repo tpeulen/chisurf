@@ -175,7 +175,7 @@ def compute(
 
     click.echo(f"Reading bursts from {analysis_folder} (engine={engine}) ...")
     result, bundle = run_analysis(settings, analysis_folder=analysis_folder, pattern=pattern)
-    for line in result.warnings:
+    for line in filter(None, [*result.warnings, result.convergence_warning()]):
         click.echo(f"warning: {line}", err=True)
 
     click.echo(

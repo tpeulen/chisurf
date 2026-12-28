@@ -9,7 +9,7 @@ anchor: concept-code-editor
 (concept-code-editor)=
 # Code Editor: scripts and notebooks inside the analysis session
 
-ChiSurf analyses are scriptable: the headless commands, the Python API and macros drive the same objects as the windows. The
+ChiSurf analyses are scriptable: the commands of the command line, the Python API and macros drive the same objects as the windows. The
 Code Editor (**Tools → System → Code Editor**, `chisurf/plugins/core/code_editor/`) is the place where such scripts are written. It is a shared
 multi-document editor, not a fitting tool; it measures nothing.
 
@@ -28,5 +28,5 @@ help.
 
 ## Where it fits
 
-A script written here talks to ChiSurf through the same facade as the [console](../guides/59_console.md) and
+A script written here talks to ChiSurf through the same programming interface as the [console](../guides/59_console.md) and
 [notebooks](../guides/64_notebooks.md): use the editor for a file you keep, the console for a one-off command.

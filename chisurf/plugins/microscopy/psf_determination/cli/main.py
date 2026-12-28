@@ -29,12 +29,8 @@ def cli() -> None:
 @click.option(
     "--z-step-nm", default=200.0, type=float, show_default=True, help="Axial step size in nm."
 )
-@click.option(
-    "--roi-xy", default=15, type=int, show_default=True, help="ROI half-size in x/y (pixels)."
-)
-@click.option(
-    "--roi-z", default=15, type=int, show_default=True, help="ROI half-size in z (slices)."
-)
+@click.option("--roi-xy", default=15, type=int, show_default=True, help="ROI size in x/y (pixels).")
+@click.option("--roi-z", default=15, type=int, show_default=True, help="ROI size in z (slices).")
 @click.option(
     "--pixels-per-frame",
     default=20,

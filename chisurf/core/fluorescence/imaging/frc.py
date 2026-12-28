@@ -132,6 +132,21 @@ def _ring_sums(f1f2, f12, f22, nx, ny, n_bins, bin_width):
     return s12, s11, s22, counts
 
 
+def _tapered(image: np.ndarray) -> np.ndarray:
+    """Fade the outer eighth of each side of *image* into its mean (a Tukey window).
+
+    The transform takes the image as periodic. The step between opposite edges is the same in
+    both halves and correlates at every frequency, far above the resolution of the image.
+    """
+
+    def window(n: int) -> np.ndarray:
+        distance = np.minimum(np.arange(n), np.arange(n)[::-1]) + 0.5
+        return 0.5 - 0.5 * np.cos(np.pi * np.minimum(distance / (n / 8.0), 1.0))
+
+    mean = image.mean()
+    return (image - mean) * np.outer(window(image.shape[0]), window(image.shape[1])) + mean
+
+
 def frc_curve(
     image_1: np.ndarray,
     image_2: np.ndarray,
@@ -140,6 +155,9 @@ def frc_curve(
     pixel_size: float | None = None,
 ) -> FrcCurve:
     """Correlate two images ring by ring in Fourier space.
+
+    The images fade into their mean at the border (a Tukey window over an eighth of each side,
+    as in Nieuwenhuizen et al.), so opposite edges need not match.
 
     Parameters
     ----------
@@ -181,8 +199,8 @@ def frc_curve(
     if not bin_width > 0:
         raise ValueError("bin_width must be positive")
 
-    f1 = np.fft.fft2(a)
-    f2 = np.fft.fft2(b)
+    f1 = np.fft.fft2(_tapered(a))
+    f2 = np.fft.fft2(_tapered(b))
     f1f2 = np.real(f1 * np.conjugate(f2))
     f12, f22 = np.abs(f1) ** 2, np.abs(f2) ** 2
 

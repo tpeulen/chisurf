@@ -134,7 +134,7 @@ boot = api.bootstrap_2d_fdc(sep, 200, group_factor=2, seed=1)
 signal, error = matrices["cor_log"], boot.std["cor_log"]
 ```
 
-or headless, one TTTR file per molecule:
+or from the command line, one TTTR file per molecule:
 
 ```bash
 csc flc-2d bootstrap mol_*.ptu --dt 100 --dt 1000 --dt 100000 --ddt 10 \
@@ -157,7 +157,7 @@ scan = api.search_irf_rise_2d(matrices, center=310, n_points=20, **kw)
 avg = api.average_2d_mem(matrices, center=scan.best, n_points=5, **kw)
 ```
 
-(`flc-2d rise-search-2d` / `flc-2d average-2d` headless.) To fit a log matrix with the
+(`flc-2d rise-search-2d` / `flc-2d average-2d` on the command line.) To fit a log matrix with the
 plugin's own inversions, pass `basis=api.exp_curves(...).binned_log` and its
 `tau_grid` to `api.two_d_spectrum`.
 

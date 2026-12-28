@@ -68,6 +68,19 @@ class PrecisionSweep:
         return float(np.asarray(self.dwell)[good][int(np.argmin(e[good]))])
 
     @property
+    def open_end(self) -> str:
+        """``"shortest"`` or ``"longest"`` when the best dwell is the last one tried, else empty.
+
+        The error still falls there, so the optimum lies outside of the sweep.
+        """
+        e = np.asarray(self.relative_error, dtype=float)
+        if np.isfinite(e).sum() < 2:
+            return ""
+        best = float(np.asarray(self.dwell)[int(np.nanargmin(np.where(np.isfinite(e), e, np.nan)))])
+        tried = np.asarray(self.dwell, dtype=float)
+        return {tried.min(): "shortest", tried.max(): "longest"}.get(best, "")
+
+    @property
     def best_error(self) -> float:
         """Return the smallest predicted error in the sweep."""
         e = np.asarray(self.relative_error, dtype=float)

@@ -156,6 +156,11 @@ enough: with widths of 3 Å and about 100 photons per burst, $\chi^2_r$ at the
 true values is the same to three digits for 5, 7, 11, 15 and 21 nodes. For
 widths of 6 Å it is 2.301 with 5 nodes, 2.276 with 7 and 2.271 from 11 on, and
 the width with the lowest $\chi^2_r$ is 5.4 Å with 5 nodes and 5.7 Å with 11.
+For widths of 8 Å and 250 photons per burst 11 nodes are not enough:
+$\chi^2_r$ at the true values still falls from 3.52 with 11 nodes to 3.41 with
+15 and 3.34 with 21, and the width with the lowest $\chi^2_r$ is 6.0 Å with 5
+nodes and 6.8 Å with 11. For bright bursts or wide distributions raise
+**Nodes / axis** until the result no longer changes.
 The price is time: a fit of 2000 bursts with six free parameters took about ten
 minutes on one processor core with 11 nodes.
 

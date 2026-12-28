@@ -51,3 +51,30 @@ def test_compute_steady_state_anisotropy():
     expected = (sp - g * ss) / ((1.0 - 3.0 * l2) * sp + (2.0 - 3.0 * l1) * g * ss)
     val = compute_steady_state_anisotropy(sp=sp, ss=ss, g_factor=g, l1=l1, l2=l2)
     assert np.allclose(val, expected)
+
+
+def test_the_background_is_read_before_the_rise():
+    """A window at 5 to 15 % of the record lay on the decay: G 0.96 instead of 1.3."""
+    from chisurf.plugins.vv_vh_g_factor.core.calculations import (
+        calculate_g_factor_core,
+        default_background_region,
+    )
+
+    rng = np.random.default_rng(0)
+    t = np.arange(2048.0)
+    for rise in (50, 246, 900):
+        decay = np.where(t >= rise, np.exp(-(t - rise) / 600.0), 0.0)
+        vv = rng.poisson(1.3 * 4000.0 * decay + 40.0).astype(float)
+        vh = rng.poisson(4000.0 * decay + 60.0).astype(float)
+        region = default_background_region(vv, vh)
+        assert 0 <= region[0] < region[1] < rise
+        result = calculate_g_factor_core(vv, vh, [1300.0, 1900.0], 0.0, True, region)
+        assert abs(result["g_factor"] - 1.3) < 0.03
+
+
+def test_a_decay_from_the_first_channel_has_its_background_at_the_end():
+    from chisurf.plugins.vv_vh_g_factor.core.calculations import default_background_region
+
+    decay = 1000.0 * np.exp(-np.arange(1000.0) / 50.0)
+    start, stop = default_background_region(decay, decay)
+    assert start > 900 and stop <= 999

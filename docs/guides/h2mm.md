@@ -17,7 +17,7 @@ times and colours** within single-molecule FRET bursts, resolving sub-burst
 FRET-state dynamics on the microsecond scale — down to time-scales far below the
 burst duration that a burst-averaged FRET histogram cannot see. It implements the
 H2MM algorithm of Pirchi *et al.* (J. Phys. Chem. B **120**, 13065, 2016); the
-compute is tttrlib's compiled engine (`tttrlib.HMM`), driven Qt-free and
+calculation is done by tttrlib (`tttrlib.HMM`) and is
 cross-validated against the reference `H2MM_C` library.
 
 ## Theory

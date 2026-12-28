@@ -46,7 +46,7 @@ row (zero in the legacy numeric companion), so later bursts do not shift.
 ```{figure} figures/burst_2cde_native_primary_window.png
 :width: 90%
 
-Native measured-data FRET-2CDE view: 138 of 152 bursts have a finite score with
+The FRET-2CDE view on measured data: 138 of 152 bursts have a finite score with
 a 50 µs Laplace kernel and the displayed routing channels. The horizontal line
 at 10 (*Threshold*) is a reference, not an inferred kinetic rate or a universal
 cutoff; drag it to read off a different level.
@@ -59,7 +59,7 @@ service, and the guided-workflow one-liner `Bursts.two_cde(...)`.
 
 In the burst workflow (**Spectroscopy → Single-Molecule → Burst Analysis → 2.3 Burst 2CDE**),
 **the step computes as soon as you open it** — everything
-it needs was decided upstream. It runs off the GUI thread, so the window stays
+it needs was decided upstream. It runs in the background, so the window stays
 usable, and **Stop** in the toolbar interrupts it. Opening the step again does
 not recompute; see [53 — Reusing results](53_reusing_results.md).
 

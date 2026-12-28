@@ -8,6 +8,7 @@ CLI, the RPC services, and headless tests.
 from __future__ import annotations
 
 from .imaging import (
+    all_frames,
     brush_kernel,
     build_clsm_image,
     decay_of_selection,
@@ -20,6 +21,7 @@ __all__ = [
     "brush_kernel",
     "build_clsm_image",
     "decay_of_selection",
+    "all_frames",
     "reduce_frames",
     "representation",
     "builtin_setups",

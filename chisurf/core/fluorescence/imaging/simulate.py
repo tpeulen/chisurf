@@ -557,11 +557,14 @@ def write_mixture_ptu(sim, path) -> str:
 
     Raises
     ------
-    RuntimeError
-        If the writer refused, rather than leaving a zero-byte file behind for
-        the next reader to discover.
+    ValueError
+        If the scan uses more micro-time channels than a PTU holds (32768).
+    OSError
+        If the file could not be written completely.
     """
     import pathlib
+
+    from chisurf.plugins.core.formats.staging import save_tttr
 
     target = pathlib.Path(path)
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -569,8 +572,7 @@ def write_mixture_ptu(sim, path) -> str:
     # simulation declares its microtime width in ns and the header uses seconds.
     sim.tttr.header.set_number_of_micro_time_channels(int(sim.n_micro))
     sim.tttr.header.set_micro_time_resolution(float(sim.dt) * 1e-9)
-    if not sim.tttr.write(str(target), "PTU"):
-        raise RuntimeError(f"tttrlib refused to write {target}")
+    save_tttr(sim.tttr, target, "PTU")
     return str(target)
 
 
@@ -1061,12 +1063,13 @@ def declare_scan_header(tttr, n_pixel: int) -> None:
 # ---------------------------------------------------------------------------
 # Load image/lifetime maps + simulate from maps
 # ---------------------------------------------------------------------------
-def load_image_map(path: str) -> np.ndarray:
+def load_image_map(path: str, collapse=np.sum) -> np.ndarray:
     """Load a 2-D intensity or lifetime map from ``.npy``/``.npz`` or an image.
 
     ``.npy``/``.npz`` load with numpy (first array of an ``.npz``); ``.tif`` and
     other image formats load through :mod:`chisurf.plugins.core.formats.image`. A 3-D stack
-    is collapsed to 2-D by summing over the leading axis.
+    ``(frame, y, x)`` is reduced over its frames by *collapse*: the sum for an intensity,
+    the mean for a lifetime. A colour image (3 or 4 values per pixel) gives its first colour.
     """
     p = str(path)
     low = p.lower()
@@ -1081,7 +1084,8 @@ def load_image_map(path: str) -> np.ndarray:
         arr = imread(p)
     arr = np.asarray(arr, dtype=float)
     if arr.ndim == 3:
-        arr = arr.sum(axis=0) if arr.shape[0] <= arr.shape[-1] else arr[..., 0]
+        colour = arr.shape[-1] in (3, 4) and arr.shape[0] > 4
+        arr = arr[..., 0] if colour else collapse(arr, axis=0)
     if arr.ndim != 2:
         raise ValueError(f"expected a 2-D map, got shape {arr.shape} from {p}")
     return arr
