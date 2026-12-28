@@ -239,15 +239,16 @@ def green_probability_from_efficiency(E, nuisance) -> np.ndarray:
         return np.where(denom > 0.0, G / denom, 0.5)
 
 
-#: Named 1D PDA histogram axes. Each callback receives the tttrlib S1S2
-#: counts as (ch1, ch2) = (red, green) and returns the scalar plotted on the
-#: x-axis. Keeping these as named strings (not lambdas) lets the distribution
-#: plot be authored declaratively in ``*.view.json``.
+#: Named 1D PDA histogram axes. ``tttrlib.Pda`` calls ``f(ch1, ch2)`` with the
+#: row and the column of a cell of the S1S2 matrix: the counts of its channel 1,
+#: S0 = green (or parallel), then of its channel 2, S1 = red (or perpendicular).
+#: The value is plotted on the x-axis. Keeping these as named strings (not
+#: lambdas) lets the distribution plot be authored declaratively in ``*.view.json``.
 _PDA_HISTOGRAM_AXES = {
-    # Red fraction S1/(S0+S1) with S0=green, S1=red.
-    "S1/(S0+S1)": lambda ch1, ch2: ch1 / max(1, ch1 + ch2),
+    # Red fraction S1/(S0+S1).
+    "S1/(S0+S1)": lambda s0, s1: s1 / max(1, s0 + s1),
     # Green/red ratio S0/S1.
-    "S0/S1": lambda ch1, ch2: ch2 / max(1, ch1),
+    "S0/S1": lambda s0, s1: s0 / max(1, s1),
 }
 
 #: Axis names selectable for the fitted 1D histogram. The FRET models offer the
@@ -391,16 +392,17 @@ def build_pda_histogram_function(model, axis: str):
     Returns
     -------
     callable
-        ``f(ch1, ch2) -> float`` with ``(ch1, ch2) = (red, green)`` counts,
-        as ``tttrlib.Pda`` calls it.
+        ``f(s0, s1) -> float`` as ``tttrlib.Pda`` calls it: the row of the S1S2
+        matrix first (its channel 1: green, or parallel), then the column (its
+        channel 2: red, or perpendicular).
     """
     if axis in ("E", "R"):
         gamma, R0 = _corrected_axis_constants(model)
 
-        def histogram_function(ch1, ch2, _g=gamma, _r0=R0, _axis=axis):
-            """Return the corrected FRET efficiency (or distance) for S1S2 counts."""
-            total = ch1 + ch2
-            pr = ch1 / total if total > 0 else 0.0
+        def histogram_function(s0, s1, _g=gamma, _r0=R0, _axis=axis):
+            """The corrected FRET efficiency (or distance) of s0 green and s1 red photons."""
+            total = s0 + s1
+            pr = s1 / total if total > 0 else 0.0
             denom = pr + _g * (1.0 - pr)
             e = pr / denom if denom > 0 else 0.0
             if _axis == "E":
@@ -414,13 +416,13 @@ def build_pda_histogram_function(model, axis: str):
         G, l1, l2 = _polarization_constants(model)
         a, b = 2.0 - 3.0 * l1, 1.0 - 3.0 * l2
 
-        def polarization_function(ch1, ch2, _g=G, _a=a, _b=b, _axis=axis):
+        def polarization_function(s0, s1, _g=G, _a=a, _b=b, _axis=axis):
             """Polarisation P or anisotropy r of (VV, VH) counts.
 
             VH is divided by G first; ``r`` then inverts
             Kalinin et al. 2007 eq. (4) with the mixing factors l1, l2.
             """
-            par, perp = float(ch1), float(ch2) / _g
+            par, perp = float(s0), float(s1) / _g
             total = par + perp
             if total <= 0.0:
                 return 0.0
@@ -433,9 +435,9 @@ def build_pda_histogram_function(model, axis: str):
 
     inner = _PDA_HISTOGRAM_AXES.get(axis, _PDA_HISTOGRAM_AXES["S1/(S0+S1)"])
 
-    def ratio_function(ch1, ch2, _cb=inner):
-        """Return the selected raw ratio axis for tttrlib.Pda S1S2 counts."""
-        return _cb(ch1, ch2)
+    def ratio_function(s0, s1, _cb=inner):
+        """The selected raw ratio of a cell of the S1S2 matrix."""
+        return _cb(s0, s1)
 
     return ratio_function
 
