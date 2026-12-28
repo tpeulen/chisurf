@@ -728,8 +728,8 @@ Instead of paging through the axis combos, let ndX rank the views
    photons**, since dim bursts are wide and fill the valleys.
 3. The table fills while it computes, best first, with the score as a bar and
    the number of **Islands**. The selected row's line under the table says
-   what the number means (e.g. *4 islands holding 50 %, 25 %, 14 %, 8 % of the
-   5000 sampled bursts; 61 % sit clearly inside one*) and which other
+   what the number means (e.g. *5 islands holding 40 %, 16 %, 16 %, 14 %, 8 % of
+   the 5000 sampled bursts; 58 % sit clearly inside one*) and which other
    parameters are the same view. **Pause** stops, **Start** continues; closing
    the panel pauses and reopening resumes. Changing **Rank by**, **Classes**,
    **Bursts** or **Sample** pauses and the next **Start** ranks again.
@@ -737,15 +737,34 @@ Instead of paging through the axis combos, let ndX rank the views
    applied. Picking axes by hand marks their row, so you see where your own
    choice ranks. The filter box narrows the rows to a parameter name. **Show
    islands on the map** colours the map by the islands of the view on the axes.
+5. **Use islands as clusters** labels every burst of the table by the island of
+   the view on the axes. The labels become the clusters (*Cluster Label* and
+   *Cluster Probability*) and a column *Island Label (x vs y)*; the islands are
+   numbered by size, the largest first. **Label** chooses which bursts get a
+   label: *Whole islands* labels every burst in an island's catchment basin,
+   *Cores only* the bursts clearly inside an island, so that the bursts between
+   two species keep −1.
+
+The panel dims the rest of the window while it is open. Close it (**×**) to see
+the view it has set; the islands stay on the map.
 
 ```{figure} figures/ndxplorer_find_projections.png
 :name: fig-ndxplorer-find-projections
-:width: 60%
+:width: 80%
 
-The cal1 ALEX measurement (44 270 bursts) ranked by Separation in ndX
-(300 pairs in about a second): $S$ against the proximity ratio splits into four
-islands — acceptor-only, two FRET species and donor-only — coloured on the map
-by *Show islands on the map*.
+The cal1 ALEX measurement (44 270 bursts, 5000 of them sampled) ranked by
+Separation in ndX: 406 pairs of parameters, best first. The second row is
+selected, proximity ratio against stoichiometry $S$, with five islands; the
+line under the table gives their shares.
+```
+
+```{figure} figures/ndxplorer_find_projections_map.png
+:name: fig-ndxplorer-find-projections-map
+:width: 80%
+
+The same view after the panel was closed: proximity ratio (x) against
+stoichiometry (y), the map coloured by the five islands (*Show islands on the
+map*).
 ```
 
 From Python, the scores are plain functions on arrays:

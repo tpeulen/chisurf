@@ -112,7 +112,14 @@ class AgentMemory:
                 )
             except Exception as error:  # noqa: BLE001 - no memory is a supported state
                 self._failed = f"{type(error).__name__}: {error}"
-                logger.info("agent memory unavailable: %s", self._failed)
+                # Without the package there is nothing to tell the user: most installations,
+                # and the page in the browser, have no memory. A store that fails is news.
+                absent = isinstance(error, ModuleNotFoundError)
+                logger.log(
+                    logging.DEBUG if absent else logging.INFO,
+                    "agent memory unavailable: %s",
+                    self._failed,
+                )
                 return None
         return self._store
 

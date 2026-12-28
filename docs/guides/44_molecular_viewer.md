@@ -50,10 +50,12 @@ they update on the frame they change and cost the same on a 4K display as on a
 laptop screen. There is no separate refresh to wait for: recolour a selection
 and the sequence strip is already showing it.
 
-The strip carries **one row per chain**, labelled in PyMOL's slash syntax —
-`1f5n/A`, `1f5n/B`. That is not only a label: residue numbers restart in every
-chain, so a row spanning several of them shows the same number more than once
-with nothing to say which chain any of them is.
+The strip carries **one row per object**, as PyMOL's does, labelled with the
+object's name. Inside the row every chain begins with its chain id (`E` before
+the first residue of chain E). That is not only a label: residue numbers restart
+in every chain, so without it a row that spans several chains would show the
+same number more than once with nothing to say which chain it belongs to. The
+row scrolls with the bar under it.
 
 Under the view is the **command console**: an always-visible prompt with the
 output of everything you have run above it. It is the fastest way to drive the
@@ -68,13 +70,17 @@ them something to show; **Display** and **Tools → Panels** open them by hand.
 :name: fig-chimol-window
 :width: 100%
 
-ChiMOL in ChiSurf with T4 lysozyme (148L): menus and toolbar, the sequence strip
-(one row per chain), the Object List top right, the Mouse block bottom right,
-the info box, the command line, and the line with **Help** and **Guide**.
+ChiMOL in ChiSurf after **Load example** (T4 lysozyme, 148L): menus and toolbar,
+the sequence strip (one row for the object, the chain id `E` before its first
+residue; the line under it counts the object's second chain, which follows
+further right in the same row), the Object List top right, the Mouse block
+bottom right, the info box, the command line, and the line with
+**Load example**, **Help** and **Guide**.
 ```
 
 Inside ChiSurf a line under the view counts the open objects and holds
-**Help** and **Guide**. Help summarises the window, the mouse and the command
+**Load example**, **Help** and **Guide**. Load example loads the bundled T4
+lysozyme (148L). Help summarises the window, the mouse and the command
 line; Guide walks through opening a structure, turning it and running a
 command, and waits at each step until you have done it.
 

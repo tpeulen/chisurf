@@ -56,32 +56,36 @@ def burst_selection_replay_executor(spec: ComputeSpec, db: Any) -> str:
         raise ValueError("burst_selection replay needs a source artifact")
     source_id = spec.source_artifact_ids[0]
 
-    work_dir = tempfile.mkdtemp(prefix="mmfdb_replay_burst_")
-    src_path = db.materialize_artifact_file(source_id, into=work_dir)
+    # The outputs are copied into the database when they are registered. A reader may still hold a file
+    # on Windows; the replay does not fail for a folder that cannot be removed.
+    with tempfile.TemporaryDirectory(
+        prefix="mmfdb_replay_burst_", ignore_cleanup_errors=True
+    ) as work_dir:
+        src_path = db.materialize_artifact_file(source_id, into=work_dir)
 
-    parameters = _recorded_parameters(spec, db)
-    request = AnalysisRequest(
-        files=[src_path],
-        settings=settings_from_parameters(
-            parameters, f"the operation {spec.recorded_operation_id or 'to replay'}"
-        ),
-        output_dir=work_dir,
-        **recorded_context(parameters),
-        mmfdb=MMFDBContext(
-            enabled=True,
-            register_missing_inputs=False,
-            # Link the replayed burst table to the original source artifact rather
-            # than re-registering the materialized temp copy as a new raw input.
-            source_artifact_ids={src_path: source_id},
-        ),
-    )
-    result = analyze_request(request)
-    # ``recompute`` currently supplies only the database object, so its
-    # composition root must bind the already-authenticated session explicitly.
-    registration = BurstMMFDBPipeline(
-        db=db,
-        session=getattr(db, "session_context", None),
-    ).register_run(request, result)
+        parameters = _recorded_parameters(spec, db)
+        request = AnalysisRequest(
+            files=[src_path],
+            settings=settings_from_parameters(
+                parameters, f"the operation {spec.recorded_operation_id or 'to replay'}"
+            ),
+            output_dir=work_dir,
+            **recorded_context(parameters),
+            mmfdb=MMFDBContext(
+                enabled=True,
+                register_missing_inputs=False,
+                # Link the replayed burst table to the original source artifact rather
+                # than re-registering the materialized temp copy as a new raw input.
+                source_artifact_ids={src_path: source_id},
+            ),
+        )
+        result = analyze_request(request)
+        # ``recompute`` currently supplies only the database object, so its
+        # composition root must bind the already-authenticated session explicitly.
+        registration = BurstMMFDBPipeline(
+            db=db,
+            session=getattr(db, "session_context", None),
+        ).register_run(request, result)
 
     if not registration.burst_table_artifacts:
         raise RuntimeError(

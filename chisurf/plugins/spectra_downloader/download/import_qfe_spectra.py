@@ -16,8 +16,8 @@ from pathlib import Path
 import numpy as np
 
 from chisurf.plugins.spectra_downloader.mmfdb_adapter import (
-    DEFAULT_DATABASE_PATH,
     FluorophoreDatabase,
+    default_database_path,
 )
 
 
@@ -200,7 +200,7 @@ def main():
     )
     parser.add_argument("assets_dir", help="Path to qfe_spectraviewer assets directory")
     parser.add_argument(
-        "--db", help="MMFDB SQLite database path", default=str(DEFAULT_DATABASE_PATH)
+        "--db", help="MMFDB SQLite database path", default=str(default_database_path())
     )
     args = parser.parse_args()
 

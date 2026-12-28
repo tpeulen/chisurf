@@ -31,6 +31,9 @@ class Panel:
     entry: str | None = None
     #: The list's pictogram where the plugin's own would be missing or shared with another row.
     icon: str = ""
+    #: The plugin folder this panel is for, when the panel is not that plugin's own app: without the
+    #: plugin (the browser version leaves some out) the panel is left out too.
+    needs: str = ""
 
 
 PANELS = [
@@ -73,6 +76,7 @@ PANELS = [
         None,
         "settings_chisurf.yaml",
         "Acquisition settings and simulator/device configuration.",
+        needs="core/acq",
         entry="chisurf.plugins.core.setup.gui.acq_app:make_app",
         icon="🎚️",
     ),
@@ -247,16 +251,26 @@ def discover_plugin_panels() -> list[Panel]:
     return [p for _, p in discovered]
 
 
+def built_in_panels() -> list[Panel]:
+    """:data:`PANELS` without those whose plugin this ChiSurf does not offer."""
+    return [
+        panel
+        for panel in PANELS
+        if not (panel.needs or panel.plugin)
+        or (PLUGIN_ROOT / str(panel.needs or panel.plugin) / "manifest.json").is_file()
+    ]
+
+
 def all_panels(include_plugins: bool = True) -> list[Panel]:
     """Return all settings panels: built-ins plus dynamically discovered plugin panels."""
     if not include_plugins:
-        return list(PANELS)
+        return built_in_panels()
     plugin_panels = discover_plugin_panels()
     if not plugin_panels:
-        return list(PANELS)
+        return built_in_panels()
     plugin_by_key = {p.key: p for p in plugin_panels}
     merged: list[Panel] = []
-    for p in PANELS:
+    for p in built_in_panels():
         if p.key in plugin_by_key:
             merged.append(plugin_by_key.pop(p.key))
         else:

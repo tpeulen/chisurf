@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import base64
+import contextlib
+import json
 from pathlib import Path
 from typing import Any
 
@@ -77,6 +79,38 @@ class ProjectBrowserClient(MMFDBClient):
                 "dataset_count": dataset_count,
             },
         )
+
+    def _call(
+        self, method: str, params: dict[str, Any] | None = None, quiet: bool = False
+    ) -> dict[str, Any]:
+        if method == "project_browser.save" and hasattr(self._client, "upload_object"):
+            return self._save_over_http(dict(params or {}), quiet)
+        return super()._call(method, params, quiet=quiet)
+
+    def _save_over_http(self, params: dict[str, Any], quiet: bool) -> dict[str, Any]:
+        """Save, with a project larger than one RPC request sent as a stored object.
+
+        The object only carries the project to the server, which keeps its own copy, so it
+        is deleted again whatever the save answered.
+        """
+        from mmfdb.client import MAX_RPC_REQUEST_BYTES
+
+        method = "project_browser.save"
+        content = {key: params[key] for key in ("project_payload", "resource_bundle") if key in params}
+        encoded = json.dumps(content).encode("utf-8")
+        if len(encoded) < MAX_RPC_REQUEST_BYTES // 2:
+            return super()._call(method, params, quiet=quiet)
+        stored = self.put_object_bytes(
+            base64.b64encode(encoded).decode("ascii"), "project.json", mime_type="application/json"
+        )
+        uuid = stored["object"]["object_uuid"]
+        try:
+            rest = {key: value for key, value in params.items() if key not in content}
+            return super()._call(method, {**rest, "content_object_uuid": uuid}, quiet=quiet)
+        finally:
+            # A failure is in the log already; it changes nothing about the save.
+            with contextlib.suppress(RuntimeError):
+                self.delete_object(uuid)
 
     def restore_project(self, version_id: str) -> dict[str, Any]:
         return self._call(

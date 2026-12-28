@@ -34,7 +34,7 @@ status: open — with the owner: remove them or write them anew. They stop at th
 |---|---|---|
 | `examples/fdb_burst_selection_roundtrip.py` | `chisurf.core.mmfdb` (`FluorescenceDatabase`, `BurstPipeline`) | `mmfdb.repository.MFDatabase` and the burst analysis workflow |
 | `examples/notebooks/fdb_burst_selection_roundtrip.ipynb` | the same | the same |
-| `examples/fret_examples.py` | `docking` and `bootstrap` of `chisurf.plugins.modelling.fret` | partly: `chisurf/plugins/modelling/fret/core/` |
+| `examples/fret_examples.py` | `docking`, `refine` and `bootstrap` of `chisurf.plugins.modelling.fret` | partly: `chisurf/plugins/modelling/fret/core/` |
 | `examples/notebooks/mem_sampling_minimal.ipynb` | `maxent_decay.fmem.sampling` | none |
 | `examples/notebooks/old/FRET-BVA_int.ipynb` | its modules | the Burst Variance Analysis tool |
 | `examples/notebooks/Reaction_SSA_Example.ipynb` | the file is not valid JSON | `Reaction_SSA_Demo.ipynb`, nearly the same |
@@ -72,6 +72,43 @@ with 500, 60 000 and 200 000 photons. tttrlib's writers had the same fault; ther
 
 ---
 
+## Circularity of a small region is above 1 (found 2026-12-28)
+
+status: open — in ChiSurf (`chisurf/core/roi/props.py`: `RegionProperties.circularity`, `perimeter`); the owner decides between a cap at 1 and another perimeter.
+
+Circularity is 4πA/P², with A the number of pixels and P the perimeter counted from the border pixels (1 for a straight
+step, √2 for a diagonal one). For a region of a few pixels this P is shorter than the outline, and the value exceeds 1,
+which no shape has. Spot Finder shows it as it comes: a region of 3 × 3 pixels has A = 9, P = 8 and circularity
+4π · 9 / 64 = 1.767 (seen in the table of the example, 2026-12-28); a square of 7 × 7 pixels has P = 24 and 1.07.
+
+The docstring of `circularity` and the page `docs/concepts/region_properties.md` say so and advise to use the value of
+small regions for sorting only. The table and the saved region file (`region.circularity`) carry no such note.
+
+**Where to pick this up.**
+
+- Open: cap the value at 1, or take the perimeter of `perimeter_crofton` (less biased for large convex regions, noisier
+  for small ones). Either changes the numbers in saved region files, so not without a decision.
+
+---
+
+## Plugin Check lists helper packages as plugins (found 2026-12-28)
+
+status: open — in ChiSurf (`chisurf/plugins/core/plugin_check/gui/model.py`, `discover`): the packages `imaging_common` and `mle_common` (manifest `"library": true`, no entry point) get rows *Imaging Common* and *Mle Common* with the status *no GUI*; rows of libraries should be left out or marked as libraries.
+
+---
+
+## Histogram-Microtime names the curves VV and VH for an unpolarised stream (found 2026-12-28)
+
+status: open — in ChiSurf (`chisurf/plugins/tttr/microtime_histogram/gui/app.py`, `draw_plot`, the lists `flags` and `vectors`, and the line "FWHM (VV + 2G VH)"): with **Polarization resolved** off, the one stream is still drawn as *VV*, and the toggles *VH* and *VV + 2G VH* stay; the captions should follow `model.polarized`.
+
+---
+
+## Synthetic Decay Generator: the IRF table says "No decays yet" beside an IRF that is set (found 2026-12-28)
+
+status: open — in ChiSurf (`chisurf/core/plugin/workspace_input.py`, line 704, the text of an empty workspace table; `chisurf/plugins/fluorescence_decay/synthetic_decay/gui/app.py`, `receive_irf`): an IRF given as a path (from a script, or a restored session) fills the read-only field **IRF**, while the table above it says that there are no decays and how to add data; the table should name the IRF in use, or say nothing.
+
+---
+
 ## The last point of every dataset takes part in no fit (found 2026-12-28)
 
 status: open — in ChiSurf (`chisurf/core/fitting/fit.py`: `Fit.xmax`); the owner decides.
@@ -93,6 +130,21 @@ from channel 20), three seeds, without and with the last point:
 
 - Open: let `xmax` reach `len(data)`. It changes the number of points and chi2r of every fit whose range ends at the last
   point, and expected values in tests, so not without a decision.
+
+---
+
+## Browser version: two writers of one container are not kept apart (found 2026-12-28)
+
+status: open — a limit of the browser. Two programs that write the same `.pto` file wait for each other
+through a file lock (`chisurf/plugins/core/formats/pto.py`). In a page such a lock has no effect: Emscripten answers
+"locked" without locking anything, and no lock file appears.
+
+Inside one page this does no harm, because the work runs one after the other. In a folder opened with
+**Mount folder…** the container is a file of the user's disk: two tabs, or a tab and the installed program,
+that write the same container at the same time can lose what one of them wrote. The documentation page of the
+browser version says to open a folder in one place at a time. Re-derive:
+`test_a_queued_writer_also_waits_for_the_container_itself` in `test/fio/` passes on the desktop and fails when
+run in Pyodide ([Browser version](../workflows/browser-version.md) says how).
 
 ---
 

@@ -19,43 +19,36 @@ from chisurf.plugins.core.formats.fluorescence.burstwise_import import convert_f
 
 pytest.importorskip("ndxplorer.io.pto_reader")
 
+import ndxplorer  # noqa: E402
 from ndxplorer.io.pto_reader import list_tables, read_container  # noqa: E402
 
-SAMPLE = (
-    pathlib.Path.home()
-    / ".hermes"
-    / "cache"
-    / "scratch"
-    / "burstwise_samples"
-    / "burstwise_All 0.1066#60"
-)
-TTTR = pathlib.Path(__file__).resolve().parents[2] / "test" / "data" / "clsm" / "Leica_SP5.ptu"
+#: A folder of the old software with 45 measurements, from ndXplorer's repository.
+SAMPLE = pathlib.Path(ndxplorer.__file__).parents[1] / "tests/mfd/burstwise_All 0.1500#30"
+#: The stand-in for the photons of its first measurement.
+TTTR = pathlib.Path(__file__).resolve().parents[1] / "data" / "clsm" / "Leica_SP5.ptu"
 
-pytestmark = pytest.mark.skipif(
-    not SAMPLE.is_dir() or not TTTR.is_file(), reason="sample folder or TTTR fixture missing"
-)
+pytestmark = pytest.mark.skipif(not SAMPLE.is_dir(), reason="ndXplorer without its source tree")
+
+
+def _one_measurement(day: pathlib.Path) -> tuple[pathlib.Path, pathlib.Path]:
+    """The burst folder reduced to its first measurement, and the photon file beside it."""
+    work = day / SAMPLE.name
+    for sub in ("bi4_bur", "bg4", "br4", "BID"):
+        (work / sub).mkdir(parents=True)
+        (src,) = (SAMPLE / sub).glob("m000_0.*")
+        shutil.copy(src, work / sub / src.name)
+    shutil.copytree(SAMPLE / "Info", work / "Info")
+    raw = day / "m000.ptu"
+    shutil.copy(TTTR, raw)
+    return work, raw
 
 
 @pytest.fixture()
 def container(tmp_path: pathlib.Path) -> pathlib.Path:
-    """One-stem copy of the real sample with a stand-in TTTR beside it."""
-    stem = "Split_44_132_75murea_sm-0000"
-    day = tmp_path / "exp"
-    work = day / "burstwise_All 0.1066#60"
-    for sub, pat in (
-        ("bi4_bur", "*.bur"),
-        ("bg4", "*.bg4"),
-        ("br4", "*.br4"),
-        ("BIDs", "*.bst"),
-    ):
-        (work / sub).mkdir(parents=True)
-        src = next(iter(sorted((SAMPLE / sub).glob("*-0000*"))))
-        shutil.copy(src, work / sub / src.name)
-    shutil.copytree(SAMPLE / "Info", work / "Info")
-    shutil.copy(TTTR, day / f"{stem}.ht3")
-
+    """The container of one measurement with a stand-in for its photons."""
+    work, raw = _one_measurement(tmp_path / "exp")
     out = tmp_path / "pto"
-    report = convert_folder(work, source_resolver=lambda s, m: day / f"{s}.ht3", out_dir=out)
+    report = convert_folder(work, source_resolver=lambda s, m: raw, out_dir=out)
     assert report.containers, "conversion wrote nothing"
     return pathlib.Path(report.containers[0])
 
@@ -74,17 +67,7 @@ def test_sidecar_mode_writes_analysis_only_container(tmp_path: pathlib.Path):
 
     from chisurf.plugins.core.formats.burst_folders.api import ImportSettings, import_folder
 
-    stem = "Split_44_132_75murea_sm-0000"
-    day = tmp_path / "exp"
-    work = day / "burstwise_All 0.1066#60"
-    for sub in ("bi4_bur", "bg4", "br4", "BIDs"):
-        (work / sub).mkdir(parents=True)
-        src = next(iter(sorted((SAMPLE / sub).glob("*-0000*"))))
-        shutil.copy(src, work / sub / src.name)
-    shutil.copytree(SAMPLE / "Info", work / "Info")
-    raw = day / f"{stem}.ht3"
-    shutil.copy(TTTR, raw)
-
+    work, raw = _one_measurement(tmp_path / "exp")
     out = tmp_path / "pto"
     report = import_folder(
         work, ImportSettings(source_mode="beside", raw_data="sidecar", out_dir=out)
@@ -125,17 +108,8 @@ def test_sidecar_container_beside_its_raws_records_no_local_path(tmp_path: pathl
 
     from chisurf.plugins.core.formats.burst_folders.api import ImportSettings, import_folder
 
-    stem = "Split_44_132_75murea_sm-0000"
     day = tmp_path / "exp"
-    work = day / "burstwise_All 0.1066#60"
-    for sub in ("bi4_bur", "bg4", "br4", "BIDs"):
-        (work / sub).mkdir(parents=True)
-        src = next(iter(sorted((SAMPLE / sub).glob("*-0000*"))))
-        shutil.copy(src, work / sub / src.name)
-    shutil.copytree(SAMPLE / "Info", work / "Info")
-    raw = day / f"{stem}.ht3"
-    shutil.copy(TTTR, raw)
-
+    work, raw = _one_measurement(day)
     report = import_folder(
         work, ImportSettings(source_mode="beside", raw_data="sidecar", out_dir=day)
     )
@@ -169,13 +143,12 @@ def test_companions_are_joined_and_source_named(container: pathlib.Path):
     # burst table columns
     assert "Number of Photons" in names
     # the MLE lifetime fits joined as companions
-    assert "Tau (green)" in names
-    assert "Tau  (red)" in names  # legacy spelling kept verbatim (unmapped)
+    assert {"Tau (green)", "Tau (red)"} <= names  # the names of an old file are kept
     provenance = getattr(ds, "provenance", {})
     ops = {a["operation_type"] for a in provenance.get("artifacts", {}).values()}
     assert ops == {"burst_selection", "burst_lifetime_fitting"}
     sources = [s["name"] for s in provenance.get("sources", [])]
-    assert any("Split_44_132_75murea_sm-0000" in s for s in sources)
+    assert "m000.ptu" in sources
 
 
 def test_instrument_files_are_stored_under_the_reader_that_reads_them(tmp_path: pathlib.Path):

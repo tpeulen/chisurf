@@ -90062,6 +90062,10 @@ s (κ): structure parameter (z0 / w0)</source>
             <translation>0:4095</translation>
         </message>
         <message>
+            <source>Show folder</source>
+            <translation>Afficher le dossier</translation>
+        </message>
+        <message>
             <source>e.g. 0:100;200:300</source>
             <translation>p. ex. 0:100;200:300</translation>
         </message>
@@ -90104,6 +90108,38 @@ s (κ): structure parameter (z0 / w0)</source>
         <message>
             <source>The VV and VH detectors respond with different widths. The rotation of the dye is less certain then; the lifetimes hardly change.</source>
             <translation>Les détecteurs VV et VH ont des réponses de largeurs différentes. La rotation du colorant est alors moins sûre ; les durées de vie ne changent guère.</translation>
+        </message>
+        <message>
+            <source>The dye's rotational correlation time. 0: fitted to VV and VH together with the IRF. Needs VV | VH halves.</source>
+            <translation>Le temps de corrélation rotationnelle du colorant. 0 : ajusté à VV et VH en même temps que l'IRF. Nécessite les moitiés VV | VH.</translation>
+        </message>
+        <message>
+            <source>ChiMOL opens in a tab of its own</source>
+            <translation>ChiMOL s'ouvre dans son propre onglet</translation>
+        </message>
+        <message>
+            <source>In the browser version the molecular viewer has its own page. Drop a structure file on it to show it.</source>
+            <translation>Dans la version pour navigateur, le visualiseur moléculaire a sa propre page. Déposez-y un fichier de structure pour l'afficher.</translation>
+        </message>
+        <message>
+            <source>Open ChiMOL</source>
+            <translation>Ouvrir ChiMOL</translation>
+        </message>
+        <message>
+            <source>The 3-D view is not part of the browser version: use the installed ChiSurf.</source>
+            <translation>La vue 3D n'existe pas dans la version pour navigateur : utilisez ChiSurf installé.</translation>
+        </message>
+        <message>
+            <source>The browser version has no measurement database: use the installed ChiSurf.</source>
+            <translation>La version pour navigateur n'a pas de base de données de mesures : utilisez ChiSurf installé.</translation>
+        </message>
+        <message>
+            <source>The browser version has no system shell. Press Python for a Python console.</source>
+            <translation>La version pour navigateur n'a pas de shell système. Appuyez sur Python pour une console Python.</translation>
+        </message>
+        <message>
+            <source>The bursts were not stored: {error}</source>
+            <translation>Les bursts n'ont pas été enregistrés : {error}</translation>
         </message>
     </context>
     <context>

@@ -3,14 +3,14 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "7145299965cc5663ea206e5d163c483c679857059a3ed27c0e1ae794b8989a9f",
+    "sha256": "9c70a670e0207ecd099b3f9ac4bb970994e994dc92cfa62778683f985a52ea7f",
     "status": "ai-reviewed"
   },
   "figures.md": {
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "e7108229caaf326ab77e209d9d7062659731713bd8c45d43c0a52d9dd9024f0a",
+    "sha256": "0c3894f392803b9c95210abb2bf4c305a0f64e3a2eaae8aaa2b2e30665f44b52",
     "status": "ai-reviewed"
   },
   "file_formats/becker_hickl_files.md": {
@@ -269,7 +269,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "cc9a342fa3e6daf4932ac9a28ea028a1fe8e6e2321139eae4e71e51dfcf4df6a",
+    "sha256": "90a5fa21584afd69b41472e4b250c47987837bf155eb20996b3a741e50437a55",
     "status": "ai-reviewed"
   },
   "plugins/burst_selection.md": {
@@ -444,7 +444,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "43fc7f2d8830914795612c7c509acde7ef2ed765c6c06275994921cebda24059",
+    "sha256": "e5e99870a0e1a8003c72fa7ccec6f92faca8fea37c7959de100940d4e8da8a99",
     "status": "ai-reviewed"
   },
   "plugins/fret_line.md": {
@@ -465,7 +465,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "a9ccd292b2b5e0e4865565df911bc20968d54fb14312620929bb50961f140816",
+    "sha256": "bd3bdc4bd7738b1a050664f1c4eafd686c6348d42cf90e12f9fb4ef3c44ef12f",
     "status": "ai-reviewed"
   },
   "plugins/help.md": {
@@ -598,7 +598,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "8d0207f460480e3f14db9da05e48878dbd6e8f96971a7f19dd65fb88d8b8cb7d",
+    "sha256": "616428f7eb741c70c615e8cb63d91b1a4ce472ceda0f2f93faea74eb8b2f0b9a",
     "status": "ai-reviewed"
   },
   "plugins/kappa2_dist.md": {
@@ -1088,7 +1088,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "f0143aed96d08957b4c12fc99a5f0c1cc0bffada5905cbd8d487eef7b8815eb8",
+    "sha256": "b651ed1f500ba98c70e235fb5aa234ce27beccbad64fead066433d3f826ec203",
     "status": "ai-reviewed"
   },
   "settings.md": {

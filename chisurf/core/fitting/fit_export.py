@@ -74,12 +74,20 @@ def write_fit_document(fit: Any, path: str | Path) -> Path:
     return Path(save_file(project, str(path)))
 
 
+def _report_order(label: str) -> tuple[float, str]:
+    """By name; in a global fit (``2:tau``) one local fit after the other, then the global parameters."""
+    number, colon, _ = label.partition(":")
+    return (int(number) if colon and number.isdigit() else float("inf"), label)
+
+
 def write_report(fit: Any, path: str | Path, images: Images = ()) -> Path:
     """Write the Word report of *fit*: its *images* (caption, PNG bytes) and the parameter table."""
     import io
 
     import docx
     from docx.shared import Inches
+
+    from chisurf.core.fitting.fit import parameters_in_use
 
     document = docx.Document()
     document.add_heading(str(getattr(fit, "name", "") or Path(path).stem), 0)
@@ -101,12 +109,12 @@ def write_report(fit: Any, path: str | Path, images: Images = ()) -> Path:
     header[0].text = "Param"
     for column in range(len(group)):
         header[column + 1].text = str(column + 1)
-    names = sorted({name for member in group for name in member.model.parameters_all_dict})
-    for name in names:
+    used = [dict(parameters_in_use(member.model)) for member in group]
+    for name in sorted({name for parameters in used for name in parameters}, key=_report_order):
         row = table.add_row().cells
         row[0].text = name
-        for column, member in enumerate(group):
-            parameter = member.model.parameters_all_dict.get(name)
+        for column, parameters in enumerate(used):
+            parameter = parameters.get(name)
             if parameter is None:
                 continue
             run = row[column + 1].paragraphs[0].add_run(f"{parameter.value:.3f}")

@@ -119,13 +119,23 @@ class _Job:
     build: BackgroundBuild | None = None
 
 
+def _goes_to_the_downloads(path: Path) -> bool:
+    """Whether this is a web page, whose browser gets what is written to *path* as a download."""
+    try:
+        from emtk.web.outbox import expect
+    except ImportError:  # an emtk without it
+        return False
+    return expect(str(path))
+
+
 class ProjectChannel:
     """The shell's own connection to its session server, for the project services.
 
     Parameters
     ----------
     session : ShellSession
-        The running session; its in-process server's ports are connected to.
+        The running session; its in-process server's ports are connected to. A server without
+        ports (the web page's) gives the connection itself (``server.connect()``).
     """
 
     def __init__(self, session: Any) -> None:
@@ -134,13 +144,16 @@ class ProjectChannel:
         from chisurf.emtk.session import CALL_TIMEOUT_MS
 
         server = session.server
-        self.client = ChisurfClient(
-            cmd_port=server.cmd_port,
-            pub_port=server.pub_port,
-            host=server.host,
-            timeout_ms=CALL_TIMEOUT_MS,
-        )
-        self.client.connect()
+        if server.cmd_port is None:
+            self.client = server.connect()
+        else:
+            self.client = ChisurfClient(
+                cmd_port=server.cmd_port,
+                pub_port=server.pub_port,
+                host=server.host,
+                timeout_ms=CALL_TIMEOUT_MS,
+            )
+            self.client.connect()
         self.api = ChiSurfAPI(client=self.client, mode="server", state=server.state)
 
     def capture(self, name: str = "chisurf_project") -> Any:
@@ -413,13 +426,9 @@ class ShellProject:
     def _attach(self, session: Any) -> None:
         """Connect to *session*, follow its events and take the undo baseline."""
         self._session = session
-        if (
-            getattr(session, "server", None) is None
-            or getattr(session.server, "cmd_port", None) is None
-        ):
-            # No server (an adopted session) or a port-less one (the web page's
-            # in-process host): there is nothing to open a socket channel to.
-            self.status = tr(
+        server = getattr(session, "server", None)
+        if getattr(server, "cmd_port", None) is None and not hasattr(server, "connect"):
+            self.status = tr(  # an adopted session: its server is another process's
                 "This session has no local server: the project actions are not available."
             )
             return
@@ -497,6 +506,14 @@ class ShellProject:
             and saved is not None
             and self._last_fingerprint != saved
         )
+
+    def _unchanged_since(self) -> None:
+        """The document was just saved or opened: nothing has changed since.
+
+        The recorded fingerprint is of the document under its earlier name, and the name is part
+        of it: without this the title marked a project as changed right after it was saved.
+        """
+        self._last_fingerprint = self.document._saved_fingerprint
 
     def title_text(self, app: str = "ChiSurf") -> str:
         """The window title: the project file first -- ``• name.cs.pto (temporary) — ChiSurf``
@@ -766,6 +783,8 @@ class ShellProject:
         if not str(destination).lower().endswith(PROJECT_SUFFIX):
             destination = Path(f"{destination}{PROJECT_SUFFIX}")
         name = display_name(destination.name)
+        # In the browser every saved project leaves the page, as a download.
+        exported = _goes_to_the_downloads(destination) or exported
 
         def call() -> tuple[Any, Path]:
             project = self._live_channel.capture(name)
@@ -775,6 +794,7 @@ class ShellProject:
             project, saved = result
             before = self.document.clone()
             self.document.record_file_save(project, saved)
+            self._unchanged_since()
             self._discard_autosave(before, self.document)
             if self.temporary and before.path is not None and Path(before.path) != Path(saved):
                 # Saved where the user chose: the temporary file has done its job.
@@ -832,6 +852,7 @@ class ShellProject:
             project, saved = result
             before = self.document.clone()
             self.document.record_database_save(project, saved)
+            self._unchanged_since()
             self._discard_autosave(before, self.document)
             if then is not None:
                 then()
@@ -916,6 +937,7 @@ class ShellProject:
 
             previous = self.document.path if self.temporary else None
             self.document.record_file_save(project, path)
+            self._unchanged_since()
             if previous is not None and Path(previous) != path:
                 self._drop_temporary(Path(previous))
             self.temporary = False

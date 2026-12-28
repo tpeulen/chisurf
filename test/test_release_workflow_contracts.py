@@ -78,7 +78,11 @@ def test_e2e_renders_are_uploaded_even_when_a_plugin_fails():
         if step.get("uses", "").startswith("actions/upload-artifact@")
         and step["with"].get("name") == "e2e-renders"
     )
-    assert artifact["if"] == "always()"
+    # The artifact is public: it goes up only after private code was taken out of its logs.
+    clean = next(step for step in steps if step.get("id") == "clean")
+    assert clean["if"] == "always()" and clean["run"].endswith("private_sources.py renders/e2e")
+    assert steps.index(clean) < steps.index(artifact)
+    assert artifact["if"] == "always() && steps.clean.outcome == 'success'"
     assert artifact["with"]["path"] == "renders/e2e"
 
 
@@ -314,3 +318,51 @@ def test_the_start_check_of_every_installer_is_one_the_program_answers():
         assert "CHISURF_SMOKE_TEST" in names
         assert {name for name in names if f'"{name}"' not in source} == set()
         assert smoke.LIMIT_S < 180 and "180" in run
+
+
+def test_the_page_is_deposited_only_after_its_tests_with_the_sources_of_the_release():
+    """The deposit came from emtk's and mmfdb's old main branches, and no browser had opened it."""
+    flow = _workflow("deploy-web.yml")
+    assert flow["on"]["push"]["branches"] == ["dev"]
+    (job,) = flow["jobs"].values()  # one job: a step that fails ends it before the deposit
+    steps = job["steps"]
+    assert not any(
+        "continue-on-error" in step or "always()" in step.get("if", "") for step in steps
+    )
+    runs = [step.get("run", "") for step in steps]
+
+    def position(text):
+        (index,) = [i for i, run in enumerate(runs) if text in run]
+        return index
+
+    order = [
+        "sha256sum --check",
+        "test_web_release.py",
+        "chisurf.web --build-only --out site --pyodide",
+        "test_web_page_in_chrome.py",
+        "rsync -r --delete",
+    ]
+    assert [position(text) for text in order] == sorted(position(text) for text in order)
+    assert 'CHISURF_WEB_SITE="$PWD/site"' in runs[position("test_web_page_in_chrome.py")]
+    deposit = steps[position("rsync -r --delete")]
+    assert "github.ref == 'refs/heads/dev'" in deposit["if"]
+    # chimol is private: its code is in the page's archive, so no artifact and no code in the logs
+    assert not any("upload-artifact" in step.get("uses", "") for step in steps)
+    assert flow["env"]["CHISURF_PRIVATE_SOURCES"] == "chimol"
+    # the same sources as in the tests and the installers; emtk is the commit that pixi.toml pins
+    tested = _workflow("test-shards.yml")["env"]
+    assert "emtk@" not in (WORKFLOWS / "deploy-web.yml").read_text(encoding="utf-8")
+    sources = {step["with"].get("repository"): step["with"] for step in steps if "with" in step}
+    assert sources["tpeulen/mmfdb"]["ref"] == "${{ env.MMFDB_REF }}"
+    assert sources["tpeulen/chimol"]["ref"] == "${{ env.CHIMOL_REF }}"
+    assert all(flow["env"][name] == tested[name] for name in ("MMFDB_REF", "CHIMOL_REF"))
+
+
+def test_the_checksums_name_one_wheel_of_each_library_for_the_page():
+    lines = (WORKFLOWS / "web-wheels.sha256").read_text(encoding="utf-8").splitlines()
+    names = []
+    for line in lines:
+        digest, name = line.split("  ")
+        assert re.fullmatch(r"[0-9a-f]{64}", digest) and name.endswith("_wasm32.whl")
+        names.append(name.split("-")[0])
+    assert names == ["imp_bff", "tttrlib"]

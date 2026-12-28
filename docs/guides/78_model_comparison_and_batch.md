@@ -148,9 +148,8 @@ Loaded datasets run first, then files, in list order.
 :width: 100%
 
 After **Run batch**: two loaded datasets, no files, the two-exponential
-template fit on the donor-only decay. Both items ran; the CSV and the ZIP were
-written, the DOCX report was not, because `python-docx` was missing in this
-environment.
+template fit on the donor-only decay. Both items ran; the CSV, the DOCX report
+and the ZIP were written.
 ```
 
 * **Results CSV** — the output path; **Browse…** picks it. Left empty,
@@ -182,7 +181,7 @@ On the example, the template (two exponentials, donor-only optimum) gave:
 | item | $\tau_1$ (ns) | $\tau_2$ (ns) | $\langle\tau\rangle_x$ (ns) | $\langle\tau\rangle_F$ (ns) | $\chi^2_r$ |
 |---|---|---|---|---|---|
 | Decay_577D | 0.96 | 4.20 | 3.99 | 4.15 | 6.16 |
-| Decay_577D+577A+GTPgS | 0.39 | 3.83 | 1.62 | 3.29 | 34.4 |
+| Decay_577D+577A+GTPgS | 0.41 | 3.84 | 1.64 | 3.30 | 34.3 |
 
 The quenched donor shows up as a short component carrying most of the
 amplitude, and the jump in $\chi^2_r$ says the two-exponential template does

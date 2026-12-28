@@ -786,8 +786,13 @@ def test_every_repository_is_reachable():
     from chimol.commands.command import Cmd
 
     assert set(Cmd.REPOSITORIES) == {"pdb", "emdb", "pdb-ihm", "alphafold", "shareloc", "npc"}
-    for spec in Cmd.REPOSITORIES.values():
-        assert spec["url"].startswith("http")
+    for name, spec in Cmd.REPOSITORIES.items():
+        # Only a ShareLoc record names its file: there is no address to fall
+        # back on, so it has to ask the record.
+        if name == "shareloc":
+            assert callable(spec["resolve"])
+        else:
+            assert spec["url"].startswith("http"), name
         # Appended to the downloaded file's name: ".cif", or "_sml.csv" for
         # the NPC tables whose files are named "<cell>_sml.csv".
         assert "." in spec["suffix"]

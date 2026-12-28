@@ -16,6 +16,7 @@ drawn over the view (a dialog, the guide's card).
 from __future__ import annotations
 
 import logging
+import sys
 from typing import Any, Callable
 
 import numpy as np
@@ -70,8 +71,13 @@ class ChimolView:
         #: Passed to chimol's Viewer when it starts (``scale_factor=1.0`` for Angstrom coordinates, ...).
         self.viewer_options = dict(viewer_options or {})
         self.app: Any = None
-        #: Why chimol could not start (no WebGPU adapter, ...); empty while it works.
-        self.error = ""
+        #: Why chimol could not start (no WebGPU adapter, ...); empty while it works. A page cannot
+        #: read a drawn frame back into a window, so there is no such view in the browser version.
+        self.error = (
+            tr("The 3-D view is not part of the browser version: use the installed ChiSurf.")
+            if sys.platform == "emscripten"
+            else ""
+        )
         self.frame: np.ndarray | None = None
         #: Where the picture was drawn in the last frame, ``(x, y, w, h)``.
         self.rect: tuple[float, float, float, float] | None = None

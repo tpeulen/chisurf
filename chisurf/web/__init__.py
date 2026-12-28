@@ -37,19 +37,22 @@ Every plugin directory ships whose ``entrypoints.emtk`` factory imports. That is
 the gate ``test/native_emtk/test_emtk_plugins_are_qt_free.py`` enforces (a
 blocked-Qt import of every declared native factory), so the page's plugin set is
 exactly the shell's menu. Plugins with only a Qt ``gui`` entrypoint are not
-offered by the shell and their modules just ride along unimported; a plugin
-whose *runtime* work needs what a browser has no sockets for fails when opened,
-as one failed job, with the shell still up. Cookiecutter's template directory is
-the one tree left out.
+offered by the shell and their modules just ride along unimported. A tool that
+needs what a page cannot have (an instrument, a server, the measurement
+database, a system shell, other programs) is not offered: see
+:data:`PLUGIN_EXCLUDE` (not packed) and :data:`PLUGIN_NOT_OFFERED` (packed,
+because others import it, but without its manifest). Cookiecutter's template
+directory is left out as well.
 
 The session, without sockets
 ----------------------------
 The desktop shell's session embeds a real TCP server (ZMQ REQ/REP plus PUB on
 loopback ports); a browser page cannot bind sockets. :func:`make_app` therefore
 starts the shell with :func:`start_web_session`, which runs the same startup
-stages over an in-process :class:`~chisurf.core.api.ChiSurfAPI` in ``local``
-mode: the state aliases the live ``chisurf.fits`` / ``chisurf.imported_datasets``
-lists as on the desktop, and a :class:`WebEventHost` owns an
+stages over a :class:`~chisurf.core.api.ChiSurfAPI` whose client calls the
+server's services in this process, so that projects are saved and opened by the
+same code as on the desktop: the state aliases the live ``chisurf.fits`` /
+``chisurf.imported_datasets`` lists, and a :class:`WebEventHost` owns an
 :class:`~chisurf.server.eventbus.InProcessEventBus` published on by
 ``fit.update()`` and friends -- the same shared-bus events the desktop's PUB
 socket carries, drained per frame by a :class:`BusEventSubscriber` with the
@@ -99,6 +102,7 @@ __all__ = [
     "MMFDB_KEEP",
     "PYODIDE_PACKAGES",
     "PLUGIN_EXCLUDE",
+    "PLUGIN_NOT_OFFERED",
     "SETTINGS_DEBOUNCE_S",
     "SETTINGS_KEY",
     "SETTINGS_VERSION",
@@ -143,10 +147,7 @@ PYODIDE_PACKAGES = (
 CHISURF_EXCLUDE = ("gui",)
 
 #: Plugin directories that stay behind.
-#: Desktop-only plugins the page does not pack or offer. ``burst_selection``
-#: registers its runs through the provenance layer at startup: the web session
-#: already drops it from the menu with a swallowed error, so it is not packed
-#: either. The mmfdb database
+#: Desktop-only plugins the page does not pack or offer. The mmfdb database
 #: tools (``mmfdb_admin``, ``switch_user``, ``spectra_downloader``) import the
 #: database layer -- :data:`MMFDB_KEEP` ships config, deposit and security
 #: only, by design ("the database layer is never imported") -- and their RPC
@@ -160,7 +161,23 @@ PLUGIN_EXCLUDE = (
     "core/switch_user",
     "spectra_downloader",
     "tttr/tttr_microtime_shifter",
-    "burst/burst_selection",
+)
+
+#: Tools whose code is packed -- models, pages and other tools import it -- but which the page does
+#: not offer, because what they are for does not exist in a browser: devices and the threads that
+#: read them (``acq``), a system shell, a package manager, another program to start (HYDROPRO),
+#: the docking engine (:data:`IMPBFF_STANDALONE_ABSENT`), and MMFDB's projects, accounts and
+#: spectra. Their ``manifest.json`` stays behind, and the shell lists what has one.
+PLUGIN_NOT_OFFERED = (
+    "core/acq",
+    "core/database_connector",
+    "core/lightpath_simulator",
+    "core/project_browser",
+    "core/terminal",
+    "core/updater",
+    "core/user_editor",
+    "modelling/fret",
+    "modelling/hydropro",
 )
 
 #: The parts of ``mmfdb`` the page ships (``links.py``: the ``mmfdb://`` link resolver, which
@@ -170,8 +187,30 @@ PLUGIN_EXCLUDE = (
 #: with the credential store it reads (``mmfdb.security`` is inert at import:
 #: its ``__init__`` is empty and ``credentials.py`` is stdlib-only; the token
 #: store itself never runs in a tab -- a token is given or read from the
-#: environment). The database layer is never imported.
-MMFDB_KEEP = ("__init__.py", "config.py", "deposit", "security", "links.py")
+#: environment). Then the mmCIF dictionaries with their reader and the CIF writer: every
+#: ``.pto`` container records the dictionary its terms come from, so without them no burst
+#: table, setup or calibration could be stored. The database layer is never imported.
+MMFDB_KEEP = (
+    "__init__.py",
+    "config.py",
+    "deposit",
+    "security",
+    "links.py",
+    "cif_writer.py",
+    "schema/__init__.py",
+    "schema/pdbx_metadata.py",
+    "schema/cif_validate.py",
+    "data/_dictionary_cache.json",
+    "data/mmcif_ddl.dic",
+    "data/mmcif_ihm_ext.dic",
+    "data/mmcif_ihm_flr_ext.dic",
+    "data/mmcif_ma.dic",
+    "data/mmcif_pdbx_v50.dic",
+    "data/mmcif_pdbx_v5_next.dic",
+    "data/mmcif_std.dic",
+    "data/mmfdb_flr_ext.dic",
+    "data/mmfdb_workflow_ext.dic",
+)
 
 #: Attributes the shipped (standalone) IMP.bff wheel cannot carry **by
 #: design**, which packed sources may still reference. The Pyodide wheel is
@@ -298,15 +337,27 @@ def _exclude_entries(name: str, dropped: Sequence[str]) -> list[str]:
 
 
 def _exclude_all_but(name: str, keep: Sequence[str]) -> list[str]:
-    """Archive prefixes that leave only *keep* of package *name*."""
+    """Archive prefixes that leave only *keep* of package *name*.
+
+    An entry of *keep* is a file or a directory of the package, or a path below one
+    (``schema/pdbx_metadata.py``: of that directory only what is named).
+    """
     root = _package_dir(name)
     if root is None:
         return []
-    out = []
-    for entry in sorted(root.iterdir()):
-        if entry.name in keep or entry.name == "__pycache__":
-            continue
-        out.append(f"{name}/{entry.name}/" if entry.is_dir() else f"{name}/{entry.name}")
+    out: list[str] = []
+
+    def visit(folder: pathlib.Path, prefix: str) -> None:
+        for entry in sorted(folder.iterdir()):
+            path = prefix + entry.name
+            if path in keep or entry.name == "__pycache__":
+                continue
+            if entry.is_dir() and any(kept.startswith(path + "/") for kept in keep):
+                visit(entry, path + "/")
+            else:
+                out.append(f"{name}/{path}/" if entry.is_dir() else f"{name}/{path}")
+
+    visit(root, "")
     return out
 
 
@@ -317,7 +368,7 @@ def plugin_apps() -> dict:
     open. The ids are the manifest ids (lowercase, URL-safe); a name someone
     types is resolved against labels too at boot
     (:func:`chisurf.web.plugin_page._resolve`). Plugins the build does not
-    pack (:data:`PLUGIN_EXCLUDE`) are not offered.
+    pack (:data:`PLUGIN_EXCLUDE`) or list (:data:`PLUGIN_NOT_OFFERED`) are not offered.
     """
     import json
     import re
@@ -330,7 +381,10 @@ def plugin_apps() -> dict:
         rel = "chisurf/" + manifest.relative_to(root).as_posix()
         if any(
             rel.startswith(prefix)
-            for prefix in (f"chisurf/plugins/{name}/" for name in PLUGIN_EXCLUDE)
+            for prefix in (
+                *(f"chisurf/plugins/{name}/" for name in PLUGIN_EXCLUDE),
+                *(f"chisurf/plugins/{name}/manifest.json" for name in PLUGIN_NOT_OFFERED),
+            )
         ):
             continue
         data = json.loads(manifest.read_text(encoding="utf-8"))
@@ -352,6 +406,7 @@ def bundle(tttrlib_wheel: bool = True, impbff_wheel: bool = True):
 
     exclude = _exclude_entries("chisurf", (*CHISURF_EXCLUDE, *PLUGIN_EXCLUDE))
     exclude += [f"chisurf/plugins/{name}/" for name in PLUGIN_EXCLUDE]
+    exclude += [f"chisurf/plugins/{name}/manifest.json" for name in PLUGIN_NOT_OFFERED]
     # The plugins' own test trees (fixtures, baseline renders -- the chimol
     # baselines alone are ~20 MB) ride on no page: no plugin's runtime code
     # imports them (grep-checked), the demos carry their own generators.
@@ -414,17 +469,15 @@ def bundle(tttrlib_wheel: bool = True, impbff_wheel: bool = True):
     docs = doc_files()
     if not docs:
         print("warning: no documentation found to ship; the page's help browser will be empty")
-    kwargs = {}
-    if chimol_full:
-        # ChiMOL ships its data files (.pdb, .cif, .dcd, .npz, .pto, .cml)
-        from emtk.web.serve import INCLUDE_SUFFIXES  # noqa: PLC0415 - build-time
+    from emtk.web.serve import INCLUDE_SUFFIXES  # noqa: PLC0415 - build-time
 
-        kwargs["include_suffixes"] = tuple(INCLUDE_SUFFIXES) + tuple(suffixes)
+    # .dic: the mmCIF dictionaries. ChiMOL ships its data files (.pdb, .cif, .dcd, .npz, .pto, .cml)
+    include = [*INCLUDE_SUFFIXES, ".dic", *(suffixes if chimol_full else ())]
     return Bundle(
         app=APP,
         apps=apps,
         packages=["chisurf"],
-        **kwargs,
+        include_suffixes=tuple(dict.fromkeys(include)),
         extra_packages=extra,
         extra_files={**compat, **docs},
         pyodide_packages=pyodide,
@@ -469,24 +522,44 @@ class WebEventHost:
     (:func:`chisurf.server.startup.get_shared_event_bus` reads it from
     ``chisurf.__chisurf_rpc_server__``). Here both live in the page: *state*
     and the process-wide :func:`shared_event_bus`. ``cmd_port``/``pub_port``
-    are ``None`` -- the attributes the desktop's
-    :class:`~chisurf.emtk.shell_session.ProjectChannel` connects to; the shell
-    treats a port-less server like an absent one (the project channel and its
-    menus stay off; the console uses the session's own local API).
-    ``stop()`` is what
+    are ``None``: who needs a connection takes :meth:`connect`, which reaches the
+    same services as the desktop's socket. ``stop()`` is what
     :meth:`ShellSession.close <chisurf.emtk.session.ShellSession.close>`
     calls; nothing to stop without sockets.
     """
 
     #: Loopback, as on the desktop; no port is ever bound.
     host = "127.0.0.1"
-    #: ``None``: the marker the shell reads to skip its socket channel.
+    #: ``None``: nothing listens; :meth:`connect` is the way in.
     cmd_port: int | None = None
     pub_port: int | None = None
 
     def __init__(self, state: Any) -> None:
         self.state = state
         self.event_bus = shared_event_bus()
+        self._dispatcher: Any = None
+
+    def dispatch(self, method: str, params: dict[str, Any] | None = None) -> dict[str, Any]:
+        """Serve one request: what the desktop's server does for its socket.
+
+        Only the session's own services (datasets, fits, models, projects); the plugins register
+        theirs where they are used, and the measurement database is not on the page.
+        """
+        if self._dispatcher is None:
+            from chisurf.server.dispatcher import ServiceDispatcher
+            from chisurf.server.services.projects import register_project_snapshot_services
+
+            dispatcher = ServiceDispatcher(self.state, event_bus=self.event_bus)
+            dispatcher._build_default_registry()
+            register_project_snapshot_services(dispatcher, self.state)
+            self._dispatcher = dispatcher
+        return self._dispatcher.dispatch(method, params)
+
+    def connect(self) -> Any:
+        """A client of these services that calls them in this process."""
+        from chisurf.core.api._client import ChisurfClient
+
+        return ChisurfClient.in_process(self.dispatch)
 
     def stop(self) -> None:  # noqa: D401 - the server's shape, minus the sockets
         """Nothing to stop: no sockets were bound."""
@@ -595,7 +668,7 @@ def start_web_session(
     on_stage: Callable[[dict[str, Any]], None] | None = None,
     timeout: float = 60.0,
 ) -> Any:
-    """The shell's session for a browser page: local API mode, no sockets.
+    """The shell's session for a browser page: the desktop's services, no sockets.
 
     The desktop's :func:`chisurf.emtk.session.start_session` embeds a TCP
     server and talks to it over loopback ZMQ; a page cannot bind sockets. This
@@ -605,7 +678,8 @@ def start_web_session(
     2. make the session state over the live ``chisurf.fits`` /
        ``chisurf.imported_datasets`` lists and an in-process
        :class:`WebEventHost` published on by ``fit.update()`` and friends;
-    3. connect a :class:`~chisurf.core.api.ChiSurfAPI` in ``local`` mode and a
+    3. connect a :class:`~chisurf.core.api.ChiSurfAPI` to the host's services, called in
+       this process (so data sets, fits and projects behave as on the desktop), and a
        :class:`BusEventSubscriber` on the host's bus;
     4. add the global-fit dataset, as the desktop's last stage does.
 
@@ -616,9 +690,9 @@ def start_web_session(
     Returns
     -------
     chisurf.emtk.session.ShellSession
-        ``api`` in ``local`` mode, ``events`` on the shared bus, ``server`` the
-        :class:`WebEventHost` (``presentation_fit`` reads its ``state``),
-        ``client`` and ``thread`` ``None``.
+        ``api`` in ``server`` mode over ``client`` (no socket), ``events`` on the
+        shared bus, ``server`` the :class:`WebEventHost` (``presentation_fit``
+        reads its ``state``), ``thread`` ``None``.
     """
     import time as _time
 
@@ -654,8 +728,9 @@ def start_web_session(
         state = SessionState()
     host = WebEventHost(state)
     events = BusEventSubscriber(host.event_bus, wake=wake)
-    api = ChiSurfAPI(mode="local", state=state)
-    session = ShellSession(api=api, events=events, server=host, client=None, thread=None)
+    client = host.connect()
+    api = ChiSurfAPI(client=client, mode="server", state=state)
+    session = ShellSession(api=api, events=events, server=host, client=client, thread=None)
     # fit.update() and friends publish on this bus through
     # get_shared_event_bus(), which reads __chisurf_rpc_server__.event_bus --
     # so the page's host is the shared bus's owner, as the desktop's server is.
@@ -670,7 +745,8 @@ def start_web_session(
         _log.exception("adding the global-fit dataset failed")
     _stage("done", "Ready", 1.0)
     _log.info(
-        "web session ready in %.2fs (local API mode, no sockets)", _time.monotonic() - started
+        "web session ready in %.2fs (services in this process, no sockets)",
+        _time.monotonic() - started,
     )
     return session
 
@@ -746,10 +822,10 @@ class WebSettingsStore:
             except Exception:  # noqa: BLE001 - an unreadable storage reads as empty
                 _log.exception("reading the stored settings failed")
                 return None
-        if raw is None:
-            return None
+        if not isinstance(raw, str):
+            return None  # nothing stored: JavaScript's null is ``jsnull`` in Pyodide, not ``None``
         try:
-            state = json.loads(str(raw))
+            state = json.loads(raw)
         except ValueError:
             # A half-write or a payload of a format this page no longer speaks:
             # drop it and boot fresh, rather than restore from a broken state.
@@ -789,6 +865,115 @@ class WebSettingsStore:
                 type(exc).__name__,
                 exc,
             )
+
+
+#: The ``localStorage`` key of the settings *files* (``~/.chisurf``: preferences, theme, fonts,
+#: detector setups), which the desktop program keeps on disk and a page would lose with the tab.
+FILES_KEY = "chisurf.web.files.v1"
+
+#: Files of the settings folder that are not kept: the key of an AI service has no place in a
+#: storage that every page of this web address can read; the recent projects' paths are gone.
+FILES_NOT_KEPT = ("ai_api_settings.json", "recent_projects.json")
+
+#: The largest settings file kept, in bytes; an origin has about 5 MB in all.
+FILE_LIMIT = 256 * 1024
+
+
+def _without_previews(text: str) -> str:
+    """The detector setups without the micro-time histograms they were defined with.
+
+    Those are for display only and read again with the next file, but they are most of the file
+    (about 1 MB for each setup, which would not fit in the browser's storage).
+    """
+    from chisurf.core.setup_channel_definition import PREVIEW_KEYS
+
+    try:
+        stored = json.loads(text)
+        for setup in stored["setups"].values():
+            for key in PREVIEW_KEYS:
+                setup.pop(key, None)
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return text
+    return json.dumps(stored)
+
+
+def capture_settings_files() -> dict[str, str]:
+    """``{name: text}`` of the settings files the user changed (a shipped default is left out)."""
+    from chisurf.core.user_folder import user_folder
+
+    root = user_folder()
+    shipped = pathlib.Path(__file__).resolve().parents[1] / "core" / "settings"
+    kept: dict[str, str] = {}
+    for path in sorted(root.rglob("*")) if root.is_dir() else ():
+        name = path.relative_to(root).as_posix()
+        if path.suffix not in (".json", ".yaml") or name in FILES_NOT_KEPT or not path.is_file():
+            continue
+        if any(part.startswith(".") or part in ("logs", "demos") for part in name.split("/")):
+            continue
+        try:
+            text = path.read_text(encoding="utf-8")
+            if name == "detector_setups.json":
+                text = _without_previews(text)
+            if len(text) > FILE_LIMIT:
+                continue
+            default = shipped / name
+            if default.is_file() and default.read_text(encoding="utf-8") == text:
+                continue
+        except (OSError, UnicodeDecodeError):
+            continue
+        kept[name] = text
+    return kept
+
+
+def restore_settings_files(store: WebSettingsStore) -> int:
+    """Write the kept settings files back; call it before anything reads the settings."""
+    from chisurf.core.user_folder import user_folder  # does not read the settings
+
+    root = user_folder()
+    written = 0
+    for name, text in (store.get(FILES_KEY) or {}).items():
+        relative = pathlib.PurePosixPath(str(name))
+        if relative.is_absolute() or ".." in relative.parts or not isinstance(text, str):
+            continue
+        try:
+            path = root / relative
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text, encoding="utf-8")
+            written += 1
+        except OSError:
+            _log.exception("could not restore the settings file %s", name)
+    return written
+
+
+def apply_look() -> None:
+    """The stored fonts and theme, before the first frame (the desktop's ``main`` does the same)."""
+    from chisurf.core.settings import fonts, theme
+
+    try:
+        fonts.apply_stored()
+        theme.apply_stored()
+    except Exception:  # noqa: BLE001 - a bad style sheet must not keep the page from starting
+        _log.exception("applying the stored fonts and theme failed")
+
+
+def embed_photon_files() -> None:
+    """On the page, photon files go *into* the project unless the user chose otherwise.
+
+    The desktop's default keeps a link to the file. A page's files are gone with the tab, so a
+    project saved from it would come back without its photons.
+    """
+    import yaml
+
+    from chisurf.core.settings import cs_settings
+    from chisurf.core.user_folder import user_folder
+
+    try:
+        text = (user_folder() / "settings_chisurf.yaml").read_text(encoding="utf-8")
+        chosen = ((yaml.safe_load(text) or {}).get("data_loading") or {}).get("project_photons")
+    except Exception:  # noqa: BLE001 - no settings file yet: nothing chosen
+        chosen = None
+    if chosen is None:
+        cs_settings.setdefault("data_loading", {})["project_photons"] = "embed"
 
 
 def capture_settings(app: Any) -> dict:
@@ -920,6 +1105,10 @@ class WebSettingsSaver:
         except Exception:  # noqa: BLE001 - a half-built shell must not break the save
             _log.exception("collecting the shell's settings failed")
             return False
+        try:
+            self.store.set(FILES_KEY, capture_settings_files())
+        except Exception:  # noqa: BLE001 - the shell's own settings are still saved
+            _log.exception("keeping the settings files failed")
         if self.store.set(SETTINGS_KEY, payload):
             self.written += 1
             return True
@@ -952,9 +1141,135 @@ class WebSettingsSaver:
         return True
 
 
+def platform_numpy() -> bool:
+    """Let NumPy take 64-bit counts and indices on the page's 32-bit Python (``False`` elsewhere).
+
+    ``np.repeat``, ``np.choose`` and ``np.put`` accept only integers that fit the platform's
+    pointer. Counts are 64 bits wide in most of the analyses, so ``np.repeat(burst, lengths)``
+    raised "Cannot cast array data from int64 to int32" in the browser and nowhere else. They are
+    narrowed here when every value fits; one that does not raises :class:`OverflowError`.
+    """
+    import functools
+
+    import numpy as np
+
+    if np.dtype(np.intp).itemsize >= 8 or hasattr(np.repeat, "_chisurf_narrows"):
+        return False
+
+    def narrow(values: Any) -> Any:
+        array = np.asarray(values)
+        if array.dtype.kind not in "iu" or np.can_cast(array.dtype, np.intp, "safe"):
+            return values
+        limits = np.iinfo(np.intp)
+        if array.size and (array.max() > limits.max or array.min() < limits.min):
+            raise OverflowError("a count or index does not fit the browser's 32-bit integers")
+        return array.astype(np.intp)
+
+    def narrowing(function: Callable, position: int, name: str) -> Callable:
+        @functools.wraps(function)
+        def call(*args: Any, **kwargs: Any) -> Any:
+            if len(args) > position:
+                args = (*args[:position], narrow(args[position]), *args[position + 1 :])
+            elif name in kwargs:
+                kwargs[name] = narrow(kwargs[name])
+            return function(*args, **kwargs)
+
+        setattr(call, "_chisurf_narrows", name)
+        return call
+
+    setattr(np, "repeat", narrowing(np.repeat, 1, "repeats"))
+    setattr(np, "choose", narrowing(np.choose, 0, "a"))
+    setattr(np, "put", narrowing(np.put, 1, "ind"))
+    return True
+
+
+#: Milliseconds a piece of background work waits, so that the frame saying "working" is drawn first.
+FOREGROUND_DELAY_MS = 60
+
+
+def use_the_foreground() -> bool:
+    """Let the tools' background work run on the page's one thread (``False`` off a page).
+
+    See :mod:`chisurf.core.runtime.foreground`.
+    """
+    try:
+        from js import setTimeout  # noqa: PLC0415 - only inside Pyodide
+        from pyodide.ffi import create_once_callable  # noqa: PLC0415
+    except Exception:  # noqa: BLE001 - not a page
+        return False
+    from chisurf.core.runtime import foreground
+
+    def later(work: Callable[[], None]) -> None:
+        def turn() -> None:
+            try:
+                work()
+            finally:
+                _request_frame()
+
+        setTimeout(create_once_callable(turn), FOREGROUND_DELAY_MS)
+
+    return foreground.install(later)
+
+
+def _request_frame() -> None:
+    """Ask the page for a frame: what was computed is on show without a mouse movement."""
+    try:
+        import js  # noqa: PLC0415 - only inside Pyodide
+
+        js.emtkRedraw()
+    except Exception:  # noqa: BLE001 - the next event draws it
+        _log.debug("no frame could be requested", exc_info=True)
+
+
+#: The listener of :func:`ask_before_leaving`, held: a collected proxy stops listening.
+_LEAVE_LISTENERS: list[Any] = []
+
+
+def ask_before_leaving(app: Any) -> bool:
+    """Let the browser ask before the tab closes on unsaved work (the desktop asks on Quit).
+
+    A page keeps the project in memory: a closed or reloaded tab loses it. Browsers show their own
+    fixed text, and none at all when nothing was clicked on the page yet. ``False`` off a page.
+    """
+    try:
+        from js import window  # noqa: PLC0415 - only inside Pyodide
+        from pyodide.ffi import create_proxy  # noqa: PLC0415
+    except Exception:  # noqa: BLE001 - not a page
+        return False
+
+    def leaving(event: Any) -> None:
+        if app.project.dirty:
+            event.preventDefault()
+            event.returnValue = True  # what older browsers read
+
+    proxy = create_proxy(leaving)
+    _LEAVE_LISTENERS.append(proxy)
+    window.addEventListener("beforeunload", proxy)
+    return True
+
+
 #: Where the page keeps fetched MMFDB link targets: a folder backed by IndexedDB (IDBFS), so a
 #: fetched object survives a reload and is not fetched again.
 LINK_CACHE_DIR = "/chisurf/link-cache"
+
+
+def _sync_fs(fs: Any, populate: bool) -> None:
+    """Copy between IndexedDB and memory (*populate*: into memory). It ends after this call.
+
+    The callback outlives the call, so it is handed over as a JavaScript function of its own: the
+    proxy of a plain Python function is destroyed when the call returns, and JavaScript would then
+    raise where nobody catches it.
+    """
+
+    def done(error: Any = None) -> None:
+        if error:  # null and undefined are false
+            _log.warning("the link cache was not synchronised (%s)", error)
+
+    try:
+        from pyodide.ffi import create_once_callable  # noqa: PLC0415 - the page only
+    except ImportError:
+        create_once_callable = None
+    fs.syncfs(populate, done if create_once_callable is None else create_once_callable(done))
 
 
 def mount_link_cache(path: str = LINK_CACHE_DIR, fs: Any = None, links: Any = None) -> bool:
@@ -983,11 +1298,17 @@ def mount_link_cache(path: str = LINK_CACHE_DIR, fs: Any = None, links: Any = No
     except Exception:  # noqa: BLE001 - already there
         pass
     try:
-        fs.mount(fs.filesystems.IDBFS, {}, path)
+        from js import Object  # noqa: PLC0415 - the page only: the mount keeps its options
+
+        options: Any = Object.new()
+    except ImportError:
+        options = {}
+    try:
+        fs.mount(fs.filesystems.IDBFS, options, path)
     except Exception as exc:  # noqa: BLE001 - no IDBFS: the cache lives in memory for the visit
         _log.warning("link cache not persistent (%s)", exc)
     try:
-        fs.syncfs(True, lambda *_: None)  # read what earlier visits fetched
+        _sync_fs(fs, True)  # read what earlier visits fetched
     except Exception:  # noqa: BLE001
         pass
     links.set_cache_root(path)
@@ -1004,7 +1325,7 @@ def persist_link_cache(fs: Any = None) -> bool:
         except ImportError:
             return False
     try:
-        fs.syncfs(False, lambda *_: None)
+        _sync_fs(fs, False)
         return True
     except Exception:  # noqa: BLE001
         return False
@@ -1022,7 +1343,13 @@ def make_app() -> Any:
     did. There is no splash and no update check, and the browser tab is the
     window.
     """
+    use_the_foreground()
+    platform_numpy()
     _install_tttrlib_python_modules()
+    store = WebSettingsStore()
+    restore_settings_files(store)  # first: the modules below read the settings on import
+    embed_photon_files()
+    apply_look()
     try:
         # ``requests`` (the Zenodo client's transport) has no sockets in a
         # tab; pyodide-http routes it over fetch. Without the patch the page
@@ -1038,7 +1365,6 @@ def make_app() -> Any:
     # Linked MMFDB objects: a persistent cache, and ptolib's resolver for mmfdb:// reads it.
     mount_link_cache()
     register_resolvers()
-    store = WebSettingsStore()
     saved = store.get(SETTINGS_KEY) or {}
     saver = WebSettingsSaver(None, store)
     app = EmtkShellApp(session_factory=start_web_session, post_show=False, settings_sink=saver)
@@ -1052,6 +1378,7 @@ def make_app() -> Any:
     if saved:
         apply_settings(app, saved)
     saver.listen_to_page()
+    ask_before_leaving(app)
     return app
 
 

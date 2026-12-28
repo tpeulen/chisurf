@@ -447,15 +447,19 @@ class KineticSaturationTerms(FittingParameterGroup):
     @n_states.setter
     def n_states(self, val: int):
         """Resize the scheme, rebuilding the rate matrices and brightness."""
-        target = max(2, int(val))
-        if target != self._n_states:
-            self._n_states = target
-            self.dark.n_states = target
-            self.exc.n_states = target
-            self.brightness.n_states = target
-            self._rebuild_relaxation_outputs(target)
-            if hasattr(self, "fit") and self.fit:
-                self.fit.update()
+        if self._resize(max(2, int(val))) and getattr(self, "fit", None):
+            self.fit.update()
+
+    def _resize(self, target: int) -> bool:
+        """Give the scheme *target* states without evaluating it; ``True`` when that changed it."""
+        if target == self._n_states:
+            return False
+        self._n_states = target
+        self.dark.n_states = target
+        self.exc.n_states = target
+        self.brightness.n_states = target
+        self._rebuild_relaxation_outputs(target)
+        return True
 
     @property
     def state_labels(self) -> list[str]:
@@ -684,10 +688,12 @@ class FCSKineticsModel(ModelCurve):
             raise ValueError("invalid kinetic dye name")
         # Do not evaluate the partially rebuilt scheme in full mode. Evaluation
         # follows parameter/link publication in the scientific session codec.
+        # An update here would also announce a change of the fit each time a project
+        # is captured (a trial copy is restored then), and the window would capture again.
         self._saturation_mode = mode
         sat = self.saturation
         sat.dark_unit = str(unit)
-        sat.n_states = count
+        sat._resize(count)
         sat._custom_state_labels = state.get("state_labels")
         sat._custom_state_names = state.get("state_names")
         sat._dye_name = str(state.get("dye_name", ""))

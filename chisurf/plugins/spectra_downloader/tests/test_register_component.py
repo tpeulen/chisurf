@@ -243,15 +243,13 @@ def test_categories_match_gui_registry(db):
     import json
 
     registry_path = (
-        Path(__file__).resolve().parents[3]
+        Path(__file__).resolve().parents[2]
         / "core"
         / "mmfdb_admin"
         / "gui"
         / "optical_components"
         / "components.json"
     )
-    if not registry_path.exists():
-        pytest.skip("optical-components GUI registry not present")
     registry = json.loads(registry_path.read_text())
     gui_categories = {c for entry in registry for c in entry["categories"]}
     produced = {cat for (cat, _s, _l) in COMPONENT_KINDS.values()}

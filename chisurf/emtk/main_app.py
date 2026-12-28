@@ -898,7 +898,12 @@ class EmtkShellApp(ImApp):
             The shell does not offer *plugin_id*, it does not declare *kind*, or *payload* lacks a
             required key; nothing is opened then.
         """
-        from chisurf.core.plugin.handoff import HandoffError, check_payload, deliver
+        from chisurf.core.plugin.handoff import (
+            HandoffError,
+            check_payload,
+            deliver,
+            log_failure,
+        )
 
         spec = self.accepts(plugin_id, kind)
         if spec is None:
@@ -919,7 +924,7 @@ class EmtkShellApp(ImApp):
                 if on_delivered is not None:
                     on_delivered(app)
             except Exception as exc:  # noqa: BLE001 - said, never raised into the frame
-                _log.exception("handing %s to %s failed", kind, plugin_id)
+                log_failure(_log, exc, kind, plugin_id)
                 self.status = tr("{name} could not take it: {error}").format(
                     name=tr(hosted.entry.label), error=exc
                 )
@@ -1881,7 +1886,7 @@ class EmtkShellApp(ImApp):
                 except Exception:  # noqa: BLE001 - the console still runs Python without ``api``
                     _log.exception("connecting the console to the session failed")
             # else: a port-less server (the web page's in-process host) keeps
-            # the session's own API -- local mode, no sockets to connect.
+            # the session's own API: it has no socket another thread could disturb.
             names["api"] = api
         self._console_names = names
         for console in self._python_consoles():

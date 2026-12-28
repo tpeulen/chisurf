@@ -1163,6 +1163,58 @@ def _native_shot(app, name, frames=4, size=(1200, 800)):
     print("wrote", name)
 
 
+def _grab_microtime_histogram():
+    """The three pictures of guide 89: Histogram-Microtime on the measured ``BH_SPC132.spc``.
+
+    The detector ``G|G`` of the guide's own script (routing channels 8, 0, 3: VV = 8 and 3,
+    VH = 0) polarization resolved, the Detector definition tab with that detector, and the same
+    channels as one unpolarized stream. The file enters through the Datasets workspace, as a
+    user's does. The numbers the guide quotes are printed.
+    """
+    from emtk.testing import Driver
+    from screenshots.emtk_shot import app_from, render, wait
+
+    from chisurf.plugins.tttr.microtime_histogram.gui.app import receive_photons
+    from chisurf.plugins.tttr.workspace_io import example_into_workspace
+
+    app = app_from("microtime_histogram")
+    driver = Driver(app, (1280, 900))
+    driver.frame(3)
+    example_into_workspace(_SPC_FILE.resolve(), receive_photons, app, key="files", many=True)
+    driver.frame(3)
+    detector = {"chs": [8, 0, 3], "micro_time_ranges": [[0, 4095]], "g_factor": 1.0}
+    app.set_setup({"detectors": {"G|G": detector}, "windows": {}, "tttr_reading": {}})
+    driver.frame(3)
+
+    def compute(name, polarized):
+        model = app.model
+        model.filetype, model.auto_save = "SPC-130", False
+        model.polarized = polarized
+        model.select_detector("G|G")  # fills VV and VH from the detector, as the list does
+        app.compute()
+        wait(driver, lambda: not app.job.running and app.model.cumulative_parallel is not None)
+        model = app.model  # the job publishes a new model
+        # the name only: the folder of the machine the figure is made on is not the reader's
+        model.update_output_filename()
+        model.output = pathlib.Path(model.output).name
+        vv = int(model.cumulative_parallel.sum())
+        vh = int(model.cumulative_perpendicular.sum()) if polarized else 0
+        print(name, model.parallel, model.perpendicular, "VV", vv, "VH", vh,
+              "rows", len(model.cumulative_ps), "FWHM bins", model.fwhm_bins,
+              "ns", round(float(model.fwhm_ns), 4), "dt", model.dt_ns, "|", model.message, flush=True)
+        driver.hover((float(driver.size[0]) - 12.0, 8.0))
+        render(app, name, driver=driver)
+
+    compute("microtime_native_bh132.png", True)
+    app.docks.focus("setup")
+    driver.frame(3)
+    render(app, "microtime_native_detector.png", driver=driver)
+    app.docks.focus("inputs")
+    driver.frame(3)
+    compute("microtime_native_unpolarized.png", False)
+    app.close()
+
+
 def _grab_decay_gap_filter():
     """Histogram-Microtime with the inter-photon filter on: the burst photons of a single-molecule file.
 
@@ -1497,6 +1549,23 @@ def _grab_synthetic_decay():
     m.generate()
     render(app, "synthetic_decay_vvvh.png", driver=driver)
 
+    # The whole window with the detection corrections open (the first picture of the section):
+    # two lifetimes, two rotations, g, l1 and l2 set, the example IRF at its own 8 ps.
+    m.spectrum_rows = [{"amp": 0.3, "tau": 1.2}, {"amp": 0.7, "tau": 4.0}]
+    m.n_bins, m.bin_width = int(irf.size), 0.008
+    m.irf_path = str(ex / "IRF_D0.dat")
+    m.photon_count, m.seed = 120000.0, 17
+    m.g_factor, m.l1, m.l2 = 1.3, 0.02, 0.05
+    m.rotation_rows = [{"b": 0.22, "rho": 1.4}, {"b": 0.08, "rho": 8.0}]
+    driver.frame(2)
+    m.generate()
+    print("synthetic decay:", m.status, flush=True)
+    # In VV/VH mode the panel of the detection corrections is open unless the user closed it.
+    if "VV/VH detection corrections.fold" in driver.ids() and "g_factor" not in driver.ids():
+        driver.click("VV/VH detection corrections.fold")
+        driver.frame(2)
+    render(app, "synthetic_decay_native_window.png", driver=driver)
+
 
 def _grab_phasor_calculator():
     """Phasor calculator: 80 MHz, grid + ticks, FRET for tau_D0 = 4 ns, a 0.6/5 ns mixture."""
@@ -1710,6 +1779,7 @@ def main(only=()):
         _grab_alex_suite_alternation,
         _grab_alex_suite_titration,
         _grab_decay_gap_filter,
+        _grab_microtime_histogram,
         _grab_fcs_correlator_step,
         _grab_intensity_trace,
         _grab_file_tools,

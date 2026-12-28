@@ -89,6 +89,7 @@ def collected(tmp_path_factory):
     return json.loads(out.read_text())
 
 
+@pytest.mark.timeout(900)  # a shard with coverage needs over two minutes to collect the tree
 def test_every_test_belongs_to_exactly_one_suite(collected):
     """Zero or two suites for one test means it silently never runs, or runs twice."""
     from _pytest.mark.expression import Expression

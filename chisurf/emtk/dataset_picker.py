@@ -15,6 +15,16 @@ from chisurf.plugins.emtk_layout import action_button
 if TYPE_CHECKING:
     from emtk.dialog_window import DialogWindow
 
+
+def no_database() -> str:
+    """Why nothing can be picked from or registered in a database here, ``""`` where it can."""
+    from chisurf.core.mmfdb_services import database_ships
+
+    if database_ships():
+        return ""
+    return tr("The browser version has no measurement database: use the installed ChiSurf.")
+
+
 DEFAULT_KINDS = ("raw_data", "raw_measurement", "external_reference")
 _SESSION_CLIENT: Any = None
 _EXECUTOR = ThreadPoolExecutor(max_workers=2, thread_name_prefix="mmfdb-picker")

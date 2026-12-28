@@ -432,7 +432,7 @@ def test_the_writer_and_the_reader_share_one_declaration():
 # ── the background is a stored parameter too ─────────────────────────────────
 
 
-def test_the_stored_background_rates_are_read(tmp_path):
+def test_the_stored_background_rates_are_read(container):
     """NdX's Bg_G|G / Bg_R|G / Bg_R|R are rates, so a stored rate goes in as it stands.
 
     ``Fg(PIE) = Sg(PIE) - Bg`` and ``Sg(PIE)`` is ``S prompt green (kHz)``, so
@@ -441,58 +441,27 @@ def test_the_stored_background_rates_are_read(tmp_path):
     """
     from chisurf.plugins.ndxplorer.calibration_bridge import background_from_container
 
-    source = pathlib.Path.home() / (
-        "dev/tttr-data/sm/cal1/001_60g_25r_cal1_cy3b_8_18_33bp_atto647n_alex.pto"
-    )
-    if not source.exists():
-        pytest.skip("the ALEX calibration container is not on this machine")
-    rates = background_from_container(source)
-    assert set(rates) <= {"Bg_G|G", "Bg_R|G", "Bg_R|R"}
-    assert rates, "this container carries a background artifact"
-    for value in rates.values():
-        assert np.isfinite(value) and value >= 0.0
+    _write_background(container, 1.25, 2.5, 3.75)
+    rates = background_from_container(container)
+    assert rates == pytest.approx({"Bg_G|G": 1.25, "Bg_R|G": 2.5, "Bg_R|R": 3.75})
 
 
-def test_a_measurement_with_only_a_background_still_restores(tmp_path):
+def test_a_measurement_with_only_a_background_still_restores(container):
     """The ordinary state: background measured, factors not yet determined.
 
     Requiring a calibration before anything is restored would throw away the
     part the equations use most directly.
     """
-    import shutil
-
-    from chisurf.core.datastore import store_from_arrays
-    from chisurf.plugins.core.formats.fluorescence.burst_container import write_burst_artifact
     from chisurf.plugins.ndxplorer.calibration_bridge import (
         calibration_from_container,
         restore_calibration_from_container,
     )
 
-    source = pathlib.Path.home() / (
-        "dev/tttr-data/sm/cal1/001_60g_25r_cal1_cy3b_8_18_33bp_atto647n_alex.pto"
-    )
-    if not source.exists():
-        pytest.skip("the ALEX calibration container is not on this machine")
-    target = tmp_path / source.name
-    shutil.copy2(source, target)
-    write_burst_artifact(
-        target,
-        store_from_arrays(
-            {
-                "Detector": np.array(["green", "red", "yellow"], dtype=object),
-                "Rate": np.array([1.25, 2.5, 3.75]),
-            }
-        ),
-        name="background",
-        artifact_kind="background_data",
-        operation_type="background_correction",
-        row_grain="channel",
-        derived_from="bursts",
-    )
+    _write_background(container, 1.25, 2.5, 3.75)
 
-    assert calibration_from_container(target) == {}, "no factors in this fixture"
+    assert calibration_from_container(container) == {}, "no factors in this fixture"
     ndx = _window(**{"Bg_G|G": 99.0, "Bg_R|G": 99.0, "Bg_R|R": 99.0})
-    applied = restore_calibration_from_container(ndx, target)
+    applied = restore_calibration_from_container(ndx, container)
     assert applied, "a background alone must still restore"
     assert ndx.constants["Bg_G|G"] == pytest.approx(1.25)
     assert ndx.constants["Bg_R|G"] == pytest.approx(2.5)

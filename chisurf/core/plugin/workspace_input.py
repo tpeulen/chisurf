@@ -34,6 +34,8 @@ import re
 from dataclasses import dataclass, field
 from typing import Any, Iterable
 
+from chisurf.core.plugin.handoff import HandoffRefused
+
 _log = logging.getLogger(__name__)
 
 __all__ = [
@@ -314,12 +316,17 @@ def build_payload(spec: WorkspaceInput, rows: list[dict]) -> dict[str, Any]:
         r for r in rows if spec.with_setup and r.get("kind") == "setup" and not matches(spec, r)
     ]
     data = [r for r in rows if r not in setups]
+    if not data and setups:
+        raise HandoffRefused(
+            "a setup alone is no data; select it and a measurement in Datasets, then drag both "
+            "onto this tool or use Open in…"
+        )
     if not data:
-        raise ValueError("no workspace data chosen")
+        raise HandoffRefused("no workspace data chosen")
     if len(data) > 1 and not spec.many:
-        raise ValueError("this tool takes one dataset at a time")
+        raise HandoffRefused("this tool takes one dataset at a time")
     if len(setups) > 1:
-        raise ValueError("choose one setup")
+        raise HandoffRefused("choose one setup")
     addresses = [address_of(row) for row in data]
     payload: dict[str, Any] = dict(spec.defaults)
     payload[spec.key] = addresses if spec.many else addresses[0]
@@ -424,7 +431,8 @@ def spec_for(
 
 
 def plugins_accepting(catalog: dict[str, dict], rows: list[dict]) -> list[tuple[str, Any]]:
-    """``[(plugin_id, handoff_spec), ...]`` of the plugins that take every row of *rows*."""
+    """``[(plugin_id, handoff_spec), ...]`` of the plugins that take every row of *rows*: data, and
+    one setup beside it where the plugin takes one."""
     out: list[tuple[str, Any]] = []
     if not rows:
         return out
@@ -433,9 +441,15 @@ def plugins_accepting(catalog: dict[str, dict], rows: list[dict]) -> list[tuple[
     for plugin_id, manifest in sorted(catalog.items()):
         for spec in specs_of(manifest):
             found = spec.from_workspace
-            if found is None or (len(rows) > 1 and not found.many):
+            if found is None:
                 continue
-            if all(matches(found, row) for row in rows):
+            data = [r for r in rows if matches(found, r)]
+            others = [r for r in rows if not matches(found, r)]
+            if not data or (len(data) > 1 and not found.many):
+                continue
+            if not others or (
+                found.with_setup and len(others) == 1 and others[0].get("kind") == "setup"
+            ):
                 out.append((plugin_id, spec))
                 break
     return out
@@ -701,7 +715,10 @@ class WorkspaceInputMixin:
             if found and tuple(found[1].kinds) == ("setup",):
                 return "None saved. A settings file dropped on the ChiSurf window is listed here."
             what = described(found[1], " or ") if found else "data"
-            return f"No {what} yet: drop the files on the ChiSurf window, or use File, Add data…"
+            return (
+                f"The workspace has no {what} yet: drop the files on the ChiSurf window, "
+                "or use File, Add data…"
+            )
         if found and found[1].many:
             return "Select the rows to work on, then press Use selected."
         return "Click a row to work on it."
@@ -772,14 +789,14 @@ class WorkspaceInputMixin:
         if found is None:
             return
         handoff, inputs = found
-        from chisurf.core.plugin.handoff import check_payload, deliver
+        from chisurf.core.plugin.handoff import check_payload, deliver, log_failure
 
         try:
             payload = build_payload(inputs, rows)
             check_payload(handoff, payload)
             deliver(self.workspace_input_app or self, handoff, payload)
         except Exception as exc:  # noqa: BLE001 - said in the section, never raised into the frame
-            _log.exception("handing workspace data to %s failed", self.workspace_input_plugin)
+            log_failure(_log, exc, "workspace data", self.workspace_input_plugin)
             self.workspace_input_status = f"Could not use it: {exc}"
             return
         names = ", ".join(str(r.get("name", "")) for r in rows[:3])

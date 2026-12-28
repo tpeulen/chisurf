@@ -124,6 +124,15 @@ Corrected calculations. A result computed before differs by the amount given.
   with 300 s against 100 s. The curve is scaled by the measurement times now.
 - **Groups of decays.** A global fit used only the shown curve of a group, and an added component
   reached only that one.
+- **Global View, Load…** brought links back the wrong way round: the parameter that others followed
+  became a follower itself, and other links were lost. The file now says which parameter follows which,
+  and Load breaks links the file does not have. Older files give values and fixed flags only, with a
+  message. Check the links of fits set up with Load, then run them again.
+- **Decay, FRET and FCS fits after a link was removed.** When another parameter of the fit had been fixed
+  or freed while the link existed, the unlinked parameter stayed fixed: the next run kept the value of
+  the parameter it had followed (4.00 ns where the decay had 3.06 ns; χ²r 16.7 instead of 3.3). Saved
+  projects kept the wrong flag. Look at the *fixed* box of parameters that were linked once, free
+  them and run again. Results of fits run while the link existed are right.
 - **Bounds** of decay, FRET and FCS parameters were reset by every run; a limit of 3 ns gave 4 ns.
 - **Noise model of a single fit.** The one that was chosen is used; *Poisson* was ignored.
 - **Parameters that the data do not determine** have no error bar. They had one without meaning.
@@ -161,6 +170,14 @@ Corrected calculations. A result computed before differs by the amount given.
   window of the donor excitation. The directly excited acceptor photons went in as FRET.
 - **PDA histograms, burst variance and H2MM of a burst run** take the channels and gates of that
   run; they used fixed channels without gates.
+- **Word report of a global fit.** Parameters of the same name in different local fits shared one row, and
+  it held the value of the last fit: three curves with their own `N` showed one `N`. Each local fit has
+  its own rows now (`1:N`, `2:N`, …). The fits themselves and the text report on the *Info* page were
+  right; write old Word reports of global fits again.
+- **Accurate FRET with factors from a light path.** The light path contains the quantum yields of
+  the dyes already, and those given in the tool were multiplied in once more: with 0.8 for the donor
+  and 0.3 for the acceptor, γ was too small by the factor 0.375. They count once now, and the donor is
+  found by its excitation, not by the order of the names. Simulate a light path saved before again.
 - **Accurate FRET** reads the background of its own burst run, not that of the newest one in the
   file. The FRET check leaves a factor that the data do not determine at the value it had.
 - **Files with different clocks in one batch** keep their own times, and a fusion of bursts covers
@@ -560,8 +577,44 @@ Corrected calculations. A result computed before differs by the amount given.
 
 ### Fixed
 
+- **A project over 1 MiB can be saved to a separate MMFDB server.** The server takes 1 MiB in one request;
+  a project with a few measurements ended with "MMFDB server unavailable: Broken pipe". It is sent as a
+  file now, up to 64 MiB. The server needs the mmfdb of this release.
+- **FCS kinetics model:** the main window no longer stays busy for good when a session holds a fit with
+  this model.
+- **Datasets:** the header *Experiment* and numbers of members like 3.1 are shown in full.
 - **Burst MLE, *Load example*:** the rotation is fixed, because the photons of the example are not polarised. It was fitted
   with r0 fixed at 0, where nothing determines it.
+- **µs-ALEX files converted by older versions** open with the right alternation period and channel width.
+- **A PDB file with several models** is read as a trajectory, one frame per model.
+- **FCS files:** the lag times of SymPhoTime's `.pqres` files are read in ms, with count rates and noise;
+  exports of PyCorrFit are recognised when they are dropped on the window.
+- **FCS Correlator:** a channel preset sets the bins, cascades and fine grid of its pair and clears the
+  last window.
+- **Förster radius calculator:** a typed quantum yield, extinction coefficient or refractive index counts
+  although the pair is in the table; dyes with only an excitation spectrum are offered as acceptors.
+- **HydroPro:** a failed run no longer shows the result of an earlier one; HYDRO++ takes solvent and mass
+  from the form.
+- **Batch Analysis** names data of another experiment than that of the template and does not fit them.
+- **Batch Analysis and the Word report of a fit** list only the components the model has. With two
+  lifetimes, `a2` and `t2` stood in the table with their start values.
+- **Plugins you install yourself** with the Plugin Manager are in the menus after the next start and open.
+  The window listed only the plugins shipped with ChiSurf. Plugin Check tests them too.
+- **Repeating a stored burst search or micro-time shift** from the database left a copy of the photon file in
+  the temporary folder each time (`mmfdb_replay_…`). The copies are removed now; old ones can be deleted.
+- **Data Selection:** the tooltip of a row names every number with its unit, also those whose column does not
+  fit into the table.
+- **Spectra Downloader** opens where the program folder is read-only. Its database `spectra.db` lies in the
+  settings folder now, not in the program folder.
+- **H2MM:** a settings file carries the detector definition that its donor and acceptor name.
+- **FCS calculator** opens also when the MMFDB database of the settings is missing.
+- **Residue-level structure model:** residues it does not know (DNA, renamed histidines) are named; it no
+  longer stops.
+- **PSF calculator:** the summary says where the radial focus and the length of the Gaussian are wrong.
+- **Spot Finder:** the texts say that the threshold of *log* and *dog* is in units of the image.
+- **Burst MLE example:** the rotation is fixed, because the photons of the example are not polarised.
+- **Shipped examples:** the ALEX script and the reaction notebook start again; the example command of the
+  FRET lines names parameters that exist.
 - A lifetime mixture follows the fits it is made of; it kept an outdated chi2r.
 - The example of MaxEnt Decay has an instrument response and gives back its lifetimes, 1.02 and 4.54 ns for 1.0 and
   4.5 ns. The window says when no response is loaded.
@@ -730,6 +783,9 @@ Corrected calculations. A result computed before differs by the amount given.
   of other channels, micro times or above *max dMT* (modes *burst*, *bocpd*, *kalman*, *cusum*;
   *count_rate* already did so). A Photon-HDF5 file with one group per spot (`/photon_data0`, …) is
   refused with the groups named; it opened as an empty measurement.
+
+- MFD Prepare names a wrong detector gate once, with the number of files that have it, not once per
+  file. Beside files already loaded, the tools say "The workspace has no … yet" instead of "No … yet".
 
 - Global View saves networks as `.graphml` (it wrote GraphML into a `.gml` file, which other
   programs take for another format) and opens both. An `experiment_configs.yaml` left in the

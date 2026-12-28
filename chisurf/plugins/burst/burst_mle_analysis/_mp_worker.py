@@ -1,5 +1,4 @@
 import dataclasses
-from multiprocessing import shared_memory as _shm
 
 import numpy as np
 
@@ -594,6 +593,8 @@ def _shared_job(names, bursts, det_order, perdet, fname="", shift=0, state_info=
         return BurstJob(
             fname, list(bursts), None, None, list(det_order), perdet or {}, int(shift or 0)
         ), []
+    from multiprocessing import shared_memory as _shm  # a web page has none, and needs none
+
     blocks = [_shm.SharedMemory(name=rc_name), _shm.SharedMemory(name=mt_name)]
     rc = np.ndarray(rc_shape, dtype=np.dtype(rc_dtype), buffer=blocks[0].buf)
     mt = np.ndarray(mt_shape, dtype=np.dtype(mt_dtype), buffer=blocks[1].buf)
