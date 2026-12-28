@@ -78,6 +78,8 @@ def open_step(driver, role: str):
 
     A step that waits for results of the earlier ones (*More samples*) gets them: they are run.
     """
+    from chisurf.emtk.tool_hub import start_step_guide
+
     app = driver.app
 
     def until(done):
@@ -94,7 +96,9 @@ def open_step(driver, role: str):
         until(lambda: app.panel_enabled(role))
     app.select(role)
     driver.frame(4)
-    return app.ensure_child(role).tour
+    child = app.ensure_child(role)
+    start_step_guide(child)  # as *Step guide* does: without cards on buttons a step does not draw
+    return child.tour
 
 
 def open_tool(tool: str):
@@ -266,6 +270,16 @@ def try_as_a_user(driver, tour, app, step, target):
         if tour.awaiting:  # a line of a plot is dragged, not clicked
             drag(driver, at, (at[0] + 30.0, at[1]))
     return not tour.awaiting
+
+
+def hold_at_greyed_controls(tour):
+    """Take from *tour* the way past a greyed control: here a step that can only be passed that way
+    is a finding, not a step a user has done."""
+    kind = type(tour)
+    tour.__class__ = type(
+        kind.__name__, (kind,), {"_refused": property(lambda _: False, lambda _, value: None)}
+    )
+    return tour
 
 
 def load_example(driver, tour, step):
@@ -499,6 +513,7 @@ def walk_tour(harness, plugin_id, result, png_path):
                 if plugin_id not in harness.NO_GUIDE:
                     result["errors"].append("the tool has no guided tour")
                 return
+            hold_at_greyed_controls(tour)
             if os.environ.get("CHISURF_TOUR_TABS") == "other":
                 other_tabs_in_front(tour)
                 driver.frame(2)

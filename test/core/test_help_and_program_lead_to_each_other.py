@@ -266,6 +266,22 @@ def test_the_tour_of_every_window_is_walked():
     assert not missing, "name the window in PARTS of test/e2e/tour_sweep.py"
 
 
+def test_the_walk_does_not_take_a_greyed_control_for_a_used_one():
+    """The guide lets the reader pass a greyed control; a tour that needs this cannot be finished."""
+    from chisurf.emtk.help_guide import EmTkGuidedTour
+    from test.e2e.tour_sweep import hold_at_greyed_controls
+
+    steps = [{"title": "Run", "text": "Press it.", "target": {"name": "run"}, "await": True}]
+    reader = EmTkGuidedTour(steps, wait_for_controls=True)
+    walked = hold_at_greyed_controls(EmTkGuidedTour(steps, wait_for_controls=True))
+    for tour in (reader, walked):
+        tour.start()
+        tour._refused = True  # what a press on the greyed control sets
+    assert not reader.awaiting and walked.awaiting
+    walked.notify_used("run")
+    assert not walked.awaiting
+
+
 # -- from the documentation into the program ------------------------------------------------------ #
 def _documentation() -> list[Path]:
     return sorted(

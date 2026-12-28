@@ -783,7 +783,8 @@ class EmTkGuidedTour:
         looking = self._look_behind_tabs(shown)
         self._missing_frames = 0 if shown else self._missing_frames + (not looking)
         # Nor for one that is greyed because its input is missing: pressed, no item takes the press.
-        if self.awaiting and target_rect and ctx.io.mouse_clicked[0]:
+        # One that is greyed while the tool calculates comes back by itself; the card says so.
+        if self.awaiting and target_rect and ctx.io.mouse_clicked[0] and not at_work(self.owner):
             (tx, ty, tw, th), (mx, my) = target_rect, ctx.io.mouse_pos
             if tx <= mx < tx + tw and ty <= my < ty + th and not im.is_any_item_active():
                 self._refused = True
