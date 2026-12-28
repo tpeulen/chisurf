@@ -88,7 +88,7 @@ donor-only bursts are near 0. The blue box is a movable region to read off the a
 | **Bins X** / **Bins Y** | 51 / 51 | Columns and rows of the histogram and of the mean profile. |
 | **Show static line** / **Auto update** | on / on | Draw the shot-noise line; recompute on every change. |
 
-Many static bursts lie above the line too, because it is their *mean* scatter: 12 to 25 % of the bursts with three
+Many static bursts lie above the line too, because it is their *mean* scatter: 10 to 25 % of the bursts with three
 slices and about 40 % of those with thirty (see {doc}`../concepts/burst_variance`). Judge single bursts by the
 red dots, and a population by its profile.
 
