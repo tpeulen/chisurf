@@ -50,7 +50,7 @@ The equations, and how they were checked, are in the
 | `mA`, `mB` | Emission (detection) probabilities of *A* and *B*. Only their ratio shapes the decay. |
 | `pureA`, `pureB` | Incomplete labelling: `pureA` is the probability that position *B* carries no dye, `pureB` that position *A* carries none. The share of molecules with only *A* is `pureA (1 - pureB) / (1 - pureA pureB)`; it equals `pureA` when `pureB` is 0. |
 | `R0`, `tau0`, `kappa2` | Förster radius, the lifetime it was determined for, and the orientation factor. The rate at distance *R* is `1.5 kappa2 (R0/R)^6 / tau0`. |
-| **αA→B**, **αB→A** | Results, not inputs: the shares of the detected emission, `mA / (mA + mB)` and `mB / (mA + mB)`. |
+| **share of A in the emission**, **share of B in the emission** | Results, not inputs: `mA / (mA + mB)` and `mB / (mA + mB)`. |
 
 The excitation and emission probabilities are what make the model *partial*:
 with `xA` = 1, `xB` = 0, `mA` = 0, `mB` = 1 only the migrated

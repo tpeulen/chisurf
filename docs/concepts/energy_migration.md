@@ -91,9 +91,8 @@ the two decays, are in the panel **PDDEM**:
   excitation wavelength.
 - **Emission probabilities $p_m^A$, $p_m^B$** (`mA`, `mB`) — how much of each site's emission
   reaches the detector, set by the detection band. The program shows their
-  shares as results: **αA→B** $= m_A/(m_A+m_B)$ and **αB→A** $= m_B/(m_A+m_B)$.
-  Despite the arrows these are shares of the detected emission, not transfer
-  efficiencies.
+  shares as results: **share of A in the emission** $= m_A/(m_A+m_B)$ and
+  **share of B in the emission** $= m_B/(m_A+m_B)$.
 - **Incomplete labelling** (`pureA`, `pureB`) — `pureA` is the probability that
   site $B$ carries no dye, `pureB` that site $A$ carries none. Molecules with
   one dye decay without transfer; molecules without a dye are not seen. The
@@ -213,7 +212,7 @@ lifetime model ({ref}`concept-tcspc-lifetime`).
 | `pureA`, `pureB` | **PDDEM** | 1 | 0, 0 | $p_A$, $p_B$ |
 | `RDA0`, `s0`, `x0`, … | **Gaussian distances** | Å, Å, 1 | 50, 6, 1 | mean, width and share of a distance component |
 | `R0`, `tau0`, `kappa2` | **FRET parameters** | Å, ns, 1 | 52, 4, 2/3 | $R_0$, $\tau_0$, $\kappa^2$ |
-| **αA→B**, **αB→A** | results | 1 | | $m_A/(m_A+m_B)$, $m_B/(m_A+m_B)$ |
+| **share of A in the emission**, **share of B in the emission** | results | 1 | | $m_A/(m_A+m_B)$, $m_B/(m_A+m_B)$ |
 
 At first the model is one-way transfer from $A$ to $B$ with $A$ excited and
 $B$ detected, the case of a donor and an acceptor.
