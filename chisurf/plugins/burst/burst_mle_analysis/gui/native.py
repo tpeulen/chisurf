@@ -2,7 +2,7 @@
 
 Files, detector window, IRF settings and the fit-parameter table are the spec ``mle_native.view.json`` (the files and the
 parameters as ``data_table`` sections); the detector definition is the shared one-page detector editor; the decay fit,
-the burst-lifetime histogram and the inspected burst draw only what the engine computed, or say there is none.
+the lifetime table and the inspected burst draw only what the engine computed, or say there is none.
 Auto IRF/background and the batch over every burst run on a snapshot through ``SnapshotJob``.
 """
 
