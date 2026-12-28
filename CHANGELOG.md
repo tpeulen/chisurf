@@ -86,6 +86,27 @@ Corrected calculations. A result computed before differs by the amount given.
   *FRET Line Generator* the static line changes most in the lifetime at short distances: 2.05 ns instead of 0.54 ns at
   20 Å for a donor of 4 ns. Repeat such fits when there are distances below 0.8 R0. *Dynamic κ²*, the default, does not
   change.
+- **Decay fits with a time axis longer than the laser period** (time-tagged data are often stored so) took the light of
+  the earlier pulses from the end of the axis. A lifetime of 4.0 ns came out as 3.95 ns on an axis of 12.8 ns and as
+  3.35 ns on 65.5 ns, with a period of 12.5 ns; now 4.00 ns. Channels that the recording leaves empty after the period
+  have to be outside the fit range. Fit such data again.
+- **Decays that begin in the first channel, without a measured response.** *MaxEnt Decay* assumes a pulse in the first
+  channel then, and the light of that channel counted twice there: 1.0 and 4.5 ns came out as 1.85 and 5.28 ns, now as
+  1.02 and 4.53 ns. The decay models take a peak at the rise of the decay. With the rise in the first channel 1.0 and
+  4.5 ns came out as 0.88 and 4.26 ns, now as 0.97 and 4.44 ns. Decays that rise later than in the second channel do
+  not change.
+- **FRET: acceptor density.** C/C0 came out too low, 0.51, 0.73 and 0.84 for 1.00 in one, two and three dimensions
+  (channels of 16 ps), or χ²r stayed at 6 to 25 (50 ps), and the wrong dimension could fit best. The efficiency is
+  that of the fitted donor lifetimes. The amplitude n0 is a number of photons now, as in the lifetime models: the old
+  value is the channel width times the new one. Fit such data again.
+- **Decay fits with an equation** (*Parse-Model*) average the equation over each channel. A stretched exponential with
+  0.50 and 1.00 ns came out as 0.53 and 1.17 ns with channels of 16 ps, and as 0.58 and 1.53 ns with 50 ps. The
+  amplitude of a single exponential changes by half a channel width over the lifetime (1.4 % for 1.5 ns and 50 ps).
+- **Fits with a parameter near its bound,** such as r0 at 0.4 or scatter at 0, could stop before the best χ² and say
+  that they had converged. They can now end at a smaller χ² and other values.
+- **Accessible volumes of NMR structures** took the atoms of all models together as obstacles. Now the first model
+  counts. In ubiquitin (1D3Z, ten models) the volumes had 25 to 70 % of their points, and mean distances were up to
+  6.8 Å off.
 - **Score or screen structures with IMP** (FRET plugin, `imp-score`): dyes with three radii (AV3) in a plan that
   writes no `strip_mask` were scored on a computer with several cores as if the second and third radius met no atom.
   In the HIV reverse transcriptase example the distances were up to 0.6 Å off and the score was 68.55 instead of
