@@ -14,13 +14,17 @@ From the repository root::
     IMP_BFF_GPU=off python docs/guides/screenshots/first_pages.py [name ...]
 
 Without a name all five are made. ``CHISURF_SHOT_ROOT`` names another folder than ``docs/`` to write
-into (for a trial run that leaves the documentation as it is). Read every PNG afterwards.
+into (for a trial run that leaves the documentation as it is). The window shows where its data lies,
+so the settings and the sample decay are put into a folder with a neutral name first
+(``CHISURF_SHOT_DATA``, by default ``/tmp/chisurf-pictures``): no picture shows a user's folder.
+Read every PNG afterwards.
 """
 
 from __future__ import annotations
 
 import os
 import pathlib
+import shutil
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -29,7 +33,16 @@ for _path in (str(REPO), str(HERE)):
     if _path not in sys.path:
         sys.path.insert(0, _path)
 
-from manual_shell import ManualShell  # noqa: E402  (sets the scratch settings folder first)
+DATA = pathlib.Path(os.environ.get("CHISURF_SHOT_DATA", "/tmp/chisurf-pictures"))
+shutil.rmtree(DATA, ignore_errors=True)
+(DATA / "settings").mkdir(parents=True)
+os.environ["CHISURF_SETTINGS_DIR"] = str(DATA / "settings")
+
+import manual_shell  # noqa: E402  (after the settings folder is named)
+from manual_shell import ManualShell  # noqa: E402
+
+shutil.copytree(manual_shell.IBH, DATA / "ibh_sample")
+manual_shell.IBH = DATA / "ibh_sample"
 
 ROOT = pathlib.Path(os.environ.get("CHISURF_SHOT_ROOT", REPO / "docs"))
 SIZE = (1440, 900)
@@ -75,6 +88,8 @@ def first_fit() -> None:
     shell.add_fit(shell.data.datasets.model, row)
     shell.show_analysis()
     shell.run_fit()
+    shell.app.docks.hide("start")  # closed with its ×: the fit window alone in the workspace
+    shell.app.tile_windows()
     fit = shell.fit()
     print("first fit: model", fit.model.name, "chi2r %.3f" % float(fit.chi2r), flush=True)
     for parameter in fit.model.parameters:
@@ -124,8 +139,13 @@ def fonts_zoom125() -> None:
     from emtk.testing_realistic import RealisticDriver
 
     from chisurf.emtk.main_app import EmtkShellApp
+    from chisurf.emtk.session import start_session
+    from chisurf.server.session import SessionState
 
-    app = EmtkShellApp(console_history=False, console_session_file=False)
+    app = EmtkShellApp()
+    app.data.adopt(
+        start_session(state=SessionState())
+    )  # a window with its session, as a user has it
     driver = RealisticDriver(app, SIZE, real_painter=True)
     driver.frame(3)
     before = fonts.zoom()
