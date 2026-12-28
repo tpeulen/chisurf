@@ -184,6 +184,8 @@ Corrected calculations. A result computed before differs by the amount given.
   A region of any shape gives the amplitude of the full image.
 - **Image correlation of dim or small images.** The map was normalised only when its values were
   large: images of 0.02 counts per pixel gave N = 1.3 for 2.0, images of 0.01 gave 6.0.
+- **Image correlation in membranes:** the model has a choice *Geometry*, 3D or membrane. The membrane
+  equation was there but could not be chosen in the window; the 3D one gives N too small by √2 there.
 - **Image correlation: shot noise.** The zero lag within a frame, where every photon meets itself, no
   longer counts in the fit. A sample without blinking got a dark fraction of 0.46; for one with 0.30
   and 30 µs the fit gave 0.54 and 11 µs, now 0.27 and 23 µs.
@@ -396,6 +398,11 @@ Corrected calculations. A result computed before differs by the amount given.
   found no photons, or a part of them, and said nothing; two steps that made the same container at once
   lost the results of one. The container now appears complete, and one that is made again keeps its old
   state until then, also when the program is stopped in between.
+- **Formulas can be read**: I_DD, R_DA or E_PR have real subscripts in the help, in plots and in labels.
+  Some formulas of the help were wrong, for example 32 instead of 3/2.
+- **The explanation of a plot** shows over the whole plot, not only over its legend.
+- **Browser version:** a saved project, table or folder of results arrives in the browser's downloads;
+  before, it was lost with the page.
 - **`maxent-decay lifetime` and `maxent-decay fret`** work on the command line; both ended with an error.
 - **A `.pto` read while another step stores its results** could look like one without bursts or
   results, also seconds after they were stored; and a container made by another step in the moment
