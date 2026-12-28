@@ -5,7 +5,7 @@
   },
   {
     "title": "Start with an example",
-    "text": "<b>Load example</b> adds a simulated decay of one dye (lifetime 4 ns), measured with a parallel and a perpendicular detector, and the setup that belongs to it. Your own files: drop them on the window or pick curves in the <b>Input</b> section.",
+    "text": "<b>Load example</b> adds a simulated decay of one dye (lifetime 4 ns), recorded as VV and VH, and the setup that belongs to it. Your own files: drop them on the window or pick curves in the <b>Input</b> section.",
     "target": "load_example",
     "await": {
       "hint": "Press <b>Load example</b>."

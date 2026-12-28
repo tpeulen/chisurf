@@ -82,15 +82,15 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 ### Registered models
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Show disabled models | `show_disabled` | bool |  |  | Include switched-off models in the table. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Show disabled models | `show_disabled` | bool |  | Include switched-off models in the table. |
 
 ### Selected model
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Disabled | `selected_disabled` | bool |  |  | Keep this model out of the model drop-down. It is not removed; nothing else changes. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Disabled | `selected_disabled` | bool |  | Keep this model out of the model drop-down. It is not removed; nothing else changes. |
 
 ## Source
 

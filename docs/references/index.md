@@ -1422,7 +1422,7 @@ and the citation renders as a link to the paper. The source of truth is
 (vinogradov2000)=
 
 **[Vinogradov & Wilson (2000)](https://doi.org/10.1366/0003702001950210)** — S. A. Vinogradov, D. F. Wilson. *Recursive maximum entropy algorithm and its application to the luminescence lifetime distribution recovery*. Applied Spectroscopy **54**, 849-855. (2000).  
-*The MEM lifetime-distribution algorithm the MaxEnt decay tool was originally built on (its README cites it under a wrong title).*
+*The MEM lifetime-distribution algorithm the MaxEnt MEM tool was originally built on.*
 
 (wahl2015)=
 

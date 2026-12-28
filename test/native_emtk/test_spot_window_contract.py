@@ -102,7 +102,8 @@ def test_real_example_await_preview_detect_and_resize_keep_detection_science(app
     wide = np.asarray(reference.get_intensity_u32())
     assert np.asarray(reference.intensity).dtype == np.uint32
     np.testing.assert_array_equal(reference.intensity, wide)
-    assert int(wide.sum()) == 390384
+    # the photons of both detectors between the line markers, counted from the raw events
+    assert int(wide.sum()) == 241217
     indices = np.concatenate(
         [
             np.asarray(reference[0][row][col].get_tttr_indices(), dtype=np.int64)

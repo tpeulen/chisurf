@@ -70,29 +70,29 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 ### Controls
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| TTTR file | `filename` | file |  |  | PTU/HT3 imaging file; CLSM markers auto-detected. |
-| Min photons | `n_ph_min` | int |  | 1 … 10000 | Minimum photons per pixel for a valid phasor. |
-| Frequency (MHz, -1=auto) | `frequency` | float |  | -1.0 … 1000.0 (step 1.0) | Modulation frequency; -1 auto-derives from the TTTR header. |
-| Phasor cursors | `cursors` | region_list |  |  | Cursors on the (g, s) plane. Draw an ellipse round a lifetime cluster, a polygon round one that is neither round nor elliptical, or several combined; ~ selects everything outside. The Selected dock shows the pixels they pick out. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| TTTR file | `filename` | file |  | PTU/HT3 imaging file; CLSM markers auto-detected. |
+| Min photons | `n_ph_min` | int | 1 … 10000 | Minimum photons per pixel for a valid phasor. |
+| Frequency (MHz, -1=auto) | `frequency` | float | -1.0 … 1000.0 (step 1.0) | Modulation frequency; -1 auto-derives from the TTTR header. |
+| Phasor cursors | `cursors` | region_list |  | Cursors on the (g, s) plane. Draw an ellipse round a lifetime cluster, a polygon round one that is neither round nor elliptical, or several combined; ~ selects everything outside. The Selected dock shows the pixels they pick out. |
 
 ### Settings
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| TTTR file | `filename` | str |  |  | PTU/HT3 imaging file with line and frame markers (or drop one onto the window: it is loaded and run). The scanner geometry is read from its header. Press Enter to select a typed path. |
-| Min photons | `n_ph_min` | int |  | 1 … 10000 | Minimum photons per pixel for a valid phasor; Run applies a changed value. |
-| Frequency (MHz, -1=auto) | `frequency` | float |  | -1.0 … 1000.0 (step 1.0) | Modulation frequency in MHz; -1 derives it from the TTTR header. Run applies a changed value. |
-| View | `view_tab` | choice |  | choices: `tab_titles` | Bring any map or plot tab forward, also when the row of tabs is wider than the window. |
-| Detector window | `display_window` | choice |  | choices: `window_names` | The detector window shown in the maps. Every window is computed and written; this only chooses which one is drawn. The windows come from the Detectors tab (or the Imaging Tools setup step); without any, the channel-0 window is used. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| TTTR file | `filename` | str |  | PTU/HT3 imaging file with line and frame markers (or drop one onto the window: it is loaded and run). The scanner geometry is read from its header. Press Enter to select a typed path. |
+| Min photons | `n_ph_min` | int | 1 … 10000 | Minimum photons per pixel for a valid phasor; Run applies a changed value. |
+| Frequency (MHz, -1=auto) | `frequency` | float | -1.0 … 1000.0 (step 1.0) | Modulation frequency in MHz; -1 derives it from the TTTR header. Run applies a changed value. |
+| View | `view_tab` | choice | choices: `tab_titles` | Bring any map or plot tab forward, also when the row of tabs is wider than the window. |
+| Detector window | `display_window` | choice | choices: `window_names` | The detector window shown in the maps. Every window is computed and written; this only chooses which one is drawn. The windows come from the Detectors tab (or the Imaging Tools setup step); without any, the channel-0 window is used. |
 
 ### IRF reference
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Window | `irf_window` | choice |  | choices: `irf_window_choices` | The detector window whose IRF is edited. |
-| IRF file | `irf_path` | str |  |  | Photon file of the instrument response of this window. Empty: the uncalibrated phasor. Press Enter to adopt a typed path. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Window | `irf_window` | choice | choices: `irf_window_choices` | The detector window whose IRF is edited. |
+| IRF file | `irf_path` | str |  | Photon file of the instrument response of this window. Empty: the uncalibrated phasor. Press Enter to adopt a typed path. |
 
 ## JSON-RPC methods
 

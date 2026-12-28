@@ -22,7 +22,7 @@ A photon file (TTTR) or a photon stream of the Datasets: PicoQuant PTU and HT3, 
 ## Steps
 
 1. Pick a file, or choose an example and press [Simulate](chisurf:tool/fret_check#data_loaded).
-2. Check in [Channels](chisurf:tool/fret_check#channels) what was recognized: PIE or µs-ALEX, the donor and acceptor detector, the excitation windows. Correct it if needed and press **Apply**.
+2. Check in [Channels](chisurf:tool/fret_check#channels) what was recognized: PIE or µs-ALEX, the detectors of donor and acceptor, the excitation windows. Correct it if needed and press **Apply**.
 3. Look at the [time trace](chisurf:tool/fret_check#trace): the count rate in steps of 1 ms, with the bursts shaded.
 4. Look at [E and S](chisurf:tool/fret_check#ndx) of the bursts, with the histogram of each.
 5. Read the [verdict](chisurf:tool/fret_check#quality) and write the **Report** (PDF).

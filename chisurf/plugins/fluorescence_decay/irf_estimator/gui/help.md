@@ -27,7 +27,7 @@ Burst MLE's **IRF tool** button opens this window with what its IRF came from.
   the tail of VV + 2 VH (**Listed** when that fails); **ρ** 0 reads the rotation
   from VV and VH (it needs **VV | VH halves**). The exact difference used before
   took the rotation for part of the IRF.
-* **Scatter** — water or Ludox: the prompt above the floor is the IRF.
+* **Scattered light** — water or Ludox: the prompt above the floor is the IRF.
 * **Non-burst** — the photons between the molecules: a Gaussian or skewed Gaussian
   fitted to the prompt's rising edge leaves the fluorescent tail behind.
 

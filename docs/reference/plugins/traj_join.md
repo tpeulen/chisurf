@@ -59,12 +59,12 @@ The log gives the number of frames and atoms written. After **By atoms** you nee
 
 Editable parameters exposed by the plugin's declarative (AutoForm) interface, grouped by panel.
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Join mode | `join_mode` | choice |  | choices: time, atoms | By time joins the trajectories along the frame axis (same topology, frames appended). By atoms stacks the trajectories along the atom axis (same number of frames, topologies merged). |
-| Reverse trajectory 1 | `reverse_traj_1` | bool |  |  | Reverse trajectory 1 in time (last frame first) before joining. |
-| Reverse trajectory 2 | `reverse_traj_2` | bool |  |  | Reverse trajectory 2 in time (last frame first) before joining. |
-| Chunk size | `chunk_size` | int |  | 1 … 9999999 | Frames written per block. The inputs are read whole; the block bounds the copy the join makes. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Join mode | `join_mode` | choice | choices: time, atoms | By time joins the trajectories along the frame axis (same topology, frames appended). By atoms stacks the trajectories along the atom axis (same number of frames, topologies merged). |
+| Reverse trajectory 1 | `reverse_traj_1` | bool |  | Reverse trajectory 1 in time (last frame first) before joining. |
+| Reverse trajectory 2 | `reverse_traj_2` | bool |  | Reverse trajectory 2 in time (last frame first) before joining. |
+| Chunk size | `chunk_size` | int | 1 … 9999999 | Frames written per block. The inputs are read whole; the block bounds the copy the join makes. |
 
 ## Source
 

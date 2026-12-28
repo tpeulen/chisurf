@@ -2,7 +2,7 @@
   "id": "setup_channel_definition",
   "version": "1.0.0",
   "display_name": "Setup:Channel Definition",
-  "keywords": ["routing channel", "detectors", "PIE", "donor", "acceptor", "parallel", "perpendicular", "setup"],
+  "keywords": ["routing channel", "detectors", "PIE", "donor", "acceptor", "parallel and perpendicular", "setup"],
   "description": "Detector Channel and PIE-window definition wizard",
   "authors": [
     "Thomas-Otavio Peulen"

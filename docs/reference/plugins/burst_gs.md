@@ -143,50 +143,50 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 ### Photons
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Container | `file_type` | choice |  | choices: `file_type_options` | TTTR container type of the raw files, or Auto to detect it. |
-| G\|G channels | `donor_channels` | str |  |  | Routing channels of G\|G, counted as donor photons, comma separated. This is colour 0. |
-| G\|G gates | `donor_gates` | str |  |  | Micro-time gates of G\|G in channels, start:stop with stop excluded, comma separated. Empty: every photon of the G\|G channels. |
-| R\|G channels | `acceptor_channels` | str |  |  | Routing channels of R\|G, counted as acceptor photons, comma separated. This is colour 1. Photons in neither stream are dropped. |
-| R\|G gates | `acceptor_gates` | str |  |  | Micro-time gates of R\|G in channels, start:stop with stop excluded, comma separated. With PIE or ALEX the donor-excitation window; without it the directly excited acceptor counts as FRET. Empty: every photon of the R\|G channels. |
-| Macro-time tick (ns) | `macro_time_resolution_ns` | float |  | 0.0 … 1000000.0 | Seconds per macro-time tick, in nanoseconds. Zero reads it from the file header. Every fitted rate is proportional to this, so a wrong value rescales the whole answer silently. |
-| Min photons/burst | `min_photons` | int |  | 2 … 10000 | Bursts with fewer photons are dropped. A burst too short to show a spread of interphoton gaps contributes nothing to the kinetics and only costs time. |
-| Max bursts | `max_bursts` | int |  | 0 … 1000000 | Keep at most this many bursts; 0 uses all of them. Lower it for a quick first look. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Container | `file_type` | choice | choices: `file_type_options` | TTTR container type of the raw files, or Auto to detect it. |
+| G\|G channels | `donor_channels` | str |  | Routing channels of G\|G, counted as donor photons, comma separated. This is colour 0. |
+| G\|G gates | `donor_gates` | str |  | Micro-time gates of G\|G in channels, start:stop with stop excluded, comma separated. Empty: every photon of the G\|G channels. |
+| R\|G channels | `acceptor_channels` | str |  | Routing channels of R\|G, counted as acceptor photons, comma separated. This is colour 1. Photons in neither stream are dropped. |
+| R\|G gates | `acceptor_gates` | str |  | Micro-time gates of R\|G in channels, start:stop with stop excluded, comma separated. With PIE or ALEX the donor-excitation window; without it the directly excited acceptor counts as FRET. Empty: every photon of the R\|G channels. |
+| Macro-time tick (ns) | `macro_time_resolution_ns` | float | 0.0 … 1000000.0 | Seconds per macro-time tick, in nanoseconds. Zero reads it from the file header. Every fitted rate is proportional to this, so a wrong value rescales the whole answer silently. |
+| Min photons/burst | `min_photons` | int | 2 … 10000 | Bursts with fewer photons are dropped. A burst too short to show a spread of interphoton gaps contributes nothing to the kinetics and only costs time. |
+| Max bursts | `max_bursts` | int | 0 … 1000000 | Keep at most this many bursts; 0 uses all of them. Lower it for a quick first look. |
 
 ### Simulate instead
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Simulate | `use_simulation` | bool |  |  | Fit simulated photons instead of the loaded files. |
-| k(1→2) (1/s) | `sim_k_forward` | float |  | 0.1 … 10000000.0 | True forward rate of the simulated molecule. |
-| k(2→1) (1/s) | `sim_k_backward` | float |  | 0.1 … 10000000.0 | True backward rate. |
-| E state 1 | `sim_e1` | float |  | 0.0 … 1.0 | True FRET efficiency of state 1. |
-| E state 2 | `sim_e2` | float |  | 0.0 … 1.0 | True FRET efficiency of state 2. States closer together than the shot noise cannot be separated however many photons you collect. |
-| Photon rate (kHz) | `sim_photon_rate_khz` | float |  | 0.1 … 100000.0 | Detected photons per second within a burst. This sets the fastest exchange that can be resolved at all: nothing faster than the interphoton time is visible. |
-| Bursts | `sim_n_bursts` | int |  | 1 … 100000 | Number of simulated bursts. |
-| Photons/burst | `sim_photons_per_burst` | int |  | 5 … 100000 | Photons in each simulated burst. |
-| Seed | `sim_seed` | int |  | 0 … 1000000 | Random seed, so a simulation can be reproduced. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Simulate | `use_simulation` | bool |  | Fit simulated photons instead of the loaded files. |
+| k(1→2) (1/s) | `sim_k_forward` | float | 0.1 … 10000000.0 | True forward rate of the simulated molecule. |
+| k(2→1) (1/s) | `sim_k_backward` | float | 0.1 … 10000000.0 | True backward rate. |
+| E state 1 | `sim_e1` | float | 0.0 … 1.0 | True FRET efficiency of state 1. |
+| E state 2 | `sim_e2` | float | 0.0 … 1.0 | True FRET efficiency of state 2. States closer together than the shot noise cannot be separated however many photons you collect. |
+| Photon rate (kHz) | `sim_photon_rate_khz` | float | 0.1 … 100000.0 | Detected photons per second within a burst. This sets the fastest exchange that can be resolved at all: nothing faster than the interphoton time is visible. |
+| Bursts | `sim_n_bursts` | int | 1 … 100000 | Number of simulated bursts. |
+| Photons/burst | `sim_photons_per_burst` | int | 5 … 100000 | Photons in each simulated burst. |
+| Seed | `sim_seed` | int | 0 … 1000000 | Random seed, so a simulation can be reproduced. |
 
 ### Model
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| States | `n_states` | int |  | 2 … 5 | Number of kinetic states. Add one only when the BIC clearly falls: every extra state costs n more rates and always fits a little better. |
-| Initial rate (1/s) | `initial_rate` | float |  | 0.1 … 10000000.0 | Starting value for every rate. Rates are optimised in log space, so this only needs to be the right order of magnitude. |
-| Efficiencies | `efficiencies` | str |  |  | FRET efficiency of every state, comma separated (0.25, 0.75): where the fit starts, or the values it holds with Fix efficiencies. Empty: the start is taken from the bursts. |
-| Fix efficiencies | `fix_efficiencies` | bool |  |  | Hold the efficiencies given above and fit only the rates. Worth doing when the efficiencies are known from a static measurement: rates and efficiencies are the most strongly correlated pair in this problem. |
-| Optimiser | `method` | choice |  | choices: `method_options` | Nelder-Mead is derivative-free and robust; L-BFGS-B is faster but leans on finite differences of a likelihood that is only piecewise smooth. |
-| Max iterations | `max_iterations` | int |  | 50 … 100000 | Optimiser iteration cap. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| States | `n_states` | int | 2 … 5 | Number of kinetic states. Add one only when the BIC clearly falls: every extra state costs n more rates and always fits a little better. |
+| Initial rate (1/s) | `initial_rate` | float | 0.1 … 10000000.0 | Starting value for every rate. Rates are optimised in log space, so this only needs to be the right order of magnitude. |
+| Efficiencies | `efficiencies` | str |  | FRET efficiency of every state, comma separated (0.25, 0.75): where the fit starts, or the values it holds with Fix efficiencies. Empty: the start is taken from the bursts. |
+| Fix efficiencies | `fix_efficiencies` | bool |  | Hold the efficiencies given above and fit only the rates. Worth doing when the efficiencies are known from a static measurement: rates and efficiencies are the most strongly correlated pair in this problem. |
+| Optimiser | `method` | choice | choices: `method_options` | Nelder-Mead is derivative-free and robust; L-BFGS-B is faster but leans on finite differences of a likelihood that is only piecewise smooth. |
+| Max iterations | `max_iterations` | int | 50 … 100000 | Optimiser iteration cap. |
 
 ### Extras
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Scan transition time | `scan_transition_time` | bool |  |  | After fitting, insert an explicit intermediate the molecule must cross and scan how long it takes. Two states only. Usually this returns an upper bound rather than a measurement, which is itself the useful answer. |
-| Scan points | `transit_points` | int |  | 5 … 200 | Points in the transition-time scan, spread logarithmically from 1 µs to 1 ms. |
-| Decode state path | `decode_states` | bool |  |  | Compute the most likely state of every photon (Viterbi). An illustration of the fitted model, not a measurement: it draws a definite path even where the photons support none. |
-| Cross-check with H2MM | `cross_check_h2mm` | bool |  |  | Fit the same photons with the discrete-time H2MM engine and compare. Both maximise the same likelihood with independent code: agreement shows that the fit converged and the clock tick is right. It does not test what both assume (no background, equal brightness of the states). |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Scan transition time | `scan_transition_time` | bool |  | After fitting, insert an explicit intermediate the molecule must cross and scan how long it takes. Two states only. Usually this returns an upper bound rather than a measurement, which is itself the useful answer. |
+| Scan points | `transit_points` | int | 5 … 200 | Points in the transition-time scan, spread logarithmically from 1 µs to 1 ms. |
+| Decode state path | `decode_states` | bool |  | Compute the most likely state of every photon (Viterbi). An illustration of the fitted model, not a measurement: it draws a definite path even where the photons support none. |
+| Cross-check with H2MM | `cross_check_h2mm` | bool |  | Fit the same photons with the discrete-time H2MM engine and compare. Both maximise the same likelihood with independent code: agreement shows that the fit converged and the clock tick is right. It does not test what both assume (no background, equal brightness of the states). |
 
 ## JSON-RPC methods
 

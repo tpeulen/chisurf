@@ -54,6 +54,44 @@ def test_time_window_processing_preserves_backend_inputs(tmp_path):
     assert tool._last_result.metadata["total_windows"] == 2
 
 
+def test_a_file_chosen_while_a_preview_loads_is_previewed_next(tmp_path):
+    """Handing over a second file at once showed the first one: the choice was dropped."""
+    from threading import Event
+
+    from emtk.testing import RecordingPainter
+
+    from chisurf.plugins.tttr.tttr_time_windows.gui.controller import (
+        TimeWindowController,
+        receive_files,
+    )
+
+    files = [tmp_path / "a.ptu", tmp_path / "b.ptu"]
+    for path in files:
+        path.write_bytes(b"")
+    release, loaded = Event(), []
+
+    def load(path, duration):
+        assert release.wait(20)
+        loaded.append((path.name, duration))
+        return {"counts": [1, 2], "time_axis": [0.0, 1.0]}
+
+    tool = TimeWindowController(client=SimpleNamespace(load_preview=load))
+    try:
+        receive_files(tool.app, {"files": [str(files[0])]})
+        receive_files(tool.app, {"files": [str(files[1])], "window_ms": 20.0})
+        assert tool.app.time_window_gui.preview_index == 1
+        release.set()
+        for _ in range(4):
+            if tool.job.running:
+                tool.job.future.result(timeout=20)
+            tool.app.draw(RecordingPainter(), 0, 0, 900, 700)
+        assert loaded == [("a.ptu", 10.0), ("b.ptu", 20.0)]  # and nothing is loaded again
+        assert tool.message == "Preview: b.ptu" and tool.preview_data["time_window_ms"] == 20.0
+    finally:
+        release.set()
+        tool.job.close()
+
+
 def test_splitter_error_does_not_claim_complete(monkeypatch):
     from chisurf.plugins.tttr.tttr_splitter.gui.controller import SplitterController
 

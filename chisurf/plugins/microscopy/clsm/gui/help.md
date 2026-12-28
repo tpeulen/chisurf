@@ -4,7 +4,7 @@ Build images from a confocal scan recorded photon by photon, paint pixels on an 
 
 ## What goes in
 
-A photon file (TTTR) of a laser scan with frame and line markers, or an imaging HDF5 that names its photon file. [Load example](chisurf:example/clsm) simulates a small scan of a laminar flow.
+A photon file (TTTR) of a laser scan with frame and line markers, or an imaging file that names its photon file. [Load example](chisurf:example/clsm) simulates a small scan of a laminar flow.
 
 ## Steps
 

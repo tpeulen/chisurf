@@ -55,7 +55,7 @@ posterior.
    data is loaded asks whether to *Keep* it (the new files become a new group)
    or *Replace* it.
 2. **Analysis → Remove Photo-bleaching** crops every series where it bleaches
-   (*Manual* thresholds on donor, acceptor, their sum or FRET, with padding; or
+   (thresholds set *By hand* on donor, acceptor, their sum or FRET, with padding; or
    *Auto* detection). **Analysis → Clip Outliers** clips the signal to a range
    and excludes series with too many outliers. Both are non-destructive and
    offer to re-guess the priors afterwards.
@@ -125,92 +125,92 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 ### General
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Signal Type | `signal_type` | choice |  | choices: Donor-Acceptor, FRET | Donor-Acceptor: compute the signal from two columns. FRET: take the signal from one column. |
-| Donor | `donor` | choice |  | choices: `column_labels` | Column holding the donor intensity. |
-| Acceptor | `acceptor` | choice |  | choices: `column_labels` | Column holding the acceptor intensity. |
-| FRET | `fret` | choice |  | choices: `column_labels` | Column holding the FRET signal. |
-| Clip at Minimum: | `clip_min` | float |  |  | Signal values below this are clipped to it before analysis. |
-| Clip at Maximum: | `clip_max` | float |  |  | Signal values above this are clipped to it before analysis. |
-| Exclude when number of Outliers exceeds: | `max_outliers` | int |  | 0 … | A series with more points outside the range than this is excluded. |
-| Threshold | `method` | choice |  | choices: Manual, Auto | Manual: crop where a smoothed channel first falls below its threshold. Auto: detect the bleaching step in donor and acceptor. |
-| Donor | `don` | bool |  |  | Crop where the donor intensity falls below the value. |
-| don_value | `don_value` | float |  |  | Donor intensity threshold in counts per frame. |
-| Acceptor | `acc` | bool |  |  | Crop where the acceptor intensity falls below the value. |
-| acc_value | `acc_value` | float |  |  | Acceptor intensity threshold in counts per frame. |
-| Don + Acc | `sum` | bool |  |  | Crop where donor plus acceptor falls below the value. |
-| sum_value | `sum_value` | float |  |  | Threshold on donor plus acceptor intensity in counts per frame. |
-| fret_value | `fret_value` | float |  |  | FRET threshold (efficiency, 0 to 1). |
-| Padding | `pad` | bool |  |  | Frames removed before the detected point. |
-| pad_value | `pad_value` | float |  |  | Number of frames removed before the detected point. |
-| Viterbi State | `viterbi_state` | bool |  |  | Most likely state number per frame. |
-| Viterbi Mean | `viterbi_mean` | bool |  |  | Center of the most likely state per frame. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Signal Type | `signal_type` | choice | choices: Donor-Acceptor, FRET | Donor-Acceptor: compute the signal from two columns. FRET: take the signal from one column. |
+| Donor | `donor` | choice | choices: `column_labels` | Column holding the donor intensity. |
+| Acceptor | `acceptor` | choice | choices: `column_labels` | Column holding the acceptor intensity. |
+| FRET | `fret` | choice | choices: `column_labels` | Column holding the FRET signal. |
+| Clip at Minimum: | `clip_min` | float |  | Signal values below this are clipped to it before analysis. |
+| Clip at Maximum: | `clip_max` | float |  | Signal values above this are clipped to it before analysis. |
+| Exclude when number of Outliers exceeds: | `max_outliers` | int | 0 … | A series with more points outside the range than this is excluded. |
+| Threshold | `method` | choice | choices: Manual, Auto | By hand: crop where a smoothed channel first falls below its threshold. Auto: detect the bleaching step in donor and acceptor. |
+| Donor | `don` | bool |  | Crop where the donor intensity falls below the value. |
+| don_value | `don_value` | float |  | Donor intensity threshold in counts per frame. |
+| Acceptor | `acc` | bool |  | Crop where the acceptor intensity falls below the value. |
+| acc_value | `acc_value` | float |  | Acceptor intensity threshold in counts per frame. |
+| Don + Acc | `sum` | bool |  | Crop where donor plus acceptor falls below the value. |
+| sum_value | `sum_value` | float |  | Threshold on donor plus acceptor intensity in counts per frame. |
+| fret_value | `fret_value` | float |  | FRET threshold (efficiency, 0 to 1). |
+| Padding | `pad` | bool |  | Frames removed before the detected point. |
+| pad_value | `pad_value` | float |  | Number of frames removed before the detected point. |
+| Viterbi State | `viterbi_state` | bool |  | Most likely state number per frame. |
+| Viterbi Mean | `viterbi_mean` | bool |  | Center of the most likely state per frame. |
 
 ### Select Series
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| series_value | `series_value` | int |  | 0 … | The time series shown in the Time Series panel (ebFRET's IndexControl: edit box and slider). The slider's range is the number of loaded series. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| series_value | `series_value` | int | 0 … | The time series shown in the Time Series panel (ebFRET's IndexControl: edit box and slider). The slider's range is the number of loaded series. |
 
 ### Crop
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Min | `crop_min` | int |  | 1 … | First frame of the current series that enters the analysis. Changing the crop resets this series' result. |
-| Max | `crop_max` | int |  | 1 … | Last frame of the current series that enters the analysis. Frames past it are drawn dashed. |
-| Exclude | `exclude` | bool |  |  | Leave the current series out of the analysis entirely. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Min | `crop_min` | int | 1 … | First frame of the current series that enters the analysis. Changing the crop resets this series' result. |
+| Max | `crop_max` | int | 1 … | Last frame of the current series that enters the analysis. Frames past it are drawn dashed. |
+| Exclude | `exclude` | bool |  | Leave the current series out of the analysis entirely. |
 
 ### Select States
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| ensemble_value | `ensemble_value` | int |  | 1 … | The number of states whose model the Ensemble panel and the Viterbi overlay show. Its range is States Min to Max. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| ensemble_value | `ensemble_value` | int | 1 … | The number of states whose model the Ensemble panel and the Viterbi overlay show. Its range is States Min to Max. |
 
 ### States
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Min | `min_states` | int |  | 1 … | Smallest number of states analysed. |
-| Max | `max_states` | int |  | 1 … | Largest number of states analysed. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Min | `min_states` | int | 1 … | Smallest number of states analysed. |
+| Max | `max_states` | int | 1 … | Largest number of states analysed. |
 
 ### Analysis
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| States | `run_scope` | choice |  | choices: All, Current | All: analyse every number of states from Min to Max. Current: only the one selected in Select States. |
-| Restarts | `restarts` | int |  | 0 … | Re-initialisations of each series' variational fit per iteration. 0 continues from the last result, 1 adds an uninformative start, more add random starts drawn from the prior. 2 suffices for most datasets. |
-| Precision | `run_precision` | float |  | 0 … | Convergence threshold of the lower bound, relative. 1e-3 for exploring, 1e-6 for results you publish. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| States | `run_scope` | choice | choices: All, Current | All: analyse every number of states from Min to Max. Current: only the one selected in Select States. |
+| Restarts | `restarts` | int | 0 … | Re-initialisations of each series' variational fit per iteration. 0 continues from the last result, 1 adds an uninformative start, more add random starts drawn from the prior. 2 suffices for most datasets. |
+| Precision | `run_precision` | float | 0 … | Convergence threshold of the lower bound, relative. 1e-3 for exploring, 1e-6 for results you publish. |
 
 ### Number of States
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| states | `states` | choice |  | choices: `state_options` | Which model to export. |
-| scope | `scope` | choice |  | choices: All, Current | All: set the priors of every number of states from Min to Max. Current: only the selected one. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| states | `states` | choice | choices: `state_options` | Which model to export. |
+| scope | `scope` | choice | choices: All, Current | All: set the priors of every number of states from Min to Max. Current: only the selected one. |
 
 ### Time Series Group
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| group | `group` | choice |  | choices: `group_options` | Export every series (all) or one group; for a group the prior is re-estimated from its series. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| group | `group` | choice | choices: `group_options` | Export every series (all) or one group; for a group the prior is re-estimated from its series. |
 
 ### Expected Parameters
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Min Center | `mu_min` | float |  |  | Mean signal of the lowest state; the states' centers are spread evenly from Min to Max Center. |
-| Max Center | `mu_max` | float |  |  | Mean signal of the highest state. |
-| Noise | `sigma` | float |  | 0 … | Expected standard deviation of the signal around a state's center. |
-| Dwell | `tau` | float |  | 0 … | Expected number of frames spent in a state before a transition. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Min Center | `mu_min` | float |  | Mean signal of the lowest state; the states' centers are spread evenly from Min to Max Center. |
+| Max Center | `mu_max` | float |  | Mean signal of the highest state. |
+| Noise | `sigma` | float | 0 … | Expected standard deviation of the signal around a state's center. |
+| Dwell | `tau` | float | 0 … | Expected number of frames spent in a state before a transition. |
 
 ### Prior Strength
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Center | `count_mu` | float |  | 0 … | How many observations the center prior is worth. Low values let superfluous states stay empty. |
-| Noise | `count_sigma` | float |  | 0 … | How many observations the noise prior is worth. |
-| Dwell | `count_tau` | float |  | 0 … | How many observations the dwell-time prior is worth. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Center | `count_mu` | float | 0 … | How many observations the center prior is worth. Low values let superfluous states stay empty. |
+| Noise | `count_sigma` | float | 0 … | How many observations the noise prior is worth. |
+| Dwell | `count_tau` | float | 0 … | How many observations the dwell-time prior is worth. |
 
 ## JSON-RPC methods
 

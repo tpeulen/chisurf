@@ -2,7 +2,7 @@
   "id": "vv_vh_anisotropy",
   "version": "1.0.0",
   "display_name": "Spectroscopy:Decay:VV/VH Anisotropy Decay",
-  "keywords": ["polarisation", "polarization", "rotation", "r(t)", "parallel", "perpendicular"],
+  "keywords": ["polarisation", "polarization", "rotation", "r(t)", "parallel and perpendicular"],
   "description": "Compute and plot the anisotropy decay r(t) of a VV/VH file with a g-factor, backgrounds and a fractional VH shift.",
   "authors": [
     "Thomas-Otavio Peulen"

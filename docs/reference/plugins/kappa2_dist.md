@@ -109,38 +109,38 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 ### General
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Model | `model_type` | choice |  | choices: cone, diffusion, isotropic | Wobbling-in-Cone, Diffusion-with-Traps, or isotropic orientation model. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Model | `model_type` | choice | choices: cone, diffusion, isotropic | Wobbling-in-Cone, Diffusion-with-Traps, or isotropic orientation model. |
 
 ### Anisotropy Parameters
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| r₀ (fund.) | `r_0` | float |  | 0.0 … 0.4 (step 0.01) | Fundamental anisotropy of the dye. |
-| r_D∞ | `r_Dinf` | float |  | 0.0 … 0.4 (step 0.01) | Residual anisotropy of the donor without FRET. |
-| r_A∞ | `r_Ainf` | float |  | 0.0 … 0.4 (step 0.01) | Residual anisotropy of direct-excited acceptor. |
-| r_AD∞ | `r_ADinf` | float |  | 0.0 … 0.4 (step 0.001) | Residual anisotropy of FRET-sensitised acceptor. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| r₀ (fund.) | `r_0` | float | 0.0 … 0.4 (step 0.01) | Fundamental anisotropy of the dye. |
+| r_D∞ | `r_Dinf` | float | 0.0 … 0.4 (step 0.01) | Residual anisotropy of the donor without FRET. |
+| r_A∞ | `r_Ainf` | float | 0.0 … 0.4 (step 0.01) | Residual anisotropy of direct-excited acceptor. |
+| r_AD∞ | `r_ADinf` | float | 0.0 … 0.4 (step 0.001) | Residual anisotropy of FRET-sensitised acceptor. |
 
 ### Calculation Options
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| True κ² | `kappa2_true` | float |  | 0.0 … 4.0 (step 0.01) | Assumed orientation factor used for R_DA / R_app. |
-| FRET E | `fret_efficiency` | float |  | 0.001 … 0.999 (step 0.01) | FRET efficiency (used for DWT model). |
-| Step (°) | `step` | float |  | 0.01 … 10.0 (step 0.1) | Angular step size for the WIC grid search. |
-| Bins | `n_bins` | int |  | 5 … 999 (step 1) | Number of bins in the κ² histogram. |
-| r_AD known (use δ) | `rAD_known` | bool |  |  | When checked, use the δ angle computed from residual anisotropies. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| True κ² | `kappa2_true` | float | 0.0 … 4.0 (step 0.01) | Assumed orientation factor used for R_DA / R_app. |
+| FRET E | `fret_efficiency` | float | 0.001 … 0.999 (step 0.01) | FRET efficiency (used for DWT model). |
+| Step (°) | `step` | float | 0.01 … 10.0 (step 0.1) | Angular step size for the WIC grid search. |
+| Bins | `n_bins` | int | 5 … 999 (step 1) | Number of bins in the κ² histogram. |
+| r_AD known (use δ) | `rAD_known` | bool |  | When checked, use the δ angle computed from residual anisotropies. |
 
 ### Results
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Mean κ² | `k2_mean` | float |  |  | Mean orientation factor of the computed distribution. |
-| SD κ² | `k2_sd` | float |  |  | Standard deviation of the orientation factor over the computed distribution. |
-| Mean R_DA/R_app | `Rapp_mean` | float |  |  | Mean true-to-apparent donor–acceptor distance ratio for the assumed orientation factor. |
-| SD R_DA/R_app | `RappSD` | float |  |  | Standard deviation of the true-to-apparent distance ratio; the relative orientation-induced distance uncertainty. |
-| δ (deg) | `delta_deg` | float |  |  | Inter-dipole angle inferred from the measured residual anisotropies, in degrees. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Mean κ² | `k2_mean` | float |  | Mean orientation factor of the computed distribution. |
+| SD κ² | `k2_sd` | float |  | Standard deviation of the orientation factor over the computed distribution. |
+| Mean R_DA/R_app | `Rapp_mean` | float |  | Mean true-to-apparent donor–acceptor distance ratio for the assumed orientation factor. |
+| SD R_DA/R_app | `RappSD` | float |  | Standard deviation of the true-to-apparent distance ratio; the relative orientation-induced distance uncertainty. |
+| δ (deg) | `delta_deg` | float |  | Inter-dipole angle inferred from the measured residual anisotropies, in degrees. |
 
 ## JSON-RPC methods
 

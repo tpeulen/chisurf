@@ -130,63 +130,63 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 ### MEM settings
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Mode | `mode` | choice |  | choices: lifetime, fret | Invert a lifetime spectrum or a FRET-distance distribution (the FRET mode needs a donor-only spectrum). |
-| Entropy weight ν | `nu` | float |  | 1e-08 … 1.0 (step 0.001) | Entropy regularization weight: small values fit the noise, large ones smooth the distribution. |
-| MEM iterations | `max_iter` | int |  | 1 … 100000 (step 10) | Maximum iterations of the compiled MEM solver. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Mode | `mode` | choice | choices: lifetime, fret | Invert a lifetime spectrum or a FRET-distance distribution (the FRET mode needs a donor-only spectrum). |
+| Entropy weight ν | `nu` | float | 1e-08 … 1.0 (step 0.001) | Entropy regularization weight: small values fit the noise, large ones smooth the distribution. |
+| MEM iterations | `max_iter` | int | 1 … 100000 (step 10) | Maximum iterations of the compiled MEM solver. |
 
 ### Lifetime grid
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| τ min (ns) | `tau_min` | float |  | 0.001 … 1000.0 (step 0.01) | Smallest lifetime of the grid (set from the IRF width when data is taken from a fit). |
-| τ max (ns) | `tau_max` | float |  | 0.001 … 1000.0 (step 0.1) | Largest lifetime of the grid. |
-| τ points | `tau_bins` | int |  | 2 … 10000 (step 1) | Number of grid points. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| τ min (ns) | `tau_min` | float | 0.001 … 1000.0 (step 0.01) | Smallest lifetime of the grid (set from the IRF width when data is taken from a fit). |
+| τ max (ns) | `tau_max` | float | 0.001 … 1000.0 (step 0.1) | Largest lifetime of the grid. |
+| τ points | `tau_bins` | int | 2 … 10000 (step 1) | Number of grid points. |
 
 ### Distance grid
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| τ0 (ns) | `tau0` | float |  | 0.01 … 100.0 (step 0.1) | Unquenched donor reference lifetime. |
-| R0 (Å) | `R0` | float |  | 10.0 … 100.0 (step 1.0) | Foerster radius used to convert FRET rates to distances. |
-| R/R0 min | `r_min_frac` | float |  | 0.001 … 10.0 (step 0.05) | Lower distance boundary relative to R0. |
-| R/R0 max | `r_max_frac` | float |  | 0.001 … 10.0 (step 0.05) | Upper distance boundary relative to R0. |
-| R points | `r_bins` | int |  | 2 … 10000 (step 1) | Number of distance grid points. |
-| Donor-only fraction | `x_donly` | float |  | 0.0 … 1.0 (step 0.05) | Fraction of unquenched donor in the sample. |
-| Fix donor-only fraction | `fix_x_donly` | bool |  |  | Keep the donor-only fraction at its value during nuisance optimization. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| τ0 (ns) | `tau0` | float | 0.01 … 100.0 (step 0.1) | Unquenched donor reference lifetime. |
+| R0 (Å) | `R0` | float | 10.0 … 100.0 (step 1.0) | Foerster radius used to convert FRET rates to distances. |
+| R/R0 min | `r_min_frac` | float | 0.001 … 10.0 (step 0.05) | Lower distance boundary relative to R0. |
+| R/R0 max | `r_max_frac` | float | 0.001 … 10.0 (step 0.05) | Upper distance boundary relative to R0. |
+| R points | `r_bins` | int | 2 … 10000 (step 1) | Number of distance grid points. |
+| Donor-only fraction | `x_donly` | float | 0.0 … 1.0 (step 0.05) | Fraction of unquenched donor in the sample. |
+| Fix donor-only fraction | `fix_x_donly` | bool |  | Keep the donor-only fraction at its value during nuisance optimization. |
 
 ### Periodic convolution
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Periodic convolution | `use_periodic` | bool |  |  | Include repeated excitation pulses instead of a single-shot decay. |
-| Period (ns) | `period` | float |  | 0.1 … 1000.0 (step 1.0) | Pulse separation used with periodic convolution (initialised from the decay window). |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Periodic convolution | `use_periodic` | bool |  | Include repeated excitation pulses instead of a single-shot decay. |
+| Period (ns) | `period` | float | 0.1 … 1000.0 (step 1.0) | Pulse separation used with periodic convolution (initialised from the decay window). |
 
 ### Instrument
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Time shift (channels) | `timeshift` | float |  | -100.0 … 100.0 (step 0.01) | Response shift in histogram channels. |
-| Background (counts) | `background` | float |  | 0.0 … 1000000000.0 (step 1.0) | Constant decay background. |
-| IRF background (counts) | `irf_background` | float |  | 0.0 … 1000000000.0 (step 1.0) | Response baseline; zero selects the automatic baseline estimate. |
-| Lamp scatter | `lamp_scatter` | float |  | 0.0 … 1000.0 (step 0.001) | Fixed amplitude of scattered excitation light. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Time shift (channels) | `timeshift` | float | -100.0 … 100.0 (step 0.01) | Response shift in histogram channels. |
+| Background (counts) | `background` | float | 0.0 … 1000000000.0 (step 1.0) | Constant decay background. |
+| IRF background (counts) | `irf_background` | float | 0.0 … 1000000000.0 (step 1.0) | Response baseline; zero selects the automatic baseline estimate. |
+| Lamp scatter | `lamp_scatter` | float | 0.0 … 1000.0 (step 0.001) | Fixed amplitude of scattered excitation light. |
 
 ### Nuisance optimization
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Fit time shift and backgrounds | `optimize_nuisance` | bool |  |  | Let the solver fit the timeshift, background and IRF background whose fix switches are off. |
-| Fix time shift | `fix_timeshift` | bool |  |  | Hold the timeshift at its value during nuisance optimization. |
-| Fix background | `fix_background` | bool |  |  | Hold the background at its value during nuisance optimization. |
-| Fix IRF background | `fix_irf_background` | bool |  |  | Hold the IRF background at its value during nuisance optimization. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Fit time shift and backgrounds | `optimize_nuisance` | bool |  | Let the solver fit the timeshift, background and IRF background whose fix switches are off. |
+| Fix time shift | `fix_timeshift` | bool |  | Hold the timeshift at its value during nuisance optimization. |
+| Fix background | `fix_background` | bool |  | Hold the background at its value during nuisance optimization. |
+| Fix IRF background | `fix_irf_background` | bool |  | Hold the IRF background at its value during nuisance optimization. |
 
 ### L-curve
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Decades below ν | `lcurve_left` | float |  | 0.0 … 6.0 (step 0.5) | Decades below the current ν scanned by the L-curve. |
-| Decades above ν | `lcurve_right` | float |  | 0.0 … 6.0 (step 0.5) | Decades above the current ν scanned by the L-curve. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Decades below ν | `lcurve_left` | float | 0.0 … 6.0 (step 0.5) | Decades below the current ν scanned by the L-curve. |
+| Decades above ν | `lcurve_right` | float | 0.0 … 6.0 (step 0.5) | Decades above the current ν scanned by the L-curve. |
 
 ## JSON-RPC methods
 

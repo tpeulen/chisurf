@@ -68,6 +68,50 @@ is right when consecutive frames are *not* independent, and it has the useful
 side effect of exposing bleaching: if the second half is much dimmer, the two
 halves are no longer equivalent measurements.
 
+(concept-frc-border)=
+## The border of the image
+
+The Fourier transform takes an image as periodic: its right edge continues at
+its left edge and its top at its bottom. In a real image opposite edges do not
+match, and the step between them is the same in both halves. It correlates at
+every frequency, far beyond the resolution of the image. A brightness that
+changes across the field does the same.
+
+ChiSurf therefore fades each half into its mean value towards the border
+before the transform
+({src}`chisurf/core/fluorescence/imaging/frc.py#frc_curve`). The weight is 1 in
+the middle of the image and falls as half a cosine wave to 0 over the outer
+eighth of each side (a tapered cosine, or Tukey, window). There is nothing to
+set.
+
+Simulated photon images show what the window does (256 × 256 pixels, two
+halves with independent Poisson noise, fixed 1/7 criterion, mean and standard
+deviation of 8 pairs of halves):
+
+| Image | Without the window | With the window |
+| --- | --- | --- |
+| Point emitters under a Gaussian focus of 4 px width (FWHM), up to 1000 photons per pixel, opposite edges match | 3.32 ± 0.03 px | 3.32 ± 0.03 px |
+| A part of 128 × 128 pixels of it: the edges do not match | no crossing | 3.27 px |
+| The same part with up to 100 photons per pixel | 3.2 px | 3.8 px |
+| Random pattern with a sharp band limit at a period of 10 px, cut from a larger field, up to 1000 photons per pixel | 3.3 ± 0.2 px | 7.9 ± 0.1 px |
+| The same with a brightness that rises from 0.3 to 1 across the field | no crossing | 8.0 ± 0.1 px |
+
+Without the window a cut-out gives no crossing or a number that is too fine:
+3.2 px in the third row, where the whole image with matching edges gives
+3.75 px. With the window the cut-out gives what the whole image gives, and the
+image with matching edges is not changed.
+
+**7.9 px for a limit of 10 px is what the method gives on this pattern, not
+its true limit.** The pattern has no structure finer than 10 px. A window
+spreads every frequency of an image over the neighbouring ones, and in a
+bright image the part that is spread beyond the band limit still stands above
+the noise. With fewer photons the value approaches the limit: 8.6 px with up
+to 100 and 9.3 px with up to 10 photons per pixel. The same pattern with
+matching edges gives 9.4 px without the window and 7.9 px with it. An image
+whose spectrum falls smoothly, as under a focus, does not show this (first
+row). Read an FRC value as the scale at which the signal of this acquisition
+leaves the noise, with the criterion and the method that gave it.
+
 ## Which threshold?
 
 The curve decays smoothly, so "where it falls to zero" is not a number. Three
@@ -112,7 +156,10 @@ its criterion is not a result.** Quote both.
 * **No crossing is an answer.** Either the halves agree at every frequency the sampling
   can show — the image is undersampled relative to its resolution, and finer pixels
   would be needed to see the limit — or they agree nowhere, which means too few photons
-  or a split that was not independent.
+  or a split that was not independent. The tool says which of the two it is.
+* Opposite edges of the image that do not match and uneven brightness do not
+  enter the number: each half is faded into its mean towards the border
+  ({ref}`concept-frc-border`).
 * The estimate is itself noisy near the crossing, where the curve is flat;
   treat the last digit as decoration. Smoothing the curve over a few rings
   before reading the crossing is standard and is what the tool does.

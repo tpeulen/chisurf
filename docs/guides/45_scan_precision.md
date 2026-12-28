@@ -30,8 +30,8 @@ calculators beside it.
 The RICS-precision calculator. Left: what you are measuring and how you intend to
 scan it. Right: predicted relative error against pixel dwell time, on log axes,
 with your own setting marked as a diamond. Here the default 8 µs sits just left
-of the minimum near 16 µs — about 1.4× worse, which is not worth changing the
-protocol for.
+of the minimum near 16 µs — about one and a half times worse, which is not
+worth changing the protocol for.
 ```
 
 ## Describe the measurement
@@ -74,8 +74,11 @@ Press **Predict**.
 ## Read the result
 
 The **status line** is the summary: the error at your own setting, a verdict,
-and how far you are from the best dwell — for example *"At 8 µs: 3.3 % error
-(good) — about 1.4× worse than the best dwell (15.8 µs)."*
+and how far you are from the best dwell — for example *"At 8 µs: 3.6 % error
+(good) — about 1.5x worse than the best dwell (15.8 µs)."* When the smallest
+error is at the first or the last dwell time of the sweep, it adds *"The error
+still falls at the longest dwell time tried: the best one lies beyond."* (or
+*shortest*).
 
 The verdicts are
 
@@ -86,10 +89,16 @@ The verdicts are
 | 20–50 % | poor | change something before spending the beam time |
 | above 50 % | unusable | the acquisition cannot answer the question |
 
-The **curve** shows why. It rises at both ends: scan too fast and the molecule
-has not moved between neighbouring pixels; scan too slowly and it has already
-decorrelated. Both axes are logarithmic, because a badly-matched dwell is wrong
-by orders of magnitude and would otherwise flatten the interesting range into a
+The **curve** shows why. Both ends rise; the useful region is the trough. Scan
+too fast and the molecule has not moved between neighbouring pixels; scan too
+slowly and it has already decorrelated. The slow end may flatten or fall again:
+the number of frames is fixed, so a slower scan is also a longer one. With the
+settings the tool opens with, the error is 234 % at 0.5 µs, 2.4 % at 15.8 µs,
+8.0 % at 211 µs and 6.8 % at 500 µs; for $D$ = 100 µm²/s it is 8.6 % at
+37.5 µs and 4.4 % at 211 µs, where a frame takes 1.04 s instead of 0.18 s.
+Compare the **Frame (ms)** column of **Numbers** before you choose such a
+dwell time. Both axes are logarithmic, because a badly-matched dwell is wrong by
+orders of magnitude and would otherwise flatten the interesting range into a
 line.
 
 Three things are worth knowing before acting on the minimum:

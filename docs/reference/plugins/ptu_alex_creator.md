@@ -31,7 +31,7 @@ For many files, pick them under [Batch](chisurf:tool/ptu_alex_creator#batch_file
 
 ## Results
 
-The histogram shows the photons of each detector over one period. The donor detector is bright in one range and dark in the other. The new file holds every photon of the old one; its micro time is the phase, and the old micro time is gone.
+The histogram shows the photons of each detector over one period. The detector that sees the donor is bright in one range and dark in the other. The new file holds every photon of the old one; its micro time is the phase, and the old micro time is gone.
 
 The excitation ranges describe the file for the detector setup. They remove no photons.
 
@@ -65,37 +65,37 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 ### Formats
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Input | `input_format` | choice |  | choices: `input_format_options` | Force the input container type, or Auto to detect it from the file. |
-| Output | `output_format` | choice |  | choices: `output_format_options` | Container format written when saving (differs from input ⇒ transcode). |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Input | `input_format` | choice | choices: `input_format_options` | Force the input container type, or Auto to detect it from the file. |
+| Output | `output_format` | choice | choices: `output_format_options` | Container format written when saving (differs from input ⇒ transcode). |
 
 ### ALEX modulation
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Period | `alex_period` | int |  | 1 … 65536 (step 100) | ALEX alternation period (macro-time units) mapped onto micro-time. |
-| Shift | `period_shift` | int |  | -1000000 … 1000000 (step 1) | Phase shift of the ALEX period before the macro→micro mapping. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Period | `alex_period` | int | 1 … 65536 (step 100) | ALEX alternation period (macro-time units) mapped onto micro-time. |
+| Shift | `period_shift` | int | -1000000 … 1000000 (step 1) | Phase shift of the ALEX period before the macro→micro mapping. |
 
 ### Batch
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Mode | `batch_mode` | choice |  | choices: convert, merge | Convert every file to its own ALEX output, or merge them all into one. |
-| batch_files | `batch_files` | path_list |  |  | Files queued for the batch run. |
-| Output folder | `batch_output_folder` | directory |  |  | Convert requires a folder; merge defaults to the folder of the first input. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Mode | `batch_mode` | choice | choices: convert, merge | Convert every file to its own ALEX output, or merge them all into one. |
+| batch_files | `batch_files` | path_list |  | Files queued for the batch run. |
+| Output folder | `batch_output_folder` | directory |  | Convert requires a folder; merge defaults to the folder of the first input. |
 
 ### Input file
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| File | `input_file` | file |  |  | The TTTR file being converted: pick it in the Input section below (files dropped on ChiSurf land in the workspace). |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| File | `input_file` | file |  | The TTTR file being converted: pick it in the Input section below (files dropped on ChiSurf land in the workspace). |
 
 ### Excitation regions
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Detectors | `detector_groups` | str |  |  | Blank uses every routing channel separately. Combine polarization channels as 0,8;1,9;2,10. Every observed channel must belong to one group. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Detectors | `detector_groups` | str |  | Blank uses every routing channel separately. Combine polarization channels as 0,8;1,9;2,10. Every observed channel must belong to one group. |
 
 ## JSON-RPC methods
 

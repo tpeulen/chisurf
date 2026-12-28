@@ -45241,7 +45241,7 @@ Détecteur : {name}. Utilisez la queue enregistrée sans interface, ou inspectez
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8319" />
             <source>Scatter</source>
-            <translation>Diffusion</translation>
+            <translation>Nuage de points</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8323" />
@@ -89960,6 +89960,30 @@ s (κ): structure parameter (z0 / w0)</source>
         <message>
             <source>Intensity level; below 0 computes an Otsu level. For log/dog it is the smallest response of a spot, in image units: an image ten times brighter needs a threshold ten times higher. Below 0 is then 0.2 (log) or 0.5 (dog), for an image scaled to one.</source>
             <translation>Seuil d'intensité ; au-dessous de 0, un seuil d'Otsu est calculé. Pour log/dog, c'est la plus petite réponse d'une tache, en unités de l'image : une image dix fois plus claire demande un seuil dix fois plus haut. Au-dessous de 0, il vaut alors 0.2 (log) ou 0.5 (dog), pour une image ramenée à un.</translation>
+        </message>
+        <message>
+            <source>The step has found the period, the time gates of the two lasers and which detector sees the donor. Data that were measured with PIE stay as they are.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Check the plot&lt;/b&gt;: there must be two plateaus, G|G higher in one, R|G in the other. If a gate cuts into an edge, drag its band in the plot.</source>
+            <translation>L’étape a trouvé la période, les fenêtres temporelles des deux lasers et le détecteur du donneur. Les données mesurées en PIE restent telles quelles.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Vérifiez le graphique&lt;/b&gt; : il doit y avoir deux plateaux, G|G plus haut dans l’un, R|G dans l’autre. Si une fenêtre coupe un front, faites glisser sa bande dans le graphique.</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Load example&lt;/b&gt; adds a simulated decay of one dye (lifetime 4 ns), recorded as VV and VH, and the setup that belongs to it. Your own files: drop them on the window or pick curves in the &lt;b&gt;Input&lt;/b&gt; section.</source>
+            <translation>&lt;b&gt;Charger l’exemple&lt;/b&gt; ajoute le déclin simulé d’un fluorophore (durée de vie 4 ns), enregistré en VV et VH, et le montage correspondant. Vos fichiers : déposez-les sur la fenêtre ou choisissez des courbes dans la section &lt;b&gt;Entrée&lt;/b&gt;.</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Mode&lt;/b&gt; VM gives a decay without anisotropy. &lt;b&gt;VV/VH&lt;/b&gt; gives two decays, one for each polarisation; the rotation table below sets r(t) = Σ bᵢ exp(−t/ρᵢ).&lt;br/&gt;&lt;br/&gt;&lt;b&gt;g&lt;/b&gt; is the ratio of the detection efficiencies, &lt;b&gt;l₁&lt;/b&gt; and &lt;b&gt;l₂&lt;/b&gt; the mixing by the objective.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Fit group&lt;/b&gt; sends the pair with these factors to a fit.</source>
+            <translation>&lt;b&gt;Mode&lt;/b&gt; VM donne un déclin sans anisotropie. &lt;b&gt;VV/VH&lt;/b&gt; donne deux déclins, un par polarisation ; la table de rotation en dessous fixe r(t) = Σ bᵢ exp(−t/ρᵢ).&lt;br/&gt;&lt;br/&gt;&lt;b&gt;g&lt;/b&gt; est le rapport des efficacités de détection, &lt;b&gt;l₁&lt;/b&gt; et &lt;b&gt;l₂&lt;/b&gt; le mélange par l’objectif.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Groupe d’ajustement&lt;/b&gt; envoie la paire avec ces facteurs vers un ajustement.</translation>
+        </message>
+        <message>
+            <source>After a polarised pulse the decay recorded parallel to it (&lt;b&gt;VV&lt;/b&gt;) is stronger than the one perpendicular to it (&lt;b&gt;VH&lt;/b&gt;). They approach each other as the molecules rotate.&lt;br/&gt;&lt;br/&gt;ChiSurf fits both decays &lt;b&gt;together&lt;/b&gt;, with the same lifetimes and rotation times. This keeps the counting statistics, which the ratio r(t) would lose.</source>
+            <translation>Après une impulsion polarisée, le déclin mesuré parallèlement (&lt;b&gt;VV&lt;/b&gt;) est plus fort que celui mesuré perpendiculairement (&lt;b&gt;VH&lt;/b&gt;). Ils se rapprochent quand les molécules tournent.&lt;br/&gt;&lt;br/&gt;ChiSurf ajuste les deux déclins &lt;b&gt;ensemble&lt;/b&gt;, avec les mêmes durées de vie et temps de rotation. La statistique de comptage est ainsi conservée, ce que le rapport r(t) perdrait.</translation>
+        </message>
+        <message>
+            <source>This button appends the columns to the pipeline's imaging file (or asks for one); &lt;b&gt;Save container&lt;/b&gt;, &lt;b&gt;ndX&lt;/b&gt; and &lt;b&gt;Next&lt;/b&gt; work as in the other per-pixel tools.</source>
+            <translation>Ce bouton ajoute les colonnes au fichier d’imagerie du pipeline (ou en demande un) ; &lt;b&gt;Enregistrer le conteneur&lt;/b&gt;, &lt;b&gt;ndX&lt;/b&gt; et &lt;b&gt;Suivant&lt;/b&gt; fonctionnent comme dans les autres outils par pixel.</translation>
+        </message>
+        <message>
+            <source>This button appends the g and s columns to the pipeline's imaging file (or asks for one); &lt;b&gt;Save container&lt;/b&gt;, &lt;b&gt;ndX&lt;/b&gt; and &lt;b&gt;Next&lt;/b&gt; work as in the other per-pixel tools.</source>
+            <translation>Ce bouton ajoute les colonnes g et s au fichier d’imagerie du pipeline (ou en demande un) ; &lt;b&gt;Enregistrer le conteneur&lt;/b&gt;, &lt;b&gt;ndX&lt;/b&gt; et &lt;b&gt;Suivant&lt;/b&gt; fonctionnent comme dans les autres outils par pixel.</translation>
         </message>
     </context>
     <context>

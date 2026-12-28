@@ -13,7 +13,11 @@
             "Manual",
             "Auto"
           ],
-          "description": "Manual: crop where a smoothed channel first falls below its threshold. Auto: detect the bleaching step in donor and acceptor."
+          "labels": [
+            "By hand",
+            "Auto"
+          ],
+          "description": "By hand: crop where a smoothed channel first falls below its threshold. Auto: detect the bleaching step in donor and acceptor."
         }
       ]
     },
