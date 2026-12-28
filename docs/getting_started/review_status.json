@@ -1,4 +1,11 @@
 {
+  "browser_version.md": {
+    "date": "2026-12-28",
+    "reviewer": "agent",
+    "reviewer_kind": "ai",
+    "sha256": "117fcc0e9212e297b511c390b76665d48c1f1ce2967dde7f96abe1ecc103f35b",
+    "status": "ai-reviewed"
+  },
   "choosing_a_path.md": {
     "date": "2026-12-28",
     "reviewer": "agent",
@@ -10,7 +17,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "c87590db29d0ebc3d3596f6ed88a26a050bf2f1bcbcc1abc7d817bb49b3b8967",
+    "sha256": "39db38bd1ece59619ab13bec4a006ca20913f5368fda7bc6a2f2c9724c70e00e",
     "status": "ai-reviewed"
   },
   "glossary.md": {
@@ -24,7 +31,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "ae0a76e1f06244c11e668652e61e17979091c47f2b5d2af377f99691e376beb9",
+    "sha256": "b5baaa44d0f23c7fb9223040ff7d15c80e9a0ff88c1e8a7704e471cbbb68b275",
     "status": "ai-reviewed"
   },
   "intro_bursts.md": {
