@@ -544,6 +544,8 @@ Corrected calculations. A result computed before differs by the amount given.
 - **HydroPro:** a failed run no longer shows the result of an earlier one; HYDRO++ takes solvent and mass
   from the form.
 - **Batch Analysis** names data of another experiment than that of the template and does not fit them.
+- **Batch Analysis and the Word report of a fit** list only the components the model has. With two
+  lifetimes, `a2` and `t2` stood in the table with their start values.
 - **H2MM:** a settings file carries the detector definition that its donor and acceptor name.
 - **FCS calculator** opens also when the MMFDB database of the settings is missing.
 - **Residue-level structure model:** residues it does not know (DNA, renamed histidines) are named; it no
