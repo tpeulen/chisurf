@@ -204,6 +204,13 @@ change state during a burst lie off it. {ref}`concept-accurate-fret`
 **Accessible volume.** All positions that a dye on its linker can reach on a
 given structure. {ref}`concept-accessible-volume`
 
+(term-deer)=
+**DEER.** Double electron-electron resonance, a pulsed EPR experiment that
+measures the dipolar coupling of two spin labels and from it their distance
+distribution, typically between 15 and 60 Å. Also called PELDOR. It is not a
+fluorescence measurement; ChiSurf fits it because it gives a second kind of
+distance for the same structures. {ref}`concept-deer`
+
 ## Single molecules
 
 (term-burst)=

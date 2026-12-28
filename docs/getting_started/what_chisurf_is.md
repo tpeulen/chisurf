@@ -24,6 +24,7 @@ it reports how well each parameter is determined.
 | Decay histogram | text or CSV with counts per time channel, Becker & Hickl `.sdt` | cuvette lifetime spectrometer, or a photon stream histogrammed in ChiSurf |
 | Correlation curve | `.cor`, ALV `.asc`, Zeiss `.fcs`, PyCorrFit | hardware or software correlator, or a photon stream correlated in ChiSurf |
 | Image | photon stream with scanner markers, TIFF stack | laser-scanning or camera microscope |
+| DEER trace | Bruker `.DSC` with `.DTA`, or text with time and signal | pulsed EPR spectrometer |
 | Structure | PDB, mmCIF, trajectories (DCD and others) | structure determination, simulation |
 
 The complete list with the reader settings is in {doc}`/reference/file_formats/index`.

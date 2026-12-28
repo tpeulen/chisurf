@@ -30,6 +30,7 @@ method; the introduction links on to the theory and to the step-by-step guide.
 | How fast states interconvert | bursts (µs to ms), traces of immobilized molecules (ms to s), or FCS (ns to ms) | rate constants from hidden Markov models, dynamic PDA, filtered FCS | {ref}`intro-bursts`, {ref}`intro-pda`, {ref}`intro-fcs` |
 | Where in a cell a species is, and what its lifetime is there | laser-scanning image with TCSPC (FLIM) | intensity, lifetime and phasor per pixel or region | {ref}`intro-imaging` |
 | How molecules move in an image | image series or scan with known pixel times | diffusion and flow from image correlation, tracks of single particles | {ref}`intro-imaging` |
+| The distance between two spin labels, as a second kind of distance for the same structure | four-pulse DEER (PELDOR) trace from a pulsed EPR spectrometer | distance distribution $P(r)$ (Å), modulation depth, background | {ref}`concept-deer` |
 | Which structure agrees with the measured distances | distances from decays or bursts, and structural models | the volume each dye can reach, predicted distances, ranking of models | {ref}`intro-structure` |
 | Whether a planned experiment can answer the question at all | nothing yet | simulated data with known truth, analysed like a measurement | {ref}`intro-simulation` |
 
@@ -68,6 +69,7 @@ there ({doc}`/manual/data_import`).
 | Binned traces of immobilized molecules | states and rate constants | *Spectroscopy → Kinetics → Hidden Markov model* | {doc}`/guides/54_hidden_markov_models` |
 | A scanned image as photon file | intensity, lifetime and phasor images | *Spectroscopy → Imaging → Image Tools* | {doc}`/guides/24_scan_images` |
 | An image stack (TIFF) | tracks of particles | *Spectroscopy → Imaging → Particle Tracking* | {doc}`/guides/50_particle_tracking` |
+| A DEER trace (Bruker `.DSC` with `.DTA`, or text) | the distance distribution of two spin labels | **Read data** with *Experiment* DEER, then a fit with a DEER model | {ref}`concept-deer` |
 | A structure and labelling positions | where the dyes can be, expected distances | *Structure → Modelling → ChiMOL* | {doc}`/guides/23_accessible_volume` |
 | Measured distances and many structural models | the models that agree | *Structure → FRET → Docking & Screening* | {doc}`/guides/88_fret_docking` |
 | Burst folders or tables written by other programs | the same data in ChiSurf | *File → Data → Formats* | {doc}`/guides/12_handling_tttr_files` |

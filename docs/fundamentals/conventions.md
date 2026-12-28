@@ -87,6 +87,15 @@ sections after the table translate from the notation of other authors.
 | $V_\mathrm{eff}$ | effective volume | fL | `V_eff[fL]` |
 | $c$ | concentration | nM | `c[nM]` |
 | $\varepsilon$ | brightness: count rate per molecule | kHz | `ε[kHz]` |
+| **DEER** | | | |
+| $V(t)$ | DEER trace, normalised to 1 at the start | 1 | |
+| $t$ (DEER) | time of the pump pulse; $t_0$ is its zero | µs | time axis of a DEER trace; `t_0[µs]` |
+| $r$ | distance between the two spins | Å | `r_1[Å]`, axis of $P(r)$ |
+| $P(r)$ | distance distribution of the spin pair, area 1 | Å⁻¹ | tab **P(r) 95% CI** of a fit window |
+| $\lambda$ | modulation depth | 1 | `λ` |
+| $k$ | decay rate of the background | µs⁻¹ | `k[µs^-1]` |
+| $\nu$, $\sigma$ | distance of the mean positions and spread of a Rice distribution | Å | `ν[Å]`, `σ[Å]` |
+| $\alpha$ (regularisation) | weight of the smoothness or of the entropy | 1 | `α` |
 | **Imaging** | | | |
 | $g$, $s$ (phasor) | phasor coordinates of a decay | 1 | `g`, `s` |
 | | pixel dwell time; line time; frame time | µs; ms; s | |
@@ -183,19 +192,25 @@ quantum yield. A tabulated $R_0$ is therefore not a constant of the dye pair
 |---|---|---|---|
 | Correlation function | $G(\tau)$ | — | $g^{(2)}(\tau)$, $G(\tau)-1$ |
 | Number of molecules | $N$ | `N` | $\langle N\rangle$, $1/G(0)$ |
-| Diffusion time | $\tau_D$ | `tauD` | $\tau_\text{diff}$, $\tau_d$ |
-| Lateral beam waist | $w_{xy}$ | `w_r` | $\omega_0$, $\omega_{xy}$, $r_0$ |
-| Axial beam waist | $w_z$ | `w_z` | $\omega_z$, $z_0$ |
-| Structure / aspect parameter | $\gamma$ | — | $p$, $s$, $\kappa$, $S$ |
-| Anomalous exponent | $\alpha$ | — | $\alpha$ |
+| Diffusion time | $\tau_D$ | `td`, `τ_D[ms]`; `tau_D` in the entries taken over from PAM | $\tau_\text{diff}$, $\tau_d$ |
+| Lateral radius of the focus | $w_{xy}$ | `w_r[nm]`; `w_r` | $\omega_0$, $\omega_{xy}$, $w_0$, $r_0$ |
+| Axial radius of the focus | $w_z$ | `w_z[nm]`; `w_z` | $\omega_z$, $z_0$ |
+| Shape of the focus, $w_z/w_{xy}$ | $s$ | `s`; `p` in the entries taken over from PAM | $p$, $\kappa$, $S$, $\omega$; structure parameter, aspect ratio |
+| Anomalous exponent | $\alpha$ | `alpha` | $\alpha$ |
 
 :::{warning}
-Five collisions matter in practice, because both readings are plausible in a
+Seven collisions matter in practice, because both readings are plausible in a
 multiparameter experiment:
 
-- $\gamma$ is the FRET detection-correction factor **and** the FCS structure
-  parameter $w_z/w_{xy}$.
-- $\alpha$ is FRET leakage **and** the anomalous-diffusion exponent.
+- $\gamma$ is the FRET detection-correction factor; in the literature of FCS
+  and photon-counting histograms $\gamma$ is the shape factor of the detection
+  volume, $2^{-3/2} = 0.354$ for a three-dimensional Gaussian.
+- $s$ is the shape $w_z/w_{xy}$ of the focus in FCS **and** the second phasor
+  coordinate in imaging.
+- $\alpha$ is FRET leakage, the anomalous-diffusion exponent **and** the
+  regularisation weight of the model-free DEER and maximum-entropy fits.
+- $\sigma$ is the width of a Gaussian distance distribution (`w_i` in the FRET
+  models) **and** the spread of a Rice distribution in DEER.
 - $\tau_D$ is the FCS diffusion time; the donor-only *lifetime* is written
   $\tau_{D(0)}$ here for exactly this reason.
 - $r_0$ is the fundamental anisotropy; some FCS literature uses $r_0$ for the
