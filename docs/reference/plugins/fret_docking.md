@@ -38,6 +38,7 @@ Structures with their score. The score is χ²: the squared differences between 
 
 ## Problems
 
+- **Run** stops with *this IMP.bff has no docking engine*: docking, refining, screening and scoring need an IMP.bff that was built together with IMP, and the installers of ChiSurf contain the build without it. **Pair Selection** works with both. How to look which one is installed: the guide below.
 - Many different structures agree equally well: there are too few distances, or they all constrain the same movement. **Pair Selection** proposes better ones.
 - No structure agrees: a distance may be wrong (dye sticks, wrong κ² or R₀), or the bodies are not rigid. Look at the distance with the largest difference.
 

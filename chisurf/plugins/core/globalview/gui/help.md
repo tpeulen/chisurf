@@ -107,9 +107,14 @@ crowded to read — pan and zoom to explore it.
 
 ## Saving
 
-**Save** writes the network as GraphML (`.graphml`; earlier versions named it `.gml`) — node values, fixed flags and links.
-**Load…** applies all three back onto the current fits, which is how a linking
-scheme is reused on a new set of datasets.
+**Save** writes the network as GraphML (`.graphml`): values, fixed flags, and which parameter follows which.
+**Load…** gives the open fits exactly that state: a link the file does not have is
+broken, and computed values are left alone. This is how a linking scheme is reused
+on a new set of datasets; open them in the same order as when the file was saved.
+
+A file of an earlier version (`.gml`, or `.graphml` saved before 26.1) does not say which
+parameter follows which. Its values and fixed flags are applied, the links stay as
+they are, and a message says so.
 
 ## Problems
 

@@ -312,6 +312,8 @@ class NetworkNode:
     owner_id: str = ""
     #: The owner's node index (parameters), for "which fit is this ``tau1``".
     owner_idx: int = -1
+    #: Position inside a fit group; -1 for a fit of its own and for a registered group.
+    local_idx: int = -1
     #: The live object: the owner record, or the parameter.
     obj: typing.Any = dataclasses.field(default=None, repr=False, compare=False)
 
@@ -371,11 +373,15 @@ class ParameterNetwork:
             "edges": [{"source": e.source, "target": e.target, "kind": e.kind} for e in self.edges],
         }
 
-    def to_graph(self):
-        """A :class:`chisurf.core.graph.Graph` of the network, for the layouts."""
+    def to_graph(self, directed: bool = False):
+        """A :class:`chisurf.core.graph.Graph` of the network, for the layouts.
+
+        With *directed* the edges keep their direction (follower to master), which is what a file
+        has to say: an undirected graph only knows that two parameters belong together.
+        """
         from chisurf.core import graph as cg
 
-        graph = cg.Graph()
+        graph = cg.DiGraph() if directed else cg.Graph()
         for n in self.nodes:
             graph.add_node(
                 n.node_idx,
@@ -384,6 +390,7 @@ class ParameterNetwork:
                     "node.type": n.node_type,
                     "node.name": n.name,
                     "fit.idx": n.fit_idx,
+                    "local.idx": n.local_idx,
                     "value": n.value,
                     "fixed": n.fixed,
                     "name": n.name,
@@ -393,7 +400,7 @@ class ParameterNetwork:
                 },
             )
         for e in self.edges:
-            graph.add_edge(e.source, e.target)
+            graph.add_edge(e.source, e.target, kind=e.kind)
         return graph
 
 
@@ -442,6 +449,7 @@ def build_parameter_network(
                 model=owner.model,
                 owner_uid=owner.owner_uid,
                 owner_id=owner.owner_id,
+                local_idx=owner.local_idx if owner.local_idx is not None else -1,
                 obj=owner,
             )
         )
@@ -472,6 +480,7 @@ def build_parameter_network(
                     owner_uid=owner.owner_uid,
                     owner_id=owner.owner_id,
                     owner_idx=owner_idx,
+                    local_idx=owner.local_idx if owner.local_idx is not None else -1,
                     obj=param,
                 )
             )

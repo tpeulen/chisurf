@@ -89924,6 +89924,10 @@ s (κ): structure parameter (z0 / w0)</source>
             <translation>0:4095</translation>
         </message>
         <message>
+            <source>Show folder</source>
+            <translation>Ordner zeigen</translation>
+        </message>
+        <message>
             <source>e.g. 0:100;200:300</source>
             <translation>z. B. 0:100;200:300</translation>
         </message>

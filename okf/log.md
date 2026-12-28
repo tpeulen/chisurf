@@ -29,6 +29,7 @@
 - **A box on a lag or MFD map is the fit's mask** (core/models/grid_images.py, one definition for server and page). Before, it was cut as a range of the flattened map: a strip in the first frame lag. The reduced chi2 of a run divides by the points that are fitted, also when points inside the range are left out.
 - **FCS with `laurence`** was too low at long lags (tttrlib, development versions since July): the overlap was taken at the first lag of a bin instead of its mean. The denser the sample, the slower the fitted diffusion. Found by fitting simulated photons of known D with 1 and 20 molecules in the focus: a check with one density would have passed.
 - **Rule tests read the committed state** (tooltips, example contract, literals, okf): commit, then test. A stopped group of the resource guard (exit 137, no summary line) is not a pass. Tests that skip for missing data hide failures: compare the number of skips between runs.
+- **Global View, Load…** gives back who follows whom (the file had no direction), and a linked parameter is no longer shown as fixed when another one of its model is fixed or freed: [Global View](plugins/core-tools.md), [parameters](subsystems/parameters.md).
 
 ## 2026-12-25
 

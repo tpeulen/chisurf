@@ -276,7 +276,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "e852465f8389c762cac26ad389bca5e951e0a766ccbdf20c63ec4fcbba45e2e2",
+    "sha256": "4eefe1bae81dd7758decd201567dc4c70ee831c1a4706367bf775a755a154d93",
     "status": "ai-reviewed"
   },
   "wormlike_chain.md": {

@@ -936,9 +936,6 @@ def _cmc_light_module():
     except ImportError:
         pass
     for dev_path in [
-        Path(
-            "/Users/tpeulen/dev/rvzingle/rvz.tricolor"
-        ),  # old standalone repo (was dev/chinalaser, moved 2026-12-20)
         Path(__file__).resolve().parents[5] / "rvzingle" / "rvz.tricolor",
         Path(__file__).resolve().parents[6] / "rvzingle" / "rvz.tricolor",
     ]:

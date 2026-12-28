@@ -90062,6 +90062,10 @@ s (κ): structure parameter (z0 / w0)</source>
             <translation>0:4095</translation>
         </message>
         <message>
+            <source>Show folder</source>
+            <translation>Afficher le dossier</translation>
+        </message>
+        <message>
             <source>e.g. 0:100;200:300</source>
             <translation>p. ex. 0:100;200:300</translation>
         </message>
