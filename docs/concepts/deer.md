@@ -108,10 +108,12 @@ and then solve $K P = F$ for $P \ge 0$:
   $S = -\sum_i p_i \ln(p_i/m_i)$ against a flat $m$
   ({ref}`concept-maximum-entropy`). With $\alpha$ = 0 the program tries 20
   values between 0.001 and 20 and takes the largest whose misfit is within
-  2 % of the smallest. It does this once, when the fit is added, at the start
-  values of $\lambda$ and the background, and keeps that $\alpha$ for the
-  rest of the fit; setting `α` back to 0 returns to the same value. If χ²ᵣ
-  stays well above that of the other models, type a smaller `α`.
+  2 % of the smallest. It chooses when the fit is added, at the start values
+  of $\lambda$ and the background, and holds that $\alpha$ while the
+  optimiser runs, so that the objective stays smooth. At the solution it
+  chooses again. If $\alpha$ moved, the fit repeats, at most six times. A
+  wrong background at the start calls for a large $\alpha$; kept to the end,
+  it would broaden $P(r)$. A typed `α` above 0 is not changed.
 
 The distribution of `DEER Rice` is the three-dimensional Rice distribution,
 
@@ -227,8 +229,9 @@ noise of 0.0046. `DEER Gaussian(s)` returned 40.08 Å, 3.06 Å, $\lambda$ =
 = 3.07 Å, which is a mean of 40.08 Å (χ²ᵣ 1.14);
 `DEER model-free (Tikhonov)` a mean of 40.03 Å with a
 standard deviation of 3.6 Å (χ²ᵣ 1.11); `DEER model-free (MaxEnt)` a mean of
-39.7 Å with 5.4 Å (χ²ᵣ 2.28) at the $\alpha$ of 0.31 that it chose, and
-39.95 Å with 4.0 Å (χ²ᵣ 1.12) at `α` = 0.03. At the maximum of $P(r)$ the
+39.95 Å with 3.9 Å (χ²ᵣ 1.11) at the $\alpha$ of 0.023 that it chose at the
+solution; at the start values it had chosen 0.31, which gives 39.7 Å with
+5.4 Å (χ²ᵣ 2.28) when it is kept. At the maximum of $P(r)$ the
 95 % band of the Gaussian model is ±2 % wide.
 
 **Module.** {src}`chisurf/core/models/deer/kernel.py` (kernel, background,
