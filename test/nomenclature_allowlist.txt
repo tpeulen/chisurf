@@ -294,8 +294,7 @@ polarisation        okf/references/fcs-pam-port.md  1  # OKF concept prose writt
 polarisation_ident  okf/references/fcs-pam-port.md  1  # OKF concept prose written before the rule; port when the concept is next touched
 polarisation        okf/references/filtered-fcs-2dflcs-theory.md  1  # OKF concept prose written before the rule; port when the concept is next touched
 detector            okf/references/known-issues.md  2  # OKF concept prose written before the rule; port when the concept is next touched
-hdf5                okf/references/known-issues.md  25  # OKF concept prose written before the rule; port when the concept is next touched
-polarisation        okf/references/known-issues.md  3  # OKF concept prose written before the rule; port when the concept is next touched
+hdf5                okf/references/known-issues.md  19  # OKF concept prose written before the rule; port when the concept is next touched
 range               okf/references/known-issues.md  1  # OKF concept prose written before the rule; port when the concept is next touched
 bg                  okf/references/pda-theory.md  2  # OKF concept prose written before the rule; port when the concept is next touched
 hdf5                okf/references/photophysics-simulation-theory.md  1  # OKF concept prose written before the rule; port when the concept is next touched
