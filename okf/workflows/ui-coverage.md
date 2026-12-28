@@ -299,6 +299,7 @@ What the pictures showed that no test had noticed:
 | The burst workflow numbers its steps from 0, ALEX and FCS from 1 (guides and manual name the numbers; the owner decides) | `burst_analysis/gui/native.py` |
 | Micro-time histogram: the example is a spike four channels wide (3000 + 1500 photons at 32 ps), which does not look like a decay; guide, help page and guide 89 of the documentation name its numbers | `tttr/microtime_histogram/demo.py` |
 | Burst properties of the ALEX example: single bursts with an efficiency of -3 or 117 (nearly no photons left after the background) set the range of the histogram and of the gates, all others stand in one bar. The range should come from the bulk of the bursts; it also decides what is selected, so it was not changed before the prerelease | `chisurf/plugins/burst/burst_browser` |
+| Pixel intensity, phasor and other image tools: after *Load example* the input table still marks the row used before; the tool works on the example, as its file line says | `chisurf/core/plugin/workspace_input.py` |
 | Guide and help of the AI agent that no window opens | `chisurf/plugins/core/agent/gui/guide.json`, `help.md` |
 
 # Fixed after the first round
