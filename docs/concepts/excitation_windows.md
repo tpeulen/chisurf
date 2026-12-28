@@ -74,13 +74,20 @@ raised as an error.
 ## 2. µs-ALEX: the alternation in the macro time
 
 When the micro time shows no PIE (flat, or one pulse) and two detectors carry photons, the
-macro time is searched for an alternation — the methods of the ALEX Creator, which now live in
-`chisurf.core.fluorescence.excitation.alex`: the signed donor−acceptor stream's spectrum gives
+macro time is searched for an alternation
+(`chisurf.core.fluorescence.excitation.alex`): the signed donor−acceptor stream's spectrum gives
 the period (searched between 2 µs and 2 ms, so slow intensity drift is not taken for an
 alternation; a contrast under 50× is refused), the folded phase gives which detector is dark
 under acceptor excitation (the donor; a contrast above 0.5 is no alternation), and the occupied
 plateaus of the phase give the two laser windows, trimmed by a guard at each edge. The windows
 are phases of the period in macro-time ticks; ``prompt`` is the donor laser.
+
+A µs-ALEX file that was **converted** holds this phase as its micro time: its micro-time
+resolution equals its macro-time resolution, and the number of micro-time channels is the
+alternation period. In such a file a laser is a plateau, not a pulse with a rising edge. The
+windows are then the plateaus, where the acceptor's share of the photons is steady, and a window
+must hold the middle half of its plateau (`detect_folded_windows`). The check of section 3 runs
+on these plateaus, so a converted file gives no warning about missing pulses.
 
 ## 3. Checking existing windows
 
@@ -119,11 +126,10 @@ channels at another resolution or binning, so every consumer converts
 ``[0, 2048)`` of 50 ps channels is ``[0, 3200)`` of 32 ps channels. Detected windows are stored
 with the resolution they were found at.
 
-This was the failure that motivated the feature: a Record run on an MT200 (HydraHarp 400,
-32 ps channels, 3125 per 100 ns) with the windows of an SPC-130 setup (50 ps, prompt 0–2048,
-delayed 2048–4095). Unconverted, the windows cut the 3125 channels in the wrong place; the live
-Decays dock also drew its 1024-bin decay against bin numbers while the windows were in channels,
-so window edges and pulses could not be compared by eye.
+An example: a measurement with 32 ps channels (3125 channels per 100 ns) and the windows of a
+setup with 50 ps channels (prompt 0–2048, delayed 2048–4095). Without the conversion the windows
+cut the 3125 channels in the wrong place: the prompt window would end at 65.5 ns instead of
+102.4 ns.
 
 **Where it lives.** Reading a setup -- detectors, gates, windows, their channel width, the window x
 detector stream map, the half-open/inclusive range dialects, rescaling, the photon mask -- is
