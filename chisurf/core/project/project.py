@@ -3,6 +3,7 @@ from __future__ import annotations
 import base64
 import datetime
 import json
+import logging
 import pathlib
 import zlib
 from collections.abc import Mapping
@@ -12,6 +13,8 @@ from typing import TYPE_CHECKING, Any, Union
 
 from .archive import ProjectArchive
 from .pto import PROJECT_SUFFIX, SESSION_FILENAME
+
+_log = logging.getLogger(__name__)
 
 PathLike = Union[str, pathlib.Path]
 _RESOURCE_CONTEXT_ALIAS = "urn:chisurf:project:resource-context"
@@ -485,10 +488,18 @@ class Project:
         if archive.has_entry(SESSION_FILENAME):
             # The live graph travels with the file again (owner 2026-10-24):
             # keep the bytes on the project and install them as the session.
-            project.graph_session_bytes = archive.read_bytes(SESSION_FILENAME)
+            graph = archive.read_bytes(SESSION_FILENAME)
             from .graph import restore_graph_session
 
-            restore_graph_session(project.graph_session_bytes)
+            try:
+                restore_graph_session(graph)
+                project.graph_session_bytes = graph
+            except Exception as exc:  # the datasets and fits do not depend on it
+                _log.warning(
+                    "%s: the node graph in the file cannot be read and is left out: %s",
+                    project_path,
+                    exc,
+                )
         return project
 
 
