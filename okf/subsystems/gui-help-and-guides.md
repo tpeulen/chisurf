@@ -47,14 +47,35 @@ the web page resolves labels only on their own. Links to `okf/` and to source fi
 user has neither.
 
 **A tour** has at most 420 characters per step, plain titles, one thing to do per step and ends with
-a result the user can recognise. Three faults made tours stop:
+a result the user can recognise. The faults that made tours stop or mislead:
 
 * a step waited (`await`) for something that is already done, for example a page that is open or
   data that the example loaded. Such a step has no `await`;
 * a target that is only there in **Advanced** or after another choice. Name the control that is always
   there, or let the step before show the page;
 * a job that needs files the sweep does not have. A tool that needs a burst run brings **Load
-  example** (a simulated run with a known answer).
+  example** (a simulated run with a known answer);
+* a button that is grey until there are data. A new user cannot press it: the step before loads the
+  example;
+* a card that runs ahead of the window. In a window of numbered steps **Next** opens every step, also
+  the optional ones, so a card headed "5. ..." must come when step 5 is open;
+* a control behind a tab the user left in front. The tour now looks for it: a place counts only when it
+  was drawn since the step began, else the tabs are brought forward one after the other, once per
+  step, and go back when none holds the control (`EmTkGuidedTour._look_behind_tabs`). For this the
+  tour's `owner` must be the object that holds the dock manager (`docks` or `native_layouts`), not
+  the model.
+
+**Two kinds of example.** The button of a tool itself (**Load example** in its header, `load_example`)
+is written in `demo.py` and follows the demo contract (`DEMO`, `demo_folder()`, `make_demo()`, second
+step of the tour; `build_tools/dev_utils/demo_contract_audit.py`). The button of the Input section comes
+from `accepts[].from_workspace.example` in the manifest; its function lives in a module named
+`example_data`. A tool has one of the two, not both: two buttons with the same name stand side by side
+otherwise.
+
+**An asterisk in a text** (2I\*, π\*) is written `\*`. emtk's Markdown reader knows no backslash
+escapes, so the help window and the documentation browser show it as ∗
+(`help_guide.literal_asterisks`); the list of references is written that way by
+`bibliography.emphasised`.
 
 The translations of a tour are keyed by the English text. A changed sentence needs new German
 and French texts, otherwise the step appears in English.
@@ -69,7 +90,11 @@ CHISURF_E2E_DIR=<folder> pytest "test/e2e/test_click_all_plugins.py::test_guided
 ```
 
 The last one opens all tools, does what each step asks and takes a picture of each step. It needs
-one to three minutes per tool.
+one to three minutes per tool. It also walks the windows that only open inside a tool (`PARTS` in
+`test/e2e/tour_sweep.py`) and the steps of the burst workflow, inside the workflow
+(`WORKFLOW_STEPS`); `test_the_tour_of_every_window_is_walked` names a tour that is in neither list.
+`CHISURF_TOUR_TABS=other` starts every tour with the last tab of each region in front, as a user may
+have left it.
 
 # Where to pick this up
 

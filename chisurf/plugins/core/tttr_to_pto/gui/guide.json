@@ -6,13 +6,20 @@
       "text": "Packs the photon files of an instrument (.ptu, .spc, .ht3) into one <b>.pto</b> container, and takes a container apart again. The original file is always kept."
     },
     {
-      "title": "Pick a recording",
-      "text": "<b>Load example</b> adds a small recording and packs it. For your own, select it in <b>Input</b>, the list of the workspace's photon data, and press <b>Use selected</b>. An instrument file is packed; a stream from a .pto is unpacked.",
+      "title": "Pack an example",
+      "text": "<b>Load example</b> adds a small simulated recording and packs it into a .pto beside it.",
       "target": {
         "name": "load_example"
       },
       "await": {
         "hint": "Press <b>Load example</b>."
+      }
+    },
+    {
+      "title": "Your own recording",
+      "text": "<b>Input</b> lists the photon data of the workspace. Select a recording and press <b>Use selected</b>. An instrument file is packed; a stream from a .pto is unpacked.",
+      "target": {
+        "name": "workspace_input_rows"
       }
     },
     {

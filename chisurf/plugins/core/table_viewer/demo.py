@@ -3,12 +3,18 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 
 STEM = "example_bursts.csv"
 #: What the table is made with: every third burst belongs to the second species.
-DEMO = {"seed": 20261228, "bursts": 60, "proximity_ratio": (0.3, 0.8), "photons_per_ms": 40.0}
+DEMO: dict[str, Any] = {
+    "seed": 20261228,
+    "bursts": 60,
+    "proximity_ratio": (0.3, 0.8),
+    "photons_per_ms": 40.0,
+}
 
 
 def demo_folder() -> Path:
