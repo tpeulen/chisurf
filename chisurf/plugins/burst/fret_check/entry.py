@@ -1,7 +1,7 @@
 """ChiSurf entrypoints and RPC handlers for the FRET check.
 
-The desktop plugin runs the analysis inline (the sync runner): no Web Worker
-inside ChiSurf. The RPC methods are the job JSON schemas from the app -- one
+The desktop plugin runs the analysis on a thread of :mod:`emtk.jobs` (no Web Worker
+inside ChiSurf): inline, a large recording stopped the whole window for seconds. The RPC methods are the job JSON schemas from the app -- one
 API for the plugin, the RPC and the page.
 """
 
@@ -15,10 +15,10 @@ _PKG = "chisurf.plugins.burst.fret_check"
 
 
 def make_app(path: str | None = None) -> Any:
-    """Create the FRET check application for ChiSurf (inline, sync runner)."""
+    """Create the FRET check application for ChiSurf (the analysis runs on a thread)."""
     from chisurf.plugins.burst.fret_check.app.frame import make_app as _make_app
 
-    return _make_app(path=path, runner="sync")
+    return _make_app(path=path)
 
 
 def detect(

@@ -79,6 +79,19 @@ def record_kinds() -> tuple[RecordKind, ...]:
     return tuple(kinds)
 
 
+#: Records per block of the filter counts (:meth:`PhotonTableModel._records_before`).
+BLOCK = 1 << 20
+
+
+def _byte_counts(values: np.ndarray) -> np.ndarray:
+    """How often each of the 256 values of a ``uint8`` array occurs, a block at a time:
+    ``bincount`` widens what it is given to 8 bytes per record."""
+    counts = np.zeros(256, dtype=np.int64)
+    for start in range(0, len(values), BLOCK):
+        counts += np.bincount(values[start : start + BLOCK].astype(np.uint8), minlength=256)
+    return counts
+
+
 def classify_records(tttr: Any) -> np.ndarray:
     """tttrlib's kind code (``CLSMRecordKind``) of every record of *tttr*.
 
@@ -89,8 +102,13 @@ def classify_records(tttr: Any) -> np.ndarray:
     markers, so tttrlib calls each of its marker records an *other* marker. An
     object without event types (a stand-in, a bare array source) holds photons only.
     """
-    n = len(tttr.micro_times)
-    event_types = getattr(tttr, "event_types", None)
+    from chisurf.plugins.core.formats.photon_views import photon_column
+
+    n = len(photon_column(tttr, "micro_times"))
+    try:
+        event_types = photon_column(tttr, "event_types")
+    except AttributeError:
+        event_types = None
     if event_types is None:
         return np.zeros(n, dtype=np.int8)
     import tttrlib
@@ -110,9 +128,9 @@ def classify_records(tttr: Any) -> np.ndarray:
     )
     return np.asarray(
         tttrlib.CLSMImage.classify_records_events(
-            np.ascontiguousarray(event_types, dtype=np.int8),
-            np.ascontiguousarray(tttr.routing_channels, dtype=np.int8),
-            np.ascontiguousarray(tttr.micro_times, dtype=np.uint16),
+            np.ascontiguousarray(photon_column(tttr, "event_types"), dtype=np.int8),
+            np.ascontiguousarray(photon_column(tttr, "routing_channels"), dtype=np.int8),
+            np.ascontiguousarray(photon_column(tttr, "micro_times"), dtype=np.uint16),
             unnamed,
         ),
         dtype=np.int8,
@@ -152,19 +170,28 @@ class PhotonTableModel:
         #: Number of micro-time channels the header declares, when known.
         self.n_micro_channels: int = 0
         self._counts: dict[str, int] = {}
+        self._used: list[int] = []
+        #: What the filters let through, for the last ``(channel, kind)`` asked about: how many
+        #: records of the file precede each block (:data:`BLOCK`), and the total at the end.
+        self._passing: tuple[tuple, np.ndarray] | None = None
 
     # ── loading ───────────────────────────────────────────────────────
 
     def load_tttr(self, tttr: Any, filename: str = "") -> None:
         """Adopt a loaded :class:`tttrlib.TTTR` object.
 
-        The arrays are copied once: the table pages over the copies, so the
-        TTTR object can be released by the caller.
+        The table pages over read-only views of its columns (which keep the object
+        alive), so a file is in memory once and not once more per column.
         """
+        from chisurf.plugins.core.formats.photon_views import photon_column
+
         self.filename = filename or str(getattr(tttr, "filename", ""))
-        self._micro = np.asarray(tttr.micro_times, dtype=np.uint32).ravel()
-        self._macro = np.asarray(tttr.macro_times, dtype=np.uint64).ravel()
-        self._routing = np.asarray(tttr.routing_channels, dtype=np.uint8).ravel()
+        self._micro = photon_column(tttr, "micro_times").ravel()
+        self._macro = photon_column(tttr, "macro_times").ravel()
+        self._routing = photon_column(tttr, "routing_channels").ravel()
+        if self._routing.dtype == np.int8:  # tttrlib's signed byte; channels count from 0
+            self._routing = self._routing.view(np.uint8)
+        self._passing = None
         self._codes = np.asarray(classify_records(tttr), dtype=np.int8).ravel()
         n = min(len(self._micro), len(self._macro), len(self._routing), len(self._codes))
         self._micro, self._macro, self._routing, self._codes = (
@@ -173,7 +200,9 @@ class PhotonTableModel:
             self._routing[:n],
             self._codes[:n],
         )
-        code_counts = np.bincount(self._codes.astype(np.int64) & 0xFF, minlength=256)
+        # Once per file: the form asks for them in every frame.
+        self._used = [int(c) for c in np.flatnonzero(_byte_counts(self._routing))]
+        code_counts = _byte_counts(self._codes.view(np.uint8))
         self._counts = {k.key: int(sum(code_counts[c] for c in k.codes)) for k in record_kinds()}
         try:
             self.macro_resolution = float(tttr.header.macro_time_resolution)
@@ -187,23 +216,13 @@ class PhotonTableModel:
     def load_file(self, path: str | pathlib.Path, tttr_type=None) -> None:
         """Open a TTTR file (or a photon stream of a container) and load it, records as stored.
 
-        ``tttr_type`` pins the container. A container's stream is read through
-        :func:`~chisurf.plugins.core.formats.staging.open_tttr` with no LUT applied, so its micro-times are
-        the stored ones, as a file's are.
+        ``tttr_type`` pins the container. The file is read through
+        :func:`~chisurf.plugins.core.formats.staging.open_tttr` with no LUT applied, so the
+        micro-times are the stored ones and the reading is shared with the other tools.
         """
-        import tttrlib
+        from chisurf.plugins.core.formats.staging import open_tttr
 
-        from chisurf.plugins.core.formats.address import container_of
-
-        if container_of(str(path)) != pathlib.Path(str(path)):
-            from chisurf.plugins.core.formats.staging import open_tttr
-
-            tttr = open_tttr(str(path), tttr_type, apply_lut=False, cache=False)
-        elif tttr_type is None:
-            tttr = tttrlib.TTTR(str(path))
-        else:
-            tttr = tttrlib.TTTR(str(path), tttr_type)
-        self.load_tttr(tttr, str(path))
+        self.load_tttr(open_tttr(str(path), tttr_type, apply_lut=False), str(path))
 
     # ── state ─────────────────────────────────────────────────────────
 
@@ -229,9 +248,7 @@ class PhotonTableModel:
     @property
     def used_channels(self) -> list[int]:
         """The routing channels present in the data, sorted."""
-        if not self.n_records:
-            return []
-        return sorted(int(c) for c in np.unique(self._routing))
+        return list(self._used)
 
     def acquisition_time_s(self) -> float:
         """The measurement duration in seconds (0 when the resolution is unknown)."""
@@ -241,19 +258,22 @@ class PhotonTableModel:
 
     # ── filtering ─────────────────────────────────────────────────────
 
-    def _mask(self, channel: int | None, kind: str | None) -> np.ndarray | None:
-        """The records both filters let through, or ``None`` for every record."""
+    def _mask(
+        self, channel: int | None, kind: str | None, part: slice = slice(None)
+    ) -> np.ndarray | None:
+        """The records of *part* both filters let through, or ``None`` for every record."""
         mask = None
+        codes_of = self._codes[part]
         if channel is not None and int(channel) >= 0:
-            mask = self._routing == channel
+            mask = self._routing[part] == channel
         if kind not in (None, "", KIND_ALL):
             if kind == KIND_MARKERS:
                 photon = next(k for k in record_kinds() if k.key == KIND_PHOTON)
-                wanted = ~np.isin(self._codes, photon.codes)
+                wanted = ~np.isin(codes_of, photon.codes)
             else:
                 match = [k for k in record_kinds() if k.key == kind]
                 codes = match[0].codes if match else ()
-                wanted = np.isin(self._codes, codes)
+                wanted = np.isin(codes_of, codes)
             mask = wanted if mask is None else (mask & wanted)
         return mask
 
@@ -264,8 +284,46 @@ class PhotonTableModel:
         mean every channel; ``None`` or ``"all"`` every kind, ``"markers"``
         every marker, a kind key that kind.
         """
-        mask = self._mask(channel, kind)
-        return self.n_records if mask is None else int(np.count_nonzero(mask))
+        before = self._records_before(channel, kind)
+        return self.n_records if before is None else int(before[-1])
+
+    def _passes(self, channel: int | None, kind: str | None, records: slice) -> np.ndarray:
+        """:meth:`_mask` for filters that leave something out."""
+        mask = self._mask(channel, kind, records)
+        assert mask is not None
+        return mask
+
+    def _records_before(self, channel: int | None, kind: str | None) -> np.ndarray | None:
+        """How many passing records precede each block of the file, the total last; ``None`` when
+        the filters let everything through. Counted once per filter: the form asks for the count
+        in every frame, and a page needs only the blocks it lies in."""
+        if self._mask(channel, kind, slice(0, 0)) is None:
+            return None
+        key = (None if channel is None else int(channel), kind)
+        if self._passing is None or self._passing[0] != key:
+            counts = [
+                np.count_nonzero(self._passes(channel, kind, slice(start, start + BLOCK)))
+                for start in range(0, self.n_records, BLOCK)
+            ]
+            self._passing = (key, np.concatenate(([0], np.cumsum(counts, dtype=np.int64))))
+        return self._passing[1]
+
+    def _window(self, first: int, rows: int, channel: int | None, kind: str | None) -> np.ndarray:
+        """The record indices of the passing records ``first`` to ``first + rows``."""
+        before = self._records_before(channel, kind)
+        if before is None:
+            return np.arange(first, min(first + rows, self.n_records), dtype=np.int64)
+        block = max(int(np.searchsorted(before, first, side="right")) - 1, 0)
+        found: list[np.ndarray] = []
+        skip, wanted = first - int(before[block]), rows
+        while wanted > 0 and block < len(before) - 1:
+            start = block * BLOCK
+            hits = np.flatnonzero(self._passes(channel, kind, slice(start, start + BLOCK)))
+            hits = hits[skip : skip + wanted] + start
+            found.append(hits)
+            wanted -= len(hits)
+            skip, block = 0, block + 1
+        return np.concatenate(found).astype(np.int64) if found else np.empty(0, dtype=np.int64)
 
     def filtered_indices(self, channel: int | None = None, kind: str | None = None) -> np.ndarray:
         """Record indices the channel and kind filters let through (see :meth:`filtered_count`)."""
@@ -298,9 +356,8 @@ class PhotonTableModel:
         kind, *kind_key* its key.
         """
         rows = max(1, min(int(rows), 20_000))
-        indices = self.filtered_indices(channel, kind)
         first = self.clamp_first(first, rows, channel, kind)
-        window = indices[first : first + rows]
+        window = self._window(first, rows, channel, kind)
         macro_ms = (
             self._macro[window] * self.macro_resolution * 1e3
             if self.macro_resolution > 0

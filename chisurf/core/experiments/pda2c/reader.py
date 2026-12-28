@@ -564,8 +564,10 @@ class Pda2cReader(ExperimentReader):
         cover a channel's whole range select every photon, and the stream is returned
         unchanged.
         """
-        routing = np.asarray(tttr_data.routing_channels)
-        micro = np.asarray(tttr_data.micro_times)
+        from chisurf.plugins.core.formats.photon_views import photon_column
+
+        routing = photon_column(tttr_data, "routing_channels")
+        micro = photon_column(tttr_data, "micro_times")
         keep = np.zeros(routing.shape, dtype=bool)
         for channels, (low, high) in self.windows_in_data(tttr_data):
             keep |= np.isin(routing, channels) & micro_time_mask(
@@ -797,7 +799,10 @@ class Pda2cReader(ExperimentReader):
                     "No bursts", "None of the burst intervals belongs to a stream that was read."
                 )
         else:
-            t = self._open_tttr(streams[0], self.reading_routine)
+            # Joined in an object of its own: appending to the shared handle of the first file
+            # lengthened it for every other tool, again with every read.
+            own = {"cache": False} if len(streams) > 1 else {}
+            t = self._open_tttr(streams[0], self.reading_routine, **own)
             for stream in streams[1:]:
                 t.append(self._open_tttr(stream, self.reading_routine))
 

@@ -1339,7 +1339,9 @@ class ChannelDefinitionWidget:
         """Open the windows review on the measurement that was read (or one picked there)."""
         from chisurf.emtk.excitation_windows import WindowsReview
 
-        review = WindowsReview(self.model.data, on_accept=self._take_detected_windows)
+        review = WindowsReview(
+            self.model.data, on_accept=self._take_detected_windows, background=True
+        )
         if self.model.preview_path:
             review.set_measurement(self.model.preview_path)
         self.windows_review.show(review)

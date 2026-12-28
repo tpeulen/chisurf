@@ -3051,7 +3051,8 @@ class MleSession:
         file_type: str | None = self.file_type
         if not file_type or str(file_type).lower() == "auto":
             file_type = None
-        return open_tttr(Path(path), file_type, cache=False, **self.tttrs.read_kwargs)
+        # shared: every detector histograms the same file, and nothing here changes it
+        return open_tttr(Path(path), file_type, **self.tttrs.read_kwargs)
 
     def pattern_histogram(self, det: str, paths: list[Path], normalize: int) -> np.ndarray:
         """Summed VV | VH histogram of *paths* on the channels of *det* at the current binning.
@@ -3088,6 +3089,8 @@ class MleSession:
     ) -> tuple[np.ndarray, np.ndarray, float, float]:
         """VV and VH counts of one reference measurement on *det*'s channels, its acquisition time
         [s] and the width of one bin [ns]."""
+        from chisurf.plugins.core.formats.photon_views import photon_column
+
         info = self.detectors[det]
         binning = int(self.settings.micro_time_binning)
         tttr = self._open_pattern_tttr(path)
@@ -3103,7 +3106,7 @@ class MleSession:
                 f"{Path(path).with_suffix('').as_posix()}_{chs}.dat", vv=row[:half], vh=row[half:]
             )
         header = tttr.header
-        macro = np.asarray(tttr.macro_times, dtype=np.float64) * float(header.macro_time_resolution)
+        macro = photon_column(tttr, "macro_times") * float(header.macro_time_resolution)
         seconds = float(macro[-1] - macro[0]) if macro.size else 0.0
         dt_ns = float(header.micro_time_resolution) * 1e9 * binning
         self._single_molecule[str(path)] = single_molecule(macro)

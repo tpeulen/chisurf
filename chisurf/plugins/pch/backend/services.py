@@ -41,7 +41,7 @@ def _load_tttr_handler(
         from chisurf.plugins.core.formats.staging import open_tttr
 
         tttr = open_tttr(filename)
-        routing = sorted(set(int(c) for c in tttr.routing_channels))
+        routing = sorted(int(c) for c in tttr.get_used_routing_channels())
         return {
             "ok": True,
             "result": {
@@ -69,29 +69,33 @@ def _compute_handler(
     **kwargs: Any,
 ) -> dict[str, Any]:
     try:
+        from chisurf.plugins.core.formats.photon_views import photon_column
         from chisurf.plugins.core.formats.staging import open_tttr
 
         tttr = open_tttr(filename)
+        # Views of the shared stream, not a copy of a column for every use of it.
+        routing = photon_column(tttr, "routing_channels")
+        macro_times = photon_column(tttr, "macro_times")
         channels = channels or (
-            list(map(int, np.unique(tttr.routing_channels))) if ranges is not None else [0, 2]
+            list(map(int, np.unique(routing))) if ranges is not None else [0, 2]
         )
-        mask = np.isin(tttr.routing_channels, channels)
+        mask = np.isin(routing, channels)
         bin_t = bin_time_us * 1e-6
         if bin_t <= 0:
             raise ValueError("Bin time must be positive")
         masks_mt = micro_time_mask(
-            tttr.micro_times, [(micro_time_min, micro_time_max)], inclusive=True
+            photon_column(tttr, "micro_times"), [(micro_time_min, micro_time_max)], inclusive=True
         )
         combined_mask = mask & masks_mt
         if ranges is None:
-            times = tttr.macro_times[combined_mask] * tttr.header.macro_time_resolution
+            times = macro_times[combined_mask] * tttr.header.macro_time_resolution
             t_max = times.max()
             n_bins = int(np.ceil(t_max / bin_t))
             range_end = bin_t * n_bins
             counts, edges = np.histogram(times, bins=n_bins, range=(0, range_end))
             tcent = ((edges[:-1] + edges[1:]) / 2).tolist()
         else:
-            macro = np.asarray(tttr.macro_times)
+            macro = macro_times
             resolution = float(tttr.header.macro_time_resolution)
             parts, centers = [], []
             for first, last in ranges:

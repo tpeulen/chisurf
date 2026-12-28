@@ -422,6 +422,7 @@ def pick_file(app, drv, button: str, name: str, folder: Path) -> None:
         r for r in model.workspace_input_rows() if r.get("name") == name
     ]
     model.workspace_input_use()
+    app.job.thread.join(120)  # read in the background; the next frame takes it in
     drv.draw(2)
 
 

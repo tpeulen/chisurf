@@ -224,7 +224,7 @@ class WindowCheckMixin(RecordHost):
                 gates = rescale_micro_time_ranges(gates, src, res)
             self._take_windows(windows, res or src, gates)
 
-        self.windows_review_requested = WindowsReview(setup, on_accept=accepted)
+        self.windows_review_requested = WindowsReview(setup, on_accept=accepted, background=True)
         return True
 
     def window_check_enabled(self, action: str) -> bool | None:

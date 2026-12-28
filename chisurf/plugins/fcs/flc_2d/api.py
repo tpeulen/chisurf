@@ -129,15 +129,18 @@ def load_tttr(file_path: str | Path, routing_channels: Sequence[int] | None = No
     """
     import tttrlib
 
+    from chisurf.plugins.core.formats.photon_views import photon_column
+
     path = Path(file_path)
     if not path.exists():
         raise FileNotFoundError(f"TTTR file not found: {path}")
     tttr = tttrlib.TTTR(str(path))
     header = tttr.get_header()
 
-    macro = np.asarray(tttr.macro_times)
-    micro = np.asarray(tttr.micro_times)
-    routing = np.asarray(tttr.routing_channels)
+    # Read-only views of the photons (they keep the stream alive), not a copy of each column.
+    macro = photon_column(tttr, "macro_times")
+    micro = photon_column(tttr, "micro_times")
+    routing = photon_column(tttr, "routing_channels")
     if routing_channels is not None:
         keep = np.isin(routing, np.asarray(list(routing_channels)))
         macro, micro, routing = macro[keep], micro[keep], routing[keep]

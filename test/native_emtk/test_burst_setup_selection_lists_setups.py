@@ -109,6 +109,7 @@ def test_without_a_stored_setup_the_hub_proposes_one_from_the_file(monkeypatch):
     hub = create_app()
     hub.context.raw_files = ["DNA13bp_3.ptu"]
     hub._propose_setup_from_first_file()
+    hub.collect_proposal(wait=True)
     assert proposed  # the file was asked (and its failure reported, not raised)
     assert hub.setup_model.current_name in ("", None)
 

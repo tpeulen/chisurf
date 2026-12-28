@@ -29,7 +29,7 @@ from .frap import (
     rfrap_model,
 )
 from .image_source import ImageStack, header_pixel_size_nm, is_photon_stream, load_image_stack
-from .intensity import clsm_counts, clsm_intensity_counts
+from .intensity import clsm_counts, clsm_intensity_counts, compact_counts
 from .number_brightness import (
     GAMMA_3D_GAUSSIAN,
     NB_PIPELINE_DEFAULTS,
@@ -73,7 +73,6 @@ from .pixel_maps import (
     read_imaging_source,
     read_imaging_table,
     shift_wrap,
-    shutdown_proc_pool,
     total_line_durations,
     windows_from_payload,
     write_imaging_hdf5,
@@ -133,10 +132,10 @@ __all__ = [
     "build_clsm",
     "clsm_counts",
     "clsm_intensity_counts",
+    "compact_counts",
     "build_clsm_windowed",
     "cached_clsm",
     "calibration_histograms",
-    "shutdown_proc_pool",
     "get_tttr",
     "clear_imaging_cache",
     "compute_windows",

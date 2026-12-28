@@ -33,7 +33,9 @@ class ExcitationWindowsApp(RestsWhenIdle, ImApp):
     window_size = (820, 820)
 
     def __init__(self, setup: dict | None = None, workspace: bool = True) -> None:
-        self.review = WindowsReview(setup, on_accept=self._accepted, workspace=workspace)
+        self.review = WindowsReview(
+            setup, on_accept=self._accepted, workspace=workspace, background=True
+        )
         self.setup_address = ""
         self.setup_text = tr("No setup: the windows are only detected (pick a setup to check it).")
         self.saved_text = ""

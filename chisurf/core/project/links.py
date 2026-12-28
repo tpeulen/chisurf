@@ -134,6 +134,16 @@ def file_digest(path: str | os.PathLike, progress=None, *, fresh: bool = False) 
     return result
 
 
+def digest_known(path: str | os.PathLike) -> bool:
+    """Whether :func:`file_digest` answers for *path* without reading it (or it is not there)."""
+    try:
+        key = _digest_key(path)
+    except OSError:
+        return True
+    with _DIGESTS_LOCK:
+        return key in _DIGESTS
+
+
 def _hash_file(path: str | os.PathLike, progress=None) -> tuple[int, str]:
     """Read *path* and return ``(size_bytes, sha256 hex)`` (what :func:`file_digest` remembers).
 

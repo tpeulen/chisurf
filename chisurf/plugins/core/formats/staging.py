@@ -41,6 +41,7 @@ import re
 import shutil
 import tempfile
 import threading
+import time
 from collections.abc import Callable
 from pathlib import Path
 from time import perf_counter
@@ -576,14 +577,16 @@ def open_tttr(
         path, container = linked, None
     key = None
     if cache and not corrected:
+        # An uncorrected read is the same photons whatever the LUT gate says: keyed with the
+        # gate, a setup without LUTs held a second copy of every file beside the raw one.
         key = _cache_key(
             path,
             selector,
             container if container is not None or selector else _detected_container(path),
-            channel_luts,
-            channel_shifts,
-            apply_lut,
-            lut_seed,
+            None,
+            None,
+            False,
+            LUT_DITHER_SEED,
         )
         cached = _cache_get(key)
         if cached is not None:
@@ -636,6 +639,25 @@ def _reading_lock(key):
         finally:
             with _READING_GUARD:
                 _READING.pop(key, None)
+
+
+def open_tttr_joined(paths, routine=None, **kwargs):
+    """The photon streams *paths*, one after the other, as one :class:`tttrlib.TTTR`.
+
+    A single stream is the shared handle of :func:`open_tttr`. Several are joined in an object of
+    the caller's own: ``append`` writes into the stream it is called on, and called on the shared
+    handle of the first file it lengthened that file's photons for every other holder -- once
+    more with every call.
+    """
+    paths = list(paths)
+    if not paths:
+        raise ValueError("no photon stream to open")
+    if len(paths) == 1:
+        return open_tttr(paths[0], routine, **kwargs)
+    joined = open_tttr(paths[0], routine, **{**kwargs, "cache": False})
+    for path in paths[1:]:
+        joined.append(open_tttr(path, routine, **kwargs))
+    return joined
 
 
 def prefetch_tttr(paths, **kwargs) -> threading.Thread:
@@ -766,13 +788,65 @@ def _cache_bytes(tttr) -> int:
         return 0
 
 
+#: Seconds without a read after which the cache lets its measurements go. The newest is kept
+#: however large it is while it is worked on (:func:`_cache_store`); without an end to that, the
+#: last file opened (0.8 GB for 65 M photons) stayed for the rest of the session. A tool that
+#: still shows a file holds its own reference and keeps it.
+TTTR_CACHE_IDLE_S = 300.0
+#: Called with the release: caches made from the measurements (the filled images of the imaging
+#: tools hold an index per photon) go when these do.
+ON_IDLE: list[Callable[[], None]] = []
+_IDLE_LOCK = threading.Lock()
+_idle_timer: threading.Timer | None = None
+_last_use = 0.0
+
+
+def _touch() -> None:
+    """Note a use of the cache, and see to it that it is let go when none follows."""
+    global _idle_timer, _last_use
+    with _IDLE_LOCK:
+        _last_use = time.monotonic()
+        if _idle_timer is None:
+            _start_idle_timer(TTTR_CACHE_IDLE_S)
+
+
+def _start_idle_timer(seconds: float) -> None:
+    """Look at the cache again in *seconds* (the caller holds the lock)."""
+    global _idle_timer
+    timer = threading.Timer(seconds, _release_idle)
+    timer.daemon, timer.name = True, "tttr-cache-idle"
+    try:
+        timer.start()
+    except RuntimeError:  # no threads on this host (the web page): the size bound is all
+        return
+    _idle_timer = timer
+
+
+def _release_idle() -> None:
+    """The timer's end: clear the cache if it went unused, else wait for the rest of the time."""
+    global _idle_timer
+    with _IDLE_LOCK:
+        _idle_timer = None
+        left = TTTR_CACHE_IDLE_S - (time.monotonic() - _last_use)
+        if left > 0.0:
+            _start_idle_timer(left)
+            return
+    clear_tttr_cache()
+    for clear in ON_IDLE:
+        clear()
+
+
 def _cache_get(key):
     """Return a cached measurement and mark it most-recently used."""
     if key is None:
         return None
     tttr = _TTTR_CACHE.get(key)
     if tttr is not None:
-        _TTTR_CACHE.move_to_end(key)
+        try:
+            _TTTR_CACHE.move_to_end(key)
+        except KeyError:  # let go by another thread meanwhile: the handle itself is still good
+            pass
+        _touch()
     return tttr
 
 
@@ -788,7 +862,7 @@ def _cache_store(key, tttr) -> None:
     if _cache_bytes(tttr) <= 0:
         return
     _TTTR_CACHE[key] = tttr
-    _TTTR_CACHE.move_to_end(key)
+    _touch()
     total = sum(_cache_bytes(t) for t in _TTTR_CACHE.values())
     while total > _TTTR_CACHE_BYTES and len(_TTTR_CACHE) > 1:
         _, evicted = _TTTR_CACHE.popitem(last=False)

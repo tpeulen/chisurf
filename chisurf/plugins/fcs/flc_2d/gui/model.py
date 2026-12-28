@@ -31,6 +31,15 @@ logger = logging.getLogger(__name__)
 PHOTON_FILE_FILTER = TTTR_FILE_FILTER
 
 
+def _integers(values: Any) -> np.ndarray:
+    """A photon column as signed or small integers without a copy where it can be: the stream's
+    ``uint64`` macro times seen as ``int64`` (they never reach 2**63), its micro times as stored."""
+    values = np.asarray(values)
+    if values.dtype == np.uint64 and values.flags.c_contiguous:
+        return values.view(np.int64)
+    return values if values.dtype.kind in "iu" else values.astype(np.int64)
+
+
 class _FlcModel:
     """Settings model consumed by the declarative AutoForm view."""
 
@@ -263,9 +272,10 @@ class _FlcModel:
         from .. import api
 
         return api.TttrData(
-            macro_times=np.asarray(payload.get("macro_times", []), dtype=np.int64),
-            micro_times=np.asarray(payload.get("micro_times", []), dtype=np.int64),
-            routing_channels=np.asarray(payload.get("routing_channels", []), dtype=np.int64),
+            macro_times=_integers(payload.get("macro_times", [])),
+            # as they come: the stream's own 2 and 1 bytes per photon, or a JSON list's integers
+            micro_times=_integers(payload.get("micro_times", [])),
+            routing_channels=_integers(payload.get("routing_channels", [])),
             macro_time_resolution_s=float(payload["macro_time_resolution_s"]),
             micro_time_resolution_ns=float(payload["micro_time_resolution_ns"]),
             n_microtime_channels=int(payload["n_microtime_channels"]),
@@ -436,9 +446,11 @@ class _FlcModel:
         self.error_text = ""
         data = self.tttr
         macro = np.ascontiguousarray(data.macro_times)
-        order = np.argsort(macro, kind="stable")
-        macro = macro[order].astype(np.int64)
-        micro = np.ascontiguousarray(data.micro_times)[order].astype(np.int64)
+        micro = np.ascontiguousarray(data.micro_times)
+        if np.any(macro[1:] < macro[:-1]):  # a recording is in time order; a joined one may not be
+            order = np.argsort(macro, kind="stable")
+            macro, micro = macro[order], micro[order]
+        macro = macro.astype(np.int64, copy=False)
         resolution_ns = data.micro_time_resolution_ns or 1.0
         t_min = max(1, int(round(self.tmin_ns / resolution_ns)))
         t_max = max(t_min + 1, int(round(self.tmax_ns / resolution_ns)))

@@ -91,11 +91,11 @@ def dead_time_correct(stack: Any, dead_time: float, pixel_dwell: float) -> np.nd
     Returns
     -------
     numpy.ndarray
-        The corrected counts (float).
+        The corrected counts (float); without a correction *stack* itself, not a copy.
     """
     counts = np.asarray(stack, dtype=float)
     if dead_time is None or pixel_dwell is None or dead_time <= 0.0 or pixel_dwell <= 0.0:
-        return counts.copy()
+        return counts
     return counts / (1.0 - counts * (float(dead_time) / float(pixel_dwell)))
 
 
@@ -464,7 +464,10 @@ def _moments(data: np.ndarray, ddof: int) -> tuple[np.ndarray, np.ndarray]:
         if np.isnan(data).any():
             var = np.nanvar(data, axis=0, ddof=ddof)
         else:
-            var = data.var(axis=0, ddof=ddof)
+            # A few lines at a time: the variance builds a whole stack of deviations.
+            var = np.empty_like(mean)
+            for i in range(0, data.shape[1], 32):
+                data[:, i : i + 32].var(axis=0, ddof=ddof, out=var[i : i + 32])
     return mean, var
 
 

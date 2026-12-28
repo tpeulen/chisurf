@@ -1012,12 +1012,17 @@ class MleViewModel(RunPickerMixin):
         """The measured background files of the current detector."""
         return self._pattern_rows(self.session.bg_files)
 
+    def new_pattern_files(self, kind: str, paths) -> list[Path]:
+        """Those of *paths* that are files and not yet the current detector's *kind* measurements."""
+        files, _np, _n, _one = self.session._pattern_store(kind)
+        current = files.get(self.session.current_detector, [])
+        return [Path(p) for p in paths if Path(p).is_file() and Path(p) not in current]
+
     def _add_pattern_files(self, kind: str, paths) -> int:
         self._ensure_editable()
         det = self.session.current_detector
-        files, _np, _n, _one = self.session._pattern_store(kind)
-        current = list(files.get(det, []))
-        new = [Path(p) for p in paths if Path(p).is_file() and Path(p) not in current]
+        current = list(self.session._pattern_store(kind)[0].get(det, []))
+        new = self.new_pattern_files(kind, paths)
         label = "IRF" if kind == "irf" else "background"
         if not new:
             self.status_text = str(tr("No new {kind} file among the given paths.")).format(

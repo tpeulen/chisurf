@@ -165,7 +165,7 @@ def load_file_metadata(path: str) -> dict[str, Any]:
     """
     tt = _load_tttr(path)
     return {
-        "routing_channels": [int(c) for c in sorted(set(int(x) for x in tt.routing_channels))],
+        "routing_channels": sorted(int(c) for c in tt.get_used_routing_channels()),
         "n_mt": int(tt.header.get_effective_number_of_micro_time_channels()),
         "n_photons": int(len(tt)),
     }

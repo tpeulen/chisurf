@@ -91,7 +91,7 @@ class PhasorImgViewModel(ImagingMapViewModel):
     def _phasor_frames(self):
         """Return per-frame phasor ``g``/``s`` stacks for the window.
 
-        Prefers the stacks produced by the compute **worker process** (stashed on
+        Prefers the stacks produced by the background compute (stashed on
         ``_by_window`` under ``g_frames``/``s_frames``) so the movie never runs
         ``get_phasor`` on the UI thread; falls back to a lazily-built, memoized
         CLSM call for standalone use with no compute yet.

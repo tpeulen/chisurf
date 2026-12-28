@@ -542,7 +542,7 @@ def load_intensity(
         tttr = tttrlib.TTTR(str(path))
         if channels is None:
             photon = np.asarray(tttr.event_types) == 0
-            channels = sorted({int(c) for c in np.asarray(tttr.routing_channels)[photon]})
+            channels = [int(c) for c in np.unique(np.asarray(tttr.routing_channels)[photon])]
         # PTU does not carry the simulator's scanner-marker layout. Its own
         # versioned sidecar identifies that producer and supplies the grid;
         # arbitrary vendor sidecars do not imply these marker conventions.

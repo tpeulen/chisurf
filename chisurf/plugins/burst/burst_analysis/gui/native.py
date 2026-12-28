@@ -13,14 +13,18 @@ here imports Qt.
 
 from __future__ import annotations
 
+import copy
 import json
 import logging
 import threading
+from functools import partial
 from pathlib import Path
 from typing import Any
 
 from emtk.i18n import tr
 
+from chisurf.core.setup_channel_definition import ChannelDefinition
+from chisurf.emtk.background_build import BackgroundBuild
 from chisurf.emtk.tool_hub import ToolHubApp
 
 from ..workflow_context import (
@@ -254,6 +258,10 @@ class BurstAnalysisHubApp(ToolHubApp):
 
     def __init__(self, title: str = "Burst Analysis", steps: list[dict] | None = None) -> None:
         self.context = BurstWorkflowContext()
+        #: Makes a setup proposal from the first file (:meth:`_propose_setup_from_first_file`).
+        self._proposal = BackgroundBuild()
+        #: Reads the files whose checksum the calibration report still lacks (:meth:`_update_report`).
+        self._digests = BackgroundBuild()
         #: MLE steps whose hand-over was still running when the context changed again
         self._resync: set[str] = set()
         # What the steps load on first open (the search registry imports IMP.bff, the translations,
@@ -516,21 +524,58 @@ class BurstAnalysisHubApp(ToolHubApp):
                 setup.open_last_used = False  # opened already: step 0 lists the library, keeps this
             self.status = f"Setup {name} (last used) for {Path(files[0]).name}."
             return
-        try:
-            tttr = model.open_tttr(files[0], raw=True, auto=True)
-            names = model.propose_from_tttr(tttr)
+        # On a worker, with a setup model of its own: reading a large recording and finding its
+        # pulses takes seconds. The frame that finds it done takes it (:meth:`collect_proposal`).
+        path, settings = str(files[0]), copy.deepcopy(model.data)
+        make = type(model) if isinstance(model, ChannelDefinition) else ChannelDefinition
+
+        def propose() -> tuple[list[str], dict]:
+            draft = make(settings)
+            # the reading the prefetch is making for every step, not a second one
+            tttr = draft.open_tttr(path, raw=True, auto=True, shared=True)
+            names = draft.propose_from_tttr(tttr)
             header = tttr.get_header()
-            reading = model.data["tttr_reading"]
+            reading = draft.data["tttr_reading"]
             reading["macro_time_resolution"] = float(header.macro_time_resolution) * 1e9
             reading["micro_time_resolution"] = float(header.micro_time_resolution) * 1e12
-        except Exception as exc:  # noqa: BLE001 - the user still can define the setup by hand
-            self.status = f"No setup could be proposed from {Path(files[0]).name}: {exc}"
+            return names, draft.data
+
+        if self._proposal.start({path: propose}, name="burst-setup-proposal"):
+            self.status = f"Reading {Path(path).name} to propose a setup…"
+        self.wants_frame = True
+
+    def collect_proposal(self, wait: bool = False) -> None:
+        """Take the setup proposed from the first file, once it is made (each frame asks)."""
+        results = self._proposal.collect(wait=wait)
+        if results is None:
+            if self._proposal.busy:
+                self.wants_frame = True
             return
+        model = self.setup_model
+        ((path, (made, error)),) = results.items()
+        files = self.context.raw_files
+        if model.data.get("detectors") or not files:
+            return  # the user chose or defined one meanwhile, or took the files away
+        if str(files[0]) != path:
+            self._propose_setup_from_first_file()  # another first file: its setup
+            return
+        name = Path(path).name
+        if error is not None:  # the user still can define the setup by hand
+            self.status = f"No setup could be proposed from {name}: {error}"
+            return
+        names, data = made
+        for key in ("detectors", "windows", "alex_windows", "alex_period_s", "tttr_reading"):
+            if key in data:
+                model.data[key] = data[key]
         model.changed()
+        self.context.channel_settings = model.get_settings()
+        self.context.setup_name = model.current_name
+        self._apply_downstream(skip=("setup", "data"))
         self.status = (
-            f"Setup proposed from {Path(files[0]).name}: detectors {', '.join(names)}; "
+            f"Setup proposed from {name}: detectors {', '.join(names)}; "
             f"review it in {self._base_names['setup']} and save it to the library."
         )
+        self.wants_frame = True
 
     def _selection_done(self, model) -> None:
         """Burst Selection finished a run: its output becomes the bursts every later step reads."""
@@ -632,6 +677,8 @@ class BurstAnalysisHubApp(ToolHubApp):
     def _update_report(self, write: bool = False) -> None:
         """Rebuild the calibration report of the context; with *write*, put it into every
         measurement's container (on a thread: hashing and writing take a moment)."""
+        from chisurf.core.project.links import digest_known, file_digest
+
         from ..calibration_report import build_report
 
         data = self.children.get("data")
@@ -640,6 +687,12 @@ class BurstAnalysisHubApp(ToolHubApp):
         applied = dict(getattr(getattr(data, "source", None), "applied_g", {}) or {})
         hand = set(getattr(data, "hand_edited_g", lambda: [])())
         applied = {d: ("edited by hand" if d in hand else g) for d, g in applied.items()}
+        # A checksum nobody made yet reads its whole file: on a worker, and the report is
+        # completed when it is there. One that is written to the measurements waits for it.
+        unread = [] if write else [p for p in self.context.rows() if not digest_known(p)]
+        if unread:
+            self._digests.start({p: partial(file_digest, p) for p in unread}, name="burst-digests")
+            self.wants_frame = True
         try:
             mle = self.children.get("mle")
             shifts = dict(
@@ -655,6 +708,7 @@ class BurstAnalysisHubApp(ToolHubApp):
                 estimated=self.context.estimated(),
                 applied_g=applied,
                 irf_shift=shifts,
+                read_files=write,
             )
         except Exception:  # noqa: BLE001 - the calibration is shown all the same
             logging.getLogger(__name__).exception("calibration report")
@@ -1419,6 +1473,11 @@ class BurstAnalysisHubApp(ToolHubApp):
         except Exception as exc:  # noqa: BLE001 - the step prepares at Next as before
             self.status = f"mle ahead: {type(exc).__name__}: {exc}"
         self._take_pending_table()
+        self.collect_proposal()
+        if self._digests.busy:
+            self.wants_frame = True
+            if self._digests.collect() is not None:
+                self._update_report()
         for role in RUN_STEPS:
             child = self.children.get(role)
             if (

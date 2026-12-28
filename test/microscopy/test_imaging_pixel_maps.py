@@ -61,7 +61,7 @@ def test_mean_micro_time_replaces_below_threshold_sentinels(monkeypatch):
         "get_tttr",
         lambda _path: SimpleNamespace(header=SimpleNamespace(micro_time_resolution=1e-9)),
     )
-    result = pixel_maps._window_worker(
+    result = pixel_maps._window_maps(
         ("sample.ptu", [0], [], [], [], "mean_micro_time", {"n_ph_min": 2}, [], None, None)
     )
     np.testing.assert_array_equal(result["mean_micro_time"], [[2.5, 0.0]])
@@ -554,12 +554,12 @@ def test_a_long_scan_does_not_fill_the_memory():
     pixel_maps.clear_imaging_cache()
     try:
         window = (scan, [0, 1], [], [], [(0, 4095)])
-        maps = pixel_maps._window_worker((*window, "intensity", {}, [], 0.0, None))
+        maps = pixel_maps._window_maps((*window, "intensity", {}, [], 0.0, None))
         assert maps["frames"].shape == (93, 512, 512) and maps["frames"].dtype == np.uint8
         assert np.array_equal(maps["frames"].sum(axis=0), maps["n_par"])
         pixel_maps.cached_clsm(scan, [2])  # another image: only the newest is kept
         assert [key[1] for key in pixel_maps._CLSM_CACHE] == [(2,)]
-        maps = pixel_maps._window_worker((*window, "mean_micro_time", {}, [], 0.0, None))
+        maps = pixel_maps._window_maps((*window, "mean_micro_time", {}, [], 0.0, None))
         assert maps["mt_frames"].dtype == np.float32 and maps["mt_frames"].max() > 0
         assert (scan, (0, 1), ((0, 4095),)) not in pixel_maps._CLSM_CACHE
     finally:
@@ -595,7 +595,7 @@ def test_the_images_of_a_scan_are_built_one_after_the_other(monkeypatch):
     pixel_maps.clear_imaging_cache()
     try:
         payload = ("scan", [1, 2], [1], [2], [], "intensity", {}, [], 0.0, None)
-        maps = pixel_maps._window_worker(payload)
+        maps = pixel_maps._window_maps(payload)
     finally:
         pixel_maps.clear_imaging_cache()
     assert counts == [0, 0, 0]
@@ -616,9 +616,9 @@ def test_the_frames_of_a_long_scan_are_computed_in_blocks(kind, monkeypatch):
     pixel_maps.clear_imaging_cache()
     try:
         monkeypatch.setattr(pixel_maps, "_BLOCK_PIXELS", 93 * 512 * 512)
-        whole = pixel_maps._window_worker(payload)
+        whole = pixel_maps._window_maps(payload)
         monkeypatch.setattr(pixel_maps, "_BLOCK_PIXELS", 40 * 512 * 512)  # 40, 40 and 13 frames
-        blocks = pixel_maps._window_worker(payload)
+        blocks = pixel_maps._window_maps(payload)
         assert not pixel_maps._CLSM_CACHE
     finally:
         pixel_maps.clear_imaging_cache()
@@ -640,8 +640,7 @@ def test_every_kind_of_map_holds_the_same_count_movie():
     windows = {"G": {"chs": [0]}, "R": {"chs": [1]}}
     try:
         kinds = [
-            pixel_maps.compute_windows(scan, windows, kind, {}, use_process=False)
-            for kind in ("intensity", "nb")
+            pixel_maps.compute_windows(scan, windows, kind, {}) for kind in ("intensity", "nb")
         ]
     finally:
         pixel_maps.clear_imaging_cache()

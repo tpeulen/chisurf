@@ -24,6 +24,9 @@ class FlcClient:
             in-process dispatcher is created for tests and local GUI use.
         """
         self._client = client if client is not None else self._make_local_client()
+        #: The services run in this process: photons go to them as arrays. As JSON lists -- what
+        #: a remote server needs -- 18 M photons are 54 M Python integers, 1.4 GB.
+        self._local = client is None
 
     def load_tttr(
         self,
@@ -38,6 +41,7 @@ class FlcClient:
                 "path": str(path),
                 "routing_channels": routing_channels,
                 "include_arrays": bool(include_arrays),
+                "as_lists": not self._local,
             },
         )
 
@@ -57,8 +61,8 @@ class FlcClient:
         return self._call(
             services.METHOD_CORRELATE,
             {
-                "macro_times": np.asarray(macro_times, dtype=np.int64).tolist(),
-                "micro_times": np.asarray(micro_times, dtype=np.int64).tolist(),
+                "macro_times": self._photons(macro_times),
+                "micro_times": self._photons(micro_times),
                 "dT": float(dT),
                 "ddT": float(ddT),
                 "tMin": float(tMin),
@@ -115,7 +119,7 @@ class FlcClient:
         return self._call(
             services.METHOD_LIFETIME,
             {
-                "micro_times": np.asarray(micro_times, dtype=np.int64).tolist(),
+                "micro_times": self._photons(micro_times),
                 "n_microtime_bins": int(n_microtime_bins),
                 "micro_time_resolution_ns": float(micro_time_resolution_ns),
                 "tau_range": list(tau_range) if tau_range is not None else None,
@@ -144,7 +148,7 @@ class FlcClient:
         return self._call(
             services.METHOD_LCURVE,
             {
-                "micro_times": np.asarray(micro_times, dtype=np.int64).tolist(),
+                "micro_times": self._photons(micro_times),
                 "n_microtime_bins": int(n_microtime_bins),
                 "micro_time_resolution_ns": float(micro_time_resolution_ns),
                 "tau_range": list(tau_range) if tau_range is not None else None,
@@ -160,6 +164,11 @@ class FlcClient:
     def describe_contract(self) -> dict[str, Any]:
         """Return the backend contract descriptor."""
         return self._call(services.METHOD_DESCRIBE, {})
+
+    def _photons(self, values: Any) -> Any:
+        """A photon column as the service takes it: the array in this process, else a list."""
+        values = np.asarray(values)
+        return values if self._local else values.astype(np.int64).tolist()
 
     def _call(self, method: str, params: dict[str, Any]) -> dict[str, Any]:
         """Call an RPC method and unwrap service errors."""

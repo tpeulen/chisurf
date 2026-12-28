@@ -503,7 +503,11 @@ class ChannelDefinition:
             if db is not self.db:
                 store.close_owned_db(db)
 
-    def open_tttr(self, path, raw=False, cancel_cb=None, header_timing=False, auto=False):
+    def open_tttr(
+        self, path, raw=False, cancel_cb=None, header_timing=False, auto=False, shared=False
+    ):
+        """Open *path* with this setup's reading settings; an object of the caller's own, unless
+        *shared*: then the reading every tool shares, for a caller that changes nothing in it."""
         from chisurf.plugins.core.formats.staging import open_tttr
 
         reading = self.data["tttr_reading"]
@@ -512,8 +516,9 @@ class ChannelDefinition:
         kwargs = setup_lut_open_kwargs(self.data)
         if raw:
             kwargs["apply_lut"] = False
-        tttr = open_tttr(path, routine, cache=False, cancel_cb=cancel_cb, **kwargs)
-        if reading.get("override_timing") and not header_timing:
+        timing = bool(reading.get("override_timing")) and not header_timing
+        tttr = open_tttr(path, routine, cache=shared and not timing, cancel_cb=cancel_cb, **kwargs)
+        if timing:
             header = tttr.get_header()
             if float(reading.get("macro_time_resolution", 0)) > 0:
                 header.set_macro_time_resolution(float(reading["macro_time_resolution"]) * 1e-9)

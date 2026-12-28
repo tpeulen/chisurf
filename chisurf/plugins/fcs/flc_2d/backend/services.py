@@ -43,15 +43,24 @@ def _tau_range(values: Any) -> tuple[float, float]:
     return float(low), float(high)
 
 
-def _tttr_payload(data: api.TttrData, *, include_arrays: bool = False) -> dict[str, Any]:
-    """Serialize TTTR metadata and optionally photon arrays."""
+def _tttr_payload(
+    data: api.TttrData, *, include_arrays: bool = False, as_lists: bool = True
+) -> dict[str, Any]:
+    """TTTR metadata and optionally the photon arrays: as lists (JSON), or for a caller in this
+    process (*as_lists* false) as the arrays they are."""
     payload: dict[str, Any] = {
         "n_photons": int(data.n_photons),
         "macro_time_resolution_s": float(data.macro_time_resolution_s),
         "micro_time_resolution_ns": float(data.micro_time_resolution_ns),
         "n_microtime_channels": int(data.n_microtime_channels),
     }
-    if include_arrays:
+    if include_arrays and not as_lists:
+        payload.update(
+            macro_times=data.macro_times,
+            micro_times=data.micro_times,
+            routing_channels=data.routing_channels,
+        )
+    elif include_arrays:
         payload.update(
             {
                 "macro_times": np.asarray(data.macro_times, dtype=np.int64).tolist(),
@@ -66,11 +75,12 @@ def load_tttr_handler(
     path: str,
     routing_channels: list[int] | None = None,
     include_arrays: bool = True,
+    as_lists: bool = True,
 ) -> dict[str, Any]:
     """Handle ``flc2d.load_tttr``."""
     try:
         data = api.load_tttr(path, routing_channels=routing_channels)
-        return _ok(_tttr_payload(data, include_arrays=include_arrays))
+        return _ok(_tttr_payload(data, include_arrays=include_arrays, as_lists=as_lists))
     except Exception as exc:  # noqa: BLE001
         return _err(exc)
 

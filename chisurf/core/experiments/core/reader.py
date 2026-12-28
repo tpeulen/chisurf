@@ -177,7 +177,14 @@ class ExperimentReader(chisurf.core.base.Base):
         self._stage_cancel_cb = cancel_cb
 
     def _open_tttr(
-        self, path, routine=None, *, channel_luts=None, channel_shifts=None, apply_lut=None
+        self,
+        path,
+        routine=None,
+        *,
+        channel_luts=None,
+        channel_shifts=None,
+        apply_lut=None,
+        cache=True,
     ):
         """Build a ``tttrlib.TTTR``, staging the file locally first if slow.
 
@@ -189,6 +196,9 @@ class ExperimentReader(chisurf.core.base.Base):
         per-routing-channel LUTs/shifts flow through here (falling back to the
         reader's own ``channel_luts``/``channel_shifts``/``apply_lut`` attributes
         when the arguments are not given) so reading is LUT-aware.
+
+        The stream is shared with every other reader of the file unless *cache* is false, which
+        a caller that changes it (``append``) must ask for.
         """
         from chisurf.plugins.core.formats import staging
 
@@ -207,6 +217,7 @@ class ExperimentReader(chisurf.core.base.Base):
             channel_luts=channel_luts,
             channel_shifts=channel_shifts,
             apply_lut=apply_lut,
+            cache=cache,
             progress_cb=getattr(self, "_stage_progress_cb", None),
             cancel_cb=getattr(self, "_stage_cancel_cb", None),
         )

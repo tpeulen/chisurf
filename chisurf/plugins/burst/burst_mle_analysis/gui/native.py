@@ -1286,6 +1286,12 @@ def _receive(app: MleNativeApp, payload: dict, add: str) -> None:
     addresses = [
         read_address(str(a)) for a in (addresses if isinstance(addresses, list) else [addresses])
     ]
+    kind = {"add_irf_files": "irf", "add_bg_files": "bg"}.get(add)
+    if kind and app.model.new_pattern_files(kind, addresses):
+        # read, histogrammed and fitted in the background: a large IRF froze the window
+        app.model.status_text = str(tr("Reading the measured files ..."))
+        app._queue_job(add, addresses)
+        return
     if getattr(app.model, add)(addresses) <= 0:
         raise ValueError(app.model.status_text or "nothing new to add")
 

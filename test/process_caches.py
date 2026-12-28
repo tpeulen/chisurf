@@ -14,10 +14,9 @@ import sys
 
 
 def release_process_caches() -> None:
-    """Stop the imaging worker, clear the TTTR/CLSM caches and give the freed pages back."""
+    """Clear the TTTR/CLSM caches and give the freed pages back."""
     pixel_maps = sys.modules.get("chisurf.core.fluorescence.imaging.pixel_maps")
     if pixel_maps is not None:
-        pixel_maps.shutdown_proc_pool()
         pixel_maps.clear_imaging_cache()
     # The shared reader cache behind ``staging.open_tttr`` (CLSM, drift, calibration, ...):
     # up to 512 MB plus the newest file, whatever its size (2026-10-20 resource record:

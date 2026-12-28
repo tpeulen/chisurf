@@ -35,7 +35,7 @@ def _checkout(steps, module):
 def test_release_readiness_checks_run_on_pushes_and_pull_requests():
     """The programme branch and review events must reach the test workflow."""
     events = _workflow("test-coverage.yml")["on"]
-    assert {"mcts-native-baseline", "development", "main"} <= set(events["push"]["branches"])
+    assert {"dev", "development", "main"} <= set(events["push"]["branches"])
     assert "pull_request" in events
     assert "workflow_dispatch" in events
 

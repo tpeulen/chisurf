@@ -39,8 +39,8 @@ def computed(tmp_path: Path):
     model.load_file(str(source))
     model.compute()
     yield model, source
-    # Every test computes over a fresh copy (a new path), so the parent's TTTR/CLSM caches
-    # and the imaging worker process's own cache each gain one CLSM measurement per test;
+    # Every test computes over a fresh copy (a new path), so the TTTR/CLSM caches
+    # gain one CLSM measurement per test;
     # the per-module release came too late and the process tree crossed the test guard's
     # 3 GB cap on Linux (958 -> 1281 -> 1587 MB within this module). Release per test.
     del model
