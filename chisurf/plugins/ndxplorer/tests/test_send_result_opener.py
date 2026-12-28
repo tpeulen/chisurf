@@ -218,4 +218,4 @@ def test_open_burst_selection_hands_the_ids_to_the_pda_histogram_tool(monkeypatc
     status = open_burst_selection(app, "pda", [], {str(container): [(0, 10)]}, artifact)
     assert "burst IDs" in status
     assert [(p, k) for p, k, _ in handed] == [("pda_histogram", "burst_ids")]
-    assert handed[0][2]["ids"] == [str(container / "ndx_selection/abc")]
+    assert handed[0][2]["ids"] == [f"{container}/ndx_selection/abc"]

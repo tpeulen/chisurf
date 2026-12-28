@@ -90,7 +90,7 @@ def open_folder(app, folder, subfolders=False):
 def snapshot(folder):
     """``{relative path: bytes}`` of every file under *folder* (the cache folder excluded)."""
     return {
-        str(p.relative_to(folder)): p.read_bytes()
+        p.relative_to(folder).as_posix(): p.read_bytes()
         for p in sorted(folder.rglob("*"))
         if p.is_file() and ".tttr_trace_cache" not in p.parts
     }

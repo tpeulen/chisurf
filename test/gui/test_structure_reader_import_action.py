@@ -49,6 +49,6 @@ def test_configured_reader_imports_the_actual_148l_structure_once(monkeypatch):
     structure = imports[0]
     assert reader.n_atoms == structure.n_atoms == 1300
     assert reader.n_residues == structure.n_residues == 164
-    assert reader.filename == str(SOURCE)
+    assert Path(reader.filename) == SOURCE
     reference = original_structure(p_object=str(SOURCE), make_coarse=True)
     np.testing.assert_array_equal(structure.atoms, reference.atoms)
