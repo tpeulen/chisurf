@@ -497,12 +497,12 @@ class MaxentApp(ImApp):
         """The demo decay enters the workspace, is handed over like the user's data, and solved."""
         from chisurf.plugins.curve_input import example_into_workspace
 
-        from ..demo import make_demo, synthetic_decay
+        from ..demo import make_demo, synthetic_decay, synthetic_irf
 
         make_demo()
         t, counts = synthetic_decay()
         example_into_workspace(
-            [(t, counts, "maxent_demo")],
+            [(t, counts, "maxent_demo"), (*synthetic_irf(), "maxent_demo IRF")],
             receive_decays,
             self,
             key="decays",

@@ -3,12 +3,12 @@
   "steps": [
     {
       "title": "What this tool answers",
-      "text": "A multi-exponential fit asks <i>which two or three lifetimes?</i> — which presupposes there are two or three. This tool asks what <b>distribution</b> of decay times fits, without assuming a shape.<br/><br/>Five steps. You press the buttons; the tour only points at them.",
+      "text": "A fit with two or three lifetimes assumes that there are two or three. This tool makes no such assumption: it finds the <b>distribution</b> of lifetimes behind a decay, by the maximum-entropy method (MEM).",
       "target": {}
     },
     {
       "title": "Start with a decay whose answer you know",
-      "text": "<b>Load example</b> loads a seeded bi-exponential decay (1.0 and 4.5 ns, 60:40) and reconstructs its lifetime distribution: two peaks at known places, so you can see what the method makes of them before you give it your own decay.",
+      "text": "<b>Load example</b> reads a simulated decay with two lifetimes, 1.0 ns (60 %) and 4.5 ns (40 %), and its instrument response, and computes the distribution. It shows two peaks near these two values. The peaks have a width although the lifetimes are exact: that is the noise of the decay, not a property of the sample.",
       "target": {
         "name": "load_example"
       },
@@ -17,38 +17,35 @@
       }
     },
     {
-      "title": "Give it a decay and an IRF",
-      "text": "MEM fits in convolved space like any other TCSPC analysis, so it needs the instrument response as well as the decay.<br/><br/>Pick both in the <b>Input</b> section: the curve named IRF (or prompt) is the response, else the second one picked. <b>Refresh</b> lists the live fits instead (then <b>Fit</b> takes data, range and IRF from one). An instrument response measured on a different day or at a different count rate no longer matches the data, and the mismatch will appear in the recovered distribution as structure.",
+      "title": "Your own decay and its IRF",
+      "text": "The <b>Input</b> section lists the decays of the Datasets. Pick a decay and its instrument response (IRF) and press <b>Use selected</b>. The curve with IRF or prompt in its name is taken as the response, else the second one.<br/><br/><b>Refresh</b> lists the open fits; <b>Fit</b> then takes data, range and IRF from one of them. Always give the IRF: without it, or with one from another day, false peaks appear.",
       "target": {
         "name": "workspace_input_rows"
-      },
-      "await": {
-        "hint": "Pick a decay (and its IRF) in the Input section and press Use selected."
       }
     },
     {
-      "title": "Run it once, and distrust the answer",
-      "text": "Press <b>Run MEM</b>. You get a distribution — smooth, positive, and entirely dependent on the regularization weight ν you have not chosen yet.<br/><br/>That is the honest state of it: the inversion is ill-posed, so ν is what decides how much structure you are shown. The next step is choosing it.",
+      "title": "Compute",
+      "text": "<b>Run MEM</b> computes the distribution with the settings shown. How much structure you see depends on <b>nu (reg)</b>, the weight of the entropy: a small value lets noise appear as peaks, a large value merges real peaks. The next step finds a good value.",
       "target": {
         "name": "maxentBtnRun"
       },
       "await": {
-        "hint": "Press Run MEM and look at the recovered distribution."
+        "hint": "Press <b>Run MEM</b>."
       }
     },
     {
-      "title": "Choose ν with the L-curve",
-      "text": "Press <b>L-curve</b>. It sweeps ν and plots residual norm against solution norm; the corner is the standard compromise — past it, more smoothness starts costing real fit quality.<br/><br/>The corner is a heuristic, not a criterion with a confidence level. It is a starting point, not an answer.",
+      "title": "Choose nu with the L-curve",
+      "text": "<b>L-curve</b> repeats the computation for a series of nu and plots how much structure each result has (Solution norm) against how well it fits (Chi-square). The corner of the curve is the usual choice: a good fit with little structure.",
       "target": {
         "name": "maxentBtnLcurve"
       },
       "await": {
-        "hint": "Press L-curve and note where the corner falls."
+        "hint": "Press <b>L-curve</b> and see where the corner lies."
       }
     },
     {
-      "title": "The step that decides whether you can publish it",
-      "text": "Re-run at ν a factor of two <i>either side</i> of the corner and compare.<br/><br/>Peaks that stay put are features. Peaks that move, split or vanish are regularization artefacts, and no amount of goodness-of-fit will tell you which you have — only this sweep will.<br/><br/>Then try a different grid range and a different prior. Structure that follows the prior is the prior showing through.<br/><br/><b>Sample</b> gives spread on a derived quantity; <b>Save</b> writes the result out. Press <b>?</b> for the theory.",
+      "title": "Which peaks are real",
+      "text": "Set nu to half and to twice the value of the corner and run again. A peak that stays is supported by the data. A peak that moves, splits or vanishes is not, however good chi-square is. A peak at an end of the lifetime grid means that the grid is too narrow or that scattered light is present.<br/><br/><b>Sample</b> estimates how far the result can vary; <b>Save</b> writes the distribution, the fit and the residuals to a folder.",
       "target": {
         "name": "maxentBtnRun"
       }

@@ -450,15 +450,15 @@ def test_guide_walks_the_first_steps_with_the_real_fields(drv):
     tour = drv.app.tour
     assert tour.active and tour.step_idx == 0
     drv.click_text("Next ►")  # the first card is centred: its buttons work
-    assert tour.step_idx == 1 and tour.awaiting  # NA
+    # The two fields hold the values of the tour already, and typing the value a field holds is no
+    # edit: a step that waited for it could not be finished.
+    assert tour.step_idx == 1 and not tour.awaiting  # NA
+    drv.type_into("na", "1.3")
     drv.click_text("Next ►")
-    assert tour.step_idx == 1
-    drv.type_into("na", "1.3")  # a value equal to the current one is no edit
-    assert not tour.awaiting
-    tour.next()  # (the card's Next button lies over the 3-D view here: see the xfail below)
-    assert tour.step_idx == 2 and tour.awaiting  # immersion
+    assert tour.step_idx == 2 and not tour.awaiting  # immersion
     drv.type_into("n_immersion", "1.333")
-    assert not tour.awaiting
+    drv.click_text("Next ►")
+    assert tour.step_idx == 3
 
 
 def test_the_tour_next_button_works_where_the_card_lies_over_the_3d_view(drv):

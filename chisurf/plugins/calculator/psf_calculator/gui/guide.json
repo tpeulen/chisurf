@@ -6,25 +6,17 @@
       "target": {}
     },
     {
-      "title": "Set your objective's NA",
-      "text": "Type the NA of the objective you actually use. <b>1.40</b> is a common oil immersion value and is what the rest of this tour assumes.<br/><br/>The NA is what decides whether any of this matters: below about 1.0 the scalar formula is fine, and above it the field starts tipping out of the transverse plane.",
+      "title": "The numerical aperture",
+      "text": "<b>NA</b> is the numerical aperture engraved on your objective. This tour keeps 1.40, a common oil objective. Below about 1.0 the simple formula is good; above it the electric field tilts at the focus and the spot becomes larger than the formula says.",
       "target": {
         "attr": "na"
-      },
-      "await": {
-        "hint": "Type <b>1.40</b> and press Enter.",
-        "value": "1.40"
       }
     },
     {
       "title": "The immersion medium",
-      "text": "Set <b>n (immersion)</b> to match: <b>1.518</b> for oil, 1.33 for water, 1.0 for air.<br/><br/>This is not decoration. The aperture half-angle is arcsin(NA/n), so the immersion index sets how strongly the lens focuses — and the NA can never exceed it.",
+      "text": "<b>n (immersion)</b> is the refractive index between objective and sample: 1.518 for oil, 1.33 for water, 1.0 for air. NA can never be larger than n.",
       "target": {
         "attr": "n_immersion"
-      },
-      "await": {
-        "hint": "Type <b>1.518</b> and press Enter.",
-        "value": "1.518"
       }
     },
     {

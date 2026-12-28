@@ -620,12 +620,11 @@ def test_the_tour_waits_for_the_example_refresh_run_and_lcurve(fitted, monkeypat
     ui.settle()
     assert not tour.awaiting
     ui.click_text("Next ►")
-    assert tour.step_idx == 2 and tour.awaiting
+    assert tour.step_idx == 2 and not tour.awaiting  # the user's own data: nothing to wait for
     from test.gui.curve_workspace import add_curve, pick
 
     y, lamp, dt, t = _problem(n=64)
     pick(ui.app.inputs["decays"], add_curve(t, y, name="sample"), add_curve(t, lamp, name="irf"))
-    assert not tour.awaiting
     ui.click_text("Next ►")
     assert tour.step_idx == 3 and tour.awaiting
     ui.click_text("Run MEM")
