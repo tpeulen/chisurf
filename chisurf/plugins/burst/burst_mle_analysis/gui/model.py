@@ -631,6 +631,7 @@ class MleViewModel(RunPickerMixin):
             self.burst_results = session.burst_results  # the renamed rows (new ones)
             if self.burst_results:
                 self.held_fingerprint = session.batch_fingerprint()
+                self.status_text = f"Fitted {self.n_bursts} bursts."  # stored now, not "at Next"
                 self._write_results()
             self.notify("files")
             self._release_snapshot()
