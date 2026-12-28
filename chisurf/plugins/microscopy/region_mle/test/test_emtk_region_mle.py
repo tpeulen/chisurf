@@ -238,7 +238,8 @@ def test_main_action_end_to_end(workdir, tmp_path):
     assert not app.model.error_text
     # what the windows derived from the result
     view = app._view_of_results()
-    assert [e["badge"] for e in view["entries"]][0] == "τ=1.00 ns"
+    # simulated with 1.0 ns; the error of 60 000 photons is 0.5 %, the cut IRF adds 1 %
+    assert [e["badge"] for e in view["entries"]][0] == "τ=1.01 ns"
     assert len(list(view["found"])) == 4 and len(view["labels"]) == 4
     assert view["curves"] is not None and len(view["curves"].channels) == 256
     # select another region: the derived data follows

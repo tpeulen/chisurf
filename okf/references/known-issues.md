@@ -38,17 +38,17 @@ lock file is empty, read it again for a few milliseconds before "another process
 
 ---
 
-## The example of Region MLE and Spot Finder has an impossible polarisation (found 2026-12-28)
+## The example of Region MLE and Spot Finder had an impossible polarisation (found and resolved 2026-12-28)
 
-status: open — with the owner of the image tools.
+status: resolved 2026-12-28 in ChiSurf (`simulate_molecule_mixture`).
 
-The fit of the example finds the lifetimes within 3 %, but 2I\* is about 60 and the weighted residuals
-reach +-100. The counts of VV and VH in the four regions are 4180/53312, 10941/46249, 125084/4562
+The fit of the example found the lifetimes within 3 %, but 2I\* was about 60 and the weighted residuals
+reached +-100. The counts of VV and VH in the four regions were 4180/53312, 10941/46249, 125084/4562
 and 127434/13052, ratios from 0.08 to 27; with r0 = 0.38 the ratio lies between 1 and 2.8.
 
-Cause: `simulate_molecule_mixture` (`chisurf/core/fluorescence/imaging/simulate.py`) hands `r0` and `D_rot` to
-`SimSpecies`. The simulator then gives each molecule one random direction, and each region is one molecule:
-its direction sets the ratio and the brightness. This is the "photon yield depends on the index" below.
+Cause: `simulate_molecule_mixture` (`chisurf/core/fluorescence/imaging/simulate.py`) handed `r0` and `D_rot` to
+`SimSpecies`. The simulator then gives each molecule one random direction, and each region was one molecule:
+its direction set the ratio and the brightness. This was also the "photon yield depends on the index" below.
 Measured with four equal molecules (brightness 20000, tau 2 ns, 48 x 48 pixels, photons VV + VH):
 
 | | 1 | 2 | 3 | 4 |
@@ -57,15 +57,25 @@ Measured with four equal molecules (brightness 20000, tau 2 ns, 48 x 48 pixels, 
 | r0 = 0.38, seed 7 | 659 | 32336 | 365707 | 228493 |
 | r0 = 0.38, seed 8 | 77746 | 33 | 42235 | 62276 |
 
-`_INDEX_YIELD` in `spot_finder/demo.py` compensates the brightness of one seed, not the ratio. `rho > 0` is no way
-out: the simulator turns the molecule on the clock of the macro time, not in ns, so a fast rotation gives both
-detectors the same decay and no anisotropy.
+`rho > 0` was no way out: the emission then turns while the dye is excited, but the direction in which the
+molecule absorbs stays the same for the whole measurement. The mean over many molecules is right (2000
+molecules, r0 = 0.38, tau 4 ns, rho 1 ns: r = 0.073 to 0.078, expected 0.076); one molecule gives r from
+-0.11 to 0.19, depending on the seed. In tttrlib, `rot_step_` (`modules/simulation/src/SimEngine.cpp`)
+is computed for the rotation between two photons and never used.
 
-Fix: as `chisurf/core/fluorescence/burst/simulate.py` does it, two species at each place, one that emits
-only into VV and one only into VH, each with its own decay pattern (1 + 2 r(t) and 1 - r(t), r(t) =
-r0 exp(-t/rho)), with `r0` and `D_rot` of the species left at zero. `_INDEX_YIELD` then goes away, `version`
-of `DEMO` goes up, and the fixture `test/data/mixture` is made again. Afterwards remove the sentences on
-large residuals from the last step of the tour and from the help of Region MLE.
+Now each place holds two species, one that emits only into VV and one only into VH, each with its own decay
+(1 + 2 r(t) and 1 - r(t), r(t) = r0 exp(-t/rho)), as in `chisurf/core/fluorescence/burst/simulate.py`;
+`r0` and `D_rot` of the species stay zero, and the compensation of the brightness is gone. Thirty
+simulated scans of 60 000 photons per region, fitted with r0 = 0.38 and rho = 1 ns:
+
+| true tau / ns | 1.0 | 3.6 | 2.2 | 0.6 |
+|---|---|---|---|---|
+| fitted tau, mean +- scatter | 1.008 +- 0.005 | 3.618 +- 0.030 | 2.206 +- 0.011 | 0.607 +- 0.003 |
+
+The anisotropies agree within 0.001 (12 scans, scatter 0.003 to 0.004) and 2I\* is 0.96, 1.03, 1.00 and 1.21.
+The 1 % on the two short lifetimes comes from `irf_threshold_fraction` = 0.08 of `build_irf_vv_vh`, which
+cuts the foot of the IRF; with 0.02 or 0 it is gone (0.601 and 0.599 ns for 0.6 ns).
+`test/core/test_mixture_dataset.py` holds the numbers.
 
 ---
 
@@ -2990,6 +3000,10 @@ species with four fluorophores equals one species each), `independent_molecules`
 (`True`/`False`/default identical), and the excitation PSF (widening it 2.3×
 scales every entry and leaves the ratios alone). The photons land *at* the
 molecule, so this is not misattribution to the wrong pixel.
+
+**Explained 2026-12-28.** The species of this test had r0 = 0.38, and the simulator gave each
+molecule one random direction; see "The example of Region MLE and Spot Finder" above. The
+compensation described next is gone.
 
 **Compensated, visibly, in one place.** `test/data/mixture/make_mixture.py`
 scales each blob's brightness by the measured per-index yield, which is linear
