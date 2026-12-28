@@ -440,7 +440,8 @@ def test_posterior_summary_uses_the_covariance_when_no_scan_exists():
     assert a["method"] == "laplace"
     assert a["low"] < a["value"] < a["high"]
     err = fit.model.parameter_dict["a"].error_estimate
-    assert a["high"] - a["low"] == pytest.approx(2.0 * err, rel=1e-6)
+    # the 68 % interval of a normal distribution: +/- 0.99446 standard deviations
+    assert a["high"] - a["low"] == pytest.approx(2.0 * 0.99446 * err, rel=1e-4)
 
 
 def test_posterior_summary_skips_fixed_parameters():
