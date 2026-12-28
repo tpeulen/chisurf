@@ -21,7 +21,7 @@ The tools whose tour names a plot take its place inside the plot
 
 status: open — with the owner of the containers.
 
-Once in five walks through Burst Analysis on a loaded server the Background step said "could not write the
+In one of seven walks through Burst Analysis on a loaded server the Background step said "could not write the
 container ... is open for writing by another process", although only ChiSurf had the file open.
 `Measurement._writer_lock` (`chisurf/plugins/core/formats/pto.py`) lets a writer wait when the refusal names a
 process of its own. tttrlib does not always name one: four threads that take turns at one
