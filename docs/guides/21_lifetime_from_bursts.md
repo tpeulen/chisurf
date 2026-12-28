@@ -704,8 +704,8 @@ total intensity, with the exact likelihood of such a sum; 2I* itself is the stat
 {cite}`maus2001`. **BIFL scatter** subtracts a soft term for the expected background
 photons from the score. Benchmarked on simulated bursts (τ 4 ns, ρ 1.2 ns, 20-600
 photons, 0-30 % background, 400 bursts each) the four combinations agree within the
-noise: median τ bias −3 to −8 % at 20 photons, within ±1 % at 600; spread 21 → 5.5 % (0
-% background) and 38 → 9.5 % (30 %). P+2S with BIFL scatter rejects 0.5-1 % more fits.
+noise: median τ bias −3 to −8 % at 20 photons, within ±1 % at 600; spread 21 → 5.5 %
+(0 % background) and 38 → 9.5 % (30 %). P+2S with BIFL scatter rejects 0.5-1 % more fits.
 On DNA13bp_3 (5231 bursts) Poisson and P+2S give the same G|G median (2.34 ns), BIFL
 scatter moves it (Poisson + BIFL 2.90 ns, 23 fits not converged). BIFL scatter changes
 nothing on a summed decay: with the background pattern of unit area its term is nearly
