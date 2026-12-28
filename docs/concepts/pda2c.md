@@ -359,6 +359,21 @@ $p_G(f) = f\,p_{G,1} + (1-f)\,p_{G,2}$.
 | **Bins**, **N<sub>min</sub> photons**, **N<sub>max</sub> photons (0: all)** | | | 81 bins; 10 photons; all |
 | **Statistic** | | | *Poisson deviance (MLE)* (at first), *Neyman χ² (data-weighted)* or *Pearson χ² (model-weighted)* |
 
+**The four axes.** $S_G$ and $S_R$ are the green and the red photons of an
+observation ($S_0$ and $S_1$ in the names of the axes).
+
+| **Axis** | Value |
+|---|---|
+| *Proximity ratio S1/(S0+S1)* | $PR = S_R/(S_G + S_R)$ |
+| *Intensity ratio S0/S1 (log)* | $S_G/S_R$; $S_G$ where $S_R = 0$ |
+| *FRET efficiency E (γ-corrected)* | $PR/[PR + \gamma\,(1 - PR)]$ with `gamma` |
+| *Distance R [Å]* | $R_0\,(1/E - 1)^{1/6}$ of that $E$ |
+
+The last two axes correct for `gamma` only. Background, leakage and direct
+excitation stay in the counts, so a species stands at its efficiency and its
+distance only where these are zero. Data and model are drawn on the same axis,
+so the fit does not depend on the choice beyond the binning.
+
 `alpha` is a share of the donor photons, $R/(G+R)$. The leakage $\alpha$ of
 {ref}`accurate FRET <concept-accurate-fret-summary>` is the ratio $R/G$, which
 is `alpha`/(1 − `alpha`). With $c_{GA} = 0$ the two descriptions agree:
@@ -390,8 +405,10 @@ bins: 0.0004 to 0.0065 for $K$ = 0.2 to 40) and with 400 000 simulated
 windows; its boundary masses are $x_1e^{-k_1T}$ and $x_2e^{-k_2T}$, the mean
 of $f$ is $x_1$ and a window holds $2x_1x_2K$ transitions. The sum of the
 squared residuals is the deviance. A simulated photon file with one species
-($E$ = 0.2, 313 441 photons), read in time bins of 1 ms, gives a deviance of
-112 with the model at the true distance of 65.5 Å and of 154 057 at 41.3 Å.
+($E$ = 0.2, 313 441 photons, 80.1 % of them green) was read in time bins of
+1 ms and as bursts. The deviance with the model at the true distance of 65.5 Å
+is 112 and 111; at 41.3 Å, the distance of $E$ = 0.8, it is 154 057 and
+173 092.
 
 ## See also
 
