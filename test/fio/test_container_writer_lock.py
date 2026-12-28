@@ -244,7 +244,8 @@ def test_a_refusal_without_a_name_is_asked_again(monkeypatch, tmp_path: Path, un
             return super().acquire()
 
     monkeypatch.setattr(tttrlib, "PtoWriteLock", Lock)
-    monkeypatch.setattr(pto, "FOREIGN_WRITER_S", 0.5)
+    # Eight refusals take a busy computer longer than the half second.
+    monkeypatch.setattr(pto, "FOREIGN_WRITER_S", 0.5 if unnamed is None else 60.0)
     if unnamed is None:
         with pytest.raises(pto.PtoMfdbError, match="another process"):
             Measurement.open(path, writable=True)

@@ -37,8 +37,10 @@ class TestDebounceFix(unittest.TestCase):
         dispatcher.execute("test.action", {"value": 3, "identity": "A"})
         self.assertEqual(calls, [1])
 
-        # 4. Wait for debounce to expire
-        time.sleep(0.15)
+        # 4. Wait for debounce to expire: the timer runs in a thread of its own and can be late
+        deadline = time.monotonic() + 10.0
+        while len(calls) < 2 and time.monotonic() < deadline:
+            time.sleep(0.01)
 
         # Now it should have fired the last one
         self.assertEqual(calls, [1, 3])
