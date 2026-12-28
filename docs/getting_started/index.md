@@ -82,6 +82,29 @@ kind of data. Several files dropped at once stay together as one group, named af
 (`sm_dna (11)`; **Ungroup** in its context menu splits it). Dropped on a tool — Burst Analysis'
 Data Selection, say — the files also go straight to that tool once they are linked.
 
+(file-dialog)=
+### The file dialog
+
+**Add data…**, **Open Project…** and every **Save…** open the same file dialog,
+in the main window and in every tool.
+
+- **Places**, at the left: your favourites, the usual folders, the folders used
+  last, and the drives. ChiSurf adds the working folder. The star beside the
+  path keeps the open folder as a favourite. Favourites and recent folders are
+  kept in the file `file_places.json` in the ChiSurf settings folder.
+- **Path**, at the top: one button for every folder of the path; a click on a
+  button goes there. Ctrl+L lets you type a path instead. Beside it are back,
+  forward and up, and a search field for the names in the open folder.
+- **List**: the columns *Name*, *Size* and *Modified*; a click on a heading
+  sorts by it. A double click opens a folder or takes a file. Shift- or
+  Ctrl-click selects several files, Ctrl+A all files of the folder.
+- **Keys**: the arrow keys, Page Up/Down, Home and End move in the list; typed
+  letters jump to a name; Return opens; Backspace goes to the folder above; F5
+  reads the folder again. On a Mac, Cmd stands for Ctrl.
+
+A folder on a slow network drive is read in the background; the dialog shows
+what has arrived so far and stays usable.
+
 Docks are yours to rearrange: drag one out of the stack to another edge,
 resize it, or close it. The arrangement is saved when ChiSurf exits and
 restored on the next start.
