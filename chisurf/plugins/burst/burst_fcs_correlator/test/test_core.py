@@ -3,6 +3,7 @@
 import pathlib
 
 import numpy as np
+import pytest
 
 
 def _synthetic_curve(td_true: float = 1.0):
@@ -63,3 +64,13 @@ def test_legacy_helpers_shim_reexports():
         parse_bur_file,
         parse_channel_list,
     )
+
+
+def test_the_simple_fit_is_finer_than_its_grid():
+    """Diffusion times 7 % apart come back as such; a grid alone put them onto steps of 30 %."""
+    from chisurf.plugins.burst.burst_fcs_correlator.core import fit_simple_diffusion
+
+    tau = np.logspace(-3, 2, 60)
+    for td in 0.4 * 1.07 ** np.arange(6):
+        g = 1.0 + 2.0 / (1.0 + tau / td) / np.sqrt(1.0 + tau / td / 3.5**2)
+        assert fit_simple_diffusion(tau, g)[0] == pytest.approx(td, rel=0.01)

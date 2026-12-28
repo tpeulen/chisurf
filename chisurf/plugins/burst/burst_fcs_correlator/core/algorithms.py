@@ -470,21 +470,28 @@ def fit_simple_diffusion(
     best_sse = np.inf
     best_g_fit: np.ndarray | None = None
 
-    for td_val in td_grid:
-        try:
-            f = _shape(float(td_val))
-            X = np.column_stack([np.ones_like(f), f])
-            beta, _, _, _ = np.linalg.lstsq(X, g, rcond=None)
-            g_model = float(beta[0]) + float(beta[1]) * f
-            sse = float(np.sum((g - g_model) ** 2))
-        except Exception:
-            continue
-        if not np.isfinite(sse):
-            continue
-        if sse < best_sse:
-            best_sse = sse
-            best_td = float(td_val)
-            best_g_fit = g_model
+    def scan(td_values) -> None:
+        nonlocal best_td, best_sse, best_g_fit
+        for td_val in td_values:
+            try:
+                f = _shape(float(td_val))
+                X = np.column_stack([np.ones_like(f), f])
+                beta, _, _, _ = np.linalg.lstsq(X, g, rcond=None)
+                g_model = float(beta[0]) + float(beta[1]) * f
+                sse = float(np.sum((g - g_model) ** 2))
+            except Exception:
+                continue
+            if np.isfinite(sse) and sse < best_sse:
+                best_sse, best_td, best_g_fit = sse, float(td_val), g_model
+
+    scan(td_grid)
+    # The grid's steps are about 30 %: narrowed twice around its best point to below 1 %, else the
+    # diffusion times of all bursts fall onto the same few values.
+    step = float(np.log(td_grid[1] / td_grid[0]))
+    for _ in range(2):
+        if np.isfinite(best_td):
+            scan(best_td * np.exp(step * np.linspace(-1.0, 1.0, 13)))
+        step /= 6.0
 
     if not np.isfinite(best_td):
         return float("nan"), empty, empty, empty
