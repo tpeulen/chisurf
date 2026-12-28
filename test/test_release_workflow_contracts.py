@@ -78,7 +78,11 @@ def test_e2e_renders_are_uploaded_even_when_a_plugin_fails():
         if step.get("uses", "").startswith("actions/upload-artifact@")
         and step["with"].get("name") == "e2e-renders"
     )
-    assert artifact["if"] == "always()"
+    # The artifact is public: it goes up only after private code was taken out of its logs.
+    clean = next(step for step in steps if step.get("id") == "clean")
+    assert clean["if"] == "always()" and clean["run"].endswith("private_sources.py renders/e2e")
+    assert steps.index(clean) < steps.index(artifact)
+    assert artifact["if"] == "always() && steps.clean.outcome == 'success'"
     assert artifact["with"]["path"] == "renders/e2e"
 
 
