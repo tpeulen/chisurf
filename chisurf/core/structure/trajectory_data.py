@@ -385,8 +385,8 @@ def load(filename, top=None, stride: int | None = None, atom_indices=None) -> Tr
     Parameters
     ----------
     filename : str or os.PathLike
-        ``.dcd``, or a structure file (``.pdb``, ``.cif``) read as a
-        single frame.
+        ``.dcd``, or a structure file. Every ``MODEL`` of a ``.pdb`` is a frame; of a
+        ``.cif`` the first model is read.
     top : str or Topology, optional
         Topology, required for the coordinate-only formats.
     stride : int, optional
@@ -417,7 +417,12 @@ def load(filename, top=None, stride: int | None = None, atom_indices=None) -> Tr
         )
 
     topology = Topology.from_file(str(filename))
-    xyz = topology.atom_array["xyz"][np.newaxis]
+    if name.endswith((".pdb", ".ent", ".pdb.gz", ".ent.gz")):
+        from chisurf.plugins.core.formats.structure.coordinates import read_pdb_models
+
+        xyz = read_pdb_models(str(filename), topology.atom_array)[:: stride or 1]
+    else:
+        xyz = topology.atom_array["xyz"][np.newaxis]
     if atom_indices is not None:
         indices = np.asarray(atom_indices, dtype=np.intp)
         return Trajectory(xyz[:, indices], topology.subset(indices))

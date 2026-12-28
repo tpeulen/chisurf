@@ -11757,7 +11757,7 @@ L'aperçu se met à jour en direct au fil de vos modifications.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="894" />
             <source>Apply the burst/count-rate filter (channel/µt/dMT selections always apply).</source>
-            <translation>Appliquer le filtre de salves / taux de comptage (les sélections voie/µt/dMT s'appliquent toujours).</translation>
+            <translation>Appliquer le filtre de bursts / taux de comptage (les sélections voie/µt/dMT s'appliquent toujours).</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="898" />
@@ -12107,32 +12107,32 @@ L'aperçu se met à jour en direct au fil de vos modifications.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1301" />
             <source>Burst IRF &amp; Background</source>
-            <translation>FRI et bruit de fond des salves</translation>
+            <translation>FRI et bruit de fond des bursts</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1304" />
             <source>Burst Variance Analysis for single-molecule FRET experiments.</source>
-            <translation>Analyse de variance des salves pour les expériences de FRET sur molécule unique.</translation>
+            <translation>Analyse de variance des bursts pour les expériences de FRET sur molécule unique.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1328" />
             <source>Burst selection and FRET analysis for single-molecule fluorescence data.</source>
-            <translation>Sélection de salves et analyse FRET pour les données de fluorescence sur molécule unique.</translation>
+            <translation>Sélection de bursts et analyse FRET pour les données de fluorescence sur molécule unique.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1338" />
             <source>Burst-detection threshold (Kalman).</source>
-            <translation>Seuil de détection de salves (Kalman).</translation>
+            <translation>Seuil de détection de bursts (Kalman).</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1339" />
             <source>Burst-search minimum photons. Photons NOT in a burst are treated as background/scatter.</source>
-            <translation>Nombre minimal de photons pour la recherche de salves. Les photons hors salve sont traités comme bruit de fond/diffusé.</translation>
+            <translation>Nombre minimal de photons pour la recherche de bursts. Les photons hors burst sont traités comme bruit de fond/diffusé.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1340" />
             <source>Burst-search time window (ms).</source>
-            <translation>Fenêtre temporelle de recherche de salves (ms).</translation>
+            <translation>Fenêtre temporelle de recherche de bursts (ms).</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1354" />
@@ -12567,7 +12567,7 @@ L'aperçu se met à jour en direct au fil de vos modifications.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1973" />
             <source>Compute fluorescence correlation functions on a per-burst basis from Burst-ID (.bst) / BUR files.</source>
-            <translation>Calculer les fonctions de corrélation de fluorescence par salve à partir de fichiers Burst-ID (.bst) / BUR.</translation>
+            <translation>Calculer les fonctions de corrélation de fluorescence par burst à partir de fichiers Burst-ID (.bst) / BUR.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1974" />
@@ -12582,7 +12582,7 @@ L'aperçu se met à jour en direct au fil de vos modifications.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1981" />
             <source>Compute the FRET-2CDE / ALEX-2CDE burst feature.</source>
-            <translation>Calculer la caractéristique de salve FRET-2CDE / ALEX-2CDE.</translation>
+            <translation>Calculer la caractéristique de burst FRET-2CDE / ALEX-2CDE.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="372" />
@@ -12747,7 +12747,7 @@ L'aperçu se met à jour en direct au fil de vos modifications.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2188" />
             <source>Correlate every burst x pair for one TTTR file.</source>
-            <translation>Corréler chaque paire salve × pour un fichier TTTR.</translation>
+            <translation>Corréler chaque paire burst × pour un fichier TTTR.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2193" />
@@ -13517,7 +13517,7 @@ L'aperçu se met à jour en direct au fil de vos modifications.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3096" />
             <source>Estimate detector background rates from TTTR burst data.</source>
-            <translation>Estimer les taux de bruit de fond des détecteurs à partir des données de salves TTTR.</translation>
+            <translation>Estimer les taux de bruit de fond des détecteurs à partir des données de bursts TTTR.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3114" />
@@ -13607,7 +13607,7 @@ L'aperçu se met à jour en direct au fil de vos modifications.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3332" />
             <source>Extract a per-detector IRF and background rate from the non-burst photons of a single-molecule measurement, and feed them to the burst MLE lifetime fit.</source>
-            <translation>Extraire une FRI et un taux de bruit de fond par détecteur à partir des photons hors salve d'une mesure sur molécule unique, et les fournir à l'ajustement de durée de vie MLE des salves.</translation>
+            <translation>Extraire une FRI et un taux de bruit de fond par détecteur à partir des photons hors burst d'une mesure sur molécule unique, et les fournir à l'ajustement de durée de vie MLE des bursts.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="717" />
@@ -13727,7 +13727,7 @@ L'aperçu se met à jour en direct au fil de vos modifications.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3411" />
             <source>FRET-2CDE / ALEX-2CDE per-burst dynamics feature (Tomov et al. 2012).</source>
-            <translation>Caractéristique de dynamique par salve FRET-2CDE / ALEX-2CDE (Tomov et al. 2012).</translation>
+            <translation>Caractéristique de dynamique par burst FRET-2CDE / ALEX-2CDE (Tomov et al. 2012).</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3414" />
@@ -13922,7 +13922,7 @@ L'aperçu se met à jour en direct au fil de vos modifications.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3613" />
             <source>Fit photon-by-photon HMM (H2MM) models over burst data.</source>
-            <translation>Ajuster des modèles HMM photon par photon (H2MM) sur les données de salves.</translation>
+            <translation>Ajuster des modèles HMM photon par photon (H2MM) sur les données de bursts.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3622" />
@@ -14062,7 +14062,7 @@ L'aperçu se met à jour en direct au fil de vos modifications.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3764" />
             <source>For burst-wise FCS and correlator tools, ChiSurf needs to know which detector channels (or channel pairs) belong to a correlation setup. Create at least one setup below and save it.</source>
-            <translation>Pour les outils FCS par salve et le corrélateur, ChiSurf doit savoir quelles voies de détecteur (ou paires de voies) appartiennent à un montage de corrélation. Créez au moins un montage ci-dessous et enregistrez-le.</translation>
+            <translation>Pour les outils FCS par burst et le corrélateur, ChiSurf doit savoir quelles voies de détecteur (ou paires de voies) appartiennent à un montage de corrélation. Créez au moins un montage ci-dessous et enregistrez-le.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3772" />
@@ -14482,7 +14482,7 @@ L'aperçu se met à jour en direct au fil de vos modifications.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4267" />
             <source>IRF (non-burst scatter)</source>
-            <translation>FRI (diffusé hors salve)</translation>
+            <translation>FRI (diffusé hors burst)</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4268" />
@@ -14662,7 +14662,7 @@ L'aperçu se met à jour en direct au fil de vos modifications.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4457" />
             <source>Inspect burstwise analysis tables and plots.</source>
-            <translation>Inspecter les tableaux et tracés d'analyse par salve.</translation>
+            <translation>Inspecter les tableaux et tracés d'analyse par burst.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4485" />
@@ -14687,7 +14687,7 @@ L'aperçu se met à jour en direct au fil de vos modifications.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4496" />
             <source>Integrated burst workflow with burst selection, BVA, burst MLE, burst browser, and background estimation.</source>
-            <translation>Flux de travail de salves intégré avec sélection de salves, BVA, MLE de salves, navigateur de salves et estimation du bruit de fond.</translation>
+            <translation>Flux de travail de bursts intégré avec sélection de bursts, BVA, MLE de bursts, navigateur de bursts et estimation du bruit de fond.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1018" />
@@ -15442,12 +15442,12 @@ L'aperçu se met à jour en direct au fil de vos modifications.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5286" />
             <source>Maximum gap between bursts to merge (Kalman).</source>
-            <translation>Écart maximal entre salves à fusionner (Kalman).</translation>
+            <translation>Écart maximal entre bursts à fusionner (Kalman).</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5289" />
             <source>Maximum likelihood lifetime analysis for single-molecule burst data.</source>
-            <translation>Analyse de durée de vie par maximum de vraisemblance pour les données de salves sur molécule unique.</translation>
+            <translation>Analyse de durée de vie par maximum de vraisemblance pour les données de bursts sur molécule unique.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5290" />
@@ -15607,7 +15607,7 @@ L'aperçu se met à jour en direct au fil de vos modifications.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5434" />
             <source>Micro-time coarsening for the MLE IRF/background patterns (match the burst-MLE binning).</source>
-            <translation>Élargissement de micro-temps pour les motifs FRI/bruit de fond MLE (à accorder avec le regroupement MLE des salves).</translation>
+            <translation>Élargissement de micro-temps pour les motifs FRI/bruit de fond MLE (à accorder avec le regroupement MLE des bursts).</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5437" />
@@ -15652,7 +15652,7 @@ L'aperçu se met à jour en direct au fil de vos modifications.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5479" />
             <source>Min photons/burst</source>
-            <translation>Photons/salve min</translation>
+            <translation>Photons/burst min</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5486" />
@@ -15667,7 +15667,7 @@ L'aperçu se met à jour en direct au fil de vos modifications.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5490" />
             <source>Minimum burst length in bins (Kalman).</source>
-            <translation>Longueur minimale de salve en casiers (Kalman).</translation>
+            <translation>Longueur minimale de burst en casiers (Kalman).</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5492" />
@@ -15682,7 +15682,7 @@ L'aperçu se met à jour en direct au fil de vos modifications.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5497" />
             <source>Minimum photons per burst (burst) / max photons in window (count-rate).</source>
-            <translation>Photons minimaux par salve (salve) / photons max dans la fenêtre (taux de comptage).</translation>
+            <translation>Photons minimaux par burst (burst) / photons max dans la fenêtre (taux de comptage).</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5499" />
@@ -15837,7 +15837,7 @@ L'aperçu se met à jour en direct au fil de vos modifications.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5596" />
             <source>Multidimensional fluorescence data analysis and visualization tool. Supports burst analysis, multiparameter fluorescence detection (MFD), FRET calculations, and interactive selection/filtering of burst events for both single-molecule and image spectroscopy data.</source>
-            <translation>Outil d'analyse et de visualisation de données de fluorescence multidimensionnelles. Prend en charge l'analyse de salves, la détection de fluorescence multiparamétrique (MFD), les calculs FRET et la sélection/le filtrage interactif d'événements de salve pour les données de spectroscopie sur molécule unique comme d'imagerie.</translation>
+            <translation>Outil d'analyse et de visualisation de données de fluorescence multidimensionnelles. Prend en charge l'analyse de bursts, la détection de fluorescence multiparamétrique (MFD), les calculs FRET et la sélection/le filtrage interactif d'événements de burst pour les données de spectroscopie sur molécule unique comme d'imagerie.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5605" />
@@ -16067,7 +16067,7 @@ L'aperçu se met à jour en direct au fil de vos modifications.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5915" />
             <source>Number of photons over which the local count rate is computed (burst mode).</source>
-            <translation>Nombre de photons sur lequel le taux de comptage local est calculé (mode salve).</translation>
+            <translation>Nombre de photons sur lequel le taux de comptage local est calculé (mode burst).</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5943" />
@@ -16352,12 +16352,12 @@ L'aperçu se met à jour en direct au fil de vos modifications.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6450" />
             <source>Parse a BUR file into TTTR path + burst ranges.</source>
-            <translation>Analyser un fichier BUR en chemin TTTR + plages de salves.</translation>
+            <translation>Analyser un fichier BUR en chemin TTTR + plages de bursts.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6451" />
             <source>Parse a Burst-ID .bst file into TTTR path + burst ranges.</source>
-            <translation>Analyser un fichier Burst-ID .bst en chemin TTTR + plages de salves.</translation>
+            <translation>Analyser un fichier Burst-ID .bst en chemin TTTR + plages de bursts.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6452" />
@@ -16442,7 +16442,7 @@ L'aperçu se met à jour en direct au fil de vos modifications.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6503" />
             <source>Per-burst correlation curve (points) and its fit (line).</source>
-            <translation>Courbe de corrélation par salve (points) et son ajustement (ligne).</translation>
+            <translation>Courbe de corrélation par burst (points) et son ajustement (ligne).</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6507" />
@@ -16457,7 +16457,7 @@ L'aperçu se met à jour en direct au fil de vos modifications.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6512" />
             <source>Per-detector scatter-derived IRF from the non-burst photons (log y).</source>
-            <translation>FRI dérivée du diffusé par détecteur à partir des photons hors salve (log y).</translation>
+            <translation>FRI dérivée du diffusé par détecteur à partir des photons hors burst (log y).</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6514" />
@@ -16612,7 +16612,7 @@ L'aperçu se met à jour en direct au fil de vos modifications.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6590" />
             <source>Photon time padding added around each burst before correlation.</source>
-            <translation>Marge temporelle de photons ajoutée autour de chaque salve avant la corrélation.</translation>
+            <translation>Marge temporelle de photons ajoutée autour de chaque burst avant la corrélation.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6591" />
@@ -16622,7 +16622,7 @@ L'aperçu se met à jour en direct au fil de vos modifications.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6592" />
             <source>Photon-by-photon Hidden Markov Model (H2MM) analysis of single-molecule FRET burst data, with BIC/ICL state selection and Viterbi dwell/transition analysis.</source>
-            <translation>Analyse par modèle de Markov caché photon par photon (H2MM) des données de salves FRET sur molécule unique, avec sélection d'états BIC/ICL et analyse des séjours/transitions de Viterbi.</translation>
+            <translation>Analyse par modèle de Markov caché photon par photon (H2MM) des données de bursts FRET sur molécule unique, avec sélection d'états BIC/ICL et analyse des séjours/transitions de Viterbi.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6595" />
@@ -16842,7 +16842,7 @@ L'aperçu se met à jour en direct au fil de vos modifications.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7103" />
             <source>Probability of a burst start in any bin (BOCPD).</source>
-            <translation>Probabilité de début de salve dans un casier quelconque (BOCPD).</translation>
+            <translation>Probabilité de début de burst dans un casier quelconque (BOCPD).</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7105" />
@@ -16957,7 +16957,7 @@ L'aperçu se met à jour en direct au fil de vos modifications.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7203" />
             <source>Quantile of the non-burst micro-time histogram taken as the flat dark-count floor, subtracted before normalising the IRF.</source>
-            <translation>Quantile de l'histogramme de micro-temps hors salve pris comme plancher plat de comptage sombre, soustrait avant la normalisation de la FRI.</translation>
+            <translation>Quantile de l'histogramme de micro-temps hors burst pris comme plancher plat de comptage sombre, soustrait avant la normalisation de la FRI.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7205" />
@@ -17352,7 +17352,7 @@ L'aperçu se met à jour en direct au fil de vos modifications.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7814" />
             <source>Resolve 2CDE settings and folders from a burst workflow context.</source>
-            <translation>Résoudre les réglages et dossiers 2CDE depuis un contexte de flux de travail de salves.</translation>
+            <translation>Résoudre les réglages et dossiers 2CDE depuis un contexte de flux de travail de bursts.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7815" />
@@ -17362,12 +17362,12 @@ L'aperçu se met à jour en direct au fil de vos modifications.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7816" />
             <source>Resolve H2MM settings and folders from a burst workflow context.</source>
-            <translation>Résoudre les réglages et dossiers H2MM depuis un contexte de flux de travail de salves.</translation>
+            <translation>Résoudre les réglages et dossiers H2MM depuis un contexte de flux de travail de bursts.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7817" />
             <source>Resolve MLE burst files and channel definitions from workflow context.</source>
-            <translation>Résoudre les fichiers de salves MLE et les définitions de voies depuis le contexte de flux de travail.</translation>
+            <translation>Résoudre les fichiers de bursts MLE et les définitions de voies depuis le contexte de flux de travail.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7818" />
@@ -17442,12 +17442,12 @@ L'aperçu se met à jour en direct au fil de vos modifications.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7890" />
             <source>Return the Burst MLE workflow contract.</source>
-            <translation>Renvoyer le contrat de flux de travail MLE de salves.</translation>
+            <translation>Renvoyer le contrat de flux de travail MLE de bursts.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7891" />
             <source>Return the Burst Selection workflow contract.</source>
-            <translation>Renvoyer le contrat de flux de travail de sélection de salves.</translation>
+            <translation>Renvoyer le contrat de flux de travail de sélection de bursts.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7892" />
@@ -17592,7 +17592,7 @@ L'aperçu se met à jour en direct au fil de vos modifications.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8026" />
             <source>Run Burst Variance Analysis over burst data.</source>
-            <translation>Exécuter l'analyse de variance des salves sur les données de salves.</translation>
+            <translation>Exécuter l'analyse de variance des bursts sur les données de bursts.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8029" />
@@ -17632,7 +17632,7 @@ L'aperçu se met à jour en direct au fil de vos modifications.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8046" />
             <source>Run burst selection analysis over TTTR files.</source>
-            <translation>Exécuter l'analyse de sélection de salves sur les fichiers TTTR.</translation>
+            <translation>Exécuter l'analyse de sélection de bursts sur les fichiers TTTR.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8056" />
@@ -17642,7 +17642,7 @@ L'aperçu se met à jour en direct au fil de vos modifications.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8059" />
             <source>Run photon filtering and burst finding for diagnostic plots.</source>
-            <translation>Exécuter le filtrage des photons et la recherche de salves pour les tracés de diagnostic.</translation>
+            <translation>Exécuter le filtrage des photons et la recherche de bursts pour les tracés de diagnostic.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8060" />
@@ -17977,7 +17977,7 @@ L'aperçu se met à jour en direct au fil de vos modifications.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8812" />
             <source>Sliding photon window used by the burst search to estimate the local count rate.</source>
-            <translation>Fenêtre glissante de photons utilisée par la recherche de salves pour estimer le taux de comptage local.</translation>
+            <translation>Fenêtre glissante de photons utilisée par la recherche de bursts pour estimer le taux de comptage local.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8828" />
@@ -18217,7 +18217,7 @@ L'aperçu se met à jour en direct au fil de vos modifications.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9020" />
             <source>State patch events for burst selection plugin</source>
-            <translation>Événements de correctif d'état pour l'extension de sélection de salves</translation>
+            <translation>Événements de correctif d'état pour l'extension de sélection de bursts</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9021" />
@@ -18745,7 +18745,7 @@ Enregistrer un fichier LUT ou un settings.tttr.json (onglet ②) est optionnel �
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10543" />
             <source>Upper inter-photon-time threshold; also the burst/count-rate time window.</source>
-            <translation>Seuil supérieur du temps inter-photon ; également la fenêtre temporelle de salve/taux de comptage.</translation>
+            <translation>Seuil supérieur du temps inter-photon ; également la fenêtre temporelle de burst/taux de comptage.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10547" />
@@ -19110,7 +19110,7 @@ Enregistrer un fichier LUT ou un settings.tttr.json (onglet ②) est optionnel �
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11260" />
             <source>burst / count-rate thresholding, or change-point burst detection (BOCPD / Kalman / CUSUM).</source>
-            <translation>seuillage par salve / taux de comptage, ou détection de salves par point de rupture (BOCPD / Kalman / CUSUM).</translation>
+            <translation>seuillage par burst / taux de comptage, ou détection de bursts par point de rupture (BOCPD / Kalman / CUSUM).</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11267" />
@@ -20100,12 +20100,12 @@ Enregistrer un fichier LUT ou un settings.tttr.json (onglet ②) est optionnel �
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1299" />
             <source>Burst Browser</source>
-            <translation>Navigateur de salves</translation>
+            <translation>Navigateur de bursts</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1343" />
             <source>Bursts</source>
-            <translation>Salves</translation>
+            <translation>Bursts</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1099" />
@@ -20115,7 +20115,7 @@ Enregistrer un fichier LUT ou un settings.tttr.json (onglet ②) est optionnel �
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1297" />
             <source>Burst Background</source>
-            <translation>Bruit de fond des salves</translation>
+            <translation>Bruit de fond des bursts</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4525" />
@@ -21211,7 +21211,7 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="109" />
             <source>3 — PDA3c (burst table)</source>
-            <translation>3 — PDA3c (table des salves)</translation>
+            <translation>3 — PDA3c (table des bursts)</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="54" />
@@ -21231,7 +21231,7 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="424" />
             <source>A population with fewer bursts is ignored rather than used for a factor. Raise it for noisy data so a handful of outliers cannot define a correction factor.</source>
-            <translation>Une population comptant moins de salves est ignorée plutôt qu'utilisée pour un facteur. Augmentez cette valeur pour des données bruitées, afin qu'une poignée de valeurs aberrantes ne puisse pas définir un facteur de correction.</translation>
+            <translation>Une population comptant moins de bursts est ignorée plutôt qu'utilisée pour un facteur. Augmentez cette valeur pour des données bruitées, afin qu'une poignée de valeurs aberrantes ne puisse pas définir un facteur de correction.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="446" />
@@ -21276,7 +21276,7 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="560" />
             <source>Accurate FRET (Hellenkamp): automatic alpha/beta/gamma/delta from the burst populations, the optics prior of a saved light path and the static FRET line, with E-S and E-lifetime views.</source>
-            <translation>FRET exact (Hellenkamp) : alpha/bêta/gamma/delta automatiques à partir des populations de salves, de l'a priori optique d'un chemin optique enregistré et de la ligne FRET statique, avec des vues E-S et E-durée de vie.</translation>
+            <translation>FRET exact (Hellenkamp) : alpha/bêta/gamma/delta automatiques à partir des populations de bursts, de l'a priori optique d'un chemin optique enregistré et de la ligne FRET statique, avec des vues E-S et E-durée de vie.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="723" />
@@ -21291,7 +21291,7 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="765" />
             <source>Also draw the dynamic FRET line between the two extreme populations found. Populations lying on it (rather than on the static line) exchange between two states faster than the burst duration.</source>
-            <translation>Tracer également la ligne FRET dynamique entre les deux populations extrêmes trouvées. Les populations situées dessus (plutôt que sur la ligne statique) échangent entre deux états plus vite que la durée de la salve.</translation>
+            <translation>Tracer également la ligne FRET dynamique entre les deux populations extrêmes trouvées. Les populations situées dessus (plutôt que sur la ligne statique) échangent entre deux états plus vite que la durée du burst.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="876" />
@@ -21391,12 +21391,12 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1327" />
             <source>Burst search (variable duration)</source>
-            <translation>Recherche de salves (durée variable)</translation>
+            <translation>Recherche de bursts (durée variable)</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1332" />
             <source>Burst table</source>
-            <translation>Table des salves</translation>
+            <translation>Table des bursts</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1362" />
@@ -21446,7 +21446,7 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2180" />
             <source>Corrected efficiency against corrected stoichiometry, coloured by the class each burst was automatically assigned to. Donor-only sits near S = 1, acceptor-only near S = 0, and the doubly labelled populations near S = 0.5 once beta is right.</source>
-            <translation>Efficacité corrigée en fonction de la stœchiométrie corrigée, colorée selon la classe attribuée automatiquement à chaque salve. Le donneur seul se situe près de S = 1, l'accepteur seul près de S = 0, et les populations doublement marquées près de S = 0,5 une fois bêta correct.</translation>
+            <translation>Efficacité corrigée en fonction de la stœchiométrie corrigée, colorée selon la classe attribuée automatiquement à chaque burst. Le donneur seul se situe près de S = 1, l'accepteur seul près de S = 0, et les populations doublement marquées près de S = 0,5 une fois bêta correct.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2182" />
@@ -21721,12 +21721,12 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3978" />
             <source>Gives each species its own burst-size distribution, stretched by a brightness derived from its distances (not a fitted parameter). Changes the likelihood normalisation, so chi2r is not comparable across the switch.</source>
-            <translation>Donne à chaque espèce sa propre distribution de tailles de salves, étirée par une brillance déduite de ses distances (et non un paramètre ajusté). Modifie la normalisation de la vraisemblance : chi2r n'est donc pas comparable de part et d'autre de ce basculement.</translation>
+            <translation>Donne à chaque espèce sa propre distribution de tailles de bursts, étirée par une brillance déduite de ses distances (et non un paramètre ajusté). Modifie la normalisation de la vraisemblance : chi2r n'est donc pas comparable de part et d'autre de ce basculement.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4109" />
             <source>Histogram of the accurate efficiency over the doubly labelled bursts.</source>
-            <translation>Histogramme de l'efficacité exacte sur les salves doublement marquées.</translation>
+            <translation>Histogramme de l'efficacité exacte sur les bursts doublement marqués.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4208" />
@@ -21741,7 +21741,7 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4241" />
             <source>How the photon stream is cut into observations. A burst search finds windows where the flux is high enough, so their durations vary and the time-window setting is only a lower bound. Fixed bins cut the whole stream into abutting windows of exactly that length — the segmentation classic PDA assumes, and the one a dynamic model needs, because exchange is measured in transitions per observation and that requires a known observation time. Read the same file at several bin widths to fit them together for an absolute rate.</source>
-            <translation>Comment le flux de photons est découpé en observations. Une recherche de salves trouve les fenêtres où le flux est suffisamment élevé : leurs durées varient donc et le réglage de fenêtre temporelle n'est qu'une borne inférieure. Les casiers fixes découpent tout le flux en fenêtres jointives d'exactement cette longueur — la segmentation que suppose la PDA classique, et celle dont un modèle dynamique a besoin, car l'échange se mesure en transitions par observation, ce qui exige un temps d'observation connu. Lisez le même fichier à plusieurs largeurs de casier et ajustez-les ensemble pour obtenir un taux absolu.</translation>
+            <translation>Comment le flux de photons est découpé en observations. Une recherche de bursts trouve les fenêtres où le flux est suffisamment élevé : leurs durées varient donc et le réglage de fenêtre temporelle n'est qu'une borne inférieure. Les casiers fixes découpent tout le flux en fenêtres jointives d'exactement cette longueur — la segmentation que suppose la PDA classique, et celle dont un modèle dynamique a besoin, car l'échange se mesure en transitions par observation, ce qui exige un temps d'observation connu. Lisez le même fichier à plusieurs largeurs de casier et ajustez-les ensemble pour obtenir un taux absolu.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4298" />
@@ -21926,7 +21926,7 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5468" />
             <source>Min bursts per population</source>
-            <translation>Salves min par population</translation>
+            <translation>Bursts min par population</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5481" />
@@ -21956,7 +21956,7 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5861" />
             <source>Number of bursts.</source>
-            <translation>Nombre de salves.</translation>
+            <translation>Nombre de bursts.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5873" />
@@ -22046,7 +22046,7 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6505" />
             <source>Per-burst table to calibrate: any delimited text file (.csv/.tsv/.txt/.bur) or an .npz archive, with one row per burst and one column per signal. Files can also be dropped on the window. Use the toolbar's ndX button instead to calibrate exactly the bursts currently open there.</source>
-            <translation>Table par salve à calibrer : n'importe quel fichier texte délimité (.csv/.tsv/.txt/.bur) ou une archive .npz, avec une ligne par salve et une colonne par signal. Les fichiers peuvent aussi être déposés sur la fenêtre. Utilisez plutôt le bouton ndX de la barre d'outils pour calibrer exactement les salves qui y sont ouvertes.</translation>
+            <translation>Table par burst à calibrer : n'importe quel fichier texte délimité (.csv/.tsv/.txt/.bur) ou une archive .npz, avec une ligne par burst et une colonne par signal. Les fichiers peuvent aussi être déposés sur la fenêtre. Utilisez plutôt le bouton ndX de la barre d'outils pour calibrer exactement les bursts qui y sont ouverts.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6566" />
@@ -22096,7 +22096,7 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6748" />
             <source>Plotted bursts</source>
-            <translation>Salves tracées</translation>
+            <translation>Bursts tracés</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6806" />
@@ -22346,7 +22346,7 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8942" />
             <source>Standard uncertainty: bootstrapped from the bursts, and narrowed by the optics prior when one is used.</source>
-            <translation>Incertitude type : obtenue par bootstrap sur les salves, et resserrée par l'a priori optique lorsqu'il en est utilisé un.</translation>
+            <translation>Incertitude type : obtenue par bootstrap sur les bursts, et resserrée par l'a priori optique lorsqu'il en est utilisé un.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9126" />
@@ -22376,7 +22376,7 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9768" />
             <source>The multiparameter plot the calibration is judged on: each burst's efficiency against its donor lifetime, with the static FRET line (white) and, optionally, the dynamic line (red dashed). A correctly calibrated static sample lies on the static line; a population bowing towards the dynamic line exchanges within the burst.</source>
-            <translation>Le graphe multiparamétrique sur lequel la calibration est jugée : l'efficacité de chaque salve en fonction de sa durée de vie du donneur, avec la ligne FRET statique (blanche) et, en option, la ligne dynamique (rouge pointillée). Un échantillon statique correctement calibré se situe sur la ligne statique ; une population s'infléchissant vers la ligne dynamique échange au sein de la salve.</translation>
+            <translation>Le graphe multiparamétrique sur lequel la calibration est jugée : l'efficacité de chaque burst en fonction de sa durée de vie du donneur, avec la ligne FRET statique (blanche) et, en option, la ligne dynamique (rouge pointillée). Un échantillon statique correctement calibré se situe sur la ligne statique ; une population s'infléchissant vers la ligne dynamique échange au sein du burst.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9976" />
@@ -22431,7 +22431,7 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10399" />
             <source>Two effects that change what a species contributes without changing its distances. Swapped labels: when the two labelling sites are chemically equivalent, green and red land on either one, so each population has a mirror with R(BG) and R(BR) exchanged. Brightness: energy transfer moves photons between channels of different detection efficiency, so a species can be genuinely dimmer and produce smaller bursts.</source>
-            <translation>Deux effets qui modifient la contribution d'une espèce sans changer ses distances. Marquages permutés : lorsque les deux sites de marquage sont chimiquement équivalents, le vert et le rouge se placent indifféremment sur l'un ou l'autre, si bien que chaque population a une image miroir avec R(BG) et R(BR) échangés. Brillance : le transfert d'énergie déplace des photons entre des voies d'efficacité de détection différente, une espèce peut donc être réellement moins lumineuse et produire des salves plus petites.</translation>
+            <translation>Deux effets qui modifient la contribution d'une espèce sans changer ses distances. Marquages permutés : lorsque les deux sites de marquage sont chimiquement équivalents, le vert et le rouge se placent indifféremment sur l'un ou l'autre, si bien que chaque population a une image miroir avec R(BG) et R(BR) échangés. Brillance : le transfert d'énergie déplace des photons entre des voies d'efficacité de détection différente, une espèce peut donc être réellement moins lumineuse et produire des bursts plus petits.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10400" />
@@ -22461,7 +22461,7 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10546" />
             <source>Upper limit of bursts drawn in the scatter plots (the calibration always uses all of them).</source>
-            <translation>Limite supérieure du nombre de salves tracées dans les nuages de points (la calibration les utilise toujours toutes).</translation>
+            <translation>Limite supérieure du nombre de bursts tracés dans les nuages de points (la calibration les utilise toujours tous).</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10594" />
@@ -22476,7 +22476,7 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10720" />
             <source>Vertical distance from the static FRET line. Near zero means a static, structurally homogeneous population; a clearly positive value means sub-burst dynamics.</source>
-            <translation>Distance verticale à la ligne FRET statique. Proche de zéro, la population est statique et structurellement homogène ; une valeur nettement positive indique une dynamique au sein de la salve.</translation>
+            <translation>Distance verticale à la ligne FRET statique. Proche de zéro, la population est statique et structurellement homogène ; une valeur nettement positive indique une dynamique au sein du burst.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10729" />
@@ -22756,7 +22756,7 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1349" />
             <source>Bursts with fewer photons are dropped. A burst too short to show a spread of interphoton gaps contributes nothing to the kinetics and only costs time.</source>
-            <translation>Les salves comptant moins de photons sont écartées. Une salve trop courte pour montrer une dispersion des intervalles entre photons n'apporte rien à la cinétique et ne fait que coûter du temps.</translation>
+            <translation>Les bursts comptant moins de photons sont écartés. Un burst trop court pour montrer une dispersion des intervalles entre photons n'apporte rien à la cinétique et ne fait que coûter du temps.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1345" />
@@ -22861,7 +22861,7 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2500" />
             <source>Detected photons per second within a burst. This sets the fastest exchange that can be resolved at all: nothing faster than the interphoton time is visible.</source>
-            <translation>Photons détectés par seconde au sein d'une salve. Cela fixe l'échange le plus rapide qui puisse être résolu : rien de plus rapide que le temps entre photons n'est visible.</translation>
+            <translation>Photons détectés par seconde au sein d'un burst. Cela fixe l'échange le plus rapide qui puisse être résolu : rien de plus rapide que le temps entre photons n'est visible.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2503" />
@@ -23141,7 +23141,7 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4616" />
             <source>Keep at most this many bursts; 0 uses all of them. Lower it for a quick first look.</source>
-            <translation>Conserver au plus ce nombre de salves ; 0 les utilise toutes. À réduire pour un premier aperçu rapide.</translation>
+            <translation>Conserver au plus ce nombre de bursts ; 0 les utilise tous. À réduire pour un premier aperçu rapide.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4703" />
@@ -23196,7 +23196,7 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5253" />
             <source>Max bursts</source>
-            <translation>Salves max.</translation>
+            <translation>Bursts max.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5258" />
@@ -23291,7 +23291,7 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5922" />
             <source>Number of simulated bursts.</source>
-            <translation>Nombre de salves simulées.</translation>
+            <translation>Nombre de bursts simulés.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5923" />
@@ -23361,12 +23361,12 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6608" />
             <source>Photons in each simulated burst.</source>
-            <translation>Photons dans chaque salve simulée.</translation>
+            <translation>Photons dans chaque burst simulé.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6617" />
             <source>Photons/burst</source>
-            <translation>Photons/salve</translation>
+            <translation>Photons/burst</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6627" />
@@ -23906,7 +23906,7 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10940" />
             <source>Where the fitted states sit on the efficiency axis and how much of the population each holds. Two states closer together than the shot-noise width of a burst cannot be separated no matter how the fit converges, so check this against the burst-wise E histogram before believing a narrow pair.</source>
-            <translation>Où se situent les états ajustés sur l'axe d'efficacité et quelle part de la population chacun détient. Deux états plus proches que la largeur due au bruit de grenaille d'une salve ne peuvent être séparés, quelle que soit la convergence de l'ajustement : vérifiez donc ceci face à l'histogramme d'E par salve avant de croire à un couple resserré.</translation>
+            <translation>Où se situent les états ajustés sur l'axe d'efficacité et quelle part de la population chacun détient. Deux états plus proches que la largeur due au bruit de grenaille d'un burst ne peuvent être séparés, quelle que soit la convergence de l'ajustement : vérifiez donc ceci face à l'histogramme d'E par burst avant de croire à un couple resserré.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10980" />
@@ -24576,7 +24576,7 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10393" />
             <source>Two colours build the S1S2 histogram two-colour PDA fits; three build the per-burst photon table three-colour PDA fits. Three colours is a setting of the one PDA experiment, not an experiment of its own — the same reader reads the same files either way, and the loaded dataset decides which models are offered. The micro-time ranges are photon-selection windows for two colours and the blue/green excitation periods for three.</source>
-            <translation>Deux couleurs construisent l'histogramme S1S2 qu'ajuste la PDA à deux couleurs ; trois construisent la table de photons par salve qu'ajuste la PDA à trois couleurs. Trois couleurs est un réglage de l'unique expérience PDA, pas une expérience à part — le même lecteur lit les mêmes fichiers dans les deux cas, et le jeu de données chargé décide des modèles proposés. Les plages de micro-temps sont des fenêtres de sélection de photons à deux couleurs et les périodes d'excitation bleue/verte à trois.</translation>
+            <translation>Deux couleurs construisent l'histogramme S1S2 qu'ajuste la PDA à deux couleurs ; trois construisent la table de photons par burst qu'ajuste la PDA à trois couleurs. Trois couleurs est un réglage de l'unique expérience PDA, pas une expérience à part — le même lecteur lit les mêmes fichiers dans les deux cas, et le jeu de données chargé décide des modèles proposés. Les plages de micro-temps sont des fenêtres de sélection de photons à deux couleurs et les périodes d'excitation bleue/verte à trois.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10524" />
@@ -24811,7 +24811,7 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="69" />
             <source>1. &lt;b&gt;Does the burst count survive a factor of two&lt;/b&gt; on the threshold? A real population does; an artefact does not.&lt;br/&gt;2. &lt;b&gt;Is donor-only at E ≈ 0&lt;/b&gt; after correction?&lt;br/&gt;3. &lt;b&gt;Does S separate the species?&lt;/b&gt; Singly-labelled molecules must leave before anything is read as a distance.&lt;br/&gt;4. &lt;b&gt;Do dim and bright bursts agree?&lt;/b&gt; If E drifts with burst size, suspect the background before the biophysics.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Help&lt;/b&gt; beside Guide has the long version and the reading list.</source>
-            <translation>1. &lt;b&gt;Le nombre de salves survit-il à un facteur deux&lt;/b&gt; sur le seuil ? Une vraie population le fait ; un artefact non.&lt;br/&gt;2. &lt;b&gt;Le donneur seul est-il à E ≈ 0&lt;/b&gt; après correction ?&lt;br/&gt;3. &lt;b&gt;S sépare-t-il les espèces ?&lt;/b&gt; Les molécules marquées une seule fois doivent disparaître avant que quoi que ce soit ne soit lu comme une distance.&lt;br/&gt;4. &lt;b&gt;Les salves faibles et brillantes concordent-elles ?&lt;/b&gt; Si E dérive avec la taille de la salve, soupçonnez le bruit de fond avant la biophysique.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Aide&lt;/b&gt; à côté de Guide donne la version longue et la liste de lecture.</translation>
+            <translation>1. &lt;b&gt;Le nombre de bursts survit-il à un facteur deux&lt;/b&gt; sur le seuil ? Une vraie population le fait ; un artefact non.&lt;br/&gt;2. &lt;b&gt;Le donneur seul est-il à E ≈ 0&lt;/b&gt; après correction ?&lt;br/&gt;3. &lt;b&gt;S sépare-t-il les espèces ?&lt;/b&gt; Les molécules marquées une seule fois doivent disparaître avant que quoi que ce soit ne soit lu comme une distance.&lt;br/&gt;4. &lt;b&gt;Les bursts faibles et brillants concordent-ils ?&lt;/b&gt; Si E dérive avec la taille du burst, soupçonnez le bruit de fond avant la biophysique.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Aide&lt;/b&gt; à côté de Guide donne la version longue et la liste de lecture.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="70" />
@@ -24876,7 +24876,7 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="91" />
             <source>2 — the step that decides what a burst is</source>
-            <translation>2 — l'étape qui décide ce qu'est une salve</translation>
+            <translation>2 — l'étape qui décide ce qu'est un burst</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="92" />
@@ -24926,7 +24926,7 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="120" />
             <source>4 — the burst search</source>
-            <translation>4 — la recherche de salves</translation>
+            <translation>4 — la recherche de bursts</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="121" />
@@ -25231,7 +25231,7 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="184" />
             <source>&lt;b&gt;Export gated bursts&lt;/b&gt; writes every burst that passes the gates as CSV; &lt;b&gt;Export selected bursts&lt;/b&gt; only the selected rows that also pass them.</source>
-            <translation>&lt;b&gt;Exporter les salves filtrées&lt;/b&gt; écrit en CSV chaque salve passant les portes ; &lt;b&gt;Exporter les salves sélectionnées&lt;/b&gt; seulement les lignes sélectionnées qui passent aussi les portes.</translation>
+            <translation>&lt;b&gt;Exporter les bursts filtrés&lt;/b&gt; écrit en CSV chaque burst passant les portes ; &lt;b&gt;Exporter les bursts sélectionnés&lt;/b&gt; seulement les lignes sélectionnées qui passent aussi les portes.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="185" />
@@ -25246,7 +25246,7 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="187" />
             <source>&lt;b&gt;FRET-2CDE&lt;/b&gt; asks whether donor and acceptor brightness rise and fall &lt;i&gt;together&lt;/i&gt;. In a static burst they do — both track the same molecule crossing the beam — and the score sits near a baseline of ≈ 10 &lt;b&gt;whatever the efficiency is&lt;/b&gt;. Switch state mid-burst and the two colours anticorrelate in time; the score climbs into 30–100 for clear millisecond dynamics.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;ALEX-2CDE&lt;/b&gt; runs the same estimator on the two &lt;i&gt;excitation&lt;/i&gt; streams and scores brightness &lt;i&gt;heterogeneity&lt;/i&gt;: donor-only and acceptor-only species, an acceptor that blinks mid-burst, two molecules coinciding. It needs ALEX or PIE data.&lt;br/&gt;&lt;br/&gt;One run computes one of them, not both. With ALEX data, screen with ALEX-2CDE &lt;i&gt;first&lt;/i&gt; — several of the things that raise FRET-2CDE are impurities, not conformation.</source>
-            <translation>&lt;b&gt;FRET-2CDE&lt;/b&gt; demande si les brillances donneur et accepteur montent et descendent &lt;i&gt;ensemble&lt;/i&gt;. Dans une salve statique c'est le cas — les deux suivent la même molécule traversant le faisceau — et le score se situe autour d'une base de ≈ 10 &lt;b&gt;quelle que soit l'efficacité&lt;/b&gt;. Si l'état change au milieu de la salve, les deux couleurs s'anticorrèlent dans le temps ; le score grimpe à 30–100 pour une dynamique milliseconde nette.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;ALEX-2CDE&lt;/b&gt; applique le même estimateur aux deux flux d'&lt;i&gt;excitation&lt;/i&gt; et score l'&lt;i&gt;hétérogénéité&lt;/i&gt; de brillance : espèces donneur seul et accepteur seul, accepteur qui clignote au milieu de la salve, deux molécules qui coïncident. Il nécessite des données ALEX ou PIE.&lt;br/&gt;&lt;br/&gt;Une exécution ne calcule que l'un des deux. Avec des données ALEX, criblez d'abord avec ALEX-2CDE &lt;i&gt;d'abord&lt;/i&gt; — plusieurs des causes qui élèvent FRET-2CDE sont des impuretés, pas une conformation.</translation>
+            <translation>&lt;b&gt;FRET-2CDE&lt;/b&gt; demande si les brillances donneur et accepteur montent et descendent &lt;i&gt;ensemble&lt;/i&gt;. Dans un burst statique c'est le cas — les deux suivent la même molécule traversant le faisceau — et le score se situe autour d'une base de ≈ 10 &lt;b&gt;quelle que soit l'efficacité&lt;/b&gt;. Si l'état change au milieu du burst, les deux couleurs s'anticorrèlent dans le temps ; le score grimpe à 30–100 pour une dynamique milliseconde nette.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;ALEX-2CDE&lt;/b&gt; applique le même estimateur aux deux flux d'&lt;i&gt;excitation&lt;/i&gt; et score l'&lt;i&gt;hétérogénéité&lt;/i&gt; de brillance : espèces donneur seul et accepteur seul, accepteur qui clignote au milieu du burst, deux molécules qui coïncident. Il nécessite des données ALEX ou PIE.&lt;br/&gt;&lt;br/&gt;Une exécution ne calcule que l'un des deux. Avec des données ALEX, criblez d'abord avec ALEX-2CDE &lt;i&gt;d'abord&lt;/i&gt; — plusieurs des causes qui élèvent FRET-2CDE sont des impuretés, pas une conformation.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="188" />
@@ -25366,12 +25366,12 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="230" />
             <source>&lt;b&gt;Max dT&lt;/b&gt; keeps photons that follow the previous one within this time: the burst photons. Drag its line in the &lt;b&gt;Inter-photon time&lt;/b&gt; plot or type a value.</source>
-            <translation>&lt;b&gt;dT max&lt;/b&gt; conserve les photons qui suivent le précédent dans ce délai : les photons de la salve. Faites glisser sa ligne dans le tracé &lt;b&gt;Temps inter-photon&lt;/b&gt; ou saisissez une valeur.</translation>
+            <translation>&lt;b&gt;dT max&lt;/b&gt; conserve les photons qui suivent le précédent dans ce délai : les photons du burst. Faites glisser sa ligne dans le tracé &lt;b&gt;Temps inter-photon&lt;/b&gt; ou saisissez une valeur.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="232" />
             <source>&lt;b&gt;Min photons&lt;/b&gt; drops short bursts after the search, whatever the search is. A size cut applied inside the search interacts with the threshold and removes dim molecules preferentially.</source>
-            <translation>&lt;b&gt;Photons min&lt;/b&gt; écarte les salves courtes après la recherche, quelle qu'elle soit. Une coupure de taille appliquée dans la recherche interagit avec le seuil et élimine de préférence les molécules peu brillantes.</translation>
+            <translation>&lt;b&gt;Photons min&lt;/b&gt; écarte les bursts courts après la recherche, quelle qu'elle soit. Une coupure de taille appliquée dans la recherche interagit avec le seuil et élimine de préférence les molécules peu brillantes.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="233" />
@@ -25626,7 +25626,7 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="290" />
             <source>&lt;b&gt;Save&lt;/b&gt; stores the definition; the burst search and the later steps select it by that name.</source>
-            <translation>&lt;b&gt;Enregistrer&lt;/b&gt; stocke la définition ; la recherche de salves et les étapes suivantes la sélectionnent par ce nom.</translation>
+            <translation>&lt;b&gt;Enregistrer&lt;/b&gt; stocke la définition ; la recherche de bursts et les étapes suivantes la sélectionnent par ce nom.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="291" />
@@ -25661,7 +25661,7 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="297" />
             <source>&lt;b&gt;Share in session&lt;/b&gt; publishes the calibration so any fit can link its correction parameters to it — one calibration, many datasets. &lt;b&gt;Export CSV&lt;/b&gt; writes the per-burst values with the calibration in the header, so the numbers stay traceable to how they were produced.&lt;br/&gt;&lt;br/&gt;It all runs headless too: &lt;code&gt;csc accurate-fret --help&lt;/code&gt;. The &lt;b&gt;?&lt;/b&gt; button has the formulas and the citation.</source>
-            <translation>&lt;b&gt;Partager dans la session&lt;/b&gt; publie l'étalonnage afin que tout ajustement puisse lier ses paramètres de correction à lui — un étalonnage, plusieurs jeux de données. &lt;b&gt;Exporter CSV&lt;/b&gt; écrit les valeurs par salve avec l'étalonnage dans l'en-tête, pour que les nombres restent traçables à leur mode de production.&lt;br/&gt;&lt;br/&gt;Tout fonctionne aussi sans interface : &lt;code&gt;csc accurate-fret --help&lt;/code&gt;. Le bouton &lt;b&gt;?&lt;/b&gt; donne les formules et la référence.</translation>
+            <translation>&lt;b&gt;Partager dans la session&lt;/b&gt; publie l'étalonnage afin que tout ajustement puisse lier ses paramètres de correction à lui — un étalonnage, plusieurs jeux de données. &lt;b&gt;Exporter CSV&lt;/b&gt; écrit les valeurs par burst avec l'étalonnage dans l'en-tête, pour que les nombres restent traçables à leur mode de production.&lt;br/&gt;&lt;br/&gt;Tout fonctionne aussi sans interface : &lt;code&gt;csc accurate-fret --help&lt;/code&gt;. Le bouton &lt;b&gt;?&lt;/b&gt; donne les formules et la référence.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="298" />
@@ -25901,7 +25901,7 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="361" />
             <source>A baseline-subtracted non-burst histogram is &lt;b&gt;not an IRF&lt;/b&gt;. The non-burst periods still hold dim and passing molecules, so the prompt rides on a slow fluorescent tail, and a flat subtraction removes the dark counts while leaving that decay behind.&lt;br/&gt;&lt;br/&gt;Convolving a lifetime model with such an "IRF" biases the result roughly &lt;b&gt;two-fold short&lt;/b&gt; — a genuine 2.2 ns decay came back at ~1.1 ns on real data.&lt;br/&gt;&lt;br/&gt;So the prompt is fitted with a &lt;b&gt;Gaussian&lt;/b&gt;, precisely &lt;i&gt;because&lt;/i&gt; a Gaussian cannot represent a slow tail: least squares locks onto the sharp scatter peak and leaves the artefact behind. The width comes from the &lt;b&gt;rising edge only&lt;/b&gt; — the falling side is the decay, not the instrument.</source>
-            <translation>Un histogramme hors salves après soustraction du bruit de fond n'est &lt;b&gt;pas une FRI&lt;/b&gt;. Les périodes hors salves contiennent encore des molécules faibles et de passage, donc l'impulsion de référence repose sur une lente queue fluorescente, et une soustraction uniforme retire les coups d'obscurité tout en laissant ce déclin derrière.&lt;br/&gt;&lt;br/&gt;Convoluer un modèle de durée de vie avec une telle « FRI » biaise le résultat d'environ &lt;b&gt;un facteur deux vers le bas&lt;/b&gt; — un déclin réel de 2,2 ns est revenu à environ 1,1 ns sur des données réelles.&lt;br/&gt;&lt;br/&gt;Donc l'impulsion de référence est ajustée par une &lt;b&gt;gaussienne&lt;/b&gt;, précisément &lt;i&gt;parce qu'&lt;/i&gt;une gaussienne ne peut pas représenter une lente queue : les moindres carrés se calent sur le pic net de diffusion et laissent l'artefact derrière. La largeur provient du &lt;b&gt;seul front montant&lt;/b&gt; — le côté descendant est le déclin, pas l'instrument.</translation>
+            <translation>Un histogramme hors bursts après soustraction du bruit de fond n'est &lt;b&gt;pas une FRI&lt;/b&gt;. Les périodes hors bursts contiennent encore des molécules faibles et de passage, donc l'impulsion de référence repose sur une lente queue fluorescente, et une soustraction uniforme retire les coups d'obscurité tout en laissant ce déclin derrière.&lt;br/&gt;&lt;br/&gt;Convoluer un modèle de durée de vie avec une telle « FRI » biaise le résultat d'environ &lt;b&gt;un facteur deux vers le bas&lt;/b&gt; — un déclin réel de 2,2 ns est revenu à environ 1,1 ns sur des données réelles.&lt;br/&gt;&lt;br/&gt;Donc l'impulsion de référence est ajustée par une &lt;b&gt;gaussienne&lt;/b&gt;, précisément &lt;i&gt;parce qu'&lt;/i&gt;une gaussienne ne peut pas représenter une lente queue : les moindres carrés se calent sur le pic net de diffusion et laissent l'artefact derrière. La largeur provient du &lt;b&gt;seul front montant&lt;/b&gt; — le côté descendant est le déclin, pas l'instrument.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="362" />
@@ -25911,32 +25911,32 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="363" />
             <source>A burst holds a few hundred photons, so its decay is sparse. This tool fits &lt;b&gt;one lifetime per burst and detector&lt;/b&gt; by Poisson maximum likelihood, with the IRF and background held fixed.&lt;br/&gt;&lt;br/&gt;Every window shows what the engine computed; with no fit they say so and draw nothing.</source>
-            <translation>Une salve contient quelques centaines de photons, donc son déclin est épars. Cet outil ajuste &lt;b&gt;une durée de vie par salve et par détecteur&lt;/b&gt; par maximum de vraisemblance de Poisson, avec la FRI et le bruit de fond fixés.&lt;br/&gt;&lt;br/&gt;Chaque fenêtre montre ce que le moteur a calculé ; sans ajustement, elles le disent et ne tracent rien.</translation>
+            <translation>Un burst contient quelques centaines de photons, donc son déclin est épars. Cet outil ajuste &lt;b&gt;une durée de vie par burst et par détecteur&lt;/b&gt; par maximum de vraisemblance de Poisson, avec la FRI et le bruit de fond fixés.&lt;br/&gt;&lt;br/&gt;Chaque fenêtre montre ce que le moteur a calculé ; sans ajustement, elles le disent et ne tracent rien.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="364" />
             <source>A burst with fewer photons in the fit window is not fitted (its lifetime is left empty).</source>
-            <translation>Une salve avec moins de photons dans la fenêtre d'ajustement n'est pas ajustée (sa durée de vie reste vide).</translation>
+            <translation>Un burst avec moins de photons dans la fenêtre d'ajustement n'est pas ajusté (sa durée de vie reste vide).</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="365" />
             <source>A burst with fewer photons is dropped after the search (every search). It names the output folder.</source>
-            <translation>Une salve avec moins de photons est écartée après la recherche (à chaque recherche). Elle nomme le dossier de sortie.</translation>
+            <translation>Un burst avec moins de photons est écarté après la recherche (à chaque recherche). Elle nomme le dossier de sortie.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="366" />
             <source>A burst's mean FRET efficiency says &lt;b&gt;where&lt;/b&gt; the molecule sat. It does not say whether it &lt;b&gt;stayed&lt;/b&gt; there — a molecule that switches state while crossing the focus lands at some intermediate &lt;i&gt;E&lt;/i&gt;, and on the histogram that is indistinguishable from a genuinely static intermediate.&lt;br/&gt;&lt;br/&gt;2CDE separates the two from the photon arrival times alone: one number per burst, no kinetic model, no binning.&lt;br/&gt;&lt;br/&gt;Seven steps.</source>
-            <translation>L'efficacité FRET moyenne d'une salve indique &lt;b&gt;où&lt;/b&gt; se trouvait la molécule. Elle ne dit pas si elle y &lt;b&gt;est restée&lt;/b&gt; — une molécule qui change d'état en traversant le foyer tombe à une &lt;i&gt;E&lt;/i&gt; intermédiaire, et sur l'histogramme c'est indiscernable d'un intermédiaire réellement statique.&lt;br/&gt;&lt;br/&gt;2CDE sépare les deux à partir des seuls temps d'arrivée des photons : un nombre par salve, aucun modèle cinétique, aucune mise en cases.&lt;br/&gt;&lt;br/&gt;Sept étapes.</translation>
+            <translation>L'efficacité FRET moyenne d'un burst indique &lt;b&gt;où&lt;/b&gt; se trouvait la molécule. Elle ne dit pas si elle y &lt;b&gt;est restée&lt;/b&gt; — une molécule qui change d'état en traversant le foyer tombe à une &lt;i&gt;E&lt;/i&gt; intermédiaire, et sur l'histogramme c'est indiscernable d'un intermédiaire réellement statique.&lt;br/&gt;&lt;br/&gt;2CDE sépare les deux à partir des seuls temps d'arrivée des photons : un nombre par burst, aucun modèle cinétique, aucune mise en cases.&lt;br/&gt;&lt;br/&gt;Sept étapes.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="367" />
             <source>A burst's state with fewer photons in the window is not fitted (its columns stay empty).</source>
-            <translation>L'état d'une salve qui a moins de photons dans la fenêtre n'est pas ajusté (ses colonnes restent vides).</translation>
+            <translation>L'état d'un burst qui a moins de photons dans la fenêtre n'est pas ajusté (ses colonnes restent vides).</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="368" />
             <source>A burst-wise FRET histogram shows a fast-switching molecule as one broadened peak. It cannot say how fast. This method can — but whether it can &lt;i&gt;on your data&lt;/i&gt; depends on photon numbers, and no amount of staring at a fit will tell you that.&lt;br/&gt;&lt;br/&gt;So switch on the simulator: photons generated from a molecule with rates you set yourself.</source>
-            <translation>Un histogramme FRET par salve montre une molécule qui commute rapidement comme un pic élargi unique. Il ne peut pas dire à quelle vitesse. Cette méthode le peut — mais que ce soit possible &lt;i&gt;sur vos données&lt;/i&gt; dépend du nombre de photons, et aucune observation prolongée d'un ajustement ne vous le dira.&lt;br/&gt;&lt;br/&gt;Activez donc le simulateur : des photons générés à partir d'une molécule dont vous réglez vous-même les taux.</translation>
+            <translation>Un histogramme FRET par burst montre une molécule qui commute rapidement comme un pic élargi unique. Il ne peut pas dire à quelle vitesse. Cette méthode le peut — mais que ce soit possible &lt;i&gt;sur vos données&lt;/i&gt; dépend du nombre de photons, et aucune observation prolongée d'un ajustement ne vous le dira.&lt;br/&gt;&lt;br/&gt;Activez donc le simulateur : des photons générés à partir d'une molécule dont vous réglez vous-même les taux.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="370" />
@@ -26186,7 +26186,7 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="428" />
             <source>A raw per-photon plot (a time trace, a delta-time diagnostic) is thinned to this many points, keeping each bin's minimum and maximum so bursts and dips survive. The budget is for the whole plot and is split across the curves in it, so drawing an all-photon and a selected-photon layer does not spend it twice. An already-aggregated plot (a histogram, a correlation curve) is never touched.</source>
-            <translation>Un tracé brut photon par photon (une trace temporelle, un diagnostic de temps inter-photon) est réduit à ce nombre de points, en conservant le minimum et le maximum de chaque case pour que les salves et les creux survivent. Le budget vaut pour tout le tracé et est réparti entre les courbes qu'il contient, donc tracer une couche de tous les photons et une couche de photons sélectionnés ne le dépense pas deux fois. Un tracé déjà agrégé (un histogramme, une courbe de corrélation) n'est jamais touché.</translation>
+            <translation>Un tracé brut photon par photon (une trace temporelle, un diagnostic de temps inter-photon) est réduit à ce nombre de points, en conservant le minimum et le maximum de chaque case pour que les bursts et les creux survivent. Le budget vaut pour tout le tracé et est réparti entre les courbes qu'il contient, donc tracer une couche de tous les photons et une couche de photons sélectionnés ne le dépense pas deux fois. Un tracé déjà agrégé (un histogramme, une courbe de corrélation) n'est jamais touché.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="429" />
@@ -27131,7 +27131,7 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="771" />
             <source>Also register the raw files and the burst selection in the MMFDB, linked to a sample.</source>
-            <translation>Enregistrer aussi les fichiers bruts et la sélection de salves dans la MMFDB, liés à un échantillon.</translation>
+            <translation>Enregistrer aussi les fichiers bruts et la sélection de bursts dans la MMFDB, liés à un échantillon.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="772" />
@@ -27176,7 +27176,7 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="789" />
             <source>An MFD fit reads a burst folder on trust: that every burst's photons can be found, that the photon indices are read with the right convention, and that each detector is defined by the right channels and micro-time window.&lt;br/&gt;&lt;br/&gt;This tool reads the folder exactly as the fit will and reports each of those, &lt;b&gt;before&lt;/b&gt; a fit depends on them. Nothing is moved or rewritten.</source>
-            <translation>Un ajustement MFD lit un dossier de salves en faisant confiance : que les photons de chaque salve peuvent être retrouvés, que les indices de photons sont lus avec la bonne convention, et que chaque détecteur est défini par les bonnes voies et la bonne fenêtre de micro-temps.&lt;br/&gt;&lt;br/&gt;Cet outil lit le dossier exactement comme le fera l'ajustement et signale chacun de ces points, &lt;b&gt;avant&lt;/b&gt; qu'un ajustement n'en dépende. Rien n'est déplacé ni réécrit.</translation>
+            <translation>Un ajustement MFD lit un dossier de bursts en faisant confiance : que les photons de chaque burst peuvent être retrouvés, que les indices de photons sont lus avec la bonne convention, et que chaque détecteur est défini par les bonnes voies et la bonne fenêtre de micro-temps.&lt;br/&gt;&lt;br/&gt;Cet outil lit le dossier exactement comme le fera l'ajustement et signale chacun de ces points, &lt;b&gt;avant&lt;/b&gt; qu'un ajustement n'en dépende. Rien n'est déplacé ni réécrit.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="790" />
@@ -27892,12 +27892,12 @@ Elle peut aussi être appelée par programme via convert_bid_file(pathlike).</tr
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1053" />
             <source>BVA and 2CDE say a burst changed. H2MM says into &lt;b&gt;how many states&lt;/b&gt;, at &lt;b&gt;what efficiencies&lt;/b&gt;, and with &lt;b&gt;what rate constants&lt;/b&gt; — fitted to the raw photon record.&lt;br/&gt;&lt;br/&gt;There is no bin anywhere. The &lt;i&gt;inter-photon time&lt;/i&gt; is the timing observable: across a gap of Δt ticks the hidden chain takes Δt unobserved steps, so the propagator is the matrix power &lt;b&gt;A&lt;sup&gt;Δt&lt;/sup&gt;&lt;/b&gt;. Every photon contributes its colour and its gap; nothing is discarded and no arbitrary timescale is imposed.&lt;br/&gt;&lt;br/&gt;Eight steps.</source>
-            <translation>BVA et 2CDE indiquent qu'une salve a changé. H2MM indique &lt;b&gt;en combien d'états&lt;/b&gt;, &lt;b&gt;à quelles efficacités&lt;/b&gt; et &lt;b&gt;avec quelles constantes de taux&lt;/b&gt; — ajustés sur l'enregistrement brut des photons.&lt;br/&gt;&lt;br/&gt;Il n'y a aucune case nulle part. Le &lt;i&gt;temps inter-photon&lt;/i&gt; est l'observable temporelle : à travers un intervalle de Δt pas, la chaîne cachée effectue Δt pas non observés, donc le propagateur est la puissance matricielle &lt;b&gt;A&lt;sup&gt;Δt&lt;/sup&gt;&lt;/b&gt;. Chaque photon apporte sa couleur et son intervalle ; rien n'est écarté et aucune échelle de temps arbitraire n'est imposée.&lt;br/&gt;&lt;br/&gt;Huit étapes.</translation>
+            <translation>BVA et 2CDE indiquent qu'un burst a changé. H2MM indique &lt;b&gt;en combien d'états&lt;/b&gt;, &lt;b&gt;à quelles efficacités&lt;/b&gt; et &lt;b&gt;avec quelles constantes de taux&lt;/b&gt; — ajustés sur l'enregistrement brut des photons.&lt;br/&gt;&lt;br/&gt;Il n'y a aucune case nulle part. Le &lt;i&gt;temps inter-photon&lt;/i&gt; est l'observable temporelle : à travers un intervalle de Δt pas, la chaîne cachée effectue Δt pas non observés, donc le propagateur est la puissance matricielle &lt;b&gt;A&lt;sup&gt;Δt&lt;/sup&gt;&lt;/b&gt;. Chaque photon apporte sa couleur et son intervalle ; rien n'est écarté et aucune échelle de temps arbitraire n'est imposée.&lt;br/&gt;&lt;br/&gt;Huit étapes.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1054" />
             <source>BVA asks whether a burst's FRET efficiency was &lt;b&gt;constant&lt;/b&gt; while the molecule crossed the focus.&lt;br/&gt;&lt;br/&gt;A static molecule still varies, because a finite number of photons splits randomly into donor and acceptor. So the question is not "does it vary" but "does it vary &lt;b&gt;more than shot noise alone would make it&lt;/b&gt;".&lt;br/&gt;&lt;br/&gt;The numbers are bigger than intuition suggests: at 5 photons per slice, a &lt;i&gt;perfectly static&lt;/i&gt; molecule at E = 0.5 still scatters by &lt;b&gt;0.224&lt;/b&gt;. Six steps.</source>
-            <translation>BVA demande si l'efficacité FRET d'une salve est restée &lt;b&gt;constante&lt;/b&gt; pendant que la molécule traversait le foyer.&lt;br/&gt;&lt;br/&gt;Une molécule statique varie encore, car un nombre fini de photons se répartit au hasard entre donneur et accepteur. La question n'est donc pas « varie-t-elle ? » mais « varie-t-elle &lt;b&gt;davantage que ne le ferait le seul bruit de comptage&lt;/b&gt; ? ».&lt;br/&gt;&lt;br/&gt;Les chiffres sont plus grands que l'intuition ne le laisse penser : à 5 photons par tranche, une molécule &lt;i&gt;parfaitement statique&lt;/i&gt; à E = 0,5 se disperse encore de &lt;b&gt;0,224&lt;/b&gt;. Six étapes.</translation>
+            <translation>BVA demande si l'efficacité FRET d'un burst est restée &lt;b&gt;constante&lt;/b&gt; pendant que la molécule traversait le foyer.&lt;br/&gt;&lt;br/&gt;Une molécule statique varie encore, car un nombre fini de photons se répartit au hasard entre donneur et accepteur. La question n'est donc pas « varie-t-elle ? » mais « varie-t-elle &lt;b&gt;davantage que ne le ferait le seul bruit de comptage&lt;/b&gt; ? ».&lt;br/&gt;&lt;br/&gt;Les chiffres sont plus grands que l'intuition ne le laisse penser : à 5 photons par tranche, une molécule &lt;i&gt;parfaitement statique&lt;/i&gt; à E = 0,5 se disperse encore de &lt;b&gt;0,224&lt;/b&gt;. Six étapes.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1055" />
@@ -28222,12 +28222,12 @@ Elle peut aussi être appelée par programme via convert_bid_file(pathlike).</tr
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1191" />
             <source>Bins per channel of the observation-span distribution. The spans set each burst's expected background, so they are resolved separately from the signal.</source>
-            <translation>Cases par voie pour la distribution des durées d'observation. Les durées fixent le bruit de fond attendu de chaque salve, elles sont donc résolues séparément du signal.</translation>
+            <translation>Cases par voie pour la distribution des durées d'observation. Les durées fixent le bruit de fond attendu de chaque burst, elles sont donc résolues séparément du signal.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1192" />
             <source>Bins the measured burst-signal distribution is compressed onto. This compression is what makes a model evaluation independent of the number of bursts; it was checked to cost no width against the fully unbinned evaluation.</source>
-            <translation>Cases sur lesquelles la distribution du signal de salve mesuré est compressée. Cette compression rend l'évaluation du modèle indépendante du nombre de salves ; on a vérifié qu'elle ne coûte aucune largeur par rapport à l'évaluation complète non regroupée.</translation>
+            <translation>Cases sur lesquelles la distribution du signal de burst mesuré est compressée. Cette compression rend l'évaluation du modèle indépendante du nombre de bursts ; on a vérifié qu'elle ne coûte aucune largeur par rapport à l'évaluation complète non regroupée.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1195" />
@@ -28447,12 +28447,12 @@ Elle peut aussi être appelée par programme via convert_bid_file(pathlike).</tr
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1295" />
             <source>Burst</source>
-            <translation>Salve</translation>
+            <translation>Burst</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1300" />
             <source>Burst Fusion</source>
-            <translation>Fusion de salves</translation>
+            <translation>Fusion de bursts</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1306" />
@@ -28462,57 +28462,57 @@ Elle peut aussi être appelée par programme via convert_bid_file(pathlike).</tr
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1307" />
             <source>Burst duration</source>
-            <translation>Durée de salve</translation>
+            <translation>Durée de burst</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1308" />
             <source>Burst features</source>
-            <translation>Caractéristiques de salves</translation>
+            <translation>Caractéristiques de bursts</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1309" />
             <source>Burst file</source>
-            <translation>Fichier de salves</translation>
+            <translation>Fichier de bursts</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1311" />
             <source>Burst files</source>
-            <translation>Fichiers de salves</translation>
+            <translation>Fichiers de bursts</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1313" />
             <source>Burst filters</source>
-            <translation>Filtres de salves</translation>
+            <translation>Filtres de bursts</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1314" />
             <source>Burst folder</source>
-            <translation>Dossier de salves</translation>
+            <translation>Dossier de bursts</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1321" />
             <source>Burst lifetimes</source>
-            <translation>Durées de vie des salves</translation>
+            <translation>Durées de vie des bursts</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1322" />
             <source>Burst pairs a lag bin needs before it may end the fusion window. Stops a hole in sparse statistics reading as a confident 'different molecule'.</source>
-            <translation>Nombre de paires de salves qu'une case de retard doit réunir avant de pouvoir mettre fin à la fenêtre de fusion. Empêche un trou dans des statistiques clairsemées d'être lu comme une « molécule différente » assurée.</translation>
+            <translation>Nombre de paires de bursts qu'une case de retard doit réunir avant de pouvoir mettre fin à la fenêtre de fusion. Empêche un trou dans des statistiques clairsemées d'être lu comme une « molécule différente » assurée.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1323" />
             <source>Burst proximity ratio before and after fusion. Before the folder is written this is the fragments' own photons; afterwards it is the emitted bursts, which also contain the photons between fragments.</source>
-            <translation>Rapport de proximité des salves avant et après fusion. Avant l'écriture du dossier, ce sont les photons propres des fragments ; après, ce sont les salves émises, qui contiennent aussi les photons situés entre les fragments.</translation>
+            <translation>Rapport de proximité des bursts avant et après fusion. Avant l'écriture du dossier, ce sont les photons propres des fragments ; après, ce sont les bursts émis, qui contiennent aussi les photons situés entre les fragments.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1326" />
             <source>Burst search</source>
-            <translation>Recherche de salves</translation>
+            <translation>Recherche de bursts</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1335" />
             <source>Burst tables carry photon counts per detector group. Pick the group the columns refer to; &lt;b&gt;All&lt;/b&gt; uses the whole-burst columns.</source>
-            <translation>Les tables de salves portent les comptages de photons par groupe de détecteurs. Choisissez le groupe auquel se rapportent les colonnes ; &lt;b&gt;Tous&lt;/b&gt; utilise les colonnes de la salve entière.</translation>
+            <translation>Les tables de bursts portent les comptages de photons par groupe de détecteurs. Choisissez le groupe auquel se rapportent les colonnes ; &lt;b&gt;Tous&lt;/b&gt; utilise les colonnes du burst entier.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1336" />
@@ -28527,32 +28527,32 @@ Elle peut aussi être appelée par programme via convert_bid_file(pathlike).</tr
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1344" />
             <source>Bursts (offset)</source>
-            <translation>Salves (décalage)</translation>
+            <translation>Bursts (décalage)</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1345" />
             <source>Bursts found in this file by the last Run (empty before a run).</source>
-            <translation>Salves trouvées dans ce fichier par la dernière exécution (vide avant une exécution).</translation>
+            <translation>Bursts trouvés dans ce fichier par la dernière exécution (vide avant une exécution).</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1347" />
             <source>Bursts with a fitted lifetime.</source>
-            <translation>Salves avec une durée de vie ajustée.</translation>
+            <translation>Bursts avec une durée de vie ajustée.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1348" />
             <source>Bursts with fewer donor photons are excluded: the Gaussian kernel the model uses for the mean micro time is not valid below about twenty. The model applies the identical cut, and the excluded fraction is reported on the dataset. Note the cut is not neutral between populations — a high-FRET burst has fewer donor photons and is removed preferentially.</source>
-            <translation>Les salves avec moins de photons donneur sont exclues : le noyau gaussien que le modèle utilise pour le micro-temps moyen n'est pas valide en dessous d'une vingtaine. Le modèle applique exactement la même coupure, et la fraction exclue est rapportée sur le jeu de données. Notez que la coupure n'est pas neutre entre populations — une salve à FRET élevé a moins de photons donneur et est donc retirée de préférence.</translation>
+            <translation>Les bursts avec moins de photons donneur sont exclus : le noyau gaussien que le modèle utilise pour le micro-temps moyen n'est pas valide en dessous d'une vingtaine. Le modèle applique exactement la même coupure, et la fraction exclue est rapportée sur le jeu de données. Notez que la coupure n'est pas neutre entre populations — un burst à FRET élevé a moins de photons donneur et est donc retiré de préférence.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1350" />
             <source>Bursts with fewer photons than this are dropped, in every condition alike.</source>
-            <translation>Les salves avec moins de photons que cela sont écartées, dans toutes les conditions de la même façon.</translation>
+            <translation>Les bursts avec moins de photons que cela sont écartés, dans toutes les conditions de la même façon.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1351" />
             <source>Bursts with fewer stream photons are left out.</source>
-            <translation>Les salves avec moins de photons de flux sont exclues.</translation>
+            <translation>Les bursts avec moins de photons de flux sont exclus.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1358" />
@@ -28657,7 +28657,7 @@ Elle peut aussi être appelée par programme via convert_bid_file(pathlike).</tr
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1415" />
             <source>Cancel between burst files; the previous results are kept.</source>
-            <translation>Annuler entre les fichiers de salves ; les résultats précédents sont conservés.</translation>
+            <translation>Annuler entre les fichiers de bursts ; les résultats précédents sont conservés.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1426" />
@@ -28672,7 +28672,7 @@ Elle peut aussi être appelée par programme via convert_bid_file(pathlike).</tr
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1438" />
             <source>Ceiling on the gap fusion may bridge, whatever the probability says (0 removes it). A fused burst is one interval on disk, so bridging a gap puts its background photons inside the burst.</source>
-            <translation>Plafond que la fusion par intervalles peut franchir, quelle que soit la probabilité (0 le supprime). Une salve fusionnée est un seul intervalle sur le disque, donc franchir un intervalle place ses photons de bruit de fond à l'intérieur de la salve.</translation>
+            <translation>Plafond que la fusion par intervalles peut franchir, quelle que soit la probabilité (0 le supprime). Un burst fusionné est un seul intervalle sur le disque, donc franchir un intervalle place ses photons de bruit de fond à l'intérieur du burst.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1439" />
@@ -29898,7 +29898,7 @@ Fonctionnalités :
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1914" />
             <source>Compare the fitted rates with what you typed in. This is the step that has no equivalent on real data, and it is the reason to run the simulator first.&lt;br/&gt;&lt;br/&gt;Read &lt;code&gt;1/k&lt;/code&gt; rather than &lt;code&gt;k&lt;/code&gt; — a waiting time compares directly against the burst duration. If &lt;code&gt;1/k&lt;/code&gt; is much longer than a burst, most bursts contain no transition at all and the rate is poorly determined &lt;i&gt;however confident the fit looks&lt;/i&gt;.</source>
-            <translation>Comparez les taux ajustés à ceux que vous avez saisis. C'est l'étape qui n'a pas d'équivalent sur les données réelles, et la raison de lancer d'abord le simulateur.&lt;br/&gt;&lt;br/&gt;Lisez &lt;code&gt;1/k&lt;/code&gt; plutôt que &lt;code&gt;k&lt;/code&gt; — un temps d'attente se compare directement à la durée de la salve. Si &lt;code&gt;1/k&lt;/code&gt; est bien plus long qu'une salve, la plupart des salves ne contiennent aucune transition et le taux est mal déterminé, &lt;i&gt;quelle que soit la confiance que l'ajustement affiche&lt;/i&gt;.</translation>
+            <translation>Comparez les taux ajustés à ceux que vous avez saisis. C'est l'étape qui n'a pas d'équivalent sur les données réelles, et la raison de lancer d'abord le simulateur.&lt;br/&gt;&lt;br/&gt;Lisez &lt;code&gt;1/k&lt;/code&gt; plutôt que &lt;code&gt;k&lt;/code&gt; — un temps d'attente se compare directement à la durée du burst. Si &lt;code&gt;1/k&lt;/code&gt; est bien plus long qu'un burst, la plupart des bursts ne contiennent aucune transition et le taux est mal déterminé, &lt;i&gt;quelle que soit la confiance que l'ajustement affiche&lt;/i&gt;.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1915" />
@@ -30533,7 +30533,7 @@ Fonctionnalités :
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2189" />
             <source>Correlate every ticked burst file with every ticked channel pair and fit each curve.</source>
-            <translation>Corréler chaque fichier de salves coché avec chaque paire de voies cochée et ajuster chaque courbe.</translation>
+            <translation>Corréler chaque fichier de bursts coché avec chaque paire de voies cochée et ajuster chaque courbe.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2192" />
@@ -30883,7 +30883,7 @@ Fonctionnalités :
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2356" />
             <source>Cut the first selected file into windows of the current bin window, write the burst table beside the data and open it in ndX. Needs the ChiSurf main window: greyed when this app runs on its own.</source>
-            <translation>Découper le premier fichier sélectionné en fenêtres de la fenêtre de case courante, écrire la table de salves à côté des données et l'ouvrir dans ndX. Nécessite la fenêtre principale de ChiSurf : grisé lorsque cette application tourne seule.</translation>
+            <translation>Découper le premier fichier sélectionné en fenêtres de la fenêtre de case courante, écrire la table de bursts à côté des données et l'ouvrir dans ndX. Nécessite la fenêtre principale de ChiSurf : grisé lorsque cette application tourne seule.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2361" />
@@ -31313,7 +31313,7 @@ Fonctionnalités :
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2538" />
             <source>Detector definition used to regenerate the burst columns (defaults to the source folder's reading manifest).</source>
-            <translation>Définition du détecteur utilisée pour régénérer les colonnes de salves (par défaut, le manifeste de lecture du dossier source).</translation>
+            <translation>Définition du détecteur utilisée pour régénérer les colonnes de bursts (par défaut, le manifeste de lecture du dossier source).</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2540" />
@@ -31353,7 +31353,7 @@ Fonctionnalités :
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2550" />
             <source>Detector settings are locked while Burst MLE is running.</source>
-            <translation>Les réglages du détecteur sont verrouillés pendant l'exécution du MLE de salves.</translation>
+            <translation>Les réglages du détecteur sont verrouillés pendant l'exécution du MLE de bursts.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2556" />
@@ -32023,7 +32023,7 @@ Fonctionnalités :
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2895" />
             <source>Dynamic bursts only</source>
-            <translation>Salves dynamiques uniquement</translation>
+            <translation>Bursts dynamiques uniquement</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2904" />
@@ -32128,7 +32128,7 @@ Fonctionnalités :
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2932" />
             <source>Each row is a burst that passes the gates. Click rows to select them; &lt;b&gt;Use table selection for hist&lt;/b&gt; histograms only the selected ones.</source>
-            <translation>Chaque ligne est une salve qui passe les portes. Cliquez sur des lignes pour les sélectionner ; &lt;b&gt;Utiliser la sélection du tableau pour l'histogramme&lt;/b&gt; ne trace que celles qui sont sélectionnées.</translation>
+            <translation>Chaque ligne est un burst qui passe les portes. Cliquez sur des lignes pour les sélectionner ; &lt;b&gt;Utiliser la sélection du tableau pour l'histogramme&lt;/b&gt; ne trace que celles qui sont sélectionnées.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2933" />
@@ -32488,7 +32488,7 @@ Fonctionnalités :
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3098" />
             <source>Estimate one curve from every measurement of the folder (lags always stay inside a measurement). A single short file rarely has enough burst pairs on its own.</source>
-            <translation>Estimer une courbe à partir de chaque mesure du dossier (les retards restent toujours à l'intérieur d'une mesure). Un seul petit fichier a rarement assez de paires de salves à lui seul.</translation>
+            <translation>Estimer une courbe à partir de chaque mesure du dossier (les retards restent toujours à l'intérieur d'une mesure). Un seul petit fichier a rarement assez de paires de bursts à lui seul.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3102" />
@@ -32553,22 +32553,22 @@ Fonctionnalités :
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3124" />
             <source>Every burst analysis needs to know which hardware channels map to donor and acceptor detectors, and how excitation pulses (PIE/ALEX) are gated. Configuring it here establishes the setup used across all downstream steps.</source>
-            <translation>Chaque analyse de salves doit savoir quelles voies matérielles correspondent aux détecteurs donneur et accepteur, et comment les impulsions d'excitation (PIE/ALEX) sont ouvertes. La configurer ici établit la configuration utilisée par toutes les étapes en aval.</translation>
+            <translation>Chaque analyse de bursts doit savoir quelles voies matérielles correspondent aux détecteurs donneur et accepteur, et comment les impulsions d'excitation (PIE/ALEX) sont ouvertes. La configurer ici établit la configuration utilisée par toutes les étapes en aval.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3125" />
             <source>Every burst identifier fusion changes, before and after. It sits beside the threshold on purpose — this is the answer the threshold is chosen against.</source>
-            <translation>Chaque identifiant de salve que la fusion modifie, avant et après. Il se trouve délibérément à côté du seuil — c'est la réponse à laquelle le seuil est choisi.</translation>
+            <translation>Chaque identifiant de burst que la fusion modifie, avant et après. Il se trouve délibérément à côté du seuil — c'est la réponse à laquelle le seuil est choisi.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3126" />
             <source>Every burst is read, sliced and scored off the GUI thread; &lt;b&gt;⏹&lt;/b&gt; stops it. The result is written as a &lt;code&gt;bv4/&lt;/code&gt; companion beside the burst tables, one row per burst, so the browser and ndX can gate on it.&lt;br/&gt;&lt;br/&gt;&lt;i&gt;Auto update&lt;/i&gt; re-runs whenever a setting changes. On a large folder, turn it off while you set things up.</source>
-            <translation>Chaque salve est lue, découpée et notée hors du thread de l'interface ; &lt;b&gt;⏹&lt;/b&gt; l'arrête. Le résultat est écrit sous forme d'un compagnon &lt;code&gt;bv4/&lt;/code&gt; à côté des tables de salves, une ligne par salve, pour que le navigateur et ndX puissent filtrer dessus.&lt;br/&gt;&lt;br/&gt;&lt;i&gt;Mise à jour automatique&lt;/i&gt; relance le calcul à chaque changement de réglage. Sur un gros dossier, désactivez-la pendant la mise au point.</translation>
+            <translation>Chaque burst est lu, découpé et noté hors du thread de l'interface ; &lt;b&gt;⏹&lt;/b&gt; l'arrête. Le résultat est écrit sous forme d'un compagnon &lt;code&gt;bv4/&lt;/code&gt; à côté des tables de bursts, une ligne par burst, pour que le navigateur et ndX puissent filtrer dessus.&lt;br/&gt;&lt;br/&gt;&lt;i&gt;Mise à jour automatique&lt;/i&gt; relance le calcul à chaque changement de réglage. Sur un gros dossier, désactivez-la pendant la mise au point.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3127" />
             <source>Every burst search comes from tttrlib's registry; its parameters are generated below the choice. The &lt;b&gt;sliding window&lt;/b&gt; opens a burst where &lt;i&gt;m&lt;/i&gt; consecutive photons fall inside a time &lt;i&gt;T&lt;/i&gt;.</source>
-            <translation>Chaque recherche de salves provient du registre de tttrlib ; ses paramètres sont générés sous le choix. La &lt;b&gt;fenêtre glissante&lt;/b&gt; ouvre une salve là où &lt;i&gt;m&lt;/i&gt; photons consécutifs tombent dans un temps &lt;i&gt;T&lt;/i&gt;.</translation>
+            <translation>Chaque recherche de bursts provient du registre de tttrlib ; ses paramètres sont générés sous le choix. La &lt;b&gt;fenêtre glissante&lt;/b&gt; ouvre un burst là où &lt;i&gt;m&lt;/i&gt; photons consécutifs tombent dans un temps &lt;i&gt;T&lt;/i&gt;.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3128" />
@@ -32593,7 +32593,7 @@ Fonctionnalités :
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3133" />
             <source>Every corrected count is &lt;code&gt;I − Bg&lt;/code&gt;, so the background enters &lt;i&gt;before&lt;/i&gt; the factors do. An error here shifts the dim bursts and leaves the bright ones alone — indistinguishable, by eye, from a second population.</source>
-            <translation>Chaque comptage corrigé vaut &lt;code&gt;I − Bg&lt;/code&gt;, donc le fond entre &lt;i&gt;avant&lt;/i&gt; que les facteurs n'agissent. Une erreur ici décale les salves faibles et laisse les brillantes intactes — indiscernable à l'œil d'une seconde population.</translation>
+            <translation>Chaque comptage corrigé vaut &lt;code&gt;I − Bg&lt;/code&gt;, donc le fond entre &lt;i&gt;avant&lt;/i&gt; que les facteurs n'agissent. Une erreur ici décale les bursts faibles et laisse les brillants intacts — indiscernable à l'œil d'une seconde population.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3134" />
@@ -32603,7 +32603,7 @@ Fonctionnalités :
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3135" />
             <source>Every corrected single-molecule quantity is a count &lt;b&gt;minus a background&lt;/b&gt; — the FRET efficiency, the stoichiometry, the burst size you cut on. They are all differences, and this window estimates the thing being subtracted.&lt;br/&gt;&lt;br/&gt;Six steps.</source>
-            <translation>Chaque grandeur corrigée de molécule unique est un comptage &lt;b&gt;moins un fond&lt;/b&gt; — l'efficacité FRET, la stœchiométrie, la taille de salve sur laquelle on coupe. Ce sont toutes des différences, et cette fenêtre estime ce qui est soustrait.&lt;br/&gt;&lt;br/&gt;Six étapes.</translation>
+            <translation>Chaque grandeur corrigée de molécule unique est un comptage &lt;b&gt;moins un fond&lt;/b&gt; — l'efficacité FRET, la stœchiométrie, la taille de burst sur laquelle on coupe. Ce sont toutes des différences, et cette fenêtre estime ce qui est soustrait.&lt;br/&gt;&lt;br/&gt;Six étapes.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3136" />
@@ -32868,7 +32868,7 @@ Fonctionnalités :
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3198" />
             <source>Exchange rates between states, in inverse seconds. **Leave every rate at zero for a static analysis** — an empty scheme is exactly the static mixture, so one model covers both and you do not have to choose before the data has told you which it is. A rate far below one transition per burst is indistinguishable from static; far above it, the states merge into one averaged population; between the two, bursts caught mid-exchange fill the space between the states and pull the cloud off the static line, which is the signal being fitted.</source>
-            <translation>Taux d'échange entre états, en secondes inverses. **Laissez tous les taux à zéro pour une analyse statique** — un schéma vide correspond exactement au mélange statique, si bien qu'un seul modèle couvre les deux cas et qu'il n'est pas nécessaire de choisir avant que les données ne vous aient dit lequel s'applique. Un taux bien inférieur à une transition par salve est indiscernable d'un cas statique ; bien supérieur, les états se fondent en une seule population moyennée ; entre les deux, les salves surprises en plein échange remplissent l'espace entre les états et tirent le nuage hors de la droite statique — c'est le signal qu'on ajuste.</translation>
+            <translation>Taux d'échange entre états, en secondes inverses. **Laissez tous les taux à zéro pour une analyse statique** — un schéma vide correspond exactement au mélange statique, si bien qu'un seul modèle couvre les deux cas et qu'il n'est pas nécessaire de choisir avant que les données ne vous aient dit lequel s'applique. Un taux bien inférieur à une transition par burst est indiscernable d'un cas statique ; bien supérieur, les états se fondent en une seule population moyennée ; entre les deux, les bursts surpris en plein échange remplissent l'espace entre les états et tirent le nuage hors de la droite statique — c'est le signal qu'on ajuste.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3199" />
@@ -33709,7 +33709,7 @@ pris en charge directement depuis la CLI de ChiSurf.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3582" />
             <source>Fit a hidden Markov model of the chosen number of states to the trace, then write burst IDs, traces and histograms beside the file (&lt;file&gt;_HMM#&lt;n&gt;_&lt;ms&gt;ms).</source>
-            <translation>Ajuster un modèle de Markov caché au nombre d'états choisi sur la trace, puis écrire les identifiants de salves, les traces et les histogrammes à côté du fichier (&lt;file&gt;_HMM#&lt;n&gt;_&lt;ms&gt;ms).</translation>
+            <translation>Ajuster un modèle de Markov caché au nombre d'états choisi sur la trace, puis écrire les identifiants de bursts, les traces et les histogrammes à côté du fichier (&lt;file&gt;_HMM#&lt;n&gt;_&lt;ms&gt;ms).</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3585" />
@@ -33804,7 +33804,7 @@ pris en charge directement depuis la CLI de ChiSurf.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3624" />
             <source>Fit the bursts</source>
-            <translation>Ajuster les salves</translation>
+            <translation>Ajuster les bursts</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3625" />
@@ -33889,7 +33889,7 @@ pris en charge directement depuis la CLI de ChiSurf.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3652" />
             <source>Fits every burst of every file and detector in worker processes. The histogram then shows the lifetimes of all bursts and the table their medians.</source>
-            <translation>Ajuste chaque salve de chaque fichier et de chaque détecteur dans des processus de travail. L'histogramme affiche alors les durées de vie de toutes les salves et le tableau leurs médianes.</translation>
+            <translation>Ajuste chaque burst de chaque fichier et de chaque détecteur dans des processus de travail. L'histogramme affiche alors les durées de vie de tous les bursts et le tableau leurs médianes.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3653" />
@@ -34129,7 +34129,7 @@ pris en charge directement depuis la CLI de ChiSurf.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3765" />
             <source>For burst-wise FCS, pick the detector setup, add a channel pair and press &lt;b&gt;Save&lt;/b&gt;.</source>
-            <translation>Pour le FCS par salve, choisissez la configuration des détecteurs, ajoutez une paire de voies et appuyez sur &lt;b&gt;Enregistrer&lt;/b&gt;.</translation>
+            <translation>Pour le FCS par burst, choisissez la configuration des détecteurs, ajoutez une paire de voies et appuyez sur &lt;b&gt;Enregistrer&lt;/b&gt;.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3766" />
@@ -34139,7 +34139,7 @@ pris en charge directement depuis la CLI de ChiSurf.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3767" />
             <source>For each detector: fit the interphoton-time tail for the background rate, histogram the non-burst micro-times, subtract the flat dark-count floor, and fit the prompt.</source>
-            <translation>Pour chaque détecteur : ajuster la queue des temps inter-photons pour obtenir le taux de bruit de fond, histogrammer les micro-temps hors salves, soustraire le plancher plat de coups d'obscurité, et ajuster l'impulsion de référence.</translation>
+            <translation>Pour chaque détecteur : ajuster la queue des temps inter-photons pour obtenir le taux de bruit de fond, histogrammer les micro-temps hors bursts, soustraire le plancher plat de coups d'obscurité, et ajuster l'impulsion de référence.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3768" />
@@ -34269,7 +34269,7 @@ pris en charge directement depuis la CLI de ChiSurf.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3811" />
             <source>Fragments per fused burst</source>
-            <translation>Fragments par salve fusionnée</translation>
+            <translation>Fragments par burst fusionné</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3813" />
@@ -34419,7 +34419,7 @@ pris en charge directement depuis la CLI de ChiSurf.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3876" />
             <source>Fusion moves weight out of the short-burst tail: the fragments of one passage become one brighter burst.</source>
-            <translation>La fusion déplace du poids hors de la queue des salves courtes : les fragments d'un même passage deviennent une seule salve plus brillante.</translation>
+            <translation>La fusion déplace du poids hors de la queue des bursts courts : les fragments d'un même passage deviennent un seul burst plus brillant.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3877" />
@@ -34575,7 +34575,7 @@ Voies du facteur G : {range_text}
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3946" />
             <source>Generate 16 synthetic bursts of 1000 photons each. The input lifetime is 2 ns; fitted estimates fluctuate. This replaces current working inputs. Fitting is still your next action.</source>
-            <translation>Générer 16 salves synthétiques de 1000 photons chacune. La durée de vie d'entrée est de 2 ns ; les estimations ajustées fluctuent. Cela remplace les entrées de travail actuelles. L'ajustement reste votre action suivante.</translation>
+            <translation>Générer 16 bursts synthétiques de 1000 photons chacun. La durée de vie d'entrée est de 2 ns ; les estimations ajustées fluctuent. Cela remplace les entrées de travail actuelles. L'ajustement reste votre action suivante.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3950" />
@@ -34590,7 +34590,7 @@ Voies du facteur G : {range_text}
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3952" />
             <source>Generate a small deterministic demonstration data set (photon stream and burst table) and add it.</source>
-            <translation>Générer un petit jeu de données de démonstration déterministe (flux de photons et table de salves) et l'ajouter.</translation>
+            <translation>Générer un petit jeu de données de démonstration déterministe (flux de photons et table de bursts) et l'ajouter.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3954" />
@@ -34931,7 +34931,7 @@ Téléchargez l'archive ZIP officielle et sélectionnez l'exécutable
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4065" />
             <source>Hand the bursts on</source>
-            <translation>Transmettre les salves</translation>
+            <translation>Transmettre les bursts</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4066" />
@@ -35006,7 +35006,7 @@ Téléchargez l'archive ZIP officielle et sélectionnez l'exécutable
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4101" />
             <source>Histogram any column of the burst table (the proximity ratio is computed from the green and red photons) and fit it with a Gaussian mixture.</source>
-            <translation>Histogrammer n'importe quelle colonne du tableau des salves (le rapport de proximité est calculé à partir des photons verts et rouges) et l'ajuster par un mélange gaussien.</translation>
+            <translation>Histogrammer n'importe quelle colonne du tableau des bursts (le rapport de proximité est calculé à partir des photons verts et rouges) et l'ajuster par un mélange gaussien.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4111" />
@@ -35191,12 +35191,12 @@ Téléchargez l'archive ZIP officielle et sélectionnez l'exécutable
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4171" />
             <source>How many burst files are done.</source>
-            <translation>Combien de fichiers de salves sont terminés.</translation>
+            <translation>Combien de fichiers de bursts sont terminés.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4173" />
             <source>How many bursts were merged into each fused burst. A long tail means chains are forming — cap them with the fragment limit.</source>
-            <translation>Combien de salves ont été fusionnées dans chaque salve fusionnée. Une longue queue signifie que des chaînes se forment — limitez-les avec la limite de fragments.</translation>
+            <translation>Combien de bursts ont été fusionnés dans chaque burst fusionné. Une longue queue signifie que des chaînes se forment — limitez-les avec la limite de fragments.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4174" />
@@ -35261,7 +35261,7 @@ Téléchargez l'archive ZIP officielle et sélectionnez l'exécutable
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4189" />
             <source>How many objects this was derived from. More than one is normal: a lifetime fit uses the bursts and the background.</source>
-            <translation>À partir de combien d'objets celui-ci a été dérivé. Plus d'un est normal : un ajustement de durée de vie utilise les salves et le bruit de fond.</translation>
+            <translation>À partir de combien d'objets celui-ci a été dérivé. Plus d'un est normal : un ajustement de durée de vie utilise les bursts et le bruit de fond.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4190" />
@@ -35806,17 +35806,17 @@ Téléchargez l'archive ZIP officielle et sélectionnez l'exécutable
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4398" />
             <source>Index into the bursts listed for the state-path plot (all bursts, or only those with a decoded transition).</source>
-            <translation>Indice dans les salves listées pour le tracé de trajet des états (toutes les salves, ou seulement celles avec une transition décodée).</translation>
+            <translation>Indice dans les bursts listés pour le tracé de trajet des états (tous les bursts, ou seulement ceux avec une transition décodée).</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4400" />
             <source>Index of the burst file whose decay is shown (0 is the first).</source>
-            <translation>Indice du fichier de salves dont le déclin est affiché (0 pour le premier).</translation>
+            <translation>Indice du fichier de bursts dont le déclin est affiché (0 pour le premier).</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4401" />
             <source>Index of the burst shown in the inspected-burst plot (all bursts of all loaded files).</source>
-            <translation>Indice de la salve affichée dans le tracé de salve inspectée (toutes les salves de tous les fichiers chargés).</translation>
+            <translation>Indice du burst affiché dans le tracé de burst inspecté (tous les bursts de tous les fichiers chargés).</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4403" />
@@ -36184,7 +36184,7 @@ aux distributions qui se chevauchent.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4558" />
             <source>It fits a mixture to the stoichiometry and labels every burst donor-only, acceptor-only or doubly labelled — &lt;b&gt;no hand-drawn gates&lt;/b&gt;, so nobody has to defend where a box was put. α comes from the donor-only bursts, δ from the acceptor-only ones, γ and β from the doubly labelled.&lt;br/&gt;&lt;br/&gt;Then it repeats, because the classification depends on the factors it is looking for. Two or three passes is normal.</source>
-            <translation>Il ajuste un mélange à la stœchiométrie et étiquette chaque salve comme donneur seul, accepteur seul ou doublement marquée — &lt;b&gt;sans portes tracées à la main&lt;/b&gt;, donc personne n'a à défendre l'emplacement d'une boîte. α provient des salves donneur seul, δ des salves accepteur seul, γ et β des salves doublement marquées.&lt;br/&gt;&lt;br/&gt;Il recommence ensuite, car la classification dépend des facteurs qu'il cherche. Deux ou trois passages sont normaux.</translation>
+            <translation>Il ajuste un mélange à la stœchiométrie et étiquette chaque burst comme donneur seul, accepteur seul ou doublement marqué — &lt;b&gt;sans portes tracées à la main&lt;/b&gt;, donc personne n'a à défendre l'emplacement d'une boîte. α provient des bursts donneur seul, δ des bursts accepteur seul, γ et β des bursts doublement marqués.&lt;br/&gt;&lt;br/&gt;Il recommence ensuite, car la classification dépend des facteurs qu'il cherche. Deux ou trois passages sont normaux.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4559" />
@@ -36379,12 +36379,12 @@ aux distributions qui se chevauchent.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4622" />
             <source>Keep only photons that follow the previous one within the maximum: the burst photons.</source>
-            <translation>Ne conserver que les photons qui suivent le précédent dans le maximum : les photons des salves.</translation>
+            <translation>Ne conserver que les photons qui suivent le précédent dans le maximum : les photons des bursts.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4623" />
             <source>Keep only photons whose next selected photon follows within the gap below: the photons of bursts. With Invert, keep the isolated photons between them instead: a background decay from the same measurement.</source>
-            <translation>Ne conserver que les photons dont le photon sélectionné suivant arrive dans l'intervalle ci-dessous : les photons des salves. Avec Inverser, conserver à la place les photons isolés entre elles : un déclin de fond issu de la même mesure.</translation>
+            <translation>Ne conserver que les photons dont le photon sélectionné suivant arrive dans l'intervalle ci-dessous : les photons des bursts. Avec Inverser, conserver à la place les photons isolés entre les bursts : un déclin de fond issu de la même mesure.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4624" />
@@ -36429,7 +36429,7 @@ aux distributions qui se chevauchent.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4639" />
             <source>Keep the photons whose next selected photon is at least the gap away: the background between bursts.</source>
-            <translation>Conserver les photons dont le photon sélectionné suivant est au moins à l'écart : le fond entre les salves.</translation>
+            <translation>Conserver les photons dont le photon sélectionné suivant est au moins à l'écart : le fond entre les bursts.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4640" />
@@ -36594,7 +36594,7 @@ aux distributions qui se chevauchent.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4688" />
             <source>Lag between bursts (ms)</source>
-            <translation>Délai entre salves (ms)</translation>
+            <translation>Délai entre bursts (ms)</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4689" />
@@ -36659,7 +36659,7 @@ aux distributions qui se chevauchent.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4711" />
             <source>Largest number of original bursts one fused burst may contain (0 = no limit). Caps runaway chains in dense data.</source>
-            <translation>Plus grand nombre de salves d'origine qu'une salve fusionnée peut contenir (0 = sans limite). Limite les chaînes incontrôlées dans les données denses.</translation>
+            <translation>Plus grand nombre de bursts d'origine qu'un burst fusionné peut contenir (0 = sans limite). Limite les chaînes incontrôlées dans les données denses.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4714" />
@@ -37080,7 +37080,7 @@ aux distributions qui se chevauchent.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4891" />
             <source>List only bursts with at least one decoded transition.</source>
-            <translation>Ne lister que les salves avec au moins une transition décodée.</translation>
+            <translation>Ne lister que les bursts avec au moins une transition décodée.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4892" />
@@ -37565,7 +37565,7 @@ aux distributions qui se chevauchent.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5101" />
             <source>Look at one burst</source>
-            <translation>Regarder une salve</translation>
+            <translation>Regarder un burst</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5102" />
@@ -37670,12 +37670,12 @@ aux distributions qui se chevauchent.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5131" />
             <source>Lower edge of the background tail fit, in milliseconds. This is the judgement call in a background estimate: too small and bursts are fitted as background, so the rate comes out too high. Drag the shaded band in the Inter-photon time plot instead if you prefer — it is the same setting.</source>
-            <translation>Bord inférieur de l'ajustement de la queue de fond, en millisecondes. C'est le point de jugement d'une estimation du fond : trop petit, et les salves sont ajustées comme du fond, donc le taux sort trop élevé. Faites plutôt glisser la bande ombrée dans le tracé des temps inter-photons — c'est le même réglage.</translation>
+            <translation>Bord inférieur de l'ajustement de la queue de fond, en millisecondes. C'est le point de jugement d'une estimation du fond : trop petit, et les bursts sont ajustés comme du fond, donc le taux sort trop élevé. Faites plutôt glisser la bande ombrée dans le tracé des temps inter-photons — c'est le même réglage.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5133" />
             <source>Lower edge of the mean-micro-time axis, in nanoseconds. Bursts outside the axis are excluded and counted.</source>
-            <translation>Bord inférieur de l'axe du micro-temps moyen, en nanosecondes. Les salves hors de l'axe sont exclues et comptées.</translation>
+            <translation>Bord inférieur de l'axe du micro-temps moyen, en nanosecondes. Les bursts hors de l'axe sont exclus et comptés.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5135" />
@@ -38255,7 +38255,7 @@ aux distributions qui se chevauchent.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5439" />
             <source>Micro-time of the IRF's rising edge, from the pooled non-burst photons.</source>
-            <translation>Micro-temps du front montant de la FRI, à partir des photons hors salves réunis.</translation>
+            <translation>Micro-temps du front montant de la FRI, à partir des photons hors bursts réunis.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5452" />
@@ -38315,7 +38315,7 @@ aux distributions qui se chevauchent.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5478" />
             <source>Min photons / burst</source>
-            <translation>Photons min / salve</translation>
+            <translation>Photons min / burst</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5564" />
@@ -38510,7 +38510,7 @@ aux distributions qui se chevauchent.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5572" />
             <source>Most of a confocal acquisition contains &lt;b&gt;no molecule in the focus&lt;/b&gt;. Those non-burst periods are usually discarded — but they are a scatter and background measurement sitting in the file you already have.&lt;br/&gt;&lt;br/&gt;One pass over them gives, per detector, both a background rate and an &lt;b&gt;IRF&lt;/b&gt;. No scatter cuvette, no buffer-only run, and no chance the IRF was measured under different conditions than the data. Seven steps.</source>
-            <translation>La plus grande partie d'une acquisition confocale ne contient &lt;b&gt;aucune molécule dans le foyer&lt;/b&gt;. Ces périodes hors salves sont en général écartées — mais ce sont des mesures de diffusion et de fond qui se trouvent déjà dans le fichier que vous avez.&lt;br/&gt;&lt;br/&gt;Un passage sur elles donne, par détecteur, à la fois un taux de fond et une &lt;b&gt;FRI&lt;/b&gt;. Pas de cuvette de diffusion, pas de mesure du seul tampon, et aucun risque que la FRI ait été mesurée dans des conditions différentes de celles des données. Sept étapes.</translation>
+            <translation>La plus grande partie d'une acquisition confocale ne contient &lt;b&gt;aucune molécule dans le foyer&lt;/b&gt;. Ces périodes hors bursts sont en général écartées — mais ce sont des mesures de diffusion et de fond qui se trouvent déjà dans le fichier que vous avez.&lt;br/&gt;&lt;br/&gt;Un passage sur elles donne, par détecteur, à la fois un taux de fond et une &lt;b&gt;FRI&lt;/b&gt;. Pas de cuvette de diffusion, pas de mesure du seul tampon, et aucun risque que la FRI ait été mesurée dans des conditions différentes de celles des données. Sept étapes.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5573" />
@@ -38930,12 +38930,12 @@ aux distributions qui se chevauchent.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5796" />
             <source>Non-burst</source>
-            <translation>Hors salves</translation>
+            <translation>Hors bursts</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5797" />
             <source>Non-burst photons the IRF and the background were taken from.</source>
-            <translation>Photons hors salves à partir desquels la FRI et le fond ont été prélevés.</translation>
+            <translation>Photons hors bursts à partir desquels la FRI et le fond ont été prélevés.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5807" />
@@ -38985,7 +38985,7 @@ aux distributions qui se chevauchent.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5829" />
             <source>Now look at where the dotted line sits. On a dilute sample the curve stays above any sensible threshold out to &lt;i&gt;tens of milliseconds&lt;/i&gt; — the molecule really is the same one, because there is hardly anyone else in the sample.&lt;br/&gt;&lt;br/&gt;Fusing on that would be right about the molecule and ruinous for the burst. A burst on disk is one &lt;code&gt;(first photon, last photon)&lt;/code&gt; interval, so bridging a 70 ms gap puts 70 ms of &lt;b&gt;background&lt;/b&gt; inside the burst.&lt;br/&gt;&lt;br/&gt;This box stops that. The probability answers &lt;i&gt;“same molecule?”&lt;/i&gt;; this answers &lt;i&gt;“at what cost?”&lt;/i&gt;. Leave it at 10 ms unless you know why not — on the demo the gaps are under 3 ms, so it never binds.</source>
-            <translation>Regardez maintenant où se place la ligne pointillée. Sur un échantillon dilué, la courbe reste au-dessus de tout seuil raisonnable jusqu'à &lt;i&gt;des dizaines de millisecondes&lt;/i&gt; — la molécule est bien la même, car il y a presque personne d'autre dans l'échantillon.&lt;br/&gt;&lt;br/&gt;Fusionner sur cette base serait juste pour la molécule et ruineux pour la salve. Une salve sur le disque est un intervalle &lt;code&gt;(premier photon, dernier photon)&lt;/code&gt;, donc franchir un intervalle de 70 ms place 70 ms de &lt;b&gt;fond&lt;/b&gt; à l'intérieur de la salve.&lt;br/&gt;&lt;br/&gt;Cette case l'empêche. La probabilité répond à &lt;i&gt;“même molécule ?”&lt;/i&gt; ; ceci répond à &lt;i&gt;“à quel prix ?”&lt;/i&gt;. Laissez-la à 10 ms sauf si vous savez pourquoi non — sur la démo les intervalles sont inférieurs à 3 ms, donc elle ne joue jamais.</translation>
+            <translation>Regardez maintenant où se place la ligne pointillée. Sur un échantillon dilué, la courbe reste au-dessus de tout seuil raisonnable jusqu'à &lt;i&gt;des dizaines de millisecondes&lt;/i&gt; — la molécule est bien la même, car il y a presque personne d'autre dans l'échantillon.&lt;br/&gt;&lt;br/&gt;Fusionner sur cette base serait juste pour la molécule et ruineux pour le burst. Un burst sur le disque est un intervalle &lt;code&gt;(premier photon, dernier photon)&lt;/code&gt;, donc franchir un intervalle de 70 ms place 70 ms de &lt;b&gt;fond&lt;/b&gt; à l'intérieur du burst.&lt;br/&gt;&lt;br/&gt;Cette case l'empêche. La probabilité répond à &lt;i&gt;“même molécule ?”&lt;/i&gt; ; ceci répond à &lt;i&gt;“à quel prix ?”&lt;/i&gt;. Laissez-la à 10 ms sauf si vous savez pourquoi non — sur la démo les intervalles sont inférieurs à 3 ms, donc elle ne joue jamais.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5830" />
@@ -39315,7 +39315,7 @@ aux distributions qui se chevauchent.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5982" />
             <source>One burst file per ligand concentration. All of them are histogrammed and fitted **together**, with the populations held at one shared position and width — only their amounts are free. That is what makes the amounts comparable between concentrations.</source>
-            <translation>Un fichier de salves par concentration de ligand. Toutes sont histogrammées et ajustées **ensemble**, avec les populations maintenues à une position et une largeur communes — seules leurs quantités sont libres. C'est ce qui rend les quantités comparables d'une concentration à l'autre.</translation>
+            <translation>Un fichier de bursts par concentration de ligand. Toutes sont histogrammées et ajustées **ensemble**, avec les populations maintenues à une position et une largeur communes — seules leurs quantités sont libres. C'est ce qui rend les quantités comparables d'une concentration à l'autre.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5983" />
@@ -39385,7 +39385,7 @@ aux distributions qui se chevauchent.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5997" />
             <source>One lifetime per burst</source>
-            <translation>Une durée de vie par salve</translation>
+            <translation>Une durée de vie par burst</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5998" />
@@ -39480,7 +39480,7 @@ aux distributions qui se chevauchent.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6015" />
             <source>One row per detector: its channel definition, the bursts without photons and the count agreement against the burst table.</source>
-            <translation>Une ligne par détecteur : sa définition de voie, les salves sans photon et l'accord des comptages avec la table des salves.</translation>
+            <translation>Une ligne par détecteur : sa définition de voie, les bursts sans photon et l'accord des comptages avec la table des bursts.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6016" />
@@ -39725,7 +39725,7 @@ aux distributions qui se chevauchent.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6069" />
             <source>Only bursts inside this stoichiometry band enter the E histogram — the gate that removes donor-only and acceptor-only species.</source>
-            <translation>Seules les salves dans cette bande de stœchiométrie entrent dans l'histogramme E — la porte qui retire les espèces donneur seul et accepteur seul.</translation>
+            <translation>Seuls les bursts dans cette bande de stœchiométrie entrent dans l'histogramme E — la porte qui retire les espèces donneur seul et accepteur seul.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6071" />
@@ -39975,7 +39975,7 @@ aux distributions qui se chevauchent.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6150" />
             <source>Open the &lt;b&gt;HMM&lt;/b&gt; tab, then &lt;b&gt;Compute HMM&lt;/b&gt;: the model assigns every bin to a state (dimmest first) and writes burst IDs, traces and histograms beside the file.</source>
-            <translation>Ouvrez l'onglet &lt;b&gt;HMM&lt;/b&gt;, puis &lt;b&gt;Calculer HMM&lt;/b&gt; : le modèle attribue chaque case à un état (le plus faible en premier) et écrit les identifiants de salves, les traces et les histogrammes à côté du fichier.</translation>
+            <translation>Ouvrez l'onglet &lt;b&gt;HMM&lt;/b&gt;, puis &lt;b&gt;Calculer HMM&lt;/b&gt; : le modèle attribue chaque case à un état (le plus faible en premier) et écrit les identifiants de bursts, les traces et les histogrammes à côté du fichier.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6151" />
@@ -40460,7 +40460,7 @@ aux distributions qui se chevauchent.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6367" />
             <source>PIE/micro-time windows used to regenerate the burst columns.</source>
-            <translation>Fenêtres PIE/micro-temps utilisées pour régénérer les colonnes de salves.</translation>
+            <translation>Fenêtres PIE/micro-temps utilisées pour régénérer les colonnes de bursts.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6374" />
@@ -40490,7 +40490,7 @@ aux distributions qui se chevauchent.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6389" />
             <source>P_same(tau) = 1 - 1/G(tau) from the burst arrival times. The dashed line is the threshold, the dotted line the gap actually fused up to.</source>
-            <translation>P_même(tau) = 1 - 1/G(tau) à partir des temps d'arrivée des salves. La ligne en pointillés est le seuil, la ligne pointillée fine le retard jusqu'auquel on a réellement fusionné.</translation>
+            <translation>P_même(tau) = 1 - 1/G(tau) à partir des temps d'arrivée des bursts. La ligne en pointillés est le seuil, la ligne pointillée fine le retard jusqu'auquel on a réellement fusionné.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6390" />
@@ -40795,7 +40795,7 @@ aux distributions qui se chevauchent.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6504" />
             <source>Per-burst fluorescence-averaged donor lifetime in presence of the acceptor (ns). Optional, and powerful: it puts every burst on the E-tau plot, lets the static FRET line determine gamma from a single population, and turns the off-line offset into a dynamics test. Type to filter the list.</source>
-            <translation>Durée de vie moyenne du donneur, moyennée en fluorescence par salve en présence de l'accepteur (ns). Facultatif, et puissant : il place chaque salve sur le tracé E-τ, permet à la ligne FRET statique de déterminer gamma à partir d'une seule population, et transforme le décalage hors ligne en test de dynamique. Saisissez pour filtrer la liste.</translation>
+            <translation>Durée de vie moyenne du donneur, moyennée en fluorescence par burst en présence de l'accepteur (ns). Facultatif, et puissant : il place chaque burst sur le tracé E-τ, permet à la ligne FRET statique de déterminer gamma à partir d'une seule population, et transforme le décalage hors ligne en test de dynamique. Saisissez pour filtrer la liste.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6508" />
@@ -40915,7 +40915,7 @@ aux distributions qui se chevauchent.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6589" />
             <source>Photon time added before and after each burst before correlation.</source>
-            <translation>Temps de photon ajouté avant et après chaque salve avant la corrélation.</translation>
+            <translation>Temps de photon ajouté avant et après chaque burst avant la corrélation.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6597" />
@@ -40935,7 +40935,7 @@ aux distributions qui se chevauchent.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6607" />
             <source>Photons in bursts, excluded from the estimate.</source>
-            <translation>Photons dans les salves, exclus de l'estimation.</translation>
+            <translation>Photons dans les bursts, exclus de l'estimation.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6609" />
@@ -40945,12 +40945,12 @@ aux distributions qui se chevauchent.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6610" />
             <source>Photons per burst</source>
-            <translation>Photons par salve</translation>
+            <translation>Photons par burst</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6611" />
             <source>Photons per burst and number of bursts decide everything about whether the rates come back. Two limits you cannot argue with:&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Too fast&lt;/b&gt; — exchange quicker than the interphoton time is invisible. At 50 kHz detected, that is about 20 µs.&lt;br/&gt;&lt;b&gt;Too slow&lt;/b&gt; — exchange slower than a burst leaves no transition &lt;i&gt;inside&lt;/i&gt; a burst to see, and a static mixture will fit better.&lt;br/&gt;&lt;br/&gt;Set these to what your real measurement gives you.</source>
-            <translation>Le nombre de photons par salve et le nombre de salves déterminent tout quant à la récupération des taux. Deux limites qu'on ne peut pas contester :&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Trop rapide&lt;/b&gt; — un échange plus rapide que le temps inter-photon est invisible. À 50 kHz détectés, cela représente environ 20 µs.&lt;br/&gt;&lt;b&gt;Trop lent&lt;/b&gt; — un échange plus lent qu'une salve ne laisse aucune transition &lt;i&gt;à l'intérieur&lt;/i&gt; d'une salve à voir, et un mélange statique s'ajustera mieux.&lt;br/&gt;&lt;br/&gt;Réglez-les sur ce que donne votre mesure réelle.</translation>
+            <translation>Le nombre de photons par burst et le nombre de bursts déterminent tout quant à la récupération des taux. Deux limites qu'on ne peut pas contester :&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Trop rapide&lt;/b&gt; — un échange plus rapide que le temps inter-photon est invisible. À 50 kHz détectés, cela représente environ 20 µs.&lt;br/&gt;&lt;b&gt;Trop lent&lt;/b&gt; — un échange plus lent qu'un burst ne laisse aucune transition &lt;i&gt;à l'intérieur&lt;/i&gt; d'un burst à voir, et un mélange statique s'ajustera mieux.&lt;br/&gt;&lt;br/&gt;Réglez-les sur ce que donne votre mesure réelle.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6616" />
@@ -41365,7 +41365,7 @@ aux distributions qui se chevauchent.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6762" />
             <source>Point it at bursts</source>
-            <translation>Indiquez-lui les salves</translation>
+            <translation>Indiquez-lui les bursts</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6590" />
@@ -41520,12 +41520,12 @@ aux distributions qui se chevauchent.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6847" />
             <source>Prepare a burst folder for MFD analysis.</source>
-            <translation>Préparer un dossier de salves pour l'analyse MFD.</translation>
+            <translation>Préparer un dossier de bursts pour l'analyse MFD.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6848" />
             <source>Prepare a burst folder for multiparameter-fluorescence (MFD) analysis: resolve photon sources, verify channel counts, compute mean micro times, and inspect the preparation report.</source>
-            <translation>Préparer un dossier de salves pour l'analyse de fluorescence multiparamétrique (MFD) : résoudre les sources de photons, vérifier les comptages par voie, calculer les micro-temps moyens et inspecter le rapport de préparation.</translation>
+            <translation>Préparer un dossier de bursts pour l'analyse de fluorescence multiparamétrique (MFD) : résoudre les sources de photons, vérifier les comptages par voie, calculer les micro-temps moyens et inspecter le rapport de préparation.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6849" />
@@ -41755,7 +41755,7 @@ aux distributions qui se chevauchent.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6900" />
             <source>Press &lt;b&gt;Fit bursts&lt;/b&gt;.</source>
-            <translation>Appuyez sur &lt;b&gt;Ajuster les salves&lt;/b&gt;.</translation>
+            <translation>Appuyez sur &lt;b&gt;Ajuster les bursts&lt;/b&gt;.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6901" />
@@ -41850,7 +41850,7 @@ aux distributions qui se chevauchent.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6923" />
             <source>Press &lt;b&gt;Next&lt;/b&gt; to open 4. Burst search.</source>
-            <translation>Appuyez sur &lt;b&gt;Suivant&lt;/b&gt; pour ouvrir 4. Recherche de salves.</translation>
+            <translation>Appuyez sur &lt;b&gt;Suivant&lt;/b&gt; pour ouvrir 4. Recherche de bursts.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6924" />
@@ -41980,7 +41980,7 @@ aux distributions qui se chevauchent.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6945" />
             <source>Press &lt;b&gt;Run FCS&lt;/b&gt;. Every ticked burst is correlated for every ticked pair (8 bursts x 3 pairs = 24 curves) with the multi-tau settings of the &lt;b&gt;Settings&lt;/b&gt; tab.</source>
-            <translation>Appuyez sur &lt;b&gt;Lancer FCS&lt;/b&gt;. Chaque salve cochée est corrélée pour chaque paire cochée (8 salves x 3 paires = 24 courbes) avec les réglages multi-tau de l'onglet &lt;b&gt;Réglages&lt;/b&gt;.</translation>
+            <translation>Appuyez sur &lt;b&gt;Lancer FCS&lt;/b&gt;. Chaque burst coché est corrélé pour chaque paire cochée (8 bursts x 3 paires = 24 courbes) avec les réglages multi-tau de l'onglet &lt;b&gt;Réglages&lt;/b&gt;.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6946" />
@@ -43174,7 +43174,7 @@ Expose l'outil de ligne de commande ProteinMC via la CLI unifiée de ChiSurf.</t
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7404" />
             <source>Read starting values off this measurement: the crosstalk from where the donor-only population sits, the donor lifetime from its mean micro time, the donor-only fraction from its share of the bursts, and one distance per state spread over the FRET population. Use it when a fit has settled somewhere that plainly does not describe the data — six free parameters over a multi-modal objective end up where their start point's basin takes them. Parameters you have fixed are left alone.</source>
-            <translation>Lire les valeurs de départ à partir de cette mesure : la diaphonie à partir de la position de la population donneur seul, la durée de vie du donneur à partir de son micro-temps moyen, la fraction donneur seul à partir de sa part des salves, et une distance par état répartie sur la population FRET. À utiliser lorsqu'un ajustement s'est arrêté quelque part qui ne décrit manifestement pas les données — six paramètres libres sur une fonction multimodale finissent là où les mène le bassin de leur point de départ. Les paramètres que vous avez fixés sont laissés intacts.</translation>
+            <translation>Lire les valeurs de départ à partir de cette mesure : la diaphonie à partir de la position de la population donneur seul, la durée de vie du donneur à partir de son micro-temps moyen, la fraction donneur seul à partir de sa part des bursts, et une distance par état répartie sur la population FRET. À utiliser lorsqu'un ajustement s'est arrêté quelque part qui ne décrit manifestement pas les données — six paramètres libres sur une fonction multimodale finissent là où les mène le bassin de leur point de départ. Les paramètres que vous avez fixés sont laissés intacts.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7405" />
@@ -43269,7 +43269,7 @@ Expose l'outil de ligne de commande ProteinMC via la CLI unifiée de ChiSurf.</t
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7430" />
             <source>Read the selected photons and burst gates in a background worker.</source>
-            <translation>Lire les photons sélectionnés et les portes de salves dans un processus de travail en arrière-plan.</translation>
+            <translation>Lire les photons sélectionnés et les portes de bursts dans un processus de travail en arrière-plan.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7431" />
@@ -44036,7 +44036,7 @@ Détecteur : {name}. Utilisez la queue enregistrée sans interface, ou inspectez
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7757" />
             <source>Replace working inputs with a reproducible real PTU/BUR demo in the settings cache: 16 bursts of 1000 photons, generated lifetime2ns and32ps clock. Press Auto IRF/background separately; saved measurement files are unchanged.</source>
-            <translation>Remplacer les entrées de travail par une démo PTU/BUR reproductible dans le cache des réglages : 16 salves de 1000 photons, durée de vie générée de 2 ns et horloge de 32 ps. Appuyez séparément sur FRI/fond automatiques ; les fichiers de mesure enregistrés ne sont pas modifiés.</translation>
+            <translation>Remplacer les entrées de travail par une démo PTU/BUR reproductible dans le cache des réglages : 16 bursts de 1000 photons, durée de vie générée de 2 ns et horloge de 32 ps. Appuyez séparément sur FRI/fond automatiques ; les fichiers de mesure enregistrés ne sont pas modifiés.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7758" />
@@ -44211,7 +44211,7 @@ Détecteur : {name}. Utilisez la queue enregistrée sans interface, ou inspectez
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7821" />
             <source>Resolve the burst folder and detector definition from a burst workflow context.</source>
-            <translation>Résoudre le dossier de salves et la définition du détecteur depuis le contexte de flux de travail de salves.</translation>
+            <translation>Résoudre le dossier de bursts et la définition du détecteur depuis le contexte de flux de travail de bursts.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7825" />
@@ -44346,7 +44346,7 @@ Détecteur : {name}. Utilisez la queue enregistrée sans interface, ou inspectez
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7904" />
             <source>Return the burst-fusion workflow contract (methods, payloads, side effects).</source>
-            <translation>Renvoie le contrat du flux de travail de fusion de salves (méthodes, charges utiles, effets de bord).</translation>
+            <translation>Renvoie le contrat du flux de travail de fusion de bursts (méthodes, charges utiles, effets de bord).</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7910" />
@@ -45466,7 +45466,7 @@ Détecteur : {name}. Utilisez la queue enregistrée sans interface, ou inspectez
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8396" />
             <source>Select &lt;b&gt;2. Burst Selection&lt;/b&gt;.</source>
-            <translation>Sélectionnez &lt;b&gt;2. Sélection des salves&lt;/b&gt;.</translation>
+            <translation>Sélectionnez &lt;b&gt;2. Sélection des bursts&lt;/b&gt;.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8397" />
@@ -46111,7 +46111,7 @@ Détecteur : {name}. Utilisez la queue enregistrée sans interface, ou inspectez
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8618" />
             <source>Shortest inter-burst lag the correlation is evaluated at.</source>
-            <translation>Plus petit retard inter-salves auquel la corrélation est évaluée.</translation>
+            <translation>Plus petit retard inter-bursts auquel la corrélation est évaluée.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8619" />
@@ -46836,7 +46836,7 @@ Détecteur : {name}. Utilisez la queue enregistrée sans interface, ou inspectez
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8905" />
             <source>Split the fit by the per-photon states of an H2MM run of the same burst folder.</source>
-            <translation>Découper l'ajustement selon les états par photon d'une exécution H2MM du même dossier de salves.</translation>
+            <translation>Découper l'ajustement selon les états par photon d'une exécution H2MM du même dossier de bursts.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8907" />
@@ -47451,7 +47451,7 @@ Détecteur : {name}. Utilisez la queue enregistrée sans interface, ou inspectez
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9177" />
             <source>Synthetic demo: 16 bursts, 1000 photons each; input lifetime 2 ns. Press Auto IRF/background to fit.</source>
-            <translation>Démo synthétique : 16 salves, 1000 photons chacune ; durée de vie d'entrée 2 ns. Appuyez sur FRI/fond automatiques pour ajuster.</translation>
+            <translation>Démo synthétique : 16 bursts, 1000 photons chacun ; durée de vie d'entrée 2 ns. Appuyez sur FRI/fond automatiques pour ajuster.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9182" />
@@ -47767,7 +47767,7 @@ ou d'imagerie de longue durée, qu'il rend plus faciles à analyser ensuite.</tr
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9296" />
             <source>The 1D histogram of one burst feature.</source>
-            <translation>L'histogramme 1-D d'une caractéristique de salve.</translation>
+            <translation>L'histogramme 1-D d'une caractéristique de burst.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9297" />
@@ -47792,7 +47792,7 @@ ou d'imagerie de longue durée, qu'il rend plus faciles à analyser ensuite.</tr
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9303" />
             <source>The &lt;b&gt;Curves&lt;/b&gt; list shows every curve with its fitted diffusion time. &lt;b&gt;Click a row&lt;/b&gt; to show that burst: the white line is the correlation, the red line its single-component diffusion fit. The filter box above the list narrows it by file or pair name.</source>
-            <translation>La liste &lt;b&gt;Courbes&lt;/b&gt; montre chaque courbe avec son temps de diffusion ajusté. &lt;b&gt;Cliquez sur une ligne&lt;/b&gt; pour afficher cette salve : la ligne blanche est la corrélation, la ligne rouge son ajustement de diffusion à une composante. La zone de filtre au-dessus de la liste la restreint par nom de fichier ou de paire.</translation>
+            <translation>La liste &lt;b&gt;Courbes&lt;/b&gt; montre chaque courbe avec son temps de diffusion ajusté. &lt;b&gt;Cliquez sur une ligne&lt;/b&gt; pour afficher ce burst : la ligne blanche est la corrélation, la ligne rouge son ajustement de diffusion à une composante. La zone de filtre au-dessus de la liste la restreint par nom de fichier ou de paire.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9304" />
@@ -47802,7 +47802,7 @@ ou d'imagerie de longue durée, qu'il rend plus faciles à analyser ensuite.</tr
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9305" />
             <source>The &lt;b&gt;Detectors&lt;/b&gt; table gives each detector's &lt;b&gt;count agreement&lt;/b&gt;: the fraction of bursts whose count, recomputed from the photons, equals the &lt;code&gt;.bur&lt;/code&gt; column. &lt;b&gt;ok&lt;/b&gt; needs 0.98.&lt;br/&gt;&lt;br/&gt;An &lt;b&gt;UNVERIFIED&lt;/b&gt; detector would put photons under the wrong colour; the MFD fit refuses it. Record the detectors in the analysis manifest, or pass them explicitly, and prepare again. The &lt;b&gt;Photon sources&lt;/b&gt; and &lt;b&gt;Folder summary&lt;/b&gt; tables and the report below say the rest.</source>
-            <translation>Le tableau &lt;b&gt;Détecteurs&lt;/b&gt; donne à chaque détecteur son &lt;b&gt;accord de comptage&lt;/b&gt; : la fraction des salves dont le comptage, recalculé à partir des photons, est égal à la colonne &lt;code&gt;.bur&lt;/code&gt;. &lt;b&gt;ok&lt;/b&gt; exige 0,98.&lt;br/&gt;&lt;br/&gt;Un détecteur &lt;b&gt;NON VÉRIFIÉ&lt;/b&gt; placerait des photons sous la mauvaise couleur ; l'ajustement MFD le refuse. Enregistrez les détecteurs dans le manifeste d'analyse, ou passez-les explicitement, puis préparez à nouveau. Les tableaux &lt;b&gt;Sources de photons&lt;/b&gt; et &lt;b&gt;Résumé du dossier&lt;/b&gt; et le rapport ci-dessous disent le reste.</translation>
+            <translation>Le tableau &lt;b&gt;Détecteurs&lt;/b&gt; donne à chaque détecteur son &lt;b&gt;accord de comptage&lt;/b&gt; : la fraction des bursts dont le comptage, recalculé à partir des photons, est égal à la colonne &lt;code&gt;.bur&lt;/code&gt;. &lt;b&gt;ok&lt;/b&gt; exige 0,98.&lt;br/&gt;&lt;br/&gt;Un détecteur &lt;b&gt;NON VÉRIFIÉ&lt;/b&gt; placerait des photons sous la mauvaise couleur ; l'ajustement MFD le refuse. Enregistrez les détecteurs dans le manifeste d'analyse, ou passez-les explicitement, puis préparez à nouveau. Les tableaux &lt;b&gt;Sources de photons&lt;/b&gt; et &lt;b&gt;Résumé du dossier&lt;/b&gt; et le rapport ci-dessous disent le reste.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9306" />
@@ -48112,7 +48112,7 @@ ou d'imagerie de longue durée, qu'il rend plus faciles à analyser ensuite.</tr
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9376" />
             <source>The TTTR files searched by Run, in order. Click a row to show that file in the plots and the bursts table; Delete removes it. Drop files or folders on the window to add them.</source>
-            <translation>Les fichiers TTTR parcourus par Exécuter, dans l'ordre. Cliquez sur une ligne pour afficher ce fichier dans les tracés et la table des salves ; Supprimer le retire. Déposez des fichiers ou des dossiers sur la fenêtre pour en ajouter.</translation>
+            <translation>Les fichiers TTTR parcourus par Exécuter, dans l'ordre. Cliquez sur une ligne pour afficher ce fichier dans les tracés et la table des bursts ; Supprimer le retire. Déposez des fichiers ou des dossiers sur la fenêtre pour en ajouter.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9377" />
@@ -48332,12 +48332,12 @@ ou d'imagerie de longue durée, qu'il rend plus faciles à analyser ensuite.</tr
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9433" />
             <source>The burst search already has the converted file and the setup. One habit worth changing: &lt;b&gt;search permissively and cut on burst size afterwards&lt;/b&gt;; a size cut inside the search biases which molecules you ever see.</source>
-            <translation>La recherche de salves dispose déjà du fichier converti et de la configuration. Une habitude à changer : &lt;b&gt;chercher de façon permissive et couper ensuite sur la taille des salves&lt;/b&gt; ; une coupure de taille à l'intérieur de la recherche biaise les molécules que vous voyez.</translation>
+            <translation>La recherche de bursts dispose déjà du fichier converti et de la configuration. Une habitude à changer : &lt;b&gt;chercher de façon permissive et couper ensuite sur la taille des bursts&lt;/b&gt; ; une coupure de taille à l'intérieur de la recherche biaise les molécules que vous voyez.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9434" />
             <source>The burst search, from tttrlib's registry. Changing it starts the parameters from that search's defaults.</source>
-            <translation>La recherche de salves, issue du registre de tttrlib. La modifier fait démarrer les paramètres sur les valeurs par défaut de cette recherche.</translation>
+            <translation>La recherche de bursts, issue du registre de tttrlib. La modifier fait démarrer les paramètres sur les valeurs par défaut de cette recherche.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9435" />
@@ -48347,7 +48347,7 @@ ou d'imagerie de longue durée, qu'il rend plus faciles à analyser ensuite.</tr
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9436" />
             <source>The burst table's file name; hover a row for the full path.</source>
-            <translation>Le nom de fichier de la table de salves ; survolez une ligne pour le chemin complet.</translation>
+            <translation>Le nom de fichier de la table de bursts ; survolez une ligne pour le chemin complet.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9438" />
@@ -48357,17 +48357,17 @@ ou d'imagerie de longue durée, qu'il rend plus faciles à analyser ensuite.</tr
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9439" />
             <source>The burst-table column histogrammed (the proximity ratio is computed from the green and red photons).</source>
-            <translation>La colonne de la table de salves dont on trace l'histogramme (le rapport de proximité est calculé à partir des photons verts et rouges).</translation>
+            <translation>La colonne de la table de bursts dont on trace l'histogramme (le rapport de proximité est calculé à partir des photons verts et rouges).</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9440" />
             <source>The bursts of the active file (or of the visible window before a run), without the zero separator rows. Click a header to sort.</source>
-            <translation>Les salves du fichier actif (ou de la fenêtre visible avant une exécution), sans les lignes séparatrices à zéro. Cliquez sur un en-tête pour trier.</translation>
+            <translation>Les bursts du fichier actif (ou de la fenêtre visible avant une exécution), sans les lignes séparatrices à zéro. Cliquez sur un en-tête pour trier.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9441" />
             <source>The bursts that pass</source>
-            <translation>Les salves qui passent</translation>
+            <translation>Les bursts qui passent</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9443" />
@@ -48517,7 +48517,7 @@ ou d'imagerie de longue durée, qu'il rend plus faciles à analyser ensuite.</tr
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9485" />
             <source>The correlation curves of every burst and pair. Filter by file or pair name; select one to show it in the plots.</source>
-            <translation>Les courbes de corrélation de chaque salve et paire. Filtrez par nom de fichier ou de paire ; sélectionnez-en une pour l'afficher dans les tracés.</translation>
+            <translation>Les courbes de corrélation de chaque burst et paire. Filtrez par nom de fichier ou de paire ; sélectionnez-en une pour l'afficher dans les tracés.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9487" />
@@ -48567,7 +48567,7 @@ ou d'imagerie de longue durée, qu'il rend plus faciles à analyser ensuite.</tr
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9497" />
             <source>The dashed line is this number; the dotted line is the longest lag that still meets it — the gap that will actually be fused.&lt;br/&gt;&lt;br/&gt;Walk it. Type &lt;b&gt;0.9&lt;/b&gt; and Estimate again: about &lt;b&gt;340&lt;/b&gt; bursts — conservative, some splits left unrepaired. Then &lt;b&gt;0.7&lt;/b&gt;: about &lt;b&gt;300&lt;/b&gt;, which is the truth. Then &lt;b&gt;0.5&lt;/b&gt;: about &lt;b&gt;283&lt;/b&gt;, now &lt;i&gt;below&lt;/i&gt; the truth, because at this burst rate some genuinely different molecules also land within the window.&lt;br/&gt;&lt;br/&gt;That is the whole trade-off, and it is why the curve is on screen rather than a number. On your own data you will not have the 300 — you will have the summary table, which is the next step.</source>
-            <translation>La ligne en pointillés est ce nombre ; la ligne pointillée fine est le plus long retard qui le respecte encore — l'intervalle qui sera effectivement fusionné.&lt;br/&gt;&lt;br/&gt;Parcourez-la. Saisissez &lt;b&gt;0,9&lt;/b&gt; et Estimer à nouveau : environ &lt;b&gt;340&lt;/b&gt; salves — prudent, quelques scissions restent non réparées. Puis &lt;b&gt;0,7&lt;/b&gt; : environ &lt;b&gt;300&lt;/b&gt;, qui est la vérité. Puis &lt;b&gt;0,5&lt;/b&gt; : environ &lt;b&gt;283&lt;/b&gt;, maintenant &lt;i&gt;en dessous&lt;/i&gt; de la vérité, car à ce taux de salves quelques molécules réellement différentes tombent aussi dans la fenêtre.&lt;br/&gt;&lt;br/&gt;C'est tout le compromis, et c'est pourquoi la courbe est affichée plutôt qu'un nombre. Sur vos propres données, vous n'aurez pas les 300 — vous aurez la table récapitulative, qui est l'étape suivante.</translation>
+            <translation>La ligne en pointillés est ce nombre ; la ligne pointillée fine est le plus long retard qui le respecte encore — l'intervalle qui sera effectivement fusionné.&lt;br/&gt;&lt;br/&gt;Parcourez-la. Saisissez &lt;b&gt;0,9&lt;/b&gt; et Estimer à nouveau : environ &lt;b&gt;340&lt;/b&gt; bursts — prudent, quelques scissions restent non réparées. Puis &lt;b&gt;0,7&lt;/b&gt; : environ &lt;b&gt;300&lt;/b&gt;, qui est la vérité. Puis &lt;b&gt;0,5&lt;/b&gt; : environ &lt;b&gt;283&lt;/b&gt;, maintenant &lt;i&gt;en dessous&lt;/i&gt; de la vérité, car à ce taux de bursts quelques molécules réellement différentes tombent aussi dans la fenêtre.&lt;br/&gt;&lt;br/&gt;C'est tout le compromis, et c'est pourquoi la courbe est affichée plutôt qu'un nombre. Sur vos propres données, vous n'aurez pas les 300 — vous aurez la table récapitulative, qui est l'étape suivante.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9499" />
@@ -48887,7 +48887,7 @@ ou d'imagerie de longue durée, qu'il rend plus faciles à analyser ensuite.</tr
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9580" />
             <source>The facts of the whole folder: bursts, photon-index convention, where the mean micro time comes from.</source>
-            <translation>Les faits de tout le dossier : salves, convention des indices de photons, et d'où provient le micro-temps moyen.</translation>
+            <translation>Les faits de tout le dossier : bursts, convention des indices de photons, et d'où provient le micro-temps moyen.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9581" />
@@ -49012,7 +49012,7 @@ ou d'imagerie de longue durée, qu'il rend plus faciles à analyser ensuite.</tr
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9610" />
             <source>The fit needs an IRF and a background. &lt;b&gt;Auto IRF/background&lt;/b&gt; picks the binning and the fit window, estimates a Gaussian IRF and the background from the photons outside the bursts, and fits. A measured IRF and background give better lifetimes.</source>
-            <translation>L'ajustement a besoin d'une FRI et d'un fond. &lt;b&gt;FRI/fond automatiques&lt;/b&gt; choisit le regroupement et la fenêtre d'ajustement, estime une FRI gaussienne et le fond à partir des photons hors salves, puis ajuste. Une FRI et un fond mesurés donnent de meilleures durées de vie.</translation>
+            <translation>L'ajustement a besoin d'une FRI et d'un fond. &lt;b&gt;FRI/fond automatiques&lt;/b&gt; choisit le regroupement et la fenêtre d'ajustement, estime une FRI gaussienne et le fond à partir des photons hors bursts, puis ajuste. Une FRI et un fond mesurés donnent de meilleures durées de vie.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9611" />
@@ -49172,7 +49172,7 @@ ou d'imagerie de longue durée, qu'il rend plus faciles à analyser ensuite.</tr
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9646" />
             <source>The gates keep the bursts inside an E, S and size range; the table, the histogram and the status line follow at once. Lower the S maximum to drop the donor-only bursts.</source>
-            <translation>Les portes retiennent les salves dans une plage d'E, de S et de taille ; le tableau, l'histogramme et la ligne d'état suivent aussitôt. Abaissez le maximum de S pour écarter les salves donneur seul.</translation>
+            <translation>Les portes retiennent les bursts dans une plage d'E, de S et de taille ; le tableau, l'histogramme et la ligne d'état suivent aussitôt. Abaissez le maximum de S pour écarter les bursts donneur seul.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9647" />
@@ -49222,7 +49222,7 @@ ou d'imagerie de longue durée, qu'il rend plus faciles à analyser ensuite.</tr
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9659" />
             <source>The histogram shows one column of the table. &lt;b&gt;E&lt;/b&gt; shows the FRET populations; &lt;b&gt;S&lt;/b&gt; separates donor-only bursts (S near 1) from doubly labelled ones.</source>
-            <translation>L'histogramme montre une colonne du tableau. &lt;b&gt;E&lt;/b&gt; montre les populations FRET ; &lt;b&gt;S&lt;/b&gt; sépare les salves donneur seul (S proche de 1) des salves doublement marquées.</translation>
+            <translation>L'histogramme montre une colonne du tableau. &lt;b&gt;E&lt;/b&gt; montre les populations FRET ; &lt;b&gt;S&lt;/b&gt; sépare les bursts donneur seul (S proche de 1) des bursts doublement marqués.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9660" />
@@ -49367,7 +49367,7 @@ ou d'imagerie de longue durée, qu'il rend plus faciles à analyser ensuite.</tr
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9688" />
             <source>The kernel density runs over the whole photon stream and is sliced per burst afterwards — deliberately, because restricting it to the burst would put an artificial cliff at each boundary and inflate the score for short bursts.&lt;br/&gt;&lt;br/&gt;It takes minutes on a real folder, off the GUI thread, and &lt;b&gt;⏹&lt;/b&gt; stops it. The result is written to a &lt;code&gt;2c4/&lt;/code&gt; companion beside the burst tables, one row per burst, so the browser and ndX can gate on the column.</source>
-            <translation>La densité à noyau porte sur tout le flux de photons et est découpée par salve ensuite — délibérément, car la restreindre à la salve placerait une falaise artificielle à chaque frontière et gonflerait le score des salves courtes.&lt;br/&gt;&lt;br/&gt;Cela prend des minutes sur un vrai dossier, hors du fil de l'interface, et &lt;b&gt;⏹&lt;/b&gt; l'arrête. Le résultat est écrit dans un compagnon &lt;code&gt;2c4/&lt;/code&gt; à côté des tables de salves, une ligne par salve, pour que le navigateur et ndX puissent filtrer sur la colonne.</translation>
+            <translation>La densité à noyau porte sur tout le flux de photons et est découpée par burst ensuite — délibérément, car la restreindre au burst placerait une falaise artificielle à chaque frontière et gonflerait le score des bursts courts.&lt;br/&gt;&lt;br/&gt;Cela prend des minutes sur un vrai dossier, hors du fil de l'interface, et &lt;b&gt;⏹&lt;/b&gt; l'arrête. Le résultat est écrit dans un compagnon &lt;code&gt;2c4/&lt;/code&gt; à côté des tables de bursts, une ligne par burst, pour que le navigateur et ndX puissent filtrer sur la colonne.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9689" />
@@ -49692,7 +49692,7 @@ ou d'imagerie de longue durée, qu'il rend plus faciles à analyser ensuite.</tr
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9767" />
             <source>The multi-tau correlator and the photon window of each burst.</source>
-            <translation>Le corrélateur multi-tau et la fenêtre de photons de chaque salve.</translation>
+            <translation>Le corrélateur multi-tau et la fenêtre de photons de chaque burst.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9769" />
@@ -49762,7 +49762,7 @@ ou d'imagerie de longue durée, qu'il rend plus faciles à analyser ensuite.</tr
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9786" />
             <source>The next step is where the old &lt;i&gt;Burst Search Settings → Microscope&lt;/i&gt; dialog went: the ALEX period, the phase shift, four laser edges and the channel flip. All seven are in the data.</source>
-            <translation>L'étape suivante est là où a abouti l'ancienne boîte &lt;i&gt;Réglages de recherche de salves → Microscope&lt;/i&gt; : la période ALEX, le décalage de phase, les quatre bords laser et l'inversion des voies. Les sept sont dans les données.</translation>
+            <translation>L'étape suivante est là où a abouti l'ancienne boîte &lt;i&gt;Réglages de recherche de bursts → Microscope&lt;/i&gt; : la période ALEX, le décalage de phase, les quatre bords laser et l'inversion des voies. Les sept sont dans les données.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9787" />
@@ -50112,7 +50112,7 @@ ou d'imagerie de longue durée, qu'il rend plus faciles à analyser ensuite.</tr
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9863" />
             <source>The photon files the bursts point into and where each was found.</source>
-            <translation>Les fichiers de photons vers lesquels pointent les salves, et où chacun a été trouvé.</translation>
+            <translation>Les fichiers de photons vers lesquels pointent les bursts, et où chacun a été trouvé.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9864" />
@@ -50122,7 +50122,7 @@ ou d'imagerie de longue durée, qu'il rend plus faciles à analyser ensuite.</tr
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9865" />
             <source>The photon filter switches and the burst-level size cut.</source>
-            <translation>Les commutateurs de filtre de photons et la coupure de taille au niveau de la salve.</translation>
+            <translation>Les commutateurs de filtre de photons et la coupure de taille au niveau du burst.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9866" />
@@ -50192,12 +50192,12 @@ ou d'imagerie de longue durée, qu'il rend plus faciles à analyser ensuite.</tr
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9879" />
             <source>The plot is 2CDE against the burst's proximity ratio. The static population is the horizontal band near &lt;b&gt;10&lt;/b&gt;; dynamic bursts sit above it.&lt;br/&gt;&lt;br/&gt;Three things before you believe a dynamic fraction:&lt;br/&gt;&lt;b&gt;1. The baseline is a statistic, not a constant.&lt;/b&gt; Dim bursts scatter around it far more widely, so a fixed cutoff flags proportionally more of them purely by shot noise. Cut on photon count first.&lt;br/&gt;&lt;b&gt;2. NaN rows are not zeros.&lt;/b&gt; A burst with an empty donor or acceptor stream has no ratio at all; the status line says how many of the bursts were valid.&lt;br/&gt;&lt;b&gt;3. It is a flag, not a rate.&lt;/b&gt; 2CDE says a burst changed — not how fast, how many states, or which way. Select on it, then fit the selection with H2MM or PDA.&lt;br/&gt;&lt;br/&gt;The &lt;b&gt;?&lt;/b&gt; button has the rest.</source>
-            <translation>Le tracé est 2CDE contre le rapport de proximité de la salve. La population statique est la bande horizontale voisine de &lt;b&gt;10&lt;/b&gt; ; les salves dynamiques se situent au-dessus.&lt;br/&gt;&lt;br/&gt;Trois points avant de croire une fraction dynamique :&lt;br/&gt;&lt;b&gt;1. La ligne de base est une statistique, non une constante.&lt;/b&gt; Les salves faibles s'en écartent bien plus largement, donc un seuil fixe signale proportionnellement plus d'entre elles par le seul bruit de grenaille. Coupez d'abord sur le nombre de photons.&lt;br/&gt;&lt;b&gt;2. Les lignes NaN ne sont pas des zéros.&lt;/b&gt; Une salve dont le flux donneur ou accepteur est vide n'a aucun rapport ; la ligne d'état indique combien de salves étaient valides.&lt;br/&gt;&lt;b&gt;3. C'est un indicateur, non un taux.&lt;/b&gt; 2CDE dit qu'une salve a changé — pas à quelle vitesse, combien d'états, ni dans quel sens. Sélectionnez à partir de lui, puis ajustez la sélection avec H2MM ou PDA.&lt;br/&gt;&lt;br/&gt;Le bouton &lt;b&gt;?&lt;/b&gt; donne le reste.</translation>
+            <translation>Le tracé est 2CDE contre le rapport de proximité du burst. La population statique est la bande horizontale voisine de &lt;b&gt;10&lt;/b&gt; ; les bursts dynamiques se situent au-dessus.&lt;br/&gt;&lt;br/&gt;Trois points avant de croire une fraction dynamique :&lt;br/&gt;&lt;b&gt;1. La ligne de base est une statistique, non une constante.&lt;/b&gt; Les bursts faibles s'en écartent bien plus largement, donc un seuil fixe signale proportionnellement plus d'entre eux par le seul bruit de grenaille. Coupez d'abord sur le nombre de photons.&lt;br/&gt;&lt;b&gt;2. Les lignes NaN ne sont pas des zéros.&lt;/b&gt; Un burst dont le flux donneur ou accepteur est vide n'a aucun rapport ; la ligne d'état indique combien de bursts étaient valides.&lt;br/&gt;&lt;b&gt;3. C'est un indicateur, non un taux.&lt;/b&gt; 2CDE dit qu'un burst a changé — pas à quelle vitesse, combien d'états, ni dans quel sens. Sélectionnez à partir de lui, puis ajustez la sélection avec H2MM ou PDA.&lt;br/&gt;&lt;br/&gt;Le bouton &lt;b&gt;?&lt;/b&gt; donne le reste.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9881" />
             <source>The plots show a preview of the visible window. &lt;b&gt;Run&lt;/b&gt; searches every photon of every file and writes the burst tables beside the files (or into a .pto).</source>
-            <translation>Le tracé montre un aperçu de la fenêtre visible. &lt;b&gt;Exécuter&lt;/b&gt; recherche chaque photon de chaque fichier et écrit les tables de salves à côté des fichiers (ou dans un .pto).</translation>
+            <translation>Le tracé montre un aperçu de la fenêtre visible. &lt;b&gt;Exécuter&lt;/b&gt; recherche chaque photon de chaque fichier et écrit les tables de bursts à côté des fichiers (ou dans un .pto).</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9882" />
@@ -50217,7 +50217,7 @@ ou d'imagerie de longue durée, qu'il rend plus faciles à analyser ensuite.</tr
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9886" />
             <source>The pooled lifetime of each state and detector from the last Fit bursts (also written to Info/state_lifetimes.csv).</source>
-            <translation>La durée de vie mise en commun de chaque état et détecteur, issue du dernier Ajuster les salves (également écrite dans Info/state_lifetimes.csv).</translation>
+            <translation>La durée de vie mise en commun de chaque état et détecteur, issue du dernier Ajuster les bursts (également écrite dans Info/state_lifetimes.csv).</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9889" />
@@ -50607,7 +50607,7 @@ ou d'imagerie de longue durée, qu'il rend plus faciles à analyser ensuite.</tr
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9974" />
             <source>The same files the bursts came from</source>
-            <translation>Les mêmes fichiers que ceux dont proviennent les salves</translation>
+            <translation>Les mêmes fichiers que ceux dont proviennent les bursts</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9975" />
@@ -51007,7 +51007,7 @@ ou d'imagerie de longue durée, qu'il rend plus faciles à analyser ensuite.</tr
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10077" />
             <source>The table of &lt;b&gt;burst files&lt;/b&gt; now lists the burst table of the demonstration data, ticked. Below it are the &lt;b&gt;channel pairs&lt;/b&gt;: one auto-correlation per detector (ACF_0, ACF_1) and their cross-correlation (cross_01). A pair is two lists of routing channels, optionally gated in micro time; double-click a cell to edit it.</source>
-            <translation>La table des &lt;b&gt;fichiers de salves&lt;/b&gt; liste maintenant la table de salves des données de démonstration, cochée. En dessous se trouvent les &lt;b&gt;paires de voies&lt;/b&gt; : une auto-corrélation par détecteur (ACF_0, ACF_1) et leur corrélation croisée (cross_01). Une paire est deux listes de voies d'acheminement, éventuellement filtrées en micro-temps ; double-cliquez sur une cellule pour la modifier.</translation>
+            <translation>La table des &lt;b&gt;fichiers de bursts&lt;/b&gt; liste maintenant la table de bursts des données de démonstration, cochée. En dessous se trouvent les &lt;b&gt;paires de voies&lt;/b&gt; : une auto-corrélation par détecteur (ACF_0, ACF_1) et leur corrélation croisée (cross_01). Une paire est deux listes de voies d'acheminement, éventuellement filtrées en micro-temps ; double-cliquez sur une cellule pour la modifier.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10078" />
@@ -51132,7 +51132,7 @@ ou d'imagerie de longue durée, qu'il rend plus faciles à analyser ensuite.</tr
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10111" />
             <source>The two blue vertical lines on the correlation plot are the window the fit uses (&lt;b&gt;t_min&lt;/b&gt; and &lt;b&gt;t_max&lt;/b&gt; on the Settings tab). Short lags of a single burst are shot noise: drag the left line to the right to leave them out, then run again.</source>
-            <translation>Les deux lignes verticales bleues du tracé de corrélation délimitent la fenêtre utilisée par l'ajustement (&lt;b&gt;t_min&lt;/b&gt; et &lt;b&gt;t_max&lt;/b&gt; dans l'onglet Réglages). Les courts retards d'une salve unique sont du bruit de grenaille : faites glisser la ligne de gauche vers la droite pour les exclure, puis relancez.</translation>
+            <translation>Les deux lignes verticales bleues du tracé de corrélation délimitent la fenêtre utilisée par l'ajustement (&lt;b&gt;t_min&lt;/b&gt; et &lt;b&gt;t_max&lt;/b&gt; dans l'onglet Réglages). Les courts retards d'un burst unique sont du bruit de grenaille : faites glisser la ligne de gauche vers la droite pour les exclure, puis relancez.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10112" />
@@ -51157,7 +51157,7 @@ ou d'imagerie de longue durée, qu'il rend plus faciles à analyser ensuite.</tr
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10117" />
             <source>The uncertainties are not decoration. They propagate into every efficiency and every distance you report:&lt;br/&gt;&lt;br/&gt;&lt;code&gt;∂E/∂γ = −E(1−E)/γ&lt;/code&gt;, and &lt;code&gt;σ_R/R&lt;/code&gt; grows as &lt;code&gt;1/(6·E·(1−E))&lt;/code&gt;.&lt;br/&gt;&lt;br/&gt;That last one is why a distance near &lt;b&gt;R ≈ R₀&lt;/b&gt; is solid and one at either end of the dynamic range is soft, however many bursts you collected.</source>
-            <translation>Les incertitudes ne sont pas décoratives. Elles se propagent à chaque efficacité et à chaque distance que vous rapportez :&lt;br/&gt;&lt;br/&gt;&lt;code&gt;∂E/∂γ = −E(1−E)/γ&lt;/code&gt;, et &lt;code&gt;σ_R/R&lt;/code&gt; croît comme &lt;code&gt;1/(6·E·(1−E))&lt;/code&gt;.&lt;br/&gt;&lt;br/&gt;C'est cette dernière qui explique pourquoi une distance proche de &lt;b&gt;R ≈ R₀&lt;/b&gt; est solide et une distance à l'une des extrémités de la plage dynamique est molle, quel que soit le nombre de salves collectées.</translation>
+            <translation>Les incertitudes ne sont pas décoratives. Elles se propagent à chaque efficacité et à chaque distance que vous rapportez :&lt;br/&gt;&lt;br/&gt;&lt;code&gt;∂E/∂γ = −E(1−E)/γ&lt;/code&gt;, et &lt;code&gt;σ_R/R&lt;/code&gt; croît comme &lt;code&gt;1/(6·E·(1−E))&lt;/code&gt;.&lt;br/&gt;&lt;br/&gt;C'est cette dernière qui explique pourquoi une distance proche de &lt;b&gt;R ≈ R₀&lt;/b&gt; est solide et une distance à l'une des extrémités de la plage dynamique est molle, quel que soit le nombre de bursts collectés.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10119" />
@@ -51312,7 +51312,7 @@ ou d'imagerie de longue durée, qu'il rend plus faciles à analyser ensuite.</tr
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10160" />
             <source>These settings define the mask that is inverted. Being &lt;i&gt;generous&lt;/i&gt; here is the safe direction: a burst photon wrongly left in the non-burst stream adds fluorescence to what is supposed to be pure scatter, and that is the failure the next step is about.&lt;br/&gt;&lt;br/&gt;Excluding a little too much costs only statistics.</source>
-            <translation>Ces réglages définissent le masque qui est inversé. Être &lt;i&gt;généreux&lt;/i&gt; ici est la bonne direction : un photon de salve laissé par erreur dans le flux hors salves ajoute de la fluorescence à ce qui doit être une diffusion pure, et c'est la défaillance dont traite l'étape suivante.&lt;br/&gt;&lt;br/&gt;Exclure un peu trop ne coûte que de la statistique.</translation>
+            <translation>Ces réglages définissent le masque qui est inversé. Être &lt;i&gt;généreux&lt;/i&gt; ici est la bonne direction : un photon de burst laissé par erreur dans le flux hors bursts ajoute de la fluorescence à ce qui doit être une diffusion pure, et c'est la défaillance dont traite l'étape suivante.&lt;br/&gt;&lt;br/&gt;Exclure un peu trop ne coûte que de la statistique.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10161" />
@@ -51367,7 +51367,7 @@ ou d'imagerie de longue durée, qu'il rend plus faciles à analyser ensuite.</tr
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10173" />
             <source>This is the histogram of gaps between consecutive photons. Background arrives as a Poisson process, so its gaps are exponential, &lt;code&gt;A·exp(−rate·t)&lt;/code&gt;. A molecule crossing the focus emits a tight cluster, so it piles up at &lt;b&gt;short&lt;/b&gt; gaps only.&lt;br/&gt;&lt;br/&gt;So the long-gap tail is &lt;i&gt;pure background&lt;/i&gt; — a bright burst simply cannot produce a long gap. The fitted rate constant of that tail &lt;b&gt;is&lt;/b&gt; the count rate.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Where the tail starts is the one setting that matters.&lt;/b&gt; Too early and burst photons inflate the rate, which then subtracts real signal and drags dim bursts to the wrong efficiency. Too late and you are fitting noise. Check the fitted line lies on the data across the whole region it covers.</source>
-            <translation>C'est l'histogramme des intervalles entre photons consécutifs. Le fond arrive comme un processus de Poisson, donc ses intervalles sont exponentiels, &lt;code&gt;A·exp(−taux·t)&lt;/code&gt;. Une molécule qui traverse le foyer émet un amas serré, donc elle s'accumule aux intervalles &lt;b&gt;courts&lt;/b&gt; uniquement.&lt;br/&gt;&lt;br/&gt;La queue des longs intervalles est donc du &lt;i&gt;fond pur&lt;/i&gt; — une salve brillante ne peut tout simplement pas produire un long intervalle. La constante de taux ajustée de cette queue &lt;b&gt;est&lt;/b&gt; le taux de comptage.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;L'endroit où commence la queue est le seul réglage qui compte.&lt;/b&gt; Trop tôt, et les photons de salve gonflent le taux, qui retranche alors du signal réel et entraîne les salves faibles vers une mauvaise efficacité. Trop tard, et vous ajustez du bruit. Vérifiez que la droite ajustée passe sur les données sur toute la région qu'elle couvre.</translation>
+            <translation>C'est l'histogramme des intervalles entre photons consécutifs. Le fond arrive comme un processus de Poisson, donc ses intervalles sont exponentiels, &lt;code&gt;A·exp(−taux·t)&lt;/code&gt;. Une molécule qui traverse le foyer émet un amas serré, donc elle s'accumule aux intervalles &lt;b&gt;courts&lt;/b&gt; uniquement.&lt;br/&gt;&lt;br/&gt;La queue des longs intervalles est donc du &lt;i&gt;fond pur&lt;/i&gt; — un burst brillant ne peut tout simplement pas produire un long intervalle. La constante de taux ajustée de cette queue &lt;b&gt;est&lt;/b&gt; le taux de comptage.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;L'endroit où commence la queue est le seul réglage qui compte.&lt;/b&gt; Trop tôt, et les photons de burst gonflent le taux, qui retranche alors du signal réel et entraîne les bursts faibles vers une mauvaise efficacité. Trop tard, et vous ajustez du bruit. Vérifiez que la droite ajustée passe sur les données sur toute la région qu'elle couvre.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10175" />
@@ -51447,7 +51447,7 @@ ou d'imagerie de longue durée, qu'il rend plus faciles à analyser ensuite.</tr
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10196" />
             <source>This window decides &lt;b&gt;what a burst is&lt;/b&gt;. BVA, 2CDE, MLE, H2MM and every FRET histogram downstream are one row per burst found here: change a setting on this page and every later number changes with it.</source>
-            <translation>Cette fenêtre décide de &lt;b&gt;ce qu'est une salve&lt;/b&gt;. BVA, 2CDE, MLE, H2MM et chaque histogramme FRET en aval comptent une ligne par salve trouvée ici : modifiez un réglage sur cette page et chaque nombre suivant change avec lui.</translation>
+            <translation>Cette fenêtre décide de &lt;b&gt;ce qu'est un burst&lt;/b&gt;. BVA, 2CDE, MLE, H2MM et chaque histogramme FRET en aval comptent une ligne par burst trouvé ici : modifiez un réglage sur cette page et chaque nombre suivant change avec lui.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10198" />
@@ -51852,7 +51852,7 @@ ou d'imagerie de longue durée, qu'il rend plus faciles à analyser ensuite.</tr
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10388" />
             <source>Two burst features against each other.</source>
-            <translation>Deux caractéristiques de salve l'une contre l'autre.</translation>
+            <translation>Deux caractéristiques de burst l'une contre l'autre.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10390" />
@@ -51877,7 +51877,7 @@ ou d'imagerie de longue durée, qu'il rend plus faciles à analyser ensuite.</tr
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10396" />
             <source>Two consecutive bursts are fused while the probability that they are the same molecule is at least this. 1 fuses nothing; low values eventually merge different molecules.</source>
-            <translation>Deux salves consécutives sont fusionnées tant que la probabilité qu'il s'agisse de la même molécule est au moins égale à cette valeur. 1 ne fusionne rien ; des valeurs basses finissent par fusionner des molécules différentes.</translation>
+            <translation>Deux bursts consécutifs sont fusionnés tant que la probabilité qu'il s'agisse de la même molécule est au moins égale à cette valeur. 1 ne fusionne rien ; des valeurs basses finissent par fusionner des molécules différentes.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10397" />
@@ -52591,7 +52591,7 @@ de corrélation) dans un seul outil à navigation latérale. Construit sur l'env
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10671" />
             <source>VV/VH decay of the selected region with the fitted Fit23 model, the IRF and the background overlaid, and the weighted residuals above sharing the time axis — the same panel the burst-wise MLE draws.</source>
-            <translation>Déclin VV/VH de la région sélectionnée avec le modèle Fit23 ajusté, la FRI et le fond superposés, et les résidus pondérés au-dessus partageant l'axe des temps — le même panneau que trace le MLE par salve.</translation>
+            <translation>Déclin VV/VH de la région sélectionnée avec le modèle Fit23 ajusté, la FRI et le fond superposés, et les résidus pondérés au-dessus partageant l'axe des temps — le même panneau que trace le MLE par burst.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10672" />
@@ -52781,7 +52781,7 @@ de corrélation) dans un seul outil à navigation latérale. Construit sur l'env
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10744" />
             <source>Wait for the running Burst MLE job before changing its inputs.</source>
-            <translation>Attendez la fin de la tâche MLE de salves en cours avant de modifier ses entrées.</translation>
+            <translation>Attendez la fin de la tâche MLE de bursts en cours avant de modifier ses entrées.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10745" />
@@ -52941,7 +52941,7 @@ de corrélation) dans un seul outil à navigation latérale. Construit sur l'env
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10791" />
             <source>What counts as a burst to be excluded</source>
-            <translation>Ce qui compte comme une salve à exclure</translation>
+            <translation>Ce qui compte comme un burst à exclure</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10792" />
@@ -53031,7 +53031,7 @@ de corrélation) dans un seul outil à navigation latérale. Construit sur l'env
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10809" />
             <source>What one row is. This is what lets a dwell table and a burst table live in one file: they are finer and coarser than each other, and nothing is joined by position.</source>
-            <translation>Ce qu'est une ligne. C'est ce qui permet à une table de temps de séjour et une table de salves de vivre dans un même fichier : elles sont plus fines et plus grossières l'une que l'autre, et rien n'est relié par position.</translation>
+            <translation>Ce qu'est une ligne. C'est ce qui permet à une table de temps de séjour et une table de bursts de vivre dans un même fichier : elles sont plus fines et plus grossières l'une que l'autre, et rien n'est relié par position.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10811" />
@@ -53511,7 +53511,7 @@ de corrélation) dans un seul outil à navigation latérale. Construit sur l'env
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10918" />
             <source>Where a run writes the bursts.</source>
-            <translation>Où une exécution écrit les salves.</translation>
+            <translation>Où une exécution écrit les bursts.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10921" />
@@ -53626,7 +53626,7 @@ de corrélation) dans un seul outil à navigation latérale. Construit sur l'env
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10947" />
             <source>Where the results go is decided by the input: a .pto keeps its bursts inside itself; a vendor file gets the bi4_bur/ companion folder beside it.</source>
-            <translation>Où vont les résultats est décidé par l'entrée : un .pto garde ses salves en son sein ; un fichier constructeur reçoit le dossier compagnon bi4_bur/ à côté de lui.</translation>
+            <translation>Où vont les résultats est décidé par l'entrée : un .pto garde ses bursts en son sein ; un fichier constructeur reçoit le dossier compagnon bi4_bur/ à côté de lui.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10949" />
@@ -53741,7 +53741,7 @@ de corrélation) dans un seul outil à navigation latérale. Construit sur l'env
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10979" />
             <source>Which burst search runs; its parameters follow.</source>
-            <translation>Quelle recherche de salves s'exécute ; ses paramètres suivent.</translation>
+            <translation>Quelle recherche de bursts s'exécute ; ses paramètres suivent.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10981" />
@@ -54156,7 +54156,7 @@ de corrélation) dans un seul outil à navigation latérale. Construit sur l'env
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11111" />
             <source>Write an fg4 companion beside the original bursts giving each one its fused-burst number, so the grouping can be inspected or gated on there.</source>
-            <translation>Écrire un compagnon fg4 à côté des salves d'origine, donnant à chacune son numéro de salve fusionnée, pour que le regroupement puisse y être inspecté ou filtré.</translation>
+            <translation>Écrire un compagnon fg4 à côté des bursts d'origine, donnant à chacun son numéro de burst fusionné, pour que le regroupement puisse y être inspecté ou filtré.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11112" />
@@ -54291,7 +54291,7 @@ de corrélation) dans un seul outil à navigation latérale. Construit sur l'env
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11151" />
             <source>Write the fused bursts as a new burst-analysis folder.</source>
-            <translation>Écrire les salves fusionnées comme nouveau dossier d'analyse de salves.</translation>
+            <translation>Écrire les bursts fusionnés comme nouveau dossier d'analyse de bursts.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11153" />
@@ -54666,7 +54666,7 @@ de corrélation) dans un seul outil à navigation latérale. Construit sur l'env
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11259" />
             <source>burst</source>
-            <translation>salve</translation>
+            <translation>burst</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11261" />
@@ -55021,7 +55021,7 @@ de corrélation) dans un seul outil à navigation latérale. Construit sur l'env
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11391" />
             <source>fused bursts</source>
-            <translation>salves fusionnées</translation>
+            <translation>bursts fusionnés</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11392" />
@@ -55206,7 +55206,7 @@ de corrélation) dans un seul outil à navigation latérale. Construit sur l'env
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11470" />
             <source>log10 photons per burst</source>
-            <translation>log10 photons par salve</translation>
+            <translation>log10 photons par burst</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11471" />
@@ -55371,7 +55371,7 @@ de corrélation) dans un seul outil à navigation latérale. Construit sur l'env
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11537" />
             <source>original bursts in one fused burst</source>
-            <translation>salves d'origine dans une même salve fusionnée</translation>
+            <translation>bursts d'origine dans un même burst fusionné</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11541" />
@@ -55976,7 +55976,7 @@ de corrélation) dans un seul outil à navigation latérale. Construit sur l'env
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11815" />
             <source>γ, α and δ are not free parameters: they follow from the excitation and emission probabilities of your light path. Select a saved one and those become &lt;b&gt;Gaussian priors&lt;/b&gt;.&lt;br/&gt;&lt;br/&gt;The value of that is what happens when the data is uninformative — a file with no donor-only bursts cannot identify α. With a prior it keeps the optical value &lt;i&gt;and the optical uncertainty&lt;/i&gt;, instead of a fitted number that looks equally confident and is an illusion.</source>
-            <translation>γ, α et δ ne sont pas des paramètres libres : ils découlent des probabilités d'excitation et d'émission de votre trajet optique. Sélectionnez-en un enregistré et elles deviennent des &lt;b&gt;a priori gaussiens&lt;/b&gt;.&lt;br/&gt;&lt;br/&gt;L'intérêt apparaît lorsque les données ne sont pas informatives — un fichier sans salve donneur seul ne peut pas identifier α. Avec un a priori, il conserve la valeur optique &lt;i&gt;et l'incertitude optique&lt;/i&gt;, au lieu d'un nombre ajusté qui paraît tout aussi sûr et qui est une illusion.</translation>
+            <translation>γ, α et δ ne sont pas des paramètres libres : ils découlent des probabilités d'excitation et d'émission de votre trajet optique. Sélectionnez-en un enregistré et elles deviennent des &lt;b&gt;a priori gaussiens&lt;/b&gt;.&lt;br/&gt;&lt;br/&gt;L'intérêt apparaît lorsque les données ne sont pas informatives — un fichier sans burst donneur seul ne peut pas identifier α. Avec un a priori, il conserve la valeur optique &lt;i&gt;et l'incertitude optique&lt;/i&gt;, au lieu d'un nombre ajusté qui paraît tout aussi sûr et qui est une illusion.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11818" />
@@ -56021,7 +56021,7 @@ de corrélation) dans un seul outil à navigation latérale. Construit sur l'env
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11849" />
             <source>τ sets the timescale over which brightness is averaged — short enough to resolve a change within a burst, long enough to collect several photons per kernel. 40–100 µs sits between the microsecond photon spacing and the millisecond transit.&lt;br/&gt;&lt;br/&gt;It is also the &lt;b&gt;limit of what you can see&lt;/b&gt;. Exchange much faster than τ is averaged away inside the kernel; exchange much slower than the ~1 ms transit never happens while you are watching. Both look static.&lt;br/&gt;&lt;br/&gt;So a baseline score means "no dynamics &lt;i&gt;in this window&lt;/i&gt;", never "no dynamics". Change τ and run again before concluding anything.</source>
-            <translation>τ fixe l'échelle de temps sur laquelle la brillance est moyennée — assez courte pour résoudre un changement à l'intérieur d'une salve, assez longue pour collecter plusieurs photons par noyau. 40–100 µs se situe entre l'espacement microseconde des photons et le transit milliseconde.&lt;br/&gt;&lt;br/&gt;C'est aussi la &lt;b&gt;limite de ce que vous pouvez voir&lt;/b&gt;. Un échange bien plus rapide que τ est moyenné à l'intérieur du noyau ; un échange bien plus lent que le transit d'environ 1 ms ne se produit jamais pendant que vous observez. Les deux paraissent statiques.&lt;br/&gt;&lt;br/&gt;Donc un score de référence signifie « pas de dynamique &lt;i&gt;dans cette fenêtre&lt;/i&gt; », jamais « pas de dynamique ». Changez τ et relancez avant de conclure quoi que ce soit.</translation>
+            <translation>τ fixe l'échelle de temps sur laquelle la brillance est moyennée — assez courte pour résoudre un changement à l'intérieur d'un burst, assez longue pour collecter plusieurs photons par noyau. 40–100 µs se situe entre l'espacement microseconde des photons et le transit milliseconde.&lt;br/&gt;&lt;br/&gt;C'est aussi la &lt;b&gt;limite de ce que vous pouvez voir&lt;/b&gt;. Un échange bien plus rapide que τ est moyenné à l'intérieur du noyau ; un échange bien plus lent que le transit d'environ 1 ms ne se produit jamais pendant que vous observez. Les deux paraissent statiques.&lt;br/&gt;&lt;br/&gt;Donc un score de référence signifie « pas de dynamique &lt;i&gt;dans cette fenêtre&lt;/i&gt; », jamais « pas de dynamique ». Changez τ et relancez avant de conclure quoi que ce soit.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11850" />
@@ -57356,12 +57356,12 @@ de corrélation) dans un seul outil à navigation latérale. Construit sur l'env
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1341" />
             <source>Burst-wise FCS</source>
-            <translation>FCS par salve</translation>
+            <translation>FCS par burst</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2190" />
             <source>Correlate photons inside each burst, then compare and fit their curves. This tour points at the real controls and waits for your actions.</source>
-            <translation>Corrélez les photons à l'intérieur de chaque salve, puis comparez et ajustez leurs courbes. Cette visite pointe les vrais contrôles et attend vos actions.</translation>
+            <translation>Corrélez les photons à l'intérieur de chaque burst, puis comparez et ajustez leurs courbes. Cette visite pointe les vrais contrôles et attend vos actions.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2387" />
@@ -57431,7 +57431,7 @@ de corrélation) dans un seul outil à navigation latérale. Construit sur l'env
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11424" />
             <source>judge it from the table, not the burst count</source>
-            <translation>jugez-le à partir du tableau, non du nombre de salves</translation>
+            <translation>jugez-le à partir du tableau, non du nombre de bursts</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11580" />
@@ -57531,22 +57531,22 @@ de corrélation) dans un seul outil à navigation latérale. Construit sur l'env
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5119" />
             <source>Lower FRET-efficiency gate; bursts below it are hidden.</source>
-            <translation>Porte d'efficacité FRET inférieure ; les salves en dessous sont masquées.</translation>
+            <translation>Porte d'efficacité FRET inférieure ; les bursts en dessous sont masqués.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5147" />
             <source>Lower stoichiometry gate; bursts below it are hidden.</source>
-            <translation>Porte de stœchiométrie inférieure ; les salves en dessous sont masquées.</translation>
+            <translation>Porte de stœchiométrie inférieure ; les bursts en dessous sont masqués.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5358" />
             <source>Measured burst records on the current gated page. Select rows for the histogram; scroll to inspect every column.</source>
-            <translation>Enregistrements de salves mesurés sur la page filtrée courante. Sélectionnez des lignes pour l'histogramme ; faites défiler pour inspecter chaque colonne.</translation>
+            <translation>Enregistrements de bursts mesurés sur la page filtrée courante. Sélectionnez des lignes pour l'histogramme ; faites défiler pour inspecter chaque colonne.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7491" />
             <source>Recorded {column} value for this burst.</source>
-            <translation>Valeur enregistrée de {column} pour cette salve.</translation>
+            <translation>Valeur enregistrée de {column} pour ce burst.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8102" />
@@ -57556,12 +57556,12 @@ de corrélation) dans un seul outil à navigation latérale. Construit sur l'env
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10523" />
             <source>Upper FRET-efficiency gate; bursts above it are hidden.</source>
-            <translation>Porte d'efficacité FRET supérieure ; les salves au-dessus sont masquées.</translation>
+            <translation>Porte d'efficacité FRET supérieure ; les bursts au-dessus sont masqués.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10555" />
             <source>Upper stoichiometry gate; bursts above it are hidden.</source>
-            <translation>Porte de stœchiométrie supérieure ; les salves au-dessus sont masquées.</translation>
+            <translation>Porte de stœchiométrie supérieure ; les bursts au-dessus sont masqués.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4666" />
@@ -57601,12 +57601,12 @@ de corrélation) dans un seul outil à navigation latérale. Construit sur l'env
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4277" />
             <source>IRF and background loaded for {detector}; {count} burst file(s)</source>
-            <translation>FRI et fond chargés pour {detector} ; {count} fichier(s) de salves</translation>
+            <translation>FRI et fond chargés pour {detector} ; {count} fichier(s) de bursts</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5695" />
             <source>No IRF and background for {detector} yet; {count} burst file(s)</source>
-            <translation>Pas encore de FRI ni de fond pour {detector} ; {count} fichier(s) de salves</translation>
+            <translation>Pas encore de FRI ni de fond pour {detector} ; {count} fichier(s) de bursts</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11679" />
@@ -60562,7 +60562,7 @@ Le workflow du corrélateur n’est plus une entrée de menu autonome : il est h
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4100" />
             <source>Index of the first data point the fit uses.</source>
-            <translation type="obsolete">Indice du premier point de données utilisé par l'ajustement.</translation>
+            <translation>Indice du premier point de données utilisé par l'ajustement.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4102" />
@@ -61952,7 +61952,7 @@ Le workflow du corrélateur n’est plus une entrée de menu autonome : il est h
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="360" />
             <source>A TTTR file, a .bur burst table, or a burst-analysis folder.</source>
-            <translation>Un fichier TTTR, une table de salves .bur, ou un dossier d'analyse de salves.</translation>
+            <translation>Un fichier TTTR, une table de bursts .bur, ou un dossier d'analyse de bursts.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="442" />
@@ -62072,7 +62072,7 @@ Le workflow du corrélateur n’est plus une entrée de menu autonome : il est h
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2794" />
             <source>Drag and drop TTTR files, BID/BUR/BST files, or burst analysis folders (bi4_bur). Checked files are used.</source>
-            <translation>Glissez-déposez des fichiers TTTR, des fichiers BID/BUR/BST, ou des dossiers d'analyse de salves (bi4_bur). Les fichiers cochés sont utilisés.</translation>
+            <translation>Glissez-déposez des fichiers TTTR, des fichiers BID/BUR/BST, ou des dossiers d'analyse de bursts (bi4_bur). Les fichiers cochés sont utilisés.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2856" />
@@ -62539,12 +62539,12 @@ avec g / l1 / l2 / fonds / décalage VH-VV comme commandes en direct</translatio
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9603" />
             <source>The files a read takes. Drop TTTR files, .bur burst tables or burst-analysis folders onto the list; a table reads the bursts it names, a TTTR file with a bi4_bur folder beside it is read burst-wise from that folder.</source>
-            <translation>Les fichiers qu'une lecture prend. Déposez des fichiers TTTR, des tables .bur ou des dossiers d'analyse de salves sur la liste ; une table lit les salves qu'elle nomme, un fichier TTTR accompagné d'un dossier bi4_bur à côté est lu salve par salve depuis ce dossier.</translation>
+            <translation>Les fichiers qu'une lecture prend. Déposez des fichiers TTTR, des tables .bur ou des dossiers d'analyse de bursts sur la liste ; une table lit les bursts qu'elle nomme, un fichier TTTR accompagné d'un dossier bi4_bur à côté est lu burst par burst depuis ce dossier.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9604" />
             <source>The files a read takes: a .bur table reads the bursts it names, a folder its tables, a TTTR file with a bi4_bur folder beside it is read burst-wise.</source>
-            <translation>Les fichiers qu'une lecture prend : une table .bur lit les salves qu'elle nomme, un dossier ses tables, un fichier TTTR accompagné d'un dossier bi4_bur à côté est lu salve par salve.</translation>
+            <translation>Les fichiers qu'une lecture prend : une table .bur lit les bursts qu'elle nomme, un dossier ses tables, un fichier TTTR accompagné d'un dossier bi4_bur à côté est lu burst par burst.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10023" />
@@ -62584,7 +62584,7 @@ avec g / l1 / l2 / fonds / décalage VH-VV comme commandes en direct</translatio
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10275" />
             <source>Time window of an added entry, in ms: the shortest burst (burst search) or the bin width (fixed time bins).</source>
-            <translation>Fenêtre temporelle d'une entrée ajoutée, en ms : la salve la plus courte (recherche de salves) ou la largeur de case (cases temporelles fixes).</translation>
+            <translation>Fenêtre temporelle d'une entrée ajoutée, en ms : le burst le plus court (recherche de bursts) ou la largeur de case (cases temporelles fixes).</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10278" />
@@ -63030,7 +63030,7 @@ Désactiver pour le produit externe exact.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4172" />
             <source>How many bursts are simulated and how bright they are.</source>
-            <translation>Nombre de salves simulées et leur brillance.</translation>
+            <translation>Nombre de bursts simulés et leur brillance.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4904" />
@@ -63275,22 +63275,22 @@ Désactiver pour le produit externe exact.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1296" />
             <source>Burst Analysis</source>
-            <translation>Analyse de salves</translation>
+            <translation>Analyse de bursts</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1298" />
             <source>Burst Background Estimation</source>
-            <translation>Estimation du fond des salves</translation>
+            <translation>Estimation du fond des bursts</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1302" />
             <source>Burst MLE</source>
-            <translation>MLE de salves</translation>
+            <translation>MLE de bursts</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1303" />
             <source>Burst Selection</source>
-            <translation>Sélection de salves</translation>
+            <translation>Sélection de bursts</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1367" />
@@ -78528,7 +78528,7 @@ Durée de vie τ : ajustement log-linéaire de Poisson de la queue ({detail})</t
         </message>
         <message>
             <source>Treat the species as conformational states that interconvert during the burst, rather than a static mixture. With no rates entered, the first two species exchange at K_ex = (k12 + k21)·T, the observation window in units of the relaxation time: zero is the static limit, so the dynamic model nests the static one, and species three onward stay static. The states are the species you entered, not the mirror populations the swapped-label correction adds — a molecule keeps its labels, so the mirrors interconvert among themselves and the two labellings are mixed by F(labeling). Entering rates switches to the full scheme below, where any number of states is handled by sampling the occupation times — exact in distribution for any rate matrix. Fitted rates carry a systematic offset of some tens of percent that more sampling does not remove; read them as an exchange timescale rather than a rate measurement, and see the concept page.</source>
-            <translation>Traiter les espèces comme des états conformationnels qui s'interconvertissent pendant la salve, plutôt que comme un mélange statique. Sans taux saisis, les deux premières espèces s'échangent à K_ex = (k12 + k21)·T, la fenêtre d'observation en unités du temps de relaxation : zéro est la limite statique, si bien que le modèle dynamique contient le modèle statique, et les espèces trois et suivantes restent statiques. Les états sont les espèces que vous avez saisies, pas les populations miroir qu'ajoute la correction des marquages permutés — une molécule garde ses marquages, les miroirs s'interconvertissent donc entre eux et les deux marquages sont mélangés par F(labeling). Saisir des taux bascule vers le schéma complet ci-dessous, où un nombre quelconque d'états est traité en échantillonnant les temps d'occupation — exact en distribution pour n'importe quelle matrice de taux. Les taux ajustés portent un décalage systématique de quelques dizaines de pour cent qu'un échantillonnage accru ne supprime pas ; lisez-les comme une échelle de temps d'échange plutôt que comme une mesure de taux, et voyez la page de concept.</translation>
+            <translation>Traiter les espèces comme des états conformationnels qui s'interconvertissent pendant le burst, plutôt que comme un mélange statique. Sans taux saisis, les deux premières espèces s'échangent à K_ex = (k12 + k21)·T, la fenêtre d'observation en unités du temps de relaxation : zéro est la limite statique, si bien que le modèle dynamique contient le modèle statique, et les espèces trois et suivantes restent statiques. Les états sont les espèces que vous avez saisies, pas les populations miroir qu'ajoute la correction des marquages permutés — une molécule garde ses marquages, les miroirs s'interconvertissent donc entre eux et les deux marquages sont mélangés par F(labeling). Saisir des taux bascule vers le schéma complet ci-dessous, où un nombre quelconque d'états est traité en échantillonnant les temps d'occupation — exact en distribution pour n'importe quelle matrice de taux. Les taux ajustés portent un décalage systématique de quelques dizaines de pour cent qu'un échantillonnage accru ne supprime pas ; lisez-les comme une échelle de temps d'échange plutôt que comme une mesure de taux, et voyez la page de concept.</translation>
         </message>
         <message>
             <source>Förster radius of the dye pair. It converts the efficiency into a distance and shapes the FRET lines. It enters the efficiency only when gamma is taken from the lifetime, through the static line.</source>
@@ -78540,7 +78540,7 @@ Durée de vie τ : ajustement log-linéaire de Poisson de la queue ({detail})</t
         </message>
         <message>
             <source>Measured IRF files replace the estimate from the non-burst photons for the detectors they are set for. Buffer files correct a scatter IRF and give the background of the fit; without them it comes from the photons outside the bursts.</source>
-            <translation>Les fichiers IRF mesurés remplacent, pour les détecteurs auxquels ils sont attribués, l'estimation à partir des photons hors des salves. Les fichiers de tampon corrigent une IRF de diffusion et donnent le bruit de fond de l'ajustement ; sans eux, il provient des photons hors des salves.</translation>
+            <translation>Les fichiers IRF mesurés remplacent, pour les détecteurs auxquels ils sont attribués, l'estimation à partir des photons hors des bursts. Les fichiers de tampon corrigent une IRF de diffusion et donnent le bruit de fond de l'ajustement ; sans eux, il provient des photons hors des bursts.</translation>
         </message>
         <message>
             <source>Full width of the macro-time lag window (ddT): pairs from lag - win/2 to lag + win/2 count. Wider = more photon pairs but coarser lag resolution.</source>
@@ -78584,11 +78584,11 @@ Durée de vie τ : ajustement log-linéaire de Poisson de la queue ({detail})</t
         </message>
         <message>
             <source>&lt;b&gt;Model selection&lt;/b&gt; first — if the criterion has not turned, the state count is not settled and nothing else on the dashboard is worth reading.&lt;br/&gt;&lt;b&gt;Dwell FRET&lt;/b&gt; / &lt;b&gt;Transition density&lt;/b&gt;: where the states are and which ones exchange.&lt;br/&gt;&lt;b&gt;Dwell times&lt;/b&gt;: only the dwells that begin and end inside a burst. They are &lt;b&gt;shorter than the true dwell times&lt;/b&gt;, because a long dwell does not fit into a burst: check the shape, but do not read rates off this plot.&lt;br/&gt;&lt;b&gt;Transition rates&lt;/b&gt;: the kinetic scheme itself, and the number to quote.&lt;br/&gt;&lt;br/&gt;Then bootstrap and the likelihood scan put confidence intervals on each state. A &lt;i&gt;flat&lt;/i&gt; profile or a window-wide interval means the data do not determine that state — no amount of refitting will fix it.&lt;br/&gt;&lt;br/&gt;One last thing: the per-state E is an &lt;b&gt;apparent&lt;/b&gt; proximity ratio. No leakage, no direct excitation, no γ. Correct it before comparing with anything.&lt;br/&gt;&lt;br/&gt;The &lt;b&gt;?&lt;/b&gt; button has the rest.</source>
-            <translation>&lt;b&gt;Sélection du modèle&lt;/b&gt; d'abord — si le critère n'a pas tourné, le nombre d'états n'est pas réglé et rien d'autre du tableau de bord ne mérite d'être lu.&lt;br/&gt;&lt;b&gt;FRET par séjour&lt;/b&gt; / &lt;b&gt;Densité de transition&lt;/b&gt; : où sont les états et lesquels échangent.&lt;br/&gt;&lt;b&gt;Temps de séjour&lt;/b&gt; : seulement les séjours qui commencent et finissent à l'intérieur d'une salve. Ils sont &lt;b&gt;plus courts que les vrais temps de séjour&lt;/b&gt;, car un long séjour ne tient pas dans une salve : vérifiez la forme, mais ne lisez pas de taux sur ce tracé.&lt;br/&gt;&lt;b&gt;Taux de transition&lt;/b&gt; : le schéma cinétique lui-même, et le nombre à citer.&lt;br/&gt;&lt;br/&gt;Ensuite, le bootstrap et le balayage de vraisemblance donnent des intervalles de confiance pour chaque état. Un profil &lt;i&gt;plat&lt;/i&gt; ou un intervalle de toute la fenêtre signifie que les données ne déterminent pas cet état — aucun ajustement supplémentaire ne le corrigera.&lt;br/&gt;&lt;br/&gt;Une dernière chose : le E par état est un rapport de proximité &lt;b&gt;apparent&lt;/b&gt;. Ni fuite, ni excitation directe, ni γ. Corrigez-le avant de le comparer à quoi que ce soit.&lt;br/&gt;&lt;br/&gt;Le bouton &lt;b&gt;?&lt;/b&gt; donne le reste.</translation>
+            <translation>&lt;b&gt;Sélection du modèle&lt;/b&gt; d'abord — si le critère n'a pas tourné, le nombre d'états n'est pas réglé et rien d'autre du tableau de bord ne mérite d'être lu.&lt;br/&gt;&lt;b&gt;FRET par séjour&lt;/b&gt; / &lt;b&gt;Densité de transition&lt;/b&gt; : où sont les états et lesquels échangent.&lt;br/&gt;&lt;b&gt;Temps de séjour&lt;/b&gt; : seulement les séjours qui commencent et finissent à l'intérieur d'un burst. Ils sont &lt;b&gt;plus courts que les vrais temps de séjour&lt;/b&gt;, car un long séjour ne tient pas dans un burst : vérifiez la forme, mais ne lisez pas de taux sur ce tracé.&lt;br/&gt;&lt;b&gt;Taux de transition&lt;/b&gt; : le schéma cinétique lui-même, et le nombre à citer.&lt;br/&gt;&lt;br/&gt;Ensuite, le bootstrap et le balayage de vraisemblance donnent des intervalles de confiance pour chaque état. Un profil &lt;i&gt;plat&lt;/i&gt; ou un intervalle de toute la fenêtre signifie que les données ne déterminent pas cet état — aucun ajustement supplémentaire ne le corrigera.&lt;br/&gt;&lt;br/&gt;Une dernière chose : le E par état est un rapport de proximité &lt;b&gt;apparent&lt;/b&gt;. Ni fuite, ni excitation directe, ni γ. Corrigez-le avant de le comparer à quoi que ce soit.&lt;br/&gt;&lt;br/&gt;Le bouton &lt;b&gt;?&lt;/b&gt; donne le reste.</translation>
         </message>
         <message>
             <source>&lt;b&gt;Photons per slice&lt;/b&gt; is the trade. Small values give many slices per burst and sensitivity to fast exchange — at the price of a noisier per-burst σ and a &lt;i&gt;taller&lt;/i&gt; static line. Large values smooth σ and lower the line, but go blind to the fastest dynamics. 5–10 is the usual range.&lt;br/&gt;&lt;br/&gt;The static line must be drawn for the &lt;b&gt;same&lt;/b&gt; slice size as the data, or the comparison means nothing; it is drawn for the current value, so run again after changing it when &lt;i&gt;Auto update&lt;/i&gt; is off.&lt;br/&gt;&lt;br/&gt;To slice by a fixed time instead (better when the count rate varies strongly across a burst) use the &lt;b&gt;Burst Variance&lt;/b&gt; tool with &lt;i&gt;Slice by photons&lt;/i&gt; off.</source>
-            <translation>&lt;b&gt;Photons par tranche&lt;/b&gt; est le compromis. Des valeurs faibles donnent de nombreuses tranches par salve et de la sensibilité aux échanges rapides — au prix d'un σ par salve plus bruité et d'une ligne statique plus &lt;i&gt;haute&lt;/i&gt;. Des valeurs grandes lissent σ et abaissent la ligne, mais deviennent aveugles à la dynamique la plus rapide. 5–10 est la plage habituelle.&lt;br/&gt;&lt;br/&gt;La ligne statique doit être tracée pour la &lt;b&gt;même&lt;/b&gt; taille de tranche que les données, sinon la comparaison n'a pas de sens ; elle est tracée pour la valeur actuelle : relancez donc après l'avoir changée quand &lt;i&gt;Mise à jour automatique&lt;/i&gt; est désactivée.&lt;br/&gt;&lt;br/&gt;Pour découper plutôt par temps fixe (préférable lorsque le taux de comptage varie fortement au cours d'une salve), utilisez l'outil &lt;b&gt;Burst Variance&lt;/b&gt; avec &lt;i&gt;Slice by photons&lt;/i&gt; désactivé.</translation>
+            <translation>&lt;b&gt;Photons par tranche&lt;/b&gt; est le compromis. Des valeurs faibles donnent de nombreuses tranches par burst et de la sensibilité aux échanges rapides — au prix d'un σ par burst plus bruité et d'une ligne statique plus &lt;i&gt;haute&lt;/i&gt;. Des valeurs grandes lissent σ et abaissent la ligne, mais deviennent aveugles à la dynamique la plus rapide. 5–10 est la plage habituelle.&lt;br/&gt;&lt;br/&gt;La ligne statique doit être tracée pour la &lt;b&gt;même&lt;/b&gt; taille de tranche que les données, sinon la comparaison n'a pas de sens ; elle est tracée pour la valeur actuelle : relancez donc après l'avoir changée quand &lt;i&gt;Mise à jour automatique&lt;/i&gt; est désactivée.&lt;br/&gt;&lt;br/&gt;Pour découper plutôt par temps fixe (préférable lorsque le taux de comptage varie fortement au cours d'un burst), utilisez l'outil &lt;b&gt;Burst Variance&lt;/b&gt; avec &lt;i&gt;Slice by photons&lt;/i&gt; désactivé.</translation>
         </message>
         <message>
             <source>&lt;b&gt;Results&lt;/b&gt; shows species fractions (they sum to 1 — not intensity fractions), lifetimes, χ² and the fit range, above the fit and its weighted residuals.&lt;br/&gt;&lt;br/&gt;Structure in the residuals means the model is wrong in a way χ² hides. Then change &lt;code&gt;start_fraction&lt;/code&gt; or &lt;code&gt;area&lt;/code&gt; and fit again: on the example decay the short lifetime moves from 0.78 to 1.27 ns between two reasonable ranges. A lifetime that moves with the window is not determined by the data.</source>
@@ -78616,7 +78616,7 @@ Durée de vie τ : ajustement log-linéaire de Poisson de la queue ({detail})</t
         </message>
         <message>
             <source>Every corrected quantity is a count &lt;i&gt;minus a background&lt;/i&gt;. Get it wrong and &lt;i&gt;E&lt;/i&gt; moves for the dim bursts while the bright ones stay put — which looks exactly like a real sub-population, and is the most common way a burst histogram lies.&lt;br/&gt;&lt;br/&gt;With a &lt;b&gt;Buffer&lt;/b&gt; in step 1 the workflow takes it from there; without one it is estimated from the photons outside the bursts.&lt;br/&gt;&lt;br/&gt;The &lt;b&gt;Background&lt;/b&gt; tool is a side tool: tick &lt;b&gt;Advanced&lt;/b&gt; to see it in the rail.</source>
-            <translation>Chaque grandeur corrigée est un comptage &lt;i&gt;moins un bruit de fond&lt;/i&gt;. S'il est faux, &lt;i&gt;E&lt;/i&gt; se déplace pour les salves faibles alors que les salves brillantes restent en place — ce qui ressemble exactement à une vraie sous-population, et c'est la façon la plus courante dont un histogramme de salves trompe.&lt;br/&gt;&lt;br/&gt;Avec un &lt;b&gt;Tampon&lt;/b&gt; à l'étape 1, le flux de travail le prend là ; sans tampon, il est estimé à partir des photons hors des salves.&lt;br/&gt;&lt;br/&gt;L'outil &lt;b&gt;Bruit de fond&lt;/b&gt; est un outil annexe : cochez &lt;b&gt;Avancé&lt;/b&gt; pour le voir dans la barre.</translation>
+            <translation>Chaque grandeur corrigée est un comptage &lt;i&gt;moins un bruit de fond&lt;/i&gt;. S'il est faux, &lt;i&gt;E&lt;/i&gt; se déplace pour les bursts faibles alors que les bursts brillants restent en place — ce qui ressemble exactement à une vraie sous-population, et c'est la façon la plus courante dont un histogramme de bursts trompe.&lt;br/&gt;&lt;br/&gt;Avec un &lt;b&gt;Tampon&lt;/b&gt; à l'étape 1, le flux de travail le prend là ; sans tampon, il est estimé à partir des photons hors des bursts.&lt;br/&gt;&lt;br/&gt;L'outil &lt;b&gt;Bruit de fond&lt;/b&gt; est un outil annexe : cochez &lt;b&gt;Avancé&lt;/b&gt; pour le voir dans la barre.</translation>
         </message>
         <message>
             <source>Everything above was three arrays, and none of them assumes a triplet:&lt;br/&gt;• &lt;b&gt;K&lt;sub&gt;dark&lt;/sub&gt;&lt;/b&gt; (row = from, column = to) — here k₂₁ = 250 /µs (a 4 ns lifetime), k₂₃ = 2.5 /µs (1 % ISC yield), k₃₁ = 0.5 /µs (a 2 µs triplet).&lt;br/&gt;• &lt;b&gt;K&lt;sub&gt;exc&lt;/sub&gt;&lt;/b&gt; — σ₁₂ = 1.&lt;br/&gt;• &lt;b&gt;Q&lt;/b&gt; — only S1 emits.&lt;br/&gt;&lt;br/&gt;Raise &lt;b&gt;Number of states&lt;/b&gt; to add a photo-isomer or a bleached state and double-click a rate cell in these tables to edit it; &lt;b&gt;Save scheme&lt;/b&gt; writes the scheme as JSON so your dye's photophysics is reusable. Try the &lt;b&gt;Cyanine 5&lt;/b&gt; preset for a scheme with two dark states. Its isomer returns only thermally, in about 1 ms. In a real cyanine the excitation light also drives the return, so the isomer relaxes within microseconds; type a rate from P to S0 in &lt;b&gt;K&lt;sub&gt;exc&lt;/sub&gt;&lt;/b&gt; to add this.</source>
@@ -78640,7 +78640,7 @@ Durée de vie τ : ajustement log-linéaire de Poisson de la queue ({detail})</t
         </message>
         <message>
             <source>Open the &lt;b&gt;Decay&lt;/b&gt; tab, after choosing a region in the &lt;b&gt;Regions&lt;/b&gt; tab. You get the data, the fitted model, the IRF and the background on a log axis, with the &lt;b&gt;weighted residuals&lt;/b&gt; above sharing the time axis — so a systematic deviation lines up with the channel that caused it. It is the same panel the burst-wise MLE draws, because a region and a burst are the same measurement under different membership rules.&lt;br/&gt;&lt;br/&gt;Check the fitted τ against the demo's 1.0, 3.6, 2.2 and 0.6 ns; they agree within 3 %.</source>
-            <translation>Ouvrez l'onglet &lt;b&gt;Déclin&lt;/b&gt;, après avoir choisi une région dans l'onglet &lt;b&gt;Régions&lt;/b&gt;. Vous obtenez les données, le modèle ajusté, la FRI et le fond sur un axe logarithmique, avec les &lt;b&gt;résidus pondérés&lt;/b&gt; au-dessus partageant l'axe des temps — ainsi un écart systématique s'aligne sur la voie qui l'a causé. C'est le même panneau que trace le MLE par salve, car une région et une salve sont la même mesure sous des règles d'appartenance différentes.&lt;br/&gt;&lt;br/&gt;Comparez le τ ajusté aux 1,0, 3,6, 2,2 et 0,6 ns de la démo ; ils concordent à 3 % près.</translation>
+            <translation>Ouvrez l'onglet &lt;b&gt;Déclin&lt;/b&gt;, après avoir choisi une région dans l'onglet &lt;b&gt;Régions&lt;/b&gt;. Vous obtenez les données, le modèle ajusté, la FRI et le fond sur un axe logarithmique, avec les &lt;b&gt;résidus pondérés&lt;/b&gt; au-dessus partageant l'axe des temps — ainsi un écart systématique s'aligne sur la voie qui l'a causé. C'est le même panneau que trace le MLE par burst, car une région et un burst sont la même mesure sous des règles d'appartenance différentes.&lt;br/&gt;&lt;br/&gt;Comparez le τ ajusté aux 1,0, 3,6, 2,2 et 0,6 ns de la démo ; ils concordent à 3 % près.</translation>
         </message>
         <message>
             <source>Open the &lt;b&gt;Volume(P)&lt;/b&gt; tab: V&lt;sub&gt;eff&lt;/sub&gt;/V₀ against power, with your current power marked in red. For this dye and this waist the volume is 1 % too large at 5 µW, 5 % at 20 µW and 20 % at 100 µW: no power that gives a useful signal is entirely free of the effect.&lt;br/&gt;&lt;br/&gt;So the defensible protocol is a &lt;b&gt;power series extrapolated to zero&lt;/b&gt;, not a correction factor. Use this plot to choose the powers to measure at, and use V&lt;sub&gt;eff&lt;/sub&gt;/V₀ to know how much you are correcting. Click the &lt;b&gt;Volume(P)&lt;/b&gt; tab to look.</source>
@@ -78648,7 +78648,7 @@ Durée de vie τ : ajustement log-linéaire de Poisson de la queue ({detail})</t
         </message>
         <message>
             <source>Pick, in the Input section, the photon streams of the Datasets workspace you ran the burst search on.&lt;br/&gt;&lt;br/&gt;The estimate follows drifts of the laser power and includes the dim out-of-focus molecules that also lie under the bursts. A &lt;b&gt;buffer&lt;/b&gt; measurement gives the background without any molecules; Burst Analysis uses it when step 1 has one. Compare the two when you have both.</source>
-            <translation>Choisissez, dans la section Entrée, les flux de photons de l'espace de travail Datasets sur lesquels vous avez lancé la recherche de salves.&lt;br/&gt;&lt;br/&gt;L'estimation suit les dérives de la puissance laser et inclut les molécules faibles hors foyer qui se trouvent aussi sous les salves. Une mesure de &lt;b&gt;tampon&lt;/b&gt; donne le bruit de fond sans aucune molécule ; l'analyse de salves l'utilise quand l'étape 1 en a une. Comparez les deux quand vous avez les deux.</translation>
+            <translation>Choisissez, dans la section Entrée, les flux de photons de l'espace de travail Datasets sur lesquels vous avez lancé la recherche de bursts.&lt;br/&gt;&lt;br/&gt;L'estimation suit les dérives de la puissance laser et inclut les molécules faibles hors foyer qui se trouvent aussi sous les bursts. Une mesure de &lt;b&gt;tampon&lt;/b&gt; donne le bruit de fond sans aucune molécule ; l'analyse de bursts l'utilise quand l'étape 1 en a une. Comparez les deux quand vous avez les deux.</translation>
         </message>
         <message>
             <source>Rhodamine 6G absorbs maximally near 530 nm with ε ≈ 116 000 M⁻¹cm⁻¹, but we are exciting at 488 nm, where it is only about &lt;b&gt;27 000 M⁻¹cm⁻¹&lt;/b&gt;, a quarter of the peak.&lt;br/&gt;&lt;br/&gt;If your dye is in the repository, pick it in the &lt;b&gt;Dye (MMFDB)&lt;/b&gt; list on the left and ε(488 nm) is read straight off its stored absorption spectrum. If it is not listed, leave the list empty and enter the value yourself: double-click the &lt;b&gt;Value&lt;/b&gt; cell of the &lt;b&gt;ε&lt;/b&gt; row in this &lt;i&gt;Optics and measurement&lt;/i&gt; table, type it and press Enter. For this example the row already holds &lt;b&gt;27000&lt;/b&gt;.&lt;br/&gt;&lt;br/&gt;Using the catalogued &lt;i&gt;peak&lt;/i&gt; ε instead is the most common way to get an excitation rate badly wrong — for a dye excited well off its maximum it can be a factor of hundreds.</source>
@@ -78668,11 +78668,11 @@ Durée de vie τ : ajustement log-linéaire de Poisson de la queue ({detail})</t
         </message>
         <message>
             <source>The red curve is the static line — the scatter shot noise alone produces.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;On it:&lt;/b&gt; static on the burst timescale.&lt;br/&gt;&lt;b&gt;Clearly above it:&lt;/b&gt; excess variance — at least two FRET states visited &lt;i&gt;within&lt;/i&gt; one burst.&lt;br/&gt;&lt;b&gt;An arch bridging two spots:&lt;/b&gt; two-state exchange. Two &lt;i&gt;non&lt;/i&gt;-interconverting species give two separate spots &lt;b&gt;on&lt;/b&gt; the line and no arch — that distinction is the whole point of the plot.&lt;br/&gt;&lt;br/&gt;Then the part that decides whether the result is real. Above the line means &lt;i&gt;excess variance&lt;/i&gt;, not &lt;i&gt;conformational dynamics&lt;/i&gt;. &lt;b&gt;Acceptor blinking or bleaching is the most common false positive&lt;/b&gt; — a dye going dark mid-burst is exactly the two-level signal BVA detects. Crosstalk, direct excitation and background mainly move a static population &lt;i&gt;along&lt;/i&gt; the line, not off it. And short bursts scatter widely in both directions, so cut on photon count and read the density, not the points.&lt;br/&gt;&lt;br/&gt;The &lt;b&gt;?&lt;/b&gt; button has the rest.</source>
-            <translation>La courbe rouge est la ligne statique — que produit à elle seule le bruit de grenaille du balayage.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Sur elle :&lt;/b&gt; statique à l'échelle de temps de la salve.&lt;br/&gt;&lt;b&gt;Nettement au-dessus :&lt;/b&gt; variance en excès — au moins deux états FRET visités &lt;i&gt;à l'intérieur&lt;/i&gt; d'une même salve.&lt;br/&gt;&lt;b&gt;Une arche reliant deux taches :&lt;/b&gt; échange à deux états. Deux espèces &lt;i&gt;qui ne s'interconvertissent pas&lt;/i&gt; donnent deux taches distinctes &lt;b&gt;sur&lt;/b&gt; la ligne et aucune arche — cette distinction est tout l'intérêt du tracé.&lt;br/&gt;&lt;br/&gt;Puis la partie qui décide si le résultat est réel. Au-dessus de la ligne signifie &lt;i&gt;variance en excès&lt;/i&gt;, non &lt;i&gt;dynamique conformationnelle&lt;/i&gt;. &lt;b&gt;Le clignotement ou le photoblanchiment de l'accepteur est le faux positif le plus courant&lt;/b&gt; — un colorant qui s'éteint au milieu d'une salve est exactement le signal à deux niveaux que détecte BVA. La diaphonie, l'excitation directe et le fond déplacent surtout une population statique &lt;i&gt;le long&lt;/i&gt; de la ligne, pas hors d'elle. Et les salves courtes se dispersent largement dans les deux sens, donc coupez sur le nombre de photons et lisez la densité, non les points.&lt;br/&gt;&lt;br/&gt;Le bouton &lt;b&gt;?&lt;/b&gt; donne le reste.</translation>
+            <translation>La courbe rouge est la ligne statique — que produit à elle seule le bruit de grenaille du balayage.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Sur elle :&lt;/b&gt; statique à l'échelle de temps du burst.&lt;br/&gt;&lt;b&gt;Nettement au-dessus :&lt;/b&gt; variance en excès — au moins deux états FRET visités &lt;i&gt;à l'intérieur&lt;/i&gt; d'un même burst.&lt;br/&gt;&lt;b&gt;Une arche reliant deux taches :&lt;/b&gt; échange à deux états. Deux espèces &lt;i&gt;qui ne s'interconvertissent pas&lt;/i&gt; donnent deux taches distinctes &lt;b&gt;sur&lt;/b&gt; la ligne et aucune arche — cette distinction est tout l'intérêt du tracé.&lt;br/&gt;&lt;br/&gt;Puis la partie qui décide si le résultat est réel. Au-dessus de la ligne signifie &lt;i&gt;variance en excès&lt;/i&gt;, non &lt;i&gt;dynamique conformationnelle&lt;/i&gt;. &lt;b&gt;Le clignotement ou le photoblanchiment de l'accepteur est le faux positif le plus courant&lt;/b&gt; — un colorant qui s'éteint au milieu d'un burst est exactement le signal à deux niveaux que détecte BVA. La diaphonie, l'excitation directe et le fond déplacent surtout une population statique &lt;i&gt;le long&lt;/i&gt; de la ligne, pas hors d'elle. Et les bursts courts se dispersent largement dans les deux sens, donc coupez sur le nombre de photons et lisez la densité, non les points.&lt;br/&gt;&lt;br/&gt;Le bouton &lt;b&gt;?&lt;/b&gt; donne le reste.</translation>
         </message>
         <message>
             <source>The search slides a window of &lt;i&gt;m&lt;/i&gt; photons along the stream and opens a burst where they fall inside a time &lt;i&gt;T&lt;/i&gt;. That is &lt;b&gt;one fixed rate threshold&lt;/b&gt;, &lt;i&gt;m&lt;/i&gt;/&lt;i&gt;T&lt;/i&gt;, for the whole measurement: set it several times above the background rate, and check it when the laser power drifts.&lt;br/&gt;&lt;br/&gt;Search &lt;b&gt;permissively&lt;/b&gt; and cut on size afterwards. A size cut applied inside the search biases which molecules you ever see.</source>
-            <translation>La recherche fait glisser une fenêtre de &lt;i&gt;m&lt;/i&gt; photons le long du flux et ouvre une salve là où ils tiennent dans un temps &lt;i&gt;T&lt;/i&gt;. C'est &lt;b&gt;un seul seuil de taux fixe&lt;/b&gt;, &lt;i&gt;m&lt;/i&gt;/&lt;i&gt;T&lt;/i&gt;, pour toute la mesure : réglez-le plusieurs fois au-dessus du taux de fond, et vérifiez-le quand la puissance laser dérive.&lt;br/&gt;&lt;br/&gt;Cherchez &lt;b&gt;de façon permissive&lt;/b&gt; et coupez sur la taille ensuite. Une coupure de taille appliquée dans la recherche biaise les molécules que vous voyez.</translation>
+            <translation>La recherche fait glisser une fenêtre de &lt;i&gt;m&lt;/i&gt; photons le long du flux et ouvre un burst là où ils tiennent dans un temps &lt;i&gt;T&lt;/i&gt;. C'est &lt;b&gt;un seul seuil de taux fixe&lt;/b&gt;, &lt;i&gt;m&lt;/i&gt;/&lt;i&gt;T&lt;/i&gt;, pour toute la mesure : réglez-le plusieurs fois au-dessus du taux de fond, et vérifiez-le quand la puissance laser dérive.&lt;br/&gt;&lt;br/&gt;Cherchez &lt;b&gt;de façon permissive&lt;/b&gt; et coupez sur la taille ensuite. Une coupure de taille appliquée dans la recherche biaise les molécules que vous voyez.</translation>
         </message>
         <message>
             <source>Two exchanging Gaussian-distance states (R, s). x1 is the occupancy of state 1, k_ex = k1+k2 in Hz. One dataset fixes only k_ex×T, the time bin in units of the relaxation time 1/k_ex: fit several bin widths together to pin the rate.</source>
@@ -85271,7 +85271,7 @@ s (κ): structure parameter (z0 / w0)</source>
         </message>
         <message>
             <source>How the Gaussian species is integrated. Gauss-Hermite nodes per distance axis. Eleven resolve a distance as finely as a burst of about 60 photons does; brighter bursts or wider distributions need more.</source>
-            <translation>Comment l'espèce gaussienne est intégrée. Nœuds de Gauss-Hermite par axe de distance. Onze résolvent une distance aussi finement qu'une salve d'environ 60 photons ; des salves plus brillantes ou des distributions plus larges en demandent davantage.</translation>
+            <translation>Comment l'espèce gaussienne est intégrée. Nœuds de Gauss-Hermite par axe de distance. Onze résolvent une distance aussi finement qu'un burst d'environ 60 photons ; des bursts plus brillants ou des distributions plus larges en demandent davantage.</translation>
         </message>
         <message>
             <source>L-curve span</source>
@@ -85331,7 +85331,7 @@ s (κ): structure parameter (z0 / w0)</source>
         </message>
         <message>
             <source>Treat the species as conformational states that interconvert during the burst, rather than a static mixture. With no rates entered, the first two species exchange at K_ex = (k12 + k21)·T, the observation window in units of the relaxation time: zero is the static limit, so the dynamic model nests the static one, and species three onward stay static. The states are the species you entered, not the mirror populations the swapped-label correction adds — a molecule keeps its labels, so the mirrors interconvert among themselves and the two labellings are mixed by F(labeling). Entering rates switches to the full scheme below, where any number of states is handled by sampling the occupation times — exact in distribution for any rate matrix. Rates of two states are right within their errors. With three or more states they come out too fast by some tens of percent, whatever the sampling: read those as an exchange timescale.</source>
-            <translation>Traiter les espèces comme des états conformationnels qui s'interconvertissent pendant la salve, plutôt que comme un mélange statique. Sans taux saisis, les deux premières espèces s'échangent à K_ex = (k12 + k21)·T, la fenêtre d'observation en unités du temps de relaxation : zéro est la limite statique, si bien que le modèle dynamique contient le modèle statique, et les espèces trois et suivantes restent statiques. Les états sont les espèces que vous avez saisies, pas les populations miroir qu'ajoute la correction des marquages permutés — une molécule garde ses marquages, les miroirs s'interconvertissent donc entre eux et les deux marquages sont mélangés par F(labeling). Saisir des taux bascule vers le schéma complet ci-dessous, où un nombre quelconque d'états est traité en échantillonnant les temps d'occupation — exact en distribution pour n'importe quelle matrice de taux. Les taux de deux états sont justes dans leurs erreurs. Avec trois états ou plus, ils sont trop rapides de quelques dizaines de pour cent, quel que soit l'échantillonnage : lisez ceux-ci comme une échelle de temps d'échange.</translation>
+            <translation>Traiter les espèces comme des états conformationnels qui s'interconvertissent pendant le burst, plutôt que comme un mélange statique. Sans taux saisis, les deux premières espèces s'échangent à K_ex = (k12 + k21)·T, la fenêtre d'observation en unités du temps de relaxation : zéro est la limite statique, si bien que le modèle dynamique contient le modèle statique, et les espèces trois et suivantes restent statiques. Les états sont les espèces que vous avez saisies, pas les populations miroir qu'ajoute la correction des marquages permutés — une molécule garde ses marquages, les miroirs s'interconvertissent donc entre eux et les deux marquages sont mélangés par F(labeling). Saisir des taux bascule vers le schéma complet ci-dessous, où un nombre quelconque d'états est traité en échantillonnant les temps d'occupation — exact en distribution pour n'importe quelle matrice de taux. Les taux de deux états sont justes dans leurs erreurs. Avec trois états ou plus, ils sont trop rapides de quelques dizaines de pour cent, quel que soit l'échantillonnage : lisez ceux-ci comme une échelle de temps d'échange.</translation>
         </message>
         <message>
             <source>Value and one standard deviation from the photon noise.</source>
@@ -89756,6 +89756,210 @@ s (κ): structure parameter (z0 / w0)</source>
         <message>
             <source>The micro-time gate from {start} to {stop} ns is empty.</source>
             <translation>La fenêtre de micro-temps de {start} à {stop} ns est vide.</translation>
+        </message>
+        <message>
+            <source>Photophysical bunching terms (triplet, blinking): amplitude and relaxation time (ms) each. N then counts the molecules that are not in the dark state; the total number is N / (1 - amplitude).</source>
+            <translation>Termes de regroupement photophysiques (triplet, scintillement) : amplitude et temps de relaxation (ms) pour chacun. N compte alors les molécules qui ne sont pas dans l'état sombre ; le nombre total est N / (1 - amplitude).</translation>
+        </message>
+        <message>
+            <source>Per-fluorophore quantities: each row is one quantity, the columns are fluorophore A and B. 'transfer' multiplies the FRET rate of the distances for A-&gt;B and B-&gt;A, 'alpha' is the share of a fluorophore in the detected emission.</source>
+            <translation>Grandeurs par fluorophore : chaque ligne est une grandeur, les colonnes sont les fluorophores A et B. 'transfer' multiplie le taux de FRET des distances pour A-&gt;B et B-&gt;A, 'alpha' est la part d'un fluorophore dans l'émission détectée.</translation>
+        </message>
+        <message>
+            <source>The error bars come from the scatter between {n} parts of the image series. Scans and sampling take the points as independent: their intervals are too narrow.</source>
+            <translation>Les barres d'erreur viennent de la dispersion entre {n} parties de la série d'images. Les balayages et l'échantillonnage supposent les points indépendants : leurs intervalles sont trop étroits.</translation>
+        </message>
+        <message>
+            <source>The error bars are too small: neighbouring points of an image correlation vary together. At least {n} frames per frame lag are needed to get them from the scatter.</source>
+            <translation>Les barres d'erreur sont trop petites : les points voisins d'une corrélation d'images varient ensemble. Il faut au moins {n} images par décalage d'images pour les tirer de la dispersion.</translation>
+        </message>
+        <message>
+            <source>First column</source>
+            <translation>Première colonne</translation>
+        </message>
+        <message>
+            <source>Last column</source>
+            <translation>Dernière colonne</translation>
+        </message>
+        <message>
+            <source>First row</source>
+            <translation>Première ligne</translation>
+        </message>
+        <message>
+            <source>Last row</source>
+            <translation>Dernière ligne</translation>
+        </message>
+        <message>
+            <source>End of the range: the index after the last data point the fit uses; the point at this index is not used.</source>
+            <translation>Fin de la plage : l'indice après le dernier point de données utilisé par l'ajustement ; le point à cet indice n'est pas utilisé.</translation>
+        </message>
+        <message>
+            <source>First column of the grid that the fit uses, counted from 0.</source>
+            <translation>Première colonne de la grille utilisée par l'ajustement, comptée à partir de 0.</translation>
+        </message>
+        <message>
+            <source>Last column of the grid that the fit uses; it is included.</source>
+            <translation>Dernière colonne de la grille utilisée par l'ajustement ; elle est incluse.</translation>
+        </message>
+        <message>
+            <source>First row of the grid that the fit uses, counted from 0.</source>
+            <translation>Première ligne de la grille utilisée par l'ajustement, comptée à partir de 0.</translation>
+        </message>
+        <message>
+            <source>Last row of the grid that the fit uses; it is included.</source>
+            <translation>Dernière ligne de la grille utilisée par l'ajustement ; elle est incluse.</translation>
+        </message>
+        <message>
+            <source>The correlation of a single image has no errors: every lag counts the same, and chi2r and the error bars have no meaning. Read at least {n} frames.</source>
+            <translation>La corrélation d'une seule image n'a pas d'erreurs : chaque décalage compte autant, et chi2r et les barres d'erreur n'ont pas de sens. Lisez au moins {n} images.</translation>
+        </message>
+        <message>
+            <source>No response is loaded: a pulse in the first channel is assumed. Pick the measured response together with the decay.</source>
+            <translation>Aucune réponse instrumentale n'est chargée : une impulsion dans le premier canal est supposée. Choisissez la réponse mesurée avec le déclin.</translation>
+        </message>
+        <message>
+            <source>Choose a region in the &lt;b&gt;Regions&lt;/b&gt; tab, then open &lt;b&gt;Decay&lt;/b&gt;: data and model, with the residuals above. In a good fit the residuals look like noise.&lt;br/&gt;&lt;br/&gt;The fit finds the lifetimes of the example, 1.0, 3.6, 2.2 and 0.6 ns, within 3 %, and &lt;b&gt;2I*&lt;/b&gt; of each region is near 1.</source>
+            <translation>Choisissez une région dans l'onglet &lt;b&gt;Régions&lt;/b&gt;, puis ouvrez &lt;b&gt;Déclin&lt;/b&gt; : les données et le modèle, avec les résidus au-dessus. Pour un bon ajustement, les résidus ressemblent à du bruit.&lt;br/&gt;&lt;br/&gt;L'ajustement retrouve les durées de vie de l'exemple, 1.0, 3.6, 2.2 et 0.6 ns, à 3 % près, et &lt;b&gt;2I*&lt;/b&gt; de chaque région est proche de 1.</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Source&lt;/b&gt; has four choices:&lt;br/&gt;• &lt;b&gt;Blind&lt;/b&gt;: from the decay of the sample itself (this tour),&lt;br/&gt;• &lt;b&gt;Reference dye&lt;/b&gt;: from a dye with one known lifetime,&lt;br/&gt;• &lt;b&gt;Scattered light&lt;/b&gt;: from water or Ludox, which is the IRF directly,&lt;br/&gt;• &lt;b&gt;Non-burst&lt;/b&gt;: scattered light between the molecules of a single-molecule measurement.&lt;br/&gt;&lt;br/&gt;Any of the last three is better than &lt;b&gt;Blind&lt;/b&gt;.</source>
+            <translation>&lt;b&gt;Source&lt;/b&gt; offre quatre choix :&lt;br/&gt;• &lt;b&gt;Aveugle&lt;/b&gt; : à partir du déclin de l’échantillon lui-même (cette visite),&lt;br/&gt;• &lt;b&gt;Colorant de référence&lt;/b&gt; : à partir d’un fluorophore de durée de vie unique connue,&lt;br/&gt;• &lt;b&gt;Lumière diffusée&lt;/b&gt; : par de l’eau ou du Ludox, directement l’IRF,&lt;br/&gt;• &lt;b&gt;Hors bursts&lt;/b&gt; : lumière diffusée entre les molécules d’une mesure de molécules uniques.&lt;br/&gt;&lt;br/&gt;Chacun des trois derniers vaut mieux que &lt;b&gt;Aveugle&lt;/b&gt;.</translation>
+        </message>
+        <message>
+            <source>What the loaded decay is, and so how the IRF is taken from it. Blind: a fluorescence decay; one to three lifetimes are fitted to its tail and taken out of its prompt (Richardson-Lucy). Reference dye: a dye of one known lifetime (Rh110, Alexa647); its polarised exponential is deconvolved, the lifetime fitted to its tail, the rotation read from VV and VH. Scattered light: water or Ludox; the prompt is the IRF after the floor (and a buffer). Non-burst (the photons outside the bursts): a Gaussian fitted to the scatter prompt's rising edge, leaving the fluorescent tail behind. Burst MLE takes its IRF from the same extraction.</source>
+            <translation>Ce qu'est le déclin chargé, et donc comment l'IRF en est tirée. Aveugle : un déclin de fluorescence ; une à trois durées de vie sont ajustées à sa queue et retirées de son prompt (Richardson-Lucy). Colorant de référence : un colorant à une durée de vie connue (Rh110, Alexa647) ; son exponentielle polarisée est déconvoluée, la durée de vie ajustée sur sa queue, la rotation lue dans VV et VH. Lumière diffusée : eau ou Ludox ; le prompt au-dessus du fond (et d'un tampon) est l'IRF. Hors burst (les photons hors des bursts) : une gaussienne ajustée au front montant du prompt de diffusion laisse la queue de fluorescence de côté. Burst MLE prend son IRF de la même extraction.</translation>
+        </message>
+        <message>
+            <source>By hand: crop where a smoothed channel first falls below its threshold. Auto: detect the bleaching step in donor and acceptor.</source>
+            <translation>À la main : recadrer là où une voie lissée passe pour la première fois sous son seuil. Auto : détecter la marche de photoblanchiment dans le donneur et l'accepteur.</translation>
+        </message>
+        <message>
+            <source>By hand</source>
+            <translation>À la main</translation>
+        </message>
+        <message>
+            <source>▶ Start</source>
+            <translation>▶ Démarrer</translation>
+        </message>
+        <message>
+            <source>Pixel</source>
+            <translation>Pixel</translation>
+        </message>
+        <message>
+            <source>A velocity is a distance over a time. The pixel size gives the distance: enter it. The &lt;b&gt;frame time&lt;/b&gt; is the clock. A photon file fills in the times of its scan, measured from the scanner's markers; an image file has none, so enter them. The top of &lt;b&gt;Scanner&lt;/b&gt; says where each time comes from. An error scales every arrow by the same factor.</source>
+            <translation>Une vitesse est une distance divisée par un temps. La taille de pixel donne la distance : saisissez-la. Le &lt;b&gt;temps d’image&lt;/b&gt; est l’horloge. Un fichier de photons fournit les temps de son balayage, mesurés d’après les marques du scanner ; un fichier d’image n’en contient pas, saisissez-les alors. Le haut de &lt;b&gt;Scanner&lt;/b&gt; indique d’où vient chaque temps. Une erreur change toutes les flèches du même facteur.</translation>
+        </message>
+        <message>
+            <source>Decades above the current ν scanned by the L-curve.</source>
+            <translation>Décades au-dessus du ν courant balayées par la courbe en L.</translation>
+        </message>
+        <message>
+            <source>Decades below the current ν scanned by the L-curve.</source>
+            <translation>Décades en dessous du ν courant balayées par la courbe en L.</translation>
+        </message>
+        <message>
+            <source>Span of the 16-point regularization sweep around ν, in decades.</source>
+            <translation>Étendue du balayage de régularisation à 16 points autour de ν, en décades.</translation>
+        </message>
+        <message>
+            <source>Enter them: every velocity depends on the frame time.</source>
+            <translation>Saisissez-les : chaque vitesse dépend du temps d’image.</translation>
+        </message>
+        <message>
+            <source>Line time. From the start of a line to the start of the next, the way back included. Sets the lag time of a one-line shift along the slow scan axis. Leave at 0 to measure it from the scanner's markers in a photon file. An image file has none: enter it, else 3.33 ms is assumed.</source>
+            <translation>Temps de ligne. Du début d’une ligne au début de la suivante, retour compris. Définit le temps de retard d’un décalage d’une ligne le long de l’axe de balayage lent. Laisser à 0 pour le mesurer d’après les marques du scanner dans un fichier de photons. Un fichier d’image n’en contient pas : saisissez-le, sinon 3.33 ms sont supposées.</translation>
+        </message>
+        <message>
+            <source>Pixel dwell time. Sets the lag time of a one-pixel shift along the fast scan axis. Leave at 0 to measure it from the scanner's markers in a photon file. An image file has none: enter it, else 11.1 µs is assumed.</source>
+            <translation>Temps de séjour par pixel. Définit le temps de retard d’un décalage d’un pixel le long de l’axe de balayage rapide. Laisser à 0 pour le mesurer d’après les marques du scanner dans un fichier de photons. Un fichier d’image n’en contient pas : saisissez-le, sinon 11.1 µs sont supposées.</translation>
+        </message>
+        <message>
+            <source>No image loaded.</source>
+            <translation>Aucune image chargée.</translation>
+        </message>
+        <message>
+            <source>Predicted relative error on D against pixel dwell time, with your own setting marked. Both axes are logarithmic: a badly-matched dwell is wrong by orders of magnitude, and on a linear axis one such point flattens the whole usable range into a line. The curve rises at both ends: too fast and the molecule has not moved between pixels, too slow and it has already decorrelated. The slow end may flatten or fall again: the number of frames is fixed, so a slower scan is also a longer one. Read the minimum as an order of magnitude — the estimate is itself a Monte-Carlo quantity.</source>
+            <translation>Erreur relative prédite sur D en fonction du temps de séjour par pixel, avec votre propre réglage indiqué. Les deux axes sont logarithmiques : un temps de séjour mal adapté se trompe de plusieurs ordres de grandeur, et sur un axe linéaire un seul point de ce genre aplatit toute la plage utile en une ligne. La courbe remonte aux deux extrémités : trop rapide, la molécule n'a pas bougé entre les pixels ; trop lente, elle a déjà décorrélé. L’extrémité lente peut s’aplatir ou redescendre : le nombre d’images est fixe, un balayage plus lent dure donc aussi plus longtemps. Lisez le minimum comme un ordre de grandeur — l'estimation est elle-même une grandeur de Monte-Carlo.</translation>
+        </message>
+        <message>
+            <source>Predicted relative error on D against pixel dwell time (log axes), with your own setting marked. Both ends rise: too fast and the molecule has not moved between pixels, too slow and it has already decorrelated. The slow end may flatten or fall again: the number of frames is fixed, so a slower scan is also a longer one.</source>
+            <translation>Erreur relative prévue sur D en fonction du temps de séjour par pixel (axes logarithmiques), avec votre propre réglage marqué. Les deux extrémités remontent : trop rapide, la molécule n'a pas bougé entre les pixels ; trop lent, elle s'est déjà décorrélée. L’extrémité lente peut s’aplatir ou redescendre : le nombre d’images est fixe, un balayage plus lent dure donc aussi plus longtemps.</translation>
+        </message>
+        <message>
+            <source>The file has no scan times. Enter them: D and the flow depend on them.</source>
+            <translation>Le fichier ne contient pas de temps de balayage. Saisissez-les : D et le flux en dépendent.</translation>
+        </message>
+        <message>
+            <source>The file names a pixel size of {file} nm, {used} nm is set.</source>
+            <translation>Le fichier indique une taille de pixel de {file} nm, {used} nm est réglé.</translation>
+        </message>
+        <message>
+            <source>The pixel, line and frame time of the last file read, and where each comes from: entered below, measured from the scanner's markers, or assumed because the file has none. The diffusion coefficient and the velocities depend on them.</source>
+            <translation>Le temps de pixel, de ligne et d’image du dernier fichier lu, et l’origine de chacun : saisi ci-dessous, mesuré d’après les marques du scanner, ou supposé parce que le fichier n’en contient pas. Le coefficient de diffusion et les vitesses en dépendent.</translation>
+        </message>
+        <message>
+            <source>The scan times that a map uses and where each comes from: measured from the scanner's markers of a photon file, given by the detector setup, entered, or derived. A start value stands for a time that nobody has given yet.</source>
+            <translation>Les temps de balayage utilisés par une carte et l’origine de chacun : mesuré d’après les marques du scanner d’un fichier de photons, donné par la configuration des détecteurs, saisi ou dérivé. Une valeur de départ remplace un temps que personne n’a encore indiqué.</translation>
+        </message>
+        <message>
+            <source>assumed</source>
+            <translation>supposé</translation>
+        </message>
+        <message>
+            <source>derived from the line time</source>
+            <translation>dérivé du temps de ligne</translation>
+        </message>
+        <message>
+            <source>derived from the pixel dwell</source>
+            <translation>dérivé du temps de séjour par pixel</translation>
+        </message>
+        <message>
+            <source>entered</source>
+            <translation>saisi</translation>
+        </message>
+        <message>
+            <source>from the detector setup</source>
+            <translation>de la configuration des détecteurs</translation>
+        </message>
+        <message>
+            <source>measured in {file}</source>
+            <translation>mesuré dans {file}</translation>
+        </message>
+        <message>
+            <source>start value, not measured</source>
+            <translation>valeur de départ, non mesurée</translation>
+        </message>
+        <message>
+            <source>{file} holds no scan times.</source>
+            <translation>{file} ne contient pas de temps de balayage.</translation>
+        </message>
+        <message>
+            <source>{lines} × line time</source>
+            <translation>{lines} × temps de ligne</translation>
+        </message>
+        <message>
+            <source>{time} ms per frame ({source})</source>
+            <translation>{time} ms par image ({source})</translation>
+        </message>
+        <message>
+            <source>{time} ms per line ({source})</source>
+            <translation>{time} ms par ligne ({source})</translation>
+        </message>
+        <message>
+            <source>{time} µs per pixel ({source})</source>
+            <translation>{time} µs par pixel ({source})</translation>
+        </message>
+        <message>
+            <source>Acceptor fluorescence quantum yield. 1: the yield the light path was simulated with; another value takes its place.</source>
+            <translation>Rendement quantique de fluorescence de l'accepteur. 1 : le rendement avec lequel le trajet optique a été simulé ; une autre valeur le remplace.</translation>
+        </message>
+        <message>
+            <source>Donor fluorescence quantum yield, for the predicted gamma = (g_R·Phi_A)/(g_G·Phi_D). 1: the yield the light path was simulated with; another value takes its place.</source>
+            <translation>Rendement quantique de fluorescence du donneur, pour le gamma prédit = (g_R·Phi_A)/(g_G·Phi_D). 1 : le rendement avec lequel le trajet optique a été simulé ; une autre valeur le remplace.</translation>
+        </message>
+        <message>
+            <source>Intensity level; below 0 computes an Otsu level. For log/dog it is the smallest response of a spot, in image units: an image ten times brighter needs a threshold ten times higher. Below 0 is then 0.2 (log) or 0.5 (dog), for an image scaled to one.</source>
+            <translation>Seuil d'intensité ; au-dessous de 0, un seuil d'Otsu est calculé. Pour log/dog, c'est la plus petite réponse d'une tache, en unités de l'image : une image dix fois plus claire demande un seuil dix fois plus haut. Au-dessous de 0, il vaut alors 0.2 (log) ou 0.5 (dog), pour une image ramenée à un.</translation>
         </message>
     </context>
     <context>

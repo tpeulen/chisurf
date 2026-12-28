@@ -2542,15 +2542,13 @@ def _native(plugin_id, result, png_path):
         inventory = emtk_inventory(app, _layout_size(driver))
         result["inventory"] = inventory
         findings.report(result)
-        missing = sorted(
-            set(inventory["controls_without_tooltip"])
-            | {
-                f"{row['kind']}: {row['label'] or row['id']}"
-                for row in controls.values()
-                if not row["tooltip"]
-            }
-            - {"button: Yes", "button: No"}  # answers: the question above them says what they do
-        )
+        bare = set(inventory["controls_without_tooltip"]) | {
+            f"{row['kind']}: {row['label'] or row['id']}"
+            for row in controls.values()
+            if not row["tooltip"]
+        }
+        # The answers of a question need none: the question above them says what they do.
+        missing = sorted(bare - {"button: Yes", "button: No"})
         result["controls_without_tooltip"] = missing
         if missing:
             result["errors"].append("controls without tooltip: " + ", ".join(missing))

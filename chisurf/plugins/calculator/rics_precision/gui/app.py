@@ -205,7 +205,8 @@ class RicsPrecisionApp(ImApp):
             tr(
                 "Predicted relative error on D against pixel dwell time (log axes), with your own "
                 "setting marked. Both ends rise: too fast and the molecule has not moved between "
-                "pixels, too slow and it has already decorrelated."
+                "pixels, too slow and it has already decorrelated. The slow end may flatten or fall "
+                "again: the number of frames is fixed, so a slower scan is also a longer one."
             )
         )
 

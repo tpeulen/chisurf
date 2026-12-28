@@ -168,7 +168,9 @@ def corrected_histogram(
     coarsening : int
         Micro-time histogram coarsening factor.
     """
-    tttr = apply_luts_to_tttr(path, channel_luts, channel_shifts, routine)
+    from chisurf.plugins.core.formats.photon_views import photons_only
+
+    tttr = photons_only(apply_luts_to_tttr(path, channel_luts, channel_shifts, routine))
     sel = tttr.get_tttr_by_channel([int(channel)])
     counts, axis = sel.get_microtime_histogram(coarsening)
     return np.asarray(counts, dtype=float), np.asarray(axis, dtype=float)

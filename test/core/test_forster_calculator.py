@@ -126,6 +126,7 @@ def test_options_list_probes_by_the_spectrum_their_role_needs(db):
         ("", ""),
         (db.ids["Acceptor"], "Acceptor"),
         (db.ids["Donor"], "Donor"),
+        (db.ids["Excitation only"], "Excitation only"),
     ]
     assert db.opened == db.closed == 1
 
@@ -169,6 +170,24 @@ def test_tabulated_r0_wins_over_the_spectra(db):
     model.set_acceptor(db.ids["Acceptor"])
     assert model.r0 == 52.5 and model.cached and model.overlap is None
     assert "(cached)" in model.status
+
+    # The table knows one quantum yield; a typed one counts.
+    model.donor_qy = 0.4
+    model.changed()
+    np.testing.assert_allclose(model.r0, _expected(qy=0.4)[0], rtol=1e-12)
+    assert not model.cached
+    # Choosing the dye again brings the tabulated value back.
+    model.set_donor(db.ids["Donor"])
+    assert model.r0 == 52.5 and model.cached
+
+
+def test_an_acceptor_with_an_excitation_spectrum_only_is_usable(db):
+    model = ForsterCalculatorModel(open_database=db.opener())
+    model.set_donor(db.ids["Donor"])
+    model.acceptor_emax = 92000.0
+    model.set_acceptor(db.ids["Excitation only"])
+    np.testing.assert_allclose(model.r0, _expected(acceptor=500.0)[0], rtol=1e-12)
+    assert "Acceptor: excitation" in model.spectra_text()
 
 
 def test_spectra_without_a_shared_range_give_zero():

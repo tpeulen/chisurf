@@ -240,7 +240,7 @@ def lightpath_prior(
     red_laser : str, optional
         Acceptor-excitation laser (``delta`` is referenced to it).
     quantum_yields : dict, optional
-        ``{dye: QY}`` — the donor and acceptor quantum yields entering ``gamma``.
+        ``{dye: QY}`` that replace the quantum yields the light path was simulated with.
     detection_efficiencies : dict, optional
         ``{detector: g}`` — the detection efficiencies entering ``gamma``.
     db_path : str, optional
@@ -281,8 +281,8 @@ def lightpath_prior(
     return {
         "matrices": matrices,
         **roles,
-        "qy_d": float(qy.get(roles["donor"], 1.0)),
-        "qy_a": float(qy.get(roles["acceptor"], 1.0)),
+        "qy_d": qy.get(roles["donor"]),
+        "qy_a": qy.get(roles["acceptor"]),
         "gG": float(det.get(roles["green_detector"], 1.0)),
         "gR": float(det.get(roles["red_detector"], 1.0)),
     }

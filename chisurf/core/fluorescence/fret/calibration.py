@@ -32,6 +32,8 @@ payloads.
 
 from __future__ import annotations
 
+import logging
+
 import numpy as np
 import tttrlib
 
@@ -39,8 +41,11 @@ from chisurf.core.fitting.parameter import FittingParameter, FittingParameterGro
 from chisurf.core.fitting.priors import NormalPrior, TruncatedNormalPrior
 from chisurf.core.support.labels import to_rich
 
+logger = logging.getLogger(__name__)
+
 __all__ = [
     "CalibrationParameters",
+    "included_quantum_yields",
     "lightpath_correction_factors",
     "crosstalk_matrices_from_lightpath",
     "general_correction_from_lightpath",
@@ -249,6 +254,45 @@ def _cell(payload, row, column, default=0.0) -> float:
     return float(matrix[0, 0])
 
 
+#: How the light-path simulator labels its emission matrix: detected light per excitation, which has the
+#: quantum yields of the dyes and the efficiency curves of the detectors in it.
+YIELDS_INCLUDED = "relative_detection_per_excitation"
+
+
+def included_quantum_yields(matrices: dict) -> dict | None:
+    """The quantum yields that are already in the emission matrix of a light path.
+
+    Returns
+    -------
+    dict or None
+        ``{dye: QY}`` as the simulator recorded them. Empty for a matrix of spectral
+        probabilities, which has no yields in it. None for a light path saved before the
+        simulator recorded them: the yields are in the matrix and their values are not known.
+    """
+    emission = (matrices or {}).get("emission") or {}
+    yields = emission.get("quantum_yields")
+    if yields is not None:
+        return {str(dye): float(value) for dye, value in yields.items()}
+    return None if emission.get("value") == YIELDS_INCLUDED else {}
+
+
+def _yield_factor(matrices: dict, dye: str, quantum_yield: float | None) -> float:
+    """What the emission of *dye* is multiplied by so that *quantum_yield* is in it once."""
+    if quantum_yield is None:
+        return 1.0
+    included = included_quantum_yields(matrices)
+    if included is None:
+        logger.warning(
+            "The light path already has the quantum yield of %s in it and does not say which; "
+            "the given value %.3g is not used. Simulate the light path again to replace it.",
+            dye,
+            quantum_yield,
+        )
+        return 1.0
+    inside = included.get(dye, 1.0)
+    return float(quantum_yield) / inside if inside > 0.0 else 1.0
+
+
 def lightpath_roles(
     matrices: dict,
     *,
@@ -347,8 +391,8 @@ def lightpath_correction_factors(
     red_laser: str | None = None,
     gG: float = 1.0,
     gR: float = 1.0,
-    qy_d: float = 1.0,
-    qy_a: float = 1.0,
+    qy_d: float | None = None,
+    qy_a: float | None = None,
 ) -> dict:
     """Compute gamma/alpha/delta from a light-path crosstalk payload.
 
@@ -374,7 +418,9 @@ def lightpath_correction_factors(
     gG, gR : float, optional
         Green / red detection efficiencies.
     qy_d, qy_a : float, optional
-        Donor / acceptor quantum yields.
+        Donor / acceptor quantum yields. A simulated light path has those of its sample in
+        the emission matrix (:func:`included_quantum_yields`); a value given here replaces
+        them. Without one the matrix is taken as it is.
 
     Returns
     -------
@@ -412,7 +458,15 @@ def lightpath_correction_factors(
     ex_ar = _cell(exc, red_laser, acceptor, 0.0) if red_laser is not None else 0.0
     # the algebra is tttrlib's (lightpath_correction_factors); this reads the cells
     return tttrlib.lightpath_correction_factors(
-        c_gd, c_rd, c_ra, ex_ag, ex_ar, gG=gG, gR=gR, qy_d=qy_d, qy_a=qy_a
+        c_gd,
+        c_rd,
+        c_ra,
+        ex_ag,
+        ex_ar,
+        gG=gG,
+        gR=gR,
+        qy_d=_yield_factor(matrices, donor, qy_d),
+        qy_a=_yield_factor(matrices, acceptor, qy_a),
     )
 
 
@@ -447,7 +501,8 @@ def crosstalk_matrices_from_lightpath(
     detectors : list of str
         Detection-channel labels in order.
     quantum_yields : dict, optional
-        ``{chromophore: QY}``; missing entries default to ``1.0``.
+        ``{chromophore: QY}``; a value replaces the yield the emission matrix already has
+        (:func:`included_quantum_yields`), missing entries leave the matrix as it is.
     detection_efficiencies : dict, optional
         ``{detector: g}``; missing entries default to ``1.0``.
 
@@ -471,7 +526,7 @@ def crosstalk_matrices_from_lightpath(
 
     qy = quantum_yields or {}
     det = detection_efficiencies or {}
-    qy_vec = np.array([float(qy.get(c, 1.0)) for c in chromophores])
+    qy_vec = np.array([_yield_factor(matrices, c, qy.get(c)) for c in chromophores])
     det_vec = np.array([float(det.get(d, 1.0)) for d in detectors])
     # detected brightness = spectral overlap * QY (per chromophore) * g (per detector)
     emission = emission * qy_vec[:, None] * det_vec[None, :]
@@ -547,8 +602,8 @@ def set_priors_from_lightpath(
     red_laser: str | None = None,
     gG: float = 1.0,
     gR: float = 1.0,
-    qy_d: float = 1.0,
-    qy_a: float = 1.0,
+    qy_d: float | None = None,
+    qy_a: float | None = None,
     gamma_sigma: float = 0.1,
     alpha_sigma: float = 0.02,
     delta_sigma: float = 0.02,

@@ -97,6 +97,12 @@
               "n_col": 1,
               "sections": [
                 {
+                  "type": "info",
+                  "source": "scan_times_text",
+                  "wrap": true,
+                  "description": "The scan times that a map uses and where each comes from: measured from the scanner's markers of a photon file, given by the detector setup, entered, or derived. A start value stands for a time that nobody has given yet."
+                },
+                {
                   "type": "value",
                   "attr": "pixel_duration_us",
                   "label": "Pixel dwell (µs)",
