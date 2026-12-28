@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import logging
+import sys
 import threading
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -30,6 +31,9 @@ if TYPE_CHECKING:
     from chimol.hosts.native.app import ChimolApp
 
 HERE = Path(__file__).parent
+
+#: The viewer's own page of the browser version, relative to ChiSurf's.
+BROWSER_PAGE = "?app=chimol"
 
 #: Held while a viewer is made (:meth:`ChimolHostApp._start`).
 _STARTING = threading.Lock()
@@ -82,6 +86,9 @@ class ChimolHostApp(ImApp):
             wait_for_controls=True,
             get_target_rect=self.item_rects.get,
         )
+        #: The browser version draws straight to a page's canvas and cannot read a frame back into
+        #: this window: there the viewer has a page of its own.
+        self.in_own_tab = sys.platform == "emscripten"
         super().__init__(self.render)
 
     # ── chimol lifecycle (lazy: keep plugin import toolkit- and wgpu-free) ──
@@ -225,6 +232,9 @@ class ChimolHostApp(ImApp):
         except (TypeError, ValueError):
             self._pixel_ratio = 1.0
         self._adopt_start()
+        if self.in_own_tab:
+            super().draw(painter, x, y, w, h)
+            return
         if self._chimol_app is None and not self._error and not self.starting:
             surface = self._surface
             self._starter.start(
@@ -281,6 +291,19 @@ class ChimolHostApp(ImApp):
         width, height = im.get_main_viewport().size
         box = (0, 0, width, height)
         im.begin("ChiMOL", box)
+        if self.in_own_tab:
+            im.heading(tr("ChiMOL opens in a tab of its own"), level=2)
+            im.text_wrapped(
+                tr(
+                    "In the browser version the molecular viewer has its own page. Drop a "
+                    "structure file on it to show it."
+                )
+            )
+            if im.button(tr("Open ChiMOL")):
+                self.open_own_tab()
+            self.item_rects["load_example"] = im.get_item_rect()
+            im.end()
+            return
         if self._error:
             im.heading(tr("ChiMOL unavailable"), level=2)
             im.text_wrapped(self._error)
@@ -313,6 +336,12 @@ class ChimolHostApp(ImApp):
         im.end()
         self.help_window.draw(box)
         self.tour.draw(width, height)
+
+    def open_own_tab(self) -> None:
+        """Open the viewer's own page beside ChiSurf's (the browser version)."""
+        import webbrowser
+
+        webbrowser.open(BROWSER_PAGE)
 
     def _toolbar(self, width: float) -> None:
         """Load example, Help and Guide, right-aligned in the status strip.

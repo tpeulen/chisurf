@@ -791,7 +791,7 @@ def test_the_desktop_only_database_tools_are_not_packed(tmp_path):
     """
     from emtk.web.serve import pack_zip
 
-    from chisurf.web import PLUGIN_EXCLUDE
+    from chisurf.web import PLUGIN_EXCLUDE, PLUGIN_NOT_OFFERED, plugin_apps
 
     archive = zipfile.ZipFile(pack_zip(_bundle(), tmp_path / "excluded.zip"))
     names = archive.namelist()
@@ -799,6 +799,13 @@ def test_the_desktop_only_database_tools_are_not_packed(tmp_path):
         assert not [n for n in names if n.startswith(f"chisurf/plugins/{name}/")], (
             f"chisurf/plugins/{name} is desktop-only and must not ship on the page"
         )
+    # tools that cannot work in a browser are not listed; their code stays for those who import it
+    for name in PLUGIN_NOT_OFFERED:
+        assert (ROOT / "chisurf" / "plugins" / name / "manifest.json").is_file(), name
+        assert f"chisurf/plugins/{name}/manifest.json" not in names
+        assert [n for n in names if n.startswith(f"chisurf/plugins/{name}/")]
+    offered = plugin_apps()
+    assert "burst_selection" in offered and not {"acq", "terminal", "updater"} & set(offered)
     # the exclusion is surgical: working web plugins still pack
     for still_ships in (
         "chisurf/plugins/core/zenodo_deposit/manifest.json",
@@ -810,19 +817,13 @@ def test_the_desktop_only_database_tools_are_not_packed(tmp_path):
 
 def test_the_burst_search_works_without_the_database(monkeypatch):
     """The search is on the page; only its registration in the database is not, and says so."""
-    import importlib.util
-
+    from chisurf.core import mmfdb_services
     from chisurf.plugins.burst.burst_selection.gui.model import BurstSelectionModel
 
     model = BurstSelectionModel()
     assert model.enabled("mmfdb_output") and model.mmfdb_tooltip() == ""
 
-    found = importlib.util.find_spec
-    monkeypatch.setattr(
-        importlib.util,
-        "find_spec",
-        lambda name, package=None: None if name == "mmfdb.provenance" else found(name, package),
-    )
+    monkeypatch.setattr(mmfdb_services, "database_ships", lambda: False)
     model.mmfdb_output = True  # e.g. from settings that the desktop wrote
     assert not model.enabled("mmfdb_output") and not model.enabled("sample_id")
     assert "browser version has no measurement database" in model.mmfdb_tooltip()

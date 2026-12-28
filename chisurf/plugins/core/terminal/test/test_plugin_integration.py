@@ -125,6 +125,25 @@ def test_without_a_pseudo_terminal_the_tool_says_so_and_python_panes_work(monkey
         app.close()
 
 
+def test_in_the_console_the_shell_button_is_greyed_without_a_pseudo_terminal(monkeypatch):
+    """The main window's console offered "Terminal" in the browser, where pressing it did nothing."""
+    from chisurf.plugins.core.terminal import app as module
+
+    monkeypatch.setattr(module, "_pty_available", lambda: False)
+    monkeypatch.setattr(module.sys, "platform", "emscripten")
+    app = TerminalApp(first_kind="python")
+    driver = Driver(app, (680, 420))
+    try:
+        driver.frame(3)
+        before = len(app.workspace.panes)
+        driver.click("shell")
+        driver.frame(2)
+        assert len(app.workspace.panes) == before and not app.status
+        assert module._no_shell().startswith("The browser version has no system shell.")
+    finally:
+        app.close()
+
+
 # ── the workspace's layout against the dock manager ──────────────────────
 
 

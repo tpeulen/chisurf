@@ -99,6 +99,7 @@ __all__ = [
     "MMFDB_KEEP",
     "PYODIDE_PACKAGES",
     "PLUGIN_EXCLUDE",
+    "PLUGIN_NOT_OFFERED",
     "SETTINGS_DEBOUNCE_S",
     "SETTINGS_KEY",
     "SETTINGS_VERSION",
@@ -157,6 +158,23 @@ PLUGIN_EXCLUDE = (
     "core/switch_user",
     "spectra_downloader",
     "tttr/tttr_microtime_shifter",
+)
+
+#: Tools whose code is packed -- models, pages and other tools import it -- but which the page does
+#: not offer, because what they are for does not exist in a browser: devices and the threads that
+#: read them (``acq``), a system shell, a package manager, another program to start (HYDROPRO),
+#: the docking engine (:data:`IMPBFF_STANDALONE_ABSENT`), and MMFDB's projects, accounts and
+#: spectra. Their ``manifest.json`` stays behind, and the shell lists what has one.
+PLUGIN_NOT_OFFERED = (
+    "core/acq",
+    "core/database_connector",
+    "core/lightpath_simulator",
+    "core/project_browser",
+    "core/terminal",
+    "core/updater",
+    "core/user_editor",
+    "modelling/fret",
+    "modelling/hydropro",
 )
 
 #: The parts of ``mmfdb`` the page ships (``links.py``: the ``mmfdb://`` link resolver, which
@@ -347,7 +365,7 @@ def plugin_apps() -> dict:
     open. The ids are the manifest ids (lowercase, URL-safe); a name someone
     types is resolved against labels too at boot
     (:func:`chisurf.web.plugin_page._resolve`). Plugins the build does not
-    pack (:data:`PLUGIN_EXCLUDE`) are not offered.
+    pack (:data:`PLUGIN_EXCLUDE`) or list (:data:`PLUGIN_NOT_OFFERED`) are not offered.
     """
     import json
     import re
@@ -360,7 +378,10 @@ def plugin_apps() -> dict:
         rel = "chisurf/" + manifest.relative_to(root).as_posix()
         if any(
             rel.startswith(prefix)
-            for prefix in (f"chisurf/plugins/{name}/" for name in PLUGIN_EXCLUDE)
+            for prefix in (
+                *(f"chisurf/plugins/{name}/" for name in PLUGIN_EXCLUDE),
+                *(f"chisurf/plugins/{name}/manifest.json" for name in PLUGIN_NOT_OFFERED),
+            )
         ):
             continue
         data = json.loads(manifest.read_text(encoding="utf-8"))
@@ -382,6 +403,7 @@ def bundle(tttrlib_wheel: bool = True, impbff_wheel: bool = True):
 
     exclude = _exclude_entries("chisurf", (*CHISURF_EXCLUDE, *PLUGIN_EXCLUDE))
     exclude += [f"chisurf/plugins/{name}/" for name in PLUGIN_EXCLUDE]
+    exclude += [f"chisurf/plugins/{name}/manifest.json" for name in PLUGIN_NOT_OFFERED]
     # The plugins' own test trees (fixtures, baseline renders -- the chimol
     # baselines alone are ~20 MB) ride on no page: no plugin's runtime code
     # imports them (grep-checked), the demos carry their own generators.
