@@ -104,10 +104,8 @@ def simulate_photon_stream(
 
     # The engine draws a micro time from a pattern of finite length, so a pattern
     # exactly as long as the output window *truncates* the decay and its mean
-    # comes out short (3.00 ns reads as 2.80). This simulator has always drawn an
-    # unbounded exponential and clipped it into the last channel, which is a
-    # different estimator, so the pattern is built far longer than the window and
-    # the clip below does the rest.
+    # comes out short (3.00 ns reads as 2.80). The pattern is therefore far longer
+    # than the window; photons after the window are not recorded (below).
     n_pattern = int(n_microtime_channels) * 64
     decay: dict[str, float | int | list[float]] = {"dt": float(tstep_ns), "n_bins": n_pattern}
     if irf is not None and irf_time_ns is not None:
@@ -129,8 +127,7 @@ def simulate_photon_stream(
             "n_channels": 1,
             "n_microtime_channels": n_pattern,
             "microtime_resolution": float(tstep_ns),
-            # Matches the pattern, so nothing wraps either; the window is the
-            # clip below, as it always was here.
+            # Matches the pattern, so nothing wraps either.
             "laser_period": float(n_pattern) * float(tstep_ns),
             **seeds(int(seed)),
         },
@@ -171,12 +168,13 @@ def simulate_photon_stream(
 
     # Background photons carry a species index past the real ones; there is no
     # background here, but the guard keeps a stray one out of the ground truth.
-    real = states < n_states
+    # A photon after the last channel is not recorded: counted into that channel, 1.4 % of
+    # the photons made it the largest of a decay of 1 and 3 ns.
+    real = (states < n_states) & (micro < int(n_microtime_channels))
     macro, micro, states = macro[real], micro[real], states[real]
 
     order = np.argsort(macro, kind="stable")  # macro times must be ascending
     macro, micro, states = macro[order], micro[order], states[order]
-    np.clip(micro, 0, int(n_microtime_channels) - 1, out=micro)
 
     return SimulatedStream(
         macro_times=macro,

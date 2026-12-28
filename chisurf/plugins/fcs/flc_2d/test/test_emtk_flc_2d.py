@@ -20,8 +20,12 @@ PLANTED = dict(tau_ns=(1.0, 3.0), rate_sum=40.0, cps=20000.0)
 
 
 def _photons_as_planted(n, seconds):
-    """The photon count is Poisson around the planted rate times the duration (5 sigma)."""
-    expected = PLANTED["cps"] * seconds
+    """The photon count is Poisson around the planted rate times the duration (5 sigma).
+
+    1.2 % of the photons arrive after the window of 3127 x 0.004 ns and are not recorded.
+    """
+    recorded = 1.0 - np.dot((0.25, 0.75), np.exp(-3127 * 0.004 / np.array(PLANTED["tau_ns"])))
+    expected = PLANTED["cps"] * seconds * recorded
     assert abs(n - expected) < 5 * np.sqrt(expected), (n, expected)
 
 
