@@ -130,6 +130,10 @@ Corrected calculations. A result computed before differs by the amount given.
   window of the donor excitation. The directly excited acceptor photons went in as FRET.
 - **PDA histograms, burst variance and H2MM of a burst run** take the channels and gates of that
   run; they used fixed channels without gates.
+- **Accurate FRET with factors from a light path.** The light path contains the quantum yields of
+  the dyes already, and those given in the tool were multiplied in once more: with 0.8 for the donor
+  and 0.3 for the acceptor, γ was too small by the factor 0.375. They count once now, and the donor is
+  found by its excitation, not by the order of the names. Simulate a light path saved before again.
 - **Accurate FRET** reads the background of its own burst run, not that of the newest one in the
   file. The FRET check leaves a factor that the data do not determine at the value it had.
 - **Files with different clocks in one batch** keep their own times, and a fusion of bursts covers
@@ -529,6 +533,26 @@ Corrected calculations. A result computed before differs by the amount given.
 
 ### Fixed
 
+- **µs-ALEX files converted by older versions** open with the right alternation period and channel width.
+- **A PDB file with several models** is read as a trajectory, one frame per model.
+- **FCS files:** the lag times of SymPhoTime's `.pqres` files are read in ms, with count rates and noise;
+  exports of PyCorrFit are recognised when they are dropped on the window.
+- **FCS Correlator:** a channel preset sets the bins, cascades and fine grid of its pair and clears the
+  last window.
+- **Förster radius calculator:** a typed quantum yield, extinction coefficient or refractive index counts
+  although the pair is in the table; dyes with only an excitation spectrum are offered as acceptors.
+- **HydroPro:** a failed run no longer shows the result of an earlier one; HYDRO++ takes solvent and mass
+  from the form.
+- **Batch Analysis** names data of another experiment than that of the template and does not fit them.
+- **H2MM:** a settings file carries the detector definition that its donor and acceptor name.
+- **FCS calculator** opens also when the MMFDB database of the settings is missing.
+- **Residue-level structure model:** residues it does not know (DNA, renamed histidines) are named; it no
+  longer stops.
+- **PSF calculator:** the summary says where the radial focus and the length of the Gaussian are wrong.
+- **Spot Finder:** the texts say that the threshold of *log* and *dog* is in units of the image.
+- **Burst MLE example:** the rotation is fixed, because the photons of the example are not polarised.
+- **Shipped examples:** the ALEX script and the reaction notebook start again; the example command of the
+  FRET lines names parameters that exist.
 - A lifetime mixture follows the fits it is made of; it kept an outdated chi2r.
 - The example of MaxEnt Decay has an instrument response and gives back its lifetimes, 1.02 and 4.54 ns for 1.0 and
   4.5 ns. The window says when no response is loaded.
