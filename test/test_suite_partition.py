@@ -63,7 +63,9 @@ def collected(tmp_path_factory):
     work = tmp_path_factory.mktemp("suite_partition")
     (work / "dump_plugin.py").write_text(_DUMP_PLUGIN)
     out = work / "items.json"
-    env = {**os.environ, "SUITE_DUMP": str(out), "PYTHONPATH": str(work)}
+    # In front of the caller's own path: without it the child imports another checkout.
+    path = os.pathsep.join(p for p in (str(work), os.environ.get("PYTHONPATH", "")) if p)
+    env = {**os.environ, "SUITE_DUMP": str(out), "PYTHONPATH": path}
     proc = subprocess.run(
         [
             sys.executable,

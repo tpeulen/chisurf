@@ -4,7 +4,7 @@ Fit a fluorescence decay in every pixel of a scan and show the lifetime as a map
 
 ## What goes in
 
-- Photon files (TTTR) of scans, with parallel and perpendicular detectors.
+- Photon files (TTTR) of scans, with VV and VH detectors.
 - A measurement of the instrument response (IRF).
 - Optional: regions from [CLSM Draw](chisurf:tool/clsm), a label image or a mask, to fit only a part of the image.
 

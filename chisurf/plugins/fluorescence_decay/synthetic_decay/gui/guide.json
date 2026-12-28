@@ -36,7 +36,7 @@
     },
     {
       "title": "Anisotropy",
-      "text": "<b>Mode</b> VM gives a decay without anisotropy. <b>VV/VH</b> gives the parallel and the perpendicular decay; the rotation table below sets r(t) = Σ bᵢ exp(−t/ρᵢ).<br/><br/><b>g</b> is the ratio of the detection efficiencies, <b>l₁</b> and <b>l₂</b> the mixing by the objective.<br/><br/><b>Fit group</b> sends the pair with these factors to a fit.",
+      "text": "<b>Mode</b> VM gives a decay without anisotropy. <b>VV/VH</b> gives two decays, one for each polarisation; the rotation table below sets r(t) = Σ bᵢ exp(−t/ρᵢ).<br/><br/><b>g</b> is the ratio of the detection efficiencies, <b>l₁</b> and <b>l₂</b> the mixing by the objective.<br/><br/><b>Fit group</b> sends the pair with these factors to a fit.",
       "target": {
         "title": "Anisotropy"
       }

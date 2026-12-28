@@ -56,7 +56,7 @@ placeholder.
   there comes back here ("IRF tool (tuned)") and is fitted. The IRF's settings are the tool's. With a
   reference dye the IRF's time shift (VV, VH) is calibrated before the fit against it, its lifetime
   fixed to the dye database's; a single-molecule dye measurement is preferred ("shift calibrated").
-  The red detectors under green excitation (`R|G`) are `R|R`'s detectors: they take `R|R`'s calibration
+  `R|G` is recorded by the detectors of `R|R`: it takes `R|R`'s calibration
   on the red dye (G, IRF shape, shifts), the IRF placed at the green pulse by the setup's PIE windows.
   Then the dye itself is fitted with the IRF and the burst model (one amplitude, the setup's G, l1, l2,
   its rotation): the line shows that **reference fit's χ²ᵣ** -- about 1 when the IRF, G and the rotation
@@ -80,7 +80,7 @@ placeholder.
 ## The model
 
 The default model (`fit23`, Maus 2001) fits the lifetime $\tau$, the scatter fraction $\gamma$, the fundamental
-anisotropy $r_0$ and the rotational correlation time $\rho$ to the parallel and perpendicular decays together. The
+anisotropy $r_0$ and the rotational correlation time $\rho$ to the VV and VH decays together. The
 quantity minimised is the likelihood statistic $2I^*$; it is about one per degree of freedom for a good fit. The model
 curve is the exponential decay convolved with the IRF, plus the scaled background and the scattered light.
 

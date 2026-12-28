@@ -225,7 +225,7 @@ largest one the record can hold, without a message:
 | SPC-130, SPC-600_4096 | 4096 | SPC-130 only |
 | SPC-600_256 | 256 | no |
 | SM, CZ-RAW, T2 records | none | no (T2: yes) |
-| Photon-HDF5 | 65536 | no (a marker comes back as a photon) |
+| Photon-HDF5 | 65536 | no (a marker comes back as a photon) <!-- nomenclature: ok (name of the file format) --> |
 | PTO | 65536 | yes |
 
 An HT3 file with 32768 channels written as SPC-130 had 27 % of its photons in channel 4095.

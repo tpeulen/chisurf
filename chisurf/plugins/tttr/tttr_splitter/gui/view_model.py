@@ -58,7 +58,13 @@ _CONTAINER_INFO = {
 }
 
 #: Formats whose records are photons only: a marker written into one comes back as a photon.
-_WITHOUT_MARKERS = {"SPC-600_256", "SPC-600_4096", "PHOTON-HDF5", "CZ-RAW", "SM"}
+_WITHOUT_MARKERS = {
+    "SPC-600_256",
+    "SPC-600_4096",
+    "PHOTON-HDF5",  # nomenclature: ok (name of the file format)
+    "CZ-RAW",
+    "SM",
+}
 
 
 class SplitterViewModel:

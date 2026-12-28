@@ -315,7 +315,9 @@ def test_the_deviation_does_not_change_the_advice(scalars, monkeypatch):
         brightness=BRIGHTNESS,
         n_images=100,
         n_lags=3,
-        n_repeats=40,
+        # 40 repeats scatter the ratio below between 0.8 and 1.6 from seed to seed, 400 between
+        # 1.01 and 1.11; the same seed draws other noise where LAPACK orders eigenvectors differently
+        n_repeats=400,
         seed=1,
     )
     grid = pc.default_dwell_range(5)

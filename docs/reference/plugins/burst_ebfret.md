@@ -55,7 +55,7 @@ posterior.
    data is loaded asks whether to *Keep* it (the new files become a new group)
    or *Replace* it.
 2. **Analysis → Remove Photo-bleaching** crops every series where it bleaches
-   (*Manual* thresholds on donor, acceptor, their sum or FRET, with padding; or
+   (thresholds set *By hand* on donor, acceptor, their sum or FRET, with padding; or
    *Auto* detection). **Analysis → Clip Outliers** clips the signal to a range
    and excludes series with too many outliers. Both are non-destructive and
    offer to re-guess the priors afterwards.
@@ -134,7 +134,7 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 | Clip at Minimum: | `clip_min` | float |  |  | Signal values below this are clipped to it before analysis. |
 | Clip at Maximum: | `clip_max` | float |  |  | Signal values above this are clipped to it before analysis. |
 | Exclude when number of Outliers exceeds: | `max_outliers` | int |  | 0 … | A series with more points outside the range than this is excluded. |
-| Threshold | `method` | choice |  | choices: Manual, Auto | Manual: crop where a smoothed channel first falls below its threshold. Auto: detect the bleaching step in donor and acceptor. |
+| Threshold | `method` | choice |  | choices: Manual, Auto | By hand: crop where a smoothed channel first falls below its threshold. Auto: detect the bleaching step in donor and acceptor. |
 | Donor | `don` | bool |  |  | Crop where the donor intensity falls below the value. |
 | don_value | `don_value` | float |  |  | Donor intensity threshold in counts per frame. |
 | Acceptor | `acc` | bool |  |  | Crop where the acceptor intensity falls below the value. |

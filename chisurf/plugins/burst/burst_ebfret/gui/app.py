@@ -569,7 +569,7 @@ class EbfretGui(TourTarget):
         """``update_priors.m``'s question."""
 
         def answer(choice: str) -> None:
-            if choice == "Manual":
+            if choice == "By hand":
                 self.init_priors()
             else:
                 self.act(lambda: self.client.update_priors(choice))
@@ -578,7 +578,7 @@ class EbfretGui(TourTarget):
             dlg.Question(
                 "Update Priors",
                 "Update prior distributions ?",
-                ["Auto", "Manual", "Keep Current"],
+                ["Auto", "By hand", "Keep Current"],
                 answer,
             )
         )

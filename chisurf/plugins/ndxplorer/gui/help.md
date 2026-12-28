@@ -4,7 +4,7 @@ Show a table of bursts or image pixels as a two-dimensional histogram of any two
 
 ## What goes in
 
-A burst run or a table of the Datasets, or a file opened in ndX itself: burst folders, CSV tables, HDF5, sampling results. [Load example](chisurf:example/ndxplorer) opens simulated bursts of five populations with known FRET efficiency and stoichiometry.
+A burst run or a table of the Datasets, or a file opened in ndX itself: burst folders, tables such as CSV, sampling results. [Load example](chisurf:example/ndxplorer) opens simulated bursts of five populations with known FRET efficiency and stoichiometry.
 
 ## Steps
 
