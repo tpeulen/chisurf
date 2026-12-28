@@ -440,6 +440,13 @@ class PdaHistogramApp(ReaderSettingsApp):
         if rect is not None:
             self._rects[name] = tuple(rect)
 
+    def _draw_example_button(self) -> None:
+        from chisurf.plugins.emtk_layout import action_button
+
+        if action_button("example"):
+            self.load_example()
+        self._remember("load_example")
+
     def _render(self) -> None:
         """Help, Guide and Advanced, the Bursts chooser, Compute, then the reader's settings."""
         from emtk import im
@@ -463,9 +470,7 @@ class PdaHistogramApp(ReaderSettingsApp):
             self.tour.start()
         self._remember("guide")
         im.same_line()
-        if action_button("example"):
-            self.load_example()
-        self._remember("load_example")
+        self._draw_example_button()
         im.same_line()
         draw_toggle()
         self._remember("advanced")
