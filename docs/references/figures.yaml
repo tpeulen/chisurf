@@ -2933,13 +2933,21 @@ guides/figures/lltf_output.png:
   pages:
   - docs/guides/76_decay_analysis_tools.md
 
+guides/figures/lltf_results.png:
+  kind: screenshot
+  origin: docs/guides/make_screenshots.py::_grab_lltf
+  recipe: >-
+    python docs/guides/make_screenshots.py lltf (the same run writes lltf_settings.png and
+    lltf_output.png): the example fit with two lifetimes, tab Results.
+  pages:
+  - docs/guides/76_decay_analysis_tools.md
+
 guides/figures/lltf_settings.png:
   kind: screenshot
-  origin: docs/guides/make_screenshots.py::draw
+  origin: docs/guides/make_screenshots.py::_grab_lltf
   recipe: >-
-    Run the script named in origin (see the function that saves lltf_settings.png);
-    it drives the tool headlessly (QT_QPA_PLATFORM=offscreen or the emtk
-    renderer) into the state the guide describes and writes the PNG here.
+    python docs/guides/make_screenshots.py lltf (the same run writes lltf_output.png and
+    lltf_results.png): the example fit, then Edit... beside Config File.
   pages:
   - docs/guides/76_decay_analysis_tools.md
 
