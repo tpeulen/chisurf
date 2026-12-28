@@ -85153,6 +85153,14 @@ s (κ): structure parameter (z0 / w0)</source>
             <source>Overall scaling, an additive background and the time of mixing on the time axis of the data. The reaction starts there; a negative value means that mixing came before zero (dead time).</source>
             <translation>Mise à l'échelle globale, un fond additif et l'instant du mélange sur l'axe des temps des données. La réaction y commence ; une valeur négative signifie que le mélange a précédé le zéro (temps mort).</translation>
         </message>
+        <message>
+            <source>No bursts found: lower the threshold or the minimum photons per burst</source>
+            <translation>Aucun burst trouvé : abaissez le seuil ou le nombre minimal de photons par burst</translation>
+        </message>
+        <message>
+            <source>Setup, files or search settings changed: run 2. Burst Selection again</source>
+            <translation>Setup, fichiers ou réglages de recherche modifiés : relancez 2. Sélection des bursts</translation>
+        </message>
     </context>
     <context>
         <name>SimulationSetup</name>

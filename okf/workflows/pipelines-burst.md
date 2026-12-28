@@ -123,8 +123,9 @@ molecules, dark counts, scattered light.
 * A finished job replaces the model's session: read `mle.model.session` again after each fit.
 * `hub.settle()` waits for every step, also those not on screen.
 * Reading a container while another thread adds an object to it can, rarely (below 1 in 1000 with
-  three writers), return it without its tags. Cause and proposed repair in ptolib `File::commit()`: the old metadata
-  is freed before the new index is written.
+  three writers), return it without its tags. ptolib up to v0.3.2-33 freed the old metadata before
+  the new index was written; from v0.3.2-34 on it is freed afterwards. The readers wait for the writer anyway,
+  for containers written by older versions.
 
 # Not covered
 
