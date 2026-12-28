@@ -30,9 +30,12 @@ scripts and the agent need them); in the UI they degrade the UX and go.
 2. Open: **Hubs.** alex_suite / burst_analysis take their photons and setup from the workspace and hand the
    later steps a container run (no legacy folder); the hubs still call their own `_to_<role>` adapters
    rather than each step's declared input.
-3. Open: **Setups as input.** `with_setup` is implemented (a `setup` row's address travels as `setup`) but no
-   plugin declares it yet; intensity_trace still picks detector setups from its own setups store — the
-   next photon tool should take its setup from the workspace.
+3. Open: **Setups as input.** `with_setup` is implemented (a `setup` row's address travels as `setup`);
+   tttr_audifier, microtime_histogram and tttr_count_rate_analysis declare it. A measurement and a setup
+   selected together in Datasets go to them by *Open in…* or a drag. The audifier takes one dataset per
+   click, so a click on a setup in its own Input list hands over the setup alone and is refused with that
+   advice; a tool that reads one dataset needs another way to choose its setup. intensity_trace still
+   picks detector setups from its own setups store.
 4. Open: **Curves dropped with a file type chosen for another experiment** keep that choice (the user's
    selection wins over `classify.curve_reader`); only an empty selection, or the same experiment, takes
    the sniffed settings (`skiprows`, `x_on`, `dt`, `is_vv_vh`). A PyCorrFit CSV sniffs as FCS-CSV.

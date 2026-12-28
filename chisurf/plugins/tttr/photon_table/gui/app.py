@@ -23,6 +23,7 @@ from emtk.docking import DockManager, Region, Split
 from emtk.i18n import tr
 from emtk.view_form import FormState, draw_sections
 
+from chisurf.core.plugin.handoff import HandoffRefused
 from chisurf.core.plugin.workspace_input import input_section, spec_for
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
 from chisurf.emtk.idle import RestsWhenIdle
@@ -213,4 +214,4 @@ def receive_photons(app: PhotonTableApp, payload: dict) -> None:
     if not container_of(address).is_file():
         raise FileNotFoundError(f"{address} does not exist")
     if not app.load_file(address):
-        raise RuntimeError(tr("the tool is busy; try again when it has finished"))
+        raise HandoffRefused(tr("the tool is busy; try again when it has finished"))

@@ -25,6 +25,7 @@ from emtk.docking import DockManager, Region, Split
 from emtk.file_dialog import FileDialog
 from emtk.view_form import FormState, draw_form
 
+from chisurf.core.plugin.handoff import HandoffRefused
 from chisurf.core.plugin.workspace_input import WorkspaceInputMixin, input_section, spec_for
 from chisurf.core.support.i18n import tr
 from chisurf.emtk.channel_definition import ChannelDefinitionWidget
@@ -811,7 +812,7 @@ def receive_photons(app: HistogramApp, payload: dict) -> None:
     from chisurf.plugins.tttr.workspace_io import read_setup
 
     if app.job.running:
-        raise RuntimeError(tr("the tool is busy; try again when it has finished"))
+        raise HandoffRefused(tr("the tool is busy; try again when it has finished"))
     given = payload["files"]
     addresses = [read_address(str(a)) for a in ([given] if isinstance(given, str) else given)]
     if payload.get("setup"):
@@ -838,7 +839,7 @@ def receive_bursts(app: HistogramApp, payload: dict) -> None:
     from chisurf.plugins.core.formats.address import container_of
 
     if app.job.running:
-        raise RuntimeError(tr("the tool is busy; try again when it has finished"))
+        raise HandoffRefused(tr("the tool is busy; try again when it has finished"))
     given = payload["bursts"]
     addresses = [read_address(str(a)) for a in ([given] if isinstance(given, str) else given)]
     from chisurf.plugins.burst.workspace_io import recorded_setup_for_runs

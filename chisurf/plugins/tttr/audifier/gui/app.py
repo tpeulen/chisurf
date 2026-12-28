@@ -14,6 +14,7 @@ from emtk.file_dialog import FileDialog
 from emtk.i18n import tr
 from emtk.view_form import FormState, draw_form
 
+from chisurf.core.plugin.handoff import HandoffRefused
 from chisurf.emtk.channel_definition import ChannelDefinitionWidget
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
 from chisurf.plugins.emtk_layout import (
@@ -937,5 +938,5 @@ def receive_photons(app: AudifierApp, payload: dict) -> None:
     if payload.get("setup"):
         app.editor.load_definition(read_setup(str(payload["setup"])))
     if not app.load(address):
-        raise RuntimeError(tr("the tool is busy; try again when it has finished"))
+        raise HandoffRefused(tr("the tool is busy; try again when it has finished"))
     app.source_uid = str((payload.get("datasets") or [""])[0])

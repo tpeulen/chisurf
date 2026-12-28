@@ -898,7 +898,12 @@ class EmtkShellApp(ImApp):
             The shell does not offer *plugin_id*, it does not declare *kind*, or *payload* lacks a
             required key; nothing is opened then.
         """
-        from chisurf.core.plugin.handoff import HandoffError, check_payload, deliver
+        from chisurf.core.plugin.handoff import (
+            HandoffError,
+            check_payload,
+            deliver,
+            log_failure,
+        )
 
         spec = self.accepts(plugin_id, kind)
         if spec is None:
@@ -919,7 +924,7 @@ class EmtkShellApp(ImApp):
                 if on_delivered is not None:
                     on_delivered(app)
             except Exception as exc:  # noqa: BLE001 - said, never raised into the frame
-                _log.exception("handing %s to %s failed", kind, plugin_id)
+                log_failure(_log, exc, kind, plugin_id)
                 self.status = tr("{name} could not take it: {error}").format(
                     name=tr(hosted.entry.label), error=exc
                 )

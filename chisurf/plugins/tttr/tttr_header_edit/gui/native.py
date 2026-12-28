@@ -10,7 +10,9 @@ from pathlib import Path
 from emtk import im
 from emtk.app import ImApp
 from emtk.file_dialog import FileDialog
+from emtk.i18n import tr
 
+from chisurf.core.plugin.handoff import HandoffRefused
 from chisurf.core.plugin.workspace_input import WorkspaceInputMixin
 from chisurf.emtk.idle import RestsWhenIdle
 from chisurf.plugins.tttr.tttr_splitter.gui.jobs import BackgroundJob
@@ -156,5 +158,5 @@ def receive_photons(app: NativeHeaderEditor, payload: dict) -> None:
     if not container_of(address).is_file():
         raise FileNotFoundError(f"{address} does not exist")
     if not app.load(address):
-        raise RuntimeError("the tool is busy; try again when it has finished")
+        raise HandoffRefused(tr("the tool is busy; try again when it has finished"))
     app.source_uid = str((payload.get("datasets") or [""])[0])
