@@ -31,7 +31,6 @@ polarisation        chisurf/core/fluorescence/fret/species_decay.py  1  # polari
 hdf5                chisurf/core/fluorescence/imaging/image_source.py  1  # HDF5 still written/read by this tool (imaging maps, fit/project files); a format migration to CSV/.pto, follow-up
 hdf5                chisurf/core/fluorescence/imaging/pixel_maps.py  10  # HDF5 still written/read by this tool (imaging maps, fit/project files); a format migration to CSV/.pto, follow-up
 polarisation_ident  chisurf/core/fluorescence/imaging/pixel_maps.py  3  # code identifier (i_par, n_perp, par/perp keys); rename is not local, follow-up
-bg                  chisurf/core/fluorescence/intensity.py  2  # Bg/Br are parameters of the legacy fg_fr/intensity public API; rename with its callers, follow-up
 polarisation_ident  chisurf/core/fluorescence/mfd/fit.py  5  # code identifier (i_par, n_perp, par/perp keys); rename is not local, follow-up
 detector            chisurf/core/fluorescence/mfd/histogram.py  4  # detector: not reworded in this round (identifier, docstring or legacy spelling read); port when the file is touched
 detector            chisurf/core/fluorescence/mfd/seed.py  1  # detector: not reworded in this round (identifier, docstring or legacy spelling read); port when the file is touched
