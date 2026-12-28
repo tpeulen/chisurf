@@ -38,6 +38,7 @@ import tttrlib
 from tttrlib import micro_time_mask
 
 from chisurf.core.fluorescence.burst.background import (
+    TAIL_FRACTION,
     estimate_background_from_interphoton_times,
 )
 from chisurf.core.fluorescence.burst.burst import burst_filter
@@ -504,7 +505,7 @@ def extract_irf_background(
     baseline_quantile: float = 0.2,
     smooth: int = 5,
     bg_binsize_ms: float = 0.1,
-    bg_tail_fraction: float = 0.8,
+    bg_tail_fraction: float = TAIL_FRACTION,
     bg_min_counts: int = 1,
     bg_tail_range_ms=None,
 ) -> dict[str, DetectorIrfBackground]:

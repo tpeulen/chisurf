@@ -20,6 +20,8 @@ from typing import Any
 
 import numpy as np
 
+from chisurf.core.fluorescence.burst.background import TAIL_FRACTION
+
 logger = logging.getLogger(__name__)
 
 _VIEW_JSON = pathlib.Path(__file__).parent / "gui" / "background.view.json"
@@ -69,7 +71,7 @@ class BackgroundViewModel:
         #: inter-photon time. This is *the* judgement call in a background
         #: estimate — too small and bursts are fitted as background, too large
         #: and there is nothing left to fit — and it was a hidden default.
-        self.tail_fraction: float = 0.8
+        self.tail_fraction: float = TAIL_FRACTION
         #: The fit window in **milliseconds**, which is what the fit actually
         #: uses once a measurement has been read. :attr:`tail_fraction` only
         #: seeds it (``fit_from = fraction × longest inter-photon time``); after

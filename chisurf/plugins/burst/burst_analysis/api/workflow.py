@@ -50,6 +50,7 @@ from chisurf.core.datastore import (
     numeric_column,
     row_count,
 )
+from chisurf.core.fluorescence.burst.background import TAIL_FRACTION
 
 # Full micro-time acceptance when a stream declares no window (SPC is 12-bit).
 _FULL_MICROTIME = (0, 4095)
@@ -724,7 +725,7 @@ class Bursts:
         self,
         *,
         baseline_quantile: float = 0.2,
-        bg_tail_fraction: float = 0.8,
+        bg_tail_fraction: float = TAIL_FRACTION,
     ) -> IrfBackground:
         """Estimate a per-detector IRF and background from the non-burst photons.
 
@@ -1497,7 +1498,7 @@ class BurstWorkflow:
         photon_window: int = 10,
         method: str = "burst",
         baseline_quantile: float = 0.2,
-        bg_tail_fraction: float = 0.8,
+        bg_tail_fraction: float = TAIL_FRACTION,
     ) -> IrfBackground:
         """Estimate a per-detector IRF and background from a measurement's non-burst photons.
 
