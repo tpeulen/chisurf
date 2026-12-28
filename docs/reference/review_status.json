@@ -1060,7 +1060,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "8686a1c61f9c5a3edb26b4c1b891fbd9179324a54ead0069c6283dd5c8fc32cc",
+    "sha256": "23e1af2175ecb456433f97c719485b285274f689e323221aaf8902e5e1a0fd78",
     "status": "ai-reviewed"
   },
   "user_models.md": {

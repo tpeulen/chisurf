@@ -147,7 +147,7 @@ with a mean dwell of 12 ms — about one transit through the focus.
 
 **TTTR → Time-Window BIDs** after **Process** on the SPC-132 smFRET file
 with 1000 ms windows: the preview shows its intensity trace with the window
-edges, and the log reports 63 windows, each one row of the `.bst` file.
+edges, and the log reports 63 windows, each one row of the run `time_window 1000 ms`.
 ```
 
 ### The tools
@@ -188,15 +188,19 @@ Type, Value, Index) with a live JSON view. **Open**, **Add**, **Remove** and
 and the edited tags, because PTU is the one container that keeps arbitrary
 tags; the source file is not changed.
 
-**TTTR → Time-Window BIDs** — cut each file into consecutive windows of fixed
-duration. **Time window** (ms, default 10) sets the width; **Output folder**
-left empty writes to `<stem>_TW_<w>ms/` beside the first file. Add files in
-**TTTR files**, press **Process**, and read the window count per file in
-**Processing log**. Each file
-gives one `<stem>.bst` with one row per window: the index of its first and of its
-last photon (as in the HMM `.bst` files above); a window without photons has no row. **Intensity trace preview** shows the trace with the window edges; with
-short windows on a long file that is one line per window, so preview with a
-coarse window.
+**TTTR → Time-Window BIDs** — cut each photon stream into consecutive windows of
+fixed duration and store them like bursts. Pick the streams in the **Input**
+section and press **Use selected**. **Time window (ms)** (default 10) sets the
+width. Press **Process** and read the number of windows per file in
+**Processing log**. The windows are not written as a `.bst` file: the container
+(`.pto`) of the measurement gets a burst run named after the width, for example
+`time_window 10 ms`, with one row per window: the index of its first and of its
+last photon (as in the HMM `.bst` files above). A window without photons has no
+row. The run appears in the Datasets under its stream, and every burst tool reads
+it. **Container folder** is needed only for a file that has no container yet;
+left empty, the container is made beside the file. **Intensity trace preview**
+shows the trace with the window edges as dashed lines; more than 300 edges are
+not drawn.
 
 **BID → Analysis** — turn `.bst` / `.bid` files into a burst table. Define the
 detectors and PIE windows in **Detector setup** (or leave the defaults: one detector per
@@ -259,15 +263,17 @@ from chisurf.plugins.tttr.tttr_time_windows.api.io import compute_and_save
 from chisurf.plugins.burst.bid_to_analysis import convert_bid_file
 
 container = pto.convert("measurement.ptu")                 # pack -> .pto
-n, bst = compute_and_save("measurement.ptu", 1.0, "tw/")   # 1 s windows -> tw/measurement.bst
-convert_bid_file("tw/measurement.bst")                     # bursts into the .pto
+n, container = compute_and_save("measurement.ptu", 1.0)    # 1 s windows -> run "time_window 1000 ms" in the .pto
+convert_bid_file("measurement_state_1.bst")                # a burst-ID file -> bursts into the .pto
 ```
 
 ```bash
-csc tttr-time-windows analyze measurement.ptu --time-window-ms 1000 --output-dir tw/
+csc tttr-time-windows analyze measurement.ptu --time-window-ms 1000
 ```
 
-It prints the window count per file and a JSON summary.
+It prints the window count and the container per file, and a JSON summary.
+With `--output-dir` (the third argument of `compute_and_save`) the container is
+written to that folder instead of beside the file.
 
 ## Using it well
 

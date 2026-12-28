@@ -44,8 +44,8 @@ executable.
 
 HydroPro with T4 lysozyme (PDB 148L) selected and its mass and partial
 specific volume entered. The structure is listed in the table with an empty
-result, because no executable is configured on this machine. **Run** would
-open the dialog below.
+result, because no executable is configured. **Run** would open the dialog
+below.
 ```
 
 ## Set it up
@@ -211,10 +211,10 @@ viscous than water.
 
 ## Known defects
 
-- **No executable on macOS.** HYDROPRO 10 is distributed as Windows and Linux
-  binaries only, so on this machine (macOS, arm64) no calculation could be run
-  and no value for 148L is shown here. The input file above was written and
-  checked against the HYDROPRO 10 manual.
+- **No executable for macOS.** HYDROPRO 10 is distributed as Windows and Linux
+  binaries only. No calculation was run for this guide, so no value for 148L is
+  shown here. The input file above was written by the tool and checked against
+  the HYDROPRO 10 manual.
 - **HYDRO++ uses a part of the form.** When the executable name does not contain
   `hydropro`, {src}`chisurf/plugins/modelling/hydropro/core/runner.py#construct_input_file`
   writes the HYDRO++ input: temperature, viscosity, mass, partial specific volume,

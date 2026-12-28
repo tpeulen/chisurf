@@ -305,10 +305,11 @@ and an iMSD width readout are not implemented yet.
 At first the fit uses the whole map. **First column**, **Last column**,
 **First row** and **Last row** in the **Analysis** panel restrict it to a
 rectangle of lags, the same rectangle for every frame lag. Columns and rows
-are counted from 0, and both ends are included. The zero lag is at column
-$n_x/2$ and row $n_y/2$ (rounded down). In a map of 64 × 64 pixels it is at
-column 32 and row 32, so the lags up to ±10 pixels are the columns 22 to 42
-and the rows 22 to 42.
+are counted from 0, and both ends are included. With **Center zero lag** on,
+as the reader has it at first, the zero lag is at column $n_x/2$ and row
+$n_y/2$ (rounded down). In a map of 64 × 64 pixels it is at column 32 and
+row 32, so the lags up to ±10 pixels are the columns 22 to 42 and the rows 22
+to 42.
 
 Far lags have few pixel pairs and larger error bars, but their errors are
 correlated with each other, which a fit point by point does not know. How much

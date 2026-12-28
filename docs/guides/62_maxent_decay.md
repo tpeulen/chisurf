@@ -1,13 +1,13 @@
 ---
 type: Guide
 title: Maximum-entropy decay analysis
-description: This guide runs the MaxEnt decay tool to recover a distribution of decay times — or of distances — instead of two or three exponential components.
+description: This guide runs the MaxEnt MEM tool to recover a distribution of decay times — or of distances — instead of two or three exponential components.
 tags: [guides, tcspc, decay]
 ---
 
 # Maximum-entropy decay analysis
 
-This guide runs the **MaxEnt decay** tool to recover a *distribution* of decay
+This guide runs the **MaxEnt MEM** tool to recover a *distribution* of decay
 times — or of distances — instead of two or three exponential components. The
 theory is in {ref}`concept-maximum-entropy`.
 
@@ -30,7 +30,7 @@ and peaks with their errors; the numbers of the example are in
 **Open it:** *Spectroscopy → Decay → MaxEnt MEM*, or on its own with
 `python -m chisurf.emtk --plugin maxent_decay`.
 
-Press **Guide** in the tool for a five-step walk through the buttons.
+Press **Guide** in the tool for a walk through the buttons, step by step.
 
 ```{figure} figures/maxent_decay_window.png
 :name: fig-maxent-decay-window
@@ -176,9 +176,13 @@ error is one standard deviation from the photon noise. The shaded band
 neighbouring points are strongly correlated, so report the numbers of the
 table and not single points.
 
-Two lines below the table say what the errors do not hold: a change of $\nu$
-shifts the values too, so compare runs at other $\nu$; and with a $\chi^2$ well
-above 1 the errors do not hold at all. How the errors are computed and how they
+The lines below the table say what the errors hold and what not. The first
+is always there: *± is one standard deviation from the photon noise. A change
+of ν shifts the values too; compare runs with other ν.* When peaks are listed,
+a second line follows: *The ± of a single peak is up to 2.5 times too large.*
+When $\chi^2_r$ is well above 1, a line before these two says that the fit
+does not describe the decay, so the errors do not hold; check the IRF, its
+shift, the background and $\nu$. How the errors are computed and how they
 compare with repeated decays: {ref}`concept-maximum-entropy`, *Error bars*.
 
 **Save** writes the result out; **JSON** edits the run configuration.
@@ -239,5 +243,5 @@ peaks were listed in all 60.
 - Guides: {doc}`10_lifetime_anisotropy_fitting` (the discrete fit to compare
   against) · {doc}`03_polymer_distance_distributions` (the parametric
   alternative in FRET mode) · {doc}`39_parameter_uncertainty`.
-- Tool: **MaxEnt decay**
+- Tool: **MaxEnt MEM**
   (`chisurf/plugins/fluorescence_decay/maxent_decay/`).
