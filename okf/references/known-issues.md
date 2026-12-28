@@ -4,6 +4,43 @@ title: Known issues
 description: Open, resolved and withdrawn defects with their measurement, owner and status, newest first.
 ---
 
+## Circularity of a small region is above 1 (found 2026-12-28)
+
+status: open — in ChiSurf (`chisurf/core/roi/props.py`: `RegionProperties.circularity`, `perimeter`); the owner decides between a cap at 1 and another perimeter.
+
+Circularity is 4πA/P², with A the number of pixels and P the perimeter counted from the border pixels (1 for a straight
+step, √2 for a diagonal one). For a region of a few pixels this P is shorter than the outline, and the value exceeds 1,
+which no shape has. Spot Finder shows it as it comes: a region of 3 × 3 pixels has A = 9, P = 8 and circularity
+4π · 9 / 64 = 1.767 (seen in the table of the example, 2026-12-28); a square of 7 × 7 pixels has P = 24 and 1.07.
+
+The docstring of `circularity` and the page `docs/concepts/region_properties.md` say so and advise to use the value of
+small regions for sorting only. The table and the saved region file (`region.circularity`) carry no such note.
+
+**Where to pick this up.**
+
+- Open: cap the value at 1, or take the perimeter of `perimeter_crofton` (less biased for large convex regions, noisier
+  for small ones). Either changes the numbers in saved region files, so not without a decision.
+
+---
+
+## Plugin Check lists helper packages as plugins (found 2026-12-28)
+
+status: open — in ChiSurf (`chisurf/plugins/core/plugin_check/gui/model.py`, `discover`): the packages `imaging_common` and `mle_common` (manifest `"library": true`, no entry point) get rows *Imaging Common* and *Mle Common* with the status *no GUI*; rows of libraries should be left out or marked as libraries.
+
+---
+
+## Histogram-Microtime names the curves VV and VH for an unpolarised stream (found 2026-12-28)
+
+status: open — in ChiSurf (`chisurf/plugins/tttr/microtime_histogram/gui/app.py`, `draw_plot`, the lists `flags` and `vectors`, and the line "FWHM (VV + 2G VH)"): with **Polarization resolved** off, the one stream is still drawn as *VV*, and the toggles *VH* and *VV + 2G VH* stay; the captions should follow `model.polarized`.
+
+---
+
+## Synthetic Decay Generator: the IRF table says "No decays yet" beside an IRF that is set (found 2026-12-28)
+
+status: open — in ChiSurf (`chisurf/core/plugin/workspace_input.py`, line 704, the text of an empty workspace table; `chisurf/plugins/fluorescence_decay/synthetic_decay/gui/app.py`, `receive_irf`): an IRF given as a path (from a script, or a restored session) fills the read-only field **IRF**, while the table above it says that there are no decays and how to add data; the table should name the IRF in use, or say nothing.
+
+---
+
 ## The last point of every dataset takes part in no fit (found 2026-12-28)
 
 status: open — in ChiSurf (`chisurf/core/fitting/fit.py`: `Fit.xmax`); the owner decides.
