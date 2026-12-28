@@ -144,10 +144,10 @@
   "dependencies": {},
   "deprecated": false,
   "requires": {
+    "formats": "*",
     "pto_inspector": "*"
   },
   "optional_requires": {
-    "burst_selection": "*",
-    "formats": "*"
+    "burst_selection": "*"
   }
 }

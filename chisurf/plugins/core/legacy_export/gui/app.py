@@ -17,7 +17,6 @@ from emtk.dialog_window import DialogWindow
 from emtk.file_dialog import FileDialog
 from emtk.i18n import tr
 
-from chisurf.plugins.core.formats.address import join_address
 from chisurf.plugins.emtk_layout import action_button, captioned, path_line, tool_header
 
 from .. import core
@@ -107,6 +106,8 @@ class LegacyExportModel:
         if not self.filename or not self.alex_run:
             self.status = tr("Open a container with a burst-search run first.")
             return self.status
+        from chisurf.plugins.core.formats.address import join_address
+
         stem = pathlib.Path(self.out_folder or pathlib.Path(self.filename).parent) / (
             pathlib.Path(self.filename).stem + "_alex"
         )
