@@ -158,20 +158,24 @@ def _pairs(spectrum: Any) -> list[tuple[float, float]]:
     return list(zip(values[0::2], values[1::2]))
 
 
-#: The grid the native static average samples the isotropic density on when no
-#: distribution is given (``FRETSpectrumNode``: ``kappa2_points`` over [0.01, 4]).
-ISOTROPIC_GRID = (0.01, 4.0, 128)
+#: The points of the isotropic density the native static average takes when no
+#: distribution is given (``kappa2_points`` of IMP.bff's ``FRETSpectrumNode``).
+ISOTROPIC_POINTS = 128
 
 
 def isotropic_kappa2_pairs() -> list[tuple[float, float]]:
-    """``(w, κ²)`` of the isotropic static distribution, on the grid the native kernel averages over."""
+    """``(w, κ²)`` of the isotropic static distribution, at the points the native kernel averages over.
+
+    They are the midpoints of equal steps in the absolute value of κ, where the density is finite.
+    """
     from chisurf.core.fluorescence.anisotropy.kappa2 import p_isotropic_orientation_factor
 
-    lo, hi, n = ISOTROPIC_GRID
-    k2 = np.linspace(lo, hi, n)
-    weights = np.asarray(p_isotropic_orientation_factor(k2, normalize=False), dtype=float)
+    kappa = 2.0 * (np.arange(ISOTROPIC_POINTS) + 0.5) / ISOTROPIC_POINTS
+    weights = kappa * np.asarray(
+        p_isotropic_orientation_factor(kappa**2, normalize=False), dtype=float
+    )
     weights = weights / float(np.sum(weights))
-    return list(zip(weights.tolist(), k2.tolist()))
+    return list(zip(weights.tolist(), (kappa**2).tolist()))
 
 
 def used_kappa2_pairs(parameter: Any, scalar: float) -> list[tuple[float, float]]:

@@ -79,6 +79,45 @@ Corrected calculations. A result computed before differs by the amount given.
 - **Worm-like chain.** The distribution of distances lacked the factor R². For a contour length of
   100 Å and a persistence length of 30 Å the root mean square distance was 39.5 Å instead of 65 Å, and
   E at R0 = 52 Å 0.77 instead of 0.33. Old persistence lengths cannot be converted; fit again.
+- **FRET models with *static κ²*** and no computed distribution (decay fits, *FRET Line Generator*) left out the
+  7.6 % of the molecules with κ² below 0.01, which hardly transfer energy. This holds for development versions since
+  14 September 2026. With R0 = 52 Å the efficiency was 0.839 instead of 0.828 at 30 Å and 0.641 instead of 0.637 at
+  40 Å; a distance from the efficiency came out 1.4 Å too long at 25 Å, 0.6 Å at 30 Å and 0.1 Å at 45 Å. In the
+  *FRET Line Generator* the static line changes most in the lifetime at short distances: 2.05 ns instead of 0.54 ns at
+  20 Å for a donor of 4 ns. Repeat such fits when there are distances below 0.8 R0. *Dynamic κ²*, the default, does not
+  change.
+- **Decay fits with a time axis longer than the laser period** (time-tagged data are often stored so) took the light of
+  the earlier pulses from the end of the axis, in all versions so far. A lifetime of 4.0 ns came out as 3.95 ns on an
+  axis of 12.8 ns and as 3.35 ns on 65.5 ns, with a period of 12.5 ns; now 4.00 ns. Channels that the recording leaves
+  empty after the period have to be outside the fit range. Fit such data again.
+- **MaxEnt Decay without a response** assumes a pulse in the first channel. The light of that channel counted twice
+  there: 1.0 and 4.5 ns came out as 1.85 and 5.28 ns, now as 1.02 and 4.53 ns. This holds for development versions since
+  15 September 2026; older ones were not tested. Fit again what was fitted without a response.
+- **Decays that begin in the first or second channel, without a measured response.** The decay models take a peak at the
+  rise of the decay, and half of its light in the first channel was missing, in all versions with a modelled response.
+  Means of 20 simulated decays (1e6 photons, 50 ps): 3.98 ns for 4.00 ns, now 3.997; 0.90 and 4.31 ns for 1.00 and
+  4.50 ns, now 0.99 and 4.45, and 1.00 and 4.49 with a known background. Decays that rise later do not change. A
+  modelled response is an approximation: when χ²r stays above 1, measure the response.
+- **FRET: acceptor density** (development versions since August 2026). C/C0 came out too low, 0.51, 0.73 and 0.84 for 1.00
+  in one, two and three dimensions (channels of 16 ps), or χ²r stayed at 6 to 25 (50 ps), and the wrong dimension could
+  fit best. The efficiency is that of the fitted donor lifetimes. The amplitude n0 is a number of photons now, as in the
+  lifetime models: the old value is the channel width times the new one. Fit such data again.
+- **Decay fits with an equation** (*Parse-Model*) average the equation over each channel; all versions so far took it at
+  the start of the channel. A stretched exponential with 0.50 and 1.00 ns came out as 0.53 and 1.17 ns with channels of
+  16 ps, and as 0.58 and 1.53 ns with 50 ps. The two equations for transient quenching had no value at time 0; they work
+  now. The amplitude of a single exponential changes by half a channel width over the lifetime (1.4 % for 1.5 ns and
+  50 ps).
+- **Fits with a parameter near its bound,** such as r0 at 0.4 or scatter at 0, could stop before the best χ² and say
+  that they had converged (development versions since 14 September 2026). They can now end at a smaller χ² and other
+  values.
+- **Accessible volumes of NMR structures** took the atoms of all models together as obstacles (development versions since
+  August 2026). Now the first model counts. In ubiquitin (1D3Z, ten models) the volumes had 25 to 70 % of their points,
+  and mean distances were up to 6.8 Å off.
+- **Score or screen structures with IMP** (FRET plugin, `imp-score`): dyes with three radii (AV3) in a plan that
+  writes no `strip_mask` were scored on a computer with several cores as if the second and third radius met no atom.
+  In the HIV reverse transcriptase example the distances were up to 0.6 Å off and the score was 68.55 instead of
+  70.37. Development versions since 21 August 2026; docking on mean positions was right. The installers contain the
+  IMP.bff without IMP and never ran this.
 - **Joint fits of VV and VH decays.** The second decay kept its old curve when a shared parameter
   moved. In the test case r0 = 0.38 came out as 0.26 with a χ²r of 1.70; now 0.372 ± 0.009 and 1.08.
 - **Decay fits with a buffer curve measured for another time than the sample:** 4.38 ns for 4.00 ns

@@ -4,6 +4,28 @@ title: Known issues
 description: Open, resolved and withdrawn defects with their measurement, owner and status, newest first.
 ---
 
+## A modelled response leaves an error in the lifetimes (found 2026-12-28)
+
+status: open — a limit of the approximation, visible as a χ²r above 1; nothing is planned.
+
+Without a measured response the decay models take a peak at the rise of the decay, with its values at the starts of the
+channels. Means of 20 simulated decays (1e6 photons, channels of 50 ps, peak about 2 channels wide, shift and background
+fitted); standard errors below 0.004 ns for one lifetime and 0.004 to 0.025 ns for two:
+
+| Photons simulated | Rise in channel | 4.0 ns | 1.0 and 4.5 ns | χ²r |
+|---|---|---|---|---|
+| by the model's own rule | 1 | 3.997 | 0.99, 4.45 | 1.0 |
+| the same, background known | 1 | 3.998 | 1.00, 4.49 | 1.0 |
+| by the model's own rule | 4 | 4.006 | 1.05, 4.47 | 1.9, 2.3 |
+| one by one, at any time in the channel | 1 | 3.953 | 0.82, 4.18 | 3.6, 4.5 |
+| one by one, at any time in the channel | 4 | 4.019 | 1.10, 4.56 | 1.7, 1.8 |
+
+The first two rows show that the convolution is right: what is left there comes from the background, which cannot go below
+0. The other rows come from the shape: the peak is taken at the starts of the channels instead of over them, its place is
+the first channel above a tenth of the maximum, and the window cuts its beginning. Until December 2026 half of the light of
+the first channel was missing as well: 3.909 ns, and 0.67 and 3.91 ns, in the fourth row. A measured response does not have
+this error.
+
 ## Six shipped examples use modules that are gone (found 2026-12-28)
 
 status: open — with the owner: remove them or write them anew. They stop at the first import; no other example is concerned.
