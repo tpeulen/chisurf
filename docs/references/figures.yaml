@@ -2270,7 +2270,9 @@ guides/figures/88_docking_results.png:
     PYTHONPATH=docs/guides:modules/mmfdb/src:modules/chinet:.
     python docs/guides/screenshots/fret_docking_emtk.py. The emtk FRET window at 1200x800,
     Docking & Screening: Load example (HIV-RT, 20 distances), Runs 3, Iterations 60, Run,
-    after the three runs finished. Scores vary from run to run (random starts).
+    after the three runs finished. Scores vary from run to run (random starts). It needs an
+    IMP.bff that links IMP: the build without IMP has no docking, and the script then stops
+    with that message.
   pages:
   - docs/guides/88_fret_docking.md
 
