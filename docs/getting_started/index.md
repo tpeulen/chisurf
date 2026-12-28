@@ -274,6 +274,9 @@ report of a problem.
 
 ## If startup fails
 
+Troubleshooting starts with the self-test above: it says which part of the
+installation does not work.
+
 ChiSurf reports the full diagnostic traceback through logging and exits with
 the original startup exception. It leaves your settings intact. Run
 `pixi run chisurf` in a terminal to inspect the diagnostic. Crash reports are
