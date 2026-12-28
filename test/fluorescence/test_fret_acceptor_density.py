@@ -92,7 +92,7 @@ def test_the_stretch_exponent_is_d_over_six(dimension):
 def test_transfer_efficiency_at_the_characteristic_density(dimension):
     """The efficiency at C = C0, against an independent integration."""
     assert transfer_efficiency(1.0, dimension) == pytest.approx(
-        EFFICIENCY_AT_C0[dimension], abs=1e-3
+        EFFICIENCY_AT_C0[dimension], abs=1e-5
     )
 
 
@@ -120,12 +120,11 @@ def test_efficiency_is_monotonic_in_acceptor_density(dimension):
 def test_the_efficiency_quadrature_has_converged(dimension):
     """The integrand has an infinite derivative at zero -- prove it is resolved.
 
-    Without this the default sampling could be silently too coarse for the
-    one-dimensional case, whose integrand is the steepest.
+    IMP.bff integrates over the sixth root of time, where the slope is finite.
     """
     coarse = transfer_efficiency(1.0, dimension)
-    fine = transfer_efficiency(1.0, dimension, n_points=2_000_001, t_max_tau=400.0)
-    assert coarse == pytest.approx(fine, abs=2e-4)
+    fine = transfer_efficiency(1.0, dimension, n_points=4_001, t_max_tau=400.0)
+    assert coarse == pytest.approx(fine, abs=1e-9)
 
 
 @pytest.mark.parametrize("bad", [0, 4, -1, 2.5])

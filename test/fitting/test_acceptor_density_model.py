@@ -57,7 +57,7 @@ def _view(y, dimension):
         ("donor.amplitude.0", 1.0),
         ("donor.tau.0", TAU_D0),
         ("fret.tau0", TAU_D0),
-        ("instrument.n0", 50000.0),
+        ("instrument.n0", 500000.0),
         ("instrument.background", 1.0),
     ):
         _set(problem, canonical, value)
@@ -138,3 +138,18 @@ def test_the_view_reports_the_efficiency_and_the_absolute_density(dimension):
     assert outputs["density [Å^-d]"] == pytest.approx(
         2.5 * characteristic_density(52.0, dimension), rel=1e-12
     )
+
+
+@pytest.mark.parametrize("dimension", [1, 2, 3])
+def test_the_efficiency_is_that_of_the_fitted_donor(dimension):
+    """tau0 is the lifetime that R0 belongs to; a donor of half that lifetime transfers less."""
+    from chisurf.core.fluorescence.fret.acceptor_density import transfer_efficiency
+
+    _, model = _view(np.full(N, 10.0), dimension)
+    _set(model.problem, "acceptor.c_over_c0", 1.0)
+    _set(model.problem, "donor.tau.0", TAU_D0 / 2)
+    model.update()
+    outputs = {p.name: p.value for p in model.parameters_all if getattr(p, "is_output", False)}
+    expected = transfer_efficiency(0.5 ** (dimension / 6), dimension)
+    assert outputs["E"] == pytest.approx(expected, rel=1e-9)
+    assert outputs["E"] < transfer_efficiency(1.0, dimension) - 0.03

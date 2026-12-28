@@ -294,8 +294,8 @@ def test_pddem(mode, rtol):
     )
     # alpha, as the classic group reported it: each chromophore's emission share.
     outputs = {p.name: p.value for p in view.parameters_all if getattr(p, "is_output", False)}
-    assert outputs["αA→B"] == pytest.approx(reference["alpha_a"], rel=1e-15)
-    assert outputs["αB→A"] == pytest.approx(reference["alpha_b"], rel=1e-15)
+    assert outputs["share of A in the emission"] == pytest.approx(reference["alpha_a"], rel=1e-15)
+    assert outputs["share of B in the emission"] == pytest.approx(reference["alpha_b"], rel=1e-15)
 
 
 @pytest.mark.parametrize("dimension", [1, 2, 3])
@@ -303,22 +303,35 @@ def test_pddem(mode, rtol):
 def test_acceptor_density(dimension, periodic):
     """A donor quenched by acceptors at a density in 1, 2 or 3 dimensions.
 
-    ChiSurf's classic model is gone; its curves at these numbers were stored
-    before deletion (data/acceptor_density_reference.json).
+    The parameters reach the model as the lifetime models have them: counts are
+    n0 (IRF * decay + scatter IRF) + background, with an IRF of unit sum and the
+    decay per channel, over the earlier pulses when the excitation is periodic.
+    Until December 2026 this test compared with the curves of ChiSurf's classic
+    model, which had no light before the rising edge and took the decay at the
+    start of each channel; IMP.bff's tests check the decay itself.
     """
-    import json
-    import pathlib
+    import IMP.bff as bff
 
-    reference = json.loads(
-        (pathlib.Path(__file__).parent / "data" / "acceptor_density_reference.json").read_text()
-    )["curves"][f"{dimension}-{int(periodic)}"]
     view = _view(
         "tcspc_fret_acceptor_density",
         f"tcspc_fret_acceptor_density.dimensions.{dimension}",
         {"acceptor.c_over_c0": 0.8, "fret.tau0": 4.0},
         scalars={"periodic_excitation": 1.0 if periodic else 0.0},
     )
-    np.testing.assert_allclose(np.asarray(view.y), np.asarray(reference), rtol=1e-9, atol=1e-9)
+    period = round(PERIOD / DT)
+    decay = np.asarray(
+        bff.acceptor_density_channels(
+            [1.0, 3.8], N, DT, 4.0, 0.8, dimension, PERIOD if periodic else 0.0
+        )
+    )
+    irf = _irf() / _irf().sum()
+    lag = np.arange(N)[:, None] - np.arange(N)[None, :]
+    if periodic:
+        lag = np.where(lag < 0, lag + period, lag)
+    fluorescence = (np.where(lag >= 0, decay[np.maximum(lag, 0)], 0.0) * irf[None, :]).sum(axis=1)
+    np.testing.assert_allclose(
+        np.asarray(view.y), 5000.0 * (fluorescence + 0.01 * irf) + 2.0, rtol=1e-9
+    )
 
 
 def test_a_structure_ensemble():
