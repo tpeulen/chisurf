@@ -2055,6 +2055,10 @@ p, li { white-space: pre-wrap; }
             <translation>Datensätze</translation>
         </message>
         <message>
+            <source>Shell panes work on macOS and Linux only. Press Python for a Python console.</source>
+            <translation>Shell-Bereiche gibt es nur unter macOS und Linux. Mit „Python“ öffnen Sie eine Python-Konsole.</translation>
+        </message>
+        <message>
             <source>Show every record, only the photons, only the marker records, or one kind of marker (pixel, line start, line stop, frame, other) the file holds. Works together with the channel filter; choosing a kind goes back to its first record.</source>
             <translation>Alle Datensätze, nur die Photonen, nur die Marker-Datensätze oder eine Markerart (Pixel, Zeilenstart, Zeilenende, Bild, andere) der Datei anzeigen. Wirkt zusammen mit dem Kanalfilter; die Wahl einer Art springt zu ihrem ersten Datensatz.</translation>
         </message>
@@ -70361,14 +70365,6 @@ fortgesetzt werden.
         </message>
         <message>
             <source>Terminal panes like tmux: tabs, splits and floating windows of real PTY sessions.</source>
-            <translation type="unfinished" />
-        </message>
-        <message>
-            <source>Terminal sessions need a POSIX pseudo-terminal.</source>
-            <translation type="unfinished" />
-        </message>
-        <message>
-            <source>Terminal sessions need a POSIX pseudo-terminal; this platform has none.</source>
             <translation type="unfinished" />
         </message>
         <message>
