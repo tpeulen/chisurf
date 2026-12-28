@@ -2,6 +2,14 @@
   "_comment": "The unified image-correlation model (ImageCorrelationModel). One fit over the spatiotemporal carpet G(xi, psi, Delta): RICS, STICS, TICS and iMSD are readings of it, not separate models. Optional terms start at their neutral value and are fixed; release one to switch it on.",
   "sections": [
     {
+      "type": "choice",
+      "attr": "structure",
+      "label": "Geometry",
+      "options_source": "structure_options",
+      "rebuild_on_change": true,
+      "description": "Where the particles move: in solution, through the whole depth of the focus, or in a membrane in the focal plane. The number N depends on it by a factor of the square root of 2."
+    },
+    {
       "type": "panel",
       "title": "Transport",
       "description": "Particle number, transport coefficient and the anomalous exponent. Release alpha to fit an anomalous MSD (the iMSD case): the model width is w_r^2 + 4*D*tau^alpha.",

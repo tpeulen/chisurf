@@ -87189,6 +87189,26 @@ s (κ): structure parameter (z0 / w0)</source>
             <source>⟨t⟩ min (ns)</source>
             <translation>⟨t⟩ min (ns)</translation>
         </message>
+        <message>
+            <source>3D (solution)</source>
+            <translation>3D (solution)</translation>
+        </message>
+        <message>
+            <source>2D (membrane)</source>
+            <translation>2D (membrane)</translation>
+        </message>
+        <message>
+            <source>Where the particles move: in solution, through the whole depth of the focus, or in a membrane in the focal plane. The number N depends on it by a factor of the square root of 2.</source>
+            <translation>Où les particules se déplacent : en solution, sur toute la profondeur du foyer, ou dans une membrane située dans le plan focal. Le nombre N en dépend d’un facteur racine de 2.</translation>
+        </message>
+        <message>
+            <source>Geometry the acceptors occupy. Sets the exponent d/6 of the time in the decay law. Compare the three with the donor's lifetimes fixed.</source>
+            <translation>Géométrie dans laquelle les accepteurs sont répartis. Fixe l’exposant d/6 du temps dans la loi de déclin. Comparer les trois cas avec les durées de vie du donneur fixées.</translation>
+        </message>
+        <message>
+            <source>C/C0 is the number of acceptors within R0 of a donor, the fitted quantity. R0 defines C0 and gives the density. τD(0) is the donor lifetime that belongs to R0; it is not tied to the lifetimes of the box Lifetimes.</source>
+            <translation>C/C0 est le nombre d’accepteurs à moins de R0 d’un donneur, la grandeur ajustée. R0 définit C0 et donne la densité. τD(0) est la durée de vie du donneur qui correspond à R0 ; elle n’est pas liée aux durées de vie du cadre « Durées de vie ».</translation>
+        </message>
     </context>
     <context>
         <name>SimulationSetup</name>
