@@ -187,7 +187,7 @@ def test_the_phasor_frequency_and_min_photons_fields_need_a_new_run(app, drv, fl
     drv.type_into("n_ph_min", "100000")
     assert m.n_ph_min == 10000  # clamped to the field's range
     C.run(app, drv)
-    assert (m.g_map() == -1).all(), "pixels below Min photons are discriminated"
+    assert np.isnan(m.g_map()).all(), "pixels below Min photons are discriminated"
 
 
 def test_the_phasor_plot_histogram_counts_every_valid_pixel_once(app, drv, flim):
