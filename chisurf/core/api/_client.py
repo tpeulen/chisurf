@@ -147,7 +147,7 @@ class ChisurfClient:
             ZmqClient,  # noqa: PLC0415 - pyzmq is optional (the page runs in-process)
         )
 
-        self._client = ZmqClient(
+        self._client: Any = ZmqClient(
             cmd_port=cmd_port,
             pub_port=pub_port,
             host=host,
