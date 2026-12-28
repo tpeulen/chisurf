@@ -1,43 +1,32 @@
-# Remove clashed frames
+# Remove Clashed
 
-Writes a new DCD with only the frames in which **no two selected atoms are
-closer than the minimum distance**. The kept frames keep their source times,
-written beside the DCD, so the gaps the removed frames leave stay visible.
+Keep only the frames of a trajectory in which no two selected atoms are closer than a minimum distance.
 
-## Files
+## What goes in
 
-- **Trajectory** — the DCD to filter. Drop it on the window or press **…**.
-- **Topology** — the PDB that names the atoms; it also resolves the selection.
+- **Trajectory**: a DCD file with the coordinates of all frames.
+- **Topology**: the PDB file that names the atoms. A DCD holds coordinates only, and the order of the atoms must be the same in both.
 
-## Settings
+[Load example](chisurf:example/traj_remove_clashes) uses 894 frames of T4 lysozyme.
 
-- **Atom selection** — an atom-selection expression, for example
-  `name CA` or `name CA and resSeq 1 to 256`. Every pair of the selected atoms
-  is tested in every frame.
-- **Stride** — read every Nth frame.
-- **Min distance** — the threshold in Ångström.
+## Steps
 
-## What the test does not know
+1. Choose **Trajectory** and **Topology**.
+2. Set the [Atom selection](chisurf:tool/traj_remove_clashes#atom_selection), for example `name CA` or `name CA and resSeq 1 to 256`.
+3. Set the [Min distance](chisurf:tool/traj_remove_clashes#min_distance) in Å. **Stride** reads every Nth frame.
+4. Press **Save…** and choose the new file.
 
-There is no bond exclusion and no per-element radius: two bonded atoms are a
-clash if the threshold exceeds their bond length. On all heavy atoms, 2 Å
-flags every frame. Use a sparse set such as Cα, below the 3.8 Å spacing of
-consecutive Cα atoms, and look at how many frames go: the log says *Kept N of
-M frames*. If a threshold drops most of the ensemble, the threshold is wrong,
-not the ensemble.
+## Results
 
-## Example data and the other trajectory tools
+A new DCD with the frames that are left; the time of each frame in the source is written to a file beside it. The log says *Kept N of M frames*.
 
-No trajectory of your own? Use the T4 lysozyme ensemble in
-`chisurf/plugins/modelling/fret/examples/olga_t4l/`: `3GUN_NMSim_cl-rep_894.dcd`
-(894 frames) with the topology `3GUN_NMSim_cl-rep-001.pdb`.
+## Problems
 
-This is one of the eight trajectory tools of **Structure › Trajectory**, each its
-own window. A trajectory is usually prepared in the order **Align** (superpose on
-frame 0), **Remove Clashed** (drop frames that cannot exist, on Cα below 3.8 Å),
-then **FRET** (R_DA, κ² and k_FRET per frame).
+- Most frames are gone: the minimum distance is too large. The test knows neither bonds nor the size of the atoms, so two bonded atoms count as a clash when their bond is shorter than the minimum. With all heavy atoms, 2 Å removes every frame.
+- Use Cα atoms and a value below 3.8 Å, the distance of neighbouring Cα atoms.
 
-## Further reading
+## Learn more
 
-- [Trajectory tools guide](docs/guides/81_trajectory_tools.md)
-- [Structure trajectories](docs/concepts/structure_trajectories.md)
+- Introduction: [Introduction to structure and modelling](docs/getting_started/intro_structure.md)
+- Theory: [Structure trajectories: superposition, RMSD, clashes and FRET along a trajectory](docs/concepts/structure_trajectories.md)
+- Guide: [Trajectory tools: align, convert, filter, score and FRET a structure ensemble](docs/guides/81_trajectory_tools.md)
