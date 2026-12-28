@@ -236,7 +236,7 @@ def test_input_toolbar_and_rigid_body_controls_click_through_real_ui(inputs):
             and ui.shown("Output directory")
             and app.dialog.directory == str(inputs["output_b"].parent)
         )
-        ui.dialog_pick(f"[{inputs['output_b'].name}]", action="Choose")
+        ui.dialog_pick(inputs["output_b"].name, action="Choose")
         assert session.output_dir == str(inputs["output_b"])
 
         ui.click("run")

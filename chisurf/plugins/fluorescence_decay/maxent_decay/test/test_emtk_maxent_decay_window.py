@@ -545,7 +545,7 @@ def test_save_writes_the_result_folder_and_sample_writes_the_chains(fitted, tmp_
     out.mkdir()
     ui.click_text(action_caption("save"))
     assert ui.app.dialog is not None
-    ui.click_text("[result]")
+    ui.click_text("result")
     ui.click_text("Choose")
     assert {p.name for p in out.iterdir()} == {
         "distribution.txt",
@@ -563,7 +563,7 @@ def test_save_writes_the_result_folder_and_sample_writes_the_chains(fitted, tmp_
     samples.mkdir()
     ui.wheel(120, 400, 30.0)  # back to the top: the buttons
     ui.click_text("Sample")
-    ui.click_text("[samples]")
+    ui.click_text("samples")
     ui.click_text("Choose")
     m = ui.settle()
     assert m.samples is not None and (samples / "sampling_project.json").is_file()

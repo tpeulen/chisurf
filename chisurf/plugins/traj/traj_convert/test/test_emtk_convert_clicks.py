@@ -83,18 +83,18 @@ def test_the_target_folder_dialog_lists_folders_only_and_chooses_the_selected_or
     ui = _ui()
     try:
         ui.click("target_browse")
-        assert ui.dialog_open and ui.shown("Choose Target-Folder") and ui.shown("[sub]")
+        assert ui.dialog_open and ui.shown("Choose Target-Folder") and ui.shown("sub")
         assert not ui.shown("small.dcd") and not ui.shown("topol.pdb")  # folder mode lists no files
         ui.press_text("Choose")  # nothing selected: the shown folder
         assert not ui.dialog_open and ui.app.model.target_directory == str(small_trajectory)
         ui.click("target_browse")
-        ui.press_text("[sub]")
+        ui.press_text("sub")
         assert ui.app.dialog.selection == ["sub"]
         ui.press_text("Choose")
         assert ui.app.model.target_directory == str(small_trajectory / "sub")
         ui.click("target_browse")  # starts in the chosen folder
         assert ui.app.dialog.directory == str(small_trajectory / "sub")
-        ui.press_text("[..]")
+        ui.press_text(small_trajectory.name)
         assert ui.app.dialog.directory == str(small_trajectory)
         ui.press_text("Cancel")
         assert ui.app.model.target_directory == str(small_trajectory / "sub")
