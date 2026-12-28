@@ -452,6 +452,10 @@ class BurstSelectionNativeApp(TourTarget, ImApp):
         spec = self.speculation
         if spec is None:
             return
+        if self.job.error and not self.job.busy and self._commit_key is None:
+            im.push_text_wrap_pos(0.0)
+            im.text_colored(self.model.status_text, (0.9, 0.4, 0.4, 1.0))
+            im.pop_text_wrap_pos()
         fraction: float | None = None
         if self.job.busy:
             text = self.job.progress or self.model.status_text
@@ -977,7 +981,8 @@ class BurstSelectionNativeApp(TourTarget, ImApp):
     def _summary(self, box=None) -> None:
         m = self.model
         if self.pipeline and (self.job.progress or m.status_text):  # the files tab is hidden
-            im.text_wrapped(self.job.progress or m.status_text)
+            if self.job.busy or not self.job.error:  # the line below says a failure
+                im.text_wrapped(self.job.progress or m.status_text)
             self._search_line()
             im.separator()
         if not m.has_processed and m.display_frame is None:
@@ -1284,7 +1289,13 @@ class BurstSelectionNativeApp(TourTarget, ImApp):
     def collect(self) -> None:
         """Take what the background has finished: the search Next waits for, the bursts written.
         Every frame of this step; the pipeline calls it while another step is on screen."""
-        if self.job.poll():
+        was_busy = self.job.busy
+        finished = self.job.poll()
+        if was_busy and not self.job.busy and self.job.error:
+            self.model.status_text = tr("The bursts were not stored: {error}").format(
+                error=self.job.error
+            )
+        if finished:
             self.model.remember()
             self._diag_due = time.monotonic()
             self._stored_key = None if self.job.error else self._job_key

@@ -129,6 +129,27 @@ def test_next_writes_the_bursts_searched_ahead_without_searching_again(step, mon
     assert step._stored_key == m.search_key() and not spec.pending  # not searched ahead again
 
 
+def test_a_store_that_fails_is_said_beside_the_settings(step, monkeypatch):
+    """The step went on saying "Waiting for the search" when the bursts could not be written."""
+    m = step.model
+    drv = Driver(step, (1200, 800))
+    step.prefetch()
+    _until(drv, lambda: step.speculation.done)
+
+    def full(*_args, **_kwargs):
+        raise OSError("No space left on device")
+
+    monkeypatch.setattr(type(m.client), "store_results", full)
+    assert step.run_step() is not False
+    _until(drv, lambda: not step.running)
+    assert not m.has_processed
+    assert m.status_text.startswith("The bursts were not stored")
+    assert "No space left on device" in m.status_text
+    painter = drv.draw(2)
+    shown = " ".join(t[5] for t in painter.texts)
+    assert "The bursts were not stored" in shown, "the window does not say it"
+
+
 def test_next_while_the_search_ahead_runs_waits_for_it(step):
     m = step.model
     drv = Driver(step, (1200, 800))

@@ -1,20 +1,19 @@
-"""MMFDB registration for Burst Selection analysis results."""
+"""MMFDB registration for Burst Selection analysis results.
+
+The database's result registry is imported where a run is registered, not with this module: the
+search itself needs no database, and the browser version ships without one.
+"""
 
 from __future__ import annotations
 
 import hashlib
+import importlib.util
 import json
 import logging
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
-
-from mmfdb.provenance.result_registry import (
-    LinkValidationError,
-    register_raw_measurement,
-    register_result,
-)
 
 from chisurf.core.datastore import write_csv_table
 
@@ -250,6 +249,8 @@ class BurstMMFDBPipeline:
         if not request.mmfdb.register_missing_inputs:
             return ""
 
+        from mmfdb.provenance.result_registry import LinkValidationError, register_raw_measurement
+
         try:
             artifact_id = register_raw_measurement(
                 file_path=input_path,
@@ -314,6 +315,8 @@ class BurstMMFDBPipeline:
             # coupling registration to a Python-only dataframe codec.
             data = write_csv_table(None, rows).encode("utf-8")
             data_format = "bur"
+
+        from mmfdb.provenance.result_registry import register_result
 
         calibrated_at = self._resolve_calibrated_at(request)
         artifact_id = register_result(
@@ -426,6 +429,8 @@ class BurstMMFDBPipeline:
             "setup_version": request.mmfdb.setup_version,
             "calibrated_at": calibrated_at,
         }
+        from mmfdb.provenance.result_registry import register_result
+
         artifact_id = register_result(
             kind=kind,
             data=data,
@@ -746,6 +751,8 @@ def register_raw_input_for_sample(
     """
     if not db.sample_exists(sample_id):
         return ""
+    from mmfdb.provenance.result_registry import register_raw_measurement
+
     from chisurf.core.transform.mmfdb import require_authenticated_session
 
     require_authenticated_session(db, session)
@@ -770,6 +777,11 @@ def register_raw_input_for_sample(
     if object_uuid:
         db.set_object_sample_id(object_uuid, sample_id)
     return artifact_id
+
+
+def database_ships() -> bool:
+    """Whether this ChiSurf can register a run: the browser version has no measurement database."""
+    return importlib.util.find_spec("mmfdb.provenance") is not None
 
 
 def acquire_mmfdb_connection() -> MMFDBClientBase | None:

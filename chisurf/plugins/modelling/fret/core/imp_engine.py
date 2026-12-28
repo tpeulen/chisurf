@@ -87,10 +87,9 @@ def DockingParameters(**kwargs):  # noqa: N802 - it is a type name upstream
 
 
 #: Request knobs that are the plugin's and have no upstream field. They are
-#: accepted and dropped rather than rejected: `av_backend` chose between
-#: LabelLib and IMP.bff, and there is one backend now because
-#: `IMP.bff.labellib` *is* LabelLib's interface. A request that still carries
-#: it is not wrong, it is just describing a choice that no longer exists.
+#: accepted and dropped rather than rejected: `av_backend` chose between two
+#: accessible-volume codes, and IMP.bff's is the only one now. A request that
+#: still carries it is not wrong, it describes a choice that no longer exists.
 _PLUGIN_ONLY = frozenset({"av_backend"})
 
 

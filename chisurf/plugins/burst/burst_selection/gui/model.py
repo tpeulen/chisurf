@@ -855,9 +855,29 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
             return bool(self.dt_max_active)
         if name == "merge_gap":
             return bool(self.use_gap_fill)
+        if name == "mmfdb_output":
+            return self._database_ships()
         if name == "sample_id":
-            return bool(self.mmfdb_output)
+            return self._registers_in_mmfdb()
         return True
+
+    @staticmethod
+    def _database_ships() -> bool:
+        from ..api.mmfdb import database_ships
+
+        return database_ships()
+
+    def _registers_in_mmfdb(self) -> bool:
+        """The switch is on and can be: settings from the desktop may carry it to the browser."""
+        return bool(self.mmfdb_output) and self._database_ships()
+
+    def mmfdb_tooltip(self) -> str:
+        """Spec hook: why the MMFDB switch is greyed, "" where it can be used."""
+        if self._database_ships():
+            return ""
+        from emtk.i18n import tr
+
+        return tr("The browser version has no measurement database: use the installed ChiSurf.")
 
     def analysis_settings(self) -> AnalysisSettings:
         """The :class:`AnalysisSettings` of a run."""
@@ -1022,7 +1042,7 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
         RuntimeError
             When no sample can be determined (the Sample field says which).
         """
-        if not self.mmfdb_output:
+        if not self._registers_in_mmfdb():
             return None
         from ..api.mmfdb import (
             raw_artifact_id_for_path,
@@ -1247,7 +1267,7 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
         """The request a search run ahead of time makes -- :meth:`request` writing nothing --
         or ``None`` when a run cannot be split into search and store (MMFDB archival, a
         legacy folder or ``.bur`` tables are written by the search itself)."""
-        if not self.files or not self.detectors or not self.algorithms or self.mmfdb_output:
+        if not (self.files and self.detectors and self.algorithms) or self._registers_in_mmfdb():
             return None
         request = self.request()
         if list(request["settings"].get("output_formats") or []) != ["pto"]:
