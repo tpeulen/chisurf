@@ -292,7 +292,7 @@ def test_a_potential_that_cannot_be_built_is_reported_under_the_form_and_not_add
     try:
         ui.click("add")
         assert ui.app.model.added_potentials() == []
-        assert ui.app.status == "ValueError: cannot build H-Bond" and ui.shown(ui.app.status)
+        assert ui.app.status == "cannot build H-Bond" and ui.shown(ui.app.status)
     finally:
         ui.app.close()
 

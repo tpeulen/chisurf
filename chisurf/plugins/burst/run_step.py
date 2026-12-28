@@ -23,6 +23,7 @@ from emtk.app import ImApp
 from emtk.docking import DockManager, Region, Split
 from emtk.view_form import FormState, draw_form
 
+from chisurf.core.support.messages import plain_message
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
 from chisurf.plugins.emtk_layout import action_button
 
@@ -138,7 +139,7 @@ class RunStepModel:
                 self._outcome = self.compute()
             except Exception as exc:  # noqa: BLE001 - shown in the status line
                 _log.exception("%s failed", type(self).__name__)
-                self._outcome = (None, f"Failed: {type(exc).__name__}: {exc}")
+                self._outcome = (None, f"Failed: {plain_message(exc)}")
 
         self._thread = threading.Thread(target=work, name=type(self).__name__, daemon=True)
         self._thread.start()

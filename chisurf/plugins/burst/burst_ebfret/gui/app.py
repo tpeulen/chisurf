@@ -33,6 +33,7 @@ from emtk.view_form import FormState, draw_form, draw_sections, find_section
 from emtk.widgets.menus import Menu, MenuBar, MenuItem
 from emtk.widgets.view_spec import load_view_spec
 
+from chisurf.core.support.messages import plain_message
 from chisurf.plugins.emtk_layout import window_size
 
 from ..core.session import RAW, SESSION, SF_TRACER, SMD_JSON, SMD_JSON_GZ, SMD_MAT
@@ -184,9 +185,9 @@ class EbfretGui(TourTarget):
                     self.view = view
                     self.revision = view.get("revision", self.status.get("revision"))
         except Exception as exc:  # the window must keep drawing; say what failed
-            self.error = f"{type(exc).__name__}: {exc}"
+            self.error = plain_message(exc)
         if self.status.get("error"):
-            self.error = self.status["error"].strip().splitlines()[-1]
+            self.error = plain_message(self.status["error"].strip().splitlines()[-1])
 
     def act(self, fn: Callable[[], Any], title: str = "ebFRET") -> Any:
         """Call the backend, show an error dialog when it raises, then refresh.

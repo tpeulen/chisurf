@@ -20,6 +20,7 @@ from emtk.docking import DockManager, Region, Split
 from emtk.file_dialog import FileDialog
 from emtk.view_form import FormState, draw_sections
 
+from chisurf.core.support.messages import plain_message
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
 from chisurf.emtk.idle import RestsWhenIdle
 from chisurf.plugins.emtk_layout import action_button, window_size
@@ -125,7 +126,7 @@ class AnisotropyApp(RestsWhenIdle, ImApp):
             return True
         except Exception as exc:  # noqa: BLE001 - shown to the user
             if not self.model.message.startswith("Could not"):
-                self.model.message = f"{type(exc).__name__}: {exc}"
+                self.model.message = plain_message(exc)
             return False
 
     def load_file(self, path) -> bool:
@@ -332,7 +333,7 @@ def _files(app: AnisotropyApp, addresses: list[str]) -> list[str]:
     try:
         return vv_vh_files(addresses)
     except Exception as exc:  # noqa: BLE001 - shown to the user
-        app.model.message = f"{type(exc).__name__}: {exc}"
+        app.model.message = plain_message(exc)
         return []
 
 

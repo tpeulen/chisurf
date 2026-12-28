@@ -29,6 +29,7 @@ from chisurf.core.plugin.workspace_input import (
     with_workspace_input,
 )
 from chisurf.core.support.i18n import tr
+from chisurf.core.support.messages import plain_message
 from chisurf.emtk.channel_definition import ChannelDefinitionWidget
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
 from chisurf.plugins.core.formats.decimate import thin_for_plot
@@ -278,7 +279,7 @@ class IntensityTraceApp(ImApp):
             except CancelledError:
                 self.status = tr("Cancelled. Previous results kept.")
             except Exception as exc:  # noqa: BLE001 - shown in the status line
-                self.status = f"{type(exc).__name__}: {exc}"
+                self.status = plain_message(exc)
             finally:
                 if not self._closed:
                     self.request_frame()

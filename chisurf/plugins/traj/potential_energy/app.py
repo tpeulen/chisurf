@@ -20,6 +20,7 @@ from emtk import im
 from emtk.i18n import tr
 from emtk.view_form import FormState, draw_form
 
+from chisurf.core.support.messages import plain_message
 from chisurf.plugins.traj.emtk_tool import SaveAction, TrajToolApp, topology_field, trajectory_field
 
 from .potential_specs import get_spec, make_potential, potential_names
@@ -86,7 +87,7 @@ class EditorModel:
             potential = make_potential(name, dict(app._editor_values.get(name, {})))
             app.model.add_potential(potential, float(app.model.potential_weight), name=name)
         except Exception as exc:  # noqa: BLE001 - shown in the window
-            app.status = f"{type(exc).__name__}: {exc}"
+            app.status = plain_message(exc)
             return
         app.status = ""
         app._editor_values.pop(

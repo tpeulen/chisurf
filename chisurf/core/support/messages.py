@@ -1,0 +1,40 @@
+"""What a person reads when something went wrong: a sentence, not the name of an exception class."""
+
+from __future__ import annotations
+
+import re
+
+#: Exceptions whose own text is written for the user (a refused input, a missing file, a failed step).
+_SPOKEN = (ValueError, RuntimeError, OSError, LookupError)
+#: Their subclasses that a mistake in the program raises: the text alone ("list index out of range") explains nothing.
+_INTERNAL = (KeyError, IndexError, NotImplementedError, RecursionError, UnicodeError)
+_SPOKEN_NAME = re.compile(
+    r"^(?:[\w.]*\.)?(?:ValueError|RuntimeError|OSError|FileNotFoundError|PermissionError|"
+    r"FileExistsError|IsADirectoryError|NotADirectoryError|TimeoutError|ConnectionError|IOError):\s*"
+)
+
+
+def plain_message(error: BaseException | str) -> str:
+    """The sentence to show for *error*.
+
+    Parameters
+    ----------
+    error : BaseException or str
+        The exception, or the last line of its traceback (all a worker process hands back).
+
+    Returns
+    -------
+    str
+        The exception's own text where it was raised to be read; for a mistake in the program
+        ``Unexpected error (<class>: <text>)``, which is what a report needs.
+    """
+    if isinstance(error, str):
+        return _SPOKEN_NAME.sub("", error.strip(), count=1)
+    text = str(error).strip()
+    if isinstance(error, OSError) and error.strerror:
+        name = f": {error.filename}" if error.filename else ""
+        return f"{error.strerror}{name}"
+    if text and isinstance(error, _SPOKEN) and not isinstance(error, _INTERNAL):
+        return text
+    detail = f"{type(error).__name__}: {text}" if text else type(error).__name__
+    return f"Unexpected error ({detail})"

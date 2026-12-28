@@ -39,6 +39,7 @@ from emtk.docking import DockManager, Region, Split
 from emtk.i18n import tr
 from emtk.view_form import FormState, draw_sections
 
+from chisurf.core.support.messages import plain_message
 from chisurf.emtk.card_shell import CardShell, Rows
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
 
@@ -559,7 +560,7 @@ class AnalysisModel:
             except CancelledError:
                 out, error = None, "cancelled"
             except Exception as exc:  # noqa: BLE001 - handed to the UI thread
-                out, error = None, f"{type(exc).__name__}: {exc}"
+                out, error = None, plain_message(exc)
                 _LOG.exception("QuEst analysis %s failed", kind)
             self._finished = (kind, out, error)
             self._wake()

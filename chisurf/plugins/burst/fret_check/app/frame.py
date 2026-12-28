@@ -328,6 +328,10 @@ class SmFretApp(ImApp):
                     find_section(VIEW, PANELS[key]), self.session, self.forms[key], titles=False
                 )
                 return
+            if self._plots is not None and self.session.exp is None:
+                # A new measurement is being read: the plots still hold the one before it.
+                plots.empty(self.session.status or "Reading the measurement ...")
+                return
             if self._plots is None:
                 plots.empty(
                     "Open a file or simulate an example (Measurement window) to see results here."

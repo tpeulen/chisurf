@@ -29,6 +29,7 @@ from chisurf.emtk.chimol_view import ChimolView
 
 if TYPE_CHECKING:
     from chisurf.plugins.quenching_estimator.gui.form_model import ProjectFormModel
+from chisurf.core.support.messages import plain_message
 from chisurf.plugins.emtk_layout import action_caption, action_tooltip, layout_spec
 
 HERE = Path(__file__).resolve().parent
@@ -172,7 +173,7 @@ class QuestSession:
             self.model = ProjectFormModel(locale="en")
         except Exception as exc:  # noqa: BLE001 - shown in the window
             self.model = None
-            self.error = f"{type(exc).__name__}: {exc}"
+            self.error = plain_message(exc)
             return False
         self.error = ""
         return True

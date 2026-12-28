@@ -24,6 +24,7 @@ from typing import Any
 from emtk.i18n import tr
 
 from chisurf.core.setup_channel_definition import ChannelDefinition
+from chisurf.core.support.messages import plain_message
 from chisurf.emtk.background_build import BackgroundBuild
 from chisurf.emtk.tool_hub import ToolHubApp
 
@@ -446,6 +447,12 @@ class BurstAnalysisHubApp(ToolHubApp):
         """Whether the example is being simulated."""
         return self._example.busy
 
+    def _failure(self, role: str, exc: BaseException) -> str:
+        """What went wrong, with the step it happened in."""
+        return tr("{step}: {message}").format(
+            step=self._step_name(role), message=plain_message(exc)
+        )
+
     def load_example(self) -> None:
         """Load example: a simulated session (sample, buffer, IRF, reference dye) and its detector
         setup, ready for *Run remaining*. Files already in the workflow are replaced only after a
@@ -851,7 +858,7 @@ class BurstAnalysisHubApp(ToolHubApp):
             try:
                 self.on_select(role, child)
             except Exception as exc:  # noqa: BLE001 - one step's hand-off must not stop the others'
-                self.status = f"{role}: {type(exc).__name__}: {exc}"
+                self.status = self._failure(role, exc)
 
     def _adopt(self, role, child, route, error):
         super()._adopt(role, child, route, error)
@@ -1405,7 +1412,7 @@ class BurstAnalysisHubApp(ToolHubApp):
                         )
                 self._background_futures = futures
         except Exception as exc:  # noqa: BLE001 - a background check must not stop the pipeline
-            self.status = f"{role}: {type(exc).__name__}: {exc}"
+            self.status = self._failure(role, exc)
 
     def _run_variance_in_background(self, runs: list[Path] | None = None) -> None:
         """BVA and SVA with their defaults (Simple mode): the step's own model computes the first run
@@ -1448,7 +1455,7 @@ class BurstAnalysisHubApp(ToolHubApp):
                     threads.append(t)
                 self._background_threads = threads
         except Exception as exc:  # noqa: BLE001 - a background check must not stop the pipeline
-            self.status = f"variance: {type(exc).__name__}: {exc}"
+            self.status = self._failure("variance", exc)
 
     def _estimate_background(self) -> None:
         """Run the Background step on the files (it computes on arrival and writes the rates into
@@ -1460,7 +1467,7 @@ class BurstAnalysisHubApp(ToolHubApp):
             self.on_select("background", child)
         except Exception as exc:  # noqa: BLE001 - a missing estimate must not stop the pipeline
             logging.getLogger(__name__).exception("background estimate")
-            self.status = f"background: {type(exc).__name__}: {exc}"
+            self.status = self._failure("background", exc)
 
     def summary(self, width: float = 1200.0) -> str:
         """The status line: the setup, the files and the bursts the later steps read (shorter when narrow, so it
@@ -1549,7 +1556,7 @@ class BurstAnalysisHubApp(ToolHubApp):
         try:
             self._mle_ahead()
         except Exception as exc:  # noqa: BLE001 - the step prepares at Next as before
-            self.status = f"mle ahead: {type(exc).__name__}: {exc}"
+            self.status = self._failure("mle", exc)
         self._take_pending_table()
         self.collect_proposal()
         self.collect_example()
@@ -1573,7 +1580,7 @@ class BurstAnalysisHubApp(ToolHubApp):
                 try:
                     self._to_mle(child)
                 except Exception as exc:  # noqa: BLE001 - shown in the status line
-                    self.status = f"{role}: {type(exc).__name__}: {exc}"
+                    self.status = self._failure(role, exc)
         # A step that runs without being shown (BVA, 2CDE in Simple) is never drawn, so its own
         # frame never collects its result: the hub polls it until it is done.
         for role, child in list(self.children.items()):
@@ -1584,7 +1591,7 @@ class BurstAnalysisHubApp(ToolHubApp):
                 try:
                     child.poll()
                 except Exception as exc:  # noqa: BLE001 - shown in the status line
-                    self.status = f"more: {type(exc).__name__}: {exc}"
+                    self.status = self._failure("more", exc)
                 if child.running:
                     self.wants_frame = True
                 continue
@@ -1595,7 +1602,7 @@ class BurstAnalysisHubApp(ToolHubApp):
                     try:
                         poll()
                     except Exception as exc:  # noqa: BLE001 - shown in the status line
-                        self.status = f"data: {type(exc).__name__}: {exc}"
+                        self.status = self._failure("data", exc)
                 continue
             controller = getattr(child, "controller", None)
             if controller is not None and getattr(controller, "running", False):
@@ -1604,7 +1611,7 @@ class BurstAnalysisHubApp(ToolHubApp):
                     try:
                         poll()
                     except Exception as exc:  # noqa: BLE001 - shown in the status line
-                        self.status = f"{role}: {type(exc).__name__}: {exc}"
+                        self.status = self._failure(role, exc)
                 self.wants_frame = True
             # MLE prepares the new bursts (references, IRF / background) as soon as they come,
             # also while another step is on screen; its job's poll is all its frame does with it.
@@ -1619,7 +1626,7 @@ class BurstAnalysisHubApp(ToolHubApp):
                         self._resync.discard(role)
                         self._to_mle(child)
                 except Exception as exc:  # noqa: BLE001 - shown in the status line
-                    self.status = f"{role}: {type(exc).__name__}: {exc}"
+                    self.status = self._failure(role, exc)
                 self.wants_frame = True
         for panel in self.tools:
             base = self._base_names.get(panel["role"], panel["name"])
