@@ -49,7 +49,8 @@ timestamp: '2026-10-20T00:00:00Z'
    of the active detector setup; the TCSPC reader and the correlator do.
 
 6. Open: the error bars of an image correlation take consecutive parts of the series as independent. Molecules that stay
-   longer than a part (longest frame lag + 1 frames) join them: N of a slow sample is stated 0.014 for a scatter of 0.022.
+   longer than a part (longest frame lag + 1 frames) join them: N of a slow sample is stated 0.014 for a scatter of 0.022
+   (0.05 µm²/s) and 0.009 to 0.011 for 0.019 (0.5 µm²/s). D is stated right. With independent points it was 0.001.
    Next: the covariance between neighbouring parts (Newey-West) in `chisurf/core/fitting/repeats.py`; merged FCS curves
    have no order in time, so it needs a flag. Measure: simulated D = 0.05 µm²/s, 100 frames, `max_frame_lag=8`.
 

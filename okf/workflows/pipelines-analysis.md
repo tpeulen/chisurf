@@ -124,7 +124,10 @@ program.
 | RICS: D | 2 µm²/s | 1.98 ± 0.10 (stated 0.09) | lags up to ±4 pixels of 50 nm, 16 scans |
 | ... | | 1.98 ± 0.14 (stated 0.13) | up to ±10 pixels, twice the focus radius |
 | ... | | 1.96 ± 0.46 (stated 0.44) | the whole map, as a new fit does |
-| STICS: D | 0.05 µm²/s | 0.0503 ± 0.0016 (stated 0.0020) | frame lags 0 to 3 of 82 ms, 100 frames, 10 scans |
+| ... slow sample | 0.5 µm²/s | 0.497 ± 0.064 (stated 0.099) | lags up to ±8 pixels, 100 frames, 12 scans |
+| ... | | 0.38 ± 0.23 (stated 0.17) | the whole map |
+| STICS: D | 0.5 µm²/s | 0.486 ± 0.019 (stated 0.023) | frame lags 0 to 3 of 82 ms, ±8 pixels, 12 scans |
+| ... | 0.05 µm²/s | 0.0503 ± 0.0016 (stated 0.0020) | frame lags 0 to 3 of 82 ms, 100 frames, 10 scans |
 | ... | | 0.0499 ± 0.0041 (stated 0.0030) | frame lags 0 to 8; N stated 0.014 for a scatter of 0.022 |
 | blind IRF, one of several pulses | 2.0 ns | 2.000 ± 0.023 | 2·10⁴ photons on the decay of an earlier pulse |
 
