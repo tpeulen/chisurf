@@ -153,7 +153,7 @@ What it cannot do:
 :width: 100%
 
 **Load example**: a decay of 1.1 ns (70 %) and 3.9 ns (30 %) behind an IRF of 0.18 ns FWHM at
-0.4 ns. **Est Results** lists both lifetimes with their shares and the background.
+0.4 ns. **Results** lists both lifetimes with their shares and the background.
 ```
 
 The standalone native estimator declares **1100 × 720** pixels on first use.
