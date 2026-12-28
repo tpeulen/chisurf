@@ -89919,6 +89919,18 @@ s (κ): structure parameter (z0 / w0)</source>
             <source>0:4095</source>
             <translation>0:4095</translation>
         </message>
+        <message>
+            <source>emission</source>
+            <translation>Emission</translation>
+        </message>
+        <message>
+            <source>absorption</source>
+            <translation>Absorption</translation>
+        </message>
+        <message>
+            <source>excitation</source>
+            <translation>Anregung</translation>
+        </message>
     </context>
     <context>
         <name>SimulationSetup</name>
