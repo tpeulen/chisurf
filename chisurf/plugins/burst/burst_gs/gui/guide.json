@@ -25,8 +25,8 @@
       }
     },
     {
-      "title": "The photon budget is the experiment",
-      "text": "Photons per burst and number of bursts decide everything about whether the rates come back. Two limits you cannot argue with:<br/><br/><b>Too fast</b> — exchange quicker than the interphoton time is invisible. At 50 kHz detected, that is about 20 µs.<br/><b>Too slow</b> — exchange slower than a burst leaves no transition <i>inside</i> a burst to see, and a static mixture will fit better.<br/><br/>Set these to what your real measurement gives you.",
+      "title": "How much data",
+      "text": "Photons per burst and number of bursts decide whether the rates can be found. There are two limits:<br/>• changes faster than the time between photons (about 20 µs at 50 kHz) are invisible,<br/>• changes slower than a burst leave none inside a burst.<br/><br/>Enter the values of your real measurement.",
       "target": {
         "attr": "sim_photons_per_burst"
       }
@@ -56,15 +56,15 @@
       }
     },
     {
-      "title": "Did you get your rates back?",
-      "text": "Compare the fitted rates with what you typed in. This is the step that has no equivalent on real data, and it is the reason to run the simulator first.<br/><br/>Read <code>1/k</code> rather than <code>k</code> — a waiting time compares directly against the burst duration. If <code>1/k</code> is much longer than a burst, most bursts contain no transition at all and the rate is poorly determined <i>however confident the fit looks</i>.",
+      "title": "Compare with the true rates",
+      "text": "Compare the fitted rates with the ones you entered. Only a simulation allows this check.<br/><br/>Look at <code>1/k</code>, the mean time in a state. If it is much longer than a burst, most bursts contain no change, and the rate is uncertain even if the fit looks good.",
       "target": {
         "name": "report"
       }
     },
     {
-      "title": "Then bring your own photons",
-      "text": "Untick <b>Simulate</b> and pick a <b>burst run</b> in the <b>Input</b> section: the runs of the measurement containers in the workspace, each under its photon stream in the Datasets view. Files dropped on the ChiSurf window are added there; <i>Open in…</i> on a Datasets row, or dragging the row onto this tool, does the same. Then check the G|G / R|G channel lists.<br/><br/>Two checks before believing the result: <b>does the BIC clearly fall</b> when you add a state (if not, do not add it), and <b>does the H2MM cross-check agree</b>? H2MM maximises the same likelihood in discrete time with independent code: agreement shows that the fit converged and the clock tick is right. It does not test what both assume (no background, equal brightness of the states, exponential dwell times).<br/><br/>The <b>?</b> button has the long version.",
+      "title": "Use your own photons",
+      "text": "Untick <b>Simulate</b>, pick a <b>burst run</b> in the <b>Input</b> section and check the channels of G|G and R|G.<br/><br/>Before you trust the result:<br/>1. Does the BIC clearly fall when you add a state? If not, do not add it.<br/>2. Does the comparison with H2MM agree? It shows that the fit has converged, not that the model is right.",
       "target": {
         "name": "workspace_input_rows"
       }

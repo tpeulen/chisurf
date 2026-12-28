@@ -2,8 +2,8 @@
   "_comment": "Guided tour of the Image Tools pipeline window. Steps point at real controls of the hub (the search field, the list entries, Previous/Next, the source banner); the ones that need the user's hands wait for them. The embedded tool has its own Guide.",
   "steps": [
     {
-      "title": "One list, one shared context",
-      "text": "Image Tools lists the imaging pipeline: detector setup, the image browser, resolution, flow and colocalization, the numbered per-pixel steps, then CLSM Draw, Spot Finder and Region MLE. Each is its own tool; this window keeps what they share: the detector setup, the photon source, the imaging HDF5 and the IRF and background calibration. Drift Correction, Particle Tracking, PSF Determination and CLSM Generator read their own input and are buttons of Spectroscopy › Imaging.",
+      "title": "One window for all image tools",
+      "text": "The list holds the steps in order: the detector setup, the browser and the numbered steps that compute a map for every pixel. Below the line are tools you open when you need them.<br/><br/>The steps share the setup, the image, the maps (HDF5) and the calibration, so you choose each only once.",
       "target": {
         "name": "navigation"
       }

@@ -18,12 +18,9 @@
     },
     {
       "title": "The detector setup",
-      "text": "A setup says which routing channels and micro-time windows make up each trace. The example brought its own. For your own files, choose a setup and press <b>Continue</b>.",
+      "text": "The detector setup says which channels and micro-time ranges make up each trace. The example brought its own.<br/><br/>For your own files choose the setup first: <b>← Select setup</b> leads back to that page, <b>Continue</b> there brings you here again.",
       "target": {
-        "name": "setup_accepted"
-      },
-      "await": {
-        "hint": "Press <b>Continue</b>."
+        "action": "back_to_setup"
       }
     },
     {
@@ -31,9 +28,6 @@
       "text": "For your own data, select photon streams in <b>Input</b> and press <b>Use selected</b>: the tool lists all files of their folder. The example files are listed already.",
       "target": {
         "name": "folder_opened"
-      },
-      "await": {
-        "hint": "Press <b>Use selected</b>."
       }
     },
     {
@@ -83,12 +77,9 @@
     },
     {
       "title": "Export what you selected",
-      "text": "<b>Export</b> copies the selected files into a folder you choose. <b>CSV</b> writes each selected trace (time and one column per series) at the current bin window. <b>DOCX</b> writes a Word report into the opened folder and needs the python-docx package.",
+      "text": "<b>Export</b> copies the selected files into a folder you choose. <b>CSV</b> writes the traces with the current bin window. <b>DOCX</b> writes a report for Word into the opened folder.",
       "target": {
         "name": "exported"
-      },
-      "await": {
-        "hint": "Press <b>Export</b> or <b>CSV</b> and choose a folder."
       }
     },
     {
@@ -100,7 +91,7 @@
     },
     {
       "title": "Open the trace in another tool",
-      "text": "<b>HMM</b>, <b>TW</b> and <b>NDX</b> open the first selected file in a new Intensity Trace Analysis window, a new TTTR Time Window tool and a new ndX window, with the current bin window. They work inside ChiSurf and are greyed when the Trace Browser runs on its own.",
+      "text": "Three buttons open the first selected file in another tool: <b>Intensity trace</b> for states and their durations, <b>Time windows</b> to cut the measurement into pieces, <b>Open in ndX</b> for histograms. They are grey when the Trace Browser runs without ChiSurf.",
       "target": {
         "action": "open_time_window"
       }

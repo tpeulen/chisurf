@@ -2,13 +2,13 @@
   "_comment": "Guided tour for Burst Variance Analysis. Steps target the action buttons by name ({'name': 'run'}) and the plot pages by title. Read by chisurf.emtk.help_guide.EmTkGuidedTour.",
   "steps": [
     {
-      "title": "Compared against shot noise, never against zero",
-      "text": "BVA asks whether a burst's FRET efficiency was <b>constant</b> while the molecule crossed the focus.<br/><br/>A static molecule still varies, because a finite number of photons splits randomly into donor and acceptor. So the question is not \"does it vary\" but \"does it vary <b>more than shot noise alone would make it</b>\".<br/><br/>The numbers are bigger than intuition suggests: at 5 photons per slice, a <i>perfectly static</i> molecule at E = 0.5 still scatters by <b>0.224</b>. Six steps.",
+      "title": "Is E constant during a burst?",
+      "text": "BVA cuts each burst into slices and asks whether their FRET efficiency scatters <b>more than counting statistics allow</b>.<br/><br/>Some scatter is always there: with 5 photons per slice a static molecule at E = 0.5 has a standard deviation of <b>0.224</b>.",
       "target": {}
     },
     {
-      "title": "The burst run",
-      "text": "BVA reads a finished <b>burst run</b> — the bursts are already defined and this adds a per-burst column to them. The <b>Input</b> section lists the burst runs in the workspace: a run of a measurement container shows under its photon stream in the Datasets view. Files dropped on the ChiSurf window are added there; <i>Open in…</i> on a Datasets row, or dragging the row onto this tool, does the same as picking it here.<br/><br/>A single measurement is not listed: this analysis has nothing to do with photons that were not yet cut into bursts.",
+      "title": "Choose the burst run",
+      "text": "An existing burst run is needed: this tool adds a column to it and reads its photons again.<br/><br/>Press <b>Load example</b>, or pick a burst run in the <b>Input</b> section. It lists the runs of the Datasets; a file dropped on the ChiSurf window appears there.",
       "target": {
         "name": "workspace_input_rows"
       },
@@ -17,8 +17,8 @@
       }
     },
     {
-      "title": "The one number that changes everything",
-      "text": "<b>Photons per slice</b> is the trade. Small values give many slices per burst and sensitivity to fast exchange — at the price of a noisier per-burst σ and a <i>taller</i> static line. Large values smooth σ and lower the line, but go blind to the fastest dynamics. 5–10 is the usual range.<br/><br/>The static line must be drawn for the <b>same</b> slice size as the data, or the comparison means nothing; it is drawn for the current value, so run again after changing it when <i>Auto update</i> is off.<br/><br/>To slice by a fixed time instead (better when the count rate varies strongly across a burst) use the <b>Burst Variance</b> tool with <i>Slice by photons</i> off.",
+      "title": "Photons per slice",
+      "text": "Few photons per slice show faster changes, but the values scatter more and the static line lies higher. Many photons smooth the values and hide fast changes. 5 to 10 is usual.<br/><br/>The static line is drawn for the current value: press <b>Run</b> again after a change when <i>Auto update</i> is off.",
       "target": {
         "tab": "BVA Settings"
       }
@@ -41,8 +41,8 @@
       }
     },
     {
-      "title": "On the line, above it, or arching between",
-      "text": "The red curve is the static line — the scatter shot noise alone produces.<br/><br/><b>On it:</b> static on the burst timescale.<br/><b>Clearly above it:</b> excess variance — at least two FRET states visited <i>within</i> one burst.<br/><b>An arch bridging two spots:</b> two-state exchange. Two <i>non</i>-interconverting species give two separate spots <b>on</b> the line and no arch — that distinction is the whole point of the plot.<br/><br/>Then the part that decides whether the result is real. Above the line means <i>excess variance</i>, not <i>conformational dynamics</i>. <b>Acceptor blinking or bleaching is the most common false positive</b> — a dye going dark mid-burst is exactly the two-level signal BVA detects. Crosstalk, direct excitation and background mainly move a static population <i>along</i> the line, not off it. And short bursts scatter widely in both directions, so cut on photon count and read the density, not the points.<br/><br/>The <b>?</b> button has the rest.",
+      "title": "Read the plot",
+      "text": "The red line is what counting statistics alone give.<br/>• <b>On the line</b>: static during the burst.<br/>• <b>Above it</b>: E changed during the burst. An arch between two spots on the line means exchange between two states.<br/><br/>An acceptor that blinks or bleaches also lies above the line: check it with ALEX-2CDE. Select bursts with enough photons first.",
       "target": {
         "tab": "Plot"
       }

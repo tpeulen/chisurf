@@ -35,7 +35,7 @@
     },
     {
       "title": "Compute HMM",
-      "text": "Two components for the example. The states and the FRET trace appear under the traces. During a fit, Cancel in the top toolbar stops at the next iteration boundary and keeps the previous completed results.",
+      "text": "Set <b>Number of states</b> to 2 for the example and press <b>Compute HMM</b>. The states and the FRET trace appear with the traces. <b>Cancel</b> beside it stops a long fit and keeps the last complete result.",
       "target": {
         "name": "request_hmm"
       },
@@ -55,7 +55,7 @@
     },
     {
       "title": "How many states?",
-      "text": "<b>BIC Elbow</b> fits 1 to 15 states; where the curve stops falling is the number the data support. This scan may take longer than one fit. Cancel remains in the top toolbar while it runs; cancelled partial scans do not replace the last complete BIC curve.",
+      "text": "<b>BIC Elbow</b> fits 1 to 15 states. The number at which the curve stops falling is what the data support. This takes longer than one fit; <b>Cancel</b> stops it and keeps the previous curve.",
       "target": {
         "name": "request_bic"
       }

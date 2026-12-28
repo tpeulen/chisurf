@@ -3,7 +3,7 @@
   "steps": [
     {
       "title": "Does a burst change while it is observed?",
-      "text": "A static molecule keeps its FRET efficiency and its stoichiometry while it crosses the focus. This tool asks both questions of every burst:<br/>• <b>BVA</b>: does the proximity ratio scatter inside the burst more than shot noise allows (FRET dynamics)?<br/>• <b>SVA</b>: does the stoichiometry (bleaching, blinking, two molecules)?<br/>• <b>AVA</b>: does the anisotropy of the donor, the FRET-sensitised acceptor or the acceptor (a dye that sticks, unsticks or changes its environment)?",
+      "text": "A static molecule keeps its values while it crosses the focus. The tool tests this for every burst:<br/>• <b>BVA</b>: the proximity ratio (changes of the FRET efficiency),<br/>• <b>SVA</b>: the stoichiometry (bleaching, blinking, two molecules),<br/>• <b>AVA</b>: the anisotropy (a dye that sticks or comes loose).<br/><br/>The question is always whether the value scatters more than counting statistics allow.",
       "target": {}
     },
     {

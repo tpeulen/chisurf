@@ -2,8 +2,8 @@
   "_comment": "Guided tour for the Number & Brightness tool in the emtk window. Steps point at real controls; the demo is a simulated scan with monomers (left) and dimers (right) at the same intensity, so every number can be checked against the truth.",
   "steps": [
     {
-      "title": "What N&B measures",
-      "text": "Number &amp; Brightness reads the <b>size of the photon packets</b> from how much each pixel's intensity fluctuates from frame to frame. A few bright molecules and many dim ones can give the same intensity — they do not give the same fluctuations.<br/><br/>Per pixel: apparent brightness <b>B = σ²/⟨k⟩</b>, molecular brightness <b>ε = B − 1</b> (the −1 removes shot noise) and molecule number <b>n = ⟨k⟩/ε</b>. A dimer is twice as bright as its monomer, which is what makes oligomerisation visible.<br/><br/>Eight steps; you press the buttons.",
+      "title": "Number and brightness of molecules",
+      "text": "Few bright molecules and many dim ones can give the same intensity, but the few fluctuate more from frame to frame.<br/><br/>For every pixel the tool gives the brightness <b>ε = σ²/⟨k⟩ − 1</b> in photons per molecule and dwell time, and the number <b>n = ⟨k⟩/ε</b>. A dimer is twice as bright as a monomer.",
       "target": {}
     },
     {

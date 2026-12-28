@@ -8,7 +8,7 @@
     },
     {
       "title": "Load an example measurement",
-      "text": "<b>Load example</b> generates a deterministic demonstration stream — a µs-ALEX measurement whose excitation alternation is still in the macro time — in the settings cache and loads it: the folded ALEX phase appears as a histogram. A real TTTR file (a .sm, .ptu, .ht3 ...) is picked in the <b>Input</b> table below: the workspace's photon streams, where files dropped on the ChiSurf window land. Loading detects measured phase candidates automatically at the configured Period and Shift; review them before assigning laser identities.",
+      "text": "<b>Load example</b> opens a simulated µs-ALEX measurement: the photons are folded over the alternation of the lasers and shown as a histogram.<br/><br/>Your own file (.sm, .ptu, .ht3 …) is picked in the <b>Input</b> table. The regions of the two lasers are proposed by themselves; check them.",
       "target": {
         "name": "load_example"
       },
@@ -28,7 +28,7 @@
     },
     {
       "title": "Set the period and the shift",
-      "text": "<b>Period</b> is the alternation period in macro-time units (not seconds) and <b>Shift</b> moves the phase. Type a value and press Enter, or use the arrows or the mouse wheel over a field: the histogram on the right folds again at once. Set them to the known instrument period and phase. Re-detect updates all excitation-region candidates; inspect Start/End, transition warnings and detector groups before confirming Review. Regions are overlays and do not filter photons.",
+      "text": "<b>Period</b> is the period of the alternation in macro-time units, <b>Shift</b> moves its beginning. The histogram follows at once.<br/><br/>With the right period the two plateaus have sharp edges. Set the shift so that no plateau is cut at the border. Then check the start and end of each region.",
       "target": {
         "name": "period_shift"
       },

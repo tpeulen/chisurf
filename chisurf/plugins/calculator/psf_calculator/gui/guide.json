@@ -83,8 +83,8 @@
       }
     },
     {
-      "title": "Take it with you — export the volume",
-      "text": "The <b>Export .npy</b> and <b>Export .tif</b> buttons write the volume you are looking at.<br/><br/><b>Export .npy</b> (NumPy) keeps full float precision and nothing else — the right choice for feeding a deconvolution or a simulation.<br/><b>Export .tif</b> (ImageJ TIFF) is a 32-bit stack carrying the voxel size, so it opens in ImageJ or Fiji already scaled in micrometres instead of counting pixels.<br/><br/>Export what you meant to export: the file records whatever is currently computed, so switch <b>Quality</b> to <b>Full</b> first.",
+      "title": "Save the volume",
+      "text": "<b>Export .npy</b> writes the volume with full precision, for a deconvolution or simulation. <b>Export .tif</b> writes a stack with the voxel size, which ImageJ and Fiji open in micrometres.<br/><br/>The file holds what is computed now: set <b>Quality</b> to <b>Full</b> first.",
       "target": {
         "action": "Export"
       }

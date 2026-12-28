@@ -1,8 +1,8 @@
 {
   "steps": [
     {
-      "title": "What this step is for",
-      "text": "One molecule crossing the confocal spot does not always leave one burst. It dims for a few hundred microseconds — to the edge of the volume and back, an acceptor blink — and the burst search, which sees only a count rate, ends one burst and starts another. Downstream, each fragment counts as its own molecule.<br/><br/>This tool merges the fragments back together and writes a <b>new</b> burst run of the same measurement. The run you start from is never modified, so a threshold can be tried, looked at, and thrown away.<br/><br/>You do not need your own data to follow this. Press <b>🧪 Load example</b> among the actions: it simulates a measurement in which <i>300 molecules</i> crossed the focus and about 60 % of those crossings were interrupted, then runs the ordinary burst search over it. Everything below is checked against that known 300.",
+      "title": "Join bursts that belong together",
+      "text": "A molecule can leave two bursts when it dims for less than a millisecond, for example at the edge of the focus. Each piece then counts as a molecule.<br/><br/>This tool joins the pieces and writes a <b>new</b> burst run; the original stays as it is.<br/><br/>The example has <b>300 molecules</b>, about 60 % of them interrupted, so you can check the result.",
       "target": {}
     },
     {
@@ -23,56 +23,56 @@
       }
     },
     {
-      "title": "the damage, in one number",
-      "text": "The status block now says what the demo contains and what the search made of it: <b>300 molecules → 419 bursts</b>.<br/><br/>Those 119 extra bursts are not molecules. They are second and third pieces of crossings the search cut up, and every one of them carries fewer photons than the crossing did — which is exactly the noise fusion is here to undo.<br/><br/>(With your own data you will not know the 300. That is what the rest of this tour is for: the burst count alone cannot tell you whether you have fused too little or too much, so we will look at the evidence instead.)",
+      "title": "Too many bursts",
+      "text": "The status shows <b>300 molecules → 419 bursts</b>. The 119 extra bursts are pieces of interrupted ones, each with fewer photons than the whole burst.<br/><br/>With your own data you do not know the true number. The next steps show how to decide without it.",
       "target": {
         "attr": "folder"
       },
       "await": false
     },
     {
-      "title": "see the evidence before choosing anything",
-      "text": "Press <b>🔄 Estimate</b> (beside the green Run). Nothing is written: it reads the burst tables and estimates <b>P(same molecule)</b> against the lag between bursts — the probability that a burst arriving τ after another one is the <i>same</i> molecule recurring rather than a different one arriving by chance.<br/><br/>Look at the first plot. It rises to about 0.9 near 1.5 ms and has fallen below 0.3 by 3 ms. That hump <i>is</i> the split crossings: pairs of bursts a millisecond apart are far commoner than random arrivals would explain.",
+      "title": "Was it the same molecule?",
+      "text": "Press <b>🔄 Estimate</b>. Nothing is written. The plot shows the probability that two bursts come from the <b>same molecule</b>, against the time between them.<br/><br/>In the example it reaches about 0.9 near 1.5 ms and falls below 0.3 at 3 ms: these are the interrupted bursts.",
       "target": {
         "name": "toolAction_refresh"
       },
       "await": true
     },
     {
-      "title": "read your threshold off that curve",
-      "text": "The dashed line is this number; the dotted line is the longest lag that still meets it — the gap that will actually be fused.<br/><br/>Walk it. Type <b>0.9</b> and Estimate again: about <b>340</b> bursts — conservative, some splits left unrepaired. Then <b>0.7</b>: about <b>300</b>, which is the truth. Then <b>0.5</b>: about <b>283</b>, now <i>below</i> the truth, because at this burst rate some genuinely different molecules also land within the window.<br/><br/>That is the whole trade-off, and it is why the curve is on screen rather than a number. On your own data you will not have the 300 — you will have the summary table, which is the next step.",
+      "title": "Choose the threshold",
+      "text": "The dashed line is this threshold. Bursts closer together than the dotted line are joined.<br/><br/>Try three values and press Estimate after each: <b>0.9</b> gives about 340 bursts (some pieces left), <b>0.7</b> about 300 (correct), <b>0.5</b> about 283 (different molecules joined).",
       "target": {
         "attr": "threshold"
       },
       "await": true
     },
     {
-      "title": "the ceiling that is not about probability",
-      "text": "Now look at where the dotted line sits. On a dilute sample the curve stays above any sensible threshold out to <i>tens of milliseconds</i> — the molecule really is the same one, because there is hardly anyone else in the sample.<br/><br/>Fusing on that would be right about the molecule and ruinous for the burst. A burst on disk is one <code>(first photon, last photon)</code> interval, so bridging a 70 ms gap puts 70 ms of <b>background</b> inside the burst.<br/><br/>This box stops that. The probability answers <i>“same molecule?”</i>; this answers <i>“at what cost?”</i>. Leave it at 10 ms unless you know why not — on the demo the gaps are under 3 ms, so it never binds.",
+      "title": "The longest gap",
+      "text": "In a dilute sample two bursts tens of milliseconds apart can still come from the same molecule. Joining them would put all the background of the gap into the burst.<br/><br/>This limit prevents it. Leave it at 10 ms; in the example the gaps are below 3 ms.",
       "target": {
         "attr": "max_gap_ms"
       },
       "await": true
     },
     {
-      "title": "judge it from the table, not the burst count",
-      "text": "Set the threshold back to <b>0.7</b>, Estimate, and read the summary. These are the rows that decide it:<br/><br/>• <b>PR width (std)</b> — should <i>fall</i> (on the demo: 0.042 → 0.033). The demo has <b>one</b> FRET population, so its whole width is shot noise; putting the fragments back together removes some of it. This is the row that says fusion helped.<br/>• <b>PR mean</b> — should barely move. If it walks, you are merging <i>populations</i>, not fragments.<br/>• <b>Photons</b> — rises, and the photon histogram loses weight from its short tail. The tail was the fragments.<br/>• <b>Duration</b> — rises modestly. Orders of magnitude means the ceiling is too generous.",
+      "title": "Judge the result by the table",
+      "text": "Set the threshold back to <b>0.7</b>, press Estimate and compare before and after:<br/>• <b>PR width (std)</b> falls (here 0.042 → 0.033): longer bursts have less counting noise.<br/>• <b>PR mean</b> hardly changes. If it does, you join different populations.<br/>• <b>Photons</b> and <b>Duration</b> rise a little. If the duration rises many times, lower the longest gap.",
       "target": {
         "title": "Summary"
       },
       "await": false
     },
     {
-      "title": "write the fused folder",
-      "text": "Press <b>🚀 Run (Fuse)</b> (the green button) — on this step, running <i>is</i> fusing.<br/><br/>This is the slow half: the photon streams are reopened and every column is re-derived over the real span, so the result is an ordinary burst run, written beside its source in the same container — BVA, 2CDE, the MLE, H2MM and the browser read it with no idea that fusion happened.<br/><br/>The plots then switch from the preview to <b>what was actually written</b> (the legend says which). The two differ by the photons the bridged gaps brought in, and the run's <b>assembly</b> table records that number for every burst — worth a look before you build on the run. In the Datasets workspace the fused run appears under the same photon stream.",
+      "title": "Write the joined run",
+      "text": "Press <b>🚀 Run (Fuse)</b>. All values of the joined bursts are computed again from the photons, so this takes longer than the estimate.<br/><br/>The new run lies beside its source in the Datasets, and every later tool can read it. The plots now show what was written; the <b>assembly</b> table lists the photons each gap added.",
       "target": {
         "name": "toolAction_run"
       },
       "await": true
     },
     {
-      "title": "and then carry on down the pipeline",
-      "text": "In the Burst Analysis window the later steps now point at the fused run; running the burst search again supersedes that and takes you back.<br/><br/>One thing to know: results already computed on the <i>original</i> run — BVA, 2CDE, per-burst MLE lifetimes — are <b>not</b> carried over. They have one row per original burst and they are tables of that run, one row per burst, so they would line up one burst's lifetime against another's efficiency. Recompute them here, which is exactly why fusion sits before them.<br/><br/>Your own data comes the same way: pick a burst run of your photon data in the <b>Input</b> section, or use <i>Open in…</i> on a run in the Datasets view.<br/><br/>Finally, the method: the same-molecule probability comes from <b>recurrence analysis of single particles</b> (Hoffmann et al., <i>PCCP</i> <b>13</b>, 1857, 2011). The <b>?</b> button has the full citation and a live DOI link, and explains where that paper uses the curve to <i>correlate</i> recurring bursts rather than merge them — which is the analysis you want if your interest is slow dynamics rather than split bursts.",
+      "title": "Go on with the joined run",
+      "text": "In Burst Analysis the later steps now use the joined run. A new burst search goes back to the original.<br/><br/>Results you computed before (BVA, 2CDE, lifetimes) belong to the original bursts: compute them again.<br/><br/>The method is recurrence analysis (Hoffmann et al., <i>PCCP</i> <b>13</b>, 1857, 2011); more under <b>Help</b>.",
       "target": {
         "attr": "folder"
       },

@@ -3,17 +3,17 @@
   "steps": [
     {
       "title": "One lifetime per burst",
-      "text": "A burst holds a few hundred photons, so its decay is sparse. This tool fits <b>one lifetime per burst and detector</b> by Poisson maximum likelihood, with the IRF and background held fixed.<br/><br/>Every window shows what the engine computed; with no fit they say so and draw nothing.",
+      "text": "A burst has only a few hundred photons. This tool fits <b>one lifetime per burst and detector</b> with the statistics that suit so few counts. The IRF and the background are taken as known.",
       "target": {}
     },
     {
-      "title": "Generate demonstration photons",
-      "text": "Generate 16 synthetic bursts of 1000 photons each. The input lifetime is 2 ns; fitted estimates fluctuate. This replaces current working inputs. Fitting is still your next action.",
+      "title": "Load the example",
+      "text": "<b>Load example</b> simulates 16 bursts of 1000 photons with a lifetime of <b>2 ns</b>. It replaces the files that are loaded now.",
       "target": {
         "name": "load_example"
       },
       "await": {
-        "hint": "Press Demo."
+        "hint": "Press <b>Load example</b>."
       }
     },
     {
@@ -72,8 +72,8 @@
       }
     },
     {
-      "title": "Optimise the settings",
-      "text": "<b>Opt</b> searches the VH shift, the sub-bin shifts, the IRF window and the IRF thresholds for the lowest 2I* of this decay (the number of fits is <b>Opt iterations</b> in the IRF tab) and applies the best; it is never worse than what you had. <b>Save fit</b> keeps the settings on the selected detector setup.",
+      "title": "Optimize the settings",
+      "text": "<b>Optimize settings</b> looks for the shifts and the IRF range that give the lowest 2I* for this decay. The number of trials is <b>Optimization iterations</b> in the IRF tab; the result is never worse than before. <b>Save fit</b> stores the settings with the detector setup.",
       "target": {
         "name": "optimize"
       }

@@ -205,7 +205,7 @@
     },
     {
       "title": "The camera",
-      "text": "The <b>Camera</b> dock previews a camera or capture card next to the plots -- in every mode, including the simulator, because it watches the sample, not the photons. Enter a camera index, a Matrix Vision device (mv:0) or a file, press <b>Connect</b>, and judge the coverslip distance from the backreflection; <b>Preview gain</b> brightens a dim feed without touching recordings. Recording to a name ending in .tif or .tiff writes every frame to a multi-page TIFF; any other name needs the optional OpenCV package.",
+      "text": "The <b>Camera</b> dock shows a camera beside the plots, for example to judge the distance of the coverslip from the reflected light.<br/><br/>Enter the number of the camera, <code>mv:0</code> for a Matrix Vision device, or a file, and press <b>Connect</b>. <b>Preview gain</b> brightens the picture only on the screen. Record to a name ending in .tif to keep every frame.",
       "target": {
         "name": "video_panel"
       }

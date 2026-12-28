@@ -2,13 +2,13 @@
   "_comment": "Guided tour of the native ALEX Suite hub (gui/native.py). It walks the pipeline the way a user does: Load example, then Next, Next, Next. Every action step points at the real control (the hub's Next button, the files step's Load example) and WAITS for the user to press it (await); nothing is pressed on the user's behalf. Read by chisurf.emtk.help_guide.EmTkGuidedTour.",
   "steps": [
     {
-      "title": "Your old workflow, as one pipeline",
-      "text": "In <b>Simple</b> mode (the default) there are two steps: drop your µs-ALEX files on <b>1. Files</b> and the whole analysis runs by itself — alternation, burst search, background, accurate FRET, SVA, cleanup — and <b>2. Results</b> lists every choice it made. This tour walks <b>Advanced</b>: the same pipeline step by step, every control in reach.<br/><br/>The list on the left is Burst Analysis's pipeline with µs-ALEX in front of it: setup, files, the alternation, burst search, corrections, E vs S, cleanup. Seven numbered steps; below them the side tools.<br/><br/>You walk it with <b>Next</b>: each step hands its result to the next one, so from your files to a cleaned FRET population is a handful of Next presses. The tour points at the buttons; you press them. About three minutes, on a simulated µs-ALEX measurement whose answer is known.",
+      "title": "From µs-ALEX files to corrected FRET",
+      "text": "The list on the left shows the steps: files, alternation, burst search, corrections, E against S, cleanup. <b>Next</b> passes the result of one step to the next.<br/><br/>In <b>Simple</b> mode everything runs by itself after you chose the files. This tour uses <b>Advanced</b>, where every step can be adjusted. It takes about three minutes.",
       "target": {}
     },
     {
       "title": "2. Files",
-      "text": "Pick your measurements in the <b>Input</b> section: the photon streams of the Datasets workspace (data enters ChiSurf by dropping it on the ChiSurf window). <b><code>.sm</code> files work directly</b>, no conversion, no cache files beside them.<br/><br/>No measurement at hand: <b>Load example</b> writes a simulated µs-ALEX stream (100 µs alternation, donor on channel 0, acceptor on channel 1; low-FRET, high-FRET, donor-only and acceptor-only molecules) into a plugin’s generated-data folder and adds it.",
+      "text": "Press <b>Load example</b>: a simulated µs-ALEX measurement with an alternation of 100 µs, molecules of low and of high FRET, and molecules with one dye only.<br/><br/>Your own files (<code>.sm</code> and all other photon formats) are dropped on the ChiSurf window and picked in the <b>Input</b> section.",
       "target": {
         "name": "load_example",
         "panel": "2. Files"
@@ -48,8 +48,8 @@
       }
     },
     {
-      "title": "3. Alternation: measured, not typed",
-      "text": "Arriving with µs-ALEX data, this step ran the <b>ALEX Creator</b>'s conversion: it found the period, the two laser gates and which detector is the donor, folded the alternation into the micro-time (one <code>.pto</code> container beside your file) and wrote the setup. PIE data is left alone.<br/><br/><b>Check the plot</b>: two plateaus, G|G brighter in one, R|G in the other. That crossover is what the old channel-flip checkbox was guessing at. The gates are editable here and as bands on the plot. The Creator's window (Tools → Photon data) converts files by hand, in any format.",
+      "title": "3. Alternation",
+      "text": "The step has found the period, the time gates of the two lasers and the donor detector. Data that were measured with PIE stay as they are.<br/><br/><b>Check the plot</b>: there must be two plateaus, G|G higher in one, R|G in the other. If a gate cuts into an edge, drag its band in the plot.",
       "target": {
         "name": "phase_plot"
       }
@@ -110,8 +110,8 @@
       "target": {}
     },
     {
-      "title": "Three checks, then believe it",
-      "text": "1. The phase plot of step 3 shows the donor/acceptor crossover.<br/>2. Donor-only bursts sit at E ≈ 0 after step 5.<br/>3. The FRET populations do not drift with burst size (plot E against Number of Photons in step 6).<br/>4. The SVA p-values of the population are flat apart from an excess near 0, and few bursts are outside the static region.<br/><br/><b>Help</b> (top left) has the full map from the old program's windows to these steps.",
+      "title": "Four checks of the result",
+      "text": "1. Step 3: donor and acceptor change over between the two gates.<br/>2. Step 5: molecules with a donor only lie at E ≈ 0.<br/>3. Step 6: E of a population does not change with the number of photons.<br/>4. SVA: few bursts lie outside the static region.<br/><br/><b>Help</b> lists where to find the functions of the older program.",
       "target": {}
     }
   ]

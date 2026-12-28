@@ -7,8 +7,8 @@
       "target": {}
     },
     {
-      "title": "Point it at bursts",
-      "text": "The tool calibrates from the bursts you already have — a burst run from the burst-analysis pipeline, with the per-burst photon counts in it. Nothing is re-searched here. The <b>Input</b> section lists the burst runs in the workspace; <i>Open in…</i> on a Datasets row, or dragging the row onto this tool, does the same as picking it here. A plain per-burst table (CSV, TSV, NPZ) goes through the <b>Burst table</b> field below.",
+      "title": "Choose the burst run",
+      "text": "The correction factors come from bursts you already have. Pick a burst run in the <b>Input</b> section, or give a table (CSV, TSV, NPZ) with the photon counts of every burst in the field <b>Burst table</b> below.",
       "target": {
         "name": "workspace_input_rows"
       }
@@ -28,8 +28,8 @@
       }
     },
     {
-      "title": "The optics are a prior, not a guess",
-      "text": "γ, α and δ are not free parameters: they follow from the excitation and emission probabilities of your light path. Select a saved one and those become <b>Gaussian priors</b>.<br/><br/>The value of that is what happens when the data is uninformative — a file with no donor-only bursts cannot identify α. With a prior it keeps the optical value <i>and the optical uncertainty</i>, instead of a fitted number that looks equally confident and is an illusion.",
+      "title": "Use what is known of the optics",
+      "text": "Filters, detectors and spectra already give expected values of γ, α and δ. Choose the light path of your instrument, and the fit starts from these values and their uncertainty.<br/><br/>This matters where the data say nothing: without molecules with a donor only, α cannot be fitted and keeps the value of the optics.",
       "target": {
         "attr": "use_priors"
       }

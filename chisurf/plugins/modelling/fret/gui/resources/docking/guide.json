@@ -2,8 +2,8 @@
   "_comment": "Guided tour for the docking card. Steps point at real controls; the ones with an await wait until the user presses the control.",
   "steps": [
     {
-      "title": "What this tool does",
-      "text": "FRET distances between dyes tell you how two or more rigid structures sit relative to each other. This tool moves the bodies until the distances the labels <i>should</i> give (from their accessible volumes) match the ones you measured, and scores how well they do.<br/><br/>You need the structures and an <b>fps.json</b> file that holds the labelling positions and the measured distances. Seven steps; you press the buttons, the tour only points at them.",
+      "title": "Fit structures to FRET distances",
+      "text": "The tool moves two or more rigid structures until the distances between their dyes agree with the measured ones. The score says how well they agree.<br/><br/>You need the structures and a file <b>fps.json</b> with the labelling positions and the measured distances. The example has both.",
       "target": {}
     },
     {
