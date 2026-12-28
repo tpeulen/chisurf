@@ -231,7 +231,7 @@ def list_plugins(context: AgentContext, query: str = "") -> dict[str, Any]:
         )
     # As many as fit, with room for the rest of the result.
     room = context.max_result_chars - 1000
-    shown = []
+    shown: list[dict] = []
     for entry in plugins:
         room -= len(json.dumps(entry, default=str)) + 2
         if room < 0 and shown:
