@@ -371,7 +371,10 @@ class CardShell(TourTarget, ImApp):
             ],
             remember=self.remember,
         )
-        return None if pressed is None else str(pressed)[len("tab_") :]
+        if pressed is None:
+            return None
+        self.used(str(pressed))
+        return str(pressed)[len("tab_") :]
 
     def help_buttons(self) -> list[dict]:
         return [

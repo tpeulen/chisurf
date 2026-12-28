@@ -95,3 +95,82 @@ def test_next_waits_for_a_control_that_is_shown_and_passes_one_that_is_not():
     assert not tour.awaiting
     tour.next()
     assert tour.step_idx == 1
+
+
+class _Form:
+    """What a tool's form offers a tour: the drawn controls and the folded sections."""
+
+    def __init__(self, **rects):
+        self.rects, self.folds = rects, {}
+
+
+class _Tool:
+    def __init__(self, **rects):
+        self.form = _Form(**rects)
+
+
+def _tour(tool, *steps):
+    tour = EmTkGuidedTour(
+        list(steps), owner=tool, wait_for_controls=True, get_target_rect=tool.form.rects.get
+    )
+    tour.start()
+    return tour
+
+
+def test_a_step_opens_the_folded_section_its_control_lies_in():
+    tool = _Tool()
+    _tour(tool, {"title": "t", "text": "x", "target": "seed", "open": "Simulation"})
+    assert tool.form.folds == {"Simulation": True}
+
+
+def test_a_step_about_the_input_marks_its_buttons_too():
+    """The card keeps off *Use selected* and *Load example*: the step asks to press one of them."""
+    tool = _Tool(
+        workspace_input_rows=(0.0, 100.0, 400.0, 80.0),
+        workspace_input_example=(0.0, 200.0, 170.0, 16.0),
+        load_example=(0.0, 700.0, 170.0, 16.0),  # another button, far from the table
+    )
+    tour = _tour(tool, {"title": "t", "text": "x", "target": "workspace_input_rows"})
+    assert tour.target_rect() == (0.0, 100.0, 400.0, 116.0)
+
+
+def test_a_tool_that_reports_a_state_in_every_frame_does_not_keep_the_window_drawing(monkeypatch):
+    from chisurf.emtk import help_guide
+
+    asked = []
+    monkeypatch.setattr(help_guide, "_safe_request_frame", lambda: asked.append(1))
+    tool = _Tool(rows=(0.0, 0.0, 10.0, 10.0))
+    tour = _tour(tool, {"title": "t", "text": "x", "target": "rows", "await": True})
+    asked.clear()
+    for _ in range(5):
+        tour.notify_used("rows")
+    assert len(asked) == 1 and not tour.awaiting
+
+
+def test_the_tour_of_a_hub_hears_the_controls_of_its_steps():
+    hub, step = _Tool(run=(0.0, 0.0, 10.0, 10.0)), _Tool()
+    outer = _tour(hub, {"title": "t", "text": "x", "target": "run", "await": True})
+    inner = EmTkGuidedTour([{"title": "t", "text": "x"}], owner=step)
+    inner.parent = outer
+    inner.notify_used("run")
+    assert not outer.awaiting
+
+
+def test_data_handed_over_by_open_in_releases_the_step_that_waits_for_data(monkeypatch):
+    import sys
+    from types import SimpleNamespace
+
+    from chisurf.core.plugin import handoff
+    from chisurf.core.plugin.manifest import HandoffSpec
+
+    monkeypatch.setitem(
+        sys.modules, "receiving_tool", SimpleNamespace(take=lambda app, payload: None)
+    )
+    tool = _Tool(workspace_input_rows=(0.0, 0.0, 10.0, 10.0))
+    tool.tour = _tour(
+        tool, {"title": "t", "text": "x", "target": "workspace_input_rows", "await": 1}
+    )
+    assert tool.tour.awaiting
+    spec = HandoffSpec("open", receive="receiving_tool:take", from_workspace={"key": "files"})
+    handoff.deliver(tool, spec, {"files": []})
+    assert not tool.tour.awaiting

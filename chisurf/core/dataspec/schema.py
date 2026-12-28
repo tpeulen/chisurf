@@ -521,10 +521,17 @@ def build_guide_schema() -> dict:
             "tab": {"type": "string"},
             "page": {"type": "string"},
             "window": {"type": "string"},
+            "open": {
+                "description": (
+                    "The title of the folded section the control lies in. It is opened when the "
+                    "step is shown."
+                ),
+                "type": "string",
+            },
             "await": {
                 "description": (
                     "Wait for the user to use the highlighted control. true "
-                    "auto-detects the signal; an object names it and the hint."
+                    "auto-detects the signal; an object names it, the hint and the value to enter."
                 ),
                 "oneOf": [
                     {"type": "boolean"},
@@ -534,6 +541,13 @@ def build_guide_schema() -> dict:
                         "properties": {
                             "signal": {"type": "string"},
                             "hint": {"type": "string"},
+                            "value": {
+                                "type": "string",
+                                "description": (
+                                    "What the step asks the user to enter, as they would type "
+                                    "it. The test that walks the tour types it."
+                                ),
+                            },
                         },
                         "additionalProperties": False,
                     },

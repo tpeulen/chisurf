@@ -181,4 +181,12 @@ def deliver(app: Any, spec: HandoffSpec, payload: dict) -> Any:
     module, _, name = spec.receive.partition(":")
     receive = getattr(importlib.import_module(module), name)
     _log.info("hand-off %s -> %s", spec.name, spec.receive)
-    return receive(app, payload)
+    result = receive(app, payload)
+    if spec.from_workspace:
+        # A tour that waits for data goes on, whichever way the data came (Open in…, a drag).
+        from chisurf.emtk.help_guide import tour_for
+
+        tour = tour_for(app)
+        if tour is not None:
+            tour.notify_used("workspace_input_rows")
+    return result
