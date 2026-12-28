@@ -142,23 +142,6 @@ def build_queue(
     return items
 
 
-def datasets_have_mixed_types(datasets: typing.Sequence[typing.Any]) -> bool:
-    """Return ``True`` when *datasets* span more than one experiment class.
-
-    Batch analysis applies a single template fit, so mixing experiment types
-    (e.g. TCSPC and FCS) is rejected upstream.
-    """
-    if len(datasets) <= 1:
-        return False
-    classes = set()
-    for ds in datasets:
-        try:
-            classes.add(type(getattr(ds, "experiment", None)))
-        except Exception:
-            classes.add(type(None))
-    return len(classes) > 1
-
-
 def snapshot_parameters(fit: typing.Any) -> dict[str, tuple[float, bool]]:
     """Return ``{name: (value, fixed)}`` for every parameter of *fit*'s model."""
     return {p.name: (p.value, p.fixed) for p in fit.model.parameters_all}
@@ -378,6 +361,15 @@ def _one_curve(dataset: typing.Any) -> None:
         raise ValueError(f"it holds {len(dataset)} curves, the template fits one")
 
 
+def _of_the_templates_kind(dataset: typing.Any, template: typing.Any) -> None:
+    """Refuse data of another experiment than the template's: its model describes something else."""
+    kinds = [
+        getattr(getattr(data, "experiment", None), "name", None) for data in (dataset, template)
+    ]
+    if all(kinds) and kinds[0] != kinds[1]:
+        raise ValueError(f"it is {kinds[0]} data, the template fits {kinds[1]} data")
+
+
 # ── orchestration ───────────────────────────────────────────────────────────
 def run_batch(
     fit_index: int,
@@ -486,6 +478,7 @@ def run_batch(
                 restore_parameters(fit_client, fit_index, fit, snapshot)
                 index, dataset = dataset_of(item)
                 _one_curve(dataset)
+                _of_the_templates_kind(dataset, template_data)
                 dispatch(
                     name="fit.set_dataset",
                     payload={"fit_index": int(fit_index), "dataset_index": int(index)},
