@@ -49,6 +49,9 @@ HEADER = 40.0
 BAR = 30.0
 #: The rail's (the steps') width until the user drags its edge (:class:`~chisurf.emtk.side_rail.SideRail`).
 RAIL_WIDTH = 230.0
+#: What a row has beside its name: the icon and the margins; and how wide the rail grows for a long name.
+RAIL_AROUND = 48.0
+RAIL_WIDEST = 290.0
 
 
 def plugin_factory(panel: dict) -> tuple[Callable[[], Any] | None, str]:
@@ -257,7 +260,8 @@ class ToolHubApp(ImApp):
         #: only its essential inputs in Simple.
         self.advanced = False
         #: The rail: resized by its edge, folded to its icons when narrow.
-        self.rail = SideRail("hub_rail", lambda total: min(RAIL_WIDTH, total * 0.26))
+        self.rail = SideRail("hub_rail", lambda total: min(self._rail_natural, total * 0.26))
+        self._rail_natural = RAIL_WIDTH
         #: Set by Finish (after the user confirmed): the shell closes the hub.
         self.close_requested = False
         from emtk.message_dialog import MessageDialogs
@@ -790,6 +794,7 @@ class ToolHubApp(ImApp):
 
     def render(self):
         width, height = im.get_main_viewport().size
+        self._rail_natural = self._names_width()
         left = self.rail.width_now(width)
         folded = self.rail.folded
         im.set_next_window_pos((0, 0), im.Cond.ALWAYS)
@@ -920,6 +925,19 @@ class ToolHubApp(ImApp):
             self._header_text()[0] or " ", wrap_width=max(1.0, width - 2.0 * side)
         )[1]
         return max(HEADER, 2.0 * top + im.get_frame_height_with_spacing() + text)
+
+    def _names_width(self) -> float:
+        """The rail's width in which every step's name can be read, also with its check behind it.
+
+        Over the steps of both modes, so that Advanced does not move the tool."""
+        longest = max(
+            (
+                im.calc_text_size(self._step_name(p["role"]) + _marker(p) + " ✓")[0]
+                for p in self.tools
+            ),
+            default=0.0,
+        )
+        return min(max(RAIL_WIDTH, longest + RAIL_AROUND), RAIL_WIDEST)
 
     def _rail(self, left: float) -> None:
         """The rail unfolded: help, guide, example, mode, the search field and the steps by name."""

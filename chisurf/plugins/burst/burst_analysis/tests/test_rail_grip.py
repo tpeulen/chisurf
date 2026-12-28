@@ -27,6 +27,20 @@ def _drag(drv, x0, dx, y=400.0):
     drv.frame(3)
 
 
+def test_every_step_can_be_read_in_the_rail(hub):  # noqa: F811
+    """ "3.1 Burst segmentation (H2MM)" ended in "(H2…"; the name alone tells an optional step."""
+    hub.set_advanced(True)
+    drv = Driver(hub, size=(1280, 800))
+    drv.draw(4)
+    left = hub.rail_width_now(1280)
+    shown = [t[5] for t in drv.frame().texts if t[0] < left]
+    assert any(t.startswith("3.1 Burst segmentation (H2MM)") for t in shown), shown
+    assert not [t for t in shown if t.endswith("…") and t != "Search…"], shown
+    hub.set_advanced(False)
+    drv.frame(2)
+    assert hub.rail_width_now(1280) == left, "Advanced does not move the tool"
+
+
 def test_the_rail_edge_drags_from_either_side_folds_and_is_saved(hub):  # noqa: F811
     drv = Driver(hub, size=(1200, 700))
     drv.draw(4)
