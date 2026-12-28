@@ -83,7 +83,6 @@ Ranges are typed as start:end, several separated by commas or semicolons (0:10;2
 Use Read, then Plot: the micro-time decay of your data is shown with your PIE windows and detector ranges overlaid, so you can confirm the ranges cover the intended part of the decay before saving the setup.""")
 
 BLUE = (110, 165, 240, 255)
-RED_BUTTON = ((170, 40, 40, 220), (210, 60, 60, 255), (240, 80, 80, 255))
 #: Column and cell geometry of the label / field grids.
 FIELD_W = 170.0
 NUMBER_W = 120.0
@@ -166,6 +165,15 @@ def format_gate(gate):
 
 def _signature(value):
     return json.dumps(value, sort_keys=True, default=str)
+
+
+def _factor_text(value) -> str:
+    """A correction factor as its table shows it: four decimals at most (``1.1465``, ``1.0``)."""
+    try:
+        text = f"{float(value):.4f}".rstrip("0")
+    except (TypeError, ValueError):
+        return str(value)
+    return text + "0" if text.endswith(".") else text
 
 
 class _ButtonCells:
@@ -979,13 +987,11 @@ class ChannelDefinitionWidget:
         im.end_disabled()
         if not self.is_visible("help"):
             return
-        place(self._width("?") + 8.0)
-        for col, rgba in zip((Col.BUTTON, Col.BUTTON_HOVERED, Col.BUTTON_ACTIVE), RED_BUTTON):
-            im.push_style_color(col, rgba)
-        if im.button(tr("?") + "##page_help"):
+        label = "❓  " + tr("Setup help")
+        place(self._width(label))
+        if im.button(label + "##page_help"):
             self.help_window.show()
             self._used("page_help")
-        im.pop_style_color(3)
         self._item(
             "page_help",
             tr(
@@ -1121,9 +1127,9 @@ class ChannelDefinitionWidget:
                     "name": name,
                     "chs": ", ".join(map(str, info.get("chs", []))),
                     "ranges": format_ranges(info.get("micro_time_ranges", [])),
-                    "g": str(info.get("g_factor", 1.0)),
-                    "l1": str(info.get("l1", 0.0)),
-                    "l2": str(info.get("l2", 0.0)),
+                    "g": _factor_text(info.get("g_factor", 1.0)),
+                    "l1": _factor_text(info.get("l1", 0.0)),
+                    "l2": _factor_text(info.get("l2", 0.0)),
                     "gch": format_gate(info.get("g_factor_channels")),
                     "calc": "",
                     "delete": "",
@@ -1204,6 +1210,9 @@ class ChannelDefinitionWidget:
         if info is None:
             return
         text = str(value).strip()
+        stored = {"g": "g_factor", "l1": "l1", "l2": "l2"}.get(key)
+        if stored in info and text == _factor_text(info[stored]):
+            return  # not edited: the value behind the shown digits stays
         if key == "name":
             if not text or (text != name and text in detectors):
                 record["name"] = name
@@ -1224,16 +1233,16 @@ class ChannelDefinitionWidget:
             try:
                 number = float(text) if text else 1.0
             except ValueError:
-                record["g"] = str(info.get("g_factor", 1.0))
+                record["g"] = _factor_text(info.get("g_factor", 1.0))
                 self.status = tr("Error: The G factor must be a number.")
                 return
             info["g_factor"] = number
-            record["g"] = f"{number:.3f}"
+            record["g"] = _factor_text(number)
         elif key in ("l1", "l2"):
             try:
                 info[key] = float(text)
             except ValueError:
-                record[key] = str(info.get(key, 0.0))
+                record[key] = _factor_text(info.get(key, 0.0))
                 self.status = tr("Error: {name} must be a number.").format(name=key)
                 return
         elif key == "gch":
@@ -1775,17 +1784,15 @@ class ChannelDefinitionWidget:
             im.align_text_to_frame_padding()
             im.text(tr("PIE Windows"))
             im.same_line(self._width(tr("PIE Windows")))
-            room = max(im.get_content_region_avail()[0], 80.0)
-            spacing = im.get_style().item_inner_spacing[0]
-            if im.button(tr("Add") + "##add_window", ((room - spacing) / 2, 0.0)):
+            if im.button(tr("Add") + "##add_window"):
                 self.add_window()
                 self._used("add_window")
             self._item(
                 "add_window",
                 tr("Add a PIE window (0:2048) with a free name; rename and edit it in the table."),
             )
-            im.same_line(0.0, spacing)
-            if im.button(tr("Auto-detect") + "##auto_windows", ((room - spacing) / 2, 0.0)):
+            im.same_line()
+            if im.button(tr("Auto-detect") + "##auto_windows"):
                 self.auto_detect_windows()
                 self._used("auto_detect_windows")
             self._item(
@@ -1855,7 +1862,7 @@ class ChannelDefinitionWidget:
             im.align_text_to_frame_padding()
             im.text(tr("Detectors"))
             im.same_line(self._width(tr("PIE Windows")))
-            width = max(im.get_content_region_avail()[0], 40.0)
+            width = min(max(im.get_content_region_avail()[0], 40.0), 320.0)
             # Add = pick the detector's name: emission|excitation (G|G green under green, R|G the
             # FRET acceptor, R|R red under red -- the names every analysis knows), or a custom one
             choices = [tr("Add detector ..."), *self.unused_detector_names(), tr("Custom name")]

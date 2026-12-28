@@ -21,15 +21,14 @@ from emtk.file_dialog import FileDialog
 from emtk.i18n import tr
 from emtk.view_form import FormState, draw_form
 
+from chisurf.core.support.messages import error_line
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, _clean_html_text
 from chisurf.plugins.emtk_layout import (
     LabelColumn,
-    action_button,
-    action_caption,
-    action_tooltip,
     button_row,
     labelled,
     layout_spec,
+    tool_header,
     window_size,
 )
 
@@ -185,21 +184,15 @@ class AnisotropyApp(ImApp):
 
     # -- navigation ---------------------------------------------------------------------------- #
     def navigation(self, box):
-        if action_button("help"):
-            self.help_window.show()
-        # Side by side while both captions fit the dock (measured in the active language), else stacked.
-        style = im.get_style()
-        both = sum(
-            im.calc_text_size(action_caption(k))[0] + 2.0 * style.frame_padding[0]
-            for k in ("help", "guide")
+        tool_header(
+            self,
+            example=self.load_example,
+            example_tip=tr(
+                "Fill in four simulated files (one lifetime, one rotation, known r0) and matching reader settings."
+            ),
         )
-        if both + style.item_spacing[0] <= im.get_content_region_avail()[0]:
-            im.same_line()
-        if action_button("guide"):
-            self.tour.start()
-        im.separator()
         for index, step in enumerate(self.steps):
-            mark = "[x]" if self.model.step_complete(index) else "[ ]"
+            mark = "\u2713" if self.model.step_complete(index) else "  "
             if im.selectable(
                 f"{mark} {tr(step['title'])}##anisotropy{index}", selected=self.step_index == index
             ):
@@ -219,6 +212,7 @@ class AnisotropyApp(ImApp):
     def load_example(self):
         """Fill the four paths and the reader settings from the simulated example (known answer);
         the four curves enter the workspace as rows, as a drop of them would."""
+        self.select_step(TARGET_STEP["load_example"])  # the page that shows the files
         self.model.error(self.model.load_example)
         from chisurf.core.plugin.workspace_input import register_result
 
@@ -254,17 +248,6 @@ class AnisotropyApp(ImApp):
         rects = {}
         self.input.draw(rects, on_used=self.tour.notify_used)
         self.item_rects.update(rects)
-        if im.button(f"{action_caption('example')}###load_example"):
-            self.load_example()
-        im.set_item_tooltip(
-            action_tooltip(
-                "example",
-                tr(
-                    "Fill in four simulated files (one lifetime, one rotation, known r0) and matching reader settings."
-                ),
-            )
-        )
-        self.item_rects["load_example"] = im.get_item_rect()
         im.text_disabled(tr("Files"))
         for attr, label in fields:
             im.text(label)
@@ -319,7 +302,7 @@ class AnisotropyApp(ImApp):
         if implot.begin_plot("IRF normalization", size=(-1.0, -1.0)):
             implot.setup_axes("Channel", "IRF counts")
             implot.setup_axis_scale(implot.AXIS_Y1, implot.SCALE_LOG10)
-            implot.setup_legend(implot.LOCATION_NORTH_EAST)
+            implot.setup_legend()
             for curve in series:
                 y = np.asarray(curve["y"])
                 base = VV_COLOUR if "VV" in curve["name"] else VH_COLOUR
@@ -401,17 +384,25 @@ class AnisotropyApp(ImApp):
     def finish_step(self):
         m = self.model
         im.text_wrapped(_clean_html_text(m.finish_html().split("<p style")[0]))
-        if im.button(
-            tr("Create fits"),
-        ) and m.enabled("create_fits"):
+        ready = m.enabled("create_fits")
+        if button_row(
+            [
+                {
+                    "label": "Create fits",
+                    "key": "create_fits",
+                    "role": "primary",
+                    "enabled": ready,
+                    "tip": "Create the VV, VH and global fits with configured spectra, corrected IRFs and linked parameters."
+                    if ready
+                    else "Load the data (step Normalize IRF) and define both spectra first.",
+                }
+            ],
+            remember=lambda name: self.item_rects.__setitem__(name, im.get_item_rect()),
+        ):
             m.error(m.create_fits)
             self.tour.notify_used("create_fits")
-        im.set_item_tooltip(
-            "Create the VV, VH and global fits with configured spectra, corrected IRFs and linked parameters."
-            if m.enabled("create_fits")
-            else "Load the data and define both spectra first."
-        )
-        self.item_rects["create_fits"] = im.get_item_rect()
+        if not ready:
+            im.text_wrapped(tr("Load the data (step Normalize IRF) and define both spectra first."))
         if m.fit_groups:
             im.text(
                 tr("Created:") + " " + ", ".join(str(getattr(g, "name", g)) for g in m.fit_groups)
@@ -531,7 +522,7 @@ def receive_decays(app: AnisotropyApp, payload: dict) -> None:
         try:
             path = curve_file(address, folder)
         except Exception as exc:  # noqa: BLE001 - said in the status line
-            m.status = f"Error: {exc}"
+            m.status = error_line(exc)
             return
         wrote = wrote or Path(path).parent == folder
         kind, channel = _role(name)

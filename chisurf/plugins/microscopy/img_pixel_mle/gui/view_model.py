@@ -497,9 +497,9 @@ class PixelMleViewModel(MleObserverMixin):
     def can_run(self) -> tuple[bool, str]:
         """Return ``(ok, reason)`` describing whether a run is possible."""
         if not self.files:
-            return False, "No imaging files selected."
+            return False, "Pick the imaging files in the Input section first."
         if not self.irf_files:
-            return False, "No IRF file selected."
+            return False, "Pick the measured instrument response (IRF) first."
         if int(self.settings.micro_time_stop) <= int(self.settings.micro_time_start):
             return False, "Empty micro-time fit window."
         if not self.settings.detector_chs_p:

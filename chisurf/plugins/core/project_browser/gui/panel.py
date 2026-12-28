@@ -98,8 +98,6 @@ class ProjectPanel:
         return self.model.selected_version() is not None
 
     def enabled(self, name: str) -> bool:
-        if name in ("guide", "help"):
-            return True
         if name in ("name",):
             return self.app.allow_name_edit
         if self.busy():
@@ -217,12 +215,6 @@ class ProjectPanel:
 
     def inspect(self) -> None:
         self.app.error(self.app.inspect)
-
-    def guide(self) -> None:
-        self.app.tour.start()
-
-    def help(self) -> None:
-        self.app.help_window.show()
 
     # -- the dialogs' actions ------------------------------------------------------------------------- #
     def confirm_save(self) -> None:

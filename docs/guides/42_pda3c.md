@@ -83,26 +83,31 @@ light-path simulation can supply the same two matrices directly.
 **Corrections** — both off by default, because each is only physical under a
 condition you have to assert:
 
-- *Swapped labels* — turn on when the two labelling sites are chemically
-  equivalent, so green and red land on either one.
-- *Species brightness* — turn on when transfer changes how bright a species is
-  enough to change its burst sizes. It alters the likelihood normalisation, so
-  $\chi^2_r$ is not comparable across the switch.
+- **Correct for swapped labels** — turn on when the two labelling sites are
+  chemically equivalent, so green and red land on either one.
+- **Correct for species brightness** — turn on when transfer changes how bright a
+  species is enough to change its burst sizes. It alters the likelihood
+  normalisation, so $\chi^2_r$ is not comparable across the switch.
 
-**Exchange (dynamic)** — treats the species as interconverting states. With no rates
-entered, the first two exchange at `K_ex` = (k₁₂ + k₂₁)·T, the relaxation rate times the
-observation window, and species three onward stay static; zero is the static limit, so
-the dynamic model nests the static one exactly. Entering rates switches to the full
-scheme — see below.
+**Exchange (dynamic)** — **Two exchanging states** treats the species as
+interconverting states. With no rates entered, the first two exchange at `K(ex)` =
+(k₁₂ + k₂₁)·T, the relaxation rate times the observation window `T(window)`, and
+species three onward stay static; zero is the static limit, so the dynamic model
+nests the static one exactly. Entering rates switches to the full scheme — see
+below.
 
 The states are the species you entered, *not* the mirror populations that
-*Swapped labels* adds: a molecule keeps its labels for its lifetime, so the
-mirrors interconvert among themselves. Switching both on therefore runs the
-exchange twice — once per labelling — and mixes the two by $F_{labeling}$; the
-rate scheme stays the size of the species table.
+**Correct for swapped labels** adds: a molecule keeps its labels for its
+lifetime, so the mirrors interconvert among themselves. Switching both on
+therefore runs the exchange twice — once per labelling — and mixes the two by
+`F(labeling)`; the rate scheme stays the size of the species table.
 
-**Quadrature** — Gauss–Hermite nodes per distance axis. Five is ample; raise it
-only if a fit looks resolution-limited.
+**Quadrature** — **Nodes / axis**, the Gauss–Hermite nodes per distance, 11 at
+first. A fit of 2000 bursts with six free parameters then takes about ten minutes
+on one processor core. Five nodes are about three times faster and enough for
+widths of a few ångström; for broad distributions they return widths that are too
+small (5.4 Å instead of 5.7 Å for a true 6 Å in one test). A project saved with
+five keeps five.
 
 ## A worked run against known truth
 
@@ -134,19 +139,20 @@ model.find_parameters()
 
 fit.run()
 print([round(float(p.value), 2) for p in model.species.means_of(0)])
-# -> [52.10, 46.14, 66.60]   (truth 52, 46, 68)
+# -> [51.99, 46.11, 67.24]   (truth 52, 46, 68)
 ```
 
 Note which distance is least well recovered. `R_GR` and `R_BG` land within
-0.15 Å; `R_BR` comes back 1.4 Å short. That ordering is not accidental —
+0.15 Å; `R_BR` comes back 0.8 Å short. That ordering is not accidental —
 blue→red is the weakest pathway and is partly degenerate with the
 blue→green→red relay, so it carries the least information. Expect `R_BR` to be
 your loosest number, and check its confidence interval rather than reading the
 point estimate.
 
-Now release the `GR`/`BG` correlation and refit: it comes back at **+0.767**
-against a truth of 0.8. Generating with `correlation=0.0` and fitting the same
-way returns **+0.024**. Run that uncorrelated control whenever a correlation
+Now release the `GR`/`BG` correlation and refit: it comes back at **+0.793**
+against a truth of 0.8, and `R_BR` moves to 67.81 Å. Generating with
+`correlation=0.0` and fitting the same way returns **+0.037**. Run that
+uncorrelated control whenever a correlation
 matters to your conclusion — a method that measures joint motion has to be
 shown not inventing it.
 
@@ -185,15 +191,14 @@ The scheme resizes with the species: adding a population adds a row and a
 column and keeps the rates already entered. Leaving every rate at zero means
 "no scheme", and the model stays on the static mixture or the `K_ex` route.
 
-:::{admonition} A fitted rate is a timescale, not a measurement
+:::{admonition} Two states give rates, three and more give timescales
 :class: warning
-On bursts simulated from a known two-state scheme by an independent forward
-route, the profile likelihood along $k_\text{tot}$ peaks near 650–700 Hz for a
-truth of 500 Hz — and that offset does not shrink with more sampling (unchanged
-from 600 to 8000 trajectories, and across an eightfold range of occupancy
-resolution). It comes from the model collapsing each state to its
-distance-averaged probability vector before the time averaging. Compare
-conditions and quote orders of magnitude; do not quote the absolute rate.
+Two exchanging states are computed with the exact law of the occupation time,
+averaged over the distances of both states: rates of 200 and 300 s⁻¹ in a window
+of 2 ms come back as 204 ± 11 and 304 ± 17 s⁻¹ on simulated bursts. With three or
+more states each state is reduced to its mean probabilities first, and the rates
+come out too fast by some tens of percent. Compare conditions and quote orders of
+magnitude there; do not quote the absolute rate.
 :::
 
 ## Uncertainties
@@ -214,8 +219,8 @@ The support-plane scan uses the likelihood-ratio level of a deviance (99 %: Δ =
 samples $e^{-\text{deviance}/2}$, so the two intervals agree to about 2 %.
 :::
 
-Read $\chi^2_r$ as a **relative** measure here — it settles near 2.4 for a good
-fit rather than at one, for the reason given in the concept page.
+Read $\chi^2_r$ as a **relative** measure here — it is above one for a good fit
+(2.0 to 2.2 in the worked run above), for the reason given in the concept page.
 
 ## Troubleshooting
 

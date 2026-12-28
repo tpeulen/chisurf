@@ -15,6 +15,7 @@ import numpy as np
 import tttrlib
 
 from chisurf.core.fluorescence.excitation.alex import validate_alex_period
+from chisurf.plugins.core.formats.staging import names_other_format, open_tttr
 
 #: container name → (file-extension stem, record-type id, container id).
 CONTAINER_INFO: dict[str, tuple[str, int, int]] = {
@@ -42,12 +43,21 @@ def input_format_options() -> list[str]:
     return ["Auto", *supported_containers()]
 
 
+def _declared_format(input_format: str, path: str | None) -> str:
+    """*input_format*, or ``"Auto"`` when the file names another format itself."""
+    if input_format and input_format != "Auto" and path and names_other_format(path, input_format):
+        return "Auto"
+    return input_format
+
+
 def resolve_filetype(input_format: str, path: str | None = None) -> str | None:
     """Resolve the tttrlib container name to read *path* with.
 
     ``input_format`` of ``"Auto"`` returns the inferred container name (or
-    ``None`` to let tttrlib auto-detect); any other value is returned verbatim.
+    ``None`` to let tttrlib auto-detect); any other value is returned verbatim,
+    unless the file itself names another format.
     """
+    input_format = _declared_format(input_format, path)
     if input_format and input_format != "Auto":
         return input_format
     if path and os.path.exists(path):
@@ -70,8 +80,11 @@ def default_output_name(in_path: str, output_format: str, suffix: str = "_alex")
 
 
 def load(path: str, filetype: str | None = None) -> tttrlib.TTTR:
-    """Load a TTTR file (``filetype`` = ``None`` lets tttrlib auto-detect)."""
-    return tttrlib.TTTR(path, filetype) if filetype else tttrlib.TTTR(path)
+    """Load a TTTR file (``filetype`` = ``None`` lets tttrlib auto-detect).
+
+    The object is the caller's own: the conversion folds the alternation into it.
+    """
+    return open_tttr(path, filetype, cache=False, apply_lut=False)
 
 
 def apply_alex(tttr: tttrlib.TTTR, alex_period: int, period_shift: int) -> tttrlib.TTTR:
@@ -200,7 +213,7 @@ def convert_file(
     """
     filetype = resolve_filetype(input_format, in_path)
     tttr = apply_alex(load(in_path, filetype), alex_period, period_shift)
-    _write(tttr, out_path, output_format, input_format)
+    _write(tttr, out_path, output_format, _declared_format(input_format, in_path))
     return out_path
 
 
@@ -238,7 +251,9 @@ def merge_files(
     assert first_header_src is not None  # Every nonempty input list loads a first header.
     apply_alex(merged, alex_period, period_shift)
     # Carry the first file's header (transcoded if the output container differs).
-    header = _prepare_output_header(first_header_src, output_format, input_format)
+    header = _prepare_output_header(
+        first_header_src, output_format, _declared_format(input_format, in_paths[0])
+    )
     if header is None:
         header = first_header_src.header
     _validate_output_microtimes(merged, header)

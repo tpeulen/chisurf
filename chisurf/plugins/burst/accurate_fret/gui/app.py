@@ -15,9 +15,10 @@ from emtk.i18n import tr
 from emtk.view_form import FormState, draw_form, draw_sections
 from emtk.widgets.view_spec import load_view_spec
 
+from chisurf.core.support.messages import error_line
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
 from chisurf.emtk.idle import RestsWhenIdle
-from chisurf.plugins.emtk_layout import window_size
+from chisurf.plugins.emtk_layout import path_line, tool_header, window_size
 
 from .controller import AccurateFretController
 from .view_model import AccurateFretViewModel
@@ -180,8 +181,12 @@ class AccurateFretGui(TourTarget):
     def show_help(self):
         self.help_window.show()
 
-    def _button(self, label, tooltip, callback, key=None):
-        if im.button(label):
+    def _button(self, label, tooltip, callback, key=None, reason=""):
+        """A button; with *reason* it is greyed and its tooltip says what is missing."""
+        im.begin_disabled(bool(reason))
+        pressed = im.button(label)
+        im.end_disabled()
+        if pressed:
             if key:
                 self.track(key)
             try:
@@ -189,10 +194,10 @@ class AccurateFretGui(TourTarget):
                     callback()
             except Exception as exc:
                 if self.controller:
-                    self.controller.status = f"Error: {exc}"
+                    self.controller.status = error_line(exc)
                 else:
-                    self.model.results_text = f"Error: {exc}"
-        im.set_item_tooltip(tooltip)
+                    self.model.results_text = error_line(exc)
+        im.set_item_tooltip(reason or tooltip)
         if key:
             self.remember(key)
 
@@ -215,7 +220,7 @@ class AccurateFretGui(TourTarget):
             self.item_rects[name] = tuple(rect)
 
     def _file_section(self, section, model, state, width):
-        im.text_wrapped(self.model.filename or "No burst table loaded.")
+        path_line(self.model.filename, empty=tr("No burst table loaded."))
 
     def _setup_section(self, section, model, state, width):
         im.text_wrapped("Detector setup: " + (self.model.setup_name or "none selected"))
@@ -228,12 +233,14 @@ class AccurateFretGui(TourTarget):
 
     def _render_controls_window(self, box=None):
         controller = self.controller
+        tool_header(self)
         im.begin_disabled(bool(controller and controller.running))
         self._button(
             "Calibrate",
             "Find burst classes and correction factors from all loaded bursts.",
             self.on_calibrate,
             "Calibrate",
+            reason=self.model.can_run() or "",
         )
         if self.model.can_run():
             im.text_wrapped(self.model.can_run())
@@ -313,16 +320,6 @@ class AccurateFretGui(TourTarget):
             controller.stop,
         )
         im.end_disabled()
-        self._button(
-            "Guide",
-            "Start a step-by-step tour of accurate FRET calibration.",
-            self.start_guide,
-            "guide",
-        )
-        im.same_line()
-        self._button(
-            "Help", "Open the scientific reference and workflow help.", self.show_help, "help"
-        )
         if controller.status:
             im.text_wrapped(controller.status)
 

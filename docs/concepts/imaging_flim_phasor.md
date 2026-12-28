@@ -231,7 +231,9 @@ $$
 \tau_{1,2} = \frac{1 \pm \sqrt{1 - 4u(u + v)}}{2\omega u}.
 $$
 
-This is the imaging form of the older result that phase and modulation at one
+ChiSurf has no function for this line fit: export $(g, s)$ and fit the line
+yourself. Nine mixtures of 0.6 and 4.0 ns at 80 MHz give back 0.6000 and
+4.0000 ns. This is the imaging form of the older result that phase and modulation at one
 frequency determine two lifetimes and their fraction {cite}`weber1981`. It fails
 quietly when either species is itself multi-exponential — the cloud is then no
 longer on a chord whose ends are on the circle — so check that the cloud is
@@ -287,6 +289,15 @@ decay need not have relaxed within the period: the tail of the earlier pulses fo
 back and leaves the phasor on the circle. A TCSPC window shorter than the period
 truncates the decay, and the truncated decay's phasor is no longer on the circle.
 
+**What ChiSurf divides by.** Phasor-FLIM divides every pixel by the phasor of
+the photons of the **IRF file** of the detector window (group **IRF
+reference**, or the step **IRF & BG**). It has no field for $\tau_R$. A file of
+a reference dye given as IRF file is therefore not enough: the result is
+$P_\text{true}/P(\tau_R)$, and a sample with the lifetime of the dye lands at
+$(1, 0)$. Multiply the exported $g + is$ by $P(\tau_R) = 1/(1 - i\omega\tau_R)$
+to complete the calibration. Without an IRF file the phasor is the raw one:
+rotated by $\omega$ times the position of the pulse in the TCSPC window.
+
 On the donor-only decay in `test/data/tcspc/ibh_sample` (window as period,
 17.3 MHz), $P_\text{meas}/P_\text{IRF}$ lands 0.0008 outside the circle — on it,
 within noise — at $\tau_\varphi = 4.15$ ns and $\tau_M = 4.12$ ns, against 4.15 ns
@@ -311,13 +322,15 @@ computation:
   and travel over RPC, so a gate drawn once can be replayed on the next
   measurement.
 
-- **FRET as a trajectory.** FRET shortens the donor lifetime, so as transfer
-  efficiency rises the donor phasor moves **off** its unquenched position on the
-  circle **toward shorter lifetime**, along a predictable **FRET trajectory**. A
-  pixel's distance along that trajectory is its FRET efficiency; because unquenched
-  donors, background, and autofluorescence each have their own phasor, the trajectory
-  is a curve (not a straight chord) that accounts for the non-FRETing fraction. You
-  read $E$ per pixel by projecting onto this curve — again, with no fitting.
+- **FRET as a trajectory.** FRET shortens the donor lifetime to
+  $\tau_D(1 - E)$, so a single-exponential donor moves **along the circle**
+  from its unquenched position toward $(1, 0)$ as $E$ rises. This is the
+  **FRET trajectory** that ChiSurf draws, for $E$ from 0 to 0.99. A pixel on it
+  names its $E$ directly. A pixel that also holds donors without acceptor,
+  background or autofluorescence lies inside the circle, on the chord between
+  those phasors and the point on the trajectory. ChiSurf draws no trajectory for
+  such mixtures {cite}`digman2008`: read the fraction by the lever rule with the
+  donor-only point as one component.
 
 The trade-off is the usual one: phasors give speed, robustness, and an intuitive,
 model-free overview, and are ideal for **segmentation, screening, and separating
@@ -325,6 +338,81 @@ states**; explicit multi-exponential fitting still wins when you need the actual
 amplitudes and lifetimes of resolved components in a single pixel. In practice the
 two are complementary — use the phasor plot to find and separate populations, then
 fit the pixels that matter.
+
+(concept-imaging-flim-phasor-summary)=
+## Model summary
+
+This is what **Phasor-FLIM** computes per pixel (`CLSMImage.get_phasor` of the
+photon library) and what the overlays of the **Phasor-Calculator** show.
+
+**Assumptions.** The laser repeats with the period $T = 1/f$ and the whole
+period is recorded. The IRF is the same in all pixels and in the IRF file. A
+species has one phasor wherever it is in the image. Background and afterpulses
+are small, or are counted as a component.
+
+**Equations as computed.** With $c_k$ the photons of a pixel in micro time
+channel $k$ and $N_T$ the number of channels in one period:
+
+$$
+g_\text{raw} = \frac{\sum_k c_k \cos(2\pi n k/N_T)}{\sum_k c_k},
+\qquad
+s_\text{raw} = \frac{\sum_k c_k \sin(2\pi n k/N_T)}{\sum_k c_k},
+$$
+
+$$
+g + i s = \frac{g_\text{raw} + i s_\text{raw}}{g_\text{IRF} + i s_\text{IRF}} .
+$$
+
+The IRF phasor is computed in the same way from all photons of the IRF file.
+All frames of a pixel are summed. The apparent lifetimes, the fractions and the
+overlays follow from $(g, s)$ by the equations above.
+
+**Names in the program.**
+
+| Name | Unit | At first | Meaning |
+|---|---|---|---|
+| **Frequency (MHz, -1=auto)** | MHz | −1 | $n f$; −1 takes one period from the file: macro time resolution divided by micro time resolution |
+| **Min photons** | photons | 3 | a pixel needs more photons than this number. A pixel with this number or fewer has no phasor and no lifetime: it is empty in the maps and in exported tables and takes no part in means and in the counts of the cursors |
+| **IRF file** (group **IRF reference**) | | none | photons whose phasor divides every pixel |
+| **Phasor g**, **Phasor s** | 1 | | the maps of $g$ and $s$ |
+| **FRET trajectory**, **Donor τ0** (calculator) | ns | | the points for $\tau_D(1-E)$ on the circle |
+
+**Objective and uncertainty.** Nothing is fitted. The photon noise of a pixel
+with $N$ photons follows from the second harmonic $g_2$ of the same decay:
+
+$$
+\sigma_g^2 = \frac{\tfrac12(1 + g_2) - g^2}{N},
+\qquad
+\sigma_s^2 = \frac{\tfrac12(1 - g_2) - s^2}{N}.
+$$
+
+For 2.5 ns at 80 MHz this is 0.065 and 0.044 at 100 photons, and the apparent
+lifetimes scatter by 0.53 ns ($\tau_\varphi$) and 0.35 ns ($\tau_M$); at 1000
+photons by 0.15 and 0.11 ns. The program shows no error per pixel: the width of
+a cloud of pixels with the same content is the measure.
+
+**Where it fails.** No IRF file: the phasor is rotated, lifetimes read from it
+mean nothing. A TCSPC window shorter than the period. A reference dye given as
+IRF file (see above). A species that is not single-exponential used as a
+corner of the lever rule: the fractions are still right, the lifetimes read
+from the corner are not. Few photons: the cloud is wider than the distance
+between the species.
+
+**Checked.** The points of the calculator equal $1/(1 - i\omega\tau)$ within
+$10^{-16}$. A simulated decay of 0.5, 2 and 4 ns, convolved with an IRF of
+0.1 ns width and binned into 256 channels per period, gives
+$\tau_\varphi$ = 0.4996, 1.9992 and 3.9981 ns and $\tau_M$ = 0.5000, 2.0000
+and 4.0000 ns after the division by the IRF phasor (4096 channels: 0.5000,
+2.0000, 3.9999 ns). Read without the division, with the decay starting at
+channel 0, $\tau_\varphi$ is short by $(1 + (\omega\tau)^2)$ times half a
+channel: 3.880 instead of 4 ns at 256 channels. With a 4.0 ns dye as IRF file
+a 1.0 ns sample lands at $g$ = 1.61, $s$ = −1.20; multiplied by $P(\tau_R)$ it
+reads 1.0000 ns. With only 11.2 of 12.5 ns recorded, a 4 ns decay reads
+$\tau_\varphi$ = 4.49 and $\tau_M$ = 3.75 ns and lies 0.029 outside the
+circle; with 10.0 ns recorded, 4.78 and 3.32 ns. The noise formula agrees with
+4000 simulated pixels within 2 % at 100, 1000 and 10 000 photons. The lever
+rule returns photon fractions of 0.25, 0.50 and 0.90 exactly, and the three
+fractions 0.2, 0.5, 0.3 of a three-component pixel.
 
 ## See also
 

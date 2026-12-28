@@ -376,6 +376,27 @@ def test_photons_of_several_measurements_read_each_ones_newest_bursts(tmp_path, 
     assert sum(len(v) for v in app.burst_slices.values()) <= 70
 
 
+def test_bursts_that_cannot_be_read_are_named_in_the_window(tmp_path, monkeypatch):
+    """A histogram without one of the measurements must not look like the whole data set."""
+    from chisurf.plugins.burst import burst_ids_input
+
+    a, run_a, stream_a = _measurement(tmp_path / "a")
+    b, run_b, stream_b = _measurement(tmp_path / "b")
+    read = burst_ids_input.entry_slices
+
+    def entry_slices(entry):
+        if str(b) in str(entry["address"]):
+            raise ValueError("the burst table is damaged")
+        return read(entry)
+
+    monkeypatch.setattr(burst_ids_input, "entry_slices", entry_slices)
+    app = pda_app.create_app()
+    pda_app.receive_photons(app, {"files": [stream_a, stream_b]})
+    assert set(app.burst_slices) == {stream_a}
+    status = app._sections_model().status
+    assert f"{b.name}/{run_b} (the burst table is damaged)" in status and "Left out" in status
+
+
 def test_burst_ids_naming_the_raw_file_are_matched_to_the_stream_by_file_name(tmp_path):
     """A burst table names the raw file its bursts were searched in, wherever it was; the Burst IDs
     cut from it reach the measurement's photon stream by file name."""

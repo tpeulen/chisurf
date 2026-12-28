@@ -9,6 +9,7 @@ from threading import Event
 import numpy as np
 
 from chisurf.core.fluorescence.fret.calibration import SETUP_CALIBRATION_FIELD, calibration_to_setup
+from chisurf.core.support.messages import error_line, plain_message
 from chisurf.emtk.channel_definition import ChannelDefinitionWidget
 from chisurf.emtk.session_sources import sources
 
@@ -196,9 +197,9 @@ class AccurateFretController:
         except Exception as exc:
             if self._action == "load":  # the table and calibration before are not this one's
                 self.model.filename, self.model._columns, self.model._result = "", {}, None
-                self.model.results_text = str(exc)
+                self.model.results_text = plain_message(exc)
                 self.model.notify("file")
-            self.status = f"Error: {exc}"
+            self.status = error_line(exc)
         finally:
             self.running = False
         if self._calibrate_next:
@@ -304,7 +305,7 @@ class AccurateFretController:
                     try:
                         self.export(result[0])
                     except Exception as exc:
-                        self.status = f"Error: {exc}"
+                        self.status = error_line(exc)
                     self.dialog = None
                 elif result is False:
                     self.dialog = None

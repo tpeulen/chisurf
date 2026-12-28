@@ -127,12 +127,12 @@ class ClsmGeneratorViewModel:
     def can_generate(self) -> tuple[bool, str]:
         """Return ``(ok, reason)`` describing whether generation is possible."""
         if self._intensity_in is None:
-            return False, "Load an intensity image."
+            return False, "Pick an intensity map in the Input section first."
         if not self._lifetime_in:
-            return False, "Load at least one lifetime map."
+            return False, "Pick a lifetime map in the Input section first."
         shape = self._intensity_in.shape
         if any(m.shape != shape for m in self._lifetime_in):
-            return False, "Lifetime map(s) must match the intensity-image shape."
+            return False, "The lifetime maps must have as many pixels as the intensity map."
         return True, ""
 
     def generate(self) -> None:

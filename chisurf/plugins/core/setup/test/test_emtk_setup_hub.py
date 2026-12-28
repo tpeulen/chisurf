@@ -370,11 +370,21 @@ def test_the_tour_card_does_not_cover_the_control_it_points_at(hub):
 def test_pointer_events_reach_the_hosted_panel_in_its_own_coordinates(hub):
     hub.click(dest(hub, "plots"))
     child = hub.app.child
-    guide = child.item_rects["guide"]
+    child.item_rects.clear()  # what the page draws now, not what it drew before
+    hub.draw(1)
+    assert "guide" not in child.item_rects  # it stands beside the page's name
+    hub.click_name("tool_guide")
+    assert child.tour.active and not hub.app.tour.active
+    child.tour.stop()
+    hub.draw(1)
+    shown = child.model.show_legend
     x0, y0 = hub.app.child_box[:2]
+    x, y, w, h = child.form.rects["show_legend"]
     # a rect of the child is in the child's coordinates: shift it to the hub canvas
-    hub.click((guide[0] + x0, guide[1] + y0, guide[2], guide[3]))
-    assert child.tour.active
+    hub.click((x + x0, y + y0, min(w, h), h))
+    assert child.model.show_legend is not shown
+    hub.click((x + x0, y + y0, min(w, h), h))
+    assert child.model.show_legend is shown
 
 
 def test_a_hosted_panel_keeps_its_state_while_another_destination_is_shown(hub):

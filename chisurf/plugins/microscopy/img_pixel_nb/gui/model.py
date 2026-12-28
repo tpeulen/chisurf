@@ -58,10 +58,12 @@ class NBModel(PixelModelMixin, NBViewModel):
     def plane_y_choices(self) -> list[str]:
         return self.plane_axis_names()
 
-    def enabled(self, name: str) -> bool:
-        if name == "calibrate_analog":
-            return not self.busy and bool(self._by_window)
-        return super().enabled(name)
+    def disabled_reason(self, name: str) -> str:
+        if name == "calibrate_analog" and not self._by_window:
+            return "Press Run first."
+        if name == "clear_gates" and not self.gates:
+            return "There is no gate yet: draw one on the parameter plane."
+        return super().disabled_reason(name)
 
     def after_compute(self) -> None:
         self._cross()

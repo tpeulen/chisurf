@@ -16,13 +16,14 @@ from emtk.im_core import Col
 from emtk.view_form import FormState, draw_form
 
 from chisurf.core.optical_configuration import _graph_to_config, build_easy_graph, extract_forster
+from chisurf.core.support.messages import error_line
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
 from chisurf.emtk.node_editor.control import GraphControl
 from chisurf.emtk.optical_configuration import OpticalConfigurationWidget
-from chisurf.plugins.emtk_layout import action_button, window_size
+from chisurf.plugins.emtk_layout import action_button, explain_greyed, tool_header, window_size
 
 from ..core.easy_config import load_last_config, save_last_config
-from .controller import LightPathController
+from .controller import LightPathController, spectra_line
 from .emtk_view import BeampathContent
 from .node_types import optical_registry
 from .panel import LightPathPanel
@@ -137,7 +138,7 @@ class OpticalGraphControl(GraphControl):
                 action()
             except Exception as exc:
                 if self.host_app is not None:
-                    self.host_app.controller.status = f"Error: {exc}"
+                    self.host_app.controller.status = error_line(exc)
         im.set_item_tooltip(tooltip)
 
     def _draw_node_menu(self, node_id: str) -> None:
@@ -347,8 +348,6 @@ class LightPathApp(TourTarget, ImApp):
             self.graph_control,
             browse=self.browse,
             ask_name=self.ask_name,
-            show_help=self.help_window.show,
-            start_guide=self.start_guide,
         )
         self.forms = {
             name: FormState(on_used=self.tour.notify_used)
@@ -404,7 +403,7 @@ class LightPathApp(TourTarget, ImApp):
         try:
             return function(*args)
         except Exception as exc:
-            self.controller.status = f"Error: {exc}"
+            self.controller.status = error_line(exc)
 
     def _set_document(self, document, fit=True):
         canvas = self.graph_control.editor.canvas
@@ -453,7 +452,7 @@ class LightPathApp(TourTarget, ImApp):
     def _set_probes(self, probes):
         self.content.set_probes(probes)
         self.easy.probes = list(probes)
-        self.easy.status = f"{len(probes)} optical spectra available."
+        self.easy.status = spectra_line(len(probes))
 
     def _adopt_result(self, result):
         self.easy.results = result
@@ -474,11 +473,13 @@ class LightPathApp(TourTarget, ImApp):
     def _form(self, name: str, spec: dict, titles: bool = False) -> None:
         state = self.forms[name]
         state.rects.clear()
+        explain_greyed(spec, self.panel)
         draw_form(spec, self.panel, state, titles=titles)
         self.item_rects.update(state.rects)
 
     # -- windows ------------------------------------------------------------------------------------------- #
     def _draw_graph(self, box):
+        tool_header(self, separator=False)
         self._form("toolbar", SPEC["toolbar"])
         x, y = im.get_cursor_screen_pos()
         gx, gy, gw, gh = box
@@ -546,7 +547,7 @@ class LightPathApp(TourTarget, ImApp):
         controller = self.controller
         self._form("calc", SPEC["results_buttons"])
         status = controller.status or ""
-        if status.startswith("Error"):
+        if status.startswith(("Error", "Unexpected error")):
             im.push_style_color(Col.TEXT, _style.TEXT_DANGER)
             im.text_wrapped(status)
             im.pop_style_color(1)
@@ -614,7 +615,7 @@ class LightPathApp(TourTarget, ImApp):
         if finished != self._finished_seen:
             self._finished_seen = finished
             action = getattr(controller, "_action", "")
-            failed = controller.status.startswith("Error")
+            failed = controller.status.startswith(("Error", "Unexpected error"))
             if (
                 action == "save"
                 and not failed

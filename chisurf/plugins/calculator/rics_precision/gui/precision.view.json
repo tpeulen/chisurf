@@ -25,7 +25,7 @@
                 {
                   "type": "value",
                   "attr": "diffusion_coefficient",
-                  "label": "D [µm²/s]",
+                  "label": "D (µm²/s)",
                   "description": "The diffusion coefficient you expect to measure. This is the awkward part of planning a scan: the best settings depend on the answer you do not have yet, so use a literature value or a guess and check how sensitive the prediction is to it. A free dye is a few hundred; a labelled protein a few tens; a membrane protein below one.",
                   "kind": "float", "decimals": 3, "minimum": 1e-06, "maximum": 100000.0
                 },
@@ -39,7 +39,7 @@
                 {
                   "type": "value",
                   "attr": "brightness_khz",
-                  "label": "Brightness [kHz/molecule]",
+                  "label": "Brightness (kHz/molecule)",
                   "description": "Photons per second from a single molecule at the centre of the focus. This is the dominant lever on precision after the number of frames — a dim label cannot be rescued by scanning cleverly.",
                   "kind": "float", "decimals": 2, "minimum": 0.001, "maximum": 100000.0
                 }
@@ -53,17 +53,17 @@
               "n_col": 1,
               "sections": [
                 {
-                  "type": "value", "attr": "w_r", "label": "w_r [µm]",
+                  "type": "value", "attr": "w_r", "label": "w_r (µm)",
                   "description": "Lateral beam waist. Measure it with the waist calibration rather than guessing: every predicted error scales with it.",
                   "kind": "float", "decimals": 3, "minimum": 0.001, "maximum": 100.0
                 },
                 {
-                  "type": "value", "attr": "w_z", "label": "w_z [µm]",
+                  "type": "value", "attr": "w_z", "label": "w_z (µm)",
                   "description": "Axial beam waist. Only its ratio to w_r matters here.",
                   "kind": "float", "decimals": 3, "minimum": 0.001, "maximum": 1000.0
                 },
                 {
-                  "type": "value", "attr": "pixel_size_nm", "label": "Pixel size [nm]",
+                  "type": "value", "attr": "pixel_size_nm", "label": "Pixel size (nm)",
                   "description": "Physical pixel size. It should sample the waist several times over — around 4 to 6 pixels across w_r — or the spatial shape of the correlation is undersampled.",
                   "kind": "float", "decimals": 2, "minimum": 1.0, "maximum": 100000.0
                 },
@@ -81,7 +81,7 @@
               "n_col": 1,
               "sections": [
                 {
-                  "type": "value", "attr": "pixel_time_us", "label": "Pixel dwell [µs]",
+                  "type": "value", "attr": "pixel_time_us", "label": "Pixel dwell (µs)",
                   "description": "The dwell time you plan to use. It is marked on the curve so you can see how far it sits from the optimum.",
                   "kind": "float", "decimals": 3, "minimum": 0.01, "maximum": 100000.0
                 },
@@ -155,10 +155,10 @@
               "description": "Pixel dwell, line and frame times with the predicted relative error on D.",
               "expand": true,
               "columns": [
-                {"key": "dwell", "label": "Dwell [µs]", "width": 110, "description": "Pixel dwell time."},
-                {"key": "line", "label": "Line [ms]", "width": 110, "description": "Line time implied by the dwell and the overhead."},
-                {"key": "frame", "label": "Frame [ms]", "width": 110, "description": "Time for one frame — multiply by the frame count for the total acquisition."},
-                {"key": "error", "label": "Error [%]", "width": 110, "description": "Predicted relative error on D. '—' means the timing is not realisable."}
+                {"key": "dwell", "label": "Dwell (µs)", "width": 110, "description": "Pixel dwell time."},
+                {"key": "line", "label": "Line (ms)", "width": 110, "description": "Line time implied by the dwell and the overhead."},
+                {"key": "frame", "label": "Frame (ms)", "width": 110, "description": "Time for one frame — multiply by the frame count for the total acquisition."},
+                {"key": "error", "label": "Error (%)", "width": 110, "description": "Predicted relative error on D. '—' means the timing is not realisable."}
               ]
             }
           ]

@@ -114,13 +114,16 @@ def test_actions_change_state_and_report_errors(workdir, tmp_path):
     assert not model.enabled("request_preview")
     assert not model.enabled("request_export")
     model.run()
-    assert model.status_text == "No imaging files selected."
+    assert model.status_text == "Pick the imaging files in the Input section first."
     model.files = ["x.ptu"]
     model.run()
-    assert model.status_text == "No IRF file selected."
+    assert model.status_text == "Pick the measured instrument response (IRF) first."
     model.status_text = ""
     model.preview_regions()  # a file that cannot be read is reported, not raised
-    assert model.status_text and model.status_text != "No imaging files selected."
+    assert (
+        model.status_text
+        and model.status_text != "Pick the imaging files in the Input section first."
+    )
     assert model.export_results(str(tmp_path / "none.tsv")) == ""
     assert model.status_text == "No regions to export."
     model.load_analysis(str(tmp_path / "missing.tsv"))

@@ -242,7 +242,7 @@ def test_draws_empty_and_populated(size):
     for _ in range(2):
         painter = RecordingPainter()
         app.draw(painter, 0, 0, *size)
-    assert {"From fit", action_caption("guide"), "?"} <= set(painter.strings)
+    assert {"From fit", action_caption("help"), action_caption("guide")} <= set(painter.strings)
     app = FTestApp(fit_provider=_fits)
     app.refresh_fits()
     for index, target in LOADS:

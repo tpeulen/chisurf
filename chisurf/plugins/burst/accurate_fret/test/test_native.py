@@ -277,6 +277,8 @@ def test_native_calibration_action_has_hover_help():
         app.draw(hovered, 0, 0, 800, 600)
         app.io.delta_time = 0.6
         app.draw(hovered, 0, 0, 800, 600)
-        assert "Find burst classes and correction factors" in " ".join(hovered.strings)
+        # greyed without a burst table: the tooltip names what is missing (and the status line)
+        shown = [text for text in hovered.strings if "Pick a burst table" in text]
+        assert len(shown) > sum("Pick a burst table" in text for text in painter.strings)
     finally:
         app.close()

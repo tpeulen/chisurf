@@ -32,6 +32,7 @@ from emtk.i18n import mark, tr
 from emtk.view_form import FormState, draw_form
 
 from chisurf.core.fitting import prior_families
+from chisurf.core.support.messages import plain_message
 from chisurf.emtk.background_build import BackgroundBuild
 
 _log = logging.getLogger("chisurf.emtk.fit_docks")
@@ -46,6 +47,8 @@ READ_KEY, DATASETS_KEY, ANALYSIS_KEY, PLOT_KEY = (
 )
 #: The least height the Read data dock gives a reader's settings form, in logical pixels.
 MIN_READER_FORM_H = 260.0
+#: The size a new fit window has where the workspace has the room (pixels).
+WINDOW_W, WINDOW_H = 720.0, 460.0
 
 
 def load_view(name: str) -> dict:
@@ -263,25 +266,33 @@ class ReadDataModel:
             return self.docks.session_status()
         return self.docks.reader_settings_error(self.reader())
 
+    def add_role(self) -> str:
+        """*Add data…* is the thing to press until there is data."""
+        listed = self.docks.datasets.datasets
+        return "" if any(r["experiment"] != "Global" for r in listed) else "primary"
+
     def enabled(self, name: str) -> bool:
         if name in ("load", "use_demo", "browse"):
             return self.docks.session is not None and not self.docks.busy
         return True
 
     def browse(self) -> None:
-        """*Add data…*: the keyboard twin of a drop -- the chosen file enters the workspace exactly
-        as a dropped one does (:meth:`DataDocks.drop`)."""
-        self.docks.open_file_dialog(title=tr("Add data"), done=lambda path: self.docks.drop([path]))
+        """*Add data…*: the keyboard twin of a drop -- the chosen files enter the workspace exactly
+        as dropped ones do (:meth:`DataDocks.drop`)."""
+        self.docks.open_file_dialog(
+            title=tr("Add data"), done=self.docks.shell.add_files, multiselect=True
+        )
 
     def use_demo(self) -> None:
-        """Write the demo curve and select it with its file type."""
+        """Write the demo curve, select it with its file type and read it."""
         from chisurf.core.experiments.fcs.demo import DEMO, make_demo
 
         self.experiment = DEMO["experiment"]
         self.setup = DEMO["reader"]
         self.path = str(make_demo())
         self.docks.datasets.model = DEMO["model"]
-        self.docks.status = tr("Demo curve written; press + Data to read it.")
+        self.docks.show_new_data()
+        self.load()
 
     def load(self) -> None:
         """Read the file with the selected reader and add it to the datasets."""
@@ -627,8 +638,9 @@ class DatasetsModel:
 
     def read_as_items(self, record: Any = None) -> list:
         """The context menu's *Read as…* entries: every reader the register says takes the
-        selected rows' kind (PDA, TCSPC, PCH, image correlation of photon streams); picking one
-        opens the settings window over the selected files."""
+        selected rows' kind (TCSPC, PCH and image correlation of photon streams); picking one
+        opens the settings window over the selected files. PDA histograms are made of photon
+        streams by a tool, *Open in… PDA histograms*."""
         from chisurf.core.plugin.workspace_input import address_of, read_address
         from chisurf.core.registry.data_types import readers_for
 
@@ -786,11 +798,22 @@ class AnalysisModel:
         """The flat parameter table stands in only for a fit whose model has no editor."""
         return self.has_editor or not self.info
 
+    @property
+    def has_fit(self) -> bool:
+        """Whether there is a current fit to run and configure."""
+        return bool(self.info)
+
+    @property
+    def several_datasets(self) -> bool:
+        """Whether the fit joins several datasets: only then can each be fitted on its own first."""
+        members = self.info.get("members") or []
+        return len(members) > 1 or self.info.get("model_name") == "Global fit"
+
     def fit_title(self) -> str:
         if self.docks.session is None:
             return self.docks.session_status()
         if not self.info:
-            return tr("No fit. Add one in the Datasets panel (+ Analysis).")
+            return self.docks.no_fit_hint()
         return str(self.info.get("name") or "")
 
     def fit_summary(self) -> str:
@@ -799,12 +822,11 @@ class AnalysisModel:
         chi2r = _number(self.info.get("chi2r_current"))
         if chi2r is None:
             chi2r = _number(self.info.get("chi2r"))
-        text = tr("χ²ᵣ {chi2r}   points {n}   free {free}").format(
+        return tr("χ²ᵣ = {chi2r}  ·  {n} data points  ·  {free} free parameters").format(
             chi2r="—" if chi2r is None else f"{chi2r:.4g}",
             n=self.info.get("n_points", "—"),
             free=self.info.get("n_free", "—"),
         )
-        return text
 
     def fit_notes(self) -> str:
         """What the fit has to say beside its numbers: one note a line."""
@@ -937,7 +959,11 @@ class DataDocks:
         self.shell = shell
         self.session: Any = None
         self.status = ""
+        #: The status text that reports a failure (drawn in the warning colour while it stands).
+        self.failure = ""
         self.error = ""
+        #: Bring Datasets forward when the data being added arrives (:meth:`show_new_data`).
+        self._show_new = False
         self.read = ReadDataModel(self)
         self.datasets = DatasetsModel(self)
         self.analysis = AnalysisModel(self)
@@ -952,7 +978,9 @@ class DataDocks:
         self.file_dialog: Any = None
         self._file_window: Any = None
         #: What the open file dialog's choice is for: ``callback(path)``.
-        self._file_done: Callable[[str], object] | None = None
+        self._file_done: Callable[[Any], object] | None = None
+        #: Whether that choice may be several files (``callback([path, ...])``).
+        self._file_many = False
         #: The open sampling/fitting settings dialog (``chisurf.emtk.fit_controls.SettingsDialog``).
         self.settings_dialog: Any = None
         #: The open dataset picker of the controller's ``…`` (or of a curve picker's).
@@ -1198,15 +1226,15 @@ class DataDocks:
 
     def _finished(self, job: _Job, result: Any, error: BaseException | None) -> None:
         if error is not None:
-            self.status = tr("{label} failed: {error}").format(label=job.label, error=error)
-            _log.error("%s failed: %s", job.label, error)
+            self._report_failure(job.label, error)
+            _log.error("%s", self.failure)
+            _log.debug("%s: the whole message: %s", job.label, error)
             if job.failed is not None:
                 job.failed(str(error))
         elif isinstance(result, dict) and result.get("ok") is False:
-            self.status = tr("{label} failed: {error}").format(
-                label=job.label, error=result.get("error", "?")
-            )
-            _log.error("%s failed: %s", job.label, result.get("error"))
+            self._report_failure(job.label, result.get("error", "?"))
+            _log.error("%s", self.failure)
+            _log.debug("%s: the whole message: %s", job.label, result.get("error"))
             if job.failed is not None:
                 job.failed(str(result.get("error", "?")))
         else:
@@ -1216,6 +1244,34 @@ class DataDocks:
         # Whatever the call changed is announced by events; re-read once more regardless.
         self._dirty |= {"datasets", "fits", "current"}
         self.request_frame()
+
+    def _report_failure(self, label: str, error: Any) -> None:
+        """Say on the status line that *label* failed and why; it stays marked as a failure."""
+        self.status = tr("{label} failed: {error}").format(
+            label=label.rstrip("…"), error=plain_message(error)
+        )
+        self.failure = self.status
+        self._show_new = False
+
+    def show_new_data(self) -> None:
+        """Data is being added on the user's word: when it arrives, Datasets comes forward.
+
+        The next step (choose a model, add a fit, give it to a tool) is there, not in the dock
+        the file was chosen in.
+        """
+        self._show_new = True
+
+    def no_fit_hint(self) -> str:
+        """What the Analysis dock says without a fit: how to get one, from where the user stands."""
+        if any(row["experiment"] != "Global" for row in self.datasets.datasets):
+            return tr(
+                "No fit yet. Select the data in the Datasets dock, choose a model there and press "
+                "Add fit."
+            )
+        return tr(
+            "No fit yet. Add data first: drop files on the window, or press Add data… in the "
+            "Read data dock."
+        )
 
     # -- events ---------------------------------------------------------------- #
     def _on_event(self, payload: dict) -> None:
@@ -1340,6 +1396,10 @@ class DataDocks:
                 self._known_datasets = uids
                 if fresh:
                     self.datasets.select_dataset(fresh[-1])
+                    if self._show_new:
+                        self._show_new = False
+                        self.shell.docks.show(DATASETS_KEY)
+                        self.shell.docks.focus(DATASETS_KEY)
                 if (
                     self.datasets.selected.get("parent") or self.datasets.selected.get("uid")
                 ) not in uids:
@@ -1416,9 +1476,14 @@ class DataDocks:
             return False
         name = Path(str(path)).name if path else str(reader.name)
         kwargs = {"filename": str(filename)} if filename else {}
+
+        def after(_result: Any) -> None:
+            self.status = tr("{name} was read. It is listed in Datasets.").format(name=name)
+
         return self._start(
             tr("Reading {name}…").format(name=name),
             lambda: api.load_dataset(experiment_reader=reader, **kwargs),
+            after,
         )
 
     def add_fit(self, dataset_index: int | list[int], model_name: str) -> bool:
@@ -2263,7 +2328,8 @@ class DataDocks:
             problems, error = results.get("build", (None, None))
             if error is not None or problems:
                 self.status = tr("{label} failed: {error}").format(
-                    label=job.label.rstrip("…"), error=error or "; ".join(problems)
+                    label=job.label.rstrip("…"),
+                    error=plain_message(error or "; ".join(problems)),
                 )
             else:
                 self.status = tr("{label} done; save the project to keep it.").format(
@@ -2341,7 +2407,9 @@ class DataDocks:
             self._fetch_jobs.remove(item)
             outcome, error = results.get("build", ({}, None))
             if error is not None:
-                self.status = tr("{label} failed: {error}").format(label=job.label, error=error)
+                self.status = tr("{label} failed: {error}").format(
+                    label=job.label.rstrip("…"), error=plain_message(error)
+                )
                 continue
             self._fetched(getattr(self, "_fetch_targets", []), outcome or {})
 
@@ -2588,13 +2656,11 @@ class DataDocks:
             self._imports.remove(item)
             (datasets, problems), error = results.get("build", ((None, None), None))
             if error is not None:
-                self.status = tr("{label} failed: {error}").format(label=job.label, error=error)
+                self._report_failure(job.label, error)
                 _log.error("%s failed: %s", job.label, error)
                 continue
             if problems and not datasets:
-                self.status = tr("{label} failed: {error}").format(
-                    label=job.label, error="; ".join(problems)
-                )
+                self._report_failure(job.label, "; ".join(problems))
                 continue
             api = self.session.api if self.session is not None else None
             if api is None:
@@ -2684,23 +2750,29 @@ class DataDocks:
         return bool(keys) and all(docks.region_of(k) is not None for k in keys)
 
     def _next_workspace_box(self) -> tuple[float, float, float, float]:
-        """The next cascade place in the workspace: 60 % of it, a title bar below and right of
-        the last floating window (as *Cascade* lays them out, wrapping when it runs out of room)."""
+        """The next cascade place in the workspace: a title bar below and right of the last floating
+        window (as *Cascade* lays them out, wrapping when it runs out of room), 60 % of the
+        workspace or :data:`WINDOW_W` x :data:`WINDOW_H`, whichever is larger."""
         docks = self.shell.workspace_docks
         bx, by, bw, bh = docks.floating_bounds()
         if bw <= 1.0 or bh <= 1.0:  # not laid out yet: the window's last-known box
             window_w, window_h = self.shell.window_size
             bx, by, bw, bh = 0.0, 0.0, float(window_w), float(window_h)
         step = docks._title_h + 8.0
-        w, h = max(bw * 0.6, 240.0), max(bh * 0.6, 160.0)
-        span = max(int(min(bw - w, bh - h) // step), 0) + 1
+        # Large enough for the plots' axes and the tabs to be read whole, where the workspace has
+        # that room; never so large that it hides the workspace.
+        w = max(bw * 0.6, min(WINDOW_W, bw * 0.9), 240.0)
+        h = max(bh * 0.6, min(WINDOW_H, bh * 0.9), 160.0)
         floating = [
             k
             for k in docks.workspace_children()
             if k in docks.z and docks.window(k).visible and not docks.window(k).minimized
         ]
-        offset = step * (len(floating) % span)
-        return (bx + offset, by + offset, w, h)
+        # Across and down each wrap on their own, so the places repeat late in a flat workspace.
+        across = max(int((bw - w) // step), 0) + 1
+        down = max(int((bh - h) // step), 0) + 1
+        n = len(floating)
+        return (bx + step * (n % across), by + step * (n % down), w, h)
 
     def show_fit(self, uid: str) -> None:
         """Make *uid* the current fit and bring its window forward (reopening a closed one)."""
@@ -2792,19 +2864,26 @@ class DataDocks:
         title: str = "",
         mode: str = "open",
         directory: str | None = None,
-        done: Callable[[str], object] | None = None,
+        done: Callable[[Any], object] | None = None,
         filename: str = "",
+        multiselect: bool = False,
     ) -> None:
-        """Open a file dialog over the shell; *done* gets the chosen path (default: the file to read)."""
+        """Open a file dialog over the shell; *done* gets the chosen path (default: the file to read).
+
+        With *multiselect* several files can be chosen and *done* gets the list of their paths.
+        """
         from emtk.dialog_window import DialogWindow
         from emtk.file_dialog import FileDialog
 
         title = title or tr("Read data")
         if directory is None and self.read.path:
             directory = str(Path(self.read.path).expanduser().parent)
-        self.file_dialog = FileDialog(title, mode=mode, directory=directory, filename=filename)
+        self.file_dialog = FileDialog(
+            title, mode=mode, directory=directory, filename=filename, multiselect=multiselect
+        )
         self._file_window = DialogWindow(title, size=(760, 540))
         self._file_done = done
+        self._file_many = multiselect
         self.request_frame()
 
     def ask_sampling_folder(self) -> None:
@@ -2967,7 +3046,7 @@ class DataDocks:
             self.file_dialog = None
             done, self._file_done = self._file_done, None
             if done is not None:
-                done(str(paths[0]))
+                done([str(path) for path in paths] if self._file_many else str(paths[0]))
             else:
                 self.read.path = str(paths[0])
                 self.ask_sample(self.read.reader())
@@ -2996,9 +3075,15 @@ class DataDocks:
             self.shell.item_rects[f"{prefix}.{key}"] = rect
 
     def _status_line(self) -> None:
+        """What the docks' last action did, whole (wrapped); a failure in the warning colour."""
         if self.status:
             im.separator()
-            im.text_disabled(self.status)
+            failed = bool(self.failure) and self.status == self.failure
+            style = im.get_style()
+            colour = _style.TEXT_DANGER if failed else style.color(im.Col.TEXT_DISABLED)
+            im.push_style_color(im.Col.TEXT, colour)
+            im.text_wrapped(self.status)
+            im.pop_style_color()
             self.shell.item_rects["data.status"] = im.get_item_rect()
 
     def _draw_read(self, box) -> None:

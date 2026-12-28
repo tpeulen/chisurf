@@ -387,3 +387,35 @@ def test_the_corner_of_an_l_curve_is_picked():
     assert picked["ok"], picked
     refused = api.model_section_call(ident, "select", {"index": 5}, fit_uid=fit)
     assert not refused["ok"] and "no point 5" in refused["error"]
+
+
+def test_a_component_beyond_the_models_limit_is_refused_in_words(session):
+    """Pressing "add" for a third rotation did nothing; only the log said why."""
+    from chisurf.core.models.description import for_family
+    from chisurf.server.services import model_svc
+
+    api, state = session
+    uid = _fit(state, for_family("tcspc_polarized").name)
+
+    def rotations() -> dict:
+        def walk(sections):
+            for section in sections:
+                if section.get("type") == "components" and "nisotropy" in section["key"]:
+                    yield section
+                yield from walk(section.get("sections") or [])
+
+        return next(walk(api.model_editor(fit_uid=uid)["sections"]))
+
+    section = rotations()  # magic angle: no rotations at all
+    assert not section["can_add"] and "Choose the polarization" in section["add_refused"]
+    next(f for f in state.fits if str(f.unique_identifier) == uid).model.set_scalar(
+        "polarization", 1.0
+    )
+    section = rotations()
+    assert section["can_add"] and section["add_refused"] == ""
+    assert model_svc.model_component_add(state, fit_uid=uid, target=section["key"])["ok"]
+    section = rotations()
+    assert not section["can_add"]
+    assert section["add_refused"] == "This model has at most 2 rotations."
+    refused = model_svc.model_component_add(state, fit_uid=uid, target=section["key"])
+    assert not refused["ok"] and refused["error"] == "This model has at most 2 rotations."

@@ -23,7 +23,14 @@ from emtk.view_form import FormState, draw_form, draw_sections
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
 from chisurf.emtk.jobs import SnapshotJob
-from chisurf.plugins.emtk_layout import action_button, window_size
+from chisurf.plugins.emtk_layout import (
+    action_button,
+    action_caption,
+    explain_greyed,
+    same_line_or_wrap,
+    tool_header,
+    window_size,
+)
 
 from .views import ImagePanel, QuiverPanel, draw_series_plot
 
@@ -123,6 +130,8 @@ class ImagingToolApp(ImApp):
     #: Save-dialog kinds whose file is a result of the input -> its workspace kind: it comes back
     #: as a row, a child of the dataset the input was picked from.
     RESULTS: dict[str, str] = {}
+    #: What *Load example* brings (its tooltip); empty: the shared sentence.
+    EXAMPLE_TIP = ""
     #: The workspace kind *Load example*'s file enters as.
     EXAMPLE_KIND = "image"
     #: Draw the Input sections, the file lists they fill and the picked-path fields in a tab of
@@ -132,7 +141,7 @@ class ImagingToolApp(ImApp):
 
     def __init__(self, model: Any) -> None:
         self.model = model
-        self.job = SnapshotJob(model)
+        self.job = SnapshotJob(model, stoppable=self.STOPPABLE)
         model.runner = self.start_job
         model.add_observer(self._on_event)
         specification = json.loads((self.GUI_DIR / self.SPEC).read_text(encoding="utf-8"))
@@ -341,12 +350,24 @@ class ImagingToolApp(ImApp):
             if target == name:
                 self.tour.notify_used(action)
 
-    def _demo_module(self):
-        """The plugin's demo module when it can load into the app (the toolbar's *Load example*).
+    def _example(self) -> Any:
+        """What the header's *Load example* calls; ``None`` for a tool without an example.
 
-        A tool whose model loads its own example (colocalization, flow, pixel MLE, N&B) has the
-        button in its form; its demo module has no ``load_into`` and the toolbar offers none.
+        A model that makes its own example (colocalization, flow, pixel MLE, N&B) has
+        ``load_example``; the other tools have a ``demo`` module with ``load_into``.
         """
+        if self._demo_module() is not None:
+            return self.load_example
+        own = getattr(self.model, "load_example", None)
+        return own if callable(own) else None
+
+    def _used(self, name: str) -> None:
+        """A header button was pressed. A tour step on an outcome waits for the outcome."""
+        if name not in self.OUTCOMES.values():
+            self.tour.notify_used(name)
+
+    def _demo_module(self):
+        """The plugin's demo module when it can load into the app."""
         import importlib
 
         try:
@@ -413,8 +434,9 @@ class ImagingToolApp(ImApp):
         """The model announced something: tell the tour when it is an outcome a step waits for."""
         control = self.OUTCOMES.get(event)
         if control is not None:
-            if control in self.form.rects:
-                self.item_rects[event] = self.form.rects[control]
+            rect = self.form.rects.get(control) or self.item_rects.get(control)
+            if rect:
+                self.item_rects[event] = rect
             self.tour.notify_used(event)
             self.tour.notify_used(control)
 
@@ -433,8 +455,9 @@ class ImagingToolApp(ImApp):
         self._draw_main(box)
         self._draw_dialog(box)
         for event, control in self.OUTCOMES.items():
-            if control in self.form.rects:
-                self.item_rects[event] = self.form.rects[control]
+            rect = self.form.rects.get(control) or self.item_rects.get(control)
+            if rect:
+                self.item_rects[event] = rect
         self.help_window.draw(box)
         self.tour.draw(*vp.size)
 
@@ -459,7 +482,7 @@ class ImagingToolApp(ImApp):
     def _draw_window(self, panel: dict) -> None:
         is_settings = panel.get("dock") == "settings"
         if is_settings:
-            self._toolbar()
+            self._toolbar(explain_greyed(panel, self.model))
         im.begin_disabled(is_settings and bool(self.model.busy))
         draw_sections(
             panel.get("sections") or [], self.model, self.form, int(panel.get("n_col") or 1)
@@ -489,27 +512,24 @@ class ImagingToolApp(ImApp):
                 ):
                     setattr(self.model, section["attr"], round(value, int(decimals)))
 
+    #: The jobs that only compute: the Stop of a busy tool drops them (``SnapshotJob.stop``).
+    STOPPABLE: tuple[str, ...] = ("compute_job", "load_job", "load_and_measure", "demo_job")
     #: show a Cancel button (greyed while idle) that calls ``model.cancel()``
     CANCELLABLE = False
 
-    def _toolbar(self) -> None:
-        """Help and Guide (and Cancel), then the status line."""
-        if action_button("help"):
-            self.help_window.show()
-        self.item_rects["help"] = im.get_item_rect()
-        im.same_line()
-        if action_button("guide"):
-            self.tour.start()
-        self.item_rects["guide"] = im.get_item_rect()
-        if self._demo_module() is not None:  # only tools with a demo offer the example
-            im.same_line()
-            if action_button("example"):
-                self.tour.notify_used("load_example")
-                self.load_example()
-            self.item_rects["load_example"] = im.get_item_rect()
+    def _toolbar(self, next_step: str = "") -> None:
+        """The header, then Cancel and the status line (without a message: *next_step*)."""
+        busy = self.job.busy or bool(self.model.busy)
+        tool_header(
+            self,
+            example=self._example(),
+            example_tip=tr(self.EXAMPLE_TIP) or None,
+            enabled=not busy,
+            separator=False,
+        )
         if self.CANCELLABLE:
-            im.same_line()
-            im.begin_disabled(not (self.job.busy or self.model.busy))
+            same_line_or_wrap(action_caption("cancel"))
+            im.begin_disabled(not busy)
             if action_button(
                 "cancel",
                 tooltip=tr(
@@ -522,8 +542,9 @@ class ImagingToolApp(ImApp):
         message = (
             f"{self.job.progress} {self.model.status_line}".strip()
             if self.job.busy
-            else self.model.status_line
+            else self.model.status_line or next_step
         )
+        im.separator()
         if message:
             im.text_wrapped(message)
         im.separator()

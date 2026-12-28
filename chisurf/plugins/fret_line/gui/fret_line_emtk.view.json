@@ -57,14 +57,8 @@
         },
         {
           "type": "button_row",
-          "description": "Load known example inputs or apply your physical pair explicitly.",
+          "description": "Apply your physical pair explicitly.",
           "buttons": [
-            {
-              "action": "load_example",
-              "label": "Load example",
-              "icon": "🧪",
-              "description": "Replace the mixture and clear lines for the illustrative 4 ns, 52 Å Gaussian pair. Compute remains a separate action."
-            },
             {
               "action": "apply_pair",
               "label": "Apply dye pair",

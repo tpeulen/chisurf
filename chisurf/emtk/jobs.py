@@ -19,16 +19,34 @@ def _listen(listener, active: bool) -> None:
     listen_to_edits(listener, active)
 
 
+class _Dropped(BaseException):
+    """Ends the thread of a job that was stopped, at its next progress message."""
+
+
 class SnapshotJob:
     """Run a method of a copy of *model* on a thread and merge the copy back when it is done.
 
     What the user types into the model's forms while the job runs is kept: the edits are
     recorded (:func:`emtk.view_form.listen_to_edits`) and written again after the merge, so a
     finished job never puts a field back to the value it had when the job started.
+
+    Parameters
+    ----------
+    model
+        The displayed model; the job works on a copy.
+    stoppable : iterable of str
+        The methods :meth:`stop` may end: the copy is dropped, the window is free at once, and the
+        thread ends at its next progress message. They compute only, or announce each file before
+        they write its result (the file at work is then still written). A method that writes one
+        big file or changes a store is not one of them.
     """
 
-    def __init__(self, model):
+    def __init__(self, model, stoppable=()):
         self.model = model
+        self.stoppable = frozenset(stoppable)
+        #: The method that runs (or ran last).
+        self.method = ""
+        self._gone = threading.Event()
         self.busy = False
         self.error = ""
         self.progress = ""
@@ -50,6 +68,20 @@ class SnapshotJob:
 
         self._heard = heard
         weakref.finalize(self, _listen, heard, False)
+
+    @property
+    def can_stop(self) -> bool:
+        """Whether the running job can be stopped (:meth:`stop`)."""
+        return self.busy and self.method in self.stoppable
+
+    def stop(self) -> bool:
+        """Drop the running computation; the model keeps the state it had. False when it cannot."""
+        if not self.can_stop:
+            return False
+        self._gone.set()
+        self.messages = queue.SimpleQueue()  # the thread keeps the old one: nobody reads it
+        self.messages.put(("done", None, None, []))
+        return True
 
     def then(self, action) -> None:
         """Call *action* when the running job has ended without an error; now if none runs.
@@ -113,10 +145,15 @@ class SnapshotJob:
         if getattr(snapshot, "selection_mask", None) is not None:
             snapshot.selection_mask = snapshot.selection_mask.copy()
         events = []
+        self.method = method
+        gone = self._gone = threading.Event()
+        messages = self.messages
 
         def progress(event):
+            if gone.is_set():
+                raise _Dropped
             events.append(event)
-            self.messages.put(
+            messages.put(
                 (
                     "progress",
                     getattr(snapshot, "status_text", getattr(snapshot, "results_text", "")),
@@ -136,7 +173,7 @@ class SnapshotJob:
 
         def cancelled() -> bool:
             event = getattr(snapshot, "cancel_event", None)
-            return bool(event is not None and event.is_set())
+            return gone.is_set() or bool(event is not None and event.is_set())
 
         def run():
             try:
@@ -144,11 +181,13 @@ class SnapshotJob:
                     if go:
                         getattr(snapshot, method)(*args, **kwargs)
                 if go:
-                    self.messages.put(("done", snapshot, None, list(events)))
+                    messages.put(("done", snapshot, None, list(events)))
                 else:  # stopped while held: nothing was computed, the model keeps its state
-                    self.messages.put(("done", None, None, list(events)))
+                    messages.put(("done", None, None, list(events)))
+            except _Dropped:
+                pass
             except Exception as exc:
-                self.messages.put(("done", None, str(exc), list(events)))
+                messages.put(("done", None, str(exc), list(events)))
 
         self.thread = threading.Thread(target=run, daemon=True)
         try:

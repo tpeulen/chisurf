@@ -22,6 +22,8 @@ import logging
 from dataclasses import dataclass, field
 from typing import Any, Callable
 
+from chisurf.core.support.messages import plain_message
+
 logger = logging.getLogger(__name__)
 
 #: The surface's background, the dark chrome every emtk tool shares.
@@ -252,7 +254,9 @@ def _surface_class():
                 except OSError as exc:
                     import logging
 
-                    logging.getLogger(__name__).warning("export to %s failed: %s", paths[0], exc)
+                    logging.getLogger(__name__).warning(
+                        "The export to %s failed: %s", paths[0], plain_message(exc)
+                    )
 
         def _render(self) -> None:
             vp = im.get_main_viewport()

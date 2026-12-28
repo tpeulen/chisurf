@@ -245,6 +245,24 @@ def test_steps_switch_the_filter_and_merger_on_and_off():
     hub.app.close()
 
 
+def test_the_merger_as_a_step_offers_its_result_and_not_a_second_example():
+    """In the workflow the merger showed its own Load example, Guide and Help beside the workflow's, and
+    asked for a folder of curves while the correlator's curves were already in its table."""
+    hub = _hub()
+    hub.click("load_example")
+    hub.nav("correlator")
+    hub.click("correlate")
+    hub.wait_correlated()
+    hub.nav("merger")
+    texts = hub.draw(1).strings
+    assert sum("Load example" in text for text in texts) == 1
+    assert not any("No curves yet" in text for text in texts)
+    assert hub.child.model.status.startswith(f"{len(hub.child.model.correlations)} curves.")
+    assert {"request_clear", "request_add", "request_save"} <= set(hub.child.item_rects)
+    assert not {"load_example", "guide", "help"} & set(hub.child.item_rects)
+    hub.app.close()
+
+
 def test_the_files_come_from_the_workspace_and_the_list_buttons_edit_them(tmp_path):
     """The photon streams come from the workspace's Input section; the list ticks and edits them."""
     from chisurf.plugins.fcs.fcs_correlator.gui.app import receive_files
@@ -531,7 +549,32 @@ def test_next_runs_the_step_and_fast_forward_walks_the_workflow():
         time.sleep(0.02)
         hub.draw(1)
     assert hub.app.selected == "merger" and hub.app.correlator_model._correlations
-    assert hub.shown("Fast-forward finished.")
+    assert hub.app.status == "Done: 4. Correlator."
+    hub.app.close()
+
+
+def test_the_hint_of_the_empty_file_list_wraps_in_a_narrow_dock():
+    """Docked in the main window the step is narrow: the end of the line, the example, was cut."""
+    hub = _hub((560, 700))
+    lines = [
+        t
+        for t in hub.draw(2).texts
+        if "press Load example." in t[5] or t[5].startswith("None chosen")
+    ]
+    assert lines and all(t[0] + t[2] <= 560 for t in lines), lines
+    assert any(t[5].endswith("Load example.") for t in hub.last.texts)
+
+
+def test_running_the_workflow_without_files_says_what_is_missing():
+    """It said "Fast-forward finished." after running nothing at all."""
+    hub = _hub()
+    hub.nav("files")
+    hub.click("fast_forward")
+    end = time.monotonic() + 60
+    while hub.app.fast_forwarding or hub.app._busy():
+        assert time.monotonic() < end
+        hub.draw(1)
+    assert hub.app.status == ("Not run: 4. Correlator. Add photon files in 2. Files & Steps first.")
     hub.app.close()
 
 

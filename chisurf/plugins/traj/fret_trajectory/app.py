@@ -36,7 +36,9 @@ PROCESS = SaveAction(
     filters=[("CSV", ["*.csv"]), ("All files", ["*"])],
     run=lambda model, path: model.calc(output_file=path),
     missing=lambda model: (
-        None if (model.filenames or model.trajectory_file) else "Open a trajectory first."
+        None
+        if (model.filenames or model.trajectory_file)
+        else "Pick a trajectory in the Input section first."
     ),
     suggest=lambda model: pathlib.Path(model.trajectory_file).stem + "_fret.csv",
     failure="Processing failed",
@@ -47,7 +49,7 @@ PROCESS = SaveAction(
 PATHS = [
     trajectory_field(
         attr="trajectory_file",
-        tooltip="The trajectory to analyse. Drop a .dcd here or press … to pick one.",
+        tooltip="The trajectory (.dcd) to analyse, picked in the Input section above.",
     ),
     topology_field(
         tooltip="The structure that names the atoms of the DCD; the atom pickers list its atoms."

@@ -108,7 +108,7 @@
                 {
                   "type": "value",
                   "attr": "kappa2",
-                  "label": "kappa^2",
+                  "label": "κ²",
                   "kind": "float",
                   "minimum": 0.0,
                   "maximum": 4.0,
@@ -141,7 +141,7 @@
                 {
                   "type": "value",
                   "attr": "donor_lifetime",
-                  "label": "tau_D(0) (ns)",
+                  "label": "τ_D(0) (ns)",
                   "kind": "float",
                   "minimum": 0.01,
                   "maximum": 100.0,
@@ -289,7 +289,7 @@
                 {
                   "type": "choice",
                   "attr": "gamma_source",
-                  "label": "gamma from",
+                  "label": "Gamma from",
                   "options": [
                     "auto",
                     "es",
@@ -416,7 +416,7 @@
                 },
                 {
                   "key": "tau_f",
-                  "label": "tau_D(A) (ns)",
+                  "label": "τ_D(A) (ns)",
                   "width": 110,
                   "description": "Mean fluorescence-averaged donor lifetime of the population."
                 },

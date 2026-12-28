@@ -173,10 +173,28 @@ def test_failed_background_action_reports_error_and_unlocks_ui():
         app.refresh()
         app.jobs.future.exception(timeout=5)
         assert app.jobs.poll()
-        assert app.jobs.future is None and app.model.status.startswith("Error:")
+        assert app.jobs.future is None and app.model.status.startswith("Unexpected error")
         from emtk.testing import RecordingPainter
 
         app.draw(RecordingPainter(), 0, 0, 1200, 800)
+    finally:
+        app.close()
+
+
+def test_without_a_database_the_status_says_what_to_do_and_is_no_error(monkeypatch):
+    from chisurf.core.project import storage
+
+    def refuse(*_args, **_kwargs):
+        raise storage.ProjectStorageError("no server")
+
+    monkeypatch.setattr(storage, "_real_client", refuse)
+    app = ProjectBrowserApp(ProjectBrowserModel(), autoload=False)
+    try:
+        app.refresh()
+        app.jobs.future.exception(timeout=5)
+        app.jobs.poll()
+        assert app.model.status.startswith("No project database is connected.")
+        assert "Save project" in app.model.status
     finally:
         app.close()
 

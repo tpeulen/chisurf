@@ -30,7 +30,14 @@ from chisurf.core.plugin.workspace_input import (
 )
 from chisurf.emtk.advanced import advanced_mode, draw_toggle
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
-from chisurf.plugins.emtk_layout import action_button, action_caption, window_size
+from chisurf.plugins.emtk_layout import (
+    action_button,
+    action_caption,
+    path_line,
+    plot_hint,
+    tool_header,
+    window_size,
+)
 
 from .view_model import TwoCdeViewModel
 
@@ -41,6 +48,9 @@ PLUGIN = Path(__file__).resolve().parents[1]
 WINDOW_BG = (30, 32, 38, 255)
 ACCENT_BLUE = (31, 119, 180, 255)
 ACCENT_GRAY = (158, 158, 158, 255)
+#: the choices of the form: value -> what the user reads
+VARIANTS = {"fret": "FRET-2CDE", "alex": "ALEX-2CDE"}
+KERNELS = {"laplace": "Laplace", "gaussian": "Gaussian"}
 
 
 class _Input(WorkspaceInputMixin):
@@ -155,11 +165,14 @@ class BurstTwoCdeGui:
         im.set_next_window_pos((4.0, 4.0), im.Cond.ALWAYS)
         im.set_next_window_size((left_w, max(h - 8.0, 100.0)), im.Cond.ALWAYS)
         if im.begin("2CDE Controls"):
+            tool_header(self)
+            im.begin_disabled(self.model.is_locked or self.model.is_running)
+            self._draw_input()
+            im.end_disabled()
+            im.spacing()
             self._draw_action_buttons()
             im.spacing()
             im.begin_disabled(self.model.is_locked or self.model.is_running)
-            self._draw_input()
-            im.spacing()
             self._draw_settings(left_w - 16.0)
             im.end_disabled()
             im.spacing()
@@ -208,11 +221,16 @@ class BurstTwoCdeGui:
     def _draw_action_buttons(self) -> None:
         """Draw Run, Restart, Stop, and Browse actions."""
         locked = self.model.is_locked or self.model.is_running
+        reason = self.model.can_run()
 
         # Run button
         if action_button(
             "run",
-            tooltip=tr("Compute the 2CDE metric for every burst and plot FRET efficiency vs 2CDE."),
+            tooltip=tr(
+                reason
+                or "Compute the 2CDE metric for every burst and plot FRET efficiency vs 2CDE."
+            ),
+            enabled=reason is None,
         ):
             self.track("toolAction_run")
             if not locked and callable(self.on_run):
@@ -226,8 +244,11 @@ class BurstTwoCdeGui:
         # action to take (primary).
         if action_button(
             "restart",
-            tooltip=tr("Reset the analysis state and recompute the 2CDE values from scratch."),
+            tooltip=tr(
+                reason or "Reset the analysis state and recompute the 2CDE values from scratch."
+            ),
             role="primary" if attention else None,
+            enabled=reason is None,
         ):
             self.track("toolAction_restart")
             if not self.model.is_running and callable(self.on_restart):
@@ -236,25 +257,20 @@ class BurstTwoCdeGui:
         self.remember("toolAction_restart")
 
         self._same_line_if_fits("⏹ Stop")
-        if im.button(tr("⏹ Stop"), role="danger"):
+        running = bool(self.model.is_running)
+        im.begin_disabled(not running)
+        if im.button(tr("⏹ Stop"), role="danger") and running:
             self.track("toolAction_stop")
-            if self.model.is_running and callable(self.on_stop):
+            if callable(self.on_stop):
                 self.on_stop()
-        im.set_item_tooltip(tr("Stop the running 2CDE analysis."))
+        im.end_disabled()
+        im.set_item_tooltip(
+            tr("Stop the running 2CDE analysis.")
+            if running
+            else tr("Nothing is running; a running analysis can be stopped here.")
+        )
         self.remember("stop")
         self.remember("toolAction_stop")
-
-        self._same_line_if_fits(action_caption("guide"))
-        if action_button("guide"):
-            self.track("guide")
-            self.start_guide()
-        self.remember("guide")
-
-        self._same_line_if_fits(action_caption("help"))
-        if action_button("help"):
-            self.track("help")
-            self.show_help()
-        self.remember("help")
 
     def _draw_input(self) -> None:
         """The generated Input section (the workspace's burst runs), then the run 2CDE reads."""
@@ -267,7 +283,7 @@ class BurstTwoCdeGui:
         draw_form(self.input_spec, self.input, self.input_form)
         for name, rect in self.input_form.rects.items():
             self.remember(name, tuple(rect))
-        im.text_wrapped(tr("Burst run: {run}").format(run=self.model.folder or tr("none picked")))
+        path_line(self.model.folder, tr("Burst run: {name}"), tr("Burst run: none picked"))
         self.remember("folder_path")
 
     def _draw_settings(self, width: float) -> None:
@@ -277,9 +293,9 @@ class BurstTwoCdeGui:
 
         # Variant
         im.text(tr("Variant:"))
-        if im.begin_combo("##twocde_variant", self.model.variant):
-            for var in ("fret", "alex"):
-                if im.selectable(var, var == self.model.variant):
+        if im.begin_combo("##twocde_variant", VARIANTS.get(self.model.variant, "")):
+            for var, label in VARIANTS.items():
+                if im.selectable(label, var == self.model.variant):
                     self.model.variant = var
                     self.model.notify("variant")
                 im.set_item_tooltip(tr("Choose this 2CDE variant."))
@@ -291,15 +307,15 @@ class BurstTwoCdeGui:
 
         # Kernel
         im.text(tr("Kernel:"))
-        if im.begin_combo("##twocde_kernel", self.model.kernel):
-            for k in ("laplace", "gaussian"):
-                if im.selectable(k, k == self.model.kernel):
+        if im.begin_combo("##twocde_kernel", KERNELS.get(self.model.kernel, "")):
+            for k, label in KERNELS.items():
+                if im.selectable(label, k == self.model.kernel):
                     self.model.kernel = k
                     self.model.notify("kernel")
                 im.set_item_tooltip(tr("Choose this smoothing kernel."))
             im.end_combo()
         im.set_item_tooltip(
-            tr("Smoothing kernel applied to the 2CDE values (laplace or gaussian).")
+            tr("Weight of a photon by its distance in time: Laplace falls off exponentially.")
         )
         self.remember("twocde_kernel")
 
@@ -404,7 +420,10 @@ class BurstTwoCdeGui:
 
     def _burst_histogram(self, xs, ys):
         """The bursts binned on (E, 2CDE), log counts, cached per result:
-        ``(grid, (rows, cols), bounds)``, row zero at the top."""
+        ``(grid, (rows, cols), bounds)``, row zero at the top.
+
+        Every burst is in it. The height of a row follows the bulk of the values (50 rows up to
+        the 99.5 % quantile), so a few bursts far away do not coarsen the map."""
         key = (id(xs), id(ys), len(xs) if xs is not None else 0)
         cached = getattr(self, "_hist_cache", None)
         if cached is not None and cached[0] == key:
@@ -412,15 +431,17 @@ class BurstTwoCdeGui:
         x = np.asarray(xs, dtype=float)
         y = np.asarray(ys, dtype=float)
         ok = np.isfinite(x) & np.isfinite(y)
-        top = float(np.percentile(y[ok], 99.5)) * 1.1 if ok.any() else 50.0
-        top = max(top, 10.0)
-        nx, ny = 60, 50
-        bounds = ((0.0, 0.0), (1.0, top))
+        bulk = max(float(np.percentile(y[ok], 99.5)) * 1.1, 10.0) if ok.any() else 50.0
+        nx, step = 60, bulk / 50.0
+        low = min(0.0, np.floor(float(np.min(y[ok])) / step) * step) if ok.any() else 0.0
+        top = max(bulk, np.ceil(float(np.max(y[ok])) / step) * step) if ok.any() else bulk
+        ny = int(min(round((top - low) / step), 400))
+        bounds = ((0.0, low), (1.0, top))
         if not ok.any():
             result = (None, (ny, nx), bounds)
         else:
             counts, _, _ = np.histogram2d(
-                y[ok], x[ok], bins=(ny, nx), range=((0.0, top), (0.0, 1.0))
+                y[ok], x[ok], bins=(ny, nx), range=((low, top), (0.0, 1.0))
             )
             result = (np.log1p(np.flipud(counts)).ravel(), (ny, nx), bounds)
         self._hist_cache = (key, result)
@@ -471,6 +492,8 @@ class BurstTwoCdeGui:
                 implot.setup_axes("FRET efficiency (proximity ratio)", "2CDE")
                 implot.setup_axis_limits(implot.AXIS_X1, -0.05, 1.05)
                 implot.setup_axis_limits(implot.AXIS_Y1, 0.0, 50.0)
+                if not self.model.is_running:
+                    plot_hint(tr(self.model.can_run() or "Press Run to compute 2CDE."))
                 implot.end_plot()
 
         # Region Drop Target

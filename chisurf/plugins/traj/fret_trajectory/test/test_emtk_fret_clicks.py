@@ -212,14 +212,14 @@ def test_the_dipole_checkbox_is_clicked_on_and_off():
 def test_the_panel_headers_fold_and_unfold_their_controls(small_trajectory):
     ui = _loaded(small_trajectory)
     try:
-        assert ui.shown("Chain") and ui.shown("R0 [Ang]")
+        assert ui.shown("Chain") and ui.shown("R0 (Å)")
         ui.click("Dipole atoms.fold")
-        assert not ui.shown("Chain") and ui.shown("R0 [Ang]")
+        assert not ui.shown("Chain") and ui.shown("R0 (Å)")
         ui.click("Parameters.fold")
-        assert not ui.shown("R0 [Ang]")
+        assert not ui.shown("R0 (Å)")
         ui.click("Dipole atoms.fold")
         ui.click("Parameters.fold")
-        assert ui.shown("Chain") and ui.shown("R0 [Ang]")
+        assert ui.shown("Chain") and ui.shown("R0 (Å)")
     finally:
         ui.app.close()
 
@@ -316,7 +316,7 @@ def test_the_action_flow_dialog_cancel_close_save_and_replace(small_trajectory, 
         lambda ui: drop(ui, small_trajectory / "small.dcd", small_trajectory / "topol.pdb"),
         suggested="small_fret.csv",
         title="Output-file",
-        precondition="Open a trajectory first.",
+        precondition="Pick a trajectory in the Input section first.",
         cancelled="Process cancelled",
         verify=verify,
         log_names_target=False,

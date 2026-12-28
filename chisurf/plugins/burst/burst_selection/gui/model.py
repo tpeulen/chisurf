@@ -485,9 +485,7 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
     def remove_file_row(self, row: dict) -> None:
         """``data_table`` delete hook (not in the pipeline: there the files are Data Selection's)."""
         if getattr(self, "files_from_pipeline", False):
-            self.status_text = (
-                "In the pipeline the files are step 1's: remove them in 1. Data Selection."
-            )
+            self.status_text = "The files are the workflow's: remove them in its files step."
             return
         path = Path(str(row.get("path", "")))
         if path in self.files:

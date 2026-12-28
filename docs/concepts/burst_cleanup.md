@@ -24,22 +24,31 @@ a fixed fraction.
 |---|---|
 | $\lvert T_{GX} - T_{RR}\rvert$ — photon-weighted mean macro time of the donor-excitation photons (DD + DA) minus that of the acceptor-excitation photons (AA) | the acceptor bleached or blinked during the burst ({cite}`kudryavtsev2012`) |
 | ALEX-2CDE ([2CDE](burst_2cde.md), τ = 100 µs) | anti-correlated donor- and acceptor-excitation streams: acceptor photophysics ({cite}`tomov2012`) |
-| photons per burst, fence on $\log N$ | aggregates, several molecules at once — the bright tail is 7–20× the median |
+| photons per burst, fence on $\log N$ | aggregates, several molecules at once: a tail of bursts many times brighter than the median |
 | burst duration | the same multi-molecule tail in time |
 | [SVA](sva.md) static region | the burst's stoichiometry changed within the burst |
 
 **FRET-2CDE is computed and stored, not cut**: under conformational dynamics it is the signal
 the analysis is after.
 
-Random donor-only + acceptor-only coincidences are rare at ~1 % occupancy (0.2–0.8 % of the
-selection); the bright and long tails are what the photon and duration fences remove.
+A donor-only and an acceptor-only molecule that cross the focus together look like one doubly
+labelled molecule. Such coincidences are rare: with a mean of $\bar N$ molecules in the focus,
+the share of bursts that hold two or more is $P(\ge 2)/P(\ge 1) \approx \bar N/2$ (Poisson),
+0.5 % for $\bar N$ = 0.01, and only the pairs of one donor-only and one acceptor-only molecule
+fall into the S selection. The bright and long tails are what the photon and duration fences
+remove.
 
 ## What it removes
 
-BmrA C436A-L62C (µs-ALEX, 15 263 bursts in 0.3 ≤ S ≤ 0.75): |T_GX − T_RR| > 0.185 ms removes 717,
-ALEX-2CDE > 27.7 removes 550, N > 569 photons 283, duration > 4.38 ms 871, SVA 309 (the cuts
-overlap); 13 275 bursts (87.0 %) are kept. With the photon and duration cuts the 3-state PDA χ²r
-of this construct went from 1.27–1.96 to 1.01–1.99.
+The example of the ALEX Suite (**Load example**: a simulated µs-ALEX measurement with a low-FRET,
+a high-FRET, a donor-only and an acceptor-only species, none of which bleaches, blinks or
+changes its efficiency; 491 bursts, 363 of them in 0.3 ≤ S ≤ 0.75): |T_GX − T_RR| > 0.124 ms
+removes 6, ALEX-2CDE > 9.9 removes 19, N > 895 photons none, duration > 1.64 ms 22, SVA 5 (the
+cuts overlap); 327 bursts (90.1 %) are kept. A fence removes a tail also where no molecule
+misbehaves: the 36 bursts removed here are the tails of the simulated distributions, not
+molecules with photophysics. A share of this size is therefore no sign of photophysics by
+itself; compare the thresholds, not only the number of bursts removed.
+[Guide 117](../guides/117_burst_sva.md) has the same numbers under *Check your result*.
 
 ## In ChiSurf
 

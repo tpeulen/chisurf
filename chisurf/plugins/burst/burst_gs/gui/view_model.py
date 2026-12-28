@@ -123,14 +123,13 @@ class BurstGsViewModel:
         from chisurf.emtk.channel_definition import format_ranges
 
         found = fret_detectors(settings)
-        for role in ("donor", "acceptor"):
-            if role in found:
-                setattr(
-                    self, f"{role}_channels", ", ".join(str(c) for c in found[role].get("chs", []))
-                )
-                setattr(
-                    self, f"{role}_gates", format_ranges(found[role].get("micro_time_ranges") or [])
-                )
+        if found:  # a setup with one of the two has no other: not the channels of this tool's form
+            for role in ("donor", "acceptor"):
+                detector = found.get(role, {})
+                chs = ", ".join(str(c) for c in detector.get("chs", []))
+                setattr(self, f"{role}_channels", chs)
+                gates = format_ranges(detector.get("micro_time_ranges") or [])
+                setattr(self, f"{role}_gates", gates)
         width = setup_micro_time_resolution(settings or {})
         self.micro_time_resolution_ps = width * 1e12 if width else None
         file_type = ((settings or {}).get("tttr_reading") or {}).get("file_type")
@@ -150,6 +149,12 @@ class BurstGsViewModel:
             return ""
         if not self.bur_files:
             return "Pick a burst run in the Input section, or tick Simulate."
+        if not self._parse_channels(self.donor_channels) or not self._parse_channels(
+            self.acceptor_channels
+        ):
+            return (
+                "The kinetics are read from donor and acceptor photons: give the channels of both."
+            )
         if int(self.n_states) < 2:
             return "A kinetic fit needs at least two states."
         return ""

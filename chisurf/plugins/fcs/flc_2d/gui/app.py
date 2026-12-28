@@ -27,7 +27,8 @@ from emtk.view_form import FormState, draw_form, draw_sections
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
 from chisurf.emtk.image_canvas import ImageCanvas
 from chisurf.emtk.jobs import SnapshotJob
-from chisurf.plugins.emtk_layout import window_size
+from chisurf.emtk.plot_ink import readable
+from chisurf.plugins.emtk_layout import tool_header, window_size
 
 from .model import FlcModel
 
@@ -72,7 +73,7 @@ class FlcApp(ImApp):
 
     def __init__(self, model: FlcModel | None = None) -> None:
         self.model = model or FlcModel()
-        self.job = SnapshotJob(self.model)
+        self.job = SnapshotJob(self.model, stoppable=("run", "simulate"))
         self.model.add_observer(self._on_event)
         self.spec = json.loads((HERE / "flc_2d_emtk.view.json").read_text(encoding="utf-8"))
         self.window_size = window_size(self.spec, (1100, 720))
@@ -105,20 +106,21 @@ class FlcApp(ImApp):
             wait_for_controls=True,
             get_target_rect=lambda key: self.item_rects.get(key) or self.form.rects.get(key),
         )
-        self.docks = DockManager(Split("v", 0.12, Region("bar"), Region("main")))
+        self.docks = DockManager(
+            Split("v", 0.12, Region("bar"), Split("h", 0.36, Region("settings"), Region("results")))
+        )
+        # The stream and the IRF are picked in the Data tab, the first thing to do; Settings beside it.
+        self.docks.add_window("data", tr("Data"), self._draw_data, dock="settings", closable=False)
         for key, section in zip(WINDOW_KEYS, self.windows):
-            # Settings and the results are tabs of one region; the toolbar (status line
-            # and buttons) stays above them.
+            # The toolbar (status line and buttons) on top, the settings left, the results right:
+            # a run shows its map beside the settings that made it.
             self.docks.add_window(
                 key,
                 section["title"],
                 self._result_drawer(section),
-                dock="bar" if key == "toolbar" else "main",
+                dock={"toolbar": "bar", "settings": "settings"}.get(key, "results"),
                 closable=False,
             )
-        # The stream and the IRF are picked in a Data tab beside Settings: the toolbar keeps only
-        # the status line and the actions.
-        self.docks.add_window("data", tr("Data"), self._draw_data, dock="main", closable=False)
         super().__init__(self.render, continuous=False)
 
     # ── jobs ───────────────────────────────────────────────────────────
@@ -139,11 +141,7 @@ class FlcApp(ImApp):
 
     def _on_event(self, event: str) -> None:
         """Turn the buttons' ``start_*`` announcements into work (draw thread only)."""
-        if event == "show_help":
-            self.help_window.show()
-        elif event == "start_tour":
-            self.tour.start()
-        elif event == "start_run":
+        if event == "start_run":
             self.start_job("run")
         elif event == "start_simulate":
             self.start_job("simulate")
@@ -201,16 +199,21 @@ class FlcApp(ImApp):
         for key, name in (
             ("Open", "workspace_input_stream"),
             ("IRF", "workspace_input_irf"),
-            ("load_example", "load_example"),
             ("Run", "request_run"),
-            ("help", "request_help"),
-            ("guide", "request_guide"),
         ):
             if name in rects:
                 self.item_rects[key] = rects[name]
 
     def _draw_window(self, section: dict) -> None:
         """Draw one window's section; the toolbar also names the buttons the guide points at."""
+        if section.get("title") == "Toolbar":
+            tool_header(
+                self,
+                example=self.load_example,
+                example_tip=tr("Generate a synthetic two-state exchange photon stream."),
+                enabled=not self.job.busy,
+                separator=False,
+            )
         # A panel's title is its tab's; a custom section draws its own caption.
         if section.get("type") == "panel":
             draw_sections(section.get("sections") or [], self.model, self.form, 1, True)
@@ -258,6 +261,8 @@ class FlcApp(ImApp):
         if image is None:
             im.text_disabled(tr("Run the analysis to see this map."))
             return
+        x_label, y_label, ticks = model.image_axes(target)
+        canvas.axis_labels, canvas.axis_ticks = (x_label, y_label), (ticks, ticks)
         canvas.draw(image, pick_enabled=False)
         if canvas.colormap != model.colormap:
             model.colormap = canvas.colormap
@@ -273,7 +278,7 @@ class FlcApp(ImApp):
         height = max(120.0, im.get_content_region_avail()[1] - 6.0)
         if implot.begin_plot("##" + section["source"], (-1.0, height)):
             implot.setup_axes(section.get("x_label", ""), section.get("y_label", ""))
-            implot.setup_legend(implot.LOCATION_NORTH_EAST)
+            implot.setup_legend()
             if log_x:
                 implot.setup_axis_scale(implot.AXIS_X1, implot.SCALE_LOG10)
                 if not series:
@@ -285,7 +290,7 @@ class FlcApp(ImApp):
                 if not keep.any():
                     continue
                 implot.set_next_line_style(
-                    COLOURS.get(item.get("color", "y"), COLOURS["y"]),
+                    readable(COLOURS.get(item.get("color", "y"), COLOURS["y"])),
                     float(item.get("width", 1)) + 0.5,
                 )
                 implot.plot_line(str(item.get("name", "")), x[keep], y[keep])
@@ -299,7 +304,7 @@ class FlcApp(ImApp):
         height = max(120.0, im.get_content_region_avail()[1] - 6.0)
         if implot.begin_plot("##lcurve", (-1.0, height)):
             implot.setup_axes("residual norm", "solution norm")
-            implot.setup_legend(implot.LOCATION_NORTH_EAST)
+            implot.setup_legend()
             implot.setup_axis_scale(implot.AXIS_X1, implot.SCALE_LOG10)
             implot.setup_axis_scale(implot.AXIS_Y1, implot.SCALE_LOG10)
             if data is None:

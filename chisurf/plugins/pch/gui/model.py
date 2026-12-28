@@ -17,6 +17,8 @@ from typing import Any, Callable
 
 import numpy as np
 
+from chisurf.core.support.messages import short_address
+
 from ..api.models import FitResult, PchResult
 
 logger = logging.getLogger(__name__)
@@ -297,7 +299,7 @@ class PchModel:
         self.results_text = ""
         self.trace_x = self.trace_y = np.zeros(0)
         self.error_text = ""
-        self.status_text = f"Loaded: {path} ({info.get('n_photons', 0):,} photons)"
+        self.status_text = f"Loaded: {short_address(path)} ({info.get('n_photons', 0):,} photons)"
         return True
 
     def open_file(self, path: Any) -> bool:

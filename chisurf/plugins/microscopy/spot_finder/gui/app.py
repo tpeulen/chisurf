@@ -22,9 +22,9 @@ from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
 from chisurf.plugins.calculator.native_form import plain
 from chisurf.plugins.emtk_layout import (
     action_caption,
-    action_tooltip,
     button_row,
     layout_spec,
+    tool_header,
     window_size,
 )
 from chisurf.plugins.microscopy.psf_determination.gui.canvas import ImageCanvas
@@ -32,6 +32,15 @@ from chisurf.plugins.microscopy.psf_determination.gui.jobs import SnapshotJob
 
 from .regions import RegionControls
 from .view_model import SpotFinderViewModel
+
+#: What a greyed action waits for (its tooltip then).
+NOT_YET = {
+    "Preview": "Pick an image in the Input section first.",
+    "Detect": "Pick an image in the Input section first.",
+    "Add picks": "Click spots in the image first; they are added to the detection here.",
+    "Clear picks": "No spot is picked.",
+    "Export": "Run Detect first; the measured regions are then exported.",
+}
 
 
 class _Rows(list):
@@ -192,7 +201,7 @@ SETTINGS_SCHEMA = "chisurf.tool/spot_finder/1"
 class SpotFinderApp(ImApp):
     def __init__(self, model=None):
         self.model = model or SpotFinderViewModel()
-        self.job = SnapshotJob(self.model)
+        self.job = SnapshotJob(self.model, stoppable=("load_demo", "preview", "run", "pick_spot"))
         self.canvas = ImageCanvas("spot_field")
         self.canvas.colormap = "inferno"
         self.regions = RegionControls(self.model, self.choose)
@@ -213,13 +222,6 @@ class SpotFinderApp(ImApp):
         self.window_size = window_size(spec, (1100, 720))
         self.sections = spec["sections"][0]["sections"]
         detection = self.sections[0]["sections"]
-        self.demo_action = next(
-            button
-            for section in detection
-            if section.get("type") == "button_row"
-            for button in section.get("buttons", [])
-            if button.get("action") == "load_example"
-        )
         top = [s for s in detection if s.get("attr") in ("workflow", "name")]
         panels = [json.loads(json.dumps(s)) for s in detection if s.get("type") == "panel"]
         for panel in panels:
@@ -414,18 +416,16 @@ class SpotFinderApp(ImApp):
         return not (self.job.busy or self.dialog is not None)
 
     def controls(self, box):
-        pressed = button_row(
-            [
-                {"label": action_caption("help"), "key": "help", "tip": action_tooltip("help")},
-                {"label": action_caption("guide"), "key": "guide", "tip": action_tooltip("guide")},
-            ],
-            remember=self.remember,
-        )
-        if pressed == "help":
-            self.help_window.show()
-        elif pressed == "guide":
-            self.tour.start()
         busy = self.job.busy or self.dialog is not None
+        tool_header(
+            self,
+            example=lambda: self.start("load_demo"),
+            example_tip=tr(
+                "Simulate an image whose objects have known lifetimes and load it, to compare a "
+                "detection with the known answer."
+            ),
+            enabled=not busy,
+        )
         im.begin_disabled(busy)
         self.draw_input("files", "Add files")
         pressed = button_row(
@@ -466,34 +466,28 @@ class SpotFinderApp(ImApp):
         im.end_disabled()
         actions = [
             (
-                "load_example",
-                self.demo_action["description"],
-                lambda: self.start("load_demo"),
-                True,
-            ),
-            (
                 "Preview",
-                "Detect in the first input only and write nothing.",
+                "Detect in the first file only and write nothing.",
                 lambda: self.start("preview"),
-                True,
+                bool(self.model.files),
             ),
             (
                 "Detect",
-                "Detect in every input; retain a run-table row even for empty or failed files.",
+                "Detect in every file; a file without a spot or with an error keeps its row in the table.",
                 lambda: self.start("run"),
-                True,
+                bool(self.model.files),
             ),
             (
                 "Add picks",
-                "Add fitted picked ellipses to the current detection and remeasure the regions.",
+                "Add the spots you picked in the image to the detection and measure the regions again.",
                 lambda: self.start("add_picked_to_detection"),
-                True,
+                bool(self.model.picked),
             ),
             (
                 "Clear picks",
-                "Forget every manually picked Gaussian proposal.",
+                "Forget every spot picked in the image.",
                 lambda: self.start("clear_picked"),
-                True,
+                bool(self.model.picked),
             ),
             (
                 "Export",
@@ -512,15 +506,11 @@ class SpotFinderApp(ImApp):
         pressed = button_row(
             [
                 {
-                    "label": action_caption("example")
-                    if l == "load_example"
-                    else action_caption("export")
-                    if l == "Export"
-                    else l,
+                    "label": action_caption("export") if l == "Export" else l,
                     "key": l,
-                    "keys": ("Load demo",) if l == "load_example" else (),
-                    "tip": tr(t) if l == "load_example" else t,
+                    "tip": t if e else tr(NOT_YET.get(l, t)),
                     "enabled": e,
+                    "role": "primary" if l == "Detect" else None,
                 }
                 for l, t, _a, e in actions
             ],

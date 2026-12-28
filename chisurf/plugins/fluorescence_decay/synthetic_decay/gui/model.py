@@ -5,6 +5,8 @@ from __future__ import annotations
 import pathlib
 from typing import Any, TypedDict
 
+from chisurf.core.support.messages import error_line
+
 from ..core.algorithms import compute_aniso_decay, compute_decay, compute_rt
 
 
@@ -105,6 +107,16 @@ class SyntheticDecayModel:
             record[key] = float(value)
         except (TypeError, ValueError):
             pass
+
+    def enabled(self, name: str) -> bool:
+        """Whether a control can be used now (removing needs a row, and one lifetime stays)."""
+        if name == "remove_row":
+            return len(self.spectrum_rows) > 1 and 0 <= int(self.selected_row) < len(
+                self.spectrum_rows
+            )
+        if name == "remove_rotation_row":
+            return 0 <= int(self.selected_rotation_row) < len(self.rotation_rows)
+        return True
 
     def add_row(self) -> None:
         self.spectrum_rows.append({"amp": 1.0, "tau": 2.0})
@@ -265,7 +277,7 @@ class SyntheticDecayModel:
             self._generated_metadata = None
             self._x, self._y = [], []
             self._vv, self._vh, self._r = [], [], []
-            self.status = f"Error: {exc}"
+            self.status = error_line(exc)
         self._refresh_plots()
 
     def status_text(self) -> str:

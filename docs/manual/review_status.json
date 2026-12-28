@@ -14,10 +14,10 @@
     "status": "ai-reviewed"
   },
   "anisotropy_wizard.md": {
-    "date": "2026-12-25",
+    "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "e784def7037d707ef703eff895fd6d5199f413078788a13cc316304fff44aa97",
+    "sha256": "f3f1974d7ff347abfc6a78c48927cb7754ead09cd461db1ffac502f3968f5220",
     "status": "ai-reviewed"
   },
   "changing_visualizations.md": {
@@ -185,7 +185,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "46cbd770447ed47f0f7d1d456fe3a0cdf1a4a619ace13be75589c218bae4bca0",
+    "sha256": "5fc35dd1c69f241eaefbdfb99592aa72f1725b9fe8bbc200be6948014108aacc",
     "status": "ai-reviewed"
   },
   "nuisances.md": {

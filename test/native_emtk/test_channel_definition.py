@@ -422,3 +422,18 @@ def test_a_narrow_host_shows_every_kept_detector_column_whole(tmp_path, width):
         assert not cut, cut
     finally:
         app.close()
+
+
+def test_a_measured_g_factor_shows_four_decimals_and_keeps_all_of_them(tmp_path):
+    """The setup step of the burst example showed "1.1464659651223923"."""
+    measured = 1.1464659651223923
+    model = definition()
+    name = next(iter(model.data["detectors"]))
+    model.data["detectors"][name].update(g_factor=measured, l1=0.0308, l2=0.0)
+    page = ChannelDefinitionWidget(model=model)
+    row = next(r for r in page.detector_rows() if r["id"] == name)
+    assert (row["g"], row["l1"], row["l2"]) == ("1.1465", "0.0308", "0.0")
+    page.edit_detector(row, "g", row["g"])  # Enter without a change
+    assert model.data["detectors"][name]["g_factor"] == measured
+    page.edit_detector(row, "g", "1.23456")
+    assert model.data["detectors"][name]["g_factor"] == 1.23456 and row["g"] == "1.2346"

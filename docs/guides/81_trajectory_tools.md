@@ -246,7 +246,7 @@ dipoles enabled; the figure uses τ0 = 4 ns. A second example is
 `test/data/atomic_coordinates/trajectory/hgbp1/`. The distance, orientation and
 rate are checked directly from coordinates.
 
-Open the same panel as a standalone native window:
+Open the same panel as a window of its own:
 
 ```bash
 csg_traj_fret_analysis --size 1200x800

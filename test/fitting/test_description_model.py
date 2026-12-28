@@ -250,7 +250,7 @@ def test_the_editor_is_derived_from_the_description():
     }
     assert {p.canonical_id for p in model.instrument.visible_parameters()} <= shown
     labels = [getattr(s, "label", None) for s in spec.flat_sections()]
-    assert "IRF" in labels and "Type" in labels
+    assert "IRF" in labels and "Convolve" in labels
 
 
 def test_the_view_reproduces_the_classic_lifetime_model_with_its_irf_preparation():
@@ -466,6 +466,43 @@ def test_the_polarized_view_reproduces_the_classic_anisotropy(polarization, code
         port.fixed = held
     model.update()
     np.testing.assert_allclose(model.y, reference, rtol=1e-9, atol=1e-9)
+
+
+def _component_view(family: str):
+    x = _axis()
+    y = 2000.0 * np.exp(-x / 4.0) + 1.0
+    data = chisurf.core.data.DataCurve(x=x, y=y, ey=np.sqrt(y))
+    fit = fitting.Fit(model_class=for_family(family), data=data)
+    fit.xmin, fit.xmax = 0, N
+    assert fit.model.problem is not None, fit.model.missing
+    return fit, fit.model
+
+
+def _count(model, group: str) -> int:
+    return model._component_counts(model.problem, model.structure).get(group, 0)
+
+
+def test_removing_a_rotation_leaves_the_donor_lifetimes_alone():
+    """It tried one donor lifetime fewer first: that raised and left the model without a donor."""
+    fit, model = _component_view("tcspc_fret_gaussian")
+    assert model.change_components("rotations", +1) and _count(model, "rotations") == 2
+    assert model.change_components("rotations", -1) and _count(model, "rotations") == 1
+    assert _count(model, "donor") == 1
+    fit.update()
+    assert np.ptp(np.asarray(model.y)) > 0
+
+
+def test_a_group_with_a_fixed_limit_says_so_before_it_is_pressed():
+    """The polarised decay has at most two rotations; its lifetimes have no limit."""
+    _fit, model = _component_view("tcspc_polarized")
+    assert model.add_refusal("rotations") == "" and model.add_refusal("lifetimes") == ""
+    assert model.change_components("rotations", +1)
+    assert model.add_refusal("rotations") == "This model has at most 2 rotations."
+    assert not model.change_components("rotations", +1) and _count(model, "rotations") == 2
+    for _ in range(4):
+        assert model.add_refusal("lifetimes") == ""
+        assert model.change_components("lifetimes", +1)
+    assert _count(model, "lifetimes") == 5
 
 
 @pytest.mark.parametrize("reverse", [False, True])

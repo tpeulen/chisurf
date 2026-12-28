@@ -16,6 +16,7 @@ from emtk.file_dialog import FileDialog
 from emtk.i18n import mark, tr
 from emtk.view_form import FormState, draw_form
 
+from chisurf.core.support.messages import error_line
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
 from chisurf.plugins.core.formats import read_vv_vh
 from chisurf.plugins.emtk_layout import (
@@ -25,6 +26,7 @@ from chisurf.plugins.emtk_layout import (
     button_row,
     labelled,
     layout_spec,
+    tool_header,
     window_size,
 )
 from chisurf.plugins.microscopy.imaging_emtk.path_list import PathListView
@@ -34,6 +36,8 @@ from .client import VvVhGFactorClient
 from .model import GFactorModel
 
 HERE = Path(__file__).parent
+#: More curves than this and the legend covers them: it is left out.
+MAX_LEGEND = 8
 DISPLAY = ("show_fast", "show_slow", "show_sample", "show_raw", "show_corrected", "log_y")
 
 
@@ -190,7 +194,7 @@ class GFactorApp(TourTarget, ImApp):
                 on_complete()
 
         return self.job.start(
-            work, publish, lambda exc: setattr(self.model, "message", f"Error: {exc}")
+            work, publish, lambda exc: setattr(self.model, "message", error_line(exc))
         )
 
     def load(self, path, slow=False, sample=False):
@@ -271,7 +275,7 @@ class GFactorApp(TourTarget, ImApp):
             lambda result: setattr(
                 self.model, "message", f"Archived calibration {result['calibration_id']}"
             ),
-            lambda exc: setattr(self.model, "message", f"Error: {exc}"),
+            lambda exc: setattr(self.model, "message", error_line(exc)),
         )
 
     def add_batch(self, paths):
@@ -339,6 +343,14 @@ class GFactorApp(TourTarget, ImApp):
         m = self.model
         m.busy = self.job.running
         busy = self.job.running or self.dialog is not None
+        tool_header(
+            self,
+            example=self.load_example,
+            example_tip=tr(
+                "Load simulated references with a known G of 1.2: a fast dye, a slow protein and two batch decays."
+            ),
+            enabled=not busy,
+        )
         self.draw_input(
             "reference",
             mark("Reference standard"),
@@ -353,17 +365,6 @@ class GFactorApp(TourTarget, ImApp):
         )
         pressed = button_row(
             [
-                {
-                    "label": action_caption("example"),
-                    "key": "load_example",
-                    "enabled": not busy,
-                    "tip": action_tooltip(
-                        "example",
-                        tr(
-                            "Load simulated references with a known G of 1.2: a fast dye, a slow protein and two batch decays."
-                        ),
-                    ),
-                },
                 {
                     "label": "Batch ->",
                     "key": "open_batch",
@@ -388,14 +389,10 @@ class GFactorApp(TourTarget, ImApp):
                     "enabled": self.job.running,
                     "tip": "Discard the pending result; an archival already running may finish.",
                 },
-                {"label": action_caption("help"), "key": "help", "tip": action_tooltip("help")},
-                {"label": action_caption("guide"), "key": "guide", "tip": action_tooltip("guide")},
             ],
             remember=self.remember,
         )
-        if pressed == "load_example":
-            self.load_example()
-        elif pressed == "open_batch":
+        if pressed == "open_batch":
             self.model.open_batch()
             self.docks.focus("batch")
         elif pressed == "export":
@@ -409,10 +406,6 @@ class GFactorApp(TourTarget, ImApp):
             self.archive()
         elif pressed == "stop":
             self.job.stop()
-        elif pressed == "help":
-            self.help.show()
-        elif pressed == "guide":
-            self.guide.start()
 
         self.form("references", m)
         status_msg = m.message or "Load reference standard VV/VH decay(s) for calibration."
@@ -765,12 +758,13 @@ class GFactorApp(TourTarget, ImApp):
         ):
             im.text_wrapped(tr("Load a VV/VH decay (button, or drop a file on the window)."))
             return
-        if implot.begin_plot("##vvvh", (-1, -1)):
+        series = self.series(selected_idx=self.plot_decay_idx)
+        shown = 2 * int(self.show_raw) + 2 * int(self.show_corrected)
+        if implot.begin_plot("##vvvh", (-1, -1), self._legend_flags(series, shown)):
             implot.setup_axes("TAC bin", "Counts")
-            implot.setup_legend(implot.LOCATION_NORTH_EAST)
+            implot.setup_legend()
             if self.log_y:
                 implot.setup_axis_scale(implot.AXIS_Y1, implot.SCALE_LOG10)
-            series = self.series(selected_idx=self.plot_decay_idx)
             vectors = [
                 v[k]
                 for _, v in series
@@ -830,6 +824,18 @@ class GFactorApp(TourTarget, ImApp):
             }
             implot.end_plot()
 
+    @staticmethod
+    def _legend_flags(series, per_decay: int) -> int:
+        """No legend when the overlay has more curves than a legend can name without covering
+        them; a line above the plot says how to name one."""
+        curves = per_decay * sum(1 for _, data in series if data)
+        if curves <= MAX_LEGEND:
+            return 0
+        im.text_disabled(
+            tr("{n} curves: choose one under Decay to see its names.").format(n=curves)
+        )
+        return implot.FLAGS_NO_LEGEND
+
     def draw_anisotropy(self, box):
         if (
             self.model.fast is None
@@ -856,10 +862,11 @@ class GFactorApp(TourTarget, ImApp):
         _, self.show_corrected = im.checkbox(tr("Corrected r(t)"), self.show_corrected)
         im.set_item_tooltip(tr("Show or hide corrected anisotropy trace."))
         im.new_line()
-        if implot.begin_plot("##anisotropy", (-1, -1)):
+        aniso_series = self.series(selected_idx=self.plot_aniso_decay_idx)
+        shown = int(self.show_raw) + int(self.show_corrected)
+        if implot.begin_plot("##anisotropy", (-1, -1), self._legend_flags(aniso_series, shown)):
             implot.setup_axes("TAC bin", "Anisotropy r(t)")
-            implot.setup_legend(implot.LOCATION_NORTH_EAST)
-            aniso_series = self.series(selected_idx=self.plot_aniso_decay_idx)
+            implot.setup_legend()
             max_len = 1
             for _, data in aniso_series:
                 if data and "time" in data:
@@ -936,10 +943,13 @@ class GFactorApp(TourTarget, ImApp):
         im.set_item_tooltip(tr("Show horizontal baseline for calibrated detector G-factor."))
         im.new_line()
 
-        if implot.begin_plot("##vvvh_ratio_plot", (-1, -1)):
+        ratio_series = self.series(selected_idx=self.plot_ratio_decay_idx)
+        shown = int(self.show_ratio_raw) + int(self.show_ratio_corrected)
+        if implot.begin_plot(
+            "##vvvh_ratio_plot", (-1, -1), self._legend_flags(ratio_series, shown)
+        ):
             implot.setup_axes("TAC bin", "VV / VH Ratio")
-            implot.setup_legend(implot.LOCATION_NORTH_EAST)
-            ratio_series = self.series(selected_idx=self.plot_ratio_decay_idx)
+            implot.setup_legend()
 
             max_len = 1
             for _, data in ratio_series:
@@ -1088,7 +1098,7 @@ class GFactorApp(TourTarget, ImApp):
         self._closed = True
         publish = (
             not self.job.running
-            and not self.model.message.startswith("Error:")
+            and not self.model.message.startswith(("Error:", "Unexpected error"))
             and self.model.g_factor is not None
             and np.isfinite(self.model.g_factor)
             and self.model.g_factor > 0
@@ -1108,7 +1118,7 @@ def _files(app: GFactorApp, payload: dict, key: str) -> list[str]:
     try:
         return vv_vh_files(addresses)
     except Exception as exc:  # noqa: BLE001 - shown to the user
-        app.model.message = f"Error: {exc}"
+        app.model.message = error_line(exc)
         return []
 
 

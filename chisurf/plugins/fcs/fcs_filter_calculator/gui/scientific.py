@@ -21,6 +21,7 @@ from chisurf.core.fluorescence.decay import (
     sample_decay_shot_noise,
     scattered_light_decay_pattern,
 )
+from chisurf.core.support.messages import plain_message
 
 from ..api import FilterResult, compute_filters, synthetic_component_decay
 from .decay_io import load_vector
@@ -739,19 +740,13 @@ class ScientificOperations:
         ext = path.suffix.lower()
         routing_histograms = {}
         if ext in (".spc", ".ptu", ".ht3", ".tttr"):
-            import tttrlib
-
             try:
-                if ext == ".spc":
-                    try:
-                        data = tttrlib.TTTR(str(path), "SPC-130")
-                    except Exception:
-                        data = tttrlib.TTTR(str(path))
-                else:
-                    data = tttrlib.TTTR(str(path))
                 from chisurf.plugins.core.formats.photon_views import photons_only
+                from chisurf.plugins.core.formats.staging import open_tttr
 
-                data = photons_only(data)
+                # SPC-130 only for a file that does not name its format itself
+                routine = "SPC-130" if ext == ".spc" else None
+                data = photons_only(open_tttr(str(path), routine, apply_lut=False))
                 header = data.get_header()
                 try:
                     n_tac = header.number_of_micro_time_channels
@@ -770,7 +765,7 @@ class ScientificOperations:
                     np.add.at(hist, microtimes[mask], 1)
                     routing_histograms[int(rch)] = hist
             except Exception as e:
-                logging.warning(f"Error loading routing channels from {path.name}: {e}")
+                raise ValueError(f"{path.name}: {plain_message(e)}") from e
         return routing_histograms
 
     def _load_and_sum_vectors(self, paths: list[pathlib.Path], chs: list[str] | None) -> np.ndarray:

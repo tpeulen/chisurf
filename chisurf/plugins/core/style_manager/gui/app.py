@@ -15,7 +15,13 @@ from emtk.i18n import tr
 from emtk.widgets.text_editor import Language, TextEditor
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
-from chisurf.plugins.emtk_layout import action_button, window_size
+from chisurf.plugins.emtk_layout import (
+    action_button,
+    captioned,
+    path_line,
+    tool_header,
+    window_size,
+)
 
 
 class StyleManagerModel:
@@ -505,11 +511,15 @@ class StyleManagerApp(ImApp):
 
     def _draw_main(self):
         m = self.model
+        tool_header(self)
         wide_toolbar = im.get_content_region_avail()[0] >= 500
         choices = [path.name for path in m.files]
         selected = m.files.index(m.current_file) if m.current_file in m.files else -1
-        im.set_next_item_width(max(160, min(320, im.get_content_region_avail()[0] - 120)))
-        changed, index = im.combo("Style File", selected, choices)
+        im.align_text_to_frame_padding()
+        im.text_unformatted(tr("Style file"))
+        im.same_line()
+        im.set_next_item_width(max(160, min(320, im.get_content_region_avail()[0])))
+        changed, index = im.combo("##Style File", selected, choices)
         im.set_item_tooltip(
             tr("Browse the editable style sheets copied to your user settings directory")
         )
@@ -561,15 +571,11 @@ class StyleManagerApp(ImApp):
             tr("Confirm deletion of user custom style files and restore packaged defaults")
         )
         self._remember("reset_styles")
-        im.same_line()
-        if action_button("guide"):
-            self.tour.start()
-        self._remember("guide")
-        im.same_line()
-        if action_button("help"):
-            self.help_window.show()
-        self._remember("help")
-        im.text_wrapped(str(m.current_file or "No style selected") + (" *" if m.modified else ""))
+        path_line(
+            m.current_file,
+            "{name} *" if m.modified else "{name}",
+            tr("No style selected"),
+        )
         im.text_wrapped(m.status)
         avail = im.get_content_region_avail()
         preview_w = max(200.0, min(340.0, avail[0] * 0.38)) if avail[0] >= 560 else 0.0
@@ -616,7 +622,9 @@ class StyleManagerApp(ImApp):
         if self.new_visible:
             im.set_next_window_size((480, 190), im.Cond.FIRST_USE_EVER)
             if im.begin("New style"):
-                _, self.new_name = im.input_text("File name", self.new_name)
+                _, self.new_name = captioned(
+                    im.input_text, "File name", self.new_name, group="new style"
+                )
                 im.set_item_tooltip(
                     tr(
                         "Enter a file name; .css is added automatically and directory components are rejected"

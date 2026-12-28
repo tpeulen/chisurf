@@ -12,6 +12,7 @@ from emtk import im
 from emtk.file_dialog import FileDialog
 
 from chisurf.core.support.i18n import tr
+from chisurf.core.support.messages import plain_message, short_address
 from chisurf.emtk.idle import RestsWhenIdle
 from chisurf.plugins.tttr.workspace_io import NamedWorkspaceInput, register_outputs
 
@@ -88,7 +89,7 @@ class SplitterController:
         if self.job.running:
             return
         if not container_of(str(path)).is_file():
-            self.message = f"Could not load {path}: file does not exist"
+            self.message = f"Could not read {short_address(path)}: the file does not exist."
             return
         kind = self._model.tttr_type
         self.source_uid = str(source or "")
@@ -101,7 +102,11 @@ class SplitterController:
             self.message = ""
 
         self.job.start(
-            work, publish, lambda exc: setattr(self, "message", f"Could not load {path}: {exc}")
+            work,
+            publish,
+            lambda exc: setattr(
+                self, "message", f"Could not read {short_address(path)}. {plain_message(exc)}"
+            ),
         )
 
     def _run(self):
@@ -122,13 +127,15 @@ class SplitterController:
             self.run_progress = int(percent)
 
         def publish(output):
-            self.message = f"Complete: {output}"
+            n = len(snapshot.last_written)
+            files = "1 file" if n == 1 else f"{n} files"
+            self.message = f"Written {files} to {short_address(output)}."
             self.run_running = False
             self.run_progress = 100
             register_outputs(snapshot.last_written, result_of=self.source_uid)
 
         def error(exc):
-            self.message = f"Split failed: {exc}"
+            self.message = f"Split failed: {plain_message(exc)}"
             self.run_running = False
 
         self.job.start(lambda: snapshot.do_split(progress_cb=progress), publish, error)

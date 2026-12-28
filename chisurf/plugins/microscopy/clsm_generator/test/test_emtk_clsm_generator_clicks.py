@@ -127,9 +127,21 @@ def test_lifetime_maps_picked_from_the_workspace_then_select_remove_clear_and_de
     assert ui.app.model.lifetime_paths == []
 
 
-def test_generate_without_inputs_gives_the_reason_and_save_is_greyed(ui):
+def test_the_example_brings_both_maps_and_the_next_step(ui):
+    assert not ui.app.model.can_generate()[0]
+    ui.click("load_example")
+    assert ui.app.model.can_generate() == (True, "")
+    assert ui.shown("press Generate") and ui.shown("clsm_example_intensity.npy")
+    ui.click("load_example")  # again: the same two maps, not a second detector
+    assert len(ui.app.model.lifetime_paths) == 1
+
+
+def test_generate_without_inputs_is_greyed_and_names_the_missing_map(ui, maps):
     ui.click("Generate")
-    assert ui.shown("Load an intensity image")
+    assert not ui.app.job.busy
+    assert "intensity map" in ui.app.model.can_generate()[1]
+    pick(ui, "intensity", maps["intensity"])
+    assert "lifetime map" in ui.app.model.can_generate()[1]
     ui.click("Save photon stream")
     assert not ui.dialog_open
 
@@ -238,10 +250,10 @@ def test_settings_round_trip_through_the_dialogs(loaded, tmp_path):
 
 
 def test_help_guide_and_the_tour_is_walked(ui, maps):
-    ui.click("Help")
+    ui.click("help")
     assert ui.app.help_window.open
     ui.press_text(help_close_caption(), nth=-1)
-    ui.click("Guide")
+    ui.click("guide")
     assert ui.app.tour.active
     steps = len(ui.app.tour.steps)
     for _ in range(steps * 4):

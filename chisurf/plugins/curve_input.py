@@ -90,14 +90,23 @@ class CurveInput(WorkspaceInputMixin):
         return self._found
 
     def draw(self, rects: dict | None = None, on_used: Callable | None = None) -> None:
-        """Draw the section; its control rects go into *rects* (a guided tour's targets)."""
+        """Draw the section; its control rects go into *rects* (a guided tour's targets).
+
+        Without a table (no saved setting in the workspace: one line says so) the line is what the
+        tour points at.
+        """
+        from emtk import im
         from emtk.view_form import draw_form
 
         if on_used is not None:
             self.form.on_used = on_used
             self.workspace_input_on_used = on_used
         self.form.rects.clear()
+        x, top = im.get_cursor_screen_pos()
+        width = im.get_content_region_avail()[0]
         draw_form(self.spec, self, self.form)
+        height = max(im.get_cursor_screen_pos()[1] - top, 1.0)
+        self.form.rects.setdefault("workspace_input_rows", (x, top, width, height))
         if rects is not None:
             rects.update(self.form.rects)
 

@@ -290,3 +290,26 @@ def test_a_container_ignores_the_vendor_routine_of_its_setup(tmp_path):
     contained = staging.open_tttr(str(pto), "SPC-130", cache=False)
     assert len(contained) == len(vendor)
     assert np.array_equal(np.asarray(contained.macro_times), np.asarray(vendor.macro_times))
+
+
+def test_a_file_that_names_its_format_is_read_as_that(tmp_path):
+    """A setup nobody saved says SPC-130; a PTU file read so gave photons nobody measured."""
+    ptu, spc = tmp_path / "a.ptu", tmp_path / "a.spc"
+    ptu.write_bytes(b"PQTTTR\0\0" + bytes(64))
+    spc.write_bytes(bytes(64))
+    assert staging.names_other_format(ptu, "SPC-130") and staging.names_other_format(spc, "PTU")
+    assert not staging.names_other_format(ptu, "PTU") and not staging.names_other_format(ptu, None)
+    assert not staging.names_other_format(spc, "SPC-130")
+    # which of the SPC record layouts it is, the file cannot say: the setup's word counts
+    assert not staging.names_other_format(spc, "SPC-600_256")
+
+
+def test_the_photons_do_not_depend_on_a_wrong_format_of_the_setup(tmp_path):
+    pytest.importorskip("tttrlib")
+    from chisurf.plugins.tttr.tttr_image_browser.demo import make_demo
+
+    scan = sorted(pathlib.Path(make_demo(tmp_path)).glob("*.ptu"))[0]
+    right = staging.open_tttr(scan, "PTU", cache=False)
+    wrong = staging.open_tttr(scan, "SPC-130", cache=False)
+    assert len(right) == len(wrong) > 0
+    assert (right.macro_times == wrong.macro_times).all()

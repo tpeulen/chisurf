@@ -34,6 +34,7 @@ def test_titration_integer_fields_step_and_float_fields_take_typing(drv):
     model.n_populations = 6
     step_name(drv, "n_populations", keys.KEY_UP)
     assert model.n_populations == 6, "the population count is clamped to the form's maximum"
+    assert drv.drawn("Hill") and not drv.drawn("hill"), "the isotherm has a name, not a code"
     drv.click_text("> Burst filters")
     model.min_photons = 0
     step_name(drv, "min_photons", keys.KEY_DOWN)

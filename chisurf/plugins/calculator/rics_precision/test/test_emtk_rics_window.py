@@ -118,7 +118,7 @@ def test_predict_gives_the_engines_numbers(app, tmp_path):
         ROWS[0]["line"],
         ROWS[0]["error"],
         ROWS[-2]["frame"],
-        "Dwell [µs]",
+        "Dwell (µs)",
         STATUS,
     ):  # the table cells and the verdict
         assert text in painter.strings, text
@@ -315,7 +315,7 @@ def test_draws_empty_populated_and_failed(app, size):
     painter = _draw(app, size)
     assert "Predict" in painter.strings and "Export CSV" in painter.strings
     assert app.model.status in painter.strings  # the initial hint
-    assert "Dwell [µs]" in painter.strings  # the table header, no rows
+    assert "Dwell (µs)" in painter.strings  # the table header, no rows
     _small(app)
     rows, status, _csv = expected(app.model)
     app.predict()

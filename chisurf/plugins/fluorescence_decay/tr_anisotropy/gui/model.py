@@ -10,6 +10,7 @@ from emtk.i18n import mark
 
 from chisurf.core.data import DataCurve
 from chisurf.core.experiments.tcspc.reader import TCSPCReader
+from chisurf.core.support.messages import error_line
 
 from ..core import spectra
 from ..core.native_fits import create_linked_fits
@@ -140,11 +141,16 @@ class NativeAnisotropyModel(AnisotropyViewModel):
         self.apply_region(self.region_lb, self.region_ub)
 
     def step_complete(self, index):
-        """The wizard's check marks: Data needs the files, Components needs both spectra, the rest are always ticked."""
-        if index == 1:
-            return self.data_ready
+        """The wizard's check marks: a step is ticked once the files are chosen and it has what the
+        fits need of it. The introduction has nothing to finish."""
+        if index == 0 or not self.data_ready:
+            return False
+        if index == 2:
+            return self.data["irf_vv_bg_norm"] is not None
         if index == 4:
             return self.components_ready
+        if index == 5:
+            return bool(self.fit_groups)
         return True
 
     def error(self, action, *args):
@@ -152,7 +158,7 @@ class NativeAnisotropyModel(AnisotropyViewModel):
         try:
             return action(*args)
         except Exception as exc:  # noqa: BLE001
-            self.status = f"Error: {exc}"
+            self.status = error_line(exc)
             return None
 
     def _pairs(self):
@@ -180,7 +186,7 @@ class NativeAnisotropyModel(AnisotropyViewModel):
         self.rotation_spectrum = [[0.3, 1.0]]
         self.status = (
             f"Example loaded: lifetime {DEMO['tau_ns']} ns, rotation {DEMO['rho_ns']} ns, "
-            f"r0 {DEMO['r0']}. Press Load / reload data."
+            f"r0 {DEMO['r0']}. Press Next, then Load / reload data."
         )
         self.notify("refresh")
 

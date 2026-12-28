@@ -13,10 +13,11 @@ from emtk.i18n import tr
 from emtk.view_form import draw_form
 
 from chisurf.core.fluorescence.excitation import WindowsPreflightMixin
+from chisurf.core.support.messages import error_line, short_address
 from chisurf.emtk.channel_definition import ChannelDefinitionWidget
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
 from chisurf.emtk.idle import RestsWhenIdle
-from chisurf.plugins.emtk_layout import action_button
+from chisurf.plugins.emtk_layout import action_button, tool_header
 
 from .. import _find_tttr_by_stem, convert_bid_file
 
@@ -299,7 +300,7 @@ class BidToAnalysisApp(RestsWhenIdle, ImApp, TourTarget):
                 row["status"] = "Done"
                 messages.append(f"Processed {row['bid']} → {output}")
             except Exception as error:
-                row["status"] = f"Error: {error}"
+                row["status"] = error_line(error)
                 messages.append(f"{row['bid']}: {error}")
         return rows, messages
 
@@ -321,7 +322,7 @@ class BidToAnalysisApp(RestsWhenIdle, ImApp, TourTarget):
                         "{n} excitation-window warnings: see the conversion log."
                     ).format(n=len(warned))
             except Exception as error:
-                self.status = f"Error: {error}"
+                self.status = error_line(error)
             self.messages.append(self.status)
             self.future = None
             self.running = False
@@ -359,37 +360,44 @@ class BidToAnalysisApp(RestsWhenIdle, ImApp, TourTarget):
             self.remember(key)
 
     def draw_files(self, box):
-        im.begin_disabled(self.running)
-        if action_button(
-            "example",
-            tooltip=tr(
+        tool_header(
+            self,
+            example=self.load_example,
+            example_tip=tr(
                 "Queue a simulated photon stream with six known bursts and its BID selection."
             ),
-        ):
-            self.load_example()
-            self.tour.notify_used("load_example")
-        self.remember("load_example")
+            enabled=not self.running,
+        )
+        im.begin_disabled(self.running)
         self.input_form.rects.clear()
         draw_form(self.input_spec, self.input, self.input_form)
         self.item_rects.update(self.input_form.rects)
-        for label, tip, action, key in [
-            (tr("Clear"), tr("Remove all queued selections and log entries."), self.clear, "clear"),
-        ]:
-            self.button(label, tip, action, key, role="danger" if key == "clear" else None)
-            im.same_line()
+        first = tr("Pick photon streams in the Input section first.")
+        im.begin_disabled(not self.rows)
         self.button(
             tr("Process"),
             tr(
                 "Convert each selection with its inferred TTTR and current detector setup; "
                 "preserve BID provenance."
-            ),
+            )
+            if self.rows
+            else first,
             self.process,
             "process",
             role="primary",
         )
+        im.same_line()
+        self.button(
+            tr("Clear"),
+            tr("Remove all queued selections and log entries.") if self.rows else first,
+            self.clear,
+            "clear",
+            role="danger",
+        )
+        im.end_disabled()
         im.text_wrapped(
             tr(
-                "Output: the measurement's container in the project -- the original BID "
+                "Output: the measurement's container in the project: the original BID "
                 "and its burst table, with provenance; it appears under its photon stream "
                 "in the Datasets workspace. Legacy formats are exported from it by the "
                 "legacy export plugin."
@@ -415,7 +423,9 @@ class BidToAnalysisApp(RestsWhenIdle, ImApp, TourTarget):
                 im.table_next_row()
                 for key in ("bid", "tttr", "output"):
                     im.table_next_column()
-                    im.text_wrapped(row[key] or (tr("TTTR not found") if key == "tttr" else ""))
+                    im.text_wrapped(
+                        short_address(row[key]) or (tr("TTTR not found") if key == "tttr" else "")
+                    )
                     im.set_item_tooltip(row[key] or tr("Not yet generated."))
                     if key == "output":
                         if im.small_button(tr("Remove") + f"##bid{index}"):
@@ -429,17 +439,12 @@ class BidToAnalysisApp(RestsWhenIdle, ImApp, TourTarget):
         im.end_disabled()
         if action_button(
             "cancel",
-            tooltip=tr(
-                "Stop before the next file; let the current conversion finish consistently."
-            ),
+            enabled=self.running,
+            tooltip=tr("Stop before the next file; the current conversion finishes.")
+            if self.running
+            else tr("Nothing is running; a conversion in progress can be stopped here."),
         ):
             self.cancel.set()
-        im.same_line()
-        if action_button("guide"):
-            self.start_guide()
-        im.same_line()
-        if action_button("help"):
-            self.help_window.show()
         im.text_wrapped(self.status)
         self.remember("status")
 

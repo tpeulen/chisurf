@@ -80,6 +80,11 @@ Two subtleties that are silent if you get them wrong:
 * **A TAC records a channel's left edge**, not the arrival inside it. Because an
   exponential is memoryless, that offset has the same distribution in every channel
   and therefore subtracts *exactly* — it is not a half-channel approximation.
+  The response is a histogram over the same channels. The sum of two delays that
+  were each rounded down is on average half a channel less than the rounded sum,
+  so the predicted mean delay is early by about half a channel: 0.024 ns for
+  channels of 50 ps, measured against sampled photons. For channels of a few
+  picoseconds this is far below the width of a bin.
 
 ### 3. Everything is fitted in raw observable space
 
@@ -124,8 +129,9 @@ miss because one half genuinely is `f`:
   A high-FRET state can occupy most of a burst while contributing almost none of
   the donor photons whose mean delay is plotted. For a burst split evenly between
   an `E = 0.2` and an `E = 0.8` state, **80 %** of the donor photons come from the
-  low-FRET state, not half — and the predicted mean delay is 2.72 ns rather than
-  2.00 ns, three to four times the width of a micro-time bin.
+  low-FRET state, not half. With a donor lifetime of 4 ns without transfer the
+  predicted mean delay is 2.72 ns and not 2.00 ns, three to four times the width
+  of a micro-time bin.
 
 Weighting the micro times by `f` puts the dynamic bridge too far toward short
 lifetimes, which a fit then compensates with the exchange rate. ChiSurf did this
@@ -138,6 +144,12 @@ It is computed deterministically, by propagating the joint distribution over
 (state, occupation counts) with the exact one-slice transition matrix. Sampling
 paths instead would put Monte-Carlo noise into the objective, and an optimizer
 chases noise.
+
+Against 200 000 sampled paths the mean and the variance of the time share agree
+within 0.2 % at about one transition per window, and within 1.2 % at fourteen.
+The share of bursts that never switch comes out 3 to 5 % too high at about one
+transition per window (0.415 where the exact value is 0.402), because a
+transition can only happen between two slices.
 
 The discretization has to resolve the transitions *within* the burst, not the burst:
 at 300 transitions per burst a 64-step grid reports a spread ~50% too wide, and that
@@ -162,6 +174,12 @@ them is a real error:
   a genuine *lifetime distribution* — $I(t) = \int \mathrm{d}R\, p(R)\, e^{-t/\tau(R)}$;
 * a burst is long compared with linker sampling, so the burst's efficiency is the
   $p(R)$-average — $E = \int \mathrm{d}R\, p(R)\, E(R)$.
+
+The distance of a state (`R1`, `R2`, ...) is $d$, the distance between the two
+mean positions. The mean of the distance is larger: 50.7 Å for $d$ = 50 Å and
+$\sigma$ = 6 Å, 33.3 Å for $d$ = 30 Å and $\sigma$ = 10 Å. The efficiency of the
+state is the average over $p(R)$, 0.541 in the first case where $E(d)$ is 0.559
+($R_0$ = 52 Å).
 
 Averaging the efficiency first and quenching once gives the wrong decay shape;
 averaging the decay to a single lifetime gives the wrong efficiency. Together they
@@ -215,10 +233,10 @@ exchange for a 0.1 ms one. Fitting the same molecule in each
 
 | regime | true rate | fitted | bursts between the states |
 |---|---|---|---|
-| static | 0 s⁻¹ | 0 s⁻¹ | 0.3% |
-| slow | 50 s⁻¹ | 68 s⁻¹ | 3.6% |
-| intermediate | 1500 s⁻¹ | 1511 s⁻¹ | 36.4% |
-| fast | 60000 s⁻¹ | 43855 s⁻¹ | 79.7% |
+| static | 0 s⁻¹ | 37 s⁻¹ | 1.9% |
+| slow | 50 s⁻¹ | 80 s⁻¹ | 3.4% |
+| intermediate | 1500 s⁻¹ | 1474 s⁻¹ | 29.1% |
+| fast | 60000 s⁻¹ | 62960 s⁻¹ | 75.3% |
 
 The last column is the signal. Slow exchange leaves the gap between the two states
 empty; fast exchange puts everything in it, because the states have merged into
@@ -230,9 +248,11 @@ histogram barely constrains how rarely it happens; far above, every burst report
 the same average, so it barely constrains how often. That is the physics, and it is
 worth knowing before quoting a rate from either extreme.
 
-The one result that is sharp everywhere is the negative: **static data returns no
-exchange.** A model that produced a finite rate there would be reporting dynamics
-from static heterogeneity, which is the failure the whole design is arranged around.
+**A small rate is not evidence of exchange.** The static sample returns 37 s⁻¹ and
+the slow one 80 s⁻¹ for 50 s⁻¹: with bursts of 2 ms both are below 0.2 transitions
+per burst, and the histogram cannot tell them from each other or from none. Read a
+fitted rate below about a tenth of the inverse burst duration as "no exchange
+seen", and compare the fit with the same model without exchange.
 
 ## Three sources, one model
 
@@ -391,6 +411,106 @@ This was shared by chisurf's closed-form path and by a transcribed Sim2D Monte
 Carlo built to check it — the reason those two agreed with each other while both
 were wrong. That Monte Carlo, and two other alternatives that were measured and
 lost, are recorded in the project's design notes.
+
+(concept-mfd-fitting-summary)=
+## Model summary
+
+The fit model **MFD 2D** predicts the two-dimensional histogram of the bursts over
+the proximity ratio $N_R/(N_G+N_R)$ and the mean delay of the green photons
+$\langle t\rangle$. It is computed in `chisurf/core/fluorescence/mfd/`.
+
+**Assumptions.**
+
+1. The number of photons of a burst and the time it spends in the green and in
+   the red channel are taken from the measured bursts, not from a model.
+2. A molecule is in one of a few states. Each state has a distance $d_s$ between
+   the mean dye positions; the dyes move around them with a common width
+   $\sigma$, fast compared with a burst and slow compared with the fluorescence
+   lifetime.
+3. Every photon of a burst chooses its channel independently. All states are
+   taken as equally bright; this is exact for $\gamma = 1 + \alpha$ without
+   direct excitation.
+4. The background of each channel is Poisson distributed with the mean rate
+   times the time of the burst in that channel.
+5. Exchange between the states is a Markov process that started long before the
+   burst.
+
+**Equations as computed.** With $p(R)$ of the section *The distance is
+distributed* and $E(R) = 1/(1+(R/R_0)^6)$:
+
+$$
+E_s = \int p_s(R)\,E(R)\,\mathrm{d}R,
+\qquad
+I_s(t) = \int p_s(R)\,e^{-t\,[1+(R_0/R)^6]/\tau_{D0}}\,\mathrm{d}R,
+$$
+
+$$
+p_s = \frac{\gamma E_s + \alpha(1-E_s) + \delta}{(1-E_s) + \gamma E_s + \alpha(1-E_s) + \delta},
+\qquad
+g_s = \frac{f_s(1-p_s)}{\sum_j f_j(1-p_j)} .
+$$
+
+A burst with $S$ photons that spends the shares $f_s$ of its time in the states
+has $N_R \sim \mathrm{Binomial}(S, \sum_s f_s p_s)$. Its mean green delay has the
+mean $\sum_s g_s \mu_s$ and a variance that falls as $1/N_G$; $\mu_s$ and the
+variance of one photon come from $I_s$ folded onto the laser period and convolved
+with the response of the green channel. The shares $f$ follow the law of the
+occupation times for the rate matrix and the window of the burst. The window is
+the one that the photons of the burst average over; it is shorter than the time
+from the first to the last photon (1.83 ms for 2.24 ms for 80 photons of a
+Gaussian transit).
+
+**Names in the program.**
+
+| Shown | Panel | Unit | At first | Meaning |
+| --- | --- | --- | --- | --- |
+| `R1`, `R2`, ... | **states** | Å | from the data | $d_s$, distance between the mean dye positions |
+| `x1`, `x2`, ... | **states** | 1 | from the data | relative share of the molecules in the state; `x1` is fixed |
+| `donorOnly` | **states** | 1 | from the data | share of the molecules without an active acceptor |
+| **Rate matrix** | | s⁻¹ | all 0 | rates between the states; all zero means no exchange |
+| `R0` | **calibration** | Å | 52, fixed | Förster radius |
+| `tauD0` | **calibration** | ns | from the data | donor lifetime without acceptor |
+| `tauA` | **calibration** | ns | 3, fixed | acceptor lifetime |
+| `alpha` | **calibration** | 1 | from the data | donor light in the acceptor channel, per donor photon |
+| `delta` | **calibration** | 1 | 0, fixed | acceptor light by direct excitation, per green photon of a donor-only molecule |
+| `gamma` | **calibration** | 1 | 1, fixed | detection efficiency times quantum yield, acceptor over donor |
+| `sigma` | **calibration** | Å | 6, fixed | width of the dye positions, $\sqrt{\sigma_D^2+\sigma_A^2}$ |
+
+**↺ Estimate start** sets the free parameters from the data again.
+
+**Objective and uncertainty.** The fit minimises the Poisson deviance between the
+measured and the predicted histogram; the predicted histogram is scaled to the
+number of bursts. Bins that hold bursts where the model predicts none are left
+out, and their share is reported. The curvature of this objective is not an
+uncertainty, and the program does not show error bars from it. Uncertainties come
+from `Mfd2DModel.bootstrap()`, which fits resampled sets of bursts, or from
+`Mfd2DModel.burstwise_score()`, the likelihood of every burst with all its
+photons.
+
+**Where it fails.**
+
+- States of different brightness ($\gamma \ne 1+\alpha$, or direct excitation):
+  the share of acceptor photons of a burst that switches is wrong, 0.39 instead
+  of 0.33 for $E$ = 0.2 and 0.8 at equal times and $\gamma$ = 0.5.
+- Rates far from one transition per burst: see the table above.
+- A response taken from photons outside bursts contains fluorescence of dim
+  molecules; `tauD0` absorbs the error (see below).
+- Coarse micro-time channels: the mean delay is predicted half a channel early.
+- Bursts with fewer green photons than the limit are cut from data and model
+  alike; shares read from the histogram understate states of high efficiency.
+
+**Checked.** Against samples and integrals written for this page: the distribution of the
+distance between two Gaussian clouds (mean 50.727 sampled, 50.721 program; $E$
+0.5410 and 0.5411); the lifetime spectrum of a state ($\langle\tau\rangle_x$
+1.8351 ns against 1.8354 ns; the same for `tauD0` 2.5 ns); the share of the
+acceptor channel for $\gamma$ 0.5 to 1.2, $\alpha$ up to 0.05 and $\delta$ up
+to 0.08 (to 10⁻¹⁶); the mean and variance of the recorded delay for lifetimes of
+0.5 to 8 ns in a period of 12.5 ns (3.4006 ns against 3.4023 ± 0.0015 ns sampled
+for 4 ns); the occupation times of two and three states; the variance of the time
+share as 80 photons of a transit see it (0.1479 against 0.1484 sampled at a
+relaxation rate of 1000 s⁻¹, where the time from first to last photon as window
+gives 0.1341). The table of the four regimes is the output of
+{src}`examples/mfd_dynamics_timescales.py`.
 
 ## Further reading
 

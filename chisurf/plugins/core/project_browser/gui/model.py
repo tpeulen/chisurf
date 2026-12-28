@@ -5,6 +5,9 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+from chisurf.core.project.storage import ProjectStorageError
+from chisurf.core.support.messages import error_line
+
 
 def current_context():
     import chisurf
@@ -39,6 +42,15 @@ def restore_fit_windows(payload):
     return restore_gui_from_fits(uids, payload.get("ui"))
 
 
+class NoProjectDatabase(ProjectStorageError):
+    """No project database is connected: a normal state, said in the status line without *Error*."""
+
+
+def status_of(exc: BaseException) -> str:
+    """The status line after *exc*."""
+    return str(exc) if isinstance(exc, NoProjectDatabase) else error_line(exc)
+
+
 class ProjectBrowserModel:
     def __init__(
         self,
@@ -69,15 +81,14 @@ class ProjectBrowserModel:
     def client(self):
         if self._client is None:
             from chisurf.core.project.storage import (
-                ProjectStorageError,
                 _real_client,
                 _settings,
                 select_backend,
             )
 
             if select_backend() != "mmfdb":
-                raise ProjectStorageError(
-                    "No real MMFDB is configured; use Save Project for a .cs.pto file"
+                raise NoProjectDatabase(
+                    "No project database is connected. File, Save project writes a .cs.pto file."
                 )
             self._client = _real_client(_settings(None))
         return self._client

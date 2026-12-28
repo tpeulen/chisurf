@@ -206,13 +206,15 @@ class ClsmViewModel:
         """Load a TTTR file and auto-fill markers detected from its header."""
         import tttrlib
 
+        from chisurf.plugins.core.formats.staging import open_tttr
+
         self.filename = filename
         # A file that names its own container (PTU, HT3, ...) opens as what it
         # is; the preset's type is for the ones that do not.
-        if tttrlib.inferTTTRFileType(str(filename)) >= 0:
-            self.tttr_data = tttrlib.TTTR(filename)
-        else:
-            self.tttr_data = tttrlib.TTTR(filename, self.setup.tttr_type)
+        named = tttrlib.inferTTTRFileType(str(filename)) >= 0
+        self.tttr_data = open_tttr(
+            filename, None if named else self.setup.tttr_type, apply_lut=False
+        )
         detected = setups.read_clsm_markers(self.tttr_data)
         if detected:
             if detected.get("frame_marker"):

@@ -218,6 +218,23 @@ def get_dye(name: str) -> dict[str, Any] | None:
     return copy.deepcopy(entry) if entry is not None else None
 
 
+def known_dye(name: str) -> dict[str, Any] | None:
+    """:func:`get_dye`, or the entry of the export ChiSurf ships when the configured database is absent.
+
+    For what only recognises a dye by its name (the kind of a file, a default lifetime): a database
+    on a drive that is not there must not keep a person from adding a measurement. A calibration that
+    takes its value from the database uses :func:`get_dye`, which refuses.
+    """
+    try:
+        return get_dye(name)
+    except ReferenceSourceUnavailable:
+        key = _normalized(name)
+        for entry in _entries_from_package():
+            if key in {_normalized(n) for n in (entry["name"], *(entry.get("aliases") or []))}:
+                return entry
+        return None
+
+
 def diffusion_coefficient_25C(name: str) -> float:
     """Return D(25 °C, water) in um²/s, or NaN for an unknown species."""
     entry = get_dye(name)

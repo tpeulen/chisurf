@@ -4,7 +4,7 @@ Each app reuses the view of :mod:`.app` (``AlexAlternationGui``, ``TitrationGui`
 Qt-free model (:mod:`.alternation_model`, :mod:`.titration_view_model`), and adds what the
 native hub needs: the export chooser drawn in the app (``emtk.file_dialog.FileDialog``), the background job's ``running``
 flag (Next waits for it), and frames while it runs. The files step is Burst Analysis's data step with the ALEX
-Suite's demo measurement under its proceed button.
+Suite's simulated measurement (the hub's *Load example*).
 """
 
 from __future__ import annotations
@@ -18,7 +18,6 @@ from emtk.i18n import tr
 
 from chisurf.plugins.burst.burst_analysis.gui.data_selection_app import BurstDataSelectionApp
 from chisurf.plugins.burst.burst_analysis.gui.setup_selection_app import BurstSetupSelectionApp
-from chisurf.plugins.emtk_layout import action_button
 
 from .alternation_model import AlexAlternationModel
 from .app import AlexAlternationApp, TitrationApp
@@ -82,7 +81,7 @@ class AlexSetupSelectionApp(BurstSetupSelectionApp):
 
 
 class AlexDataSelectionApp(BurstDataSelectionApp):
-    """Burst Analysis's data step, proceeding to the alternation step, with the demo measurement below."""
+    """Burst Analysis's data step, proceeding to the alternation step, with the simulated measurement *Load example* adds."""
 
     #: The ALEX Suite's own manifest ``accepts`` ``photons`` (its Files step).
     WORKSPACE_PLUGIN = "alex_suite"
@@ -93,33 +92,21 @@ class AlexDataSelectionApp(BurstDataSelectionApp):
 
     def load_example(self, folder: Path | None = None) -> Path:
         """Write the simulated µs-ALEX measurement (:mod:`..demo`) into the plugin cache and add it to the files."""
+        from chisurf.core.plugin.workspace_input import register_result
+
         from ..demo import make_demo
 
         path = make_demo(folder)
-        self.source.add_paths([path])
-        self.message = (
-            f"Demo µs-ALEX measurement written to {path} (simulated; the answer is known)."
+        # a dataset of the workspace first, as a dropped file: its analysis container is made there
+        dataset = register_result(str(path), kind="photons")
+        self.take_photons([path], [str(getattr(dataset, "unique_identifier", ""))])
+        self.message = tr(
+            "Example loaded: a simulated µs-ALEX measurement (100 µs alternation) of low FRET, "
+            "high FRET, donor-only and acceptor-only molecules."
         )
         if self.selected_index is None:
             self.selected_index = 0
         return path
-
-    def _draw_summary_extra(self) -> None:
-        im.separator()
-        im.text_wrapped(tr("No µs-ALEX measurement at hand?"))
-        if action_button("example"):
-            self.track("load_example")
-            try:
-                self.load_example()
-            except Exception as exc:  # noqa: BLE001 - shown in the window
-                self.message = f"Could not write the demo data: {exc}"
-        im.set_item_tooltip(
-            tr(
-                "Write a simulated µs-ALEX measurement (100 µs alternation, donor channel 0, acceptor channel 1; low FRET, "
-                "high FRET, donor-only and acceptor-only molecules) into this plugin’s generated-data folder and add it."
-            )
-        )
-        self.remember("load_example")
 
 
 # -- 3. Alternation ----------------------------------------------------------------------------------------- #

@@ -313,34 +313,6 @@ def test_the_docx_report_lists_rating_annotation_and_mosaic_per_file(photon_fold
 
 
 # 6. toolbar, hand-off, caches, drop ---------------------------------------------------------------------------------
-def test_next_hands_the_image_to_the_intensity_step(photon_folder):
-    from chisurf.plugins.tttr.tttr_image_browser.gui.app import TTTRImageBrowserApp
-
-    calls = []
-
-    class Coordinator:
-        def set_pipeline(self, **kw):
-            calls.append(["set_pipeline", {k: pathlib.Path(v).name for k, v in kw.items()}])
-
-        def goto_role(self, role):
-            calls.append(["goto_role", role])
-
-        def autorun_role(self, role):
-            calls.append(["autorun_role", role])
-
-    app = TTTRImageBrowserApp(coordinator=Coordinator())
-    app.model.open_folder(str(photon_folder))
-    app.model.select_file(str(photon_folder / "Leica_SP8.ptu"))
-    del calls[:]
-    app.next_step()
-    # picking already announced the selection; Next announces it once more, then moves on
-    assert calls == [
-        ["set_pipeline", {"source": "Leica_SP8.ptu"}],
-        ["goto_role", "pixel_intensity"],
-        ["autorun_role", "pixel_intensity"],
-    ]
-
-
 def test_clear_caches_removes_every_cache_folder(photon_folder):
     model = model_on(photon_folder)
     model.set_recursive(True)
@@ -376,6 +348,17 @@ def test_picked_images_open_their_folder_listing_exactly_them(photon_folder):
     assert not hasattr(model, "on_drop")
 
 
+def test_a_picked_image_without_photons_is_named(photon_folder):
+    """A TIFF of another image tool: the line says which file, and what the list shows instead."""
+    (photon_folder / "map.tif").write_bytes(b"II*\x00")
+    model = model_on(photon_folder)
+    model.open_files([str(photon_folder / "map.tif")])
+    listed = len(model.file_entries())
+    assert listed and model.status_line == (
+        f"map.tif is not a photon file. Listed are the photon files of its folder: {listed}."
+    )
+
+
 def test_every_toolbar_action_is_drawn():
     from emtk.testing import RecordingPainter
 
@@ -393,7 +376,6 @@ def test_every_toolbar_action_is_drawn():
         "Copy raw files",
         "TIFF",
         "DOCX",
-        "Next → Intensity",
         action_caption("help"),
     ):
         assert caption in strings, caption
@@ -412,14 +394,12 @@ def test_actions_are_greyed_until_they_can_act(photon_folder):
         "clear",
         "clear_caches",
         "select_all_files",
-        "next_step",
         "rate_1",
         "current_rating",
         "colormap",
         "level_low",
     ):
         assert not model.enabled(name), name
-    assert model.enabled("load_example")
     model.open_folder(str(photon_folder))
     assert (
         model.enabled("clear")
@@ -448,7 +428,7 @@ def test_actions_without_a_selection_say_so_and_ask_for_nothing(photon_folder):
 
     empty = ImageBrowserModel()
     empty.export_docx()
-    assert empty.dialog == "" and "Open a folder" in empty.status_line
+    assert empty.dialog == "" and "No image yet" in empty.status_line
 
 
 def test_an_action_asks_for_its_dialog(photon_folder):
@@ -651,9 +631,8 @@ def test_the_app_draws_empty_and_populated_at_both_sizes(size, photon_folder):
         empty = RecordingPainter()
         app.draw(empty, 0, 0, *size)
     assert (
-        "Open a folder with photon files (or drop one here) to see their detector-window mosaics."
-        in empty.strings
-        or any("Open a folder with photon files" in s for s in empty.strings)
+        "No image yet: pick one in the list on the left, or press Load example." in empty.strings
+        or any("No image yet" in s for s in empty.strings)
     )
     app.model.apply_setup_settings(two_detector_setup())
     app.model.open_folder(str(photon_folder))
@@ -666,7 +645,7 @@ def test_the_app_draws_empty_and_populated_at_both_sizes(size, photon_folder):
     assert any(s.startswith("G|G") for s in full.strings) and any(
         s.startswith("R|G") for s in full.strings
     )
-    assert "x [px]" in full.strings and "level" in full.strings
+    assert "x (px)" in full.strings and "level" in full.strings
     app.pending_page = "setup"
     for _ in range(3):
         setup = RecordingPainter()

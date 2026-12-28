@@ -82,7 +82,7 @@ class Driver:
 
     def text_rect(self, label: str, last: bool = False) -> tuple:
         """The rectangle of the drawn text *label* (a button caption, a list entry, a header)."""
-        texts = self.draw(1).texts
+        texts = self.draw(2).texts  # a list that grew moves what is below it one frame later
         hits = [t[:4] for t in texts if t[5] == label]
         assert hits, f"{label!r} is not drawn: {[t[5] for t in texts][:60]}"
         return hits[-1] if last else hits[0]
@@ -193,6 +193,19 @@ def walk(sections):
 def dialog_open(drv: Driver) -> bool:
     """Whether a file dialog is on screen (its caption is the window title, which the painter does not draw)."""
     return "Cancel" in drv.draw(1).strings and drv.app.dialog is not None
+
+
+def assert_greyed(drv: Driver, action: str, reason: str) -> None:
+    """The button *action* does nothing when pressed and names *reason* in its tooltip."""
+    model = drv.app.model
+    assert model.disabled_reason(action) == reason and not model.enabled(action)
+    x, y, w, h = drv.rect(action)
+    drv.hover(x + w / 2, y + h / 2)
+    time.sleep(0.6)  # the delay of a tooltip
+    drv.draw(2)
+    assert reason in " ".join(drv.strings()), drv.strings()
+    drv.click(action)
+    assert not drv.app.job.busy and not dialog_open(drv)
 
 
 def numeric_ticks(painter) -> list[str]:

@@ -12,17 +12,6 @@
       "collapsed": false,
       "sections": [
         {
-          "type": "button_row",
-          "buttons": [
-            {
-              "action": "load_example",
-              "label": "Load example",
-              "icon": "🧪",
-              "description": "Replace working inputs with a reproducible real PTU/BUR demo in the settings cache: 16 bursts of 1000 photons, generated lifetime2ns and32ps clock. Press Auto IRF/background separately; saved measurement files are unchanged."
-            }
-          ]
-        },
-        {
           "type": "choice",
           "attr": "fit_model",
           "label": "Fit model",
@@ -113,7 +102,7 @@
         {
           "type": "value",
           "attr": "micro_time_start",
-          "label": "Window start [bin]",
+          "label": "Window start (bin)",
           "kind": "int",
           "description": "First micro-time bin of the fit window, in bins of the setup's micro-time binning. Drag the green line or type it; until set, the window is the detector's gate. It may reach past the gate.",
           "minimum": 0,
@@ -122,7 +111,7 @@
         {
           "type": "value",
           "attr": "micro_time_stop",
-          "label": "Window stop [bin]",
+          "label": "Window stop (bin)",
           "kind": "int",
           "description": "Micro-time bin after the last bin of the fit window. Leave out the noisy tail. Until set, the window is the detector's gate; it may reach past the gate.",
           "minimum": 1,
@@ -266,6 +255,13 @@
             "tooltip": "Parameters declared by the selected tttrlib model. Lifetimes and rotational correlation times are in ns; fractions and anisotropy are dimensionless."
           },
           {
+            "key": "unit",
+            "title": "Unit",
+            "width": 44,
+            "editable": false,
+            "tooltip": "Unit of the start value and the result; empty for a number without a unit."
+          },
+          {
             "key": "start",
             "title": "Start",
             "width": 80,
@@ -371,7 +367,7 @@
         {
           "type": "value",
           "attr": "opt_iterations",
-          "label": "Opt iterations",
+          "label": "Optimization iterations",
           "kind": "int",
           "minimum": 5,
           "maximum": 999,
@@ -425,13 +421,13 @@
         },
         {
           "key": "median",
-          "label": "Median tau [ns]",
+          "label": "Median tau (ns)",
           "width": 110,
           "description": "Median fitted lifetime of the series."
         },
         {
           "key": "mean",
-          "label": "Mean tau [ns]",
+          "label": "Mean tau (ns)",
           "width": 110,
           "description": "Mean fitted lifetime of the bursts not excluded."
         }

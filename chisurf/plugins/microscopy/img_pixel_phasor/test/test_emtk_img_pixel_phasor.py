@@ -287,7 +287,7 @@ def test_invert_and_the_enabled_box_change_the_selection_and_clear_all_selects_e
     drv.click_text("Invert")
     drv.click_text("Enabled")
     assert not m.cursors.get("Ellipse").enabled and int(m.cursor_mask().sum()) == 1024
-    drv.click_text("Clear all")
+    drv.click_text("Clear regions")
     assert len(m.cursors) == 0 and m.cursor_summary() == "1024 of 1024 px (100.0 %)"
 
 
@@ -339,7 +339,7 @@ def test_cursors_are_saved_and_loaded_as_json_through_the_dialogs(app, drv, flim
     assert dialog_open(drv) and app.dialog.title == "Save regions"
     C.save_in_dialog(drv, "cursors.json")
     assert (tmp_path / "cursors.json").exists() and m.status_line.startswith("Wrote")
-    drv.click_text("Clear all")
+    drv.click_text("Clear regions")
     assert len(m.cursors) == 0
     drv.click_text("Load regions")
     drv.click_text("cursors.json")
@@ -455,8 +455,8 @@ def test_ndx_opens_over_the_maps_and_back_returns(app, drv, stream):
     C.ndx_is_greyed_without_a_result_opens_over_the_maps_and_back_returns(app, drv, stream)
 
 
-def test_next_is_greyed_outside_the_pipeline_and_advances_inside_it(app, drv, stream):
-    C.next_is_greyed_outside_the_pipeline_and_advances_inside_it(TOOL, drv, stream)
+def test_next_is_drawn_by_the_workflow_and_hands_on_the_file(app, drv, stream):
+    C.next_is_drawn_by_the_workflow_and_hands_on_the_file(TOOL, drv, stream)
 
 
 def test_closing_a_computed_session_flushes_the_hdf5_and_the_container(app, drv, stream):
@@ -561,7 +561,6 @@ def test_the_spec_has_the_file_the_settings_the_actions_and_the_map_tabs():
         "Run",
         "Add phasor to HDF5",
         "ndX",
-        "Next",
         "Detector window",
     } <= emtk
     assert sorted(p["title"] for p in EMTK_SPEC["sections"][1:]) == sorted(TABS)
@@ -635,7 +634,6 @@ def test_layout_empty_and_populated_has_no_clipped_or_overlapping_text(app, flim
         "request_hdf5",
         "save_container",
         "open_ndx",
-        "next_step",
         "filename",
         # open_file / open_database are gone: the data comes from the Input section.
         "display_window",
@@ -656,7 +654,7 @@ def test_the_image_gets_the_space_and_the_settings_stay_beside_it(app, drv, flim
     assert iw * ih >= 0.30 * size[0] * size[1] * (1.0 if size[0] >= 1200 else 0.6), (iw, ih)
     sx, sy, sw, sh = app.form.rects["run_maps"]
     assert sx + sw <= ix, "the settings window and the image do not overlap"
-    for name in ("run_maps", "request_hdf5", "save_container", "open_ndx", "next_step"):
+    for name in ("run_maps", "request_hdf5", "save_container", "open_ndx"):
         x, y, w, h = app.form.rects[name]
         assert x >= 0 and x + w <= ix and y + h <= size[1], name
 

@@ -42,9 +42,13 @@ class DriftModel(EmtkModelMixin, DriftViewModel):
     def colormap_choices(self) -> list[str]:
         return ["magma", "inferno", "viridis", "gray"]
 
-    def enabled(self, name: str) -> bool:
-        """Actions are greyed while a worker runs (its result replaces the model's state)."""
-        return not self.busy
+    def disabled_reason(self, name: str) -> str:
+        """Why the action *name* cannot be used yet ('' when it can)."""
+        if name == "measure" and not self.filename:
+            return "Pick an image in the Input section first."
+        if name in ("request_export_stack", "request_export_shifts") and self.result is None:
+            return "Press Measure first."
+        return ""
 
     # -- the file --------------------------------------------------------------- #
     def open_file(self) -> None:

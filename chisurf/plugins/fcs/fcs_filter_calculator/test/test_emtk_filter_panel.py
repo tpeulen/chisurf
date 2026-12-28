@@ -225,7 +225,7 @@ def test_the_legends_name_every_curve_in_full(drv):
     "Afterpulse / con…". The complete identity is the tooltip's."""
     strings = drv.draw(3).strings
     assert {"Fast example", "Slow example", "Afterpulse", "Scatter"} <= set(strings)
-    assert not [s for s in strings if s.endswith("…")]
+    assert not [s for s in strings if s.endswith("…") and not s.startswith(("Save", "Export"))]
     names = drv.app.curve_names
     assert names("G|G", "par", "Scatter / IRF (G|G, measured)", "[rejected]") == (
         "par Scatter",
