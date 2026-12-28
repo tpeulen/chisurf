@@ -2,15 +2,17 @@
 
 Each family is a donor lifetime spectrum quenched over a distance
 distribution, through the same instrument as a lifetime fit. The contract is
-the classic model's curve at the same numbers, for every distance family --
-Gaussian, discrete, worm-like chain, SAW-nu and the Ising chain. The classic
-models are gone; their curves at these numbers are in
-``data/classic_tcspc_reference.json``, recorded before they were removed.
+the classic model's curve at the same numbers for Gaussian and discrete
+distances. The classic models are gone; their curves at these numbers are in
+``data/classic_tcspc_reference.json``, recorded before they were removed. The
+chain models were wrong there (a sign, a missing R^2, a donor-only fraction
+that was none): they are held against the published densities, written out here.
 """
 
 from __future__ import annotations
 
 import json
+import math
 import pathlib
 
 import numpy as np
@@ -121,39 +123,85 @@ def test_discrete_distances():
     _assert_same(CLASSIC["discrete"], view)
 
 
-@pytest.mark.parametrize("linker", [False, True])
-def test_worm_like_chain(linker):
-    view = _view(
-        "tcspc_fret_worm_like_chain",
-        None,
-        {
-            "chain.contour_length": 120.0,
-            "chain.persistence_length": 25.0,
-            "chain.linker_width": 5.0,
-        },
-        scalars={"dye_linker": 1.0 if linker else 0.0},
-    )
-    _assert_same(CLASSIC["worm_like_chain"][str(linker)], view)
+def _worm_like_chain(r, contour, persistence):
+    """Becker, Rosa and Everaers, Eur. Phys. J. E 32, 53 (2010), eq. 14 and 15, times r^2."""
+    k = persistence / contour
+    x2 = np.minimum(r / contour, 1.0 - 1e-12) ** 2
+    a, b = 14.054, 0.473
+    c = 1.0 - (1.0 + (0.38 * k**-0.95) ** -5.0) ** -0.2
+    d = 1.0 if k < 0.125 else 1.0 - 1.0 / (0.177 / (k - 0.111) + 6.4 * (k - 0.111) ** 0.783)
+    series = (-3 / 4 / k - 1 / 2) * x2 + (23 / 64 / k + 17 / 16) * x2**2
+    series += (-7 / 64 / k - 9 / 16) * x2**3
+    log_p = 2.5 * np.log((1.0 - c * x2) / (1.0 - x2)) + series / (1.0 - x2)
+    log_p -= d * k * a * b * (1.0 + b) * x2 / (1.0 - b**2 * x2)
+    bessel = d * k * a * (1.0 + b) * np.sqrt(x2) / (1.0 - b**2 * x2)
+    log_p += np.log(np.i0(bessel))
+    return np.where(r < contour, r**2 * np.exp(log_p), 0.0)
 
 
-def test_saw_nu():
-    view = _view("tcspc_fret_saw_nu", None, {"chain.r_rms": 48.0, "chain.nu": 0.55})
-    _assert_same(CLASSIC["saw_nu"], view)
+def _self_avoiding(r, r_rms, nu):
+    """r^(2+g) exp(-(r/s)^d), g = 0.1615/nu, d = 1/(1-nu), with the scale s that gives *r_rms*."""
+    g, d = 0.1615 / nu, 1.0 / (1.0 - nu)
+    scale = r_rms * math.sqrt(math.gamma((3.0 + g) / d) / math.gamma((5.0 + g) / d))
+    return r ** (2.0 + g) * np.exp(-((r / scale) ** d))
 
 
-def test_ising_chain():
-    view = _view(
-        "tcspc_fret_ising_chain",
-        None,
-        {
-            "chain.n_residues": 30.0,
-            "chain.b_structured": 3.5,
-            "chain.b_unstructured": 7.0,
-            "chain.coupling": 1.2,
-            "chain.field": 0.3,
-        },
-    )
-    _assert_same(CLASSIC["ising_chain"], view)
+@pytest.mark.parametrize("linear", [False, True])
+@pytest.mark.parametrize(
+    ("family", "values", "density"),
+    [
+        (
+            "tcspc_fret_worm_like_chain",
+            {"chain.contour_length": 120.0, "chain.persistence_length": 25.0},
+            lambda r: _worm_like_chain(r, 120.0, 25.0),
+        ),
+        (
+            "tcspc_fret_worm_like_chain",
+            {"chain.contour_length": 100.0, "chain.persistence_length": 9.0},
+            lambda r: _worm_like_chain(r, 100.0, 9.0),
+        ),
+        (
+            "tcspc_fret_saw_nu",
+            {"chain.r_rms": 48.0, "chain.nu": 0.55},
+            lambda r: _self_avoiding(r, 48.0, 0.55),
+        ),
+    ],
+    ids=["stiff chain", "flexible chain", "self-avoiding chain"],
+)
+def test_the_efficiency_is_that_of_the_chain(family, values, density, linear):
+    """Every distance of the axis is a species with the density as its amplitude, 15 % donor only."""
+    view = _view(family, None, values)
+    view.distance_axis.linear = linear
+    view.update()
+    low, high, n = (view.get_scalar(f"rda_{k}") for k in ("min", "max", "resolution"))
+    r = (np.linspace if linear else np.geomspace)(low, high, int(n))
+    p = density(r)
+    # R0 belongs to a donor of tau0; this one has 3.8 ns
+    r0, tau0 = (view.problem.get_parameter(f"fret.{k}").value for k in ("forster_radius", "tau0"))
+    expected = 0.85 * float((p / (1.0 + tau0 / 3.8 * (r / r0) ** 6)).sum() / p.sum())
+    assert view.fret_parameters.fret_efficiency == pytest.approx(expected, abs=1e-6)
+
+
+_CHAINS = {
+    "tcspc_fret_gaussian": {"distance.mean.0": 45.0, "distance.sigma.0": 7.0},
+    "tcspc_fret_discrete": {"distance.mean.0": 45.0},
+    "tcspc_fret_worm_like_chain": {"chain.contour_length": 120.0},
+    "tcspc_fret_saw_nu": {"chain.r_rms": 48.0},
+    "tcspc_fret_ising_chain": {"chain.n_residues": 30.0, "chain.coupling": 1.2, "chain.field": 0.3},
+}
+
+
+@pytest.mark.parametrize("family", sorted(_CHAINS))
+def test_the_donor_only_fraction_is_a_fraction(family):
+    """The decay is (1 - x) that of the pairs and x that of the donor.
+
+    The chain models gave the pairs the weight of their unnormalised density: 0.3 donor only acted
+    as another fraction.
+    """
+    curves = {}
+    for x in (0.0, 0.3, 1.0):
+        curves[x] = np.array(_view(family, None, {**_CHAINS[family], "fret.x_donly": x}).y)
+    np.testing.assert_allclose(curves[0.3], 0.7 * curves[0.0] + 0.3 * curves[1.0], rtol=1e-6)
 
 
 def test_a_fret_model_can_be_mixed():

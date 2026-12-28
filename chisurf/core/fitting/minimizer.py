@@ -1367,6 +1367,8 @@ def ier_is_success(ier) -> bool:
     return ier in _SUCCESS
 
 
+#: BFF's status of a run that stopped while its linear model still promised an improvement.
+STALLED = 9
 #: How many times a run that stopped on ``xtol`` is resumed from where it stopped.
 XTOL_RESTARTS = 4
 #: The relative chi2 drop a resumed run has to reach for another resume to be worth it.
@@ -1374,7 +1376,7 @@ XTOL_RESTART_GAIN = 1e-3
 
 
 def _run_restarting_on_xtol(m, observer=None) -> int:
-    """Run *m* (a bff minimiser), resuming it while an ``xtol`` stop was premature; MINPACK's ``info``.
+    """Run *m* (a bff minimiser), resuming it while its stop was premature; MINPACK's ``info``.
 
     ``info == 2`` means the trust region shrank below ``xtol`` relative to the parameters. On
     a coupled fit (a VV/VH global fit whose members were first fitted alone) lmdif gets there
@@ -1382,11 +1384,11 @@ def _run_restarting_on_xtol(m, observer=None) -> int:
     and the run reports success at chi2r 21.7 where pressing **Fit** once more reaches 1.4
     (bundled 8 ps recording). A resume starts with a fresh Jacobian and step bound. It is
     repeated only while it pays -- a run that has really converged stops after one resume
-    that gains nothing.
+    that gains nothing. ``STALLED`` is BFF's own word for the same: stopped, not at an optimum.
     """
     ier = m.run()
     for _ in range(XTOL_RESTARTS):
-        if ier != 2 or (observer is not None and observer.cancelled):
+        if ier not in (2, STALLED) or (observer is not None and observer.cancelled):
             break
         try:
             before = float(m.get_chi2())
