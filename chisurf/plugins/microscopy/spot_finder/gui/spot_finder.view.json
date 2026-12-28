@@ -32,7 +32,7 @@
                "options_source": "method_choices",
                "description": "watershed splits objects that touch; threshold does not, which is right when they do not; log and dog measure each spot's own width."},
               {"type": "value", "attr": "threshold", "kind": "float", "label": "Threshold", "decimals": 3, "minimum": -1.0, "maximum": 1000000.0,
-               "description": "Intensity level; below 0 computes an Otsu level. For log/dog this is the minimum scale-normalised response instead, which does not follow the image units — read it off a run."},
+               "description": "Intensity level; below 0 computes an Otsu level. For log/dog it is the smallest response of a spot, in image units: an image ten times brighter needs a threshold ten times higher. Below 0 is then 0.2 (log) or 0.5 (dog), for an image scaled to one."},
               {"type": "value", "attr": "sigma", "kind": "float", "label": "Smoothing σ", "decimals": 2, "minimum": 0.0, "maximum": 100.0,
                "description": "Gaussian smoothing before thresholding. Smoothing is what stops a single noisy pixel becoming an object."},
               {"type": "value", "attr": "peak_footprint_size", "kind": "int", "label": "Peak footprint", "minimum": 1, "maximum": 100,
