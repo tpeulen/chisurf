@@ -589,11 +589,12 @@ ROTATION_STARTS_NS = (0.05, 0.3, 1.5)
 #: Above this chi2r of its own fit a reference dye is not described, and the user is told.
 REFERENCE_POOR_CHI2R = 2.0
 #: A lower initial anisotropy is taken from the data when it brings chi2r below this part of what the
-#: assumed one gives. Why a tenth: a dye much slower or faster than its lifetime does not tell r0
-#: from the rotation, and the steps' chi2r then differ by up to 5 % by chance (1e5 to 1e6 photons);
-#: where r0 matters for a burst lifetime by more than 0.5 % the gain is above a tenth.
+#: assumed one gives. Why a tenth: for a dye that has the assumed r0, a lower one lowers chi2r by
+#: less than 1 % by chance, but by up to 7 % when the given G is 5 % too high (simulated Rh110).
 LOWER_R0_GAIN = 0.9
-#: The largest difference in width that fit allows: VH's response is then two thirds as wide as VV's.
+#: The largest difference in width that fit allows; reached when VH responds with about 0.8 times
+#: the width of VV. Beyond it the response of each detector, taken from its own decay, makes up for
+#: the rest: with 0.6 times the width, lifetimes of 3 ns were still right within 6 ps.
 ROTATION_WIDTH_LIMIT = 0.15
 #: The largest shift (ns) of a detector against the common response in that fit.
 ROTATION_DELAY_NS = 0.5
@@ -1025,7 +1026,7 @@ def _irf_from_reference(
             "dye": dye,
             "fit_chi2r": fit_chi2r,
             # for the user (gui.view_model.reference_dye_remarks): a lower r0 than assumed was
-            # taken from the data; the difference in width ran to its limit
+            # taken from the data; the detectors differ in width by as much as the fit allows
             "r0_from_data": bool(r0 != assumed_r0),
             "width_at_limit": bool(abs(width) > 0.99 * ROTATION_WIDTH_LIMIT),
         },

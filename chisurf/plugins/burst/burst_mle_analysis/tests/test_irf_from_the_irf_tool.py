@@ -311,7 +311,7 @@ def test_the_reference_dye_of_the_demo_fits_with_its_own_irf(session, files):
 
 
 def test_the_line_of_the_irf_says_what_was_taken_from_the_dye():
-    """A lower r0 and an uncertain rotation stand beside the IRF, not only in its tooltip."""
+    """A lower r0 and a dye that does not fit stand beside the IRF, not only in its tooltip."""
     from chisurf.plugins.burst.burst_mle_analysis.gui.native import MleNativeApp
 
     window = MleNativeApp()
@@ -325,8 +325,9 @@ def test_the_line_of_the_irf_says_what_was_taken_from_the_dye():
         session.irf_inputs["G|G"] = dict(plain, r0=0.15, r0_from_data=True, width_at_limit=True)
         status = window.model.irf_status()
         assert "r0 0.15 from the dye" in status
-        assert "rotation of the dye uncertain ⚠" in status
+        assert "⚠" not in status, "unequal detectors hardly change a lifetime"
         assert "0.15 is used" in window.model.irf_status_tooltip()
+        assert "respond with different widths" in window.model.irf_status_tooltip()
         session.irf_inputs["G|G"] = dict(plain, fit_chi2r=21.0, width_at_limit=True)
         assert "the dye does not fit, IRF uncertain ⚠" in window.model.irf_status()
         assert "(χ²ᵣ 21.0)" in window.model.irf_status_tooltip()

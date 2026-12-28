@@ -82,11 +82,11 @@ def test_a_reference_dye_handed_over_is_extracted_and_shown():
 @pytest.mark.parametrize(
     "dye, says",
     [
-        ({"widths": (0.2, 0.09)}, "the rotation of the dye is uncertain"),
+        ({"widths": (0.2, 0.09)}, "respond with different widths"),
         ({}, None),
     ],
 )
-def test_the_window_says_when_the_rotation_is_uncertain(dye, says):
+def test_the_window_says_when_the_detectors_respond_unequally(dye, says):
     vv, vh = _reference(**dye)
     app = IRFEstimatorApp()
     drv = Driver(app, (1200, 800))
@@ -102,7 +102,7 @@ def test_the_window_says_when_the_rotation_is_uncertain(dye, says):
         if says:
             assert says in shown
         else:
-            assert "uncertain" not in shown
+            assert "different widths" not in shown and "uncertain" not in shown
     finally:
         app.close()
 

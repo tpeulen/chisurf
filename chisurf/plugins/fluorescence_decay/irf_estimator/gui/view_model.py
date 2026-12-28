@@ -31,7 +31,7 @@ SOURCES = [
 def reference_dye_remarks(info: dict) -> list[str]:
     """What the user should know about a reference dye's response (*info* of
     :func:`..core.extraction.irf_from_reference`): an initial anisotropy taken from the data, and
-    a dye that is not described. Shown here and by Burst MLE."""
+    a dye that is not described, or detectors of unequal width. Shown here and by Burst MLE."""
     from ..core.extraction import R0, REFERENCE_POOR_CHI2R
 
     remarks = []
@@ -59,9 +59,8 @@ def reference_dye_remarks(info: dict) -> list[str]:
         remarks.append(
             str(
                 tr(
-                    "The VV and VH detectors seem to respond with very different widths, so the "
-                    "rotation of the dye is uncertain. Compare the IRF with a scatterer measured on "
-                    "the same setup."
+                    "The VV and VH detectors respond with different widths. The rotation of the dye "
+                    "is less certain then; the lifetimes hardly change."
                 )
             )
         )

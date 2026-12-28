@@ -945,8 +945,6 @@ class MleViewModel(RunPickerMixin):
                 text += " · " + str(tr("r0 {value:.2f} from the dye")).format(value=inputs["r0"])
             if (inputs.get("fit_chi2r") or 0.0) > REFERENCE_POOR_CHI2R:
                 text += " · " + str(tr("the dye does not fit, IRF uncertain")) + " ⚠"
-            elif inputs.get("width_at_limit"):
-                text += " · " + str(tr("rotation of the dye uncertain")) + " ⚠"
         return text
 
     def irf_status_tooltip(self) -> str:
