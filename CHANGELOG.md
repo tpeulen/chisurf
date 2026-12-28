@@ -306,6 +306,9 @@ Corrected calculations. A result computed before differs by the amount given.
   shown: for a box of 5 × 4 lags and 3 frame lags 55 points, 36 of them outside the box, instead of
   the 60 inside. Now it uses the bins in the box, in every frame lag. The rectangle typed into *First
   column* to *Last row* was right. The box shows what is fitted, also in a project opened again.
+- **Reduced χ² of a fit with excluded points** (a rectangle of a map, points unticked in the data
+  table) was divided by all points of the range after a run: 0.43 instead of 6.26 for 60 of 815
+  points. The fitted values and their errors were right; fits without excluded points keep their χ².
 - **Image correlation and pair correlation: error bars.** The standard error over the frame pairs
   (ICS) and over the time segments (pCF) divides by n − 1. Error bars grow by 41 % for two, 15 % for
   four, 7 % for eight (the default number of pCF segments) and 1 % for fifty; χ²r falls by the
