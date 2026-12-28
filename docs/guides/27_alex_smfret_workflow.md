@@ -99,7 +99,7 @@ setup it started with, so run again what an edit affects.
 :name: fig-burst-shared-setup
 :width: 100%
 
-Step 0 of the same analysis: the reading routine, the PIE windows, the two detectors with G factor
+Step 0 of the same analysis: the reading routine, the PIE windows, the two detectors with G-factor
 and mixing factors, the TAC linearisation tables and **Optical Setup…**.
 ```
 

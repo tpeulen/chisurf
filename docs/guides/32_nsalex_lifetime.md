@@ -74,7 +74,7 @@ lifetimes can be told apart.
 :name: fig-32-h2mm-state-decays
 :width: 90%
 
-*Per-state decay* of the four-state H2MM fit of the DNA fixture
+*Per-state decay* of the four-state H2MM fit of the DNA test data
 ([H2MM results](30_h2mm_workflow_results.md)), donor (*green*) photons of the
 three FRET states. The decay steepens as E rises: over 2.6–12 ns the mean delay
 after the peak is 1.76, 1.66 and 1.18 ns for S1 (E ≈ 0.22), S2 (≈ 0.62) and S3

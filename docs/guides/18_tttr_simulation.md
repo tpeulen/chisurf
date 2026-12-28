@@ -56,6 +56,8 @@ rate **k (1/ms)** (0 = static), a **Photons** budget and a **Seed**;
 **Simulate + Correlate** builds the lifetime filters from the species' reference decays
 and plots the filtered species auto- and cross-correlations. The status line reports
 the filter condition number (large = the lifetimes are too similar to separate).
+While a run is going, **Stop** beside the button ends it; the curves are then
+those of the run before.
 
 ```{figure} figures/18_lfcs_sim.png
 :name: fig-18-lfcs-sim

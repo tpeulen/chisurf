@@ -96,7 +96,7 @@ attached it opens the tool, standalone it says that ChiSurf computes it.
 A µs-ALEX measurement converted by the ALEX Suite
 (`005_…_alex.pto`, run `cusum_All 0.1500#60`), the FRET population gated at
 0.3 < S < 0.75 (7041 of 23841 bursts) and sent with **Send selection to → TCSPC
-decay**. The micro time is the folded alternation phase, 8000 channels of
+decay**. The micro-time is the folded alternation phase, 8000 channels of
 12.5 ns, so the axis spans one 100 µs period: one laser in each half.
 ```
 

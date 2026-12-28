@@ -742,7 +742,7 @@ Instead of paging through the axis combos, let ndX rank the views
 :name: fig-ndxplorer-find-projections
 :width: 60%
 
-The cal1 ALEX measurement (44 270 bursts) ranked by Separation in the emtk app
+The cal1 ALEX measurement (44 270 bursts) ranked by Separation in ndX
 (300 pairs in about a second): $S$ against the proximity ratio splits into four
 islands — acceptor-only, two FRET species and donor-only — coloured on the map
 by *Show islands on the map*.

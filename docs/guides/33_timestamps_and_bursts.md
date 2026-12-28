@@ -67,7 +67,7 @@ length** 1.00 s). Outside bursts the photons (blue: all photons) arrive
 1996–2034 — the ranges `burst_search` returns above, less each burst's first
 photon: its dT is the gap *before* the burst, which **Max dT** (0.15 ms) rejects.
 The **Bursts** tab lists the bursts of the whole file as rows of `First Photon` /
-`Last Photon` with the reductions over each slice (duration, mean macro time,
+`Last Photon` with the reductions over each slice (duration, mean macro-time,
 photon counts per detector).
 ```
 

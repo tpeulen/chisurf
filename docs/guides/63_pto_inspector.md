@@ -65,7 +65,7 @@ computed from those bursts (selected, so drawn highlighted); the README sits unc
 was derived from it. The object list (left) is the same four objects as rows,
 with the kind, the operation that made each, the row grain and the size.
 **Data**, **Curve** and **Details** below all follow the selected node — here the
-decay, its 256 × 2 payload, the curve itself, and the operation and version that
+decay, its 256 × 2 table, the curve itself, and the operation and version that
 produced it.
 ```
 

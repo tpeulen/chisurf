@@ -182,8 +182,8 @@ scatter by `State` in ndX gives the recovered state trajectory directly.
 :width: 100%
 
 The per-burst table as `build_tables` writes it, opened in ChiSurf's table
-widget. Every column above is numeric — ndX silently drops any that is not —
-and the names are the contract: `Mean Macro Time (s)` is the time axis ndX
+viewer. Every column above is numeric — ndX silently drops any that is not —
+and ndX finds its axes by these names: `Mean Macro Time (s)` is the time axis ndX
 auto-selects, `Mean Microtime (G|G)`/`(R|G)` are its FRET-line X axis in
 nanoseconds, and `Proximity ratio` its Y axis.
 

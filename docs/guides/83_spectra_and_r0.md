@@ -277,6 +277,6 @@ session.
 :width: 100%
 
 Browse at the default and a narrow width, scrolled to the spectrum. The
-component and its Gaussian emission curve are a test fixture, not measured
-data.
+component and its Gaussian emission curve are made up for the picture, not
+measured data.
 ```
