@@ -50,8 +50,12 @@ def web_target(link) -> str:
     return f"/{pages[0].path}.md" if pages else ""
 
 
-def rewrite(text: str, warn=lambda message: None) -> str:
-    """*text* with its program links as links to pages of the documentation."""
+def rewrite(text: str, warn=lambda message: None, docname: str = "") -> str:
+    """*text* with its program links as links to pages of the documentation.
+
+    On the page of a tool, *docname*, the names of its own controls are plain bold text: a link there
+    would only lead back to the page the reader is on.
+    """
     _, program_links = _support()
 
     def replace(match: re.Match) -> str:
@@ -62,6 +66,10 @@ def rewrite(text: str, warn=lambda message: None) -> str:
             return "](#)"
         return f']({web_target(link)} "{program_links.describe(link)}")'
 
+    own = docname.partition("reference/plugins/")[2]
+    if own:
+        name = rf"\[([^\]]+)\]\(chisurf:(?:tool|example|guide)/{re.escape(own)}(?:#[^)\s]*)?\)"
+        text = re.sub(name, r"**\1**", text)
     parts, last = [], 0
     for fence in _FENCE.finditer(text):
         parts += [_LINK.sub(replace, text[last : fence.start()]), fence.group(0)]
@@ -91,7 +99,7 @@ def ways_in_line(docname: str) -> str:
 def _on_source_read(app, docname: str, source: list) -> None:
     if not str(app.env.doc2path(docname)).endswith(".md"):
         return
-    text = rewrite(source[0], lambda message: logger.warning(message, location=docname))
+    text = rewrite(source[0], lambda message: logger.warning(message, location=docname), docname)
     line = ways_in_line(docname)
     title = _TITLE.search(text)
     if line and title:

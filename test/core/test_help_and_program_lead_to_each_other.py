@@ -216,7 +216,9 @@ def test_every_link_of_the_help_leads_somewhere(path):
             why = "" if target[1:] in _targets(path) else "no such section on this page"
         else:
             page = help_topics.page_of_link(target)
-            why = _dead(page) if page is not None else ""
+            outside = target.startswith(("http://", "https://", "mailto:"))
+            why = "" if outside else "not in docs/"
+            why = _dead(page) if page is not None else why
         if why:
             dead[target] = why
     assert not dead
@@ -274,6 +276,28 @@ def test_a_page_leads_to_the_tools_that_name_it():
         "chisurf:example/fret_line",
         "chisurf:guide/fret_line",
     ]
+
+
+def test_the_reference_page_of_a_tool_holds_its_help_and_says_where_the_tool_is(monkeypatch):
+    from build_tools.docs import generate_plugin_docs as docs
+
+    path = program_links.help_file("fret_line")
+    folder = next(p for p in path.parents if (p / "manifest.json").is_file())
+    manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
+    page = docs._plugin_page(manifest, folder, {})
+    purpose = path.read_text(encoding="utf-8").split("\n\n")[1]
+    head = page.partition("## Identity")[0]
+    assert purpose in head and "## Steps" in head and "](docs/" not in page
+    assert "(chisurf:tool/fret_line) · [load the example](chisurf:example/fret_line)" in head
+    assert len(re.findall(r"^# ", page, re.M)) == 1
+
+
+def test_a_web_page_never_links_to_itself_for_a_control_of_its_own_tool():
+    from docs._ext import program_links as web
+
+    text = "[Load example](chisurf:example/fret_line), then [ndX](chisurf:tool/ndxplorer#map)"
+    shown = web.rewrite(text, docname="reference/plugins/fret_line")
+    assert shown.startswith("**Load example**, then [ndX](/reference/plugins/ndxplorer.md ")
 
 
 # -- the grammar of a program link ----------------------------------------------------------------- #

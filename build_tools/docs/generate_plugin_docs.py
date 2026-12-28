@@ -8,7 +8,8 @@ plugin, extracts:
 * every declarative UI parameter from the plugin's AutoForm ``*.view.json``
   files (``value`` / ``choice`` / ``toggle`` / ``toggle_row`` / ``table``
   sections — attribute, label, kind, range, default, description),
-* the JSON-RPC method surface from the manifest.
+* the JSON-RPC method surface from the manifest,
+* the text the tool shows under *Help* (``help.md``): purpose, steps, results, problems.
 
 It writes one page per plugin under ``docs/reference/plugins/<id>.md``, a
 catalogue ``docs/reference/plugins/index.md`` grouped by category, and a master
@@ -302,6 +303,55 @@ def _theory_and_workflow(rel_dir: pathlib.Path) -> list:
     return out if len(out) > 2 else []
 
 
+def _demoted(text: str) -> str:
+    """A help page as part of a page of the documentation: no title, links from the root of docs/."""
+    kept, fence = [], ""
+    for line in text.splitlines():
+        mark = re.match(r"\s*(`{3,}|~{3,})", line)
+        if mark:
+            fence = "" if fence and mark[1].startswith(fence) else fence or mark[1]
+        if not fence and re.match(r"# ", line):
+            continue
+        kept.append(line if fence else re.sub(r"\]\(docs/", "](/", line))
+    return "\n".join(kept).strip()
+
+
+def _program_links():
+    """:mod:`chisurf.core.support.program_links`, or ``None`` when the docs are built without ChiSurf."""
+    try:
+        from chisurf.core.support import program_links
+    except ImportError as exc:  # pragma: no cover - docs build outside the env
+        print(f"  (help of the tools unavailable: {exc})")
+        return None
+    return program_links
+
+
+def _help_of(pid: str) -> str:
+    """The text the tool *pid* shows under *Help*, or ``""``.
+
+    It is what a reader of the page wants first -- what the tool is for, the steps, how to judge the
+    result -- and it is checked against the running tool; the tables below it are for looking up.
+    """
+    links = _program_links()
+    path = links.help_file(pid) if links and pid in links.tools() else None
+    return _demoted(path.read_text(encoding="utf-8")) if path else ""
+
+
+def _where(manifest: dict, category: str, leaf: str) -> list:
+    """The line that says where the tool is, with links that open it, its example and its tour."""
+    pid = manifest.get("id")
+    links = _program_links()
+    if links is None or pid not in links.tools():
+        return []
+    place = "Open the tool" if manifest.get("menu_hidden") else f"{category} → {leaf}"
+    shown = [f"[{place}](chisurf:tool/{pid})"]
+    if links.has_example(pid):
+        shown.append(f"[load the example](chisurf:example/{pid})")
+    if links.guide_file(pid):
+        shown.append(f"[guided tour](chisurf:guide/{pid})")
+    return [f"**In ChiSurf:** {' · '.join(shown)}", ""]
+
+
 def _docstring_summary(text: str, *names: str) -> str:
     """Return the first paragraph of a module docstring that says something.
 
@@ -370,7 +420,11 @@ def _plugin_page(manifest: dict, plugin_dir: pathlib.Path, registry_params: dict
     rel_dir = plugin_dir.relative_to(PLUGIN_ROOT)
     out = [_plugin_front_matter(manifest, plugin_dir, leaf).rstrip("\n"), ""]
     out += [f"(plugin-{pid})=", f"# {leaf}", ""]
-    if manifest.get("description"):
+    # The help of the tool says what it is for; the line of the manifest only if there is no help.
+    help_text = _help_of(pid)
+    if help_text:
+        out += _where(manifest, category, leaf) + [help_text, ""]
+    elif manifest.get("description"):
         out += [_md(manifest["description"]), ""]
 
     if manifest.get("_no_manifest"):
@@ -480,7 +534,8 @@ def _plugin_page(manifest: dict, plugin_dir: pathlib.Path, registry_params: dict
 
     # Where the reader goes for *why* and for *how*, derived from the pages
     # that already name this plugin.
-    out += _theory_and_workflow(rel_dir)
+    if "## Learn more" not in help_text:
+        out += _theory_and_workflow(rel_dir)
 
     # A file is written as a ``{src}`` role so the reader can open it: in the
     # application it goes to the code editor, on the website to the repository

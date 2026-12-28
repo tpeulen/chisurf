@@ -39,4 +39,3 @@ setting once a simulation exists.
 - Introduction: [Introduction to simulation](docs/getting_started/intro_simulation.md)
 - Theory: [Accurate FRET: correction factors, FRET lines, and where they come from](docs/concepts/accurate_fret.md)
 - Guide: [Light path simulator: crosstalk and R0 of an optical setup](docs/guides/104_lightpath_simulator.md)
-- Literature: [Light path crosstalk and R0](okf/usecases/lightpath-crosstalk-r0.md)
