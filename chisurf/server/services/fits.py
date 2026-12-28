@@ -5,6 +5,7 @@ from typing import Any, TypeVar
 
 import numpy as np
 
+from chisurf.core.math.optimization import OptimizationCancelled
 from chisurf.server.jobs import JobManager
 from chisurf.server.services import (
     INVALID_INPUT,
@@ -299,6 +300,12 @@ def run_fit(
             "chi2_before": chi2_before,
             "chi2_after": chi2_after,
         }
+    except OptimizationCancelled:
+        if event_bus is not None:
+            event_bus.publish(
+                "fit.updated", {"fit_index": idx, "fit_uid": str(fit.unique_identifier)}
+            )
+        return {"ok": True, "cancelled": True, "fit_index": idx}
     except Exception as e:
         return service_error(str(e), error_code=OPERATION_FAILED, exception=e)
 

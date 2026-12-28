@@ -917,6 +917,8 @@ class _Job:
     build: BackgroundBuild = field(default_factory=BackgroundBuild)
     #: Called with the error text when the call fails (the status line says it regardless).
     failed: Callable[[str], None] | None = None
+    #: Ends the call early (✕ on the status strip); without one it runs to its end.
+    stop: Callable[[], None] | None = None
 
 
 class DataDocks:
@@ -980,7 +982,8 @@ class DataDocks:
         #: Files dropped before the session was up; :meth:`adopt` adds them.
         self._pending_drops: list[str] = []
         self._session_factory = session_factory
-        self._job_queue: list[tuple[str, Callable[[], Any], Any, Any]] = []
+        #: The arguments of the :meth:`_start` calls that wait for the one under way.
+        self._job_queue: list[tuple] = []
         #: Running imports (hashing, header reads) beside the job queue, with their progress.
         self._imports: list[tuple[_Job, dict]] = []
         self._link_jobs: list[_Job] = []
@@ -1109,8 +1112,7 @@ class DataDocks:
                 result, error = results.get("call", (None, None))
                 self._finished(job, result, error)
                 if self._job_queue and self.session is not None and self.job is None:
-                    next_label, next_call, next_after, next_failed = self._job_queue.pop(0)
-                    self._start(next_label, next_call, next_after, next_failed)
+                    self._start(*self._job_queue.pop(0))
         if self._imports:
             self._poll_imports()
         if self._link_jobs:
@@ -1178,15 +1180,17 @@ class DataDocks:
         """
         return self._start(label, call, after, failed)
 
-    def _start(self, label: str, call: Callable[[], Any], after=None, failed=None) -> bool:
+    def _start(
+        self, label: str, call: Callable[[], Any], after=None, failed=None, stop=None
+    ) -> bool:
         """Run *call* on the worker; one at a time, queueing if already busy."""
         if self.session is None:
             return False
         if self.busy:
-            self._job_queue.append((label, call, after, failed))
+            self._job_queue.append((label, call, after, failed, stop))
             self.status = label
             return True
-        job = _Job(label, after, BackgroundBuild(wake=self.request_frame), failed)
+        job = _Job(label, after, BackgroundBuild(wake=self.request_frame), failed, stop)
         self.job = job
         self.status = label
         job.build.start({"call": call}, name="chisurf-shell-call")
@@ -1454,9 +1458,23 @@ class DataDocks:
         uid = self.current_uid
         if not uid or self.session is None:
             return False
-        api = self.session.api
+        session = self.session
+
+        def after(result: Any) -> None:
+            if isinstance(result, dict) and result.get("cancelled"):
+                self.status = tr("Fit stopped; the parameters are those of its last step.")
+
+        def stop() -> None:
+            # The server is inside the fit and hears no call until it is over.
+            fit = session.presentation_fit(uid)
+            if fit is not None:
+                fit.stop()
+
         return self._start(
-            tr("Fitting…"), lambda: api.run_fit(fit_uid=uid, local_first=local_first)
+            tr("Fitting…"),
+            lambda: session.api.run_fit(fit_uid=uid, local_first=local_first),
+            after,
+            stop=stop,
         )
 
     def auto_range(self) -> bool:

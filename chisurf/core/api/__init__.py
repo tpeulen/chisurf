@@ -761,25 +761,12 @@ class ChiSurfAPI:
         if self.mode == "server" and self.client is not None:
             extra = {} if local_first is None else {"local_first": bool(local_first)}
             return self.client.fit__run(fit_index=fit_index, fit_uid=fit_uid, **extra)
-        fit, idx = _resolve_indexed(self._session_fits(), fit_index, fit_uid)
-        if fit is None:
-            return {"ok": False, "error": "fit not found"}
-        try:
-            chi2_before = _safe_chi2(fit)
-            if local_first is not None and getattr(fit, "grouped_fits", None) is not None:
-                fit.run(local_first=bool(local_first))
-            else:
-                fit.run()
-            chi2_after = _safe_chi2(fit)
-            return {
-                "ok": True,
-                "fit_index": idx,
-                "fit_uid": str(getattr(fit, "unique_identifier", "") or ""),
-                "chi2_before": chi2_before,
-                "chi2_after": chi2_after,
-            }
-        except Exception as e:
-            return {"ok": False, "error": str(e)}
+        from chisurf.server.services import fits as fit_services
+        from chisurf.server.session import SessionState
+
+        return fit_services.run_fit(
+            SessionState(fits=self._session_fits()), fit_index, fit_uid, local_first=local_first
+        )
 
     def add_fit(
         self,

@@ -27,7 +27,7 @@ def program():
 def test_the_entropy_weight_of_a_deer_inversion_is_chosen_at_the_solution(program):
     from chisurf.core.models.deer.models import gaussian_signal
 
-    t = np.arange(120) * 0.025  # µs
+    t = np.arange(80) * 0.0375  # µs
     v, _ = gaussian_signal(
         t, np.linspace(15.0, 80.0, 200), [40.0], [3.0], [1.0], 0.3, "exp", 0.1, 3.0, 1.0
     )
@@ -149,6 +149,31 @@ def test_a_stopped_run_says_so(program, monkeypatch):
     assert "stopped before it converged" in " ".join(program.run(fit)["notes"])
     monkeypatch.undo()
     assert not any("stopped" in note for note in program.run(fit)["notes"])
+
+
+@pytest.mark.parametrize("members", (1, 2))
+def test_a_fit_stopped_on_the_way_shows_no_result(program, members):
+    curves = [decay(1e6, s, (1.0, 4.0), background=1.0) for s in range(members)]
+    fit = lifetime_fit(program, *curves)
+    lifetime = program.parameters(fit)["t0"]
+    lifetime.value = 1.0
+    group = program.group(fit)
+    reports = []
+
+    def third_step(*_args, **_kwargs):
+        reports.append(1)
+        if len(reports) == 3:
+            group.stop()
+
+    with group.reporting_progress(third_step):
+        answer = program.api.run_fit(fit_uid=fit)
+    assert answer["ok"] and answer["cancelled"]
+    info = program.info(fit)
+    assert info["chi2r"] is None and info["chi2r_current"] is not None
+    assert not np.isfinite(lifetime.error_estimate)
+    info = program.run(fit)  # and the next run is not stopped
+    assert abs(lifetime.value - 4.0) < 4.0 * lifetime.error_estimate
+    assert info["chi2r"] == pytest.approx(1.0, abs=0.3)
 
 
 def test_period_and_pile_up_reach_the_fit(program):

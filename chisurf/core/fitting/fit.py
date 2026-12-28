@@ -256,6 +256,7 @@ class Fit(cs.core.base.Base):
     #: reaches :meth:`__getstate__` -- a live Qt closure must not be pickled
     #: into a saved fit.
     _progress_callback = None
+    _stop_asked = False
 
     #: Whether the last :meth:`run` was stopped by the user. Cancellation
     #: travels *out* the same way progress travels in: raising through the RPC
@@ -294,7 +295,35 @@ class Fit(cs.core.base.Base):
             else:
                 self._progress_callback = previous
 
+    def stop(self) -> None:
+        """End the run under way (from another thread); it raises :class:`OptimizationCancelled`.
+
+        The parameters stay at the last step the optimiser accepted. Without a run nothing happens.
+        """
+        self._stop_asked = True
+
+    def _stoppable(self, sink):
+        """*sink* (a progress callback or ``None``) that also ends the run after :meth:`stop`."""
+        self._stop_asked = False
+
+        def report(*args, **kwargs):
+            if self._stop_asked:
+                raise OptimizationCancelled()
+            if sink is not None:
+                sink(*args, **kwargs)
+
+        return report
+
     # -- which stored results still hold (chisurf.core.fitting.result_mark) ----
+
+    @property
+    def owner_group(self) -> FitGroup | None:
+        """The :class:`FitGroup` this fit is a member of; ``None`` for a fit of its own."""
+        reference = self.__dict__.get("_owner_group")
+        group = None if reference is None else reference()
+        if group is None or not any(member is self for member in group.grouped_fits):
+            return None
+        return group
 
     def _result_parts(self) -> list[Fit]:
         """The fits a joint result of this one rests on: a global model's local fits."""
@@ -1514,7 +1543,9 @@ class Fit(cs.core.base.Base):
         notify = bool(kwargs.pop("notify", True))
         fitting_options = _leastsq_options(cs.core.settings.cs_settings["optimization"]["leastsq"])
         self.model.find_parameters(parameter_type=cs.core.fitting.parameter.FittingParameter)
-        progress_callback = kwargs.get("progress_callback") or self._progress_callback
+        progress_callback = self._stoppable(
+            kwargs.get("progress_callback") or self._progress_callback
+        )
         cancelled = False
         # A covariance from an earlier run describes earlier parameters, and
         # a graph cached for one describes earlier data.
@@ -2576,7 +2607,7 @@ class FitGroup(Fit):
         cancelled = False
         # A covariance from an earlier run describes earlier parameters.
         self.__dict__.pop("_cpp_covariance", None)
-        sink = kwargs.pop("progress_callback", None) or self._progress_callback
+        sink = self._stoppable(kwargs.pop("progress_callback", None) or self._progress_callback)
         # A group runs each member and then the global fit, and every one of
         # those restarts its own evaluation count from zero. Reported raw, the
         # bar would sweep to full and drop back once per member; staged, the
