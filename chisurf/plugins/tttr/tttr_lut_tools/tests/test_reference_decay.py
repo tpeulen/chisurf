@@ -20,6 +20,15 @@ WIDTHS = (1 + 0.08 * np.sin(2 * np.pi * CODES / 37.0)) * np.where(CODES % 16 == 
 WIDTHS = WIDTHS * N / WIDTHS.sum()
 
 
+@pytest.fixture(autouse=True)
+def _no_active_setup():
+    """A setup made here publishes its LUT for every reader; the next test starts without one."""
+    from chisurf.plugins.core.formats.lut_context import clear_active_setup_lut
+
+    yield
+    clear_active_setup_lut()
+
+
 def _counts(widths, flat=False, n_photons=3e8, tau=4.0, seed=0):
     rng = np.random.default_rng(seed)
     edges = np.concatenate([[0.0], np.cumsum(widths) * DT])

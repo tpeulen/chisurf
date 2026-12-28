@@ -7,6 +7,7 @@ verify the Tikhonov inversion recovers a known distance.
 from __future__ import annotations
 
 import numpy as np
+import pytest
 from scipy.integrate import trapezoid
 
 from chisurf.core.models.deer import kernel as K
@@ -40,6 +41,21 @@ def test_distributions_normalized():
     assert abs(trapezoid(K.dd_rice(r, 40.0, 4.0), r) - 1.0) < 1e-6
     p = K.dd_gauss_multi(r, [30.0, 50.0], [2.0, 3.0], [0.6, 0.4])
     assert abs(trapezoid(p, r) - 1.0) < 1e-6
+
+
+@pytest.mark.parametrize("nu, sigma", [(35.0, 3.0), (30.0, 10.0), (20.0, 15.0), (0.0, 12.0)])
+def test_rice_is_the_distance_between_two_points_with_gaussian_clouds_in_space(nu, sigma):
+    """Three axes, not two: the length of a vector (nu, 0, 0) with a spread sigma per axis."""
+    r = np.linspace(0.0, 150.0, 6001)  # Å
+    p = K.dd_rice(r, nu, sigma)
+    mean = trapezoid(r * p, r)
+    variance = trapezoid((r - mean) ** 2 * p, r)
+    # E[r^2] = nu^2 + 3 sigma^2 in three dimensions (2 sigma^2 in two)
+    assert trapezoid(r**2 * p, r) == pytest.approx(nu**2 + 3 * sigma**2, rel=1e-6)
+    vectors = np.random.default_rng(1).normal(0.0, sigma, (400_000, 3)) + [nu, 0.0, 0.0]
+    lengths = np.linalg.norm(vectors, axis=1)
+    assert mean == pytest.approx(lengths.mean(), abs=5 * lengths.std() / len(lengths) ** 0.5)
+    assert variance == pytest.approx(lengths.var(), rel=0.02)
 
 
 def test_background_limits():

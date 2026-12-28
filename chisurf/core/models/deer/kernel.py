@@ -113,23 +113,29 @@ def dd_gauss_multi(r: np.ndarray, means, sigmas, amplitudes) -> np.ndarray:
 
 
 def dd_rice(r: np.ndarray, nu: float, sigma: float) -> np.ndarray:
-    """3D Rice/Rician distance distribution ``P(r)``.
+    """3D Rice distance distribution ``P(r)``: the distance between two points whose
+    difference vector has length *nu* on average position and a Gaussian spread *sigma*
+    along each of the three axes,
+
+    ``P(r) ~ (r / nu) (exp(-(r - nu)^2 / 2 sigma^2) - exp(-(r + nu)^2 / 2 sigma^2))``.
 
     Parameters
     ----------
     r : numpy.ndarray
         Distance axis (Å).
     nu : float
-        Location parameter ``nu`` (Å).
+        Distance between the two mean positions (Å); the mean of ``P(r)`` is larger.
     sigma : float
-        Spread parameter ``sigma`` (Å).
+        Spread of the difference vector along each axis (Å).
     """
     r = np.asarray(r, dtype=float)
     sigma = max(float(sigma), 1e-6)
     nu = max(float(nu), 0.0)
-    # i0e(x) = exp(-|x|) * I0(x): keeps the product finite for large argument.
-    arg = r * nu / sigma**2
-    p = (r / sigma**2) * np.exp(-(r**2 + nu**2) / (2.0 * sigma**2) + np.abs(arg)) * special.i0e(arg)
+    # The difference of the two exponentials, written so that nu -> 0 stays exact:
+    # exp(-(r - nu)^2 / 2s^2) * (1 - exp(-2 r nu / s^2)) / nu.
+    x = 2.0 * r * nu / sigma**2
+    ratio = -np.expm1(-x) / nu if nu > 0 else 2.0 * r / sigma**2
+    p = r * np.exp(-((r - nu) ** 2) / (2.0 * sigma**2)) * ratio
     p = np.where(r > 0, p, 0.0)
     return _normalize(p, r)
 
