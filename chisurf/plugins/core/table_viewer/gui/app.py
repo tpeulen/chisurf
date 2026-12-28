@@ -445,10 +445,10 @@ class TableViewerApp(ImApp):
 
     def load_example(self):
         """Open the example table: the bursts of a made-up measurement."""
-        from ..demo import example_table
+        from ..demo import make_demo
 
         try:
-            self.open_data(str(example_table()))
+            self.open_data(str(make_demo()))
         except OSError as exc:
             self.message = f"{tr('Could not write the example')}: {exc}"
             return
@@ -491,6 +491,7 @@ class TableViewerApp(ImApp):
                     flags=flags,
                     on_close=lambda tab=tab: self.close_tab(tab),
                 )
+                im.set_item_tooltip(tr("One table. Right-click closes the tabs beside it."))
                 if im.begin_popup_context_item(f"table_tab_menu_{tab.serial}"):
                     if im.menu_item("Close tabs to the left"):
                         self.close_tabs_side(tab, "left")
