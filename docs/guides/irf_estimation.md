@@ -74,7 +74,7 @@ estimate starts at once: the IRF it shows is the one Burst MLE fits with.
 :name: fig-irf-estimation-reference-from-mle
 :width: 100%
 
-Opened from Burst MLE (DNA13bp_3, G|G): the Rh110_thick_1.ptu reference, VV
+Opened from Burst MLE (a measured FRET sample, G|G): its Rh110 reference, VV
 then VH, and the IRF extracted from each (green, scaled to its half's peak):
 τ 4.02 ns from the tail, ρ 0.17 ns from the data -- the IRF Burst MLE fits with.
 ```

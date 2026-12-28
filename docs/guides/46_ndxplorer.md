@@ -291,7 +291,7 @@ Parameters tab says which, and how much time it was measured over. A detector
 of the bursts with no stored background gets `Bg_<detector>` = 0 and says so.
 
 ```{figure} figures/ndxplorer_background_parameters.png
-The Parameters tab on DNA13bp_3 (RVZMT150, no buffer measurement): `Bg_G|G`
+The Parameters tab on a measured FRET sample without a buffer measurement: `Bg_G|G`
 1.945, `Bg_R|G` 0.670, `Bg_R|R` 0.391 kHz from the strict selection around the
 run's bursts, the tooltip naming the run and the 2410 s of background it kept.
 ```

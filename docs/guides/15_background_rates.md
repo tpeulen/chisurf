@@ -146,7 +146,7 @@ uses) and stores each detector's rate with the run, as `<run>/background`
 table. ndX opens the run with these as `Bg_G|G`, `Bg_R|G`, `Bg_R|R` (a buffer
 measurement of Data Selection wins over them), and every corrected burst
 quantity takes off rate × the burst's duration (kHz × ms = photons). On
-DNA13bp_3 (RVZMT150, no buffer) the inter-photon tail of all photons gives
+a measured FRET sample without a buffer the inter-photon tail of all photons gives
 1.79 / 0.69 / 0.43 kHz, the strict selection around the bursts 1.95 / 0.67 /
 0.39 kHz.
 
