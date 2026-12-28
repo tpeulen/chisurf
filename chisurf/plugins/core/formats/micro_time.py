@@ -19,9 +19,43 @@ __all__ = [
     "channels_per_period",
     "clip_to_excitation_period",
     "excitation_period_ns",
+    "largest_storable_micro_time",
     "micro_time_resolution",
     "period_histogram",
 ]
+
+
+#: The largest micro time a photon record can hold, by tttrlib's record type; 0: it has none.
+_RECORD_LIMITS = {
+    1: 0,
+    2: 0,
+    3: 32767,
+    4: 32767,
+    5: 4095,
+    6: 0,
+    7: 4095,
+    8: 255,
+    9: 4095,
+    10: 0,
+    11: 0,
+    12: 32767,
+    13: 0,
+    14: 32767,
+    15: 4095,
+    16: 4095,
+}
+_PHOTON_HDF5 = 5  #: container type: arrays of 16 bit instead of records
+
+
+def largest_storable_micro_time(header: Any) -> int | None:
+    """The largest micro time a file written with *header* can hold; ``None`` if that is not known.
+
+    tttrlib writes a larger one as this one, without a word: of a measurement with 32768 channels
+    written as SPC-130, every photon after channel 4095 ends up in channel 4095.
+    """
+    if int(header.tttr_container_type) == _PHOTON_HDF5:
+        return 65535
+    return _RECORD_LIMITS.get(int(header.tttr_record_type))
 
 
 def channels_per_period(tttr: Any) -> int:
