@@ -14258,8 +14258,8 @@ Das größte reduzierte χ², das beim gewählten Konfidenzniveau noch mit dem �
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3912" />
-            <source>G_c(t_c)</source>
-            <translation>G_c(t_c)</translation>
+            <source>G_{c}(t_{c})</source>
+            <translation>G_{c}(t_{c})</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3926" />
@@ -19646,8 +19646,8 @@ Das Speichern einer LUT-Datei oder einer settings.tttr.json (Reiter ②) ist opt
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11659" />
-            <source>t_c (ms)</source>
-            <translation>t_c (ms)</translation>
+            <source>t_{c} (ms)</source>
+            <translation>t_{c} (ms)</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11661" />

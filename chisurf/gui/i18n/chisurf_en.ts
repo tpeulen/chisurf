@@ -3507,7 +3507,7 @@ The preview updates live as you edit.</source>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3912" />
-            <source>G_c(t_c)</source>
+            <source>G_{c}(t_{c})</source>
             <translation type="unfinished" />
         </message>
         <message>
@@ -8651,7 +8651,7 @@ Saving a LUT file or a settings.tttr.json (tab ②) is optional — only for sha
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11656" />
-            <source>t_c (ms)</source>
+            <source>t_{c} (ms)</source>
             <translation type="unfinished" />
         </message>
         <message>

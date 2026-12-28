@@ -7094,7 +7094,7 @@ Use **Desde ajuste ▾** en la barra para tomar n_points, n_free y χ²r de cual
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3912" />
-            <source>G_c(t_c)</source>
+            <source>G_{c}(t_{c})</source>
             <translation type="unfinished" />
         </message>
         <message>
@@ -16261,7 +16261,7 @@ Guardar un archivo LUT o un settings.tttr.json (pestaña ②) es opcional: solo 
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11656" />
-            <source>t_c (ms)</source>
+            <source>t_{c} (ms)</source>
             <translation type="unfinished" />
         </message>
         <message>

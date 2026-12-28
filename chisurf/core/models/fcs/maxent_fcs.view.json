@@ -55,8 +55,8 @@
         "scale_x": "log",
         "d_scaley": "lin",
         "r_scaley": "lin",
-        "x_label": "t_c (ms)",
-        "y_label": "G_c(t_c)"
+        "x_label": "t_{c} (ms)",
+        "y_label": "G_{c}(t_{c})"
       }
     },
     {
