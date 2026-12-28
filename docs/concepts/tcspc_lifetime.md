@@ -56,8 +56,8 @@ y_k = \#\{\,j \in S : \lfloor \mu_j / b \rfloor = k \,\}, \qquad
 $$
 
 with $S$ the selected photons and $b$ an integer **binning factor** (**Binning**
-in **Histogram-Microtime**). The histogram then has $\lceil n_\text{TAC}/b\rceil$
-channels.
+in **Histogram-Microtime**). The histogram then has $n_\text{TAC}/b$
+channels, rounded up.
 
 - **Binning keeps the statistics Poisson.** A coarse channel is a sum of Poisson
   channels, so $\sigma_k=\sqrt{y_k}$ still holds and no weighting changes.
@@ -465,7 +465,7 @@ $$
 
 $r$ is the measured IRF after subtraction of its constant background `lb`, cut
 to the range `IRF_start`…`IRF_stop`, shifted by `ts` channels and then
-normalised to area 1. $\otimes_T$ is the convolution over all earlier pulses
+normalised to area 1. The symbol ⊗ with the index $T$ is the convolution over all earlier pulses
 (**Excitation** *Periodic*) up to the time `stop`. $B_k$ is the measured
 background curve scaled by `tMeas`/`tBg`, if one is chosen. $P_k$ is the
 pile-up factor {cite}`coates1968` and $L_k$ the linearization table; both are 1

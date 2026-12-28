@@ -14,7 +14,7 @@ micro-time tools.
 ## Theory in one paragraph
 
 In µs-ALEX excitation lasers are switched on and off at different phases with a fixed period $T$ (in macro-time
-units). A photon with macro time $t$ therefore sits at the phase $\varphi=(t-s)\bmod T$, where $s$ is a **shift** that
+units). A photon with macro time $t$ therefore sits at the phase $\varphi=(t-s)\ \mathrm{mod}\ T$, where $s$ is a **shift** that
 moves the border between excitation windows. The converter writes $\varphi$ as the photon's micro time and leaves the
 macro time, the routing channel and the header alone. A histogram of $\varphi$ shows the excitation windows as
 plateaus; choosing $T$ and $s$ well means the border between them contains no photons.
