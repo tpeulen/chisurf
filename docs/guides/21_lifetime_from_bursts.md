@@ -684,8 +684,9 @@ fits to zero here — no evidence for a second lifetime.
 :width: 100%
 
 **Load example** (16 synthetic bursts, 2 ns input lifetime), then **Auto
-IRF/background** and **Fit bursts** with Fit23: the decay fit gives 1.918 ns,
-the per-burst lifetimes spread over 1.82–2.06 ns. Finite counts, the fit
+IRF/background** and **Fit bursts** with the model the window starts with
+(PhotonMLE): the decay fit gives 2.014 ns, the lifetimes of the single bursts
+have a median of 2.07 ns. Finite counts, the fit
 window and the estimated IRF keep the recovery from being exact.
 ```
 

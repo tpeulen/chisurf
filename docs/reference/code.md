@@ -309,7 +309,7 @@ marker and is still compiled.
 | 286 | `python` | Background from the rate | 11 | compiled | [docs/guides/21_lifetime_from_bursts.md](/guides/21_lifetime_from_bursts.md) |
 | 287 | `text` | Background from the rate | 8 | — | [docs/guides/21_lifetime_from_bursts.md](/guides/21_lifetime_from_bursts.md) |
 | 288 | `text` | Background from the rate | 6 | — | [docs/guides/21_lifetime_from_bursts.md](/guides/21_lifetime_from_bursts.md) |
-| 289 | `text` | Background from the rate | 7 | — | [docs/guides/21_lifetime_from_bursts.md](/guides/21_lifetime_from_bursts.md) |
+| 289 | `text` | Background from the rate | 8 | — | [docs/guides/21_lifetime_from_bursts.md](/guides/21_lifetime_from_bursts.md) |
 | 290 | `text` | Rotation, objective and the excluded fits | 7 | — | [docs/guides/21_lifetime_from_bursts.md](/guides/21_lifetime_from_bursts.md) |
 | 291 | `text` | Rotation, objective and the excluded fits | 5 | — | [docs/guides/21_lifetime_from_bursts.md](/guides/21_lifetime_from_bursts.md) |
 | 292 | `text` | Rotation, objective and the excluded fits | 7 | — | [docs/guides/21_lifetime_from_bursts.md](/guides/21_lifetime_from_bursts.md) |
@@ -573,7 +573,7 @@ marker and is still compiled.
 | 550 | `text` | 2. Link | 8 | — | [docs/guides/50_particle_tracking.md](/guides/50_particle_tracking.md) |
 | 551 | `bash` | From the command line | 4 | — | [docs/guides/50_particle_tracking.md](/guides/50_particle_tracking.md) |
 | 552 | `bash` | From the command line | 2 | — | [docs/guides/50_particle_tracking.md](/guides/50_particle_tracking.md) |
-| 553 | `text` | Open the tool | 7 | — | [docs/guides/51_frc_resolution.md](/guides/51_frc_resolution.md) |
+| 553 | `text` | Open the tool | 8 | — | [docs/guides/51_frc_resolution.md](/guides/51_frc_resolution.md) |
 | 554 | `bash` | From the command line | 3 | — | [docs/guides/51_frc_resolution.md](/guides/51_frc_resolution.md) |
 | 555 | `text` | Doing it | 7 | — | [docs/guides/52_send_bursts_to_analysis.md](/guides/52_send_bursts_to_analysis.md) |
 | 556 | `json` | Advertising another analysis | 13 | — | [docs/guides/52_send_bursts_to_analysis.md](/guides/52_send_bursts_to_analysis.md) |
@@ -767,7 +767,7 @@ marker and is still compiled.
 | 744 | `python` | 6. From a script and the command line | 10 | compiled | [docs/guides/84_spot_finder.md](/guides/84_spot_finder.md) |
 | 745 | `python` | 6. From a script and the command line | 5 | compiled | [docs/guides/84_spot_finder.md](/guides/84_spot_finder.md) |
 | 746 | `text` | Window and bright pixels | 4 | — | [docs/guides/84_spot_finder.md](/guides/84_spot_finder.md) |
-| 747 | `text` | 1. Where it is | 6 | — | [docs/guides/85_mfd_prepare.md](/guides/85_mfd_prepare.md) |
+| 747 | `text` | 1. Where it is | 9 | — | [docs/guides/85_mfd_prepare.md](/guides/85_mfd_prepare.md) |
 | 748 | `bash` | 4. From a script and the command line | 5 | — | [docs/guides/85_mfd_prepare.md](/guides/85_mfd_prepare.md) |
 | 749 | `python` | 4. From a script and the command line | 17 | compiled | [docs/guides/85_mfd_prepare.md](/guides/85_mfd_prepare.md) |
 | 750 | `text` | See also | 7 | — | [docs/guides/85_mfd_prepare.md](/guides/85_mfd_prepare.md) |

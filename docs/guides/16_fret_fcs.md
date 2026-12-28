@@ -112,7 +112,7 @@ a gate boundary before the correlation is calculated.
 After **Load example** and **Run FCS**: eight simulated bursts × three pairs
 (ACF_0, ACF_1, cross_01) give 24 curves. The selected curve (burst 0, ACF_0)
 with its Simple fit between the two fit-window lines; in Simple mode
-*Distribution P(tau_D)* shows one marker at the fitted diffusion time, not a
+*Distribution P(τ_D)* shows one marker at the fitted diffusion time, not a
 distribution.
 ```
 
