@@ -28,10 +28,10 @@
     "status": "ai-reviewed"
   },
   "file_formats/fcs_files.md": {
-    "date": "2026-12-25",
+    "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "f2ac10bd481b8a5b590e5d97b480359559647e3a1ed400c7fc9b1499a76dcdf3",
+    "sha256": "f8be7dd34c97d87d228d54da63de5096b277c5409b24e421e77a2d851939022c",
     "status": "ai-reviewed"
   },
   "file_formats/ics_files.md": {
@@ -105,10 +105,10 @@
     "status": "ai-reviewed"
   },
   "parameters.md": {
-    "date": "2026-10-19",
+    "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "8d2becf20f9bf22be9c579e558adb22a11380f4456a0752d1ce26845e2fae33f",
+    "sha256": "16645dcd5e9d33684cb811bcabc74c0a2cbbf58e79e153dda6a746a6c94e4863",
     "status": "ai-reviewed"
   },
   "plugins/about.md": {

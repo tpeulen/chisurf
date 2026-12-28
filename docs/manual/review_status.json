@@ -245,10 +245,10 @@
     "status": "ai-reviewed"
   },
   "partial_donordonor_energy_migration.md": {
-    "date": "2026-09-28",
+    "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "ea9bb27ffaaafd642d50652a21c1e9d4cfb27ae05c9a95e7aa617cf5f1d385fa",
+    "sha256": "ea5f049dac337a28f9f80513c58cb13ce4b3c7563c2157b9e57ac31e34dc6bd1",
     "status": "ai-reviewed"
   },
   "photon_filter.md": {
