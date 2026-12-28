@@ -90045,6 +90045,18 @@ s (κ): structure parameter (z0 / w0)</source>
             <source>No reference dyes: the MMFDB database in the settings was not found.</source>
             <translation>Pas de colorants de référence : la base MMFDB des réglages est introuvable.</translation>
         </message>
+        <message>
+            <source>Acquisition time of the stream that Load example simulates (s). A longer one has more photons and takes longer.</source>
+            <translation>Temps d'acquisition du flux simulé par « Charger l’exemple » (s). Un flux plus long a plus de photons et prend plus de temps.</translation>
+        </message>
+        <message>
+            <source>Micro-time range(s) to keep, e.g. 0:2048;3000:4095.</source>
+            <translation>Plage(s) de micro-temps à conserver, p. ex. 0:2048;3000:4095.</translation>
+        </message>
+        <message>
+            <source>0:4095</source>
+            <translation>0:4095</translation>
+        </message>
     </context>
     <context>
         <name>SimulationSetup</name>

@@ -411,7 +411,7 @@
                   "minimum": 0.1,
                   "maximum": 100000.0,
                   "step": 10.0,
-                  "description": "Acquisition time of the simulated stream (s). Load example simulates 10 s and writes that here."
+                  "description": "Acquisition time of the stream that Load example simulates (s). A longer one has more photons and takes longer."
                 }
               ],
               "collapsible": true,

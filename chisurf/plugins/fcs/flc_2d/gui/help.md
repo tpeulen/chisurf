@@ -95,7 +95,7 @@ resolution for a much smaller timing systematic.
 ## The example
 
 **Load example** generates a two-state exchanging stream with the values of the
-*Simulator* panel: τ₁ and τ₂, the two rates and a brightness. It always simulates 10 s. With the defaults —
+*Simulator* panel: τ₁ and τ₂, the two rates, the brightness and the duration (10 s unless you change it). With the defaults —
 τ = 1 and 3 ns, k₁₂ = 30 s⁻¹, k₂₁ = 10 s⁻¹ — the answers are fixed before you
 press anything:
 

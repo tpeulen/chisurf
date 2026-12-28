@@ -724,9 +724,20 @@ def test_cli_rejects_a_single_channel_image(cli_runner, tmp_path):
     path = tmp_path / "one.tif"
     imwrite(str(path), _blob_image().astype(np.float32))
     result = cli_runner.invoke(cli, [str(path)])
-    assert result.exit_code != 0
-    assert isinstance(result.exception, ValueError)
-    assert "needs two" in str(result.exception)
+    assert result.exit_code == 1
+    assert result.output.startswith("Error: ") and "needs two" in result.output
+
+
+@pytest.mark.parametrize("channel, named", [("green", "unknown channel 'green'"), ("7", "7")])
+def test_cli_names_a_channel_the_image_does_not_have(cli_runner, two_channel_tiff, channel, named):
+    """An unknown channel ended in a traceback."""
+    from chisurf.plugins.microscopy.img_coloc.cli import cli
+
+    path, _, _ = two_channel_tiff
+    result = cli_runner.invoke(cli, [str(path), "-a", channel, "-b", "1"])
+    assert result.exit_code == 1 and isinstance(result.exception, SystemExit)
+    assert result.output.startswith("Error: ") and named in result.output
+    assert "ch0" in result.output or channel == "7", "the channels there are"
 
 
 def test_cli_warns_when_no_pixel_passes(cli_runner, two_channel_tiff):

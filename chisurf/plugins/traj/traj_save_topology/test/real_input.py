@@ -103,6 +103,16 @@ class Ui:
         return self.draw(2)
 
     # -- pointer ----------------------------------------------------------------------------------------------- #
+    def leave(self):
+        """Take the pointer out of the window, the way a host reports it, and draw.
+
+        After a click the pointer rests on the control, and its tooltip opens after half a second of
+        wall clock: whether a frame shows it depends on how fast the computer draws. A test that reads
+        the layout of the window itself leaves first.
+        """
+        self.app.pointer_move(-1.0, -1.0)
+        return self.draw(2)
+
     def click_at(self, x, y, clicks=1):
         self.app.pointer_move(x, y)
         self.draw(1)

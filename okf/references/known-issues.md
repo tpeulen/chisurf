@@ -4,6 +4,22 @@ title: Known issues
 description: Open, resolved and withdrawn defects with their measurement, owner and status, newest first.
 ---
 
+## Records are lost without a message when the disk is full during an acquisition (found 2026-12-28)
+
+status: open — in libphacq (`modules/core/src/spc_writer.cpp`, `ptu_writer.cpp`); the library is not in ChiSurf's installers.
+
+Both writers ignore what `fwrite`, `fseek` and `fclose` return, during the measurement and when the header is written at
+the end. On a full disk or a lost network drive the file ends early or has a wrong number of records, and the
+measurement goes on as if all was well. Found by reading the code, not measured. tttrlib's writers had the same fault;
+there it is repaired.
+
+**Where to pick this up.**
+
+- Open: check every write and `fclose`, raise `PhacqError`, and have the acquisition stop with the message. Test with a
+  small full file system (`/dev/full` on Linux).
+
+---
+
 ## The last point of every dataset takes part in no fit (found 2026-12-28)
 
 status: open — in ChiSurf (`chisurf/core/fitting/fit.py`: `Fit.xmax`); the owner decides.

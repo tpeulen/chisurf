@@ -46,8 +46,8 @@
     "_help": "One entry per instrument set-up and day; units name it in 'setup'.",
     "2014-08-12_pq-hydraharp": {
       "short": "PicoQuant HydraHarp 400 (Split_*.ht3)",
-      "instrument_id": "minimos-2014",
-      "instrument_pc": "N:\\Singlem\\singlem14-3\\August\\12_T4L_DR (PicoQuant HydraHarp 400, HT3)",
+      "instrument_id": "confocal-2014",
+      "instrument_pc": "D:\\measurements\\2014-08-12 (PicoQuant HydraHarp 400, HT3)",
       "instrument": [
         "Home-built confocal epi-illumination microscope (2014). TCSPC: PicoQuant",
         "HydraHarp 400 in HT3 mode (Info file: reading routine 'PQ TH3R', laser rep.",
@@ -55,7 +55,7 @@
         "2 detectors per colour and polarization (dead-time-free); photons on routing",
         "channels 0:7 in every Split_*.ht3."
       ],
-      "setup_id": "singlem-2014-hydraharp-8ch",
+      "setup_id": "confocal-2014-hydraharp-8ch",
       "channels": [
         {
           "name": "green",
@@ -73,7 +73,7 @@
       "_help": "A measurement: 'source' is under <data_root>/sources/, 'setup' names a setups entry, 'calibrations' (optional) the calibration folders of that setup it uses (default: all of them), 'trees' the analyses kept, 'flags' what the reviewer must check.",
       "path": "measurements/2014-08-12_0M-urea",
       "source": "2014-08-12/44-132_0murea_sm",
-      "server": "/mnt/user/Science/Measurements/Singlem/singlem14-3/August/12_T4L_DR/44-132_0murea_sm",
+      "server": "/path/on/your/server/2014-08-12/44-132_0murea_sm",
       "content": "S44pAcF/N132C DA, 0 M urea",
       "date": "2014-08-12",
       "urea": "0",
@@ -100,13 +100,13 @@
     {
       "path": "calibrations/2014-08-12_pq-hydraharp/buffer-0M-urea",
       "source": "2014-08-12/buffer_0m",
-      "server": "/mnt/user/Science/Measurements/Singlem/singlem14-3/August/12_T4L_DR/buffer_0m",
+      "server": "/path/on/your/server/2014-08-12/buffer_0m",
       "content": "buffer, 0 M urea (50 mM Na-phosphate, 150 mM NaCl): background"
     },
     {
       "path": "calibrations/2014-08-12_pq-hydraharp/h2o-scatter-irf",
       "source": "2014-08-12/irf",
-      "server": "/mnt/user/Science/Measurements/Singlem/singlem14-3/August/12_T4L_DR/irf",
+      "server": "/path/on/your/server/2014-08-12/irf",
       "content": "clean H2O: scatter and instrument response; the Green Scatter of every 2014 burst analysis (Paris Info: irf/Split_irf-*_10.dat, *_32.dat)",
       "flags": [
         "role from the analysis' Info file (Green Scatter) -- confirm this folder is the water measurement"
@@ -121,36 +121,8 @@
     "description": "<p>Raw single-molecule FRET data (multiparameter fluorescence detection, TTTR) of double-labelled T4 lysozyme S44pAcF/N132C (Alexa Fluor 488 donor at 4-acetyl-L-phenylalanine 44, Alexa Fluor 647 acceptor at cysteine 132; cysteine-free pseudo-wild type C54T/C97A) at 0 M urea, with the burst analysis of every measurement in one analysis container per measurement and the calibrations of each setup and measurement day. Metadata: flrCIF/mmfdb <code>metadata.cif</code> (validated against the mmCIF, IHM, IHM-FLR and mmfdb dictionaries); provenance in <code>origins.json</code>; checksums in <code>manifest_sha256.csv</code>. Part of the T4L urea-unfolding series.</p>",
     "creators": [
       {
-        "name": "Hemmen, Katherina",
-        "affiliation": "Rudolf Virchow Center for Translational and Integrative Bioimaging, Julius-Maximilians University of Wuerzburg"
-      },
-      {
-        "name": "Peulen, Thomas-Otavio",
-        "affiliation": "Biophysical Chemistry, Department of Chemistry and Chemical Biology, Technische Universität Dortmund"
-      },
-      {
-        "name": "Rohrbeck, Daniel",
-        "affiliation": "Molekulare Physikalische Chemie, Heinrich-Heine-Universität Düsseldorf"
-      },
-      {
-        "name": "Rodnin, Dmitro",
-        "affiliation": "Molekulare Physikalische Chemie, Heinrich-Heine-Universität Düsseldorf"
-      },
-      {
-        "name": "Felekyan, Suren",
-        "affiliation": "Molekulare Physikalische Chemie, Heinrich-Heine-Universität Düsseldorf"
-      },
-      {
-        "name": "Kühnemuth, Ralf",
-        "affiliation": "Molekulare Physikalische Chemie, Heinrich-Heine-Universität Düsseldorf"
-      },
-      {
-        "name": "Seidel, Claus A. M.",
-        "affiliation": "Molekulare Physikalische Chemie, Heinrich-Heine-Universität Düsseldorf"
-      },
-      {
-        "name": "Sanabria, Hugo",
-        "affiliation": "Department of Physics and Astronomy, Clemson University"
+        "name": "Family name, Given name",
+        "affiliation": "Institute, University"
       }
     ],
     "keywords": [
@@ -164,6 +136,6 @@
     ],
     "license": "cc-by-4.0",
     "access_right": "open",
-    "notes": "Creators and affiliations from the manuscript 'Revealing the Hidden Dynamics in T4L Unfolding Energy Landscape' (Hemmen, Peulen, Rohrbeck, Rodnin, Felekyan, Kühnemuth, Seidel, Sanabria; in preparation). Construct S44pAcF/N132C is part of the series but not among the variants analysed in that manuscript."
+    "notes": "Example. Replace the creators, the affiliations, the title and the description by those of your own data."
   }
 }

@@ -108,7 +108,7 @@ resolution for a much smaller timing systematic.
 ## The example
 
 **Load example** generates a two-state exchanging stream with the values of the
-*Simulator* panel: τ₁ and τ₂, the two rates and a brightness. It always simulates 10 s. With the defaults —
+*Simulator* panel: τ₁ and τ₂, the two rates, the brightness and the duration (10 s unless you change it). With the defaults —
 τ = 1 and 3 ns, k₁₂ = 30 s⁻¹, k₂₁ = 10 s⁻¹ — the answers are fixed before you
 press anything:
 
@@ -240,7 +240,7 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 | k₁₂ (1/s) | `sim_k12` | float | 0.0 … 1000000.0 (step 1.0) | Transition rate state 1 → 2 (1/s). |
 | k₂₁ (1/s) | `sim_k21` | float | 0.0 … 1000000.0 (step 1.0) | Transition rate state 2 → 1 (1/s). |
 | Brightness (counts/s) | `sim_intensity_cps` | float | 1.0 … 100000000.0 (step 1000.0) | Per-state brightness in counts per second (equal for both states). |
-| Duration (s) | `sim_time_s` | float | 0.1 … 100000.0 (step 10.0) | Acquisition time of the simulated stream (s). Load example simulates 10 s and writes that here. |
+| Duration (s) | `sim_time_s` | float | 0.1 … 100000.0 (step 10.0) | Acquisition time of the stream that Load example simulates (s). A longer one has more photons and takes longer. |
 
 ## JSON-RPC methods
 
