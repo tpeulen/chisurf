@@ -14,7 +14,7 @@ Fit a fluorescence decay in every pixel of a scan and show the lifetime as a map
 
 1. Add the [scans](chisurf:tool/img_pixel_mle#files) and the **IRF file**.
 2. Enter the [VV and VH channels](chisurf:tool/img_pixel_mle#channels_parallel_text) and the range **Fit start** to **Fit stop**, in channels after the binning.
-3. Set [Min photons](chisurf:tool/img_pixel_mle#min_photons). Pixels with fewer photons are not fitted.
+3. Set [Min photons](chisurf:tool/img_pixel_mle#min_photons). Pixels with fewer photons are not fitted. A scan of several frames is fitted frame by frame; tick **Sum frames** to add the frames up and fit one image.
 4. Choose the [Fit model](chisurf:tool/img_pixel_mle#fit_model): **fit23** has one lifetime and the anisotropy, **fit24** two lifetimes, **fit25** picks the best of four given lifetimes.
 5. Press [Run](chisurf:tool/img_pixel_mle#run). **Cancel** stops after the current file and keeps the finished ones.
 
@@ -26,7 +26,7 @@ The error of a lifetime from N photons is about τ/√N at best: 100 photons giv
 
 ## Problems
 
-- Noise like salt and pepper: too few photons. Raise **Min photons**, use a coarser **Micro-time binning**, or sum neighbouring pixels.
+- Noise like salt and pepper: too few photons. Tick **Sum frames** if the sample did not move, raise **Min photons**, use a coarser **Micro-time binning**, or sum neighbouring pixels.
 - All lifetimes are too short or lie at a limit: the IRF is shifted against the data. Use **IRF preparation**, **Shift VV** and **Shift VH**.
 - Dark areas have a long lifetime: the background is missing in the fit.
 - To fit whole cells or spots with all their photons, use [Region MLE](chisurf:tool/region_mle).

@@ -4,22 +4,16 @@ title: Known issues
 description: Open, resolved and withdrawn defects with their measurement, owner and status, newest first.
 ---
 
-## emtk: the tooltip of a plot shows only over its legend (found 2026-12-28)
+## emtk: the tooltip of a plot showed only over its legend (found and resolved 2026-12-28)
 
-status: open — belongs into emtk.
-
-After `implot.end_plot()` the last item is the last entry of the legend, or no item at all when the
-plot has none. ImPlot itself leaves the frame of the plot. So `im.set_item_tooltip(...)` after
-`end_plot()`, which ChiSurf writes in 37 places, never shows over the plot, and
-`im.get_item_rect()` there is a scrap of about 70 x 11 pixels: a guided tour marked it instead of
-the plot. Re-derive: draw a plot with one line, hold the pointer in its middle and read
-`im.is_item_hovered()` after `end_plot()`: `False`.
-
-Fix, tried from outside with the expected result: at the end of `end_plot()` in `emtk/implot.py`
-register the frame, `fr = plot.frame_rect; ctx.item_add((fr[0], fr[1], fr[2] - fr[0], fr[3] - fr[1]))`.
+status: resolved 2026-12-28 — emtk 0.1.62 (commit 7d34c1b). After `implot.end_plot()` the last item is now
+the plot itself: `im.is_item_hovered()` in the middle of a 400 x 300 plot is `True` and `im.get_item_rect()` gives
+(0, 0, 400, 300). Before, the last item was the last entry of the legend, so `im.set_item_tooltip(...)`
+after `end_plot()`, which ChiSurf writes in 37 places, never showed over the plot, and a guided tour marked
+a scrap of about 70 x 11 pixels.
 
 The tools whose tour names a plot take its place inside the plot
-(`implot.get_plot_pos()`, `implot.get_plot_size()`); this stays right after the fix.
+(`implot.get_plot_pos()`, `implot.get_plot_size()`); this stays right.
 
 ---
 
