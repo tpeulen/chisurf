@@ -189,10 +189,12 @@ def ways_in(path: str) -> tuple[ProgramLink, ...]:
         return tuple(link for link in found if not links.problem(link))
     found = []
     for kind, verb in (("panels", "panel"), ("models", "model")):
-        about = [
-            key
+        named = {
+            key: [Page.of(place).path for place in pages or ()]
             for key, pages in (table().get(kind) or {}).items()
-            if pages and Page.of(pages[0]).path == page
-        ]
+        }
+        about = [key for key, pages in named.items() if pages[:1] == [page]]
+        if not about and folder != "getting_started":  # an introduction is about a whole field
+            about = [key for key, pages in named.items() if page in pages]
         found += [ProgramLink(verb, key) for key in (about if verb == "panel" else about[:1])]
     return (*found, *(ProgramLink("tool", tool) for tool in tools_of_page(page)))

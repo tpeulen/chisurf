@@ -121,11 +121,11 @@ models:
   DeerMaxEntModel:
     - concepts/deer#concept-deer
     - concepts/maximum_entropy#concept-maximum-entropy
+  # Stopped flow is registered but not offered in the program; it has no theory page yet.
   ParseStoppedFlowModel:
-    - concepts/stopped_flow#concept-stopped-flow
     - manual/equation_parsing
   ReactionModel:
-    - concepts/stopped_flow#concept-stopped-flow
+    - manual/equation_parsing
   ProteinMCModel:
     - concepts/protein_monte_carlo#concept-protein-monte-carlo
     - guides/106_protein_monte_carlo
@@ -153,10 +153,8 @@ readers:
   Stopped flow:
     TXT/CSV:
       - reference/file_formats/tcspc_files#tcspc-txtcsv
-      - concepts/stopped_flow#concept-stopped-flow
     TTTR-file:
       - reference/file_formats/tcspc_files#tcspc-tttr
-      - concepts/stopped_flow#concept-stopped-flow
   FCS:
     Seidel Kristine: [reference/file_formats/fcs_files#fcs-kristine, getting_started/intro_fcs#intro-fcs]
     FCS-CSV: [reference/file_formats/fcs_files#fcs-csv, getting_started/intro_fcs#intro-fcs]

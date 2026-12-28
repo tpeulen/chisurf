@@ -12,7 +12,7 @@ A burst run or a table of the Datasets, or a file opened in ndX itself: burst fo
 2. Choose the [x and y column](chisurf:tool/ndxplorer#x_name). **Weighting** colours by a third column.
 3. Press [Contrast](chisurf:tool/ndxplorer#auto_contrast) so that weak populations become visible beside strong ones.
 4. Drag a rectangle on the [map](chisurf:tool/ndxplorer#map) to select a population. The histograms at the margins then show the selected bursts only.
-5. Save the selection, or write the burst ids, under [Selection](chisurf:tool/ndxplorer#Selection.fold). Another ChiSurf tool can take exactly these bursts.
+5. Save the selection, or write the burst ids, under [Selection](chisurf:tool/ndxplorer#Selection.fold). To analyse only these bursts, right-click the map and choose **Send selection to**: FCS, decay, PDA or PCH.
 
 ## Results
 
@@ -30,6 +30,7 @@ Each dense spot of the map is a population. Its place is a property of the molec
 - Theory: [Interactive multidimensional exploration](docs/concepts/multidimensional_exploration.md)
 - Theory: [Density-based clustering](docs/concepts/density_clustering.md)
 - Guide: [Exploring & fitting multidimensional data (ndX)](docs/guides/46_ndxplorer.md)
+- Guide: [Sending a gated burst population to FCS, TCSPC, PDA or PCH](docs/guides/52_send_bursts_to_analysis.md)
 - Guide: [From a selection to a fit: the ndX analysis bridges](docs/guides/47_ndxplorer_bridges.md)
 - Guide: [2-D peak fitting](docs/guides/26_2d_peak_fitting.md)
 - Guide: [FRET-efficiency histogram fitting](docs/guides/29_fret_histogram_fitting.md)

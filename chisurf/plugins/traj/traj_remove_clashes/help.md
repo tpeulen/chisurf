@@ -14,7 +14,7 @@ Keep only the frames of a trajectory in which no two selected atoms are closer t
 1. Choose **Trajectory** and **Topology**.
 2. Set the [Atom selection](chisurf:tool/traj_remove_clashes#atom_selection), for example `name CA` or `name CA and resSeq 1 to 256`.
 3. Set the [Min distance](chisurf:tool/traj_remove_clashes#min_distance) in Å. **Stride** reads every Nth frame.
-4. Press **Save…** and choose the new file.
+4. Press **Save clash-free…** and choose the new file.
 
 ## Results
 

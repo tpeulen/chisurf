@@ -6,7 +6,7 @@ Manage the accounts of the database (MMFDB): who they are, what they may do, and
 
 1. Select an account in the [table](chisurf:tool/user_editor#user_records), or press **New**.
 2. Edit the fields on the right. [Administrator](chisurf:tool/user_editor#is_admin) allows a person to manage accounts.
-3. For a new password press [Password…](chisurf:tool/user_editor#ask_password).
+3. For a new password press [Password...](chisurf:tool/user_editor#ask_password).
 4. Press [Save](chisurf:tool/user_editor#do_save). **Revert** drops what is not saved.
 
 ## The table
@@ -42,7 +42,7 @@ in. `user_default` and `guest` are built in and cannot be renamed or deleted.
 
 ## Passwords
 
-**Password…** opens the strength-checked prompt: the new password and its
+**Password...** opens the strength-checked prompt: the new password and its
 confirmation are shown as stars, and a bar rates length, lower case, upper case,
 a digit and a special character. An empty password and two entries that differ
 are refused. The new password is *staged*: it is applied when you press **Save**, and the status line tells you

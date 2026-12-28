@@ -50,11 +50,25 @@ GUIDES = _files("guide*.json", "*_guide.json")
 TOOLS = sorted(program_links.tools())
 
 
+def _without_code(text: str) -> str:
+    """The text of a page without its code blocks; a directive (```` ```{note} ````) is text."""
+    kept, fence, code = [], "", False
+    for line in text.splitlines():
+        mark = re.match(r"\s*(`{3,}|~{3,})(.*)$", line)
+        if not fence and mark:
+            fence, code = mark[1], not mark[2].startswith("{")
+        elif fence and mark and mark[1].startswith(fence) and not mark[2].strip():
+            fence, code = "", False
+        elif not code:
+            kept.append(line)
+    return "\n".join(kept)
+
+
 @functools.cache
 def _targets(path: Path) -> frozenset[str]:
     """What ``#...`` may name on a page: its labels, its headings and the names of its figures."""
     text = path.read_text(encoding="utf-8")
-    prose = re.sub(r"^(```|~~~)(?!\{).*?^\1\s*$", "", text, flags=re.M | re.S)
+    prose = _without_code(text)
     found = set(re.findall(r"^\(([A-Za-z0-9_.:-]+)\)=", prose, re.M))
     found |= {slugify_heading(h) for h in re.findall(r"^#{1,6}\s+(.+?)\s*$", prose, re.M)}
     found |= set(re.findall(r"^[ \t]*:name:[ \t]*(\S+)", text, re.M))

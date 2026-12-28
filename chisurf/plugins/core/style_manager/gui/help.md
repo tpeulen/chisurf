@@ -60,7 +60,7 @@ changes ask before another style is opened.
 
 ## Problems
 
-**Clear All Styles** deletes the `.css` files in your settings directory and
+**Reset styles** deletes the `.css` files in your settings directory and
 restores the shipped ones. Anything you wrote there is lost, so copy it out
 first if you want to keep it.
 
