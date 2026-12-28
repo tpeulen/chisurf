@@ -119,7 +119,7 @@ def calculate_count_rates(
 
                 # Store average count rate and total photons for this channel
                 if channel_count_rates:
-                    file_count_rates[channel_name] = np.mean(channel_count_rates)
+                    file_count_rates[channel_name] = float(np.mean(channel_count_rates))
                     file_n_photons[channel_name] = sum(channel_n_photons)
                 else:
                     file_count_rates[channel_name] = 0.0
