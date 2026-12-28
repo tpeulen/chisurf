@@ -52,7 +52,7 @@ SETUP: dict[str, Any] = {
 
 #: The simulation, in one place so the help, the tests and the guide agree.
 TRUTH: dict[str, Any] = {
-    "version": 4,
+    "version": 5,
     "seed": 11,
     "g_factor": 1.15,
     "w0_um": 0.5,
@@ -170,8 +170,11 @@ def _diffusing(
     # the window a photon came in and its arrival inside it, both in ms
     window_ms = np.asarray(photons["macro_window"], dtype=float) * cfg["settings"]["dt"]
     seconds = (window_ms + np.asarray(photons["arrival_time"], dtype=float)) * 1e-3
-    delay = np.asarray(photons["micro_time"], dtype=float) * MICRO_S * 1e9
-    return seconds, delay
+    # the engine gives the channel a delay falls in, not the delay: spread the photons over the
+    # channel, else each is half a channel (16 ps) early on average
+    channel = np.asarray(photons["micro_time"], dtype=float)
+    delay = channel + np.random.default_rng([seed, 1]).random(channel.size)
+    return seconds, delay * MICRO_S * 1e9
 
 
 def _polarised(rng, delay_ns: np.ndarray, rho_ns: float, truth: dict | None = None):
