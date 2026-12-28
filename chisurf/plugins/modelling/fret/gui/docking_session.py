@@ -498,7 +498,7 @@ class DockingSession:
                 self.say(f"{kind_name}: score {self.score:.2f} · {self.n_distances} distances")
         elif "ranked" in data:
             self.n_distances = len(data["ranked"])
-            self.say(f"ranked {len(data['ranked'])} structures")
+            self.say(result["message"], result["status"] != "ok")
             self.screen_ranked = data["ranked"]
 
     def _finish_repeats(self, data: dict, kind_name: str, stopped: bool) -> None:
