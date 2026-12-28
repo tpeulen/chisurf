@@ -216,8 +216,8 @@ that were tried.
 - *Orientation selection.* The kernel assumes that all orientations are
   excited alike {cite}`fabregasibanez2020`.
 - *Model-free results are broadened.* In the check below the true standard
-  deviation of 3.0 Å came back as 3.6 Å (Tikhonov) and 5.4 Å (MaxEnt) with the
-  weights the program chose, and as 4.0 Å with `α` = 0.03 typed into MaxEnt.
+  deviation of 3.0 Å came back as 3.6 Å (Tikhonov) and 3.9 Å (MaxEnt) with the
+  weights the program chose.
 
 **Checked.** The dipolar constant computed from the physical constants is
 52.041 MHz nm³. The kernel agrees with the numerical integral over the
