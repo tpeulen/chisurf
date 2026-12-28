@@ -2,9 +2,19 @@
   "steps": [
     {
       "title": "Choose a detector setup",
-      "text": "Pairs belong to a detector setup: its detectors and excitation windows are the channels that can be paired. Is the list empty? Define a setup in <b>Channel Definition</b>, then press <b>Reload</b>.",
+      "text": "Pairs belong to a detector setup: its detectors and excitation windows are the channels that can be paired. A setup is defined in <b>Channel Definition</b>.",
       "target": {
         "name": "Detector setup"
+      }
+    },
+    {
+      "title": "Read the saved setups again",
+      "text": "The list of setups is read when this window opens. A setup saved afterwards is listed once you press <b>Reload</b>, which also drops pairs you have not saved.",
+      "target": {
+        "name": "Reload"
+      },
+      "await": {
+        "hint": "Press <b>Reload</b>."
       }
     },
     {
