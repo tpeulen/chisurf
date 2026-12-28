@@ -330,7 +330,10 @@ fit are in {doc}`/guides/76_decay_analysis_tools`.
 This is what the decay models of the experiment TCSPC compute when
 **Polarization** in the box **Anisotropy** is *vv*, *vh* or *vv/vh*. With *vm*
 (magic angle) the box has no effect and the model is the one of
-{ref}`concept-tcspc-lifetime-summary`.
+{ref}`concept-tcspc-lifetime-summary`. A fit starts with the polarization
+that the reader recorded for its curve (VV, VH or magic angle). Curves without
+such a record start as *vm* when one is fitted alone, and as *vv* and *vh* in
+turn when two are fitted together.
 
 **Assumptions.** All species share one anisotropy decay $r(t)$ (no associated
 anisotropy). $r(t)$ is a sum of exponentials. $G$, $l_1$ and $l_2$ are known
