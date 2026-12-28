@@ -19,6 +19,7 @@ from chisurf.server.services._stats import (
     _collect_fit_params,
     _collect_member_list,
     _collect_param_list,
+    _refresh_results,
     _safe_chi2,
     _safe_chi2r,
     _safe_chi2r_current,
@@ -105,6 +106,7 @@ def _fit_dto(fit: Any, index: int, *, detailed: bool = False) -> dict[str, Any]:
         If ``True``, include all parameter details.
 
     """
+    _refresh_results(fit)
     fit_uid = str(getattr(fit, "unique_identifier", "") or "")
     chi2 = _safe_chi2(fit)
     chi2r = _safe_chi2r(fit)
@@ -142,8 +144,8 @@ def _fit_dto(fit: Any, index: int, *, detailed: bool = False) -> dict[str, Any]:
 def list_fits(state: SessionState, statistics: bool = False) -> ServiceResult:
     """Return a summary of all fits in the session.
 
-    ``chi2`` / ``chi2r`` of a row are what the fit's last run reached (``None``: never run), read
-    without evaluating anything. With *statistics* each row also carries ``chi2r_current``, the
+    ``chi2`` / ``chi2r`` of a row are what the fit's last run reached (``None``: never run, or
+    the data, the range, a setting or a value changed since), read without evaluating the model. With *statistics* each row also carries ``chi2r_current``, the
     reduced χ² of the parameters as they are now — the number the fit window shows — so a
     question across every fit is one line (``api.list_fits(statistics=True)``).
 
@@ -267,6 +269,7 @@ def run_fit(
     if fit is None:
         return service_error("fit not found", error_code=NOT_FOUND)
     try:
+        _refresh_results(fit)
         chi2_before = _safe_chi2(fit, compute=True)
         if local_first is not None and getattr(fit, "grouped_fits", None) is not None:
             fit.run(local_first=bool(local_first))
@@ -2088,23 +2091,38 @@ def fit_parameter_scan_start(
     fit_uid: str | None = None,
     n_steps: int = 50,
     range_factor: float = 2.0,
+    scan_min: float | None = None,
+    scan_max: float | None = None,
 ) -> ServiceResult:
-    """Start a parameter scan job on the server (async).
+    """Start a support-plane scan of one parameter as a job.
 
-    Launches the scan loop in a background thread and returns
-    immediately with a ``job_id``. Poll ``fit.parameter_scan.result``
-    for completion, call ``fit.parameter_scan.cancel`` to cancel.
+    The parameter is held at *n_steps* values and the other free parameters are
+    re-optimised at each, so the curve is the profile of chi2, not a cut through
+    it. The scan runs from *scan_min* to *scan_max*; an end that is not given lies
+    *range_factor* standard deviations from the value (half the value when it has
+    no error estimate). Poll ``fit.parameter_scan.result`` with the returned
+    ``job_id``; ``fit.parameter_scan.cancel`` ends the scan.
     """
     fit, idx = _resolve_fit(state, fit_index, fit_uid)
     if fit is None:
         return service_error("fit not found", error_code=NOT_FOUND)
-    model = getattr(fit, "model", None)
-    if model is None:
+    if getattr(fit, "model", None) is None:
         return service_error("fit has no model", error_code=INVALID_STATE)
-    params = getattr(model, "parameters_all_dict", {}) or {}
-    param = params.get(parameter_name)
-    if param is None:
+    try:
+        param = fit.parameter_named(parameter_name)
+    except KeyError:
         return service_error(f"parameter '{parameter_name}' not found", error_code=NOT_FOUND)
+    if int(n_steps) < 2:
+        return service_error("a scan needs at least 2 steps", error_code=INVALID_INPUT)
+    value = float(param.value)
+    error = float(param.error_estimate)
+    half_range = error * float(range_factor) if error > 0 else abs(value * 0.5)
+    if not half_range > 0:
+        half_range = 1.0
+    ends = (
+        value - half_range if scan_min is None else float(scan_min),
+        value + half_range if scan_max is None else float(scan_max),
+    )
     job = _JOBS.create_job(
         PARAMETER_SCAN_ACTION,
         {
@@ -2115,50 +2133,21 @@ def fit_parameter_scan_start(
     )
     job_id = job.job_id
 
+    def _progress(done: int, total: int) -> bool:
+        _JOBS.set_progress(job_id, int(100.0 * done / total))
+        return not _JOBS.should_cancel(job_id)
+
     def _run() -> dict[str, Any] | None:
-        value = getattr(param, "value", 0) or 0
-        err = getattr(param, "error_estimate", None)
-        half_range = (err * range_factor) if err else abs(value * 0.5)
-        if half_range <= 0:
-            half_range = 1.0
-        lo = value - half_range
-        hi = value + half_range
-        import numpy as np
+        from chisurf.core.fitting.support_plane import scan_parameter
 
-        values = np.linspace(lo, hi, int(n_steps))
-        chi2s = []
-        chi2rs = []
-        n_total = len(values)
-
-        try:
-            for i, v in enumerate(values):
-                if _JOBS.should_cancel(job_id):
-                    return None
-                param.value = float(v)
-                model.update()
-                chi2 = getattr(fit, "chi2", None)
-                if chi2 is None:
-                    chi2 = float("nan")
-                chi2r = getattr(fit, "chi2r", None)
-                if chi2r is None:
-                    chi2r = float("nan")
-                chi2s.append(float(chi2))
-                chi2rs.append(float(chi2r))
-                _JOBS.set_progress(job_id, int(100.0 * (i + 1) / n_total))
-        finally:
-            # The scan borrows the live parameter, so every exit owes the
-            # starting point back -- a normal finish, a cancellation, and a
-            # probe value outside the model's domain that made ``update_model``
-            # raise alike. The assignment comes before the re-evaluation so the
-            # parameter is restored even if evaluating there raises again.
-            param.value = value
-            model.update()
-
-        _JOBS.set_progress(job_id, 100)
+        scan = scan_parameter(fit, param, scan_range=ends, n_steps=int(n_steps), progress=_progress)
+        if scan is None:
+            return None
+        fit.store_scan(param, scan["parameter_values"], scan["chi2r"])
         return {
-            "values": [float(v) for v in values],
-            "chi2": chi2s,
-            "chi2r": chi2rs,
+            "values": [float(v) for v in scan["parameter_values"]],
+            "chi2": [float(v) * scan["nu"] for v in scan["chi2r"]],
+            "chi2r": [float(v) for v in scan["chi2r"]],
         }
 
     _JOBS.start_threaded(job, _run)

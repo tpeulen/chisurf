@@ -140,6 +140,7 @@ from typing import TYPE_CHECKING
 import numpy as np
 
 import chisurf.logging
+from chisurf.core.fitting.result_mark import conditions_digest
 from chisurf.core.math.optimization import OptimizationCancelled
 
 try:
@@ -1190,19 +1191,12 @@ def _graph_cache_key(fit, model):
     nothing), the model and data objects, the arrays the node copied, and the
     fit window that decides which slice of them it copied.
 
-    **The data arrays are deliberately not in the key.** ``DataCurve.x`` and
-    ``.y`` build a fresh array on every access, so ``id()`` of them is the
-    address of a temporary that CPython immediately reuses -- two consecutive
-    reads compare *equal* while two reads either side of a call compare
-    *unequal*, which is the worst of both. Measured while writing this: the
-    key never matched and the cache never hit.
-
-    So what is keyed is the structure and the window, and the cache is
-    additionally dropped at the top of every :meth:`Fit.run`. **What that
-    leaves uncovered**, said plainly: mutating a data buffer in place between
-    two analyses of the same finished fit. Fingerprinting the contents would
-    mean reading the whole array on every call, which is the transport this
-    exists to remove.
+    The contents -- data arrays, instrument response, settings, the values of
+    the fixed parameters -- are keyed by their digest
+    (:func:`~chisurf.core.fitting.result_mark.conditions_digest`), not by
+    ``id()``: ``DataCurve.x`` and ``.y`` build a fresh array on every access.
+    Without them another response loaded after the fit left the graph of the
+    old one in place, and the interval of a derived quantity was the old one's.
     """
     try:
         free = getattr(model, "parameters", [])
@@ -1218,6 +1212,9 @@ def _graph_cache_key(fit, model):
             tuple(id(p) for p in free),
             getattr(fit, "xmin", None),
             getattr(fit, "xmax", None),
+            tuple(
+                conditions_digest(member) for member in getattr(fit, "grouped_fits", None) or [fit]
+            ),
         )
     except Exception:
         return None

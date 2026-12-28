@@ -290,9 +290,11 @@ def _from_covariance(
 
     try:
         cov, used = fit_module.covariance_matrix(fit, model=model)
+        # As the error bars of the parameters: data without errors give them from the misfit.
+        cov = np.asarray(cov, dtype=np.float64) * fit_module._error_scale(fit) ** 2
     except Exception:
         return None
-    cov = np.atleast_2d(np.asarray(cov, dtype=np.float64))
+    cov = np.atleast_2d(cov)
     used = list(used)
     if cov.size == 0 or cov.shape[0] != len(used) or not np.all(np.isfinite(cov)):
         return None
@@ -425,7 +427,9 @@ def derived_posterior(
                 row["converged"] = verdict
             return rows
 
-    rows = _from_covariance(fit, model, names, p_value)
+    # The curvature at a point that is not the optimum is not an uncertainty.
+    solved = bool(getattr(fit, "at_solution", True))
+    rows = _from_covariance(fit, model, names, p_value) if solved else None
     if rows is not None:
         if verdict is False:
             # There *are* draws; they were refused. Saying only "linear

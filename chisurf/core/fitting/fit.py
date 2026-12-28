@@ -24,6 +24,7 @@ import chisurf.core.fitting.factorgraph
 import chisurf.core.fitting.minimizer
 import chisurf.core.fitting.parameter
 import chisurf.core.fitting.priors
+import chisurf.core.fitting.result_mark
 import chisurf.core.fitting.sample
 import chisurf.core.fitting.sampling_meta
 import chisurf.core.fitting.support_plane
@@ -198,6 +199,13 @@ class _StagedProgress:
             self._callback(value, 1000)
 
 
+#: Coverage of one standard deviation of a Gaussian.
+ONE_SIGMA = math.erf(math.sqrt(0.5))
+
+#: What a run records on the fit about itself; see :meth:`Fit.trial_runs`.
+_RUN_RECORD = ("_last_chi2", "_last_chi2r", "_chi2_mark", "_last_run_cancelled")
+
+
 class NoModelError(AttributeError):
     """A fit has no model attached yet (see :attr:`Fit.model`)."""
 
@@ -264,6 +272,175 @@ class Fit(cs.core.base.Base):
                 self.__dict__.pop("_progress_callback", None)
             else:
                 self._progress_callback = previous
+
+    # -- which stored results still hold (chisurf.core.fitting.result_mark) ----
+
+    def _result_parts(self) -> list[Fit]:
+        """The fits a joint result of this one rests on: a global model's local fits."""
+        return [f for f in getattr(self._model, "fits", None) or () if f is not self]
+
+    def result_mark(self, solution: bool = False) -> cs.core.fitting.result_mark.ResultMark:
+        """The mark of a result obtained now.
+
+        Parameters
+        ----------
+        solution : bool, optional
+            Tie the result to the values of the free parameters as well (error
+            bars, the achieved chi2), not only to the conditions (a scan, a chain).
+        """
+        rm = cs.core.fitting.result_mark
+        parts = [f.result_mark(solution) for f in self._result_parts()]
+        key = (
+            rm.conditions_digest(self),
+            rm.solution_digest(self.model) if solution else None,
+            tuple(id(part) for part in parts),
+        )
+        # Weakly: a mark lives as long as a stored result refers to it.
+        marks = self.__dict__.setdefault("_result_marks", weakref.WeakValueDictionary())
+        mark = marks.get(key)
+        if mark is None:
+            mark = marks[key] = rm.ResultMark(parts)
+        mark.valid = True
+        return mark
+
+    def check_results(self) -> None:
+        """Compare the marks of the stored results with the conditions as they are now.
+
+        Called by :meth:`update`, which every change of a fit ends with, and before a
+        report. What no longer holds is then not reported, until the conditions return.
+        """
+        for part in self._result_parts():
+            part.check_results()
+        marks = self.__dict__.get("_result_marks")
+        if not marks:
+            return
+        rm = cs.core.fitting.result_mark
+        conditions = rm.conditions_digest(self)
+        solution = rm.solution_digest(self.model)
+        for (under, at, _parts), mark in list(marks.items()):
+            mark.valid = under == conditions and at in (None, solution)
+
+    def mark_results(self, restored: bool = False) -> None:
+        """Declare the error bars the ones of the present fit (the end of a run).
+
+        Parameters
+        ----------
+        restored : bool, optional
+            The fit comes from a project: its stored sampling run belongs to it as well.
+        """
+        solution = self.result_mark(solution=True)
+        estimated = False
+        for parameter in self._error_model().parameters_all:
+            if getattr(parameter, "_error_estimate", None) is not None:
+                parameter.mark_error(solution)
+                estimated = True
+        if estimated or not restored:
+            # The members of a joint fit are at their solution when the joint fit is.
+            for fit in [self, *self._result_parts()]:
+                fit.__dict__["_solution_mark"] = solution
+        if restored and "_sampling_mark" in self.__dict__:
+            self.__dict__["_sampling_mark"] = self.result_mark()
+
+    @property
+    def at_solution(self) -> bool:
+        """Whether the fit is where its last run ended, under the conditions of that run.
+
+        Only there does the curvature of chi2 say how well the parameters are known.
+        """
+        mark = self.__dict__.get("_solution_mark")
+        if mark is None:
+            return False
+        self.check_results()
+        return mark.current
+
+    def _error_model(self):
+        """The model whose free parameters a run of this fit optimises."""
+        return self.model
+
+    def parameter_named(
+        self, name: str | cs.core.fitting.parameter.FittingParameter
+    ) -> cs.core.fitting.parameter.FittingParameter:
+        """The parameter called *name* here; a parameter object is returned as it is.
+
+        Several members of a global fit call a parameter alike, so the prefixed names
+        of a joint fit (``2:t0``) are looked up first.
+
+        Raises
+        ------
+        KeyError
+            When neither the joint fit nor the shown model knows the name.
+        """
+        if not isinstance(name, str):
+            return name
+        model = self._error_model()
+        for parameter, prefixed in zip(model.parameters, model.parameter_names):
+            if prefixed == name:
+                return parameter
+        return self.model.parameters_all_dict[name]
+
+    def store_scan(self, parameter, values, chi2r, result: dict | None = None) -> None:
+        """Keep a scan of *parameter* on it, tied to the conditions it was made under."""
+        parameter.parameter_scan = values, chi2r
+        parameter.scan_result = result
+        parameter.mark_scan(self.result_mark())
+
+    @contextlib.contextmanager
+    def trial_runs(self):
+        """Run this fit for its chi2 only: the record of the last real run is put back."""
+        fits = [self, *self._result_parts(), *(getattr(self, "grouped_fits", None) or ())]
+        kept = [{key: f.__dict__[key] for key in _RUN_RECORD if key in f.__dict__} for f in fits]
+        try:
+            yield self
+        finally:
+            for f, record in zip(fits, kept):
+                for key in _RUN_RECORD:
+                    f.__dict__.pop(key, None)
+                f.__dict__.update(record)
+
+    def _sampling_owner(self) -> Fit:
+        """The fit that keeps a sampling run."""
+        return self
+
+    def _sampled(self, key: str) -> typing.Any:
+        owner = self._sampling_owner()
+        value = owner.__dict__.get(key)
+        if value is None:
+            return None
+        mark = owner.__dict__.get("_sampling_mark")
+        if mark is not None:
+            owner.check_results()
+            if not mark.current:
+                return None
+        return value
+
+    def _keep_sampled(self, key: str, value: typing.Any) -> None:
+        owner = self._sampling_owner()
+        owner.__dict__[key] = value
+        if value is not None:
+            owner.__dict__["_sampling_mark"] = owner.result_mark()
+
+    @property
+    def sampling_chain(self) -> dict | None:
+        """The draws of the last sampling run; ``None`` when there is none for the fit as it is now.
+
+        A chain describes the posterior under the data, range, response and settings it
+        was sampled with. After one of them changed it is not offered; it is again when
+        the change is taken back.
+        """
+        return self._sampled("_sampling_chain")
+
+    @sampling_chain.setter
+    def sampling_chain(self, chain: dict | None) -> None:
+        self._keep_sampled("_sampling_chain", chain)
+
+    @property
+    def sampling_diagnostics(self) -> dict | None:
+        """The convergence report of :attr:`sampling_chain`, under the same condition."""
+        return self._sampled("_sampling_diagnostics")
+
+    @sampling_diagnostics.setter
+    def sampling_diagnostics(self, report: dict | None) -> None:
+        self._keep_sampled("_sampling_diagnostics", report)
 
     @property
     def last_run_cancelled(self) -> bool:
@@ -914,6 +1091,7 @@ class Fit(cs.core.base.Base):
         str
             String containing chi²r, range, and a parameter table.
         """
+        self.check_results()
         chi2r = float(self.chi2r)
         # fixed-point for an ordinary value; an unfitted start can be 1e180,
         # which fixed-point prints as a 180-digit line
@@ -1117,6 +1295,7 @@ class Fit(cs.core.base.Base):
         ``warning`` and the measured ``asymmetry`` so a reader is not left to
         assume the interval means what it looks like.
         """
+        self.check_results()
         engine = cs.core.fitting.engine.StoredEngine(self, model=self.model)
         names = []
         for name in sorted(self.model.parameters_all_dict.keys()):
@@ -1367,14 +1546,18 @@ class Fit(cs.core.base.Base):
                 self.update_error_estimates()
             if record_result:
                 self.results.append(self.model.__getstate__())
+            if not self.model.n_free:
+                # Nothing was optimised, so nothing overwrote what an earlier run reached.
+                self._forget_achieved_chi2()
             self._record_achieved_chi2()
             # A global fit moved its local fits' parameters: what they recorded from their own
             # runs no longer describes them (a local fit listed chi2r 0.677 beside a curve at 0.709).
             for member in getattr(self.model, "fits", None) or ():
                 if member is not self and hasattr(member, "_record_achieved_chi2"):
-                    member.__dict__.pop("_last_chi2", None)
-                    member.__dict__.pop("_last_chi2r", None)
+                    member._forget_achieved_chi2()
                     member._record_achieved_chi2()
+            if estimate_errors:
+                self.mark_results()
         if finalize:
             self.model.finalize()
         if cancelled:
@@ -1401,6 +1584,7 @@ class Fit(cs.core.base.Base):
                 self.__dict__[name] = value
             else:
                 self.__dict__.pop(name, None)
+        self._chi2_mark = self.result_mark(solution=True)
 
     def set_parameter_value(self, name: str, value: float):
         """Update a parameter value and notify dependents."""
@@ -1524,6 +1708,13 @@ class Fit(cs.core.base.Base):
         """Update parameter error estimates from the covariance matrix."""
         # Estimate errors based on gradient
         fit = self
+        model = self._error_model()
+        # A parameter this run did not vary, or that the curve does not depend on, has no
+        # estimate from it: one left from an earlier run must not stand beside the new ones.
+        for parameter in model.parameters_all:
+            forget = getattr(parameter, "forget_error", None)
+            if callable(forget):
+                forget()
         # Both callers of this method run `self.update()` immediately before
         # it, so the model curve belongs to the parameter values the
         # covariance is taken around, and its residuals are exactly the `f0`
@@ -1534,14 +1725,14 @@ class Fit(cs.core.base.Base):
         if cov_m is None:
             f0 = None
             try:
-                residuals = np.asarray(fit.model.weighted_residuals, dtype=float)
+                residuals = np.asarray(model.weighted_residuals, dtype=float)
                 if residuals.ndim == 1 and residuals.size:
                     f0 = residuals
             except Exception:
                 f0 = None
-            cov_m, used_parameters = covariance_matrix(fit, f0=f0)
+            cov_m, used_parameters = covariance_matrix(fit, model=model, f0=f0)
         err = np.sqrt(np.diag(cov_m)) * _error_scale(fit)
-        free = fit.model.parameters
+        free = model.parameters
         for p, e in zip(used_parameters, err):
             free[p].error_estimate = e
         self._propagate_redundant_error_estimates(cov_m, used_parameters, free)
@@ -1570,7 +1761,7 @@ class Fit(cs.core.base.Base):
         if stash is None:
             return None, None
         cov_m, used_parameters, parameter_ids = stash
-        free = self.model.parameters
+        free = self._error_model().parameters
         if tuple(id(p) for p in free) != parameter_ids:
             return None, None
         return cov_m, list(used_parameters)
@@ -1585,7 +1776,12 @@ class Fit(cs.core.base.Base):
         covariance matrix (including the off-diagonal terms, which are large
         here precisely because the fractions are anti-correlated).
         """
-        groups = getattr(self.model, "_aggregated_parameters", None) or []
+        members = getattr(self, "grouped_fits", None) or [self]
+        groups = [
+            group
+            for member in members
+            for group in getattr(member.model, "_aggregated_parameters", None) or ()
+        ]
         index_of = {id(free[p]): k for k, p in enumerate(used_parameters)}
         for group in groups:
             amplitudes = getattr(group, "_amplitudes", None)
@@ -1640,6 +1836,7 @@ class Fit(cs.core.base.Base):
         can announce its existing result without recomputing the same curve.
         """
         self.model.update()
+        self.check_results()
         self._notify_update()
 
     def grid_scan(
@@ -1709,7 +1906,7 @@ class Fit(cs.core.base.Base):
 
     def chi2_scan(
         self,
-        parameter_name: str,
+        parameter_name: str | cs.core.fitting.parameter.FittingParameter,
         rel_range: float | None = None,
         scan_range: typing.Tuple[float | None, float | None] = (None, None),
         n_steps: int = 30,
@@ -1723,22 +1920,25 @@ class Fit(cs.core.base.Base):
         :param kwargs:
         :return: a list containing arrays of the chi2 and the parameter-values
         """
-        parameter = self.model.parameters_all_dict[parameter_name]
+        parameter = self.parameter_named(parameter_name)
         if rel_range is None:
-            rel_range = max(parameter.error_estimate * 3.0 / parameter.value, 0.25)
+            # Three standard deviations, at least a quarter of the value; without an
+            # estimate (nan) or at a value of zero there is only the quarter.
+            wanted = abs(3.0 * parameter.error_estimate / parameter.value) if parameter.value else 0
+            rel_range = wanted if wanted > 0.25 and math.isfinite(wanted) else 0.25
         r = cs.core.fitting.support_plane.scan_parameter(
             fit=self,
-            parameter_name=parameter_name,
+            parameter_name=parameter,
             rel_range=rel_range,
             scan_range=scan_range,
             n_steps=n_steps,
         )
-        parameter.parameter_scan = r["parameter_values"], r["chi2r"]
+        self.store_scan(parameter, r["parameter_values"], r["chi2r"])
         return r["parameter_values"], r["chi2r"]
 
     def adaptive_chi2_scan(
         self,
-        parameter_name: str,
+        parameter_name: str | cs.core.fitting.parameter.FittingParameter,
         scan_range: typing.Tuple[float | None, float | None] = (None, None),
         p_value: float = 0.99,
         max_points_per_side: int = 50,
@@ -1746,8 +1946,10 @@ class Fit(cs.core.base.Base):
     ) -> typing.Dict:
         """Adaptive F-test-driven chi² scan for a parameter.
 
-        See :func:`cs.core.fitting.support_plane.adaptive_scan_parameter`
-        for details.
+        The error estimate of the parameter becomes half the width of the 68.3 %
+        interval of the scan (one standard deviation, whatever *p_value* the scan
+        itself runs to). See
+        :func:`cs.core.fitting.support_plane.adaptive_scan_parameter` for details.
         """
         r = cs.core.fitting.support_plane.adaptive_scan_parameter(
             fit=self,
@@ -1756,19 +1958,21 @@ class Fit(cs.core.base.Base):
             p_value=p_value,
             max_points_per_side=max_points_per_side,
         )
-        parameter = self.model.parameters_all_dict[parameter_name]
-        parameter.parameter_scan = r["parameter_values"], r["chi2r"]
-        parameter.scan_result = r
-        crossings = r.get("crossings", (None, None))
-        errors = []
-        for crossing in crossings:
-            try:
-                if crossing is not None and np.isfinite(float(crossing)):
-                    errors.append(abs(float(crossing) - float(parameter.value)))
-            except Exception:
-                pass
-        if errors:
-            parameter.error_estimate = float(max(errors))
+        parameter = self.parameter_named(parameter_name)
+        self.store_scan(parameter, r["parameter_values"], r["chi2r"], r)
+        # ``error_estimate`` is one standard deviation everywhere; the crossings above are
+        # those of *p_value* (99 % by default), 2.6 times as far out.
+        intervals = cs.core.fitting.support_plane.confidence_intervals_from_scan_result(
+            r, p_values=(ONE_SIGMA,)
+        )
+        sides = [
+            abs(float(c) - float(parameter.value))
+            for c in (intervals[0]["crossings"] if intervals else ())
+            if c is not None and math.isfinite(float(c))
+        ]
+        if sides:
+            parameter.error_estimate = float(np.mean(sides))
+            parameter.mark_error(self.result_mark(solution=True))
         return r
 
 
@@ -2233,6 +2437,29 @@ class FitGroup(Fit):
             f.update()
         self._notify_update(include_members=False)
 
+    def _result_parts(self) -> list[Fit]:
+        """A joint result rests on every member."""
+        return list(self.grouped_fits)
+
+    def result_mark(self, solution: bool = False) -> cs.core.fitting.result_mark.ResultMark:
+        """The mark of a joint result: it holds while every member's conditions do."""
+        return cs.core.fitting.result_mark.ResultMark(
+            [f.result_mark(solution) for f in self.grouped_fits]
+        )
+
+    def check_results(self) -> None:
+        """See :meth:`Fit.check_results`; the conditions are the members'."""
+        for f in self.grouped_fits:
+            f.check_results()
+
+    def _error_model(self):
+        """All members together; for a single one its own model, which is the same fit."""
+        return self._model if len(self.grouped_fits) > 1 else self.model
+
+    def _sampling_owner(self) -> Fit:
+        """A group samples the model of its selected member, which keeps the run."""
+        return self.selected_fit
+
     def run(self, local_first: bool | None = None, **kwargs):
         """Run local fits followed by a global least-squares optimization."""
         fit: FitGroup = self
@@ -2316,7 +2543,15 @@ class FitGroup(Fit):
                 self.update_error_estimates()
             if record_result:
                 self.results.append(self.model.__getstate__())
+            if not self._model.n_free:
+                self._forget_achieved_chi2()
             self._record_achieved_chi2()
+            # The joint step moved the members away from what their own runs recorded.
+            for member in self.grouped_fits:
+                member._forget_achieved_chi2()
+                member._record_achieved_chi2()
+            if estimate_errors:
+                self.mark_results()
         if finalize:
             self.model.finalize()
         if cancelled:
@@ -2872,6 +3107,7 @@ def sample_fit(
     # What was sampled is ``fit.model``, which for a group is the *selected*
     # member's model -- so that member owns the report too, and shows it in the
     # per-member text a group's ``__str__`` is assembled from.
+    # (:attr:`FitGroup.sampling_chain` reads the selected member's.)
     fit.sampling_diagnostics = diagnostics
     # Keep the draws themselves, not only their summary. Asking what the
     # posterior would be under a different prior is a reweighting of these exact
@@ -2892,11 +3128,6 @@ def sample_fit(
             "burn_in": burn_in,
         }
     fit.sampling_chain = sampling_chain
-
-    selected = getattr(fit, "selected_fit", None)
-    if selected is not None and selected is not fit:
-        selected.sampling_diagnostics = diagnostics
-        selected.sampling_chain = sampling_chain
 
     # restore initial parameter values
     sample_model.parameter_values = pv
@@ -3133,14 +3364,15 @@ def _error_scale(fit) -> float:
     sqrt(chi2r) ~= 1 and the correction would do nothing. It only bites when
     the data already contradicts the sigma = 1 claim.
     """
+    for member in getattr(fit, "grouped_fits", None) or [fit]:
+        try:
+            ey = np.asarray(member.data.ey, dtype=float)
+        except Exception:
+            return 1.0
+        if ey.size == 0 or not np.all(ey == 1.0):
+            return 1.0  # real uncertainties: the covariance is already right
     try:
-        ey = np.asarray(fit.data.ey, dtype=float)
-    except Exception:
-        return 1.0
-    if ey.size == 0 or not np.all(ey == 1.0):
-        return 1.0  # real uncertainties: the covariance is already right
-    try:
-        chi2r = float(fit.chi2r)
+        chi2r = float(get_chi2([], fit._error_model()))
     except Exception:
         return 1.0
     if not np.isfinite(chi2r) or chi2r <= 0.0:

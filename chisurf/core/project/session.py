@@ -969,6 +969,9 @@ def _model_state(model: Any, *, parameters: list[Any] | None = None) -> dict[str
         except (TypeError, ValueError):
             error = None
         stored_error = getattr(parameter, "_error_estimate", None)
+        mark = getattr(parameter, "_error_mark", None)
+        if mark is not None and not mark.current:
+            stored_error = None  # of a fit that no longer is the one on the screen
         if stored_error is not None:
             stored_error = float(stored_error)
             if not math.isfinite(stored_error):
@@ -1090,6 +1093,11 @@ def capture_session(
                 if _uid(irf, "dataset") not in curves:
                     register(irf)
                     pending.append(irf)
+    for fit in fits or []:
+        # Error bars and chains of a fit that changed since are not saved as its results.
+        check = getattr(fit, "check_results", None)
+        if callable(check):
+            check()
     fit_uids: set[str] = set()
     member_uids: set[str] = set()
     parameter_uid_owners: dict[str, int] = {}
@@ -2060,6 +2068,12 @@ def restore_session(
                 raise SessionCodecError(
                     f"cannot update restored model {local.unique_identifier!r}"
                 ) from exc
+    # Only results that held were saved: they belong to the fits as restored.
+    for fit in restored_fits:
+        for local in _local_fits(fit):
+            local.mark_results(restored=True)
+        if fit not in _local_fits(fit):
+            fit.mark_results(restored=True)
 
     output = []
     for layout in (project.ui_state or {}).get("dataset_layout", []):
