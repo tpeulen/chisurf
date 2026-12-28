@@ -35,10 +35,10 @@
     "status": "ai-reviewed"
   },
   "file_formats/ics_files.md": {
-    "date": "2026-12-25",
+    "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "d77e1c78fd23b1b03df6ea3dc7ca8e9d8c94172940799eb8f8ff9b7754021ef6",
+    "sha256": "3ea4b9496c08e8b5eba8e3a6fd1e09e612083401d215dbc23f51b8d45bf41ec3",
     "status": "ai-reviewed"
   },
   "file_formats/index.md": {
