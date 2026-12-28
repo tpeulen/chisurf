@@ -7,7 +7,7 @@ import pytest
 import chisurf.plugins.core.formats.fluorescence.fcs as fcs_io
 import chisurf.plugins.core.formats.fluorescence.fcs.sin_correlator as sin_reader
 
-DATA_ROOT = pathlib.Path(__file__).parent / "data" / "fcs"
+DATA_ROOT = pathlib.Path(__file__).resolve().parents[1] / "data" / "fcs"
 if DATA_ROOT.is_dir():
     SIN_FILES = list(DATA_ROOT.rglob("*.sin"))
 else:

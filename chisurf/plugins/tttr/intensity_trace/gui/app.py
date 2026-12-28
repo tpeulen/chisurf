@@ -21,6 +21,7 @@ from emtk.docking import DockManager, Region, Split
 from emtk.file_dialog import FileDialog
 from emtk.view_form import FormState, draw_form
 
+from chisurf.core.plugin.handoff import HandoffRefused
 from chisurf.core.plugin.workspace_input import (
     WorkspaceInputMixin,
     read_address,
@@ -763,7 +764,7 @@ def receive_trace(app: IntensityTraceApp, payload: dict) -> None:
     if not container_of(address).is_file():
         raise FileNotFoundError(f"{address} does not exist")
     if app.busy:
-        raise RuntimeError(tr("the tool is busy; try again when it has finished"))
+        raise HandoffRefused(tr("the tool is busy; try again when it has finished"))
     if payload.get("window_ms") is not None:  # from the workspace: the window the tool has
         app.model.window_ms = float(payload["window_ms"])
     app.source_uid = str((payload.get("datasets") or [""])[0])

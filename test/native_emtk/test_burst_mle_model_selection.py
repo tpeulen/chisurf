@@ -439,9 +439,10 @@ def test_completed_detector_read_is_deferred_until_snapshot_idle(monkeypatch, ph
         driver.frame(2)
         assert app.editor._future is future
         assert app.editor.model.get_settings() == original
+        from chisurf.core.plugin.handoff import HandoffRefused
         from chisurf.plugins.burst.burst_mle_analysis.gui.native import receive_bursts
 
-        with pytest.raises(RuntimeError, match="wait for the running"):
+        with pytest.raises(HandoffRefused, match="wait for the running"):
             receive_bursts(app, {"files": [str(app.model.session.bur_files[0])], "datasets": []})
         release.set()
         app.job.thread.join(3)

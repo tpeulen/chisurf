@@ -14,6 +14,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+from chisurf.core.plugin.handoff import HandoffRefused
 from chisurf.plugins.emtk_hermetic import assert_untouched, snapshot
 from chisurf.plugins.emtk_layout import action_caption
 
@@ -197,7 +198,7 @@ def test_there_is_no_input_dialog_no_database_and_no_drop_hook(ui):
 def test_a_handed_file_is_loaded_and_a_foreign_one_is_answered(ui, demo, tmp_path):
     other = tmp_path / "notes.txt"
     other.write_text("not photons")
-    with pytest.raises(RuntimeError, match="Choose supported TTTR"):
+    with pytest.raises(HandoffRefused, match="Choose supported TTTR"):
         ui.drop(other)
     assert not ui.app.files
     ui.drop(demo)

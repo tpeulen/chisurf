@@ -27,6 +27,7 @@ from emtk.file_dialog import FileDialog
 from emtk.i18n import tr
 from emtk.view_form import FormState, draw_form, draw_sections
 
+from chisurf.core.plugin.handoff import HandoffRefused
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
 from chisurf.plugins.core.formats.staging import TTTR_EXTENSIONS
 from chisurf.plugins.emtk_layout import (
@@ -1101,7 +1102,7 @@ def receive_photons(app: MicrotimeShifterApp, payload: dict) -> None:
     addresses = [read_address(str(a)) for a in ([given] if isinstance(given, str) else given)]
     inside = [a for a in addresses if container_of(a) != Path(a)]
     if inside:
-        raise ValueError(
+        raise HandoffRefused(
             tr("{name} is a stream inside a container: unpack it with TTTR ⇄ .pto first").format(
                 name=Path(inside[0]).name
             )
@@ -1111,4 +1112,4 @@ def receive_photons(app: MicrotimeShifterApp, payload: dict) -> None:
         {str(Path(a).expanduser().resolve()): u for a, u in zip(addresses, uids) if u}
     )
     if not app.add_paths(addresses):
-        raise RuntimeError(app.message or tr("the tool is busy; try again when it has finished"))
+        raise HandoffRefused(app.message or tr("the tool is busy; try again when it has finished"))

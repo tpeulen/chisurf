@@ -21,6 +21,7 @@ from chisurf.core.fluorescence.excitation import (
     format_ranges,
     windows_message,
 )
+from chisurf.core.plugin.handoff import HandoffRefused
 from chisurf.emtk.channel_definition import ChannelDefinitionWidget
 from chisurf.emtk.idle import RestsWhenIdle
 from chisurf.plugins.core.formats.staging import TTTR_EXTENSIONS, open_tttr
@@ -447,7 +448,7 @@ def receive_photons(app, payload: dict) -> None:
 
     tool = app.tool
     if tool.job.running:
-        raise RuntimeError(tr("the tool is busy; try again when it has finished"))
+        raise HandoffRefused(tr("the tool is busy; try again when it has finished"))
     given = payload["files"]
     addresses = [read_address(str(a)) for a in ([given] if isinstance(given, str) else given)]
     if payload.get("setup"):

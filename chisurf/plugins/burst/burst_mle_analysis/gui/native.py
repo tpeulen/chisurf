@@ -23,6 +23,7 @@ from emtk.im_core import get_current_context
 from emtk.view_form import FormState, draw_form, draw_sections
 from emtk.widgets.view_spec import load_view_spec
 
+from chisurf.core.plugin.handoff import HandoffRefused
 from chisurf.core.plugin.workspace_input import read_address
 from chisurf.core.registry import catalog
 from chisurf.core.support.i18n import tr
@@ -1281,7 +1282,7 @@ def create_app(**kwargs) -> MleNativeApp:
 
 def _receive(app: MleNativeApp, payload: dict, add: str) -> None:
     if app.job.busy:
-        raise RuntimeError("wait for the running Burst MLE job before changing its inputs")
+        raise HandoffRefused("wait for the running Burst MLE job before changing its inputs")
     addresses = payload.get("files") or []
     addresses = [
         read_address(str(a)) for a in (addresses if isinstance(addresses, list) else [addresses])
