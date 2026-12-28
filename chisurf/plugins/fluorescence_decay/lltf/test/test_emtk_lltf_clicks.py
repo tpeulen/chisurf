@@ -184,7 +184,7 @@ def test_the_decay_and_irf_come_from_the_workspace_not_a_dialog_or_a_drop(ui, mo
     no_input_dialog(monkeypatch)
     assert not hasattr(ui.app, "on_paths_dropped")
     assert not {"Load...", "load_irf", "load_vh", "load_irf_vh"} & set(ui.app.item_rects)
-    assert ui.shown("Nothing in the workspace yet: drop files on the ChiSurf window to add")
+    assert ui.shown("yet: drop the files on the ChiSurf window")
     ui.give(DECAY, IRF)
     m = ui.app.model
     assert (m.decay_file, m.irf_file) == (str(DECAY), str(IRF))

@@ -312,10 +312,10 @@ def test_there_is_no_folder_button_field_or_drop_hook(app):
     draw(app)
     assert not {"folder"} & set(app.item_rects) and not hasattr(app, "files_dropped")
     assert not hasattr(app.controller, "browse")
-    assert (
-        "Nothing in the workspace yet: drop files on the ChiSurf window to add data."
-        in " ".join(draw(app).strings)
-    )  # the hint wraps
+    # the hint wraps
+    assert "drop the files on the ChiSurf window, or use File, Add data…" in " ".join(
+        draw(app).strings
+    )
 
 
 def test_a_burst_run_picked_in_the_input_section_runs_and_its_result_goes_back(

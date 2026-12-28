@@ -251,10 +251,10 @@ def test_the_input_is_picked_from_the_workspace_and_the_traces_go_back(spc, tmp_
     _no_input_dialog(monkeypatch)
     ui = Ui(make_app())
     assert not hasattr(ui.app, "on_files_dropped") and "request_load" not in ui.app.item_rects
-    assert ui.shown("Nothing in the workspace yet")
+    assert ui.shown("No photon streams yet: drop the files on the ChiSurf window")
     photons = register_result(str(spc), kind="photons")  # what the shell's drop does
     ui.draw(2)
-    assert ui.shown("Pick what this tool works on.")
+    assert ui.shown("Click a row to work on it.")
     ui.press_text(spc.name)  # the row of the Input section
     ui.settle()
     assert ui.app.model.labels == ["Ch0", "Ch1", "Ch8", "Ch9"]

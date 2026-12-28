@@ -170,7 +170,9 @@ def test_the_generated_input_section_goes_first_once():
     assert table["tooltip_key"] == "address"
     many = input_section(WorkspaceInput(kinds=["photons"], many=True))
     assert many["sections"][0]["options"]["selection_attr"] == "workspace_input_selection"
-    assert many["sections"][-1]["buttons"][0]["action"] == "workspace_input_use"
+    row = many["sections"][-1]["sections"]  # the button and what to do, side by side
+    assert row[0]["buttons"][0]["action"] == "workspace_input_use"
+    assert row[1]["source"] == "workspace_input_hint"
     view = {"sections": [{"type": "panel", "title": "Settings", "sections": []}]}
     once = with_workspace_input(view, WorkspaceInput(kinds=["photons"]))
     twice = with_workspace_input(once, WorkspaceInput(kinds=["photons"]))
@@ -280,4 +282,48 @@ def test_the_hint_says_the_whole_sentence_in_a_narrow_column(many):
     driver = Driver(ImApp(render), (240, 400))
     driver.frame(3)
     text = " ".join(driver.painter.strings)
-    assert "drop files on the ChiSurf window to add data." in " ".join(text.split())
+    assert "drop the files on the ChiSurf window, or use File, Add data…" in " ".join(text.split())
+
+
+def test_use_selected_is_grey_until_a_row_is_selected_and_keeps_the_tools_own_rule():
+    from chisurf.core.plugin.workspace_input import WorkspaceInputMixin
+
+    class Plain(WorkspaceInputMixin):
+        pass
+
+    class Tool(WorkspaceInputMixin):
+        def enabled(self, name):
+            return name == "run"
+
+    class Derived(Tool):
+        def enabled(self, name):
+            return name == "stop" or super().enabled(name)
+
+    for model in (Plain(), Tool(), Derived()):
+        assert not model.enabled("workspace_input_use")
+        model.workspace_input_selection = [{"uid": "a"}]
+        assert model.enabled("workspace_input_use")
+    assert Plain().enabled("anything")
+    assert Tool().enabled("run") and not Tool().enabled("stop")
+    assert Derived().enabled("run") and Derived().enabled("stop") and not Derived().enabled("x")
+
+
+def test_the_hint_says_what_to_add_and_how_to_pick(monkeypatch):
+    from chisurf.core.plugin import workspace_input as wi
+
+    rows: list = []
+    monkeypatch.setattr(wi, "_api_rows", lambda: rows)
+
+    class Model(wi.WorkspaceInputMixin):
+        many = False
+
+        def _workspace_input(self):
+            return None, wi.WorkspaceInput(kinds=["photons"], many=self.many)
+
+    model = Model()
+    hint = model.workspace_input_hint()
+    assert hint.startswith("No photons yet") and "Add data…" in hint
+    rows.append({"uid": "a", "name": "m.ptu", "kind": "photons", "address": "m.ptu"})
+    assert model.workspace_input_hint() == "Click a row to work on it."
+    model.many = True
+    assert "Use selected" in model.workspace_input_hint()
