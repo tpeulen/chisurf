@@ -50,6 +50,7 @@ from chisurf.core.datastore import (
     numeric_column,
     row_count,
 )
+from chisurf.core.fluorescence.burst.background import TAIL_FRACTION
 
 # Full micro-time acceptance when a stream declares no window (SPC is 12-bit).
 _FULL_MICROTIME = (0, 4095)
@@ -402,14 +403,21 @@ class Recurrence:
         return tau, p_same
 
     def recurrence_time(self, threshold: float = 0.5, **kwargs) -> float:
-        """Largest lag (s) at which ``P_same`` still exceeds ``threshold``.
+        """Lag (s) up to which ``P_same`` exceeds ``threshold``.
 
         A practical upper bound for the recurrence-time window: beyond it a
         recurring burst is more likely a different molecule than the same one.
+        It is the end of the longest uninterrupted range of lags above the
+        threshold: a bin of few burst pairs crosses it by chance, at any lag.
+        NaN when no lag is above it.
         """
         tau, p_same = self.same_molecule_probability(**kwargs)
-        ok = tau[p_same >= threshold]
-        return float(ok.max()) if ok.size else float("nan")
+        above = np.concatenate([[0], p_same >= threshold, [0]]).astype(int)
+        edges = np.flatnonzero(np.diff(above))
+        starts, stops = edges[::2], edges[1::2]
+        if not starts.size:
+            return float("nan")
+        return float(tau[stops[np.argmax(stops - starts)] - 1])
 
     def efficiencies(
         self,
@@ -564,15 +572,16 @@ class H2mm:
         return ax
 
     def plot_dwell_times(self, ax: Any = None) -> Any:
-        """Draw per-state dwell-time distributions (milliseconds)."""
+        """Draw per-state dwell-time distributions (ms) of the dwells that end inside a burst."""
         from emtk import colormaps
 
         ax = _panel(ax, (500, 400))
         base_ms = self.analysis.base_time_s * 1e3
         order = np.argsort(self.fret)
         colors = colormaps.get("viridis")(np.linspace(0, 0.85, len(order)))
+        dwells = self.analysis.dwell_time_arrays()
         for color, i in zip(colors, order):
-            durations = np.asarray(self.analysis.dwell_times.get(i, [])) * base_ms
+            durations = np.asarray(dwells.get(i, [])) * base_ms
             durations = durations[durations > 0]
             if durations.size:
                 ax.hist(
@@ -724,7 +733,7 @@ class Bursts:
         self,
         *,
         baseline_quantile: float = 0.2,
-        bg_tail_fraction: float = 0.8,
+        bg_tail_fraction: float = TAIL_FRACTION,
     ) -> IrfBackground:
         """Estimate a per-detector IRF and background from the non-burst photons.
 
@@ -782,7 +791,7 @@ class Bursts:
     @staticmethod
     def _repool(pooled: dict[str, Any], baseline_quantile: float) -> dict[str, Any]:
         """Recompute IRF and prompt from summed raw histograms (multi-file pooling)."""
-        from chisurf.core.fluorescence.tcspc.irf import detect_rising_edge
+        from chisurf.core.fluorescence.tcspc.irf import prompt_channel
 
         q = float(np.clip(baseline_quantile, 0.0, 1.0))
         for est in pooled.values():
@@ -793,7 +802,7 @@ class Bursts:
                 total = irf.sum()
                 est.irf = irf / total if total > 0 else irf
                 est.baseline_per_bin = baseline
-                est.prompt_ns = float(est.time_ns[detect_rising_edge(raw, smooth=5)])
+                est.prompt_ns = float(est.time_ns[prompt_channel(raw, smooth=5)])
         return pooled
 
     def __len__(self) -> int:
@@ -1335,8 +1344,10 @@ class BurstWorkflow:
         engine = build_engine(config)
         engine.run()
         tttr = engine.to_tttr(dt=dt, n_channels=2, laser_period=laser_period)
+        from chisurf.plugins.core.formats.staging import save_tttr
+
         sim_path = self._workdir / f"{name}.spc"
-        tttr.write(str(sim_path))
+        save_tttr(tttr, sim_path)
 
         handle = self.register(sim_path)
         setup = Setup.from_channels(green=(0,), red=(1,), file_type="SPC-130")
@@ -1497,7 +1508,7 @@ class BurstWorkflow:
         photon_window: int = 10,
         method: str = "burst",
         baseline_quantile: float = 0.2,
-        bg_tail_fraction: float = 0.8,
+        bg_tail_fraction: float = TAIL_FRACTION,
     ) -> IrfBackground:
         """Estimate a per-detector IRF and background from a measurement's non-burst photons.
 

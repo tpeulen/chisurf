@@ -26,7 +26,7 @@ The photon counts are corrected for four factors:
 
 | Factor | Symbol | What it removes |
 |---|---|---|
-| leakage | α | donor emission detected on R|G |
+| leakage | α | donor emission detected on R\|G |
 | direct excitation | δ | acceptor excited by the donor laser |
 | detection | γ | different detection efficiency **and** quantum yield of the two dyes |
 | excitation | β | different excitation rates of the two dyes, acceptor over donor: laser intensities **and** absorption cross-sections, β = (σ_A\|R/σ_D\|G)·(I_Aex/I_Dex) (stoichiometry only) |

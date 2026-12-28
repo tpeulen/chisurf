@@ -31,6 +31,11 @@ executor for its operation type. The result is a `PipelineRun` containing node
 output artifact ids and the ordered operation ids that form the provenance
 chain.
 
+A node gets its artifacts in the order of its declared input ports, not in the order in which the
+edges were written down. The first port without a wire takes what the caller passes in. A misspelt
+node name, a missing input or one too many is a `PipelineValidationError` that names it, before
+anything runs.
+
 # Persistence
 
 `store.py` saves pipeline definitions into structured MMFDB tables
@@ -38,6 +43,9 @@ chain.
 through `mmfdb_pipeline_run` / `mmfdb_pipeline_run_operation`. The graph structure
 is stored structurally, not as one opaque blob; only per-node parameter bags are
 JSON.
+
+Saving a stored pipeline again replaces its graph and keeps its header: description, visibility,
+owner and creation date.
 
 See also [MMFDB](/architecture/mmfdb.md), [data IO](/subsystems/data-io.md), and
 [operation history](/subsystems/history.md).

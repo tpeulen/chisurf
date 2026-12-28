@@ -17,9 +17,9 @@ See {ref}`concept-smfret-bursts` for burst search over the photon timestamps.
 Every burst analysis rests on three per-photon arrays and one per-burst
 structure. Understanding them lets you compute any custom observable.
 
-- **Macro times** — photon arrival on the experiment clock (for burst search,
+- **Macro-times** — photon arrival on the experiment clock (for burst search,
   correlation, burst timing).
-- **Micro times** — TCSPC channel = delay after the laser pulse (for lifetime,
+- **Micro-times** — TCSPC channel = delay after the laser pulse (for lifetime,
   filtered FCS, PIE gating).
 - **Routing channels** — the detector (→ colour / polarisation).
 - The **burst list** — for each burst, the *first* and *last* photon **index**
@@ -48,7 +48,7 @@ for s, e in np.asarray(bursts).reshape(-1, 2):
     duration_s = (macro[e] - macro[s]) * d.header.macro_time_resolution
 ```
 
-On `m000.spc` of the double-labelled DNA fixture
+On `m000.spc` of the double-labelled DNA test data
 (`burst_selection/tests/data/bh_spc132_sm_dna`, SPC-130) this reads 174 438
 photons and returns 223 bursts; the first three are `[382, 401]`,
 `[1785, 1807]` and `[1995, 2034]`.
@@ -67,7 +67,7 @@ length** 1.00 s). Outside bursts the photons (blue: all photons) arrive
 1996–2034 — the ranges `burst_search` returns above, less each burst's first
 photon: its dT is the gap *before* the burst, which **Max dT** (0.15 ms) rejects.
 The **Bursts** tab lists the bursts of the whole file as rows of `First Photon` /
-`Last Photon` with the reductions over each slice (duration, mean macro time,
+`Last Photon` with the reductions over each slice (duration, mean macro-time,
 photon counts per detector).
 ```
 

@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import logging
 import pathlib
+from typing import Any
 
 import numpy as np
 import tttrlib
@@ -587,7 +588,7 @@ class ICSReader(ExperimentReader, WindowsPreflightMixin):
         n_lags, ny, nx = carpet.shape
         from chisurf.core.experiments.ics.data import carpet_coordinates
 
-        meta_all = {
+        meta_all: dict[str, Any] = {
             "ics": meta_ics,
             # Where each flattened value sits, by name -- what a model fitted
             # to the carpet is a function of. Generic: a model reads the names,
@@ -607,6 +608,11 @@ class ICSReader(ExperimentReader, WindowsPreflightMixin):
                 "size": int(y.size),
             },
         }
+
+        # What the error bars of a fit are taken from (chisurf.core.fitting.repeats).
+        meta_all["points_vary_together"] = True
+        if carpet.parts is not None:
+            meta_all["repeats"] = carpet.parts.reshape(len(carpet.parts), -1)
 
         data = chisurf.core.data.DataCurve(
             name=fn.stem,

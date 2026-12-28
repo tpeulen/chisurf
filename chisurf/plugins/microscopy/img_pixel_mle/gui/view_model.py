@@ -29,7 +29,7 @@ import numpy as np
 from chisurf.core.datastore import numeric_column, row_count, write_csv_table
 from chisurf.core.fluorescence.mle.decay_mle import DecayMLEModel, parameter_names_of
 from chisurf.core.roi import ROI
-from chisurf.plugins.microscopy.mle_common.base import MleObserverMixin, scalar
+from chisurf.plugins.microscopy.mle_common.base import MleObserverMixin, SetupDetectorMixin, scalar
 
 from ..api.models import PixelMleSettings as ApiSettings
 
@@ -91,7 +91,7 @@ _MODEL_FIXED_DEFAULT = {
 _MAX_SLOTS = 5
 
 
-class PixelMleViewModel(MleObserverMixin):
+class PixelMleViewModel(SetupDetectorMixin, MleObserverMixin):
     """State + logic for the pixel-wise MLE tool (no Qt)."""
 
     def __init__(self) -> None:
@@ -246,34 +246,27 @@ class PixelMleViewModel(MleObserverMixin):
         return self._model_params[model]
 
     # ── shared-setup hook (Imaging Tools aggregator) ──
-    def apply_setup_settings(self, payload: dict) -> None:
-        """Adopt detector channels, micro-time range and polarisation corrections.
+    @property
+    def _fit_window(self) -> tuple[int, int]:
+        return int(self.settings.micro_time_start), int(self.settings.micro_time_stop)
 
-        Even routing channels are taken as VV, odd channels as
-        VH; the first detector's micro-time range sets the fit
-        window, and its G-factor / l1 / l2 mixing corrections are carried into
-        the fit (previously dropped, so the fit silently ran at g=1, l1=l2=0).
-        """
-        from chisurf.core.fluorescence.mle import parse_detector_setup
+    @_fit_window.setter
+    def _fit_window(self, window: tuple[int, int]) -> None:
+        self.settings.micro_time_start, self.settings.micro_time_stop = window
 
-        setup = parse_detector_setup(payload)
-        if not payload:
-            return
-        if payload.get("detectors"):
+    def _use_detector(self, setup) -> None:
+        """The channels of the selected detector and its G-factor / l1 / l2 corrections."""
+        if self.detector:
             # A one-channel detector clears VH. Leaving the previous pair would
             # fit an anisotropy the measurement does not have.
             self.settings.detector_chs_p = list(setup.channels_parallel)
             self.settings.detector_chs_s = list(setup.channels_perpendicular)
-        if setup.micro_range is not None:
-            self.settings.micro_time_start = setup.micro_range[0]
-            self.settings.micro_time_stop = setup.micro_range[1]
         if setup.g_factor is not None:
             self.settings.g_factor = setup.g_factor
         if setup.l1 is not None:
             self.settings.l1 = setup.l1
         if setup.l2 is not None:
             self.settings.l2 = setup.l2
-        self.notify("setup")
 
     def apply_pipeline_context(self, payload: dict) -> None:
         """Adopt the pipeline's source TTTR as the imaging file to analyse."""
@@ -282,36 +275,16 @@ class PixelMleViewModel(MleObserverMixin):
             self.files = [*self.files, str(source)]
             self.notify("changed")
 
-    def apply_calibration(self, calibration: dict) -> None:
-        """Adopt IRF file, background and fit window from the IRF & BG step.
-
-        *calibration* maps detector name → ``{"irf": path(s), "bg_vv"/"bg_vh": …,
-        "conv_start"/"conv_stop": …}``.  The first entry carrying an IRF is used,
-        so the IRF/background are carried on rather than re-entered here.
-        """
-        if not calibration:
-            return
-        for vals in calibration.values():
-            if not isinstance(vals, dict):
-                continue
-            irf = vals.get("irf")
-            irf_files = list(irf) if isinstance(irf, (list, tuple)) else ([irf] if irf else [])
-            if not irf_files:
-                continue
-            self.irf_files = [str(f) for f in irf_files]
-            bg_vv = float(vals.get("bg_vv") or 0.0)
-            bg_vh = float(vals.get("bg_vh") or 0.0)
-            if bg_vv or bg_vh:
-                self.settings.bg_p = bg_vv
-                self.settings.bg_s = bg_vh
-                self.settings.use_bg = True
-            start = int(vals.get("conv_start") or 0)
-            stop = int(vals.get("conv_stop") or 0)
-            if stop > start:
-                self.settings.micro_time_start = start
-                self.settings.micro_time_stop = stop
-            self.notify("setup")
-            return
+    def _use_calibration(self, values) -> None:
+        """The IRF file and the flat background of the IRF & BG step."""
+        irf = values.get("irf")
+        self.irf_files = [str(f) for f in (irf if isinstance(irf, (list, tuple)) else [irf])]
+        bg_vv = float(values.get("bg_vv") or 0.0)
+        bg_vh = float(values.get("bg_vh") or 0.0)
+        if bg_vv or bg_vh:
+            self.settings.bg_p = bg_vv
+            self.settings.bg_s = bg_vh
+            self.settings.use_bg = True
 
     # ── path-list bindings ──
     @property
@@ -364,7 +337,6 @@ class PixelMleViewModel(MleObserverMixin):
         "micro_time_start", int, "Fit-window start (binned micro-time channel)."
     )
     micro_time_stop = scalar("micro_time_stop", int, "Fit-window stop (binned micro-time channel).")
-    micro_time_binning = scalar("micro_time_binning", int, "Micro-time down-binning factor.")
     irf_threshold = scalar(
         "irf_threshold", float, "IRF threshold fraction (bins below are zeroed)."
     )
@@ -541,7 +513,7 @@ class PixelMleViewModel(MleObserverMixin):
             self.notify("done")
             return
 
-        window = int(s.micro_time_stop) - int(s.micro_time_start)
+        window = irf.size // 2
         background = None
         if s.use_bg and window > 0:
             background = np.concatenate(

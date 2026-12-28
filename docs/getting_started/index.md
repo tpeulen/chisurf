@@ -255,7 +255,7 @@ module search path and hides the standard-library module `math`.
 
 ChiSurf can test itself without opening a window. The test imports the packages
 ChiSurf calculates and draws with, reads the dye references, finds the data
-folder of the structure package, loads every example of the **Load example**
+folder of IMP.bff with the dye linkers, loads every example of the **Load example**
 buttons, saves a project and opens it again, and makes a correlation fit and a
 lifetime fit whose answers are known. It takes about one minute and writes only
 to a temporary folder. Run it in a terminal:

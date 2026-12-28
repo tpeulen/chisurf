@@ -49,6 +49,7 @@ __all__ = [
     "gammaincc",
     "gammaln",
     "i0e",
+    "i1e",
     "j0",
     "j1",
     "logsumexp",
@@ -153,6 +154,30 @@ psi = digamma
 def i0e(x):
     """``scipy.special.i0e``: :math:`e^{-|x|} I_0(x)`."""
     return _elementwise("i0e", x)
+
+
+def i1e(x):
+    r"""``scipy.special.i1e``: :math:`e^{-|x|} I_1(x)`.
+
+    Up to 30 from :math:`I_1(x) = \frac{x}{\pi} \int_0^\pi e^{x \cos\theta} \sin^2\theta\, d\theta`
+    (DLMF 10.32.2), where the trapezium rule converges exponentially; above that from the asymptotic
+    series (DLMF 10.40.1).
+    """
+    x = np.asarray(x, dtype=np.float64)
+    z = np.abs(x).ravel()
+    out = np.empty_like(z)
+    near = z <= 30.0
+    theta = np.linspace(0.0, np.pi, 65)
+    decay = np.exp(np.multiply.outer(z[near], np.cos(theta) - 1.0))
+    out[near] = z[near] * (decay @ np.sin(theta) ** 2) / 64.0
+    far = ~near  # also for nan
+    term = np.ones(np.count_nonzero(far))
+    series = term.copy()
+    for k in range(1, 16):
+        term = term * ((2 * k - 1) ** 2 - 4) / (8.0 * k * z[far])
+        series += term
+    out[far] = series / np.sqrt(2.0 * np.pi * z[far])
+    return _result(np.copysign(out, x.ravel()), x.shape, x.ndim == 0)
 
 
 def j0(x):

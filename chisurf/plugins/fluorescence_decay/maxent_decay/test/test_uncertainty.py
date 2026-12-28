@@ -10,6 +10,7 @@ from chisurf.plugins.fluorescence_decay.maxent_decay.core.solver import (
     solve_fret_mem,
     solve_lifetime_mem,
 )
+from chisurf.plugins.fluorescence_decay.maxent_decay.demo import synthetic_example
 
 
 @pytest.fixture(scope="module", params=["lifetime", "fret", "lifetime-tiny", "fret-tiny"])
@@ -239,6 +240,26 @@ def test_only_peaks_that_the_decay_asks_for_are_listed(solve, truth, grid, count
         listed = {row["peak"] for row in result["derived"] if row["peak"]}
         assert listed == (set(range(1, count + 1)) if count > 1 else set())
     assert split or nu > 1e-3  # the case is not empty: there were maxima to refuse
+
+
+def test_a_spike_at_the_shortest_lifetime_does_not_move_the_peaks():
+    """Two lifetimes, 1.0 and 4.5 ns; noise adds amplitude below the width of a channel.
+
+    Joined with its neighbour, that spike left the cut between the two peaks beside itself (seeds 5
+    and 14); a high one hid the peak at 4.5 ns, which was lower than 5 % of it (seed 37).
+    """
+    for seed in (5, 14, 37):
+        t, counts, response = synthetic_example(seed)
+        result = solve_lifetime_mem(
+            counts, response, t[1] - t[0], tau=np.linspace(0.01, 6.0, 192), nu=1e-3
+        )
+        assert result["p"][0] == result["p"][:10].max() > 0.05 * result["p"].max(), "the spike"
+        listed = {(row["key"], row["peak"]): row for row in result["derived"]}
+        assert set(row["peak"] for row in result["derived"]) == {None, 1, 2}
+        long = listed["peak_mean", 2]
+        assert long["value"] == pytest.approx(4.5, abs=0.3)
+        assert abs(long["value"] - 4.5) < 3.0 * long["sd"]
+        assert listed["peak_share", 2]["value"] == pytest.approx(0.4, abs=0.2)
 
 
 def test_the_command_and_the_typed_result_give_fit_and_errors(tmp_path):

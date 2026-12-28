@@ -78,12 +78,12 @@
     "photon_hmm"
   ],
   "optional_requires": {
-    "ndxplorer": "*",
-    "formats": "*"
+    "ndxplorer": "*"
   },
   "menu_hidden": true,
   "opened_from": "burst_analysis",
   "requires": {
+    "formats": "*",
     "pto_inspector": "*"
   }
 }

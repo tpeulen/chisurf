@@ -50,6 +50,14 @@ fallback triggers. The GUI installs `qt_scheduler`
 `_GuiExecutor` from a worker thread and defers via `QTimer.singleShot(0, …)`
 when it is already on the GUI thread.
 
+# Order
+
+A deferred call runs before the next *other* action (`ActionDispatcher.execute`). A script that sets a
+parameter, fits, sets it again and fits again, all within the window, gets the second fit from the
+second value. A caller that needs its write at once and cannot wait for the trailing edge uses the
+shared function of `chisurf.core.api` instead of the action (`set_fit_range`, `set_fit_data`); the
+batch runner does.
+
 # Layout
 
 | File | Role |

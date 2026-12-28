@@ -288,7 +288,7 @@ def fit_traces(
         log_likelihood=float(model.score(X, lengths)),
         aic=float(model.aic(X, lengths)),
         bic=float(model.bic(X, lengths)),
-        converged=bool(model.monitor_.converged),
+        converged=bool(model.monitor_.met_tolerance),
         n_iterations=int(model.monitor_.iter),
         startprob=model.startprob_[order].tolist(),
         transmat=transmat.tolist(),

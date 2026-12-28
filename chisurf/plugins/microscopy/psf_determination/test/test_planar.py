@@ -32,3 +32,21 @@ def test_a_plane_is_detected_and_fitted_laterally():
     assert len(fwhm) == 4
     assert abs(np.median(fwhm) - 2.355 * 1.3 * 100.0) < 25.0, fwhm
     assert all(math.isnan(f["fwhm_z_nm"]) for f in fits)  # no axial profile in one plane
+
+
+def test_a_bead_seen_in_several_planes_is_one_bead():
+    """Every fourth plane was searched on its own: seven beads were counted 21 times."""
+    rng = np.random.default_rng(1)
+    z, y, x = np.indices((40, 96, 96))
+    truth = [(14, 20, 20), (18, 20, 70), (20, 48, 46), (24, 72, 22), (22, 74, 74), (30, 46, 46)]
+    stack = np.full(z.shape, 5.0)
+    for bz, by, bx in truth:
+        stack += 300.0 * np.exp(
+            -((z - bz) ** 2) / (2 * 3.0**2) - ((y - by) ** 2 + (x - bx) ** 2) / (2 * 1.8**2)
+        )
+    beads = psf.detect_beads(
+        rng.poisson(stack).astype(np.float32), 15, 9, pixels_per_frame=60, min_area=6
+    )
+    assert len(beads) == len(truth), beads  # two of them one above the other
+    for bz, by, bx in truth:
+        assert any(abs(bz - z) <= 2 and abs(by - y) <= 1 and abs(bx - x) <= 1 for z, y, x in beads)

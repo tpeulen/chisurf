@@ -18,8 +18,7 @@ what the dock shows. A plot without settings says so in the dock.
 **Plots in fit windows.** Right: a lifetime fit of the IBH sample decay
 with its measured prompt; the tab bar of the fit window selects the plot (*Fit*,
 *Data table*, *Info*, *Parameter scan*, ...). Lower left: the **Plot settings** of the
-*Fit* plot. Both are drawn by emtk; the dock is one surface that draws the
-current plot's settings.
+*Fit* plot. The dock shows the settings of the plot that is in front.
 ```
 
 Most fit models display line plots of the data and the model function, with the

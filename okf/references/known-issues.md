@@ -19,7 +19,7 @@ The tools whose tour names a plot take its place inside the plot
 
 ## Two writers of the program itself: the second was sometimes refused instead of waiting (found and resolved 2026-12-28)
 
-status: resolved 2026-12-28 in ChiSurf; the lock of tttrlib still leaves out the number of the holder.
+status: resolved 2026-12-28 — in ChiSurf; the lock of tttrlib still leaves out the number of the holder.
 
 In one of seven walks through Burst Analysis on a loaded server the Background step said "could not write the
 container ... is open for writing by another process", although only ChiSurf had the file open.
@@ -40,7 +40,7 @@ lock file is empty, read it again for a few milliseconds before "another process
 
 ## The example of Burst Analysis gave 3.14 ns for a dye of 3.0 ns (found and resolved 2026-12-28)
 
-status: resolved 2026-12-28 in ChiSurf (`chisurf/plugins/burst/burst_analysis/sample_session.py`).
+status: resolved 2026-12-28 — in ChiSurf (`chisurf/plugins/burst/burst_analysis/sample_session.py`).
 
 **Load example**, **Run remaining** fitted 3.135 ns to the decay of all bursts; the mean of the single bursts was
 3.110 +- 0.016 ns. The fit was right. `_polarised` sent every photon to VV or VH, with the odds
@@ -63,7 +63,7 @@ pixel-wise MLE example had the fault in its code, without effect because its r0 
 
 ## The example of Region MLE and Spot Finder had an impossible polarisation (found and resolved 2026-12-28)
 
-status: resolved 2026-12-28 in ChiSurf (`simulate_molecule_mixture`).
+status: resolved 2026-12-28 — in ChiSurf (`simulate_molecule_mixture`).
 
 The fit of the example found the lifetimes within 3 %, but 2I\* was about 60 and the weighted residuals
 reached +-100. The counts of VV and VH in the four regions were 4180/53312, 10941/46249, 125084/4562

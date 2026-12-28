@@ -59,7 +59,7 @@ simulation parameters.
 1. Drop the `.bur` burst tables onto the window, or use **Open BUR files** /
    **Add burst folder** (**MMFDB datasets** picks registered ones).
 2. Point **TTTR folder** at the raw files the burst table names (left empty, the
-   burst table's own folder is used).
+   folder of the burst table and the two above it are searched).
 3. Check the **donor** and **acceptor** channel lists. These define the two
    colours; photons in neither list are dropped, which is how
    acceptor-excitation photons are correctly excluded from an ALEX measurement.
@@ -194,7 +194,7 @@ A fresh launch restores the window settings, not the fit: run it again. If separ
 use absolute **First File** references to disambiguate them. Tables may still
 share a single declared raw-data directory.
 
-## Headless
+## From the command line
 
 Everything above runs without a display:
 

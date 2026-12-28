@@ -108,7 +108,7 @@ instead, which is how you fix a corrupt one.
 
 ## Where this sits
 
-The notebook tab is part of the code editor plugin's emtk window
+The notebook tab is part of the code editor's window
 (`chisurf/plugins/core/code_editor/gui/notebook_app.py`), and the interpreter
 behind it is `chisurf.core.console.shell.Shell` — the class the console in
 [Driving ChiSurf from its console](59_console.md) runs on, one instance per tab. Every panel of that window,

@@ -19,7 +19,7 @@ one JSON file.
 :width: 100%
 
 The *flrCIF* schema over an opened `metadata.json`: the typed fields filled,
-*Ionic strength* typed with its unit and reported (*must be a number*), so
+*Ionic strength (mM)* typed with its unit and reported (*must be a number*), so
 **Apply** is grey. The table lists every entry, the two extras (`operator`,
 `sample_id`) below the schema fields.
 ```

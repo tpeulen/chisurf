@@ -37,6 +37,44 @@ def test_dual_channel_file_opens():
     assert d["Duration"] == DURATION_S
 
 
+def test_every_curve_has_the_count_rate_of_its_own_detector(tmp_path):
+    """The file lists rates per detector; they were read by the number of the curve."""
+    from chisurf.plugins.core.formats.fluorescence.fcs.asc_alv import read_asc
+
+    curves = read_asc(DUAL_CHANNEL)
+    rates = [c["mean_count_rate"] for c in curves]
+    np.testing.assert_allclose(rates, [152.07173, 85.06638, 118.569055, 118.569055])
+    assert {c["acquisition_time"] for c in curves} == {DURATION_S}
+
+    # Without a correlation of the first detector, the second one's curve comes first.
+    lines = DUAL_CHANNEL.read_text(encoding="latin-1").splitlines(keepends=True)
+    start = next(i for i, line in enumerate(lines) if line.strip().strip('"') == "Correlation")
+    for i in range(start + 1, len(lines)):
+        cells = lines[i].rstrip("\r\n").split("\t")
+        if len(cells) != 5:
+            break
+        cells[1] = " 0.0"
+        lines[i] = "\t".join(cells) + "\n"
+    path = tmp_path / DUAL_CHANNEL.name
+    path.write_text("".join(lines), encoding="latin-1")
+    first = read_asc(path)[0]
+    assert first["mean_count_rate"] == 85.06638
+
+    # The detector that was used is the last one; its rate is not at the curve's place.
+    (single,) = read_asc(FCS_ASC / "ALV-7004USB_ac3.ASC")
+    assert (single["mean_count_rate"], single["acquisition_time"]) == (27.70182, 300.0)
+
+
+def test_a_duration_in_milliseconds_is_read_as_such(tmp_path):
+    from chisurf.plugins.core.formats.fluorescence.fcs.asc_alv import openASC
+
+    text = DUAL_CHANNEL.read_text(encoding="latin-1")
+    line = next(line for line in text.splitlines() if line.startswith("Duration"))
+    path = tmp_path / DUAL_CHANNEL.name
+    path.write_text(text.replace(line, "Duration [ms]   :\t30000"), encoding="latin-1")
+    assert openASC(path)["Duration"] == DURATION_S
+
+
 def test_trace_list_stays_a_list_of_ragged_entries():
     """Autocorrelations carry one trace, cross-correlations carry a pair."""
     from chisurf.plugins.core.formats.fluorescence.fcs.asc_alv import openASC

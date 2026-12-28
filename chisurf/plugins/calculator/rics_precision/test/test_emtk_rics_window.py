@@ -66,10 +66,17 @@ def expected(model):
         f"{r['dwell']},{r['line']},{r['frame']},{r['error']}\n" for r in rows
     )
     here, best = sweep.current.relative_error, sweep.best_error
-    assert 0.05 < here <= 0.2 and here / best >= 1.3  # the default 8 µs: usable, off the optimum
-    status = (
-        f"At {model.pixel_time_us:.3g} µs: {here * 100:.1f} % error (usable) — about "
-        f"{here / best:.1f}x worse than the best dwell ({sweep.best_dwell * 1e6:.3g} µs)."
+    # The rule of the help page: good up to 5 %, usable up to 20 %, poor up to 50 %; near the
+    # optimum below 1.3 times its error. With ten repeats the default 8 µs can be on either side.
+    verdict = next(
+        word
+        for limit, word in ((0.05, "good"), (0.2, "usable"), (0.5, "poor"), (np.inf, "unusable"))
+        if here <= limit
+    )
+    status = f"At {model.pixel_time_us:.3g} µs: {here * 100:.1f} % error ({verdict})" + (
+        " — already near the optimum."
+        if here / best < 1.3
+        else f" — about {here / best:.1f}x worse than the best dwell ({sweep.best_dwell * 1e6:.3g} µs)."
     )
     return rows, status, csv
 

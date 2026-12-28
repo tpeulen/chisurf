@@ -30,7 +30,7 @@ single broadened state from a genuine mixture or from dynamics.
 
 ## In ChiSurf
 
-PDA is a first-class **experiment** with AutoForm-rendered models
+PDA is an **experiment** of its own with these models
 (`chisurf/core/models/pda2c/`): discrete distances, Gaussian distance
 distributions, dynamic two-state and N-state models, an anisotropy model, and the
 [SAW-ν polymer](03_polymer_distance_distributions.md) distance model. The

@@ -60,9 +60,9 @@ Ctrl+Shift+Tab cycle the panes. A shell pane whose process exited keeps its outp
 | Ctrl+V | shell pane | pastes the clipboard into the child |
 | Enter, Shift+Enter, Tab, Up/Down, `obj?` | Python pane | as in the [console](59_console.md) |
 
-## Headless
+## Without a window
 
-There is no headless terminal: a shell is a shell, and the Python engine is reachable without a window as
+There is no terminal without a window: a shell is a shell, and the Python engine is reachable without a window as
 `chisurf.core.console.shell.Shell`, or through `ChiSurfAPI` from a script or `csc`. The tool alone runs with
 `python -m chisurf.emtk --plugin terminal` (or `--plugin python_terminal`).
 

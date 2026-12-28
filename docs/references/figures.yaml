@@ -1837,7 +1837,7 @@ guides/figures/08_bva_tool.png:
 
 guides/figures/102_mmfdb_admin.png:
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: >-
     No script draws this image. Open the tool described in docs/guides/102_mmfdb_admin.md,
     drive it headlessly (QT_QPA_PLATFORM=offscreen, or the emtk renderer for
@@ -2049,7 +2049,7 @@ guides/figures/24_clsm_draw_window.png:
 
 guides/figures/24_intensity_tool.png:
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: >-
     No script draws this image. Open the tool described in docs/guides/24_scan_images.md,
     drive it headlessly (QT_QPA_PLATFORM=offscreen, or the emtk renderer for
@@ -2060,7 +2060,7 @@ guides/figures/24_intensity_tool.png:
 
 guides/figures/24_micro_time_tool.png:
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: >-
     No script draws this image. Open the tool described in docs/guides/24_scan_images.md,
     drive it headlessly (QT_QPA_PLATFORM=offscreen, or the emtk renderer for
@@ -2079,7 +2079,7 @@ guides/figures/24_mle_tool.png:
 
 guides/figures/24_phasor_tool.png:
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: >-
     No script draws this image. Open the tool described in docs/guides/24_scan_images.md,
     drive it headlessly (QT_QPA_PLATFORM=offscreen, or the emtk renderer for
@@ -2249,7 +2249,7 @@ guides/figures/65_acquisition_fit_window.png:
 
 guides/figures/82_fret_lines_in_ndx.png:
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: >-
     No script draws this image. Open the tool described in docs/guides/82_fret_lines.md,
     drive it headlessly (QT_QPA_PLATFORM=offscreen, or the emtk renderer for
@@ -2273,7 +2273,7 @@ guides/figures/88_docking_results.png:
 
 guides/figures/88_microtime_shifter.png:
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: >-
     No script draws this image. Open the tool described in docs/guides/88_microtime_shifter.md,
     drive it headlessly (QT_QPA_PLATFORM=offscreen, or the emtk renderer for
@@ -2284,7 +2284,7 @@ guides/figures/88_microtime_shifter.png:
 
 guides/figures/94_audifier_waterfall.png:
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: >-
     No script draws this image. Open the tool described in docs/guides/94_tttr_audifier.md,
     drive it headlessly (QT_QPA_PLATFORM=offscreen, or the emtk renderer for
@@ -2296,7 +2296,7 @@ guides/figures/94_audifier_waterfall.png:
 guides/figures/audifier_native_window.png:
   caption: The audifier on the SPC-132 file with the Detector setup tab in front after rendering the audio.
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: >-
     Open Audifier (emtk), choose File Type SPC-130 in Detector setup, Load TTTR
     test/data/tttr/BH/132/BH_SPC132.spc, press Update and Play / Resume (no audio device
@@ -2337,7 +2337,7 @@ guides/figures/97_settings_getting_started.png:
 
 guides/figures/98_clsm_generator.png:
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: >-
     No script draws this image. Open the tool described in docs/guides/98_clsm_generator.md,
     drive it headlessly (QT_QPA_PLATFORM=offscreen, or the emtk renderer for
@@ -2348,7 +2348,7 @@ guides/figures/98_clsm_generator.png:
 
 guides/figures/about_application_details.png:
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: >-
     No script draws this image. Open the tool described in docs/guides/103_application_identity.md,
     drive it headlessly (QT_QPA_PLATFORM=offscreen, or the emtk renderer for
@@ -2360,7 +2360,7 @@ guides/figures/about_application_details.png:
 guides/figures/accurate_fret_native_identification.png:
   caption: 'A measured table (bi4_bur/m000.bur of the BH SPC-132 sm-DNA fixture, no donor- or acceptor-only population): α, γ and δ reported as not identified; retained value, β from the 1:1-labelling assumption.'
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: >-
     No script draws this image. Open the tool described in docs/guides/41_accurate_fret.md,
     drive it headlessly (QT_QPA_PLATFORM=offscreen, or the emtk renderer for
@@ -2424,7 +2424,7 @@ guides/figures/batch_analysis_run.png:
 
 guides/figures/burst_2cde_native_primary_window.png:
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: >-
     No script draws this image. Open the tool described in docs/guides/01_fret_2cde.md,
     drive it headlessly (QT_QPA_PLATFORM=offscreen, or the emtk renderer for
@@ -2435,7 +2435,7 @@ guides/figures/burst_2cde_native_primary_window.png:
 
 guides/figures/burst_browser_native_columns.png:
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: >-
     No script draws this image. Open the tool described in docs/guides/28_selecting_fret_populations.md,
     drive it headlessly (QT_QPA_PLATFORM=offscreen, or the emtk renderer for
@@ -2473,7 +2473,7 @@ guides/figures/burst_fusion_native_primary_window.png:
 
 guides/figures/burst_gs_native_primary_window.png:
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: >-
     No script draws this image. Open the tool described in docs/guides/49_photon_by_photon_kinetics.md,
     drive it headlessly (QT_QPA_PLATFORM=offscreen, or the emtk renderer for
@@ -2484,7 +2484,7 @@ guides/figures/burst_gs_native_primary_window.png:
 
 guides/figures/burst_irf_bg_native_primary_window.png:
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: >-
     No script draws this image. Open the tool described in docs/guides/21_lifetime_from_bursts.md,
     drive it headlessly (QT_QPA_PLATFORM=offscreen, or the emtk renderer for
@@ -2495,7 +2495,7 @@ guides/figures/burst_irf_bg_native_primary_window.png:
 
 guides/figures/burst_native_selection_verified.png:
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: >-
     No script draws this image. Open the tool described in docs/guides/13_burst_identification.md,
     drive it headlessly (QT_QPA_PLATFORM=offscreen, or the emtk renderer for
@@ -2506,7 +2506,7 @@ guides/figures/burst_native_selection_verified.png:
 
 guides/figures/channel_definition_json_editor.png:
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: >-
     No script draws this image. Open the tool described in docs/guides/87_channel_definition.md,
     drive it headlessly (QT_QPA_PLATFORM=offscreen, or the emtk renderer for
@@ -2537,7 +2537,7 @@ guides/figures/channel_definition_plot.png:
 
 guides/figures/channel_definition_reference_calibration.png:
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: >-
     No script draws this image. Open the tool described in docs/guides/87_channel_definition.md,
     drive it headlessly (QT_QPA_PLATFORM=offscreen, or the emtk renderer for
@@ -2548,7 +2548,7 @@ guides/figures/channel_definition_reference_calibration.png:
 
 guides/figures/channel_definition_reference_mixing.png:
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: >-
     No script draws this image. Open the tool described in docs/guides/87_channel_definition.md,
     drive it headlessly (QT_QPA_PLATFORM=offscreen, or the emtk renderer for
@@ -2615,7 +2615,7 @@ guides/figures/fcs_filter_primary_window.png:
 
 guides/figures/fcs_merger_primary_window.png:
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: >-
     No script draws this image. Open the tool described in docs/guides/75_fcs_toolbox.md,
     drive it headlessly (QT_QPA_PLATFORM=offscreen, or the emtk renderer for
@@ -2636,7 +2636,7 @@ guides/figures/fcs_toolbox_correlator.png:
 
 guides/figures/fcs_native_bh132_filter.png:
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: >-
     No script draws this image. Open the tool described in docs/guides/75_fcs_toolbox.md,
     drive it headlessly (QT_QPA_PLATFORM=offscreen, or the emtk renderer for
@@ -2647,7 +2647,7 @@ guides/figures/fcs_native_bh132_filter.png:
 
 guides/figures/fcs_native_bh132_merger.png:
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: >-
     No script draws this image. Open the tool described in docs/guides/75_fcs_toolbox.md,
     drive it headlessly (QT_QPA_PLATFORM=offscreen, or the emtk renderer for
@@ -2742,7 +2742,7 @@ guides/figures/fret_line_tool_lines.png:
 
 guides/figures/fret_pair_entry.png:
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: >-
     No script draws this image. Open the tool described in docs/guides/82_fret_lines.md,
     drive it headlessly (QT_QPA_PLATFORM=offscreen, or the emtk renderer for
@@ -2773,7 +2773,7 @@ guides/figures/games_ribbon.png:
 
 guides/figures/games_number_quest_header.png:
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: >-
     No script draws this image. Open the tool described in docs/guides/95_games.md,
     drive it headlessly (QT_QPA_PLATFORM=offscreen, or the emtk renderer for
@@ -2883,7 +2883,7 @@ guides/figures/irf_estimator_native_window.png:
 
 guides/figures/lltf_native_optimizer_warning.png:
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: >-
     No script draws this image. Render the emtk Lazy Lifetime Analysis app
     (lltf) headlessly at 1100 x 720 with Decay File example/5-44_D0.dat, IRF
@@ -2897,7 +2897,7 @@ guides/figures/lltf_native_optimizer_warning.png:
 
 guides/figures/lltf_vvvh_results.png:
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: >-
     No script draws this image. Render the emtk Lazy Lifetime Analysis app
     (lltf) headlessly at 1100 x 720, press Load example (it writes the
@@ -2909,7 +2909,7 @@ guides/figures/lltf_vvvh_results.png:
 
 guides/figures/lltf_vvvh_rt.png:
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: >-
     No script draws this image. As guides/figures/lltf_vvvh_results.png, then
     open the r(t) plot tab and save the frame here.
@@ -2918,7 +2918,7 @@ guides/figures/lltf_vvvh_rt.png:
 
 guides/figures/lltf_output.png:
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: >-
     No script draws this image. Open the tool described in docs/guides/76_decay_analysis_tools.md,
     drive it headlessly (QT_QPA_PLATFORM=offscreen, or the emtk renderer for
@@ -2949,7 +2949,7 @@ guides/figures/maxent_decay_window.png:
 
 guides/figures/maxent_native_amplitudes.png:
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: >-
     No script draws this image. Open the tool described in docs/guides/62_maxent_decay.md,
     drive it headlessly (QT_QPA_PLATFORM=offscreen, or the emtk renderer for
@@ -2960,7 +2960,7 @@ guides/figures/maxent_native_amplitudes.png:
 
 guides/figures/mfd_prepare_native_primary_window.png:
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: >-
     No script draws this image. Open the tool described in docs/guides/85_mfd_prepare.md,
     drive it headlessly (QT_QPA_PLATFORM=offscreen, or the emtk renderer for
@@ -2981,7 +2981,7 @@ guides/figures/mfd_prepare_report.png:
 
 guides/figures/microtime_native_bh132.png:
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: >-
     No script draws this image. Open the tool described in docs/guides/89_microtime_histogram.md,
     drive it headlessly (QT_QPA_PLATFORM=offscreen, or the emtk renderer for
@@ -2992,7 +2992,7 @@ guides/figures/microtime_native_bh132.png:
 
 guides/figures/microtime_native_detector.png:
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: >-
     No script draws this image. Open the tool described in docs/guides/89_microtime_histogram.md,
     drive it headlessly (QT_QPA_PLATFORM=offscreen, or the emtk renderer for
@@ -3003,7 +3003,7 @@ guides/figures/microtime_native_detector.png:
 
 guides/figures/microtime_native_unpolarized.png:
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: >-
     No script draws this image. Open the tool described in docs/guides/89_microtime_histogram.md,
     drive it headlessly (QT_QPA_PLATFORM=offscreen, or the emtk renderer for
@@ -3038,7 +3038,7 @@ guides/figures/nb_parameter_plane.png:
 
 guides/figures/ndxplorer_chisurf_phasor.png:
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: >-
     No script draws this image. Open the tool described in docs/guides/46_ndxplorer.md,
     drive it headlessly (QT_QPA_PLATFORM=offscreen, or the emtk renderer for
@@ -3049,7 +3049,7 @@ guides/figures/ndxplorer_chisurf_phasor.png:
 
 guides/figures/ndxplorer_curve_populations.png:
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: >-
     No script draws this image. Open the tool described in docs/guides/46_ndxplorer.md,
     drive it headlessly (QT_QPA_PLATFORM=offscreen, or the emtk renderer for
@@ -3060,7 +3060,7 @@ guides/figures/ndxplorer_curve_populations.png:
 
 guides/figures/ndxplorer_find_projections.png:
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: >-
     No script draws this image. Open the tool described in docs/guides/46_ndxplorer.md,
     drive it headlessly (QT_QPA_PLATFORM=offscreen, or the emtk renderer for
@@ -3081,7 +3081,7 @@ guides/figures/ndxplorer_gaussian_populations.png:
 
 guides/figures/ndxplorer_phasor_corrected.png:
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: >-
     No script draws this image. Open the tool described in docs/guides/46_ndxplorer.md,
     drive it headlessly (QT_QPA_PLATFORM=offscreen, or the emtk renderer for
@@ -3092,7 +3092,7 @@ guides/figures/ndxplorer_phasor_corrected.png:
 
 guides/figures/ndxplorer_phasor_reference_dialog.png:
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: >-
     No script draws this image. Open the tool described in docs/guides/46_ndxplorer.md,
     drive it headlessly (QT_QPA_PLATFORM=offscreen, or the emtk renderer for
@@ -3103,7 +3103,7 @@ guides/figures/ndxplorer_phasor_reference_dialog.png:
 
 guides/figures/ndxplorer_phasor_uncorrected.png:
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: >-
     No script draws this image. Open the tool described in docs/guides/46_ndxplorer.md,
     drive it headlessly (QT_QPA_PLATFORM=offscreen, or the emtk renderer for
@@ -3114,7 +3114,7 @@ guides/figures/ndxplorer_phasor_uncorrected.png:
 
 guides/figures/ndxplorer_session_restored.png:
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: >-
     No script draws this image. Open the tool described in docs/guides/46_ndxplorer.md,
     drive it headlessly (QT_QPA_PLATFORM=offscreen, or the emtk renderer for
@@ -3155,7 +3155,7 @@ guides/figures/plugin_check.png:
 
 guides/figures/plugin_check_failure.png:
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: >-
     No script draws this image. Open the tool described in docs/guides/96_plugin_check.md,
     drive it headlessly (QT_QPA_PLATFORM=offscreen, or the emtk renderer for
@@ -3166,7 +3166,7 @@ guides/figures/plugin_check_failure.png:
 
 guides/figures/psf_calculator.png:
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: >-
     No script draws this image. Open the tool described in docs/guides/72_psf_calculator.md,
     drive it headlessly (QT_QPA_PLATFORM=offscreen, or the emtk renderer for
@@ -3177,7 +3177,7 @@ guides/figures/psf_calculator.png:
 
 guides/figures/psf_determination.png:
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: >-
     No script draws this image. Open the tool described in docs/guides/93_psf_determination.md,
     drive it headlessly (QT_QPA_PLATFORM=offscreen, or the emtk renderer for
@@ -3314,7 +3314,7 @@ guides/figures/spectra_browse.png:
 
 guides/figures/spectra_native_primary_window.png:
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: >-
     No script draws this image. Open the tool described in docs/guides/83_spectra_and_r0.md,
     drive it headlessly (QT_QPA_PLATFORM=offscreen, or the emtk renderer for
@@ -3355,7 +3355,7 @@ guides/figures/spot_finder_hub.png:
 
 guides/figures/spot_finder_native_wide_counts.png:
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: >-
     The standalone emtk Spot Finder (spot_finder make_app) at its initial 1100x720, driven
     headlessly with emtk.testing.Driver: Load example (spot_finder.demo.make_demo, four
@@ -3376,7 +3376,7 @@ guides/figures/spot_finder_regions.png:
 
 guides/figures/synthetic_decay_native_window.png:
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: >-
     No script draws this image. Open the tool described in docs/guides/76_decay_analysis_tools.md,
     drive it headlessly (QT_QPA_PLATFORM=offscreen, or the emtk renderer for
@@ -3480,7 +3480,7 @@ guides/figures/photon_data_count_rate.png:
 
 guides/figures/updater_checked.png:
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: >-
     No script draws this image. Open the tool described in docs/guides/90_updater.md,
     drive it headlessly (QT_QPA_PLATFORM=offscreen, or the emtk renderer for
@@ -3491,7 +3491,7 @@ guides/figures/updater_checked.png:
 
 guides/figures/updater_pm_envs.png:
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: >-
     No script draws this image. Open the tool described in docs/guides/90_updater.md,
     drive it headlessly (QT_QPA_PLATFORM=offscreen, or the emtk renderer for
@@ -3502,7 +3502,7 @@ guides/figures/updater_pm_envs.png:
 
 guides/figures/updater_pm_installed.png:
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: >-
     No script draws this image. Open the tool described in docs/guides/90_updater.md,
     drive it headlessly (QT_QPA_PLATFORM=offscreen, or the emtk renderer for
@@ -3513,7 +3513,7 @@ guides/figures/updater_pm_installed.png:
 
 guides/figures/updater_pm_search_results.png:
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: >-
     No script draws this image. Open the tool described in docs/guides/90_updater.md,
     drive it headlessly (QT_QPA_PLATFORM=offscreen, or the emtk renderer for
@@ -3544,7 +3544,7 @@ guides/figures/vv_vh_g_factor_native_reference.png:
 
 guides/figures/vv_vh_native_primary_window.png:
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: >-
     No script draws this image. Open the tool described in docs/guides/10_lifetime_anisotropy_fitting.md,
     drive it headlessly (QT_QPA_PLATFORM=offscreen, or the emtk renderer for
@@ -3575,7 +3575,7 @@ guides/figures/106_protein_monte_carlo.png:
 
 guides/figures/107_fret_calculator.png:
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: >-
     No script draws this image. Open the FRET calculator described in
     docs/guides/107_fret_calculator.md, drive it headlessly with the emtk renderer
@@ -3596,7 +3596,7 @@ guides/figures/108_photon_table.png:
 
 guides/figures/22_trace_browser_handoff.png:
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: >-
     No script draws this image. In the emtk shell, open the binned photon traces
     described in docs/guides/22_binned_photon_traces.md, hand them to the Trace
@@ -3619,7 +3619,7 @@ guides/figures/console_inline_plot.png:
 
 images/native_window_task_colors.png:
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: >-
     The file in the repository is the hand-driven capture. To make it again:
     python docs/guides/screenshots/first_pages.py task_colors
@@ -3630,7 +3630,7 @@ images/native_window_task_colors.png:
 
 images/settings_fonts.png:
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: >-
     No script draws this image. Open the font settings page described in
     docs/getting_started/settings.md, render it headlessly with the emtk renderer
@@ -3640,7 +3640,7 @@ images/settings_fonts.png:
 
 images/settings_fonts_zoom125.png:
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: >-
     The file in the repository is the hand-driven capture. To make it again:
     python docs/guides/screenshots/first_pages.py fonts_zoom125
@@ -3652,7 +3652,7 @@ images/settings_fonts_zoom125.png:
 reference/file_formats/figures/structure_reader_native.png:
   caption: "The structure reader's settings after reading 148L: 1300 atoms, 164 residues."
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: >-
     Offscreen, construct the shipped Modelling reader (chisurf.core.experiments.modelling.reader.StructureReader)
     with filename test/data/atomic_coordinates/pdb_files/148l.pdb, draw its structure.view.json settings
@@ -3662,7 +3662,7 @@ reference/file_formats/figures/structure_reader_native.png:
 reference/file_formats/figures/tcspc_csv_native.png:
   caption: 'TXT/CSV reader settings for the shipped IBH decay: 10 skipped rows, 0.0141 ns per channel.'
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: >-
     Offscreen, configure the TCSPC TXT/CSV reader (TCSPCReader) with
     test/data/tcspc/ibh_sample/Decay_577D.txt, skiprows=10, dt=0.0141, Format Auto, draw its
@@ -3672,7 +3672,7 @@ reference/file_formats/figures/tcspc_csv_native.png:
 reference/file_formats/figures/tcspc_sdt_native.png:
   caption: Becker-SDT reader settings for the shipped 140507p.sdt, previewing curve 2.
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: >-
     Offscreen, construct the shipped SDTReader with test/data/tcspc/BH_SDT/140507p.sdt, draw its
     tcspc_sdt.view.json form with emtk at 760x580, select Preview curve 2 and grab it.
@@ -3681,7 +3681,7 @@ reference/file_formats/figures/tcspc_sdt_native.png:
 reference/file_formats/figures/tcspc_simulator_native.png:
   caption: Simulator Decay tab with the IBH prompt as IRF and seed 154.
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: >-
     Offscreen, construct the shipped TCSPC Simulator reader with its form presets (Dummy-sample,
     spectrum 0.4, 1.1, 0.6, 4.1), select test/data/tcspc/ibh_sample/Prompt.txt as IRF, seed 154,
@@ -3691,7 +3691,7 @@ reference/file_formats/figures/tcspc_simulator_native.png:
 guides/figures/notebook_editor.png:
   caption: A notebook tab of the Code Editor with cells, an embedded figure, and the Kernel dock beside Output and Diagnostics.
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: >-
     No script draws this image. Open the native Code Editor (app_from("code_editor"))
     headlessly at 1180x1480 on a scratch folder holding demo.ipynb (markdown title, a
@@ -3703,7 +3703,7 @@ guides/figures/notebook_editor.png:
 guides/figures/pto_inspector_readable_data.png:
   caption: The PTO Inspector in the file-tools hub, a burst table selected and its Data table scrolled sideways.
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: >-
     No script draws this image. Open the native file-tools hub (File tools) headlessly
     with emtk.testing.Driver at 1100x720, pick PTO Inspector in its tool list, open a
@@ -3715,7 +3715,7 @@ guides/figures/pto_inspector_readable_data.png:
 guides/figures/pto_inspector_native_curve.png:
   caption: A measured decay imported into a container, drawn on the Curve panel with its lineage in the graph.
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: >-
     No script draws this image. Open the native PTO Inspector (app_from("pto_inspector"))
     headlessly at 1200x800 on a .pto holding an .spc photon stream, its .bid burst
@@ -3866,7 +3866,7 @@ guides/figures/region_mle_native_wide_counts.png:
 guides/figures/ndxplorer_view_menu_rank.png:
   caption: The two ranking entries in ndX's View menu, below UMAP.
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: >-
     No script draws this image. Open ndX (emtk app) on the cal1 burst table named in
     docs/guides/46_ndxplorer.md, open the View menu headlessly with emtk.testing.Driver,
@@ -3904,7 +3904,7 @@ images/whatif_non_gaussian.png:
 guides/figures/chimol_native_host.png:
   caption: ChiMOL in ChiSurf with T4 lysozyme (148L) and its window furniture.
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: >-
     No script draws this image. Open the ChiMOL plugin's emtk app (chisurf.plugins.chimol.app.make_app)
     on emtk's offscreen NativeHost at 1200x800, load test/data/atomic_coordinates/pdb_files/148l.pdb
@@ -4098,7 +4098,7 @@ guides/figures/109_zenodo_deposit_create.png:
     hard-linked), the Zenodo metadata -- checked as it is typed, the missing fields listed under the form
     -- and the scan for review.'
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: No script draws this image. Open the tool described in docs/guides/109_zenodo_deposit.md, section
     '0. Make the record', drive it headlessly (the emtk renderer for native windows, CHISURF_SETTINGS_DIR
     on a scratch folder) into the state the caption and the surrounding text describe, using the data
@@ -4110,7 +4110,7 @@ guides/figures/109_zenodo_deposit_review.png:
   caption: 'The Review tab: one row per item, flagged items marked in the Check column, every folder''s
     files nested under their item.'
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: No script draws this image. Open the tool described in docs/guides/109_zenodo_deposit.md, section
     '1. Pick a record and review it', drive it headlessly (the emtk renderer for native windows, CHISURF_SETTINGS_DIR
     on a scratch folder) into the state the caption and the surrounding text describe, using the data
@@ -4122,7 +4122,7 @@ guides/figures/109_zenodo_deposit_upload.png:
   caption: 'The Upload tab: the Zenodo metadata that is submitted (title, creators, license, keywords,
     description), then what still blocks the upload; *Upload draft* stays grey until the list is empty.'
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: No script draws this image. Open the tool described in docs/guides/109_zenodo_deposit.md, section
     '2. Build and upload', drive it headlessly (the emtk renderer for native windows, CHISURF_SETTINGS_DIR
     on a scratch folder) into the state the caption and the surrounding text describe, using the data
@@ -4135,7 +4135,7 @@ guides/figures/115_excitation_windows_donor_only.png:
     cannot be placed from it. The tool says so and *Use detected windows* stays off; the range findings
     about the setup''s windows are still listed.'
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: No script draws this image. Open the tool described in docs/guides/115_excitation_windows.md,
     section '1. Check a setup against a measurement (Excitation Windows)', drive it headlessly (the emtk
     renderer for native windows, CHISURF_SETTINGS_DIR on a scratch folder) into the state the caption
@@ -4147,7 +4147,7 @@ guides/figures/115_excitation_windows_record_alex.png:
   caption: 'A µs-ALEX stream alternating every 100 µs, recorded with *Alternation period* 60 µs: the warning
     names both periods and offers the detected period and laser windows.'
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: No script draws this image. Open the tool described in docs/guides/115_excitation_windows.md,
     section '3. During a Record run', drive it headlessly (the emtk renderer for native windows, CHISURF_SETTINGS_DIR
     on a scratch folder) into the state the caption and the surrounding text describe, using the data
@@ -4159,7 +4159,7 @@ guides/figures/115_excitation_windows_burst_selection.png:
   caption: 'Burst selection on the demo with the SPC-130 setup: the warning under the micro-time window
     choice, with the detected windows on offer.'
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: No script draws this image. Open the tool described in docs/guides/115_excitation_windows.md,
     section '4. Before burst selection', drive it headlessly (the emtk renderer for native windows, CHISURF_SETTINGS_DIR
     on a scratch folder) into the state the caption and the surrounding text describe, using the data
@@ -4171,7 +4171,7 @@ guides/figures/65_points_picked.png:
   caption: 'A simulated scan of single molecules: Auto-pick has added the molecules (numbered rings) and
     one point was clicked by hand; the Points table lists them.'
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: No script draws this image. Open the tool described in docs/guides/65_live_acquisition.md, section
     'Imaging, picking molecules, measuring them point by point', drive it headlessly (the emtk renderer
     for native windows, CHISURF_SETTINGS_DIR on a scratch folder) into the state the caption and the surrounding
@@ -4183,7 +4183,7 @@ guides/figures/65_points_running.png:
   caption: 'Point 3 of 3 recording: its live trace with the bleach threshold; the points done already
     carry their results.'
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: No script draws this image. Open the tool described in docs/guides/65_live_acquisition.md, section
     'Imaging, picking molecules, measuring them point by point', drive it headlessly (the emtk renderer
     for native windows, CHISURF_SETTINGS_DIR on a scratch folder) into the state the caption and the surrounding
@@ -4195,7 +4195,7 @@ guides/figures/65_points_done.png:
   caption: 'The sequence done: one row per molecule; the selected molecule''s trace per detector with
     its HMM path in yellow and the bleach time in red, two steps down.'
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: No script draws this image. Open the tool described in docs/guides/65_live_acquisition.md, section
     'Imaging, picking molecules, measuring them point by point', drive it headlessly (the emtk renderer
     for native windows, CHISURF_SETTINGS_DIR on a scratch folder) into the state the caption and the surrounding
@@ -4208,7 +4208,7 @@ guides/figures/65_survey_running.png:
     measured (orange), measured tiles green with their molecules, an empty tile dark; the line above it
     says tile, molecules, elapsed and remaining time.'
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: 'No script draws this image. Open the tool described in docs/guides/65_live_acquisition.md,
     section ''Survey: a larger area, automatically'', drive it headlessly (the emtk renderer for native
     windows, CHISURF_SETTINGS_DIR on a scratch folder) into the state the caption and the surrounding
@@ -4219,7 +4219,7 @@ guides/figures/65_survey_running.png:
 guides/figures/65_survey_done.png:
   caption: 'The survey done: every tile visited, 26 molecules measured.'
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: 'No script draws this image. Open the tool described in docs/guides/65_live_acquisition.md,
     section ''Survey: a larger area, automatically'', drive it headlessly (the emtk renderer for native
     windows, CHISURF_SETTINGS_DIR on a scratch folder) into the state the caption and the surrounding
@@ -4230,7 +4230,7 @@ guides/figures/65_survey_done.png:
 guides/figures/fcs_toolbox_regions.png:
   caption: 'The example measurement with two drawn regions: 3.5 s of its 5 s are correlated.'
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: No script draws this image. Open the tool described in docs/guides/75_fcs_toolbox.md, section
     'Time regions', drive it headlessly (the emtk renderer for native windows, CHISURF_SETTINGS_DIR on
     a scratch folder) into the state the caption and the surrounding text describe, using the data that
@@ -4241,7 +4241,7 @@ guides/figures/fcs_toolbox_regions.png:
 images/settings_theme_light.png:
   caption: The light theme, with a TCSPC lifetime fit open.
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: >-
     The file in the repository is the hand-driven capture. To make it again:
     python docs/guides/screenshots/first_pages.py theme_light
@@ -4370,7 +4370,7 @@ guides/figures/118_h2mm_fold_setting.png:
   caption: >-
     H2MM: the setting sits with the other options of the photon time base.
   kind: screenshot
-  origin: headless capture without a kept script
+  origin: picture taken by hand; its script was not kept
   pages:
   - docs/guides/118_alternation_fold.md
   recipe: >-
@@ -4419,7 +4419,7 @@ guides/figures/120_burst_ids_details.png:
   caption: >-
     Double-click on the Burst IDs row
   kind: screenshot
-  origin: headless capture without a kept script
+  origin: picture taken by hand; its script was not kept
   pages:
   - docs/guides/120_pda_histograms.md
   recipe: >-
@@ -4433,7 +4433,7 @@ guides/figures/120_burst_ids_tooltip.png:
     the simulated µs-ALEX demo container, its Burst IDs folder, and in it the selection Burst
     IDs
   kind: screenshot
-  origin: headless capture without a kept script
+  origin: picture taken by hand; its script was not kept
   pages:
   - docs/guides/120_pda_histograms.md
   recipe: >-
@@ -4446,7 +4446,7 @@ guides/figures/120_pda_histograms.png:
     The PDA histograms tool opened by ndX's Send selection to → PDA on 120 Burst IDs of a
     simulated µs-ALEX demo run
   kind: screenshot
-  origin: headless capture without a kept script
+  origin: picture taken by hand; its script was not kept
   pages:
   - docs/guides/120_pda_histograms.md
   recipe: >-
@@ -4458,7 +4458,7 @@ guides/figures/13_data_selection_roles.png:
   caption: >-
     Advanced mode, two-colour PIE setup
   kind: screenshot
-  origin: headless capture without a kept script
+  origin: picture taken by hand; its script was not kept
   pages:
   - docs/guides/13_burst_identification.md
   recipe: >-
@@ -4470,7 +4470,7 @@ guides/figures/13_data_selection_roles_simple.png:
   caption: >-
     The same in Simple mode
   kind: screenshot
-  origin: headless capture without a kept script
+  origin: picture taken by hand; its script was not kept
   pages:
   - docs/guides/13_burst_identification.md
   recipe: >-
@@ -4482,7 +4482,7 @@ guides/figures/21_background_selection.png:
   caption: >-
     Left, simulated
   kind: plot
-  origin: headless capture without a kept script
+  origin: picture taken by hand; its script was not kept
   pages:
   - docs/guides/21_lifetime_from_bursts.md
   recipe: >-
@@ -4494,7 +4494,7 @@ guides/figures/21_burst_fit_steps.png:
   caption: >-
     DNA13bp_3, G|G: Fit23 on the summed decay as shipped (χ²ᵣ 27.7
   kind: plot
-  origin: headless capture without a kept script
+  origin: picture taken by hand; its script was not kept
   pages:
   - docs/guides/21_lifetime_from_bursts.md
   recipe: >-
@@ -4508,7 +4508,7 @@ guides/figures/21_burst_mle_decay_strip.png:
     strip over the decay (one x axis, symmetric about zero, zero a thick line), the Background
     (fit) at the decay's
   kind: screenshot
-  origin: headless capture without a kept script
+  origin: picture taken by hand; its script was not kept
   pages:
   - docs/guides/21_lifetime_from_bursts.md
   recipe: >-
@@ -4520,7 +4520,7 @@ guides/figures/21_burst_mle_excluded.png:
   caption: >-
     After Fit bursts
   kind: screenshot
-  origin: headless capture without a kept script
+  origin: picture taken by hand; its script was not kept
   pages:
   - docs/guides/21_lifetime_from_bursts.md
   recipe: >-
@@ -4532,7 +4532,7 @@ guides/figures/21_burst_mle_irf_auto.png:
   caption: >-
     The IRF tab on DNA13bp_3 with Rh110_thick_1.ptu in Data Selection's reference-dye row
   kind: screenshot
-  origin: headless capture without a kept script
+  origin: picture taken by hand; its script was not kept
   pages:
   - docs/guides/21_lifetime_from_bursts.md
   recipe: >-
@@ -4544,7 +4544,7 @@ guides/figures/21_burst_mle_irf_difference.png:
   caption: >-
     The same IRF by the exact difference used before (and the tab's former fields)
   kind: screenshot
-  origin: headless capture without a kept script
+  origin: picture taken by hand; its script was not kept
   pages:
   - docs/guides/21_lifetime_from_bursts.md
   recipe: >-
@@ -4556,7 +4556,7 @@ guides/figures/21_burst_mle_irf_tuned.png:
   caption: >-
     After IRF tool
   kind: screenshot
-  origin: headless capture without a kept script
+  origin: picture taken by hand; its script was not kept
   pages:
   - docs/guides/21_lifetime_from_bursts.md
   recipe: >-
@@ -4568,7 +4568,7 @@ guides/figures/21_burst_mle_residuals.png:
   caption: >-
     Burst MLE on DNA13bp_3 (RVZMT150, G|G, IRF from Rh110, G 1.436 from Data Selection)
   kind: screenshot
-  origin: headless capture without a kept script
+  origin: picture taken by hand; its script was not kept
   pages:
   - docs/guides/21_lifetime_from_bursts.md
   recipe: >-
@@ -4580,7 +4580,7 @@ guides/figures/21_irf_tool_reference_fit.png:
   caption: >-
     The IRF tool opened from Burst MLE's IRF tool on Rh110_thick_1
   kind: screenshot
-  origin: headless capture without a kept script
+  origin: picture taken by hand; its script was not kept
   pages:
   - docs/guides/21_lifetime_from_bursts.md
   recipe: >-
@@ -4592,7 +4592,7 @@ guides/figures/21_mle_objectives_simulated.png:
   caption: >-
     The four objective choices on simulated bursts (γ and ρ free)
   kind: plot
-  origin: headless capture without a kept script
+  origin: picture taken by hand; its script was not kept
   pages:
   - docs/guides/21_lifetime_from_bursts.md
   recipe: >-
@@ -4604,7 +4604,7 @@ guides/figures/21_mle_reference_before_after.png:
   caption: >-
     Fit23 on the reference dyes with the Burst MLE background
   kind: plot
-  origin: headless capture without a kept script
+  origin: picture taken by hand; its script was not kept
   pages:
   - docs/guides/21_lifetime_from_bursts.md
   recipe: >-
@@ -4616,7 +4616,7 @@ guides/figures/21_reference_fit_steps.png:
   caption: >-
     Rh110_thick_1 fitted with Fit23 itself, τ 4.00 ns fixed
   kind: plot
-  origin: headless capture without a kept script
+  origin: picture taken by hand; its script was not kept
   pages:
   - docs/guides/21_lifetime_from_bursts.md
   recipe: >-
@@ -4641,7 +4641,7 @@ guides/figures/40_agent_busy.png:
   caption: >-
     A run in progress with While working
   kind: screenshot
-  origin: headless capture without a kept script
+  origin: picture taken by hand; its script was not kept
   pages:
   - docs/guides/40_ai_assistant.md
   recipe: >-
@@ -4653,7 +4653,7 @@ guides/figures/41_fret_calibration_options.png:
   caption: >-
     ndX's FRET calibration options on the cal1 ALEX measurement
   kind: screenshot
-  origin: headless capture without a kept script
+  origin: picture taken by hand; its script was not kept
   pages:
   - docs/guides/41_accurate_fret.md
   recipe: >-
@@ -4667,7 +4667,7 @@ guides/figures/47_ndx_microtime_histogram.png:
     the FRET population gated at 0.3 < S < 0.75 (7041 of 23841 bursts) and sent with Send
     selection to → TCSPC
   kind: screenshot
-  origin: headless capture without a kept script
+  origin: picture taken by hand; its script was not kept
   pages:
   - docs/guides/47_ndxplorer_bridges.md
   recipe: >-
@@ -4691,7 +4691,7 @@ guides/figures/66_alex_advanced_rail.png:
   caption: >-
     Advanced
   kind: screenshot
-  origin: headless capture without a kept script
+  origin: picture taken by hand; its script was not kept
   pages:
   - docs/guides/66_alex_suite.md
   recipe: >-
@@ -4703,7 +4703,7 @@ guides/figures/66_alex_simple_results.png:
   caption: >-
     Simple mode on the demo measurement, no input but the file
   kind: screenshot
-  origin: headless capture without a kept script
+  origin: picture taken by hand; its script was not kept
   pages:
   - docs/guides/66_alex_suite.md
   recipe: >-
@@ -4739,7 +4739,7 @@ guides/figures/irf_estimation_advanced_from_mle.png:
   caption: >-
     Advanced, opened from Burst MLE: the dye's lifetime and rotation (0
   kind: screenshot
-  origin: headless capture without a kept script
+  origin: picture taken by hand; its script was not kept
   pages:
   - docs/guides/irf_estimation.md
   recipe: >-
@@ -4751,7 +4751,7 @@ guides/figures/irf_estimation_reference_from_mle.png:
   caption: >-
     Opened from Burst MLE (DNA13bp_3, G|G)
   kind: screenshot
-  origin: headless capture without a kept script
+  origin: picture taken by hand; its script was not kept
   pages:
   - docs/guides/irf_estimation.md
   recipe: >-
@@ -4763,7 +4763,7 @@ guides/figures/irf_estimator_wres.png:
   caption: >-
     Rh110 handed over from Burst MLE (G|G, VV then VH on one time axis)
   kind: screenshot
-  origin: headless capture without a kept script
+  origin: picture taken by hand; its script was not kept
   pages:
   - docs/guides/irf_estimation.md
   recipe: >-
@@ -4776,7 +4776,7 @@ guides/figures/lut_reference_decay.png:
     A simulated Rh110 decay with random ±5 % code widths, every 16th code missing, a slow trend
     and a TAC end that widens by 60 % (the raw decay curves up)
   kind: plot
-  origin: headless capture without a kept script
+  origin: picture taken by hand; its script was not kept
   pages:
   - docs/guides/37_tttr_microtime_lut.md
   recipe: >-
@@ -4788,7 +4788,7 @@ guides/figures/ndxplorer_background_parameters.png:
   caption: >-
     The Parameters tab on DNA13bp_3 (RVZMT150, no buffer measurement)
   kind: screenshot
-  origin: headless capture without a kept script
+  origin: picture taken by hand; its script was not kept
   pages:
   - docs/guides/46_ndxplorer.md
   recipe: >-

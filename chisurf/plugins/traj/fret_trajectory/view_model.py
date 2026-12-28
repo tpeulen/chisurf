@@ -182,18 +182,27 @@ class FretTrajectoryViewModel:
         filenames = [str(f) for f in filenames if str(f)]
         if not filenames:
             return
+        if filenames[0].lower().endswith(".dcd") and not self.topology_filename:
+            # A DCD cannot be read before its topology is known. Either order of
+            # picking the two files must work, so say what is missing and let
+            # set_topology load the atoms.
+            self.pdb = None
+            waits = "Now pick the topology: this trajectory does not name its atoms."
+        else:
+            waits = ""
+            try:
+                self._load_topology(filenames[0])
+            except (OSError, ValueError) as exc:
+                # The files of before stay: what is shown is what is processed.
+                logger.info("not read as a trajectory: %s", filenames[0], exc_info=True)
+                self.append_log(f"{filenames[0]} could not be read as a trajectory: {exc}")
+                self._notify("loaded")
+                return
         self.filenames = filenames
         self.trajectory_file = filenames[0]
         self.append_log(f"Loaded {len(filenames)} trajectory file(s)")
-        try:
-            self._load_topology(self.trajectory_file)
-        except ValueError as exc:
-            # A DCD cannot be read before its topology is known. Either order of
-            # picking the two files must work, so say what is missing and let
-            # set_topology load the atoms -- raising here lost the trajectory.
-            self.pdb = None
-            logger.info("reading the atoms waits for the topology: %s", exc)
-            self.append_log("Now pick the topology: this trajectory does not name its atoms.")
+        if waits:
+            self.append_log(waits)
         self._notify("loaded")
 
     def set_trajectory(self, filename: str) -> None:
@@ -226,8 +235,11 @@ class FretTrajectoryViewModel:
         handle, tmp = tempfile.mkstemp(suffix=".pdb")
         os.close(handle)
         frame0.save(tmp)
+        pdb = coordinates.read(tmp, verbose=False)
+        if not len(pdb):
+            raise ValueError("it has no atoms")
         self.topology_file = tmp
-        self.pdb = coordinates.read(tmp, verbose=False)
+        self.pdb = pdb
 
     # ── action ──────────────────────────────────────────────────────────
     def calc(self, output_file: str, **kwargs) -> np.ndarray:

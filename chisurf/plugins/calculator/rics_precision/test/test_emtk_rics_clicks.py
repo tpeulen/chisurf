@@ -32,6 +32,15 @@ def reference():
     return expected(model)
 
 
+def errors():
+    """The error of every dwell time of the reference (%), as the table writes it."""
+    return [row["error"] for row in reference()[0]]
+
+
+def largest_error():
+    return max(errors(), key=float)
+
+
 @pytest.fixture
 def ui():
     app = RicsPrecisionApp()
@@ -70,7 +79,7 @@ def unfold(ui, title):
 
 # -- Predict -------------------------------------------------------------------------------------
 def test_predict_button_runs_the_sweep_and_the_table_and_verdict_appear(ui):
-    assert ui.drawn(ui.app.model.status) and not ui.drawn("314.8")
+    assert ui.drawn(ui.app.model.status) and not ui.drawn(largest_error())
     ui.click("Predict")
     assert ui.app.job.busy or ui.app.model.sweep is not None  # started by the click
     finish(ui)
@@ -126,7 +135,7 @@ def test_a_failing_prediction_shows_the_message_and_clears_the_curve(ui):
     assert any(FAILURE.split(":")[0] in s for s in ui.strings) and ui.drawn(
         "Press Predict to sweep the dwell time."
     )
-    assert not ui.drawn("314.8")  # no stale table row
+    assert not ui.drawn(largest_error())  # no stale table row
     ui.click("Export CSV")  # nothing to export now
     assert ui.app.dialog is None and ui.drawn("Predict something first.")
 
@@ -344,14 +353,13 @@ def test_clicking_a_table_header_sorts_the_rows_by_that_column(ui):
     finish(ui)
     first = [t for t in ui.painter.texts if t[5] in ("0.5", "500")]
     assert first, "the dwell cells are drawn"
-    errors = [r["error"] for r in ui.app.model.sweep_rows() if r["error"] != "—"]
-    low, high = min(errors, key=float), max(errors, key=float)
     ui.click("Error (%)")  # ascending: the smallest first
     assert ui.drawn("▴ Error (%)")
-    ys = {t[5]: t[1] for t in ui.painter.texts if t[5] in (low, high)}
-    assert ys[low] < ys[high]
+    smallest, largest = min(errors(), key=float), largest_error()
+    ys = {t[5]: t[1] for t in ui.painter.texts if t[5] in (smallest, largest)}
+    assert ys[smallest] < ys[largest]
     ui.click("▴ Error (%)")  # again: descending
     ui.frame(3)
     assert ui.drawn("▾ Error (%)")
-    ys = {t[5]: t[1] for t in ui.painter.texts if t[5] in (low, high)}
-    assert ys[high] < ys[low]  # the largest error is the first row
+    ys = {t[5]: t[1] for t in ui.painter.texts if t[5] in (smallest, largest)}
+    assert ys[largest] < ys[smallest]  # the largest error is the first row

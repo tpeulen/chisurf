@@ -11,7 +11,40 @@ generator: build_tools/docs/generate_plugin_docs.py
 (plugin-img_calibration)=
 # IRF & BG
 
-Per-detector IRF file and background (kHz) calibration; transferred to phasor and pixel-wise MLE. Optional (skippable) pipeline step.
+**In ChiSurf:** [Open the tool](chisurf:tool/img_calibration) · [load the example](chisurf:example/img_calibration) · [guided tour](chisurf:guide/img_calibration)
+
+Give every detector its instrument response (IRF), background and fit range once, for the phasor and the lifetime image.
+
+## What goes in
+
+The photon file of the scan, a detector from the setup, and for each detector one or more photon files of a scatterer or a reflection, measured with the same settings. [Load example](chisurf:example/img_calibration) brings both.
+
+## Steps
+
+1. [Open the photon file](chisurf:tool/img_calibration#open_source) of the scan. Inside Image Tools it comes from the step before.
+2. Choose the [Detector](chisurf:tool/img_calibration#display_detector). All settings below belong to it.
+3. [Add the IRF files](chisurf:tool/img_calibration#add_irf) of this detector. Several files are added up.
+4. Set the ranges, by number or by dragging the lines in the plot: **Conv start/stop** (blue) is the fit range, **IRF start/stop** (green) the part of the IRF that is used.
+5. Drag the grey range over channels before the pulse. Its mean becomes the [background](chisurf:tool/img_calibration#sel_bg_vv) of VV and VH, in counts per micro-time channel.
+6. Move the IRF with **Shift VV** and **Shift VH** (in micro-time channels, fractions allowed) until it lies on the rising edge of the decay.
+7. Repeat for the other detectors, then press [Apply](chisurf:tool/img_calibration#apply).
+
+## Results
+
+The plot shows the decay, and each IRF after subtraction of its background, scaled to the height of the decay. The IRF must lie on the rising edge: if it is late, short lifetimes come out too short, if it is early, too long. **Apply** hands files, ranges, shifts and background of all detectors to Phasor-FLIM and Pixel-wise MLE.
+
+## Problems
+
+- A background of 0 means that the lowest level of the decay is used, not that there is no background.
+- The background is given in counts per channel, not in kHz. It belongs to this file; measure it again for a scan of another length.
+- **Apply** refuses an empty range or a negative background and says which detector is meant.
+- Without this step the later steps use the raw decay, and the lifetimes include the width of the IRF.
+
+## Learn more
+
+- Introduction: [Introduction to imaging](/getting_started/intro_imaging.md)
+- Theory: [Extracting the instrument response](/concepts/irf_extraction.md)
+- Guide: [IRF and background calibration of an imaging detector (IRF & BG)](/guides/99_img_calibration.md)
 
 ## Identity
 
@@ -40,11 +73,6 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 | Bg VH | `sel_bg_vh` | float |  | 0.0 … 1000000.0 | Perpendicular-channel background subtracted from the VH IRF (0 = auto baseline). |
 | Shift VV (ch) | `sel_shift_vv` | float |  | -100000.0 … 100000.0 (step 1.0) | Circular (wrap-around) shift of the VV IRF, in micro-time channels. |
 | Shift VH (ch) | `sel_shift_vh` | float |  | -100000.0 … 100000.0 (step 1.0) | Circular (wrap-around) shift of the VH IRF, in micro-time channels. |
-
-## Theory and workflow
-
-- **Theory** — [Detector setups: routing, windows, timing and calibration](/concepts/detector_setup.md)
-- **Workflow** — [Confocal scan images (CLSM)](/guides/24_scan_images.md)
 
 ## Source
 

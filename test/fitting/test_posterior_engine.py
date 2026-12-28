@@ -371,3 +371,54 @@ def test_a_form_without_evidence_keeps_its_moments():
     assert np.isnan(form.get_log_normalizer())
     np.testing.assert_allclose(form.get_mean(), [1.0, 2.0])
     np.testing.assert_allclose(form.marginal(["b"]).get_covariance(), [0.2])
+
+
+@pytest.mark.parametrize("p_value, z", [(0.68, 0.994458), (0.95, 1.959964)])
+def test_a_stored_interval_has_the_coverage_it_is_labelled_with(p_value, z):
+    """value +- 1 sd was handed out as the 95 % interval."""
+    fit = _fit()
+    for m in E.StoredEngine(fit).add_all_targets().run(p_value=p_value).marginals():
+        assert m.p_value == p_value
+        assert (m.high - m.low) / 2.0 == pytest.approx(z * m.sd, rel=1e-5)
+
+
+@pytest.mark.parametrize("engine", [E.ProfileEngine, E.StoredEngine])
+def test_the_sd_of_a_scan_does_not_grow_with_the_coverage(engine):
+    """Half of a 95 % interval was called the standard deviation: 1.96 times too much."""
+    fit = _fit()
+    # A linear model: the scan is a parabola of the covariance, scaled with chi2r.
+    laplace = {
+        m.name.split(":")[-1]: m.sd * np.sqrt(fit.chi2r)
+        for m in E.LaplaceEngine(fit).add_all_targets().run().marginals()
+    }
+    for p_value in (0.68, 0.95):
+        E.ProfileEngine(fit).add_all_targets().run(p_value=p_value)
+        found = engine(fit).add_all_targets().run(p_value=p_value).marginals()
+        assert found and {m.method for m in found} == {"profile"}
+        for m in found:
+            sd = laplace[m.name.split(":")[-1]]
+            assert m.sd == pytest.approx(sd, rel=0.06)
+            assert np.diff(m.interval(0.68))[0] == pytest.approx(2 * sd, rel=0.06)
+
+
+def test_the_chain_of_a_joint_run_answers_for_the_data_set_that_keeps_it():
+    """The report quoted the covariance: the chain says "2:c", the data set "c"."""
+    group = _group(3)
+    group.selected_fit = 1
+    names = list(group._model.parameter_names)
+    rng = np.random.default_rng(0)
+    centres = np.arange(len(names), dtype=float)
+    group.sampling_chain = {
+        "parameter_names": names,
+        "parameter_values": rng.normal(centres, 0.01, (4000, len(names))),
+        "member": 2,
+    }
+    member = group.selected_fit
+    for m in E.StoredEngine(member).add_all_targets().run().marginals():
+        assert m.method == "mcmc" and m.name in member.model.parameter_names
+        assert m.value == pytest.approx(names.index(f"2:{m.name}"), abs=0.01)
+        evidence = E.marginal_asymmetry(member, m.name)
+        assert evidence["median"] == pytest.approx(m.value)
+    # an older project does not say which data set it was: no answer rather than another one's
+    del group.selected_fit.__dict__["_sampling_chain"]["member"]
+    assert E.marginal_asymmetry(member, m.name) is None

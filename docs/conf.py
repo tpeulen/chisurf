@@ -139,6 +139,13 @@ exclude_patterns = [
     # Planning papers stay in the repository and are not part of the built site.
     'development/prd_*.md',
     'development/*_prd.md',
+    'development/*_plan.md',
+    'development/*_todo.md',
+    'development/review_*.md',
+    'development/client_server_next_steps.md',
+    'development/client_server_agent_entrypoint.md',
+    'development/zmq_migration_review_notes.md',
+    'development/measurement_data_analysis_database_scope.md',
 ]
 
 

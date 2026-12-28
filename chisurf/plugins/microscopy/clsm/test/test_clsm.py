@@ -236,6 +236,17 @@ def test_view_model_workflow():
     assert len(vm.decay_series()) == 2  # saved curve + current selection
     assert {"setup", "clsm", "image", "decay"} <= set(events)
 
+    # A mean arrival time lies inside the micro-time window, whatever the number of frames.
+    vm.decay.image_type = "Mean micro time"
+    vm.add_representation()
+    header = vm.tttr_data.get_header()
+    assert vm.n_frames > 1
+    assert (
+        0.0
+        < vm.current_image.max()
+        <= header.number_of_micro_time_channels * header.micro_time_resolution * 1e9
+    )
+
 
 # ── regions (no data needed) ────────────────────────────────────────────────
 
@@ -371,3 +382,36 @@ def test_a_preset_for_another_format_still_opens_the_image():
     wrong = clsm.image_info(str(SP5), tttr_type="SPC-130")
     assert wrong["n_photons"] == right["n_photons"] > 0
     assert wrong["n_pixel"] == right["n_pixel"]
+
+
+def test_the_mean_micro_time_of_all_frames_is_the_mean_of_their_photons():
+    """The mean times of the frames were added up: 65 ns on a scan whose photons average 3.8 ns."""
+    import tttrlib
+
+    from chisurf.plugins.microscopy.clsm.core import imaging
+
+    scan = SP5.with_name("PQ_Olympus_MFIS.ht3")
+    if not scan.exists():
+        pytest.skip("the 40-frame scan is not in this checkout")
+    tttr = tttrlib.TTTR(str(scan))
+    clsm = tttrlib.CLSMImage(tttr, channels=[0], fill=True)
+    counts = np.asarray(clsm.get_intensity_u32())
+    n_frames, ny, nx = counts.shape
+    assert n_frames == 40
+    # Every photon with its pixel, without tttrlib's own average.
+    pixel = np.repeat(np.arange(counts.size) % (ny * nx), counts.ravel())
+    arrival = tttr.micro_times[np.asarray(clsm.tttr_indices)] * imaging.micro_time_resolution_ns(
+        tttr
+    )
+    photons = np.bincount(pixel, minlength=ny * nx).reshape(ny, nx)
+    expected = np.bincount(pixel, arrival, minlength=ny * nx).reshape(ny, nx) / np.maximum(
+        photons, 1
+    )
+    stack = imaging.representation(clsm, tttr, "Mean micro time", 20)
+    together = imaging.all_frames(clsm, tttr, "Mean micro time", 20)
+    for mode in ("sum", "mean"):
+        shown = imaging.reduce_frames(stack, mode, together=together)
+        np.testing.assert_allclose(shown[photons >= 20], expected[photons >= 20])
+        assert np.all(shown[photons < 20] == 0.0)
+    np.testing.assert_array_equal(imaging.reduce_frames(stack, "frame", 3, together), stack[3])
+    assert imaging.all_frames(clsm, tttr, "Intensity") is None

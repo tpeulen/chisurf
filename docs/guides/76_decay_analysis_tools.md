@@ -34,11 +34,11 @@ Tools tree). Each opens directly in its own window with its own **Help** and **G
 |---|---|---|---|
 | IRF Estimation | **Spectroscopy → Decay → IRF Estimation** | estimates an IRF from the decay itself when none was measured | {doc}`irf_estimation` |
 | MaxEnt MEM | **Spectroscopy → Decay → MaxEnt MEM** | lifetime or FRET-distance distribution without a component count | {doc}`62_maxent_decay` |
-| Lazy Lifetime Analysis | **Spectroscopy → Decay → Lazy Lifetime Analysis** (marked experimental). Headless: `csc lltf fit`, `csc lltf fit-vvvh` | discrete multi-exponential fit of one decay file, or a joint fit of a VV/VH pair with rotational correlation times (below) | this page |
+| Lazy Lifetime Analysis | **Spectroscopy → Decay → Lazy Lifetime Analysis** (marked experimental). Command line: `csc lltf fit`, `csc lltf fit-vvvh` | discrete multi-exponential fit of one decay file, or a joint fit of a VV/VH pair with rotational correlation times (below) | this page |
 | Histogram-Microtime | **Spectroscopy → Decay → Histogram-Microtime** | builds the decay from a TTTR photon file | {doc}`89_microtime_histogram` |
 | VV/VH G-Factor Calculator | **Spectroscopy → Decay → VV/VH G-Factor Calculator** | $G$ from a pair of polarized decays | {doc}`91_vv_vh_g_factor` |
 | VV/VH Anisotropy Decay | **Spectroscopy → Decay → VV/VH Anisotropy Decay** (deprecated) | the anisotropy decay $r(t)$ of one VV/VH file, with $G$, backgrounds and a VH shift | {doc}`10_lifetime_anisotropy_fitting` |
-| Synthetic Decay Generator | **Spectroscopy → Decay → Synthetic Decay Generator**. Headless: `csc synth-decay`, or the `synthetic_decay.compute*` RPC methods | decays whose lifetimes you chose, for checking a fit against a known answer | [below](#synthetic-decay-generator) |
+| Synthetic Decay Generator | **Spectroscopy → Decay → Synthetic Decay Generator**. Command line: `csc synth-decay`, or the `synthetic_decay.compute*` RPC methods | decays whose lifetimes you chose, for checking a fit against a known answer | [below](#synthetic-decay-generator) |
 
 The tools take their curves from the Datasets workspace or from files. **Transfer to ChiSurf** in IRF
 Estimation puts the IRF there, ready for a fit. Lazy Lifetime Analysis reads files, so save the IRF first
@@ -491,7 +491,7 @@ subtract the floor first if the test is not meant to include it.
 - Synthetic decays go to a fit through **Fit group**, or as files to any tool
   that reads a two-column decay, LLTF included.
 
-## Headless
+## From the command line
 
 Both tools are CLI subcommands of `csc`. Generate the bi-exponential test decay
 of the table above and fit it with a component-count scan:

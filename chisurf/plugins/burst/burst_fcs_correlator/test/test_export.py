@@ -48,7 +48,7 @@ def test_native_run_writes_the_indexed_container(source):
     ctrl.apply_pairs('[{"pair_name":"green_ACF","chs_a":[0,1],"chs_b":[0,1]}]')
     ctrl._model.padding_ms = 0
     ctrl._model.n_bins = 3
-    ctrl._model.n_casc = 12
+    ctrl._model.n_casc = 16  # to 2 ms: at 0.14 ms the first curve has not fallen yet
     try:
         ctrl._on_run()
         ctrl._future.result(timeout=30)

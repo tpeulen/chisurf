@@ -146,6 +146,7 @@ Corrected calculations. A result computed before differs by the amount given.
   now reads the photons as recorded. Compute such tables again.
 - **Reaction-System (stopped flow).** The scheme is integrated from the time of mixing. It began
   at the first point of the data whatever its time, and `timeshift` had no effect.
+- **Reaction-System (stopped flow): scaling.** The scaling of a trace uses the points of the fit range only.
 - **Accessible volumes: P(R_DA).** `pRDA` pairs each probability with the centre of its
   bin. The default axis gave the lower edge, 2.6 % too short; the decay model *FRET:
   Structure fit* used the upper edge, 2.6 % too long (transfer rates 14 % too low).
@@ -167,6 +168,8 @@ Corrected calculations. A result computed before differs by the amount given.
   `fps.json` and accessible volumes took another path and did not have the error.
 - **MaxEnt Decay** gives the mean, the width and the peaks with their errors. The *Sample* button is
   gone: its band did not depend on the number of photons.
+- **MaxEnt Decay: peaks in the result table.** Noise at the shortest lifetimes could move or hide a peak: 2.4 ns
+  for a peak at 4.5 ns, in 10 to 25 % of the draws.
 - **Blind IRF of decays with several pulses (PIE) or with a pulse late in the window** failed or gave
   wrong lifetimes (2.8 and 33 ns for 3.8 ns). The highest pulse is described now and the others are
   named with their times. The running median no longer erases a response that is a few channels wide.
@@ -216,6 +219,12 @@ Corrected calculations. A result computed before differs by the amount given.
   map and returned no flow. The lag time is |ξ·t_pixel + ψ·t_line − Δ·t_frame|: the frame
   term had the wrong sign, which moved lag times beside the peak by up to 2·ψ·t_line.
   Fits of RICS maps without flow do not change.
+- **Image correlation (RICS, STICS, TICS, iMSD): the errors of the parameters** come from the scatter
+  between parts of the series. They were 2 to 13 times too small, because neighbouring lags vary together.
+  Below five frames per frame lag they stay too small, and the fit says so; the correlation of a single
+  image has no errors.
+- **Range of PDA and MFD histograms.** Changing one of the four range fields left a single row in the fit
+  (27 of 600 points in the test case), without a message. Repeat fits whose range was changed there.
 - **FRET calculator, Gaussian distances.** The average runs over ±3.5σ instead of ±1.5σ,
   which had a real width of 0.74σ. Far from R₀ the efficiency changes: 70 Å with σ = 12 Å
   and R₀ = 52 Å gives E = 0.197 instead of 0.176; near R₀ it stays within 0.005.
@@ -311,12 +320,25 @@ Corrected calculations. A result computed before differs by the amount given.
   each kind of analysis and the next step.
 - **Help, Guide and Load example** stand in the first row of every tool. New examples: the whole burst
   workflow, intensity, micro-time and phasor images, the CLSM generator.
+- **Help and program are linked**: every help page opens its tool, its example and its tour, and every tool its
+  theory, guide and manual pages. The search finds a tool by the words of the task.
+- **Every help page has the same structure**, with an example whose answer is known.
+- **Every analysis has a model summary** in the documentation: assumptions, equations as computed, names in
+  the program, where it fails, and how it was checked (23 theory pages).
+- **Guides say first what they give and at the end how to check it.** 21 guides open with *At a glance* (aim,
+  data, time, result); 18 of them end with *Check your result*: the numbers of the tool's own example beside
+  the simulated truth, for FCS, PCH, scan images, N&B, burst identification, H2MM, accessible volumes, MFD
+  and MaxEnt among others.
+- **Image correlation theory** says which lags are fitted, where the errors of the parameters come from and
+  where they are still too small.
 - **Greyed buttons say what they need** in their tooltip; empty plots say what fills them.
 - **Stop for calculations** in the image tools, in the lifetime-FCS simulator and on the busy card.
   *Run remaining* reports what ran and why a step could not.
 - **Tables scroll inside their own height**, with the header row staying in view, and an empty table says
   why it is empty. All header rows look the same.
 - **Plots of many points** draw 4 to 13 times faster, and dense areas show all samples.
+- **Image correlation fits have a range:** *First column*, *Last column*, *First row* and *Last row* in the Analysis
+  panel.
 - **A running fit can be stopped.** The parameters are those of its last step.
 - **Notes beside the result of a fit**: a parameter at a bound, parameters the data do not determine, a
   fit that stopped early, a pile-up correction that lacks the measurement time or is not possible, and
@@ -415,6 +437,11 @@ Corrected calculations. A result computed before differs by the amount given.
 
 ### Fixed
 
+- A lifetime mixture follows the fits it is made of; it kept an outdated chi2r.
+- The example of MaxEnt Decay has an instrument response and gives back its lifetimes, 1.02 and 4.54 ns for 1.0 and
+  4.5 ns. The window says when no response is loaded.
+- Dynamic two-state PDA and the errors of MaxEnt Decay work in the installed program; they needed scipy, which it does
+  not contain.
 - **Imaging Tools read PTU images whatever the unsaved setup says.** Such an image was refused or read as
   SPC-130.
 - **ALEX Suite**: the run of the automatic analysis is found by the later steps; the 2CDE map holds every burst.
@@ -422,6 +449,11 @@ Corrected calculations. A result computed before differs by the amount given.
 - **Light theme**: measured curves that were white are visible.
 - **A measurement can be added** while the configured MMFDB database is absent.
 - **LUT tools**: the channel plot is drawn 40 times faster.
+- **The Tab key** reaches the fields and buttons of windows with docks; it went back and forth between
+  the dividers.
+- **Long dashed curves** no longer slow the program down (3.7 s per frame for 16,000 points, now 20 ms).
+- **Guided tours**: hints use the names shown in the window, and a tour waits while the tool calculates.
+  The tour of Region MLE includes the fit; that of MaxEnt Decay ends with the result table and its errors.
 - **Guides** go on past a control that is greyed.
 - **Pixel MLE of long scans** works at full time resolution: 1.6 GB of memory instead of 172 GB for a scan of
   40 frames. New switch *Sum frames*.
@@ -470,6 +502,8 @@ Corrected calculations. A result computed before differs by the amount given.
   measurement, or nothing, takes its place; the same in ndXplorer. Records written before with such
   a warning are treated alike.
 - Documentation: three sentences that lost text on the built pages are whole again.
+- Documentation: one word for one thing (micro-time, macro-time, G-factor, ndX) and no words of the developers
+  on user pages; the PCH guide names the right menu; the background in the PDA theory is a mean count.
 - **What is set for one dropped file no longer applies to the next one.** The settings window of a
   file whose format cannot be told changed the reader the whole program uses: after a file read as
   VV/VH halves, also after *Skip*, every further decay was cut into halves without a word. With

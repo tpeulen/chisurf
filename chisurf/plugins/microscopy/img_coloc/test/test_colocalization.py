@@ -832,3 +832,20 @@ def test_switching_the_gate_off_disables_every_region():
 def test_the_extent_is_the_span_the_histogram_covers():
     vm = _gated_model()
     assert vm.gate_extent() == (0.0, 1.0, 0.0, 1.0)
+
+
+def test_the_result_of_another_pair_is_not_shown_under_the_picked_one(two_channel_tiff):
+    """A channel pick kept the coefficients and images of the pair before."""
+    from chisurf.plugins.microscopy.img_coloc.gui.view_model import ColocViewModel
+
+    path, _, _ = two_channel_tiff
+    vm = ColocViewModel()
+    vm.set_filename(str(path))
+    assert vm.compute() is True
+    vm.refresh_display()  # the same pair: nothing is lost
+    assert vm.metric_rows()
+    vm.channel_b = "ch0"
+    vm.refresh_display("ch0")
+    assert not vm.metric_rows() and vm.image_a() is None
+    assert "ch0 vs ch0" in vm.results_text
+    assert vm.compute() is True and vm.metric_rows()

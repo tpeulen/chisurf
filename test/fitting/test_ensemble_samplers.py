@@ -273,3 +273,57 @@ def test_the_walker_spread_is_never_zero_in_any_direction():
     # unbounded one must have room.
     assert spread[0] > 0.0
     assert np.all(np.isfinite(start))
+
+
+def _truncated(x):
+    """A Gaussian with no probability beyond 3 in any direction."""
+    return _log_prob(x) if np.all(np.abs(np.asarray(x) - MU) <= 3.0) else -np.inf
+
+
+@pytest.mark.parametrize("cls", SAMPLERS)
+def test_a_walker_that_starts_without_probability_is_refused(cls):
+    """It never moved, and its place was one sixteenth of the reported posterior."""
+    start = _start()
+    start[0] = MU + 10.0
+    with pytest.raises(ValueError, match="1 of 16 walkers start where the probability is 0"):
+        cls(16, 3, _truncated, seed=1).run_mcmc(start, 5)
+
+
+def test_a_walker_that_finds_no_point_costs_little_and_leaves_the_scale():
+    """A model evaluated with noise was lucky once: no other value reaches that height.
+
+    It took 1000 evaluations a step (102619 instead of 9200 here), and the shared length scale
+    fell to its floor of 0.001, so that no walker moved any more.
+    """
+    lucky = [50.0]
+
+    def noisy(x):
+        return lucky.pop() if lucky and np.array_equal(x, start[0]) else _log_prob(x)
+
+    start = _start()
+    sampler = EnsembleSliceSampler(16, 3, noisy, seed=2)
+    sampler.run_mcmc(start, 60)
+    reference = EnsembleSliceSampler(16, 3, _log_prob, seed=2)
+    reference.run_mcmc(_start(), 60)
+    assert sampler.mu > 0.2 * reference.mu
+    assert sampler.n_evaluations < 3 * reference.n_evaluations
+
+
+def test_walkers_a_prior_rejects_are_drawn_again():
+    import chisurf.core.fitting.fit  # noqa: F401
+    import chisurf.core.fitting.sample as sample
+
+    class _Model:
+        parameter_values = [1.0, 2.0]
+        parameter_bounds = [(0.0, 1e4), (None, None)]  # a spread of 1 for the first
+
+    def log_prob(x):
+        return 0.0 if x[0] < 1.3 else -np.inf
+
+    sampler = EnsembleSampler(32, 2, log_prob, seed=3)
+    random = np.random.default_rng(0)
+    first = sample._ensemble_walker_start(_Model(), 32, 1e-3, np.random.default_rng(0))
+    assert np.any(first[:, 0] >= 1.3)
+    start = sample._ensemble_walker_start(_Model(), 32, 1e-3, random, sampler)
+    assert np.all(start[:, 0] < 1.3)
+    sampler.run_mcmc(start, 5)

@@ -38,29 +38,35 @@ reader.
 The reader:
 
 1. For TIFF stacks
-   - Read the image data through `chisurf.plugins.core.formats.image`.
-   - Normalize the stack to shape `(n_frames, ny, nx)`.
-   - Optionally select a single colour channel for multi-channel images.
-2. For TTTR files
-   - Load the TTTR container using `tttrlib.TTTR`.
-   - Pass the TTTR data (and selected routing channels) to
-     `tttrlib.CLSMImage` to reconstruct a confocal image stack.
-   - Measure the times of the scan (pixel, line, frame) from the scanner's markers.
-3. Correlate the stack into a carpet `G(xi, psi, Delta)` — one spatial
-   correlation map per frame lag — with options for:
-   - ROI selection (`x_range`, `y_range`),
-   - what the fluctuations are measured from (**Subtract avg**): the *Mean of the whole
-     stack*, the *Mean of each frame*, which removes slow changes of the brightness, or the
-     *Mean image*, which also removes everything that does not move,
-   - inter-frame drift correction (`drift_correction` = first/previous/mean
-     frame),
-   - the **maximum frame lag** (`max_frame_lag`), and
-   - optional FFT centring of the zero lag (`fftshift`).
-4. Build a ChiSurf `DataCurve` whose y-axis is the flattened carpet, with
-   uncertainties from the standard error over the frame pairs averaged at each
-   lag. The zero lag within a frame has no weight in a fit: there every photon is
-   correlated with itself, which no model describes. The carpet, the lag grids and the scan timing are stored under
-   `meta_data['ics']`.
+   - reads the image data,
+   - brings the stack to the shape (frames, lines, pixels per line),
+   - takes one colour channel of an image with several.
+2. For photon files
+   - fills the images from the photons and the scanner's markers
+     (`tttrlib.CLSMImage`), through the channels and the micro-time ranges of
+     the detector,
+   - measures the time on a pixel, the line time and the frame time from the
+     markers (see [Scan timing](#scan-timing)).
+3. Correlates the stack into a carpet `G(xi, psi, Delta)`, one map per frame
+   lag ({ref}`how it is computed <concept-image-correlation-carpet>`), with
+   - the rectangle of pixels (**X range**, **Y range**; `x_range`, `y_range`),
+   - the average that is subtracted (**Subtract avg**; `subtract_average`):
+     **Mean of the whole stack** (`""`), **Mean of each frame** (`"frame"`, at
+     first) or **Mean image** (`"stack"`),
+   - a drift correction between the frames (**Drift correction**;
+     `drift_correction` = `""`, `"first"`, `"previous"`, `"mean"`),
+   - the largest frame lag (**Max frame lag Δ**; `max_frame_lag`),
+   - the zero lag in the middle of the map (**Center zero lag**; `fftshift`).
+4. Builds a dataset whose y axis is the flattened carpet. The error of a point
+   is the standard error over the pairs of frames. The zero lag of frame lag 0
+   and every lag for which the region has no pair of pixels get the error
+   10⁹ and so have no weight in a fit. The carpet, its errors, the lags and
+   the scan times are in `meta_data['ics']`; warnings of the read are in
+   `meta_data['warnings']` and in the log.
+
+The map is always divided by the square of the mean count, and every lag by
+the number of pixel pairs that exist at it. No pixel is paired with the
+opposite edge of the image.
 
 ## The setting that chooses the method
 
@@ -76,30 +82,35 @@ all frame pairs at that lag.
 
 ## Scan timing
 
-The timing fields convert carpet lags into lag times through
-`tau = |xi*t_pixel + psi*t_line - Delta*t_frame|`, so they set the physical
-meaning of the whole measurement:
+The times convert the lags of the carpet into lag times through
+`tau = |xi*t_pixel + psi*t_line - Delta*t_frame|`. The diffusion coefficient
+and a flow velocity are proportional to them.
 
-- **Pixel dur (µs)** and **Line dur (ms)** — leave both at `0` for a photon file: they are
-  then measured from the scanner's markers, and the line time includes the way back of the
-  beam. A value you enter is used instead and is kept for the next files. An image file has
-  no markers: enter both. Left at `0` there, 11.1 µs per pixel and 3.33 ms per line are
-  assumed, and a warning in the log says so. The diffusion coefficient and the velocities are
-  inversely proportional to these times.
-- **Frame dur (ms)** — only matters once `max_frame_lag > 0`. Left at `0` it is measured
-  from the markers too. For an image file, or when you enter a line time, it is (lines per
-  frame) × (line time), without the time between two frames.
-- **Pixel size (nm)** — converts lags into distances. It is not taken from the file; when a
-  photon file names another size, a warning in the log says so.
+- **Pixel dur (µs)**, **Line dur (ms)**, **Frame dur (ms)**: left at `0`, the
+  times of a photon file are measured from the scanner's markers. The time on
+  a pixel is the median duration of a line divided by its pixels. The line
+  time is the median time from the start of a line to the start of the next,
+  the way back included. The frame time is the median time from the start of a
+  frame to the start of the next. The header of the file is not used.
+- An image file has no times. Left at `0`, 11.1 µs per pixel and 3.33 ms per
+  line are assumed and the read warns: *The file has no scan times: 11.1 µs
+  per pixel and 3.33 ms per line assumed. Enter the times of your scan, D and
+  the flow depend on them.*
+- A value that is entered is used and is kept for the next files.
+- **Frame dur (ms)** matters only for a frame lag above 0. Left at `0` for an
+  image file, or beside a line time that was entered, it is (lines per frame)
+  × (line time), counted over all lines of the image. This holds only for a
+  scanner without a pause between the frames.
+- **Pixel size (nm)** converts lags into distances. When the file names a
+  pixel size that differs by more than 1 %, the read warns.
 
 ## Typical workflow
 
-1. Configure the reader (channel, ROI, average subtraction, max frame lag, scan
-   timing).
-2. Load a TTTR file or TIFF stack recorded with raster scanning.
-3. Inspect the intensity image and the correlation carpet in the controller
-   preview; with more than one frame lag the preview pages through Δ.
-4. Add the **Image correlation** model. It opens as one-component diffusion;
-   release `alpha`, `a_T`, `N_imm` or the velocities to add terms.
-5. Fit and inspect the residuals. The 2D plot's Δ slider steps through the
-   frame lags and its source selector switches between residual, data and model.
+1. Set the reader: detector, rectangle, average, largest frame lag, scan times.
+2. Read a photon file or a TIFF stack recorded with a raster scan.
+3. Add a fit with the model **Image correlation (RICS/STICS/TICS/iMSD)**. It
+   opens as one diffusing species; release `alpha`, `aT` and `tauT`, `N_imm`
+   or the velocities to add terms
+   ({ref}`model and limits <concept-image-correlation-summary>`).
+4. Fit and look at the residuals. The slider of the 2-D plot steps through the
+   frame lags; its source list switches between residual, data and model.

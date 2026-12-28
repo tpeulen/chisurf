@@ -69,7 +69,7 @@ coordinates) to 3.86 Å (after superposition). In the aligned file, the plain
 RMSD equals the minimal RMSD to within 2×10⁻⁶ Å. The run takes 0.2 s.
 
 To get atom indices from a selection expression, use Python:
-`md.load(pdb).top.select("name CA")` (see [Headless](#headless)).
+`md.load(pdb).top.select("name CA")` (see [From a script](#from-a-script)).
 
 ## Convert
 
@@ -254,8 +254,8 @@ python -m chisurf.emtk --plugin traj_fret --size 1200x800
 ```
 
 Closing the FRET window closes its panel once and cancels queued FRET work.
-Headless calculation uses `FretTrajectoryViewModel`, as shown
-[below](#headless).
+A calculation from a script uses `FretTrajectoryViewModel`, as shown
+[below](#from-a-script).
 
 The output columns are `Frame`, `time[ns]`, `RDA[Ang]`, `kappa`, `kappa2` and
 `FRETrate[1/ns]`, with $k = \tfrac32\,\kappa^2\,(R_0/R)^6/\tau_0$. On the
@@ -278,10 +278,9 @@ accessible volume ({doc}`23_accessible_volume`).
   fitted to a donor decay ({ref}`concept-distance-distributions`).
 * The energy table ranks or filters frames before ensemble averaging.
 
-(headless)=
-## Headless
+## From a script
 
-Every panel is backed by a UI-free view model in
+Every panel has a class that does the work without a window, in
 `chisurf/plugins/traj/<tool>/view_model.py`. The panel only sets its fields and
 calls its action. The geometry is in `chisurf.core.structure.trajectory_data`.
 This script ran on the example data:
@@ -323,7 +322,7 @@ table = fret.calc("t4l_36_132.csv")   # frame, time, RDA, kappa, kappa2, kFRET
 ```
 
 On the example, `np.median(rmsd)` is 3.86 Å, 762 frames are kept and ⟨κ²⟩ of `t4l_36_132.csv` is 0.574. The other
-view models follow the same pattern: `MDConverterViewModel.convert()`,
+classes follow the same pattern: `MDConverterViewModel.convert()`,
 `JoinTrajectoriesViewModel.save_joined(path)`,
 `RotateTranslateViewModel.save_rotated_translated(path)`,
 `SaveTopologyViewModel.save_topology(path)` and

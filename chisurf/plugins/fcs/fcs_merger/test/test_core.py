@@ -144,3 +144,37 @@ def test_cli(tmp_path, capsys):
     save_mean_correlation(compute_average_correlations([_corr(1), _corr(2)]), tmp_path / "c.cor")
     assert main([str(tmp_path), "--summary"]) == 0
     assert "merged" in capsys.readouterr().out
+
+
+def test_a_folder_with_a_space_separated_curve_is_read(tmp_path):
+    """Our own Kristine writer separates by spaces; the merger found "no correlation files"."""
+    from chisurf.plugins.core.formats.fluorescence.fcs.kristine import write_kristine
+    from chisurf.plugins.fcs.fcs_merger.core import merge_folder
+
+    curve = _corr(1)
+    x, y = np.asarray(curve["x"]), np.asarray(curve["y"])
+    write_kristine(
+        str(tmp_path / "a.cor"),
+        correlation_time=x,
+        correlation_amplitude=y,
+        correlation_amplitude_uncertainty=np.full(x.size, 0.02),
+        acquisition_time=10.0,
+        mean_countrate=50.0,
+    )
+    merged = merge_folder(tmp_path)
+    np.testing.assert_allclose(merged["y"], y)
+    # the only curve keeps the errors it came with
+    np.testing.assert_allclose(merged["ey"], 0.02)
+
+
+def test_species_curves_without_photon_counts_are_averaged():
+    """KeyError 'counts' when the correlator handed lifetime-filtered species over."""
+    from chisurf.plugins.fcs.fcs_merger.core import compute_average_correlations
+
+    curves = [
+        {**_corr(i), "duration": 0.0, "channel_a": {"species": 0}, "channel_b": {"species": 1}}
+        for i in (1, 2)
+    ]
+    merged = compute_average_correlations(curves)
+    assert merged["count_rate"] == 0.0
+    np.testing.assert_allclose(merged["y"], np.mean([c["y"] for c in curves], axis=0))

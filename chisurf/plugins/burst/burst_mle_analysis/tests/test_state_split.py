@@ -153,7 +153,7 @@ def test_a_state_too_thin_to_fit_is_reported_not_dropped():
     df, _ = _run(per_state=5, n_bursts=6, state_min_photons=1000, min_photons=1)
     assert len(df) == 6
     assert df["Tau S0 (G|G)"].isna().all()
-    assert (df["Ng-p S0"] + df["Ng-s S0"] > 0).all(), "counts are still reported"
+    assert (df["Ng-p S0 (G|G)"] + df["Ng-s S0 (G|G)"] > 0).all(), "counts are still reported"
 
 
 def test_without_state_info_the_worker_behaves_exactly_as_before():
@@ -367,3 +367,12 @@ def test_state_lifetimes_are_written_beside_the_analysis_not_as_a_companion(tmp_
     assert text.splitlines()[0].startswith("Detector,Colour,State")
     assert len(text.strip().splitlines()) == 3  # header + one row per state
     assert not list(analysis.glob("b?4")), "not a companion folder"
+
+
+def test_the_state_columns_of_two_detectors_have_different_names():
+    """ndXplorer merges the detectors by name and keeps the first of two equal ones."""
+    from chisurf.plugins.burst.burst_mle_analysis.engine import state_result_columns
+
+    names = ["tau", "gamma", "r0", "rho"]
+    green, red = (state_result_columns(c, "fit23", names, 2) for c in ("G|G", "R|R"))
+    assert set(green) & set(red) == {"Ng-p-all", "Ng-s-all"}

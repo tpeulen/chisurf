@@ -457,7 +457,7 @@ def score(
         float(ev_weight),
         float(sigma_da),
     )
-    return _as_dict(bff.score_assembly(assembly, str(output_csv)))
+    return _as_dict(bff.score_assembly(assembly, str(output_csv or "")))
 
 
 def screen(
@@ -493,8 +493,8 @@ def screen(
     for s in _bff().screen_structures(
         [str(p) for p in pdb_paths],
         str(fps_json_path),
-        str(score_set),
-        str(output_csv),
+        str(score_set or ""),
+        str(output_csv or ""),
         bool(mean_position_restraint),
     ):
         out.append(

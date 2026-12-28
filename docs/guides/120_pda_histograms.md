@@ -145,7 +145,7 @@ Select the new datasets in the Datasets workspace (named after the measurement, 
 and the Burst IDs), choose a PDA model, press **Add fit** and fit — see {doc}`11_pda2c` for the
 models, the accurate-FRET corrections and global fits over several time windows.
 
-## Headless and Python
+## From a script
 
 The tool is the PDA reader with a window. From Python, read the exported intervals and pass them
 as `burst_slices`:

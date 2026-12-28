@@ -13,6 +13,7 @@ from pathlib import Path
 
 import numpy as np
 from emtk import im, implot
+from emtk import style as _style
 from emtk.app import ImApp
 from emtk.dialog_window import DialogWindow
 from emtk.docking import DockManager, Region, Split
@@ -272,7 +273,17 @@ class MaxentApp(ImApp):
             )
         im.separator()
         im.text_wrapped(m.source)
-        im.text_wrapped("IRF: " + m.irf_source)
+        if m.pulse_assumed:
+            im.push_style_color(im.Col.TEXT, _style.TEXT_WARNING)
+            im.text_wrapped(
+                tr(
+                    "No response is loaded: a pulse in the first channel is assumed. Pick the "
+                    "measured response together with the decay."
+                )
+            )
+            im.pop_style_color()
+        else:
+            im.text_wrapped("IRF: " + m.irf_source)
         prior = m.priors[s.mode]
         im.text_wrapped(
             ("Prior: " + ("loaded" if prior is not None else tr("default uniform")))
@@ -492,15 +503,16 @@ class MaxentApp(ImApp):
                 self.item_rects[key if name == "decays" else f"{name}.{key}"] = rect
 
     def load_example(self):
-        """The demo decay enters the workspace, is handed over like the user's data, and solved."""
+        """The demo decay and its response enter the workspace and are handed over like the user's
+        data; then the example is solved."""
         from chisurf.plugins.curve_input import example_into_workspace
 
-        from ..demo import make_demo, synthetic_decay, synthetic_irf
+        from ..demo import RESPONSE_STEM, STEM, make_demo, synthetic_example
 
         make_demo()
-        t, counts = synthetic_decay()
+        t, counts, response = synthetic_example()
         example_into_workspace(
-            [(t, counts, "maxent_demo"), (*synthetic_irf(), "maxent_demo IRF")],
+            [(t, counts, STEM), (t, response, RESPONSE_STEM)],
             receive_decays,
             self,
             key="decays",
@@ -628,6 +640,8 @@ def receive_decays(app: MaxentApp, payload: dict) -> None:
             m.set_data(decay[1], decay[2], decay[0])
             app.source_uid = uids[curves.index(decay)] if curves.index(decay) < len(uids) else ""
             app.input_addresses["decay"] = address_of.get(id(decay), "")
+            if m.irf is None:
+                app.input_addresses.pop("irf", None)
         if irf is not None:
             m.select_irf(SimpleNamespace(x=irf[1], y=irf[2], name=irf[0]))
             app.input_addresses["irf"] = address_of.get(id(irf), "")

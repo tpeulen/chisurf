@@ -1,11 +1,11 @@
 ---
 type: Guide
-title: Histogramming micro times per detector and polarization (Histogram-Microtime)
+title: Histogramming micro-times per detector and polarization (Histogram-Microtime)
 description: Building the VV/VH decay of one or many photon files with Histogram-Microtime — queue files and burst selections, choose the detector and channels, gate, bin and shift, compute, save and transfer to the TCSPC analysis — in the window and from Python.
 tags: [guides, tcspc, decay, photons, bursts, fret, python]
 ---
 
-# Histogramming micro times per detector and polarization (Histogram-Microtime)
+# Histogramming micro-times per detector and polarization (Histogram-Microtime)
 
 **What you get:** the cumulative decay of the photons you select (VV and VH, and the combined VV + 2G·VH trace), a
 one-column file of it, and with one more click a TCSPC dataset in ChiSurf with the right time step, G-factor and
@@ -44,11 +44,11 @@ windowless computation.
 :name: fig-microtime-histogram
 :width: 100%
 
-Measured BH132 photon fixture (183,657 photons), detector `G|G`: VV
+Measured file `BH_SPC132.spc` (183,657 photons), detector `G|G`: VV
 routing channels 8 and 3, VH routing channel 0. The selected VV/VH counts are
-79,468/56,499. The combined 113-bin width reads 0.372 ns under provider/header-derived
-0.0032958984375 ns/bin timing; this headerless SPC fixture does not independently
-calibrate the instrument. The logarithmic plot and complete native inputs are
+79,468/56,499. The combined trace is 113 bins wide, 0.372 ns at the
+0.0032958984375 ns/bin that the reader reports; this SPC file carries no header
+with the time step, so the value is not a calibration of the instrument. The logarithmic plot and all inputs are
 shown after computation.
 ```
 
@@ -74,7 +74,7 @@ the photon files they were made on.
 
 **From ndX.** A gated population (say the FRET bursts at 0.3 < S < 0.75) comes here with **Send selection to →
 TCSPC decay** in ndX: the tool opens on the container with only the gated bursts and computes at once, without
-auto-saving. See {doc}`47_ndxplorer_bridges` (figure there). A µs-ALEX container's micro time is the folded
+auto-saving. See {doc}`47_ndxplorer_bridges` (figure there). A µs-ALEX container's micro-time is the folded
 alternation phase, counted in macro ticks, so **dt** is the macro tick (12.5 ns), also for containers whose header
 still carries the 1 s default the ALEX conversion wrote before 2026-11-16.
 
@@ -83,17 +83,15 @@ still carries the 1 s default the ALEX conversion wrote before 2026-11-16.
 Define the detectors in the **Detector definition** tab (or load a saved setup), then choose **Detector**: its
 interleaved routing channels fill *Parallel* and *Perpendicular* (editable, comma-separated) and its G-factor fills
 **G-Factor**. Untick **Polarization resolved** for one unpolarized stream. **Excitation window** keeps one gate,
-**Binning** groups bins. **dt** is read from the provider's header timing; typing a value keeps it (**Manual time step**). **VV
+**Binning** groups bins. **dt** is the time step the reader of the file reports; typing a value keeps it (**Manual time step**). **VV
 shift** and **VH shift** pad or clip a histogram to line the two decays up.
 
-The displayed **dt** is the output step in ns/bin. For the measured BH132
-fixture, the provider reports **3.2958984375 ps/bin**, or **0.0032958984375 ns/bin**
-at binning one. This headerless SPC fixture does not independently establish
-the instrument's acquisition calibration. Provider/header-derived timing is retained unless a saved setup explicitly
+The displayed **dt** is the output step in ns/bin. For the measured file
+`BH_SPC132.spc` the reader reports **3.2958984375 ps/bin**, or **0.0032958984375 ns/bin**
+at binning one. This SPC file carries no header with the time step: the value is
+not a calibration of the instrument. The time step of the reader is kept unless a saved setup
 enables its timing override or **Manual time step** is active. Binning scales
-the provider/setup-derived output step. Use an independently known acquisition
-calibration as an explicit override when available; an unsaved legacy field
-value is not acquisition provenance.
+the output step. When the calibration of the acquisition is known, enter it.
 
 **Inter-photon filter** optionally keeps selected photons whose next selected
 photon is within **Max gap (ticks)**, measured in macro-time ticks.
@@ -105,9 +103,9 @@ selected photon has no successor and is excluded in either filtered mode.
 :width: 100%
 
 The Detector definition tab with reading, detector and LUT controls,
-including Edit JSON and Preview G. The unsaved 50 ps reading initializer shown
-here is not acquisition calibration; the input-state computation retains the
-provider/header-derived step unless an explicit timing override is enabled.
+including Edit JSON and Preview G. The 50 ps shown in the reading
+field here is not a calibration of the acquisition; the calculation keeps the
+time step the reader reports unless a timing override is enabled.
 ```
 
 ## 4. Compute, save, transfer
@@ -122,15 +120,15 @@ toggles above the decay show or hide each trace and switch the axis between loga
 and a drag pans.
 
 With the measured BH132 file and the `G|G` detector selection shown here, the
-unshifted combined trace has FWHM **113 bins**, or **0.3724365234375 ns** using
-the provider/header-derived timing. This time value is not an independently
-validated instrument-response calibration. The export contains **8,192 integer rows**:
+unshifted combined trace has FWHM **113 bins**, or **0.372 ns** at the
+time step the reader reports. This value is not a
+validated calibration of the instrument. The export contains **8,192 integer rows**:
 4,096 VV bins followed by 4,096 VH bins. Transfer supplies the effective time
 step, G-factor, polarization choice and polarized/unpolarized layout to the
 TCSPC reader. The one-column file itself does not carry a timing header, so
 retain the acquisition calibration when reopening it independently.
 
-## Headless
+## From a script
 
 The computation has no GUI dependency:
 
@@ -149,8 +147,8 @@ model.save("decay.dat")
 ```
 
 Run this example beside your input file, or replace `BH_SPC132.spc` with its
-path. On the measured bundled fixture it yields 79,468 VV counts and 56,499 VH
-counts with the provider/header-derived timing above. The Python model computes and saves a
+path. On the bundled measured file it yields 79,468 VV counts and 56,499 VH
+counts with the time step given above. The Python model computes and saves a
 histogram; it does not itself open a window or transfer a dataset.
 
 The same synthetic demonstration can be generated and checked without a GUI:
@@ -179,34 +177,30 @@ print(demo_model.cumulative_parallel.sum(), demo_model.cumulative_perpendicular.
   ({doc}`88_microtime_shifter`) instead.
 - The combined trace needs the right G; a wrong G tilts it, it does not remove the polarization.
 
-## Timing when comparing earlier results
+## Comparing with results of the earlier window
 
-The earlier window displayed an unsaved 50 ps setting for this SPC fixture;
-that value was not a physically calibrated header measurement. The
-workflow reads the provider/file-container timing. A validation-only comparison used
-an explicitly declared **25 ps/bin** timing override in both implementations:
-the same 113-bin width then reads **2.825 ns**, with identical histogram/export
-values. That comparison establishes histogram/count and control parity, not
-physical time calibration. Neither the 25 ps validation value nor the
-provider-derived 3.2958984375 ps value substitutes for independently known
-acquisition timing.
+The earlier window displayed 50 ps per bin for this SPC file. That value was
+the content of a field, not a calibration. The tool takes the time step the reader
+reports. With **25 ps/bin** typed into both windows, the same 113-bin width reads
+**2.825 ns**, and the histograms and exports are identical: both count the same
+photons. Neither 25 ps nor 3.2958984375 ps replaces a known calibration of the
+acquisition.
 
-The earlier unpolarized path could include an extra all-source VH stream
-when the perpendicular selection was empty. For this BH132 green selection,
-that old export had 8,192 rows and 319,624 counts, including 183,657 unwanted
-all-source counts. With **Polarization resolved** off, the native workflow
-exports one chosen stream: 4,096 rows and 135,967 selected counts. This corrects
-the extra-stream defect; the polarized export above still contains the normal
-VV/VH pair.
+Without polarization, the earlier window could add a second stream with the
+photons of all channels when the perpendicular selection was empty. For this
+green selection the old export had 8,192 rows and 319,624 counts, of which
+183,657 were unwanted. With **Polarization resolved** off, the tool
+exports one stream: 4,096 rows and 135,967 counts. The polarized export above
+still contains the VV/VH pair.
 
 ```{figure} figures/microtime_native_unpolarized.png
 :name: fig-microtime-native-unpolarized
 :width: 100%
 
 Polarization resolved is off: routes 8, 0 and 3 form one selected stream with
-135,967 counts and a 4,096-row export. Its width is 116 bins (0.38232421875 ns
-conditional on the same provider-derived timing), distinct from the polarized
-combined-trace width. The unwanted all-source VH stream is absent.
+135,967 counts and a 4,096-row export. Its width is 116 bins (0.382 ns
+at the time step the reader reports); the width of the polarized combined trace
+is 113 bins. The second stream with the photons of all channels is absent.
 ```
 
 ## See also

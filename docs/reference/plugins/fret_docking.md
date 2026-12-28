@@ -11,7 +11,41 @@ generator: build_tools/docs/generate_plugin_docs.py
 (plugin-fret_docking)=
 # Docking & Screening
 
-FRET-restrained rigid-body docking, refinement, structure-library screening and error estimation using IMP + IMP.bff accessible volumes (a thin shim around IMP.pmi).
+**In ChiSurf:** [Structure → FRET → Docking & Screening](chisurf:tool/fret_docking) · [load the example](chisurf:example/fret_docking) · [guided tour](chisurf:guide/fret_docking)
+
+Connect measured FRET distances with structures: dock molecules so that they agree with the distances, find the structures of a library that agree best, or choose the dye positions to measure next.
+
+## What goes in
+
+- Structures (PDB or mmCIF) or a trajectory.
+- The attachment positions and the sizes of dyes and linkers (a file `*.fps.json`).
+- For docking and screening the measured distances in Å with their errors.
+
+[Load example](chisurf:example/fret_docking) brings a small set.
+
+## Steps
+
+1. Select a tool in the list on the left:
+   - **Docking & Screening** moves rigid bodies until the distances agree with the measured ones, refines the result, or scores the structures of a library.
+   - [Pair Selection](chisurf:tool/fret_docking#nav_Pair%20Selection) finds the few dye pairs that best tell the structures of an ensemble apart.
+2. Follow **Help** and **Guide** inside the [page of the tool](chisurf:tool/fret_docking#tool_area).
+
+Each tool keeps its settings and results while you look at the other one.
+
+## Results
+
+Structures with their score. The score is χ²: the squared differences between computed and measured distances, each divided by its error. Divide it by the number of distances: a value near 1 means agreement within the errors.
+
+## Problems
+
+- Many different structures agree equally well: there are too few distances, or they all constrain the same movement. **Pair Selection** proposes better ones.
+- No structure agrees: a distance may be wrong (dye sticks, wrong κ² or R₀), or the bodies are not rigid. Look at the distance with the largest difference.
+
+## Learn more
+
+- Introduction: [Introduction to structure and modelling](/getting_started/intro_structure.md)
+- Theory: [Accessible-volume (AV) dye modeling](/concepts/accessible_volume.md)
+- Guide: [FRET docking and pair selection](/guides/88_fret_docking.md)
 
 ## Identity
 
@@ -32,9 +66,9 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 | Parameter | Attribute | Type | Default | Range / options | Meaning |
 | --- | --- | --- | --- | --- | --- |
-| fps.json | `fps_json` | str |  |  | Labelling positions and experimental distances (fps.json). |
-| Output | `output_dir` | str |  |  | Directory for RMF trajectory, best-scoring PDBs and the score CSV. |
-| Op | `operation` | choice |  | choices: dock, refine, screen, score | dock = rigid-body docking; refine = CG minimisation; screen = rank a library; score = single structure. |
+| Labelling file (fps.json) | `fps_json` | str |  |  | Labelling positions and experimental distances (fps.json). |
+| Output folder | `output_dir` | str |  |  | Directory for RMF trajectory, best-scoring PDBs and the score CSV. |
+| Operation | `operation` | choice |  | choices: dock, refine, screen, score | dock = rigid-body docking; refine = CG minimisation; screen = rank a library; score = single structure. |
 | Method | `method` | choice |  | choices: minimize, mc | Docking engine: minimize = fast IMP conjugate-gradient energy minimisation (default); mc = replica-exchange Monte-Carlo sampling. |
 | Score set | `score_set` | str |  |  | Named chi2 score set in the fps.json (empty = all distances). |
 
@@ -44,14 +78,14 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 | --- | --- | --- | --- | --- | --- |
 | Runs | `n_repeats` | int |  | 1 … 1000 | Number of independent docking runs from random starts (FPS n_trials). >1 estimates the score spread; each run is plotted and listed in the results table and runs in parallel. |
 | Iterations | `n_frames` | int |  | 1 … 100000 (step 50) | Maximum docking iterations per run (FPS max_iter) — conjugate-gradient steps for minimize, Monte-Carlo frames for mc. |
-| Clash k | `ev_weight` | float |  | 0.0 … 1000.0 (step 1.0) | Excluded-volume / clash penalty weight (FPS k_clash). |
-| Refine | `refine_av_cycles` | int |  | 0 … 20 | FPS-style refinement cycles after docking: re-compute the accessible volumes on the docked structure (real AV calc, accounting for inter-body occlusion) and re-minimise. 0 = none. |
+| Clash weight | `ev_weight` | float |  | 0.0 … 1000.0 (step 1.0) | Excluded-volume / clash penalty weight (FPS k_clash). |
+| Refinement cycles | `refine_av_cycles` | int |  | 0 … 20 | FPS-style refinement cycles after docking: re-compute the accessible volumes on the docked structure (real AV calc, accounting for inter-body occlusion) and re-minimise. 0 = none. |
 | Fixed body | `fixed_body` | int |  | 0 … 100 | body_id kept fixed as the reference; the others are mobile. |
-| sigma_DA | `sigma_da` | float |  | 0.0 … 30.0 (step 0.5) | Width of the mean-position transfer function (FPS distance distribution width). |
+| Distance width σ_DA | `sigma_da` | float |  | 0.0 … 30.0 (step 0.5) | Width of the mean-position transfer function (FPS distance distribution width). |
 | AV backend | `av_backend` | choice |  | choices: auto, labellib, imp-bff | Accessible-volume backend for distance distributions / screening. |
-| P(R_DA) | `save_distributions` | bool |  |  | After docking, compute and export the full P(R_DA) distance distributions (real AV convolution) to distance_distributions.csv. |
-| Movie | `save_trajectory` | bool |  |  | Save the docking trajectory (minimize) so the 3D preview can animate the docking path with the movie slider. |
-| Resume | `continue_from_poses` | bool |  |  | Continue from the docked poses of the last run or the loaded project (skip the random shuffle) instead of starting fresh. Enabled automatically when a project with saved poses is loaded. |
+| Save P(R_DA) | `save_distributions` | bool |  |  | After docking, compute and export the full P(R_DA) distance distributions (real AV convolution) to distance_distributions.csv. |
+| Save movie | `save_trajectory` | bool |  |  | Save the docking trajectory (minimize) so the 3D preview can animate the docking path with the movie slider. |
+| Start from last poses | `continue_from_poses` | bool |  |  | Continue from the docked poses of the last run or the loaded project (skip the random shuffle) instead of starting fresh. Enabled automatically when a project with saved poses is loaded. |
 
 ### Monte-Carlo (mc method only)
 
@@ -59,7 +93,7 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 | --- | --- | --- | --- | --- | --- |
 | MC steps | `mc_steps` | int |  | 1 … 1000 | Monte-Carlo steps per frame. |
 | Keep best | `n_best` | int |  | 0 … 1000 | Number of best-scoring PDB models to write (and step through in the 3D preview). |
-| Anneal | `simulated_annealing` | bool |  |  | Enable the PMI simulated-annealing temperature schedule. |
+| Simulated annealing | `simulated_annealing` | bool |  |  | Enable the PMI simulated-annealing temperature schedule. |
 
 ### Input
 
@@ -106,11 +140,6 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 | `fret.score` | no | Score a single structure against the FRET restraints. |
 | `fret.screen` | no | Score and rank a structure library. |
 | `fret.estimate_errors` | no | Estimate docking errors from repeated trials. |
-
-## Theory and workflow
-
-- **Theory** — [Accessible-volume (AV) dye modeling](/concepts/accessible_volume.md), [Structure trajectories: superposition, RMSD, clashes and FRET along a trajectory](/concepts/structure_trajectories.md)
-- **Workflow** — [Accessible-volume (AV) calculations](/guides/23_accessible_volume.md), [Trajectory tools: align, convert, filter, score and FRET a structure ensemble](/guides/81_trajectory_tools.md), [FRET docking and pair selection](/guides/88_fret_docking.md)
 
 ## Source
 

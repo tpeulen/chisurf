@@ -11,7 +11,43 @@ generator: build_tools/docs/generate_plugin_docs.py
 (plugin-setup)=
 # Settings
 
-The Settings window: one searchable list of every settings panel (ChiSurf settings, acquisition, styles, plots, models, users, plugins, updates, detector setup, ...).
+**In ChiSurf:** [Setup → Settings](chisurf:tool/setup) · [guided tour](chisurf:guide/setup)
+
+All settings of ChiSurf in one window: a list of pages on the left, the chosen page on the right.
+
+## Steps
+
+1. Type into the [search box](chisurf:tool/setup#search) to shorten the list. Enter opens the first page that is left.
+2. Click a [page](chisurf:tool/setup#destinations). [Next and Back](chisurf:tool/setup#next) walk through the list; the double arrow visits all remaining pages one after the other.
+
+| Page | What it sets |
+|---|---|
+| Getting Started | the first settings after the installation, step by step |
+| ChiSurf Settings, Fonts, [Styles](chisurf:settings/style), [Plots](chisurf:settings/plots) | how the program and its plots look and behave |
+| Acquisition | recording photons |
+| [Channel Definition](chisurf:tool/setup_channel_definition), [FCS Definitions](chisurf:tool/fcs_channel_preset), [TTTR LUT Tools](chisurf:tool/tttr_lut_tools) | the detectors of your microscope, the pairs that are correlated, the correction of the time axis |
+| Models, Plugins, Plugin Check | which fit models and tools are offered |
+| User Editor, AI Settings | accounts; the assistant |
+| [FRET distance axis](chisurf:settings/fret_rda) | range and steps of the distance axis of the FRET models |
+| Zenodo | the account for deposits |
+| Updates, Packages | new versions |
+
+## When a change takes effect
+
+- **Acquisition** stores every change at once.
+- **ChiSurf Settings** and **Plots** wait for **Save** or **Apply**.
+- **Updates** and **Packages** do something only when you press a button.
+
+A page keeps what you typed while you look at another one. **Step help** and **Step guide** beside the name of a page explain that page.
+
+## Problems
+
+- A page says why it cannot be shown and offers **Retry**. The other pages are not affected.
+
+## Learn more
+
+- Theory: [The application shell: settings, interface, account and help](/concepts/application_shell.md)
+- Guide: [The Settings window: one list, every settings panel](/guides/97_settings_hub.md)
 
 ## Identity
 
@@ -61,19 +97,19 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 | Parameter | Attribute | Type | Default | Range / options | Meaning |
 | --- | --- | --- | --- | --- | --- |
-| Box XY | `sim_box_xy` | float |  | 0.001 … 1000000.0 (step 0.1) | Lateral box size (um). |
-| Box Z | `sim_box_z` | float |  | 0.001 … 1000000.0 (step 0.1) | Axial box size (um). |
-| Focus w0 | `sim_focus_w0` | float |  | 0.001 … 1000000.0 (step 0.05) | Lateral focus waist (um). |
-| Focus z0 | `sim_focus_z0` | float |  | 0.001 … 1000000.0 (step 0.05) | Axial focus extent (um). |
-| Step | `sim_dt` | float |  | 1e-06 … 1000000.0 (step 0.001) | Simulation time step (ms). |
+| Box XY (µm) | `sim_box_xy` | float |  | 0.001 … 1000000.0 (step 0.1) | Lateral box size (um). |
+| Box Z (µm) | `sim_box_z` | float |  | 0.001 … 1000000.0 (step 0.1) | Axial box size (um). |
+| Focus w0 (µm) | `sim_focus_w0` | float |  | 0.001 … 1000000.0 (step 0.05) | Lateral focus waist (um). |
+| Focus z0 (µm) | `sim_focus_z0` | float |  | 0.001 … 1000000.0 (step 0.05) | Axial focus extent (um). |
+| Step (ms) | `sim_dt` | float |  | 1e-06 … 1000000.0 (step 0.001) | Simulation time step (ms). |
 
 ### Microtime
 
 | Parameter | Attribute | Type | Default | Range / options | Meaning |
 | --- | --- | --- | --- | --- | --- |
 | TAC channels | `sim_N_tac_channels` | int |  | 1 … 1000000 | Number of TAC (micro-time) channels. |
-| TAC dt | `sim_tac_dt` | float |  | 1e-06 … 1000000.0 (step 0.0001) | Width of one TAC channel (ns). |
-| Laser period | `sim_laser_period` | float |  | 1e-06 … 1000000.0 (step 0.1) | Laser repetition period (ns). |
+| TAC channel width (ns) | `sim_tac_dt` | float |  | 1e-06 … 1000000.0 (step 0.0001) | Width of one TAC channel (ns). |
+| Laser period (ns) | `sim_laser_period` | float |  | 1e-06 … 1000000.0 (step 0.1) | Laser repetition period (ns). |
 
 ### Performance
 
@@ -129,11 +165,6 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 | Resolution | `oversample` | choice |  | choices: `oversample_choices` | Glyph raster scale. 1× draws one glyph pixel per screen pixel, placed on the pixel grid: the sharpest text. Higher values rasterise finer and scale down: smoother curves, slightly softer stems, more memory. |
 | Smooth edges | `antialias` | bool |  |  | Grey-scale anti-aliasing of glyph edges. Off draws hard black-and-white edges, which some people read more easily at small sizes. Hinting cannot be chosen: the rasteriser does not offer it. |
 | Fallback faces | `fallbacks` | str |  |  | Comma-separated faces tried, in order, for a character the chosen face does not have (CJK, mathematical symbols, subscripts), before the faces the system provides. A face may also be given a chain of its own: Inter, Verdana, prose. |
-
-## Theory and workflow
-
-- **Theory** — [The application shell: settings, interface, account and help](/concepts/application_shell.md)
-- **Workflow** — [The Settings window: one list, every settings panel](/guides/97_settings_hub.md)
 
 ## Source
 

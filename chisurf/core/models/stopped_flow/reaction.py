@@ -415,7 +415,7 @@ class ReactionModel(ReactionSystem, ModelCurve):
     # -- compute --------------------------------------------------------
 
     def _fit_window(self) -> tuple[int, int]:
-        """Return the fit window as indices, an unset window meaning the whole trace.
+        """Return the fit window ``[first, stop)``, an unset window meaning the whole trace.
 
         ``Fit`` starts with ``xmax == 0`` — an *empty* window, not a full one — so
         autoscaling against it would divide by a zero-length sum.
@@ -425,7 +425,7 @@ class ReactionModel(ReactionSystem, ModelCurve):
         xmax = getattr(self.fit, "xmax", None)
         if xmax is None or int(xmax) <= xmin:
             return xmin, n
-        return xmin, min(int(xmax) + 1, n)
+        return xmin, min(int(xmax), n)
 
     def _update_model(self, **kwargs) -> None:
         """Integrate the scheme onto the data's time axis and scale the signal.

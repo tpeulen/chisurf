@@ -135,7 +135,7 @@ The report ends with **"Read with care"** notes whenever the numbers should not
 be taken at face value — too few tracks, a large relative error, an unresolved α.
 Read them before quoting anything.
 
-## Headless
+## From the command line
 
 ```bash
 csc img-tracking movie.tif --channel 0 \

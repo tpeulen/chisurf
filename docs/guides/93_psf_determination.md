@@ -62,7 +62,7 @@ width. **Export CSV** writes one row per bead (position, sigmas, FWHM in nm, axi
 **Save settings** writes calibration, ROI, detection and display settings (and the stack path) to JSON; **Load
 settings** restores them and reopens the stack.
 
-## Headless and Python
+## From a script
 
 ```python
 from chisurf.plugins.microscopy.psf_determination.gui.view_model import PsfViewModel

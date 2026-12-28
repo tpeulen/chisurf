@@ -257,6 +257,14 @@ MMFDB) deletes the autosave copy for the document identity before and after the 
 post-show service (after `bind_history_science`), stopped in `Main.closeEvent`.
 User guide: [Saving projects](../../docs/guides/saving_projects.md) "Autosave".
 
+## Path and damaged parts
+
+One rule gives the file of a project from the path a caller names, for saving and loading alike
+(`chisurf/core/project/project.py`): a name without `.cs.pto` is a folder that holds the project. A
+folder with several projects asks for one by name. The node graph is a separate entry: if it cannot be
+read, it is left out with a warning, and datasets and fits open. Switched-off bounds of a parameter are
+part of the saved state.
+
 ## Scientific state
 
 Datasets preserve stable UIDs, names, filenames, metadata and typed `x`, `y`,
@@ -276,6 +284,14 @@ Restoration never re-reads the original measurements. Unsupported readers fail
 explicitly. An archive cannot choose an arbitrary module to import: reader
 types are allowlisted and model/experiment construction uses trusted or
 explicitly registered types.
+
+Results: only what held when the project was saved is written (see *What a fit says about its own
+result* in [Fitting](/subsystems/fitting.md)): error bars, the scan, the chain and the remarks of
+the last run (`run`: parameters at a bound, undetermined parameters, an early stop). On loading
+the models are computed first, then the results are marked as current and χ² is recorded from the
+restored curve, not read from the file. Bounds hold through save, load and a later change of the
+model's structure (`test_chosen_bounds_hold_through_runs_and_changes_of_the_model`). The models a
+mixture reads are stored as references to fits and restored before the first evaluation.
 
 ## Publication and restoration
 

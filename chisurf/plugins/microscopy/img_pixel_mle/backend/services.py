@@ -31,18 +31,20 @@ def _build_irf_vv_vh(irf_file: str, settings: Any) -> Any:
 
     from chisurf.plugins.core.formats.photon_views import photons_only
 
+    from ...mle_common.base import check_fit_window
     from ..api.pixel_mle import prepare_irf
 
     irf_tttr = photons_only(tttrlib.TTTR(irf_file))
     binning = max(1, int(settings.micro_time_binning))
     n_ch = irf_tttr.header.number_of_micro_time_channels // binning
     start, stop = int(settings.micro_time_start), int(settings.micro_time_stop)
+    check_fit_window(start, stop, binning, irf_tttr.header.number_of_micro_time_channels)
     micro = irf_tttr.micro_times // binning
     rc = irf_tttr.routing_channels
 
     def _hist(channels):
         sel = np.isin(rc, list(channels))
-        return np.bincount(micro[sel], minlength=n_ch)[start:stop].astype(np.float64)
+        return np.bincount(micro[sel], minlength=n_ch)[start : min(stop, n_ch)].astype(np.float64)
 
     irf_p, irf_s = prepare_irf(
         _hist(settings.detector_chs_p),
@@ -81,7 +83,7 @@ def _handle_analyze(params: dict[str, Any]) -> dict[str, Any]:
         logger.info("img_pixel_mle.analyze.run: %d file(s)", len(request.files))
 
         irf = _build_irf_vv_vh(request.irf_file, settings)
-        window = int(settings.micro_time_stop) - int(settings.micro_time_start)
+        window = irf.size // 2
         background = None
         if settings.use_bg and window > 0:
             background = np.concatenate(

@@ -226,8 +226,8 @@ def _record(
             rec["Ng-s-all"] = cs_sum
     else:
         if resolved:
-            rec[f"Ng-p{sfx}"] = cp_sum
-            rec[f"Ng-s{sfx}"] = cs_sum
+            rec[f"Ng-p{sfx} ({color})"] = cp_sum
+            rec[f"Ng-s{sfx} ({color})"] = cs_sum
     rec[f"Number of Photons (fit window){sfx} ({color})"] = cp_sum + cs_sum
     rec[f"Tau{sfx} ({color})"] = g(tau_index)
     if resolved:

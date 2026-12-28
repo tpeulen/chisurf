@@ -260,7 +260,8 @@
     "phasor_analysis"
   ],
   "requires": {
-    "imaging_common": "*"
+    "imaging_common": "*",
+    "img_pixel_mle": "*"
   },
   "optional_requires": {
     "formats": "*"

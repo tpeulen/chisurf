@@ -50,7 +50,7 @@ are built), **Particle Tracking**, **PSF Determination** and **CLSM Simulator** 
 is known; open the file it writes in Browser).
 
 Type in **Search** to keep the tools whose name or description contains the text. Hover over a tool for what it does;
-the same text is the description under the tool's name. A tool marked *pending* has no native version yet and says so
+the same text is the description under the tool's name. A tool marked *pending* cannot be opened in this window yet and says so
 when you open it. If a step fails to open (a missing dependency), the header shows the reason and the rest of the
 window keeps working.
 

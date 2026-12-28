@@ -53,7 +53,7 @@ project, which now needs no other file.
 must be located first). Do this before sharing or archiving a project: a Zenodo deposit refuses a
 project that is not self-contained unless you override it explicitly, and the override is recorded.
 
-## Headless
+## From a script
 
 The same operations run from Python on a project file:
 

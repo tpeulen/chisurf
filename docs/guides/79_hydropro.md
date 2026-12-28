@@ -137,7 +137,7 @@ relaxation times from there.
 - **Dye simulations**: the same relations give diffusion coefficients for
   QuEst's dye model ({doc}`80_quenching_estimator`).
 
-## Headless
+## From a script
 
 The input writer, the runner and the report parser do not need Qt. This was
 run on 148L; it writes the job folder and the `hydropro.dat` HYDROPRO reads:

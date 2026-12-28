@@ -60,8 +60,8 @@ class FitResult:
     epsilons: list[float]
     avg_Ns: list[float]
     fractions: list[float]
-    chi2: float
-    reduced_chi2: float
+    chi2: float | None  # None: fitted to probabilities, without the number of time bins
+    reduced_chi2: float | None
     dof: int
     fit_low: int
     fit_high: int

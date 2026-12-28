@@ -13,7 +13,7 @@ tags: [guides, uncertainty, sampling, fitting]
 
 This tutorial turns a converged fit into a defensible uncertainty: attach prior
 knowledge, sample the posterior, and check whether the chain is worth quoting.
-Everything here runs headless.
+Everything here runs from a script, without a window.
 
 ## 1. Fit something
 
@@ -88,7 +88,7 @@ under a different prior without resampling.
 
 Use `n_runs` of at least 2. A single run cannot be compared with anything.
 
-**Progress from the native sampler.** A BFF-backed fit can be sampled through
+**Progress from the IMP.bff sampler.** A fit computed by IMP.bff can be sampled through
 `chisurf.core.fitting.sampler_bff.sample_via_graph`, which reports progress once
 per segment:
 
@@ -353,7 +353,7 @@ default). Text reads anywhere, which is why it is the default; HDF5 is about
 worth keeping — measured 0.60 MB against 0.20 MB for 3 × 2000 draws of a
 two-parameter fit. The HDF5 file is uncompressed: gzip costs roughly thirty
 times the write to save eight percent of the size, on files written once and
-read repeatedly. Both open in nDXplorer, and both hold the same draws as
+read repeatedly. Both open in ndX, and both hold the same draws as
 float64.
 
 ```python
@@ -363,7 +363,7 @@ report = chisurf.core.fitting.fit.sample_fit(
 )
 ```
 
-In nDXplorer: **File → Import → ChiSurf-Sampling**, and pick the folder you gave
+In ndX: **File → Import → ChiSurf-Sampling**, and pick the folder you gave
 `sample_fit` — not the timestamped one inside it. A folder holding several runs
 resolves to the most recent; separate timestamps are separate sessions and are
 never pooled, because stacking two posteriors makes a cloud that looks bimodal
@@ -387,7 +387,7 @@ report are saved **inside the `.cs.pto`**, beside the fit: a tab-separated table
 project all keep them, so the Chain diagnostics page and a reweighting (§9) work
 on a reopened project without the sampling folder.
 
-nDXplorer opens a project directly: **File → Import → ChiSurf project
+ndX opens a project directly: **File → Import → ChiSurf project
 (\*.cs.pto)**, or drop the file on its window. A project with one stored chain
 opens it; one with several (one per sampled fit) asks which. From ChiSurf, the
 right-click menu of either Chain diagnostics panel has **Open in ndX**, which
@@ -444,7 +444,7 @@ Read the verdict as a *range*, not a yes/no. A posterior is nearly always
 Gaussian close enough to the optimum; what matters is whether that region covers
 the interval you intend to quote.
 
-Both sweeps are available headlessly:
+Both sweeps are available from a script:
 
 ```python
 from chisurf.core.fitting import engine
@@ -483,7 +483,7 @@ the run above).
 The page redraws itself when a sampling job finishes (or fails). When there is
 nothing to draw it says why: *no chain stored* (nothing was sampled), *chain was
 produced in another process* (only the report reached this fit — open the run's
-folder in nDXplorer), or *chain has N draws; at least 8 are needed*.
+folder in ndX), or *chain has N draws; at least 8 are needed*.
 
 Every symmetric interval carries this check automatically once a chain exists.
 `posterior_summary()` rows, and the `diagnostics` of any `laplace` or `gaussian`
@@ -556,7 +556,7 @@ nothing, `profile` costs a re-fit per scan point, `mcmc` costs a sampling run;
 
 ## 14. From a script, a macro or the server
 
-The same query is on the stable API facade, so it works from the console, a
+The same query is part of the programming interface (`ChiSurfAPI`), so it works from the console, a
 macro, a plugin, the CLI, and over RPC:
 
 ```python
