@@ -72232,6 +72232,14 @@ s (κ): structure parameter (z0 / w0)</source>
             <translation type="unfinished" />
         </message>
         <message>
+            <source>Reading the measured files ...</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Reading the measurement and detecting its windows…</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
             <source>Reading the measurements</source>
             <translation type="unfinished" />
         </message>

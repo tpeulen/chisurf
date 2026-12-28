@@ -73672,6 +73672,14 @@ fortgesetzt werden.
             <translation type="unfinished" />
         </message>
         <message>
+            <source>Reading the measured files ...</source>
+            <translation>Gemessene Dateien werden gelesen ...</translation>
+        </message>
+        <message>
+            <source>Reading the measurement and detecting its windows…</source>
+            <translation>Messung wird gelesen und ihre Fenster werden erkannt…</translation>
+        </message>
+        <message>
             <source>Reading the measurements</source>
             <translation type="unfinished" />
         </message>

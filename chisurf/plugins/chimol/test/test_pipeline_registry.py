@@ -131,3 +131,19 @@ def test_a_plugin_pipeline_registered_after_the_backend_draws(tmp_path):
         loaded.unload("flat")
     assert PIPELINES.get("flat") is None
     assert WgpuMeshRenderer.pipeline_for(_geom("flat_tris")) is None
+
+
+def test_a_plugin_s_pipeline_registered_first_does_not_hide_the_built_in_ones():
+    """In a new process: here another test has loaded the backend already."""
+    import subprocess
+    import sys
+
+    code = """
+from types import SimpleNamespace
+from chimol.render.pipelines import PIPELINES, PipelineSpec
+spec = PipelineSpec("mine", "mine", "mine.wgsl", (), "triangle-list", "vertex", lambda g: None)
+assert PIPELINES.register(spec, owner="a plugin")
+print(PIPELINES.pipeline_for(SimpleNamespace(kind="mine")), PIPELINES.get("mesh").kind)
+"""
+    run = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=120)
+    assert run.stdout.split() == ["mine", "mesh"], run.stderr
