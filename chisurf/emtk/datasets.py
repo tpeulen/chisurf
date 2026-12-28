@@ -164,7 +164,10 @@ def _collect_group_nuisance_parameter_names(model: typing.Any) -> set[str]:
     return names
 
 
-def _auto_link_non_nuisance_group_parameters(fit_group) -> tuple[int, int]:
+def _auto_link_non_nuisance_group_parameters(
+    fit_group, skip: typing.Collection[str] = ()
+) -> tuple[int, int]:
+    """Link every curve's parameters to the first curve's, the instrument's and *skip* excepted."""
     grouped_fits = list(getattr(fit_group, "grouped_fits", []) or [])
     if len(grouped_fits) <= 1:
         return 0, 0
@@ -180,7 +183,7 @@ def _auto_link_non_nuisance_group_parameters(fit_group) -> tuple[int, int]:
     linked_followers = 0
 
     for parameter_name, master_parameter in master_params.items():
-        if parameter_name in nuisance_names:
+        if parameter_name in nuisance_names or parameter_name in skip:
             continue
         if bool(getattr(master_parameter, "is_output", False)):
             continue

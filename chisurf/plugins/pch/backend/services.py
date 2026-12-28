@@ -38,9 +38,10 @@ def _load_tttr_handler(
         # zone runs the `tttr_to_pto` guard, so what it is handed is usually a
         # container -- and `open_tttr` is what resolves one to its stream, stages
         # a slow source with progress, and applies the TAC-linearization LUTs.
+        from chisurf.plugins.core.formats.photon_views import photons_only
         from chisurf.plugins.core.formats.staging import open_tttr
 
-        tttr = open_tttr(filename)
+        tttr = photons_only(open_tttr(filename))
         routing = sorted(int(c) for c in tttr.get_used_routing_channels())
         return {
             "ok": True,
@@ -69,10 +70,10 @@ def _compute_handler(
     **kwargs: Any,
 ) -> dict[str, Any]:
     try:
-        from chisurf.plugins.core.formats.photon_views import photon_column
+        from chisurf.plugins.core.formats.photon_views import photon_column, photons_only
         from chisurf.plugins.core.formats.staging import open_tttr
 
-        tttr = open_tttr(filename)
+        tttr = photons_only(open_tttr(filename))
         # Views of the shared stream, not a copy of a column for every use of it.
         routing = photon_column(tttr, "routing_channels")
         macro_times = photon_column(tttr, "macro_times")

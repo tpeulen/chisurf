@@ -1882,6 +1882,8 @@ class HelpGui:
             self.tour.notify_used("go")
         im.set_item_tooltip(tr("Navigate to this address or search for its text"))
         if im.begin_popup("address_suggestions"):
+            if pressed_go or entered:
+                im.close_current_popup()
             for index, suggestion in enumerate(self.model.address_suggestions(address)):
                 if im.selectable(f"{suggestion}##address_{index}"):
                     self.model.navigate_address(suggestion)

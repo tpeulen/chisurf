@@ -221,6 +221,9 @@ def test_transform_native_output_link_survives_save_restore_edit_resave(tmp_path
         assert capture_session(restored.datasets, fits).fits == project.fits
         transform.model.parameters_all_dict["E"].value += 0.06
         transform.model.update()
+        transform.check_results()
+        assert np.isnan(transform.model.parameters_all_dict["E"].error_estimate)
+        transform.model.parameters_all_dict["E"].error_estimate = 0.025
         consumer.model.update()
         assert 0 < output.value < 1
         assert not np.allclose(consumer.model.y, expected)

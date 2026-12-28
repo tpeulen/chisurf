@@ -189,8 +189,8 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/wgpu-py-0.33.0-pyha804496_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/wheel-0.48.0-pyhd8ed1ab_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/zipp-4.1.2-pyh5ded981_0.conda
-      - pypi: git+https://github.com/tpeulen/IMP.bff.git?branch=dev#aa031e7950eec96fe6e483d9cbf783309f0f10cb
-      - pypi: git+https://github.com/tpeulen/emtk.git?rev=d283f63bac4757324ceb3b7b084d7f43a0fc66c6#d283f63bac4757324ceb3b7b084d7f43a0fc66c6
+      - pypi: git+https://github.com/tpeulen/IMP.bff.git?branch=dev#c6c7732c7c66f68bcedc239f96fc3922fdc3ed2c
+      - pypi: git+https://github.com/tpeulen/emtk.git?rev=3890a9ddae3ead240a14cc4d305673111c9d4c67#3890a9ddae3ead240a14cc4d305673111c9d4c67
       osx-64:
       - conda: https://conda.anaconda.org/conda-forge/noarch/_python_abi3_support-1.0-hd8ed1ab_3.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/attrs-26.1.0-pyhcf101f3_0.conda
@@ -330,8 +330,8 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/osx-64/zlib-ng-2.3.3-h646e873_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/zstandard-0.26.0-py312ha4286a6_0.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/zstd-1.6.0-h7710f1d_0.conda
-      - pypi: git+https://github.com/tpeulen/IMP.bff.git?branch=dev#aa031e7950eec96fe6e483d9cbf783309f0f10cb
-      - pypi: git+https://github.com/tpeulen/emtk.git?rev=d283f63bac4757324ceb3b7b084d7f43a0fc66c6#d283f63bac4757324ceb3b7b084d7f43a0fc66c6
+      - pypi: git+https://github.com/tpeulen/IMP.bff.git?branch=dev#c6c7732c7c66f68bcedc239f96fc3922fdc3ed2c
+      - pypi: git+https://github.com/tpeulen/emtk.git?rev=3890a9ddae3ead240a14cc4d305673111c9d4c67#3890a9ddae3ead240a14cc4d305673111c9d4c67
       osx-arm64:
       - conda: https://conda.anaconda.org/conda-forge/noarch/_python_abi3_support-1.0-hd8ed1ab_3.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/attrs-26.1.0-pyhcf101f3_0.conda
@@ -471,8 +471,8 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/osx-arm64/zlib-ng-2.3.3-h31dac16_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-arm64/zstandard-0.26.0-py312hf01354f_0.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-arm64/zstd-1.6.0-hc9dc16f_0.conda
-      - pypi: git+https://github.com/tpeulen/IMP.bff.git?branch=dev#aa031e7950eec96fe6e483d9cbf783309f0f10cb
-      - pypi: git+https://github.com/tpeulen/emtk.git?rev=d283f63bac4757324ceb3b7b084d7f43a0fc66c6#d283f63bac4757324ceb3b7b084d7f43a0fc66c6
+      - pypi: git+https://github.com/tpeulen/IMP.bff.git?branch=dev#c6c7732c7c66f68bcedc239f96fc3922fdc3ed2c
+      - pypi: git+https://github.com/tpeulen/emtk.git?rev=3890a9ddae3ead240a14cc4d305673111c9d4c67#3890a9ddae3ead240a14cc4d305673111c9d4c67
       win-64:
       - conda: https://conda.anaconda.org/conda-forge/noarch/_python_abi3_support-1.0-hd8ed1ab_3.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/attrs-26.1.0-pyhcf101f3_0.conda
@@ -605,8 +605,8 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/win-64/zlib-ng-2.3.3-h0261ad2_1.conda
       - conda: https://conda.anaconda.org/conda-forge/win-64/zstandard-0.26.0-py312hf7cb1f0_0.conda
       - conda: https://conda.anaconda.org/conda-forge/win-64/zstd-1.6.0-h49982e4_0.conda
-      - pypi: git+https://github.com/tpeulen/IMP.bff.git?branch=dev#aa031e7950eec96fe6e483d9cbf783309f0f10cb
-      - pypi: git+https://github.com/tpeulen/emtk.git?rev=d283f63bac4757324ceb3b7b084d7f43a0fc66c6#d283f63bac4757324ceb3b7b084d7f43a0fc66c6
+      - pypi: git+https://github.com/tpeulen/IMP.bff.git?branch=dev#c6c7732c7c66f68bcedc239f96fc3922fdc3ed2c
+      - pypi: git+https://github.com/tpeulen/emtk.git?rev=3890a9ddae3ead240a14cc4d305673111c9d4c67#3890a9ddae3ead240a14cc4d305673111c9d4c67
   build:
     channels:
     - url: https://conda.anaconda.org/conda-forge/
@@ -771,8 +771,8 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/wgpu-py-0.32.0-pyha804496_1.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/wheel-0.47.0-pyhd8ed1ab_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/zipp-4.1.0-pyhcf101f3_0.conda
-      - pypi: git+https://github.com/tpeulen/IMP.bff.git?branch=dev#aa031e7950eec96fe6e483d9cbf783309f0f10cb
-      - pypi: git+https://github.com/tpeulen/emtk.git?rev=d283f63bac4757324ceb3b7b084d7f43a0fc66c6#d283f63bac4757324ceb3b7b084d7f43a0fc66c6
+      - pypi: git+https://github.com/tpeulen/IMP.bff.git?branch=dev#c6c7732c7c66f68bcedc239f96fc3922fdc3ed2c
+      - pypi: git+https://github.com/tpeulen/emtk.git?rev=3890a9ddae3ead240a14cc4d305673111c9d4c67#3890a9ddae3ead240a14cc4d305673111c9d4c67
       osx-64:
       - conda: https://conda.anaconda.org/conda-forge/noarch/_python_abi3_support-1.0-hd8ed1ab_2.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/attrs-26.1.0-pyhcf101f3_0.conda
@@ -913,8 +913,8 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/osx-64/zlib-ng-2.2.5-h55e386d_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/zstandard-0.25.0-py312ha4286a6_6.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/zstd-1.5.7-h3eecb57_6.conda
-      - pypi: git+https://github.com/tpeulen/IMP.bff.git?branch=dev#aa031e7950eec96fe6e483d9cbf783309f0f10cb
-      - pypi: git+https://github.com/tpeulen/emtk.git?rev=d283f63bac4757324ceb3b7b084d7f43a0fc66c6#d283f63bac4757324ceb3b7b084d7f43a0fc66c6
+      - pypi: git+https://github.com/tpeulen/IMP.bff.git?branch=dev#c6c7732c7c66f68bcedc239f96fc3922fdc3ed2c
+      - pypi: git+https://github.com/tpeulen/emtk.git?rev=3890a9ddae3ead240a14cc4d305673111c9d4c67#3890a9ddae3ead240a14cc4d305673111c9d4c67
       osx-arm64:
       - conda: https://conda.anaconda.org/conda-forge/noarch/_python_abi3_support-1.0-hd8ed1ab_2.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/attrs-26.1.0-pyhcf101f3_0.conda
@@ -1055,8 +1055,8 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/osx-arm64/zlib-ng-2.2.5-h3470cca_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-arm64/zstandard-0.25.0-py312hf01354f_6.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-arm64/zstd-1.5.7-hbf9d68e_6.conda
-      - pypi: git+https://github.com/tpeulen/IMP.bff.git?branch=dev#aa031e7950eec96fe6e483d9cbf783309f0f10cb
-      - pypi: git+https://github.com/tpeulen/emtk.git?rev=d283f63bac4757324ceb3b7b084d7f43a0fc66c6#d283f63bac4757324ceb3b7b084d7f43a0fc66c6
+      - pypi: git+https://github.com/tpeulen/IMP.bff.git?branch=dev#c6c7732c7c66f68bcedc239f96fc3922fdc3ed2c
+      - pypi: git+https://github.com/tpeulen/emtk.git?rev=3890a9ddae3ead240a14cc4d305673111c9d4c67#3890a9ddae3ead240a14cc4d305673111c9d4c67
       win-64:
       - conda: https://conda.anaconda.org/conda-forge/noarch/_python_abi3_support-1.0-hd8ed1ab_2.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/attrs-26.1.0-pyhcf101f3_0.conda
@@ -1192,8 +1192,8 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/win-64/zlib-ng-2.3.3-h0261ad2_1.conda
       - conda: https://conda.anaconda.org/conda-forge/win-64/zstandard-0.25.0-py312hf7cb1f0_6.conda
       - conda: https://conda.anaconda.org/conda-forge/win-64/zstd-1.5.7-h534d264_6.conda
-      - pypi: git+https://github.com/tpeulen/IMP.bff.git?branch=dev#aa031e7950eec96fe6e483d9cbf783309f0f10cb
-      - pypi: git+https://github.com/tpeulen/emtk.git?rev=d283f63bac4757324ceb3b7b084d7f43a0fc66c6#d283f63bac4757324ceb3b7b084d7f43a0fc66c6
+      - pypi: git+https://github.com/tpeulen/IMP.bff.git?branch=dev#c6c7732c7c66f68bcedc239f96fc3922fdc3ed2c
+      - pypi: git+https://github.com/tpeulen/emtk.git?rev=3890a9ddae3ead240a14cc4d305673111c9d4c67#3890a9ddae3ead240a14cc4d305673111c9d4c67
   default:
     channels:
     - url: https://conda.anaconda.org/conda-forge/
@@ -1340,8 +1340,8 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/wgpu-py-0.32.0-pyha804496_1.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/wheel-0.47.0-pyhd8ed1ab_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/zipp-3.23.0-pyhcf101f3_1.conda
-      - pypi: git+https://github.com/tpeulen/IMP.bff.git?branch=dev#aa031e7950eec96fe6e483d9cbf783309f0f10cb
-      - pypi: git+https://github.com/tpeulen/emtk.git?rev=d283f63bac4757324ceb3b7b084d7f43a0fc66c6#d283f63bac4757324ceb3b7b084d7f43a0fc66c6
+      - pypi: git+https://github.com/tpeulen/IMP.bff.git?branch=dev#c6c7732c7c66f68bcedc239f96fc3922fdc3ed2c
+      - pypi: git+https://github.com/tpeulen/emtk.git?rev=3890a9ddae3ead240a14cc4d305673111c9d4c67#3890a9ddae3ead240a14cc4d305673111c9d4c67
       osx-64:
       - conda: https://conda.anaconda.org/conda-forge/noarch/_python_abi3_support-1.0-hd8ed1ab_2.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/attrs-26.1.0-pyhcf101f3_0.conda
@@ -1476,8 +1476,8 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/osx-64/zlib-ng-2.2.5-h55e386d_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/zstandard-0.26.0-py312ha4286a6_0.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/zstd-1.6.0-h7710f1d_0.conda
-      - pypi: git+https://github.com/tpeulen/IMP.bff.git?branch=dev#aa031e7950eec96fe6e483d9cbf783309f0f10cb
-      - pypi: git+https://github.com/tpeulen/emtk.git?rev=d283f63bac4757324ceb3b7b084d7f43a0fc66c6#d283f63bac4757324ceb3b7b084d7f43a0fc66c6
+      - pypi: git+https://github.com/tpeulen/IMP.bff.git?branch=dev#c6c7732c7c66f68bcedc239f96fc3922fdc3ed2c
+      - pypi: git+https://github.com/tpeulen/emtk.git?rev=3890a9ddae3ead240a14cc4d305673111c9d4c67#3890a9ddae3ead240a14cc4d305673111c9d4c67
       osx-arm64:
       - conda: https://conda.anaconda.org/conda-forge/noarch/_python_abi3_support-1.0-hd8ed1ab_2.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/attrs-26.1.0-pyhcf101f3_0.conda
@@ -1612,8 +1612,8 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/osx-arm64/zlib-ng-2.2.5-h3470cca_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-arm64/zstandard-0.26.0-py312hf01354f_0.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-arm64/zstd-1.6.0-hc9dc16f_0.conda
-      - pypi: git+https://github.com/tpeulen/IMP.bff.git?branch=dev#aa031e7950eec96fe6e483d9cbf783309f0f10cb
-      - pypi: git+https://github.com/tpeulen/emtk.git?rev=d283f63bac4757324ceb3b7b084d7f43a0fc66c6#d283f63bac4757324ceb3b7b084d7f43a0fc66c6
+      - pypi: git+https://github.com/tpeulen/IMP.bff.git?branch=dev#c6c7732c7c66f68bcedc239f96fc3922fdc3ed2c
+      - pypi: git+https://github.com/tpeulen/emtk.git?rev=3890a9ddae3ead240a14cc4d305673111c9d4c67#3890a9ddae3ead240a14cc4d305673111c9d4c67
       win-64:
       - conda: https://conda.anaconda.org/conda-forge/noarch/_python_abi3_support-1.0-hd8ed1ab_2.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/attrs-26.1.0-pyhcf101f3_0.conda
@@ -1735,8 +1735,8 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/win-64/zlib-ng-2.3.3-h0261ad2_1.conda
       - conda: https://conda.anaconda.org/conda-forge/win-64/zstandard-0.26.0-py312hf7cb1f0_0.conda
       - conda: https://conda.anaconda.org/conda-forge/win-64/zstd-1.6.0-h49982e4_0.conda
-      - pypi: git+https://github.com/tpeulen/IMP.bff.git?branch=dev#aa031e7950eec96fe6e483d9cbf783309f0f10cb
-      - pypi: git+https://github.com/tpeulen/emtk.git?rev=d283f63bac4757324ceb3b7b084d7f43a0fc66c6#d283f63bac4757324ceb3b7b084d7f43a0fc66c6
+      - pypi: git+https://github.com/tpeulen/IMP.bff.git?branch=dev#c6c7732c7c66f68bcedc239f96fc3922fdc3ed2c
+      - pypi: git+https://github.com/tpeulen/emtk.git?rev=3890a9ddae3ead240a14cc4d305673111c9d4c67#3890a9ddae3ead240a14cc4d305673111c9d4c67
   dev:
     channels:
     - url: https://conda.anaconda.org/conda-forge/
@@ -2068,8 +2068,8 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/wheel-0.47.0-pyhd8ed1ab_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/yapf-0.43.0-pyhd8ed1ab_1.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/zipp-4.1.0-pyhcf101f3_0.conda
-      - pypi: git+https://github.com/tpeulen/IMP.bff.git?branch=dev#aa031e7950eec96fe6e483d9cbf783309f0f10cb
-      - pypi: git+https://github.com/tpeulen/emtk.git?rev=d283f63bac4757324ceb3b7b084d7f43a0fc66c6#d283f63bac4757324ceb3b7b084d7f43a0fc66c6
+      - pypi: git+https://github.com/tpeulen/IMP.bff.git?branch=dev#c6c7732c7c66f68bcedc239f96fc3922fdc3ed2c
+      - pypi: git+https://github.com/tpeulen/emtk.git?rev=3890a9ddae3ead240a14cc4d305673111c9d4c67#3890a9ddae3ead240a14cc4d305673111c9d4c67
       osx-64:
       - conda: https://conda.anaconda.org/conda-forge/noarch/_python_abi3_support-1.0-hd8ed1ab_2.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/annotated-doc-0.0.5-pyhcf101f3_0.conda
@@ -2371,8 +2371,8 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/osx-64/zlib-ng-2.2.5-h55e386d_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/zstandard-0.25.0-py312hdc27ec5_4.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/zstd-1.5.7-h3eecb57_6.conda
-      - pypi: git+https://github.com/tpeulen/IMP.bff.git?branch=dev#aa031e7950eec96fe6e483d9cbf783309f0f10cb
-      - pypi: git+https://github.com/tpeulen/emtk.git?rev=d283f63bac4757324ceb3b7b084d7f43a0fc66c6#d283f63bac4757324ceb3b7b084d7f43a0fc66c6
+      - pypi: git+https://github.com/tpeulen/IMP.bff.git?branch=dev#c6c7732c7c66f68bcedc239f96fc3922fdc3ed2c
+      - pypi: git+https://github.com/tpeulen/emtk.git?rev=3890a9ddae3ead240a14cc4d305673111c9d4c67#3890a9ddae3ead240a14cc4d305673111c9d4c67
       osx-arm64:
       - conda: https://conda.anaconda.org/conda-forge/noarch/_python_abi3_support-1.0-hd8ed1ab_2.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/annotated-doc-0.0.5-pyhcf101f3_0.conda
@@ -2674,8 +2674,8 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/osx-arm64/zlib-ng-2.2.5-h3470cca_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-arm64/zstandard-0.25.0-py312hbd136b4_4.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-arm64/zstd-1.5.7-hbf9d68e_6.conda
-      - pypi: git+https://github.com/tpeulen/IMP.bff.git?branch=dev#aa031e7950eec96fe6e483d9cbf783309f0f10cb
-      - pypi: git+https://github.com/tpeulen/emtk.git?rev=d283f63bac4757324ceb3b7b084d7f43a0fc66c6#d283f63bac4757324ceb3b7b084d7f43a0fc66c6
+      - pypi: git+https://github.com/tpeulen/IMP.bff.git?branch=dev#c6c7732c7c66f68bcedc239f96fc3922fdc3ed2c
+      - pypi: git+https://github.com/tpeulen/emtk.git?rev=3890a9ddae3ead240a14cc4d305673111c9d4c67#3890a9ddae3ead240a14cc4d305673111c9d4c67
       win-64:
       - conda: https://conda.anaconda.org/conda-forge/noarch/_python_abi3_support-1.0-hd8ed1ab_2.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/annotated-doc-0.0.5-pyhcf101f3_0.conda
@@ -2989,8 +2989,8 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/win-64/zlib-ng-2.3.3-h0261ad2_1.conda
       - conda: https://conda.anaconda.org/conda-forge/win-64/zstandard-0.25.0-py312hf7cb1f0_6.conda
       - conda: https://conda.anaconda.org/conda-forge/win-64/zstd-1.5.7-h534d264_6.conda
-      - pypi: git+https://github.com/tpeulen/IMP.bff.git?branch=dev#aa031e7950eec96fe6e483d9cbf783309f0f10cb
-      - pypi: git+https://github.com/tpeulen/emtk.git?rev=d283f63bac4757324ceb3b7b084d7f43a0fc66c6#d283f63bac4757324ceb3b7b084d7f43a0fc66c6
+      - pypi: git+https://github.com/tpeulen/IMP.bff.git?branch=dev#c6c7732c7c66f68bcedc239f96fc3922fdc3ed2c
+      - pypi: git+https://github.com/tpeulen/emtk.git?rev=3890a9ddae3ead240a14cc4d305673111c9d4c67#3890a9ddae3ead240a14cc4d305673111c9d4c67
   docs:
     channels:
     - url: https://conda.anaconda.org/conda-forge/
@@ -3156,8 +3156,8 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/wgpu-py-0.32.0-pyha804496_1.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/wheel-0.47.0-pyhd8ed1ab_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/zipp-4.1.0-pyhcf101f3_0.conda
-      - pypi: git+https://github.com/tpeulen/IMP.bff.git?branch=dev#aa031e7950eec96fe6e483d9cbf783309f0f10cb
-      - pypi: git+https://github.com/tpeulen/emtk.git?rev=d283f63bac4757324ceb3b7b084d7f43a0fc66c6#d283f63bac4757324ceb3b7b084d7f43a0fc66c6
+      - pypi: git+https://github.com/tpeulen/IMP.bff.git?branch=dev#c6c7732c7c66f68bcedc239f96fc3922fdc3ed2c
+      - pypi: git+https://github.com/tpeulen/emtk.git?rev=3890a9ddae3ead240a14cc4d305673111c9d4c67#3890a9ddae3ead240a14cc4d305673111c9d4c67
       - pypi: https://files.pythonhosted.org/packages/01/c4/4fa4c8b3097a11f3c5f09a35b72ed6855fb1d332469504962ab7bafcc702/charset_normalizer-3.4.9-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl
       - pypi: https://files.pythonhosted.org/packages/02/10/5da547df7a391dcde17f59520a231527b8571e6f46fc8efb02ccb370ab12/docutils-0.22.4-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/04/54/6f679c435d28e0a568d8e8a7c0a93a09010818634c3c3907fc98d8983770/roman_numerals-4.1.0-py3-none-any.whl
@@ -3337,8 +3337,8 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/osx-64/zlib-ng-2.2.5-h55e386d_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/zstandard-0.26.0-py312ha4286a6_0.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/zstd-1.6.0-h7710f1d_0.conda
-      - pypi: git+https://github.com/tpeulen/IMP.bff.git?branch=dev#aa031e7950eec96fe6e483d9cbf783309f0f10cb
-      - pypi: git+https://github.com/tpeulen/emtk.git?rev=d283f63bac4757324ceb3b7b084d7f43a0fc66c6#d283f63bac4757324ceb3b7b084d7f43a0fc66c6
+      - pypi: git+https://github.com/tpeulen/IMP.bff.git?branch=dev#c6c7732c7c66f68bcedc239f96fc3922fdc3ed2c
+      - pypi: git+https://github.com/tpeulen/emtk.git?rev=3890a9ddae3ead240a14cc4d305673111c9d4c67#3890a9ddae3ead240a14cc4d305673111c9d4c67
       - pypi: https://files.pythonhosted.org/packages/02/10/5da547df7a391dcde17f59520a231527b8571e6f46fc8efb02ccb370ab12/docutils-0.22.4-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/04/54/6f679c435d28e0a568d8e8a7c0a93a09010818634c3c3907fc98d8983770/roman_numerals-4.1.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/09/dc/f3dfb7488b770f3f67e6545085bf2abea5172e88f57b8ad25ef860ca704c/myst_parser-5.1.0-py3-none-any.whl
@@ -3519,8 +3519,8 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/osx-arm64/zlib-ng-2.2.5-h3470cca_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-arm64/zstandard-0.26.0-py312hf01354f_0.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-arm64/zstd-1.6.0-hc9dc16f_0.conda
-      - pypi: git+https://github.com/tpeulen/IMP.bff.git?branch=dev#aa031e7950eec96fe6e483d9cbf783309f0f10cb
-      - pypi: git+https://github.com/tpeulen/emtk.git?rev=d283f63bac4757324ceb3b7b084d7f43a0fc66c6#d283f63bac4757324ceb3b7b084d7f43a0fc66c6
+      - pypi: git+https://github.com/tpeulen/IMP.bff.git?branch=dev#c6c7732c7c66f68bcedc239f96fc3922fdc3ed2c
+      - pypi: git+https://github.com/tpeulen/emtk.git?rev=3890a9ddae3ead240a14cc4d305673111c9d4c67#3890a9ddae3ead240a14cc4d305673111c9d4c67
       - pypi: https://files.pythonhosted.org/packages/02/10/5da547df7a391dcde17f59520a231527b8571e6f46fc8efb02ccb370ab12/docutils-0.22.4-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/04/54/6f679c435d28e0a568d8e8a7c0a93a09010818634c3c3907fc98d8983770/roman_numerals-4.1.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/09/dc/f3dfb7488b770f3f67e6545085bf2abea5172e88f57b8ad25ef860ca704c/myst_parser-5.1.0-py3-none-any.whl
@@ -3697,8 +3697,8 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/win-64/zlib-ng-2.3.3-h0261ad2_1.conda
       - conda: https://conda.anaconda.org/conda-forge/win-64/zstandard-0.26.0-py312hf7cb1f0_0.conda
       - conda: https://conda.anaconda.org/conda-forge/win-64/zstd-1.6.0-h49982e4_0.conda
-      - pypi: git+https://github.com/tpeulen/IMP.bff.git?branch=dev#aa031e7950eec96fe6e483d9cbf783309f0f10cb
-      - pypi: git+https://github.com/tpeulen/emtk.git?rev=d283f63bac4757324ceb3b7b084d7f43a0fc66c6#d283f63bac4757324ceb3b7b084d7f43a0fc66c6
+      - pypi: git+https://github.com/tpeulen/IMP.bff.git?branch=dev#c6c7732c7c66f68bcedc239f96fc3922fdc3ed2c
+      - pypi: git+https://github.com/tpeulen/emtk.git?rev=3890a9ddae3ead240a14cc4d305673111c9d4c67#3890a9ddae3ead240a14cc4d305673111c9d4c67
       - pypi: https://files.pythonhosted.org/packages/02/10/5da547df7a391dcde17f59520a231527b8571e6f46fc8efb02ccb370ab12/docutils-0.22.4-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/04/54/6f679c435d28e0a568d8e8a7c0a93a09010818634c3c3907fc98d8983770/roman_numerals-4.1.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/09/dc/f3dfb7488b770f3f67e6545085bf2abea5172e88f57b8ad25ef860ca704c/myst_parser-5.1.0-py3-none-any.whl
@@ -4023,8 +4023,8 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/wgpu-py-0.32.0-pyha804496_1.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/wheel-0.47.0-pyhd8ed1ab_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/zipp-4.1.0-pyhcf101f3_0.conda
-      - pypi: git+https://github.com/tpeulen/IMP.bff.git?branch=dev#aa031e7950eec96fe6e483d9cbf783309f0f10cb
-      - pypi: git+https://github.com/tpeulen/emtk.git?rev=d283f63bac4757324ceb3b7b084d7f43a0fc66c6#d283f63bac4757324ceb3b7b084d7f43a0fc66c6
+      - pypi: git+https://github.com/tpeulen/IMP.bff.git?branch=dev#c6c7732c7c66f68bcedc239f96fc3922fdc3ed2c
+      - pypi: git+https://github.com/tpeulen/emtk.git?rev=3890a9ddae3ead240a14cc4d305673111c9d4c67#3890a9ddae3ead240a14cc4d305673111c9d4c67
       osx-64:
       - conda: https://conda.anaconda.org/conda-forge/noarch/_python_abi3_support-1.0-hd8ed1ab_2.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/annotated-doc-0.0.5-pyhcf101f3_0.conda
@@ -4297,8 +4297,8 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/osx-64/zlib-ng-2.2.5-h55e386d_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/zstandard-0.25.0-py312hdc27ec5_4.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/zstd-1.5.7-h3eecb57_6.conda
-      - pypi: git+https://github.com/tpeulen/IMP.bff.git?branch=dev#aa031e7950eec96fe6e483d9cbf783309f0f10cb
-      - pypi: git+https://github.com/tpeulen/emtk.git?rev=d283f63bac4757324ceb3b7b084d7f43a0fc66c6#d283f63bac4757324ceb3b7b084d7f43a0fc66c6
+      - pypi: git+https://github.com/tpeulen/IMP.bff.git?branch=dev#c6c7732c7c66f68bcedc239f96fc3922fdc3ed2c
+      - pypi: git+https://github.com/tpeulen/emtk.git?rev=3890a9ddae3ead240a14cc4d305673111c9d4c67#3890a9ddae3ead240a14cc4d305673111c9d4c67
       osx-arm64:
       - conda: https://conda.anaconda.org/conda-forge/noarch/_python_abi3_support-1.0-hd8ed1ab_2.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/annotated-doc-0.0.5-pyhcf101f3_0.conda
@@ -4571,8 +4571,8 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/osx-arm64/zlib-ng-2.2.5-h3470cca_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-arm64/zstandard-0.25.0-py312hbd136b4_4.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-arm64/zstd-1.5.7-hbf9d68e_6.conda
-      - pypi: git+https://github.com/tpeulen/IMP.bff.git?branch=dev#aa031e7950eec96fe6e483d9cbf783309f0f10cb
-      - pypi: git+https://github.com/tpeulen/emtk.git?rev=d283f63bac4757324ceb3b7b084d7f43a0fc66c6#d283f63bac4757324ceb3b7b084d7f43a0fc66c6
+      - pypi: git+https://github.com/tpeulen/IMP.bff.git?branch=dev#c6c7732c7c66f68bcedc239f96fc3922fdc3ed2c
+      - pypi: git+https://github.com/tpeulen/emtk.git?rev=3890a9ddae3ead240a14cc4d305673111c9d4c67#3890a9ddae3ead240a14cc4d305673111c9d4c67
       win-64:
       - conda: https://conda.anaconda.org/conda-forge/noarch/_python_abi3_support-1.0-hd8ed1ab_2.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/annotated-doc-0.0.5-pyhcf101f3_0.conda
@@ -4853,8 +4853,8 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/win-64/zlib-ng-2.3.3-h0261ad2_1.conda
       - conda: https://conda.anaconda.org/conda-forge/win-64/zstandard-0.25.0-py312hf7cb1f0_6.conda
       - conda: https://conda.anaconda.org/conda-forge/win-64/zstd-1.5.7-h534d264_6.conda
-      - pypi: git+https://github.com/tpeulen/IMP.bff.git?branch=dev#aa031e7950eec96fe6e483d9cbf783309f0f10cb
-      - pypi: git+https://github.com/tpeulen/emtk.git?rev=d283f63bac4757324ceb3b7b084d7f43a0fc66c6#d283f63bac4757324ceb3b7b084d7f43a0fc66c6
+      - pypi: git+https://github.com/tpeulen/IMP.bff.git?branch=dev#c6c7732c7c66f68bcedc239f96fc3922fdc3ed2c
+      - pypi: git+https://github.com/tpeulen/emtk.git?rev=3890a9ddae3ead240a14cc4d305673111c9d4c67#3890a9ddae3ead240a14cc4d305673111c9d4c67
 packages:
 - conda: https://conda.anaconda.org/conda-forge/linux-64/_openmp_mutex-4.5-8_kmp_llvm.conda
   build_number: 8
@@ -24883,9 +24883,9 @@ packages:
     - zstd >=1.6.0,<1.7.0a0
   size: 368181
   timestamp: 1795494307922
-- pypi: git+https://github.com/tpeulen/IMP.bff.git?branch=dev#aa031e7950eec96fe6e483d9cbf783309f0f10cb
+- pypi: git+https://github.com/tpeulen/IMP.bff.git?branch=dev#c6c7732c7c66f68bcedc239f96fc3922fdc3ed2c
   name: imp-bff
-  version: 0.15.0a2.dev438+gaa031e795
+  version: 0.15.0a2.dev451+gc6c7732c7
   requires_dist:
   - numpy
   - pytest ; extra == 'test'
@@ -24903,9 +24903,9 @@ packages:
   - ipywidgets ; extra == 'notebooks'
   - wgpu>=0.32 ; extra == 'gpu'
   requires_python: '>=3.9'
-- pypi: git+https://github.com/tpeulen/emtk.git?rev=d283f63bac4757324ceb3b7b084d7f43a0fc66c6#d283f63bac4757324ceb3b7b084d7f43a0fc66c6
+- pypi: git+https://github.com/tpeulen/emtk.git?rev=3890a9ddae3ead240a14cc4d305673111c9d4c67#3890a9ddae3ead240a14cc4d305673111c9d4c67
   name: emtk
-  version: 0.1.60
+  version: 0.1.61
   requires_dist:
   - pytest ; extra == 'test'
   - numpy ; extra == 'test'

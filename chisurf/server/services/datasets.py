@@ -31,7 +31,10 @@ def _is_global_fit_dataset(dataset: Any) -> bool:
 
 
 def _find_fits_using_dataset(dataset: Any, state: SessionState) -> list[Any]:
-    """Return all fits whose data references *dataset*.
+    """Return all fits that fit *dataset* or a member of it.
+
+    A reader returns a group, and a fit holds the curves in it: compared with the group itself,
+    no dataset was ever in use.
 
     Parameters
     ----------
@@ -41,19 +44,19 @@ def _find_fits_using_dataset(dataset: Any, state: SessionState) -> list[Any]:
         Server-side session state.
 
     """
-    dataset_id = id(dataset)
-    dependent = []
-    for fit in state.fits:
-        grouped = getattr(fit, "grouped_fits", None)
-        if isinstance(grouped, (list, tuple)):
-            for gf in grouped:
-                if id(getattr(gf, "data", None)) == dataset_id:
-                    dependent.append(fit)
-                    break
-        else:
-            if id(getattr(fit, "data", None)) == dataset_id:
-                dependent.append(fit)
-    return dependent
+    pending, held = [dataset], {id(dataset)}
+    while pending:
+        for member in _dataset_members(pending.pop()) or ():
+            if id(member) not in held:
+                held.add(id(member))
+                pending.append(member)
+
+    def curves(fit: Any) -> list[Any]:
+        members = getattr(fit, "grouped_fits", None)
+        members = members if isinstance(members, (list, tuple)) else [fit]
+        return [getattr(member, "data", None) for member in members]
+
+    return [fit for fit in state.fits if any(id(curve) in held for curve in curves(fit))]
 
 
 def _dataset_members(dataset: Any) -> list[Any] | None:

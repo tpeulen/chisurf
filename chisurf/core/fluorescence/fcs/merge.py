@@ -15,13 +15,14 @@ import numpy as np
 
 
 def compute_average_correlations(correlations: list[dict]) -> dict:
-    """Weighted-average a list of correlation dicts into a single curve.
+    """Average a list of correlation dicts into a single curve, every curve counting the same.
 
-    Mirrors the legacy ``WizardFcsMerger.compute_average_correlations``: the
-    per-curve Suren weights are used only when more than one curve is merged,
-    the acquisition time is summed, and the count rate is duration-weighted.
+    The acquisition time is summed, and the count rate is weighted by duration.
     The uncertainty ``ey`` is the standard error of the mean, from the sample
-    standard deviation (n - 1) of the curves.
+    standard deviation (n - 1) of the curves; it is zero (unknown) for one curve.
+    ``repeats`` are the averaged curves themselves, one row each: neighbouring lags vary
+    together, which only they tell (:mod:`chisurf.core.fitting.repeats`).
+    Points without a positive lag (the zero-lag bin of a correlator) are left out.
     """
     taus: list[np.ndarray] = []
     cors: list[np.ndarray] = []
@@ -48,10 +49,13 @@ def compute_average_correlations(correlations: list[dict]) -> dict:
     else:
         ey = np.std(ys, axis=0, ddof=1) / np.sqrt(n_curves)
 
+    x = np.array(taus).mean(axis=0)
+    lag = x > 0.0
     return {
-        "x": np.array(taus).mean(axis=0)[1:],
-        "y": ys.mean(axis=0)[1:],
-        "ey": ey[1:],
+        "x": x[lag],
+        "y": ys.mean(axis=0)[lag],
+        "ey": ey[lag],
+        "repeats": ys[:, lag],
         "duration": acquisition_time,
         "count_rate": avg_count_rate,
     }
@@ -131,6 +135,8 @@ def save_mean_correlation(
     came out as an exact zero — the repeats agreed, which at long lags is
     common — are completed from the noise model, because a reader inverts this
     column into a fit weight and a zero there becomes an infinite weight.
+
+    The averaged curves go into the settings file (``repeats``); a fit takes its error bars from them.
     """
     import chisurf.core.fluorescence.fcs as _fcs
 
@@ -168,6 +174,9 @@ def save_mean_correlation(
             "unknown", note="Written without the settings that computed it: not reproducible."
         )
     )
+    repeats = np.asarray(correlation.get("repeats", ()), dtype=float)
+    if repeats.ndim == 2 and len(repeats) > 1:
+        record = {**record, "repeats": [[float(f"{v:.6g}") for v in row] for row in repeats]}
     return write_settings(filename, record)
 
 

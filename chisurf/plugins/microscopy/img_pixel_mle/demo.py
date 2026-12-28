@@ -93,17 +93,16 @@ def _image_stream():
     micro = np.asarray(scan.micro_times).astype(np.uint16).copy()
     channel = np.asarray(scan.routing_channels).astype(np.int8).copy()
     micro[photon], channel[photon] = _micro_and_channel(rng, tau_per_photon)
-    # The macro clock ticks once per laser pulse, as in a real T3 file: the phasor tool reads the
-    # modulation frequency from it (a tick of half a pixel dwell gave 0.1 MHz, every phasor at (1, 0)).
-    period_s = c["n_micro"] * c["micro_resolution_ns"] * 1e-9
-    pulses = round(0.5 * c["pixel_dwell_s"] / period_s)
+    # The scan counts half dwell times; a time-tagging file counts laser pulses, and every tool
+    # that needs the period of the laser (phasor, decay fit) takes it from that clock.
+    pulses_per_tick = 0.5 * c["pixel_dwell_s"] / _period_s()
     stream = tttrlib.TTTR(
-        np.asarray(scan.macro_times, dtype=np.uint64) * pulses,
+        np.floor(np.asarray(scan.macro_times) * pulses_per_tick).astype(np.uint64),
         micro,
         channel,
         np.asarray(scan.event_types, dtype=np.int8),
     )
-    _timing(stream.header, period_s)
+    _timing(stream.header)
     for name, value in (
         ("ImgHdr_LineStart", 1),
         ("ImgHdr_LineStop", 2),
@@ -116,9 +115,14 @@ def _image_stream():
     return stream
 
 
-def _timing(header, macro_resolution_s: float) -> None:
-    """Declare the clocks: macro tick, micro-time channel width and number of channels."""
-    header.set_macro_time_resolution(macro_resolution_s)
+def _period_s() -> float:
+    """The time between two laser pulses, which the micro-time channels cover."""
+    return DEMO["n_micro"] * DEMO["micro_resolution_ns"] * 1e-9
+
+
+def _timing(header) -> None:
+    """Declare the clocks: macro tick (one laser pulse), micro-time channel width and number."""
+    header.set_macro_time_resolution(_period_s())
     header.set_micro_time_resolution(DEMO["micro_resolution_ns"] * 1e-9)
     header.set_number_of_micro_time_channels(DEMO["n_micro"])
 
@@ -138,7 +142,7 @@ def _irf_stream():
     ).astype(np.int8)
     macro = np.arange(1, n + 1, dtype=np.uint64) * 3
     stream = tttrlib.TTTR(macro, micro, channel, np.zeros(n, dtype=np.int8))
-    _timing(stream.header, 1.0e-7)
+    _timing(stream.header)
     return stream
 
 

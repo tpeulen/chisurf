@@ -110,7 +110,11 @@ class TCSPCReader(ExperimentReader):
         # The excitation period the reader knows (its repetition rate), in ns:
         # a periodic decay model needs it, and a default of some other laser's
         # is a systematically wrong fit.
-        period = self._excitation_period_ns()
+        try:
+            recorded = (data_group[0].meta_data or {}).get("excitation_period_ns")
+        except Exception:
+            recorded = None
+        period = recorded or self._excitation_period_ns()
         if period is not None:
             group_meta.setdefault("excitation_period_ns", period)
 

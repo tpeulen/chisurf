@@ -152,7 +152,8 @@ class Photons:
 
         stream = None
         for filename in filenames:
-            part = open_tttr(filename, reading_routine)
+            # the first stream is extended: not the handle every other reader of the file holds
+            part = open_tttr(filename, reading_routine, cache=len(filenames) == 1)
             if stream is None:
                 stream = part
             else:

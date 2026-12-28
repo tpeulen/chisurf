@@ -14,6 +14,7 @@
   "Correlation"
  ],
  "entrypoints": {
+  "cli": "fcs-correlate=chisurf.plugins.fcs.fcs_correlator.cli:cli",
   "emtk": "chisurf.plugins.fcs.fcs_correlator.gui.app:make_app"
  },
  "optional_requires": {

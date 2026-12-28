@@ -7,6 +7,7 @@ import pathlib
 import click
 
 from chisurf.core.cli.support import BurstTableParam, explicit_options
+from chisurf.core.fluorescence.burst.streams import FretPairMissing
 from chisurf.core.fluorescence.detector_names import ACCEPTOR, DONOR
 from chisurf.plugins.burst.burst_h2mm.api.models import H2mmSettings, StreamSettings
 from chisurf.plugins.burst.burst_h2mm.backend.services import (
@@ -96,7 +97,7 @@ def cli():
     help="µs-ALEX: fold the laser alternation out of the arrival times (no effect on PIE/TCSPC).",
 )
 @click.option("--output", "-o", type=click.Path(), help="Output directory (default <folder>/h2mm)")
-@plain_errors()
+@plain_errors(FretPairMissing)
 def compute(
     analysis_folder,
     file_type,

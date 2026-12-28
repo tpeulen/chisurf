@@ -28,6 +28,9 @@ def load_vector(
             else:
                 data = tttrlib.TTTR(str(path))
 
+            from chisurf.plugins.core.formats.photon_views import photons_only
+
+            data = photons_only(data)
             header = data.get_header()
             n_tac = header.number_of_micro_time_channels
             hist = np.zeros(n_tac, dtype=np.float64)

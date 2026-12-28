@@ -228,7 +228,7 @@ def settings_from_setup(setup: dict) -> dict:
         return [(a, b) for a, b in intersections if a < b]
 
     if prompt:
-        acceptor = result.get("acceptor_channels", [1, 9])
+        acceptor = result.get("acceptor_channels", [])
         names = pair["names"]
         donor_gates: dict[int, list] = {}
         for role, name in zip(("donor", "acceptor"), names):

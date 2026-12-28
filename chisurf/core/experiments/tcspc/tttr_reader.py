@@ -153,6 +153,10 @@ class TCSPCTTTRReader(TCSPCReader):
 
         return load_view_spec(_VIEW_JSON)
 
+    def _excitation_period_ns(self) -> typing.Optional[float]:
+        """The period the file names; the settings' repetition rate is not this file's."""
+        return (getattr(self, "_recorded", None) or {}).get("excitation_period_ns")
+
     def _get_channels(self) -> typing.Tuple[int, ...]:
         """Return the sorted tuple of routing channel numbers.
 
@@ -253,14 +257,24 @@ class TCSPCTTTRReader(TCSPCReader):
         """
         routine = getattr(self, "reading_routine", None)
         if routine:
-            tttr = self._open_tttr(filename, routine)
+            tttr = self._open_tttr(filename, routine, markers=False)
         else:
-            tttr = self._open_tttr(filename)
+            tttr = self._open_tttr(filename, markers=False)
         # Save header JSON for later metadata display (avoids re-reading the file)
         try:
             self._tttr_header_json = tttr.header.json
         except Exception:
             self._tttr_header_json = ""
+        from chisurf.plugins.core.formats.micro_time import acquisition_time_s, excitation_period_ns
+
+        self._recorded = {
+            key: value
+            for key, value in (
+                ("excitation_period_ns", excitation_period_ns(tttr)),
+                ("acquisition_time_s", acquisition_time_s(tttr)),
+            )
+            if value is not None
+        }
         coarsening = self._get_micro_time_coarsening()
         shift = self._get_micro_time_shift()
         ys, xs = [], []
@@ -406,7 +420,8 @@ class TCSPCTTTRReader(TCSPCReader):
             return chisurf.core.data.DataGroup([])
         t = t[:last]
         fn, _ = os.path.splitext(filename)
-        meta_data = {}
+        # The laser's period and the recording time are the file's: a fit takes them from the curve.
+        meta_data = dict(getattr(self, "_recorded", None) or {})
         hdr = getattr(self, "_tttr_header_json", "")
         if hdr:
             meta_data["tttr_header_json"] = hdr
@@ -423,6 +438,8 @@ class TCSPCTTTRReader(TCSPCReader):
             ch_text = ",".join(str(int(c)) for c in chs)
             name = f"{fn}_ch({ch_text})" + (f" {label}" if label else "")
             curve_meta = dict(meta_data)
+            if label:
+                curve_meta["polarization"] = label.lower()
             table = tables[curves.index(curve)] if curves.index(curve) < len(tables) else None
             if table is not None:
                 lin = np.ones(last)
@@ -440,15 +457,11 @@ class TCSPCTTTRReader(TCSPCReader):
             )
             data_set.filename = filename
             data_sets.append(data_set)
-        data_group: chisurf.core.data.DataGroup[chisurf.core.data.DataCurve]
-        if len(data_sets) > 1:
-            # Stacked VV, VH: the structure the VV/VH CSV reader and the
-            # simulator produce, so a fit over it takes vv/vh by position.
-            data_group = chisurf.core.data.DataCurveGroup(
-                data_sets, experiment=self.experiment, data_reader=self
-            )
-        else:
-            data_group = chisurf.core.data.DataGroup(data_sets)
+        # One decay, or VV and VH stacked: the structure the text readers and the simulator produce
+        # (a fit over a pair takes VV and VH by position).
+        data_group = chisurf.core.data.DataCurveGroup(
+            data_sets, experiment=self.experiment, data_reader=self
+        )
         if vh_chs:
             self._annotate_anisotropy_calibration(data_group)
         data_group.data_reader = self

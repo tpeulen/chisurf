@@ -619,7 +619,7 @@ def get_curve(
             "diffusion_coefficients": {
                 "type": "array",
                 "items": {"type": "number"},
-                "description": "Translational diffusion coefficients (um^2/ms) for each species. Default is [50.0].",
+                "description": "Translational diffusion coefficients (um^2/s, as in the FCS models) for each species. Default is [50.0].",
             },
             "lifetimes": {
                 "type": "array",
@@ -656,6 +656,8 @@ def simulate_tttr_and_correlate(
     import numpy as np
     import tttrlib
 
+    from chisurf.core.fluorescence.fcs import noise
+    from chisurf.core.fluorescence.fcs.correlate import lag_ticks
     from chisurf.core.fluorescence.fcs.simulate import simulate_lifetime_fcs
 
     context.ensure_experiments()
@@ -666,9 +668,11 @@ def simulate_tttr_and_correlate(
     try:
         sim = simulate_lifetime_fcs(
             lifetimes_ns=tau_vals,
-            diffusion_um2_ms=d_vals,
+            diffusion_um2_ms=[d * 1.0e-3 for d in d_vals],
             n_photons=n_phot,
             seed=int(seed),
+            beam_waist_um=0.25,  # the focus the FCS models start with, w_r = 250 nm
+            population=[30.0 / len(d_vals)] * len(d_vals),  # about one molecule in the focus
         )
     except Exception as error:
         raise ToolError(f"TTTR simulation failed: {error}") from error
@@ -678,10 +682,15 @@ def simulate_tttr_and_correlate(
         correlator.set_macrotimes(sim.macro_times, sim.macro_times)
         w = np.ones(len(sim.macro_times), dtype=np.float64)
         correlator.set_weights(w, w)
-        x = correlator.x_axis * sim.macro_time_resolution_s
-        y = correlator.correlation
-        valid = x > 0
+        # The lag axis of every ChiSurf curve is in ms, one lag per bin the correlator filled.
+        lag = lag_ticks(correlator.x_axis, correlator.method)
+        x = lag * sim.macro_time_resolution_s * 1.0e3
+        y = np.asarray(correlator.correlation, dtype=float)[: lag.size]
+        duration = float(sim.macro_times[-1]) * sim.macro_time_resolution_s
+        valid = (x > 0) & (x < duration * 1.0e2)  # a tenth of the measurement
         x, y = x[valid], y[valid]
+        rate = len(sim.macro_times) / duration / 1.0e3  # kHz
+        ey = noise(x, y, measurement_duration=duration, mean_count_rate=rate)
     except Exception as error:
         raise ToolError(f"correlation failed: {error}") from error
 
@@ -694,9 +703,9 @@ def simulate_tttr_and_correlate(
     csv_path = pathlib.Path(context.working_directory) / name_clean
     try:
         with open(csv_path, "w", encoding="utf-8") as f:
-            f.write("# Lag_s,Correlation,Error\n")
-            for xi, yi in zip(x, y):
-                f.write(f"{xi:.8e},{yi:.8e},0.01\n")
+            f.write("# Lag_ms,Correlation,Error\n")
+            for xi, yi, ei in zip(x, y, ey):
+                f.write(f"{xi:.8e},{yi:.8e},{ei:.8e}\n")
     except Exception as error:
         raise ToolError(f"failed to write correlation curve to {csv_path}: {error}") from error
 

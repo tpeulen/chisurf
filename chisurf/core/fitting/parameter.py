@@ -7,6 +7,7 @@ import chisurf.core.settings
 import chisurf.core.support.decorators
 from chisurf import typing
 from chisurf.core import base, parameter
+from chisurf.core.fitting.result_mark import ResultMark
 
 
 class FittingParameter(chisurf.core.parameter.Parameter):
@@ -28,6 +29,11 @@ class FittingParameter(chisurf.core.parameter.Parameter):
     >>> float(p)
     2.5
     """
+
+    #: The run the stored error estimate and the stored scan belong to
+    #: (:mod:`chisurf.core.fitting.result_mark`); ``None``: not tied to one.
+    _error_mark: ResultMark | None = None
+    _scan_mark: ResultMark | None = None
 
     def __init__(
         self,
@@ -103,26 +109,49 @@ class FittingParameter(chisurf.core.parameter.Parameter):
         """Return the stored parameter scan values and chi² curve.
 
         The return value is a pair ``(values, chi2s)`` or ``(None, None)``
-        if no scan has been performed yet.
+        if no scan has been performed yet, or none under the present conditions.
         """
+        if not self._holds(self._scan_mark):
+            return None, None
         return self._values, self._chi2s
 
     @parameter_scan.setter
     def parameter_scan(self, v: typing.Tuple[np.ndarray, np.ndarray]):
         """Store the parameter scan values and chi² curve."""
         self._values, self._chi2s = v
+        self._scan_mark = None
+
+    @staticmethod
+    def _holds(mark: ResultMark | None) -> bool:
+        """Whether a stored number is reported: unmarked, or its conditions still hold."""
+        return mark is None or mark.current
+
+    def mark_error(self, mark: ResultMark | None) -> None:
+        """Tie the stored error estimate to the run *mark* stands for."""
+        self._error_mark = mark
+
+    def mark_scan(self, mark: ResultMark | None) -> None:
+        """Tie the stored scan to the conditions *mark* stands for."""
+        self._scan_mark = mark
+
+    def forget_error(self) -> None:
+        """Drop the stored error estimate (a new run is about to set it, or not)."""
+        self._error_estimate = None
+        self._error_mark = None
 
     @property
     def error_estimate(self) -> float:
         """One-sigma error estimate associated with the parameter.
 
         If the parameter is linked, the error estimate of the link target is
-        returned. If no estimate has been computed yet, ``NaN`` is returned.
+        returned. ``NaN`` is returned when no estimate has been computed, and
+        when the data, the range, a setting or a fitted value changed since it
+        was: an error bar belongs to the fit that made it.
         """
         if self.is_linked and self._link is not None:
             return getattr(self._link, "error_estimate", float("nan"))
         else:
-            if isinstance(self._error_estimate, float):
+            if isinstance(self._error_estimate, float) and self._holds(self._error_mark):
                 return self._error_estimate
             else:
                 return float("nan")
@@ -131,16 +160,18 @@ class FittingParameter(chisurf.core.parameter.Parameter):
     def error_estimate(self, v: float):
         """Set the stored error estimate (in the same units as ``value``)."""
         self._error_estimate = v
+        self._error_mark = None
 
     @property
     def scan_result(self) -> typing.Union[typing.Dict, None]:
-        """Return the full result dict from the last smart scan, or None."""
-        return self._scan_result
+        """Return the full result dict from the last smart scan, or None (none, or outdated)."""
+        return self._scan_result if self._holds(self._scan_mark) else None
 
     @scan_result.setter
     def scan_result(self, v: typing.Dict):
         """Store the full result dict from a smart scan."""
         self._scan_result = v
+        self._scan_mark = None
 
     def scan(
         self, fit: chisurf.core.fitting.fit.Fit, rel_range: float | None = None, **kwargs

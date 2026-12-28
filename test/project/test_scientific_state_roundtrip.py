@@ -377,4 +377,7 @@ def test_reaction_network_survives_two_file_loops_and_edits(tmp_path):
         np.testing.assert_allclose(fit.model.y, expected, rtol=1e-12, atol=1e-12)
         fit.model.rates[0].value *= 1.2
         fit.model.update()
+        fit.check_results()
+        assert np.isnan(fit.model.rates[0].error_estimate), "the error belongs to the old value"
+        fit.model.rates[0].error_estimate = 0.13
         assert not np.allclose(expected, fit.model.y)

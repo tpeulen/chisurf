@@ -232,7 +232,9 @@ def test_phasor_frames_movie_is_a_gs_stack():
     g, s = vm.g_frames(), vm.s_frames()
     assert g is not None and s is not None
     assert g.ndim == 3 and g.shape[0] > 1 and g.shape == s.shape
-    assert np.all(np.isfinite(g)) and np.all(np.isfinite(s))
+    # NaN where a frame has too few photons, never tttrlib's marker (-1, -1)
+    assert np.array_equal(np.isnan(g), np.isnan(s)) and np.isfinite(g).any()
+    assert not np.any((g == -1.0) & (s == -1.0))
     # the phasor-plot movie source: one density per frame, same frame count.
     dens = vm.phasor_histogram_frames(bins=64)
     assert dens is not None and dens.shape == (g.shape[0], 64, 64)
