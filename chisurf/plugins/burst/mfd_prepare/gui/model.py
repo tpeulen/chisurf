@@ -42,12 +42,13 @@ class MfdPrepareModel:
         """Take *path* -- a burst run (``m000.pto/<run>``, from the workspace), or a legacy folder or
         ``.bur`` table -- as what to prepare; False if it is none of them."""
         from chisurf.plugins.burst.workspace_io import is_burst_source
+        from chisurf.plugins.core.formats.address import canonical_address
 
         p = Path(str(path))
         if not (is_burst_source(p) or p.is_file()):
             self.status_text = f"Error: not a burst run: {path}"
             return False
-        self.folder = str(p)
+        self.folder = canonical_address(p)
         self.status_text = f"Burst run: {p.name}. Press Prepare."
         return True
 
