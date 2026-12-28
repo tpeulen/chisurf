@@ -85,6 +85,9 @@ Corrected calculations. A result computed before differs by the amount given.
 - **Parameters that the data do not determine** have no error bar. They had one without meaning.
 - **FCS: diffusion times of the correlator's curves** were 3.8 % too small. The lag time is the middle
   of its bin now, not the lower edge.
+- **G factor of a reference dye that rotates slowly.** The tail began while the dye was still polarised. For a dye like
+  Alexa 647 (lifetime 1.15 ns, rotation 1 ns) G came out 7 % too large; it is now 2 to 3 % too large. With a rotation of
+  0.6 ns, 2 % became about 1 %. Dyes that have depolarised by then keep their G.
 - **FCS correlation with the method `laurence`** (the default of the FCS Correlator and of `csc fcs-correlate`): the
   curve of light without correlation fell below 1 at long lags, and a fit read this as slower diffusion. The denser the
   sample and the shorter the measurement, the more. Simulated photons, 50 µm²/s, 12 s in 6 parts: with 20 molecules in

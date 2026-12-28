@@ -8,10 +8,10 @@ description: Open, resolved and withdrawn defects with their measurement, owner 
 
 status: open — in libphacq (`modules/core/src/spc_writer.cpp`, `ptu_writer.cpp`); the library is not in ChiSurf's installers.
 
-Both writers ignore what `fwrite`, `fseek` and `fclose` return, during the measurement and when the header is written at
-the end. On a full disk or a lost network drive the file ends early or has a wrong number of records, and the
-measurement goes on as if all was well. Found by reading the code, not measured. tttrlib's writers had the same fault;
-there it is repaired.
+`SpcWriter` ignores every failed write; `PtuWriter` reports a failed block during the measurement, but not a failure in
+the last small block, in the header numbers or in `fclose`. So on a full disk or a lost network drive an `.spc` file ends
+early without a message, and a `.ptu` file can lose its last block and its numbers. Measured with `/dev/full` at d48047c
+with 500, 60 000 and 200 000 photons. tttrlib's writers had the same fault; there it is repaired.
 
 **Where to pick this up.**
 
