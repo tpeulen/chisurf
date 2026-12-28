@@ -89915,6 +89915,14 @@ s (κ): structure parameter (z0 / w0)</source>
             <source>0:4095</source>
             <translation>0:4095</translation>
         </message>
+        <message>
+            <source>e.g. 0:100;200:300</source>
+            <translation>z. B. 0:100;200:300</translation>
+        </message>
+        <message>
+            <source>e.g. 50:150;250:350</source>
+            <translation>z. B. 50:150;250:350</translation>
+        </message>
     </context>
     <context>
         <name>SimulationSetup</name>
