@@ -27,6 +27,7 @@ analysis. The {doc}`guides </guides/index>` and the
 what_chisurf_is
 choosing_a_path
 first_hour
+browser_version
 ```
 
 ## The methods in brief

@@ -31,6 +31,9 @@ Download the installer for your system from the
 Start ChiSurf. A splash window shows the version and the stage of the start;
 it closes when the main window has been drawn.
 
+To look at ChiSurf without installing it, open it in the browser:
+{doc}`browser_version` says what it can do there.
+
 If the program does not start or an example fails, let the installation test
 itself: one command in a terminal checks the packages, all examples, a saved
 project and two fits with known answers in about a minute
