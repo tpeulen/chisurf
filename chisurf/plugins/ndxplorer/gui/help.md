@@ -9,10 +9,10 @@ A burst run or a table of the Datasets, or a file opened in ndX itself: burst fo
 ## Steps
 
 1. Open the data: **File → Open**, or *Open in…* on a row of the Datasets.
-2. Choose the [x and y column](chisurf:tool/ndxplorer#x_name). **Weighting** colours by a third column.
+2. Choose the [x and y column](chisurf:tool/ndxplorer#x_name). **1D bins** sets the bins of the histogram beside the map, **2D bins** those of the map. **Weight** counts each burst with the value of a third column instead of once.
 3. Press [Contrast](chisurf:tool/ndxplorer#auto_contrast) so that weak populations become visible beside strong ones.
 4. Drag a rectangle on the [map](chisurf:tool/ndxplorer#map) to select a population. The histograms at the margins then show the selected bursts only.
-5. Save the selection, or write the burst ids, under [Selection](chisurf:tool/ndxplorer#Selection.fold). To analyse only these bursts, right-click the map and choose **Send selection to**: FCS, decay, PDA or PCH.
+5. Keep it under [Selection](chisurf:tool/ndxplorer#Selection.fold): **Save…** writes the gates to a file and **Load…** reads them again, **Burst IDs…** writes the numbers of the selected bursts, **Clear** removes every gate. To analyse only these bursts, right-click the map and choose **Send selection to**: FCS, decay, PDA or PCH.
 
 ## Results
 

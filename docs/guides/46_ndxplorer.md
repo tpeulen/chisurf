@@ -142,7 +142,7 @@ The readout under the controls names the slice and the number of points in it.
 
 Playback is a gate like any other, so every other panel follows it: the marginals,
 the 2-D map, a Gaussian fit and a curve fit all see only the surviving points. A
-selection added with **select** (in the *z axis* panel) while a slice is on screen records that slice
+selection added with **Select** (in the *z axis* panel) while a slice is on screen records that slice
 as part of the gate, so it keeps meaning the same thing after the playback moves
 on.
 
