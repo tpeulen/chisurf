@@ -1,17 +1,14 @@
-"""FRET models described by BFF, against the classic ChiSurf FRET models.
+"""FRET models described by BFF, against the same decays written out with numpy.
 
-Each family is a donor lifetime spectrum quenched over a distance
-distribution, through the same instrument as a lifetime fit. The contract is
-the classic model's curve at the same numbers for Gaussian and discrete
-distances. The classic models are gone; their curves at these numbers are in
-``data/classic_tcspc_reference.json``, recorded before they were removed. The
-chain models were wrong there (a sign, a missing R^2, a donor-only fraction
-that was none): they are held against the published densities, written out here.
+Each family is a donor lifetime spectrum quenched over a distance distribution,
+through the same instrument as a lifetime fit. Until December 2026 the curves of
+ChiSurf's classic models, recorded before those were removed, were the reference.
+The axis here is 256 channels of 50 ps, longer than the 12.5 ns between two pulses,
+and the classic models had the light of the earlier pulses 5 channels too early there.
 """
 
 from __future__ import annotations
 
-import json
 import math
 import pathlib
 
@@ -22,10 +19,6 @@ import chisurf.core.curve
 import chisurf.core.data
 import chisurf.core.fitting.fit as fitting
 from chisurf.core.models.description import for_family
-
-CLASSIC = json.loads(
-    (pathlib.Path(__file__).parent / "data" / "classic_tcspc_reference.json").read_text()
-)["fret"]
 
 N = 256
 DT = 0.05
@@ -85,8 +78,60 @@ def _view(family, structure, values, scalars=None):
     return model
 
 
-def _assert_same(classic, view):
-    np.testing.assert_allclose(np.asarray(view.y), np.asarray(classic), rtol=1e-9, atol=1e-9)
+CHANNELS = round(PERIOD / DT)
+R0, TAU0, TAU_D, X_DONLY = 52.0, 4.0, 3.8, 0.15
+#: the distance axis of the FRET families, and the orientation factor they start with
+AXIS = np.geomspace(1.0, 130.0, 96)
+KAPPA2 = 0.66667
+
+
+def _response():
+    """The response as the light of one period, of unit sum."""
+    response = np.zeros(CHANNELS)
+    np.add.at(response, np.arange(N) % CHANNELS, _irf())
+    return response / response.sum()
+
+
+def _law(amplitudes, lifetimes):
+    """The light *k* channels after the pulse, with that of all earlier pulses.
+
+    The integral over the time since a channel of the response is the trapezoid
+    rule: the channel of the pulse itself counts half.
+    """
+    amplitudes, lifetimes = np.ravel(amplitudes), np.ravel(lifetimes)
+    k = np.arange(CHANNELS)
+    law = np.zeros(CHANNELS)
+    for part in np.array_split(np.arange(lifetimes.size), lifetimes.size // 4096 + 1):
+        q = np.exp(-DT / lifetimes[part])[:, None]
+        law += amplitudes[part] @ (
+            np.where(k == 0, 0.5, 1.0) * q**k + q ** (CHANNELS + k) / (1.0 - q**CHANNELS)
+        )
+    return DT * law
+
+
+def _counts(law):
+    """n0 (response * decay + scatter response) + background, at the numbers of ``_view``."""
+    lag = (np.arange(CHANNELS)[:, None] - np.arange(CHANNELS)[None, :]) % CHANNELS
+    return 5000.0 * np.resize(law[lag] @ _response() + 0.01 * _response(), N) + 2.0
+
+
+def _gaussian(mean, sigma):
+    p = np.exp(-0.5 * ((AXIS - mean) / sigma) ** 2)
+    return p / p.sum()
+
+
+def _transfer_rate(r, kappa2=KAPPA2):
+    return 1.5 * kappa2 / TAU0 * (R0 / np.asarray(r)) ** 6
+
+
+def _quenched(p, rates):
+    """Amplitudes and lifetimes: 85 % quenched donors and 15 % without an acceptor."""
+    amplitudes = np.append((1.0 - X_DONLY) * np.ravel(p), X_DONLY)
+    return amplitudes, 1.0 / (1.0 / TAU_D + np.append(np.ravel(rates), 0.0))
+
+
+def _assert_same(expected, view, rtol=1e-9):
+    np.testing.assert_allclose(np.asarray(view.y), expected, rtol=rtol)
 
 
 def test_gaussian_distances():
@@ -104,9 +149,11 @@ def test_gaussian_distances():
             "distance.amplitude.1": 0.4,
         },
     )
-    _assert_same(CLASSIC["gaussian"], view)
+    p = 0.6 * _gaussian(41.0, 5.0) + 0.4 * _gaussian(62.0, 9.0)
+    amplitudes, lifetimes = _quenched(p, _transfer_rate(AXIS))
+    _assert_same(_counts(_law(amplitudes, lifetimes)), view)
     outputs = {p.name: p.value for p in view.parameters_all if getattr(p, "is_output", False)}
-    assert outputs["E"] == pytest.approx(CLASSIC["gaussian_efficiency"], rel=1e-9)
+    assert outputs["E"] == pytest.approx(1.0 - amplitudes @ lifetimes / TAU_D, rel=1e-9)
 
 
 def test_discrete_distances():
@@ -120,7 +167,7 @@ def test_discrete_distances():
             "distance.amplitude.1": 0.3,
         },
     )
-    _assert_same(CLASSIC["discrete"], view)
+    _assert_same(_counts(_law(*_quenched([0.7, 0.3], _transfer_rate([45.0, 60.0])))), view)
 
 
 def _worm_like_chain(r, contour, persistence):
@@ -213,7 +260,8 @@ def test_a_fret_model_can_be_mixed():
 
 @pytest.mark.parametrize("polarization, code", [("vv", 1), ("vh", 2)])
 def test_a_polarized_fret_decay(polarization, code):
-    reference = CLASSIC["polarized"][polarization]
+    """The detectors see f (1 + (2 - 3 l1) r) and f (1 - (1 - 3 l2) r) / G."""
+    r0, rho, g, l1, l2 = 0.38, 2.0, 1.3, 0.00308, 0.00368
     view = _view(
         "tcspc_fret_gaussian",
         None,
@@ -222,21 +270,36 @@ def test_a_polarized_fret_decay(polarization, code):
             "distance.sigma.0": 6.0,
             "distance.shape.0": 0.0,
             "distance.amplitude.0": 1.0,
-            "anisotropy.r0": 0.38,
-            "anisotropy.g": 1.3,
-            "anisotropy.l1": reference["l1"],
-            "anisotropy.l2": reference["l2"],
-            "rotation.amplitude.0": reference["b0"],
-            "rotation.time.0": reference["rho0"],
+            "anisotropy.r0": r0,
+            "anisotropy.g": g,
+            "anisotropy.l1": l1,
+            "anisotropy.l2": l2,
+            "rotation.amplitude.0": r0,
+            "rotation.time.0": rho,
         },
         scalars={"polarization": code},
     )
-    _assert_same(reference["y"], view)
+    amplitudes, lifetimes = _quenched(_gaussian(44.0, 6.0), _transfer_rate(AXIS))
+    total = _law(amplitudes, lifetimes)
+    difference = r0 * _law(amplitudes, 1.0 / (1.0 / lifetimes + 1.0 / rho))
+    if polarization == "vv":
+        light = total + (2.0 - 3.0 * l1) * difference
+    else:
+        light = (total - (1.0 - 3.0 * l2) * difference) / g
+    _assert_same(_counts(light), view)
 
 
 def test_static_isotropic_orientation_factors():
-    """ChiSurf's 'slow' orientation mode, on its exact path: every (distance, kappa^2) pair."""
-    reference = CLASSIC["static_isotropic"]
+    """ChiSurf's 'slow' orientation mode: every molecule keeps the kappa^2 it has.
+
+    For random directions of the dipoles kappa^2 is c^2 (1 + 3 x^2), with c and x
+    uniform between 0 and 1.
+    """
+    c, x = np.meshgrid((np.arange(300) + 0.5) / 300, (np.arange(30) + 0.5) / 30)
+    kappa2 = (c**2 * (1.0 + 3.0 * x**2)).ravel()
+    p = np.repeat(_gaussian(47.0, 6.0) / kappa2.size, kappa2.size)
+    rates = _transfer_rate(AXIS[:, None], kappa2[None, :])
+    expected = _counts(_law(*_quenched(p, rates)))
     view = _view(
         "tcspc_fret_gaussian",
         None,
@@ -248,7 +311,7 @@ def test_static_isotropic_orientation_factors():
         },
         scalars={"static_orientation": 1.0, "kappa2_bins": 0.0},
     )
-    _assert_same(reference, view)
+    _assert_same(expected, view, rtol=2e-4)
     # Binned by apparent distance, the curve moves by less than the noise of any decay.
     binned = _view(
         "tcspc_fret_gaussian",
@@ -261,13 +324,17 @@ def test_static_isotropic_orientation_factors():
         },
         scalars={"static_orientation": 1.0, "kappa2_bins": 512.0},
     )
-    np.testing.assert_allclose(np.asarray(binned.y), np.asarray(reference), rtol=2e-3)
+    _assert_same(expected, binned, rtol=2e-3)
 
 
-@pytest.mark.parametrize("mode, rtol", [(1.0, 1e-9), (0.0, 1e-6)])
-def test_pddem(mode, rtol):
-    """Energy migration A <-> B through the one transfer-kinetics implementation."""
-    reference = CLASSIC["pddem"]
+@pytest.mark.parametrize("mode", [1.0, 0.0], ids=["regularised", "exact"])
+def test_pddem(mode):
+    """Energy migration A <-> B: the two excited states and their 2 x 2 matrix of rates.
+
+    A site is empty in 10 % (A) and 5 % (B) of the cases, so a molecule with light carries
+    one dye alone or both. The pulse excites A and B 9 to 1, and the detector
+    sees 0.2 of A's light and 0.8 of B's.
+    """
     view = _view(
         "tcspc_pddem",
         None,
@@ -289,13 +356,49 @@ def test_pddem(mode, rtol):
         },
         scalars={"transfer_mode": mode},
     )
-    np.testing.assert_allclose(
-        np.asarray(view.y), np.asarray(reference["chisurf"]), rtol=rtol, atol=1e-9
-    )
-    # alpha, as the classic group reported it: each chromophore's emission share.
+    excited, seen = np.array([0.9, 0.1]), np.array([0.2, 0.8])
+    decay_rates = np.array([1.0 / 1.2, 1.0 / TAU_D])
+    alone_a, alone_b = np.array([0.1 * 0.95, 0.05 * 0.9]) / (1.0 - 0.1 * 0.05)
+    amplitudes = list(np.array([alone_a, alone_b]) * excited * seen)
+    lifetimes = list(1.0 / decay_rates)
+    for p, k in zip(_gaussian(45.0, 6.0), _transfer_rate(AXIS)):
+        kinetics = np.array([[-k, 0.3 * k], [k, -0.3 * k]]) - np.diag(decay_rates)
+        eigenvalues, modes = np.linalg.eig(kinetics)
+        weights = (seen @ modes) * np.linalg.solve(modes, excited)
+        amplitudes += list((1.0 - alone_a - alone_b) * p * weights)
+        lifetimes += list(-1.0 / eigenvalues)
+    _assert_same(_counts(_law(amplitudes, lifetimes)), view, rtol=1e-7)
+    # The share of each chromophore in the light the detector sees.
     outputs = {p.name: p.value for p in view.parameters_all if getattr(p, "is_output", False)}
-    assert outputs["share of A in the emission"] == pytest.approx(reference["alpha_a"], rel=1e-15)
-    assert outputs["share of B in the emission"] == pytest.approx(reference["alpha_b"], rel=1e-15)
+    assert outputs["share of A in the emission"] == pytest.approx(0.2, rel=1e-12)
+    assert outputs["share of B in the emission"] == pytest.approx(0.8, rel=1e-12)
+
+
+def _acceptor_density_law(dimension, periodic):
+    """The light a channel collects *k* channels after the one that excited it.
+
+    Light and pulse are spread evenly over their channels, so that lag k is the integral of
+    the decay times 1 - |t / DT - k|. The donor without acceptors has the trapezoid rule, as
+    every lifetime model; what the acceptors take away has an infinite slope at t = 0 and is
+    integrated over u = t^(1/6), in which it is smooth.
+    """
+    channels = np.arange(CHANNELS if periodic else N)
+    node, weight = np.polynomial.legendre.leggauss(24)
+    edges = (np.append(channels, channels.size) * DT) ** (1.0 / 6.0)
+    half = 0.5 * np.diff(edges)[:, None]
+    u = edges[:-1, None] + half * (node + 1.0)
+    taken = np.zeros_like(u)
+    for start in np.arange(21 if periodic else 1) * PERIOD:
+        since = start + u**6
+        factor = -math.gamma(1.0 - dimension / 6.0) * 0.8 * (since / TAU0) ** (dimension / 6.0)
+        taken += np.exp(-since / TAU_D) * np.expm1(factor)
+    taken *= half * weight * 6.0 * u**5
+    into = u**6 / DT - channels[:, None]
+    lost, late = (taken * (1.0 - into)).sum(axis=1), (taken * into).sum(axis=1)
+    if periodic:
+        return _law(1.0, TAU_D) + lost + np.roll(late, 1)
+    donor = DT * np.where(channels == 0, 0.5, 1.0) * np.exp(-channels * DT / TAU_D)
+    return donor + lost + np.append(0.0, late[:-1])
 
 
 @pytest.mark.parametrize("dimension", [1, 2, 3])
@@ -303,65 +406,37 @@ def test_pddem(mode, rtol):
 def test_acceptor_density(dimension, periodic):
     """A donor quenched by acceptors at a density in 1, 2 or 3 dimensions.
 
-    The parameters reach the model as the lifetime models have them: counts are
-    n0 (IRF * decay + scatter IRF) + background, with an IRF of unit sum and the
-    decay per channel, over the earlier pulses when the excitation is periodic.
-    Until December 2026 this test compared with the curves of ChiSurf's classic
-    model, which had no light before the rising edge and took the decay at the
-    start of each channel; IMP.bff's tests check the decay itself.
+    I(t) = exp(-t / tau) exp(-Gamma(1 - d/6) C/C0 (t / tau0)^(d/6)) of the donor, for
+    C/C0 = 0.8, tau0 = 4 ns. Counts are n0 (IRF * decay + scatter IRF) + background with an
+    IRF of unit sum, over the earlier pulses when the excitation is periodic. Until
+    December 2026 this test compared with the curves of ChiSurf's classic model, which had
+    no light before the rising edge and took the decay at the start of each channel.
     """
-    import IMP.bff as bff
-
     view = _view(
         "tcspc_fret_acceptor_density",
         f"tcspc_fret_acceptor_density.dimensions.{dimension}",
         {"acceptor.c_over_c0": 0.8, "fret.tau0": 4.0},
         scalars={"periodic_excitation": 1.0 if periodic else 0.0},
     )
-    period = round(PERIOD / DT)
-    decay = np.asarray(
-        bff.acceptor_density_channels(
-            [1.0, 3.8], N, DT, 4.0, 0.8, dimension, PERIOD if periodic else 0.0
-        )
-    )
-    irf = _irf() / _irf().sum()
-    lag = np.arange(N)[:, None] - np.arange(N)[None, :]
+    law = _acceptor_density_law(dimension, periodic)
     if periodic:
-        lag = np.where(lag < 0, lag + period, lag)
-    fluorescence = (np.where(lag >= 0, decay[np.maximum(lag, 0)], 0.0) * irf[None, :]).sum(axis=1)
-    np.testing.assert_allclose(
-        np.asarray(view.y), 5000.0 * (fluorescence + 0.01 * irf) + 2.0, rtol=1e-9
-    )
+        expected = _counts(law)
+    else:
+        irf = _irf() / _irf().sum()
+        expected = 5000.0 * (np.convolve(irf, law)[:N] + 0.01 * irf) + 2.0
+    # from lag 8 on IMP.bff takes the decay and its second difference instead of the integral
+    _assert_same(expected, view, rtol=1e-6)
 
 
 def test_a_structure_ensemble():
     """FRET against the accessible volumes of two structures at equal fractions.
 
-    ChiSurf's classic structure model is replaced; its curve at these numbers was
-    stored before, and regenerated when the labels took FPS's AV defaults (IMP.bff
-    51a31f831: radius 3.5 Å, grid 0.9 Å, FPS's first linker step). At the classic
-    settings (radius 4 Å, grid 0.5 Å) the new search stays within 0.52 % of the classic
-    curve (data/fret_structure_reference.json). Regenerated again 2026-10-12 when the AV
-    search became FPS's link search (IMP.bff e4a3e2b9d; at most 0.85 % per channel, the
-    replaced curve kept under ``_previous``), and again the same day when the AV obstacle
-    radii took IMP.bff 3b1751b7e's declared radius scale 0.84 (at most 0.41 % per channel),
-    and once more when BasicAV's obstacles became IMP's radii by residue and atom name times
-    that scale instead of the reader's radius column (IMP.bff 113a0b1d6; at most 0.48 % per
-    channel, and no longer dependent on whether IMP is linked). Regenerated 2026-10-26 when IMP.bff's
-    seeded draws became platform-independent (imp.bff 924be7949): a different 50,000-pair sample,
-    at most 8.5e-4 per channel (Monte Carlo noise); macOS and Linux now give the same curve.
-    Regenerated 2026-12-25: BasicAV's points lie on IMP.bff's grid (b641e4c44), and the default link
-    search is "fast" (imp.bff b9f3676c7); undoing both gives the replaced curve to 1e-9.
+    The model draws 50000 pairs of dye positions; here every pair of positions counts.
     """
-    import json
-    import pathlib
-
     import chisurf.core.structure
     from chisurf.core.models.tcspc.fret_structure import FRETStructure
+    from chisurf.core.structure.av import ACV
 
-    reference = json.loads(
-        (pathlib.Path(__file__).parent / "data" / "fret_structure_reference.json").read_text()
-    )["curve"]
     fit = fitting.Fit(model_class=FRETStructure, data=_data())
     fit.xmin, fit.xmax = 0, N
     model = fit.model
@@ -385,7 +460,29 @@ def test_a_structure_ensemble():
     }.items():
         _set(problem, canonical, value)
     model.update()
-    np.testing.assert_allclose(np.asarray(model.y), np.asarray(reference), rtol=1e-9, atol=1e-9)
+    axis, distribution = model.rda_axis, 0.0
+    closest = 0.5 * (axis[1:] + axis[:-1])
+    dye = {
+        "linker_length": 20.0,
+        "linker_width": 4.5,
+        "radius1": 3.5,
+        "radius2": 4.5,
+        "radius3": 1.5,
+        "simulation_grid_resolution": 0.9,
+    }
+    for pdb in ("hGBP1_closed.pdb", "hGBP1_open.pdb"):
+        structure = chisurf.core.structure.Structure(str(pdbs / pdb))
+        donor, acceptor = (
+            ACV(structure=structure, residue_seq_number=k, atom_name="CB", **dye).points
+            for k in (18, 577)
+        )
+        p = np.zeros(axis.size)
+        for x, y, z, weight in donor:
+            r = np.linalg.norm(acceptor[:, :3] - (x, y, z), axis=1)
+            p += np.bincount(np.searchsorted(closest, r), weight * acceptor[:, 3], axis.size)
+        distribution = distribution + 0.5 * p / p.sum()
+    expected = _counts(_law(*_quenched(distribution, _transfer_rate(axis))))
+    _assert_same(expected, model, rtol=2e-3)
     # The ensemble and its label settings survive a save and reload.
     restored = fitting.Fit(model_class=FRETStructure, data=_data()).model
     restored.set_dataset("response", chisurf.core.curve.Curve(x=_axis(), y=_irf()))

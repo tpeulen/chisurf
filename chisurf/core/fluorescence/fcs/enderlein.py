@@ -133,31 +133,26 @@ def effective_volume(
     r"""Effective detection volume :math:`V_\mathrm{eff}` (femtolitres-scale, um^3).
 
     :math:`V_\mathrm{eff} = \pi\,(\int \kappa\,dz)^2 / \int (\kappa^2/w^2)\,dz`
-    (Fretica ``FVeffEnderlein``). The integration runs in the engine
-    (``IMP.bff.fcs_mdf_effective_volume``) up to *span* Rayleigh lengths. The collection
-    efficiency falls only as :math:`1/z^2`, so what is missing from :math:`\int \kappa\,dz`
-    falls as :math:`1/\mathrm{span}`: 4.3 % of the volume at 60. The volumes at *span* and at
-    twice the span remove that term.
+    (Fretica ``FVeffEnderlein``), computed by ``IMP.bff.fcs_mdf_effective_volume``.
+    :math:`\int \kappa\,dz` covers the whole axis: the collection efficiency falls only as
+    :math:`1/z^2`, and an integral cut at 60 Rayleigh lengths gives 4.3 % less volume. The
+    second integral falls much faster and ends at *span* Rayleigh lengths.
     """
     import IMP.bff as _bff
 
     optics = optics or Optics()
-
-    def root(reach: int) -> float:
-        """Square root of the volume, linear in the axial integral, over *reach* spans."""
-        volume = _bff.fcs_mdf_effective_volume(
+    return float(
+        _bff.fcs_mdf_effective_volume(
             float(w0),
             float(R0),
             float(optics.excitation_wavelength),
             float(optics.emission_wavelength),
             float(optics.refractive_index),
             float(optics.pinhole_radius),
-            reach * (int(n_grid) - 1) + 1,
-            reach * float(span),
+            int(n_grid),
+            float(span),
         )
-        return float(np.sqrt(volume))
-
-    return (2.0 * root(2) - root(1)) ** 2
+    )
 
 
 def g_diff(

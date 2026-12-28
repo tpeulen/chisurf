@@ -379,8 +379,14 @@ def test_the_view_reproduces_the_classic_convolution_modes(mode, convolve):
     )
 
 
-def test_the_view_reproduces_the_classic_generated_irf():
-    """No IRF loaded: both model it as a generalized-normal peak at the decay's rise."""
+def test_without_an_irf_a_peak_at_the_rise_is_the_response():
+    """No IRF loaded: a generalized-normal peak at the decay's rise, here channel 0.
+
+    The light in channel 0 of the response comes at the start of the window, that of the
+    later channels is spread over its channel, so that a decay counts half in the channel it
+    starts in. ChiSurf's classic model, the reference until December 2026, counted the light
+    of channel 0 half in all channels but the first, and its curve fell from there to the next.
+    """
 
     def view(model):
         model.unset_dataset("response")
@@ -393,8 +399,23 @@ def test_the_view_reproduces_the_classic_generated_irf():
             port.value = value
             port.fixed = held
 
-    got = _view_at_classic_numbers(view).y
-    np.testing.assert_allclose(got, CLASSIC["generated_irf"], rtol=1e-9, atol=1e-9)
+    model = _view_at_classic_numbers(view)
+    x, photons = _axis(), model.fit.data.y.sum()
+    peak = np.exp(-0.5 * (np.log(1.0 + 0.25 * x / 0.09) / 0.25) ** 2)
+    peak[peak / peak.sum() * photons < 1.0] = 0.0  # less than a photon is no light
+    peak /= peak.sum()
+
+    period = round(PERIOD / DT)
+    lag = np.arange(N)[:, None] - np.arange(N)[None, :]
+    light = np.zeros(N)
+    for amplitude, tau in zip(np.array([1.0, 0.45]) / 1.45, (3.2, 0.6)):
+        q = np.exp(-DT / tau)
+        earlier = 1.0 / (1.0 - np.exp(-PERIOD / tau))
+        weight = np.where(lag > 0, 1.0, np.where(lag == 0, 0.5, 0.0))
+        law = weight * q ** np.maximum(lag, 0) + earlier * q ** (period + lag)
+        law[:, 0] = 0.5 * (1.0 + q) * q ** np.arange(N) * (1.0 + earlier * q**period)
+        light += amplitude * DT * law @ peak
+    np.testing.assert_allclose(model.y, 5000.0 * (light + 0.01 * peak) + 2.0, rtol=1e-9)
 
 
 def test_the_irf_is_modelled_until_one_is_loaded():
