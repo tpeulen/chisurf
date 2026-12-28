@@ -71,8 +71,8 @@ entry in the file selects a subset of the distances (`score_set`).
 | `default` (Clash potential) | steric clashes |
 | `hbond` (H-Potential) | statistical backbone hydrogen bonds |
 | `mj` (Miyazawa-Jernigan) | residue-residue contacts, {cite}`miyazawa1996` |
-| `unres` (Iso-UNRES) | side-chain pair energies of the UNRES force field (Gay-Berne-Vorobjev form of Liwo et al., J. Comput. Chem. 18 (1997) 849-873, without the angular terms) |
-| `go` (Go-Potential) | contacts of the start structure (native-centred) |
+| `unres` (Iso-UNRES) | side-chain pair energies of the UNRES force field (Gay-Berne-Vorobjev form of {cite}`liwo1997`, without the angular terms) |
+| `go` (Go-Potential) | contacts of the start structure: the walk is drawn back to it |
 | `rama` (Ramachandran) | backbone torsion preferences |
 | `asa` (ASA-Calpha) | solvent accessibility of C-alpha atoms |
 | `rg` (Radius of Gyration) | compactness |

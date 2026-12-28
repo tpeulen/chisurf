@@ -94,6 +94,8 @@ Two routes. Only the first one narrows the distribution:
 2. **Measure $r_\infty^{AD}$** and tick **r_AD known**. This fixes the angle $\delta$ between the dye axes and
    removes a bias: the mean $\kappa^2$ moves away from 2/3. It hardly narrows the distribution. For the
    anisotropies above the SD stays between 0.08 and 0.09 for every possible $r_\infty^{AD}$ (−0.08 to 0.17), as without it.
+   The possible values lie between $-\tfrac12$ and 1 times $r_0\,S^{(2)}_D S^{(2)}_A$. For a value outside this
+   range there is no angle $\delta$, and the tool says that the inputs give no finite result.
 
 If you suspect the dye is *sticking* rather than uniformly restricted, use
 **DWT (Diffusion)** instead — it models a trapped fraction rather than a cone.
@@ -107,7 +109,7 @@ meaningless answer.
 in the header comments, so the figure can be redrawn and the provenance is not
 lost.
 
-## Headless
+## From a script
 
 ```python
 from chisurf.plugins.calculator.kappa2_dist.core.algorithms import compute_kappa2_dist

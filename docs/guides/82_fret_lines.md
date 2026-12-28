@@ -326,7 +326,7 @@ closed form (see below). The curve $E(\tau_F)$ is the same either way.
 * **A σ below about 1 Å in *FD (Gaussian)* is a single distance.** The points of the
   distance axis are 5 % apart (2.6 Å at 50 Å). A narrower Gaussian is shared between
   the two points around its mean, and E is that of the single distance to within
-  0.0012 (21 to 100 Å), also at σ = 0. Older versions used the nearest point
+  0.002 (21 to 100 Å), also at σ = 0. Older versions used the nearest point
   (E = 0.585 instead of 0.559 at 50 Å) or gave NaN. *FD (Discrete)* has no axis and
   no such error.
 

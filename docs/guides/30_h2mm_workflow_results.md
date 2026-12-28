@@ -49,12 +49,12 @@ DNA fixture (`burst_selection/tests/data/bh_spc132_sm_dna/burstwise_All 0.1000#1
 this returns four states with E = 0.03, 0.22, 0.62 and 0.88 in about a minute. BIC still falls at four, the
 end of the range, while ICL has its minimum at three: see [how many
 states](19_h2mm_hidden_markov.md#how-many-states). The same run from the shell is `csc h2mm compute <folder> --file-type SPC-130
---donor-channels 0,8 --acceptor-channels 1,9 --max-states 4`. From the guided
-facade it is `bursts.h2mm(states=(1, 2, 3))`, which returns the same
+--donor-channels 0,8 --acceptor-channels 1,9 --max-states 4`. In the burst workflow
+of a script it is `bursts.h2mm(states=(1, 2, 3))`, which returns the same
 `H2mmAnalysis` as `.analysis`.
 
 The GUI (step 3.1 of **Spectroscopy → Single-Molecule → Burst Analysis**, *Advanced*)
-runs the fit off the UI thread and redraws the model-selection and FRET plots after each
+runs the fit in the background and redraws the model-selection and FRET plots after each
 state count.
 
 ## The results dashboard

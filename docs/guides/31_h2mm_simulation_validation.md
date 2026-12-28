@@ -79,7 +79,7 @@ unc.fret_lo, unc.fret_hi                          # 95 % bootstrap interval per 
 
 With a 1 µs tick the truth is 5000 and 10 000 s⁻¹. The fit returns two states
 at E = 0.151 and 0.799 with rates of 4931 and 10 265 s⁻¹, and 95 % bootstrap
-intervals of [0.146, 0.156] and [0.794, 0.804], in about 4 s.
+intervals of [0.146, 0.156] and [0.794, 0.804], in a few seconds.
 
 In the **H2MM** window the same bootstrap is **Bootstrap** (run after a fit; it
 overlays the intervals as error bars), and **LL scan** profiles the likelihood of
