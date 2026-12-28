@@ -79,7 +79,8 @@
         "attr": "quality"
       },
       "await": {
-        "hint": "Set <b>Quality</b> to <b>Full</b>."
+        "hint": "Set <b>Quality</b> to <b>Full</b>.",
+        "value": "Full"
       }
     },
     {
