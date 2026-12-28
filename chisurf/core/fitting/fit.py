@@ -3069,7 +3069,13 @@ def sample_fit(
     # sampler in silence (RF-782).
     method = cs.core.fitting.sample.resolve_sampler(method)
     if isinstance(sampler_settings, dict):
-        kwargs.update(sampler_settings.get(method, {}) or {})
+        own = cs.core.fitting.sample.given_settings(method, sampler_settings.get(method) or {})
+        # What the sampler's own settings say counts for the run's arguments too.
+        thin = int(own.pop("thin", thin))
+        chi2max = float(own.pop("chi2max", chi2max))
+        step_size = float(own.pop("step_size", step_size))
+        temp = float(own.pop("temp", temp))
+        kwargs.update(own)
     accepted = set(inspect.signature(cs.core.fitting.sample.sampler_function(method)).parameters)
     # Arguments this function supplies itself. A setting of the same name would
     # arrive twice at the call below ("got multiple values for keyword argument
@@ -3341,6 +3347,7 @@ def sample_fit(
             "parameter_values": kept.reshape(-1, kept.shape[2]),
             "chains": kept,
             "burn_in": burn_in,
+            "temp": float(temp),
         }
     fit.sampling_chain = sampling_chain
 

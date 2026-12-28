@@ -280,6 +280,17 @@ def test_duty_cycle_reports_how_far_apart_the_two_modes_are(slices):
     assert duty is not None and 0.0 < duty <= 1.0
 
 
+def test_pch_names_the_photons_of_the_selection(slices):
+    """In span mode the counted photons are all between the first and the last selected one."""
+    span, interior = (
+        bursts.from_bursts_pch(None, burst_slices=slices, bin_time_us=200.0, mode=mode)["result"]
+        for mode in ("span", "interior")
+    )
+    selected = sum(last - first + 1 for rows in slices.values() for first, last in rows)
+    assert span["n_selected_photons"] == interior["n_selected_photons"] == selected
+    assert interior["n_photons"] == selected < span["n_photons"]
+
+
 def test_pch_rejects_a_bad_mode_and_a_bad_bin_time(slices):
     """Bad requests are refused rather than silently reinterpreted."""
     assert not bursts.from_bursts_pch(None, burst_slices=slices, mode="whatever")["ok"]

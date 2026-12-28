@@ -42,40 +42,56 @@ class RatioTrace:
     donor, acceptor : numpy.ndarray
         The per-frame mean intensities the ratio came from, kept because a
         ratio that moves is meaningless until you know which channel moved.
-    normalisation : float
-        The baseline ratio divided out (1.0 when unnormalised).
+    normalisation : float or None
+        The baseline ratio divided out; ``None`` when the ratio is as measured.
     """
 
     time: np.ndarray
     ratio: np.ndarray
     donor: np.ndarray
     acceptor: np.ndarray
-    normalisation: float = 1.0
+    normalisation: float | None = None
 
     @property
     def response(self) -> float:
         """Return the largest fractional excursion from the baseline.
 
-        The single number a sensor experiment is usually after.
+        The single number a sensor experiment is usually after. Without a baseline
+        there is no rest to compare with: it is then the highest ratio over the
+        lowest, minus one, and NaN when a ratio is not positive.
         """
         r = np.asarray(self.ratio, dtype=float)
         finite = r[np.isfinite(r)]
         if finite.size == 0:
             return float("nan")
-        return (
-            float(np.max(np.abs(finite - 1.0)))
-            if self.normalisation != 1.0
-            else float(np.max(finite) / np.min(finite) - 1.0)
-        )
+        if self.normalisation is not None:
+            return float(np.max(np.abs(finite - 1.0)))
+        lowest = float(np.min(finite))
+        return float(np.max(finite)) / lowest - 1.0 if lowest > 0.0 else float("nan")
 
     def to_dict(self) -> dict:
         """Return the trace as a JSON-friendly dictionary."""
         return {
             "time": np.asarray(self.time, dtype=float).tolist(),
             "ratio": np.asarray(self.ratio, dtype=float).tolist(),
-            "normalisation": float(self.normalisation),
+            "normalisation": None if self.normalisation is None else float(self.normalisation),
             "response": float(self.response),
         }
+
+
+def _frame_indices(frames: Sequence[int], n_frames: int) -> np.ndarray:
+    """The frames of a ``(start, stop)`` tuple or of a list of indices, inside the stack.
+
+    The type decides, not the values: a window of one frame, ``(0, 1)``, looks like the
+    indices of two.
+    """
+    if isinstance(frames, tuple):
+        if len(frames) != 2:
+            raise ValueError(f"a frame window is (start, stop), got {frames}")
+        index = np.arange(int(frames[0]), int(frames[1]))
+    else:
+        index = np.asarray(frames, dtype=int)
+    return index[(index >= 0) & (index < n_frames)]
 
 
 def _region_mean(stack: np.ndarray, roi: Any) -> np.ndarray:
@@ -126,8 +142,8 @@ def ratio_trace(
         Region to average over — a cell, a compartment, the illuminated patch.
         Defaults to the whole frame.
     baseline : sequence of int, optional
-        Frame indices defining the resting state, as ``(start, stop)`` or an
-        explicit index list. The mean ratio there is divided out, so the trace
+        Frames of the resting state: a tuple ``(start, stop)``, stop not included,
+        or a list of indices. The mean ratio there is divided out, so the trace
         reads as fold-change from rest. Omit to leave the raw ratio.
     frame_time : float
         Seconds per frame.
@@ -167,15 +183,9 @@ def ratio_trace(
     with np.errstate(divide="ignore", invalid="ignore"):
         ratio = a_mean / d_mean
 
-    norm = 1.0
+    norm = None
     if baseline is not None:
-        idx = (
-            np.arange(int(baseline[0]), int(baseline[1]))
-            if len(baseline) == 2 and int(baseline[1]) > int(baseline[0]) + 1
-            else np.asarray(baseline, dtype=int)
-        )
-        idx = idx[(idx >= 0) & (idx < len(ratio))]
-        values = ratio[idx]
+        values = ratio[_frame_indices(baseline, len(ratio))]
         values = values[np.isfinite(values)]
         if values.size == 0:
             raise ValueError("the baseline window contains no usable frame")
@@ -200,7 +210,7 @@ def ratio_image(
     *,
     donor_roi: Any = None,
     acceptor_roi: Any = None,
-    normalisation: float = 1.0,
+    normalisation: float | None = None,
     channel_median: int = 3,
     ratio_median: int = 5,
     minimum_donor: float = 0.0,
@@ -218,11 +228,13 @@ def ratio_image(
     donor, acceptor : numpy.ndarray
         Image stacks ``(n_frames, ny, nx)``.
     frames : sequence of int, optional
-        Frame indices to average before dividing, as ``(start, stop)`` or an
-        explicit list. Defaults to every frame.
+        Frames to average before dividing: a tuple ``(start, stop)``, stop not
+        included, or a list of indices. Defaults to every frame.
     donor_roi, acceptor_roi : ROI or numpy.ndarray, optional
-        Per-channel regions; pixels outside are excluded from the map.
-    normalisation : float
+        Per-channel regions; pixels outside are excluded from the map. A region
+        that depends on the intensity sees the averaged, filtered channel that is
+        divided.
+    normalisation : float or None
         Divide the map by this — pass the trace's normalisation to put the map
         on the same fold-change scale.
     channel_median : int
@@ -249,13 +261,7 @@ def ratio_image(
     if d.shape != a.shape or d.ndim != 3:
         raise ValueError(f"expected two matching stacks; got {d.shape} and {a.shape}")
 
-    if frames is None:
-        idx = np.arange(d.shape[0])
-    elif len(frames) == 2 and int(frames[1]) > int(frames[0]) + 1:
-        idx = np.arange(int(frames[0]), int(frames[1]))
-    else:
-        idx = np.asarray(frames, dtype=int)
-    idx = idx[(idx >= 0) & (idx < d.shape[0])]
+    idx = np.arange(d.shape[0]) if frames is None else _frame_indices(frames, d.shape[0])
     if idx.size == 0:
         raise ValueError("no valid frame selected")
 
@@ -273,12 +279,14 @@ def ratio_image(
     from chisurf.core.roi import ROI
 
     keep = np.ones(d_img.shape, dtype=bool)
-    for roi, image in ((donor_roi, d), (acceptor_roi, a)):
+    for roi, image in ((donor_roi, d_img), (acceptor_roi, a_img)):
         if roi is None:
             continue
         mask = (
             roi.to_mask(d_img.shape, image=image) if isinstance(roi, ROI) else np.asarray(roi, bool)
         )
+        if mask.shape != d_img.shape:
+            raise ValueError("the region must match the frame shape")
         keep &= mask
 
     keep &= d_img > float(minimum_donor)

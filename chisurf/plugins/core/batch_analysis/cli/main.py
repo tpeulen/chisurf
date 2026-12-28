@@ -64,6 +64,8 @@ def run(files, fit_index, output, list_fits):
     )
     results.write_csv(output)
     click.echo(f"Wrote {output} ({len(results.rows)} rows).")
+    for name, reason in results.failed.items():
+        click.echo(f"Not fitted: {name}: {reason}", err=True)
 
 
 @cli.command("report")

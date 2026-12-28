@@ -359,3 +359,19 @@ def test_conditional_editors_share_one_persisted_value():
     result = af_state.apply_state(form, {"name": "run B"}, sync=False)
     assert result.applied == ["name"]
     assert model.name == "run B"
+
+
+def test_the_checkboxes_of_a_toggle_row_are_kept():
+    """They are bound by the row's items, not by the row itself, and were left out."""
+
+    class Row(Model):
+        def view_spec(self):
+            items = ({"target": "settings", "attr": "use_filter", "label": "Filter"},)
+            return vs.ModelView(sections=(vs.ToggleRowSection(items=items),))
+
+    saved, other = Row(), Row()
+    saved.settings.use_filter = False
+    state = af_state.collect_state(saved)
+    assert state == {"settings.use_filter": False}
+    assert af_state.apply_state(other, state).ok
+    assert other.settings.use_filter is False

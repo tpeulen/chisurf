@@ -2531,6 +2531,7 @@ def _native(plugin_id, result, png_path):
                 for row in controls.values()
                 if not row["tooltip"]
             }
+            - {"button: Yes", "button: No"}  # answers: the question above them says what they do
         )
         result["controls_without_tooltip"] = missing
         if missing:

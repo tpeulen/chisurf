@@ -36,6 +36,7 @@ def simulation_run(params: dict[str, Any]) -> dict[str, Any]:
         encode_records,
         tttrlib_available,
     )
+    from .tcspc_devices.simulation.core.streaming import header_clock, spc132_file_bytes
 
     if not tttrlib_available():
         raise RuntimeError(
@@ -54,7 +55,7 @@ def simulation_run(params: dict[str, Any]) -> dict[str, Any]:
         if p.is_dir() or out_path.endswith(("/", "\\")):
             p = p / "simulation.spc"
         p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_bytes(words.tobytes())
+        p.write_bytes(spc132_file_bytes(words, header_clock(params)))
         result["output_path"] = str(p)
 
     return result

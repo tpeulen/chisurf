@@ -345,7 +345,8 @@ def from_bursts_pch(
     -------
     dict
         ``{"ok": True, "result": {...}}`` carrying ``k_vals``, ``p_exp``
-        (normalised), ``counts``, ``n_bins``, ``n_photons``, ``mode``,
+        (normalised), ``counts``, ``n_bins``, ``n_photons`` (counted),
+        ``n_selected_photons`` (in the selected bursts), ``mode``,
         ``burst_duty_cycle`` and, for ``interior``, ``selection_bias``.
     """
     if not burst_slices:
@@ -367,6 +368,7 @@ def from_bursts_pch(
     try:
         counts_per_bin: list[np.ndarray] = []
         total_photons = 0
+        selected_photons = 0
         burst_seconds = 0.0
         span_seconds = 0.0
 
@@ -396,6 +398,7 @@ def from_bursts_pch(
             if micro_time_max is not None:
                 keep &= micro <= int(micro_time_max)
 
+            selected_photons += int(keep[index].sum())
             first, last = int(index[0]), int(index[-1])
             span_seconds += (macro[last] - macro[first]) * dt
             for lo, hi in intervals:
@@ -458,6 +461,9 @@ def from_bursts_pch(
         "p_exp": p_exp.tolist(),
         "n_bins": int(all_counts.size),
         "n_photons": total_photons,
+        # The photons of the selection itself. In ``span`` mode ``n_photons`` counts all photons
+        # between the first and the last of them, whatever burst they are in.
+        "n_selected_photons": selected_photons,
         "n_files": len(slices),
         "bin_time_us": float(bin_time_us),
         "mode": mode,

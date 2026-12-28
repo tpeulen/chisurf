@@ -168,10 +168,14 @@ def burst_payload(data) -> dict | None:
     ``meta_data['pda3c']`` and, mirroring the two-colour reader, onto the curve
     as a plain attribute — so this is the one place that knows where to look.
 
+    A group is looked through to its first member that has a table: a reader
+    returns a group, and the group is what the model list is filtered by.
+
     Parameters
     ----------
     data : object
-        A dataset, typically a :class:`chisurf.core.data.DataCurve`.
+        A :class:`chisurf.core.data.DataCurve` or a
+        :class:`chisurf.core.data.DataGroup`.
 
     Returns
     -------
@@ -183,7 +187,13 @@ def burst_payload(data) -> dict | None:
     payload = meta.get("pda3c") if isinstance(meta, dict) else None
     if payload is None:
         payload = getattr(data, "pda3c", None)
-    return payload if isinstance(payload, dict) else None
+    if isinstance(payload, dict):
+        return payload
+    from chisurf.core.data import DataGroup
+
+    if isinstance(data, DataGroup):
+        return next((p for p in map(burst_payload, data) if p is not None), None)
+    return None
 
 
 class Pda3cSpecies(FittingParameterGroup):

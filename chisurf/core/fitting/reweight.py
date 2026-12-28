@@ -517,51 +517,78 @@ def reweight_prior(
     -------
     dict
         As :func:`reweight`, plus ``changed`` -- the parameters whose prior
-        actually differed.
+        actually differed, by their names in the chain. A prior that neither
+        ``model`` nor ``old_priors`` supplies is taken as flat, with a warning.
 
     Raises
     ------
     KeyError
-        If a named parameter is not in the chain. Silently ignoring it would
-        answer a different question from the one asked.
+        If a named parameter is not in the chain, or a short name fits several of
+        its parameters, or ``model`` does not have the parameter: the old prior
+        would stay in the draws and count beside the new one.
+    ValueError
+        If the chain was sampled at a temperature other than 1. Its draws follow
+        the posterior to the power ``1/temp``, for which the ratio of the priors
+        is not the weight, and a wider chain does not show in ``pareto_k``.
     """
     from chisurf.core.fitting import priors as priors_module
 
+    temp = float(result.get("temp", 1.0))
+    if temp != 1.0:
+        raise ValueError(
+            f"the chain was sampled at temperature {temp:g}; "
+            "only one sampled at temperature 1 can be reweighted"
+        )
+
     flat = np.atleast_2d(np.asarray(result["parameter_values"], dtype=np.float64))
     names = [str(n) for n in result["parameter_names"]]
-    index = {n: i for i, n in enumerate(names)}
-    # A global model prefixes its names; accept the short form too so a caller
-    # need not know which model was sampled.
-    short: typing.Dict[str, int] = {}
-    for i, n in enumerate(names):
-        short.setdefault(n.split(":")[-1], i)
+    unknown = []
 
     def _position(name: str) -> int:
-        if name in index:
-            return index[name]
-        if name in short:
-            return short[name]
-        raise KeyError(f"{name!r} is not a parameter of this chain: {names}")
+        if name in names:
+            return names.index(name)
+        # A global model prefixes its names; accept the short form too so a caller
+        # need not know which model was sampled -- where it can mean one column only.
+        found = [i for i, n in enumerate(names) if n.split(":")[-1] == name]
+        if len(found) > 1:
+            raise KeyError(
+                f"{name!r} is the name of several parameters of this chain; "
+                f"give one of {[names[i] for i in found]}"
+            )
+        if not found:
+            raise KeyError(f"{name!r} is not a parameter of this chain: {names}")
+        return found[0]
 
-    def _old_prior(name: str):
-        if old_priors is not None and name in old_priors:
-            return priors_module.as_prior(old_priors[name])
+    def _old_prior(name: str, column: str):
+        for given in (name, column):
+            if old_priors is not None and given in old_priors:
+                return priors_module.as_prior(old_priors[given])
         if model is None:
+            unknown.append(column)
             return None
-        for p in getattr(model, "parameters_all", []) or []:
-            if p.name == name or str(p.name).split(":")[-1] == name.split(":")[-1]:
-                return priors_module.as_prior(getattr(p, "prior", None))
-        return None
+        free = dict(zip(map(str, model.parameter_names), model.parameters))
+        if column in free:
+            return priors_module.as_prior(getattr(free[column], "prior", None))
+        # Not free any more, or a model that names its parameters without the prefix.
+        short = column.split(":")[-1]
+        found = [p for p in model.parameters_all if str(p.name).split(":")[-1] == short]
+        if len(found) != 1:
+            raise KeyError(
+                f"the prior {column!r} was sampled with is not known: "
+                f"the model has {len(found)} parameters of that name"
+            )
+        return priors_module.as_prior(getattr(found[0], "prior", None))
 
     log_ratios = np.zeros(flat.shape[0], dtype=np.float64)
     changed = []
     for name, new in priors.items():
-        column = flat[:, _position(name)]
+        position = _position(name)
+        column = flat[:, position]
         new_prior = priors_module.as_prior(new)
-        old_prior = _old_prior(name)
+        old_prior = _old_prior(name, names[position])
         if new_prior is old_prior or (new_prior is None and old_prior is None):
             continue
-        changed.append(name)
+        changed.append(names[position])
         for kind, prior, sign in (("new", new_prior, 1.0), ("old", old_prior, -1.0)):
             if prior is None:
                 continue
@@ -570,6 +597,11 @@ def reweight_prior(
 
     out = reweight(flat, log_ratios, names=names, quantiles=quantiles)
     out["changed"] = changed
+    if unknown:
+        out["warnings"] = list(out["warnings"]) + [
+            f"the prior the chain was drawn with is not known for {', '.join(unknown)}; "
+            "it is taken as flat"
+        ]
     if not changed:
         out["warnings"] = list(out["warnings"]) + [
             "no prior actually changed, so this is the original posterior"

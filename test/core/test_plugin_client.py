@@ -41,6 +41,21 @@ class TestInProcessClient:
         # Unsubscribe should not raise
         client.unsubscribe(token)
 
+    def test_events_of_the_services_arrive(self):
+        """The client took the subscription and delivered nothing."""
+        from chisurf.server.dispatcher import ServiceDispatcher
+        from chisurf.server.eventbus import InProcessEventBus
+        from chisurf.server.session import SessionState
+
+        bus = InProcessEventBus()
+        client = InProcessClient(ServiceDispatcher(SessionState(), event_bus=bus))
+        seen = []
+        token = client.subscribe("jobs.*", lambda event: seen.append(event["percent"]))
+        bus.publish("jobs.progress", {"percent": 40})
+        client.unsubscribe(token)
+        bus.publish("jobs.progress", {"percent": 80})
+        assert seen == [40]
+
     def test_is_connected(self):
         client = InProcessClient(MagicMock())
         assert client.is_connected is True

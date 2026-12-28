@@ -148,8 +148,8 @@ def load_project(project_path: str):
         "project_id": str,
         "project_name": str,
         "experiment_id": None,
-        "input_processed_data_ids": list,
-        "notes": str,
+        "input_processed_data_ids": (list, type(None)),
+        "notes": (str, type(None)),
     },
 )
 def archive_project(

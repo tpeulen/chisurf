@@ -266,8 +266,12 @@ class ROI(abc.ABC):
         if box is None:
             return None
         row0, col0, row1, col1 = box
-        # Pixel centres sit on integers, so the pixels [a, b) span [a-0.5, b-0.5).
-        return (col0 - 0.5, row0 - 0.5, col1 - 0.5, row1 - 0.5)
+        if extent is None:
+            # Pixel centres sit on integers, so the pixels [a, b) span [a-0.5, b-0.5).
+            return (col0 - 0.5, row0 - 0.5, col1 - 0.5, row1 - 0.5)
+        x0, x1, y0, y1 = (float(v) for v in extent)
+        dx, dy = (x1 - x0) / shape[1], (y1 - y0) / shape[0]
+        return (x0 + col0 * dx, y0 + row0 * dy, x0 + col1 * dx, y0 + row1 * dy)
 
     def properties(
         self,

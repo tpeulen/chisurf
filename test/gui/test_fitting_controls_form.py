@@ -78,3 +78,44 @@ def test_the_settings_are_what_the_run_is_told():
     assert values["method"] == "slice"
     assert values["chain_format"] == "hdf5"
     assert values["chain_format"] in fit_module.CHAIN_FORMATS
+
+
+def test_accepting_the_form_unchanged_keeps_the_warm_up():
+    """0 is how the form shows "chosen automatically"; the sampler reads 0 as "never adapt"."""
+    from chisurf.core.fitting.optimization_settings import OptimizationSettingsModel
+    from chisurf.core.fitting.sample import SAMPLERS
+
+    for name in SAMPLERS:
+        model = OptimizationSettingsModel()
+        model.method = name
+        model.sampler_changed()
+        for own in model.sampling_settings()["samplers"].values():
+            assert own.get("n_adapt") != 0
+            assert own.get("chi2max") != 0
+            assert own.get("n_chains") != 0
+
+    model = OptimizationSettingsModel()
+    model.method = "blocked"
+    model.sampler_changed()
+    section = {s["attr"]: s for s in model._sampler_sections()}["n_adapt"]
+    assert "0: chosen automatically" in section["description"]
+    model.n_adapt = 250
+    assert model.sampling_settings()["samplers"]["blocked"]["n_adapt"] == 250
+
+
+def test_changing_the_sampler_files_the_values_under_the_one_they_were_set_for():
+    """Through the selector alone, as the window does it."""
+    from chisurf.core.fitting.optimization_settings import OptimizationSettingsModel
+
+    model = OptimizationSettingsModel({"optimization": {"sampling": {"method": "blocked"}}})
+    model.step_size = 0.777
+    model.method = "mcmc"
+    model.sampler_changed()
+    assert model.step_size != 0.777
+    model.target_acceptance = 0.4
+    model.method = "blocked"
+    model.sampler_changed()
+    assert model.step_size == 0.777
+    samplers = model.sampling_settings()["samplers"]
+    assert samplers["mcmc"]["target_acceptance"] == 0.4
+    assert "target_acceptance" not in samplers["blocked"]

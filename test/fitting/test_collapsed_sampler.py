@@ -253,3 +253,134 @@ def test_a_plain_fit_falls_back_without_error():
     )
     assert "collapsed" not in r
     assert r["parameter_values"].shape[1] == fit.model.n_free
+
+
+def _parameter(local, name):
+    """The parameter *name* of one member of a group."""
+    return [p for p in local.model.parameters_all if p.name == name][0]
+
+
+def _exact_marginal(fit, prior=None, lower=None, given=()):
+    """Mean and width of the shared ``a`` of ``c + a*x**2``, from the closed form.
+
+    At a fixed ``a`` every ``c`` has a Gaussian integral; a lower bound multiplies it by
+    the probability above the bound. ``given`` names the members whose ``c`` is fixed.
+    """
+    from chisurf.core.math.special import ndtr
+
+    a = np.linspace(1.19, 1.21, 8001)
+    ln_p = np.zeros_like(a)
+    for k, local in enumerate(fit):
+        window = slice(local.xmin, local.xmax)
+        x, y = np.asarray(local.data.x)[window], np.asarray(local.data.y)[window]
+        sigma = float(np.asarray(local.data.ey)[0])
+        rest = y[None, :] - a[:, None] * x**2
+        c = _parameter(local, "c").value if k in given else rest.mean(axis=1)[:, None]
+        ln_p -= 0.5 * ((rest - c) ** 2).sum(axis=1) / sigma**2
+        if lower and k in lower:
+            ln_p += np.log(ndtr((c[:, 0] - lower[k]) / (sigma / np.sqrt(x.size))))
+    if prior:
+        ln_p -= 0.5 * ((a - prior[0]) / prior[1]) ** 2
+    p = np.exp(ln_p - ln_p.max())
+    p /= p.sum()
+    mean = float((p * a).sum())
+    return mean, float(np.sqrt((p * (a - mean) ** 2).sum()))
+
+
+def _collapsed(fit, steps=2500, **kwargs):
+    """Sample the group; return the draws of the shared ``a`` and the result."""
+    model = posterior_model(fit)
+    model.update()
+    r = chisurf.core.fitting.sample.sample_marginal_shared(
+        fit=fit, steps=steps, step_size=0.05, model=model, seed=3, **kwargs
+    )
+    column = [str(n).split(":")[-1] for n in r["parameter_names"]].index("a")
+    return np.asarray(r["parameter_values"])[:, column], r
+
+
+def test_the_prior_of_a_shared_parameter_counts_once():
+    """The link master lives on a local model whose profile holds its prior already."""
+    from chisurf.core.fitting.priors import NormalPrior
+
+    fit = _linked_group(4)
+    mean, width = _exact_marginal(fit)
+    prior = (mean + 2.0 * width, width / 2.0)
+    _parameter(fit[0], "a").prior = NormalPrior(mu=prior[0], sigma=prior[1])
+    mean, width = _exact_marginal(fit, prior=prior)
+    a, _ = _collapsed(fit)
+    assert a.mean() == pytest.approx(mean, abs=0.25 * width)
+    # Counted twice, the width was 0.75 of this.
+    assert a.std() == pytest.approx(width, rel=0.12)
+
+
+def test_draws_stay_inside_the_bounds_of_the_private_parameters():
+    """A bound at an optimum cuts the conditional Gaussian; it is not a suggestion."""
+    fit = _linked_group(4)
+    c = _parameter(fit[1], "c")
+    lower = float(c.value)
+    c.lb, c.ub, c.bounds_on = lower, 100.0, True
+    mean, width = _exact_marginal(fit, lower={1: lower})
+    a, r = _collapsed(fit)
+    drawn = np.asarray(r["parameter_values"])[:, list(r["parameter_names"]).index("2:c")]
+    assert drawn.min() >= lower
+    assert np.all(np.isfinite(r["chi2r"]))
+    assert a.mean() == pytest.approx(mean, abs=0.25 * width)
+    assert a.std() == pytest.approx(width, rel=0.12)
+
+
+def test_a_dataset_without_private_parameters_still_counts():
+    """All its parameters fixed or shared, it constrains the shared one all the more."""
+    fit = _linked_group(4)
+    c = _parameter(fit[1], "c")
+    c.value = c.value + 0.03
+    c.fixed = True
+    for local in fit:
+        local.model.find_parameters()
+    fit._model.find_parameters()
+    mean, width = _exact_marginal(fit, given=(1,))
+    a, _ = _collapsed(fit)
+    assert a.mean() == pytest.approx(mean, abs=0.25 * width)
+    assert a.std() == pytest.approx(width, rel=0.12)
+
+
+def test_points_of_a_cut_gaussian_have_its_probability():
+    """Against a two-dimensional normal counted by brute force."""
+    from chisurf.core.fitting.sample import _gaussian_in_box
+
+    rng = np.random.default_rng(1)
+    cov = np.array([[1.0, -0.8], [-0.8, 1.0]])
+    chol = np.linalg.cholesky(cov)
+    center = np.array([-0.5, 0.3])
+    lower, upper = np.array([0.0, 0.0]), np.array([np.inf, 2.0])
+    points, log_weight = _gaussian_in_box(center, chol, lower, upper, rng.random((4000, 2)))
+    free = center + rng.normal(size=(400_000, 2)) @ chol.T
+    inside = free[np.all((free >= lower) & (free <= upper), axis=1)]
+    weight = np.exp(log_weight)
+    assert weight.mean() == pytest.approx(len(inside) / len(free), rel=0.03)
+    assert (weight @ points) / weight.sum() == pytest.approx(inside.mean(axis=0), rel=0.03)
+    # Nine standard deviations out: a mass a plain difference of the CDF loses.
+    far = _gaussian_in_box(
+        np.array([0.0]), np.eye(1), np.array([9.0]), np.array([np.inf]), np.array([[0.5]])
+    )
+    assert np.exp(far[1][0]) == pytest.approx(1.1285884e-19, rel=1e-6)
+    assert 9.0 < far[0][0, 0] < 9.2
+
+
+def test_a_cutoff_reaches_the_collapsed_sampler():
+    """``chi2max`` was accepted by ``sample_fit`` and dropped for this backend.
+
+    With every ``c`` at its best, chi² is a parabola in ``a``: one above its minimum lies
+    one standard deviation from it.
+    """
+    fit = _linked_group(3)
+    mean, width = _exact_marginal(fit)
+    best = 0.0
+    for local in fit:
+        window = slice(local.xmin, local.xmax)
+        rest = np.asarray(local.data.y)[window] - mean * np.asarray(local.data.x)[window] ** 2
+        best += float((((rest - rest.mean()) / np.asarray(local.data.ey)[window]) ** 2).sum())
+    a, _ = _collapsed(fit, steps=400)
+    assert abs(a - mean).max() > 1.5 * width
+    a, _ = _collapsed(_linked_group(3), steps=400, chi2max=best + 1.0)
+    assert abs(a - mean).max() < 1.02 * width
+    assert a.std() > 0.4 * width
