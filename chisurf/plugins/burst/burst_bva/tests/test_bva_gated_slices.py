@@ -1,6 +1,6 @@
 """BVA slices the gated donor + acceptor photons, not every photon of the burst.
 
-tttrlib's ``BVA`` engine cuts a burst into slices of ``n`` of *all* its photons and then counts
+An engine that is handed whole bursts cuts a burst into slices of ``n`` of *all* its photons and then counts
 the donor and acceptor ones inside. Under PIE / µs-ALEX half of a burst's photons are
 acceptor-excitation photons (or outside the gates), so a "5-photon" slice held about 2.5 FRET
 photons, an empty slice counted as PR = 0 and the SD came out 1.5-3x the shot noise: on a real
@@ -12,10 +12,7 @@ from __future__ import annotations
 
 import numpy as np
 import pytest
-
-tttrlib = pytest.importorskip("tttrlib")
-if not hasattr(tttrlib, "BVA"):
-    pytest.skip("tttrlib has no BVA engine", allow_module_level=True)
+import tttrlib
 
 
 def _stream(rng, n_bursts=60):
