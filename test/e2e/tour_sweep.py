@@ -17,6 +17,7 @@ What it finds per step (``result["steps"]``):
 
 from __future__ import annotations
 
+import importlib
 import logging
 import re
 import threading
@@ -32,6 +33,38 @@ STEP_TIMEOUT = 150.0
 WATCH_AFTER_START, WATCH_LATER = 25.0, 3.0
 #: Frames drawn before a step's target must be there (a page opens, a picture is uploaded).
 SETTLE_FRAMES = 14
+
+
+#: Tours of windows inside a tool, which its manifest does not name: ``<tool>.<part>`` -> factory.
+PARTS = {
+    "burst_analysis.data_selection": (
+        "chisurf.plugins.burst.burst_analysis.gui.data_selection_app:make_app"
+    ),
+    "burst_analysis.more_samples": (
+        "chisurf.plugins.burst.burst_analysis.gui.more_samples_app:make_app"
+    ),
+    "burst_analysis.setup_selection": (
+        "chisurf.plugins.burst.burst_analysis.gui.setup_selection_app:make_app"
+    ),
+    "formats.burst_folders": "chisurf.plugins.core.formats.burst_folders.gui.app:create_app",
+    "fret_check.page": "chisurf.plugins.burst.fret_check.app.frame:make_app",
+    "fret_docking.docking": "chisurf.plugins.modelling.fret.gui.docking_card:make_app",
+    "fret_docking.pair_selection": "chisurf.plugins.modelling.fret.gui.pair_selection_app:make_app",
+    "quenching_estimator.analysis": "chisurf.plugins.quenching_estimator.gui.analysis_card:make_card",
+    "setup.acquisition": "chisurf.plugins.core.setup.gui.acq_app:make_app",
+    "setup.fonts": "chisurf.plugins.core.setup.gui.fonts_app:make_app",
+    "updater.packages": "chisurf.plugins.core.updater.gui.package_app:PackageApp",
+}
+
+
+def open_tool(tool: str):
+    """The window of a tool, or of the part of one (:data:`PARTS`)."""
+    from chisurf.emtk.plugins import load_plugin
+
+    if tool not in PARTS:
+        return load_plugin(tool, persist=False)
+    module, factory = PARTS[tool].split(":")
+    return getattr(importlib.import_module(module), factory)()
 
 
 def tour_card_overflow(driver, tour) -> float:
@@ -239,7 +272,7 @@ def walk_tour(harness, plugin_id, result, png_path):
     harness : module
         The click sweep running as the worker (its helpers and its variant).
     plugin_id : str
-        Manifest id.
+        Manifest id, or a name of :data:`PARTS`.
     result : dict
         Worker result; ``steps`` gets one record per tour step.
     png_path : Path
@@ -248,7 +281,6 @@ def walk_tour(harness, plugin_id, result, png_path):
     from emtk.testing import Driver
 
     from chisurf.emtk import job_gate
-    from chisurf.emtk.plugins import load_plugin
     from test.e2e.compute_sweep import control_recorder
 
     watch = _Watch()
@@ -265,7 +297,7 @@ def walk_tour(harness, plugin_id, result, png_path):
     )
     result.update(phase="factory", steps=[], shots=[])
     harness.checkpoint(result)
-    app = harness.CURRENT_APP = load_plugin(plugin_id, persist=False)
+    app = harness.CURRENT_APP = open_tool(plugin_id)
     driver = Driver(app, harness.VARIANT.get("size", harness.SIZE))
     recorder = control_recorder(harness)
     animated = plugin_id in harness.ALWAYS_ANIMATED
@@ -281,7 +313,7 @@ def walk_tour(harness, plugin_id, result, png_path):
             if stopped_by_a_later_step(app, tour.steps, index):
                 watch_it_run(driver)
                 return True
-            if _wait(driver, 5.0, animated):
+            if _wait(driver, 5.0, animated) and getattr(app, "example_busy", False) is not True:
                 return True
         return False
 
