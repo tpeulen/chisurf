@@ -81,7 +81,7 @@
             "description": "RNG seed for diffusion, geometry and state transitions. Fix it for reproducible traces; change it for independent replicates."},
           "rmt2seed": {"type": "integer", "title": "Emission seed", "default": 54321, "minimum": 0,
             "description": "RNG seed for emission, channel choice and background (independent of the diffusion seed)."},
-          "N_tac_channels": {"type": "integer", "title": "Micro-time (TAC) channels", "default": 4096, "minimum": 1,
+          "N_tac_channels": {"type": "integer", "title": "Micro-time (TAC) channels", "default": 4096, "minimum": 1, "maximum": 4096,
             "description": "Number of micro-time (TCSPC/TAC) channels on the fluorescence-decay axis (default 4096; match the instrument, typically 1024–4096). N_tac × tac_dt should span one laser period."},
           "tac_dt": {"type": "number", "title": "TAC resolution (ns)", "default": 0.004069, "minimum": 0.0,
             "description": "Micro-time channel width in NANOSECONDS (the TAC/TCSPC resolution; default ≈0.004 ns). Separate ns axis from the macro-time."},
