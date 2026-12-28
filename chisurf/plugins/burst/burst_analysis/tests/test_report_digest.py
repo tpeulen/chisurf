@@ -1,6 +1,7 @@
 """The calibration report's file hashes are the project's digests: the same SHA-256, read once."""
 
 import hashlib
+import os
 
 
 def test_file_entry_is_the_sha256_and_reuses_the_project_digest(tmp_path, monkeypatch):
@@ -9,6 +10,7 @@ def test_file_entry_is_the_sha256_and_reuses_the_project_digest(tmp_path, monkey
 
     path = tmp_path / "m.ptu"
     path.write_bytes(bytes(range(256)) * 5000)
+    os.utime(path, (1e9, 1e9))  # a file written a moment ago is not remembered
     entry = file_entry(path)
     assert entry["sha256"] == hashlib.sha256(path.read_bytes()).hexdigest()
     assert entry["size"] == path.stat().st_size
@@ -25,6 +27,7 @@ def test_a_report_on_the_ui_thread_reads_no_file(tmp_path, monkeypatch):
 
     path = tmp_path / "large.ptu"
     path.write_bytes(b"photons" * 100)
+    os.utime(path, (1e9, 1e9))
     monkeypatch.setattr(links, "_DIGESTS", type(links._DIGESTS)())
     rows = {str(path): "measurement"}
     assert build_report({}, rows, {}, read_files=False)["files"][0]["sha256"] is None

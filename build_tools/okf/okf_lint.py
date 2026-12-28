@@ -399,11 +399,15 @@ def links(bundle: Bundle, fix: bool) -> list[Finding]:
         changes = []
         for match in pattern.finditer(_prose(text)):
             target = match[1].strip("<>")
+            # A Windows path: its drive letter is no scheme.
+            on_drive = bool(re.match(r"^[A-Za-z]:[\\/]", unquote(target)))
             parsed = urlsplit(target)
+            if on_drive:
+                parsed = parsed._replace(scheme="", path=target.split("#")[0])
             if parsed.scheme or not parsed.path:
                 continue
             value = unquote(parsed.path)
-            foreign = value.startswith(("/Users/", "/home/", "/private/", "/tmp/"))
+            foreign = on_drive or value.startswith(("/Users/", "/home/", "/private/", "/tmp/"))
             repo_link = bool(re.match(r"^/(chisurf|docs|modules|test)/", value))
             resolved = (
                 Path(value)
@@ -429,7 +433,7 @@ def links(bundle: Bundle, fix: bool) -> list[Finding]:
                 )
                 if fix and repair:
                     replacement = (
-                        quote(os.path.relpath(resolved, path.parent), safe="/")
+                        quote(Path(os.path.relpath(resolved, path.parent)).as_posix(), safe="/")
                         + ("?" + parsed.query if parsed.query else "")
                         + ("#" + parsed.fragment if parsed.fragment else "")
                     )

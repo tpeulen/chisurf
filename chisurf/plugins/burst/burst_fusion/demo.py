@@ -431,7 +431,7 @@ def make_demo(
             for path in members:
                 if path.is_file():
                     data = path.read_bytes()
-                    receipts[str(path.relative_to(root))] = {
+                    receipts[path.relative_to(root).as_posix()] = {
                         "size": len(data),
                         "sha256": hashlib.sha256(data).hexdigest(),
                     }

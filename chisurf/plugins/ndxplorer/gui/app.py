@@ -340,7 +340,7 @@ def _selection_label(selections) -> str:
 def open_burst_selection(app, target: str, selections, slices, artifact=None):
     """Create a new dataset in the group of the photons (with provenance tracking) for the selected bursts."""
     from chisurf.core.plugin import handoff
-    from chisurf.plugins.core.formats.address import container_of
+    from chisurf.plugins.core.formats.address import container_of, join_address
 
     destinations = {
         "tcspc": ("microtime_histogram", "bursts"),
@@ -363,7 +363,7 @@ def open_burst_selection(app, target: str, selections, slices, artifact=None):
     source = getattr(app.model, "source", None)
     provenance = getattr(source, "provenance", None) or {}
     if opened and str(container_of(opened)) == opened and provenance.get("run"):
-        opened = str(Path(opened) / str(provenance["run"]))
+        opened = join_address(opened, str(provenance["run"]))
     opened_container = str(Path(container_of(opened)).resolve()) if opened else ""
     source_runs = getattr(source, "source_runs", {}) or {}
     runs = [
@@ -398,7 +398,9 @@ def open_burst_selection(app, target: str, selections, slices, artifact=None):
             raise ValueError(
                 "The burst IDs could not be saved in the measurement, so PDA cannot take them"
             )
-        ids = [str(Path(e["container"]) / e["name"]) for e in artifact.get("artifacts", [artifact])]
+        ids = [
+            join_address(e["container"], e["name"]) for e in artifact.get("artifacts", [artifact])
+        ]
         handoff.hand_off(plugin, kind, {"ids": ids}, new=True)
         n = sum(len(r) for r in ranges.values())
         return (

@@ -99,7 +99,7 @@ def open_folder(app, folder, subfolders=False):
 def snapshot(folder):
     """``{relative path: bytes}`` of every file under *folder* (the cache folder excluded)."""
     return {
-        str(p.relative_to(folder)): p.read_bytes()
+        p.relative_to(folder).as_posix(): p.read_bytes()
         for p in sorted(folder.rglob("*"))
         if p.is_file() and ".tttr_trace_cache" not in p.parts
     }
@@ -249,7 +249,7 @@ def test_a_subset_in_the_table_state_is_the_selection(work):
 
 
 def test_the_new_buttons_are_in_the_spec_in_order():
-    spec = json.loads(SPEC.read_text())
+    spec = json.loads(SPEC.read_text(encoding="utf-8"))
     labels = [
         icon_caption(b.get("icon", ""), b["label"])
         for s in all_sections(spec)
@@ -471,7 +471,7 @@ def test_docx_report_holds_every_selected_file_with_rating_note_and_picture(
         settle_all(app)
         saved = work / "data.docx"
         assert saved.exists() and "Saved: " in app.model.status_text and app.model.actions_done == 1
-        ops = json.loads(saved.read_text())
+        ops = json.loads(saved.read_text(encoding="utf-8"))
         assert ops[0] == ["heading", 1, "Trace Browser Export"]
         headings = [o[2] for o in ops if o[0] == "heading" and o[1] == 2]
         assert headings == ["m000.spc", "m001.spc"]
@@ -502,7 +502,7 @@ def test_docx_is_disabled_with_a_reason_when_python_docx_is_missing(
         assert app.model.enabled("export_docx") is False
         description = next(
             b["description"]
-            for s in all_sections(json.loads(SPEC.read_text()))
+            for s in all_sections(json.loads(SPEC.read_text(encoding="utf-8")))
             for b in s.get("buttons", [])
             if b["label"] == "DOCX"
         )
@@ -521,7 +521,7 @@ def test_docx_without_a_picture_backend_still_writes_the_report(work, with_docx,
         open_folder(app, work)
         monkeypatch.setattr(app.model, "_render_trace_png", lambda path, png: None)
         saved = app.model.write_docx([work / "m000.spc"])
-        ops = json.loads(saved.read_text())
+        ops = json.loads(saved.read_text(encoding="utf-8"))
         assert not [o for o in ops if o[0] == "picture"] and ["heading", 2, "m000.spc"] in ops
     finally:
         app.close()
@@ -559,7 +559,7 @@ def test_delete_asks_first_then_moves_the_files_and_their_companions_to_trash(wo
         # untouched: the other measurements, the unlisted file, the file outside the folder
         for rel in ("data/m001.spc", "data/sub/m002.spc", "data/notes.txt", "outside/keep.spc"):
             assert (work.parent / rel).read_bytes() == before[rel], rel
-        meta = json.loads((work / META).read_text())
+        meta = json.loads((work / META).read_text(encoding="utf-8"))
         assert "m000.spc" not in meta  # its rating and note went with it
         # the selection moved to the row nearest the removed one
         assert app.model.current_file == work / "m001.spc"
@@ -690,7 +690,7 @@ def test_each_hand_off_reaches_the_host_with_its_payload(work, monkeypatch):
         folder = work / "m001_TW_10ms"
         assert payload == {"folder": str(folder), "file": str(work / "m001.spc"), "window_ms": 10.0}
         bur = folder / "bi4_bur" / "m001.bur"
-        lines = bur.read_text().splitlines()
+        lines = bur.read_text(encoding="utf-8").splitlines()
         assert lines[0].startswith("First Photon") and len(lines) > 6000
         assert (folder / "Info" / "m001.mti").exists()
         assert len(received) == 3 and len(app.model.requests) == 3
@@ -733,7 +733,7 @@ def test_without_a_host_the_hand_off_buttons_are_greyed_and_record_nothing(work,
         )
         for action in ("open_intensity_trace", "open_time_window", "open_ndxplorer"):
             assert app.model.enabled(action) is False
-        spec = json.loads(SPEC.read_text())
+        spec = json.loads(SPEC.read_text(encoding="utf-8"))
         for section in all_sections(spec):
             for button in section.get("buttons", []):
                 if button["label"] in ("Intensity trace", "Time windows", "Open in ndX"):
@@ -785,7 +785,7 @@ def test_the_help_window_opens_from_the_button_and_shows_the_help_text(work, mon
         press(app, monkeypatch, action_caption("help"), n=2)
         text = " | ".join(frames(app, n=2))
         assert "Trace Browser" in text and "Selecting files" in text
-        assert (GUI / "help.md").read_text().startswith("# Trace Browser")
+        assert (GUI / "help.md").read_text(encoding="utf-8").startswith("# Trace Browser")
         app.help_window.hide()
         assert "Selecting files" not in " | ".join(frames(app, n=2))
     finally:
@@ -793,7 +793,7 @@ def test_the_help_window_opens_from_the_button_and_shows_the_help_text(work, mon
 
 
 def _guide_steps():
-    return json.loads((GUI / "guide.json").read_text())["steps"]
+    return json.loads((GUI / "guide.json").read_text(encoding="utf-8"))["steps"]
 
 
 def test_every_guide_target_resolves_to_a_rectangle(work):
@@ -823,7 +823,7 @@ def test_every_guide_target_resolves_to_a_rectangle(work):
                 key,
             )
         # the spec-checked targets are attributes and actions of the spec
-        spec = json.loads(SPEC.read_text())
+        spec = json.loads(SPEC.read_text(encoding="utf-8"))
         attrs = {s.get("attr") for s in all_sections(spec)}
         actions = {b["action"] for s in all_sections(spec) for b in s.get("buttons", [])}
         for step in steps:
@@ -971,7 +971,7 @@ def test_every_control_has_a_tooltip_with_the_new_controls(work, tmp_path):
         } <= {r["label"] for r in inv["interactive"]}
     finally:
         app.close()
-    for section in all_sections(json.loads(SPEC.read_text())):
+    for section in all_sections(json.loads(SPEC.read_text(encoding="utf-8"))):
         for button in section.get("buttons", []):
             assert button.get("description"), button
 
@@ -1001,7 +1001,7 @@ def test_settings_round_trip_has_no_selection_or_request_state(work):
 
 # ---- manifest, Qt-free ----------------------------------------------------------------------------------
 def test_the_manifest_declares_the_emtk_entry_and_no_qt_one():
-    manifest = json.loads((GUI.parent / "manifest.json").read_text())
+    manifest = json.loads((GUI.parent / "manifest.json").read_text(encoding="utf-8"))
     assert manifest["entrypoints"]["emtk"] == ENTRY
     assert "gui" not in manifest["entrypoints"], "the trace browser has no Qt entrypoint"
     module, attribute = manifest["entrypoints"]["emtk"].split(":")
@@ -1021,7 +1021,7 @@ def test_port_is_qt_free_by_the_entry_and_by_the_manifest():
 
 def test_no_qt_is_imported_by_the_app_or_the_model_sources():
     for name in ("app.py", "model.py"):
-        source = (GUI / name).read_text()
+        source = (GUI / name).read_text(encoding="utf-8")
         for needle in ("qtpy", "PyQt", "PySide", "chisurf.gui"):
             assert needle not in source, (name, needle)
 

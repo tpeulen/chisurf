@@ -276,6 +276,25 @@ jobs:
           PYTHONPATH="$chimol" pixi run --environment test python "$chimol/tools/data_registry.py" \
             --fetch --cache "$RUNNER_TEMP/chimol-data"
 
+      # IMP.bff fetches its dye rotamers on first use, 229 files in about a minute. Once per run
+      # and with an error that is seen, not inside the test that happens to be the first.
+      - name: Cache IMP.bff's rotamer library
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/bff-data
+          key: bff-rotamers-${{ hashFiles('pixi.lock') }}
+          restore-keys: bff-rotamers-
+          enableCrossOsArchive: true
+
+      - name: Fetch IMP.bff's rotamer library
+        shell: bash
+        run: |
+          echo "IMP_BFF_CACHE=$RUNNER_TEMP/bff-data" >> "$GITHUB_ENV"
+          IMP_BFF_CACHE="$RUNNER_TEMP/bff-data" pixi run --environment test python -c "
+          import IMP.bff as bff
+          names = [n for n in bff.get_data_registry() if n.startswith('rotamer_library/')]
+          print(len(bff.fetch_data(names)), 'rotamer files')"
+
       - name: Run tests with coverage (Linux)
         if: runner.os == 'Linux'
         run: |

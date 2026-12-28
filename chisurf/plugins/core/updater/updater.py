@@ -1579,7 +1579,8 @@ class PackageManager:
 
         solvers = ["micromamba", "mamba", "conda"]
         ext = ".exe" if self.system == "windows" else ""
-        bin_dir = "Scripts" if self.system == "windows" else "bin"
+        # conda-forge puts micromamba into Library/bin on Windows
+        bin_dirs = ["Scripts", os.path.join("Library", "bin")] if ext else ["bin"]
 
         sys_prefix = sys.prefix
         pkg_prefix = os.environ.get("CONDA_PREFIX", "")
@@ -1606,11 +1607,11 @@ class PackageManager:
         found: dict[str, str] = {}
         for s in solvers:
             exe_name = s + ext
-            # 1. Search root prefixes (in bin_dir, condabin, or root directory directly)
+            # 1. Search root prefixes (in bin_dirs, condabin, or root directory directly)
             for r in search_roots:
                 if not r or not os.path.isdir(r):
                     continue
-                for sub in [bin_dir, "condabin", ""]:
+                for sub in [*bin_dirs, "condabin", ""]:
                     candidate = os.path.join(r, sub, exe_name) if sub else os.path.join(r, exe_name)
                     if os.path.isfile(candidate) and (
                         self.system == "windows" or os.access(candidate, os.X_OK)

@@ -118,11 +118,8 @@ class ImageBrowserViewModel:
     def _rel_key(self, path: str) -> str:
         try:
             if self.current_folder:
-                return str(
-                    pathlib.Path(path)
-                    .resolve()
-                    .relative_to(pathlib.Path(self.current_folder).resolve())
-                )
+                here = pathlib.Path(path).resolve()
+                return here.relative_to(pathlib.Path(self.current_folder).resolve()).as_posix()
         except Exception:
             pass
         return pathlib.Path(path).name

@@ -386,8 +386,7 @@ def test_the_histogram_scales_to_the_data_not_to_the_fit_tail():
         painter = RecordingPainter()
         app.draw(painter, 0, 0, 1200, 800)
     digits = str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹", "0123456789")
-    powers = [s[3:] for s in painter.strings if s.startswith("10⁻")]
-    exponents = [int(s.translate(digits)) for s in powers]
+    exponents = [int(s[3:].translate(digits)) for s in painter.strings if s.startswith("10⁻")]
     assert exponents and max(exponents) <= 7, exponents
 
 

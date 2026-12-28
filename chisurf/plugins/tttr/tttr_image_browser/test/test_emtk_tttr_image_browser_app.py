@@ -317,7 +317,7 @@ def test_clear_caches_removes_every_cache_folder(photon_folder):
     model = model_on(photon_folder)
     model.set_recursive(True)
     before = sorted(
-        str(p.relative_to(photon_folder)) for p in photon_folder.rglob(".tttr_image_cache")
+        p.relative_to(photon_folder).as_posix() for p in photon_folder.rglob(".tttr_image_cache")
     )
     assert before == [".tttr_image_cache", "sub/.tttr_image_cache"]
     model.select_file(str(photon_folder / "Leica_SP8.ptu"))

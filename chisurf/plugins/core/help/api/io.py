@@ -80,37 +80,37 @@ def discover_docs() -> DocInfo:
         )
         for path in paths:
             try:
-                rel = path.relative_to(docs_dir)
+                rel = path.relative_to(docs_dir).as_posix()
             except ValueError:
                 rel = path.name
             in_manual = _is_within(path, manual_dir)
             category = "User manual" if in_manual else "Documentation"
-            title = _get_title(path, str(rel))
-            entry = _make_entry(path, title, category, str(rel))
+            title = _get_title(path, rel)
+            entry = _make_entry(path, title, category, rel)
             entries.append(entry)
             tree[category].append(
                 {
                     "path": str(path),
                     "title": title,
-                    "file_name": str(rel),
+                    "file_name": rel,
                     "review_status": entry.review_status,
                 }
             )
 
     # Core project .md files
     for path in core_doc_paths(root):
-        rel = path.relative_to(root)
-        title = _get_title(path, str(rel))
+        rel = path.relative_to(root).as_posix()
+        title = _get_title(path, rel)
         entries.append(
             DocEntry(
                 path=str(path),
                 title=title,
                 category="Core",
-                file_name=str(rel),
+                file_name=rel,
                 size=path.stat().st_size,
             )
         )
-        tree["Core"].append({"path": str(path), "title": title, "file_name": str(rel)})
+        tree["Core"].append({"path": str(path), "title": title, "file_name": rel})
 
     # Plugin docs
     try:
@@ -142,22 +142,20 @@ def discover_docs() -> DocInfo:
         plugin_tree_entries = []
         for md_path in markdown_files:
             try:
-                rel = md_path.relative_to(plugin_dir)
+                rel = md_path.relative_to(plugin_dir).as_posix()
             except ValueError:
                 rel = md_path.name
-            title = _get_title(md_path, str(rel))
+            title = _get_title(md_path, rel)
             entries.append(
                 DocEntry(
                     path=str(md_path),
                     title=title,
                     category=f"Plugins/{plugin_label}",
-                    file_name=str(rel),
+                    file_name=rel,
                     size=md_path.stat().st_size,
                 )
             )
-            plugin_tree_entries.append(
-                {"path": str(md_path), "title": title, "file_name": str(rel)}
-            )
+            plugin_tree_entries.append({"path": str(md_path), "title": title, "file_name": rel})
 
         # Use the category-style grouping
         tree_key = f"Plugins/{plugin_label}"

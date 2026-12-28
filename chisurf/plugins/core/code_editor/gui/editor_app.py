@@ -22,7 +22,8 @@ import sys
 import threading
 import uuid
 from typing import TYPE_CHECKING, Any, Callable
-from urllib.parse import unquote, urlparse
+from urllib.parse import urlparse
+from urllib.request import url2pathname
 
 import emtk.im as im
 from emtk import style as _style
@@ -36,6 +37,7 @@ from emtk.im_core import Col
 from emtk.view_form import FormState, draw_sections
 from emtk.widgets.text_editor import Language, TextEditor
 
+from chisurf.core.support.paths import split_command
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
 from chisurf.emtk.typed_field import typed_number_field
 from chisurf.plugins.core.code_editor.gui.chat_app import ChatGui, ChatModel
@@ -947,7 +949,7 @@ class EditorModel:
             client.open_document(path, doc.text)
 
     def _set_lsp_diagnostics(self, uri: str, values: list[dict]) -> None:
-        path = str(pathlib.Path(unquote(urlparse(uri).path)).resolve())
+        path = str(pathlib.Path(url2pathname(urlparse(uri).path)).resolve())
         doc = self._lsp_documents.get(path)
         if doc is None:
             return
@@ -1018,7 +1020,9 @@ class EditorModel:
                             "range", location.get("targetSelectionRange", {})
                         ).get("start", {})
                         if uri and urlparse(uri).scheme == "file":
-                            target_path = str(pathlib.Path(unquote(urlparse(uri).path)).resolve())
+                            target_path = str(
+                                pathlib.Path(url2pathname(urlparse(uri).path)).resolve()
+                            )
                             target = self._lsp_documents.get(target_path)
                             mark = self.nav_mark()
                             if target is not None:
@@ -3030,7 +3034,7 @@ class CodeEditorGui:
         im.set_item_tooltip(tr("Extra Ruff command arguments; quoted values are supported"))
         if changed:
             try:
-                self.model.ruff_extra_args = shlex.split(arguments)
+                self.model.ruff_extra_args = split_command(arguments)
             except ValueError:
                 self.model.log_output("Ruff arguments have an unterminated quote.")
         im.separator()

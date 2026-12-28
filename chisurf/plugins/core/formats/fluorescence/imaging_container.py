@@ -161,7 +161,7 @@ def write_image(
     # keeps a scientific raster out of 8-bit, and it is where the axis labels
     # are written. A temporary file because the encoder writes to a path.
     with tempfile.TemporaryDirectory() as scratch:
-        staged = Path(scratch) / f"{name}.tif"
+        staged = Path(scratch) / "image.tif"
         if axes:
             imwrite(staged, data, axes=axes)
         else:

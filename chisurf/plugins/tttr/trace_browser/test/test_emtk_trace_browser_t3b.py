@@ -324,7 +324,7 @@ def test_an_annotation_edit_persists_and_shows_in_the_notes_cell(alex_dir, monke
         monkeypatch.setattr(gui, "NOTES_FLUSH_S", 0.0)
         frames(app, n=1)
         assert app._notes_dirty_at is None
-        saved = json.loads((alex_dir / META).read_text())
+        saved = json.loads((alex_dir / META).read_text(encoding="utf-8"))
         assert saved["m000.spc"]["annotation"] == "good molecule, two bursts"
         # a rescan and a fresh app read it back
         model.request("scan")
@@ -348,7 +348,7 @@ def test_a_notes_cell_edit_shows_in_the_annotation_box_and_the_file(alex_dir, mo
         open_and_show(app, alex_dir)
         edit_cell(app, "m000.spc", "notes", "edited in the table")
         assert (
-            json.loads((alex_dir / META).read_text())["m000.spc"]["annotation"]
+            json.loads((alex_dir / META).read_text(encoding="utf-8"))["m000.spc"]["annotation"]
             == "edited in the table"
         )
         seen = []
@@ -395,7 +395,10 @@ def test_the_annotation_follows_the_selected_file(alex_dir, monkeypatch):
         table(app)._select_position(1)  # another file: the first is flushed
         frames(app, n=2)
         assert app._notes_dirty_at is None
-        assert json.loads((alex_dir / META).read_text())["m000.spc"]["annotation"] == "first"
+        assert (
+            json.loads((alex_dir / META).read_text(encoding="utf-8"))["m000.spc"]["annotation"]
+            == "first"
+        )
         seen = []
         real = im.input_text_multiline
         monkeypatch.setattr(
@@ -414,7 +417,10 @@ def test_closing_flushes_a_pending_annotation(alex_dir, monkeypatch):
     open_and_show(app, alex_dir)
     type_into_annotation(app, "unsaved", monkeypatch)
     app.close()
-    assert json.loads((alex_dir / META).read_text())["m000.spc"]["annotation"] == "unsaved"
+    assert (
+        json.loads((alex_dir / META).read_text(encoding="utf-8"))["m000.spc"]["annotation"]
+        == "unsaved"
+    )
 
 
 # 5. empty state, errors, first-row selection
@@ -663,7 +669,7 @@ def test_precompute_runs_without_blocking_edits(many_dir, monkeypatch):
             2,
             "while running",
         )
-        saved = json.loads((many_dir / META).read_text())
+        saved = json.loads((many_dir / META).read_text(encoding="utf-8"))
         assert saved["m3.spc"] == {"rating": 2, "annotation": "while running"}
     finally:
         app.close()
@@ -734,7 +740,7 @@ def test_every_control_has_a_tooltip(alex_dir):
         assert {"Precompute", "Stop", "Precompute after scan"} <= labels
     finally:
         app.close()
-    spec = json.loads(SPEC.read_text())
+    spec = json.loads(SPEC.read_text(encoding="utf-8"))
     walked = 0
     for section in all_sections(spec):
         if section.get("type") in (
@@ -753,7 +759,7 @@ def test_every_control_has_a_tooltip(alex_dir):
             assert button.get("description"), button
     assert walked >= 11
     # the hand-drawn controls (the plot and the annotation box) carry a tooltip right after drawing
-    source = (GUI / "app.py").read_text()
+    source = (GUI / "app.py").read_text(encoding="utf-8")
     assert (
         source.count("im.set_item_tooltip") >= 3
         and "implot.end_subplots()\n        im.set_item_tooltip" in source
@@ -765,7 +771,7 @@ def test_every_new_spec_key_exists_on_the_model():
     from chisurf.plugins.tttr.trace_browser.gui.model import TraceBrowserModel
 
     model = TraceBrowserModel()
-    spec = json.loads(SPEC.read_text())
+    spec = json.loads(SPEC.read_text(encoding="utf-8"))
     for section in all_sections(spec):
         for button in section.get("buttons", []):
             assert callable(getattr(model, button["action"])), button["action"]

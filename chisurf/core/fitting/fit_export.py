@@ -50,12 +50,13 @@ def is_global_fit(fit: Any) -> bool:
 def fit_stem(fit: Any, use_complex_name: bool = False) -> str:
     """The base name of a fit's files: its data's file name without extension (or the fit's own name)."""
     from chisurf.core.base import clean_string
+    from chisurf.core.support.paths import valid_file_name
 
     if use_complex_name:
         name = clean_string(str(getattr(fit, "name", "") or "fit"))
     else:
         name = os.path.basename(str(getattr(getattr(fit, "data", None), "name", "") or "fit"))
-    return os.path.splitext(name)[0] or "fit"
+    return valid_file_name(os.path.splitext(name)[0] or "fit")
 
 
 def write_fit_document(fit: Any, path: str | Path) -> Path:

@@ -29,6 +29,7 @@ from chisurf.core.support.messages import plain_message, short_address
 from chisurf.emtk.background_build import BackgroundBuild
 from chisurf.emtk.jobs import SnapshotJob
 from chisurf.emtk.tool_hub import ToolHubApp, step_windows
+from chisurf.plugins.core.formats.address import canonical_address
 
 from ..workflow_context import (
     BurstWorkflowContext,
@@ -993,18 +994,22 @@ class BurstAnalysisHubApp(ToolHubApp):
             child.model.folder_written = self._on_fused_folder
         folder = self.context.burst_folder
         if folder is not None and str(folder) != str(child.output_folder or ""):
-            runs = [str(r) for r in self._runs()] if folder == analysis_path(self.context) else []
+            runs = (
+                [canonical_address(r) for r in self._runs()]
+                if folder == analysis_path(self.context)
+                else []
+            )
             if self._changed("fusion", "folder", [str(folder), runs]):
-                child.set_folder(str(folder), runs[1:])
+                child.set_folder(canonical_address(folder), runs[1:])
 
     def _to_two_cde(self, child) -> None:
         settings = self.context.channel_settings
         if settings and self._changed("two_cde", "setup", settings):
             child.model.apply_channel_settings(settings)
         folder = analysis_path(self.context)
-        if folder is not None and child.model.folder != str(folder):
+        if folder is not None and Path(child.model.folder or "") != Path(folder):
             child.controller.release()  # a computation of the run before is not this run's
-            child.model.set_folder(str(folder))
+            child.model.set_folder(canonical_address(folder))
 
     def _to_run_step(self, role: str, child) -> None:
         """SVA, cleanup and PDA read the run the burst search (or fusion) wrote, with the workflow's
@@ -1024,7 +1029,7 @@ class BurstAnalysisHubApp(ToolHubApp):
         new_run = self._changed(role, "run", str(run))
         new_setup = setup is not None and self._changed(role, "setup", setup)
         if new_run or new_setup:
-            model.set_run(str(run), setup)
+            model.set_run(canonical_address(run), setup)
         if role == "cleanup":
             sva = getattr(self.children.get("variance"), "model", None)
             if sva is not None and callable(getattr(sva, "options", None)):
@@ -1043,7 +1048,7 @@ class BurstAnalysisHubApp(ToolHubApp):
         new_run = self._changed("variance", "run", str(run))
         new_setup = setup is not None and self._changed("variance", "setup", setup)
         if new_run or new_setup:
-            model.set_run(str(run), setup)
+            model.set_run(canonical_address(run), setup)
             # computed on arrival, as BVA and 2CDE always were: its classes are there for the
             # browser, ndX and the recipe without a click
             if model.can_run() is None and not model.running:
@@ -1209,7 +1214,7 @@ class BurstAnalysisHubApp(ToolHubApp):
         folder = analysis_path(self.context)
         context = {}
         if folder is not None:
-            context["burst_folder"] = str(folder)
+            context["burst_folder"] = canonical_address(folder)
         if _working(child):
             # A finished fit brings the state it started with back: it is stopped, and the step
             # takes the new bursts once it is.
@@ -1237,12 +1242,16 @@ class BurstAnalysisHubApp(ToolHubApp):
         if child.controller.running:
             self._waiting.add("burst_fcs")
             return
-        runs = [str(r) for r in self._runs()] if folder == analysis_path(self.context) else []
-        if self._changed("burst_fcs", "runs", runs or [str(folder)]):
+        runs = (
+            [canonical_address(r) for r in self._runs()]
+            if folder == analysis_path(self.context)
+            else []
+        )
+        if self._changed("burst_fcs", "runs", runs or [canonical_address(folder)]):
             # new bursts are new inputs: the previous ones and their curves go
             if child.controller.files:
                 child.controller.clear()
-            child.controller.add_files(runs or [str(folder)])
+            child.controller.add_files(runs or [canonical_address(folder)])
 
     def _to_burst_gs(self, child) -> None:
         settings = self.context.channel_settings
@@ -1255,7 +1264,7 @@ class BurstAnalysisHubApp(ToolHubApp):
             and child.controller is not None
             and self._changed("burst_gs", "run", str(run))
         ):
-            child.controller.set_run(str(run))
+            child.controller.set_run(canonical_address(run))
 
     def _to_accurate_fret(self, child) -> None:
         from chisurf.plugins.core.formats.fluorescence import burst_tree
@@ -1535,7 +1544,7 @@ class BurstAnalysisHubApp(ToolHubApp):
                 continue
             runs = self._runs()
             read = getattr(model, "folder" if role == "two_cde" else "run_path", "")
-            if not runs or str(runs[0]) != str(read):
+            if not runs or canonical_address(runs[0]) != canonical_address(read):
                 continue  # a result of other bursts: theirs comes
             self._followed[role] = result
             others = runs[1:]
@@ -1568,7 +1577,7 @@ class BurstAnalysisHubApp(ToolHubApp):
 
                 task = background_tasks.pool().submit(
                     background_tasks.two_cde_task,
-                    str(run),
+                    canonical_address(run),
                     settings,
                     *_stamp_args(role, run, settings),
                 )

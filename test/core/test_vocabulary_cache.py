@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import os
 import pickle
+import sys
 import threading
 import time
 
@@ -154,6 +155,7 @@ def test_only_long_unused_caches_of_other_keys_are_removed(tiny):
     assert not old.exists() and recent.exists()
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="pathlib has no POSIX paths on Windows")
 def test_the_cache_folder_follows_the_platform(monkeypatch, tmp_path):
     monkeypatch.delenv("CHISURF_CACHE_DIR", raising=False)
     monkeypatch.setattr(vocabulary.sys, "platform", "linux")

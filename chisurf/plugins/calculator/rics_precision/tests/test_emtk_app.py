@@ -95,7 +95,7 @@ def test_one_sweep_flows_through_the_app():
         app.draw(painter, 0.0, 0.0, 900.0, 600.0)
         assert painter.stroke_widths and all(width > 0 for width in painter.stroke_widths)
         assert painter.ops > 50, "the app drew nothing"
-        assert app.model.status in painter.strings
+        assert app.model.status in " ".join(painter.strings)  # wrapped where the line is full
     finally:
         app.close()
 

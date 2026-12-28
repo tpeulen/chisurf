@@ -83,7 +83,8 @@ class TerminalApp(ImApp):
         self.session_factory = session_factory or _default_session_factory
         self.console_factory = console_factory
         self.default_kind = first_kind
-        self.available = _pty_available()
+        #: Whether shell panes can open: sessions of the caller's own need no pseudo-terminal.
+        self.available = session_factory is not None or _pty_available()
         factory = self.session_factory if self.available else _no_session
         self.workspace = TerminalWorkspace(
             factory,

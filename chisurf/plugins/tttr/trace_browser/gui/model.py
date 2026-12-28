@@ -801,7 +801,7 @@ class TraceBrowserModel(WorkspaceInputMixin, WindowsPreflightMixin):
         """Build the table row of file *p* from the disk and the metadata."""
         folder = self.current_folder
         try:
-            rel_txt = str(p.relative_to(folder)) if folder is not None else p.name
+            rel_txt = p.relative_to(folder).as_posix() if folder is not None else p.name
         except ValueError:
             rel_txt = p.name
         try:
@@ -884,7 +884,8 @@ class TraceBrowserModel(WorkspaceInputMixin, WindowsPreflightMixin):
         """Return the metadata key of *path*: relative to the folder, else the file name."""
         try:
             if self.current_folder is not None:
-                return str(pathlib.Path(path).resolve().relative_to(self.current_folder.resolve()))
+                here = pathlib.Path(path).resolve()
+                return here.relative_to(self.current_folder.resolve()).as_posix()
         except Exception:
             pass
         try:

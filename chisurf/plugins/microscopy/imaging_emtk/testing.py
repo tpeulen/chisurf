@@ -252,20 +252,3 @@ def pick_from_workspace(
         named.workspace_input_selected(rows[-1])
     assert not named.workspace_input_status.startswith("Could not"), named.workspace_input_status
     return app.model
-
-
-def joined_clip(painter, text, rect, clip):
-    """The visible band of *text* at *rect*, joined over the side-by-side parts it was drawn in.
-
-    A slider draws its number twice, once over the filled and once over the empty part, each clipped
-    to its part: the reader sees one whole number.
-    """
-    x0, y0, x1, y1 = clip
-    drawn = getattr(painter, "shown", None)
-    if drawn is None:
-        drawn = [shown for shown, _ink, _pieces in painter.visible_text_fragments()]
-    parts = sorted(c for r, s, c, _need in drawn if c and s == text and tuple(r) == tuple(rect))
-    for left, _top, right, _bottom in parts:
-        if left <= x1 + 0.5:
-            x1 = max(x1, right)
-    return min([x0, *(part[0] for part in parts)]), y0, x1, y1

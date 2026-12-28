@@ -23,7 +23,7 @@ from ..core import HydroProSettings, HydroResult, run_hydro
 DOWNLOAD_URL = "https://leonardo.inf.um.es/macromol/programs/hydro%2B%2B/hydro%2B%2B.htm"
 #: The file dialogs' filters.
 STRUCT_FILTER = "Structural files (*.pdb *.txt *.bea *.*)"
-EXE_FILTER = "Executables (*.exe);;All files (*.*)"
+EXE_FILTER = "Executables (*.exe *.cmd *.bat);;All files (*.*)"
 CSV_FILTER = "CSV files (*.csv)"
 LOG_FILTER = "Text files (*.txt)"
 CSV_HEADER = ["File", "DiffusionCoefficient(cm^2/s)"]

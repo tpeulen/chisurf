@@ -12,12 +12,13 @@ import pytest
 from . import hermetic
 
 
-@pytest.fixture(scope="session", autouse=True)
-def hydropro_session_isolation(tmp_path_factory):
-    """The same isolation for module- and session-scoped fixtures."""
+@pytest.fixture(scope="module", autouse=True)
+def hydropro_module_isolation(tmp_path_factory):
+    """The same isolation for module-scoped fixtures. Not per session: it would last through the
+    tests of every other folder that run after these."""
     import os
 
-    tmp = tmp_path_factory.mktemp("hydropro_session")
+    tmp = tmp_path_factory.mktemp("hydropro_module")
     saved = {key: os.environ.get(key) for key in hermetic.env_for(tmp)}
     os.environ.update(hermetic.env_for(tmp))
     yield

@@ -132,7 +132,10 @@ def gpu_device_name() -> str | None:
                 timeout=0.3,
                 check=False,
             )
-            m = re.search(r'"model"\s*=\s*"([^"]+)"', res.stdout)
+            # A virtual Mac's card has no model, only the name of its driver.
+            m = re.search(r'"model"\s*=\s*"([^"]+)"', res.stdout) or re.search(
+                r'"IOClass"\s*=\s*"([^"]+)"', res.stdout
+            )
             if m:
                 _GPU_CACHE["model"] = m.group(1).strip()
                 return _GPU_CACHE["model"]

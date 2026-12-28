@@ -383,9 +383,11 @@ def resolve_dataset(address: str) -> Any:
 def read_address(address: str) -> str:
     """Where the data of *address* is read from: the address itself, or -- for a linked dataset
     the session holds -- its local read address (an MMFDB object's cached copy)."""
+    from chisurf.plugins.core.formats.address import canonical_address
+
     dataset = resolve_dataset(address)
     read = getattr(dataset, "read_address", None)
-    return str(read) if read else str(address)
+    return canonical_address(read if read else address)
 
 
 # -- which plugins take what ------------------------------------------------------------ #
@@ -739,7 +741,9 @@ def register_result(
 
     Returns the dataset that was added.
     """
-    address = (
+    from chisurf.plugins.core.formats.address import canonical_address
+
+    address = canonical_address(
         str(result)
         if isinstance(result, (str, bytes)) or hasattr(result, "__fspath__")
         else str(getattr(result, "address", "") or "")

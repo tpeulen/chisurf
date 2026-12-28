@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import io
 import re
+import sys
 import zipfile
 from pathlib import Path
 
@@ -149,6 +150,9 @@ def test_the_linux_runtime_is_tried_with_the_library_path_the_app_starts_with(
     assert 'LD_LIBRARY_PATH="$APPDIR/usr/runtime/lib' in build_installer._LINUX_APPRUN
 
 
+@pytest.mark.skipif(
+    sys.platform == "win32", reason="Windows files have no mode bits; the AppImage is made on Linux"
+)
 def test_every_user_can_read_the_folder_the_appimage_is_made_of(tmp_path, monkeypatch):
     """A temporary folder belongs to its maker alone (0700); packed like that, the program
     started for nobody else, and appimagetool refuses it."""

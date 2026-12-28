@@ -277,9 +277,8 @@ def test_every_scenario_gives_the_numpy_split_numbers_in_status_halves_curve_and
     np.testing.assert_allclose(m.half_1_image(), h1)
     np.testing.assert_allclose(m.half_2_image(), h2)
     series = m.frc_series()
-    assert series[0]["name"] == "FRC" and series[1]["name"] == "threshold " + (
-        criterion_name(m.result.criterion).removeprefix("Fixed ")
-    )
+    labels = {"fixed_1/7": "Fixed 1/7", "half_bit": "½-bit", "two_sigma": "2σ"}
+    assert series[0]["name"] == "FRC" and series[1]["name"] == labels[m.result.criterion]
     np.testing.assert_allclose(series[0]["y"], np.nan_to_num(m.result.correlation))
     np.testing.assert_allclose(series[1]["y"], m.result.threshold)
     assert len(m.ring_table_rows()) == len(m.result.frequency)
@@ -636,8 +635,8 @@ def test_the_resolution_window_and_the_curve_are_drawn_after_a_measurement(app, 
         "spatial frequency (1/nm)",
         "resolution",
     } <= strings
-    # the legend shortens what does not fit into two thirds of a small plot
-    assert any(s.startswith("thres") for s in strings)
+    # twice: the choice in the form and the curve's name in the legend
+    assert drv.draw(1).strings.count("Fixed 1/7") == 2
     assert "107.3 nm" in strings and any(
         s.startswith("Criterion Fixed 1/7, crossing at") for s in strings
     )

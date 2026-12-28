@@ -35,7 +35,7 @@ import sys
 import tempfile
 import time
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 _log = logging.getLogger(__name__)
 
@@ -110,9 +110,22 @@ def _cache_file(key: str) -> Path | None:
         return None
 
 
+def _unless_busy(action: Callable[[], Any]) -> Any:
+    """*action*, tried again for a moment while another process has the file.
+
+    On Windows a file cannot be opened while it is replaced, nor replaced while it is read.
+    """
+    for _ in range(50 if os.name == "nt" else 0):
+        try:
+            return action()
+        except PermissionError:
+            time.sleep(0.01)
+    return action()
+
+
 def _load(cache: Path, kind: type) -> Any | None:
     try:
-        with cache.open("rb") as stream:
+        with _unless_busy(lambda: cache.open("rb")) as stream:
             parsed = pickle.load(stream)
     except FileNotFoundError:
         return None
@@ -139,7 +152,8 @@ def _store(cache: Path, parsed: Any) -> None:
             pickle.dump(parsed, stream, protocol=pickle.HIGHEST_PROTOCOL)
             stream.flush()
             os.fsync(stream.fileno())
-        os.replace(temporary, cache)
+        done = temporary
+        _unless_busy(lambda: os.replace(done, cache))
         temporary = None
     except Exception:  # noqa: BLE001 - caching is an optimisation
         _log.debug("vocabulary cache %s not written", cache)

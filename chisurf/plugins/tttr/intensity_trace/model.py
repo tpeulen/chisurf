@@ -17,6 +17,8 @@ from typing import Any
 
 import numpy as np
 
+from chisurf.core.support.paths import valid_file_name
+
 #: The ranges of the numeric fields.
 WINDOW_MS = (0.1, 999.0)
 BINS = (10, 500)
@@ -360,7 +362,7 @@ class IntensityTraceModel:
             if hist is not None:
                 name = "sum" if label == "Sum" else label
                 np.savetxt(
-                    str(hists / f"{stem}_hist_{name}.csv"),
+                    str(hists / f"{stem}_hist_{valid_file_name(name)}.csv"),
                     np.column_stack(hist),
                     delimiter=",",
                     header="bin_center,counts",

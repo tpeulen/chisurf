@@ -14,11 +14,15 @@ from chisurf.plugins.fcs.flc_2d.fit.ilt import build_exp_basis, ilt_1d, lifetime
 
 
 def test_ilt_1d_recovers_synthetic_biexponential():
-    """A clean synthetic 1+3 ns decay (no IRF) is resolved into two components."""
+    """A counted 1+3 ns decay (no IRF) is resolved into two components.
+
+    Counted, as a measurement is: without noise the L-curve has no corner, and rounding errors
+    choose the regularisation.
+    """
     time_ns = np.linspace(0, 20, 400)
     tau_true = (1.0, 3.0)
     decay = 0.6 * np.exp(-time_ns / tau_true[0]) + 0.4 * np.exp(-time_ns / tau_true[1])
-    decay = decay / decay.max() * 1e5
+    decay = np.random.default_rng(0).poisson(decay / decay.max() * 1e5)
     tau = lifetime_grid(0.3, 8.0, 40)
     E = build_exp_basis(time_ns, tau, normalize=True)
     res = ilt_1d(decay, E, tau, method="nnls", reg=None)
