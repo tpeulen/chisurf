@@ -6,8 +6,8 @@ view-model "run" paths are data-gated on a real TTTR imaging file.
 
 from __future__ import annotations
 
-import glob
 import os
+import pathlib
 import tempfile
 
 import numpy as np
@@ -15,11 +15,11 @@ import pytest
 
 from chisurf.core.datastore import column_names, numeric_column, row_count
 
-_HT3 = next(
-    iter(glob.glob("/Users/tpeulen/dev/tttr-data/imaging/pq/ht3/pq_ht3_clsm.ht3")),
-    None,
+_DATA = pathlib.Path(os.environ.get("TTTRLIB_DATA", pathlib.Path.home() / "dev" / "tttr-data"))
+_HT3 = str(_DATA / "imaging" / "pq" / "ht3" / "pq_ht3_clsm.ht3")
+_needs_data = pytest.mark.skipif(
+    not pathlib.Path(_HT3).is_file(), reason="TTTR imaging test data not present"
 )
-_needs_data = pytest.mark.skipif(_HT3 is None, reason="TTTR imaging test data not present")
 
 
 def test_clsm_intensity_prefers_full_width_counts():

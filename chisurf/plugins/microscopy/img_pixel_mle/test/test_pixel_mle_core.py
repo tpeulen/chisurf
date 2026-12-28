@@ -6,6 +6,7 @@ Skips cleanly when tttrlib or the external test image is unavailable.
 
 from __future__ import annotations
 
+import os
 import pathlib
 from typing import Any
 
@@ -23,15 +24,19 @@ from chisurf.plugins.microscopy.img_pixel_mle.core import (
     fit_pixel_lifetimes_from_file,
 )
 
-_FLIM_PTU = pathlib.Path("/Users/tpeulen/dev/tttr-data/imaging/pq/Microtime200_HH400/beads.ptu")
+_DATA = pathlib.Path(os.environ.get("TTTRLIB_DATA", pathlib.Path.home() / "dev" / "tttr-data"))
+_FLIM_PTU = _DATA / "imaging" / "pq" / "Microtime200_HH400" / "beads.ptu"
 
 pytestmark = pytest.mark.skipif(not _FLIM_PTU.exists(), reason="tttr-data FLIM image not available")
 
 _BINNING = 8
+#: The file: 32768 channels of 16 ps, of which one laser period of 25 ns (40 MHz) is filled.
+_PERIOD = 25.0
+_WINDOW = int(_PERIOD / 0.016) // _BINNING
 
 
 def _settings(**overrides: Any) -> PixelMleSettings:
-    n_ch = 2048 // _BINNING
+    n_ch = _WINDOW
     window = n_ch
     irf1 = np.exp(-0.5 * ((np.arange(window) - 8) / 2.0) ** 2)
     irf1 /= irf1.sum()
@@ -41,7 +46,8 @@ def _settings(**overrides: Any) -> PixelMleSettings:
         channels_parallel=[0],
         channels_perpendicular=[1],
         irf=irf,
-        period=1000.0 / 26.0,
+        period=_PERIOD,
+        micro_time_stop=_WINDOW,
         binning_factor=_BINNING,
         min_photons=20,
         tau=2.0,

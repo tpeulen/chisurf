@@ -18,6 +18,7 @@ or as a (slow) regression test asserting equivalence + a speedup::
 
 from __future__ import annotations
 
+import os
 import pathlib
 import time
 
@@ -26,14 +27,18 @@ import pytest
 
 from chisurf.core.datastore import numeric_column
 
-_FLIM_PTU = pathlib.Path("/Users/tpeulen/dev/tttr-data/imaging/pq/Microtime200_HH400/beads.ptu")
+_DATA = pathlib.Path(os.environ.get("TTTRLIB_DATA", pathlib.Path.home() / "dev" / "tttr-data"))
+_FLIM_PTU = _DATA / "imaging" / "pq" / "Microtime200_HH400" / "beads.ptu"
 _BINNING = 8
+#: The file: 32768 channels of 16 ps, of which one laser period of 25 ns (40 MHz) is filled.
+_PERIOD = 25.0
+_WINDOW = int(_PERIOD / 0.016) // _BINNING
 
 
 def _settings(**overrides):
     from chisurf.plugins.microscopy.img_pixel_mle.core import PixelMleSettings
 
-    n_ch = 2048 // _BINNING
+    n_ch = _WINDOW
     irf1 = np.exp(-0.5 * ((np.arange(n_ch) - 8) / 2.0) ** 2)
     irf1 /= irf1.sum()
     irf = np.concatenate([irf1, irf1])
@@ -41,7 +46,8 @@ def _settings(**overrides):
         channels_parallel=[0],
         channels_perpendicular=[1],
         irf=irf,
-        period=1000.0 / 26.0,
+        period=_PERIOD,
+        micro_time_stop=_WINDOW,
         binning_factor=_BINNING,
         min_photons=20,
         tau=2.0,
