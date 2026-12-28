@@ -1,8 +1,13 @@
 # Light Path Simulator
 
-The simulator follows light from the excitation source through the sample, the dichroics and filters, to the detectors, and
-reports the detected signal of every fluorophore, the crosstalk between laser lines, dyes and detector channels, and the Förster
-radius of every donor and acceptor pair. The spectra come from the MMFDB catalogue.
+Follow the light of your microscope from the laser through the sample and the filters to the detectors, to choose filters and dyes and to estimate crosstalk before you measure. The tool reports the detected signal of every fluorophore, the crosstalk between laser lines, dyes and detector channels, and the Förster
+radius of every donor and acceptor pair. The spectra come from the spectra of the database.
+
+## Steps
+
+1. In **Easy Mode**, choose lasers, dichroics, filters, detectors and dyes, or build the path as a graph under **Optical Path**.
+2. Press **Calculate Emission Intensity**.
+3. Read the tables under **Emission Probability**.
 
 ## Windows
 
@@ -17,9 +22,9 @@ radius of every donor and acceptor pair. The spectra come from the MMFDB catalog
   your FRET settings, and every simulation keeps its configuration as the default light path of the PDA models.
 * **Emission Probability**: Calculate Emission Intensity and the result tables.
 
-## Simulating
+## Results
 
-Press Calculate Emission Intensity. With Auto update on (Backend), every edit queues a new simulation. Stop appears while a
+With Auto update on (Backend), every edit queues a new simulation. Stop appears while a
 backend call runs. The tables are Signals (detected intensity per laser, detector and dye), Excitation, Emission, Detected and
 the Förster radius.
 
@@ -29,6 +34,9 @@ Save Graph and Load Graph use JSON files (a dropped `.json` file loads too). Sav
 Mode. Save to MMFDB and Load from MMFDB keep simulations in the database. Export Instrument writes the simulated instrument
 setting once a simulation exists.
 
-## Further reading
+## Learn more
 
-* [Light path crosstalk and R0](okf/usecases/lightpath-crosstalk-r0.md)
+- Introduction: [Introduction to simulation](docs/getting_started/intro_simulation.md)
+- Theory: [Accurate FRET: correction factors, FRET lines, and where they come from](docs/concepts/accurate_fret.md)
+- Guide: [Light path simulator: crosstalk and R0 of an optical setup](docs/guides/104_lightpath_simulator.md)
+- Literature: [Light path crosstalk and R0](okf/usecases/lightpath-crosstalk-r0.md)

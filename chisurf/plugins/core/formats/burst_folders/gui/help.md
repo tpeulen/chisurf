@@ -8,6 +8,7 @@ beside the legacy folder. The command line writes the containers to a folder of 
 `csc chisurf-formats burst-folders convert <folder> -o <output folder>`.
 
 ## Legacy folder structure
+
 The importer recognizes the multi-file legacy burst analysis format:
 - `bi4_bur/*.bur` or `bur/*.bur` — primary burst summary tables.
 - `bg4/*.bg4` and `br4/*.br4` — MLE lifetime and fluorescence companions.
@@ -18,6 +19,7 @@ The importer recognizes the multi-file legacy burst analysis format:
 - `*.mti` — original TTTR file paths and durations.
 
 ## Source TTTR Resolution
+
 To link the raw measurement with its burst tables, the importer matches each measurement stem to
 its raw TTTR file (a measurement whose file is not found is not converted; the log says so):
 1. **Resolve via .mti prefix mapping** — rewrites original paths recorded in the
@@ -27,6 +29,7 @@ its raw TTTR file (a measurement whose file is not found is not converted; the l
    `<stem>.spc`, `<stem>.ptu`, etc.) located beside the burstwise folder.
 
 ## Options
+
 - **Dry run** — inspects the tables, tests source resolution, and reports what
   containers would be created without writing any files to disk.
 - **Report unmapped columns** — flags any legacy table columns that do not have

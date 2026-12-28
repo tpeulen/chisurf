@@ -480,3 +480,8 @@ but the source cannot reconnect until that read returns. A capture gap longer
 than 30 seconds stops recording with an error instead of an unbounded number of
 repeated frames. Closing Record waits up to two seconds for video finalization;
 if it is still pending the output may be incomplete.
+
+## Learn more
+
+- Theory: [Streaming analysis: computing on photons that have not arrived yet](docs/concepts/live_streaming_analysis.md)
+- Guide: [Live acquisition: watching a measurement while it happens](docs/guides/65_live_acquisition.md)

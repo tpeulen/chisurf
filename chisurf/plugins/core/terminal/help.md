@@ -1,7 +1,16 @@
-# Terminal
+# Python Terminal
 
-Panes like tmux: tabs, splits and floating windows. A pane is a real shell (`▮`, a pseudo-terminal
-session) or ChiSurf's Python console (`🐍`). The **Console** dock of the main window is this tool on
+Type Python commands that work with the data and fits of the running ChiSurf, or use a shell of your computer.
+
+## Steps
+
+1. [New](chisurf:tool/python_terminal#new) opens a pane, [Python](chisurf:tool/python_terminal#python) one with the Python prompt.
+2. Type `api.list_fits(statistics=True)` and press Enter: you see your fits with their χ²ᵣ.
+3. Type `api.` and press Tab for everything else.
+
+## Panes
+
+The window can be divided into tabs and parts. A pane is a shell (`▮`) or the Python console of ChiSurf (`🐍`). The **Console** dock of the main window is this tool on
 the window's own console.
 
 - **New** (Ctrl+T) opens a pane of the active pane's kind.
@@ -70,9 +79,9 @@ inside one long C call (`time.sleep(60)`, a large numpy operation) stops when th
 safely; `api` talks to the session directly. The transcript keeps the last `gui.console.max_blocks`
 lines.
 
-## Further reading
+## Learn more
 
-- [Terminal and Python console](docs/concepts/terminal.md)
-- [Terminal panes: shells and Python side by side](docs/guides/110_terminal.md)
-- [Driving ChiSurf from its console](docs/guides/59_console.md)
-- [Console settings](docs/reference/settings.md)
+- Theory: [Terminal and Python console: shells and Python inside the session](docs/concepts/terminal.md)
+- Guide: [Terminal panes: shells and Python side by side](docs/guides/110_terminal.md)
+- Guide: [Driving ChiSurf from its console](docs/guides/59_console.md)
+- Manual: [ChiSurf Global Settings](docs/reference/settings.md)

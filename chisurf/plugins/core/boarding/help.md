@@ -1,12 +1,12 @@
-# Welcome to ChiSurf: the first-run wizard
+# Boarding Wizard
 
-A short, directed setup for a new ChiSurf installation. It looks after your **user settings folder**
+Prepare a new installation of ChiSurf for your instrument. The wizard looks after your **user settings folder**
 (`~/.chisurf`), the list of fitting models, the optional Python packages, and the two kinds of
 instrument definition most analyses need: a **detector setup** and, for FCS, **channel pairs**.
 Nothing has to be completed in order: **Next** and **Back** only move between steps, and you can run
-the wizard again at any time from the Plugin Manager.
+the wizard again at any time from the menu.
 
-## Walking the steps
+## Steps
 
 The list on the left shows every step. A check mark means the step needs nothing more from you; a
 step without one still has something to do. Click a step to go there, or use **Back** and **Next**.
@@ -28,12 +28,18 @@ These two steps host the same editors as the stand-alone tools, with the same st
 here is what the analysis tools list. The detector step has its own **Help** and **Guide** buttons;
 so does the FCS step. In the FCS editor, **Close** leaves the editor and goes on to the last step.
 
-## Notes
+## Results
+
+After the wizard, the analysis tools offer your detector setup and your FCS channel pairs in their lists.
+
+## Problems
 
 * **Open settings editor**, **Open Help** and **Open Plugin Manager** open windows of the ChiSurf main
   window. When the wizard runs on its own, they say where to find that window instead.
 * The wizard writes only inside your settings folder.
 
-## Further reading
+## Learn more
 
-* [Plugin catalogue](docs/reference/plugins/index.md)
+- Theory: [The application shell: settings, interface, account and help](docs/concepts/application_shell.md)
+- Guide: [The Settings window: one list, every settings panel](docs/guides/97_settings_hub.md)
+- Manual: [Plugin catalogue](docs/reference/plugins/index.md)

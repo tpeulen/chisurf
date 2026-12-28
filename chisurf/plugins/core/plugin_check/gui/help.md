@@ -1,8 +1,14 @@
 # Plugin Check
 
-Find out which plugins fail to start, and why.
+Find out which tools fail to start on this computer, and why.
 
-## What a check does
+## Steps
+
+1. Press [Test safe plugins only](chisurf:tool/plugin_check#test_safe) for a first look (ten tools), or **Test all plugins**. [Stop](chisurf:tool/plugin_check#stop) ends the run.
+2. Sort the [table](chisurf:tool/plugin_check#check_rows) by **Status** and select a row with *fail*.
+3. Read or copy the [details](chisurf:tool/plugin_check#plugin_details) and send them with a report.
+
+## Results
 
 A check builds the plugin's native window in a separate process, on throw-away settings, draws it at two window sizes and closes it. pass means that worked without an error; fail means it raised, logged an error or did not finish in time (30 s, 5 s in a safe sweep). A check says the window opens, not that the analysis behind it is right. Nothing a check does reaches your own settings or your home folder.
 
@@ -16,6 +22,8 @@ One row per discovered plugin, built-in and your own. It sorts on any column (cl
 - Depends on: plugins that must load first; optional ones are counted.
 - Error: the first line of the startup error.
 
+A failure that names a missing module usually means that an optional package is not installed: see [Packages](chisurf:settings/packages).
+
 Select a row to read the plugin's details on the right: module, version, dependencies and any dependency problem, the description, and for a failed check the whole error and traceback, which you can select with the mouse and copy.
 
 ## The buttons
@@ -24,7 +32,7 @@ Test all plugins checks every plugin; Test safe plugins only the first ten, with
 
 Delay between plugins is the pause between two checks (0 to 5 s). Skip blacklisted leaves out the plugins that failed five checks in a row.
 
-## Further reading
+## Learn more
 
-- [Plugin Check guide](docs/guides/96_plugin_check.md)
-- [Plugin reference: Plugin-Check](docs/reference/plugins/plugin_check.md)
+- Theory: [The application shell: settings, interface, account and help](docs/concepts/application_shell.md)
+- Guide: [Checking that every plugin starts (Plugin Check)](docs/guides/96_plugin_check.md)

@@ -1,4 +1,19 @@
-# Hidden Markov models
+# Hidden Markov model
+
+Find the states between which a molecule switches in a trace of counts, how bright each state is, and how fast it switches.
+
+## What goes in
+
+One or more traces with counts in time bins, as text files (columns are channels). [Load example](chisurf:example/hmm) brings simulated ones. Make traces from a photon file with [Intensity trace](chisurf:tool/intensity_trace).
+
+## Steps
+
+1. Load the traces and enter the **Bin width (s)**, which turns probabilities into rates.
+2. Press [Scan states](chisurf:tool/hmm#request_scan) and find the number of states with the lowest BIC.
+3. Set this number and press [Fit](chisurf:tool/hmm#request_run).
+4. Check the intensity histogram and the dwell times.
+
+## The model
 
 A hidden Markov model explains a binned trace as a molecule hopping between a
 small number of **states**. Each state emits counts around its own mean, and
@@ -22,7 +37,7 @@ that a kinetic interpretation can carry. If BIC keeps falling out to the end of
 the range, the trace probably has structure the model does not describe —
 bleaching, drift, or a continuum of states rather than discrete ones.
 
-## Reading the result
+## Results
 
 * **Overlapping emission densities** in the intensity histogram mean intensity
   alone does not separate the states; the fit is then leaning on the transition
@@ -31,7 +46,12 @@ bleaching, drift, or a continuum of states rather than discrete ones.
   logarithmic axis. Curvature says the state hides substructure, i.e. what is
   drawn as one state is really two with similar brightness.
 * **A state with almost no occupancy** or a mean dwell of one bin is usually
-  noise being fitted, not a state; refit with fewer states.
+  noise, not a state; fit again with fewer states.
+
+## Problems
+
+* **A state is visited for less than about three bins**: its rate cannot be read from binned data. Use smaller bins, or [H2MM](chisurf:tool/burst_h2mm), which uses single photons.
+* **Bleaching is found as a state**: cut the traces before the bleaching step.
 
 ## Settings that matter
 
@@ -51,18 +71,19 @@ bleaching, drift, or a continuum of states rather than discrete ones.
 
 ## Where else this lives
 
-The same analysis is reachable without the GUI:
+The same analysis is available without the window:
 
 * `csc hmm fit trace.csv --states 3` on the command line,
-* the `hmm.fit` / `hmm.scan` RPC methods,
-* `chisurf.plugins.core.hmm.core.fit_traces` in Python,
-
-all of which use `chisurf.core.math.hmm` underneath. For photon-by-photon
+* the `hmm.fit` / `hmm.scan`  calls of the server,
+* `chisurf.plugins.core.hmm.core.fit_traces` in Python. For photon-by-photon
 kinetics (no binning) use **H2MM**; for an empirical-Bayes treatment of many
 short FRET traces use **ebFRET**.
 
-## Further reading
+## Learn more
 
-* [Hidden Markov models](docs/concepts/hidden_markov_models.md): the model, Baum-Welch, Viterbi and the information criteria.
-* [Binned traces and ebFRET](docs/guides/20_ebfret_binned_hmm.md): the guide for binned time traces.
-* [Photon-by-photon H2MM](docs/guides/19_h2mm_hidden_markov.md): for confocal photons, where binning would throw timing information away.
+- Introduction: [Introduction to single-molecule burst analysis](docs/getting_started/intro_bursts.md)
+- Theory: [Hidden Markov models of binned traces](docs/concepts/hidden_markov_models.md)
+- Guide: [Hidden Markov models of binned traces](docs/guides/54_hidden_markov_models.md)
+- Guide: [States and rates from a binned trace (Hidden Markov model)](docs/guides/92_hmm_binned_traces.md)
+- Guide: [Hidden Markov analysis of binned FRET traces (ebFRET)](docs/guides/20_ebfret_binned_hmm.md)
+- Guide: [Photon-by-photon hidden Markov models (H2MM)](docs/guides/19_h2mm_hidden_markov.md)
