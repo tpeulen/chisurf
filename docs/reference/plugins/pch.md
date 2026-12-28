@@ -68,19 +68,19 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 ### Data settings
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| File | `filename` | str |  |  | The photon-stream file that is loaded: the one picked in the Input section above. |
-| Channels | `channels` | str |  |  | Comma-separated routing channels whose photons are counted, for example 0,2. Empty uses all channels. |
-| Bin time | `bin_time_us` | float |  | 0.1 … 1000000.0 (step 10.0) | Width of the counting interval in microseconds. The histogram is the distribution of photon counts per interval. |
-| Micro time | `micro_time_min` | int |  | 0 … 65535 (step 1) | Lower micro-time gate (TAC channel): photons below it are not counted. |
-| to | `micro_time_max` | int |  | 0 … 65535 (step 1) | Upper micro-time gate (TAC channel): photons above it are not counted. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| File | `filename` | str |  | The photon-stream file that is loaded: the one picked in the Input section above. |
+| Channels | `channels` | str |  | Comma-separated routing channels whose photons are counted, for example 0,2. Empty uses all channels. |
+| Bin time | `bin_time_us` | float | 0.1 … 1000000.0 (step 10.0) | Width of the counting interval in microseconds. The histogram is the distribution of photon counts per interval. |
+| Micro time | `micro_time_min` | int | 0 … 65535 (step 1) | Lower micro-time gate (TAC channel): photons below it are not counted. |
+| to | `micro_time_max` | int | 0 … 65535 (step 1) | Upper micro-time gate (TAC channel): photons above it are not counted. |
 
 ### Model fit
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Components | `n_components` | int |  | 1 … 10 (step 1) | Number of molecular species in the model. Each species has a brightness ε and a mean occupancy ⟨N⟩. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Components | `n_components` | int | 1 … 10 (step 1) | Number of molecular species in the model. Each species has a brightness ε and a mean occupancy ⟨N⟩. |
 
 ## JSON-RPC methods
 

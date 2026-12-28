@@ -113,72 +113,72 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 ### General
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Records folder | `records_folder` | str |  |  | The folder that holds your records, one subfolder for each. Type another one and press Enter. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Records folder | `records_folder` | str |  | The folder that holds your records, one subfolder for each. Type another one and press Enter. |
 
 ### New record
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Name | `new_name` | str |  |  | Folder and archive name: lower case, digits, '.', '_' or '-', e.g. t4l-unfolding-smfret-k60-n132c. |
-| Title | `new_title` | str |  |  | The Zenodo title (you can change it in step 3). |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Name | `new_name` | str |  | Folder and archive name: lower case, digits, '.', '_' or '-', e.g. t4l-unfolding-smfret-k60-n132c. |
+| Title | `new_title` | str |  | The Zenodo title (you can change it in step 3). |
 
 ### Add data
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Add as | `add_role` | choice |  | choices: measurement, calibration | A measurement (sample data) or a calibration (IRF/scatter, buffer, dyes, DNA references). |
-| Item | `add_name` | str |  |  | The item's folder name, e.g. 2014-08-12_0M-urea or h2o-scatter. |
-| Group | `add_group` | str |  |  | The calibration group: the setup and day it calibrates, e.g. 2014-08-12_pq-hydraharp. |
-| record_tree | `record_tree` | code_editor |  |  | What the record holds now: every item with its file count and size. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Add as | `add_role` | choice | choices: measurement, calibration | A measurement (sample data) or a calibration (IRF/scatter, buffer, dyes, DNA references). |
+| Item | `add_name` | str |  | The item's folder name, e.g. 2014-08-12_0M-urea or h2o-scatter. |
+| Group | `add_group` | str |  | The calibration group: the setup and day it calibrates, e.g. 2014-08-12_pq-hydraharp. |
+| record_tree | `record_tree` | code_editor |  | What the record holds now: every item with its file count and size. |
 
 ### Sent to Zenodo (JSON)
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| metadata_json | `metadata_json` | code_editor |  |  | Exactly the deposition metadata the upload sends. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| metadata_json | `metadata_json` | code_editor |  | Exactly the deposition metadata the upload sends. |
 
 ### Build from a project script
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Configs | `configs_dir` | str |  |  | The folder of record build configs (one JSON per record: its measurements, calibrations, sources, construct, setups and Zenodo metadata). |
-| Build command | `build_command` | str |  |  | The program of your project that makes a record from a config. {python}, {config} and {record} are filled in, e.g. {python} build_record.py {config}. Without it, Build record stays grey. |
-| Check command | `scan_command` | str |  |  | Runs after the build, on the finished record, e.g. {python} review_record.py {record}. May stay empty. |
-| config_edit | `config_edit` | code_editor |  |  | The selected build config, or the example: edit it here and Save config (keys starting with _ are notes, ignored by the build). |
-| build_log | `build_log` | code_editor |  |  | What the last build printed: per container the burst tables, sidecars, encodings and checks, and VERIFY_OK or what failed. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Configs | `configs_dir` | str |  | The folder of record build configs (one JSON per record: its measurements, calibrations, sources, construct, setups and Zenodo metadata). |
+| Build command | `build_command` | str |  | The program of your project that makes a record from a config. {python}, {config} and {record} are filled in, e.g. {python} build_record.py {config}. Without it, Build record stays grey. |
+| Check command | `scan_command` | str |  | Runs after the build, on the finished record, e.g. {python} review_record.py {record}. May stay empty. |
+| config_edit | `config_edit` | code_editor |  | The selected build config, or the example: edit it here and Save config (keys starting with _ are notes, ignored by the build). |
+| build_log | `build_log` | code_editor |  | What the last build printed: per container the burst tables, sidecars, encodings and checks, and VERIFY_OK or what failed. |
 
 ### 2 · Review
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Note | `note` | str |  |  | Stored with your decision, e.g. which file you looked at or why you rejected the item. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Note | `note` | str |  | Stored with your decision, e.g. which file you looked at or why you rejected the item. |
 
 ### Before upload
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Build the metadata separate | `separate_metadata` | bool |  |  | Keep every metadata file out of the raw archive: the editable README.md and metadata.cif AND the provenance (origins.json, manifest_sha256.csv) are uploaded beside it as sidecars, so correcting or regenerating any of them later is a metadata-only swap and never re-sends the raw data. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Build the metadata separate | `separate_metadata` | bool |  | Keep every metadata file out of the raw archive: the editable README.md and metadata.cif AND the provenance (origins.json, manifest_sha256.csv) are uploaded beside it as sidecars, so correcting or regenerating any of them later is a metadata-only swap and never re-sends the raw data. |
 
 ### Draft
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| zenodo_description | `zenodo_description` | code_editor |  |  | The record description as it will appear on Zenodo (HTML). |
-| Deposit these projects without their linked data (they cannot be reopened with their data from the deposit) | `accept_linked_data` | bool |  |  | Tick to allow the override, then press Confirm. Without the data a reader of the deposit cannot reopen these projects' measurements. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| zenodo_description | `zenodo_description` | code_editor |  | The record description as it will appear on Zenodo (HTML). |
+| Deposit these projects without their linked data (they cannot be reopened with their data from the deposit) | `accept_linked_data` | bool |  | Tick to allow the override, then press Confirm. Without the data a reader of the deposit cannot reopen these projects' measurements. |
 
 ### DOI & publish
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Trial run on the Zenodo sandbox | `sandbox` | bool |  |  | Upload to sandbox.zenodo.org instead of zenodo.org. The sandbox needs its own token (Zenodo token tab). |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Trial run on the Zenodo sandbox | `sandbox` | bool |  | Upload to sandbox.zenodo.org instead of zenodo.org. The sandbox needs its own token (Zenodo token tab). |
 
 ### Token
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Token | `token_entry` | password |  |  | Paste the token and press Save. The field is cleared once it is stored; the token goes to the system keychain, never into a file or ChiSurf's settings. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Token | `token_entry` | password |  | Paste the token and press Save. The field is cleared once it is stored; the token goes to the system keychain, never into a file or ChiSurf's settings. |
 
 ## Source
 

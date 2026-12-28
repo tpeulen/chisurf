@@ -108,46 +108,46 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 ### Run
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Autosave after compute | `auto_save` | bool |  |  | Write the cumulative decay to Output once the computation succeeds. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Autosave after compute | `auto_save` | bool |  | Write the cumulative decay to Output once the computation succeeds. |
 
 ### Detector and channels
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Detector | `detector` | choice |  | choices: `detector_options` | Detector of the setup whose interleaved routing channels (parallel, perpendicular, parallel, ...) and G-factor are used. |
-| VV | `parallel_text` | str |  |  | Comma-separated routing channels of the parallel (VV) stream; choosing a detector fills them. |
-| VH | `perpendicular_text` | str |  |  | Comma-separated routing channels of the perpendicular (VH) stream; empty when polarization resolution is off. |
-| Polarization resolved | `polarized` | bool |  |  | Switch the current ordered routes between alternating VV/VH and one unpolarized stream. Manual channel edits update the working detector definition; time step, G-factor and shifts are retained. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Detector | `detector` | choice | choices: `detector_options` | Detector of the setup whose interleaved routing channels (parallel, perpendicular, parallel, ...) and G-factor are used. |
+| VV | `parallel_text` | str |  | Comma-separated routing channels of the parallel (VV) stream; choosing a detector fills them. |
+| VH | `perpendicular_text` | str |  | Comma-separated routing channels of the perpendicular (VH) stream; empty when polarization resolution is off. |
+| Polarization resolved | `polarized` | bool |  | Switch the current ordered routes between alternating VV/VH and one unpolarized stream. Manual channel edits update the working detector definition; time step, G-factor and shifts are retained. |
 
 ### Reading and gates
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Excitation window | `window` | choice |  | choices: `window_options` | Apply this excitation micro-time window (half-open: start included, stop excluded), or include all windows. |
-| TTTR format | `filetype` | choice |  | choices: `format_options` | Container reader override; Auto uses the file header (headerless SPC data needs its subtype). |
-| Binning | `binning` | choice |  | choices: 1, 2, 4, 8, 16, 32 | Group this many adjacent micro-time bins. |
-| Inter-photon filter | `gap_filter` | bool |  |  | Keep only photons whose next selected photon follows within the gap below: the photons of bursts. With Invert, keep the isolated photons between them instead: a background decay from the same measurement. |
-| Max gap (ticks) | `gap_ticks` | int |  | 1 … | Largest gap to the next selected photon, in macro-time ticks (200000 ticks is 2.7 ms at a 13.5 ns clock). |
-| Invert (isolated photons) | `gap_invert` | bool |  |  | Keep the photons whose next selected photon is at least the gap away: the background between bursts. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Excitation window | `window` | choice | choices: `window_options` | Apply this excitation micro-time window (half-open: start included, stop excluded), or include all windows. |
+| TTTR format | `filetype` | choice | choices: `format_options` | Container reader override; Auto uses the file header (headerless SPC data needs its subtype). |
+| Binning | `binning` | choice | choices: 1, 2, 4, 8, 16, 32 | Group this many adjacent micro-time bins. |
+| Inter-photon filter | `gap_filter` | bool |  | Keep only photons whose next selected photon follows within the gap below: the photons of bursts. With Invert, keep the isolated photons between them instead: a background decay from the same measurement. |
+| Max gap (ticks) | `gap_ticks` | int | 1 … | Largest gap to the next selected photon, in macro-time ticks (200000 ticks is 2.7 ms at a 13.5 ns clock). |
+| Invert (isolated photons) | `gap_invert` | bool |  | Keep the photons whose next selected photon is at least the gap away: the background between bursts. |
 
 ### Time step, G-factor and shifts
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Channel width (ns) | `dt_ns` | float |  | 0.0 … | Nanoseconds per binned TAC channel; reading derives it from the header. Typing a value keeps it (Manual time step). |
-| Manual time step | `dt_manual` | bool |  |  | Keep the entered time step instead of the file header's resolution. |
-| G-Factor | `g_factor` | float |  | 0.0 … | Weights VH by 2G in the combined VV + 2G VH trace. |
-| VV shift (channels) | `vv_shift` | int |  |  | Pad or clip the VV histogram by this many bins; photon times are not wrapped. |
-| VH shift (channels) | `vh_shift` | int |  |  | Pad or clip the VH histogram by this many bins; photon times are not wrapped. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Channel width (ns) | `dt_ns` | float | 0.0 … | Nanoseconds per binned TAC channel; reading derives it from the header. Typing a value keeps it (Manual time step). |
+| Manual time step | `dt_manual` | bool |  | Keep the entered time step instead of the file header's resolution. |
+| G-Factor | `g_factor` | float | 0.0 … | Weights VH by 2G in the combined VV + 2G VH trace. |
+| VV shift (channels) | `vv_shift` | int |  | Pad or clip the VV histogram by this many bins; photon times are not wrapped. |
+| VH shift (channels) | `vh_shift` | int |  | Pad or clip the VH histogram by this many bins; photon times are not wrapped. |
 
 ### Output
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Output | `output` | str |  |  | Single-column export: VV bins followed by VH bins, compatible with read_vv_vh. |
-| Polarization | `polarization` | choice |  | choices: vm, vv, vh | TCSPC reader polarization mode used when the saved decay is transferred. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Output | `output` | str |  | Single-column export: VV bins followed by VH bins, compatible with read_vv_vh. |
+| Polarization | `polarization` | choice | choices: vm, vv, vh | TCSPC reader polarization mode used when the saved decay is transferred. |
 
 ## Source
 

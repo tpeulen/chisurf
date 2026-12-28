@@ -6,7 +6,7 @@ description: Open, resolved and withdrawn defects with their measurement, owner 
 
 ## The rotation of a reference dye is found too long; its response comes out too wide (found 2026-12-28)
 
-status: open 2026-12-28 — in ChiSurf (`irf_estimator/core/extraction.py`: `reference_rotation`, `reference_fit`).
+status: open — in ChiSurf (`irf_estimator/core/extraction.py`: `reference_rotation`, `reference_fit`).
 
 Burst MLE and the IRF Estimation take the response from a reference dye with one lifetime. The rotation it needs is the one
 at which the responses of VV and VH look most alike after 100 steps of the deconvolution. After 100 steps neither is

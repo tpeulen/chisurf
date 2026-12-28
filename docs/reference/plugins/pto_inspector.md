@@ -80,10 +80,10 @@ Export legacy… unpacks every run into the Seidel/Margarita burst folder you ch
 
 Editable parameters exposed by the plugin's declarative (AutoForm) interface, grouped by panel.
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Container | `filename` | data_source |  |  | The .pto to inspect — one measurement in one file: the instrument data verbatim, and every result computed from it beside it. Dropping a vendor photon file offers to pack it into a container first. |
-| Legacy folder | `export_legacy_folder` | data_source |  |  | Folder that receives the Seidel/Margarita layout: bi4_bur/*.bur beside one &lt;ending>4/ companion directory per analysis. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Container | `filename` | data_source |  | The .pto to inspect — one measurement in one file: the instrument data verbatim, and every result computed from it beside it. Dropping a vendor photon file offers to pack it into a container first. |
+| Legacy folder | `export_legacy_folder` | data_source |  | Folder that receives the Seidel/Margarita layout: bi4_bur/*.bur beside one &lt;ending>4/ companion directory per analysis. |
 
 ## Source
 

@@ -25,15 +25,15 @@ def _declared() -> list[tuple[str, str]]:
 
 
 def test_tools_that_need_data_declare_an_example():
+    # CLSM generator and Pixel Intensity have *Load example* in the header instead: a whole scan
+    # or a pair of maps, not datasets of the workspace; their own tests press it.
     assert {name for name, _ in _declared()} >= {
         "burst_2cde",
         "burst_bva",
         "burst_background",
         "burst_irf_bg",
         "mfd_prepare",
-        "img_pixel_intensity",
         "img_calibration",
-        "clsm_generator",
     }
 
 

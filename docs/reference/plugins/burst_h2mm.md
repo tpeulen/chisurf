@@ -185,50 +185,50 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 ### Data
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Donor (G\|G) | `donor` | choice |  | choices: `detector_names` | Detector that plays the donor (G\|G by default), its photons are stream 0: apparent FRET E = A/(A+D). Define detectors in the Detector setup window. |
-| Acceptor (R\|G) | `acceptor` | choice |  | choices: `acceptor_options` | Detector that plays the FRET acceptor (R\|G by default), its photons are stream 1. Swapping donor and acceptor still converges and looks plausible: check the assignment. |
-| Aex detector | `aex` | choice |  | choices: `aex_options` | Optional third stream (usALEX / PIE): acceptor photons under acceptor excitation. Gives every state a stoichiometry. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Donor (G\|G) | `donor` | choice | choices: `detector_names` | Detector that plays the donor (G\|G by default), its photons are stream 0: apparent FRET E = A/(A+D). Define detectors in the Detector setup window. |
+| Acceptor (R\|G) | `acceptor` | choice | choices: `acceptor_options` | Detector that plays the FRET acceptor (R\|G by default), its photons are stream 1. Swapping donor and acceptor still converges and looks plausible: check the assignment. |
+| Aex detector | `aex` | choice | choices: `aex_options` | Optional third stream (usALEX / PIE): acceptor photons under acceptor excitation. Gives every state a stoichiometry. |
 
 ### Model selection
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Min states | `min_states` | int |  | 1 … 8 | Smallest number of states tried. |
-| Max states | `max_states` | int |  | 1 … 8 | Largest number of states tried. |
-| Criterion | `criterion` | choice |  | choices: bic, icl | Information criterion that picks the state count: BIC, or ICL which also penalises overlapping states. |
-| Scan patience | `patience` | int |  | -1 … 8 | Stop the state-count scan once the criterion has risen this many times (about 1.6 times faster); -1 fits every state count. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Min states | `min_states` | int | 1 … 8 | Smallest number of states tried. |
+| Max states | `max_states` | int | 1 … 8 | Largest number of states tried. |
+| Criterion | `criterion` | choice | choices: bic, icl | Information criterion that picks the state count: BIC, or ICL which also penalises overlapping states. |
+| Scan patience | `patience` | int | -1 … 8 | Stop the state-count scan once the criterion has risen this many times (about 1.6 times faster); -1 fits every state count. |
 
 ### Optimisation
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Engine | `engine` | choice |  | choices: em-float32, em, neural | Compute engine: fast float32 EM (default), exact float64 EM, or the neural surrogate (fastest, approximate). |
-| Restarts | `restarts` | int |  | 1 … 20 | Random initialisations per state count; the best log-likelihood wins. |
-| Seed | `seed` | int |  | 0 … 2147483646 | Seed of the restarts: the same seed refits to the same answer. |
-| Max iterations | `max_iter` | int |  | 10 … 5000 | Maximum EM iterations per fit. |
-| Min photons / burst | `min_photons` | int |  | 2 … 1000 | Bursts with fewer stream photons are left out. |
-| Macro-time scale | `time_scale` | int |  | 1 … 100000 | Integer down-scaling of macro times (coarser base unit); raise it when the fit is slow. |
-| Fold ALEX alternation | `fold_alternation` | bool |  |  | µs-ALEX data: overlay the two laser half-periods before the fit, as if both lasers were on together. Off, the model fits the laser alternation as states cycling at the alternation rate. Rates stay in real seconds. No effect on PIE/TCSPC data. |
-| Nanotime divisors | `divisors` | int |  | 1 … 8 | Split each stream into this many micro-time bins so states of equal E but different lifetime separate; 1 is off. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Engine | `engine` | choice | choices: em-float32, em, neural | Compute engine: fast float32 EM (default), exact float64 EM, or the neural surrogate (fastest, approximate). |
+| Restarts | `restarts` | int | 1 … 20 | Random initialisations per state count; the best log-likelihood wins. |
+| Seed | `seed` | int | 0 … 2147483646 | Seed of the restarts: the same seed refits to the same answer. |
+| Max iterations | `max_iter` | int | 10 … 5000 | Maximum EM iterations per fit. |
+| Min photons / burst | `min_photons` | int | 2 … 1000 | Bursts with fewer stream photons are left out. |
+| Macro-time scale | `time_scale` | int | 1 … 100000 | Integer down-scaling of macro times (coarser base unit); raise it when the fit is slow. |
+| Fold ALEX alternation | `fold_alternation` | bool |  | µs-ALEX data: overlay the two laser half-periods before the fit, as if both lasers were on together. Off, the model fits the laser alternation as states cycling at the alternation rate. Rates stay in real seconds. No effect on PIE/TCSPC data. |
+| Nanotime divisors | `divisors` | int | 1 … 8 | Split each stream into this many micro-time bins so states of equal E but different lifetime separate; 1 is off. |
 
 ### Output
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Decoder | `decoder` | choice |  | choices: viterbi, jitter, ffbs | How one state is assigned per photon: Viterbi (most likely path), jitter (draw per photon) or ffbs (draw whole paths). |
-| Decoder seed | `decoder_seed` | int |  | 0 … 2147483646 | Seed of the sampling decoders. |
-| Write state photons | `write_state_tttr` | bool |  |  | On Export tables: also write the photons with their decoded state, beside each source measurement. |
-| State photons as PTU | `state_tttr_ptu` | bool |  |  | A PTU whose routing channels encode (stream, state). |
-| State photons sidecar | `state_tttr_sidecar` | bool |  |  | A msgpack sidecar; the source file is left untouched. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Decoder | `decoder` | choice | choices: viterbi, jitter, ffbs | How one state is assigned per photon: Viterbi (most likely path), jitter (draw per photon) or ffbs (draw whole paths). |
+| Decoder seed | `decoder_seed` | int | 0 … 2147483646 | Seed of the sampling decoders. |
+| Write state photons | `write_state_tttr` | bool |  | On Export tables: also write the photons with their decoded state, beside each source measurement. |
+| State photons as PTU | `state_tttr_ptu` | bool |  | A PTU whose routing channels encode (stream, state). |
+| State photons sidecar | `state_tttr_sidecar` | bool |  | A msgpack sidecar; the source file is left untouched. |
 
 ### Burst
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Burst | `nav_burst` | int |  | 0 … 10000000 | Index into the bursts listed for the state-path plot (all bursts, or only those with a decoded transition). |
-| Dynamic bursts only | `dynamic_only` | bool |  |  | List only bursts with at least one decoded transition. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Burst | `nav_burst` | int | 0 … 10000000 | Index into the bursts listed for the state-path plot (all bursts, or only those with a decoded transition). |
+| Dynamic bursts only | `dynamic_only` | bool |  | List only bursts with at least one decoded transition. |
 
 ## JSON-RPC methods
 

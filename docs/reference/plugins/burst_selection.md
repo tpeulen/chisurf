@@ -136,86 +136,86 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 ### Output
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Zip output | `zip_output` | bool |  |  | Zip the companion folder after the run (vendor files only; a .pto has no folder). |
-| Remove folder | `remove_folder` | bool |  |  | Delete the unzipped companion folder once it is zipped. |
-| MMFDB | `mmfdb_output` | bool |  |  | Also register the raw files and the burst selection in the MMFDB, linked to a sample. |
-| Sample | `sample_id` | choice |  | choices: `sample_options` | The MMFDB sample the raw files belong to. From the raw files: use the sample they are already registered with. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Zip output | `zip_output` | bool |  | Zip the companion folder after the run (vendor files only; a .pto has no folder). |
+| Remove folder | `remove_folder` | bool |  | Delete the unzipped companion folder once it is zipped. |
+| MMFDB | `mmfdb_output` | bool |  | Also register the raw files and the burst selection in the MMFDB, linked to a sample. |
+| Sample | `sample_id` | choice | choices: `sample_options` | The MMFDB sample the raw files belong to. From the raw files: use the sample they are already registered with. |
 
 ### Burst search
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Search | `algorithm_choice` | choice |  | choices: `algorithm_options` | The burst search, from tttrlib's registry. Changing it starts the parameters from that search's defaults. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Search | `algorithm_choice` | choice | choices: `algorithm_options` | The burst search, from tttrlib's registry. Changing it starts the parameters from that search's defaults. |
 
 ### Channel selection
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Detector | `detector` | choice |  | choices: `detector_options` | Search this detector's routing channels and micro-time gate. All: every photon. |
-| Micro-time window | `window` | choice |  | choices: `window_options` | Search only photons inside this PIE window. All: the full decay. DCBS uses each checked detector's gate. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Detector | `detector` | choice | choices: `detector_options` | Search this detector's routing channels and micro-time gate. All: every photon. |
+| Micro-time window | `window` | choice | choices: `window_options` | Search only photons inside this PIE window. All: the full decay. DCBS uses each checked detector's gate. |
 
 ### Macro time interval
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Use min dT | `dt_min_active` | bool |  |  | Drop photons that follow the previous one sooner than the minimum. |
-| Min dT | `dt_min` | float |  | 0.0 … 1000.0 | Minimum inter-photon time in milliseconds (active when Use min dT is on). |
-| Use max dT | `dt_max_active` | bool |  |  | Keep only photons that follow the previous one within the maximum: the burst photons. |
-| Max dT | `dt_max` | float |  | 0.0 … 1000.0 | Maximum inter-photon time in milliseconds (active when Use max dT is on). It also names the output folder. |
-| Fill gaps | `use_gap_fill` | bool |  |  | Merge selections separated by a few unselected photons. |
-| Merge gap | `merge_gap` | int |  | 0 … 1000 | Largest run of unselected photons that is filled (when Fill gaps is on). |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Use min dT | `dt_min_active` | bool |  | Drop photons that follow the previous one sooner than the minimum. |
+| Min dT | `dt_min` | float | 0.0 … 1000.0 | Minimum inter-photon time in milliseconds (active when Use min dT is on). |
+| Use max dT | `dt_max_active` | bool |  | Keep only photons that follow the previous one within the maximum: the burst photons. |
+| Max dT | `dt_max` | float | 0.0 … 1000.0 | Maximum inter-photon time in milliseconds (active when Use max dT is on). It also names the output folder. |
+| Fill gaps | `use_gap_fill` | bool |  | Merge selections separated by a few unselected photons. |
+| Merge gap | `merge_gap` | int | 0 … 1000 | Largest run of unselected photons that is filled (when Fill gaps is on). |
 
 ### Filter
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Filter on | `filter_active` | bool |  |  | Apply the photon filter. Off: every photon goes to the search. |
-| Invert | `invert` | bool |  |  | Invert the filter selection. |
-| Min photons per burst | `min_photons` | int |  | 2 … 1000000 | A burst with fewer photons is dropped after the search (every search). It names the output folder. |
-| Count-rate photons | `photon_window` | int |  | 2 … 999 | Photons used to compute a count rate (recorded with the run). |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Filter on | `filter_active` | bool |  | Apply the photon filter. Off: every photon goes to the search. |
+| Invert | `invert` | bool |  | Invert the filter selection. |
+| Min photons per burst | `min_photons` | int | 2 … 1000000 | A burst with fewer photons is dropped after the search (every search). It names the output folder. |
+| Count-rate photons | `photon_window` | int | 2 … 999 | Photons used to compute a count rate (recorded with the run). |
 
 ### Display
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Start | `window_start_s` | float |  | 0.0 … 100000.0 | Start of the visible window in the active file (s). The count rate, the inter-photon times, the decay, the preview and the histogram are computed for this slice only. |
-| Length | `window_length_s` | float |  | 0.0 … 100000.0 | Length of the visible window (s); 0 shows the whole file (slow on a large file). |
-| Bin | `trace_bin_ms` | float |  | 0.05 … 9999.0 | Bin width of the count-rate trace (ms). |
-| All photons | `show_all_photons` | bool |  |  | Draw the layers computed from every photon in the visible window. |
-| Selected photons | `show_selected_photons` | bool |  |  | Draw the layers computed from the photons the search kept. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Start | `window_start_s` | float | 0.0 … 100000.0 | Start of the visible window in the active file (s). The count rate, the inter-photon times, the decay, the preview and the histogram are computed for this slice only. |
+| Length | `window_length_s` | float | 0.0 … 100000.0 | Length of the visible window (s); 0 shows the whole file (slow on a large file). |
+| Bin | `trace_bin_ms` | float | 0.05 … 9999.0 | Bin width of the count-rate trace (ms). |
+| All photons | `show_all_photons` | bool |  | Draw the layers computed from every photon in the visible window. |
+| Selected photons | `show_selected_photons` | bool |  | Draw the layers computed from the photons the search kept. |
 
 ### Histogram
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Feature | `hist_feature` | choice |  | choices: `feature_options` | The burst-table column histogrammed (the proximity ratio is computed from the green and red photons). |
-| Bins | `hist_bins` | int |  | 1 … 999 | Number of histogram bins. |
-| Range from | `hist_min` | float |  | -9999.0 … 9999.0 | Lower histogram bound (a range with from >= to uses the data range). |
-| Range to | `hist_max` | float |  | -9999.0 … 9999.0 | Upper histogram bound. |
-| Log counts | `hist_log` | bool |  |  | Logarithmic count axis. |
-| GMM components | `gmm_components` | int |  | 0 … 10 | Gaussians fitted by Fit GMM (0 with Auto components: chosen by BIC). |
-| Auto components | `gmm_auto_components` | bool |  |  | With 0 components, choose the number by the Bayesian information criterion. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Feature | `hist_feature` | choice | choices: `feature_options` | The burst-table column histogrammed (the proximity ratio is computed from the green and red photons). |
+| Bins | `hist_bins` | int | 1 … 999 | Number of histogram bins. |
+| Range from | `hist_min` | float | -9999.0 … 9999.0 | Lower histogram bound (a range with from >= to uses the data range). |
+| Range to | `hist_max` | float | -9999.0 … 9999.0 | Upper histogram bound. |
+| Log counts | `hist_log` | bool |  | Logarithmic count axis. |
+| GMM components | `gmm_components` | int | 0 … 10 | Gaussians fitted by Fit GMM (0 with Auto components: chosen by BIC). |
+| Auto components | `gmm_auto_components` | bool |  | With 0 components, choose the number by the Bayesian information criterion. |
 
 ### Scatter
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| X | `scatter_x` | choice |  | choices: `feature_options` | Feature on the horizontal axis. |
-| Y | `scatter_y` | choice |  | choices: `feature_options` | Feature on the vertical axis. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| X | `scatter_x` | choice | choices: `feature_options` | Feature on the horizontal axis. |
+| Y | `scatter_y` | choice | choices: `feature_options` | Feature on the vertical axis. |
 
 ### GMM settings
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Covariance type | `covariance_type` | choice |  | choices: full, tied, diag, spherical | Covariance model of the mixture. |
-| Random state | `random_state` | int |  | 0 … 1000000 | Seed of the initialisation (fixed for reproducible fits). |
-| Max iterations | `max_iter` | int |  | 1 … 100000 | Expectation-maximisation iterations per start. |
-| Starts | `n_init` | int |  | 1 … 1000 | Random starts; the best is kept. |
-| Tolerance | `tol` | float |  | 1e-12 … 1.0 | Convergence threshold of the log-likelihood gain. |
-| Max components | `max_components` | int |  | 1 … 50 | Largest number of components tried by Auto components. |
-| Covariance regularisation | `reg_covar` | float |  | 0.0 … 1.0 | Added to the covariance diagonal for stability. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Covariance type | `covariance_type` | choice | choices: full, tied, diag, spherical | Covariance model of the mixture. |
+| Random state | `random_state` | int | 0 … 1000000 | Seed of the initialisation (fixed for reproducible fits). |
+| Max iterations | `max_iter` | int | 1 … 100000 | Expectation-maximisation iterations per start. |
+| Starts | `n_init` | int | 1 … 1000 | Random starts; the best is kept. |
+| Tolerance | `tol` | float | 1e-12 … 1.0 | Convergence threshold of the log-likelihood gain. |
+| Max components | `max_components` | int | 1 … 50 | Largest number of components tried by Auto components. |
+| Covariance regularisation | `reg_covar` | float | 0.0 … 1.0 | Added to the covariance diagonal for stability. |
 
 ## JSON-RPC methods
 

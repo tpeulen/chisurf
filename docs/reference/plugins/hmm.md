@@ -118,29 +118,29 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 ### Model
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Traces | `sel_files` | path_list |  |  | Binned trace files: rows are time bins, columns are detection channels. Several files are fitted jointly as separate sequences. |
-| States | `n_states` | int |  | 1 … 32 | Number of hidden states. Use the state scan below rather than guessing — the likelihood always improves with more states, the information criteria do not. |
-| Covariance | `covariance_type` | choice |  | choices: full, diag, spherical, tied | Shape of the emission covariance: full = an unrestricted matrix per state; diag = one variance per channel; spherical = one variance per state; tied = one matrix shared by all states. Fewer parameters are more stable on short traces. |
-| Bin width (s) | `time_step` | float |  | 0.0 … 1000.0 | Duration of one time bin. Dwell times and transition rates are reported in these units; leave at 1 to report them in bins. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Traces | `sel_files` | path_list |  | Binned trace files: rows are time bins, columns are detection channels. Several files are fitted jointly as separate sequences. |
+| States | `n_states` | int | 1 … 32 | Number of hidden states. Use the state scan below rather than guessing — the likelihood always improves with more states, the information criteria do not. |
+| Covariance | `covariance_type` | choice | choices: full, diag, spherical, tied | Shape of the emission covariance: full = an unrestricted matrix per state; diag = one variance per channel; spherical = one variance per state; tied = one matrix shared by all states. Fewer parameters are more stable on short traces. |
+| Bin width (s) | `time_step` | float | 0.0 … 1000.0 | Duration of one time bin. Dwell times and transition rates are reported in these units; leave at 1 to report them in bins. |
 
 ### Fitting
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| Max EM maps | `n_iter` | int |  | 1 … 100000 | Upper bound on Baum-Welch maps. With acceleration, one SQUAREM cycle spends three. |
-| Tolerance | `tol` | float |  | 0.0 … 1000.0 | Stop once the log-likelihood gain per iteration falls below this. |
-| Accelerate (SQUAREM) | `accelerate` | bool |  |  | Extrapolate the EM fixed-point iteration (Varadhan & Roland scheme S3). Same optimum, far fewer maps when the states overlap. |
-| Decoder | `decode` | choice |  | choices: viterbi, map | viterbi = the single most probable state path (self-consistent, what dwell times need); map = the most probable state in each bin taken independently. |
-| Seed | `random_state` | int |  | 0 … 1000000 | Seed of the k-means initialisation. A fixed seed makes the fit reproducible. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| Max EM maps | `n_iter` | int | 1 … 100000 | Upper bound on Baum-Welch maps. With acceleration, one SQUAREM cycle spends three. |
+| Tolerance | `tol` | float | 0.0 … 1000.0 | Stop once the log-likelihood gain per iteration falls below this. |
+| Accelerate (SQUAREM) | `accelerate` | bool |  | Extrapolate the EM fixed-point iteration (Varadhan & Roland scheme S3). Same optimum, far fewer maps when the states overlap. |
+| Decoder | `decode` | choice | choices: viterbi, map | viterbi = the single most probable state path (self-consistent, what dwell times need); map = the most probable state in each bin taken independently. |
+| Seed | `random_state` | int | 0 … 1000000 | Seed of the k-means initialisation. A fixed seed makes the fit reproducible. |
 
 ### State scan
 
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| From | `min_states` | int |  | 1 … 32 | Smallest state count to score. |
-| To | `max_states` | int |  | 1 … 32 | Largest state count to score. |
+| Parameter | Attribute | Type | Range / options | Meaning |
+| --- | --- | --- | --- | --- |
+| From | `min_states` | int | 1 … 32 | Smallest state count to score. |
+| To | `max_states` | int | 1 … 32 | Largest state count to score. |
 
 ## JSON-RPC methods
 
