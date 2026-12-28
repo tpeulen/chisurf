@@ -35,6 +35,7 @@ import chisurf.core.settings
 import chisurf.logging
 import chisurf.plugins.core.formats
 from chisurf import typing
+from chisurf.core.fitting.curvature import covariance_from_jacobian
 from chisurf.core.fitting.repeats import (
     MIN_REPEATS,
     covariance_from_repeats,
@@ -356,8 +357,10 @@ class Fit(cs.core.base.Base):
                 estimated = True
         if estimated or not restored:
             # The members of a joint fit are at their solution when the joint fit is.
-            for fit in [self, *self._result_parts()]:
+            for fit in [self, *self._all_parts()]:
                 fit.__dict__["_solution_mark"] = solution
+            if restored:
+                self._record_achieved_chi2()
         if restored and "_sampling_mark" in self.__dict__:
             self.__dict__["_sampling_mark"] = self.result_mark()
 
@@ -407,7 +410,7 @@ class Fit(cs.core.base.Base):
     @contextlib.contextmanager
     def trial_runs(self):
         """Run this fit for its chi2 only: the record of the last real run is put back."""
-        fits = [self, *self._result_parts(), *(getattr(self, "grouped_fits", None) or ())]
+        fits = [self, *self._all_parts()]
         kept = [{key: f.__dict__[key] for key in _RUN_RECORD if key in f.__dict__} for f in fits]
         try:
             yield self
@@ -1571,12 +1574,7 @@ class Fit(cs.core.base.Base):
                 # Nothing was optimised, so nothing overwrote what an earlier run reached.
                 self._forget_achieved_chi2()
             self._record_achieved_chi2()
-            # A global fit moved its local fits' parameters: what they recorded from their own
-            # runs no longer describes them (a local fit listed chi2r 0.677 beside a curve at 0.709).
-            for member in getattr(self.model, "fits", None) or ():
-                if member is not self and hasattr(member, "_record_achieved_chi2"):
-                    member._forget_achieved_chi2()
-                    member._record_achieved_chi2()
+            self._record_parts()
             if estimate_errors:
                 self.mark_results()
         if finalize:
@@ -1602,9 +1600,18 @@ class Fit(cs.core.base.Base):
             note = self._error_note(getattr(local, "data", None))
             if note and note not in found:
                 found.append(note)
-        message = self.__dict__.get("_run_message")
         mark = self.__dict__.get("_chi2_mark")
-        if message and mark is not None and mark.current:
+        shown = mark is not None and mark.current
+        undetermined = self.__dict__.get("_undetermined")
+        if undetermined and shown:
+            found.append(
+                tr(
+                    "The data do not determine {names}: a change of one has no effect or is "
+                    "compensated by the others. They have no error bar; fix or link them."
+                ).format(names=", ".join(undetermined))
+            )
+        message = self.__dict__.get("_run_message")
+        if message and shown:
             found.append(
                 tr(
                     "The last run stopped before it converged ({reason}). Run the fit again."
@@ -1635,6 +1642,27 @@ class Fit(cs.core.base.Base):
         for name in ("_last_chi2", "_last_chi2r", "_chi2_mark"):
             self.__dict__.pop(name, None)
 
+    def _all_parts(self) -> list[Fit]:
+        """The fits a run of this one moves: its members, the fits of a global model, and theirs."""
+        found: list[Fit] = []
+        pending = list(self._result_parts())
+        while pending:
+            part = pending.pop(0)
+            if part is not self and not any(part is known for known in found):
+                found.append(part)
+                pending.extend(part._result_parts())
+        return found
+
+    def _record_parts(self) -> None:
+        """Record what the parts reached in a joint run.
+
+        It moved them away from what their own runs recorded (a local fit listed chi2r 0.677
+        beside a curve at 0.709).
+        """
+        for part in self._all_parts():
+            part._forget_achieved_chi2()
+            part._record_achieved_chi2()
+
     def _record_achieved_chi2(self) -> None:
         """Remember the chi2 this run reached.
 
@@ -1644,11 +1672,11 @@ class Fit(cs.core.base.Base):
         had been run still listed no chi2 at all. Recording it here is what
         makes "no chi2 yet" mean "never run" rather than "never stored".
         """
-        for name, attribute in (("_last_chi2", "chi2"), ("_last_chi2r", "chi2r")):
+        for name, reduced in (("_last_chi2", False), ("_last_chi2r", True)):
             if self.__dict__.get(name) is not None:
                 continue
             try:
-                value = float(getattr(self, attribute))
+                value = float(get_chi2([], model=self._error_model(), reduced=reduced))
             except Exception:
                 self.__dict__.pop(name, None)
                 continue
@@ -1809,6 +1837,8 @@ class Fit(cs.core.base.Base):
         free = model.parameters
         for p, e in zip(used_parameters, err):
             free[p].error_estimate = e
+        names, used = model.parameter_names, set(used_parameters)
+        self._undetermined = [str(names[i]) for i in range(len(free)) if i not in used]
         self._propagate_redundant_error_estimates(cov_m, used_parameters, free)
 
     def _optimiser_covariance(self):
@@ -2621,10 +2651,7 @@ class FitGroup(Fit):
             if not self._model.n_free:
                 self._forget_achieved_chi2()
             self._record_achieved_chi2()
-            # The joint step moved the members away from what their own runs recorded.
-            for member in self.grouped_fits:
-                member._forget_achieved_chi2()
-                member._record_achieved_chi2()
+            self._record_parts()
             if estimate_errors:
                 self.mark_results()
         if finalize:
@@ -3439,7 +3466,9 @@ def _error_scale(fit) -> float:
     sqrt(chi2r) ~= 1 and the correction would do nothing. It only bites when
     the data already contradicts the sigma = 1 claim.
     """
-    for member in getattr(fit, "grouped_fits", None) or [fit]:
+    # The data of a global fit are those of its local fits, its own dataset is a placeholder.
+    parts = [fit, *fit._all_parts()] if isinstance(fit, Fit) else [fit]
+    for member in [p for p in parts if not (isinstance(p, Fit) and p._result_parts())]:
         try:
             ey = np.asarray(member.data.ey, dtype=float)
         except Exception:
@@ -3489,7 +3518,8 @@ def covariance_matrix(
     cov_m : numpy.ndarray
         Approximate covariance matrix of important parameters.
     important_parameters : list of int
-        Indices of parameters whose partial derivatives are non-zero.
+        Indices of the parameters the data determine
+        (:func:`chisurf.core.fitting.curvature.covariance_from_jacobian`).
     """
     if model is None:
         model = fit.model
@@ -3562,32 +3592,7 @@ def _covariance_from_gradient(fit, model, xk, epsilon, f0):
     # evaluation, which is why this is not simply read from the model here.
     fi_v, partial_derivatives = approx_grad(xk, fit, epsilon, model=model, f0=f0)
 
-    # find parameters which do not change the models
-    # use only parameters which change the models
-    important_parameters = list()
-    for k, pd_k in enumerate(partial_derivatives):
-        if (pd_k**2).sum() > 0.0:
-            important_parameters.append(k)
-
-    pdi = partial_derivatives[important_parameters]
-    n_important_parameters = len(important_parameters)
-    m = np.zeros((n_important_parameters, n_important_parameters), float)
-
-    for i_alpha in range(n_important_parameters):
-        da_alpha = pdi[i_alpha]
-        for i_beta in range(n_important_parameters):
-            da_beta = pdi[i_beta]
-            m[i_alpha, i_beta] = (da_alpha * da_beta).sum()
-    try:
-        from chisurf.core.math.special import pinvh
-
-        cov_m = pinvh(m)
-    except np.linalg.LinAlgError as e:
-        cs.logging.debug(f"Failed to compute covariance matrix: {e}")
-        # np.zeros_like((n, n)) would build a length-2 vector from the shape
-        # tuple rather than an n x n matrix.
-        cov_m = np.zeros((n_important_parameters, n_important_parameters), dtype=float)
-    return cov_m, important_parameters
+    return covariance_from_jacobian(partial_derivatives)
 
 
 def _apply_fit_mask(model: cs.core.models.Model, wres: np.ndarray) -> np.ndarray:

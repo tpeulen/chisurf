@@ -145,9 +145,11 @@ def list_fits(state: SessionState, statistics: bool = False) -> ServiceResult:
     """Return a summary of all fits in the session.
 
     ``chi2`` / ``chi2r`` of a row are what the fit's last run reached (``None``: never run, or
-    the data, the range, a setting or a value changed since), read without evaluating the model. With *statistics* each row also carries ``chi2r_current``, the
-    reduced χ² of the parameters as they are now — the number the fit window shows — so a
-    question across every fit is one line (``api.list_fits(statistics=True)``).
+    the data, the range, a setting or a value changed since), read without evaluating the model;
+    for a group they, ``n_points`` and ``n_free`` are those of all members together. With
+    *statistics* each row also carries ``chi2r_current``, the reduced χ² of the parameters as
+    they are now — the number the fit window shows, for a group that of the selected member — so
+    a question across every fit is one line (``api.list_fits(statistics=True)``).
 
     Parameters
     ----------
@@ -1095,7 +1097,7 @@ def fit_restore_parameters(
                 param.bounds_on = bool(sp["bounds_on"])
             restored_count += 1
 
-        if hasattr(fit.model, "update_model"):
+        if hasattr(fit.model, "update"):
             fit.model.update()
         if hasattr(fit.model, "finalize"):
             fit.model.finalize()

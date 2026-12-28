@@ -323,6 +323,13 @@ def _from_covariance(
             model.parameter_values = shifted
             minus = evaluate_derived(model, names)
             jacobian[:, column] = (plus - minus) / (2.0 * step)
+        # What rests on a parameter the data do not determine is not determined either.
+        for index in set(range(snapshot.size)) - set(used):
+            shifted = snapshot.copy()
+            shifted[index] += 1e-3 * max(abs(float(snapshot[index])), 1.0)
+            model.parameter_values = shifted
+            moved = np.abs(evaluate_derived(model, names) - at_optimum)
+            jacobian[moved > 1e-9 * np.maximum(np.abs(at_optimum), 1e-30), 0] = np.nan
     finally:
         model.parameter_values = list(snapshot)
 

@@ -140,6 +140,7 @@ from typing import TYPE_CHECKING
 import numpy as np
 
 import chisurf.logging
+from chisurf.core.fitting.curvature import covariance_from_jacobian, is_well_conditioned
 from chisurf.core.fitting.result_mark import conditions_digest
 from chisurf.core.math.optimization import OptimizationCancelled
 
@@ -1277,8 +1278,8 @@ def curvature_over_the_graph(fit, model, epsilon=None, what="covariance"):
     epsilon : float, optional
         Relative step; ``None`` means chisurf's ``FINITE_DIFFERENCE_STEP``.
     what : {"covariance", "jacobian"}
-        The pseudo-inverse of ``J J'`` over the parameters that move the
-        objective, or the raw ``(p, m)`` Jacobian with every row kept.
+        The inverse of ``J J'`` over the parameters that the data determine,
+        or the raw ``(p, m)`` Jacobian with every row kept.
 
     Returns
     -------
@@ -1298,13 +1299,10 @@ def curvature_over_the_graph(fit, model, epsilon=None, what="covariance"):
     try:
         if what == "jacobian":
             return m.jacobian(x, step, 0.0)
-        cov, used = m.finite_difference_covariance_at(x, step, 0.0)
+        return covariance_from_jacobian(m.jacobian(x, step, 0.0))
     except Exception as e:
         chisurf.logging.warning(f"curvature: the graph would not evaluate ({e})")
         return None
-    if cov.size == 0:
-        return None
-    return cov, used
 
 
 def _covariance_at_the_solution(m, free, x, options):
@@ -1322,7 +1320,7 @@ def _covariance_at_the_solution(m, free, x, options):
     refuses every real TCSPC fit, whose free vector runs from a scatter
     fraction of 1e-5 to a lifetime of 3.15.
 
-    **The finite-difference covariance** (`Minimizer.compute_covariance`)
+    **The finite-difference covariance** (`Minimizer.jacobian`)
     costs ``p + 1`` evaluations, but of the *graph* -- in C++, with the data
     already in the node -- rather than ``p + 1`` trips through
     `Model.update()`. It uses :func:`approx_grad`'s step rule,
@@ -1333,8 +1331,11 @@ def _covariance_at_the_solution(m, free, x, options):
     deviations across the parse, TCSPC, VV and FRET fixtures, including the
     FRET fit dropping the same `E_FRET` column.
 
-    So: the free one when it is trustworthy, and the C++ one beneath it. The
-    numpy path is no longer reached for anything that built a graph.
+    So: the free one when it is trustworthy, and beneath it the derivatives the
+    graph takes in C++, inverted by
+    :func:`~chisurf.core.fitting.curvature.covariance_from_jacobian`, which
+    leaves out what the data do not determine. The numpy model is no longer
+    differenced for anything that built a graph.
 
     Returns
     -------
@@ -1348,14 +1349,15 @@ def _covariance_at_the_solution(m, free, x, options):
     ids = tuple(id(p) for p in free)
     if ier_is_success(m.status) and _forward_differences_resolved(x, options.get("epsfcn")):
         cov = m.covariance
-        if cov.shape == (len(free), len(free)) and np.all(np.diag(cov) > 0.0):
+        if cov.shape == (len(free), len(free)) and is_well_conditioned(cov):
             return cov, list(range(len(free))), ids
     try:
-        cov, used = m.finite_difference_covariance()
+        jacobian = np.array(m.jacobian([float(v) for v in m.x], 0.0, 0.0))
+        # A parameter held by its bound has no error bar, and the others are those beside it.
+        jacobian[list(getattr(m, "active_bounds", ()))] = 0.0
+        cov, used = covariance_from_jacobian(jacobian)
     except Exception as e:  # a graph that will not evaluate
         chisurf.logging.warning(f"minimize: no covariance: {e}")
-        return None
-    if cov.size == 0:
         return None
     return cov, used, ids
 
