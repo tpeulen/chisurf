@@ -34,6 +34,29 @@ def test_load_example_then_run_recovers_both_lifetimes(tmp_path):
     assert np.nanmedian(tau[..., half:]) == pytest.approx(DEMO["tau_right_ns"], rel=0.05)
 
 
+@pytest.mark.parametrize("r0", [0.0, 0.38])
+def test_the_rotation_does_not_change_the_simulated_lifetime(monkeypatch, r0):
+    """VV + 2 VH is the fluorescence decay for any anisotropy, and each photon asked for is drawn."""
+    from chisurf.plugins.microscopy.img_pixel_mle import demo
+
+    monkeypatch.setitem(DEMO, "r0", r0)
+    tau, n = 1.5, 1_000_000
+    micro, channel = demo._micro_and_channel(np.random.default_rng(5), np.full(n, tau))
+    assert micro.size == channel.size == n
+    vv = channel == DEMO["parallel_channel"]
+    weight = np.where(vv, 1.0, 2.0)
+    delay = (micro + 0.5) * DEMO["micro_resolution_ns"] - DEMO["irf_center_ns"]
+    # the period of 12.8 ns folds the photons after it back to its start
+    period = DEMO["n_micro"] * DEMO["micro_resolution_ns"]
+    folded = tau - period * np.exp(-(period - DEMO["irf_center_ns"]) / tau) / (
+        1 - np.exp(-period / tau)
+    )
+    assert np.average(delay, weights=weight) == pytest.approx(folded, abs=0.01)
+    r = r0 / (1 + tau / DEMO["rho_ns"])
+    a, b = np.count_nonzero(vv), np.count_nonzero(~vv)
+    assert (a - b) / (a + 2 * b) == pytest.approx(r, abs=0.005)
+
+
 def test_load_example_releases_the_tour_step(tmp_path):
     from chisurf.plugins.microscopy.img_pixel_mle.gui.app import PixelMleApp
 

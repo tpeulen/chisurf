@@ -38,6 +38,29 @@ lock file is empty, read it again for a few milliseconds before "another process
 
 ---
 
+## The example of Burst Analysis gave 3.14 ns for a dye of 3.0 ns (found and resolved 2026-12-28)
+
+status: resolved 2026-12-28 in ChiSurf (`chisurf/plugins/burst/burst_analysis/sample_session.py`).
+
+**Load example**, **Run remaining** fitted 3.135 ns to the decay of all bursts; the mean of the single bursts was
+3.110 +- 0.016 ns. The fit was right. `_polarised` sent every photon to VV or VH, with the odds
+(1 + 2 r) : (1 - r). A detector pair does not see the light polarised along the beam, so it sees only
+(2 + r) / 3 of the photons, more of the early ones. Without this loss VV + 2 G VH is
+3 f(t) / (2 + r(t)) and no longer the fluorescence decay f(t).
+
+Now a photon is kept with the probability (2 + r) / 3, and the emission rate is higher by the inverse of its
+mean, so that a burst has as many photons as before. The example gives 2.970 ns for the summed decay and
+2.986 +- 0.014 ns for the mean of its 607 bursts. Over six seeds the summed decay gives 2.968 ns
+(scatter 0.018 ns): 1 % goes into the scatter fraction gamma, which the fit cannot make negative; with gamma held
+at 0 the same decays give 3.018 and 2.999 ns.
+
+Checked for the same fault: `burst/simulate.py` (VV + 2 G VH within two standard errors of tau, r within 0.001, six
+settings), `test/pipelines/truth.py` (draws from the sum curve of both detectors), tttrlib's `SimEngine` with `r0` (photons
+along the beam are lost; right for many molecules), the curve examples (both curves have one scale). The
+pixel-wise MLE example had the fault in its code, without effect because its r0 is 0; it is corrected too.
+
+---
+
 ## The example of Region MLE and Spot Finder had an impossible polarisation (found and resolved 2026-12-28)
 
 status: resolved 2026-12-28 — in ChiSurf (`simulate_molecule_mixture`).
