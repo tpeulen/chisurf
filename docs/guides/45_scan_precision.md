@@ -17,7 +17,7 @@ see {ref}`concept-scan-precision`.
 ## Open the tool
 
 It lives in **Tools → Calculators**, as the **🧭 RICS Precision** button
-(headless: `csc rics-precision`). It
+(command line: `csc rics-precision`). It
 sits with the calculators rather than in the imaging pipeline because it is one:
 it consumes no dataset, opens no file and produces no analysis — it turns the
 settings you type in into a predicted error, exactly like the FRET and FCS
@@ -109,7 +109,7 @@ The **Numbers** tab lists the sweep as a table; **Export CSV** writes it out
 for a methods section or a lab-book entry. A dwell time the estimator cannot
 evaluate shows as `—` rather than taking the rest of the curve down with it.
 
-## Headless
+## From the command line
 
 The same prediction runs from the command line, which is the practical way to
 sweep $D$ rather than the dwell time:

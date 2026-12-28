@@ -86,7 +86,7 @@ The workflow, in the order the window is used:
    acceptor, FRET, Viterbi state, Viterbi mean — then the state count and group)
    or a *Single-molecule Dataset* (`.mat`/`.json`/`.json.gz`).
 
-### Headless
+### From a script
 
 The same session is available without a window, as RPC methods
 (`burst_ebfret.session.load/set/run/export_*`, see the plugin manifest) and in

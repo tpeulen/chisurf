@@ -62,7 +62,7 @@ puts the FRET populations at $S \approx 0.5$, donor-only at $S \to 1$ and
 acceptor-only at $S \to 0$.
 ```
 
-### Headless
+### From a script
 
 ```python
 import tttrlib

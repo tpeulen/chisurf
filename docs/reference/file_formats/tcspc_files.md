@@ -66,7 +66,7 @@ factor, the rounded shift and any mixing estimates it found.
 3. Set the timing and the polarization.
 4. Press **Read** and inspect the decay before fitting.
 
-Headless, with the same settings:
+From a script, with the same settings:
 
 ```python
 from chisurf.core.experiments.tcspc import TCSPCReader

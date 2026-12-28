@@ -61,7 +61,7 @@ Count Rate Analysis on its own after **Calculate** on three SPC-132 dsDNA files 
 reads routing channels 0 and 1 with the SPC-130 reading routine: 1.18 ± 0.07 kHz over 196.96 s, 231 669 photons.
 ```
 
-Headless, the `count-rate` command does the same:
+From the command line, the `count-rate` command does the same:
 
 ```bash
 csc count-rate list-setups setups.json

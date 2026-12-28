@@ -68,7 +68,7 @@ Several tools that load a vendor file as the working measurement (Burst
 Background, Burst IRF & Background, Count Rate Analysis, Burst Analysis, the
 Microtime Shifter, the PCH tool, the TCSPC/PCH readers) offer to convert it
 the moment you drop it: **Convert, keep original** (the default — it never
-deletes anything, so an unattended/headless run takes this answer too and
+deletes anything, so an unattended run takes this answer too and
 is never blocked on a prompt nobody is there to answer) / **Convert, delete
 original** (only after the new container's checksum verifies) / **Use as
 dropped**, once, with a "remember my choice" tick. Drop several files

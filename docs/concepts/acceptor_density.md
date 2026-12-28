@@ -230,7 +230,7 @@ photons do not decide the dimensionality.
 their own. Take the relative error of `C/C₀` for the density
 ({ref}`concept-parameter-uncertainty`).
 
-## Using it headlessly
+## Using it from a script
 
 The decay law, $C_0$ and the efficiency are functions for scripts. They hold
 for a donor with one lifetime $\tau_{D(0)} = \tau_0$:

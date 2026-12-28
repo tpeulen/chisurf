@@ -214,7 +214,7 @@ simulated stream with six known bursts and its BID file (from
 six bursts whose photon numbers are `last − first + 1` of each BID row.
 **Guide** walks through it and waits for your Load example and Process presses.
 
-## Headless
+## From a script and the command line
 
 The intensity trace and its HMM, in tttrlib and the shared HMM core — the same
 calls the tool makes:

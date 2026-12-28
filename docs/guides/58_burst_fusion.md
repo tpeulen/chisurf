@@ -223,7 +223,7 @@ copying them would report one burst's lifetime against another's efficiency.
 Recompute them on the fused run; that is why fusion sits before those steps.
 ```
 
-## Headless
+## From the command line
 
 ```bash
 # What would this threshold do? (writes nothing)
@@ -257,7 +257,7 @@ result = fuse_folder(run, FusionSettings(threshold=0.5), detectors=detectors, wi
 print(result["runs"])        # ['analysis/m000.pto/burstwise_All 0.1000#15 fused p0.50']
 ```
 
-The demo is available headlessly too, which makes it a convenient fixture for
+The demo is available from a script too, which makes it a convenient fixture for
 trying settings without any data:
 
 ```python

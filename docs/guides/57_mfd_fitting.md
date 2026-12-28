@@ -127,7 +127,7 @@ The three regimes are worth recognising in the plot:
 * **Intermediate** — bursts caught mid-exchange fill the space *between* the states
   and pull the cloud off the static line. That displacement is the signal.
 
-## 5. Headless
+## 5. From a script
 
 Everything above runs without the GUI:
 

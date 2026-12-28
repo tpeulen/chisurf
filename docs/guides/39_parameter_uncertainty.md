@@ -13,7 +13,7 @@ tags: [guides, uncertainty, sampling, fitting]
 
 This tutorial turns a converged fit into a defensible uncertainty: attach prior
 knowledge, sample the posterior, and check whether the chain is worth quoting.
-Everything here runs headless.
+Everything here runs from a script, without a window.
 
 ## 1. Fit something
 
@@ -444,7 +444,7 @@ Read the verdict as a *range*, not a yes/no. A posterior is nearly always
 Gaussian close enough to the optimum; what matters is whether that region covers
 the interval you intend to quote.
 
-Both sweeps are available headlessly:
+Both sweeps are available from a script:
 
 ```python
 from chisurf.core.fitting import engine

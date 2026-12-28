@@ -714,7 +714,7 @@ files and steps, photon/burst filter, correlator (multi-tau settings and **Split
 separately), and the merger. Splits give the merger repeats to average and reject; the mean and its standard error are
 saved as a `.cor` file. 2D-FLCS, the Lifetime-FCS Simulator, Burst-wise FCS, the diffusion/volume calculator and the
 fFCS filter calculator are tools of their own in the same ribbon group; **Filter Calc...** hands the workflow's files to
-the filter calculator. Settings, the `.cor` format and the headless equivalent:
+the filter calculator. Settings, the `.cor` format and the same from a script:
 [FCS toolbox](../guides/75_fcs_toolbox.md).
 
 Tools: FCS Definitions (`chisurf/plugins/fcs/fcs_channel_preset/`), FCS Converter (`chisurf/plugins/fcs/fcs_convert/`).

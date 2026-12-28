@@ -131,7 +131,7 @@ Under **Measurement → Try it without a file** choose the *Example* `PIE 2c` an
 
 The values are uncorrected; what the corrections do is in {ref}`concept-accurate-fret`.
 
-## Headless
+## From a script
 
 The RPC methods `fret_check.detect`, `fret_check.analyse` and `fret_check.qc` take the same
 JSON as the app's job; in Python:

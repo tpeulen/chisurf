@@ -29,7 +29,7 @@ or load analysis data. Include the actual steps and input/settings needed to
 reproduce your issue separately. [Application identity](../concepts/application_identity.md)
 explains the scope; [About reference](../reference/plugins/about.md) documents the controls.
 
-For a headless Python inspection without writing the clipboard:
+For an inspection from Python, without writing the clipboard:
 
 ```python
 from chisurf.plugins.core.about.gui.app import make_app

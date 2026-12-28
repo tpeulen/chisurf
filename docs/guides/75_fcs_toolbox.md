@@ -293,7 +293,7 @@ change what the record says was used. A `.cor` merged from a folder of
 correlation files names those files instead (`"source": "correlations"`); it can
 be re-merged, not re-correlated.
 
-Reproduce a curve headlessly:
+Reproduce a curve from the command line:
 
 ```bash
 python -m chisurf.plugins.fcs.fcs_correlator.provenance merged.cor.json -o again.cor
@@ -355,8 +355,8 @@ the acquisition time and count rate travel in the file.
 
 ## Converting correlation files
 
-Curves from other correlators and fitting programs convert headlessly with
-`fcs-convert` (a `csc` subcommand; there is no GUI):
+Curves from other correlators and fitting programs are converted with
+`fcs-convert` (a `csc` subcommand; there is no window for it):
 
 ```bash
 csc fcs-convert -i ALV-7004USB_ac01_cc01_10.ASC -it alv -o alv.cor -ot kristine
@@ -387,7 +387,7 @@ What survives:
   photon-noise model fills them in on reading, and that model then travels into
   the written file as if measured.
 
-## Headless
+## From a script
 
 The workflow in Python — correlate ten chunks of a stream, merge, write the
 `.cor` the GUI would:

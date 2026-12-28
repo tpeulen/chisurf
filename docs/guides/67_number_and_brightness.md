@@ -88,7 +88,7 @@ The parameter plane with a gate over the brighter population: 491 of 1024 pixels
 **➕ Add N&B to HDF5** writes `N`, `B`, `epsilon`, `n`, `mean` and `variance`
 per window; **🧭 ndX** explores them together with the other per-pixel columns.
 
-## Headless
+## From a script and the command line
 
 ```bash
 csc img-pixel-nb scan.ptu -c 0 --detrend 5 --gamma 0.3536 --smoothing average --radius 3 -o scan.imaging.h5

@@ -126,7 +126,7 @@ corrected preview is a clean decay to the end of the TAC; order 0 puts the trend
 into the lifetime (2.98 ns), order 1 recovers 3.99 ns.
 ```
 
-### Headless (CLI / API)
+### From the command line
 
 ```bash
 # compute the LUT of routing channel 0 from a flat-light file

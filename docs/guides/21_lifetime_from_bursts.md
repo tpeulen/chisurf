@@ -651,7 +651,7 @@ rows = session.run_batch(max_workers=1)
 paths = session.export_results()
 ```
 
-Run the same script headlessly through `pixi run -e test python demo_fit.py`.
+Run the same script without a window through `pixi run -e test python demo_fit.py`.
 Use a fresh dedicated output directory for the demo. Its generated files can
 also be loaded through the normal burst-file selector.
 

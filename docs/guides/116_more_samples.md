@@ -1,7 +1,7 @@
 ---
 type: Guide
 title: More samples, processed the same way
-description: Burst Analysis step 4 — further measurements processed with exactly the pipeline tuned on the first one (setup, calibration, burst search, Burst MLE IRF, shifts and fit window, the optional steps), in the window and headless with BurstWorkflow.process_more.
+description: Burst Analysis step 4 — further measurements processed with exactly the pipeline tuned on the first one (setup, calibration, burst search, Burst MLE IRF, shifts and fit window, the optional steps), in the window and from a script with BurstWorkflow.process_more.
 tags: [guides, bursts, calibration, fitting, headless]
 ---
 
@@ -110,7 +110,7 @@ results as tables of that run, and beside them the calibration report (`burst_ca
 the recipe (`burst_recipe`, with `recipe_id` and `calibration_report_id`), so every number names
 what made it (`more_samples.read_recipe(container)`).
 
-## Headless
+## From a script
 
 ```python
 import json

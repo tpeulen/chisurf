@@ -1,7 +1,7 @@
 ---
 type: Guide
 title: 'FRET lines: static, dynamic and model lines for the E–lifetime plot'
-description: Building FRET lines with the FRET Line Generator — a static line with a linker width, the no-linker diagonal, a dynamic line between two states, worm-like-chain and mixture lines — overlaying several, saving them and sending them to ndX, plus the closed-form and headless routes.
+description: Building FRET lines with the FRET Line Generator — a static line with a linker width, the no-linker diagonal, a dynamic line between two states, worm-like-chain and mixture lines — overlaying several, saving them and sending them to ndX, plus the closed form and the use from a script.
 tags: [guides, fret, tcspc, lifetime, headless]
 ---
 
@@ -230,7 +230,7 @@ The FRET lines tab with the two lines above (the *Colour* column names each line
 Two lines pushed into ndX (donor lifetimes 4 ns and 3 ns) over bursts scattered about the first: each is a data curve of the Overlays tab, with its colour and a Delete button; Fit is greyed (a data line has no parameters).
 ```
 
-## Headless
+## From a script and the command line
 
 The CLI takes the arguments of `compute_fret_line` as JSON. Parameters are
 addressed by canonical id (`distance.mean.0`, `distance.sigma.0`,

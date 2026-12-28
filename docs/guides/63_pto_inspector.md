@@ -171,7 +171,7 @@ burst the analysis skipped is a row of zeros, never a missing row, and a result 
 cannot be placed on the burst grid is refused. See [exporting burst
 data](34_exporting_burst_data.md).
 
-## Headless
+## From a script and the command line
 
 Everything above is also available without a window:
 

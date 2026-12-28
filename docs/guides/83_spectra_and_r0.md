@@ -130,7 +130,7 @@ value into the model's Förster radius.
 The calculator is a dialog over the fit window. R₀ stands in a read-only field
 and $J$ on the line under it; the spectra used (points and wavelength range)
 are listed under the two dye lists. **Apply R₀ to model** closes the dialog;
-**✕ Close** closes it without changing the model. Headless, the calculator is
+**✕ Close** closes it without changing the model. From a script, the calculator is
 `ForsterCalculatorModel` in
 `chisurf.core.fluorescence.fret.forster_calculator`:
 
@@ -154,7 +154,7 @@ $R_0$ for the pair (`flr_fret_forster_radius`), that value is shown
 
 ## 5. Check it against published values
 
-Measured with the staging spectra and the headless code below ($\kappa^2 = 2/3$,
+Measured with the staging spectra and the code below ($\kappa^2 = 2/3$,
 $n = 1.33$), against the [Molecular Probes Handbook table of R₀ for Alexa Fluor
 pairs](https://www.thermofisher.com/us/en/home/references/molecular-probes-the-handbook/tables/r0-values-for-some-alexa-fluor-dyes.html):
 
@@ -181,7 +181,7 @@ in the inputs, not in the integral:
   root is forgiving, but only of *random* error; a wrong ε_max is a bias in
   every distance.
 
-## 6. Headless
+## 6. From a script
 
 The same computation without a window, reading the staging database read-only:
 

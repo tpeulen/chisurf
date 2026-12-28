@@ -82,7 +82,7 @@ immediately.
   sample…** (name, entity, probes; the full record is under *Advanced sample
   definition*). It needs a verified MMFDB session.
 
-## Headless
+## From a script and the command line
 
 ```bash
 csc microtime-shift apply measurement.spc --global-shift 0 \

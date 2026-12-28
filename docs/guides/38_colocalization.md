@@ -180,7 +180,7 @@ Under the hood the paint is the same kind of region as a mask drawn on an image
 ({ref}`concept-region-properties`) — so it can be combined with another region
 or stored with the analysis.
 
-## Headless / CLI
+## From the command line
 
 Everything the GUI does is available without it:
 
@@ -198,7 +198,7 @@ TIFF, pass channel indices: `-a 0 -b 1`.
 
 Two runnable examples ship with ChiSurf:
 
-* {src}`examples/scripts/colocalization.py` — headless script covering both regimes on
+* {src}`examples/scripts/colocalization.py` — a script covering both regimes on
   synthetic data whose answer is known by construction, with assertions (it runs
   as part of the test suite).
 * `examples/notebooks/Colocalization.ipynb` (plus its `.py` cell-script twin) — the

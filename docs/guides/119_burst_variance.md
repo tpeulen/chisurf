@@ -1,7 +1,7 @@
 ---
 type: Guide
 title: 'Burst variance: BVA, SVA and AVA in one tool'
-description: Run BVA, SVA and anisotropy variance (green, FRET-sensitised, red) on a burst run with one tool and one slicing engine — as step 2.2 of Burst Analysis and the ALEX Suite or on its own; the variance tabs, the background-aware bound, the combined SD(Sapp)–SD(Proximity Ratio) map, the stored classifier columns, ndX cuts, headless csc and the Python API.
+description: Run BVA, SVA and anisotropy variance (green, FRET-sensitised, red) on a burst run with one tool and one slicing engine — as step 2.2 of Burst Analysis and the ALEX Suite or on its own; the variance tabs, the background-aware bound, the combined SD(Sapp)–SD(Proximity Ratio) map, the stored classifier columns, ndX cuts, the csc command line and the Python API.
 tags: [guides, bursts, anisotropy, fret, corrections, headless, python, api]
 ---
 
@@ -92,7 +92,7 @@ The columns appear beside every other burst property. **Templates → BVA Static
 **SVA Static (== 1)** and **AVA Static (== 1)** (every detector's `AVA Class`) gate on the classes,
 **Variance Static (all == 1)** on all of them at once (a gate whose column the run lacks is skipped), and *Clean FRET (Combined)* includes the SVA cut.
 
-## Headless
+## From a script and the command line
 
 ```bash
 csc burst-variance list                                  # the analyses and what each needs

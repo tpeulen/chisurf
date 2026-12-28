@@ -143,7 +143,7 @@ A decay is fitted with a lifetime model ({doc}`10_lifetime_anisotropy_fitting`)
 after **Transfer to ChiSurf**; a merged correlation curve with an FCS model
 ({doc}`09_diffusion_fcs`).
 
-## Headless
+## From a script
 
 Both tools sit on tttrlib. The same curves:
 

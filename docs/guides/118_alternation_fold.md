@@ -1,7 +1,7 @@
 ---
 type: Guide
 title: Folding the µs-ALEX alternation
-description: Where the "Fold ALEX alternation" setting lives (H2MM, Gopich-Szabo, BVA, SVA, burst-wise FCS), what it changes on real µs-ALEX data, how to turn it off, and how to use the fold headless and from Python.
+description: Where the "Fold ALEX alternation" setting lives (H2MM, Gopich-Szabo, BVA, SVA, burst-wise FCS), what it changes on real µs-ALEX data, how to turn it off, and how to use the fold from the command line and from Python.
 tags: [guides, alex, bursts, hmm, pda, fcs]
 ---
 
@@ -55,7 +55,7 @@ The choice is recorded with every result (`alternation_fold` in H2MM's result, i
 `parameters`, `fold_alternation` in BVA's and FCS's stored parameters): the period, slot starts, aligned windows, common window and the
 tick scale that converted folded ticks to seconds.
 
-## Headless
+## From the command line
 
 Each command has the switch, on by default:
 

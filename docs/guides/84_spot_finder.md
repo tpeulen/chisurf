@@ -172,7 +172,7 @@ by `label` into each measurement's container, one row per region.
 pixels' photons. The table can also be exported, or read by any tool that reads
 the region contract.
 
-## 6. Headless
+## 6. From a script and the command line
 
 ```bash
 csc spot-finder workflows

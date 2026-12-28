@@ -66,7 +66,7 @@ inside it) and is kept on re-estimates; moving a slider re-fits the cached
 intervals without re-reading the file. A window holding fewer than three
 populated bins for a detector is named in the status line.
 
-Headless, on the same file and window:
+From a script, on the same file and window:
 
 ```python
 import tttrlib

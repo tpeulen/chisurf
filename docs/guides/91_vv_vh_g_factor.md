@@ -126,7 +126,7 @@ conversion is automatic. **Preview G** only estimates $G$ from the measurement t
 loaded. See [independent reference
 calibration](87_channel_definition.md#6-independent-reference-calibration).
 
-## Headless and Python
+## From a script and the command line
 
 ```python
 from chisurf.plugins.vv_vh_g_factor.gui.model import GFactorModel

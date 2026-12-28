@@ -387,7 +387,7 @@ pairs, MCS bin width and range, macro-time plot type, update rate) are in the
 main window's *Plot settings* dock while the page is current.
 ```
 
-From Python, headless:
+From a script:
 
 ```python
 from chisurf.plugins.core.acq.dataset import open_demo

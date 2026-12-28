@@ -130,7 +130,7 @@ The **Export .npy** and **Export .tif** buttons on the toolbar write the volume 
 A bare filename gets the extension of the chosen format. Set **Quality** to
 *Full* first, because the file holds whatever was last computed.
 
-## Headless
+## From a script
 
 `PSFModel` is the whole computation without the window. Its attributes are the
 parameters above:

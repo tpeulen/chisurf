@@ -174,7 +174,7 @@ gives it the long-term memory your other agents share; see
 
 A run in progress with **While working: Steer**: the message sent during the
 run is marked *steering the run*, the next one is being typed, and the buttons
-are **Stop** and **Steer**. Rendered headless from the real panel with a
+are **Stop** and **Steer**. Drawn without a display from the real panel with a
 scripted model.
 ```
 

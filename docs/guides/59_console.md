@@ -199,7 +199,7 @@ The input is its own box under the transcript; `input()` raises `EOFError`.
 Dead keys, accented letters and an input method (Japanese, Chinese, Korean) type
 as in any other field.
 
-## Headless
+## Without a window
 
 Everything above works without a window. The interpreter is
 `chisurf.core.console`, and a script, the `csc` CLI or the ZMQ server reach the

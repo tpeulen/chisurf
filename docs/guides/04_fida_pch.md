@@ -95,7 +95,7 @@ Every `q`, `N` and `bg` starts with **Bounds** on at zero: unbounded, the same
 fit drives both `N` negative, which silently switches both species off and
 leaves a pure background (χ²ᵣ = 407).
 
-### Headless
+### From a script
 
 ```python
 import numpy as np

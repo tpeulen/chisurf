@@ -102,7 +102,7 @@ regions**: 13 496 px at a mean of 85.8 photons per pixel. **Combine regions** se
 how enabled regions merge (or / and / xor).
 ```
 
-The same regions work headlessly:
+The same regions work from a script:
 
 ```python
 from chisurf.plugins.microscopy.clsm.api import clsm

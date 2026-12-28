@@ -1,11 +1,11 @@
 ---
 type: Reference
-title: ndX headless CLI recipes
+title: ndX command-line recipes
 description: NdX's two core workflows — burst filtering and imaging — run without a window.
 tags: [reference, headless, cli, bursts, imaging]
 ---
 
-# ndX headless CLI recipes
+# ndX command-line recipes
 
 ndX's two core workflows — **burst filtering** and **imaging** — run without
 a window. Each prints JSON to stdout so pipelines can chain on it. There are two
@@ -17,7 +17,7 @@ layers:
   artifact to a local path, run the primitive, and optionally register the result
   back under a sample.
 
-All commands run headless.
+All commands run without a window.
 
 ## 1. ndX as a burst filter
 
@@ -62,7 +62,7 @@ The `csc ndxplorer` commands need `--db` and a session token (`--token`, or the
 `MMFDB_TOKEN` environment variable); pass the **same** DB to both CLIs for a real round trip. With `--to-mmfdb` omitted, the
 command only writes the filtered folder and prints its path.
 
-## 2. ndX headless imaging
+## 2. ndX imaging from the command line
 
 ### Local (primitive)
 

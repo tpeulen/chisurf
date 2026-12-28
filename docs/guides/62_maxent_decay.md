@@ -159,7 +159,7 @@ compare with repeated decays: {ref}`concept-maximum-entropy`, *Error bars*.
 
 **Save** writes the result out; **JSON** edits the run configuration.
 
-## Headless
+## From a script
 
 ```python
 from chisurf.plugins.fluorescence_decay.maxent_decay.api.helpers import (

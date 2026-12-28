@@ -102,7 +102,7 @@ decay** use that visible time window; the orange trace shows photons in the sele
 Compare them with the blue trace before continuing. **Next** stores the accepted burst run in
 the measurement's `.pto`, together with its search settings and setup provenance.
 
-Python, headless:
+From a script:
 
 ```python
 from chisurf.plugins.burst.burst_analysis import samples
@@ -188,7 +188,7 @@ The **Count rate** tab: count rate in 0.25 ms bins over the same 10 s window, al
 photons (blue) and burst photons (orange).
 ```
 
-### Headless
+### From a script
 
 ```python
 import tttrlib

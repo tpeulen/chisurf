@@ -150,4 +150,4 @@ Accessible volumes and the inter-dye distance distribution.
 ## See also
 
 - `chisurf/core/structure/av/` (`BasicAV`, `ACV`, `DynamicAV`, computed by `IMP.bff`); the labelling editor `chimol.plugins.labelling`; the structure-ensemble decay model `chisurf/core/models/tcspc/fret_structure.py`.
-- Tool: ChiMOL's labelling window (`chimol.plugins.labelling`, in ChiMOL **Tools → Labelling**). Headless: `chimol-fps validate | summarize | normalize | fetch-pdb` on a file, and the RPC methods `chimol.fps.validate`, `chimol.fps.summarize`, `chimol.fps.normalize`, `chimol.pdb.fetch`, `chimol.av.mrc.save` ({src}`chisurf/plugins/chimol/rpc.py`).
+- Tool: ChiMOL's labelling window (`chimol.plugins.labelling`, in ChiMOL **Tools → Labelling**). Command line: `chimol-fps validate | summarize | normalize | fetch-pdb` on a file, and the RPC methods `chimol.fps.validate`, `chimol.fps.summarize`, `chimol.fps.normalize`, `chimol.pdb.fetch`, `chimol.av.mrc.save` ({src}`chisurf/plugins/chimol/rpc.py`).

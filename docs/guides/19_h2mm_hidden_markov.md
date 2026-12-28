@@ -41,7 +41,7 @@ result.dwells        # per-dwell measured E (and S with an acceptor-excitation s
 result.transitions   # Viterbi transitions
 ```
 
-Headless on a burst-analysis folder (donor 0,8 and acceptor 1,9 are the
+From the command line on a burst-analysis folder (donor 0,8 and acceptor 1,9 are the
 defaults):
 
 ```bash
@@ -92,7 +92,7 @@ it.
 The H2MM tool after a 2–3 state scan of the BH SPC-132 sample folder (donor
 *green* = routing channels 0/8, acceptor *red* = 1/9, the *Fast EM (float32)*
 engine, 1 restart, seed 0), followed by **Bootstrap** and **LL scan**: three
-states at E = 0.029, 0.422 and 0.866, as in the headless run above. The rate and
+states at E = 0.029, 0.422 and 0.866, as in the command-line run above. The rate and
 state tables are those of the fitted analysis; the *Dwell FRET* tab draws the
 per-dwell E of each state, its model E, the bootstrap interval (shaded) and the
 kinetic scheme as horizontal arrows above the histogram, line width scaled by

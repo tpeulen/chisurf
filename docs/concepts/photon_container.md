@@ -227,7 +227,7 @@ window on the same file. A step no installed tool claims says so, which is the
 honest answer for a container carrying a result another program computed.
 
 See {doc}`Inspecting a container </guides/63_pto_inspector>` for the walkthrough
-and the headless equivalents.
+and the same from a script.
 
 ## Re-running
 

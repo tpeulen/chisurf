@@ -13,7 +13,7 @@ predicts the leakage factor $\alpha$ and the direct-excitation factor $\delta$ o
 The physics is in [Accurate FRET and its correction factors](../concepts/accurate_fret.md) and the [FRET concept](../concepts/fret.md).
 
 **Tool:** *Tools → Calculators → Light Path Simulator* (`lightpath_simulator`,
-`chisurf/plugins/core/lightpath_simulator/`). **Headless:** `csc lightpath-simulator`
+`chisurf/plugins/core/lightpath_simulator/`). **Command line:** `csc lightpath-simulator`
 and `chisurf.plugins.core.lightpath_simulator.core.workflow`.
 
 ```{figure} figures/104_lightpath_simulator.png
@@ -73,7 +73,7 @@ appears while a backend call runs. The tabs:
 under a name for Easy Mode. **Save to MMFDB** and **Load from MMFDB** keep simulations in the database. **Export…**
 (grey until a simulation has run) writes the instrument setting of the last simulation (lasers, filters, detectors, fluorophores) as JSON.
 
-## 5. Headless
+## 5. From a script and the command line
 
 ```bash
 csc lightpath-simulator simulate graph.json    # signals, crosstalk matrices, instrument setting, node states

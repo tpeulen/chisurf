@@ -45,7 +45,7 @@ python -m ndxplorer.app.web                      # the same app in a browser tab
 ```
 
 `--host native|tk` picks the window (native wgpu + glfw by default, Tk when
-those are missing). The headless subcommands `python -m ndxplorer filter` and
+those are missing). The subcommands `python -m ndxplorer filter` and
 `python -m ndxplorer image` gate a burst folder or render a parameter map
 without opening a window.
 
@@ -420,7 +420,7 @@ Three things worth knowing:
   are after, the photon-statistics route in
   {doc}`accurate FRET <41_accurate_fret>` estimates them jointly.
 
-The same works headlessly. Fit a curve to the displayed distribution:
+The same works from a script. Fit a curve to the displayed distribution:
 
 ```python
 from ndxplorer.analysis.curve_fit import fit_equation_to_histogram
@@ -692,7 +692,7 @@ populations (label column from $E < 0.5$): centres 0.32 and 0.78, widths
 shared.
 ```
 
-Headless, the same fits are
+From a script, the same fits are
 {py:func}`~ndxplorer.analysis.curve_fit_populations.build_population_fit`
 (``ndxplorer.analysis.curve_fit_setup.build_curve_fit_for`` picks it for a
 curve with a vector) and

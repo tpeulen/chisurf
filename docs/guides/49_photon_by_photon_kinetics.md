@@ -194,7 +194,7 @@ A fresh launch restores the window settings, not the fit: run it again. If separ
 use absolute **First File** references to disambiguate them. Tables may still
 share a single declared raw-data directory.
 
-## Headless
+## From the command line
 
 Everything above runs without a display:
 

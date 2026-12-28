@@ -12,7 +12,7 @@ Step-by-step guides for the fluorescence analyses in ChiSurf. Each guide shows
 matching {doc}`concept </concepts/index>` page for the underlying theory. Figures
 are real output — matplotlib plots produced by [`make_figures.py`](make_figures.py)
 from synthetic data using the very functions the guide describes, and
-screenshots of the real tools rendered headlessly (see
+screenshots of the real tools drawn without a display (see
 [Regenerating the figures](#regenerating-the-figures)).
 
 The guides are grouped by what you are trying to measure. If you are starting
@@ -334,7 +334,7 @@ PYTHONPATH=. python docs/guides/make_screenshots.py
 ```
 
 The calculators and generators that are native emtk apps (PSF, RICS precision, phasor, FCS
-saturation, lifetime-FCS simulator, IRF estimator, synthetic decay, H2MM) are rendered headlessly
+saturation, lifetime-FCS simulator, IRF estimator, synthetic decay, H2MM) are drawn without a display
 by `emtk.testing.Driver` (`docs/guides/screenshots/emtk_shot.py`); the PSF figure comes
 from `docs/guides/make_screenshot_psf.py`.
 

@@ -17,7 +17,7 @@ covers the administration tool.
 Open **Tools → System → MMFDB Admin**, or run it on its own with
 `python -m chisurf.emtk --plugin mmfdb_admin`.
 
-For headless fluorophore curation, the same plugin declares the owning MMFDB
+For fluorophore curation from a script, the same plugin declares the owning MMFDB
 Click command under `csc fluorophore`. Its commands operate on the configured
 local MMFDB, independently of the GUI server connection:
 
@@ -134,11 +134,11 @@ MMFDB Admin after **Demo data…** on a seeded temporary database: the summary
 *Import / Export* panel; the status bar reports 3 raw files.
 ```
 
-For a headless example, call `mmfdb.admin.seed_example.seed_example` on an explicitly
+For an example from a script, call `mmfdb.admin.seed_example.seed_example` on an explicitly
 selected demo database; its sources and the produced table become managed
 objects in that database's object store.
 
-## Headless and Python
+## From a script
 
 Every action of the tool is an MMFDB RPC method that the server runs. The same
 calls are available without a window through the client:

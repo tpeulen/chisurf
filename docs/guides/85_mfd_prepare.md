@@ -105,7 +105,7 @@ the MFD fit.
   mean nothing: it was recorded with one laser, and its `R|R` window holds only the late
   tail of the red decay.
 
-## 4. Headless
+## 4. From a script and the command line
 
 ```bash
 csc mfd-prepare prepare "path/to/burstwise_All 0.1000#15" --report-only   # the report above

@@ -130,7 +130,7 @@ step, G-factor, polarization choice and polarized/unpolarized layout to the
 TCSPC reader. The one-column file itself does not carry a timing header, so
 retain the acquisition calibration when reopening it independently.
 
-## Headless
+## From a script
 
 The computation has no GUI dependency:
 

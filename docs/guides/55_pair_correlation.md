@@ -37,7 +37,7 @@ simulated truth drawn beside it — which is how the roughly 23 % shear bias
 becomes visible rather than theoretical.
 ```
 
-Headless, the same thing:
+From the command line, the same thing:
 
 ```bash
 csc img-flow demo                  # simulate a scan whose flow profile is known

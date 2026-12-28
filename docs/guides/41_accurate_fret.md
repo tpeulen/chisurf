@@ -163,7 +163,7 @@ named windows (green, red, yellow, …) say which channels the measurement has,
 which helps the channel columns map themselves when the table uses site-specific
 names, and names the detectors when the optical model supplies the prior.
 
-Head-less, the same lookup is:
+From a script, the same lookup is:
 
 ```python
 from chisurf.core.fluorescence.fret.dyes import fret_pair, apply_to_calibration
@@ -380,7 +380,7 @@ acceptor-excitation signal.
 A dialog reports what changed — every constant with its old and new value, the
 factors with their uncertainties, and the populations that were found.
 
-Head-less, the same call is:
+From a script, the same call is:
 
 ```python
 from chisurf.plugins.ndxplorer.calibration_bridge import optimize_calibration_from_ndx
@@ -452,7 +452,7 @@ calibration returns
 which is the accuracy to expect at that photon count: a few per cent on the
 factors, ≈0.01 on the efficiency. Brighter bursts tighten all of it.
 
-## Head-less
+## From the command line
 
 ```bash
 # what can be mapped, and which light paths can serve as the prior

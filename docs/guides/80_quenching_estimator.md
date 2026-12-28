@@ -1,7 +1,7 @@
 ---
 type: Guide
 title: 'QuEst: predicting dye quenching at a labelling site'
-description: 'Simulating the PET-quenched donor decay of a dye tethered to a protein with QuEst (accessible volume, three ensembles: Brownian walk, equilibrium, diffusion PDE; photon Monte-Carlo), choosing its settings, reading the quantum yield and decay, the built-in T4 lysozyme demo, the headless CLI and the Python API.'
+description: 'Simulating the PET-quenched donor decay of a dye tethered to a protein with QuEst (accessible volume, three ensembles: Brownian walk, equilibrium, diffusion PDE; photon Monte-Carlo), choosing its settings, reading the quantum yield and decay, the built-in T4 lysozyme demo, the command line and the Python API.'
 tags: [guides, fret, tcspc, decay, diffusion, photons, settings, headless]
 ---
 
@@ -173,7 +173,7 @@ residue, is the design decision the number supports.
 - `quest scan` runs the same simulation for a list of labelling sites in the
   `fps.json` format of the FPS JSON editor ({doc}`23_accessible_volume`).
 
-## Headless
+## From a script and the command line
 
 The plugin's CLI is `csc quest` (`template`, `validate`, `simulate`, `scan`,
 `runs`, `gui`). The demo, from a shell:

@@ -22,7 +22,7 @@ for accurate FRET. The same calibration can be shared across many datasets
 
 The core is Qt-free (the accurate-FRET kernels in tttrlib, shared with
 ndXplorer, and `chisurf.core.fluorescence.fret.calibration` for the calibration
-parameters), so everything below runs head-less, from
+parameters), so everything below runs without a window, from
 the CLI, or in a notebook. A complete runnable example ships at
 `chisurf/plugins/burst/burst_analysis/examples/FRET_Calibration.ipynb`.
 

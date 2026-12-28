@@ -115,7 +115,7 @@ You have two routes:
   and decide. Use this when you do not yet know whether drift is a problem,
   which is most of the time.
 
-## Headless
+## From the command line
 
 ```bash
 csc img-drift movie.tif --channel 0 --reference first \
