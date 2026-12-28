@@ -409,8 +409,13 @@ class AlexHubApp(BurstAnalysisHubApp):
             except Exception:  # noqa: BLE001 - nothing stored yet
                 pass
         files, kind = self.ndx_sources()
-        if not files or files == self._es_loaded or "io" not in features:
+        # by run, not by container: a second search is a new run of the same container
+        runs = [str(p) for p in burst_sources(self.context)]
+        if not files or "io" not in features:
             return
+        if files == self._es_loaded and not self._changed("es", "runs", runs):
+            return
+        self._handed[("es", "runs")] = burst._signature(runs)
         features["io"].load(files, kind)
         self._es_loaded = files
         self._es_axes_pending = True

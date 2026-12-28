@@ -3,7 +3,8 @@
 Burst selection, the burst analyses that read prompt/delayed streams and any other consumer of
 a setup's windows call :func:`windows_preflight` on the measurement they are about to analyse.
 It runs the shared detection and check (:func:`~.measure.check_setup`) on the micro time only
-(the windows are micro-time ranges; a µs-ALEX file is the Alternation step's business) and turns
+(the windows are micro-time ranges; a raw µs-ALEX file is the Alternation step's business, and in
+the container it writes the micro time is the phase of the lasers) and turns
 the verdict into one line for the analysis's warnings -- the same words everywhere. A donor-only
 measurement gives a short note, never a warning: one pulse cannot say where the windows belong.
 """
@@ -18,10 +19,15 @@ from tttrlib import (
     micro_time_windows_setup,
     setup_definition,
     setup_detectors,
+    setup_micro_time_resolution,
 )
 
+from chisurf.core.fluorescence.detector_names import role
+
+from .alternation_fold import alternation_period_of
 from .measure import (
     check_setup,
+    detect_folded_windows,
     detect_windows,
     histograms_from_tttr,
 )
@@ -71,6 +77,8 @@ def windows_preflight(
         from .measure import _load  # noqa: PLC0415 - a path is read once for both steps
 
         tttr = _load(tttr)
+        if alternation_period_of(tttr):
+            return _check_folded(tttr, s)
         det = detect_windows(tttr, setup=s, kind="pie", max_photons=PREFLIGHT_PHOTONS)
     except Exception:  # noqa: BLE001 - a stream that cannot be histogrammed: nothing to say
         return None
@@ -80,6 +88,26 @@ def windows_preflight(
         tttr, setup_detectors(s) or None, max_photons=PREFLIGHT_PHOTONS
     )
     return check_setup(s, detection=det, histograms=hists)
+
+
+def _check_folded(tttr: Any, setup: Mapping) -> WindowCheck:
+    """The check of an ALEX-converted measurement: its windows are phases of the laser alternation,
+    in macro-time ticks, and hold a laser's plateau instead of a pulse."""
+    detectors = setup_detectors(setup) or None
+    det = detect_folded_windows(tttr, detectors, max_photons=PREFLIGHT_PHOTONS)
+    hists, _, _ = histograms_from_tttr(tttr, detectors, max_photons=PREFLIGHT_PHOTONS)
+    check = check_setup(
+        setup,
+        detection=det,
+        histograms=hists,
+        windows_resolution_s=setup_micro_time_resolution(setup) or det.resolution_s,
+    )
+    for name, ranges in check.proposal_gates.items():
+        if det.windows and ranges != check.gates.get(name):
+            # a gate opened to the whole period would mix both lasers: the laser of its detector
+            window = "delayed" if role(name) == "acceptor_direct" else "prompt"
+            check.proposal_gates[name] = [list(det.windows[window])]
+    return check
 
 
 def windows_message(check: WindowCheck | None) -> str | None:
@@ -133,7 +161,7 @@ def _windows_line(check: WindowCheck) -> str | None:
         if codes & _GATE_CODES
         and not codes - _GATE_CODES - _EITHER_CODES
         or (not check.windows and check.gates)
-        else "PIE windows"
+        else ("ALEX windows" if det.kind == "alex" else "PIE windows")
     )
     return (
         f"{what} do not match the data: {check.summary} Detected windows: {proposal} "

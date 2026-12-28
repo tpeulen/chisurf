@@ -8,11 +8,21 @@ import pathlib
 import click
 import numpy as np
 
+from chisurf.core.cli.support import BurstTableParam, explicit_options
+
 from .. import core as _core
 
 
+def _recorded_streams(source) -> dict:
+    """The donor and acceptor streams the burst run *source* was searched with (``{}``: a ``.bur``
+    table, which records none)."""
+    from chisurf.plugins.burst.workspace_io import is_burst_source, run_fret_streams
+
+    return run_fret_streams(source) if is_burst_source(source) else {}
+
+
 @click.command("burst-gs")
-@click.argument("bur_files", type=click.Path(exists=True), nargs=-1)
+@click.argument("bur_files", type=BurstTableParam(exists=True), nargs=-1)
 @click.option(
     "--data-dir",
     type=click.Path(exists=True),
@@ -21,8 +31,16 @@ from .. import core as _core
     "(defaults to the burst table's own folder).",
 )
 @click.option("--file-type", default="auto", help="TTTR container type, or 'auto'.")
-@click.option("--donor", default="0,8", help="Routing channels counted as donor (colour 0).")
-@click.option("--acceptor", default="1,9", help="Routing channels counted as acceptor (colour 1).")
+@click.option(
+    "--donor",
+    default="0,8",
+    help="Routing channels counted as donor, colour 0 (default: the run's own G|G, else 0,8).",
+)
+@click.option(
+    "--acceptor",
+    default="1,9",
+    help="Routing channels counted as acceptor, colour 1 (default: the run's own R|G, else 1,9).",
+)
 @click.option(
     "--tick",
     type=float,
@@ -111,9 +129,10 @@ def cli(
 ):
     """Fit continuous-time kinetics to the colours and arrival times of photons.
 
-    Reads one or more ``.bur`` burst tables and their TTTR files, and fits rate
-    constants and per-state FRET efficiencies by maximum likelihood without
-    binning. With ``--simulate`` it needs no data at all, which is the quickest
+    Reads one burst run of a measurement container (``m.pto/<run>``), or one or
+    more ``.bur`` burst tables and their TTTR files, and fits rate constants and
+    per-state FRET efficiencies by maximum likelihood without binning. Channels
+    and micro-time gates of a run are the ones it was searched with. With ``--simulate`` it needs no data at all, which is the quickest
     way to see what a given photon budget can resolve.
     """
 
@@ -146,14 +165,27 @@ def cli(
         if not bur_files:
             raise click.UsageError("give at least one .bur file, or use --simulate")
         folder = data_dir or str(pathlib.Path(bur_files[0]).parent)
+        given = explicit_options()
         try:
+            recorded = _recorded_streams(bur_files[0])
+            chosen = {
+                role: channels(text)
+                if role in given or not recorded
+                else recorded[f"{role}_channels"]
+                for role, text in (("donor", donor), ("acceptor", acceptor))
+            }
             bursts, info = _core.load_photons(
                 bur_files,
                 folder,
                 streams=[
-                    {"name": "donor", "channels": channels(donor)},
-                    {"name": "acceptor", "channels": channels(acceptor)},
+                    {
+                        "name": role,
+                        "channels": chosen[role],
+                        "micro_time_ranges": recorded.get(f"{role}_micro_time_ranges", []),
+                    }
+                    for role in ("donor", "acceptor")
                 ],
+                micro_time_resolution_ps=recorded.get("micro_time_resolution_ps"),
                 file_type=file_type,
                 macro_time_resolution=(tick * 1e-9) if tick > 0 else None,
                 min_photons=min_photons,

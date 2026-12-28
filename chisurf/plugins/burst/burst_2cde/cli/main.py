@@ -16,6 +16,7 @@ from chisurf.plugins.burst.burst_2cde.core.computation import (
     read_burst_analysis,
     write_2cde_container,
 )
+from chisurf.plugins.burst.workspace_io import plain_errors
 
 
 @click.group(name="2cde")
@@ -63,6 +64,7 @@ def cli():
 )
 @click.option("--output", "-o", type=click.Path(), help="Output directory root")
 @click.option("--save-settings", is_flag=True, help="Save settings JSON alongside output")
+@plain_errors()
 def compute(
     analysis_folder,
     variant,
@@ -148,7 +150,8 @@ def compute(
 
     click.echo(f"Reading burst data from {af} ...")
     df, tttrs = read_burst_analysis(af, settings.file_type, pattern=pattern)
-    click.echo(f"Found {row_count(df)} bursts across {len(tttrs)} TTTR file(s)")
+    files = len({id(t) for t in tttrs.values()})  # a container's photons have two names
+    click.echo(f"Found {row_count(df)} bursts across {files} TTTR file(s)")
 
     click.echo(f"Computing {variant.upper()}-2CDE ({kernel}) ...")
     df_v = compute_2cde(

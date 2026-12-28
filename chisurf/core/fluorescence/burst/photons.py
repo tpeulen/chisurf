@@ -43,6 +43,7 @@ __all__ = [
     "PhotonMeta",
     "StreamDef",
     "alternation_folds",
+    "common_macro_time_resolution",
     "default_streams",
     "extract_burst_photons",
     "fold_tick_scale",
@@ -225,6 +226,32 @@ def fold_tick_scale(folds: dict | None) -> float:
     if scales and any(f is None for f in (folds or {}).values()):
         raise ValueError("some measurements are ALEX-converted and folded, others are not")
     return scales.pop() if scales else 1.0
+
+
+def common_macro_time_resolution(tttrs: dict[str, tttrlib.TTTR]) -> float:
+    """Seconds per macro-time tick of all *tttrs*; 0.0 when no header tells it.
+
+    For a fit that pools the photons of several measurements in ticks (H2MM, Gopich-Szabo).
+
+    Raises
+    ------
+    ValueError
+        If the measurements were counted with different clocks: their ticks are not one time.
+    """
+    known: list[float] = []
+    for tttr in tttrs.values():
+        header = getattr(tttr, "header", None)
+        # a file that failed to open is an empty object with a negative resolution
+        resolution = float(getattr(header, "macro_time_resolution", 0.0) or 0.0)
+        if np.isfinite(resolution) and resolution > 0.0:
+            known.append(resolution)
+    if known and not np.allclose(known, known[0], rtol=1e-6, atol=0.0):
+        clocks = ", ".join(f"{r * 1e9:g} ns" for r in sorted(set(known)))
+        raise ValueError(
+            f"the measurements were counted with different macro-time clocks ({clocks}): "
+            "analyse them one at a time"
+        )
+    return known[0] if known else 0.0
 
 
 def extract_burst_photons(

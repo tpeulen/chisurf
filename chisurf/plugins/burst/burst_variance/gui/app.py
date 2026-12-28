@@ -115,6 +115,8 @@ class VarianceModel(RunStepModel):
     """The declared analyses' settings (one attribute per analysis and setting), the run, and the
     plot data of the result (``{analysis: {detector: AnalysisResult}}``)."""
 
+    COMPUTED = ("notes",)
+
     def __init__(self) -> None:
         super().__init__()
         #: Mix the run's stored background into every static bound.
@@ -257,6 +259,7 @@ class VarianceModel(RunStepModel):
 
     def on_run_changed(self) -> None:
         self.summary_text = ""
+        self.notes = []
 
     # -- plot data ----------------------------------------------------------------------------- #
     def points(self, name: str) -> dict[str, tuple[np.ndarray, np.ndarray]]:

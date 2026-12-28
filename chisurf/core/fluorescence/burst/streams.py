@@ -38,6 +38,7 @@ from tttrlib import (
     setup_micro_time_resolution,
 )
 
+from chisurf.core.fluorescence.detector_names import detector_of_role
 from chisurf.core.fluorescence.excitation import windows_message, windows_preflight
 
 __all__ = [
@@ -58,9 +59,10 @@ FULL_MICRO_TIME = (0, 32768)
 def fret_pair_from_workflow(workflow_context: Mapping | None) -> dict[str, Any]:
     """The donor/acceptor streams a FRET burst engine reads from a workflow's setup.
 
-    The setup's first two detectors are the pair (``donor``, ``acceptor``); their gates are
-    converted to the engines' inclusive ranges (an ungated detector reads
-    :data:`FULL_MICRO_TIME`).
+    The pair is the detectors that play the donor and the FRET acceptor by name
+    (:func:`~chisurf.core.fluorescence.detector_names.role`), wherever the setup lists them; a
+    role no name tells is the first detector left. Their gates are converted to the engines'
+    inclusive ranges (an ungated detector reads :data:`FULL_MICRO_TIME`).
 
     Returns
     -------
@@ -79,7 +81,7 @@ def fret_pair_from_workflow(workflow_context: Mapping | None) -> dict[str, Any]:
         if isinstance(v, Mapping)
     }
     reading = channel_settings.get("tttr_reading") or {}
-    names = list(detectors)[:2]
+    names = _fret_pair_names(detectors)
     settings: dict[str, Any] = {}
     for role, name, default in (
         ("donor", names[0] if names else None, [0, 8]),
@@ -101,6 +103,18 @@ def fret_pair_from_workflow(workflow_context: Mapping | None) -> dict[str, Any]:
         "settings": settings,
         "micro_time_resolution_ps": width * 1e12 if width else None,
     }
+
+
+def _fret_pair_names(detectors: Mapping[str, Any]) -> list[str]:
+    """The donor and the FRET acceptor of *detectors*, in that order (fewer than two: what is there)."""
+    named = {
+        role: detector_of_role(detectors, role) for role in ("donor", "acceptor", "acceptor_direct")
+    }
+    left = [n for n in detectors if n not in named.values()]
+    if named["acceptor_direct"] is not None:
+        left.append(named["acceptor_direct"])  # the last choice for a role nothing else plays
+    pair = [named[role] or (left.pop(0) if left else None) for role in ("donor", "acceptor")]
+    return [n for n in pair if n is not None]
 
 
 def ranges_in_data(

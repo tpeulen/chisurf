@@ -8,6 +8,7 @@ import pathlib
 import click
 
 from chisurf.core.cli.support import BurstTableParam
+from chisurf.plugins.burst.workspace_io import plain_errors
 
 
 @click.group(name="burst-cleanup")
@@ -47,6 +48,7 @@ def _setup(setup_file):
     help="Detector setup JSON (default: the one the container stores).",
 )
 @click.option("--as-json", is_flag=True, help="Print the summary as JSON.")
+@plain_errors()
 def cleanup_command(run, s_range, cuts, no_sva, fence_k, setup_file, as_json) -> None:
     """Fence the cut quantities of RUN and store the keep mask beside the bursts (<run>/cleanup)."""
     from chisurf.core.fluorescence.burst import cleanup

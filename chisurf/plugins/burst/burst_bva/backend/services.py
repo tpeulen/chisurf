@@ -51,7 +51,8 @@ def prepare_workflow_handler(
             files=files,
             workflow_context=workflow_context,
         )
-        bva_settings = _settings_from_workflow(settings, workflow_context)
+        context = _with_setup(workflow_context, resolved_folder)
+        bva_settings = _settings_from_workflow(settings, context)
         return service_success(
             {
                 "analysis_folder": str(resolved_folder) if resolved_folder else None,
@@ -85,7 +86,8 @@ def compute_bva_handler(
         if resolved_folder is None:
             raise ValueError("No BVA analysis folder provided or found in workflow_context.")
 
-        bva_settings = _settings_from_workflow(settings, workflow_context)
+        context = _with_setup(workflow_context, resolved_folder)
+        bva_settings = _settings_from_workflow(settings, context)
         df, tttrs = read_burst_analysis(resolved_folder, bva_settings.file_type, pattern=pattern)
         df_v = compute_bva(
             df,
@@ -99,7 +101,7 @@ def compute_bva_handler(
             micro_time_resolution_ps=bva_settings.micro_time_resolution_ps,
         )
 
-        detectors = _preflight_detectors(bva_settings, workflow_context)
+        detectors = _preflight_detectors(bva_settings, context)
         warnings = window_warnings(
             tttrs, gates_record(detectors, bva_settings.micro_time_resolution_ps), detectors
         )
@@ -165,20 +167,27 @@ def _resolve_analysis_folder(
     return Path(candidates[0]).expanduser() if candidates else None
 
 
+def _with_setup(workflow_context: dict[str, Any] | None, run: Path | None) -> dict[str, Any]:
+    """*workflow_context* with a detector setup: its own, else the one the *run* was searched with."""
+    context = dict(workflow_context or {})
+    if run is not None and not context.get("channel_settings"):
+        from chisurf.plugins.burst.workspace_io import run_setup
+
+        context["channel_settings"] = run_setup(run)
+    return context
+
+
 def _settings_from_workflow(
     settings: dict[str, Any] | None,
     workflow_context: dict[str, Any] | None,
 ) -> BvaSettings:
-    """BVA settings: explicit ones, else the workflow setup's FRET pair
+    """BVA settings: explicit ones win; what they leave open is the workflow setup's FRET pair
     (:func:`~chisurf.core.fluorescence.burst.streams.fret_pair_from_workflow`)."""
-    if settings:
-        return BvaSettings(**settings)
     from chisurf.core.fluorescence.burst.streams import fret_pair_from_workflow
 
     pair = fret_pair_from_workflow(workflow_context)
-    return BvaSettings(
-        **pair["settings"], micro_time_resolution_ps=pair["micro_time_resolution_ps"]
-    )
+    values = {**pair["settings"], "micro_time_resolution_ps": pair["micro_time_resolution_ps"]}
+    return BvaSettings(**{**values, **(settings or {})})
 
 
 def _preflight_detectors(cfg: BvaSettings, workflow_context: dict[str, Any] | None) -> dict:

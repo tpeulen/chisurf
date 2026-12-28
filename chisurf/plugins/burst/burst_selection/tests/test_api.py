@@ -351,8 +351,8 @@ def test_analyze_request_writes_legacy_burstwise_output(tmp_path: Path) -> None:
     assert result.metadata["output_folder"] == str(output_folder)
 
 
-def test_analyze_request_reuses_first_macro_time_resolution(monkeypatch) -> None:
-    """Batch output summaries should reuse the first file's macro-time resolution."""
+def test_every_file_of_a_batch_is_reported_in_its_own_clock(monkeypatch) -> None:
+    """Files counted with different clocks: a burst's duration does not depend on the first file."""
     calls: list[float | None] = []
 
     def fake_analyze_file(path: str, **kwargs: Any):
@@ -377,7 +377,7 @@ def test_analyze_request_reuses_first_macro_time_resolution(monkeypatch) -> None
         )
     )
 
-    assert calls == [None, 0.001]
+    assert calls == [None, None]  # None: the file's own
 
 
 def test_analyze_request_reports_progress_per_file(monkeypatch) -> None:

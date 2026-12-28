@@ -260,7 +260,8 @@ def test_the_workflow_hands_every_step_its_input(hub, files):
         "Number of Photons (G|G)",
         "Number of Photons (R|G)",
     )
-    assert c["burst_fcs"].controller.files == [str(ctx.burst_folder)]
+    # every file of the measurement, not only the first
+    assert c["burst_fcs"].controller.files == [str(p) for p in ctx.bur_files]
     assert [p["pair_name"] for p in c["burst_fcs"].controller._pair_presets] == [
         "G|G_ACF",
         "R|G_ACF",
