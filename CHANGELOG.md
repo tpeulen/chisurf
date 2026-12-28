@@ -93,7 +93,8 @@ Corrected calculations. A result computed before differs by the amount given.
 - **Instrument response from a reference dye** (Burst MLE, Burst Analysis, *IRF Estimation*). The rotation of the dye was
   found up to 50 % too long, so the response came out too wide and lifetimes fitted with it too short: 8 to 41 ps in
   simulations, 2.96 instead of 3.00 ns in the example of Burst Analysis. They are now right within 1 to 6 ps, except for
-  some dyes with a low initial anisotropy (up to 13 ps too short). A dye takes 3 to 5 s the first time. When one lifetime
+  some dyes with a low initial anisotropy (up to 13 ps too short). Expect lifetimes that are about 9 ps longer with a
+  million photons of the dye, and 27 ps with 100 000. A dye takes 3 to 5 s the first time. When one lifetime
   and one rotation do not describe the dye, the window says that the response is uncertain. Fit again what was fitted
   with a reference dye; a response measured with a scatterer is not affected.
 - **G factor of a reference dye that rotates slowly.** The tail began while the dye was still polarised. For a dye like
@@ -520,6 +521,8 @@ Corrected calculations. A result computed before differs by the amount given.
 
 ### Fixed
 
+- **Burst MLE, *Load example*:** the rotation is fixed, because the photons of the example are not polarised. It was fitted
+  with r0 fixed at 0, where nothing determines it.
 - A lifetime mixture follows the fits it is made of; it kept an outdated chi2r.
 - The example of MaxEnt Decay has an instrument response and gives back its lifetimes, 1.02 and 4.54 ns for 1.0 and
   4.5 ns. The window says when no response is loaded.
