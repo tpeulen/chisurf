@@ -303,6 +303,8 @@ class TimeWindowGui(TourTarget):
         if implot.begin_plot("##tw_preview", (-1, -1)):
             implot.setup_axes("Time (s)", "Intensity (counts)")
             implot.setup_legend()
+            # inside the plot: after end_plot() the last item is the legend
+            self.remember("preview", (*implot.get_plot_pos(), *implot.get_plot_size()))
             data = preview or {}
             counts = np.asarray(data.get("counts", []), dtype=float)
             time_axis = np.asarray(data.get("time_axis", []), dtype=float)
@@ -329,7 +331,6 @@ class TimeWindowGui(TourTarget):
             else:
                 implot.plot_dummy("select a file to preview its trace")
             implot.end_plot()
-        self.remember("preview")
 
     # ── the log ───────────────────────────────────────────────────────────
 

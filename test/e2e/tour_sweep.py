@@ -285,6 +285,12 @@ def other_tabs_in_front(tour):
                 manager.focus(keys[-1])
 
 
+def only_the_legend(target, rect):
+    """Whether a step about a plot marks a scrap of it: after ``implot.end_plot()`` the last item
+    drawn is the last entry of the legend, so ``get_item_rect()`` there is not the plot."""
+    return "plot" in target.lower() and rect is not None and rect[3] < 40.0
+
+
 def page_mismatch(app, step):
     """What the card and the window disagree about, or ``""``.
 
@@ -467,6 +473,8 @@ def walk_tour(harness, plugin_id, result, png_path):
                 record["drawn"] = rect is not None
                 if target and rect is None:
                     fail(record, f"no target: {target!r} is not drawn")
+                elif only_the_legend(target, rect):
+                    fail(record, f"{target!r} marks {rect[2]:.0f} x {rect[3]:.0f} px, not the plot")
                 if mismatch := page_mismatch(app, step):
                     fail(record, mismatch)
                 overflow = tour_card_overflow(driver, tour)

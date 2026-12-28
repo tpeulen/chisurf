@@ -434,13 +434,14 @@ class PairSelectionCard(CardShell):
             decay = np.asarray(s.result.decay, dtype=float)
             implot.set_next_line_style((31, 119, 180, 255), 2.0)
             implot.plot_line("<<RMSD>>", np.arange(1, len(decay) + 1, dtype=float), decay)
+            # inside the plot: after end_plot() the last item is the legend
+            self.remember("decay_plot", (*implot.get_plot_pos(), *implot.get_plot_size()))
             implot.end_plot()
             im.set_item_tooltip(
                 tr(
                     "The mean RMSD against the number of pairs chosen: how fast the conformations become distinguishable."
                 )
             )
-            self.remember("decay_plot")
 
     def export_settings(self) -> dict:
         return self.session.export_settings()

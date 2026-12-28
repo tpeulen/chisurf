@@ -737,8 +737,10 @@ class TraceBrowserApp(RestsWhenIdle, ImApp):
                 for entry in view.series:
                     implot.set_next_line_style(entry["colour"], 1.0)
                     implot.plot_line(entry["label"], entry["x"], entry["y"])
+                # inside the plot: after end_plot() the last item is the legend
+                place = (*implot.get_plot_pos(), *implot.get_plot_size())
+                self.item_rects["trace_plot"] = place
                 implot.end_plot()
-            self.item_rects["trace_plot"] = im.get_item_rect()
             if implot.begin_plot(
                 "Counts histogram##tb_hist",
                 (-1.0, -1.0),
