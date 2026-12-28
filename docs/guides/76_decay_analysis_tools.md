@@ -436,8 +436,8 @@ photons with seed 1. The rotation table is used only in VV/VH mode; in VM mode
 its $r(t)$ is plotted for reference.
 ```
 
-*Lifetime spectrum* — one row per component: **Amp** (pre-exponential
-amplitude, not intensity fraction) and **τ** (ns). **Add** / **Remove** edit
+*Lifetime spectrum* — one row per component: **Amplitude** (pre-exponential
+amplitude, not intensity fraction) and **τ (ns)**. **Add** / **Remove** edit
 rows (at least one stays); **Load** reads a text file holding an interleaved
 list `a1 τ1 a2 τ2 …` or a two-column amplitude/lifetime table.
 
@@ -456,7 +456,7 @@ the exact decay normalized to unit sum.
 
 *Anisotropy* — **Mode**: *VM (magic angle)* or *VV/VH (polarized)*. In VV/VH
 mode the *VV/VH detection corrections* panel (click to open) holds **g**, **l1**,
-**l2**, and the *Rotation spectrum* table (**b**, **ρ**) defines
+**l2**, and the *Rotation spectrum* table (**b**, **ρ (ns)**) defines
 $r(t) = \sum_i b_i e^{-t/\rho_i}$. The two channels follow the forward model of
 {ref}`concept-anisotropy` and share one photon budget.
 

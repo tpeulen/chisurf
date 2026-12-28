@@ -118,7 +118,7 @@ trajectory. The log reports the frames and atoms written.
 ## Remove Clashed
 
 Drops every frame in which some pair of selected atoms is closer than
-**Min distance** (Å), and writes the frames that remain.
+**Min. distance (Å)**, and writes the frames that remain.
 
 ```{figure} figures/traj_tools_clashes.png
 :name: fig-traj-tools-clashes
@@ -131,7 +131,7 @@ have a Cα pair closer than that and are dropped. 762 frames are kept.
 * **Atom selection**: a selection *expression* (`name CA`,
   `name CA and resSeq 1 to 256`, …), unlike Align.
 * **Stride**: read every Nth frame.
-* **Min distance** (default 2.85 Å).
+* **Min. distance (Å)** (default 2.85 Å).
 * **💾 Save clash-free…** writes the DCD and, beside it,
   `<name>.dcd.times.npy` with the source time of every kept frame. A DCD
   header can only store uniform spacing, and the sidecar keeps the gaps
@@ -149,7 +149,7 @@ frames were kept (*Kept N of M frames*).
 
 Applies one rigid-body transform to every frame,
 **x′ = R x + t**: rotate first, then translate (Å). **Rotation matrix** is a
-3×3 grid, **Translation [Ang.]** a 3-vector, **Stride** reads every Nth frame, and
+3×3 grid, **Translation (Å)** a 3-vector, **Stride** reads every Nth frame, and
 **💾 Save rotated/translated…** writes the DCD. The matrix is applied as given: one
 that is not a rotation shears, scales or mirrors the molecule. The window says so under the
 matrix (RᵀR ≠ 1, or det R = −1) but still saves. A 90° rotation
@@ -232,9 +232,9 @@ donor dipole atoms CA and CB of A36, acceptor dipole atoms CA and CB of A132, R0
   row; donor and acceptor sit side by side. All twelve choices cascade: a
   chain limits its residues, and a residue limits its atoms. The distance is
   taken between the dipole centres.
-* **R0 [Ang]**: the Förster radius for κ² = 2/3.
-* **τ0 [ns]**: donor lifetime without acceptor.
-* **t-step [ns]**: time between frames, which sets the `time[ns]` column.
+* **R0 (Å)**: the Förster radius for κ² = 2/3.
+* **τ0 (ns)**: donor lifetime without acceptor.
+* **Time step (ns)**: time between frames, which sets the `time[ns]` column.
 * **Dipole (κ2)**: on, κ² is computed per frame from the two dipoles. Off,
   only the first atom of each dye is used and κ² = 2/3.
 * **▶ Process trajectory** writes the table. With several trajectories each

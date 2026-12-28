@@ -71,8 +71,8 @@ scatter and afterpulsing) so the panel is never empty; a measured decay (`.pto`,
 text histogram) picked in the **Data** tab replaces it — drop the file on the ChiSurf window to
 put it in the Datasets workspace first. The window has a **Sources** tab, a **Data** tab, a **Detector setup** tab (the shared detector editor), **Auto-fit**, **Instrument** and **Info** tabs on the left and the three plots on the right:
 
-- **Sources** — the toolbar (**Auto-fit**, **Unmix**, **Compute filters**, **Save project...**, **Export results...**, **Load example**, **Guide**, **Help**), *Inputs* (**Pol** for parallel/perpendicular filters,
-  **IRF**, **AP** afterpulse/constant nuisance), the **Detectors** of the
+- **Sources** — the toolbar (**Auto-fit**, **Unmix**, **Compute filters**, **Save project...**, **Export results...**, **Load example**, **Guide**, **Help**), *Inputs* (**Polarized (VV, VH)** for parallel/perpendicular filters,
+  **Reject scattered light (IRF)**, **Reject afterpulsing and dark counts**), the **Detectors** of the
   selected setup with a per-detector IRF *Width*, *Skew*, *Shift* and IRF file
   (picked in the **Data** tab for the selected row), **Global (stacked) detectors**, the **Mixed decay** with
   **Fit start / Fit stop** (TAC bins; the two lines on the reconstruction plot drag them), and the

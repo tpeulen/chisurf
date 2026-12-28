@@ -52,7 +52,7 @@ only the photons of bursts went into the decays.
 3. **Excitation window** — a micro-time gate from the detector setup (PIE), or
    all windows.
 4. **Binning** — micro times are integer-divided by $b$, so the histogram has
-   $n_\text{TAC}/b$ channels of width $b\,\Delta t$; **dt [ns]** shows the
+   $n_\text{TAC}/b$ channels of width $b\,\Delta t$; **Channel width (ns)** shows the
    result. Bin until the channels are still several times narrower than the
    IRF ({ref}`concept-tcspc-histogramming`).
 5. **Inter-photon filter** with **Max gap [ticks]** — keep a photon only when

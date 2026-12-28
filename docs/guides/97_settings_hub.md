@@ -18,7 +18,7 @@ file editor except the destination that edits `settings_chisurf.yaml` itself.
 :width: 100%
 
 The Settings window on its first destination, Getting Started. Search box and list on the left, the hosted panel on the
-right, **Help** and **Guide** in the first row, the status line and **Back / >> / Next** at the bottom.
+right, **Help** and **Guide** in the first row, the status line and **Back**, **Step through**, **Next** at the bottom.
 ```
 
 | Where | Control | What it does |
@@ -27,9 +27,9 @@ right, **Help** and **Guide** in the first row, the status line and **Back / >> 
 | Left | list | Getting Started, ChiSurf Settings, Fonts, Acquisition, Styles, Plots, Models, User Editor, AI Settings, Plugins, Updates, Packages, Channel Definition, FCS Definitions, TTTR LUT Tools, Plugin Check. The mouse wheel scrolls it when the window is too short for all of them. |
 | Top right | **Guide** | A walkthrough that waits for you to type in the search box, pick a destination and press **Next**. |
 | First row | **Help** | Explains the window. Every hosted panel has its own **Help** and **Guide** buttons as well. |
-| Bottom left | status line | `Ready`, an error that stopped a panel from opening, or the progress of **Run remaining**. |
-| Bottom right | **< Back**, **Next >** | Previous / next destination in list order; greyed at the ends. |
-| Bottom right | **Run remaining** | Opens every remaining destination in order (the status line counts them, `Running step n of m`); press it again (now **Stop**), press **Back** or pick a destination to stop. |
+| Bottom left | status line | `Ready`, an error that stopped a panel from opening, or the progress of **Step through**. |
+| Bottom right | **Back**, **Next** | Previous / next destination in list order; greyed at the ends. |
+| Bottom right | **Step through** | Opens every remaining destination in order (the status line counts them, `Fast-forward n/m`); press it again (now **Stop**), press **Back** or pick a destination to stop. |
 
 The window opens on Getting Started and remembers the destination you left it on, and the state of every panel you
 opened (an unsaved edit, a selected row, which sections are folded) while you look at another.

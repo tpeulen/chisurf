@@ -35,12 +35,12 @@ photons become a histogram:
 - **the detector rows** — one routing-channel group per colour (defaults `0,3`
   green and `1,2` red), with a micro-time window per detector for two colours
   or per excitation period of the PIE cycle for three (**Colours**);
-- **the time windows** (**TW [ms]**) — each window is read as a dataset of its
+- **the time windows** (**Time window (ms)**) — each window is read as a dataset of its
   own;
 - **the inputs** above.
 
 With two colours a burst or time window becomes a row of the S1S2 histogram
-(**nPh min** / **nPh max** bound its photon number); with three it becomes a
+(**Min. photons** / **Max. photons** bound its photon number); with three it becomes a
 row of a five-column photon table. The resulting `DataCurve` carries the PDA
 payload; a model that cannot fit it hides itself from the model list.
 

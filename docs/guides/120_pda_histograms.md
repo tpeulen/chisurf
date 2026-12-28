@@ -128,8 +128,8 @@ histograms** sits right under it, above the settings.
 - **Segmentation** — *Burst search*: observations of variable duration, the time window is a
   lower bound. *Fixed time bins*: abutting windows of exactly the time window, which a dynamic PDA
   model needs (see {doc}`11_pda2c`, *Measuring an exchange rate*).
-- **Acquisition** — *nPh min*/*nPh max* bound the photons per observation. *TW [ms]* and **+** add
-  a time window `nPh min @ TW`; each one becomes a dataset of its own.
+- **Acquisition** — *Min. photons*/*Max. photons* bound the photons per observation. *Time window (ms)* and **+** add
+  a time window (an entry such as `20 ph @ 1 ms`); each one becomes a dataset of its own.
 - **Bursts** — the Burst IDs or burst run (or the whole streams) the histograms are built from.
 - **Advanced** — shows the reader's file list as well: tick entries, or drop TTTR files, `.bur`
   tables or analysis folders onto it. Not needed when the tool was opened on data.

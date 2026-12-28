@@ -81,7 +81,7 @@ fit over it and the weighted residuals ($\chi^2_r = 1.04$, structureless; the
 status line under the buttons reads it out after every run): a good
 $\chi^2_r$ constrains the distribution far less than it looks like it should —
 the split short lobe here has the same $\chi^2_r$ as a single broad one would.
-**Fit nuisance** is off, and on data this clean it has nothing to find: it
+**Fit time shift and backgrounds** is off, and on data this clean it has nothing to find: it
 recovers a timeshift of $-0.014$ channels and improves $\chi^2_r$ by $0.0006$
 for about 160× the run time. Turn it on when the IRF was measured separately
 from the decay, which is when a real shift exists to fit.

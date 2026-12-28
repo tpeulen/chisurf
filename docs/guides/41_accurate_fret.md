@@ -219,7 +219,7 @@ declared γ = 0.65, α = 0.08, β = 1.40, δ = 0.06, E = 0.30 / 0.75; see
 
 The two independent $\gamma$ estimates (E–S fit 0.636, FRET line 0.663, declared
 0.65) agreeing within their few-per-cent uncertainty is the consistency check worth
-doing on every new sample; set **gamma from** to `combined` in the
+doing on every new sample; set **Gamma from** to `combined` in the
 **Procedure** panel for the plain mean of the two routes, not weighted by precision, or to
 `lifetime`/`es` to force one route.
 

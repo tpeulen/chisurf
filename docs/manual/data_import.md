@@ -54,7 +54,7 @@ in the file name.
 ```{figure} figures/main_read_data_vvvh.png
 :width: 60%
 
-Reading a VV/VH file: tick **stacked** and set **pol.** to **VV,VH**.
+Reading a VV/VH file: tick **Stacked VV/VH** and set **Polarization** to *VV/VH (both together)*.
 ```
 
 *g-factor* is the ratio of the detection efficiencies VV/VH, *l1* and *l2* are the mixing factors and

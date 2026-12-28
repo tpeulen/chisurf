@@ -46,15 +46,15 @@ the counting noise of the decay.
 
 ### Timing and polarization
 
-**dt [ns/ch]** is the channel width, **rebin x** / **rebin y** bin the decay
-(**scale dt** multiplies dt by the y-rebin factor; set automatically for
-stacked VV/VH files), and **rep. [MHz]** is the repetition rate. For the shipped IBH sample
+**Channel width (ns)** is the channel width, **Rebin time axis** / **Rebin counts** bin the decay
+(**Scale channel width** multiplies the channel width by the factor of **Rebin counts**; set automatically for
+stacked VV/VH files), and **Repetition rate (MHz)** is the repetition rate. For the shipped IBH sample
 (`test/data/tcspc/ibh_sample/Decay_577D.txt`) use 10 skipped rows and
 0.0141 ns per channel.
 
-**stacked** reads a file holding VV and VH one after the other; **pol.**
-selects VM, VV, VH or both (VV,VH). **g-factor**, the mixing fractions
-**l1**/**l2** and the integer **VH shift [ch]** are applied to the anisotropy
+**Stacked VV/VH** reads a file holding VV and VH one after the other; **Polarization**
+selects *VM (magic angle)*, *VV (parallel)*, *VH (perpendicular)* or *VV/VH (both together)*. **g-factor**, the mixing fractions
+**l1**/**l2** and the integer **VH shift (channels)** are applied to the anisotropy
 pair; **Link l1/l2** keeps l2 equal to l1. The **g-factor** button opens the
 G-factor calibration; closing it after a finished calculation applies the G
 factor, the rounded shift and any mixing estimates it found.
@@ -93,15 +93,15 @@ Hickl SPC, …) with `tttrlib`, by histogramming the micro-times. Implemented by
   detector setup, which sets the routing channels, the micro-time window and
   the setup's LUTs; or set **Routine** (the TTTR container type, e.g. `PTU`,
   `HT3`, `SPC-130`) and **Routing chs** by hand.
-- **Acquisition** — **coarsen**, the micro-time binning factor (neighbouring
-  bins are summed), and **shift [bins]**, an integer shift of the histogram.
-- **Anisotropy (VV/VH)** — **VH chs**, **pol.**, **g-factor** and
-  **VH shift [bins]**. With **VH chs** empty the routing channels give one
-  decay and the other three are not used. With **VH chs** set, the routing
-  channels are the parallel (VV) detectors and **pol.** selects the output:
+- **Acquisition** — **Micro-time binning**, the binning factor (neighbouring
+  bins are summed), and **Micro-time shift (bins)**, an integer shift of the histogram.
+- **Anisotropy (VV/VH)** — **VH channels**, **Polarization**, **g-factor** and
+  **VH shift (bins)**. With **VH channels** empty the routing channels give one
+  decay and the other three are not used. With **VH channels** set, the routing
+  channels are the parallel (VV) detectors and **Polarization** selects the output:
   **VV** or **VH** alone, **VV,VH** as two stacked curves (the structure an
   anisotropy fit takes by position, with the g-factor attached), or **VM** =
-  VV + 2 g VH with errors $\sqrt{VV + 4g^2 VH}$. **VH shift [bins]** moves the
+  VV + 2 g VH with errors $\sqrt{VV + 4g^2 VH}$. **VH shift (bins)** moves the
   VH histogram before any of these.
 
 ### What a read does
