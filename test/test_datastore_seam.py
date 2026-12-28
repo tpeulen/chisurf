@@ -447,7 +447,8 @@ def test_a_real_bur_file_is_written_byte_for_byte_as_before(tmp_path):
         frame = pd.read_csv(path, sep="\t")
         store = store_from_arrays({str(c): frame[c].to_numpy() for c in frame.columns})
         buffer = io.StringIO()
-        frame.to_csv(buffer, sep="\t", index=False)
+        # The files have "\n" on every system; pandas takes the system's own by default.
+        frame.to_csv(buffer, sep="\t", index=False, lineterminator="\n")
         assert write_csv_table(None, store) == buffer.getvalue(), path
 
 
