@@ -213,7 +213,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "4e91108423493d5fd9d8b1cef2e6436e980d5a089b6b1bf73e5e78ce9b9244d2",
+    "sha256": "8ad3263bde62da87d472858ccfb15c46d417c665ff5b98758515bd8c4cf6be15",
     "status": "ai-reviewed"
   },
   "parameter_optimization.md": {
@@ -273,10 +273,10 @@
     "status": "ai-reviewed"
   },
   "saving_and_loading_networks.md": {
-    "date": "2026-12-25",
+    "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "afc2f56e06f16af014bbb6ef352077fad2f496afb801d6f59cd93f2ba374ab68",
+    "sha256": "4eefe1bae81dd7758decd201567dc4c70ee831c1a4706367bf775a755a154d93",
     "status": "ai-reviewed"
   },
   "wormlike_chain.md": {

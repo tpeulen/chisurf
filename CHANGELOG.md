@@ -80,6 +80,15 @@ Corrected calculations. A result computed before differs by the amount given.
   with 300 s against 100 s. The curve is scaled by the measurement times now.
 - **Groups of decays.** A global fit used only the shown curve of a group, and an added component
   reached only that one.
+- **Global View, Load…** brought links back the wrong way round: the parameter that others followed
+  became a follower itself, and other links were lost. The file now says which parameter follows which,
+  and Load breaks links the file does not have. Older files give values and fixed flags only, with a
+  message. Check the links of fits set up with Load, then run them again.
+- **Decay, FRET and FCS fits after a link was removed.** When another parameter of the fit had been fixed
+  or freed while the link existed, the unlinked parameter stayed fixed: the next run kept the value of
+  the parameter it had followed (4.00 ns where the decay had 3.06 ns; χ²r 16.7 instead of 3.3). Saved
+  projects kept the wrong flag. Look at the *fixed* box of parameters that were linked once, free
+  them and run again. Results of fits run while the link existed are right.
 - **Bounds** of decay, FRET and FCS parameters were reset by every run; a limit of 3 ns gave 4 ns.
 - **Noise model of a single fit.** The one that was chosen is used; *Poisson* was ignored.
 - **Parameters that the data do not determine** have no error bar. They had one without meaning.

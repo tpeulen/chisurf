@@ -465,7 +465,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "a9ccd292b2b5e0e4865565df911bc20968d54fb14312620929bb50961f140816",
+    "sha256": "bd3bdc4bd7738b1a050664f1c4eafd686c6348d42cf90e12f9fb4ef3c44ef12f",
     "status": "ai-reviewed"
   },
   "plugins/help.md": {
@@ -1088,7 +1088,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "f0143aed96d08957b4c12fc99a5f0c1cc0bffada5905cbd8d487eef7b8815eb8",
+    "sha256": "b651ed1f500ba98c70e235fb5aa234ce27beccbad64fead066433d3f826ec203",
     "status": "ai-reviewed"
   },
   "settings.md": {

@@ -89919,6 +89919,10 @@ s (κ): structure parameter (z0 / w0)</source>
             <source>0:4095</source>
             <translation>0:4095</translation>
         </message>
+        <message>
+            <source>Show folder</source>
+            <translation>Ordner zeigen</translation>
+        </message>
     </context>
     <context>
         <name>SimulationSetup</name>
