@@ -182,7 +182,7 @@ Rules for a tool that takes photons:
 - Stored per-frame counts: `imaging.compact_counts` (1-2 bytes a pixel, not 8).
 
 What is kept, and for how long: the readings (512 MB, the newest whatever its size) and the filled
-images (`pixel_maps`, 512 MB) go after `TTTR_CACHE_IDLE_S` = 5 minutes without a read. The imaging
+images (`pixel_maps._CLSM_PIXELS`, 30 million pixels of all frames = 480 MB) go after `TTTR_CACHE_IDLE_S` = 5 minutes without a read. The imaging
 worker process is gone: it existed because reads used to hold the GIL.
 
 A trace of any length is cheap to draw: emtk reduces a dense left-to-right line to the first,
@@ -203,11 +203,13 @@ Measured with an 18 M photon PTU, 12 s after handing it to the tool (longest sta
 
 ### Where to pick this up
 
-- ALEX suite peaks at 1.2-1.7 GB in the background: `detect_alex_period` (`alex.py`).
-- FRET check at 1.3 GB: `_micro_histograms` (`detect.py`) and `_burst_sum` (`pipeline.py`) build
+- Open: the ALEX suite peaks at 1.2-1.7 GB in the background: `detect_alex_period` (`alex.py`).
+- Open: the FRET check takes 1.3 GB: `_micro_histograms` (`detect.py`) and `_burst_sum` (`pipeline.py`) build
   several 8-byte arrays per photon.
-- tttrlib's `CLSMImage` takes 16 bytes per pixel and frame, and three times that once a per-frame
+- Open: tttrlib's `CLSMImage` takes 16 bytes per pixel and frame, and three times that once a per-frame
   mean time or phasor was asked for (it keeps a photon list per pixel): 0.4 -> 1.3 GB for 93 frames of
-  512 x 512 with 3 M photons. `pixel_maps._forget_clsm` lets it go, and the frames of a long scan are computed in blocks; the repair belongs in tttrlib.
-- `TTTR.acquisition_time` in tttrlib copies all macro times twice for one difference.
-- What is left of the stalls (0.3 s, once) are first imports and the mmfdb client's start.
+  512 x 512 with 3 M photons. `pixel_maps._forget_clsm` lets it go, and the frames of a long scan
+  are computed in blocks; the repair belongs in tttrlib.
+- Open: `TTTR.acquisition_time` in tttrlib copies all macro times twice for one difference.
+- Measure: what is left of the stalls (0.3 s, once): first imports and the mmfdb
+  client's start.

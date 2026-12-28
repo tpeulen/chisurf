@@ -70,7 +70,8 @@ between steps. Discovery, activation and declarative panels follow the standard
 contract ([plugin system](/architecture/plugin-system.md),
 [Plugins target](/specs/plugins.md), [GUI & AutoForm](/subsystems/gui-autoform.md));
 AutoForm's `image`/`waterfall` sections drive the 3D-stack viewers and pixel picking.
-The per-pixel CLSM pipeline runs compute in a non-blocking worker process. Correlation
+The per-pixel CLSM pipeline computes on a background thread of the same process (tttrlib releases the
+GIL; the longest standstill of the window was 0.14 s for a scan of 93 x 512 x 512 px). Correlation
 imaging is a fitting experiment rather than a plugin: one spatiotemporal correlation
 carpet covers RICS, STICS, TICS and iMSD, described in
 [image-correlation theory](/references/image-correlation-theory.md).
