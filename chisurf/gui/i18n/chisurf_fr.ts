@@ -90041,6 +90041,10 @@ s (κ): structure parameter (z0 / w0)</source>
             <source>With a dye that rotates about as slowly as it emits (Alexa 647: 1 ns each), G may still be 2 to 3 % too large.</source>
             <translation>Avec un colorant qui tourne à peu près aussi lentement qu'il émet (Alexa 647 : 1 ns chacun), G peut encore être trop grand de 2 à 3 %.</translation>
         </message>
+        <message>
+            <source>No reference dyes: the MMFDB database in the settings was not found.</source>
+            <translation>Pas de colorants de référence : la base MMFDB des réglages est introuvable.</translation>
+        </message>
     </context>
     <context>
         <name>SimulationSetup</name>
