@@ -19,7 +19,7 @@ The tools whose tour names a plot take its place inside the plot
 
 ## Two writers of the program itself: the second was sometimes refused instead of waiting (found and resolved 2026-12-28)
 
-status: resolved 2026-12-28 in ChiSurf; the lock of tttrlib still leaves out the number of the holder.
+status: resolved 2026-12-28 — in ChiSurf; the lock of tttrlib still leaves out the number of the holder.
 
 In one of seven walks through Burst Analysis on a loaded server the Background step said "could not write the
 container ... is open for writing by another process", although only ChiSurf had the file open.
@@ -40,7 +40,7 @@ lock file is empty, read it again for a few milliseconds before "another process
 
 ## The example of Region MLE and Spot Finder had an impossible polarisation (found and resolved 2026-12-28)
 
-status: resolved 2026-12-28 in ChiSurf (`simulate_molecule_mixture`).
+status: resolved 2026-12-28 — in ChiSurf (`simulate_molecule_mixture`).
 
 The fit of the example found the lifetimes within 3 %, but 2I\* was about 60 and the weighted residuals
 reached +-100. The counts of VV and VH in the four regions were 4180/53312, 10941/46249, 125084/4562

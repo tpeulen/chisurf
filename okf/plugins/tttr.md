@@ -247,6 +247,6 @@ file was read as another type.
 
 ### Where to pick this up
 
-- The devices record through libphacq. Its `.spc` writer ignores a failed write (`spc_writer.cpp`), its
+- Open: the devices record through libphacq. Its `.spc` writer ignores a failed write (`spc_writer.cpp`), its
   PTU writer a failed close (`ptu_writer.cpp`): on a full disk the last records are missing without a
   message. To be repaired there.
