@@ -22,16 +22,33 @@ see the [accessible-volume guide](23_accessible_volume.md)). Theory of the acces
 :width: 100%
 
 **Load example**, Runs 3, Iterations 60, **Run**: three docking runs of the HIV reverse transcriptase and its DNA
-against 20 distances. The tool list is on the left, the inputs in the middle, the results sorted by score on the right.
+against 20 distances. The tool list is on the left, the inputs in the middle, the results sorted by score on the right
+(40.8, 123.6 and 175.9). The status line gives their mean and standard deviation and the precision: the mean
+root-mean-square fluctuation of the mobile body over the docked models, in Å.
+The example was loaded with **Load example**, so the two tables of the Datasets workspace are empty.
 ```
+
+The four operations of this tool (dock, refine, screen, score) are computed by IMP.bff and need an IMP.bff that
+was built together with IMP. Which one is installed:
+
+```bash
+python -c "import IMP.bff; print(IMP.bff.get_build())"
+```
+
+`imp` is the build with IMP. `core` is the build without IMP: the window opens with it, and **Run** ends with the
+red status line *this IMP.bff has no docking engine (build core); it needs a build that links IMP*.
 
 1. **Load example** copies the shipped HIV reverse-transcriptase project (`protein_1R0A.pdb`, `dna.pdb`, the
    `hiv_rt.fps.json` with 20 measured distances and `docking_project.json`) into the settings demo folder and fills
-   every input; a run then writes there, never into the installed package. **Project** loads a project of your own.
-2. **Add Files** (or pick structures of the Datasets workspace with *Open in…*, or **Database** for structures
-   in the MMFDB): one structure per rigid body;
-   the row number is the body id.
-3. **Labelling file (fps.json)** chooses the restraints; **Output folder** the folder (default `dock_out` next to the fps.json).
+   every input; a run then writes there, never into the installed package.
+2. For data of your own, drop the files on the ChiSurf window or add them with **File → Add data…**. A docking
+   project or an FPS plan (`fps.json`) is then listed under *Project or FPS plan*: click its row to load it. The
+   structures (PDB or mmCIF) are listed under *Structures*: select the rows and press **Use selected**. Each
+   structure becomes one rigid body of the list *PDB rigid bodies (one per body)*; the column **Body** holds the
+   body id. **Remove** takes the selected body out of the list, **Clear List** all of them.
+3. **Labelling file (fps.json)** names the restraints. **Output folder** names the folder of the results (default
+   `dock_out` next to the fps.json); **Output** opens a dialog for it. **Save** writes the inputs and parameters as a
+   docking project.
 4. **Operation** (dock, refine, screen, score), **Method** (minimize, mc), **Runs** above 1 repeats from random starts.
 5. **Run**; the bar shows progress and the best score, **Stop** ends it. Results are rows of the sortable **Results**
    table; the **Score** tab plots the trace per trial, the **Structure** tab the selected result in the ChiMOL viewer,
