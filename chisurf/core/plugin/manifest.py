@@ -567,6 +567,7 @@ def build_manifest_schema() -> dict:
                     "key": {"type": "string", "minLength": 1},
                     "with_setup": {"type": "boolean"},
                     "defaults": {"type": "object"},
+                    "example": {"type": "string", "pattern": CALLABLE_PATTERN},
                 },
                 "additionalProperties": False,
             },

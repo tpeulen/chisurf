@@ -465,6 +465,10 @@
             },
             "defaults": {
               "type": "object"
+            },
+            "example": {
+              "type": "string",
+              "pattern": "^[A-Za-z_]\\w*(?:\\.[A-Za-z_]\\w*)*:[A-Za-z_]\\w*$"
             }
           },
           "additionalProperties": false
