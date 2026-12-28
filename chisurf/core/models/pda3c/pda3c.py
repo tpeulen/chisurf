@@ -1004,7 +1004,7 @@ class Pda3cModel(ModelCurve):
                 share = np.interp(quantiles, (np.cumsum(w) - 0.5 * w) / switching, f)
             else:
                 share = np.full(quantiles.size, f[0])
-            p_blue, p_green = 0.0, 0.0
+            p_blue, p_green = np.zeros((quantiles.size, 3)), np.zeros((quantiles.size, 2))
             for k, (component, part) in enumerate(((first, share), (second, 1.0 - share))):
                 r = np.asarray(component.means, dtype=float) + normals[:, k] @ np.transpose(
                     covariance_to_cholesky(component.covariance)
