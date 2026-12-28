@@ -215,7 +215,7 @@ def open_demo(main: Any = None, *, stream: bool = True) -> AcquisitionDataset:
     """
     import chisurf as cs
     from chisurf.core.experiments import types as experiment_types
-    from chisurf.core.models.acquisition import AcquisitionModel
+    from chisurf.core.experiments.bootstrap import ensure_experiments_registered
     from chisurf.plugins.core.acq import demo
     from chisurf.plugins.core.acq.pipeline import PipelineConfig, record_type_for_device
 
@@ -226,10 +226,10 @@ def open_demo(main: Any = None, *, stream: bool = True) -> AcquisitionDataset:
     dataset = AcquisitionDataset(
         name="Acquisition demo", n_bins=params["N_tac_channels"], tac_dt_ns=params["tac_dt"]
     )
-    experiment = experiment_types["tcspc"]
-    if AcquisitionModel.name not in experiment.model_names:
-        experiment.add_model_class(AcquisitionModel)
-    dataset.experiment = experiment
+    # The register declares the acquisition model. Added here, before the register was read, it
+    # became the first of the models offered for every decay.
+    ensure_experiments_registered()
+    dataset.experiment = experiment_types["tcspc"]
     # Two detection channels: draw only their decays, on a log axis where a
     # two-species decay is readable.
     for window in range(len(dataset.live._config_channels)):
