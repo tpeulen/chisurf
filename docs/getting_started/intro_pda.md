@@ -85,7 +85,7 @@ Theory: {ref}`concept-pda2c`, {ref}`concept-pda3c` (three colours). Related:
    histograms to **Datasets** ({doc}`/guides/120_pda_histograms`).
 4. **Fit.** Select a histogram, choose a model of the `PDA` experiment
    (`PDA2c-discrete`, `PDA2c-Gaussian-distance`, `PDA2c-dynamic-2-state` and
-   others), press **+ Analysis** and **Fit** ({doc}`/guides/11_pda2c`).
+   others), press **Add fit** and **Fit** ({doc}`/guides/11_pda2c`).
 5. **Fit several window lengths together** with linked parameters to obtain
    rate constants ({doc}`/guides/60_global_analysis`).
 6. **Three colours:** {doc}`/guides/42_pda3c`.

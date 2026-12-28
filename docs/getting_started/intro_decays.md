@@ -88,7 +88,7 @@ Theory: {ref}`concept-tcspc-lifetime`, {ref}`concept-anisotropy`,
    decay file and chooses the fit range, the background, the IRF shift and the
    number of lifetimes by rules ({doc}`/guides/76_decay_analysis_tools`).
 4. **Fit.** Select the decay in **Datasets**, choose the model (`Lifetime`, or a
-   FRET model such as `FRET: Gaussian distances`), press **+ Analysis**, select
+   FRET model such as `FRET: Gaussian distances`), press **Add fit**, select
    the IRF in the model editor, and press **Fit**
    ({doc}`/guides/10_lifetime_anisotropy_fitting`,
    {doc}`/manual/fluorescence_lifetime`).

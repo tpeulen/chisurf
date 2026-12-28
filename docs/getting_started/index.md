@@ -64,7 +64,15 @@ windows open; a tool opens as a tab beside the Workspace tab. **Log** and
 **Console** share the bottom edge. See
 [Multiple document interface](../manual/multiple_document_interface.md).
 
-Data enters through one place: drop files anywhere on the window (or use **Read data**).
+The **Start** page is what you see first. Its first line says what to do next,
+from what the session holds: add data, add a fit, or press **Fit**. Below are
+**Add data…**, **Load example** (a simulated correlation curve whose answer is
+known) and **Open Project…**; the buttons **Curve Fitting**, **Burst Analysis**,
+**FCS** and **Image Tools**, which lead to the docks and workflows of the four
+kinds of analysis; and the projects opened last, which a double-click opens.
+
+Data enters through one place: drop files anywhere on the window, or press **Add data…**
+(Start page, **Read data** dock, *File* menu).
 ChiSurf sorts each file by kind — photon streams, containers, curves, images, structures, setups —
 and adds it to **Datasets**, the workspace every tool picks its input from. **Add as** on the
 Read data page decides whether a large file is *linked* (the project records its path, size and

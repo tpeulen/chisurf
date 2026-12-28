@@ -41,17 +41,20 @@ running the file `__main__.py` directly.
 ```
 
 The main window has a column of docks on the left, the **Workspace** in the
-middle, and **Log** and **Console** at the bottom. You will use three docks:
-**Read data**, **Datasets** and **Analysis**. {doc}`index` describes the window
-in full.
+middle, and **Log** and **Console** at the bottom. The Workspace opens on the
+**Start** page. It names the next step in one line and has the buttons for the
+first ones: **Add data…**, **Load example** and **Open Project…**. You will use
+three docks: **Read data**, **Datasets** and **Analysis**. {doc}`index`
+describes the window in full.
 
 (first-hour-example)=
 ## 2. Load the example curve
 
-1. Open the **Read data** dock and press **Load example**. ChiSurf writes a
-   correlation curve to its settings folder, sets *Experiment* to `FCS` and
-   *File type* to `Seidel Kristine`, and shows the path in *File*.
-2. Press **+ Data**. The curve appears in the **Datasets** dock as `fcs_demo`.
+1. On the **Start** page press **Load example**. The same button is in the
+   **Read data** dock.
+2. ChiSurf writes a correlation curve to its settings folder and reads it. The
+   curve appears in the **Datasets** dock as `fcs_demo`. In **Read data**,
+   *Experiment* is now `FCS` and *File type* `Seidel Kristine`.
 
 The curve is a simulated fluorescence correlation curve of one species that
 diffuses freely through a 3D Gaussian focus. It was made with these values:
@@ -72,7 +75,7 @@ explained in {ref}`intro-fcs`.
 
 1. In **Datasets**, select `fcs_demo`. The *Model* box below the tables already
    shows `FCS (general: diffusion + bunching/anticorr)`.
-2. Press **+ Analysis**. A fit window opens in the Workspace with the pages
+2. Press **Add fit**. A fit window opens in the Workspace with the pages
    *Fit*, *Data table* and *Residuals*, and the **Analysis** dock shows the
    parameters of the model. The model curve does not match the data yet:
    $\chi^2_r$ is above 4000.
@@ -161,7 +164,7 @@ explained in {doc}`/guides/112_fret_check`.
 | What | How | What is written |
 |---|---|---|
 | The whole session (data, fits, parameters, links) | **File → Save Project** (`Ctrl+S`) | one project file `.cs.pto` |
-| One fit | **File → Fits → Current Fit** (`Ctrl+Alt+S`), then choose a folder | the curves as `.csv`, the results as `_info.txt`, a report as `.docx`, and the fit as `.fit.cs.pto` |
+| One fit | **File → Fits → Save Current Fit…** (`Ctrl+Alt+S`), then choose a folder | the curves as `.csv`, the results as `_info.txt`, a report as `.docx`, and the fit as `.fit.cs.pto` |
 | The burst analysis of *FRET check* | **Report (.pdf)**, **Bursts (.csv)**, **QC report (.json)** in its **Measurement** panel | files named after the measurement, in your download folder |
 
 Reopen the project with **File → Open Project…** and confirm that the dataset,

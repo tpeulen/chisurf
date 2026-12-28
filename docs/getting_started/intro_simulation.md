@@ -70,7 +70,7 @@ Theory: {ref}`concept-photophysics-simulation`, {ref}`concept-tcspc-synthetic-de
 
 | You want | Open | Guide |
 |---|---|---|
-| A correlation curve with known $N$ and $\tau_D$ | **Read data → Load example** | {ref}`first-hour-example` |
+| A correlation curve with known $N$ and $\tau_D$ | **Load example** on the Start page | {ref}`first-hour-example` |
 | A single-molecule photon stream (continuous excitation, PIE or µs-ALEX) | *Spectroscopy → Single-Molecule → FRET check*, **Try it without a file** | {doc}`/guides/112_fret_check` |
 | Photon streams of diffusing molecules with states and kinetics | the photon simulator, from Python | {doc}`/guides/18_tttr_simulation` |
 | Two species with different lifetimes and exchange, correlated with lifetime filters | *Spectroscopy → Correlation → Lifetime-FCS Simulator* | {doc}`/guides/18_tttr_simulation` |

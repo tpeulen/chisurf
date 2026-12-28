@@ -84,7 +84,7 @@ the histogram of photon counts), {ref}`concept-fcs-saturation`.
    program are read directly in the **Read data** dock with *Experiment* `FCS`
    ({doc}`/reference/file_formats/fcs_files`).
 2. **Fit.** Select the curve in **Datasets**, choose a model, press
-   **+ Analysis** and **Fit** ({doc}`/manual/fit_of_a_fcs_curve`). The first
+   **Add fit** and **Fit** ({doc}`/manual/fit_of_a_fcs_curve`). The first
    fit of the {ref}`first hour <first-hour-first-fit>` is exactly this.
 3. **Calibrate.** Fit the reference dye, then convert diffusion times and
    numbers into diffusion coefficients and concentrations
