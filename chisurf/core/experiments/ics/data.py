@@ -425,6 +425,10 @@ class IcsCarpet:
         Scanner timing used to convert lags into lag times.
     meta : dict
         Free-form provenance (filename, ROI, frame count, ...).
+    parts : numpy.ndarray, optional
+        The carpets of consecutive parts of the stack, shape ``(n_parts, n_lags, ny, nx)``;
+        their mean is the correlation. Neighbouring lags vary together, which only they tell
+        (:mod:`chisurf.core.fitting.repeats`). ``None`` for a stack of too few frames.
     """
 
     correlation: np.ndarray
@@ -434,6 +438,7 @@ class IcsCarpet:
     frame_lags: np.ndarray
     timing: IcsTiming = field(default_factory=IcsTiming)
     meta: dict[str, Any] = field(default_factory=dict)
+    parts: np.ndarray | None = None
 
     @property
     def shape(self) -> tuple[int, int, int]:

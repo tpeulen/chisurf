@@ -94,7 +94,11 @@
               "label": "First point",
               "minimum": 0,
               "call": "range_changed",
-              "description": "Index of the first data point the fit uses (the first column of a 2-D grid)."
+              "hidden_when": {
+                "attr": "is_2d",
+                "equals": "true"
+              },
+              "description": "Index of the first data point the fit uses."
             },
             {
               "type": "value",
@@ -103,33 +107,63 @@
               "label": "Last point",
               "minimum": 0,
               "call": "range_changed",
-              "description": "End of the range: the index after the last data point the fit uses; the point at this index is not used. On a 2-D grid: the first row."
+              "hidden_when": {
+                "attr": "is_2d",
+                "equals": "true"
+              },
+              "description": "End of the range: the index after the last data point the fit uses; the point at this index is not used."
             },
             {
               "type": "value",
               "kind": "int",
-              "attr": "xmin2",
-              "label": "First (2nd axis)",
+              "attr": "column_first",
+              "label": "First column",
               "minimum": 0,
               "call": "range_changed",
               "hidden_when": {
                 "attr": "is_2d",
                 "equals": "false"
               },
-              "description": "Last column of the second axis, for two-dimensional data."
+              "description": "First column of the grid that the fit uses, counted from 0."
             },
             {
               "type": "value",
               "kind": "int",
-              "attr": "xmax2",
-              "label": "Last (2nd axis)",
+              "attr": "column_last",
+              "label": "Last column",
               "minimum": 0,
               "call": "range_changed",
               "hidden_when": {
                 "attr": "is_2d",
                 "equals": "false"
               },
-              "description": "Last row of the second axis, for two-dimensional data."
+              "description": "Last column of the grid that the fit uses; it is included."
+            },
+            {
+              "type": "value",
+              "kind": "int",
+              "attr": "row_first",
+              "label": "First row",
+              "minimum": 0,
+              "call": "range_changed",
+              "hidden_when": {
+                "attr": "is_2d",
+                "equals": "false"
+              },
+              "description": "First row of the grid that the fit uses, counted from 0."
+            },
+            {
+              "type": "value",
+              "kind": "int",
+              "attr": "row_last",
+              "label": "Last row",
+              "minimum": 0,
+              "call": "range_changed",
+              "hidden_when": {
+                "attr": "is_2d",
+                "equals": "false"
+              },
+              "description": "Last row of the grid that the fit uses; it is included."
             }
           ]
         },

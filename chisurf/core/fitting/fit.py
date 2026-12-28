@@ -1699,11 +1699,27 @@ class Fit(cs.core.base.Base):
         from chisurf.core.support.i18n import tr
 
         repeats = repeats_of(data)
+        of_images = (getattr(data, "meta_data", None) or {}).get("ics")
+        if repeats is not None and of_images:
+            return tr(
+                "The error bars come from the scatter between {n} parts of the image series. Scans "
+                "and sampling take the points as independent: their intervals are too narrow."
+            ).format(n=len(repeats))
         if repeats is not None:
             return tr(
                 "The error bars come from the scatter of the {n} merged curves. Scans and sampling "
                 "take the points as independent: their intervals are too narrow."
             ).format(n=len(repeats))
+        if points_vary_together(data) and of_images and of_images.get("n_frames") == 1:
+            return tr(
+                "The correlation of a single image has no errors: every lag counts the same, and "
+                "chi2r and the error bars have no meaning. Read at least {n} frames."
+            ).format(n=MIN_REPEATS)
+        if points_vary_together(data) and of_images:
+            return tr(
+                "The error bars are too small: neighbouring points of an image correlation vary "
+                "together. At least {n} frames per frame lag are needed to get them from the scatter."
+            ).format(n=MIN_REPEATS)
         if points_vary_together(data):
             return tr(
                 "The error bars are too small: neighbouring points of a correlation curve vary "
