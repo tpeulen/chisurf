@@ -52,7 +52,8 @@ def spc132_file_bytes(words: np.ndarray, macro_time_clock: int = 100) -> bytes:
     words : numpy.ndarray
         Encoded SPC words.
     macro_time_clock : int, optional
-        Macro-time clock value encoded into the four-byte file header.
+        Macro-time clock value encoded into the four-byte file header, in units of 0.1 ns
+        (:func:`header_clock`).
 
     Returns
     -------
@@ -62,6 +63,15 @@ def spc132_file_bytes(words: np.ndarray, macro_time_clock: int = 100) -> bytes:
     mtc = int(macro_time_clock) & 0xFFFFFF
     header = bytes((mtc & 0xFF, (mtc >> 8) & 0xFF, (mtc >> 16) & 0xFF, 0x80))
     return header + words.astype(np.uint32, copy=False).tobytes()
+
+
+def header_clock(params: dict) -> int:
+    """The macro-time clock of the file header (0.1 ns): one laser period, the tick of the encoded words.
+
+    ``macro_time_clock_header`` overrides it.
+    """
+    given = params.get("macro_time_clock_header")
+    return int(given) if given else int(round(10.0 * float(params.get("laser_period", 13.596))))
 
 
 class TttrlibSimulator:
@@ -183,7 +193,7 @@ class TttrlibSimulator:
             photons_per_file = max(1, int(params.get("N_ph_per_file", 100000)))
             words_per_photon = max(1, int(params.get("spc_words_per_photon", 2)))
             words_per_file = photons_per_file * words_per_photon
-            macro_time_clock = int(params.get("macro_time_clock_header", 100))
+            macro_time_clock = header_clock(params)
             file_index = 0
             for start in range(0, len(words), words_per_file):
                 chunk = words[start : start + words_per_file]
