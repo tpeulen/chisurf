@@ -1,47 +1,59 @@
 ---
 type: Index
 title: Getting started
-description: ChiSurf uses pixi as the canonical environment and build manager (the CI uses it too).
+description: Where to begin with ChiSurf — what it is for, the path for your data, a first hour with the program, an introduction to each method, the glossary, and a description of the main window.
 tags: [getting-started, index]
 ---
 
 # Getting started
 
-## Installation and environment
+This part is written to be read from the beginning. It says what ChiSurf is
+for, helps you find the path for your data, and takes you through a first fit
+and a first burst analysis. Then it introduces each method in a few pages: the
+question it answers, the principle, what you need to measure, the path through
+the program, and the usual mistakes.
 
-ChiSurf uses [pixi](https://pixi.sh) as the canonical environment and build
-manager (the CI uses it too). From a checkout of the repository:
+After that the documentation goes into depth in three steps. The
+{doc}`fundamentals </fundamentals/index>` explain the photophysics and the
+instrument. The {doc}`concepts </concepts/index>` give the theory of every
+analysis. The {doc}`guides </guides/index>` and the
+{doc}`manual </manual/index>` show the work in the program.
 
-```
-pixi run chisurf        # launch the GUI  (== python -m chisurf)
-pixi run test           # default suite (everything not slow, e2e, gui or widget)
-pixi run test-gui       # tests marked gui or widget
-```
+## Start here
 
-The sibling packages in `modules/` (`tttrlib`, built from C++ source, plus
-`chimol`, `mmfdb` and `ndxplorer`) are installed by
-`pixi run build-extensions`; `pixi run chisurf` and the `test*` tasks already
-depend on it. If imports of those modules fail, run it by hand.
+```{toctree}
+:maxdepth: 1
 
-`python -m chisurf` first shows the ChiSurf splash window (the stage under way,
-the version, the licence) while the session and its plugins start, then the
-main window; the splash closes once the main window has drawn.
-
-```{note}
-Always launch ChiSurf with `python -m chisurf` (or `pixi run chisurf`),
-never by pointing Python at `__main__.py` directly — running the file adds
-`chisurf/` to `sys.path` and shadows the standard-library `math` module.
-
+what_chisurf_is
+choosing_a_path
+first_hour
 ```
 
-## Entry points
+## The methods in brief
 
-| Command | Purpose |
-| --- | --- |
-| `chisurf` | Launch the graphical analysis platform. |
-| `csc` | Command-line interface. |
-| `python -m chisurf.server` | Headless ZMQ / JSON-RPC server (server mode). |
-| `csg_*` | Individual plugin GUIs (see `[project.gui-scripts]`). |
+```{toctree}
+:maxdepth: 1
+
+intro_decays
+intro_fcs
+intro_bursts
+intro_pda
+intro_imaging
+intro_structure
+intro_simulation
+```
+
+## Look things up
+
+```{toctree}
+:maxdepth: 1
+
+glossary
+settings
+```
+
+The symbols and units of the whole documentation are in one table:
+{ref}`symbols-and-units`.
 
 ## The main window
 
@@ -70,9 +82,9 @@ To get back to the arrangement above, use **View → Reset layout**
 (also on the ribbon's *Main* tab, under *Window*). It forgets the saved
 layout as well as re-applying the default, so the reset survives the next start.
 
-### The ribbon in the native window
+### The ribbon
 
-The ChiSurf window has the same ribbon: the tabs *File*, *Main*, *Spectroscopy*,
+The ribbon has the tabs *File*, *Main*, *Spectroscopy*,
 *Structure* and *Tools*, each tool in the group its plugin manifest names and
 with the manifest's icon. In a narrow window the rightmost groups fold into one
 button each (▾) that lists their tools, and what still does not fit goes behind
@@ -85,7 +97,7 @@ with a filter.
 
 ### Colours tell the kind of task
 
-Every panel of the native window wears the colour of the kind of work it is
+Every panel of the window wears the colour of the kind of work it is
 for, and the same colour marks that kind everywhere: the panel's tab (strong
 while it is in front, muted behind, with a line of the full colour), the stripe
 under its tab strip, its group caption and underline in the ribbon, the bar
@@ -94,7 +106,7 @@ buttons of the tool inside it. Core chrome (the **Tools** tree, *Start*) stays a
 quiet grey.
 
 ```{figure} ../images/native_window_task_colors.png
-:alt: The native window with Lazy Lifetime Analysis, Hidden Markov model, Image Tools, Documentation and Batch Analysis open; Batch Analysis, a wizard, in front in orange.
+:alt: The main window with Lazy Lifetime Analysis, Hidden Markov model, Image Tools, Documentation and Batch Analysis open; Batch Analysis, a wizard, in front in orange.
 
 Batch Analysis, a wizard (orange), in front; behind it a decay tool (red), Hidden Markov model
 (olive), Image Tools (green) and Documentation (blue). Read data / Datasets /
@@ -140,7 +152,9 @@ whole window, applied at once. See [Settings, theme and fonts](settings.md).
 
 ## Your first analysis
 
-The fastest way to see ChiSurf work end-to-end is one of the guides:
+{ref}`intro-first-hour` takes you through a first fit and a first burst
+analysis without your own data. For your own data, start from one of these
+guides:
 
 - {doc}`Fitting a fluorescence-lifetime decay </guides/10_lifetime_anisotropy_fitting>`
 — load a TCSPC decay, choose a model, and fit it.
@@ -181,6 +195,29 @@ confirmed it against the running application. Either clears the release gate
 (`csc help review-check`), and either lapses automatically when the page is
 edited.
 
+
+## Starting ChiSurf from a terminal
+
+The installed program starts from its icon ({ref}`first-hour-install`). From a
+checkout of the source code, [pixi](https://pixi.sh) builds what is needed and
+starts it:
+
+```
+pixi run chisurf        # start the program  (the same as python -m chisurf)
+pixi run test           # the tests that are neither slow nor need a window
+```
+
+| Command | Purpose |
+| --- | --- |
+| `chisurf` | start the program |
+| `csc` | command-line interface to the analyses |
+| `python -m chisurf.server` | the analysis server without a window |
+
+```{note}
+Start ChiSurf with `python -m chisurf` or `pixi run chisurf`, never by pointing
+Python at the file `__main__.py`: that puts the folder `chisurf/` first on the
+module search path and hides the standard-library module `math`.
+```
 
 ## If startup fails
 
