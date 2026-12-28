@@ -41,7 +41,8 @@ What it is there for:
 | Clock | Advances in steps of about 16 ms: two files written one after another can have the same time. |
 | `select` | Sockets only, no pipes. |
 | Home folder | `USERPROFILE`, not `HOME`. |
-| Locks | No `fcntl`; tttrlib's `PtoWriteLock` locks a byte with `msvcrt`. |
+| Locks | No `fcntl`; tttrlib's `PtoWriteLock` locks a byte with `msvcrt`. A file that another process is just removing cannot be opened for a moment (`PermissionError`): try again, do not go on without it. |
+| Addresses | `m.pto/<run>` is an address, not a path: write it with `join_address`. `str(Path(...) / run)` gives a second spelling, and a comparison of texts then fails. |
 | Solvers of conda-forge | In `Library\bin`. |
 
 ## Numbers
@@ -54,4 +55,4 @@ give, not with `==`. The random numbers of one seed differ on Windows where NumP
 
 A temporary branch with a workflow that takes the names of test files is enough to look at one
 system in 20 to 30 minutes; the whole matrix is for the end. Most of the time on Windows is spent
-on HDF5 and the test environment.
+on the libraries that vcpkg builds and on the test environment.
