@@ -28,8 +28,9 @@ from pathlib import Path
 
 from test.e2e.compute_sweep import PROGRAMMING_ERROR, _busy_with, _Rows, _wait, _Watch
 
-#: Seconds the job one step starts may take on the tool's own example.
-STEP_TIMEOUT = 150.0
+#: Seconds the job one step starts may take on the tool's own example; half of the time a whole tool
+#: has where a slow computer gives it more (``CHISURF_E2E_TIMEOUT``).
+STEP_TIMEOUT = max(150.0, 0.5 * float(os.environ.get("CHISURF_E2E_TIMEOUT") or 0.0))
 #: Seconds a tool that runs until the user stops it is watched after its start, and at each later step.
 WATCH_AFTER_START, WATCH_LATER = 25.0, 3.0
 #: Frames drawn before a step's target must be there (a page opens, a picture is uploaded).
