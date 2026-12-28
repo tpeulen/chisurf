@@ -14,6 +14,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+from chisurf.plugins.emtk_hermetic import assert_untouched, snapshot
 from chisurf.plugins.microscopy.imaging_emtk import pixel_checks as C
 from chisurf.plugins.microscopy.imaging_emtk import pixel_testing as data
 from chisurf.plugins.microscopy.imaging_emtk.testing import (
@@ -42,43 +43,7 @@ BASE_SPEC = json.loads((PLUGIN / "gui" / "coloc.view.json").read_text(encoding="
 BIG = (1200, 800)
 
 
-def _content_digest(path: Path) -> str:
-    """Streamed BLAKE2b of a file: constant memory however large the file is."""
-    import hashlib
-
-    digest = hashlib.blake2b()
-    with path.open("rb") as handle:
-        for chunk in iter(lambda: handle.read(1 << 20), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
-
-
-def persistent_settings_state(root=None):
-    """Snapshot persistent files while ignoring only root logs and generated caches.
-
-    Each file is recorded as ``(size, mtime_ns, content digest)``, never its bytes: the real
-    ``~/.chisurf`` holds gigabytes of structure caches and object-store blobs, and a snapshot
-    that kept them (taken at import and again in the last test) pushed the gate run into swap.
-    """
-    import os
-
-    root = Path(root) if root is not None else data._REAL_HOME / ".chisurf"
-    state = {}
-    for directory, dirs, files in os.walk(root):
-        if Path(directory) == root:
-            dirs[:] = [name for name in dirs if name not in {"logs", "cache"}]
-        for name in files:
-            if name.endswith(
-                ("-wal", "-shm")
-            ):  # a running ChiSurf rewrites the MMFDB's SQLite journal
-                continue
-            path = Path(directory) / name
-            stat = path.stat()
-            state[str(path)] = (stat.st_size, stat.st_mtime_ns, _content_digest(path))
-    return state
-
-
-_REAL_BEFORE = persistent_settings_state()
+_REAL_BEFORE = snapshot()
 TABS = (
     "Coefficients",
     "Channels",
@@ -910,43 +875,7 @@ def test_the_views_get_the_space_and_the_settings_stay_beside_them(app, pair, si
 
 
 def test_zz_the_real_user_settings_were_never_touched():
-    assert persistent_settings_state() == _REAL_BEFORE
-
-
-def test_the_settings_snapshot_holds_no_file_contents(tmp_path):
-    """A large file costs the snapshot a digest, not its bytes (the guard ran the gate into swap)."""
-    import sys
-
-    root = tmp_path / "user-settings"
-    root.mkdir()
-    (root / "blob.bin").write_bytes(b"\0" * (8 << 20))
-    state = persistent_settings_state(root)
-    assert sum(sys.getsizeof(field) for value in state.values() for field in value) < 4096
-    (root / "blob.bin").write_bytes(b"\1" * (8 << 20))
-    assert persistent_settings_state(root) != state
-
-
-def test_persistent_settings_guard_detects_actual_changes_and_ignores_generated_files(tmp_path):
-    """Cache/log writes are harmless; persistent edits, additions and deletions are visible."""
-    root = tmp_path / "user-settings"
-    (root / "cache").mkdir(parents=True)
-    (root / "logs").mkdir()
-    settings = root / "settings.json"
-    settings.write_text('{"language":"en"}')
-    baseline = persistent_settings_state(root)
-    (root / "cache" / "module.pyc").write_bytes(b"generated")
-    (root / "logs" / "session.log").write_text("generated log")
-    assert persistent_settings_state(root) == baseline
-    settings.write_text('{"language":"de"}')
-    assert persistent_settings_state(root) != baseline
-    settings.unlink()
-    assert persistent_settings_state(root) != baseline
-    (root / "new-preset.json").write_text("{}")
-    assert persistent_settings_state(root) != baseline
-    # A nested directory named cache can carry actual preset state.
-    (root / "presets" / "cache").mkdir(parents=True)
-    (root / "presets" / "cache" / "definition.json").write_text("{}")
-    assert any("presets/cache" in path for path in persistent_settings_state(root))
+    assert_untouched(_REAL_BEFORE)
 
 
 def test_the_setup_choice_offers_the_saved_setups_and_their_windows_become_the_channels(

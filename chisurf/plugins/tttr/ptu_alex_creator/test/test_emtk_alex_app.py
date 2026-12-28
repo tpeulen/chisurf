@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import json
 import os
-import pwd
 import time
 from pathlib import Path
 
@@ -20,6 +19,10 @@ import numpy as np
 import pytest
 import tttrlib
 
+from chisurf.plugins.emtk_hermetic import (  # noqa: F401  (autouse fixture)
+    REAL_CHISURF,
+    real_chisurf_untouched,
+)
 from chisurf.plugins.emtk_test_input import Driver, assert_tour_card_clear
 from chisurf.plugins.tttr.ptu_alex_creator import core
 from chisurf.plugins.tttr.ptu_alex_creator.api import AlexRequest, run
@@ -30,31 +33,6 @@ HERE = Path(__file__).resolve().parent
 PLUGIN = HERE.parent
 SAMPLE = Path(__file__).resolve().parents[5] / "test/data/clsm/Leica_SP5.ptu"
 SIZES = [(1200, 800), (800, 600)]
-REAL_HOME = Path(pwd.getpwuid(os.getuid()).pw_dir)
-
-
-def _tree(root: Path) -> dict:
-    out = {}
-    for path in sorted(root.rglob("*")) if root.is_dir() else []:
-        if path.relative_to(root).parts[:1] in (
-            ("logs",),
-            ("cache",),
-        ):  # logs, and the bytecode cache any Python process fills
-            continue
-        try:
-            st = path.stat()
-        except OSError:
-            continue
-        out[str(path.relative_to(root))] = (st.st_size, st.st_mtime_ns)
-    return out
-
-
-@pytest.fixture(scope="module", autouse=True)
-def real_chisurf_untouched():
-    """The user's real ``~/.chisurf`` is read by nothing here: it is the same afterwards (``logs`` ignored)."""
-    before = _tree(REAL_HOME / ".chisurf")
-    yield
-    assert _tree(REAL_HOME / ".chisurf") == before, "a test wrote into the real ~/.chisurf"
 
 
 @pytest.fixture(autouse=True)
@@ -548,8 +526,8 @@ def test_the_default_settings_file_is_in_the_settings_folder_not_the_real_home(t
     app.close()
     assert (tmp_path / "settings" / "alex-emtk.json").is_file()
     assert (
-        not (REAL_HOME / ".chisurf" / "alex-emtk.json").stat().st_mtime_ns > time.time_ns() - 60e9
-        if (REAL_HOME / ".chisurf" / "alex-emtk.json").exists()
+        not (REAL_CHISURF / "alex-emtk.json").stat().st_mtime_ns > time.time_ns() - 60e9
+        if (REAL_CHISURF / "alex-emtk.json").exists()
         else True
     )
 

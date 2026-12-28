@@ -15,7 +15,6 @@ from __future__ import annotations
 import csv
 import json
 import os
-import pwd
 import time
 from pathlib import Path
 
@@ -24,6 +23,7 @@ import pytest
 from emtk import keys
 
 from chisurf.plugins.core.formats import write_vv_vh
+from chisurf.plugins.emtk_hermetic import assert_untouched, snapshot
 from chisurf.plugins.emtk_layout import action_caption
 from chisurf.plugins.emtk_test_input import CTRL, SIZE, SMALL, Driver
 from chisurf.plugins.vv_vh_g_factor.core.calculations import calculate_g_factor_core
@@ -33,27 +33,8 @@ from chisurf.plugins.vv_vh_g_factor.gui.model import GFactorModel
 
 PLUGIN = Path(__file__).parent.parent
 
-REAL_CHISURF = Path(pwd.getpwuid(os.getuid()).pw_dir) / ".chisurf"
 
-
-#: A running ChiSurf keeps the real MMFDB open and rewrites its SQLite journal on its own schedule: not a test's write.
-SQLITE_SIDECARS = ("-wal", "-shm")
-
-
-def snapshot_real():
-    if not REAL_CHISURF.is_dir():
-        return {}
-    return {
-        str(p): p.stat().st_mtime_ns
-        for p in REAL_CHISURF.rglob("*")
-        if p.is_file()
-        and not {"cache", "logs", "emtk"} & set(p.parts)
-        and not p.name.endswith(SQLITE_SIDECARS)
-        and not p.name.startswith("crash_")
-    }
-
-
-REAL_BEFORE = snapshot_real()
+REAL_BEFORE = snapshot()
 
 
 def make_data(folder, n=512, dt=0.05, seed=5):
@@ -1091,4 +1072,4 @@ def test_the_port_is_qt_free():
 
 def test_zzz_the_real_chisurf_folder_was_not_touched():
     """Runs last: no file under the user's real ~/.chisurf appeared, vanished or changed during this module."""
-    assert snapshot_real() == REAL_BEFORE
+    assert_untouched(REAL_BEFORE)

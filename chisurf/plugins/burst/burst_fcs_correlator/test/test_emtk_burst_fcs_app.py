@@ -9,7 +9,6 @@ from __future__ import annotations
 import hashlib
 import json
 import os
-import pwd
 import time
 from pathlib import Path
 
@@ -21,6 +20,7 @@ from chisurf.plugins.burst.burst_fcs_correlator.core import algorithms as core
 from chisurf.plugins.burst.burst_fcs_correlator.gui.app import SPEC, create_app
 from chisurf.plugins.burst.burst_fcs_correlator.gui.client import BurstFcsClient
 from chisurf.plugins.burst.burst_fcs_correlator.gui.view_model import _BurstFcsModel
+from chisurf.plugins.emtk_hermetic import assert_untouched, snapshot
 
 from .driving import (
     BIG,
@@ -335,20 +335,10 @@ def test_the_port_is_qt_free():
 
 
 def test_the_real_user_settings_are_never_touched(drv, data, tmp_path):
-    real = Path(pwd.getpwuid(os.getuid()).pw_dir) / ".chisurf"
-    before = (
-        sorted((str(p), p.stat().st_mtime_ns) for p in real.rglob("burst_fcs*"))
-        if real.exists()
-        else []
-    )
+    before = snapshot(words=("burst_fcs",))
     run(drv, data)
     drv.app.controller.save_settings(tmp_path / "s.json")
-    after = (
-        sorted((str(p), p.stat().st_mtime_ns) for p in real.rglob("burst_fcs*"))
-        if real.exists()
-        else []
-    )
-    assert before == after
+    assert_untouched(before, words=("burst_fcs",))
 
 
 # -- the layout -------------------------------------------------------------------------------------------------------- #

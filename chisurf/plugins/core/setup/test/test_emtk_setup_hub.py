@@ -689,9 +689,9 @@ def test_drawing_and_using_each_hosted_panel_never_touches_the_real_chisurf_fold
     import os
 
     from chisurf.plugins.core.setup.gui.app import make_app
-    from chisurf.plugins.core.setup.test.conftest import real_settings_state
+    from chisurf.plugins.emtk_hermetic import assert_untouched, snapshot
 
-    before = real_settings_state()
+    before = snapshot()
     app = make_app(settings_dir=world)
     drv = Driver(app)
     drv.draw(2)
@@ -701,7 +701,7 @@ def test_drawing_and_using_each_hosted_panel_never_touches_the_real_chisurf_fold
     drv.wheel(bx + bw * 0.5, by + bh * 0.5, -2)
     app.export_settings()
     app.close()  # panels persist their preferences on close
-    assert real_settings_state() == before, key
+    assert_untouched(before)
     assert os.environ["CHISURF_SETTINGS_DIR"] == str(world)
 
 

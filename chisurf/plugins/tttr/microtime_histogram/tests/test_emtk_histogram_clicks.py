@@ -8,7 +8,6 @@ and the files written. There is no input file dialog and no drop hook: the input
 from __future__ import annotations
 
 import os
-import pwd
 import sys
 import time
 from pathlib import Path
@@ -16,6 +15,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+from chisurf.plugins.emtk_hermetic import assert_untouched, snapshot
 from chisurf.plugins.emtk_layout import action_caption
 
 REPO = next(p for p in Path(__file__).parents if (p / "pyproject.toml").exists())
@@ -537,18 +537,13 @@ def test_detector_definition_tab_is_reachable_and_comes_back(loaded):
     assert loaded.shown("Photon streams")
 
 
-def _real_chisurf_state():
-    root = Path(pwd.getpwuid(os.getuid()).pw_dir) / ".chisurf"
-    return {str(p): p.stat().st_mtime_ns for p in root.rglob("*")} if root.exists() else {}
-
-
 def test_a_full_session_leaves_the_real_chisurf_folder_untouched(loaded, tmp_path):
-    before = _real_chisurf_state()
+    before = snapshot()
     loaded.type_into("output", str(tmp_path / "h.dat"))
     loaded.click("compute")
     loaded.settle()
     loaded.app.export_settings()
-    assert _real_chisurf_state() == before
+    assert_untouched(before)
 
 
 def test_qt_free():
