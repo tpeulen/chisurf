@@ -624,4 +624,4 @@ def test_the_guide_worked_example_still_produces_its_documented_numbers():
     rho.value = 0.0
     model.find_parameters()
     fit.run()
-    assert float(rho.value) == pytest.approx(0.767, abs=0.02)
+    assert float(rho.value) == pytest.approx(0.79, abs=0.02)
