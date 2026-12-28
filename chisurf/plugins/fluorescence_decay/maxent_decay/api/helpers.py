@@ -307,20 +307,15 @@ def request_to_result(request: MEMRequest) -> MEMResult:
             nu=settings.nu,
             max_iter=settings.max_iter,
             tol=settings.tol,
+            period=settings.period,
             optimize_nuisance=settings.optimize_nuisance,
             prior=request.prior,
         )
         axis = np.asarray(raw.get("tau", []), dtype=float).tolist()
 
     p = np.asarray(raw.get("p", []), dtype=float).ravel()
-    fit_curve = np.asarray(raw.get("fit_curve", []), dtype=float).ravel()
-    if fit_curve.size == 0:
-        fit_curve = np.asarray(raw.get("y", []), dtype=float).ravel()
-    y = np.asarray(raw.get("y", []), dtype=float).ravel()
-    if fit_curve.size == y.size:
-        residuals = (y - fit_curve).tolist()
-    else:
-        residuals = []
+    fit_curve = np.asarray(raw["fit_curve"], dtype=float).ravel()
+    residuals = (np.asarray(raw["y"], dtype=float).ravel() - fit_curve).tolist()
     return MEMResult(
         p=p.tolist(),
         axis=axis,

@@ -1,4 +1,4 @@
-"""Native MEM lifetime/FRET analysis with actual solver, L-curve and sampling jobs.
+"""Native MEM lifetime/FRET analysis with actual solver and L-curve jobs.
 
 The decay with its IRF, a prior and the donor-only spectrum come from the Datasets workspace: one
 Input section each (the manifest's ``accepts[].from_workspace``; :func:`receive_decays`,
@@ -50,10 +50,9 @@ class MaxentApp(ImApp):
         self.window_size = window_size(spec, (1100, 720))
         panels = spec["panels"]
         self.panels = {n: layout_spec(copy.deepcopy(p)) for n, p in panels.items()}
-        for name in ("fret", "sampling"):
-            self.panels[name]["sections"] = group_by_width(
-                self.panels[name]["sections"], toggles_join=False
-            )
+        self.panels["fret"]["sections"] = group_by_width(
+            self.panels["fret"]["sections"], toggles_join=False
+        )
         self.forms = {n: FormState() for n in panels}
         self.columns = {n: LabelColumn() for n in panels}
         self.jobs = MEMJobs(self.model)
@@ -72,7 +71,6 @@ class MaxentApp(ImApp):
         self.input_addresses: dict[str, str] = {}
         self.dialog = None
         self.file_window = None
-        self.file_action = ""
         self.item_rects = {}
         self.plot_info = {}
         #: The measured decay and the MEM fit under the weighted residuals.
@@ -130,14 +128,10 @@ class MaxentApp(ImApp):
         self.fits = open_fits()
         self.fit_index = min(self.fit_index, max(0, len(self.fits) - 1))
 
-    def choose(self, action):
-        """Ask for the folder a result or a sampling run is written to (outputs only)."""
-        self.file_action = action
-        title = {
-            "export": "Save MEM result folder",
-            "sample": "Sample MEM distribution into folder",
-        }[action]
-        # not-input: the folder the MEM result or the sampling chains are written to
+    def choose_folder(self):
+        """Ask for the folder a result is written to (outputs only)."""
+        title = "Save MEM result folder"
+        # not-input: the folder the MEM result is written to
         self.dialog = FileDialog(title, mode="folder", directory=self.last_dir or None)
         self.file_window = DialogWindow(title, size=(760, 540))
 
@@ -166,8 +160,7 @@ class MaxentApp(ImApp):
             "use_fit": lambda: m.load_fit(self.fits[self.fit_index]),
             "run": lambda: self.jobs.start("run"),
             "lcurve": lambda: self.jobs.start("lcurve"),
-            "sample": lambda: self.choose("sample"),
-            "save": lambda: self.choose("export"),
+            "save": self.choose_folder,
             "cancel": self.jobs.cancel,
             "settings": self.open_settings,
             "help": self.help_window.show,
@@ -216,12 +209,6 @@ class MaxentApp(ImApp):
                     "tip": "Run the 16-point nu sweep and pick the discrete corner.",
                 },
                 {
-                    "label": "Sample",
-                    "key": "sample",
-                    "enabled": idle and m.result is not None,
-                    "tip": "Run Q-MCMC sampling of the distribution and save chains, summaries and project metadata in a folder.",
-                },
-                {
                     "label": action_caption("save"),
                     "key": "save",
                     "enabled": idle and m.result is not None,
@@ -234,7 +221,7 @@ class MaxentApp(ImApp):
                     "label": "Cancel job",
                     "key": "cancel",
                     "enabled": not idle and self.jobs.process is not None,
-                    "tip": "Terminate the MEM or sampling process this window started.",
+                    "tip": "Terminate the MEM process this window started.",
                 },
             ]
         )
@@ -308,18 +295,19 @@ class MaxentApp(ImApp):
             im.set_item_tooltip(tr("Iterations or sweep points done by the running job."))
         if self.jobs.output:
             im.text_disabled(self.jobs.output[-1][:90])
+        if m.result is not None:
+            self.form("result")
+            for note in m.result_notes:
+                im.text_wrapped(note)
         im.separator()
         self.form("mode")
         self.form("fret" if fret else "lifetime")
         self.form("period")
         self.form("instrument")
-        opened = im.collapsing_header("L-curve span and sampling")
-        im.set_item_tooltip(
-            tr("The decades the L-curve sweep covers and the Q-MCMC sampling options.")
-        )
+        opened = im.collapsing_header(tr("L-curve span"))
+        im.set_item_tooltip(tr("The decades the L-curve sweep covers."))
         if opened:
             self.form("lcurve")
-            self.form("sampling")
 
     def open_settings(self):
         self.settings_text = json.dumps(self.model.parameters(), indent=2)
@@ -403,21 +391,31 @@ class MaxentApp(ImApp):
                 tr("Amplitude"),
             )
             if arrays:
-                implot.plot_line("MEM", arrays["axis"], arrays["p"])
+                p, sd = arrays["p"], arrays["p_sd"]
+                implot.set_next_fill_style(alpha=0.25)
+                # The axis follows the distribution: a single point may have an error above its value.
+                implot.plot_shaded(
+                    tr("± 1 σ"),
+                    arrays["axis"],
+                    np.maximum(p - sd, 0.0),
+                    p + sd,
+                    flags=implot.ITEM_FLAGS_NO_FIT,
+                )
+                if implot.is_legend_entry_hovered(tr("± 1 σ")):
+                    im.set_tooltip(
+                        tr(
+                            "One standard deviation of each point from the photon noise. "
+                            "Neighbouring points are strongly correlated: the table gives the "
+                            "errors of mean, width and peaks."
+                        )
+                    )
+                implot.plot_line("MEM", arrays["axis"], p)
                 if implot.is_legend_entry_hovered("MEM"):
                     im.set_tooltip(
                         tr(
                             "Unnormalized amplitudes of the decay basis; these coefficients reconstruct the fitted signal."
                         )
                     )
-            stats = self.model.samples
-            if stats is not None:
-                for key, label in (
-                    ("p_mean", "Sample mean"),
-                    ("p_lo", "16 percentile"),
-                    ("p_hi", "84 percentile"),
-                ):
-                    implot.plot_line(label, stats["axis"], stats[key])
             implot.end_plot()
 
     def lcurve_plot(self, box):
@@ -544,7 +542,7 @@ class MaxentApp(ImApp):
             )
             im.set_item_tooltip(
                 tr(
-                    "Edit declared grids, nuisance controls, regularization and sampling preferences; live arrays are not persisted."
+                    "Edit declared grids, nuisance controls and regularization preferences; live arrays are not persisted."
                 )
             )
             if im.button(tr("Apply settings")):
@@ -559,17 +557,9 @@ class MaxentApp(ImApp):
             pressed = self.file_window.begin(box)
             result = self.dialog.draw()
             if result:
-                action = self.file_action
                 self.dialog = None
-                self.last_dir = (
-                    str(result[0])
-                    if action in ("export", "sample")
-                    else str(Path(result[0]).parent)
-                )
-                if action == "export":
-                    self.error(lambda: self.model.export_result(result[0]))
-                else:
-                    self.error(lambda: self.jobs.start("sample", result[0]))
+                self.last_dir = str(result[0])
+                self.error(lambda: self.model.export_result(result[0]))
             elif result is False or pressed == "close":
                 self.dialog = None
             self.file_window.end()

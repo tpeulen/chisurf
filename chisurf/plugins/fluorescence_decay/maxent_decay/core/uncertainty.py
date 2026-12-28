@@ -29,8 +29,10 @@ import numpy as np
 
 #: A maximum counts when it rises above the minimum beside it by this part of the highest one.
 PEAK_PROMINENCE = 0.05
-#: Two maxima are two peaks when the dip between them exceeds this many standard deviations.
-PEAK_SIGNIFICANCE = 3.0
+#: Rise of chi^2 with one maximum in the place of two above which they are two peaks. For decays
+#: of one lifetime or distance peak (width 0.05 to 1.3 ns, 6 Angstrom; 1e5 and 1.5e6 photons) the
+#: largest rise in 480 simulations was 3.4.
+PEAK_CHI2 = 4.0
 
 
 def amplitude_scale(result: Mapping[str, Any]) -> float:
@@ -53,6 +55,17 @@ def amplitude_scale(result: Mapping[str, Any]) -> float:
     return counts * bins / total if counts > 0.0 and total > 0.0 else 1.0
 
 
+def _without(columns: np.ndarray | None, *arrays: np.ndarray) -> list[np.ndarray]:
+    """*arrays* (channels first) without the part that the instrument values can take over."""
+    if columns is None or not np.size(columns):
+        return list(arrays)
+    norm = np.linalg.norm(columns, axis=0)
+    u, s, _ = np.linalg.svd(columns[:, norm > 0.0] / norm[norm > 0.0], full_matrices=False)
+    # Two values with nearly the same effect (both backgrounds) count once.
+    u = u[:, s > 1e-6 * s.max(initial=0.0)]
+    return [array - u @ (u.T @ array) for array in arrays]
+
+
 def covariance(result: Mapping[str, Any], columns: np.ndarray | None = None) -> np.ndarray:
     """Covariance of the amplitudes ``p`` of *result*, in its units.
 
@@ -65,13 +78,7 @@ def covariance(result: Mapping[str, Any], columns: np.ndarray | None = None) -> 
         fitted too, in units of the standard deviation of the channel.
     """
     scale = amplitude_scale(result)
-    design = np.asarray(result["Fi"], dtype=float) * scale
-    if columns is not None and np.size(columns):
-        norm = np.linalg.norm(columns, axis=0)
-        u, s, _ = np.linalg.svd(columns[:, norm > 0.0] / norm[norm > 0.0], full_matrices=False)
-        # Two values with nearly the same effect (both backgrounds) count once.
-        u = u[:, s > 1e-6 * s.max(initial=0.0)]
-        design = design - u @ (u.T @ design)
+    (design,) = _without(columns, np.asarray(result["Fi"], dtype=float) * scale)
     alpha = np.asarray(result["y"]).size * float(result["nu"]) / 4.0
     root = np.sqrt(np.maximum(np.asarray(result["p"], dtype=float) / scale, 0.0))
     hessian = root[:, None] * (design.T @ design) * root[None, :]
@@ -79,49 +86,84 @@ def covariance(result: Mapping[str, Any], columns: np.ndarray | None = None) -> 
     return scale**2 * root[:, None] * np.linalg.inv(hessian) * root[None, :]
 
 
-def peaks(p: np.ndarray, cov: np.ndarray) -> list[slice]:
-    """The ranges of the peaks of *p* that the data separate, cut at the lowest point between.
+def _one_maximum(design: np.ndarray, target: np.ndarray, span: slice, start: int) -> float:
+    """Lowest chi^2 of the distributions with one maximum in *span*, free outside of it."""
+    from scipy.optimize import nnls
+
+    bins = design.shape[1]
+
+    def chi2(top: int) -> float:
+        # Amplitudes that rise up to ``top`` and fall after it are sums of steps >= 0.
+        steps = np.eye(bins)
+        rise, fall = slice(span.start, top + 1), slice(top + 1, span.stop)
+        steps[rise, rise] = np.tril(np.ones((top + 1 - span.start,) * 2))
+        steps[fall, fall] = np.triu(np.ones((span.stop - top - 1,) * 2))
+        trial = design @ steps
+        norm = np.linalg.norm(trial, axis=0)
+        return nnls(trial / np.where(norm > 0.0, norm, 1.0), target, maxiter=50 * bins)[1] ** 2
+
+    tops = np.unique(np.linspace(span.start, span.stop - 1, 9).astype(int).tolist() + [start])
+    found = {int(top): chi2(int(top)) for top in tops}
+    while True:  # halve the distance to the neighbours of the best one
+        best, known = min(found, key=found.__getitem__), sorted(found)
+        k = known.index(best)
+        beside = [known[j] for j in (k - 1, k + 1) if 0 <= j < len(known)]
+        new = {(best + other) // 2 for other in beside} - set(found)
+        if not new:
+            return found[best]
+        found.update((top, chi2(top)) for top in new)
+
+
+def peaks(result: Mapping[str, Any], columns: np.ndarray | None = None) -> list[slice]:
+    """The ranges of the peaks that the data ask for, cut at the lowest point between two.
 
     The inversion splits one broad distribution into two maxima when noise asks for it. Two maxima
-    count as two peaks when both rise above the region between them by more than
-    :data:`PEAK_SIGNIFICANCE` standard deviations; else the lower one is dropped. Where a point has
-    an error above its own amplitude (a very small ``nu``), nothing can be said about a dip.
+    count as two peaks when no distribution with a single maximum there fits the decay as well: its
+    chi^2 is higher by more than :data:`PEAK_CHI2` than that of the best distribution. The test
+    does not depend on ``nu``.
     """
+    from scipy.optimize import nnls
     from scipy.signal import find_peaks
 
-    p = np.asarray(p, dtype=float)
+    p = np.asarray(result["p"], dtype=float)
     if not p.size or not p.max() > 0.0:
         return []
     padded = np.concatenate(([0.0], p, [0.0]))
     tops = [int(top) - 1 for top in find_peaks(padded, prominence=PEAK_PROMINENCE * p.max())[0]]
 
-    def separation(a: int, b: int) -> float:
-        """The dip between the maxima *a* and *b* in standard deviations."""
-        reach = (b - a) // 4
-        between = np.zeros(p.size)
-        between[a + max(reach, 1) : b - max(reach, 1) + 1] = 1.0
-        if not between.any() or any(np.sqrt(cov[top, top]) > p[top] for top in (a, b)):
-            return 0.0
-        found = []
-        for top in (a, b):
-            contrast = -between / between.sum()
-            near = slice(max(top - reach, 0), top + reach + 1)
-            contrast[near] += 1.0 / contrast[near].size
-            found.append(contrast @ p / np.sqrt(contrast @ cov @ contrast))
-        return float(min(found))
+    def cut() -> list[int]:
+        inner = [int(a + np.argmin(p[a : b + 1])) for a, b in zip(tops[:-1], tops[1:])]
+        return [0, *inner, p.size]
 
-    while len(tops) > 1:
-        dips = [separation(a, b) for a, b in zip(tops[:-1], tops[1:])]
-        k = int(np.argmin(dips))
-        if dips[k] >= PEAK_SIGNIFICANCE:
-            break
-        tops.pop(k if p[tops[k]] < p[tops[k + 1]] else k + 1)
-    cuts = [int(a + np.argmin(p[a : b + 1])) for a, b in zip(tops[:-1], tops[1:])]
-    return [slice(a, b) for a, b in zip([0, *cuts], [*cuts, p.size])]
+    if len(tops) > 1:
+        sigma = np.asarray(result["sigma"], dtype=float)
+        target = (np.asarray(result["y"], dtype=float) - result["fit_additive"]) / sigma
+        design, target = _without(columns, np.asarray(result["Fi"], dtype=float), target)
+        design = design / np.linalg.norm(design, axis=0).max()
+        q, r = np.linalg.qr(design)
+        reduced = q.T @ target
+        rest = float(target @ target - reduced @ reduced)
+        best = nnls(r, reduced, maxiter=50 * p.size)[1] ** 2
+        # A decay the model does not describe asks for more: its misfit is the unit.
+        limit = PEAK_CHI2 * max(1.0, (rest + best) / max(target.size - p.size, 1))
+        while len(tops) > 1:
+            cuts = cut()
+            gains = [
+                _one_maximum(r, reduced, slice(cuts[k], cuts[k + 2]), tops[k]) - best
+                for k in range(len(tops) - 1)
+            ]
+            k = int(np.argmin(gains))
+            if gains[k] > limit:
+                break
+            tops.pop(k if p[tops[k]] < p[tops[k + 1]] else k + 1)
+    cuts = cut()
+    return [slice(a, b) for a, b in zip(cuts[:-1], cuts[1:])]
 
 
-def derived(axis: np.ndarray, p: np.ndarray, cov: np.ndarray, distances: bool) -> list[dict]:
-    """Mean, width and peaks of a distribution with their standard deviations.
+def derived(
+    axis: np.ndarray, p: np.ndarray, cov: np.ndarray, ranges: Sequence[slice], distances: bool
+) -> list[dict]:
+    """Mean, width and, for more than one of the *ranges*, the peaks, with standard deviations.
 
     Returns
     -------
@@ -149,7 +191,6 @@ def derived(axis: np.ndarray, p: np.ndarray, cov: np.ndarray, distances: bool) -
     width = np.sqrt(p @ (axis - mean) ** 2 / total)
     if width > 0.0:
         add("width", width, ((axis - mean) ** 2 - width**2) / (2.0 * width * total))
-    ranges = peaks(p, cov)
     for number, span in enumerate(ranges if len(ranges) > 1 else [], start=1):
         inside = np.zeros(p.size)
         inside[span] = 1.0
@@ -165,12 +206,13 @@ def mem_uncertainty(
 ) -> dict[str, Any]:
     """``p_cov`` and ``p_sd`` of the amplitudes and ``derived`` quantities of a solver result."""
     distances = "R" in result
-    p = np.asarray(result["p"], dtype=float)
-    cov = covariance(result, None if columns is None else np.asarray(columns, dtype=float))
+    axis, p = result["R"] if distances else result["tau"], np.asarray(result["p"], dtype=float)
+    free = None if columns is None else np.asarray(columns, dtype=float)
+    cov = covariance(result, free)
     return {
         "p_cov": cov,
         "p_sd": np.sqrt(np.maximum(np.diag(cov), 0.0)),
-        "derived": derived(result["R"] if distances else result["tau"], p, cov, distances),
+        "derived": derived(axis, p, cov, peaks(result, free), distances),
     }
 
 
