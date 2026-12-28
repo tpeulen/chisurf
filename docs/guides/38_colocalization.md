@@ -30,7 +30,7 @@ files (PTU/HT3/…) alike**.
 ### 1. Pick a detector setup (optional)
 
 The **Setup** choice at the top lists the detector setups saved in *Setup: Channel
-Definition*. Picking one makes its named windows — `green`, `red`, `yellow`, … —
+Definition*. Picking one makes its detectors — `G|G`, `R|G`, `R|R`, … —
 the channels you choose from, so a micro-time-gated or PIE window is a "colour"
 like any other. The names appear immediately, before a file is loaded. Inside
 Image Tools the pipeline's **Setup** hands its windows over and the choice reads
@@ -185,14 +185,16 @@ or stored with the analysis.
 Everything the GUI does is available without it:
 
 ```bash
-csc img-coloc IMAGE.ptu -a green -b red \
+csc img-coloc IMAGE.ptu -a ch0 -b ch1 \
     --auto-background --costes-threshold \
     --costes-test --randomizations 200 --block 4 --seed 0 \
     --ccf-shift 12 --objects --object-distance 3 --json
 ```
 
-`--json` prints the full metric dictionary (`-o results.json` writes it). For a
-TIFF, pass channel indices: `-a 0 -b 1`.
+`--json` prints the full metric dictionary (`-o results.json` writes it). The command
+reads the raw detector channels: `ch0`, `ch1`, … are the routing channels of the file,
+and an index (`-a 0 -b 1`) counts them in this order. A saved detector setup cannot be
+named here; its detectors are available in the window and from a script.
 
 ## Worked examples
 
