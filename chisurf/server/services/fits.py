@@ -179,16 +179,52 @@ def _safe_results(fit: Any) -> dict[str, int]:
 
 
 def _safe_grid_shape(fit: Any) -> list[int] | None:
-    """``[ny, nx]`` of a fit whose data is a 2-D grid (``meta_data['grid']``), else ``None``."""
+    """``[ny, nx]`` of a fit whose data is a grid (``meta_data['grid']``), else ``None``.
+
+    A stack of planes (an image correlation, one map per frame lag) has the shape of a plane.
+    """
     try:
         grid = (getattr(getattr(fit, "data", None), "meta_data", None) or {}).get("grid") or {}
-        if int(grid.get("ndim", 1)) == 2 and grid.get("shape") is not None:
-            ny, nx = (int(v) for v in grid["shape"][:2])
+        if int(grid.get("ndim", 1)) in (2, 3) and grid.get("shape") is not None:
+            ny, nx = (int(v) for v in grid["shape"][-2:])
             if ny > 0 and nx > 0:
                 return [ny, nx]
     except Exception:  # noqa: BLE001
         pass
     return None
+
+
+def _grid_rows_and_columns(fit: Any, shape: list[int]) -> tuple[np.ndarray, np.ndarray]:
+    """Row and column of every data point of a fit whose data is a grid of *shape* planes."""
+    grid = fit.data.meta_data["grid"]
+    if "row_indices" in grid and "col_indices" in grid:
+        rows = np.asarray(grid["row_indices"], dtype=np.int64)
+        columns = np.asarray(grid["col_indices"], dtype=np.int64)
+        n = min(rows.size, columns.size)
+        return rows[:n], columns[:n]
+    rows, columns = (index.ravel() for index in np.indices(shape))
+    planes = max(1, np.size(fit.data.y) // rows.size)
+    return np.tile(rows, planes), np.tile(columns, planes)
+
+
+def _safe_grid_range(fit: Any) -> list[int] | None:
+    """``[x0, x1, y0, y1]``, first and last column and row of the points a grid's fit uses."""
+    shape = _safe_grid_shape(fit)
+    if shape is None:
+        return None
+    whole = [0, shape[1] - 1, 0, shape[0] - 1]
+    try:
+        mask = getattr(fit, "mask", None)
+        if mask is None:
+            return whole
+        rows, columns = _grid_rows_and_columns(fit, shape)
+        used = np.asarray(mask, dtype=float).ravel()[: rows.size] > 0
+        if used.size != rows.size or not used.any():
+            return whole
+        rows, columns = rows[used], columns[used]
+        return [int(v) for v in (columns.min(), columns.max(), rows.min(), rows.max())]
+    except Exception:  # noqa: BLE001 - a listing never fails for a mask it cannot read
+        return whole
 
 
 def get_fit_info(
@@ -222,6 +258,7 @@ def get_fit_info(
             "notes": [str(note) for note in getattr(fit, "notes", None) or ()],
             **_safe_results(fit),
             "grid_shape": _safe_grid_shape(fit),
+            "grid_range": _safe_grid_range(fit),
         },
     }
 
@@ -1451,12 +1488,13 @@ def fit_set_grid_range(
     fit_uid: str | None = None,
     event_bus: Any = None,
 ) -> ServiceResult:
-    """Fit only the rectangle ``x0..x1`` × ``y0..y1`` of a fit whose data is a 2-D grid.
+    """Fit only the rectangle ``x0..x1`` × ``y0..y1`` of a fit whose data is a grid.
 
     The data of such a fit is a flattened grid described by
     ``data.meta_data['grid']`` (``shape`` ``(ny, nx)``, optionally explicit
     ``row_indices`` / ``col_indices`` of a sparse view). The rectangle becomes
-    the fit's mask, as the Qt controller's four range fields did on the client.
+    the fit's mask, as the Qt controller's four range fields did on the client. Of a
+    stack of planes (an image correlation) it is taken from every plane.
 
     Parameters
     ----------
@@ -1474,19 +1512,12 @@ def fit_set_grid_range(
         return service_error("fit not found", error_code=NOT_FOUND)
     shape = _safe_grid_shape(fit)
     if shape is None:
-        return service_error("the fit's data is not a 2-D grid", error_code=INVALID_STATE)
+        return service_error("the fit's data is not a grid", error_code=INVALID_STATE)
     ny, nx = shape
-    x0, x1 = sorted((max(0, int(x0)), min(nx - 1, int(x1))))
-    y0, y1 = sorted((max(0, int(y0)), min(ny - 1, int(y1))))
-    grid = fit.data.meta_data["grid"]
-    if "row_indices" in grid and "col_indices" in grid:
-        rows = np.asarray(grid["row_indices"], dtype=np.int64)
-        cols = np.asarray(grid["col_indices"], dtype=np.int64)
-        n = min(rows.size, cols.size)
-        mask = (cols[:n] >= x0) & (cols[:n] <= x1) & (rows[:n] >= y0) & (rows[:n] <= y1)
-    else:
-        yy, xx = np.indices((ny, nx))
-        mask = ((xx >= x0) & (xx <= x1) & (yy >= y0) & (yy <= y1)).ravel()
+    x0, x1 = sorted(min(max(0, int(v)), nx - 1) for v in (x0, x1))
+    y0, y1 = sorted(min(max(0, int(v)), ny - 1) for v in (y0, y1))
+    rows, columns = _grid_rows_and_columns(fit, shape)
+    mask = (columns >= x0) & (columns <= x1) & (rows >= y0) & (rows <= y1)
     return fit_mask_set(state, mask.astype(float).tolist(), fit_index=idx, event_bus=event_bus)
 
 

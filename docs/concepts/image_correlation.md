@@ -184,6 +184,21 @@ zero, ChiSurf estimates it as
 the scanner has no inter-frame dead time. A 20 % dead time you did not account
 for is a 20 % error in $D$ — set it explicitly when it matters.
 
+**Fit near lags only.** A new fit uses the whole map, and most of it holds no
+correlation, only noise that is common to many neighbouring lags. In simulated
+scans with $D$ = 2 µm²/s, $w_r$ = 250 nm and pixels of 50 nm the whole map gave
+1.65 ± 0.44 µm²/s, lags up to ±10 pixels (twice $w_r$) 2.04 ± 0.17 and up to ±4
+pixels 1.98 ± 0.09. Set the first and last column and row of the range in the
+**Analysis** panel. The zero lag is in the middle of the map: column 32 and row
+32 of a map of 64 × 64.
+
+**The error bars come from the frames.** Neighbouring lags are computed from the
+same photons and vary together. ChiSurf therefore correlates up to 50 consecutive
+parts of the series and takes the error bars of a fit from their scatter, which
+needs at least 5 frame pairs at every frame lag. With fewer the error bars are
+too small, and the fit says so. Parameter scans and sampling still take the lags
+as independent; their intervals are too narrow.
+
 **High lags are the noisiest data.** A stack of $n$ frames yields only
 $n - \Delta$ frame pairs at lag $\Delta$. The last few lags of a long carpet are
 averaged over a handful of pairs and will pull a fit around if you weight them

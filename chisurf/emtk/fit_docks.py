@@ -740,9 +740,9 @@ class AnalysisModel:
         self.info = dict(info or {})
         fit_range = self.info.get("fit_range") or [0, 0]
         self.xmin, self.xmax = int(fit_range[0]), int(fit_range[1])
-        shape = self.info.get("grid_shape")
-        if shape and not (self.xmin2 or self.xmax2):
-            self.xmin2, self.xmax2 = int(shape[1]) - 1, int(shape[0]) - 1
+        grid_range = self.info.get("grid_range")
+        if grid_range:  # first and last column, first and last row
+            self.xmin, self.xmin2, self.xmax, self.xmax2 = (int(v) for v in grid_range)
         members = self.info.get("members") or []
         selected = next((i for i, m in enumerate(members) if m.get("selected")), 0)
         self.dataset_index = int(self.info.get("selected_member", selected) or 0)
