@@ -292,16 +292,19 @@ def other_tabs_in_front(tour):
 def plot_scraps():
     """The size of what each plot leaves as the last item: after ``implot.end_plot()`` that is an
     entry of its legend or a line in it. A tool that takes ``get_item_rect()`` there for the place
-    of the plot marks this scrap."""
+    of the plot marks this scrap. A plot without a legend leaves the item before it: not counted."""
     from emtk import im, implot
 
     scraps, end_plot = {}, implot.end_plot
 
     def noting():
         end_plot()
-        rect = im.get_item_rect()
+        rect, plot = im.get_item_rect(), implot.gp.last_plot
+        scraps.pop(plot.id, None)
         if rect is not None:
-            scraps[implot.gp.last_plot.id] = (float(rect[2]), float(rect[3]))
+            (x, y, w, h), (left, top, right, bottom) = rect, plot.frame_rect
+            if left <= x + w / 2 <= right and top <= y + h / 2 <= bottom:
+                scraps[plot.id] = (float(w), float(h))
 
     implot.end_plot = noting
     try:
