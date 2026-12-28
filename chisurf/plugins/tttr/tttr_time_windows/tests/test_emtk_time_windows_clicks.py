@@ -253,10 +253,8 @@ def test_process_button_runs_the_analysis_with_the_typed_settings_and_logs_the_w
         and output == folder / "out"
     )
     assert ui.app.tool.message == "Processing complete"
-    assert any(
-        line.startswith("Done: 2 file(s), 3 total windows") for line in ui.app.tool._log_lines
-    )
-    assert ui.drawn("Processing complete") and ui.drawn("3 windows total")
+    assert any(line.startswith("Done: 2 file(s), 3 windows") for line in ui.app.tool._log_lines)
+    assert ui.drawn("Processing complete") and ui.drawn("3 windows")
     assert any("Done:" in s for s in ui.strings)  # the log window shows it
 
 

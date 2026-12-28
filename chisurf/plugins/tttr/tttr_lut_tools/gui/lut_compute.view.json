@@ -2,16 +2,14 @@
   "_comment": "Declarative AutoForm layout for the ① Compute LUT panel. The interactive raw/after TAC plots (draggable linear region + offset/threshold lines) are the custom 'lut_compute_plot' section driving the Qt-free LutComputeViewModel; parameters are declarative value/toggle sections with tooltips.",
   "sections": [
     {
-      "type": "custom", "key": "help",
-      "type": "custom", "description": "Explains how a TAC lookup table is computed.",
+      "type": "custom", "key": "help", "description": "Explains how a TAC lookup table is computed.",
       "options": {
         "title": "① Compute LUT — help",
         "text": "This is the main tool. Build TAC-linearization LUTs from a **uniform-illumination** (uncorrelated-light / scatter) measurement — light that *should* give a flat TAC histogram. Real TAC hardware (e.g. SPC-130) has differential non-linearity **per routing channel**, so one LUT is computed per channel.\n\n**Steps:** load the file(s) → **➡ Add all channels to setup**. A LUT is computed for every routing channel (region auto-detected each) and assigned. Use the **Preview channel** selector + the orange region only if you want to check or hand-tune a specific channel first.\n\nSaving a LUT file or a settings.tttr.json (tab ②) is optional — only for sharing a correction between machines."
       }
     },
     {
-      "type": "custom", "key": "path_list", "target": "files",
-      "type": "custom", "key": "path_list", "description": "Flat-illumination files used to compute the lookup table.",
+      "type": "custom", "key": "path_list", "target": "files", "description": "Flat-illumination files used to compute the lookup table.",
       "options": {
         "title": "Uniform-illumination TTTR file(s)",
         "extensions": [".spc", ".ht3", ".ptu", ".t3r", ".t2r", ".phu", ".photonhdf5"],
@@ -26,20 +24,18 @@
     {"type": "custom", "key": "lut_compute_plot", "description": "Preview of the micro-time histogram and the computed LUT."},
     {"type": "custom", "key": "lut_info_label", "description": "Summary of the loaded measurement and the LUT."},
     {
-      "type": "panel", "title": "Parameters",
-      "type": "panel", "description": "Linear range, required TAC channels, offset, preview photons and normalisation.", "n_col": 2, "collapsed": false,
+      "type": "panel", "title": "Parameters", "description": "Linear range, required TAC channels, offset, preview photons and normalisation.", "n_col": 2, "collapsed": false,
       "sections": [
         {"type": "value", "attr": "linear_start", "label": "Linear start", "kind": "int", "minimum": 0, "maximum": 1000000, "call": "update", "description": "First bin of the flat linear region (or drag the orange region)."},
         {"type": "value", "attr": "linear_stop", "label": "Linear stop", "kind": "int", "minimum": 1, "maximum": 1000000, "call": "update", "description": "First bin after the flat linear region."},
         {"type": "value", "attr": "ntac_required", "label": "TAC channels required", "kind": "int", "minimum": 2, "maximum": 1000000, "call": "update", "description": "Target number of corrected NTAC bins (defaults to the input bin count)."},
         {"type": "value", "attr": "noffset", "label": "Noffset", "kind": "int", "minimum": 0, "maximum": 1000000, "call": "update", "description": "Offset subtracted from corrected NTAC indices (or drag the red line)."},
-        {"type": "value", "attr": "preview_photons", "label": "preview photons", "kind": "int", "minimum": 1000, "maximum": 100000000, "call": "update", "description": "How many photons to use for the corrected-preview histogram."},
+        {"type": "value", "attr": "preview_photons", "label": "Preview photons", "kind": "int", "minimum": 1000, "maximum": 100000000, "call": "update", "description": "How many photons to use for the corrected-preview histogram."},
         {"type": "toggle", "attr": "normalize", "label": "Normalize by region mean", "call": "update", "description": "Divide histogram counts by the selected region mean before comparing them with the low-count threshold. Bins below that normalized threshold are masked from LUT construction, so this setting can change the LUT and corrected preview."}
       ]
     },
     {
-      "type": "panel", "title": "Advanced",
-      "type": "panel", "description": "Random seed, low-count threshold and wrap-spike mitigation.", "n_col": 2, "collapsed": true,
+      "type": "panel", "title": "Advanced", "description": "Random seed, low-count threshold and wrap-spike mitigation.", "n_col": 2, "collapsed": true,
       "sections": [
         {"type": "value", "attr": "seed", "label": "RNG seed", "kind": "int", "minimum": 0, "maximum": 2147483647, "call": "update", "description": "Seed for the stochastic rebinning (reproducible previews)."},
         {"type": "value", "attr": "threshold", "label": "Low-count threshold", "kind": "float", "minimum": 0.0, "maximum": 1000000000.0, "decimals": 6, "call": "update", "description": "Bins at or below this count are zeroed before building the LUT (or drag the green line)."},

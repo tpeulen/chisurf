@@ -149,7 +149,7 @@
         {
           "type": "value",
           "attr": "dt_ns",
-          "label": "dt [ns]",
+          "label": "Channel width (ns)",
           "kind": "float",
           "minimum": 0.0,
           "description": "Nanoseconds per binned TAC channel; reading derives it from the header. Typing a value keeps it (Manual time step)."

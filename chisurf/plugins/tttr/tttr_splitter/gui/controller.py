@@ -12,6 +12,7 @@ from emtk import im
 from emtk.file_dialog import FileDialog
 
 from chisurf.core.support.i18n import tr
+from chisurf.core.support.messages import short_address
 from chisurf.emtk.idle import RestsWhenIdle
 from chisurf.plugins.tttr.workspace_io import NamedWorkspaceInput, register_outputs
 
@@ -122,7 +123,7 @@ class SplitterController:
             self.run_progress = int(percent)
 
         def publish(output):
-            self.message = f"Complete: {output}"
+            self.message = f"Written to {short_address(output)}."
             self.run_running = False
             self.run_progress = 100
             register_outputs(snapshot.last_written, result_of=self.source_uid)

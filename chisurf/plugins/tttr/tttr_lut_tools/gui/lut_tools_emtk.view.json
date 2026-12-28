@@ -7,7 +7,7 @@
       "type": "panel", "name": "header", "title": "LUT flow",
       "description": "What the two tabs are for, and the one-click bridge to the detector setup.",
       "sections": [
-        {"type": "info", "source": "flow_hint",
+        {"type": "info", "source": "flow_hint", "wrap": true,
          "description": "The normal workflow: load a flat-light file, then Add all channels to setup. Saving a settings file is optional."},
         {"type": "button_row",
          "description": "Add every channel's LUT to the setup, or apply it.",

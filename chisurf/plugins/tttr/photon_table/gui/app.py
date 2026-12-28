@@ -74,7 +74,7 @@ class PhotonTableApp(RestsWhenIdle, ImApp):
 
     def __init__(self, model: PhotonTableViewModel | None = None) -> None:
         self.model = model or PhotonTableViewModel()
-        self.job = SnapshotJob(self.model)
+        self.job = SnapshotJob(self.model, stoppable=("load_path",))
         spec = json.loads((HERE / "photon_table_emtk.view.json").read_text(encoding="utf-8"))
         _colour_kind_column(spec)
         self.window_size = window_size(spec, (1100, 720))

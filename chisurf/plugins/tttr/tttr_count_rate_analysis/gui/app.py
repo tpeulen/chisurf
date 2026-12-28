@@ -24,7 +24,13 @@ from emtk.i18n import tr
 from emtk.view_form import FormState, draw_form, draw_sections
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
-from chisurf.plugins.emtk_layout import action_button, action_caption, tool_header, window_size
+from chisurf.plugins.emtk_layout import (
+    action_button,
+    action_caption,
+    plot_hint,
+    tool_header,
+    window_size,
+)
 
 if TYPE_CHECKING:
     from .controller import CountRateController
@@ -393,7 +399,7 @@ class CountRateGui(TourTarget):
                     implot.set_next_marker_style(implot.MARKER_CIRCLE, 5.0, colour)
                     implot.plot_scatter(f"##pts_{s.get('name', 'ch')}", x, y)
             else:
-                implot.plot_dummy("press Calculate to draw the count rates")
+                plot_hint(tr("Press Calculate to draw the count rates."))
             implot.end_plot()
         im.set_item_tooltip(tr("Count rate per channel (kHz), one series per detector."))
         self.remember("plot")

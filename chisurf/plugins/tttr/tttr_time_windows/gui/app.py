@@ -24,7 +24,13 @@ from emtk.view_form import FormState, draw_form, draw_sections
 
 from chisurf.core.plugin.workspace_input import input_section, spec_for
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
-from chisurf.plugins.emtk_layout import action_button, action_caption, tool_header, window_size
+from chisurf.plugins.emtk_layout import (
+    action_button,
+    action_caption,
+    plot_hint,
+    tool_header,
+    window_size,
+)
 
 if TYPE_CHECKING:
     from .controller import TimeWindowController
@@ -174,12 +180,12 @@ class TimeWindowGui(TourTarget):
         im.separator()
         im.text(tr("Queued"))
         im.same_line()
+        paths = self.tool._file_paths
+        im.begin_disabled(not paths)
         if im.button(tr("− Remove")):
             self.tool._remove_preview_file()
         im.set_item_tooltip(tr("Remove the selected preview stream from the queue."))
-        paths = self.tool._file_paths
         im.same_line()
-        im.begin_disabled(not paths)
         if im.button(tr("Clear"), role="danger"):
             if callable(self.on_clear):
                 self.on_clear()
@@ -263,7 +269,7 @@ class TimeWindowGui(TourTarget):
         if last is not None:
             metadata = getattr(last, "metadata", None) or {}
             im.text_colored(
-                f"{metadata.get('total_windows', '?')} windows total",
+                f"{metadata.get('total_windows', '?')} windows",
                 (0.4, 0.85, 0.5, 1.0),
             )
             im.text_disabled(
@@ -309,7 +315,7 @@ class TimeWindowGui(TourTarget):
                             ),
                         )
             else:
-                implot.plot_dummy("select a file to preview its trace")
+                plot_hint(tr("Select a file to see its trace."))
             implot.end_plot()
         self.remember("preview")
 

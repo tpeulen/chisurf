@@ -157,7 +157,7 @@ def test_summary_and_drawn_cells_are_the_files_numbers(sample, reference):
     assert m.summary_text == f"{n:,} photons, {duration:.3g} s, {n_micro} µ-channels"
     used = sorted(int(c) for c in np.unique(reference["routing"]))
     assert m.channels_text == "Routing channels: " + ", ".join(str(c) for c in used)
-    assert m.notice == f"{n:,} photons from {sample}"
+    assert m.notice == f"{n:,} photons from {Path(sample).name}"
     strings = set(draw(app).strings)
     # the first rows as drawn: thousands separators, macro time in ms to 6 decimals
     for r in m.rows[:25]:
@@ -298,7 +298,7 @@ def test_load_resets_the_view_and_remembers_the_file(sample, tmp_path):
     pump(app)
     assert (m.first_index, m.channel_filter) == (0, -1)
     assert m.input_file == str(other)
-    assert m.notice == f"183,657 photons from {other}"
+    assert m.notice == f"183,657 photons from {Path(other).name}"
 
 
 @needs_sample
@@ -400,7 +400,7 @@ def test_a_missing_file_is_reported_and_nothing_loads(tmp_path):
     missing = tmp_path / "nope.ptu"
     assert app.load_file(str(missing))
     pump(app)
-    assert app.model.notice == f"Could not open {missing}: file does not exist"
+    assert app.model.notice == f"Could not open {Path(missing).name}: file does not exist"
     assert not app.model.loaded and app.model.rows == []
     assert app.model.input_file == ""
 
@@ -415,7 +415,7 @@ def test_an_unreadable_file_keeps_the_old_table_and_says_what_tttrlib_said(sampl
     assert app.load_file(str(bad))
     pump(app)
     assert app.model.table.n_photons == 183_657 and app.model.first_index == 400
-    assert app.model.notice.startswith(f"Could not open {bad}: ")
+    assert app.model.notice.startswith(f"Could not open {Path(bad).name}: ")
     assert app.model.input_file == str(sample)
     assert "nothing was read" in app.model.notice
     # the window still draws the old table after the error

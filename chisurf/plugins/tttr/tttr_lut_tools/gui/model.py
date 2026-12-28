@@ -57,8 +57,8 @@ _PARAMS = (
     "lifetime_ns",
 )
 FLOW_HINT = (
-    "1. Load a flat-light file, then Add all channels to setup (one LUT per routing channel). "
-    "2. settings.tttr.json is optional: it only saves / loads a settings.tttr.json file."
+    "Pick a flat-light file, then press Add all channels to setup (one LUT per routing channel). "
+    "The settings file is optional."
 )
 
 
