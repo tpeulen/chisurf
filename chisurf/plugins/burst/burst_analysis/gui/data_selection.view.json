@@ -112,8 +112,8 @@
           },
           {
             "key": "bg",
-            "title": "Total background (kHz)",
-            "width": 160,
+            "title": "Bg total (kHz)",
+            "width": 112,
             "format": "%.2f",
             "shade": false,
             "tooltip": "Background rate of the buffer, all detectors (per detector in the row's tooltip). Below about 2 kHz per detector is good."
