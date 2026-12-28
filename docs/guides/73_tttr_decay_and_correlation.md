@@ -55,7 +55,7 @@ only the photons of bursts went into the decays.
    $n_\text{TAC}/b$ channels of width $b\,\Delta t$; **Channel width (ns)** shows the
    result. Bin until the channels are still several times narrower than the
    IRF ({ref}`concept-tcspc-histogramming`).
-5. **Inter-photon filter** with **Max gap [ticks]** — keep a photon only when
+5. **Inter-photon filter** with **Max gap (ticks)** — keep a photon only when
    the next selected photon follows within the gap: the photons of bright
    stretches such as single-molecule bursts. **Invert (isolated photons)**
    keeps the opposite, the photons between bursts, which gives a background

@@ -16,6 +16,7 @@ import chisurf.core.support.decorators
 from chisurf import typing
 from chisurf.core.api.fitting_client import get_fitting_client
 from chisurf.core.plotting import appearance
+from chisurf.core.support.messages import plain_message
 from chisurf.emtk.fit_pages.pages import native, plotbase
 
 color_scheme = cs.core.settings.colors
@@ -256,7 +257,7 @@ class ParameterScanPlot(plotbase.Plot):
         try:
             self.fit.chi2_scan(parameter_name=p, scan_range=scan_range, n_steps=n_steps)
         except Exception as exc:
-            cs.logging.warning(f"ParameterScanPlot: scan failed for '{p.name}': {exc}")
+            cs.logging.warning(f"The scan of {p.name} failed: {plain_message(exc)}")
         self.update()
 
     def _poll_job(self) -> None:
@@ -322,7 +323,7 @@ class ParameterScanPlot(plotbase.Plot):
             )
             self.fit.store_scan(p, result["parameter_values"], result["chi2r"], result)
         except Exception as exc:
-            cs.logging.warning(f"ParameterScanPlot: smart scan failed for '{p.name}': {exc}")
+            cs.logging.warning(f"The scan of {p.name} failed: {plain_message(exc)}")
         self.update()
 
     # -- drawing ------------------------------------------------------------

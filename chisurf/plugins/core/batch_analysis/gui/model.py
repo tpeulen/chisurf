@@ -90,7 +90,12 @@ STEPS: tuple[Step, ...] = (
         mark("Choose where to save results, then run the batch."),
         "has_results",
     ),
-    Step("results", mark("Results"), mark("Per-parameter results of the last run.")),
+    Step(
+        "results",
+        mark("Results"),
+        mark("Per-parameter results of the last run."),
+        "has_results",
+    ),
 )
 
 _WELCOME_PIECES = (
@@ -495,12 +500,16 @@ class BatchModel(Stepper, BatchViewModel):
             zip_out = runner.zip_directory(
                 exports_dir, os.path.splitext(save_path)[0] + "_fit_results"
             )
-            lines = [f"CSV: {save_path}"]
+            # the names: the folder is the one of the save path, which the window shows
+            name = os.path.basename
+            lines = [f"CSV: {name(save_path)}"]
             lines.append(
-                f"DOCX: {docx_path}" if docx_ok else "DOCX report not written: " + str(docx_note)
+                f"DOCX: {name(docx_path)}"
+                if docx_ok
+                else "DOCX report not written: " + str(docx_note)
             )
             if zip_out:
-                lines.append(f"Per-run exports (ZIP): {zip_out}")
+                lines.append(f"Per-run exports (ZIP): {name(zip_out)}")
             self._events.put(("done", results, lines))
         except Exception as exc:  # noqa: BLE001 - reported as "Batch failed: <text>"
             logger.warning("batch run failed", exc_info=True)

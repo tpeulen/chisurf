@@ -398,15 +398,15 @@ def test_draws_form_plot_and_statistics(app, size):
     strings = settle(app, size).strings
     for label in (
         "Compute",
-        "Save",
-        "Guide",
-        "Help",
+        "💾  Save",
+        "📖  Guide",
+        "❓  Help",
         "Model",
         "r₀ (fund.)",
         "r_D∞",
         "r_A∞",
         "r_AD∞",
-        "true κ²",
+        "True κ²",
         "FRET E",
         "Step (°)",
         "Bins",
@@ -459,8 +459,8 @@ def test_every_editable_field_has_arrows_and_the_spec_range_and_step(app):
 
 def test_no_emoji_and_the_model_choice_lists_the_three_models(app):
     strings = draw(app).strings
-    # No emoji -- except the shared vocabulary's Load example icon (🧪).
-    assert all(ord(ch) < 0x2190 or ch in "κ²₀∞δ°ₐ₂\U0001f9ea" for text in strings for ch in text), (
+    # No emoji -- except the icons of the shared header (Help, Guide, Load example) and of Save.
+    assert all(ord(ch) < 0x2190 or ch in "κ²₀∞δ°ₐ₂❓📖🧪💾" for text in strings for ch in text), (
         strings
     )
     draw(app)
@@ -481,7 +481,15 @@ def test_every_control_has_a_tooltip(app):
     inventory = emtk_inventory(app)
     assert inventory["controls_without_tooltip"] == []
     labels = {row["label"] for row in inventory["interactive"]}
-    assert {"Compute", "Save", "Guide", "Help", "r_0", "n_bins", "r_AD known (use δ)"} <= labels
+    assert {
+        "Compute",
+        "💾  Save",
+        "❓  Help",
+        "📖  Guide",
+        "r_0",
+        "n_bins",
+        "r_AD known (use δ)",
+    } <= labels
     spec = json.loads((PLUGIN / "k2dist.view.json").read_text(encoding="utf-8"))
 
     def walk(sections):

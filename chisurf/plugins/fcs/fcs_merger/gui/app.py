@@ -21,7 +21,7 @@ from emtk.i18n import tr
 from emtk.view_form import FormState, draw_form
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
-from chisurf.plugins.emtk_layout import window_size
+from chisurf.plugins.emtk_layout import plot_hint, tool_header, window_size
 from chisurf.plugins.tttr.tttr_splitter.gui.jobs import BackgroundJob
 
 from .model import MergerModel, read_files, read_folder
@@ -63,7 +63,7 @@ class _Form:
 
     def enabled(self, name):
         app, m = self._app, self._app.model
-        if name in ("request_stop", "request_guide", "request_help"):
+        if name == "request_stop":
             return True
         if app.job.running:
             return False
@@ -90,12 +90,6 @@ class _Form:
 
     def request_stop(self):
         self._app.job.stop()
-
-    def request_help(self):
-        self._app.help.show()
-
-    def request_guide(self):
-        self._app.tour.start()
 
 
 class MergerApp(ImApp):
@@ -261,7 +255,9 @@ class MergerApp(ImApp):
         n = self.model.n_used()
 
         def publish(path):
-            self.model.error, self.model.status = "", f"Saved the merge of {n} curves to {path}."
+            self.model.error, self.model.status_tip = "", str(path)
+            saved = tr("Saved the merge of {n} curves to {file}.")
+            self.model.status = saved.format(n=n, file=Path(path).name)
             if add:
                 if self.add_dataset:
                     self.add_dataset(path)
@@ -274,7 +270,7 @@ class MergerApp(ImApp):
                         name="dataset.add",
                         payload={"filename": str(path), "experiment_reader": None},
                     )
-                self.model.status += " Added to ChiSurf."
+                self.model.status += " " + tr("Added to ChiSurf.")
 
         return self.job.start(
             lambda: self.model.save(target),
@@ -365,13 +361,23 @@ class MergerApp(ImApp):
             im.text_wrapped(self.model.error)
             im.pop_style_color()
         else:
-            im.text_wrapped(self.model.status)
+            im.text_wrapped(tr(self.model.status))
+            if self.model.status_tip:
+                im.set_item_tooltip(self.model.status_tip)
         m = self.model
         if m.correlations and not any(m.use):
             im.text_disabled(tr("No curve ticked: the merge averages all of them."))
 
     def draw_files(self, box):
         self.item_rects["files"] = tuple(box)
+        tool_header(
+            self,
+            example=self.load_example,
+            example_tip=tr(
+                "Write four simulated single-diffusion curves into the settings folder and load them, so the merger can be tried without data of your own."
+            ),
+            enabled=not self.job.running,
+        )
         self.form.rects.clear()
         draw_form(self.spec, self.form_model, self.form)
         self.item_rects.update(self.form.rects)
@@ -392,6 +398,8 @@ class MergerApp(ImApp):
                     np.asarray(curve["x"], float),
                     np.asarray(curve["y"], float),
                 )
+            if not m.correlations:
+                plot_hint(tr("The chosen correlation curves appear here."))
             implot.end_plot()
         self.item_rects["curves"] = tuple(box)
 
@@ -406,6 +414,8 @@ class MergerApp(ImApp):
                     np.asarray(mean["x"], float),
                     np.asarray(mean["y"], float),
                 )
+            else:
+                plot_hint(tr("The mean of the ticked curves appears here."))
             implot.end_plot()
         self.item_rects["mean"] = tuple(box)
 

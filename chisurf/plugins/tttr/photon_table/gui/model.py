@@ -15,6 +15,7 @@ from typing import Any, Callable
 from emtk.i18n import tr
 
 from chisurf.core.plugin.workspace_input import WorkspaceInputMixin
+from chisurf.core.support.messages import short_address
 
 from ..core.model import KIND_ALL, KIND_MARKERS, PhotonTableModel, record_kinds
 
@@ -182,13 +183,13 @@ class PhotonTableViewModel(WorkspaceInputMixin):
 
         path = str(path)
         if not container_of(path).is_file():
-            self.notice = f"Could not open {path}: file does not exist"
+            self.notice = f"Could not open {short_address(path)}: file does not exist"
             return False
         table = PhotonTableModel()
         try:
             table.load_file(path)
         except Exception as exc:  # noqa: BLE001 - tttrlib raises RuntimeError and others
-            self.notice = f"Could not open {path}: {exc}"
+            self.notice = f"Could not open {short_address(path)}: {exc}"
             return False
         self.table = table
         self.first_index = 0
@@ -196,9 +197,9 @@ class PhotonTableViewModel(WorkspaceInputMixin):
         self.kind_filter = KIND_ALL
         self.input_file = path
         if table.n_markers:
-            self.notice = f"{table.n_records:,} records ({table.n_photons:,} photons) from {path}"
+            self.notice = f"{table.n_records:,} records ({table.n_photons:,} photons) from {short_address(path)}"
         else:
-            self.notice = f"{table.n_photons:,} photons from {path}"
+            self.notice = f"{table.n_photons:,} photons from {short_address(path)}"
         self.notify("loaded")
         return True
 

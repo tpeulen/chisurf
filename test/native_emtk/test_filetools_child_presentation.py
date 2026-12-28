@@ -33,7 +33,7 @@ def test_completed_split_can_be_started_again_from_visible_io_action(tmp_path, m
         finish(tool)
         tool._run()
         finish(tool)
-        assert tool.message.startswith("Complete:")
+        assert tool.message == "Written 4 files to source."
         assert len(list(Path(tool._model.output_folder).rglob("*.ptu"))) == 4
         calls = []
         original = tool.app.splitter_gui.on_run

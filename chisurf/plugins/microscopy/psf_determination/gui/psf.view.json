@@ -30,7 +30,7 @@
                 {"type": "value", "attr": "roi_xy", "label": "ROI xy (px)", "kind": "int",
                  "minimum": 3, "maximum": 200,
                  "description": "Lateral ROI size (pixels) cut around a bead for the 3D Gaussian fit."},
-                {"type": "value", "attr": "roi_z", "label": "ROI z (sl)", "kind": "int",
+                {"type": "value", "attr": "roi_z", "label": "ROI z (slices)", "kind": "int",
                  "minimum": 3, "maximum": 200,
                  "description": "Axial ROI size (slices) cut around a bead for the 3D Gaussian fit."}
               ]
@@ -42,13 +42,13 @@
               "n_col": 1,
               "collapsed": false,
               "sections": [
-                {"type": "value", "attr": "pixels_per_frame", "label": "Px/frame", "kind": "int",
+                {"type": "value", "attr": "pixels_per_frame", "label": "Bright pixels per slice", "kind": "int",
                  "minimum": 1, "maximum": 100000,
                  "description": "Expected bright pixels per frame; sets the adaptive quantile threshold for bead detection."},
-                {"type": "value", "attr": "min_distance", "label": "Min dist (px)", "kind": "float",
+                {"type": "value", "attr": "min_distance", "label": "Min. distance (px)", "kind": "float",
                  "decimals": 1, "minimum": 1.0, "maximum": 1000.0, "step": 1.0,
                  "description": "Minimum lateral distance between accepted beads (pixels); rejects clustered candidates."},
-                {"type": "value", "attr": "min_area", "label": "Min area (px)", "kind": "int",
+                {"type": "value", "attr": "min_area", "label": "Min. area (px)", "kind": "int",
                  "minimum": 1, "maximum": 10000,
                  "description": "Smallest connected bright region that can be a bead. A bead covers several pixels; a single one is a hot camera pixel. Set to 1 to keep every speck."}
               ]

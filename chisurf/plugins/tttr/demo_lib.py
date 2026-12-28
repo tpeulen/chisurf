@@ -81,13 +81,19 @@ def config(**overrides) -> dict:
         "photons_per_burst": list(PHOTONS_PER_BURST),
         "fret_efficiency": FRET_EFFICIENCY,
         "background_hz": BACKGROUND_HZ,
+        "late_photons": "next period",
     }
     values.update(overrides)
     return values
 
 
 def _micro_times(rng: np.random.Generator, c: dict, channel: np.ndarray) -> np.ndarray:
-    """Exponential decays that begin at each channel's rise bin, clipped into the TAC."""
+    """Exponential decays that begin at each channel's rise bin.
+
+    The micro time spans one laser period, so a photon that comes later than its end is counted from
+    the next pulse, as in a measurement. Cut to the last bin they made a peak there a hundred times as
+    high as the decay.
+    """
     acceptor = channel == int(c["acceptor_channel"])
     lifetime_s = np.where(
         acceptor,
@@ -96,7 +102,7 @@ def _micro_times(rng: np.random.Generator, c: dict, channel: np.ndarray) -> np.n
     )
     rise = np.where(acceptor, int(c["acceptor_rise_bins"]), int(c["donor_rise_bins"]))
     bins = rise + rng.exponential(lifetime_s / float(c["micro_resolution_s"]))
-    return np.clip(bins, 0, int(c["n_micro"]) - 1).astype(np.uint16)
+    return np.mod(bins, int(c["n_micro"])).astype(np.uint16)
 
 
 def photon_stream(c: dict | None = None) -> tuple[np.ndarray, np.ndarray, np.ndarray]:

@@ -30,8 +30,8 @@ def test_your_dyes_is_the_first_default_view(tmp_path, monkeypatch):
             "pair_tau",
             "pair_r0",
             "apply_pair",
-            "load_example",
         } <= app.form.rects.keys()
+        assert {"help", "guide", "load_example"} <= app.item_rects.keys()
         for key in ["components", "sweep", "lines", "editor"]:
             app.show_advanced(key)
             Driver(app, (640, 480)).draw(3)

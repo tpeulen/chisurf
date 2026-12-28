@@ -27,6 +27,7 @@ import numpy as np
 
 from chisurf.core.datastore import column_names, concat_stores, numeric_column, row_count
 from chisurf.core.fluorescence.excitation import WindowsPreflightMixin, format_ranges
+from chisurf.core.support.messages import short_address
 
 from ..api.models import FusionAnalysis
 
@@ -80,7 +81,7 @@ class FusionViewModel(WindowsPreflightMixin):
         self.folder_written: Callable[[str], None] | None = None
 
         self._analysis: FusionAnalysis | None = None
-        self._status = "Select a burst-analysis folder and press Estimate (or Run)."
+        self._status = "Pick a burst run in the Input section, then press Estimate."
         self._written: str = ""
         #: The burst tables actually written, read back so the "after" curves stop
         #: being a preview: the emitted bursts contain the photons *between* the
@@ -554,7 +555,7 @@ class FusionViewModel(WindowsPreflightMixin):
             f"({stats['n_fused_groups']} fused, largest {stats['largest_group']} fragments)."
         )
         if self._written:
-            lines.append(f"Written to <code>{self._written}</code>")
+            lines.append(f"Written to <code>{short_address(self._written)}</code>")
         elif self._status.startswith("Windows from the data"):
             lines.append(self._status)
         return demo + "<br/>".join(lines) + windows

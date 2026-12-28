@@ -192,7 +192,8 @@ class FretTrajectoryViewModel:
             # picking the two files must work, so say what is missing and let
             # set_topology load the atoms -- raising here lost the trajectory.
             self.pdb = None
-            self.append_log(f"{exc} -- choose the topology to pick the atoms")
+            logger.info("reading the atoms waits for the topology: %s", exc)
+            self.append_log("Now pick the topology: this trajectory does not name its atoms.")
         self._notify("loaded")
 
     def set_trajectory(self, filename: str) -> None:

@@ -27,7 +27,7 @@
     },
     {
       "title": "Start with the Browser",
-      "text": "Pick <b>Browser</b> to choose a photon image. What you choose there becomes the <b>Source</b> of every later step.",
+      "text": "Pick <b>Browser</b> to choose a photon image. What you choose there becomes the <b>Image</b> of every later step.",
       "target": {
         "name": "entry:browser"
       },
@@ -37,7 +37,7 @@
     },
     {
       "title": "Walk the pipeline",
-      "text": "<b>Next</b> goes to the next imaging step and reuses the current source; the numbered per-pixel steps compute on arrival when a source is known. <b>Previous</b> goes back. Each tool keeps its settings, drawn regions and results while you move between them.",
+      "text": "<b>Next</b> goes to the next imaging step and reuses the current source; the numbered per-pixel steps compute on arrival when a source is known. <b>Back</b> goes back, <b>Run remaining</b> walks the rest of the numbered steps by itself. Each tool keeps its settings, drawn regions and results while you move between them.",
       "target": {
         "name": "next"
       },
@@ -47,7 +47,7 @@
     },
     {
       "title": "What is shared",
-      "text": "The line under the tool's name shows the <b>Source</b> photon file and the <b>HDF5</b> the Intensity step created; Number and Brightness, Mean Micro-Time, Phasor and MLE enrich that same file.",
+      "text": "The line under the tool's name shows the <b>Image</b> the Browser picked and the file with the <b>Maps (HDF5)</b> the Intensity step created; Number and Brightness, Mean Micro-Time, Phasor and MLE enrich that same file.",
       "target": {
         "name": "source"
       }

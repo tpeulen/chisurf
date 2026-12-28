@@ -134,7 +134,7 @@ def test_the_trajectory_may_come_before_its_topology():
     try:
         trajectory, topology = app.paths
         assert app.set_path(trajectory, TRAJ)  # used to raise: a DCD cannot be read alone
-        assert app.model.pdb is None and "choose the topology" in app.model.log_text()[-1]
+        assert app.model.pdb is None and "pick the topology" in app.model.log_text()[-1]
         assert "Choose the trajectory and its topology to pick the atoms." in _draw(app).strings
         assert app.set_path(topology, TOP)
         assert app.model.pdb is not None and len(app.model.pdb) == 5235
@@ -146,7 +146,7 @@ def test_nothing_chosen_and_a_cancel_are_answered(tmp_path):
     app = FretTrajectoryApp()
     try:
         app.begin_save()
-        assert app.status == "Open a trajectory first."
+        assert app.status == "Pick a trajectory in the Input section first."
         app.close()
         app = _loaded()
         app.begin_save()

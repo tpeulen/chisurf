@@ -26,7 +26,7 @@ from emtk.view_form import FormState, draw_sections
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
 from chisurf.emtk.idle import RestsWhenIdle
 from chisurf.emtk.jobs import SnapshotJob
-from chisurf.plugins.emtk_layout import action_button, layout_spec
+from chisurf.plugins.emtk_layout import action_button, layout_spec, tool_header
 
 from .package_model import TABS, PackageManagerModel
 
@@ -250,14 +250,7 @@ class PackageApp(RestsWhenIdle, ImApp):
         im.set_next_window_pos(vp.pos, im.Cond.ALWAYS)
         im.set_next_window_size(vp.size, im.Cond.ALWAYS)
         if im.begin("ChiSurf Package Manager", box):
-            if action_button("help"):
-                self.help_window.show()
-            self.item_rects["help"] = im.get_item_rect()
-            im.same_line()
-            if action_button("guide"):
-                self.tour.start()
-            self.item_rects["guide"] = im.get_item_rect()
-            im.separator()
+            tool_header(self)
             self.panel.draw_content()
         im.end()
         self.panel.draw_overlays(box)

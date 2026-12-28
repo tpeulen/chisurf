@@ -14,16 +14,6 @@
           "type": "button_row",
           "buttons": [
             {
-              "action": "load_example",
-              "label": "Generate synthetic demo",
-              "description": "Replace queued inputs with a deterministic synthetic PTU in the settings cache: 3000 VV + 1500 VH photons at 32 ps per channel. Press Compute separately; saved setups and measurement files are unchanged."
-            }
-          ]
-        },
-        {
-          "type": "button_row",
-          "buttons": [
-            {
               "action": "compute",
               "label": "\u25b6  Compute",
               "role": "primary",
@@ -138,7 +128,7 @@
         {
           "type": "value",
           "attr": "gap_ticks",
-          "label": "Max gap [ticks]",
+          "label": "Max gap (ticks)",
           "kind": "int",
           "minimum": 1,
           "description": "Largest gap to the next selected photon, in macro-time ticks (200000 ticks is 2.7 ms at a 13.5 ns clock)."
@@ -159,7 +149,7 @@
         {
           "type": "value",
           "attr": "dt_ns",
-          "label": "dt [ns]",
+          "label": "Channel width (ns)",
           "kind": "float",
           "minimum": 0.0,
           "description": "Nanoseconds per binned TAC channel; reading derives it from the header. Typing a value keeps it (Manual time step)."

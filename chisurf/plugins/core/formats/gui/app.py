@@ -15,7 +15,7 @@ from emtk.view_form import FormState, draw_sections
 from chisurf.core.plugin.workspace_input import spec_for, with_workspace_input
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
 from chisurf.emtk.idle import RestsWhenIdle
-from chisurf.plugins.emtk_layout import action_button, window_size
+from chisurf.plugins.emtk_layout import action_button, tool_header, window_size
 
 from .curves import CurvesModel
 
@@ -80,12 +80,7 @@ class FormatsApp(RestsWhenIdle, ImApp):
             tool.tour.draw(*vp.size)
 
     def draw_curves(self, box) -> None:
-        if action_button("guide"):
-            self.tour.start()
-        im.same_line()
-        if action_button("help"):
-            self.help_window.show()
-        im.separator()
+        tool_header(self)
         draw_sections(self.curve_sections, self.curves, self.form, titles=True)
 
     def add_paths(self, paths) -> bool:

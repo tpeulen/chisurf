@@ -18,7 +18,7 @@ from emtk.widgets.data_table import TableBinding, TableModel, draw_table
 
 from chisurf.core.datastore import column_names, column_values
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
-from chisurf.plugins.emtk_layout import action_button
+from chisurf.plugins.emtk_layout import action_button, tool_header
 
 HERE = Path(__file__).parent
 
@@ -465,11 +465,7 @@ class TableViewerApp(ImApp):
         vp = im.get_main_viewport()
         im.begin(self.window_title, (*vp.pos, *vp.size))
         self.item_rects.clear()
-        if action_button("guide"):
-            self.tour.start()
-        im.same_line()
-        if action_button("help"):
-            self.help_window.show()
+        tool_header(self, separator=False)
         if self.tabs and im.begin_tab_bar("table_viewer_tabs"):
             requested = self.active_tab if self._select_active else None
             self._select_active = False

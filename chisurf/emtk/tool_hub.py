@@ -32,15 +32,26 @@ from emtk.i18n import tr
 from chisurf.emtk.background_build import BackgroundBuild, draw_opening
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
 from chisurf.emtk.side_rail import SideRail
-from chisurf.plugins.emtk_layout import action_button, window_size
+from chisurf.plugins.emtk_layout import (
+    WINDOW_MARGIN,
+    action_button,
+    action_caption,
+    begin_with_margin,
+    button_width,
+    same_line_or_wrap,
+    window_size,
+)
 
 PLUGINS = Path(__file__).resolve().parents[1] / "plugins"
-#: Height of the window naming the selected tool.
-HEADER = 62.0
+#: Least height of the window naming the selected tool; a description of more lines makes it taller.
+HEADER = 40.0
 #: Height of the status bar with Back / Next.
 BAR = 30.0
 #: The rail's (the steps') width until the user drags its edge (:class:`~chisurf.emtk.side_rail.SideRail`).
 RAIL_WIDTH = 230.0
+#: What a row has beside its name: the icon and the margins; and how wide the rail grows for a long name.
+RAIL_AROUND = 48.0
+RAIL_WIDEST = 290.0
 
 
 def plugin_factory(panel: dict) -> tuple[Callable[[], Any] | None, str]:
@@ -123,8 +134,63 @@ def _marker(panel: dict) -> str:
     return "".join(f" {mark}" for flag, (mark, _msg) in MATURITY.items() if panel.get(flag))
 
 
+def step_windows(child) -> list:
+    """The app of a step and the window it draws (many tools keep theirs in ``self.<name>_gui``)."""
+    inner = [v for name, v in getattr(child, "__dict__", {}).items() if name.endswith("gui")]
+    return [child, *(w for w in inner if hasattr(w, "start_guide"))]
+
+
+def mark_step(child) -> None:
+    """Tell a tool that a workflow shows it: no Help / Guide / Load example of its own (``tool_header``)."""
+    for target in step_windows(child):
+        try:
+            target.workflow_step = True
+        except Exception:  # noqa: BLE001 - a tool without attributes stays as it is
+            pass
+
+
+def start_step_guide(child) -> None:
+    """Start a step's own tour, without its cards on the header a step does not draw (:func:`mark_step`)."""
+    for target in step_windows(child):
+        tour = getattr(target, "tour", None)
+        if tour is not None and getattr(tour, "steps", None):
+            tour.steps = [
+                step
+                for step in tour.steps
+                if str((step.get("target") or {}).get("name")).lower()
+                not in ("load_example", "help", "guide")
+            ]
+    start = getattr(child, "start_guide", None) or child.tour.start
+    start()
+
+
+def draw_step_help(child, item_rects: dict, example: bool = False) -> None:
+    """Step help and Step guide beside the name of the step a collection shows (:func:`mark_step`:
+    the step draws none); with *example* also its Load example, where the collection has none."""
+    help_window = getattr(child, "help_window", None) or getattr(child, "help", None)
+    if help_window is not None and hasattr(help_window, "show"):
+        im.same_line()
+        if action_button("step_help", id="tool_help"):
+            help_window.show()
+        item_rects["tool_help"] = im.get_item_rect()
+    if getattr(child, "tour", None) is not None:
+        im.same_line()
+        if action_button("step_guide", id="tool_guide"):
+            start_step_guide(child)
+        item_rects["tool_guide"] = im.get_item_rect()
+    load = getattr(child, "load_example", None)
+    if example and callable(load):
+        im.same_line()
+        if action_button("example", enabled=not getattr(child, "running", False)):
+            load()
+        item_rects["load_example"] = im.get_item_rect()
+
+
 class ToolHubApp(ImApp):
     """The rail, the destination header, the selected child and a status bar with Back / Next."""
+
+    #: The button that runs the steps from the open one to the last (a hub of steps).
+    fast_forward_caption = "Run remaining"
 
     #: Whether a restored session drops an unsaved (unnamed) shared setup, so the setup library's
     #: last used one opens instead; a named setup is always restored.
@@ -194,7 +260,8 @@ class ToolHubApp(ImApp):
         #: only its essential inputs in Simple.
         self.advanced = False
         #: The rail: resized by its edge, folded to its icons when narrow.
-        self.rail = SideRail("hub_rail", lambda total: min(RAIL_WIDTH, total * 0.26))
+        self.rail = SideRail("hub_rail", lambda total: min(self._rail_natural, total * 0.26))
+        self._rail_natural = RAIL_WIDTH
         #: Set by Finish (after the user confirmed): the shell closes the hub.
         self.close_requested = False
         from emtk.message_dialog import MessageDialogs
@@ -215,6 +282,11 @@ class ToolHubApp(ImApp):
         self._child_capture = False
         #: Steps still to walk (fast-forward), and whether Next waits for the current step's run to end.
         self._ff_queue: list[str] = []
+        self._ff_total = 0
+        #: What the walk did with each step so far, for the line it ends with (:meth:`_walk_report`).
+        self._ff_ran: list[str] = []
+        self._ff_skipped: list[tuple[str, str]] = []
+        self._ff_closing = False
         self._pending_next = False
         #: The tool shown when the hub opens, made off the UI thread (see :mod:`chisurf.emtk.background_build`).
         self._builder = BackgroundBuild(wake=self.request_frame)
@@ -289,6 +361,10 @@ class ToolHubApp(ImApp):
         """Whether a tool can be opened (a switched-off workflow step cannot)."""
         return True
 
+    def left_out(self, role: str) -> bool:
+        """Whether the user switched the step off (it is then passed over without a word)."""
+        return False
+
     def disabled_reason(self, role: str) -> str:
         """Why a tool cannot be opened, appended to its rail tooltip (a workflow hub names where it is switched)."""
         return tr("(switched off)")
@@ -342,6 +418,7 @@ class ToolHubApp(ImApp):
             self.errors[role] = error
             return
         self.children[role] = child
+        mark_step(child)
         self._tell_mode(child)
         if role in self.uses_setup:
             try:
@@ -462,10 +539,8 @@ class ToolHubApp(ImApp):
             else:
                 self.status = "Ready"
         if by_user:
-            self._ff_queue, self._pending_next = (
-                [],
-                False,
-            )  # picking a step by hand stops a fast-forward
+            # picking a step by hand stops a fast-forward
+            self._ff_queue, self._ff_closing, self._pending_next = [], False, False
             self.tour.notify_used(panel["name"])
             self.tour.notify_used("nav." + role)
             if self.tour.active:  # a step names its panel by a part of the name ("Files & Steps")
@@ -479,7 +554,7 @@ class ToolHubApp(ImApp):
     def step(self, delta: int) -> None:
         """Back / Next: the neighbouring tool that can be opened (Back also stops a fast-forward)."""
         if delta < 0:
-            self._ff_queue, self._pending_next = [], False
+            self._ff_queue, self._ff_closing, self._pending_next = [], False, False
         roles = self.shown_roles()
         index = roles.index(self.selected) if self.selected in roles else 0
         index += delta
@@ -493,6 +568,11 @@ class ToolHubApp(ImApp):
     def _busy(self) -> bool:
         return bool(self.child and getattr(self.child, "running", False))
 
+    def _cannot_run(self) -> str:
+        """Why the open step has nothing to run on (its ``cannot_run()``); empty when it can."""
+        reason = getattr(self.child, "cannot_run", None)
+        return str(reason() or "") if callable(reason) else ""
+
     def _run_current(self) -> bool:
         """Run the open step's own action (``run_step()``, e.g. Correlate) unless it is ``optional``; whether it ran."""
         panel = self.panel
@@ -503,21 +583,22 @@ class ToolHubApp(ImApp):
 
     def next_step(self) -> None:
         """Next: run this step, then go on once it is done."""
-        self._ff_queue = []
+        self._ff_queue, self._ff_closing = [], False
         self._run_current()
         self._pending_next = True
         self._advance()
 
     @property
     def fast_forwarding(self) -> bool:
-        return bool(self._ff_queue)
+        """Whether the walk goes on: steps are left, or the last one is still running."""
+        return bool(self._ff_queue) or self._ff_closing
 
     def fast_forward(self) -> None:
         """Run every remaining step of this group in order, waiting for each; pressed again (Stop), end the walk and
         ask the step that is running to stop, as its own Stop does."""
-        if self._ff_queue:
-            self._ff_queue = []
-            self.status = "Fast-forward stopped."
+        if self.fast_forwarding:
+            self._ff_queue, self._ff_closing = [], False
+            self.status = tr("Stopped.") + " " + self._walk_report()
             stop = getattr(self.child, "stop", None)
             if self._busy() and callable(stop):
                 stop()
@@ -537,7 +618,25 @@ class ToolHubApp(ImApp):
                 queue.append(panel["role"])
         self._ff_queue = queue
         self._ff_total = len(queue)
+        self._ff_ran, self._ff_skipped, self._ff_closing = [], [], False
         self._advance()
+
+    def _step_name(self, role: str) -> str:
+        """The step's name without what the rail appends to it (a check, a count)."""
+        name = next((p["name"] for p in self.tools if p["role"] == role), role)
+        return tr(re.split(r"\s[✓•]", name)[0])
+
+    def _walk_report(self) -> str:
+        """What "Run remaining" did: the steps that ran, and why the others could not.
+
+        One reason only -- the first: a step without its input leaves the ones after it without theirs."""
+        parts = []
+        if self._ff_ran:
+            parts.append(tr("Done: {steps}.").format(steps=", ".join(self._ff_ran)))
+        if self._ff_skipped:
+            step, reason = self._ff_skipped[0]
+            parts.append(tr("Not run: {step}. {reason}").format(step=step, reason=tr(reason)))
+        return " ".join(parts) or tr("There was nothing to run from this step on.")
 
     def _advance(self) -> None:
         """One tick of Next / fast-forward: nothing while the step is busy, then the next move."""
@@ -550,17 +649,27 @@ class ToolHubApp(ImApp):
             return
         if self._ff_queue:
             role = self._ff_queue.pop(0)
+            self._ff_closing = not self._ff_queue
+            self.wants_frame = True
             if not self.panel_enabled(role):
-                if not self._ff_queue:
-                    self.status = "Fast-forward finished."
-                self.wants_frame = True
+                if not self.left_out(role):
+                    self._ff_skipped.append((self._step_name(role), self.disabled_reason(role)))
                 return
             if role != self.selected:
                 self.select(role, by_user=False)
-            self.status = f"Fast-forward {self._ff_total - len(self._ff_queue)}/{self._ff_total}: {self.panel['name']}"
-            self._run_current()
-            if not self._ff_queue:
-                self.status = "Fast-forward finished."
+            self.status = tr("Running step {n} of {total}: {step}").format(
+                n=self._ff_total - len(self._ff_queue),
+                total=self._ff_total,
+                step=self._step_name(role),
+            )
+            if self._run_current():
+                self._ff_ran.append(self._step_name(role))
+            elif self._cannot_run():
+                self._ff_skipped.append((self._step_name(role), self._cannot_run()))
+            return
+        if self._ff_closing:  # the last step has finished too
+            self._ff_closing = False
+            self.status = self._walk_report()
             self.wants_frame = True
 
     def _can_go_on(self) -> bool:
@@ -627,6 +736,17 @@ class ToolHubApp(ImApp):
             in (tr(p["name"]) + " " + tr(p.get("description", "")) + " " + p["role"]).casefold()
         ]
 
+    def child_has_guide(self) -> bool:
+        """Whether the open step has a guided tour of its own."""
+        child = self.children.get(self.selected or "")
+        return callable(getattr(child, "start_guide", None))
+
+    def start_child_guide(self) -> None:
+        """Start the open step's own tour."""
+        child = self.children.get(self.selected or "")
+        if child is not None:
+            start_step_guide(child)
+
     def show_child_help(self):
         panel = self.panel
         if panel is None:
@@ -674,66 +794,60 @@ class ToolHubApp(ImApp):
 
     def render(self):
         width, height = im.get_main_viewport().size
+        self._rail_natural = self._names_width()
         left = self.rail.width_now(width)
         folded = self.rail.folded
         im.set_next_window_pos((0, 0), im.Cond.ALWAYS)
         im.set_next_window_size((left, height), im.Cond.ALWAYS)
-        if im.begin(self.title, flags=im.WindowFlags.NO_RESIZE):
+        begin = im.begin if folded else begin_with_margin  # folded, the icons fill the strip
+        if begin(self.title, flags=im.WindowFlags.NO_RESIZE):
             if folded:
                 self._folded_rail(left)
             else:
                 self._rail(left)
         im.end()
 
+        header = self._header_height(width - left)
         im.set_next_window_pos((left, 0), im.Cond.ALWAYS)
-        im.set_next_window_size((width - left, HEADER), im.Cond.ALWAYS)
-        if im.begin(
+        im.set_next_window_size((width - left, header), im.Cond.ALWAYS)
+        if begin_with_margin(
             f"{self.title} destination",
             flags=im.WindowFlags.NO_TITLE_BAR | im.WindowFlags.NO_RESIZE,
         ):
             if self.panel:
                 im.text_unformatted(tr(self.panel["name"]))
                 im.same_line()
-                if action_button("help", id="tool_help"):
+                if action_button("step_help", id="tool_help"):
                     self.show_child_help()
                 self.item_rects["tool_help"] = im.get_item_rect()
-                banners = [
-                    self.panel[flag + "_message"] for flag in MATURITY if self.panel.get(flag)
-                ]
-                if banners:
+                if self.child_has_guide():
+                    im.same_line()
+                    if action_button("step_guide", id="tool_guide"):
+                        self.start_child_guide()
+                    self.item_rects["tool_guide"] = im.get_item_rect()
+                text, warning = self._header_text()
+                if warning:
                     im.push_style_color(im.Col.TEXT, _style.TEXT_WARNING)
-                    im.text_wrapped(
-                        MATURITY[
-                            "experimental" if self.panel.get("experimental") else "deprecated"
-                        ][0]
-                        + " "
-                        + tr(" ".join(banners))
-                    )
+                    im.text_wrapped(text)
                     im.pop_style_color(1)
                     self.item_rects["maturity"] = im.get_item_rect()
                 else:
-                    im.text_wrapped(tr(self.panel.get("description", "")))
+                    im.text_wrapped(text)
         im.end()
-        self.child_box = (left, HEADER, max(1.0, width - left), max(1.0, height - HEADER - BAR))
+        self.child_box = (left, header, max(1.0, width - left), max(1.0, height - header - BAR))
         im.set_next_window_pos((left, height - BAR), im.Cond.ALWAYS)
         im.set_next_window_size((width - left, BAR), im.Cond.ALWAYS)
-        if im.begin(
+        if begin_with_margin(
             f"{self.title} status", flags=im.WindowFlags.NO_TITLE_BAR | im.WindowFlags.NO_RESIZE
         ):
-            forward = tr(
-                "Stop" if self.fast_forwarding else getattr(self, "fast_forward_caption", ">>")
-            )
-            # The status keeps to the room left of Back / >> / Next (cut, whole text as tooltip):
+            forward = tr("Stop" if self.fast_forwarding else self.fast_forward_caption)
+            # The status keeps to the room left of Back / Run remaining / Next (cut, whole text as tooltip):
             # it must not run under the buttons, however long a step's message is.
             captions = [tr("Back"), *([forward] if self.steps else []), tr("Next")]
             captions += [tr("Finish")] if self.show_finish() else []
-            style = im.get_style()
-            row = sum(
-                im.calc_text_size(text)[0] + 2.0 * style.frame_padding[0] + style.item_spacing[0]
-                for text in captions
-            )
-            row = max(row + style.item_spacing[0], 300.0 if self.finish_ready() else 230.0)
-            buttons_x = max(120.0, width - left - row)
+            gap = im.get_style().item_spacing[0]
+            row = sum(button_width(text) + gap for text in captions)
+            buttons_x = max(120.0, im.get_content_region_avail()[0] - row)
             im.text_ellipsis(tr(self.status), buttons_x - 2.0 * im.get_style().item_spacing[0])
             self.item_rects["status"] = im.get_item_rect()
             im.same_line(buttons_x)
@@ -745,25 +859,28 @@ class ToolHubApp(ImApp):
             im.end_disabled()
             im.same_line()
             if self.steps:
-                if im.button(forward):
+                # neutral: Next is the one step to press; Stop keeps its red
+                if im.button(forward, role=None if self.fast_forwarding else "default"):
                     self.fast_forward()
                 self.item_rects["fast_forward"] = im.get_item_rect()
                 im.set_item_tooltip(
                     tr(
-                        "Fast-forward: run every remaining step of this group in order, waiting for "
-                        "each to finish. Press again to stop after the current step."
+                        "Run this step and every step after it in order, waiting for each to "
+                        "finish. Press again to stop."
                     )
                 )
                 im.same_line()
             im.begin_disabled(not self._can_go_on())
-            if im.button(tr("Next")):
+            # after the last step there is nothing next: the results are in, Finish is the way on
+            last = self.finish_ready() and not self._neighbour(1)
+            if im.button(tr("Next"), role="primary" if self.steps and not last else None):
                 self.next_step()
             self.item_rects["next"] = im.get_item_rect()
             im.set_item_tooltip(tr("Run this step (where it has a run), then go to the next one."))
             im.end_disabled()
             if self.show_finish():
                 im.same_line()
-                if im.button(tr("Finish")):
+                if im.button(tr("Finish"), role="primary" if last else None):
                     self.finish()
                 self.item_rects["finish"] = im.get_item_rect()
                 im.set_item_tooltip(tr("Finish the workflow and keep its results."))
@@ -773,8 +890,8 @@ class ToolHubApp(ImApp):
         elif self.building and self.panel:
             draw_opening(tr(self.panel["name"]), self.child_box, f"{self.title} opening")
         elif self.selected in self.errors:
-            im.set_next_window_pos((left, HEADER), im.Cond.ALWAYS)
-            im.set_next_window_size((width - left, height - HEADER - BAR), im.Cond.ALWAYS)
+            im.set_next_window_pos((left, header), im.Cond.ALWAYS)
+            im.set_next_window_size((width - left, height - header - BAR), im.Cond.ALWAYS)
             if im.begin(f"{self.title} tool unavailable", flags=im.WindowFlags.NO_RESIZE):
                 im.text_wrapped(tr("The selected tool could not be opened."))
                 im.text_wrapped(tr(self.errors[self.selected]))
@@ -783,7 +900,7 @@ class ToolHubApp(ImApp):
                 self.item_rects["retry"] = im.get_item_rect()
                 im.set_item_tooltip(tr("Build the tool again."))
             im.end()
-        if self._pending_next or self._ff_queue:
+        if self._pending_next or self.fast_forwarding:
             self._advance()
         self.rail.draw_grip(left, 0.0, height, width)
         self.help.draw((0, 0, width, height))
@@ -792,8 +909,38 @@ class ToolHubApp(ImApp):
             self.child_help.draw((0, 0, width, height))
         self.tour.draw(width, height)
 
+    def _header_text(self) -> tuple[str, bool]:
+        """What the header says of the open tool: its maturity warning (True), else its description."""
+        panel = self.panel or {}
+        flags = [flag for flag in MATURITY if panel.get(flag)]
+        if flags:
+            message = " ".join(panel[flag + "_message"] for flag in flags)
+            return f"{MATURITY[flags[0]][0]} {tr(message)}", True
+        return tr(panel.get("description", "")), False
+
+    def _header_height(self, width: float) -> float:
+        """The header's height in a pane *width* wide: the name's row and the whole description."""
+        side, top = WINDOW_MARGIN
+        text = im.calc_text_size(
+            self._header_text()[0] or " ", wrap_width=max(1.0, width - 2.0 * side)
+        )[1]
+        return max(HEADER, 2.0 * top + im.get_frame_height_with_spacing() + text)
+
+    def _names_width(self) -> float:
+        """The rail's width in which every step's name can be read, also with its check behind it.
+
+        Over the steps of both modes, so that Advanced does not move the tool."""
+        longest = max(
+            (
+                im.calc_text_size(self._step_name(p["role"]) + _marker(p) + " ✓")[0]
+                for p in self.tools
+            ),
+            default=0.0,
+        )
+        return min(max(RAIL_WIDTH, longest + RAIL_AROUND), RAIL_WIDEST)
+
     def _rail(self, left: float) -> None:
-        """The rail unfolded: help, guide, mode, the search field and the steps by name."""
+        """The rail unfolded: help, guide, example, mode, the search field and the steps by name."""
         if action_button("help"):
             self.help.show()
         self.item_rects["help"] = im.get_item_rect()
@@ -801,6 +948,12 @@ class ToolHubApp(ImApp):
         if action_button("guide"):
             self.tour.start()
         self.item_rects["guide"] = im.get_item_rect()
+        if callable(getattr(self, "load_example", None)):
+            same_line_or_wrap(action_caption("example"))
+            if action_button("example", enabled=not getattr(self, "example_busy", False)):
+                self.load_example()
+            # "load_example" is what the guides call it, the same as in a single tool
+            self.item_rects["load_example"] = self.item_rects["example"] = im.get_item_rect()
         if self.has_modes:
             changed, value = im.checkbox(tr("Advanced") + "##hub_mode", self.advanced)
             if changed:
@@ -840,7 +993,7 @@ class ToolHubApp(ImApp):
             if im.selectable(
                 tr(panel["name"]) + _marker(panel) + "##" + panel["role"],
                 self.selected == panel["role"],
-                size=(left - 8, 28),
+                size=(im.get_content_region_avail()[0], 28),
                 icon=panel.get("icon"),
             ):
                 self.select(panel["role"])
@@ -884,15 +1037,10 @@ class ToolHubApp(ImApp):
             return True
         if not self.tour.active:
             return False
-        if x is None or y is None:
+        card = self.tour.card_rect
+        if x is None or y is None or card is None:
             return False
-        try:
-            from emtk.im_core import get_current_context
-
-            window = get_current_context().find_hovered_window(float(x), float(y))
-        except Exception:  # noqa: BLE001 - before the first frame
-            return False
-        return window is not None and "tour_card" in str(getattr(window, "name", ""))
+        return card[0] <= x < card[0] + card[2] and card[1] <= y < card[1] + card[3]
 
     def _inside(self, x, y):
         bx, by, bw, bh = self.child_box
@@ -958,7 +1106,10 @@ class ToolHubApp(ImApp):
                 release(key, "", 0)
 
     def animating(self):
-        return super().animating() or self.building or bool(self.child and self.child.animating())
+        # a walk (Run remaining, Next) goes on by the frames that ask whether the step is done
+        busy = self.building or self.fast_forwarding or self._pending_next
+        busy = busy or bool(getattr(self, "example_busy", False))  # its example is being made
+        return bool(super().animating() or busy or (self.child and self.child.animating()))
 
     def next_frame_in(self):
         delays = [super().next_frame_in()]

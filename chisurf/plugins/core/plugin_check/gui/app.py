@@ -20,7 +20,7 @@ from emtk.view_form import FormState, draw_sections
 from emtk.widgets.text_editor import TextEditor
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
-from chisurf.plugins.emtk_layout import action_button, cap_widths, window_size
+from chisurf.plugins.emtk_layout import action_button, cap_widths, tool_header, window_size
 
 from .model import PluginCheckModel
 
@@ -150,13 +150,7 @@ class PluginCheckApp(ImApp):
     # -- windows ---------------------------------------------------------------------- #
     def draw_plugins(self, box: Any) -> None:
         """The left window: Help / Guide, then the spec's actions, options, progress, status and table."""
-        if action_button("help"):
-            self.help_window.show()
-        self.item_rects["help"] = im.get_item_rect()
-        im.same_line()
-        if action_button("guide"):
-            self.tour.start()
-        self.item_rects["guide"] = im.get_item_rect()
+        tool_header(self, separator=False)
         draw_sections(self.panels["checks"]["sections"], self.model, self.form, titles=False)
 
     def draw_selected(self, box: Any) -> None:

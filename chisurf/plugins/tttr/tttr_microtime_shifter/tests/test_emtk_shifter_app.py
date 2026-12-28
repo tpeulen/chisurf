@@ -135,7 +135,9 @@ def test_actions_say_what_is_missing(demo, tmp_path):
             and not app.enabled("auto_align")
             and not app.enabled("register")
         )
-        assert app.apply() is False and app.message == "Load TTTR files first."
+        assert app.apply() is False and app.message == (
+            "Pick photon streams in the Input section first."
+        )
         app.add_paths([str(tmp_path / "notes.txt")])
         assert app.message == "Choose supported TTTR or PTO photon files."
         app.load_files([demo])

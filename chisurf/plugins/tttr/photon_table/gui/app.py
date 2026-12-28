@@ -27,7 +27,7 @@ from chisurf.core.plugin.workspace_input import input_section, spec_for
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
 from chisurf.emtk.idle import RestsWhenIdle
 from chisurf.emtk.jobs import SnapshotJob
-from chisurf.plugins.emtk_layout import action_button, window_size
+from chisurf.plugins.emtk_layout import action_button, tool_header, window_size
 
 from ..core.model import record_kinds
 from .model import PhotonTableViewModel
@@ -74,7 +74,7 @@ class PhotonTableApp(RestsWhenIdle, ImApp):
 
     def __init__(self, model: PhotonTableViewModel | None = None) -> None:
         self.model = model or PhotonTableViewModel()
-        self.job = SnapshotJob(self.model)
+        self.job = SnapshotJob(self.model, stoppable=("load_path",))
         spec = json.loads((HERE / "photon_table_emtk.view.json").read_text(encoding="utf-8"))
         _colour_kind_column(spec)
         self.window_size = window_size(spec, (1100, 720))
@@ -143,22 +143,22 @@ class PhotonTableApp(RestsWhenIdle, ImApp):
 
     # ── windows ────────────────────────────────────────────────────────
     def draw_file(self, box: Any) -> None:
-        """The left window: Load example, Copy, Help, Guide, the Input section and the summary."""
-        draw_sections(self.panels["file"]["sections"][:1], self.model, self.form, titles=False)
-        if action_button("guide"):
-            self.tour.start()
-        self.item_rects["guide"] = im.get_item_rect()
-        im.same_line()
-        if action_button("help"):
-            self.help_window.show()
-        self.item_rects["help"] = im.get_item_rect()
-        im.separator()
+        """The left window: Help, Guide, Load example, the Input section, the summary and Copy."""
+        tool_header(
+            self,
+            example=self.model.load_example,
+            example_tip=tr(
+                "Generate the deterministic demonstration stream (a µs-ALEX measurement with bursts "
+                "on two detectors) in the settings cache, add it to the workspace and show its photons."
+            ),
+            enabled=self.model.enabled("load_example"),
+        )
         draw_sections(self.input_sections, self.model, self.form, titles=False)
         if "workspace_input_rows" in self.form.rects:
             self.item_rects["workspace_input_rows"] = self.form.rects["workspace_input_rows"]
         im.separator()
         x0, y0 = im.get_cursor_screen_pos()
-        draw_sections(self.panels["file"]["sections"][1:], self.model, self.form, titles=False)
+        draw_sections(self.panels["file"]["sections"], self.model, self.form, titles=False)
         x1, y1 = im.get_cursor_screen_pos()
         # the summary block, as a target for the guided tour (an info line records no rect)
         self.item_rects["file_summary"] = (

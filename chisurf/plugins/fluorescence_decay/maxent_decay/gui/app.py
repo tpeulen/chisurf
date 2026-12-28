@@ -20,6 +20,7 @@ from emtk.file_dialog import FileDialog
 from emtk.i18n import mark, tr
 from emtk.view_form import FormState, draw_form
 
+from chisurf.core.support.messages import error_line
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
 from chisurf.emtk.residual_plot import ResidualPlot, Residuals
 from chisurf.plugins.emtk_layout import (
@@ -31,6 +32,7 @@ from chisurf.plugins.emtk_layout import (
     group_by_width,
     labelled,
     layout_spec,
+    tool_header,
     window_size,
 )
 
@@ -120,7 +122,7 @@ class MaxentApp(ImApp):
         try:
             return action()
         except Exception as exc:
-            self.model.status = f"Error: {exc}"
+            self.model.status = error_line(exc)
             return None
 
     def refresh_sources(self):
@@ -163,8 +165,6 @@ class MaxentApp(ImApp):
             "save": self.choose_folder,
             "cancel": self.jobs.cancel,
             "settings": self.open_settings,
-            "help": self.help_window.show,
-            "guide": self.tour.start,
         }
         self.error(actions[key])
         self.tour.notify_used(key)
@@ -183,17 +183,15 @@ class MaxentApp(ImApp):
         idle = self.jobs.process is None and self.dialog is None and not self.edit_settings
         have_data = m.decay is not None
         fret = s.mode == "fret"
-        if action_button(
-            "example",
-            enabled=idle,
-            tooltip=tr(
+        tool_header(
+            self,
+            example=lambda: self.error(self.load_example),
+            example_tip=tr(
                 "Load a seeded bi-exponential decay (1.0 and 4.5 ns, 60:40) and reconstruct its "
                 "lifetime distribution, so the peaks can be checked against the truth."
             ),
-        ):
-            self.error(self.load_example)
-            self.tour.notify_used("load_example")
-        self.item_rects["load_example"] = im.get_item_rect()
+            enabled=idle,
+        )
         self.buttons(
             [
                 {
@@ -245,8 +243,6 @@ class MaxentApp(ImApp):
                     "enabled": idle,
                     "tip": "Inspect and edit the declared preferences as JSON.",
                 },
-                {"label": action_caption("help"), "key": "help", "tip": action_tooltip("help")},
-                {"label": action_caption("guide"), "key": "guide", "tip": action_tooltip("guide")},
             ]
         )
         self.draw_inputs(idle, fret)
@@ -385,7 +381,7 @@ class MaxentApp(ImApp):
         arrays = self.model.arrays()
         if implot.begin_plot("MEM distribution", size=(-1.0, -1.0)):
             implot.setup_axes(
-                "Distance (A)"
+                "Distance (Å)"
                 if self.model.result and "R" in self.model.result
                 else "Lifetime (ns)",
                 tr("Amplitude"),

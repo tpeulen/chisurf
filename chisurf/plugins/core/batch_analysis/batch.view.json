@@ -85,6 +85,7 @@
           "title": "Results",
           "icon": "📊",
           "subtitle": "Per-parameter results of the last run.",
+          "complete_when": {"attr": "has_results", "equals": "True"},
           "sections": [
             {"type": "info", "source": "results_html", "wrap": true}
           ]

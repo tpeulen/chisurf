@@ -90,7 +90,7 @@
             {
               "type": "value",
               "attr": "sim_diffusion",
-              "label": "True D [px²/frame]",
+              "label": "True D (px²/frame)",
               "kind": "float",
               "decimals": 4,
               "minimum": 1e-06,
@@ -122,7 +122,7 @@
             {
               "type": "value",
               "attr": "sim_size",
-              "label": "Field [px]",
+              "label": "Field (px)",
               "kind": "int",
               "minimum": 32,
               "maximum": 2048,
@@ -183,7 +183,7 @@
             {
               "type": "value",
               "attr": "threshold",
-              "label": "Threshold [σ]",
+              "label": "Threshold (σ)",
               "kind": "float",
               "decimals": 2,
               "minimum": 0.5,
@@ -195,7 +195,7 @@
             {
               "type": "value",
               "attr": "min_area",
-              "label": "Min area [px]",
+              "label": "Min area (px)",
               "kind": "int",
               "minimum": 1,
               "maximum": 1000,
@@ -205,7 +205,7 @@
             {
               "type": "value",
               "attr": "min_separation",
-              "label": "Min separation [px]",
+              "label": "Min separation (px)",
               "kind": "float",
               "decimals": 2,
               "minimum": 0.0,
@@ -227,7 +227,7 @@
             {
               "type": "value",
               "attr": "max_distance",
-              "label": "Max step [px]",
+              "label": "Max step (px)",
               "kind": "float",
               "decimals": 2,
               "minimum": 0.1,
@@ -239,7 +239,7 @@
             {
               "type": "value",
               "attr": "max_frame_gap",
-              "label": "Max gap [frames]",
+              "label": "Max gap (frames)",
               "kind": "int",
               "minimum": 0,
               "maximum": 100,
@@ -259,7 +259,7 @@
             {
               "type": "value",
               "attr": "pixel_size",
-              "label": "Pixel size [µm]",
+              "label": "Pixel size (µm)",
               "kind": "float",
               "decimals": 5,
               "minimum": 1e-05,
@@ -271,7 +271,7 @@
             {
               "type": "value",
               "attr": "frame_interval",
-              "label": "Frame interval [s]",
+              "label": "Frame interval (s)",
               "kind": "float",
               "decimals": 6,
               "minimum": 1e-06,
@@ -465,7 +465,7 @@
               },
               {
                 "key": "net",
-                "title": "Net [px]",
+                "title": "Net (px)",
                 "width": 100,
                 "description": "Straight-line distance from the first position to the last. Far larger than sqrt(4·D·T) suggests directed motion — or an identity swap.",
                 "format": "%.2f"

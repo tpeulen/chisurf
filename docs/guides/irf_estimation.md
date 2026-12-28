@@ -153,7 +153,7 @@ What it cannot do:
 :width: 100%
 
 **Load example**: a decay of 1.1 ns (70 %) and 3.9 ns (30 %) behind an IRF of 0.18 ns FWHM at
-0.4 ns. **Est Results** lists both lifetimes with their shares and the background.
+0.4 ns. **Results** lists both lifetimes with their shares and the background.
 ```
 
 The standalone native estimator declares **1100 × 720** pixels on first use.
@@ -169,8 +169,8 @@ The last channels of a short window do not tell it, they still hold fluorescence
 1. Pick the decay in the **Input** section, which lists the decays of the Datasets workspace. Drop a
    file on the ChiSurf window to add one. **Load example** loads a simulated decay with a known IRF.
 2. Check **Time/Channel (ns)**. It comes from the file; a file without a time
-   axis gives 1 ns per channel. The native window lets you correct it, which
-   rescales the lifetime and rate without re-estimating.
+   axis gives 1 ns per channel. You can correct it in the window, which
+   rescales the lifetime and rate without a new estimate.
 3. **🔮 Estimate IRF** runs the tail fit and the Richardson–Lucy deconvolution
    in the background. **📍 Use Range Selection** limits the estimate to the
    green region (drag it in the plot, or type the first and last channel).

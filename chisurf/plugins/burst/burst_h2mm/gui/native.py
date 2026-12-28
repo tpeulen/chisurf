@@ -26,17 +26,19 @@ from chisurf.core.plugin.workspace_input import (
     read_address,
     spec_for,
 )
+from chisurf.core.support.messages import error_line, short_address
 from chisurf.emtk.channel_definition import ChannelDefinitionWidget
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
 from chisurf.emtk.jobs import SnapshotJob
 from chisurf.plugins.emtk_layout import (
     LabelColumn,
     action_caption,
-    action_tooltip,
     button_row,
     cap_widths,
     group_by_width,
     labelled,
+    path_line,
+    tool_header,
     window_size,
 )
 
@@ -278,7 +280,7 @@ class H2mmNativeApp(TourTarget, ImApp):
                 self.save_plot(path)
                 self.model.status_text = f"Plots saved to {path}"
         except Exception as exc:
-            self.model.status_text = f"Error: {exc}"
+            self.model.status_text = error_line(exc)
 
     def save_plot(self, path: str) -> None:
         """Write the result plots (dwell FRET, TDP, model selection, dwell times) of the shown fit as one PNG."""
@@ -342,6 +344,7 @@ class H2mmNativeApp(TourTarget, ImApp):
 
     def _controls(self, box=None) -> None:
         running = self.job.busy
+        tool_header(self)
         self.input_form.rects.clear()
         run = str(self.model.data_folder or "")
         if getattr(self, "pipeline", False):
@@ -357,7 +360,7 @@ class H2mmNativeApp(TourTarget, ImApp):
             im.end_disabled()
             for name, rect in self.input_form.rects.items():
                 self.item_rects[name] = tuple(rect)
-            im.text_wrapped(tr("Burst run: {run}").format(run=run or tr("none picked")))
+            path_line(run, tr("Burst run: {name}"), tr("Burst run: none picked"))
         self.remember("burst_run")
         problem = self.model.can_run()
         has_fit = self.model.bundle is not None
@@ -443,16 +446,6 @@ class H2mmNativeApp(TourTarget, ImApp):
                     "key": "save_settings",
                     "tip": "Write the settings and the detector definition to a JSON file.",
                 },
-                {
-                    "label": action_caption("guide"),
-                    "key": "guide",
-                    "tip": action_tooltip("guide"),
-                },
-                {
-                    "label": action_caption("help"),
-                    "key": "help",
-                    "tip": action_tooltip("help"),
-                },
             ],
             remember=self.remember,
         )
@@ -471,10 +464,6 @@ class H2mmNativeApp(TourTarget, ImApp):
             self.open_dwells_in_ndx()
         elif pressed in self.DIALOGS:
             self.browse(pressed)
-        elif pressed == "guide":
-            self.start_guide()
-        elif pressed == "help":
-            self.show_help()
         if problem and not running:
             im.text_wrapped(problem)
         if running or self.job.progress:
@@ -629,4 +618,4 @@ def receive_bursts(app: H2mmNativeApp, payload: dict) -> None:
         app.model.set_setup(setup)
         app.editor.model.data = copy.deepcopy(app.model.setup)
     app.model.set_run(address)
-    app.model.status_text = f"Burst run: {address}"
+    app.model.status_text = f"Burst run: {short_address(address)}. Press Run."

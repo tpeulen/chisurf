@@ -132,3 +132,19 @@ def test_pto_output_packs_one_container_of_every_source(tmp_path):
     container = pathlib.Path(result.output_paths[0])
     assert container.suffix == ".pto" and container.exists()
     assert len(tttrlib.TTTR(str(container))) == 2 * n, "every photon of both sources"
+
+
+@pytest.mark.skipif(not _PTU.exists(), reason="sample PTU not available")
+def test_a_wrong_input_format_neither_invents_photons_nor_writes_the_wrong_container(tmp_path):
+    """Input format SPC-130 for a PTU file: read as what it is, and the .spc output is an SPC file."""
+    import tttrlib
+
+    from chisurf.plugins.core.formats.staging import names_other_format
+    from chisurf.plugins.tttr.ptu_alex_creator import core
+
+    n = len(tttrlib.TTTR(str(_PTU)))
+    assert core.resolve_filetype("SPC-130", str(_PTU)) == "PTU"
+    assert len(core.load(str(_PTU), "SPC-130")) == n
+    out = tmp_path / "out.spc"
+    core.convert_file(str(_PTU), str(out), 4000, 0, "SPC-130", "SPC-130")
+    assert not names_other_format(out, "SPC-130")

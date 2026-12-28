@@ -35,6 +35,7 @@ from chisurf.plugins.emtk_layout import (
     button_row,
     labelled,
     layout_spec,
+    tool_header,
     window_size,
 )
 from chisurf.plugins.tttr.tttr_splitter.gui.jobs import BackgroundJob
@@ -641,15 +642,14 @@ class HistogramApp(TourTarget, ImApp):
 
     def draw_inputs(self, box):
         self.item_rects.clear()
-        for key, callback in (("guide", self.start_guide), ("help", self.help.show)):
-            if key == "help":
-                im.same_line()
-            pressed = action_button(key)
-            self.remember(key)
-            if pressed:
-                self.tour.notify_used(key)
-                callback()
-        im.separator()
+        tool_header(
+            self,
+            example=self.load_example,
+            example_tip=tr(
+                "Replace queued inputs with a deterministic synthetic PTU in the settings cache: 3000 VV + 1500 VH photons at 32 ps per channel. Press Compute separately; saved setups and measurement files are unchanged."
+            ),
+            enabled=self.fields.enabled("load_example"),
+        )
         im.text_wrapped(self.model.message or "Queue photon files, then Compute.")
         if self.job.running:
             im.text(f"{self.progress[0]}/{self.progress[1]} files")

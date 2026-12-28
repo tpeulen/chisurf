@@ -22,6 +22,7 @@ import numpy as np
 import chisurf.core.fitting
 from chisurf.core.fitting import diagnostics as dg
 from chisurf.core.support.i18n import tr
+from chisurf.core.support.messages import plain_message
 from chisurf.emtk.fit_pages.pages import emtk_notes as N
 from chisurf.emtk.fit_pages.pages import native
 from chisurf.emtk.fit_pages.pages.plotbase import Plot
@@ -222,7 +223,7 @@ class SamplingDiagnosticsPlot(Plot):
 
             open_in_ndx(path)
         except Exception as exc:
-            chisurf.logging.warning(f"Open in ndX: {exc}")
+            chisurf.logging.warning(f"The chain could not be opened in ndX: {plain_message(exc)}")
 
     # -- drawing ------------------------------------------------------------
 

@@ -222,13 +222,13 @@ def test_the_polarization_vectors_toggle(drv):
 
 
 def test_the_slice_choice_changes_the_section_shown(drv):
-    assert "x [nm]" in drv.draw(2).strings and "y [nm]" in drv.painter.strings
+    assert "x (nm)" in drv.draw(2).strings and "y (nm)" in drv.painter.strings
     pick(drv, "slice_plane", "XZ")
-    assert drv.app.slice_plane == "XZ" and "z [nm]" in drv.draw(2).strings
+    assert drv.app.slice_plane == "XZ" and "z (nm)" in drv.draw(2).strings
     assert "XZ" in drv.painter.strings  # the choice shows what is shown
     pick(drv, "slice_plane", "YZ")
     shown = drv.draw(2).strings
-    assert drv.app.slice_plane == "YZ" and "z [nm]" in shown
+    assert drv.app.slice_plane == "YZ" and "z (nm)" in shown
 
 
 # -- computing and its failures ------------------------------------------------------------------------------- #

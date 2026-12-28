@@ -254,7 +254,7 @@ def test_the_save_button_is_greyed_without_a_distribution_and_a_click_then_opens
 
 
 def test_guide_button_starts_the_tour_and_the_tour_card_buttons_work(app):
-    press_text(app, "Guide")
+    press_text(app, "📖  Guide")
     tour = app.kappa2_gui.tour
     assert tour.active
     tour.next()  # step 1 (introduction) -> 2: Load example (the Next button's callback; its click is test_the_tour_next_button_can_be_clicked)
@@ -273,7 +273,7 @@ def test_guide_button_starts_the_tour_and_the_tour_card_buttons_work(app):
 
 def test_the_tour_next_button_can_be_clicked(app):
     tour = app.kappa2_gui.tour
-    press_text(app, "Guide")
+    press_text(app, "📖  Guide")
     draw(app)
     assert not tour.awaiting  # the first step is an introduction
     click(app, text_rect(draw(app), "Next ►"))
@@ -282,7 +282,7 @@ def test_the_tour_next_button_can_be_clicked(app):
 
 def test_the_tour_is_walked_to_the_end_with_the_user_operating_each_highlighted_control(app):
     tour = app.kappa2_gui.tour
-    press_text(app, "Guide")
+    press_text(app, "📖  Guide")
     guard = 0
     while tour.active and guard < 30:
         guard += 1
@@ -310,7 +310,7 @@ def test_the_tour_is_walked_to_the_end_with_the_user_operating_each_highlighted_
 
 
 def test_help_button_opens_the_help_window_whose_buttons_work(app):
-    press_text(app, "Help")
+    press_text(app, "❓  Help")
     window = app.kappa2_gui.help_window
     assert window.open
     painter = draw(app)
@@ -319,13 +319,13 @@ def test_help_button_opens_the_help_window_whose_buttons_work(app):
     click(app, text_rect(painter, "Start Guided Tour"))
     assert not window.open and app.kappa2_gui.tour.active
     app.kappa2_gui.tour.stop()
-    press_text(app, "Help")
+    press_text(app, "❓  Help")
     click(
         app,
         text_rect(draw(app), help_close_caption(), last=True),
     )
     assert not window.open
-    press_text(app, "Help")
+    press_text(app, "❓  Help")
     app.key(keys.KEY_ESCAPE, "")
     draw(app)
     assert not window.open
@@ -337,7 +337,7 @@ def test_help_button_opens_the_help_window_whose_buttons_work(app):
     "the first never fires",
 )
 def test_a_help_section_button_shows_only_that_section(app):
-    press_text(app, "Help")
+    press_text(app, "❓  Help")
     click(app, text_rect(draw(app), "The three models"))
     shown = " ".join(draw(app).strings)
     assert "wobbling" in shown.lower() and "What you need to measure first" not in shown

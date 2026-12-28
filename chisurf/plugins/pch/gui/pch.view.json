@@ -2,10 +2,8 @@
   "window": {"width": 1100, "height": 720},
   "_comment": "Photon counting histogram tool. Drawn by emtk.view_form over PchModel (gui/model.py); the two plots are hand-drawn in gui/app.py.",
   "sections": [
-    {"type": "panel", "title": "Actions", "description": "Load the example, compute and fit the histogram, and export the results.", "sections": [
+    {"type": "panel", "title": "Actions", "description": "Compute and fit the histogram, and export the results.", "sections": [
       {"type": "button_row", "buttons": [
-        {"action": "load_example", "label": "Load example", "icon": "🧪",
-         "description": "Load a simulated photon stream of one diffusing species with a known brightness (3 photons per molecule per 20 µs bin), and set the channel and bin time to match."},
         {"action": "compute", "label": "Compute PCH",
          "role": "primary",
          "description": "Bin the photons of the loaded file into counting intervals and histogram the counts per bin."},

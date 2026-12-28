@@ -26,7 +26,7 @@ PTU = REPO / "test" / "data" / "clsm" / "Leica_SP5.ptu"
 def file_cells():
     """The results row of PTU as the table prints it, read straight from the file.
 
-    One channel holding every routing channel: photons = stream length, time = last
+    One channel holding every routing channel: photons = events that are no marker of the scan, time = last
     macro time x the header's macro-time resolution, rate = photons / time.
     """
     import tttrlib
@@ -146,14 +146,16 @@ def test_clear_button_empties_the_queue_and_the_results(ui, monkeypatch, folder)
 # -- Calculate, Save, Stop ----------------------------------------------------------------------------------
 def test_calculate_button_fills_the_table_and_the_plot_with_the_files_row(ui, monkeypatch, folder):
     real_state(ui, monkeypatch, folder)
-    assert ui.drawn("press Calculate to draw the count rates")
+    assert ui.drawn("Press Calculate to draw the count rates.")
     ui.click("Calculate")
     settle(ui)
     cells = file_cells()
     assert ui.app.tool._model.results_rows()[0]["photons"] == int(cells[3])
     for cell in cells:
         assert ui.drawn(cell), cell
-    assert not ui.drawn("press Calculate to draw the count rates") and ui.drawn("Analyzed 1 files.")
+    assert not ui.drawn("Press Calculate to draw the count rates.") and ui.drawn(
+        "Analyzed 1 files."
+    )
 
 
 def test_calculate_without_files_says_so(ui):

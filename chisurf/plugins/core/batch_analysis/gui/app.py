@@ -22,7 +22,7 @@ from emtk.file_dialog import FileDialog
 from emtk.view_form import FormState, draw_sections
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
-from chisurf.plugins.emtk_layout import action_button, button_row, icon_label, window_size
+from chisurf.plugins.emtk_layout import button_row, icon_label, tool_header, window_size
 from chisurf.plugins.emtk_wizard import draw_steps
 
 from .model import BatchModel
@@ -134,17 +134,11 @@ class BatchAnalysisApp(ImApp):
 
     # -- windows ------------------------------------------------------------------------------------ #
     def draw_steps(self, box: Any = None) -> None:
-        """The navigation list, the Back / Next / Finish bar and Help / Guide."""
+        """Help and Guide, the navigation list, the Back / Next / Finish bar."""
+        tool_header(self)
         draw_steps(self.model, self.item_rects, on_pick=self._picked_step)
         im.separator()
         draw_sections(self.panels["navigation"]["sections"], self.model, self.form, titles=False)
-        if action_button("help"):
-            self.help_window.show()
-        self.item_rects["help"] = im.get_item_rect()
-        im.same_line()
-        if action_button("guide"):
-            self.tour.start()
-        self.item_rects["guide"] = im.get_item_rect()
 
     def _picked_step(self, index: int) -> None:
         """A click on the step list: a tour waiting for it goes on."""

@@ -5,6 +5,7 @@ from typing import Any, TypeVar
 
 import numpy as np
 
+from chisurf.core.fitting.fit_labels import model_label
 from chisurf.core.math.optimization import OptimizationCancelled
 from chisurf.server.jobs import JobManager
 from chisurf.server.services import (
@@ -86,7 +87,7 @@ def _fit_model_payload(
     if model is None:
         return {}
     return {
-        "name": str(getattr(model, "name", "") or ""),
+        "name": model_label(model),
         "n_points": _safe_n_points(fit) if n_points is None else n_points,
         "n_free": _safe_n_free(fit) if n_free is None else n_free,
         "chi2r": _safe_chi2r(fit) if chi2r is None else chi2r,
@@ -132,7 +133,7 @@ def _fit_dto(fit: Any, index: int, *, detailed: bool = False) -> dict[str, Any]:
         "n_free": n_free,
         "dataset_name": str(getattr(getattr(fit, "data", None), "name", "") or ""),
         "dataset_uid": str(getattr(getattr(fit, "data", None), "unique_identifier", "") or ""),
-        "model_name": str(getattr(getattr(fit, "model", None), "name", "") or ""),
+        "model_name": model_label(getattr(fit, "model", None)),
         "parameter_count": parameter_count,
         "data": _fit_data_payload(fit),
         "model": _fit_model_payload(

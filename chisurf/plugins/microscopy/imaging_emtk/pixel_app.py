@@ -14,7 +14,7 @@ from typing import Any
 from emtk import im
 from emtk.i18n import tr
 
-from chisurf.plugins.emtk_layout import layout_spec
+from chisurf.plugins.emtk_layout import begin_with_margin, layout_spec
 
 from .app_base import ImagingToolApp
 from .editors import DetectorEditorMixin, PlaneMixin
@@ -27,9 +27,10 @@ NDX_BAR = 40.0
 class PixelToolApp(DetectorEditorMixin, PlaneMixin, ImagingToolApp):
     """Base of the per-pixel map apps; subclasses name their spec, layout and hub role."""
 
-    #: the role the imaging hub knows this tool by (``advance_from(ROLE)``)
+    #: the role the imaging hub knows this tool by
     ROLE = ""
     CANCELLABLE = True
+    STOPPABLE = ()  # its own Cancel ends the calculation at a checkpoint
     #: show the shared detector editor as a window (the tools compute one map set per detector window)
     DETECTOR_EDITOR = True
     DIALOGS = {
@@ -80,8 +81,6 @@ class PixelToolApp(DetectorEditorMixin, PlaneMixin, ImagingToolApp):
             t for t, w in self.windows.items() if w.get("dock") == "views" and t != "Detectors"
         ) + (("Detectors",) if self.editor is not None or self.DETECTOR_EDITOR else ())
         model.view_tab = model.tab_titles_list[0] if model.tab_titles_list else ""
-        model.has_host = coordinator is not None
-        model.next_callback = self.next_step
         model.pipeline_sink = model.pipeline_sink if callable(model.pipeline_sink) else None
         if self.DETECTOR_EDITOR:
             self._make_editor()
@@ -134,15 +133,13 @@ class PixelToolApp(DetectorEditorMixin, PlaneMixin, ImagingToolApp):
         if "pipeline" in pending:
             self.apply_pipeline_context(pending["pipeline"])
 
-    def next_step(self) -> None:
-        """Remember the source and the HDF5 and advance the pipeline."""
-        if self.coordinator is None:
-            self.model.status_line = "Open this tool inside the Imaging Tools pipeline to use Next."
-            return
-        self.coordinator.set_pipeline(
-            source=self.model.filename or None, hdf5=self.model.pipeline_hdf5 or None
-        )
-        self.coordinator.advance_from(self.ROLE)
+    def leave_step(self, forward: bool = False) -> str:
+        """The workflow goes on (*forward*): this tool's photon file and HDF5 are the next steps'."""
+        if forward and self.coordinator is not None:
+            self.coordinator.set_pipeline(
+                source=self.model.filename or None, hdf5=self.model.pipeline_hdf5 or None
+            )
+        return ""
 
     def export_settings(self) -> dict:
         state = self.model.export_settings()
@@ -228,7 +225,7 @@ class PixelToolApp(DetectorEditorMixin, PlaneMixin, ImagingToolApp):
             x, y, w, h = box
             im.set_next_window_pos((x, y), im.Cond.ALWAYS)
             im.set_next_window_size((w, NDX_BAR), im.Cond.ALWAYS)
-            if im.begin(f"{self.TITLE} navigation", flags=im.WindowFlags.NO_TITLE_BAR):
+            if begin_with_margin(f"{self.TITLE} navigation", flags=im.WindowFlags.NO_TITLE_BAR):
                 if im.button(tr("Back to the maps")):
                     self.view_ndx = False
                 im.set_item_tooltip(tr("Return to the maps; ndX keeps its selection."))

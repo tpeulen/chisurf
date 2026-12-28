@@ -16,8 +16,8 @@
           "update_call": "update_spectrum",
           "height": 120,
           "columns": [
-            {"key": "amp", "label": "Amp", "description": "Amplitude (relative weight) of this lifetime component."},
-            {"key": "tau", "label": "τ", "description": "Fluorescence lifetime in nanoseconds."}
+            {"key": "amp", "label": "Amplitude", "description": "Amplitude (relative weight) of this lifetime component."},
+            {"key": "tau", "label": "τ (ns)", "description": "Fluorescence lifetime in nanoseconds."}
           ]
         },
         {
@@ -36,7 +36,7 @@
       "n_col": 2,
       "sections": [
         {"type": "value", "attr": "n_bins", "label": "Bins", "kind": "int", "minimum": 2, "maximum": 65535, "description": "Number of micro-time (TAC) bins in the decay histogram."},
-        {"type": "value", "attr": "bin_width", "label": "Δt", "kind": "float", "minimum": 0.0001, "maximum": 100.0, "decimals": 4, "description": "Micro-time bin width in nanoseconds."},
+        {"type": "value", "attr": "bin_width", "label": "Bin width Δt (ns)", "kind": "float", "minimum": 0.0001, "maximum": 100.0, "decimals": 4, "description": "Micro-time bin width in nanoseconds."},
         {"type": "value", "attr": "start_bin", "label": "Start", "kind": "int", "minimum": 0, "maximum": 65535, "description": "Bin index where the ideal decay begins (prompt offset)."}
       ]
     },
@@ -98,7 +98,7 @@
           "height": 90,
           "columns": [
             {"key": "b", "label": "b", "description": "Amplitude of this rotational correlation component. The b amplitudes sum to the fundamental anisotropy r0."},
-            {"key": "rho", "label": "ρ", "description": "Rotational correlation time in nanoseconds. r(t) = Σ bᵢ exp(−t/ρᵢ)."}
+            {"key": "rho", "label": "ρ (ns)", "description": "Rotational correlation time in nanoseconds. r(t) = Σ bᵢ exp(−t/ρᵢ)."}
           ]
         },
         {

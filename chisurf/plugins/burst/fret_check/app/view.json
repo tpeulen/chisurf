@@ -38,18 +38,6 @@
                             "label": "Analyse",
                             "description": "Run the burst search and the quality check again with the current settings.",
                             "role": "primary"
-                        },
-                        {
-                            "action": "show_help",
-                            "label": "Help",
-                            "description": "Open the help for this window.",
-                            "icon": "❓"
-                        },
-                        {
-                            "action": "start_guide",
-                            "label": "Guide",
-                            "description": "Start a step-by-step tour that points at the real controls.",
-                            "icon": "📖"
                         }
                     ]
                 },

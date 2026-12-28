@@ -72,7 +72,7 @@ class BvaViewModel(WindowsPreflightMixin):
         self.df: Any | None = None
         self.burst_df: Any | None = None
         self.tttrs: Any | None = None
-        self.status_text: str = "Ready"
+        self.status_text: str = "Pick a burst run, then press Run."
         self.is_running: bool = False
         #: A run was skipped as unchanged: Restart is what recomputes it.
         self.restart_attention: bool = False

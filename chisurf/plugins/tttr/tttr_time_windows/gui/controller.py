@@ -195,8 +195,10 @@ class TimeWindowController(WorkspaceInputMixin):
             out_dir = metadata.get("output_dir")
             if out_dir:
                 self.output_dir_text = str(out_dir)
+            where = out_dir or "each measurement's .pto container"
             self._log(
-                f"Done: {len(files)} file(s), {metadata.get('total_windows', 0)} total windows. Output: {out_dir}"
+                f"Done: {len(files)} file(s), {metadata.get('total_windows', 0)} windows. "
+                f"Written to {where}."
             )
             for path, count in result.get("n_windows", {}).items():
                 self._log(f"  {Path(path).name}: {count} windows")

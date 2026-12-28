@@ -175,14 +175,13 @@ class ColocModel(WindowsPreflightMixin, EmtkModelMixin, ColocViewModel):
     def cancel(self) -> None:
         pass
 
-    def enabled(self, name: str) -> bool:
-        if self.busy:
-            return False
-        if name in ("run_coloc", "estimate_background"):
-            return bool(self.filename)
-        if name == "request_export":
-            return bool(self._metrics)
-        return True
+    def disabled_reason(self, name: str) -> str:
+        """Why the action *name* cannot be used yet ('' when it can)."""
+        if name in ("run_coloc", "estimate_background") and not self.filename:
+            return "Pick an image in the Input section first."
+        if name == "request_export" and not self._metrics:
+            return "Press Run first."
+        return ""
 
     # -- the file --------------------------------------------------------------------------- #
     def open_file(self) -> None:
