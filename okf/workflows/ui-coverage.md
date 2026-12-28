@@ -274,6 +274,9 @@ What the pictures showed that no test had noticed:
 |---|---|
 | Imaging Tools: the example and every PTU image were "not a photon file", because the unsaved setup says SPC-130; read with that format a PTU file gave photons nobody measured, without an error | 7b743090d |
 | Imaging Tools: a picked image went back and forth between the Browser and the collection until Python's recursion limit | 7b743090d |
+| Burst Analysis with a setup of one colour (its own example): 2CDE ran on channels 1 and 9, which the setup does not name, and stored the values; kinetics kept the same channels, H2MM took the donor twice | e3e7824d3 |
+| No measurement could be added to a burst workflow while the configured MMFDB database was absent | 38843d1ec |
+| ALEX creator: a PTU file declared as SPC-130 was read as such, and an .spc output got the PTU header | 2b7fbc299 |
 | ebFRET computed only while the mouse moved | 622763417 |
 | TTTR time windows accepted a folder named "None" | 09f17ec60 |
 | The fit windows laid their legend on the box with the fit statistics | 0bf57c5aa |
