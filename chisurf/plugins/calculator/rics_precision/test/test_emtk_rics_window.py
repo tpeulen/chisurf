@@ -317,12 +317,12 @@ def test_draws_empty_populated_and_failed(app, size):
     assert app.model.status in painter.strings  # the initial hint
     assert "Dwell [µs]" in painter.strings  # the table header, no rows
     _small(app)
+    rows, status, _csv = expected(app.model)
     app.predict()
     _settle(app)
     painter = _draw(app, size)
-    assert (
-        "7.3 % error (usable)" in " ".join(painter.strings) and "314.8" in painter.strings
-    )  # the verdict may wrap
+    assert status in " ".join(painter.strings)  # the verdict may wrap
+    assert rows[0]["error"] in painter.strings
     app.model.nx = app.model.ny = 8
     app.model.n_lags = 15
     app.predict()

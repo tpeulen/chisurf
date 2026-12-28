@@ -109,7 +109,7 @@ def _gui_sources(plugin: dict) -> list[pathlib.Path]:
 
     def inside(f: pathlib.Path) -> bool:
         try:
-            return "/test" not in str(f.relative_to(root))
+            return "/test" not in f.relative_to(root).as_posix()
         except ValueError:  # entry module outside the plugin dir (shared app)
             return True
 

@@ -46,7 +46,7 @@ def test_client_analyze_files_passes_detector_setup_context() -> None:
     assert fake.calls[0][1]["filetype"] == "SPC-130"
     assert fake.calls[0][1]["windows"] == {"prompt": [0, 2048]}
     assert fake.calls[0][1]["detectors"] == {"G|G": {"chs": [0, 8]}}
-    assert fake.calls[0][1]["output_dir"] == "burstwise_All 0.2000#60/bi4_bur"
+    assert Path(str(fake.calls[0][1]["output_dir"])) == Path("burstwise_All 0.2000#60/bi4_bur")
     assert fake.calls[0][1]["legacy_output"] is True
     assert fake.calls[0][1]["legacy_output_folder_name"] == "burstwise_All 0.2000#60"
     assert fake.calls[0][1]["selected_setup"] == "Test"

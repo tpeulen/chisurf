@@ -21,6 +21,23 @@ SIZE = (1200, 800)
 SMALL = (800, 600)
 
 
+def joined_clip(previous, rect, string, clip):
+    """The clip of a text that is drawn in two halves, or ``None`` when these are two texts.
+
+    emtk draws the value of a slider twice, once over the filled part and once beside it, each in
+    the colour that can be read there and under a clip of its own. *previous* is the last recorded
+    ``(rect, string, clip, need)``.
+    """
+    if previous is None or previous[2] is None or clip is None:
+        return None
+    if previous[0] != rect or previous[1] != string:
+        return None
+    (ax0, ay0, ax1, ay1), (bx0, by0, bx1, by1) = previous[2], clip
+    if (ay0, ay1) != (by0, by1) or max(ax0, bx0) > min(ax1, bx1) + 1.0:
+        return None
+    return (min(ax0, bx0), ay0, max(ax1, bx1), ay1)
+
+
 class Driver:
     """Draw an app at a size and operate it with simulated pointer and keyboard events."""
 

@@ -59,3 +59,23 @@ def test_system_info_lines_includes_gpu():
     assert any(line.startswith("OS: ") for line in lines)
     if platform.system() == "Darwin":
         assert any(line.startswith("GPU: ") for line in lines)
+
+
+@pytest.mark.parametrize(
+    "answer, name",
+    [
+        ('"IOClass" = "AGXAcceleratorG14X"\n "model" = "Apple M2 Pro"', "Apple M2 Pro"),
+        ('"IOClass" = "AppleParavirtGPU"\n "SurfaceList" = ()', "AppleParavirtGPU"),
+    ],
+)
+def test_a_mac_names_its_card_by_model_or_by_driver(monkeypatch, answer, name):
+    from types import SimpleNamespace
+
+    from chisurf.core import system_info
+
+    monkeypatch.setattr(system_info, "_GPU_CACHE", {"ts": 0.0, "usage": None, "model": None})
+    monkeypatch.setattr(system_info.platform, "system", lambda: "Darwin")
+    monkeypatch.setattr(
+        system_info.subprocess, "run", lambda *a, **k: SimpleNamespace(stdout=answer)
+    )
+    assert system_info.gpu_device_name() == name

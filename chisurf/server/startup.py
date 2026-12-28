@@ -11,8 +11,12 @@ _LOG = logging.getLogger("chisurf.server.startup")
 
 
 def _read_available_stderr(proc: subprocess.Popen[Any], limit: int) -> bytes:
-    """Read currently available stderr without blocking."""
-    if proc.stderr is None:
+    """Read currently available stderr without blocking.
+
+    Nothing on Windows, whose ``select`` takes sockets only; the caller reads what is left once
+    the process has ended.
+    """
+    if proc.stderr is None or os.name == "nt":
         return b""
     selector = selectors.DefaultSelector()
     selector.register(proc.stderr, selectors.EVENT_READ)

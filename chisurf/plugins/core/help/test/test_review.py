@@ -72,7 +72,7 @@ def test_editing_a_reviewed_page_makes_it_stale(manual):
 def test_reformatting_line_endings_does_not_make_a_page_stale(manual):
     path = _page(manual, text="Title\n=====\n\nBody.\n")
     review.set_status(path, review.STATUS_REVIEWED)
-    path.write_text("Title\r\n=====\r\n\r\nBody.\r\n", encoding="utf-8")
+    path.write_bytes(b"Title\r\n=====\r\n\r\nBody.\r\n")
     assert review.status_of(path).status == review.STATUS_REVIEWED
 
 

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import sqlite3
 import tempfile
 from pathlib import Path
@@ -23,6 +24,7 @@ def mem_db():
 def mini_spectra_db():
     """Create a minimal spectra.db-like database for import testing."""
     fd, path = tempfile.mkstemp(suffix=".db")
+    os.close(fd)
     conn = sqlite3.connect(path)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA journal_mode=WAL")

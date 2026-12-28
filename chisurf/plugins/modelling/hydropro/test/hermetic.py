@@ -11,6 +11,7 @@ from __future__ import annotations
 import hashlib
 import os
 import shutil
+import sys
 from pathlib import Path
 
 from chisurf.plugins.emtk_hermetic import REAL_CHISURF, REAL_HOME, snapshot
@@ -68,10 +69,19 @@ class RealState:
 
 
 def install_fake_exe(folder: Path, name: str = "hydropro10.exe") -> Path:
-    """Copy the fake executable into *folder* under *name* (the name decides HYDROPRO vs HYDRO++); returns its path."""
+    """Copy the fake executable into *folder* under *name* (the name decides HYDROPRO vs HYDRO++); returns its path.
+
+    Windows starts neither a shell script nor a file that is called ``.exe`` and is none: there a
+    ``.cmd`` of that name starts the same stand-in written in Python.
+    """
     folder.mkdir(parents=True, exist_ok=True)
     target = folder / name
-    target.write_bytes(FAKE_EXE.read_bytes())
+    if sys.platform == "win32":
+        target = target.with_suffix(".cmd")
+        target.write_text(f'@"{sys.executable}" "%~dp0fake_hydro.py"\n', encoding="utf-8")
+        shutil.copyfile(DATA / "fake_hydro.py", folder / "fake_hydro.py")
+    else:
+        target.write_bytes(FAKE_EXE.read_bytes())
     target.chmod(0o755)
     shutil.copytree(
         RECORDED, folder / "recorded", dirs_exist_ok=True

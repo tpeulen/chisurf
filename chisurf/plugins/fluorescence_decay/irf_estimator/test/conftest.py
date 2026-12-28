@@ -5,7 +5,7 @@ import pytest
 from test.gui.curve_workspace import workspace_restored  # noqa: F401
 
 
-@pytest.fixture(autouse=True, scope="session")
+@pytest.fixture(autouse=True, scope="module")
 def _advanced():
     """The window opens Simple (the source and the estimate); these tests drive every setting,
     so they start in Advanced. The Simple view is ``test_reference_source.py``'s."""

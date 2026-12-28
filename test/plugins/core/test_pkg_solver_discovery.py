@@ -9,6 +9,16 @@ from chisurf.plugins.core.updater.updater import (
 )
 
 
+def _solver(prefix, name):
+    """An executable solver where conda-forge puts it into the environment *prefix*."""
+    windows = sys.platform == "win32"
+    path = prefix / ("Library/bin" if windows else "bin") / (name + ".exe" * windows)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("#!/bin/sh\n")
+    path.chmod(0o755)
+    return path
+
+
 def test_normalize_list_results_micromamba_format():
     payload = {
         "log_history": [],
@@ -56,10 +66,7 @@ def test_pkg_exe_discovery_real_or_fallback():
 
 
 def test_pkg_exe_prefers_micromamba_when_present(tmp_path):
-    fake_micro = tmp_path / "bin" / "micromamba"
-    fake_micro.parent.mkdir(parents=True, exist_ok=True)
-    fake_micro.write_text("#!/bin/sh\n")
-    fake_micro.chmod(0o755)
+    fake_micro = _solver(tmp_path, "micromamba")
 
     pm = PackageManager()
     with patch("sys.prefix", str(tmp_path)):
@@ -70,10 +77,7 @@ def test_pkg_exe_prefers_micromamba_when_present(tmp_path):
 
 
 def test_pkg_exe_falls_back_to_mamba_when_micromamba_missing(tmp_path):
-    fake_mamba = tmp_path / "bin" / "mamba"
-    fake_mamba.parent.mkdir(parents=True, exist_ok=True)
-    fake_mamba.write_text("#!/bin/sh\n")
-    fake_mamba.chmod(0o755)
+    fake_mamba = _solver(tmp_path, "mamba")
 
     pm = PackageManager()
     with patch("sys.prefix", str(tmp_path)):
@@ -86,10 +90,7 @@ def test_pkg_exe_falls_back_to_mamba_when_micromamba_missing(tmp_path):
 
 
 def test_conda_manager_discovers_micromamba_or_falls_back(tmp_path):
-    fake_micro = tmp_path / "bin" / "micromamba"
-    fake_micro.parent.mkdir(parents=True, exist_ok=True)
-    fake_micro.write_text("#!/bin/sh\n")
-    fake_micro.chmod(0o755)
+    fake_micro = _solver(tmp_path, "micromamba")
 
     with patch("sys.prefix", str(tmp_path)):
         # No PATH: a micromamba installed on this machine is found first, and rightly so.

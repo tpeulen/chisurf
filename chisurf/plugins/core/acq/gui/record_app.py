@@ -2185,7 +2185,6 @@ class RecordModel(
     def reveal_saved(self) -> None:
         """Show the recording in the system's file browser."""
         import subprocess
-        import sys
 
         path = self.saved_path
         if path is None or not path.exists():
@@ -3497,18 +3496,15 @@ class RecordApp(ImApp):
 
         self.settings_panel = SettingsPanel(self.model, self)
         self.phacq_settings = self.settings_panel
-        from chisurf.plugins.core.acq.gui.video_panel import VideoPanel
+        from chisurf.plugins.core.acq.gui.video_panel import VideoPanel, default_camera
 
         self.video = VideoPanel()
-        if sys.platform.startswith("win"):
-            self.video.address = "0"
-            self.video.connect()
-        else:
-            # Do not probe an unspecified camera. Restored camera settings are
-            # connected once on the next frame, after the saved address is adopted.
-            self.video.address = ""
+        # A camera is connected once, on the next frame: by then a saved address has replaced the
+        # default one. An unspecified camera is not probed.
+        self.video.address = default_camera()
+        self._video_auto_connect_pending = bool(self.video.address)
+        if not self.video.address:
             self.video.status = "Camera unavailable: configure a source (right-click)."
-        self._video_auto_connect_pending = False
         self.video.photon_context = lambda: (
             str(self.model.saved_path or "") if self.model.running else ""
         )

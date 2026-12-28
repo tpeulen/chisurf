@@ -48,6 +48,7 @@ def persist_burst_selection(
     from ndxplorer.io.container import open_container, software
     from ndxplorer.io.session_io import _jsonable, table_identity
 
+    from chisurf.plugins.core.formats.address import join_address
     from chisurf.plugins.core.formats.analysis_path import split_container_path
 
     model = app.model
@@ -60,7 +61,7 @@ def persist_burst_selection(
     source = source if source is not None else model.source
     provenance = getattr(source, "provenance", None) or {}
     if container is not None and not run and provenance.get("run"):
-        source_address = str(container / str(provenance["run"]))
+        source_address = join_address(container, str(provenance["run"]))
         container, run = split_container_path(source_address)
     if not run:
         raise ValueError("A specific burst run is required to save this selection")

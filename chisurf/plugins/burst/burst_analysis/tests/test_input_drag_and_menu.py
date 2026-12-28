@@ -7,6 +7,8 @@ tool*.
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from emtk.events import LEFT_BUTTON, RIGHT_BUTTON
 from emtk.testing import Driver
 
@@ -56,4 +58,4 @@ def test_a_workspace_row_dragged_down_or_added_from_its_menu_is_taken(hub, files
     drv.frame(2)
     drv.click("Add to this tool")
     drv.frame(3)
-    assert sorted(p.rsplit("/", 1)[-1] for p in taken()) == sorted(f.name for f in files)
+    assert sorted(Path(p).name for p in taken()) == sorted(f.name for f in files)

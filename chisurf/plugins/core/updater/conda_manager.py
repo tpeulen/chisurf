@@ -170,7 +170,7 @@ class CondaManager:
                 if base and base not in prefixes:
                     prefixes.append(base)
 
-        subdirs = ["Scripts", "bin", "condabin", ""]
+        subdirs = ["Scripts", os.path.join("Library", "bin"), "bin", "condabin", ""]
         for p in prefixes:
             if not p or not os.path.isdir(p):
                 continue
