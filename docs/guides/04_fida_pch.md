@@ -33,16 +33,34 @@ complex unit circle, inverse-FFT). This handles arbitrary (non-Gaussian)
 detection volumes and multiple species cleanly, recovering each species'
 brightness $q$ and mean number $N$ (in the volume the profile covers, see [below](#which-number-is-n)).
 
+:::{admonition} At a glance
+:class: tip
+**Aim.** The brightness of a molecule (counts per bin) and the mean number of
+molecules in the focus, for one or more species, from the histogram of the
+photon counts per time bin.
+
+**Data.** A photon file of a solution measurement and the routing channels of
+the detector. Without a file of your own: **Load example** in the PCH tool
+writes a simulated photon stream of one species.
+
+**Time.** About 10 minutes.
+
+**Result.** For the example the numbers are given in
+[Check your result](#check-your-result).
+:::
+
 ## In ChiSurf
 
 There are two GUI routes, and only one of them is FIDA.
 
 ### The PCH tool (classical PCH, not FIDA)
 
-*Spectroscopy:Single-Molecule:PCH* (`chisurf/plugins/pch/`) bins a TTTR
+**Spectroscopy → Correlation → PCH** (`chisurf/plugins/pch/`) bins a photon
 stream and fits the multi-species PCH of {cite}`chen1999` — a 3-D Gaussian
-volume, no brightness profile. **Load TTTR** → set **Channels**, **Bin Time**
-and the **Micro Time** window → **Compute PCH** draws the intensity trace (top)
+volume, no brightness profile. Drop a photon file on the ChiSurf window and pick
+it in the **Input** section of the tool, or press **Load example**. Set
+**Channels**, **Bin time** and the **Micro time** … **to** gate. **Compute PCH**
+draws the intensity trace (top)
 and the histogram (bottom); **Components** and the ε/⟨N⟩ start values (one
 table row per species, double click a cell to edit) set the fit, the two
 vertical lines on the histogram the fit range, and **Fit Model** runs it. In
@@ -58,7 +76,7 @@ The PCH tool on `test/data/tttr/BH/132/BH_SPC132.spc`, the `G|G` detector
 is single-molecule bursts on a nearly empty focus.
 ```
 
-The default **Channels** is `0,2` and **Bin Time** 100 µs; set the channels to
+The default **Channels** is `0,2` and **Bin time** 100 µs; set the channels to
 your detectors. The fit weights each bin by the Poisson error of its count
 (√counts) over the populated bins of the range, so χ²ᵣ reads as usual: on the
 data of {numref}`fig-pch-tool` one component gives ε = 0.308, ⟨N⟩ = 1.92 and
@@ -151,6 +169,24 @@ extra width beyond Poisson is exactly the brightness information FIDA extracts.
 
 FIDA photon-counting histograms.
 ```
+
+## Check your result
+
+In the PCH tool press **Load example**. It writes a photon stream of 200,000
+photons of one species that diffuses through a Gaussian focus, and sets
+**Channels** to 0 and **Bin time** to 20 µs. A molecule at the centre of the
+focus gives 150 photons per millisecond, that is $\varepsilon$ = 3.0 counts per
+bin. Press **Compute PCH** (1,037,727 bins, counts 0 to 11 per bin), then
+**Fit Model**:
+
+| **Components** | Result | $\chi^2_r$ |
+|---|---|---|
+| 1 | ε = 2.87, ⟨N⟩ = 0.428 | 1.81 |
+| 2 | ε = 2.92 (92 %) and 2.09 (8 %), ⟨N⟩ = 0.397 and 0.034 | 2.22 |
+
+One component returns 2.87 for the simulated 3.0, 4 % low. A second component
+does not improve the fit: $\chi^2$ falls from 18.1 to 17.8 for two more
+parameters, so $\chi^2_r$ rises. That is how a histogram of one species reads.
 
 ## See also
 

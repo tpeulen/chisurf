@@ -17,6 +17,21 @@ For what the curve means and how its error bars are estimated, see
 {ref}`concept-fcs-error-bars`. Fitting the result is
 {doc}`09_diffusion_fcs`.
 
+:::{admonition} At a glance
+:class: tip
+**Aim.** A correlation curve with error bars from a photon file, saved as a
+`.cor` file that the FCS fit reads.
+
+**Data.** One or more photon files and the routing channels of the detectors.
+Without a file of your own: **Load example** at the top left of the window adds
+a simulated measurement.
+
+**Time.** About 10 minutes.
+
+**Result.** For the example the numbers are given in
+[Check your result](#check-your-result).
+:::
+
 ## Open the tool
 
 **Spectroscopy → Correlation → FCS**. The window is a left rail holding the
@@ -248,7 +263,7 @@ The chunks arrive here directly; **📂 Open folder…** instead loads a folder 
 :name: fig-fcs-toolbox-merger
 :width: 100%
 
-Six repeats produced from the measured BH132 fixture, with the third excluded;
+Six repeats produced from the measured file `BH_SPC132.spc`, with the third excluded;
 the merger averages the remaining five. Both standalone merger plots
 and the workflow's Correlator view label lag time in ms.
 ```
@@ -472,6 +487,35 @@ strip them.
 
 **Check the convention before comparing amplitudes.** $G(0)-1$ and $G(0)$
 differ by one; $N = 1/(G(0)-1)$ on one and $N = 1/G(0)$ on the other.
+
+## Check your result
+
+**Load example** adds a simulated measurement of 5 s. Molecules cross the focus
+at random, 1000 per second. Each crossing gives 30 photons on average, spread in
+time as a Gaussian with a standard deviation $\sigma$ = 0.25 ms. The background
+is 1000 counts per second. For this stream the correlation is known:
+
+$$
+G(\tau) = 1 + 1.057\,\exp\!\left(-\frac{\tau^2}{4\sigma^2}\right) .
+$$
+
+Press **Run remaining** with the settings as they come (**Channels A** and
+**Channels B** empty, **Bins per cascade** 9, **Cascades** 20, **Splits** 6).
+The status line reads *6 chunk(s) correlated.*, and the FCS Merger lists six
+curves. Their mean, with the standard error of the six:
+
+| Lag (ms) | $G$ of the merged curve | Expected |
+|---|---|---|
+| 0.01 | 2.08 ± 0.05 | 2.06 |
+| 0.1 | 2.00 ± 0.02 | 2.02 |
+| 0.42 | 1.50 ± 0.02 | 1.52 |
+| 1 | 1.01 ± 0.01 | 1.02 |
+| 10 | 1.00 ± 0.01 | 1.00 |
+
+The curve falls to half of its amplitude at 0.43 ms (expected
+$2\sigma\sqrt{\ln 2}$ = 0.42 ms). The amplitude 1.057 is
+$\nu n^2 / \bigl(2\sigma\sqrt{\pi}\,(\nu n + b)^2\bigr)$ with the rate of crossings
+$\nu$ = 1000 s⁻¹, $n$ = 30 photons per crossing and the background $b$ = 1000 s⁻¹.
 
 ## See also
 
