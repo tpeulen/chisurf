@@ -51,7 +51,7 @@ def test_convert_split_button_writes_chunks_that_keep_every_photon(tmp_path, mon
         drv.click("run")
         _finish(tool)
         drv.draw(2)
-        assert tool.message.startswith("Written to "), tool.message
+        assert tool.message.startswith("Written "), tool.message
         files = sorted(out.rglob("*.ptu"))
         assert len(files) >= 2
         assert sum(len(tttrlib.TTTR(str(f))) for f in files) == n

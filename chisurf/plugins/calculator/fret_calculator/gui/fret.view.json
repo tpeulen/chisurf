@@ -24,7 +24,7 @@
          "decimals": 6, "minimum": 0.0, "maximum": 1.0, "call": "from_efficiency",
          "description": "FRET efficiency. Editable input that back-computes the distance."},
         {"type": "value", "attr": "kFRET", "label": "kFRET", "kind": "float", "style": "spin",
-         "decimals": 6, "minimum": 0.0, "maximum": 9999.0, "call": "from_rate",
+         "decimals": 6, "minimum": 0.0, "maximum": 9999.0, "suffix": " 1/ns", "call": "from_rate",
          "description": "FRET rate constant. Editable input that back-computes the distance."},
         {"type": "value", "attr": "sigma", "label": "σ", "kind": "float", "style": "spin",
          "decimals": 2, "minimum": 0.1, "maximum": 999.0, "suffix": " Å", "call": "compute_forward",
