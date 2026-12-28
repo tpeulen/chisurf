@@ -206,3 +206,35 @@ def test_reaction_model_autoscale_matches_the_data_integral():
     assert np.sum(np.asarray(model.y)[lo:hi]) == pytest.approx(
         np.sum(np.asarray(fit.data.y)[lo:hi]), rel=1e-6
     )
+
+
+def test_the_reaction_starts_at_the_time_of_mixing():
+    """A <=> B has a closed solution; the first point need not be the moment of mixing."""
+    fit = _make_fit()
+    model = fit.model
+    k_ab, k_ba = 1.0, 0.1  # the default scheme, brightness 1 and 0.5
+
+    def exact(since_mixing):
+        k, s = k_ab + k_ba, np.maximum(since_mixing, 0.0)
+        b = k_ab / k * (1.0 - np.exp(-k * s))
+        return (1.0 - b) + 0.5 * b
+
+    t = np.linspace(0.7, 8.0, 200)  # recording began 0.7 after mixing
+    fit.data.x, fit.data.y, fit.data.ey = t, np.ones_like(t), np.ones_like(t)
+    model.update()
+    np.testing.assert_allclose(model.y, exact(t), atol=1e-6)
+
+    # time counted from the first point, mixing 0.7 before: the same curve
+    fit.data.x = t - 0.7
+    model._timeshift.value = -0.7
+    model.update()
+    np.testing.assert_allclose(model.y, exact(t), atol=1e-6)
+
+    # mixing 3 after the first point: at rest until then
+    model._timeshift.value = 3.0
+    model.update()
+    np.testing.assert_allclose(model.y, exact(t - 0.7 - 3.0), atol=1e-6)
+
+    model._timeshift.value = 100.0  # every point before mixing
+    model.update()
+    np.testing.assert_allclose(model.y, 1.0)
