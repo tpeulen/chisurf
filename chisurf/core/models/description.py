@@ -27,6 +27,7 @@ from chisurf import types
 from chisurf.core.fitting import factorgraph
 from chisurf.core.fitting.parameter import FittingParameter, FittingParameterGroup
 from chisurf.core.models.model import ModelCurve
+from chisurf.core.support.i18n import tr
 
 try:  # pragma: no cover - exercised wherever BFF is installed
     import IMP.bff as _bff
@@ -88,6 +89,25 @@ class DescriptionParameter(FittingParameter):
         FittingParameter.link.fset(self, target)
 
     @property
+    def bounds(self):
+        """Lower and upper bound; ``(None, None)`` while they are switched off."""
+        return super().bounds
+
+    @bounds.setter
+    def bounds(self, pair) -> None:
+        before = (self.lb, self.ub)
+        self._port.bounds = np.array(pair, dtype=np.float64)
+        if (self.lb, self.ub) != before:
+            self._keep_bounds()
+
+    def _keep_bounds(self) -> None:
+        """Note the bounds as chosen: BFF derives its own from the data at every rebuild."""
+        view = self.__dict__.get("_view")
+        if view is not None:
+            chosen = view.__dict__.setdefault("_chosen_bounds", {})
+            chosen[self.canonical_id] = (self.lb, self.ub, bool(self._port.bounded))
+
+    @property
     def bounds_on(self) -> bool:
         """Whether a bound applies: BFF marks every port bounded, an infinite pair bounds nothing."""
         if not self._port.bounded:
@@ -98,7 +118,9 @@ class DescriptionParameter(FittingParameter):
 
     @bounds_on.setter
     def bounds_on(self, v: bool) -> None:
-        self._port.bounded = bool(v)
+        if bool(v) != bool(self._port.bounded):
+            self._port.bounded = bool(v)
+            self._keep_bounds()
 
     @property
     def fixed(self) -> bool:
@@ -139,6 +161,31 @@ def _component_base(canonical_id: str) -> str:
 
 #: ChiSurf's editor layouts for described families: ``views/*.layout.json``.
 _VIEWS = pathlib.Path(__file__).parent / "views"
+
+
+#: Scalars that some descriptions offered and no rule of them read (removed in IMP.bff 0.15).
+_UNREAD_SCALARS = frozenset(
+    {
+        "amplitude_threshold",
+        "convolution_stop",
+        "convolve",
+        "fit_start",
+        "fit_stop",
+        "periodic_excitation",
+        "rda_linear",
+        "rda_resolution",
+        "scale_stop",
+    }
+)
+
+
+def _positive(value) -> typing.Optional[float]:
+    """*value* as a positive finite number, else ``None``."""
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return None
+    return number if np.isfinite(number) and number > 0.0 else None
 
 
 @functools.cache
@@ -408,6 +455,21 @@ class _ReaderTable:
         self.x, self.y = x, y
 
 
+#: Curves that belong to the channels of the measured decay, and what a channel beyond their end holds.
+_CHANNEL_SLOTS = {
+    "response": 0.0,
+    "background_pattern": 0.0,
+    "linearization": 1.0,
+    "linearization_curve": 1.0,
+}
+
+
+def _channel_width(x) -> float:
+    """The width of the channels of an axis, NaN when it has none."""
+    x = np.asarray(x if x is not None else (), dtype=float).ravel()
+    return float((x[-1] - x[0]) / (x.size - 1)) if x.size > 1 else float("nan")
+
+
 def _coordinates_of(curve) -> typing.Optional[dict]:
     coordinates = getattr(curve, "coordinates", None)
     if isinstance(coordinates, dict) and coordinates:
@@ -566,11 +628,14 @@ class DescriptionModel(ModelCurve):
         self._assign_group_position(fit)
 
     def _assign_group_position(self, fit) -> None:
-        """Set the scalar a family ties to a fit's place in its group.
+        """Set the scalar a family ties to a fit's data and its place in the group.
 
         The description's ``presentation.group_position`` names the scalar and
-        its values: ``single`` for a group of one, ``alternate`` by index
-        otherwise -- how a VV/VH pair added together becomes a VV and a VH fit.
+        its values: ``single`` (magic angle) and ``alternate`` (VV, VH). A curve
+        whose reader recorded what it is (``meta_data["polarization"]``) gets
+        that, alone or in a group. Without a record a fit alone is ``single`` and
+        a group alternates by index -- how two separate files added together
+        become a VV and a VH fit.
         Every view of this family in the group is re-set, since fits join a
         group one at a time.
         """
@@ -587,11 +652,16 @@ class DescriptionModel(ModelCurve):
             model = self if member is fit else member.__dict__.get("_model")
             if not isinstance(model, DescriptionModel) or model.family != self.family:
                 continue
-            value = (
-                rule["single"]
-                if len(group) == 1
-                else rule["alternate"][index % len(rule["alternate"])]
+            meta = getattr(getattr(member, "data", None), "meta_data", None) or {}
+            recorded = {"vm": rule["single"], **dict(zip(("vv", "vh"), rule["alternate"]))}.get(
+                str(meta.get("polarization", "")).lower()
             )
+            if recorded is not None:
+                value = recorded
+            elif len(group) == 1:
+                value = rule["single"]
+            else:
+                value = rule["alternate"][index % len(rule["alternate"])]
             model.set_scalar(rule["scalar"], float(value))
 
     # --- what the description says ------------------------------------------
@@ -623,8 +693,59 @@ class DescriptionModel(ModelCurve):
         if slot not in self.dataset_slots():
             raise KeyError(f"{self.family!r} has no measurement {slot!r}")
         self._sources[slot] = curve
-        self._spec.set_dataset(slot, _measurement(_coordinates_of(curve), curve.y))
+        self._bind_curve(slot)
         self._forget_discovery()
+        self._follow_recorded_scalars()
+
+    def _bind_curve(self, slot: str) -> None:
+        """Hand a bound curve to the engine, on as many channels as the measurement has.
+
+        Two files of one instrument rarely end at the same channel, because the readers leave out
+        the empty channels at the end. The curve is compared channel by channel from the first one;
+        channels it does not reach are empty (a linearization is one there), channels the
+        measurement does not reach are left out.
+        """
+        curve = self._sources[slot]
+        coordinates, y = _coordinates_of(curve), np.asarray(curve.y, dtype=float)
+        data = getattr(self.fit, "data", None)
+        measured = getattr(data, "y", None)
+        size = 0 if measured is None else np.size(measured)
+        if slot in _CHANNEL_SLOTS and y.ndim == 1 and size and y.size != size:
+            y = np.pad(y[:size], (0, max(0, size - y.size)), constant_values=_CHANNEL_SLOTS[slot])
+            coordinates = _coordinates_of(data)
+        self._spec.set_dataset(slot, _measurement(coordinates, y))
+
+    def channel_notes(self) -> list[str]:
+        """How the channels of the bound curves differ from those of the measurement."""
+        notes: list[str] = []
+        x = getattr(getattr(self.fit, "data", None), "x", None)
+        if x is None or not np.size(x):
+            return notes
+        width = _channel_width(x)
+        for slot in _CHANNEL_SLOTS:
+            curve = self._sources.get(slot)
+            if curve is None or getattr(curve, "_from_reader", False) or not width > 0:
+                continue
+            other_x = np.asarray(curve.x)
+            other = _channel_width(other_x)
+            if not other > 0:
+                continue
+            label = self.presentation.get("datasets", {}).get(slot, {}).get("label", slot)
+            if abs(other - width) > 1e-3 * width:
+                notes.append(
+                    tr(
+                        "{curve}: channels of {other:.4g}, the data have {width:.4g}. "
+                        "Read both with the same channel width."
+                    ).format(curve=label, other=other, width=width)
+                )
+            elif slot == "response" and abs(other_x[0] - x[0]) > 0.5 * width:
+                notes.append(
+                    tr(
+                        "{curve}: starts at {other:.4g}, the data at {start:.4g}. The first channels "
+                        "are taken as the same; the time shift contains the difference."
+                    ).format(curve=label, other=float(other_x[0]), start=float(x[0]))
+                )
+        return notes
 
     def _bind_reader_linearization(self, data) -> None:
         """Bind the linearization table the reader attached to the data, if the model takes one.
@@ -656,6 +777,7 @@ class DescriptionModel(ModelCurve):
         self._sources.pop(slot, None)
         self._spec.unset_dataset(slot)
         self._forget_discovery()
+        self._follow_recorded_scalars()
 
     def set_scalar(self, name: str, value: float) -> None:
         if name not in self.scalar_names():
@@ -699,7 +821,12 @@ class DescriptionModel(ModelCurve):
         # PDA histogram) is scored by its Poisson deviance, never by the curve's
         # stored errors, which a count histogram only carries as a display aid.
         slot_info = self.presentation.get("datasets", {}).get(self.primary_dataset, {})
-        if slot_info.get("noise") == "poisson":
+        # The same holds for a fit whose own noise model is the Poisson one: the objective here is
+        # what the optimiser minimises, so it must not go on weighting with the stored errors.
+        from chisurf.core.fitting import normalize_noise_model
+
+        chosen = normalize_noise_model(getattr(fit, "noise_model", None))
+        if slot_info.get("noise") == "poisson" or chosen == "poisson":
             ey = None
         x = _coordinates_of(data)
         window = np.zeros(len(y))
@@ -723,6 +850,9 @@ class DescriptionModel(ModelCurve):
             return
         self._spec.set_dataset(self.primary_dataset, _measurement(x, y, ey, window))
         self.__dict__["_bound_primary"] = key
+        for slot in self._sources:
+            if slot in _CHANNEL_SLOTS:
+                self._bind_curve(slot)
         self._forget_discovery()
         self._bind_reader_linearization(data)
         # A description that scales or normalises over the fit window names
@@ -748,24 +878,87 @@ class DescriptionModel(ModelCurve):
             except (KeyError, TypeError, ValueError):
                 continue
         self.__dict__["_pending_starts"] = starts
-        # Instrument settings a reader records on the data (the excitation
-        # period of its laser) set the description's scalars until the user
-        # sets them.
-        automatic = self.__dict__.setdefault("_automatic_scalars", {})
+
+    def recorded_scalars(self) -> dict[str, float]:
+        """Values of the description's scalars that a reader recorded with the data.
+
+        Instrument settings (the excitation period of the laser) that hold until the user sets them.
+        """
+        meta = getattr(getattr(self.fit, "data", None), "meta_data", None) or {}
+        found = {}
         for key, scalar in self.presentation.get("meta_scalars", {}).items():
-            if key.startswith("_") or scalar in self._scalars:
+            if not key.startswith("_"):
+                number = _positive(meta.get(key))
+                if number is not None:
+                    found[str(scalar)] = number
+        return found
+
+    def scalar_is_known(self, name: str) -> bool:
+        """Whether the user or the data gave the value, rather than the description's default."""
+        return name in self._scalars or name in self.__dict__.get("_recorded_scalars", {})
+
+    def _scalars_today(self, saved: typing.Mapping) -> dict[str, float]:
+        """Saved scalars under the names the description has now.
+
+        A description once had a second measurement time, which only the pile-up correction read.
+        It becomes the measurement time; that of the background moves with it, so that the
+        background keeps its scale. Two scalars have another name. Scalars that no rule ever read
+        are left out: without them the curve is the same.
+        """
+        scalars = {str(name): float(value) for name, value in saved.items()}
+        known = set(self.scalar_names())
+        for old, new in (("periodic", "periodic_excitation"), ("rda_points", "rda_resolution")):
+            if old in scalars and old not in known and new in known:
+                scalars[new] = scalars.pop(old)
+        if "measurement_time" not in known and "t_decay" in known:
+            seconds = scalars.pop("measurement_time", None)
+            if seconds and scalars.get("pile_up"):
+                before = scalars.get("t_decay", 1.0)
+                scalars["t_background"] = scalars.get("t_background", 1.0) * seconds / before
+                scalars["t_decay"] = seconds
+        return {n: v for n, v in scalars.items() if n in known or n not in _UNREAD_SCALARS}
+
+    def _follow_recorded_scalars(self) -> None:
+        """Hand the recorded values on, and take back those of data that are gone."""
+        recorded = {
+            name: value
+            for name, value in self.recorded_scalars().items()
+            if name not in self._scalars and name in self.scalar_names()
+        }
+        before = self.__dict__.get("_recorded_scalars", {})
+        if recorded == before:
+            return
+        self.__dict__["_recorded_scalars"] = recorded
+        automatic = self.__dict__.setdefault("_automatic_scalars", {})
+        for name in set(before) | set(recorded):
+            if name in self._scalars:
+                automatic.pop(name, None)
                 continue
-            try:
-                automatic[str(scalar)] = float(meta[key])
-            except (KeyError, TypeError, ValueError):
-                continue
+            if name in recorded:
+                automatic[name] = recorded[name]
+            else:
+                automatic.pop(name, None)
+            value = self.get_scalar(name)
+            if value is not None:
+                self._spec.set_scalar(name, value)
+        self._forget_discovery()
+
+    @property
+    def notes(self) -> list[str]:
+        """What a reader of this fit must know and no number shows; empty when there is nothing."""
+        return self.channel_notes()
 
     @property
     def problem(self):
         """The live BFF model, or ``None`` with :attr:`missing` saying why."""
         self._bind_primary()
+        self._follow_recorded_scalars()
         missing = []
-        required = list(self._spec.get_dataset_names())
+        # Asking for the names expands the whole description (3.5 ms), which was three quarters of
+        # the time of a fit. They can only change with what makes the model stale.
+        if "_dataset_names" not in self.__dict__ or not self._spec.get_model_is_current():
+            self.__dict__["_dataset_names"] = tuple(self._spec.get_dataset_names())
+        required = list(self.__dict__["_dataset_names"])
         # An optional measurement can still be needed: a description says
         # which switch makes it unnecessary (a modelled IRF instead of a
         # measured one). Until the user sets that switch, it follows the
@@ -812,23 +1005,17 @@ class DescriptionModel(ModelCurve):
         if missing or self.__dict__.get("_bound_primary") is None:
             return None
         rebuilt = not self._spec.get_model_is_current()
-        linked_flags = (
-            {
-                parameter.canonical_id: bool(parameter._port.fixed)
-                for group in self._groups.values()
-                for parameter in group.parameters_all
-                if isinstance(parameter, DescriptionParameter) and parameter.link is not None
-            }
-            if rebuilt
-            else {}
-        )
+        linked_flags = self._flags_of_the_linked() if rebuilt else {}
+        chosen_values = self._values_with_chosen_bounds() if rebuilt else {}
         model = self._spec.get_model()
         if rebuilt:
+            self.__dict__["_dataset_names"] = tuple(self._spec.get_dataset_names())
             self._adopt(model)
             # BFF excludes linked ports from optimisation independently of
             # their physical hold flag. Preserve that flag across a data rebind.
             for canonical, held in linked_flags.items():
                 model.get_parameter(canonical).fixed = held
+            self._restore_chosen_bounds(model, chosen_values, linked_flags)
             self._restore_native_graph_identity(model)
         pending = self.__dict__.pop("_pending_defaults", None)
         if pending:
@@ -852,6 +1039,47 @@ class DescriptionModel(ModelCurve):
                     port.value = value
                     port.fixed = held
         return model
+
+    def _values_with_chosen_bounds(self) -> dict[str, float]:
+        """The values of the unlinked parameters that have bounds of the user."""
+        chosen = self.__dict__.get("_chosen_bounds") or {}
+        return {
+            parameter.canonical_id: float(parameter.value)
+            for group in self._groups.values()
+            for parameter in group.parameters_all
+            if getattr(parameter, "canonical_id", None) in chosen and parameter.link is None
+        }
+
+    def _restore_chosen_bounds(
+        self, problem, values: typing.Mapping[str, float], linked: typing.Container[str]
+    ) -> None:
+        """Put the user's bounds back on the ports of a rebuilt model, and values they allow.
+
+        BFF returns to the bounds of the description and clips the values into them. A run
+        rebuilds the model, so a lifetime limited to 3 ns was fitted with 4 ns. A *linked*
+        parameter has the value of its leader, whatever its own bounds are.
+        """
+        ids = set(problem.get_parameter_ids())
+        for canonical, (low, high, on) in (self.__dict__.get("_chosen_bounds") or {}).items():
+            if canonical not in ids or canonical in linked:
+                continue
+            port = problem.get_parameter(canonical)
+            port.bounds = np.array([low, high], dtype=np.float64)
+            port.bounded = on
+            if canonical in values:
+                held = port.fixed
+                port.fixed = False
+                port.value = values[canonical]
+                port.fixed = held
+
+    def _flags_of_the_linked(self) -> dict[str, bool]:
+        """The hold flag of every linked parameter; BFF sets them all when it builds or switches."""
+        return {
+            parameter.canonical_id: bool(parameter._port.fixed)
+            for group in self._groups.values()
+            for parameter in group.parameters_all
+            if isinstance(parameter, DescriptionParameter) and parameter.link is not None
+        }
 
     def _adopt(self, problem) -> None:
         """Wrap the model's ports once; a rebuild keeps them, so this is idempotent."""
@@ -1526,9 +1754,44 @@ class DescriptionModel(ModelCurve):
         problem = self.problem
         if problem is None:
             raise RuntimeError(f"the model is incomplete: missing {', '.join(self.missing)}")
+        before = str(problem.get_active_structure())
+        linked_flags = self._flags_of_the_linked()
         problem.select_structure(str(key))
+        for canonical, held in linked_flags.items():
+            # An unlinked parameter would otherwise stay fixed without anybody having fixed it.
+            problem.get_parameter(canonical).fixed = held
+        if self._catalogue and str(key) != before:
+            self._start_equation(problem, before, str(key))
         factorgraph.bump_structure_version()
         self.update()
+
+    def _start_equation(self, problem, before: str, key: str) -> None:
+        """Set the parameters of the newly selected equation to its catalogue start values.
+
+        Entries share parameters by name, and BFF starts a shared name at the value of the first
+        entry that has it: an antibunching time given as 4 ns started at 0.1 ms. Values that both
+        the old and the new entry hold (a calibrated focus size, a measured rate) stay as entered,
+        as do linked parameters and what the data prescribe.
+        """
+        entry = self._catalogue.get(key) or {}
+        left = self._catalogue.get(before) or {}
+        meta = getattr(self.fit.data, "meta_data", None) or {}
+        keep = set(entry.get("fixed") or ()) & set(left.get("fixed") or ())
+        keep |= set(meta.get("parameter_defaults") or {})
+        keep |= {
+            parameter.canonical_id
+            for group in self._groups.values()
+            for parameter in group.parameters_all
+            if isinstance(parameter, DescriptionParameter) and parameter.link is not None
+        }
+        ids = set(problem.get_structure_parameter_ids(key))
+        for name, value in (entry.get("initial") or {}).items():
+            if name in ids and name not in keep:
+                port = problem.get_parameter(name)
+                held = port.fixed
+                port.fixed = False
+                port.value = float(value)
+                port.fixed = held
 
     def structure_parameter_ids(self) -> list[str]:
         problem = self.problem
@@ -1883,6 +2146,43 @@ class DescriptionModel(ModelCurve):
         self.y = np.array(problem.get_structure_output(active, node), dtype=float)
         self._update_statistics()
 
+    def start_scale(self) -> None:
+        """Set a free photon number to the value that fits best with the other parameters as they are.
+
+        It starts at the counts of the decay, and the curve is then the sum of the lifetimes and
+        rotations times higher than the data. A run came down from there into a wrong minimum: a
+        VV/VH pair of 4 ns with rotations of 1 and 12 ns ended at chi2r 3.5 with 6.3 ns, also from
+        the true values. The curve is linear in the number, so two evaluations give the best one;
+        a number that is within 1 % in chi2 (a run repeated) is left alone.
+        """
+        number = self.parameters_all_dict.get("n0")
+        data = getattr(self.fit, "data", None)
+        if number is None or number.fixed or number.is_linked or data is None:
+            return
+        start = float(number.value)
+        window = slice(self.fit.xmin, self.fit.xmax)
+
+        def curve(value: float) -> np.ndarray:
+            number.value = value
+            self._update_model()
+            return np.array(self.y, dtype=float)[window]
+
+        full, half = curve(start), curve(0.5 * start)
+        per_photon = 2.0 * (full - half) / start if start else np.zeros_like(full)
+        rest = full - per_photon * start
+        weight = 1.0 / np.maximum(np.asarray(data.ey, dtype=float)[window], 1e-300) ** 2
+        norm = float((weight * per_photon**2).sum())
+        best, chi2 = start, float((weight * (np.asarray(data.y, float)[window] - full) ** 2).sum())
+        if np.isfinite(norm) and norm > 0.0:
+            residual = np.asarray(data.y, dtype=float)[window] - rest
+            found = float((weight * per_photon * residual).sum()) / norm
+            low, high = number.bounds if number.bounds_on else (None, None)
+            inside = (low is None or found > low) and (high is None or found < high)
+            if found > 0.0 and inside:
+                reached = float((weight * (residual - per_photon * found) ** 2).sum())
+                best = found if reached < 0.99 * chi2 else start
+        curve(best)
+
     def get_curves(self, copy_curves: bool = False):
         """The model curve, and the curves the layout draws beside it (the IRF).
 
@@ -2083,6 +2383,10 @@ class DescriptionModel(ModelCurve):
             }
             ids = list(problem.get_parameter_ids())
             state["structure"] = str(problem.get_active_structure())
+            if self._catalogue:
+                # The equation itself: a typed one exists nowhere else, and a shipped one may
+                # read differently in the next version.
+                state["equation"] = self.func
             state["values"] = {
                 i: float(np.atleast_1d(problem.get_parameter(i).value)[0]) for i in ids
             }
@@ -2099,7 +2403,11 @@ class DescriptionModel(ModelCurve):
         if any(not isinstance(name, str) for name in names):
             raise ValueError("invalid model input labels")
         self._source_names = list(names)
-        for name, value in state.get("scalars", {}).items():
+        equation, key = state.get("equation"), state.get("structure")
+        if self._catalogue and key and isinstance(equation, str) and equation.strip():
+            if (self._catalogue.get(key) or {}).get("equation") != equation:
+                self.set_equation(equation, str(key))
+        for name, value in self._scalars_today(state.get("scalars", {})).items():
             self.set_scalar(name, value)
         source_uids = state.get("source_value_port_uids")
         if source_uids is not None:

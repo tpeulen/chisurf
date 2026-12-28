@@ -159,8 +159,8 @@ class PhasorImgViewModel(ImagingMapViewModel):
 
         The movie source for the phasor *plot*: one ``log(1+count)`` density per
         acquisition frame, built from the same unstacked per-frame phasors as
-        :meth:`g_frames`. Pixels with too few photons come back as
-        ``(-1, -1)`` and are excluded.
+        :meth:`g_frames`. Pixels with too few photons are NaN there
+        and are excluded.
 
         Axes are ``(frame, s, g)`` — row-major, as the plotting layer draws
         images — so ``g`` runs horizontally and ``s`` vertically.

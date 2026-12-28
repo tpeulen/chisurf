@@ -250,3 +250,33 @@ def test_a_capture_waits_for_a_perturbation_to_finish():
         assert not done.is_set(), "the capture ran while the model was perturbed"
     worker.join(30.0)
     assert done.is_set()
+
+
+def test_the_error_bars_do_not_depend_on_the_units():
+    """A count of 1e5 beside a fraction of 1e-8: a raw pseudo-inverse took the first for known."""
+    from chisurf.core.fitting.curvature import covariance_from_jacobian
+
+    rng = np.random.default_rng(0)
+    jacobian = rng.normal(size=(3, 200))
+    expected = np.linalg.inv(jacobian @ jacobian.T)
+    units = np.array([1.0e9, 1.0, 1.0e-9])
+    covariance, used = covariance_from_jacobian(jacobian / units[:, None])
+    assert used == [0, 1, 2]
+    np.testing.assert_allclose(covariance / np.outer(units, units), expected, rtol=1e-9)
+
+
+def test_what_the_data_do_not_determine_has_no_error_bar():
+    """Rows 1 and 3 compensate each other, row 4 changes nothing; the others keep their errors."""
+    from chisurf.core.fitting.curvature import covariance_from_jacobian, is_well_conditioned
+
+    rng = np.random.default_rng(1)
+    free = rng.normal(size=(3, 200))
+    jacobian = np.vstack([free, -2.5 * free[1], np.zeros(200)])
+    covariance, used = covariance_from_jacobian(jacobian)
+    assert used == [0, 2]
+    np.testing.assert_allclose(
+        covariance, np.linalg.inv(free @ free.T)[np.ix_([0, 2], [0, 2])], rtol=1e-9
+    )
+    assert is_well_conditioned(np.linalg.inv(free @ free.T))
+    assert not is_well_conditioned(np.ones((2, 2)))
+    assert covariance_from_jacobian(np.zeros((2, 5)))[1] == []

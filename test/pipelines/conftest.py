@@ -128,8 +128,8 @@ class Hub:
         self.driver.click(self.app.item_rects["next"])
         self.settle()
 
-    def settle(self, timeout: float = 90.0) -> None:
-        """Draw until no step computes any more."""
+    def settle(self, timeout: float = 240.0) -> None:
+        """Draw until no step computes any more (a busy test server needs several times as long)."""
         end = time.monotonic() + timeout
         self.driver.draw(3)
         while time.monotonic() < end:

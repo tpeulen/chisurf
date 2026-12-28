@@ -104,6 +104,7 @@ def run_analysis(
         The full in-memory analysis (for GUI plotting).
     """
     from chisurf.core.fluorescence.burst.photons import alternation_folds, fold_tick_scale
+    from chisurf.core.fluorescence.burst.streams import require_fret_pair
     from chisurf.core.fluorescence.excitation.alternation_fold import fold_provenance
     from chisurf.plugins.core.formats.analysis_path import is_container_path, split_container_path
 
@@ -111,6 +112,8 @@ def run_analysis(
     from ..core.analysis import analyze
     from ..core.photons import StreamDef, bursts_from_dataframe
 
+    donor, acceptor = [*(s.channels for s in settings.streams), [], []][:2]
+    require_fret_pair(donor, acceptor, "H2MM")
     container = None
     if analysis_folder and is_container_path(analysis_folder):
         # A run in a measurement's `.pto`: the bursts and the photons are both in
@@ -176,13 +179,12 @@ def run_analysis(
         except Exception:
             pass
 
-    acceptor = 1 if len(stream_defs) > 1 else 0
     ana = analyze(
         data,
         state_counts=settings.state_counts,
         criterion=settings.criterion,
         base_time_s=base_time_s,
-        acceptor_stream=acceptor,
+        acceptor_stream=1,
         donor_stream=0,
         n_restarts=int(settings.n_restarts),
         max_iter=int(settings.max_iter),
@@ -644,7 +646,7 @@ def _load_tttrs(df, data_dir: pathlib.Path, file_type: str):
         If a file the table names is in none of those folders. Without it the model would
         be fitted to the bursts of the other files, and nothing would say so.
     """
-    import tttrlib
+    from chisurf.plugins.core.formats.staging import open_tttr
 
     data_dir = pathlib.Path(data_dir)
     tttrs: dict[str, Any] = {}
@@ -659,10 +661,8 @@ def _load_tttrs(df, data_dir: pathlib.Path, file_type: str):
         cand = pathlib.Path(ff)
         for path in _tttr_path_candidates(cand, data_dir):
             if path.exists():
-                ftype = file_type
-                if not ftype or ftype.lower() == "auto":
-                    ftype = tttrlib.inferTTTRFileType(str(path))
-                tttrs[ff] = tttrlib.TTTR(str(path), ftype)
+                named = file_type if file_type and file_type.lower() != "auto" else None
+                tttrs[ff] = open_tttr(path, named)
                 break
         else:
             missing.append(str(ff))
@@ -750,10 +750,17 @@ def _settings_from_workflow(
     kwargs = dict(settings or {})
     detectors = setup.get("detectors") or {}
     if detectors and not kwargs.get("streams"):
-        from chisurf.core.fluorescence.burst.streams import fret_pair_from_workflow
+        from chisurf.core.fluorescence.burst.streams import (
+            fret_pair_from_workflow,
+            require_fret_pair,
+        )
 
-        pair = [n for n in fret_pair_from_workflow({"channel_settings": setup})["names"]]
-        names = [n for n in pair if n in detectors] + [n for n in detectors if n not in pair]
+        found = fret_pair_from_workflow({"channel_settings": setup})
+        streams = found["settings"]
+        # the place of a stream is its role: the setup's next detector must not move up
+        require_fret_pair(streams["donor_channels"], streams["acceptor_channels"], "H2MM")
+        pair = list(found["names"])
+        names = pair + [n for n in detectors if n not in pair]
         kwargs["streams"] = [
             asdict(
                 StreamSettings(

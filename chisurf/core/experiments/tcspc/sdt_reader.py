@@ -78,11 +78,40 @@ class SDTReader(TCSPCReader):
         """Return exactly the preview indices present in the loaded file."""
         return list(range(len(self._sdt.data))) if self._sdt is not None else []
 
+    @staticmethod
+    def _recorded(measurement) -> dict[str, float]:
+        """The excitation period in ns and the collection time in s of a block's descriptor.
+
+        The card measures the sync rate and the time from start to stop. The descriptor's repetition
+        time is a number for the display (600 ns beside a sync of 4.05 MHz in one of our files) and
+        its collection time the longest one allowed; they stand in where nothing was measured.
+        """
+
+        def number(record, name: str) -> float:
+            try:
+                value = float(np.asarray(record[name]).ravel()[0])
+            except (KeyError, IndexError, TypeError, ValueError):
+                return 0.0
+            return value if np.isfinite(value) and value > 0.0 else 0.0
+
+        stop = measurement["StopInfo"]
+        recorded = {}
+        sync = number(stop, "max_sync_rate") if number(measurement, "syn_fd") <= 1 else 0.0
+        period = 1.0e9 / sync if sync else number(measurement, "rep_t")
+        if period:
+            recorded["excitation_period_ns"] = period
+        seconds = number(stop, "stop_time") or number(measurement, "col_t")
+        if seconds:
+            recorded["acquisition_time_s"] = seconds
+        return recorded
+
     def _update_calibration(self) -> None:
         """Update reader calibration from the selected block's descriptor."""
         self.dt = float(self.times[1] - self.times[0])
         measurement = self._sdt.block_measure_info(self.curve_nbr)
-        period_ns = float(np.asarray(measurement["rep_t"]).ravel()[0])
+        period_ns = self._recorded(measurement).get("excitation_period_ns")
+        if period_ns is None:
+            return
         self.rep_rate = 1000.0 / period_ns
         self.excitation_repetition_rate = self.rep_rate
 
@@ -121,7 +150,6 @@ class SDTReader(TCSPCReader):
             x = np.asarray(sdt.times[index] * 1e9, dtype=np.float64)
             y = np.asarray(raw[0], dtype=np.float64)
             measurement = sdt.block_measure_info(index)
-            period_ns = float(np.asarray(measurement["rep_t"]).ravel()[0])
             curve = DataCurve(
                 x=x,
                 y=y,
@@ -129,7 +157,7 @@ class SDTReader(TCSPCReader):
                 name=f"{self.filename} _ {index}",
                 data_reader=self,
             )
-            curve.meta_data["excitation_period_ns"] = period_ns
+            curve.meta_data.update(self._recorded(measurement))
             curves.append(curve)
 
         # Selection controls the displayed calibration, never the imported set.

@@ -20,7 +20,7 @@ def scan() -> np.ndarray:
     return stack.astype(np.float32)
 
 
-@pytest.mark.parametrize("empty", [0.0, -1.0])
+@pytest.mark.parametrize("empty", [0.0, -1.0, np.nan])
 def test_every_value_comes_back(scan, empty):
     scan[scan == 0.0] = empty
     kept = compact(scan, empty)

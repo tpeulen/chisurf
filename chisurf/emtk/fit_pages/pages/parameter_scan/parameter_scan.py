@@ -76,8 +76,8 @@ class ParameterScanPlot(plotbase.Plot):
         self.scan_steps = 50
         self.p_values = ", ".join(f"{v:g}" for v in P_VALUE_LEVELS)
         self.bound_range = False
-        #: ``(job_id, parameter, deadline)`` of a server scan being polled.
-        self._job: tuple[str, cs.core.parameter.Parameter, float] | None = None
+        #: ``(job_id, parameter)`` of a server scan being polled.
+        self._job: tuple[str, cs.core.fitting.parameter.FittingParameter] | None = None
         self._next_poll = 0.0
 
         # One panel; its title is what the single-tab dock around it used to say.
@@ -168,16 +168,16 @@ class ParameterScanPlot(plotbase.Plot):
         self.scan_upper = rel_range
 
     @property
-    def parameter(self) -> cs.core.parameter.Parameter | None:
+    def parameter(self) -> cs.core.fitting.parameter.FittingParameter | None:
         """The selected parameter object, or ``None``."""
         name = self._parameter_name
         if not name:
             return None
         try:
-            return self.model.parameters_all_dict[name]
+            # By the fit: the members of a global fit call a parameter alike.
+            return self.fit.parameter_named(name)
         except (AttributeError, KeyError):
-            parameter_dict = getattr(self.model, "parameter_dict", None) or {}
-            return parameter_dict.get(name)
+            return None
 
     def enabled(self, name: str) -> bool:
         """Whether a settings action is usable (none while a scan job runs)."""
@@ -222,9 +222,11 @@ class ParameterScanPlot(plotbase.Plot):
             return
         n_steps = int(self.scan_steps)
         value = float(p.value)
-        scan_range: tuple[float | None, float | None] = (
-            (1.0 - float(self.scan_lower)) * value,
-            (1.0 + float(self.scan_upper)) * value,
+        # Relative to the size of the value; of one that is zero, absolute.
+        size = abs(value) or 1.0
+        scan_range = (
+            value - float(self.scan_lower) * size,
+            value + float(self.scan_upper) * size,
         )
 
         fc = get_fitting_client()
@@ -232,21 +234,21 @@ class ParameterScanPlot(plotbase.Plot):
             try:
                 fit_uid = str(getattr(self.fit, "unique_identifier", "") or "")
                 result = fc.start_parameter_scan(
-                    parameter_name=p.name,
+                    parameter_name=self._parameter_name,
                     n_steps=n_steps,
-                    range_factor=2.0,
+                    scan_min=min(scan_range),
+                    scan_max=max(scan_range),
                     fit_uid=fit_uid,
                 )
                 job_id = result.get("job_id")
                 if job_id:
-                    self._job = (job_id, p, time.monotonic() + 300.0)
+                    self._job = (job_id, p)
                     self.request_redraw()
                     return
             except Exception:
                 pass
         try:
-            self.fit.chi2_scan(parameter_name=p.name, scan_range=scan_range, n_steps=n_steps)
-            p.scan_result = None
+            self.fit.chi2_scan(parameter_name=p, scan_range=scan_range, n_steps=n_steps)
         except Exception as exc:
             cs.logging.warning(f"ParameterScanPlot: scan failed for '{p.name}': {exc}")
         self.update()
@@ -260,9 +262,9 @@ class ParameterScanPlot(plotbase.Plot):
             self.request_redraw()
             return
         self._next_poll = now + 0.05
-        job_id, param, deadline = self._job
+        job_id, param = self._job
         fc = get_fitting_client()
-        done = fc is None or now > deadline
+        done = fc is None
         if fc is not None and not done:
             try:
                 result = fc.parameter_scan_result(job_id)
@@ -271,8 +273,7 @@ class ParameterScanPlot(plotbase.Plot):
                     values = result.get("values", [])
                     chi2r = result.get("chi2r", result.get("chi2", []))
                     if values and chi2r:
-                        param.parameter_scan = (values, chi2r)
-                        param.scan_result = None
+                        self.fit.store_scan(param, values, chi2r)
                     done = True
                 elif status in ("failed", "cancelled"):
                     done = True
@@ -291,9 +292,10 @@ class ParameterScanPlot(plotbase.Plot):
         scan_range: tuple[float | None, float | None]
         if self.bound_range:
             value = float(p.value)
+            size = abs(value) or 1.0
             scan_range = (
-                (1.0 - float(self.scan_lower)) * value,
-                (1.0 + float(self.scan_upper)) * value,
+                value - float(self.scan_lower) * size,
+                value + float(self.scan_upper) * size,
             )
         else:
             scan_range = (None, None)
@@ -301,7 +303,7 @@ class ParameterScanPlot(plotbase.Plot):
         p_value_levels = self._p_value_levels()
         try:
             result = self.fit.adaptive_chi2_scan(
-                parameter_name=p.name,
+                parameter_name=p,
                 scan_range=scan_range,
                 p_value=max(p_value_levels),
                 max_points_per_side=int(self.scan_steps),
@@ -312,7 +314,7 @@ class ParameterScanPlot(plotbase.Plot):
                     p_values=p_value_levels,
                 )
             )
-            p.scan_result = result
+            self.fit.store_scan(p, result["parameter_values"], result["chi2r"], result)
         except Exception as exc:
             cs.logging.warning(f"ParameterScanPlot: smart scan failed for '{p.name}': {exc}")
         self.update()

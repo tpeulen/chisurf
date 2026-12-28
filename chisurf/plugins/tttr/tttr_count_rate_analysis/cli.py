@@ -58,6 +58,8 @@ def calculate_count_rates(
     n_photons = {}
     measurement_times = {}
 
+    from chisurf.plugins.core.formats.photon_views import photons_only
+
     # Process each file
     for file_idx, file_path in enumerate(tttr_files):
         if verbose:
@@ -67,7 +69,7 @@ def calculate_count_rates(
 
         try:
             # Load TTTR file
-            tttr = tttrlib.TTTR(file_path)
+            tttr = photons_only(tttrlib.TTTR(file_path))
             if setup is not None and warnings is not None:
                 line = windows_message(window_check(tttr, setup))
                 if line:

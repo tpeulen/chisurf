@@ -67,8 +67,10 @@ __all__ = [
 
 FAMILY = "pda_global"
 
-#: The 1D projection the family fits, by its ``projection`` scalar: ChiSurf's
-#: default PDA axis ``S1/(S0+S1)`` with S0 the row (channel 1, green) count.
+#: The 1D projection the family fits, by its ``projection`` scalar, of the counts of
+#: channel 1 (the row, green) and channel 2 (the column, red): the green fraction, the
+#: red fraction (``S1/(S0+S1)`` of a single fit) and the red/green ratio, as in BFF's
+#: ``PDAHistogram`` (``ch1_fraction``, ``ch2_fraction``, ``ch2_over_ch1``).
 _PROJECTIONS = (
     lambda ch1, ch2: ch1 / max(1, ch1 + ch2),
     lambda ch1, ch2: ch2 / max(1, ch1 + ch2),

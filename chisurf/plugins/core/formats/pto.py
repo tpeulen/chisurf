@@ -646,6 +646,8 @@ class Measurement:
         #: one writer per container across processes, failing at once with who
         #: holds it rather than waiting.
         self._lock = None
+        #: The name a new container is written under until its first commit (:meth:`_start`).
+        self._draft: Path | None = None
 
     # -- construction ---------------------------------------------------------
 
@@ -660,8 +662,12 @@ class Measurement:
         artifact_kind: str = "tttr_photon_stream",
         raw_data: str = "embed",
         as_sidecar: bool = False,
+        or_open: bool = False,
     ) -> Measurement:
         """Start a container from one or more instrument files.
+
+        The container appears under its name with the first commit, complete. Until then a
+        reader finds what was there before, and an exception leaves that as it was.
 
         Each instrument file is copied in **verbatim** (or referenced as a
         sidecar when *as_sidecar* is True or *raw_data* is ``"sidecar"``) and
@@ -712,6 +718,9 @@ class Measurement:
         as_sidecar : bool, optional
             Convenience alias for ``raw_data="sidecar"``. When True, creates an
             external raw file sidecar container.
+        or_open : bool, optional
+            Another thread or process may be making the same container: wait for it and open
+            what it made, instead of writing over it.
 
         Returns
         -------
@@ -740,29 +749,58 @@ class Measurement:
         else:
             target_dir = Path(out_dir) if out_dir is not None else first.parent
             target = target_dir / (first.stem + SUFFIX)
-        target.parent.mkdir(parents=True, exist_ok=True)
-
-        tttrlib = _tttrlib()
-        handle = tttrlib.PtoFile()
         # The index is reserved once, at create, and never grows. Every raw
         # file becomes an object (plus its settings sidecar) and analysis
         # tables follow, so a long rolled-over acquisition with hundreds of
         # files needs room for all of them up front: an index that fills
         # fails the commit. ptolib sizes the reserve from the object count.
         max_objects = 4 * len(raw_paths) + 64
-        if not handle.create(str(target), title or first.stem, max_objects):
-            raise PtoMfdbError(f"could not create {target}: {handle.error()}")
-        handle.set_writing_app(_writing_app())
+        self = cls._start(target, title or first.stem, max_objects, or_open=or_open)
+        if self._draft is None:
+            return self
+        try:
+            self._fill(raw_paths, artifact_kind, (raw_data == "sidecar") or bool(as_sidecar))
+        except BaseException:
+            self.close()
+            raise
+        return self
 
-        self = cls(handle, target)
-        self._stamp_versions()
-        use_sidecar = (raw_data == "sidecar") or bool(as_sidecar)
+    def _fill(self, raw_paths: Sequence[Path], artifact_kind: str, use_sidecar: bool) -> None:
+        """What a new container starts with: its readme and the instrument files."""
         self._add_readme(sidecar=use_sidecar)
         if use_sidecar:
             self._record_sidecar_raw(raw_paths, artifact_kind)
-        self._instrument_uid = self._add_instrument(first, artifact_kind, as_sidecar=use_sidecar)
+        self._instrument_uid = self._add_instrument(
+            raw_paths[0], artifact_kind, as_sidecar=use_sidecar
+        )
         for raw in raw_paths[1:]:
             self._add_instrument(raw, artifact_kind, as_sidecar=use_sidecar)
+
+    @classmethod
+    def _start(
+        cls, target: Path, title: str, max_objects: int | None = None, *, or_open: bool = False
+    ) -> Measurement:
+        """A new, empty container for *target*, under another name until its first commit.
+
+        Written under its own name, a container that was just being made was read as one without
+        photons, or with a part of them, and nothing said so.
+        """
+        target.parent.mkdir(parents=True, exist_ok=True)
+        lock, wait, waited = cls._writer_lock(target)
+        if or_open and waited and is_measurement(target):
+            return cls._open_writable(target, lock, wait)
+        real = Path(os.path.realpath(target))  # beside the file itself where *target* is a link
+        draft = real.with_name(f".{real.name}.new")
+        handle = _tttrlib().PtoFile()
+        reserve = () if max_objects is None else (max_objects,)
+        if not handle.create(str(draft), title, *reserve):
+            error = handle.error()
+            lock.release()
+            raise PtoMfdbError(f"could not create {target}: {error}")
+        handle.set_writing_app(_writing_app())
+        self = cls(handle, target)
+        self._lock, self._draft = lock, draft
+        self._stamp_versions()
         return self
 
     @classmethod
@@ -791,15 +829,7 @@ class Measurement:
             If the container cannot be created.
         """
         target = Path(path)
-        target.parent.mkdir(parents=True, exist_ok=True)
-
-        handle = _tttrlib().PtoFile()
-        if not handle.create(str(target), title or target.stem):
-            raise PtoMfdbError(f"could not create {target}: {handle.error()}")
-        handle.set_writing_app(_writing_app())
-
-        self = cls(handle, target)
-        self._stamp_versions()
+        self = cls._start(target, title or target.stem)
         self._add_readme()
         return self
 
@@ -823,41 +853,68 @@ class Measurement:
         PtoMfdbError
             If the file is not a container, or cannot be opened.
         """
-        lock = _tttrlib().PtoWriteLock(str(path)) if writable else None
-        wait = 0.0
-        if lock is not None:
-            wait = float(getattr(_WRITER_QUEUE, "timeout", 0.0) or 0.0)
-            if wait > 0.0:
-                cls._acquire_waiting(lock, wait)
-            else:
-                try:
-                    lock.acquire()
-                except _tttrlib().PtoLockedError as exc:
-                    # This application is writing (another thread, or a worker process of its
-                    # own): take turns. A writer of any other process is refused at once (it may
-                    # be a script that hung).
-                    if _holder_pid(str(exc)) not in _own_pids():
-                        raise PtoMfdbError(str(exc)) from None
-                    wait = 120.0
-                    cls._acquire_waiting(lock, wait)
+        if writable:
+            lock, wait, _ = cls._writer_lock(path)
+            return cls._open_writable(path, lock, wait)
         handle = _tttrlib().PtoFile()
-        deadline = time.monotonic() + wait
-        while not handle.open(str(path), writable):
-            if lock is not None:
-                # The lock is a file beside the container that its holder unlocks and then
-                # removes: of three writers, two can hold one each for a moment. The container
-                # itself lets only one in, so the other one goes on waiting here.
-                if _BUSY in handle.error() and time.monotonic() < deadline:
-                    time.sleep(0.05)
-                    continue
-                lock.release()
-                raise PtoMfdbError(f"could not open {path}: {handle.error()}")
+        if not handle.open(str(path), False):
             # A reader takes no lock, so it can meet a writer of another thread or process half
             # way through a commit and read the file as damaged. Wait for that writer (its lock)
             # and read again; a file that still cannot be opened is what the error says it is.
             handle = cls.open_after_writer(path)
-            break
-        self = cls(handle, Path(path), writable=writable)
+        elif handle.n_objects() and not len(handle.tags()):
+            # A commit takes the old tags away before it writes the new ones. A reader that
+            # opens the file in between finds the objects and nothing about them: no burst
+            # table, no results beside the bursts. Read again after that writer. A container
+            # that has no tags at all, or whose writer goes on, is read as it is.
+            with contextlib.suppress(PtoMfdbError):
+                again = cls.open_after_writer(path, timeout=5.0)
+                handle.close()
+                handle = again
+        self = cls(handle, Path(path), writable=False)
+        self._instrument_uid = _primary_uid(handle)
+        return self
+
+    @classmethod
+    def _writer_lock(cls, path: str | Path) -> tuple[Any, float, bool]:
+        """The writer lock of *path*, held; how long to wait for another writer; whether it had to.
+
+        Raises
+        ------
+        PtoMfdbError
+            If a writer of another program holds the container.
+        """
+        lock = _tttrlib().PtoWriteLock(str(path))
+        wait = float(getattr(_WRITER_QUEUE, "timeout", 0.0) or 0.0)
+        try:
+            lock.acquire()
+            return lock, wait, False
+        except _tttrlib().PtoLockedError as exc:
+            # This application is writing (another thread, or a worker process of its
+            # own): take turns. A writer of any other process is refused at once (it may
+            # be a script that hung).
+            if wait <= 0.0:
+                if _holder_pid(str(exc)) not in _own_pids():
+                    raise PtoMfdbError(str(exc)) from None
+                wait = 120.0
+        cls._acquire_waiting(lock, wait)
+        return lock, wait, True
+
+    @classmethod
+    def _open_writable(cls, path: str | Path, lock: Any, wait: float) -> Measurement:
+        """*path* open for writing under its *lock*, which the measurement then holds."""
+        handle = _tttrlib().PtoFile()
+        deadline = time.monotonic() + wait
+        while not handle.open(str(path), True):
+            # The lock is a file beside the container that its holder unlocks and then
+            # removes: of three writers, two can hold one each for a moment. The container
+            # itself lets only one in, so the other one goes on waiting here.
+            if _BUSY in handle.error() and time.monotonic() < deadline:
+                time.sleep(0.05)
+                continue
+            lock.release()
+            raise PtoMfdbError(f"could not open {path}: {handle.error()}")
+        self = cls(handle, Path(path))
         self._lock = lock
         self._instrument_uid = _primary_uid(handle)
         return self
@@ -923,7 +980,9 @@ class Measurement:
         # turn an ordinary read into an error on the way out of the block.
         try:
             if exc_type is None and self._writable:
-                self.commit()
+                self._commit()
+                if self._draft is not None:
+                    self._publish(self._draft)
             self.close()
         finally:
             self._release_lock()
@@ -1918,6 +1977,28 @@ class Measurement:
         not recoverable here -- see the dedicated error below -- so the
         reserve must be right at create() time.
         """
+        self._commit()
+        if self._draft is not None:
+            self._publish(self._draft)
+            self._f = _tttrlib().PtoFile()
+            if not self._f.open(str(self._path), True):
+                raise PtoMfdbError(f"could not open {self._path}: {self._f.error()}")
+
+    def _publish(self, draft: Path) -> None:
+        """Give the new container *draft* its name. Closes the handle: Windows renames no open file."""
+        self._f.close()
+        deadline = time.monotonic() + 10.0
+        while True:
+            try:
+                os.replace(draft, os.path.realpath(self._path))
+                break
+            except PermissionError as exc:  # Windows: a reader has the old one open
+                if time.monotonic() > deadline:
+                    raise PtoMfdbError(f"could not replace {self._path}: {exc}") from exc
+                time.sleep(0.05)
+        self._draft = None
+
+    def _commit(self) -> None:
         if not self._f.commit():
             err = self._f.error()
             if "reserved space" in err:
@@ -1944,6 +2025,9 @@ class Measurement:
         """
         try:
             self._f.close()
+            if self._draft is not None:  # never committed: nothing of it was ever visible
+                self._draft.unlink(missing_ok=True)
+                self._draft = None
         finally:
             self._release_lock()
 

@@ -71,9 +71,8 @@ def test_editing_a_master_refreshes_its_follower_without_its_own_update():
     b_updates = _counting_updates(b)
     unrelated_updates = _counting_updates(unrelated)
 
-    # What the GUI's value editor sends: the value, then the owning fit's update.
+    # What the GUI's value editor sends.
     assert set_parameter_value(state, "c", 7.5, fit_uid=a.unique_identifier, local_idx=0)["ok"]
-    assert fit_update(state, fit_uid=a.unique_identifier)["ok"]
 
     after_b = _prediction(b)
     assert not np.allclose(after_b, before_b), "the follower kept its stale prediction"

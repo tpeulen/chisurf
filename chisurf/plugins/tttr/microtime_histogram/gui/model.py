@@ -23,6 +23,7 @@ from chisurf.core.data_io.detector_setups import setup_lut_open_kwargs
 from chisurf.core.support.paths import valid_file_name
 from chisurf.plugins.core.formats.address import container_of
 from chisurf.plugins.core.formats.micro_time import micro_time_resolution
+from chisurf.plugins.core.formats.photon_views import photon_mask
 from chisurf.plugins.core.formats.pto import SUFFIX as PTO_SUFFIX
 from chisurf.plugins.core.formats.staging import TTTR_EXTENSIONS, open_tttr
 
@@ -392,7 +393,7 @@ class HistogramModel:
             micro = np.asarray(stream.micro_times, dtype=np.int64)
             routing = np.asarray(stream.routing_channels)
             macro = np.asarray(stream.macro_times, dtype=np.int64) if self.gap_filter else None
-            mask = np.ones(len(micro), dtype=bool)
+            mask = photon_mask(stream)
             if bursts:
                 key = str(container_of(str(path)).resolve())
                 if key not in bursts:

@@ -29,9 +29,11 @@ def _build_irf_vv_vh(irf_file: str, settings: Any) -> Any:
     import numpy as np
     import tttrlib
 
+    from chisurf.plugins.core.formats.photon_views import photons_only
+
     from ..api.pixel_mle import prepare_irf
 
-    irf_tttr = tttrlib.TTTR(irf_file)
+    irf_tttr = photons_only(tttrlib.TTTR(irf_file))
     binning = max(1, int(settings.micro_time_binning))
     n_ch = irf_tttr.header.number_of_micro_time_channels // binning
     start, stop = int(settings.micro_time_start), int(settings.micro_time_stop)

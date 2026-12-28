@@ -3,7 +3,10 @@
 The reference side ("A") transcribes each PAM model's MATLAB ``fit`` lambda from
 PAM's ``Models/fcs/*.m`` (https://gitlab.com/PAM-PIE/PAM at 7319d15d) verbatim (keeping the explicit ``1e-12``/``1e-6`` SI
 conversions and ``x`` in seconds). The ported side ("B") is the corresponding
-``models.yaml`` equation evaluated through ChiSurf's real ``ParseModel`` scanner.
+``models.yaml`` equation evaluated through ChiSurf's real ``ParseModel`` scanner,
+**at the same times in milliseconds**, the unit of every FCS curve in ChiSurf.
+Until December 2026 this test gave both sides seconds and stayed green while the
+entries were wrong by a factor of 1000 on real curves.
 For each model we draw random in-range parameter sets and assert the two agree,
 which validates the port (including the algebraic simplification of the
 cancelling unit conversions) against PAM as the ground truth.
@@ -25,6 +28,11 @@ MODELS_YAML = (
     / "fcs"
     / "models.yaml"
 )
+
+#: ChiSurf's lag axis per PAM's: PAM's functions take seconds, ChiSurf's equations milliseconds.
+MS_PER_S = 1.0e3
+#: PAM's ns-FCS function takes its lag and its times in one unit, here ns.
+MS_PER_NS = 1.0e-6
 
 _G = 1.0 / np.sqrt(8.0)  # gamma factor for a 3D-Gaussian volume
 
@@ -677,12 +685,15 @@ def test_pam_model_ab_matches_reference(models, name):
     # The equation's free parameters must exactly match the reference signature.
     assert set(entry["initial"]) == set(ranges), name
 
-    x = np.logspace(-7, 0, 250)  # lag times in seconds
+    # PAM's lag axis: seconds, and ns for its ns-FCS function
+    ns = name.startswith("ns-FCS")
+    x = np.logspace(-2, 5, 250) if ns else np.logspace(-7, 0, 250)
+    to_ms = MS_PER_NS if ns else MS_PER_S
     rng = np.random.default_rng(12345)
     for _ in range(8):
         params = {k: float(rng.uniform(lo, hi)) for k, (lo, hi) in ranges.items()}
         a = ref_fn(x=x, **params)  # A: PAM reference
-        b = _parse_and_eval(entry["equation"], params, x)  # B: ChiSurf port
+        b = _parse_and_eval(entry["equation"], params, x * to_ms)  # B: ChiSurf port
         assert np.all(np.isfinite(a)), (name, "reference non-finite")
         assert np.all(np.isfinite(b)), (name, "port non-finite")
         assert np.allclose(a, b, rtol=1e-6, atol=1e-12), name
@@ -701,6 +712,6 @@ def test_pam_model_ab_at_pam_defaults(models, name):
         variants.append(dict(base, isCCF=1))
     for params in variants:
         a = ref_fn(x=x, **params)
-        b = _parse_and_eval(entry["equation"], params, x)
+        b = _parse_and_eval(entry["equation"], params, x * MS_PER_S)
         assert np.all(np.isfinite(a)) and np.all(np.isfinite(b)), name
         assert np.allclose(a, b, rtol=1e-6, atol=1e-12), (name, params.get("isCCF"))

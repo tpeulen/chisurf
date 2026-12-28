@@ -153,70 +153,50 @@ def worm_like_chain(
     kappa: float,
     chain_length: float = 0.0,
     normalize: bool = True,
-    distance=True,
 ):
-    """Calculates the radial distribution function of a worm-like-chain given the multiple piece-solution
-    according to:
+    """Distribution of the end-to-end distance of a worm-like chain.
 
-    The radial distribution function of worm-like chain
-    Eur Phys J E, 32, 53-69 (2010)
+    The piecewise interpolation of [1]_ for the end-to-end vector, multiplied with
+    :math:`R^2`: the distribution of the distance.
 
     Parameters
     ----------
-    distances: a vector at which the pdf is evaluated.
-    kappa: a parameter describing the stiffness (details see publication)
-    chain_length: the total length of the chain.
-    normalize: If this is True the sum of the returned pdf vector is normalized to one.
-    distance: If this is False, the end-to-end vector distribution is calculated. If True the distribution
-    the pdf is integrated over a sphere, i.e., the pdf of the end-to-end distribution function
-    is multiplied with 4*pi*r**2.
+    distances : numpy.ndarray
+        The distances at which the density is evaluated.
+    kappa : float
+        Persistence length over contour length.
+    chain_length : float
+        The contour length, in the unit of *distances*; 0: their maximum.
+    normalize : bool
+        Scale the sum of the returned values to one.
 
     Returns
     -------
-    An array of the pdf
+    numpy.ndarray
+        The density at *distances*.
 
     Examples
     --------
+    The mean square distance is that of Kratky and Porod,
+    :math:`2 l_p L (1 - l_p / L (1 - e^{-L / l_p}))`, here 65.3 for a contour of 100 and a
+    persistence length of 30. The interpolation is within 2 % of it:
 
     >>> import chisurf.core.math.functions.rdf as rdf
     >>> import numpy as np
-    >>> r = np.linspace(0, 0.99, 50)
-    >>> kappa = 1.0
-    >>> rdf.worm_like_chain(r, kappa)
-    array([  4.36400392e-06,   4.54198260e-06,   4.95588702e-06,
-             5.64882576e-06,   6.67141240e-06,   8.09427111e-06,
-             1.00134432e-05,   1.25565315e-05,   1.58904681e-05,
-             2.02314725e-05,   2.58578047e-05,   3.31260228e-05,
-             4.24918528e-05,   5.45365051e-05,   7.00005025e-05,
-             8.98266752e-05,   1.15215138e-04,   1.47693673e-04,
-             1.89208054e-04,   2.42238267e-04,   3.09948546e-04,
-             3.96381668e-04,   5.06711496e-04,   6.47572477e-04,
-             8.27491272e-04,   1.05745452e-03,   1.35165891e-03,
-             1.72850634e-03,   2.21192991e-03,   2.83316807e-03,
-             3.63314697e-03,   4.66568936e-03,   6.00184475e-03,
-             7.73573198e-03,   9.99239683e-03,   1.29382877e-02,
-             1.67949663e-02,   2.18563930e-02,   2.85090497e-02,
-             3.72510109e-02,   4.86977611e-02,   6.35415230e-02,
-             8.23790455e-02,   1.05199154e-01,   1.30049143e-01,
-             1.49953168e-01,   1.47519190e-01,   9.57787954e-02,
-             1.45297018e-02,   1.53180248e-08])
+    >>> r = np.linspace(0.1, 99.9, 999)
+    >>> p = rdf.worm_like_chain(r, 0.3, 100.0)
+    >>> bool(abs(np.sqrt((p * r**2).sum()) - 65.3) < 1.3)
+    True
 
     References
     ----------
-
     .. [1] Becker NB, Rosa A, Everaers R, Eur Phys J E Soft Matter, 2010 May;32(1):53-69,
        The radial distribution function of worm-like chains.
 
     """
     from IMP.bff import worm_like_chain as _f
 
-    # `distance` is passed as False, always. This function has never
-    # applied the r^2 factor its own signature advertises -- the flag was
-    # accepted and dropped on the floor -- and every fit in the stack was
-    # made against that behaviour. bff implements the flag properly, so
-    # honouring it here would silently change results; preserving the
-    # existing answer is this port's contract. See okf/log.md 2026-09-02.
-    return _f(np.asarray(distances, dtype=float), kappa, chain_length, normalize, False)
+    return _f(np.asarray(distances, dtype=float), kappa, chain_length, normalize)
 
 
 def distance_between_gaussian(

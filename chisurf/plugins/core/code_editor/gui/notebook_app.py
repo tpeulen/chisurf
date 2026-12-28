@@ -957,7 +957,9 @@ class NativeNotebook:
                 im.set_item_tooltip(
                     tr("Edit this cell; Shift+Enter runs it and moves to the next cell")
                 )
-                if im.is_item_active():
+                # The caret came into this cell. Not is_item_active(): that stays true while the
+                # caret is there and would undo a cell chosen by Shift+Enter or the toolbar.
+                if im.is_item_activated():
                     self.active_index = (
                         self.cells.index(cell) if cell in self.cells else self.active_index
                     )

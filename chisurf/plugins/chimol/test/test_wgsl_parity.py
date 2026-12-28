@@ -9,6 +9,8 @@ and the routing and conventions of the pipelines added after it.
 
 from __future__ import annotations
 
+import re
+
 import numpy as np
 import pytest
 from chimol.render.depth_cue import FOG_OFF, fog_planes
@@ -38,6 +40,54 @@ def test_reset_runs_before_every_scene():
     """Every scene is replayed with the reset preamble, not just the first."""
     assert RESET and SCENES
     assert RESET[0] == "hide everything"
+
+
+def _shader_lines():
+    """``(file, line number, code, inside a loop, names of the file's arrays)`` of every shader line."""
+    from chimol.render import wgpu_backend
+
+    for path in sorted(wgpu_backend.WGSL_DIR.glob("*.wgsl")):
+        text = path.read_text(encoding="utf-8")
+        arrays = set(re.findall(r"(\w+)\s*(?::|=)\s*array<", text))
+        loops, depth, opens = [], 0, False
+        for number, line in enumerate(text.splitlines(), start=1):
+            code = line.split("//")[0]
+            opens = opens or bool(re.search(r"\b(?:for|while|loop)\b", code))
+            yield path.name, number, code, bool(loops or opens), arrays
+            for char in code:
+                if char == "{":
+                    depth += 1
+                    if opens:
+                        loops.append(depth)
+                        opens = False
+                elif char == "}":
+                    if loops and loops[-1] == depth:
+                        loops.pop()
+                    depth -= 1
+
+
+def test_no_shader_samples_with_a_gradient_in_a_loop():
+    """``textureSample`` in a loop: Metal and Vulkan draw it, browsers refuse the shader and
+    Direct3D may, because neighbouring pixels need not take the same number of steps."""
+    found = [
+        f"{name}:{number}"
+        for name, number, code, in_loop, _arrays in _shader_lines()
+        if in_loop and re.search(r"\btextureSample(?:Bias|Compare)?\s*\(", code)
+    ]
+    assert not found, "sample with textureSampleLevel here: " + ", ".join(found)
+
+
+def test_no_shader_writes_one_component_of_a_vector_by_a_variable():
+    """``slab[axis] = ..`` in a loop, or in a function called in one: Direct3D's compiler refuses the
+    shader, and a map shown as fog was missing on every Windows computer. ``select`` with a
+    comparison of the axes does the same."""
+    found = [
+        f"{name}:{number}"
+        for name, number, code, _in_loop, arrays in _shader_lines()
+        for target in re.findall(r"(?<![\w.])(\w+)\[\s*[a-z_]\w*\s*\]\s*[-+*/]?=[^=]", code)
+        if target not in arrays
+    ]
+    assert not found, "write the whole vector here: " + ", ".join(found)
 
 
 class TestLightRig:
@@ -348,6 +398,50 @@ class TestWgslSource:
             assert source.count("fn closest_hit(") == 1, name
             raw = (WGSL_DIR / name).read_text()
             assert "fn closest_hit(" not in raw, f"{name} declares its own traversal"
+
+
+def _kernels():
+    """``(shader, entry point)`` of every compute shader, as a parameter list."""
+    from chimol.render.wgpu_backend import WGSL_DIR
+
+    return [
+        pytest.param(name, entry, id=f"{name.removesuffix('.wgsl')}-{entry}")
+        for name in sorted(TestWgslSource.FAMILIES)
+        for entry in re.findall(
+            r"@compute[^{]*?\bfn\s+(\w+)", (WGSL_DIR / name).read_text(encoding="utf-8")
+        )
+    ]
+
+
+def _kernel_sources(name: str) -> list[str]:
+    """The shader as the program gives it to the graphics card; the ray tracer plain and with all it can do."""
+    from chimol.render import compute
+
+    family = TestWgslSource.FAMILIES[name]
+    if name == "raytrace.wgsl":
+        options = dict.fromkeys(("ao", "lens", "ortho", "clip", "jitter"), True)
+        return [compute.raytrace_source(), compute.raytrace_source(**options)]
+    if family == "ray":
+        return [compute.load_ray_wgsl(name)]
+    if family == "compute" and name != "volume_ops.wgsl":  # its caller reads it raw
+        return [compute.load_compute_wgsl(name)]
+    return [(compute.WGSL_DIR / name).read_text(encoding="utf-8")]
+
+
+@pytest.mark.parametrize(("shader", "entry"), _kernels())
+def test_this_system_takes_every_compute_shader(shader, entry):
+    """Each kernel is built by the system's own compiler. A refused one is not seen in a picture: chimol
+    goes on with the processor, and Direct3D had refused the vertices of every surface."""
+    from chimol.render import compute
+
+    device = compute.device()
+    if device is None:
+        pytest.skip("no graphics adapter on this machine")
+    for source in _kernel_sources(shader):
+        device.create_compute_pipeline(
+            layout="auto",
+            compute={"module": device.create_shader_module(code=source), "entry_point": entry},
+        )
 
 
 @pytest.mark.slow

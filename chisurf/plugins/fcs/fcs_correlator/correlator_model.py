@@ -14,6 +14,7 @@ import tttrlib
 import chisurf as cs
 from chisurf.core.dataspec import load_view_spec
 from chisurf.core.fluorescence.fcs.channel_setups import load_fcs_channel_setups
+from chisurf.core.fluorescence.fcs.correlate import lag_ticks
 
 _GUI_DIR = pathlib.Path(__file__).resolve().parent
 
@@ -115,6 +116,8 @@ class CorrelatorSettingsModel:
         #: Correlate (that record plus the correlator settings): what the merger writes beside the ``.cor``.
         self._photon_record: dict | None = None
         self._provenance: dict | None = None
+        #: The files whose photons are not in ``_tttr`` and why (set by the workflow): part of every message.
+        self._load_note: str = ""
         self._selected_tick_windows: (
             list[tuple[int, int]] | dict[str, list[tuple[int, int]]] | None
         ) = None
@@ -243,12 +246,21 @@ class CorrelatorSettingsModel:
     def correlate_data(self, progress=None) -> str:
         """Correlate the loaded photons; the message to show (an empty selection says so, nothing raises).
 
+        The message ends with the files whose photons are missing from the curves.
+
         Parameters
         ----------
         progress : callable, optional
             ``progress(done, total) -> bool`` after each chunk; ``False`` stops (the chunks done are kept).
         """
+        message = self._correlate(progress)
+        return f"{message} {self._load_note}" if self._load_note else message
+
+    def _correlate(self, progress=None) -> str:
+        """The curves of the loaded photons, into ``_correlations``; what to say about them."""
         if self._tttr is None or len(self._tttr) == 0:
+            self._correlations.clear()
+            self._provenance = None
             return "No photons selected for correlation. Please load data."
         selected = bool(self._photon_record and self._photon_record.get("burst_selection"))
         if selected and not self._selected_tick_windows:
@@ -260,6 +272,24 @@ class CorrelatorSettingsModel:
                 "Selected bursts need observation windows for FCS. "
                 "Use Burstwise FCS or reload the selection from ndX."
             )
+        if selected:
+            if self._lifetime_filters is not None or self.method != "laurence" or self.make_fine:
+                self._correlations.clear()
+                self._provenance = None
+                return (
+                    "Selected bursts are normalised by their observation windows, which needs the method "
+                    "laurence without fine lags and without a lifetime filter. Change the settings or use "
+                    "Burstwise FCS."
+                )
+            if (
+                self._tttr_files is None
+                and self._tick_windows_for_stream(None, True, [None]) is None
+            ):
+                self._correlations.clear()
+                self._provenance = None
+                return (
+                    "Selected bursts of several files: switch on correlating each file on its own."
+                )
         if selected and isinstance(self._selected_tick_windows, dict):
             if self._tttr_files:
                 import pathlib
@@ -282,12 +312,18 @@ class CorrelatorSettingsModel:
         # ``file`` names the file it came from.
         streams = self._tttr_files or [(None, self._tttr)]
         self._correlations.clear()
+        n_chunks = self.n_splits
         if self._lifetime_filters is not None:
+            total, done = n_chunks * len(streams), 0
             for path, tttr in streams:
-                self._correlate_lifetime_filtered(tttr, path)
+                for chunk in self._split_array(tttr, n_chunks):
+                    done += 1
+                    if len(chunk) > 0:
+                        self._correlate_lifetime_filtered(chunk, path)
+                    if progress is not None and progress(done, total) is False:
+                        return f"{len(self._correlations)} species correlation(s), stopped."
             return f"{len(self._correlations)} species correlation(s)."
 
-        n_chunks = self.n_splits
         ch1 = parse_channels(self.channel_a)
         ch2 = parse_channels(self.channel_b)
         if not ch1 or not ch2:
@@ -303,11 +339,13 @@ class CorrelatorSettingsModel:
             tick_windows = self._tick_windows_for_stream(path, selected, streams)
             if selected and tick_windows is None:
                 continue
-            for chunk in self._split_array(tttr, n_chunks):
+            chunks = self._split_array(tttr, n_chunks)
+            chunk_windows = self._split_windows(tick_windows, chunks)
+            for chunk, windows in zip(chunks, chunk_windows):
                 done += 1
                 if chunk is not None and len(chunk.macro_times) > 0:
                     result = self._correlate_one(
-                        chunk, ch1, ch2, settings, index, tick_windows=tick_windows
+                        chunk, ch1, ch2, settings, index, tick_windows=windows
                     )
                     if result is not None:
                         if path is not None:
@@ -331,6 +369,39 @@ class CorrelatorSettingsModel:
         n = max(1, int(n))
         size = len(tttr)
         return [tttr[(i * size) // n : ((i + 1) * size) // n] for i in range(n)]
+
+    @staticmethod
+    def _split_windows(windows, chunks) -> list:
+        """The part of the observation *windows* each of the *chunks* covers.
+
+        A chunk ends where the next one's first photon is: photons and observation time are divided
+        alike. A chunk normalised by the time of all chunks came out as many times too high as there
+        were chunks.
+        """
+        if windows is None:
+            return [None] * len(chunks)
+        starts = [int(chunk.macro_times[0]) if len(chunk) else None for chunk in chunks]
+        parts: list = []
+        for i, start in enumerate(starts):
+            if start is None:
+                parts.append([])
+                continue
+            later = [s for s in starts[i + 1 :] if s is not None]
+            low = start if any(s is not None for s in starts[:i]) else None
+            high = later[0] if later else None
+            cut = [
+                (a if low is None else max(a, low), b if high is None else min(b, high))
+                for a, b in windows
+            ]
+            parts.append([(a, b) for a, b in cut if b > a])
+        return parts
+
+    @staticmethod
+    def _duration_ticks(t) -> float:
+        """The time the photons at ticks *t* span (0.1 to 99.9 percentile: a stray first or last photon counts little)."""
+        if len(t) > 100:
+            return float(np.percentile(t, 99.9) - np.percentile(t, 0.1))
+        return float(t[-1]) - float(t[0]) if len(t) > 0 else 0.0
 
     def _correlate_lifetime_filtered(self, tttr=None, path=None) -> None:
         """Compute the selected species auto-/cross-correlation from the filters.
@@ -359,6 +430,10 @@ class CorrelatorSettingsModel:
             self.get_correlation_settings(),
             labels=sub_labels,
         )
+        # The filter weights redistribute the photons of the stream among the species: the curves' noise and
+        # count rate are those of the whole stream.
+        duration = self._duration_ticks(tttr.macro_times) * float(tttr.header.macro_time_resolution)
+        counts = float(len(tttr))
         for d in datasets:
             is_cross = d["species_a"] != d["species_b"]
             if is_cross != want_cross:
@@ -369,10 +444,10 @@ class CorrelatorSettingsModel:
                     "y": d["y"],
                     "correlation_settings": self.get_correlation_settings(),
                     "chunk": len(self._correlations),
-                    "duration": 0.0,
+                    "duration": duration,
                     "name": d["name"],
-                    "channel_a": {"species": i},
-                    "channel_b": {"species": j},
+                    "channel_a": {"species": i, "counts": counts},
+                    "channel_b": {"species": j, "counts": counts},
                     **({"file": str(path)} if path is not None else {}),
                 }
             )
@@ -420,13 +495,7 @@ class CorrelatorSettingsModel:
             return None
 
         dT = tttr.header.macro_time_resolution * 1000.0
-        if len(t) > 100:
-            t_start = np.percentile(t, 0.1)
-            t_end = np.percentile(t, 99.9)
-        else:
-            t_start = t[0] if len(t) > 0 else 0.0
-            t_end = t[-1] if len(t) > 0 else 0.0
-        dur = (t_end - t_start) * dT
+        dur = self._duration_ticks(t) * dT
 
         correlator = tttrlib.Correlator(**settings)
         if self.method not in METHODS:
@@ -447,8 +516,8 @@ class CorrelatorSettingsModel:
             dt = tttr.header.micro_time_resolution * b * 1000.0
         else:
             dt = dT
-        x = correlator.x_axis * dt
-        y = np.asarray(correlator.correlation, dtype=float)
+        x = lag_ticks(correlator.x_axis, self.method) * dt
+        y = np.asarray(correlator.correlation, dtype=float)[: len(x)]
         windows = tick_windows if tick_windows is not None else self._selected_tick_windows
         if (
             self._photon_record
@@ -469,7 +538,7 @@ class CorrelatorSettingsModel:
             # and selected-window channel rates. This does not remove the bias
             # caused by choosing the windows from the same photon stream.
             y = raw[valid] / (exposure[valid] * (sw1 / duration_ticks) * (sw2 / duration_ticks))
-            x = x[:-1][valid]
+            x = x[valid]
             return {
                 "x": x.tolist(),
                 "y": y.tolist(),

@@ -269,9 +269,8 @@ def test_contract_describe_rpc():
 
 def test_load_tttrs_resolves_legacy_burst_folder_parent(tmp_path, monkeypatch):
     """CUSUM/burstwise .bur folders reference TTTR files in the dataset root."""
-    import tttrlib
-
     from chisurf.plugins.burst.burst_h2mm.backend import services
+    from chisurf.plugins.core.formats import staging
 
     data_root = tmp_path / "bh_spc132_sm_dna"
     burst_dir = data_root / "cusum_All 0.2000#30" / "bi4_bur"
@@ -279,13 +278,13 @@ def test_load_tttrs_resolves_legacy_burst_folder_parent(tmp_path, monkeypatch):
     tttr_path = data_root / "m000.spc"
     tttr_path.write_bytes(b"dummy")
 
-    loaded: list[tuple[str, str]] = []
+    loaded: list[tuple[Path, str]] = []
 
-    def fake_tttr(path: str, file_type: str):
+    def fake_tttr(path: Path, file_type: str):
         loaded.append((path, file_type))
         return types.SimpleNamespace(path=Path(path), file_type=file_type)
 
-    monkeypatch.setattr(tttrlib, "TTTR", fake_tttr)
+    monkeypatch.setattr(staging, "open_tttr", fake_tttr)
     df = pd.DataFrame(
         [("0", 0, 0), ("m000.spc", 1, 10)],
         columns=["First File", "First Photon", "Last Photon"],
@@ -294,7 +293,7 @@ def test_load_tttrs_resolves_legacy_burst_folder_parent(tmp_path, monkeypatch):
     tttrs = services._load_tttrs(df, burst_dir, "SPC-130")
 
     assert tttrs["m000.spc"].path == tttr_path
-    assert loaded == [(str(tttr_path), "SPC-130")]
+    assert loaded == [(tttr_path, "SPC-130")]
 
 
 def test_extract_converts_stream_gates_for_each_file_binning():

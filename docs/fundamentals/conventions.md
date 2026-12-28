@@ -71,7 +71,7 @@ sections after the table translate from the notation of other authors.
 | $F_{DD}$, $F_{DA}$, $F_{AA}$ | signals after background subtraction (and, for $F_{DA}$, after cross-talk and direct excitation) | photons | |
 | $E_\mathrm{PR}$ | proximity ratio (uncorrected) | 1 | `Proximity Ratio` |
 | $S_\mathrm{PR}$, $S$ | stoichiometry, uncorrected and corrected | 1 | `Stoichiometry` |
-| $\alpha$ | cross-talk of donor emission into the acceptor detector | 1 | `α (leakage)` |
+| $\alpha$ | cross-talk of donor emission into the detector of the acceptor | 1 | `α (leakage)` |
 | $\delta$ | direct excitation of the acceptor by the donor laser | 1 | `δ (dir. exc.)` |
 | $\gamma$ | ratio of the detection efficiencies and quantum yields of acceptor and donor | 1 | `γ` |
 | $\beta$ | ratio of the excitation rates of the two lasers | 1 | `β` |

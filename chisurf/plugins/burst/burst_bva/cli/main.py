@@ -10,6 +10,7 @@ import click
 
 from chisurf.core.cli.support import BurstTableParam, explicit_options
 from chisurf.core.datastore import numeric_column, row_count
+from chisurf.core.fluorescence.burst.streams import FretPairMissing
 from chisurf.plugins.burst.burst_bva.api.models import BvaSettings
 from chisurf.plugins.burst.burst_bva.core.computation import (
     compute_bva,
@@ -61,7 +62,7 @@ def cli():
     help="µs-ALEX: time windows on the folded clock (no effect on PIE/TCSPC).",
 )
 @click.option("--save-settings", is_flag=True, help="Save settings to bv4/bva_settings.json")
-@plain_errors()
+@plain_errors(FretPairMissing)
 def compute(
     analysis_folder,
     file_type,

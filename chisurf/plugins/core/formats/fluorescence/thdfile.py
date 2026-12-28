@@ -1,11 +1,12 @@
 from __future__ import annotations
 
 import os
+import struct
 
 import numpy as np
 
 import chisurf.core.data
-import chisurf.core.fluorescence
+import chisurf.core.fluorescence.tcspc
 import chisurf.plugins.core.formats
 from chisurf import typing
 
@@ -55,6 +56,14 @@ class THDReader:
         )
         self.header["Title"] = content[104:136].decode("ascii", errors="ignore").strip("\x00")
 
+        # The curve header ends with these fields (PicoQuant TimeHarp 200, *.thd): times in ms,
+        # rates in counts/s, the channel width in ns. Counts / StopAfter is the count rate.
+        if len(content) >= 688:
+            names = ("AcquisitionTime", "StopAfter", "StopReason", "SyncRate", "CFDCountRate")
+            names += ("TDCCountRate", "IntegralCount")
+            self.header.update(zip(names, struct.unpack("<7i", content[648:676])))
+            self.header["Resolution"] = struct.unpack("<f", content[676:680])[0]
+
         # Histogram starts after 688
         histogram_start = 688
         histogram_bytes = content[histogram_start:]
@@ -70,6 +79,15 @@ class THDReader:
             Dictionary containing header information
         """
         return self.header
+
+    def recorded(self) -> dict:
+        """The laser's period in ns and the measurement time in s, as far as the header has them."""
+        found = {}
+        if self.header.get("SyncRate", 0) > 0:
+            found["excitation_period_ns"] = 1.0e9 / self.header["SyncRate"]
+        if self.header.get("StopAfter", 0) > 0:
+            found["acquisition_time_s"] = self.header["StopAfter"] * 1.0e-3
+        return found
 
     def get_histogram(self):
         """Return the histogram data.
@@ -111,7 +129,7 @@ def read_tcspc_thd(
     filename : str, optional
         Path to the THD file
     dt : float, optional
-        Time resolution in nanoseconds, by default 1.0
+        Channel width in ns, used when the file does not name its own
     rebin : tuple of int, optional
         Rebinning factors for x and y axes, by default (1, 1)
     experiment : chisurf.core.experiments.core.Experiment, optional
@@ -132,6 +150,9 @@ def read_tcspc_thd(
     y = thd_reader.get_histogram()
 
     # Create time axis
+    resolution = float(thd_reader.header.get("Resolution", 0.0))
+    if np.isfinite(resolution) and 0.0 < resolution < 1.0e3:
+        dt = resolution
     x = np.arange(len(y), dtype=np.float64) * dt
 
     # Rebin data if needed
@@ -144,13 +165,14 @@ def read_tcspc_thd(
         x = x[: new_length * rebin_y : rebin_y]
 
     # Calculate error (assuming Poisson statistics)
-    ey = np.sqrt(y)
+    ey = chisurf.core.fluorescence.tcspc.counting_noise(y)
 
     # Create data curve
     data = chisurf.core.data.DataCurve(
         x=x, y=y, ex=np.zeros_like(x), ey=ey, experiment=experiment, name=filename, **kwargs
     )
     data.filename = filename
+    data.meta_data.update(thd_reader.recorded())
 
     # Create data group
     data_group = chisurf.core.data.DataCurveGroup([data], filename)

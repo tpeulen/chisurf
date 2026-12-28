@@ -62,6 +62,69 @@ first, the single entries follow.
 
 Corrected calculations. A result computed before differs by the amount given.
 
+- **PDA histograms made burst by burst** (the default segmentation) were mirrored since 6 August
+  2026: bursts with 75 % donor photons were fitted as 25 %. Read the data again; a histogram stored
+  in a project stays mirrored.
+- **PDA axes S1/(S0+S1), S0/S1, E and R with time bins** were mirrored since the same day: 0.80
+  for 0.20, 41 Å for 65.5 Å. The fitted distances were right.
+- **Three-colour PDA with two exchanging states.** Rates came out as 285 and 380 per second for 200
+  and 300, or the fit stopped early; now 204 ± 11 and 304 ± 17. With three or more states the rates
+  are still too fast by some tens of percent. Fits use 11 instead of 5 integration points per
+  distance and take about three times longer; saved projects keep their number.
+- **Worm-like chain.** The distribution of distances lacked the factor R². For a contour length of
+  100 Å and a persistence length of 30 Å the root mean square distance was 39.5 Å instead of 65 Å, and
+  E at R0 = 52 Å 0.77 instead of 0.33. Old persistence lengths cannot be converted; fit again.
+- **Joint fits of VV and VH decays.** The second decay kept its old curve when a shared parameter
+  moved. In the test case r0 = 0.38 came out as 0.26 with a χ²r of 1.70; now 0.372 ± 0.009 and 1.08.
+- **Decay fits with a buffer curve measured for another time than the sample:** 4.38 ns for 4.00 ns
+  with 300 s against 100 s. The curve is scaled by the measurement times now.
+- **Groups of decays.** A global fit used only the shown curve of a group, and an added component
+  reached only that one.
+- **Bounds** of decay, FRET and FCS parameters were reset by every run; a limit of 3 ns gave 4 ns.
+- **Noise model of a single fit.** The one that was chosen is used; *Poisson* was ignored.
+- **Parameters that the data do not determine** have no error bar. They had one without meaning.
+- **FCS: diffusion times of the correlator's curves** were 3.8 % too small. The lag time is the middle
+  of its bin now, not the lower edge.
+- **FCS equations from PAM** (18 models) take the lag time in ms, like all others; they read it as
+  seconds. Saved fits are converted.
+- **FCS: error bars of parameters from merged curves** come from the scatter of the pieces, about 2.7
+  times larger: the points of a curve do not vary independently.
+- **DEER MaxEnt** took too wide a distribution: 6.6 Å for a true width of 3 Å, now 3.9 Å.
+- **Laser period and measurement time** come from the photon file.
+- **Line and frame markers of a scan** are no longer counted as photons of the detector with the same
+  number.
+- **Background around bursts.** The strict selection took the step over a burst that was cut out for
+  a gap between background photons. From about one burst per hundred background photons on, almost
+  nothing was kept, and the rates were 0 or random. A µs-ALEX reference file of 25 minutes gives
+  6.2 kHz instead of 0.67 kHz; files where the selection worked change by at most 0.12 %. Accurate
+  FRET, burst variance and lifetimes of the affected measurements change with it.
+- **Photon-by-photon kinetics of PIE and µs-ALEX data** counts as acceptor only what comes in the
+  window of the donor excitation. The directly excited acceptor photons went in as FRET.
+- **PDA histograms, burst variance and H2MM of a burst run** take the channels and gates of that
+  run; they used fixed channels without gates.
+- **Accurate FRET** reads the background of its own burst run, not that of the newest one in the
+  file. The FRET check leaves a factor that the data do not determine at the value it had.
+- **Files with different clocks in one batch** keep their own times, and a fusion of bursts covers
+  every file of the measurement.
+- **Burst FCS** no longer rounds diffusion times to a grid with steps of 30 %.
+- **Number & Brightness with a background.** The background was taken off the mean, but its shot noise
+  stayed in the variance: constant light of 4 counts with a background of 2 had ε = 1.0 instead of 0,
+  and molecules of 0.5 had 1.5. Results with *Background* = 0 do not change.
+- **Number & Brightness with a dead time.** The correction restored the mean but over-corrected the
+  variance, so light that does not fluctuate got ε = ⟨k⟩τ/T (0.11 at 20 counts and τ/T = 0.005). Mean,
+  variance and covariance are corrected now; this differs from PAM, which corrects each count.
+- **Cross N&B with detrending** divides by the degrees of freedom the lines leave, as one channel does;
+  the cross brightness was too low, by 19 % for segments of ten frames.
+- **Phasor: pixels without enough photons** have no phasor. They were stored as g = s = −1, which gave
+  them a phase lifetime of 1/ω (2.0 ns at 80 MHz) in the exported table and in the mean of the
+  command line.
+- **FIDA: histograms with 16, 32, 64 or 128 bins** (highest count per bin 15, 31, 63 or 127). The
+  model and `fida.fit_fida` computed a wrong curve, P(0) = 0.81 instead of 0.40 in the test case,
+  and the fit ended at a χ²r of about 10⁵. Other lengths were right. Fit such histograms again.
+- **Donor-only fraction of the SAW-ν and Ising chain models.** The weights of the two chains were not
+  normalised: with the start values they summed to 0.46 and 0.72. A real fraction of 0.30 came out
+  as 0.16 and 0.24. The sum depends on the parameters of the chain, so old values cannot be
+  converted; fit such data again. Gaussian distances and the worm-like chain did not have the error.
 - **FCS: modelled error bars.** The noise model `suren`, used for every curve without
   its own uncertainties, divided its term "shot noise times signal" by the number of
   channels squared instead of by channels times counts per channel (Koppel 1974). Error
@@ -199,6 +262,22 @@ Corrected calculations. A result computed before differs by the amount given.
 
 ### Added
 
+- **Tables scroll inside their own height**, with the header row staying in view, and an empty table says
+  why it is empty. All header rows look the same.
+- **Plots of many points** draw 4 to 13 times faster, and dense areas show all samples.
+- **A running fit can be stopped.** The parameters are those of its last step.
+- **Notes beside the result of a fit**: a parameter at a bound, parameters the data do not determine, a
+  fit that stopped early, a pile-up correction that lacks the measurement time or is not possible, and
+  error bars of an FCS curve that are too small. A project keeps them.
+- **FRET distance distributions** have a linear distance axis, and a range and number of points.
+- **Several diffusion components** in the general FCS model, with their shares of the amplitude.
+- **`csc fcs-correlate`** correlates photon files from the command line.
+- **`accurate-fret --estimate-background`** counts the background around the bursts before it
+  calibrates; without a background alpha and delta come out about 20 % too high.
+- **Photon-by-photon kinetics has gates** for `G|G` and `R|G`, filled from the detector setup.
+- **Burst MLE says when the IRF shift stopped at its limit**, and what that does to the lifetimes.
+- **Accurate FRET says beside the result which factor the data do not determine**, in the window and
+  on the command line, and names a background that comes from the model of Burst MLE.
 - **The documentation can be read from the beginning.** A reading order from the introduction to the
   theory and to the work in the program. New: what ChiSurf is for and what not, which measurement
   answers which question, a map from data to path, a first hour, an introduction to each method, a
@@ -284,6 +363,26 @@ Corrected calculations. A result computed before differs by the amount given.
 
 ### Fixed
 
+- **Results of a fit whose data, range or model changed** are no longer shown as its current ones.
+  Parameter scans fit the other parameters at every point and work for global fits.
+- **A `.pto` that is just being made is not read as an empty one.** A step that read it at that moment
+  found no photons, or a part of them, and said nothing; two steps that made the same container at once
+  lost the results of one. The container now appears complete, and one that is made again keeps its old
+  state until then, also when the program is stopped in between.
+- **Data in use by a fit are not removed.** Projects that name the pulse train or the distance points as
+  earlier versions did can be loaded.
+- **FRET and other described models fit about four times faster**; the 2D correlation without the linear
+  matrix no longer needs 3.6 GB.
+- **PCH and FIDA:** the parameters of a species that is off are fixed.
+- **2CDE, burst variance, H2MM and kinetics refuse a detector setup without a donor or a FRET acceptor
+  detector.** A setup with only `G|G` and `R|R` was accepted, and R|R was taken as the FRET acceptor.
+- **Burst Analysis: every step follows a new search.** The steps after it dropped nothing and showed
+  the results of the old bursts. A search that finds nothing stops there and says what to change;
+  all files of a measurement are analysed; a failed step shows why and keeps no old result; the
+  background of every file and the fit of the kinetics are stored. Locked steps no longer show the
+  mark for "can run".
+- **FRET check** recognises dilute PIE and µs-ALEX measurements.
+- **A step that reads a measurement while another one writes to it** no longer reports missing bursts.
 - **A background that could not be determined is not subtracted.** Where molecules are in the focus
   nearly all the time, no time is left to count the background in. The rate of a single photon was
   stored there and used. Now the record holds no number, every step says why, and a buffer

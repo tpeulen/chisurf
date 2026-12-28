@@ -119,20 +119,24 @@ def read_kristine(filename: str, verbose: bool = False) -> typing.List[FCSDatase
     except (IndexError, ValueError):
         mask = np.ones_like(x)
 
+    from chisurf.core.fluorescence.fcs.provenance import read_repeats
+
+    repeats = read_repeats(filename, len(x))
     measurement_id, _ = os.path.splitext(os.path.basename(filename))
-    return [
-        {
-            "filename": filename,
-            "measurement_id": measurement_id,
-            "acquisition_time": float(dur),
-            "mean_count_rate": float(cr),
-            "correlation_times": x.tolist(),
-            "correlation_amplitudes": y.tolist(),
-            "correlation_amplitude_weights": w.tolist(),
-            "mask": mask.tolist(),
-            "intensity_trace": None,
-        }
-    ]
+    dataset: FCSDataset = {
+        "filename": filename,
+        "measurement_id": measurement_id,
+        "acquisition_time": float(dur),
+        "mean_count_rate": float(cr),
+        "correlation_times": x.tolist(),
+        "correlation_amplitudes": y.tolist(),
+        "correlation_amplitude_weights": w.tolist(),
+        "mask": mask.tolist(),
+        "intensity_trace": None,
+    }
+    if repeats:
+        dataset["meta_data"] = {"repeats": repeats}
+    return [dataset]
 
 
 def write_dict_to_kristine(

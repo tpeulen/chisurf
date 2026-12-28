@@ -68,18 +68,20 @@ def test_two_focus_present(models):
 
 def test_cross_correlation_peaks_at_finite_lag(models):
     """With diam > 0 (two foci) the correlation peaks at a non-zero lag."""
-    x = np.logspace(-7, -1, 500)  # seconds
+    x = np.logspace(-4, 2, 500)  # ms
     # No triplet, so the two-focus diffusion term governs the shape.
     p = dict(N=1, D=50, w_r=0.25, w_z=1.0, tau_T=1, Trip=0.0, diam=0.4, y_0=0.0)
     g = _eval(models[TWO_FOCUS]["equation"], p, x)
     peak = int(np.argmax(g))
     assert peak > 0
     assert g[peak] > g[0]  # genuinely rises to a maximum
+    # A molecule needs diam^2/(4D) = 0.8 ms to the other focus; the peak is near that lag.
+    assert 0.1 < x[peak] < 1.6
 
 
 def test_reduces_to_single_focus_at_zero_distance(models):
     """Diam = 0 makes the two-focus model equal the single-focus model."""
-    x = np.logspace(-7, 0, 300)
+    x = np.logspace(-4, 3, 300)  # ms
     p = dict(N=1.7, D=120.0, w_r=0.22, w_z=1.1, tau_T=2.0, Trip=0.08, y_0=0.01)
     single = _eval(models[SINGLE_FOCUS]["equation"], p, x)
     two = _eval(models[TWO_FOCUS]["equation"], dict(p, diam=0.0), x)

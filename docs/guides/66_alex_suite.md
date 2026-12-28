@@ -85,7 +85,7 @@ of 0.65 kHz in each of the three streams. The **Results** list shows on every co
 
 | Step | Result |
 |---|---|
-| Alternation | period 8000 macro-time units (100 µs); donor channel 0, acceptor channel 1; donor-excitation gate 235:3685, acceptor-excitation gate 4235:7685 |
+| Alternation | period 8000 macro-time units (100 µs); donor on channel 0, acceptor on channel 1; donor-excitation gate 235:3685, acceptor-excitation gate 4235:7685 |
 | Burst search | 491 bursts; background 3.06 kHz from the inter-photon tail |
 | Background | `G\|G` 0.66 kHz, `R\|G` 0.66 kHz, `R\|R` 0.67 kHz |
 | Accurate FRET | α 0.000, β 1.089, γ 0.944, δ 0.059 |

@@ -55,6 +55,8 @@ class AccurateFretViewModel:
         #: The background rates the present table's measurement stores, ``{field: kHz}``: they go
         #: with that table, while a rate typed by hand stays.
         self._stored_rates: dict[str, float] = {}
+        #: What there is to say about them: why there are none, or that they are a model's.
+        self._stored_note: str = ""
         self.database_path: str | None = None
         self.column_i_dd: str = ""
         self.column_i_da: str = ""
@@ -148,7 +150,7 @@ class AccurateFretViewModel:
             f"{len(self._columns)} columns."
         )
         if not missing:
-            self.results_text = head + " Press Calibrate."
+            self.results_text = head + " Press Calibrate." + self.background_note()
         elif not self._has_detector_columns():
             # Distinguish "I could not guess the names" from "the numbers are
             # not in this table": no hand-mapping can fix the second, and
@@ -171,13 +173,16 @@ class AccurateFretViewModel:
         the container; a table read from one starts with those rates (kHz). Returns
         whether any was taken.
         """
+        from chisurf.plugins.core.formats.fluorescence.run_background import RunRates
+
         try:
             from chisurf.plugins.ndxplorer.calibration_bridge import background_from_container
 
-            rates = background_from_container(self.filename) if self.filename else {}
+            rates = background_from_container(self.filename) if self.filename else RunRates()
         except Exception:  # noqa: BLE001 - a table without a container keeps its values
             logger.debug("no stored background for %s", self.filename, exc_info=True)
-            rates = {}
+            rates = RunRates()
+        self._stored_note = rates.note()
         for attr, value in self._stored_rates.items():
             if getattr(self, attr) == value:
                 setattr(self, attr, 0.0)  # another measurement's
@@ -189,6 +194,13 @@ class AccurateFretViewModel:
         for attr, value in self._stored_rates.items():
             setattr(self, attr, value)
         return bool(self._stored_rates)
+
+    def background_note(self) -> str:
+        """Why the bursts are corrected with no background, or with a model's, with a space before
+        it; empty for rates that were measured or typed in."""
+        used = {a: getattr(self, a) for _constant, a in BACKGROUND_FIELDS}
+        typed = {a for a, rate in used.items() if rate and self._stored_rates.get(a) != rate}
+        return f" {self._stored_note}" if self._stored_note and not typed else ""
 
     def _background_subtracted(self, channels):
         """The channels with Bg_G|G / Bg_R|G / Bg_R|R (rate x burst duration) taken off, and a note."""
@@ -521,7 +533,9 @@ class AccurateFretViewModel:
             return False
         if progress:
             progress(1.0, "Done")
-        self.results_text = self._result.calibration.report() + background_note
+        self.results_text = (
+            self._result.calibration.report() + background_note + self.background_note()
+        )
         self._write_container()
         self._publish_parameters()
         self.notify("result")
