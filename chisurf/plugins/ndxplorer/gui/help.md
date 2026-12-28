@@ -1,22 +1,36 @@
-# ndXplorer
+# ndX
 
-Explore a table of single-molecule bursts (or image pixels) as histograms of any two columns, gate populations and send the selection on.
+Show a table of bursts or image pixels as a two-dimensional histogram of any two columns, select populations and pass the selection on.
 
-## The window
+## What goes in
 
-| Part | What it does |
-|---|---|
-| Menu bar | Open and import data, save gates and burst ids, analyses (UMAP, Gaussian fits, projections). |
-| Toolbar over the plot | Working folder, colour map, colour limits, **Contrast**, **Update**. |
-| Plot controls | X, y and weighting column, bins, log scale, ranges, gates and clusters. |
-| Map and margins | The 2-D histogram and the 1-D histograms of each axis; drag a rectangle to gate. |
-| Parameters, Overlays, Equations | Constants, curves drawn over the map and derived columns. |
+A burst run or a table of the Datasets, or a file opened in ndX itself: burst folders, CSV tables, HDF5, sampling results. [Load example](chisurf:example/ndxplorer) opens simulated bursts of five populations with known FRET efficiency and stoichiometry.
 
-## Typical path
+## Steps
 
-Open a table, pick the columns, press **Contrast**, gate a population on the map, then save the burst ids or send the selection to another ChiSurf tool.
+1. Open the data: **File → Open**, or *Open in…* on a row of the Datasets.
+2. Choose the [x and y column](chisurf:tool/ndxplorer#x_name). **Weighting** colours by a third column.
+3. Press [Contrast](chisurf:tool/ndxplorer#auto_contrast) so that weak populations become visible beside strong ones.
+4. Drag a rectangle on the [map](chisurf:tool/ndxplorer#map) to select a population. The histograms at the margins then show the selected bursts only.
+5. Save the selection, or write the burst ids, under [Selection](chisurf:tool/ndxplorer#Selection.fold). Another ChiSurf tool can take exactly these bursts.
 
-## Further reading
+## Results
 
-- [ndXplorer guide](docs/guides/46_ndxplorer.md)
-- [ndX bridges to ChiSurf](docs/guides/47_ndxplorer_bridges.md)
+Each dense spot of the map is a population. Its place is a property of the molecules, its width comes from photon statistics and from real heterogeneity; a stretched or curved shape along a FRET line can mean exchange during the burst. **Overlays** draws such lines, **Equations** adds a column computed from others, **Parameters** holds the constants used by both.
+
+## Problems
+
+- The number of bins decides what you see: with too many bins one population falls into several spots. Repeat with half the bins.
+- A gate on one axis also cuts the values of the other. State every gate with the result.
+- Compare numbers of bursts only between runs made with the same burst search.
+
+## Learn more
+
+- Introduction: [Introduction to single-molecule burst analysis](docs/getting_started/intro_bursts.md)
+- Theory: [Interactive multidimensional exploration](docs/concepts/multidimensional_exploration.md)
+- Theory: [Density-based clustering](docs/concepts/density_clustering.md)
+- Guide: [Exploring & fitting multidimensional data (ndX)](docs/guides/46_ndxplorer.md)
+- Guide: [From a selection to a fit: the ndX analysis bridges](docs/guides/47_ndxplorer_bridges.md)
+- Guide: [2-D peak fitting](docs/guides/26_2d_peak_fitting.md)
+- Guide: [FRET-efficiency histogram fitting](docs/guides/29_fret_histogram_fitting.md)
+- Guide: [Selecting and comparing FRET populations](docs/guides/28_selecting_fret_populations.md)

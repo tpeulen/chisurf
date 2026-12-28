@@ -1,5 +1,16 @@
 # FRET Line Generator
 
+Compute the line on which molecules lie in a plot of the FRET efficiency *E* against the donor lifetime, to tell static from dynamic populations.
+
+## Steps
+
+1. Choose the [dye pair](chisurf:tool/fret_line#dye_pair), or enter donor lifetime (ns) and Förster radius (Å) and press **Apply dye pair**.
+2. Press [Add FRET line](chisurf:tool/fret_line#add_line). This is the static line.
+3. For a dynamic line, open [Advanced](chisurf:tool/fret_line#Advanced.fold), take two components with the distances of the two states, and vary the fraction of the first from 0 to 1.
+4. [Save CSV](chisurf:tool/fret_line#save_csv), or **Push to ndX** to draw the lines over your bursts.
+
+## Results
+
 A FRET line is the curve a burst population should follow in the plane of
 efficiency *E* against the fluorescence-averaged donor lifetime τ_F, under a
 stated model. A static species sits on the **static line**. A molecule
@@ -30,7 +41,13 @@ With τ_D0 = 4 ns and R0 = 52 Å, the static line passes E = 0.559 at
 0.481: they sample the Gaussian evenly in the distance, while FD (Gaussian) samples it
 on a logarithmic distance axis, which weights it by 1/R.
 
-## Headless
+## Problems
+
+- A population lies beside the static line although it is static: the donor lifetime without acceptor, the background or γ is wrong. Check the donor-only bursts: they must lie at *E* = 0 and at the donor lifetime.
+- The width of the distances (6 Å for the usual linkers) moves the line. State it with the figure.
+- A point to the right of the static line means exchange within the burst, not which states exchange. More than one pair of states can give the same point.
+
+## Scripts
 
 ```bash
 python -m chisurf.plugins.fret_line --params spec.json
@@ -42,14 +59,14 @@ given by canonical id (`distance.mean.0`, `distance.sigma.0`, …). The
 closed-form lines are in `chisurf.core.fluorescence.fret.lines`
 (`static_fret_line`, `dynamic_fret_line`).
 
-## Further reading
+## Learn more
 
-* [Accurate FRET and FRET lines](docs/concepts/accurate_fret.md) — the static, dynamic and linker-corrected lines in closed form
-* [FRET lines guide](docs/guides/82_fret_lines.md) — every control, the standard lines, headless use and known defects
-* [Accurate FRET guide](docs/guides/41_accurate_fret.md) — the lifetime route to γ that uses the static line
-- {cite}`barth2022` — theory of FRET lines
-- {cite}`sisamakis2010` — E–τ diagrams in multiparameter detection
-- {cite}`kalinin2010b` — excess width from acceptor photophysics, not dynamics
+- Introduction: [Introduction to single-molecule burst analysis](docs/getting_started/intro_bursts.md)
+- Theory: [Accurate FRET: correction factors, FRET lines, and where they come from](docs/concepts/accurate_fret.md)
+- Guide: [FRET lines: static, dynamic and model lines for the E–lifetime plot](docs/guides/82_fret_lines.md)
+- Guide: [Accurate FRET: automatic correction factors](docs/guides/41_accurate_fret.md)
+- Manual: [FRET Lines](docs/manual/fret_lines.md)
+- Literature: {cite}`barth2022`; {cite}`sisamakis2010`; {cite}`kalinin2010b`
 
 ## Start with Your dyes
 
