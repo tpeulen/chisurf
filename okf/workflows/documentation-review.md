@@ -563,7 +563,23 @@ What the help viewer's own renderer cannot do, and how the pages avoid it:
 | inline `\lceil … \rceil` | becomes a picture | "rounded up" in words |
 | inline `\otimes` | becomes a picture | the character ⊗ in the text |
 | `\ddagger` (in `fundamentals/quenching_mechanisms.md`) | falls back to text | open |
-| a MyST comment line (`% …`) | shown as text | no comments in pages; `guides/21_lifetime_from_bursts.md` line 708 has one |
+| a MyST comment line (`% …`) | shown as text | no comments in pages |
+
+How a wrapped line changes its meaning (found in the built pages, 28 Dec; all repaired):
+
+| Line begins with | What happens | Where it was |
+|---|---|---|
+| `%` (a wrapped "… 0 % background") | Sphinx drops the line as a comment, the help viewer prints it | `guides/21_lifetime_from_bursts.md`, `concepts/particle_tracking.md`: half a sentence was missing on the site |
+| `+ ` (a wrapped caption **Simulate + Correlate**) | the rest of the paragraph becomes a list item | `guides/18_tttr_simulation.md` |
+| an asterisk inside bold (`**2I*: P+2S**`) | the bold ends early; write `2I\*` | `concepts/tcspc_lifetime.md`, `guides/21_lifetime_from_bursts.md` |
+
+Two scripts find them: `percent_lines.py docs` and `line_start_hazards.py docs` (source), and
+`raw_markup.py <site>` (asterisks, roles and links that reached the reader as text). Still
+open, because the cause is in the program's formatter and not in a page: the reference list
+wraps titles and notes in `*…*` without escaping (`chisurf/plugins/core/help/api/bibliography.py`
+line 196, `build_tools/docs/make_bibliography.py` line 129), so the entries Maus et al. (2001)
+(note "the 2I* statistic") and Kamlet et al. (1983) (title "… parameters pi*, …") show a stray
+asterisk and lose their italics.
 
 A test allows six inline formulas that become pictures (`test_render.py`); one is left
 (`guides/fret_calibration.md`).
@@ -612,7 +628,8 @@ started from.
 
 # How the checks were run
 
-On the test machine, outside the repository (folder `out-chisurf-docs`, removed at the end):
+On the test machine, outside the repository (folder `out-chisurf-docs`; the check scripts stay
+in its folder `checks`, about 50 files of 0.5 MB, the rest is removed at the end):
 a wrapper that sets the software graphics and thread variables of `t.sh`, puts the docs branch
 (or the read-only copy of the analysis branch) first on `PYTHONPATH` and runs a script with the
 release environment. A check script builds its data in a temporary folder, creates the fit as the
@@ -620,6 +637,11 @@ program does (`ensure_experiments_registered()`, `SessionState`, `fit_create(sta
 dataset_index=0, model_name=…)`, `state.fits[-1]`, `run_fit(state, fit_index=0)`) and prints
 program against formula. **A fit made this way is a `FitGroup`**, as in the program; a check that
 builds `Fit(...)` directly can pass while the Fit button does not (DEER MaxEnt above).
+
+The tests of the documentation and of the help viewer (`test/test_docs_*.py`,
+`chisurf/plugins/core/help/test`): 1310 passed on the test machine on 28 Dec, with the emtk copy
+that has `emtk/places.py`. With the copy `emtk-release` two tests of the help browser fail at
+import ("cannot import name 'places' from 'emtk'"); that is the copy, not the documentation.
 
 # State
 
