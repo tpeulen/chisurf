@@ -1,7 +1,8 @@
 """TTTR Time-Window Splitter.
 
-Split TTTR files into fixed-duration time windows and save them as
-BID files (start, stop photon indices).
+Split TTTR files into fixed-duration time windows and store them as a
+burst run (first and last photon of each window) in the measurement's
+container.
 """
 
 from __future__ import annotations

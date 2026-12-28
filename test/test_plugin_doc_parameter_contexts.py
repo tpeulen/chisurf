@@ -50,3 +50,30 @@ def test_reused_attribute_names_retain_their_model_context(tmp_path, monkeypatch
     assert "### Fit23" in page and "### Fit24" in page
     assert page.count("Single lifetime.") == 1
     assert page.count("First lifetime.") == 1
+
+
+def test_a_choice_is_named_as_the_list_shows_it():
+    """The page names the caption of a choice; the stored value follows where it is another word."""
+    from build_tools.docs.generate_plugin_docs import _param_row
+
+    shown = {
+        "type": "choice",
+        "attr": "method",
+        "options": ["Manual", "Auto"],
+        "labels": ["By hand", "Auto"],
+    }
+    assert _param_row(shown)[4] == "choices: By hand (`Manual`), Auto"
+    numbered = {"type": "choice", "attr": "prior", "options": [0, 1], "labels": ["flat", "self"]}
+    assert _param_row(numbered)[4] == "choices: flat (`0`), self (`1`)"
+    unset = {
+        "type": "choice",
+        "attr": "drift",
+        "options": ["", "first"],
+        "labels": ["Off", "First frame"],
+    }
+    assert _param_row(unset)[4] == "choices: Off, First frame (`first`)"
+    plain = {"type": "choice", "attr": "mode", "options": ["a", "b"]}
+    assert _param_row(plain)[4] == "choices: a, b"
+    # A list of captions that does not fit the values is not guessed at.
+    short = {"type": "choice", "attr": "mode", "options": ["a", "b"], "labels": ["A"]}
+    assert _param_row(short)[4] == "choices: a, b"

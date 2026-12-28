@@ -119,7 +119,7 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 | Two-step field lookup | `sim_fast_grid_bbox` | bool |  | Look up the field in two steps (bounding box first). |
 | Independent molecules | `sim_independent_molecules` | bool |  | Treat molecules as independent. |
 | Analytic Gaussian focus | `sim_analytic_excitation` | bool |  | Use the analytic Gaussian excitation. |
-| PSF / focus model | `sim_psf_type` | choice | choices: gaussian3d, analytic_gaussian3d, gaussian_lorentzian, radial | Point-spread function / focus model. |
+| PSF / focus model | `sim_psf_type` | choice | choices: Gaussian 3D (`gaussian3d`), Analytic Gaussian (`analytic_gaussian3d`), Gaussian-Lorentzian (`gaussian_lorentzian`), Numeric (radial) (`radial`) | Point-spread function / focus model. |
 | Rayleigh range zR (um) | `sim_psf_zR` | float | 0.0 … 1000000.0 (step 0.1) | Rayleigh range of the Gaussian-Lorentzian model. |
 | PSF file (radial) | `sim_psf_file` | str |  | Measured radial PSF table (radial model only). |
 | PSF r step (um) | `sim_psf_r_step` | float | 0.0 … 1000000.0 (step 0.01) | Radial step of the PSF table. |

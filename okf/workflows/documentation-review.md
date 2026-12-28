@@ -665,8 +665,12 @@ Three things found on the way, for whoever writes the next burst guide:
 - **Cleanup keep** is 1 for every burst that passes the fences, also outside the S range (328
   of 491 in the example; 327 of them in the S range). The cleaned population is keep and
   selected together; `concepts/burst_cleanup.md` says so now.
-- Static bursts above the mean shot-noise line are not half of all: 12 to 25 % with three
-  slices, about 40 % with thirty (simulation), 35 % on `m000.spc`.
+- Static bursts above the mean shot-noise line: the share depends on how the SD is taken.
+  BVA divides by the number of slices k (`ddof: 0` in `variance_analyses.yaml`): 10 to 25 % with
+  three slices, about 40 % with thirty (binomial simulation, five photons per slice, p from 0.1
+  to 0.9), 35 % on `m000.spc`. SVA and AVA divide by k - 1: 37 to 54 % with three slices, about
+  47 % with thirty (ten photons per slice). `burst_variance()` itself defaults to k - 1; a check
+  of BVA must pass `ddof=0`, or it reads "about half".
 
 # The built site and the help viewer
 

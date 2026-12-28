@@ -3,7 +3,7 @@
   "steps": [
     {
       "title": "From bursts to S1S2 histograms",
-      "text": "This tool counts the green and red photons of every observation and builds the S1S2 histograms PDA fits. Each time window becomes one dataset of the PDA experiment in the Datasets workspace; you fit it in <b>Analysis</b>. Nothing is computed until you press <b>Compute S1S2 histograms</b>.",
+      "text": "This tool counts the donor (G|G) and acceptor (R|G) photons of every observation and builds the S1S2 histograms PDA fits. Each time window becomes one dataset of the PDA experiment in the Datasets workspace; you fit it in <b>Analysis</b>. Nothing is computed until you press <b>Compute S1S2 histograms</b>.",
       "target": {}
     },
     {

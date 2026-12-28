@@ -40,7 +40,7 @@ Open tool (or a double-click on a graph node or a row) looks the selected object
 
 ## Export legacy
 
-Export legacy… unpacks every run into the Seidel/Margarita burst folder you choose: bi4_bur/<stem>.bur for each burst run, beside one <ending>4/<stem>.<ending> companion per analysis (bv4, 2c4, bg4/br4/by4, bh4, td4, bf4). Each companion has one row per burst of the measurement; a burst the analysis skipped is a row of zeros, never a missing row, because the folder is merged by position. A result that cannot be placed on the burst grid is refused, not guessed. Headless: csg_pto_inspect export-legacy m000.pto out_folder.
+Export legacy… unpacks every run into the Seidel/Margarita burst folder you choose: bi4_bur/<stem>.bur for each burst run, beside one <ending>4/<stem>.<ending> companion per analysis (bv4, 2c4, bg4/br4/by4, bh4, td4, bf4). Each companion has one row per burst of the measurement; a burst the analysis skipped is a row of zeros, never a missing row, because the folder is merged by position. A result that cannot be placed on the burst grid is refused, not guessed. From a terminal: `csc csg_pto_inspect export-legacy m000.pto out_folder`.
 
 ## Problems
 

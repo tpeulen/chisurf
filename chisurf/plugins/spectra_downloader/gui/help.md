@@ -38,9 +38,9 @@ Only FPbase states an open data policy. Use the others for your own analysis and
   donor's quantum yield as well; the calculator fills them from the database
   when the component carries them (ATTO, PhotochemCAD, FPbase) and leaves the
   previous value otherwise (Chroma).
-- The calculator offers only acceptors with an **absorption** spectrum. Chroma
-  dyes (Alexa Fluor, Cy3, Cy5, …) carry excitation spectra only, so they are
-  not offered as acceptors.
+- Chroma dyes (Alexa Fluor, Cy3, Cy5, …) carry excitation spectra only. The
+  calculator offers them as acceptors and takes the excitation spectrum for the
+  shape of the absorption; the line under the lists says which one is used.
 - Everything downloaded is marked `unverified` until somebody approves it in [MMFDB Admin](chisurf:tool/mmfdb_admin).
 
 ## Learn more

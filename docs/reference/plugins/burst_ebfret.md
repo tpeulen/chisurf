@@ -134,7 +134,7 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 | Clip at Minimum: | `clip_min` | float |  | Signal values below this are clipped to it before analysis. |
 | Clip at Maximum: | `clip_max` | float |  | Signal values above this are clipped to it before analysis. |
 | Exclude when number of Outliers exceeds: | `max_outliers` | int | 0 … | A series with more points outside the range than this is excluded. |
-| Threshold | `method` | choice | choices: Manual, Auto | By hand: crop where a smoothed channel first falls below its threshold. Auto: detect the bleaching step in donor and acceptor. |
+| Threshold | `method` | choice | choices: By hand (`Manual`), Auto | By hand: crop where a smoothed channel first falls below its threshold. Auto: detect the bleaching step in donor and acceptor. |
 | Donor | `don` | bool |  | Crop where the donor intensity falls below the value. |
 | don_value | `don_value` | float |  | Donor intensity threshold in counts per frame. |
 | Acceptor | `acc` | bool |  | Crop where the acceptor intensity falls below the value. |

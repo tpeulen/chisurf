@@ -58,7 +58,7 @@ the kinetics.
 ## The lag
 
 **Lag (ms)** and **Lag window (ms)** (the full width of the window around it) select which
-photon pairs are histogrammed: from lag − win/2 to lag + win/2, with the defaults
+photon pairs are histogrammed: from the lag less half the window to the lag plus half the window, with the defaults
 (1 ms and 2 ms) from 0 to 2 ms. **A lag far below the exchange time shows no cross-peaks**, because
 almost nothing has interconverted yet; a lag far above it shows the cross-peaks
 saturated, since the pair has forgotten which state it started in. One lag alone says nothing about the
@@ -107,8 +107,8 @@ resolution for a much smaller timing systematic.
 
 ## The example
 
-The *Simulator* panel generates a two-state exchanging stream: τ₁ and τ₂, the two
-rates, a brightness and an acquisition time. With the defaults —
+**Load example** generates a two-state exchanging stream with the values of the
+*Simulator* panel: τ₁ and τ₂, the two rates and a brightness. It always simulates 10 s. With the defaults —
 τ = 1 and 3 ns, k₁₂ = 30 s⁻¹, k₂₁ = 10 s⁻¹ — the answers are fixed before you
 press anything:
 
@@ -192,7 +192,7 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 | Parameter | Attribute | Type | Range / options | Meaning |
 | --- | --- | --- | --- | --- |
-| Method | `fit_mode` | choice | choices: tikhonov, nnls, mem | Inverse-Laplace solver: Tikhonov (closed-form, fastest), NNLS (strict non-negativity, default), or maximum-entropy (faithful, slower). The map is solved with maximum entropy or, for the two others, with Tikhonov cut at zero, on at most 32 trial lifetimes. |
+| Method | `fit_mode` | choice | choices: Tikhonov (`tikhonov`), NNLS (`nnls`), MEM (`mem`) | Inverse-Laplace solver: Tikhonov (closed-form, fastest), NNLS (strict non-negativity, default), or maximum-entropy (faithful, slower). The map is solved with maximum entropy or, for the two others, with Tikhonov cut at zero, on at most 32 trial lifetimes. |
 | Trial lifetimes | `n_components` | int | 4 … 80 | Number of log-spaced trial lifetimes in the inversion basis. |
 | τ from (ns) | `tau_min_ns` | float | 0.01 … 100.0 (step 0.1) | Smallest trial lifetime (ns). |
 | τ to (ns) | `tau_max_ns` | float | 0.1 … 1000.0 (step 0.5) | Largest trial lifetime (ns). |
@@ -202,11 +202,11 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 | Parameter | Attribute | Type | Range / options | Meaning |
 | --- | --- | --- | --- | --- |
-| Source | `irf_mode` | choice | choices: synthetic, detect, file, none | How the IRF used for lifetime deconvolution is obtained. Synthetic = Gaussian pulse; Detect = place a synthetic pulse at the decay's prompt rise; File = IRF opened via 📈 Open IRF; None = tail-fit without an IRF. |
+| Source | `irf_mode` | choice | choices: Synthetic (`synthetic`), Detect (`detect`), File (`file`), None (`none`) | How the IRF used for lifetime deconvolution is obtained. Synthetic = Gaussian pulse; Detect = place a synthetic pulse at the decay's prompt rise; File = the photon stream picked under IRF in the Data tab; None = tail-fit without an IRF. |
 | Centre (ns) | `irf_center_ns` | float | 0.0 … 100.0 (step 0.05) | Centre (prompt position) of the synthetic IRF in ns. Ignored for Detect/File/None. |
 | FWHM (ns) | `irf_fwhm_ns` | float | 0.001 … 10.0 (step 0.02) | Full width at half maximum of the synthetic IRF (ns). |
 | Skew | `irf_shape` | float | -2.0 … 2.0 (step 0.1) | Skewness of the synthetic IRF pulse (0 = symmetric Gaussian). |
-| Scan the rise position | `irf_rise_scan` | bool |  | When running the 1D-MEM, scan the IRF rise position and average the distributions around the optimum (port of TK_MyMain_Search_RiseIRF_1DMEM); reduces the IRF-timing systematic. |
+| Scan the rise position | `irf_rise_scan` | bool |  | When running the 1D-MEM, scan the IRF rise position and average the distributions around the optimum; this reduces the systematic error from the timing of the IRF. |
 
 ### Dynamics
 
@@ -227,8 +227,8 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 | Parameter | Attribute | Type | Range / options | Meaning |
 | --- | --- | --- | --- | --- |
 | Fit the zero-lag decay | `run_1d_mem` | bool |  | Also build the 1D-FDC (zero-lag decay coincidence) and fit it with the explicit maximum-entropy method ported from the MATLAB toolbox, then decompose the distribution into Gaussian lifetime components. |
-| Start λ | `mem_reg` | float | 0.1 … 100000.0 (step 5.0) | Initial MEM regulator (RegulatorConst). Larger = smoother; the schedule relaxes it over outer iterations. |
-| Prior | `mem_mi_type` | choice | choices: 0, 1, 2, 3 | Entropy prior model (mi) ported from TK_mi_ModelFunction: 0 flat (resolution-weighted), 1 self (current dist.), 2 blend, 3 Gaussian. |
+| Start λ | `mem_reg` | float | 0.1 … 100000.0 (step 5.0) | Initial MEM regulator. Larger = smoother; the schedule relaxes it over outer iterations. |
+| Prior | `mem_mi_type` | choice | choices: flat (`0`), self (`1`), blend (`2`), Gaussian (`3`) | Entropy prior model: flat (weighted by the resolution), self (the current distribution), blend, or Gaussian. |
 | Gaussians | `gaussian_components` | int | 1 … 6 | Number of Gaussian lifetime components to fit to the MEM distribution. |
 
 ### Simulator
@@ -240,7 +240,7 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 | k₁₂ (1/s) | `sim_k12` | float | 0.0 … 1000000.0 (step 1.0) | Transition rate state 1 → 2 (1/s). |
 | k₂₁ (1/s) | `sim_k21` | float | 0.0 … 1000000.0 (step 1.0) | Transition rate state 2 → 1 (1/s). |
 | Brightness (counts/s) | `sim_intensity_cps` | float | 1.0 … 100000000.0 (step 1000.0) | Per-state brightness in counts per second (equal for both states). |
-| Duration (s) | `sim_time_s` | float | 0.1 … 100000.0 (step 10.0) | Acquisition time to simulate (s). Use the Sim button to generate and load the stream. |
+| Duration (s) | `sim_time_s` | float | 0.1 … 100000.0 (step 10.0) | Acquisition time of the simulated stream (s). Load example simulates 10 s and writes that here. |
 
 ## JSON-RPC methods
 

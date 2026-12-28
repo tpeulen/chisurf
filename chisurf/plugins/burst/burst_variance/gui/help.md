@@ -48,8 +48,12 @@ measured on the bursts inside `Dispersion from … to`, default: every burst). A
 slices, a static burst is classified static with probability equal to the quantile, whatever its
 size. With **Background-aware bounds** the run's stored background rates are mixed into every
 simulated slice (slices of different duration carry different background fractions).
-The orange shot-noise line in the plots is the *mean* scatter of a static molecule, so about half
-of all static bursts lie above it. It is shown for orientation only.
+The orange shot-noise line in the plots is the *mean* scatter of a static molecule, and static
+bursts lie above it too. In simulations of static bursts the share is 10 to 25 % for three slices
+and about 40 % for thirty in BVA (slices of five photons, ratio 0.1 to 0.9). With the standard
+deviation of SVA and AVA, which divides by the number of slices less one, it is 37 to 54 % for
+three slices and about 47 % for thirty (a ratio in slices of ten photons). The line is shown for
+orientation only.
 
 ## Stored columns
 

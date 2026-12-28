@@ -80,7 +80,7 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 | Parameter | Attribute | Type | Range / options | Meaning |
 | --- | --- | --- | --- | --- |
 | Data | `data_folder` | str |  | The measurement folder being analysed. Its three CSV tables are read when the folder is chosen; the titrations, lifetimes and kQ per dye are shown at once, before any fit. |
-| Preset | `preset` | choice | choices: quick, full | How thoroughly the inverse fit searches. Changing it discards the solved graphs. |
+| Preset | `preset` | choice | choices: Quick (`quick`), Full (`full`) | How thoroughly the inverse fit searches. Changing it discards the solved graphs. |
 | Stages | `stage_selection` | choice | choices: `stage_options` | Which stages to run: all of them in the declared order, or one stage and whatever it needs (stage A solves the joint graph, so C after A costs nothing more). |
 | Workers | `workers` | int | 0 … 256 | Worker processes for the searches and Jacobians; 0 uses every CPU, 1 runs in this process. The numbers do not depend on it. |
 | Profile likelihood | `profile` | bool |  | Also compute the profile likelihood of the quench scale (the data set's sub-graph refitted at fixed scale values). It costs about one joint fit per point. |

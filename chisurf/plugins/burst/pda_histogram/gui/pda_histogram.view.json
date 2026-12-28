@@ -15,7 +15,7 @@
           "label": "Compute S1S2 histograms",
           "role": "primary",
           "action": "compute_histograms",
-          "description": "Count the green and red photons of every observation of the chosen bursts with the settings below: one dataset of the PDA experiment per time window, added to the Datasets workspace."
+          "description": "Count the donor (G|G) and acceptor (R|G) photons of every observation of the chosen bursts with the settings below: one dataset of the PDA experiment per time window, added to the Datasets workspace."
         }
       ]
     },
