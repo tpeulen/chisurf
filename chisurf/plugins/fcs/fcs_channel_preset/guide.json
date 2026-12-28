@@ -2,30 +2,27 @@
   "steps": [
     {
       "title": "Choose a detector setup",
-      "text": "Select a saved detector setup; its logical detector/excitation channels are offered below.",
+      "text": "Pairs belong to a detector setup: its detectors and excitation windows are the channels that can be paired. Is the list empty? Define a setup in <b>Channel Definition</b>, then press <b>Reload</b>.",
       "target": {
         "name": "Detector setup"
       }
     },
     {
       "title": "Add a pair",
-      "text": "Choose A and B. Identical channels make ACF; different channels make CCF. Add a unique pair name.",
+      "text": "Choose channel A and channel B. The same channel twice gives an autocorrelation, two channels give a cross-correlation. Every name may occur once: the curves are stored under it.",
       "target": {
         "name": "Add"
       }
     },
     {
-      "title": "Edit correlator options",
-      "text": "Select the pair row. Leave bins/cascades blank or Fine at Default to inherit global settings."
+      "title": "Settings of one pair",
+      "text": "Select the row of a pair to give it its own <b>Bins</b>, <b>Cascades</b> and <b>Fine</b>. An empty field takes the general setting of the correlator."
     },
     {
-      "title": "Save and apply",
-      "text": "Save validated definitions. Apply also notifies a connected correlator; import/export retain the library.",
+      "title": "Save the pairs",
+      "text": "<b>Save</b> stores the pairs with the detector setup; without a setup there is nothing to save. <b>Apply</b> also makes them the active ones, so an open correlator uses them at once. They appear as rows in the FCS workflow.",
       "target": {
         "name": "Save"
-      },
-      "await": {
-        "hint": "Press Save."
       }
     }
   ]
