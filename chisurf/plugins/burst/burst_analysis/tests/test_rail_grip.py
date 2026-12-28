@@ -6,6 +6,7 @@ drags (the half over the tool once belonged to the tool's window and could not b
 
 from __future__ import annotations
 
+import pytest
 from emtk.events import LEFT_BUTTON
 from emtk.testing import Driver
 
@@ -56,3 +57,30 @@ def test_the_rail_edge_drags_from_either_side_folds_and_is_saved(hub):  # noqa: 
     assert "Search…" not in shown  # folded: the icons only
     _drag(drv, RAIL_FOLDED, 200)
     assert not hub.rail_folded
+
+
+@pytest.mark.parametrize(
+    ("role", "holder", "attribute", "result", "empty"),
+    [
+        ("accurate_fret", "model", "_result", object(), None),
+        ("burst_gs", "model", "_analysis", object(), None),
+        ("background", "model", "backgrounds", {"m.pto": {"G|G": 1.2}}, {}),
+        ("irf_bg", "model", "_display", {"G|G": {}}, {}),
+        ("burst_fcs", "controller", "_curves", [{}], []),
+    ],
+)
+def test_a_side_tool_with_a_result_has_its_check_mark(
+    hub,  # noqa: F811
+    role,
+    holder,
+    attribute,
+    result,
+    empty,
+):
+    """Accurate FRET was calibrated and its row looked as if it had never been opened."""
+    part = getattr(hub.ensure_child(role), holder)
+    assert hub.badge(role) == ""
+    setattr(part, attribute, result)
+    assert hub.badge(role) == "✓"
+    setattr(part, attribute, empty)  # other bursts: the result before is not theirs
+    assert hub.badge(role) == ""

@@ -1398,14 +1398,18 @@ class BurstAnalysisHubApp(ToolHubApp):
             return self._fused_folder is not None
         if role == "two_cde":
             return getattr(model, "df", None) is not None
-        if role in RUN_STEPS:
+        if role in RUN_STEPS or role in ("h2mm", "accurate_fret"):
             return getattr(model, "result", None) is not None
+        if role in ("background", "irf_bg"):
+            return bool(getattr(model, "has_results", lambda: False)())
+        if role == "burst_gs":
+            return getattr(model, "analysis", None) is not None
+        if role == "burst_fcs":
+            return bool(getattr(getattr(child, "controller", None), "has_curves", False))
         if role == "mle":
             return bool(
                 getattr(model, "burst_results", None) and getattr(model, "results_written", False)
             )
-        if role == "h2mm":
-            return getattr(model, "result", None) is not None
         if role == "more":
             return bool(getattr(child, "done_count", lambda: 0)())
         return False

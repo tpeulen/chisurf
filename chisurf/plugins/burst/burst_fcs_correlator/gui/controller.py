@@ -176,6 +176,11 @@ class BurstFcsController(RunPickerMixin):
     def set_pair_enabled(self, name, enabled):
         (self.enabled_pairs.add if enabled else self.enabled_pairs.discard)(name)
 
+    @property
+    def has_curves(self) -> bool:
+        """Whether the inputs have been correlated."""
+        return bool(self._curves)
+
     def curve_label(self, curve):
         return f"{curve.get('file', '')} - b{curve.get('burst_index', 0)} - {curve.get('pair_name', '')}"
 
