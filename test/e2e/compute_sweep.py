@@ -72,6 +72,8 @@ MESSAGE = re.compile(
 MAX_PAGES, MAX_BUTTONS, MAX_SHOTS = 40, 14, 10
 #: Seconds one job may take on the example.
 JOB_TIMEOUT = 90.0
+#: A job shorter than this (in seconds) needs no Stop.
+NO_STOP_SECONDS = 5.0
 
 
 class _Watch(logging.Handler):
@@ -400,10 +402,17 @@ def compute(harness, plugin_id, result, png_path):
         shown = None if before or REPEATABLE.search(where) else drawn()
         driver.click(row["rect"])
         ran = bool(job_gate.active() or _animating(driver))
-        work_shown = busy_state(app)
-        if work_shown is not None and work_shown.stop is None and not stop_in_view():
-            result.setdefault("usability", []).append(f"{where}: no stop: the job cannot be ended")
-        if not _wait(driver, JOB_TIMEOUT, before):
+        started = time.monotonic()
+        endless = busy_state(app) is not None and not stop_in_view()
+        work_shown = busy_state(app)  # after a frame: a tool may enable its Stop only then
+        endless = endless and work_shown is not None and work_shown.stop is None
+        rested = _wait(driver, JOB_TIMEOUT, before)
+        lasted = time.monotonic() - started
+        if endless and lasted > NO_STOP_SECONDS:
+            result.setdefault("usability", []).append(
+                f"{where}: no stop: the job ran {lasted:.0f} s and cannot be ended"
+            )
+        if not rested:
             result["errors"].append(
                 f"{where}: still running after {JOB_TIMEOUT:g} s ({_busy_with(driver)})"
             )

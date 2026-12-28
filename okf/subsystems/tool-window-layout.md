@@ -54,6 +54,11 @@ instead.
   A dummy entry in the legend was used before and read as the name of a curve.
 - `explain_greyed(spec, model)` gives every button of a spec the tooltip of `model.disabled_reason(name)`
   while it is greyed.
+- `begin_with_margin(title, box=None, flags=0)` opens a window that is not a dock (the rail, the strip with
+  the name of a step, a status bar) with emtk's inner margin. A window has none by default and its text
+  then touches the frame. Close it with `im.end()`.
+- `typed_number_field(…, width=-1)` (`chisurf/emtk/typed_field.py`): a negative width ends at the right edge,
+  so a field never cuts the number it shows.
 - `forget_workspace_input(app)` clears "Using m000.ptu" of the Input section; `tool_header` calls it
   before the example loads, so that the line never names a file the tool no longer shows.
 - `plain_message(error)` (`chisurf/core/support/messages.py`) turns an exception into its sentence.
@@ -65,10 +70,21 @@ The workflows (Burst Analysis, FCS, Image Tools, ALEX) are drawn by `chisurf/emt
 of the same pattern. The hub calls `mark_step(child)`, which sets `child.workflow_step`:
 
 - `tool_header` then draws nothing. The workflow has one Help, Guide and Load example; the help and the
-  tour of the step are *Step help* and *Step guide* beside the step's name.
+  tour of the step are *Step help* and *Step guide* beside the step's name. The hub draws them with
+  `draw_step_help(child, item_rects)`; `example=True` adds the step's Load example where the collection has
+  none of its own (Image Tools, Docking & Screening, Settings). Cards of a tour that point at a button the
+  step does not draw are left out.
+- The Settings window and Boarding do the same for the pages they show.
 - A tool hides what the workflow does for it (its own *Next*, a detector setup page).
 - `leave_step(forward)` lets a step hand over what is not yet applied before the next one opens.
 - There is one *Next*, at the bottom right, and *Run remaining* for the steps not yet computed.
+- A text names a step as the workflow names it ("Run 3. Burst Search first"), never by a fixed number: the
+  simple and the full view of ALEX count differently. A result of a later step does not take away what an
+  earlier one has shown: the E-S map stays when lifetimes cannot be computed.
+
+A wizard uses `Stepper` (`chisurf/plugins/emtk_wizard.py`). A step gets its tick when its condition
+(`complete_when`) holds; a step without one when it was opened. A list full of ticks at the start told the
+user that all was done.
 
 # A control that cannot act
 
@@ -87,12 +103,14 @@ Input section first."). A message after a useless press is worse: the reader lea
 # A job that takes long
 
 The shell lays a card over a tool that is busy for half a second (`chisurf/emtk/busy_overlay.py`): what
-it does, the progress, and *Stop*. The tool offers the Stop by `stop()`, `cancel()`, a `cancel_event` of its
+it does, the progress, and *Stop*. Both know that a tool works from its `running` or `busy` (its own, or that of its
+`job`, `model`, …); a window that draws itself without `ImApp` (ebFRET) also needs `animating()`, else it stands
+still until the mouse moves. A tool whose curves are watched while it works sets `busy_overlay = False`. The tool offers the Stop by `stop()`, `cancel()`, a `cancel_event` of its
 model, or by naming the methods of its `SnapshotJob` that may be ended:
 `SnapshotJob(model, stoppable=("compute_job", "load_job"))`. Such a job is dropped: the window is free at
 once and shows what it showed before, the thread ends at its next progress message (`notify`). Do not name a
-method that writes one big file or changes a store. The compute sweep reports a job without a Stop
-(`no stop`).
+method that writes one big file or changes a store. The compute sweep reports a job of more than five
+seconds without a Stop (`no stop`).
 
 # Texts
 

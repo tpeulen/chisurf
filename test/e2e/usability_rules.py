@@ -19,8 +19,8 @@ listed in the result (``usability``) for a person to look at.
 ``silent``          a button after which the window looks as before although nothing ran: it could
                     not act, and neither a greyed state nor a message says so (found by the sweep,
                     which presses it)
-``no stop``         a job without a Stop: neither the tool nor the shell's busy card can end it
-                    (found by the sweep, which starts it)
+``no stop``         a job of more than five seconds that neither the tool nor the shell's busy card
+                    can end (found by the sweep, which starts it)
 ==================  ==============================================================================
 """
 
