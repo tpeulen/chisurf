@@ -192,7 +192,7 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 | Parameter | Attribute | Type | Default | Range / options | Meaning |
 | --- | --- | --- | --- | --- | --- |
-| Method | `fit_mode` | choice |  | choices: tikhonov, nnls, mem | Inverse-Laplace solver: Tikhonov (closed-form, fastest), NNLS (strict non-negativity, default), or maximum-entropy (faithful, slower). |
+| Method | `fit_mode` | choice |  | choices: tikhonov, nnls, mem | Inverse-Laplace solver: Tikhonov (closed-form, fastest), NNLS (strict non-negativity, default), or maximum-entropy (faithful, slower). The map is solved with maximum entropy or, for the two others, with Tikhonov cut at zero, on at most 32 trial lifetimes. |
 | Trial lifetimes | `n_components` | int |  | 4 … 80 | Number of log-spaced trial lifetimes in the inversion basis. |
 | τ from (ns) | `tau_min_ns` | float |  | 0.01 … 100.0 (step 0.1) | Smallest trial lifetime (ns). |
 | τ to (ns) | `tau_max_ns` | float |  | 0.1 … 1000.0 (step 0.5) | Largest trial lifetime (ns). |

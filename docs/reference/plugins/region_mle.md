@@ -34,8 +34,9 @@ Fit one fluorescence lifetime for each cell, spot or other region of an image, u
 ## What a region needs before it can be fitted
 
 - **Two detection channels.** The estimator wants a VV/VH stack: parallel then
-  perpendicular, laid end to end. Channels are split even/odd from the detector
-  list.
+  perpendicular, laid end to end. The detector list
+  names the VV and the VH channel in turn. With a setup of several detectors, **Detector**
+  selects the one that is fitted.
 - **An IRF measurement**, on the same optics and detectors, with the same
   micro-time axis. It is what lets the fit deconvolve rather than assume. An
   analytic, noiseless IRF against noisy data hands the fit an advantage no
@@ -73,14 +74,12 @@ For the display, a diverged model is cut off, IRF and background are scaled to t
 
 **Load example** simulates a field whose four objects have lifetimes of 1.0,
 3.6, 2.2 and 0.6 ns, detects them with the standard workflow and fills this
-panel in. Fit it and compare: the lifetimes agree within 3 %. As in a measurement
+panel in. The dyes have r0 = 0.38 and ρ = 1 ns, the values at which the fit holds them.
+Fit it and compare: the lifetimes agree within 3 %, and 2I\* of each region is near 1. The
+short lifetimes come out about 1 % too long, because the fit leaves out the part of the
+IRF below 8 % of its maximum. As in a measurement
 with pulsed excitation, a photon that arrives after the 8.2 ns period is counted in
 the next one, and the fit expects it there.
-
-The simulated molecules do not rotate. Each region therefore shares its light unevenly
-between the two detectors, which a fit with a fixed r0 cannot describe: the residuals of the
-example are large and its 2I\* is far above 1, although the lifetimes are right. In your own
-data such values mean that the fit is wrong.
 
 ## Learn more
 
@@ -111,11 +110,12 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 | CLSM imaging files | `sel_files` | path_list |  |  | Confocal (CLSM) TTTR image file(s) to analyse. Drag-drop to add. |
 | IRF file | `sel_irf_files` | path_list |  |  | IRF TTTR measurement (the first file is used). |
 | Analysis region | `regions` | region_list |  |  | Restricts which of the detected regions are fitted — one cell, one illuminated patch, a field with the bright edge cropped off. Draw one, or load a saved region, a mask or a segmentation; several combine by the rule below. Empty = the whole frame. |
-| Detector channels | `detector_chs_text` | str |  |  | Space-separated routing channels; even = VV, odd = VH. |
+| Detector channels | `detector_chs_text` | str |  |  | Space-separated routing channels, VV and VH in turn (0 1: VV on channel 0, VH on channel 1). |
 | Fit start | `mtr_start` | int |  | 0 … 1000000 | Fit-window start on the binned micro-time axis. |
 | Fit stop | `mtr_stop` | int |  | 1 … 1000000 | Fit-window stop on the binned micro-time axis. |
 | Micro-time binning | `micro_time_binning` | int |  | 1 … 100000 | Integer down-binning of the micro-time axis before fitting. |
 | Open results | `results_tsv` | file |  |  | Reopen a saved molecule_data.tsv (or joint_output.tsv) from a previous analysis to browse its molecules. |
+| Detector | `detector` | choice |  | choices: `detector_names` | The detector of the setup whose photons are fitted. Selecting one takes over its channels, fit window, corrections and IRF. |
 
 ### Regions
 
