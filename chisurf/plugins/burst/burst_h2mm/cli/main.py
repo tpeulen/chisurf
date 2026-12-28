@@ -6,6 +6,7 @@ import pathlib
 
 import click
 
+from chisurf.core.cli.support import BurstTableParam, explicit_options
 from chisurf.core.fluorescence.detector_names import ACCEPTOR, DONOR
 from chisurf.plugins.burst.burst_h2mm.api.models import H2mmSettings, StreamSettings
 from chisurf.plugins.burst.burst_h2mm.backend.services import (
@@ -21,12 +22,22 @@ def cli():
 
 
 @cli.command()
-@click.argument("analysis_folder", type=click.Path(exists=True))
-@click.option("--file-type", default="SPC-130", help="tttrlib container name (or 'auto')")
-@click.option("--pattern", default="*.bur", help="Glob for .bur files")
-@click.option("--donor-channels", default="0,8", help="Comma-separated donor routing channels")
+@click.argument("analysis_folder", type=BurstTableParam(exists=True))
 @click.option(
-    "--acceptor-channels", default="1,9", help="Comma-separated acceptor routing channels"
+    "--file-type",
+    default="SPC-130",
+    help="tttrlib container name, or 'auto' (default: the run's own)",
+)
+@click.option("--pattern", default="*.bur", help="Glob for .bur files")
+@click.option(
+    "--donor-channels",
+    default="0,8",
+    help="Comma-separated donor routing channels (default: the run's own G|G, else 0,8)",
+)
+@click.option(
+    "--acceptor-channels",
+    default="1,9",
+    help="Comma-separated acceptor routing channels (default: the run's own R|G, else 1,9)",
 )
 @click.option("--min-states", default=1, type=int, help="Smallest state count to scan")
 @click.option("--max-states", default=3, type=int, help="Largest state count to scan")
@@ -108,18 +119,38 @@ def compute(
     fold_alternation,
     output,
 ):
-    """Fit H2MM models to burst data in ANALYSIS_FOLDER."""
+    """Fit H2MM models to burst data in ANALYSIS_FOLDER.
+
+    ANALYSIS_FOLDER is a run of a measurement container (``m.pto/<run>``) or a legacy burst folder.
+    Channels and micro-time gates are the ones the run was searched with; a channel option given
+    here wins.
+    """
     try:
         donor = [int(x) for x in donor_channels.split(",") if x.strip()]
         acceptor = [int(x) for x in acceptor_channels.split(",") if x.strip()]
     except ValueError as exc:
         raise click.ClickException(f"Error parsing channels: {exc}")
 
+    from chisurf.plugins.burst.workspace_io import run_fret_streams
+
+    given = explicit_options()
+    try:
+        recorded = run_fret_streams(analysis_folder)
+    except (ValueError, OSError) as exc:
+        raise click.ClickException(str(exc)) from exc
+    if "donor_channels" not in given:
+        donor = recorded.get("donor_channels", donor)
+    if "acceptor_channels" not in given:
+        acceptor = recorded.get("acceptor_channels", acceptor)
+    if "file_type" not in given:
+        file_type = recorded.get("file_type", file_type)
+
     settings = H2mmSettings(
         streams=[
-            StreamSettings(DONOR, donor, []),
-            StreamSettings(ACCEPTOR, acceptor, []),
+            StreamSettings(DONOR, donor, recorded.get("donor_micro_time_ranges", [])),
+            StreamSettings(ACCEPTOR, acceptor, recorded.get("acceptor_micro_time_ranges", [])),
         ],
+        micro_time_resolution_ps=recorded.get("micro_time_resolution_ps"),
         min_states=min_states,
         max_states=max_states,
         criterion=criterion,

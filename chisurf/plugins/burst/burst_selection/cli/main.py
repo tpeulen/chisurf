@@ -238,6 +238,14 @@ def analyze(
         from chisurf.core.fluorescence.burst.streams import gates_record
 
         window_values = gates_record(detector_values, None)
+    elif "windows" not in window_values:
+        raise click.BadParameter(
+            "the windows need the channel width they are in: "
+            '{"windows": {"prompt": [0, 2048]}, "gates": {}, "micro_time_resolution_ps": 16.0}, '
+            f"not {json.dumps(window_values)[:80]}. Use null for the width when the windows are in "
+            "the raw channels of the data.",
+            param_hint="--windows-json",
+        )
 
     if use_mmfdb:
         _analyze_with_mmfdb(

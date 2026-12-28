@@ -148,7 +148,8 @@ def compute(
 
     click.echo(f"Reading burst data from {af} ...")
     df, tttrs = read_burst_analysis(af, settings.file_type, pattern=pattern)
-    click.echo(f"Found {row_count(df)} bursts across {len(tttrs)} TTTR file(s)")
+    files = len({id(t) for t in tttrs.values()})  # a container's photons have two names
+    click.echo(f"Found {row_count(df)} bursts across {files} TTTR file(s)")
 
     click.echo(f"Computing {variant.upper()}-2CDE ({kernel}) ...")
     df_v = compute_2cde(
