@@ -44,10 +44,7 @@ def compute_screening_transfer_functions(
     convfuns = {}
     sigmas = {}
     try:
-        atoms_xyzr = _av.load_structure_with_vdw(pdb_path)
-        avs = _av.compute_avs_for_structure(
-            atoms_xyzr, positions, pdb_path=pdb_path, disc_step=disc_step
-        )
+        avs = _av.compute_avs_for_structure(positions, pdb_path, disc_step=disc_step)
         for dkey, ddef in distances.items():
             p1 = ddef.get("position1_name", "")
             p2 = ddef.get("position2_name", "")
@@ -106,15 +103,12 @@ def score_single_structure(
     ScreeningResult
     """
     try:
-        atoms_xyzr = _av.load_structure_with_vdw(pdb_path)
-    except Exception:
+        avs = _av.compute_avs_for_structure(positions, pdb_path, disc_step=disc_step)
+    except OSError:
+        # not a structure; a plan that cannot be read raises for the caller
         sr = ScreeningResult(filename=os.path.basename(pdb_path))
         sr.n_nan = len(distances)
         return sr
-
-    avs = _av.compute_avs_for_structure(
-        atoms_xyzr, positions, pdb_path=pdb_path, disc_step=disc_step
-    )
 
     result = ScreeningResult(filename=os.path.basename(pdb_path))
     result.n_distances = len(distances)
@@ -136,7 +130,7 @@ def score_single_structure(
         p2 = ddef.get("position2_name", "")
 
         if p1 not in avs or p2 not in avs:
-            result.model_distances[dkey] = -1.0
+            result.model_distances[dkey] = float("nan")
             result.chi2_contributions[dkey] = float("nan")
             n_nan += 1
             continue
@@ -144,7 +138,7 @@ def score_single_structure(
         av1 = avs[p1]
         av2 = avs[p2]
         if not av1.has_volume or not av2.has_volume:
-            result.model_distances[dkey] = -1.0
+            result.model_distances[dkey] = float("nan")
             result.chi2_contributions[dkey] = float("nan")
             n_nan += 1
             continue
@@ -167,10 +161,10 @@ def score_single_structure(
             else:
                 dmod = _dist.model_distance(av1, av2, dtype, R0, n_samples=n_samples)
         except Exception:
-            dmod = -1.0
+            dmod = float("nan")
 
         result.model_distances[dkey] = dmod
-        if dmod < 0:
+        if not dmod >= 0:  # NaN: an empty volume has no distance
             result.chi2_contributions[dkey] = float("nan")
             n_nan += 1
             continue
@@ -215,7 +209,8 @@ def screen_structure_library(
 ) -> list[ScreeningResult]:
     """Screen a directory of PDB structures against FRET restraints.
 
-    Results are sorted by chi-squared (ascending).
+    Results are sorted by the number of pairs without a model distance (an empty
+    volume), then by chi-squared, both ascending.
     """
     pdb_files = sorted(glob.glob(os.path.join(pdb_dir, pattern)))
     if not pdb_files:
@@ -272,5 +267,7 @@ def screen_structure_library(
                 if progress_callback:
                     progress_callback(i + 1, len(pdb_files))
 
-    results.sort(key=lambda sr: sr.chi2)
+    # A pair whose volume is empty adds nothing to chi2, so a structure with missing pairs
+    # would look better than one with all of them: the complete ones come first.
+    results.sort(key=lambda sr: (sr.n_nan, sr.chi2))
     return results

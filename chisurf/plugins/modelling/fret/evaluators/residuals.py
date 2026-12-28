@@ -38,7 +38,7 @@ class WeightedResidualEvaluator(Evaluator):
         av1 = av_cache.get(self.position1)
         av2 = av_cache.get(self.position2)
         if av1 is None or av2 is None or not av1.has_volume or not av2.has_volume:
-            return EvaluatorResult(self.name, 0.0, "")
+            return EvaluatorResult(self.name, float("nan"), "")
 
         from ..core.distance import model_distance
 

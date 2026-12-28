@@ -14,11 +14,15 @@ because those are transport concerns; what a site *is* and what a result
 
 from __future__ import annotations
 
+import json
+import logging
 from pathlib import Path
 from typing import Any, Callable, Iterator, Mapping, MutableMapping, Optional, Tuple
 
 from chisurf.core.support.insertion_code import site_residue
 from chisurf.plugins.quenching_estimator.core.simulation import defined
+
+logger = logging.getLogger(__name__)
 
 __all__ = [
     "MIN_QUENCHED_FRACTION",
@@ -41,6 +45,19 @@ SITE_AV_PARAMETER_KEYS: tuple[str, ...] = (
     "simulation_type",
     "allowed_sphere_radius",
     "radius_scale",
+    "link_search",
+)
+
+#: What a position can say about its volume and this simulation does not take
+#: from it: the dye's contacts are simulated here (sticking, not a trapped
+#: fraction in a layer), and the obstacles are the simulation's own.
+UNUSED_VOLUME_FIELDS: tuple[str, ...] = (
+    "contact_volume_thickness",
+    "contact_volume_trapped_fraction",
+    "chain_weighting",
+    "strip_mask",
+    "radii_source",
+    "body_id",
 )
 
 
@@ -100,6 +117,38 @@ def site_project(
             site["fret"] = fret
 
     return site
+
+
+def name_unused_fields(positions: Mapping[str, Mapping[str, Any]]) -> list[str]:
+    """Name, in one message, the declared fields a scan does not use.
+
+    Parameters
+    ----------
+    positions : mapping
+        The ``Positions`` section of a labelling plan.
+
+    Returns
+    -------
+    list of str
+        Their names, sorted: what :data:`UNUSED_VOLUME_FIELDS` lists, where the
+        plan gives a value that switches something on, and what no accessible
+        volume reads (a misspelled field, for example).
+    """
+    import IMP.bff
+
+    found: set[str] = set()
+    for position in positions.values():
+        found.update(IMP.bff.get_av_position_unused_fields(json.dumps(dict(position))))
+        for name in UNUSED_VOLUME_FIELDS:
+            value = position.get(name)
+            if value and not (isinstance(value, (int, float)) and value < 0):
+                found.add(name)
+    if found:
+        logger.warning(
+            "The scan does not use these fields of the labelling plan: %s",
+            ", ".join(sorted(found)),
+        )
+    return sorted(found)
 
 
 def _failure(name: str, position: Mapping[str, Any], error: str) -> dict[str, Any]:
@@ -230,6 +279,7 @@ def scan_positions(
         Called as ``report_progress(percent, message)`` after each site.
     """
 
+    name_unused_fields(positions)
     total = max(1, len(positions))
     for index, (name, position) in enumerate(positions.items()):
         if should_cancel is not None and should_cancel():

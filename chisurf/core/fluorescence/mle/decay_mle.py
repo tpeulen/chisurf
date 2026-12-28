@@ -199,8 +199,10 @@ class DecayMLESettings:
         4 ns decay cut at 18 ns) is pushed into the window and the fit bends (a
         reference dye fitted at chi2_r 4.0 instead of 1.35). With a window the
         histograms are cut at *stop* (the periodic convolution still adds the
-        previous pulses), the data before *start* are not scored and the
-        background pattern is the window's. ``None``: every bin.
+        previous pulses), the bins before *start* are not scored and the
+        background pattern is the window's. The model is normalised over the
+        window, so an amplitude such as ``gamma`` is a share of the window's
+        photons. ``None``: every bin.
     """
 
     dt: float
@@ -529,6 +531,10 @@ class DecayMLE:
             )
         if settings.convolution_stop is not None:
             setup_kwargs["convolution_stop"] = int(settings.convolution_stop)
+        if settings.fit_window is not None:
+            # The window's stop is where the arrays end. Its start has to be told: channels
+            # that are only empty would be read as "no photon came here".
+            setup_kwargs["fit_start"] = int(settings.fit_window[0])
 
         irf = np.ascontiguousarray(settings.to_fitted(settings.irf), dtype=np.float64)
         assert settings.background is not None  # zeros when none was given (__post_init__)
@@ -547,8 +553,8 @@ class DecayMLE:
         #: The model's setup vector as the burst pipeline takes it (``pipeline_entry``).
         self.setup = list(setup)
         if self.model == DecayMLEModel.PHOTONMLE:
-            # PhotonMLE normalizes over the selected window, including its start.
-            setup.append(float(settings.fit_window[0] if settings.fit_window else 0))
+            # two values of PhotonMLE's own: a second place for the start, and VV/VH or one curve
+            setup.append(0.0)
             setup.append(float(settings.polarization_resolved))
         self._fit = tttrlib.DecayFit2(name, setup, irf.tolist())
         self._problem = tttrlib.DecayFitProblem(

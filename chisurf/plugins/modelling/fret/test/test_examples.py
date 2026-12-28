@@ -36,12 +36,8 @@ def test_compute_avs_on_olga_pdb():
     assert os.path.exists(PDB_FILE)
     positions, _, _, _ = _io.read_fps_json(SCREENING_JSON)
 
-    # Load PDB with VdW radii
-    atoms_xyzr = _av.load_structure_with_vdw(PDB_FILE)
-    assert atoms_xyzr.shape[0] > 0
-
     # Compute AVs for the three positions
-    avs = _av.compute_avs_for_structure(atoms_xyzr, positions, pdb_path=PDB_FILE)
+    avs = _av.compute_avs_for_structure(positions, PDB_FILE)
     assert len(avs) == 3
     for name, av in avs.items():
         assert av.has_volume

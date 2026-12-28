@@ -419,6 +419,8 @@ class BasicAV:
         """
         from IMP.bff import mean_position_distance
 
+        if not (self.points[:, 3].sum() > 0 and av.points[:, 3].sum() > 0):
+            return float("nan")
         # The clouds are (n, 4) — xyz plus weight — and the kernel takes the
         # coordinates and the weights separately.
         return float(
@@ -439,7 +441,7 @@ class BasicAV:
         distances, weights = self._pair_sample(av, **kwargs)
         w_sum = weights.sum()
         if w_sum == 0.0:
-            return 0.0
+            return float("nan")
         mean = float(np.dot(distances, weights) / w_sum)
         variance = float(np.dot((distances - mean) ** 2, weights) / w_sum)
         return float(np.sqrt(max(variance, 0.0)))

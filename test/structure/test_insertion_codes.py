@@ -172,10 +172,7 @@ def test_basic_av_is_placed_on_52a(icode_pdb):
 
 def test_fps_json_site_on_52a_gets_52as_volume(icode_pdb):
     """The modelling plugin's AV door reads ``insertion_code`` from the position."""
-    from chisurf.plugins.modelling.fret.core.av import (
-        compute_avs_for_structure,
-        load_structure_with_vdw,
-    )
+    from chisurf.plugins.modelling.fret.core.av import compute_avs_for_structure
 
     positions = {
         "A52": {"chain_identifier": "A", "residue_seq_number": 52, "atom_name": "CB"},
@@ -185,12 +182,12 @@ def test_fps_json_site_on_52a_gets_52as_volume(icode_pdb):
             "insertion_code": "A",
             "atom_name": "CB",
         },
+        "written": {"chain_identifier": "A", "residue_seq_number": "52A", "atom_name": "CB"},
     }
-    avs = compute_avs_for_structure(
-        load_structure_with_vdw(icode_pdb), positions, pdb_path=icode_pdb
-    )
+    avs = compute_avs_for_structure(positions, icode_pdb)
     np.testing.assert_allclose(avs["A52"].attachment_point, _cb(0), atol=1e-4)
     np.testing.assert_allclose(avs["A52A"].attachment_point, _cb(1), atol=1e-4)
+    np.testing.assert_allclose(avs["written"].attachment_point, _cb(1), atol=1e-4)
     assert _closest_cb(avs["A52A"].mean_position) == 1
 
 

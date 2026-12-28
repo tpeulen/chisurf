@@ -44,8 +44,7 @@ def compute_distance_distributions(
         ``{"rda_axis": [...], "pairs": {name: {"p": [...], "mean": float}},
         "distributions_csv": path}``.
     """
-    atoms = _av.load_structure_with_vdw(pdb_path)
-    avs = _av.compute_avs_for_structure(atoms, positions, pdb_path=pdb_path)
+    avs = _av.compute_avs_for_structure(positions, pdb_path)
 
     rda_axis = None
     pairs: dict[str, dict] = {}

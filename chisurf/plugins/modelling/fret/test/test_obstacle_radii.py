@@ -17,7 +17,7 @@ import pytest
 
 from chisurf.core.structure.av import radii as av_radii
 
-from ..core.av import _cached_pdb_records, load_structure_with_vdw
+from ..core.av import load_structure_with_vdw
 
 _SCREENING_PDB = (
     pathlib.Path(__file__).resolve().parents[5]
@@ -68,13 +68,3 @@ def test_alpha_carbons_are_carbons_not_calcium():
     assert np.allclose(xyzr[(names == "CA") & (residues == "HIE"), 3], 1.7 * scale)
     assert len(ca) > 0
     assert np.allclose(ca, 2.275 * scale)
-
-
-def test_records_align_with_the_obstacles():
-    """The identity records and the obstacle rows are the same atoms, in order."""
-    path = _pdb()
-    xyzr = load_structure_with_vdw(path)
-    records = _cached_pdb_records(path)
-    assert len(records) == len(xyzr)
-    xyz = np.array([r[3:6] for r in records])
-    np.testing.assert_allclose(xyz, xyzr[:, :3], atol=1e-9)

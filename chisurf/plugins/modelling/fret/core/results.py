@@ -236,7 +236,7 @@ def write_r_table(
     for i, sr in enumerate(results):
         row = [str(i)]
         for k in keys:
-            val = sr.model_distances.get(k, 0.0)
+            val = sr.model_distances.get(k, float("nan"))
             row.append(f"{val:.4f}")
         lines.append("\t".join(row))
     with open(output_path, "w", encoding="utf-8") as f:
@@ -276,13 +276,14 @@ def write_chi2_table(
         row = [str(i)]
         chi2_total = 0.0
         for k in keys:
-            d_model = sr.model_distances.get(k, 0.0)
+            d_model = sr.model_distances.get(k, float("nan"))
             ddef = experimental_distances.get(k, distances.get(k, {}))
             d_exp = float(ddef.get("distance", 0.0))
             err_neg = float(ddef.get("error_neg", 5.0))
             err_pos = float(ddef.get("error_pos", 5.0))
             contrib = chi2_score(d_model, d_exp, err_neg, err_pos)
-            chi2_total += contrib
+            if contrib == contrib:  # NaN stands in the row of a pair without a distance
+                chi2_total += contrib
             row.append(f"{contrib:.4f}")
         row.append(f"{chi2_total:.4f}")
         lines.append("\t".join(row))
