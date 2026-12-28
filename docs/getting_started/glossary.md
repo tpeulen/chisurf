@@ -183,7 +183,7 @@ the relative orientation of the two dyes; 2/3 for freely rotating dyes.
 {ref}`concept-kappa2-orientation`
 
 (term-cross-talk)=
-**Cross-talk.** Donor emission that is detected in the acceptor detector,
+**Cross-talk.** Donor emission that is counted by the detector of the acceptor,
 described by the factor $\alpha$. Also called leakage or bleed-through.
 {ref}`concept-accurate-fret`
 

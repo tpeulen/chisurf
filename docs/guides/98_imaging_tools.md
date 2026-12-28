@@ -79,7 +79,7 @@ between sessions. A file dropped on the window goes to the open tool.
   *Done:* with the steps that have their map. Without an image it reads *Not run: no image yet. Pick one in the
   Browser, or load the example.*
 * **Background precompute.** As soon as a photon source is chosen, the window computes Intensity, Number & Brightness,
-  Mean Micro-Time and Phasor in the background, one after the other (they share one imaging HDF5), so the tabs show
+  Mean Micro-Time and Phasor in the background, one after the other (they share one imaging file), so the tabs show
   finished maps when you arrive. Changing the detector setup makes those maps stale and they are recomputed with the
   new detector windows; the status line reads *Computing imaging steps in background ...* and then *Imaging steps ready.*
 

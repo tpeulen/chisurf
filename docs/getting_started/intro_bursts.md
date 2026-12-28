@@ -63,7 +63,7 @@ states in the middle.
 
 Two more steps turn these ratios into physical quantities:
 
-- **Corrections.** Background, donor light in the acceptor detector
+- **Corrections.** Background, donor light in the detector of the acceptor
   (cross-talk, $\alpha$), acceptor excitation by the donor laser (direct
   excitation, $\delta$), and the different detection efficiencies and quantum
   yields ($\gamma$, $\beta$) are corrected in this order. Only then is

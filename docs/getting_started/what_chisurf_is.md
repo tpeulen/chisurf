@@ -20,7 +20,7 @@ it reports how well each parameter is determined.
 
 | Data | Typical file | Where it comes from |
 |---|---|---|
-| Photon stream (every photon with its macro-time, micro-time and detector) | `.ptu`, `.ht3`, `.spc`, Photon-HDF5, ChiSurf's own `.pto` | confocal microscope with time-correlated single-photon counting (TCSPC) |
+| Photon stream (every photon with its macro-time, micro-time and detector) | `.ptu`, `.ht3`, `.spc`, the photon files of phconvert, ChiSurf's own `.pto` | confocal microscope with time-correlated single-photon counting (TCSPC) |
 | Decay histogram | text or CSV with counts per time channel, Becker & Hickl `.sdt` | cuvette lifetime spectrometer, or a photon stream histogrammed in ChiSurf |
 | Correlation curve | `.cor`, ALV `.asc`, Zeiss `.fcs`, PyCorrFit | hardware or software correlator, or a photon stream correlated in ChiSurf |
 | Image | photon stream with scanner markers, TIFF stack | laser-scanning or camera microscope |

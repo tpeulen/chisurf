@@ -293,7 +293,7 @@ def _simulated_bursts(rng, n_bursts=1500):
     """Counts per detector for donor-only, acceptor-only and two FRET species.
 
     Uncorrected counts: a donor-only molecule shows 5 % of its photons in the
-    acceptor detector (cross-talk), an acceptor-only molecule is excited
+    detector of the acceptor (cross-talk), an acceptor-only molecule is excited
     directly by the donor laser with 6 % of the acceptor laser's yield, and
     every detector has a background of 1.5 photons per burst.
     """
