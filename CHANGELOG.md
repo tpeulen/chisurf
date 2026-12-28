@@ -202,8 +202,8 @@ Corrected calculations. A result computed before differs by the amount given.
   reported it under each file's name; batch results made before should be repeated.
 - **Linearisation tables of a scan** are computed from its photons. The line and frame markers were counted as photons
   of the detectors 1, 2 and 4.
-- **Count rates from the command line** follow the file type and the clock of the detector setup, and the time runs from
-  the first photon, not from zero.
+- **Count rates:** the time runs from the first to the last photon, not from zero. The command line follows the file type
+  and the clock of the detector setup.
 - **Simulated decays with more than 4096 channels.** Late photons wrapped to the start of the decay (18 % of them at
   8192 channels). The simulated card has at most 4096 channels, as its record holds.
 - **Image browser and "Open in ndX"**: a photon on the border of two time windows counts once

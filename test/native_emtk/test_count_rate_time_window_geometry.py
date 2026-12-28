@@ -115,10 +115,10 @@ def test_real_calculate_process_and_resize_preserve_science_and_output(tools, tm
         assert rows == [
             {
                 "channel": "all",
-                "mean_khz": 43.93505763432046,
+                "mean_khz": 43.93508937048503,
                 "std_khz": 0.0,
                 "photons": 6596261,
-                "time_s": 150.13661879999998,
+                "time_s": 150.13651034999998,  # first to last photon
             }
         ]
         driver.draw(3, size=(1390, 910))
