@@ -40,7 +40,7 @@ lock file is empty, read it again for a few milliseconds before "another process
 
 ## The example of Burst Analysis gave 3.14 ns for a dye of 3.0 ns (found and resolved 2026-12-28)
 
-status: resolved 2026-12-28 in ChiSurf (`chisurf/plugins/burst/burst_analysis/sample_session.py`).
+status: resolved 2026-12-28 — in ChiSurf (`chisurf/plugins/burst/burst_analysis/sample_session.py`).
 
 **Load example**, **Run remaining** fitted 3.135 ns to the decay of all bursts; the mean of the single bursts was
 3.110 +- 0.016 ns. The fit was right. `_polarised` sent every photon to VV or VH, with the odds
