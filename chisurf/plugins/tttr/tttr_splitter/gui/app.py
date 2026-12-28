@@ -233,6 +233,7 @@ class SplitterGui(TourTarget):
                 step=100,
                 group="splitter",
             )
+            self.remember("photons_per_file")
             im.set_item_tooltip(
                 tr(
                     "Chunk size in thousands of photons when Split into files is enabled "

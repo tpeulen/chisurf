@@ -660,7 +660,7 @@ def test_every_spec_guide_and_message_text_is_translated_in_all_five_locales(ui)
         assert spec["sections"][0]["title"] == "Eingabedatei"
         buttons = {b["action"]: b["label"] for b in spec["sections"][0]["sections"][1]["buttons"]}
         assert "choose_input" not in buttons  # the input is the workspace
-        assert buttons["load_example"] == "Beispiel laden"
+        assert "load_example" not in buttons  # the example is in the shared header
     finally:
         set_locale(previous)
 

@@ -1,5 +1,5 @@
 {
-  "_comment": "Photon Table, native emtk window. Drawn by emtk.view_form over PhotonTableViewModel (gui/model.py): 'file' is the left window (load example, copy, the Input section of the workspace's photon streams, the summary), 'photons' the right one (navigation, page fields, channel and kind filters, the table of records). Help and Guide are drawn by gui/app.py, which also colours the Kind column from core/record_kinds.yaml.",
+  "_comment": "Photon Table, native emtk window. Drawn by emtk.view_form over PhotonTableViewModel (gui/model.py): 'file' is the left window (the Input section of the workspace's photon streams, the summary), 'photons' the right one (navigation, copy, page fields, channel and kind filters, the table of records). Help, Guide and Load example are drawn by gui/app.py, which also colours the Kind column from core/record_kinds.yaml.",
   "title": "Photon Table",
   "window": {"width": 1100, "height": 720},
   "sections": [
@@ -9,16 +9,6 @@
       "name": "file",
       "description": "The photon stream (picked in the Input section) and what it holds.",
       "sections": [
-        {
-          "type": "button_row",
-          "description": "Load the example, or copy the rows shown now.",
-          "buttons": [
-            {"action": "load_example", "label": "Load example", "icon": "🧪",
-             "description": "Generate the deterministic demonstration stream (a µs-ALEX measurement with bursts on two detectors) in the settings cache, add it to the workspace and show its photons."},
-            {"action": "request_copy", "label": "Copy visible",
-             "description": "Copy the visible rows to the clipboard as tab-separated text."}
-          ]
-        },
         {
           "type": "info",
           "wrap": true, "key": "empty_hint",
@@ -71,7 +61,9 @@
             {"action": "go_next", "label": "Next",
              "description": "One page forward."},
             {"action": "go_last", "label": "Last",
-             "description": "Jump to the last full page of the filtered selection."}
+             "description": "Jump to the last full page of the filtered selection."},
+            {"action": "request_copy", "label": "Copy visible",
+             "description": "Copy the visible rows to the clipboard as tab-separated text."}
           ]
         },
         {

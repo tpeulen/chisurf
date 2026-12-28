@@ -365,7 +365,6 @@ def test_every_toolbar_action_is_drawn():
         "Copy raw files",
         "TIFF",
         "DOCX",
-        "Next → Intensity",
         action_caption("help"),
     ):
         assert caption in strings, caption

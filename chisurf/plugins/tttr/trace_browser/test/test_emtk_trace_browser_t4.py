@@ -255,7 +255,7 @@ def test_the_new_buttons_are_in_the_spec_in_order():
         for s in all_sections(spec)
         for b in s.get("buttons", [])
     ]
-    assert labels[4:12] == BUTTONS  # after the first row of four (with Load example; Open… went)
+    assert labels[3:11] == BUTTONS  # after the first row of three (Load example is in the header)
     from chisurf.plugins.tttr.trace_browser.gui.model import TraceBrowserModel
 
     model = TraceBrowserModel()

@@ -541,7 +541,7 @@ class MicrotimeShifterApp(TourTarget, ImApp):
         if self.job.running:
             return False
         if not self.files:
-            self.message = "Load TTTR files first."
+            self.message = "Pick photon streams in the Input section first."
             return False
         if archive and not self.sample_id:
             self.message = "Choose an MMFDB sample first."

@@ -228,7 +228,7 @@ class IntensityTraceApp(ImApp):
         )
         self.docks = DockManager(
             Split(
-                "v", 0.40, Region("controls"), Split("h", 0.66, Region("traces"), Region("results"))
+                "h", 0.36, Region("controls"), Split("v", 0.6, Region("traces"), Region("results"))
             )
         )
         self.docks.add_window(

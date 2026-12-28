@@ -128,24 +128,12 @@
             {
               "type": "value",
               "attr": "n_states",
-              "label": "HMM Components",
+              "label": "Number of states",
               "kind": "int",
               "style": "spin",
               "minimum": 1,
               "maximum": 15,
-              "description": "Number of hidden states of the model."
-            },
-            {
-              "type": "button_row",
-              "weight": 0,
-              "buttons": [
-                {
-                  "action": "request_bic",
-                  "label": "BIC Elbow",
-                  "description": "Fit models of 1 to 15 states and plot their BIC: the elbow is the number of states the data supports."
-                }
-              ],
-              "description": "Choose the number of states."
+              "description": "Number of hidden states of the model. BIC Elbow suggests one."
             }
           ]
         },
@@ -160,13 +148,18 @@
               "description": "Fit a hidden Markov model of the chosen number of states to the trace, then write burst IDs, traces and histograms beside the file (<file>_HMM#<n>_<ms>ms)."
             },
             {
+              "action": "request_bic",
+              "label": "BIC Elbow",
+              "description": "Fit models of 1 to 15 states and plot their BIC: the elbow is the number of states the data supports."
+            },
+            {
               "action": "request_cancel",
               "label": "Cancel",
               "icon": "✕",
               "description": "Stop an ongoing HMM fit or BIC scan after its current iteration; keep the previous results."
             }
           ],
-          "description": "Fit the hidden Markov model, or stop the fit."
+          "description": "Fit the hidden Markov model, look for the number of states, or stop."
         },
         {
           "type": "panel",

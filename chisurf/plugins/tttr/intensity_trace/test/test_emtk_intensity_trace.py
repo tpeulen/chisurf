@@ -101,7 +101,8 @@ class Ui:
         return self.draw(2)
 
     def shown(self, text):
-        return any(text in s for s in self.draw(1).strings)
+        strings = self.draw(1).strings
+        return any(text in s for s in strings) or text in " ".join(s.strip() for s in strings)
 
 
 @pytest.fixture

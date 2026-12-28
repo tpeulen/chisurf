@@ -86,11 +86,13 @@ class LutToolsApp(RestsWhenIdle, ImApp):
         self.help_window = EmTkHelpWindow(
             title=tr("LUT Tools — help"), resource=HERE / "help.md", owner=self
         )
+        #: The header's buttons; the fields are in ``form.rects``.
+        self.item_rects = {}
         self.tour = EmTkGuidedTour(
             steps=HERE / "guide.json",
             owner=self,
             wait_for_controls=True,
-            get_target_rect=lambda key: self.form.rects.get(key),
+            get_target_rect=lambda key: self.form.rects.get(key) or self.item_rects.get(key),
         )
         self.form.on_used = self.tour.notify_used
         #: The Input sections: photon streams, and setups (a LUT file, a settings.tttr.json).

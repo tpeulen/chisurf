@@ -437,7 +437,7 @@ class TTTRImageBrowserApp(ImApp):
         self._window("Image", (left_w, body_y, width - left_w, body_h), self._image_window)
         self._sync_table()
 
-    def _toolbar(self) -> None:
+    def _toolbar(self, next_step: str = "") -> None:
         tool_header(
             self,
             example=self.load_example,

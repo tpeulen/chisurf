@@ -24,7 +24,7 @@ from emtk.i18n import tr
 from emtk.view_form import FormState, draw_form, draw_sections
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
-from chisurf.plugins.emtk_layout import action_button, action_caption, window_size
+from chisurf.plugins.emtk_layout import action_button, action_caption, tool_header, window_size
 
 if TYPE_CHECKING:
     from .controller import CountRateController
@@ -217,33 +217,15 @@ class CountRateGui(TourTarget):
     # ── files ─────────────────────────────────────────────────────────────
 
     def _draw_files(self, box: tuple[float, float, float, float]) -> None:
-        im.begin_disabled(self.busy())
-        if action_button("example", id="load_example"):
-            self.load_example()
-            self._used("load_example")
-        im.set_item_tooltip(
-            tr(
+        tool_header(
+            self,
+            example=self.load_example,
+            example_tip=tr(
                 "Generate the deterministic demonstration stream in the settings cache and queue it."
-            )
+            ),
+            enabled=not self.busy(),
         )
-        self.remember("load_example")
-        if im.get_line_avail() >= im.calc_text_size(tr("Clear"))[0] + 24:
-            im.same_line()
-        if im.button(tr("Clear"), role="danger"):
-            if callable(self.on_clear):
-                self.on_clear()
-        im.set_item_tooltip(tr("Drop the file queue and any computed results."))
-        self.remember("clear")
-        if im.get_line_avail() >= im.calc_text_size(action_caption("help"))[0] + 24:
-            im.same_line()
-        if action_button("help"):
-            self.show_help()
-        self.remember("help")
-        if action_button("guide"):
-            self.start_guide()
-        self.remember("guide")
-        im.separator()
-
+        im.begin_disabled(self.busy())
         # The input: photon streams (and setup rows) of the workspace; dropped files land there.
         source = getattr(self.tool, "input", None)
         if source is not None:
@@ -252,6 +234,12 @@ class CountRateGui(TourTarget):
                 self.remember("add_files", source.form.rects["workspace_input_rows"])
             im.separator()
         files = self.model.files
+        if files:
+            if im.button(tr("Clear"), role="danger"):
+                if callable(self.on_clear):
+                    self.on_clear()
+            im.set_item_tooltip(tr("Drop the file queue and any computed results."))
+            self.remember("clear")
         if not files:
             im.text_disabled(tr("Nothing queued: pick photon streams above (or Load example)."))
             im.end_disabled()

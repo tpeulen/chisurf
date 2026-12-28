@@ -35,6 +35,7 @@ from chisurf.plugins.emtk_layout import (
     button_row,
     labelled,
     layout_spec,
+    tool_header,
     window_size,
 )
 from chisurf.plugins.tttr.tttr_splitter.gui.jobs import BackgroundJob
@@ -608,25 +609,14 @@ class AlexApp(TourTarget, ImApp):
             im.text_disabled(tr("No file loaded."))
 
     def draw_controls(self, box):
-        pressed = button_row(
-            [
-                {
-                    "label": action_caption("guide"),
-                    "key": "guide",
-                    "tip": action_tooltip("guide"),
-                },
-                {
-                    "label": action_caption("help"),
-                    "key": "help",
-                    "tip": action_tooltip("help"),
-                },
-            ],
-            remember=lambda name: self.remember(name),
+        tool_header(
+            self,
+            example=self.load_example,
+            example_tip=tr(
+                "Generate the deterministic demonstration stream (a µs-ALEX measurement with the alternation still in the macro time) in the settings cache, add it to the workspace and load it."
+            ),
+            enabled=self.enabled("load_example"),
         )
-        if pressed == "guide":
-            self.start_guide()
-        elif pressed == "help":
-            self.show_help()
         locale = get_locale()
         if self.spec is None or locale != self.spec_locale:
             self.spec, self.spec_locale = (
