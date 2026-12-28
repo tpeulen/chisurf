@@ -23,8 +23,8 @@ by `test/e2e/coverage_table.py` from the results of the sweeps; the last column 
   MMFDB server's own pages (only the disconnected state) and the quenching stages that fetch data.
 * **FRET docking.** The IMP.bff at hand had no docking engine; the tool was opened, clicked and its
   refusal read, no docking was computed.
-* **Long computations.** The quenching estimator's Bayesian run, the maximum-entropy sampling and
-  the MCTS of the FCS kinetics model were started, not run to the end.
+* **Long computations.** The quenching estimator's Bayesian run and the MCTS of the FCS kinetics
+  model were started, not run to the end.
 * **Windows.** Linux (home, Mesa's software adapter, virtual display) and macOS (offscreen) only.
 * **Languages.** The click test in German and French covers the tools named `lang_de-*` and
   `lang_fr-*` in the sweep, not every tool.
@@ -266,6 +266,8 @@ became a shared helper and a rule, so that a new tool gets it without thinking o
 | Whole folder paths in status lines, tables and logs | the name; the path is the tooltip | `path_line`, `short_paths`, rule `path` |
 | Units missing, or written in two ways | in round brackets in the label | `test/test_view_spec_labels.py` |
 | Load example, and the window still asked for data | the example is what the tool shows | rule `empty example` |
+| A guide waited for a press on a button that was greyed, so it could not be continued | the card says that the control takes no click now, and *Next* opens (`help_guide.py`, `_refused`) | `test_guided_tour_translation.py`, the click test of each tool |
+| Steps of a workflow without a check mark although their result was there (Accurate FRET, Kinetics, Burst FCS, Background, IRF) | `step_done` asks the step's own model for its result | `test_rail_grip.py` |
 
 The rules are described in `test/e2e/usability_rules.py`. `stop at rest`, `exception` and `empty example`
 fail the sweep; the others are listed in its results (`usability`) for a person to look at.
@@ -300,6 +302,10 @@ What the pictures showed that no test had noticed:
 | Micro-time histogram: the example is a spike four channels wide (3000 + 1500 photons at 32 ps), which does not look like a decay; guide, help page and guide 89 of the documentation name its numbers | `tttr/microtime_histogram/demo.py` |
 | Burst properties of the ALEX example: single bursts with an efficiency of -3 or 117 (nearly no photons left after the background) set the range of the histogram and of the gates, all others stand in one bar. The range should come from the bulk of the bursts; it also decides what is selected, so it was not changed before the prerelease | `chisurf/plugins/burst/burst_browser` |
 | Pixel intensity, phasor and other image tools: after *Load example* the input table still marks the row used before; the tool works on the example, as its file line says | `chisurf/core/plugin/workspace_input.py` |
+| Three files in the Input list: the third row is half cut | `chisurf/core/plugin/workspace_input.py` |
+| The question dialog's *Yes* and *No* have no tooltip; the click test of the ALEX suite reports it | emtk `message_dialog.py:373` |
+| ALEX *Detect alternation* and *Detect period* of the ALEX creator take 6 to 8 s on a loaded computer without a Stop | `burst/alex_suite`, `tttr/ptu_alex_creator` |
+| Units in square brackets in the MMFDB administration | mmfdb |
 | Guide and help of the AI agent that no window opens | `chisurf/plugins/core/agent/gui/guide.json`, `help.md` |
 
 # Fixed after the first round
@@ -323,7 +329,8 @@ there), `test_chigame_audio.py` (speed, 3.7 s for 2 s), `test_emtk_psf_rotate_fp
 `test_adjust_shifts_needs_a_calibration_...` of the detector setup (a number field takes a double click only
 when both presses are drawn within 0.4 s, `emtk/im_widgets.py` 1639: at a high load it sometimes stays closed),
 `test_reference_decay.py` of the LUT tools
-(4129 MB, cap 4096 MB; passes on macOS), `test_desktop_render.py` `[user_editor]` (a 5 s server answer
+(4129 MB, cap 4096 MB; passes on macOS), the tests of `quenching_estimator/test/test_inference_*.py` and
+`test_male_*.py` in one process (4239 MB; in smaller groups they pass), `test_desktop_render.py` `[user_editor]` (a 5 s server answer
 came late) and its help document case (a fixture that is not in the repository).
 
 # The 36 failures of CI run 51819472502
