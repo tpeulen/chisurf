@@ -266,6 +266,13 @@
             "tooltip": "Parameters declared by the selected tttrlib model. Lifetimes and rotational correlation times are in ns; fractions and anisotropy are dimensionless."
           },
           {
+            "key": "unit",
+            "title": "Unit",
+            "width": 44,
+            "editable": false,
+            "tooltip": "Unit of the start value and the result; empty for a number without a unit."
+          },
+          {
             "key": "start",
             "title": "Start",
             "width": 80,

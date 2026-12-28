@@ -1387,7 +1387,17 @@ class MleViewModel(RunPickerMixin):
             )
         if self.fit_model != engine.TAIL_MODEL:
             rows += self.shift_records()
+        for row in rows:
+            row["unit"] = self.parameter_unit(row["name"])
         return rows
+
+    @classmethod
+    def parameter_unit(cls, name: str) -> str:
+        """The unit of a fit parameter: ns for lifetimes and rotational correlation times, bins for
+        positions on the micro-time axis, nothing for fractions and anisotropies."""
+        if name in cls.SHIFT_ROWS or name == "tail_start":
+            return "bins"
+        return "ns" if name.startswith(("tau", "rho")) else ""
 
     #: The Fit parameters table's names of the detector's time shifts -> their setting.
     SHIFT_ROWS = {label: key for key, label in engine.SHIFT_PARAMETERS}
