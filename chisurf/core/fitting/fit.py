@@ -209,7 +209,21 @@ class _StagedProgress:
 ONE_SIGMA = math.erf(math.sqrt(0.5))
 
 #: What a run records on the fit about itself; see :meth:`Fit.trial_runs`.
-_RUN_RECORD = ("_last_chi2", "_last_chi2r", "_chi2_mark", "_last_run_cancelled")
+_RUN_RECORD = ("_last_chi2", "_last_chi2r", "_chi2_mark", "_last_run_cancelled", "_undetermined")
+
+
+def _until_chosen(model, most: int = 6) -> typing.Iterator[int]:
+    """Rounds of one fit: one, or as many as *model* needs to settle what it chose from the data.
+
+    A model may hold such a setting (the entropy weight of a DEER inversion) while the optimiser
+    runs, so that the objective stays smooth. Its ``choose_again`` chooses at the solution and
+    says whether that changed anything; the fit then repeats, at most *most* times.
+    """
+    choose_again = getattr(model, "choose_again", None)
+    for i in range(most):
+        yield i
+        if choose_again is None or not choose_again():
+            return
 
 
 class NoModelError(AttributeError):
@@ -1513,12 +1527,7 @@ class Fit(cs.core.base.Base):
                 # are not linked, freed or rediscovered between two evaluations --
                 # so resolve the free-parameter list and the bounds once.
                 with cs.core.fitting.factorgraph.frozen_structure(self):
-                    # A model may hold a setting it chose from the data (the
-                    # entropy weight of a DEER inversion) while the optimiser
-                    # runs, so that the objective stays smooth. It chooses again
-                    # at the solution, and the fit repeats while that changes.
-                    choose_again = getattr(self.model, "choose_again", None)
-                    for _ in range(6):
+                    for _ in _until_chosen(self.model):
                         # The optimiser runs in C++, on the same side of the
                         # boundary as the residual: one crossing per evaluation
                         # instead of one per parameter plus one per part. Same
@@ -1536,8 +1545,6 @@ class Fit(cs.core.base.Base):
                             model=self.model,
                             **fitting_options,
                         )
-                        if choose_again is None or not choose_again():
-                            break
         except OptimizationCancelled:
             cancelled = True
         self._last_run_cancelled = cancelled
@@ -2579,17 +2586,18 @@ class FitGroup(Fit):
                     # crosses the boundary per iteration. A group with a member
                     # the graph cannot represent is refused *whole* and falls back
                     # to scipy: half a group in C++ still pays the crossing.
-                    cs.core.fitting.minimizer.minimize(
-                        func=get_wres,
-                        x0=fit._model.parameter_values,
-                        args=(fit._model, True),
-                        bounds=bounds,
-                        progress_callback=progress_callback,
-                        n_free=fit._model.n_free,
-                        fit=fit,
-                        model=fit._model,
-                        **fitting_options,
-                    )
+                    for _ in _until_chosen(fit._model):
+                        cs.core.fitting.minimizer.minimize(
+                            func=get_wres,
+                            x0=fit._model.parameter_values,
+                            args=(fit._model, True),
+                            bounds=bounds,
+                            progress_callback=progress_callback,
+                            n_free=fit._model.n_free,
+                            fit=fit,
+                            model=fit._model,
+                            **fitting_options,
+                        )
         except OptimizationCancelled:
             cancelled = True
         self._last_run_cancelled = cancelled

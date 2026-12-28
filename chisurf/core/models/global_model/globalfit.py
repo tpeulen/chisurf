@@ -632,6 +632,15 @@ class GlobalFitModel(Model, Curve):
             wr = np.array([1.0])
         return wr
 
+    def choose_again(self) -> bool:
+        """Let every local model choose its settings at the present parameters; ``True`` if one did."""
+        changed = [
+            choose()
+            for choose in (getattr(f.model, "choose_again", None) for f in self.fits)
+            if choose is not None
+        ]
+        return any(changed)
+
     def append_fit(self, fit: Fit) -> None:
         """Add a local fit to the global model.
 
