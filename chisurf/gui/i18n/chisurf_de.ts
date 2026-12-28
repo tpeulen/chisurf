@@ -89975,6 +89975,34 @@ s (κ): structure parameter (z0 / w0)</source>
             <source>The dye's rotational correlation time. 0: fitted to VV and VH together with the IRF. Needs VV | VH halves.</source>
             <translation>Die Rotationskorrelationszeit des Farbstoffs. 0: zusammen mit der IRF an VV und VH angepasst. Braucht VV | VH-Hälften.</translation>
         </message>
+        <message>
+            <source>ChiMOL opens in a tab of its own</source>
+            <translation>ChiMOL öffnet sich in einem eigenen Tab</translation>
+        </message>
+        <message>
+            <source>In the browser version the molecular viewer has its own page. Drop a structure file on it to show it.</source>
+            <translation>In der Browser-Version hat der Molekülbetrachter eine eigene Seite. Ziehen Sie eine Strukturdatei darauf, um sie anzuzeigen.</translation>
+        </message>
+        <message>
+            <source>Open ChiMOL</source>
+            <translation>ChiMOL öffnen</translation>
+        </message>
+        <message>
+            <source>The 3-D view is not part of the browser version: use the installed ChiSurf.</source>
+            <translation>Die 3D-Ansicht gibt es in der Browser-Version nicht: Verwenden Sie das installierte ChiSurf.</translation>
+        </message>
+        <message>
+            <source>The browser version has no measurement database: use the installed ChiSurf.</source>
+            <translation>Die Browser-Version hat keine Messdatenbank: Verwenden Sie das installierte ChiSurf.</translation>
+        </message>
+        <message>
+            <source>The browser version has no system shell. Press Python for a Python console.</source>
+            <translation>Die Browser-Version hat keine System-Shell. Klicken Sie auf Python für eine Python-Konsole.</translation>
+        </message>
+        <message>
+            <source>The bursts were not stored: {error}</source>
+            <translation>Die Bursts wurden nicht gespeichert: {error}</translation>
+        </message>
     </context>
     <context>
         <name>SimulationSetup</name>
