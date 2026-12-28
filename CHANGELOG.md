@@ -113,6 +113,20 @@ Corrected calculations. A result computed before differs by the amount given.
 - **Accessible volumes of NMR structures** took the atoms of all models together as obstacles (development versions since
   August 2026). Now the first model counts. In ubiquitin (1D3Z, ten models) the volumes had 25 to 70 % of their points,
   and mean distances were up to 6.8 Å off.
+- **FRET tools: every field of a labelling plan counts.** The contact volume, the strip mask, the radius
+  scale, the link search and the chain weighting of a position were dropped without a word. With the T4
+  lysozyme example (33 distances, contact volume of 3 Å with a share of 0.55) the mean distances are 3.5 Å
+  shorter on average and at most 6.3 Å, the distances from the mean efficiency 2.8 and 5.3 Å. Plans without
+  such fields change by at most 0.03 Å (T4 lysozyme) or 0.08 Å (transglutaminase 2), because the backbone of
+  the labelled residue is an obstacle now, as in IMP.bff and ChiMOL. With tight sites it matters more: up to
+  1.2 Å for HIV reverse transcriptase. Compute distances, scores and screenings from such plans again. A
+  field that no volume reads, a misspelled one for example, is named once in the log.
+- **An empty accessible volume has no distance.** The distance, the efficiency and the residual of a pair
+  with a buried label were 0 or -1, and `BasicAV` gave the distance from the origin of the coordinates
+  (58.3 Å in one case). They are NaN now. χ² is the sum over the other pairs and says how many are missing. A
+  screening lists the structures with all pairs first.
+- **Burst lifetime fits with a window that starts behind the pulse.** fit23, fit24 and fit25 took the channels
+  before the start as channels without light, and the lifetime grew. PhotonMLE was right.
 - **Score or screen structures with IMP** (FRET plugin, `imp-score`): dyes with three radii (AV3) in a plan that
   writes no `strip_mask` were scored on a computer with several cores as if the second and third radius met no atom.
   In the HIV reverse transcriptase example the distances were up to 0.6 Å off and the score was 68.55 instead of
@@ -584,6 +598,8 @@ Corrected calculations. A result computed before differs by the amount given.
   this model.
 - **Windows: no processes are left behind** when ChiSurf crashes or is ended from outside. The workers of burst fits
   (1-3 GB each) did not notice it there and stayed.
+- **Reference spectra and dyes of a new database** are written in one step instead of 25 000. That took minutes on
+  Windows, and an import that was interrupted left a part of them.
 - **Datasets:** the header *Experiment* and numbers of members like 3.1 are shown in full.
 - **Burst MLE, *Load example*:** the rotation is fixed, because the photons of the example are not polarised. It was fitted
   with r0 fixed at 0, where nothing determines it.
