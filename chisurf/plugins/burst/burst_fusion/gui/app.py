@@ -42,6 +42,7 @@ from chisurf.plugins.emtk_layout import (
     group_by_width,
     icon_label,
     labelled,
+    plot_hint,
     tool_header,
     window_size,
 )
@@ -359,6 +360,15 @@ class BurstFusionGui(TourTarget):
         im.same_line()
         self._plot_fragments(half_w, row_h)
 
+    def _hint(self, series: list) -> None:
+        """What an empty plot waits for; nothing once it holds *series*."""
+        if series:
+            return
+        if self.model.p_same_series():  # estimated already
+            plot_hint(tr("The burst table has no values for this plot."))
+        else:
+            plot_hint(tr("Press Estimate to see this plot."))
+
     def _plot_p_same(self, w: float, h: float) -> None:
         """Plot same-molecule probability curve."""
         origin = im.get_cursor_screen_pos()
@@ -374,6 +384,7 @@ class BurstFusionGui(TourTarget):
                 dash = (6.0, 4.0) if style == "dash" else ((2.0, 2.0) if style == "dot" else None)
                 implot.set_next_line_style(col, width, dash=dash)
                 implot.plot_line(s.get("name", f"Curve {idx}"), s["x"], s["y"])
+            self._hint(series_list)
             implot.end_plot()
         self.remember("Same-molecule probability", (origin[0], origin[1], w, h))
 
@@ -388,6 +399,7 @@ class BurstFusionGui(TourTarget):
                 col = _hex_to_rgba(s.get("color", ACCENT_BLUE))
                 implot.set_next_line_style(col, float(s.get("width", 2.0)))
                 implot.plot_line(s.get("name", f"PR {idx}"), s["x"], s["y"])
+            self._hint(series_list)
             implot.end_plot()
         self.remember("Proximity ratio", (origin[0], origin[1], w, h))
 
@@ -401,6 +413,7 @@ class BurstFusionGui(TourTarget):
                 col = _hex_to_rgba(s.get("color", ACCENT_BLUE))
                 implot.set_next_line_style(col, float(s.get("width", 2.0)))
                 implot.plot_line(s.get("name", f"Photons {idx}"), s["x"], s["y"])
+            self._hint(series_list)
             implot.end_plot()
         self.remember("Photons per burst", (origin[0], origin[1], w, h))
 
@@ -414,6 +427,7 @@ class BurstFusionGui(TourTarget):
                 col = _hex_to_rgba(s.get("color", ACCENT_BLUE))
                 implot.set_next_line_style(col, float(s.get("width", 2.0)))
                 implot.plot_line(s.get("name", f"Duration {idx}"), s["x"], s["y"])
+            self._hint(series_list)
             implot.end_plot()
         self.remember("Burst duration", (origin[0], origin[1], w, h))
 
@@ -448,6 +462,7 @@ class BurstFusionGui(TourTarget):
                 ys = s["y"]
                 if len(xs) > 0 and len(ys) > 0:
                     implot.plot_bars(s.get("name", "fragments"), xs, ys=ys, bar_size=0.6)
+            self._hint(series_list)
             implot.end_plot()
         self.remember("Fragments per fused burst", (origin[0], origin[1], w, h))
 

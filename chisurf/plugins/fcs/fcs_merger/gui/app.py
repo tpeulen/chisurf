@@ -21,7 +21,7 @@ from emtk.i18n import tr
 from emtk.view_form import FormState, draw_form
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
-from chisurf.plugins.emtk_layout import tool_header, window_size
+from chisurf.plugins.emtk_layout import plot_hint, tool_header, window_size
 from chisurf.plugins.tttr.tttr_splitter.gui.jobs import BackgroundJob
 
 from .model import MergerModel, read_files, read_folder
@@ -398,6 +398,8 @@ class MergerApp(ImApp):
                     np.asarray(curve["x"], float),
                     np.asarray(curve["y"], float),
                 )
+            if not m.correlations:
+                plot_hint(tr("The chosen correlation curves appear here."))
             implot.end_plot()
         self.item_rects["curves"] = tuple(box)
 
@@ -412,6 +414,8 @@ class MergerApp(ImApp):
                     np.asarray(mean["x"], float),
                     np.asarray(mean["y"], float),
                 )
+            else:
+                plot_hint(tr("The mean of the ticked curves appears here."))
             implot.end_plot()
         self.item_rects["mean"] = tuple(box)
 

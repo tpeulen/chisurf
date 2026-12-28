@@ -21,7 +21,7 @@ from emtk.i18n import tr
 from emtk.view_form import FormState, draw_form
 
 from chisurf.emtk import job_gate
-from chisurf.plugins.emtk_layout import action_caption, begin_with_margin
+from chisurf.plugins.emtk_layout import action_caption, begin_with_margin, plot_hint
 
 from ..correlator_model import CorrelatorSettingsModel, apply_channel_key, preset_names
 from ..filter_model import FilterSettingsModel
@@ -1012,11 +1012,14 @@ class CorrelatorStepApp(ImApp):
         if implot.begin_plot("FCS Correlation##fcscorr", (-1, -1)):
             implot.setup_axes(s.get("x_label", ""), s.get("y_label", ""))
             implot.setup_axis_scale(implot.AXIS_X1, implot.SCALE_LOG10)
-            for i, c in enumerate(self.model.correlation_series()):
+            series = self.model.correlation_series()
+            for i, c in enumerate(series):
                 implot.set_next_line_style(CURVES[i % len(CURVES)], 1.5)
                 implot.plot_line(
                     f"{c['name']}##{i}", np.asarray(c["x"], float), np.asarray(c["y"], float)
                 )
+            if not series:
+                plot_hint(tr("Press Correlate to see the curves."))
             implot.end_plot()
         im.set_item_tooltip(s.get("description", ""))
         self.item_rects["plot"] = tuple(box)
