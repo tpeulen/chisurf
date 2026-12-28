@@ -199,6 +199,15 @@ Corrected calculations. A result computed before differs by the amount given.
 
 ### Added
 
+- **The documentation can be read from the beginning.** A reading order from the introduction to the
+  theory and to the work in the program. New: what ChiSurf is for and what not, which measurement
+  answers which question, a map from data to path, a first hour, an introduction to each method, a
+  glossary, and one table of symbols and units.
+- **Theory pages state the fitted equation** with the parameter names of the program, the objective,
+  the limits of the model and how uncertainties are obtained: decays, anisotropy, distance
+  distributions, FCS and DEER. New: theory and guide for DEER, with a simulated trace.
+- **The manual lists the models of every experiment** with their theory page and guide; nine guides
+  state aim, data and time at the top and end with a result to compare with.
 - **Every fixed-structure fit with a complete BFF graph can now declare the
   same native fitting-decision search.**
   `chisurf.core.fitting.mcts.fixed_structure` preserves the user's free/fixed
@@ -275,6 +284,12 @@ Corrected calculations. A result computed before differs by the amount given.
 
 ### Fixed
 
+- **A background that could not be determined is not subtracted.** Where molecules are in the focus
+  nearly all the time, no time is left to count the background in. The rate of a single photon was
+  stored there and used. Now the record holds no number, every step says why, and a buffer
+  measurement, or nothing, takes its place; the same in ndXplorer. Records written before with such
+  a warning are treated alike.
+- Documentation: three sentences that lost text on the built pages are whole again.
 - **What is set for one dropped file no longer applies to the next one.** The settings window of a
   file whose format cannot be told changed the reader the whole program uses: after a file read as
   VV/VH halves, also after *Skip*, every further decay was cut into halves without a word. With
