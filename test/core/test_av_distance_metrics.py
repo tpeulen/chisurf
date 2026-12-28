@@ -52,7 +52,9 @@ def test_a_buried_label_has_no_distance():
     from chisurf.core.structure.av import BasicAV
 
     structure = Structure(filename=str(PDB))
-    kw = dict(linker_length=20.0, linker_width=4.5, radius1=3.5, simulation_type="AV1", atom_name="CB")
+    kw = dict(
+        linker_length=20.0, linker_width=4.5, radius1=3.5, simulation_type="AV1", atom_name="CB"
+    )
     buried = BasicAV(structure, residue_seq_number=27, **kw)
     free = BasicAV(structure, residue_seq_number=150, **kw)
     assert len(buried.points) == 0 and len(free.points) > 0

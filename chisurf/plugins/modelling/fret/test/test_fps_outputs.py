@@ -265,7 +265,12 @@ def test_a_table_of_chi2_leaves_a_missing_pair_out_of_the_sum(tmp_path):
     sims = [SimulationResult(model_distances={"DA1": 50.0, "DA2": float("nan")})]
     path = tmp_path / "chi2.txt"
     write_chi2_table(sims, distances, None, str(path))
-    assert path.read_text(encoding="utf-8").splitlines()[1].split("\t") == ["0", "1.0000", "nan", "1.0000"]
+    assert path.read_text(encoding="utf-8").splitlines()[1].split("\t") == [
+        "0",
+        "1.0000",
+        "nan",
+        "1.0000",
+    ]
 
 
 def test_a_structure_with_missing_pairs_is_not_ranked_first(monkeypatch, tmp_path):
@@ -276,7 +281,9 @@ def test_a_structure_with_missing_pairs_is_not_ranked_first(monkeypatch, tmp_pat
 
     def scored(path, *args, **kwargs):
         missing = os.path.basename(path) == "missing.pdb"
-        return ScreeningResult(filename=os.path.basename(path), chi2=0.0 if missing else 5.0, n_nan=int(missing))
+        return ScreeningResult(
+            filename=os.path.basename(path), chi2=0.0 if missing else 5.0, n_nan=int(missing)
+        )
 
     monkeypatch.setattr(screening, "score_single_structure", scored)
     ranked = screening.screen_structure_library(str(tmp_path), {}, {})

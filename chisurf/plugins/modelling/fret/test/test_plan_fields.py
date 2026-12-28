@@ -130,12 +130,16 @@ def test_every_tool_applies_the_contact_volume(tmp_path):
     clouds = imp_bff(plan(**CONTACT))
     expected = exact(clouds["D"], clouds["A"])
     without = imp_bff(plan())
-    assert exact(without["D"], without["A"]) - expected > 1.5  # the tolerances below tell them apart
+    # the tolerances below tell them apart
+    assert exact(without["D"], without["A"]) - expected > 1.5
 
     def tools(positions):
-        yield "screening", screening.score_single_structure(
-            PDB, positions, {"DA": PAIR}, tf_type="direct"
-        ).model_distances["DA"]
+        yield (
+            "screening",
+            screening.score_single_structure(
+                PDB, positions, {"DA": PAIR}, tf_type="direct"
+            ).model_distances["DA"],
+        )
         evaluator = DistanceEvaluator("DA", "D", "A", distance_type="RDAMeanE", forster_radius=R0)
         yield "structure", evaluate.evaluate_structure(PDB, positions, [evaluator])["DA"].value
         frame = evaluate.evaluate_trajectory(PDB, PDB, positions, [evaluator])

@@ -39,9 +39,18 @@ def test_photon_fit_recovers_lifetime_and_model_across_windows():
 CASES = {
     # true values, start, fixed, places that are compared and their tolerance
     DecayMLEModel.FIT23: ([3.0, 0.0, 0.38, 4.2], [2.0, 0.0, 0.38, 4.2], [0, 1, 1, 1], {0: 0.005}),
-    DecayMLEModel.PHOTONMLE: ([3.0, 0.0, 0.38, 4.2], [2.0, 0.0, 0.38, 4.2], [0, 1, 1, 1], {0: 0.005}),
-    DecayMLEModel.FIT24: ([1.0, 0.0, 4.0, 0.4, 0.0], [0.7, 0.0, 3.0, 0.5, 0.0], [0, 1, 0, 0, 1],
-                          {0: 0.02, 2: 0.02}),
+    DecayMLEModel.PHOTONMLE: (
+        [3.0, 0.0, 0.38, 4.2],
+        [2.0, 0.0, 0.38, 4.2],
+        [0, 1, 1, 1],
+        {0: 0.005},
+    ),
+    DecayMLEModel.FIT24: (
+        [1.0, 0.0, 4.0, 0.4, 0.0],
+        [0.7, 0.0, 3.0, 0.5, 0.0],
+        [0, 1, 0, 0, 1],
+        {0: 0.02, 2: 0.02},
+    ),
 }
 
 
@@ -56,7 +65,9 @@ def test_the_start_of_the_window_is_no_observation_of_darkness(model):
     irf = np.tile(prompt / prompt.sum(), 2)
     truth, guess, fixed, compared = CASES[model]
     name = "fit23" if model == DecayMLEModel.PHOTONMLE else model.value
-    forward = tttrlib.DecayFit2(name, tttrlib.setup_vector(name, dt=dt, period=n * dt, g_factor=1), irf.tolist())
+    forward = tttrlib.DecayFit2(
+        name, tttrlib.setup_vector(name, dt=dt, period=n * dt, g_factor=1), irf.tolist()
+    )
     problem = tttrlib.DecayFitProblem(2, n, dt)
     problem.irf = tttrlib.VectorDouble(irf.tolist())
     background = np.ones(2 * n) / (2 * n)
@@ -64,7 +75,9 @@ def test_the_start_of_the_window_is_no_observation_of_darkness(model):
     expected = np.asarray(forward.model_curve(truth, problem))
     data = np.round(1e7 * expected / expected.sum())
     scattered = data + np.round(5e6 * irf * (np.arange(2 * n) % n < start))
-    settings = DecayMLESettings(dt=dt, period=n * dt, irf=irf, background=background, fit_window=(start, n))
+    settings = DecayMLESettings(
+        dt=dt, period=n * dt, irf=irf, background=background, fit_window=(start, n)
+    )
     result = DecayMLE(settings, model=model).fit(scattered, guess, fixed=fixed, include_model=True)
     for place, tolerance in compared.items():
         assert result.x[place] == pytest.approx(truth[place], rel=tolerance)

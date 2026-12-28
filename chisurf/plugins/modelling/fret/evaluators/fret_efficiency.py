@@ -4,8 +4,6 @@ from __future__ import annotations
 
 from typing import Any
 
-import numpy as np
-
 from .base import Evaluator, EvaluatorResult
 
 
@@ -34,11 +32,7 @@ class FretEfficiencyEvaluator(Evaluator):
         if av1 is None or av2 is None or not av1.has_volume or not av2.has_volume:
             val = float("nan")  # an empty volume has no efficiency
         else:
-            from ..core.distance import _sample_av_distance
+            from ..core.distance import mean_fret_efficiency
 
-            d = _sample_av_distance(av1, av2)
-            r = d[:, 0]
-            w = d[:, 1]
-            e = 1.0 / (1.0 + (r / self.forster_radius) ** 6.0)
-            val = float(np.dot(w, e) / w.sum())
+            val = mean_fret_efficiency(av1, av2, self.forster_radius)
         return EvaluatorResult(self.name, val, "")

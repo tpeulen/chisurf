@@ -14,7 +14,7 @@ from chisurf.core.structure import trajectory_data as md
 from chisurf.core.support.insertion_code import site_residue
 
 from .av import compute_avs_for_structure
-from .distance import _sample_av_distance
+from .distance import mean_fret_efficiency
 
 
 @dataclass(frozen=True)
@@ -302,10 +302,9 @@ def compute_efficiencies_from_fps_av(
                 if not (len(clouds[p1]) and len(clouds[p2])):
                     effs[frame_idx, pair_idx] = np.nan
                     continue
-                # pairs drawn by the points' weights, which a contact volume sets
-                r = _sample_av_distance(clouds[p1], clouds[p2], n_samples=int(n_samples))
-                r0 = float(r0s_angstrom[pair_idx])
-                effs[frame_idx, pair_idx] = np.mean(1.0 / (1.0 + (r / r0) ** 6))
+                effs[frame_idx, pair_idx] = mean_fret_efficiency(
+                    clouds[p1], clouds[p2], float(r0s_angstrom[pair_idx]), int(n_samples)
+                )
 
         return effs
 

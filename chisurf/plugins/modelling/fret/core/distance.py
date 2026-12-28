@@ -135,7 +135,7 @@ def standard_deviation_of_distances(av1, av2, n_samples=50000, seed=0):
 
 
 def _sample_av_distance(av1, av2, n_samples=50000):
-    """Sampled donor-acceptor distances between two volumes.
+    """Sampled donor-acceptor distances between two volumes, with their weights.
 
     Parameters
     ----------
@@ -147,7 +147,9 @@ def _sample_av_distance(av1, av2, n_samples=50000):
     Returns
     -------
     numpy.ndarray
-        The sampled distances, Angstrom.
+        ``(n_samples, 2)``: the distance, Angstrom, and the weight of the pair,
+        the product of its two points' weights. The points are drawn alike, so
+        every mean over the pairs needs the weights.
     """
     import numpy as np
 
@@ -164,10 +166,34 @@ def _sample_av_distance(av1, av2, n_samples=50000):
     )
 
 
+def mean_fret_efficiency(av1, av2, forster_radius=52.0, n_samples=50000):
+    """The mean FRET efficiency between two volumes.
+
+    Parameters
+    ----------
+    av1, av2 : AccessibleVolume or IMP.bff.States or numpy.ndarray
+        The two labelling positions, or their points ``(n, 4)``: x, y, z, weight.
+    forster_radius : float
+        The Forster radius, Angstrom.
+    n_samples : int
+        How many pairs to draw.
+
+    Returns
+    -------
+    float
+        The mean of ``1 / (1 + (R / R0)**6)`` over the pairs, by their weights.
+    """
+    import numpy as np
+
+    r, w = _sample_av_distance(av1, av2, n_samples).T
+    return float(np.average(1.0 / (1.0 + (r / float(forster_radius)) ** 6), weights=w))
+
+
 __all__ = list(_NAMES) + [
     "as_states",
     "average_distance",
     "distance_between_mean_positions",
+    "mean_fret_efficiency",
     "mean_fret_distance",
     "standard_deviation_of_distances",
     "histogram_rda",
