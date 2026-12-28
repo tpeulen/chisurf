@@ -313,14 +313,10 @@ def test_guide_button_starts_the_tour_and_close_tour_ends_it(app):
 
 
 def test_the_tour_is_walked_to_the_end_with_the_user_operating_each_highlighted_control(
-    app, drv, stream, tmp_path
+    app, drv, tmp_path
 ):
     out = tmp_path / "walk"
     out.mkdir()
-
-    def choose():
-        app.model.folder = str(stream.parent)
-        pick_from_workspace(app, stream)
 
     def hdf5():
         app.model.folder = str(out)
@@ -328,7 +324,7 @@ def test_the_tour_is_walked_to_the_end_with_the_user_operating_each_highlighted_
         C.save_in_dialog(drv, "walk.imaging.h5")
 
     C.tour_is_walked_to_the_end_with_the_user_operating_each_highlighted_control(
-        app, drv, stream, {"workspace_input_rows": choose, "run": lambda: drv.click("run_maps")}
+        app, drv, None, {"load_example": lambda: drv.click("load_example")}
     )
     hdf5()  # the last step shows where the maps are saved; the user decides
     drv.settle()
