@@ -419,6 +419,9 @@ def compute(harness, plugin_id, result, png_path):
             return False
         judge(where)
         if "Load example" in where:
+            driver.hover((-1, -1))
+            recorder.rows.clear()  # the rows drawn while it loaded, with its Stop, are not this state
+            driver.frame()
             usability("example")
         # The same work done again shows the same result: that is an answer, not silence.
         if shown is not None and not ran and not _animating(driver) and drawn() == shown:
