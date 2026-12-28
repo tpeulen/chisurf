@@ -89899,6 +89899,10 @@ s (κ): structure parameter (z0 / w0)</source>
             <source>When running the 1D-MEM, scan the IRF rise position and average the distributions around the optimum; this reduces the systematic error from the timing of the IRF.</source>
             <translation>Beim Ausführen des 1D-MEM die Anstiegsposition der IRF abtasten und die Verteilungen um das Optimum mitteln; das verringert den systematischen Fehler aus der zeitlichen Lage der IRF.</translation>
         </message>
+        <message>
+            <source>The ± of a single peak depends on ν: up to 2.7 times the scatter between repeated decays at ν = 0.01, down to 0.6 times at ν = 0.00001.</source>
+            <translation>Das ± eines einzelnen Maximums hängt von ν ab: bei ν = 0,01 bis zum 2,7-Fachen der Streuung zwischen wiederholten Zerfällen, bei ν = 0,00001 bis hinab zum 0,6-Fachen.</translation>
+        </message>
     </context>
     <context>
         <name>SimulationSetup</name>
