@@ -6,6 +6,7 @@ The hub used to open on an empty setup table ("Setup: Unsaved"), offered no exam
 
 from __future__ import annotations
 
+import statistics
 import time
 
 import pytest
@@ -81,7 +82,14 @@ def test_the_example_goes_from_one_press_to_fitted_lifetimes(hub):
     model = hub.children["mle"].model
     assert model.n_bursts > 100
     tau = next(r for r in model.parameter_records() if r["name"] == "tau")
-    assert tau["unit"] == "ns" and float(tau["result"]) == pytest.approx(3.0, abs=0.4)
+    # Six seeds give 2.94 to 2.99 ns: the free scatter fraction, which cannot be negative, takes 1 %.
+    assert tau["unit"] == "ns" and float(tau["result"]) == pytest.approx(3.0, abs=0.075)
+    # and the lifetimes of the single bursts scatter about the same value
+    hub.children["mle"].fit_bursts(force=True)
+    _wait(drv, lambda: not hub.children["mle"].job.busy and model.burst_results)
+    single = [float(r["Tau (G|G)"]) for r in model.burst_results if r["Detector"] == "G|G"]
+    error = statistics.stdev(single) / len(single) ** 0.5
+    assert statistics.mean(single) == pytest.approx(3.0, abs=3 * error)
 
 
 def test_the_example_asks_before_it_replaces_the_users_files(hub, tmp_path):
