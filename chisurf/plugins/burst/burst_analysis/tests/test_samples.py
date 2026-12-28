@@ -41,6 +41,28 @@ def session_files(tmp_path_factory):
     return paths
 
 
+@pytest.mark.parametrize("truth", [demo.TRUTH, demo.TRUTH_RED], ids=["green", "red"])
+@pytest.mark.parametrize("tau, rho", [(3.0, 1.5), (4.0, 0.2), (1.0, 5.0)])
+def test_the_rotation_does_not_change_the_simulated_lifetime(truth, tau, rho):
+    """VV + 2 G VH of the example is the fluorescence decay, and its anisotropy that of the dye.
+
+    A third of the light is polarised along the beam and reaches no detector. When every photon went to
+    VV or VH, a sample of 3.0 ns had a mean delay of 3.12 ns."""
+    n = 1_000_000
+    rng = np.random.default_rng(3)
+    micro, channel, detected = demo._polarised(rng, rng.exponential(tau, n), rho, truth=truth)
+    delay = micro * demo.MICRO_S * 1e9 - truth["prompt_ns"]
+    g = truth["g_factor"]
+    weight = np.where(channel == 0, 1.0, 2.0 * g)
+    error = np.sqrt(np.sum((weight * (delay - tau)) ** 2)) / weight.sum()
+    assert np.average(delay, weights=weight) == pytest.approx(tau, abs=4 * error)
+    vv, vh = np.count_nonzero(channel == 0), g * np.count_nonzero(channel == 1)
+    r = truth["r0"] / (1 + tau / rho)
+    assert (vv - vh) / (vv + 2 * vh) == pytest.approx(r, abs=0.006)
+    efficiency = min(1.0, g) * (1 + 2 * r) / 3 + min(1.0, 1 / g) * (1 - r) / 3
+    assert detected.mean() == pytest.approx(efficiency, abs=0.003)
+
+
 # -- names ---------------------------------------------------------------------------------------- #
 @pytest.mark.parametrize(
     "name, kind",
@@ -217,6 +239,8 @@ def test_each_colour_of_a_pie_setup_gets_its_own_g_and_volume(session_files):
     assert redc["g_factor"]["R|R"]["from"] == "R|R"
     assert redc["g_factor"]["R|R"]["g"] == pytest.approx(red["g_factor"], rel=0.02)
     assert redc["volume"]["detector"] == "R|R"
-    truth_v = math.pi**1.5 * red["w0_um"] ** 2 * red["z0_um"]
-    assert redc["volume"]["veff_fl"] == pytest.approx(truth_v, rel=0.2)
     assert redc["volume"]["w0_um"] == pytest.approx(red["w0_um"], rel=0.08)
+    # Six seconds of this dim dye fix the width of its focus, not the depth: six seeds give
+    # 3.2 to 5.7 fL (simulated 3.6; the green focus has 2.1).
+    truth_v = math.pi**1.5 * red["w0_um"] ** 2 * red["z0_um"]
+    assert 0.6 < redc["volume"]["veff_fl"] / truth_v < 2.0
