@@ -22,6 +22,7 @@ from chisurf.plugins.core.project_browser.test.driving import (
     draw_clip,
     layout_problems,
 )
+from chisurf.plugins.emtk_layout import action_caption
 from chisurf.plugins.microscopy.imaging_tools.gui.app import PANELS, ImagingToolsApp, make_app
 
 HERE = Path(__file__).parent
@@ -294,7 +295,8 @@ def test_the_pipeline_context_reaches_open_tools_and_a_new_source_is_remembered(
 def test_the_hub_draws_without_clipped_or_overlapping_text_around_a_child(size):
     app = fake_hub()
     painter = draw_clip(app, size, frames=3)
-    assert {"Back", "Next", "Run all", "Help", "Guide"} <= set(painter.strings) | {"Search..."}
+    captions = {action_caption(key) for key in ("help", "guide", "example")}
+    assert {"Back", "Next", "Run remaining"} | captions <= set(painter.strings)
     left, top = app.child_box[0], app.child_box[1]
     hub = [
         fragment

@@ -25,8 +25,15 @@ from chisurf.emtk.background_build import BackgroundBuild, draw_opening
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
 from chisurf.emtk.plugin_icons import entry_icon
 from chisurf.emtk.side_rail import SideRail
+from chisurf.emtk.tool_hub import BAR
 from chisurf.plugins.core.setup_channel_definition.gui.model import default_settings
-from chisurf.plugins.emtk_layout import window_size
+from chisurf.plugins.emtk_layout import (
+    action_button,
+    action_caption,
+    button_width,
+    same_line_or_wrap,
+    window_size,
+)
 
 from .client import DetectorSetupClient
 
@@ -177,6 +184,8 @@ class ImagingToolsApp(ImApp):
         self._mmfdb_session = mmfdb_session
         self._mmfdb_source_artifact_id = ""
         self._ff_queue = []
+        #: What the walk of "Run remaining" has gone through, for the line it ends with.
+        self._ff_walked = []
         self._precompute_queue = []
         self._precomputing = False
         #: Apps made by the background build of the first frame, waiting for :meth:`_build_child` to wire them.
@@ -536,16 +545,39 @@ class ImagingToolsApp(ImApp):
         """Start walking the rest of the pipeline one step at a time, each when the previous has finished; again to stop."""
         if self._ff_queue:
             self._ff_queue = []
-            self.status = "Fast-forward stopped: finishing this step"
+            self.status = " ".join([label("Stopped."), self._walk_report()]).strip()
+            return
+        if not self._pipeline["source"]:
+            self.status = label(
+                "Not run: no image yet. Pick one in the Browser, or load the example."
+            )
             return
         queue = self.fast_forward_queue()
         self._ff_queue = queue[1:] if len(queue) > 1 else []
-        self.status = (
-            f"Fast-forward: {len(self._ff_queue)} step(s) to go"
-            if self._ff_queue
-            else "Nothing to fast-forward"
-        )
+        self._ff_walked = [self.selected]
+        if self._ff_queue:
+            self._report_progress()
+        else:
+            self.status = label("There was nothing to run from this step on.")
         self.request_frame()
+
+    def _report_progress(self):
+        total = len(self._ff_walked) + len(self._ff_queue)
+        entry = next(e for e in self.entries if e.id == self.selected)
+        self.status = label("Running step {n} of {total}: {step}").format(
+            n=len(self._ff_walked), total=total, step=label(entry.label)
+        )
+
+    def _walk_report(self):
+        """What the walk did: the numbered steps that have their map."""
+        done = [
+            label(e.label)
+            for e in self.entries
+            if e.id in self._ff_walked
+            and e.id in self.ANALYSIS_ROLES
+            and getattr(getattr(self.children.get(e.id), "model", None), "_columns", None)
+        ]
+        return label("Done: {steps}.").format(steps=", ".join(done)) if done else ""
 
     def _child_busy(self):
         child = self.child
@@ -555,13 +587,31 @@ class ImagingToolsApp(ImApp):
 
     def _fast_forward_tick(self):
         if self._ff_queue and not self._child_busy():
-            self.goto_role(self._ff_queue.pop(0))
-            self.status = (
-                f"Fast-forward: {len(self._ff_queue)} step(s) to go"
-                if self._ff_queue
-                else "Fast-forward finished"
-            )
+            role = self._ff_queue.pop(0)
+            self.goto_role(role)
+            self._ff_walked.append(role)
+            if self._ff_queue:
+                self._report_progress()
+            else:
+                entry = next(e for e in self.entries if e.id == role)
+                self.status = " ".join(
+                    [
+                        self._walk_report(),
+                        label("Go on in {step}.").format(step=label(entry.label)),
+                    ]
+                ).strip()
             self.request_frame()
+
+    # -- the example ------------------------------------------------------------------------------ #
+    def load_example(self):
+        """Load example: two simulated scans in the Browser, the first one as the image of every step."""
+        if not self.goto_role("browser"):
+            return
+        load = getattr(self.child, "load_example", None)
+        if callable(load):
+            load()
+            self.status = label("Example loaded. Press Run remaining to compute its maps.")
+        self.request_frame()
 
     def _step(self, role, direction):
         if role in self.PIPELINE_ORDER:
@@ -684,7 +734,8 @@ class ImagingToolsApp(ImApp):
                     self.goto_role(entry.id)
                 self.item_rects["entry:" + entry.id] = im.get_item_rect()
         elif opened:
-            # The steps scroll under the search field; Back/Next below keep their measured room.
+            self._draw_rail_head()
+            # The steps scroll under the search field.
             _, self.search = im.begin_filtered_list(
                 "imaging_steps",
                 self.search,
@@ -719,66 +770,20 @@ class ImagingToolsApp(ImApp):
             if not shown:
                 im.text_wrapped(label("No tool matches the search."))
             im.end_filtered_list()
-            im.separator()
-            roles = self.list_roles()
-            at = roles.index(self.selected) if self.selected in roles else 0
-            im.begin_disabled(at <= 0)
-            if im.button(label("Back")):
-                self.step_list(-1)
-            im.end_disabled()
-            im.set_item_tooltip(label("Go to the previous tool in the list."))
-            self.item_rects["previous"] = im.get_item_rect()
-            im.same_line()
-            im.begin_disabled(at >= len(roles) - 1)
-            if im.button(label("Next")):
-                self.step_list(1)
-                self.tour.notify_used("next")
-            im.end_disabled()
-            im.set_item_tooltip(
-                label(
-                    "Go to the next tool in the list; the numbered steps compute on arrival when a source is known."
-                )
-            )
-            self.item_rects["next"] = im.get_item_rect()
-            im.same_line()
-            numbered = roles[: roles.index(SEPARATOR_BEFORE)]
-            im.begin_disabled(
-                not (
-                    self.selected in numbered
-                    and (len(self.fast_forward_queue()) > 1 or self._ff_queue)
-                )
-            )
-            if im.button(label("Stop") if self._ff_queue else label("Run all")):
-                self.toggle_fast_forward()
-            im.end_disabled()
-            im.set_item_tooltip(
-                label(
-                    "Walk the rest of the numbered pipeline, each step when the previous has finished; press again to stop."
-                )
-            )
-            self.item_rects["fast_forward"] = im.get_item_rect()
-            if im.button(label("Help")):
-                self.help.show()
-            im.set_item_tooltip(
-                label("Read how detector setup, calibration and shared HDF5 are propagated.")
-            )
-            self.item_rects["help"] = im.get_item_rect()
-            im.same_line()
-            if im.button(label("Guide")):
-                self.tour.start()
-            im.set_item_tooltip(label("Walk through the imaging workflow."))
-            self.item_rects["guide"] = im.get_item_rect()
-            im.separator()
-            im.text_wrapped(self.status)
         im.end()
         entry = next((e for e in self.entries if e.id == self.selected), None)
         wrap = max(width - left - 16.0, 50.0)
-        source = label("Source") + ": " + (Path(self._pipeline["source"]).name or "-")
-        hdf5 = "HDF5: " + (Path(self._pipeline["hdf5"]).name or "-")
+        image, maps = self._pipeline["source"], self._pipeline["hdf5"]
+        source = (
+            label("Image") + ": " + Path(image).name
+            if image
+            else label("No image yet: pick one in the Browser, or load the example.")
+        )
+        hdf5 = label("Maps (HDF5)") + ": " + Path(maps).name if maps else ""
         texts = [
             entry.label if entry else "",
             entry.description if entry else label("Select a tool on the left."),
-            source + "    " + hdf5,
+            source + ("    " + hdf5 if hdf5 else ""),
             self.error,
         ]
         header_h = max(
@@ -797,16 +802,16 @@ class ImagingToolsApp(ImApp):
                 self._pipeline["source"] or label("Choose a photon image in Browser.")
             )
             self.item_rects["source"] = im.get_item_rect()
-            im.same_line()
-            im.text_unformatted("    " + hdf5)
-            im.set_item_tooltip(
-                self._pipeline["hdf5"] or label("Intensity creates the shared imaging HDF5.")
-            )
+            if hdf5:
+                im.same_line()
+                im.text_unformatted("    " + hdf5)
+                im.set_item_tooltip(self._pipeline["hdf5"])
             if self.error:
                 im.text_wrapped(self.error)
             self.item_rects["description"] = im.get_item_rect()
         im.end()
-        self.child_box = (left, header_h, max(1.0, width - left), max(1.0, height - header_h))
+        self.child_box = (left, header_h, max(1.0, width - left), max(1.0, height - header_h - BAR))
+        self._draw_step_bar(left, width, height)
         if self.child:
             self.draw_child(self._painter, self.child, *self.child_box, local_coordinates=True)
         self.draw_opening()
@@ -815,6 +820,85 @@ class ImagingToolsApp(ImApp):
         self.tour.draw(width, height)
         self._fast_forward_tick()
         self._precompute_tick()
+
+    def _draw_rail_head(self):
+        """Help, Guide and Load example at the top left, as in every workflow window."""
+        if action_button("help", id="imaging_help"):
+            self.help.show()
+        self.item_rects["help"] = im.get_item_rect()
+        same_line_or_wrap(action_caption("guide"))
+        if action_button("guide", id="imaging_guide"):
+            self.tour.start()
+        self.item_rects["guide"] = im.get_item_rect()
+        same_line_or_wrap(action_caption("example"))
+        if action_button("example", id="imaging_example"):
+            self.load_example()
+            self.tour.notify_used("example")
+        self.item_rects["example"] = im.get_item_rect()
+
+    def _draw_step_bar(self, left, width, height):
+        """The status and Back / Run remaining / Next at the bottom right, as in every workflow window."""
+        im.set_next_window_pos((left, height - BAR), im.Cond.ALWAYS)
+        im.set_next_window_size((width - left, BAR), im.Cond.ALWAYS)
+        if im.begin(
+            "Imaging tools status", flags=im.WindowFlags.NO_TITLE_BAR | im.WindowFlags.NO_RESIZE
+        ):
+            forward = label("Stop") if self._ff_queue else label("Run remaining")
+            gap = im.get_style().item_spacing[0]
+            row = sum(button_width(t) + gap for t in (label("Back"), forward, label("Next")))
+            buttons_x = max(120.0, width - left - row - gap)
+            im.text_ellipsis(self.status, buttons_x - 2.0 * gap)
+            self.item_rects["status"] = im.get_item_rect()
+            im.same_line(buttons_x)
+            roles = self.list_roles()
+            at = roles.index(self.selected) if self.selected in roles else 0
+            im.begin_disabled(at <= 0)
+            if im.button(label("Back")):
+                self.step_list(-1)
+            im.end_disabled()
+            im.set_item_tooltip(label("Go to the previous tool in the list."))
+            self.item_rects["previous"] = im.get_item_rect()
+            im.same_line()
+            numbered = roles[: roles.index(SEPARATOR_BEFORE)]
+            im.begin_disabled(
+                not (
+                    self.selected in numbered
+                    and (len(self.fast_forward_queue()) > 1 or self._ff_queue)
+                )
+            )
+            if im.button(forward, role=None if self._ff_queue else "default"):
+                self.toggle_fast_forward()
+            im.end_disabled()
+            im.set_item_tooltip(
+                label(
+                    "Walk the rest of the numbered pipeline, each step when the previous has finished; press again to stop."
+                )
+            )
+            self.item_rects["fast_forward"] = im.get_item_rect()
+            im.same_line()
+            im.begin_disabled(at >= len(roles) - 1)
+            if im.button(label("Next"), role="primary"):
+                self.step_list(1)
+                self.tour.notify_used("next")
+            im.end_disabled()
+            im.set_item_tooltip(
+                label(
+                    "Go to the next tool in the list; the numbered steps compute on arrival when a source is known."
+                )
+            )
+            self.item_rects["next"] = im.get_item_rect()
+        im.end()
+
+    def _covered(self, x, y):
+        """Whether the help window or the guide's card lies over the tool at (x, y)."""
+        if self.help.open:
+            return True
+        card = self.tour.card_rect if self.tour.active else None
+        return (
+            card is not None
+            and card[0] <= x < card[0] + card[2]
+            and card[1] <= y < card[1] + card[3]
+        )
 
     # -- events: the shown step gets the pointer inside its box, every key, the wheel and file drops ------------- #
     def _inside(self, x, y):
@@ -825,7 +909,7 @@ class ImagingToolsApp(ImApp):
 
     def pointer_press(self, x, y, button, modifiers=0, clicks=1):
         super().pointer_press(x, y, button, modifiers, clicks)
-        if self.child and self._inside(x, y):
+        if self.child and self._inside(x, y) and not self._covered(x, y):
             self.child.pointer_press(
                 x - self.child_box[0], y - self.child_box[1], button, modifiers, clicks
             )
@@ -846,7 +930,7 @@ class ImagingToolsApp(ImApp):
 
     def wheel(self, x, y, steps, modifiers=0):
         super().wheel(x, y, steps, modifiers)
-        if self.child and self._inside(x, y):
+        if self.child and self._inside(x, y) and not self._covered(x, y):
             self.child.wheel(x - self.child_box[0], y - self.child_box[1], steps, modifiers)
 
     def key(self, key, text="", modifiers=0):
