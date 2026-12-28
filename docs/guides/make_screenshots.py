@@ -263,11 +263,17 @@ def _grab_frc_tool():
     from emtk.testing import Driver
     from screenshots.emtk_shot import FIG, app_from, wait
 
+    from chisurf.plugins.microscopy.imaging_emtk.app_base import receive_input
+    from chisurf.plugins.tttr.workspace_io import example_into_workspace
+
     app = app_from("img_frc")
     driver = Driver(app, (1500, 850))
     driver.frame(2)
-    _emtk_enter(driver, "filename", pathlib.Path("test/data/clsm/PQ_Olympus_MFIS.ht3").resolve())
+    # the image comes from the workspace (the Input section), as a dropped file does
+    scan = pathlib.Path("test/data/clsm/PQ_Olympus_MFIS.ht3").resolve()
+    example_into_workspace(scan, receive_input, app, key="file")
     wait(driver, lambda: not app.job.busy)
+    assert app.model.filename, "the scan did not reach the tool"
     app.model.pixel_size_nm = 80.0
     driver.click("measure")
     wait(driver, lambda: not app.job.busy)

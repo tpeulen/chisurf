@@ -7,8 +7,8 @@ passes through chimol would publish the functions it passes through. With
 
 (names of packages, separated by commas) a frame in such a package is shown by its file, line and
 function, without the code, and the message of the error stays whole. That holds for the
-tracebacks of pytest, for those a test caught from a log or from a program it started, for
-warnings, and for the lines of a shader in a message of the graphics library.
+tracebacks of pytest, for those a test caught from a log, from a program it started or from a web
+page, for warnings, and for the lines of a shader in a message of a graphics library.
 
 Not set, as on a developer's computer, nothing is changed. The root ``conftest.py`` registers this
 file as a plugin; ``test/shards.py`` sends the output of pytest through :func:`without_source`,
@@ -33,6 +33,13 @@ _FRAME = re.compile(
 #: A line of a shader in a message of the graphics library.
 _SHADER = re.compile(r"^(?:E(?= ))?[>\s]*\d*\s*[│┌]")
 
+#: Such a message of a browser: the place, and below it the line of the shader and a row of ``^``.
+_BROWSER_SHADER = re.compile(r":\d+:\d+ (?:error|warning|note): ")
+_MARKS = re.compile(r"^(?:E(?= ))?[>\s]*\^+\s*$")
+
+#: Where a web page keeps the packages it is made of (``emtk/web/boot.js``).
+_PAGE = "/emtk_app/"
+
 #: Code in a traceback that is itself shown as the ``repr`` of a text, with ``\\n`` for its line ends,
 #: and the end of a line that such a ``repr`` was shortened in.
 _INLINE = re.compile(r'(", line \d+, in (?:[^\\]|\\(?!n))*)(?:\\n {4,}(?:[^\\]|\\(?!n))*)+')
@@ -42,11 +49,15 @@ _SHORTENED = re.compile(r"\.\.\.(?:[^\\]|\\(?!n))*(?=\\n)")
 _start = os.getcwd()
 
 
+def _names() -> list[str]:
+    return os.environ.get(ENV, "").replace(",", " ").split()
+
+
 @functools.cache
 def folders() -> tuple[str, ...]:
     """The folders of the packages named in ``CHISURF_PRIVATE_SOURCES``."""
     found = []
-    for name in os.environ.get(ENV, "").replace(",", " ").split():
+    for name in _names():
         spec = importlib.util.find_spec(name)
         for folder in (spec.submodule_search_locations or ()) if spec is not None else ():
             found.append(os.path.normcase(os.path.realpath(folder)) + os.sep)
@@ -56,6 +67,8 @@ def folders() -> tuple[str, ...]:
 @functools.cache
 def is_private(path: str) -> bool:
     """Whether the file *path* belongs to one of the private packages."""
+    if path.startswith(_PAGE):
+        return path[len(_PAGE) :].split("/")[0] in _names()
     full = os.path.normcase(os.path.realpath(os.path.join(_start, path)))
     return full.startswith(folders()) if folders() else False
 
@@ -65,6 +78,7 @@ class Filter:
 
     def __init__(self) -> None:
         self._below: tuple[bool, int] | None = None
+        self._shader = 0
 
     @staticmethod
     def _place(line: str) -> tuple[bool, int]:
@@ -80,8 +94,13 @@ class Filter:
             if line.strip() and marked == self._below[0] and column > self._below[1]:
                 return False
             self._below = None
+        if self._shader:  # the line of the shader, then its marks
+            self._shader = 0 if _MARKS.match(line) else self._shader - 1
+            return False
         if _SHADER.match(line):
             return False
+        if _BROWSER_SHADER.search(line):
+            self._shader = 2
         frame = _FRAME.match(line)
         if frame is not None and is_private(frame["python"] or frame["pytest"]):
             self._below = self._place(line)

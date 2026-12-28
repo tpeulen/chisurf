@@ -1,5 +1,6 @@
 """The public logs of CI show where a private package failed, not its code (``test/private_sources.py``)."""
 
+import importlib.util
 import os
 import pathlib
 import subprocess
@@ -135,6 +136,32 @@ def test_the_output_of_a_group_is_filtered_too():
         """)
     )
     assert "public()" in shown
+
+
+def test_a_web_page_shows_where_it_failed_and_not_the_code(monkeypatch):
+    """The packages of a page are files in the browser, and it quotes the shader it refuses."""
+    monkeypatch.setenv("CHISURF_PRIVATE_SOURCES", "chimol")
+    spec = importlib.util.spec_from_file_location("filter", ROOT / "test" / "private_sources.py")
+    private_sources = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(private_sources)
+    shown = private_sources.without_source(
+        textwrap.dedent("""\
+        E   pageerror: Traceback (most recent call last):
+        E     File "/emtk_app/emtk/web/page.py", line 286, in draw
+        E       public()
+        E     File "/emtk_app/chimol/viewport/canvas.py", line 816, in frame
+        E       SECRET()
+        E       ~~~~~~^^
+        E   RuntimeError: no buffer
+        E   GPUValidationError: :12:9 error: unresolved value 'x'
+        E       let SECRET = x;
+        E                    ^
+        E   the message goes on
+        """)
+    )
+    assert "SECRET" not in shown
+    for wanted in ("public()", "canvas.py", "no buffer", "unresolved value", "goes on"):
+        assert wanted in shown, wanted
 
 
 @pytest.mark.parametrize("name", ["test-coverage.yml", "test-shards.yml"])

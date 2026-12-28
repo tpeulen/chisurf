@@ -35,11 +35,12 @@ The window opens at 1100 × 720 (a saved size takes precedence). Top to bottom:
 
 | control | what it does |
 |---|---|
-| folder line | the burst-analysis folder that **Prepare** will read, or "No folder selected" |
 | **Input** | the burst runs of the Datasets workspace; clicking one picks it (or use *Open in…* on a run in the Datasets view). Data enters ChiSurf by dropping it on the ChiSurf window; nothing here opens a file |
+| **Load example** | adds a simulated µs-ALEX measurement and its burst run to the Datasets workspace |
+| *Burst run:* line | the burst run that **Prepare** will read, or *Burst run: none picked* |
 | **Prepare** | greyed until a burst run is picked; reads the photons in the background (the window stays responsive, and the Input section and Prepare are greyed while it runs) |
 | **Guide**, **Help** | the step-by-step tour (it waits for you to pick a run in the Input section and press Prepare) and the help window |
-| status line | what was done last: the bursts and the verdict, or the error |
+| status line | what was done last: the bursts and the verdict, or the error; below it one line for each file whose detector gates do not fit its data (section 3) |
 | **Detectors** | one row per detector: channels, micro-time window, bursts without photons, count agreement and the verdict `ok` / `UNVERIFIED` |
 | **Photon sources** | each photon file the bursts point into, where it was found and how many photons it holds |
 | **Folder summary** | bursts, photon-index convention, where the mean micro-time comes from, duration, photons in the bursts |
@@ -54,7 +55,10 @@ client the preparation runs in this process, otherwise through `mfd_prepare.prep
 
 MFD Prepare on the measured `bh_spc132_sm_dna` burst folder shipped with the burst-selection tests: 2980 bursts
 (2990 interleaved sentinel rows removed), three detectors, exclusive photon indices, ten `m00N.spc` files resolved
-through their `.mti` sidecars, 225 358 photons in the bursts, every detector's count agreement 1.0000.
+through their `.mti` sidecars, 225 358 photons in the bursts, every detector's count agreement 1.0000. Under the
+status line the window names, for each of the ten files, the gate of the detector `yellow` that holds no
+excitation pulse (section 3); the report repeats these lines at its end. The folder was handed to the tool
+directly, so the **Input** table is empty.
 ```
 
 ## 2. What it checks
@@ -80,11 +84,12 @@ column exactly. On the shipped folder (no manifest):
 
 | detector | channels | micro-time window |
 |---|---|---|
-| `G\|G` | 0, 8 | all |
-| `R\|G` | 1, 9 | all |
-| `R\|R` | 1, 9 | 2048–4094 |
+| `green` | 0, 8 | all |
+| `red` | 1, 9 | all |
+| `yellow` | 1, 9 | 2048:4094 |
 
-`R|R` is the acceptor under acceptor excitation: the same channels as `R|G`,
+The names are those of the folder's columns. `yellow` is the acceptor under
+acceptor excitation: the same channels as `red`,
 delayed. That is why no detector name can define it. If inference fails, the
 last resort is the conventional `G|G` = (0, 8), `R|G` = (1, 9), and a detector
 that then disagrees with its counts is reported `UNVERIFIED` and refused by
@@ -99,11 +104,19 @@ the MFD fit.
   explicitly (below). Do not fit with it.
 * **`UnresolvedPhotonSource`**: a photon file moved or never existed. The bursts can be
   displayed, but ⟨t⟩, the IRF and the background, which the MFD fit takes from the
-  photons, cannot be computed. * **Many bursts with no photons in one detector** (here
-  1231 of 2980 in `R|R`): with PIE data these are donor-only bursts, or an acceptor that
+  photons, cannot be computed.
+* **Many bursts with no photons in one detector** (here
+  1231 of 2980 in `yellow`): with PIE data these are donor-only bursts, or an acceptor that
   bleached, and they become the donor-only population in the fit. In the example they
-  mean nothing: it was recorded with one laser, and its `R|R` window holds only the late
+  mean nothing: it was recorded with one laser, and its `yellow` window holds only the late
   tail of the red decay.
+* **"Detector gates do not match the data"**, one line per file: a micro-time
+  window of a detector contains no excitation pulse of that file. The line names
+  the window, the channel of the pulses found and the gates that would fit. In the
+  example it is the window of `yellow` (2048:4095) with the pulses near channel
+  790, for the reason just given. With PIE data such a line means that the
+  windows belong to another setup or channel width: correct the detector setup
+  before fitting.
 
 ## 4. From a script and the command line
 
@@ -133,23 +146,24 @@ folder = "path/to/burstwise_All 0.1000#15"
 prep = prepare_burst_folder(folder, with_photons=True)
 print(prep.report())
 print(len(prep), prep.channels, prep.verified_channels)
-# 2980 ('G|G', 'R|G', 'R|R') ('G|G', 'R|G', 'R|R')
-prep.require_verified(["G|G", "R|G"])      # raises, naming the fix, if either is not
+# 2980 ('green', 'red', 'yellow') ('green', 'red', 'yellow')
+prep.require_verified(["green", "red"])    # raises, naming the fix, if either is not
 
 # an explicit channel definition instead of inference: one entry per detector
 prep = prepare_burst_folder(folder, streams=[
-    {"name": "G|G", "channels": [0, 8]},
-    {"name": "R|G", "channels": [1, 9]},
-    {"name": "R|R", "channels": [1, 9], "micro_time_ranges": [[2048, 4094]]},
+    {"name": "green", "channels": [0, 8]},
+    {"name": "red", "channels": [1, 9]},
+    {"name": "yellow", "channels": [1, 9], "micro_time_ranges": [[2048, 4094]]},
 ])
 print(prep.summary["stream_origin"], prep.summary["count_agreement"])
-# caller {'G|G': 1.0, 'R|G': 1.0, 'R|R': 1.0}
+# caller {'green': 1.0, 'red': 1.0, 'yellow': 1.0}
 ```
 
 Explicit definitions are matched to the detector columns by name, in any
-order. Every detector needs one: leaving `R|R` out raises
-`ValueError: streams= must define every detector of … (G|G, R|G, R|R): no
-definition for 'R|R'`, and a name the folder does not have is refused the
+order, and the names are those of the folder (here `green`, `red`, `yellow`).
+Every detector needs one: leaving `yellow` out raises
+`ValueError: streams= must define every detector of … (green, red, yellow): no
+definition for 'yellow'`, and a name the folder does not have is refused the
 same way. A detector is never completed from a guess, because its name does
 not determine its definition.
 

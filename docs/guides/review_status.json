@@ -122,14 +122,14 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "71b763ae563fdaa60f90def42e29cc7e9c24cc956ec3669dfb2e2b281df61f37",
+    "sha256": "7f9bf6ead14ce0077a9e6d0d2a32d2b7bddadf774ba61755075eb98b4429b5f2",
     "status": "ai-reviewed"
   },
   "109_zenodo_deposit.md": {
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "bba2a70432c0925209375b1064cb505d631447d469d974de55126e1eca893963",
+    "sha256": "3c885fad688edcd5f0d640417aad182002ae50ea653b80159c074a77b90780b8",
     "status": "ai-reviewed"
   },
   "10_lifetime_anisotropy_fitting.md": {
@@ -241,7 +241,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "283cb8bb59da6abbdcadec466b4979303beb3db64129b0ef6a80f13a0e3a1dad",
+    "sha256": "2dabce2133e55f72ad9b928fe3ab72620fcc40b0b65a2455a01de120d99d25e8",
     "status": "ai-reviewed"
   },
   "14_multiparameter_es.md": {
@@ -262,7 +262,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "d2e2b54e9686978843ddb3a42851342f6eea7650659c6341cc400a387bc104fd",
+    "sha256": "48ab27bb1b8c27348484f4b72ab96d27d2eb7bb9b840c2ee1b79122f370bbbdf",
     "status": "ai-reviewed"
   },
   "17_filtered_fcs.md": {
@@ -297,7 +297,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "7296a74318bdc0a23351b821f64cddfcd620487bcd2469e04e18b5be3e1c14b3",
+    "sha256": "e7fb03b38414a11e39fbaf681f18b98aa312fee131d798bb130e68f694cb1364",
     "status": "ai-reviewed"
   },
   "22_binned_photon_traces.md": {
@@ -507,7 +507,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "07791e5b58b7ca3fc8e5847679db66a77682a2ea82382d84261280985429087b",
+    "sha256": "497457a813f2681430de3f32088cb09bf0940290a43ec434d979d3910ec037fd",
     "status": "ai-reviewed"
   },
   "52_send_bursts_to_analysis.md": {
@@ -724,7 +724,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "0a777f3c3a93617e777755e76f7d4649e47fd9a564162d37349ef56cc0e7b732",
+    "sha256": "7b4c4b5fe1ac28425bfc789bffff3b52401e89cc141cc97f837c33788e10ab73",
     "status": "ai-reviewed"
   },
   "86_image_browser.md": {

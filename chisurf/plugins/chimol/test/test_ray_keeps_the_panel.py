@@ -58,6 +58,21 @@ def viewport():
     window.close()
 
 
+@pytest.fixture(params=["windows", "column"])
+def panel(viewport, request):
+    """The object panel as windows over the scene (the default) and as a column beside it."""
+    window, widget, _ = viewport
+    gui = widget._internal_gui
+    assert gui.visible
+    before = gui.docked
+    gui.docked = request.param == "column"
+    window.pump(2)
+    yield gui
+    gui.close_menus()  # a button that was clicked has opened one
+    gui.docked = before
+    window.pump(2)
+
+
 def _ray_image():
     import numpy as np
 
@@ -86,7 +101,7 @@ def test_the_traced_image_is_shown_in_the_scene_column(viewport):
     widget.clear_ray_image()
 
 
-def test_the_image_stays_out_of_the_chrome(viewport):
+def test_the_image_stays_out_of_the_chrome(viewport, panel):
     """The whole report, as geometry.
 
     Asserted on the rect rather than on pixels: the panel's background is
@@ -95,22 +110,20 @@ def test_the_image_stays_out_of_the_chrome(viewport):
     broken case.
     """
     _window, widget, _ = viewport
-    gui = widget._internal_gui
-    if not (gui.visible and gui.docked):
-        pytest.skip("the object panel is not docked in the viewport")
 
     rect = widget.ray_image_rect()
-    assert rect.right() < widget.width() - 1, (
-        f"the image area {rect.getRect()} runs under the panel's column, which "
-        f"starts at {widget.scene_width()} of {widget.width()}"
-    )
+    if panel.docked:
+        assert rect.right() < widget.width() - 1, (
+            f"the image area {rect.getRect()} runs under the panel's column, which "
+            f"starts at {widget.scene_width()} of {widget.width()}"
+        )
     assert rect.width() == widget.scene_width()
-    assert rect.top() >= int(gui.sequence_height()), (
+    assert rect.top() >= int(panel.sequence_height()), (
         "the image area covers the sequence strip's band"
     )
 
 
-def test_the_panel_still_takes_a_click_while_the_image_shows(viewport):
+def test_the_panel_still_takes_a_click_while_the_image_shows(viewport, panel):
     """ "Still on screen" is not enough; it has to still work.
 
     The old overlay swallowed the press that dismissed it, so the first click
@@ -121,19 +134,17 @@ def test_the_panel_still_takes_a_click_while_the_image_shows(viewport):
     from emtk.events import LEFT_BUTTON, NO_MODIFIER
 
     _window, widget, _ = viewport
-    gui = widget._internal_gui
-    gui.layout(widget.width(), widget.height())
-
-    hit = None
-    for y in range(4, min(int(widget.height()), 400), 4):
-        for x in range(int(widget.width()) - 4, int(widget.scene_width()), -8):
-            if gui.wants(float(x), float(y)):
-                hit = (x, y)
-                break
-        if hit:
-            break
-    if hit is None:
-        pytest.skip("no panel hot-spot found to click")
+    # A button of the object's own row, and not merely the nearest one: the menu bar would answer too.
+    hit = next(
+        (
+            (x, y)
+            for y in range(4, int(widget.height()) - 4, 4)
+            for x in range(int(widget.width()) - 4, int(widget.width()) // 2, -4)
+            if panel.hit_test(float(x), float(y)).kind == "button"
+        ),
+        None,
+    )
+    assert hit is not None, "the object panel has no button to click"
 
     assert widget.show_ray_image(_ray_image())
     widget._gui_grab = False
@@ -162,26 +173,25 @@ def test_a_click_on_the_scene_goes_back_to_the_live_view(viewport):
     assert widget._ray_image is None
 
 
-def test_nothing_is_laid_over_the_viewport(viewport):
+def test_nothing_is_laid_over_the_viewport(viewport, panel):
     """The mechanism, guarded directly: the panel is still drawn over the image.
 
     Anything laid over the 3-D column hides the panel drawn inside it, whatever
     it is, so what is checked is the frame: with a traced image showing, the
-    panel's column carries the chrome and not the image's colour.
+    panel's area carries the chrome and not the image's colour.
     """
     window, widget, _ = viewport
-    gui = widget._internal_gui
-    if not (gui.visible and gui.docked):
-        pytest.skip("the object panel is not docked in the viewport")
 
     assert window.viewer.show_ray_overlay(_ray_image())
     try:
         canvas = _compose(window)
-        column = canvas[: int(widget.height()), int(widget.scene_width()) + 2 :, :3]
-        ray = (column == list(RAY_RGB)).all(axis=2)
+        area = panel.panel_rect
+        x, y, w, h = (int(v) for v in (area.x, area.y, area.w, area.h))
+        assert w > 20 and h > 20, f"the object panel has no area: {w} x {h}"
+        ray = (canvas[y + 2 : y + h - 2, x + 2 : x + w - 2, :3] == list(RAY_RGB)).all(axis=2)
         assert not ray.any(), (
             f"{int(ray.sum())} pixels of the traced image landed in the panel's "
-            "column; the object panel is drawn there and is now hidden"
+            "area; the object panel is drawn there and is now hidden"
         )
         scene = _rgb(canvas, widget.scene_width() // 2, widget.height() // 2)
         assert scene == RAY_RGB, f"the traced image is not drawn at all (found {scene})"

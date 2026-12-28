@@ -167,18 +167,28 @@ def _grab_02_rasp_p_same(work: pathlib.Path | None = None) -> None:
 def _grab_04_pch_tool() -> None:
     """The PCH app with the histogram of BH_SPC132 (green, 50 us bins) computed."""
     try:
-        from screenshots.emtk_shot import app_from, render
+        from screenshots.emtk_shot import app_from, render, wait
     except ImportError:  # run standalone from this folder
-        from emtk_shot import app_from, render
+        from emtk_shot import app_from, render, wait
+
+    from chisurf.plugins.pch.gui.app import receive_file
+    from chisurf.plugins.tttr.workspace_io import example_into_workspace
 
     app = app_from("pch")
     model = app.model
     model.channels = "0,8"
     model.bin_time_us = 50.0
-    model.load_path(str(_SPC_FILE.resolve()))
-    model.compute_now()
+    from emtk.testing import Driver
+
+    driver = Driver(app, (1400, 850))
+    driver.frame(2)
+    # through the workspace, as a dropped file: the Data table of the window lists it
+    example_into_workspace(_SPC_FILE.resolve(), receive_file, app, key="file")
+    wait(driver, lambda: bool(model.filename) and not app.job.busy)
+    app.job.start("compute_now")
+    wait(driver, lambda: not app.job.busy and model.result is not None)
     print("PCH:", model.status_line())
-    render(app, "04_pch_tool.png", size=(1400, 850))
+    render(app, "04_pch_tool.png", size=(1400, 850), driver=driver)
 
 
 # ── guide 05: Enderlein MDF ─────────────────────────────────────────────

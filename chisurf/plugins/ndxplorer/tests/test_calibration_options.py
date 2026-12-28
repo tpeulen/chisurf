@@ -569,15 +569,12 @@ def master_container(tmp_path_factory):
 
     Copying the 85 MB ALEX container per test filled the disk -- these tests
     only need a `.pto` that ``write_burst_artifact`` can open, so this is built
-    from the smallest measurement to hand (6 MB) and copied from.
+    from a file of the measurement this repository carries and copied from.
     """
-    source = min(
-        (pathlib.Path.home() / "dev/tttr-data/sm/cal1").glob("*.sm"),
-        key=lambda p: p.stat().st_size,
-        default=None,
+    source = (
+        pathlib.Path(__file__).parents[2]
+        / "burst/burst_selection/tests/data/bh_spc132_sm_dna/m000.spc"
     )
-    if source is None:
-        pytest.skip("no measurement to build a container from")
     from chisurf.plugins.core.tttr_to_pto.api import convert
 
     out = tmp_path_factory.mktemp("master")
