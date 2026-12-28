@@ -84,7 +84,7 @@ steps; in **4. Correlator**:
    detectors into one stream), or a pair from **FCS Preset**. Different
    detectors give a cross-correlation, which carries no afterpulsing and no
    dead-time hole ({ref}`concept-fcs-photon-correlation`). **Micro times A**, **Micro times B**
-   restrict each stream to micro-time windows (`0-100;200-300`), the PIE way.
+   restrict each stream to micro-time windows (`0:100;200:300`), the PIE way.
 2. **Bins per cascade** and **Cascades** — bins per cascade $B$ and number of cascades. The
    longest lag is about $B\,2^{\,n_\text{casc}}$ ticks: $9 \times 2^{20}$ ticks of
    13.5 ns is 127 ms. It should stay well below one split's duration.

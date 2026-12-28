@@ -224,8 +224,8 @@ The lag axis is in ms; these are measured photons, not the **Load example** simu
 * **Channels A / Channels B** — routing channels of the two streams, comma- or
   space-separated. Equal channels give an autocorrelation. Empty fields mean all
   channels.
-* **Micro times A / Micro times B** — micro-time windows per stream, `start-end;start-end`, in
-  micro-time bins. This is how PIE/ALEX windows are selected, and how a
+* **Micro times A / Micro times B** — micro-time windows per stream, `start:end;start:end`, in
+  micro-time bins; the end of a range is not in it. This is how PIE/ALEX windows are selected, and how a
   cross-correlation between two halves of one detector's decay is set up.
 * **Bins per cascade** — lag channels per cascade; **Cascades** — number of multi-tau
   cascades (each doubles the lag spacing). The longest lag is about
