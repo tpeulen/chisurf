@@ -758,6 +758,10 @@ def burst_histogram(
 #: Counts an IRF from a reference measurement needs in each polarisation to be used for a detector.
 MIN_IRF_COUNTS = 500
 
+#: The largest shift (bins) the calibration against a reference dye searches; a shift that stops
+#: there was not found.
+MAX_IRF_SHIFT = 5.0
+
 #: The time shifts of a detector, as the Fit parameters table names them: ``(setting, label)``.
 #: ``shift_sp`` / ``shift_ss``: the IRF against the VV / VH data (bins, sub-bin); ``shift``: the VH
 #: decay against the VV decay (whole bins, the VH half of the data rolled).
@@ -2640,6 +2644,7 @@ class MleSession:
                 rho_ns=rho,
                 window=window,
                 name=names,
+                max_shift=MAX_IRF_SHIFT,
                 g_factor=g,
                 l1=l1,
                 l2=l2,
@@ -2691,6 +2696,13 @@ class MleSession:
                     f"{anisotropy:+.2f} (a free dye's is positive); swap the order of its channels in "
                     "the detector setup -- G and the rotation are wrong until then"
                 )
+        if max(abs(found.shift_vv), abs(found.shift_vh)) >= MAX_IRF_SHIFT - 0.01:
+            poor = f" (chi2_r {found.fit.chi2r:.0f})" if found.fit is not None else ""
+            warnings.append(
+                f"the IRF shift stopped at its limit of {MAX_IRF_SHIFT:g} bins: the IRF does not "
+                f"describe {dye}'s decay{poor}. Scattered light in the reference does this, and the "
+                "burst lifetimes come out too long; measure the dye brighter, or set the shifts to 0"
+            )
         warning = "; ".join(warnings)
         entry = {
             "reference_rate_khz": reference_rate,

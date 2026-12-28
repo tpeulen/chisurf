@@ -247,6 +247,10 @@ def test_the_shift_is_calibrated_against_the_single_molecule_dye_first():
     found = session.calibrate_shift("G|G")
     assert not found["single_molecule"] and found["shift_vv"] == pytest.approx(0.0, abs=0.15)
     assert not found["warning"]  # no bursts to compare the rate with
+    # a shift that stops at the end of the search was not found: said, not used in silence
+    session.reference_records["G|G"] = [record(2.0 * engine.MAX_IRF_SHIFT, True, 3)]
+    found = session.calibrate_shift("G|G")
+    assert "stopped at its limit of 5 bins" in found["warning"], found["text"]
     # a bulk reference at many times the bursts' count rate is warned of (SPAD timing moves
     # with the count rate); its rate and the bursts' go into the record
     bulk = record(0.0, False, 1)
