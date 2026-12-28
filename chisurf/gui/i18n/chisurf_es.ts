@@ -79860,6 +79860,14 @@ Found beside {measurement} by its name and put into this row; move it to another
             <source>Overall scaling, an additive background and the time of mixing on the time axis of the data. The reaction starts there; a negative value means that mixing came before zero (dead time).</source>
             <translation type="unfinished"/>
         </message>
+        <message>
+            <source>Absorption maximum (nm)</source>
+            <translation>Máximo de absorción (nm)</translation>
+        </message>
+        <message>
+            <source>Emission maximum (nm)</source>
+            <translation>Máximo de emisión (nm)</translation>
+        </message>
     </context>
     <context>
         <name>chisurf.emtk.file_places</name>

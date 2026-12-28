@@ -23,27 +23,31 @@ The tools whose tour names a plot take its place inside the plot
 
 ---
 
-## Pixel intensity: the count-rate map is 1000 times too small (found 2026-12-28)
+## Pixel intensity: the count-rate map was 1000 times too small (found and resolved 2026-12-28)
 
-status: open — with the owner of the image tools.
+status: resolved 2026-12-28 — commit 7a434d792.
 
-`chisurf/plugins/microscopy/img_pixel_intensity/gui/view_model.py`, `rate = n_all / (dwell * 1000.0)`:
+`chisurf/plugins/microscopy/img_pixel_intensity/gui/view_model.py` had `rate = n_all / (dwell * 1000.0)`:
 `dwell` comes from tttrlib's line duration in ms, so `n_all / dwell` is already kHz. A pixel with 125
-photons in 20 µs has 6250 kHz; the map shows 6.25. The background in kHz of the IRF & BG step is then
-subtracted from the wrong number. The tool's own test computes the expected rate with the same
-factor and passes. Fix: drop the factor in both, with a test that starts from photons and time.
+photons in 20 µs has 6250 kHz; the map showed 6.25, and the background in kHz of the IRF & BG step was
+subtracted from the wrong number. The tool's own test computed the expected rate with the same
+factor and passed.
 
 ---
 
-## Accurate FRET never gets its check mark in Burst Analysis and the ALEX Suite (found 2026-12-28)
+## Accurate FRET never got its check mark in Burst Analysis and the ALEX Suite (found and resolved 2026-12-28)
 
-status: open — with the owner of the burst tools.
-
-`step_done()` in `chisurf/plugins/burst/burst_analysis/gui/native.py` has no branch for
-`accurate_fret`, so the step stays without a mark after "Accurate FRET calibrated.". Fix: done when
-the model holds a result.
+status: resolved 2026-12-28 — commit f716ea73a. `step_done()` in
+`chisurf/plugins/burst/burst_analysis/gui/native.py` had no branch for `accurate_fret` and four
+other steps; a step now has its mark once its model holds a result.
 
 ---
+
+## Doc render sweep: inline code spans overlap the text after them (found 2026-10-25, resolved 2026-12-28)
+
+status: resolved 2026-12-28 — with emtk 0.1.61 `chisurf/plugins/core/help/test/test_emtk_doc_render_sweep.py`
+passes completely (21 tests, all help pages at 800x600 and full size). It had reported 18 overlaps, each an
+inline code span against the text right after it.
 
 ## A parameter cannot store "undefined": IMP.bff's port turns NaN into 2.2e-308 (found 2026-12-25)
 
@@ -493,12 +497,6 @@ molecules) `tttrlib.auto_calibrate` returns α = 0.0 while β (0.80) comes out p
 biased by the uncorrected leakage. Measure: run the scenario with `auto_calibrate=True` through
 `chisurf.plugins.burst.fret_check.jobs.analyse` and print `factors_used`; compare with the simulator's
 `Scenario` leakage. Blocks: trusting auto-calibrated α on PIE; explicit factors are unaffected.
-
-## Doc render sweep: inline code spans overlap the text after them (found 2026-10-25, resolved 2026-12-28)
-
-status: resolved 2026-12-28 — with emtk 0.1.61 `chisurf/plugins/core/help/test/test_emtk_doc_render_sweep.py`
-passes completely (21 tests, all help pages at 800x600 and full size). It had reported 18 overlaps, each an
-inline code span against the text right after it.
 
 ## Agent's distance-distribution fit is only validated on cw data: PIE window truncation unmeasured (found 2026-10-25)
 
