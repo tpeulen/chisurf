@@ -32,13 +32,12 @@ arrival time and its detector, so each burst can be analysed on its own.
 
 With two lasers that alternate (nanosecond pulses in pulsed interleaved
 excitation, PIE; microsecond periods in µs-ALEX) three signals are available
-per burst. They are named *emission|excitation*:
+per burst. The program names them *emission|excitation*:
 
-| Signal | Detector | Meaning |
-|---|---|---|
-| $I_{DD}$ | `G|G` | donor emission after donor excitation |
-| $I_{DA}$ | `R|G` | acceptor emission after donor excitation: FRET |
-| $I_{AA}$ | `R|R` | acceptor emission after acceptor excitation: is an acceptor there? |
+- $I_{DD}$, shown as `G|G`: donor emission after donor excitation.
+- $I_{DA}$, shown as `R|G`: acceptor emission after donor excitation, the FRET signal.
+- $I_{AA}$, shown as `R|R`: acceptor emission after acceptor excitation. It tells whether
+  an acceptor is there at all.
 
 Two ratios sort the bursts:
 
