@@ -129,6 +129,35 @@ def _marker(panel: dict) -> str:
     return "".join(f" {mark}" for flag, (mark, _msg) in MATURITY.items() if panel.get(flag))
 
 
+def step_windows(child) -> list:
+    """The app of a step and the window it draws (many tools keep theirs in ``self.<name>_gui``)."""
+    inner = [v for name, v in getattr(child, "__dict__", {}).items() if name.endswith("gui")]
+    return [child, *(w for w in inner if hasattr(w, "start_guide"))]
+
+
+def mark_step(child) -> None:
+    """Tell a tool that a workflow shows it: no Help / Guide / Load example of its own (``tool_header``)."""
+    for target in step_windows(child):
+        try:
+            target.workflow_step = True
+        except Exception:  # noqa: BLE001 - a tool without attributes stays as it is
+            pass
+
+
+def start_step_guide(child) -> None:
+    """Start a step's own tour, without its card on the example: the workflow has one."""
+    for target in step_windows(child):
+        tour = getattr(target, "tour", None)
+        if tour is not None and getattr(tour, "steps", None):
+            tour.steps = [
+                step
+                for step in tour.steps
+                if (step.get("target") or {}).get("name") != "load_example"
+            ]
+    start = getattr(child, "start_guide", None) or child.tour.start
+    start()
+
+
 class ToolHubApp(ImApp):
     """The rail, the destination header, the selected child and a status bar with Back / Next."""
 
@@ -360,6 +389,7 @@ class ToolHubApp(ImApp):
             self.errors[role] = error
             return
         self.children[role] = child
+        mark_step(child)
         self._tell_mode(child)
         if role in self.uses_setup:
             try:
@@ -677,6 +707,16 @@ class ToolHubApp(ImApp):
             in (tr(p["name"]) + " " + tr(p.get("description", "")) + " " + p["role"]).casefold()
         ]
 
+    def child_has_guide(self) -> bool:
+        """Whether the open step has a guided tour of its own."""
+        return callable(getattr(self.children.get(self.selected), "start_guide", None))
+
+    def start_child_guide(self) -> None:
+        """Start the open step's own tour."""
+        child = self.children.get(self.selected)
+        if child is not None:
+            start_step_guide(child)
+
     def show_child_help(self):
         panel = self.panel
         if panel is None:
@@ -745,9 +785,14 @@ class ToolHubApp(ImApp):
             if self.panel:
                 im.text_unformatted(tr(self.panel["name"]))
                 im.same_line()
-                if action_button("help", id="tool_help"):
+                if action_button("step_help", id="tool_help"):
                     self.show_child_help()
                 self.item_rects["tool_help"] = im.get_item_rect()
+                if self.child_has_guide():
+                    im.same_line()
+                    if action_button("step_guide", id="tool_guide"):
+                        self.start_child_guide()
+                    self.item_rects["tool_guide"] = im.get_item_rect()
                 text, warning = self._header_text()
                 if warning:
                     im.push_style_color(im.Col.TEXT, _style.TEXT_WARNING)

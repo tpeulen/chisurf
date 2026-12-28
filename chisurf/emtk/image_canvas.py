@@ -10,6 +10,7 @@ from emtk.i18n import tr
 
 from chisurf.core.frame_stack import FrameStack
 from chisurf.plugins.calculator.inputs import bounded_float, bounded_int
+from chisurf.plugins.emtk_layout import captioned
 
 
 class ImageCanvas:
@@ -167,11 +168,15 @@ class ImageCanvas:
             tr("Map the minimum and maximum finite image values to the color range.")
         )
         if not self.auto_levels:
-            _, self.low = im.input_float("Display minimum", self.low, step=1.0)
+            _, self.low = captioned(
+                im.input_float, "Display minimum", self.low, step=1.0, group="levels"
+            )
             im.set_item_tooltip(
                 tr("Set the lower display level without changing stored pixel values.")
             )
-            _, self.high = im.input_float("Display maximum", self.high, step=1.0)
+            _, self.high = captioned(
+                im.input_float, "Display maximum", self.high, step=1.0, group="levels"
+            )
             im.set_item_tooltip(
                 tr("Set the upper display level without changing stored pixel values.")
             )

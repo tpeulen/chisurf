@@ -308,6 +308,8 @@ def test_icons_are_the_canonical_glyphs():
         "help": Glyphs.HELP,
         "agent": Glyphs.ROBOT,
         "guide": Glyphs.BOOK,
+        "step_help": Glyphs.HELP,
+        "step_guide": Glyphs.BOOK,
         "sound": Glyphs.SOUND,
         "restart": Glyphs.RESTART,
         "close": Glyphs.CLOSE,
