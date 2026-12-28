@@ -10,14 +10,18 @@ pandas expression they replaced, on real burst tables.
 
 from __future__ import annotations
 
-import glob
 import pathlib
 
 import numpy as np
 import pytest
 
-BUR_FILES = sorted(glob.glob("modules/ndxplorer/test/mfd/**/*.bur", recursive=True))
-pytestmark = pytest.mark.skipif(not BUR_FILES, reason="no .bur fixtures available")
+#: The burst tables of the measurement this repository carries.
+BUR_FILES = sorted(
+    (
+        pathlib.Path(__file__).parents[2]
+        / "chisurf/plugins/burst/burst_selection/tests/data/bh_spc132_sm_dna"
+    ).rglob("*.bur")
+)
 
 
 def _reference(path):
@@ -38,11 +42,12 @@ def _reference(path):
     )
 
 
-@pytest.mark.parametrize("path", BUR_FILES[:8])
+@pytest.mark.parametrize("path", BUR_FILES[:8], ids=lambda p: f"{p.parents[1].name}-{p.stem}")
 def test_the_reader_matches_the_frame_pipeline_it_replaced(path):
     from chisurf.core.experiments.pda2c.inputs import read_bur_bursts
 
-    names, starts, stops = read_bur_bursts(pathlib.Path(path))
+    names, starts, stops = read_bur_bursts(path)
+    assert len(starts), "no burst in the file"
     ref_names, ref_starts, ref_stops = _reference(path)
     np.testing.assert_array_equal(names, ref_names)
     np.testing.assert_array_equal(starts, ref_starts)
