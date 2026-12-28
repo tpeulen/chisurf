@@ -257,7 +257,7 @@ One table now holds them: `fundamentals/conventions.md#symbols-and-units`. Devia
 | all | "micro time" / "micro-time" on 87 pages, "microtime" on 34; "macro time" 45 pages, "macrotime" 6; "G-factor" 37, "g-factor" 26, "G factor" 16 hits | new pages use Micro-time, Macro-time, G-factor (ui-glossary); old pages open |
 | `concepts/smfret_bursts.md` | `I_{dd}` lower case, `I_{DD}` elsewhere; `\Phi_D` for the quantum yield (`Q_D` elsewhere); "E_raw is the proximity ratio", then `E_PR` for α/δ-corrected values | open |
 | `concepts/accurate_fret.md` | signals `I_{11}`, `I_{12}`, `I_{22}` (general for several colours) | open: one sentence that maps them to `I_{DD}`, `I_{DA}`, `I_{AA}` |
-| `concepts/pda2c.md` | `F_D`, `F_A` for raw counts (elsewhere F is background corrected); `B_D` with `B_R`; `E_app` for the proximity ratio | open |
+| `concepts/pda2c.md` | `F_D`, `F_A` for raw counts (elsewhere F is background corrected); the backgrounds `B_D` and that of the red detector; `E_app` for the proximity ratio | open |
 | `concepts/tcspc_lifetime.md` | γ as background share of Fit23 (γ is the FRET detection factor); `b` both binning factor and background; `t_exp` (guide 10: `tMeas`); parameter names of the editor not on the page; no section on uncertainty | open |
 | `concepts/fcs_correlation.md` | γ as shape of the focus; the program shows `s` (and `p` in the PAM-derived models) | done: `s`; γ only as the FRET detection factor |
 | `concepts/pch_fida.md`, `number_and_brightness.md` | brightness `\epsilon` on one page, `\varepsilon` on the other | open: `\varepsilon` (the program shows ε[kHz]) |
@@ -304,7 +304,7 @@ commit `0fd377985`; until that branch is merged the program of this branch still
 | decay models, Convolution | Type per / exp / full | Excitation Periodic / Single pulse / Full |
 | workflow hubs | >>, "Fast-forward n/m" | Run remaining, "Running step n of m"; Load example at the top left |
 | FCS Correlator | Ch A/B, µt A/B, Bins, Fine, µt bin, Unload | Channels A/B, Micro times A/B, Bins per cascade, Use the micro times, Micro-time binning, Unload filters |
-| Burst Analysis, Data Selection | s, cpm (kHz), B (kHz), IRF (ps); "What this workflow works on" | z0/w0, Brightness (kHz), Background (kHz), IRF width (ps); "Files of this workflow" |
+| Burst Analysis, Data Selection | s, cpm (kHz), B (kHz), IRF (ps); "What this workflow works on" | z0/w0, Brightness (kHz), Background in kHz, IRF width (ps); "Files of this workflow" |
 | main window | (text) | the Workspace opens on the **Start** page: Add data…, Load example, Open Project…, Curve Fitting, Burst Analysis, FCS, Image Tools, recent projects |
 | every tool | Help, Guide, Load example in different places; `?` | first row of the window: Help, Guide, Load example; in a workflow step: Step help, Step guide |
 | Image Tools | Next → Intensity, Next ▶; Resolution, Flow, Colocalization above the numbered steps | one Next at the bottom right; the three tools below the rule |

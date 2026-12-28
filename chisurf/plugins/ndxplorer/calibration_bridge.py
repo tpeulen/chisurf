@@ -22,11 +22,15 @@ from __future__ import annotations
 import logging
 import pathlib
 from collections.abc import Sequence
+from typing import TYPE_CHECKING
 
 import numpy as np
 
 from chisurf.core.fluorescence.fret.calibration import CalibrationFit, CalibrationParameters
 from chisurf.core.support.i18n import tr
+
+if TYPE_CHECKING:
+    from chisurf.plugins.core.formats.fluorescence.run_background import RunRates
 
 logger = logging.getLogger(__name__)
 
@@ -228,22 +232,33 @@ def _container_of(source):
     return container if container is not None and container.suffix.lower() == ".pto" else None
 
 
-def background_from_container(source) -> dict:
+def background_from_container(source) -> RunRates:
     """The per-detector background **rates** stored in a measurement, as ndX constants.
 
     ``{"Bg_G|G": kHz, "Bg_R|G": kHz, "Bg_R|R": kHz}`` for the detectors the measurement has
     an estimate for; empty when it carries none. *source* is the container (its newest
-    run's rates) or a run path inside one (that run's own). ndX reads it (with tttrlib alone): see
-    :func:`ndxplorer.analysis.fret_background.stored_background_constants`.
+    run's rates) or a run path inside one (that run's own); the ``reason`` of an empty answer says
+    why the run's background was not determined
+    (:func:`~chisurf.plugins.core.formats.fluorescence.run_background.stored_rates`).
     """
-    from ndxplorer.analysis.fret_background import stored_background_constants
+    from ndxplorer.analysis.fret_background import background_constant
 
     from chisurf.plugins.core.formats.address import split_address
+    from chisurf.plugins.core.formats.fluorescence.run_background import RunRates, stored_rates
 
     path = _container_of(source)
     if path is None:
-        return {}
-    return stored_background_constants(str(path), str(split_address(source)[1] or "").strip("/"))
+        return RunRates()
+    try:
+        rates = stored_rates(path, str(split_address(source)[1] or "").strip("/"))
+    except Exception as exc:  # noqa: BLE001 - as ndX: an unreadable container has no background
+        logger.debug("no background from %s: %s", path, exc)
+        return RunRates()
+    return RunRates(
+        {background_constant(d): v for d, v in rates.items()},
+        rates.reason,
+        modelled=rates.modelled,
+    )
 
 
 #: Artifact the Accurate FRET step writes into a measurement. Its rows are the

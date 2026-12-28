@@ -5,7 +5,7 @@ description: One native call per measurement from the photon stream to the burst
 resource: ../tttrlib/modules/spectroscopy/burstpipeline/include/BurstPipeline.h
 tags: [architecture, burst, performance, tttrlib, mle, memory]
 status: stable
-timestamp: '2026-11-05T00:00:00Z'
+timestamp: '2026-12-28T00:00:00Z'
 ---
 
 # Where to pick this up
@@ -82,7 +82,7 @@ res.column_view("n_photons|G|G")                      # zero-copy views; the vie
 indptr, bins, counts = res.decays("G|G")              # CSR decays of that detector's channels
 pipe.fit(res, json.dumps({"fits": [...]}))            # fits on the CSR in place; adds fit|<det>|... columns
 sb = tttrlib.StrictBackground(tttr, first, last, json.dumps(strict))
-sel = sb.select()                                     # stats + kept-photon histograms, no mask
+sel = sb.keep_at(threshold_khz)                       # stats + kept-photon histograms, no mask
 ```
 
 A crossing is a call from Python; a call never runs per burst or per photon. Progress and Stop go
@@ -138,6 +138,13 @@ is never materialised. The accept test (`flat_scatter_background`, an NNLS again
 in ChiSurf: it judges histograms, which are small, so a rejected selection costs one more call with
 a tightened threshold (at most `max_tighten` = 8 calls per file).
 
+ChiSurf runs the iteration itself, from `keep_at(inf)` (only the widened bursts cut) and `gap_rate`,
+and does not call `select()` (2026-12-28). `select()` starts from the gaps between consecutive
+photons *left over*, so the step over every burst cut out counts as a gap of the background. From
+about one burst per hundred background photons on, those steps are the tail of the distribution: the
+start rate is several times too low, the threshold lies below the background itself, and nothing is
+kept. `select()` needs the same start (`BurstPipeline.cpp`, the branch without `rate_khz`).
+
 The quantiles of `_poisson_tail_rate` are taken from a counting histogram of the gaps in
 macro-time ticks rather than from the float gaps: the order statistics are the same photons, the
 values differ from NumPy's float differences by one rounding (relative 1e-9 at most), and the
@@ -173,7 +180,7 @@ the `_tttrlib` extension from all code in the stage, and the photon bytes copied
 |---|---:|---:|
 | search + table | 2, plus one per column view | 150.6 MB → 24.1 MB (the rest is the window pre-flight) |
 | background outside the bursts | 3 | 287.8 MB → 0 |
-| strict background selection | 8 (constructor, `select`, one per tightening, `gap_rate`) | 132.4 MB → 0 |
+| strict background selection | 8 before 2026-12-28 (constructor, `select`, one per tightening, `gap_rate`); now two per iteration in place of `select` | 132.4 MB → 0 |
 | `run_batch` | 10 per file (`decays`, `fit`, views) | 185.5 MB → 149.4 MB (the preamble, item 2) |
 
 The total call counts are dominated by code outside the pipeline: about 200 k calls in the

@@ -17,7 +17,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "6bfbe885627b76a739d2d6c9c8d137c80ca1c8c79f349b64502f7cea193f2f9b",
+    "sha256": "1824e2132f9e8dde1881ac4331e611d9ff74f85d3fe1eceac3c26cfddf08a6da",
     "status": "ai-reviewed"
   },
   "index.md": {
@@ -31,7 +31,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "1982b364c888d6078df509cf8998cc15f28a173e23b9836cc5517caaee3fd6e8",
+    "sha256": "0002ec6d05570db63e06f5af4be63152adb71e252bab81e80ebe35e6f126b9e8",
     "status": "ai-reviewed"
   },
   "intro_decays.md": {
@@ -59,7 +59,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "f4f45751e27be526e72777846f55b6ab67be67bfbbbf2dd5b5862e64302f6230",
+    "sha256": "f867d37db1b5701721c17c3a5a3d992c81617820f930d97360191c78da024d9c",
     "status": "ai-reviewed"
   },
   "intro_simulation.md": {
@@ -87,7 +87,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "6bdddd1cf0b1626d1e5d51cf922de37a675ba2f2513cb258471135cc15a41345",
+    "sha256": "149f1ce9f9bca3ea0b10ab5fe4a5a966b5ade83505e5411ccc1d998e1f0fb4e1",
     "status": "ai-reviewed"
   }
 }

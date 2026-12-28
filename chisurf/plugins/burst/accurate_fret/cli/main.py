@@ -194,20 +194,29 @@ def cli(
                 "--estimate-background needs a burst run of a measurement container (m000.pto/<run>)"
             )
         rates = estimate_run_background(burst_table)
-        if not rates:
+        if rates:
+            shown = ", ".join(f"{k} {v:.3f} kHz" for k, v in rates.items())
+            click.echo(f"background: {shown}", err=True)
+        elif rates.kept:
+            click.echo(rates.note(), err=True)
+        elif not rates.reason:
             raise click.ClickException(
-                f"no background could be estimated for {burst_table}: the run records no detectors, "
-                "or too few photons lie outside its bursts"
+                f"no background could be estimated for {burst_table}: the run records no detectors"
             )
-        click.echo(
-            "background: " + ", ".join(f"{k} {v:.3f} kHz" for k, v in rates.items()), err=True
-        )
     if background is None:
         from chisurf.plugins.ndxplorer.calibration_bridge import background_from_container
 
         stored = background_from_container(burst_table)
         background = [stored.get(name, 0.0) for name, _detector in _core.BACKGROUND_RATES]
-        if not any(background):
+        if stored.reason:
+            click.echo(
+                f"{stored.note()} Without it alpha, delta, gamma and E are shifted; "
+                "--background DD DA AA (kHz) takes the rates.",
+                err=True,
+            )
+        elif stored.modelled:
+            click.echo(stored.note(), err=True)
+        elif not any(background):
             click.echo(
                 "no background is stored with this table and none was given: nothing is subtracted, "
                 "which shifts alpha, delta, gamma and E. Give --background DD DA AA (kHz) or, for a "
@@ -239,6 +248,8 @@ def cli(
     )
 
     if as_json:
+        for message in result.calibration.messages:
+            click.echo(message, err=True)
         click.echo(
             json.dumps(
                 {

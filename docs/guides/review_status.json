@@ -829,7 +829,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "b8ed8f854a3a8619f285d25d07228b2cd7d277bf8e15eb004ef46e3566580f72",
+    "sha256": "da6a39bde0e3ad1455d92ef059c5e63d3be3be2c29e97cd7e665eabe1f11d229",
     "status": "ai-reviewed"
   },
   "99_img_calibration.md": {
