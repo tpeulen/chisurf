@@ -4,6 +4,21 @@ title: Known issues
 description: Open, resolved and withdrawn defects with their measurement, owner and status, newest first.
 ---
 
+## Browser version: two writers of one container are not kept apart (found 2026-12-28)
+
+status: open — a limit of the browser. Two programs that write the same `.pto` file wait for each other
+through a file lock (`chisurf/core/fio/pto.py`). In a page such a lock has no effect: Emscripten answers
+"locked" without locking anything, and no lock file appears.
+
+Inside one page this does no harm, because the work runs one after the other. In a folder opened with
+**Mount folder…** the container is a file of the user's disk: two tabs, or a tab and the installed program,
+that write the same container at the same time can lose what one of them wrote. The documentation page of the
+browser version says to open a folder in one place at a time. Re-derive:
+`test_a_queued_writer_also_waits_for_the_container_itself` in `test/fio/` passes on the desktop and fails when
+run in Pyodide ([Browser version](../workflows/browser-version.md) says how).
+
+---
+
 ## A parameter cannot store "undefined": IMP.bff's port turns NaN into 2.2e-308 (found 2026-12-25)
 
 status: open — with the owner; left as it is for IMP.bff 0.15.0a2. `GraphPort.cpp:48` replaces a written

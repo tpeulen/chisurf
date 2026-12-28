@@ -37,19 +37,22 @@ Every plugin directory ships whose ``entrypoints.emtk`` factory imports. That is
 the gate ``test/native_emtk/test_emtk_plugins_are_qt_free.py`` enforces (a
 blocked-Qt import of every declared native factory), so the page's plugin set is
 exactly the shell's menu. Plugins with only a Qt ``gui`` entrypoint are not
-offered by the shell and their modules just ride along unimported; a plugin
-whose *runtime* work needs what a browser has no sockets for fails when opened,
-as one failed job, with the shell still up. Cookiecutter's template directory is
-the one tree left out.
+offered by the shell and their modules just ride along unimported. A tool that
+needs what a page cannot have (an instrument, a server, the measurement
+database, a system shell, other programs) is not offered: see
+:data:`PLUGIN_EXCLUDE` (not packed) and :data:`PLUGIN_NOT_OFFERED` (packed,
+because others import it, but without its manifest). Cookiecutter's template
+directory is left out as well.
 
 The session, without sockets
 ----------------------------
 The desktop shell's session embeds a real TCP server (ZMQ REQ/REP plus PUB on
 loopback ports); a browser page cannot bind sockets. :func:`make_app` therefore
 starts the shell with :func:`start_web_session`, which runs the same startup
-stages over an in-process :class:`~chisurf.core.api.ChiSurfAPI` in ``local``
-mode: the state aliases the live ``chisurf.fits`` / ``chisurf.imported_datasets``
-lists as on the desktop, and a :class:`WebEventHost` owns an
+stages over a :class:`~chisurf.core.api.ChiSurfAPI` whose client calls the
+server's services in this process, so that projects are saved and opened by the
+same code as on the desktop: the state aliases the live ``chisurf.fits`` /
+``chisurf.imported_datasets`` lists, and a :class:`WebEventHost` owns an
 :class:`~chisurf.server.eventbus.InProcessEventBus` published on by
 ``fit.update()`` and friends -- the same shared-bus events the desktop's PUB
 socket carries, drained per frame by a :class:`BusEventSubscriber` with the
