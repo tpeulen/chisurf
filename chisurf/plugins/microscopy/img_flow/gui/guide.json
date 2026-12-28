@@ -19,7 +19,7 @@
     },
     {
       "title": "The scanner clock is the measurement",
-      "text": "A velocity is a distance over a time. The pixel size gives the distance: enter it. The <b>frame time</b> is the clock. A photon file fills in the times of its scan, measured from the scanner's markers; an image file has none, so enter them. An error scales every arrow by the same factor with nothing looking wrong.",
+      "text": "A velocity is a distance over a time. The pixel size gives the distance: enter it. The <b>frame time</b> is the clock. A photon file fills in the times of its scan, measured from the scanner's markers; an image file has none, so enter them. The top of <b>Scanner</b> says where each time comes from. An error scales every arrow by the same factor.",
       "target": {"name": "Scanner.fold"}
     },
     {

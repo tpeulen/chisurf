@@ -137,6 +137,40 @@ def test_the_image_correlation_roi_is_the_readers_pixel_rectangle(experiments, f
     app.close()
 
 
+def test_the_image_correlation_form_says_which_scan_times_were_assumed(
+    experiments, fake_setups, tmp_path
+):
+    """An image file has no scan times. That 11.1 µs and 3.33 ms were taken stood in the log only."""
+    import copy
+
+    from chisurf.emtk.reader_settings import ReaderSettingsApp
+    from chisurf.plugins.core.formats.image import imwrite
+
+    path = tmp_path / "cells.tif"
+    imwrite(path, np.random.default_rng(0).poisson(5, (4, 32, 32)).astype(np.uint16))
+    reader = copy.copy(
+        _reader(experiments, "Image correlation", "Image correlation (RICS/STICS/TICS/iMSD)")
+    )
+    reader.pixel_duration = reader.line_duration = reader.frame_duration = None
+    reader._scan_times_used = ""
+    app = ReaderSettingsApp(reader)
+    driver = Driver(app, size=(520, 1100))
+    assert "assumed" not in " ".join(driver.frame(2).strings)
+    reader.read(str(path))
+    text = " ".join(driver.frame(2).strings)
+    assert "cells.tif: 11.1 µs per pixel (assumed), 3.33 ms per line (assumed)," in text
+    assert "106.6 ms per frame (32 × line time)." in text
+    assert "The file has no scan times. Enter them: D and the flow depend on them." in text
+    driver.screenshot(SHOTS / "emtk_shell_reader_ics_times.png")
+
+    reader.pixel_duration_us, reader.line_duration_ms, reader.frame_duration_ms = 5.0, 1.0, 40.0
+    reader.read(str(path))
+    text = " ".join(driver.frame(2).strings)
+    assert "cells.tif: 5 µs per pixel (entered), 1 ms per line (entered), 40 ms per" in text
+    assert "assumed" not in text
+    app.close()
+
+
 def test_the_tttr_reader_form_renders(experiments, fake_setups):
     """The TTTR reader's whole form, with the cascade in place of the Qt widget (looked at)."""
     from chisurf.emtk.reader_settings import ReaderSettingsApp

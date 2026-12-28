@@ -69,10 +69,17 @@
           "description": "Display options of the correlation surface."
         },
         {
+          "type": "info",
+          "source": "scan_times_text",
+          "wrap": true,
+          "hidden_when": {"attr": "scan_times_quiet", "equals": true},
+          "description": "The pixel, line and frame time of the last file read, and where each comes from: entered below, measured from the scanner's markers, or assumed because the file has none. The diffusion coefficient and the velocities depend on them."
+        },
+        {
           "type": "value",
           "attr": "pixel_duration_us",
           "label": "Pixel dur (µs)",
-          "description": "Pixel dwell time. Sets the lag time of a one-pixel shift along the fast scan axis. Leave at 0 to measure it from the scanner's markers in a photon file; an image file has none, so enter it.",
+          "description": "Pixel dwell time. Sets the lag time of a one-pixel shift along the fast scan axis. Leave at 0 to measure it from the scanner's markers in a photon file. An image file has none: enter it, else 11.1 µs is assumed.",
           "kind": "float",
           "decimals": 3,
           "minimum": 0.0,
@@ -82,7 +89,7 @@
           "type": "value",
           "attr": "line_duration_ms",
           "label": "Line dur (ms)",
-          "description": "Line time. From the start of a line to the start of the next, the way back included. Sets the lag time of a one-line shift along the slow scan axis. Leave at 0 to measure it from the scanner's markers in a photon file; an image file has none, so enter it.",
+          "description": "Line time. From the start of a line to the start of the next, the way back included. Sets the lag time of a one-line shift along the slow scan axis. Leave at 0 to measure it from the scanner's markers in a photon file. An image file has none: enter it, else 3.33 ms is assumed.",
           "kind": "float",
           "decimals": 3,
           "minimum": 0.0,
