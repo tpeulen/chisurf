@@ -24,6 +24,7 @@ import re
 import threading
 import time
 import traceback
+from contextlib import contextmanager
 from pathlib import Path
 
 from test.e2e.compute_sweep import PROGRAMMING_ERROR, _busy_with, _Rows, _wait, _Watch
@@ -287,11 +288,33 @@ def other_tabs_in_front(tour):
                 manager.focus(keys[-1])
 
 
-def only_the_legend(target, rect):
-    """Whether a step about a plot marks a scrap of it: after ``implot.end_plot()`` the last item
-    drawn is the last entry of the legend, so ``get_item_rect()`` there is not the plot."""
-    named = "plot" in target.lower().split("_")  # not a tab "Plots" or an entry "Plot settings"
-    return named and rect is not None and rect[3] < 40.0
+@contextmanager
+def plot_scraps():
+    """The size of what each plot leaves as the last item: after ``implot.end_plot()`` that is an
+    entry of its legend or a line in it. A tool that takes ``get_item_rect()`` there for the place
+    of the plot marks this scrap."""
+    from emtk import im, implot
+
+    scraps, end_plot = {}, implot.end_plot
+
+    def noting():
+        end_plot()
+        rect = im.get_item_rect()
+        if rect is not None:
+            scraps[implot.gp.last_plot.id] = (float(rect[2]), float(rect[3]))
+
+    implot.end_plot = noting
+    try:
+        yield scraps
+    finally:
+        implot.end_plot = end_plot
+
+
+def only_a_scrap(rect, scraps):
+    """Whether *rect* is what a plot left behind (:func:`plot_scraps`), not the plot."""
+    return rect is not None and any(
+        h < 40.0 and abs(rect[2] - w) < 0.5 and abs(rect[3] - h) < 0.5 for w, h in scraps.values()
+    )
 
 
 def page_mismatch(app, step):
@@ -448,7 +471,7 @@ def walk_tour(harness, plugin_id, result, png_path):
                 fail(record, f"programming error shown: {text[:300]}")
 
     try:
-        with recorder.installed():
+        with recorder.installed(), plot_scraps() as scraps:
             driver.frame(4)
             job_gate.arm()
             job_gate.release()  # count the jobs, never hold them
@@ -494,7 +517,7 @@ def walk_tour(harness, plugin_id, result, png_path):
                 record["drawn"] = rect is not None
                 if target and rect is None:
                     fail(record, f"no target: {target!r} is not drawn")
-                elif only_the_legend(target, rect):
+                elif only_a_scrap(rect, scraps):
                     fail(record, f"{target!r} marks {rect[2]:.0f} x {rect[3]:.0f} px, not the plot")
                 if mismatch := page_mismatch(app, step):
                     fail(record, mismatch)
