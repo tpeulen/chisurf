@@ -453,7 +453,9 @@ def test_cancel_stops_code_that_never_ends(session):
 
 def test_a_time_limit_stops_the_code_and_the_agent_goes_on(session, context):
     context.code_timeout_s = 0.2
-    agent = session([("run_python", {"code": LOOP}), ("run_python", {"code": "result = 1"}), "done"])
+    agent = session(
+        [("run_python", {"code": LOOP}), ("run_python", {"code": "result = 1"}), "done"]
+    )
     result = agent.ask("loop")
     assert result.text == "done"
     first, second = result.invocations
