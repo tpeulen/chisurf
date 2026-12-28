@@ -12,7 +12,7 @@ status: open — with the owner: remove them or write them anew. They stop at th
 |---|---|---|
 | `examples/fdb_burst_selection_roundtrip.py` | `chisurf.core.mmfdb` (`FluorescenceDatabase`, `BurstPipeline`) | `mmfdb.repository.MFDatabase` and the burst analysis workflow |
 | `examples/notebooks/fdb_burst_selection_roundtrip.ipynb` | the same | the same |
-| `examples/fret_examples.py` | `docking` and `bootstrap` of `chisurf.plugins.modelling.fret` | partly: `chisurf/plugins/modelling/fret/core/` |
+| `examples/fret_examples.py` | `docking`, `refine` and `bootstrap` of `chisurf.plugins.modelling.fret` | partly: `chisurf/plugins/modelling/fret/core/` |
 | `examples/notebooks/mem_sampling_minimal.ipynb` | `maxent_decay.fmem.sampling` | none |
 | `examples/notebooks/old/FRET-BVA_int.ipynb` | its modules | the Burst Variance Analysis tool |
 | `examples/notebooks/Reaction_SSA_Example.ipynb` | the file is not valid JSON | `Reaction_SSA_Demo.ipynb`, nearly the same |
