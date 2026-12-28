@@ -447,8 +447,9 @@ class KineticSaturationTerms(FittingParameterGroup):
     @n_states.setter
     def n_states(self, val: int):
         """Resize the scheme, rebuilding the rate matrices and brightness."""
-        if self._resize(max(2, int(val))) and getattr(self, "fit", None):
-            self.fit.update()
+        fit = getattr(self, "fit", None)
+        if self._resize(max(2, int(val))) and fit:
+            fit.update()
 
     def _resize(self, target: int) -> bool:
         """Give the scheme *target* states without evaluating it; ``True`` when that changed it."""
