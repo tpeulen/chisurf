@@ -186,6 +186,7 @@ def test_a_search_that_finds_nothing_stops_the_workflow(hub, pie, workspace):
     assert not window["mle"].model.burst_results and not app.step_done("mle")
     assert app.selected == "selection" and "No bursts found" in app.status
     assert not app.step_done("selection") and not app.panel_enabled("variance")
+    assert not app.badge("variance") and not app.badge("mle")
     assert window["variance"].model.result is None
     assert window["two_cde"].model.df is None
     assert window["browser"].model.table is None
