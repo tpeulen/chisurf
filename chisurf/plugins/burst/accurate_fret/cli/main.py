@@ -239,6 +239,8 @@ def cli(
     )
 
     if as_json:
+        for message in result.calibration.messages:
+            click.echo(message, err=True)
         click.echo(
             json.dumps(
                 {

@@ -156,6 +156,37 @@ def test_the_factors_need_the_background_and_say_so(run, pie):
     assert calibrated(run)["factors"] == result["factors"]  # from now on it is the run's own
 
 
+def test_the_window_calibrates_like_the_command(hub, pie, workspace):
+    """Accurate FRET in the Burst Analysis window: its background is there, nothing is typed."""
+    window = hub(pie.truth, advanced=True)
+    (run,) = window.search(split(pie, workspace / "data", 1))
+    step = window.open("accurate_fret")
+    step.controller.run()
+    window.settle()
+    assert step.model.result is not None, step.controller.status
+    found = step.model.result.calibration.calibration
+    factors = {n: float(getattr(found, n)) for n in FACTORS}
+    assert_near(factors, pie.truth)
+    command_line = calibrated(run)["factors"]
+    assert [factors[n] for n in FACTORS] == pytest.approx(
+        [command_line[n] for n in FACTORS], abs=0.01
+    )
+
+
+def test_an_undetermined_factor_is_said_beside_the_result(hub, workspace):
+    """Without donor-only molecules alpha stays at 0 and moves every efficiency: the status line and
+    the command say so, not only the report."""
+    photons = simulate(Truth(excitation="pie", seconds=30.0, donor_only=0.0, seed=3))
+    window = hub(photons.truth, advanced=True)
+    (run,) = window.search([photons.write(workspace / "data" / "m.ptu")])
+    step = window.open("accurate_fret")
+    step.controller.run()
+    window.settle()
+    assert "alpha was neither identified" in step.controller.status
+    done = command("accurate_fret", run, "--as-json", "--bootstrap", "0", "--no-store")
+    assert "alpha was neither identified" in done.stderr and json.loads(done.stdout)
+
+
 def test_the_fret_check_agrees_with_the_search(run, pie, workspace):
     from chisurf.plugins.burst.fret_check.entry import analyse
 
