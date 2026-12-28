@@ -35,6 +35,12 @@ import chisurf.core.settings
 import chisurf.logging
 import chisurf.plugins.core.formats
 from chisurf import typing
+from chisurf.core.fitting.repeats import (
+    MIN_REPEATS,
+    covariance_from_repeats,
+    points_vary_together,
+    repeats_of,
+)
 from chisurf.core.math.optimization import OptimizationCancelled
 
 #: What :attr:`Fit.model` accepts: a model to adopt, a model class to build,
@@ -1586,6 +1592,9 @@ class Fit(cs.core.base.Base):
             for note in getattr(getattr(local, "model", None), "notes", None) or ():
                 if note not in found:
                     found.append(note)
+            note = self._error_note(getattr(local, "data", None))
+            if note and note not in found:
+                found.append(note)
         message = self.__dict__.get("_run_message")
         mark = self.__dict__.get("_chi2_mark")
         if message and mark is not None and mark.current:
@@ -1595,6 +1604,24 @@ class Fit(cs.core.base.Base):
                 ).format(reason=message.strip().rstrip("."))
             )
         return found
+
+    @staticmethod
+    def _error_note(data) -> str:
+        """What the error bars of data with dependent points rest on; empty for other data."""
+        from chisurf.core.support.i18n import tr
+
+        repeats = repeats_of(data)
+        if repeats is not None:
+            return tr(
+                "The error bars come from the scatter of the {n} merged curves. Scans and sampling "
+                "take the points as independent: their intervals are too narrow."
+            ).format(n=len(repeats))
+        if points_vary_together(data):
+            return tr(
+                "The error bars are too small: neighbouring points of a correlation curve vary "
+                "together. Merge at least {n} pieces with the FCS Merger to get them from the scatter."
+            ).format(n=MIN_REPEATS)
+        return ""
 
     def _forget_achieved_chi2(self) -> None:
         """Drop the recorded chi2 of an earlier run."""
@@ -1769,6 +1796,8 @@ class Fit(cs.core.base.Base):
             except Exception:
                 f0 = None
             cov_m, used_parameters = covariance_matrix(fit, model=model, f0=f0)
+        else:
+            cov_m = covariance_from_repeats(fit, model, cov_m, used_parameters)
         err = np.sqrt(np.diag(cov_m)) * _error_scale(fit)
         free = model.parameters
         for p, e in zip(used_parameters, err):
@@ -3431,7 +3460,9 @@ def covariance_matrix(
     ``chi2 = sum(wres**2)`` is ``alpha = J'J`` and the parameter covariance is
     its inverse. (The factor of one half that appears in textbook definitions
     belongs to ``alpha`` relative to the chi² Hessian, which is ``2*alpha`` --
-    it must not be applied a second time here.)
+    it must not be applied a second time here.) That holds for independent points; data that
+    carry the curves they are the mean of give the covariance from the scatter of these
+    (:mod:`chisurf.core.fitting.repeats`).
 
     Parameters
     ----------
@@ -3465,13 +3496,15 @@ def covariance_matrix(
     # pinned against.
     over_the_graph = cs.core.fitting.minimizer.curvature_over_the_graph(fit, model, epsilon)
     if over_the_graph is not None:
-        return over_the_graph
+        cov_m, used = over_the_graph
+        return covariance_from_repeats(fit, model, cov_m, used), used
     from chisurf.core.models.model import PERTURBATION_LOCK
 
     # Read the values, evaluate and differentiate as one step: a scan on another
     # thread holds the lock while the model shows a scan point.
     with PERTURBATION_LOCK:
-        return _memoized_covariance(fit, model, epsilon, f0)
+        cov_m, used = _memoized_covariance(fit, model, epsilon, f0)
+        return covariance_from_repeats(fit, model, cov_m, used), used
 
 
 def _memoized_covariance(fit, model, epsilon, f0):

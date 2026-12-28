@@ -267,6 +267,7 @@ def read_fcs(
         curve.Y_UNITS = "dimensionless"
         curve.ARTIFACT_KIND = "fcs_correlation"
         curve.OPERATION_TYPE = "fcs_correlation"
+        curve.meta_data["points_vary_together"] = True
         data_sets.append(curve)
 
     # Log summary of this FCS import, including effective noise model.

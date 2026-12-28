@@ -119,6 +119,9 @@ def read_kristine(filename: str, verbose: bool = False) -> typing.List[FCSDatase
     except (IndexError, ValueError):
         mask = np.ones_like(x)
 
+    from chisurf.core.fluorescence.fcs.provenance import read_repeats
+
+    repeats = read_repeats(filename, len(x))
     measurement_id, _ = os.path.splitext(os.path.basename(filename))
     return [
         {
@@ -131,6 +134,7 @@ def read_kristine(filename: str, verbose: bool = False) -> typing.List[FCSDatase
             "correlation_amplitude_weights": w.tolist(),
             "mask": mask.tolist(),
             "intensity_trace": None,
+            **({"meta_data": {"repeats": repeats}} if repeats else {}),
         }
     ]
 
