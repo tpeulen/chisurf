@@ -570,7 +570,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "286f92ea1cb7200ab9eae1b57d32c194621974d7bd9ca6137e7716fab7455fab",
+    "sha256": "829e7c5d95f9a2b171d6bcce0ad232209bcfdb6af89dfac7b0a8064998540651",
     "status": "ai-reviewed"
   },
   "61_kappa2_distribution.md": {
@@ -640,7 +640,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "d3ab7f41b02dd9b0c13dc7ce3cacaa7a509cfbe9e30d89ccd9590ced75c56a8e",
+    "sha256": "768e161c3d7191ad6f4fb9967c59452f7e2c4f8be34e47a7a0d9306b6286ffcb",
     "status": "ai-reviewed"
   },
   "74_intensity_traces_and_file_tools.md": {
@@ -759,7 +759,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "002f91dc9da11f271c8448f9dfcd3bc3f649868d9d396711dced7114ab815d05",
+    "sha256": "eb9194daecf1ec02a4a9643474fcbec721addf9423268209890e08e6f6f1510e",
     "status": "ai-reviewed"
   },
   "90_updater.md": {

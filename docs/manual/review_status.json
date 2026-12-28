@@ -21,10 +21,10 @@
     "status": "ai-reviewed"
   },
   "changing_visualizations.md": {
-    "date": "2026-12-25",
+    "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "a6271cb52ab8ea5bc0c23de20861934722a9da047c5f9ee756b1b9b1cf295f5f",
+    "sha256": "337e3739750d3832b1ff104986edde2ece284288a732dacd3207d88b006963e8",
     "status": "ai-reviewed"
   },
   "correlation_merging.md": {
@@ -45,14 +45,14 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "1739d1f4cbf5b4f2c2bebec6c19e69db1d4c17ca96cd0277f3d2f9db2e2262bd",
+    "sha256": "0436c376bcf76cb7470324743ce02125fb2dad778ccca1bd64cee6ee983512bf",
     "status": "ai-reviewed"
   },
   "data_import.md": {
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "13ececb233d3025eb8bded93fca79436f2be1690afdc2f346d3a7a0fc43b9083",
+    "sha256": "52a7eb85503e1402454c2a6ffa6aab3b5a29a3f8e7290fa2212671b5d26bf73b",
     "status": "ai-reviewed"
   },
   "discrete_fret_rate_constants.md": {
@@ -213,7 +213,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "4e91108423493d5fd9d8b1cef2e6436e980d5a089b6b1bf73e5e78ce9b9244d2",
+    "sha256": "4c2f7de0c5fa97e1d3dc482346aedd43ee61bcd88582348e0001062ff37f0a44",
     "status": "ai-reviewed"
   },
   "parameter_optimization.md": {
@@ -255,7 +255,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "6a33f761bbab5a7069127da21e4d9c676f56d38f7cabd6df6d905a9c33581466",
+    "sha256": "bb1871f6993e1a8657d55e72110163446e171d7adfe022bb9e5b518408724e0e",
     "status": "ai-reviewed"
   },
   "reference_curves.md": {
@@ -273,10 +273,10 @@
     "status": "ai-reviewed"
   },
   "saving_and_loading_networks.md": {
-    "date": "2026-12-25",
+    "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "afc2f56e06f16af014bbb6ef352077fad2f496afb801d6f59cd93f2ba374ab68",
+    "sha256": "e852465f8389c762cac26ad389bca5e951e0a766ccbdf20c63ec4fcbba45e2e2",
     "status": "ai-reviewed"
   },
   "wormlike_chain.md": {

@@ -881,9 +881,9 @@ marker and is still compiled.
 | 858 | `text` | Correlator | 3 | — | [docs/manual/correlator.md](/manual/correlator.md) |
 | 859 | `text` | Creating fits | 4 | — | [docs/manual/creating_fits.md](/manual/creating_fits.md) |
 | 860 | `python` | From the console | 2 | compiled | [docs/manual/creating_fits.md](/manual/creating_fits.md) |
-| 861 | `text` | With the Read data dock | 4 | — | [docs/manual/data_import.md](/manual/data_import.md) |
+| 861 | `text` | With the Read data dock | 5 | — | [docs/manual/data_import.md](/manual/data_import.md) |
 | 862 | `text` | With the Read data dock | 3 | — | [docs/manual/data_import.md](/manual/data_import.md) |
-| 863 | `text` | VV and VH decays | 3 | — | [docs/manual/data_import.md](/manual/data_import.md) |
+| 863 | `text` | VV and VH decays | 5 | — | [docs/manual/data_import.md](/manual/data_import.md) |
 | 864 | `text` | Working with the list | 3 | — | [docs/manual/data_import.md](/manual/data_import.md) |
 | 865 | `text` | Working with the list | 3 | — | [docs/manual/data_import.md](/manual/data_import.md) |
 | 866 | `python` | From the console | 7 | compiled | [docs/manual/data_import.md](/manual/data_import.md) |
