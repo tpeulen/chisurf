@@ -348,6 +348,17 @@ def test_picked_images_open_their_folder_listing_exactly_them(photon_folder):
     assert not hasattr(model, "on_drop")
 
 
+def test_a_picked_image_without_photons_is_named(photon_folder):
+    """A TIFF of another image tool: the line says which file, and what the list shows instead."""
+    (photon_folder / "map.tif").write_bytes(b"II*\x00")
+    model = model_on(photon_folder)
+    model.open_files([str(photon_folder / "map.tif")])
+    listed = len(model.file_entries())
+    assert listed and model.status_line == (
+        f"map.tif is not a photon file. Listed are the photon files of its folder: {listed}."
+    )
+
+
 def test_every_toolbar_action_is_drawn():
     from emtk.testing import RecordingPainter
 

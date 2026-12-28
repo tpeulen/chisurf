@@ -26,6 +26,7 @@ from chisurf.core.fluorescence.excitation import (
     format_ranges,
     windows_message,
 )
+from chisurf.core.support.messages import short_address
 from chisurf.plugins.microscopy.imaging_emtk.model_base import EmtkModelMixin
 
 from .client import TTTRImageBrowserClient
@@ -200,7 +201,11 @@ class ImageBrowserModel(EmtkModelMixin, ImageBrowserViewModel, WindowsPreflightM
             self.notify("folder")
             self.select_file(str(picked[0]["path"]))
         else:
-            self.status_line = "The picked images are not photon files this browser lists."
+            name = short_address(paths[0])
+            self.status_line = (
+                f"{name} is not a photon file. Listed are the photon files of its folder: "
+                f"{len(self._files)}."
+            )
 
     def apply_pipeline_context(self, payload: dict) -> None:
         """The imaging hub's current source: open the folder that holds it and select it."""
