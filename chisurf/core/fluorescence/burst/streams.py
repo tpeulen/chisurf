@@ -25,6 +25,7 @@ engine applies them in the measurement's channels (:func:`ranges_in_data`).
 
 from __future__ import annotations
 
+import re
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
@@ -309,13 +310,29 @@ def window_warnings(
     Returns
     -------
     list of str
-        Empty when every measurement fits or nothing is gated. The line names the measurement
-        when there is more than one.
+        Empty when every measurement fits or nothing is gated. See :func:`one_line_per_problem`
+        for more than one measurement.
     """
     checks = window_checks(tttrs, windows or {}, detectors) if checks is None else checks
-    out: list[str] = []
-    for key, check in checks.items():
-        message = windows_message(check)
-        if message:
-            out.append(message if len(checks) == 1 else f"{Path(str(key)).name}: {message}")
+    messages = {key: windows_message(check) for key, check in checks.items()}
+    return one_line_per_problem({k: m for k, m in messages.items() if m}, len(checks))
+
+
+def one_line_per_problem(messages: Mapping[Any, str], total: int) -> list[str]:
+    """The *messages* of *total* measurements, once each when they differ in their numbers only.
+
+    A run of ten files with one wrong gate says so once, with the numbers of the first file.
+    A problem of one file among several begins with that file's name.
+    """
+    alike: dict[str, list] = {}
+    for key, message in messages.items():
+        alike.setdefault(re.sub(r"\d[\d.,]*", "#", message), []).append(key)
+    out = []
+    for keys in alike.values():
+        name, message = Path(str(keys[0])).name, messages[keys[0]]
+        if len(keys) > 1:
+            message += f" ({len(keys)} of {total} files; the numbers are those of {name}.)"
+        elif total > 1:
+            message = f"{name}: {message}"
+        out.append(message)
     return out

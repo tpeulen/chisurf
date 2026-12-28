@@ -687,6 +687,9 @@ Corrected calculations. A result computed before differs by the amount given.
   *count_rate* already did so). A Photon-HDF5 file with one group per spot (`/photon_data0`, …) is
   refused with the groups named; it opened as an empty measurement.
 
+- MFD Prepare names a wrong detector gate once, with the number of files that have it, not once per
+  file. Beside files already loaded, the tools say "The workspace has no … yet" instead of "No … yet".
+
 - Global View saves networks as `.graphml` (it wrote GraphML into a `.gml` file, which other
   programs take for another format) and opens both. An `experiment_configs.yaml` left in the
   settings folder, which is not read any more, is named in the log at the start.

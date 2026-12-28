@@ -701,7 +701,10 @@ class WorkspaceInputMixin:
             if found and tuple(found[1].kinds) == ("setup",):
                 return "None saved. A settings file dropped on the ChiSurf window is listed here."
             what = described(found[1], " or ") if found else "data"
-            return f"No {what} yet: drop the files on the ChiSurf window, or use File, Add data…"
+            return (
+                f"The workspace has no {what} yet: drop the files on the ChiSurf window, "
+                "or use File, Add data…"
+            )
         if found and found[1].many:
             return "Select the rows to work on, then press Use selected."
         return "Click a row to work on it."
