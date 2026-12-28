@@ -560,28 +560,6 @@ def captioned(draw: Callable[..., Any], label: str, *args: Any, group: str = "",
     return draw(f"##{label}", *args, **kwargs)
 
 
-def without_actions(spec: dict, names: Sequence[str]) -> dict:
-    """*spec* without the buttons of *names*: a tool shown as a step of a workflow leaves out what the
-    workflow's own header offers (example, guide, help)."""
-
-    def kept(sections: Sequence[dict]) -> list[dict]:
-        out = []
-        for section in sections:
-            section = dict(section)
-            if "buttons" in section:
-                section["buttons"] = [b for b in section["buttons"] if b.get("action") not in names]
-                if not section["buttons"]:
-                    continue
-            if "sections" in section:
-                section["sections"] = kept(section["sections"])
-                if not section["sections"]:
-                    continue
-            out.append(section)
-        return out
-
-    return {**spec, "sections": kept(spec.get("sections", ()))}
-
-
 def _shown(caption: str) -> str:
     """A field caption as the form draws it: its words translated, its padding kept."""
     text = str(caption)
@@ -631,8 +609,8 @@ def tool_header(
     app
         The tool's window. ``show_help()`` and ``start_guide()`` are called (else
         ``help_window.show()`` and ``tour.start()``), ``remember(name)`` gets the rectangles (else
-        ``item_rects``) and ``track(name)`` the presses (else ``_used`` or
-        ``tour.notify_used``).
+        ``item_rects``) and ``track(name)`` the presses (else ``_used``,
+        ``used`` or ``tour.notify_used``).
     example : callable, optional
         Loads the built-in example.
     example_tip : str, optional
@@ -649,6 +627,7 @@ def tool_header(
     track = (
         getattr(app, "track", None)
         or getattr(app, "_used", None)
+        or getattr(app, "used", None)
         or getattr(tour, "notify_used", None)
     )
     show_help = (
@@ -678,6 +657,39 @@ def tool_header(
         entry("example", "load_example", example, example_tip, enabled)
     if separator:
         im.separator()
+
+
+def explain_greyed(spec: dict, model: Any) -> str:
+    """Give each greyed button of *spec* its reason as tooltip; returns the first button's reason.
+
+    ``model.disabled_reason(action)`` says what an action still needs, as an instruction ("Press Run
+    first."), or ``""`` when it can be used. Call it before the form is drawn, every frame.
+
+    Parameters
+    ----------
+    spec : dict
+        A section, panel or form of a view spec; the ``description`` of its buttons is replaced
+        while they are greyed.
+    model : object
+        The form's model, with ``disabled_reason(name) -> str``.
+
+    Returns
+    -------
+    str
+        The translated reason of the first button (a tool's main action), for the status line of an
+        empty window; ``""`` when it can be pressed.
+    """
+    first = None
+    stack = [spec]
+    while stack:
+        section = stack.pop()
+        stack.extend(reversed(section.get("sections") or []))
+        for button in section.get("buttons") or []:
+            reason = model.disabled_reason(str(button.get("action", "")))
+            usual = button.setdefault("usual_description", button.get("description", ""))
+            button["description"] = tr(reason) if reason else usual
+            first = reason if first is None else first
+    return tr(first) if first else ""
 
 
 def row_roles(buttons: Sequence[dict]) -> list[str | None]:
@@ -747,6 +759,7 @@ def button_row(
 
 
 __all__ = [
+    "explain_greyed",
     "ACTIONS",
     "Action",
     "DANGER_VERBS",

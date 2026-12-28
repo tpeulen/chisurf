@@ -33,3 +33,11 @@ def test_a_missing_file_is_named_without_the_error_number(tmp_path):
         (tmp_path / "gone.ptu").read_bytes()
     except OSError as error:
         assert plain_message(error) == f"No such file or directory: {tmp_path / 'gone.ptu'}"
+
+
+def test_a_status_line_says_error_once_and_names_a_program_mistake():
+    from chisurf.core.support.messages import error_line
+
+    assert error_line(ValueError("Pick two files.")) == "Error: Pick two files."
+    assert error_line("ValueError: Pick two files.") == "Error: Pick two files."
+    assert error_line(KeyError("dt")) == "Unexpected error (KeyError: 'dt')"

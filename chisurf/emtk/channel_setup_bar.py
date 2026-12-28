@@ -14,6 +14,8 @@ import copy
 import threading
 from typing import TYPE_CHECKING, Any
 
+from chisurf.core.support.messages import error_line
+
 if TYPE_CHECKING:
     from chisurf.emtk.background_build import _FinishedThread
 
@@ -120,7 +122,7 @@ class SetupToolbar:
                 if name and name in self.definition.setups:
                     self.select(name, remember=False)
         except Exception as exc:  # the store is unreachable: keep working on the definition
-            self._say(f"Error: {exc}")
+            self._say(error_line(exc))
 
     def reload_async(self, open_last: bool = False) -> None:
         """:meth:`reload` with the store read on a worker thread; :meth:`poll` adopts the result.
@@ -198,7 +200,7 @@ class SetupToolbar:
             try:
                 self.definition.remember_last_used(name)
             except Exception as exc:
-                self._say(f"Error: {exc}")
+                self._say(error_line(exc))
 
     def select_public(self, value: bool) -> None:
         """Mark the working definition public; it is stored by the next Save."""
@@ -216,7 +218,7 @@ class SetupToolbar:
         try:
             count = self.definition.apply_calibration(label)
         except Exception as exc:
-            self._say(f"Error: {exc}")
+            self._say(error_line(exc))
             return
         self._say(f"Applied the calibration of {label} to {count} detector(s).")
 

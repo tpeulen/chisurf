@@ -38,3 +38,9 @@ def plain_message(error: BaseException | str) -> str:
         return text
     detail = f"{type(error).__name__}: {text}" if text else type(error).__name__
     return f"Unexpected error ({detail})"
+
+
+def error_line(error: BaseException | str) -> str:
+    """:func:`plain_message` as a status line: ``Error: <sentence>``, a program's mistake as it is."""
+    text = plain_message(error)
+    return text if text.startswith("Unexpected error") else f"Error: {text}"

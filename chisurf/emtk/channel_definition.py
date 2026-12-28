@@ -83,7 +83,6 @@ Ranges are typed as start:end, several separated by commas or semicolons (0:10;2
 Use Read, then Plot: the micro-time decay of your data is shown with your PIE windows and detector ranges overlaid, so you can confirm the ranges cover the intended part of the decay before saving the setup.""")
 
 BLUE = (110, 165, 240, 255)
-RED_BUTTON = ((170, 40, 40, 220), (210, 60, 60, 255), (240, 80, 80, 255))
 #: Column and cell geometry of the label / field grids.
 FIELD_W = 170.0
 NUMBER_W = 120.0
@@ -979,13 +978,11 @@ class ChannelDefinitionWidget:
         im.end_disabled()
         if not self.is_visible("help"):
             return
-        place(self._width("?") + 8.0)
-        for col, rgba in zip((Col.BUTTON, Col.BUTTON_HOVERED, Col.BUTTON_ACTIVE), RED_BUTTON):
-            im.push_style_color(col, rgba)
-        if im.button(tr("?") + "##page_help"):
+        label = "❓  " + tr("Setup help")
+        place(self._width(label))
+        if im.button(label + "##page_help"):
             self.help_window.show()
             self._used("page_help")
-        im.pop_style_color(3)
         self._item(
             "page_help",
             tr(
