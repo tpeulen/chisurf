@@ -24,7 +24,7 @@ from chisurf.core.fluorescence.decay import (
 from chisurf.core.support.messages import plain_message
 
 from ..api import FilterResult, compute_filters, synthetic_component_decay
-from .decay_io import load_vector
+from .decay_io import load_vector, no_photons_message, routing_channels
 
 if TYPE_CHECKING:
     from .model import Component, Detectors
@@ -773,52 +773,32 @@ class ScientificOperations:
         cache_key = self._get_cache_key(paths, chs)
         if cache_key in self._decay_cache:
             return self._decay_cache[cache_key].copy()
-        routing_channels = set()
-        if chs:
-            for ch_name in chs:
-                if ch_name.startswith("routing_"):
-                    try:
-                        routing_channels.add(int(ch_name.split("_")[1]))
-                    except Exception:
-                        pass
-                elif self._detector_settings:
-                    det_config = self._detector_settings.get("detectors", {}).get(ch_name, {})
-                    det_chs = det_config.get("chs", [])
-                    routing_channels.update(det_chs)
         max_size = 0
         all_histograms = []
+        present: set[int] = set()
+        channels: list[int] = []
         for path in paths:
             ext = path.suffix.lower()
             if ext in (".spc", ".ptu", ".ht3", ".tttr"):
                 routing_hists = self._load_routing_channels(path)
-                if routing_channels:
-                    combined = None
-                    for rch in routing_channels:
-                        if rch in routing_hists:
-                            if combined is None:
-                                combined = routing_hists[rch].copy()
-                            else:
-                                combined += routing_hists[rch]
-                    if combined is not None:
-                        all_histograms.append(combined)
-                        max_size = max(max_size, combined.size)
+                present.update(routing_hists)
+                if chs:
+                    channels = routing_channels(chs, self._detector_settings)
+                    chosen = [routing_hists[c] for c in channels if c in routing_hists]
                 else:
-                    combined = None
-                    for hist in routing_hists.values():
-                        if combined is None:
-                            combined = hist.copy()
-                        else:
-                            combined += hist
-                    if combined is not None:
-                        all_histograms.append(combined)
-                        max_size = max(max_size, combined.size)
+                    chosen = list(routing_hists.values())
+                if chosen:
+                    all_histograms.append(np.sum(chosen, axis=0))
+                    max_size = max(max_size, all_histograms[-1].size)
             else:
                 vec = load_vector(path, chs=chs, detector_settings=self._detector_settings)
                 all_histograms.append(vec)
                 max_size = max(max_size, vec.size)
         if max_size == 0 or not all_histograms:
-            logging.warning(f"No valid histogram data loaded for paths: {[p.name for p in paths]}")
-            return np.zeros(4096, dtype=np.float64)
+            names = ", ".join(p.name for p in paths)
+            if chs and present:
+                raise ValueError(f"{names}: {no_photons_message(chs, channels, sorted(present))}")
+            raise ValueError(f"{names}: no photon in the file.")
         summed = np.zeros(max_size, dtype=np.float64)
         for hist in all_histograms:
             if hist.size < max_size:
