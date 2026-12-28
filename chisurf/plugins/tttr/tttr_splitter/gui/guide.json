@@ -9,7 +9,7 @@
         "text": "<b>Load example</b> generates a deterministic demonstration stream (two detectors, plenty of photons) in the settings cache and selects it as the input.",
         "target": "load_example",
         "await": {
-            "hint": "Press <b>🧪 Load example</b>."
+            "hint": "Press <b>Load example</b>."
         }
     },
     {

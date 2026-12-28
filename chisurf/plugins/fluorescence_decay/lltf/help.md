@@ -27,7 +27,7 @@ the decay it was fitted to.
 2. **Background** — the mean of the last `average_window` channels, as a start.
 3. **IRF shift** — a grid scan over `irf_time_shift_scan_range`, refined by the
    fit.
-4. **Number of components** — only with *Find Optimal Number of Lifetimes*.
+4. **Number of components** — only with **Find Optimal**.
 
 Everything except the four fitting options on the panel lives in the **Config
 File**; **Edit…** opens it.

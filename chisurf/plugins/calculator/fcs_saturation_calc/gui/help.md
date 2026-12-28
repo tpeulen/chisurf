@@ -99,8 +99,8 @@ is not an approximation — with no excitation there is no populated scheme.
 * **State diagram** — the scheme as circles and arrows (dark transitions
   orange, excitation pink) with the rate on each arrow. Edit the rates by
   double-clicking a cell of the *K_dark* / *K_exc* tables on the left;
-  **Load scheme** / **Save scheme** read and write schemes as JSON (a dropped
-  `.json` file is loaded too). The *Optics and measurement* table under the
+  **Save scheme** writes the scheme to a JSON file. To read one, drop the file on
+  the ChiSurf window and pick it in the **Scheme** list. The *Optics and measurement* table under the
   diagram holds P, λ, ε, the beam waists, D, N, the offset and the background.
 * **Info** — the summary above: the peak focal rate, G(0), V_eff/V₀, the
   relaxation times of the scheme and the apparent diffusion time.

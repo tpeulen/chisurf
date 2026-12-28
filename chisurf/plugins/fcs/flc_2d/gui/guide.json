@@ -13,7 +13,7 @@
         "name": "load_example"
       },
       "await": {
-        "hint": "Press <b>🧪 Load example</b> to generate the demo stream."
+        "hint": "Press <b>Load example</b> to generate the demo stream."
       }
     },
     {

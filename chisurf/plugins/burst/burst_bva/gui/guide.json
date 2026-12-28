@@ -32,12 +32,12 @@
     },
     {
       "title": "Run it",
-      "text": "Every burst is read, sliced and scored off the GUI thread; <b>⏹</b> stops it. The result is written as a <code>bv4/</code> companion beside the burst tables, one row per burst, so the browser and ndX can gate on it.<br/><br/><i>Auto update</i> re-runs whenever a setting changes. On a large folder, turn it off while you set things up.",
+      "text": "Every burst is read, sliced and scored off the GUI thread; <b>Stop</b> ends it. The result is written as a <code>bv4/</code> companion beside the burst tables, one row per burst, so the browser and ndX can gate on it.<br/><br/><i>Auto update</i> re-runs whenever a setting changes. On a large folder, turn it off while you set things up.",
       "target": {
         "name": "run"
       },
       "await": {
-        "hint": "Press the <b>run</b> button."
+        "hint": "Press <b>Run</b>."
       }
     },
     {

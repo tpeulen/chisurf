@@ -28,7 +28,7 @@
     },
     {
       "title": "Noise, decoding and seed",
-      "text": "<b>Covariance type</b>: one noise width for all states, or one for each. Take one for all unless the detector gives a reason for more.<br/><b>Decode</b>: how each bin is given a state. The most likely path suits one trace; for the share of time in a state use the probabilities.<br/><b>Seed</b>: fit again with another value. Only a result that stays the same is reliable.",
+      "text": "<b>Covariance</b>: one noise width for all states, or one for each. Take one for all unless the detector gives a reason for more.<br/><b>Decode</b>: how each bin is given a state. The most likely path suits one trace; for the share of time in a state use the probabilities.<br/><b>Seed</b>: fit again with another value. Only a result that stays the same is reliable.",
       "target": {
         "attr": "covariance_type"
       }

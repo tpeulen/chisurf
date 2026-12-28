@@ -49,12 +49,12 @@
     },
     {
       "title": "Run it",
-      "text": "A real measurement takes minutes; the window stays usable and <b>⏹</b> stops the calculation.<br/><br/>The result is a column beside the burst table, one value per burst. The Burst Browser and ndX can select bursts by it.",
+      "text": "A real measurement takes minutes; the window stays usable and <b>Stop</b> ends the calculation.<br/><br/>The result is a column beside the burst table, one value per burst. The Burst Browser and ndX can select bursts by it.",
       "target": {
         "name": "run"
       },
       "await": {
-        "hint": "Press the <b>run</b> button."
+        "hint": "Press <b>Run</b>."
       }
     },
     {

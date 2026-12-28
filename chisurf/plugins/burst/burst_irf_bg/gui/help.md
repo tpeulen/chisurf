@@ -11,7 +11,7 @@ The photon files in which the bursts were searched, and the detector setup.
 1. Check the [detectors](chisurf:tool/burst_irf_bg#irf_bg_channels).
 2. Pick the [photon files](chisurf:tool/burst_irf_bg#workspace_input_rows) and press **Use selected**.
 3. Set what counts as a [burst](chisurf:tool/burst_irf_bg#min_photons) and is left out.
-4. Press [Extract](chisurf:tool/burst_irf_bg#irf_bg_run).
+4. Press [Compute](chisurf:tool/burst_irf_bg#irf_bg_run).
 5. Check the [response](chisurf:tool/burst_irf_bg#IRF%20%28non-burst%20scatter%29) and the [rates](chisurf:tool/burst_irf_bg#irf_bg_results).
 
 ## What is in the non-burst stream

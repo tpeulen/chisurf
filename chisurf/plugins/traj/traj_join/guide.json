@@ -10,7 +10,7 @@
       "title": "Start with the example",
       "text": "<b>Load example</b> fills the rows with the trajectory this tool ships with (894 frames of T4 lysozyme from an NMSim run) and runs the tool on it, so you see a result before you pick your own files.",
       "target": {"name": "load_example"},
-      "await": {"hint": "Press <b>🧪 Load example</b>."}
+      "await": {"hint": "Press <b>Load example</b>."}
     },
     {
       "title": "The first trajectory",

@@ -10,7 +10,7 @@
       "title": "Start with a stack whose answer you know",
       "text": "<b>Load example</b> writes an object band-limited to 0.15 cycles/px under independent noise and measures it, so the resolution the tool reports can be checked against the band limit.",
       "target": {"name": "load_example"},
-      "await": {"hint": "Press <b>🧪 Load example</b>."}
+      "await": {"hint": "Press <b>Load example</b>."}
     },
     {
       "title": "Load the acquisition",

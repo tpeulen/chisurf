@@ -1,5 +1,5 @@
 {
-  "_comment": "Guided tour of the emtk burst-MLE app. Targets are keys the app records: add_files, detector, auto, window_start, decay, toolAction_run, distribution. The Auto and Fit steps wait for the real press.",
+  "_comment": "Guided tour of the emtk burst-MLE app. Targets are keys the app records: add_files, detector, auto, window_start, decay, toolAction_run, results. The Auto and Fit steps wait for the real press.",
   "steps": [
     {
       "title": "One lifetime per burst",
@@ -87,7 +87,7 @@
     },
     {
       "title": "Fit the bursts",
-      "text": "Fits every burst of every file and detector in worker processes. The histogram then shows the lifetimes of all bursts and the table their medians.",
+      "text": "Fits every burst of every file and detector in worker processes. The table <b>Lifetime table</b> then lists the number of bursts and their median and mean lifetime.",
       "target": {
         "name": "toolAction_run"
       },

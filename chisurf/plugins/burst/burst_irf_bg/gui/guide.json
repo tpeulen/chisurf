@@ -37,7 +37,7 @@
         "key": "irf_bg_run"
       },
       "await": {
-        "hint": "Press the <b>Extract</b> button."
+        "hint": "Press <b>Compute</b>."
       }
     },
     {
