@@ -14,6 +14,9 @@ from pathlib import Path
 from chisurf.plugins.fcs.flc_2d.gui.model import FlcModel
 
 STEM = "flc_2d_demo"
+#: The duration the *Simulator* panel shows when the tool opens; the sidecar states it with the other
+#: defaults (_sim_parameters). A typed duration is simulated as typed.
+DEMO = {"sim_time_s": 10.0}
 
 
 def demo_folder() -> Path:

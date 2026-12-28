@@ -90038,6 +90038,18 @@ s (κ): structure parameter (z0 / w0)</source>
             <translation>Lors de l'exécution du MEM-1D, balayer la position de montée de la FRI et moyenner les distributions autour de l'optimum ; cela réduit l'erreur systématique due à la position temporelle de la FRI.</translation>
         </message>
         <message>
+            <source>With a dye that rotates about as slowly as it emits (Alexa 647: 1 ns each), G may still be 2 to 3 % too large.</source>
+            <translation>Avec un colorant qui tourne à peu près aussi lentement qu'il émet (Alexa 647 : 1 ns chacun), G peut encore être trop grand de 2 à 3 %.</translation>
+        </message>
+        <message>
+            <source>No reference dyes: the MMFDB database in the settings was not found.</source>
+            <translation>Pas de colorants de référence : la base MMFDB des réglages est introuvable.</translation>
+        </message>
+        <message>
+            <source>The ± of a single peak depends on ν: up to 2.7 times the scatter between repeated decays at ν = 0.01, down to 0.6 times at ν = 0.00001.</source>
+            <translation>Le ± d'un pic isolé dépend de ν : jusqu'à 2,7 fois la dispersion entre déclins répétés pour ν = 0,01, et seulement 0,6 fois pour ν = 0,00001.</translation>
+        </message>
+        <message>
             <source>Acquisition time of the stream that Load example simulates (s). A longer one has more photons and takes longer.</source>
             <translation>Temps d'acquisition du flux simulé par « Charger l’exemple » (s). Un flux plus long a plus de photons et prend plus de temps.</translation>
         </message>
@@ -90048,6 +90060,14 @@ s (κ): structure parameter (z0 / w0)</source>
         <message>
             <source>0:4095</source>
             <translation>0:4095</translation>
+        </message>
+        <message>
+            <source>e.g. 0:100;200:300</source>
+            <translation>p. ex. 0:100;200:300</translation>
+        </message>
+        <message>
+            <source>e.g. 50:150;250:350</source>
+            <translation>p. ex. 50:150;250:350</translation>
         </message>
     </context>
     <context>

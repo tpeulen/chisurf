@@ -43,10 +43,12 @@ inter-photon filter on (max gap 20 000 ticks, 0.27 ms at the 13.5 ns clock):
 only the photons of bursts went into the decays.
 ```
 
-1. **Photon files** — **Files…**, **Folder…** or **Database…**; tick the files
-   to sum. **Burst selections (BID/BUR)** restricts the photons to the bursts a
-   burst search wrote.
-2. **Detector** or **Parallel** / **Perpendicular** — the routing channels of
+1. **Photon streams** — the table lists the photon streams of the Datasets
+   workspace. Files enter it by a drop on the ChiSurf window or with **File →
+   Add data…**. Select the rows and press **Use selected**; then tick the
+   files to sum. **Burst selections (.pto)** restricts the photons to the
+   bursts of a burst run.
+2. **Detector** or **VV** / **VH** — the routing channels of
    the two polarization channels; untick **Polarization resolved** for one
    decay of all listed channels.
 3. **Excitation window** — a micro-time gate from the detector setup (PIE), or
@@ -61,9 +63,12 @@ only the photons of bursts went into the decays.
    keeps the opposite, the photons between bursts, which gives a background
    decay from the same measurement. The last selected photon is always dropped,
    because it has no successor to test.
-6. **▶ Compute**, then **Save** or **Transfer to ChiSurf** (the decay becomes a
-   dataset, ready for a lifetime fit). **G-Factor** and the **VV / VH shifts**
-   build the combined VV + 2G·VH curve; **Polarization** picks what is saved.
+6. **▶ Compute**, then **Save** or **Export dataset to Workspace** (the decay
+   becomes a dataset, ready for a lifetime fit). **G-Factor**, **VV shift
+   (channels)** and **VH shift (channels)** build the combined VV + 2G·VH
+   curve; **Polarization** picks what is saved. **Output** is the file that
+   **Save** writes; it is named after the first file and the channels and lies
+   beside that file.
 
 ## Correlate
 
@@ -73,7 +78,7 @@ only the photons of bursts went into the decays.
 
 The FCS **Correlator** step on the bundled simulated measurement (**Load example**
 at the top left of the tool; molecules cross the focus in about 0.25 ms):
-detectors 0 × 1, three splits, `laurence`. The three split curves agree and
+detectors 0 × 1, three splits, *Laurence*. The three split curves agree and
 fall to $G = 1$ after the crossing time.
 ```
 
@@ -84,18 +89,18 @@ steps; in **4. Correlator**:
    detectors into one stream), or a pair from **FCS Preset**. Different
    detectors give a cross-correlation, which carries no afterpulsing and no
    dead-time hole ({ref}`concept-fcs-photon-correlation`). **Micro times A**, **Micro times B**
-   restrict each stream to micro-time windows (`0-100;200-300`), the PIE way.
+   restrict each stream to micro-time windows (`0:100;200:300`), the PIE way.
 2. **Bins per cascade** and **Cascades** — bins per cascade $B$ and number of cascades. The
    longest lag is about $B\,2^{\,n_\text{casc}}$ ticks: $9 \times 2^{20}$ ticks of
    13.5 ns is 127 ms. It should stay well below one split's duration.
 3. **Splits** — the measurement is cut into this many equal pieces, each is
    correlated; the merger averages them and takes the errors from their spread.
-4. **Method** — the tttrlib algorithm:
-   * `laurence` — pair counting with the symmetric normalization, which removes
+4. **Method** — the tttrlib algorithm (in a script the same names in small letters):
+   * *Laurence* — pair counting with the symmetric normalization, which removes
      the long-lag upturn when the intensity drifts {cite}`laurence2006` (the
      default);
-   * `wahl` — multiple-tau on the time tags {cite}`wahl2003`;
-   * `felekyan` — the variant of {cite}`felekyan2005`, with its own lag axis.
+   * *Wahl* — multiple-tau on the time tags {cite}`wahl2003`;
+   * *Felekyan* — the variant of {cite}`felekyan2005`, with its own lag axis.
 5. **Use the micro times** and **Micro-time binning** — correlate on the combined macro/micro clock, the
    micro-times first divided by **Micro-time binning**; the lag step becomes one TAC
    channel. Use it only when the macro clock is the laser period.
@@ -131,7 +136,7 @@ lag, so its amplitude is $G(0) - 1 \approx 1/N$. Check:
 
 * **A long-lag level above 1**, or a curve that has not flattened by the
   longest lag, means drift, bleaching or aggregates on the timescale of a split.
-  Try `laurence`, fewer splits, or a cleaner stretch of the file.
+  Try *Laurence*, fewer splits, or a cleaner stretch of the file.
 * **A rise at 0.1–10 µs that disappears in the cross-correlation** of two
   detectors is afterpulsing, not triplet.
 * **Scatter at short lag** reflects few photon pairs per bin. It averages down
@@ -140,7 +145,7 @@ lag, so its amplitude is $G(0) - 1 \approx 1/N$. Check:
 ## Where the curves go next
 
 A decay is fitted with a lifetime model ({doc}`10_lifetime_anisotropy_fitting`)
-after **Transfer to ChiSurf**; a merged correlation curve with an FCS model
+after **Export dataset to Workspace**; a merged correlation curve with an FCS model
 ({doc}`09_diffusion_fcs`).
 
 ## From a script

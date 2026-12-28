@@ -64,9 +64,11 @@ folder. Generation replaces the queued inputs, leaves saved setups/data
 intact, and does not start computation. Press **Compute** yourself; the
 **Guide** waits for these real button clicks.
 
-**Files…**, **Folder…** (recursive) and **Database…** (the MMFDB object store) fill the *Photon files* list; you can
-also drop files on the window. Untick a file to leave it out; **All**, **None**, **Remove** (the selected row) and
-**Clear** act on the list, and a right-click on a row removes it. Headerless SPC files need their subtype in **TTTR
+The table under **Photon streams** lists the photon streams of the Datasets workspace: TTTR files, or the streams
+of a `.pto` container. Files enter the workspace by a drop on the ChiSurf window or with **File → Add data…**. Select
+the rows and press **Use selected**; *Open in…* on a dataset, or dragging it onto this window, does the same. The
+streams then stand in the list below the table. Untick one to leave it out; **All**, **None**, **Remove** (the
+selected row) and **Clear** act on the list, and a right-click on a row removes it. Headerless SPC files need their subtype in **TTTR
 format** (e.g. SPC-130), otherwise Compute says so. The *Burst selections* header unfolds the list of burst runs
 (`m000.pto/<run>`); **Find TTTR** queues the container that embeds their photons -- as one stream, because a burst
 search counts the photons of all the container's streams in one sequence -- else looks up to four folders above for
@@ -75,18 +77,19 @@ the photon files they were made on.
 **From ndX.** A gated population (say the FRET bursts at 0.3 < S < 0.75) comes here with **Send selection to →
 TCSPC decay** in ndX: the tool opens on the container with only the gated bursts and computes at once, without
 auto-saving. See {doc}`47_ndxplorer_bridges` (figure there). A µs-ALEX container's micro-time is the folded
-alternation phase, counted in macro ticks, so **dt** is the macro tick (12.5 ns), also for containers whose header
+alternation phase, counted in macro ticks, so **Channel width (ns)** is the macro tick (12.5 ns), also for containers whose header
 still carries the 1 s default the ALEX conversion wrote before 2026-11-16.
 
 ## 3. Detector, channels and gates
 
 Define the detectors in the **Detector definition** tab (or load a saved setup), then choose **Detector**: its
-interleaved routing channels fill *Parallel* and *Perpendicular* (editable, comma-separated) and its G-factor fills
+interleaved routing channels fill *VV* and *VH* (editable, comma-separated) and its G-factor fills
 **G-Factor**. Untick **Polarization resolved** for one unpolarized stream. **Excitation window** keeps one gate,
-**Binning** groups bins. **dt** is the time step the reader of the file reports; typing a value keeps it (**Manual time step**). **VV
-shift** and **VH shift** pad or clip a histogram to line the two decays up.
+**Binning** groups bins. **Channel width (ns)** is the time step the reader of the file reports; typing a value keeps it
+(**Manual time step**). **VV shift (channels)** and **VH shift (channels)** pad or clip a histogram to line the two
+decays up.
 
-The displayed **dt** is the output step in ns/bin. For the measured file
+The displayed **Channel width (ns)** is the output step in ns/bin. For the measured file
 `BH_SPC132.spc` the reader reports **3.2958984375 ps/bin**, or **0.0032958984375 ns/bin**
 at binning one. This SPC file carries no header with the time step: the value is
 not a calibration of the instrument. The time step of the reader is kept unless a saved setup

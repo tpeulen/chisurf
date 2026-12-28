@@ -17,8 +17,8 @@ A **fit** is a dataset together with a model. You make it in the **Datasets** do
 ```{figure} figures/main_datasets_fits.png
 :width: 100%
 
-The **Datasets** dock: four datasets of the IBH sample above, two fits below, **Model** and **Add fit**
-between them. The fit windows are on the right.
+The **Datasets** dock: the four datasets of the IBH sample in the upper list, two fits in the lower
+one, **Model** and **Add fit** below both. The fit windows are on the right.
 ```
 
 A dataset group gives one fit with a member for each dataset. Click a row of the fit list to bring its

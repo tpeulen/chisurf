@@ -89900,6 +89900,18 @@ s (κ): structure parameter (z0 / w0)</source>
             <translation>Beim Ausführen des 1D-MEM die Anstiegsposition der IRF abtasten und die Verteilungen um das Optimum mitteln; das verringert den systematischen Fehler aus der zeitlichen Lage der IRF.</translation>
         </message>
         <message>
+            <source>With a dye that rotates about as slowly as it emits (Alexa 647: 1 ns each), G may still be 2 to 3 % too large.</source>
+            <translation>Bei einem Farbstoff, der etwa so langsam rotiert, wie er emittiert (Alexa 647: je 1 ns), kann G noch 2 bis 3 % zu groß sein.</translation>
+        </message>
+        <message>
+            <source>No reference dyes: the MMFDB database in the settings was not found.</source>
+            <translation>Keine Referenzfarbstoffe: Die MMFDB-Datenbank der Einstellungen wurde nicht gefunden.</translation>
+        </message>
+        <message>
+            <source>The ± of a single peak depends on ν: up to 2.7 times the scatter between repeated decays at ν = 0.01, down to 0.6 times at ν = 0.00001.</source>
+            <translation>Das ± eines einzelnen Maximums hängt von ν ab: bei ν = 0,01 bis zum 2,7-Fachen der Streuung zwischen wiederholten Zerfällen, bei ν = 0,00001 bis hinab zum 0,6-Fachen.</translation>
+        </message>
+        <message>
             <source>Acquisition time of the stream that Load example simulates (s). A longer one has more photons and takes longer.</source>
             <translation>Aufnahmezeit des Photonenstroms, den „Beispiel laden“ simuliert (s). Ein längerer hat mehr Photonen und dauert länger.</translation>
         </message>
@@ -89910,6 +89922,14 @@ s (κ): structure parameter (z0 / w0)</source>
         <message>
             <source>0:4095</source>
             <translation>0:4095</translation>
+        </message>
+        <message>
+            <source>e.g. 0:100;200:300</source>
+            <translation>z. B. 0:100;200:300</translation>
+        </message>
+        <message>
+            <source>e.g. 50:150;250:350</source>
+            <translation>z. B. 50:150;250:350</translation>
         </message>
     </context>
     <context>

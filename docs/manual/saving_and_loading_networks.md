@@ -7,7 +7,7 @@ tags: [manual, fitting, global-analysis, plugins]
 
 # Saving and loading networks
 
-The Global View displays all fits of the current ChiSurf session. **Save…** in its toolbar writes the network -- every parameter with its value and fixed flag, and the links -- to a GraphML file. The file starts like this:
+The Global View displays all fits of the current ChiSurf session. **Save** in its toolbar writes the network -- every parameter with its value and fixed flag, and the links -- to a GraphML file. The file starts like this:
 
 ```xml
 <?xml version='1.0' encoding='utf-8'?>

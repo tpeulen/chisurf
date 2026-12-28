@@ -18,7 +18,8 @@ The two-channel example, cut into six pieces.
 
 1. Pick the two channels **A** and **B** from the channel definitions, or type detector numbers into
    **Channels A** and **Channels B**. The same channel twice gives an autocorrelation. **Micro times A**
-   and **Micro times B** restrict each to micro-time windows, for example `0-100;200-300`.
+   and **Micro times B** restrict each to micro-time windows, for example `0:100;200:300`; the end of a
+   range is not in it.
 2. Set the lag times: **Bins per cascade** and the number of **Cascades**. Each cascade doubles the width of
    the bins.
 3. Set **Splits**, the number of pieces. Each piece must be much longer than the longest lag time you want
