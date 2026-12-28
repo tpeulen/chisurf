@@ -189,7 +189,8 @@ def background_counts(b: Bursts) -> dict[str, np.ndarray]:
 
 
 def corrections(b: Bursts, factors: dict, auto: bool, subtract_background: bool = True):
-    """Accurate E/S (tttrlib) and the factors used; auto-calibrated on request.
+    """Accurate E/S (tttrlib), the factors used, and the names of those the data did not determine
+    (auto-calibrated on request; the rest keeps the value in *factors*).
 
     The background is subtracted burst by burst (:func:`background_counts`,
     the out-of-burst rate times the burst duration) before anything else, so
@@ -202,8 +203,9 @@ def corrections(b: Bursts, factors: dict, auto: bool, subtract_background: bool 
     import tttrlib  # noqa: PLC0415
 
     if b.n == 0:
-        return None, factors
-    factors = dict(factors)
+        return None, factors, []
+    # what neither the caller nor the measurement gives stays neutral (cw: gamma, beta, delta)
+    factors = {"gamma": 1.0, "alpha": 0.0, "delta": 0.0, "beta": 1.0, **factors}
     # tttrlib's bg_* is one count for every burst; durations differ, so the
     # per-burst background is taken off the counts here instead.
     factors.update(bg_dd=0.0, bg_da=0.0, bg_aa=0.0)
@@ -214,12 +216,16 @@ def corrections(b: Bursts, factors: dict, auto: bool, subtract_background: bool 
     }
     if "AA" in b.counts:
         cols["i_aa"] = np.asarray(b.counts["AA"], float) - bg.get("AA", 0.0)
+    names = ("gamma", "alpha", "delta", "beta")
+    kept = list(names) if auto else []
     if auto and "i_aa" in cols:
-        cal = tttrlib.auto_calibrate(cols)
-        got = cal.get("factors", cal) if isinstance(cal, dict) else {}
-        for k in ("gamma", "alpha", "delta", "beta"):
-            if k in got and np.isfinite(got[k]):
-                factors[k] = float(got[k])
+        # a factor without its population (alpha: donor-only bursts, delta: acceptor-only bursts)
+        # stays at the value it starts from, and the others are found with that value
+        cal = tttrlib.auto_calibrate(cols, constants={k: float(factors[k]) for k in names})
+        for k in names:
+            if cal["estimated"].get(k) and np.isfinite(cal["factors"][k]):
+                factors[k] = float(cal["factors"][k])
+                kept.remove(k)
     elif auto:
         do = b.E < 0.15
         if do.sum() >= 20:
@@ -231,12 +237,13 @@ def corrections(b: Bursts, factors: dict, auto: bool, subtract_background: bool 
             )
             if np.isfinite(alpha):
                 factors["alpha"] = alpha
+                kept.remove("alpha")
     res = tttrlib.accurate_fret(cols["i_dd"], cols["i_da"], cols.get("i_aa"), factors=factors)
     corrected = {
         "E": pack(np.asarray(res["E"], float)),
         "S": None if res.get("S") is None else pack(np.asarray(res["S"], float)),
     }
-    return corrected, {k: factors[k] for k in ("gamma", "alpha", "delta", "beta")}
+    return corrected, {k: factors[k] for k in names}, kept
 
 
 def _measurement(report, key, path, scenario, redetect):
@@ -346,10 +353,12 @@ def analyse(
     )
     report(0.78, "quality checks")
     qc = run_qc(data, exp, bursts, v_eff_fl=float(v_eff_fl))
-    corrected, used = None, dict(factors or {})
+    corrected, used, kept = None, dict(factors or {}), []
     if correct:
         report(0.86, "FRET corrections")
-        corrected, used = corrections(bursts, factors or {}, auto_calibrate, subtract_background)
+        corrected, used, kept = corrections(
+            bursts, factors or {}, auto_calibrate, subtract_background
+        )
     report(0.93, "time trace")
     tr = trace(data, exp, bursts)
     report(1.0, "done")
@@ -360,6 +369,7 @@ def analyse(
         "qc": qc_to_dict(qc),
         "corrected": corrected,
         "factors": used,
+        "factors_kept": kept,
         "trace": tr,
         "micro": entry["micro"],
         "file_mounted": mounted,
@@ -384,10 +394,12 @@ def _analyse_large(
     detected, exp, bursts, fine, micro = analyse_chunked(report, path, burst_settings, exp_in)
     report(0.92, "quality checks")
     qc = run_qc(None, exp, bursts, v_eff_fl=float(v_eff_fl), trace=one_second_trace(fine))
-    corrected, used = None, dict(factors or {})
+    corrected, used, kept = None, dict(factors or {}), []
     if correct:
         report(0.95, "FRET corrections")
-        corrected, used = corrections(bursts, factors or {}, auto_calibrate, subtract_background)
+        corrected, used, kept = corrections(
+            bursts, factors or {}, auto_calibrate, subtract_background
+        )
     spans = (
         np.stack([bursts.t_start, bursts.t_start + bursts.duration], axis=1)
         if bursts.n
@@ -406,6 +418,7 @@ def _analyse_large(
         "qc": qc_to_dict(qc),
         "corrected": corrected,
         "factors": used,
+        "factors_kept": kept,
         "trace": tr,
         "micro": {str(c): {"edges": pack(e), "counts": pack(h)} for c, (e, h) in micro.items()},
         "chunked": True,
