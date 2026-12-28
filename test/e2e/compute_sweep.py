@@ -28,6 +28,7 @@ from test.e2e.usability_rules import (
     REPEATABLE,
     STRICT,
     header_captions,
+    is_stop,
     usability_findings,
 )
 
@@ -94,9 +95,12 @@ class _Watch(logging.Handler):
 
 
 def _animating(driver):
-    """Whether the tool asks for frames by itself, as it does while a worker runs."""
+    """Whether a worker runs: the tool asks for frames by itself, or says that it is busy (one that
+    looks again every tenth of a second does not animate)."""
+    from chisurf.emtk.busy_overlay import busy_state
+
     animating = getattr(driver.app, "animating", None)
-    return bool(callable(animating) and animating())
+    return bool(callable(animating) and animating()) or busy_state(driver.app) is not None
 
 
 def _wait(driver, seconds, always_animated=False):
@@ -382,6 +386,12 @@ def compute(harness, plugin_id, result, png_path):
         finally:
             picture.unlink(missing_ok=True)
 
+    def stop_in_view():
+        """Whether the window itself offers a Stop now (a workflow's *Run remaining* turns into one)."""
+        recorder.rows.clear()
+        driver.frame()
+        return any(r.get("enabled", True) and is_stop(r) for r in recorder.rows)
+
     def press(row, where):
         """Click one control, wait for its job, judge the window."""
         result.update(phase="compute", current_control=where)
@@ -391,7 +401,7 @@ def compute(harness, plugin_id, result, png_path):
         driver.click(row["rect"])
         ran = bool(job_gate.active() or _animating(driver))
         work_shown = busy_state(app)
-        if work_shown is not None and work_shown.stop is None:
+        if work_shown is not None and work_shown.stop is None and not stop_in_view():
             result.setdefault("usability", []).append(f"{where}: no stop: the job cannot be ended")
         if not _wait(driver, JOB_TIMEOUT, before):
             result["errors"].append(

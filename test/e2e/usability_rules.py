@@ -55,6 +55,11 @@ _COMPUTE = re.compile(
 )
 
 
+def is_stop(row: dict) -> bool:
+    """Whether a recorded control ends a job: Stop, Abort or Cancel."""
+    return bool(_STOP.search(str(row.get("label"))))
+
+
 def caption(row: dict) -> str:
     """The caption of a control without its id, its picture and its spaces."""
     text = str(row.get("label") or "").split("##", 1)[0]
@@ -153,7 +158,9 @@ def usability_findings(texts, rows, size, *, state: str = "", at_rest: bool = Tr
     head: dict[str, list] = {}
     for row, part in buttons:
         if part and caption(row) in HEADER:
-            head.setdefault(caption(row), []).append(part)
+            places = head.setdefault(caption(row), [])
+            if part not in places:  # one button recorded by two wrapped calls is one button
+                places.append(part)
     for name, parts in head.items():
         if min(part[1] for part in parts) > HEADER_HEIGHT:
             found.append(("header", f"{name} at y = {min(part[1] for part in parts):.0f}"))

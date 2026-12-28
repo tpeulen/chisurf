@@ -64,6 +64,11 @@ def test_help_and_guide_are_at_the_top_and_there_once():
     assert _rules(rows=twice) == [("twice", "Help x 2")]
 
 
+def test_one_button_recorded_twice_is_one_button():
+    help_ = _button("❓ Help", x=4, y=2)
+    assert _rules(rows=[help_, dict(help_)]) == []
+
+
 def test_a_short_caption_does_not_get_a_button_across_the_window():
     assert _rules(rows=[_button("Run", w=900)]) == [("stretched", "Run: 900 px")]
 
