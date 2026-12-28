@@ -27,7 +27,8 @@ from typing import Any
 
 import numpy as np
 
-#: A maximum counts when it rises above the minimum beside it by this part of the highest one.
+#: A maximum counts when it rises above the minimum beside it by this part of the highest one,
+#: in amplitude or in photons.
 PEAK_PROMINENCE = 0.05
 #: Rise of chi^2 with one maximum in the place of two above which they are two peaks. For decays
 #: of one lifetime or distance peak (width 0.05 to 1.3 ns, 6 Angstrom; 1e5 and 1.5e6 photons) the
@@ -88,7 +89,7 @@ def covariance(result: Mapping[str, Any], columns: np.ndarray | None = None) -> 
 
 def _one_maximum(design: np.ndarray, target: np.ndarray, span: slice, start: int) -> float:
     """Lowest chi^2 of the distributions with one maximum in *span*, free outside of it."""
-    from scipy.optimize import nnls
+    from chisurf.core.math.numerics import nnls
 
     bins = design.shape[1]
 
@@ -114,6 +115,28 @@ def _one_maximum(design: np.ndarray, target: np.ndarray, span: slice, start: int
         found.update((top, chi2(top)) for top in new)
 
 
+def _maxima(p: np.ndarray, rise: np.ndarray) -> list[int]:
+    """Positions of the maxima of *p* that stand out by at least *rise* there; beyond its ends *p*
+    is 0.
+
+    A maximum stands out by its height above the higher of the two minima that separate it from
+    higher ground on either side (its prominence). Of a flat top the middle counts.
+    """
+    padded = np.concatenate(([0.0], p, [0.0]))
+    first = np.flatnonzero(np.diff(padded, prepend=np.nan) != 0.0)  # of every run of equal values
+    level = padded[first]
+    found = []
+    for k in np.flatnonzero((level[1:-1] > level[:-2]) & (level[1:-1] > level[2:])) + 1:
+        higher = np.flatnonzero(level > level[k])
+        left, right = higher[higher < k], higher[higher > k]
+        before = level[left[-1] if left.size else 0 : k].min()
+        after = level[k + 1 : right[0] if right.size else None].min()
+        top = int(first[k] + first[k + 1] - 1) // 2 - 1
+        if level[k] - max(before, after) >= rise[top]:
+            found.append(top)
+    return found
+
+
 def peaks(result: Mapping[str, Any], columns: np.ndarray | None = None) -> list[slice]:
     """The ranges of the peaks that the data ask for, cut at the lowest point between two.
 
@@ -122,19 +145,17 @@ def peaks(result: Mapping[str, Any], columns: np.ndarray | None = None) -> list[
     chi^2 is higher by more than :data:`PEAK_CHI2` than that of the best distribution. The test
     does not depend on ``nu``.
     """
-    from scipy.optimize import nnls
-    from scipy.signal import find_peaks
+    from chisurf.core.math.numerics import nnls
 
     p = np.asarray(result["p"], dtype=float)
     if not p.size or not p.max() > 0.0:
         return []
-    padded = np.concatenate(([0.0], p, [0.0]))
-    tops = [int(top) - 1 for top in find_peaks(padded, prominence=PEAK_PROMINENCE * p.max())[0]]
-
-    def cut() -> list[int]:
-        inner = [int(a + np.argmin(p[a : b + 1])) for a, b in zip(tops[:-1], tops[1:])]
-        return [0, *inner, p.size]
-
+    # In amplitude alone a spike at the shortest lifetimes, which holds no photons, hides the rest.
+    photons = np.sum(np.asarray(result["Fi"], dtype=float).T * result["sigma"], axis=1)
+    highest = np.minimum(p.max(), (p * photons).max() / np.maximum(photons, 1e-300))
+    tops = _maxima(p, PEAK_PROMINENCE * highest)
+    inner = [int(a + np.argmin(p[a : b + 1])) for a, b in zip(tops[:-1], tops[1:])]
+    cuts = [0, *inner, p.size]
     if len(tops) > 1:
         sigma = np.asarray(result["sigma"], dtype=float)
         target = (np.asarray(result["y"], dtype=float) - result["fit_additive"]) / sigma
@@ -147,7 +168,6 @@ def peaks(result: Mapping[str, Any], columns: np.ndarray | None = None) -> list[
         # A decay the model does not describe asks for more: its misfit is the unit.
         limit = PEAK_CHI2 * max(1.0, (rest + best) / max(target.size - p.size, 1))
         while len(tops) > 1:
-            cuts = cut()
             gains = [
                 _one_maximum(r, reduced, slice(cuts[k], cuts[k + 2]), tops[k]) - best
                 for k in range(len(tops) - 1)
@@ -156,7 +176,7 @@ def peaks(result: Mapping[str, Any], columns: np.ndarray | None = None) -> list[
             if gains[k] > limit:
                 break
             tops.pop(k if p[tops[k]] < p[tops[k + 1]] else k + 1)
-    cuts = cut()
+            cuts.pop(k + 1)  # their minimum goes, however deep: the other cuts stay where they are
     return [slice(a, b) for a, b in zip(cuts[:-1], cuts[1:])]
 
 

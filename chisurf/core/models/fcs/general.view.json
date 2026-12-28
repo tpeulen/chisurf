@@ -149,7 +149,7 @@
           "collapsible": false
         }
       ],
-      "description": "Photophysical bunching terms (triplet, blinking): amplitude and relaxation time (ms) each."
+      "description": "Photophysical bunching terms (triplet, blinking): amplitude and relaxation time (ms) each. N then counts the molecules that are not in the dark state; the total number is N / (1 - amplitude)."
     },
     {
       "type": "panel",

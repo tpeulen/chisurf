@@ -285,6 +285,14 @@ explicitly. An archive cannot choose an arbitrary module to import: reader
 types are allowlisted and model/experiment construction uses trusted or
 explicitly registered types.
 
+Results: only what held when the project was saved is written (see *What a fit says about its own
+result* in [Fitting](/subsystems/fitting.md)): error bars, the scan, the chain and the remarks of
+the last run (`run`: parameters at a bound, undetermined parameters, an early stop). On loading
+the models are computed first, then the results are marked as current and χ² is recorded from the
+restored curve, not read from the file. Bounds hold through save, load and a later change of the
+model's structure (`test_chosen_bounds_hold_through_runs_and_changes_of_the_model`). The models a
+mixture reads are stored as references to fits and restored before the first evaluation.
+
 ## Publication and restoration
 
 Capture verifies a detached reconstruction and scientific/model predictions

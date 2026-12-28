@@ -14,6 +14,7 @@ pytest.importorskip("tttrlib")
 import tttrlib
 from click.testing import CliRunner
 
+from chisurf.core.data import DataCurve
 from chisurf.core.experiments.globalfit import GlobalFitSetup
 from chisurf.core.fluorescence.fcs.filtered import calc_ffcs_filters
 from chisurf.plugins.fcs.fcs_correlator.cli import cli
@@ -179,3 +180,25 @@ def test_a_command_that_cannot_work_says_why(mixture, tmp_path):
         result = CliRunner().invoke(cli, [str(mixture), *out, *options])
         assert result.exit_code != 0 and words in result.output, result.output
     assert not (tmp_path / "x.cor").exists()
+
+
+def test_two_species_in_the_maximum_entropy_distribution():
+    """40 % diffuse in 0.05 ms and 60 % in 3 ms; the entropy pulls the slow time 3 % down."""
+    x, s = np.logspace(-4, 3, 180), 5.0  # ms
+    y = 1.0 + 0.5 * sum(
+        share / (1.0 + x / td) / np.sqrt(1.0 + x / td / s**2)
+        for share, td in ((0.4, 0.05), (0.6, 3.0))
+    )
+    error = np.full(x.size, 0.005)
+    y = y + np.random.default_rng(3).normal(0.0, error)
+    program = Program()
+    fit = program.fit(program.add("FCS", DataCurve(x=x, y=y, ey=error, name="two")), "FCS MaxEnt")
+    program.parameters(fit)["s"].value = s
+    assert program.run(fit)["chi2r"] < 1.4
+    share, td = program.model(fit).maxent_tauD_distribution
+    fast = td < 0.4
+    assert share.sum() == pytest.approx(0.5, rel=0.02)
+    assert share[fast].sum() / share.sum() == pytest.approx(0.4, abs=0.03)  # 12 runs: 0.007
+    for part, time, tolerance in ((fast, 0.05, 0.012), (~fast, 3.0, 0.4)):
+        mean = np.exp((share * np.log(td))[part].sum() / share[part].sum())
+        assert mean == pytest.approx(time, abs=tolerance)

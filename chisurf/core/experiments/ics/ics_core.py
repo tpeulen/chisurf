@@ -20,6 +20,7 @@ try:
 except Exception:  # pragma: no cover - optional at import time
     tttrlib = None
 
+from chisurf.core.fitting.repeats import MIN_REPEATS
 from chisurf.core.roi import ROI, as_mask
 
 from .data import IcsCarpet, IcsSettings
@@ -162,6 +163,11 @@ def _correlate(
 _CHUNK_BYTES = 128 * 2**20
 
 
+#: Most parts a stack is divided into for the error bars of a fit, and the most memory for them.
+_MAX_PARTS = 50
+_MAX_PARTS_BYTES = 32 * 1024**2
+
+
 def compute_ics_carpet(
     images: np.ndarray,
     settings: IcsSettings | None = None,
@@ -283,6 +289,15 @@ def compute_ics_carpet(
     chunk = max(1, _CHUNK_BYTES // (8 * 5 * ny * nx))
 
     lags = [int(d) for d in settings.frame_lags] or [0]
+    counts = [len(pairs) for pairs in (frame_pairs(n_frames, d) for d in lags) if pairs]
+    room = _MAX_PARTS_BYTES // max(1, 4 * len(counts) * ny * nx)
+    # Parts of (nearly) the same number of frames: they count alike in the scatter. Longer than the
+    # longest frame lag where the stack allows it: molecules seen again join neighbouring parts.
+    fewest = min(counts, default=0)
+    length = max(1, -(-fewest // min(_MAX_PARTS, max(MIN_REPEATS, room))))
+    length = max(length, min(max(lags) + 1, fewest // MIN_REPEATS))
+    n_parts = fewest // length
+    parts: list[np.ndarray] = []
     maps: list[np.ndarray] = []
     errors: list[np.ndarray] = []
     realised: list[int] = []
@@ -293,6 +308,8 @@ def compute_ics_carpet(
             continue
         # The mean and the scatter over the frame pairs, updated chunk by chunk.
         n, mean, scatter = 0, np.zeros((ny, nx)), np.zeros((ny, nx))
+        part_of = np.arange(len(pairs)) * n_parts // len(pairs)  # consecutive pairs, equal shares
+        pieces = np.zeros((n_parts if n_parts >= MIN_REPEATS else 0, ny, nx))
         for start in range(0, len(pairs), chunk):
             part = pairs[start : start + chunk]
             first = stack[[a for a, _ in part]]
@@ -302,6 +319,8 @@ def compute_ics_carpet(
                 both = np.concatenate([first, stack[[b for _, b in part]]])
                 raw = _correlate(both, [(k, k + len(part)) for k in range(len(part))], periodic)
             raw /= norm
+            if len(pieces):
+                np.add.at(pieces, part_of[start : start + len(part)], raw)
             m_part, k = raw.mean(axis=0), len(part)
             scatter += ((raw - m_part) ** 2).sum(axis=0) + (m_part - mean) ** 2 * n * k / (n + k)
             mean += (m_part - mean) * k / (n + k)
@@ -309,6 +328,10 @@ def compute_ics_carpet(
         # a single pair has no scatter: zero, as for a single segment of a pCF
         err = np.sqrt(scatter / (n - 1) / n) if n > 1 else np.zeros_like(mean)
         mean[empty], err[empty] = 0.0, np.inf
+        if n_parts >= MIN_REPEATS:
+            pieces /= np.bincount(part_of, minlength=n_parts)[:, None, None]
+            pieces[:, empty] = 0.0
+            parts.append(pieces.astype(np.float32))
         maps.append(mean)
         errors.append(err)
         realised.append(d)
@@ -319,11 +342,13 @@ def compute_ics_carpet(
     correlation = np.asarray(maps, dtype=float)
     error = np.asarray(errors, dtype=float)
 
+    split = np.stack(parts, axis=1) if parts else None
     if not use_fftshift:
         # The grids follow the maps: every consumer pairs a carpet element with the lag at the same
         # index -- zero_lag_index, the TICS decay, lag_time_grid and the model fit.
         correlation = np.fft.ifftshift(correlation, axes=(1, 2))
         error = np.fft.ifftshift(error, axes=(1, 2))
+        split = None if split is None else np.fft.ifftshift(split, axes=(2, 3))
         line_shift = np.fft.ifftshift(line_shift)
         pixel_shift = np.fft.ifftshift(pixel_shift)
 
@@ -344,4 +369,5 @@ def compute_ics_carpet(
         frame_lags=np.asarray(realised, dtype=int),
         timing=timing,
         meta=meta,
+        parts=split,
     )

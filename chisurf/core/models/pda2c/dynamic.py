@@ -65,7 +65,6 @@ from functools import lru_cache
 
 import numpy as np
 import tttrlib
-from scipy.special import i0e, i1e, roots_legendre
 
 import chisurf as cs
 import chisurf.core.fluorescence
@@ -73,6 +72,7 @@ import chisurf.core.models.fret_parameters
 from chisurf.core.fitting.parameter import FittingParameter, FittingParameterGroup
 from chisurf.core.fluorescence.general import distance_to_fret_efficiency
 from chisurf.core.math.functions.distributions import normal_distribution
+from chisurf.core.math.special import i0e, i1e
 from chisurf.core.models.model import ModelCurve
 from chisurf.core.models.pda2c.common import (
     Pda2cModelMixin,
@@ -228,7 +228,7 @@ def two_state_occupation_quadrature(p1: float, k_ex: float, n_nodes: int = 1024)
 @lru_cache(maxsize=16)
 def _legendre(n: int) -> tuple[np.ndarray, np.ndarray]:
     """Return the Gauss-Legendre nodes and weights on ``[-1, 1]``."""
-    return roots_legendre(n)
+    return np.polynomial.legendre.leggauss(n)
 
 
 class Pda2cDynamicTwoStateModel(Pda2cModelMixin, ModelCurve):
