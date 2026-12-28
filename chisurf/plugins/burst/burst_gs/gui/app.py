@@ -316,7 +316,12 @@ class BurstGsGui:
         if self._section("Kinetic Model Settings", im.TreeNodeFlags.DEFAULT_OPEN):
             draw_sections(
                 self._group(
-                    "n_states", "initial_rate", "fix_efficiencies", "method", "max_iterations"
+                    "n_states",
+                    "initial_rate",
+                    "efficiencies",
+                    "fix_efficiencies",
+                    "method",
+                    "max_iterations",
                 ),
                 target,
                 form,
