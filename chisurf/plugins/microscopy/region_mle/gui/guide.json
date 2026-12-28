@@ -49,7 +49,7 @@
     },
     {
       "title": "Fit the regions",
-      "text": "<b>Run</b> fits the photons of each region with one lifetime. The window stays usable; the <b>Regions</b> table fills when the fit has ended.",
+      "text": "<b>Run</b> fits the photons of each region with one lifetime. The window stays usable; the <b>Regions</b> tab shows the lifetimes when the fit has ended.",
       "target": {
         "action": "Run"
       },
