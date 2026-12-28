@@ -49,8 +49,7 @@
         "key": "file",
         "representations": [
           "photons"
-        ],
-        "example": "chisurf.plugins.microscopy.example_data:lifetime_scan"
+        ]
       }
     }
   ]

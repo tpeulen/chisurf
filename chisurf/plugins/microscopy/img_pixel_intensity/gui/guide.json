@@ -7,13 +7,20 @@
       "target": {}
     },
     {
-      "title": "Choose the photon file",
-      "text": "A PTU or HT3 file with line and frame markers: the scanner geometry is read from its header. Your own data: drop it on the ChiSurf window, then pick it in the <b>Input</b> section (the Datasets workspace).",
+      "title": "Start with an example",
+      "text": "<b>Load example</b> writes a small simulated scan (a photon file with line and frame markers), selects it and computes its maps. The left half of the image decays with 1.5 ns, the right half with 3.5 ns; both halves are equally bright, so the intensity shows only photon noise.",
       "target": {
-        "name": "workspace_input_rows"
+        "name": "load_example"
       },
       "await": {
-        "hint": "Press <b>Load example</b>, or pick your own photon file in the <b>Input</b> section. Nothing is computed until you press Run."
+        "hint": "Press <b>Load example</b>."
+      }
+    },
+    {
+      "title": "Your own photon file",
+      "text": "A PTU or HT3 file with line and frame markers: the size of the image is read from its header. Drop it on the ChiSurf window, then click its row here.",
+      "target": {
+        "name": "workspace_input_rows"
       }
     },
     {
@@ -25,13 +32,10 @@
     },
     {
       "title": "Compute the maps",
-      "text": "Run reads the photons and fills one image per window in the background. When neither the file nor the windows changed since the last run nothing is recomputed.",
+      "text": "The example ran by itself. For your own file, or after a change of the settings, press <b>Run</b>: it reads the photons in the background and computes one set of maps for each detector window. The windows are defined in the <b>Detectors</b> tab.",
       "target": {
         "name": "run",
         "action": "Run"
-      },
-      "await": {
-        "hint": "Press <b>Run</b> and wait until the status line is empty."
       }
     },
     {

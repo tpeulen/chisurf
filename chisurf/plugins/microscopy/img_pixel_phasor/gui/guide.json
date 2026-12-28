@@ -7,13 +7,20 @@
       "target": {}
     },
     {
-      "title": "Choose the photon file",
-      "text": "A PTU or HT3 file with line and frame markers. Your own data: drop it on the ChiSurf window, then pick it in the <b>Input</b> section (the Datasets workspace).",
+      "title": "Start with an example",
+      "text": "<b>Load example</b> writes a small simulated scan (a photon file with line and frame markers), selects it and computes its maps. The left half of the image decays with 1.5 ns, the right half with 3.5 ns. Its instrument response is set too.",
       "target": {
-        "name": "workspace_input_rows"
+        "name": "load_example"
       },
       "await": {
-        "hint": "Press <b>Load example</b>, or pick your own photon file in the <b>Input</b> section. Nothing is computed until you press Run."
+        "hint": "Press <b>Load example</b>."
+      }
+    },
+    {
+      "title": "Your own photon file",
+      "text": "A PTU or HT3 file with line and frame markers: the size of the image is read from its header. Drop it on the ChiSurf window, then click its row here.",
+      "target": {
+        "name": "workspace_input_rows"
       }
     },
     {
@@ -25,25 +32,22 @@
     },
     {
       "title": "Compute",
-      "text": "Run computes one phasor map per detector window in the background. A calibrated phasor needs the instrument response: <b>IRF reference</b> takes it per window (inside the Imaging Tools pipeline it comes from the IRF & BG step).",
+      "text": "The example ran by itself. For your own file, or after a change of the settings, press <b>Run</b>: it reads the photons in the background and computes one set of maps for each detector window. The windows are defined in the <b>Detectors</b> tab.",
       "target": {
         "name": "run",
         "action": "Run"
-      },
-      "await": {
-        "hint": "Press <b>Run</b> and wait until the status line is empty."
       }
     },
     {
       "title": "The phasor plot",
-      "text": "Every pixel is a point; the colour is how many fall in a bin. The semicircle is the universal circle. Add an ellipse or polygon <b>cursor</b> in the list below the settings and drag its handles round a cluster.",
+      "text": "Every pixel is a point; the colour says how many fall together. Decays with one lifetime lie on the semicircle. The example gives two spots on it: at g = 0.65, s = 0.48 (1.5 ns) and at g = 0.25, s = 0.43 (3.5 ns).<br/><br/>Open <b>Analysis regions</b> below the settings, add an ellipse or a polygon (a cursor) and drag its handles round one spot.",
       "target": {
         "title": "Phasor plot"
       }
     },
     {
       "title": "Back to the image",
-      "text": "The <b>Selected</b> tab shows the intensity of the pixels inside the cursors: the image gated by lifetime. <b>Invert</b> selects everything outside a cursor.",
+      "text": "The <b>Selected</b> tab shows the intensity of the pixels inside the cursors. With the cursor round one spot of the example, one half of the image stays. <b>Invert</b> selects everything outside a cursor.",
       "target": {
         "title": "Selected"
       }

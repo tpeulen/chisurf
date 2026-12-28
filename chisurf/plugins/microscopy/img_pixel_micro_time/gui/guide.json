@@ -7,13 +7,20 @@
       "target": {}
     },
     {
-      "title": "Choose the photon file",
-      "text": "A PTU or HT3 file with line and frame markers. Your own data: drop it on the ChiSurf window, then pick it in the <b>Input</b> section (the Datasets workspace).",
+      "title": "Start with an example",
+      "text": "<b>Load example</b> writes a small simulated scan (a photon file with line and frame markers), selects it and computes its maps. The left half of the image decays with 1.5 ns, the right half with 3.5 ns.",
       "target": {
-        "name": "workspace_input_rows"
+        "name": "load_example"
       },
       "await": {
-        "hint": "Press <b>Load example</b>, or pick your own photon file in the <b>Input</b> section. Nothing is computed until you press Run."
+        "hint": "Press <b>Load example</b>."
+      }
+    },
+    {
+      "title": "Your own photon file",
+      "text": "A PTU or HT3 file with line and frame markers: the size of the image is read from its header. Drop it on the ChiSurf window, then click its row here.",
+      "target": {
+        "name": "workspace_input_rows"
       }
     },
     {
@@ -25,18 +32,15 @@
     },
     {
       "title": "Compute",
-      "text": "Run reads the photons and fills one set of maps per detector window in the background; the <b>Detectors</b> tab is the Setup tool's editor for the windows.",
+      "text": "The example ran by itself. For your own file, or after a change of the settings, press <b>Run</b>: it reads the photons in the background and computes one set of maps for each detector window. The windows are defined in the <b>Detectors</b> tab.",
       "target": {
         "name": "run",
         "action": "Run"
-      },
-      "await": {
-        "hint": "Press <b>Run</b> and wait until the status line is empty."
       }
     },
     {
       "title": "The mean micro-time map",
-      "text": "Short mean times (dark) are quenched or fast-decaying regions, long ones slow decays. Compare it with the intensity: a dim pixel may have a perfectly good lifetime.",
+      "text": "Short mean times (dark) are fast decays, long ones slow decays. In the example the left half is at 3.0 ns and the right half at 4.5 ns: lifetime plus the 1.5 ns at which the pulse arrives, and a little less where the end of the decay is cut off.<br/><br/>The intensity is equal in both halves. A dim pixel can have the same lifetime as a bright one.",
       "target": {
         "title": "Mean micro-time (ns)"
       }

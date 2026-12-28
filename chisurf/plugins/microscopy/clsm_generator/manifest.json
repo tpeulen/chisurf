@@ -47,8 +47,7 @@
           "intensity"
         ],
         "many": false,
-        "key": "intensity",
-        "example": "chisurf.plugins.microscopy.clsm_generator.workspace_example:intensity"
+        "key": "intensity"
       }
     },
     {
@@ -67,8 +66,7 @@
           "intensity"
         ],
         "many": true,
-        "key": "lifetimes",
-        "example": "chisurf.plugins.microscopy.clsm_generator.workspace_example:lifetimes"
+        "key": "lifetimes"
       }
     },
     {

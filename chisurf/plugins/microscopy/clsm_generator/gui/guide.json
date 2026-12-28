@@ -1,23 +1,31 @@
 {
   "steps": [
     {
-      "title": "Load brightness",
-      "text": "Choose a TIFF, NPY or NPZ intensity image. Pixel values determine relative brightness.",
+      "title": "What this tool makes",
+      "text": "It simulates the photons a confocal microscope would record while it scans a sample you define: one map of the brightness and one map of the lifetime for each detector. The result is a photon file with line and frame markers. An analysis of it can be checked against the maps you put in."
+    },
+    {
+      "title": "Start with an example",
+      "text": "<b>Load example</b> takes a brightness map and a lifetime map in ns: a disc of 3.5 ns with a brighter spot of 1.5 ns.",
       "target": {
-        "name": "Intensity image"
+        "name": "load_example"
       },
       "await": {
-        "hint": "Press <b>Load example</b> under <b>Intensity map</b>, or pick your own map there."
+        "hint": "Press <b>Load example</b>."
       }
     },
     {
-      "title": "Assign detectors",
-      "text": "Add one lifetime map in ns per detector. All maps must match the intensity shape; their list order assigns the detector routing.",
+      "title": "The brightness map",
+      "text": "A TIFF, NPY or NPZ image. The value of a pixel is its brightness relative to the others. For your own map, drop it on the ChiSurf window, then pick it here.",
+      "target": {
+        "name": "Intensity image"
+      }
+    },
+    {
+      "title": "The lifetime maps",
+      "text": "One map in ns for each detector, with as many pixels as the brightness map. The order in the list below gives the number of the detector.",
       "target": {
         "name": "Add lifetime maps"
-      },
-      "await": {
-        "hint": "Press <b>Load example</b> under <b>Lifetime maps</b>, or select your own maps and press <b>Use selected</b>."
       }
     },
     {

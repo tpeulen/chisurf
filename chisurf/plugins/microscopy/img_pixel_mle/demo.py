@@ -25,7 +25,7 @@ STEM = "mle_demo"
 IRF_STEM = "mle_demo_irf"
 #: The simulation, in one place so the help text, the guide and the tests agree.
 DEMO: dict[str, Any] = {
-    "version": 1,
+    "version": 2,
     "seed": 20261010,
     "n_pixel": 24,
     "n_frames": 6,
@@ -93,13 +93,17 @@ def _image_stream():
     micro = np.asarray(scan.micro_times).astype(np.uint16).copy()
     channel = np.asarray(scan.routing_channels).astype(np.int8).copy()
     micro[photon], channel[photon] = _micro_and_channel(rng, tau_per_photon)
+    # The macro clock ticks once per laser pulse, as in a real T3 file: the phasor tool reads the
+    # modulation frequency from it (a tick of half a pixel dwell gave 0.1 MHz, every phasor at (1, 0)).
+    period_s = c["n_micro"] * c["micro_resolution_ns"] * 1e-9
+    pulses = round(0.5 * c["pixel_dwell_s"] / period_s)
     stream = tttrlib.TTTR(
-        np.asarray(scan.macro_times, dtype=np.uint64),
+        np.asarray(scan.macro_times, dtype=np.uint64) * pulses,
         micro,
         channel,
         np.asarray(scan.event_types, dtype=np.int8),
     )
-    _timing(stream.header, 0.5 * c["pixel_dwell_s"])
+    _timing(stream.header, period_s)
     for name, value in (
         ("ImgHdr_LineStart", 1),
         ("ImgHdr_LineStop", 2),
