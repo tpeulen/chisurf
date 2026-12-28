@@ -16,7 +16,13 @@ from tttrlib import setup_channel_map
 from chisurf.core.cli.support import DidYouMeanGroup
 from chisurf.core.data_io.detector_setups import load_detector_setups
 from chisurf.core.fluorescence.excitation import windows_message
-from chisurf.plugins.tttr.tttr_count_rate_analysis.counting import count_photons, window_check
+from chisurf.plugins.tttr.tttr_count_rate_analysis.counting import (
+    count_photons,
+    measurement_time,
+    rate_message,
+    reading_of,
+    window_check,
+)
 
 
 def calculate_count_rates(
@@ -59,6 +65,9 @@ def calculate_count_rates(
     measurement_times = {}
 
     from chisurf.plugins.core.formats.photon_views import photons_only
+    from chisurf.plugins.core.formats.staging import open_tttr
+
+    reading, clock = reading_of(setup)
 
     # Process each file
     for file_idx, file_path in enumerate(tttr_files):
@@ -69,23 +78,19 @@ def calculate_count_rates(
 
         try:
             # Load TTTR file
-            tttr = photons_only(tttrlib.TTTR(file_path))
+            tttr = photons_only(open_tttr(file_path, **reading))
             if setup is not None and warnings is not None:
                 line = windows_message(window_check(tttr, setup))
                 if line:
                     warnings.append(f"{os.path.basename(file_path)}: {line}")
 
-            # Get macro time resolution (in seconds)
-            header = tttr.header
-            macro_time_resolution = header.macro_time_resolution
-
             # Calculate count rates for each channel
             file_count_rates = {}
             file_n_photons = {}
-            measurement_time = tttr.macro_times[-1] * macro_time_resolution  # in seconds
+            duration = measurement_time(tttr, clock)  # in seconds
 
             # Store measurement time for this file
-            measurement_times[file_path] = measurement_time
+            measurement_times[file_path] = duration
 
             file_channels = channels
             if setup is not None and tttrlib.setup_micro_time_resolution(setup):
@@ -108,8 +113,8 @@ def calculate_count_rates(
                     n_photons_channel = count_photons(micro, channel_info)
                     channel_n_photons.append(n_photons_channel)
 
-                    if measurement_time > 0:
-                        count_rate = n_photons_channel / measurement_time  # in Hz
+                    if duration > 0:
+                        count_rate = n_photons_channel / duration  # in Hz
                         channel_count_rates.append(count_rate)
 
                 # Store average count rate and total photons for this channel
@@ -120,13 +125,17 @@ def calculate_count_rates(
                     file_count_rates[channel_name] = 0.0
                     file_n_photons[channel_name] = 0
 
+            line = rate_message(file_count_rates)
+            if line and warnings is not None:
+                warnings.append(f"{os.path.basename(file_path)}: {line}")
+
             # Store count rates and photon counts for this file
             count_rates[file_path] = file_count_rates
             n_photons[file_path] = file_n_photons
 
             if verbose:
                 click.echo(
-                    f"  Processed {os.path.basename(file_path)}: {measurement_time:.2f}s, {sum(file_n_photons.values())} photons"
+                    f"  Processed {os.path.basename(file_path)}: {duration:.2f}s, {sum(file_n_photons.values())} photons"
                 )
 
         except Exception as e:

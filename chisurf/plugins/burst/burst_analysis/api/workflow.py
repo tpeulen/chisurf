@@ -1344,8 +1344,10 @@ class BurstWorkflow:
         engine = build_engine(config)
         engine.run()
         tttr = engine.to_tttr(dt=dt, n_channels=2, laser_period=laser_period)
+        from chisurf.plugins.core.formats.staging import save_tttr
+
         sim_path = self._workdir / f"{name}.spc"
-        tttr.write(str(sim_path))
+        save_tttr(tttr, sim_path)
 
         handle = self.register(sim_path)
         setup = Setup.from_channels(green=(0,), red=(1,), file_type="SPC-130")

@@ -142,6 +142,15 @@ def test_an_empty_histogram_is_an_error_not_an_empty_success():
     assert result["ok"] is False and "empty PDA histogram" in result["error"], result
 
 
+@pytest.mark.parametrize("extra", [{"n_colors": 3}, {}])
+def test_three_colours_are_refused(extra):
+    """The reader makes a burst table of them; the reply held an empty S1/S2 histogram."""
+    from chisurf.server.services.pda import from_bursts
+
+    reply = from_bursts(None, burst_slices={"a.ptu": [[0, 10]]}, channels=[[0], [1], [2]], **extra)
+    assert reply["ok"] is False and "two colours" in reply["error"]
+
+
 if __name__ == "__main__":  # pragma: no cover
     pytest.main([__file__, "-q"])
 

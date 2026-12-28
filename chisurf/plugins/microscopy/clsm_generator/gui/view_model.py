@@ -205,8 +205,12 @@ class ClsmGeneratorViewModel:
                 if callable(event_fn):
                     arrays["event_types"] = np.asarray(event_fn())
                 np.savez(p, **arrays)
-            elif not tttr.write(str(p)):
+            elif p.suffix.lower() not in (".pto", ".ptu", ".ht3", ".spc"):
                 raise OSError(f"{p.name} was not written: use .pto, .ptu, .ht3, .spc or .npz")
+            else:
+                from chisurf.plugins.core.formats.staging import save_tttr
+
+                save_tttr(tttr, p)
             self._save_intensity_tif(sim, p)
             self._write_container(sim, p)
             self._write_scan_layout(sim, p)
