@@ -89683,6 +89683,146 @@ s (κ): structure parameter (z0 / w0)</source>
             <source>Choose a region in the &lt;b&gt;Regions&lt;/b&gt; tab, then open &lt;b&gt;Decay&lt;/b&gt;: data and model, with the residuals above. In a good fit the residuals look like noise.&lt;br/&gt;&lt;br/&gt;The fit finds the lifetimes of the example, 1.0, 3.6, 2.2 and 0.6 ns, within 3 %, and &lt;b&gt;2I*&lt;/b&gt; of each region is near 1.</source>
             <translation>Wählen Sie im Reiter &lt;b&gt;Regionen&lt;/b&gt; eine Region und öffnen Sie dann &lt;b&gt;Zerfall&lt;/b&gt;: Daten und Modell, darüber die Residuen. Bei einem guten Fit sehen die Residuen wie Rauschen aus.&lt;br/&gt;&lt;br/&gt;Der Fit findet die Lebensdauern des Beispiels, 1.0, 3.6, 2.2 und 0.6 ns, auf 3 % genau, und &lt;b&gt;2I*&lt;/b&gt; jeder Region liegt nahe bei 1.</translation>
         </message>
+        <message>
+            <source>&lt;b&gt;Source&lt;/b&gt; has four choices:&lt;br/&gt;• &lt;b&gt;Blind&lt;/b&gt;: from the decay of the sample itself (this tour),&lt;br/&gt;• &lt;b&gt;Reference dye&lt;/b&gt;: from a dye with one known lifetime,&lt;br/&gt;• &lt;b&gt;Scattered light&lt;/b&gt;: from water or Ludox, which is the IRF directly,&lt;br/&gt;• &lt;b&gt;Non-burst&lt;/b&gt;: scattered light between the molecules of a single-molecule measurement.&lt;br/&gt;&lt;br/&gt;Any of the last three is better than &lt;b&gt;Blind&lt;/b&gt;.</source>
+            <translation>&lt;b&gt;Quelle&lt;/b&gt; hat vier Möglichkeiten:&lt;br/&gt;• &lt;b&gt;Blind&lt;/b&gt;: aus dem Zerfall der Probe selbst (diese Führung),&lt;br/&gt;• &lt;b&gt;Referenzfarbstoff&lt;/b&gt;: aus einem Farbstoff mit einer bekannten Lebensdauer,&lt;br/&gt;• &lt;b&gt;Streulicht&lt;/b&gt;: von Wasser oder Ludox, direkt die IRF,&lt;br/&gt;• &lt;b&gt;Nicht-Burst&lt;/b&gt;: Streulicht zwischen den Molekülen einer Einzelmolekülmessung.&lt;br/&gt;&lt;br/&gt;Jede der letzten drei ist besser als &lt;b&gt;Blind&lt;/b&gt;.</translation>
+        </message>
+        <message>
+            <source>What the loaded decay is, and so how the IRF is taken from it. Blind: a fluorescence decay; one to three lifetimes are fitted to its tail and taken out of its prompt (Richardson-Lucy). Reference dye: a dye of one known lifetime (Rh110, Alexa647); its polarised exponential is deconvolved, the lifetime fitted to its tail, the rotation read from VV and VH. Scattered light: water or Ludox; the prompt is the IRF after the floor (and a buffer). Non-burst (the photons outside the bursts): a Gaussian fitted to the scatter prompt's rising edge, leaving the fluorescent tail behind. Burst MLE takes its IRF from the same extraction.</source>
+            <translation>Was die geladene Abklingkurve ist und wie die IRF daraus gewonnen wird. Blind: eine Fluoreszenzabklingkurve; an ihr Ende werden eine bis drei Lebensdauern angepasst und aus ihrem Prompt herausgerechnet (Richardson-Lucy). Referenzfarbstoff: ein Farbstoff mit einer bekannten Lebensdauer (Rh110, Alexa647); seine polarisierte Exponentialfunktion wird entfaltet, die Lebensdauer aus dem Abklingende angepasst, die Rotation aus VV und VH gelesen. Streulicht: Wasser oder Ludox; der Prompt über dem Untergrund (und einem Puffer) ist die IRF. Nicht-Burst (die Photonen außerhalb der Bursts): eine Gauß-Funktion, an die ansteigende Flanke des Streu-Prompts angepasst, lässt das Fluoreszenzende zurück. Burst MLE nimmt seine IRF aus derselben Extraktion.</translation>
+        </message>
+        <message>
+            <source>By hand: crop where a smoothed channel first falls below its threshold. Auto: detect the bleaching step in donor and acceptor.</source>
+            <translation>Von Hand: zuschneiden, wo ein geglätteter Kanal erstmals unter seine Schwelle fällt. Automatisch: den Ausbleich-Schritt in Donor und Akzeptor erkennen.</translation>
+        </message>
+        <message>
+            <source>By hand</source>
+            <translation>Von Hand</translation>
+        </message>
+        <message>
+            <source>▶ Start</source>
+            <translation>▶ Start</translation>
+        </message>
+        <message>
+            <source>Pixel</source>
+            <translation>Pixel</translation>
+        </message>
+        <message>
+            <source>A velocity is a distance over a time. The pixel size gives the distance: enter it. The &lt;b&gt;frame time&lt;/b&gt; is the clock. A photon file fills in the times of its scan, measured from the scanner's markers; an image file has none, so enter them. The top of &lt;b&gt;Scanner&lt;/b&gt; says where each time comes from. An error scales every arrow by the same factor.</source>
+            <translation>Eine Geschwindigkeit ist eine Strecke pro Zeit. Die Strecke kommt aus der Pixelgröße: Geben Sie sie ein. Die &lt;b&gt;Frame-Zeit&lt;/b&gt; ist die Uhr. Eine Photonendatei trägt die Zeiten ihres Scans ein, gemessen an den Marken des Scanners; eine Bilddatei hat keine, geben Sie sie dann ein. Oben in &lt;b&gt;Scanner&lt;/b&gt; steht, woher jede Zeit stammt. Ein Fehler skaliert jeden Pfeil um denselben Faktor.</translation>
+        </message>
+        <message>
+            <source>Decades above the current ν scanned by the L-curve.</source>
+            <translation>Dekaden oberhalb des aktuellen ν, die die L-Kurve abtastet.</translation>
+        </message>
+        <message>
+            <source>Decades below the current ν scanned by the L-curve.</source>
+            <translation>Dekaden unterhalb des aktuellen ν, die die L-Kurve abtastet.</translation>
+        </message>
+        <message>
+            <source>Span of the 16-point regularization sweep around ν, in decades.</source>
+            <translation>Spanne der 16-Punkte-Regularisierungsabtastung um ν, in Dekaden.</translation>
+        </message>
+        <message>
+            <source>Enter them: every velocity depends on the frame time.</source>
+            <translation>Geben Sie sie ein: Jede Geschwindigkeit hängt von der Frame-Zeit ab.</translation>
+        </message>
+        <message>
+            <source>Line time. From the start of a line to the start of the next, the way back included. Sets the lag time of a one-line shift along the slow scan axis. Leave at 0 to measure it from the scanner's markers in a photon file. An image file has none: enter it, else 3.33 ms is assumed.</source>
+            <translation>Zeilenzeit. Vom Beginn einer Zeile bis zum Beginn der nächsten, einschließlich des Rückwegs. Legt die Verzögerungszeit einer Verschiebung um eine Zeile entlang der langsamen Scanachse fest. Bei 0 belassen, um sie an den Marken des Scanners in einer Photonendatei zu messen. Eine Bilddatei hat keine: Geben Sie die Zeit ein, sonst werden 3.33 ms angenommen.</translation>
+        </message>
+        <message>
+            <source>Pixel dwell time. Sets the lag time of a one-pixel shift along the fast scan axis. Leave at 0 to measure it from the scanner's markers in a photon file. An image file has none: enter it, else 11.1 µs is assumed.</source>
+            <translation>Verweildauer pro Pixel. Legt die Verzögerungszeit einer Verschiebung um ein Pixel entlang der schnellen Scanachse fest. Bei 0 belassen, um sie an den Marken des Scanners in einer Photonendatei zu messen. Eine Bilddatei hat keine: Geben Sie die Zeit ein, sonst werden 11.1 µs angenommen.</translation>
+        </message>
+        <message>
+            <source>No image loaded.</source>
+            <translation>Kein Bild geladen.</translation>
+        </message>
+        <message>
+            <source>Predicted relative error on D against pixel dwell time, with your own setting marked. Both axes are logarithmic: a badly-matched dwell is wrong by orders of magnitude, and on a linear axis one such point flattens the whole usable range into a line. The curve rises at both ends: too fast and the molecule has not moved between pixels, too slow and it has already decorrelated. The slow end may flatten or fall again: the number of frames is fixed, so a slower scan is also a longer one. Read the minimum as an order of magnitude — the estimate is itself a Monte-Carlo quantity.</source>
+            <translation>Vorhergesagter relativer Fehler von D gegen die Pixel-Verweildauer, mit der eigenen Einstellung markiert. Beide Achsen sind logarithmisch: Eine schlecht gewählte Verweildauer liegt um Größenordnungen daneben, und auf einer linearen Achse drückt ein einziger solcher Punkt den ganzen brauchbaren Bereich zu einer Linie zusammen. Die Kurve steigt an beiden Enden: zu schnell, und das Molekül hat sich zwischen Pixeln nicht bewegt; zu langsam, und es ist bereits dekorreliert. Das langsame Ende kann wieder flacher werden oder fallen: Die Anzahl der Bilder ist fest, ein langsamerer Scan dauert also auch länger. Das Minimum als Größenordnung lesen – die Schätzung ist selbst eine Monte-Carlo-Größe.</translation>
+        </message>
+        <message>
+            <source>Predicted relative error on D against pixel dwell time (log axes), with your own setting marked. Both ends rise: too fast and the molecule has not moved between pixels, too slow and it has already decorrelated. The slow end may flatten or fall again: the number of frames is fixed, so a slower scan is also a longer one.</source>
+            <translation>Vorhergesagter relativer Fehler von D gegen die Pixel-Verweilzeit (logarithmische Achsen), Ihre eigene Einstellung ist markiert. Beide Enden steigen: zu schnell, und das Molekül hat sich zwischen den Pixeln nicht bewegt; zu langsam, und es ist bereits dekorreliert. Das langsame Ende kann wieder flacher werden oder fallen: Die Anzahl der Bilder ist fest, ein langsamerer Scan dauert also auch länger.</translation>
+        </message>
+        <message>
+            <source>The file has no scan times. Enter them: D and the flow depend on them.</source>
+            <translation>Die Datei enthält keine Scanzeiten. Geben Sie sie ein: D und der Fluss hängen davon ab.</translation>
+        </message>
+        <message>
+            <source>The file names a pixel size of {file} nm, {used} nm is set.</source>
+            <translation>Die Datei nennt eine Pixelgröße von {file} nm, eingestellt sind {used} nm.</translation>
+        </message>
+        <message>
+            <source>The pixel, line and frame time of the last file read, and where each comes from: entered below, measured from the scanner's markers, or assumed because the file has none. The diffusion coefficient and the velocities depend on them.</source>
+            <translation>Die Pixel-, Zeilen- und Frame-Zeit der zuletzt gelesenen Datei und woher jede stammt: unten eingegeben, an den Marken des Scanners gemessen oder angenommen, weil die Datei keine enthält. Der Diffusionskoeffizient und die Geschwindigkeiten hängen davon ab.</translation>
+        </message>
+        <message>
+            <source>The scan times that a map uses and where each comes from: measured from the scanner's markers of a photon file, given by the detector setup, entered, or derived. A start value stands for a time that nobody has given yet.</source>
+            <translation>Die Scanzeiten, die eine Karte verwendet, und woher jede stammt: an den Marken des Scanners einer Photonendatei gemessen, vom Detektor-Setup vorgegeben, eingegeben oder abgeleitet. Ein Startwert steht für eine Zeit, die noch niemand angegeben hat.</translation>
+        </message>
+        <message>
+            <source>assumed</source>
+            <translation>angenommen</translation>
+        </message>
+        <message>
+            <source>derived from the line time</source>
+            <translation>aus der Zeilenzeit abgeleitet</translation>
+        </message>
+        <message>
+            <source>derived from the pixel dwell</source>
+            <translation>aus der Pixel-Verweildauer abgeleitet</translation>
+        </message>
+        <message>
+            <source>entered</source>
+            <translation>eingegeben</translation>
+        </message>
+        <message>
+            <source>from the detector setup</source>
+            <translation>aus dem Detektor-Setup</translation>
+        </message>
+        <message>
+            <source>measured in {file}</source>
+            <translation>gemessen in {file}</translation>
+        </message>
+        <message>
+            <source>start value, not measured</source>
+            <translation>Startwert, nicht gemessen</translation>
+        </message>
+        <message>
+            <source>{file} holds no scan times.</source>
+            <translation>{file} enthält keine Scanzeiten.</translation>
+        </message>
+        <message>
+            <source>{lines} × line time</source>
+            <translation>{lines} × Zeilenzeit</translation>
+        </message>
+        <message>
+            <source>{time} ms per frame ({source})</source>
+            <translation>{time} ms pro Bild ({source})</translation>
+        </message>
+        <message>
+            <source>{time} ms per line ({source})</source>
+            <translation>{time} ms pro Zeile ({source})</translation>
+        </message>
+        <message>
+            <source>{time} µs per pixel ({source})</source>
+            <translation>{time} µs pro Pixel ({source})</translation>
+        </message>
+        <message>
+            <source>Acceptor fluorescence quantum yield. 1: the yield the light path was simulated with; another value takes its place.</source>
+            <translation>Fluoreszenzquantenausbeute des Akzeptors. 1: die Ausbeute, mit der der Lichtweg simuliert wurde; ein anderer Wert tritt an ihre Stelle.</translation>
+        </message>
+        <message>
+            <source>Donor fluorescence quantum yield, for the predicted gamma = (g_R·Phi_A)/(g_G·Phi_D). 1: the yield the light path was simulated with; another value takes its place.</source>
+            <translation>Fluoreszenzquantenausbeute des Donors, für das vorhergesagte gamma = (g_R·Phi_A)/(g_G·Phi_D). 1: die Ausbeute, mit der der Lichtweg simuliert wurde; ein anderer Wert tritt an ihre Stelle.</translation>
+        </message>
+        <message>
+            <source>Intensity level; below 0 computes an Otsu level. For log/dog it is the smallest response of a spot, in image units: an image ten times brighter needs a threshold ten times higher. Below 0 is then 0.2 (log) or 0.5 (dog), for an image scaled to one.</source>
+            <translation>Intensitätsschwelle; unter 0 wird eine Otsu-Schwelle berechnet. Bei log/dog ist sie die kleinste Antwort eines Flecks in Bildeinheiten: Ein zehnmal helleres Bild braucht eine zehnmal höhere Schwelle. Unter 0 gilt dann 0.2 (log) oder 0.5 (dog), für ein auf eins skaliertes Bild.</translation>
+        </message>
     </context>
     <context>
         <name>SimulationSetup</name>
