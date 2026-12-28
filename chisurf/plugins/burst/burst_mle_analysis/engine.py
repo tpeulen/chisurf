@@ -1013,8 +1013,8 @@ _FIT_POOL: Any = None
 _FIT_POOL_WORKERS = 0
 
 
-#: Resident memory of one pool process at its peak, measured on DNA13bp_3.ptu (12 M photons,
-#: 22 000 bursts, ssh home): a fit worker 0.08-0.13 GB, the More samples worker that searches and
+#: Resident memory of one pool process at its peak, measured with 12 M photons in
+#: 22 000 bursts: a fit worker 0.08-0.13 GB, the More samples worker that searches and
 #: analyses a whole sample 0.75 GB -- the largest any use of this pool makes. The pool may claim
 #: half of the memory available at start.
 FIT_WORKER_GB = 0.75

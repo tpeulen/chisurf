@@ -1086,7 +1086,7 @@ class BurstAnalysisHubApp(ToolHubApp):
             and (
                 # no bursts on show yet, and none on their way: a hand-over queued or running (the
                 # bursts prepared ahead, attached once that job ends) is not taken a second time --
-                # that read, prepared and fitted the same bursts again (~70 s on DNA13bp_3)
+                # that read, prepared and fitted the same bursts again (~70 s for 22 000 bursts)
                 (not child.model.session.bur_files and not getattr(child, "pending", False))
                 or self._changed(role, "bursts", bursts)
             )

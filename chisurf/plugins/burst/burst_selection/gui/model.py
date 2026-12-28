@@ -1781,7 +1781,7 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
         :meth:`visible_trace_curves`. Thinning the whole window once (60 s of 1 ms bins to 4000
         points, i.e. the min and max of every 30 ms) and zooming into that made every burst a
         spike from 0 and the background between bursts look elevated -- read as "bursts split"
-        on DNA13bp_3 (the bursts were whole; see the Burst Selection OKF concept).
+        on a measured sample (the bursts were whole; see the Burst Selection OKF concept).
 
         "Selected" is the photons of the bursts the table holds (``start_stop``: gap fill and
         photon minimum applied), not the raw search mask, whose sub-minimum fragments the

@@ -209,7 +209,7 @@ def detector_backgrounds_cps(tttr: typing.Any, detectors: typing.Mapping[str, ty
     (:func:`~chisurf.core.fluorescence.burst.background.seed_tail_window`) and an exponential fit
     of each one's tail in it (:func:`~chisurf.core.fluorescence.burst.background.
     interphoton_time_diagnostics`). Per channel, not per detector: fitting a detector's channels
-    as one stream moves the shared window and gave other numbers than the tool (DNA13bp_3: 2.25
+    as one stream moves the shared window and gave other numbers than the tool (a measured DNA sample: 2.25
     kcps for green 0+2 and red 1 against the tool's 3.317 over ch0-ch3).
     """
     from chisurf.core.fluorescence.burst import background as bg
