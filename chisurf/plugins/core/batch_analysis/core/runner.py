@@ -345,15 +345,14 @@ def file_reader(path: str, fit: typing.Any) -> typing.Any:
 
     import copy
 
-    import chisurf
+    from chisurf.core.api import experiment_readers
     from chisurf.plugins.core.formats.classify import curve_reader
 
     found = curve_reader(path)
     if found is None:
         return None
     experiment, name, settings = found
-    readers = getattr(chisurf.experiment.get(experiment), "readers", ())
-    for candidate in readers:
+    for candidate in experiment_readers(experiment):
         if candidate.name == name:
             reader = copy.copy(candidate)  # the settings are the file's, not the panel's
             for key, value in settings.items():
@@ -430,6 +429,8 @@ def run_batch(
     BatchResults
         The collected rows, processing order and screenshot map.
     """
+    from chisurf.core.api import set_fit_range
+
     if fit_client is None:
         from chisurf.core.api.fitting_client import get_fitting_client
 
@@ -490,7 +491,7 @@ def run_batch(
                     payload={"fit_index": int(fit_index), "dataset_index": int(index)},
                 )
                 if template_range is not None:
-                    fit.fit_range = template_range  # clipped to the points of this curve
+                    set_fit_range(fit, *template_range)  # clipped to the points of this curve
                 dispatch(name="fit.run", payload={"fit_index": int(fit_index)})
                 rows = collect_rows(fit, i, item.name, key)
             except Exception as exc:
@@ -534,7 +535,9 @@ def run_batch(
 
 def _give_back(fit: typing.Any, data: typing.Any, fit_range: typing.Any) -> None:
     """Put the template's own *data* and *fit_range* back on *fit*."""
+    from chisurf.core.api import set_fit_data, set_fit_range
+
     if data is not None:
-        fit.data = data
+        set_fit_data(fit, data)
     if fit_range is not None:
-        fit.fit_range = fit_range
+        set_fit_range(fit, *fit_range)
