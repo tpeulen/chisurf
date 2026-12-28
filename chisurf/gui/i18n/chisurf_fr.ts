@@ -60562,7 +60562,7 @@ Le workflow du corrélateur n’est plus une entrée de menu autonome : il est h
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4100" />
             <source>Index of the first data point the fit uses.</source>
-            <translation type="obsolete">Indice du premier point de données utilisé par l'ajustement.</translation>
+            <translation>Indice du premier point de données utilisé par l'ajustement.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4102" />
@@ -89756,6 +89756,70 @@ s (κ): structure parameter (z0 / w0)</source>
         <message>
             <source>The micro-time gate from {start} to {stop} ns is empty.</source>
             <translation>La fenêtre de micro-temps de {start} à {stop} ns est vide.</translation>
+        </message>
+        <message>
+            <source>Photophysical bunching terms (triplet, blinking): amplitude and relaxation time (ms) each. N then counts the molecules that are not in the dark state; the total number is N / (1 - amplitude).</source>
+            <translation>Termes de regroupement photophysiques (triplet, scintillement) : amplitude et temps de relaxation (ms) pour chacun. N compte alors les molécules qui ne sont pas dans l'état sombre ; le nombre total est N / (1 - amplitude).</translation>
+        </message>
+        <message>
+            <source>Per-fluorophore quantities: each row is one quantity, the columns are fluorophore A and B. 'transfer' multiplies the FRET rate of the distances for A-&gt;B and B-&gt;A, 'alpha' is the share of a fluorophore in the detected emission.</source>
+            <translation>Grandeurs par fluorophore : chaque ligne est une grandeur, les colonnes sont les fluorophores A et B. 'transfer' multiplie le taux de FRET des distances pour A-&gt;B et B-&gt;A, 'alpha' est la part d'un fluorophore dans l'émission détectée.</translation>
+        </message>
+        <message>
+            <source>The error bars come from the scatter between {n} parts of the image series. Scans and sampling take the points as independent: their intervals are too narrow.</source>
+            <translation>Les barres d'erreur viennent de la dispersion entre {n} parties de la série d'images. Les balayages et l'échantillonnage supposent les points indépendants : leurs intervalles sont trop étroits.</translation>
+        </message>
+        <message>
+            <source>The error bars are too small: neighbouring points of an image correlation vary together. At least {n} frames per frame lag are needed to get them from the scatter.</source>
+            <translation>Les barres d'erreur sont trop petites : les points voisins d'une corrélation d'images varient ensemble. Il faut au moins {n} images par décalage d'images pour les tirer de la dispersion.</translation>
+        </message>
+        <message>
+            <source>First column</source>
+            <translation>Première colonne</translation>
+        </message>
+        <message>
+            <source>Last column</source>
+            <translation>Dernière colonne</translation>
+        </message>
+        <message>
+            <source>First row</source>
+            <translation>Première ligne</translation>
+        </message>
+        <message>
+            <source>Last row</source>
+            <translation>Dernière ligne</translation>
+        </message>
+        <message>
+            <source>End of the range: the index after the last data point the fit uses; the point at this index is not used.</source>
+            <translation>Fin de la plage : l'indice après le dernier point de données utilisé par l'ajustement ; le point à cet indice n'est pas utilisé.</translation>
+        </message>
+        <message>
+            <source>First column of the grid that the fit uses, counted from 0.</source>
+            <translation>Première colonne de la grille utilisée par l'ajustement, comptée à partir de 0.</translation>
+        </message>
+        <message>
+            <source>Last column of the grid that the fit uses; it is included.</source>
+            <translation>Dernière colonne de la grille utilisée par l'ajustement ; elle est incluse.</translation>
+        </message>
+        <message>
+            <source>First row of the grid that the fit uses, counted from 0.</source>
+            <translation>Première ligne de la grille utilisée par l'ajustement, comptée à partir de 0.</translation>
+        </message>
+        <message>
+            <source>Last row of the grid that the fit uses; it is included.</source>
+            <translation>Dernière ligne de la grille utilisée par l'ajustement ; elle est incluse.</translation>
+        </message>
+        <message>
+            <source>The correlation of a single image has no errors: every lag counts the same, and chi2r and the error bars have no meaning. Read at least {n} frames.</source>
+            <translation>La corrélation d'une seule image n'a pas d'erreurs : chaque décalage compte autant, et chi2r et les barres d'erreur n'ont pas de sens. Lisez au moins {n} images.</translation>
+        </message>
+        <message>
+            <source>No response is loaded: a pulse in the first channel is assumed. Pick the measured response together with the decay.</source>
+            <translation>Aucune réponse instrumentale n'est chargée : une impulsion dans le premier canal est supposée. Choisissez la réponse mesurée avec le déclin.</translation>
+        </message>
+        <message>
+            <source>Choose a region in the &lt;b&gt;Regions&lt;/b&gt; tab, then open &lt;b&gt;Decay&lt;/b&gt;: data and model, with the residuals above. In a good fit the residuals look like noise.&lt;br/&gt;&lt;br/&gt;The fit finds the lifetimes of the example, 1.0, 3.6, 2.2 and 0.6 ns, within 3 %, and &lt;b&gt;2I*&lt;/b&gt; of each region is near 1.</source>
+            <translation>Choisissez une région dans l'onglet &lt;b&gt;Régions&lt;/b&gt;, puis ouvrez &lt;b&gt;Déclin&lt;/b&gt; : les données et le modèle, avec les résidus au-dessus. Pour un bon ajustement, les résidus ressemblent à du bruit.&lt;br/&gt;&lt;br/&gt;L'ajustement retrouve les durées de vie de l'exemple, 1.0, 3.6, 2.2 et 0.6 ns, à 3 % près, et &lt;b&gt;2I*&lt;/b&gt; de chaque région est proche de 1.</translation>
         </message>
     </context>
     <context>

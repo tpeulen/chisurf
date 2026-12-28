@@ -60428,7 +60428,7 @@ Der Korrelator-Workflow ist kein eigenständiger Menüeintrag mehr: Er wird als 
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4100" />
             <source>Index of the first data point the fit uses.</source>
-            <translation type="obsolete">Index des ersten Datenpunkts, den der Fit verwendet.</translation>
+            <translation>Index des ersten Datenpunkts, den der Fit verwendet.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4102" />
@@ -89618,6 +89618,70 @@ s (κ): structure parameter (z0 / w0)</source>
         <message>
             <source>The micro-time gate from {start} to {stop} ns is empty.</source>
             <translation>Das Mikrozeitfenster von {start} bis {stop} ns ist leer.</translation>
+        </message>
+        <message>
+            <source>Photophysical bunching terms (triplet, blinking): amplitude and relaxation time (ms) each. N then counts the molecules that are not in the dark state; the total number is N / (1 - amplitude).</source>
+            <translation>Photophysikalische Bunching-Terme (Triplett, Blinken): je Amplitude und Relaxationszeit (ms). N zählt dann die Moleküle, die nicht im Dunkelzustand sind; die Gesamtzahl ist N / (1 - Amplitude).</translation>
+        </message>
+        <message>
+            <source>Per-fluorophore quantities: each row is one quantity, the columns are fluorophore A and B. 'transfer' multiplies the FRET rate of the distances for A-&gt;B and B-&gt;A, 'alpha' is the share of a fluorophore in the detected emission.</source>
+            <translation>Größen je Fluorophor: Jede Zeile ist eine Größe, die Spalten sind Fluorophor A und B. 'transfer' multipliziert die FRET-Rate der Abstände für A-&gt;B und B-&gt;A, 'alpha' ist der Anteil eines Fluorophors an der detektierten Emission.</translation>
+        </message>
+        <message>
+            <source>The error bars come from the scatter between {n} parts of the image series. Scans and sampling take the points as independent: their intervals are too narrow.</source>
+            <translation>Die Fehlerbalken stammen aus der Streuung zwischen {n} Teilen der Bildserie. Scans und Sampling nehmen die Punkte als unabhängig an: ihre Intervalle sind zu schmal.</translation>
+        </message>
+        <message>
+            <source>The error bars are too small: neighbouring points of an image correlation vary together. At least {n} frames per frame lag are needed to get them from the scatter.</source>
+            <translation>Die Fehlerbalken sind zu klein: Benachbarte Punkte einer Bildkorrelation variieren gemeinsam. Um sie aus der Streuung zu erhalten, sind mindestens {n} Bilder je Bildabstand nötig.</translation>
+        </message>
+        <message>
+            <source>First column</source>
+            <translation>Erste Spalte</translation>
+        </message>
+        <message>
+            <source>Last column</source>
+            <translation>Letzte Spalte</translation>
+        </message>
+        <message>
+            <source>First row</source>
+            <translation>Erste Zeile</translation>
+        </message>
+        <message>
+            <source>Last row</source>
+            <translation>Letzte Zeile</translation>
+        </message>
+        <message>
+            <source>End of the range: the index after the last data point the fit uses; the point at this index is not used.</source>
+            <translation>Ende des Bereichs: der Index nach dem letzten Datenpunkt, den der Fit verwendet; der Punkt an diesem Index wird nicht verwendet.</translation>
+        </message>
+        <message>
+            <source>First column of the grid that the fit uses, counted from 0.</source>
+            <translation>Erste Spalte des Gitters, die der Fit verwendet, ab 0 gezählt.</translation>
+        </message>
+        <message>
+            <source>Last column of the grid that the fit uses; it is included.</source>
+            <translation>Letzte Spalte des Gitters, die der Fit verwendet; sie gehört dazu.</translation>
+        </message>
+        <message>
+            <source>First row of the grid that the fit uses, counted from 0.</source>
+            <translation>Erste Zeile des Gitters, die der Fit verwendet, ab 0 gezählt.</translation>
+        </message>
+        <message>
+            <source>Last row of the grid that the fit uses; it is included.</source>
+            <translation>Letzte Zeile des Gitters, die der Fit verwendet; sie gehört dazu.</translation>
+        </message>
+        <message>
+            <source>The correlation of a single image has no errors: every lag counts the same, and chi2r and the error bars have no meaning. Read at least {n} frames.</source>
+            <translation>Die Korrelation eines einzelnen Bildes hat keine Fehler: Jeder Abstand zählt gleich, und chi2r und die Fehlerbalken haben keine Bedeutung. Lesen Sie mindestens {n} Bilder ein.</translation>
+        </message>
+        <message>
+            <source>No response is loaded: a pulse in the first channel is assumed. Pick the measured response together with the decay.</source>
+            <translation>Es ist keine Gerätefunktion geladen: Angenommen wird ein Puls im ersten Kanal. Wählen Sie die gemessene Gerätefunktion zusammen mit dem Zerfall.</translation>
+        </message>
+        <message>
+            <source>Choose a region in the &lt;b&gt;Regions&lt;/b&gt; tab, then open &lt;b&gt;Decay&lt;/b&gt;: data and model, with the residuals above. In a good fit the residuals look like noise.&lt;br/&gt;&lt;br/&gt;The fit finds the lifetimes of the example, 1.0, 3.6, 2.2 and 0.6 ns, within 3 %, and &lt;b&gt;2I*&lt;/b&gt; of each region is near 1.</source>
+            <translation>Wählen Sie im Reiter &lt;b&gt;Regionen&lt;/b&gt; eine Region und öffnen Sie dann &lt;b&gt;Zerfall&lt;/b&gt;: Daten und Modell, darüber die Residuen. Bei einem guten Fit sehen die Residuen wie Rauschen aus.&lt;br/&gt;&lt;br/&gt;Der Fit findet die Lebensdauern des Beispiels, 1.0, 3.6, 2.2 und 0.6 ns, auf 3 % genau, und &lt;b&gt;2I*&lt;/b&gt; jeder Region liegt nahe bei 1.</translation>
         </message>
     </context>
     <context>

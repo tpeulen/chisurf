@@ -502,7 +502,7 @@ _ROWS = (
     ),
     (
         "Analysis regions",
-        "Analyseregionen",
+        "Analysebereiche",
         "Régions d’analyse",
         "Regiones de análisis",
         "Regiões de análise",
