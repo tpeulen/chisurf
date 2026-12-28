@@ -16,7 +16,7 @@ from chisurf.core.fluorescence.excitation import WindowsPreflightMixin
 from chisurf.emtk.channel_definition import ChannelDefinitionWidget
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
 from chisurf.emtk.idle import RestsWhenIdle
-from chisurf.plugins.emtk_layout import action_button
+from chisurf.plugins.emtk_layout import action_button, tool_header
 
 from .. import _find_tttr_by_stem, convert_bid_file
 
@@ -359,16 +359,15 @@ class BidToAnalysisApp(RestsWhenIdle, ImApp, TourTarget):
             self.remember(key)
 
     def draw_files(self, box):
-        im.begin_disabled(self.running)
-        if action_button(
-            "example",
-            tooltip=tr(
+        tool_header(
+            self,
+            example=self.load_example,
+            example_tip=tr(
                 "Queue a simulated photon stream with six known bursts and its BID selection."
             ),
-        ):
-            self.load_example()
-            self.tour.notify_used("load_example")
-        self.remember("load_example")
+            enabled=not self.running,
+        )
+        im.begin_disabled(self.running)
         self.input_form.rects.clear()
         draw_form(self.input_spec, self.input, self.input_form)
         self.item_rects.update(self.input_form.rects)
@@ -429,17 +428,12 @@ class BidToAnalysisApp(RestsWhenIdle, ImApp, TourTarget):
         im.end_disabled()
         if action_button(
             "cancel",
-            tooltip=tr(
-                "Stop before the next file; let the current conversion finish consistently."
-            ),
+            enabled=self.running,
+            tooltip=tr("Stop before the next file; the current conversion finishes.")
+            if self.running
+            else tr("Nothing is running; a conversion in progress can be stopped here."),
         ):
             self.cancel.set()
-        im.same_line()
-        if action_button("guide"):
-            self.start_guide()
-        im.same_line()
-        if action_button("help"):
-            self.help_window.show()
         im.text_wrapped(self.status)
         self.remember("status")
 

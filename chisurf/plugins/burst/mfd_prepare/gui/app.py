@@ -12,6 +12,7 @@ from pathlib import Path
 
 from emtk import im
 from emtk.app import ImApp
+from emtk.i18n import tr
 from emtk.view_form import FormState, draw_form
 
 from chisurf.core.plugin.workspace_input import (
@@ -23,10 +24,10 @@ from chisurf.core.plugin.workspace_input import (
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
 from chisurf.emtk.jobs import SnapshotJob
 from chisurf.plugins.emtk_layout import (
-    action_caption,
-    action_tooltip,
     button_row,
     layout_spec,
+    path_line,
+    tool_header,
     window_size,
 )
 
@@ -71,10 +72,6 @@ class MfdPreparePanel:
         return self.app.model
 
     # fields
-    @property
-    def folder_line(self) -> str:
-        return ("Burst run:  " + self.m.folder) if self.m.folder else "No burst run picked"
-
     @property
     def status_line(self) -> str:
         if self.app.job.busy:
@@ -256,12 +253,13 @@ class MfdPrepareApp(TourTarget, ImApp):
     def draw_toolbar(self, width: float) -> None:
         """The Input section (the workspace's burst runs), the run picked, and one wrapping row of
         buttons (natural widths, greyed while they cannot act)."""
+        tool_header(self)
         self.input_form.rects.clear()
         im.begin_disabled(self.job.busy)
         draw_form(self.input_spec, self.input, self.input_form)
         im.end_disabled()
         self.item_rects.update(self.input_form.rects)
-        im.text_wrapped(self.panel.folder_line)
+        path_line(self.model.folder, tr("Burst run: {name}"), tr("Burst run: none picked"))
         busy = self.job.busy
         pressed = button_row(
             [
@@ -273,8 +271,6 @@ class MfdPrepareApp(TourTarget, ImApp):
                     "tip": "Read the folder the way the MFD fit does: resolve the photon files, detect the photon-index convention and "
                     "recompute each detector's counts. Nothing is moved or rewritten. Pick a burst run first.",
                 },
-                {"label": action_caption("guide"), "key": "guide", "tip": action_tooltip("guide")},
-                {"label": action_caption("help"), "key": "help", "tip": action_tooltip("help")},
             ],
             remember=self.remember,
         )

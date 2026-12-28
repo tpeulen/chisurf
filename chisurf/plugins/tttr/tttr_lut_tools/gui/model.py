@@ -83,8 +83,6 @@ class LutToolModel:
         self.job_request = None
         self.dialog_request = None
         self.show_json = False
-        self.help_requested = False
-        self.guide_requested = False
         self.selected_file = ""
         self._preview_key = None
         self._preview = None
@@ -355,14 +353,6 @@ class LutToolModel:
     def request_save_json(self):
         """Ask where to save settings.tttr.json."""
         self._dialog("save_json", mode="save")
-
-    def show_help(self):
-        """Open the help window."""
-        self.help_requested = True
-
-    def start_guide(self):
-        """Start the guided tour."""
-        self.guide_requested = True
 
     def toggle_json(self):
         """Show or hide the settings.tttr.json preview."""

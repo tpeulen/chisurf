@@ -32,11 +32,11 @@ from chisurf.emtk.jobs import SnapshotJob
 from chisurf.plugins.emtk_layout import (
     LabelColumn,
     action_caption,
-    action_tooltip,
     button_row,
     cap_widths,
     group_by_width,
     labelled,
+    tool_header,
     window_size,
 )
 
@@ -342,6 +342,7 @@ class H2mmNativeApp(TourTarget, ImApp):
 
     def _controls(self, box=None) -> None:
         running = self.job.busy
+        tool_header(self)
         self.input_form.rects.clear()
         run = str(self.model.data_folder or "")
         if getattr(self, "pipeline", False):
@@ -443,16 +444,6 @@ class H2mmNativeApp(TourTarget, ImApp):
                     "key": "save_settings",
                     "tip": "Write the settings and the detector definition to a JSON file.",
                 },
-                {
-                    "label": action_caption("guide"),
-                    "key": "guide",
-                    "tip": action_tooltip("guide"),
-                },
-                {
-                    "label": action_caption("help"),
-                    "key": "help",
-                    "tip": action_tooltip("help"),
-                },
             ],
             remember=self.remember,
         )
@@ -471,10 +462,6 @@ class H2mmNativeApp(TourTarget, ImApp):
             self.open_dwells_in_ndx()
         elif pressed in self.DIALOGS:
             self.browse(pressed)
-        elif pressed == "guide":
-            self.start_guide()
-        elif pressed == "help":
-            self.show_help()
         if problem and not running:
             im.text_wrapped(problem)
         if running or self.job.progress:

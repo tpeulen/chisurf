@@ -31,12 +31,11 @@ from emtk.widgets.view_spec import load_view_spec
 
 from chisurf.plugins.emtk_layout import (
     LabelColumn,
-    action_caption,
-    action_tooltip,
     button_row,
     cap_widths,
     icon_label,
     labelled,
+    tool_header,
     window_size,
 )
 
@@ -206,6 +205,7 @@ class BurstIrfBackgroundGui:
 
     def _draw_parameters(self) -> None:
         controller = getattr(self, "controller", None)
+        tool_header(self)
         if controller is not None:
             controller.draw_inputs(remember=self.remember, track=self.track)
             if "bg_channels" in self.item_rects:  # the guide's name for the channel editor button
@@ -247,7 +247,7 @@ class BurstIrfBackgroundGui:
 
         im.end_disabled()
 
-        # Actions: one wrapped row (Compute, Stop live only while it runs, hand-off, export, guide, help)
+        # Actions: one wrapped row (Compute, Stop live only while it runs, hand-off, export)
         controller = getattr(self, "controller", None)
         pressed = button_row(
             [
@@ -283,16 +283,6 @@ class BurstIrfBackgroundGui:
                     if controller is not None
                     else []
                 ),
-                {
-                    "label": action_caption("guide"),
-                    "key": "guide",
-                    "tip": action_tooltip("guide"),
-                },
-                {
-                    "label": action_caption("help"),
-                    "key": "help",
-                    "tip": action_tooltip("help"),
-                },
             ],
             remember=self.remember,
         )
@@ -314,12 +304,6 @@ class BurstIrfBackgroundGui:
                 self.on_send_to_mle()
         elif pressed == "patterns" and controller is not None:
             controller.browse("patterns")
-        elif pressed == "guide":
-            self.track("guide")
-            self.start_guide()
-        elif pressed == "help":
-            self.track("help")
-            self.show_help()
         if controller is not None:
             controller.draw_status()
 

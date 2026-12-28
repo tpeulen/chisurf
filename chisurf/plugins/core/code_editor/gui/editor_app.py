@@ -43,7 +43,7 @@ from chisurf.plugins.core.code_editor.gui.notebook_app import SHELL_EXECUTION_LO
 from chisurf.plugins.core.code_editor.gui.process_tools import CancellableRuffRunner
 from chisurf.plugins.core.code_editor.ruff_runner import RuffRunner
 from chisurf.plugins.core.code_editor.symbols import CodeSymbol, extract_python_symbols
-from chisurf.plugins.emtk_layout import SHORTCUT, action_button, window_size
+from chisurf.plugins.emtk_layout import SHORTCUT, action_button, captioned, window_size
 
 from .editor_preferences import (
     COLOR_SCHEMES,
@@ -2927,8 +2927,12 @@ class CodeEditorGui:
 
     def _draw_settings_panel(self) -> None:
         languages = list(LANGUAGES)
-        changed, selected = im.combo(
-            "Syntax language", languages.index(self.model.language), languages
+        changed, selected = captioned(
+            im.combo,
+            "Syntax language",
+            languages.index(self.model.language),
+            languages,
+            group="editor settings",
         )
         im.set_item_tooltip(
             tr("Choose highlighting or Auto to follow each document's file extension")
@@ -2939,19 +2943,27 @@ class CodeEditorGui:
         family_index = (
             families.index(self.model.font_family) if self.model.font_family in families else 0
         )
-        changed, selected = im.combo("Font family", family_index, families)
+        changed, selected = captioned(
+            im.combo, "Font family", family_index, families, group="editor settings"
+        )
         im.set_item_tooltip(
             tr("Select an available monospaced font supported by the native renderer")
         )
         if changed:
             self.model.font_family = families[selected]
-        changed, size = im.slider_int("Font size (pt)", self.model.font_size, 0, 72)
+        changed, size = captioned(
+            im.slider_int, "Font size (pt)", self.model.font_size, 0, 72, group="editor settings"
+        )
         im.set_item_tooltip(tr("Point size; 0 preserves the native baked font's default metrics"))
         if changed:
             self.model.font_size = size
         schemes = list(SCHEME_CHOICES)
-        changed, selected = im.combo(
-            "Color scheme", schemes.index(self.model.color_scheme), schemes
+        changed, selected = captioned(
+            im.combo,
+            "Color scheme",
+            schemes.index(self.model.color_scheme),
+            schemes,
+            group="editor settings",
         )
         im.set_item_tooltip(
             tr(
@@ -2989,14 +3001,22 @@ class CodeEditorGui:
         im.set_item_tooltip(tr("Check the active document asynchronously after a successful save"))
         if changed:
             self.model.run_ruff_on_save = enabled
-        changed, timeout = im.slider_int(
-            "Ruff timeout (ms)", self.model.ruff_timeout_ms, 1000, 60000
+        changed, timeout = captioned(
+            im.slider_int,
+            "Ruff timeout (ms)",
+            self.model.ruff_timeout_ms,
+            1000,
+            60000,
+            group="editor settings",
         )
         im.set_item_tooltip(tr("Maximum time allowed for the optional Ruff subprocess"))
         if changed:
             self.model.ruff_timeout_ms = timeout
-        changed, arguments = im.input_text(
-            "Ruff extra arguments", shlex.join(self.model.ruff_extra_args)
+        changed, arguments = captioned(
+            im.input_text,
+            "Ruff extra arguments",
+            shlex.join(self.model.ruff_extra_args),
+            group="editor settings",
         )
         im.set_item_tooltip(tr("Extra Ruff command arguments; quoted values are supported"))
         if changed:
@@ -3005,7 +3025,9 @@ class CodeEditorGui:
             except ValueError:
                 self.model.log_output("Ruff arguments have an unterminated quote.")
         im.separator()
-        changed, scale = im.slider_float("Text zoom", self.model.font_scale, 0.5, 3.0)
+        changed, scale = captioned(
+            im.slider_float, "Text zoom", self.model.font_scale, 0.5, 3.0, group="editor settings"
+        )
         im.set_item_tooltip(tr("Adjust editor text size; saved as a native preference"))
         if changed:
             self.model.font_scale = scale
@@ -3018,13 +3040,17 @@ class CodeEditorGui:
             im.set_item_tooltip(tr("Configure how editor source is displayed and indented"))
             if changed:
                 setattr(self.model, name, value)
-        changed, size = im.slider_int("Tab width", self.model.tab_size, 1, 16)
+        changed, size = captioned(
+            im.slider_int, "Tab width", self.model.tab_size, 1, 16, group="editor settings"
+        )
         im.set_item_tooltip(tr("Number of columns used for tab indentation"))
         if changed:
             self.model.tab_size = size
         im.separator()
         im.begin_disabled(self.model.enable_rpc)
-        _, self.model.rpc_host = im.input_text("RPC host", self.model.rpc_host)
+        _, self.model.rpc_host = captioned(
+            im.input_text, "RPC host", self.model.rpc_host, group="editor settings"
+        )
         im.set_item_tooltip(tr("Loopback host for the editor's optional JSON-RPC service"))
         for name, label, tip in (
             ("rpc_cmd_port", "RPC command port", "Command port used by editor RPC clients"),

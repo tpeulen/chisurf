@@ -31,7 +31,7 @@ from emtk.i18n import tr
 from emtk.im_core import get_current_context
 from emtk.view_form import FormState, draw_sections
 
-from chisurf.plugins.emtk_layout import action_button, shorten_middle, window_size
+from chisurf.plugins.emtk_layout import shorten_middle, tool_header, window_size
 
 from ..view_model import BackgroundViewModel
 
@@ -224,6 +224,7 @@ class BurstBackgroundGui:
 
     def _draw_parameters(self) -> None:
         avail_w = im.get_content_region_avail()[0]
+        tool_header(self)
         if self.controller is not None:
             self.controller.draw_inputs(remember=self.remember, track=self.track)
         im.begin_disabled(self.controller is not None and self.controller.running)
@@ -240,6 +241,12 @@ class BurstBackgroundGui:
         im.end_disabled()
 
         # Action button
+        missing = (
+            ""
+            if self.model.files
+            else tr("Needs photon files: select them in the Input section and press Use selected.")
+        )
+        im.begin_disabled(bool(missing))
         if im.button(tr("Estimate Background"), (avail_w, 28.0), role="primary"):
             self.track("toolAction_run")
             self.track("bg_run")
@@ -252,24 +259,13 @@ class BurstBackgroundGui:
                     pass
         self.remember("toolAction_run")
         self.remember("bg_run")
+        im.end_disabled()
         im.set_item_tooltip(
-            tr(
+            missing
+            or tr(
                 "Fit the tail of the inter-photon-time distribution to get the per-detector background rates."
             )
         )
-
-        btn_half_w = max(50.0, (avail_w - 6.0) * 0.5)
-        im.spacing()
-        if action_button("guide", size=(btn_half_w, 24.0)):
-            self.track("guide")
-            self.start_guide()
-        self.remember("guide")
-
-        im.same_line()
-        if action_button("help", size=(btn_half_w, 24.0)):
-            self.track("help")
-            self.show_help()
-        self.remember("help")
 
         im.spacing()
         im.text_colored(ACCENT_GRAY, f"Files loaded: {len(self.model.files)}")

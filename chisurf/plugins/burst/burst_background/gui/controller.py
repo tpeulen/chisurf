@@ -265,22 +265,27 @@ class BackgroundController:
         if remember is not None:
             for name, rect in self.input_form.rects.items():
                 remember(name, tuple(rect))
+        im.begin_disabled(not self.model.files)
         if im.button(tr("Clear files")):
             self.clear()
+        im.end_disabled()
         im.set_item_tooltip(tr("Remove loaded files and analysis results."))
 
     def draw_inputs(self, remember=None, track=None):
         """File inputs, the channel editor button, Stop and the status; *remember* records rects for the guide."""
         from emtk import im
 
+        from chisurf.plugins.emtk_layout import path_line
+
         im.text(tr("Measurements & detectors"))
         im.begin_disabled(self.running)
         self.draw_input(remember, track)
         for path in list(self.model.files):
-            im.text_wrapped(str(path))
-            if im.button(f"Remove##{path}"):
+            if im.small_button(tr("Remove") + f"##{path}"):
                 self.remove_file(path)
-            im.set_item_tooltip(f"Remove {Path(path).name} from the analysis.")
+            im.set_item_tooltip(tr("Remove {name} from the analysis.").format(name=Path(path).name))
+            im.same_line()
+            path_line(path)
         self._show_channels_button(remember)
         im.end_disabled()
         im.begin_disabled(not self.running)

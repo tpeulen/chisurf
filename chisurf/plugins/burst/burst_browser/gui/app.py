@@ -34,7 +34,7 @@ from chisurf.core.datastore import column_names, column_values, is_missing
 from chisurf.core.plugin.workspace_input import WorkspaceInputMixin, read_address
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
 from chisurf.emtk.typed_field import typed_number_field
-from chisurf.plugins.emtk_layout import action_button, window_size
+from chisurf.plugins.emtk_layout import tool_header, window_size
 
 from ..view_model import BurstBrowserViewModel
 
@@ -170,9 +170,7 @@ class BurstBrowserGui:
             self.tour.draw(float(w), float(h))
 
     def _draw_source_controls(self) -> None:
-        avail_w = im.get_content_region_avail()[0]
-        im.text_colored(ACCENT_BLUE, "Data Source")
-        btn_w = max(60.0, (avail_w - 6.0) * 0.5)
+        tool_header(self)
         from emtk.view_form import draw_form
 
         self.input.workspace_input_on_used = self.track
@@ -181,17 +179,6 @@ class BurstBrowserGui:
         draw_form(self.input_spec, self.input, self.input_form)
         for name, rect in self.input_form.rects.items():
             self.item_rects[name] = tuple(rect)
-
-        if action_button("guide", size=(btn_w, 24.0)):
-            self.track("guide")
-            self.start_guide()
-        self.remember("guide")
-
-        im.same_line()
-        if action_button("help", size=(btn_w, 24.0)):
-            self.track("help")
-            self.show_help()
-        self.remember("help")
 
         path = self.model.path_text
         if len(path) > 36:

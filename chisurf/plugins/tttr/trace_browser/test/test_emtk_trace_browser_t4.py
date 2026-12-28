@@ -42,7 +42,16 @@ from chisurf.plugins.tttr.trace_browser.test.test_emtk_trace_browser_t3b import 
 )
 
 REPO = next(p for p in pathlib.Path(__file__).parents if (p / "pyproject.toml").exists())
-BUTTONS = ["Select all", action_caption("export"), "CSV", "DOCX", "Delete", "HMM", "TW", "NDX"]
+BUTTONS = [
+    "Select all",
+    action_caption("export"),
+    "CSV",
+    "DOCX",
+    "Delete",
+    "Intensity trace",
+    "Time windows",
+    "Open in ndX",
+]
 
 
 # ---- helpers ---------------------------------------------------------------------------------
@@ -336,7 +345,11 @@ def test_the_buttons_are_greyed_without_a_selection_or_a_host(work):
             and states["CSV"] is False
         )
         assert states["Delete"] is False
-        assert states["HMM"] is True and states["TW"] is True and states["NDX"] is True  # no host
+        assert (
+            states["Intensity trace"] is True
+            and states["Time windows"] is True
+            and states["Open in ndX"] is True
+        )  # no host
         app.model.set_selection([])
         app.model.multi_selection = []
         states = button_states(app)
@@ -645,11 +658,15 @@ def test_each_hand_off_reaches_the_host_with_its_payload(work, monkeypatch):
         open_folder(app, work)
         select(app, "m001.spc")
         states = button_states(app)
-        assert states["HMM"] is False and states["TW"] is False and states["NDX"] is False
+        assert (
+            states["Intensity trace"] is False
+            and states["Time windows"] is False
+            and states["Open in ndX"] is False
+        )
         assert app.model.host_connected is True
 
-        press(app, monkeypatch, "HMM")
-        press(app, monkeypatch, "TW")
+        press(app, monkeypatch, "Intensity trace")
+        press(app, monkeypatch, "Time windows")
         assert [n for n, _ in received] == ["open_intensity_trace", "open_time_window"]
         hmm, tw = (p for _, p in received)
         assert hmm == {
@@ -665,7 +682,7 @@ def test_each_hand_off_reaches_the_host_with_its_payload(work, monkeypatch):
         ]
         assert app.model.requests[0]["payload"] == hmm
 
-        press(app, monkeypatch, "NDX", n=1)
+        press(app, monkeypatch, "Open in ndX", n=1)
         settle_all(app)
         frames(app, n=3)
         name, payload = received[-1]
@@ -690,7 +707,7 @@ def test_the_hand_offs_work_on_the_first_file_of_a_multi_selection(work, monkeyp
     try:
         open_folder(app, work)
         press(app, monkeypatch, "Select all")
-        press(app, monkeypatch, "TW")
+        press(app, monkeypatch, "Time windows")
         assert received == [
             ("open_time_window", {"files": [str(work / "m000.spc")], "window_ms": 10.0})
         ]
@@ -709,13 +726,17 @@ def test_without_a_host_the_hand_off_buttons_are_greyed_and_record_nothing(work,
         app.model.accept_setup(json.loads(json.dumps(ALEX)))
         open_folder(app, work)
         states = button_states(app)
-        assert states["HMM"] is True and states["TW"] is True and states["NDX"] is True
+        assert (
+            states["Intensity trace"] is True
+            and states["Time windows"] is True
+            and states["Open in ndX"] is True
+        )
         for action in ("open_intensity_trace", "open_time_window", "open_ndxplorer"):
             assert app.model.enabled(action) is False
         spec = json.loads(SPEC.read_text())
         for section in all_sections(spec):
             for button in section.get("buttons", []):
-                if button["label"] in ("HMM", "TW", "NDX"):
+                if button["label"] in ("Intensity trace", "Time windows", "Open in ndX"):
                     assert "needs the chisurf main window" in button["description"].lower()
         assert app.model.requests == []
     finally:

@@ -25,6 +25,7 @@ from chisurf.plugins.emtk_layout import (
     button_row,
     labelled,
     layout_spec,
+    tool_header,
     window_size,
 )
 from chisurf.plugins.microscopy.imaging_emtk.path_list import PathListView
@@ -339,6 +340,14 @@ class GFactorApp(TourTarget, ImApp):
         m = self.model
         m.busy = self.job.running
         busy = self.job.running or self.dialog is not None
+        tool_header(
+            self,
+            example=self.load_example,
+            example_tip=tr(
+                "Load simulated references with a known G of 1.2: a fast dye, a slow protein and two batch decays."
+            ),
+            enabled=not busy,
+        )
         self.draw_input(
             "reference",
             mark("Reference standard"),
@@ -353,17 +362,6 @@ class GFactorApp(TourTarget, ImApp):
         )
         pressed = button_row(
             [
-                {
-                    "label": action_caption("example"),
-                    "key": "load_example",
-                    "enabled": not busy,
-                    "tip": action_tooltip(
-                        "example",
-                        tr(
-                            "Load simulated references with a known G of 1.2: a fast dye, a slow protein and two batch decays."
-                        ),
-                    ),
-                },
                 {
                     "label": "Batch ->",
                     "key": "open_batch",
@@ -388,14 +386,10 @@ class GFactorApp(TourTarget, ImApp):
                     "enabled": self.job.running,
                     "tip": "Discard the pending result; an archival already running may finish.",
                 },
-                {"label": action_caption("help"), "key": "help", "tip": action_tooltip("help")},
-                {"label": action_caption("guide"), "key": "guide", "tip": action_tooltip("guide")},
             ],
             remember=self.remember,
         )
-        if pressed == "load_example":
-            self.load_example()
-        elif pressed == "open_batch":
+        if pressed == "open_batch":
             self.model.open_batch()
             self.docks.focus("batch")
         elif pressed == "export":
@@ -409,10 +403,6 @@ class GFactorApp(TourTarget, ImApp):
             self.archive()
         elif pressed == "stop":
             self.job.stop()
-        elif pressed == "help":
-            self.help.show()
-        elif pressed == "guide":
-            self.guide.start()
 
         self.form("references", m)
         status_msg = m.message or "Load reference standard VV/VH decay(s) for calibration."

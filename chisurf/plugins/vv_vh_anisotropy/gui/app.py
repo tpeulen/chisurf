@@ -23,7 +23,7 @@ from emtk.view_form import FormState, draw_sections
 from chisurf.core.support.messages import plain_message
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
 from chisurf.emtk.idle import RestsWhenIdle
-from chisurf.plugins.emtk_layout import action_button, window_size
+from chisurf.plugins.emtk_layout import tool_header, window_size
 
 from .model import AnisotropyModel
 from .strings import tr
@@ -144,21 +144,17 @@ class AnisotropyApp(RestsWhenIdle, ImApp):
 
     # -- windows ----------------------------------------------------------------
     def draw_controls(self, box: Any) -> None:
-        """The top window: the parameter form, then Help and Guide."""
-        im.text_colored(
-            style.TEXT_DANGER,
-            tr("[Deprecated] Use the unified VV/VH G-Factor and Anisotropy plugin instead."),
+        """The top window: the header, the input, then the parameter form."""
+        tool_header(
+            self,
+            example=lambda: self.action(self.model.load_example),
+            example_tip=tr(
+                "Make four reference decays with a known anisotropy decay, load the slow protein's "
+                "decay and queue all four for the batch."
+            ),
         )
-        im.separator()
         self.draw_input("file")
         draw_sections(self.panels["controls"]["sections"], self.model, self.form)
-        if action_button("guide"):
-            self.tour.start()
-        self.item_rects["guide"] = im.get_item_rect()
-        im.same_line()
-        if action_button("help"):
-            self.help_window.show()
-        self.item_rects["help"] = im.get_item_rect()
 
     def draw_decays(self, box: Any) -> None:
         model = self.model

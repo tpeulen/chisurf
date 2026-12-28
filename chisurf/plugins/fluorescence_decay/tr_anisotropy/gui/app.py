@@ -24,12 +24,10 @@ from emtk.view_form import FormState, draw_form
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, _clean_html_text
 from chisurf.plugins.emtk_layout import (
     LabelColumn,
-    action_button,
-    action_caption,
-    action_tooltip,
     button_row,
     labelled,
     layout_spec,
+    tool_header,
     window_size,
 )
 
@@ -185,21 +183,15 @@ class AnisotropyApp(ImApp):
 
     # -- navigation ---------------------------------------------------------------------------- #
     def navigation(self, box):
-        if action_button("help"):
-            self.help_window.show()
-        # Side by side while both captions fit the dock (measured in the active language), else stacked.
-        style = im.get_style()
-        both = sum(
-            im.calc_text_size(action_caption(k))[0] + 2.0 * style.frame_padding[0]
-            for k in ("help", "guide")
+        tool_header(
+            self,
+            example=self.load_example,
+            example_tip=tr(
+                "Fill in four simulated files (one lifetime, one rotation, known r0) and matching reader settings."
+            ),
         )
-        if both + style.item_spacing[0] <= im.get_content_region_avail()[0]:
-            im.same_line()
-        if action_button("guide"):
-            self.tour.start()
-        im.separator()
         for index, step in enumerate(self.steps):
-            mark = "[x]" if self.model.step_complete(index) else "[ ]"
+            mark = "\u2713" if self.model.step_complete(index) else "  "
             if im.selectable(
                 f"{mark} {tr(step['title'])}##anisotropy{index}", selected=self.step_index == index
             ):
@@ -219,6 +211,7 @@ class AnisotropyApp(ImApp):
     def load_example(self):
         """Fill the four paths and the reader settings from the simulated example (known answer);
         the four curves enter the workspace as rows, as a drop of them would."""
+        self.select_step(TARGET_STEP["load_example"])  # the page that shows the files
         self.model.error(self.model.load_example)
         from chisurf.core.plugin.workspace_input import register_result
 
@@ -254,17 +247,6 @@ class AnisotropyApp(ImApp):
         rects = {}
         self.input.draw(rects, on_used=self.tour.notify_used)
         self.item_rects.update(rects)
-        if im.button(f"{action_caption('example')}###load_example"):
-            self.load_example()
-        im.set_item_tooltip(
-            action_tooltip(
-                "example",
-                tr(
-                    "Fill in four simulated files (one lifetime, one rotation, known r0) and matching reader settings."
-                ),
-            )
-        )
-        self.item_rects["load_example"] = im.get_item_rect()
         im.text_disabled(tr("Files"))
         for attr, label in fields:
             im.text(label)

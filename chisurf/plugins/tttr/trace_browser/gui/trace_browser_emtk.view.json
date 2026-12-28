@@ -5,13 +5,10 @@
   "sections": [
     {
       "type": "button_row",
-      "description": "Go back to the detector setup, load the example, or clear what the browser holds (the files are picked in the Input section).",
+      "description": "Go back to the detector setup, or clear what the browser holds (the files are picked in the Input section).",
       "buttons": [
         {"action": "back_to_setup", "label": "← Select setup",
          "description": "Go back to the detector setup page. The accepted setup, the folder and the file list stay as they are."},
-        {"action": "load_example", "label": "Load example",
-         "icon": "🧪",
-         "description": "Simulate two small photon files into the settings folder, add them to the workspace and list them, so the browser can be tried without data of your own."},
         {"action": "clear", "label": "Clear",
          "role": "danger",
          "description": "Clear the file list, the selection and the shown trace. No file and no rating or note is changed."},
@@ -42,11 +39,11 @@
       "type": "button_row",
       "description": "Open the selected trace in another ChiSurf tool. These need the ChiSurf main window.",
       "buttons": [
-        {"action": "open_intensity_trace", "label": "HMM",
+        {"action": "open_intensity_trace", "label": "Intensity trace",
          "description": "Open the first selected file in Intensity Trace Analysis with the current bin window and setup. Needs the ChiSurf main window: greyed when this app runs on its own."},
-        {"action": "open_time_window", "label": "TW",
+        {"action": "open_time_window", "label": "Time windows",
          "description": "Open the first selected file in TTTR Time Window with the current bin window. Needs the ChiSurf main window: greyed when this app runs on its own."},
-        {"action": "open_ndxplorer", "label": "NDX",
+        {"action": "open_ndxplorer", "label": "Open in ndX",
          "description": "Cut the first selected file into windows of the current bin window, write the burst table beside the data and open it in ndX. Needs the ChiSurf main window: greyed when this app runs on its own."}
       ]
     },

@@ -20,15 +20,18 @@ class IrfBackgroundController(BackgroundController):
         """The Input section (the workspace's photon streams), Clear, the channel editor, and the files."""
         from emtk import im
 
+        from chisurf.plugins.emtk_layout import path_line
+
         im.text(tr("Measurements & detectors"))
         im.begin_disabled(self.running)
         self.draw_input(remember, track)
         self._show_channels_button(remember)
         for path in list(self.model.files):
-            im.text_wrapped(str(path))
-            if im.button(f"Remove##{path}"):
+            if im.small_button(tr("Remove") + f"##{path}"):
                 self.remove_file(path)
-            im.set_item_tooltip(f"Remove {Path(path).name} from the analysis.")
+            im.set_item_tooltip(tr("Remove {name} from the analysis.").format(name=Path(path).name))
+            im.same_line()
+            path_line(path)
         im.end_disabled()
         im.separator()
 

@@ -26,6 +26,7 @@ from chisurf.plugins.emtk_layout import (
     action_button,
     action_caption,
     action_tooltip,
+    path_line,
     window_size,
 )
 
@@ -405,7 +406,7 @@ class PtoInspectorApp(TourTarget, ImApp):
         draw_form(self.input.spec, self.input, self.input.form)
         if "workspace_input_rows" in self.input.form.rects:
             self.item_rects["open"] = self.input.form.rects["workspace_input_rows"]
-        im.text_wrapped(self.model.filename or tr("Pick a photon stream in the Input section."))
+        path_line(self.model.filename, empty=tr("Pick a photon stream in the Input section."))
         im.set_item_tooltip(tr("Container path."))
         self.item_rects["filename"] = (*im.get_item_rect_min(), *im.get_item_rect_size())
         im.separator()

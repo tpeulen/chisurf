@@ -24,7 +24,7 @@ from emtk.im_core import Col
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
 from chisurf.emtk.typed_field import typed_number_field
-from chisurf.plugins.emtk_layout import action_button, action_caption, same_line_or_wrap
+from chisurf.plugins.emtk_layout import action_button, action_caption, captioned, same_line_or_wrap
 
 if TYPE_CHECKING:
     from .alternation import AlexAlternationPanel
@@ -229,11 +229,13 @@ class TitrationGui(TourTarget):
             im.set_item_tooltip(tr("Number of FRET populations fitted in each histogram."))
             options = model.binding_model_options()
             idx = options.index(model.binding_model) if model.binding_model in options else 0
-            changed, new_idx = im.combo("Isotherm", idx, options)
+            changed, new_idx = captioned(im.combo, "Isotherm", idx, options, group="titration")
             im.set_item_tooltip(tr("Binding model fitted to the fractions across the series."))
             if changed and 0 <= new_idx < len(options):
                 model.binding_model = options[new_idx]
-            changed, model.concentration_unit = im.input_text("Unit", model.concentration_unit)
+            changed, model.concentration_unit = captioned(
+                im.input_text, "Unit", model.concentration_unit, group="titration"
+            )
             im.set_item_tooltip(tr("Concentration unit label used on the axes (e.g. nM)."))
             _, model.fix_peak_positions = im.checkbox(
                 tr("Fix peak positions"), model.fix_peak_positions

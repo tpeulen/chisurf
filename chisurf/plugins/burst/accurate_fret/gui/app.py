@@ -17,7 +17,7 @@ from emtk.widgets.view_spec import load_view_spec
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
 from chisurf.emtk.idle import RestsWhenIdle
-from chisurf.plugins.emtk_layout import window_size
+from chisurf.plugins.emtk_layout import path_line, tool_header, window_size
 
 from .controller import AccurateFretController
 from .view_model import AccurateFretViewModel
@@ -215,7 +215,7 @@ class AccurateFretGui(TourTarget):
             self.item_rects[name] = tuple(rect)
 
     def _file_section(self, section, model, state, width):
-        im.text_wrapped(self.model.filename or "No burst table loaded.")
+        path_line(self.model.filename, empty=tr("No burst table loaded."))
 
     def _setup_section(self, section, model, state, width):
         im.text_wrapped("Detector setup: " + (self.model.setup_name or "none selected"))
@@ -228,6 +228,7 @@ class AccurateFretGui(TourTarget):
 
     def _render_controls_window(self, box=None):
         controller = self.controller
+        tool_header(self)
         im.begin_disabled(bool(controller and controller.running))
         self._button(
             "Calibrate",
@@ -313,16 +314,6 @@ class AccurateFretGui(TourTarget):
             controller.stop,
         )
         im.end_disabled()
-        self._button(
-            "Guide",
-            "Start a step-by-step tour of accurate FRET calibration.",
-            self.start_guide,
-            "guide",
-        )
-        im.same_line()
-        self._button(
-            "Help", "Open the scientific reference and workflow help.", self.show_help, "help"
-        )
         if controller.status:
             im.text_wrapped(controller.status)
 

@@ -22,11 +22,9 @@ from emtk.view_form import FormState, draw_form
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
 from chisurf.plugins.emtk_layout import (
     LabelColumn,
-    action_caption,
-    action_tooltip,
-    button_row,
     labelled,
     layout_spec,
+    tool_header,
     window_size,
 )
 
@@ -441,6 +439,7 @@ class SpectraApp(TourTarget, ImApp):
         self.tour.notify_used(panel)
 
     def draw_navigation(self, width):
+        tool_header(self)
         _, self.navigation_search = im.input_text(
             "##navigation_search", self.navigation_search, hint=tr("Filter")
         )
@@ -466,18 +465,6 @@ class SpectraApp(TourTarget, ImApp):
         self.item_rects["language"] = im.get_item_rect()
         if changed:
             i18n.set_locale(LOCALES[index])
-        pressed = button_row(
-            [
-                {"label": action_caption("guide"), "key": "guide", "tip": action_tooltip("guide")},
-                {"label": action_caption("help"), "key": "help", "tip": action_tooltip("help")},
-            ],
-            width - 8,
-            remember=lambda name: self.item_rects.__setitem__(name, im.get_item_rect()),
-        )
-        if pressed == "guide":
-            self.start_guide()
-        elif pressed == "help":
-            self.show_help()
 
     def draw_form(self, key, model=None):
         state = self.forms[key]

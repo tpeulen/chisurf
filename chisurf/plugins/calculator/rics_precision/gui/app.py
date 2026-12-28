@@ -26,7 +26,7 @@ from emtk.view_form import FormState, draw_sections
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
 from chisurf.emtk.jobs import SnapshotJob
-from chisurf.plugins.emtk_layout import action_button, window_size
+from chisurf.plugins.emtk_layout import tool_header, window_size
 
 from .view_model import PrecisionViewModel
 
@@ -157,17 +157,11 @@ class RicsPrecisionApp(ImApp):
 
     # -- windows ------------------------------------------------------------------
     def draw_settings(self, box: Any) -> None:
-        """The left window: Predict, Export CSV, the four setting panels, then Guide and Help."""
+        """The left window: the header, Predict, Export CSV, then the four setting panels."""
+        tool_header(self)
         im.begin_disabled(self.job.busy)
         draw_sections(self.panels["settings"]["sections"], self.model, self.form)
         im.end_disabled()
-        if action_button("guide"):
-            self.start_guide()
-        self.item_rects["guide"] = im.get_item_rect()
-        im.same_line()
-        if action_button("help"):
-            self.show_help()
-        self.item_rects["help"] = im.get_item_rect()
 
     def draw_plot(self, box: Any) -> None:
         """Predicted error against pixel dwell time on log axes, with the user's own setting."""

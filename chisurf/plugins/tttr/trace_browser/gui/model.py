@@ -37,6 +37,7 @@ import numpy as np
 
 from chisurf.core.fluorescence.excitation import WindowsPreflightMixin
 from chisurf.core.plugin.workspace_input import WorkspaceInputMixin
+from chisurf.core.support.messages import plain_message
 from chisurf.plugins.tttr.trace_browser.core import metadata as _metadata
 from chisurf.plugins.tttr.trace_browser.core import trace as _trace
 
@@ -667,9 +668,7 @@ class TraceBrowserModel(WorkspaceInputMixin, WindowsPreflightMixin):
             self.trace = None
             self.trace_error = ""
         if self.current_folder is not None:
-            self.status_text = (
-                f"{len(self.rows)} of {len(self.files)} file(s) in {self.current_folder}"
-            )
+            self.status_text = f"{len(self.rows)} of {len(self.files)} file(s) in {pathlib.Path(self.current_folder).name}"
         self.notify("rows")
         return missing
 
@@ -792,7 +791,9 @@ class TraceBrowserModel(WorkspaceInputMixin, WindowsPreflightMixin):
             "recursive" if recursive else "flat",
             len(self.rows),
         )
-        self.status_text = f"{len(self.rows)} of {len(files)} file(s) in {folder}"
+        self.status_text = (
+            f"{len(self.rows)} of {len(files)} file(s) in {pathlib.Path(folder).name}"
+        )
         self.notify("files")
         return self.rows
 
@@ -1384,7 +1385,7 @@ class TraceBrowserModel(WorkspaceInputMixin, WindowsPreflightMixin):
 
     @staticmethod
     def ndx_available() -> bool:
-        """Whether the ndX components can be imported (the NDX button is greyed without them)."""
+        """Whether the ndX components can be imported (the Open in ndX button is greyed without them)."""
         return importlib.util.find_spec("ndxplorer") is not None
 
     # -- Export (copy the files) -----------------------------------------------------
@@ -1412,6 +1413,7 @@ class TraceBrowserModel(WorkspaceInputMixin, WindowsPreflightMixin):
             self.status_text = "Nothing selected to export."
             return 0
         copied = 0
+        failed: list[str] = []
         used: set[str] = set()
         try:
             out.mkdir(parents=True, exist_ok=True)
@@ -1434,7 +1436,8 @@ class TraceBrowserModel(WorkspaceInputMixin, WindowsPreflightMixin):
                 copied += 1
             except Exception as exc:
                 logger.warning("TraceBrowser: Failed to copy %s to %s: %s", src, out, exc)
-        self.error_text = ""
+                failed.append(f"{src.name}: {plain_message(exc)}")
+        self.error_text = "Not copied: " + "; ".join(failed) if failed else ""
         self.status_text = f"Exported {copied}/{len(files)} file(s) to {out}"
         if copied:
             self.actions_done += 1
@@ -1726,6 +1729,7 @@ class TraceBrowserModel(WorkspaceInputMixin, WindowsPreflightMixin):
                 break
         base = folder.resolve()
         moved = 0
+        failed: list[str] = []
         for p in (pathlib.Path(x) for x in sorted(moved_set)):
             try:
                 if not p.is_file():
@@ -1745,12 +1749,13 @@ class TraceBrowserModel(WorkspaceInputMixin, WindowsPreflightMixin):
                 self.meta.pop(self.rel_key(p), None)
             except Exception as exc:
                 logger.warning("TraceBrowser: Failed to move %s to .trash: %s", p, exc)
+                failed.append(f"{p.name}: {plain_message(exc)}")
         self.flush_meta()
         self.multi_selection = []
         self.apply_filter()
         if self.rows and self.current_file is None and anchor is not None:
             self.select_row(self.rows[min(anchor, len(self.rows) - 1)])
-        self.error_text = ""
+        self.error_text = "Not moved: " + "; ".join(failed) if failed else ""
         self.status_text = f"Moved {moved} file(s) to {trash}"
         if moved:
             self.actions_done += 1
@@ -1779,8 +1784,8 @@ class TraceBrowserModel(WorkspaceInputMixin, WindowsPreflightMixin):
             return [0, 2]
 
     def open_intensity_trace(self) -> None:
-        """Hand the first selected trace to *Intensity Trace Analysis* (*HMM*)."""
-        paths = self._need_selection("press HMM")
+        """Hand the first selected trace to *Intensity Trace Analysis* (*Intensity trace*)."""
+        paths = self._need_selection("press Intensity trace")
         if paths is None:
             return
         first = paths[0]
@@ -1796,8 +1801,8 @@ class TraceBrowserModel(WorkspaceInputMixin, WindowsPreflightMixin):
         self.status_text = f"Sent {first.name} to Intensity Trace Analysis."
 
     def open_time_window(self) -> None:
-        """Hand the first selected file and the bin window to *TTTR Time Window* (*TW*)."""
-        paths = self._need_selection("press TW")
+        """Hand the first selected file and the bin window to *TTTR Time Window* (*Time windows*)."""
+        paths = self._need_selection("press Time windows")
         if paths is None:
             return
         first = paths[0]
@@ -1807,8 +1812,8 @@ class TraceBrowserModel(WorkspaceInputMixin, WindowsPreflightMixin):
         self.status_text = f"Sent {first.name} to TTTR Time Window."
 
     def open_ndxplorer(self) -> None:
-        """Write the burst analysis of the first selected file, then ask the host to open ndX (*NDX*)."""
-        paths = self._need_selection("press NDX")
+        """Write the burst analysis of the first selected file, then ask the host to open ndX (*Open in ndX*)."""
+        paths = self._need_selection("press Open in ndX")
         if paths is None:
             return
         self.request("prepare_ndx", str(paths[0]))

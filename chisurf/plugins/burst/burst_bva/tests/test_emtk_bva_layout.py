@@ -34,16 +34,16 @@ def drawn(request):
     app.close()
 
 
-def test_actions_are_two_rows_with_no_orphan(drawn):
+def test_the_header_comes_first_and_the_actions_are_two_rows_with_no_orphan(drawn):
     app, _p, size = drawn
     rects = app.item_rects
+    header = ["help", "guide", "load_example"]
     first = ["run", "restart", "stop"]
     second = ["clear", "save_plot", "save_defaults"]
-    third = ["guide", "help"]
-    assert_disjoint(rects, first + second + third)
-    for row in (first, second, third):
+    assert_disjoint(rects, header + first + second)
+    for row in (header, first, second):
         assert len({round(rects[n][1]) for n in row}) == 1, f"{row} wrap apart"
-    assert rects["run"][1] < rects["clear"][1] < rects["guide"][1]
+    assert rects["help"][1] < rects["run"][1] < rects["clear"][1]
 
 
 def test_icons_and_texts(drawn):

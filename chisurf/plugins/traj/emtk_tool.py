@@ -35,12 +35,12 @@ from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
 from chisurf.plugins.emtk_layout import (
     NUMBER_WIDTH,
     LabelColumn,
-    action_button,
     cap_widths,
     group_by_width,
     icon_label,
     labelled,
     layout_spec,
+    tool_header,
     window_size,
 )
 
@@ -448,14 +448,14 @@ class TrajToolApp(TourTarget, ImApp):
                 cancel()
 
     def _draw_main(self, box) -> None:
-        if action_button("guide"):
-            self.start_guide()
-        self.remember("guide")
-        im.same_line()
-        if action_button("help"):
-            self.show_help()
-        self.remember("help")
-        im.separator()
+        tool_header(
+            self,
+            example=self.load_example,
+            example_tip=tr(
+                "Load the example trajectory this tool ships with and run the action on it."
+            ),
+            enabled=not self.running,
+        )
         self.form.rects.clear()
         self.label_column()
         im.begin_disabled(self.running)
@@ -491,6 +491,7 @@ class TrajToolApp(TourTarget, ImApp):
         self.labels.pad(sections)
 
     def _draw_io(self, section, model, state, width) -> None:
+        self._draw_workspace_input()  # the data to pick first, then what is picked
         label_w = self.label_column()
         button_w = im.get_frame_height() + 6.0
         for path_field in self.paths:
@@ -513,7 +514,6 @@ class TrajToolApp(TourTarget, ImApp):
                     self.browse(path_field)
                 im.set_item_tooltip(path_field.browse_tooltip)
                 self.remember(f"{path_field.key}_browse")
-        self._draw_workspace_input()
         self.draw_extra_io(width)
 
     def load_example(self) -> None:
@@ -529,20 +529,15 @@ class TrajToolApp(TourTarget, ImApp):
 
     def _draw_action(self) -> None:
         im.spacing()
-        if action_button(
-            "example",
-            tooltip=tr(
-                "Load the example trajectory this tool ships with and run the action on it."
-            ),
-        ):
-            self.tour.notify_used("load_example")
-            self.load_example()
-        self.remember("load_example")
-        im.same_line()
-        if im.button(self.action.label):
+        missing = self.action.missing(
+            self.model
+        )  # greyed until its input is there; the tip says what
+        im.begin_disabled(bool(missing))
+        if im.button(self.action.label, role="primary") and not missing:
             self.tour.notify_used(self.action.key)
             self.begin_save()
-        im.set_item_tooltip(self.action.tooltip)
+        im.end_disabled()
+        im.set_item_tooltip(missing or self.action.tooltip)
         self.remember(self.action.key)
         if self.running:
             im.same_line()

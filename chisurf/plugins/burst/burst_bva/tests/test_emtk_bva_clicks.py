@@ -702,6 +702,7 @@ def test_help_click_opens_the_window_whose_buttons_and_escape_close_it(app):
 def test_the_flow_works_in_the_small_window_too(app, measurement):
     draw(app, SMALL)
     app.model.set_folder(measurement)
+    draw(app, SMALL)
     click(app, app.item_rects["run"], SMALL)
     settle(app, SMALL)
     assert app.model.df is not None and "Done – 60 of 60 bursts tested" in " ".join(

@@ -33,9 +33,10 @@ from chisurf.emtk.display_units import ScaledParameters
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
 from chisurf.plugins.emtk_layout import (
     action_caption,
-    action_tooltip,
     button_row,
     icon_label,
+    path_line,
+    tool_header,
     window_size,
 )
 
@@ -374,11 +375,13 @@ class BurstBvaGui:
         im.set_next_window_pos((4.0, 4.0), im.Cond.ALWAYS)
         im.set_next_window_size((left_w, height - 8.0), im.Cond.ALWAYS)
         if im.begin("BVA Controls"):
-            self._draw_action_buttons()
-            im.spacing()
+            tool_header(self)
             self._draw_input()
             im.spacing()
             self._draw_windows_check()
+            im.spacing()
+            self._draw_action_buttons()
+            im.spacing()
 
             # The settings tabs scroll inside the pane: an emtk window has no scrollbar, and the channel
             # and detector editors are taller than the window.
@@ -470,7 +473,7 @@ class BurstBvaGui:
             self.tour.draw(width, height)
 
     def _draw_action_buttons(self) -> None:
-        """The actions in three wrapped rows: the run controls, the saves, then guide and help."""
+        """The actions in two wrapped rows: the run controls, then the saves."""
         running = bool(self.model.is_running)
         attention = bool(
             getattr(self.model, "restart_attention", False)
@@ -555,27 +558,6 @@ class BurstBvaGui:
         action = actions.get(pressed) if pressed else None
         if callable(action):
             action()
-        pressed = button_row(
-            [
-                {
-                    "label": action_caption("guide"),
-                    "key": "guide",
-                    "tip": action_tooltip("guide"),
-                },
-                {
-                    "label": action_caption("help"),
-                    "key": "help",
-                    "tip": action_tooltip("help"),
-                },
-            ],
-            remember=self.remember,
-        )
-        if pressed == "guide":
-            self.track("guide")
-            self.start_guide()
-        elif pressed == "help":
-            self.track("help")
-            self.show_help()
 
     def _draw_input(self) -> None:
         """The generated Input section (the workspace's burst runs), then the run BVA reads."""
@@ -589,7 +571,7 @@ class BurstBvaGui:
         for name, rect in self.input_form.rects.items():
             self.item_rects[name] = tuple(rect)
         folder = str(self.model.analysis_folder or "")
-        im.text_wrapped(tr("Burst run: {run}").format(run=folder or tr("none picked")))
+        path_line(folder, tr("Burst run: {name}"), tr("Burst run: none picked"))
         self.remember("folder_path")
 
     def _draw_bva_parameters(self) -> None:

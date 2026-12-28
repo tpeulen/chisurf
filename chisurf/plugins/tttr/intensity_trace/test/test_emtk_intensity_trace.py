@@ -317,11 +317,11 @@ def test_edit_setups_opens_the_shared_detector_editor_and_a_change_rebins(spc):
 
 def test_help_and_the_tour_waits_for_the_user():
     ui = Ui(make_app())
-    ui.click("request_help")
+    ui.click("help")
     assert ui.app.help.open
     # emtk 9753aeb: the help window closes via its title-bar glyph (drawn last).
     ui.press_text("×", nth=-1)
-    ui.click("request_guide")
+    ui.click("guide")
     tour = ui.app.tour
     assert tour.active and len(tour.steps) >= 5
     ui.press_text("Next ►")

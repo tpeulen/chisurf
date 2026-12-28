@@ -26,7 +26,7 @@ from emtk.i18n import tr
 from chisurf.core.setup_channel_definition import ChannelDefinition
 from chisurf.core.support.messages import plain_message
 from chisurf.emtk.background_build import BackgroundBuild
-from chisurf.emtk.tool_hub import ToolHubApp
+from chisurf.emtk.tool_hub import ToolHubApp, step_windows
 
 from ..workflow_context import (
     BurstWorkflowContext,
@@ -864,12 +864,11 @@ class BurstAnalysisHubApp(ToolHubApp):
         super()._adopt(role, child, route, error)
         # every step of the pipeline takes its input from the step before: no Input of its own
         made = self.children.get(role)
-        for target in (made, *(getattr(made, a, None) for a in ("bva_gui", "two_cde_gui", "gui"))):
-            if target is not None:
-                try:
-                    target.pipeline = True
-                except Exception:  # noqa: BLE001 - a tool without attributes stays as it is
-                    pass
+        for target in step_windows(made) if made is not None else ():
+            try:
+                target.pipeline = True
+            except Exception:  # noqa: BLE001 - a tool without attributes stays as it is
+                pass
 
     def on_select(self, role: str, child) -> None:
         handler = getattr(self, f"_to_{role}", None)

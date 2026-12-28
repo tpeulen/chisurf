@@ -30,7 +30,13 @@ from chisurf.core.plugin.workspace_input import (
 )
 from chisurf.emtk.advanced import advanced_mode, draw_toggle
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
-from chisurf.plugins.emtk_layout import action_button, action_caption, window_size
+from chisurf.plugins.emtk_layout import (
+    action_button,
+    action_caption,
+    path_line,
+    tool_header,
+    window_size,
+)
 
 from .view_model import TwoCdeViewModel
 
@@ -155,11 +161,14 @@ class BurstTwoCdeGui:
         im.set_next_window_pos((4.0, 4.0), im.Cond.ALWAYS)
         im.set_next_window_size((left_w, max(h - 8.0, 100.0)), im.Cond.ALWAYS)
         if im.begin("2CDE Controls"):
+            tool_header(self)
+            im.begin_disabled(self.model.is_locked or self.model.is_running)
+            self._draw_input()
+            im.end_disabled()
+            im.spacing()
             self._draw_action_buttons()
             im.spacing()
             im.begin_disabled(self.model.is_locked or self.model.is_running)
-            self._draw_input()
-            im.spacing()
             self._draw_settings(left_w - 16.0)
             im.end_disabled()
             im.spacing()
@@ -236,25 +245,20 @@ class BurstTwoCdeGui:
         self.remember("toolAction_restart")
 
         self._same_line_if_fits("⏹ Stop")
-        if im.button(tr("⏹ Stop"), role="danger"):
+        running = bool(self.model.is_running)
+        im.begin_disabled(not running)
+        if im.button(tr("⏹ Stop"), role="danger") and running:
             self.track("toolAction_stop")
-            if self.model.is_running and callable(self.on_stop):
+            if callable(self.on_stop):
                 self.on_stop()
-        im.set_item_tooltip(tr("Stop the running 2CDE analysis."))
+        im.end_disabled()
+        im.set_item_tooltip(
+            tr("Stop the running 2CDE analysis.")
+            if running
+            else tr("Nothing is running; a running analysis can be stopped here.")
+        )
         self.remember("stop")
         self.remember("toolAction_stop")
-
-        self._same_line_if_fits(action_caption("guide"))
-        if action_button("guide"):
-            self.track("guide")
-            self.start_guide()
-        self.remember("guide")
-
-        self._same_line_if_fits(action_caption("help"))
-        if action_button("help"):
-            self.track("help")
-            self.show_help()
-        self.remember("help")
 
     def _draw_input(self) -> None:
         """The generated Input section (the workspace's burst runs), then the run 2CDE reads."""
@@ -267,7 +271,7 @@ class BurstTwoCdeGui:
         draw_form(self.input_spec, self.input, self.input_form)
         for name, rect in self.input_form.rects.items():
             self.remember(name, tuple(rect))
-        im.text_wrapped(tr("Burst run: {run}").format(run=self.model.folder or tr("none picked")))
+        path_line(self.model.folder, tr("Burst run: {name}"), tr("Burst run: none picked"))
         self.remember("folder_path")
 
     def _draw_settings(self, width: float) -> None:

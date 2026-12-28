@@ -113,10 +113,6 @@ class MfdPrepareModel:
         return not self.window_warnings
 
     # -- what the window shows ------------------------------------------------------------------------- #
-    @property
-    def folder_line(self) -> str:
-        return self.folder or "No burst run picked"
-
     def detector_names(self) -> list[str]:
         return [str(c) for c in self.result.get("channels", [])]
 

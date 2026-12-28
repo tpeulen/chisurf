@@ -12,17 +12,6 @@
       "collapsed": false,
       "sections": [
         {
-          "type": "button_row",
-          "buttons": [
-            {
-              "action": "load_example",
-              "label": "Load example",
-              "icon": "🧪",
-              "description": "Replace working inputs with a reproducible real PTU/BUR demo in the settings cache: 16 bursts of 1000 photons, generated lifetime2ns and32ps clock. Press Auto IRF/background separately; saved measurement files are unchanged."
-            }
-          ]
-        },
-        {
           "type": "choice",
           "attr": "fit_model",
           "label": "Fit model",
@@ -378,7 +367,7 @@
         {
           "type": "value",
           "attr": "opt_iterations",
-          "label": "Opt iterations",
+          "label": "Optimization iterations",
           "kind": "int",
           "minimum": 5,
           "maximum": 999,

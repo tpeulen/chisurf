@@ -24,7 +24,7 @@ from emtk.view_form import FormState, draw_sections
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
 from chisurf.emtk.idle import RestsWhenIdle
 from chisurf.emtk.jobs import SnapshotJob
-from chisurf.plugins.emtk_layout import action_button, window_size
+from chisurf.plugins.emtk_layout import action_button, tool_header, window_size
 from chisurf.plugins.tttr.workspace_io import NamedWorkspaceInput
 
 from .controller import COLORS
@@ -129,12 +129,6 @@ class LutToolsApp(RestsWhenIdle, ImApp):
         if self.job.error and self.job.error != self._reported_error:
             self._reported_error = self.job.error
             model.message = self.job.error
-        if model.help_requested:
-            model.help_requested = False
-            self.help_window.show()
-        if model.guide_requested:
-            model.guide_requested = False
-            self.tour.start()
         request = model.dialog_request
         if request and self.dialog is None:
             # only outputs are asked for here: the inputs come from the workspace
@@ -155,6 +149,15 @@ class LutToolsApp(RestsWhenIdle, ImApp):
     def draw_controls(self, box):
         """The controls window: header, files, the shown tab, status."""
         self._sync_spec()
+        tool_header(
+            self,
+            example=self.model.load_example,
+            example_tip=tr(
+                "Make the example photon file (two detectors with different micro-time decays) in the "
+                "settings folder, add it to the workspace and read it."
+            ),
+            enabled=not self.model.busy,
+        )
         self.section("header")
         self.section("files")
         self._input(self.photon_input)

@@ -426,14 +426,21 @@ class FRETLineApp(ImApp):
                 if group.component_parameters():
                     im.push_id(group_name)
                     im.text_unformatted(tr(group_name))
+                    refused = group.append_refusal()
+                    im.begin_disabled(bool(refused))
                     if im.button(tr("Add subcomponent")):
                         model.change_components(group_name, 1)
+                    im.end_disabled()
                     im.set_item_tooltip(
-                        tr("Add an independent {group} component.").format(group=group_name)
+                        tr(refused)
+                        or tr("Add an independent {group} component.").format(group=group_name)
                     )
                     im.same_line()
+                    rows = len(group.component_parameters()) // max(1, len(group.component_bases()))
+                    im.begin_disabled(rows < 2)
                     if im.button(tr("Remove subcomponent"), role="danger"):
                         model.remove_component(group_name)
+                    im.end_disabled()
                     im.set_item_tooltip(
                         tr("Remove the last {group} component; one stays.").format(group=group_name)
                     )

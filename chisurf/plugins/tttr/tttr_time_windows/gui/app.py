@@ -24,7 +24,7 @@ from emtk.view_form import FormState, draw_form, draw_sections
 
 from chisurf.core.plugin.workspace_input import input_section, spec_for
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
-from chisurf.plugins.emtk_layout import action_button, action_caption, window_size
+from chisurf.plugins.emtk_layout import action_button, action_caption, tool_header, window_size
 
 if TYPE_CHECKING:
     from .controller import TimeWindowController
@@ -161,26 +161,11 @@ class TimeWindowGui(TourTarget):
     # ── the file queue ────────────────────────────────────────────────────
 
     def _draw_files(self, box: tuple[float, float, float, float]) -> None:
-        if action_button("example", id="load_example"):
-            self.load_example()
-            self._used("load_example")
-        im.set_item_tooltip(
-            tr(
-                "Generate the deterministic demonstration stream in the settings cache and queue it."
-            )
+        tool_header(
+            self,
+            example=self.load_example,
+            example_tip=tr("Make the example photon stream in the settings folder and queue it."),
         )
-        self.remember("load_example")
-        im.same_line()
-        if im.button(tr("Clear"), role="danger"):
-            if callable(self.on_clear):
-                self.on_clear()
-        im.set_item_tooltip(tr("Empty the file queue and reset the preview and the log."))
-        self.remember("clear")
-        im.same_line()
-        if action_button("help", id="queue_help"):
-            self.show_help()
-        self.remember("help")
-        im.separator()
 
         # The input: photon streams of the workspace (files dropped on ChiSurf land there).
         draw_form(self.input_spec, self.tool, self.input_form)
@@ -193,6 +178,14 @@ class TimeWindowGui(TourTarget):
             self.tool._remove_preview_file()
         im.set_item_tooltip(tr("Remove the selected preview stream from the queue."))
         paths = self.tool._file_paths
+        im.same_line()
+        im.begin_disabled(not paths)
+        if im.button(tr("Clear"), role="danger"):
+            if callable(self.on_clear):
+                self.on_clear()
+        im.end_disabled()
+        im.set_item_tooltip(tr("Empty the file queue and reset the preview and the log."))
+        self.remember("clear")
         if not paths:
             im.text_disabled(tr("Nothing queued: pick photon streams above (or Load example)."))
             return
@@ -230,17 +223,6 @@ class TimeWindowGui(TourTarget):
             )
         )
         self.remember("process")
-        im.same_line()
-        if action_button("guide"):
-            self.start_guide()
-        self.remember("guide")
-        if im.get_line_avail() < 140.0:
-            im.new_line()
-        else:
-            im.same_line()
-        if action_button("help"):
-            self.show_help()
-        self.remember("help")
         im.separator()
 
         # A typeable field (the view spec's ``value``): ``input_float`` is a drag field, which

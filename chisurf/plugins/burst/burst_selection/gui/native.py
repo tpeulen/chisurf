@@ -25,6 +25,7 @@ from emtk.im_core import get_current_context
 from emtk.view_form import FormState, draw_form, draw_sections
 from emtk.widgets.view_spec import load_view_spec
 
+from chisurf.core.support.messages import plain_message
 from chisurf.emtk.channel_definition import ChannelDefinitionWidget
 from chisurf.emtk.display_units import ScaledParameters, scaled_sections
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
@@ -34,10 +35,10 @@ from chisurf.plugins.core.metadata_editor.gui.widget import MetadataEditorWidget
 from chisurf.plugins.emtk_layout import (
     LabelColumn,
     action_caption,
-    action_tooltip,
     button_row,
     cap_widths,
     labelled,
+    tool_header,
     window_size,
 )
 
@@ -62,7 +63,7 @@ ESSENTIAL_SEARCH_PARAMETERS = {
 #: The histogram's feature when the chosen one does not exist for the setup's detectors.
 FALLBACK_FEATURE = "Duration (ms)"
 
-PIPELINE_HIDDEN_BUTTONS = frozenset({"load_example", "toolAction_clear", "export_cif", "metadata"})
+PIPELINE_HIDDEN_BUTTONS = frozenset({"toolAction_clear", "export_cif", "metadata"})
 
 if TYPE_CHECKING:
     from emtk.dialog_window import DialogWindow
@@ -567,7 +568,7 @@ class BurstSelectionNativeApp(TourTarget, ImApp):
         try:
             path = make_demo(self.example_folder)
         except Exception as exc:  # noqa: BLE001 - shown in the status line
-            self.model.status_text = f"Cannot build the example: {exc}"
+            self.model.status_text = f"The example could not be made: {plain_message(exc)}"
             return
         self.apply_setup(SETUP)
         from chisurf.core.plugin.workspace_input import register_result
@@ -580,7 +581,7 @@ class BurstSelectionNativeApp(TourTarget, ImApp):
         self.take_photons([path], [uid])
         self.track("load_example")
         self.model.status_text = (
-            "Example added: a simulated stream with 12 planted bursts of about 200 photons. "
+            "Example added: a simulated stream with 12 known bursts of about 200 photons. "
             "Press Run: the search must find all 12."
         )
 
@@ -674,10 +675,6 @@ class BurstSelectionNativeApp(TourTarget, ImApp):
                 self.open_panel("metadata")
             elif key == "ndx_current":
                 self.send_to_ndx()
-            elif key == "guide":
-                self.start_guide()
-            elif key == "help":
-                self.show_help()
         except Exception as exc:  # noqa: BLE001 - shown in the status line
             m.status_text = f"Error: {exc}"
 
@@ -685,6 +682,14 @@ class BurstSelectionNativeApp(TourTarget, ImApp):
     def _files(self, box=None) -> None:
         m = self.model
         busy = self.running
+        tool_header(
+            self,
+            example=self.load_example,
+            example_tip=tr(
+                "Add a simulated photon stream with 12 known bursts and select its detectors."
+            ),
+            enabled=not busy,
+        )
         self.input_form.rects.clear()
         if self.pipeline:
             # In the pipeline the files are step 1's, all of them: no Input to pick from (Simple
@@ -707,14 +712,6 @@ class BurstSelectionNativeApp(TourTarget, ImApp):
         has_result = m.has_processed
         shown = m.display_frame is not None
         buttons: list[dict] = [
-            {
-                "label": action_caption("example"),
-                "key": "load_example",
-                "enabled": not busy and not self.pipeline,
-                "tip": "Add a simulated photon stream with 12 planted bursts and select its detectors."
-                if not self.pipeline
-                else "In the pipeline the files come from 1. Data Selection.",
-            },
             {
                 "label": action_caption("run"),
                 "key": "toolAction_run",
@@ -767,16 +764,6 @@ class BurstSelectionNativeApp(TourTarget, ImApp):
                 "key": "save_settings",
                 "tip": "Write the filter, search, display and GMM settings to a JSON file.",
             },
-            {
-                "label": action_caption("guide"),
-                "key": "guide",
-                "tip": action_tooltip("guide"),
-            },
-            {
-                "label": action_caption("help"),
-                "key": "help",
-                "tip": action_tooltip("help"),
-            },
         ]
         if self.pipeline:
             # Not on the pipeline: its files are step 1's (no example, no Clear), and the legacy
@@ -787,9 +774,7 @@ class BurstSelectionNativeApp(TourTarget, ImApp):
             # Simple: no buttons -- Next (or >>) runs the search; the rest is Advanced
             buttons = []
         pressed = button_row(buttons, remember=self.remember) if buttons else None
-        if pressed == "load_example":
-            self.load_example()
-        elif pressed:
+        if pressed:
             self._press(pressed)
         if busy or self.job.progress:
             im.text_wrapped(self.job.progress or m.status_text)

@@ -29,13 +29,12 @@ from chisurf.core.plugin.workspace_input import (
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
 from chisurf.plugins.emtk_layout import (
     LabelColumn,
-    action_caption,
-    action_tooltip,
     button_row,
     cap_widths,
     group_by_width,
     icon_label,
     labelled,
+    tool_header,
     window_size,
 )
 
@@ -193,13 +192,14 @@ class BurstGsGui:
     def _render_controls_window(self, box=None) -> None:
 
         controller = getattr(self, "controller", None)
+        tool_header(self)
         self.input_form.rects.clear()
         draw_form(self.input_spec, self.input, self.input_form)
         for name, rect in self.input_form.rects.items():
             self.item_rects[name] = tuple(rect)
         im.spacing()
 
-        # One wrapped row of actions: Fit, Stop (live only while a fit runs), Export, Guide, Help.
+        # One wrapped row of actions: Fit, Stop (live only while a fit runs), Export.
         can_run_msg = self.model.can_run()
         running = bool(controller and controller.running)
         pressed = button_row(
@@ -232,16 +232,6 @@ class BurstGsGui:
                     if self.model.analysis is not None
                     else "Run a fit first; the results are then exported as CSV.",
                 },
-                {
-                    "label": action_caption("guide"),
-                    "key": "guide",
-                    "tip": action_tooltip("guide"),
-                },
-                {
-                    "label": action_caption("help"),
-                    "key": "help",
-                    "tip": action_tooltip("help"),
-                },
             ],
             remember=self.remember,
         )
@@ -255,12 +245,6 @@ class BurstGsGui:
             controller.stop()
         elif pressed == "Export" and self.on_export:
             self.on_export()
-        elif pressed == "guide":
-            self.track("guide")
-            self.start_guide()
-        elif pressed == "help":
-            self.track("help")
-            self.show_help()
         if can_run_msg:
             im.text_wrapped(
                 can_run_msg
