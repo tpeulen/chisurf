@@ -191,6 +191,13 @@ Corrected calculations. A result computed before differs by the amount given.
   photons beyond the last channel of the new format were put into that channel (27 % of the photons
   from an HT3 file with 1 ps channels to SPC-130). The original is deleted, where asked for, only
   after every written file was read back.
+- **Split and convert: scans written as Photon-HDF5.** The format has no markers; those of a scan (line and frame)
+  were written as photons, and with *keep original* off the scan was then deleted. Markers are left out with a
+  message now, and the original stays. Look at files made this way before you use their count rates.
+- **Split and convert: `.sm` files.** tttrlib up to 0.26.2 reads the event types of these files at random. Photons
+  were left out of SPC-600 files and written as markers into PTU, HT3 and SPC-130. Every event of an `.sm` file is
+  a photon now, also in a container converted earlier. Convert again from the original. Selection, burst search and
+  correlation of the `.sm` file itself were not affected.
 - **Batch analysis** fits the files that were chosen. It fitted the last dataset of the session and
   reported it under each file's name; batch results made before should be repeated.
 - **Image browser and "Open in ndX"**: a photon on the border of two time windows counts once

@@ -380,26 +380,25 @@ are. The table **Files of this workflow** of step 1 then shows the calibration:
 
 | Row | Column | Shown | Simulated |
 | --- | --- | --- | --- |
-| Buffer | **Bg total (kHz)** | 1.40 | 0.8 + 0.6 = 1.4 |
-| IRF · green | **IRF width (ps)** | 193 | |
-| Reference · green | **G** | 1.146 | 1.15 |
-| Reference · green | **w0 (µm)** | 0.51 | 0.50 |
-| Reference · green | **z0/w0** | 2.8 | 3.0 |
-| Reference · green | **V_eff (fL)** | 2.02 | 2.09 |
-| Reference · green | **τ_D (µs)** | 147 | 145 |
+| Buffer | **Bg total (kHz)** | 1.39 | 0.8 + 0.6 = 1.4 |
+| IRF · green | **IRF width (ps)** | 194 | 188 |
+| Reference · green | **G** | 1.143 | 1.15 |
+| Reference · green | **w0 (µm)** | 0.52 | 0.50 |
+| Reference · green | **z0/w0** | 2.9 | 3.0 |
+| Reference · green | **V_eff (fL)** | 2.26 | 2.09 |
+| Reference · green | **τ_D (µs)** | 154 | 145 |
 
-*2. Burst Selection* reports *594 bursts in 1 file(s); 100846 of 438857
-photons selected.* *3. Burst MLE* reports *Fitted 594 bursts.* The decay of
-all bursts together gives a lifetime of 3.14 ns ($\chi^2_r$ = 1.05) and a
-rotational correlation time of 1.54 ns (simulated: 1.5 ns). The lifetimes of
-the single bursts have a median of 3.09 ns and a standard deviation of
-0.39 ns; a burst has about 110 photons in the fit window.
+The focus comes from one correlation curve of 13 s: the fit gives the
+diffusion time to ± 3 µs and the volume to ± 0.15 fL, and the result lies 6 %
+and 8 % above the simulated values, which is three and one of these errors.
 
-The sample was simulated with a lifetime of 3.0 ns. The example sends every
-photon to one of the two polarisation detectors. A real setup loses the light
-that is polarised along the third direction, so the total decay of the example
-is not a single exponential: its mean delay is 3.12 ns, which is what the fit
-finds.
+*2. Burst Selection* reports *607 bursts in 1 file(s); 100970 of 436269
+photons selected.* *3. Burst MLE* reports *Fitted 607 bursts.* The decay of
+all bursts together gives a lifetime of 2.97 ns ($\chi^2_r$ = 1.09) and a
+rotational correlation time of 1.57 ns; the sample was simulated with 3.0 ns
+and 1.5 ns. The lifetimes of the single bursts have a median of 2.97 ns and a
+standard deviation of 0.36 ns; a burst has about 110 photons in the fit
+window.
 
 Numbers that differ from these by more than the last digit point to changed
 settings of the search (**Min photons (L)** 20, **Photons per window** 10,
