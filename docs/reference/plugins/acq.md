@@ -95,7 +95,7 @@ process control as brightness per µW (brightness scales with power, so only tha
 across days, below saturation); **At your power** -- the same dyes at the power you measure your
 samples with, kept with that power for the day's analysis, due again when the power changes.
 
-**Maintenance** mode (formerly Calibration) measures the instrument's reference samples, IRF,
+**Maintenance** mode measures the instrument's reference samples, IRF,
 dark counts, buffer, uncorrelated light (the LUT of a Becker & Hickl card), dyes, crosstalk;
 each run keeps all its numbers. The process control follows every one of them: each IRF per
 detector and PIE window (GG, GR, RG, RR), each detector's dark rate, the LUT deviation,
@@ -325,7 +325,7 @@ module (SOM 828 sequencer) is not driven yet.
 The **simulated laser** has a **Program** instead (head on/off, intensity, pulsed; the oscillator
 *Divider*; the *Sequencer*'s pulses, outputs and sync per output) that reaches it only with
 **Apply**; light needs **Emission on** after that, and any edit switches the outputs off until the
-next Apply. One laser button: red **Laser off** while the laser emits (always there, never fails), green **Laser on** otherwise (once a program is applied). **Laser off** stops only the laser heads: the oscillator outputs that trigger them are disabled, so a driver's pass-through sync (which may trigger another laser) stops with its head while the oscillator's sync to the TCSPC unit keeps running; **Laser on** restarts exactly those heads (*Settings → Lasers*, on by default; off, or a laser without a drivable oscillator, uses the soft lock, which also stops the sync). PhAcq's own safety stops always use the soft lock. **Start** switches the laser on (its program applied first) in every mode; the end of a run closes the excitation shutter and, in Standard, switches the laser off -- the other modes leave it on (Maintenance aligns with it between runs). Closing the window closes the laser.
+next Apply. One laser button: red **Laser off** while the laser emits (always there, never fails), green **Laser on** otherwise (once a program is applied). **Laser off** stops only the laser heads: the oscillator outputs that trigger them are disabled, so a driver's pass-through sync (which may trigger another laser) stops with its head while the oscillator's sync to the TCSPC unit keeps running; **Laser on** restarts exactly those heads (*Settings → Lasers*, on by default; off, or a laser without a drivable oscillator, uses the soft lock, which also stops the sync). The tool's own safety stops always use the soft lock. **Start** switches the laser on (its program applied first) in every mode; the end of a run closes the excitation shutter and, in Standard, switches the laser off -- the other modes leave it on (Maintenance aligns with it between runs). Closing the window closes the laser.
 
 **Windows from laser** turns the applied program into the Experiment setup's micro-time windows: one
 window per enabled excitation, shifted by the sync offset (two give *prompt* and *delayed*: PIE).
@@ -347,7 +347,7 @@ unit it was for -- so its thresholds never silence the unit that is attached.
 
 ## Test mode: adjust the instrument
 
-**User mode: Instrument setup** -- beside Standard, Advanced and Calibration -- is for setting the
+**User mode: Instrument setup** -- beside Standard, Advanced and Maintenance -- is for setting the
 instrument up, as SymPhoTime's *Test*: every control Advanced shows, and a run analyses the
 photons as they come and writes nothing. The decays show the last **Integration time** (Run
 section; 0 = the whole test run), and in FCS the correlation is computed per integration time,
@@ -355,7 +355,7 @@ the last completed one shown while the next builds. A device setting edited duri
 a threshold, an edge, a channel offset, the binning -- restarts the run with it at once, so the
 decays and the count rates show the new setting from a clean slate. A recording never takes an
 edit while it runs; it is sent at the next Start. Standard and Advanced switch at any time, also
-during a run; Instrument setup and Calibration change what a run is, so a run must end before
+during a run; Instrument setup and Maintenance change what a run is, so a run must end before
 entering or leaving them.
 
 The **Decays** dock draws the time after the sync in ns. **Every detector input** (on by default)
@@ -607,7 +607,7 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 | Parameter | Attribute | Type | Range / options | Meaning |
 | --- | --- | --- | --- | --- |
 | Show macrotime plot | `macro_show` | bool |  | Draw the macrotime plot. |
-| Plot type | `macro_type` | choice | choices: dt, absolute | dt plots the inter-photon time against time; absolute plots the photon time stamps against photon index. |
+| Plot type | `macro_type` | choice | choices: Time differences (dt) (`dt`), Absolute times (`absolute`) | dt plots the inter-photon time against time; absolute plots the photon time stamps against photon index. |
 | Update every (snapshots) | `macro_every` | int | 1 … 1000 (step 1) | Redraw this plot only on every N-th published snapshot (a snapshot is one data chunk batch); raise it to spare the CPU on fast streams. |
 
 ### General
@@ -897,7 +897,7 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 | Two-step field lookup | `fast_grid_bbox` | bool |  | Reject far-from-focus field queries with a cheap 6-comparison bounding-box test before the trilinear interpolation. Drops the sub-threshold field tail — a small, statistically unbiased approximation. Safe to leave on; biggest help with large voxel grids. |
 | Independent molecules | `independent_molecules` | bool |  | Simulate each molecule's WHOLE timeline independently (coasting far, fine-stepping near the focus) and merge the streams — embarrassingly parallel across molecules (combine with worker threads). REQUIRES 'Max windows' > 0 (fixed duration) and IGNORES N_ph_max. Big throughput win for dilute samples. |
 | Analytic Gaussian focus | `analytic_excitation` | bool |  | Evaluate the excitation Gaussian analytically instead of sampling a voxel grid: zero construction cost and memory, and exact — but for a GAUSSIAN focus only. Leave OFF to use the general voxel grid, which supports any measured / ISM / aberrated PSF. Turn on only when the focus is a clean 3D Gaussian. |
-| PSF / focus model | `psf_type` | choice | choices: gaussian3d, analytic_gaussian3d, gaussian_lorentzian, radial | Point-spread / molecule-detection function for the excitation focus. 'gaussian3d' = separable 3D Gaussian (waists [w0, z0]); 'analytic_gaussian3d' = same Gaussian evaluated grid-free (zero build cost, exact, Gaussian only — equivalent to 'Analytic Gaussian focus'); 'gaussian_lorentzian' = confocal MDF with a z-expanding waist w(z)²=w0²(1+(z/zR)²) (uses w0 and the Rayleigh range zR); 'radial' = a numeric/measured radially-symmetric PSF loaded from a file (see 'PSF file'). |
+| PSF / focus model | `psf_type` | choice | choices: Gaussian 3D (`gaussian3d`), Analytic Gaussian (`analytic_gaussian3d`), Gaussian-Lorentzian (`gaussian_lorentzian`), Numeric (radial) (`radial`) | Point-spread / molecule-detection function for the excitation focus. 'gaussian3d' = separable 3D Gaussian (waists [w0, z0]); 'analytic_gaussian3d' = same Gaussian evaluated grid-free (zero build cost, exact, Gaussian only — equivalent to 'Analytic Gaussian focus'); 'gaussian_lorentzian' = confocal MDF with a z-expanding waist w(z)²=w0²(1+(z/zR)²) (uses w0 and the Rayleigh range zR); 'radial' = a numeric/measured radially-symmetric PSF loaded from a file (see 'PSF file'). |
 | Rayleigh range zR (µm) | `psf_zR` | float | 0.0 … 1000000.0 | Rayleigh range zR (µm) for the Gaussian-Lorentzian PSF: the axial distance over which the beam waist expands by √2 (w(z)²=w0²(1+(z/zR)²)). Confocal ~0.5–1.5 µm. Only used when PSF model = 'gaussian_lorentzian'. |
 | PSF file (radial) | `psf_file` | str |  | Path to a numeric/measured radially-symmetric PSF sampled on the (r, z) half-plane: .npy (2D [nz, nr] array), .npz ('rz' + steps), or .mat (PyBroMo). Only used when PSF model = 'radial'. The PSF is filled into the voxel grid by bilinear interpolation at r=√(x²+y²). |
 | PSF r step (µm) | `psf_r_step` | float | 0.0 … 1000000.0 | Radial (r) sample spacing of the numeric PSF file, in µm. Only used for PSF model = 'radial' when not supplied by the file itself (.npz). |

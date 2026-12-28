@@ -46,7 +46,9 @@ in a slice is binomial, so the per-slice efficiency has standard deviation
 
 — the **static line**, a semicircle-like curve, zero at E = 0 and E = 1 and
 largest at ½, narrowing as *n* grows. ChiSurf draws this closed form. It is the
-*mean* scatter, so about half of all static bursts lie above it. Each burst is
+*mean* scatter, and static bursts lie above it too: in simulations with slices of
+five photons, 10 to 25 % of the bursts with three slices and about 40 % of those
+with thirty. Each burst is
 therefore classified against its own **static bound**, a quantile (default 0.95) of
 binomial simulations with the burst's own slices: bursts above their bound are
 drawn in red as dynamic (*BVA Class* 0).

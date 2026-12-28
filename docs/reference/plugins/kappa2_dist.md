@@ -111,7 +111,7 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 | Parameter | Attribute | Type | Range / options | Meaning |
 | --- | --- | --- | --- | --- |
-| Model | `model_type` | choice | choices: cone, diffusion, isotropic | Wobbling-in-Cone, Diffusion-with-Traps, or isotropic orientation model. |
+| Model | `model_type` | choice | choices: WIC (Cone) (`cone`), DWT (Diffusion) (`diffusion`), Isotropic (`isotropic`) | Wobbling-in-Cone, Diffusion-with-Traps, or isotropic orientation model. |
 
 ### Anisotropy Parameters
 

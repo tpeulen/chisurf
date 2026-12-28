@@ -51,9 +51,9 @@ Only FPbase states an open data policy. Use the others for your own analysis and
   donor's quantum yield as well; the calculator fills them from the database
   when the component carries them (ATTO, PhotochemCAD, FPbase) and leaves the
   previous value otherwise (Chroma).
-- The calculator offers only acceptors with an **absorption** spectrum. Chroma
-  dyes (Alexa Fluor, Cy3, Cy5, …) carry excitation spectra only, so they are
-  not offered as acceptors.
+- Chroma dyes (Alexa Fluor, Cy3, Cy5, …) carry excitation spectra only. The
+  calculator offers them as acceptors and takes the excitation spectrum for the
+  shape of the absorption; the line under the lists says which one is used.
 - Everything downloaded is marked `unverified` until somebody approves it in [MMFDB Admin](chisurf:tool/mmfdb_admin).
 
 ## Learn more
@@ -81,7 +81,7 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 | Parameter | Attribute | Type | Range / options | Meaning |
 | --- | --- | --- | --- | --- |
-| Endpoint | `mode` | choice | choices: local, server | Where to add the staging components: a local MMFDB file, or a running MMFDB server. |
+| Endpoint | `mode` | choice | choices: Local file (`local`), Server (ZMQ) (`server`) | Where to add the staging components: a local MMFDB file, or a running MMFDB server. |
 | Local MMFDB | `db_path` | str |  | Target MMFDB SQLite path (local mode). Blank = the resolved live MMFDB. |
 | Replace existing reference set | `replace` | bool |  | Purge the existing reference probes before importing (a backup is made for local files). |
 | Mark imported as approved | `mark_verified` | bool |  | Stamp imported components as approved instead of unverified. |

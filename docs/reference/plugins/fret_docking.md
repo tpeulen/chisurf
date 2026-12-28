@@ -122,7 +122,7 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 | Parameter | Attribute | Type | Range / options | Meaning |
 | --- | --- | --- | --- | --- |
-| Method | `method` | choice | choices: network, olga, sites | How the pairs are chosen (IMP.bff design_probe_network; needs an FPS JSON and the AV backend, else Olga is used). Network (default): resolution plus the terms set under Options (labelling, confidence, benefit, kinetics). Olga: the pair that most lowers the expected RMSD, one at a time (Dimura et al.). Sites: labelling sites one at a time, every pair the chosen sites imply measured (homo-oligomers). |
+| Method | `method` | choice | choices: Network: weighted terms (`network`), Olga: greedy over pairs (`olga`), Sites: greedy over labelling sites (`sites`) | How the pairs are chosen (IMP.bff design_probe_network; needs an FPS JSON and the AV backend, else Olga is used). Network (default): resolution plus the terms set under Options (labelling, confidence, benefit, kinetics). Olga: the pair that most lowers the expected RMSD, one at a time (Dimura et al.). Sites: labelling sites one at a time, every pair the chosen sites imply measured (homo-oligomers). |
 | Measure | `measure` | choice | choices: E, Emp, RDAMean, RDAMeanE, Rmp | What is predicted per frame: E the AV-averaged efficiency (Olga), Emp the efficiency at the mean-position distance, or a distance (RDAMean, RDAMeanE, Rmp; the error is then in Angstrom). |
 | Options (JSON) | `options_json` | str |  | Further design_probe_network options, e.g. {"weights": {"resolution": 1, "confidence": 0.5}, "min_confidence": 70}. |
 | Max pairs | `max_pairs` | int | 1 … 999 | How many pairs to choose. |

@@ -204,7 +204,7 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 | Parameter | Attribute | Type | Range / options | Meaning |
 | --- | --- | --- | --- | --- |
-| Engine | `engine` | choice | choices: em-float32, em, neural | Compute engine: fast float32 EM (default), exact float64 EM, or the neural surrogate (fastest, approximate). |
+| Engine | `engine` | choice | choices: Fast EM (float32) (`em-float32`), Exact EM (float64) (`em`), Neural surrogate (`neural`) | Compute engine: fast float32 EM (default), exact float64 EM, or the neural surrogate (fastest, approximate). |
 | Restarts | `restarts` | int | 1 … 20 | Random initialisations per state count; the best log-likelihood wins. |
 | Seed | `seed` | int | 0 … 2147483646 | Seed of the restarts: the same seed refits to the same answer. |
 | Max iterations | `max_iter` | int | 10 … 5000 | Maximum EM iterations per fit. |
@@ -217,7 +217,7 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 | Parameter | Attribute | Type | Range / options | Meaning |
 | --- | --- | --- | --- | --- |
-| Decoder | `decoder` | choice | choices: viterbi, jitter, ffbs | How one state is assigned per photon: Viterbi (most likely path), jitter (draw per photon) or ffbs (draw whole paths). |
+| Decoder | `decoder` | choice | choices: Viterbi (`viterbi`), Jitter (`jitter`), FFBS (`ffbs`) | How one state is assigned per photon: Viterbi (most likely path), jitter (draw per photon) or ffbs (draw whole paths). |
 | Decoder seed | `decoder_seed` | int | 0 … 2147483646 | Seed of the sampling decoders. |
 | Write state photons | `write_state_tttr` | bool |  | On Export tables: also write the photons with their decoded state, beside each source measurement. |
 | State photons as PTU | `state_tttr_ptu` | bool |  | A PTU whose routing channels encode (stream, state). |
