@@ -233,7 +233,9 @@ long-time limit: note the range and the channel width with the number.
 **Calibration first.** The $G$ factor is not optional. It corrects the unequal
 transmission/detection of the two polarizations, and an uncorrected $G$ biases $r(t)$ at *every*
 time point — including $r_0$ and $r_\infty$, the two numbers usually of interest. ChiSurf's decay
-models and Lazy Lifetime Analysis start at $G = 1$ and $l_1 = l_2 = 0$. Replace them with the values
+models take the start values of $G$, $l_1$ and $l_2$ from the dataset: the reader writes there what
+its form says (**g-factor**, **l1**, **l2**; 1, 0 and 0 unless you change them). Lazy Lifetime
+Analysis starts at $G = 1$ and $l_1 = l_2 = 0$. Replace them with the values
 measured on your instrument. $l_1 = l_2 = 0$ is right for a cuvette instrument with low-aperture
 collection; a high-NA water-immersion objective has values near $l_1 = 0.031$ and $l_2 = 0.037$
 (the values the simulated acquisition uses). $l_1, l_2$ describe polarization mixing from the
@@ -359,8 +361,8 @@ page are $\beta_j = r_0 b_j$.
 |---|---|---|---|
 | **Polarization** | | | which channel the dataset is: *vm* (magic angle), *vv*, *vh*, or *vv/vh* (the sum of both) |
 | `r0` | $r_0$ | 1 | fundamental anisotropy; starts at 0.38, bounded to 0…0.4 |
-| `g` | $G$ | 1 | ratio of the sensitivities, VV over VH; divides the VH channel |
-| `l1`, `l2` | $l_1$, $l_2$ | 1 | mixing of the polarizations by the objective |
+| `g` | $G$ | 1 | ratio of the sensitivities, VV over VH; divides the VH channel; starts at **g-factor** of the reader's form (1) |
+| `l1`, `l2` | $l_1$, $l_2$ | 1 | mixing of the polarizations by the objective; start at **l1**, **l2** of the reader's form (0) |
 | `b_j` | $b_j$ | 1 | fraction of rotation $j$, between 0 and 1; the program normalises the sum to 1 |
 | `ρ_j` | $\rho_j$ | ns | rotational correlation time of rotation $j$; the upper bound starts at the excitation period 1/`rep` |
 

@@ -190,8 +190,9 @@ traces. No photon-index truncation was used for this render.
 * **Apply the filter**, when unticked, switches the burst/count-rate part off while keeping the channel,
   micro-time and dMT selections. **Keep the rejected photons** keeps the photons this filter rejects;
   the channel, micro-time and dMT selections still apply.
-* **Plot settings** — *Bin of the count-rate trace (ms)*, and the photon range
-  of the inter-photon-time plot (*First photon*, *Last photon (0 = all)*).
+* **Plot settings** — *Bin of the count-rate trace (ms)*, and the photons the inter-photon-time plot
+  shows (*Plot from photon*, *Plot up to photon (0 = all)*, counted from 0). The two numbers limit
+  only the plot; the filter always uses every photon.
 
 With the filter on, step 4 correlates only the kept photons of every file.
 
