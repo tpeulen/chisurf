@@ -454,7 +454,7 @@ def test_guide_steps_point_at_controls_the_app_draws():
             rect = app.item_rects.get(name) or app.form.rects.get(name)
             assert rect is not None, f"{step['title']}: nothing drawn for {name!r}"
         assert [EmTkGuidedTour._target_key(s.get("target")) for s in steps if s.get("await")] == [
-            "workspace_input_rows"
+            "load_example"
         ]
         assert app.model.workspace_input_on_used == app.tour.notify_used
         app.tour.start()
