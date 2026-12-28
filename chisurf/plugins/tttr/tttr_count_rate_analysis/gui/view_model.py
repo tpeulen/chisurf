@@ -119,7 +119,7 @@ class CountRateViewModel:
         reason = self.can_compute()
         if reason is not None:
             raise ValueError(reason)
-        from ..counting import count_photons
+        from ..counting import count_photons, measurement_time, rate_message
 
         channels = self._channels()
 
@@ -144,12 +144,7 @@ class CountRateViewModel:
                 line = windows_message(window_checks[path])
                 if line:
                     warnings.append(f"{os.path.basename(path)}: {line}")
-            mtr = (
-                self.macro_resolution_override
-                if self.macro_resolution_override is not None
-                else tttr.header.macro_time_resolution
-            )
-            meas_time = float(tttr.macro_times[-1] * mtr) if len(tttr.macro_times) else 0.0
+            meas_time = measurement_time(tttr, self.macro_resolution_override)
             meas_times[path] = meas_time
 
             rates: dict[str, float] = {}
@@ -177,6 +172,9 @@ class CountRateViewModel:
                         crs.append(n / meas_time)
                 rates[cname] = float(np.mean(crs)) if crs else 0.0
                 nphot[cname] = int(sum(nps))
+            line = rate_message(rates)
+            if line:
+                warnings.append(f"{os.path.basename(path)}: {line}")
             per_file[path] = rates
             per_file_photons[path] = nphot
 

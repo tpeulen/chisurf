@@ -51,7 +51,9 @@ def _file_row():
     data = tttrlib.TTTR(str(PTU))
     # 118288 of the 6714549 events are the line and frame markers of the scan
     photons = int((data.event_types == 0).sum())
-    time_s = float(data.macro_times[-1]) * data.header.macro_time_resolution
+    times = data.macro_times[data.event_types == 0]
+    # from the first to the last photon: a part of a longer measurement does not start at zero
+    time_s = float(times[-1] - times[0]) * data.header.macro_time_resolution
     return {
         "channel": "all",
         "photons": photons,
