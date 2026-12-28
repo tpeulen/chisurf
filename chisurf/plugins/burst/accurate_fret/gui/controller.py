@@ -164,6 +164,7 @@ class AccurateFretController:
                         "background_da",
                         "background_aa",
                         "_stored_rates",
+                        "_stored_note",
                     ):
                         setattr(self.model, field, getattr(value, field))
                     self.model._result = None
@@ -179,6 +180,7 @@ class AccurateFretController:
                     # the report: a factor left at 0 shifts every efficiency
                     notes = value.result.calibration.messages
                     self.status = " ".join(["Accurate FRET calibrated.", "; ".join(notes)]).strip()
+                    self.status += value.background_note()
             elif self._action == "dyes":
                 self.model._dyes = value
                 self.dyes_loaded = True

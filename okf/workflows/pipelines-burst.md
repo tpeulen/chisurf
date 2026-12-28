@@ -86,6 +86,10 @@ molecules, dark counts, scattered light.
 | alpha, delta | 0.080 to 0.087 ± 0.006, 0.059 to 0.063 ± 0.004 | the same measurements |
 | E of the low state, 300 to 450 bursts | 0.245 ± 0.02 | its scatter follows gamma |
 | E, 900 bursts | 0.258 ± 0.005 and 0.747 | |
+| background per detector, 0.2 to 2 molecules in the box | +0 to 4 % | the strict selection, PIE, 30 to 60 s |
+| ... 4 and 8 molecules | +2 to 7 %, +6 to 17 % | molecules below the burst threshold add to it |
+| ... 16 molecules | +10 to 31 % | 15 % of the time is left |
+| ... 40 molecules | not determined, nothing subtracted | 0.5 % of the time is left |
 | the same run without background | alpha 0.095, delta 0.071 | `accurate-fret` without `--estimate-background` |
 | lifetimes 4, 3 and 1 ns | 4.04, 2.99, 0.99 | polarised, with buffer, water and dye; 5 % allowed |
 | ... with scattered light in the dye file | +0.06 ns | the IRF shift stops at its limit; the program says so |

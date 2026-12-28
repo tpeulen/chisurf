@@ -75,9 +75,10 @@ def test_the_burst_duration_wins_and_no_duration_is_reported():
 
 def test_a_table_from_a_container_starts_with_its_stored_rates(monkeypatch):
     from chisurf.plugins.burst.accurate_fret.gui.view_model import AccurateFretViewModel
+    from chisurf.plugins.core.formats.fluorescence.run_background import RunRates
     from chisurf.plugins.ndxplorer import calibration_bridge
 
-    stored = {"Bg_G|G": 1.79, "Bg_R|G": 0.69, "Bg_R|R": 0.43}
+    stored = RunRates({"Bg_G|G": 1.79, "Bg_R|G": 0.69, "Bg_R|R": 0.43})
     monkeypatch.setattr(calibration_bridge, "background_from_container", lambda source: stored)
     model = AccurateFretViewModel()
     model.filename = "m000.pto/run"
@@ -89,9 +90,13 @@ def test_a_table_from_a_container_starts_with_its_stored_rates(monkeypatch):
 
 def test_the_stored_rates_go_with_their_table_and_typed_ones_stay(monkeypatch):
     from chisurf.plugins.burst.accurate_fret.gui.view_model import AccurateFretViewModel
+    from chisurf.plugins.core.formats.fluorescence.run_background import RunRates
     from chisurf.plugins.ndxplorer import calibration_bridge
 
-    stored = {"a.pto/run": {"Bg_G|G": 1.79, "Bg_R|G": 0.69}, "b.pto/run": {}}
+    stored = {
+        "a.pto/run": RunRates({"Bg_G|G": 1.79, "Bg_R|G": 0.69}),
+        "b.pto/run": RunRates(reason="too little"),
+    }
     monkeypatch.setattr(calibration_bridge, "background_from_container", stored.__getitem__)
     model = AccurateFretViewModel()
     model.filename = "a.pto/run"
@@ -100,6 +105,9 @@ def test_the_stored_rates_go_with_their_table_and_typed_ones_stay(monkeypatch):
     model.filename = "b.pto/run"
     assert not model.take_stored_background()
     assert (model.background_dd, model.background_da) == (0.0, 0.8)
+    assert not model.background_note()  # a rate is typed in
+    model.background_da = 0.0
+    assert "too little. Nothing is subtracted" in model.background_note()
 
 
 def test_a_rate_without_an_estimate_is_reported_and_leaves_the_channel():
@@ -110,3 +118,17 @@ def test_a_rate_without_an_estimate_is_reported_and_leaves_the_channel():
     np.testing.assert_allclose(dd, [10.0, 10.0])  # NaN counts were every burst before
     np.testing.assert_allclose(da, [9.0, 8.0])
     assert missing == ["Bg_G|G"]
+
+
+def test_rates_of_a_model_are_named_until_others_are_typed(monkeypatch):
+    from chisurf.plugins.burst.accurate_fret.gui.view_model import AccurateFretViewModel
+    from chisurf.plugins.core.formats.fluorescence.run_background import RunRates
+    from chisurf.plugins.ndxplorer import calibration_bridge
+
+    stored = RunRates({"Bg_G|G": 0.76}, modelled=True)
+    monkeypatch.setattr(calibration_bridge, "background_from_container", lambda source: stored)
+    model = AccurateFretViewModel()
+    model.filename = "m000.pto/run"
+    assert model.take_stored_background() and "model of Burst MLE" in model.background_note()
+    model.background_dd = 0.9
+    assert not model.background_note()

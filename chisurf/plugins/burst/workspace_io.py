@@ -12,9 +12,12 @@ from __future__ import annotations
 
 import logging
 from pathlib import Path
-from typing import Any, Iterable
+from typing import TYPE_CHECKING, Any, Iterable
 
 from chisurf.core.plugin.workspace_input import WorkspaceInputMixin
+
+if TYPE_CHECKING:
+    from chisurf.plugins.core.formats.fluorescence.run_background import RunRates
 
 _log = logging.getLogger(__name__)
 
@@ -128,20 +131,24 @@ def run_fret_streams(address) -> dict:
     return {**pair["settings"], "micro_time_resolution_ps": pair["micro_time_resolution_ps"]}
 
 
-def estimate_run_background(address) -> dict[str, float]:
+def estimate_run_background(address) -> RunRates:
     """Estimate the background of one burst run from the photons around its bursts (the strict
     selection the hub and the ALEX Suite use), store it as ``<run>/background`` and return the
-    rates (kHz) per detector; ``{}``: the run records no detectors, or too few photons were kept."""
+    rates (kHz) per detector. Empty: the run records no detectors, or the background was not
+    determined (its ``reason``)."""
     from chisurf.core.fluorescence.burst.background import _applied_detectors
     from chisurf.plugins.core.formats.analysis_path import split_container_path
-    from chisurf.plugins.core.formats.fluorescence.run_background import write_strict_background
+    from chisurf.plugins.core.formats.fluorescence.run_background import (
+        RunRates,
+        write_strict_background,
+    )
     from chisurf.plugins.core.formats.pto import Measurement, queue_writers
     from chisurf.plugins.core.formats.staging import open_tttr
 
     container, run = split_container_path(address)
     streams = run_fret_streams(address)
     if container is None or not streams:
-        return {}
+        return RunRates()
     tttr = open_tttr(str(container))
     detectors = _applied_detectors(
         tttr, run_setup(address)["detectors"], streams["micro_time_resolution_ps"]

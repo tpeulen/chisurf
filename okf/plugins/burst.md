@@ -1162,6 +1162,13 @@ came out of it (2026-12-28):
   (`_without_bursts`).
 * Writers of a container wait for each other inside the program; a write that fails is shown
   ("Not stored: ..."), never only logged.
+* A background that was not determined is no number. The strict selection then stores the detectors
+  and gates with rates of NaN and the reason (`run_background.write_strict_background`);
+  `run_background.stored_rates` is the one reader of ChiSurf's steps and gives no rates and a
+  `reason`. Only a buffer measurement takes its place: the tail over all photons is 2 to 11 times
+  too high there, because molecules are nearly always in the focus. The background step, burst
+  variance, Accurate FRET (window and command) and the ALEX Suite say it. Burst MLE stores the
+  flat + scatter model its fits used (source `model`); it is used, and named as a model.
 * A reader takes no lock. tttrlib's commit gives the old tags up before it writes the new ones, so a
   reader in between sees every object and no tags: "holds no burst table", or bursts without their
   lifetimes. `Measurement.open` reads such a container again after the writer; ndXplorer's
