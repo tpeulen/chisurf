@@ -245,6 +245,25 @@ def _restore_ui_language():
     i18n._explicit = explicit
 
 
+@pytest.fixture(autouse=True)
+def _restore_file_places():
+    """Take back the folders a test chose files from.
+
+    A file dialog without a folder of its own opens in the one used last, and that memory lives
+    as long as the process: a save dialog of the next test would write into this test's folder.
+    """
+    places = sys.modules.get("emtk.places")
+    lists = (places._recent, places._favourites) if places is not None else ()
+    saved = [list(paths) for paths in lists]
+    yield
+    places = sys.modules.get("emtk.places")
+    if places is None:
+        return
+    lists = (places._recent, places._favourites)
+    for paths, before in zip(lists, saved or ([], []), strict=True):
+        paths[:] = before
+
+
 @pytest.fixture(scope="module", autouse=True)
 def _restore_ui_theme():
     """A test file leaves the toolkit theme, and the stored choice of it, as it found them.
