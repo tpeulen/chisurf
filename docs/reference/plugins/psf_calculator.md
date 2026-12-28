@@ -152,13 +152,13 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 | Parameter | Attribute | Type | Range / options | Meaning |
 | --- | --- | --- | --- | --- |
-| Optical model | `model` | choice | choices: vectorial, airy, gaussian | Vectorial accounts for the longitudinal field and the input polarization; Airy is the exact scalar focal-plane result and is repeated unchanged along z, so it shows no defocus; Gaussian adds a paraxial axial envelope but has no wings. |
+| Optical model | `model` | choice | choices: Vectorial (Richards-Wolf) (`vectorial`), Airy (scalar, 2-D) (`airy`), Gaussian (`gaussian`) | Vectorial accounts for the longitudinal field and the input polarization; Airy is the exact scalar focal-plane result and is repeated unchanged along z, so it shows no defocus; Gaussian adds a paraxial axial envelope but has no wings. |
 
 ### Polarization
 
 | Parameter | Attribute | Type | Range / options | Meaning |
 | --- | --- | --- | --- | --- |
-| Polarization | `polarization` | choice | choices: circular, x, y, linear, left, unpolarized, radial, azimuthal | State of the light entering the pupil. Linear elongates the focus along its own axis; radial has a strong longitudinal core (tighter than linear only with an annular aperture); azimuthal is a doughnut with a zero on axis. |
+| Polarization | `polarization` | choice | choices: Circular (`circular`), Linear x (`x`), Linear y (`y`), Linear at angle (`linear`), Left circular (`left`), Unpolarized (`unpolarized`), Radial (`radial`), Azimuthal (`azimuthal`) | State of the light entering the pupil. Linear elongates the focus along its own axis; radial has a strong longitudinal core (tighter than linear only with an annular aperture); azimuthal is a doughnut with a zero on axis. |
 | Angle (°) | `angle_deg` | float | 0.0 … 180.0 (step 5.0) | Orientation of the linear state, measured from the x axis. Used only when Polarization is 'Linear at angle'. |
 
 ### Sampling
@@ -169,7 +169,7 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 | Planes | `nz` | int | 3 … 81 (step 2) | Number of axial planes, centred on focus. |
 | Pixel (nm) | `pixel_size_nm` | float | 1.0 … 200.0 (step 5.0) | Lateral sampling in nanometres. |
 | z step (nm) | `z_step_nm` | float | 5.0 … 1000.0 (step 25.0) | Axial spacing between planes. |
-| Quality | `quality` | choice | choices: preview, full | Preview uses a coarser aperture quadrature. The vectorial model is expensive, so live editing stays on preview and the full calculation is worth waiting for only once the parameters are settled. |
+| Quality | `quality` | choice | choices: Preview (fast) (`preview`), Full (`full`) | Preview uses a coarser aperture quadrature. The vectorial model is expensive, so live editing stays on preview and the full calculation is worth waiting for only once the parameters are settled. |
 
 ### Display
 

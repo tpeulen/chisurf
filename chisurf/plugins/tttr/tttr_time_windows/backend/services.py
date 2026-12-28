@@ -60,8 +60,8 @@ def analyze_files_handler(
     time_window_ms : float
         Time window duration in milliseconds.
     output_dir : str, optional
-        Kept for call compatibility; the windows go into each measurement's own
-        ``.pto`` container, beside the input.
+        Folder for the container (``.pto``) of a file that has none yet.
+        ``None``: beside the file.
 
     Returns
     -------

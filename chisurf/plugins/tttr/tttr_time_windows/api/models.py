@@ -17,8 +17,9 @@ class TimeWindowRequest:
     time_window_ms : float
         Duration of each time window in milliseconds.
     output_dir : str, optional
-        Directory for output ``.bst`` files. If omitted the API derives
-        one from the first file path.
+        Folder for the container (``.pto``) of a file that has none yet.
+        If omitted the container is made beside the file. The windows are a
+        burst run in that container; no ``.bst`` file is written.
     """
 
     files: list[str]

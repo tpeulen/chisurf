@@ -191,7 +191,7 @@
                     "File",
                     "None"
                   ],
-                  "description": "How the IRF used for lifetime deconvolution is obtained. Synthetic = Gaussian pulse; Detect = place a synthetic pulse at the decay's prompt rise; File = IRF opened with the IRF button; None = tail-fit without an IRF."
+                  "description": "How the IRF used for lifetime deconvolution is obtained. Synthetic = Gaussian pulse; Detect = place a synthetic pulse at the decay's prompt rise; File = the photon stream picked under IRF in the Data tab; None = tail-fit without an IRF."
                 },
                 {
                   "type": "value",
@@ -230,7 +230,7 @@
                   "type": "toggle",
                   "attr": "irf_rise_scan",
                   "label": "Scan the rise position",
-                  "description": "When running the 1D-MEM, scan the IRF rise position and average the distributions around the optimum (port of TK_MyMain_Search_RiseIRF_1DMEM); reduces the IRF-timing systematic."
+                  "description": "When running the 1D-MEM, scan the IRF rise position and average the distributions around the optimum; this reduces the systematic error from the timing of the IRF."
                 }
               ],
               "collapsible": true,
@@ -307,7 +307,7 @@
                   "minimum": 0.1,
                   "maximum": 100000.0,
                   "step": 5.0,
-                  "description": "Initial MEM regulator (RegulatorConst). Larger = smoother; the schedule relaxes it over outer iterations."
+                  "description": "Initial MEM regulator. Larger = smoother; the schedule relaxes it over outer iterations."
                 },
                 {
                   "type": "choice",
@@ -326,7 +326,7 @@
                     "blend",
                     "Gaussian"
                   ],
-                  "description": "Entropy prior model (mi) ported from TK_mi_ModelFunction: 0 flat (resolution-weighted), 1 self (current dist.), 2 blend, 3 Gaussian."
+                  "description": "Entropy prior model: flat (weighted by the resolution), self (the current distribution), blend, or Gaussian."
                 },
                 {
                   "type": "value",
@@ -411,12 +411,12 @@
                   "minimum": 0.1,
                   "maximum": 100000.0,
                   "step": 10.0,
-                  "description": "Acquisition time to simulate (s). Use the Sim button to generate and load the stream."
+                  "description": "Acquisition time of the simulated stream (s). Load example simulates 10 s and writes that here."
                 }
               ],
               "collapsible": true,
               "n_col": 1,
-              "description": "Parameters of the two-state exchange photon stream the Sim button generates; the answer is known, so it checks the analysis."
+              "description": "Parameters of the two-state exchange photon stream that Load example generates; the answer is known, so it checks the analysis."
             }
           ],
           "n_col": 1,

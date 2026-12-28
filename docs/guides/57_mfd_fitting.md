@@ -107,8 +107,9 @@ marginals of both), **State Scheme**, **Info**, **Residuals 2D** and
 graph**, **Chain diagnostics**, **What-if**). Both axes are *raw* — proximity ratio and mean micro-time —
 and every correction lives in the model, so the measured histogram never moves
 while a correction factor is fitted. On **Residuals 2D**, dragging the yellow
-selection and letting go sets the fit range to the bins under it (in the
-flattened histogram, from the first selected bin to the last).
+selection and letting go restricts the fit to exactly the bins under it. The
+fields of the **Analysis** panel follow: the histogram's rows are the proximity
+ratio, its columns the micro-time.
 
 ## 3. Read the width, not just the position
 

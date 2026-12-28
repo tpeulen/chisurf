@@ -80,7 +80,7 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 | Parameter | Attribute | Type | Range / options | Meaning |
 | --- | --- | --- | --- | --- |
-| Mode | `fit_mode` | choice | choices: none, simple, maxent | Per-curve fit: none, single-component diffusion, or MaxEnt distribution. |
+| Mode | `fit_mode` | choice | choices: None (`none`), Simple (`simple`), MaxEnt (`maxent`) | Per-curve fit: none, single-component diffusion, or MaxEnt distribution. |
 | MaxEnt reg (log10) | `maxent_log10_reg` | float | -12.0 … 6.0 (step 0.5) | MaxEnt regularisation strength as log10(reg). |
 | τ_D min (ms) | `maxent_td_min` | float | 0.0 … 1000000.0 | Lower diffusion-time bound for the MaxEnt grid (0 = auto). |
 | τ_D max (ms) | `maxent_td_max` | float | 0.0 … 1000000000.0 | Upper diffusion-time bound for the MaxEnt grid (0 = auto). |

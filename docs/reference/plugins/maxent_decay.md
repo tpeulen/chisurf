@@ -132,7 +132,7 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 | Parameter | Attribute | Type | Range / options | Meaning |
 | --- | --- | --- | --- | --- |
-| Mode | `mode` | choice | choices: lifetime, fret | Invert a lifetime spectrum or a FRET-distance distribution (the FRET mode needs a donor-only spectrum). |
+| Mode | `mode` | choice | choices: Lifetime (`lifetime`), FRET (`fret`) | Invert a lifetime spectrum or a FRET-distance distribution (the FRET mode needs a donor-only spectrum). |
 | Entropy weight ν | `nu` | float | 1e-08 … 1.0 (step 0.001) | Entropy regularization weight: small values fit the noise, large ones smooth the distribution. |
 | MEM iterations | `max_iter` | int | 1 … 100000 (step 10) | Maximum iterations of the compiled MEM solver. |
 

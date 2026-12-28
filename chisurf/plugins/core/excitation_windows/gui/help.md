@@ -41,8 +41,8 @@ A window outside the data's channel range, a pulse no window holds, a window bou
 pulse, a window holding two pulses, *prompt* and *delayed* swapped, a window without photons, and
 windows defined at another channel width (converted, and said so).
 
-The same check runs in the setup editor (*Auto-detect windows*), during a Record run, and before
-burst selection on PIE data.
+The same check runs in the setup editor (*Auto-detect windows*), during a run of the
+[Acquisition](chisurf:tool/acq) tool, and before burst selection on PIE data.
 
 ## Command line
 
