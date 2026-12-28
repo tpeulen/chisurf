@@ -372,7 +372,7 @@ overlays follow from $(g, s)$ by the equations above.
 | Name | Unit | At first | Meaning |
 |---|---|---|---|
 | **Frequency (MHz, -1=auto)** | MHz | −1 | $n f$; −1 takes one period from the file: macro time resolution divided by micro time resolution |
-| **Min photons** | photons | 3 | a pixel with this number of photons or fewer gets no phasor: its $g$ and $s$ are −1, outside the plot |
+| **Min photons** | photons | 3 | a pixel needs more photons than this number. A pixel with this number or fewer has no phasor and no lifetime: it is empty in the maps and in exported tables and takes no part in means and in the counts of the cursors |
 | **IRF file** (group **IRF reference**) | | none | photons whose phasor divides every pixel |
 | **Phasor g**, **Phasor s** | 1 | | the maps of $g$ and $s$ |
 | **FRET trajectory**, **Donor τ0** (calculator) | ns | | the points for $\tau_D(1-E)$ on the circle |
