@@ -113,6 +113,10 @@ class FlowViewModel:
             stack = load_image_stack(self.filename)
             self._channel_names = list(stack.channel_names)
             n_frames, _, ny, nx = stack.data.shape
+            # A photon file knows the times of its scan; the fields show them and correct them.
+            times = stack.metadata.get("scan_times")
+            if times:
+                self.pixel_duration_us, self.line_duration_ms, self.frame_duration_ms = times
             self._status = (
                 f"{pathlib.Path(self.filename).name}: {n_frames} frames of "
                 f"{ny}x{nx}, {len(self._channel_names)} channel(s). "
@@ -146,12 +150,12 @@ class FlowViewModel:
         self.notify()
         result = demo_info(make_demo(demo_folder(), progress=progress))
         self._demo = result
+        self.set_filename(result["path"])
         timing = result["timing"]
         self.pixel_duration_us = float(timing["pixel_duration_us"])
         self.line_duration_ms = float(timing["line_duration_ms"])
         self.frame_duration_ms = float(timing["frame_duration_ms"])
         self.pixel_size_nm = float(timing["pixel_size_nm"])
-        self.set_filename(result["path"])
         return result["path"]
 
     @property

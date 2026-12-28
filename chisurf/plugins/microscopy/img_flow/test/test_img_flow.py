@@ -270,6 +270,31 @@ def test_the_rpc_payload_is_plain_json(tmp_path):
     assert set(methods["labels"]) == set(core.METHODS)
 
 
+def test_the_times_of_a_photon_file_come_from_its_markers(tmp_path):
+    """20 µs per pixel, 6.24 ms per line with the way back, 1.66 s per frame.
+
+    A line of 256 pixels of 20 µs was taken to last 5.12 ms, and a frame 1.31 s: every velocity was
+    27 % too high, and wrong by any factor for a scan with another dwell time.
+    """
+    scan = pathlib.Path(__file__).parents[5] / "test" / "data" / "clsm" / "PQ_Olympus_MFIS.ht3"
+    if not scan.is_file():
+        pytest.skip("CLSM test file not available")
+    from chisurf.plugins.microscopy.img_flow.gui.view_model import FlowViewModel
+
+    model = FlowViewModel()
+    model.set_filename(str(scan))
+    shown = model.pixel_duration_us, model.line_duration_ms, model.frame_duration_ms
+    assert shown == pytest.approx((20.0, 6.24, 1659.84), rel=1e-3)
+
+    def times(**given):
+        timing = core.analyse_file(scan, tile=64, step=64, n_lags=2, **given).timing
+        return timing.pixel_duration_us, timing.line_duration_ms, timing.frame_duration_ms
+
+    assert times() == pytest.approx((20.0, 6.24, 1659.84), rel=1e-3)
+    assert times(line_duration_ms=5.0) == pytest.approx((20.0, 5.0, 1280.0), rel=1e-3)
+    assert times(pixel_duration_us=10.0) == pytest.approx((10.0, 2.56, 655.36), rel=1e-3)
+
+
 def test_the_client_speaks_the_contract(tmp_path):
     """The in-process client reaches every registered method."""
     from chisurf.plugins.core.formats.image import imwrite

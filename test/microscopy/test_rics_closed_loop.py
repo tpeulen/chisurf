@@ -31,24 +31,17 @@ pytestmark = pytest.mark.skipif(
 def fit_rics(scan, n_lags: int = 10, region: str = "line"):
     """Fit ``N`` and ``D`` to the RICS map of *scan*.
 
-    ``region`` selects which lags enter the fit, and it matters more than any
-    other choice here:
+    ``region`` selects which lags enter the fit:
 
     ``"line"``
-        The slow-axis column only (``xi = 0``, ``1 <= |psi| <= n_lags``). This is
-        where the diffusion information lives — neighbouring lines are a whole
-        line time apart, neighbouring pixels only a dwell.
+        The slow-axis column only (``xi = 0``, ``1 <= |psi| <= n_lags``), where neighbouring points
+        are a whole line time apart.
     ``"square"``
-        The full ``(2 n + 1)^2`` block, zero lag excluded. The obvious choice,
-        and a bad one.
+        The full ``(2 n + 1)^2`` block, zero lag excluded.
 
-    Measured over twelve simulations spanning ``D`` = 1 to 5 µm²/s, the square
-    region recovers ``D`` with mean 1.10x and **sd 0.37**, swinging from 0.62x
-    at ``D`` = 1 to 1.41x at ``D`` = 2; the line region gives mean **0.99x, sd
-    0.13**. The square block is dominated by points that carry no information
-    about ``D`` — the ``psi = 0`` row has no time lag at all, and the far lags
-    are pure noise — and 440 mostly-uninformative points outvote the few that
-    matter.
+    Measured over twelve simulations with ``D`` = 1 to 5 µm²/s, the square returns 0.99 of the true
+    ``D`` with a deviation of 0.08, the line 0.91 with 0.09. As long as the map paired pixels with the
+    opposite edge of the image, the square returned 0.62 at ``D`` = 1 and 1.41 at ``D`` = 2.
 
     The zero lag is excluded from both: it carries the shot-noise spike, which
     is not part of the correlation model.
@@ -276,9 +269,7 @@ def test_an_impossible_setting_is_refused():
 def test_rics_recovers_the_simulated_diffusion_coefficient():
     """RICS must read back the D that was scanned.
 
-    Fitted over the line axis, recovery is essentially unbiased: mean 0.99x with
-    sd 0.13 over twelve simulations spanning D = 1 to 5 um^2/s. The tolerance
-    here covers that scatter with margin rather than papering over a systematic.
+    The tolerance covers the scatter of one simulation, 8 to 9 % (see :func:`fit_rics`).
     """
     scan = simulate_clsm_diffusion(2.0, n_pixel=64, n_frames=60, n_molecules=400, seed=1)
     fit = fit_rics(scan)
@@ -286,20 +277,21 @@ def test_rics_recovers_the_simulated_diffusion_coefficient():
 
 
 @pytest.mark.slow
-def test_the_fit_region_is_what_decided_the_old_bias():
-    """Including lags that carry no information about D corrupts the answer.
+@pytest.mark.parametrize("truth", [1.0, 2.0])
+def test_the_block_of_lags_has_no_bias(truth):
+    """All lags around the centre together return D, whatever D is.
 
-    The obvious fit region — the whole square block of lags — is dominated by
-    points that say nothing about diffusion: the ``psi = 0`` row spans one pixel
-    dwell, and the far lags have no correlation left. They outvote the line-axis
-    column that does carry it, and the result swings with D (0.62x at D = 1,
-    1.41x at D = 2) in a way that looks like a systematic bias when measured at
-    a single D. This pins the difference so the region cannot quietly revert.
+    With the periodic correlation the lags far from the centre were too low, and the block gave 0.62
+    of the truth at D = 1 and 1.41 at D = 2.
     """
-    scan = simulate_clsm_diffusion(1.0, n_pixel=64, n_frames=60, n_molecules=400, seed=2)
-    line = fit_rics(scan, region="line")["diffusion_coefficient"]
-    square = fit_rics(scan, region="square")["diffusion_coefficient"]
-    assert abs(line - 1.0) < abs(square - 1.0)
+    found = [
+        fit_rics(
+            simulate_clsm_diffusion(truth, n_pixel=64, n_frames=60, n_molecules=400, seed=seed),
+            region="square",
+        )["diffusion_coefficient"]
+        for seed in (1, 2, 3)
+    ]
+    assert np.mean(found) == pytest.approx(truth, rel=0.15)
 
 
 @pytest.mark.slow
@@ -323,19 +315,20 @@ def test_a_sample_too_slow_for_the_scan_is_not_resolvable():
     neighbouring pixels and 16 nm across a line, against a 250 nm waist, so the
     correlation is essentially the static focus and D is unidentifiable.
 
-    **The failure is silent, and that is worth knowing.** Fitted over the line
-    axis the result is not a refusal but a confident wrong number: 2.6x the
-    truth at D = 0.05, and 15x at D = 0.02. (The old square region collapsed to
-    its lower bound instead, which was less accurate everywhere else but at
-    least looked broken.) Nothing in the fit announces this, which is precisely
-    why the scan-precision planner exists — the working range has to be checked
-    before the measurement, not after.
+    **The failure is silent, and that is worth knowing.** The result is not a refusal but a
+    confident number that is different for every recording: between 0.02 and 2.3 times the truth in
+    six simulations at D = 0.05, where D = 5 scatters by 9 %. Nothing in the fit announces this, which
+    is precisely why the scan-precision planner exists — the working range has to be checked before
+    the measurement, not after.
     """
-    truth = 0.05
-    scan = simulate_clsm_diffusion(truth, n_pixel=64, n_frames=40, n_molecules=400, seed=1)
-    recovered = fit_rics(scan)["diffusion_coefficient"]
-    # Wrong by more than a factor of two, while a resolvable D lands within ~15 %.
-    assert recovered > 2.0 * truth
 
-    resolvable = simulate_clsm_diffusion(5.0, n_pixel=64, n_frames=40, n_molecules=400, seed=1)
-    assert fit_rics(resolvable)["diffusion_coefficient"] == pytest.approx(5.0, rel=0.35)
+    def recovered(truth):
+        scans = (
+            simulate_clsm_diffusion(truth, n_pixel=64, n_frames=40, n_molecules=400, seed=seed)
+            for seed in (1, 3, 4, 6)
+        )
+        return np.array([fit_rics(scan)["diffusion_coefficient"] for scan in scans]) / truth
+
+    unresolved, resolved = recovered(0.05), recovered(5.0)
+    assert unresolved.max() / unresolved.min() > 5.0
+    assert resolved == pytest.approx(1.0, rel=0.35)

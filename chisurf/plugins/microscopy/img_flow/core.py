@@ -151,10 +151,14 @@ class FlowAnalysis:
         return out
 
 
+#: Pixel dwell (µs) of a file that has no scan times.
+DEFAULT_DWELL_US = 20.0
+
+
 def scan_timing(
     n_lines: int,
     *,
-    pixel_duration_us: float = 20.0,
+    pixel_duration_us: float = DEFAULT_DWELL_US,
     line_duration_ms: float = 0.0,
     frame_duration_ms: float = 0.0,
     pixel_size_nm: float = 100.0,
@@ -312,7 +316,7 @@ def analyse_file(
     n_lags: int = DEFAULT_LAGS,
     distance: int = 4,
     subtract_average: str = "frame",
-    pixel_duration_us: float = 20.0,
+    pixel_duration_us: float = 0.0,
     line_duration_ms: float = 0.0,
     frame_duration_ms: float = 0.0,
     pixel_size_nm: float = 100.0,
@@ -328,7 +332,8 @@ def analyse_file(
     method, tile, step, n_lags, distance, subtract_average
         See :func:`analyse`.
     pixel_duration_us, line_duration_ms, frame_duration_ms, pixel_size_nm
-        See :func:`scan_timing`.
+        See :func:`scan_timing`. With a pixel dwell of 0, the times left at 0 are those of the
+        scanner's markers in a photon file; for an image file the dwell is taken to be 20 µs.
 
     Returns
     -------
@@ -349,6 +354,12 @@ def analyse_file(
     names = list(stack.channel_names)
     index = _channel_index(channel, names)
     images = np.asarray(stack.data[:, index], dtype=float)
+    if pixel_duration_us <= 0.0:
+        pixel, line, frame = stack.metadata.get("scan_times") or (DEFAULT_DWELL_US, 0.0, 0.0)
+        pixel_duration_us = pixel
+        if line_duration_ms <= 0.0:
+            # a line time given by the caller sets the frame time too
+            line_duration_ms, frame_duration_ms = line, frame_duration_ms or frame
     timing = scan_timing(
         int(images.shape[1]),
         pixel_duration_us=pixel_duration_us,
