@@ -335,7 +335,7 @@ class PdaHistogramApp(ReaderSettingsApp):
         elif 0 < self.choice <= len(self.choices):
             tooltip += "\n\n" + self.choices[self.choice - 1]["tooltip"]
         im.set_item_tooltip(tooltip)
-        self._remember("bursts")
+        self.remember("bursts")
         if changed and index != self.choice:
             self.choice = index
             self.apply_choice()
@@ -433,7 +433,7 @@ class PdaHistogramApp(ReaderSettingsApp):
         rects.update(self._rects)
         return rects
 
-    def _remember(self, name: str) -> None:
+    def remember(self, name: str) -> None:
         from emtk import im
 
         rect = im.get_item_rect()
@@ -445,7 +445,7 @@ class PdaHistogramApp(ReaderSettingsApp):
 
         if action_button("example"):
             self.load_example()
-        self._remember("load_example")
+        self.remember("load_example")
 
     def _render(self) -> None:
         """Help, Guide and Advanced, the Bursts chooser, Compute, then the reader's settings."""
@@ -464,16 +464,16 @@ class PdaHistogramApp(ReaderSettingsApp):
         im.begin_child("##pda-histogram-form")
         if action_button("help"):
             self.help_window.show()
-        self._remember("help")
+        self.remember("help")
         im.same_line()
         if action_button("guide"):
             self.tour.start()
-        self._remember("guide")
+        self.remember("guide")
         im.same_line()
         self._draw_example_button()
         im.same_line()
         draw_toggle()
-        self._remember("advanced")
+        self.remember("advanced")
         im.separator()
         if self.handed_over:
             self._draw_bursts_choice()
