@@ -585,6 +585,8 @@ def _call(pool, should_stop, fn, *args):
 
 
 def _fuse(recipe: Recipe, run: Path) -> Path:
+    from tttrlib import setup_micro_time_windows
+
     from chisurf.plugins.burst.burst_fusion.api.contract import settings_from_payload
     from chisurf.plugins.burst.burst_fusion.core.fusion import fuse_folder
 
@@ -593,7 +595,7 @@ def _fuse(recipe: Recipe, run: Path) -> Path:
         run,
         settings_from_payload(recipe.optional["fusion"]),
         detectors=setup.get("detectors"),
-        windows=setup.get("windows"),
+        windows=setup_micro_time_windows(setup),  # with their channel width: bare ones are refused
     )
     runs = [Path(r) for r in result.get("runs") or ()]
     if not runs:

@@ -95,7 +95,12 @@ def test_prepare_resolves_the_folder_and_detectors_from_a_workflow_context():
     assert response["status"] == "ok"
     assert response["analysis_folder"] == "/data/burstwise"
     assert response["detectors"] == {"G|G": {"chs": [0]}}
-    assert response["windows"] == {"prompt": [0, 4096]}
+    # the record ``fuse`` takes: bare windows, without the channel width they are in, are refused
+    assert response["windows"] == {
+        "windows": {"prompt": [0, 4096]},
+        "gates": {},
+        "micro_time_resolution_ps": None,
+    }
     assert response["settings"]["threshold"] == FusionSettings().threshold
 
 

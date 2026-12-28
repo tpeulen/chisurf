@@ -20,7 +20,7 @@ from __future__ import annotations
 
 import logging
 import pathlib
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from typing import Any
 
 import numpy as np
@@ -56,6 +56,10 @@ class FusionViewModel(WindowsPreflightMixin):
         self.folder: str = ""
         #: The folder the current state belongs to; see :meth:`set_folder`.
         self._folder_applied: str = ""
+        #: Further burst runs fused with :attr:`folder` (the other measurements of a workflow).
+        self.more_runs: list[str] = []
+        #: The fused runs last written, one per measurement (:attr:`folder`'s first).
+        self.written_runs: list[str] = []
         self.settings = FusionSettings()
         #: The loaded demo's record (path + declared truth), or ``None``.
         self._demo: dict | None = None
@@ -235,8 +239,10 @@ class FusionViewModel(WindowsPreflightMixin):
         return dict(self._demo)
 
     # ── folder ─────────────────────────────────────────────────────────
-    def set_folder(self, folder: str) -> None:
-        """Point the tool at a burst-analysis folder.
+    def set_folder(self, folder: str, more: Sequence[str] = ()) -> None:
+        """Point the tool at a burst-analysis folder, or at a burst run and *more* runs, the other
+        measurements of the same data set: one curve is estimated from all of them (or one each,
+        :attr:`pool_measurements`), and each gets its own fused run.
 
         Compared against what was last *applied*, not against ``self.folder``:
         AutoForm writes the bound attribute and only then calls this, so a guard
@@ -244,11 +250,13 @@ class FusionViewModel(WindowsPreflightMixin):
         and leaves the previous folder's analysis on screen under the new
         folder's name.
         """
-        folder = str(folder or "")
+        folder, more = str(folder or ""), [str(r) for r in more]
         self.folder = folder
-        if folder == self._folder_applied:
+        if folder == self._folder_applied and (more == self.more_runs or not more):
             return
         self._folder_applied = folder
+        self.more_runs = more
+        self.written_runs = []
         self._analysis = None
         self._emitted = None
         self._written = ""
@@ -286,13 +294,13 @@ class FusionViewModel(WindowsPreflightMixin):
         reason = self.can_run()
         if reason is not None:
             raise ValueError(reason)
-        from ..core.fusion import analyze
+        from ..core.fusion import analyze, analyze_runs
 
-        analysis = analyze(
-            pathlib.Path(self.folder),
-            self.settings,
-            **({"cancel_check": cancel_check} if callable(cancel_check) else {}),
-        )
+        check = {"cancel_check": cancel_check} if callable(cancel_check) else {}
+        if self.more_runs:
+            analysis = analyze_runs([self.folder, *self.more_runs], self.settings, **check)
+        else:
+            analysis = analyze(pathlib.Path(self.folder), self.settings, **check)
         self._analysis = analysis
         self._emitted = None
         self.check_windows(analysis)
@@ -329,6 +337,7 @@ class FusionViewModel(WindowsPreflightMixin):
                 analysis, detectors=self.detectors or None, windows=self.windows_record()
             )
             self._written = str(result["output_folder"])
+            self.written_runs = [str(r) for r in result.get("runs") or []]
             self._emitted = self._read_runs(result.get("runs") or [])
             self._register_runs(result.get("runs") or [])
         else:
@@ -337,7 +346,7 @@ class FusionViewModel(WindowsPreflightMixin):
                 detectors=self.detectors or None,
                 windows=self.windows_record(),
             )
-            self._written = str(result["output_folder"])
+            self._written, self.written_runs = str(result["output_folder"]), []
             self._emitted = self._read_written(result.get("bur_files") or [])
         self._status = f"Fused bursts written to {self._written}"
         for warning in result.get("warnings") or []:
