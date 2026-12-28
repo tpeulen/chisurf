@@ -419,7 +419,12 @@ class MEMModel:
             )
         )
         if any(item["peak"] for item in self.result["derived"]):
-            notes.append(tr("The ± of a single peak is up to 2.5 times too large."))
+            notes.append(
+                tr(
+                    "The ± of a single peak depends on ν: up to 2.7 times the scatter between "
+                    "repeated decays at ν = 0.01, down to 0.6 times at ν = 0.00001."
+                )
+            )
         return notes
 
     def export_result(self, folder):

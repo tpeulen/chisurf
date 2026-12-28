@@ -85,9 +85,15 @@ def _grab_mfd_prepare():
     from emtk_shot import app_from, wait
 
     app = app_from("mfd_prepare")
-    driver = Driver(app, (1400, 860))
+    # tall: the window first lists a warning for each of the ten files, then the tables and the report
+    driver = Driver(app, (1400, 1240))
     driver.frame(2)
-    assert app.files_dropped([str(pathlib.Path(BURST).resolve())])
+    from chisurf.plugins.burst.mfd_prepare.gui.app import receive_bursts
+
+    # Handed over as the tool's own test does. A folder of the old format is no dataset of the
+    # workspace (only a run of a container is), so the Input table of the window stays empty.
+    receive_bursts(app, {"folder": str(pathlib.Path(BURST).resolve())})
+    driver.frame(3)
     app.start_prepare()
     wait(driver, lambda: not app.job.busy, timeout=600)
     print("mfd prepare:", app.panel.status_line, flush=True)

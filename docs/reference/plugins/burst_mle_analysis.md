@@ -111,11 +111,11 @@ curve is the exponential decay convolved with the IRF, plus the scaled backgroun
 
 * **Fit23:** tau, gamma, r0 and rho; one lifetime with polarization.
 * **Fit24:** tau1, gamma, tau2, A2 and offset; a two-lifetime mixture. A2 reports the effective second-component amplitude.
-* **Fit25:** four fixed candidate lifetimes and gamma. Candidate values are editable but remain fixed inputs; the winner is reported as selected_index (0-based). Its r0 is supplied by the provider.
+* **Fit25:** four fixed candidate lifetimes and gamma. Candidate values are editable but remain fixed inputs; the winner is reported as selected_index (0-based). Its r0 is always 0.38.
 
 Fit26 needs two reference patterns and fit_nexp needs array inputs, so neither is offered here. The tail fitter is preview-only. A completed batch retains its original model and output schema even if you change the selector before saving.
 
-The saved detector definition supplies channel LUTs and shifts to the canonical reader. Header timing is used unless Override timing is explicitly selected; setup micro-time values are in ps and period values in ns. Binning is applied once.
+The setup gives the TAC linearization tables (LUT) and the time shifts of the channels; they are applied when the files are read. Header timing is used unless Override timing is explicitly selected; setup micro-time values are in ps and period values in ns. Binning is applied once.
 
 ## Results
 
@@ -126,14 +126,16 @@ The saved detector definition supplies channel LUTs and shifts to the canonical 
 ## Problems
 
 - All lifetimes are too short or too long by the same amount: the IRF is shifted. Look at **IRF shift VV** and **IRF shift VH**.
+- The line under the IRF says **the dye does not fit, IRF uncertain**: one lifetime and one rotation do not describe the
+  reference dye. Check its G factor in Data Selection, or take the IRF from a scatterer measured on the same setup.
 - Short lifetimes in dim bursts only: the background is too low or of the wrong shape.
 - Bursts of a dye with one lifetime give 2I\* far above 1: the fit window contains the rise of a second pulse, or empty channels.
 
 ## Splitting by H2MM state
 
 A burst that changes state has no single lifetime. With **split by H2MM state** every burst is also fitted once per
-Viterbi state, and the pooled decay of each state gives the state's lifetime. This needs the segmentation from the
-H2MM step in the same analysis folder.
+Viterbi state, and the pooled decay of each state gives the state's lifetime. This needs a run of
+[H2MM](chisurf:tool/burst_h2mm) for the same bursts.
 
 ## Learn more
 
@@ -203,7 +205,7 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 | BIFL scatter | `BIFL_scatter` | bool |  | Soft BIFL. With a background rate (Background from the rate) it is the background count prior of fit23; without one, fit23's historical term, which weighs a single photon. Not available with PhotonMLE: Background from the rate alone sets its prior. Off by default. |
 | Background from the rate | `background_prior` | bool |  | Hold a free background fraction at the background the rate predicts: the burst's background photons are Poisson with mean rate x burst duration (fit23 and PhotonMLE). The rate is the buffer's when one is attached, else the burst pipeline's background estimate. Without it the fraction trades off against the lifetime when the background looks like fluorescence (free dye), and r Scatter rises past r0. The burst table records the expected background per burst. On by default. |
 | Background from burst duration | `duration_background` | bool |  | Experimental: use the measured buffer rate and first-to-last selected-photon duration in the PhotonMLE likelihood. Requires a buffer measurement and a free background fraction. Assumes a stationary Poisson rate; burst-search selection and rate uncertainty are not yet modeled. |
-| Optimization iterations | `opt_iterations` | int | 5 … 999 | Number of fits the Opt button may spend searching the VH shift, sub-bin shifts, IRF window and IRF thresholds for the lowest 2I*. |
+| Optimization iterations | `opt_iterations` | int | 5 … 999 | Number of fits **Optimize settings** may spend searching the VH shift, sub-bin shifts, IRF window and IRF thresholds for the lowest 2I*. |
 
 ### Burst
 

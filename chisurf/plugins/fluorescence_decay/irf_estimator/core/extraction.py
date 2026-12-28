@@ -309,12 +309,19 @@ def reference_anisotropy(
 
 
 def polarised_kernels(
-    n: int, dt_ns: float, tau_ns: float, rho_ns: float | None, r0: float = R0
+    n: int,
+    dt_ns: float,
+    tau_ns: float,
+    rho_ns: float | None,
+    r0: float = R0,
+    l1: float = 0.0,
+    l2: float = 0.0,
 ) -> tuple[np.ndarray, np.ndarray]:
     """The decays of a rotating dye after a delta pulse, VV and VH, on *n* bins of *dt_ns*.
 
-    ``VV = (1 + 2 r(t)) exp(-t / tau)``, ``VH = (1 - r(t)) exp(-t / tau)`` with
-    ``r(t) = r0 exp(-t / rho)``; ``rho_ns=None`` (no rotation information, or one channel for
+    ``VV = (1 + (2 - 3 l1) r(t)) exp(-t / tau)``, ``VH = (1 - (1 - 3 l2) r(t)) exp(-t / tau)``
+    with ``r(t) = r0 exp(-t / rho)`` and the polarisation mixing *l1*, *l2* of the objective: what
+    a burst fit takes for granted. ``rho_ns=None`` (no rotation information, or one channel for
     both halves) gives the plain exponential to both.
     """
     n, dt = int(n), float(dt_ns)
@@ -322,7 +329,7 @@ def polarised_kernels(
     if rho_ns is None or rho_ns <= 0:
         return decay.copy(), decay.copy()
     rotating = float(r0) * _binned_exponential(n, dt, 1.0 / float(tau_ns) + 1.0 / float(rho_ns))
-    return decay + 2.0 * rotating, decay - rotating
+    return decay + (2.0 - 3.0 * l1) * rotating, decay - (1.0 - 3.0 * l2) * rotating
 
 
 #: Sub-bins of :func:`_binned_exponential`'s delays.
@@ -405,12 +412,14 @@ def _richardson_lucy_rows(
     floors: Sequence[float],
     observed: Sequence[np.ndarray | None],
     max_iterations: int = MAX_ITERATIONS,
+    starts: Sequence[np.ndarray | None] | None = None,
 ) -> list[np.ndarray]:
     """:func:`richardson_lucy` of several rows of one length at once, each its own kernel, mask,
     floor and stop: one FFT call per step for all of them (a row of 500 bins costs the FFT's
     call more than its arithmetic). Each row's numbers are those it gives alone -- the batched
     transform is the row transform, every other operation is per element or per row -- and a
-    row that stopped is no longer updated."""
+    row that stopped is no longer updated. *starts*: a first estimate of a row (its shape; a bin
+    of zero could never grow, so none is left at zero) instead of the flat one."""
     n = int(np.size(data[0]))
     y = np.clip(np.vstack([np.asarray(d, dtype=float) for d in data]), 0.0, None)
     m = np.vstack([np.asarray(mk, dtype=float) for mk in masks])
@@ -427,6 +436,10 @@ def _richardson_lucy_rows(
     x = np.empty_like(y)
     for i in range(rows):
         x[i] = max(float((y[i] * m[i]).sum()) / max(float(m[i].sum()), 1.0), 1e-12)
+        start = None if starts is None else starts[i]
+        if start is not None:
+            total = float((y[i] * m[i]).sum())
+            x[i] = np.maximum(_normalised(start), 1e-7) * max(total, 1e-12)
     inside = [m[i] > 0 for i in range(rows)]
     floors = [float(f) for f in floors]
     counts = [
@@ -505,9 +518,10 @@ def _reference_irfs(
     floor_quantile: float = 0.1,
     iterations: int | None = None,
     trim: float = REFERENCE_TRIM,
+    starts: Sequence[np.ndarray | None] | None = None,
 ) -> list[np.ndarray]:
     """:func:`reference_irf` of several decays (one length, one gate), deconvolved together
-    (:func:`_richardson_lucy_rows`)."""
+    (:func:`_richardson_lucy_rows`), from the estimates *starts* where given."""
     prepared: list[Any] = []  # (raw, y, floor, mask) of each row that shows a decay, else None
     for c in counts:
         raw = np.asarray(c, dtype=float)
@@ -539,6 +553,7 @@ def _reference_irfs(
                     iterations=iterations,
                     floors=[prepared[r][2] for r in todo],
                     observed=[prepared[r][0] for r in todo],
+                    starts=None if starts is None else [starts[r] for r in todo],
                 ),
             )
         )
@@ -569,16 +584,152 @@ def _reference_irfs(
     return out_rows
 
 
-def _aligned_distance(a: np.ndarray, b: np.ndarray, dt_ns: float) -> float:
-    """Total-variation distance of two IRF shapes once their centroids coincide."""
-    a, b = _normalised(a), _normalised(b)
-    if not a.any() or not b.any():
-        return 1.0
-    t = np.arange(a.size) * dt_ns
-    shift = float((a * t).sum() - (b * t).sum())
-    freq = np.fft.rfftfreq(b.size, d=dt_ns)
-    moved = np.fft.irfft(np.fft.rfft(b) * np.exp(-2j * np.pi * freq * shift), b.size)
-    return 0.5 * float(np.abs(a - _normalised(moved)).sum())
+#: Rotations (ns) the fit of a reference dye starts from.
+ROTATION_STARTS_NS = (0.05, 0.3, 1.5)
+#: Above this Poisson deviance per degree of freedom of its own fit a reference dye is not
+#: described, and the user is told. Good dyes of 3e3 to 1e7 photons stayed below 1.6; 5 % of the
+#: light with a second lifetime gave 3 at 1e6 photons (at 1e5 it is lost in the noise). Not chi2r:
+#: one photon in a bin where the model expects almost none raises that to 5 for a good dye.
+REFERENCE_POOR_DEVIANCE = 2.0
+#: A lower initial anisotropy is taken from the data when it brings chi2r below this part of what the
+#: assumed one gives. Why a tenth: for a dye that has the assumed r0, a lower one lowers chi2r by
+#: less than 1 % by chance, but by up to 7 % when the given G is 5 % too high (simulated Rh110).
+LOWER_R0_GAIN = 0.9
+#: The largest difference in width that fit allows; reached when VH responds with about 0.8 times
+#: the width of VV. Beyond it the response of each detector, taken from its own decay, makes up for
+#: the rest: with 0.6 times the width, lifetimes of 3 ns were still right within 6 ps.
+ROTATION_WIDTH_LIMIT = 0.15
+#: The largest shift (ns) of a detector against the common response in that fit.
+ROTATION_DELAY_NS = 0.5
+
+
+@dataclass
+class _DyeRotation:
+    """How a reference dye rotates (:func:`_fit_rotation`), and the response it was found with."""
+
+    rho_ns: float
+    g_factor: float
+    #: The response of the detector pair: normalised, and moved to each detector's time.
+    response: np.ndarray
+    starts: tuple[np.ndarray, np.ndarray]
+    #: How much wider (> 0) or narrower VV responds than VH (:func:`_widened`).
+    width: float = 0.0
+
+
+def _widened(response: np.ndarray, by: float) -> np.ndarray:
+    """*response* a little wider (*by* > 0) or narrower, its centre and area kept: *by* of it goes
+    to each side by about one standard deviation of its peak, which adds ``2 by`` variances."""
+    peak = int(np.count_nonzero(response > 0.5 * response.max()))
+    step = max(1, int(round(peak / 2.355)))
+    return (1.0 - 2.0 * by) * response + by * (np.roll(response, step) + np.roll(response, -step))
+
+
+def _fit_rotation(
+    vv: np.ndarray,
+    vh: np.ndarray,
+    dt_ns: float,
+    tau_ns: float,
+    *,
+    window: tuple[int, int] | None = None,
+    r0: float = R0,
+    l1: float = 0.0,
+    l2: float = 0.0,
+    rho_ns: float | None = None,
+    bounds_ns: tuple[float, float] = (0.02, 3.0),
+) -> _DyeRotation | None:
+    """The rotation of a reference dye and the G of its detector pair, from one response.
+
+    ``(1 - 3 l2) VV + (2 - 3 l1) G VH`` is the fluorescence decay whatever the rotation. The
+    response is deconvolved from it with the dye's plain exponential; then the rotation, G, the
+    time shift and the flat background of each polarisation, and how much wider one detector
+    responds than the other, are fitted to VV and VH by maximum likelihood (Poisson). The sum
+    needs G and the delay between the detectors, so the two steps are repeated until these stand
+    still. With *rho_ns* the rotation is held. ``None`` when the
+    gate shows no decay.
+
+    Comparing the responses deconvolved from VV and from VH, as was done before, does not work: a
+    deconvolution that stops at the noise leaves each too wide by an amount of its own, and a
+    longer rotation hid the difference (0.61 ns for 0.40 ns, without any noise).
+    """
+    from chisurf.core.fluorescence.mle.irf import interpolate_shift
+    from chisurf.core.math.numerics import least_squares
+
+    parts = [np.asarray(vv, dtype=float), np.asarray(vh, dtype=float)]
+    n = parts[0].size
+    lo, hi = _window(n, window)
+    data = np.hstack([p[lo:hi] for p in parts])
+    seen = data > 0
+    plain = polarised_kernels(n, dt_ns, tau_ns, None)[0]
+    low, high = np.log(bounds_ns[0]), np.log(bounds_ns[1])
+    held = None if rho_ns is None else float(rho_ns)
+    floors = [max(float(np.quantile(p[lo:hi], 0.05)), 0.1) for p in parts]
+    # log rotation, G, the shifts (bins), the difference in width (_widened), then the scale and
+    # the flats relative to their start
+    x = np.array([np.log(0.3), 1.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0])
+    furthest = max(5.0, ROTATION_DELAY_NS / float(dt_ns))
+    lower = np.array([low, 0.05, -furthest, -furthest, -ROTATION_WIDTH_LIMIT, 0.0, 0.0, 0.0])
+    upper = np.array([high, 20.0, furthest, furthest, ROTATION_WIDTH_LIMIT, np.inf, np.inf, np.inf])
+    free = np.arange(x.size) if held is None else np.arange(1, x.size)
+    kept: tuple[float, np.ndarray, np.ndarray] | None = None
+    for step in range(6):
+        g, delay = float(x[1]), float(x[3] - x[2])
+        aligned = interpolate_shift(parts[1], -delay)
+        total = (1.0 - 3.0 * l2) * parts[0] + (2.0 - 3.0 * l1) * g * aligned
+        response = _normalised(reference_irf(np.clip(total, 0.0, None), plain, window=window))
+        if not response.any():
+            return None
+
+        def model(p: np.ndarray, scale: float) -> np.ndarray:
+            both = _reference_model(
+                [p[5] * scale, p[6] * floors[0], p[7] * floors[1], p[2], p[3]],
+                # the sum holds VH twice: its response is VH's by two thirds
+                [_widened(response, 2.0 * p[4]), _widened(response, -p[4])],
+                dt_ns,
+                tau_ns,
+                held if held is not None else float(np.exp(p[0])),
+                r0,
+                l1,
+                l2,
+                n,
+                p[1],
+            )
+            return np.maximum(np.hstack([m[lo:hi] for m in both]), 1e-9)
+
+        unit = np.array([*x[:5], 1.0, 0.0, 0.0])
+        flat = (hi - lo) * sum(floors)
+        scale = max(float(data.sum()) - flat, 1.0) / max(float(model(unit, 1.0).sum()), 1e-12)
+
+        def deviance(q: np.ndarray) -> np.ndarray:
+            p = x.copy()
+            p[free] = q
+            m = model(p, scale)
+            d = m - data
+            d[seen] += data[seen] * np.log(data[seen] / m[seen])
+            return np.sign(data - m) * np.sqrt(2.0 * np.maximum(d, 0.0))
+
+        x[5] = 1.0
+        # the first time from several rotations: from one the fit may run into a bound and stay
+        rotations = [x[0]] if step or held is not None else np.log(ROTATION_STARTS_NS)
+        fits = []
+        for start in rotations:
+            x[0] = np.clip(start, low, high)
+            fits.append(least_squares(deviance, x[free], bounds=(lower[free], upper[free])))
+        best = min(fits, key=lambda fit: fit.cost)
+        x[free] = best.x
+        # not always the last round: a G far off spoils the next sum, and the fit runs away
+        if kept is None or best.cost < kept[0]:
+            kept = float(best.cost), x.copy(), response
+        if abs(x[1] - g) < 1e-3 * g and abs(x[3] - x[2] - delay) < 0.01:
+            break
+    if kept is None:
+        return None
+    _, x, response = kept
+    starts = [
+        np.clip(interpolate_shift(_widened(response, by), float(shift)), 0.0, None)
+        for by, shift in ((2.0 * x[4], x[2]), (-x[4], x[3]))
+    ]
+    rho = held if held is not None else float(np.exp(x[0]))
+    return _DyeRotation(rho, float(x[1]), response, (starts[0], starts[1]), float(x[4]))
 
 
 def reference_rotation(
@@ -589,81 +740,37 @@ def reference_rotation(
     *,
     window: tuple[int, int] | None = None,
     r0: float = R0,
+    l1: float = 0.0,
+    l2: float = 0.0,
     bounds_ns: tuple[float, float] = (0.02, 3.0),
 ) -> float:
-    """The dye's rotational correlation time, from its two polarisations.
+    """The dye's rotational correlation time (ns), from its two polarisations.
 
-    With the right ``rho`` the IRFs deconvolved from VV and VH with their polarised kernels have
-    one shape; a wrong one leaves the rotation in one and takes it out of the other. The time
-    minimising their distance (centroids aligned: the two detectors may sit at different delays)
-    is returned. Recovers 0.12 / 0.20 / 0.40 ns within 0.04 ns on simulated Rh110, also with the
-    VH response shifted and 10 % wider.
+    Fitted with one response for both detectors (:func:`_fit_rotation`); G is free, so a wrong G
+    of the setup does not enter. Recovers 0.1 to 2 ns within 0.02 ns or 4 % from 500 000 photons,
+    also with the VH response later and 10 % wider. The lower bound when the gate shows no decay.
     """
-    return _reference_rotations(vv, vh, dt_ns, tau_ns, [r0], window=window, bounds_ns=bounds_ns)[0]
-
-
-def _reference_rotations(
-    vv: np.ndarray,
-    vh: np.ndarray,
-    dt_ns: float,
-    tau_ns: float,
-    r0s: Sequence[float],
-    *,
-    window: tuple[int, int] | None = None,
-    bounds_ns: tuple[float, float] = (0.02, 3.0),
-) -> list[float]:
-    """:func:`reference_rotation` at each initial anisotropy of *r0s*: the searches run side by
-    side (:func:`_golden_lockstep`), every rotation they try at a step deconvolved in one batch."""
-    n = len(vv)
-
-    def mismatches(points: Sequence[tuple[int, float]]) -> list[float]:
-        kernels: list = []
-        for search, log_rho in points:
-            kernels.extend(polarised_kernels(n, dt_ns, tau_ns, float(np.exp(log_rho)), r0s[search]))
-        irfs = _reference_irfs([vv, vh] * len(points), kernels, window=window, iterations=100)
-        return [_aligned_distance(irfs[2 * p], irfs[2 * p + 1], dt_ns) for p in range(len(points))]
-
-    found = _golden_lockstep(mismatches, len(r0s), np.log(bounds_ns[0]), np.log(bounds_ns[1]), 0.03)
-    return [float(np.exp(v)) for v in found]
+    found = _fit_rotation(
+        vv, vh, dt_ns, tau_ns, window=window, r0=r0, l1=l1, l2=l2, bounds_ns=bounds_ns
+    )
+    return float(bounds_ns[0]) if found is None else found.rho_ns
 
 
 def _golden(f, a: float, b: float, tol: float) -> float:
     """The minimum of the unimodal *f* on ``[a, b]`` by golden-section search, to *tol*."""
-    return _golden_lockstep(lambda points: [f(x) for _s, x in points], 1, a, b, tol)[0]
-
-
-def _golden_lockstep(f_many, searches: int, a: float, b: float, tol: float) -> list[float]:
-    """*searches* golden-section searches on ``[a, b]`` to *tol* (:func:`_golden`'s), stepped
-    together: ``f_many([(search, x), ...])`` gives the value of each search's function at its
-    point, so each step's evaluations are made in one call. Each search takes exactly the steps it
-    takes alone."""
     g = (np.sqrt(5.0) - 1.0) / 2.0
-    lo, hi = [a] * searches, [b] * searches
-    c = [b - g * (b - a)] * searches
-    d = [a + g * (b - a)] * searches
-    first = f_many([(s, c[s]) for s in range(searches)] + [(s, d[s]) for s in range(searches)])
-    fc, fd = list(first[:searches]), list(first[searches:])
-    while True:
-        moving = [s for s in range(searches) if hi[s] - lo[s] > tol]
-        if not moving:
-            break
-        asks = []
-        for s in moving:
-            if fc[s] < fd[s]:
-                hi[s], d[s], fd[s] = d[s], c[s], fc[s]
-                c[s] = hi[s] - g * (hi[s] - lo[s])
-                asks.append((s, c[s], "c"))
-            else:
-                lo[s], c[s], fc[s] = c[s], d[s], fd[s]
-                d[s] = lo[s] + g * (hi[s] - lo[s])
-                asks.append((s, d[s], "d"))
-        values = f_many([(s, x) for s, x, _w in asks])
-        for (s, _x, which), v in zip(asks, values):
-            if which == "c":
-                fc[s] = v
-            else:
-                fd[s] = v
-    return [0.5 * (lo[s] + hi[s]) for s in range(searches)]
+    c, d = b - g * (b - a), a + g * (b - a)
+    fc, fd = f(c), f(d)
+    while b - a > tol:
+        if fc < fd:
+            b, d, fd = d, c, fc
+            c = b - g * (b - a)
+            fc = f(c)
+        else:
+            a, c, fc = c, d, fd
+            d = a + g * (b - a)
+            fd = f(d)
+    return 0.5 * (a + b)
 
 
 #: The initial anisotropies tried, below the ideal :data:`R0`, when a reference dye does not fit
@@ -718,11 +825,13 @@ def irf_from_reference(
     dye: str = "",
     r0: float = R0,
     g_factor: float | None = None,
+    l1: float = 0.0,
+    l2: float = 0.0,
     tau_how: str = "given",
 ) -> IrfResult:
     """The IRF from the decay of a reference dye with one known lifetime.
 
-    The extraction (:func:`_irf_from_reference`: the rotation's search, the deconvolutions and
+    The extraction (:func:`_irf_from_reference`: the rotation's fit, the deconvolutions and
     the reference fits, seconds per dye) is a function of its inputs alone, so its result is kept
     by their content: a hand-over that histograms the same reference with the same setup, gate
     and binning again (Burst MLE prepares ahead of Next and again at it; a new setup re-reads the
@@ -738,6 +847,8 @@ def irf_from_reference(
         dye=dye,
         r0=r0,
         g_factor=g_factor,
+        l1=l1,
+        l2=l2,
         tau_how=tau_how,
     )
     key = _reference_key(vv, vh, dt_ns, kwargs)
@@ -773,6 +884,8 @@ def _irf_from_reference(
     dye: str = "",
     r0: float = R0,
     g_factor: float | None = None,
+    l1: float = 0.0,
+    l2: float = 0.0,
     tau_how: str = "given",
 ) -> IrfResult:
     """The IRF from the decay of a reference dye with one known lifetime (uncached; the public
@@ -790,7 +903,7 @@ def _irf_from_reference(
         (:func:`reference_tail_lifetime`), the *listed_tau_ns* when that fails or lands farther
         than a factor two from it.
     rho_ns : float, optional
-        Rotational correlation time. ``None``: from the data (:func:`reference_rotation`).
+        Rotational correlation time. ``None``: from the data (as :func:`reference_rotation`).
     r0 : float
         The initial anisotropy the kernels start from.
     tau_how : str
@@ -799,12 +912,14 @@ def _irf_from_reference(
     g_factor : float, optional
         The detector pair's G (an estimate independent of this fit: Data Selection's tail
         ratio). Given, with the rotation taken from the data, the dye is fitted with the burst
-        model (:func:`reference_fit`) at that G; when that fit is poor (chi2_r > 2) the initial
-        anisotropy is taken from the data too: the *r0* of :data:`R0_STEPS` (each with its own
-        rotation and IRF) whose fit is best. A dye such as Alexa 647 starts below the ideal
+        model (:func:`reference_fit`) at that G, and with each lower *r0* of :data:`R0_STEPS`
+        (each with its own rotation and IRF); the best of these is taken when it lowers chi2_r
+        by more than a tenth (:data:`LOWER_R0_GAIN`). A dye such as Alexa 647 starts below the ideal
         0.38 -- on a measured Alexa 647 reference r0 0.15, rho 0.99 ns give chi2_r 1.2 at the tail-ratio G,
         0.38 gave 16 -- and the deconvolution would otherwise put the missing anisotropy into
         the IRF.
+    l1, l2 : float
+        The polarisation mixing of the objective, as the burst fit takes it.
     window : tuple of int, optional
         The detector's gate ``[start, stop)`` in bins.
     name, dye : str
@@ -828,28 +943,36 @@ def _irf_from_reference(
         else:
             how = "from its tail"
     rotation = ""
-    fit_chi2r = None
+    fit_chi2r = fit_deviance = None
+    width = 0.0
+    assumed_r0 = r0
     if two:
         from_data = rho_ns is None
 
         def deconvolved(r0s: Sequence[float], rho_: float | None) -> list:
-            """``(rho, [VV IRF, VH IRF])`` at each initial anisotropy of *r0s*, the rotation from
-            the data unless given: the searches side by side, the deconvolutions in one batch."""
-            rhos = (
-                _reference_rotations(vv, vh, dt_ns, tau_ns, r0s, window=window)
-                if rho_ is None
-                else [rho_] * len(r0s)
-            )
+            """``(rho, [VV IRF, VH IRF], width)`` at each initial anisotropy of *r0s*, the rotation
+            from the data unless given. Each detector's response is deconvolved from its own decay,
+            starting from the one both share: from a flat start it stops while still too wide."""
             kernels: list = []
-            for r0_, rho_s in zip(r0s, rhos):
-                kernels.extend(polarised_kernels(vv.size, dt_ns, tau_ns, rho_s, r0_))
-            irfs = _reference_irfs([vv, vh] * len(r0s), kernels, window=window)
-            return [(rho_s, irfs[2 * t : 2 * t + 2]) for t, rho_s in enumerate(rhos)]
+            starts: list = []
+            rhos = []
+            widths = []
+            for r0_ in r0s:
+                found = _fit_rotation(
+                    vv, vh, dt_ns, tau_ns, window=window, r0=r0_, l1=l1, l2=l2, rho_ns=rho_
+                )
+                rhos.append(found.rho_ns if found else rho_ or 0.02)
+                widths.append(found.width if found else 0.0)
+                starts.extend(found.starts if found else (None, None))
+                kernels.extend(polarised_kernels(vv.size, dt_ns, tau_ns, rhos[-1], r0_, l1, l2))
+            irfs = _reference_irfs([vv, vh] * len(r0s), kernels, window=window, starts=starts)
+            return [(rhos[t], irfs[2 * t : 2 * t + 2], widths[t]) for t in range(len(rhos))]
 
-        def quality(r0_: float, rho_: float, parts_) -> float:
+        def quality(r0_: float, rho_: float, parts_) -> tuple[float, float]:
+            """chi2r and deviance of the dye's own fit with these responses."""
             if not all(np.any(p) for p in parts_):
-                return np.inf
-            return reference_fit(
+                return np.inf, np.inf
+            fit = reference_fit(
                 [vv, vh],
                 [_normalised(p) for p in parts_],
                 dt_ns,
@@ -857,18 +980,26 @@ def _irf_from_reference(
                 rho_ns=rho_,
                 r0=r0_,
                 g_factor=g_factor,
+                l1=l1,
+                l2=l2,
                 window=window,
-            ).chi2r
+            )
+            return fit.chi2r, fit.deviance
 
-        rho_ns, parts = deconvolved([r0], rho_ns)[0]
+        rho_ns, parts, width = deconvolved([r0], rho_ns)[0]
         if from_data and g_factor is not None:
-            fit_chi2r = quality(r0, rho_ns, parts)
-            if fit_chi2r > 2.0:
-                trials = [(fit_chi2r, r0, rho_ns, parts)]
-                steps = [step for step in R0_STEPS if step < r0]
-                for step, (rho_s, parts_s) in zip(steps, deconvolved(steps, None) if steps else []):
-                    trials.append((quality(step, rho_s, parts_s), step, rho_s, parts_s))
-                fit_chi2r, r0, rho_ns, parts = min(trials, key=lambda t: t[0])
+            fit_chi2r, fit_deviance = quality(r0, rho_ns, parts)
+            # A too high r0 can look like detectors of unequal width and fit well. So the steps are
+            # always tried: a limit that decides whether to try would make two almost equal
+            # measurements give two responses.
+            trials = [(fit_chi2r, fit_deviance, r0, rho_ns, parts, width)]
+            steps = [step for step in R0_STEPS if step < r0]
+            tried = deconvolved(steps, None) if steps else []
+            for step, (rho_s, parts_s, width_s) in zip(steps, tried):
+                trials.append((*quality(step, rho_s, parts_s), step, rho_s, parts_s, width_s))
+            lowest = min(trials, key=lambda t: t[0])
+            if lowest[0] < LOWER_R0_GAIN * fit_chi2r:
+                fit_chi2r, fit_deviance, r0, rho_ns, parts, width = lowest
         if from_data:
             rotation = (
                 f", rotation {rho_ns:.2f} ns"
@@ -899,6 +1030,11 @@ def _irf_from_reference(
             "r0": float(r0),
             "dye": dye,
             "fit_chi2r": fit_chi2r,
+            "fit_deviance": fit_deviance,
+            # for the user (gui.view_model.reference_dye_remarks): a lower r0 than assumed was
+            # taken from the data; the detectors differ in width by as much as the fit allows
+            "r0_from_data": bool(r0 != assumed_r0),
+            "width_at_limit": bool(abs(width) > 0.99 * ROTATION_WIDTH_LIMIT),
         },
     )
 
@@ -1326,7 +1462,8 @@ class ReferenceFit:
     the weighted residuals ``(data - model) / sqrt(model)``, NaN outside the window; ``chi2r``
     their reduced chi-square with the polarisation factors the caller gave (the setup's: what the
     bursts are fitted with). ``g_fitted`` / ``chi2r_g_free`` are the same fit with G free -- the
-    G the reference itself asks for.
+    G the reference itself asks for. ``deviance`` is the Poisson deviance per degree of freedom of
+    the fit ``chi2r`` stands for: about 1 for a good dye also where bins hold hardly a photon.
     """
 
     data: np.ndarray
@@ -1343,6 +1480,7 @@ class ReferenceFit:
     window: tuple[int, int]
     background: tuple[float, ...] = ()
     text: str = ""
+    deviance: float = float("nan")
 
 
 def _reference_model(params, irfs, dt_ns, tau, rho, r0, l1, l2, n, g):
@@ -1394,6 +1532,7 @@ def reference_fit(
     With *g_factor* ``None`` G is free; otherwise the fit is also repeated with G free
     (:attr:`ReferenceFit.g_fitted`), the G this reference asks for.
     """
+    from chisurf.core.fluorescence.tcspc.blind_irf import _deviance
     from chisurf.core.math.numerics import least_squares
 
     data = [np.asarray(p, dtype=float) for p in parts]
@@ -1479,4 +1618,6 @@ def reference_fit(
         (lo, hi),
         tuple(float(b) for b in x[1 : 1 + k]),
         text,
+        _deviance(np.hstack([d[lo:hi] for d in data]), np.hstack([m[lo:hi] for m in model]))
+        / max(k * (hi - lo) - (1 + 2 * k), 1),
     )

@@ -377,10 +377,80 @@ names.
 - New script `docs/guides/screenshots/first_pages.py` for the pages a reader meets first:
   `start_page` and `first_fit` (new, `docs/getting_started/figures/`), `task_colors`, `theme_light`,
   `fonts_zoom125` (`docs/images/`, three of the outdated pictures below). `CHISURF_SHOT_ROOT` names
-  another folder to write into. Tried on the test machine into a folder outside `docs/`; run it after
-  the merge and add the two new figures to `first_hour.md` and `getting_started/index.md`.
+  another folder to write into. **Made on 28 Dec on the merged program** (five pictures, each looked
+  at, then copied into `docs/`): the two new ones are in `first_hour.md`; the three old ones are
+  replaced and their records in `docs/references/figures.yaml` name the script. Two things came
+  out of looking at them. The window shows where a dataset lies, so the data folder of the run
+  (`CHISURF_SHOT_DATA`) needs a neutral name that is long enough to fill the line: with a short one
+  the line shows the folders above it. And two captions were wrong for the new pictures: the
+  magnified window is 1440 × 900, not 800 × 600, and **Read data**, **Datasets** and
+  **Plot settings** have colours of their own (`chisurf/emtk/task_colors.yaml`), so the colour key
+  of `getting_started/index.md` was corrected. The pictures show the version `26.dev1` in the
+  console line; make them once more after the version is set.
+- Only `first_pages.py` follows `CHISURF_SHOT_ROOT`. The other picture scripts write into
+  `docs/guides/figures` or `docs/manual/figures` of the tree they run from (`common.FIG`,
+  `shell_emtk.FIG`, `emtk_shot.FIG`, `manual_shell.OUT`, `shell_driver.OUT`,
+  `make_screenshots.FIG`): for a trial run use a copy of the tree, and copy a picture into `docs/`
+  only after looking at it.
 - The plain test driver (`emtk.testing.Driver`) always draws at 100 %; a picture of the magnified
   window needs `emtk.testing_realistic.RealisticDriver(app, size, real_painter=True)`.
+
+### Pictures without a path or a name of the machine
+
+A window shows where its data lies: the line under the dataset list, an *Output* field, the
+*Records folder*. A picture made in a home folder or in a temporary folder of a session therefore
+carries a user name or the name of a tool. The text of all 493 pictures was read (tesseract) and
+searched for such paths on 28 Dec: 30 pictures showed one, three of them (guide 109) also real
+names, an ORCID and the author list of a manuscript.
+
+How the pictures are made now, on the test machine: the script runs in a private mount namespace
+(`bwrap`), where the tree is `/srv/chisurf` (read only, with a throwaway copy of `docs/` over it),
+the settings are `/srv/settings`, the data `/srv/data`, the scratch folder `/srv/scratch` and the
+photon files `/srv/tttr-data`. Every path a picture can show is one of these. The pictures land in
+the throwaway `docs/`; each is looked at there and only then copied into the branch. Three things
+to keep in mind when writing a picture script:
+
+- Build the tool as the launcher builds it (`emtk_shot.app_from("<plugin>")`), not with its
+  `create_app()`. Only the launcher's way sets the language. Without it the toolkit follows the
+  language of the machine and the tool's own texts stay English: a picture with *Hilfe* beside
+  *Records folder*.
+- Hand data over as a user does (through the workspace or the tool's own **Load example**), so
+  that the lists of the window show it. A file queued behind the window's back gives a computed
+  curve beside "No photons yet".
+- Before the grab, rest the pointer on a place without a control (the empty end of the title
+  line) and draw frames for a second: a tooltip of the last click otherwise stays in the picture.
+
+Made again this way: the 19 pictures of `manual_general.py`, `decay_gap_filter.png`, and the three
+of guide 109 by the new `docs/guides/screenshots/zenodo_deposit_shot.py`, which uses the record of
+**Load example** (two made-up files, "Example, Person; Example University").
+Then 15 more of the guides (PCH, MMFDB Admin, Photon Table, Burst MLE example, Settings, Batch
+Analysis, Burst-wise FCS, FRC, HydroPro, ndX overlay, Spot Finder, LLTF, Trajectory Tools, FCS
+Merger, MFD Prepare). What that round taught:
+
+- A script that types a path into a field can leave an empty window without any error, when the
+  tool has meanwhile moved its input to the table of the Datasets workspace
+  (`frc_workspace.png` was such a picture). Hand the file over with
+  `chisurf.plugins.tttr.workspace_io.example_into_workspace(path, receive, app, key=...)`, wait
+  for the background load, and assert that the tool has its data before the grab.
+- The environment has to be neutral too, not only the tree: the paths of mmfdb, emtk, chimol and
+  of the Python environment show up in pictures (a demo database, a traceback, a warning of a
+  child process). The runner binds each of them under `/srv`.
+- The program gives its child processes a cache folder inside the settings
+  (`chisurf/core/settings/__init__.py`). With new settings for every picture, every child
+  process compiles its modules again and prints what the compiler warns about, e.g. into LLTF's
+  *Analysis Output*. Keep `<settings>/cache` between the runs, or run such a script twice.
+- Read the text of the guide beside every new picture. Three guides described controls that
+  the picture no longer had (guide 51 *browse, pick a database entry*; guide 108 *Open TTTR...*;
+  guide 88 *Add Files*, *Database*, *Project*), and guide 85 named detectors `G|G`, `R|G`, `R|R`
+  where the program says `green`, `red`, `yellow`, so that its Python example failed as printed.
+
+`88_docking_results.png` needs an IMP.bff that links IMP. The IMP.bff of the test environment
+is the build without IMP (`IMP.bff.get_build()` gives `core`) and has no docking: the window then
+shows that message and no result. The picture of 28 Dec was made with the Python of a complete
+IMP build (3.15, with IMP and IMP.bff built beside it), ChiSurf, emtk, mmfdb and chimol on
+`PYTHONPATH`, and `yaml` as the only further package (its pure Python form is enough). The docking
+window needs nothing else: no tttrlib, no Qt. The script stops with the message of the engine when
+it is started with the build without IMP.
 
 ### The 102 pictures without a script, sorted
 
@@ -395,9 +465,9 @@ difference, so look again when a picture is made anew.
 
 | Picture | Page | Captions in the picture that the tool does not have any more |
 |---|---|---|
-| `native_window_task_colors.png` | `getting_started/index.md` | Analysis dock: Local first, Search fit settings, ⚙, auto, … |
-| `settings_fonts_zoom125.png` | `getting_started/settings.md` | Analysis dock: ⚙, auto, …; Start tab |
-| `settings_theme_light.png` | `getting_started/settings.md` | + Analysis, Current Fit, All Fits, Close all fits, Local first, Model type |
+| `native_window_task_colors.png` | `getting_started/index.md` | made again by `first_pages.py` on 28 Dec |
+| `settings_fonts_zoom125.png` | `getting_started/settings.md` | made again by `first_pages.py` on 28 Dec |
+| `settings_theme_light.png` | `getting_started/settings.md` | made again by `first_pages.py` on 28 Dec |
 | `109_zenodo_deposit_create.png` | `guides/109_zenodo_deposit.md` | step names 0 · Create, 1 · Review, 2 · Upload, Step 1 · New record … |
 | `109_zenodo_deposit_review.png` | `guides/109_zenodo_deposit.md` | step names 1 · Review, 2 · Upload; (Open in ndX) |
 | `109_zenodo_deposit_upload.png` | `guides/109_zenodo_deposit.md` | step headings |
@@ -610,7 +680,9 @@ test machine):
 9843d7a6d, `okf/references/known-issues.md`). `_polarised` sent every photon to VV or VH; without
 the loss of the light polarised along the beam VV + 2G·VH is 3 f(t)/(2 + r(t)), and the window
 found 3.14 ns for 3.0 ns. Now a photon is kept with the probability (2 + r)/3. Guide 13 has the
-numbers of the repaired example (607 bursts, 2.97 ns for all bursts, median 2.97 ns per burst).
+numbers of the repaired example (607 bursts, 2.97 ns for all bursts, median 2.97 ns per burst);
+since 28 Dec they stand in one table (*Result of 3. Burst MLE*), so that a later repair of the
+example exchanges the cells only.
 Left to watch: the diffusion time of the reference dye is 154 ± 3 µs for a simulated 145 µs in this
 draw (147 ± 4 µs before the repair); the guide says so. `guides/21_lifetime_from_bursts.md` quotes
 the buffer rate of the example in a source line (1.39 kHz now).
@@ -631,11 +703,15 @@ Read against the merged program (release-merge bad1fce4d) on 28 Dec: the four ca
 rectangle in every frame lag (`fit_set_grid_range` of `chisurf/server/services/fits.py`), the
 zero lag at `nx // 2`, `ny // 2` (with **Center zero lag** on, the reader's start value; the page
 says so now), the three notes of `Fit._error_note`, 5 pairs of frames and 50 parts
-(`ics_core.py`). `check_ics_errors.py 16` repeats the three rows for D = 2 µm²/s with 16 scans of
-other seeds: whole map 1.83 ± 0.48 (stated 0.41), ±10 pixels 2.00 ± 0.15 (0.13), ±4 pixels
-1.98 ± 0.09 (0.09); the page keeps the numbers of the analysis branch (1.97 ± 0.46, 0.45; the
-okf page `pipelines-analysis.md` has 1.96 ± 0.46, 0.44 for the same row). The fit of a 64 × 64
-map shows *30 parts* for 60 frames and the range `[22, 42, 22, 42]` for ±10 pixels.
+(`ics_core.py`). `check_ics_errors.py <scans> <D> <first seed>` repeats the three rows for
+D = 2 µm²/s. The page and `pipelines-analysis.md` had two versions of the whole-map row
+(1.97 ± 0.46, 0.45 and 1.96 ± 0.46, 0.44). Run again on 28 Dec with 16 scans of the seeds 21 to 36
+(21 is the seed of `test/pipelines/test_image_correlation.py`): whole map 1.99 ± 0.46 (stated
+0.44), ±10 pixels 2.00 ± 0.14 (0.13), ±4 pixels 2.00 ± 0.09 (0.09); both pages carry these now.
+The row moves with the seeds by more than the two versions differ: seeds 100 to 115 gave
+1.83 ± 0.48 (0.41), 2.00 ± 0.15 (0.13), 1.98 ± 0.09 (0.09), seeds 0 to 15 gave 2.17 ± 0.56 (0.47),
+2.01 ± 0.17 (0.14), 2.00 ± 0.09 (0.10). The comment in the test still says 1.97 +- 0.46. The fit
+of a 64 × 64 map shows *30 parts* for 60 frames and the range `[22, 42, 22, 42]` for ±10 pixels.
 
 **The box in the lag map is the rectangle of the four fields** since the repair of 28 Dec
 (`chisurf/emtk/fit_pages/pages/residual_image.py`, `_on_roi_changed`;
@@ -647,6 +723,25 @@ of **Analysis** follow it, and a saved project opens with it. `concepts/image_co
 ("The lags that are fitted") and guide 57 (the plot tabs) say so; both sentences were read against
 the code and the tests. For an MFD fit the rows of the grid are the proximity ratio and the
 columns the micro-time (`test/gui/test_mfd_surface.py`).
+
+**MaxEnt: the error of a single peak** (`check_maxent_peak_errors.py`, 28 Dec). The window's
+note said "up to 2.5 times too large", the page "0.8 to 1.3 times the scatter". The first comes
+from the analysis branch (`okf/workflows/pipelines-analysis.md`: 1.2 to 2.4, with the ν = 0.01 of
+`maxent_decay/test/test_uncertainty.py`), the second from this branch's runs at ν = 10⁻³ and 10⁻⁵.
+Measured with the helpers of that test (1024 channels of 25 ps, response of 0.08 ns, 56 grid
+values, 40 decays; stated = median of the listed errors, scatter = standard deviation of the
+values over the decays in which both peaks were listed), mean of peak 1, mean of peak 2, share:
+
+| Case | Photons | ν = 10⁻² | ν = 10⁻³ | ν = 10⁻⁵ |
+| --- | --- | --- | --- | --- |
+| lifetimes 1.2 ± 0.15 and 4.0 ± 0.3 ns | 1.5·10⁶ | 1.67, 1.87, 1.69 | 1.18, 1.35, 1.19 | 0.76, 0.79, 0.69 |
+| | 10⁵ (27 of 40) | 1.66, 2.07, 1.91 | 1.07, 0.94, 0.94 | 1.02, 1.01, 0.74 |
+| distances 40 ± 3 and 60 ± 3 Å | 1.5·10⁶ | 1.39, 1.74, 2.07 | 0.98, 0.96, 1.09 | 0.78, 0.72, 0.62 |
+| | 10⁵ (23 of 40) | 2.66, 1.97, 2.41 | 1.67, 1.40, 1.73 | 0.98, 1.18, 1.35 |
+
+So the stated error of a peak follows ν: too large at a large ν, too small at a small one. The
+note now says so with the two ends (2.7 at 0.01, 0.6 at 0.00001), help and page give the ranges.
+A note that names the range for the ν of the run would be better; that is a change of the program.
 
 **Image resolution (FRC).** `check_frc_window.py` (8 pairs of halves each, with the window of the
 program and with `frc._tapered` replaced by the identity): the numbers of the section *The border
@@ -788,7 +883,7 @@ Each of these belongs to another area; the place is given so that it can be take
 | `chisurf/plugins/burst/burst_analysis/sample_session.py`, `_polarised` | the example's sample came back with 3.14 ns for a simulated 3.0 ns; repaired in 9843d7a6d, see "Guides" |
 | `chisurf/plugins/microscopy/imaging_tools/gui/app.py` line 267 | the text "Native migration pending for this tool." is shown to the user |
 | `chisurf/emtk/fit_pages/pages/residual_image.py`, `_on_roi_changed` | the box dragged in the lag map of an image correlation set a strip of the carpet, not the rectangle it shows; repaired on 28 Dec (the box is the fit's mask in every frame lag), see "Guides", image correlation |
-| `chisurf/plugins/fluorescence_decay/maxent_decay/gui/model.py`, `result_notes` | says "The ± of a single peak is up to 2.5 times too large"; `concepts/maximum_entropy.md` has 0.8 to 1.3 times the scatter for a peak's mean and share, and 60 draws of the example gave 0.8 (mean of peak 1), 1.1 (share) and 1.4 (mean of peak 2). Where the 2.5 comes from is not written down |
+| `chisurf/plugins/fluorescence_decay/maxent_decay/gui/model.py`, `result_notes` | said "The ± of a single peak is up to 2.5 times too large", while `concepts/maximum_entropy.md` had 0.8 to 1.3 times the scatter. Both were measured, at different ν; note, help and page corrected on 28 Dec, see "MaxEnt: the error of a single peak" |
 | `chisurf/core/fluorescence/burst/gopich_szabo.py`, `fit` | `fix_efficiencies=True` without `initial_efficiencies` still holds an even spread from 0.2 to 0.8 for a script (the docstring says so); the window and the command line refuse it since 696543b42 |
 | `docs/guides/figures/precision_workspace.png` | taken before the noise estimate of the engine was corrected: the status line reads 3.6 % and 1.5x now (3.3 % and 1.4× in the old picture); take it again with the window pictures |
 | captions of the program | G factor is written "g-factor" (5), "G factor" (3), "G-factor" (2), "G-Factor" (1); micro time "Micro-time …" mostly, also "Micro time", "Micro times A/B", "Use the micro times", and the title "Microtime" |
@@ -825,6 +920,6 @@ import ("cannot import name 'places' from 'emtk'"); that is the copy, not the do
 | Theory | Model summary on the 23 pages of an analysis (the five of the first block and the eighteen of the second), each compared with the program; table under "Theory" |
 | Guides and manual | twenty guides with aim and result (every number of a *Check your result* from a run on the test machine; table under "Guides"); the wording pass of the third block (one word for one thing, no developer words, table under "Terms and symbols"); `manual/fit_models.md` lists the models of every experiment with theory and guide; menu paths use one separator (→) on all pages |
 | Captions | blocks 1 to 7 of the interface round are written in (block 7: labels written out, units in round brackets, checked against the `view.json` files of `r26-ui`); the program of this branch still shows the old ones until `r26-ui` is merged. Old captions that stay because their tool was not renamed: `r_max[Å] (0=auto)` (DEER), *Min area (px)* (Regions), **Clear all** (FRET lines), **Output** (ALEX creator) |
-| Pictures of windows | none added; `docs/guides/screenshots/first_pages.py` is ready for after the merge |
+| Pictures of windows | the five of the first pages made by `docs/guides/screenshots/first_pages.py` on the merged program (28 Dec); the others wait, see "Pictures" |
 | Built site, help viewer | see "The built site and the help viewer" |
 | Review registry | see "The review registry"; the gate is closed |

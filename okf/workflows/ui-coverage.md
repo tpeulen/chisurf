@@ -18,7 +18,10 @@ by `test/e2e/coverage_table.py` from the results of the sweeps; the last column 
 * **Network.** Zenodo upload and token test, the spectra download, the updater's download, the
   MMFDB server's own pages (only the disconnected state) and the quenching stages that fetch data.
 * **FRET docking.** The IMP.bff at hand had no docking engine; the tool was opened, clicked and its
-  refusal read, no docking was computed.
+  refusal read, no docking was computed. For the picture of guide 88 the window was run once with
+  a complete IMP build (28 December: **Load example**, Runs 3, Iterations 60, **Run**; three
+  results, scores 40.8, 123.6 and 175.9). The other operations (refine, screen, score), the
+  method mc and the tabs *Score* and *Structure* were not tried.
 * **Long computations.** The quenching estimator's Bayesian run and the MCTS of the FCS kinetics
   model were started, not run to the end.
 * **Windows.** Linux (home, Mesa's software adapter, virtual display) and macOS (offscreen) only.
@@ -333,6 +336,9 @@ What the pictures showed that no test had noticed:
 | ALEX *Detect alternation* and *Detect period* of the ALEX creator take 6 to 8 s on a loaded computer without a Stop | `burst/alex_suite`, `tttr/ptu_alex_creator` |
 | Units in square brackets in the MMFDB administration | mmfdb |
 | Guide and help of the AI agent that no window opens | `chisurf/plugins/core/agent/gui/guide.json`, `help.md` |
+| Spot Finder (and every image tool that outlines found regions): the legend of the image has one entry for each region, *Found 1*, *Found 2*, …; with the 151 regions of the guide's example the list runs out of the plot and is cut at its edge. One entry for all found regions, and one for all picked ones, would say the same. Seen in `docs/guides/figures/spot_finder_detection.png` | `chisurf/emtk/image_canvas.py:270` (one `plot_line` with its own name per region) |
+| Spot Finder: at automatic levels the camera image of the example is nearly black, because a few bright pixels set the upper level; the spots are only seen through their outlines | `spot_finder`, the levels of `chisurf/emtk/image_canvas.py` |
+| Three captions for the same step, handing a result to the Datasets workspace: **Export dataset to Workspace** (Histogram-Microtime, Burst-wise FCS), **🚀 Transfer to ChiSurf** (IRF Estimation), **🚀 Add to ChiSurf** (FCS Merger, also inside FCS Correlator). The guides name each as the tool shows it; one caption needs German and French and the three tours | `tttr/microtime_histogram/gui/histogram.view.json`, `burst/burst_fcs_correlator/gui/burst_fcs_emtk.view.json`, `fluorescence_decay/irf_estimator/gui/irf_estimator_emtk.view.json`, `fcs/fcs_merger/gui/fcs_merger_emtk.view.json` |
 
 # Fixed after the first round
 

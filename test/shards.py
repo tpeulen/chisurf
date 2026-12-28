@@ -15,6 +15,11 @@ killed takes only its own tests with it::
 Each group writes ``junit/<number>.xml``. Until pytest has written it, that file holds one
 error, so a group that was killed, or never started, is a failure in the summary.
 
+Tests that no shard selects (marked slow) and one system is enough for follow in a process of
+their own, with a report beside those of the groups::
+
+    python test/shards.py extra NAME <pytest arguments>
+
 Refresh the durations from the JUnit files that CI uploads::
 
     python test/shards.py junit-*/**/*.xml
@@ -195,6 +200,32 @@ def _pytest(arguments: list[str], env: dict[str, str]) -> int:
     return process.returncode
 
 
+def _reported(arguments: list[str], report: pathlib.Path, part: str) -> int:
+    """Run pytest with *report* as its JUnit file, which says so when pytest left none; its exit code."""
+    log = report.with_name(f"{report.stem}-resources.csv")
+    written = report.with_suffix(".part")
+    code = _pytest(
+        [*arguments, f"--junitxml={written}"],
+        {**os.environ, "CHISURF_TEST_RESOURCE_LOG": str(log.resolve())},
+    )
+    if written.is_file():
+        written.replace(report)
+    else:
+        why = f"pytest ended with {code} and left no report; last finished: {_last_test(log)}"
+        _no_report(report, part, why)
+    return code
+
+
+def extra(argv: list[str], folder: pathlib.Path = pathlib.Path("junit")) -> int:
+    """Run the pytest arguments after the name in one process; its exit code.
+
+    Unlike in a group, no test selected is a failure: the files are named one by one.
+    """
+    name, *arguments = argv
+    folder.mkdir(exist_ok=True)
+    return _reported(arguments, folder / f"{name}.xml", name)
+
+
 def run(argv: list[str], folder: pathlib.Path = pathlib.Path("junit")) -> int:
     """Run part K of N in *groups* pytest processes; 1 when one of them failed.
 
@@ -222,20 +253,10 @@ def run(argv: list[str], folder: pathlib.Path = pathlib.Path("junit")) -> int:
         subprocess.run([sys.executable, "-m", "chisurf.core.support.vocabulary"], check=False)
     lines = []
     for i, (part, report) in enumerate(zip(parts, reports), start=1):
-        log = folder / f"{i}-resources.csv"
-        written = folder / f"{i}.part"
         print(f"::group::pytest --shard {part} (group {i} of {groups})", flush=True)
         start = time.monotonic()
-        code = _pytest(
-            [*pytest_args, "--shard", part, f"--junitxml={written}"],
-            {**os.environ, "CHISURF_TEST_RESOURCE_LOG": str(log.resolve())},
-        )
+        code = _reported([*pytest_args, "--shard", part], report, part)
         print("::endgroup::", flush=True)
-        if written.is_file():
-            written.replace(report)
-        else:
-            why = f"pytest ended with {code} and left no report; last finished: {_last_test(log)}"
-            _no_report(report, part, why)
         minutes = (time.monotonic() - start) / 60
         # 5: no test selected, which is what a group of unselected files gives
         lines.append((code not in (0, 5), f"group {i} ({part}): exit {code}, {minutes:.1f} min"))
@@ -252,6 +273,8 @@ def main(argv: list[str]) -> int:
 
     if argv[:1] == ["run"]:
         return run(argv[1:])
+    if argv[:1] == ["extra"]:
+        return extra(argv[1:])
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("reports", nargs="*", help="JUnit files to take the durations from")
     parser.add_argument("--summary", type=pathlib.Path, help="folder of the reports of a CI run")

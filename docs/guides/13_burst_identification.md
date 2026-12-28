@@ -388,17 +388,27 @@ are. The table **Files of this workflow** of step 1 then shows the calibration:
 | Reference · green | **V_eff (fL)** | 2.26 | 2.09 |
 | Reference · green | **τ_D (µs)** | 154 | 145 |
 
-The focus comes from one correlation curve of 13 s: the fit gives the
-diffusion time to ± 3 µs and the volume to ± 0.15 fL, and the result lies 6 %
-and 8 % above the simulated values, which is three and one of these errors.
+The focus comes from one correlation curve of 13 s. Simulated again with twenty
+other sets of random numbers, the diffusion time scatters by 5 µs, z0/w0 by 0.7
+and the volume by 0.4 fL: more than the errors that the fit states (3 µs, 0.2
+and 0.2 fL). So 154 µs agrees with the simulated 145 µs, and 2.26 fL with
+2.09 fL. w0 is on average 1 % too large, because the window calculates it with
+the literature value of the dye's diffusion coefficient (440 µm²/s at 22.5 °C)
+and the simulation uses 430 µm²/s.
 
-*2. Burst Selection* reports *607 bursts in 1 file(s); 100970 of 436269
-photons selected.* *3. Burst MLE* reports *Fitted 607 bursts.* The decay of
-all bursts together gives a lifetime of 2.97 ns ($\chi^2_r$ = 1.09) and a
-rotational correlation time of 1.57 ns; the sample was simulated with 3.0 ns
-and 1.5 ns. The lifetimes of the single bursts have a median of 2.97 ns and a
-standard deviation of 0.36 ns; a burst has about 110 photons in the fit
-window.
+*2. Burst Selection* reports *607 bursts in 1 file(s); 100891 of 436182
+photons selected.* *3. Burst MLE* reports *Fitted 607 bursts (1 lifetime
+series). Written into 1 container(s).* Its lifetimes, beside the values the
+sample was simulated with:
+
+| Result of *3. Burst MLE* | Value | Simulated |
+|---|---|---|
+| Lifetime, decay of all bursts together (ns) | 2.96 | 3.0 |
+| $\chi^2_r$ of that fit | 0.99 | |
+| Rotational correlation time, decay of all bursts together (ns) | 1.55 | 1.5 |
+| Lifetime of the single bursts, median (ns) | 2.97 | 3.0 |
+| Lifetime of the single bursts, standard deviation (ns) | 0.36 | |
+| Photons of a burst in the fit window, about | 110 | |
 
 Numbers that differ from these by more than the last digit point to changed
 settings of the search (**Min photons (L)** 20, **Photons per window** 10,

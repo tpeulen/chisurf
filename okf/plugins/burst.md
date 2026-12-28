@@ -952,7 +952,7 @@ rows 3.7-4.1 s -> < 1 ms (`copy_bench.py`); Burst Background's strict selection 
 `abtable.py`, `idle_ab.sh`, `hot.py`/`up.py`/`kids2.py` py-spy attribution, `trsite/` counts
 `emtk.i18n` calls per process -- the GUI process ends in `os._exit`, so it dumps every 5 s).
 **Burst MLE ready is now the run** (~100 s): the reference-dye IRF (`irf_from_reference`:
-`richardson_lucy`, `reference_rotation`'s golden search over FFT convolutions, ~20 s of the job
+`richardson_lucy`, `reference_rotation`'s search over FFT convolutions (a fit since 2026-12-28), ~20 s of the job
 thread a hand-over, taken in `take_ahead` and again in `take_bursts`), then the strict selection's
 accept loop (`StrictBackground.keep_at`, 3-5 s).
 
