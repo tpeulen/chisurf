@@ -64,6 +64,11 @@ panel in. Fit it and compare: the lifetimes agree within 3 %. As in a measuremen
 with pulsed excitation, a photon that arrives after the 8.2 ns period is counted in
 the next one, and the fit expects it there.
 
+The simulated molecules do not rotate. Each region therefore shares its light unevenly
+between the two detectors, which a fit with a fixed r0 cannot describe: the residuals of the
+example are large and its 2I\* is far above 1, although the lifetimes are right. In your own
+data such values mean that the fit is wrong.
+
 ## Learn more
 
 - Introduction: [Introduction to imaging](docs/getting_started/intro_imaging.md)

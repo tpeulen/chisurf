@@ -44,12 +44,22 @@
         "action": "Preview"
       },
       "await": {
-        "hint": "Press <b>Preview</b>, then press <b>Run</b> to fit."
+        "hint": "Press <b>Preview</b>."
+      }
+    },
+    {
+      "title": "Fit the regions",
+      "text": "<b>Run</b> fits the photons of each region with one lifetime. The window stays usable; the <b>Regions</b> table fills when the fit has ended.",
+      "target": {
+        "action": "Run"
+      },
+      "await": {
+        "hint": "Press <b>Run</b>."
       }
     },
     {
       "title": "Check the fits",
-      "text": "Choose a region in the <b>Regions</b> tab, then open <b>Decay</b>: data, model, IRF and background, with the residuals above. The residuals must look like noise.<br/><br/>The lifetimes of the example are 1.0, 3.6, 2.2 and 0.6 ns; the fit finds them within 3 %.",
+      "text": "Choose a region in the <b>Regions</b> tab, then open <b>Decay</b>: data and model, with the residuals above. In a good fit the residuals look like noise.<br/><br/>The fit finds the lifetimes of the example, 1.0, 3.6, 2.2 and 0.6 ns, within 3 %. Its residuals are large nevertheless: the simulated molecules do not rotate, so the light of a region is shared unevenly between the two detectors.",
       "target": {
         "title": "Decay"
       }

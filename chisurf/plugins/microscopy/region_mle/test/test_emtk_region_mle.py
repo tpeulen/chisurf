@@ -393,6 +393,16 @@ def test_guide_targets_are_reachable_and_tour_waits_for_outcomes(workdir):
     app._job_method = "load_demo"
     app._job_finished()
     assert not tour.awaiting
+    # so does the step of the fit: a preview does not end it, a finished run does
+    app.model.molecule_entries = lambda: [object()]
+    tour.start(next(i for i, s in enumerate(steps) if tour._target_key(s.get("target")) == "Run"))
+    app.form.on_used("request_run")
+    app._job_method = "preview_regions"
+    app._job_finished()
+    assert tour.awaiting
+    app._job_method = "run"
+    app._job_finished()
+    assert not tour.awaiting
     # the step texts name controls of this app (no emoji labels)
     text = json.dumps(steps, ensure_ascii=False)
     assert "🧪" not in text and "👁" not in text and "▶" not in text

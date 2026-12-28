@@ -23,6 +23,37 @@ The tools whose tour names a plot take its place inside the plot
 
 ---
 
+## The example of Region MLE and Spot Finder has an impossible polarisation (found 2026-12-28)
+
+status: open — with the owner of the image tools.
+
+The fit of the example finds the lifetimes within 3 %, but 2I\* is about 60 and the weighted residuals
+reach +-100. The counts of VV and VH in the four regions are 4180/53312, 10941/46249, 125084/4562
+and 127434/13052, ratios from 0.08 to 27; with r0 = 0.38 the ratio lies between 1 and 2.8.
+
+Cause: `simulate_molecule_mixture` (`chisurf/core/fluorescence/imaging/simulate.py`) hands `r0` and `D_rot` to
+`SimSpecies`. The simulator then gives each molecule one random direction, and each region is one molecule:
+its direction sets the ratio and the brightness. This is the "photon yield depends on the index" below.
+Measured with four equal molecules (brightness 20000, tau 2 ns, 48 x 48 pixels, photons VV + VH):
+
+| | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|
+| r0 = 0 | 129601 | 129877 | 129506 | 129375 |
+| r0 = 0.38, seed 7 | 659 | 32336 | 365707 | 228493 |
+| r0 = 0.38, seed 8 | 77746 | 33 | 42235 | 62276 |
+
+`_INDEX_YIELD` in `spot_finder/demo.py` compensates the brightness of one seed, not the ratio. `rho > 0` is no way
+out: the simulator turns the molecule on the clock of the macro time, not in ns, so a fast rotation gives both
+detectors the same decay and no anisotropy.
+
+Fix: as `chisurf/core/fluorescence/burst/simulate.py` does it, two species at each place, one that emits
+only into VV and one only into VH, each with its own decay pattern (1 + 2 r(t) and 1 - r(t), r(t) =
+r0 exp(-t/rho)), with `r0` and `D_rot` of the species left at zero. `_INDEX_YIELD` then goes away, `version`
+of `DEMO` goes up, and the fixture `test/data/mixture` is made again. Afterwards remove the sentences on
+large residuals from the last step of the tour and from the help of Region MLE.
+
+---
+
 ## Pixel intensity: the count-rate map was 1000 times too small (found and resolved 2026-12-28)
 
 status: resolved 2026-12-28 — commit 7a434d792.
