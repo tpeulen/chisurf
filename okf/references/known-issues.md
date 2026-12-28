@@ -17,20 +17,24 @@ The tools whose tour names a plot take its place inside the plot
 
 ---
 
-## Two writers of the program itself: the second is sometimes refused instead of waiting (found 2026-12-28)
+## Two writers of the program itself: the second was sometimes refused instead of waiting (found and resolved 2026-12-28)
 
-status: open — with the owner of the containers.
+status: resolved 2026-12-28 in ChiSurf; the lock of tttrlib still leaves out the number of the holder.
 
 In one of seven walks through Burst Analysis on a loaded server the Background step said "could not write the
 container ... is open for writing by another process", although only ChiSurf had the file open.
-`Measurement._writer_lock` (`chisurf/plugins/core/formats/pto.py`) lets a writer wait when the refusal names a
+`Measurement._writer_lock` (`chisurf/plugins/core/formats/pto.py`) let a writer wait only when the refusal named a
 process of its own. tttrlib does not always name one: four threads that take turns at one
 `PtoWriteLock` for 5 s were refused 9016 times, 4953 times without a pid (the holder has made the
-lock file but not yet written its number, or is removing it). `_holder_pid` is then `None` and the
-writer is taken for a foreign one.
+lock file but not yet written its number).
 
-Fix: with no pid in the message, ask again for up to a second before the writer is refused. The
-better place is `PtoWriteLock` in tttrlib: read the file again when it holds no number yet.
+Now a refused writer asks again (`Measurement._acquire_waiting`). It waits 120 s for a writer of this program,
+and 3 s (`FOREIGN_WRITER_S`) for a process that it does not know or that is not named; these 3 s begin again
+whenever the lock file is a new one, so a program that writes many small results is not taken for
+one that hangs. A program that keeps the container open is reported with its pid after 3 s, no longer at once.
+
+In tttrlib, `PtoWriteLock.acquire` (`ext/python/PtoMfdb.py`) could name the holder always: when the text of the
+lock file is empty, read it again for a few milliseconds before "another process" is said.
 
 ---
 
