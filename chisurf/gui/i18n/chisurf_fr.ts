@@ -85169,6 +85169,98 @@ s (κ): structure parameter (z0 / w0)</source>
             <source>Counts per pixel dwell that come from no molecule (dark counts, scattered light). They are taken off the mean, and their shot noise off the variance.</source>
             <translation>Coups par temps de séjour qui ne viennent d’aucune molécule (coups d’obscurité, lumière diffusée). Ils sont retirés de la moyenne, et leur bruit de grenaille de la variance.</translation>
         </message>
+        <message>
+            <source>Amplitude x_i and diffusion coefficient D_i per component; the amplitudes are normalised. The components share the focus (w_r, w_z).</source>
+            <translation>Amplitude x_i et coefficient de diffusion D_i par composante ; les amplitudes sont normalisées. Les composantes partagent le même foyer (w_r, w_z).</translation>
+        </message>
+        <message>
+            <source>At a bound: {names}. The best value may lie beyond it. The other error bars hold for this value.</source>
+            <translation>Sur une limite : {names}. La meilleure valeur peut se trouver au-delà. Les autres barres d'erreur valent pour cette valeur.</translation>
+        </message>
+        <message>
+            <source>Convolution of the model decay with the instrument response function (IRF): IRF curve and IRF time shift. The laser is taken as a pulse train.</source>
+            <translation>Convolution du déclin modélisé avec la réponse instrumentale (IRF) : courbe IRF et décalage temporel. Le laser est traité comme un train d'impulsions.</translation>
+        </message>
+        <message>
+            <source>Diffusion components</source>
+            <translation>Composantes de diffusion</translation>
+        </message>
+        <message>
+            <source>Fit stopped; the parameters are those of its last step.</source>
+            <translation>Ajustement arrêté ; les paramètres sont ceux de la dernière étape.</translation>
+        </message>
+        <message>
+            <source>Linear distance axis</source>
+            <translation>Axe de distance linéaire</translation>
+        </message>
+        <message>
+            <source>MDF = Enderlein Gauss-Lorentz molecule-detection function (accurate absolute Veff/concentration). Gauss = classic single-focus 3D-Gaussian PSF approximation (the default). Components = the sum of two or more Gauss terms with different D in one focus. Two-focus = classic Dertinger dual-focus technique (same 3D-Gaussian term, known inter-focus distance yields an absolute D).</source>
+            <translation>MDF = fonction de détection de molécule de Gauss-Lorentz d'Enderlein (Veff/concentration absolus précis). Gauss = approximation classique de PSF gaussienne 3D à foyer unique (le défaut). Composantes = somme de deux termes gaussiens ou plus, de D différents, dans un même foyer. Double foyer = technique classique à double foyer de Dertinger (même terme gaussien 3D, la distance inter-foyer connue donne un D absolu).</translation>
+        </message>
+        <message>
+            <source>Molecular brightness q and mean number N per species; a zero in either switches that species off. The parameters of a species that is off are fixed.</source>
+            <translation>Brillance moléculaire q et nombre moyen N par espèce ; un zéro dans l'un des deux désactive cette espèce. Les paramètres d'une espèce désactivée sont fixés.</translation>
+        </message>
+        <message>
+            <source>Molecular brightness ε and mean occupancy N per species; a zero in either switches that species off. The parameters of a species that is off are fixed.</source>
+            <translation>Brillance moléculaire ε et occupation moyenne N par espèce ; un zéro dans l'un des deux désactive cette espèce. Les paramètres d'une espèce désactivée sont fixés.</translation>
+        </message>
+        <message>
+            <source>Off: the distances are spaced evenly in log R, which weights the distribution by 1/R and favours short distances. On: they are spaced evenly in R, and the distribution enters as its formula says.</source>
+            <translation>Désactivé : les distances sont réparties uniformément en log R, ce qui pondère la distribution par 1/R et favorise les courtes distances. Activé : elles sont réparties uniformément en R, et la distribution entre telle que l'indique sa formule.</translation>
+        </message>
+        <message>
+            <source>Pile-up is corrected for a measurement time of {seconds:g} s. The data do not name one: enter tMeas under Generic.</source>
+            <translation>L'empilement est corrigé pour une durée de mesure de {seconds:g} s. Les données n'en indiquent aucune : saisir tMeas sous Generic.</translation>
+        </message>
+        <message>
+            <source>Pile-up is not corrected: {photons:.3g} photons need more than the {pulses:.3g} pulses of {seconds:g} s. Check tMeas, tDead and the repetition rate.</source>
+            <translation>L'empilement n'est pas corrigé : {photons:.3g} photons exigent plus que les {pulses:.3g} impulsions de {seconds:g} s. Vérifier tMeas, tDead et la fréquence de répétition.</translation>
+        </message>
+        <message>
+            <source>Sum of diffusion components in one 3-D Gaussian focus: free dye beside a labelled molecule, or a saturated focus.</source>
+            <translation>Somme de composantes de diffusion dans un foyer gaussien 3D : colorant libre à côté d'une molécule marquée, ou foyer saturé.</translation>
+        </message>
+        <message>
+            <source>Sum of diffusion components in one focus: number of molecules N, the waists w_r and w_z (nm), and per component the amplitude x (only the ratios count, so x of the first is held), D (µm²/s) and its share f of the amplitude.</source>
+            <translation>Somme de composantes de diffusion dans un foyer : nombre de molécules N, rayons w_r et w_z (nm) et, par composante, l'amplitude x (seuls les rapports comptent, x de la première est donc fixé), D (µm²/s) et sa part f de l'amplitude.</translation>
+        </message>
+        <message>
+            <source>Switch on the next species with default brightness and number.</source>
+            <translation>Activer l'espèce suivante avec la brillance et le nombre par défaut.</translation>
+        </message>
+        <message>
+            <source>The data do not determine {names}: a change of one has no effect or is compensated by the others. They have no error bar; fix or link them.</source>
+            <translation>Les données ne déterminent pas {names} : une modification est sans effet ou compensée par les autres. Pas de barre d'erreur ; les fixer ou les lier.</translation>
+        </message>
+        <message>
+            <source>The error bars are too small: neighbouring points of a correlation curve vary together. Merge at least {n} pieces with the FCS Merger to get them from the scatter.</source>
+            <translation>Les barres d'erreur sont trop petites : les points voisins d'une courbe de corrélation varient ensemble. Fusionner au moins {n} segments avec le FCS Merger pour les obtenir à partir de la dispersion.</translation>
+        </message>
+        <message>
+            <source>The error bars come from the scatter of the {n} merged curves. Scans and sampling take the points as independent: their intervals are too narrow.</source>
+            <translation>Les barres d'erreur proviennent de la dispersion des {n} courbes fusionnées. Le balayage et l'échantillonnage supposent les points indépendants : leurs intervalles sont trop étroits.</translation>
+        </message>
+        <message>
+            <source>The last run stopped before it converged ({reason}). Run the fit again.</source>
+            <translation>Le dernier calcul s'est arrêté avant de converger ({reason}). Relancer l'ajustement.</translation>
+        </message>
+        <message>
+            <source>What the pile-up correction lacks.</source>
+            <translation>Ce qui manque à la correction d'empilement.</translation>
+        </message>
+        <message>
+            <source>What to know about this fit beside its numbers: a correction that lacks a value, or a run that stopped before it converged.</source>
+            <translation>Ce qu'il faut savoir de cet ajustement en plus des chiffres : une correction à laquelle il manque une valeur, ou un calcul arrêté avant la convergence.</translation>
+        </message>
+        <message>
+            <source>{curve}: channels of {other:.4g}, the data have {width:.4g}. Read both with the same channel width.</source>
+            <translation>{curve} : canaux de {other:.4g}, les données ont {width:.4g}. Lire les deux avec la même largeur de canal.</translation>
+        </message>
+        <message>
+            <source>{curve}: starts at {other:.4g}, the data at {start:.4g}. The first channels are taken as the same; the time shift contains the difference.</source>
+            <translation>{curve} : commence à {other:.4g}, les données à {start:.4g}. Les premiers canaux sont considérés comme identiques ; le décalage temporel contient la différence.</translation>
+        </message>
     </context>
     <context>
         <name>SimulationSetup</name>
