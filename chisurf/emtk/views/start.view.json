@@ -1,0 +1,137 @@
+{
+  "_comment": "The workspace's Start page (chisurf.emtk.start_page.StartModel): what to do first, then what ChiSurf analyses, then the recent projects.",
+  "title": "Start",
+  "sections": [
+    {"type": "info", "source": "headline", "wrap": true},
+    {
+      "type": "panel",
+      "title": "",
+      "n_col": 1,
+      "sections": [
+        {
+          "type": "button_row",
+          "width": 520,
+          "buttons": [
+            {
+              "action": "add_data",
+              "icon": "📂",
+              "label": "Add data…",
+              "role_source": "add_role",
+              "description": "Choose files to add: photon files, containers, curves, images, structures or setups. Dropping them on the window does the same."
+            },
+            {
+              "action": "load_example",
+              "icon": "🧪",
+              "label": "Load example",
+              "description": "Add a simulated correlation curve whose answer is known (one diffusing species, N = 2, τD = 0.5 ms), to try a fit."
+            },
+            {
+              "action": "open_project",
+              "icon": "🗂️",
+              "label": "Open Project…",
+              "description": "Continue with a saved project (.cs.pto): its data, fits and results."
+            }
+          ]
+        }
+      ]
+    },
+    {"type": "info", "source": "next_step", "wrap": true},
+    {
+      "type": "panel",
+      "title": "Analyse",
+      "n_col": 2,
+      "sections": [
+        {
+          "type": "button_row",
+          "width": 190,
+          "buttons": [
+            {
+              "action": "fit_curve",
+              "icon": "📈",
+              "label": "Curve Fitting",
+              "role_source": "fit_role",
+              "description": "Bring the dock forward that the next step is in: Read data while there is no curve, then Datasets."
+            }
+          ]
+        },
+        {
+          "type": "info",
+          "wrap": true,
+          "text": "Decays, correlation curves and histograms: add the files, choose a model in Datasets, press Add fit."
+        },
+        {
+          "type": "button_row",
+          "width": 190,
+          "hidden_when": {"attr": "has_bursts", "equals": "false"},
+          "buttons": [
+            {
+              "action": "open_bursts",
+              "icon": "💥",
+              "label": "Burst Analysis",
+              "description": "Open the single-molecule workflow: from photon files to bursts, FRET and lifetimes."
+            }
+          ]
+        },
+        {
+          "type": "info",
+          "wrap": true,
+          "hidden_when": {"attr": "has_bursts", "equals": "false"},
+          "text": "Single molecules: find bursts in photon files, then FRET, lifetimes and kinetics, step by step."
+        },
+        {
+          "type": "button_row",
+          "width": 190,
+          "hidden_when": {"attr": "has_fcs", "equals": "false"},
+          "buttons": [
+            {
+              "action": "open_fcs",
+              "icon": "〰️",
+              "label": "FCS",
+              "description": "Open the correlation workflow: from photon files to correlation curves."
+            }
+          ]
+        },
+        {
+          "type": "info",
+          "wrap": true,
+          "hidden_when": {"attr": "has_fcs", "equals": "false"},
+          "text": "Fluctuations: correlate photon files, merge the curves and send them to a fit."
+        },
+        {
+          "type": "button_row",
+          "width": 190,
+          "hidden_when": {"attr": "has_images", "equals": "false"},
+          "buttons": [
+            {
+              "action": "open_images",
+              "icon": "🔬",
+              "label": "Image Tools",
+              "description": "Open the imaging workflow: intensity, lifetime, phasor, correlation and more, per pixel."
+            }
+          ]
+        },
+        {
+          "type": "info",
+          "wrap": true,
+          "hidden_when": {"attr": "has_images", "equals": "false"},
+          "text": "Confocal images and stacks: intensity, lifetime, phasor, colocalization and image correlation."
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Recent projects",
+      "source": "recent_rows",
+      "row_key": "path",
+      "tooltip_key": "path",
+      "activated_call": "open_recent",
+      "fit_rows": true,
+      "hidden_when": {"attr": "has_recent", "equals": "false"},
+      "description": "The projects opened last. Double-click one to open it.",
+      "columns": [
+        {"key": "name", "label": "Recent project", "description": "The project's file name; double-click to open it."},
+        {"key": "folder", "label": "Folder", "description": "Where the project file lies."}
+      ]
+    }
+  ]
+}

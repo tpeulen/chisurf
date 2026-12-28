@@ -364,7 +364,7 @@ def test_current_fit_all_fits_and_load_fit_round_trip(fitted, tmp_path):
     project = shell.project
     state = session.server.state
     # Current Fit: a folder dialog; the fit's curves, its fit document and the report land there.
-    _menu(driver, shell, "Current Fit")
+    _menu(driver, shell, "Save Current Fit…")
     assert project.file_dialog is not None and project.file_dialog.mode == "folder"
     _shot(driver, "save_fit_dialog")
     out = tmp_path / "one"
@@ -380,13 +380,13 @@ def test_current_fit_all_fits_and_load_fit_round_trip(fitted, tmp_path):
     assert len(report.inline_shapes) == 2, "the fit window and the model editor, drawn by emtk"
     assert report.tables[0].rows[-1].cells[0].text == "Chi2r"
     # All Fits: a folder per fit and the stacked report; a second time, existing folders are asked about.
-    _menu(driver, shell, "All Fits")
+    _menu(driver, shell, "Save All Fits…")
     every = tmp_path / "all"
     every.mkdir()
     project.choose_file(every)
     _wait(driver, lambda: not project.busy and (every / "all_fits.docx").is_file(), "all fits")
     assert (every / "fcs_demo" / "fcs_demo.fit.cs.pto").is_file()
-    _menu(driver, shell, "All Fits")
+    _menu(driver, shell, "Save All Fits…")
     project.choose_file(every)
     _wait(driver, lambda: not project.busy and project.dialogs.modal, "the overwrite question")
     _shot(driver, "all_fits_exists")
@@ -394,10 +394,10 @@ def test_current_fit_all_fits_and_load_fit_round_trip(fitted, tmp_path):
     _wait(driver, lambda: not project.busy, "the skip")
     assert "skipped" in project.status
     # Load Fit: the fit, closed meanwhile, comes back from its document with its data.
-    _menu(driver, shell, "Close all fits")
+    _menu(driver, shell, "Close All Fits")
     _wait(driver, lambda: not state.fits and not shell.data.datasets.fits, "the fits to close")
     fits_before = len(state.fits)
-    _menu(driver, shell, "Load Fit")
+    _menu(driver, shell, "Load Fit…")
     project.choose_file(out / "fcs_demo.fit.cs.pto")
     _wait(
         driver,
@@ -407,7 +407,7 @@ def test_current_fit_all_fits_and_load_fit_round_trip(fitted, tmp_path):
     assert len(state.fits) == fits_before + 1
     _shot(driver, "load_fit")
     # Loading the same document again is refused with its reason, not a second copy.
-    _menu(driver, shell, "Load Fit")
+    _menu(driver, shell, "Load Fit…")
     project.choose_file(out / "fcs_demo.fit.cs.pto")
     _wait(driver, lambda: not project.busy and project.dialogs.modal, "the refusal")
     assert len(state.fits) == fits_before + 1

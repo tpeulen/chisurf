@@ -38,15 +38,15 @@
      "columns": [
        {"key": "index", "label": "#", "width": 30, "description": "Position of the fit in the session."},
        {"key": "data", "label": "Data name", "description": "The dataset the fit describes."},
-       {"key": "model", "label": "Model type", "description": "The model the fit uses."}
+       {"key": "model", "label": "Model", "description": "The model the fit uses."}
      ]},
     {"type": "choice", "attr": "model", "label": "Model", "options_source": "model_names",
-     "description": "This selection box is updated according to the selected dataset."},
+     "description": "The model a new fit of the selected data uses. Only models that can describe the selected data are listed."},
     {"type": "button_row", "buttons": [
       {"label": "Add from MMFDB…", "action": "add_from_mmfdb",
        "description": "Pick a photon stream or an image stored in an MMFDB database and link it (mmfdb://artifact/<id>): the project records its address, size and checksum, the object is fetched into a local cache with your MMFDB session, and nothing is downloaded into a loose file."},
-      {"label": "+ Analysis", "action": "add_fit",
-       "description": "Add a fit of the selected model to the selected dataset; its window opens."},
+      {"label": "Add fit", "role": "primary", "action": "add_fit",
+       "description": "Fit the selected data with the selected model: adds one fit for each selected dataset and opens its window."},
       {"label": "Remove dataset", "role": "danger", "action": "remove_selected",
        "description": "Remove the selected dataset from the session."}
     ]}
