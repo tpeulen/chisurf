@@ -1,4 +1,4 @@
-"""The built page, opened in a real Chrome: it starts, fits, searches bursts, saves -- and sends nothing.
+"""The built page, opened in a real Chrome: it starts, fits, finds and fits bursts, saves -- and sends nothing.
 
 Everything else about the page is tested without a browser; this is the check that it runs in one.
 It needs a built site and is skipped without::
@@ -259,6 +259,42 @@ json.dumps(len(next(iter(result.dataframes.values()))))
 """
     )
     assert found == 3857  # the installed program's number
+
+
+#: The example of Burst MLE: 16 simulated bursts of 1000 photons, read from its files; the response
+#: and the background are taken from them and every burst is fitted, photon by photon and from its
+#: histogram (two different functions of tttrlib; the second one shares its work among threads).
+#: The rows of each model, as JSON.
+LIFETIMES = """
+import json
+from chisurf.plugins.burst.burst_mle_analysis.gui.model import MleViewModel
+model = MleViewModel()
+model.load_example()
+model.session.auto_extract()
+found = {}
+for name in ("photonmle", "fit23"):
+    model.session.set_model(name)
+    model.refit()
+    model.run_batch(force=True)
+    found[name] = [{k: float(v) for k, v in row.items() if isinstance(v, (int, float))}
+                   for row in model.burst_results]
+rows = json.dumps(found)
+"""
+
+
+def test_the_single_bursts_get_the_lifetimes_of_the_installed_program(
+    page, tmp_path_factory, monkeypatch
+):
+    monkeypatch.setenv("CHISURF_SETTINGS_DIR", str(tmp_path_factory.mktemp("settings")))
+    here: dict = {}
+    exec(LIFETIMES, here)  # noqa: S102 - the text above, once here and once in the page
+    installed = json.loads(here["rows"])
+    in_page = page.python(LIFETIMES + "rows")
+    assert list(in_page) == list(installed) == ["photonmle", "fit23"]
+    for model, rows in installed.items():
+        assert len(in_page[model]) == len(rows) == 16
+        for ours, theirs in zip(in_page[model], rows, strict=True):
+            assert ours == pytest.approx(theirs, rel=1e-6, abs=1e-9, nan_ok=True), model
 
 
 def test_no_request_leaves_the_page(page):
