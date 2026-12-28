@@ -5,6 +5,8 @@ from __future__ import annotations
 import json
 import pathlib
 
+from chisurf.core.support.paths import with_relative_keys
+
 META_FILENAME = ".trace_browser_meta.json"
 
 
@@ -20,7 +22,7 @@ def load_meta(folder: pathlib.Path) -> dict[str, dict]:
         return {}
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
-        return data if isinstance(data, dict) else {}
+        return with_relative_keys(data, folder) if isinstance(data, dict) else {}
     except Exception:
         return {}
 

@@ -376,13 +376,13 @@ def collect_edges(root: pathlib.Path | None = None) -> list[PluginEdge]:
             target = owner_of_module(dotted, owners)
             if target is None or target == source:
                 continue
-            where = f"{path.relative_to(base)}:{lineno}"
+            where = f"{path.relative_to(base).as_posix()}:{lineno}"
             edges.add(PluginEdge(source, target, "hard" if hard else "optional", where))
         if _uses_handoff(tree):
             # A hand-off opens its target at click time: optional by construction.
             for target, lineno in _handoff_targets(tree, plugin_ids):
                 if target != source:
-                    where = f"{path.relative_to(base)}:{lineno}"
+                    where = f"{path.relative_to(base).as_posix()}:{lineno}"
                     edges.add(PluginEdge(source, target, "optional", where))
 
     for glob in JSON_GLOBS:
@@ -401,7 +401,8 @@ def collect_edges(root: pathlib.Path | None = None) -> list[PluginEdge]:
                     target = owner_of_module(dotted, owners)
                     if target is None or target == source:
                         continue
-                    edges.add(PluginEdge(source, target, "optional", str(path.relative_to(base))))
+                    where = path.relative_to(base).as_posix()
+                    edges.add(PluginEdge(source, target, "optional", where))
 
     hard_pairs = {(e.source, e.target) for e in edges if e.kind == "hard"}
     return sorted(e for e in edges if e.kind == "hard" or (e.source, e.target) not in hard_pairs)

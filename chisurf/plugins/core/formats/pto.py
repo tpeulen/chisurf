@@ -52,6 +52,8 @@ from collections.abc import Iterator, Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
+from chisurf.core.support.paths import from_relative, stamp_is_settled
+
 logger = logging.getLogger(__name__)
 
 __all__ = [
@@ -440,9 +442,11 @@ def _sha256_of_path(path: Path) -> tuple[str, int]:
     """
     # One container write digests the same raw file more than once (instrument, sidecar record):
     # an unchanged file (same inode, size and modification time) is read once per process.
+    settled = False
     try:
         stat = Path(path).stat()
         key = (str(Path(path).resolve()), stat.st_ino, stat.st_size, stat.st_mtime_ns)
+        settled = stamp_is_settled(stat)
     except OSError:
         key = None
     if key is not None and key in _DIGESTS:
@@ -454,7 +458,7 @@ def _sha256_of_path(path: Path) -> tuple[str, int]:
             digest.update(block)
             size += len(block)
     result = (digest.hexdigest(), size)
-    if key is not None:
+    if key is not None and settled:
         if len(_DIGESTS) > 256:
             _DIGESTS.clear()
         _DIGESTS[key] = result
@@ -569,8 +573,9 @@ def _follow_link(folder: Path, link: Path) -> Path:
         folders.append(Path(text[len("/private") :]))
     candidates = []
     for base in folders:
-        candidates.append(Path(os.path.normpath(base / link)))
-        candidates.append((base / link).resolve())
+        named = from_relative(base, str(link))
+        candidates.append(Path(os.path.normpath(named)))
+        candidates.append(named.resolve())
     return next((c for c in candidates if c.exists()), candidates[0])
 
 
@@ -2451,7 +2456,7 @@ class Measurement:
             The link to store in the container.
         """
         try:
-            return str(raw.resolve().relative_to(self._path.parent.resolve()))
+            return raw.resolve().relative_to(self._path.parent.resolve()).as_posix()
         except ValueError:
             return str(raw)
 

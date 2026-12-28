@@ -32,6 +32,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from chisurf.core.support.paths import from_relative, relative_text, stamp_is_settled
 from chisurf.plugins.core.formats.address import join_address, split_address
 
 __all__ = [
@@ -105,19 +106,22 @@ _DIGESTS_MAX = 4096
 _DIGESTS_LOCK = threading.Lock()
 
 
-def _digest_key(path: str | os.PathLike) -> tuple[str, int, int]:
+def _digest_key(path: str | os.PathLike) -> tuple[tuple[str, int, int], bool]:
+    """What a digest of *path* is remembered by, and whether it may be remembered yet."""
     stat = os.stat(path)
-    return str(Path(path).resolve()), int(stat.st_size), int(stat.st_mtime_ns)
+    key = str(Path(path).resolve()), int(stat.st_size), int(stat.st_mtime_ns)
+    return key, stamp_is_settled(stat)
 
 
 def file_digest(path: str | os.PathLike, progress=None, *, fresh: bool = False) -> tuple[int, str]:
     """Return ``(size_bytes, sha256 hex)`` of *path*, streamed in 4 MiB chunks.
 
     Remembered process-wide by path, size and modification time (at most 4096 files), so an
-    unchanged file is hashed once; *fresh* reads the file even so (an integrity check).
+    unchanged file is hashed once; *fresh* reads the file even so (an integrity check). A file
+    written a moment ago is not remembered: a second write could leave the same time.
     *progress*, when given, is called with the bytes read so far after each chunk.
     """
-    key = _digest_key(path)
+    key, settled = _digest_key(path)
     if not fresh:
         with _DIGESTS_LOCK:
             found = _DIGESTS.get(key)
@@ -125,7 +129,7 @@ def file_digest(path: str | os.PathLike, progress=None, *, fresh: bool = False) 
                 _DIGESTS.move_to_end(key)
                 return found
     result = _hash_file(path, progress)
-    if _digest_key(path) == key:  # not written to while it was read
+    if settled and _digest_key(path)[0] == key:  # not written to while it was read
         with _DIGESTS_LOCK:
             _DIGESTS[key] = result
             _DIGESTS.move_to_end(key)
@@ -137,7 +141,7 @@ def file_digest(path: str | os.PathLike, progress=None, *, fresh: bool = False) 
 def digest_known(path: str | os.PathLike) -> bool:
     """Whether :func:`file_digest` answers for *path* without reading it (or it is not there)."""
     try:
-        key = _digest_key(path)
+        key, _settled = _digest_key(path)
     except OSError:
         return True
     with _DIGESTS_LOCK:
@@ -232,7 +236,7 @@ def relativize(link: dict[str, Any], project_dir: str | os.PathLike) -> dict[str
     if not link.get("container"):
         return updated
     try:
-        updated["relative"] = os.path.relpath(
+        updated["relative"] = relative_text(
             Path(link["container"]).resolve(), Path(project_dir).resolve()
         )
     except (ValueError, KeyError):
@@ -263,7 +267,7 @@ def _candidates(link: dict[str, Any], project_dir: Path | None) -> list[Path]:
     recorded = Path(str(link.get("container", "")))
     out: list[Path] = []
     if project_dir is not None and link.get("relative"):
-        out.append((project_dir / str(link["relative"])).resolve())
+        out.append(from_relative(project_dir, str(link["relative"])).resolve())
     if str(recorded):
         out.append(recorded)
     if project_dir is not None and recorded.name:
@@ -398,7 +402,11 @@ def unembed(
         raise LinkError("The embedded dataset has no object in the project (save it first).")
     if target is None:
         relative = link.get("relative")
-        target = project_path.parent / str(relative) if relative else Path(str(link["container"]))
+        target = (
+            from_relative(project_path.parent, str(relative))
+            if relative
+            else Path(str(link["container"]))
+        )
     target = Path(target)
     if target.is_file():
         size, sha256 = file_digest(target)
@@ -538,7 +546,7 @@ def object_tags(link: dict[str, Any], project_dir: str | os.PathLike) -> list[tu
         path = str(link["uri"])  # an MMFDB object: ptolib resolves the URI through its registry
     else:
         try:
-            path = os.path.relpath(container.resolve(), Path(project_dir).resolve())
+            path = relative_text(container.resolve(), Path(project_dir).resolve())
         except ValueError:
             path = str(container)
     tags: list[tuple[str, str, Any]] = [
