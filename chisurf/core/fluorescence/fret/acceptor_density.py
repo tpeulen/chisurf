@@ -144,9 +144,12 @@ def donor_decay(time: np.ndarray, tau_d0: float, c_over_c0: float, dimension: in
 
 
 def transfer_efficiency(
-    c_over_c0: float, dimension: int, *, n_points: int = 200_001, t_max_tau: float = 200.0
+    c_over_c0: float, dimension: int, *, n_points: int = 401, t_max_tau: float = 200.0
 ) -> float:
-    """E = 1 - int I_DA / int I_D, by the trapezoid rule (no closed form in 1-D and 2-D)."""
+    """E = 1 - int I_DA / int I_D of a donor with the lifetime tau0 (no closed form in 1-D and 2-D).
+
+    IMP.bff integrates over ``(t / tau0)^(1/6)``, in which the integrand is smooth.
+    """
     d = _check_dimension(dimension)
     if n_points < 3:
         raise ValueError("n_points must be at least 3")

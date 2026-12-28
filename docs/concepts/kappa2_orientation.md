@@ -69,7 +69,7 @@ $k_i = (\kappa_i^2/\tfrac{2}{3})\,(R_0/R)^6/\tau_0$, so its fluorescence-weighte
 lifetime $\langle\tau\rangle_F$ is pulled towards the slowly transferring
 (small-$\kappa^2$) molecules. For a Gaussian distance distribution
 ($R_0 = 52$ Å, $\sigma = 6$ Å, $\tau_{D(0)} = 4$ ns) the static-isotropic line lies
-up to $\Delta E = 0.17$ below the dynamic one at the same mean distance; at $R = 20$ Å the exact average gives $\langle\tau\rangle_F \approx 2$ ns, half of $\tau_{D(0)}$, because the molecules with $\kappa^2 \approx 0$ still emit; dynamic averaging gives 0.1 ns. (ChiSurf samples the isotropic density on 128 points between $\kappa^2 = 0.01$ and 4. That is accurate beyond about $0.75\,R_0$; at shorter distances the mean lifetime comes out too short, 1.2 ns at 20 Å, while the limit for strong transfer is $\tau_{D(0)}/2$.) The FRET
+up to $\Delta E = 0.17$ below the dynamic one at the same mean distance; at $R = 20$ Å the exact average gives $\langle\tau\rangle_F \approx 2$ ns, half of $\tau_{D(0)}$, because the molecules with $\kappa^2 \approx 0$ still emit; dynamic averaging gives 0.1 ns. The FRET
 Line Generator's editor switches the regime per component
 ({doc}`/guides/82_fret_lines`).
 

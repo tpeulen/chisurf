@@ -79,6 +79,18 @@ Corrected calculations. A result computed before differs by the amount given.
 - **Worm-like chain.** The distribution of distances lacked the factor R². For a contour length of
   100 Å and a persistence length of 30 Å the root mean square distance was 39.5 Å instead of 65 Å, and
   E at R0 = 52 Å 0.77 instead of 0.33. Old persistence lengths cannot be converted; fit again.
+- **FRET models with *static κ²*** and no computed distribution (decay fits, *FRET Line Generator*) left out the
+  7.6 % of the molecules with κ² below 0.01, which hardly transfer energy. This holds for development versions since
+  14 September 2026. With R0 = 52 Å the efficiency was 0.839 instead of 0.828 at 30 Å and 0.641 instead of 0.637 at
+  40 Å; a distance from the efficiency came out 1.4 Å too long at 25 Å, 0.6 Å at 30 Å and 0.1 Å at 45 Å. In the
+  *FRET Line Generator* the static line changes most in the lifetime at short distances: 2.05 ns instead of 0.54 ns at
+  20 Å for a donor of 4 ns. Repeat such fits when there are distances below 0.8 R0. *Dynamic κ²*, the default, does not
+  change.
+- **Score or screen structures with IMP** (FRET plugin, `imp-score`): dyes with three radii (AV3) in a plan that
+  writes no `strip_mask` were scored on a computer with several cores as if the second and third radius met no atom.
+  In the HIV reverse transcriptase example the distances were up to 0.6 Å off and the score was 68.55 instead of
+  70.37. Development versions since 21 August 2026; docking on mean positions was right. The installers contain the
+  IMP.bff without IMP and never ran this.
 - **Joint fits of VV and VH decays.** The second decay kept its old curve when a shared parameter
   moved. In the test case r0 = 0.38 came out as 0.26 with a χ²r of 1.70; now 0.372 ± 0.009 and 1.08.
 - **Decay fits with a buffer curve measured for another time than the sample:** 4.38 ns for 4.00 ns
