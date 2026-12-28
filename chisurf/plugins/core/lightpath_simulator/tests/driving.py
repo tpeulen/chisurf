@@ -12,6 +12,7 @@ from chisurf.plugins.microscopy.imaging_emtk.testing import (  # noqa: F401
     Driver,
     MetricPainter,
     hermetic_env,
+    joined_clip,
 )
 
 HERE = Path(__file__).parent
@@ -79,7 +80,7 @@ def clipped_texts(painter, ignore=()):
     for (x, y, w, h), s, clip, need in painter.shown:
         if clip is None or not s.strip() or any(overlaps((x, y, w, h), g, 0) for g in ignore):
             continue
-        x0, y0, x1, y1 = clip
+        x0, y0, x1, y1 = joined_clip(painter, s, (x, y, w, h), clip)
         if x1 <= x0 or y1 <= y0:
             continue
         if x < x0 - 0.5 or x >= x1 or y + h <= y0 or y >= y1:

@@ -15,7 +15,7 @@ from emtk.view_form import FormState, draw_form
 from emtk.widgets.menus import MenuItem, Popup
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
-from chisurf.plugins.emtk_layout import action_button, window_size
+from chisurf.plugins.emtk_layout import action_button, tool_header, window_size
 
 from .controller import ProjectJobs
 from .model import ProjectBrowserModel
@@ -263,6 +263,7 @@ class ProjectBrowserApp(ImApp):
         self.item_rects.update(state.rects)
 
     def browser(self, box):
+        tool_header(self, separator=False)
         self._form("toolbar", SPEC["toolbar"])
         self._form("search", SPEC["search"])
         status = self.model.status

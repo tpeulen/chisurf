@@ -10,6 +10,7 @@ from chisurf.plugins.microscopy.imaging_emtk.testing import (  # noqa: F401
     Driver,
     MetricPainter,
     hermetic_env,
+    joined_clip,
 )
 
 BIG = (1200, 800)
@@ -151,7 +152,7 @@ def clipped_texts(painter, ignore=()):
     for (_allocated, s, clip, need), (x, y, w, h), _pieces in painter.visible_text_fragments():
         if clip is None or not s.strip() or any(overlaps((x, y, w, h), g, 0) for g in ignore):
             continue
-        x0, y0, x1, y1 = clip
+        x0, y0, x1, y1 = joined_clip(painter, s, _allocated, clip)
         if x1 <= x0 or y1 <= y0:
             continue
         if y + h <= y0 or y >= y1 or x < x0 - 0.5:

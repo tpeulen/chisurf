@@ -15,6 +15,7 @@ from chisurf.core.optical_configuration import (
     build_easy_graph,
     normalize_lightpath_graph,
 )
+from chisurf.core.support.messages import error_line
 from chisurf.emtk.node_editor.document import GraphDocument, GraphEdge, GraphNode
 
 from ..core import workflow
@@ -454,7 +455,7 @@ class LightPathController:
             except CancelledError:
                 self.status = "Backend operation cancelled; previous results retained."
             except Exception as exc:
-                self.status = f"Error: {exc}"
+                self.status = error_line(exc)
             finally:
                 self.running = False
                 self.finished += 1

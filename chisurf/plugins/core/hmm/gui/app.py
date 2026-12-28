@@ -14,6 +14,7 @@ from emtk.docking import DockManager, Region, Split
 from emtk.file_dialog import FileDialog
 from emtk.view_form import FormState, draw_form
 
+from chisurf.core.support.messages import error_line
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
 from chisurf.emtk.jobs import SnapshotJob
 from chisurf.plugins.emtk_layout import (
@@ -21,8 +22,10 @@ from chisurf.plugins.emtk_layout import (
     action_caption,
     action_tooltip,
     button_row,
+    explain_greyed,
     labelled,
     layout_spec,
+    tool_header,
     window_size,
 )
 
@@ -109,6 +112,7 @@ class HmmApp(TourTarget, ImApp):
         if not column.ready:
             column.measure([f["label"] for f in labelled(spec["sections"])])
         column.pad(spec["sections"])
+        explain_greyed(spec, self.model)
         draw_form(spec, self.model, self.forms[name])
 
     def choose(self, action):
@@ -183,6 +187,15 @@ class HmmApp(TourTarget, ImApp):
         m.busy = self.job.busy
         idle = not self.job.busy and self.dialog is None
         has_data = bool(m._traces or m.files)
+        tool_header(
+            self,
+            example=self.on_demo,
+            example_tip=tr(
+                "Replace the traces by a generated three-state trace with known means and dwell "
+                "times (a demo, not data)."
+            ),
+            enabled=idle,
+        )
         pressed = button_row(
             [
                 {
@@ -198,19 +211,11 @@ class HmmApp(TourTarget, ImApp):
                     "tip": "Fit every state count in the range and score each by AIC and BIC.",
                 },
                 {
-                    "label": action_caption("example"),
-                    "key": "load_example",
-                    "enabled": idle,
-                    "tip": "Replace the traces by a generated three-state trace with known means and dwell times (a demo, not data).",
-                },
-                {
                     "label": "Save fit...",
                     "key": "save",
                     "enabled": idle and m.fit is not None,
                     "tip": "Write the last fit (states, transitions, dwell times) as JSON.",
                 },
-                {"label": action_caption("help"), "key": "help", "tip": action_tooltip("help")},
-                {"label": action_caption("guide"), "key": "guide", "tip": action_tooltip("guide")},
             ],
             remember=self.remember,
         )
@@ -218,14 +223,8 @@ class HmmApp(TourTarget, ImApp):
             self.start("run")
         elif pressed == "request_scan":
             self.start("run_scan")
-        elif pressed == "load_example":
-            self.on_demo()
         elif pressed == "save":
             self.choose("save")
-        elif pressed == "help":
-            self.help_window.show()
-        elif pressed == "guide":
-            self.tour.start()
         im.text_wrapped(
             self.job.progress
             if self.job.busy
@@ -381,7 +380,7 @@ class HmmApp(TourTarget, ImApp):
                     self.last_dir = str(Path(result[0]).parent)
                     self.model._status = f"Saved the fit to {result[0]}."
                 except Exception as exc:  # noqa: BLE001
-                    self.model._status = f"Error: {exc}"
+                    self.model._status = error_line(exc)
             elif result is False or pressed == "close":
                 self.dialog = None
             self.dialog_window.end()
@@ -445,7 +444,7 @@ def receive_traces(app: HmmApp, payload: dict) -> None:
         try:
             app.take_traces(addresses)
         except Exception as exc:  # noqa: BLE001 - said in the status line
-            app.model._status = f"Error: {exc}"
+            app.model._status = error_line(exc)
 
 
 def make_app():

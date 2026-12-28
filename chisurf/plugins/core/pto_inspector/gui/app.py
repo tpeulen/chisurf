@@ -27,6 +27,7 @@ from chisurf.plugins.emtk_layout import (
     action_caption,
     action_tooltip,
     path_line,
+    tool_header,
     window_size,
 )
 
@@ -370,6 +371,13 @@ class PtoInspectorApp(TourTarget, ImApp):
 
     def container_view(self, box):
         self.item_rects["Container"] = box
+        tool_header(
+            self,
+            example=self.load_example,
+            example_tip=tr(
+                "Write a small known container (bursts and the lifetimes fitted to them) and open it."
+            ),
+        )
         available = im.get_content_region_avail()[0]
         used = 0
         for title, tip, fn, enabled in [
@@ -381,8 +389,6 @@ class PtoInspectorApp(TourTarget, ImApp):
                 self.choose_export,
                 bool(self.model.selected),
             ),
-            ("help", "Read the inspector help.", lambda: setattr(self.help, "open", True), True),
-            ("guide", "Start the guided tour.", self.tour.start, True),
         ]:
             width = len(action_caption(title) if title in ACTIONS else tr(title)) * 8 + 16
             if used and used + width < available:
@@ -391,17 +397,6 @@ class PtoInspectorApp(TourTarget, ImApp):
                 used = 0
             self.button(title, tip, fn, enabled)
             used += width
-        if im.button(f"{action_caption('example')}###load_example"):
-            self.load_example()
-        im.set_item_tooltip(
-            action_tooltip(
-                "example",
-                tr(
-                    "Write a small known container (bursts and the lifetimes fitted to them) and open it."
-                ),
-            )
-        )
-        self.remember("load_example")
         # the input: photon streams and burst runs of the workspace (dropped files land there)
         draw_form(self.input.spec, self.input, self.input.form)
         if "workspace_input_rows" in self.input.form.rects:

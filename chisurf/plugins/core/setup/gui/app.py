@@ -720,18 +720,19 @@ class UnifiedSettingsApp(ImApp):
         if im.begin("Settings header", flags=flags):
             avail = im.get_content_region_avail()[0]
             cx = im.get_cursor_pos()[0]
-            reserved = button_width(action_caption("guide")) + im.get_style().item_spacing[0] + 28.0
+            reserved = (
+                button_width(action_caption("help"))
+                + im.get_style().item_spacing[0]
+                + button_width(action_caption("guide"))
+            )
             im.set_cursor_pos_x(cx + max(0.0, avail - reserved))
+            if action_button("help", id="settings_help"):
+                self.help.show()
+            self.item_rects["help"] = im.get_item_rect()
+            im.same_line()
             if action_button("guide", id="settings_guide"):
                 self.tour.start()
             self.item_rects["guide"] = im.get_item_rect()
-            im.same_line()
-            if im.button(tr("?") + "##settings_help", size=(28, 0)):
-                self.help.show()
-            im.set_item_tooltip(
-                tr("Read how the Settings hub, its destinations and its stepper work.")
-            )
-            self.item_rects["help"] = im.get_item_rect()
         im.end()
 
         im.set_next_window_pos((0, body), im.Cond.ALWAYS)

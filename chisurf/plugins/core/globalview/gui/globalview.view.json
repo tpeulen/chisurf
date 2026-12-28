@@ -76,15 +76,16 @@
           "weight": 0,
           "buttons": [
             {
+              "label": "Help",
+              "icon": "❓",
+              "action": "show_help",
+              "description": "Open the help for this window."
+            },
+            {
               "label": "Guide",
               "icon": "📖",
               "action": "show_guide",
               "description": "Start a step-by-step tour that points at the real controls."
-            },
-            {
-              "label": "?",
-              "action": "show_help",
-              "description": "What the Global View shows and how links work."
             }
           ]
         }

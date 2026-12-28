@@ -18,6 +18,7 @@ from chisurf.emtk.idle import RestsWhenIdle
 from chisurf.plugins.emtk_layout import (
     action_button,
     action_caption,
+    tool_header,
     window_size,
 )
 
@@ -145,20 +146,8 @@ class BurstwiseImportApp(RestsWhenIdle, ImApp, TourTarget):
     def draw_setup(self, box) -> None:
         """Draw setup pane: folder, scan summary, resolution options, and convert action."""
         pad = 2 * im.get_style().frame_padding[0]
+        tool_header(self)
         im.begin_disabled(self.running)
-
-        # Toolbar
-        if action_button("guide"):
-            self.start_guide()
-        self.remember("guide")
-
-        if im.get_line_avail() >= im.calc_text_size(action_caption("help"))[0] + pad:
-            im.same_line()
-        if action_button("help"):
-            self.help_window.show()
-        self.remember("help")
-
-        im.separator()
 
         # Folder selection & scan
         im.text(tr("Burstwise analysis folder:"))
