@@ -457,6 +457,10 @@ class ChiSurfAPI:
             return self.client.dataset__remove(
                 dataset_indices=dataset_indices, dataset_uids=dataset_uids
             )
+        if self._state.datasets is not _global_datasets():
+            from chisurf.server.services.datasets import remove_datasets
+
+            return remove_datasets(self._state, dataset_indices, dataset_uids)
         from chisurf.macros import core_data
 
         indices = list(dataset_indices or [])
@@ -806,19 +810,10 @@ class ChiSurfAPI:
     ) -> dict[str, Any]:
         if self.mode == "server" and self.client is not None:
             return self.client.fit__remove(fit_indices=fit_indices, fit_uids=fit_uids)
-        fits = list(self._state.fits)
-        to_remove: set = set()
-        if fit_uids:
-            for i, f in enumerate(fits):
-                if str(getattr(f, "unique_identifier", "")) in fit_uids:
-                    to_remove.add(i)
-        if fit_indices:
-            to_remove.update(int(i) for i in fit_indices if 0 <= int(i) < len(fits))
-        if not to_remove:
-            return {"ok": False, "error": "no fits specified"}
-        kept = [f for i, f in enumerate(fits) if i not in to_remove]
-        self._state.fits[:] = kept
-        return {"ok": True, "removed_count": len(to_remove)}
+        # The service also takes the fits out of the global fits that hold them and ends the links.
+        from chisurf.server.services.fits import remove_fits
+
+        return remove_fits(self._state, fit_indices, fit_uids)
 
     def clear_fits(self) -> dict[str, Any]:
         if self.mode == "server" and self.client is not None:
@@ -833,7 +828,11 @@ class ChiSurfAPI:
             return self.client.fit__create(
                 dataset_index=dataset_index, model_name=model_name, fit_name=fit_name
             )
-        return {"ok": False, "error": "fit.create requires server mode for server-side creation"}
+        from chisurf.server.services.fits import fit_create
+
+        return fit_create(
+            self._state, dataset_index=dataset_index, model_name=model_name, fit_name=fit_name
+        )
 
     def fit_update(
         self, fit_index: int | None = None, fit_uid: str | None = None
@@ -1050,7 +1049,7 @@ class ChiSurfAPI:
             return error
         try:
             p.value = float(value)
-            if hasattr(fit.model, "update_model"):
+            if hasattr(fit.model, "update"):
                 from chisurf.core.fitting.link_propagation import refresh_link_followers
 
                 fit.model.update()

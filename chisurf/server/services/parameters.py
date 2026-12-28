@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from chisurf.core.fitting.link_propagation import refresh_link_followers
 from chisurf.server.services import (
     INVALID_INPUT,
     NOT_FOUND,
@@ -332,6 +333,8 @@ def set_parameter_value(
     try:
         p.value = float(value)
         _finalize_owner(owner)
+        if hasattr(owner, "model"):
+            refresh_link_followers(state.fits, owner)
         return {"ok": True}
     except Exception as e:
         return service_error(str(e), error_code=OPERATION_FAILED, exception=e)
