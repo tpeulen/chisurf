@@ -57,6 +57,12 @@ class ProjectDataModel(LinkRepairModel):
         path = self.source.project_path()
         return tr("The open session ({path})").format(path=path or tr("not saved yet"))
 
+    def mmfdb_tooltip(self) -> str:
+        """Spec hook: why *Search MMFDB* is greyed, "" where it can be used."""
+        from chisurf.emtk.dataset_picker import no_database
+
+        return no_database()
+
     def enabled(self, action: str) -> bool:
         """Which buttons can act now (the view asks per button)."""
         if self.busy and action not in ("load_example",):
@@ -65,7 +71,7 @@ class ProjectDataModel(LinkRepairModel):
             "use_session": session_source() is not None and self.source is not session_source(),
             "check_checksums": bool(self.rows),
             "request_search": self.can_search(),
-            "search_mmfdb": self.can_search(),
+            "search_mmfdb": self.can_search() and not self.mmfdb_tooltip(),
             "request_replace": self.can_replace(),
             "use_anyway": self.can_use_anyway(),
             "use_candidate": self.can_use_candidate(),

@@ -863,7 +863,7 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
 
     @staticmethod
     def _database_ships() -> bool:
-        from ..api.mmfdb import database_ships
+        from chisurf.core.mmfdb_services import database_ships
 
         return database_ships()
 
@@ -873,11 +873,9 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
 
     def mmfdb_tooltip(self) -> str:
         """Spec hook: why the MMFDB switch is greyed, "" where it can be used."""
-        if self._database_ships():
-            return ""
-        from emtk.i18n import tr
+        from chisurf.emtk.dataset_picker import no_database
 
-        return tr("The browser version has no measurement database: use the installed ChiSurf.")
+        return no_database()
 
     def analysis_settings(self) -> AnalysisSettings:
         """The :class:`AnalysisSettings` of a run."""

@@ -83,9 +83,7 @@ def get_db(db_path: str | None = None) -> MFDatabase | None:
     except ModuleNotFoundError as exc:
         if exc.name != "mmfdb" and not (exc.name or "").startswith("mmfdb."):
             raise
-        logging.getLogger(__name__).warning(
-            "MMFDB is unavailable; instrument setups use JSON files."
-        )
+        logging.getLogger(__name__).info("MMFDB is unavailable; instrument setups use JSON files.")
         return None
     try:
         db = MFDatabase(db_path or resolve_database_path())

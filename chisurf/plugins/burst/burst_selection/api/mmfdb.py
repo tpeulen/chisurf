@@ -7,7 +7,6 @@ search itself needs no database, and the browser version ships without one.
 from __future__ import annotations
 
 import hashlib
-import importlib.util
 import json
 import logging
 import re
@@ -777,11 +776,6 @@ def register_raw_input_for_sample(
     if object_uuid:
         db.set_object_sample_id(object_uuid, sample_id)
     return artifact_id
-
-
-def database_ships() -> bool:
-    """Whether this ChiSurf can register a run: the browser version has no measurement database."""
-    return importlib.util.find_spec("mmfdb.provenance") is not None
 
 
 def acquire_mmfdb_connection() -> MMFDBClientBase | None:
