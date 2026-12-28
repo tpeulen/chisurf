@@ -598,20 +598,19 @@ test machine):
 | 04 | PCH, **Load example** | `check_glance2.py P` (`pch/demo.py`) | ε 2.87 for 3.0 (one component), χ²ᵣ 1.81 |
 | 67 | N&B, **Load example** | `check_glance2.py N` (`NBViewModel.load_demo()`) | ε 0.50 / 0.98, n 5.99 / 3.03 in the two halves |
 | 24 | **6. Pixel-wise MLE**, **Load example**, **Run** | `check_glance.py` | 3456 fits, medians 1.50 and 3.53 ns for 1.5 and 3.5 |
-| 13 | Burst Analysis, **Load example**, **Run remaining** | `EMTK=emtk-files checks/py_emtk.sh check_burst_example.py` drives the window (`create_app`, `Driver`) | 594 bursts, G 1.146 for 1.15, w0 0.51 for 0.50, Bg total 1.40 for 1.4 kHz, lifetime 3.14 ns for 3.0 (see below) |
+| 13 | Burst Analysis, **Load example**, **Run remaining** | `EMTK=emtk-files checks/py_emtk.sh check_burst_example.py` drives the window (`create_app`, `Driver`) | after the repair of the example (9843d7a6d), `EMTK=emtk-063`: 607 bursts, G 1.143 for 1.15, w0 0.52 for 0.50, τ_D 154 ± 3 for 145 µs, Bg total 1.39 for 1.4 kHz, lifetime 2.97 ns for 3.0 |
 | 57 | `examples/mfd_dynamics_timescales.py` (6 minutes) | `checks/py.sh` on the example | rates 37 / 80 / 1474 / 62 960 s⁻¹ for 0 / 50 / 1500 / 60 000 |
 | 62 | MaxEnt, **Load example** of the analysis branch | `CODE=chisurf-analysis checks/py_code.sh check_maxent_example2.py`, `check_maxent_draws.py 60` | χ²ᵣ 1.09, peaks 1.02 ± 0.02 ns (60.5 %) and 4.54 ± 0.04 ns; 60 draws: medians 0.95 / 4.50 ns, 61 % |
 | 19, 60, 23 | the scripts printed on the pages (guide 31 for H2MM) | run as printed | as on the pages |
 
-**The burst example does not give back its lifetime** (reported 28 Dec, not changed here).
-`sample_session.py`, `_polarised`, sends every photon to VV or VH with the probability
-(1 + 2r)/(2 + r); no light is lost to the third direction. VV + 2G·VH is then 3 f(t)/(2 + r(t)),
-not one exponential: for 3.0 ns and ρ = 1.5 ns its mean delay is 3.118 ns. The window finds
-3.14 ns (all bursts) and 3.09 ns (median of the bursts); the first moment of the file's photons
-in bright milliseconds is 3.12 to 3.14 ± 0.01 ns (`check_burst_example_tau2.py`). The fit is
-right, the example is off by 4 %. Guide 13 says so in two sentences of its *Check your result*;
-**take them out and renew the numbers when the example is repaired** (keep a photon with the
-probability (2 + r)/3).
+**The burst example did not give back its lifetime** (reported 28 Dec; repaired the same day in
+9843d7a6d, `okf/references/known-issues.md`). `_polarised` sent every photon to VV or VH; without
+the loss of the light polarised along the beam VV + 2G·VH is 3 f(t)/(2 + r(t)), and the window
+found 3.14 ns for 3.0 ns. Now a photon is kept with the probability (2 + r)/3. Guide 13 has the
+numbers of the repaired example (607 bursts, 2.97 ns for all bursts, median 2.97 ns per burst).
+Left to watch: the diffusion time of the reference dye is 154 ± 3 µs for a simulated 145 µs in this
+draw (147 ± 4 µs before the repair); the guide says so. `guides/21_lifetime_from_bursts.md` quotes
+the buffer rate of the example in a source line (1.39 kHz now).
 
 **MaxEnt.** The limit "a decay without a response is solved wrongly" was written (a805aefec) and
 taken out again (7817f2da6): the cause was the half weight of response channel 0 in IMP.bff,
@@ -753,7 +752,7 @@ Each of these belongs to another area; the place is given so that it can be take
 | emtk copy `emtk-release` of the test machine | has no `emtk/places.py`; two tests of the help browser fail there at import |
 | `chisurf/core/models/ics/image_correlation.view.json` | five panels and no choice for the equation: *Image correlation (2D membrane)* could not be chosen in the fit window; a sample in a membrane fitted with the equation for solution gives N too small by √2. Reported 28 Dec; the choice **Geometry** is added in release-merge |
 | `chisurf/core/models/views/tcspc_fret_acceptor_density.view.json` | the description of **Dimensionality** said the three cases "are distinguishable in the fit": only with the donor's lifetime fixed (numbers on `concepts/acceptor_density.md`). The description of the table said "R0 and tauD0 … define C0": only R0 does. Reported 28 Dec; both texts are replaced in release-merge. That the donor's lifetime is free at first is on the owner's list |
-| `chisurf/plugins/burst/burst_analysis/sample_session.py`, `_polarised` (line 172) | the example's sample comes back with 3.14 ns for a simulated 3.0 ns, see "Guides" |
+| `chisurf/plugins/burst/burst_analysis/sample_session.py`, `_polarised` | the example's sample came back with 3.14 ns for a simulated 3.0 ns; repaired in 9843d7a6d, see "Guides" |
 | `chisurf/plugins/microscopy/imaging_tools/gui/app.py` line 267 | the text "Native migration pending for this tool." is shown to the user |
 | captions of the program | G factor is written "g-factor" (5), "G factor" (3), "G-factor" (2), "G-Factor" (1); micro time "Micro-time …" mostly, also "Micro time", "Micro times A/B", "Use the micro times", and the title "Microtime" |
 | `chisurf/plugins/pch/gui/help.md` | says "runs headless" (help agent) |

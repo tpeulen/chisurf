@@ -241,7 +241,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "810c302e40bb11333505c8dca0e0d8c85204cdca1f988fe3b8915d375b775c38",
+    "sha256": "6ee665e9320e5ef0da49d5c5594f60ab86ce2b000ff3d341529417766cd3cb25",
     "status": "ai-reviewed"
   },
   "14_multiparameter_es.md": {
@@ -297,7 +297,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "62d06be23becaf57e5aaaaaf28a109ec19b4fcf918ea76b4de74e9e32790bb8d",
+    "sha256": "7296a74318bdc0a23351b821f64cddfcd620487bcd2469e04e18b5be3e1c14b3",
     "status": "ai-reviewed"
   },
   "22_binned_photon_traces.md": {
@@ -472,7 +472,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "c97dfa124542f238dd66b53fc39a6e806aa9b0eeaa0f6bca245f8331f39a2c67",
+    "sha256": "4fb3ba209bc18e2584f694cf88c7d6ff9eabec6b5092cd15e4518ec684cdca37",
     "status": "ai-reviewed"
   },
   "47_ndxplorer_bridges.md": {
@@ -493,7 +493,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "0502c1d1bbad57cb9b1ab3f8238e6dc19f572728b88cf3186b731253f60205de",
+    "sha256": "6a77ea33fde8b64b6da7cd0bf23e18f1f65f2c0d586983f106650641b50e0ec9",
     "status": "ai-reviewed"
   },
   "50_particle_tracking.md": {
