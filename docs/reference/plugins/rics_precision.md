@@ -39,10 +39,14 @@ see which settings can resolve it.
 ## Results
 
 The plot is the predicted relative error against pixel dwell time, with your own
-setting marked in orange. Both ends rise; the useful region is the trough.
+setting marked in orange. Both ends rise; the useful region is the trough. The
+slow end may flatten or fall again: the number of frames is fixed, so a slower
+scan is also a longer one. Compare the **Frame (ms)** column of **Numbers** before
+you choose such a dwell time.
 
 The status line turns that into a sentence — how good your setting is, and how
-much better the best dwell would be.
+much better the best dwell would be. If the error still falls at the shortest or
+the longest dwell time tried, it says that the best one lies beyond.
 
 Rough guide to the numbers:
 
