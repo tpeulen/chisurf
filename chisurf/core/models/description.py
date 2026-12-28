@@ -200,13 +200,17 @@ class DescriptionGroup(FittingParameterGroup):
         """The group's parameters that are not per component (``anisotropy.g``)."""
         return [p for p in self.visible_parameters() if _component_index(p.canonical_id) is None]
 
-    def append(self) -> None:
-        """Add a component."""
-        self._view.change_components(self.key, +1)
+    def append(self) -> bool:
+        """Add a component; whether the model has a topology with one more."""
+        return self._view.change_components(self.key, +1)
 
-    def pop(self, index: typing.Optional[int] = None) -> None:
-        """Remove component *index*, or the last one."""
-        self._view.remove_component(self.key, index)
+    def append_refusal(self) -> str:
+        """Why no component can be added (``""``: one can); see :meth:`DescriptionModel.add_refusal`."""
+        return self._view.add_refusal(self.key)
+
+    def pop(self, index: typing.Optional[int] = None) -> bool:
+        """Remove component *index*, or the last one; whether the model changed."""
+        return self._view.remove_component(self.key, index)
 
     # --- anisotropy diagnostics (the r(t) window) ---------------------------------
     def _channel_fits(self):
@@ -1585,8 +1589,37 @@ class DescriptionModel(ModelCurve):
         self.structure = key
         return True
 
-    def _widen_for(self, group: str, wanted: int, counts, delta: int):
-        """Move a scalar that bounds the component axes until the topology exists."""
+    def add_refusal(self, group: str) -> str:
+        """Why *group* cannot get another component, in a sentence (``""``: it can).
+
+        The listed topologies decide where their component count is fixed by the description (the
+        polarised decay has at most two rotations). A count that ends at a scalar's value may be
+        widened by it (:meth:`change_components`), so it is not refused here.
+        """
+        problem = self.problem
+        if problem is None:
+            return ""
+        now = self._component_counts(problem, str(problem.get_active_structure())).get(group, 0)
+        most = max(
+            (
+                self._component_counts(problem, key).get(group, 0)
+                for key in self._spec.get_structure_keys()
+            ),
+            default=0,
+        )
+        if now < most or any(self.get_scalar(name) == most for name in self._count_scalars()):
+            return ""
+        return self._at_most(group, most)
+
+    @staticmethod
+    def _at_most(group: str, count: int) -> str:
+        if not count and group == "rotations":
+            return "A magic-angle decay (VM) has no rotations. Choose the polarization VV, VH or VV/VH first."
+        what = {"donor": "donor lifetimes", "chromophore_a": "lifetimes of chromophore A"}
+        return f"This model has at most {count} {what.get(group, group)}."
+
+    def _count_scalars(self) -> list[str]:
+        """The scalars that bound the component axes, those that fix a count first."""
         names = set(self.scalar_names())
         fixed: list[str] = []
         upper: list[str] = []
@@ -1594,14 +1627,25 @@ class DescriptionModel(ModelCurve):
             low, high = axis.get("from"), axis.get("to")
             if isinstance(high, str) and high in names:
                 (fixed if low == high else upper).append(high)
-        for name in dict.fromkeys([*fixed, *upper]):
+        return list(dict.fromkeys([*fixed, *upper]))
+
+    def _widen_for(self, group: str, wanted: int, counts, delta: int):
+        """Move a scalar that bounds the component axes until the topology exists."""
+        for name in self._count_scalars():
             before = self.get_scalar(name)
             chosen = name in self._scalars
             if before is None or before + delta < 0:
                 continue
             self.set_scalar(name, before + delta)
-            problem = self.problem
-            key = None if problem is None else self._structure_with(problem, group, wanted, counts)
+            try:
+                problem = self.problem
+                key = (
+                    None
+                    if problem is None
+                    else self._structure_with(problem, group, wanted, counts)
+                )
+            except Exception:  # noqa: BLE001 - the count of another group (no donor lifetime left)
+                key = None
             if key is not None:
                 return key
             if chosen:

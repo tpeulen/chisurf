@@ -580,11 +580,21 @@ def _group_add(fit: Any, model: Any, target: str, event_bus: Any) -> ServiceResu
             f"{target!r} has no method {section.append_method!r}", error_code=OPERATION_FAILED
         )
     try:
-        add()
+        if add() is False:  # the model has no form with one more
+            return service_error(
+                _add_refusal(group) or "This model cannot have another component here.",
+                error_code=INVALID_STATE,
+            )
         _components_changed(fit, model, target, True, event_bus)
         return {"ok": True}
     except Exception as e:
         return service_error(str(e), error_code=OPERATION_FAILED, exception=e)
+
+
+def _add_refusal(group: Any) -> str:
+    """Why *group* cannot get another component (``""``: it can, or the group does not say)."""
+    refusal = getattr(group, "append_refusal", None)
+    return str(refusal() or "") if callable(refusal) else ""
 
 
 def _group_remove(
@@ -616,9 +626,13 @@ def _group_remove(
         except (TypeError, ValueError):
             takes_index = False
         if takes_index and 0 <= component_index < count:
-            remove(component_index)
+            removed = remove(component_index)
         else:
-            remove()
+            removed = remove()
+        if removed is False:
+            return service_error(
+                "This model cannot have fewer components here.", error_code=INVALID_STATE
+            )
         _components_changed(fit, model, target, False, event_bus)
         return {"ok": True}
     except Exception as e:
@@ -833,6 +847,7 @@ def _resolve_section(
         group = _resolve_target(model, section.target)
         params = _group_rows(group, section) if group is not None else []
         width = max(1, int(section.row_width))
+        refused = _add_refusal(group)
         out.update(
             type="components",
             key=str(section.target or ""),
@@ -845,7 +860,8 @@ def _resolve_section(
             min_rows=int(section.min_rows),
             add_label=str(section.add_label),
             remove_label=str(section.remove_label),
-            can_add=callable(getattr(group, section.append_method, None)),
+            can_add=callable(getattr(group, section.append_method, None)) and not refused,
+            add_refused=refused,
             can_remove=callable(getattr(group, section.remove_method, None)),
             style=str(getattr(section, "style", "grid") or "grid"),
             columns=[str(c) for c in (getattr(section, "columns", ()) or ())],

@@ -600,14 +600,17 @@ class Components(_Group):
         for mine, theirs in zip(self.parameters_all, getattr(other, "parameters_all", [])):
             mine.link = theirs
 
-    def append(self, *args, **kwargs) -> None:
-        self._view.change_components(self.key, +1)
+    def append(self, *args, **kwargs) -> bool:
+        return self._view.change_components(self.key, +1)
 
     append_gaussian = append
     append_distance = append
 
-    def pop(self, index: typing.Optional[int] = None) -> None:
-        self._view.remove_component(self.key, index)
+    def append_refusal(self) -> str:
+        return self._view.add_refusal(self.key)
+
+    def pop(self, index: typing.Optional[int] = None) -> bool:
+        return self._view.remove_component(self.key, index)
 
 
 class Gaussians(Components):
@@ -659,11 +662,14 @@ class Anisotropy(_Group):
     def visible_parameters(self) -> list:
         return self.parameters_all
 
-    def add_rotation(self, *args, **kwargs) -> None:
-        self._view.change_components("rotations", +1)
+    def add_rotation(self, *args, **kwargs) -> bool:
+        return self._view.change_components("rotations", +1)
 
-    def remove_rotation(self, index: typing.Optional[int] = None) -> None:
-        self._view.remove_component("rotations", index)
+    def append_refusal(self) -> str:
+        return self._view.add_refusal("rotations")
+
+    def remove_rotation(self, index: typing.Optional[int] = None) -> bool:
+        return self._view.remove_component("rotations", index)
 
     # The r(t) window: the BFF group answers it.
     def __getattr__(self, name: str):
