@@ -9,7 +9,7 @@ An image series: a photon file (TTTR) of a scan with many frames, or a TIFF stac
 ## Steps
 
 1. Pick the [image series](chisurf:tool/img_flow#filename).
-2. Check pixel size, dwell time and frame time under [Scanner](chisurf:tool/img_flow#Scanner.fold).
+2. Enter the pixel size and check the times of the scan under [Scanner](chisurf:tool/img_flow#Scanner.fold).
 3. Set the [tile size](chisurf:tool/img_flow#tile) (pixels) and the number of [frame lags](chisurf:tool/img_flow#n_lags).
 4. Press [Map flow](chisurf:tool/img_flow#computed).
 5. Read the [arrows](chisurf:tool/img_flow#Flow%20field), then raise [Min. quality](chisurf:tool/img_flow#min_quality) until areas without movement have none.
@@ -32,7 +32,7 @@ They share no kernel. Agreement between them is real evidence.
 
 ## Settings
 
-**Tile size** is the spatial resolution of the map. Smaller localizes the flow
+**Tile (px)** is the spatial resolution of the map. Smaller localizes the flow
 but holds fewer molecules and leaves the peak less room to travel; larger
 averages distinct flows into one arrow. Several focus waists across is the usual
 compromise.
@@ -47,9 +47,15 @@ R² of 0.7. Tiles where that happened are refused and counted; the summary says
 how many.
 
 **The scanner clock is the measurement.** The frame time and the pixel size are
-what turn a peak displacement into µm/s. An inter-frame dead time that is not
-accounted for, or a pixel size taken from the wrong objective, scales every
-arrow by the same factor with nothing looking wrong.
+what turn a peak displacement into µm/s. A wrong one scales every arrow by the
+same factor with nothing looking wrong.
+
+* A photon file fills in **Pixel dwell (µs)**, **Line time (ms)** and **Frame time (ms)**. They are
+  measured from the scanner's markers, so the way back of the beam is included.
+* An image file has no times and leaves the fields as they are: enter them. A line or frame time of 0
+  is derived from the dwell, without the way back of the beam. For a scan of 256 × 256 pixels
+  of 20 µs with a frame time of 1.66 s this makes every velocity 27 % too high.
+* The pixel size is never filled in from the file. Take it from the acquisition software.
 
 ## Results
 

@@ -45,18 +45,21 @@ The reader:
    - Load the TTTR container using `tttrlib.TTTR`.
    - Pass the TTTR data (and selected routing channels) to
      `tttrlib.CLSMImage` to reconstruct a confocal image stack.
-   - Read the pixel and line durations from the file header when present.
+   - Measure the times of the scan (pixel, line, frame) from the scanner's markers.
 3. Correlate the stack into a carpet `G(xi, psi, Delta)` — one spatial
    correlation map per frame lag — with options for:
    - ROI selection (`x_range`, `y_range`),
-   - average subtraction mode (`subtract_average` = frame/stack),
+   - what the fluctuations are measured from (**Subtract avg**): the *Mean of the whole
+     stack*, the *Mean of each frame*, which removes slow changes of the brightness, or the
+     *Mean image*, which also removes everything that does not move,
    - inter-frame drift correction (`drift_correction` = first/previous/mean
      frame),
    - the **maximum frame lag** (`max_frame_lag`), and
    - optional FFT centring of the zero lag (`fftshift`).
 4. Build a ChiSurf `DataCurve` whose y-axis is the flattened carpet, with
    uncertainties from the standard error over the frame pairs averaged at each
-   lag. The carpet, the lag grids and the scan timing are stored under
+   lag. The zero lag within a frame has no weight in a fit: there every photon is
+   correlated with itself, which no model describes. The carpet, the lag grids and the scan timing are stored under
    `meta_data['ics']`.
 
 ## The setting that chooses the method
@@ -77,15 +80,17 @@ The timing fields convert carpet lags into lag times through
 `tau = |xi*t_pixel + psi*t_line - Delta*t_frame|`, so they set the physical
 meaning of the whole measurement:
 
-- **Pixel dur (µs)** and **Line dur (ms)** — leave both at `0` to read them from
-  the TTTR header of each file; anything you enter overrides the header and is
-  kept across reads, which is how a wrong or missing scanner tag is corrected.
-  The values a read actually used are reported above the settings. Required for
-  any RICS-region fit.
-- **Frame dur (ms)** — only matters once `max_frame_lag > 0`. Leaving it at `0`
-  estimates it as (lines per frame) × (line time), which is exact only for a
-  scanner without inter-frame dead time.
-- **Pixel size (nm)** — converts lags into distances.
+- **Pixel dur (µs)** and **Line dur (ms)** — leave both at `0` for a photon file: they are
+  then measured from the scanner's markers, and the line time includes the way back of the
+  beam. A value you enter is used instead and is kept for the next files. An image file has
+  no markers: enter both. Left at `0` there, 11.1 µs per pixel and 3.33 ms per line are
+  assumed, and a warning in the log says so. The diffusion coefficient and the velocities are
+  inversely proportional to these times.
+- **Frame dur (ms)** — only matters once `max_frame_lag > 0`. Left at `0` it is measured
+  from the markers too. For an image file, or when you enter a line time, it is (lines per
+  frame) × (line time), without the time between two frames.
+- **Pixel size (nm)** — converts lags into distances. It is not taken from the file; when a
+  photon file names another size, a warning in the log says so.
 
 ## Typical workflow
 
