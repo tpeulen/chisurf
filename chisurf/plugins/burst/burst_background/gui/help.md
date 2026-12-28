@@ -83,8 +83,7 @@ On the command line: `csc burst-background --help`.
 
 ## Problems
 
-- The measurement is too short: the tail holds too few gaps to fit a rate. ChiSurf says so, and nothing is subtracted for this file. Measure longer, or measure a buffer.
-
+- *Background not determined*, followed by the reason, for example too little time between the bursts. The rates in the plot are those of all photons, and they are not subtracted from the bursts. Measure longer or a more dilute sample, or use the rates of a buffer measurement.
 - *E* of donor-only bursts is not zero after the correction, or low-FRET bursts of few photons are shifted: a rate is too high or too low.
 - The rate differs between files of one day: evaporation, drift of the laser, or molecules that stick to the glass. Use the rate of each file for its own bursts.
 

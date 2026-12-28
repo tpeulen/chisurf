@@ -147,7 +147,8 @@ The same from the command line or a script: `csc accurate-fret --help` for the C
 
 ## Problems
 
-- A factor is marked as *Determined by* the optics or a default: the data do not contain the bursts for it. α needs donor-only bursts, δ acceptor-only bursts.
+- *Origin* of a factor says *not identified; retained value* or *optics prior*: the data do not contain the bursts for it, and the line below **Calibrate** names it too. α needs donor-only bursts, δ acceptor-only bursts. A factor that stays at 0 shifts every *E*: measure a sample that has these bursts under the same conditions, and calibrate with it.
+- *Background not determined*: the bursts are used without a background correction. Enter the count rates under **Background**, for example those of a buffer measurement.
 - The doubly labelled bursts do not lie at *S* = 0.5 after the calibration: β or γ is wrong, or the populations overlap. Raise **Min bursts per population**.
 - *E* is reliable, but the distance is not: near *E* = 0 and *E* = 1 a small error of *E* is a large error of the distance.
 
