@@ -249,6 +249,20 @@ def _engine(t: Truth):
     )
 
 
+def _polarised_delays(rng, tau, rho: float, r0: float, g: float, plain) -> np.ndarray:
+    """Delays of the photons that reach the parallel or the perpendicular detector.
+
+    Both detectors together see ``e^(-t/tau) (G (1 + 2 r) + 1 - r)`` with ``r = r0 e^(-t/rho)``, which is
+    not an exponential: a second one, ``1/tau + 1/rho``, takes its share of the photons.
+    """
+    tau = np.broadcast_to(np.asarray(tau, float), plain.shape)
+    fast = tau * rho / (tau + rho)
+    slow_part, fast_part = (g + 1.0) * tau, r0 * (2.0 * g - 1.0) * fast
+    share = np.divide(fast_part, slow_part + fast_part, out=np.zeros(plain.shape), where=tau > 0)
+    unit = np.divide(plain, tau, out=np.zeros(plain.shape), where=tau > 0)
+    return np.where(rng.random(plain.shape) < share, unit * fast, plain)
+
+
 def simulate(t: Truth) -> Photons:
     """The photons of *t* in time order."""
     rng = np.random.default_rng(t.seed + 77)
@@ -282,6 +296,10 @@ def simulate(t: Truth) -> Photons:
     d_emission = (stream == 0) | ((stream == 1) & (origin == 1))
     t_d = rng.exponential(1.0, n) * tau_da
     t_a = rng.exponential(t.tau_a, n)
+    if t.polarised:
+        t_d = np.where(d_emission, _polarised_delays(rng, tau_da, t.rho, t.r0, t.g_green, t_d), t_d)
+        direct = ~d_emission & ~((stream == 1) & (origin == 0))
+        t_a = np.where(direct, _polarised_delays(rng, t.tau_a, t.rho_a, t.r0, t.g_red, t_a), t_a)
     emission = np.where(d_emission, t_d, np.where((stream == 1) & (origin == 0), t_d + t_a, t_a))
     t0 = np.where(stream == 2, t.acceptor_pulse_ns, t.donor_pulse_ns)
     # polarisation from the anisotropy at the emission time
