@@ -9,6 +9,7 @@ container, setup and run then feed Advanced, which has every step.
 from __future__ import annotations
 
 import time
+from pathlib import Path
 
 import pytest
 
@@ -73,7 +74,7 @@ def test_dropping_the_demo_runs_everything_with_no_input(hub):
     assert auto.SELECTION["s_range"] == (0.3, 0.75)
     # Advanced opens on what Simple produced
     hub.set_advanced(True)
-    assert str(hub.context.burst_folder) == model.result.run
+    assert Path(hub.context.burst_folder) == Path(model.result.run)
     hub.select("cleanup")
     drv.draw(2)
     assert hub.children["cleanup"].model.run_path == model.result.run
