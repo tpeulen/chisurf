@@ -154,7 +154,7 @@ def my_callback():
   ChiSurf or use the Code face of section 4.
 - A model can refuse a dataset (`supports_data`); the **Model** list shows only the models that
   accept the selected dataset.
-- An error while the fit is created is shown in the status line and in the **Logging** dock, for
+- An error while the fit is created is shown in the status line and in the **Log** dock, for
   example *Can't instantiate abstract class … '_update_model'* when the method is missing.
 
 ---

@@ -22,7 +22,7 @@ The settings form has three groups: **CSV input**, **Timing** and
 ### Source
 
 Type a filename, use **Browse**, or use **Database** to take a dataset from
-MMFDB. **+ Data** reads the selected source; with no source it opens the file
+MMFDB. **Read** reads the selected source; with no source it opens the file
 picker first.
 
 ### Format, columns and errors
@@ -64,7 +64,7 @@ factor, the rounded shift and any mixing estimates it found.
 1. Choose the source.
 2. Check the format, the skipped and header rows and the columns.
 3. Set the timing and the polarization.
-4. Press **+ Data** and inspect the decay before fitting.
+4. Press **Read** and inspect the decay before fitting.
 
 Headless, with the same settings:
 
@@ -130,7 +130,7 @@ version, revision, date, time, author, company and contents.
 
 **Repetition rate [MHz]** and **Channel width [ns]** are read-only, taken from
 the measurement descriptor of the curve chosen in **Preview curve**; for an
-excitation period $T$ in ns the rate is $1000/T$ MHz. **+ Data** reads *every*
+excitation period $T$ in ns the rate is $1000/T$ MHz. **Read** reads *every*
 curve of the file in order, each with its own time axis — the preview does not
 filter. The shipped `test/data/tcspc/BH_SDT/140507p.sdt` holds three 1024-bin
 curves with 0.019537 ns channels and a 600 ns excitation period (1.667 MHz).
@@ -181,7 +181,7 @@ and **Gaussian sigma [ns]**. **Poisson noise** adds counting noise; an empty
 **Simulate** shows the reader's output on log counts — one decay for VM, both
 channels for VV/VH, with the scaled IRF overlaid for display only. **Add**
 adds exactly that simulation (the same noise realization) to the session
-without simulating again; **+ Data** in the Read data dock simulates afresh.
+without simulating again; **Read** in the Read data dock simulates afresh.
 
 ```python
 from chisurf.core.experiments.tcspc.simulator import TCSPCSimulatorSetup

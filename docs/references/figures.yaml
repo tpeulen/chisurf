@@ -743,8 +743,8 @@ guides/figures/simulation.png:
   recipe: Run `python docs/guides/make_figures.py` from the repository root; this figure is written by
     `fig_simulation()`.
 guides/figures/tcspc_lifetime_editor.png:
-  caption: The TCSPC lifetime model editor. **Convolution** selects the IRF curve and the convolution
-    mode (`per`iodic / `exp` / `full`); **Generic** holds the scatter `sc`, background `bg`, and constant-background
+  caption: The TCSPC lifetime model editor. **Convolution** selects the IRF curve and the
+    **Excitation** (*Periodic*, *Single pulse* or *Full*); **Generic** holds the scatter `sc`, background `bg`, and constant-background
     `tBg` nuisances; **Lifetimes** is an add/remove table of amplitude–lifetime pairs ($x_L$, $\tau_L$)
     with normalization and linking; **Anisotropy** adds the polarised $r(t)$ model.
   kind: screenshot
@@ -1263,10 +1263,10 @@ manual/figures/fcs_datasets_added.png:
   pages:
   - docs/manual/fit_of_a_fcs_curve.md
 manual/figures/fcs_add_analysis.png:
-  caption: 'The Datasets dock with a curve selected, Model Parse-Model and + Analysis.'
+  caption: 'The Datasets dock with a curve selected, Model Parse-Model and Add fit.'
   kind: screenshot
   origin: docs/guides/screenshots/manual_fcs.py::grab_fcs_walkthrough
-  recipe: 'emtk shell (make_app, 1900x1100, private session driven with emtk.testing.Driver; run from the repo root with CHISURF_SETTINGS_DIR=$(mktemp -d) MMFDB_SETTINGS_DIR=$(mktemp -d) IMP_BFF_GPU=off pixi run -e test python docs/guides/screenshots/manual_fcs.py grab_fcs_walkthrough), experiment FCS, file type Seidel Kristine; data: the detector-1 autocorrelation of the three Zeiss Confocor3 A488 measurements in test/data/fcs/confocor3 written as A488_ACF_1..3.cor and read through Read data; Parse-Model fits. State: first curve selected, before + Analysis.'
+  recipe: 'emtk shell (make_app, 1900x1100, private session driven with emtk.testing.Driver; run from the repo root with CHISURF_SETTINGS_DIR=$(mktemp -d) MMFDB_SETTINGS_DIR=$(mktemp -d) IMP_BFF_GPU=off pixi run -e test python docs/guides/screenshots/manual_fcs.py grab_fcs_walkthrough), experiment FCS, file type Seidel Kristine; data: the detector-1 autocorrelation of the three Zeiss Confocor3 A488 measurements in test/data/fcs/confocor3 written as A488_ACF_1..3.cor and read through Read data; Parse-Model fits. State: first curve selected, before Add fit.'
   pages:
   - docs/manual/fit_of_a_fcs_curve.md
 manual/figures/fcs_fit_windows.png:
@@ -1312,7 +1312,7 @@ manual/figures/fcs_first_fit.png:
   pages:
   - docs/manual/fit_of_a_fcs_curve.md
 manual/figures/fcs_fit_range.png:
-  caption: 'Fit range set to points 1-134 (0.4 us to ~100 ms): First/Last in the Fit section and the shaded range in the plot.'
+  caption: 'Fit range set to points 1-134 (0.4 us to ~100 ms): First point/Last point in the Fit section and the shaded range in the plot.'
   kind: screenshot
   origin: docs/guides/screenshots/manual_fcs.py::grab_fcs_walkthrough
   recipe: 'emtk shell (make_app, 1900x1100, private session driven with emtk.testing.Driver; run from the repo root with CHISURF_SETTINGS_DIR=$(mktemp -d) MMFDB_SETTINGS_DIR=$(mktemp -d) IMP_BFF_GPU=off pixi run -e test python docs/guides/screenshots/manual_fcs.py grab_fcs_walkthrough), experiment FCS, file type Seidel Kristine; data: the detector-1 autocorrelation of the three Zeiss Confocor3 A488 measurements in test/data/fcs/confocor3 written as A488_ACF_1..3.cor and read through Read data; Parse-Model fits. State: range set, before refit.'
@@ -1347,14 +1347,14 @@ manual/figures/fcs_linked_parameters.png:
   pages:
   - docs/manual/fit_of_a_fcs_curve.md
 manual/figures/fcs_add_global_fit.png:
-  caption: 'Datasets dock with Model Global fit chosen for the Global Dataset, ready for + Analysis; the three curves tiled, children linked to curve 1 and refitted.'
+  caption: 'Datasets dock with Model Global fit chosen for the Global Dataset, ready for Add fit; the three curves tiled, children linked to curve 1 and refitted.'
   kind: screenshot
   origin: docs/guides/screenshots/manual_fcs.py::grab_fcs_walkthrough
   recipe: 'emtk shell (make_app, 1900x1100, private session driven with emtk.testing.Driver; run from the repo root with CHISURF_SETTINGS_DIR=$(mktemp -d) MMFDB_SETTINGS_DIR=$(mktemp -d) IMP_BFF_GPU=off pixi run -e test python docs/guides/screenshots/manual_fcs.py grab_fcs_walkthrough), experiment FCS, file type Seidel Kristine; data: the detector-1 autocorrelation of the three Zeiss Confocor3 A488 measurements in test/data/fcs/confocor3 written as A488_ACF_1..3.cor and read through Read data; Parse-Model fits. State: children linked and refitted, before adding the global fit.'
   pages:
   - docs/manual/fit_of_a_fcs_curve.md
 manual/figures/fcs_file_menu.png:
-  caption: 'File menu with its Project and Fits sections (Load Fit, Current Fit (Ctrl+Alt+S), All Fits, Close Fit, Close all fits), opened over the converged global fit of the three curves.'
+  caption: 'File menu with its Project and Fits sections (Load Fit…, Save Current Fit… (Ctrl+Alt+S), Save All Fits…, Close Fit, Close All Fits), opened over the converged global fit of the three curves.'
   kind: screenshot
   origin: docs/guides/screenshots/manual_fcs.py::grab_fcs_walkthrough
   recipe: 'emtk shell (make_app, 1900x1100, private session driven with emtk.testing.Driver; run from the repo root with CHISURF_SETTINGS_DIR=$(mktemp -d) MMFDB_SETTINGS_DIR=$(mktemp -d) IMP_BFF_GPU=off pixi run -e test python docs/guides/screenshots/manual_fcs.py grab_fcs_walkthrough), experiment FCS, file type Seidel Kristine; data: the detector-1 autocorrelation of the three Zeiss Confocor3 A488 measurements in test/data/fcs/confocor3 written as A488_ACF_1..3.cor and read through Read data; Parse-Model fits. State: File menu open after the global fit has run.'
@@ -1372,7 +1372,7 @@ manual/figures/fcs_correlator_step.png:
   kind: screenshot
   origin: docs/guides/screenshots/manual_fcs.py::grab_correlator_steps
   recipe: 'FCS workflow (Spectroscopy -> Correlation -> FCS, fcs_correlator make_app) drawn with PilPainter 1200x800 on its simulated two-channel
-    example (Files & Steps -> example, FCS merger on); correlator Ch A 0, Ch B 1, 6 splits, laurence. Rerun: CHISURF_SETTINGS_DIR=$(mktemp
+    example (Files & Steps -> example, FCS merger on); correlator Channels A 0, Channels B 1, 6 splits, laurence. Rerun: CHISURF_SETTINGS_DIR=$(mktemp
     -d) MMFDB_SETTINGS_DIR=$(mktemp -d) PYTHONPATH=modules/chimol:modules/mmfdb/src:modules/chinet:.
     python docs/guides/screenshots/manual_fcs.py grab_correlator_steps'
   pages:
@@ -1382,7 +1382,7 @@ manual/figures/fcs_merger_step.png:
   kind: screenshot
   origin: docs/guides/screenshots/manual_fcs.py::grab_correlator_steps
   recipe: 'FCS workflow (Spectroscopy -> Correlation -> FCS, fcs_correlator make_app) drawn with PilPainter 1200x800 on its simulated two-channel
-    example (Files & Steps -> example, FCS merger on); correlator Ch A 0, Ch B 1, 6 splits, laurence. Rerun: CHISURF_SETTINGS_DIR=$(mktemp
+    example (Files & Steps -> example, FCS merger on); correlator Channels A 0, Channels B 1, 6 splits, laurence. Rerun: CHISURF_SETTINGS_DIR=$(mktemp
     -d) MMFDB_SETTINGS_DIR=$(mktemp -d) PYTHONPATH=modules/chimol:modules/mmfdb/src:modules/chinet:.
     python docs/guides/screenshots/manual_fcs.py grab_correlator_steps'
   pages:
@@ -1677,7 +1677,7 @@ manual/figures/manual_corrections.png:
     scratch settings, 1500x950); IBH sample from test/data/tcspc/ibh_sample read through the Read data dock (TXT/CSV, dt 0.0141);
     As manual_convolution, whitelight.txt picked as Lin. table; Corrections box.
 manual/figures/manual_fit_controller.png:
-  caption: 'The Fit box: Fit, MCTS, Sample, settings, auto range, attach dataset, Local first, Dataset, Result, First/Last.'
+  caption: 'The Fit box: Fit, Search model, Sample…, Settings…, Auto range, Change data…, Fit each dataset first, Dataset, Result, First point/Last point.'
   kind: screenshot
   origin: docs/guides/screenshots/manual_fitting.py::shot_fit_controller
   pages:
@@ -1696,7 +1696,7 @@ manual/figures/manual_parameter_table.png:
     session, scratch settings, 1500x950); IBH sample from test/data/tcspc/ibh_sample read through the Read data dock (TXT/CSV,
     dt 0.0141); Convolution box with the right-click link menu open on the ts row.
 manual/figures/manual_scoring_range.png:
-  caption: The scoring range as First/Last in the Fit box and as the shaded region on the Fit plot.
+  caption: The scoring range as First point/Last point in the Fit box and as the shaded region on the Fit plot.
   kind: screenshot
   origin: docs/guides/screenshots/manual_fitting.py::shot_scoring_range
   pages:
@@ -3656,7 +3656,7 @@ reference/file_formats/figures/structure_reader_native.png:
   recipe: >-
     Offscreen, construct the shipped Modelling reader (chisurf.core.experiments.modelling.reader.StructureReader)
     with filename test/data/atomic_coordinates/pdb_files/148l.pdb, draw its structure.view.json settings
-    form with emtk at 760x380, press + Data so Atoms/Residues fill (1300/164), and grab the form.
+    form with emtk at 760x380, press Read so Atoms/Residues fill (1300/164), and grab the form.
   pages:
   - docs/reference/file_formats/structure_files.md
 reference/file_formats/figures/tcspc_csv_native.png:

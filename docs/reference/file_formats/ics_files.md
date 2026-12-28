@@ -30,7 +30,10 @@ The reader supports two main input types:
 
 In the **Read data** dock choose **Experiment** `Image correlation` and
 **File type** `Image correlation (RICS/STICS/TICS/iMSD)`, then read a TTTR file
-(e.g. `*.ptu`) or a TIFF stack (`*.tif`, `*.tiff`) with **+ Data**.
+(e.g. `*.ptu`) or a TIFF stack (`*.tif`, `*.tiff`) with **Read**. A photon file that is already
+listed in **Datasets** is read from there: right-click its row and choose **Read as… → Image
+correlation · Image correlation (RICS/STICS/TICS/iMSD)**. A window opens with the settings of the
+reader.
 
 The reader:
 

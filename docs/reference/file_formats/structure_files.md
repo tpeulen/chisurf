@@ -14,7 +14,7 @@ filename into **PDB file** or use **Browse**. The reader imports one file.
 
 ![The structure reader's settings after reading 148L: 1300 atoms, 164 residues](figures/structure_reader_native.png)
 
-Press **+ Data** to read the selected file. **Atoms** and **Residues** describe
+Press **Read** to read the selected file. **Atoms** and **Residues** describe
 the last structure read; selecting another file clears them until it is read.
 The shipped 148L example has 1,300 atoms and 164 residues.
 

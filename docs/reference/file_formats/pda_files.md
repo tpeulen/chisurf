@@ -29,7 +29,7 @@ Two further file types read three-colour data without a TTTR file:
 ## Reader setup
 
 In the **Read data** dock choose **Experiment** `PDA` and **File type**
-`PTU/HT3/SPC`, add the files and press **+ Data**. Three things decide which
+`PTU/HT3/SPC`, add the files and press **Read**. Three things decide which
 photons become a histogram:
 
 - **the detector rows** — one routing-channel group per colour (defaults `0,3`
