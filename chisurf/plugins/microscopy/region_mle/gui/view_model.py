@@ -69,7 +69,8 @@ class RegionMleViewModel(SetupDetectorMixin, MleObserverMixin):
     # ── shared-setup hook (Imaging Tools aggregator) ──
     @property
     def _fit_window(self) -> tuple[int, int]:
-        return tuple(self.settings.micro_time_range)
+        start, stop = self.settings.micro_time_range
+        return start, stop
 
     @_fit_window.setter
     def _fit_window(self, window: tuple[int, int]) -> None:

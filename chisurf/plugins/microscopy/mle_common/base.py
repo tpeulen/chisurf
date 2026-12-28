@@ -73,6 +73,13 @@ class SetupDetectorMixin:
     _calibration: typing.Mapping | None = None
     #: Fit window taken over, in the channels of the file.
     _file_window: tuple[int, int] | None = None
+    _fit_window: typing.Any
+    settings: typing.Any
+    if typing.TYPE_CHECKING:
+
+        def notify(self, event: str = "changed") -> None: ...
+        def _use_detector(self, setup) -> None: ...
+        def _use_calibration(self, values: typing.Mapping) -> None: ...
 
     def detector_names(self) -> list[str]:
         """The detectors of the setup that have a channel."""
@@ -158,12 +165,11 @@ class SetupDetectorMixin:
 
     @micro_time_binning.setter
     def micro_time_binning(self, value) -> None:
-        taken_over = self._file_window is not None and (
-            tuple(self._fit_window) == self._binned(self._file_window)
-        )
+        window = self._file_window
+        taken_over = window is not None and tuple(self._fit_window) == self._binned(window)
         self.settings.micro_time_binning = int(value)
-        if taken_over:
-            self._fit_window = self._binned(self._file_window)
+        if window is not None and taken_over:
+            self._fit_window = self._binned(window)
 
 
 def check_fit_window(start: int, stop: int, binning: int, n_channels: int) -> None:
