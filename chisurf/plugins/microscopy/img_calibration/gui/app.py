@@ -86,9 +86,10 @@ class CalibrationApp(TourTarget, ImApp):
             wait_for_controls=True,
         )
         self.form.on_used = self.tour.notify_used
-        self.inputs["source"].workspace_input_on_used = lambda _k: self.tour.notify_used(
-            "open_source"
-        )
+        for name, key in (("source", "open_source"), ("irf", "add_irf")):
+            self.inputs[name].workspace_input_on_used = lambda _k, key=key: self.tour.notify_used(
+                key
+            )
         self.docks = DockManager(Split("h", 0.32, Region("controls"), Region("plot")))
         self.docks.add_window(
             "controls", label("Calibration"), self.controls, dock="controls", closable=False

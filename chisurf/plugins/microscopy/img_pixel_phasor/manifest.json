@@ -279,7 +279,8 @@
         "key": "file",
         "representations": [
           "photons"
-        ]
+        ],
+        "example": "chisurf.plugins.microscopy.example_data:lifetime_scan"
       }
     },
     {
@@ -298,7 +299,8 @@
         "key": "irf",
         "representations": [
           "photons"
-        ]
+        ],
+        "example": "chisurf.plugins.microscopy.example_data:instrument_response"
       }
     }
   ]

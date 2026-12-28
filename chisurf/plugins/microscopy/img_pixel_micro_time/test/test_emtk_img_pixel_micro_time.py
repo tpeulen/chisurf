@@ -327,8 +327,10 @@ def test_the_tour_is_walked_to_the_end_with_the_user_operating_each_highlighted_
         C.save_in_dialog(drv, "walk.imaging.h5")
 
     C.tour_is_walked_to_the_end_with_the_user_operating_each_highlighted_control(
-        app, drv, stream, {"file": choose, "run": lambda: drv.click("run_maps"), "saved": hdf5}
+        app, drv, stream, {"workspace_input_rows": choose, "run": lambda: drv.click("run_maps")}
     )
+    hdf5()  # the last step shows where the maps are saved; the user decides
+    drv.settle()
     assert (out / "walk.imaging.h5").exists() and app.model._columns
 
 

@@ -7,7 +7,7 @@
         "name": "Intensity image"
       },
       "await": {
-        "hint": "Pick your intensity map in the <b>Intensity map</b> Input section (drop the file on the ChiSurf window to add it to the workspace)."
+        "hint": "Press <b>Load example</b> under <b>Intensity map</b>, or pick your own map there."
       }
     },
     {
@@ -17,7 +17,7 @@
         "name": "Add lifetime maps"
       },
       "await": {
-        "hint": "Pick at least one lifetime map in the <b>Lifetime maps</b> Input section and press <b>Use selected</b>."
+        "hint": "Press <b>Load example</b> under <b>Lifetime maps</b>, or select your own maps and press <b>Use selected</b>."
       }
     },
     {
@@ -39,12 +39,9 @@
     },
     {
       "title": "Export photons",
-      "text": "Choose an output format and save. PTO embeds reconstructed intensity; NPZ saves photon arrays. The tool also writes an intensity TIFF.",
+      "text": "Choose an output format and press <b>Save photon stream</b>. PTO embeds the reconstructed intensity; NPZ saves the photon arrays. The tool also writes an intensity TIFF.",
       "target": {
         "name": "Save photon stream"
-      },
-      "await": {
-        "hint": "Press Save photon stream."
       }
     }
   ]

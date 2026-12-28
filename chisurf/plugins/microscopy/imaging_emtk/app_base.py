@@ -330,6 +330,8 @@ class ImagingToolApp(ImApp):
         rect = named.form.rects.get("workspace_input_rows")
         if rect is not None:
             self.item_rects[f"input_{name}"] = rect
+            if name == next(iter(self.inputs)):  # the same target name as in every other tool
+                self.item_rects["workspace_input_rows"] = rect
             # Guide steps written for the buttons this section replaced point at it.
             for action, target in self.INPUT_ACTIONS.items():
                 if target == name:
@@ -337,6 +339,8 @@ class ImagingToolApp(ImApp):
 
     def _input_used(self, name: str) -> None:
         self.tour.notify_used(f"input_{name}")
+        if name == next(iter(self.inputs)):
+            self.tour.notify_used("workspace_input_rows")
         for action, target in self.INPUT_ACTIONS.items():
             if target == name:
                 self.tour.notify_used(action)
