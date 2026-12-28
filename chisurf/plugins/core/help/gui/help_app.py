@@ -2136,6 +2136,7 @@ class HelpGui:
                         if im.selectable(f"{tr(program_links.caption(rest))}##{rest}"):
                             follow(rest)
                             im.close_current_popup()
+                        im.set_item_tooltip(program_links.describe(rest, tr))
                     im.end_popup()
                 break
             if im.small_button(f"{label}##{link}"):
