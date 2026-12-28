@@ -185,7 +185,7 @@ class DriftViewModel:
                 self.filename,
                 self.channel,
                 shifts=self._result.shifts,
-                mode=self.mode,
+                mode=self._result.mode,  # as in the projection on screen
             )
             written["stack"] = _core.write_stack_tiff(data, stack_path)
         return written

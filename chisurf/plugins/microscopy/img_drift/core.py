@@ -57,6 +57,8 @@ class DriftResult:
         ``'image'`` for TIFF-like sources, ``'tttr'`` for photon streams.
     source : str
         The file the stack came from.
+    mode : str
+        How ``after`` was shifted: ``'wrap'`` or ``'constant'``.
     """
 
     shifts: np.ndarray
@@ -65,6 +67,7 @@ class DriftResult:
     channel_names: list[str]
     kind: str = "image"
     source: str = ""
+    mode: str = "wrap"
 
     @property
     def n_frames(self) -> int:
@@ -157,6 +160,7 @@ def measure_drift(
         channel_names=list(stack.channel_names),
         kind=stack.kind,
         source=str(filename),
+        mode=mode,
     )
 
 
