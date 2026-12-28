@@ -3,6 +3,7 @@
 import time
 
 import numpy as np
+import pytest
 
 from chisurf.plugins.core.acq.gui import video_panel
 from chisurf.plugins.core.acq.gui.record_app import RecordApp, RecordModel
@@ -10,7 +11,10 @@ from chisurf.plugins.core.acq.live.video import VideoFrame
 from chisurf.plugins.microscopy.imaging_emtk.testing import Driver
 
 
-def test_restored_camera_connects_once_after_settings_are_loaded(tmp_path, monkeypatch):
+@pytest.mark.parametrize("default", ["", "0"])
+def test_restored_camera_connects_once_after_settings_are_loaded(tmp_path, monkeypatch, default):
+    """Also where a camera is opened without a saved one: the saved one replaces it."""
+    monkeypatch.setattr(video_panel, "default_camera", lambda: default)
     opened = []
 
     class Source:
@@ -47,6 +51,7 @@ def test_restored_camera_connects_once_after_settings_are_loaded(tmp_path, monke
 
 
 def test_camera_empty_surface_and_context_menu(tmp_path, monkeypatch):
+    monkeypatch.setattr(video_panel, "default_camera", lambda: "")
     monkeypatch.setattr(
         video_panel,
         "source_for",
