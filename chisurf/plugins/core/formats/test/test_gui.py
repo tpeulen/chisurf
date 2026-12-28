@@ -42,12 +42,14 @@ def test_drop_map_write(tmp_path):
     app = create_app()
     draw(app)
     m = app.model
+    assert not any(m.enabled(name) for name in ("write", "recut", "clear", "read_info_file"))
     m.info_path = str(info)
     m.read_info_file()
     assert m.setup["detectors"]["G|G"]["chs"] == [1, 0]
     assert [c["label"] for c in m.channel_choices()][1:3] == ["G|G · ch 1 · VV", "G|G · ch 0 · VH"]
     m.layout, m.dx = "halves", 0.064
     assert app.add_paths([str(f)]) and [r["stated"] for r in m.rows] == ["VV", "VH"]
+    assert m.enabled("write") and m.enabled("read_info_file")
     draw(app)
     m.edited(m.rows[0], "channel", "G|G/0")
     assert m.rows[0]["check"] == "stated VV, but the channel's position in the detector makes it VH"

@@ -237,6 +237,9 @@ def test_the_demo_button_loads_a_generated_trace_and_a_fit_recovers_its_three_st
     m = demo.app.model
     assert m._labels == ["Demo: generated 3-state trace"] and m._traces[0].shape == (1500, 2)
     assert "Demo trace loaded" in m.status
+    # listed like a file: the table stayed empty beside "1 trace(s) loaded"
+    assert m.file_rows() == [{"file": "Demo: generated 3-state trace", "path": ""}]
+    assert any("Demo: generated" in t[5] for t in demo.draw().texts)
     m.n_states = 3
     m = fit(demo)
     means = sorted(float(np.sum(s.mean)) for s in m.fit.summaries)

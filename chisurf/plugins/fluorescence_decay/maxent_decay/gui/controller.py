@@ -11,6 +11,10 @@ import tempfile
 import threading
 from pathlib import Path
 
+from emtk.i18n import tr
+
+from chisurf.core.support.messages import plain_message
+
 
 class MEMJobs:
     def __init__(self, model):
@@ -20,6 +24,7 @@ class MEMJobs:
         self.snapshot = None
         self.progress = (0, 0)
         self.output = []
+        self.cancelled = False
         self._queue = queue.Queue()
         self._workspace = None
         self._result_path = None
@@ -40,6 +45,7 @@ class MEMJobs:
         self.kind = kind
         self.progress = (0, 0)
         self.output = []
+        self.cancelled = False
         self._queue = queue.Queue()
         self._workspace = tempfile.TemporaryDirectory(prefix="chisurf-mem-")
         request = Path(self._workspace.name) / "request.pkl"
@@ -66,7 +72,13 @@ class MEMJobs:
             stderr=subprocess.STDOUT,
             text=True,
             bufsize=1,
-            env={**os.environ, "PYTHONUNBUFFERED": "1", "MPLBACKEND": "Agg"},
+            env={
+                **os.environ,
+                "PYTHONUNBUFFERED": "1",
+                "MPLBACKEND": "Agg",
+                # The window shows the last line printed: a library's import warning says nothing there.
+                "PYTHONWARNINGS": "ignore",
+            },
         )
         process = self.process
 
@@ -127,13 +139,25 @@ class MEMJobs:
         else:
             while not self._queue.empty():
                 self.output.append(self._queue.get_nowait())
-            self.model.status = f"{self.kind} failed or was cancelled (exit {process.returncode})."
+            self.model.status = self._not_finished(process.returncode)
         self._workspace.cleanup()
         self._workspace = None
         return True
 
+    def _not_finished(self, code):
+        """Why there is no result: stopped by the user, or what the worker said last."""
+        step = {"run": tr("MEM"), "lcurve": tr("L-curve"), "sample": tr("Sampling")}[self.kind]
+        if self.cancelled:
+            return tr("{step} cancelled. Previous results kept.").format(step=step)
+        said = next((line for line in reversed(self.output) if line.strip()), "")
+        reason = (
+            plain_message(said) if said else tr("the process ended with code {n}").format(n=code)
+        )
+        return tr("{step} failed: {reason}").format(step=step, reason=reason)
+
     def cancel(self):
         if self.process is not None and self.process.poll() is None:
+            self.cancelled = True
             self.process.terminate()
             try:
                 self.process.wait(timeout=2)

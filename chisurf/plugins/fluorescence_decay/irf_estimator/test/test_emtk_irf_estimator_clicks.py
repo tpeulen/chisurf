@@ -730,7 +730,7 @@ def test_draws_empty_and_populated_with_every_control_inside_its_dock(size):
     try:
         strings = _draw(app, size).strings
         assert {"🔮  Estimate IRF", "Time axis: Not available", "N/A"} <= set(strings)
-        assert any("workspace" in s for s in strings)  # the Input section says how data gets in
+        assert "Add data" in " ".join(strings)  # the Input section says how data gets in
         _receive(app, DECAY)
         app.model.rl_iterations = 20
         app.start_estimate()

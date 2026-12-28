@@ -186,7 +186,7 @@ class AlexApp(TourTarget, ImApp):
             return self.model.has_data and not self.preview_job.running
         if name == "remove_selected":
             return self.selected_path in self.model.batch_files
-        if name == "clear_queue":
+        if name in ("clear_queue", "run_batch"):
             return bool(self.model.batch_files)
         return True
 

@@ -296,7 +296,9 @@ class HmmViewModel:
         return True
 
     def file_rows(self) -> list[dict]:
-        """One record per selected trace file."""
+        """One record per selected trace file; a trace that is no file (the example) by its label."""
+        if not self.files:
+            return [{"file": row["trace"], "path": ""} for row in self.trace_rows()]
         return [{"file": pathlib.Path(p).name, "path": p} for p in self.files]
 
     def select_file(self, record=None) -> None:
