@@ -311,6 +311,11 @@ $n_y/2$ (rounded down). In a map of 64 × 64 pixels it is at column 32 and
 row 32, so the lags up to ±10 pixels are the columns 22 to 42 and the rows 22
 to 42.
 
+The yellow box on **Residuals 2D** is the same rectangle: drag one of its
+edges and let go, and exactly the lags inside it are fitted. The opposite edge
+follows, so that the box stays symmetric about the zero lag; the fields in
+**Analysis** show the new rectangle, and a saved project opens with it.
+
 Far lags have few pixel pairs and larger error bars, but their errors are
 correlated with each other, which a fit point by point does not know. How much
 this costs depends on how fast the particles are. Six simulated stacks each

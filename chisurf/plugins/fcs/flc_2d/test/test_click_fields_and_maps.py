@@ -117,10 +117,13 @@ def test_sim_run_and_the_inversion_settings_shape_the_result(app_driver):
     assert len(lifetime["tau"]) == 24
     assert lifetime["tau"][0] == pytest.approx(0.5) and lifetime["tau"][-1] == pytest.approx(6.0)
     assert model.spectrum_image().shape == (24, 24)
-    assert model.status_text.startswith("Resolved lifetimes: tau =")
+    # 30 s of photons are enough for the exchange too: 1/(30 + 10) s = 25 ms
+    assert model.status_text.startswith("tau =") and "relaxation" in model.status_text
+    relaxation_ms = float(model.status_text.split("relaxation ")[1].split(" ms")[0])
+    assert relaxation_ms == pytest.approx(25.0, rel=0.25)
     assert model.status_text in shown(driver)
     # the status line names the resolved lifetimes, inside the typed grid; the dominant one is the 3 ns species
-    resolved = [float(v) for v in model.status_text.split("tau =")[1].replace("ns", "").split(",")]
+    resolved = [float(v) for v in model.status_text.split("tau =")[1].split(" ns")[0].split(",")]
     assert resolved and all(0.5 <= tau <= 6.0 for tau in resolved), model.status_text
     assert resolved[-1] == pytest.approx(3.0, rel=0.2)
     first_residual = float(np.abs(model.residual_image()).sum())

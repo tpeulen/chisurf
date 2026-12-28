@@ -637,13 +637,16 @@ other seeds: whole map 1.83 ± 0.48 (stated 0.41), ±10 pixels 2.00 ± 0.15 (0.1
 okf page `pipelines-analysis.md` has 1.96 ± 0.46, 0.44 for the same row). The fit of a 64 × 64
 map shows *30 parts* for 60 frames and the range `[22, 42, 22, 42]` for ±10 pixels.
 
-**The box in the lag map is not the rectangle of the four fields** (found 28 Dec, reported, not
-repaired here; `check_ics_box.py`). Dragging the box of the plot
-(`chisurf/emtk/fit_pages/pages/residual_image.py`, `_on_roi_changed`) sets `fit.fit_range` to the
-smallest and largest index of the fitted vector under it: a strip of the flattened carpet. A box
-over 5 × 4 lags of a carpet of 3 frame lags (60 lags under it) leaves 55 points in the fit, all in
-frame lag 0, 36 of them outside the box; the fields then show columns 0 to 16, rows 0 to 3. The
-page describes the fields only.
+**The box in the lag map is the rectangle of the four fields** since the repair of 28 Dec
+(`chisurf/emtk/fit_pages/pages/residual_image.py`, `_on_roi_changed`;
+`chisurf/core/models/grid_images.py`, `set_grid_range`; `test/gui/test_fit_box_on_a_map.py`).
+Before, the dragged box set the smallest and largest index of the fitted vector under it, a strip
+of the carpet in one frame lag (`check_ics_box.py`: a box over 5 × 4 lags of 3 frame lags left 55
+points, 36 of them outside the box). Now the box is the fit's mask in every frame lag, the fields
+of **Analysis** follow it, and a saved project opens with it. `concepts/image_correlation.md`
+("The lags that are fitted") and guide 57 (the plot tabs) say so; both sentences were read against
+the code and the tests. For an MFD fit the rows of the grid are the proximity ratio and the
+columns the micro-time (`test/gui/test_mfd_surface.py`).
 
 **Image resolution (FRC).** `check_frc_window.py` (8 pairs of halves each, with the window of the
 program and with `frc._tapered` replaced by the identity): the numbers of the section *The border
@@ -665,8 +668,12 @@ Three things found on the way, for whoever writes the next burst guide:
 - **Cleanup keep** is 1 for every burst that passes the fences, also outside the S range (328
   of 491 in the example; 327 of them in the S range). The cleaned population is keep and
   selected together; `concepts/burst_cleanup.md` says so now.
-- Static bursts above the mean shot-noise line are not half of all: 12 to 25 % with three
-  slices, about 40 % with thirty (simulation), 35 % on `m000.spc`.
+- Static bursts above the mean shot-noise line: the share depends on how the SD is taken.
+  BVA divides by the number of slices k (`ddof: 0` in `variance_analyses.yaml`): 10 to 25 % with
+  three slices, about 40 % with thirty (binomial simulation, five photons per slice, p from 0.1
+  to 0.9), 35 % on `m000.spc`. SVA and AVA divide by k - 1: 37 to 54 % with three slices, about
+  47 % with thirty (ten photons per slice). `burst_variance()` itself defaults to k - 1; a check
+  of BVA must pass `ddof=0`, or it reads "about half".
 
 # The built site and the help viewer
 
@@ -780,7 +787,7 @@ Each of these belongs to another area; the place is given so that it can be take
 | `chisurf/core/models/views/tcspc_fret_acceptor_density.view.json` | the description of **Dimensionality** said the three cases "are distinguishable in the fit": only with the donor's lifetime fixed (numbers on `concepts/acceptor_density.md`). The description of the table said "R0 and tauD0 … define C0": only R0 does. Reported 28 Dec; both texts are replaced in release-merge. That the donor's lifetime is free at first is on the owner's list |
 | `chisurf/plugins/burst/burst_analysis/sample_session.py`, `_polarised` | the example's sample came back with 3.14 ns for a simulated 3.0 ns; repaired in 9843d7a6d, see "Guides" |
 | `chisurf/plugins/microscopy/imaging_tools/gui/app.py` line 267 | the text "Native migration pending for this tool." is shown to the user |
-| `chisurf/emtk/fit_pages/pages/residual_image.py`, `_on_roi_changed` | the box dragged in the lag map of an image correlation sets a strip of the flattened carpet, not the rectangle it shows, and only in the frame lag that is shown; see "Guides", image correlation |
+| `chisurf/emtk/fit_pages/pages/residual_image.py`, `_on_roi_changed` | the box dragged in the lag map of an image correlation set a strip of the carpet, not the rectangle it shows; repaired on 28 Dec (the box is the fit's mask in every frame lag), see "Guides", image correlation |
 | `chisurf/plugins/fluorescence_decay/maxent_decay/gui/model.py`, `result_notes` | says "The ± of a single peak is up to 2.5 times too large"; `concepts/maximum_entropy.md` has 0.8 to 1.3 times the scatter for a peak's mean and share, and 60 draws of the example gave 0.8 (mean of peak 1), 1.1 (share) and 1.4 (mean of peak 2). Where the 2.5 comes from is not written down |
 | `chisurf/core/fluorescence/burst/gopich_szabo.py`, `fit` | `fix_efficiencies=True` without `initial_efficiencies` still holds an even spread from 0.2 to 0.8 for a script (the docstring says so); the window and the command line refuse it since 696543b42 |
 | `docs/guides/figures/precision_workspace.png` | taken before the noise estimate of the engine was corrected: the status line reads 3.6 % and 1.5x now (3.3 % and 1.4× in the old picture); take it again with the window pictures |

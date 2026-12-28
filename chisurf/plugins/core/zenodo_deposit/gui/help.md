@@ -25,7 +25,7 @@ The files of the measurements and calibrations, and the description of the recor
 
 The metadata is reviewed like any folder: approve the item *Zenodo metadata*. Any later edit voids that approval -- the upload carries only metadata you approved.
 
-**Advanced · Build from a project script** is for projects whose records a script generates from a config (T4L): pick the config, *Build record*; it links the raw data, writes the burst-analysis containers, generates and validates `metadata.cif` and scans the record. A record built this way takes its Zenodo metadata from the config -- edit it there, not in the form.
+**Advanced · Build from a project script** is for projects whose records a script generates from a config: pick the config, *Build record*; it links the raw data, writes the burst-analysis containers, generates and validates `metadata.cif` and scans the record. A record built this way takes its Zenodo metadata from the config -- edit it there, not in the form.
 
 ## Records
 

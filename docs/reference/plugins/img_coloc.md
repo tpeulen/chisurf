@@ -134,9 +134,11 @@ Switch on **Paint ROI** (and **Erase** to take pixels back), paint with the brus
 ## Command line
 
 ```
-img-coloc IMAGE.ptu -a green -b red --auto-background --costes-threshold \
-          --costes-test --ccf-shift 12 --json
+csc img-coloc IMAGE.ptu -a ch0 -b ch1 --auto-background --costes-threshold \
+              --costes-test --ccf-shift 12 --json
 ```
+
+The command reads the raw detector channels: `ch0`, `ch1`, … are the routing channels of the file; an index (`-a 0 -b 1`) counts them in this order.
 
 ## Problems
 

@@ -40,15 +40,15 @@ column.
   onto them. **From ndX**: *Send selection to → TCSPC decay* (or *Save → Burst IDs → Compute microtime
   histogram*) opens this tool on only the gated bursts and waits: set up the histogram, then **Compute**; the status
   line names the gate.
-- **Detector and channels** — the detector chooses the interleaved routing channels (parallel, perpendicular, ...) and
-  the G-factor; *Parallel* / *Perpendicular* can be edited. Switching *Polarization resolved* merges or splits the current
+- **Detector and channels** — the detector chooses the interleaved routing channels (VV, VH, ...) and
+  the G-factor; **VV** and **VH** can be edited. Switching *Polarization resolved* merges or splits the current
   ordered routes and synchronizes the working detector definition, retaining the time step, G-factor and shifts.
   Without polarization resolution the export contains one selected stream, with no VH photons appended.
 - **Reading and gates** — *Excitation window* applies a half-open micro-time window `[start, stop)` (the setup's windows and gates), *Binning* groups adjacent bins.
-- **Time step, G-factor and shifts** — *dt* is read from the file header (typing a value keeps it); a µs-ALEX
-  container whose micro time is the folded alternation phase counts macro ticks, so *dt* is the macro-time tick
+- **Time step, G-factor and shifts** — **Channel width (ns)** is read from the file header (typing a value keeps it); a µs-ALEX
+  container whose micro time is the folded alternation phase counts macro ticks, so the channel width is the macro-time tick
   (12.5 ns) even where its header still says 1 s; the shifts pad or
-  clip the VV / VH histogram (the photon Micro-time Shifter instead wraps modulo the TAC period).
+  clip the VV / VH histogram (the [Microtime Shifter](chisurf:tool/microtime_shifter) instead wraps the photons modulo the TAC period).
 
 ## Detector definition (tab 2)
 

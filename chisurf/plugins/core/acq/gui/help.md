@@ -82,7 +82,7 @@ process control as brightness per µW (brightness scales with power, so only tha
 across days, below saturation); **At your power** -- the same dyes at the power you measure your
 samples with, kept with that power for the day's analysis, due again when the power changes.
 
-**Maintenance** mode (formerly Calibration) measures the instrument's reference samples, IRF,
+**Maintenance** mode measures the instrument's reference samples, IRF,
 dark counts, buffer, uncorrelated light (the LUT of a Becker & Hickl card), dyes, crosstalk;
 each run keeps all its numbers. The process control follows every one of them: each IRF per
 detector and PIE window (GG, GR, RG, RR), each detector's dark rate, the LUT deviation,
@@ -312,7 +312,7 @@ module (SOM 828 sequencer) is not driven yet.
 The **simulated laser** has a **Program** instead (head on/off, intensity, pulsed; the oscillator
 *Divider*; the *Sequencer*'s pulses, outputs and sync per output) that reaches it only with
 **Apply**; light needs **Emission on** after that, and any edit switches the outputs off until the
-next Apply. One laser button: red **Laser off** while the laser emits (always there, never fails), green **Laser on** otherwise (once a program is applied). **Laser off** stops only the laser heads: the oscillator outputs that trigger them are disabled, so a driver's pass-through sync (which may trigger another laser) stops with its head while the oscillator's sync to the TCSPC unit keeps running; **Laser on** restarts exactly those heads (*Settings → Lasers*, on by default; off, or a laser without a drivable oscillator, uses the soft lock, which also stops the sync). PhAcq's own safety stops always use the soft lock. **Start** switches the laser on (its program applied first) in every mode; the end of a run closes the excitation shutter and, in Standard, switches the laser off -- the other modes leave it on (Maintenance aligns with it between runs). Closing the window closes the laser.
+next Apply. One laser button: red **Laser off** while the laser emits (always there, never fails), green **Laser on** otherwise (once a program is applied). **Laser off** stops only the laser heads: the oscillator outputs that trigger them are disabled, so a driver's pass-through sync (which may trigger another laser) stops with its head while the oscillator's sync to the TCSPC unit keeps running; **Laser on** restarts exactly those heads (*Settings → Lasers*, on by default; off, or a laser without a drivable oscillator, uses the soft lock, which also stops the sync). The tool's own safety stops always use the soft lock. **Start** switches the laser on (its program applied first) in every mode; the end of a run closes the excitation shutter and, in Standard, switches the laser off -- the other modes leave it on (Maintenance aligns with it between runs). Closing the window closes the laser.
 
 **Windows from laser** turns the applied program into the Experiment setup's micro-time windows: one
 window per enabled excitation, shifted by the sync offset (two give *prompt* and *delayed*: PIE).
@@ -334,7 +334,7 @@ unit it was for -- so its thresholds never silence the unit that is attached.
 
 ## Test mode: adjust the instrument
 
-**User mode: Instrument setup** -- beside Standard, Advanced and Calibration -- is for setting the
+**User mode: Instrument setup** -- beside Standard, Advanced and Maintenance -- is for setting the
 instrument up, as SymPhoTime's *Test*: every control Advanced shows, and a run analyses the
 photons as they come and writes nothing. The decays show the last **Integration time** (Run
 section; 0 = the whole test run), and in FCS the correlation is computed per integration time,
@@ -342,7 +342,7 @@ the last completed one shown while the next builds. A device setting edited duri
 a threshold, an edge, a channel offset, the binning -- restarts the run with it at once, so the
 decays and the count rates show the new setting from a clean slate. A recording never takes an
 edit while it runs; it is sent at the next Start. Standard and Advanced switch at any time, also
-during a run; Instrument setup and Calibration change what a run is, so a run must end before
+during a run; Instrument setup and Maintenance change what a run is, so a run must end before
 entering or leaving them.
 
 The **Decays** dock draws the time after the sync in ns. **Every detector input** (on by default)

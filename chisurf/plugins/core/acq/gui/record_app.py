@@ -4391,7 +4391,7 @@ class RecordApp(ImApp):
                 self.form.rects["bar_ui_mode"] = im.get_item_rect()
                 im.set_item_tooltip(
                     tr(
-                        "User mode: Standard (routine measurements, daily references), Advanced (full hardware & settings), Instrument setup (nothing stored), Calibration (reference samples)."
+                        "User mode: Standard (routine measurements, daily references), Advanced (full hardware & settings), Instrument setup (nothing stored), Maintenance (reference samples)."
                     )
                 )
             im.same_line()

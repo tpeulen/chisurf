@@ -656,6 +656,16 @@ def test_the_example_config_is_edited_and_saved_as_a_new_config(model, tmp_path)
     assert "exists already" in model.config_status  # another config is never overwritten
 
 
+def test_the_example_config_names_no_person_and_no_server(model):
+    """It is saved and uploaded by its readers: real creators would be published with their data."""
+    model.show_example()
+    example = json.loads(model.config_edit)
+    assert [c["name"] for c in example["zenodo"]["creators"]] == ["Family name, Given name"]
+    assert "Replace the creators" in example["zenodo"]["notes"]
+    servers = [unit["server"] for unit in example["units"]]
+    assert servers and all(s.startswith("/path/on/your/server/") for s in servers)
+
+
 def test_an_experiment_of_the_local_mmfdb_is_added_as_a_measurement(model, tmp_path):
     raw = tmp_path / "lab" / "148L_tcspc_001.ptu"
     raw.parent.mkdir()

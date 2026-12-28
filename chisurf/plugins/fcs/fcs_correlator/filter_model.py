@@ -20,37 +20,9 @@ import numpy as np
 
 from chisurf.core.dataspec import load_view_spec
 
+from .correlator_model import parse_channels, parse_microtime_ranges
+
 _GUI_DIR = pathlib.Path(__file__).resolve().parent
-
-
-def _parse_int_list(s: str) -> list[int]:
-    if not s:
-        return []
-    out: list[int] = []
-    for tok in str(s).replace(",", " ").split():
-        try:
-            out.append(int(tok))
-        except ValueError:
-            continue
-    return out
-
-
-def _parse_ranges(s: str) -> list[tuple[int, int]]:
-    if not s:
-        return []
-    ranges: list[tuple[int, int]] = []
-    for seg in str(s).replace(",", ";").split(";"):
-        seg = seg.strip()
-        if not seg:
-            continue
-        if "-" in seg[1:]:
-            a, b = seg[0] + seg[1:].split("-", 1)[0], seg[1:].split("-", 1)[1]
-            try:
-                lo, hi = int(a), int(b)
-            except ValueError:
-                continue
-            ranges.append((min(lo, hi), max(lo, hi)))
-    return ranges
 
 
 class FilterSettingsModel:
@@ -59,7 +31,7 @@ class FilterSettingsModel:
     def __init__(self):
         # Channel / micro-time selection
         self.channel_numbers = ""
-        self.microtime_range = "0-4095"
+        self.microtime_range = "0:4095"
         # Macro-time interval (ms)
         self.min_dmt = 0.001
         self.use_min = False
@@ -207,6 +179,31 @@ class FilterSettingsModel:
 
     # -- selection -----------------------------------------------------------
 
+    def _typed_selection(self) -> tuple[list[int], list[tuple[int, int]]]:
+        """The channels and micro-time ranges typed in; text that is neither raises instead of keeping every photon."""
+        try:
+            channels = parse_channels(self.channel_numbers.replace(";", " "))
+        except ValueError:
+            raise ValueError(
+                f"Channels: {self.channel_numbers!r} is not a list of channel numbers such as 0, 8"
+            ) from None
+        try:
+            ranges = parse_microtime_ranges(self.microtime_range) or []
+        except ValueError:
+            raise ValueError(
+                f"Micro-time range: {self.microtime_range!r} is not a list of ranges such as "
+                "0:2048;3000:4095"
+            ) from None
+        return channels, ranges
+
+    def input_error(self) -> str:
+        """What is wrong with the typed channels or micro-time ranges; empty when they can be used."""
+        try:
+            self._typed_selection()
+        except ValueError as error:
+            return str(error)
+        return ""
+
     @staticmethod
     def _dT(tttr) -> np.ndarray:
         mt = np.asarray(tttr.macro_times)
@@ -222,13 +219,12 @@ class FilterSettingsModel:
         n = len(tttr)
         s = np.ones(n, dtype=bool)
 
-        chs = _parse_int_list(self.channel_numbers)
+        chs, mtr = self._typed_selection()
         if chs:
             m = tttrlib.TTTRMask()
             m.select_channels(tttr, chs, mask=True)
             s &= np.asarray(m.get_mask()).astype(bool)
 
-        mtr = _parse_ranges(self.microtime_range)
         if mtr and mtr != [(0, 4095)]:
             m = tttrlib.TTTRMask()
             m.select_microtime_ranges(tttr, mtr)
@@ -310,7 +306,7 @@ class FilterSettingsModel:
         from chisurf.core.fluorescence.burst.kalman import kalman_filter
 
         n = len(tttr)
-        channel_list = _parse_int_list(self.channel_numbers)
+        channel_list, _ = self._typed_selection()
         used = [int(c) for c in tttr.get_used_routing_channels()]
         if not channel_list:
             channel_list = used
@@ -373,7 +369,7 @@ class FilterSettingsModel:
         return mask
 
     def selected(self) -> np.ndarray | None:
-        if self._tttr is None:
+        if self._tttr is None or self.input_error():
             return None
         key = id(self._tttr)
         if self._sel_cache_id != key:
@@ -435,7 +431,7 @@ class FilterSettingsModel:
             return "No data loaded."
         sel = self.selected()
         if sel is None:
-            return "No data loaded."
+            return self.input_error()
         n = len(sel)
         kept = int(sel.sum())
         pct = 100.0 * kept / n if n else 0.0

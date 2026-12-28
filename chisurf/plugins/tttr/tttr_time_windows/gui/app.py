@@ -222,8 +222,8 @@ class TimeWindowGui(TourTarget):
                 self.on_process()
         im.set_item_tooltip(
             tr(
-                "Compute start/stop photon indices per time window for every queued "
-                "file and write one .bst (BID) file each."
+                "Cut every queued file into time windows and store them as a burst run "
+                "in the container (.pto) of its measurement: first and last photon of each window."
             )
         )
         self.remember("process")
@@ -252,7 +252,9 @@ class TimeWindowGui(TourTarget):
         if hint != tool.output_dir_text:
             tool.output_dir_text = hint
         im.same_line()
-        if action_button("browse", tooltip=tr("Choose the output folder manually.")):
+        if action_button(
+            "browse", tooltip=tr("Choose the folder for a container that does not exist yet.")
+        ):
             if callable(self.on_browse):
                 self.on_browse()
         self.remember("output")

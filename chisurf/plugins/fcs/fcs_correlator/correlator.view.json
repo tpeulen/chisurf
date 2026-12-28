@@ -60,7 +60,7 @@
                   "label": "Micro times A",
                   "kind": "str",
                   "placeholder": "e.g. 0-100;200-300",
-                  "description": "Micro-time ranges of channel A in micro-time bins, separated by semicolons: start-end;start-end. Empty: all."
+                  "description": "Micro-time ranges of channel A in micro-time bins, separated by semicolons: start:end;start:end. Empty: all."
                 },
                 {
                   "type": "value",
@@ -68,7 +68,7 @@
                   "label": "Micro times B",
                   "kind": "str",
                   "placeholder": "e.g. 50-150;250-350",
-                  "description": "Micro-time ranges of channel B in micro-time bins, separated by semicolons: start-end;start-end. Empty: all."
+                  "description": "Micro-time ranges of channel B in micro-time bins, separated by semicolons: start:end;start:end. Empty: all."
                 }
               ]
             },

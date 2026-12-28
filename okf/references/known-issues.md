@@ -4,6 +4,46 @@ title: Known issues
 description: Open, resolved and withdrawn defects with their measurement, owner and status, newest first.
 ---
 
+## Records are lost without a message when the disk is full during an acquisition (found 2026-12-28)
+
+status: open — in libphacq (`modules/core/src/spc_writer.cpp`, `ptu_writer.cpp`); the library is not in ChiSurf's installers.
+
+Both writers ignore what `fwrite`, `fseek` and `fclose` return, during the measurement and when the header is written at
+the end. On a full disk or a lost network drive the file ends early or has a wrong number of records, and the
+measurement goes on as if all was well. Found by reading the code, not measured. tttrlib's writers had the same fault;
+there it is repaired.
+
+**Where to pick this up.**
+
+- Open: check every write and `fclose`, raise `PhacqError`, and have the acquisition stop with the message. Test with a
+  small full file system (`/dev/full` on Linux).
+
+---
+
+## The last point of every dataset takes part in no fit (found 2026-12-28)
+
+status: open — in ChiSurf (`chisurf/core/fitting/fit.py`: `Fit.xmax`); the owner decides.
+
+`Fit.xmax` cuts the end of the range at `len(data) - 1`, and the range does not include its end. So the last point of a
+decay or curve, and the last bin of a map (last row, last column, last frame lag), is never fitted, also when the
+range is all of the data.
+
+Consequence: small. One simulated decay (512 channels, 1e6 photons, 4 ns, 5 counts of background per channel, range
+from channel 20), three seeds, without and with the last point:
+
+| seed | n_points | chi2r | lifetime (ns), error 0.0043 |
+|---|---|---|---|
+| 0 | 491 / 492 | 0.97245 / 0.97130 | 4.00061 / 4.00057 |
+| 1 | 491 / 492 | 1.28846 / 1.28876 | 3.99475 / 3.99468 |
+| 2 | 491 / 492 | 1.13110 / 1.12882 | 4.00034 / 4.00033 |
+
+**Where to pick this up.**
+
+- Open: let `xmax` reach `len(data)`. It changes the number of points and chi2r of every fit whose range ends at the last
+  point, and expected values in tests, so not without a decision.
+
+---
+
 ## The errors of the confocal volume are too small (found 2026-12-28)
 
 status: open — with the owner; unchanged in ChiSurf (`burst_analysis/samples.py`, `confocal_volume`).
@@ -52,11 +92,13 @@ at 0.07 ns for 0.20 ns when VH responded 0.7 times as wide as VV (471 ps).
 
 A too high r0 looks like unequal widths. So when G is known, the lower r0 of `R0_STEPS` are always tried, and one is taken
 when it lowers chi2r by more than a tenth. A dye of 1 ns lifetime, 0.4 ns rotation and a true r0 of 0.15 to 0.25 gave
-burst lifetimes 1.0 to 1.3 % too short before; now they are right within 0.1 %.
+burst lifetimes of 1 ns that were 1.1 to 1.3 % too short; with 1e6 photons of the dye they are now right within 0.2 %. With
+1e5 photons the gain in chi2r stays below a tenth, r0 0.38 is kept, and they are 0.6 to 1.1 % too short (1.6 to 2.1 %
+without the difference in width).
 
 Tried and reverted: trying the lower r0 only where the fitted difference in width was above 0.02 or chi2r above 2. Of 20
 equal measurements 1 to 5 fell below that limit and gave a burst lifetime of 0.988 ns, the others 1.000 ns. With the
-steps always tried the largest such gap is 0.006 ns.
+steps always tried the largest such gap is 0.006 ns at 1e6 photons and 0.014 ns at 1e5.
 
 The measured dye in `test/data/tcspc/Jordi` proves nothing here. No single lifetime describes it (chi2r 22 to 76 with the
 water response of the same setup; about 6 % of its light comes as early as scatter), and its response gives burst

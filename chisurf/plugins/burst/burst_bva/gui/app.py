@@ -104,7 +104,8 @@ PARAM_SECTIONS = [
         "call": "on_param_edited",
         "description": "A burst is dynamic (BVA Class 0, red) when its SD is above this quantile of "
         "static simulations with its own slice photon numbers and proximity ratio. The red line "
-        "is the mean scatter of a static molecule, which about half of all static bursts exceed.",
+        "is the mean scatter of a static molecule; 10 to 40 % of the static bursts lie above it, "
+        "more for bursts with many slices.",
     },
     {
         "type": "toggle",

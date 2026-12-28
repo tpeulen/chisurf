@@ -45,7 +45,7 @@ the kinetics.
 ## The lag
 
 **Lag (ms)** and **Lag window (ms)** (the full width of the window around it) select which
-photon pairs are histogrammed: from lag − win/2 to lag + win/2, with the defaults
+photon pairs are histogrammed: from the lag less half the window to the lag plus half the window, with the defaults
 (1 ms and 2 ms) from 0 to 2 ms. **A lag far below the exchange time shows no cross-peaks**, because
 almost nothing has interconverted yet; a lag far above it shows the cross-peaks
 saturated, since the pair has forgotten which state it started in. One lag alone says nothing about the
@@ -94,8 +94,8 @@ resolution for a much smaller timing systematic.
 
 ## The example
 
-The *Simulator* panel generates a two-state exchanging stream: τ₁ and τ₂, the two
-rates, a brightness and an acquisition time. With the defaults —
+**Load example** generates a two-state exchanging stream with the values of the
+*Simulator* panel: τ₁ and τ₂, the two rates, the brightness and the duration (10 s unless you change it). With the defaults —
 τ = 1 and 3 ns, k₁₂ = 30 s⁻¹, k₂₁ = 10 s⁻¹ — the answers are fixed before you
 press anything:
 

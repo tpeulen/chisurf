@@ -273,7 +273,7 @@ class Bva:
 
         A burst is dynamic when its SD is above its own static bound (the 95 % quantile of
         binomial simulations with its slice photon numbers), not merely above the mean
-        shot-noise line, which half of all static bursts exceed.
+        shot-noise line, which 10 to 40 % of the static bursts exceed (more with many slices).
         """
         from chisurf.core.fluorescence.burst import variance
 

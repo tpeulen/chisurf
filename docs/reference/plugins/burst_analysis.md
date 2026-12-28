@@ -43,13 +43,13 @@ pipeline that produces them, in the order they have to happen.
 **Next** (bottom right) runs the open step where it has a run — Burst Selection
 searches — and moves on when it has finished; **Run remaining** walks the remaining steps the
 same way. **Step help** and **Step guide** explain the step that is open. The line beside
-Back / Next names the setup, the number of files and the burst folder every later
-step reads; the rail marks a step that is done (✓), how many files or burst tables
+Back / Next names the setup, the number of measurements and the bursts every later
+step reads (`bursts:` with the container and the run); the rail marks a step that is done (✓), how many files or burst tables
 it holds, and (•) which analysis steps have bursts to work on.
 
 ## One shared setup
 
-Step 0 owns the detector definition. Burst Selection, Burst MLE, Background, IRF & Background,
+Step 0 owns the detector setup. Burst Selection, Burst MLE, Background, IRF & Background,
 H2MM, Accurate FRET and Burst FCS use it; their **Edit setup…** link returns here. An edit reaches
 every open step.
 
@@ -126,13 +126,14 @@ measurement in the **Datasets** dock.
 
 ## Results
 
-Every step writes a **burst companion** beside the bursts rather than a file of
-its own, and the folder is merged back **column-wise by position** — row *n* of
-every companion is burst *n*. That is why an analysis that skips a burst still
-writes a row for it, with a sentinel value. A companion with a missing row does
-not fail; it silently shifts one burst's results onto another.
+Every step writes its result as a table into the container (`.pto`) of the
+measurement, beside the bursts of the search it was computed from, rather than
+into a file of its own. A result has one row per burst; a burst that the analysis
+skipped has a row without values.
 
-Copy, archive and cite the burst folder as a whole, not a single file from it.
+Copy, archive and cite the container as a whole. The burst folder of older
+programs, with one companion file per analysis, is written only on request, by
+**Export legacy (Seidel/Margarita)** in the [PTO Inspector](chisurf:tool/pto_inspector).
 
 ## The settings that decide the result
 
