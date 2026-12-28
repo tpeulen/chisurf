@@ -84,7 +84,10 @@ ignores it.
 
 **Error bars.** The error of a point is the standard error of its value over
 the pairs of frames. A stack with one frame has none; all points then weigh
-the same and $\chi^2_r$ has no meaning.
+the same and $\chi^2_r$ has no meaning. Neighbouring lags vary together: one
+bright particle raises many points of the map at once. The errors of the
+fitted parameters are therefore not taken from these error bars alone
+(see [Errors of the parameters](#errors-of-the-parameters)).
 
 **The map is slightly negative far from the peak.** The mean is taken from the
 same pixels as the fluctuations. With **Mean of each frame** the fluctuations
@@ -297,13 +300,22 @@ STICS velocity **map** — per-tile peak tracking — is the
 **Flow Maps** tool (`chisurf/plugins/microscopy/img_flow/`). TICS decay models
 and an iMSD width readout are not implemented yet.
 
-**The fit uses the whole map.** There is no setting for a window of lags. Far
-lags have few pixel pairs and larger error bars, but their errors are
+### The lags that are fitted
+
+At first the fit uses the whole map. **First column**, **Last column**,
+**First row** and **Last row** in the **Analysis** panel restrict it to a
+rectangle of lags, the same rectangle for every frame lag. Columns and rows
+are counted from 0, and both ends are included. The zero lag is at column
+$n_x/2$ and row $n_y/2$ (rounded down). In a map of 64 × 64 pixels it is at
+column 32 and row 32, so the lags up to ±10 pixels are the columns 22 to 42
+and the rows 22 to 42.
+
+Far lags have few pixel pairs and larger error bars, but their errors are
 correlated with each other, which a fit point by point does not know. How much
 this costs depends on how fast the particles are. Six simulated stacks each
 (membrane, $N$ = 2, 64 × 64 pixels of 50 nm, $w_r$ = 0.25 µm, 10 µs per pixel,
-1 ms per line, 300 frames, about 4 counts per pixel), fitted by the program
-over the whole map and, from a script, over the central lags only:
+1 ms per line, 300 frames, about 4 counts per pixel), fitted over the whole
+map and over the central lags only:
 
 | True $D$ (µm²/s) | Whole map | Lags up to ±16 | Lags up to ±8 |
 | --- | --- | --- | --- |
@@ -315,11 +327,57 @@ over the whole map and, from a script, over the central lags only:
 column. At 50 µm²/s the range makes no difference. At 5 and 0.5 µm²/s a single
 whole-map fit scatters three to five times more than a fit of the lags up to
 ±8. $N$ of a single stack differed from the number in the run by up to 5 %
-over the whole map at 0.5 µm²/s and by up to 2 % over the lags up to ±8. Such
-a fit of the central lags is made from a script: the map, its errors and the lags are in
-`meta_data["ics"]` of the dataset (`correlation`, `error`, `pixel_shift`,
-`line_shift`, `frame_lags`), and the model is
+over the whole map at 0.5 µm²/s and by up to 2 % over the lags up to ±8. For
+slow particles, restrict the fit to the lags where the peak is.
+
+From a script, `set_fit_grid_range(first column, last column, first row,
+last row)` of the API sets the rectangle. The map, its errors and the lags are
+in `meta_data["ics"]` of the dataset (`correlation`, `error`, `pixel_shift`, `line_shift`,
+`frame_lags`), and the model is
 {src}`chisurf/core/models/ics/models.py#image_correlation`.
+
+### Errors of the parameters
+
+The error bars of the points assume that every lag is an independent
+measurement. They are not: neighbouring lags vary together, and consecutive
+frames of a slow sample show the same particles. Errors of the parameters
+that rest on the error bars alone are then too small, by a factor of 2 to 13
+in simulated scans.
+
+The errors of the fitted parameters are therefore taken from the data
+themselves. The series is cut into up to 50 consecutive parts of the same
+number of frames, each part gives its own map, and the scatter between these
+maps is carried through the fit ({src}`chisurf/core/fitting/repeats.py`).
+This needs at least 5 pairs of frames at every frame lag. $\chi^2_r$ is not
+changed by it. Under the summary the fit says how many parts the errors rest
+on.
+
+Simulated scans with known $D$ ($w_r$ = 250 nm, pixels of 50 nm, maps of
+64 × 64 lags; the scatter is the standard deviation of the results of the
+scans, the stated error is what the fit gives):
+
+| True $D$ (µm²/s) | Fitted lags | $D$ fitted | Scatter | Stated error |
+| --- | --- | --- | --- | --- |
+| 2 | whole map | 1.97 | 0.46 | 0.45 |
+| 2 | up to ±10 pixels | 1.98 | 0.14 | 0.13 |
+| 2 | up to ±4 pixels | 1.98 | 0.10 | 0.09 |
+| 0.5 (100 frames) | up to ±8 pixels, frame lag 0 | 0.497 | 0.064 | 0.099 |
+| 0.5 (100 frames) | up to ±8 pixels, frame lags 0 to 3 | 0.486 | 0.019 | 0.023 |
+| 0.05 | frame lags 0 to 3 | 0.0503 | 0.0016 | 0.0020 |
+
+In the fifth row the error from the error bars alone was 0.003.
+
+Four limits remain:
+
+- **One image** has no errors at all, and $\chi^2_r$ has no meaning.
+- **Fewer than 5 pairs of frames at a frame lag** are too few parts. The
+  errors then come from the error bars alone and are too small. The fit says
+  so under the summary.
+- **The error of $N$ of a slow sample** is still too small, by a factor of 2
+  to 3 at $D$ = 0.05 µm²/s. Particles that stay in the focus over several
+  frames are in neighbouring parts, so the parts are not independent.
+- **Scans of $\chi^2$ and sampling** ({ref}`concept-parameter-uncertainty`)
+  take the points as independent. Their intervals are too narrow.
 
 ## Where it fails
 
@@ -332,12 +390,15 @@ frame time. For an image file with the frame time left at 0 the reader takes
 of 80 ms then gives a $D$ from the frame lags that is 80/64 = 1.25 times too
 large (0.086 against 0.069 µm²/s with the right frame time).
 
-**Slow samples: the error bars are too small.** Consecutive frames of a slow
-sample show the same particles, so the pairs of frames are not independent
-repeats. $\chi^2_r$ of a right model was 0.9 to 1.1 for $D$ = 50 µm²/s, 1.5 to
-4.3 for 0.5 µm²/s and 31 for 0.05 µm²/s with frames of 80 ms. The errors of
-the fitted parameters are too small by the same reason. For such samples take
-the scatter between several stacks as the error.
+**Slow samples: the error bars of the points are too small.** Consecutive
+frames of a slow sample show the same particles, so the pairs of frames are
+not independent repeats. $\chi^2_r$ of a right model was 0.9 to 1.1 for $D$ =
+50 µm²/s, 1.5 to 4.3 for 0.5 µm²/s and 31 for 0.05 µm²/s with frames of 80 ms.
+A $\chi^2_r$ above 1 is then no sign of a wrong model. The errors of the
+fitted parameters do not rest on these error bars
+(see [Errors of the parameters](#errors-of-the-parameters)); only the error of
+$N$ stays too small, by a factor of 2 to 3. With fewer than 5 pairs of frames
+at a frame lag, take the scatter between several stacks as the error.
 
 **Background.** Counts that do not come from the particles lower the
 amplitude: $N$ comes out too large by $(1 + B/S)^2$ for a background $B$ and a
@@ -437,15 +498,23 @@ calibration (beads, or a dye of known $D$) and leave them fixed, because $N$,
 $D$ and $w_r$ cannot be separated in one map.
 
 **Objective and uncertainty.** Weighted least squares over the points of the
-carpet in the fit range, with the standard error over the pairs of frames as
-weight. The errors of the parameters come from the fit
-({ref}`concept-parameter-uncertainty`) and are too small for slow samples (see
-above).
+carpet in the rectangle of lags (**First column** to **Last column**, **First
+row** to **Last row**; the whole map at first), with the standard error over
+the pairs of frames as weight. The errors of the parameters come from the
+scatter between up to 50 consecutive parts of the series, carried through the
+fit; with fewer than 5 pairs of frames at a frame lag they come from the error
+bars alone and are too small, and one image has none
+(see [Errors of the parameters](#errors-of-the-parameters)).
 
-**Where it fails.** Wrong scan times; slow samples (error bars and scatter of
-a whole-map fit); background; immobile particles without frame lags; a flow
-that is not released; **Mean image** with slow or immobile particles. Each is
-described with numbers in [Where it fails](#where-it-fails).
+**Where it fails.** Wrong scan times; slow samples ($\chi^2_r$ above 1 for a
+right model, scatter of a whole-map fit, error of $N$ too small by a factor of
+2 to 3); series with fewer than 5 pairs of frames at a frame lag (errors too
+small);
+intervals from scans and sampling (too narrow); background; immobile
+particles without frame lags; a flow that is not released; **Mean image** with
+slow or immobile particles. Each is described with numbers in
+[Where it fails](#where-it-fails) and in
+[Errors of the parameters](#errors-of-the-parameters).
 
 **Checked.** Raster scans of Brownian particles simulated for this page
 (positions advanced pixel by pixel, Gaussian focus, Poisson counts) give, for
