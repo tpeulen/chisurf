@@ -9,6 +9,8 @@ and the routing and conventions of the pipelines added after it.
 
 from __future__ import annotations
 
+import re
+
 import numpy as np
 import pytest
 from chimol.render.depth_cue import FOG_OFF, fog_planes
@@ -38,6 +40,32 @@ def test_reset_runs_before_every_scene():
     """Every scene is replayed with the reset preamble, not just the first."""
     assert RESET and SCENES
     assert RESET[0] == "hide everything"
+
+
+def test_no_shader_samples_with_a_gradient_in_a_loop():
+    """``textureSample`` in a loop: Metal and Vulkan draw it, Direct3D and the browsers refuse the
+    shader, and a map shown as fog was missing on every Windows computer."""
+    from chimol.render import wgpu_backend
+
+    found = []
+    for path in sorted(wgpu_backend.WGSL_DIR.glob("*.wgsl")):
+        loops, depth, opens = [], 0, False
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+            code = line.split("//")[0]
+            opens = opens or bool(re.search(r"\b(?:for|while|loop)\b", code))
+            if (loops or opens) and re.search(r"\btextureSample(?:Bias|Compare)?\s*\(", code):
+                found.append(f"{path.name}:{number}")
+            for char in code:
+                if char == "{":
+                    depth += 1
+                    if opens:
+                        loops.append(depth)
+                        opens = False
+                elif char == "}":
+                    if loops and loops[-1] == depth:
+                        loops.pop()
+                    depth -= 1
+    assert not found, "sample with textureSampleLevel here: " + ", ".join(found)
 
 
 class TestLightRig:

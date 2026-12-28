@@ -212,6 +212,38 @@ def test_a_fully_clear_surface_is_the_ball_alone():
     assert clear[0] > clear[1] + 40, f"centre pixel {tuple(clear)} is not the red ball"
 
 
+def test_opaque_balls_side_by_side_keep_their_own_colour():
+    """Every ball in its colour. Windows' software adapter drew the shapes and lost the colours, and
+    a scene of one colour does not show that."""
+    from chimol.render.raytracer import RayCamera, Sphere, trace
+
+    camera = RayCamera(
+        origin=np.array([0.0, 0.0, 12.0]),
+        forward=np.array([0.0, 0.0, -1.0]),
+        up=np.array([0.0, 1.0, 0.0]),
+        fov_degrees=45.0,
+    )
+    colours = np.array([[1.0, 0.1, 0.1], [0.1, 1.0, 0.1], [0.1, 0.1, 1.0]])
+    balls = [
+        Sphere(np.array([x, 0.0, 0.0]), 1.2, colour, 1.0)
+        for x, colour in zip((-3.0, 0.0, 3.0), colours, strict=True)
+    ]
+    img = trace(
+        balls,
+        camera,
+        np.array([[0.3, 0.6, 0.7]]),
+        width=160,
+        height=120,
+        ssaa=1,
+        shadow=False,
+        background=(0, 0, 0),
+    )
+    pixels = [img[60, column].astype(int) for column in (44, 80, 116)]
+    for wanted, pixel in enumerate(pixels):
+        others = np.delete(pixel, wanted)
+        assert pixel[wanted] > others.max() + 40, f"ball {wanted}: centre pixel {tuple(pixel)}"
+
+
 def test_an_opaque_scene_does_not_pay_for_the_layer_walk(cmd, tmp_path):
     """The walk stops at the first solid surface rather than spending its budget.
 
