@@ -283,7 +283,10 @@ Corrected calculations. A result computed before differs by the amount given.
 - **Windows: files that name other files can go to another system.** Projects, docking projects, Trace Browser ratings and links between containers stored `data\file.ptu`; they store `data/file.ptu` now, and both are read.
 - **Windows: tables and curves of the detector `G|G` are written.** `|` is not allowed in a file name there; it becomes `_`.
 - **Windows: Record opens the camera that was saved**, the updater finds micromamba, macros and the code editor accept paths with backslashes, the *HYDROPRO* example runs, the Audifier plays, no console window flashes for a program ChiSurf starts, and the unsaved project of a running ChiSurf is no longer taken for an abandoned one.
+- **Windows: Burst Analysis runs through.** A burst fusion and the steps after a search did not find the run by the name it was listed under, `m000.pto\run` instead of `m000.pto/run`.
 - **Terminal on Windows** says that there are no shell panes there, instead of an error.
+- **ChiMol plays a trajectory in draft quality on slow computers too.** The shading nobody can see between two frames was computed whenever a frame took longer than 0.35 s, which made it slower still.
+- **Phasor calculator** shows all digits of the coordinates in a narrow window; **Image resolution** names the threshold in the legend as in the form ("Fixed 1/7").
 - **Console: Ctrl+C right after Enter** interrupts the command; it could be dropped unseen.
 - **Importing a CIF file** reads dye properties, spectra and sequence references in an installed program too; a package it needed for them was not in the installers. The contours of a phasor density (RPC) had the same defect.
 - **macOS: the app starts on Apple silicon when it is opened from the Finder.** Its executable is a script, which macOS ran under Rosetta; the arm64 Python in it then took the processor for an Intel one and stopped before the window opened. `Info.plist` names the architecture now.
