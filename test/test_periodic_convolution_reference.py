@@ -19,9 +19,13 @@ so there was nothing to keep in step with -- and what remains is the check that
 should have been here all along: not "the two agree" but **"the surviving one
 is right"**, against a reference that shares no code with it.
 
-The brute-force reference sums the pulse train analytically
-(:math:`\\sum_m e^{-(t + mT)/\\tau}` in closed form) and then applies the
-trapezoidal convolution directly, so a shared off-by-one cannot hide in both.
+The brute-force reference applies the trapezoidal convolution directly and sums
+the earlier pulses analytically, so a shared off-by-one cannot hide in both.
+
+The time axis here is longer than the period, as with most TCSPC cards. Up to
+tttrlib 0.26 the light left over from earlier pulses was taken at the end of the
+axis instead of the end of the period and came out too small; the reference of
+this file left out the same light and did not see it.
 """
 
 import numpy as np
@@ -72,25 +76,27 @@ def _brute_force(spectrum, irf, period, dt, n):
 
     Notes
     -----
-    The pulse train is summed in closed form -- for one lifetime the pulses
-    contribute :math:`\\sum_m e^{-(t + mT)/\\tau} = e^{-t/\\tau}/(1 - e^{-T/\\tau})`
-    -- and the convolution is then the plain trapezoidal sum, half weight on the
-    first and last term. Deliberately O(n^2) and readable rather than fast.
+    The pulse in the window is the plain trapezoidal sum, half weight on the first
+    and last term. Each earlier pulse adds the light of its *whole* response, also
+    of the channels after the one that is computed; the train of them is summed in
+    closed form, :math:`\\sum_{m \\ge 1} e^{-(t + mT)/\\tau} =
+    e^{-(t + T)/\\tau}/(1 - e^{-T/\\tau})`. Deliberately O(n^2) and readable
+    rather than fast.
     """
     time = np.arange(n) * dt
-    amplitudes, lifetimes = spectrum[0::2], spectrum[1::2]
-
-    model = np.zeros(n)
-    for amplitude, lifetime in zip(amplitudes, lifetimes):
-        model += amplitude * np.exp(-time / lifetime) / (1.0 - np.exp(-period / lifetime))
+    in_period = time < period
 
     out = np.zeros(n)
-    for i in range(n):
-        j = np.arange(i + 1)
-        weight = np.ones(i + 1)
-        weight[0] = 0.5
-        weight[-1] = 0.5
-        out[i] = np.sum(weight * irf[j] * model[i - j]) * dt
+    for amplitude, lifetime in zip(spectrum[0::2], spectrum[1::2]):
+        kernel = np.exp(-time / lifetime)
+        for i in range(n):
+            j = np.arange(i + 1)
+            weight = np.ones(i + 1)
+            weight[0] = 0.5
+            weight[-1] = 0.5
+            out[i] += amplitude * np.sum(weight * irf[j] * kernel[i - j]) * dt
+        left = np.sum(irf[in_period] * np.exp(-(period - time[in_period]) / lifetime)) * dt
+        out += amplitude * kernel * left / (1.0 - np.exp(-period / lifetime))
     return out
 
 
@@ -149,13 +155,6 @@ def test_matches_first_principles(n_exp):
     * **Channel 0** uses the kernel's own start convention (above).
     * **Below ~1e-6 of the peak** the values are at the limit of double
       precision and a relative comparison stops meaning anything.
-
-    The IRF here is a narrow Gaussian that has decayed to nothing well before
-    the end of the window, so its own periodic wrap contributes nothing
-    measurable -- which is what makes the non-wrapping brute force a fair
-    reference. It would *not* be one for a response with weight at the far end:
-    the kernel wraps that into the early channels, correctly, and the brute
-    force does not model it.
     """
     produced = _convolved(n_exp)
     expected = _brute_force(_spectrum(n_exp), _irf(), PERIOD, DT, N)
