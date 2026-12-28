@@ -32,7 +32,7 @@ The files of the measurements and calibrations, and the description of the recor
 *1 · Create* holds the panels *New record*, *Add data*, *Zenodo metadata* and *Scan for review*; the banner at the top always names the one thing to do next.
 
 - **New record** -- a name (lower case, no spaces: it becomes the folder and the archive) and a title. *Create record* makes the empty folder with `measurements/` and `calibrations/` under the data root and opens it.
-- **Add data** -- choose *Measurement* or *Calibration*, name the item (one folder, e.g. `2014-08-12_0M-urea`; a calibration also names its group, the setup and day it calibrates, e.g. `2014-08-12_pq-hydraharp`), then *Add files…* or *Add folder…*. Files are hard-linked when they are on the same disk (no second copy), copied otherwise; nothing is ever overwritten. Files you put into the folder yourself (*Show in Finder*) count too.
+- **Add data** -- choose *Measurement* or *Calibration*, name the item (one folder, e.g. `2014-08-12_0M-urea`; a calibration also names its group, the setup and day it calibrates, e.g. `2014-08-12_pq-hydraharp`), then *Add files…* or *Add folder…*. Files are hard-linked when they are on the same disk (no second copy), copied otherwise; nothing is ever overwritten. Files you put into the folder yourself (*Show folder*) count too.
 - **Zenodo metadata** -- title, type, date, access and license, creators (one per line: `Family, Given; Affiliation; ORCID`), description, keywords, related identifiers (e.g. `isSupplementTo` and the paper's DOI). It is checked as you type; what is missing is listed under the form. *Sent to Zenodo (JSON)* shows exactly what the upload sends.
 - **Scan for review** -- the record's items, ready for *2 · Review*.
 

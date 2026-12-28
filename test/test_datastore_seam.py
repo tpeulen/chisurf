@@ -420,6 +420,15 @@ def test_an_integral_float_keeps_its_decimal_point(tmp_path):
     ).splitlines()[1:] == ["12", "1.5", "0"]
 
 
+def _burst_tables():
+    """The burst tables of the measurement this repository carries."""
+    root = pathlib.Path(__file__).parents[1]
+    data = root / "chisurf/plugins/burst/burst_selection/tests/data/bh_spc132_sm_dna"
+    paths = sorted(data.rglob("*.bur"))
+    assert paths
+    return paths
+
+
 def test_a_real_bur_file_is_written_byte_for_byte_as_before(tmp_path):
     """The burst table is an interchange format, so "the numbers are the same"
     is not the bar -- the text is. Measured over every .bur in the tree at the
@@ -434,12 +443,7 @@ def test_a_real_bur_file_is_written_byte_for_byte_as_before(tmp_path):
     column (``Unnamed: 16`` against ``""``), which is a separate, already-
     accepted difference and not what this test is about.
     """
-    root = pathlib.Path(__file__).parents[1]
-    paths = sorted(
-        (root / "chisurf/plugins/burst/burst_selection/tests/data/bh_spc132_sm_dna").rglob("*.bur")
-    )
-    assert paths
-    for path in paths[:5]:
+    for path in _burst_tables()[:5]:
         frame = pd.read_csv(path, sep="\t")
         store = store_from_arrays({str(c): frame[c].to_numpy() for c in frame.columns})
         buffer = io.StringIO()
@@ -574,13 +578,9 @@ def test_burst_tables_read_columnar_and_agree_with_the_frame_reader(monkeypatch)
 
     So this counts the fallbacks and asserts there were none.
     """
-    import glob
-
     from chisurf.core.fluorescence.burst import table as burst_table
 
-    paths = sorted(glob.glob("modules/ndxplorer/test/mfd/**/*.bur", recursive=True))
-    if not paths:
-        pytest.skip("no .bur fixtures available")
+    paths = _burst_tables()
 
     reference = pd.read_csv
     fallbacks = {"n": 0}
@@ -593,7 +593,12 @@ def test_burst_tables_read_columnar_and_agree_with_the_frame_reader(monkeypatch)
 
     for path in paths:
         columns = burst_table.read_burst_table(path)
-        frame = reference(path, sep="\t")
+        # The file pads every burst with a row of zeros, so that its companions join by position.
+        files = [path, *path.parents[1].glob(f"*/{path.stem}.bh4")]
+        frame = pd.concat([reference(name, sep="\t") for name in files], axis=1)
+        padding, frame = frame.iloc[0::2], frame.iloc[1::2]
+        assert len(padding) == len(frame) + 1 and not padding["Number of Photons"].any(), path
+        assert set(columns) == set(frame.select_dtypes("number").dropna(axis=1, how="all")), path
         for name in columns:
             np.testing.assert_allclose(
                 columns[name],

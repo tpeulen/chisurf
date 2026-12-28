@@ -86,7 +86,13 @@ class DescriptionParameter(FittingParameter):
         """
         if target is not None or self.link is not None:
             self.value = float(target.value if target is not None else self.value)
+        if target is not None and self.link is None:
+            self.__dict__["_fixed_alone"] = bool(self._port.fixed)
         FittingParameter.link.fset(self, target)
+        if target is None:
+            alone = self.__dict__.pop("_fixed_alone", None)
+            if alone is not None:
+                self._port.fixed = alone
 
     @property
     def bounds(self):
@@ -124,6 +130,14 @@ class DescriptionParameter(FittingParameter):
 
     @property
     def fixed(self) -> bool:
+        """Whether the parameter is held; for a follower, whether it is without its link.
+
+        BFF holds the port of every follower as soon as it applies a topology, which any lock in the
+        model does. Read from the port, a follower would count as fixed by the user from then on.
+        """
+        alone = self.__dict__.get("_fixed_alone")
+        if alone is not None and self.link is not None:
+            return alone
         return bool(self._port.fixed)
 
     @fixed.setter
@@ -135,12 +149,17 @@ class DescriptionParameter(FittingParameter):
         problem = view.problem
         if problem is None:
             return
+        follows = self.link is not None
+        locked, held = problem.get_parameter_locked(self.canonical_id), self.fixed
         if bool(v):
             problem.set_parameter_locked(self.canonical_id, True)
         else:
             problem.set_parameter_locked(self.canonical_id, False)
-            if self._port.fixed:
+            # The port of a follower is held in any case: there, what the topology alone holds counts.
+            if (held and not locked) if follows else self._port.fixed:
                 problem.set_parameter_released(self.canonical_id, True)
+        if follows:
+            self.__dict__["_fixed_alone"] = bool(v)
         factorgraph.bump_structure_version()
 
 
@@ -1077,9 +1096,9 @@ class DescriptionModel(ModelCurve):
                 port.fixed = held
 
     def _flags_of_the_linked(self) -> dict[str, bool]:
-        """The hold flag of every linked parameter; BFF sets them all when it builds or switches."""
+        """Whether each linked parameter is held without its link; BFF holds all their ports."""
         return {
-            parameter.canonical_id: bool(parameter._port.fixed)
+            parameter.canonical_id: parameter.fixed
             for group in self._groups.values()
             for parameter in group.parameters_all
             if isinstance(parameter, DescriptionParameter) and parameter.link is not None
@@ -2322,6 +2341,8 @@ class DescriptionModel(ModelCurve):
             parameter.fixed = bool(fixed)
         else:
             parameter._port.fixed = bool(fixed)
+            if parameter.link is not None:
+                parameter.__dict__["_fixed_alone"] = bool(fixed)
 
     def _native_graph_nodes(self, problem) -> dict:
         """Declared objective topologies and published relays, without evaluation."""

@@ -28,7 +28,7 @@ from __future__ import annotations
 import pathlib
 
 import pytest
-from page_server import CHROMIUM_FLAGS
+from page_server import CHROMIUM_FLAGS, cannot
 
 pytestmark = pytest.mark.slow
 
@@ -99,7 +99,7 @@ def page(page_url):
         pg.goto(page_url, wait_until="domcontentloaded")
         if not pg.evaluate("() => !!navigator.gpu"):
             browser.close()
-            pytest.skip("this Chromium has no WebGPU even with --enable-unsafe-webgpu")
+            cannot("this Chromium has no WebGPU even with --enable-unsafe-webgpu")
         pg.wait_for_function(
             "() => { const s = document.getElementById('status');"
             " return s && (s.textContent.includes('drawn')"

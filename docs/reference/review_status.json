@@ -3,14 +3,14 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "4f5ba68c0f833c0409bb97fa39bc718bdf725a99870b09bc5f085b0cce2d4388",
+    "sha256": "ff0e1b3229fd80bd6266d87bd661fa4d9091339ed1549dabbeba3617d357b3f9",
     "status": "ai-reviewed"
   },
   "figures.md": {
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "e7108229caaf326ab77e209d9d7062659731713bd8c45d43c0a52d9dd9024f0a",
+    "sha256": "dc0da81b236db23e09d1e45ffff9b34ca640b402908ccada01c66f7fb024667b",
     "status": "ai-reviewed"
   },
   "file_formats/becker_hickl_files.md": {
@@ -444,7 +444,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "43fc7f2d8830914795612c7c509acde7ef2ed765c6c06275994921cebda24059",
+    "sha256": "e5e99870a0e1a8003c72fa7ccec6f92faca8fea37c7959de100940d4e8da8a99",
     "status": "ai-reviewed"
   },
   "plugins/fret_line.md": {
@@ -465,7 +465,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "a9ccd292b2b5e0e4865565df911bc20968d54fb14312620929bb50961f140816",
+    "sha256": "bd3bdc4bd7738b1a050664f1c4eafd686c6348d42cf90e12f9fb4ef3c44ef12f",
     "status": "ai-reviewed"
   },
   "plugins/help.md": {
@@ -1088,7 +1088,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "f0143aed96d08957b4c12fc99a5f0c1cc0bffada5905cbd8d487eef7b8815eb8",
+    "sha256": "b651ed1f500ba98c70e235fb5aa234ce27beccbad64fead066433d3f826ec203",
     "status": "ai-reviewed"
   },
   "settings.md": {

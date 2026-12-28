@@ -371,7 +371,7 @@
           "kind": "int",
           "minimum": 5,
           "maximum": 999,
-          "description": "Number of fits the Opt button may spend searching the VH shift, sub-bin shifts, IRF window and IRF thresholds for the lowest 2I*."
+          "description": "Number of fits **Optimize settings** may spend searching the VH shift, sub-bin shifts, IRF window and IRF thresholds for the lowest 2I*."
         }
       ],
       "collapsible": true

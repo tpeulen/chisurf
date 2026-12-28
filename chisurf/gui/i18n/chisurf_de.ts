@@ -89924,6 +89924,10 @@ s (κ): structure parameter (z0 / w0)</source>
             <translation>0:4095</translation>
         </message>
         <message>
+            <source>Show folder</source>
+            <translation>Ordner zeigen</translation>
+        </message>
+        <message>
             <source>e.g. 0:100;200:300</source>
             <translation>z. B. 0:100;200:300</translation>
         </message>
@@ -89942,6 +89946,30 @@ s (κ): structure parameter (z0 / w0)</source>
         <message>
             <source>excitation</source>
             <translation>Anregung</translation>
+        </message>
+        <message>
+            <source>The dye is described clearly better with an initial anisotropy r0 of {r0:.2f} than with {ideal:.2f}; {r0:.2f} is used.</source>
+            <translation>Der Farbstoff wird mit einer Anfangsanisotropie r0 von {r0:.2f} deutlich besser beschrieben als mit {ideal:.2f}; {r0:.2f} wird verwendet.</translation>
+        </message>
+        <message>
+            <source>The reference dye is not described by one lifetime and one rotation (χ²ᵣ {chi2r:.1f}), so the IRF and the lifetimes fitted with it are uncertain. Check the G factor, or measure the IRF with a scatterer on the same setup.</source>
+            <translation>Eine Lebensdauer und eine Rotation beschreiben den Referenzfarbstoff nicht (χ²ᵣ {chi2r:.1f}). Die IRF und die damit angepassten Lebensdauern sind deshalb unsicher. Prüfen Sie den G-Faktor, oder messen Sie die IRF mit einem Streuer am selben Aufbau.</translation>
+        </message>
+        <message>
+            <source>r0 {value:.2f} from the dye</source>
+            <translation>r0 {value:.2f} aus dem Farbstoff</translation>
+        </message>
+        <message>
+            <source>the dye does not fit, IRF uncertain</source>
+            <translation>der Farbstoff passt nicht, IRF unsicher</translation>
+        </message>
+        <message>
+            <source>Number of fits **Optimize settings** may spend searching the VH shift, sub-bin shifts, IRF window and IRF thresholds for the lowest 2I*.</source>
+            <translation>Anzahl der Fits, die **Einstellungen optimieren** für die Suche nach der VH-Verschiebung, den Sub-Bin-Verschiebungen, dem IRF-Fenster und den IRF-Schwellen mit dem kleinsten 2I* aufwenden darf.</translation>
+        </message>
+        <message>
+            <source>The VV and VH detectors respond with different widths. The rotation of the dye is less certain then; the lifetimes hardly change.</source>
+            <translation>Die Detektoren für VV und VH antworten unterschiedlich breit. Die Rotation des Farbstoffs ist dann weniger sicher; die Lebensdauern ändern sich kaum.</translation>
         </message>
     </context>
     <context>

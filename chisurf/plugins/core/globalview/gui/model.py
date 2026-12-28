@@ -725,7 +725,7 @@ class GlobalViewModel:
         if not path:
             return
         network = pn.build_parameter_network(self.owners, True, False)
-        cg.write_graphml(network.to_graph(), path, encoding="utf-8", prettyprint=True)
+        cg.write_graphml(network.to_graph(directed=True), path, encoding="utf-8", prettyprint=True)
         self.status = f"Saved network to {path}"
 
     def load_network(self, path: typing.Optional[str] = None) -> None:
@@ -746,30 +746,68 @@ class GlobalViewModel:
         """Apply a network read back from GraphML to the live parameters.
 
         Nodes are matched by the parameter's unique identifier, or by owner
-        position and name for a file from another session.
+        position and name for a file from another session. The matched parameters
+        end as they were saved: a link the file does not have is broken, before
+        any value is set, since a follower's value is its master's.
         """
         by_uid = {row.param_uid: row for row in self.rows if row.param_uid}
-        by_name = {(row.fit_index, str(getattr(row.param, "name", ""))): row for row in self.rows}
+        by_name: dict = {}
+        for row in self.rows:
+            fit = -1 if row.fit_index is None else row.fit_index
+            local = -1 if row.local_idx is None else row.local_idx
+            owner_id = row.owner.owner_id if row.owner is not None else ""
+            by_name[fit, local, owner_id, str(getattr(row.param, "name", ""))] = row
+        saved = [n for n in graph.nodes if graph.nodes[n].get("node.type") == "parameter"]
         found: dict = {}
-        for node in graph.nodes:
+        for node in saved:
             data = graph.nodes[node]
-            if data.get("node.type") != "parameter":
-                continue
             row = by_uid.get(data.get("param.uid", "")) or by_name.get(
-                (data.get("fit.idx"), data.get("node.name"))
+                (
+                    data.get("fit.idx"),
+                    data.get("local.idx", -1),
+                    data.get("owner.id") or "",
+                    data.get("node.name"),
+                )
             )
-            if row is None:
+            if row is not None:
+                found[node] = row
+
+        directed = graph.is_directed()
+        follows: dict = {}  # follower node -> master node
+        if directed:
+            # Ownership edges end on an owner node, which is never a parameter.
+            parameters = set(saved)
+            follows = {a: b for a, b in graph.edges if a in parameters and b in parameters}
+            for node, row in found.items():
+                link = getattr(row.param, "link", None)
+                master = found.get(follows.get(node))
+                if link is not None and (master is None or link is not master.param):
+                    self.mutator.unlink(row)
+        for node, row in found.items():
+            data = graph.nodes[node]
+            if _flag(row.param, "is_output"):
                 continue
-            found[node] = row
-            if data.get("value") is not None:
+            if data.get("value") is not None and getattr(row.param, "link", None) is None:
                 self.mutator.set_value(row, float(data["value"]))
             self.mutator.set_fixed(row, bool(data.get("fixed", False)))
-        for source, target in graph.edges:
-            # Only parameter-to-parameter edges are links; ownership edges end
-            # on an owner node, which is never in *found*.
-            if source in found and target in found:
-                self._link(found[source], found[target])
+        linked = 0
+        for follower, master in follows.items():
+            if follower in found and master in found:
+                if found[follower].param.link is found[master].param:
+                    linked += 1
+                elif self._link(found[follower], found[master]).get("ok", False):
+                    linked += 1
         self.rebuild(force=True)
+
+        report = f"Loaded {len(found)} of {len(saved)} parameters"
+        if directed:
+            self.status = f"{report} and {linked} of {len(follows)} links."
+        else:
+            self._warn(
+                "Links not loaded",
+                f"{report}. The file is of an earlier version and does not say which parameter "
+                "follows which: the links are left as they are. Set them and save the network again.",
+            )
 
     def show_help(self) -> None:
         if self.open_help is not None:
