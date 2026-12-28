@@ -89,10 +89,15 @@ from the decay, which is when a real shift exists to fit.
 
 ## Step 3 — choose ν with the L-curve
 
-Press **L-curve**. It sweeps $\nu$ and plots $\chi^2$ against the solution
-norm; the corner — marked automatically
-({src}`chisurf/core/math/regularization.py#sample_lcurve`) — is the point past
-which more smoothness starts costing real fit quality.
+Press **L-curve**. It solves at 16 values of $\nu$, two decades to each side of
+the current one, and plots $\chi^2$ against the norm of the amplitudes; the
+corner — marked automatically
+({src}`chisurf/core/math/regularization.py#discrete_lcurve_corner`) — is the
+point past which more smoothness starts costing real fit quality. The corner
+depends on the span: when $\chi^2$ hardly changes over the sweep there is no
+corner in it, so raise $\nu$ and press **L-curve** again until $\chi^2$ rises
+clearly at the right end
+({ref}`how the corner is found <concept-maximum-entropy>`).
 
 Then check that $\chi^2_r$ at that $\nu$ is still acceptable
 ({ref}`fundamentals-photon-statistics`). The corner is a heuristic, not a
@@ -138,17 +143,20 @@ prior is uniform. Positive prior weights are retained even when tiny;
 nonpositive raw weights are replaced by the solver’s small positive floor
 before normalization.
 
-Sampling follows the same $Q$ objective at the selected grid, regularization
-weight and nuisance settings, with a fixed total amplitude. It is conditional
-sampling of that target, not a full posterior over nuisance parameters. Short
-chains can verify execution and units but do not establish convergence or
-reliable uncertainty. Raw samples and exported statistics keep the amplitude
-units.
+**Sample** draws amplitudes around the MEM answer at the selected grid,
+$\nu$ and instrument values, with the sum of the amplitudes fixed, and shows
+their 16th to 84th percentile as a band. **The band is not an uncertainty.**
+On two lifetimes, where the photon noise of an amplitude is known, it was 31
+times wider than that noise for 961 fitted channels, and it changed with the
+number of steps
+({ref}`what MEM does not do <concept-maximum-entropy>`). Raw samples and
+exported statistics keep the amplitude units.
 
-**Sample…** gives the spread on a derived quantity. The MEM result itself is one
-distribution at one $\nu$, with no error bars on the bins and strong correlation
-between them — so a bin-wise uncertainty is not available and should not be
-invented ({ref}`concept-parameter-uncertainty`).
+The MEM result itself is one distribution at one $\nu$, with no error bars on
+the bins and strong correlation between them — so a bin-wise uncertainty is not
+available and should not be invented ({ref}`concept-parameter-uncertainty`).
+For the spread of a derived quantity, repeat the run on bootstrap resamples of
+the decay.
 
 **Save** writes the result out; **JSON** edits the run configuration.
 
