@@ -4,7 +4,10 @@
 Draws the real emtk apps offscreen (``PilPainter``) so the tutorial shows the actual UI,
 not mockups. Run with the project on the path::
 
-    PYTHONPATH=. python docs/guides/make_screenshots.py
+    PYTHONPATH=. python docs/guides/make_screenshots.py [grab ...]
+
+Without a name every figure is made; with names only those (``decay_gap_filter`` runs
+``_grab_decay_gap_filter``).
 
 Requires the full GUI environment (the arm64 conda env), unlike
 ``make_figures.py`` which only needs matplotlib.
@@ -260,11 +263,17 @@ def _grab_frc_tool():
     from emtk.testing import Driver
     from screenshots.emtk_shot import FIG, app_from, wait
 
+    from chisurf.plugins.microscopy.imaging_emtk.app_base import receive_input
+    from chisurf.plugins.tttr.workspace_io import example_into_workspace
+
     app = app_from("img_frc")
     driver = Driver(app, (1500, 850))
     driver.frame(2)
-    _emtk_enter(driver, "filename", pathlib.Path("test/data/clsm/PQ_Olympus_MFIS.ht3").resolve())
+    # the image comes from the workspace (the Input section), as a dropped file does
+    scan = pathlib.Path("test/data/clsm/PQ_Olympus_MFIS.ht3").resolve()
+    example_into_workspace(scan, receive_input, app, key="file")
     wait(driver, lambda: not app.job.busy)
+    assert app.model.filename, "the scan did not reach the tool"
     app.model.pixel_size_nm = 80.0
     driver.click("measure")
     wait(driver, lambda: not app.job.busy)
@@ -1154,21 +1163,75 @@ def _native_shot(app, name, frames=4, size=(1200, 800)):
     print("wrote", name)
 
 
+def _grab_microtime_histogram():
+    """The three pictures of guide 89: Histogram-Microtime on the measured ``BH_SPC132.spc``.
+
+    The detector ``G|G`` of the guide's own script (routing channels 8, 0, 3: VV = 8 and 3,
+    VH = 0) polarization resolved, the Detector definition tab with that detector, and the same
+    channels as one unpolarized stream. The file enters through the Datasets workspace, as a
+    user's does. The numbers the guide quotes are printed.
+    """
+    from emtk.testing import Driver
+    from screenshots.emtk_shot import app_from, render, wait
+
+    from chisurf.plugins.tttr.microtime_histogram.gui.app import receive_photons
+    from chisurf.plugins.tttr.workspace_io import example_into_workspace
+
+    app = app_from("microtime_histogram")
+    driver = Driver(app, (1280, 900))
+    driver.frame(3)
+    example_into_workspace(_SPC_FILE.resolve(), receive_photons, app, key="files", many=True)
+    driver.frame(3)
+    detector = {"chs": [8, 0, 3], "micro_time_ranges": [[0, 4095]], "g_factor": 1.0}
+    app.set_setup({"detectors": {"G|G": detector}, "windows": {}, "tttr_reading": {}})
+    driver.frame(3)
+
+    def compute(name, polarized):
+        model = app.model
+        model.filetype, model.auto_save = "SPC-130", False
+        model.polarized = polarized
+        model.select_detector("G|G")  # fills VV and VH from the detector, as the list does
+        app.compute()
+        wait(driver, lambda: not app.job.running and app.model.cumulative_parallel is not None)
+        model = app.model  # the job publishes a new model
+        # the name only: the folder of the machine the figure is made on is not the reader's
+        model.update_output_filename()
+        model.output = pathlib.Path(model.output).name
+        vv = int(model.cumulative_parallel.sum())
+        vh = int(model.cumulative_perpendicular.sum()) if polarized else 0
+        print(name, model.parallel, model.perpendicular, "VV", vv, "VH", vh,
+              "rows", len(model.cumulative_ps), "FWHM bins", model.fwhm_bins,
+              "ns", round(float(model.fwhm_ns), 4), "dt", model.dt_ns, "|", model.message, flush=True)
+        driver.hover((float(driver.size[0]) - 12.0, 8.0))
+        render(app, name, driver=driver)
+
+    compute("microtime_native_bh132.png", True)
+    app.docks.focus("setup")
+    driver.frame(3)
+    render(app, "microtime_native_detector.png", driver=driver)
+    app.docks.focus("inputs")
+    driver.frame(3)
+    compute("microtime_native_unpolarized.png", False)
+    app.close()
+
+
 def _grab_decay_gap_filter():
     """Histogram-Microtime with the inter-photon filter on: the burst photons of a single-molecule file.
 
     BH SPC-132 single-molecule DNA measurement (detectors 0/8 = green parallel/perpendicular),
-    max gap 20000 ticks (0.27 ms at the 13.5 ns clock).
+    max gap 20000 ticks (0.27 ms at the 13.5 ns clock). The file enters as a user's does: it is
+    added to the Datasets workspace and handed to the tool, so *Photon streams* lists it.
     """
     import time
 
     from emtk.pil_painter import PilPainter
 
-    from chisurf.plugins.tttr.microtime_histogram.gui.app import create_app
+    from chisurf.plugins.tttr.microtime_histogram.gui.app import create_app, receive_photons
+    from chisurf.plugins.tttr.workspace_io import example_into_workspace
 
     spc = pathlib.Path("chisurf/plugins/burst/burst_selection/tests/data/bh_spc132_sm_dna/m000.spc")
     app = create_app()
-    app.add_files([spc])
+    example_into_workspace(spc.resolve(), receive_photons, app, key="files", many=True)
     model = app.model
     model.filetype, model.auto_save = "SPC-130", False
     model.polarized, model.parallel, model.perpendicular = True, [0], [8]
@@ -1178,6 +1241,11 @@ def _grab_decay_gap_filter():
     while (app.job.running or app.model.cumulative_parallel is None) and time.time() < end:
         app.draw(PilPainter(1200, 800), 0, 0, 1200, 800)  # the job publishes its model on a frame
         time.sleep(0.05)
+    # The output is named beside the file, with its whole folder; the figure shows the name only,
+    # not the folder of the machine it was made on. (The job published a new model: app.model.
+    # The channels were set on the model, not typed, so the name is made from them here.)
+    app.model.update_output_filename()
+    app.model.output = pathlib.Path(app.model.output).name
     _native_shot(app, "decay_gap_filter.png")
     app.close()
 
@@ -1481,6 +1549,23 @@ def _grab_synthetic_decay():
     m.generate()
     render(app, "synthetic_decay_vvvh.png", driver=driver)
 
+    # The whole window with the detection corrections open (the first picture of the section):
+    # two lifetimes, two rotations, g, l1 and l2 set, the example IRF at its own 8 ps.
+    m.spectrum_rows = [{"amp": 0.3, "tau": 1.2}, {"amp": 0.7, "tau": 4.0}]
+    m.n_bins, m.bin_width = int(irf.size), 0.008
+    m.irf_path = str(ex / "IRF_D0.dat")
+    m.photon_count, m.seed = 120000.0, 17
+    m.g_factor, m.l1, m.l2 = 1.3, 0.02, 0.05
+    m.rotation_rows = [{"b": 0.22, "rho": 1.4}, {"b": 0.08, "rho": 8.0}]
+    driver.frame(2)
+    m.generate()
+    print("synthetic decay:", m.status, flush=True)
+    # In VV/VH mode the panel of the detection corrections is open unless the user closed it.
+    if "VV/VH detection corrections.fold" in driver.ids() and "g_factor" not in driver.ids():
+        driver.click("VV/VH detection corrections.fold")
+        driver.frame(2)
+    render(app, "synthetic_decay_native_window.png", driver=driver)
+
 
 def _grab_phasor_calculator():
     """Phasor calculator: 80 MHz, grid + ticks, FRET for tau_D0 = 4 ns, a 0.6/5 ns mixture."""
@@ -1661,8 +1746,10 @@ def _grab_fret_line_tool():
     app.close()
 
 
-def main():
-    """Generate all guide screenshots."""
+def main(only=()):
+    """Generate the guide screenshots: all of them, or the grabs named in *only*."""
+    wanted = {name if name.startswith("_grab_") else f"_grab_{name}" for name in only}
+    missing = set(wanted)
     for grab in (
         _grab_parameter_link_menu,
         _grab_burst_browser,
@@ -1692,6 +1779,7 @@ def main():
         _grab_alex_suite_alternation,
         _grab_alex_suite_titration,
         _grab_decay_gap_filter,
+        _grab_microtime_histogram,
         _grab_fcs_correlator_step,
         _grab_intensity_trace,
         _grab_file_tools,
@@ -1702,10 +1790,17 @@ def main():
         _grab_traj_tools,
         _grab_fret_line_tool,
     ):
+        if wanted and grab.__name__ not in wanted:
+            continue
+        missing.discard(grab.__name__)
         try:
             grab()
         except Exception as exc:  # keep going; report which grab failed
             print(f"SKIP {grab.__name__}: {exc}")
+    if only:
+        if missing:
+            raise SystemExit(f"no such grab: {', '.join(sorted(missing))}")
+        return
 
     # ① Compute LUT — the native app with a real flat-light file loaded, so
     # the raw/after plots and the draggable region are shown.
@@ -1725,4 +1820,6 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+
+    main(sys.argv[1:])

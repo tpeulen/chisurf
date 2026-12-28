@@ -52,6 +52,15 @@ first ones: **Add data…**, **Load example** and **Open Project…**. You will 
 three docks: **Read data**, **Datasets** and **Analysis**. {doc}`index`
 describes the window in full.
 
+```{figure} figures/start_page.png
+:name: fig-first-hour-start-page
+:width: 100%
+
+The main window after the start. Left: the docks, with **Tools**, **Read data**
+and **Datasets** above and **Analysis** below. Middle: the Workspace with the
+**Start** page. Bottom: **Log** and **Console**.
+```
+
 (first-hour-example)=
 ## 2. Load the example curve
 
@@ -80,14 +89,24 @@ explained in {ref}`intro-fcs`.
 
 1. In **Datasets**, select `fcs_demo`. The *Model* box below the tables already
    shows `FCS (general: diffusion + bunching/anticorr)`.
-2. Press **Add fit**. A fit window opens in the Workspace with the pages
-   *Fit*, *Data table* and *Residuals*, and the **Analysis** dock shows the
-   parameters of the model. The model curve does not match the data yet:
-   $\chi^2_r$ is above 4000.
+2. Press **Add fit**. A fit window opens in the Workspace. Its first page,
+   *Fit*, shows the data with the model curve; further pages are *Data table*
+   and *Residuals*. The **Analysis** dock shows the parameters of the model.
+   The model curve does not match the data yet: $\chi^2_r$ is above 4000.
 3. In **Analysis**, press **Fit**.
 
 After the fit the model curve runs through the data and the residuals scatter
 around zero without a pattern.
+
+```{figure} figures/first_fit.png
+:name: fig-first-hour-first-fit
+:width: 100%
+
+The example curve after **Fit**. In the fit window, from the top: the
+autocorrelation of the residuals, the weighted residuals, and data and model
+with $\chi^2_r$ in the corner. The **Analysis** dock on the left lists the
+fitted parameters with their errors.
+```
 
 ### Check your result
 

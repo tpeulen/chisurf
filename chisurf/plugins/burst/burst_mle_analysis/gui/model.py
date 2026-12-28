@@ -677,7 +677,11 @@ class MleViewModel(RunPickerMixin):
 
         self._ensure_editable()
         path = make_demo()
-        self.session = engine.MleSession(template=engine.MleSettings(gamma=0.0, r0=0.0))
+        # The example's photons are not polarised (VV and VH take turns): r0 is 0, and a rotation
+        # has no meaning. Left free it ended at 0.0001 ns.
+        self.session = engine.MleSession(
+            template=engine.MleSettings(gamma=0.0, r0=0.0, fix_rho=True)
+        )
         self.session.set_definition(SETUP)
         self.session.add_burst_files([path])
         self.session.build_decay()
@@ -936,6 +940,15 @@ class MleViewModel(RunPickerMixin):
                 )
             if shift.get("warning"):
                 text += " ⚠"
+        if kind == "reference" and self.irf_from != "tuned":
+            from chisurf.plugins.fluorescence_decay.irf_estimator.core.extraction import (
+                REFERENCE_POOR_DEVIANCE,
+            )
+
+            if inputs.get("r0_from_data"):
+                text += " · " + str(tr("r0 {value:.2f} from the dye")).format(value=inputs["r0"])
+            if (inputs.get("fit_deviance") or 0.0) > REFERENCE_POOR_DEVIANCE:
+                text += " · " + str(tr("the dye does not fit, IRF uncertain")) + " ⚠"
         return text
 
     def irf_status_tooltip(self) -> str:
@@ -945,6 +958,13 @@ class MleViewModel(RunPickerMixin):
         if not text:
             return str(tr("Press Next: the IRF is made from the data."))
         lines = [f"{det}: {text}"]
+        inputs = self.session.irf_inputs.get(det) or {}
+        if inputs.get("kind") == "reference" and self.irf_from != "tuned":
+            from chisurf.plugins.fluorescence_decay.irf_estimator.gui.view_model import (
+                reference_dye_remarks,
+            )
+
+            lines.extend(reference_dye_remarks(inputs))
         shift = self.session.shift_calibration.get(det)
         if shift:
             if shift.get("text"):

@@ -364,9 +364,9 @@ scans, the stated error is what the fit gives):
 
 | True $D$ (µm²/s) | Fitted lags | $D$ fitted | Scatter | Stated error |
 | --- | --- | --- | --- | --- |
-| 2 | whole map | 1.97 | 0.46 | 0.45 |
-| 2 | up to ±10 pixels | 1.98 | 0.14 | 0.13 |
-| 2 | up to ±4 pixels | 1.98 | 0.10 | 0.09 |
+| 2 | whole map | 1.99 | 0.46 | 0.44 |
+| 2 | up to ±10 pixels | 2.00 | 0.14 | 0.13 |
+| 2 | up to ±4 pixels | 2.00 | 0.09 | 0.09 |
 | 0.5 (100 frames) | up to ±8 pixels, frame lag 0 | 0.497 | 0.064 | 0.099 |
 | 0.5 (100 frames) | up to ±8 pixels, frame lags 0 to 3 | 0.486 | 0.019 | 0.023 |
 | 0.05 | frame lags 0 to 3 | 0.0503 | 0.0016 | 0.0020 |

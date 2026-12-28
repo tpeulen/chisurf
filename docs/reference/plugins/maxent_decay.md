@@ -75,8 +75,11 @@ the curve: neighbouring points depend on each other. The band **± 1 σ** in the
 each point alone.
 
 The errors do not hold the choice of ν: another ν shifts the values too, so compare. They do not hold at
-all when χ²ᵣ is well above 1; a line below the table then says so. The error of a single peak is
-listed too large, by up to a factor of 2.5.
+all when χ²ᵣ is well above 1; a line below the table then says so.
+
+The error of a single peak depends on ν. In simulated decays with two peaks (10⁵ and 1.5·10⁶ photons)
+it was 1.4 to 2.7 times the scatter between the decays at ν = 0.01, 0.9 to 1.7 times at ν = 0.001 and
+0.6 to 1.4 times at ν = 0.00001: too large with a large ν, too small with a small one.
 
 Before you believe a peak:
 

@@ -131,3 +131,149 @@ def test_a_hundred_fits_in_one_session(monkeypatch):
     assert np.mean(np.abs(z) < 1.0) == pytest.approx(0.68, abs=0.16)
     assert np.median(seconds[-10:]) < 3.0 * np.median(seconds[:10])
     assert _resident() - start < 1000.0
+
+
+def _four_linked_fits():
+    """Four decays of 4 ns whose fits share the lifetime of the first; nothing is run."""
+    program = Program()
+    fits = [
+        lifetime_fit(program, decay(1e5, seed, (1.0, 4.0), background=5.0)) for seed in range(4)
+    ]
+    lifetimes = [program.parameters(fit)["t0"] for fit in fits]
+    for follower in lifetimes[1:]:
+        follower.link = lifetimes[0]
+    return program, fits
+
+
+def _links_and_holds(program, fits):
+    rows = [program.parameters(fit) for fit in fits]
+    of = {id(row["t0"]): i for i, row in enumerate(rows)}
+    follows = [None if r["t0"].link is None else of[id(r["t0"].link)] for r in rows]
+    return follows, [r["t0"].fixed for r in rows], [r["background"].fixed for r in rows]
+
+
+def test_fixing_one_parameter_does_not_fix_a_linked_one():
+    """BFF holds the port of a follower; read as the user's choice, it stayed held once unlinked."""
+    program, fits = _four_linked_fits()
+    assert program.api.set_parameter_fixed("background", True, fit_uid=fits[1])["ok"]
+    assert _links_and_holds(program, fits)[1] == [False] * 4
+    follower = program.parameters(fits[1])["t0"]
+    uid = str(follower.unique_identifier)
+    assert program.api.unlink_parameter(uid, fit_uid=fits[1])["ok"] and not follower.is_linked
+    assert "t0" in [p.name for p in program.model(fits[1]).parameters]
+    # one held before it was linked is held again afterwards
+    held = program.parameters(fits[2])["t0"]
+    held.fixed = True
+    assert held.is_linked and held.fixed
+    held.link = None
+    assert held.fixed
+
+
+def _second_fit(program, fit):
+    """What the program shows of a fit: free parameters, chi2r, values with errors."""
+    free = [p.name for p in program.model(fit).parameters]
+    rows = {n: (p.value, p.error_estimate) for n, p in program.parameters(fit).items() if n in free}
+    return free, program.info(fit)["chi2r"], rows
+
+
+@pytest.mark.parametrize("through_a_project", [False, True])
+def test_a_fit_after_unlinking_is_that_of_a_fit_never_linked(tmp_path, through_a_project):
+    """The lifetime stayed held at the other decay's 4 ns, with one free parameter too few."""
+
+    def two_fits():
+        program = Program()
+        made = [
+            lifetime_fit(program, decay(1e5, seed, (1.0, tau), background=5.0))
+            for seed, tau in ((0, 4.0), (1, 3.0))
+        ]
+        return program, made
+
+    def fix_background_and_run(program, fits):
+        assert program.api.set_parameter_fixed("background", True, fit_uid=fits[1])["ok"]
+        for fit in fits:
+            program.run(fit)
+
+    fresh, fits = two_fits()
+    fix_background_and_run(fresh, fits)
+    expected = _second_fit(fresh, fits[1])
+    assert expected[0] == ["t0", "n0", "timeshift"]
+
+    program, fits = two_fits()
+    program.parameters(fits[1])["t0"].link = program.parameters(fits[0])["t0"]
+    fix_background_and_run(program, fits)
+    assert _second_fit(program, fits[1])[0] == ["n0", "timeshift"]
+    if through_a_project:
+        assert program.api.save_project(str(tmp_path / "p.cs.pto"))["ok"]
+        program = Program()
+        assert program.api.load_project(str(tmp_path / "p.cs.pto"))["ok"]
+    uid = str(program.parameters(fits[1])["t0"].unique_identifier)
+    assert program.api.unlink_parameter(uid, fit_uid=fits[1])["ok"]
+    program.run(fits[1])
+    free, chi2r, rows = _second_fit(program, fits[1])
+    assert free == expected[0]
+    assert chi2r == pytest.approx(expected[1], rel=1e-5)
+    for name, (value, error) in expected[2].items():
+        assert rows[name][0] == pytest.approx(value, abs=1e-2 * error), name
+        assert rows[name][1] == pytest.approx(error, rel=1e-2), name
+
+
+def test_a_project_keeps_who_follows_whom_and_what_is_fixed(tmp_path):
+    program, fits = _four_linked_fits()
+    program.parameters(fits[1])["t0"].fixed = True
+    program.parameters(fits[2])["background"].fixed = True
+    before = _links_and_holds(program, fits)
+    assert before == ([None, 0, 0, 0], [False, True, False, False], [False, False, True, False])
+    assert program.api.save_project(str(tmp_path / "p.cs.pto"))["ok"]
+    again = Program()
+    assert again.api.load_project(str(tmp_path / "p.cs.pto"))["ok"]
+    assert _links_and_holds(again, fits) == before
+
+
+def test_global_view_gives_the_links_back_and_the_fit_is_the_same(tmp_path):
+    from chisurf.plugins.core.globalview.gui.model import GlobalViewModel
+    from chisurf.plugins.core.globalview.gui.parameter_mutator import FittingClientParamMutator
+    from chisurf.server.services import parameters as services
+
+    program, fits = _four_linked_fits()
+
+    class Mutator(FittingClientParamMutator):
+        """The window's edits, addressed as it does, sent to this session."""
+
+        def link(self, follower, master):
+            return services.parameter_link(
+                program.state,
+                target_parameter_name=master.param.name,
+                target_parameter_uid=master.param_uid,
+                **self.address(follower),
+            )
+
+        def unlink(self, row):
+            return services.parameter_unlink(program.state, **self.address(row))
+
+        def set_value(self, row, value):
+            return services.set_parameter_value(program.state, value=value, **self.address(row))
+
+        def set_fixed(self, row, fixed):
+            return services.set_parameter_fixed(program.state, fixed=fixed, **self.address(row))
+
+    def run():
+        return [program.run(fit)["chi2r"] for fit in fits]
+
+    done = run()
+    before = _links_and_holds(program, fits)
+    window = GlobalViewModel(
+        fits=lambda: list(program.state.fits), groups=lambda: [], mutator=Mutator()
+    )
+    path = str(tmp_path / "net.graphml")
+    window.ask_save_path = lambda *_: path
+    window.save_network()
+    lifetimes = [program.parameters(fit)["t0"] for fit in fits]
+    lifetimes[1].link = None
+    lifetimes[1].value = 2.0
+    lifetimes[0].fixed = True
+    window.rebuild(force=True)
+    window.load_network(path)
+    assert "3 of 3 links" in window.status
+    assert _links_and_holds(program, fits) == before
+    assert run() == pytest.approx(done, rel=1e-4)
+    assert lifetimes[0].value == pytest.approx(4.0, abs=0.05)

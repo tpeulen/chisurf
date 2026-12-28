@@ -57,6 +57,11 @@ correlation. The full record — files and hashes, fit parameters with uncertain
 literature source — is the analysis report, written into each measurement's container with the
 bursts.
 
+A dye that rotates about as slowly as it emits, such as Alexa 647 with 1 ns each, is still a little
+polarised in the tail, and **G** may be 2 to 3 % too large. The uncertainty of G in the report
+is that of the photon counts and does not contain this. A dye that rotates faster (Rhodamine 110) does
+not have the error.
+
 ## Without calibration files
 
 Nothing but a measurement is needed. Without a buffer the background is estimated from the

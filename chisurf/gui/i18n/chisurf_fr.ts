@@ -90038,6 +90038,18 @@ s (κ): structure parameter (z0 / w0)</source>
             <translation>Lors de l'exécution du MEM-1D, balayer la position de montée de la FRI et moyenner les distributions autour de l'optimum ; cela réduit l'erreur systématique due à la position temporelle de la FRI.</translation>
         </message>
         <message>
+            <source>With a dye that rotates about as slowly as it emits (Alexa 647: 1 ns each), G may still be 2 to 3 % too large.</source>
+            <translation>Avec un colorant qui tourne à peu près aussi lentement qu'il émet (Alexa 647 : 1 ns chacun), G peut encore être trop grand de 2 à 3 %.</translation>
+        </message>
+        <message>
+            <source>No reference dyes: the MMFDB database in the settings was not found.</source>
+            <translation>Pas de colorants de référence : la base MMFDB des réglages est introuvable.</translation>
+        </message>
+        <message>
+            <source>The ± of a single peak depends on ν: up to 2.7 times the scatter between repeated decays at ν = 0.01, down to 0.6 times at ν = 0.00001.</source>
+            <translation>Le ± d'un pic isolé dépend de ν : jusqu'à 2,7 fois la dispersion entre déclins répétés pour ν = 0,01, et seulement 0,6 fois pour ν = 0,00001.</translation>
+        </message>
+        <message>
             <source>Acquisition time of the stream that Load example simulates (s). A longer one has more photons and takes longer.</source>
             <translation>Temps d'acquisition du flux simulé par « Charger l’exemple » (s). Un flux plus long a plus de photons et prend plus de temps.</translation>
         </message>
@@ -90048,6 +90060,54 @@ s (κ): structure parameter (z0 / w0)</source>
         <message>
             <source>0:4095</source>
             <translation>0:4095</translation>
+        </message>
+        <message>
+            <source>Show folder</source>
+            <translation>Afficher le dossier</translation>
+        </message>
+        <message>
+            <source>e.g. 0:100;200:300</source>
+            <translation>p. ex. 0:100;200:300</translation>
+        </message>
+        <message>
+            <source>e.g. 50:150;250:350</source>
+            <translation>p. ex. 50:150;250:350</translation>
+        </message>
+        <message>
+            <source>emission</source>
+            <translation>émission</translation>
+        </message>
+        <message>
+            <source>absorption</source>
+            <translation>absorption</translation>
+        </message>
+        <message>
+            <source>excitation</source>
+            <translation>excitation</translation>
+        </message>
+        <message>
+            <source>The dye is described clearly better with an initial anisotropy r0 of {r0:.2f} than with {ideal:.2f}; {r0:.2f} is used.</source>
+            <translation>Le colorant est nettement mieux décrit avec une anisotropie initiale r0 de {r0:.2f} qu'avec {ideal:.2f} ; {r0:.2f} est utilisée.</translation>
+        </message>
+        <message>
+            <source>The reference dye is not described by one lifetime and one rotation (χ²ᵣ {chi2r:.1f}), so the IRF and the lifetimes fitted with it are uncertain. Check the G factor, or measure the IRF with a scatterer on the same setup.</source>
+            <translation>Une durée de vie et une rotation ne suffisent pas à décrire le colorant de référence (χ²ᵣ {chi2r:.1f}). La FRI et les durées de vie ajustées avec elle sont donc incertaines. Vérifiez le facteur G, ou mesurez la FRI avec un diffuseur sur le même montage.</translation>
+        </message>
+        <message>
+            <source>r0 {value:.2f} from the dye</source>
+            <translation>r0 {value:.2f} d'après le colorant</translation>
+        </message>
+        <message>
+            <source>the dye does not fit, IRF uncertain</source>
+            <translation>le colorant ne correspond pas au modèle, FRI incertaine</translation>
+        </message>
+        <message>
+            <source>Number of fits **Optimize settings** may spend searching the VH shift, sub-bin shifts, IRF window and IRF thresholds for the lowest 2I*.</source>
+            <translation>Nombre d’ajustements que **Optimiser les réglages** peut consacrer à la recherche du décalage VH, des décalages sous-canal, de la fenêtre de la FRI et des seuils de la FRI donnant le 2I* le plus petit.</translation>
+        </message>
+        <message>
+            <source>The VV and VH detectors respond with different widths. The rotation of the dye is less certain then; the lifetimes hardly change.</source>
+            <translation>Les détecteurs VV et VH ont des réponses de largeurs différentes. La rotation du colorant est alors moins sûre ; les durées de vie ne changent guère.</translation>
         </message>
     </context>
     <context>

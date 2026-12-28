@@ -1,9 +1,8 @@
 """The reference dye's IRF deconvolved in batches gives the numbers it gave one row at a time.
 
 ``richardson_lucy`` runs several rows at once (``_richardson_lucy_rows``: one FFT call per
-step for all of them), the rotation's golden-section searches of every initial anisotropy step
-side by side (``_golden_lockstep``), and the dye's binned decay is kept between the rotations a
-search tries. None of that may change a bit: the batched transform is the row transform and
+step for all of them), and the dye's binned decay is kept between the rotations a fit tries.
+None of that may change a bit: the batched transform is the row transform and
 every other operation is per element or per row. Checked against the one-row implementations
 these replaced (copied here as they were) and against the per-row compositions.
 """
@@ -14,7 +13,7 @@ import numpy as np
 import pytest
 
 from chisurf.plugins.fluorescence_decay.irf_estimator.core import extraction as ex
-from test.fluorescence.test_irf_from_references import DT, N, _decay_of
+from test.fluorescence.test_irf_from_references import DT, N, _decay_of, _irf, _tv
 
 
 # -- the one-row implementations the batched ones replaced, as they were ------------------ #
@@ -155,28 +154,26 @@ def test_rows_deconvolved_together_are_the_rows_alone():
     np.testing.assert_array_equal(mixed[1], together[0])
 
 
-def test_the_golden_searches_side_by_side_take_their_own_steps():
-    fs = [lambda x, c=c: (x - c) ** 2 + 0.1 * np.sin(5 * x) for c in (-3.1, -1.0, 0.4, 1.2)]
+def test_the_golden_search_takes_its_steps():
+    f = lambda x: (x + 1.0) ** 2 + 0.1 * np.sin(5 * x)  # noqa: E731
     a, b = np.log(0.02), np.log(3.0)
-    side = ex._golden_lockstep(lambda pts: [fs[s](x) for s, x in pts], len(fs), a, b, 0.03)
-    assert side == [_old_golden(f, a, b, 0.03) for f in fs]
-    assert ex._golden(fs[0], a, b, 0.03) == _old_golden(fs[0], a, b, 0.03)
+    assert ex._golden(f, a, b, 0.03) == _old_golden(f, a, b, 0.03)
 
 
-def test_the_rotation_is_the_one_searched_alone():
+def test_a_deconvolution_from_an_estimate_gives_a_better_response_than_from_a_flat_start():
+    """It stops at the noise: from a flat start while the response is still too wide."""
     vv, vh = _dye(rho=0.2)
-
-    def old_rotation(r0):
-        def mismatch(log_rho):
-            kv, kh = _old_kernels(N, DT, 4.0, float(np.exp(log_rho)), r0)
-            fv, fh = (ex.reference_irf(c, k, iterations=100) for c, k in ((vv, kv), (vh, kh)))
-            return ex._aligned_distance(fv, fh, DT)
-
-        return float(np.exp(_old_golden(mismatch, np.log(0.02), np.log(3.0), 0.03)))
-
-    r0s = [0.38, 0.3, 0.2, 0.1]
-    assert ex._reference_rotations(vv, vh, DT, 4.0, r0s) == [old_rotation(r) for r in r0s]
-    assert ex.reference_rotation(vv, vh, DT, 4.0) == old_rotation(ex.R0)
+    kernels = ex.polarised_kernels(N, DT, 4.0, 0.2)
+    truth = _irf()
+    flat = ex._reference_irfs([vv, vh], kernels)
+    common = ex.reference_irf(vv + 2.0 * vh, ex.polarised_kernels(N, DT, 4.0, None)[0])
+    better = ex._reference_irfs([vv, vh], kernels, starts=[common, common])
+    for got, before in zip(better, flat):
+        assert _tv(got, truth) < _tv(before, truth)
+    # rows without an estimate are what they were
+    mixed = ex._reference_irfs([vv, vh], kernels, starts=[common, None])
+    np.testing.assert_array_equal(mixed[0], better[0])
+    np.testing.assert_array_equal(mixed[1], flat[1])
 
 
 def test_a_dye_below_the_ideal_anisotropy_is_extracted_as_trial_by_trial():
@@ -191,11 +188,14 @@ def test_a_dye_below_the_ideal_anisotropy_is_extracted_as_trial_by_trial():
 
     # the same trials one at a time, from the one-row pieces
     def one(r0):
-        rho = ex.reference_rotation(vv, vh, DT, 1.0, window=(10, 600), r0=r0)
-        kv, kh = ex.polarised_kernels(N, DT, 1.0, rho, r0)
+        turning = ex._fit_rotation(vv, vh, DT, 1.0, window=(10, 600), r0=r0)
+        rho = turning.rho_ns
+        assert ex.reference_rotation(vv, vh, DT, 1.0, window=(10, 600), r0=r0) == rho
         parts = [
-            ex.reference_irf(vv, kv, window=(10, 600)),
-            ex.reference_irf(vh, kh, window=(10, 600)),
+            ex._reference_irfs([counts], [kernel], window=(10, 600), starts=[start])[0]
+            for counts, kernel, start in zip(
+                (vv, vh), ex.polarised_kernels(N, DT, 1.0, rho, r0), turning.starts
+            )
         ]
         fit = ex.reference_fit(
             [vv, vh],

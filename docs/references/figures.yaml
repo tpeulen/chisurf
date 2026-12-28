@@ -1475,7 +1475,8 @@ manual/figures/anisotropy_step2_global_fit.png:
   pages:
   - docs/manual/anisotropy_g_factor.md
 manual/figures/main_overview.png:
-  caption: 'The main window: docks, two fitted IBH decays as tabs (donor-only with one lifetime, the FRET decay shown, with two), the console after a few commands.'
+  caption: 'The main window: docks, two fitted IBH decays in cascaded fit windows (donor-only with one lifetime, the FRET decay
+    in front, with two), the console after three commands.'
   kind: screenshot
   origin: docs/guides/screenshots/manual_general.py::overview
   pages:
@@ -1487,9 +1488,10 @@ manual/figures/tools_montage.png:
   caption: 'Four companion tools: ndXplorer, the FCS hub, the TTTR Image Browser, Histogram-Microtime.'
   kind: screenshot
   origin: docs/guides/screenshots/manual_general.py::tools_montage
-  recipe: python -m test.project.scientific_catalogue_probe --case 0 /tmp/case0; python docs/guides/screenshots/manual_general.py
-    /tmp/case0 [shot ...]. PIL montage of docs/guides/figures/ndxplorer_gaussian_populations.png, manual/figures/fcs_hub_files.png,
-    guides/figures/image_browser_setup.png, guides/figures/decay_gap_filter.png (regenerate those first).
+  recipe: python docs/guides/screenshots/manual_general.py tools_montage. PIL montage of
+    docs/guides/figures/ndxplorer_gaussian_populations.png, manual/figures/fcs_hub_files.png,
+    guides/figures/image_browser_setup.png, guides/figures/decay_gap_filter.png (make those first with
+    manual_general.py fcs_hub and make_screenshots.py decay_gap_filter).
   pages:
   - docs/manual/overview.md
 manual/figures/main_read_data_dock.png:
@@ -1511,13 +1513,14 @@ manual/figures/main_datasets_loaded.png:
     session, scratch settings, 1500x950); IBH sample from test/data/tcspc/ibh_sample read through the Read data dock (TXT/CSV,
     dt 0.0141); Datasets dock floated and cropped after the four IBH files were read.
 manual/figures/main_datasets_context_menu.png:
-  caption: The data list's context menu (Save, Load, Remove, Group, Ungroup, Refresh).
+  caption: 'The data list''s context menu: Open in…, Read as…, Save, Load, Remove, Embed in project, Link to file, Sign in
+    to MMFDB…, Fetch again, Group, Ungroup, Refresh.'
   kind: screenshot
   origin: docs/guides/screenshots/manual_general.py::datasets_context_menu
   recipe: pixi run -e test python docs/guides/screenshots/manual_general.py datasets_context_menu. emtk shell (private in-process
     session, scratch settings, 1500x950); IBH sample from test/data/tcspc/ibh_sample read through the Read data dock (TXT/CSV,
-    dt 0.0141); rows 1 and 2 selected (click, ctrl-click), right click on row 2 opens the table's context menu; Datasets
-    dock cropped.
+    dt 0.0141); the grip between the two lists dragged down (list share 0.68); rows 1 and 2 selected (click, ctrl-click),
+    right click on row 2 opens the table's context menu; cropped to the Datasets dock.
   pages:
   - docs/manual/data_import.md
 manual/figures/main_datasets_grouped.png:
@@ -2267,7 +2270,9 @@ guides/figures/88_docking_results.png:
     PYTHONPATH=docs/guides:modules/mmfdb/src:modules/chinet:.
     python docs/guides/screenshots/fret_docking_emtk.py. The emtk FRET window at 1200x800,
     Docking & Screening: Load example (HIV-RT, 20 distances), Runs 3, Iterations 60, Run,
-    after the three runs finished. Scores vary from run to run (random starts).
+    after the three runs finished. Scores vary from run to run (random starts). It needs an
+    IMP.bff that links IMP: the build without IMP has no docking, and the script then stops
+    with that message.
   pages:
   - docs/guides/88_fret_docking.md
 
@@ -2571,9 +2576,10 @@ guides/figures/decay_gap_filter.png:
   kind: screenshot
   origin: docs/guides/make_screenshots.py::_grab_decay_gap_filter
   recipe: >-
-    Run the script named in origin (see the function that saves decay_gap_filter.png);
-    it drives the tool headlessly (QT_QPA_PLATFORM=offscreen or the emtk
-    renderer) into the state the guide describes and writes the PNG here.
+    python docs/guides/make_screenshots.py decay_gap_filter. The measured file m000.spc of
+    the burst selection's test data is added to the Datasets workspace and handed to the
+    tool (Photon streams lists it); VV 0, VH 8, inter-photon filter with 20000 ticks; Output
+    is cut to the file name, so that no folder of the machine shows.
   pages:
   - docs/guides/73_tttr_decay_and_correlation.md
 
@@ -2918,22 +2924,30 @@ guides/figures/lltf_vvvh_rt.png:
 
 guides/figures/lltf_output.png:
   kind: screenshot
-  origin: picture of the tool the guide describes, taken by hand (no generating script)
+  origin: docs/guides/make_screenshots.py::_grab_lltf
   recipe: >-
-    No script draws this image. Open the tool described in docs/guides/76_decay_analysis_tools.md,
-    drive it headlessly (QT_QPA_PLATFORM=offscreen, or the emtk renderer for
-    native windows) into the state the surrounding text describes, using the
-    data that page names, and save the grab as guides/figures/lltf_output.png.
+    python docs/guides/make_screenshots.py lltf (writes lltf_settings.png, lltf_output.png and
+    lltf_results.png). Run it a second time on new settings: the first fit of a new settings
+    folder compiles the modules of its child process, and a warning of the compiler then
+    stands in the first line of Analysis Output.
+  pages:
+  - docs/guides/76_decay_analysis_tools.md
+
+guides/figures/lltf_results.png:
+  kind: screenshot
+  origin: docs/guides/make_screenshots.py::_grab_lltf
+  recipe: >-
+    python docs/guides/make_screenshots.py lltf (the same run writes lltf_settings.png and
+    lltf_output.png): the example fit with two lifetimes, tab Results.
   pages:
   - docs/guides/76_decay_analysis_tools.md
 
 guides/figures/lltf_settings.png:
   kind: screenshot
-  origin: docs/guides/make_screenshots.py::draw
+  origin: docs/guides/make_screenshots.py::_grab_lltf
   recipe: >-
-    Run the script named in origin (see the function that saves lltf_settings.png);
-    it drives the tool headlessly (QT_QPA_PLATFORM=offscreen or the emtk
-    renderer) into the state the guide describes and writes the PNG here.
+    python docs/guides/make_screenshots.py lltf (the same run writes lltf_output.png and
+    lltf_results.png): the example fit, then Edit... beside Config File.
   pages:
   - docs/guides/76_decay_analysis_tools.md
 
@@ -2981,34 +2995,37 @@ guides/figures/mfd_prepare_report.png:
 
 guides/figures/microtime_native_bh132.png:
   kind: screenshot
-  origin: picture of the tool the guide describes, taken by hand (no generating script)
+  origin: docs/guides/make_screenshots.py::_grab_microtime_histogram
   recipe: >-
-    No script draws this image. Open the tool described in docs/guides/89_microtime_histogram.md,
-    drive it headlessly (QT_QPA_PLATFORM=offscreen, or the emtk renderer for
-    native windows) into the state the surrounding text describes, using the
-    data that page names, and save the grab as guides/figures/microtime_native_bh132.png.
+    python docs/guides/make_screenshots.py microtime_histogram (one run writes the three pictures of
+    guide 89): BH_SPC132.spc through the Datasets workspace, the detector G|G of the guide's own
+    script (routing channels 8, 0, 3), TTTR format SPC-130, Compute; then the Detector definition
+    tab; then Polarization resolved off and Compute again. The run prints the counts and widths
+    the guide quotes.
   pages:
   - docs/guides/89_microtime_histogram.md
 
 guides/figures/microtime_native_detector.png:
   kind: screenshot
-  origin: picture of the tool the guide describes, taken by hand (no generating script)
+  origin: docs/guides/make_screenshots.py::_grab_microtime_histogram
   recipe: >-
-    No script draws this image. Open the tool described in docs/guides/89_microtime_histogram.md,
-    drive it headlessly (QT_QPA_PLATFORM=offscreen, or the emtk renderer for
-    native windows) into the state the surrounding text describes, using the
-    data that page names, and save the grab as guides/figures/microtime_native_detector.png.
+    python docs/guides/make_screenshots.py microtime_histogram (one run writes the three pictures of
+    guide 89): BH_SPC132.spc through the Datasets workspace, the detector G|G of the guide's own
+    script (routing channels 8, 0, 3), TTTR format SPC-130, Compute; then the Detector definition
+    tab; then Polarization resolved off and Compute again. The run prints the counts and widths
+    the guide quotes.
   pages:
   - docs/guides/89_microtime_histogram.md
 
 guides/figures/microtime_native_unpolarized.png:
   kind: screenshot
-  origin: picture of the tool the guide describes, taken by hand (no generating script)
+  origin: docs/guides/make_screenshots.py::_grab_microtime_histogram
   recipe: >-
-    No script draws this image. Open the tool described in docs/guides/89_microtime_histogram.md,
-    drive it headlessly (QT_QPA_PLATFORM=offscreen, or the emtk renderer for
-    native windows) into the state the surrounding text describes, using the
-    data that page names, and save the grab as guides/figures/microtime_native_unpolarized.png.
+    python docs/guides/make_screenshots.py microtime_histogram (one run writes the three pictures of
+    guide 89): BH_SPC132.spc through the Datasets workspace, the detector G|G of the guide's own
+    script (routing channels 8, 0, 3), TTTR format SPC-130, Compute; then the Detector definition
+    tab; then Polarization resolved off and Compute again. The run prints the counts and widths
+    the guide quotes.
   pages:
   - docs/guides/89_microtime_histogram.md
 
@@ -3071,11 +3088,11 @@ guides/figures/ndxplorer_find_projections.png:
 
 guides/figures/ndxplorer_gaussian_populations.png:
   kind: screenshot
-  origin: docs/guides/screenshots/manual_general.py::tools_montage
+  origin: picture of the tool the guide describes, taken by hand (no generating script)
   recipe: >-
-    Run the script named in origin (see the function that saves ndxplorer_gaussian_populations.png);
-    it drives the tool headlessly (QT_QPA_PLATFORM=offscreen or the emtk
-    renderer) into the state the guide describes and writes the PNG here.
+    Taken by hand in ndXplorer on the cal1 burst table. No script writes it:
+    manual_general.py::tools_montage only reads it as a tile. Its path line shows the
+    end of a scratch folder; retake it with a script when ndXplorer's figures are redone.
   pages:
   - docs/guides/46_ndxplorer.md
 
@@ -3376,12 +3393,12 @@ guides/figures/spot_finder_regions.png:
 
 guides/figures/synthetic_decay_native_window.png:
   kind: screenshot
-  origin: picture of the tool the guide describes, taken by hand (no generating script)
+  origin: docs/guides/make_screenshots.py::_grab_synthetic_decay
   recipe: >-
-    No script draws this image. Open the tool described in docs/guides/76_decay_analysis_tools.md,
-    drive it headlessly (QT_QPA_PLATFORM=offscreen, or the emtk renderer for
-    native windows) into the state the surrounding text describes, using the
-    data that page names, and save the grab as guides/figures/synthetic_decay_native_window.png.
+    python docs/guides/make_screenshots.py synthetic_decay (the same run writes synthetic_decay_vm.png
+    and synthetic_decay_vvvh.png): VV/VH mode, lifetimes 1.2 and 4 ns (amplitudes 0.3, 0.7),
+    rotations 1.4 and 8 ns (b 0.22, 0.08), g 1.3, l1 0.02, l2 0.05, the LLTF example IRF at 8 ps,
+    120 000 photons, seed 17.
   pages:
   - docs/guides/76_decay_analysis_tools.md
 
@@ -3619,9 +3636,8 @@ guides/figures/console_inline_plot.png:
 
 images/native_window_task_colors.png:
   kind: screenshot
-  origin: picture of the tool the guide describes, taken by hand (no generating script)
+  origin: docs/guides/screenshots/first_pages.py::task_colors
   recipe: >-
-    The file in the repository is the hand-driven capture. To make it again:
     python docs/guides/screenshots/first_pages.py task_colors
     (opens lltf, hmm, imaging_tools, help and batch_analysis in that order in a 1440x900 window;
     Batch Analysis, orange, in front).
@@ -3640,12 +3656,11 @@ images/settings_fonts.png:
 
 images/settings_fonts_zoom125.png:
   kind: screenshot
-  origin: picture of the tool the guide describes, taken by hand (no generating script)
+  origin: docs/guides/screenshots/first_pages.py::fonts_zoom125
   recipe: >-
-    The file in the repository is the hand-driven capture. To make it again:
     python docs/guides/screenshots/first_pages.py fonts_zoom125
-    (the window at a magnification of 125 percent with the Documentation dock open, drawn by
-    the realistic driver, which follows the magnification).
+    (the 1440x900 window at a magnification of 125 percent with the Documentation dock open,
+    drawn by the realistic driver, which follows the magnification).
   pages:
   - docs/getting_started/settings.md
 
@@ -4094,39 +4109,32 @@ guides/figures/65_record_laser.png:
   - docs/guides/65_live_acquisition.md
 
 guides/figures/109_zenodo_deposit_create.png:
-  caption: 'The Create tab, four steps: a new record, its data (here one measurement and one calibration,
-    hard-linked), the Zenodo metadata -- checked as it is typed, the missing fields listed under the form
-    -- and the scan for review.'
+  caption: 'The tab 1 · Create with the example record open: its two items under Add data, the Zenodo metadata form, the stored entries and the line that says the metadata is complete.'
   kind: screenshot
-  origin: picture of the tool the guide describes, taken by hand (no generating script)
-  recipe: No script draws this image. Open the tool described in docs/guides/109_zenodo_deposit.md, section
-    '0. Make the record', drive it headlessly (the emtk renderer for native windows, CHISURF_SETTINGS_DIR
-    on a scratch folder) into the state the caption and the surrounding text describe, using the data
-    that page names, and save the grab as guides/figures/109_zenodo_deposit_create.png.
+  origin: docs/guides/screenshots/zenodo_deposit_shot.py::main
+  recipe: python docs/guides/screenshots/zenodo_deposit_shot.py (scratch settings). The tool is built as the
+    launcher builds it, Load example writes the record of two made-up files, the record is opened and the
+    tab grabbed; no picture shows a person, an institute or a measurement.
   pages:
   - docs/guides/109_zenodo_deposit.md
 
 guides/figures/109_zenodo_deposit_review.png:
-  caption: 'The Review tab: one row per item, flagged items marked in the Check column, every folder''s
-    files nested under their item.'
+  caption: 'The tab 2 · Review of the example record: one row per item, the files of a folder nested under their item, Approve in the column Decide; the item Zenodo metadata selected.'
   kind: screenshot
-  origin: picture of the tool the guide describes, taken by hand (no generating script)
-  recipe: No script draws this image. Open the tool described in docs/guides/109_zenodo_deposit.md, section
-    '1. Pick a record and review it', drive it headlessly (the emtk renderer for native windows, CHISURF_SETTINGS_DIR
-    on a scratch folder) into the state the caption and the surrounding text describe, using the data
-    that page names, and save the grab as guides/figures/109_zenodo_deposit_review.png.
+  origin: docs/guides/screenshots/zenodo_deposit_shot.py::main
+  recipe: python docs/guides/screenshots/zenodo_deposit_shot.py (scratch settings). The tool is built as the
+    launcher builds it, Load example writes the record of two made-up files, the record is opened and the
+    tab grabbed; no picture shows a person, an institute or a measurement.
   pages:
   - docs/guides/109_zenodo_deposit.md
 
 guides/figures/109_zenodo_deposit_upload.png:
-  caption: 'The Upload tab: the Zenodo metadata that is submitted (title, creators, license, keywords,
-    description), then what still blocks the upload; *Upload draft* stays grey until the list is empty.'
+  caption: 'The tab 3 · Upload of the example record before anything is approved: the metadata that is submitted, the four things that block the upload, DOI & publish unfolded.'
   kind: screenshot
-  origin: picture of the tool the guide describes, taken by hand (no generating script)
-  recipe: No script draws this image. Open the tool described in docs/guides/109_zenodo_deposit.md, section
-    '2. Build and upload', drive it headlessly (the emtk renderer for native windows, CHISURF_SETTINGS_DIR
-    on a scratch folder) into the state the caption and the surrounding text describe, using the data
-    that page names, and save the grab as guides/figures/109_zenodo_deposit_upload.png.
+  origin: docs/guides/screenshots/zenodo_deposit_shot.py::main
+  recipe: python docs/guides/screenshots/zenodo_deposit_shot.py (scratch settings). The tool is built as the
+    launcher builds it, Load example writes the record of two made-up files, the record is opened and the
+    tab grabbed; no picture shows a person, an institute or a measurement.
   pages:
   - docs/guides/109_zenodo_deposit.md
 
@@ -4241,9 +4249,8 @@ guides/figures/fcs_toolbox_regions.png:
 images/settings_theme_light.png:
   caption: The light theme, with a TCSPC lifetime fit open.
   kind: screenshot
-  origin: picture of the tool the guide describes, taken by hand (no generating script)
+  origin: docs/guides/screenshots/first_pages.py::theme_light
   recipe: >-
-    The file in the repository is the hand-driven capture. To make it again:
     python docs/guides/screenshots/first_pages.py theme_light
     (a lifetime fit of the IBH sample decay, the fit window filling the workspace, light theme).
   pages:
@@ -4860,3 +4867,23 @@ getting_started/figures/principle_simulation.png:
   recipe: Run `python docs/getting_started/make_figures.py principle_simulation` from the repository root.
   pages:
   - docs/getting_started/intro_simulation.md
+
+getting_started/figures/start_page.png:
+  kind: screenshot
+  origin: docs/guides/screenshots/first_pages.py::start_page
+  recipe: >-
+    python docs/guides/screenshots/first_pages.py start_page
+    (the empty 1440x900 window as it opens, the Start page in the workspace).
+  pages:
+  - docs/getting_started/first_hour.md
+
+getting_started/figures/first_fit.png:
+  kind: screenshot
+  origin: docs/guides/screenshots/first_pages.py::first_fit
+  recipe: >-
+    python docs/guides/screenshots/first_pages.py first_fit
+    (Load example on the Start page, Add fit, Fit; the Start page closed and the fit window
+    filling the workspace. The script prints the fitted values, which the page's table quotes:
+    N 2.0009, D 30.216, w_z 819.08, b 1.0007, chi2r 0.870).
+  pages:
+  - docs/getting_started/first_hour.md

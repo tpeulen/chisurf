@@ -2,7 +2,7 @@
 
 import json
 
-from chisurf.plugins.fcs.flc_2d.demo import demo_folder, make_demo
+from chisurf.plugins.fcs.flc_2d.demo import DEMO, demo_folder, make_demo
 from chisurf.plugins.fcs.flc_2d.gui.app import make_app
 
 
@@ -33,7 +33,7 @@ def test_the_example_lasts_as_long_as_the_duration_says():
     from emtk.testing import Driver
 
     app = make_app()
-    assert app.model.sim_time_s == 10.0
+    assert app.model.sim_time_s == DEMO["sim_time_s"]
     driver = Driver(app, (1100, 720))
     app.model.sim_time_s = 2.0
     app.load_example()

@@ -530,7 +530,7 @@ class Residual2DPlot(plotbase.Plot):
         edges of the selection lie outside the plot and cannot be dragged."""
         if self._x is None or self._y is None:
             return
-        view = []
+        view: list[float] = []
         for low, high, bounds, axis, edges in (
             (self._xmin, self._xmax, self._x_bounds, self._x, (self._extent or ())[:2]),
             (self._ymin, self._ymax, self._y_bounds, self._y, (self._extent or ())[2:]),
@@ -656,7 +656,7 @@ class Residual2DPlot(plotbase.Plot):
         if indices is None or self._extent is None:
             return None
         fit = getattr(self.fit, "selected_fit", self.fit)
-        used = np.zeros(np.shape(indices), dtype=bool)
+        used: np.ndarray = np.zeros(np.shape(indices), dtype=bool)
         held = np.isfinite(indices)
         points = fitted_points(fit, int(np.size(fit.data.y)))
         used[held] = points[indices[held].astype(int)]

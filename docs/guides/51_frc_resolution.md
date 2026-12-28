@@ -32,15 +32,18 @@ It accepts
 :name: fig-frc-workspace
 :width: 100%
 
-The FRC workspace on a confocal photon stream. Left: the settings. Right: the
-headline resolution, the FRC curve against the 1/7 threshold with the crossing
+The FRC workspace on a confocal photon stream (`test/data/clsm/PQ_Olympus_MFIS.ht3`,
+40 frames, 80 nm pixels). Left: the settings. Right: the headline resolution
+(385 nm), the FRC curve against the 1/7 threshold with the crossing
 marked, and — in the **Halves** and **Rings** tabs — the two independent halves the
 curve came from and the ring-by-ring numbers.
 ```
 
 ## Measure
 
-1. **Image** — browse, pick a database entry, or drop a file.
+1. **Image** — click the image or the photon stream in the table of the Datasets
+   workspace below the field. A file dropped on the ChiSurf window, or added with
+   **File → Add data…**, lands there; **Load example** writes a simulated stack.
 2. **Split into halves by** — the choice the whole method rests on:
    * *Even / odd frames* — the default. Both halves span the whole acquisition,
      so slow drift affects them equally.
@@ -52,7 +55,7 @@ curve came from and the ring-by-ring numbers.
    * *Two files* — two repeated acquisitions of the same field of view.
 3. **Channel** — the one to measure. Pick the brightest, most structured one; a
    flat channel has no fine detail to correlate.
-4. **Pixel size** — in nm, which turns the answer from pixels into nanometres.
+4. **Pixel size (nm)** — turns the answer from pixels into nanometres.
    It scales the result linearly.
 5. **Criterion** — *Fixed 1/7* unless you have a reason; see below.
 6. Press **Measure**. Choosing a file only reads its channels; the measurement starts when you press the button.

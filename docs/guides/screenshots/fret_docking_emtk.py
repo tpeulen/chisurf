@@ -5,6 +5,9 @@ Runs 3, Iterations 60, **Run**, wait for the three runs, write ``figures/88_dock
 Run from the repository root with ``CHISURF_SETTINGS_DIR`` pointing at a scratch folder::
 
     QT_QPA_PLATFORM=offscreen PYTHONPATH=docs/guides:. python docs/guides/screenshots/fret_docking_emtk.py
+
+It needs an IMP.bff that links IMP: the build without IMP (``IMP.bff.get_build() == "core"``) has no
+docking, and the picture would show that message in place of results.
 """
 
 from __future__ import annotations
@@ -19,16 +22,18 @@ for entry in (REPO, REPO / "docs" / "guides"):
         sys.path.insert(0, str(entry))
 
 from emtk.testing import Driver  # noqa: E402
-from screenshots.emtk_shot import FIG  # noqa: E402
+from screenshots.emtk_shot import FIG, app_from  # noqa: E402
 
 SIZE = (1200, 800)
 
 
 def main() -> None:
     """Write 88_docking_results.png."""
-    from chisurf.plugins.modelling.fret.gui.app import make_app
+    from chisurf.plugins.modelling.fret.core import imp_engine
 
-    app = make_app()
+    imp_engine._bff()  # raises, naming the build, where IMP.bff has no docking
+    # as the launcher builds it: the captions in the program's language
+    app = app_from("fret_docking")
     driver = Driver(app, SIZE)
     driver.frame(3)
     app.select("Docking & Screening")
@@ -42,7 +47,11 @@ def main() -> None:
         time.sleep(0.1)
         driver.frame()
     assert not card.session.running, "docking did not finish"
-    driver.frame(4)
+    print("docking:", card.session.status, flush=True)
+    driver.hover((float(SIZE[0]) - 12.0, 8.0))  # the pointer rests on an empty place: no tooltip
+    for _ in range(40):
+        time.sleep(0.02)
+        driver.frame()
     driver.screenshot(FIG / "88_docking_results.png")
     print("wrote 88_docking_results.png", flush=True)
     app.close()

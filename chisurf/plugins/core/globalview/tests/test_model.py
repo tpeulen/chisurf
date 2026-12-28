@@ -339,3 +339,67 @@ def test_a_vector_published_by_population_is_one_expandable_row():
 
     if os.environ.get("CHISURF_TABLE_SHOTS"):
         painter.frame.save(os.path.join(os.environ["CHISURF_TABLE_SHOTS"], "globalview.png"))
+
+
+def _follows(fits, name="a"):
+    """For each fit, the number of the fit its parameter follows (None: none)."""
+    of = {id(fit.model.parameters_all_dict[name]): i for i, fit in enumerate(fits)}
+    links = [fit.model.parameters_all_dict[name].link for fit in fits]
+    return [None if link is None else of[id(link)] for link in links]
+
+
+def test_load_gives_back_who_follows_whom_with_values_and_fixed_flags(tmp_path):
+    """The file had no direction: the master came back as a follower, others lost their link."""
+    model, fits, _ = _session(4)
+    c = [fit.model.parameters_all_dict["c"] for fit in fits]
+    a = [fit.model.parameters_all_dict["a"] for fit in fits]
+    a[0].value, c[1].value = 3.0, 5.0
+    path = str(tmp_path / "net.graphml")
+    model.ask_save_path = lambda *_: path
+    model.save_network()
+
+    a[1].link = None
+    a[0].link = a[1]  # the other way round
+    c[2].link = c[0]  # a link the file does not have
+    a[1].value, c[1].value = 8.0, 9.0
+    c[1].fixed, c[3].fixed = True, False
+    model.rebuild(force=True)
+    model.load_network(path)
+
+    assert _follows(fits) == [None, 0, 0, 0]
+    assert _follows(fits, "c") == [None] * 4
+    assert [p.value for p in a] == [3.0] * 4
+    assert [p.value for p in c] == [1.0, 5.0, 1.0, 1.0]
+    assert [p.fixed for p in c] == [False, False, False, True]
+    assert "8 of 8 parameters and 3 of 3 links" in model.status
+
+
+def test_load_into_another_session_matches_by_position_and_name(tmp_path):
+    model, _fits, _ = _session(4)
+    path = str(tmp_path / "net.graphml")
+    model.ask_save_path = lambda *_: path
+    model.save_network()
+    other, fits, _ = _session(4)
+    for fit in fits:
+        fit.model.parameters_all_dict["a"].link = None
+    other.rebuild(force=True)
+    other.load_network(path)
+    assert _follows(fits) == [None, 0, 0, 0]
+
+
+def test_a_file_without_direction_leaves_the_links_alone_and_says_so(tmp_path):
+    from chisurf.core import graph as cg
+    from chisurf.core.fitting import parameter_network as pn
+
+    model, fits, _ = _session(3)
+    path = str(tmp_path / "old.gml")
+    cg.write_graphml(pn.build_parameter_network(model.owners, True, False).to_graph(), path)
+    fits[1].model.parameters_all_dict["a"].link = None
+    fits[1].model.parameters_all_dict["c"].value = 7.0
+    model.rebuild(force=True)
+    said = []
+    model._warn = lambda title, text: said.append((title, text))
+    model.load_network(path)
+    assert fits[1].model.parameters_all_dict["c"].value == 1.0
+    assert _follows(fits) == [None, None, 0]
+    assert said and said[0][0] == "Links not loaded"

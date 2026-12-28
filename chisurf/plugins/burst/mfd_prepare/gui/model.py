@@ -28,7 +28,7 @@ class MfdPrepareModel:
         self.error: str = ""
         self.status_text: str = ""
         self.prepared_folder: str = ""
-        #: The excitation-window pre-flight of the last preparation (one line per measurement).
+        #: The excitation-window pre-flight of the last preparation (one line per problem).
         self.window_warnings: list[str] = []
         self._observers: list = []
 

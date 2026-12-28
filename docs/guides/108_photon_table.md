@@ -25,7 +25,7 @@ with the records of each kind; right, a page at a frame boundary, where the pixe
 and a frame marker (orange) interleave with the photons.
 ```
 
-Press **Open TTTR...** or drop a photon file on the window: a `.pto` container or a vendor file tttrlib reads (`.ptu`, `.ht3`, `.spc`, …). The summary shows
+The table at the top left lists the photon streams of the Datasets workspace. A photon file dropped on the ChiSurf window, or added with **File → Add data…**, lands there: a `.pto` container or a vendor file tttrlib reads (`.ptu`, `.ht3`, `.spc`, …). Click a row to show its records; **Load example** writes a simulated stream and shows it. The summary shows
 the photon count (and the marker count), the measurement time (last macro-time × header resolution), the micro-time
 channels the header declares, the records of each kind and the routing channels present. A file that fails to open
 leaves the table that was shown, and the status line says why.

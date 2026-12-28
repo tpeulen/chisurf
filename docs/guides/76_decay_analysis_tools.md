@@ -198,7 +198,8 @@ given configuration overrides it key by key. On the command line, `-m`, `-pt`,
 *Analysis Output* shows the command and the child process's log; the last block
 is a summary with the lifetimes, IRF shift, decay background and $\chi^2_r$.
 When the process ends successfully the panel switches to *Results*: a table of
-species fractions and lifetimes, the total $\chi^2$ (labelled *Chi-square*), the
+species fractions (column *Amplitude*) and lifetimes, the total $\chi^2$
+(labelled *Chi-square*), $\chi^2_r$ (*Reduced chi-square*), the
 fit range and the component count, above the decay (data, model over the fit
 range, IRF scaled to the decay maximum) and the weighted residuals.
 
@@ -209,6 +210,16 @@ range, IRF scaled to the decay maximum) and the weighted residuals.
 *Analysis Output* of the same fit: the range, background and starting values
 the fitter chose, then the fitted lifetimes, nuisance terms and $\chi^2$. A
 fit that stops on its evaluation budget prints a `maxfev` warning here.
+```
+
+```{figure} figures/lltf_results.png
+:name: fig-lltf-results
+:width: 100%
+
+*Results* of the same fit: fractions 0.899 and 0.101 with the lifetimes 3.900 ns
+and 0.782 ns, $\chi^2$ 3237 ($\chi^2_r$ 1.39) over 4.66–23.3 ns. Below, the decay
+with the model over that range (between the two white lines), the scaled IRF and
+the weighted residuals.
 ```
 
 Two files are written to the output directory:
@@ -422,8 +433,10 @@ The generator makes a magic-angle decay (**VM**) or a polarized pair
 :width: 100%
 
 The generator in VV/VH mode: two lifetimes, two rotations, $g = 1.3$ and
-$l_1, l_2$ set, drawn with a measured IRF; the decays on the right, $r(t)$ of
-the rotation spectrum below.
+$l_1, l_2$ set, 120 000 photons drawn with a measured IRF (the LLTF example
+IRF, 6100 channels of 8 ps); the decays on the right, $r(t)$ of
+the rotation spectrum below. The IRF was set from the script, so the two tables
+of the Datasets workspace at the top are empty.
 ```
 
 ```{figure} figures/synthetic_decay_vm.png
@@ -438,19 +451,24 @@ its $r(t)$ is plotted for reference.
 
 *Lifetime spectrum* — one row per component: **Amplitude** (pre-exponential
 amplitude, not intensity fraction) and **τ (ns)**. **Add** / **Remove** edit
-rows (at least one stays); **Load** reads a text file holding an interleaved
-list `a1 τ1 a2 τ2 …` or a two-column amplitude/lifetime table.
+rows (at least one stays). A curve of the Datasets workspace with lifetimes (ns)
+on x and amplitudes on y fills the table: click its row in the table under
+*Lifetime spectrum* at the top of the panel.
 
-*Histogram* — **Bins** and **Δt** (ns) set the window, Bins × Δt; **Start** is
+*Histogram* — **Bins** and **Bin width Δt (ns)** set the window, Bins × Δt; **Start** is
 the channel where the ideal decay begins. With an IRF the decay starts
 where the IRF sits, delayed further by **Start**.
 
-*IRF & noise* — **IRF**: a text or `.npy` file with **one** count column,
-normalized to unit area and cropped or zero-padded to *Bins*; empty means no
-convolution. For a multi-column file, including a time/count table, the generator
-reads counts from the last column. This selects the count vector; it does not
-rebin it onto another channel width. Supply an IRF sampled at the generator’s
-**Δt**, or rebin it explicitly before loading. **Noise** on draws Poisson counts with
+*IRF & noise* — the IRF is a decay of the Datasets workspace: click its row in
+the table under *IRF* at the top of the panel (a file dropped on the ChiSurf
+window, or added with **File → Add data…**, is listed there). Its counts are
+normalized to unit area and cropped or zero-padded to *Bins*; without an IRF
+there is no convolution. The field **IRF** shows the file in use and cannot be
+edited; **Clear IRF** in the toolbar removes it. The counts are not rebinned
+onto another channel width: use an IRF sampled at the generator’s
+**Bin width Δt (ns)**, or rebin it before loading. From a script, `irf_path` names a
+text or `.npy` file; of a file with several columns, including a time/count
+table, the last column is read as the counts. **Noise** on draws Poisson counts with
 **Photons** as the expected total and **Seed** for the realization; off returns
 the exact decay normalized to unit sum.
 
@@ -469,7 +487,7 @@ $r_0 = 0.38$. VV starts above VH and the two converge as $r(t)$ decays.
 ```
 
 *Actions* (toolbar) — **Generate** computes and plots; the status line
-reports what was made. **Browse IRF** picks the IRF file. **Save** writes CSV/text (two columns `time_ns counts`),
+reports what was made. **Save** writes CSV/text (two columns `time_ns counts`),
 `.npy` (counts only) or JSON (`x`, `y`) in VM mode, and a VV/VH `.dat` file whose
 footer carries g, l1, l2 and the mode in VV/VH mode, which the VV/VH reader
 restores on loading. **Fit group** adds the generated curve (or the VV/VH pair)
