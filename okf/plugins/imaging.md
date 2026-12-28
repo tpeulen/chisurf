@@ -39,6 +39,14 @@ timestamp: '2026-10-20T00:00:00Z'
    only opened and screenshotted, en/de/fr, 800×600 and 1920×1080). Method and every defect: known issue "QA walk of
    the imaging, microscopy and structure guides" (found 2026-10-11).
 
+4. Open: **the default range of an image correlation is the whole map**, and that costs accuracy: simulated scans with
+   D = 2 µm²/s give 1.65 ± 0.44, lags within twice the focus radius 2.04 ± 0.17. The range fields of the window work
+   since 2026-12-28 (before, an image correlation had none, and on PDA and MFD data one edited column left a single row
+   in the fit). Next: a proposal for the start range, which changes results and is the owner's decision.
+   Measure: `test/pipelines/test_image_correlation.py`, `test/server/test_grid_range.py`.
+5. Open: the pixel fits, the phasor and the filter calculator do not apply the lookup table (micro-time linearisation)
+   of the active detector setup; the TCSPC reader and the correlator do.
+
 The imaging group reconstructs and analyses confocal (CLSM) TTTR images pixel-by-pixel:
 intensity, mean arrival time, phasor-FLIM, lifetime (MLE) and number-and-brightness
 maps, with calibration and PSF-determination steps. The plugins live under

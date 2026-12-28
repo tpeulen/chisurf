@@ -34,8 +34,11 @@ Moved here unchanged: notes that are history, done work or standing rules rather
 # What a Fit is
 
 A `Fit` (`chisurf/core/fitting/fit.py`) pairs one `DataCurve` with one
-`ModelCurve` and restricts the comparison to an index range `[xmin, xmax]`
-(optionally narrowed by an arbitrary 1D `mask`/weight array). See
+`ModelCurve` and restricts the comparison to the index range `[xmin, xmax)`: the
+point at `xmax` is not used, and `xmax` is at most the last index, so the last
+point of the data is in no fit (see [known issues](/references/known-issues.md)).
+A 1D `mask`/weight array can narrow it further; on gridded data (PDA, MFD, image
+correlation) the four range fields of the window write that mask. See
 [data model](/subsystems/data-model.md), [models](/subsystems/models.md),
 and [parameters](/subsystems/parameters.md).
 
@@ -112,6 +115,45 @@ Each `Fit` carries a `noise_model` selector controlling the objective:
 The selector is threaded `Fit.noise_model → Model.get_wres →
 calculate_weighted_residuals(..., noise_model=…)`. Default preserves the
 historical WLS behaviour exactly.
+
+# What a fit says about its own result
+
+**A result is tied to its conditions.** `result_mark.conditions_digest` hashes the
+data, the range, the mask, the noise model, the curves and settings of the model,
+the role of every parameter, and the values of what is fixed or linked to another
+fit. For a model that computes from other models (a mixture of species) their
+settings and values are in as well. An error bar and an achieved χ² are also tied
+to the values of the free parameters (`solution_digest`), a scan or a chain only to
+the conditions. `Fit.check_results`, called by `Fit.update` and before every
+listing, compares; what no longer holds is not reported, and is reported again when
+the conditions return (undo). A new kind of condition belongs into the digest,
+otherwise a stale result looks current.
+
+**Fits that read another fit follow it** (`link_propagation.refresh_link_followers`):
+through a parameter link or as the source of a mixture, after an edit and after a run.
+
+**Notes.** `Fit.notes` are the sentences beside the numbers: what the model says
+(`model.notes`), what the error bars rest on, parameters at a bound, parameters the
+data do not determine (`curvature.py`: they get no error bar instead of the smallest
+one), and a run that stopped early. The project keeps the last three
+(`run_remarks`).
+
+**Error bars of dependent points.** The points of a correlation curve or an image
+correlation are computed from the same photons. Data that are a mean of parts carry
+these in `meta_data["repeats"]`, one row per part; `repeats.py` then takes the
+covariance from their scatter (the "sandwich"), from 5 parts on. The FCS Merger
+writes the merged curves, `ICSReader` up to 50 consecutive parts of the series.
+Without parts, `meta_data["points_vary_together"]` makes the fit say that its error
+bars are too small. Scans and chains still take the points as independent.
+
+**Rounds of one fit.** A model that chooses a setting from the data (the entropy
+weight of DEER) holds it while the optimiser runs and chooses again at the solution
+(`choose_again`, at most six rounds). `start_scale` puts the amplitude of a new
+model on the data before the first round.
+
+**Test through the program's path.** The Fit button runs a `FitGroup`, also for one
+dataset; see the rule in
+[Ensemble, FCS and imaging pipelines](/workflows/pipelines-analysis.md).
 
 # Parameter priors (MAP + Bayesian)
 
@@ -928,7 +970,7 @@ makes a real component look negligible.
 
 | Method | Entry point | Basis |
 | --- | --- | --- |
-| Covariance | `covariance_matrix`, `update_error_estimates` | `scipy.linalg.pinvh` of the curvature from `approx_grad` finite differences |
+| Covariance | `covariance_matrix`, `update_error_estimates` | inverse of the curvature from `approx_grad` finite differences without undetermined combinations (`curvature.py`); scatter of the parts where the data carry them (`repeats.py`) |
 | chi² scan | `Fit.chi2_scan` | brute scan of one parameter (`support_plane.scan_parameter`) |
 | Support plane | `Fit.adaptive_chi2_scan` | adaptive scan to the `scipy.stats` F-test threshold → CI crossings |
 | MCMC | `sample.walk_mcmc` | Metropolis on `lnprob` (`−0.5·chi2` + `lnprior`) |

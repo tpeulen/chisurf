@@ -27,6 +27,14 @@ timestamp: '2026-07-05T00:00:00Z'
    `reproduce()` from the `.cor.json` alone gives the identical curve (`assert_array_equal`). Trap: a record built at
    merger time would carry settings changed after Correlate — it is snapshotted in `correlate_data`.
 
+6. Open: the command `csc fcs-correlate` and the window give the same curve
+   (`test/pipelines/test_fcs_paths.py`), but the merger's `save_mean_correlation` writes five digits, chunks are
+   averaged with equal weight whatever their length, and lags beyond a chunk are set to 1.
+7. Rule: what `N` counts. The general model multiplies the diffusion term with 1 - a + a·exp(-τ/τb), so `N` is the
+   number of molecules **not** in the dark state; the total is N/(1 - a). The text at the bunching terms says so.
+8. Rule: error bars need parts. One correlation curve cannot give them; from 5 merged pieces on they come from the
+   scatter (see [Fitting](/subsystems/fitting.md)). Before, they were 2.7 times too small.
+
 ## Overview
 
 The `fcs/` group processes raw photon data into correlation curves and the quantities derived from them — diffusion coefficients, concentrations, lifetime-filtered species and exchange dynamics. Fluorescence Correlation Spectroscopy (FCS) studies molecular dynamics, diffusion and interactions from intensity fluctuations in a confocal volume.

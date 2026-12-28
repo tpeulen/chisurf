@@ -42,11 +42,12 @@ test against a known truth, the way through the program was not walked. *-*: not
 | FCS from photons, gated, lifetime-filtered, two foci | path | `test_fcs_paths.py` |
 | FCS from correlator files | part | readers; the units of every entry in `test_fcs_catalogue_recovery.py` |
 | FLIM image from one photon file | path | `test_one_image_file.py` |
-| Image series (RICS, N&B, flow, drift, tracking) | part | tests of the tools, with planted truth |
+| Image series, correlation (ICS, RICS) | path | `test_image_correlation.py` |
+| Image series (N&B, flow, drift, tracking) | part | tests of the tools, with planted truth |
 | PDA from photons, time windows and bursts | path | `test_pda_axes.py`, `test_pda_of_a_run.py` |
 | Three-colour PDA | path to the counts | `test_pda_axes.py`; fit: `test/models/test_pda3c_rates.py` |
 | DEER | path | `test_fit_button.py` (MaxEnt); Gaussian, Rice and Tikhonov by hand |
-| Stopped flow | - | |
+| Stopped flow | path | `test_stopped_flow.py` |
 
 # Analyses
 
@@ -58,13 +59,17 @@ test against a known truth, the way through the program was not walked. *-*: not
 | FRET: acceptor density | yes | by hand |
 | FRET: MaxEnt distances, lifetime MaxEnt | yes, `maxent_decay/test/test_uncertainty.py` | by hand |
 | Parsed equation | yes | FCS yes, decay by hand |
-| Structure-based FRET, PDDEM, mixture | against recorded curves | - |
-| Global fit with links | yes | yes, `test_global_fit.py` |
+| Donor-donor energy migration (PDDEM), mixture of species | yes | yes, `test_decay_models.py` |
+| Structure-based FRET | against recorded curves | - |
+| Reaction scheme, exponentials of a stopped-flow trace | yes | yes |
+| Global fit with links; focus from a reference dye | yes | yes, `test_global_fit.py` |
 | FCS catalogue, 50 equations | yes, every entry | yes |
-| FCS MaxEnt, kinetics, dye shape, MDF | yes, in their tests | - |
+| FCS MaxEnt | yes | yes, `test_fcs_paths.py` |
+| FCS kinetics, dye shape, MDF | yes, in their tests | run once by hand |
 | Photon counting histogram, FIDA | yes | yes |
 | Phasor, pixel and region MLE, N&B | yes | phasor, pixel and region yes |
-| RICS, STICS, TICS, iMSD | yes, in their tests | - |
+| ICS, RICS | yes | yes |
+| STICS, TICS, iMSD | yes, in their tests | - |
 | DEER | yes | MaxEnt yes |
 
 # Handling of parameters and sessions
@@ -79,6 +84,8 @@ test against a known truth, the way through the program was not walked. *-*: not
 | Stop a fit or a chain | `test_a_fit_stopped_on_the_way_shows_no_result`, `test_a_chain_stopped_half_way_leaves_the_fit_as_it_was` |
 | Undo, redo | `test_undo_and_redo_give_the_result_back_with_its_errors` |
 | Save, move the folder, load | `test_the_project_keeps_every_analysis_when_its_folder_moves` |
+| Change or run a fit that a mixture reads | `test_a_mixture_follows_its_species` |
+| Range of gridded data (columns and rows) | `test/server/test_grid_range.py` |
 | Remove a dataset in use | refused; `test_a_project_keeps_the_irf_whose_dataset_was_removed` |
 | 100 fits open | `test_a_hundred_fits_in_one_session` (below 1 GB more) |
 | The same steps twice | `test_the_same_steps_give_the_same_numbers` |
@@ -107,6 +114,16 @@ program.
 | PDA, one species | E 0.2 | 0.20 on every axis | both segmentations |
 | three-colour PDA, rates of two states | 200 and 300 /s | 204 ± 11, 304 ± 17 | exact average over the exchange |
 | ... distances | 52, 46, 68 Å, ρ 0.8 | 52.0, 46.1, 67.3 Å, ρ 0.79 | 11 nodes; 23 nodes give the same within 0.01 Å |
+| distance and width, energy migration | 50 and 5 Å | 49.96 ± 0.08, 5.11 ± 0.18 (stated 0.07, 0.15) | 2·10⁶ photons, linear axis, rates known |
+| share of a species in a mixture | 0.3 | 0.300 ± 0.002 | species measured alone, 10⁶ photons each |
+| D with the focus from a reference dye | 60 µm²/s | 59.9 ± 0.9 (stated 0.9) | dye 400 µm²/s, w_r and w_z linked, 24 runs |
+| FCS MaxEnt: share and times of two species | 0.4; 0.05 and 3 ms | 0.398 ± 0.007; 0.049 and 2.90 ms | 1 % noise |
+| rate constants A⇌B | 1.5 and 0.5 /s | 1.500 ± 0.004, 0.500 ± 0.001 (stated 0.004, 0.001) | stopped flow, 40 runs |
+| ... A + B → C | 1.7 | 1.701 ± 0.006 (stated 0.006) | |
+| image correlation: amplitude, focus | 2.546, 250 nm | 2.548 ± 0.112, 250.1 ± 5.9 nm (stated 0.111, 8.0) | 40 series of 40 frames |
+| RICS: D | 2 µm²/s | 1.98 ± 0.09 (stated 0.09) | lags up to ±4 pixels of 50 nm |
+| ... | | 2.04 ± 0.17 (stated 0.14) | up to ±10 pixels, twice the focus radius |
+| ... | | 1.65 ± 0.44 (stated 0.39) | the whole map, as a new fit does |
 | blind IRF, one of several pulses | 2.0 ns | 2.000 ± 0.023 | 2·10⁴ photons on the decay of an earlier pulse |
 
 The stated error bars cover the truth in 64 to 72 % of repeated simulations for decays and joint
@@ -148,6 +165,10 @@ two-focus diffusion with triplet, scanning FCS with triplet, two components with
 
 # What a user should know
 
+* **Restrict a RICS fit to near lags** (about twice the focus radius) with the range fields of the
+  Analysis panel. The whole map, the start value, is noisier by a factor of 3 to 5 and biased low.
+* **The rate constants of a new reaction scheme are fixed**, and so are D and N of *FCS (kinetics)*.
+  The Fit button then moves only scale and background. Release what is to be found.
 * **Neyman weights shorten decays with few counts** (3.946 instead of 4.0 ns at 10⁵ photons). The
   Poisson estimator is in the settings of TCSPC.
 * **Channels that are wide against the lifetime bias the fast components.** The convolution takes a
@@ -161,7 +182,7 @@ two-focus diffusion with triplet, scanning FCS with triplet, two components with
 
 # Not covered
 
-* Stopped flow, PDDEM, mixture, structure-based FRET and image correlation through the program.
+* Structure-based FRET, STICS, TICS and iMSD through the program.
 * Rates of three and more states in three-colour PDA: they come out too fast by some tens of percent,
   see [Known issues](../references/known-issues.md). The window says so beside the rates.
 * The last point of the data is in no fit: the range ends before `xmax`, and `xmax` ends at the last
