@@ -62,6 +62,8 @@ objects carry only the methods chisurf calls). 16 files struck (40 -> 23 at
 HEAD); ndxplorer `897c275` routes projection_scores + mask_helpers.
 Tests: imp.bff `test/numerics/test_special_functions.py` (21), chisurf
 `test/core/test_special_shim.py` (10).
+`i1e` (2026-12-28, for the density of the time fraction in dynamic PDA) is written in numpy in
+`special.py`, equal to scipy within 1e-15; it can move to xsf beside `i0e`.
 3. Open: **Still on scipy from this lane's scope:** `parameter_transform/models.yaml`
    three `root_scalar` imports (optimizer lane; its `ncx2` imports are routed),
    and the curve-signal trio below.
