@@ -218,3 +218,26 @@ def test_residual_2d_plot_draws_and_maps_the_roi():
     window = indices[0:2, 7:10]  # psi 0..1, xi -1..1
     assert seen[-1] == (int(window.min()), int(window.max()))
     assert (fit.xmin, fit.xmax) == seen[-1], "the fit range follows the selection"
+
+
+def test_dragging_one_edge_narrows_the_symmetric_selection():
+    """The far edge kept its place, so every drag sprang back to the whole map."""
+    from chisurf.emtk.fit_pages.pages.residual_image import Residual2DPlot
+    from chisurf.emtk.fit_pages.plots import model_plot_specs
+
+    fit = _make_ics_fit(n_lags=3)
+    fit.model.update()
+    options = next(o for c, o in model_plot_specs(fit.model) if c is Residual2DPlot)
+    plot = Residual2DPlot(fit=fit, **options)
+    plot.update()
+    assert plot._roi == pytest.approx([-8.5, -0.5, 8.5, 15.5])
+    plot._roi[2] = 5.0  # the right edge
+    plot._on_roi_changed()
+    assert plot._roi == pytest.approx([-5.5, -0.5, 5.5, 15.5])
+    plot._roi[0] = -2.0  # then the left one
+    plot._on_roi_changed()
+    assert plot._roi == pytest.approx([-2.5, -0.5, 2.5, 15.5])
+    plot._roi[3] = 3.0  # the upper one: line lags start at zero
+    plot._on_roi_changed()
+    assert plot._roi == pytest.approx([-2.5, -0.5, 2.5, 3.5])
+    assert (fit.xmin, fit.xmax) != (0, np.size(fit.data.y) - 1)
