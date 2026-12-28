@@ -26,60 +26,13 @@ from __future__ import annotations
 
 import inspect
 import pathlib
-import socket
-import subprocess
-import sys
-import time
 
 import pytest
+from page_server import CHROMIUM_FLAGS
 
 pytestmark = pytest.mark.slow
 
-#: Chromium flags. ``--enable-unsafe-webgpu`` is what makes ``navigator.gpu``
-#: exist in a headless build; without it the page reports no WebGPU and the
-#: failure reads like a missing feature rather than a missing flag.
-CHROMIUM_FLAGS = [
-    "--enable-unsafe-webgpu",
-    "--enable-features=Vulkan,WebGPU",
-    "--enable-gpu",
-    "--ignore-gpu-blocklist",
-]
-
 _WEB = pathlib.Path(inspect.getfile(__import__("chimol"))).resolve().parent / "hosts" / "web"
-
-
-def _free_port() -> int:
-    """Return a port nothing is listening on."""
-    with socket.socket() as sock:
-        sock.bind(("127.0.0.1", 0))
-        return int(sock.getsockname()[1])
-
-
-@pytest.fixture(scope="module")
-def server():
-    """Serve the browser build for the duration of the module."""
-    pytest.importorskip("playwright.sync_api", reason="needs Playwright")
-    port = _free_port()
-    root = pathlib.Path(__file__).resolve().parents[4]
-    process = subprocess.Popen(
-        [sys.executable, "-m", "chimol.hosts.web.serve", "--port", str(port)],
-        cwd=str(root),
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
-    )
-    url = f"http://127.0.0.1:{port}/"
-    for _ in range(100):
-        try:
-            with socket.create_connection(("127.0.0.1", port), timeout=0.2):
-                break
-        except OSError:
-            time.sleep(0.1)
-    else:
-        process.kill()
-        pytest.skip("the dev server did not start")
-    yield url
-    process.kill()
-    process.wait(timeout=10)
 
 
 #: Typed at the page once it has drawn, one ``keydown`` per character, to prove
@@ -100,7 +53,7 @@ SHOW_COMMAND = "as spheres"
 
 
 @pytest.fixture(scope="module")
-def rendered(server, tmp_path_factory):
+def rendered(page_url, tmp_path_factory):
     """Render the page, then type a command at it.
 
     Returns ``(status, screenshot, console, failure, typed screenshot, prompt)``.
@@ -120,7 +73,7 @@ def rendered(server, tmp_path_factory):
         page = browser.new_page(viewport={"width": 1280, "height": 888})
         page.on("console", lambda m: console.append(f"{m.type}: {m.text}"))
         page.on("pageerror", lambda e: console.append(f"pageerror: {e}"))
-        page.goto(server, wait_until="domcontentloaded")
+        page.goto(page_url, wait_until="domcontentloaded")
 
         if not page.evaluate("() => !!navigator.gpu"):
             browser.close()

@@ -13,68 +13,39 @@ traced picture -- and back when the view moves.
 
 from __future__ import annotations
 
-import socket
-import subprocess
-import sys
-import time
-
 import numpy as np
 import pytest
-from test_browser_render import CHROMIUM_FLAGS, _free_port
+from page_server import CHROMIUM_FLAGS
 
 pytestmark = pytest.mark.slow
 
 
 @pytest.fixture(scope="module")
-def page():
-    pytest.importorskip("playwright.sync_api", reason="needs Playwright")
-    import pathlib
-
+def page(page_url):
     from playwright.sync_api import sync_playwright
 
-    root = pathlib.Path(__file__).resolve().parents[4]
-    port = _free_port()
-    server = subprocess.Popen(
-        [sys.executable, "-m", "chimol.hosts.web.serve", "--port", str(port), "--no-open"],
-        cwd=str(root),
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
-    )
-    for _ in range(100):
-        try:
-            with socket.create_connection(("127.0.0.1", port), timeout=0.2):
-                break
-        except OSError:
-            time.sleep(0.1)
-    else:
-        server.kill()
-        pytest.skip("the dev server did not start")
-    try:
-        with sync_playwright() as pw:
-            browser = pw.chromium.launch(headless=True, args=CHROMIUM_FLAGS)
-            pg = browser.new_page(viewport={"width": 1100, "height": 760})
-            errors: list[str] = []
-            pg.on("pageerror", lambda e: errors.append(str(e)))
-            pg.goto(f"http://127.0.0.1:{port}/", wait_until="domcontentloaded")
-            if not pg.evaluate("() => !!navigator.gpu"):
-                browser.close()
-                pytest.skip("this Chromium has no WebGPU even with --enable-unsafe-webgpu")
-            pg.wait_for_function(
-                "() => { const s = document.getElementById('status');"
-                " return s && (s.textContent.includes('drawn')"
-                " || s.textContent.includes('failed')); }",
-                timeout=300_000,
-            )
-            status = pg.evaluate("() => document.getElementById('status')?.textContent || ''")
-            if "drawn" not in status:
-                browser.close()
-                pytest.fail(f"the page did not draw: {status}")
-            pg.errors = errors
-            yield pg
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(headless=True, args=CHROMIUM_FLAGS)
+        pg = browser.new_page(viewport={"width": 1100, "height": 760})
+        errors: list[str] = []
+        pg.on("pageerror", lambda e: errors.append(str(e)))
+        pg.goto(page_url, wait_until="domcontentloaded")
+        if not pg.evaluate("() => !!navigator.gpu"):
             browser.close()
-    finally:
-        server.kill()
-        server.wait(timeout=10)
+            pytest.skip("this Chromium has no WebGPU even with --enable-unsafe-webgpu")
+        pg.wait_for_function(
+            "() => { const s = document.getElementById('status');"
+            " return s && (s.textContent.includes('drawn')"
+            " || s.textContent.includes('failed')); }",
+            timeout=300_000,
+        )
+        status = pg.evaluate("() => document.getElementById('status')?.textContent || ''")
+        if "drawn" not in status:
+            browser.close()
+            pytest.fail(f"the page did not draw: {status}")
+        pg.errors = errors
+        yield pg
+        browser.close()
 
 
 _STATE = """() => {
