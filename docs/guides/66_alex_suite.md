@@ -33,7 +33,7 @@ front of it, and like Burst Analysis it has a **Simple** and an **Advanced** mod
 **Simple** (the default) has two steps and asks for nothing:
 
 1. **Files** — drop your µs-ALEX measurements (or pick them in the **Input** section; or
-   **Load example**, a simulated stream whose answer is known). The analysis starts on arrival.
+   **Load example** at the top left, a simulated stream whose answer is known). The analysis starts on arrival.
 2. **Results** — every step runs by itself with the choices the headless µs-ALEX batch makes,
    and each choice is listed with its outcome:
 
@@ -153,7 +153,7 @@ too; this step only drives it and publishes the detector setup.
 :name: fig-alex-suite-alternation
 :width: 95%
 
-The alternation step on the shipped example (**Load example** in *2. Files*,
+The alternation step on the shipped example (**Load example** at the top left,
 then **Next**): period 8000 macro-time units = 100 µs, donor gate 235:3685,
 acceptor gate 4235:7685. The folded *intensity* has no laser-off gap — as in real
 µs-ALEX — but the two detectors swap: donor bright in the first shaded gate,

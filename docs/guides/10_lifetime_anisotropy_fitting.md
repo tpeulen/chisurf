@@ -47,7 +47,7 @@ tables:
 :width: 90%
 
 The TCSPC lifetime model editor. **Convolution** selects the IRF curve and the
-convolution mode (`per`iodic / `exp` / `full`); **Generic** holds the scatter
+**Excitation** (*Periodic*, *Single pulse* or *Full*); **Generic** holds the scatter
 `sc` and background `bg` amplitudes and the background and measurement times
 `tBg` / `tMeas`; **Lifetimes** is
 an add/remove table of amplitude–lifetime pairs ($x_L$, $\tau_L$) with
@@ -60,7 +60,7 @@ the $\sum_i a_i e^{-t/\tau_i}$ spectrum, **Convolution** applies the
 $\mathrm{IRF}\ast(\cdot)$, and **Generic** adds the scatter/background terms.
 Unticking the checkbox of the **Convolution** group drops the
 $\mathrm{IRF}\ast(\cdot)$ factor — the model is then the ideal decay itself (tail
-fitting), with the inter-pulse tail kept in the `per`iodic mode.
+fitting), with the inter-pulse tail kept while **Excitation** is *Periodic*.
 
 A parameter table in a narrow dock drops whole columns rather than scrolling
 sideways: first the bounds (**Lo**, **Hi**, **Bounds**, and the **Prior**), then

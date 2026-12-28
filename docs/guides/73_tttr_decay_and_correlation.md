@@ -72,20 +72,20 @@ only the photons of bursts went into the decays.
 :width: 100%
 
 The FCS **Correlator** step on the bundled simulated measurement (**Load example**
-in *2. Files & Steps*; molecules cross the focus in about 0.25 ms):
+at the top left of the tool; molecules cross the focus in about 0.25 ms):
 detectors 0 × 1, three splits, `laurence`. The three split curves agree and
 fall to $G = 1$ after the crossing time.
 ```
 
-In **2. Files & Steps** add the files (or **Load example**) and choose the optional
+In **2. Files & Steps** add the files (or press **Load example** at the top left) and choose the optional
 steps; in **4. Correlator**:
 
-1. **Ch A**, **Ch B** — the detectors of the two streams (`0,1` merges two
+1. **Channels A**, **Channels B** — the detectors of the two streams (`0,1` merges two
    detectors into one stream), or a pair from **FCS Preset**. Different
    detectors give a cross-correlation, which carries no afterpulsing and no
-   dead-time hole ({ref}`concept-fcs-photon-correlation`). **µt A**, **µt B**
+   dead-time hole ({ref}`concept-fcs-photon-correlation`). **Micro times A**, **Micro times B**
    restrict each stream to micro-time windows (`0-100;200-300`), the PIE way.
-2. **Bins** and **Cascades** — bins per cascade $B$ and number of cascades. The
+2. **Bins per cascade** and **Cascades** — bins per cascade $B$ and number of cascades. The
    longest lag is about $B\,2^{\,n_\text{casc}}$ ticks: $9 \times 2^{20}$ ticks of
    13.5 ns is 127 ms. It should stay well below one split's duration.
 3. **Splits** — the measurement is cut into this many equal pieces, each is
@@ -96,8 +96,8 @@ steps; in **4. Correlator**:
      default);
    * `wahl` — multiple-tau on the time tags {cite}`wahl2003`;
    * `felekyan` — the variant of {cite}`felekyan2005`, with its own lag axis.
-5. **Fine** and **µt bin** — correlate on the combined macro/micro clock, the
-   micro times first divided by **µt bin**; the lag step becomes one TAC
+5. **Use the micro times** and **Micro-time binning** — correlate on the combined macro/micro clock, the
+   micro times first divided by **Micro-time binning**; the lag step becomes one TAC
    channel. Use it only when the macro clock is the laser period.
 6. **Correlate**; **Next** correlates and goes on to **5. FCS Merger**, which
    averages the splits (errors: standard deviation of the splits over √n, or the Suren noise

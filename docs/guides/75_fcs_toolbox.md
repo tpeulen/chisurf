@@ -24,14 +24,15 @@ five-step workflow this guide walks through:
 
 * **Correlator** —
   *Channel Definitions → Files & Steps → Photon / Burst Filter → Correlator →
-  FCS Merger*. It opens on *Files & Steps* (**Load example** there adds a simulated
-  measurement whose curve falls near 0.5 ms). Its photon file and JSON
+  FCS Merger*. It opens on *Files & Steps*. **Load example** at the top left of the
+  window adds a simulated measurement whose curve falls near 0.5 ms. Its photon file and JSON
   parameters live in `demos/fcs_correlator` under the ChiSurf settings folder;
   `make_demo()` from `chisurf.plugins.fcs.fcs_correlator.demo` returns the
   primary SPC path (`overwrite=True` regenerates it). The tour first reveals
-  this Files page and waits for your **Load example** click. **Next** runs the open step where
+  the Files page and waits for your **Load example** click. **Next** runs the open step where
   it has a run (the Correlator correlates) and then moves on, **Back** goes back,
-  and **>>** runs the remaining steps in order (press it again to stop). A step
+  and **Run remaining** runs the open step and those after it in order (press it
+  again, now **Stop**, to stop); the status line then says which steps ran and why one could not. A step
   switched off in *Files & Steps* is grey and skipped. **Help** and **Guide** at
   the top of the rail open a short help (linking back here) and a guided tour.
 
@@ -89,7 +90,7 @@ selected pair is edited under the table.
   **Export JSON** move them between machines.
 
 The selected detector setup is handed to the Correlator's **A**/**B** selectors.
-Check the actual **Ch A**/**Ch B** routing channels and micro-time gates before
+Check the actual **Channels A**/**Channels B** routing channels and micro-time gates before
 running, especially when changing detector or PIE selections.
 
 ## 2. Files & Steps
@@ -200,28 +201,28 @@ With the filter on, step 4 correlates only the kept photons of every file.
 :name: fig-fcs-toolbox-correlator
 :width: 100%
 
-The BH SPC-132 test file correlated green × red (**Ch A** `0, 8`, **Ch B** `1, 9`),
+The BH SPC-132 test file correlated green × red (**Channels A** `0, 8`, **Channels B** `1, 9`),
 4 bins, 26 cascades, 10 splits, Laurence normalization: one curve per chunk.
 The lag axis is in ms; these are measured photons, not the **Load example** simulation.
 ```
 
-* **Ch A / Ch B** — routing channels of the two streams, comma- or
+* **Channels A / Channels B** — routing channels of the two streams, comma- or
   space-separated. Equal channels give an autocorrelation. Empty fields mean all
   channels.
-* **µt A / µt B** — micro-time windows per stream, `start-end;start-end`, in
+* **Micro times A / Micro times B** — micro-time windows per stream, `start-end;start-end`, in
   micro-time bins. This is how PIE/ALEX windows are selected, and how a
   cross-correlation between two halves of one detector's decay is set up.
-* **Bins** — lag channels per cascade; **Cascades** — number of multi-tau
+* **Bins per cascade** — lag channels per cascade; **Cascades** — number of multi-tau
   cascades (each doubles the lag spacing). The longest lag is about
-  $\text{Bins}\times 2^{\text{Cascades}}$ macro-time ticks; set it past the
+  $\text{Bins per cascade}\times 2^{\text{Cascades}}$ macro-time ticks; set it past the
   slowest process but not past a chunk.
 * **Splits** — cut the stream into this many equal-photon chunks and correlate
   each. This is what gives the merger repeats to average and to reject; one split
   means one curve and no error bars.
-* **Fine** / **µt bin** — correlate on the micro-time grid for ns-FCS
-  (antibunching, rotation; {ref}`concept-fcs-correlation`); **µt bin** coarsens the
+* **Use the micro times** / **Micro-time binning** — correlate on the micro-time grid for ns-FCS
+  (antibunching, rotation; {ref}`concept-fcs-correlation`); **Micro-time binning** coarsens the
   micro-time axis first.
-* **Load filters… / Unload / Filter Calc…** — switch to lifetime-filtered
+* **Load filters… / Unload filters / Filter Calc…** — switch to lifetime-filtered
   correlation: load a Filter-Calculator `.json` (or a `.npy`/`.npz`
   `(n_species, n_bins)` matrix) and **A**/**B** pick *species* instead of
   channels. Equal species give that species' autocorrelation, different ones

@@ -136,7 +136,7 @@ Press **Compute S1S2 histograms**. The line under it says how many datasets were
 ## 3. Fit
 
 Select the new datasets in the Datasets workspace (named after the measurement, the time window
-and the Burst IDs), choose a PDA model with **+ Analysis** and fit — see {doc}`11_pda2c` for the
+and the Burst IDs), choose a PDA model, press **Add fit** and fit — see {doc}`11_pda2c` for the
 models, the accurate-FRET corrections and global fits over several time windows.
 
 ## Headless and Python

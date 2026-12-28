@@ -94,8 +94,8 @@ session has unsaved work; an empty session asks "Quit ChiSurf?" instead. The
 autosave writes the same `.autosave.cs.pto` copy. A fit window's **×** asks,
 then removes the fit.
 
-**File ▸ Fits** saves and loads single fits: **Current Fit**
-(`Ctrl+Alt+S`), **All Fits** and **Load Fit** (see
+**File → Fits** saves and loads single fits: **Save Current Fit…**
+(`Ctrl+Alt+S`), **Save All Fits…** and **Load Fit…** (see
 [Saving & exporting the results](../manual/saving__exporting_the_results.md)).
 **Macro ▸ Record** and **Macro ▸ Run Macro…** record console commands as a macro and run one (see
 [the console guide](59_console.md)). Undo and redo cover the session since it

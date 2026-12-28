@@ -145,7 +145,7 @@ chains can verify execution and units but do not establish convergence or
 reliable uncertainty. Raw samples and exported statistics keep the amplitude
 units.
 
-**Sample** gives the spread on a derived quantity. The MEM result itself is one
+**Sample…** gives the spread on a derived quantity. The MEM result itself is one
 distribution at one $\nu$, with no error bars on the bins and strong correlation
 between them — so a bin-wise uncertainty is not available and should not be
 invented ({ref}`concept-parameter-uncertainty`).

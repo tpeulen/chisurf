@@ -34,7 +34,8 @@ max-tree and Bayesian Blocks — trade sensitivity against false positives.
 
 A session has more files than the sample: the **buffer**, an **IRF** (water, scatter) and a
 **reference dye** per colour (Rh110, Alexa 647). *1. Data Selection* lists the Datasets
-workspace on top and, under it, one row per role, made from the detector setup of step 0:
+workspace on top and, under it, the table **Files of this workflow** with one row per role, made from
+the detector setup of step 0:
 **Measurement** and **Buffer**, then an **IRF** and a **Reference dye** row for every emission
 colour (a two-colour PIE setup: green, red). Drag a workspace row — a group of files dropped
 together is one row — onto the role it is; the role row under the pointer lights up. Drag an
@@ -54,8 +55,8 @@ Only the Measurement row goes to Burst Selection. The others calibrate, off the 
   window (Advanced) takes the temperature D is corrected to, or your own D.
 
 Each role row shows its key numbers, in Simple and Advanced alike, so the setup's quality reads
-at a glance: G, V_eff, τ_D, w0, s and the brightness per molecule of each reference dye, B of
-the buffer, the IRF's width; the column headers' tooltips say what a good value is. The full
+at a glance: G, V_eff, τ_D, w0, z0/w0 and the brightness per molecule of each reference dye, the
+background of the buffer, the IRF's width; the column headers' tooltips say what a good value is. The full
 record (files and hashes, fit parameters with uncertainties, D and its source) is the
 calibration report, written into each measurement's container with the bursts.
 
@@ -249,7 +250,7 @@ search runs (linking the photon file means hashing it), not after it.
 On a 12 M-photon, 311 MB PTU file one search takes 2.1 s. Four such files take
 5.7 s in parallel and 7.4 s one after the other.
 
-The standard pipeline (Simple mode: files in, fast-forward) goes from files to
+The standard pipeline (Simple mode: files in, **Run remaining**) goes from files to
 fitted burst lifetimes in about 6 s on that file, and no single frame of the
 window takes longer than about 0.25 s. Four things make that possible:
 
@@ -282,7 +283,7 @@ window takes longer than about 0.25 s. Four things make that possible:
 - The burst fit splits each measurement's bursts into chunks and spreads them
   over every core. Its worker processes stay alive between fits and are
   started while MLE prepares.
-- Fast-forward runs Burst MLE's fit as well: once the preparation is done, the
+- **Run remaining** runs Burst MLE's fit as well: once the preparation is done, the
   fit starts.
 - The project's analysis container is created while the file sits in Data
   Selection. Linking the photons hashes the whole file (1.5 s for 300 MB), and
