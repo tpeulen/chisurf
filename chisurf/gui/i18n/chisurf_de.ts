@@ -85159,4 +85159,11 @@ s (κ): structure parameter (z0 / w0)</source>
             <translation type="obsolete">Gelb</translation>
         </message>
     </context>
+    <context>
+        <name>chisurf.emtk.file_places</name>
+        <message>
+            <source>Working folder</source>
+            <translation>Arbeitsordner</translation>
+        </message>
+    </context>
 </TS>

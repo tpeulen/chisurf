@@ -79804,4 +79804,11 @@ Found beside {measurement} by its name and put into this row; move it to another
             <translation type="unfinished" />
         </message>
     </context>
+    <context>
+        <name>chisurf.emtk.file_places</name>
+        <message>
+            <source>Working folder</source>
+            <translation type="unfinished"/>
+        </message>
+    </context>
 </TS>
