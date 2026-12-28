@@ -98,11 +98,11 @@ curve is the exponential decay convolved with the IRF, plus the scaled backgroun
 
 * **Fit23:** tau, gamma, r0 and rho; one lifetime with polarization.
 * **Fit24:** tau1, gamma, tau2, A2 and offset; a two-lifetime mixture. A2 reports the effective second-component amplitude.
-* **Fit25:** four fixed candidate lifetimes and gamma. Candidate values are editable but remain fixed inputs; the winner is reported as selected_index (0-based). Its r0 is supplied by the provider.
+* **Fit25:** four fixed candidate lifetimes and gamma. Candidate values are editable but remain fixed inputs; the winner is reported as selected_index (0-based). Its r0 is always 0.38.
 
 Fit26 needs two reference patterns and fit_nexp needs array inputs, so neither is offered here. The tail fitter is preview-only. A completed batch retains its original model and output schema even if you change the selector before saving.
 
-The saved detector definition supplies channel LUTs and shifts to the canonical reader. Header timing is used unless Override timing is explicitly selected; setup micro-time values are in ps and period values in ns. Binning is applied once.
+The setup gives the TAC linearization tables (LUT) and the time shifts of the channels; they are applied when the files are read. Header timing is used unless Override timing is explicitly selected; setup micro-time values are in ps and period values in ns. Binning is applied once.
 
 ## Results
 
@@ -113,14 +113,16 @@ The saved detector definition supplies channel LUTs and shifts to the canonical 
 ## Problems
 
 - All lifetimes are too short or too long by the same amount: the IRF is shifted. Look at **IRF shift VV** and **IRF shift VH**.
+- The line under the IRF says **the dye does not fit, IRF uncertain**: one lifetime and one rotation do not describe the
+  reference dye. Check its G factor in Data Selection, or take the IRF from a scatterer measured on the same setup.
 - Short lifetimes in dim bursts only: the background is too low or of the wrong shape.
 - Bursts of a dye with one lifetime give 2I\* far above 1: the fit window contains the rise of a second pulse, or empty channels.
 
 ## Splitting by H2MM state
 
 A burst that changes state has no single lifetime. With **split by H2MM state** every burst is also fitted once per
-Viterbi state, and the pooled decay of each state gives the state's lifetime. This needs the segmentation from the
-H2MM step in the same analysis folder.
+Viterbi state, and the pooled decay of each state gives the state's lifetime. This needs a run of
+[H2MM](chisurf:tool/burst_h2mm) for the same bursts.
 
 ## Learn more
 
