@@ -3,8 +3,10 @@ type: Concept
 title: FRET check — is this smFRET measurement usable?
 description: How the FRET check detects the experiment from the photons, finds and reduces the bursts, corrects E and S, and grades the measurement with a fixed set of quality checks.
 tags: [concepts, fret, smfret, bursts]
+anchor: concept-fret-check
 ---
 
+(concept-fret-check)=
 # FRET check — is this smFRET measurement usable?
 
 The FRET check (`chisurf/plugins/burst/fret_check/`) answers one question about a

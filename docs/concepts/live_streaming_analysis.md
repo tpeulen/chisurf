@@ -3,8 +3,10 @@ type: Concept
 title: 'Streaming analysis: computing on photons that have not arrived yet'
 description: Why a live display must be incremental rather than a batch analysis re-run, what a streaming consumer keeps instead of the photons, and where the streaming and batch answers are identical.
 tags: [concepts, live, streaming, analysis]
+anchor: concept-live-streaming-analysis
 ---
 
+(concept-live-streaming-analysis)=
 # Streaming analysis: computing on photons that have not arrived yet
 
 An analysis of a finished measurement can read every photon as often as it

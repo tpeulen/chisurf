@@ -3,8 +3,10 @@ type: Concept
 title: Excitation windows
 description: How ChiSurf detects the excitation pulses of a PIE measurement in the micro time (and the µs-ALEX alternation in the macro time), proposes prompt/delayed windows, and checks a setup's windows against the data.
 tags: [concepts, excitation, windows]
+anchor: concept-excitation-windows
 ---
 
+(concept-excitation-windows)=
 # Excitation windows
 
 Pulsed interleaved excitation (PIE, nsALEX) separates donor and acceptor excitation in the
