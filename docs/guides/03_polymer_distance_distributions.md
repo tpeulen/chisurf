@@ -7,9 +7,27 @@ tags: [guides, polymer, fret]
 
 # Polymer inter-dye distance distributions
 
+:::{admonition} At a glance
+:class: tip
+**Aim.** A distribution of donor–acceptor distances from a donor decay, with a
+Gaussian or a chain model.
+
+**Data.** The decay of the donor in the presence of the acceptor, the
+instrument response and the lifetimes of the donor without acceptor (from a
+donor-only sample).
+
+**Time.** About 30 minutes once the donor-only decay is fitted.
+
+**Result.** The transfer efficiencies of the start values are given in
+[Check your result](#check-your-result).
+:::
+
 :::{admonition} Theory
 :class: seealso
-See {ref}`concept-accessible-volume` for the inter-dye distance distributions these polymer models describe (and how AV distances relate).
+The equations, the parameters as the editor shows them and the limits:
+{ref}`concept-distance-distributions` (model summary:
+{ref}`concept-distance-distributions-summary`). From a label distance to a
+structure: {ref}`concept-accessible-volume`.
 :::
 
 ## What it does
@@ -65,8 +83,8 @@ In the TCSPC editor the chain replaces the Gaussian distance block: the
 (0.588, bounds 0.3–0.95); the **Ising chain** panel holds `N` (residues,
 fixed at 40), the bond lengths `bS`/`bU` (4 and 8 Å), the cooperativity `J`
 (1.5) and the field `h` (0). The donor lifetimes, `R0`, `κ²` and the donor-only
-fraction `xD,0` sit in the usual **Donor** and **FRET parameters** panels, and
-`EFRET` is computed (0.679 for the SAW defaults, 0.892 for the Ising defaults at
+fraction `x_D,0` sit in the usual **Donor** and **FRET parameters** panels, and
+`E_FRET` is computed (0.679 for the SAW defaults, 0.892 for the Ising defaults at
 `τ0` = 4 ns, `R0` = 52 Å). These values belong to the default logarithmic distance axis, which weights
 $p(R)$ by $1/R$; with **Linear distance axis** switched on in the chain's panel they are 0.540 and 0.790
 ([details](../concepts/distance_distributions.md#the-weights-on-the-distance-axis)).
@@ -99,6 +117,21 @@ compact folded state (green), through a broad mixed distribution at the midpoint
 
 Polymer distance distributions.
 ```
+
+## Check your result
+
+Before fitting your own decay, add each model to any decay and set one donor
+lifetime of 4 ns, `τ0` = 4 ns and `R0` = 52 Å. The row `E_FRET` of the box
+**FRET parameters** must then show:
+
+| Model | Parameters | `E_FRET`, logarithmic axis | `E_FRET`, **Linear distance axis** |
+|---|---|---|---|
+| `FRET: Gaussian distances` | `R_DA` = 50 Å, `w` = 6 Å | 0.580 | 0.560 |
+| `FRET: self-avoiding chain (SAW-ν)` | start values (`Rrms` 55 Å, `nu` 0.588) | 0.679 | 0.540 |
+| `FRET: Ising two-state chain` | start values | 0.892 | 0.790 |
+
+The two axes weight the distribution differently; report which one you used
+([the weights on the distance axis](../concepts/distance_distributions.md#the-weights-on-the-distance-axis)).
 
 ## See also
 

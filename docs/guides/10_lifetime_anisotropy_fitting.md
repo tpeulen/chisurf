@@ -22,13 +22,29 @@ higher FRET. Polarised detection additionally gives the **anisotropy decay**
 $r(t) = r_0\,e^{-t/\rho}$, whose rotational correlation time $\rho$ reports on
 rotational mobility (and on dye/protein tumbling).
 
+:::{admonition} At a glance
+:class: tip
+**Aim.** Lifetimes and their fractions from a fluorescence decay; with two
+polarized decays also the rotational correlation times and $r_0$.
+
+**Data.** The decay and the instrument response (IRF), recorded with the same
+settings. For anisotropy: the decays VV and VH with their two IRFs, and the
+$G$ factor. Without data of your own: **Load example** in the Anisotropy Wizard.
+
+**Time.** About 15 minutes for a lifetime fit, 30 minutes for the anisotropy.
+
+**Result.** For the example the numbers are given in
+[Check your result](#check-your-result).
+:::
+
 :::{admonition} Theory
 :class: seealso
 The reconvolution model, IRF, multi-exponential decay, average-lifetime
 definitions, and the scatter/background/pile-up nuisances are covered in
-{ref}`concept-tcspc-lifetime`; the anisotropy decay, the G-factor, and the
-rotational-correlation-time model are in {ref}`concept-anisotropy`. This guide
-shows how to fit in ChiSurf.
+{ref}`concept-tcspc-lifetime` (the fitted equation and every row of the editor:
+{ref}`concept-tcspc-lifetime-summary`); the anisotropy decay, the G-factor, and
+the rotational-correlation-time model are in {ref}`concept-anisotropy`
+({ref}`concept-anisotropy-summary`). This guide shows how to fit in ChiSurf.
 :::
 
 ## In ChiSurf
@@ -165,6 +181,19 @@ To keep one panel of a fit window, right-click it: **Export data as CSV…** wri
 every curve as `<name> x`, `<name> y` columns, and **Export image…** writes the panel
 as a PNG (or JPEG/TIFF by the suffix) at the size it is shown, drawn the way the fit
 report draws its pictures. Both ask where to save in ChiSurf's own file dialog.
+
+## Check your result
+
+In the Anisotropy Wizard press **Load example**, walk to the last step, press
+**Create fits** and fit the global fit. The example was simulated with one
+lifetime of 4 ns, one rotational correlation time of 2 ns and $r_0$ = 0.38.
+The fit must return these three values within 3 % with $\chi^2_r$ below 1.2.
+A test of the program checks exactly this.
+
+For a decay of your own there is no known answer. Check instead that
+$\chi^2_r$ is near 1, that the weighted residuals and their autocorrelation
+show no pattern, and that the shift `ts` of the IRF stays within a few
+channels ({ref}`concept-tcspc-lifetime-summary`).
 
 ## See also
 
