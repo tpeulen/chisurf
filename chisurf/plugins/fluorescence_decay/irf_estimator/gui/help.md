@@ -35,7 +35,7 @@ Burst MLE's **IRF tool** button opens this window with what its IRF came from.
 the IRF just extracted from it and the model a burst fit uses -- one amplitude, a flat background per
 polarisation, the time shifts free, the lifetime fixed to the dye database's, the rotation read from
 it and G, l1, l2 as the detector has them (opened from Burst MLE; G fitted otherwise). Data and model
-over the weighted residuals, χ²ᵣ in the title, G and the shifts under **Est Results**. For a dye of
+over the weighted residuals, χ²ᵣ in the title, G and the shifts under **Results**. For a dye of
 one lifetime it must be about 1 (a little more for a bright bulk measurement); a wave at the rise is
 the IRF, VV and VH pulling apart is G or l1/l2, the first nanosecond the rotation.
 
@@ -57,7 +57,7 @@ IRF.
 
 One to three lifetimes on a constant background are fitted to the tail, each
 channel weighted by its counting noise. A further lifetime is taken only when
-the counts ask for it. **Est Results** lists the lifetimes with their shares of
+the counts ask for it. **Results** lists the lifetimes with their shares of
 the amplitude, the rates and the background (**Offset**).
 
 Knowing the decay and the measurement, the IRF is what connects them, and
