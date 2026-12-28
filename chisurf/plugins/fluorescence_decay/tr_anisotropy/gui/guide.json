@@ -3,7 +3,7 @@
   "steps": [
     {
       "title": "How fast does the molecule rotate?",
-      "text": "After a polarised pulse the parallel decay (<b>VV</b>) is stronger than the perpendicular one (<b>VH</b>). They approach each other as the molecules rotate.<br/><br/>ChiSurf fits both decays <b>together</b>, with the same lifetimes and rotation times. This keeps the counting statistics, which the ratio r(t) would lose.",
+      "text": "After a polarised pulse the decay recorded parallel to it (<b>VV</b>) is stronger than the one perpendicular to it (<b>VH</b>). They approach each other as the molecules rotate.<br/><br/>ChiSurf fits both decays <b>together</b>, with the same lifetimes and rotation times. This keeps the counting statistics, which the ratio r(t) would lose.",
       "target": {}
     },
     {

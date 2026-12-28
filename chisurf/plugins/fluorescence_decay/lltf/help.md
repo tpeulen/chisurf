@@ -1,6 +1,6 @@
 # Lazy Lifetime Analysis
 
-Fit one decay with a sum of exponentials without setting anything by hand: fit range, background, shift of the instrument response and, if you want, the number of lifetimes are chosen by rules. In **VV/VH** mode the tool fits a parallel and a perpendicular decay together and gives the rotation times as well.
+Fit one decay with a sum of exponentials without setting anything by hand: fit range, background, shift of the instrument response and, if you want, the number of lifetimes are chosen by rules. In **VV/VH** mode the tool fits the VV and the VH decay together and gives the rotation times as well.
 
 ## Steps
 

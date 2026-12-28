@@ -89823,6 +89823,30 @@ s (κ): structure parameter (z0 / w0)</source>
             <source>Intensity level; below 0 computes an Otsu level. For log/dog it is the smallest response of a spot, in image units: an image ten times brighter needs a threshold ten times higher. Below 0 is then 0.2 (log) or 0.5 (dog), for an image scaled to one.</source>
             <translation>Intensitätsschwelle; unter 0 wird eine Otsu-Schwelle berechnet. Bei log/dog ist sie die kleinste Antwort eines Flecks in Bildeinheiten: Ein zehnmal helleres Bild braucht eine zehnmal höhere Schwelle. Unter 0 gilt dann 0.2 (log) oder 0.5 (dog), für ein auf eins skaliertes Bild.</translation>
         </message>
+        <message>
+            <source>The step has found the period, the time gates of the two lasers and which detector sees the donor. Data that were measured with PIE stay as they are.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Check the plot&lt;/b&gt;: there must be two plateaus, G|G higher in one, R|G in the other. If a gate cuts into an edge, drag its band in the plot.</source>
+            <translation>Der Schritt hat die Periode, die Zeitfenster der beiden Laser und den Detektor des Donors gefunden. Mit PIE gemessene Daten bleiben unverändert.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Prüfen Sie das Diagramm&lt;/b&gt;: Es muss zwei Plateaus geben, eines mit höherem G|G, das andere mit höherem R|G. Schneidet ein Fenster in eine Flanke, ziehen Sie sein Band im Diagramm.</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Load example&lt;/b&gt; adds a simulated decay of one dye (lifetime 4 ns), recorded as VV and VH, and the setup that belongs to it. Your own files: drop them on the window or pick curves in the &lt;b&gt;Input&lt;/b&gt; section.</source>
+            <translation>&lt;b&gt;Beispiel laden&lt;/b&gt; fügt eine simulierte Abklingkurve eines Farbstoffs hinzu (Lebensdauer 4 ns), aufgenommen als VV und VH, und das zugehörige Setup. Eigene Dateien: Ziehen Sie sie auf das Fenster oder wählen Sie Kurven im Abschnitt &lt;b&gt;Eingabe&lt;/b&gt;.</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Mode&lt;/b&gt; VM gives a decay without anisotropy. &lt;b&gt;VV/VH&lt;/b&gt; gives two decays, one for each polarisation; the rotation table below sets r(t) = Σ bᵢ exp(−t/ρᵢ).&lt;br/&gt;&lt;br/&gt;&lt;b&gt;g&lt;/b&gt; is the ratio of the detection efficiencies, &lt;b&gt;l₁&lt;/b&gt; and &lt;b&gt;l₂&lt;/b&gt; the mixing by the objective.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Fit group&lt;/b&gt; sends the pair with these factors to a fit.</source>
+            <translation>&lt;b&gt;Modus&lt;/b&gt; VM ergibt einen Zerfall ohne Anisotropie. &lt;b&gt;VV/VH&lt;/b&gt; ergibt zwei Zerfälle, einen je Polarisation; die Rotationstabelle darunter legt r(t) = Σ bᵢ exp(−t/ρᵢ) fest.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;g&lt;/b&gt; ist das Verhältnis der Nachweiseffizienzen, &lt;b&gt;l₁&lt;/b&gt; und &lt;b&gt;l₂&lt;/b&gt; beschreiben die Mischung durch das Objektiv.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Fit-Gruppe&lt;/b&gt; schickt das Paar mit diesen Faktoren in eine Anpassung.</translation>
+        </message>
+        <message>
+            <source>After a polarised pulse the decay recorded parallel to it (&lt;b&gt;VV&lt;/b&gt;) is stronger than the one perpendicular to it (&lt;b&gt;VH&lt;/b&gt;). They approach each other as the molecules rotate.&lt;br/&gt;&lt;br/&gt;ChiSurf fits both decays &lt;b&gt;together&lt;/b&gt;, with the same lifetimes and rotation times. This keeps the counting statistics, which the ratio r(t) would lose.</source>
+            <translation>Nach einem polarisierten Puls ist der parallel dazu gemessene Zerfall (&lt;b&gt;VV&lt;/b&gt;) stärker als der senkrecht dazu gemessene (&lt;b&gt;VH&lt;/b&gt;). Sie nähern sich an, während sich die Moleküle drehen.&lt;br/&gt;&lt;br/&gt;ChiSurf passt beide Zerfälle &lt;b&gt;gemeinsam&lt;/b&gt; an, mit denselben Lebensdauern und Rotationszeiten. So bleibt die Zählstatistik erhalten, die im Verhältnis r(t) verloren ginge.</translation>
+        </message>
+        <message>
+            <source>This button appends the columns to the pipeline's imaging file (or asks for one); &lt;b&gt;Save container&lt;/b&gt;, &lt;b&gt;ndX&lt;/b&gt; and &lt;b&gt;Next&lt;/b&gt; work as in the other per-pixel tools.</source>
+            <translation>Diese Schaltfläche hängt die Spalten an die Bilddatei der Pipeline an (oder fragt nach einer); &lt;b&gt;Container speichern&lt;/b&gt;, &lt;b&gt;ndX&lt;/b&gt; und &lt;b&gt;Weiter&lt;/b&gt; funktionieren wie bei den übrigen Werkzeugen pro Pixel.</translation>
+        </message>
+        <message>
+            <source>This button appends the g and s columns to the pipeline's imaging file (or asks for one); &lt;b&gt;Save container&lt;/b&gt;, &lt;b&gt;ndX&lt;/b&gt; and &lt;b&gt;Next&lt;/b&gt; work as in the other per-pixel tools.</source>
+            <translation>Diese Schaltfläche hängt die Spalten g und s an die Bilddatei der Pipeline an (oder fragt nach einer); &lt;b&gt;Container speichern&lt;/b&gt;, &lt;b&gt;ndX&lt;/b&gt; und &lt;b&gt;Weiter&lt;/b&gt; funktionieren wie bei den übrigen Werkzeugen pro Pixel.</translation>
+        </message>
     </context>
     <context>
         <name>SimulationSetup</name>
