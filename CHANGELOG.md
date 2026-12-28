@@ -262,6 +262,9 @@ Corrected calculations. A result computed before differs by the amount given.
 
 ### Added
 
+- **Tables scroll inside their own height**, with the header row staying in view, and an empty table says
+  why it is empty. All header rows look the same.
+- **Plots of many points** draw 4 to 13 times faster, and dense areas show all samples.
 - **A running fit can be stopped.** The parameters are those of its last step.
 - **Notes beside the result of a fit**: a parameter at a bound, parameters the data do not determine, a
   fit that stopped early, a pile-up correction that lacks the measurement time or is not possible, and
