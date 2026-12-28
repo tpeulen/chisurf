@@ -286,6 +286,10 @@ def run_fit(
         else:
             fit.run()
         chi2_after = _safe_chi2(fit, compute=True)
+        from chisurf.core.fitting.link_propagation import refresh_link_followers
+
+        # What reads the values of this fit shows the curve of the old ones.
+        refresh_link_followers(state.fits, fit)
         fit_uid_val = str(getattr(fit, "unique_identifier", "") or "")
         if event_bus is not None:
             event_bus.publish(
