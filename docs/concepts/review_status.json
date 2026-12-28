@@ -325,7 +325,7 @@
     "date": "2026-12-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "2f9b96810d51e48a434dd3f164317da5d13d64dc5d3437c86970ae03377882b3",
+    "sha256": "686cbd1b64c06b60fd8cc8b7cf7577bd57ea9e2f7cb430c6f558e634961cdd3d",
     "status": "ai-reviewed"
   },
   "kappa2_orientation.md": {
