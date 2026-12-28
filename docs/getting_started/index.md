@@ -250,13 +250,36 @@ Python at the file `__main__.py`: that puts the folder `chisurf/` first on the
 module search path and hides the standard-library module `math`.
 ```
 
+(getting-started-self-test)=
+## Check an installation
+
+ChiSurf can test itself without opening a window. The test imports the packages
+ChiSurf calculates and draws with, reads the dye references, loads every example
+of the **Load example** buttons, saves a project and opens it again, and makes a
+correlation fit and a lifetime fit whose answers are known. It takes about one
+minute and writes only to a temporary folder. Run it in a terminal:
+
+| Installation | Command |
+|---|---|
+| Windows, for one user | `"%LOCALAPPDATA%\Programs\ChiSurf\python.exe" -m chisurf --self-test` |
+| Windows, other folder | `python.exe -m chisurf --self-test`, with the `python.exe` of the folder chosen in the installer |
+| macOS | `/Applications/ChiSurf.app/Contents/MacOS/ChiSurf --self-test` |
+| Linux | `./ChiSurf-<version>-x86_64.AppImage --self-test` |
+| Source code | `pixi run python -m chisurf --self-test` |
+
+Every check prints one line that begins with `ok` or `FAILED`. The last line is
+`ChiSurf works`, or the number of checks that failed and their names. The exit
+code is 0 when all checks passed and 1 otherwise. Send this output with every
+report of a problem.
+
 ## If startup fails
 
 ChiSurf reports the full diagnostic traceback through logging and exits with
 the original startup exception. It leaves your settings intact. Run
 `pixi run chisurf` in a terminal to inspect the diagnostic. Crash reports are
 written in the settings directory; a configured `CHISURF_SETTINGS_DIR` also
-applies to those reports. Save the traceback when reporting a startup problem.
+applies to those reports. Save the traceback when reporting a startup problem,
+and add the output of the self-test ({ref}`getting-started-self-test`).
 
 ## If ChiSurf stops responding
 

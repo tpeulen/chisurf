@@ -24,12 +24,17 @@ Download the installer for your system from the
 
 | System | File | Install |
 |---|---|---|
-| Windows | `ChiSurf-windows-setup_*.exe` | run the installer |
-| macOS | `ChiSurf-Installer.dmg` | open it and drag `ChiSurf.app` into *Applications* |
-| Linux | `ChiSurf-x86_64.AppImage` | make the file executable (`chmod +x ChiSurf-x86_64.AppImage`) and run it |
+| Windows | `ChiSurf-Windows-Setup-<version>.exe` | run the installer |
+| macOS | `ChiSurf-<version>.dmg` | open it and drag `ChiSurf.app` into *Applications* |
+| Linux | `ChiSurf-<version>-x86_64.AppImage` | make the file executable (`chmod +x`) and run it |
 
 Start ChiSurf. A splash window shows the version and the stage of the start;
 it closes when the main window has been drawn.
+
+If the program does not start or an example fails, let the installation test
+itself: one command in a terminal checks the packages, all examples, a saved
+project and two fits with known answers in about a minute
+({ref}`getting-started-self-test`).
 
 ```{admonition} Working from the source code
 :class: note
