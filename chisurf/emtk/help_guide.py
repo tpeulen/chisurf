@@ -380,6 +380,8 @@ class EmTkGuidedTour:
         self.card_offset = (0.0, 0.0)
         self._card_drag = False
         self.overflow = 0.0
+        #: What the measured height lacked, for the step and width it was seen at.
+        self._lacking: tuple[tuple, float] = ((), 0.0)
         #: The tour of the window this tool is a step of: it may point at this tool's controls.
         self.parent: EmTkGuidedTour | None = None
         #: Where the card was drawn last (x, y, w, h).
@@ -686,6 +688,11 @@ class EmTkGuidedTour:
         blocks = [title_text, body, *([hint] if hint else [])]
         text_h = sum(im.calc_text_size(block, wrap_width=text_w)[1] for block in blocks)
         text_h += 3.0 * gap * len(blocks) + len(links) * (ctx.p.line_height() + gap)
+        # Drawn, the text can need a line more than measured: a scroll bar that is there once takes
+        # width from the text, and the text then needs the scroll bar.
+        measured_for = (self.step_idx, text_w, hint)
+        if self._lacking[0] == measured_for:
+            text_h += self._lacking[1]
         chrome = 26.0 + 10.0 + 38.0  # grip strip, its gap, the row of buttons
         card_h = max(150.0, min(chrome + text_h, max(220.0, 0.6 * height), height - 16.0))
 
@@ -760,6 +767,9 @@ class EmTkGuidedTour:
             im.set_item_tooltip(tr("Open this page of the documentation."))
         #: Pixels of the text below the lower edge of the card; it scrolls when positive.
         self.overflow = max(0.0, ctx.layout.content_height() - content[3])
+        if self.overflow > 0.0 and self._lacking[0] != measured_for:
+            shortfall = card_h - chrome - text_h  # the least height of a card may hold more
+            self._lacking = (measured_for, self.overflow + max(0.0, shortfall))
         im.end_child()
 
         # 5. Tour Controls at Bottom of Card

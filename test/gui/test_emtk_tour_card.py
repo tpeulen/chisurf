@@ -174,3 +174,29 @@ def test_data_handed_over_by_open_in_releases_the_step_that_waits_for_data(monke
     spec = HandoffSpec("open", receive="receiving_tool:take", from_workspace={"key": "files"})
     handoff.deliver(tool, spec, {"files": []})
     assert not tool.tour.awaiting
+
+
+def test_the_card_grows_when_the_drawn_text_needs_a_line_more_than_measured(monkeypatch):
+    """The last line of a step was cut on one computer: the scroll bar took width from the text."""
+    from emtk import im
+    from emtk.app import ImApp
+    from emtk.testing import Driver
+
+    text = "One button for the laser: it blocks all emission at once and is always there. " * 5
+    tour = EmTkGuidedTour([{"title": "The laser button", "text": text}])
+    driver = Driver(
+        ImApp(lambda: (im.begin("W", (0, 0, 900, 700)), tour.draw(900, 700), im.end())), (900, 700)
+    )
+    measure = im.calc_text_size
+
+    def short(block, **kwargs):
+        width, height = measure(block, **kwargs)
+        return width, height - (2 * driver.painter.line_height() if block == text.strip() else 0.0)
+
+    monkeypatch.setattr(im, "calc_text_size", short)
+    tour.start()
+    driver.frame(4)
+    assert tour.overflow == 0.0
+    height = tour.card_rect[3]
+    driver.frame(4)
+    assert tour.card_rect[3] == height, "the card settles"
