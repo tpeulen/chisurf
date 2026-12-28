@@ -1,10 +1,18 @@
-# Background rates — the number every corrected quantity leans on
+# Burst Background Estimation
 
-Every corrected single-molecule quantity is a count **minus a background**. The
-FRET efficiency, the stoichiometry, the burst size you cut on — all of them are
-differences, and the thing being subtracted is estimated here, per detector.
+Determine the background count rate of each detector from the measurement itself. It is subtracted from every burst before *E* and *S* are computed.
 
-Press **Guide** for the walk-through.
+## What goes in
+
+The photon files of the bursts and the detector setup.
+
+## Steps
+
+1. Check the [detectors](chisurf:tool/burst_background#bg_channels).
+2. Pick the [photon files](chisurf:tool/burst_background#workspace_input_rows) and press **Use selected**.
+3. Press [Run](chisurf:tool/burst_background#bg_run).
+4. Check in the [histogram](chisurf:tool/burst_background#bg_iht_plot) that the line lies on the tail; change **Fit from (ms)** if not.
+5. Read the [rates](chisurf:tool/burst_background#bg_rate_plot).
 
 ## How the rate is measured
 
@@ -21,8 +29,7 @@ That is the whole idea: **the tail of the inter-photon-time histogram is pure
 background**, because a bright burst cannot produce a long gap. Fit an
 exponential to the tail and its rate constant *is* the background count rate.
 
-The approach follows Ingargiola *et al.*, PLoS ONE (2016), and the same tail fit
-used in PAM's `Estimate_Background_From_Burst.m`.
+The approach follows Ingargiola *et al.*, PLoS ONE (2016).
 
 ## Buffer or measurement
 
@@ -36,7 +43,7 @@ Two sources exist, and they measure different things.
 
 Use this tool when there is no buffer, and compare the two when there is one.
 
-## The one setting that matters
+## The start of the tail
 
 **Where the tail starts.** Too early and burst photons are included, which biases
 the rate *upward* — and a background that is too high subtracts real signal,
@@ -54,7 +61,7 @@ light. A single shared background is not a simplification — it moves *E* by
 different amounts in the two channels, which is exactly the signature of a real
 FRET difference.
 
-## Before you use these numbers
+## Results
 
 1. **Is the rate plausible?** Typical background rates are a few hundred Hz to a
    few kHz per detector. The dark counts of the detector are the smaller part
@@ -72,11 +79,17 @@ background photons around that run's bursts are stored with the run
 (`<run>/background`); ndX opens the run with them as `Bg_<detector>` (kHz), and
 subtracts rate × burst duration.
 
-It also runs headless: `csc burst-background --help`.
+On the command line: `csc burst-background --help`.
 
-## Further reading
+## Problems
 
-- [Single-molecule FRET: bursts, E, S and the corrections](docs/concepts/smfret_bursts.md)
-- [Background rates, step by step](docs/guides/15_background_rates.md)
-- [Finding bursts](docs/guides/13_burst_identification.md)
-- [Accurate FRET — the correction factors](docs/concepts/accurate_fret.md)
+- *E* of donor-only bursts is not zero after the correction, or low-FRET bursts of few photons are shifted: a rate is too high or too low.
+- The rate differs between files of one day: evaporation, drift of the laser, or molecules that stick to the glass. Use the rate of each file for its own bursts.
+
+## Learn more
+
+- Introduction: [Introduction to single-molecule burst analysis](docs/getting_started/intro_bursts.md)
+- Theory: [Single-molecule FRET: burst analysis (E, S, corrections)](docs/concepts/smfret_bursts.md)
+- Theory: [Accurate FRET: correction factors, FRET lines, and where they come from](docs/concepts/accurate_fret.md)
+- Guide: [Background rates](docs/guides/15_background_rates.md)
+- Guide: [Photon burst identification and the burst list](docs/guides/13_burst_identification.md)

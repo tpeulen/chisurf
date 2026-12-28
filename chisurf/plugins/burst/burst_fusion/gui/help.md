@@ -148,11 +148,12 @@ If you publish results from this step, cite the paper above for the method, and
 say which threshold and gap ceiling you used — both are recorded with the fused
 run's burst table (its settings).
 
-## Further reading
+## Learn more
 
-* [Burst fusion](docs/concepts/burst_fusion.md) — the theory and the assumptions.
-* [Recurrence analysis (RASP)](docs/concepts/recurrence.md) — where `P_same` comes from.
-* [Fusing recurring bursts](docs/guides/58_burst_fusion.md) — the worked workflow.
-* [Photon bursts in smFRET](docs/concepts/smfret_bursts.md) — the burst folder and
-  its companions.
-* {cite}`nir2006`
+- Introduction: [Introduction to single-molecule burst analysis](docs/getting_started/intro_bursts.md)
+- Theory: [Burst fusion: putting one molecule's bursts back together](docs/concepts/burst_fusion.md)
+- Theory: [Recurrence analysis of single particles (RASP)](docs/concepts/recurrence.md)
+- Theory: [Single-molecule FRET: burst analysis (E, S, corrections)](docs/concepts/smfret_bursts.md)
+- Guide: [Fusing bursts the same molecule produced](docs/guides/58_burst_fusion.md)
+- Guide: [Recurrence analysis of single particles (RASP)](docs/guides/02_recurrence_rasp.md)
+- Literature: {cite}`nir2006`

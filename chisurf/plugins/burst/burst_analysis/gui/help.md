@@ -137,14 +137,21 @@ reading and is not comparable with anyone else's.
 4. **Do the dim and bright bursts agree?** If *E* drifts with burst size, look at
    the background before the biophysics.
 
-## Further reading
+## Learn more
 
-- [Single-molecule FRET: bursts, E, S and the corrections](docs/concepts/smfret_bursts.md)
-- [Accurate FRET — the correction factors](docs/concepts/accurate_fret.md)
-- [Burst fusion — when two bursts are one molecule](docs/concepts/burst_fusion.md)
-- [Burst variance analysis](docs/concepts/burst_variance.md)
-- [Photon-by-photon kinetics (H2MM)](docs/concepts/h2mm.md)
-- [Finding bursts, step by step](docs/guides/13_burst_identification.md)
-- [Background rates](docs/guides/15_background_rates.md)
-- [The end-to-end ALEX workflow](docs/guides/27_alex_smfret_workflow.md)
-- [Selecting FRET populations](docs/guides/28_selecting_fret_populations.md)
+- Introduction: [Introduction to single-molecule burst analysis](docs/getting_started/intro_bursts.md)
+- Theory: [Single-molecule FRET: burst analysis (E, S, corrections)](docs/concepts/smfret_bursts.md)
+- Theory: [Calibrating with a buffer, an IRF and a reference dye](docs/concepts/reference_dye_calibration.md)
+- Theory: [Accurate FRET: correction factors, FRET lines, and where they come from](docs/concepts/accurate_fret.md)
+- Theory: [Burst fusion: putting one molecule's bursts back together](docs/concepts/burst_fusion.md)
+- Theory: [Burst variance analysis: one engine for BVA, SVA and AVA](docs/concepts/burst_variance.md)
+- Theory: [Photon-by-photon HMM (H2MM)](docs/concepts/h2mm.md)
+- Guide: [A complete µs-ALEX smFRET burst-analysis workflow](docs/guides/27_alex_smfret_workflow.md)
+- Guide: [Photon burst identification and the burst list](docs/guides/13_burst_identification.md)
+- Guide: [More samples, processed the same way](docs/guides/116_more_samples.md)
+- Guide: [ns-ALEX / PIE: FRET, stoichiometry and lifetime together](docs/guides/32_nsalex_lifetime.md)
+- Guide: [Reusing results: when a step recomputes, and when it does not](docs/guides/53_reusing_results.md)
+- Guide: [Multispot (8-spot) smFRET](docs/guides/36_multispot.md)
+- Guide: [Working with timestamps and bursts (the data model)](docs/guides/33_timestamps_and_bursts.md)
+- Guide: [Background rates](docs/guides/15_background_rates.md)
+- Guide: [Selecting and comparing FRET populations](docs/guides/28_selecting_fret_populations.md)

@@ -1,4 +1,20 @@
-# FRET-2CDE and ALEX-2CDE
+# 2CDE
+
+Find the bursts in which the FRET efficiency (FRET-2CDE) or the brightness of a dye (ALEX-2CDE) changed while the molecule crossed the focus.
+
+## What goes in
+
+A burst run of the Datasets; for ALEX-2CDE from PIE or ALEX data. [Load example](chisurf:example/burst_2cde) brings one.
+
+## Steps
+
+1. Pick the [burst run](chisurf:tool/burst_2cde#workspace_input_rows) and press **Use selected**.
+2. Choose the [variant](chisurf:tool/burst_2cde#twocde_variant). Start with ALEX-2CDE if you can.
+3. Set the time constant [τ](chisurf:tool/burst_2cde#tau_us) (µs) and the [kernel](chisurf:tool/burst_2cde#twocde_kernel).
+4. Press [Run](chisurf:tool/burst_2cde#run).
+5. Compare the [plot](chisurf:tool/burst_2cde#twocde_plot) with the value of a static molecule, about 10 for FRET-2CDE.
+
+## Why a value per burst
 
 A burst's mean FRET efficiency says *where* the molecule sat on the *E* axis. It
 does not say whether it **stayed** there. A molecule that switches between a low-
@@ -8,8 +24,6 @@ genuinely static intermediate.
 
 2CDE (Tomov *et al.* 2012) is a single number per burst that separates the two,
 straight from the photon arrival times, with no kinetic model and no binning.
-
-Press **Guide** for the walk-through.
 
 ## What is computed
 
@@ -39,7 +53,7 @@ The two are complementary and not interchangeable: FRET-2CDE reports within-burs
 you have ALEX/PIE data, screen with ALEX-2CDE first — several of the things that
 raise FRET-2CDE are impurities, not conformational change.
 
-## The settings that decide the answer
+## Settings
 
 **τ** (default 100 µs) sets the timescale over which brightness is averaged. It
 must be short enough to resolve a within-burst change and long enough to collect
@@ -74,16 +88,9 @@ both; `FRET-2CDE` and `ALEX-2CDE` are written into the burst run's measurement
 container (`m000.pto/<run>/2cde fret`), one row per burst, so the burst browser and
 ndX can gate on them; the table also appears in the Datasets view, under the run.
 
-## Input
+## Results
 
-2CDE takes a **burst run** from the Datasets workspace — pick it in the **Input**
-section, use *Open in…* on a Datasets row, or drag the row onto this window. Data
-enters ChiSurf by dropping files on the main window; a run of a measurement
-container shows under its photon stream.
-
-## Before believing the result
-
-**τ and the burst duration are a window, and it is the only window.** Exchange
+**τ and the burst duration limit what can be seen.** Exchange
 much faster than τ is averaged away inside the kernel and the burst looks static.
 Exchange much slower than the ~1 ms transit means the molecule never switched
 while you were watching, and it *also* looks static. A FRET-2CDE at baseline
@@ -98,10 +105,12 @@ noise. Apply a photon-count threshold first, and treat a dynamic fraction as
 comparative between similarly filtered datasets rather than as an absolute
 number.
 
-**It is a flag, not a rate.** 2CDE says a burst changed. It does not say how
+**It is not a rate.** 2CDE says a burst changed. It does not say how
 fast, how many states, or in which direction. Use it to *select* dynamic bursts,
 then hand them to a method that models kinetics — H2MM for photon-by-photon
 rates, PDA for distributions, or a FRET-line analysis.
+
+## Problems
 
 **Other things raise it.** Acceptor blinking or bleaching mid-burst is a genuine
 brightness anticorrelation and lifts FRET-2CDE exactly like a conformational
@@ -111,13 +120,12 @@ transition, as does a second molecule entering the volume.
 two-colour ratio at all and is returned as `NaN`. The status line reports how
 many of the bursts were valid; those rows must be dropped, not read as zeros.
 
-## Further reading
+## Learn more
 
-- [FRET-2CDE and ALEX-2CDE](docs/concepts/burst_2cde.md) — the derivation, in full.
-- [FRET-2CDE, step by step](docs/guides/01_fret_2cde.md) — the workflow.
-- [Burst variance analysis](docs/concepts/bva.md) — the variance-based dynamics
-  test, which answers the same question a different way.
-- [Photon-by-photon HMM](docs/concepts/h2mm.md) — what to do with the bursts 2CDE
-  flags.
-- [Single-molecule FRET bursts](docs/concepts/smfret_bursts.md)
-- {cite}`tomov2012`
+- Introduction: [Introduction to single-molecule burst analysis](docs/getting_started/intro_bursts.md)
+- Theory: [FRET-2CDE and ALEX-2CDE](docs/concepts/burst_2cde.md)
+- Theory: [Burst Variance Analysis (BVA)](docs/concepts/bva.md)
+- Theory: [Photon-by-photon HMM (H2MM)](docs/concepts/h2mm.md)
+- Theory: [Single-molecule FRET: burst analysis (E, S, corrections)](docs/concepts/smfret_bursts.md)
+- Guide: [FRET-2CDE / ALEX-2CDE burst dynamics](docs/guides/01_fret_2cde.md)
+- Literature: {cite}`tomov2012`

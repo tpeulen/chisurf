@@ -1,14 +1,24 @@
-# Burst Variance Analysis
+# BVA
 
-BVA asks one question of every burst: *was the FRET efficiency constant while the
-molecule crossed the focus, or did it change?*
+Find out whether the FRET efficiency of a molecule changed while it crossed the focus (burst variance analysis). For the stoichiometry and the anisotropy as well, use [Burst Variance](chisurf:tool/burst_variance).
+
+## What goes in
+
+A burst run of the Datasets and a detector setup. [Load example](chisurf:example/burst_bva) brings one.
+
+## Steps
+
+1. Pick the [burst run](chisurf:tool/burst_bva#workspace_input_rows) and press **Use selected**.
+2. Check that donor and acceptor are the right [detectors](chisurf:tool/burst_bva#Detectors).
+3. Set the [photons per slice](chisurf:tool/burst_bva#BVA%20Settings), usually 5 to 10.
+4. Press [Run](chisurf:tool/burst_bva#run) and read the [plot](chisurf:tool/burst_bva#Plot).
+
+## Why shot noise is the reference
 
 A genuinely static molecule can only vary its apparent efficiency through **shot
 noise** — the random way a finite number of photons partitions into donor and
 acceptor counts. A molecule that interconverts *during* the burst adds variance
 on top of that floor. BVA makes the excess visible.
-
-Press **Guide** for the walk-through.
 
 ## What is computed
 
@@ -28,13 +38,11 @@ therefore classified against its own **static bound**, a quantile (default 0.95)
 binomial simulations with the burst's own slices: bursts above their bound are
 drawn in red as dynamic (*BVA Class* 0).
 
-The numbers are larger than intuition suggests. At n = 5 photons a **perfectly
+At n = 5 photons a **perfectly
 static** molecule at E = 0.5 still scatters by σ = √(0.25/5) = **0.224** — more
 than ±0.2 in apparent efficiency, from shot noise alone. At n = 20 it is 0.112.
-That is why "how much do the sub-efficiencies vary" is a meaningless question
-without the floor drawn next to it.
 
-## Reading the plot
+## Results
 
 - **On the line** — static on the burst timescale. A folded protein, a rigid
   labelled duplex, a donor-only species.
@@ -46,9 +54,9 @@ without the floor drawn next to it.
   survives even when the time-averaged *E* histogram shows a single smeared peak.
 
 Two static species that are *not* interconverting give two separate spots **on**
-the line, not an arch. That distinction is the whole point of the plot.
+the line, not an arch.
 
-## The settings that decide the answer
+## Settings
 
 **Photons per slice** trades stability against time resolution. Small *n* gives
 many slices and sensitivity to fast exchange, but a noisier per-burst σ and a
@@ -64,13 +72,13 @@ photon numbers, and the static line is drawn for their median.
 **Donor (G|G) and acceptor (R|G)** come from the detector setup on the *Channel
 Definitions* tab. Get them backwards and the analysis still completes.
 
-## Before believing the result
+## Problems
 
 "Above the static line" means *excess variance*. It does not mean *conformational
 dynamics*, and everything below produces it too:
 
-- **Acceptor blinking or bleaching** — a dye going dark mid-burst is exactly the
-  two-level signal BVA detects, and it is the single most common false positive.
+- **Acceptor blinking or bleaching** — a dye going dark mid-burst is the
+  same signal, and it is the most common wrong interpretation.
   Bleaching is irreversible, so it biases the *late* slices; an ALEX stoichiometry
   filter or a photon-by-photon check separates it from real exchange.
 - **Background.** Its share is larger at the dim edges of a burst than in the
@@ -96,17 +104,16 @@ every slice and looks static; slower exchange catches each molecule in one state
 and gives two static spots. Filtered-FCS and ns-FCS cover the faster decades;
 recurrence analysis and binned-trace HMMs the slower ones.
 
-BVA is a **screen, not a proof**: it says something varies more than shot noise.
+BVA shows only that something varies more than shot noise.
 The photophysical explanations have to be excluded before the conformational one
 is accepted.
 
-## Further reading
+## Learn more
 
-- [Burst variance analysis](docs/concepts/bva.md) — the derivation, in full.
-- [Burst variance analysis, step by step](docs/guides/08_burst_variance_analysis.md)
-- [FRET-2CDE and ALEX-2CDE](docs/concepts/burst_2cde.md) — the same question
-  asked through photon kernel densities instead of variance.
-- [Photon-by-photon HMM](docs/concepts/h2mm.md) — what quantifies the dynamics
-  BVA only flags.
-- [Single-molecule FRET bursts](docs/concepts/smfret_bursts.md)
-- {cite}`torella2011`
+- Introduction: [Introduction to single-molecule burst analysis](docs/getting_started/intro_bursts.md)
+- Theory: [Burst Variance Analysis (BVA)](docs/concepts/bva.md)
+- Theory: [FRET-2CDE and ALEX-2CDE](docs/concepts/burst_2cde.md)
+- Theory: [Photon-by-photon HMM (H2MM)](docs/concepts/h2mm.md)
+- Theory: [Single-molecule FRET: burst analysis (E, S, corrections)](docs/concepts/smfret_bursts.md)
+- Guide: [Burst Variance Analysis (BVA)](docs/guides/08_burst_variance_analysis.md)
+- Literature: {cite}`torella2011`

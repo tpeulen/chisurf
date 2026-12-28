@@ -131,16 +131,15 @@ amount of restarting will change it. The bootstrap (**±**) answers the same
 question a different way, and the two diverge exactly on the poorly identified
 states.
 
-## Further reading
+## Learn more
 
-- [Photon-by-photon HMM](docs/concepts/h2mm.md) — the derivation, in full.
-- [H2MM, step by step](docs/guides/19_h2mm_hidden_markov.md)
-- [Reading H2MM results](docs/guides/30_h2mm_workflow_results.md)
-- [Validating H2MM on simulated data](docs/guides/31_h2mm_simulation_validation.md)
-- [Binned HMM](docs/guides/20_ebfret_binned_hmm.md) — the right tool when the data
-  are already binned (TIRF/camera trajectories at a constant frame rate).
-- [Burst variance analysis](docs/concepts/bva.md) and
-  [FRET-2CDE](docs/concepts/burst_2cde.md) — the model-free screens that say
-  *whether* to run this.
-- {cite}`pirchi2016`
-- {cite}`harris2022`
+- Introduction: [Introduction to single-molecule burst analysis](docs/getting_started/intro_bursts.md)
+- Theory: [Photon-by-photon HMM (H2MM)](docs/concepts/h2mm.md)
+- Theory: [Burst Variance Analysis (BVA)](docs/concepts/bva.md)
+- Theory: [FRET-2CDE and ALEX-2CDE](docs/concepts/burst_2cde.md)
+- Guide: [Photon-by-photon hidden Markov models (H2MM)](docs/guides/19_h2mm_hidden_markov.md)
+- Guide: [H2MM: complete workflow and results](docs/guides/30_h2mm_workflow_results.md)
+- Guide: [Photon-by-photon HMM (H2MM)](docs/guides/h2mm.md)
+- Guide: [H2MM: simulating and validating](docs/guides/31_h2mm_simulation_validation.md)
+- Guide: [Hidden Markov analysis of binned FRET traces (ebFRET)](docs/guides/20_ebfret_binned_hmm.md)
+- Literature: {cite}`pirchi2016`; {cite}`harris2022`

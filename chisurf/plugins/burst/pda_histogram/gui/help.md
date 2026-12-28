@@ -1,14 +1,21 @@
 # PDA histograms
 
-Builds the **S1S2 histograms** two-colour PDA fits: for every observation (a burst, or a burst cut into
+Make the histograms of green and red photon counts that a photon distribution analysis (PDA) fits: for every observation (a burst, or a burst cut into
 windows of a fixed length) the green and red photons are counted, and the 2-D histogram of the counts
-becomes one dataset of the **PDA** experiment in the Datasets workspace. Fit it in *Analysis* with a PDA
-model (discrete distances, Gaussian distance distributions, dynamic models). Theory:
-[Two-colour PDA](docs/concepts/pda2c.md); workflow: [PDA histograms](docs/guides/120_pda_histograms.md).
+(**S1S2 histogram**) becomes one dataset of the **PDA** experiment in the Datasets workspace. Fit it in *Analysis* with a PDA
+model (discrete distances, Gaussian distance distributions, dynamic models).
 
-Nothing is computed until you press **Compute S1S2 histograms**.
+## Steps
 
-## Where the data comes from
+1. Open the tool on your data, or press [Load example](chisurf:example/pda_histogram).
+2. Choose the [Bursts](chisurf:tool/pda_histogram#bursts).
+3. Choose the [setup](chisurf:tool/pda_histogram#setup) with donor and acceptor.
+4. Choose the [Segmentation](chisurf:tool/pda_histogram#segmentation): the bursts themselves, or fixed time bins.
+5. Set the [photon numbers](chisurf:tool/pda_histogram#minimum_number_of_photons) and add one or more [time windows](chisurf:tool/pda_histogram#add_tw).
+6. Press [Compute S1S2 histograms](chisurf:tool/pda_histogram#compute_histograms). Nothing is computed before.
+7. Select the new dataset and add a [PDA model](chisurf:panel/analysis).
+
+## What goes in
 
 The tool has no input list: open it on data.
 
@@ -41,7 +48,17 @@ or burst-analysis folders onto it.
   **+** add a time window `nPh min @ TW`; every time window becomes a dataset of its own (fit several
   together for an absolute exchange rate). Double-click or press Delete to remove one.
 
-## Headless
+## Results
+
+One dataset for each time window, with the green counts on one axis and the red ones on the other. A population lies on a straight line through the origin; its slope is the ratio of the signals.
+
+## Problems
+
+- Few windows remain: **nPh min** is too high for the time window. At 50 kHz a window of 1 ms holds 50 photons.
+- Photons of the acceptor excitation are counted as FRET: set the micro-time window of the donor excitation (PIE, ALEX).
+- The background is part of the fit, not of the histogram: give its rate (kHz) in the model.
+
+## Scripts
 
 ```python
 from chisurf.core.experiments.pda2c import Pda2cReader
@@ -53,3 +70,9 @@ reader = Pda2cReader(channels=[[0, 3], [1, 2]], micro_time_ranges=[[0, 249], [0,
 reader.tw_configs = [(10, 1e-3), (20, 2e-3)]
 group = reader.get_data(filename="m000.pto", burst_slices={"m000.pto": [(120, 341), (900, 1033)]})
 ```
+
+## Learn more
+
+- Introduction: [Introduction to photon distribution analysis](docs/getting_started/intro_pda.md)
+- Theory: [Two-colour PDA (PDA2c)](docs/concepts/pda2c.md)
+- Guide: [PDA histograms from Burst IDs and photon streams](docs/guides/120_pda_histograms.md)

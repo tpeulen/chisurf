@@ -147,15 +147,17 @@ csc alex-suite export-legacy bursts.bur run   # the five ALEX-Suite CSVs
 csc alex-suite titration series.csv --populations 2
 ```
 
-## Further reading
+## Learn more
 
-- [Single-molecule FRET: bursts, E, S and the corrections](docs/concepts/smfret_bursts.md)
-- [Coming from ALEX-Suite](docs/guides/66_alex_suite.md)
-- [µs-ALEX and the titration it enables](docs/concepts/us_alex.md)
-- [A complete µs-ALEX smFRET workflow](docs/guides/27_alex_smfret_workflow.md)
-- [Finding bursts, step by step](docs/guides/13_burst_identification.md)
-- [Accurate FRET](docs/guides/41_accurate_fret.md)
-- [Selecting FRET populations](docs/guides/28_selecting_fret_populations.md)
-- [Burst variance analysis](docs/guides/119_burst_variance.md)
-- {cite}`kapanidis2004`
-- {cite}`hellenkamp2018`
+- Introduction: [Introduction to single-molecule burst analysis](docs/getting_started/intro_bursts.md)
+- Theory: [µs-ALEX — alternating excitation, and the titration it enables](docs/concepts/us_alex.md)
+- Theory: [Folding the µs-ALEX alternation out of the clock](docs/concepts/alternation_fold.md)
+- Theory: [Single-molecule FRET: burst analysis (E, S, corrections)](docs/concepts/smfret_bursts.md)
+- Guide: [Coming from ALEX-Suite](docs/guides/66_alex_suite.md)
+- Guide: [Folding the µs-ALEX alternation](docs/guides/118_alternation_fold.md)
+- Guide: [A complete µs-ALEX smFRET burst-analysis workflow](docs/guides/27_alex_smfret_workflow.md)
+- Guide: [Photon burst identification and the burst list](docs/guides/13_burst_identification.md)
+- Guide: [Accurate FRET: automatic correction factors](docs/guides/41_accurate_fret.md)
+- Guide: [Selecting and comparing FRET populations](docs/guides/28_selecting_fret_populations.md)
+- Guide: [Burst variance: BVA, SVA and AVA in one tool](docs/guides/119_burst_variance.md)
+- Literature: {cite}`kapanidis2004`; {cite}`hellenkamp2018`
