@@ -3,7 +3,7 @@ type: Playbook
 title: UI coverage before the prerelease
 description: Which window, control, computation and guide was exercised, with what result, what was fixed and what is left; how to run it again.
 tags: [testing, ui, e2e, release]
-timestamp: '2026-12-25T00:00:00Z'
+timestamp: '2026-12-28T00:00:00Z'
 ---
 
 # What this page answers
@@ -28,8 +28,9 @@ by `test/e2e/coverage_table.py` from the results of the sweeps; the last column 
 * **Windows.** Linux (home, Mesa's software adapter, virtual display) and macOS (offscreen) only.
 * **Languages.** The click test in German and French covers the tools named `lang_de-*` and
   `lang_fr-*` in the sweep, not every tool.
-* **Texts of the controls** were read by eye for about two thirds of the tools; for the rest only the
-  sweep's own check (clipped, overlapping, without tooltip) speaks.
+* **Judged by eye** were the pictures of all tools at 1280x800 in the dark theme (see *As a new user*);
+  the light theme and a large screen for the main window and the settings only. The numbers a tool shows
+  were not checked there.
 
 # How it was run
 
@@ -246,16 +247,45 @@ python test/e2e/coverage_table.py okf/workflows/ui-coverage.md \
 | Project: record, autosave, save, reload | release scenario, journeys, `test/project` | limited width and added species of PDA models were not saved: fixed (b8061fa26) |
 | Drop of photon files and containers | workspace and container journeys | Burst Selection refused the photons of a dropped `.pto`: fixed (7b81c3c8c); the burst run of a `.pto` got no row in the workspace: fixed (36a8cedce) |
 
+# As a new user
+
+On 28 December every tool was looked at in pictures: just opened, with workspace data, with its example,
+after its computing buttons (the compute sweep keeps them). The question was not "does it work" but
+"would a person who has a task and has not seen the tool know what to do". What came up in many tools
+became a shared helper and a rule, so that a new tool gets it without thinking of it:
+
+| What stopped a new user | Now | Kept by |
+|---|---|---|
+| Help, Guide and the example stood somewhere else in every tool, or twice | first row of every tool, once | `emtk_layout.tool_header`, rules `header`, `twice` |
+| Run could be pressed without data and answered with an error, or with nothing | greyed, and the tooltip says what it still needs | `emtk_layout.explain_greyed`, rule `silent` |
+| Stop could be pressed while nothing ran; long jobs had none | greyed at rest; the busy card offers one | rules `stop at rest`, `no stop` |
+| An empty plot said nothing | the hint what to do stands in the plot | `emtk_layout.plot_hint` |
+| "ValueError: ..." as a message | a sentence; the class only for a mistake in the program | `core/support/messages.py`, rule `exception` |
+| Whole folder paths in status lines, tables and logs | the name; the path is the tooltip | `path_line`, `short_paths`, rule `path` |
+| Units missing, or written in two ways | in round brackets in the label | `test/test_view_spec_labels.py` |
+| Load example, and the window still asked for data | the example is what the tool shows | rule `empty example` |
+
+The rules are described in `test/e2e/usability_rules.py`. `stop at rest`, `exception` and `empty example`
+fail the sweep; the others are listed in its results (`usability`) for a person to look at.
+
+What the pictures showed that no test had noticed:
+
+| What a user saw | Commit |
+|---|---|
+| Imaging Tools: the example and every PTU image were "not a photon file", because the unsaved setup says SPC-130; read with that format a PTU file gave photons nobody measured, without an error | 7b743090d |
+| Imaging Tools: a picked image went back and forth between the Browser and the collection until Python's recursion limit | 7b743090d |
+| ebFRET computed only while the mouse moved | 622763417 |
+| TTTR time windows accepted a folder named "None" | 09f17ec60 |
+| The fit windows laid their legend on the box with the fit statistics | 0bf57c5aa |
+
 # Left, with place
 
 | What a user sees | Place |
 |---|---|
-| Docking without engine: "RuntimeError:" before the sentence | `chisurf/plugins/modelling/fret` |
-| VV/VH anisotropy: "ValueError:" before the sentence when only one curve is picked | `chisurf/plugins/vv_vh_anisotropy` |
 | Dock captions cut where many docks share a bar (colocalization, pixel phasor) | `img_coloc`, `img_pixel_phasor` |
-| MCTS is offered for models without a graph and answers with a refusal | `chisurf/emtk/fit_docks.py` |
 | Remove fit in the Analysis dock does not ask (the owner decides) | `chisurf/emtk/fit_docks.py:896` |
-| Four objects with duplicate keys in a form | `chisurf/plugins/tttr/tttr_lut_tools`, `lut_compute.view.json` |
+| LUT tools: the example is a fluorescence decay, not constant light, so *Auto-detect region* finds nothing in it; the detection asks for at least about 1000 photons per channel because it does not allow for counting noise | `tttr_lut_tools/demo.py`, `api/lut.py` `autodetect_linear_region` |
+| The burst workflow numbers its steps from 0, ALEX and FCS from 1 (guides and manual name the numbers; the owner decides) | `burst_analysis/gui/native.py` |
 | Guide and help of the AI agent that no window opens | `chisurf/plugins/core/agent/gui/guide.json`, `help.md` |
 
 # Fixed after the first round
