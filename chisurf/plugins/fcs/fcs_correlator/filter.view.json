@@ -20,8 +20,8 @@
           "attr": "microtime_range",
           "label": "Micro-time range",
           "kind": "str",
-          "placeholder": "0-4095",
-          "description": "Micro-time range(s) to keep, e.g. 0-2048;2048-4095."
+          "placeholder": "0:4095",
+          "description": "Micro-time range(s) to keep, e.g. 0:2048;3000:4095."
         }
       ]
     },

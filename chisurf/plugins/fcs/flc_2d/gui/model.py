@@ -75,7 +75,7 @@ class _FlcModel:
         self.sim_k12 = 30.0
         self.sim_k21 = 10.0
         self.sim_intensity_cps = 20000.0
-        self.sim_time_s = 60.0
+        self.sim_time_s = 10.0  # short, so that the example stays interactive
         self._lifetime: dict[str, np.ndarray] | None = None
         self._correlation: list[dict[str, Any]] | None = None
         self._mem1d: dict[str, np.ndarray] | None = None
