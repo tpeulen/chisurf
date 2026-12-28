@@ -185,6 +185,7 @@ and the **Detectors** tab.
   it picks out.
 - **Pixel-wise MLE** (`img_pixel_mle`) fits every pixel by Poisson maximum likelihood: add the photon files and the IRF (or press **Load example**), name the parallel and perpendicular
   channels, set the fit window and the model, and press **Run**; the **Lifetime map** tab shows tau and each file's table is written beside it.
+  At first every frame is fitted by itself and needs the minimum number of photons by itself; **Sum frames** adds up all frames of the scan and fits one image.
 
 ```{figure} figures/24_micro_time_tool.png
 :width: 90%
