@@ -118,6 +118,7 @@ def load_photons(
     paths = [pathlib.Path(p) for p in bur_paths]
     from chisurf.plugins.core.formats.fluorescence.burst_tree import is_container_path
 
+    container = None
     if any(is_container_path(p) for p in paths):
         if len(paths) != 1:
             raise ValueError("fit one burst run at a time")
@@ -125,9 +126,8 @@ def load_photons(
         from chisurf.plugins.core.formats.fluorescence.burst import read_burst_analysis
 
         table, tttrs = read_burst_analysis(paths[0], file_type)
-        # ``First File`` names resolve beside the container, where the measurement lies.
-        data_dir = container_of(paths[0]).parent
-    if not any(is_container_path(p) for p in paths) and len(paths) > 1:
+        container = container_of(paths[0])
+    if container is None and len(paths) > 1:
         relative_sources: dict[str, pathlib.Path] = {}
         for path in paths:
             frame = load_bur_dataframe([path])
@@ -143,7 +143,7 @@ def load_photons(
                         "use absolute First File references"
                     )
                 relative_sources[str(key)] = resolved
-    if not any(is_container_path(p) for p in paths):
+    if container is None:
         table = load_bur_dataframe(paths)
         tttrs = load_tttrs_for_dataframe(table, data_dir, file_type=file_type)
     if not tttrs:
@@ -189,7 +189,9 @@ def load_photons(
     files = np.asarray(table["First File"])
     lengths = [len(times[i]) for i in retained]
     keys = [str(files[rows[i]]) for i in retained]
-    sources = [str((pathlib.Path(data_dir) / key).resolve()) for key in keys]
+    # The photons of a container run are the container's own, whatever file they once came from
+    # (``First File``); that file need not be there any more.
+    sources = [str((container or pathlib.Path(data_dir) / key).resolve()) for key in keys]
     identity = {
         "Photon": np.concatenate([indices[i] for i in retained]).tolist(),
         "Burst Row": np.repeat(rows[retained], lengths).tolist(),

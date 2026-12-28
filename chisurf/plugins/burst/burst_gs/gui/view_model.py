@@ -308,8 +308,9 @@ class BurstGsViewModel:
                     "streams": (self._info or {}).get("stream_definitions") or [],
                 },
             )
-        except Exception:
-            logger.debug("could not write the container", exc_info=True)
+        except Exception as exc:  # noqa: BLE001 - the fit is kept and the reason is shown
+            logger.warning("the kinetic fit was not stored", exc_info=True)
+            self.results_text += f"\n\nNot stored in the container: {exc}"
 
     # ── view sources ──
     def results_html(self) -> str:
