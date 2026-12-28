@@ -705,8 +705,9 @@ _TTTR_CACHE: collections.OrderedDict[tuple, object] = collections.OrderedDict()
 _TTTR_CACHE_BYTES = 512 * 1024 * 1024
 
 
+_PHOTON_H5 = "PHOTON-HDF5"  # tttrlib's name of the container type
 #: First bytes of the formats that name themselves, and the container type they are.
-_SIGNATURES = ((b"PQTTTR", "PTU"), (b"\x89HDF\r\n\x1a\n", "PHOTON-HDF5"))
+_SIGNATURES = ((b"PQTTTR", "PTU"), (b"\x89HDF\r\n\x1a\n", _PHOTON_H5))
 
 
 def names_other_format(path, container) -> bool:
@@ -1007,7 +1008,7 @@ def supported_container_types() -> tuple:
     try:
         return tuple(tttrlib.TTTR.get_supported_container_names())
     except Exception:  # pragma: no cover - very old tttrlib
-        return ("PTU", "HT3", "SPC-130", "SPC-600_256", "SPC-600_4096", "PHOTON-HDF5")
+        return ("PTU", "HT3", "SPC-130", "SPC-600_256", "SPC-600_4096", _PHOTON_H5)
 
 
 def resolve_container_type(routine=None):

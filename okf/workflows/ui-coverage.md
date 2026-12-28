@@ -117,7 +117,7 @@ python test/e2e/coverage_table.py okf/workflows/ui-coverage.md \
 | `img_pixel_micro_time` | yes | 3 | 4: 🧪 Load example, ▶ Run, Add mean micro-time to HDF5, Reset view | first 3 steps | passed / passed |  |
 | `img_pixel_mle` | yes, 2 pages | 27 | 1: 🧪 Load example | first 3 steps | passed / passed |  |
 | `img_pixel_nb` | yes | 58 | 4: 🧪 Load example, ▶ Run, Add N&B to HDF5, Reset view | first 3 steps | passed / passed | Compute variant: run alone: passed (24 s) |
-| `img_pixel_phasor` | yes | 41 | 4: 🧪 Load example, ▶ Run, Add phasor to HDF5, Reset view | first 3 steps | passed / passed | More dock tabs than fit their captions (left) |
+| `img_pixel_phasor` | yes | 41 | 4: 🧪 Load example, ▶ Run, Reset view, +1 | first 3 steps | passed / passed | More dock tabs than fit their captions (left) |
 | `img_tracking` | yes | 31 | 2: 🧪 Load example, Reset view | first 3 steps | passed / passed | Stop enabled while nothing plays: fixed (65dfe5a66) |
 | `intensity_trace` | yes | 41 | 2: 🧪 Load example, Processing | first 3 steps | passed / passed |  |
 | `irf_estimator` | yes | 15 | 2: 🧪 Load example, 🔮 Estimate IRF | first 4 steps | passed / passed | "w.res." stayed English: fixed (7bf606575). The estimate was wrong on its own example (one lifetime, 1.106 ns, chi2r 262): new estimate gives 1.13 and 3.99 ns, chi2r 1.12; true 1.1 and 3.9 ns (897843d15, adaa7a571) |
