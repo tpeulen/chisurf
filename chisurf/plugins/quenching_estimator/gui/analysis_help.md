@@ -46,6 +46,7 @@ A note such as *not determined* or *at the edge of its range* means that the dat
 - **Quick is a first look.** Its searches can stop before the best fit. Use *Full* for numbers you report.
 - **The structures decide the answer.** The site tables come from the crystal structures (PDB 1OMP apo, 1ANF holo) at each dye's stretched linker length. A site whose label changes the protein locally is outside the model.
 - **Error bars are Laplace.** They come from the curvature at the best fit. The profile likelihood shows where that curvature description is too narrow.
+- **The first run stops with a network error.** It downloads the library of side-chain positions once (IMP.bff keeps it in the cache folder of the user). Connect the computer to the internet for the first run.
 
 ## Learn more
 
