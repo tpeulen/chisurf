@@ -4803,3 +4803,60 @@ manual/figures/fcs_fret_ccf_models.png:
   pages:
   - docs/manual/fcs_fret_dynamics.md
   recipe: Run `python docs/manual/make_figures.py` from the repository root; it evaluates the equations of chisurf/core/models/fcs/models.yaml with the fitted values of the page.
+
+getting_started/figures/path_map.png:
+  caption: From the data you have, through the tool to open, to the result.
+  kind: diagram
+  origin: docs/getting_started/make_figures.py::fig_path_map
+  recipe: Run `python docs/getting_started/make_figures.py path_map` from the repository root.
+  pages:
+  - docs/getting_started/choosing_a_path.md
+getting_started/figures/principle_decays.png:
+  caption: Two decays convolved with an instrument response, and the anisotropy decay of a free and of a bound dye.
+  kind: plot
+  origin: docs/getting_started/make_figures.py::fig_principle_decays
+  recipe: Run `python docs/getting_started/make_figures.py principle_decays` from the repository root; the curves are computed with convolve_lifetime_spectrum and vm_rt_to_vv_vh of chisurf.core.fluorescence.
+  pages:
+  - docs/getting_started/intro_decays.md
+getting_started/figures/principle_fcs.png:
+  caption: A fluctuating count rate of two molecules on average, and the correlation curves of the catalogue model 3D Gauss for N = 2 and N = 8.
+  kind: plot
+  origin: docs/getting_started/make_figures.py::fig_principle_fcs
+  recipe: Run `python docs/getting_started/make_figures.py principle_fcs` from the repository root; the curves evaluate the equation of the entry 3D Gauss of chisurf/core/models/fcs/models.yaml.
+  pages:
+  - docs/getting_started/intro_fcs.md
+getting_started/figures/principle_bursts.png:
+  caption: A simulated trace with four bursts, and the histogram of proximity ratio against stoichiometry of 1500 simulated bursts.
+  kind: plot
+  origin: docs/getting_started/make_figures.py::fig_principle_bursts
+  recipe: Run `python docs/getting_started/make_figures.py principle_bursts` from the repository root (fixed seed).
+  pages:
+  - docs/getting_started/intro_bursts.md
+getting_started/figures/principle_pda.png:
+  caption: The shot-noise width of one distance, and the histograms of a distance distribution and of two states.
+  kind: plot
+  origin: docs/getting_started/make_figures.py::fig_principle_pda
+  recipe: Run `python docs/getting_started/make_figures.py principle_pda` from the repository root (fixed seed).
+  pages:
+  - docs/getting_started/intro_pda.md
+getting_started/figures/principle_imaging.png:
+  caption: Intensity, mean arrival time and phasor of a simulated cell with two lifetimes.
+  kind: plot
+  origin: docs/getting_started/make_figures.py::fig_principle_imaging
+  recipe: Run `python docs/getting_started/make_figures.py principle_imaging` from the repository root (fixed seed).
+  pages:
+  - docs/getting_started/intro_imaging.md
+getting_started/figures/principle_structure.png:
+  caption: Two dyes on linkers with their accessible volumes and the distance between the mean dye positions.
+  kind: diagram
+  origin: docs/getting_started/make_figures.py::fig_principle_structure
+  recipe: Run `python docs/getting_started/make_figures.py principle_structure` from the repository root (fixed seed).
+  pages:
+  - docs/getting_started/intro_structure.md
+getting_started/figures/principle_simulation.png:
+  caption: The loop of a simulation study, from a model with known parameters to the comparison with the known truth.
+  kind: diagram
+  origin: docs/getting_started/make_figures.py::fig_principle_simulation
+  recipe: Run `python docs/getting_started/make_figures.py principle_simulation` from the repository root.
+  pages:
+  - docs/getting_started/intro_simulation.md
