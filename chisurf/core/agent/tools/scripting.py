@@ -68,7 +68,8 @@ def _stoppable(context: AgentContext) -> Iterator[list[str]]:
     list of str
         Empty, or the reason once the code was stopped.
     """
-    thread, lock, reasons = ctypes.c_ulong(threading.get_ident()), threading.Lock(), []
+    thread, lock = ctypes.c_ulong(threading.get_ident()), threading.Lock()
+    reasons: list[str] = []
     running = True
 
     def stop(reason: str) -> None:
