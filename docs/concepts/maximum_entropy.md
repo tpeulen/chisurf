@@ -208,21 +208,57 @@ Point 5 is the honest use of MEM even when a discrete model is what you intend
 to report: it is the check on whether the discreteness was in the sample or in
 the model.
 
-## What it does not do
+## Error bars
 
-MEM does not give a posterior. It returns one distribution — the maximum-entropy
-one at the chosen $\nu$ — with no uncertainty attached to the bins, and bin
-uncertainties are strongly correlated. For error bars on a derived quantity,
-sample the parametric model instead ({ref}`concept-parameter-uncertainty`), or
-repeat the MEM inversion over bootstrap resamples of the decay and look at the
-spread of the feature you care about.
+MEM returns one distribution, the maximum-entropy one at the chosen $\nu$. Its
+single points are strongly correlated: the decay does not say how much
+amplitude one grid point has, only how much a group of neighbours has together.
+What a decay determines are the mean, the width and the share and position of a
+peak. Every run therefore lists these with one standard deviation in the table
+**Result** / **Value ± error**:
 
-**The band of Sample is not an uncertainty.** **Sample** draws amplitudes
-around the MEM answer and shows their 16th to 84th percentile. Do not read this
-band as an error of the distribution or of a quantity derived from it. On two
-lifetimes, where the photon noise of an amplitude is known in closed form, the
-band was 31 times wider than the photon noise for 961 fitted channels, and it
-changed with the number of steps.
+| Row | Meaning |
+|---|---|
+| **Mean lifetime** (or **Mean distance**) | $\sum_j p_j x_j / \sum_j p_j$ |
+| **Mean lifetime, weighted by intensity** | $\sum_j p_j \tau_j^2 / \sum_j p_j \tau_j$ |
+| **Width (standard deviation)** | square root of the second central moment |
+| **Peak n: mean**, **Peak n: share of the amplitude** | listed when no distribution with one maximum fits the decay as well ($\chi^2$ rises by more than 4) |
+
+The errors come from the curvature of the objective at the solution. With the
+amplitudes $p$ in the solver's dimensionless units, $P = \mathrm{diag}(p)$, $F$
+the basis decays divided by the standard deviation of each channel and
+$\alpha = M\nu/4$,
+
+$$
+C = P^{1/2}\left(P^{1/2} F^{\mathsf T} F\, P^{1/2} + \alpha\,\mathbf 1\right)^{-1} P^{1/2}
+$$
+
+is the covariance of the amplitudes {cite}`skilling1989`, and the variance of a
+quantity $f(p)$ is $\nabla f^{\mathsf T} C\, \nabla f$. Instrument values that were
+fitted beside the distribution (time shift, backgrounds) widen the errors by
+what they can take over from it. The shaded band **± 1 σ** in the plot of the
+distribution is the square root of the diagonal of $C$; because of the
+correlations it must not be read point by point.
+
+**What the errors hold, and what not.** They hold the photon noise. In 40
+simulated decays each (two lifetimes of 1 and 4 ns, and one Gaussian of 2.5 ±
+0.5 ns; $10^5$ and $10^6$ photons; $\nu = 10^{-3}$ and $10^{-5}$) the listed errors
+of the two means and of the width were 0.7 to 1.4 times the scatter between the
+decays, those of a peak's mean and share 0.8 to 1.3 times. They do not hold
+systematic shifts:
+
+- A change of $\nu$ moves the values. Compare runs at other $\nu$.
+- With few photons the weights $1/\max(y_i, 1)$ favour low values in channels
+  with few counts. For the two lifetimes at $10^5$ photons in 961 channels the
+  mean lifetime came out as 2.454 ns for 2.500 ns (1.6 of its listed errors too
+  low) and the mean weighted by intensity as 3.309 ns for 3.400 ns (seven of its
+  listed errors), nearly the same for both values of $\nu$. At $10^6$ photons
+  they were 2.492 and 3.391 ns.
+- When $\chi^2$ is well above 1 the tool says that the errors do not hold: check
+  the IRF, its shift, the background and $\nu$.
+
+Earlier versions had a button **Sample** that drew a band around the
+distribution. The band did not depend on the number of photons and is gone.
 
 (concept-maximum-entropy-summary)=
 ## Model summary
@@ -269,8 +305,8 @@ amplitudes. $Q$ is minimized over $p_j \ge 0$.
 
 **Objective and uncertainty.** $Q$ is convex, so its minimum is unique for a
 given $\nu$, grid, prior and instrument values. The tool reports $\chi^2$ as
-defined above; a good fit is near 1. It reports no uncertainty of the
-amplitudes. See [What it does not do](#what-it-does-not-do).
+defined above; a good fit is near 1. Mean, width and peaks are listed with one
+standard deviation from the photon noise; see [Error bars](#error-bars).
 
 **Where it fails.** A $\nu$ below the corner: peaks that are not in the sample.
 A $\nu$ above it: every distribution is one broad hump. A grid that ends

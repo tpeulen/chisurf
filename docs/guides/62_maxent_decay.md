@@ -20,7 +20,7 @@ Press **Guide** in the tool for a five-step walk through the buttons.
 :name: fig-maxent-decay-window
 :width: 100%
 
-The MaxEnt window after a run on a synthetic two-lobe decay (1.1 and 3.6 ns). **Left**, the actions (Run MEM, L-curve, Sample, Save), the data buttons (Refresh, Clear IRF, JSON), the inputs and the settings forms; **right**, the decay with fit, IRF and fit range under its weighted residuals (one time axis), the recovered distribution and the L-curve of a sweep, whose corner (green diamond) the sweep has written into ν — the status line says so; press Run MEM to use it. The mouse wheel zooms every plot and a drag on the box in the decay plot moves the fit range.
+The MaxEnt window after a run on a synthetic two-lobe decay (1.1 and 3.6 ns). **Left**, the actions (Run MEM, L-curve, Save), the data buttons (Refresh, Clear IRF, JSON), the inputs and the settings forms; **right**, the decay with fit, IRF and fit range under its weighted residuals (one time axis), the recovered distribution and the L-curve of a sweep, whose corner (green diamond) the sweep has written into ν — the status line says so; press Run MEM to use it. The mouse wheel zooms every plot and a drag on the box in the decay plot moves the fit range.
 ```
 
 ```{figure} figures/maxent_native_amplitudes.png
@@ -136,27 +136,26 @@ distribution, which is the most common way a MEM distance result goes wrong.
 
 The axis of the distribution is **Amplitude**, not probability: the exported
 coefficients reconstruct the fitted signal on its unscaled decay basis and
-need not sum to one. Entropy and sampling use the solver’s dimensionless
+need not sum to one. The entropy uses the solver’s dimensionless
 coordinates, whose scale depends on the data and active basis; dividing the
 exported amplitudes by their sum would define a different target. The default
 prior is uniform. Positive prior weights are retained even when tiny;
 nonpositive raw weights are replaced by the solver’s small positive floor
 before normalization.
 
-**Sample** draws amplitudes around the MEM answer at the selected grid,
-$\nu$ and instrument values, with the sum of the amplitudes fixed, and shows
-their 16th to 84th percentile as a band. **The band is not an uncertainty.**
-On two lifetimes, where the photon noise of an amplitude is known, it was 31
-times wider than that noise for 961 fitted channels, and it changed with the
-number of steps
-({ref}`what MEM does not do <concept-maximum-entropy>`). Raw samples and
-exported statistics keep the amplitude units.
+Every run lists what the decay determines in the table **Result** / **Value ±
+error**: **Mean lifetime** (or **Mean distance**), **Mean lifetime, weighted by
+intensity**, **Width (standard deviation)** and, when the decay asks for more
+than one maximum, **Peak n: mean** and **Peak n: share of the amplitude**. The
+error is one standard deviation from the photon noise. The shaded band
+**± 1 σ** around the distribution is the same error for every single point;
+neighbouring points are strongly correlated, so report the numbers of the
+table and not single points.
 
-The MEM result itself is one distribution at one $\nu$, with no error bars on
-the bins and strong correlation between them — so a bin-wise uncertainty is not
-available and should not be invented ({ref}`concept-parameter-uncertainty`).
-For the spread of a derived quantity, repeat the run on bootstrap resamples of
-the decay.
+Two lines below the table say what the errors do not hold: a change of $\nu$
+shifts the values too, so compare runs at other $\nu$; and with a $\chi^2$ well
+above 1 the errors do not hold at all. How the errors are computed and how they
+compare with repeated decays: {ref}`concept-maximum-entropy`, *Error bars*.
 
 **Save** writes the result out; **JSON** edits the run configuration.
 
