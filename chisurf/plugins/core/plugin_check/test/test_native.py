@@ -108,3 +108,38 @@ def test_success_resets_consecutive_failure_count():
     model.poll()
     assert model.failures["retry"] == 1
     assert "retry" not in model.blacklisted
+
+
+def _user_plugin(folder, name, body):
+    """A plugin as the Plugin Manager installs one: ``<settings folder>/plugins/<name>``."""
+    import json
+
+    package = folder / name
+    (package / "gui").mkdir(parents=True)
+    (package / "__init__.py").write_text(f'name = "Demo:{name}"\n')
+    (package / "gui" / "__init__.py").write_text("")
+    (package / "gui" / "app.py").write_text(
+        f"from emtk import im\nfrom emtk.app import ImApp\n\n\ndef make_app():\n    {body}\n"
+    )
+    entry = f"chisurf.plugins.{name}.gui.app:make_app"
+    data = {
+        "id": name,
+        "version": "1",
+        "display_name": f"Demo:{name}",
+        "entrypoints": {"emtk": entry},
+    }
+    (package / "manifest.json").write_text(json.dumps(data))
+    return entry
+
+
+def test_a_plugin_of_the_user_is_checked_like_a_shipped_one(tmp_path, monkeypatch):
+    import chisurf.plugins as plugins
+    from chisurf.plugins.core.plugin_check.gui.model import PluginCheckModel
+
+    monkeypatch.setattr(plugins, "user_plugins_dir", tmp_path)
+    good = _user_plugin(tmp_path, "good_tool", "return ImApp(lambda: im.text('A user plugin'))")
+    bad = _user_plugin(tmp_path, "bad_tool", "raise RuntimeError('boom: no window')")
+    model = PluginCheckModel({})
+    assert model._check(good, 60)["status"] == "pass"
+    result = model._check(bad, 60)
+    assert result["status"] == "fail" and "boom: no window" in str(result)

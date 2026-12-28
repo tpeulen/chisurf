@@ -32,3 +32,41 @@ def test_factory_initialization_does_not_override_selected_language():
         assert toolkit_i18n.tr("💾 Export CSV") == "💾 CSV exportieren"
     finally:
         i18n.set_locale("en")
+
+
+def test_a_plugin_the_user_installed_is_in_the_menus_and_opens(tmp_path, monkeypatch):
+    """The Plugin Manager installs into the settings folder; the window listed the shipped plugins only."""
+    import chisurf.plugins
+    from chisurf.emtk.main_app import menu_entries
+    from chisurf.emtk.plugins import load_plugin, manifest
+
+    monkeypatch.setenv("CHISURF_SETTINGS_DIR", str(tmp_path))
+    folder = tmp_path / "plugins"
+    monkeypatch.setattr(chisurf.plugins, "__path__", [*chisurf.plugins.__path__, str(folder)])
+    before = set(manifests())
+
+    def install(package, text):
+        (folder / package).mkdir(parents=True)
+        (folder / package / "manifest.json").write_text(text)
+
+    name = "my_tool_of_a_user"
+    entry = f"chisurf.plugins.{name}.app:make_app"
+    data = {
+        "id": name,
+        "version": "1",
+        "display_name": "Tools:Mine",
+        "entrypoints": {"emtk": entry},
+    }
+    install(name, json.dumps(data))
+    (folder / name / "__init__.py").write_text("")
+    (folder / name / "app.py").write_text("def make_app():\n    return 'the tool'\n")
+    # none of these keeps the program from starting, and none takes the place of a shipped plugin
+    install("broken", "{not json")
+    install("nameless", "[]")
+    install("impostor", json.dumps({**data, "id": "about"}))
+
+    assert manifest(name) == data
+    assert set(manifests()) == before | {name}
+    assert manifests()["about"] != {**data, "id": "about"}
+    assert "Mine" in [e.path[-1] for e in menu_entries()]
+    assert load_plugin(name, persist=False) == "the tool"
